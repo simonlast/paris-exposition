@@ -13,6 +13,7 @@ import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from '../mar
 import { storeOf, type Shape } from '../marquetry/store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
+import './levels.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -1833,7 +1834,12 @@ export function joinParts(
     bits = new Uint32Array(roll.bits.length)
     for (const group of cards) group[pass].triangles = 0
     const list = all.boxes()
-    for (const n of roll.list) {
+    for (let n = 0; n < all.things.length; n++) {
+      if (!(roll.bits[n >> 5] & (1 << (n & 31)))) {
+        // Most of 32 at a time, if none of them shows.
+        if (!roll.bits[n >> 5]) n |= 31
+        continue
+      }
       if (outside(list, 6 * n)) continue
       const { box, mesh } = all.things[n]
       if (hidden?.(box, mesh)) continue
@@ -2019,6 +2025,11 @@ export function joinParts(
     if (probe?.plain !== undefined) group.all ??= group.items
     group.items = group.items.filter(({ whole }) => !laid.has(whole))
     group.bounds = undefined
+    // Most are left with nothing. They would still be asked in every frame.
+    if (made.number !== undefined && !group.items.length && !group.all) {
+      shown.delete(group)
+      group.mesh.removeFromParent()
+    }
     shown.add(made)
     scene.add(mesh)
   }

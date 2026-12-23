@@ -388,6 +388,8 @@ export function grove(
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
+    /** Whether the view is that of the last frame. */
+    rests = false,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
@@ -401,6 +403,7 @@ export function grove(
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
+    if (rests) return
     showTrees(distanceTo, eye)
   }
   return Object.assign(advance, { material })

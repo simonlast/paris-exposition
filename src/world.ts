@@ -463,7 +463,13 @@ export async function world(
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)
-    advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))
+    advanceTrees(
+      seconds,
+      camera.position,
+      frustum,
+      (box) => cover.hidden(box) || !!walls?.hidden(box),
+      !moved && !relit,
+    )
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -488,6 +494,7 @@ export async function world(
         frustum,
         light,
         still: !!lens,
+        anew: again,
         opening: arriving,
         hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
       }

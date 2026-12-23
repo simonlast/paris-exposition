@@ -35,6 +35,8 @@ type Picture = {
   views: Map<string, GPUTextureView>
   /** How it was last read, by a usual sampler and by one that compares. */
   reads: (Read | undefined)[]
+  /** Whether a list may hold it, and has to hear when it changes. */
+  listed?: boolean
 }
 /** A picture as a program sees it. Each has a number of its own. */
 type Read = { id: number; view: GPUTextureView; sampler: GPUSampler; type: string }
@@ -371,7 +373,7 @@ export async function glOver(
     Object.assign(p, { format, w, h, d, levels, samples })
     p.views.clear()
     p.reads = []
-    renewed++
+    if (p.listed) renewed++
     p.id = ++ids
     p.gpu = device.createTexture({
       size: [Math.max(1, w), Math.max(1, h), Math.max(1, d)],
@@ -1535,6 +1537,7 @@ export async function glOver(
       const fits =
         t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
       const picture = fits ? t : blankOf(kind, type)
+      picture.listed = true
       return { picture, shadow, id: readOf(picture, shadow).id }
     })
     const { from } = feed
@@ -2198,7 +2201,7 @@ export async function glOver(
     if (p.set[k] === v) return
     p.set[k] = v
     p.reads = []
-    renewed++
+    if (p.listed) renewed++
   }
 
   const gl: Any = {
@@ -2411,7 +2414,7 @@ export async function glOver(
     deleteTexture(p: Picture | null) {
       if (!p?.gpu) return
       drop(p.gpu)
-      renewed++
+      if (p.listed) renewed++
       p.gpu = undefined
       for (const u of units) for (const k in u) if (u[k] === p) u[k] = undefined
     },

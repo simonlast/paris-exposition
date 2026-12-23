@@ -1,10 +1,10 @@
 import type * as T from 'three'
 
 // Which things may show at all, before anybody asks where they stand. A thing shows if it
-// and all it hangs from are visible and it is on a layer of the camera. That is a property
-// of thousands of objects that hardly ever changes and tells nobody when it does. So they
-// are gone through once for each picture, but only to see whether anything is different,
-// and the answer is kept for each set of layers.
+// and all it hangs from are visible and it is on a layer of the camera. That hangs on
+// thousands of objects that hardly ever change, and going through them takes longer than
+// all else that is done for a picture. So they tell of it themselves: `visible` and the
+// mask of the layers are watched, and only what a change concerns is looked at again.
 type Thing = {
   mesh: T.Mesh
   /** The mesh and all it hangs from. */
@@ -13,38 +13,56 @@ type Thing = {
   tell?: (camera: T.Camera) => void
 }
 export type Roll = {
-  version: number
   /** One bit for each thing. */
   bits: Uint32Array<ArrayBuffer>
-  /** The numbers of those that show. */
-  list: number[]
   /** How many there are in each lot. */
   many: Int32Array
 }
+
+// Have a property tell when it is given another value.
+export function watch<K extends string>(
+  of: Record<K, unknown>,
+  name: K,
+  tell: (before: unknown) => void,
+) {
+  const before = Object.getOwnPropertyDescriptor(of, name)
+  let value = of[name]
+  Object.defineProperty(of, name, {
+    configurable: true,
+    enumerable: true,
+    get: () => value,
+    set(next) {
+      const was = value
+      value = next
+      // Two may watch one object.
+      before?.set?.call(of, next)
+      if (next !== was) tell(was)
+    },
+  })
+}
+
 export function roster() {
   const things: Thing[] = []
   /** The lot of each thing, by number. */
   const lots: number[] = []
   const watched: Thing[] = []
-  const objects: T.Object3D[] = []
-  const known = new Set<T.Object3D>()
-  const states: number[] = []
+  /** The things that hang on an object. */
+  const under = new Map<T.Object3D, number[]>()
+  const changed = new Set<number>()
   let boxes = new Float32Array(6 * 1024)
-  let rolls = new Map<number, Roll>()
-  let version = 0,
-    lot = 0
+  const rolls = new Map<number, Roll>()
+  let lot = 0
 
-  function changes() {
-    let changed = false
-    for (let i = 0; i < objects.length; i++) {
-      const { visible, layers } = objects[i]
-      const state = visible ? layers.mask + 2 ** 33 : layers.mask
-      if (state !== states[i]) {
-        states[i] = state
-        changed = true
-      }
-    }
-    if (changed) version++
+  const shows = (n: number, mask: number) => {
+    const { mesh, chain } = things[n]
+    return (mesh.layers.mask & mask) !== 0 && chain.every((o) => o.visible)
+  }
+  // Bring one thing up to date.
+  function set({ bits, many }: Roll, n: number, on: boolean) {
+    const bit = 1 << (n & 31)
+    if (!!(bits[n >> 5] & bit) === on) return
+    bits[n >> 5] ^= bit
+    many[lots[n]] += on ? 1 : -1
   }
   return {
     things,
@@ -52,8 +70,6 @@ export function roster() {
     lots,
     /** The ends of their boxes, six numbers each. They stand still. */
     boxes: () => boxes,
-    /** How many times something was found different. */
-    version: () => version,
     /** A lot that comes to stand with the others. Gives the number of its first thing. */
     add(some: Thing[]) {
       const first = things.length
@@ -64,37 +80,43 @@ export function roster() {
       }
       for (const thing of some) {
         const { min, max } = thing.box
-        boxes.set([min.x, min.y, min.z, max.x, max.y, max.z], 6 * things.length)
+        const n = things.length
+        boxes.set([min.x, min.y, min.z, max.x, max.y, max.z], 6 * n)
         things.push(thing)
         lots.push(lot)
         if (thing.tell) watched.push(thing)
-        for (const o of thing.chain)
-          if (!known.has(o)) {
-            known.add(o)
-            objects.push(o)
-            states.push(-1)
+        for (const o of thing.chain) {
+          const known = under.get(o)
+          if (known) {
+            known.push(n)
+            continue
           }
+          const all = [n]
+          under.set(o, all)
+          const tell = () => {
+            for (const n of all) changed.add(n)
+          }
+          watch(o as unknown as Record<'visible', unknown>, 'visible', tell)
+          watch(o.layers as unknown as Record<'mask', unknown>, 'mask', tell)
+        }
       }
       lot++
+      rolls.clear()
       return first
     },
     /** Those that show to a camera with these layers. Whoever watches hears of the camera. */
-    showing(layers: T.Layers, camera?: T.Camera): Roll {
-      if (camera) for (const { mesh, tell } of watched) if (mesh.layers.test(layers)) tell!(camera)
-      changes()
-      let roll = rolls.get(layers.mask)
-      if (roll?.version === version && roll.many.length === lot) return roll
-      if (rolls.size > 32) rolls = new Map()
-      const bits = new Uint32Array(Math.ceil(things.length / 32))
-      const many = new Int32Array(lot)
-      const list: number[] = []
-      things.forEach(({ mesh, chain }, n) => {
-        if (!mesh.layers.test(layers) || !chain.every((o) => o.visible)) return
-        bits[n >> 5] |= 1 << (n & 31)
-        many[lots[n]]++
-        list.push(n)
-      })
-      rolls.set(layers.mask, (roll = { version, bits, list, many }))
+    showing({ mask }: T.Layers, camera?: T.Camera): Roll {
+      if (camera) for (const { mesh, tell } of watched) if (mesh.layers.mask & mask) tell!(camera)
+      if (changed.size) {
+        for (const [mask, roll] of rolls) for (const n of changed) set(roll, n, shows(n, mask))
+        changed.clear()
+      }
+      let roll = rolls.get(mask)
+      if (roll) return roll
+      if (rolls.size > 32) rolls.clear()
+      roll = { bits: new Uint32Array(Math.ceil(things.length / 32)), many: new Int32Array(lot) }
+      for (let n = 0; n < things.length; n++) if (shows(n, mask)) set(roll, n, true)
+      rolls.set(mask, roll)
       return roll
     },
   }
