@@ -8,7 +8,7 @@ import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
 import { shaggy } from '../gardens.ts'
 import { privets } from './privets.ts'
-import { fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
+import { fuse, painted, planting, sheet, slab, softSlab, turned, type V3 } from '../southKit.ts'
 import { nancyName } from '../signs/provinces.ts'
 import { solid } from '../signs/solid.ts'
 import { lift, lifted } from './lifts.ts'
@@ -64,10 +64,10 @@ function front() {
     parts.push(slab(s * m, 0, -deep / 2, w, ph, deep, plaster))
     // Trough of geraniums against its foot, on a plinth.
     parts.push(
-      slab(s * 6.86, 0, 0.36, 2.9, 0.82, 0.72, plaster),
-      slab(s * 6.86, 0.82, 0.36, 2.96, 0.08, 0.78, rim),
+      softSlab(s * 6.86, 0, 0.36, 2.9, 0.82, 0.72, plaster),
+      softSlab(s * 6.86, 0.82, 0.36, 2.96, 0.08, 0.78, rim),
       slab(s * 6.86, 0.9, 0.36, 2.76, 0.01, 0.58, 0x3a2c1f),
-      slab(s * 6.86, 0, 0.37, 3, 0.14, 0.8, rim),
+      softSlab(s * 6.86, 0, 0.37, 3, 0.14, 0.8, rim),
     )
     // Reveal of the forecourt, drawn in slightly towards the portal.
     parts.push(
@@ -101,7 +101,7 @@ function friezeFrame() {
     parts.push(slab(0, y, -carved.wall, 2 * F.half, h, 0.3, plaster))
   for (const s of both)
     parts.push(
-      slab(
+      softSlab(
         (s * (carved.half + F.half)) / 2,
         F.foot,
         -carved.wall,
@@ -112,9 +112,9 @@ function friezeFrame() {
       ),
     )
   for (const y of [F.foot - 0.06, F.head - 0.06])
-    parts.push(slab(0, y, -carved.wall, 2 * F.half + 0.1, 0.1, 0.42, plaster))
+    parts.push(softSlab(0, y, -carved.wall, 2 * F.half + 0.1, 0.1, 0.42, plaster))
   // Iron soffit over it, up to the head of the opening.
-  parts.push(slab(0, F.head + 0.04, -0.1, 2 * oa, 0.1, 1.9, 0x5f5c57))
+  parts.push(softSlab(0, F.head + 0.04, -0.1, 2 * oa, 0.1, 1.9, 0x5f5c57))
   return fuse(...parts)
 }
 
@@ -311,16 +311,31 @@ function crown() {
     const b = a + Math.PI / n
     parts.push(
       painted(
-        new T.BoxGeometry(0.16, tall, 0.1)
+        new T.BoxGeometry(0.25, tall, 0.1)
           .translate(0, 0, D.r - 0.07)
           .rotateY(b)
           .translate(0, m, 0),
         plaster,
       ),
-      painted(move(new T.PlaneGeometry(0.5, tall).translate(0, 0, D.r - 0.095)), 0x8e887c),
+      painted(move(new T.PlaneGeometry(0.5, tall).translate(0, 0, D.r - 0.095)), 0xb4aea2),
       painted(
         move(
-          new T.CylinderGeometry(0.225, 0.235, 0.07, 18)
+          // Something is carved on each, too faint in the plate to read. A rim and a slight
+          // swell carry the light in its place.
+          new T.LatheGeometry(
+            (
+              [
+                [0.196, -0.03],
+                [0.194, 0.02],
+                [0.184, 0.032],
+                [0.166, 0.032],
+                [0.156, 0.022],
+                [0.09, 0.036],
+                [0, 0.043],
+              ] as [number, number][]
+            ).map(([r, y]) => new T.Vector2(r, y)),
+            20,
+          )
             .rotateX(Math.PI / 2)
             .translate(0, 0, D.r - 0.07),
         ),
@@ -358,7 +373,7 @@ function screen(a: number, b: number, holes: [number, number, number][], ends: [
     if (foot)
       parts.push(
         slab((l + r) / 2, 0, -t / 2, w, foot, t, plaster),
-        slab((l + r) / 2, foot, -0.24, w, 0.05, 0.56, rim),
+        softSlab((l + r) / 2, foot, -0.24, w, 0.05, 0.56, rim),
       )
     parts.push(slab((l + r) / 2, head, -t / 2, w, W.head - 0.2 - head, t, plaster))
     // Fluted lintel. The tall windows have a string of scales instead.
@@ -369,14 +384,17 @@ function screen(a: number, b: number, holes: [number, number, number][], ends: [
   if (b > x + 1e-3) parts.push(slab((x + b) / 2, 0, -t / 2, b - x, W.head - 0.2, t, plaster))
   const m = (a + b) / 2,
     w = b - a
-  parts.push(slab(m, 0, 0.02, w + 0.04, 0.16, 0.06, rim), slab(m, 3.84, 0.012, w, 0.035, 0.03, rim))
+  parts.push(
+    softSlab(m, 0, 0.02, w + 0.04, 0.16, 0.06, rim),
+    softSlab(m, 3.84, 0.012, w, 0.035, 0.03, rim),
+  )
   const on = 0.29 * Math.tan(Math.PI / 8)
   const l = a - (ends[0] ? on : 0),
     r = b + (ends[1] ? on : 0)
   parts.push(
-    slab((l + r) / 2, cove.head - 0.02, 0.02, r - l, 0.205, 0.54, plaster),
-    slab((l + r) / 2, cove.head - 0.035, 0.015, r - l, 0.03, 0.49, rim),
-    slab((l + r) / 2, W.head - 0.02, 0.01, r - l, 0.04, 0.58, rim),
+    softSlab((l + r) / 2, cove.head - 0.02, 0.02, r - l, 0.205, 0.54, plaster),
+    softSlab((l + r) / 2, cove.head - 0.035, 0.015, r - l, 0.03, 0.49, rim),
+    softSlab((l + r) / 2, W.head - 0.02, 0.01, r - l, 0.04, 0.58, rim),
   )
   return fuse(...parts)
 }
@@ -397,14 +415,14 @@ function tallWindow(m: number, w: number, bill = false) {
     'tall-window',
     () => {
       const parts = [
-        slab(0, 0, -0.275, w, bay.foot, 0.55, rim),
+        softSlab(0, 0, -0.275, w, bay.foot, 0.55, rim),
         slab(0, bay.foot, -0.36, w, h, 0.03, 0x23272a),
-        slab(0, bay.foot, -0.31, w, 0.045, 0.06, 0xd6d5d1),
-        slab(0, head - 0.045, -0.31, w, 0.045, 0.06, 0xd6d5d1),
+        softSlab(0, bay.foot, -0.31, w, 0.045, 0.06, 0xd6d5d1),
+        softSlab(0, head - 0.045, -0.31, w, 0.045, 0.06, 0xd6d5d1),
       ]
-      for (const y of [1.65, 2.39]) parts.push(slab(0, y, -0.31, w, 0.04, 0.05, 0xdcdbd7))
+      for (const y of [1.65, 2.39]) parts.push(softSlab(0, y, -0.31, w, 0.04, 0.05, 0xdcdbd7))
       for (const x of [-0.36 * w, 0.265 * w])
-        parts.push(slab(x, bay.foot, -0.31, 0.035, h, 0.05, 0xdcdbd7))
+        parts.push(softSlab(x, bay.foot, -0.31, 0.035, h, 0.05, 0xdcdbd7))
       return fuse(...parts)
     },
     m,
@@ -475,9 +493,9 @@ function mullions(holes: [number, number, number][], shift = 0) {
   for (const [m, w, foot] of holes) {
     parts.push(slab(m + shift, foot, -0.23, w, head - foot, 0.03, 0x23272a))
     if (!foot) continue
-    parts.push(slab(m + shift, 2.55, -0.165, w, 0.035, 0.05, 0xd6d5d1))
+    parts.push(softSlab(m + shift, 2.55, -0.165, w, 0.035, 0.05, 0xd6d5d1))
     for (const x of [-0.27, 0.27])
-      parts.push(slab(m + shift + x * w, foot, -0.165, 0.03, head - foot, 0.05, 0xd6d5d1))
+      parts.push(softSlab(m + shift + x * w, foot, -0.165, 0.03, head - foot, 0.05, 0xd6d5d1))
   }
   return fuse(...parts)
 }

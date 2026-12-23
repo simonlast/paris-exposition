@@ -3,7 +3,7 @@
 // behind the glass is only suggested: no picture of either is known.
 import * as T from 'three'
 import { backedPane, both, box, group, relief, sized } from '../kit.ts'
-import { ease, fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
+import { ease, fuse, painted, planting, sheet, slab, softSlab, turned, type V3 } from '../southKit.ts'
 import { mix, noise } from './faience.ts'
 import { dome } from './domeSites.ts'
 
@@ -202,10 +202,26 @@ function front() {
       cheek(s * opening, deep, block, sill, head, -s),
     ]),
     slab(0, head, (deep + block) / 2, 2 * opening, 0.02, block - deep, 0xc9c2b3),
-    slab(0, sill - 0.05, (deep + block) / 2 + 0.03, 2 * opening, 0.06, block - deep + 0.06, 0xe2dfda),
+    softSlab(
+      0,
+      sill - 0.05,
+      (deep + block) / 2 + 0.03,
+      2 * opening,
+      0.06,
+      block - deep + 0.06,
+      0xe2dfda,
+    ),
     // Fillet under the parapet, and its thin coping.
-    slab(0, lip, (back + block) / 2 + 0.035, 2 * half + 0.14, 0.09, block - back + 0.07, 0xe9e6e1),
-    slab(0, spring, (back + block) / 2 + 0.015, 2 * half + 0.05, 0.045, block - back + 0.03, 0xedebe6),
+    softSlab(0, lip, (back + block) / 2 + 0.035, 2 * half + 0.14, 0.09, block - back + 0.07, 0xe9e6e1),
+    softSlab(
+      0,
+      spring,
+      (back + block) / 2 + 0.015,
+      2 * half + 0.05,
+      0.045,
+      block - back + 0.03,
+      0xedebe6,
+    ),
   )
 }
 const door = 0.72,

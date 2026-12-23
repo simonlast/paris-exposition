@@ -39,7 +39,12 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME,
   args: args.includes('--gpu')
     ? ['--use-angle=metal', '--ignore-gpu-blocklist']
-    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    : [
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+        '--ignore-gpu-blocklist',
+        '--js-flags=--expose-gc',
+      ],
 })
 const page = await browser.newPage({ viewport: { width: size + 100, height: size + 100 } })
 page.setDefaultTimeout(300000)
@@ -53,6 +58,12 @@ await page.evaluate(async (long) => {
   const canvas = document.querySelector('#view')
   canvas.style.width = canvas.style.height = long + 'px'
   const draw = await (await import('/src/world.ts')).world(canvas)
+  // Loading leaves 2.6 GB behind that is only cleared when it is asked for. Without this
+  // the first picture runs out of memory on a machine with 16 GB.
+  for (let i = 0; i < 3; i++) {
+    globalThis.gc?.()
+    await new Promise((done) => setTimeout(done, 700))
+  }
   const columns = 20,
     rows = 14,
     bins = 8,
