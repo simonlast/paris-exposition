@@ -60,7 +60,8 @@ try {
   // The same for solid things off the grass.
   const solids = new URL('../src/solids.json', import.meta.url)
   const solid = await bakeSolids(full, mod)
-  const moved = write ? 0 : lawnsApart(solid.text, await readFile(solids, 'utf8'))
+  const known = write ? solid.text : await readFile(solids, 'utf8')
+  const moved = lawnsApart(solid.text, known) + lawnsApart(solid.text, known, 1)
   assert.ok(moved < 10, `${moved.toFixed()} m² beside solid things changed. Run node tools/lawns.mjs`)
   checkAbutmentSightlines(full, updateLamps, plants)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)

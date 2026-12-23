@@ -390,8 +390,8 @@ export async function bakeLawns(scene, beds, mod) {
   const text = `{\n  "cell": ${cell},\n  "rise": ${rise},\n  "tiles": {\n${tiles.join(',\n')}\n  }\n}\n`
   return { ...map, text }
 }
-// Ground in square metres where two such files disagree on what is open.
-export function lawnsApart(a, b) {
+// Ground in square metres where two such files disagree on what is open, or shut.
+export function lawnsApart(a, b, shut = 0) {
   const open = (text) => {
     const cells = new Set()
     for (const [name, [, runs]] of Object.entries(JSON.parse(text).tiles)) {
@@ -400,7 +400,8 @@ export function lawnsApart(a, b) {
       let at = 0
       for (let k = 0; k < codes.length; k += 2)
         for (let n = codes[k + 1]; n; n--, at++)
-          if (codes[k] && codes[k] % 2 === 0) cells.add([i * 32 + (at & 31), j * 32 + (at >> 5)].join())
+          if (codes[k] && codes[k] % 2 === shut)
+            cells.add([i * 32 + (at & 31), j * 32 + (at >> 5)].join())
     }
     return cells
   }

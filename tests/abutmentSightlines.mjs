@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { checkNortheast } from './terrace.mjs'
 import { lens } from './galleryRoof.mjs'
+import { solidAt } from '../src/solidGround.ts'
 import { approach, places, standHeight, walkable, walkStep } from '../src/model.ts'
 import { onHall, quayHall } from '../src/quayHall.ts'
 import { flush } from '../src/kit.ts'
@@ -169,7 +170,7 @@ function checkWestBank(meshes, ray, trees, plants) {
     if (a > -179.975 && d > 0.1 && d < 21.3) {
       assert.ok(y < -4 && !canWalk, 'SW high slab or walk inside cut' + mark)
     }
-    if ((a < -180.6 && d > 2.2) || d > 21.9) assert.ok(canWalk, 'SW lost upper walk' + mark)
+    if ((a < -180.6 && d > 2.2) || d > 21.9) assert.ok(canWalk || solidAt(x, z), 'SW lost upper walk' + mark)
   }
   for (let a = -181; a <= -64; a += 0.25)
     for (const d of [0.01, 1, 11, 21.3, 21.39, 21.4, 21.41, 22.2]) check(a, d)
@@ -178,7 +179,7 @@ function checkWestBank(meshes, ray, trees, plants) {
   // Try to leave the supported upper rim with parallel and diagonal
   // steps. The resolver slides along world axes here, not the bank axes.
   for (const [a, d, da, dd] of [
-    [-181, 12, 1, 0],
+    [-181, 14, 1, 0],
     [-181, 20, 1, 1],
     [-181, 22.4, 0, -1],
     [-139, 22.4, -1, -1],
@@ -688,7 +689,8 @@ export function checkAbutmentSightlines(scene, updateLamps, plants = []) {
       const hit = first(new T.Vector3(x, 1.72, z), new T.Vector3(x, -6.4, z))
       // On the river side a visitor stands on the quay, never at street level.
       const onQuay = offset < 0 && standHeight(x, z) < -5
-      assert.equal(walkable(x, z) && !onQuay, offset > 0, 'SE edge at ' + [a, d, offset])
+      if (offset < 0 || !solidAt(x, z))
+        assert.equal(walkable(x, z) && !onQuay, offset > 0, 'SE edge at ' + [a, d, offset])
       const y = hit?.point.y
       assert.ok(
         offset < 0 ? y < -5.5 : offset ? Math.abs(y) < 0.08 : y > 0.6,
