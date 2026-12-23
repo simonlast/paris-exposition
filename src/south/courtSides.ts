@@ -6,8 +6,19 @@
 // bars of their windows are inferred.
 import * as T from 'three'
 import { backedPane, beam, both, box, group, relief, sized } from '../kit.ts'
-import { fuse, hedge, painted, sheet, slab } from '../southKit.ts'
-import { curve, library, pergola, portico, range, theatre, westPool, type Block } from './courtSites.ts'
+import { grow } from '../bedding.ts'
+import { dice, fuse, hedge, painted, sheet, slab } from '../southKit.ts'
+import {
+  curve,
+  library,
+  pergola,
+  portico,
+  range,
+  theatre,
+  walkPosts,
+  westPool,
+  type Block,
+} from './courtSites.ts'
 import { awning } from './galleryEave.ts'
 import { post } from './longGallery.ts'
 import { pitch } from './towerSites.ts'
@@ -695,76 +706,165 @@ const footing = () =>
     slab(0, 0.08, 0, 0.64, 0.035, 0.64, 0xcfc7b8),
   )
 function walk(side: number) {
-  const { x, z, inner, outer, sweep, spans } = curve,
-    kind = side > 0 ? 'east' : 'west'
-  const step = sweep / spans
-  for (const [r, way] of [
-    [inner, -1],
-    [outer, 1],
-  ] as const) {
-    const stretch = (r * step * Math.PI) / 180 / pitch
-    for (let i = 0; i <= spans; i++)
-      group(side * x, 0, z, -side * (90 - i * step), () => {
-        group(0, 0, r, way > 0 ? 0 : 180, () => {
-          // The curved walk is a tenth lower than the French gallery, as its deck is.
-          sized(side > 0 ? 0.9025 : 1, () => post(kind, 0, i))
-          relief('side-footing', footing, 0, 0, 0, 1, 1, 1, 0xffffff)
-        })
-      })
-    for (let i = 0; i < spans; i++)
-      group(side * x, 0, z, -side * (90 - (i + 0.5) * step), () =>
-        relief(
-          'side-eave' + way + kind,
-          () => bent(r, way, stretch, side > 0),
-          0,
-          0,
-          0,
-          1,
-          1,
-          1,
-          0xffffff,
-          way > 0 ? 0 : 180,
-        ),
-      )
-    // A short straight length joins the canopy of the wine tower.
-    group(side * (x + r), 0, z - 1.7, -side * 90 * way, () =>
-      relief('gallery-awning-' + kind, () => awning(1, side > 0), 0, 0, 0, 3.4 / pitch, 1, 1, 0xffffff),
-    )
-  }
-  for (const [y, tone] of [
-    [5.5, 0xf3ecdf],
-    [5.86, 0x8b857a],
-  ])
-    box(side * (x + (inner + outer) / 2), y, z - 1.7, outer - inner - 0.4, 0.06, 3.4, tone)
-  // Ceiling, deck and the trough along the middle.
-  relief(
-    'side-deck' + side,
+  const { x, z, inner, outer, run, end, rise } = curve,
+    kind = side > 0 ? 'east' : 'west',
+    spans = 3,
+    step = 90 / spans,
+    wide = outer - inner
+  // Turns and places a piece that is drawn along x, looking away from the centre.
+  const at = (px: number, pz: number, angle: number, way: number, fn: () => void) =>
+    group(side * px, 0, pz, side * (angle - 90) + (way > 0 ? 0 : 180), fn)
+  sized(
+    1,
     () => {
-      const arc = (y: number, a: number, b: number, tone: number, up: boolean) =>
-        sheet(
-          28,
-          1,
-          (u, v) => {
-            const t = ((90 - u * sweep) * Math.PI) / 180,
-              r = a + (b - a) * (up ? v : 1 - v)
-            return [side * r * Math.sin(t), y, r * Math.cos(t)]
-          },
-          tone,
-          true,
+      for (const [r, way] of [
+        [inner, -1],
+        [outer, 1],
+      ] as const) {
+        const stretch = (r * step * Math.PI) / 180 / pitch
+        walkPosts(r).forEach((p, i, all) =>
+          at(p.x, p.z, p.angle, way, () => {
+            // The curved walk is a tenth lower than the French gallery, as its deck is.
+            sized(side > 0 ? 0.9025 : 1, () => post(kind, 0, i))
+            if (i < all.length - 1) relief('side-footing', footing, 0, 0, 0, 1, 1, 1, 0xffffff)
+          }),
         )
-      return fuse(
-        arc(5.52, inner - 0.1, outer + 0.1, 0xf3ecdf, false),
-        arc(5.92, inner + 0.6, outer - 0.6, 0x8b857a, true),
+        for (let i = 0; i < spans; i++)
+          at(x, z, (i + 0.5) * step, 1, () =>
+            relief(
+              'side-eave' + way + kind,
+              () => bent(r, way, stretch, side > 0),
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              0xffffff,
+              way > 0 ? 0 : 180,
+            ),
+          )
+        // Straight lengths join the canopy of the wine tower and the wall of the court.
+        const eave = (long: number) =>
+          relief(
+            `side-awning-${kind}${long.toFixed(2)}`,
+            () => awning(long / pitch, side > 0),
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0xffffff,
+          )
+        at(x + r, z - 1.9, 0, way, () => eave(3.8))
+        at((x + range.outer) / 2, z + r, 90, way, () => eave(x - range.outer))
+      }
+      const middle = (inner + outer) / 2
+      for (const [y, tone] of [
+        [5.5, 0xf3ecdf],
+        [5.86, 0x8b857a],
+      ]) {
+        box(side * (x + middle), y, z - 1.9, wide - 0.4, 0.06, 3.8, tone)
+        box((side * (x + range.outer)) / 2, y, z + middle, x - range.outer, 0.06, wide - 0.4, tone)
+      }
+      // Ceiling and deck.
+      relief(
+        'side-deck' + side,
+        () => {
+          const arc = (y: number, a: number, b: number, tone: number, up: boolean) =>
+            sheet(
+              28,
+              1,
+              (u, v) => {
+                const t = ((90 - u * 90) * Math.PI) / 180,
+                  r = a + (b - a) * (up ? v : 1 - v)
+                return [side * r * Math.sin(t), y, r * Math.cos(t)]
+              },
+              tone,
+              true,
+            )
+          return fuse(
+            arc(5.52, inner - 0.1, outer + 0.1, 0xf3ecdf, false),
+            arc(5.92, inner + 0.6, outer - 0.6, 0x8b857a, true),
+          )
+        },
+        side * x,
+        0,
+        z,
+        1,
+        1,
+        1,
+        0xffffff,
       )
     },
-    side * x,
-    0,
-    z,
+    rise,
     1,
-    1,
-    1,
-    0xffffff,
   )
+  // A pale trough of flowers runs over each row of posts, held clear of the roof by a
+  // block at every post, so that the sky shows under it. A45561S has the inner one on both
+  // sides of the front. The air photograph has a second dark line along the outer edge.
+  const roll = dice(side + 40)
+  for (const [r, way] of [
+    [inner + 0.35, -1],
+    [outer - 0.35, 1],
+  ] as const) {
+    const foot = 5.28,
+      top = 5.78,
+      parts = 13
+    for (const p of walkPosts(r))
+      at(p.x, p.z, p.angle, way, () => box(0, 5, 0, 0.34, foot - 5, 0.3, 0xe6decf))
+    const length = (long: number) => {
+      box(0, foot, 0, long - 0.012, top - foot - 0.07, 0.46, 0xd9d0c0)
+      box(0, top - 0.07, 0, long - 0.004, 0.07, 0.54, 0xe6decf)
+      const plants = (n: number, size: number) =>
+        Array.from({ length: Math.round(n * long) }, () => {
+          const s = size * (0.6 + 0.8 * roll())
+          return {
+            x: (roll() - 0.5) * long,
+            y: top - 0.04,
+            z: 0.3 * (roll() - 0.5) + 0.06,
+            size: s,
+            height: s * (0.7 + 0.8 * roll()),
+            turn: 6.3 * roll(),
+            tilt: new T.Vector3(0.8 * (roll() - 0.5), 1, 0.7 * roll() - 0.1).normalize(),
+            colour: [0xf0dcd8, 0xe3b9b6, 0xe2c98a][Math.floor(roll() * 3)],
+          }
+        })
+      grow('foliage', plants(9, 0.34))
+      grow('rose', plants(2, 0.28))
+    }
+    const each = 90 / parts
+    for (let i = 0; i < parts; i++) {
+      const t = ((i + 0.5) * each * Math.PI) / 180
+      at(x + r * Math.cos(t), z + r * Math.sin(t), (i + 0.5) * each, way, () =>
+        length((r * each * Math.PI) / 180),
+      )
+    }
+    at(x + r, z - run / 2, 0, way, () => length(run))
+    at((x + range.outer) / 2, z + r, 90, way, () => length(x - range.outer))
+  }
+  // The walk leads to a side doorway of the court. A45561S shows its pale frame and
+  // the steps, and only darkness inside, so it stays closed.
+  const wall = range.outer,
+    [from, to] = [z + inner + 0.8, z + inner + 3.8],
+    mid = (from + to) / 2,
+    sill = 0.45
+  box(side * (wall + 0.005), sill, mid, 0.03, 3.5, to - from, 0x1c1916)
+  for (const k of both) box(side * wall, sill, mid + (k * (to - from)) / 2, 0.24, 3.5, 0.16, pale)
+  box(side * wall, sill + 3.5, mid, 0.24, 0.2, to - from + 0.16, pale)
+  for (let i = 0; i < 3; i++)
+    box(
+      side * (wall + (1.05 - 0.3 * i) / 2),
+      0,
+      mid,
+      1.05 - 0.3 * i,
+      (sill * (i + 1)) / 3,
+      to - from,
+      plinth,
+    )
+  // The last posts stand on blocks as high as the steps.
+  for (const r of [inner, outer]) box(side * (wall + 0.38), 0, z + r, 0.76, sill, 0.8, plinth)
 }
 export function courtSides() {
   playhouse()

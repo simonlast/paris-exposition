@@ -1,8 +1,7 @@
-import { displayCase, shopCases } from './displayCases.ts'
 import type { BufferGeometry } from 'three'
 import type { Put } from './street'
 import type { Finishes } from './streetMaterials'
-import { emptyRoom } from './emptyShop.ts'
+import { closedEnds, curtains } from './closedShops.ts'
 
 export function redfernWindow(put: Put, m: Finishes, cube: BufferGeometry, plane: BufferGeometry) {
   const metal = 0x332927,
@@ -23,17 +22,9 @@ export function redfernWindow(put: Put, m: Finishes, cube: BufferGeometry, plane
   // Full opening underneath the canvas. The arms hinge on both outer
   // stiles. Carry their profiles into the underside of the sign beam.
   box(0, 0.079, -0.762, 5.496, 0.186, 1.524, metal)
-  // Neither June plate resolves what stood inside.
-  const opening = { left: -2.69, right: 2.69, bottom: 0.3, top: 3.33 }
-  const lit = emptyRoom(put, m, {
-    left: -2.69,
-    right: 2.69,
-    floor: 0.2,
-    ceiling: 3.34,
-    depth: 1.5,
-    opening,
-  })
-  displayCase(put, m, cube, shopCases.redfern, lit.key, lit.light)
+  // Neither June plate resolves what stood inside, so each light is curtained.
+  const opening = { left: -2.69, right: 2.69, bottom: 0.2, top: 3.34 }
+  curtains(put, m, cube, opening, closedEnds.linen, { at: -0.2, pane: -0.04, parts: [-0.44, 0.44] })
   for (const s of [-1, 1]) {
     box(s * 2.29, 1.695, -0.03, 0.105, 3.39, 0.117, metal, m.bronze)
     box(s * 2.29, 1.273, 0.024, 0.032, 2.087, 0.025, fillet, m.bronze)

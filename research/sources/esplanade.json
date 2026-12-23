@@ -1292,40 +1292,30 @@
    "mural-transports"
   ]
  },
- "BERNARD-DANSE-MAM": {
+ "bernard-danse-nantes": {
   "type": "photograph",
-  "title": "La danse, plaster by Joseph Bernard made for the patio of Charles Plumet",
-  "maker": "Aurélie Dupuis, Azentis Technology",
-  "date": "about 1925, photographed later",
-  "archive": "Musée d'Art moderne de Paris, AMS 20",
-  "link": "https://www.navigart.fr/mamparis/artwork/joseph-bernard-la-danse-180000000003036",
-  "licence": "Public domain",
-  "colour": true,
-  "supports": [
-   "8"
-  ],
-  "shows": "The middle panel of the dance in the French gallery's court, whole, 207 by 451 cm.",
-  "files": [
-   "sculpture/bernard-middle.bin",
-   "sculpture/bernard-middle-normal.webp",
-   "sculpture/bernard-middle-shade.webp",
-   "sculpture/bernard-middle-tone.webp"
-  ]
- },
- "BERNARD-DANSE-NANTES": {
-  "type": "photograph",
-  "title": "La Danse, plaster frieze by Joseph Bernard ordered by the State for the fair",
-  "maker": "Musée d'arts de Nantes",
-  "date": "1924, photographed later",
-  "archive": "Centre national des arts plastiques, FNAC 3245 and 2935, on loan to Nantes",
+  "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
+  "maker": "Joseph Bernard, sculptor",
+  "date": "Undated photograph",
+  "archive": "Centre national des arts plastiques, FNAC 3245, in Nantes",
   "link": "https://collection.cnap.fr/artwork/joseph-bernard-la-danse-140000000049737",
   "licence": "Public domain",
   "colour": false,
+  "shows": "The whole dance in one strip: musicians and children at both ends, standing women, dancers. The State ordered it for the fair. The record says it was shown in two parts in the Patio Joseph Bernard.",
   "supports": [
+   "19",
    "8"
   ],
-  "shows": "All figures of the dance from one end to the other. The record says it was shown at the fair in two parts in the Patio Joseph Bernard.",
   "files": [
+   "sculpture/bernard-round-left.bin",
+   "sculpture/bernard-round-left-normal.webp",
+   "sculpture/bernard-round-left-shade.webp",
+   "sculpture/bernard-round-middle.bin",
+   "sculpture/bernard-round-middle-normal.webp",
+   "sculpture/bernard-round-middle-shade.webp",
+   "sculpture/bernard-round-right.bin",
+   "sculpture/bernard-round-right-normal.webp",
+   "sculpture/bernard-round-right-shade.webp",
    "sculpture/bernard-left.bin",
    "sculpture/bernard-left-normal.webp",
    "sculpture/bernard-left-shade.webp",
@@ -1334,6 +1324,26 @@
    "sculpture/bernard-right-normal.webp",
    "sculpture/bernard-right-shade.webp",
    "sculpture/bernard-right-tone.webp"
+  ]
+ },
+ "bernard-danse-paris": {
+  "type": "photograph",
+  "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
+  "maker": "Joseph Bernard, sculptor",
+  "date": "about 1925, photographed later",
+  "archive": "Musée d'Art moderne de Paris, AMS 20",
+  "link": "https://www.navigart.fr/mamparis/artwork/joseph-bernard-la-danse-180000000003036",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "The middle panel of the small court of the foreign sections, 207 by 451 cm: standing women, an embracing pair and dancers.",
+  "supports": [
+   "8"
+  ],
+  "files": [
+   "sculpture/bernard-middle.bin",
+   "sculpture/bernard-middle-normal.webp",
+   "sculpture/bernard-middle-shade.webp",
+   "sculpture/bernard-middle-tone.webp"
   ]
  },
  "CNAM-II-33": {

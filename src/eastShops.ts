@@ -61,7 +61,7 @@ export function eastShop(
     fill(stucco, wall, r, r + 0.48, -0.02, 4.01, 0.47, 0.606)
   }
   fill(stone, 0xb2a799, l, r, 0.06, 0.21, -1.54, 0.62)
-  // The bay behind the arched front is an empty room, see emptyShop.ts.
+  // The bay behind the arched front is an curtain, see closedShops.ts.
   if (!first) {
     fill(stone, 0x29242a, l, r, 0.14, h, -1.58, -1.51)
     for (const x of [l, r]) fill(stone, 0x3a3233, x - 0.01, x + 0.01, 0.15, h, -1.52, 0.465)

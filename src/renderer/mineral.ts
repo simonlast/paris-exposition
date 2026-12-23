@@ -222,7 +222,7 @@ const wheelMarks = `
 // Metres to the nearest kerb, below nought on the road. The round step of the
 // Sèvres basin stands in the road too, with a half disc before each arch.
 float kerbFoot(vec2 at,float kerb){
-  vec2 q=abs(at-vec2(${fit.x.toFixed(2)},${(fit.z + fit.scale * (basin.z - garden.z)).toFixed(2)}));
+  vec2 q=abs(at-vec2(${(fit.x + basin.aside).toFixed(2)},${(fit.z + fit.scale * (basin.z - garden.z)).toFixed(2)}));
   return max(kerb,-min(length(q)-${(fit.scale * basin.kerb).toFixed(3)},length(q-${(fit.scale * basin.ring * Math.SQRT1_2).toFixed(3)})-${(fit.scale * basin.disc).toFixed(3)}));
 }
 vec3 dice3(vec2 c){
@@ -452,6 +452,14 @@ ${slabs}
             g.colour=mix(vec3(.335,.316,.284),g.colour,.55)*1.12; g.tilt*=.6;
             g.colour=mix(g.colour,vec3(.36,.327,.276),.34*smoothstep(.45,.95,drift));
             groundRough=.86;
+            // Shoes bring dust and grit from the roads at both ends. It lies in
+            // patches, thickest along the edges (A45530).
+            float strewn_=.75*smoothstep(.46,.74,.55*drift+.45*midWear.b);
+            if(strewn_>.02){
+              Dusty grit_=dusty(p,p.yx,dx,dy,sunLean,-.22);
+              float lies_=strewn_*smoothstep(.1,.75,grit_.loose+.5*midWear.r);
+              g.colour=mix(g.colour,grit_.colour*vec3(1.04,1.01,.97),lies_); g.tilt=mix(g.tilt,grit_.tilt,lies_); groundSun=mix(1.,grit_.sun,lies_);
+            }
             } else {`
                 : '{'
             }

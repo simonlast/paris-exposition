@@ -28,8 +28,8 @@ const file = (a: [number, number], b: [number, number], n: number, facing: numbe
 
 export const seats: Seat[] = [
   // A45514. Two by the kerb of Vacherot's garden.
-  [-23.42, 333.7, 237, 'folded'],
-  [-23.95, 333.2, 228, 'folded'],
+  [-24.17, 333.55, 237, 'folded'],
+  [-24.7, 333.05, 228, 'folded'],
   // A45626S. Along the shrubs before the Halte-relais.
   [-151.2, -150.16, 252],
   [-150.6, -149.75, 262],
@@ -66,9 +66,11 @@ export const seats: Seat[] = [
   [-14.05, 395.6, 351, 'iron'],
   [-13.55, 395.7, 6, 'iron'],
   [-13.05, 395.55, 357, 'iron'],
-  // A45522S. Nine at the edge of the grass before Mulhouse, backs to the bed.
-  ...row([-11.6, 376.9], [-11.5, 374.5], 5, 92),
-  ...row([-11.55, 373.1], [-11.5, 371.3], 4, 88),
+  // A45522S. Nine on the sand between the kerb and the grass before Mulhouse, backs to the bed.
+  ...row([-11.55, 376.1], [-11.35, 373.7], 5, 92),
+  ...row([-11.35, 372.1], [-11.15, 370.5], 4, 88),
+  // And one by itself where the way goes up to the house.
+  [-12.5, 366, 268],
   // By L'Esprit Nouveau, in the garden view of the Fondation Le Corbusier: one
   // at the edge of the walk, two face to face past the shrubs at the far corner.
   [-151.05, -203.5, 205],
@@ -120,8 +122,15 @@ export const seats: Seat[] = [
   [38.45, 191.2, 268],
   [38.6, 192.0, 236],
   // A45571X. Seven along the flower bed on the far side of the gallery.
-  ...row([51.25, 173.6], [51.25, 178.3], 7, 90),
-  ...row([51.25, 165.9], [51.25, 168.9], 4, 90),
+  ...([172.12, 172.73, 173.24, 173.93, 174.36, 174.89, 175.55].map((z, i) => [
+    51.2 + 0.03 * Math.sin(i * 2.7),
+    z,
+    90 + 7 * Math.sin(i * 1.9),
+  ]) as Seat[]),
+  ...([167.6, 168.24, 168.91, 169.81].map((z, i) => [51.22, z, 90 + 8 * Math.sin(i * 2.3)]) as Seat[]),
+  // A45532S. Two by the marble box at the foot of La Maîtrise's north column.
+  [38.5, 213.45, 315],
+  [37.75, 213.2, 280],
   // A47206S. Along the path to La Maîtrise's great stair, on both sides.
   // They stand in loose groups on the gravel, turned as people left them.
   [15.4, 224.75, 158],
@@ -223,7 +232,7 @@ export const seats: Seat[] = [
   [-58.24, 275.7, 268],
   // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
   // the paving below, which A47058S and A46722S show clear.
-  [-28.2, 326.9, 176],
+  [-27.6, 327.5, 176],
   // A45526. Armchairs along the quay behind the urn, and more against a tree.
   [155.5, -95.8, 84, 'arm'],
   [152.2, -96.05, 98, 'arm'],
@@ -304,7 +313,7 @@ export const crates: Crate[] = [
   { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
   // Right of the porch in A47096S and A45593S, thin and feathery. Its pair stands
   // on the small lawn, see `cornerBed` in lambert.ts.
-  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.1 },
+  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.27 },
 ]
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the

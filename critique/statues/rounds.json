@@ -373,7 +373,7 @@
     "date": "2026-12-23",
     "human": true,
     "ratios": {
-      "plate": "BERNARD-DANSE-NANTES",
+      "plate": "bernard-danse-nantes",
       "head": [
         15.2,
         15.2
@@ -396,7 +396,7 @@
     "date": "2026-12-23",
     "human": true,
     "ratios": {
-      "plate": "BERNARD-DANSE-MAM",
+      "plate": "bernard-danse-paris",
       "head": [
         12.8,
         12.8
@@ -415,7 +415,7 @@
     "date": "2026-12-23",
     "human": true,
     "ratios": {
-      "plate": "BERNARD-DANSE-NANTES",
+      "plate": "bernard-danse-nantes",
       "head": [
         11.8,
         12.0
@@ -427,6 +427,75 @@
     },
     "instead": {
       "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
+      "bad": 4
+    }
+  },
+  "bernard-round-left": {
+    "shape": "32e80bbfdc5cb49b",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "the half-hidden heads behind the women are missing, faces soft",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "nav-4D28255",
+      "head": [
+        13.7,
+        13.95
+      ],
+      "headWidth": [
+        13.7,
+        14.4
+      ]
+    },
+    "instead": {
+      "shape": "flat figures drawn in code",
+      "bad": 4
+    }
+  },
+  "bernard-round-middle": {
+    "shape": "1f229fb15d30bebb",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "the bodies of the central group run together, ground too smooth and empty",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "nav-4D28255",
+      "head": [
+        13.7,
+        13.95
+      ],
+      "headWidth": [
+        13.7,
+        14.4
+      ]
+    },
+    "instead": {
+      "shape": "flat figures drawn in code",
+      "bad": 4
+    }
+  },
+  "bernard-round-right": {
+    "shape": "8ba327fda48d90a9",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "crisper than the two others, speckle at its edge",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "nav-4D28255",
+      "head": [
+        13.7,
+        13.95
+      ],
+      "headWidth": [
+        13.7,
+        14.4
+      ]
+    },
+    "instead": {
+      "shape": "flat figures drawn in code",
       "bad": 4
     }
   },

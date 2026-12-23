@@ -88,7 +88,7 @@ export const landing = [523.4, 523.75, 524.1].map((z, i): [number, number] => [z
 export const fountain = {
   x: axis,
   z: 491.4,
-  height: 14.69,
+  height: 14.52,
   // Its own scale. A45486 wants 0.91 here, pc-fountain-avenue about 0.97.
   k: 0.93,
   rim: 7.5,
@@ -100,7 +100,8 @@ export const fountain = {
 // Side galleries and back range, in metres. The parapet is 7.4 m high.
 export const range = {
   inner: 15.35,
-  outer: 26.1,
+  // Flush with the outer faces of the turrets, as plan II has it.
+  outer: 25.88,
   from: 509.6,
   south: 572.3,
   top: 7.1,
@@ -222,16 +223,33 @@ export const westPool: [number, number][] = [
   [-57, 510.9],
   [-48, 510.9],
 ]
-// The covered walk that carries each gallery round to the outer turrets.
-// Plan II draws its posts in pairs, one pair on each side of the road.
-export const curve = { x: 27.5, z: 497.5, inner: 12.85, outer: 16.69, sweep: 90, spans: 3 }
+// The covered walk that carries each gallery round to the outer turrets. Plan II draws
+// its posts in pairs, one pair on each side of the road, one at each end of the bend and
+// one at the wall. They lie on two rings about one centre, here moved 1.7 m north with the
+// turrets. A45561S puts the last two posts within 0.2 m of that. `run` is the straight
+// piece at each end, `angles` count from the avenue's side of the bend toward the court.
+export const curve = {
+  x: 28.05,
+  z: 497.9,
+  inner: 11.7,
+  outer: 16.2,
+  run: 2.1,
+  end: 1.85,
+  angles: [0, 23.2, 31.4, 55.8, 63.7, 90],
+  // Heights against those of the long galleries, from the near end of A45561S.
+  rise: 0.87,
+}
+// Posts of one ring: place and bearing about the centre, for the side to the east.
+export const walkPosts = (r: number) => [
+  { x: curve.x + r, z: curve.z - curve.run, angle: 0 },
+  ...curve.angles.map((angle) => {
+    const t = (angle * Math.PI) / 180
+    return { x: curve.x + r * Math.cos(t), z: curve.z + r * Math.sin(t), angle }
+  }),
+  { x: curve.x - curve.end, z: curve.z + r, angle: 90 },
+]
 const curved = (s: number) =>
-  [curve.inner, curve.outer].flatMap((r) =>
-    Array.from({ length: curve.spans + 1 }, (_, i) => {
-      const t = ((90 - (curve.sweep * i) / curve.spans) * Math.PI) / 180
-      return { x: s * (curve.x + r * Math.sin(t)), z: curve.z + r * Math.cos(t), r: 0.28 }
-    }),
-  )
+  [curve.inner, curve.outer].flatMap((r) => walkPosts(r).map(({ x, z }) => ({ x: s * x, z, r: 0.28 })))
 for (const [ref, s, set] of [
   ['2', 1, theatre],
   ['3', -1, library],

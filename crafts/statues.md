@@ -23,6 +23,18 @@ The full recipe is in `tools/sculpture/README.md`.
 
 **Known weakness.** The sides no photograph shows are a good guess, not a record. Say which they are for each piece. Reliefs still come out softer than statues.
 
+## A relief is real shape
+
+> the new reliefs on the bridge column and arches look flat and fake. make sure all carved reliefs everywhere are actually 3d. the one above the shops looks good
+>
+> Simon, 23 December 2026
+
+- Model the depth. A flat sheet with cut edges, a bump map or a picture with its shade painted in does not count, however good it looks from the front.
+- A form turns: a limb is round, its far side falls away, and its edge throws a shadow in low sun. One height with a rolled rim is a biscuit cutter.
+- Give the depth in centimetres, from the plate's shadows or a surviving cast. The dancers over the Collectionneur's windows stand about 8 cm out, over 1.9 m.
+- Test it steeply from the side, with the sun along the wall. A flat piece shows at once.
+- If the plate is too small to give real shape, look for the surviving piece, a cast or another edition first. A calm surface with the plate's tone (above, "under about 200 plate pixels") is a last resort for carving nobody can come near.
+
 ## Test pieces
 
 <!-- pieces -->

@@ -18,7 +18,7 @@ import { bernard, bernardPanels, decorators, galleryStatues, line, pitch } from 
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
-import { moved, salon } from './south/hotelSites.ts'
+import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
@@ -62,6 +62,15 @@ export const stuffs = {
     roughness: 0.82,
     metalness: 0,
     weather: 0.7,
+  },
+  // Carved in the coat of the wall round it, so no paler than that wall is drawn (A45579S).
+  coated: {
+    colour: 0xc9c4b7,
+    bloom: 0xd0cbbf,
+    hollow: 0x8f8878,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.5,
   },
   // Grey limestone, darker than the plaster behind it in A47966S.
   greystone: {
@@ -232,7 +241,18 @@ export const stuffs = {
     metalness: 0.45,
     weather: 0.6,
   },
-  // Painted plaster on the piers of the arcade: cream, with old gold left in the hollows (A47099).
+  // Painted plaster on the piers of the arcade: cream fruit over a niche of pale gold (A47099, A45572S).
+  arcadePlaster: {
+    colour: 0xb7b09c,
+    bloom: 0xc3bdac,
+    hollow: 0x968a6e,
+    roughness: 0.84,
+    metalness: 0,
+    weather: 0.45,
+    // The panel below the bunch is yellower than the bunch and about as light (A45572S).
+    low: { under: 2, colour: 0xbda671 },
+  },
+  // Cream paint with old gold left in the hollows.
   gilt: {
     colour: 0xb7b09c,
     bloom: 0xc3bdac,
@@ -394,8 +414,9 @@ const SIDE: [string, number, number, number?][] = [
 export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 // How far the back of the pylon's carving lies from its middle.
 const pylonFace = 0.302
-// Where the woman with the sword stands, solved from A45568S and A45590 together.
-export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
+// Where the woman with the sword stands, solved from A45571X and A45590 together
+// with the gallery and Lambert's fence.
+export const swordBearer = { x: 36.47, y: 0.341, z: 170.5 }
 // Dejean's Welcome on her block before the Porte de la Concorde: `gateRing.statue` in
 // cours/plan.ts, enlarged and turned with the gate.
 export const welcome: Site = {
@@ -416,9 +437,9 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   name: `Nymphéas · Seated girl ${a}`,
   cast: 'nympheas-girl',
   stuff: 'pondBronze',
-  x: -0.8 + 7.275 * Math.sin((a * Math.PI) / 180),
+  x: -1.08 + 7.275 * Math.sin((a * Math.PI) / 180),
   y: 2.949,
-  z: 294.03 + 7.275 * Math.cos((a * Math.PI) / 180),
+  z: 295.26 + 7.275 * Math.cos((a * Math.PI) / 180),
   facing: a,
   scale: 1.08,
   reach: 30,
@@ -499,7 +520,7 @@ const placed: Site[] = [
     return {
       name: 'Galerie des boutiques · pier ' + (i + 1),
       cast: 'arcade-fruit',
-      stuff: back ? 'giltRed' : 'gilt',
+      stuff: back ? 'giltRed' : 'arcadePlaster',
       x: back ? galerie.heel : galerie.x,
       y: floorAt(z) + 1.273,
       z,
@@ -513,18 +534,19 @@ const placed: Site[] = [
     cast: 'clichy-sword',
     stuff: 'wornBronze',
     ...swordBearer,
+    scale: 1.03,
     facing: 89.5,
     reach: 45,
   },
   {
     // A girl under a scroll of flowers, over a small basin. Sculptor not known. Turned, sized
-    // and placed from A45568S and A45590 together.
+    // and placed from A45568S and A45590 together, with the gallery.
     name: 'Place Clichy · Marble fountain',
     cast: 'clichy-marble',
     stuff: 'marble',
-    x: 37.36,
+    x: 37.15,
     y: 0.24,
-    z: 172.745,
+    z: 172.9,
     facing: 98,
     reach: 30,
   },
@@ -543,11 +565,21 @@ const placed: Site[] = [
     name: 'Collectionneur · Hommage à Jean Goujon',
     cast: 'janniot-goujon',
     stuff: 'limestone',
-    x: salon.x + moved.x + salon.group.x,
+    x: janniot.x,
     y: salon.group.h,
-    z: moved.z + salon.group.z + salon.group.d / 2,
+    z: janniot.z + salon.group.d / 2,
     facing: 180,
   },
+  // Joseph Bernard's dancers on the round salon, bent to its wall (tools/rotunda_frieze).
+  ...Object.entries(frieze.panels).map(([side, middle]) => ({
+    name: 'Collectionneur · Dancers, ' + side,
+    cast: 'bernard-round-' + side,
+    stuff: 'coated' as const,
+    ...ground(0, salon.round.z),
+    y: frieze.foot * rise,
+    facing: 180 + middle,
+    reach: 45,
+  })),
   {
     // A woman before a slab hung with leaves. Sculptor not known.
     name: 'La Maîtrise · Stone nude on the lawn',
