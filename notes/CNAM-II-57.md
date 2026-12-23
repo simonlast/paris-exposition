@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T04:02Z
+seen: 2026-12-23T16:49Z
 expect: 5.5
 why: The portal, dome and carving stand in their places; the hall behind is too dark.
 ---
@@ -25,7 +25,15 @@ The hedges hide the troughs of geraniums here. Later in the summer they had grow
 
 ## What still differs
 
-- The disc in each square round the drum is blank. The photograph has a faint relief in each, too small to read.
+- The walls are one blank off-white with knife edges, and seams show at both ends of the block under the drum.
+- The hall is dim and closed. In the photograph bright garden light comes through it, and its floor blazes against black piers.
+- The fountain is a smooth, black, tiered cone. The photograph has a tall, ragged stack of narrow, upright pieces.
+- The slabs have a few faint outlines. The photograph has dense flowers and leaves.
+- The pillars are dark with white stripes, capitals and discs. The photograph has pale shafts that run straight to the lintel.
+- The figures over the portal are smooth, with blank faces.
+- The long flower boxes under the slabs are hidden or missing. Hedges and small pedestals stand there.
+- The disc in each square round the drum is blank and like its neighbours.
+- The road is smeared sideways, and the folding chairs are missing.
 
 ## Must not be lost
 
@@ -34,3 +42,4 @@ The hedges hide the troughs of geraniums here. Later in the summer they had grow
 ## History
 
 - 33: New comparison.
+- 39: First look by a critic, gap 3: the front is right in its outline and frieze, but its walls are blank and its hall is dark.
