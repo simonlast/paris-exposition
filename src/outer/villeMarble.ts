@@ -11,7 +11,7 @@ import { brick, kerb, parterre, portico, pot, strip } from './villePlan.ts'
 // Plan VI gives the rest: piers, six columns, the back wall and the steps. The other end repeats
 // the first, and the hall is plain because no picture shows it.
 const white = 0xdbd5c8
-const gold = 0x9c8656
+const gold = 0x8f8260
 const clay = [0xcdbf9f, 0xc4b491, 0xd6c9ab, 0xbfb08f]
 const dusk = [0x8e9296, 0x989a9b, 0x858b92]
 
@@ -186,11 +186,13 @@ function bed(f: Form) {
   for (let zz = inner.back; zz < inner.front - 0.1; zz += step) for (const x of [inner.left - 0.2, inner.right + 0.2]) f.at(x, 0, zz + step / 2, 90, () => flag(0, 0, step, 0.28))
 }
 
+// Height of the cap at `r`, 0 in the middle and 1 at the rim: a full round that flares at its foot.
+const swell = (r: number) => 0.285 * (1 - Math.min(1, r) ** 2.5) ** 1.7
 // Square cage on four short legs: gilt bars, fine wire, a moulded rim with discs at the corners and
-// four ribs that swing up to a ball.
+// four ribs that swing up to an egg.
 function cage(f: Form) {
   const h = 0.53
-  const [low, rim] = [0.42, 1.5]
+  const [low, rim] = [0.43, 1.44]
   f.use('metal', 0x4c4233)
   for (const x of [-0.27, 0.27]) for (const z of [-0.27, 0.27]) f.box(x, 0, z, 0.07, low - 0.03, 0.07, 0.006)
   f.box(0, low - 0.05, 0, 0.8, 0.05, 0.8)
@@ -208,13 +210,13 @@ function cage(f: Form) {
       // Rib over the corner and the disc at its foot.
       f.at(0, 0, 0, 45, () => {
         const q = h * Math.SQRT2
-        const line: P[] = Array.from({ length: 15 }, (_, i) => {
-          const t = i / 14
-          return [q * (1 - t) - 0.04 * (1 - t), rim + 0.06 + 0.36 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.12)) ** 1.25]
+        const line: P[] = Array.from({ length: 21 }, (_, i) => {
+          const r = 1 - i / 20
+          return [(q - 0.04) * r, rim + 0.06 + swell(r)]
         })
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 20; i++) {
           const [[x, y], [X, Y]] = [line[i], line[i + 1]]
-          const c: P[] = [[-0.022, 0], [0.022, 0], [0.022, 0.035], [-0.022, 0.035]]
+          const c: P[] = [[-0.026, 0], [0.026, 0], [0.026, 0.03], [-0.026, 0.03]]
           for (let j = 0; j < 4; j++) {
             const [[a, b], [A, B]] = [c[j], c[(j + 1) % 4]]
             f.quad([a, y + b, x], [A, y + B, x], [A, Y + B, X], [a, Y + b, X])
@@ -227,11 +229,11 @@ function cage(f: Form) {
       dome(f, h, rim)
     })
   f.use('metal', gold, 1.08)
-  f.lathe(0, 0, [[rim + 0.40, 0.05], [rim + 0.45, 0.055], [rim + 0.47, 0.03], [rim + 0.50, 0.058], [rim + 0.54, 0.072], [rim + 0.59, 0.066], [rim + 0.63, 0.035], [rim + 0.64, 0]], 20)
+f.lathe(0, 0, [[rim + 0.34, 0.045], [rim + 0.38, 0.04], [rim + 0.395, 0.022], [rim + 0.415, 0.04], [rim + 0.45, 0.052], [rim + 0.49, 0.05], [rim + 0.53, 0.034], [rim + 0.552, 0]], 20)
 }
 // Woven wire: slanting threads both ways, thin flat strips so that they stay light to draw.
 function mesh(f: Form, half: number, low: number, high: number, z: number) {
-  f.use('metal', 0x857650)
+  f.use('metal', 0x7f7558)
   const [w, step] = [0.0016, 0.036]
   const tall = high - low
   for (const e of [-1, 1])
@@ -246,8 +248,8 @@ function mesh(f: Form, half: number, low: number, high: number, z: number) {
 }
 // Wire over one quarter of the roof.
 function dome(f: Form, h: number, rim: number) {
-  f.use('metal', 0x857650)
-  const rise = (t: number) => rim + 0.075 + 0.36 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.12)) ** 1.25
+  f.use('metal', 0x7f7558)
+  const rise = (t: number) => rim + 0.075 + swell(1 - t)
   const at = (u: number, t: number): XYZ => [u * h * (1 - t), rise(t), (h - 0.03) * (1 - t)]
   const strip_ = (a: XYZ, b: XYZ, o: XYZ) => {
     const m = (p: XYZ, s: number): XYZ => [p[0] + s * o[0], p[1] + s * o[1], p[2] + s * o[2]]

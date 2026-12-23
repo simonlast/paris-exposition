@@ -186,11 +186,11 @@ export const sideCenterAt = (z: number, x: number) =>
 // sight with its top. How far back they stand on that line comes from 696 and A46137S, which show the
 // row against the clock tower. The species is inferred.
 export const clockGrove = [
-  { x: -23.6, z: -157.7, height: 19.9, angle: 0.32, width: 0.66, elm: true, exact: true },
-  { x: -24.4, z: -165.4, height: 18.9, angle: 3.21, width: 0.64, elm: true, exact: true },
-  { x: -24, z: -171, height: 19.3, angle: 1.9, width: 0.62, elm: true, exact: true },
-  { x: -24.2, z: -177, height: 21.2, angle: 5.23, width: 0.62, elm: true, exact: true },
-  { x: -23.8, z: -181.4, height: 14.7, angle: 4.1, width: 0.6, elm: true, exact: true },
+  { x: -23.6, z: -157.7, height: 19.9, angle: 0.32, width: 0.66, round: true, exact: true },
+  { x: -24.4, z: -165.4, height: 18.9, angle: 3.21, width: 0.64, round: true, exact: true },
+  { x: -24, z: -171, height: 19.3, angle: 1.9, width: 0.62, round: true, exact: true },
+  { x: -24.2, z: -177, height: 21.2, angle: 5.23, width: 0.62, round: true, exact: true },
+  { x: -23.8, z: -181.4, height: 14.7, angle: 4.1, width: 0.6, round: true, exact: true },
 ]
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
