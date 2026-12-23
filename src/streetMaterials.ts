@@ -410,7 +410,7 @@ export async function streetMaterials(
   // (0.66 of its light) and nearly grey in A47154 (0.73). This lies between them.
   // All three plates of it, A47195 too, are a sixth redder than the road against
   // green, never a fifth. More red than this looks pink on the walk.
-  stucco.color.setRGB(0.443, 0.446, 0.43)
+  stucco.color.setRGB(0.446, 0.44, 0.427)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
@@ -603,7 +603,9 @@ export async function streetMaterials(
       'vColor=vec4(instanceColor*color.x,1.);',
     )
   }
-  const pier = carved(plain, pierNormals, pierTone, unit)
+  // In raking light the full slopes went black in every furrow. In A47154 the furrows
+  // stay a quarter darker than the ridges, no more.
+  const pier = carved(plain, pierNormals, pierTone, unit, false, 0.55)
   // The same smear left these at half the light of the shaft, where A47154 has seven
   // eighths. The shaft behind casts for them.
   pier.userData.fine = true
