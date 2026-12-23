@@ -33,6 +33,15 @@
       "garden": [32.3, 10.1],
       "esplanade": [34.0, 8.9],
       "map": [58.2, 23.5]
+    },
+    {
+      "sha": "d1c7fe3d",
+      "date": "2026-12-23T01:37:00Z",
+      "what": "A mirror that stands still keeps its list of pieces",
+      "cours": [38.3, 18.6],
+      "garden": [32.3, 10.2],
+      "esplanade": [33.8, 9.0],
+      "map": [58.3, 23.8]
     }
   ]
 }
