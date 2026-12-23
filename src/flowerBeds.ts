@@ -13,7 +13,7 @@ import { inside, type Corner } from './ground/bank.ts'
 const petals = {
   // Brick, rose and dark red side by side.
   scarlet: [0xbc4630, 0x9c3429, 0xc9604a, 0xb9402c, 0xc25a52, 0xa83a2c],
-  orange: [0xb5664a, 0xa3563f, 0xc0755a, 0xad5c40],
+  orange: [0xd28a64, 0xc4784f, 0xdc9a74, 0xcc8058],
   white: [0xeee9de, 0xe6dfd2, 0xf1ece4],
   gold: [0xdf9a2e, 0xe6ad3c, 0xd9832a, 0xe9bd58],
   rose: [0xc9667a, 0xd57f8c, 0xb95468],
@@ -218,11 +218,11 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], 
           size: 1.15 + 0.2 * r(),
           height: (full ? 1.75 : 1.4) + 0.7 * r(),
           turn: 6 * r(),
-          colour: r() < 0.75 ? 0x434c9c : 0x6069b4,
+          colour: r() < 0.6 ? 0x8791d0 : 0xa3acdf,
         })
       grit.push({ x: x + 0.3 * at(), y: 0.05, z: z + 0.3 * at(), size: 0.8 + 0.6 * r(), height: 0.8 + 0.6 * r(), turn: 6.3 * r() })
       if (clump && r() < 0.15) continue
-      const flowering = r() < (full ? 0.74 - 0.46 * front : 0.98 - 0.78 * front + 0.14 * here)
+      const flowering = r() < (full ? 0.56 - 0.42 * front : 0.98 - 0.78 * front + 0.14 * here)
       const set = r() < (full ? 0.27 : 0.24) ? petals.white : petals.orange
       ;(flowering ? heads : leafy).push({
         x,
@@ -374,7 +374,7 @@ export { inside }
 
 // A carpet bed in a lawn: a dark red heart, knee high, in a close band of
 // yellow-green. `outline` is the edge of the lawn. A47172 and A47173.
-export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0, pale = false, low = 1 } = {}) {
+export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42, y = 0, pale = false, low = 1, shade = 0 } = {}) {
   const xs = outline.map(([x]) => x),
     zs = outline.map(([, z]) => z)
   const r = dice(xs[0] + xs[1], zs[0])
@@ -416,7 +416,7 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
   const lean = () => new T.Vector3(0.24 * (r() - 0.5), 1, 0.24 * (r() - 0.5)).normalize()
   const gold = (x: number, z: number) => {
     const size = 0.9 + 0.16 * r()
-    return { x, y, z, size, height: low * (1.2 + 0.2 * r()), turn: 6.3 * r(), tilt: lean() }
+    return { x, y, z, size, height: low * (1.2 + 0.2 * r()), turn: 6.3 * r(), tilt: lean(), shade: 0.6 * shade }
   }
   grow(pale ? 'creamleaf' : 'feather', [
     ...row(0.1, grass + 0.06, gold),
@@ -428,9 +428,10 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
     const size = 0.95 + 0.25 * r()
     // Heaped towards the middle.
     const height = low * ((pale ? 0.75 : 1.35) + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.86 + 0.28 * r())
-    return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean() }
+    return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean(), shade: Math.min(0.95, 1.55 * shade) }
   }
-  grow('bloodleaf', [...row(0.15, edge, red), ...fill(0.175, edge + 0.08, Infinity, red)])
+  // In the shade of the trades' court the leaves look plum, nearly black. A47125S.
+  grow(shade ? 'plumleaf' : 'bloodleaf', [...row(0.15, edge, red), ...fill(0.175, edge + 0.08, Infinity, red)])
 }
 
 // What the eight-sided planters of the shop arcade hold: broad soft leaves in
@@ -701,7 +702,7 @@ export function shrubRow(long: number, deep: number, y: number, { rise = 0.8, fl
       height: rise * tall * (0.92 + 0.16 * r()),
       turn: 6.3 * r(),
       tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.25 * r() * Math.sign(z)).normalize(),
-      shade: 0.15,
+      shade: 0.3,
     }))
   grow('bay', [...row(-0.24 * deep, 1.04), ...row((flowers ? 0.02 : 0.24) * deep, 0.94)])
   if (!flowers) return

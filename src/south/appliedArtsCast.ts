@@ -607,6 +607,11 @@ export function slated(
   g.setAttribute('color', new T.BufferAttribute(new Uint8Array(c), 4, true))
   g.setIndex(index)
   g.computeVertexNormals()
+  // The tail of a slate is lit as its face, dark only by its paint. From afar it is
+  // finer than a pixel, and a side of its own would glitter.
+  const n = g.getAttribute('normal')
+  for (let s = 0; s < n.count; s += 12)
+    for (let k = 0; k < 4; k++) n.setXYZ(s + 8 + k, n.getX(s), n.getY(s), n.getZ(s))
   // Dark boards underneath, so that no sky shows through the joints.
   const boards = sheet(
     80,

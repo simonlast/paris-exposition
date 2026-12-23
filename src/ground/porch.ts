@@ -8,6 +8,9 @@ import { east, line, pitch } from '../south/towerSites.ts'
 export const porchFloorLift = 0.107
 // The kerb along the path is a row of its own, in metres from the post line.
 export const porchEdge = { slabs: 0.19, kerb: 0.443 }
+// The gravel of the path lies half way up the kerb and falls away from it: about 6 cm of
+// stone show in A46158S, and next to nothing in A45557S.
+export const gravelBank = { height: 0.045, width: 0.6 }
 
 const f = (n: number) => n.toFixed(3)
 // Needs scanPars, hexTiling, wearMap and dustRoad.

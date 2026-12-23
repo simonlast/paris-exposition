@@ -40,6 +40,8 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 
 When a plate shows a wall square on, take its real veins. `tools/sevres_marble.py` turns the wall upright with the camera of the view and stores the distance to the edge of every vein, 2 mm to a pixel, beside a plain picture of the veins for afar. The shader in `src/south/sevresMarble.ts` keeps the edge sharp from any distance and adds grit, rust and hair veins that no plate can show. The same tool sews a sheet that repeats, for walls no plate shows.
 
+**More of the same stone than the plate shows.** Don't sew a sheet from pieces of a traced face and shrink it: every piece returns, and the veins turn into worms. Read the sizes and the lie of the veins from the plates and lay new ones by those rules, as `shells` in `tools/sevres_marble.py` does. Compare the drawn sheet with the tracing at the same scale before looking at the scene. Then measure red over blue, brightness and spread of the stone beside the plate: ours was a third too red and half as bright, and no judge had said so. About half of the veins are solid; an even rim round a hollow middle reads as a sticker.
+
 **Marble that comes from a photograph.** Up close its pixels show. Don't sharpen the picture: move the threshold between its dark and pale parts by the flecks of the scan, as `mirrorStreet` in `src/south/galleryPolish.ts` does for the French gallery. Turn slabs over, never mirror them.
 
 ## Worn edges
@@ -80,3 +82,11 @@ Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the wh
 - Measure gilding against the sky or the stone beside it, not by eye. In the sun of A73764X the figures are .53 to .72 as bright as the sky, .44 in the hollows; red over blue is 1.2 to 1.4 against the sky, where today's gold is above 2. In the shade of A73765X they are .3 to .45, and still brown underneath and grey on top.
 - One even colour with much metal goes black against a bright sky, because it only mirrors what is behind you. Dust and film scatter light, and that keeps the form readable.
 - A gilt relief in stone (`courtGilt`) is stone washed with gold: .7 as bright as its stone in A47122S.
+
+## Slates and other fine courses
+
+A roof of slates laid one by one breaks into rings from afar. Give the shape a name that begins `coursed` and it melts into the mean of its paint where a course is finer than a pixel (`paintedCourses` in `src/kit.ts`). Give the narrow side of each piece the normal of its face.
+
+## A reflection worked out in a shader
+
+Add it after `#include <aomap_fragment>`. The traced light of a room or porch multiplies everything specular there, which dims and tints a mirror picture that is already complete (`streetSeen` in `src/south/galleryPolish.ts`).

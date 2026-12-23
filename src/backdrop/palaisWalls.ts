@@ -3,7 +3,17 @@ import { Finish, type Mass } from './mass.ts'
 import { balusters, boss, eggs, face, husks, laurel, shield, stamp } from './carved.ts'
 import { antinOpen, antinSide, stack, stairTower } from './antin.ts'
 import { vase } from './orders.ts'
-import { antinEnd, arc, curved, cx, middle, outline, porchEdge, recess, type Point } from './palaisPlan.ts'
+import {
+  antinEnd,
+  arc,
+  curved,
+  cx,
+  middle,
+  outline,
+  porchEdge,
+  recess,
+  type Point,
+} from './palaisPlan.ts'
 import { corner as hollowAt, hollows, wingFoot } from './palaisColumns.ts'
 
 // Fronts of the Grand Palais towards the avenue, the river and the
@@ -733,7 +743,8 @@ export function walls(m: Mass) {
   }
   const centre = (i: number) => level(i) >= 0 && level(i) < 1
   const oval = (i: number) => level(i) > 30
-  const solid = (i: number) => !atPorch(i) && !atWing(i) && !curved(i) && !centre(i) && !antinOpen(i - firstAntin)
+  const solid = (i: number) =>
+    !atPorch(i) && !atWing(i) && !antinOpen(i - firstAntin) && !curved(i) && !centre(i)
   sweep(m, outline, plinth, stone, Finish.stone, (i) => !atPorch(i))
   // A shelf inside the foot of the wall, never seen. Without it the sun shone on the ground within
   // the hollow walls, and that light showed as a white line along their foot.

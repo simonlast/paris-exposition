@@ -33,6 +33,7 @@ import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { poolPictures } from './renderer/around.ts'
 import { waterUniforms } from './renderer/water.ts'
+import { fairJets } from './renderer/jets.ts'
 import { riverSurface } from './renderer/river'
 import {
   riverInView,
@@ -44,7 +45,7 @@ import {
 import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
-import { greyDay, parisLight } from './parisLight'
+import { exposed, parisLight } from './parisLight'
 import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
 import shelterURL from './shelter.bin?url'
@@ -132,6 +133,7 @@ export async function world(
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
   const hazySun = new T.Color(0xfffaf2)
+  const ahead = new T.Vector3()
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -186,7 +188,8 @@ export async function world(
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   probe?.begin('workshop wait')
-  await workshop.done
+  // Whoever has lost the line hears it now, not after the pavilions are built as well.
+  await Promise.all([workshop.done, iron.arrived()])
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   const statues = sculpture(scene, casts)
@@ -196,6 +199,8 @@ export async function world(
   const reflectWindows = windowMirrors(
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
+  const jets = fairJets()
+  scene.add(...jets.meshes)
   const aroundPools = poolPictures(scene)
   drawAlike(scene)
   air.bind(scene, shelter, bounce)
@@ -292,13 +297,18 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
+  const renewWindows = () => {
+    reflectWindows.renew()
+    for (const pane of Object.values(finishes.bent)) pane.renew()
+    unsharp = true
+  }
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
   let poolsLeft = true
-  const stepPools = (light: string, still: boolean, seconds: number) =>
+  const stepPools = (light: string, still: boolean, seconds: number, hidden: (box: T.Box3) => boolean) =>
     aroundPools.step({
       renderer,
       scene,
@@ -307,6 +317,7 @@ export async function world(
       light,
       still,
       busy: arriving,
+      hidden,
       plant: (eye, all) => advanceTrees(seconds, eye, all),
     })
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
@@ -380,6 +391,7 @@ export async function world(
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
+    jets.show(lens?.id)
     const relit = previousLight !== light
     if (relit) {
       // Restore walk lighting before a surface can appear in a mirror.
@@ -396,13 +408,27 @@ export async function world(
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
       air.uniforms.smoke.value = lighting.smoke
+      air.uniforms.mist.value = lighting.mist
       // Under haze a photograph's sky is printed to the tone of the plates, hardly
       // lighter than pale stone, whatever the exposure of the ground. On a clear day
       // its clouds are as white as the walls.
-      const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
+      const stops = lens ? T.MathUtils.clamp(exposed(lens.id, lens.ev), -1, 0.6) : 0
       const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
-      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * 2 ** -stops, hazy) : 1
-      air.uniforms.mist.value = lighting.mist
+      // A sunny front may not stand before a leaden sky: judges marked that down
+      // (A46206S, A47066). Where a strong sun comes through the haze the sky is brighter,
+      // with some blue. Clear days need none.
+      const fair = lens
+        ? T.MathUtils.smoothstep(lighting.strength * lighting.sun.y, 1.6, 2.3) *
+          T.MathUtils.smoothstep(lighting.haze, 0.3, 0.5)
+        : 0
+      air.uniforms.fairness.value = fair
+      // A closed sky is darker still: 83 against our 91 in lightness on the plates that
+      // have one (critique/tones/35.json).
+      const closed = 1 - 0.27 * T.MathUtils.smoothstep(lighting.haze, 0.76, 0.92) * (1 - fair)
+      // Towards the sun the sky is bright enough (A45514).
+      camera.getWorldDirection(ahead)
+      const lift = 0.35 * fair * (1 - T.MathUtils.smoothstep(ahead.dot(lighting.sun), 0, 0.6))
+      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * (1 + lift) * 2 ** -stops, hazy) * closed : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -423,8 +449,7 @@ export async function world(
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
         turned * gain,
-        lighting.warm ??
-          (lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0.3, 0.9) : 0),
+        lighting.warm ?? (lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0.3, 0.9) : 0),
         1,
       )
       walkScale.set(air.indirectScale.value.x, gain * daylight.bounce, daylight.warm, 1)
@@ -458,6 +483,8 @@ export async function world(
     if (complete && !late.left() && !moved) {
       complete = false
       aroundPools.renew()
+      // A mirror drawn before the trees were there would keep shining with open sky.
+      renewWindows()
       poolsLeft = true
       detailSun.update(renderer, scene, sun)
       passageSun.update(renderer, scene, sun)
@@ -478,17 +505,31 @@ export async function world(
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
     // Now and then the water stirs. A comparison shows it at rest.
     waterUniforms.breeze.value = seconds
+    const walls = eyeOccluders(scene, camera, frustum),
+      cover = eyeCover(scene, camera)
+    const hidden = (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box)
     // What stands round the nearest pools, for the water to mirror.
     if (moved || relit || poolsLeft) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
-      poolsLeft = stepPools(light, !!lens, seconds)
+      poolsLeft = stepPools(light, !!lens, seconds, hidden)
       water.material.uniforms.indirect.value = false
       probe?.end()
     }
-    const walls = eyeOccluders(scene, camera, frustum),
-      cover = eyeCover(scene, camera)
-    advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))
+    const mirrors = {
+      renderer,
+      scene,
+      eye: camera,
+      frustum,
+      light,
+      still: !!lens,
+      opening: arriving,
+      hidden,
+    }
+    // What the windows drawn in this frame show from behind the visitor's back. The trees that
+    // stand there are put out for them alone, and never for the main picture.
+    const mirrored = moved || relit || unsharp ? reflectWindows.plan(mirrors) : undefined
+    advanceTrees(seconds, camera.position, frustum, hidden, mirrored)
     if (moved || relit) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -506,22 +547,13 @@ export async function world(
     if (moved || relit || unsharp) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
-      const update = {
-        renderer,
-        scene,
-        eye: camera,
-        frustum,
-        light,
-        still: !!lens,
-        opening: arriving,
-        hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
-      }
-      unsharp = reflectWindows(update)
+      unsharp = reflectWindows(mirrors)
       for (const pane of Object.values(finishes.bent)) {
-        pane.prepare(update)
+        pane.prepare(mirrors)
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
+      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
@@ -571,7 +603,7 @@ export async function world(
       scene,
       camera,
       1,
-      lens && (lens.ev ?? greyDay(lens.id)),
+      lens && exposed(lens.id, lens.ev),
       !lens,
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,
@@ -585,6 +617,7 @@ export async function world(
         .catch((e) => console.warn(e))
         .finally(() => {
           arriving = false
+          renewWindows()
           // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })

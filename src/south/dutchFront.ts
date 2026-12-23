@@ -19,7 +19,14 @@ const gap = 1.615,
   bar = 2.94
 
 // Thin rods between points, for the lead lines and the letters.
-export const rod = ([x, y]: number[], [X, Y]: number[], z: number, w: number, d: number, paint: number) => {
+export const rod = (
+  [x, y]: number[],
+  [X, Y]: number[],
+  z: number,
+  w: number,
+  d: number,
+  paint: number,
+) => {
   const l = Math.hypot(X - x, Y - y)
   const g = new T.BoxGeometry(w, l, d).rotateZ(-Math.atan2(X - x, Y - y))
   return painted(g.translate((x + X) / 2, (y + Y) / 2, z), paint)

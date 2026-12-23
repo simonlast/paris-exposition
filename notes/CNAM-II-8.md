@@ -37,3 +37,7 @@ The north front and the west side of the Société de l'Art appliqué aux métie
 ## Must not be lost
 
 - The two gables, the bell-shaped slates of the bay, and the step in the balustrade at the corner.
+
+## History
+
+- 34: First close look, 2.5: the house stands right, slates and balustrade give it away.

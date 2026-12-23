@@ -58,13 +58,25 @@ const fronts: Record<string, [from: number, to: number, way?: string]> = {
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
+  // The passage opens to the west, 2.7 m inside its box.
+  'Art en Alsace': [6, 7.4, '-d.x'],
   // The arch opens to the west. Its box also holds the outer face of the piers.
   'Porch of the Petit Palais': [-0.6, 0.7, '-d.x'],
   // From the glass to a foot behind it. Reveals and frames belong to the street.
   'Eastern shops of the bridge': [2.2, 2.58],
   'Western shops of the bridge': [2.2, 2.58],
 }
-const airy = ['Eastern covered walk', 'Passage of Tunisia', 'Porch of Algeria', 'Porch of West Africa']
+const airy = [
+  'Eastern covered walk',
+  'Art en Alsace',
+  'Passage of Tunisia',
+  'Porch of Algeria',
+  'Porch of West Africa',
+]
+// Open porches inside the box of a house. The points of the house know them best, as those of the
+// street stand metres apart and half of them in the dark behind the wall. But a photograph's
+// stronger sky reaches them too: A48013.
+const porches: Record<string, string> = { 'House of Alsace': 'd.x>2.6&&d.z<-4.7' }
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
@@ -75,6 +87,41 @@ const wider: Record<string, number> = {
   'Bedroom of the Collectionneur': 0.05,
   'Bathroom of the Collectionneur': 0.05,
 }
+// Boxes that reach through the wall and also hold its outer face, which the light of the room
+// left black or brown in full day (Austria and the materials gallery, live in 36 and 37). How
+// deep that face lies in the box, in metres, on its sides west, east, north and south as the
+// box is turned. Measured by rays from outside.
+export const skins: Record<string, [number, number, number, number]> = {
+  'Polish painted hall': [0.08, 1, 0, 0],
+  'Pomone side rooms': [0.21, 0, 0, 0],
+  'Pomone salon': [0, 0, 0.3, 0],
+  'Lalique hall': [0, 0, 0, 0.14],
+  'Boudoir of the Collectionneur': [0, 0.12, 0, 0],
+  'British gallery': [0, 0, 0.04, 0.04],
+  'Village church': [0.07, 1, 0, 1],
+  'Materials gallery, east': [0, 0, 1, 1],
+  'Hall of the Netherlands': [0, 0, 0.85, 0.95],
+  'Hall of Franche-Comté': [0, 0, 0.8, 0.7],
+  'Hall of Algeria': [0, 0.06, 0, 0],
+  'Hall of Austria': [0.24, 0.22, 0.16, 0.14],
+  'Austrian reception room': [0, 0, 0, 0.26],
+  'Austrian show halls': [0, 0.28, 0.12, 0],
+  'Austrian paper room': [0, 0.27, 0.42, 0],
+  'Porch of West Africa': [0.65, 0.65, 0, 0],
+}
+// Whatever faces outwards in that skin belongs to the street, and in its first hand's breadth
+// also what lies level, as the tops of mouldings.
+const skin = (name: string, [w, , d]: number[]) =>
+  (skins[name] ?? [])
+    .map((deep, i) => {
+      const [half, axis, sign] = i < 2 ? [w / 2, 'x', i ? '' : '-'] : [d / 2, 'z', i > 2 ? '' : '-']
+      return deep
+        ? `
+      deep=${half.toFixed(3)}-(${sign}d.${axis}); faces=${sign}m.${axis};
+      if(deep<${deep.toFixed(2)}&&faces>.3||deep<${Math.min(deep, 0.2).toFixed(2)}&&faces>-.1) inside=false;`
+        : ''
+    })
+    .join('')
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
   // Between the jambs of the arch, 4.75 m either side of its middle.
@@ -179,14 +226,17 @@ const boxes = grid.rooms.map((r) => {
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
     bool inside=true;${enclosed((r as { inside?: Inside }).inside, box)}
+    vec3 m=n;
+    m.xz=turn*m.xz;${skins[r.name] ? '\n    float deep,faces;' + skin(r.name, r.size) : ''}
+    // In every room: a face that looks out of the box from a hand's breadth inside is the outside of a wall.
+    vec3 ahead=d+m*.2;
+    inside=inside&&abs(ahead.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(ahead.z)<${(r.size[2] / 2 + more).toFixed(4)}&&ahead.y<${(r.size[1] + more).toFixed(4)};
     if(inside&&${within(r.name)}${box}){
-      vec3 m=n;
-      m.xz=turn*m.xz;
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
       ${opens(r.name)}
       edge=mix(1.,edge,street);
-      roomAir=1.-street;${airy.includes(r.name) ? '\n      airy=1.;' : ''}
+      roomAir=1.-street;${airy.includes(r.name) ? '\n      airy=1.;' : ''}${porches[r.name] ? `\n      airy=porch=float(${porches[r.name]});` : ''}
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
     }}
   }`,
@@ -288,13 +338,14 @@ export const bounceLight = `
 // Haze scatters the light of the sun itself, so a veiled sky is nearly as warm as the
 // sun and not blue. indirectScale.z says how veiled it is.
 // Measured in A45557S, shade beside a sunlit road is bluer than the light of the sun by
-// a third, so most of the blue stays.
+// a third, so most of the blue stays. Under thick haze nearly all goes: in A47999 and
+// A48000 the street in shade is as red as it is blue.
 vec3 plainSky(vec3 c){
   float grey=dot(c,vec3(.2126,.7152,.0722));
-  return mix(mix(c,vec3(grey),.15),grey*vec3(1.05,1.,.94),.6*indirectScale.z);
+  return mix(mix(c,vec3(grey),.15),grey*vec3(1.05,1.,.94),indirectScale.z*mix(.6,1.,indirectScale.z));
 }
 // 1 in a covered walk or a porch, whose air is that of the street.
-float airy=0.;
+float airy=0.,porch=0.;
 vec3 plainBounce(vec3 c){
   float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.), outside=max(1.-roomAir,airy);
   // Out of doors most of its warmth goes as well. As traced, its red is 1.65 times its
@@ -384,6 +435,7 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   // nothing but itself.
   mirrored=mix(.06,0.,roomAir)*(1.-clear)+clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
   vec4 light=vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
+  light.rgb*=mix(1.,indirectScale.x/max(.1,indirectScale.y),porch);
   if(street>0.){
     a=bounced(0.,streetAt);
     toward=(bounced(1.,streetAt).xyz-.50196)*4.;

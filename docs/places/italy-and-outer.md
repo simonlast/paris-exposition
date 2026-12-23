@@ -20,7 +20,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - Read the gate from Edgar Brandt's prints first, `cca-porte` and `cca-porte-2` in `research/sources/articles.json` (link only, copies to measure in the project files, `outline/gate-prints`). They are far sharper than the colour plates. They gave the ribs and foam of the crowns, the flat bands of the shafts, the stacks of cups beside the doorways, the fields under the hoods, the dark panels of the last gateway and the carved craftsmen.
 - The gate is a matt, neutral pale grey: on A46137S and A47920 it has the colour of the sky, beside a brown palace. No source names its paint, and the plates show no metal shine. Do not warm it. Floors of slots and grooves are drawn apart, darker (`floors` in `src/honour/shape.ts`), because the traced light is too coarse for them. What still gives the entrance away: `finds/entrance-realism.md` in the project files.
 - The carvings are by Navarre: craftsmen, then men hauling and women with bundles, then seven figures. How they were read from the plates is in `tools/honour/panels.sh`.
-- Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
+- Open: the subject over the third gateways, and the statue groups behind.
 - The ground behind the gate is in the next section. The lamp and seated group seen from `pc-esplanade-gate` are the tall lamp at the end of the taxi bay and Convers' or Ferrary's group beside the steps.
 
 ## L'Intransigeant's tower (66i, plan VII G. 66)
@@ -131,7 +131,7 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 
 - The two fronts are parallel and 10.05 m apart. Four plates and the plan agree, so do not move one alone.
 - Both can be entered: through the gateway into the court, its stairs and the ground floor; under the hall by the passage, and up either front stair to the gallery. Floors and walls are in `src/outer/plan.ts`.
-- The bakes of the sky end at x -72. Rooms and passage out here are painted darker instead. If the bakes ever reach them, take the plain colours back.
+- The rooms, the porch and the passage have traced light of their own since December 2026. They were painted darker by hand before that, and for a while they were dark twice. Keep their paint plain.
 - The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
 - Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
 - The front of the house is planted by `alsaceGarden`: Virginia creeper (`woodbineWall`), clipped blocks (`clippedBlock`), loose shrubs, geraniums, two edgings and a rim of long grass (`shaggyRim`), from four plates. [Log](../../log/2026-12-22-alsace-planting.md).
@@ -197,8 +197,8 @@ Two white houses side by side by the quay, G94 and G94 bis on plan VII. Code in 
 
 - **Which is which.** The western house is Bernheim-Jeune, plot 85b. The report has the two names the other way round, but the ministry's 00159163 shows the sign of the art publishers on the house with the rounded niche, and that niche is on the western plan.
 - **Bernheim-Jeune.** Front, sign, niche and steps after 00159163 and 00159568 (link only). The bronze in the niche is left out and its block stands empty.
-- **Maison des Artistes.** No photograph from the ground is known. The footprint is from plan VII. Its heights, the dark upper floor, the white frame on the roof and the glazed vault are from the air photograph A-144_0025.
-- **Inferred.** Sashes and mouldings of the Maison des Artistes, and the backs of both. All doors are shut.
+- **Maison des Artistes.** No photograph from the ground is known. The footprint is from plan VII. Its heights, the dark upper floor, the white frame and the roof are from the air photographs A-144_0025 and D-117_0024. The frame is the head of the upper walls, not a pergola standing on the roof: in May the dark upper floor reaches right up to it. The roof lies lower inside, with a sharp ridge along the house, and two beams cross over it. The court behind has a gate at its far end, drawn double on the plan.
+- **Inferred.** Sashes, mouldings, roof covering and railings of the Maison des Artistes, and the backs of both. All doors are shut.
 
 ## Rose garden of Luxembourg (plot 88)
 
@@ -233,7 +233,7 @@ Code in `src/outer/postes*.ts`, measures in `postesPlan.ts`. [Measurements](../.
 
 Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../../research/atlas/central.md).
 
-- Only the plan and a grey roof from the air are known. Everything above the ground is the plainest guess. Do not add detail without a photograph.
+- Only the plan and the roofs are known: a low hip with deep eaves over the switch room and a flat roof 1.2 m lower to the east (IGN D-117_0024, October 1925). The walls are the plainest guess. Do not add detail without a photograph.
 - Open: any photograph of it.
 
 ## The pavilion of the Serbs, Croats and Slovenes (plot 86)

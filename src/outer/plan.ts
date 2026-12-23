@@ -286,6 +286,12 @@ export const bretagne = {
     parapet: { end: -21.26, deep: 0.4, top: 1.77, cross: 1.7 },
   },
   sign: { x: -17.55, arm: 4.63 },
+  // Low netting round the turf, on the road and on the village street (A47993, A48000). Neither
+  // plate shows the far end on the road.
+  fences: {
+    road: [[8.5, 2.46], [10.8, 2.66], [13.8, 2.66], [16.43, 2.56], [18.26, 0.93], [19.21, -2], [19.16, -7.46], [17.2, -7.46]],
+    street: [[-0.08, -0.29], [-0.95, 0.18], [-1.54, 0.1], [-1.82, -0.48], [-1.8, -8], [-1.74, -14.56], [-0.08, -14.68]],
+  } as Record<'road' | 'street', [number, number][]>,
 }
 // The farm of Berry and Nivernais: the fence along the avenue with its two gates, and the
 // posts of the cart sheds. Lengths in its own frame, see src/outer/berry.ts.
@@ -390,6 +396,16 @@ export const passages = [
   }),
 ]
 
+// How far a point lies from a fence that turns corners.
+const near = (line: readonly (readonly [number, number])[], u: number, v: number) =>
+  Math.min(
+    ...line.slice(1).map(([c, d], i) => {
+      const [a, b] = line[i]
+      const t = ((u - a) * (c - a) + (v - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)
+      const e = Math.max(0, Math.min(1, t))
+      return Math.hypot(u - a - e * (c - a), v - b - e * (d - b))
+    }),
+  )
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '136') return quayHit(x, z, pad)
@@ -546,6 +562,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
     // Up the steps to the threshold, between the wall and the parapet.
     return (
       within ||
+      Object.values(bretagne.fences).some((line) => near(line, u, v) < pad) ||
       on(4.72, 5.71, 1.74, 2.1) ||
       on(5.7, 8.45, 1.74, 2.1) ||
       on(8.05, 8.45, 0, 2.1) ||
@@ -877,6 +894,7 @@ export const outerTrees: {
     }
   }),
   // Round the farm of Berry: the young chestnuts in iron guards on the avenue, the two behind the court in A73816X, and the wood behind the roofs by eye.
+  // Those beside the open cart sheds are limbed up, or their boughs hung in under the tiles.
   ...(
     [
       ...berryTrees.map(([u, v], i) => [u, v, 12 + 0.5 * (i % 2), 1.4 + 2.2 * i, 0.46]),
@@ -898,12 +916,14 @@ export const outerTrees: {
       height,
       angle,
       width,
+      ...(v > -14.3 && v < -13 && { high: true }),
     }
   }),
-  // By the rose garden of Luxembourg, outside its walls.
+  // By the rose garden of Luxembourg, outside its walls. Plate XCIV of the report
+  // shows the first one sheared to a flat face along the avenue.
   ...(
     [
-      [3.3, -8.7, 13.6, 0.9, 0.8],
+      [3.3, -8.7, 13.6, 0.1, 1],
       [3.35, 8.4, 13.1, 3.9, 0.5],
     ] as [number, number, number, number, number][]
   ).map(([u, v, height, angle, width]) => {
@@ -915,20 +935,22 @@ export const outerTrees: {
       height,
       angle,
       width,
+      ...(v < 0 && { wall: true }),
     }
   }),
   // Round the Spanish pavilion: the young tree in its iron guard and the one on the axis
   // of the porch, both fixed on plates, then the crowns that hang into three of the views.
+  // The last but one stands where plan VI draws it, a step beside the camera of A45634S.
   ...(
     [
-      [-6.35, 1.85, 5.9, 1.1, 0.8, 1.7],
-      [-0.1, 3.4, 9.6, 4.2, 0.84, 3.2],
+      [-6.35, 1.85, 5.9, 1.83, 0.4, 1.7],
+      [-0.1, 3.4, 11, 5.76, 0.6, 3.2],
       [-15.6, 3.6, 12.6, 5.1, 0.74],
       [-17.5, 9.1, 13.4, 2.3, 0.85],
-      [-18.2, -14.8, 13, 0.6, 0.85],
-      [13.4, -16.6, 12.6, 3.7, 0.8],
-    ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => {
+      [-15.24, -14.39, 9.5, 5.5, 1.2],
+      [13.4, -16.6, 16.41, 0, 1, undefined, 3],
+    ] as [number, number, number, number, number, number?, 3?][]
+  ).map(([u, v, height, angle, width, lift, traced]) => {
     const { x, z, bearing } = outer.Espagne
     const a = (bearing * Math.PI) / 180
     return {
@@ -938,6 +960,7 @@ export const outerTrees: {
       angle,
       width,
       ...(lift && { lift }),
+      ...(traced && { traced, exact: true }),
     }
   }),
   // Round the architects' club: the forked chestnut on the terrace, grown to its own form and

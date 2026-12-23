@@ -5,6 +5,7 @@ import { city } from './city.ts'
 import { greenery } from './greenery.ts'
 import { grandPalais, antinCarving, grandPalaisCarving } from './grandPalais.ts'
 import { invalides } from './invalides.ts'
+import { forecourt } from './invalidesCourt.ts'
 import { eiffel } from './eiffel.ts'
 import { trocadero } from './trocadero.ts'
 import { concordeSquare } from './concordeSquare.ts'
@@ -13,6 +14,7 @@ import { Mass, massMaterial } from './mass.ts'
 import { plainRoofs } from './plainRoofs.ts'
 import { bourbon } from './bourbon.ts'
 import { gabriel } from './gabriel.ts'
+import { quaiDorsay } from './quaiDorsay.ts'
 import { baths } from '../river/baths.ts'
 import { passerelle } from '../river/passerelle.ts'
 import { station } from './station.ts'
@@ -26,6 +28,7 @@ export const skyline = 22
 // Each monument as one finished shape. The workshop may build them ahead of time.
 export const monuments = {
   Invalides: [invalides],
+  'Forecourt of the Invalides': [forecourt],
   'Grand Palais': [grandPalais],
   'Grand Palais carving': [grandPalaisCarving],
   "Palais d'Antin carving": [antinCarving],
@@ -33,6 +36,7 @@ export const monuments = {
   'Invalides station': [station],
   'Pavilion roofs': [plainRoofs],
   'Left bank monuments': [leftBank],
+  'Ministry on the quai d’Orsay': [quaiDorsay],
   'Palais Bourbon': [bourbon, passerelle, baths],
   'Right bank monuments': [gabriel, rightBank],
   'Place de la Concorde': [concordeSquare],
@@ -49,6 +53,8 @@ export function raiseMonument(name: Monument) {
 }
 // The buildings close enough for their shadows to be seen.
 const casting = new Set<Monument>([
+  'Forecourt of the Invalides',
+  'Ministry on the quai d’Orsay',
   'Grand Palais',
   'Petit Palais',
   'Invalides station',

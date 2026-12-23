@@ -25,6 +25,8 @@ type Sheet = {
   target?: T.WebGLRenderTarget
   held: T.Matrix4
   drawn: number
+  /** The last frame that looked into it. */
+  looked: number
   light: string
   // Where the eye was and how it looked when it was drawn.
   seen: T.Matrix4
@@ -33,9 +35,15 @@ type Sheet = {
 const stepped = 0.6
 // Pixels across, below which a window is a glint of plain daylight.
 const least = 5
+// A nearer window that still waits for its picture mirrors dim surroundings instead, as
+// under trees or between houses. Plain daylight made it shine like a lamp.
+const dim = 0.12
 // Twice the most that a pane leans, in radians. See `tilt` in the shader.
 const astray = 0.0135
 const samples = { ...viewTarget, resolveDepthBuffer: false }
+// Pixels of the pictures that windows out of sight may keep, for when the eye turns back.
+// A pixel takes about 36 bytes on the card.
+const remembered = 4e6
 
 const vertexShader = `attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 void main(){
@@ -54,7 +62,7 @@ void main(){
 // What flat and bent panes have in common. `ray` is where the glass looks and
 // `mirrored` what it finds there.
 const varyings = `varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
-uniform sampler2D surface;uniform vec3 daylight;uniform float shown;`
+uniform sampler2D surface;uniform vec3 daylight;uniform float shown,unseen;`
 const bend = `
   vec3 n=normalize(flatN);
   vec3 side=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
@@ -73,12 +81,13 @@ const bend = `
   vec3 sight=normalize(at-cameraPosition);
   vec3 ray=reflect(sight,normalize(n-side*tilt.x-rise*tilt.y));`
 const pane = `
-  mirrored=mix(daylight,min(mirrored,vec3(24.)),shown);
+  mirrored=mix(daylight*unseen,min(mirrored,vec3(24.)),shown);
   // Open sky in glass is a pale grey veil that never tints what stands behind. In the plate
   // of MAX it is nearly white in the upper panes, with the towers opposite dark against it,
   // and the figures below stand clear.
   float bright=dot(mirrored,vec3(.2126,.7152,.0722)),open=smoothstep(.08,.26,ray.y)*smoothstep(.1,.32,bright);
-  mirrored=mix(mirrored,vec3(bright)*vec3(.97,1.,1.04)*3.,.8*open);
+  // Blue sky comes back nearly as pale as cloud, so its edges never cut through the goods.
+  mirrored=mix(mirrored,3.*pow(bright,.55)*vec3(.97,1.,1.04),.8*open);
   // Both faces of the sheet reflect, and again inside it: 4 percent each by the book, seen
   // head-on. We take 3. The shops here get less light than real ones, where the street
   // shines in and is thrown about, so at full strength the sunlit side of the bridge stands
@@ -181,6 +190,7 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
             plane: { value: new T.Vector4() },
             part: { value: new T.Vector4() },
             shown: { value: 0 },
+            unseen: { value: 1 },
             daylight: { value: daylight },
           },
         })
@@ -192,6 +202,7 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
           material,
           held: new T.Matrix4(),
           drawn: -Infinity,
+          looked: 0,
           light: '',
           seen: new T.Matrix4(),
         }
@@ -225,7 +236,12 @@ const near = new T.Vector4(),
   far = new T.Vector4()
 // The part of the picture that a pane fills, in clip units, grown into `box`.
 // Edges that run behind the eye are cut at the near plane.
-function spread(corners: T.Vector3[], fold: (p: T.Vector3) => T.Vector3, clip: T.Matrix4, box: T.Box2) {
+export function spread(
+  corners: T.Vector3[],
+  fold: (p: T.Vector3) => T.Vector3,
+  clip: T.Matrix4,
+  box: T.Box2,
+) {
   const least = 0.02
   for (let i = 0; i < 4; i++) {
     near.set(...fold(corners[i]).toArray(), 1).applyMatrix4(clip)
@@ -265,7 +281,7 @@ export function behind(
   // Left and right change places in a mirror, for a shifted lens too.
   mirror.projectionMatrix.elements[8] *= -1
 }
-function narrow(mirror: T.PerspectiveCamera, box: T.Box2, normal: T.Vector3, offset: number) {
+export function narrow(mirror: T.PerspectiveCamera, box: T.Box2, normal: T.Vector3, offset: number) {
   const x = 2 / (box.max.x - box.min.x),
     y = 2 / (box.max.y - box.min.y)
   const proj = mirror.projectionMatrix
@@ -327,59 +343,92 @@ export function windowMirrors(sheets: Sheet[]) {
     while (spare.length > 6) spare.shift()!.dispose()
     return s.target
   }
+  // Windows long out of sight give their pictures back, the longest first. Otherwise
+  // each shop front that was ever looked at would stay on the card.
+  function forget() {
+    let pixels = 0
+    for (const s of sheets
+      .filter((s) => s.target && s.looked < frame)
+      .sort((a, b) => b.looked - a.looked)) {
+      pixels += s.target!.width * s.target!.height
+      if (pixels <= remembered) continue
+      s.target!.dispose()
+      s.target = undefined
+      s.material.uniforms.reflection.value = null
+      s.light = ''
+    }
+  }
   // Whether the picture that a sheet holds still reaches past all of its panes.
   const holds = (s: Sheet, panes: Pane[], fold: (p: T.Vector3) => T.Vector3) => {
     box.makeEmpty()
     for (const p of panes) spread(p.corners, fold, s.held, box)
     return Math.max(-box.min.x, -box.min.y, box.max.x, box.max.y) < 1
   }
-  return ({ renderer, scene, eye, frustum, light, still, opening, hidden }: WindowUpdate) => {
+  // Where the panes of a sheet lie in the picture, and leaves `mirror` behind the sheet.
+  function find(s: Sheet, { eye, frustum, hidden, renderer }: WindowUpdate) {
+    const from = place.setFromMatrixPosition(eye.matrixWorld)
+    if (from.dot(s.normal) - s.offset < 0.01) return
+    const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
+    if (!panes.length) return
+    const fold = (p: T.Vector3) =>
+      corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
+    behind(eye, s.normal, s.offset, mirror)
+    clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+    // Waves and tilts turn a ray by up to `astray`, so it looks a little past
+    // the edge of its pane, and past the edge of the screen.
+    const lens = eye.projectionMatrix.elements
+    reach.set(astray * (lens[0] + 1 / lens[0]), astray * (lens[5] + 1 / lens[5]))
+    low.set(-1, -1).sub(reach)
+    high.set(1, 1).add(reach)
+    const part = new T.Box2(),
+      parts: T.Box2[] = []
+    for (const p of panes) {
+      const one = new T.Box2()
+      spread(p.corners, fold, clip, one)
+      one.min.sub(reach).max(low)
+      one.max.add(reach).min(high)
+      if (one.isEmpty() || one.max.x - one.min.x < 1e-6 || one.max.y - one.min.y < 1e-6) continue
+      parts.push(one)
+      part.union(one)
+    }
+    if (!parts.length) return
+    const span = Math.max(
+      ...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)),
+    )
+    const across = span * lens[5] * renderer.domElement.height * 0.5
+    return { panes, fold, part, parts, across }
+  }
+  type Job = {
+    s: Sheet
+    box: T.Box2
+    pixels: number
+    must: boolean
+    age: number
+    parts: T.Box2[]
+    shown: number
+  }
+  let due: Job[] = [],
+    left = 0
+  const sights: T.Frustum[] = []
+  // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
+  // of what shows in them, for whatever puts out the trees behind the visitor's back.
+  function plan(update: WindowUpdate) {
+    const { renderer, eye, light, still, opening } = update
     frame++
     const { width, height } = renderer.domElement
-    const from = v.setFromMatrixPosition(eye.matrixWorld).clone()
-    const jobs: {
-      s: Sheet
-      box: T.Box2
-      pixels: number
-      must: boolean
-      age: number
-      parts: T.Box2[]
-    }[] = []
+    const jobs: Job[] = []
     for (const s of sheets) {
       s.material.visible = false
-      if (from.dot(s.normal) - s.offset < 0.01) continue
-      const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
-      if (!panes.length) continue
-      const fold = (p: T.Vector3) =>
-        corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
-      behind(eye, s.normal, s.offset, mirror)
-      clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-      // Waves and tilts turn a ray by up to `astray`, so it looks a little past
-      // the edge of its pane, and past the edge of the screen.
-      const lens = eye.projectionMatrix.elements
-      reach.set(astray * (lens[0] + 1 / lens[0]), astray * (lens[5] + 1 / lens[5]))
-      low.set(-1, -1).sub(reach)
-      high.set(1, 1).add(reach)
-      const part = new T.Box2(),
-        parts: T.Box2[] = []
-      for (const p of panes) {
-        const one = new T.Box2()
-        spread(p.corners, fold, clip, one)
-        one.min.sub(reach).max(low)
-        one.max.add(reach).min(high)
-        if (one.isEmpty() || one.max.x - one.min.x < 1e-6 || one.max.y - one.min.y < 1e-6) continue
-        parts.push(one)
-        part.union(one)
-      }
-      if (!parts.length) continue
+      const found = find(s, update)
+      if (!found) continue
+      const { panes, fold, part, parts, across } = found
       s.material.visible = true
+      s.looked = frame
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
-      const span = Math.max(
-        ...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)),
-      )
-      const across = span * eye.projectionMatrix.elements[5] * height * 0.5
-      s.material.uniforms.shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
+      const shown = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
+      s.material.uniforms.shown.value = shown
+      s.material.uniforms.unseen.value = 1
       if (across < least && !still) continue
       const fresh = s.light === light
       const whole = fresh && holds(s, panes, fold)
@@ -389,7 +438,10 @@ export function windowMirrors(sheets: Sheet[]) {
       // A window that holds all it needs may lag: large ones by one frame, which at a walk
       // is five centimetres of the eye's way, small ones by a few.
       const small = w * h < 0.06 * width * height
-      if (!fresh && small && !still) s.material.uniforms.shown.value = 0
+      if (!fresh && small && !still) {
+        s.material.uniforms.shown.value = 0
+        s.material.uniforms.unseen.value = T.MathUtils.lerp(1, dim, shown)
+      }
       jobs.push({
         s,
         box: part,
@@ -397,14 +449,33 @@ export function windowMirrors(sheets: Sheet[]) {
         must: still || (!small && (!whole || frame - s.drawn > 1)) || (fresh && !whole),
         age: frame - s.drawn,
         parts,
+        shown,
       })
     }
     const waiting = jobs
       .filter((j) => !j.must)
       .sort((a, b) => b.age * b.pixels ** 0.5 - a.age * a.pixels ** 0.5)
     const must = jobs.filter((j) => j.must)
-    const due = [...must, ...waiting.slice(0, opening ? 0 : must.length ? 1 : 2)]
-    for (const { s, box, pixels, parts } of due) {
+    due = [...must, ...waiting.slice(0, opening ? 0 : must.length ? 1 : 2)]
+    left = jobs.length - due.length
+    due.forEach(({ s, box }, i) => {
+      behind(eye, s.normal, s.offset, mirror)
+      narrow(mirror, box, s.normal, s.offset)
+      clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+      ;(sights[i] ??= new T.Frustum()).setFromProjectionMatrix(clip)
+    })
+    const many = due.length
+    return many
+      ? (box: T.Box3) => {
+          for (let i = 0; i < many; i++) if (sights[i].intersectsBox(box)) return true
+          return false
+        }
+      : undefined
+  }
+  // Draws them, and tells whether another frame would still sharpen something.
+  function reflect({ renderer, scene, eye, light }: WindowUpdate) {
+    const { width, height } = renderer.domElement
+    for (const { s, box, pixels, parts, shown } of due) {
       behind(eye, s.normal, s.offset, mirror)
       // Between two windows of a row stands a wall. Skip what only it could show.
       parts.forEach((part, i) => {
@@ -428,17 +499,27 @@ export function windowMirrors(sheets: Sheet[]) {
       const u = s.material.uniforms
       u.project.value.copy(s.held)
       u.reflection.value = t.texture
+      // This may be the last frame for a while.
+      u.shown.value = shown
+      u.unseen.value = 1
       u.part.value.set(w / t.width, h / t.height, 0.5 / t.width, 0.5 / t.height)
       s.drawn = frame
       s.seen.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
       s.light = light
     }
-    if (due.length) renderer.setRenderTarget(null)
-    // Whether another frame would still sharpen something.
-    return due.length < jobs.length
+    if (due.length) {
+      renderer.setRenderTarget(null)
+      forget()
+    }
+    due = []
+    return left > 0
   }
+  // Something new stands in the fair. Look again in every window, even from the same spot.
+  const renew = () => sheets.forEach((s) => s.seen.makeScale(0, 0, 0))
+  return Object.assign(reflect, { plan, renew })
 }
 const corner3 = new T.Vector3(),
+  place = new T.Vector3(),
   low = new T.Vector2(),
   high = new T.Vector2(),
   reach = new T.Vector2()
@@ -498,6 +579,7 @@ void main(){${bend}
       centre: { value: camera.position },
       meets: { value: new T.Vector2(opposite, ground) },
       shown: { value: 0 },
+      unseen: { value: dim },
     },
   })
   const bounds = new T.Sphere(camera.position, 3),
@@ -505,7 +587,9 @@ void main(){${bend}
   let light = '',
     face = 6,
     frame = 0,
-    near = false
+    near = false,
+    stale = false,
+    whole = false
   function prepare({ renderer, scene, eye, frustum, light: now, still, hidden }: WindowUpdate) {
     near = eye.position.distanceTo(camera.position) < 40
     const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
@@ -516,7 +600,12 @@ void main(){${bend}
       if (!near && !still) return
       light = now
       face = 0
-      material.uniforms.shown.value = 0
+      whole = stale = false
+    }
+    // The old picture stays while the sides are drawn over, one after the other.
+    if (stale && (near || still)) {
+      stale = false
+      face = 0
     }
     if (camera.coordinateSystem !== renderer.coordinateSystem) {
       camera.coordinateSystem = renderer.coordinateSystem
@@ -539,7 +628,10 @@ void main(){${bend}
       }
       flat.dispose()
     }
-    material.uniforms.shown.value = face === 6 ? 1 : 0
+    whole ||= face === 6
+    material.uniforms.shown.value = whole ? 1 : 0
   }
-  return { material, prepare, unfinished: () => near && face < 6 }
+  // Something new stands in the fair.
+  const renew = () => void (stale = true)
+  return { material, prepare, renew, unfinished: () => near && (stale || face < 6) }
 }

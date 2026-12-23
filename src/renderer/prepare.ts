@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { groundHeight, rad, type View } from '../model.ts'
+import { sendTurn } from './pictures.ts'
 
 // Mirrors beside the visitor look back at things outside the opening view.
 // 20 m leaves 28 of 151 programs for later, one of which the bridge view needs.
@@ -141,7 +142,7 @@ export function waitingPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
 }
 async function sendPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
   for (const picture of waitingPictures(renderer, scene)) {
-    await new Promise((resolve) => requestAnimationFrame(resolve))
+    await sendTurn()
     renderer.initTexture(picture)
   }
 }

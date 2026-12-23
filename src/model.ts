@@ -187,11 +187,11 @@ export const sideCenterAt = (z: number, x: number) =>
 // sight with its top. How far back they stand on that line comes from 696 and A46137S, which show the
 // row against the clock tower. The species is inferred.
 export const clockGrove = [
-  { x: -23.6, z: -157.7, height: 19.9, angle: 0.32, width: 0.66, elm: true, exact: true },
-  { x: -24.4, z: -165.4, height: 18.9, angle: 3.21, width: 0.64, elm: true, exact: true },
-  { x: -24, z: -171, height: 19.3, angle: 1.9, width: 0.62, elm: true, exact: true },
-  { x: -24.2, z: -177, height: 21.2, angle: 5.23, width: 0.62, elm: true, exact: true },
-  { x: -23.8, z: -181.4, height: 14.7, angle: 4.1, width: 0.6, elm: true, exact: true },
+  { x: -23.6, z: -157.7, height: 19.9, angle: 0.32, width: 0.66, round: true, exact: true },
+  { x: -24.4, z: -165.4, height: 18.9, angle: 3.21, width: 0.64, round: true, exact: true },
+  { x: -24, z: -171, height: 19.3, angle: 1.9, width: 0.62, round: true, exact: true },
+  { x: -24.2, z: -177, height: 21.2, angle: 5.23, width: 0.62, round: true, exact: true },
+  { x: -23.8, z: -181.4, height: 14.7, angle: 4.1, width: 0.6, round: true, exact: true },
 ]
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
@@ -220,14 +220,19 @@ export const forecourt = {
     { x: -8.7, z: -227.5, r: 0.4 },
     { x: 10.2, z: -222.5, r: 0.4 },
   ],
-  cedar: { x: 14.3, z: -196.1, r: 0.7 },
+  // Two on the lawn, the old one in front of a younger. Their feet are where 696
+  // and CCA 361426, a print from the pavement by the Petit Palais, cross.
+  cedars: [
+    { x: 15.1, z: -202, r: 0.7 },
+    { x: 14.9, z: -192, r: 0.4 },
+  ],
   // Iron piers of the carriageway. Each outer pair carries a shut gate (A46338S).
   piers: [-6.5, -3.14, 2.7, 5.85].map((x) => ({ x, z: gateFront, r: 0.45 })),
 }
 const forecourtStems = [
   ...forecourt.masts,
   ...forecourt.lamps,
-  forecourt.cedar,
+  ...forecourt.cedars,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
   { x: -15.75, z: -195, r: 0.7 },
@@ -312,14 +317,28 @@ export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // lower: A-145_0002 shows both from the end of the Austrian terrace, with the
 // two tracks, their trees and the shade of the step.
 // Its outer corner is round, `round` metres in radius.
+// From `climb` on the line rises to the street and moves inland, and the wall with it, as far
+// as `turn`. It meets the street at `end`. Measured in A-144_0005 and D-117_0002 together.
 export const farBank = {
   start: 108.3,
   quay: 143,
   round: 4,
   back: 13.2,
   street: 22.3,
-  end: 406,
+  climb: 255,
+  turn: 300,
+  inner: 24.3,
+  end: 376,
   ledge: -5.7,
+}
+// The street's edge above the river here, inland from the line of the bank. Past the head of the
+// ramp the wall of the street runs out towards the Pont de la Concorde.
+export const farWall = { from: [384.5, 15.8], to: [454.58, -23.01] } as const
+export function farStreet(a: number) {
+  const { street, climb, turn, inner, end } = farBank
+  if (a < end) return street + (inner - street) * Math.max(0, Math.min(1, (a - climb) / (turn - climb)))
+  const { from, to } = farWall
+  return from[1] + ((to[1] - from[1]) * (Math.max(a, from[0]) - from[0])) / (to[0] - from[0])
 }
 // How far the edge of the low platform lies toward the river from z + .1x = -56. One straight line
 // from the lamp of the landing (1.3 m, with it) to the round end, on plan VI and in D-117_0024.
@@ -330,6 +349,8 @@ export const northEdge = (a: number) =>
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
 // Where the bank steps down to a low quay along the Cours Albert Ier.
 export const lowerQuayRun = [reach.west, reach.east] as const
+// Where the road of the Pont des Invalides crosses the edge of the bank.
+export const invalidesRoad = [-244.4, -227.3] as const
 export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
@@ -417,14 +438,12 @@ export const belgianSteps = {
   ] as [number, number][],
 }
 // The stand for visits of Paris, in Belgium's frame: x to the south, z towards the
-// avenue, from the middle of the pier under its mast. Belgium stands wider here than on
-// the plan, 21.8 m against about 16, and A47136S was fitted to that width. `x`, `z` and
-// `scale` put the stand where that photograph shows it. On the plan and from the air it
-// is at (39.7, -114.6) with a scale of 1. See docs/places/cours-la-reine.md.
+// avenue, from the middle of the pier under its mast. That is (39.7, -114.6) in the
+// fair's metres, where plan VII and the air photograph A-144_0025 put it.
 export const visitStand = {
-  x: 19.2,
-  z: -18.5,
-  scale: 1.19,
+  x: 15.74,
+  z: -15.96,
+  scale: 1,
   room: { from: 1, to: 3.5, half: 1.15 },
   // Outline of the roof, blunt towards the avenue.
   roof: [
@@ -1081,11 +1100,7 @@ export function clearGround(x: number, z: number) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
   }
-  if (
-    z < 0 &&
-    northX > farBank.start - 0.8 &&
-    river < 56 + (northX < farBank.end ? farBank.street : farBank.back) * Math.sqrt(1.01) + 0.8
-  )
+  if (z < 0 && northX > farBank.start - 0.8 && river < 56 + farStreet(northX) * Math.sqrt(1.01) + 0.8)
     return false
   if (z > 0 && apronX > eastApron.start - 0.75 && apronX < eastApron.end + 0.75) {
     const edge =

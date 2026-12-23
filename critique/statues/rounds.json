@@ -730,18 +730,6 @@
     "date": "2026-12-22",
     "before": "0cf969c9d87ec3f2"
   },
-  "greber-herm": {
-    "shape": "c4f287b7b9c46aaa",
-    "verdict": "fail",
-    "human": true,
-    "bad": 2,
-    "worst": "The throat: a ragged lip under the chin, and a neck like a tube that sits unevenly on the shaft. The face, the ears and the knot are believed.",
-    "date": "2026-12-23",
-    "parts": {
-      "face-neck": "no",
-      "whole": "no"
-    }
-  },
   "hanak": {
     "shape": "1a5623e43adf6b07",
     "verdict": "waiting",
@@ -1166,6 +1154,18 @@
     "instead": {
       "shape": "drawn in code from capsules until release 34",
       "bad": 4.5
+    }
+  },
+  "greber-herm": {
+    "shape": "470f0f57b3c44ece",
+    "verdict": "fail",
+    "human": true,
+    "bad": 2,
+    "worst": "16: the knot is soft lobes without strands, and the back of the head under the wreath is scratched on one side and blank on the other. The face, the throat and the pose are believed.",
+    "date": "2026-12-23",
+    "parts": {
+      "face-neck": "no",
+      "whole": "no"
     }
   },
   "pylon-prow": {

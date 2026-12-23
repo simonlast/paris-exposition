@@ -60,6 +60,10 @@ paint.userData.bankShadow = true
 // A name beginning 'jointed' has joints between its pieces. See southKit.ts.
 const paintedJoints = paint.clone()
 paintedJoints.userData.jointed = true
+// A shape whose name begins 'coursed' is a roof of slates laid one by one. Where a course is
+// finer than a pixel it melts into the mean of its paint instead of breaking into rings.
+const paintedCourses = paint.clone()
+paintedCourses.userData.coursed = { tall: 0.12, mean: 0x7f838a }
 // A name beginning 'indoors' is smooth plaster or cloth in a room, which no
 // weather has touched, so it keeps its paint as it is.
 const paintedRoom = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
@@ -328,8 +332,10 @@ export function flagstone(
   d: number,
   c: number,
   ry = 0,
+  // Fall along its length, in radians.
+  fall = 0,
 ) {
-  place('flag', slabForm, x, y + h / 2, z, w, h, d, c, 0, -ry * rad)
+  place('flag', slabForm, x, y + h / 2, z, w, h, d, c, 0, -ry * rad, fall)
 }
 export function groundBox(x: number, y: number, z: number, w: number, h: number, d: number, c: number) {
   place('ground', () => new T.BoxGeometry(), x, y + h / 2, z, w, h, d, c)
@@ -506,6 +512,8 @@ export function flush(scene: T.Scene, ground: T.Material) {
                       ? paintedMetal
                       : shape.name.startsWith('jointed')
                         ? paintedJoints
+                        : shape.name.startsWith('coursed')
+                          ? paintedCourses
                         : shape.name === 'lit ceiling'
                           ? paintedLoft
                           : shape.name === 'lit both'

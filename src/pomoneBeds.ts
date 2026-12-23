@@ -1,4 +1,4 @@
-import { pomoneCorner, pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, soilDepth } from './pomoneSeats.ts'
+import { pomoneCorner, pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, pomoneScreen, soilDepth } from './pomoneSeats.ts'
 import * as T from 'three'
 import { grow } from './bedding.ts'
 import { bankBand, jarSpray, looseRow, looseTub, shrubRow, terraceRow } from './flowerBeds.ts'
@@ -49,6 +49,10 @@ export function gardenFinish(scene: T.Scene, stucco: T.MeshStandardMaterial) {
     for (const z of [-0.5, 0.5]) group(0, 0, z, 0, () => shrubRow(front.length, 1.05, pomoneCorner.rim, { rise: 0.85 }))
   })
   group(gap.x, 0, gap.z, 45, () => shrubRow(gap.width - 0.1, gap.length, pomoneCorner.rim, { rise: 0.9 }))
+  group(pomoneScreen.x, 0, pomoneScreen.z, 45, () => {
+    const { length, width, rim } = pomoneScreen
+    for (const at of [-0.16, 0.16]) group(0, 0, at, 0, () => shrubRow(width - 0.15, length - 0.35, rim, { rise: 1.2 }))
+  })
   // A dense hedge about 1.15 m high before the black plinth. A47152S.
   group(pomoneHedge.x, 0, pomoneHedge.z, 135, () => {
     const { length, width, rim } = pomoneHedge

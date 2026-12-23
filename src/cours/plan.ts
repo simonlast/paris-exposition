@@ -26,6 +26,8 @@ const at = (ref: string): [number, number] => {
   return [x, z]
 }
 export const japanSite = { x: 28.3, z: -93.1 }
+// The foot of its flag mast. See src/flags/stray.ts.
+export const japanMast = { x: 17.2, z: -101.75 }
 // Metres on the ground for one unit of each model. The fits left size and
 // distance free. Plate VI gives both: a Swedish front of 9 m, 25.7 m from the
 // Polish one, whose hall is 9.8 m wide.
@@ -151,14 +153,14 @@ function poland(x: number, z: number, pad: number) {
 }
 function sweden(x: number, z: number, pad: number) {
   // The rooms behind reach past the curved recess on each side.
-  if (box(x, z, -6.85, 5.3, -19.9, -8.5, pad) || box(x, z, -5.5, 5.5, -3.1, -2.05, pad)) return true
+  if (box(x, z, -5.3, 5.3, -21.8, -8.5, pad) || box(x, z, -5.5, 5.5, -3.1, -2.05, pad)) return true
   if (box(x, z, -5.4, 5.4, -8.55, -3.1, pad)) {
     const [r, c] = [2.87, 6.375]
     if (Math.hypot(Math.abs(x) - c, z + 5.8) > r - pad) return true
   }
   // Cauldrons beside the avenue door and the lamp on the river side.
   if (z < -2 && [-2.9, -8.7].some((q) => Math.hypot(x - 6.36, z - q) < 0.5 + pad)) return true
-  if (Math.hypot(x + 5.95, z + 8.08) < 0.3 + pad) return true
+  if (Math.hypot(x + 4.72, z + 7.4) < 0.3 + pad) return true
   // End piers of the open portico, its two shafts, bowls and lamps.
   if (z < 0.8 && Math.abs(x) > 4.7 - pad && box(x, z, -5.5, 5.5, -2.1, 0.75, pad)) return true
   if (
@@ -367,6 +369,10 @@ export function coursHeight(x: number, z: number) {
   if (Math.abs(p[0]) < 4.8 && p[1] <= polishPlan.court - 1.18 && sill < -0.3) return size.poland * yard
   const [u, v] = swedish(p)
   if (Math.abs(u) < 5 && v > -2.1 && v < 1.85) return size.sweden * 0.52 * ramp(v, 0.7, 1.85)
+  // The landing on the river side and the steps to the shut door on the avenue.
+  if (u < -3.4 && v > -9.4 && v < -3)
+    return size.sweden * 0.32 * ramp(-u, 7.2, 7.5) * ramp(v, -3.45, -3.2)
+  if (u > 3.4 && v > -8.9 && v < -2.7) return size.sweden * 0.52 * ramp(u, 6.8, 7.7)
   return 0
 }
 
@@ -378,6 +384,7 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.ref === '123') return hallHit(x, z, pad)
   if (p.ref in outerPlots) return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
+    if (Math.hypot(x - japanMast.x, z - japanMast.z) < 0.3 + pad) return true
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
     return japan(u, v, pad)
   }
@@ -483,6 +490,8 @@ export const coursWalls = [
   solid([limoges.site.x, limoges.site.z], -7.05, 0, 8.3, 11.2, 6.4),
   solid([limoges.site.x, limoges.site.z], -16.3, 0, 10.2, 10.7, 4.5),
   solid([limoges.site.x, limoges.site.z], -0.3, 0.1, 0.8, 3.6, 4.2),
+  // The tiled kiosk north of it.
+  solid([limoges.site.x, limoges.site.z], limoges.kiosk.x, limoges.kiosk.z, 3.6, 3.6, 2.7),
   // Franche-Comté, open through the hall.
   ...[-1, 1].map((s) => solid([franche.site.x, franche.site.z], s * 10.4, 0, 9, 9.2, 5)),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),

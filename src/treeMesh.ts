@@ -26,7 +26,7 @@ export function readTrees(buffer: ArrayBuffer): Tree[] {
   const counts = new Uint32Array(buffer)
   const words = new Float32Array(buffer)
   let i = 1
-  const trees = Array.from({ length: counts[0] }, () => {
+  const trees = Array.from({ length: counts[0] }, (): Tree => {
     const n = counts[i],
       count = counts[i + 1]
     const [radius, base, top] = words.subarray(i + 2, (i += 5))
@@ -36,7 +36,72 @@ export function readTrees(buffer: ArrayBuffer): Tree[] {
     return { nodes, leaves, count, radius, base, top }
   })
   if (i !== words.length) throw Error('Invalid tree file')
-  return trees
+  // The same trees after the pruners of the city, cut from the grown ones so that they add
+  // nothing to the file. Two chestnuts limbed up, then an elm and a chestnut on either hand
+  // cut back over a street that lies above their feet.
+  const ragged = (a: number, b: number) => Math.sin(1.9 * a + 0.7) + Math.sin(3.1 * b + 1.3 * a)
+  return trees.concat(
+    trees.slice(0, 2).map((tree) => pruned(tree, (x, y, z) => y < limbedTo + 0.45 * ragged(x, z))),
+    [trees[2], trees[2], trees[0], trees[1]].map((tree, i) => {
+      const hand = i % 2 ? -1 : 1
+      return pruned(tree, (x, y, z) => hand * x > 1.35 + 0.08 * ragged(y, z) && y < 7 + 0.35 * ragged(x, z), true)
+    }),
+  )
+}
+export const limbedTo = 5.6
+
+// Takes away the leaves in a space, and the twigs that end there. A bough that
+// only passes through on its way to other leaves stays, unless it is `sawn` off there.
+function pruned(tree: Tree, inside: (x: number, y: number, z: number) => boolean, sawn = false): Tree {
+  const { nodes, leaves, count } = tree
+  const n = nodes.length / 6
+  const wanted = new Uint8Array(n),
+    parent = new Uint8Array(n),
+    off = new Uint8Array(n)
+  for (let i = 0; i < n; i++) if (nodes[6 * i + 5] >= 0) parent[nodes[6 * i + 5]] = 1
+  // Parents come before their children.
+  if (sawn)
+    for (let i = 1; i < n; i++)
+      off[i] = off[nodes[6 * i + 5]] || Number(inside(nodes[6 * i], nodes[6 * i + 1], nodes[6 * i + 2]))
+  for (let i = n - 1; i >= 0; i--) {
+    const [x, y, z] = nodes.subarray(6 * i, 6 * i + 3)
+    if (!parent[i] && !off[i] && !inside(x, y, z)) wanted[i] = 1
+    if (wanted[i] && nodes[6 * i + 5] >= 0) wanted[nodes[6 * i + 5]] = 1
+  }
+  const place = new Int32Array(n)
+  const wood: number[] = []
+  for (let i = 0; i < n; i++) {
+    if (!wanted[i]) continue
+    place[i] = wood.length / 6
+    const from = nodes[6 * i + 5]
+    wood.push(...nodes.subarray(6 * i, 6 * i + 5), from < 0 ? from : place[from])
+  }
+  // A leaf by the cut goes with its twig.
+  const cell = (x: number, y: number, z: number) =>
+    Math.floor(x / 0.28) * 1e6 + Math.floor(y / 0.28) * 1e3 + Math.floor(z / 0.28)
+  const wooded = new Set<number>()
+  for (let i = 0; i < wood.length; i += 6) wooded.add(cell(wood[i], wood[i + 1], wood[i + 2]))
+  const steps = [-0.28, 0, 0.28]
+  const held = (x: number, y: number, z: number) =>
+    (!sawn && !steps.some((d) => inside(x + d, y, z) || inside(x, y + d, z))) ||
+    steps.some((a) => steps.some((b) => steps.some((c) => a * b * c === 0 && wooded.has(cell(x + a, y + b, z + c)))))
+  const bytes = new Uint8Array(leaves.buffer, leaves.byteOffset, 20 * count)
+  const kept = new Uint8Array(20 * count)
+  let left = 0,
+    base = Infinity
+  for (let i = 0; i < count; i++) {
+    const at = (k: number) => leaves.getInt16(20 * i + 2 * k, true) / 2000
+    if (inside(at(0), at(1), at(2)) || !held(at(0), at(1), at(2))) continue
+    kept.set(bytes.subarray(20 * i, 20 * i + 20), 20 * left++)
+    base = Math.min(base, at(1))
+  }
+  return {
+    ...tree,
+    nodes: new Float32Array(wood),
+    leaves: new DataView(kept.buffer, 0, 20 * left),
+    count: left,
+    base: Math.max(base, tree.base),
+  }
 }
 
 const chance = (seed: number, k: number) => {
