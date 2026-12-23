@@ -87,7 +87,7 @@ When a new building stands on a station, the walk moves it to the nearest open g
 It draws the fixed stations at eye level, each along the path and at the nearest thing beside it, 10 random ones, and 3 climbs. `walk.json` holds the stations. Leave them alone, so that a fault can be seen to go away. `links.txt` in the folder has the address of every view on the live site.
 
 1. Give the pictures to three or four fresh critics, a stretch each, with the brief below. They get no list of known faults.
-2. Look at every find yourself. Drop what is not there, and join the ones with one cause.
+2. Look at every find yourself. `node tools/whatIs.mjs links.txt walk-54-b:920,160` names what stands at a pixel, and where. Drop what is not there, and join the ones with one cause.
 3. Look at the climbs, and at the site from above at 60, 120 and 300 m, for one question: does anything repeat? There must be no visible repeats from the air: no rows of equal spots, evenly spaced marks, square weave or stain that comes round again. Compare the ground with the air photographs of 24 May 1925.
 4. Update [walk.md](walk.md): mark what was cured, add what is new, with its link, owner and rank. Send each owner their largest.
 5. Run `node tools/entrances.mjs`. Every public room that is built must be reachable on foot from outside. Then look from the threshold, both ways. Bring [rooms and doors](../docs/places/interiors.md) up to date.
