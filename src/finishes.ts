@@ -49,10 +49,12 @@ const named = new Map<number, Finish>([
   [0x0b0a08, 'coat'],
   // Belgium. La Construction moderne calls its walls large plates of staff on
   // a timber frame, with no imitation of stone.
-  [0xdad0bf, 'staff'],
+  [0xd8d3cb, 'staff'],
+  [0xe1ddd6, 'staff'],
+  [0xcac5bc, 'staff'],
+  [0xa19d97, 'stone'],
+  // The curtain wall of La Maîtrise shares its former cream.
   [0xe2dac9, 'staff'],
-  [0xcdc3b1, 'staff'],
-  [0xa39b8e, 'stone'],
 ])
 
 export function classify(color: number): Finish {

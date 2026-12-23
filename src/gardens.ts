@@ -314,6 +314,18 @@ export function roughGrass(
     }
   grow('rough', sod)
 }
+// The same on ground of its own.
+export function shaggy(...[area, y, spill]: Parameters<typeof roughGrass>) {
+  const [x0, x1, z0, z1] = area
+  const line = [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+  ] as const
+  grassGround('shaggy ' + area.map((v) => v.toFixed(2)), line, () => y, true)
+  roughGrass(area, y, spill)
+}
 // The mower leaves some yards longer than others, in no order. Regular waves
 // showed as dark bands across Lambert's lawn.
 const uneven = (x: number, z: number) =>
@@ -423,9 +435,12 @@ export function bankFoot(line: Ring, height: (x: number, z: number) => number, w
 }
 
 // Clipped box: tiles of small leaves on a dark core. A visitor can bend over it.
-export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0) {
+// `old` from 0 to 1 is how many years of shears it has had: closer, flatter, sharper and
+// darker, like the hedge of the main gate in A46137S, a sixth as bright as the wall behind.
+export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0, old = 0) {
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
+  const loose = 0.5 - 0.2 * old
   const inset = Math.min(0.1, 0.2 * Math.min(w, d))
   box(x, y, z, w - 2 * inset, h - inset, d - 2 * inset, 0x2a3417)
   const tiles: Seedling[] = []
@@ -435,8 +450,8 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
     place: (u: number, v: number) => [number, number, number],
     normal: T.Vector3,
   ) => {
-    const nu = Math.max(1, Math.round(long / 0.27)),
-      nv = Math.max(1, Math.round(wide / 0.23))
+    const nu = Math.max(1, Math.round(long / (0.27 - 0.08 * old))),
+      nv = Math.max(1, Math.round(wide / (0.23 - 0.07 * old)))
     for (let i = 0; i < nu; i++)
       for (let j = 0; j < nv; j++) {
         const [px, py, pz] = place(
@@ -449,25 +464,25 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
           top = edge(y + h - py) * (normal.y ? 0 : 1),
           south = Math.sign(pz - z) * edge(d / 2 - Math.abs(pz - z)) * (normal.z ? 0 : 1)
         const round = Math.min(1, Math.hypot(east, top, south))
-        const out = 0.035 * swell(px, py, pz) - 0.055 - 0.035 * round
+        const out = (0.035 - 0.02 * old) * swell(px, py, pz) - 0.055 - (0.035 - 0.015 * old) * round
         tiles.push({
           x: px + normal.x * out,
           y: py + normal.y * out,
           z: pz + normal.z * out,
-          size: 0.95 + 0.25 * r(),
-          height: 0.85 + 0.5 * r(),
+          size: 0.95 + 0.25 * r() - 0.2 * old,
+          height: 0.85 + (0.5 - 0.3 * old) * r(),
           turn: r() * 6.3,
           tilt: normal
             .clone()
             .add(
               new T.Vector3(
-                0.5 * (r() - 0.5) + 0.7 * east,
+                loose * (r() - 0.5) + 0.7 * east,
                 0.25 * r() + 0.7 * top,
-                0.5 * (r() - 0.5) + 0.7 * south,
+                loose * (r() - 0.5) + 0.7 * south,
               ),
             )
             .normalize(),
-          shade: normal.y ? 0 : 0.25 * (1 - (py - y) / h),
+          shade: old * (0.35 + 0.15 * r()) + (normal.y ? 0 : 0.25 * (1 - (py - y) / h)),
         })
       }
   }
@@ -520,8 +535,16 @@ function planted(x: number, z: number, h: number, y: number): Planting {
   return { x: p.x, z: p.z, lift: p.y, height: (h * 14.5) / 12.9, width: 1, angle: 7 * p.x + p.z }
 }
 export function cone(x: number, z: number, radius: number, h: number, y = 0) {
-  // The grown yew is 12.9 m high and 2.3 m in radius.
-  topiary.push({ ...planted(x, z, h, y), width: ((radius / h) * 12.9) / 2.3, clipped: true })
+  // The grown cone is 12.9 m high and 2.3 m in radius. No two along a walk are cut
+  // to one height, or stand quite straight.
+  const r = dice(x, z)
+  const tall = h * (0.93 + 0.12 * r())
+  topiary.push({
+    ...planted(x, z, tall, y),
+    width: ((radius / h) * 12.9 * (0.9 + 0.2 * r())) / 2.3,
+    lean: 0.05 * (r() - 0.5),
+    clipped: true,
+  })
 }
 
 // A young spruce or thuja left to grow: open whorls of unequal reach, some
@@ -588,14 +611,14 @@ const up = new T.Vector3(0, 1, 0)
 // Box or yew cut to a turned shape, seen from close by. `profile` gives [radius,
 // height] from the foot up, in metres. The tufts are half the size of a hedge's,
 // so that leaves keep their true size on a small shape. A45505. With `laurel` it
-// is cherry laurel, cut loosely. A45582.
+// is cherry laurel, cut loosely (A45582), or a bay on a stem (A45563S, A47895S).
 export function shorn(
   x: number,
   y: number,
   z: number,
   profile: [number, number][],
   shade = 0.3,
-  laurel = false,
+  laurel: boolean | 'baySprig' = false,
 ) {
   const r = dice(x, z)
   const fine = laurel ? 1 : 0.5,
@@ -660,7 +683,7 @@ export function shorn(
       })
     }
   }
-  grow(laurel ? 'laurelSprig' : 'box', tufts)
+  grow(laurel === true ? 'laurelSprig' : laurel || 'box', tufts)
 }
 
 // A small ball of box on a pot. y is the underside. A45420S.
@@ -1067,7 +1090,7 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.8;`,
+        reflectedLight.directDiffuse*=.95;`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(

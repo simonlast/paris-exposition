@@ -83,8 +83,9 @@
   "supports": [
    "61"
   ],
-  "shows": "Delza’s round sign, recessed door and bowed window.",
+  "shows": "Delza’s round sign, recessed door and bowed window. Across the street, the fronts of GIMEL, L. Duranton and a white one with small panes.",
   "files": [
+   "src/gimel.webp",
    "src/soffitPaint.webp",
    "src/soffitRelief.json"
   ]
@@ -171,6 +172,76 @@
   "link": "http://1925paris.blogspot.com/2012/06/pont-alexandre-iii-rue-des-boutiques.html",
   "licence": "Link only",
   "shows": "Postcard of the western row seen from the avenue: GIMEL (12), Duranton Fils (10), Fourrures MAX (8) and the northern arch.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN023": {
+  "type": "photograph",
+  "title": "Shop figure with a painted face",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN023-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN024": {
+  "type": "photograph",
+  "title": "Shop figure, second view",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN024-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN030": {
+  "type": "photograph",
+  "title": "Shop figure with waved hair",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN030-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN036": {
+  "type": "photograph",
+  "title": "Siégel figure, \"peau de pêche\"",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN036-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
+  "supports": [
+   "61"
+  ]
+ },
+ "Bonney-MAN044": {
+  "type": "photograph",
+  "title": "Siégel head with a hat by Suzy",
+  "maker": "Thérèse Bonney",
+  "date": "about 1925 to 1927",
+  "archive": "Smithsonian Libraries",
+  "link": "https://ids.si.edu/ids/deliveryService?max=1000&id=SIL-SIL-Bonney-MAN044-A",
+  "licence": "Link only",
+  "colour": false,
+  "shows": "How the faces of shop figures were made. Measured for tools/storefront/face_shape.py, not of the exposition itself.",
   "supports": [
    "61"
   ]
@@ -622,6 +693,20 @@
    "47"
   ],
   "licence": "Link only"
+ },
+ "SI-Greek-Slave-head": {
+  "type": "scan",
+  "title": "Model of the Greek Slave, plaster cast",
+  "maker": "Hiram Powers",
+  "date": "1843",
+  "archive": "Smithsonian American Art Museum",
+  "link": "https://3d-api.si.edu/content/document/3d_package:8edffe56-c358-4c3a-a61f-019f615ccef0/resources/greek-slave-plaster-cast-full_resolution-obj.zip",
+  "licence": "CC0 1.0",
+  "colour": false,
+  "shows": "The carved head that the shop mannequins wear, tools/storefront/heads.",
+  "supports": [
+   "61"
+  ]
  },
  "UB-Simultane": {
   "supports": [

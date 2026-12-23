@@ -144,6 +144,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | [Cours-la-Reine](places/cours-la-reine.md) | Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium, the Concorde gate |
 | [Pavillon du Vitrail](places/vitrail.md) | The dark hall of stained glass on the south quay, and which windows may be shown |
 | [Italy and the outer pavilions](places/italy-and-outer.md) | Italy, L'Esprit Nouveau, the Halte-relais, the regions |
+| [Ville de Paris](places/ville-de-paris.md) | The city's own pavilion, its fountain, the garden of the birds and the marble works of Saint-Pons |
 | [River and city](places/river-and-city.md) | The Seine, Paris around the site, the sky, the view from above |
 
 ## How things run
@@ -152,6 +153,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 |---|---|
 | [Light and exposure](light.md) | Sun, bounced light, rooms, exposure and checking against exact light |
 | [Shop windows](glass.md) | One glass with true reflections, and how to use it |
+| [Pools](water.md) | Dark still water that mirrors what stands around it, and how to use it |
 | [Materials](materials.md) | Wood, wool and plaster that hold up close, and how to use them |
 | [Interface](interface.md) | Flights, the archive and their checks |
 | [Proof](proof.md) | Whether one version draws faster, or looks better, than another |

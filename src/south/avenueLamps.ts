@@ -185,7 +185,7 @@ function bowls() {
           [0.185, collar - 0.61],
         ],
         20,
-        (_x, y) => (y < collar - 0.915 ? 0x9a9a8c : y > collar - 0.65 ? 0xc6c7ba : 0xe9e8da),
+        (_x, y) => (y < collar - 0.915 ? 0x9a9a8c : y > collar - 0.65 ? 0xc6c7ba : 0xe8e8e1),
       ).translate(s * reach, 0, 0),
     ),
   )
@@ -280,7 +280,7 @@ function doorLantern() {
         [0.212, 5.19],
       ],
       20,
-      (_x, y) => (y < 4.9 ? 0xb4b2a4 : 0xe6e3d5),
+      (_x, y) => (y < 4.9 ? 0xb4b2a4 : 0xe4e3dd),
     ),
     turned(
       [

@@ -1,3 +1,4 @@
+import { nearLine, stretchGLSL } from './nearLine.ts'
 import { fountain } from '../south/courtSites.ts'
 // Carriageways, kerbs and paving on the two banks, in survey metres.
 // Distances are negative on the roadway. The centre avenue continues the
@@ -464,8 +465,8 @@ export function roadway(x: number, z: number) {
     ],
     [
       [-35, 505],
-      [-46, 516],
-      [-56.2, 526],
+      [-46.4, 515.6],
+      [-56.6, 525.8],
       [-60.6, 530],
       [-61.6, 536],
       [-61.6, 590],
@@ -551,44 +552,37 @@ const relaid = [
   [-14, -136.6, -3.2, -120.4],
   [4.7, -130.4, 13, -123],
 ] as const
-export const crossingGLSL = `
+export const crossingGLSL = `${stretchGLSL('toStretch')}
 vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
-  vec2 line[${tramway.length}]=vec2[](${tramway.map(([x, z]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`).join()});
   float d=99.;
-  if(p.x<line[0].x&&abs(p.y+130.)<5.)
-    for(int i=1;i<${tramway.length};i++){
-      vec2 along=line[i]-line[i-1],q=p-line[i-1];
-      d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
-    }
-  float bend=9., inside=9.;
+  if(p.x<${tramway[0][0].toFixed(2)}&&abs(p.y+130.)<5.) d=${nearLine('toStretch', 'p', tramway)};
+  float bend=9., slot=9.;
   if(abs(p.y+147.)<10.){
 ${gateTracks
   .map(
-    (
-      line,
-      i,
-    ) => `    vec2 bend${i}[${line.length}]=vec2[](${line.map(([x, z]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`).join()});
-    float off${i}=9.;
-    for(int i=1;i<${line.length};i++){
-      vec2 along=bend${i}[i]-bend${i}[i-1],q=p-bend${i}[i-1];
-      off${i}=min(off${i},length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
-    }
-    bend=min(bend,abs(off${i}-.72)); inside=min(inside,abs(off${i}-.677));`,
+    (line) =>
+      `    { float off=min(9.,${nearLine('toStretch', 'p', line)}); bend=min(bend,abs(off-.72)); slot=min(slot,abs(off-.677)); }`,
   )
   .join('\n')}
   }
   // Dirt packs along each rail, so from afar it is a dark line.
   // The rails of the bend are grooved: a worn head 6 cm wide, with the slot for the flange on
   // the inner side.
-  float rail=min(max(bend-.01,0.),min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,max(inside-.006,0.)));
+  float rail=min(max(bend-.01,0.),min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,max(slot-.006,0.)));
   // Dust lies in patches, drawn out along the rows (A45523S).
   float tone=smoothstep(.12,.82,.52*wear.b+.06*fine.g+.42*textureLod(wearMap,p*vec2(.17,.62)+.4,2.5).b);
-  vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});
-  for(int i=0;i<${relaid.length};i++){
-    vec2 at=vec2(floor(p.x/.215+.5*floor(p.y/.145))*.215,floor(p.y/.145)*.145)+.5*(wear.gb-.5);
-    vec2 inside=min(at-square[i].xy,square[i].zw-at);
-    tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));
-  }
+  vec2 at=vec2(floor(p.x/.215+.5*floor(p.y/.145))*.215,floor(p.y/.145)*.145)+.5*(wear.gb-.5), inside;
+${relaid
+  .map(
+    ([
+      x,
+      z,
+      u,
+      v,
+    ]) => `  inside=min(at-vec2(${x.toFixed(1)},${z.toFixed(1)}),vec2(${u.toFixed(1)},${v.toFixed(1)})-at);
+  tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));`,
+  )
+  .join('\n')}
   return vec3(clamp((.02-rail)/px+.5,0.,1.)*min(1.,.04/px),clamp((.009-groove)/px+.5,0.,1.)*min(1.,.018/px)+.4*clamp((.05-min(bend,abs(d-.75)))/px+.5,0.,1.)*min(1.,.1/px),tone);
 }`
 
@@ -653,7 +647,6 @@ const squareTracks = [
     return i ? [at(0.25), at(0.75)] : [[x, z], at(0.75)]
   }),
 )
-const vec2 = ([x, z]: number[]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`
 // GLSL. x rail, y groove beside it.
 export const squareRailsGLSL = `
 vec2 squareRails(vec2 p,float px){
@@ -661,13 +654,7 @@ vec2 squareRails(vec2 p,float px){
   float d=99.;
 ${squareTracks
   .map(
-    (line, k) => `  vec2 t${k}[${line.length}]=vec2[](${line.map(vec2).join()});
-  m=99.;
-  for(int i=1;i<${line.length};i++){
-    vec2 along=t${k}[i]-t${k}[i-1],q=p-t${k}[i-1];
-    float e=length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.));
-    m=min(m,e);
-  }
+    (line) => `  m=min(99.,${nearLine('toStretch', 'p', line)});
   if(abs(m-.75)<abs(d)) d=m-.75;`,
   )
   .join('\n')}
@@ -729,7 +716,8 @@ bool officeCourt(vec2 p){
   vec2 plan=vec2(dot(q,vec2(.6984,-.7157)),dot(q,vec2(.7157,.6984)));
   // The edge wanders a little, as trodden turf does.
   plan+=.5*sin(plan.yx*1.3)+.25*sin(plan.yx*3.7+1.)+.08*sin(plan.yx*17.);
-  return all(lessThan(abs(plan-vec2(-6.,11.)),vec2(20.,27.)));
+  // The second part is the ground of the Halte-relais, gravel in A45626S and plate II-51.
+  return all(lessThan(abs(plan-vec2(-6.,11.)),vec2(20.,27.)))||all(lessThan(abs(plan-vec2(27.,13.)),vec2(15.,25.)));
 }
 `
 

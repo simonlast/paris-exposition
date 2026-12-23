@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 import { clichyFloorGLSL } from '../ground/clichyFloor.ts'
+import { arrive } from '../arrive.ts'
 
 // Scans of real stone, four in one texture: the flecks of a red marble, the
 // grit of cast stone with its height, and the stains of an old cement wall.
@@ -8,7 +9,7 @@ import { clichyFloorGLSL } from '../ground/clichyFloor.ts'
 // paint keeps the colour that a plate shows. See tools/stone_scans.py.
 const size = 1024
 export async function loadScans(url: string) {
-  const response = await fetch(file(url))
+  const response = await arrive(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   const strip = await createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
@@ -131,7 +132,7 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
   if(upright>0.){
     float up=at.y-clichyFloor(at.xz);
     // Nothing below the street takes mud: basins, boats, quays.
-    if(up<.9&&up>-.12){
+    if(up<.9&&up>-.03){
       float rag=textureGrad(scans,uv*.5,dx*.5,dy*.5).a*2.;
       float base=max(0.,up);
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,base);

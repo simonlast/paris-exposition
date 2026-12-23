@@ -22,7 +22,7 @@ function swedenChairs() {
 // Lawns and paving round the basin, in the frame of the pavilion. A45691: the
 // grass was let grow a hand high, leans in tufts and hangs over the stone.
 // Broad pale slabs laid so close that A45526 hardly shows a joint at 2000 pixels.
-const stones = [0xc6c1b5, 0xc9c4b8, 0xc4bfb3, 0xcac6bb]
+const stones = [0xb4b0a8, 0xb8b4ac, 0xb0aca4, 0xbab7af]
 export function swedenGrounds() {
   const { pool, paving, landing } = sweden
   const ground = -landing
@@ -69,8 +69,8 @@ export function swedenGrounds() {
       }
   }
   const { half, far } = paving
-  lay(-half, pool.left, 1, pool.far, 1, 9)
-  lay(pool.right, half, 1, pool.far, 1, 9)
-  lay(pool.left, pool.right, 1.6, pool.near, 3, 1)
-  lay(-half, half, pool.far, far, 5, 2)
+  lay(-half, pool.left, 1, pool.far, 1, 5)
+  lay(pool.right, half, 1, pool.far, 1, 5)
+  lay(pool.left, pool.right, 1.6, pool.near, 2, 1)
+  lay(-half, half, pool.far, far, 3, 1)
 }

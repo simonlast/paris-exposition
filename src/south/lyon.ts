@@ -10,8 +10,8 @@ import { clamp, dice, ease, fuse, painted, sheet, slab, turned, vase, type Paint
 import { privets } from './privets.ts'
 import { lyon as site } from './mulhouseSites.ts'
 
-const white = 0xf1ece0,
-  shade = 0xe6e0d1,
+const white = 0xeeece7,
+  shade = 0xe3e0da,
   coping = 0x8d8a80,
   // Tarred felt: nearly black on pc-esplanade-night, against white walls.
   roof = 0x5f5d57,
@@ -229,7 +229,7 @@ function door() {
     [1.45, 0.15],
     [1, 0.3],
   ])
-    parts.push(slab(B + (out - deep) / 2, y, 0, out + deep, 0.15, 2 * half + 0.5 * (1 - y), 0xded8ca))
+    parts.push(slab(B + (out - deep) / 2, y, 0, out + deep, 0.15, 2 * half + 0.5 * (1 - y), 0xdbd8d2))
   const iron = 0x2c2520,
     lit = 0x64533f
   parts.push(slab(B - deep - 0.12, 0.4, 0, 0.06, head - 0.4, 2 * jamb + 0.4, iron))
@@ -547,7 +547,7 @@ function carving() {
       }
       return [x, y, rise[n] ? rise[n] + leaf[n] * Math.min(1, rise[n] / 0.06) : -0.02]
     },
-    (_x, _y, z) => (z < 0.02 ? white : 0xeee8db),
+    (_x, _y, z) => (z < 0.02 ? white : 0xebe8e2),
   )
 }
 
@@ -567,7 +567,7 @@ const urns: {
   { lip: 0.43, tall: 0.73, drum: 0.23, from: 0.4, shape: 'dish' },
   { lip: 0.42, tall: 0.8, drum: 0.26, from: 0.28, shape: 'square' },
 ]
-const pale = 0xf0ebdf,
+const pale = 0xedebe6,
   rose = 0xc7a58d
 function urn(i: number) {
   const { lip, tall, drum, from, shape } = urns[i]
@@ -593,16 +593,16 @@ function urn(i: number) {
         [0, 0.9],
       ],
       40,
-      (_x, y) => (y > 1.12 ? 0xefeadc : pale),
+      (_x, y) => (y > 1.12 ? 0xeceae4 : pale),
     )
   const parts: T.BufferGeometry[] = []
   if (shape === 'square') {
     parts.push(slab(0, 0, 0, 0.5, from, 0.5, pale))
     for (let k = 0; k < 5; k++)
       parts.push(
-        slab(0, from + k * 0.085, 0, 0.56 + 0.055 * k, 0.09, 0.56 + 0.055 * k, k % 2 ? pale : 0xe0d8c6),
+        slab(0, from + k * 0.085, 0, 0.56 + 0.055 * k, 0.09, 0.56 + 0.055 * k, k % 2 ? pale : 0xdcd8d0),
       )
-    parts.push(slab(0, tall - 0.1, 0, 2 * lip, 0.1, 2 * lip, 0xf0eadc))
+    parts.push(slab(0, tall - 0.1, 0, 2 * lip, 0.1, 2 * lip, 0xedeae4))
     for (let k = 0; k < 7; k++)
       for (const s of both)
         parts.push(
@@ -704,13 +704,13 @@ const bowl = () =>
       [0, 0.5],
     ],
     48,
-    0xe4dece,
+    0xe1ded7,
   )
 // The wide dish on four square legs that leads the west row in A45488.
 function dish() {
   const parts = [
-    slab(0, 0, 0, 0.42, 0.04, 0.42, 0xdcd5c5),
-    slab(0, 0.75, 0, 0.42, 0.06, 0.42, 0xdcd5c5),
+    slab(0, 0, 0, 0.42, 0.04, 0.42, 0xd8d5ce),
+    slab(0, 0.75, 0, 0.42, 0.06, 0.42, 0xd8d5ce),
     vase(
       [
         [0, 0.8],
@@ -723,11 +723,11 @@ function dish() {
         [0, 0.93],
       ],
       44,
-      0xd3cbbb,
+      0xcfcbc4,
     ),
   ]
   for (const i of both)
-    for (const j of both) parts.push(slab(i * 0.15, 0.04, j * 0.15, 0.11, 0.72, 0.11, 0xe3dccd))
+    for (const j of both) parts.push(slab(i * 0.15, 0.04, j * 0.15, 0.11, 0.72, 0.11, 0xdfdcd6))
   return fuse(...parts)
 }
 // Round jars, thrown in rings.
@@ -802,7 +802,7 @@ function stump() {
           k = 0.27 - 0.06 * v + 0.012 * Math.cos(a * 10)
         return [k * Math.sin(a), 0.05 + 0.6 * v, 0.8 * k * Math.cos(a)]
       },
-      0xe5dfd0,
+      0xe2dfd9,
     ),
   )
   for (let i = 0; i < 80; i++) {
@@ -813,7 +813,7 @@ function stump() {
         new T.IcosahedronGeometry(0.028 + 0.035 * roll(), 1)
           .scale(1.2, 0.8, 1)
           .translate(q * Math.sin(a) * 1.15, 0.6 + 0.2 * roll(), q * Math.cos(a) * 0.8),
-        roll() < 0.25 ? 0xc9bfa8 : 0xe9e3d5,
+        roll() < 0.25 ? 0xc9bfa8 : 0xe6e3dd,
       ),
     )
   }
@@ -910,7 +910,7 @@ export function lyon() {
         for (const s of both) {
           const x = s * (B - 1.27),
             z = -A + 0.96
-          box(x, 0, z, 0.36, 1.64, 0.36, 0xf4f0e6)
+          box(x, 0, z, 0.36, 1.64, 0.36, 0xf2f0ec)
           relief('lyon-tub', tub, x, 1.64, z, 0.88, 0.88, 0.88, 0xffffff, 20 * s)
         }
       })
@@ -932,15 +932,15 @@ export function lyon() {
       for (const i of [-1, 0, 1]) {
         const x = i * 2.75,
           z = s * (A + 0.8)
-        box(x, 0, z, 0.5, 1.04, 0.5, 0xefe9db)
+        box(x, 0, z, 0.5, 1.04, 0.5, 0xece9e3)
         relief('lyon-bowl', bowl, x, 1.04, z, 1, 1, 1, 0xffffff)
       }
   })
   // Twelve urns along the avenue. A47957S gives the six north of the door, evenly
   // 3.08 m apart, and the others mirror them.
   const pier = (x: number, z: number, h: number, w: number) => {
-    box(x, 0, z, w, h - 0.05, w, 0xefeadd)
-    box(x, h - 0.05, z, w + 0.05, 0.05, w + 0.05, 0xf4efe4)
+    box(x, 0, z, w, h - 0.05, w, 0xeceae4)
+    box(x, h - 0.05, z, w + 0.05, 0.05, w + 0.05, 0xf1efea)
   }
   for (const [first, order] of [
     [386.45, [0, 1, 2, 3, 4, 5]],

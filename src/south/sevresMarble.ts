@@ -359,7 +359,9 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
               float bore=(vCut.z<${spring.toFixed(4)}?x_:length(vec2(x_,vCut.z-${spring.toFixed(4)})))-${open.toFixed(4)};
               traced-=vec2(sign(vCut.y)*(.055*exp(-max(0.,side-x_)*9.)-.055*exp(-max(0.,bore)*9.)),.05*exp(-max(0.,head-vCut.z)*9.))/vec2(${wide},${high.toFixed(1)});
             }
-            vec3 t=textureGrad(marbleVeins,traced,dFdx(vChart),dFdy(vChart)).rgb;
+            // The low wall is sawn from stone with finer, closer veins than the arches (A45492).
+            float finer=vCut.x>3.5&&vCut.x<4.5&&vCut.z<.99?1.45:1.;
+            vec3 t=textureGrad(marbleVeins,traced*finer,dFdx(vChart)*finer,dFdy(vChart)*finer).rgb;
             float close=1.-smoothstep(.0015,.008,px),mid=1.-smoothstep(.006,.05,px);
             // Clouds of the plate over a scan of real red marble, which brings the
             // flecks, threads and shell fragments that no plate can show.
@@ -384,7 +386,7 @@ export function sevresMarble(veins: T.Texture, scans: T.Texture) {
             stone=mix(stone,vec3(.50,.42,.35),.75*fleck);
             if(red){
               // Metres to the edge of the nearest traced vein, made ragged.
-              float d=(t.r*255.-128.)/12.*.002-.0001+mid*.0050*(marbleNoise(q*vec2(60.,85.)+17.)-.5)+close*.0026*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
+              float d=(t.r*255.-128.)/12.*.002/finer-.0001+mid*.0050*(marbleNoise(q*vec2(60.,85.)+17.)-.5)+close*.0026*(marbleNoise(q*vec2(150.,240.))-.5+.6*dust);
               float edge=max(px*.7,.00025);
               // Too far off for an edge, the picture of the veins takes over.
               // Thin parts let the red through; the middle of a wide one is milky.

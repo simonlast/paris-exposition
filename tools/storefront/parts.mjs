@@ -2,7 +2,7 @@
 // from one region of the shop's atlas, then packs them with their own shade.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
-import { Vector3, Matrix4, Euler, Quaternion } from 'three'
+import { Vector3, Matrix3, Matrix4, Euler, Quaternion } from 'three'
 import { V } from './cloth.mjs'
 
 export const pose = (x, y, z, rx = 0, ry = 0, rz = 0) =>
@@ -25,16 +25,20 @@ export function stock(atlas) {
   function part(finish, region, { both = false, tint = 1, fill = 0, frame } = {}) {
     const r = uvs[region]
     if (!r) throw Error('No print ' + region)
+    const turned = frame && new Matrix3().getNormalMatrix(frame)
     const g = { p: [], uv: [], index: [], shade: [], both, tint, fill, finish }
     return {
       g,
       // shade darkens one point, as in the hollow of a fold.
-      v(x, y, z, s, t, shade = 1) {
+      // n is its own normal, for a shape thinned out from a finer one.
+      v(x, y, z, s, t, shade = 1, n) {
         const p = V(x, y, z)
         if (frame) p.applyMatrix4(frame)
         g.p.push(p)
+        if (n) (g.n ??= [])[g.p.length - 1] = frame ? n.clone().applyNormalMatrix(turned) : n
         g.shade.push(shade)
-        const m = 0.5 / 2048
+        // Skin repeats without a seam, so it keeps clear of its neighbours in the small pictures.
+        const m = (region === 'wax' ? 5 : 0.5) / 2048
         g.uv.push(r[0] + m + pong(s) * (r[2] - 2 * m), r[1] + m + pong(t) * (r[3] - 2 * m))
         return g.p.length - 1
       },
@@ -211,7 +215,15 @@ export function stock(atlas) {
   // "relief" can shade a finish by the way its surface turns.
   function bake(
     file,
-    { finishes = ['cloth', 'goods', 'gloss'], cell = 0.022, low, dims, below, relief = () => 1 },
+    {
+      finishes = ['cloth', 'goods', 'gloss'],
+      cell = 0.022,
+      low,
+      dims,
+      below,
+      relief = () => 1,
+      scale = 6,
+    },
   ) {
     const grid3 = new Uint8Array(dims[0] * dims[1] * dims[2])
     const key = (p) => {
@@ -269,16 +281,21 @@ export function stock(atlas) {
       return sum / rays.length
     }
 
+    // Positions are packed as fractions of `scale`, the number the shop is drawn at.
+    for (const g of parts)
+      for (const p of g.p)
+        if (Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) > scale)
+          throw Error('Outside the stock')
     const packs = {}
     for (const finish of finishes) {
       const list = parts.filter((g) => g.finish === finish)
       const count = list.reduce((n, g) => n + g.p.length, 0),
         tris = list.reduce((n, g) => n + g.index.length, 0)
-      if (count > 65535) throw Error(finish + ' has ' + count + ' vertices')
       const position = new Int16Array(count * 4),
         normal = new Int8Array(count * 4),
         uv = new Uint16Array(count * 2),
-        index = new Uint16Array(tris)
+        // A finish with more corners than 16 bits can name gets a wider index.
+        index = new (count > 65535 ? Uint32Array : Uint16Array)(tris)
       let v = 0,
         f = 0
       for (const g of list) {
@@ -303,18 +320,20 @@ export function stock(atlas) {
           else seam.get(k).add(n[i])
         })
         g.p.forEach((p, i) => {
-          const m = seam
-            .get(
+          const m = (
+            g.n?.[i] ??
+            seam.get(
               p
                 .toArray()
                 .map((x) => Math.round(x * 2e4))
                 .join(),
             )
+          )
             .clone()
             .normalize()
           const k = v + i
           position.set(
-            [p.x, p.y, p.z].map((x) => Math.round((x / 6) * 32767)),
+            [p.x, p.y, p.z].map((x) => Math.round((x / scale) * 32767)),
             k * 4,
           )
           normal.set(
