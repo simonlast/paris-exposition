@@ -14,6 +14,7 @@
 - The photograph of Belgium (A47136S) was taken with more light from the sky than ours had. Measured on front and side of the wall, then set in `parisLight.ts`.
 - Sweden's basin mirrored leaves the size of doors. The mirror draws the chestnuts above it from 2800 leaves a crown, each swollen to fill the crown. Now 9000, in the shape of a hand of leaflets.
 - The ring of pillars of the Alpes-Maritimes, after the judging of A45538: roses wind up the shafts in three shoots, tall shrubs shut the view behind the ring, ivy stands round the trunk, the rope sags, and no grass grows out of the kerb.
+- The Polish dome from inside had pure white patches that read as holes to the sky. They were the undersides of the zinc falls, lit by a low sun through the glass opposite and drawn at the hall's long exposure. They are dull now.
 
 ## Inferred
 
