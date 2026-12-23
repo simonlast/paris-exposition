@@ -225,7 +225,7 @@ function exposure(id: string): {
       return { sun: paris(182, 10.6), haze: 0.4, strength: 3.8, sky: 1, environment: 0.85 }
     // Both fronts stand in deep tree shade and the plates were exposed for it.
     case 'A45403':
-      return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2 }
+      return { sun: paris(157, 12), haze: 0.6, strength: 3.4, sky: 2.6, environment: 2.2, bounce: 1.5 }
     // 28 August. The wall towards the morning is lit under thin cloud, and the
     // eave throws only a narrow shadow.
     case 'A46149':
@@ -250,7 +250,7 @@ function exposure(id: string): {
     // The same day, a little earlier. The shadow of the eaves ends 0.7 m down the
     // creeper, so the sun stood well before the front. The porch lies in shade.
     case 'A48013':
-      return { sun: paris(258, 10.2), haze: 0.4, strength: 4.4, sky: 1.4, environment: 1.1 }
+      return { sun: paris(258, 10.2), haze: 0.4, strength: 4.4, sky: 1.4, environment: 1.1, bounce: 1.4 }
     // Inside the hall, where the long exposure opened up the shade.
     case 'A47908':
       return { sun: paris(306, 12), haze: 0.8, strength: 3, sky: 7, environment: 4 }
