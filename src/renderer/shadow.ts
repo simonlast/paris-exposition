@@ -568,10 +568,22 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
     const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))), offSun(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.), solarDirection))`
-    return lights.replace(
-      /getShadow\( directionalShadowMap[^)]+\)/,
-      // Where one map has all the weight, the other is not read.
-      `throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
+    // Where the light was traced ahead, no map of shadows is read at all.
+    const fine = `
+      vec4 fineGot = vec4(0.);
+      float fineKnown = 0.;
+      #define FINE_READ
+      #ifdef FINE
+        fineKnown = fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
+      #endif
+    `
+    return (
+      fine +
+      lights.replace(
+        /getShadow\( directionalShadowMap[^)]+\)/,
+        // Where one map has all the weight, the other is not read.
+        `fineKnown >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineKnown)`,
+      )
     )
   }
   const variants = [false, true].map((through) => ({

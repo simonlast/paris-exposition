@@ -153,6 +153,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | Page | Covers |
 |---|---|
 | [Light and exposure](light.md) | Sun, bounced light, rooms, exposure and checking against exact light |
+| [Stored light](baked-walk-light.md)                 | The walk's sun, shade and rays traced ahead: study and plan            |
 | [Shop windows](glass.md) | One glass with true reflections, and how to use it |
 | [Pools](water.md) | Dark still water that mirrors what stands around it, and how to use it |
 | [Materials](materials.md) | Wood, wool and plaster that hold up close, and how to use them |

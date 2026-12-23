@@ -1,6 +1,7 @@
 import { daylight } from '../daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
+import { beamsPass } from './beams.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -35,6 +36,9 @@ export const look = {
   knee: 0.45,
   colour: 0.92,
 }
+
+// How much of the sun a metre of dusty air throws aside.
+const dust = 0.006
 
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
@@ -140,7 +144,11 @@ export function contactPass() {
     cloudCover: { value: 0 },
     turned: { value: new T.Matrix3() },
     eye: { value: new T.Vector3() },
+    beams: { value: null as T.Texture | null },
+    beaming: { value: 0 },
   }
+  const beams = beamsPass(uniforms)
+  if (beams) uniforms.beams.value = beams.texture
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
@@ -152,7 +160,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp,beaming;uniform sampler2D beams;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -249,6 +257,14 @@ export function contactPass() {
      vec3 metres=eye+turned*point(st);
      source=recede(source,metres,eye,recession);
      rgb=recede(rgb,metres,eye,recession);
+    }
+    // A block of four by four holds every start of the march once.
+    if(beaming>0.){
+     float sum=0.;
+     for(int y=0;y<4;y++)for(int x=0;x<4;x++)sum+=textureLod(beams,st+pixels*2.*(vec2(x,y)-1.5),0.).x;
+     vec3 lit=beaming*sum/16.*vec3(1.,.9,.74);
+     source+=lit;
+     rgb+=lit;
     }
     vec3 c=gain*iris*mix(source,rgb,strength);
     if(walk>0.){
@@ -587,6 +603,8 @@ export function contactPass() {
       uniforms.crisp.value = 0
       uniforms.steady.value = target.texture
     }
+    uniforms.beaming.value = walk && beams ? dust * clear : 0
+    if (uniforms.beaming.value > 0) beams!.render(renderer, screen, width, height)
     renderer.setRenderTarget(null)
     renderer.render(quad, screen)
     probe?.end()

@@ -18,6 +18,7 @@ import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
+import { loadFine } from './renderer/fine'
 import { loadFloor } from './renderer/floor'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
@@ -117,7 +118,7 @@ export async function world(
       loadReliefs(),
       loadSculpture(opening, lightStatues),
       again(loadCloth),
-      loadFloor(),
+      Promise.all([loadFloor(), loadFine()]),
     ])
   probe?.end()
   probe?.begin('setup')

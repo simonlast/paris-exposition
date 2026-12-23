@@ -42,8 +42,8 @@ const study = {
     if (id.endsWith('/renderer/air.ts')) {
       code = swap(
         code,
-        'const uniforms = { solarDirection, cloudCover }',
-        'const study={value:0};globalThis.lightMode=study;const uniforms = { solarDirection, cloudCover, study }',
+        'const uniforms = { solarDirection, cloudCover,',
+        'const study={value:0};globalThis.lightMode=study;const uniforms = { study, solarDirection, cloudCover,',
       )
       code = swap(
         code,
