@@ -91,11 +91,19 @@ ${flags}
               // So did the verge of the southern avenue, as pale as its kerb.
               float sandy=max(packed,verge(p,zone.x,midWear.b));
               earth.colour*=mix(vec3(1.),vec3(1.12,1.08,1.02),sandy);
-              // Before the French gallery feet wore the middle dark and pushed the loose
-              // stones, which are paler, to both sides.
-              float pathway_=p.x-35.7-.5*sin(p.y*.21)-.9*(slowWear.b-.5);
-              float worn_=exp(-pathway_*pathway_/1.9)*(.6+.7*midWear.b);
-              earth.colour*=mix(1.,1.06-.24*worn_,(1.-sandy)*gallery_*step(0.,p.x));
+              // Before the French gallery it was worn darkest along the kerb (A45557S).
+              float pathway_=p.x-37.2-.5*sin(p.y*.21)-.9*(slowWear.b-.5);
+              float worn_=exp(-pathway_*pathway_/3.2)*(.7+.5*midWear.b);
+              earth.colour*=mix(1.,1.08-.2*worn_,(1.-sandy)*gallery_*step(0.,p.x));
+              // A strip of paler, finer ground crossed the path there, 2.4 m wide with
+              // straight edges that stood a little proud.
+              vec2 strip_=vec2(p.y-362.25,364.65-p.y)-.02*(p.x-36.)*vec2(1.,-1.)+.05*(midWear.g-.5)+.03*(texture2D(wearMap,p*.9).b-.5);
+              float across_=min(strip_.x,strip_.y)+(p.x<32.5?-9.:0.), soften_=.012+max(length(dx),length(dy));
+              if(p.x>0.&&across_>-.3){
+                float on_=smoothstep(-soften_,soften_,across_);
+                earth.colour=mix(earth.colour*(1.-.3*smoothstep(-.07,-.01,across_)),mix(earth.colour,vec3(.43,.41,.37),.45)*1.12,on_);
+                earth.tilt*=1.-.45*on_;
+              }
               groundSun=walk_.sun;
             }
             // Raked gravel, and the sand of the Dutch court.
