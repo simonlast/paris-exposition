@@ -1,6 +1,7 @@
 import { Pictures } from './renderer/pictures.ts'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as T from 'three'
+import { again } from './arrive'
 import { file } from './files.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
@@ -20,7 +21,7 @@ async function loadBark(renderer: T.WebGLRenderer) {
   try {
     const [init, scan] = await Promise.allSettled([
       loader.init(),
-      loader.loadAsync(file('./bridge/bark.ktx2')),
+      again(() => loader.loadAsync(file('./bridge/bark.ktx2'))),
     ])
     if (init.status === 'rejected') throw init.reason
     if (scan.status === 'rejected') throw scan.reason

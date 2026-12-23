@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { formerRiver, inFormerRiver } from '../bridgeSurvey.ts'
+import { again } from '../arrive.ts'
 import { file } from '../files.ts'
 import { Pictures } from '../renderer/pictures.ts'
 import { groundPicture } from './groundPicture.ts'
@@ -47,7 +48,7 @@ let loaded: City | undefined
 export const surveyed = () => loaded
 
 // Without its city the fair still stands, so a failure here is only reported.
-export const loadCity = () => readSurvey().catch((e) => console.error('No city:', e))
+export const loadCity = () => again(readSurvey).catch((e) => console.error('No city:', e))
 
 // A worker reads the survey and raises the houses while other assets load.
 async function readSurvey() {
@@ -56,7 +57,7 @@ async function readSurvey() {
     worker.onmessage = ({ data }: MessageEvent<Built>) => done(data)
     worker.onerror = (e) => fail(Error(e.message || 'Cannot build the city'))
     worker.postMessage(new URL(file('./city/houses.bin'), document.baseURI).href)
-  })
+  }).finally(() => worker.terminate())
   const pictures = new Pictures()
   const [city, picture, kerbs, outskirts] = await Promise.all([
     built,
@@ -64,7 +65,6 @@ async function readSurvey() {
     pictures.loadAsync('./city/kerbs.webp', undefined, false),
     pictures.loadAsync('./city/outskirts.webp', undefined, false),
   ])
-  worker.terminate()
   picture.anisotropy = kerbs.anisotropy = outskirts.anisotropy = 4
   kerbs.format = T.RedFormat
   groundPicture.value = picture

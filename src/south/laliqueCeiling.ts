@@ -10,6 +10,7 @@ import * as T from 'three'
 import { clamp, ease, fuse, painted, sheet, slab, turned as lathe, type V3 } from '../southKit.ts'
 import { laliqueInside } from './gardenPavilionSites.ts'
 import { cloud, mix, shade } from './plumet.ts'
+import { arrive } from '../arrive.ts'
 
 export const half: number = laliqueInside.hall
 const top = 5.96
@@ -72,7 +73,7 @@ export function carveCeiling(data: ArrayBuffer) {
   }
 }
 export async function loadCeiling() {
-  const response = await fetch(new URL('./laliqueCeiling.bin', import.meta.url))
+  const response = await arrive(new URL('./laliqueCeiling.bin', import.meta.url))
   if (!response.ok || !response.body) throw Error('Cannot load the Lalique ceiling')
   carveCeiling(
     await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),

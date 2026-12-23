@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { arrive } from '../arrive.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
 
 // Directional indirect light for the whole site, traced offline by
@@ -12,7 +13,7 @@ const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
 const count = nx * ny * nz
 
 export async function loadBounce(url: string) {
-  const response = await fetch(url)
+  const response = await arrive(url)
   if (!response.ok || !response.body) throw Error('Cannot load bounced light')
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const planes = new Uint8Array(await new Response(stream).arrayBuffer())

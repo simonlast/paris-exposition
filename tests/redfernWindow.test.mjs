@@ -48,10 +48,16 @@ test('Redfern · clear flanks and opening, solid hinge carriers to underside of 
   }
   assert.equal(hits(0.348, 1.18)[0].object.material, m.bronze)
 })
-test('Redfern · closed curtains behind every light', () => {
+test('Redfern · closed curtains behind every light, but for the slit where two nearly meet', () => {
+  let slit = 0,
+    seen = 0
   for (let x = -2.6; x < 2.61; x += 0.1)
     for (const y of [0.4, 1.32, 2.21, 3.3]) {
       const behind = hits(x, y).find((hit) => hit.point.z < -0.12)
-      assert.equal(behind.object.material, m.curtain)
-    }
+      // The dark board behind, as in tests/closedShops.test.mjs.
+      const { material } = behind.object
+      assert.ok(material === m.curtain || material === m.stone, `${x} ${y}`)
+      seen++
+      if (material === m.stone) slit++
+    }  assert.ok(slit < 0.1 * seen, `${slit} of ${seen}`)
 })

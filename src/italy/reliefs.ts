@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { uvSpan } from '../cours/form.ts'
 import { lionMask } from './lion.ts'
+import { arrive } from '../arrive.ts'
 
 // The carved pictures of the front: two medallions of children at work and the
 // flying Victories. Taken from A47919S and A45523S, see research/sculpture.md.
@@ -55,7 +56,7 @@ export const keptReliefs = () => kept
 let load: Promise<void> | undefined
 // The walk waits for these with its other carvings, then builds in one go.
 export function loadReliefs() {
-  return (load ??= fetch(new URL('./reliefs.bin', import.meta.url)).then(async (response) => {
+  return (load ??= arrive(new URL('./reliefs.bin', import.meta.url)).then(async (response) => {
     if (!response.ok) throw Error('Cannot load the Italian reliefs')
     kept = decodeReliefs(await response.arrayBuffer())
   }))

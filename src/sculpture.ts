@@ -9,6 +9,7 @@ import { Pictures } from './renderer/pictures.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 import { siteOf } from './renderer/site.ts'
+import { arrive } from './arrive.ts'
 
 // Statues rebuilt from photographs or scans by tools/sculpture. Each one is a
 // reduced shape, with the carving it lost held in an object-space normal map.
@@ -81,7 +82,7 @@ async function fetchCast(name: string, pictures: Pictures): Promise<Cast & Maps>
   }
   const path = './sculpture/' + name
   const [data, normals, shade, tone, colour] = await Promise.all([
-    fetch(file(path + '.bin')).then((response) => {
+    arrive(file(path + '.bin')).then((response) => {
       if (!response.ok) throw Error('Cannot load ' + name)
       return response.arrayBuffer()
     }),

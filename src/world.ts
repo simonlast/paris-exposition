@@ -27,6 +27,7 @@ import { sunOnly } from './renderer/cast'
 import { housed, prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
+import { again } from './arrive'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { riverSurface } from './renderer/river'
@@ -94,13 +95,14 @@ export async function world(
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   // Three counts the pictures of both stages together but warns by the limit of one. That
   // is a message for every draw with much light on it. Each stage has its own check.
-  renderer.capabilities.maxTextures = renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
+  renderer.capabilities.maxTextures =
+    renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
   const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
     await Promise.all([
       streetMaterials(),
-      new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+      again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
       foliageTexture(renderer),
       loadShelter(shelterURL),
       loadBounce(bounceURL),
@@ -110,7 +112,7 @@ export async function world(
       loadCity(),
       loadReliefs(),
       loadSculpture(opening, lightStatues),
-      loadCloth(),
+      again(loadCloth),
     ])
   probe?.end()
   probe?.begin('setup')

@@ -2,11 +2,12 @@ import * as T from 'three'
 import { waterLevel } from '../bridgeSurvey.ts'
 import { openSky } from './bounce.ts'
 import { counts, lower, extent } from '../skyGrid.ts'
+import { arrive } from '../arrive.ts'
 
 // Store one trilinearly filtered visibility per cell. Start decoding alongside
 // the other textures, before constructing the district.
 export async function loadShelter(url: string) {
-  const response = await fetch(url)
+  const response = await arrive(url)
   if (!response.ok || !response.body) throw Error('Cannot load district sky exposure')
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer(), 32)
