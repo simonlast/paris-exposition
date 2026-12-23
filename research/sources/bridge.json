@@ -635,10 +635,7 @@
   "files": [
    "sculpture/pylon-trophy.bin",
    "sculpture/pylon-trophy-normal.webp",
-   "sculpture/pylon-trophy-shade.webp",
-   "sculpture/pylon-prow.bin",
-   "sculpture/pylon-prow-normal.webp",
-   "sculpture/pylon-prow-shade.webp"
+   "sculpture/pylon-trophy-shade.webp"
   ]
  },
  "PC26": {
@@ -677,5 +674,24 @@
    "61"
   ],
   "licence": "Link only"
+ },
+ "panoramax-pont-alexandre-prow": {
+  "type": "photograph",
+  "title": "The pylons of the Pont Alexandre III in the sun",
+  "maker": "Immergis for the City of Paris",
+  "date": "21 July 2025",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=dbe90998-494a-4496-9912-6b04f7392041",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "The ship's prow on the north-east pylon in slanting sun. With 9235b081 of the same drive and 0aefc123 of 2024 it gives the depth of the carving.",
+  "supports": [
+   "view-river"
+  ],
+  "files": [
+   "sculpture/pylon-prow.bin",
+   "sculpture/pylon-prow-normal.webp",
+   "sculpture/pylon-prow-shade.webp"
+  ]
  }
 }
