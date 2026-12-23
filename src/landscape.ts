@@ -86,6 +86,7 @@ import {
   farBank,
   underTerraces,
   farWest,
+  invalidesRoad,
   lowerQuayRun,
   westApron,
   clearGround,
@@ -560,9 +561,9 @@ export function landscape(
         // under the road at the Pont des Invalides.
         for (const [a, b, top] of [
           [-landWest, quayWest, 0.01],
-          [quayEast, -244.4, 0.01],
-          [-244.4, -227.3, -0.25],
-          [-227.3, farWest.start, 0.01],
+          [quayEast, invalidesRoad[0], 0.01],
+          [...invalidesRoad, -0.25],
+          [invalidesRoad[1], farWest.start, 0.01],
         ])
           quayBox((a + b) / 2, -9, -0.4, b - a, 9 + top, 1.46, 0xb9a482)
         {

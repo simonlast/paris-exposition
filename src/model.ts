@@ -328,6 +328,8 @@ export const northEdge = (a: number) =>
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
 // Where the bank steps down to a low quay along the Cours Albert Ier.
 export const lowerQuayRun = [reach.west, reach.east] as const
+// Where the road of the Pont des Invalides crosses the edge of the bank.
+export const invalidesRoad = [-244.4, -227.3] as const
 export const farWest = { start: -216, end: -50, back: 21.7 }
 export function northReturn(a: number) {
   const { start, lip, head, edge } = northApron
