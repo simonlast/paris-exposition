@@ -76,9 +76,10 @@ function exposure(id: string): {
     // An October noon: the front takes the sun square on, through thinning leaves.
     case 'A47657S':
       return { sun: paris(297, 12.4), haze: 0.35, strength: 4.4, sky: 0.8, environment: 0.66 }
-    // The same pavilion from the east in the afternoon, all its end in one even, pale shade.
+    // The same pavilion from the east under a pale grey sky: nothing throws a shadow, and what
+    // faces north-east is a little brighter.
     case 'A45409S':
-      return { sun: paris(157, 15.2), haze: 0.75, strength: 1.8, sky: 0.95, environment: 0.8 }
+      return { sun: paris(157, 8.5), haze: 0.97, strength: 0.3, sky: 1.55, environment: 1.3 }
     // Mist under the trees early in the afternoon, with a high sun in the south-west: the jars, the
     // tubs and the white fountain are lit on the side that faces the camera.
     case 'A45406S':
@@ -134,26 +135,12 @@ function exposure(id: string): {
     // hours are guesses.
     case 'A47065X':
       return { sun: paris(262, 10.5), haze: 0.75, strength: 2.2, sky: 0.9, environment: 0.75 }
-    // Judges found a flat grey day dead beside the thin sun of A47065X.
-    case 'A47087S':
-      return {
-        sun: paris(262, 10.5),
-        haze: 0.7,
-        strength: 2.3,
-        sky: 1.15,
-        environment: 0.95,
-        bounce: 1.5,
-      }
-    // The hall turns its back to the sun and is still nearly as light as the paving.
+    // The fronts of the hall look west and are nearly as light as the paving, or lighter.
+    // A morning sun left them at half of that, and judges found it dead. The plates show no
+    // edge of a shadow, so the clear afternoon is ours.
     case 'A47066':
-      return {
-        sun: paris(262, 10.5),
-        haze: 0.8,
-        strength: 1.6,
-        sky: 1.5,
-        environment: 1.25,
-        bounce: 1.8,
-      }
+    case 'A47087S':
+      return { sun: paris(262, 14.5), haze: 0.5, strength: 3.6, sky: 0.9, environment: 0.75 }
     case 'A47088S':
       return { sun: paris(264, 11), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     // Its west side in September, under high white clouds.
@@ -625,11 +612,11 @@ function exposure(id: string): {
     case 'A45517S':
       return { sun: paris(169, 9.5), haze: 0.7, strength: 2.8, sky: 0.86, environment: 0.7 }
     case 'A46166S':
-      return { sun: paris(245, 15), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7 }
+      return { sun: paris(245, 15), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7, bounce: 4 }
     // The sun comes over the garden from the east, under the canopy, and lights
     // the west walk to about the foot of the paintings.
     case 'A46172S':
-      return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 1.3 }
+      return { sun: paris(245, 9.1), haze: 0.5, strength: 4.2, sky: 1.1, environment: 0.95, bounce: 5 }
     // Inside the hall most light comes off sunlit floors and walls. A strong sky
     // mirrored in the black oak turned it grey.
     // July: the sun comes through the glass roof onto the left pillar, the mural and the bench.
@@ -686,7 +673,9 @@ function exposure(id: string): {
         bounce: 3,
       }
     case 'A47122S':
-      return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
+      // Soft morning sun: the pillar's east side, the band and the wall under the canopy are
+      // all bright, and the wall is four fifths as light as the pillar.
+      return { sun: paris(272, 9.6), haze: 0.85, strength: 2.6, sky: 0.95, environment: 0.8, bounce: 5 }
     // The shadow of the garden room on the hall gives a high sun, just past
     // noon in June. The entrance is in shade.
     case 'CNAM-II-4':
@@ -877,6 +866,10 @@ function exposure(id: string): {
       return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
     case 'A-144_0025':
       return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
+    // 9 October 1925. The long shadows on the bridge square run to the north-east.
+    case 'ign-D-117_0024':
+    case 'ign-D-117_0035':
+      return { sun: paris(282, 15.1), haze: 0.1, strength: 5.4, sky: 0.8, environment: 0.66 }
     default:
       // 15 July, a quarter past four in the afternoon by the clocks of 1925, sun 43 degrees
       // up in the west. Simon chose it on 23 December 2026 from six lights. Change

@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import { grow } from '../bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { heap } from '../flowerBeds.ts'
+import { heap, cageField, cageSquare } from '../flowerBeds.ts'
 import { cone, dice, grassPlot, hedge } from '../gardens.ts'
 import { brick, kerb, parterre, portico, pot, strip } from './villePlan.ts'
 
@@ -11,7 +11,7 @@ import { brick, kerb, parterre, portico, pot, strip } from './villePlan.ts'
 // Plan VI gives the rest: piers, six columns, the back wall and the steps. The other end repeats
 // the first, and the hall is plain because no picture shows it.
 const white = 0xdbd5c8
-const gold = 0x9c8656
+const gold = 0x8f8260
 const clay = [0xcdbf9f, 0xc4b491, 0xd6c9ab, 0xbfb08f]
 const dusk = [0x8e9296, 0x989a9b, 0x858b92]
 
@@ -186,11 +186,13 @@ function bed(f: Form) {
   for (let zz = inner.back; zz < inner.front - 0.1; zz += step) for (const x of [inner.left - 0.2, inner.right + 0.2]) f.at(x, 0, zz + step / 2, 90, () => flag(0, 0, step, 0.28))
 }
 
+// Height of the cap at `r`, 0 in the middle and 1 at the rim: a full round that flares at its foot.
+const swell = (r: number) => 0.285 * (1 - Math.min(1, r) ** 2.5) ** 1.7
 // Square cage on four short legs: gilt bars, fine wire, a moulded rim with discs at the corners and
-// four ribs that swing up to a ball.
+// four ribs that swing up to an egg.
 function cage(f: Form) {
   const h = 0.53
-  const [low, rim] = [0.42, 1.5]
+  const [low, rim] = [0.43, 1.44]
   f.use('metal', 0x4c4233)
   for (const x of [-0.27, 0.27]) for (const z of [-0.27, 0.27]) f.box(x, 0, z, 0.07, low - 0.03, 0.07, 0.006)
   f.box(0, low - 0.05, 0, 0.8, 0.05, 0.8)
@@ -208,13 +210,13 @@ function cage(f: Form) {
       // Rib over the corner and the disc at its foot.
       f.at(0, 0, 0, 45, () => {
         const q = h * Math.SQRT2
-        const line: P[] = Array.from({ length: 15 }, (_, i) => {
-          const t = i / 14
-          return [q * (1 - t) - 0.04 * (1 - t), rim + 0.06 + 0.36 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.12)) ** 1.25]
+        const line: P[] = Array.from({ length: 21 }, (_, i) => {
+          const r = 1 - i / 20
+          return [(q - 0.04) * r, rim + 0.06 + swell(r)]
         })
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 20; i++) {
           const [[x, y], [X, Y]] = [line[i], line[i + 1]]
-          const c: P[] = [[-0.022, 0], [0.022, 0], [0.022, 0.035], [-0.022, 0.035]]
+          const c: P[] = [[-0.026, 0], [0.026, 0], [0.026, 0.03], [-0.026, 0.03]]
           for (let j = 0; j < 4; j++) {
             const [[a, b], [A, B]] = [c[j], c[(j + 1) % 4]]
             f.quad([a, y + b, x], [A, y + B, x], [A, Y + B, X], [a, Y + b, X])
@@ -227,11 +229,11 @@ function cage(f: Form) {
       dome(f, h, rim)
     })
   f.use('metal', gold, 1.08)
-  f.lathe(0, 0, [[rim + 0.40, 0.05], [rim + 0.45, 0.055], [rim + 0.47, 0.03], [rim + 0.50, 0.058], [rim + 0.54, 0.072], [rim + 0.59, 0.066], [rim + 0.63, 0.035], [rim + 0.64, 0]], 20)
+f.lathe(0, 0, [[rim + 0.34, 0.045], [rim + 0.38, 0.04], [rim + 0.395, 0.022], [rim + 0.415, 0.04], [rim + 0.45, 0.052], [rim + 0.49, 0.05], [rim + 0.53, 0.034], [rim + 0.552, 0]], 20)
 }
 // Woven wire: slanting threads both ways, thin flat strips so that they stay light to draw.
 function mesh(f: Form, half: number, low: number, high: number, z: number) {
-  f.use('metal', 0x857650)
+  f.use('metal', 0x7f7558)
   const [w, step] = [0.0016, 0.036]
   const tall = high - low
   for (const e of [-1, 1])
@@ -246,8 +248,8 @@ function mesh(f: Form, half: number, low: number, high: number, z: number) {
 }
 // Wire over one quarter of the roof.
 function dome(f: Form, h: number, rim: number) {
-  f.use('metal', 0x857650)
-  const rise = (t: number) => rim + 0.075 + 0.36 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.12)) ** 1.25
+  f.use('metal', 0x7f7558)
+  const rise = (t: number) => rim + 0.075 + swell(1 - t)
   const at = (u: number, t: number): XYZ => [u * h * (1 - t), rise(t), (h - 0.03) * (1 - t)]
   const strip_ = (a: XYZ, b: XYZ, o: XYZ) => {
     const m = (p: XYZ, s: number): XYZ => [p[0] + s * o[0], p[1] + s * o[1], p[2] + s * o[2]]
@@ -293,32 +295,27 @@ function tub(f: Form) {
   f.lathe(0, 0, [[1.06, 0.46], [1.09, 0]], 24)
 }
 
-// Planting of the garden: daisies round the cages over dark red leaves, a border in red and
+// Planting of the garden: beds closed with leaves round the cages, a border in red and
 // silver, a strip of lawn and a hedge. Colours as the two plates have them.
 const wine = [0x7c3d38, 0x8a4a40, 0x6d3533]
 export function villeMarbleGarden() {
   const { cages, z, left, right, back, front } = parterre
   for (const [k, x] of cages.entries()) {
-    const r = dice(x, 3)
-    // A loose ring of tall white daisies, thicker at the corners.
-    grow('daisy', Array.from({ length: 46 }, (_, i) => {
-      const a = (i / 46) * 2 * Math.PI + 0.1 * r()
-      const q = (0.66 + 0.2 * r()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.7
-      return { x: x + q * Math.cos(a), y: 0.09, z: z + q * Math.sin(a), size: 0.8 + 0.25 * r(), height: 0.6 + 0.25 * r(), turn: 6.3 * r() }
-    }))
-    const dark: Parameters<typeof grow>[1] = []
-    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) if (Math.max(Math.abs(i), Math.abs(j)) > 3 || r() < 0.3) dark.push({ x: x + 0.21 * i + 0.08 * (r() - 0.5), y: 0.09, z: z + 0.21 * j + 0.08 * (r() - 0.5), size: 0.62 + 0.2 * r(), height: 0.5 + 0.2 * r(), turn: 6.3 * r() })
-    grow('claret', dark)
-    // The four fields between a square and the next change from red to green and gold.
+    cageSquare(x, z, square - 0.08)
+    // The four fields between a square and the next change from bronze to green and gold.
     const next = k < 4 ? (x + cages[k + 1]) / 2 : inner.right
     const last = k ? (x + cages[k - 1]) / 2 : inner.left
     for (const [e, from, to] of [[-1, last, x], [1, x, next]] as const)
       for (const s of [-1, 1]) {
         const [a, b] = s < 0 ? [inner.back, z - square] : [z + square, inner.front]
-        const red = (k + (e > 0 ? 1 : 0) + (s > 0 ? 1 : 0)) % 2 === 0
-        heap(red ? 'bloodleaf' : 'lowLeaves', (from + to) / 2, (a + b) / 2, to - from - 0.16, b - a - 0.16, { y: 0.09, tall: red ? 0.55 : 0.8, step: 0.17, dome: 0.1, power: 12, lean: 0.2 })
-        if (!red) heap('marigold', (from + to) / 2, (a + b) / 2, to - from - 0.3, b - a - 0.2, { y: 0.09, tall: 0.62, step: 0.34, dome: 0, power: 12, lean: 0.2, colours: [0xd9a63c, 0xe2b95a] })
+        const bronze = (k + (e > 0 ? 1 : 0) + (s > 0 ? 1 : 0)) % 2 === 0
+        // A kerb stands on the side of the cage. On the other side the next field follows.
+        const [l, r] = [from + (e > 0 ? 0.12 : -0.02), to - (e > 0 ? -0.02 : 0.12)]
+        cageField((l + r) / 2, (a + b) / 2, r - l, b - a - 0.24, bronze)
       }
+    // Beside the squares the fields go on to the middle kerb.
+    for (const [from, to] of [[last - 0.1, x - square], [x + square, next + 0.1]])
+      if (to - from > 0.2) for (const s of [-1, 1]) cageField((from + to) / 2, z + s * 0.5 * square, to - from - 0.24, square - 0.2, (k + (s > 0 ? 1 : 0) + (from > x ? 1 : 0)) % 2 === 0)
   }
   // Small plants between the outer kerb and the flags.
   for (const zz of [back + 0.17, front - 0.17]) heap('edging', (left + right) / 2, zz, right - left - 0.2, 0.2, { y: 0.03, tall: 0.42, size: 0.6, step: 0.19, dome: 0.05, power: 20, lean: 0.2 })

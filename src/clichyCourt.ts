@@ -1,6 +1,6 @@
-import { BufferGeometry, Float32BufferAttribute } from 'three'
+import { BufferGeometry, ExtrudeGeometry, Float32BufferAttribute, Shape, Vector2 } from 'three'
 import { box, flagstone, group, relief, drum } from './kit.ts'
-import { level } from './clichySites.ts'
+import { floorAt } from './clichySites.ts'
 import { eastern, turf } from './lambertSites.ts'
 import { courtFloor } from './clichySites.ts'
 import { swordBearer } from './sculptureSites.ts'
@@ -84,6 +84,7 @@ function study() {
 }
 const stone = 0xdfd9cb
 export function seated(x: number, z: number) {
+  const level = floorAt(x)
   box(x, level, z, 0.584, 0.576, 0.584, stone)
   drum(x, level + 0.57, z, 0.319, 0.079, stone)
   relief('clichy-seated', study, x, level + 0.645, z, 1.065, 1.065, 1.065, stone)
@@ -96,11 +97,11 @@ export function court() {
   // They lie a little askew. A45590.
   group(40, courtFloor, 176.2, -9, () => {
     for (const [v, joints] of [
-      [-0.6, [-1.1]],
+      [-0.6, [-1.1, 1.2]],
       [0, [-1.5, 0.6]],
       [0.59, [-0.3]],
     ] as const) {
-      const ends = [-1.95, ...joints, 1.98]
+      const ends = [-1.95, ...joints, v < 0 ? 2.92 : v > 0 ? 2.5 : 2.95]
       for (let i = 1; i < ends.length; i++)
         flagstone(
           (ends[i - 1] + ends[i]) / 2,
@@ -116,5 +117,17 @@ export function court() {
   // A low block, deeper than wide, with the dome towards its back. A45568S.
   const top = archer.y
   const foot = turf(archer.x + 0.6 - eastern.x, archer.z + 0.9 - eastern.z) - 0.05
-  box(archer.x + 0.07, foot, archer.z + 0.277, 1.06, top - foot, 1.24, stone)
+  // Its far corner towards the court is cut off.
+  relief(
+    'clichy-sword-block',
+    () => {
+      const [w, d, cut] = [0.53, 0.62, 0.2]
+      const line = [[-w, -d], [w, -d], [w, d - cut], [w - cut, d], [-w, d]]
+      return new ExtrudeGeometry(new Shape(line.map(([a, b]) => new Vector2(a, b))), {
+        depth: 1,
+        bevelEnabled: false,
+      }).rotateX(-Math.PI / 2)
+    },
+    archer.x + 0.07, foot, archer.z + 0.277, 1, top - foot, 1, stone,
+  )
 }

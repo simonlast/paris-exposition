@@ -11,6 +11,7 @@ import { fuse, hedge, painted, planting, slab, turned } from '../southKit.ts'
 import { mix } from './plumet.ts'
 import { words } from './gardenPavilions.ts'
 import { faience, shops, walk } from './brickSites.ts'
+import { sheeted } from './sheeted.ts'
 import atlas from './brickAtlas.json' with { type: 'json' }
 
 export const surface = 'patterned brick'
@@ -157,6 +158,18 @@ function gallery() {
   box(0, 0, at((end + north) / 2), 2 * half - 0.8, 7.1, end - north - 0.1, 0x4d463c)
   whole('cornice', () => cornice(half, (south - end) / 2, 9.1, 1), 0, 0, at(mid))
   whole('long-cornice', () => cornice(half, (end - north) / 2, 7.08, 0.7), 0, 0, at((end + north) / 2))
+  // Grey sheets behind a pale rim. An air photograph of 9 October 1925 (IGN D-117_0035)
+  // shows no brown.
+  const flat = (w: number, d: number, y: number, m: number, n: number) =>
+    sheeted([-w, y, d], [w, y, d], [w, y, -d], [-w, y, -d], m, n, 0xa3a29d, 41 + n)
+  whole('roof', () => flat(half + 0.3, (south - end) / 2 + 0.3, 9.905, 5, 5), 0, 0, at(mid))
+  whole(
+    'long-roof',
+    () => flat(half + 0.15, (end - north) / 2 + 0.1, 7.645, 5, 40),
+    0,
+    0,
+    at((end + north) / 2),
+  )
   for (const [x, dz, bearing] of [
     [0, (south - end) / 2, 0],
     [half, 0, 270],
@@ -212,11 +225,23 @@ function gallery() {
 const pier = -59.5
 function terrace() {
   const { half, x, z, south, north } = shops
-  const { west, wall, edge, east, top, tread, rise, count, garden, last } = walk
+  const { west, wall, edge, east, top, tread, rise, count, garden, last, wide } = walk
   const at = (q: number) => q - z,
     lx = (q: number) => q - x
   const outline = (points: [number, number][]) =>
     new T.Shape(points.map(([u, v]) => new T.Vector2(lx(u), -at(v))))
+  // Up to the backs of the Danish rooms, and past the northern one out to the wide edge.
+  const behindDanes: [number, number][] = [
+    [edge, 196.6],
+    [-52.05, 196.6],
+    [-52.05, 182.2],
+    [-52.9, 182.2],
+    [-52.9, 163],
+    [-52.05, 163],
+    [-52.05, wide.end],
+    [wide.edge, wide.end],
+    [wide.edge, north],
+  ]
   // No photograph looks down on the walk. The gravel at its foot goes on over it,
   // up to a stone edge at the head of the steps.
   const strew = (name: string, points: [number, number][]) =>
@@ -232,7 +257,7 @@ function terrace() {
     [-52.9, 233.7],
     [-52.9, 218],
     [edge, 218],
-    [edge, north],
+    ...behindDanes,
   ])
   strew('south', [
     [x - half, south],
@@ -260,7 +285,7 @@ function terrace() {
         [-52.9, 233.5],
         [-52.9, 218],
         [edge, 218],
-        [edge, north],
+        ...behindDanes,
       ]),
       deck([
         [x - half, south - 0.1],
@@ -360,21 +385,35 @@ function terrace() {
     const t = Math.min(1, Math.max(0, (u - lx(edge)) / bank))
     return floor * (1 - t) + 0.05 * Math.sin(Math.PI * t) * (1 + Math.sin(2.1 * q)) + 0.01
   }
-  for (const [a, b] of [
-    [north, 148.4],
-    [199.8, 218],
-  ])
+  const wideFall = (u: number, q: number) => fall(lx(edge) + ((u - lx(wide.edge)) * bank) / wide.bank, q)
+  for (const [a, b, from, deep, height] of [
+    [north, wide.way[0], wide.edge, wide.bank, wideFall],
+    [wide.way[1], wide.end, wide.edge, wide.bank, wideFall],
+    [199.8, 218, edge, bank, fall],
+  ] as const)
     grassPlot(
       'brick-bank-' + a,
       [
-        [lx(edge), at(a)],
-        [lx(edge + bank), at(a)],
-        [lx(edge + bank), at(b)],
-        [lx(edge), at(b)],
+        [lx(from), at(a)],
+        [lx(from + deep), at(a)],
+        [lx(from + deep), at(b)],
+        [lx(from), at(b)],
       ],
-      fall,
+      height,
       { fine: 0.3 },
     )
+  // The way down between the two beds.
+  groundForm(
+    'brick-walk-way',
+    () => {
+      const [a, b] = wide.way
+      const run = new T.PlaneGeometry(Math.hypot(wide.bank, floor) + 0.02, b - a)
+        .rotateX(-Math.PI / 2)
+        .rotateZ(-Math.atan2(floor, wide.bank))
+      return run.translate(lx(wide.edge + wide.bank / 2), floor / 2 + 0.006, at((a + b) / 2))
+    },
+    0xcdc8c1,
+  )
 }
 
 export function brickShops(_p: Place) {

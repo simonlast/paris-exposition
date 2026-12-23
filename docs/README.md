@@ -4,13 +4,14 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 
 ## Every piece of work
 
-1. **Read.** The page for the craft, the page for the place, the [notes](../notes/README.md) of the photographs that show it, and the open rows in [FEEDBACK.md](../FEEDBACK.md).
-2. **Find the evidence.** The [source catalogue](../research/sources/README.md) lists every photograph, plan and plate, and what each shows.
-3. **Make it with the current best method.** If you have a better idea, try it on the craft's test pieces first.
-4. **Look.** Put the render beside the photograph, then look [from every side](#from-every-side). Go through the list below.
-5. **Check.** Types, the unit tests of what you changed, `check:own` and `perf:check`, with main merged in. The join runs every test and makes sky light, ground zones and tree trimming again, so don't bake or check those. `check:own` names the files with which a branch may change the sky light, and `node tools/shapesTouched.mjs <branch>` tells the joiner the same.
-6. **Write.** Bring the [notes](../notes/README.md) of the photographs you touched up to date, or confirm them. Add an entry in `log/`, and whatever you learned on the craft or place page, in the same branch.
-7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit and the places you looked from. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
+1. **See whether it is taken.** Before you start a place or a photograph, run `git fetch origin && git log --remotes --format='%h %cr %s' -5 -- notes/A47177.md` and the same with `--grep=A47177`. They search every unfinished branch. Read the newest lines of the shared task list too. Then write your name for the place there, before the work. On 23 December Gréber's garden was built twice from the same two photographs, an hour and a half apart.
+2. **Read.** The page for the craft, the page for the place, the [notes](../notes/README.md) of the photographs that show it, and the open rows in [FEEDBACK.md](../FEEDBACK.md).
+3. **Find the evidence.** The [source catalogue](../research/sources/README.md) lists every photograph, plan and plate, and what each shows.
+4. **Make it with the current best method.** If you have a better idea, try it on the craft's test pieces first.
+5. **Look.** Put the render beside the photograph, then look [from every side](#from-every-side). Go through the list below.
+6. **Check.** Types, the unit tests of what you changed, `check:own` and `perf:check`, with main merged in. The join runs every test and makes sky light, ground zones and tree trimming again, so don't bake or check those. `check:own` names the files with which a branch may change the sky light, and `node tools/shapesTouched.mjs <branch>` tells the joiner the same.
+7. **Write.** Bring the [notes](../notes/README.md) of the photographs you touched up to date, or confirm them. Add an entry in `log/`, and whatever you learned on the craft or place page, in the same branch.
+8. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit and the places you looked from. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
 
 ## From every side
 
