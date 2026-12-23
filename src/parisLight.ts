@@ -80,7 +80,7 @@ const printed: Record<string, number> = {
   A47960S: 0.6,
   A48037S: 0.4,
   'CH-Simultane': 0.6,
-  'CNAM-II-57': 0.6,
+  'CNAM-II-57': -0.2,
 }
 // Stops for a photograph, whose own `ev` comes before the guess from its day.
 export const exposed = (id: string, ev?: number) => (ev ?? greyDay(id)) + (printed[id] ?? 0)
