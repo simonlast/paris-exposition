@@ -7,7 +7,7 @@
 | Source | Shows |
 |---|---|
 | [Ministry of Culture 00159149](https://pop.culture.gouv.fr/notice/memoire/00159149), taken when the trees were bare. Link only | South and west sides, the roof with two dormers, flagpole, benches, bed and pot plants |
-| [A45553](../../public/photos/full/A45553.jpg), 18 June 1925, right edge | The north end of the east side in colour: tan shingles, grey roof, white beam and pictures, a green lattice bench, a cane chair |
+| [A45553](../../public/photos/full/A45553.jpg), 18 June 1925, right edge | The north end of the east side in colour: shingles as pale as fresh plaster, a light grey roof, white beam and pictures, a grey green lattice bench, a light chair with a hoop back |
 | Plan V of the official report. Link only | Walls, the four rooms, slanted cases at both doors, benches and beds |
 
 Plate II-92 of the report, headed Section Suisse, is the Swiss gallery in the Grand Palais and not this house.
@@ -28,6 +28,8 @@ The three corners of the walls and of the eaves in the photograph, with the leng
 These are 1.08 times the sizes of plan V. In the vertical air photograph the east and west dormers stand 11.6 m apart, and the photographer's eye and the benches come out at a normal height. The code keeps the lengths of the plan and `outerSize` enlarges the whole. A45553 would allow another tenth in height, but there the house is 25 m behind the points that fixed the camera.
 
 The bench stands by the south wall in the photograph and doors stand at the corners, which fits the south side of the plan and not the north.
+
+In A45553 the row of pictures runs a metre nearer to the north corner than on the other side, and the foot, sill and eaves all stand 0.43 m higher than on level ground at the photographer's feet. The ground probably rose there.
 
 ## Inferred
 

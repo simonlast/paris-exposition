@@ -24,7 +24,18 @@
 - In the sun the upper shutters are pale, almost as light as the wall: grey green paint, bleached. Only the lower pair is dark green. They are single flat leaves with three ledges, without slats.
 - A closed shutter needs something dark behind its crack, or the sky shows through the house.
 
+## The Swiss house behind it, and the sun
+
+- A45553 shows its walls in the sun as light as the Greek plaster (.62 against .65 in linear light), and its roof a fifth darker. Ours was painted brown from the shaded corner of the same plate. Measure sunlit and shaded paint apart.
+- The flagpole beside that house throws a shadow on its roof. It gives the sun: 18 June, 6.85 hours. `src/parisLight.ts` had 6.4.
+- A pale standard rose, low roses, the bench with broad laths and a hoop chair stand where the plate shows them.
+- The scanned plaster of 9e3d2cce7 suits this house at `?worn=2`. At 3 the cement looks like rock, the steps bend, and a gap opens beside the low kerb.
+- Loose stones (596c89781) and that branch both had a shader function `stoneRoll`. Joined, the ground vanishes until one is renamed.
+
 ## Open
+
+- The ground by the Swiss house should lie about 0.4 m higher. Its foot, its sill and its eaves all stand 40 pixels of 2000 too low, by the same amount. The ground here is level.
+- The shadow of the Greek house on the Swiss roof ends a metre too far south and a metre too high. The west end of the Greek roof may be lower than its east end; no photograph shows it.
 
 - No second critic has judged the house since the first (gap 3.5 of 5).
 - The front of the loggia stands 10 to 20 pixels of 2000 off the plate at both ends, so that front may be slightly turned.

@@ -269,9 +269,9 @@ By Kay Fisker. Code in `src/outer/danemark.ts`, measures in `src/outer/danemarkP
 
 Code in `src/outer/suisse.ts`, measures in `src/outer/suissePlan.ts`. [Measurements](../../research/atlas/switzerland.md).
 
-- A ministry photograph, which we may only link, fits plan V to about 5 cm. A45553 shows the east side in colour behind the Greek house.
+- A ministry photograph, which we may only link, fits plan V to about 5 cm. A45553 shows the east side in colour behind the Greek house: walls and roof are pale. They look brown only in the shade.
 - Plan V fits the air photograph well at the bridge but drifts to the west. Here it is tied to the two trees in the photograph, to the Greek house and to the vertical air photograph. Those three agree on a place 2 m east of the plan.
-- Open: the pictures above the white beam, which cannot be read.
+- Open: the pictures above the white beam, which cannot be read, and the ground, which should lie about 0.4 m higher than it does.
 - The doors are shut and the windows look on dark, because no picture shows the rooms.
 
 ## The Turkish pavilion (plot 78b)
