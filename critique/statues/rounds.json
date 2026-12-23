@@ -412,10 +412,22 @@
     "date": "2026-12-22"
   },
   "court-builder": {
-    "shape": "865a239e90af3ee8",
-    "verdict": "waiting",
+    "shape": "6e0994f2691f13ba",
+    "verdict": "pass",
+    "human": true,
+    "ratios": {
+      "plate": "A47122S and A47125S",
+      "head": [
+        12.6,
+        12.9
+      ],
+      "headWidth": [
+        12.6,
+        13.1
+      ]
+    },
     "bad": 1.5,
-    "worst": "15: specks on the right rim; proportions not measured yet, so it rests",
+    "worst": "at 60 degrees: hair and cloth end in square steps at the left edge; the nose is too sharp close up",
     "date": "2026-12-22"
   },
   "court-elephant": {
@@ -533,7 +545,7 @@
         12.2
       ],
       "headWidth": [
-        11.0,
+        11,
         11.2
       ]
     },

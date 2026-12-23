@@ -68,6 +68,11 @@ import { cardeHouse } from '../albert/carde.ts'
 import { cres } from '../outer/cres.ts'
 import { ecureuil } from '../outer/ecureuil.ts'
 import { offices } from '../outer/offices.ts'
+import { coaster } from '../outer/coaster.ts'
+import { amusementPark } from '../outer/park.ts'
+import { parkDeck, parkStrut } from '../outer/parkDeck.ts'
+import { parkBay, parkCarving, parkGate, parkLace, parkNiche, parkPost, parkShops, parkTower, parkTowerCarving } from '../outer/parkFront.ts'
+import { quaiWall } from '../outer/quaiWall.ts'
 import { parkHall } from '../outer/parkHall.ts'
 import { presse } from '../outer/presse.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
@@ -318,8 +323,37 @@ export const coursForms = {
   Crès: () => cres(),
   'Restaurant de la Presse': () => presse(),
   'Station offices': () => offices(),
+  "Wall on the quai d'Orsay": () => quaiWall(),
   Écureuil: () => ecureuil(),
   'Hall of the park': () => parkHall(),
+  'Park bay': () => parkBay(),
+  'Park bay far': () => parkBay(0, false),
+  'Park bay 2': () => parkBay(1),
+  'Park bay 2 far': () => parkBay(1, false),
+  'Park bay 3': () => parkBay(2),
+  'Park bay 3 far': () => parkBay(2, false),
+  'Park carving': () => parkCarving(true),
+  'Park carving far': () => parkCarving(false),
+  'Park niche': () => parkNiche(false),
+  'Park niche far': () => parkNiche(false, 0, false),
+  'Park niche 2': () => parkNiche(false, 1),
+  'Park niche 2 far': () => parkNiche(false, 1, false),
+  'Park high niche': () => parkNiche(true),
+  'Park tower': () => parkTower(),
+  'Park tower far': () => parkTower(false),
+  'Park tower carving': () => parkTowerCarving(true),
+  'Park tower carving far': () => parkTowerCarving(false),
+  'Park post': () => parkPost(),
+  'Park lace': () => parkLace(true),
+  'Park lace far': () => parkLace(false),
+  'Park strut': () => parkStrut(true, true),
+  'Park strut far': () => parkStrut(true, false),
+  'Park far strut': () => parkStrut(false, true),
+  'Park far strut far': () => parkStrut(false, false),
+  'Park shops': () => parkShops(),
+  'Park deck': () => parkDeck(),
+  'Park gate': () => parkGate(),
+  Coaster: () => coaster(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
@@ -471,6 +505,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(hallFrame(), () => group(0, 0, 0, 90, flowers))
   for (const [name, frame] of Object.entries(gateFrames)) add(name as Gate, frame())
   for (const [name, frame] of Object.entries(streetFrames)) add(name as Street, frame())
+  amusementPark(scene, (name) => cast.get(name) ?? castForm(name), materials)
   lampRows(scene, (name) => cast.get(name) ?? castForm(name), materials)
   // The far banks share one stretch of boards.
   for (const name of ['Fence stretch', 'Nails stretch'] as const)
