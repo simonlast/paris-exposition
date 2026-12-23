@@ -266,7 +266,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 3 · be
 | 05 | fail | fail | smooth dark sheet with black openings |
 | 06 | fail | fail | tall wall, no reflection |
 
-**Next:** The front stands in dull grey shade under a bright sky. In the photograph the pale plaster glows.
+**Next:** The mist is grey where the plate is sepia, and its hour is a guess. Nobody has judged this light yet.
 
 ## A73796X
 
@@ -299,7 +299,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 3 · be
 | 05 | fail | fail | pasted leaf sprays |
 | 06 | fail | fail | tall dark smeared wall |
 
-**Next:** The front stands in dull grey shade under a bright sky. In the photograph it is pale and luminous.
+**Next:** The mist is grey where the plate is sepia, and its hour is a guess. Nobody has judged this light yet.
 
 ## A47104S
 

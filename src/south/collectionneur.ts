@@ -10,12 +10,11 @@ import { letter } from '../signs/sticks.ts'
 import type { Place } from '../model.ts'
 import { bush, turfed } from '../gardens.ts'
 import { backedPane, beam, both, box, drum, finish, group, relief, sized } from '../kit.ts'
-import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
-import { dancers } from './bernard.ts'
+import { clamp, dice, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { boudoir } from './boudoir.ts'
 import { clear } from './laliqueHall.ts'
 import { grandSalon } from './grandSalon.ts'
-import { grand, salon } from './hotelSites.ts'
+import { frieze, grand, janniot, moved, rise, salon, scale } from './hotelSites.ts'
 import plate from './embrace.json' with { type: 'json' }
 import { painting } from '../paintings.ts'
 import { mix, noise } from './plumet.ts'
@@ -151,12 +150,13 @@ const shelf = (from: number, to: number, y: number, inner: number, outer: number
     },
     up ? pale : white,
   )
-const side = (a: number, y: number, Y: number, inner: number, outer: number, toRight: boolean) =>
+// Upright strip between two radii, facing smaller angles when `low` is set.
+const side = (a: number, y: number, Y: number, inner: number, outer: number, low: boolean) =>
   sheet(
     1,
     1,
     (u, v) => {
-      const q = toRight ? outer + (inner - outer) * u : inner + (outer - inner) * u
+      const q = low ? inner + (outer - inner) * u : outer + (inner - outer) * u
       return [q * Math.sin(a * rad), y + (Y - y) * v, q * Math.cos(a * rad)]
     },
     white,
@@ -174,10 +174,10 @@ function rotunda() {
   ]
   for (const [a, b] of runs) parts.push(arc(a, b, 0, 5.72, r, white))
   parts.push(
-    arc(-reach, reach, 5.72, 5.94, r + 0.07, white),
+    arc(-reach, reach, 5.72, frieze.foot, r + 0.07, white),
     shelf(-reach, reach, 5.72, r, r + 0.07, false),
   )
-  parts.push(shelf(-reach, reach, 5.94, r, r + 0.07, true))
+  parts.push(shelf(-reach, reach, frieze.foot, r - 0.03, r + 0.07, true))
   for (const c of [-turn, 0, turn]) {
     // Deep reveals, a lintel, and the hood that swells over each window.
     parts.push(
@@ -218,10 +218,12 @@ function rotunda() {
         side(c + s * jamb, sill, head, r, r + 0.07, s < 0),
       )
   }
-  // Fascia over the frieze, then the shallow stepped roof.
+  // Fascia over the frieze, then the shallow stepped roof. The wall behind the
+  // panels closes the joints beside them.
   parts.push(
-    arc(-reach, reach, 7.76, 8.33, r + 0.07, white),
-    shelf(-reach, reach, 7.76, r, r + 0.07, false),
+    arc(-reach, reach, frieze.foot - 0.04, frieze.top + 0.04, r - 0.03, white),
+    arc(-reach, reach, frieze.top, 8.33, r + 0.07, white),
+    shelf(-reach, reach, frieze.top, r - 0.03, r + 0.07, false),
   )
   parts.push(
     arc(-reach, reach, 8.3, 8.36, r + 0.12, pale),
@@ -244,32 +246,15 @@ function rotunda() {
   return fuse(...parts)
 }
 
-// Bernard's three panels share the wall, divided by narrow strips.
-function panel(k: number) {
-  const from = [-71, -23.2, 25.2][k],
-    to = [-25.2, 23.2, 71][k]
-  const w = (to - from) * rad * r,
-    h = 1.82,
-    depth = dancers(w, k)
-  return sheet(
-    168,
-    94,
-    (u, v) => {
-      const a = (from + (to - from) * u) * rad,
-        edge = Math.min(1, 16 * Math.min(u, 1 - u), 12 * Math.min(v, 1 - v)),
-        q = r - 0.003 + 0.036 * edge * depth((u - 0.5) * w, v * h)
-      return [q * Math.sin(a), 5.94 + v * h, q * Math.cos(a)]
-    },
-    (x, _y, z) => mix(0xeee7d8, 0xfbf6ea, ease(0, 0.025, Math.hypot(x, z) - r)),
-  )
-}
+// Joseph Bernard's three panels stand between these strips, see `frieze` in
+// hotelSites.ts and sculptureSites.ts.
 const strips = () => {
   const parts: T.BufferGeometry[] = []
   for (const c of [-24.2, 24.2])
     parts.push(
-      arc(c - 1, c + 1, 5.94, 7.76, r + 0.07, white, 2),
-      side(c - 1, 5.94, 7.76, r, r + 0.07, true),
-      side(c + 1, 5.94, 7.76, r, r + 0.07, false),
+      arc(c - 1, c + 1, frieze.foot, frieze.top, r + 0.07, white, 2),
+      side(c - 1, frieze.foot, frieze.top, r - 0.03, r + 0.07, true),
+      side(c + 1, frieze.foot, frieze.top, r - 0.03, r + 0.07, false),
     )
   return fuse(...parts)
 }
@@ -613,6 +598,10 @@ function gardenSide() {
     // Return of the tier behind.
     span(...q(6.0, 6.12), 4.9, upper.top, back - 0.2, upper.z)
   }
+  // The two highest tiers have one plain face to the south under a dark coping. A45522S.
+  cutWall(-half[1], half[1], 6.5, top[1], back + 0.006, 0.05, [])
+  crest(-half[1] - 0.03, half[1] + 0.03, top[1], back + 0.006)
+  crest(-half[0] - 0.03, half[0] + 0.03, top[0], 317.72)
   // Upper wall round the broad window, in one piece.
   const [gx, gX, gy, gY] = upper.glass
   cutWall(-6.12, 6.12, 2.9, upper.top, upper.z, upper.z - back + 0.2, [
@@ -620,8 +609,8 @@ function gardenSide() {
   ])
   crest(-6.15, 6.15, upper.top, upper.z)
   span(-6.1, 6.1, upper.top - 0.06, upper.top + 0.01, back - 0.3, upper.z - 0.2, 0xb9b5a8)
-  // The panes mirror a pale sky in A47058S.
-  backedPane((gx + gX) / 2, gy, upper.z - 0.41, gX - gx, gY - gy, 0.02, 0xb4b4ab)
+  // The panes are half as bright as the wall in A47058S, and darker in A45522S.
+  backedPane((gx + gX) / 2, gy, upper.z - 0.41, gX - gx, gY - gy, 0.02, 0x85878a)
   whole('leading', leading, 0, 0, upper.z - 0.37)
   for (const x of [-1.86, 1.96]) box(x, gy, upper.z - 0.36, 0.05, gY - gy, 0.06, 0x8b8f8c)
   // Entrance block: the middle stands forward of its sides in three shallow steps.
@@ -919,9 +908,9 @@ function flank(s: number) {
 function forecourt() {
   hedge(0, 0, 306.24, 10.5, 0.82, 0.74)
   for (const s of both) {
-    hedge(s * 7.3, 0, 304.85, 4, 0.96, 0.8)
+    hedge(s * 6.98, 0, 304.85, 3.3, 0.96, 0.8)
     hedge(s * 5.42, 0, 305.6, 0.6, 0.86, 1.1)
-    hedge(s * 9.05, 0, 306.0, 0.62, 0.92, 1.5)
+    hedge(s * 8.36, 0, 306.0, 0.62, 0.92, 1.5)
   }
   lawns.forEach((line, i) => {
     whole('lawn' + i, () => turf(line), 0, 0, 0)
@@ -951,14 +940,14 @@ function forecourt() {
     [11.4, 313.4, 80],
     [11.6, 314.4, 95],
   ])
-    chair('slat', x, z, a + 180, 0)
+    group(x, 0, z, 0, () => sized(1 / scale, () => chair('slat', 0, 0, a + 180, 0), 1 / rise))
   // Three left on the edge of the grass, and low shrubs beside the statue. A47981S.
   for (const [kind, x, z, a] of [
     ['slat', 4.06, 297.4, 165],
     ['slat', 4.49, 297.95, 95],
     ['iron', 4.63, 298.5, 100],
   ] as const)
-    chair(kind, x, z, a, 0.045)
+    group(x, 0, z, 0, () => sized(1 / scale, () => chair(kind, 0, 0, a, 0.045), 1 / rise))
   for (let i = 0; i < 9; i++)
     bush(
       -1.75 - i * 0.24,
@@ -972,7 +961,8 @@ function forecourt() {
 
 export function collectionneur(_: Place) {
   // From here x is measured from the centre line and z is that of the fit.
-  group(0, 0, -salon.z, 0, () => {
+  const fit = (fn: () => void) => sized(scale, () => group(0, 0, -salon.z, 0, fn), rise)
+  fit(() => {
     // A47058S and A45494 show one even brilliant white, with no joints or stains.
     finish('coat', () => {
       joined('body', masses)
@@ -987,7 +977,6 @@ export function collectionneur(_: Place) {
     group(0, 0, round.z, 180, () => {
       whole('rotunda', rotunda, 0, 0, 0)
       whole('strips', strips, 0, 0, 0)
-      for (const k of [0, 1, 2]) whole('frieze' + k, () => panel(k), 0, 0, 0)
       for (const a of [-round.turn, 0, round.turn]) {
         whole('curtain', glazing, 0, 0, 0, a)
         whole('sash', sashes, 0, 0, 0, a)
@@ -1014,27 +1003,30 @@ export function collectionneur(_: Place) {
       })
     whole('sign', sign, -0.1, 10.52, 311.5, 180)
     whole('sign', sign, half[0] - 0.12, 10.52, 314.4, -90)
-    const { x, z, w, d, h } = salon.group
-    // One plain block under a course of three stones (A46723S).
-    finish('coat', () => {
-      box(x, 0, z + d / 2, w, h - 0.13, d, pale)
-      const cuts = [-0.5, -0.137, 0.197, 0.5]
-      for (let i = 0; i < 3; i++) {
-        const stone = (cuts[i + 1] - cuts[i]) * (w + 0.01)
-        box(
-          x + ((cuts[i] + cuts[i + 1]) / 2) * (w + 0.01),
-          h - 0.13,
-          z + d / 2,
-          stone - 0.003,
-          0.127,
-          d + 0.01,
-          pale,
-        )
-      }
-      box(x, h - 0.135, z + d / 2, w - 0.02, 0.12, d - 0.02, 0x9b9384)
-    })
-    whole('janniotName', signature, x, h - 0.189, z, 180)
-    // Janniot's group itself is a cast, set on this block in sculptureSites.ts.
+    // The third is read from A45522S, over the garden front.
+    whole('sign', sign, -0.1, 10.52, 317.3, 0)
     forecourt()
   })
+  const { x, w, d, h } = salon.group,
+    z = janniot.z - salon.z - moved.z
+  // One plain block under a course of three stones (A46723S).
+  finish('coat', () => {
+    box(x, 0, z + d / 2, w, h - 0.13, d, pale)
+    const cuts = [-0.5, -0.137, 0.197, 0.5]
+    for (let i = 0; i < 3; i++) {
+      const stone = (cuts[i + 1] - cuts[i]) * (w + 0.01)
+      box(
+        x + ((cuts[i] + cuts[i + 1]) / 2) * (w + 0.01),
+        h - 0.13,
+        z + d / 2,
+        stone - 0.003,
+        0.127,
+        d + 0.01,
+        pale,
+      )
+    }
+    box(x, h - 0.135, z + d / 2, w - 0.02, 0.12, d - 0.02, 0x9b9384)
+  })
+  whole('janniotName', signature, x, h - 0.189, z, 180)
+  // Janniot's group itself is a cast, set on this block in sculptureSites.ts.
 }

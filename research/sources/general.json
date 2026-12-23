@@ -544,6 +544,20 @@
    "*"
   ]
  },
+ "panoramax-pont-des-invalides": {
+  "type": "photograph",
+  "title": "The houses by the Pont des Invalides today, a picture every few metres",
+  "maker": "Immergis for the City of Paris",
+  "date": "November 2024",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=f530cf44-7473-4d38-a3fa-e1ec2adc59ad",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "The fronts on the Cours Albert I and the rue Jean-Goujon that still stand: doors, shutters, keystones, balusters, cellar vents and great scrolls.",
+  "supports": [
+   "view-cours"
+  ]
+ },
  "panoramax-rue-de-constantine": {
   "type": "photograph",
   "title": "Rue de Constantine today, a picture every few metres",
@@ -691,6 +705,54 @@
   "supports": [
    "6",
    "106",
+   "*"
+  ]
+ },
+ "trocadero-1889": {
+  "type": "drawing",
+  "title": "The Palais du Trocadéro",
+  "date": "1889",
+  "archive": "Brown University Library",
+  "link": "https://repository.library.brown.edu/studio/item/bdr:87005/",
+  "licence": "Link only",
+  "shows": "Towers, roof and pavilions as built",
+  "supports": [
+   "*"
+  ]
+ },
+ "trocadero-elevation": {
+  "type": "drawing",
+  "title": "Front of the Palais du Trocadéro",
+  "date": "1878",
+  "archive": "Brown University Library",
+  "link": "https://repository.library.brown.edu/studio/item/bdr:87057/",
+  "licence": "Link only",
+  "shows": "The whole front with both wings, before the palace was finished",
+  "supports": [
+   "*"
+  ]
+ },
+ "trocadero-place": {
+  "type": "drawing",
+  "title": "The Palais du Trocadéro from the place",
+  "date": "1878",
+  "archive": "Brown University Library",
+  "link": "https://repository.library.brown.edu/studio/item/bdr:87061/",
+  "licence": "Link only",
+  "shows": "Stepped gable and towers from behind",
+  "supports": [
+   "*"
+  ]
+ },
+ "trocadero-plan-1900": {
+  "type": "plan",
+  "title": "Plan of the Trocadéro at the fair of 1900",
+  "date": "1900",
+  "archive": "Brown University Library",
+  "link": "https://repository.library.brown.edu/studio/item/bdr:87132/",
+  "licence": "Link only",
+  "shows": "Hall, towers, wings and gardens",
+  "supports": [
    "*"
   ]
  }

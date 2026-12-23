@@ -1,7 +1,7 @@
-import { letters, raised, type Form, type XYZ } from '../cours/form.ts'
+import { raised, type Form, type XYZ } from '../cours/form.ts'
 import { turfed } from '../gardens.ts'
 import { paper } from '../paintings.ts'
-import { gateName, villageName } from '../signs/jouet.ts'
+import { gateName, jumeau, societe, villageName } from '../signs/jouet.ts'
 import { shift } from '../signs/pen.ts'
 import { arch, archPapers, leaf, shutters } from './arches.ts'
 import { column, toadstool, windmill } from './mill.ts'
@@ -149,18 +149,26 @@ function lamp(f: Form, x: number, z: number) {
   })
 }
 
-// Show cases of the Société française des bébés et jouets and of Jumeau, on a
-// low platform under one felt roof.
-const cases = { left: 9.7, right: 15.35, far: -1.65, near: 3.3 }
+// Show cases of the Société française des bébés et jouets and of Jumeau, on a low platform under one
+// felt roof. Measured on A47186S and A47224S together with tools/toyCase.py. A narrow end case
+// stands between two banded piers, and the long cases reach further out on both sides of it.
+const cases = {
+  left: 8.9,
+  right: 14.45,
+  far: -0.78,
+  near: 2.38,
+  pier: [14.54, 0.97],
+  end: 14.5,
+} as const
 const showcase = () => {
   const c = cases,
-    long = c.right - 0.4 - c.left,
+    long = c.right - c.left,
     x0 = c.left + long / 2,
-    end = c.near - c.far - 0.8
+    end = 2 * c.pier[1] - 0.4
   const front = [
     [x0, c.near - 0.16, 0, long - 0.3],
     [x0, c.far + 0.16, 180, long - 0.3],
-    [c.right - 0.28, (c.far + c.near) / 2, -90, end - 0.2],
+    [c.end - 0.14, (c.far + c.near) / 2, -90, end - 0.1],
   ] as const
   return { long, x0, end, front }
 }
@@ -171,13 +179,14 @@ function pavilion(f: Form) {
   deck(f, rounded(left - 0.32, right + 0.18, far - 0.32, near + 0.32, 0.3, 3), 0, y / 2)
   const under = 3.44
   const bands = [
-    [y + 0.12, y + 0.42, 0x7f93ab],
-    [y + 0.42, y + 0.52, 0xb8664c],
-    [y + 0.6, y + 0.68, 0xd3bd6c],
-    [under - 0.5, under - 0.3, 0xb7ab54],
-    [under - 0.56, under - 0.52, 0x8b97a4],
-  ].sort((a, b) => a[0] - b[0])
-  for (const [x, z] of columns) column(f, x, z, 0.45, y, under, bands)
+    [0.67, 0.71, 0x7d8f74],
+    [0.72, 0.83, 0xb8664c],
+    [0.83, 0.93, 0xc3a75c],
+    [0.935, 0.957, 0x5c6675],
+    [2.94, 3, 0x4d5866],
+    [3.03, 3.21, 0xb7a154],
+  ]
+  for (const [x, z] of columns) column(f, x, z, 0.53, y, under, bands)
   toadstool(
     f,
     rounded(left - 0.25, right + 1.35, far - 0.75, near + 0.75, 2.1, 8),
@@ -193,79 +202,130 @@ function pavilion(f: Form) {
       [1, 0, 5.84],
     ],
   )
+  // Boarding hidden over the ceiling. Without its thickness the sun leaks in along the tops of the
+  // walls, as a row of bright teeth.
+  f.use('wood', 0x6b5a45)
+  f.box((left + right) / 2, under + 0.03, (far + near) / 2, right - left + 0.6, 0.16, near - far + 0.5)
   const c = cases,
     mid = (c.far + c.near) / 2
-  // Banded piers at the corners of the middle block.
-  const pier = (x: number, z: number) => {
+  // Banded piers on both sides of the end case.
+  for (const e of both) {
+    const [x, off] = c.pier,
+      z = mid + e * off
     let q = y
     for (const [a, b, colour] of [
-      [y + 0.02, y + 0.4, 0x5c6675],
-      [y + 0.4, y + 0.5, 0xe2dccb],
-      [y + 0.5, y + 0.66, 0xb8664c],
-      [y + 0.72, y + 0.8, 0xd8b56a],
-      [2.78, 2.98, 0xb8664c],
-      [3.04, 3.24, 0x4d5866],
+      [y, 0.6, 0x5c6675],
+      [0.63, 0.74, 0xb8664c],
+      [0.77, 0.81, 0xc3a75c],
+      [2.93, 2.965, 0xb7a154],
+      [2.985, 3.1, 0xb8664c],
+      [3.13, 3.31, 0x4d5866],
     ]) {
       f.use('plaster', paint.cream, 1.05)
-      f.box(x, q, z, 0.42, a - q, 0.42)
+      if (a > q) f.box(x, q, z, 0.4, a - q, 0.4)
       f.use('plaster', colour)
-      f.box(x, a, z, 0.42, b - a, 0.42)
+      f.box(x, a, z, 0.4, b - a, 0.4)
       q = b
     }
     f.use('plaster', paint.cream, 1.05)
-    f.box(x, q, z, 0.42, under - q, 0.42)
+    f.box(x, q, z, 0.4, under - q, 0.4)
   }
-  for (const x of [c.right - 0.19]) for (const z of [c.far + 0.19, c.near - 0.19]) pier(x, z)
-  const side = (x: number, z: number, turn: number, w: number, lights: number) =>
+  // Walls of upright boards, whose joints show close to.
+  const boards = (w: number, low: number, high: number) => {
+    f.use('plaster', 0xc4bba6)
+    for (let u = -w / 2 + 0.11; u < w / 2 - 0.03; u += 0.11)
+      f.quad([u, low, 0.0008], [u + 0.003, low, 0.0008], [u + 0.003, high, 0.0008], [u, high, 0.0008])
+  }
+  const side = (
+    x: number,
+    z: number,
+    turn: number,
+    w: number,
+    [sill, head]: readonly [number, number],
+    lights: readonly (readonly [number, number])[],
+  ) =>
     f.at(x, 0, z, turn, () => {
       f.use('plaster', paint.cream)
-      f.box(0, y, -0.08, w, 1.12 - y, 0.16)
-      f.box(0, 2.5, -0.08, w, under - 2.5, 0.16)
-      f.use('plaster', 0xeee6cf)
-      f.box(0, 1.12, -0.05, w, 0.05, 0.2, 0.006)
-      for (let i = 0; i <= lights; i++)
-        f.box(-w / 2 + (w * i) / lights, 1.12, -0.06, 0.13, 1.4, 0.13, 0.006)
+      f.box(0, y, -0.08, w, sill - y, 0.16)
+      f.box(0, head, -0.08, w, under - head, 0.16)
+      // Posts between the panes, flush with the wall.
+      let q = -w / 2
+      for (const [a, b] of [...lights, [w / 2, w / 2]]) {
+        f.box((q + a) / 2, sill, -0.08, a - q, head - sill, 0.16)
+        q = b
+      }
+      // A thin frame just behind the face, then the pane.
+      f.use('plaster', 0xd8cfb8)
+      for (const [a, b] of lights) {
+        for (const h of [sill, head - 0.018]) f.box((a + b) / 2, h, -0.035, b - a, 0.018, 0.05)
+        for (const u of [a + 0.009, b - 0.009]) f.box(u, sill, -0.035, 0.018, head - sill, 0.05)
+      }
       f.use('pane', 0xeef2ee)
-      f.quad([-w / 2, 1.15, -0.03], [w / 2, 1.15, -0.03], [w / 2, 2.52, -0.03], [-w / 2, 2.52, -0.03])
+      for (const [a, b] of lights)
+        f.quad([a, sill, -0.045], [b, sill, -0.045], [b, head, -0.045], [a, head, -0.045])
       f.use('plaster', 0x6b645a)
-      f.box(0, 1.12, -0.45, w - 0.1, 0.03, 0.7)
+      f.box(0, sill - 0.03, -0.45, w - 0.1, 0.03, 0.6)
+      boards(w, y, sill - 0.02)
     })
-  // The long sides carry one firm and the east end the other (A47224S, A47186S).
   const { long, x0, end } = showcase()
+  // Flat brown letters of paint.
+  const lettering = 0x6a5a4e
   for (const [z, turn] of [
-    [c.near - 0.03, 0],
-    [c.far + 0.03, 180],
+    [c.near, 0],
+    [c.far, 180],
   ] as const) {
-    side(x0, z, turn, long, 2)
-    f.use('plaster', 0x8c7058)
-    f.at(x0, 0, z, turn, () =>
-      letters(f, 'SOCIÉTÉ FRANÇAISE DES BÉBÉS ET JOUETS', 0, 2.8, 0.004, 3.9, 0.22, 0.014, 0.004),
-    )
-    // Small green tub on the board beside the pier.
+    const panes = [
+      [-long / 2 + 0.13, -0.12],
+      [0.12, long / 2 - 0.13],
+    ] as const
+    side(x0, z, turn, long, [1.144, 2.749], panes)
     f.at(x0, 0, z, turn, () => {
+      f.use('plaster', lettering)
+      raised(f, societe(), 0.0004, 0.0016)
+    })
+  }
+  // Narrow wall between a pier and the corner, with a small green box (A47224S).
+  for (const e of both)
+    f.at(c.right, 0, mid + e * 1.36, -90, () => {
+      f.use('plaster', paint.cream)
+      f.box(0, y, -0.08, 0.44, under - y, 0.16)
+      boards(0.44, y, under)
       f.use('plaster', paint.green)
-      const x = (turn ? -1 : 1) * (long / 2 - 0.12)
+      const x = e * -0.02
       f.lathe(
         x,
-        0.13,
+        0.09,
         [
-          [1.62, 0],
-          [1.62, 0.09],
-          [1.84, 0.13],
+          [1.72, 0],
+          [1.72, 0.1],
+          [2.0, 0.135],
         ],
         4,
       )
-      f.box(x, 1.83, 0.13, 0.24, 0.03, 0.2, 0.006)
+      f.box(x, 1.99, 0.09, 0.26, 0.025, 0.2, 0.006)
     })
-  }
-  side(c.right - 0.14, mid, -90, end, 1)
-  f.at(c.right - 0.14, 0, mid, -90, () => {
-    f.use('plaster', 0x8c7058)
-    letters(f, 'BÉBÉ JUMEAU', 0, 3.13, 0.004, 1.5, 0.17, 0.013, 0.004)
-    letters(f, 'FABRIQUE DE BÉBÉS ET JOUETS', 0, 2.87, 0.004, 3, 0.17, 0.013, 0.004)
-    letters(f, 'RUE PASTOURELLE', 0, 2.63, 0.004, 1.7, 0.13, 0.011, 0.004)
+  // The end case. Its name board ends in a joint above the pane, and a board lies on its sill.
+  side(c.end, mid, -90, end, [1.12, 2.72], [[-end / 2 + 0.055, end / 2 - 0.055]])
+  f.at(c.end, 0, mid, -90, () => {
+    f.use('plaster', 0x8d8570)
+    f.quad(
+      [-end / 2, 2.822, 0.0008],
+      [end / 2, 2.822, 0.0008],
+      [end / 2, 2.828, 0.0008],
+      [-end / 2, 2.828, 0.0008],
+    )
+    f.use('plaster', 0xeee6cf)
+    f.box(0, 1.06, 0.03, end, 0.06, 0.26, 0.006)
+    f.use('plaster', lettering)
+    raised(f, jumeau(), 0.0004, 0.0016)
   })
-  side(c.left, mid, 90, c.near - c.far - 0.1, 2)
+  // The far end is on no plate: a plain wall of the same boards.
+  f.at(c.left, 0, mid, 90, () => {
+    const w = c.near - c.far
+    f.use('plaster', paint.cream)
+    f.box(0, y, -0.08, w, under - y, 0.16)
+    boards(w, y, under)
+  })
   // Shelf round the inside with a white toy fence before the dolls.
   const { front } = showcase()
   for (const [x, z, turn, w] of front)

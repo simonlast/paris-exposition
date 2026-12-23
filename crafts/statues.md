@@ -12,9 +12,14 @@ Never model a figure or a carving by hand. Take the form from the photograph, ba
 - **Carving under about 200 plate pixels.** Don't solve heights from it. Lay all plates over each other, use their average as the colour of the panel (`painted`) and let the surface lean only 2 to 5 cm with the light (`calm` in `tools/asie.py`). [How](../log/2026-12-22-small-carvings.md).
 - **Beaten metal in raking light.** `tools/pomone_gate.py` adds two plates and averages the grain along the folds only, then sums the slopes across the light. First used on Pomone's gate.
 - **Several plates of the same low carving.** Lay them flat, match them to one another and average them before anything else. Three plates of West Africa's band of signs gave a cleaner surface than any single one, good enough to read by its light alone (`tools/africa.py`).
+- **A flat carving too soft for a height.** When four plates still give only masses, a height solved from them melts and pits. Keep the relief to 3 cm and lay the averaged plate over it as its colour, with cast shadows divided out (`colour` and `sunlit` in `tools/asie.py`). First used on Indochina's glazed panels.
 - **One soft plate of cut-out figures.** Trace the outlines on the flattened plate under a centimetre grid, cut them with a clean edge, and let the plate's tone model only what lies inside. Draw no face or feature that the plate does not show.
 - **Figure seen from several sides.** Start from the sharpest photograph of the real piece. Build each body alone, then the head and hands alone at full resolution, pose them in the photograph without bending them, and join them into one skin. About two hours, mostly unattended.
+- **Human figures, since 23 December 2026: part by part beside the photograph.** Every part must be the same form and as beautiful as in the photograph, and one no fails: [the brief](../critique/parts.md). A figure carved on a wall may also go in when it is clearly better than the live one ([how](../critique/statues/README.md)). Generated shapes and smooth body models gave tubes without knees, jaws or ribs. Start from an open scan of a body that a sculptor really carved, and go to the archive's largest scan of the photograph: the one we used of the Marseille bronze was a sixth of its real size.
 - **Pass rule, for every new or changed statue, whoever makes it.** Draw the sheet of 20 views, have a fresh critic rank it beside the approved mother and child, and record the result. [The steps](../critique/statues/README.md). `npm run check:statues` fails without it. Look at the front alone first. Matching the photograph proves only the photograph's side.
+- **Measure what the carving hangs on.** A panel can look wrong because the wall round it is. Cast the edges of the pier through two fitted cameras before touching the relief ([log](../log/2026-12-23-bridge-piers.md)).
+- **How deep, how close.** The carving over L'Acropole reads as carved because it is: 37 mm between its low and high parts, a point every 8 mm, 13 % of its surface leaning more than 20 degrees. The bridge arches had a point every 3 cm and the pier panels one flat face, and a shading picture did the rest. Simon saw it at once. Build a relief with points under 1 cm apart and about 5 cm of true depth, or the depth its plate shows. Give each form a steep side, then a back that leans and swells. Keep baked light out of its tone. `tools/sculpture/bridgeReliefs.mjs` shows it from below, from the side and close up in five seconds ([log](../log/2026-12-23-bridge-piers.md)).
+- **Read which side of a form is dark.** Under one light, a dark line on the lit side means the form is tucked in there, and one on the far side means it stands free. The arch flowers overlap like shingles, which their outlines alone did not tell.
 - **Reading a repeat through the grain.** Lay every repeat of a pattern over one another, folding mirrored halves, and average them. Then compare the result between photographs. It shows relief that no single repeat does. First used on the Gant tiles, then on the arches and piers of the bridge (`tools/sculpture/bridge_casts.py`).
 - **Heaps of fruit and flowers.** When a plate is too small to solve, measure where each large piece sits and join simple forms as distances in a fine grid (`tools/sculpture/arcade_fruit.py`). The fillets and the wear make it one casting. For ornament only, never for a figure.
 - **Tone.** Laying the plate's own local tone lightly over the stone made the largest single gain in a carving's crispness.
@@ -22,6 +27,18 @@ Never model a figure or a carving by hand. Take the form from the photograph, ba
 The full recipe is in `tools/sculpture/README.md`.
 
 **Known weakness.** The sides no photograph shows are a good guess, not a record. Say which they are for each piece. Reliefs still come out softer than statues.
+
+## A relief is real shape
+
+> the new reliefs on the bridge column and arches look flat and fake. make sure all carved reliefs everywhere are actually 3d. the one above the shops looks good
+>
+> Simon, 23 December 2026
+
+- Model the depth. A flat sheet with cut edges, a bump map or a picture with its shade painted in does not count, however good it looks from the front.
+- A form turns: a limb is round, its far side falls away, and its edge throws a shadow in low sun. One height with a rolled rim is a biscuit cutter.
+- Give the depth in centimetres, from the plate's shadows or a surviving cast. The dancers over the Collectionneur's windows stand about 8 cm out, over 1.9 m.
+- Test it steeply from the side, with the sun along the wall. A flat piece shows at once.
+- If the plate is too small to give real shape, look for the surviving piece, a cast or another edition first. A calm surface with the plate's tone (above, "under about 200 plate pixels") is a last resort for carving nobody can come near.
 
 ## Test pieces
 

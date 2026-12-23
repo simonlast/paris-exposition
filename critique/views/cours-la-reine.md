@@ -79,7 +79,7 @@ layout 2 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty
 5. The steps are ruler-sharp and unworn, the pots identical
 6. The tall spiky palm at the left is missing, the chairs are too thin
 
-**Next:** A curtain of leaves hangs before the left and middle paintings and hides the lettering. The photograph is open there.
+**Next:** The iron of the doors is made of angular hooks, where the photograph has round spirals in groups of three.
 
 ## A45677
 
@@ -389,7 +389,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 2.5 · light 2.5 �
 | 05 | fail | fail | empty plinth, extra jar |
 | 06 | fail | fail | pale blue sheet |
 
-**Next:** The figures on the blue wall are melted shapes without heads, hands or folds.
+**Next:** The light was opened by most of a stop after release 32, where the porch looked like slate. Nobody has judged it since.
 
 ## A47908
 
@@ -451,7 +451,7 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty
 | 05 | fail | fail | clean polygons |
 | 06 | fail | fail | heavy square chairs |
 
-**Next:** The garden is about three stops too dark. The photograph is a sunlit clearing whose shade can be read.
+**Next:** The carved panels on the fountain are missing.
 
 ## A45539
 
@@ -518,7 +518,7 @@ layout 3 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · be
 | 05 | fail | fail | black standard tree, blank wall behind |
 | 06 | fail | fail | boughs over the parapet |
 
-**Next:** Our chestnuts close the sky over the building. In the photograph the whole stepped roofline stands clear against it.
+**Next:** The plate is lit evenly by a bright sky, and the front of ours still catches some flecks of shade.
 
 ## A46198
 
@@ -699,7 +699,7 @@ layout 2 · shape 2.5 · art 3.5 · materials 2.5 · planting 2 · light 2 · be
 7. The bush in the tub has square leaves
 8. A row of benches stands at the right where the photograph shows one
 
-**Next:** The relief figures are waxy, with egg-shaped heads. Statues wait until one has the quality we want.
+**Next:** The light was opened by most of a stop after release 32. Nobody has judged it since.
 
 ## A45678S
 

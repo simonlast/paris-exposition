@@ -279,7 +279,7 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 6. The road is smooth and blank without ruts, and the kerb too tall and clean
 7. The gilt horses are waxy and sit too low, partly hidden by the pillar
 
-**Next:** The carving of the arch is soft and repeats. The photograph has thin, crisp scrolls.
+**Next:** The road and walls are a little warmer than in this cold, veiled plate. The hard shadow of the arch is gone.
 
 ## CNAM-XI-23
 

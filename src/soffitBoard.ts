@@ -1,71 +1,78 @@
 import * as T from 'three'
+import cast from './soffitRelief.json' with { type: 'json' }
 
-// Pairs of opposite edges along the pale turn on A45530. Units are the
-// 320 × 420 coordinates of research/bridge-survey/soffit/soffit.svg.
-// Start at the lower rail. Each trimmed variant ends exactly at its rail.
-const stem = [
-  [104, 420, 135, 420],
-  [83, 390, 114, 390],
-  [71, 360, 102, 360],
-  [67, 342, 98, 346],
-  [65, 313, 100, 316],
-  [66, 286, 97, 287],
-  [69, 257, 96, 255],
-  [74, 234, 99, 233],
-  [83, 209, 120, 214],
-  [94, 182, 128, 198],
-  [104, 166, 134, 166],
-  [119, 146, 141, 150],
-  [139, 131, 157, 146],
-  [168, 116, 184, 137],
-  [195, 100, 210, 123],
-  [213, 92, 233, 110],
-  [246, 82, 257, 111],
-  [276, 85, 279, 106],
-  [300, 79, 300, 100],
-  [320, 73, 320, 101],
-]
-const sections = [
-  [0, -1],
-  [0.073, 3.8],
-  [0.22, 6.6],
-  [0.56, 8],
-  [0.82, 6.9],
-  [0.952, 3.4],
-  [1, -1],
-]
+const bytes = (code: string) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0))
+const words = (code: string) => new Uint16Array(bytes(code).buffer)
+const [across, along] = cast.size
+// Height of the board's own box. A panel is hung with this thickness.
+const thick = 34
 
-// Local Y points into the slab. Share its UVs and one draw. Only the
-// pale stroke stands proud. The flowers keep the flat support normal.
-export function paintedBoard(direction: -1 | 1, visible = 1) {
-  const box = new T.BoxGeometry()
-  const { position, normal, uv } = box.attributes
-  for (let i = 0; i < position.count; i++) {
-    if (normal.getY(i) > -0.99) uv.setXY(i, 0, 0)
-    else
-      uv.setXY(i, 0.5 + direction * position.getZ(i), 1 - (0.5 + direction * position.getX(i)) * visible)
-  }
-  const points = Array.from(position.array),
-    tex = Array.from(uv.array),
-    idx = Array.from(box.index!.array)
-  const first = points.length / 3
-  for (const [x0, y0, x1, y1] of stem) {
-    if (y0 > 420 * visible) continue
-    for (const [s, mm] of sections) {
-      const u = T.MathUtils.lerp(x0, x1, s) / 320,
-        v = T.MathUtils.lerp(y0, y1, s) / 420
-      const k = points.length / 3,
-        prev = k - sections.length
-      points.push(direction * (v / visible - 0.5), -0.5 - mm / 34, direction * (u - 0.5))
-      tex.push(u, 1 - v)
-      if (prev >= first && s > 0) idx.push(prev - 1, prev, k, k, k - 1, prev - 1)
+type Corner = number[] // u, v, height in mm, and the turn of the surface
+
+// One casting, from tools/soffit.py. Local Y points into the slab and the
+// flowers hang below it. `visible` is the part above the lower rail.
+function carve({ points, turn, faces }: typeof cast.near, direction: -1 | 1, visible: number) {
+  const p = words(points),
+    n = new Int8Array(bytes(turn).buffer),
+    f = words(faces)
+  const corners: Corner[] = Array.from({ length: p.length / 3 }, (_, i) => [
+    p[i * 3] / (across - 1),
+    p[i * 3 + 1] / (along - 1),
+    p[i * 3 + 2] / 100,
+    n[i * 2] / 100,
+    n[i * 2 + 1] / 100,
+  ])
+  const index: number[] = []
+  const cuts = new Map<string, number>()
+  const cut = (a: number, b: number) => {
+    const key = Math.min(a, b) + ':' + Math.max(a, b)
+    if (!cuts.has(key)) {
+      const t = (visible - corners[a][1]) / (corners[b][1] - corners[a][1])
+      cuts.set(key, corners.push(corners[a].map((q, i) => T.MathUtils.lerp(q, corners[b][i], t))) - 1)
     }
+    return cuts.get(key)!
+  }
+  for (let i = 0; i < f.length; i += 3) {
+    const kept: number[] = []
+    for (let k = 0; k < 3; k++) {
+      const a = f[i + k],
+        b = f[i + ((k + 1) % 3)]
+      const inside = corners[a][1] <= visible
+      if (inside) kept.push(a)
+      if (inside !== corners[b][1] <= visible) kept.push(cut(a, b))
+    }
+    for (let k = 2; k < kept.length; k++) index.push(kept[0], kept[k], kept[k - 1])
+  }
+  const position: number[] = [],
+    normal: number[] = [],
+    uv: number[] = []
+  // What the rail cuts off is left out.
+  const used = [...new Set(index)],
+    place = new Map(used.map((k, i) => [k, i]))
+  for (const [u, v, h, x, y] of used.map((k) => corners[k])) {
+    position.push(direction * (v / visible - 0.5), -0.5 - h / thick, direction * (u - 0.5))
+    // Hanging the board stretches it, and its normals by the inverse.
+    const down = -Math.sqrt(Math.max(0, 1 - x * x - y * y))
+    const q = new T.Vector3(
+      direction * y * 1.171,
+      (down * thick) / 1000,
+      direction * x * 0.892,
+    ).normalize()
+    normal.push(q.x, q.y, q.z)
+    uv.push(u, 1 - v)
   }
   const g = new T.BufferGeometry()
   g.name = 'Painted soffit'
-  g.setAttribute('position', new T.Float32BufferAttribute(points, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(tex, 2))
-  g.setIndex(idx)
-  g.computeVertexNormals()
+  g.setAttribute('position', new T.Float32BufferAttribute(position, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.setIndex(index.map((k) => place.get(k)!))
+  return g
+}
+
+export function paintedBoard(direction: -1 | 1, visible = 1) {
+  const g = carve(cast.near, direction, visible)
+  // From afar a tenth of the triangles keep every flower in the round.
+  g.userData.coarse = { shape: carve(cast.far, direction, visible), off: 3.4 / thick }
   return g
 }

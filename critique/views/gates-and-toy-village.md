@@ -131,7 +131,7 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 06 lamp and trees | fail | fail | Plain black pole for the fluted lamp |
 | 07 street | fail | fail | Black slab across the paving |
 
-**Next:** The bills on the fence are scraps. The photograph shows the blue words of the wine merchant Nicolas over fine print.
+**Next:** The plumes of the lanterns are huge, flat strips.
 
 ## A47245S
 

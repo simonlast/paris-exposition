@@ -1,5 +1,5 @@
-import { setLine } from './block.ts'
-import { arc, type Form } from './pen.ts'
+import { block, setLine } from './block.ts'
+import { arc, poly, rect, type Form } from './pen.ts'
 import type { Sign } from './relief.ts'
 import { roman, type Stress } from './roman.ts'
 
@@ -160,3 +160,34 @@ export const laStele = () =>
     ['L', 0.335, 0.18],
     ['E', 0.157, 0.005],
   ])
+
+// A diagonal thin enough to leave the N open.
+const narrowN = (w: number, h: number, s: number) => [
+  rect(0, 0, s, h),
+  rect(w - s, 0, w, h),
+  poly([s * 0.3, h], [s, h], [w - s * 0.3, 0], [w - s, 0]),
+]
+// The board on the dark hut beside Italy. A47918S shows all but the O, which a tree hides. Blue
+// black painter's capitals. Pixels of an enlarged crop, from the middle of the board.
+export const souvenirs = (): Sign => {
+  const edges: [string, number, number][] = [
+    ['S', 255, 365],
+    ['O', 395, 505],
+    ['U', 540, 652],
+    ['V', 672, 792],
+    ['E', 806, 890],
+    ['N', 926, 1032],
+    ['I', 1066, 1109],
+    ['R', 1144, 1236],
+    ['S', 1275, 1388],
+  ]
+  const at = (x: number) => (x - 822) * 0.00162
+  return {
+    forms: edges.flatMap(([c, l, r]) =>
+      block(c, at(l), at(r), -0.148, 0.324, { s: 0.053, t: 0.045, own: { N: narrowN } }),
+    ),
+    depth: 0,
+    paint: 0x2c3140,
+    cover: 0.95,
+  }
+}
