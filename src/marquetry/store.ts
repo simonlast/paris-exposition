@@ -123,6 +123,8 @@ export function storeOf(
   const shapes: Inner[] = []
   // Steps that nothing uses, the longest unused first.
   const idle = new Set<number>()
+  // Steps that came before what stands beside them.
+  const early = new Set<number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
   let asked: { shape: Inner; step: number; by: number; call: number }[] = []
@@ -198,6 +200,7 @@ export function storeOf(
     const shape = shapes[Math.floor(name / most)],
       s = name % most
     idle.delete(name)
+    early.delete(name)
     close(shape, s)
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
@@ -307,6 +310,7 @@ export function storeOf(
       }
     open(shape, s, true, store.reader?.turned)
     if (!shape.users[s]) idle.add(nameOf(shape, s))
+    if (!shape.here[s]) early.add(nameOf(shape, s))
     store.version++
     return true
   }
@@ -342,6 +346,12 @@ export function storeOf(
     state[step] = 1
     store.reader?.turned(shape, step)
     asked.push({ shape: shape as Inner, step, by, call: calls })
+    askUnder(shape as Inner, step, by)
+  }
+  // What stands beside it has to come first. Nobody else may ask for that: it can be
+  // behind something, or out of view.
+  function askUnder(shape: Inner, step: number, by: number) {
+    for (const u of shape.under[step]) if (!shape.state[u]) ask(shape, u, 1.01 * by)
   }
   /** A cut uses a piece, or no longer does. */
   function use(shape: Shape, i: number) {
@@ -372,6 +382,14 @@ export function storeOf(
       }
       store.version++
     }
+    // They would wait for ever if what they need was given up.
+    if (early.size && calls % patience === 0)
+      for (const name of [...early]) {
+        const shape = shapes[Math.floor(name / most)],
+          s = name % most
+        if (shape.here[s]) early.delete(name)
+        else askUnder(shape, s, 1)
+      }
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
     while ((came.length || (asked.length && away < atOnce)) && store.sent - before < bytes && !full) {

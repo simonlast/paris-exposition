@@ -9,18 +9,22 @@ export function card() {
   const read = (list, from, count) => Array.from(list.subarray(from, from + count))
   const gl = new Proxy(
     {
-      getExtension: () => ({
-        multiDrawElementsInstancedWEBGL(_, counts, at, _type, starts, _at, copies, _to, many) {
-          for (let i = 0; i < many; i++)
-            if (counts[at + i])
-              calls.push({
-                ...told,
-                id: i,
-                sheet: units[told.joinedCorners],
-                list: read(elements.data, starts[at + i] / 4, counts[at + i]),
-              })
-        },
-      }),
+      getExtension: (name) =>
+        // No card that chooses by itself.
+        name === 'MARQUETRY_card'
+          ? null
+          : {
+              multiDrawElementsInstancedWEBGL(_, counts, at, _type, starts, _at, copies, _to, many) {
+                for (let i = 0; i < many; i++)
+                  if (counts[at + i])
+                    calls.push({
+                      ...told,
+                      id: i,
+                      sheet: units[told.joinedCorners],
+                      list: read(elements.data, starts[at + i] / 4, counts[at + i]),
+                    })
+              },
+            },
       getUniformLocation: (_, name) => name,
       uniform1i: (name, value) => void (told[name] = value),
       TEXTURE0: 0,

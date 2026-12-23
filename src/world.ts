@@ -52,6 +52,7 @@ import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
+import { cutting } from './renderer/cutting'
 import { loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -199,9 +200,7 @@ export async function world(
   probe?.begin('joining')
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
-  const joined = probe?.apart
-    ? undefined
-    : joinParts(renderer, scene, new URLSearchParams(location.search).has('core'))
+  const joined = probe?.apart ? undefined : joinParts(renderer, scene, cutting)
   if (probe) probe.joined = joined
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.

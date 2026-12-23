@@ -509,12 +509,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let hiding: ReturnType<typeof hider> | undefined
   function hider() {
     const layout = layoutOf('urrrrt', GPUShaderStage.VERTEX)
-    const draw = device.createRenderPipeline({
-      layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
-      vertex: { module: device.createShaderModule({ code: solids }), entryPoint: 'main' },
-      primitive: { topology: 'triangle-list' },
-      depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
-    })
+    const module = device.createShaderModule({ code: solids })
+    // A wall that is not drawn from behind hides nothing from there either.
+    const sided = (cullMode: GPUCullMode, frontFace: GPUFrontFace = 'ccw') =>
+      device.createRenderPipeline({
+        layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
+        vertex: { module, entryPoint: 'main' },
+        primitive: { topology: 'triangle-list', cullMode, frontFace },
+        depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
+      })
+    const ways = { both: sided('none'), front: sided('back'), mirrored: sided('back', 'cw') }
     const depth = device.createTexture({
       size: small,
       format: 'depth32float',
@@ -551,10 +555,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             depthStoreOp: 'store',
           },
         })
-        pass.setPipeline(draw)
         pass.setBindGroup(0, group)
         pass.setIndexBuffer(index, 'uint32')
-        for (let g = 0; g < groups; g++) if (solid[g]) pass.drawIndexedIndirect(draws, 20 * g)
+        for (const [way, pipeline] of Object.entries(ways)) {
+          pass.setPipeline(pipeline)
+          for (let g = 0; g < groups; g++)
+            if (solid[g] && facing[g] === way) pass.drawIndexedIndirect(draws, 20 * g)
+        }
         pass.end()
         const far = encoder.beginComputePass({ label: 'pieces: farthest' })
         steps.forEach(({ run, group }, i) => {
@@ -570,7 +577,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     .createTexture({ size: [1, 1], format: 'r32float', usage: GPUTextureUsage.TEXTURE_BINDING })
     .createView()
   const solid: boolean[] = []
+  const facing: ('both' | 'front' | 'mirrored')[] = []
 
+  // Views that want to know when something they missed has come.
+  const waiting = new Set<(step: number) => void>()
   store.reader = {
     moved(shape, i) {
       const one = known.get(shape)
@@ -582,6 +592,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const one = known.get(shape)
       if (!one) return
       const state = shape.here[s] ? 2 : shape.state[s] ? 1 : 0
+      if (state === 2) for (const tell of waiting) tell(one.step + s)
       steps.whole()[8 * (one.step + s) + 5] = state
       steps.change(one.step + s)
       // What has just come is not the first to go.
@@ -864,8 +875,22 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     device.queue.writeBuffer(shown, 0, items)
   }
 
-  /** What one view shows. `share` is how much of the first room it gets. */
-  function view(share = 1) {
+  /**
+   * What one view shows. `share` is how much of the first room it gets. A view that is
+   * `kept` once it is drawn is told in `came` how much of what it missed is there now.
+   */
+  function view(share = 1, kept = false) {
+    const missing = new Set<number>()
+    const follow = (step: number) => void (missing.delete(step) && told.came++)
+    if (kept) waiting.add(follow)
+    function miss(got: Uint32Array) {
+      for (let i = 0; i < Math.min(got[2], asks); i++) {
+        const step = got[header + most + 2 * i]
+        const one = holder(step)
+        if (one.shape.here[step - one.step]) told.came++
+        else missing.add(step)
+      }
+    }
     const lists = listsOf(share)
     // A coarser choice of the solid groups, to see what they hide.
     let before: ReturnType<typeof listsOf> | undefined
@@ -885,8 +910,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       chunks: 0,
       counts: new Uint32Array(most),
       frame: 0,
-      // Whether something was missing in any choice since this was last set to false.
+      // Whether there was too little room in any choice since this was last set to false.
       short: false,
+      // For a view that is kept: steps that were missed and have come since this was 0.
+      came: 0,
     }
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
@@ -896,7 +923,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
-          if (got[4] || got[1] > lists.seen || got[3] > lists.corners) told.short = true
+          if (got[1] > lists.seen || got[3] > lists.corners) told.short = true
           Object.assign(told, {
             frame: at,
             chunks: got[0],
@@ -910,6 +937,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           for (let g = 0; g < groups; g++) told.triangles += (told.counts[g] = drawn[5 * g]) / 3
           enough(got, lists)
           ask(got)
+          if (kept) miss(got)
           if (before && got.length > tallySize / 4 + 5 * most) {
             const solid = got.subarray(tallySize / 4, tallySize / 2)
             told.hiding = solid[3] / 3
@@ -981,6 +1009,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       end() {
         lists.end()
         before?.end()
+        waiting.delete(follow)
       },
     }
   }
@@ -1083,6 +1112,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
       solid[group] = opaque
+      facing[group] = !still?.closed ? 'both' : still.mirrored ? 'mirrored' : 'front'
       const how = still
         ? { float: 1, whole: 2, short: 3 }[still.place] +
           (still.closed ? 4 : 0) +

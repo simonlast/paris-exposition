@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { unlaced } from '../geometry/numbers.ts'
 import { probe } from './profiling.ts'
 import { sunOnly } from './cast.ts'
 import type { Repeats } from '../marquetry/again.ts'
@@ -1347,8 +1348,13 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     }
     if (multi)
       root.traverse((mesh) => {
-        if (versioned(mesh)) mesh.takeParts().forEach(add)
-        else if (eligible(mesh)) add(carried(mesh))
+        if (versioned(mesh)) return mesh.takeParts().forEach(add)
+        if (!(mesh instanceof T.Mesh)) return
+        // Pieces are cut from lists that each lie by themselves.
+        const { geometry } = mesh
+        if (fine && !swapping.has(mesh)) mesh.geometry = unlaced(geometry)
+        if (eligible(mesh)) add(carried(mesh))
+        else mesh.geometry = geometry
       })
     const rows: number[] = []
     const pieces: { base: number; wide: boolean }[] = []
@@ -1876,16 +1882,19 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       const each = item.versions ? 1 : item.whole.cuts.length
       const steps: Placed[] = []
       for (let i = item.from; i < item.to; i += each) {
-        const box = group.boxes[i].clone()
-        for (let k = 1; k < each; k++) box.union(group.boxes[i + k])
         const base = data[group.first + i]
-        const at = Math.abs(base) * 4
-        const place = new T.Matrix4().set(
-          ...(Array.from(data.subarray(at, at + 12)) as Parameters<T.Matrix4['set']>),
-        )
-        place.elements[3] = place.elements[7] = place.elements[11] = 0
-        place.elements[15] = 1
-        steps.push(placedAt(place, shape, base, box))
+        // Small shapes stand together in runs. In pieces each copy is by itself.
+        for (let copy = 0; copy < group.copies[i]; copy++) {
+          const row = Math.abs(base) + copy * (base < 0 ? 5 : 4)
+          const place = new T.Matrix4().set(
+            ...(Array.from(data.subarray(4 * row, 4 * row + 12)) as Parameters<T.Matrix4['set']>),
+          )
+          place.elements[3] = place.elements[7] = place.elements[11] = 0
+          place.elements[15] = 1
+          const box = new T.Box3()
+          for (const cut of item.whole.cuts) box.union(round.copy(cut.box).applyMatrix4(place))
+          steps.push(placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005)))
+        }
       }
       return { ...item, from: 0, to: 0, versions: undefined, steps }
     })
@@ -1919,6 +1928,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         group.solid && group.sheet!.layout.fields[0].type === 'float',
         stillIn(group),
       )
+      // The card knows them now, and there are hundreds of thousands.
+      if (!probe?.lists) for (const item of items) item.steps = []
     }
     if (probe?.plain !== undefined) group.all ??= group.items
     group.items = group.items.filter(({ whole }) => !laid.has(whole))
@@ -1926,8 +1937,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     shown.add(made)
     scene.add(mesh)
   }
-  let recastAt = -1
-  let recasts = 0
+  // When the sun's view was last drawn again, and how often in a row.
+  let recastAt = 0,
+    recasts = 0
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
@@ -2000,7 +2012,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       store ??= storeOf(renderer, unit, probe?.room ?? (card ? 768 : 512) * 2 ** 20, !!card)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
-        views ??= { eye: chooser.view(), sun: chooser.view(0.5), others: new Map() }
+        views ??= { eye: chooser.view(), sun: chooser.view(0.5, true), others: new Map() }
       }
       const shapes = new Map<Place, Promise<Packed | undefined>>()
       const alike = new Map<Group['shapes'], Group[]>()
@@ -2069,13 +2081,16 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
     /** Whether shadows lacked something that has come since. */
     recast() {
-      const { version } = store!
-      if (!views?.sun.told.short || version === recastAt) return false
-      // While more is on its way, only now and then.
-      if (frames - recasts < (store!.waits() ? 120 : 30)) return false
-      recasts = frames
-      recastAt = version
-      views.sun.told.short = false
+      const told = views?.sun.told
+      if (!told || !(told.came || told.short)) return false
+      // While more is on its way, only now and then. With a full store what comes for one
+      // part of the fair may push out that of another, so it gets ever more seldom.
+      const pause = (store!.waits() ? 120 : 30) * 2 ** Math.min(8, Math.max(0, recasts - 6))
+      if (frames - recastAt < pause) return false
+      recasts = frames - recastAt > 4 * pause ? 1 : recasts + 1
+      recastAt = frames
+      told.came = 0
+      told.short = false
       return true
     },
     // Draw the scene with one finish for everything.

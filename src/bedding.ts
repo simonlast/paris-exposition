@@ -1,3 +1,4 @@
+import { cutting } from './renderer/cutting.ts'
 import * as T from 'three'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
@@ -1957,8 +1958,6 @@ class Close {
 
 // Plants of one plot for the new core (marquetry/cut.ts), which takes the finest
 // ones and finds by itself how much of each shows. Nothing changes from frame to frame.
-const byPieces = () =>
-  typeof location !== 'undefined' && new URLSearchParams(location.search).has('core')
 const always = (kind: Species, level: Level, plot: Plot, own: number[], mesh: T.InstancedMesh, scene: T.Scene) => {
   const { matrices, colours, shades } = plot
   const full = terms(kind, level)[3]
@@ -2009,7 +2008,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   const asked = V(Infinity, 0, 0)
   const waiting: { bed: Close; ball: T.Sphere; build: () => T.InstancedMesh; mesh?: T.InstancedMesh }[] = []
   let ready = 0
-  const pieces = byPieces()
+  const pieces = cutting
   const drawn: { near: { show(eye: T.Vector3, zoom: number): void; hide(): void; within(out: Plant[], eye: T.Vector3): void }[]; sketches: T.InstancedMesh[]; ball: T.Sphere; end: number }[] = []
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),

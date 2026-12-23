@@ -152,3 +152,37 @@ test('A lawn of loose blades does not go bald far off', () => {
   }
   assert.ok(last < index.length / 4, `${last / 3} of ${index.length / 3} at 80 m`)
 })
+
+test('Loose bars grow no further out than their error tells', () => {
+  // Three hundred thin boxes of four triangles each side, as the glazing of a shop.
+  const position = [],
+    index = []
+  for (let n = 0; n < 300; n++) {
+    const [x, z] = [(n % 20) * 0.3, Math.floor(n / 20) * 0.3]
+    const from = position.length / 3
+    for (let y = 0; y <= 4; y++)
+      for (const [u, v] of [
+        [0, 0],
+        [0.02, 0],
+        [0.02, 0.02],
+        [0, 0.02],
+      ])
+        position.push(x + u, y, z + v)
+    for (let y = 0; y < 4; y++)
+      for (let k = 0; k < 4; k++) {
+        const [a, b] = [from + 4 * y + k, from + 4 * y + ((k + 1) % 4)]
+        index.push(a, a + 4, b, b, a + 4, b + 4)
+      }
+  }
+  const p = new Float32Array(position)
+  const bars = clusters(p, new Uint32Array(index), new Float32Array(p.length), [0, 0, 0])
+  const given = p.length / 3
+  bars.step.forEach((s, i) => {
+    const error = s < 0 ? 0 : bars.steps[5 * s + 4]
+    for (let k = bars.first[i]; k < bars.first[i] + bars.count[i]; k++) {
+      const v = bars.index[k]
+      const y = v < given ? p[3 * v + 1] : bars.stand[3 * (v - given) + 1]
+      assert.ok(Math.max(-y, y - 4) <= 4 * error + 1e-4, `${y} with an error of ${error}`)
+    }
+  })
+})

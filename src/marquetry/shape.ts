@@ -108,10 +108,11 @@ export async function cutShape({
       shades.push(shade[a.name] ?? 0)
     }
   }
-  const shape = clusters(position, index, extra, weights, shades, mayThin)
+  const leaves = leafy(position, index)
+  const shape = clusters(position, index, extra, weights, shades, mayThin, leaves)
   // In a mass of leaves one that is a little off is hard to find. At one dot instead of
   // half a dot it is still about as close to the whole plant as four samples a dot allow.
-  if (leafy(position, index)) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
+  if (leaves) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
   const own = ofTheirOwn(shape)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))

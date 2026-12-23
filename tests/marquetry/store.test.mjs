@@ -96,3 +96,23 @@ test('Pieces that come later are asked for once, and one that is lost is asked f
   assert.ok(late.look(3) > 2 * simple)
   assert.ok(!late.store.waits())
 })
+
+test('What was asked for comes even if nobody asks for what stands beside it', async () => {
+  const store = storeOf(card(), 31, 512 * 2 ** 20)
+  const shape = await store.add(head.slice(), inMemory)
+  // A step that needs others, as when those are behind something.
+  const s = shape.under.findIndex((list) => list.some((u) => shape.under[u].length))
+  assert.ok(s >= 0)
+  store.ask(shape, s, 2)
+  for (let i = 0; i < 40 && !shape.here[s]; i++) store.load(4e6)
+  assert.ok(shape.here[s])
+  // Nor may it wait for ever if one of them was given up.
+  const late = await store.add(head.slice(), inMemory)
+  late.state[late.under[s][0]] = 1
+  store.ask(late, s, 2)
+  store.load(4e6)
+  assert.ok(!late.here[s])
+  late.state[late.under[s][0]] = 0
+  for (let i = 0; i < 40 && !late.here[s]; i++) store.load(4e6)
+  assert.ok(late.here[s])
+})
