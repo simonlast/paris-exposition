@@ -322,7 +322,7 @@ vec4 lightAround(vec3 p,out float edge){
   vec3 cellAt=q/${vec(cell)};
   cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
   cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
-  vec4 found=texture(bounceColour,cellAt/${vec([nx, ny, nz])});
+  vec4 found=bounced(0.,cellAt);
   found.a=mix(found.a,1.,over);
   return found;
 }
