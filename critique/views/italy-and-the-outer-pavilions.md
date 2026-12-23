@@ -1028,6 +1028,36 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** The heavy roof of chestnut leaves over the upper half is missing.
 
+## A45638S
+
+**The walk beside the Spanish pavilion** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45638S.webp" width="300" alt="Photograph A45638S"> |  |
+| Outline score |  |
+
+**release 34, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 3 · beauty 2.5
+
+1. The seal and the great bird of dark stone are missing, with their brick plinths. They lead the eye in the plate
+2. The chestnuts are one even mid-green sheet with bare branches drawn over it. The plate has near-black masses, sunlit sprays, gaps of sky and leaves hanging in from above
+3. Lawn and hedge lie in dull olive shade. In the plate the sun falls across them
+4. The bay trees stand on paired thick brown poles, with crowns like perfect balls that overlap. The plate has four separate, uneven crowns on thin dark stems
+5. The lions on the columns are smooth black wax. The plate shows pale, deeply broken carving
+6. Window surrounds, columns and moulding are brown bands. In the plate they have the wall's own white
+7. The hedge is a rounded dome, and the pale gravel walk with its kerb is a narrow brown path
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | bare lawn for the seal and the bird, paired poles |
+| 02 | fail | fail | lions like black wax, brown surrounds |
+| 03 | fail | fail | dome hedge, perfect balls |
+| 04 | fail | fail | one flat green sheet of leaves |
+
+**Next:** The seal and the bird are missing.
+
 ## A46203S
 
 **Flower bed with the glazed elephants** · matters 3 of 5

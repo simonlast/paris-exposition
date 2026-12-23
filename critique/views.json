@@ -25121,5 +25121,64 @@
    }
   ],
   "pictures": []
+ },
+ "A45638S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The seal and the great bird of dark stone are missing, with their brick plinths. They lead the eye in the plate",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-34",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 3,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The seal and the great bird of dark stone are missing, with their brick plinths. They lead the eye in the plate",
+     "The chestnuts are one even mid-green sheet with bare branches drawn over it. The plate has near-black masses, sunlit sprays, gaps of sky and leaves hanging in from above",
+     "Lawn and hedge lie in dull olive shade. In the plate the sun falls across them",
+     "The bay trees stand on paired thick brown poles, with crowns like perfect balls that overlap. The plate has four separate, uneven crowns on thin dark stems",
+     "The lions on the columns are smooth black wax. The plate shows pale, deeply broken carving",
+     "Window surrounds, columns and moulding are brown bands. In the plate they have the wall's own white",
+     "The hedge is a rounded dome, and the pale gravel walk with its kerb is a narrow brown path"
+    ],
+    "holds": "The corner of the pavilion with its stepped moulding, lions, leaded windows and lamp stands where the photograph has it",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "bare lawn for the seal and the bird, paired poles"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "lions like black wax, brown surrounds"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "dome hedge, perfect balls"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "one flat green sheet of leaves"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

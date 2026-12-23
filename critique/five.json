@@ -696,6 +696,14 @@
         "shape": 2.0,
         "air": 2.0,
         "first": "the thick planting on the roof"
+      },
+      "A45638S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "the flat green trees and ball crowns"
       }
     }
   }
