@@ -1713,40 +1713,6 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** The bricks are large, smooth and pale. The photograph has small, rough, dark brown courses.
 
-## A47125S
-
-**Le Théâtre · Painting by Octave Guillonnet** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47125S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47125S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47125S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47125S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 43 | 42 | 40 | 42 |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. The golden relief of the woman with the raised arm is missing from the pillar: an empty recess
-2. The water is an opaque grey sheet with a torn, blocky reflection; the photograph's is nearly black and clear, with the tiled side showing below
-3. The bronzes in the niches are hooded shapes in skirts; the middle one is a man with bowed head and a jacket
-4. The carved lattice beside the niches is missing
-5. All stone is white with one coarse stucco grain; the photograph's is warm, fine and stained
-6. The stone table's dome is dark smooth metal in the photograph, ours a beaded cream dome
-7. The tiles of the rim are random blue blobs instead of rows of fans
-8. The red beds are smooth high mounds; the photograph's are low, dark and ragged with pale flowers
-9. A white globe stands on the roof corner where the photograph has only a block
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Glass fountain pillar | fail | fail | An empty recess |
-| Painting on the wall | fail | fail | The title is cut off by the ledge |
-| Bronze and its niche | fail | fail | A hooded figure in a skirt |
-| Vase and stone table | fail | fail | A beaded cream dome |
-| Tiled pool edge and water | fail | fail | Grey opaque water with a torn reflection |
-| Beds and hedge | fail | fail | Smooth mounds of equal leaves |
-
-**Next:** Nobody has judged this view yet.
-
 ## A47965S
 
 **French gallery · Decorators’ court** · matters 3 of 5
@@ -2955,6 +2921,53 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 3. The small pool on the lawn is an invented-looking full ring with a stump in blue water. The photograph shows a low irregular dark basin mostly hidden behind a wide, low rose bush, which is missing.
 
 **Next:** The banks should be deeper, with round leaves, a solid narrow yew and feathery conifers.
+
+## A47125S
+
+**Le Théâtre · Painting by Octave Guillonnet** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47125S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47125S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47125S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47125S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 43 | 42 | 40 | 42 |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The golden relief of the woman with the raised arm is missing from the pillar: an empty recess
+2. The water is an opaque grey sheet with a torn, blocky reflection; the photograph's is nearly black and clear, with the tiled side showing below
+3. The bronzes in the niches are hooded shapes in skirts; the middle one is a man with bowed head and a jacket
+4. The carved lattice beside the niches is missing
+5. All stone is white with one coarse stucco grain; the photograph's is warm, fine and stained
+6. The stone table's dome is dark smooth metal in the photograph, ours a beaded cream dome
+7. The tiles of the rim are random blue blobs instead of rows of fans
+8. The red beds are smooth high mounds; the photograph's are low, dark and ragged with pale flowers
+9. A white globe stands on the roof corner where the photograph has only a block
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Glass fountain pillar | fail | fail | An empty recess |
+| Painting on the wall | fail | fail | The title is cut off by the ledge |
+| Bronze and its niche | fail | fail | A hooded figure in a skirt |
+| Vase and stone table | fail | fail | A beaded cream dome |
+| Tiled pool edge and water | fail | fail | Grey opaque water with a torn reflection |
+| Beds and hedge | fail | fail | Smooth mounds of equal leaves |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. A hard-edged orange band runs round the foot of the pillar above the water; the photograph has plain, stained stone
+2. All three bronzes in the niches are gone, leaving bare pedestals
+3. The woman on the pillar is smooth brown wax
+4. The reflection in the pool is torn and blocky, the water flat; the photograph's is nearly black and clear
+5. The gallery and the left end of the painting sink into dead grey shade
+6. The dome of the stone table is plain and pale, where the photograph has dark, smooth metal
+7. A ball stands on the corner of the roof, where the photograph has a squat block
+8. Paving slabs near the pool are blank white
+
+**Next:** An orange band runs round the foot of the pillar above the water. The photograph shows plain stone.
 
 ## CNAM-II-74
 

@@ -17611,6 +17611,32 @@
       "worst": "Smooth mounds of equal leaves"
      }
     ]
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "A hard-edged orange band runs round the foot of the pillar above the water; the photograph has plain, stained stone",
+     "All three bronzes in the niches are gone, leaving bare pedestals",
+     "The woman on the pillar is smooth brown wax",
+     "The reflection in the pool is torn and blocky, the water flat; the photograph's is nearly black and clear",
+     "The gallery and the left end of the painting sink into dead grey shade",
+     "The dome of the stone table is plain and pale, where the photograph has dark, smooth metal",
+     "A ball stands on the corner of the roof, where the photograph has a squat block",
+     "Paving slabs near the pool are blank white"
+    ],
+    "holds": "The golden relief is on its pillar in the right pose, the pattern round the niches is there, and the beds follow the photograph"
    }
   ],
   "pictures": [
