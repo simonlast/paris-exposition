@@ -75,7 +75,7 @@ import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 import { lawnHeight, lawnRoom } from './lawnGround.ts'
-import { solidAt } from './solidGround.ts'
+import { floorHeight, solidAt } from './solidGround.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -1068,8 +1068,9 @@ const room = (x: number, z: number) => lawnRoom(x, z) ?? (!solidAt(x, z) && pave
 export const walkable = (x: number, z: number) => inFair(x, z) && room(x, z)
 // Height of what a visitor stands on. Where a street runs over the quay, as at
 // the bridge, it is the street. Photographs count from groundHeight instead.
-export const standHeight = (x: number, z: number) => lawnHeight(x, z) ?? pavedHeight(x, z)
-// The same without the turf.
+export const standHeight = (x: number, z: number) =>
+  lawnHeight(x, z) ?? floorHeight(x, z) ?? pavedHeight(x, z)
+// The same without the turf and the floors that were read off the finished scene.
 export function pavedHeight(x: number, z: number) {
   const quay = quayHeight(x, z)
   return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay

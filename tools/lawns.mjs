@@ -27,6 +27,7 @@ try {
     `${area(map.lawn.size)} of lawn, ${area(open)} to walk on, ${area(map.lost.length)} shut in`,
   )
   console.log(`${area(solid.map.size)} closed beside solid things`)
+  console.log(`${area(solid.heights.size)} of floor higher or lower than the rules know`)
   // Shut in between beds or walls. Mend the big ones where they are planted.
   const pockets = new Map()
   for (const k of map.lost) {
