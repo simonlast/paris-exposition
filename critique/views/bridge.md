@@ -78,50 +78,6 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 
 **Next:** The great seated stone woman on the base of the pylon is missing, and plain shapes stand in for the carved trophies.
 
-## CH-Simultane
-
-**Boutique Simultané · Quay** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CH-Simultane.webp" width="300" alt="Photograph CH-Simultane"> | <img src="../../critique/pictures/CH-Simultane/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CH-Simultane/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CH-Simultane/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CH-Simultane/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CH-Simultane/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CH-Simultane/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 56 | 56 | 66 | 66 | 65 | 65 |
-
-- **Simon, release 8:** Quite a bit better. Positions are not quite there, and the lettering looks fake: no shadows, and too solid.
-
-**release 8, first look: 2 of 4 off**
-
-1. The reflections in the window are wrong. The photograph has a clear stone balustrade of rounded balusters across the lower glass, a domed skyline and a large striped awning; the scene has faint square posts, two big lamps and a dark smudge of cloud.
-2. The surround is flat and wrongly framed. The photograph has a deep recess with a projecting stone lintel and pier and shadow under it; the scene has a thin dark frame stuck on a blank cream wall.
-3. The display and sign lack fine form. The two dark garments should be broad, soft draped shapes but are narrow, gathered cones like skirts, and the sign letters are thick with jagged edges and little shadow, where the photograph has slim letters standing well off the board.
-
-**release 14, round 1: 2.5 of 4 off**
-
-layout 1.5 · shape 2.5 · art 2.5 · materials 3 · light 2 · beauty 2
-
-1. The walls and piers round the shop are smooth cream sheets and a flat brown board sits over the window. The plate has mottled stained masonry, a heavy beam with a deep shadow under it and a moulded pier close by the door.
-2. A raised beige step and dark asphalt run along the front. In the plate pale worn paving meets a two-part dark plinth: a speckled band, a thin pale line and a darker base.
-3. Three of the four cloths are not the right design. The third panel has short separate pale bars at two angles on dark cloth, not a wide plaid; the left one is darker with bundles of fine uprights; the zigzag edge is dense nested diamonds.
-4. The uprights of N and M are hairlines, so the letters read as wedges. In the plate every stroke is about equally heavy.
-5. The panel behind the letters is a clean pale blue grey; the plate has it dark, streaked and uneven, which makes the white letters stand out.
-6. The clothes are smooth bells with a fur ring on top; the plate has a draped coat with folds.
-7. At the right a scarf stands stiffly on a post over the box. The plate has a rounded form with a dark arched outline, and the scarf falls from it in broad curves.
-8. The awning is one fat lumpy roll. The plate has a slim roll of two layers with slanting stripes, a sunlit fold on top and a tied end.
-9. The bags in the doorway are plain blocks with the same gold square; the plate has pale irregular ornament on their fronts.
-10. Reflections and shadow edges in the window are stepped like pixels, and plain bars stand where the plate mirrors turned balusters.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Raised letters at the right | fail | fail | Hairline uprights on a clean pale panel. |
-| Patterned cloths | fail | fail | Only the triangle cloth is the right design. |
-| Open book and small things | fail | fail | The book is close; the scarf and bag at the right are not. |
-| Upright letters MAROQUINERIE | fail | fail | M and N almost break up. |
-| Awning and window top | fail | fail | A fat even sausage under a flat board. |
-| Shelves in the doorway | fail | fail | Plain boxes with repeated clasps. |
-| Plinth and pavement | fail | fail | An invented step, one-part plinth, asphalt. |
-
-**Next:** Three of the four cloths do not carry the right design.
-
 ## A45530
 
 **Delza** · matters 5 of 5
@@ -290,6 +246,61 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2.5 · beauty 2.5
 5. The horses are waxy, and the far shops are nearly as dark as the near ones
 
 **Next:** The stone is much too dark and brown. The photograph has it pale grey, hardly darker than the road.
+
+## CH-Simultane
+
+**Boutique Simultané · Quay** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CH-Simultane.webp" width="300" alt="Photograph CH-Simultane"> | <img src="../../critique/pictures/CH-Simultane/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CH-Simultane/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CH-Simultane/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CH-Simultane/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CH-Simultane/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CH-Simultane/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 56 | 56 | 66 | 66 | 65 | 65 |
+
+- **Simon, release 8:** Quite a bit better. Positions are not quite there, and the lettering looks fake: no shadows, and too solid.
+
+**release 8, first look: 2 of 4 off**
+
+1. The reflections in the window are wrong. The photograph has a clear stone balustrade of rounded balusters across the lower glass, a domed skyline and a large striped awning; the scene has faint square posts, two big lamps and a dark smudge of cloud.
+2. The surround is flat and wrongly framed. The photograph has a deep recess with a projecting stone lintel and pier and shadow under it; the scene has a thin dark frame stuck on a blank cream wall.
+3. The display and sign lack fine form. The two dark garments should be broad, soft draped shapes but are narrow, gathered cones like skirts, and the sign letters are thick with jagged edges and little shadow, where the photograph has slim letters standing well off the board.
+
+**release 14, round 1: 2.5 of 4 off**
+
+layout 1.5 · shape 2.5 · art 2.5 · materials 3 · light 2 · beauty 2
+
+1. The walls and piers round the shop are smooth cream sheets and a flat brown board sits over the window. The plate has mottled stained masonry, a heavy beam with a deep shadow under it and a moulded pier close by the door.
+2. A raised beige step and dark asphalt run along the front. In the plate pale worn paving meets a two-part dark plinth: a speckled band, a thin pale line and a darker base.
+3. Three of the four cloths are not the right design. The third panel has short separate pale bars at two angles on dark cloth, not a wide plaid; the left one is darker with bundles of fine uprights; the zigzag edge is dense nested diamonds.
+4. The uprights of N and M are hairlines, so the letters read as wedges. In the plate every stroke is about equally heavy.
+5. The panel behind the letters is a clean pale blue grey; the plate has it dark, streaked and uneven, which makes the white letters stand out.
+6. The clothes are smooth bells with a fur ring on top; the plate has a draped coat with folds.
+7. At the right a scarf stands stiffly on a post over the box. The plate has a rounded form with a dark arched outline, and the scarf falls from it in broad curves.
+8. The awning is one fat lumpy roll. The plate has a slim roll of two layers with slanting stripes, a sunlit fold on top and a tied end.
+9. The bags in the doorway are plain blocks with the same gold square; the plate has pale irregular ornament on their fronts.
+10. Reflections and shadow edges in the window are stepped like pixels, and plain bars stand where the plate mirrors turned balusters.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Raised letters at the right | fail | fail | Hairline uprights on a clean pale panel. |
+| Patterned cloths | fail | fail | Only the triangle cloth is the right design. |
+| Open book and small things | fail | fail | The book is close; the scarf and bag at the right are not. |
+| Upright letters MAROQUINERIE | fail | fail | M and N almost break up. |
+| Awning and window top | fail | fail | A fat even sausage under a flat board. |
+| Shelves in the doorway | fail | fail | Plain boxes with repeated clasps. |
+| Plinth and pavement | fail | fail | An invented step, one-part plinth, asphalt. |
+
+**release 35, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 1.5 · materials 2.5 · light 2.5 · beauty 2.5
+
+1. The whole front lies in a dull brown shade, like dusk. Only the letters reach white
+2. The glass hardly reflects. The plate has a strong veil of river and sky over the cloths
+3. A ragged brown fringe hangs along the top of the glass, under the awning
+4. The awning is a thick, even roll. The plate has a slim, tightly furled one with a sunlit top
+5. The shelves have dim backs and plain bags with clasps. The plate has bright backs and decorated bags
+6. The step is smooth and raised, without the worn, pale pavement of the plate
+
+**Next:** The front lies in a dull brown shade. The photograph has a sunlit awning and bright shelves.
 
 ## CNAM-XI-23
 

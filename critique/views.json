@@ -11342,6 +11342,29 @@
       "worst": "An invented step, one-part plinth, asphalt."
      }
     ]
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The whole front lies in a dull brown shade, like dusk. Only the letters reach white",
+     "The glass hardly reflects. The plate has a strong veil of river and sky over the cloths",
+     "A ragged brown fringe hangs along the top of the glass, under the awning",
+     "The awning is a thick, even roll. The plate has a slim, tightly furled one with a sunlit top",
+     "The shelves have dim backs and plain bags with clasps. The plate has bright backs and decorated bags",
+     "The step is smooth and raised, without the worn, pale pavement of the plate"
+    ],
+    "holds": "The letters, whole and white on a darker panel, and the pier that stands forward at the left"
    }
   ],
   "pictures": [
