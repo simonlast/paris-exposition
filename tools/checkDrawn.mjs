@@ -26,6 +26,8 @@ for (const check of checks) {
   failed ||= status !== 0
   lines.push(`${status === 0 ? '✓' : '✗'} ${check} · ${Math.round((Date.now() - from) / 1000)} s`)
 }
-console.log(`\nDrawn checks of ${git('rev-parse', 'HEAD')} on ${cpus()[0].model}, ${new Date().toISOString()}`)
+console.log(
+  `\nDrawn checks of ${git('rev-parse', 'HEAD')} on ${cpus()[0].model}, ${new Date().toISOString()}`,
+)
 console.log(lines.join('\n'))
 process.exit(failed ? 1 : 0)

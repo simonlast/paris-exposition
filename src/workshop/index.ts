@@ -1,7 +1,8 @@
 import type * as T from 'three'
 import stored, { later as whole } from 'virtual:shapes'
 import type { Answer, Order } from './build.worker.ts'
-import { jobs, later, needsFresh, receive, type Result } from './jobs.ts'
+import { jobs, later, needsFresh, receive, type Job, type Result } from './jobs.ts'
+import { probe } from '../renderer/profiling.ts'
 import { neededAt, type Around } from './later.ts'
 import { unpack } from './pack.ts'
 
@@ -12,26 +13,38 @@ import { unpack } from './pack.ts'
 // part themselves. With `around`, the place where the site opens, some work is left
 // for grow(), after the first view, and large shapes further off come as light
 // versions (src/renderer/later.ts).
-export function openWorkshop(around?: Around) {
-  const open = !!around
-  const ready = new Set(stored.flatMap((file) => file.jobs))
+/** Where the shapes of a job come from: a file and its place there, or done by the page. */
+export type From = { url: string; at: number } | { job: number }
+export function openWorkshop(
+  around?: Around,
+  // Other files than those that came with the build, and whether plants within arm's reach
+  // are wanted at once. Otherwise they grow with grow().
+  { files: stores = stored, plants = !around }: { files?: typeof stored; plants?: boolean } = {},
+) {
+  const ready = new Set(stores.flatMap((file) => file.jobs))
   const files: { url: string; jobs?: number[]; whole?: number }[] = [
-    ...neededAt(around).map((file) => ({ url: whole[file].url, whole: file })),
-    ...stored,
+    ...(stores === stored ? neededAt(around) : []).map((file) => ({
+      url: whole[file].url,
+      whole: file,
+    })),
+    ...stores,
   ]
   let closed = files.length
   // Builders take their shapes once, so wait until the full ones are there too.
-  const results: Result[] = []
+  const results: { result: Result; from: From }[] = []
   const full = new Map<number, T.BufferGeometry[]>()
   const handOver = () => {
-    for (const result of results.splice(0)) receive(result, ({ file, at }) => full.get(file)?.[at])
+    for (const { result, from } of results.splice(0)) {
+      const shapes = receive(result, ({ file, at }) => full.get(file)?.[at])
+      probe?.unpacked?.(from, result, shapes)
+    }
     full.clear()
     ring()
   }
   let ring = () => {}
   const unpacked = new Promise<void>((resolve) => (ring = resolve))
   const queue = jobs.filter((_, i) => !ready.has(i))
-  if (!open) queue.unshift(...later)
+  if (plants) queue.unshift(...later)
   const spare = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1))
   const bench = (): Promise<void> =>
     new Promise<void>((resolve) => {
@@ -43,7 +56,7 @@ export function openWorkshop(around?: Around) {
         return resolve()
       }
       let fresh = true
-      let file: (typeof files)[0] | undefined
+      let file: (typeof files)[0] | undefined, job: Job | undefined
       const order = (order: Order) => worker.postMessage(order)
       // Files first: the bridge waits for them. Building can go on beside it.
       const next = () => {
@@ -51,7 +64,7 @@ export function openWorkshop(around?: Around) {
         file = undefined
         file = files.shift()
         if (file) return order({ url: new URL(file.url, document.baseURI).href })
-        const job = queue[0]
+        job = queue[0]
         if (job && (fresh || !needsFresh(job))) {
           fresh = false
           queue.shift()
@@ -64,13 +77,17 @@ export function openWorkshop(around?: Around) {
       worker.onmessage = ({ data }: MessageEvent<Answer>) => {
         // A light version stays where the full one is missing.
         if (data === 'missing') queue.push(...(file!.jobs ?? []).map((i) => jobs[i]))
-        else if (file?.whole !== undefined)
-          full.set(
-            file.whole,
-            data.flatMap(({ pack }) => unpack(pack)),
-          )
-        else if (file) results.push(...data)
-        else data.forEach((result) => receive(result))
+        else if (file?.whole !== undefined) {
+          const shapes = data.flatMap(({ pack }) => unpack(pack))
+          full.set(file.whole, shapes)
+        } else if (file) {
+          const { url } = file
+          results.push(...data.map((result, at) => ({ result, from: { url, at } })))
+        } else
+          data.forEach((result) => {
+            const shapes = receive(result)
+            probe?.unpacked?.({ job: jobs.indexOf(job!) }, result, shapes)
+          })
         next()
       }
       // A worker that failed to load would never answer again. Leave its job
@@ -90,7 +107,7 @@ export function openWorkshop(around?: Around) {
   // Files hold shapes for the bridge too, which is built first. There is nothing to
   // wait for without files, or once no worker is left to open them.
   return {
-    unpacked: stored.length ? Promise.race([unpacked, done]) : Promise.resolve(),
+    unpacked: stores.length ? Promise.race([unpacked, done]) : Promise.resolve(),
     done,
     // The visitor is walking by now, so leave most cores to the picture.
     async grow() {

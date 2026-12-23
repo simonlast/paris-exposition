@@ -6,6 +6,8 @@ import { rad } from './model.ts'
 import { movesAlone } from './renderer/joined.ts'
 import type { Late as LateShape } from './renderer/late.ts'
 import { Pictures } from './renderer/pictures.ts'
+import { probe } from './renderer/profiling.ts'
+import { takeMade } from './workshop/made.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 import { siteOf } from './renderer/site.ts'
@@ -68,30 +70,63 @@ function core(skin: T.BufferGeometry) {
 
 // `colour` is the photograph's own evened colour, for painted and glazed ware.
 type Maps = { normals: T.Texture; shade: T.Texture; tone?: T.Texture; colour?: T.Texture }
-// `late` when only the light shape is there yet. The maps are then still empty.
-type Stock = Map<string, Cast & Maps & { late?: boolean }>
+// `late` when only the light shape is there yet, or all shapes but no maps. The maps are
+// then still empty.
+type Stock = Map<string, Cast & Maps & { late?: 'shape' | 'maps' }>
 const reachOf = (site: Site) => site.reach ?? 55
 const painted = (name: string) => 'painted' in stuffs[sites.find((s) => s.cast === name)!.stuff]
 
-async function fetchCast(name: string, pictures: Pictures): Promise<Cast & Maps> {
+const pathOf = (name: string) => './sculpture/' + name
+async function fetchShape(name: string) {
+  const response = await fetch(file(pathOf(name) + '.bin'))
+  if (!response.ok) throw Error('Cannot load ' + name)
+  return decodeCast(await response.arrayBuffer(), name)
+}
+async function fetchMaps(name: string, pictures: Pictures): Promise<Maps> {
   const map = async (url: string) => {
     const t = await pictures.loadAsync(url, undefined, false)
     t.anisotropy = 4
     return t
   }
-  const path = './sculpture/' + name
-  const [data, normals, shade, tone, colour] = await Promise.all([
-    fetch(file(path + '.bin')).then((response) => {
-      if (!response.ok) throw Error('Cannot load ' + name)
-      return response.arrayBuffer()
-    }),
+  const path = pathOf(name)
+  const [normals, shade, tone, colour] = await Promise.all([
     map(path + '-normal.webp'),
     map(path + '-shade.webp'),
     toned.has(name) ? map(path + '-tone.webp') : undefined,
     painted(name) ? map(path + '-colour.webp') : undefined,
   ])
   if (colour) colour.colorSpace = T.SRGBColorSpace
-  return { ...decodeCast(data, name), normals, shade, tone, colour }
+  return { normals, shade, tone, colour }
+}
+const fetchCast = async (name: string, pictures: Pictures): Promise<Cast & Maps> =>
+  Object.assign({}, ...(await Promise.all([fetchShape(name), fetchMaps(name, pictures)])))
+
+// All shapes of statues as one job of the workshop, for a build that keeps their numbers
+// apart (tools/makeLibrary.mjs).
+type Units = { name: string; unit: number }[]
+const key = 'statues'
+function handOn(stock: Stock) {
+  if (!probe?.unpacked) return
+  const casts = [...stock]
+  const shapes = casts.flatMap(([, { near, far, core }]) => [near, far, core])
+  const rest: Units = casts.map(([name, { near }]) => ({ name, unit: near.userData.unit }))
+  const made = [{ key, shapes: shapes.map((_, i) => i), rest }]
+  probe.unpacked(
+    { job: Infinity },
+    { kind: 'made', pack: { arrays: [], shapes: [] }, reliefs: [], made },
+    shapes,
+  )
+}
+function fromWorkshop() {
+  const { shapes, rest } = takeMade<Units>(key) ?? {}
+  if (!shapes || !rest) return
+  return new Map(
+    rest.map(({ name, unit }, i) => {
+      const [near, far, core] = shapes.slice(3 * i, 3 * i + 3)
+      for (const g of [near, far, core]) g.userData.unit = unit
+      return [name, { near, far, core }]
+    }),
+  )
 }
 
 // The file of tools/statues.mjs: for each statue the lengths of its name and of
@@ -119,16 +154,24 @@ export async function loadSculpture(
   opening?: { x: number; z: number },
   light = '',
   pictures = new Pictures(),
+  // Waits for shapes that come from the workshop, if they do.
+  unpacked?: Promise<void>,
 ): Promise<Stock> {
   const near = (site: Site) =>
     !opening || Math.hypot(site.x - opening.x, site.z - opening.z) < 1.25 * reachOf(site)
   const names = new Set(sites.map((s) => s.cast))
-  const full = light ? new Set(sites.filter(near).map((s) => s.cast)) : names
+  const full = light || unpacked ? new Set(sites.filter(near).map((s) => s.cast)) : names
+  const made = unpacked?.then(fromWorkshop)
+  const shapeOf = async (name: string) => (await made)?.get(name) ?? (await fetchShape(name))
   const [casts, ...whole] = await Promise.all([
-    light && full.size < names.size ? unzip(light).then(lightCasts) : undefined,
-    ...[...full].map(async (name) => [name, await fetchCast(name, pictures)] as const),
+    full.size < names.size ? ((await made) ?? unzip(light).then(lightCasts)) : undefined,
+    ...[...full].map(async (name) => {
+      const [shape, maps] = await Promise.all([shapeOf(name), fetchMaps(name, pictures)])
+      return [name, { ...shape, ...maps }] as const
+    }),
   ])
   const stock: Stock = new Map(whole)
+  const late = (await made) ? 'maps' : 'shape'
   for (const name of names) {
     if (full.has(name)) continue
     const cast = casts?.get(name)
@@ -137,8 +180,9 @@ export async function loadSculpture(
     const tone = toned.has(name) ? empty() : undefined
     const colour = painted(name) ? empty() : undefined
     if (colour) colour.colorSpace = T.SRGBColorSpace
-    stock.set(name, { ...cast, normals: empty(), shade: empty(), tone, colour, late: true })
+    stock.set(name, { ...cast, normals: empty(), shade: empty(), tone, colour, late })
   }
+  handOn(stock)
   return stock
 }
 
@@ -289,7 +333,7 @@ export function sculpture(scene: T.Scene, stock: Stock) {
 function place(
   scene: T.Scene,
   site: Site,
-  cast: Cast & { late?: boolean },
+  cast: Cast & Pick<Stock extends Map<string, infer S> ? S : never, 'late'>,
   nearFinish: T.Material,
   farFinish: T.Material,
 ): Late {
@@ -307,7 +351,7 @@ function place(
     return mesh
   }
   const far = level(cast.far, farFinish)
-  cast.far.computeBoundingSphere()
+  if (!cast.far.boundingSphere) cast.far.computeBoundingSphere()
   let near: T.Mesh
   if (cast.late) {
     // Its finish is set up with all others. Until its shape comes it borrows the
@@ -315,10 +359,10 @@ function place(
     const g = new T.BufferGeometry()
     for (const [name, a] of Object.entries(cast.far.attributes)) g.setAttribute(name, a)
     g.setIndex(cast.far.index)
-    near = level(g, nearFinish)
+    near = level(cast.late === 'maps' ? cast.near : g, nearFinish)
     near.visible = false
     near.userData.late = true
-    movesAlone(near)
+    if (cast.late === 'shape') movesAlone(near)
     lod.add(near)
     lod.addLevel(far, 0, 0.08)
   } else {
@@ -353,14 +397,16 @@ export function lateStatues(
 ): LateShape[] {
   const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
   const bring = async (name: string) => {
-    const cast = await fetchCast(name, pictures).catch(async () => {
+    const own = stock.get(name)!
+    const get = (): Promise<Maps & Partial<Cast>> =>
+      (own.late === 'maps' ? fetchMaps : fetchCast)(name, pictures)
+    const cast = await get().catch(async () => {
       await new Promise((resolve) => setTimeout(resolve, 5000))
-      return fetchCast(name, pictures)
+      return get()
     })
     // Drawing by itself asks for both.
-    cast.near.computeBoundingBox()
-    cast.near.computeBoundingSphere()
-    const own = stock.get(name)!
+    cast.near?.computeBoundingBox()
+    cast.near?.computeBoundingSphere()
     for (const key of ['normals', 'shade', 'tone', 'colour'] as const) {
       const [to, from] = [own[key], cast[key]]
       if (!to || !from) continue
@@ -374,7 +420,8 @@ export function lateStatues(
       renderer.initTexture(to)
     }
     for (const { site, near } of waiting) {
-      if (site.cast !== name) continue
+      // One that has its shape was joined with all others.
+      if (site.cast !== name || !cast.near) continue
       near.geometry = cast.near
       kept?.look(near)
       await prepare(near)

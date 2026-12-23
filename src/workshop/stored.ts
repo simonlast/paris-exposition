@@ -19,6 +19,7 @@ export type StoredArray = {
   size: number
   normalized: boolean
   half?: boolean
+  empty?: [count: number, fits: boolean]
   // How many entries, and how many bytes each takes in the file.
   count: number
   wide: number
@@ -48,7 +49,7 @@ export async function open(file: Uint8Array): Promise<Result[]> {
     const arrays = (result.pack.arrays as StoredArray[]).map((a) => {
       const array = numbers(a, file.subarray(at, at + a.length))
       at += a.length
-      return { array, size: a.size, normalized: a.normalized, half: a.half }
+      return { array, size: a.size, normalized: a.normalized, half: a.half, empty: a.empty }
     })
     results.push({ ...result, pack: { ...result.pack, arrays } } as Result)
   }

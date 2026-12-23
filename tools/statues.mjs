@@ -10,12 +10,16 @@ const padded = (bytes) => Buffer.concat([bytes, Buffer.alloc(-bytes.length & 3)]
 export function lightCast(data) {
   const [count, faces, farCount, farFaces] = [8, 12, 16, 20].map((i) => data.readUInt32LE(i))
   const four = (n) => (n + 3) & ~3
-  const full = four(6 * count) + four(4 * count) + four(3 * count) + four(faces * (count > 65535 ? 4 : 2))
+  const full =
+    four(6 * count) + four(4 * count) + four(3 * count) + four(faces * (count > 65535 ? 4 : 2))
   const head = Buffer.from(data.subarray(0, 24))
   head.writeUInt32LE(0, 8)
   head.writeUInt32LE(0, 12)
   const light = data.subarray(24 + full)
-  if (light.length !== four(6 * farCount) + four(3 * farCount) + four(farFaces * (farCount > 65535 ? 4 : 2)))
+  if (
+    light.length !==
+    four(6 * farCount) + four(3 * farCount) + four(farFaces * (farCount > 65535 ? 4 : 2))
+  )
     throw Error('A statue file has an unexpected length')
   return Buffer.concat([head, light])
 }

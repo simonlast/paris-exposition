@@ -6,6 +6,7 @@ import { aim, inView, placedAt, type Placed, type View } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
 import type { Card } from './gl.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
+import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
@@ -697,6 +698,7 @@ const layoutOf = (g: T.BufferGeometry) =>
 const fitsShort = (shapes: T.BufferGeometry[]) =>
   shapes.every(({ attributes: { normal: a } }) => {
     if (!(a.array instanceof Float32Array) || a.itemSize !== 3) return false
+    if (isEmptied(a as T.BufferAttribute)) return fitsOne(a as T.BufferAttribute)
     for (let i = 0; i < a.array.length; i++) if (!(Math.abs(a.array[i]) < 1.0001)) return false
     return true
   })
@@ -802,6 +804,9 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
       alike.push([g, place])
       continue
     }
+    probe?.whole?.(g)
+    if (isEmptied(g.attributes.position as T.BufferAttribute))
+      throw Error('The numbers of a shape are needed that stayed behind: ' + g.name)
     const place: Place = {
       start: corners,
       count,

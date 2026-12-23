@@ -1,10 +1,17 @@
+import { BufferGeometry } from 'three'
+import stored from 'virtual:shapes'
 import { markOf } from '/src/marquetry/library.ts'
+import { wayOf } from '/src/marquetry/apart.ts'
+import { jobs } from '/src/workshop/jobs.ts'
+import { Packer } from '/src/workshop/pack.ts'
 
 // A description, and behind it the lists.
-function pack(job, places) {
+function pack(what) {
   const lists = []
   let size = 0
-  const text = JSON.stringify({ job, places: Float32Array.from(places), mark: markOf(job) }, (_, v) => {
+  const text = JSON.stringify(what, (_, v) => {
+    // As tools/shapes.mjs has it, which JSON does not know.
+    if (v === Infinity) return 'Infinity'
     if (!ArrayBuffer.isView(v)) return v
     const start = size
     const rest = -v.byteLength & 7
@@ -24,38 +31,172 @@ function pack(job, places) {
   }
   return all
 }
+async function send(path, what) {
+  const answer = await fetch(path, { method: 'POST', body: pack(what) })
+  if (!answer.ok) throw Error(await answer.text())
+  return answer.json()
+}
+const listsOf = (g) => [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]
 
 // Opens the page and hands over every shape that it looks for in the library. It stops as
-// soon as it knows them all, before anything is drawn.
+// soon as it knows them all, before anything is drawn. Then it hands over the finished
+// shapes that it was built from, without the numbers that nothing but the cutting has read.
 export async function handOver() {
   const none = () => {}
-  const waiting = []
-  await new Promise((resolve, reject) => {
+  const waiting = [],
+    results = []
+  // The numbers that somebody needs, by the list they are in.
+  const needed = new Set(),
+    watched = new Set()
+  let building = true
+  const seen = new WeakSet()
+  function watch(a) {
+    if (seen.has(a)) return
+    seen.add(a)
+    let { array } = a
+    watched.add(array)
+    // Its kind stays known, so that alone is no reason either.
+    const shown = new Proxy(array, {
+      get(of, key) {
+        if (key === 'constructor') return of.constructor
+        needed.add(of)
+        const v = Reflect.get(of, key, of)
+        return typeof v === 'function' ? v.bind(of) : v
+      },
+    })
+    Object.defineProperty(a, 'array', {
+      configurable: true,
+      enumerable: true,
+      get: () => (building ? shown : array),
+      set(to) {
+        needed.add(array)
+        array = to
+      },
+    })
+  }
+  const joined = await new Promise((resolve, reject) => {
     window.renderProbe = {
-      begin: none,
+      begin: (stage) => {
+        if (stage === 'joining') building = false
+      },
       end: none,
       frame: none,
       present: none,
       unseen: true,
+      unpacked(from, result, shapes) {
+        // A visitor opens without these. They come later and are drawn as they are.
+        if (result.kind === 'plants' && result.fine) return
+        const job = 'job' in from ? from.job : stored.find(({ url }) => url === from.url).jobs[from.at]
+        results.push({ result, shapes, job: Math.min(job ?? 1e9, 1e9) })
+        // Bounds are kept beside a shape, so they are no reason to need its numbers.
+        building = false
+        for (const g of shapes) {
+          if (!g.boundingBox) g.computeBoundingBox()
+          if (!g.boundingSphere) g.computeBoundingSphere()
+        }
+        new Set(shapes.flatMap(listsOf)).forEach(watch)
+        building = true
+      },
+      whole: (g) => listsOf(g).forEach(({ array }) => needed.add(array)),
       find(job, places) {
         waiting.push([job, places()])
         return { head: new Uint32Array(0), source: none }
       },
-      set joined(_) {
-        resolve()
+      set joined(all) {
+        resolve(all)
         throw Error('All shapes are known')
       },
     }
     // It looks for the probe as it loads.
     import('/src/world.ts').then(({ world }) => world(document.querySelector('#view'))).catch(reject)
   })
-  const failed = []
+  // What was not joined is drawn from its own numbers.
+  let scene = joined.groups[0].mesh
+  while (scene.parent) scene = scene.parent
+  scene.traverse(({ geometry }) => {
+    if (geometry)
+      for (const a of listsOf(geometry))
+        needed.add(a.isInterleavedBufferAttribute ? a.data.array : a.array)
+  })
+  const failed = [],
+    pieces = []
   const hand = async () => {
     for (let next = waiting.shift(); next; next = waiting.shift()) {
-      const answer = await fetch('/shape', { method: 'POST', body: pack(...next) })
-      if (!answer.ok) failed.push(await answer.text())
+      const [job, places] = next
+      const mark = markOf(job)
+      const all = [...job.numbers.map(({ array }) => array), ...(job.index ? [job.index] : [])]
+      try {
+        const { cut } = await send('/shape', { job, places: Float32Array.from(places), mark })
+        if (cut) pieces.push({ job, mark })
+        else all.forEach((array) => needed.add(array))
+      } catch (error) {
+        failed.push(error.message)
+        all.forEach((array) => needed.add(array))
+      }
     }
   }
-  await Promise.all([hand(), hand(), hand(), hand()])
+  await Promise.all([hand(), hand()])
+  const byPlace = Map.groupBy(
+    pieces,
+    ({ job }) => job.numbers.find(({ name }) => name === 'position').array,
+  )
+  const cutFrom = new Set(
+    pieces.flatMap(({ job }) => [...job.numbers.map(({ array }) => array), job.index]),
+  )
+  const spare = (array) => watched.has(array) && cutFrom.has(array) && !needed.has(array)
+  for (const { result, shapes, job } of results.splice(0)) {
+    const packer = new Packer()
+    shapes.forEach((g, i) => {
+      if (packer.add(g) === i) return
+      // Its place counts, so one that is there twice comes twice.
+      const twin = new BufferGeometry()
+      for (const [name, a] of Object.entries(g.attributes)) twin.setAttribute(name, a)
+      twin.setIndex(g.index)
+      const { name, groups, drawRange, boundingBox, boundingSphere } = g
+      packer.add(Object.assign(twin, { name, groups, drawRange, boundingBox, boundingSphere }))
+    })
+    const { arrays } = packer.pack
+    // Two lists of the same numbers become one, so that it is clear which one was cut.
+    const id = new Map()
+    const first = arrays.map(({ array }, i) => id.get(array) ?? (id.set(array, i), i))
+    for (const s of packer.pack.shapes) {
+      s.attributes = s.attributes.map(([name, i]) => [name, first[i]])
+      if (s.index >= 0) s.index = first[s.index]
+    }
+    const ways = []
+    const own = arrays
+      .flatMap(({ array }) => byPlace.get(array) ?? [])
+      .filter(({ job: { numbers, index } }) =>
+        [...numbers.map(({ array }) => array), ...(index ? [index] : [])].every((a) => id.has(a)),
+      )
+      .map(({ job: { numbers, index, from, count, scale, massed, layout }, mark }) => {
+        const way = wayOf(massed, layout)
+        if (!ways.includes(way)) ways.push(way)
+        const lists = numbers.map(({ name, array }) => [name, id.get(array)])
+        return {
+          lists,
+          index: index ? id.get(index) : -1,
+          from,
+          count,
+          scale,
+          way: ways.indexOf(way),
+          mark,
+        }
+      })
+    const told = new Set(own.flatMap(({ lists, index }) => [...lists.map(([, i]) => i), index]))
+    packer.pack.arrays = arrays.map((a, i) => {
+      const { array, size } = a
+      if (first[i] !== i) return { ...a, array: new array.constructor(0) }
+      if (!spare(array) || !told.has(i)) return a
+      const fits =
+        array instanceof Float32Array && size === 3 && array.every((v) => Math.abs(v) < 1.0001)
+      return { ...a, array: new array.constructor(0), empty: [array.length / size, fits] }
+    })
+    const empty = new Set(packer.pack.arrays.flatMap(({ empty }, i) => (empty ? [i] : [])))
+    const wanted = own.filter(
+      ({ lists, index }) => empty.has(index) || lists.some(([, i]) => empty.has(i)),
+    )
+    await send('/lean', { result: { ...result, pack: { ...packer.pack, pieces: wanted, ways } }, job })
+  }
   return failed
 }

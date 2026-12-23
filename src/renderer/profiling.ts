@@ -16,6 +16,14 @@ export interface RenderProbe extends Switches {
   find?: import('./joined.ts').Find
   // Hears of every shape that was not cut when the site was built.
   missing?: (job: import('../marquetry/shape.ts').Job) => void
+  // Takes every finished shape with all its numbers, to compare.
+  full?: boolean
+  // Hears of the shapes of every job, before anything is built of them.
+  unpacked?: (
+    from: import('../workshop/index.ts').From,
+    result: import('../workshop/jobs.ts').Result,
+    shapes: import('three').BufferGeometry[],
+  ) => void
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
   // The drawing of what stands still, once it is joined.

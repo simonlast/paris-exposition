@@ -24,7 +24,13 @@ const long = 1200
 mkdirSync(folder, { recursive: true })
 const server = await createServer({
   logLevel: 'silent',
-  server: { host: '127.0.0.1', port: Number(process.env.PORT ?? 5290), hmr: false, ws: false, watch: null },
+  server: {
+    host: '127.0.0.1',
+    port: Number(process.env.PORT ?? 5290),
+    hmr: false,
+    ws: false,
+    watch: null,
+  },
   cacheDir: join(tmpdir(), 'locate-' + (process.env.PORT ?? 5290)),
 })
 await server.listen()

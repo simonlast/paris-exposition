@@ -48,7 +48,7 @@ import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
-import pieces from 'virtual:library'
+import pieces, { shapes as lean } from 'virtual:library'
 import { markOf, openLibrary } from './marquetry/library'
 import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
@@ -88,7 +88,8 @@ export async function world(
   const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
   // Pieces are cut from whole shapes, so it needs them all.
   const core = new URLSearchParams(location.search).get('core')
-  const workshop = openWorkshop()
+  const leanly = !!core && !!lean.length && !probe?.full
+  const workshop = openWorkshop(undefined, leanly ? { files: lean, plants: !opening } : {})
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   const opened =
     core && pieces.length
@@ -130,7 +131,7 @@ export async function world(
       loadForms(),
       loadCity(),
       loadReliefs(),
-      loadSculpture(opening, lightStatues),
+      loadSculpture(opening, lightStatues, undefined, leanly ? workshop.unpacked : undefined),
       loadCloth(),
     ])
   probe?.end()
@@ -238,7 +239,9 @@ export async function world(
   probe?.end()
   probe?.begin('joining')
   const library = await opened
-  const find = probe?.find ?? (library && ((job: Job) => library.find(markOf(job))))
+  const find =
+    probe?.find ??
+    (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
   const joined = probe?.apart ? undefined : joinParts(renderer, scene, cutting, false, find)

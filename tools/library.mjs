@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readyShapes } from './shapes.mjs'
 
 export const root = fileURLToPath(new URL('..', import.meta.url))
 export const folder = join(root, 'node_modules/.cache/library')
@@ -24,7 +25,9 @@ export function library() {
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     async load(id) {
       if (id !== '\0' + name) return
-      if (process.env.MARQUETRY !== '1') return 'export default []'
+      if (process.env.MARQUETRY !== '1') return 'export default []\nexport const shapes = []'
+      // One after the other, as each takes much memory. The pieces are cut from the first.
+      await readyShapes(root)
       if (!fits())
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeLibrary.mjs'), {
@@ -35,12 +38,15 @@ export function library() {
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
         .sort()
+      const lean = JSON.parse(readFileSync(join(folder, 'lean/list.json')))
       return (
-        files
+        [...files, ...lean.map(({ file }) => 'lean/' + file)]
           .map(
             (file, i) => `import u${i} from ${JSON.stringify(join(folder, file) + '?url&no-inline')}\n`,
           )
-          .join('') + `export default [${files.map((_, i) => 'u' + i)}]`
+          .join('') +
+        `export default [${files.map((_, i) => 'u' + i)}]\n` +
+        `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]`
       )
     },
   }

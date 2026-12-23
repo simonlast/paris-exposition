@@ -4,6 +4,7 @@ import { clusters, loose, ofTheirOwn, ready as cutter } from './cut.ts'
 import { lenient, measured } from './measure.ts'
 import { writePieces, type Grain } from './file.ts'
 import type { Layout } from './sheet.ts'
+import { whereOf } from './apart.ts'
 
 const ready = Promise.all([cutter, MeshoptEncoder.ready])
 
@@ -24,6 +25,8 @@ export type Job = {
   massed?: Massed
   /** How the numbers of a vertex lie together on the card. */
   layout: Layout
+  /** Where its pieces lie in the library, if its numbers stayed behind (apart.ts). */
+  where?: number[]
 }
 /** A shape in pieces, ready to be kept or sent (file.ts). */
 import type { Source } from './store.ts'
@@ -55,8 +58,10 @@ export function jobOf(
   scale: number,
   layout: Layout,
 ): Job {
+  const where = whereOf(g, from, count, scale, layout)
   return {
     layout,
+    ...(where && { where }),
     index: g.index?.array,
     from,
     count,

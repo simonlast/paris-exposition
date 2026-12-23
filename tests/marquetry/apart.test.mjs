@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import * as T from 'three'
+import { isEmptied, wayOf, whereOf } from '../../src/marquetry/apart.ts'
+import { Packer, unpack } from '../../src/workshop/pack.ts'
+
+const layout = []
+// A ball whose numbers stayed behind, and one with all of them, as the site keeps them.
+function lean() {
+  const packer = new Packer()
+  packer.add(new T.SphereGeometry())
+  packer.add(new T.BoxGeometry())
+  const { arrays, shapes } = packer.pack
+  const lists = shapes[0].attributes
+  const index = shapes[0].index
+  const count = arrays[index].array.length
+  const behind = new Set([...lists.map(([, i]) => i), index])
+  return {
+    count,
+    pack: {
+      shapes,
+      arrays: arrays.map((a, i) =>
+        behind.has(i)
+          ? { ...a, array: new a.array.constructor(0), empty: [a.array.length / a.size, true] }
+          : a,
+      ),
+      pieces: [{ lists, index, from: 0, count, scale: 1, way: 0, where: [3, 4] }],
+      ways: [wayOf(undefined, layout)],
+    },
+  }
+}
+
+test('A shape without its numbers knows its size and where its pieces are', () => {
+  const { pack, count } = lean()
+  const [ball, box] = unpack(pack)
+  assert.equal(ball.index.count, count)
+  assert.equal(ball.attributes.position.count, new T.SphereGeometry().attributes.position.count)
+  assert.ok(isEmptied(ball.attributes.position))
+  assert.ok(!isEmptied(box.attributes.position))
+  assert.deepEqual(whereOf(ball, 0, count, 1, layout), [3, 4])
+  assert.equal(whereOf(box, 0, box.index.count, 1, layout), undefined)
+})
+
+test('Another shape of the same lists has the same pieces', () => {
+  const { pack, count } = lean()
+  const [ball] = unpack(pack)
+  const other = new T.BufferGeometry()
+  for (const [name, a] of Object.entries(ball.attributes)) other.setAttribute(name, a)
+  other.setIndex(ball.index)
+  assert.deepEqual(whereOf(other, 0, count, 1, layout), [3, 4])
+})
+
+test('Whatever makes a cut differ has pieces of its own', () => {
+  const { pack, count } = lean()
+  const [ball] = unpack(pack)
+  assert.equal(whereOf(ball, 0, count - 3, 1, layout), undefined)
+  assert.equal(whereOf(ball, 0, count, 2, layout), undefined)
+  ball.userData.massed = 1
+  assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
+  delete ball.userData.massed
+  ball.setAttribute('normal', ball.attributes.normal.clone())
+  assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
+})

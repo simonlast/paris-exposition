@@ -3,16 +3,19 @@
 // They are cut here and written to files (src/marquetry/library.ts). So whatever makes or
 // changes a shape on the page needs no word about it. The whole fair takes about 10 GB.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { availableParallelism, totalmem } from 'node:os'
 import { join, relative } from 'node:path'
 import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { readPieces, trimmed } from '../src/marquetry/file.ts'
-import { writeLibrary } from '../src/marquetry/library.ts'
+import { layOut } from '../src/marquetry/library.ts'
 import { digest, digestOf, folder, list, root } from './library.mjs'
 import { bench, markOf } from './pieces.mjs'
 import { nearest, slope } from './reach.mjs'
+import { parts, whole as joinedUp } from './light.mjs'
+import { pack } from './shapes.mjs'
 
 const megabytes = (n) => (n / 1e6).toFixed(1) + ' MB'
 const kinds = {
@@ -36,9 +39,12 @@ function unpack(data) {
 
 // The page has to make its own shapes here.
 process.env.MARQUETRY = ''
+process.env.READY_SHAPES = '1'
 const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
-const cutters = bench()
+// The page and what cuts beside it have to fit in the memory of the machine.
+const hands = Math.min(availableParallelism() - 1, Math.floor((totalmem() - 10e9) / 3e9))
+const cutters = bench({ hands: Math.max(1, hands) })
 const known = new Map()
 const fetched = new Set()
 let shapes = 0,
@@ -61,10 +67,19 @@ async function take(data) {
   const { index } = job
   const all = markOf({ ...job, scale: 0, index: index && Uint32Array.from(index) }, '')
   const other = known.get(name)
-  if (!other) known.set(name, { mark, all, cut: made.mark, places: [places], scale: job.scale })
-  else if (other.all !== all)
+  if (!other) {
+    const pieces = !!cutters.read(made.mark)
+    known.set(name, { mark, all, cut: made.mark, pieces, places: [places], scale: job.scale })
+  } else if (other.all !== all)
     throw Error(`Two shapes of ${job.count} corners have the mark ${mark.name}`)
   else other.places.push(places)
+  return { cut: known.get(name).pieces }
+}
+// The finished shapes of a job, without the numbers that only their pieces need.
+const lean = []
+async function keep(data) {
+  const { result, job } = unpack(data)
+  lean.push({ job, data: await pack(result) })
 }
 const server = await createServer({
   root,
@@ -75,16 +90,18 @@ const server = await createServer({
     {
       name: 'shape',
       configureServer: ({ middlewares }) =>
-        void middlewares.use('/shape', (request, response) => {
-          const parts = []
-          request.on('data', (part) => parts.push(part))
-          request.on('end', () =>
-            take(Buffer.concat(parts)).then(
-              () => response.end(),
-              (error) => ((response.statusCode = 500), response.end(error.message)),
-            ),
-          )
-        }),
+        Object.entries({ '/shape': take, '/lean': keep }).forEach(([path, does]) =>
+          middlewares.use(path, (request, response) => {
+            const parts = []
+            request.on('data', (part) => parts.push(part))
+            request.on('end', () =>
+              does(Buffer.concat(parts)).then(
+                (answer) => response.end(JSON.stringify(answer ?? null)),
+                (error) => ((response.statusCode = 500), response.end(error.message)),
+              ),
+            )
+          }),
+        ),
     },
   ],
 })
@@ -164,7 +181,7 @@ function shown(cut, whole, matrices) {
   after += less.body.length
   return less
 }
-const files = writeLibrary(
+const { files, where } = layOut(
   [...known.values()].map(({ mark, cut, places, scale }) => {
     const matrices = places.flatMap((list) =>
       Array.from({ length: list.length / 16 }, (_, i) => list.subarray(16 * i, 16 * i + 16)),
@@ -197,6 +214,38 @@ const zip = async () => {
 }
 await Promise.all(Array.from({ length: 4 }, zip))
 say(`${files.length} files, ${megabytes(bytes)}`)
+// Now it is known where the pieces are.
+mkdirSync(join(folder, 'lean'))
+const bundles = []
+lean.sort((a, b) => a.job - b.job)
+for (const { job, data } of lean) {
+  const { result, packed } = parts(data)
+  for (const one of result.pack.pieces) {
+    one.where = where(one.mark)
+    if (!one.where?.length) throw Error('The pieces of a shape are missing')
+    delete one.mark
+  }
+  const bytes = joinedUp({ result, packed })
+  let last = bundles.at(-1)
+  if (!last || last.size > 3e6) bundles.push((last = { jobs: [], parts: [], size: 0 }))
+  // What is not the work of a job comes last and has no number.
+  if (job < 1e9) last.jobs.push(job)
+  last.parts.push(bytes)
+  last.size += bytes.length
+}
+let small = 0
+const leanFiles = []
+for (const { jobs, parts } of bundles) {
+  const data = await promisify(gzip)(Buffer.concat(parts), { level: 9 })
+  const file = digest(data).slice(0, 16) + '.bin'
+  writeFileSync(join(folder, 'lean', file), data)
+  leanFiles.push({ file, jobs })
+  small += data.length
+}
+writeFileSync(join(folder, 'lean/list.json'), JSON.stringify(leanFiles))
+say(
+  `${lean.length} jobs without the numbers of their pieces, ${megabytes(small)} in ${leanFiles.length} files`,
+)
 // Everything that the page read, whatever it is.
 const used = [
   ...new Set([
@@ -208,7 +257,9 @@ const used = [
     ...['cut', 'measure', 'file', 'shape', 'library'].map((name) => `src/marquetry/${name}.ts`),
     'src/fair.ts',
     'src/matches.ts',
-    ...['library', 'makeLibrary', 'pieces', 'reach'].map((name) => `tools/${name}.mjs`),
+    ...['library', 'libraryPage', 'light', 'makeLibrary', 'pieces', 'reach', 'shapes'].map(
+      (name) => `tools/${name}.mjs`,
+    ),
     'package-lock.json',
   ]),
 ]

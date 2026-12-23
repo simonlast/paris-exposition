@@ -16,7 +16,8 @@ export const record = new URL('../critique/statues/rounds.json', import.meta.url
 const ornament =
   /^(arcade-fruit|petit-(fruit|band|arch|horn|crest)|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass))/
 // Carving that a wall closes off behind. Seen from the front half only.
-const walls = /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|bernard-|club-|petit-|court-builder$|belgian-((craftsman|hooded|seated)$|front-))/
+const walls =
+  /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|bernard-|club-|petit-|court-builder$|belgian-((craftsman|hooded|seated)$|front-))/
 export const wall = (cast) => walls.test(cast)
 export const fingerprint = (cast) =>
   createHash('sha256')
@@ -57,10 +58,7 @@ export const noParts = (parts) =>
 // "feel free to ship anything that's a step up"). Not for a human figure: since 23 December 2026
 // being better than our own older statue is no longer enough.
 export const gains = (row) =>
-  !!row.instead?.shape &&
-  !row.human &&
-  row.instead.shape !== row.shape &&
-  row.bad < row.instead.bad
+  !!row.instead?.shape && !row.human && row.instead.shape !== row.shape && row.bad < row.instead.bad
 
 // Each fault is one line that says what to do about it.
 export function faults(casts, all, shapeOf, hasSheet) {
