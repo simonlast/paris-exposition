@@ -52,7 +52,7 @@ function frame() {
 | An `InstancedMesh` whose `instanceMatrix` is not static | Whole, filled again whenever it changes. It needs a `boundingSphere` that holds everywhere it will ever reach |
 | Glass, cut-out pictures, skinned and morphing shapes, other materials | By three.js as usual |
 
-An object that shows no triangle because it, or anything above it, is hidden costs nothing. One taken out of the scene must be hidden or removed whole: its shape stays in memory.
+An object that shows no triangle because it, or anything above it, is hidden costs nothing. Taking a joined object out of the scene does not stop it from being drawn yet: hide it with `visible = false`. Its shape stays in memory.
 
 Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out.
 
