@@ -1612,7 +1612,6 @@ const singles = new Set<Species>([
   'standardRose',
   'spruce',
   'plume',
-  'thuja',
   'falseCypress',
   'bamboo',
 ])
