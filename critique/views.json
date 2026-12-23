@@ -12255,6 +12255,30 @@
      "The jars are too round and the steps too clean"
     ],
     "holds": "The doors have the photograph's scrolls, diamonds and clasps, the hall can be seen through them, and jars, chairs and the tall palm stand in place"
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The forecourt burns to a flat white sheet, where the photograph holds its tone",
+     "The shaded leaves fall to colourless black with acid-green patches, like paper",
+     "The rooms behind the doors glow bright and empty; in the photograph they are dim and cluttered",
+     "The jars are smooth, equal balls and the steps too clean",
+     "The hatching of the paintings thickens into blots, and the palm fronds of the left one break up",
+     "The stone is cold and over-smooth"
+    ],
+    "holds": "Trunks, left bough and the big jar in their places, open sky over the cornice, the middle lettering free of leaves, and a dark crown before a paler front"
    }
   ],
   "pictures": [
@@ -23820,7 +23844,7 @@
   ]
  },
  "A46149": {
-  "owner": "Italy and the outer pavilions",
+  "owner": "Cours-la-Reine",
   "matters": 3,
   "next": "The seated dark figure on the fountain is missing. A bare box stands in its place, with smooth balls stuck on the block below",
   "simon": [],

@@ -1580,6 +1580,14 @@
         "shape": 3.5,
         "air": 3.0,
         "first": "Large flat leaves in even light, and an empty plinth"
+      },
+      "A45403": {
+        "light": 2.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "Leaves like black paper, and a burnt white forecourt"
       }
     }
   }
