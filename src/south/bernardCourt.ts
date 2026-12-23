@@ -8,7 +8,7 @@ import { grow } from '../bedding.ts'
 import { both, box, group, relief } from '../kit.ts'
 import { painting, paintedForm } from '../paintings.ts'
 import { dice, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
-import { clayPot, gatePier, potSoil } from './dutchFront.ts'
+import { clayPot, dancersGrille, gatePier, grilleSize, potSoil, rod } from './dutchFront.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { downpipe } from './galleryWall.ts'
 import { bernard, bernardPanels } from './towerSites.ts'
@@ -214,11 +214,14 @@ function front() {
   return fuse(...parts)
 }
 
-// The door: three dark lights between thin pale bars, and below them three
+// The door: three dark lights between thin pale bars, in the ironwork that A46158S shows
+// over the door of class 7, and below them three
 // leaves of small panes with a short curtain behind the topmost. The leaves are
 // seen only through the fence, so their lower half continues the upper.
 const transom = 2.43,
   bay = (2 * gap) / 3
+const wide = bay / grilleSize.bay,
+  tall = (head - transom - 0.08) / (grilleSize.head - grilleSize.foot)
 function doorway() {
   const parts: T.BufferGeometry[] = [],
     frame = 0xcfccc2,
@@ -229,8 +232,15 @@ function doorway() {
   for (const k of [-1, 0, 1]) {
     const x = door + k * bay,
       w = bay - 0.05
-    // Each upper light is made of narrow strips of glass in fine lead.
-    for (const i of [-1, 1]) add(slab(x + (i * w) / 4, transom + 0.05, -0.172, 0.009, head - transom - 0.08, 0.012, 0x57534c))
+    // Bright edges on the slanting bars of the grille: the glints in A46160.
+    for (const i of both)
+      for (const [a, b] of [
+        [[0.35, 5.3], [0.1, 4.33]],
+        [[0.1, 3.93], [0.35, grilleSize.foot + 0.165]],
+      ]) {
+        const at = ([q, y]: number[]): [number, number] => [x + i * q * wide, transom + 0.05 + (y - grilleSize.foot) * tall]
+        add(rod(at(a), at(b), -0.143, 0.01, 0.012, 0x9a968c))
+      }
     for (const i of both) add(slab(x + i * (w / 2 - 0.035), 0.03, -0.165, 0.07, transom - 0.08, 0.045, bars))
     for (const [y, h] of [
       [0.03, 0.24],
@@ -397,6 +407,16 @@ function boardTub() {
   return fuse(...parts)
 }
 
+// Dark middle of a hedge 3.4 m long, uneven so that no straight edge shows.
+function hedgeCore() {
+  const parts = Array.from({ length: 34 }, (_, k) => {
+    const t = cloud(k * 1.7, 4),
+      q = cloud(k * 2.3, 9)
+    return slab((k - 16.5) * 0.1, 0.12 + 0.1 * q, 0.03 * (t - 0.5), 0.104, 0.5 + 0.12 * t, 0.12 + 0.06 * q, mix(0x181b11, 0x23271a, q))
+  })
+  return fuse(...parts)
+}
+
 // One long hedge in its trough, between two piers. `s` is 1 for the southern
 // row, whose flowers face south, and -1 for the northern.
 function hedgeRow(from: number, to: number, s: number, seed: number) {
@@ -406,9 +426,11 @@ function hedgeRow(from: number, to: number, s: number, seed: number) {
     z = (d: number) => axis + s * d
   relief('bernard-paling', () => paling(3.62, 9), mid, 0.05, z(3.62), long / 3.62, 1, 1, white)
   relief('bernard-trough', () => trough(3.62), mid, 0.05, z(3.84), long / 3.62, 1, 1, white)
+  // The shaded wood inside it.
+  relief('bernard-hedge-core', hedgeCore, mid, 0.44, z(3.74), (long - 0.25) / 3.4, 1, 1, white)
   grow(
     'privet',
-    // Clipped level, and so close that no light comes through.
+    // Clipped level, dark, and so close that hardly any light comes through.
     Array.from({ length: 84 }, (_, k) => ({
       x: mid + ((k + 0.5) / 84 - 0.5) * (long - 0.2) + 0.05 * (roll() - 0.5),
       y: 0.44,
@@ -416,6 +438,7 @@ function hedgeRow(from: number, to: number, s: number, seed: number) {
       size: 0.42 + 0.06 * roll(),
       height: 1.02 * (0.98 + 0.03 * roll()),
       turn: 6.3 * roll(),
+      colour: 0x4e5246,
     })),
   )
   grow(
@@ -473,6 +496,7 @@ export function bernardCourt() {
     group(middle, 0, z, turn, () => {
       relief('bernard-front', front, 0, 0, 0, 1, 1, 1, white)
       relief('bernard-door', doorway, 0, 0, 0, 1, 1, 1, white)
+      relief('gallery-grille', dancersGrille, door - grilleSize.door * wide, transom + 0.05 - grilleSize.foot * tall, 0, wide, tall, 1, white)
       relief('bernard-door-glass', doorGlass, 0, 0, 0, 1, 1, 1, white)
       if (turn) return
       for (const [name, x] of [

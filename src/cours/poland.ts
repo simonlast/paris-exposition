@@ -1439,11 +1439,14 @@ function passages(f: Form) {
           { grain: 'y', round: 0.002, bow: 0 },
         )
       f.worn(0.4, () =>
-        plank(f, span(x - 0.055, x), [floor, floor + 0.2], [to, from], { grain: 'z', round: 0.004 }),
+        plank(f, span(x - 0.055, x + 0.02), [floor, floor + 0.2], [to, from], {
+          grain: 'z',
+          round: 0.004,
+        }),
       )
-      plank(f, span(x - 0.055, x), [floor + 1.1, floor + 1.21], [to, from], { grain: 'z' })
+      plank(f, span(x - 0.055, x + 0.02), [floor + 1.1, floor + 1.21], [to, from], { grain: 'z' })
       f.worn(0.65, () =>
-        plank(f, span(x - 0.08, x), [floor + 1.21, floor + 1.235], [to, from], {
+        plank(f, span(x - 0.08, x + 0.02), [floor + 1.21, floor + 1.235], [to, from], {
           grain: 'z',
           round: 0.006,
         }),

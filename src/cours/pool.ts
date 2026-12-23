@@ -21,14 +21,24 @@ function surface(w: number, d: number, step: number) {
   ]
   return new T.ShapeGeometry(new T.Shape(ring.map(([x, y]) => new T.Vector2(x, y))))
 }
+// A still pool of any outline, at height 0.
+export function stillSheet(outline: (readonly [x: number, z: number])[], looks = {}) {
+  const water = stillWater(1, 1, looks)
+  water.geometry.dispose()
+  water.geometry = new T.ShapeGeometry(
+    new T.Shape(outline.map(([x, z]) => new T.Vector2(x, -z))),
+  ).rotateX(-Math.PI / 2)
+  return water
+}
 // `corner` is the side of a square step cut out of every corner. `sunk` puts the water
 // that far below the rim. The ground has no hole there, so the walls of the basin are
 // found along the line of sight, as if the surface were a window into it. `tiles` lays small
 // blue-green tiles of that size on the floor, seen through a hand of clear water.
+// `open` says that nothing stands in the middle, so that its surroundings are seen from there.
 export function stillWater(
   width: number,
   depth: number,
-  { corner: step = 0, sunk = 0, tiles = 0 } = {},
+  { corner: step = 0, sunk = 0, tiles = 0, open = false } = {},
 ) {
   const material = new T.ShaderMaterial({
     uniforms: {
@@ -80,7 +90,7 @@ export function stillWater(
       // The tiled floor, bent up by the water. Its pixel size is taken whether it is there or not.
       vec2 cell=(at.xz-v.xz/max(v.y,.15)*.12+face.xz*.6)/max(tiles,.01),off=abs(fract(cell)-.5);
       float blur=fwidth(cell.x)+fwidth(cell.y);
-      vec3 water=waterSeen(at,look,face,seen,vec3(.5,.48,.43),vec3(.012,.0125,.0075));
+      vec3 water=waterSeen(at,look,face,seen,vec3(.5,.48,.43),vec3(.08,.086,.056));
       if(tiles>0.){
         float joint=smoothstep(.4-blur,.46+blur,max(off.x,off.y))/(1.+2.*blur);
         vec3 bed=mix(vec3(.05,.078,.082)*(.75+.5*speck(cell)),vec3(.105,.12,.112),joint);
@@ -97,5 +107,6 @@ export function stillWater(
   )
   // By this name poolPictures finds it.
   water.name = 'Still water'
+  water.userData.open = open
   return water
 }

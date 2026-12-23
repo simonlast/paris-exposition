@@ -53,7 +53,7 @@ Plot 37, the smaller of D.I.M.'s two, is closed too: the photographs show 39.
 | 23 avenue | L'Acropole                                    | Photo    | A47195, Maciet 309-20-39, CNAM-XI-26. Second round 22 December         | second round                  |
 | 23 river  | Dentifrices Bi-Oxyne                          | None     |                                                                        | closed                        |
 | 24        | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December             | **done**                      |
-| 25 avenue | Gants Alexandre                               | Photo    | EALP 0 222, Maciet 309-20-39. Herbst 24                                | second round                  |
+| 25 avenue | Gants Alexandre                               | Photo    | EALP 0 222, Maciet 309-20-39. Herbst 24                                | third round                   |
 | 25 river  | L. Charrière-Térechtchenko                    | None     |                                                                        | closed                        |
 | 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Fourth round 23 December                        | **done**                      |
 | 26 river  | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                               | front only                    |

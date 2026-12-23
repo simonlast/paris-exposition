@@ -206,7 +206,7 @@ export const solids: Record<string, Solid[]> = {
     { x: lamps.east.x - plots['10'].x, z: lamps.east.z - plots['10'].z, r: 0.3 },
   ],
   '11': [...octagon(court.half, court.cut), turned(revue, at, 0, 0.75, 6.2, 1.5)],
-  '12': [...octagon(fontaine.half, fontaine.cut), { x: -fontaine.half - 1.1, z: -0.3, w: 0.6, d: 8.4 }],
+  '12': [...octagon(fontaine.half, fontaine.cut), { x: -fontaine.half - 1.15, z: 0, w: 0.75, d: 13.8 }],
   '13': [
     ...octagon(musee.half, musee.cut),
     { x: -musee.half - 0.95, z: 0, w: 0.75, d: 9.4 },

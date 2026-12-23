@@ -17,11 +17,22 @@ export const onPlan = (x: number, z: number) =>
   x > -247 && x < 346 && z + 0.11 * x > -156.5 && z + 0.1 * x < -75
 // What a photograph tells about one tree, by its place on the plan.
 const measured: { x: number; z: number; as: Partial<Planting> }[] = [
-  // Before Monaco (A45403, A46149). Turned so that the drawn panels show between
-  // the two trunks, as they do in the plate. Both stand on its sight lines, the
-  // western one 1.5 m from its circle on the plan. Their crowns start higher too.
-  { x: 117.2, z: -113.6, as: { height: 24, width: 0.62, angle: 5.76, exact: true } },
-  { x: 125.6, z: -114.9, as: { height: 24, width: 0.62, angle: 1.31, exact: true } },
+  // Before Monaco, traced limb by limb. The lines of sight of A45403 and A46149 cross at the
+  // foot of the first, 40 cm from its circle on the plan.
+  {
+    x: 117.2,
+    z: -113.6,
+    as: { x: 117.07, z: -113.5, height: 16.41, width: 1, angle: 0, exact: true, traced: 1 },
+  },
+  {
+    x: 125.6,
+    z: -114.9,
+    as: { x: 125.2, z: -114.9, height: 16.41, width: 1, angle: 0, exact: true, traced: 0 },
+  },
+  // By the parapet behind it. A46149 sees the first one's top 13 m up, and the morning sun
+  // passes over the second on to the white wall.
+  { x: 127.7, z: -97.2, as: { height: 14.6, width: 0.85 } },
+  { x: 135, z: -98, as: { height: 12.4, width: 0.8 } },
   // The three beside the camera of A45403 leave all three paintings clear.
   { x: 117.6, z: -122.1, as: { height: 11, width: 0.5, angle: 1.57 } },
   { x: 124.6, z: -122.9, as: { height: 11, width: 0.65, angle: 5.5 } },
@@ -234,8 +245,19 @@ export function northTrees(): Planting[] {
         z,
         // Low about the ring at the Concorde: the sky shows above them in A47212S.
         // The parapet row is taken to be as low as its neighbours.
-        height: x > 303 && row > 1 ? 11.6 + 2 * r : row === 0 ? 12.8 + 1.4 * r : 16.4 + 3.2 * r,
-        width: 0.9 + 0.14 * wave(i + 3),
+        // The air photograph of 9 October 1925 (D-117_0024) looks along the rows from the west.
+        // Over the trunks of the plan stand round crowns 8 to 9 m wide, some 12 to 13 m high:
+        // the roofs, the walks and the drive lie open between them. East of x 190 the plate is
+        // too dark, and the same rows are taken to run on.
+        height:
+          x > 303 && row > 1
+            ? 11.6 + 2 * r
+            : row === 0
+              ? 12.8 + 1.4 * r
+              : row > 7
+                ? 16.4 + 3.2 * r
+                : 13.4 + 1.7 * r,
+        width: row > 0 && row < 8 ? 0.77 + 0.1 * wave(i + 3) : 0.9 + 0.14 * wave(i + 3),
         angle: 6.283 * wave(i + 7),
         within: row > 0 && row < 7,
         ...known,
