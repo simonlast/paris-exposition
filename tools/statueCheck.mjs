@@ -16,7 +16,8 @@ export const record = new URL('../critique/statues/rounds.json', import.meta.url
 const ornament =
   /^(arcade-fruit|petit-(fruit|band|arch|horn|crest)|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass))/
 // Carving that a wall closes off behind. Seen from the front half only.
-const walls = /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|bernard-|club-|petit-|court-builder$|belgian-((craftsman|hooded|seated)$|front-))/
+const walls =
+  /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|bernard-|club-|petit-|court-builder$|belgian-((craftsman|hooded|seated)$|front-))/
 export const wall = (cast) => walls.test(cast)
 export const fingerprint = (cast) =>
   createHash('sha256')
@@ -57,10 +58,13 @@ export const noParts = (parts) =>
 // "feel free to ship anything that's a step up"). Not for a human figure: since 23 December 2026
 // being better than our own older statue is no longer enough.
 export const gains = (row) =>
-  !!row.instead?.shape &&
-  !row.human &&
-  row.instead.shape !== row.shape &&
-  row.bad < row.instead.bad
+  !!row.instead?.shape && !row.human && row.instead.shape !== row.shape && row.bad < row.instead.bad
+
+// Simon let these six panels in with their faults on 23 December 2026: whole dancers carved from
+// Bernard's plaster, in place of flat, cut-off ones. For these only, and only while the row's
+// `excepted` names the present shape. The check keeps naming them until they pass.
+const excepted = /^bernard-(round-)?(left|middle|right)$/
+export const except = (cast, row, shape) => excepted.test(cast) && !!shape && row?.excepted === shape
 
 // Each fault is one line that says what to do about it.
 export function faults(casts, all, shapeOf, hasSheet) {
@@ -71,6 +75,7 @@ export function faults(casts, all, shapeOf, hasSheet) {
     if (!row || !hasSheet(cast)) found.push(`${cast}: no all-round sheet, ${draw}`)
     else if (row.shape !== shapeOf(cast))
       found.push(`${cast}: the sheet is older than the shape, ${draw}`)
+    else if (except(cast, row, shapeOf(cast))) continue
     else if (row.verdict === 'waiting' && row.before !== row.shape)
       found.push(
         `${cast}: no verdict yet, show its sheet to a fresh critic as critique/statues/README.md says`,
@@ -108,6 +113,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const sheet = (c) => existsSync(new URL(`../critique/statues/${c}.webp`, import.meta.url))
   const found = faults(casts, all, fingerprint, sheet)
   for (const f of found) console.error('✗ ' + f)
+  for (const c of casts)
+    if (except(c, all[c], fingerprint(c)))
+      console.log(`${c}: excepted by Simon, still to mend: ${all[c].worst}`)
   for (const c of Object.keys(all))
     if (!casts.includes(c)) console.log(`${c}: no longer in the scene, its row can go`)
   const failed = casts.filter((c) => all[c]?.verdict === 'fail').length
