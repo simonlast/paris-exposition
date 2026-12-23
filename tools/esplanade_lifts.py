@@ -195,10 +195,42 @@ def workshop(side):
     return calm(p.astype(np.float32), 2)
 
 
+def unlettered(im):
+    """The window without its painted words, which src/signs/taillerie.ts draws on the glass."""
+    k = 240 / 800
+    box = lambda x0, y0, x1, y1: (slice(round((y0 - 7) * k), round((y1 + 7) * k)), slice(round((x0 - 8) * k), round((x1 + 8) * k)))
+    grey = cv2.cvtColor(np.clip(im, 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
+    mask = np.zeros(grey.shape, np.uint8)
+    for b in ((655, 428, 1172, 492), (574, 622, 1228, 678), (570, 982, 766, 1026),
+              (1018, 975, 1272, 1026), (1484, 982, 1700, 1022), (88, 358, 408, 408), (88, 434, 340, 476),
+              (100, 484, 356, 524), (100, 532, 270, 572), (100, 580, 402, 620), (90, 984, 350, 1024)):
+        s = box(*b); part = grey[s]
+        mask[s] |= ((part > np.percentile(part, 35) + 9) * 255).astype(np.uint8)
+    # The tops of three heads, which would stay above the bench.
+    for b in ((212, 975, 350, 1090), (775, 1040, 890, 1090), (1024, 1034, 1140, 1090)):
+        mask[box(*b)] = 255
+    mask = cv2.dilate(mask, np.ones((3, 3), np.uint8))
+    clean = cv2.inpaint(np.clip(im, 0, 255).astype(np.uint8), mask, 4, cv2.INPAINT_TELEA).astype(np.float32)
+    # The filled places take the grain of the rest.
+    rough = np.random.default_rng(7).normal(0, 2.4, grey.shape)[..., None]
+    out = np.where(mask[..., None] > 0, clean + rough, im).astype(np.float32)
+    # Behind the upper lines hangs the blind, whose foot runs level across the window. Every row
+    # goes on evenly from the bare cloth on the left to that on the right.
+    s = box(622, 118, 1184, 446)
+    part = out[s]
+    left, right = out[s[0], s[1].start - 9:s[1].start], out[s[0], s[1].stop:s[1].stop + 40]
+    t = np.linspace(0, 1, part.shape[1])[None, :, None]
+    even = left.mean(1, keepdims=True) * (1 - t) + right.mean(1, keepdims=True) * t
+    grain = right - right.mean(1, keepdims=True)
+    grain = np.concatenate([grain, grain[:, ::-1]] * 4, 1)[:, :part.shape[1]]
+    out[s] = even + grain
+    return out
+
+
 def lettered():
     """The workshop without its cutters: below the lettering the right light, which
     nobody sits behind, carries on across the others."""
-    im = workshop(-1)
+    im = unlettered(workshop(-1))
     H, W = im.shape[:2]
     low, third = round((2.8 - 1.46) * 240), round((1.14 - .6) * 240)
     clean = im[low:, W - third + 8: W - 12]

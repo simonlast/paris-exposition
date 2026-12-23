@@ -90,6 +90,8 @@ export function kiosk(w: number, d: number, h: number, dark: boolean) {
     for (let i = 0; i < 4; i++)
       parts.push(slab((s * w) / 2, counter + 0.2 + i * 0.22, 0, 0.035, 0.03, d - 0.1, edge))
   }
+  // White board across the posts, lettered in src/signs/places.ts.
+  if (dark) parts.push(slab(0, 2.2, d / 2 + 0.02, 2, 0.5, 0.03, 0xe9e6dc))
   const panels = Math.round(w / 0.55)
   for (let i = 0; i <= panels; i++)
     parts.push(
