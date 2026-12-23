@@ -61,18 +61,22 @@ export function tiles(
         cut(i * wide, e),
       ]
       if (b - a < 0.004 && c - d < 0.004) continue
-      f.use(finish, colours[Math.floor(f.random() * colours.length)], f.vary(0.05))
+      const [hex, k] = [colours[Math.floor(f.random() * colours.length)], f.vary(0.05)]
+      f.use(finish, hex, k)
       if (wave) {
         // One piece from side to side: a round roll, a hollow and a low rib. Its foot casts
         // the scalloped shadow that runs along every course.
         const lift = 0.03 + 0.004 * f.random()
         const n = profile.length - 1
-        for (let k = 0; k < n; k++) {
-          const [[t0, h0], [t1, h1]] = [profile[k], profile[k + 1]]
+        for (let m = 0; m < n; m++) {
+          const [[t0, h0], [t1, h1]] = [profile[m], profile[m + 1]]
           const [u0, u1] = [(i + t0) * wide, (i + t1) * wide]
           const [p, q, r, t] = [cut(u0, s), cut(u1, s), cut(u1, e), cut(u0, e)]
           if (q - p < 1e-4 && r - t < 1e-4) continue
+          f.paint(hex, k)
           f.quad(at(p, s, lift + h0), at(q, s, lift + h1), at(r, e, h1 - 0.004), at(t, e, h0 - 0.004))
+          // The front edge lies in the shadow of its own nose.
+          f.paint(hex, 0.62 * k)
           f.quad(at(p, s, -0.005), at(q, s, -0.005), at(q, s, lift + h1), at(p, s, lift + h0))
         }
         if (e < top) {
