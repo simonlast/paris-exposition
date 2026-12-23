@@ -1084,6 +1084,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "a dead grey hall beside bright paving"
+      },
+      "A47154": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "brown fronts and black windows"
       }
     }
   }

@@ -14617,6 +14617,29 @@
      "The horses are waxy, and the far shops are nearly as dark as the near ones"
     ],
     "holds": "The pillars and their caps nearly flush and in one tone, Siegel's brown and rust stripes, the dark fields of the ceiling, the weathered horses and the rough road"
+   },
+   {
+    "release": "release-37",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The fronts sink into dead brown shade, and the windows of Ecker and Lina Mouton are nearly black. In the photograph the stone is pale and the displays can be read",
+     "The carving is outlined in black, like worms and buttons",
+     "Black panels stand on the pillars, where the photograph has soft, low relief",
+     "The paintings under the arch are a blur",
+     "The road is one even noise with a hard shadow edge, and the kerb shows a dripping pattern",
+     "The horses are waxy bronze on a cornice that is far too dark"
+    ],
+    "holds": "The shape of the pillars and their caps, the road's surface, the stripes and case of Siegel"
    }
   ],
   "pictures": [

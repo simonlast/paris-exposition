@@ -245,7 +245,18 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2.5 · beauty 2.5
 4. The panels between the shops look like stuck-on tiles
 5. The horses are waxy, and the far shops are nearly as dark as the near ones
 
-**Next:** The stone is much too dark and brown. The photograph has it pale grey, hardly darker than the road.
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · light 2.5 · beauty 2.5
+
+1. The fronts sink into dead brown shade, and the windows of Ecker and Lina Mouton are nearly black. In the photograph the stone is pale and the displays can be read
+2. The carving is outlined in black, like worms and buttons
+3. Black panels stand on the pillars, where the photograph has soft, low relief
+4. The paintings under the arch are a blur
+5. The road is one even noise with a hard shadow edge, and the kerb shows a dripping pattern
+6. The horses are waxy bronze on a cornice that is far too dark
+
+**Next:** The fronts sink into dead brown shade, and the windows of Ecker and Lina Mouton are nearly black. In the photograph the stone is pale and the displays can be read.
 
 ## CH-Simultane
 
