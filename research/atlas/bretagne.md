@@ -41,6 +41,7 @@ A45440, solved on the bakery and the inn, shows the same porch corner from close
 - The carved stone at the steps shows a man in a round hat who bends forward. `tools/breton_relief.py` lays A45689S and A45690S over each other and works out its shape from the light. It is as soft as the plates.
 - The sign of the inn, a jug in a triangle over AUBERGE and a bowl below, is traced from A48000. ENTREE stands on the wall across the landing.
 - The plate under the loggia begins MA and B in A48000. The rest is cut off or too small, so it is left blank.
+- The roof over the loggia reaches 0.68 m out, about twice as far as the other eaves of this side, and the posts stand half a metre back from the front (estimated in A48000 from the distance between the gutter's end and the wall).
 - A low wire fence stood round the turf in September (A48000), but not in the plate of the report or in July. It is left out.
 - Seen in A45440: rafters under the eaves of the low rooms, and on the low wall a large pot, a bush of white daisies and two small pots.
 - Inferred: the wall where the house steps back beside the door, seen only in the plan; the glazed doors in the porch to the road; the blank east wall in its lower part; five trees of the garden side by eye.
