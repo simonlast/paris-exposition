@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T16:26Z
+seen: 2026-12-23T20:18Z
 ---
 
 # The esplanade from the roof of the Invalides
@@ -20,6 +20,8 @@ The stand by the way in from the south-west gate is a broad upright slab with le
 
 The forecourt in front is laid out from this photograph alone: the drive of small setts between rows of long stones, cobbled ways, gravel beds, ten old barrels a side on white rails, the two heavy guns close together, small guns on white slabs.
 
+The stand with half a dome and the wooden hut beside it, among the trees, are read from the largest print.
+
 Twenty corners give the camera to 0.2 % of the picture.
 
 The road before the houses is smooth, dry asphalt, paler than the streets of the town. Rough stones lie only before the two gates.
@@ -29,6 +31,7 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 - The colours of the forecourt: setts, bronze, discs.
 - The doors, hoods and mouldings on the other sides of theatre and library.
 - The back and the far side of the stand with the half dome. The letters near its top can't be read and are left out.
+- The north end and the closed back of the hut.
 
 ## What still differs
 
@@ -56,3 +59,4 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 - 36: Cages, pierced band, sills and blocks on the south walls, read from a larger print.
 - 37: Judged narrowly behind release 29: one clean beige wall, untextured roofs, dark road. Walls and roofs are new.
 - 39: Won against 29 at last: the forecourt is paved, the fronts are white and the roofs have joints. The older trees were greener.
+- 43: The wooden hut by the trees, and an open mouth under the half dome.

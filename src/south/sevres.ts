@@ -433,10 +433,11 @@ function court() {
         box(
           i * pitch,
           0,
-          s * (back + run / 2),
+          // From under the garden's floor, whose north edge stands 17 cm further in.
+          s * (back + run / 2 - 0.1),
           pitch - 2 * garden.plinth,
           floor - 0.13 * k,
-          run,
+          run + 0.2,
           k % 2 ? 0xebe8e3 : pave,
         )
       }
