@@ -12,7 +12,7 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { decorators } from './south/towerSites.ts'
+import { decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
@@ -165,6 +165,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.3,
     painted: true,
+  },
+  // New white marble under the awning of the French gallery, matt and never rained on (A47113).
+  galleryMarble: {
+    colour: 0xf0ece3,
+    bloom: 0xf6f3ec,
+    hollow: 0xc2b8a6,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.3,
   },
   // Glazed tiles of the Maison de Tous, with the figures in ochre render.
   tousTile: {
@@ -335,18 +344,16 @@ export const toned = new Set<string>([
   'clichy-marble',
   'court-elephant',
   'court-elephant-tusks',
+  'gallery-basket-girl',
 ])
-// Figure, metres right of the axis, metres up and scale. Made by tools/sculpture/frieze.py.
-const FRONT: [string, number, number, number?][] = [
-  ['rock', 0.0, 0.05],
-  ['labourer', -3.127, -0.013],
-  ['craftsman', -2.16, 0.09],
-  ['hooded', -1.8, 0.93],
-  ['leaning', -1.223, 0.049],
-  ['seated', -0.025, 0.042],
-  ['greeting', 1.177, 0.07],
-  ['old-woman', 2.502, 0.153],
-  ['mother', 3.3, 0.153],
+// The front as one carving in five pieces: metres right of the axis and metres up.
+// Made by tools/belgium from A48040S and A48041S.
+const FRONT: [string, number, number][] = [
+  ['front-labourers', -2.734, -0.021],
+  ['front-reclining', -1.211, -0.021],
+  ['front-seated', 0.164, -0.021],
+  ['front-greeting', 1.266, -0.021],
+  ['front-elders', 2.839, -0.021],
 ]
 // Figure, depth behind the front, metres up and scale. The small ones stand in
 // the low openings, where A47136S shows about two robed heads and
@@ -538,6 +545,18 @@ const placed: Site[] = [
     ...rhythm,
     scale: size.poland,
     facing: 91.2,
+  },
+  {
+    // White marble before the wall of the French gallery (A47113, and from her side in
+    // A45594S and A45595S, which place her). Sculptor not known.
+    name: 'French gallery · Girl with a flower basket',
+    cast: 'gallery-basket-girl',
+    stuff: 'galleryMarble',
+    x: line.east.wall - galleryStatues.out,
+    y: galleryStatues.height,
+    z: line.east.start + 14 * pitch + galleryStatues.along,
+    facing: -90,
+    reach: 30,
   },
   ...pondGirls,
   welcome,
@@ -866,7 +885,7 @@ function belgianFrieze(): Site[] {
       reach: side ? 45 : 90,
     }
   }
-  const front = FRONT.map(([cast, across, up, scale]) => ({ ...site(cast, across, up, 0, 0), ...(scale && { scale }) }))
+  const front = FRONT.map(([cast, across, up]) => site(cast, across, up, 0, 0))
   const sides = [-90, 90].flatMap((side) =>
     SIDE.map(([cast, depth, up, scale]) => ({
       ...site(cast, Math.sign(side) * (depth - 7.14), up, 0, side),

@@ -704,5 +704,79 @@
   "supports": [
    "114"
   ]
+ },
+ "pop-00159151": {
+  "type": "photograph",
+  "title": "Pavillon des Postes et Télégraphes, salle publique",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159151",
+  "licence": "Link only",
+  "shows": "The public hall with counter, desks, benches and leaded windows.",
+  "supports": [
+   "89"
+  ]
+ },
+ "pop-00159162": {
+  "type": "photograph",
+  "title": "Roseraie luxembourgeoise",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159162",
+  "licence": "Link only",
+  "shows": "The porch and the tiled wall of the rose garden, with the whole east front of the post office behind.",
+  "supports": [
+   "88",
+   "89"
+  ]
+ },
+ "pop-00159542": {
+  "type": "photograph",
+  "title": "Pavillon des Postes et Télégraphes",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159542",
+  "licence": "Link only",
+  "shows": "The south-east corner with clock tower, shield and telephone cabins.",
+  "supports": [
+   "89"
+  ]
+ },
+ "pop-00159543": {
+  "type": "photograph",
+  "title": "Pavillon des Postes et Télégraphes, façade est",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159543",
+  "licence": "Link only",
+  "shows": "The east front with gabled windows, letter boxes, masts and the name on the roof.",
+  "supports": [
+   "89"
+  ]
+ },
+ "pop-00159544": {
+  "type": "photograph",
+  "title": "Pavillon des Postes et Télégraphes, porte",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159544",
+  "licence": "Link only",
+  "shows": "A door square on, with its ironwork.",
+  "supports": [
+   "89"
+  ]
+ },
+ "pop-00159272": {
+  "type": "photograph",
+  "title": "Roseraie luxembourgeoise",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159272",
+  "licence": "Link only",
+  "shows": "The rose bed and the porch of the rose garden from the west, with the side of the Spanish pavilion behind.",
+  "supports": [
+   "88",
+   "87"
+  ]
  }
 }

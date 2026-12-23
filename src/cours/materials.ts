@@ -167,7 +167,11 @@ const daub = () =>
           const dx = x - i - p - hash(c, r + 500),
             dy = y - j - q - hash(c, r + 600) + lean * dx
           const d = Math.hypot(dx, dy) / size
-          if (d < 1) height = Math.max(height, tall * (1 - d ** 2.4) * (0.6 + 0.4 * hash(c, r + 800)) * (0.85 + 0.5 * dy))
+          if (d < 1)
+            height = Math.max(
+              height,
+              tall * (1 - d ** 2.4) * (0.6 + 0.4 * hash(c, r + 800)) * (0.85 + 0.5 * dy),
+            )
         }
     }
     const swell = noise(a + 1, b + 1, 13, 15, 9),
@@ -189,10 +193,16 @@ const floated = () =>
     const a = u + 0.04 * (noise(u, v, 5, 5, 21) - 0.5),
       b = v + 0.04 * (noise(u, v, 5, 5, 22) - 0.5)
     const swell = noise(a + 1, b + 1, 7, 8, 23) * 0.6 + noise(a + 1, b + 1, 17, 15, 24) * 0.4
-    const edge = (nx: number, ny: number, salt: number) => Math.max(0, 1 - 9 * Math.abs(noise(a + 1, b + 1, nx, ny, salt) - 0.5))
+    const edge = (nx: number, ny: number, salt: number) =>
+      Math.max(0, 1 - 9 * Math.abs(noise(a + 1, b + 1, nx, ny, salt) - 0.5))
     const stroke = edge(9, 23, 25) * noise(u, v, 11, 11, 26)
     const pit = Math.max(0, noise(u, v, 210, 210, 27) - 0.93) * 6
-    const h = 0.7 * (swell - 0.5) + 0.09 * stroke + 0.05 * noise(u, v, 180, 180, 28) + 0.035 * noise(u, v, 61, 97, 29) - 0.2 * pit
+    const h =
+      0.7 * (swell - 0.5) +
+      0.09 * stroke +
+      0.05 * noise(u, v, 180, 180, 28) +
+      0.035 * noise(u, v, 61, 97, 29) -
+      0.2 * pit
     return [0.5 + h, 0.245 + 0.2 * h]
   })
 // Diamond leading, in blue.
@@ -611,6 +621,15 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     forceSinglePass: false,
   })
   lattice.onBeforeCompile = leadedGlass
+  // The bake lets the day through this glass, and it is drawn as bright as that day makes it.
+  const milk = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.95,
+    emissive: 0xfff6e8,
+    emissiveIntensity: 0.3,
+    side: T.DoubleSide,
+  })
+  milk.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
   glass.onBeforeCompile = windowGlass
   // Old window glass, almost clear, faintly rippled.
   const pane = new T.MeshStandardMaterial({
@@ -659,6 +678,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     zinc,
     glass,
     lattice,
+    milk,
     pane,
     leaf,
     cloth,

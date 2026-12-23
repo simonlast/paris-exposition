@@ -13,6 +13,7 @@ import { victorClearing } from './gates/victorPlan.ts'
 import { clearStems, oldTree } from './outer/oldTree.ts'
 import { axis, frames, yard } from './south/courtSites.ts'
 import { court } from './south/gardenSites.ts'
+import { lilies } from './south/sevresSites.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
@@ -81,7 +82,7 @@ import { lamp } from './bridge'
 import { carrousel, carrouselDrum } from './river/carrousel.ts'
 import { ledgeTrees, tramway } from './river/tramway.ts'
 import { arm, middle, toSite } from './vitrail/plan.ts'
-import { mallKerbs } from './ground/layout.ts'
+import { mallKerbs, roadway } from './ground/layout.ts'
 import { avenueLamps } from './south/avenueLamps.ts'
 
 // Trees over the station are dropped at the end. Until then they must still
@@ -91,7 +92,12 @@ const outerClearing = (x: number, z: number) =>
   jouetClearing(x, z) ||
   maubourgClearing(x, z) ||
   victorClearing(x, z) ||
+  // Nothing grew on the place at the Pont des Invalides but the rows of the Cours
+  // (A-144_0024).
+  (x > -300 && x < -244 && z > -150 && z < -92) ||
   onPlan(x, z) ||
+  // Nor on its roadway.
+  (x < -228 && z < -60 && roadway(x, z) < 0.6) ||
   // Estimated trunks do not stand in the boards round the gardens.
   (z < 0 && fenceHit(x, z, 0.45))
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
@@ -367,14 +373,16 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
       const depth = s > 0 ? eastApron.back : northApron.back
       const turn = s > 0 ? southTurn : 406
       if (s > 0) {
-        // The slab stops round the Collectionneur's sunken garden, and round the pool of
+        // The slab stops round the lily garden, the Collectionneur's sunken garden and the pool of
         // the metalworkers' court, whose water lies below the street. The holes are square
         // to the river, so four strips square to each place close its corners.
         const turn = 5.71059 * (Math.PI / 180)
         const slab = (x0: number, x1: number, z0: number, z1: number) =>
           groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
-        let from = depth
-        for (const { x, z, half } of [court, { x: axis, z: frames.yard.z, half: yard.well }]) {
+        // Half a millimetre over the wall, so that rounding opens no crack at its edge.
+        let from = depth - 0.0005
+        const lily = { x: lilies.x, z: lilies.z, half: lilies.hole }
+        for (const { x, z, half } of [lily, court, { x: axis, z: frames.yard.z, half: yard.well }]) {
           const garden = new T.Vector3(x, 0, z).applyMatrix4(placement().invert()),
             cut = half * (Math.cos(turn) + Math.sin(turn))
           slab(-landWest, southTurn, from, garden.z - cut)
@@ -390,6 +398,13 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
             }
           })
         }
+        // The hole for the lily garden is eight-sided, to end under its round kerb.
+        const pond = new T.Vector3(lilies.x, 0, lilies.z).applyMatrix4(placement().invert())
+        group(pond.x, 0, pond.z, 5.71059, () => {
+          groundBox(0, -1.3, 0, 2 * lily.half + 0.8, 1, 2 * lily.half + 0.8, bankTones)
+          for (const b of [45, 135, 225, 315])
+            group(0, 0, 0, b, () => groundBox(0, -1.008, lily.half + 1.6, 6.2, 1, 3.2, bankTones))
+        })
         // Behind the fair the streets of the city take over. The bank must end before
         // the moat of the Invalides (backdrop/invalidesCourt.ts), which is dug into it.
         slab(-landWest, southTurn, from, 542.8)

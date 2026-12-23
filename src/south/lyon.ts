@@ -860,7 +860,8 @@ function stone(seed: number) {
   )
 }
 
-// Clipped hedge on its bare stems, along z.
+// Clipped hedge along z. A45488 shows it leafy to the ground on both sides, with
+// no more than a few stems between the leaves near the foot.
 function quickset(x: number, from: number, to: number, high: number) {
   const n = Math.round((to - from) * 4)
   const plants: Seedling[] = Array.from({ length: n }, (_, i) => {
@@ -875,6 +876,26 @@ function quickset(x: number, from: number, to: number, high: number) {
     }
   })
   grow('quickset', plants)
+  // Side shoots in two ranks, by turns knee high and up to the cut.
+  const m = Math.round((to - from) * 7)
+  grow(
+    'privet',
+    [-1, 1].flatMap((side) =>
+      Array.from({ length: m }, (_, i) => {
+        const q = (k: number) => (Math.sin((i + from + 40 * side) * k) * 9137.31) % 1
+        const share = i % 2 ? 0.86 + 0.06 * q(4.3) : 0.5 + 0.12 * q(4.3)
+        return {
+          x: x + side * (0.17 + 0.04 * q(6.1)),
+          y: -0.03,
+          z: from + ((i + 0.5 + 0.3 * q(2.7)) / m) * (to - from),
+          size: (i % 2 ? 0.52 : 0.42) + 0.1 * q(8.9),
+          height: (high * share) / 0.92,
+          turn: 3.14 * q(9.3),
+          shade: i % 2 ? 0.1 : 0.3,
+        }
+      }),
+    ),
+  )
 }
 export function lyon() {
   group(site.x, 0, site.z, 0, () => {

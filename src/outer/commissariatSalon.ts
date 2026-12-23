@@ -34,16 +34,6 @@ export function commissariatSalon() {
   })
   return f
 }
-// Milky glass, a form of its own because the day shines through it. Its painted swallows
-// (notice 00159576) are left out.
-export function commissariatGlass() {
-  const f = new Form(76)
-  const { x, z } = glass
-  const y = floor + glass.y + 0.03
-  f.use('plaster', 0xd6d2c4)
-  f.quad([-x, y, -z], [x, y, -z], [x, y, z], [-x, y, z])
-  return f
-}
 const flute = 0.137
 function walls(f: Form) {
   inside.forEach((_, i) => {
@@ -563,7 +553,10 @@ function overhead(f: Form) {
     teeth(84, [-x, s * z], [x, s * z])
     teeth(46, [s * x, -z], [s * x, z])
   }
+  // Milky glass. Its painted swallows (notice 00159576) are left out.
+  f.use('milk', 0xd6d2c4)
   const y = glass.y + 0.03
+  f.quad([-glass.x, y, -glass.z], [glass.x, y, -glass.z], [glass.x, y, glass.z], [-glass.x, y, glass.z])
   f.use('metal', 0x3a3733)
   for (let i = 0; i <= 8; i++) f.box(-glass.x + i * glass.pane, y - 0.03, 0, 0.035, 0.05, 2 * glass.z)
   for (let i = 0; i <= 4; i++) f.box(0, y - 0.03, -glass.z + i * glass.pane, 2 * glass.x, 0.05, 0.035)
