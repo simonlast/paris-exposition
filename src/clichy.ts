@@ -630,7 +630,14 @@ function arcade() {
   ]) {
     const lo = g.porch - 0.18,
       hi = g.east + 0.18
-    box((lo + hi) / 2, h - 0.03, (a + b) / 2, hi - lo, 1.01, b - a, plaster)
+    // Beams hang round a ceiling as high as the gallery's. Under them the name over
+    // the door can be read, as in A45590.
+    const rim = 0.36,
+      inner = a === g.north ? b - rim / 2 : a + rim / 2
+    box((lo + hi) / 2, h + 0.2, (a + b) / 2, hi - lo, 0.78, b - a, plaster)
+    box((lo + hi) / 2, h - 0.03, inner, hi - lo, 0.23, rim, plaster)
+    for (const x of [lo + rim / 2, hi - rim / 2])
+      box(x, h - 0.03, (a + b) / 2, rim, 0.23, b - a, plaster)
     box((lo + hi) / 2, h + 0.98, (a + b) / 2, hi - lo + 0.06, 0.03, b - a + 0.06, lip)
     const pier = a === g.north ? g.porches[0] : g.porches[1]
     box(g.porch, 0, pier, 0.346, h, 0.346, plaster)
@@ -638,7 +645,7 @@ function arcade() {
   }
   for (const x of [g.west, g.east]) {
     const west = x === g.west,
-      face = x + (west ? -0.181 : 0.181)
+      face = x + (west ? -0.183 : 0.183)
     const lo = g.porches[0] + 0.18,
       hi = g.porches[1] - 0.18
     box(x, h, (lo + hi) / 2, 0.36, deep, hi - lo, plaster)
@@ -651,7 +658,8 @@ function arcade() {
       const n = Math.round((b - a) / 0.95)
       for (let i = 1; i < n; i++) box(x, g.roof + 0.02, a + ((b - a) * i) / n, 0.42, 0.022, 0.05, lip)
     }
-    box(x, g.roof, middle, 0.36, cap, long, plaster)
+    // One smooth face behind the name, from the beam to the coping.
+    box(x, h, middle, 0.364, deep + cap, long, plaster)
     if (west) lettering('west', face, 3.885, 170.95, 90)
     else lettering('east', face, h, 170.97, -90)
     for (const a of west ? g.piers : g.eastPiers) {
@@ -684,7 +692,7 @@ function arcade() {
       box(at + u, level + 0.06, v + s * 0.075, 0.8, 2.38, 0.035, 0x40383a)
       box(at + u, level + 0.4, v + s * 0.1, 0.6, 1.9, 0.02, 0x4f5358)
     }
-    lettering('door', at + 0.2 * s, level + 2.64, v + s * 0.005, s > 0 ? 0 : 180)
+    lettering('door', at + 0.2 * s, level + 2.55, v + s * 0.005, s > 0 ? 0 : 180)
   }
   // A strip of turf lies level between the flowers and the head of the slope.
   const lawn = beds[0].from - g.edge

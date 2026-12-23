@@ -95,7 +95,7 @@ export function clichySign(face: ClichyFace): () => Sign {
         ...strip(at(-0.012, -0.008, 0.088, 0.135, 62, 298, 26), t),
         ...strip(
           [
-            [0.012, -0.2 * k],
+            [0.012, -0.185 * k],
             [0.012, 0.19 * k],
           ],
           t,
