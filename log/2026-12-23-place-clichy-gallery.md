@@ -9,6 +9,8 @@
 - The rosettes of Lambert's fence were redrawn as white loops that cross. Heaps of beads had read as beige balls from everywhere but the front.
 - La Maîtrise's grass runs in a slant. Two cameras gave the same line, and it explains why the chairs in A45532S stand on paving.
 - Pale roses climb the posts of the tea room, lie over the beams and hang between them.
+- The gilded pillars were brown from top to bottom. In A45499S they are pale gold with fine dark strokes near the top and warm, almost whole ochre at the foot.
+- Pomone's far hedges use the shared `garland` planting, whose far shapes now carry fewer flowers. No plate shows the red edge they had.
 
 ## Did not work
 - Reading the slope of the western walk from A47206S. The horizon is good to 5 pixels of 593, which is 15 cm at the stair. It shows that the walk is level, not by how many centimetres it is not.
@@ -18,3 +20,4 @@
 ## Open
 - The carved post beside the woman with the sword waits for the statues.
 - The trees and shrubs behind her are twiggier and browner in the plate.
+- The narrow west face of the gilded pillars shows a line of bright specks in A45499S, where the sun grazes it. The photograph has that face in full light.

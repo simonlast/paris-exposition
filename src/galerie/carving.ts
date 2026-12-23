@@ -252,7 +252,7 @@ export function chestRing(y: number): [number, number][] {
 // fluted margins, with carved flowers below and above. The one toward the
 // shops is bright red.
 export const niche = { half: 0.37, low: 1.28, high: 3.25, depth: 0.16 }
-export function panel(k: Carver, color = 0xb3ad9b) {
+export function panel(k: Carver, color = 0xc0ab7c) {
   const back = -niche.depth,
     face = back + 0.085
   const { half } = niche
