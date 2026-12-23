@@ -490,7 +490,19 @@ layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · beau
 5. The star in the paving is far crisper than on the plate
 6. A short dipping bench stands where the plate has a long, low, curved kerb
 
-**Next:** The hedges grow too thick over the water. The photograph shows water between dark leaves and tiles.
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 3 · beauty 2.5
+
+1. The paving burns to white under an evenly grey front. In the photograph both are close in tone, in soft light
+2. The light has no shape: hardly a shadow on the hall, no shade on the tower
+3. The flutes read as strips of brick with white joints
+4. The bed is one solid mat of purple leaves
+5. The figures in the medallions are smooth as soap
+6. A bold star lies in the paving. The photograph shows a plain pale disc and a faint ring
+7. The bench has a smeared patch and a brown strip before it
+
+**Next:** The paving burns to white under an evenly grey front. In the photograph both are close in tone, in soft light.
 
 ## A47087S
 

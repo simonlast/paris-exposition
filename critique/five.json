@@ -1066,5 +1066,17 @@
         "first": "weak grey sun on the front"
       }
     }
+  },
+  "release-37": {
+    "photo": {
+      "A47066": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "white paving under a grey front"
+      }
+    }
   }
 }
