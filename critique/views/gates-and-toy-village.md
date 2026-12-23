@@ -355,7 +355,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · be
 | 06 beam overhead | fail | fail | Evenly spaced tufts look pasted on |
 | 07 left wall and fountain | fail | fail | Three stacked discs instead of a mosaic dome |
 
-**Next:** The water is a matt sheet near the rim. In the photograph it lies low and mirrors the white wall.
+**Next:** The mosaic is blurred and the bowl too large. The photograph shows single tiles with crisp gold.
 
 ## A47249S
 
