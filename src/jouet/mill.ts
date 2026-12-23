@@ -48,23 +48,23 @@ function boards(f: Form, l: number, r: number, y0: number, y1: number, z: number
   for (let x = l + step; x < r - 0.02; x += step) f.box(x, y0, z, 0.007, y1 - y0, 0.003)
 }
 function window(f: Form, x: number, y: number, z: number, w: number, h: number) {
-  f.use('plaster', 0x7f9cc4)
-  for (const e of both) f.box(x + e * (w / 2 + 0.04), y - 0.08, z + 0.02, 0.08, h + 0.16, 0.06, 0.006)
-  for (const Y of [y - 0.08, y + h]) f.box(x, Y, z + 0.02, w, 0.08, 0.06, 0.006)
+  f.use('plaster', 0x9db0c0)
+  for (const e of both) f.box(x + e * (w / 2 + 0.03), y - 0.06, z + 0.02, 0.06, h + 0.12, 0.06, 0.006)
+  for (const Y of [y - 0.06, y + h]) f.box(x, Y, z + 0.02, w, 0.06, 0.06, 0.006)
   // Gingham curtain behind the glass, gathered in soft folds: white, half
   // tone and full where the two sets of stripes cross.
-  const cell = 0.034,
+  const cell = 0.024,
     n = 2 * Math.round(w / cell / 2),
     m = 2 * Math.round(h / cell / 2)
   const d = (k: number) =>
-    z + 0.004 + 0.011 * Math.cos((k * cell * 2 * Math.PI) / 0.15 + 0.7 * Math.sin(k * cell * 7 + x))
+    z + 0.004 + 0.018 * Math.cos((k * cell * 2 * Math.PI) / 0.12 + 0.7 * Math.sin(k * cell * 7 + x))
   for (let i = 0; i < n; i++) {
     const a = x - w / 2 + (w * i) / n,
       b = a + w / n
     for (let j = 0; j < m; j++) {
       const c = y + (h * j) / m,
         e = c + h / m
-      f.use('plaster', [0xe4dfcf, 0xb9c1cc, 0x8d9db6][(i % 2) + (j % 2)])
+      f.use('plaster', [0xe4dfcf, 0xc3c5c5, 0x9aa3ae][(i % 2) + (j % 2)])
       f.quad([a, c, d(i)], [b, c, d(i + 1)], [b, e, d(i + 1)], [a, e, d(i)])
     }
   }
@@ -78,12 +78,12 @@ function window(f: Form, x: number, y: number, z: number, w: number, h: number) 
 }
 // Door of blue boards with a curtained light (A47247).
 function door(f: Form, y: number, w = 0.76, h = 2.36) {
-  f.use('plaster', 0x7f9cc4)
+  f.use('plaster', 0x9db0c0)
   for (const e of both) f.box(e * (w / 2 + 0.04), y, 0.03, 0.09, h + 0.08, 0.08, 0.008)
   f.box(0, y + h, 0.03, w + 0.16, 0.09, 0.08, 0.008)
-  f.use('plaster', 0x8fabce)
+  f.use('plaster', 0xa0b4c6)
   f.box(0, y, 0.015, w, h, 0.05)
-  f.use('plaster', 0x6684af)
+  f.use('plaster', 0x7e93a9)
   boards(f, -w / 2, w / 2, y + 0.02, y + 0.95, 0.042, 0.14)
   window(f, 0, y + 1.08, 0.047, w - 0.2, h - 1.21)
   f.use('metal', 0x8c7a4a)
@@ -123,7 +123,7 @@ function house(f: Form) {
     for (const e of both) f.box(e * (half - 0.05), y, -long / 2 - 0.1, 0.1, eave - y, long)
     f.use('plaster', 0xc9c2b0)
     boards(f, -half, half, 1.72, eave, 0.001)
-    f.use('plaster', 0xb3745a)
+    f.use('plaster', 0xb87a5e)
     f.box(0, y, -0.02, 2 * half + 0.03, 1.08, 0.07)
     f.use('plaster', 0x8f4a37)
     boards(f, -half, half, y, y + 1.08, 0.016, 0.16)
@@ -148,9 +148,14 @@ function house(f: Form) {
       f.bar([0, peak + 0.03, 0.4], [e * X, Y + 0.03, 0.4], 0.02, 0.1)
       f.bar([e * X, Y + 0.03, 0.4], [e * X, Y + 0.03, -long], 0.03, 0.1)
     }
-    // Wooden steps between cheeks.
-    f.use('stone', 0xb9ad94)
-    for (let i = 0; i < 4; i++) f.box(0, 0, 0.16 + (3 - i) * 0.3, 2.0, 0.155 * (i + 1), 0.32, 0.01)
+    // Wooden steps as wide as door and windows, each a tread over its riser.
+    for (let i = 0; i < 4; i++) {
+      const [z, top] = [0.16 + (3 - i) * 0.3, 0.155 * (i + 1)]
+      f.use('stone', 0xa39a84)
+      f.box(0, 0, z - 0.02, 3.06, top - 0.03, 0.3)
+      f.use('stone', 0xbdb39c, f.vary(0.05))
+      f.box(0, top - 0.035, z, 3.1, 0.035, 0.34, 0.008)
+    }
   })
 }
 function tower(f: Form) {
@@ -173,7 +178,7 @@ function tower(f: Form) {
   band(7.68, 8.08, 0x7f9a72)
   band(8.08, 9.8, paint.white)
   // Dark dome, a little more than half a ball.
-  f.use('zinc', 0x3c4556)
+  f.use('zinc', 0x3d4250)
   const R = 1.7,
     c = 10.78
   const dome = [[9.6, 1.1]]
@@ -436,7 +441,7 @@ function shop(f: Form) {
     door(f, y, 1.0, 1.98)
     for (const e of both) window(f, e * 1.75, y + 0.8, 0.01, 1.3, 1.15)
     for (const [Y, c] of [
-      [2.86, 0x8fabce],
+      [2.86, 0xa0b4c6],
       [2.76, 0xb8664c],
       [2.66, 0xd8b56a],
     ] as const) {

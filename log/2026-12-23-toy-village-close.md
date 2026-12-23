@@ -9,6 +9,8 @@
 - Asking whose shadow it is. The royal-blue foot of the arch, with its notched edge, was the shadow of the café's slats in A45675S. We had painted it on.
 - Cloth in relief: the brown roll under each roof gathers in slanting puckers, felt lies in four tacked courses that swell a little.
 - Heights through the camera instead of the critic's word: the mill's cap was thought too large. Measured it is 12.5 m high and 3.4 m wide, a little larger than we had it. Its bands moved up 15 cm.
+- Weighing blue against red in four plates before touching a tone. Each plate has its own cast, but all four asked for paler blues than ours, on boards, masts and arches alike.
+- Looking at a second plate for the same thing: A47224S shows the steps of the mill's house across the garden, as wide as the whole gable, which A47247 half hides behind a lamp.
 
 ## Did not work
 

@@ -102,10 +102,10 @@ function roundBed() {
   const moss: Seedling[] = []
   for (let i = 0; i < 28; i++) {
     const side = i % 4,
-      t = 1.06 * (dice(i + 500) - 0.5),
-      o = 0.44 + 0.05 * dice(i + 520)
+      t = 0.54 * (dice(i + 500) - 0.5),
+      o = 0.262 + 0.022 * dice(i + 520)
     const [x, z] = [[t, o], [t, -o], [o, t], [-o, t]][side]
-    moss.push({ x: bed.x + x, y: 0.415, z: bed.z + z, size: 0.24 + 0.14 * dice(i + 540), height: 0.1 + 0.12 * dice(i + 560), turn: i })
+    moss.push({ x: bed.x + x, y: 0.445, z: bed.z + z, size: 0.24 + 0.14 * dice(i + 540), height: 0.1 + 0.12 * dice(i + 560), turn: i })
   }
   grow('sprig', moss)
   soil(moss, 0.12)

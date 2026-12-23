@@ -165,13 +165,13 @@ export function archPapers() {
 
 export function arch(f: Form) {
   // Pale green foot, just proud of the paper.
-  f.use('plaster', 0x95a387)
+  f.use('plaster', 0xb0b89a)
   for (const s of both) {
     f.box(s * 2.725, 0, -step / 2, 1.25, plinth, step + 0.03, 0.006)
     f.box(s * 2.555, 0, -(step + deep) / 2 - 0.01, 1.59, plinth, deep - step + 0.02, 0.006)
     f.use('plaster', paint.blue, 0.9)
     f.box(s * 3.65, 1.78, -0.36, 0.76, 0.03, 0.16, 0.004)
-    f.use('plaster', 0x95a387)
+    f.use('plaster', 0xb0b89a)
     f.box(s * 3.65, 0, -0.36, 0.74, plinth, 0.15, 0.006)
   }
 }

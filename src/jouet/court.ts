@@ -49,8 +49,8 @@ function lamp(f: Form, x: number, z: number) {
       [0.42, 0.35],
     ])
       f.box(0, y, 0, w, 0.085, w, 0.018)
-    mast(0.5, 3.24, 0.29, 0.215, 0x7d90a4)
-    mast(3.36, 4.78, 0.205, 0.165, 0x7d90a4)
+    mast(0.5, 3.24, 0.29, 0.215, 0x8b98a3)
+    mast(3.36, 4.78, 0.205, 0.165, 0x8b98a3)
     mast(4.92, 5.3, 0.15, 0.13, 0x68779a)
     mast(5.3, 5.5, 0.13, 0.0, 0x68779a)
     f.use('plaster', paint.yellow)
@@ -174,7 +174,7 @@ const showcase = () => {
 }
 function pavilion(f: Form) {
   const { left, right, far, near, y } = platform
-  f.use('stone', 0xc0b8a4)
+  f.use('stone', 0xe0d8c4)
   deck(f, rounded(left, right, far, near, 0.25, 3), 0, y)
   deck(f, rounded(left - 0.32, right + 0.18, far - 0.32, near + 0.32, 0.3, 3), 0, y / 2)
   const under = 3.44
@@ -728,6 +728,11 @@ const banks = [
   [-14.4, -4.6, mill.far - 1, mill.far - 0.02],
   [-14.4, -4.6, mill.near + 0.02, mill.near + 1],
 ] as const
+// The turf runs on round the corners to the steps of the house (A47247).
+const corners = [
+  [mill.far - 0.02, mill.z - 1.6],
+  [mill.z + 1.6, mill.near + 0.02],
+] as const
 export function lawnBlades() {
   for (const line of Object.values(lawns)) turfed(line, () => 0.05)
   // Level strips up the slope. Leaning blades would catch the full sun and turn white.
@@ -740,6 +745,20 @@ export function lawnBlades() {
           [r, z],
           [r, z + 0.34],
           [l, z + 0.34],
+        ],
+        () => y,
+        { tile: 0.339 },
+      )
+    }
+  for (const [a, b] of corners)
+    for (let x = -4.94; x < -3.7; x += 0.165) {
+      const y = Math.max(0.02, Math.min(mill.y - 0.03, mill.y * (1 - (x + 4.72)))) + 0.01
+      turfed(
+        [
+          [x, a],
+          [x + 0.34, a],
+          [x + 0.34, b],
+          [x, b],
         ],
         () => y,
         { tile: 0.339 },
@@ -799,6 +818,7 @@ export function court(f: Form) {
   for (const line of Object.values(lawns)) deck(f, line, -0.05, 0.05)
   for (const [l, r, a, b] of banks) {
     const north = b < 0
+    f.use('stone', 0x59643a)
     const p = (x: number, y: number, z: number): XYZ => [x, y, z]
     const [zl, zh] = north ? [a, b] : [b, a]
     if (north) f.quad(p(r, 0, zl), p(l, 0, zl), p(l, mill.y - 0.04, zh), p(r, mill.y - 0.04, zh))
@@ -819,6 +839,30 @@ export function court(f: Form) {
         [l, zl],
         [r, zl],
         [r + 1, zh],
+      ],
+      0.36,
+      0.14,
+    )
+  }
+  for (const [a, b] of corners) {
+    const h = mill.y - 0.04
+    f.use('stone', 0x59643a)
+    f.quad([-4.96, h, a], [-4.96, h, b], [-4.6, h, b], [-4.6, h, a])
+    f.quad([-4.6, h, a], [-4.6, h, b], [-3.6, 0, b], [-3.6, 0, a])
+    // Towards the steps it ends in a low cheek.
+    const [z, s] = a < 0 ? [b, 1] : [a, -1]
+    const cheek: XYZ[] = [
+      [-4.6, 0, z],
+      [-3.6, 0, z],
+      [-4.6, h, z],
+    ]
+    if (s > 0) f.tri(cheek[0], cheek[1], cheek[2])
+    else f.tri(cheek[1], cheek[0], cheek[2])
+    hoops(
+      f,
+      [
+        [-3.6, a < 0 ? a : b],
+        [-3.6, z],
       ],
       0.36,
       0.14,

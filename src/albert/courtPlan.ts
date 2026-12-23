@@ -63,7 +63,7 @@ export const log = { x: 15.7, z: -7.66, radius: 0.44, top: 1.37, ring: 0.8 } as 
 export const benches: { x: number; z: number; bearing: number; pale?: boolean; tag?: boolean }[] = [
   { x: 16.85, z: -18.2, bearing: 0 },
   { x: 11.5, z: -10.6, bearing: 180, tag: true }, // A45449 and A45405 agree on it to 30 cm
-  { x: 13.92, z: -5.92, bearing: 272 }, // A45405
+  { x: 15.2, z: -6.1, bearing: 272 }, // Seen in A45405; the log hides it in A45449
   { x: 14.35, z: 6.4, bearing: 90 },
   { x: -3.2, z: -11.68, bearing: 180, pale: true, tag: true },
   { x: -10.15, z: -15.6, bearing: 270, pale: true },

@@ -79,7 +79,8 @@ Records 00159187 to 00159212 and 00159267 to 00159271 on [pop.culture.gouv.fr](h
 
 ## Settled where photographs disagree
 
-- The oak bench with the oval label stands at x 11.5, z -10.6 on plate XI: A45405 and A45449 agree to 30 cm. Closer in, it hid the blue jar, whose spot is free in A48001S.
+- The oak bench with the oval label stands at x 11.5, z -10.6 on plate XI: A45405 and A45449 agree to 30 cm. Closer in, it hid the blue jar, whose spot is free in A48001S. The bench behind it on the lawn stands at x 15.2, z -6.1: on its ray in A45405 that is where the log hides it in A45449 and where A45446S no longer reaches.
+- The foot of the great vase was drawn half as wide again as it is. A46203S gives 1.46 times the vase over the corner, A48001S 1.40, so 48 cm.
 - The kerbs are open brickwork with a pink coping, and run into the sides of the jars' piers. No kerb passes in front of a pier (A45405, A45446S, A46139S).
 - The jar by the road is blue in A48001S and green in A45446S. The scene takes the middle.
 

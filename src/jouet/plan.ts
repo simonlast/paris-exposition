@@ -85,7 +85,7 @@ export const lamps = [
   [-22.47, -3.8],
   [4.96, 5.23],
   [-1.58, 5.37],
-  [20.08, -3.4],
+  [20.23, -3.19],
 ] as const
 // The columns stand 4.4 m apart across it: both A47186S and A47224S fit only so (tools/toyCase.py).
 export const platform = { left: 4.7, right: 18.75, far: -2.13, near: 3.73, y: 0.29 }
@@ -108,7 +108,8 @@ type Box = readonly [l: number, r: number, far: number, near: number]
 const boxes: readonly Box[] = [
   [8.9, 14.45, -0.78, 2.38],
   [14.3, 14.75, -0.37, 1.97],
-  [mill.left - 4.2, mill.right, mill.far, mill.near],
+  // With the steps and the turf before the house.
+  [mill.left - 4.2, mill.right + 0.9, mill.far, mill.near],
   [-13, -7, -11, -7.3],
   [-13, -7, 9.4, 13],
   // Legs and leaves of the arches.
