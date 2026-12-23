@@ -1019,7 +1019,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           others.delete(other)
           if (others.size <= 12) break
         }
-      others.set(camera, (one = { seen: chooser!.view(0.05), used: 0 }))
+      others.set(camera, (one = { seen: chooser!.view(0.1, true), used: 0 }))
     }
     one.used = frames
     return one.seen
@@ -1314,7 +1314,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       ;(material as T.MeshDepthMaterial).map = null
       // Three reads the layers of the sun's own camera, if it has any.
       // The width of a dot of its map, in metres.
-      const texel = 2 / (sun.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? 2048))
+      const texel =
+        2 / (sun.projectionMatrix.elements[5] * (gl.getParameter(gl.VIEWPORT) as Int32Array)[3])
       regard(group, 'shadow', sun, undefined, texel, sun.layers.mask & ~1 ? sun : eye)
     }
     mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
@@ -1686,9 +1687,13 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   // What the present picture is made of. Shadows are drawn from the backs of things.
   const toPicture = new T.Matrix4()
   const size = new T.Vector2()
-  function pictureOf(eye: T.Camera, faces: boolean) {
+  function pictureOf(eye: T.Camera, faces: boolean, shadow: boolean) {
     const target = renderer.getRenderTarget()
-    if (target) size.set(target.width, target.height)
+    if (shadow) {
+      // A map of the sun may be drawn in parts, each through a window of its own.
+      const [, , wide, high] = gl.getParameter(gl.VIEWPORT) as Int32Array
+      size.set(wide, high)
+    } else if (target) size.set(target.viewport.z, target.viewport.w)
     else renderer.getDrawingBufferSize(size)
     toPicture.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
     return {
@@ -1708,7 +1713,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
       flat: 0.2 * texel,
-      picture: probe?.uncut ? undefined : pictureOf(camera, faces),
+      picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
         by === views!.eye &&
@@ -1939,7 +1944,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   }
   // When the sun's view was last drawn again, and how often in a row.
   let recastAt = 0,
-    recasts = 0
+    recasts = 0,
+    mirroredAt = 0
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
@@ -2012,7 +2018,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       store ??= storeOf(renderer, unit, probe?.room ?? (card ? 768 : 512) * 2 ** 20, !!card)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
-        views ??= { eye: chooser.view(), sun: chooser.view(0.5, true), others: new Map() }
+        views ??= { eye: chooser.view(), sun: chooser.view(1, true), others: new Map() }
       }
       const shapes = new Map<Place, Promise<Packed | undefined>>()
       const alike = new Map<Group['shapes'], Group[]>()
@@ -2076,6 +2082,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     store: () => store,
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
+    /** The same for the sun, whose picture is kept: it is whole once `came` is 0 and `short` false. */
+    sunTold: () => views?.sun.told,
     chooser: () => chooser,
     /** How many draws of a camera are repeated, and how many are made the usual way. */
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
@@ -2083,14 +2091,35 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     recast() {
       const told = views?.sun.told
       if (!told || !(told.came || told.short)) return false
-      // While more is on its way, only now and then. With a full store what comes for one
-      // part of the fair may push out that of another, so it gets ever more seldom.
-      const pause = (store!.waits() ? 120 : 30) * 2 ** Math.min(8, Math.max(0, recasts - 6))
+      // One that was cut short for want of room has holes, so it is drawn again as soon as
+      // there is more. What came late only makes it finer: that waits while more is on its
+      // way. With a full store what comes for one part of the fair may push out that of
+      // another, so there it gets ever more seldom.
+      const often = store!.crowded() ? 2 ** Math.min(8, Math.max(0, recasts - 6)) : 1
+      const pause = told.short ? 3 : (store!.waits() ? 120 : 30) * often
       if (frames - recastAt < pause) return false
-      recasts = frames - recastAt > 4 * pause ? 1 : recasts + 1
+      recasts = frames - recastAt > 4 * pause || !store!.crowded() ? 1 : recasts + 1
       recastAt = frames
       told.came = 0
       told.short = false
+      return true
+    },
+    /**
+     * Whether a mirror should be drawn again, because it was cut short or finer pieces have
+     * come. Asked once a frame. Its picture stays while the eye rests.
+     */
+    mirrorsLate() {
+      let short = false,
+        came = false
+      for (const { seen, used } of views?.others.values() ?? []) {
+        if (frames - used > 200) continue
+        short ||= seen.told.short
+        came ||= seen.told.came > 0
+      }
+      if (!short && !came) return false
+      if (frames - mirroredAt < (short ? 3 : store!.waits() || store!.crowded() ? 120 : 30)) return false
+      mirroredAt = frames
+      for (const { seen } of views!.others.values()) Object.assign(seen.told, { short: false, came: 0 })
       return true
     },
     // Draw the scene with one finish for everything.

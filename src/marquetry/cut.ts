@@ -291,6 +291,12 @@ function areaOf(index: Uint32Array, t: number, p: Float32Array) {
 //
 // A part this many times longer than an error that shows may be left out.
 const apart = 8
+// In a mass of leaves nobody can tell which one went, or that the others grew, as long as
+// each stays about as small as a dot. The error is this share of how wide a leaf is by its
+// surface, and of how far it grew. Checked against whole plants with 64 samples a dot:
+// about as far off as four samples a dot are by themselves.
+const leaf = 0.55,
+  grown = 0.25
 // How far off a part is once it has grown. A leaf may grow a little unseen, but the end
 // of a long bar goes far. Where half of all leaves go, the others grow by the root of
 // two, which is taken for the same error.
@@ -402,7 +408,8 @@ function lost(all: Bits, less: Uint32Array, p: Float32Array, grow: boolean, mass
     const now = left.get(bit) ?? 0
     whole += bit.area
     if (grow && swells(bit, now)) {
-      if (!massed) wider = Math.max(wider, growth(long(bit), Math.sqrt(bit.area / now)))
+      const by = Math.sqrt(bit.area / now)
+      wider = Math.max(wider, massed ? grown * long(bit) * (by - 1) : growth(long(bit), by))
       continue
     }
     if (now < 0.25 * bit.area || (now < 0.6 * bit.area && bit.from.length <= few)) sum += bit.area - now
@@ -439,7 +446,7 @@ function thin(
   let left = index.length,
     error = 0
   const gone = new Set<Bit>(),
-    grown = new Map<Bit, number>()
+    larger = new Map<Bit, number>()
   // Eight at a time, of which every other one goes.
   for (let i = 0; i + 1 < loose.length && left > goal; i += 8) {
     const some = loose.slice(i, i + 8)
@@ -447,7 +454,8 @@ function thin(
     // Leaves should not wait for the stem they stand on. It can go in a later step.
     // Of anything but leaves each part counts, like a letter of a sign. One that
     // goes leaves a hole of its own size.
-    const hole = massed ? most / apart : Math.sqrt(Math.max(...some.map(({ area }) => area)))
+    const wide = Math.sqrt(Math.max(...some.map(({ area }) => area)))
+    const hole = massed ? leaf * wide : wide
     if (left < 0.75 * index.length && hole > 1.5 * error) break
     some.sort((a, b) => a.from[0] - b.from[0])
     const all = some.reduce((sum, bit) => sum + bit.area, 0)
@@ -458,18 +466,18 @@ function thin(
     // One that would grow out of proportion shows.
     if (by > 2) continue
     for (const bit of some)
-      if (stay.includes(bit)) grown.set(bit, by)
+      if (stay.includes(bit)) larger.set(bit, by)
       else {
         gone.add(bit)
         left -= 3 * bit.from.length
       }
-    error = Math.max(error, hole, massed ? 0 : growth(most, by))
+    error = Math.max(error, massed ? hole * by : Math.max(hole, growth(most, by)))
     if (error >= worst) return
   }
   if (!gone.size) return
   for (const bit of bits.values()) {
     if (gone.has(bit)) continue
-    const by = grown.get(bit)
+    const by = larger.get(bit)
     const middle = bit.lo.map((n, k) => (n + bit.hi[k]) / 2)
     const made = new Map<number, number>(),
       places = new Map<number, number>()
@@ -619,7 +627,7 @@ export function clusters(
         const [bent, rest] = parted(
           bits,
           whole,
-          (bit) => !bit.stays && bit.from.length > 2 && bit.from.length <= 32,
+          (bit) => !bit.stays && bit.from.length > 2 && bit.from.length <= (massed ? 256 : 32),
         )
         if (bent.index.length > 0.4 * whole.length) {
           const out: number[] = []
@@ -737,23 +745,6 @@ export function loose(position: Float32Array, index: Uint32Array, most = 12) {
   let bits = 0
   for (const n of size) if (n <= most) bits += n
   return (3 * bits) / index.length
-}
-
-/** Whether a shape is a mass of leaves: small loose parts that face every way, unlike tiles or boards. */
-export function leafy(position: Float32Array, index: Uint32Array) {
-  if (loose(position, index, 24) <= 0.6) return false
-  const ways = new Set<number>()
-  const at = (v: number, k: number) => position[3 * v + k]
-  for (let i = 0; i < index.length && ways.size <= 60; i += 3) {
-    const [a, b, c] = index.subarray(i, i + 3)
-    const [u, v] = [b, c].map((o) => [0, 1, 2].map((k) => at(o, k) - at(a, k)))
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
-    const long = Math.hypot(...n)
-    if (!long) continue
-    const [x, y, z] = n.map((m) => Math.round((8 * m) / long) + 8)
-    ways.add(x + 17 * (y + 17 * z))
-  }
-  return ways.size > 60
 }
 
 const stack: number[] = []

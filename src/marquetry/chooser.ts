@@ -436,6 +436,9 @@ type Known = { shape: Shape; piece: number; step: number; chunks: number; many: 
 export function chooserOf(card: Card, store: Store, first = 24e6) {
   const { device } = card
   const { limits } = device
+  // The most pieces and corners that one choice can hold on this card.
+  const mostSeen = 1 << (32 - own - 1),
+    mostCorners = Math.floor(limits.maxStorageBufferBindingSize / 4)
   const known = new Map<Shape, Known>()
   const byStep: Known[] = []
   const copies = growing(device, 16),
@@ -706,8 +709,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       },
       ready() {
         const [a, b] = [
-          Math.min(1 << (32 - own - 1), slotsWide * Math.ceil(lists.need[0] / slotsWide)),
-          Math.min(Math.floor(limits.maxStorageBufferBindingSize / 4), Math.ceil(lists.need[1])),
+          Math.min(mostSeen, slotsWide * Math.ceil(lists.need[0] / slotsWide)),
+          Math.min(mostCorners, Math.ceil(lists.need[1])),
         ]
         if (a > lists.seen) {
           const old = [seen, slots]
@@ -923,7 +926,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
-          if (got[1] > lists.seen || got[3] > lists.corners) told.short = true
+          // Drawing it again helps only as long as there can be more room.
+          if (
+            (got[1] > lists.seen && lists.seen < mostSeen) ||
+            (got[3] > lists.corners && lists.corners < mostCorners)
+          )
+            told.short = true
           Object.assign(told, {
             frame: at,
             chunks: got[0],

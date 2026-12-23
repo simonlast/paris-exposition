@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { clusters, leafy, loose, ofTheirOwn, ready as cutter } from './cut.ts'
+import { clusters, loose, ofTheirOwn, ready as cutter } from './cut.ts'
 import { writePieces } from './file.ts'
 import type { Layout } from './sheet.ts'
 
@@ -15,6 +15,12 @@ export type Job = {
   count: number
   numbers: Numbers[]
   scale: number
+  /**
+   * Whether it is a mass of leaves, in which nobody misses one if the others grow. Only who
+   * makes a shape can know, and says so in `userData.massed`: curved roofs of loose tiles
+   * look the same to a rule, and get holes.
+   */
+  massed?: boolean
   /** How the numbers of a vertex lie together on the card. */
   layout: Layout
 }
@@ -45,6 +51,7 @@ export function jobOf(
     from,
     count,
     scale,
+    massed: g.userData.massed,
     numbers: Object.entries(g.attributes)
       .filter(([, a]) => !(a instanceof T.InstancedBufferAttribute))
       .map(([name, a]) => ({
@@ -73,6 +80,7 @@ export async function cutShape({
   count,
   numbers,
   scale,
+  massed,
   layout,
 }: Job): Promise<Packed | undefined> {
   await ready
@@ -108,11 +116,10 @@ export async function cutShape({
       shades.push(shade[a.name] ?? 0)
     }
   }
-  const leaves = leafy(position, index)
-  const shape = clusters(position, index, extra, weights, shades, mayThin, leaves)
+  const shape = clusters(position, index, extra, weights, shades, mayThin, massed)
   // In a mass of leaves one that is a little off is hard to find. At one dot instead of
   // half a dot it is still about as close to the whole plant as four samples a dot allow.
-  if (leaves) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
+  if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
   const own = ofTheirOwn(shape)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))

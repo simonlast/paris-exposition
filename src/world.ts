@@ -382,11 +382,13 @@ export async function world(
     water.material.uniforms.clock.value = seconds
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
+    // Shapes that were on their way when a mirror was drawn.
+    const late = !!joined?.mirrorsLate()
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)
     advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))
-    if (moved || relit) {
+    if (moved || relit || late) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
@@ -400,7 +402,7 @@ export async function world(
       water.material.uniforms.indirect.value = false
       previous.copy(projection)
     }
-    if (moved || relit || unsharp) {
+    if (moved || relit || unsharp || late) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
       const update = {

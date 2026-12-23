@@ -100,6 +100,7 @@ await p.evaluate(async () => {
           job.from,
           job.count,
           job.scale,
+          job.massed,
           job.layout,
           job.numbers.map((n) => [n.name, n.size, n.most, n.half]),
         ]),

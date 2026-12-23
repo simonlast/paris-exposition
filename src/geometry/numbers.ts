@@ -28,6 +28,7 @@ export function unlaced(g: T.BufferGeometry) {
   if (lists.every(([, a]) => a instanceof T.BufferAttribute)) return g
   const own = new T.BufferGeometry()
   own.name = g.name
+  own.userData = g.userData
   own.index = g.index
   own.boundingBox = g.boundingBox
   own.boundingSphere = g.boundingSphere

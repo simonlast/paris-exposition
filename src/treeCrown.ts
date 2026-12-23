@@ -843,6 +843,7 @@ export function plantCrowns(
         if (!shown.length) continue
         const mesh = new T.InstancedMesh(shell(g), m, shown.length)
         mesh.geometry.setAttribute('habit', new T.InstancedBufferAttribute(new Float32Array(shown.map((site) => site.habit)), 1))
+        mesh.geometry.userData.massed = g !== limbs.get(airy ? 0.25 * 0.055 : 0.055)
         mesh.customDepthMaterial = crownDepth
         shown.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
         mesh.layers.disableAll()

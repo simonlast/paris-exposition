@@ -2022,6 +2022,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     const g = new T.BufferGeometry(),
       whole = shape(kind, form, level)
     g.boundingSphere = whole.boundingSphere
+    g.userData.massed = true
     for (const [k, a] of Object.entries(whole.attributes)) g.setAttribute(k, a)
     g.setIndex(whole.index)
     const mesh = new T.InstancedMesh(g, material, size)
