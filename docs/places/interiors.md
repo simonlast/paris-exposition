@@ -68,6 +68,7 @@ That a room was open to the public is inferred for most of them, from its use as
 | 120d | Clog-maker's house | Shoe shop, orthopaedic shop | None | Doors shut, dark or curtained behind the glass. The porch can be entered |
 | 120b | Bazaar of the village | Shop | None | Door shut. The three things its photograph shows in a window stand before darkness |
 | 120n | Fishmonger's kiosk | Shop | None | Door shut, dark behind the glass, as in A47987S |
+| 120g | Weaver's house of the village | Dining room | Notice 00159195 and the furnished plan | Open through the porch and a passage. Hearth, bow window, table, chairs and lamp as in the photograph. The workshop is shut |
 | 120h | Bourgeois house of the village | Hall | Notice 00159197 and the furnished plan | Open through the porch. Table, gallery, lamp, sideboard and bay as in the photograph. The stair is shut |
 | 120e | Maison de Tous | Tea room, stair, shop on the river side | Only through the glass of A47987S and A47995, and the open door of A47106S | Closed. Armchairs, tables and curtains stand behind the windows and the bar behind the open leaves, as in the plates. The porch steps can be climbed |
 | 114 | Commissariat général | Grand salon; offices | Salon: notices 00159176, 00159574 to 00159576. Offices: none | Walk in through the middle door. The salon is furnished as in the photographs, without Gaulet's painting. Offices shut |

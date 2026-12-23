@@ -90,6 +90,9 @@ import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
 import { bourgeois } from '../albert/bourgeois.ts'
 import { bourgeoisGarden } from '../albert/bourgeoisGarden.ts'
 import { bourgeoisInside } from '../albert/bourgeoisHall.ts'
+import { riverGarden } from '../albert/riverGarden.ts'
+import { tisserand } from '../albert/tisserand.ts'
+import { tisserandInside } from '../albert/tisserandHall.ts'
 import { bazar } from '../albert/bazar.ts'
 import { bazarGarden } from '../albert/bazarGarden.ts'
 import { sabotier } from '../albert/sabotier.ts'
@@ -314,6 +317,8 @@ export const coursForms = {
   Bazar: () => bazar(),
   Bourgeois: () => bourgeois(),
   'Bourgeois inside': () => bourgeoisInside(),
+  Tisserand: () => tisserand(),
+  'Tisserand inside': () => tisserandInside(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Club: () => club(),
@@ -592,7 +597,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Sabotier(), sabotierGarden)
   within(outerFrames.Bazar(), bazarGarden)
   add('Bourgeois inside', outerFrames.Bourgeois())
+  add('Tisserand inside', outerFrames.Tisserand())
   within(outerFrames.Bourgeois(), bourgeoisGarden)
+  within(outerFrames.Bourgeois(), riverGarden)
   add('Tous inside', outerFrames.Tous())
   within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)
