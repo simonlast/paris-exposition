@@ -82,7 +82,7 @@ function basin(f: Form) {
       f.quad(p(a[i + 1], y0), p(b[i + 1], y0), p(b[i], y0), p(a[i], y0))
     }
   }
-  band(bed.kerb - 0.11, bed.kerb, -0.02, 0.125, 0x8d877d)
+  band(bed.kerb - 0.11, bed.kerb, -0.02, 0.125, 0xa39b90)
   band(bed.rim, bed.rim + 0.13, rimTop - 0.085, rimTop, pink)
   // Earth behind the tiles, and the floor under a hand of water.
   f.use('stone', 0x2f2a22)

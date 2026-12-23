@@ -2,7 +2,7 @@
 // bay, from the same traced pieces the relief is built from.
 //   node tools/galerieChart.mjs
 import { spawnSync } from 'node:child_process'
-import { bay, blade, field, pieces, tie, trellis } from '../src/galerie/scrolls.ts'
+import { bay, blade, field, gilding, pieces, rows, tie, trellis, veins } from '../src/galerie/scrolls.ts'
 import { atlas } from '../src/galerie/atlas.ts'
 
 const over = 2,
@@ -89,7 +89,8 @@ for (const p of pieces()) {
     const cu = p.u + (p.du * p.length) / 2,
       cy = y0 + (p.dy * p.length) / 2,
       r = p.length / 2 + p.width
-    const step = 0.027 + 0.004 * noise(p.seed)
+    const count = rows(p),
+      { hollow, vein } = gilding(p)
     patch(main, cu, cy, r, r, true, (u, y) => {
       const a = (u - p.u) * p.du + (y - y0) * p.dy,
         b = -(u - p.u) * p.dy + (y - y0) * p.du,
@@ -100,21 +101,7 @@ for (const p of pieces()) {
       const w = 0.5 * p.width * blade(t),
         s = b / w
       if (Math.abs(s) > 1) return null
-      // Two sets of crossing veins make the net, a rib and a rim hold it.
-      const net = (x) => {
-        const f = x - Math.floor(x)
-        return Math.abs(f - 0.5) * 2
-      }
-      const vein = Math.max(
-        net((a + Math.abs(b) * 1.1) / step),
-        net((a - Math.abs(b) * 1.1) / step + 0.5),
-      )
-      const line = Math.max(
-        ease(0.62, 0.86, vein),
-        ease(0.15, 0.06, Math.abs(s)),
-        ease(0.7, 0.82, Math.abs(s)),
-        ease(0.93, 0.97, t),
-      )
+      const line = veins(s, t, count)
       const h =
         p.seat +
         p.rise *
@@ -122,16 +109,8 @@ for (const p of pieces()) {
           Math.sqrt(1 - 0.8 * s * s) +
         0.0042 * line +
         0.0002 * noise(p.seed)
-      // No two leaves are gilded alike: olive, copper and clean gold side by
-      // side, a few of them bright, each dark at the root and round its edge.
-      const lot = noise(p.seed + 5)
-      const cast = lot < 0.34 ? [0.62, 0.6, 0.4] : lot < 0.62 ? [0.74, 0.55, 0.42] : gilt
-      const light =
-        p.gain * (0.34 + 0.66 * noise(p.seed + 9) ** 1.5 + (noise(p.seed + 17) > 0.9 ? 0.25 : 0))
       const seated = ease(-0.05, 0.4, t) * ease(1, 0.9, Math.abs(s)) * 0.75 + 0.25
-      const body = mix(mix(cast, shade, 0.62 - 0.3 * clamp(p.gain - 1)), red, clamp(p.red * 1.15))
-      const veined = mix(body, mix(cast, pale, 0.3 + 0.4 * noise(p.seed)), line * (0.85 - 0.1 * p.red))
-      return [h, veined.map((v) => Math.min(0.9, v * light * seated))]
+      return [h, mix(hollow, vein, line).map((v) => v * seated)]
     })
   } else if (p.kind === 'bead') {
     const r = Math.max(p.length, p.width)
@@ -208,6 +187,15 @@ patch(sq, side / 2, side / 2, side / 2, side / 2, false, (u, y) => {
   const on = r < 0.4 ? ease(0.75, 0.3, f) : 0
   return [0.004 + 0.008 * on, mix(mix(gilt, shade, 0.55), pale, on)]
 })
+// One leaf for the solid ones, coloured by their vertices. Its slopes are as
+// steep as on a leaf 6 cm wide.
+{
+  const [, , lw, lh] = atlas.leaf.map((v) => v * over)
+  patch(atlas.leaf, lw / 2 / over, lh / 2 / over, lw / 2 / over, lh / 2 / over, false, (u, y) => {
+    const line = veins((u * over * 2) / lw - 1, (y * over) / lh, 5)
+    return [0.01 * line, mix([0.17, 0.13, 0.09], [1, 1, 1], line)]
+  })
+}
 // White grounds: flat, and fluted along the length of a petal.
 const flat = atlas.plain.map((v) => v * over)
 for (let j = -12; j < flat[3] + 12; j++)

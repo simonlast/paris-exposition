@@ -16,6 +16,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from dumas_roses import chintz, printed
+
 root = Path(__file__).resolve().parents[2]
 S = 2048
 H = 1536
@@ -151,50 +153,19 @@ def check(n=640):
 place('check', check(), 0, 0, 8)
 
 # ---- The flowered print -------------------------------------------------------------
-# One repeat is 130 x 161 pixels of the plate, or 0.32 x 0.40 m. Its outlines are
-# traced from the flat gown by dumas_trace.py, at eight tones from the ground up.
-trace = json.loads((Path(__file__).with_name('dumas_trace.json')).read_text())
-W0, H0 = trace['size']
-
-
-def drawn(polygons, w, h, k=3):
-    """Outlines of the trace as a wrapped mask, holes left open."""
-    m = np.zeros((h * k, w * k), np.uint8)
-    s = np.float32([w / W0, h / H0]) * k
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            layer = [np.int32((np.float32(p) + (dx * W0, dy * H0)) * s * 16) for p in polygons]
-            each = np.zeros_like(m)
-            cv2.fillPoly(each, layer, 255, cv2.LINE_AA, 4)
-            m = np.maximum(m, each)
-    return small(m, w, h).astype(np.float32) / 255
-
-
-def floral(ground, halo, leaf, flower, w=560, h=694):
-    """Print the tones one over another, foliage and flowers each in their own inks."""
-    soft = lambda a, s: cv2.GaussianBlur(np.pad(a, 24, mode='wrap'), (0, 0), s)[24:-24, 24:-24]
-    bloom = np.clip(soft(drawn(trace['flowers'], w, h), 5) * 1.5 - 0.1, 0, 1)[..., None]
-    masks = [drawn(t, w, h) for t in trace['tones']]
-    im = np.ones((h, w, 3), np.float32) * rgb(*ground)
-    # Leaves washed in about every motif, darker than the ground on pale cloth.
-    if halo:
-        near = soft(masks[1], 3.4) + 0.07 * noise(h, w, 2.4, wrap=True)
-        im += (rgb(*halo) - im) * np.clip((near - 0.3) * 9, 0, 1)[..., None] * 0.55
-        im += (rgb(*halo) * 0.72 - im) * np.clip((near - 0.52) * 9, 0, 1)[..., None] * 0.7
-    steps = np.linspace(0, len(leaf) - 1, len(masks))
-    between = lambda inks, t: tuple(np.interp(t, range(len(inks)), c) for c in zip(*inks))
-    for m, t in zip(masks, steps):
-        a, b = between(leaf, t), between(flower, t)
-        ink = rgb(*a) * (1 - bloom) + rgb(*b) * bloom
-        im += (ink - im) * soft(m, 0.45)[..., None]
-    im *= (1 + 0.035 * noise(h, w, 1.3, wrap=True) + 0.02 * noise(h, w, 12, wrap=True))[..., None]
-    return weave(im)
-
-
-# Aubergine ground with pale flowers; the same on cream; and on a greyed sage.
-place('night', floral((44, 36, 41), None, [(52, 48, 48), (66, 68, 58), (88, 94, 74), (116, 120, 94), (150, 148, 118), (186, 178, 148)], [(62, 44, 50), (98, 64, 68), (136, 92, 88), (174, 130, 116), (204, 172, 150), (228, 212, 190)]), 672, 0, 8)
-place('cream', floral((226, 217, 196), (132, 133, 110), [(84, 87, 70), (66, 70, 56), (76, 81, 62), (100, 105, 81), (140, 141, 112), (172, 168, 138)], [(150, 112, 108), (138, 92, 92), (158, 108, 102), (184, 140, 126), (208, 176, 158), (228, 210, 190)]), 1264, 0, 8)
-place('sage', floral((146, 139, 118), (98, 99, 80), [(76, 78, 62), (66, 68, 54), (72, 76, 59), (88, 91, 70), (108, 108, 85), (136, 131, 108)], [(112, 86, 80), (100, 70, 68), (122, 86, 79), (148, 114, 101), (172, 146, 128), (196, 178, 156)]), 0, 712, 8)
+# Drawn once in numbered inks (dumas_roses.py) and printed in three colourings:
+# aubergine, cream and a greyed sage. Ground, four leaf tones, five bloom tones.
+sheet = chintz()
+colourings = {
+    'night': ([(44, 36, 41), (76, 80, 62), (112, 114, 86), (146, 144, 112), (186, 178, 146), (72, 46, 50), (126, 84, 80), (170, 126, 112), (206, 174, 154), (232, 216, 196)], 672, 0),
+    'cream': ([(234, 226, 206), (66, 74, 53), (94, 102, 74), (134, 138, 106), (172, 170, 136), (92, 54, 54), (144, 92, 84), (186, 138, 122), (218, 184, 164), (240, 224, 206)], 1264, 0),
+    'sage': ([(204, 197, 173), (60, 67, 49), (86, 93, 68), (122, 126, 96), (158, 156, 124), (84, 50, 50), (132, 86, 78), (174, 130, 114), (206, 174, 154), (232, 218, 200)], 0, 712),
+}
+for name, (inks, x, y) in colourings.items():
+    im = printed(sheet, inks, 560, 694)
+    # Ink sinks into the cloth a little unevenly.
+    im *= (1 + 0.03 * noise(694, 560, 1.3, wrap=True) + 0.02 * noise(694, 560, 12, wrap=True))[..., None]
+    place(name, weave(im), x, y, 8)
 
 # ---- A small dappled print, on the stand by the river side ---------------------------
 n = 320
@@ -260,14 +231,22 @@ place('card', im * (1 + 0.012 * noise(h, w, 1.2))[..., None], 948, 1040)
 # ---- Small things ----------------------------------------------------------------------
 # Beaten metal strip of the letters: each blow turns a facet to or from the sky.
 w, h = 1000, 24
-t = np.zeros(w, np.float32)
+t = np.zeros((h, w), np.float32)
 x = 0
 while x < w:
-    d = int(rng.uniform(9, 26))
-    t[x : x + d] = rng.choice([0.3, 0.42, 0.7, 0.9, 1.0])
+    d = int(rng.uniform(8, 24))
+    # A blow rarely falls square across the strip, or covers all of it.
+    near, far = rng.uniform(-1.5, 1.5, 2)
+    tone, rest = rng.choice([0.05, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0], size=2)
+    edge = h * rng.uniform(0.3, 1.4)
+    for k in range(h):
+        a = int(x + near + (far - near) * k / h)
+        t[k, max(0, a) : max(0, a + d + 4)] = tone if k < edge else rest
     x += d
-t = cv2.GaussianBlur(t[None], (0, 0), 2.4)[0]
-im = rgb(238, 229, 206) * (0.34 + 0.6 * t)[None, :, None] * (1 + 0.05 * noise(h, w, 2.2))[..., None]
+t = cv2.GaussianBlur(t, (0, 0), 3, sigmaY=2.5)
+# Blotches of tarnish break the bands up.
+t = np.clip(0.4 * t + 0.42 + 0.15 * noise(h, w, 4, 3) + 0.08 * noise(h, w, 1.6), 0.05, 1)
+im = rgb(222, 222, 212) * (0.4 + 0.56 * t)[..., None] * (1 + 0.05 * noise(h, w, 3))[..., None]
 place('strip', im, 600, 1480)
 
 im = rgb(148, 132, 110) * (1 + 0.05 * noise(60, 400, 40, 0.8) + 0.02 * noise(60, 400, 3, 0.5))[..., None]

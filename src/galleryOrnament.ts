@@ -6,7 +6,8 @@ import { carving } from './carving.ts'
 type Opening = typeof import('./portals.json').south & { reach?: number }
 // A45530 and A47154 show paired concave courses around a square pier.
 // Continue the arc around each corner, with a hard return and a stepped lip.
-function capital() {
+// The lower course projects by the given share of the upper one.
+function capital(lower: number) {
   const positions: number[] = [],
     indices: number[] = []
   function point(x: number, y: number, z: number) {
@@ -32,8 +33,8 @@ function capital() {
     }
     // radius, central elevation and rise towards the corner
     const outline = [
-      [0.935, -0.555, 0.19],
-      [0.935, -0.262, 0.218],
+      [lower, -0.555, 0.19],
+      [lower, -0.262, 0.218],
       [1, -0.262, 0.218],
       [1, 0, 0.24],
     ]
@@ -115,7 +116,9 @@ function turret() {
   setSmoothNormals(g)
   return g
 }
-export const cap = capital(),
+// On the shafts between the shops the lower course stands some 2 cm proud.
+export const cap = capital(0.935),
+  pierCap = capital(0.968),
   crest = turret()
 // A45530 x1510–1660. Four cuts separate wide faces in the return
 // beside the carved jamb. Keep each arris just inside the plinth.
@@ -143,9 +146,10 @@ export const delzaReturn = foldedReturn()
 // The middle span has two curved sections on each shoulder. Keep the corner
 // between them sharp and use the same points for cornice, carving and lights.
 // Heights refer to the middle of the upper moulding. See research/central-crown.md.
-function centralProfile(edge: number, half: number, crown: number, d: number) {
+// A47154 puts the west row's moulding 26 cm lower where it meets the pier.
+function centralProfile(edge: number, half: number, crown: number, foot: number, d: number) {
   const point = (x: number, y: number) => new T.Vector2(x, y + d)
-  const root = point(-edge, 6.635),
+  const root = point(-edge, foot),
     turn = point(1.23 - half, 8.325),
     tip = point(-crown, 10.305)
   // A quadratic's midpoint drops by half the drop of its control point.
@@ -166,7 +170,7 @@ function centralProfile(edge: number, half: number, crown: number, d: number) {
 }
 
 export function arcProfile({ center, half, high, crown, reach }: Opening, d: number) {
-  if (center === 0) return centralProfile(half + (reach ?? 2.67), half, crown, d)
+  if (center === 0) return centralProfile(half + (reach ?? 2.67), half, crown, reach ? 6.7 : 6.375, d)
   const edge = half + 3.08
   // Rol 751 west face. Projected shoulder rises from the return, then
   // bends sharply up towards the lip above the flat part of the soffit.
@@ -231,6 +235,9 @@ function slopes(grid: T.PlaneGeometry) {
   return field
 }
 const castSlopes = slopes(pattern)
+// Three points of the grid to each 3 cm, so the leaves are round and shade
+// each other. The first reduced level is every third point.
+const fine = 3
 
 // Every row uses the same abscissas. Intersect the curved moulding once
 // per column and keep the vertex order of the original indexed grid.
@@ -245,12 +252,14 @@ export function archRelief(
   const g = new T.PlaneGeometry(
       1,
       1,
-      centralCheek ? 117 : cheek || half > 5 ? 80 : 64,
-      centralCheek ? 96 : cheek ? 84 : 60,
+      fine * (centralCheek ? 117 : cheek || half > 5 ? 80 : 64),
+      fine * (centralCheek ? 96 : cheek ? 84 : 60),
     ),
     p = g.attributes.position
+  g.userData.step = fine
   const shoulder = half > 5 && (j === 1 || j === 5)
   const slopes = cheek || shoulder ? new Float32Array(2 * p.count) : undefined
+  const lean = new Float32Array(2 * p.count)
   const N = pattern.parameters.widthSegments
   // As on the gallery panels, the fold shader and its target read color.x.
   const tint = new T.BufferAttribute(new Uint8Array(p.count), 1, true)
@@ -277,12 +286,12 @@ export function archRelief(
       // Keep the lower repeats on a constant pitch. Only the final rows
       // stretch up to follow the curved rim. Each 2.34 m cheek covers 39/16 tiles.
       const t = p.getY(i) + 0.5
-      const row = t * g.parameters.heightSegments
+      const row = (t * g.parameters.heightSegments) / fine
       let y = centralCheek
         ? bottom +
-          Math.min(row, 68) * (periodY / 36) +
-          (Math.max(0, row - 68) * (top - bottom - (68 * periodY) / 36)) /
-            (g.parameters.heightSegments - 68)
+          Math.min(row, 60) * (periodY / 36) +
+          (Math.max(0, row - 60) * (top - bottom - (60 * periodY) / 36)) /
+            (g.parameters.heightSegments / fine - 60)
         : bottom + (top - bottom) * t
       if (centralCheek) {
         // Both grids use 60 rows above the spring at the joint. The lower
@@ -312,6 +321,12 @@ export function archRelief(
         Math.min(y - high, half - Math.abs(x)),
       )
       const carved = T.MathUtils.smoothstep(reach, 0.17, 0.2)
+      // A47154. The margin rolls over into the opening and takes half shade.
+      const roll = 0.75 * T.MathUtils.smoothstep(0.17 - reach, 0, 0.09)
+      const beside = Math.abs(x) - half >= reach
+      const slant = beside ? 1 : rise / Math.hypot(1, rise)
+      lean[2 * i] = -Math.sign(x) * roll * (reach > 0 && Math.abs(x) > flat ? slant : 0)
+      lean[2 * i + 1] = -roll * (beside ? 0 : Math.abs(x) > flat ? 1 / Math.hypot(1, rise) : 1)
       const mask = Math.min(
         1,
         16 * (top - y),
@@ -364,7 +379,52 @@ export function archRelief(
       }
     }
   }
+  const { normal } = g.attributes
+  for (let i = 0; i < p.count; i++) {
+    const [a, b] = [lean[2 * i], lean[2 * i + 1]]
+    if (!a && !b) continue
+    const s = 1 / Math.hypot(1, a, b)
+    normal.setXYZ(i, a * s, b * s, s)
+  }
+  facing(g, 1)
+  facing(g, fine)
   return g
+}
+
+// Seen from afar only every few points of the steep carving are drawn, and a corner's
+// normal can then turn away from its own triangle and go black. Bend those few back.
+function facing(g: T.PlaneGeometry, step: number) {
+  const { widthSegments: w, heightSegments: h } = g.parameters
+  const { position: p, normal } = g.attributes
+  const rising = g.index!.getX(2) === w + 2
+  const [a, b, c, n] = [0, 1, 2, 3].map(() => new T.Vector3())
+  const corner = (...at: [number, number, number]) => {
+    a.fromBufferAttribute(p, at[0])
+    b.fromBufferAttribute(p, at[1]).sub(a)
+    c.fromBufferAttribute(p, at[2]).sub(a)
+    b.cross(c).normalize()
+    for (const i of at) {
+      const off = 0.04 - n.fromBufferAttribute(normal, i).dot(b)
+      if (off <= 0) continue
+      n.addScaledVector(b, off + 0.02).normalize()
+      normal.setXYZ(i, n.x, n.y, n.z)
+    }
+  }
+  // Bending a normal towards one triangle can turn it from the next, so go round again.
+  for (let round = 0; round < 4; round++)
+    for (let y = 0; y < h; y += step)
+      for (let x = 0; x < w; x += step) {
+        const i = y * (w + 1) + x,
+          right = i + Math.min(step, w - x),
+          under = Math.min(step, h - y) * (w + 1)
+        if (rising) {
+          corner(i, i + under, right + under)
+          corner(i, right + under, right)
+        } else {
+          corner(i, i + under, right)
+          corner(i + under, right + under, right)
+        }
+      }
 }
 
 // The hood in A45530 has a curved return, a square lower lip and a
@@ -372,9 +432,9 @@ export function archRelief(
 // Close the mounting side of the curved shell.
 function fixture() {
   const lower = 7.275,
-    start = 0.478,
-    reach = 0.25,
-    rise = 0.383,
+    start = 0.41,
+    reach = 0.26,
+    rise = 0.36,
     y = lower + 0.117
   // Keep the measured lip and crown. Both A45530 and A47154
   // show a tall, shallow return, with the bulb just below it.
@@ -390,10 +450,10 @@ function fixture() {
   const outer = [...arc(0), new T.Vector2(start + reach, lower)]
   const inner = [...arc(0.028), new T.Vector2(start + reach - 0.028, lower)]
   const shell = new T.ExtrudeGeometry(new T.Shape([...outer, ...inner.slice().reverse()]), {
-    depth: 0.222,
+    depth: 0.215,
     bevelEnabled: false,
   })
-  shell.translate(0, 0, -0.111)
+  shell.translate(0, 0, -0.1075)
   // Close the outer cheek only. The bulb remains accessible from below.
   const cheek = new T.ExtrudeGeometry(new T.Shape([...inner, new T.Vector2(start, lower)]), {
     depth: 1,
@@ -411,13 +471,13 @@ export function pierLamp(
   socket: T.BufferGeometry,
   bead: T.BufferGeometry,
   i: number,
-  neck: number,
 ) {
-  const lowered = neck * 0.52
+  const x = i * 0.855,
+    lowered = 0.16
   // A short return under the visor catches light in both plates.
-  put(returnBlock, stucco, 0xe1d9c9, i * 0.788, 7.229 - lowered, 0.49, 0.14, 0.208, 0.084)
-  put(hood, stucco, 0xf1e7d3, i * 0.754, -lowered, 0, 1, 1, 1, 0, 0, -Math.PI / 2)
-  put(hoodCheek, stucco, 0xd7cfc3, i * 0.855, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
-  put(socket, bronze, 0x282626, i * 0.803, 7.445 - lowered, 0.666, 0.009, 0.334, 0.009)
-  put(bead, stone, 0xbab09f, i * 0.803, 7.253 - lowered, 0.666, 0.038, 0.038, 0.038)
+  put(returnBlock, stucco, 0xe1d9c9, x, 7.035, 0.43, 0.2, 0.19, 0.06)
+  put(hood, stucco, 0xf1e7d3, x, -lowered, 0, 1, 1, 1, 0, 0, -Math.PI / 2)
+  put(hoodCheek, stucco, 0xd7cfc3, i * 0.944, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
+  put(socket, bronze, 0x282626, x, 7.312, 0.575, 0.009, 0.35, 0.009)
+  put(bead, stone, 0xbab09f, x, 7.13, 0.575, 0.055, 0.055, 0.055)
 }

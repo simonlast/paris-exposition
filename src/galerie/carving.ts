@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { atlas, chart, spot, type Tile } from './atlas.ts'
-import { bay, blade, field, pieces, tie } from './scrolls.ts'
+import { bay, blade, field, gilding, pieces, tie } from './scrolls.ts'
 import { dice } from '../southKit.ts'
 
 // Local axes throughout: u south along the front, y up from the gallery floor,
@@ -14,6 +14,9 @@ export class Carver {
   t: number[] = []
   c: number[] = []
   i: number[] = []
+  // How far each vertex takes its slope from the chart instead of its own shape.
+  s: number[] = []
+  slope = 1
   private open = 0
   get size() {
     return this.p.length / 3
@@ -24,6 +27,7 @@ export class Carver {
     tint.setHex(color)
     this.c.push(Math.min(1, tint.r * gain), Math.min(1, tint.g * gain), Math.min(1, tint.b * gain))
     this.n.push(...(normal ?? [0, 0, 0]))
+    this.s.push(this.slope)
     return this.size - 1
   }
   face(...ids: number[]) {
@@ -83,6 +87,7 @@ export class Carver {
         for (let q = 0; q < 3; q++) c.push(Math.min(1, c[v * 3 + q] * tone))
         b.fromArray(n, v * 3).lerp(flat, share).normalize()
         n.push(b.x, b.y, b.z)
+        this.s.push(this.s[v])
         return this.size - 1
       })
       this.face(...fresh)
@@ -93,6 +98,7 @@ export class Carver {
     n.splice(open * 3, gone * 3)
     c.splice(open * 3, gone * 3)
     t.splice(open * 2, gone * 2)
+    this.s.splice(open, gone)
     for (let k = start; k < i.length; k++) i[k] -= gone
     this.open = this.size
   }
@@ -128,7 +134,7 @@ export class Carver {
     g.name = name
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3))
     g.setAttribute('normal', new T.BufferAttribute(new Int8Array(this.pad(this.n, 127)), 4, true))
-    g.setAttribute('color', new T.BufferAttribute(new Uint8Array(this.pad(this.c, 255)), 4, true))
+    g.setAttribute('color', new T.BufferAttribute(new Uint8Array(this.pad(this.c, 255).map((v, i) => (i % 4 === 3 ? this.s[i >> 2] * 255 : v))), 4, true))
     g.setAttribute('uv', new T.Float32BufferAttribute(this.t, 2))
     g.setIndex(this.i)
     return g
@@ -157,20 +163,9 @@ export function drawn(k: Carver, from: number, to: number) {
     u = v
   }
 }
-// The same drawing raised off its trellis. Every normal faces out, since the
-// slope map already shades each bead and leaf.
-export function raised(k: Carver, from: number, to: number) {
+// Bare trellis behind the carving. Tiles start on a stud and a rod.
+export function lattice(k: Carver, from: number, to: number) {
   const n: P = [0, 0, 1]
-  // Pieces that hang below the drawing take their colour from the vertices.
-  let loose = false
-  // Each piece keeps its own tone, darker where it is seated.
-  let tone = weathered,
-    index = 0
-  const at = (u: number, y: number, d: number) =>
-    loose
-      ? k.vertex([u, y, d], spot('petal', 0.5, 0.75), 0xb8a478, 1, n)
-      : k.vertex([u, y, d], chart(u, y), tone, 1, n)
-  // Bare trellis behind. Tiles start on a stud and a rod.
   const { low, high } = field,
     w = (bay / 72) * 9,
     h = 0.0665 * 15
@@ -183,17 +178,33 @@ export function raised(k: Carver, from: number, to: number) {
         k.vertex([x, v, 0], spot('strip', (x - u) / w, (v - y) / h), trellis, 1, n)
       k.face(q(a, y), q(b, y), q(b, top), q(a, top))
     }
+}
+// The same drawing raised off its trellis, each bead and leaf in the round.
+// `far` keeps every piece and gives it fewer facets.
+export function raised(k: Carver, from: number, to: number, far = false) {
+  k.smooth()
+  k.slope = 0
+  // Pieces that hang below the drawing take their colour from the vertices.
+  let loose = false
+  // Each piece keeps its own tone, darker where it is seated.
+  let tone = weathered,
+    index = 0
+  const at = (u: number, y: number, d: number) =>
+    loose
+      ? k.vertex([u, y, d], spot('petal', 0.5, 0.75), 0xb8a478)
+      : k.vertex([u, y, d], chart(u, y), tone)
   const { level } = tie
   k.face(at(from, tie.low, level), at(to, tie.low, level), at(to, tie.high, level), at(from, tie.high, level))
-  const dark: P[] = [[0, 1, 0], [0, -1, 0]]
   for (const [j, y] of [tie.high, tie.low].entries()) {
     const uv = chart(0.6 * bay, (tie.low + tie.high) / 2)
-    const e = (u: number, d: number) => k.vertex([u, y, d], uv, weathered, 1, dark[j])
+    const e = (u: number, d: number) => k.vertex([u, y, d], uv, weathered)
     if (j) k.face(e(from, 0), e(to, 0), e(to, level), e(from, level))
     else k.face(e(from, level), e(to, level), e(to, 0), e(from, 0))
   }
+  k.smooth()
   let last: number[] | undefined,
-    before = 0
+    before = 0,
+    skip = false
   const all = pieces()
   for (const shift of [-bay, 0, bay])
     for (const p of all) {
@@ -204,30 +215,52 @@ export function raised(k: Carver, from: number, to: number) {
         last = undefined
         continue
       }
-      loose = p.kind !== 'stem' && Math.min(p.y, p.y + (p.kind === 'leaf' ? p.dy * p.length : -p.width)) < field.low + 0.01
+      loose = p.kind === 'bead' && Math.min(p.y, p.y + -p.width) < field.low + 0.01
       if (p.kind === 'stem') {
         const e = (s: number, d: number) => at(u - p.dy * s * p.width, p.y + p.du * s * p.width, d)
-        const row = [e(-1, p.rise * 0.5), e(-0.4, p.rise), e(0.4, p.rise), e(1, p.rise * 0.5)]
+        // From afar every second ring of a stem will do.
+        skip = far && !!last && p.length > before && !skip
+        if (skip) continue
+        const row = far ? [e(-1, p.rise * 0.4), e(0, p.rise), e(1, p.rise * 0.4)] : [e(-1, p.rise * 0.5), e(-0.4, p.rise), e(0.4, p.rise), e(1, p.rise * 0.5)]
         if (last && p.length > before)
-          for (let j = 0; j < 3; j++) k.face(last[j], row[j], row[j + 1], last[j + 1])
+          for (let j = 0; j < row.length - 1; j++) k.face(last[j], row[j], row[j + 1], last[j + 1])
         last = row
         before = p.length
       } else if (p.kind === 'bead') {
         const top = at(u, p.y, p.seat + p.rise)
-        const ring = [0, 1, 2, 3, 4, 5].map((j) => {
-          const a = (j * Math.PI) / 3,
+        const sides = far ? 4 : 6
+        const ring = Array.from({ length: sides }, (_, j) => {
+          const a = (j * 2 * Math.PI) / sides,
             c = Math.cos(a) * p.length,
             s = Math.sin(a) * p.width
           return at(u + p.du * c - p.dy * s, p.y + p.dy * c + p.du * s, p.seat + p.rise * 0.25)
         })
-        for (let j = 0; j < 6; j++) k.face(top, ring[j], ring[(j + 1) % 6])
+        for (let j = 0; j < sides; j++) k.face(top, ring[j], ring[(j + 1) % sides])
       } else {
+        const gold = new T.Color().setRGB(...(gilding(p).vein as [number, number, number]))
         const e = (t: number, s: number, d: number) => {
           const x = t * p.length,
             v = s * 0.5 * p.width * blade(Math.min(t, 0.985))
-          return at(u + p.du * x - p.dy * v, p.y + p.dy * x + p.du * v, p.seat + p.rise * d)
+          k.slope = 1
+          const id = k.vertex(
+            [u + p.du * x - p.dy * v, p.y + p.dy * x + p.du * v, p.seat + p.rise * d],
+            spot('leaf', 0.5 + s / 2, t),
+            gold.getHex(),
+            // Dark where it is seated under the beads.
+            0.3 + 0.7 * T.MathUtils.smoothstep(t, -0.05, 0.4),
+          )
+          k.slope = 0
+          return id
         }
-        const spine = [e(0, 0, 0.5), e(0.5, 0, 1), e(1, 0, 0.5)]
+        if (far) {
+          const [root, back, tip] = [e(0, 0, 0.5), e(0.5, 0, 1), e(1, 0, 0.75)]
+          for (const side of [-1, 1]) {
+            const edge = e(0.55, side, 0.4)
+            for (const [a, b] of [[root, edge], [edge, tip]]) side < 0 ? k.face(a, b, back) : k.face(b, a, back)
+          }
+          continue
+        }
+        const spine = [e(0, 0, 0.5), e(0.5, 0, 1), e(1, 0, 0.75)]
         const right = [e(0, -1, 0.2), e(0.5, -1, 0.45), e(0.86, -1, 0.35)]
         const left = [e(0, 1, 0.2), e(0.5, 1, 0.45), e(0.86, 1, 0.35)]
         for (let j = 0; j < 2; j++) {
@@ -238,6 +271,8 @@ export function raised(k: Carver, from: number, to: number) {
         k.face(spine[1], spine[2], left[2])
       }
     }
+  k.smooth()
+  k.slope = 1
 }
 
 // The chest is half an octagon under the spray, wider at its lip.
@@ -252,7 +287,7 @@ export function chestRing(y: number): [number, number][] {
 // fluted margins, with carved flowers below and above. The one toward the
 // shops is bright red.
 export const niche = { half: 0.37, low: 1.28, high: 3.25, depth: 0.16 }
-export function panel(k: Carver, color = 0xc0ab7c) {
+export function panel(k: Carver, color = 0xc1b088) {
   const back = -niche.depth,
     face = back + 0.085
   const { half } = niche

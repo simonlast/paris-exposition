@@ -2,6 +2,11 @@
 // from walking distance, for the critics and judges. See critique/README.md.
 //
 //   node tools/closeups.mjs <folder> <id> … [--shard=0/3] [--scans=<folder>]
+//   node tools/closeups.mjs <folder> <id> … --around
+//
+// With --around it looks at the same things from other places: beyond the frame of the
+// photograph, from the left, the right and behind, and close up. The six pictures come
+// as one sheet, <folder>/<id>-around.jpg. It needs no details, and prints each place.
 //
 // critique/details.json holds the details of each photograph: a name, what to check, and
 // a box as left, top, right and bottom in fractions of the picture. "walk" adds a view
@@ -31,6 +36,7 @@ if (!folder || !ids.length) {
 const [shard, shards] = option('shard', '0/1').split('/').map(Number)
 const scans = option('scans', '/mnt/project-files/kahn-full')
 const details = JSON.parse(readFileSync(join(root, 'critique/details.json'), 'utf8'))
+const around = args.includes('--around')
 const long = 1000
 const rad = Math.PI / 180
 const slug = (text) =>
@@ -45,8 +51,8 @@ const jobs = ids
   .map((id) => {
     const view = comparisonViews.find((m) => m.id === id)
     if (!view) throw new Error(`${id} is not a comparison`)
-    if (!details[id]) throw new Error(`${id} has no details in critique/details.json`)
-    return { id, view, details: details[id] }
+    if (!around && !details[id]) throw new Error(`${id} has no details in critique/details.json`)
+    return { id, view, details: details[id] ?? [] }
   })
 
 const server = await createServer({
@@ -143,7 +149,57 @@ const stand = (p, from, distance, turn) => {
     }
 }
 
+// The same things from elsewhere, so that nothing is right in the photograph alone.
+const lookAround = async (id, view) => {
+  const out = join(folder, id + '-around')
+  mkdirSync(out, { recursive: true })
+  const whole = await draw(view, 900, join(out, '1-photograph.jpg'))
+  const points = new Float32Array(new Uint8Array(Buffer.from(whole.points, 'base64')).buffer)
+  // What the photograph is about: things above the ground near its middle, at their
+  // middle distance.
+  const near = []
+  for (let v = 0.25; v < 0.75; v += 0.02)
+    for (let u = 0.25; u < 0.75; u += 0.02) {
+      const [x, y, z] = points.subarray(
+        3 * (Math.floor(v * whole.h) * whole.w + Math.floor(u * whole.w)),
+      )
+      if (Number.isFinite(x) && y > whole.ground + 0.4)
+        near.push({ x, y, z, away: Math.hypot(x - view.x, z - view.z), ground: whole.ground })
+    }
+  const half = Math.tan((view.fov * rad) / 2)
+  const wide = { ...view, fov: (2 * Math.atan(1.7 * half)) / rad, shift: (view.shift ?? 0) / 1.7 }
+  await draw({ ...wide, flat: true }, 900, join(out, '2-beyond-the-frame.jpg'))
+  const list = ['1-photograph', '2-beyond-the-frame']
+  if (!near.length) console.log(`${id}: nothing above the ground in the middle to walk round`)
+  else {
+    const hit = near.sort((a, b) => a.away - b.away)[near.length >> 1]
+    // Low enough to be looked at from standing height.
+    hit.y = Math.min(hit.y, hit.ground + 5)
+    const far = Math.min(hit.away, 30)
+    for (const [name, distance, turn] of [
+      ['3-from-the-left', far, -60],
+      ['4-from-the-right', far, 60],
+      ['5-from-behind', far, 180],
+      ['6-close-up', Math.max(1.5, far / 4), 20],
+    ]) {
+      const spot = stand(hit, view, distance, turn)
+      if (!spot) {
+        console.log(`${id} ${name}: nowhere to stand`)
+        continue
+      }
+      await draw(spot, 900, join(out, name + '.jpg'))
+      list.push(name)
+      console.log(id, name, [spot.x, spot.z, spot.yaw].map((v) => v.toFixed(1)).join(' '))
+    }
+  }
+  execFileSync('python3', [join(root, 'tools/closeups.py'), 'sheet', out, ...list])
+}
+
 for (const { id, view, details } of jobs) {
+  if (around) {
+    await lookAround(id, view)
+    continue
+  }
   const out = join(folder, id),
     parts = join(out, 'parts')
   // An older set may hold details that have since been renamed.

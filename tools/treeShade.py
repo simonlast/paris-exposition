@@ -12,7 +12,7 @@ def standing(x, z):
     shade is left on the ground where no tree stands."""
     if 104 < x < 170 and abs(z + 0.1 * x - 89.5) < 8.6:
         return False
-    return not (-455 < z < -205 and abs(x) < 20)
+    return not (-343 < z < -205 and abs(x) < 20)
 
 
 def tree_shade(size, corner, cell, trees, sun, k=4):
