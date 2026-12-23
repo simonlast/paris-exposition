@@ -234,8 +234,10 @@ function within(x: number, z: number, y: number) {
 // Whether a visitor put down here could walk away. A spot shut in between walls
 // or tables is open ground too, but a trap. Outward ways are tried first, so in
 // the open this takes a few dozen looks.
-export function leads(x: number, z: number, far = 25) {
-  const cell = 0.25
+// Strides of 25 cm can miss a slot between two houses, so a no is asked again in short ones.
+export const leads = (x: number, z: number, far = 25) =>
+  leaves(x, z, far, 0.25) || leaves(x, z, far, 0.1)
+function leaves(x: number, z: number, far: number, cell: number) {
   const start: Spot = { x, z }
   const seen = new Set([0])
   const next = [{ i: 0, j: 0, at: start }]
