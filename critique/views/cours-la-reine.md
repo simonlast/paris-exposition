@@ -309,7 +309,28 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beau
 | 04 clipped trees in boxes | fail | fail | Identical balls on dowels |
 | 05 paving and setts | fail | fail | Blank asphalt, no rails |
 
-**Next:** The statue lacks a finished face, fingers and feet, and her dress is too regular.
+**release 40, round 2 critic: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3.5 · planting 3 · light 2 · beauty 2.5
+
+1. The road is blank grey asphalt. The photograph has coarse setts crossed by curving tram rails, over a fifth of the picture
+2. The statue stares from ringed, bulging eyes, with a slab for a nose. The photograph has a small, calm head with the eyes in the shadow of the brow
+3. Her gown is one waxy skin with streaks. The photograph has a lit leg against a deep, dark fold and a thin, free hem
+4. The relief on the block is loose, puffy pods on a blank ground. The photograph has shallow, angular carving that fills the whole corner
+5. Behind her stands an open tree in tiers with bare stems. The photograph has a closed, dark wall of leaves down to the block
+6. The kerb lies too far back, so the pavement is much too shallow
+7. The clipped trees are matching balls on straight dowels in pale boxes. The photograph's heads are ragged, their stems thin and crooked and the boxes dark
+8. The shaded face of the block is mottled like a noise map, and its foot bows
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Figure | fail | fail | A doll's staring eyes and slab nose |
+| Block with its relief and lettering | fail | fail | Puffy pods on a blank ground |
+| Climber behind | fail | fail | An open tree with sky and a building showing through |
+| Clipped trees in boxes | fail | fail | Matching balls on dowels |
+| Paving and setts | fail | fail | Blank asphalt for setts and rails |
+
+**Next:** The road is blank asphalt. The photograph has coarse setts crossed by curving tram rails.
 
 ## GARVEST-1925
 

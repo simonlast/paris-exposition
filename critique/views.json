@@ -4551,7 +4551,7 @@
  "CNAM-II-23": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "The dense, dark climber with pale flowers behind the figure is missing; the scene has open sky, one floating sprig and two bare towers. In the photograph the leaves reach the figure's forearms and half hide the one tower at the right.",
+  "next": "The road is blank grey asphalt. The photograph has coarse setts crossed by curving tram rails, over a fifth of the picture",
   "simon": [],
   "verdicts": [
    {
@@ -4617,6 +4617,63 @@
       "real": false,
       "true": false,
       "worst": "Blank asphalt, no rails"
+     }
+    ]
+   },
+   {
+    "release": "release-40",
+    "by": "round 2 critic",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3.5,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The road is blank grey asphalt. The photograph has coarse setts crossed by curving tram rails, over a fifth of the picture",
+     "The statue stares from ringed, bulging eyes, with a slab for a nose. The photograph has a small, calm head with the eyes in the shadow of the brow",
+     "Her gown is one waxy skin with streaks. The photograph has a lit leg against a deep, dark fold and a thin, free hem",
+     "The relief on the block is loose, puffy pods on a blank ground. The photograph has shallow, angular carving that fills the whole corner",
+     "Behind her stands an open tree in tiers with bare stems. The photograph has a closed, dark wall of leaves down to the block",
+     "The kerb lies too far back, so the pavement is much too shallow",
+     "The clipped trees are matching balls on straight dowels in pale boxes. The photograph's heads are ragged, their stems thin and crooked and the boxes dark",
+     "The shaded face of the block is mottled like a noise map, and its foot bows"
+    ],
+    "holds": "The figure at the right size and height between the two piers, on her stepped block, with a clipped tree at either side",
+    "close": [
+     {
+      "name": "Figure",
+      "real": false,
+      "true": false,
+      "worst": "A doll's staring eyes and slab nose"
+     },
+     {
+      "name": "Block with its relief and lettering",
+      "real": false,
+      "true": false,
+      "worst": "Puffy pods on a blank ground"
+     },
+     {
+      "name": "Climber behind",
+      "real": false,
+      "true": false,
+      "worst": "An open tree with sky and a building showing through"
+     },
+     {
+      "name": "Clipped trees in boxes",
+      "real": false,
+      "true": false,
+      "worst": "Matching balls on dowels"
+     },
+     {
+      "name": "Paving and setts",
+      "real": false,
+      "true": false,
+      "worst": "Blank asphalt for setts and rails"
      }
     ]
    }
