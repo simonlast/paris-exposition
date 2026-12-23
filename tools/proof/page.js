@@ -8,7 +8,8 @@ import { atRest, lightness, mean, median, patches } from './measure.js'
 
 const canvas = document.querySelector('#view')
 const query = new URLSearchParams(location.search)
-const gl = () => canvas.getContext('webgl2')
+// Asking a WebGPU canvas for WebGL makes three.js report an error that is none.
+const gl = () => (window.renderProbe.over ? null : canvas.getContext('webgl2'))
 const next = () => new Promise((done) => setTimeout(done))
 
 // A version may hand its frame over in the promises that follow its call. They run

@@ -7,6 +7,7 @@
 //   node tools/proof.mjs load --old=... --new=... [--minutes=30] [--gpu]
 //   node tools/proof.mjs cost --old=... --new=... [--only=garden,air] [--seconds=60] [--gpu]
 //   node tools/proof.mjs twins --old=... --new=... [--bench] [--photos=A45540S,751] [--gpu]
+//   node tools/proof.mjs profile --old=... --new=... [--bench --only=cours] [--gpu]   our own code
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
@@ -47,11 +48,13 @@ const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 if (
-  !['speed', 'looks', 'scale', 'load', 'cost', 'twins'].includes(mode) ||
+  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile'].includes(mode) ||
   !option('old') ||
   !option('new')
 ) {
-  console.error('node tools/proof.mjs speed|looks|scale|load|cost|twins --old=<commit> --new=<commit>')
+  console.error(
+    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile --old=<commit> --new=<commit>',
+  )
   process.exit(1)
 }
 const gpu = args.includes('--gpu')
@@ -821,6 +824,100 @@ async function scale() {
     }
 }
 
+// Which functions of our own code take the time of a frame, once a place has everything.
+async function profile() {
+  const at = await servers('speed')
+  report.profile = {}
+  const text = []
+  for (const side of [sides.old, sides.new]) {
+    const browser = await launch()
+    try {
+      const { page } = await open(browser, at[side.side].base, side)
+      const session = await page.context().newCDPSession(page)
+      await session.send('Profiler.enable')
+      await session.send('Profiler.setSamplingInterval', { interval: 200 })
+      for (const { name, view } of lowFirst(wanted(stills))) {
+        await page.arrive(view)
+        const n = gpu ? 30 : 3
+        const frames = Array.from({ length: n }, (_, i) => ({
+          ...view,
+          yaw: view.yaw + (i % 2 ? 0.04 : -0.04),
+        }))
+        await session.send('Profiler.start')
+        const timed = await page.evaluate((o) => window.proof.time(o), { frames, lead: 1 })
+        const { profile } = await session.send('Profiler.stop')
+        const all = times(profile)
+        // `time` draws the frames once each, and up to fourteen again in a row.
+        const drawn = 1 + n + Math.min(14, n)
+        const list = [...all.values()].map((f) => ({
+          ...f,
+          self: f.self / 1000 / drawn,
+          total: f.total / 1000 / drawn,
+        }))
+        const own = median(timed.own),
+          whole = median(timed.all)
+        report.profile[`${side.side} ${name}`] = { own, whole, list: list.filter((f) => f.total > 0.05) }
+        say(side.side, name, whole.toFixed(1), 'ms, own code', own.toFixed(1))
+        const row = (f) => `| ${f.name} | ${f.where} | ${f.self.toFixed(2)} | ${f.total.toFixed(2)} |`
+        const head = ['| Function | Where | Itself | With what it calls |', '|---|---|---:|---:|']
+        text.push(
+          '',
+          `### ${side.name} at ${name}: ${whole.toFixed(1)} ms a frame, own code ${own.toFixed(1)}`,
+          '',
+          'By what they take themselves, in ms a frame:',
+          '',
+          ...head,
+          ...list
+            .toSorted((a, b) => b.self - a.self)
+            .slice(0, 18)
+            .map(row),
+          '',
+          'With what they call:',
+          '',
+          ...head,
+          ...list
+            .toSorted((a, b) => b.total - a.total)
+            .slice(0, 30)
+            .map(row),
+        )
+        sofar('## Our own code', ...text)
+        save()
+      }
+    } finally {
+      await browser.close()
+    }
+  }
+  for (const s of new Set(Object.values(at))) await s.close()
+  console.log(lines.join('\n'))
+}
+// Microseconds of every function in a CPU profile, by itself and with what it calls.
+function times({ nodes, samples, timeDeltas }) {
+  const byId = new Map(nodes.map((n) => [n.id, n])),
+    parent = new Map(nodes.flatMap((n) => (n.children ?? []).map((c) => [c, n.id])))
+  const label = (n) => {
+    const { functionName, url, lineNumber } = n.callFrame
+    return [
+      functionName || '(no name)',
+      url.replace(/^.*?\/\/[^/]+\//, '').replace(/\?.*/, '') + ':' + (lineNumber + 1),
+    ]
+  }
+  const found = new Map()
+  samples.forEach((id, i) => {
+    const time = Math.max(0, timeDeltas[i + 1] ?? 0),
+      seen = new Set()
+    for (let at = id, first = true; at !== undefined; at = parent.get(at), first = false) {
+      const [name, where] = label(byId.get(at)),
+        key = name + ' ' + where
+      const f = found.get(key) ?? { name, where, self: 0, total: 0 }
+      found.set(key, f)
+      if (first) f.self += time
+      if (!seen.has(key)) f.total += time
+      seen.add(key)
+    }
+  })
+  return found
+}
+
 // Two ways to draw the same frame that should look alike. No slow reference, so it is
 // quick, and every picture says something about the way it was drawn.
 async function twins() {
@@ -1178,7 +1275,7 @@ async function looks() {
 }
 
 try {
-  await { speed, looks, scale, load, cost, twins }[mode]()
+  await { speed, looks, scale, load, cost, twins, profile }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))
