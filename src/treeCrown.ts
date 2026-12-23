@@ -1126,7 +1126,7 @@ export function plantCrowns(
         centre: new T.Vector3(t.x, t.height * 0.55, t.z),
         reach: tree.radius * matrix.getMaxScaleOnAxis(),
         low: tree.base * matrix.elements[5],
-        hidden: deep(t) ? 5 : t.within ? 2.6 : 1,
+        hidden: deep(t) ? 5 : t.within === true ? 2.6 : t.within || 1,
         habit: habitOf(t),
         // The same leaves on a small plant are small, so judge it as if near.
         size: t.clipped || t.fir ? matrix.elements[5] : 1,

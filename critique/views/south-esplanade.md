@@ -1270,7 +1270,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | 07 | fail | fail | one bay repeated, blank end wall |
 | 08 | fail | fail | spiky sprigs instead of a clipped hedge |
 
-**Next:** The seated pair and the standing heads at the right end have only faint features: both marble and plaster are small there.
+**Next:** The three children at the right are still hard to tell apart, and the cloth of the flying dancer breaks into ripples.
 
 ## A46172S
 
@@ -2793,7 +2793,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 2. The frieze and the statue group: the photograph has shallow, delicate, crowded carving and crisp figures. The scene has fat, widely spaced cut-out figures on the frieze and smooth, faceless statues.
 3. Walls and light: the photograph's walls glow creamy white and almost merge with the bright, wet ground. The scene's walls are dull blue-grey with blotches and stray light streaks, and the ground is dry with a conspicuous kerb that the photograph does not show. *Does not count: the wet ground.*
 
-**Next:** The frieze's faces are softer than in the photograph, because the picture of the plaster it is carved from is small.
+**Next:** Close up the frieze still has mitten hands, and its bare ground lacks the fine tooling of the plaster.
 
 ## CNAM-II-33
 
@@ -3000,7 +3000,7 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 4. Brown streaks down the shaded sides of the statues; light on them is harder than in the plate
 5. Curtain folds too blue and bold; thick black window frames
 
-**Next:** The faces and hands of the frieze are softer than in the photograph.
+**Next:** Close up the frieze still has flat chests and mitten hands, and its bare ground lacks the fine tooling of the plaster.
 
 ## A47175S
 
