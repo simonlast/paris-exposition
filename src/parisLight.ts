@@ -165,8 +165,9 @@ function exposure(id: string): {
     case 'A47088S':
       return { sun: paris(264, 11), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     // Its west side in September, under high white clouds.
+    // Read from the tip of the diamond pavilion's shade on the road.
     case 'A47976':
-      return { sun: paris(258, 13.5), haze: 0.25, strength: 4.2, sky: 0.95, environment: 0.8 }
+      return { sun: paris(258, 15.1), haze: 0.25, strength: 4.2, sky: 0.95, environment: 0.8 }
     // 14 October: a low sun on the faces towards us, with long shade in front.
     case 'A47208':
       return { sun: paris(287, 10.5), haze: 0.35, strength: 3.8, sky: 0.8, environment: 0.7 }
@@ -395,7 +396,7 @@ function exposure(id: string): {
     // An October morning in mist: no Eiffel Tower, and the palace's spire is a ghost. The
     // shadow of each pier climbs its neighbour from the left.
     case 'A47212S':
-      return { sun: paris(288, 10), haze: 0.94, strength: 2.4, sky: 0.9, environment: 0.75 }
+      return { sun: paris(288, 10), haze: 0.6, strength: 3, sky: 1.35, environment: 1.05, smoke: 10 }
     // South esplanade.
     // Forecourt of the Cour des Métiers. The dome is a silhouette against the sun.
     case 'A45486':
