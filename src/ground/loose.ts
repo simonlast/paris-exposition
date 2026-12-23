@@ -6,6 +6,7 @@ import { groundPicture } from '../backdrop/groundPicture.ts'
 import { inGardens } from '../meadow.ts'
 import { moserFloor } from '../outer/moserPlan.ts'
 import { court } from '../south/gardenSites.ts'
+import { clichyFloorGLSL } from './clichyFloor.ts'
 import { axis, frames, yard } from '../south/courtSites.ts'
 import { corner, leg } from '../south/guevrekianPlan.ts'
 import { lilies } from '../south/sevresSites.ts'
@@ -33,6 +34,7 @@ function scatter(shape: T.BufferGeometry, count: number, seed: number) {
 const common = `
 attribute vec4 seat; varying vec3 looseColour;
 ${groundPars}
+${clichyFloorGLSL}
 float hash1(float n){return fract(sin(n)*43758.5453);}
 float vergeY(float d){
   if(d<=0.)return 0.;
@@ -170,7 +172,7 @@ ${stonePlace}
           `
         vec3 transformed=position*size;
         transformed.xz=spin*transformed.xz+at;
-        transformed.y+=(kind!=2?vergeY(zone.x):.034+.028*step(.55,lying))+size.y*.35;`,
+        transformed.y+=(kind!=2?vergeY(zone.x)+clichyFloor(at):.034+.028*step(.55,lying))+size.y*.35;`,
         )
     s.fragmentShader =
       'varying vec3 looseColour;\n' +

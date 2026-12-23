@@ -14,7 +14,7 @@
 
 ## Did not work
 - Fitting the lens from the gallery alone. In a corridor a longer lens and a narrower walk look the same. The pavilions opposite had to share the fit. About 1% is left between them.
-- Bulbs along the tile edge. They were the rounded ends of barrel tiles.
+- Bulbs along the tile edge. They were the rounded ends of barrel tiles. (Wrong for this gallery: they are bulbs, see [the later note](2026-12-23-lamps-of-the-french-gallery.md).)
 
 ## Open
 - The door of bay 15 has a surround of small geometric mosaic, and that of bay 7 a carved garland. Both plates are too coarse to lift them, so they carry the breccia of bay 13.

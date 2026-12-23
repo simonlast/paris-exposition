@@ -4,7 +4,8 @@ import type { Form, XYZ } from '../cours/form.ts'
 // Round tiles of green glaze on the porch of Algeria, as A48006S shows them: rows
 // 15 cm apart, 23 cm of each tile in view, the lowest mouths stopped with white
 // mortar, and larger tiles over the hips with a dark lip where each covers the next.
-const greens = [0x86928a, 0x929f8f, 0x788880, 0x9ba395, 0x82938c, 0x8a9083]
+// The plate shows them grey and dull, darkest in the hollows.
+const greens = [0x68736f, 0x727a72, 0x5d6966, 0x7d837a, 0x646f6d, 0x70746c]
 const glaze = (f: Form, k = 1) => f.use('tile', greens[Math.floor(f.random() * greens.length)], 0.8 * k * f.vary(0.13))
 
 // A triangle that faces the way its normals point.
@@ -17,7 +18,7 @@ export function facing(f: Form, p: readonly Vector[], n: readonly Vector[]) {
 }
 
 // One tile: a half round shell from its low mouth at `a` to its high end at `b`.
-export function barrel(f: Form, a: Vector, b: Vector, up: Vector, low: number, high: number, arc = Math.PI, segments = 8, thick = 0.012) {
+export function barrel(f: Form, a: Vector, b: Vector, up: Vector, low: number, high: number, arc = Math.PI, segments = 8, thick = 0.012, lip = 0) {
   const along = b.clone().sub(a).normalize(),
     side = new Vector().crossVectors(along, up).normalize(),
     out = new Vector().crossVectors(side, along).normalize()
@@ -30,7 +31,11 @@ export function barrel(f: Form, a: Vector, b: Vector, up: Vector, low: number, h
     const p = [at(a, low, k), at(a, low, k + 1), at(b, high, k + 1), at(b, high, k)]
     facing(f, [p[0], p[1], p[2]], [n, m, m])
     facing(f, [p[0], p[2], p[3]], [n, m, n])
-    // The lip shows how thick the clay is.
+  }
+  if (lip) f.use('plaster', lip)
+  for (let k = 0; k < segments; k++) {
+    const p = [at(a, low, k), at(a, low, k + 1)]
+    // The lip shows how thick the clay is. Its glaze is worn to pale clay.
     const q = [at(a, low - thick, k), at(a, low - thick, k + 1)]
     facing(f, [q[0], q[1], p[1]], [mouth, mouth, mouth])
     facing(f, [q[0], p[1], p[0]], [mouth, mouth, mouth])
@@ -75,10 +80,10 @@ export function pantiles(f: Form, { left: l, right: r, eave, ridge, front, wall 
       if (s1 - s0 < 0.05) continue
       const lean = 0.006 * (f.random() - 0.5)
       glaze(f)
-      barrel(f, point(s0, 0.024, lean), point(s1, 0.006), up, 0.064, 0.051)
+      barrel(f, point(s0, 0.024, lean), point(s1, 0.006), up, 0.066, 0.051, Math.PI, 8, 0.014, 0x9c9d92)
     }
     // Hollow tiles between the rows carry the water over the edge.
-    f.use('tile', 0x6b776f, f.vary(0.12))
+    f.use('tile', 0x454d49, f.vary(0.12))
     const cup = [-0.04, -0.022, 0, 0.022, 0.04].map((u) => [u + pitch / 2, 0.004 + 9 * u * u] as const)
     for (let k = 1; k < cup.length; k++) {
       const [a, b] = [cup[k - 1], cup[k]]
@@ -87,14 +92,14 @@ const p = [point(-0.05, a[1], a[0]), point(-0.05, b[1], b[0]), point(long - 0.05
       facing(f, [p[0], p[2], p[3]], [up, up, up])
     }
     // Mortar fills the lowest mouth and swells a little out of it.
-    f.use('plaster', 0xd9d4c6, f.vary(0.07))
-    const mouth = point(-0.034, 0.022),
-      swell = point(-0.052, 0.03)
+    f.use('plaster', 0xc6c5bf, f.vary(0.07))
+    const mouth = point(-0.036, 0.014),
+      swell = point(-0.064, 0.012)
     const ring = (k: number, c: Vector, q: number) => {
-      const a = Math.PI * (-0.14 + 1.28 * (k / 12))
-      return c.clone().addScaledVector(across, q * Math.cos(a)).addScaledVector(up, q * (a < 0 || a > Math.PI ? 1.5 : 1.02) * Math.sin(a))
+      const a = Math.PI * (-0.2 + 1.4 * (k / 12))
+      return c.clone().addScaledVector(across, q * Math.cos(a)).addScaledVector(up, q * (a < 0 || a > Math.PI ? 1.35 : 1.02) * Math.sin(a))
     }
-    const size = 0.069 * f.vary(0.06)
+    const size = 0.077 * f.vary(0.07)
     const face = slope.clone().negate()
     for (let k = 0; k < 12; k++) {
       const [a, b, c, d] = [ring(k, mouth, size), ring(k + 1, mouth, size), ring(k + 1, swell, size * 0.62), ring(k, swell, size * 0.62)]
@@ -116,16 +121,16 @@ const p = [point(-0.05, a[1], a[0]), point(-0.05, b[1], b[0]), point(long - 0.05
 
   // Large tiles over the hips and along the wall at the top.
   const cover = (a: Vector, b: Vector, wide: number, up: Vector) => {
-    const n = Math.round(a.distanceTo(b) / course),
+    const n = Math.round(a.distanceTo(b) / 0.4),
       step = b.clone().sub(a).divideScalar(n)
     for (let i = 0; i < n; i++) {
       const low = a.clone().addScaledVector(step, i).addScaledVector(up, 0.028),
-        high = a.clone().addScaledVector(step, i + 1.2).addScaledVector(up, 0.006)
+        high = a.clone().addScaledVector(step, i + 1.1).addScaledVector(up, 0.006)
       if (i === n - 1) high.copy(b)
-      f.use('tile', 0x59645c, f.vary(0.08))
-      barrel(f, low, low.clone().addScaledVector(step, 0.09), up, wide * 1.06, wide * 1.055, Math.PI * 1.1, 12, 0.02)
-      glaze(f, 1.06)
-      barrel(f, low.clone().addScaledVector(step, 0.09), high, up, wide * 1.045, wide * 0.93, Math.PI * 1.1, 12)
+      f.use('tile', 0x474f4b, f.vary(0.08))
+      barrel(f, low, low.clone().addScaledVector(step, 0.055), up, wide * 1.06, wide * 1.055, Math.PI * 1.1, 12, 0.02)
+      glaze(f, 1.2)
+      barrel(f, low.clone().addScaledVector(step, 0.055), high, up, wide * 1.045, wide * 0.93, Math.PI * 1.1, 12)
     }
     // The first one is open. Mortar holds it from inside.
     const inside = a.clone().addScaledVector(step, 0.5)

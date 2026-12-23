@@ -694,16 +694,18 @@ function northFront(f: Form) {
     f.box(d.x + 0.42, 1.75, -0.2, 0.05, 0.05, 0.05, 0.018)
     stoop(f)
     innSign(f)
-    // Loggia: a deep shaded box with two posts, open to the garden.
-    room(f, [-13.85, 5.3, -8.15, 6.95], -0.4, 1.5)
+    // Loggia: a deep shaded box, open to the garden. Its two posts stand well back from the front (A48000).
+    room(f, [-13.85, 5.3, -8.15, 6.95], -0.4, 1.9)
     for (const x of [-12.95, -9.05]) {
       f.use('roughcast', cream, 0.94)
-      f.box(x, 5.3, -0.27, 0.5, 1.7, 0.44, 0.02)
-      f.at(0, 0, -0.03, 0, () => rubble(f, x, 5.31, 0.84, 0.17, 0.03, 0.42, granite))
+      f.box(x, 5.3, -0.75, 0.5, 1.7, 0.44, 0.02)
+      f.at(0, 0, -0.51, 0, () => rubble(f, x, 5.31, 0.84, 0.17, 0.03, 0.42, granite))
     }
     f.use('plaster', blue)
     f.box(-11, 6.8, -0.18, 5.7, 0.17, 0.2, 0.01)
-    for (let x = -13.6; x < -8.2; x += 0.42) f.box(x, 6.98, 0.05, 0.1, 0.13, 0.5, 0.008)
+    // Rafters run out under the slope of the roof to its gutter.
+    const under = (out: number) => north(-out) - 0.15
+    for (let x = -13.6; x < -8.2; x += 0.42) f.bar([x, under(-0.05), -0.05], [x, under(0.6), 0.6], 0.09, 0.12)
     f.use('stone')
     block(f, -11, 5.2, 0.03, 5.9, 0.11, 0.3)
     // Plate under it, whose words no photograph shows, and the carved band with two rows of small ornament.
@@ -1125,6 +1127,8 @@ function roofs(f: Form) {
   // North, cut by the two cross gables.
   const eave = -0.3
   const foot = north(eave)
+  // Over the loggia it reaches twice as far out (A48000), so that the timber stands in deep shade.
+  const deep = -0.68
   const [g1, g2, g3] = [-8.03, -13.61, -19.1]
   const second = { x: 5.09, y: 12.75, z: -16.35 }
   // Past the corner beside the door the eave draws back with the wall.
@@ -1133,6 +1137,8 @@ function roofs(f: Form) {
   slates(
     f,
     [
+      [deep, north(deep), g1 + 0.1],
+      [eave, foot, g1 + 0.1],
       [eave, foot, g1],
       [nose.x, nose.y, nose.z],
       [top.x, top.y, top.z],
@@ -1143,6 +1149,8 @@ function roofs(f: Form) {
       [eave, foot, g3],
       [second.x, second.y, second.z],
       [eave, foot, g2],
+      [eave, foot, g2 - 0.1],
+      [deep, north(deep), g2 - 0.1],
     ],
     boards,
   )
@@ -1184,7 +1192,7 @@ function roofs(f: Form) {
     h = south(verge)
   const stops = [hip(verge) + 0.02, ...dormers.flatMap((z) => [z + 1.12, z - 1.12]), end + 0.2]
   for (let i = 0; i < stops.length; i += 2) gutter(f, [g, h, stops[i]], [g, h, stops[i + 1]])
-  gutter(f, [eave - 0.07, foot, g2 - 0.1], [eave - 0.07, foot, g1 + 0.12])
+  gutter(f, [deep - 0.07, north(deep), g2 - 0.12], [deep - 0.07, north(deep), g1 + 0.12])
   gutter(f, [eave - 0.07, foot, jog], [eave - 0.07, foot, g3 + 0.1])
   f.use('plaster', blue)
   f.bar([eave + 0.06, foot - 0.1, jog], [eave + 0.06, foot - 0.1, g3], 0.05, 0.14)
@@ -1232,7 +1240,7 @@ function roofs(f: Form) {
   pipe(
     f,
     [
-      [eave - 0.07, foot - 0.06, g1 + 0.02],
+      [deep - 0.07, north(deep) - 0.06, g1 + 0.02],
       [eave + 0.1, foot - 0.35, g1 + 0.1],
       [-0.09, foot - 0.7, g1 + 0.12],
       [-0.09, 0.02, g1 + 0.12],

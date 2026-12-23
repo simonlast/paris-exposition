@@ -1,12 +1,12 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
 import { grow } from '../bedding.ts'
 import { Form, letters, type XYZ } from '../cours/form.ts'
-import { bush, cone, conifer, dice, grassPlot, hedge } from '../gardens.ts'
+import { bush, cone, dice, grassPlot, hedge } from '../gardens.ts'
 import { earth, heap } from '../flowerBeds.ts'
 import { group } from '../kit.ts'
 import { addJet } from '../renderer/jets.ts'
 import {
-  bank, benches, canal, cones, edge, hedges, inside, jar, jars, lawn, marigolds, origin, paved, pool, poolTubs, ring, rise, round, tubs, verge, type Point,
+  bank, benches, canal, cones, dark as evergreens, edge, hedges, inside, jar, jars, lawn, marigolds, origin, paved, pool, poolTubs, ring, rise, round, tubs, verge, type Point,
 } from './moserPlan.ts'
 
 // The garden of Moser et fils, nurserymen of Versailles, as A45406S shows it from beside
@@ -30,6 +30,7 @@ export function moser() {
   for (const [x, z] of tubs) pot(f, x, z, 0.125, 0.24)
   for (const [x, z] of poolTubs) pot(f, x, z, 0.16, 0.34)
   sign(f)
+  pads(f)
   return f
 }
 
@@ -115,8 +116,8 @@ function water(f: Form) {
     cap(rim, out, high)
     cap(wall, water, low)
     // A low wall closes the water between them.
-    f.at(...at(end, (water + rim) / 2, 0), -end, () => {
-      f.box(0, 0, -e * 0.1, rim - water + 0.06, low, 0.2, 0.01)
+    f.at(...at(end, (water + rim) / 2, 0), end, () => {
+      f.box(0, 0, -e * 0.1, rim - water + 0.12, high, 0.2, 0.01)
     })
   }
   // Floor of the ring, dark with leaves.
@@ -251,6 +252,7 @@ function course(f: Form) {
   f.use('stone', concrete, 1.02)
   for (const e of [-1, 1]) f.box((from + to) / 2, level - 0.3, e * (half + kerb / 2), to - from, 0.345 - level, kerb, 0.008)
   f.box(to + kerb / 2, level - 0.3, 0, kerb, 0.345 - level, 2 * half + 2 * kerb, 0.008)
+  for (const e of [-1, 1]) f.box((from + to) / 2, 0, e * ((half + kerb + margin) / 2), to - from, 0.04, margin - half - kerb, 0.006)
   // Kerb of the second pool, a hand wide.
   const grown = (w: number) =>
     pool.map(([x, z], i): Point => {
@@ -359,14 +361,16 @@ function slabs(f: Form, line: readonly Point[], deep: number, long: number, low:
     })
   }
 }
+// A flat border of cement carries the tubs on either side of the canal (plate LVI).
+const margin = 0.81
 const joints: readonly Point[][] = [
-  [[paved.left, paved.north], [canal.to + 0.4, paved.north], [canal.to + 0.4, -canal.half - canal.kerb], [paved.left, -canal.half - canal.kerb]],
-  [[paved.left, canal.half + canal.kerb], [canal.to + 0.4, canal.half + canal.kerb], [canal.to + 0.4, paved.south], [paved.left, paved.south]],
+  [[paved.left, paved.north], [canal.to + 0.4, paved.north], [canal.to + 0.4, -margin], [paved.left, -margin]],
+  [[paved.left, margin], [canal.to + 0.4, margin], [canal.to + 0.4, paved.south], [paved.left, paved.south]],
   [[canal.to + 0.4, -2.6], [paved.right, -2.6], [paved.right, 2.6], [canal.to + 0.4, 2.6]],
 ]
 function paving(f: Form) {
   const clear = (x: number, z: number) => Math.hypot(x, z) > ring.out + 0.02 && !inside(pool, x, z) && edge(pool, x, z) > 0.23 && !(x < canal.to + canal.kerb && x > canal.to && Math.abs(z) < canal.half + canal.kerb)
-  f.use('mud', 0x57563c)
+  f.use('mud', 0x5c6539)
   // The strip between the end of the canal and the second pool.
   const [end, from] = [canal.to + canal.kerb, canal.to + 0.4]
   f.quad([end, 0.018, -0.46], [end, 0.018, 0.46], [from, 0.018, 0.46], [from, 0.018, -0.46])
@@ -416,8 +420,27 @@ function pot(f: Form, x: number, z: number, r: number, h: number) {
   f.use('mud', 0x342b22)
   f.lathe(x, z, [[h - 0.022, r - 0.02], [h - 0.014, 0]], 14)
 }
+// Leaves of water lilies lie on the ring: thick by the mouth of the channel, as in A45406S, and
+// in the south wing, as on plate LVI.
+function pads(f: Form) {
+  const y = ring.level + 0.006
+  for (const [from, to, n] of [[-17, 14, 46], [42, 61, 30], [-60, -48, 12], [-30, -22, 8]])
+    for (let i = 0; i < n; i++) {
+      const [a, q] = [from + (to - from) * f.random(), ring.water + 0.16 + (ring.rim - ring.water - 0.32) * f.random()]
+      const r = 0.05 + 0.07 * f.random()
+      const notch = f.random() * 6.3
+      const [x, , z] = at(a, q, 0)
+      const lift = 0.004 * f.random()
+      f.use('leaf', [0x58683c, 0x66743f, 0x4d5f3b, 0x77804a][i % 4], f.vary(0.12))
+      const edge = (k: number): XYZ => {
+        const t = notch + 0.16 + (k / 11) * (2 * Math.PI - 0.32)
+        return [x + r * Math.cos(t), y + lift + 0.006 * Math.sin(3 * t + i), z + r * Math.sin(t)]
+      }
+      for (let k = 0; k < 11; k++) f.tri([x, y + lift, z], edge(k + 1), edge(k))
+    }
+}
 function sign(f: Form) {
-  f.at(8.2, 0, -5.9, -72, () => {
+  f.at(7.75, 0, -5.47, -72, () => {
     f.use('metal', 0x8d8a80)
     f.box(0, 0, -0.012, 0.016, 0.5, 0.008)
     f.use('metal', 0x20211f)
@@ -431,11 +454,11 @@ function sign(f: Form) {
 
 // Everything that grows, in the same frame.
 const orange = [0xcf9148, 0xd8a058, 0xc48340, 0xdcae6a]
-const lilac = [0xb6add0, 0xc3bbd8, 0xa99fc6, 0xbdb3d2],
+const lilac = [0xc0b8d6, 0xcbc4de, 0xb4abcd, 0xc6bed9],
   white = [0xe6e0e2, 0xeee9e9, 0xdccfd8],
-  purple = [0x8f6189, 0x9d7096, 0x835a80],
-  red = [0x98515f, 0xa65f6b, 0x874657],
-  copper = [0xb0735a, 0xa56a55, 0xba8068]
+  purple = [0x9a7d99, 0xa78ba4, 0x8f7390],
+  red = [0x94636c, 0xa1727a, 0x865962],
+  copper = [0xb08a76, 0xa67f6e, 0xba9684]
 // One tall jet stands in the middle of the pebble round in plate LVI of volume XI, on a short
 // dark pipe. Its top is above the edge of that plate, over 2.6 m up. A45406S, in the misty
 // morning, shows the round without it.
@@ -463,14 +486,14 @@ export function moserGarden() {
   jars.forEach(([x, z], i) => trails(x, z, i))
   rushes()
   for (const h of hedges) hedge(h.x, (h.from + h.to) / 2, 0.62, h.to - h.from, 0.92)
-  for (const [x, z, h] of cones) cone(x, z, 0.5, h)
+  for (const [x, z, h] of cones) cone(x, z, 0.37, h)
   // A low line of red-violet before the hedge.
   for (const [a, b] of [[-5.6, -1.6], [1.7, 5.6]]) {
     const r = dice(a, 29)
     grow('rhododendron', Array.from({ length: 11 }, (_, i) => ({ x: 29.05 + 0.3 * (r() - 0.5), y: 0, z: a + ((b - a) * (i + 0.5)) / 11, size: 0.56 + 0.1 * r(), turn: 6.3 * r(), colour: red[i % 3] })))
   }
-  // Young firs stand along the lawn, larger shrubs behind them as the plan has them.
-  for (const [x, z, r, h] of [[11.5, 3.1, 0.62, 1.55], [15.5, 3.15, 0.6, 1.62], [20.6, 3.4, 0.56, 1.55], [25.9, 7.2, 0.5, 1.05]]) conifer(x, z, r, h, 0.05)
+  // Dense dark conifers stand along the lawn, larger shrubs behind them as the plan has them.
+  for (const [x, z, r, h] of evergreens) cone(x, z, r, h, 0.03)
   for (const [x, z, r, h] of [[13.2, 7.4, 1.2, 1.8], [19.6, 6.4, 1.1, 1.7], [9.8, 9.4, 1.2, 1.9], [23.4, 5.4, 1.1, 2.2], [25.3, 5.6, 1.1, 2.4], [26.6, 8.7, 1.1, 2.0], [31.6, 7.6, 1.2, 2.4], [31.8, 3.8, 1.0, 2.0]]) bush(x, z, r, h, 0.04)
   {
     const r = dice(24, 6)
@@ -512,7 +535,7 @@ function banks() {
       if (!inside(bank, px, pz)) continue
       const deep = -4 - pz
       const s = swell(px, pz)
-      const tones = deep < 1.1 ? (s > 1.4 ? copper : lilac) : deep < 2.1 ? (s > 0.9 ? red : s > 0 ? white : s > -0.9 ? purple : lilac) : s > 0.8 ? white : s > -0.2 ? lilac : s > -1 ? red : purple
+      const tones = deep < 1.1 ? (s > 1.9 ? copper : lilac) : deep < 2.1 ? (s > 0.9 ? red : s > 0 ? white : s > -0.9 ? purple : lilac) : s > 0.8 ? white : s > -0.2 ? lilac : s > -1 ? red : purple
       const y = rise(px, pz) - 0.05
       const size = 0.92 + 0.25 * r() + 0.14 * Math.min(2, Math.max(0, deep))
       const plant = { x: px, y, z: pz, size, height: size * (0.95 + 0.25 * r()), turn: 6.3 * r(), tilt: new Vector3(0.2 * (r() - 0.5), 1, 0.16 + 0.2 * (r() - 0.5)).normalize(), colour: tones[Math.floor(tones.length * r())] }

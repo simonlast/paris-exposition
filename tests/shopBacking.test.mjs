@@ -106,7 +106,55 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
   // The last northeast pair repeats the short field of the other three runs.
   assert.equal(cut, 24)
   checkOpposite(scene, panels, supports, walls, covered, renderStatic)
+  checkRooms(scene)
 })
+
+// The solid middle of a row once stood inside the rooms of Pleyel and Gants
+// Alexandre, and hid their backs behind a blank wall.
+function checkRooms(scene) {
+  const solid = [],
+    size = new T.Vector3(),
+    at = new T.Matrix4(),
+    p = new T.Vector3()
+  const each = (o, use) => {
+    for (let i = 0; i < (o.isInstancedMesh ? o.count : 1); i++) {
+      at.identity()
+      if (o.isInstancedMesh) o.getMatrixAt(i, at)
+      use(at.premultiply(o.matrixWorld))
+    }
+  }
+  scene.traverse((o) => {
+    if (o.geometry?.type !== 'BoxGeometry') return
+    each(o, (m) => {
+      size.setFromMatrixScale(m)
+      if (Math.min(size.x, size.z) < 1.2 || size.y < 2 || size.y > 7) return
+      solid.push(
+        o.geometry.boundingBox?.clone() ??
+          new T.Box3().setFromBufferAttribute(o.geometry.attributes.position),
+      )
+      solid.at(-1).applyMatrix4(m).expandByScalar(-0.03)
+    })
+  })
+  assert.ok(solid.length > 30)
+  for (const shop of ['Alexandre', 'Pleyel', 'Becker', 'Weil', 'MAX', 'Batik', 'Reine']) {
+    let all = 0,
+      hidden = 0
+    scene.traverse((o) => {
+      if (!o.geometry?.name.startsWith(shop)) return
+      const { position } = o.geometry.attributes
+      const step = Math.max(1, Math.floor(position.count / 2000))
+      each(o, (m) => {
+        for (let k = 0; k < position.count; k += step) {
+          p.fromBufferAttribute(position, k).applyMatrix4(m)
+          all++
+          if (solid.some((b) => b.containsPoint(p))) hidden++
+        }
+      })
+    })
+    assert.ok(all > 500, `No goods of ${shop}`)
+    assert.ok(hidden < all * 0.02, `${shop}: ${hidden} of ${all} points stand in a wall`)
+  }
+}
 
 function checkOpposite(scene, panels, supports, walls, covered, renderStatic) {
   // Require the same submitted opaque wall instance between the camera

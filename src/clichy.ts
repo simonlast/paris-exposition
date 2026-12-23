@@ -16,6 +16,7 @@ import { dice, ease, fuse, painted, sheet, type V3 } from './southKit.ts'
 import {
   beds,
   bows,
+  courtFloor,
   depth,
   figure,
   gallery,
@@ -40,6 +41,8 @@ const plaster = 0xf5f2ec,
   ink = 0x666a7c,
   bronze = 0x5d5450,
   lip = 0x85868a,
+  // Feet go down past the lower court.
+  deep = -0.4,
   sill = 0.816,
   head = 3.4,
   // Under side of the lowest metal lip.
@@ -649,7 +652,7 @@ function mast(turn: number, pylon: number, wear: number) {
     // The blade wall, and the wire that steadies the finial.
     box(2.1, head, 0, 3.4, tall - head - 0.06, 0.42, plaster)
     box(2.1, tall - 0.06, 0, 3.46, 0.05, 0.5, edge)
-    box(-0.55, 0, -gap / 2 + 0.05, 1.3, sill - 0.05, gap + 1.75, plaster)
+    box(-0.55, deep, -gap / 2 + 0.05, 1.3, sill - 0.05 - deep, gap + 1.75, plaster)
     box(-0.55, sill - 0.05, -gap / 2 + 0.05, 1.36, 0.05, gap + 1.81, edge)
     // Beside the crystal stands an open screen of two bent tubes with clipped
     // upper corners, 2 m each way. Seen from its side in A45590 and A45568S, and
@@ -748,9 +751,9 @@ function clips(y: number, ring: number[][]) {
 const flush = (x: number, z: number, w: number, d: number) =>
   relief('clichy-wall', () => new ExtrudeGeometry(new Shape([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([a, b]) => new Vector2(a, b))), { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2), x, sill, z, w, head - sill, d, plaster)
 function pavilion(turn: number, pylon: number, wear: number) {
-  course(0, 0.126, 0.184, base)
-  course(0.124, 0.057, 0.196, edge)
-  course(0.181, sill - 0.181, 0, plaster)
+  course(deep, courtFloor + 0.126 - deep, 0.184, base)
+  course(courtFloor + 0.124, 0.057, 0.196, edge)
+  course(courtFloor + 0.181, sill - courtFloor - 0.181, 0, plaster)
   course(sill - 0.036, 0.036, 0.024, edge)
   course(sill, head - sill, -1.45, 0x141317)
   course(head, rim - 0.116 - head, 0, plaster)
@@ -950,19 +953,19 @@ function steps() {
     x = g.edge - span,
     w = g.half * 2
   for (let i = 0; i < g.count; i++) {
-    box(x + (i + 0.5) * g.tread, 0, center, g.tread, (i + 1) * g.rise, w, plaster)
-    box(x + i * g.tread - 0.007, (i + 1) * g.rise - 0.029, center, 0.017, 0.029, w, edge)
+    box(x + (i + 0.5) * g.tread, deep, center, g.tread, courtFloor + (i + 1) * g.rise - deep, w, plaster)
+    box(x + i * g.tread - 0.007, courtFloor + (i + 1) * g.rise - 0.029, center, 0.017, 0.029, w, edge)
   }
   for (const l of both) {
     const z = center + l * (g.half + 0.1)
-    relief('clichy-grade', grass, (x + g.edge) / 2, 0, z, span, level, 0.2, plaster)
+    relief('clichy-grade', grass, (x + g.edge) / 2, courtFloor, z, span, level - courtFloor, 0.2, plaster)
     const a = l < 0 ? g.north : center + g.half + 0.2,
       b = l < 0 ? center - g.half - 0.2 : g.south
     const side = (a + b) * 0.5
-    slope('clichy-slope' + l, x, g.edge, side, b - a, 0.13, level + 0.03)
-    box(x - 0.05, 0, side, 0.13, 0.153, b - a, base)
+    slope('clichy-slope' + l, x, g.edge, side, b - a, courtFloor + 0.13, level + 0.03)
+    box(x - 0.05, deep, side, 0.13, courtFloor + 0.153 - deep, b - a, base)
     box(g.edge + 0.069, level - 0.04, z, 0.139, 0.202, 0.2, edge)
-    box(x - 0.05, 0, z + l * 0.07, 0.34, 0.26, 0.34, edge)
+    box(x - 0.05, deep, z + l * 0.07, 0.34, courtFloor + 0.26 - deep, 0.34, edge)
   }
 }
 function arcade() {

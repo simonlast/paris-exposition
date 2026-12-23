@@ -37,11 +37,11 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   vec2 q=vec2((along-from)*cut.x,bent.y-row*.145)-.5*size;
   // Worn corners, and joints of about a centimetre that differ from stone to stone.
   vec2 half_=.5*size-.0025-.0035*vec2(own,other);
-  half_.y-=.5*cut.y*(.6+.8*own)+.006*cut.z*other;
+  half_.y-=.5*cut.y*(.6+.8*own)+.003*cut.z*other;
   // Corners are knocked off, each by its own amount.
-  float knock=.004+.016*cut.z+(.022+.012*cut.z)*pow(dice1(stone+sign(q)*.31+7.),2.);
+  float knock=.004+.009*cut.z+(.022+.008*cut.z)*pow(dice1(stone+sign(q)*.31+7.),2.);
   vec2 corner=abs(q)-half_+knock;
-  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+(.003+.007*cut.z)*(texture(wearMap,at*4.7+own*9.).g-.5);
+  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+(.003+.006*cut.z)*(texture(wearMap,at*4.7+own*9.).g-.5);
   float top=smoothstep(.002+.7*px,-.003-.7*px,rim);
   Ground g=hexGround(at*1.3+vec2(own,other)*7.,dx*1.3,dy*1.3,SMOOTH);
   float grain=dot(g.colour,vec3(.33))/.43;
@@ -83,15 +83,15 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   vec3 dirt=dustTone*mix(.3,.62,dusted)*(.5+.5*fill.colour/.4);
   // Hooves and hubs polish the crown. Dirt stays on the shoulders.
   float crown=1.-smoothstep(-.05,-.004,rim);
-  g.colour*=mix(1.,.84+.2*crown,seen);
+  g.colour*=mix(1.,mix(.84+.2*crown,.9+.12*crown,cut.z),seen);
   // Inside the gate dust has filled many joints level with the stones, whole runs of them.
-  float level=cut.z*smoothstep(.36,.62,.6*texture(wearMap,at*.23+.7).b+.4*texture(wearMap,at.yx*.9+.1).b);
+  float level=cut.z*smoothstep(.28,.58,.6*texture(wearMap,at*.23+.7).b+.4*texture(wearMap,at.yx*.9+.1).b);
   dirt=mix(dirt,vec3(.2,.2,.193),.75*level);
   g.colour=mix(g.colour,dirt,(1.-top)*mix(.35,1.,seen)*(1.-.45*level));
   // The head of each stone is a low dome, and no two sit quite level.
   vec2 lean_=vec2(own-.5,other-.5)*.15+q/size*vec2(.17,.24);
   vec2 slope=normalize(max(corner,0.)*sign(q)+1e-5)*smoothstep(-.022,.0,rim)*.5;
-  g.tilt=(g.tilt*.5+(lean_+slope)*seen)*top+fill.tilt*.6*(1.-top);
+  g.tilt=(g.tilt*.5+(lean_+slope)*seen*(1.-.35*cut.z))*top+fill.tilt*.6*(1.-top);
   g.height=top*(.55+.45*crown*(.6+.4*other));
   return g;
 }

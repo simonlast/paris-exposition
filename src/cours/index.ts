@@ -66,6 +66,7 @@ import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { morance, moranceGarden } from '../outer/morance.ts'
 import { moser, moserGarden, moserWater } from '../outer/moser.ts'
+import { poolLevel, rouxSpitz, rouxSpitzGarden } from '../outer/rouxSpitz.ts'
 import { bernheim, maisonArtistes } from '../outer/bernheim.ts'
 import { quayLine } from '../outer/quayLine.ts'
 import { ville, villeGarden } from '../outer/ville.ts'
@@ -407,6 +408,7 @@ export const coursForms = {
   Danemark: () => danemark(),
   Morancé: () => morance(),
   Moser: () => moser(),
+  'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
   'Ville de Paris garden': () => villeMarble(),
   Suisse: () => suisse(),
@@ -676,6 +678,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Club(), clubGarden)
   within(outerFrames.Morancé(), moranceGarden)
   within(outerFrames.Moser(), moserGarden)
+  within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)
   within(outerFrames['Ville de Paris'](), villeMarbleGarden)
   add('Ville de Paris garden', outerFrames['Ville de Paris']())
@@ -772,6 +775,14 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     new T.Matrix4().makeTranslation(0.16, 0.218, 23.28).premultiply(outerFrames.Commissariat()),
   )
   scene.add(round)
+  // The eight-sided basin of the fountain by Roux-Spitz.
+  const eight = stillWater(1, 1)
+  eight.geometry.dispose()
+  eight.geometry = new T.CircleGeometry(2.06, 8).rotateX(-Math.PI / 2)
+  eight.applyMatrix4(
+    new T.Matrix4().makeTranslation(0, poolLevel, 0).premultiply(outerFrames['Roux-Spitz']()),
+  )
+  scene.add(eight)
   // The ring of water in Moser's garden, and its canal with the second pool.
   for (const { level, shape, tiles } of moserWater()) {
     const still = stillWater(1, 1, { tiles })

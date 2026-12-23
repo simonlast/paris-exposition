@@ -211,6 +211,9 @@ const brush = { s: 0.0095, t: 0.0055 }
 const foot = 0.028,
   tall = 0.076
 const spaced = (text: string, half: number) => setLine(text, -half, half, foot, tall, brush, 0.45)
+// First line of the oval board under the porch of the mill's shop (A47196S). The others are too soft.
+export const jouetDeParis = () =>
+  setLine('LE JOUET DE PARIS', -0.25, 0.25, 0, 0.05, { s: 0.011, t: 0.008 }, 0.4)
 export const shopNames: Record<string, () => Form[]> = {
   DEVERIN: () => [
     ...[-0.511, 0.129].flatMap((x) => [
