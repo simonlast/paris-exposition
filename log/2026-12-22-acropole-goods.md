@@ -21,3 +21,14 @@ Shop 23 had a blurred cut of the autochrome in all six lights and a few plain sh
 - Faces, fingers and the flowers of the wide skirt are smaller than the grain of the autochrome. They are inferred from the pose and the light.
 - The outer left light is under glare in the only colour photograph.
 - The pale shape behind the middle stile is still unread.
+
+## Second look, 23 December
+
+A critic saw only A47195 and failed it at 2.5. It did not have the Maciet plate, which does show the dancer, the couple, the white boxes and the leather case, so those stay.
+
+- **The white figure was wrong.** Maciet shows a gathered blouse with loose sleeves, a band under the chest, a long tunic with one deep fold and a hem that hangs in a lobe over bare shins. It had a bare chest and a cylinder for a skirt.
+- **Chairs** are now one upholstered shell with a rolled edge, piping, a deep front and short feet, as in Maciet x700 to 800. Their crests fall within 3 pixels of A47195. The desk is a closed one on two pedestals.
+- **Shelves** are glass on clips and stop at their hangers.
+- **Wallpaper** has thin reed-like sprigs, wide apart. The small sickles were a misreading.
+- The blue jar has a soft pale collar, not one with cracks, the round pot is dark and glossy, and the gilt on the tall vase is a broken streak, because no leaf in it can be read.
+- A test that compares two meshes with `assert.equal` prints both when it fails and fills the memory of the machine. Compare with `===` inside `assert.ok`.
