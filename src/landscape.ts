@@ -513,8 +513,8 @@ export function landscape(
           },
           bankTones,
         )
-        // Between those ends the slab leaves a hole under Moser's canal and pool, whose water
-        // lies below the paving. The hole is square to the river, like those of the south bank.
+        // Between those ends the slab leaves a hole for Moser's garden, which was sunk into the
+        // ground and brings its own. The hole is square to the river, like those of the south bank.
         const c = Math.cos(5.71059 * (Math.PI / 180)),
           t = Math.sin(5.71059 * (Math.PI / 180))
         const { long, wide } = moserWell
@@ -530,9 +530,10 @@ export function landscape(
           groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
         group(hole.x, 0, hole.z, 5.71059, () => {
           const w = along * c + across * t - wide + 0.1
+          const ends = across * c + along * t - long + 0.1
           for (const e of both) {
-            groundBox(0, -1.004, e * (wide + w / 2), 2 * long + 2.4, 1, w, bankTones)
-            groundBox(e * (long + 0.6), -1.004, 0, 1.2, 1, 2 * wide, bankTones)
+            groundBox(0, -1.004, e * (wide + w / 2), 2 * (long + ends), 1, w, bankTones)
+            groundBox(e * (long + ends / 2), -1.004, 0, ends, 1, 2 * wide, bankTones)
           }
         })
       }

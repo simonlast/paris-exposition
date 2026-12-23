@@ -9,8 +9,8 @@ const body = 0.27
 // A rail, a hoop or a kerb below this height is stepped over.
 const stride = 0.55
 const grasses = new Set(['sward', 'rough'])
-// Single flowers in the grass and what lies on the soil stop nobody.
-const loose = new Set(['crumbs', 'lowLeaves'])
+// Single flowers in the grass, tufts between slabs and what lies on the soil stop nobody.
+const loose = new Set(['crumbs', 'lowLeaves', 'jointGrass'])
 // How far the leaves of clipped box or an edging reach above their root. One that
 // ends below a stride is stepped over like a kerb, and so are daisies in the grass.
 const clipped = { daisy: 0.35, box: 0.07, edging: 0.32, boxShoot: 0.42 }
@@ -388,6 +388,7 @@ export async function lawnRules(mod) {
   const { lawnGates } = await mod('lambertSites')
   const { passages } = await mod('outer/plan')
   const { gallery } = await mod('clichySites')
+  const { walks } = await mod('outer/moserPlan')
   return {
     clear: clearGround,
     floor: pavedHeight,
@@ -395,6 +396,8 @@ export async function lawnRules(mod) {
     // those of Place Clichy, between grass banks that stand higher than the lower steps.
     ways: [
       ...lawnGates,
+      // Moser's slabs, between the pots of the canal and the jars.
+      ...walks,
       { from: [passages[0][0].x, passages[0][0].z], to: [passages[0][1].x, passages[0][1].z] },
       {
         from: [gallery.edge - gallery.count * gallery.tread - 0.3, gallery.entry],
