@@ -5,6 +5,7 @@
 After Simon, 02:55 UTC: the clothes in the shops "look very stiff and fake".
 
 ## Worked
+
 - `tools/storefront/drape.mjs`: one way of making cloth for the whole fair. A garment is cut flat, sewn, held where the plate shows it held, and falls over its stand until it lies still. Each stuff has its own weight, stiffness and grip. The folds come from the fall, and no wave is drawn by hand.
 - The hollows are read off the plate and only push the cloth while it falls. After that it lies as it wants, so they come out as real folds in the right places.
 - The print is cut with the cloth, so it bends into every fold.
@@ -21,7 +22,10 @@ After Simon, 02:55 UTC: the clothes in the shops "look very stiff and fake".
 - Fourrures MAX: `max_cape.mjs` cuts the white coat and the circular cape, which falls over her raised forearm.
 - Batik français: `batik_dress.mjs` cuts the lattice dress and the long waistcoat over it. The waistcoat falls over the dress as it came to rest.
 
+The three are baked in their shops. Seen alone in daylight from the front, both sides and close up: the skirt at Siégel lies as in MAD-Siegel, with a few caught threads in the gathers at the hip.
+
 ## Did not work
+
 - A skirt cut as one open sheet, held at its edges: it hangs like a hammock, with folds across.
 - Starting a dress wound round the shoulders, with a side seam on the crest of a fold, or with folds under six cells wide: it comes to rest caught in itself.
 - Links solved row by row drag every fold to one side. Links that share no point are now solved as one group.
@@ -30,6 +34,7 @@ After Simon, 02:55 UTC: the clothes in the shops "look very stiff and fake".
 - Tones traced from the plate. At 2.5 mm to a pixel the traced patches read as camouflage, in any colours. Knowing what each patch is, and drawing that, solved it.
 
 ## Open
+
 - The window is darker than in the plate. The light thread has the question.
 - Colours of the prints are inferred. The plate is black and white.
 - Velvet, silk and fur garments and thin cloth that lets light through are not made this way yet.
