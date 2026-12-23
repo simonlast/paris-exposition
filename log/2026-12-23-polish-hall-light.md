@@ -10,3 +10,4 @@
 ## Did not work
 
 - `tools/bounce.py --new` compares the whole scene first, and ran out of memory at 157 million triangles against an empty record. A room that is named needs no comparison.
+- The rooms that `--new` leaves alone came out as the raw passes had them, older than the ones in `src/bounce.bin`, because some had been traced again since. Only the hall's own slices were put into the live file. Compare the two files byte by byte after such a trace.
