@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { forecourt, walkable } from '../src/model.ts'
+import { forecourt, clearGround, walkable } from '../src/model.ts'
 import { forecourtTrees } from '../src/forecourt.ts'
 import { roadway } from '../src/ground/layout.ts'
 
@@ -10,7 +10,7 @@ test('Forecourt · groves stand off the roads and clear of the buildings', () =>
   for (const [i, { x, z, height, cedar }] of trees.entries()) {
     assert(roadway(x, z) > 0.6, `trunk in the road at ${x}, ${z}`)
     // The cedar is an obstacle in its own right.
-    assert(cedar || walkable(x, z), `trunk in a wall at ${x}, ${z}`)
+    assert(cedar || clearGround(x, z), `trunk in a wall at ${x}, ${z}`)
     assert(cedar || (height > 12 && height < 21))
     for (const t of trees.slice(i + 1)) assert(Math.hypot(t.x - x, t.z - z) > 4.5)
   }
