@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { againOn } from '../../src/marquetry/again.ts'
 
-globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2 }
+globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2, STORAGE: 4 }
 
 // A card that only remembers what it was told.
 function stage(count) {
@@ -10,9 +10,29 @@ function stage(count) {
     createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
     queue: {
       writeBuffer: (to, at, from, start, many) =>
-        to.words.set(from.subarray(start, start + many), at / 4),
+        to.words.set(start === undefined ? from : from.subarray(start, start + many), at / 4),
+      submit() {},
     },
-    createBindGroup: ({ entries }) => ({ buffer: entries[0].resource.buffer }),
+    createShaderModule: () => ({}),
+    createComputePipeline: () => ({ getBindGroupLayout() {} }),
+    // The one thing it computes: values are written to where they belong.
+    createCommandEncoder: () => ({
+      beginComputePass() {
+        let lists
+        return {
+          setPipeline() {},
+          setBindGroup: (_i, { entries }) => (lists = entries.map(({ resource }) => resource)),
+          dispatchWorkgroups() {
+            const [to, values, numbers] = lists
+            for (let i = 0; i < to.size / 4; i += 2)
+              numbers.buffer.words[to.buffer.words[i]] = values.buffer.words[to.buffer.words[i + 1]]
+          },
+          end() {},
+        }
+      },
+      finish() {},
+    }),
+    createBindGroup: ({ entries }) => ({ entries, buffer: entries[0].resource.buffer }),
     createRenderBundleEncoder() {
       const draws = []
       let group, at
@@ -126,4 +146,20 @@ test('What moves in one draw alone is not carried over to others', () => {
   }
   assert.equal(wrong, 0)
   assert.equal(list.told.own, 1)
+})
+
+test('Values that draws hold together split and stay right', () => {
+  const { frame, list } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 3) }
+  for (let i = 0; i < 5; i++) frame(world)
+  let wrong = 0
+  for (let i = 1; i < 900; i++) {
+    world.view = [i, 1, i % 5]
+    if (i % 3) world.time = i
+    if (i < 40) world.looks[7] = i
+    const found = frame(world).wrong
+    if (i > 80) wrong += found
+  }
+  assert.equal(wrong, 0)
+  assert.equal(list.told.own, 0)
 })

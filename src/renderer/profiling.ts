@@ -17,6 +17,8 @@ export interface RenderProbe {
   lists?: boolean
   // With ?gpu, also draw what stands behind something else.
   unhidden?: boolean
+  // With ?gpu, leave out objects on the processor too, before the card chooses.
+  sorted?: boolean
   // With ?gpu, also draw triangles that make no dot in the picture.
   uncut?: boolean
   // With ?gpu, make every draw anew instead of repeating those that were written down.
