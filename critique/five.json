@@ -1364,6 +1364,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "blank, seamless white walls, then the black fountain"
+      },
+      "A47098": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "smooth grey plaster where the photograph is white"
       }
     }
   }

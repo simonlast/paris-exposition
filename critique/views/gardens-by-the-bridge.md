@@ -622,6 +622,38 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · be
 
 **Next:** The open screen on the roof sits about half a metre lower and further left in the photograph.
 
+## A47098
+
+**Place Clichy · Gallery from the shops** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47098.webp" width="300" alt="Photograph A47098"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The building is a dull middle grey beside glaring paving. The photograph's plaster is near white
+2. A row of about eleven equal chairs lines the bed. The photograph has one or two pieces at the left
+3. The near pillar comes forward to the paving in the photograph and divides the bed. Ours stands behind one unbroken kerb
+4. The seated figure is a clay dummy, upright, with a ball for a head. The photograph has pale stone, bowed over its knee on a tall white block
+5. Through the bays stand other buildings. The photograph has dark trees, a low white house and a large round shrub
+6. The kerb is a thin, clean, grey strip. The photograph has a thick, pale, stained one with plants spilling over it
+7. The flowers are large and in strong red and yellow, for small, dense, pale ones
+8. The letters are thick and dark, where the photograph has thin, pale strokes
+9. The soffit is blank, with an evenly spaced string of bulbs
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Lettering and roof line | fail | fail | One even, grey skin with soft blotches |
+| Pillars and beam | fail | fail | Ruler-sharp, uniform grey pillars |
+| Seated figure and chairs | fail | fail | A smooth clay dummy, and a row of equal chairs |
+| Flower bed | fail | fail | One unbroken, thin kerb before the pillar |
+
+**Next:** The building is a dull middle grey beside bright paving. The photograph's plaster is near white.
+
 ## A47177
 
 **Gréber’s garden · Climbing nasturtiums** · matters 3 of 5
