@@ -216,9 +216,11 @@ function graded(a: number, d: number) {
 // A45420S has tall loose trees on the lower quay itself, before the dark wall,
 // and more along the street above. The straight-down photograph gives the
 // canopy: x -137 to -98 over the quay, then one row by the wall to -76. The
-// row by the river stops short of the carousel, which A45420S sees whole.
+// row by the river stops short of the carousel, which A45420S sees whole, and
+// at x -102: beyond that the ground lies bare from the air, and A73764X has
+// nothing before the white house of plot 54.
 export const quayGrove: Planting[] = [
-  { d: 8.4, from: -119, to: -98, step: 7 },
+  { d: 8.4, from: -119, to: -104, step: 7 },
   { d: 14.2, from: -134, to: -96, step: 6.6 },
   { d: 17.6, from: -93, to: -76, step: 6.2 },
   { d: 24.3, from: -136, to: -76, step: 8 },
@@ -239,6 +241,9 @@ export const quayGrove: Planting[] = [
       width: 0.78 + 0.2 * r,
       lift,
       elm: lift < 0,
+      // The two at the ends of their rows keep clear of that house.
+      ...(row === 0 && i === 2 && { height: 17, width: 0.6, angle: 0.79 }),
+      ...(row === 2 && i === 2 && { height: 15, width: 0.65, angle: 3.93 }),
     }
   }),
 )
