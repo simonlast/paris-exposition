@@ -188,15 +188,18 @@ function canopyRoof(f: Form) {
 const crest = { half: 1.45, y: 12.72, top: 13.24, arc: 0.72, post: 13.72 }
 const attic = { half: 0.76, foot: 8.96, head: 11.1 }
 function gables(f: Form) {
-  const steps = 15
+  const steps = 12
   // Just over the tiles: A47996S sees the pointed roofs beyond them.
   const above = 0.08
   const stop = -ridge.z - crest.half - 0.2
   for (const s of both) {
     // One half, from the corner to the foot of the raised middle. The other mirrors it.
     const near: number[][] = [[0, 0]]
+    // The first metre is level, as A45613S and A47989S show it from the river side.
+    const level = 1
+    near.push([0, roofAt(-level) + above], [-level, roofAt(-level) + above])
     for (let i = 0; i < steps; i++) {
-      const [z, zz] = [(i / steps) * -stop, ((i + 1) / steps) * -stop]
+      const [z, zz] = [i, i + 1].map((k) => -level + (k / steps) * (level - stop))
       const y = roofAt(zz) + above
       near.push([z, y], [zz, y])
     }

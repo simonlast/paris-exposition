@@ -12,7 +12,7 @@ export const front: readonly P[] = [
   [-9.72, 9],
   [-10.5, 9.8],
 ]
-export const wall = { east: -3.92, west: -12.6, thick: 0.28, main: 11.95, back: 16.3 } as const
+export const wall = { east: -3.92, west: -12.6, thick: 0.28, main: 11.95, back: 16.33 } as const
 export const heights = {
   floor: 0.12,
   sill: 0.8,
@@ -46,7 +46,7 @@ export const room = {
   west: -7.9,
   north: 12.06,
   south: 16.16,
-  ceiling: 3.15,
+  ceiling: 3.3,
   door: [12.1, 12.98],
   doorTop: 2.2,
   // The curved window, from its east end round to its west end.
@@ -67,6 +67,29 @@ export const room = {
     [-5.62, 14.75, 0],
     [-4.45, 15.72, -150],
   ],
+} as const
+// The river side, from A45613S and A47989S, solved on the plan with the house beside it.
+export const behind = {
+  windows: [
+    [-10.1, -9.02],
+    [-7.2, -6.1],
+  ],
+  sill: 4.5,
+  head: 5.62,
+  door: [-9.36, -8.54],
+  canopy: { from: -9.6, to: -8.3, y: [3.5, 3.69], z: 16.93 },
+  hood: { from: -4.05, to: -7.62, sag: 0.56, y: [3.31, 3.46] },
+  eave: { y: 5.52, z: 16.83 },
+  // A stretch of the roof beside the town hall is raised.
+  raised: { from: -6.62, y: 6.5, z: 16.64 },
+  // The party wall stands out to here above the terrace of the next house, and lower to the street.
+  party: { z: 16.77, y: 5.92, foot: 3.5, front: 17.36 },
+  beds: [
+    [-12.4, -9.83],
+    [-8.02, -3.98],
+  ],
+  kerb: { y: 0.13, z: 17.35 },
+  pipe: -4.62,
 } as const
 export const passage = { west: -12.42, south: 13.2 } as const
 

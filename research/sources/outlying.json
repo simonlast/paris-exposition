@@ -60,6 +60,15 @@
   ],
   "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
  },
+ "A45613S": {
+  "supports": [
+   "120h",
+   "120g",
+   "120f",
+   "120"
+  ],
+  "shows": "The river side of the village row: the inn, the bourgeois house with tiles, shutters, stable door and terrace, the weaver's house with its curved window, and the west gable of the town hall."
+ },
  "A45617": {
   "supports": [
    "120f",
@@ -341,6 +350,15 @@
    "sculpture/tous-three-shade.webp",
    "sculpture/tous-three.bin"
   ]
+ },
+ "A47989S": {
+  "supports": [
+   "120h",
+   "120g",
+   "120f",
+   "120"
+  ],
+  "shows": "The river side of the village row: the inn, the bourgeois house with tiles, shutters, stable door and terrace, the weaver's house with its curved window, and the west gable of the town hall."
  },
  "A47993": {
   "supports": [

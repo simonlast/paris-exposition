@@ -151,6 +151,8 @@ function walls(f: Form) {
     }
     stripes(f, a, b, 2.45, top)
     cornice(f, 0, long)
+    f.use('plaster', 0x1d1916)
+    f.quad([a, y0, -0.055], [b, y0, -0.055], [b, 2.46, -0.055], [a, 2.46, -0.055])
     for (let i = 0; i < 4; i++)
       leaf(f, a + ((b - a) * i) / 4, a + ((b - a) * (i + 1)) / 4, y0, 2.37, -0.03, i === 1)
     f.use('oak', oak)
@@ -215,7 +217,7 @@ function ceilingOf(f: Form) {
     f.board([0, 0, 1], () => f.box(W + (i + 0.5) * w, top, (N + S) / 2, w - 0.012, 0.02, S - N, 0.004))
   }
 }
-const [sill, bar, head] = [0.79, 2.27, 2.89]
+const [sill, bar, head] = [0.82, 2.46, 3.08]
 // A shallow bow of three lights. The middle one opens in two leaves of small leaded panes.
 function bowWindow(f: Form) {
   const line = arc(0, 24)
@@ -286,6 +288,18 @@ function bowWindow(f: Form) {
   light(bow.from - 0.07, p + 0.06, bar + 0.07, head - 0.04, true)
   light(p - 0.06, q + 0.06, bar + 0.07, head - 0.04, true)
   light(q - 0.06, bow.to + 0.07, bar + 0.07, head - 0.04, true)
+  // The side lights open in two leaves that meet in the middle, as the river side shows.
+  for (const [l, r] of [
+    [bow.from, p],
+    [q, bow.to],
+  ]) {
+    const x = (l + r) / 2
+    const [c, d] = [at(x + 0.05), at(x - 0.05)]
+    f.use('oak', oak, 1.1)
+    f.at(at(x)[0], 0, at(x)[1], (Math.atan2(d[1] - c[1], d[0] - c[0]) * 180) / Math.PI, () =>
+      f.board([0, 1, 0], () => f.box(0, sill, 0, 0.07, head - sill, 0.06, 0.008)),
+    )
+  }
   // The underside of the lintel.
   f.use('plaster', 0x8d7d68)
   deck(f, [[bow.from, S - 0.02], ...line, [bow.to, S - 0.02]], head + 0.015, head + 0.03)
@@ -715,10 +729,10 @@ function tableOf(f: Form) {
     deck(f, cut(0.17, 0.3, 0.06), y + 0.09, y + t.top - 0.12)
     deck(f, cut(0.29, 0.44, 0.1), y, y + 0.09)
     // A cloth of pale linen along the middle, and a stoneware bowl.
-    f.use('weave', 0xa39a87)
+    f.use('drugget', 0xa39a87)
     const top = y + t.top + 0.003
     f.quad([-0.25, top, 0.62], [0.25, top, 0.62], [0.25, top, -0.62], [-0.25, top, -0.62])
-    f.use('weave', 0x8c8069)
+    f.use('drugget', 0x8c8069)
     for (const s of both) {
       const x = 0.21 * s
       f.quad(

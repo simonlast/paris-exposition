@@ -1,12 +1,12 @@
 import type { Form, XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
-import { crest, lining, plank, plainTiles } from './bourgeoisRoof.ts'
-import { axis, front, heights, roof, wall } from './tisserandPlan.ts'
+import { crest, gutter, lining, plank, plainTiles } from './bourgeoisRoof.ts'
+import { axis, behind as river, front, heights, roof, wall } from './tisserandPlan.ts'
 import { deck } from './tousShell.ts'
 
 // Two levels of roof on the weaver's house: a skirt over the ground floor on both sides of the bay,
 // and the bay's own hipped roof, whose ridge runs back between the neighbours. Both plates of the
-// front show them. The slopes behind the bay are inferred from the air photograph.
+// front show them. The river side is in A45613S and A47989S.
 const tile = [0xa39c90, 0xaaa396, 0x9b9489, 0xb0a99c, 0xa09a8e, 0x969085, 0xa79f92, 0xaea698]
 const board = 0x4a4038
 // Heights above a line of the plan that rise inwards.
@@ -49,7 +49,7 @@ const sides: Plane[] = [
 ].map(([a, b]) => plane(a as P, b as P, roof.over, heights.eave, roof.bay))
 const main = plane([wall.east, wall.main], [wall.west, wall.main], roof.over, heights.eave, roof.main)
 export const ridgeY = heights.eave + roof.main * (roof.ridge - wall.main + roof.over)
-export const rear = { y: heights.eave - 0.02, z: wall.back + 0.5 }
+const rear = river.eave
 
 const boards = (f: Form, a: P, b: P, y: number, inward: P, deep: number, slope: number) => {
   // Rafters under the eave, at right angles to it, and the board that closes their ends.
@@ -150,16 +150,39 @@ function behind(f: Form) {
     [W, eave],
   ])
   boards(f, [-7.5, eave], [W, eave], heights.eave, [0, 1], roof.over, roof.main)
-  const fall = (ridgeY - rear.y) / (rear.z - roof.ridge)
-  const far: XYZ[] = [
-    [E, ridgeY, roof.ridge],
-    [W, ridgeY, roof.ridge],
-    [W, rear.y, rear.z],
-    [E, rear.y, rear.z],
-  ]
-  plainTiles(f, far, tile, { wide: 0.165, show: 0.08 })
-  lining(f, far, board, 0.06)
-  boards(f, [E, rear.z], [W, rear.z], rear.y, [0, -1], 0.5, fall)
+  // The river side. Its east end is raised over the room beside the town hall, and the lower eave
+  // runs on in front of it.
+  const { raised } = river
+  const edge = (l: number, r: number, y: number, z: number, high: number, top: number) => {
+    const fall = (high - y) / (z - top)
+    const far: XYZ[] = [
+      [r, high, top],
+      [l, high, top],
+      [l, y, z],
+      [r, y, z],
+    ]
+    plainTiles(f, far, tile, { wide: 0.165, show: 0.08 })
+    lining(f, far, board, 0.06)
+    for (let x = l + 0.09; x < r; x += 0.17)
+      plank(f, [x, y - 0.1, z - 0.02], [x, y - 0.1 + fall * 0.42, z - 0.44], 0.07, 0.05, 0x8f8271)
+    plank(f, [l, y - 0.03, z - 0.01], [r, y - 0.03, z - 0.01], 0.13, 0.028, 0x7a5a42)
+    f.at(0, 0, 0, 180, () => gutter(f, [-r, y, -z], [-l, y, -z], 0.065, 0x77766f))
+  }
+  const slope = (ridgeY - rear.y) / (rear.z - roof.ridge)
+  edge(W + 0.22, raised.from, rear.y, rear.z, ridgeY, roof.ridge)
+  edge(raised.from, E, rear.y, rear.z, rear.y + 0.52 * slope, rear.z - 0.52)
+  edge(raised.from - 0.12, E, raised.y, raised.z, ridgeY, roof.ridge)
+  const x = raised.from - 0.1
+  // The upright wedge at its west end.
+  f.use('oak', 0x5c4838)
+  const under = rear.z - 0.05
+  f.quad(
+    [x, ridgeY - 0.05, roof.ridge],
+    [x, ridgeY - slope * (under - roof.ridge) - 0.05, under],
+    [x, raised.y - 0.03, raised.z],
+    [x, ridgeY - 0.02, roof.ridge],
+  )
+  plank(f, [x, raised.y, raised.z], [x, ridgeY, roof.ridge], 0.16, 0.03, 0x6a5140, 0.03)
   crest(f, [E, ridgeY, roof.ridge], [W, ridgeY, roof.ridge], 0.085, tile)
 }
 // The skirts: their eave follows the ground floor, their top meets the wall of the upper floor.

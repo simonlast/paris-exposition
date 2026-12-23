@@ -1,7 +1,7 @@
 import { Form, type XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
 import { casement, dim } from './bourgeois.ts'
-import { balcony, axis, front, heights as h, porch, room, wall } from './tisserandPlan.ts'
+import { axis, balcony, behind, front, heights as h, porch, room, wall } from './tisserandPlan.ts'
 import { ridgeY, roofs } from './tisserandRoof.ts'
 import { deck, facing } from './tousShell.ts'
 
@@ -466,7 +466,7 @@ function porchOf(f: Form) {
   f.at(west + 0.2, 0, wall.main, -90, () => brickwork(f, 0, wall.main - z0 - 0.3, -0.06, top))
   f.at(0, 0, wall.main, 180, () => {
     const o = { l: -door[1], r: -door[0], y0: h.floor, y1: head }
-    brickwork(f, -east + 0.2, -west - 0.2, -0.06, top, [o])
+    brickwork(f, -east + 0.2, -west - 0.2, -0.06, top + 0.08, [o])
     reveal(f, o, 0.11, false)
   })
   // Clay tiles underfoot, and the stone step before them.
@@ -658,7 +658,7 @@ const edge: readonly P[] = [
   [9.72, 5.84],
   [12.5, 8.74],
   [14.1, ridgeY + 0.28],
-  [wall.back + 0.1, 6.42],
+  [behind.party.z, behind.party.y],
 ]
 const over = (z: number) => {
   for (let i = 1; i < edge.length; i++)
@@ -677,10 +677,28 @@ function party(f: Form) {
     const [a, b] = [edge[i - 1][0], edge[i][0]]
     const most = (z: number) => low(Math.min(b, Math.max(a, z)))
     f.at(E, 0, b, -90, () => brickwork(f, 0, b - a, balcony.slab[1], (x) => most(b - x)))
-    f.at(W, 0, a, 90, () => brickwork(f, 0, b - a, 4.4, (x) => most(a + x)))
+    // Smooth render on the side of the next house.
+    f.at(W, 0, a, 90, () => {
+      f.use('stucco', 0x918a7e)
+      f.quad([0, 3, 0], [b - a, 3, 0], [b - a, low(b), 0], [0, low(a), 0])
+    })
   }
   f.at(E, 0, n, 180, () => brickwork(f, 0, E - W, balcony.slab[1], low(n)))
-  f.at(W, 0, s, 0, () => brickwork(f, 0, E - W, -0.06, low(s)))
+  const { foot, front: end } = behind.party
+  f.at(W, 0, s, 0, () => brickwork(f, 0, E - W, foot, low(s)))
+  // Its lower part goes on to the street beside the terrace.
+  f.at(W, 0, end, 0, () => brickwork(f, 0, E - W, -0.06, foot - 0.07))
+  f.at(E, 0, end, -90, () => brickwork(f, 0, end - wall.back + 0.02, -0.06, foot - 0.07))
+  f.use('stucco', cast)
+  f.box(
+    (E + W) / 2,
+    foot - 0.07,
+    (end + wall.back) / 2 + 0.02,
+    E - W + 0.06,
+    0.07,
+    end - wall.back + 0.08,
+    0.012,
+  )
   // Bricks on edge along the slope.
   for (let i = 1; i < edge.length; i++) {
     const [[a, b], [c, d]] = [edge[i - 1], edge[i]]
@@ -707,24 +725,27 @@ function party(f: Form) {
     }
   }
 }
-// No picture shows the river side. It goes on in the same bricks, with the openings of the plan.
+// The river side: two tall windows under the eave, a slab over the garden door, and a hood that
+// follows the curved window of the dining room. The low windows on the stairs are from the plan.
 function river(f: Form) {
   const { bow } = room
+  const { hood, canopy, eave, raised } = behind
   facing(f, [wall.west, wall.back], [wall.east, wall.back], (long) => {
     const at = (x: number) => x - wall.west
-    const way = { l: at(bow.to), r: at(bow.from), y0: -0.1, y1: 3.02 }
-    const door = { l: at(-9.15), r: at(-8.29), y0: h.floor, y1: 2.3 }
+    const way = { l: at(bow.to), r: at(bow.from), y0: -0.1, y1: hood.y[0] }
+    const door = { l: at(behind.door[0]), r: at(behind.door[1]), y0: h.floor, y1: 2.3 }
     const stairs = [
-      { l: at(-12.05), r: at(-11.5), y0: 1.3, y1: 2.4 },
-      { l: at(-11.2), r: at(-10.62), y0: 1.3, y1: 2.4 },
+      { l: at(-12.2), r: at(-11.6), y0: 1.3, y1: 2.4 },
+      { l: at(-11.4), r: at(-10.8), y0: 1.3, y1: 2.4 },
     ]
-    const tops = [-5.84, -8.72, -11.34].map((x) => ({
-      l: at(x) - 0.55,
-      r: at(x) + 0.55,
-      y0: h.upper[0],
-      y1: 5.4,
+    const tops = behind.windows.map(([l, r]) => ({
+      l: at(l),
+      r: at(r),
+      y0: behind.sill,
+      y1: behind.head,
     }))
-    brickwork(f, 0, long, -0.06, h.eave + 0.1, [way, door, ...stairs, ...tops])
+    brickwork(f, 0, long, -0.06, eave.y + 0.35, [way, door, ...stairs, ...tops])
+    brickwork(f, at(raised.from), long, eave.y + 0.35, raised.y + 0.2)
     reveal(f, door, 0.11, false)
     leaf(f, door.l, door.r, h.floor, door.y1, -0.11, false)
     for (const o of [...stairs, ...tops]) {
@@ -734,31 +755,59 @@ function river(f: Form) {
       casement(f, (o.l + o.r) / 2, o.r, o.y0, o.y1, -0.13)
       dim(f, o.l, o.r, o.y0, o.y1)
     }
-    // Lintel and lead over the curved window.
-    f.use('stucco', cast, 0.94)
-    const arc = (d: number): P[] =>
-      Array.from({ length: 17 }, (_, i) => {
-        const t = (2 * i) / 16 - 1
-        return [way.l - d + ((way.r - way.l + 2 * d) * i) / 16, -(bow.sag + d) * (1 - t * t)]
+    f.use('stucco', cast, 1.04)
+    const [y, Y] = canopy.y
+    const out = canopy.z - wall.back
+    const mid = (at(canopy.from) + at(canopy.to)) / 2
+    f.box(mid, y, out / 2 - 0.05, canopy.to - canopy.from, Y - y, out + 0.1, 0.015)
+    // The beam over the curved window, and the slab on it.
+    const arc = (l: number, r: number, sag: number, z = 0): P[] =>
+      Array.from({ length: 25 }, (_, i) => {
+        const t = i / 12 - 1
+        return [l + ((r - l) * i) / 24, z + sag * (1 - t * t)]
       })
-    f.at(0, 0, 0, 0, () => {
-      deck(
-        f,
-        [...arc(0.06).map(([x, z]): P => [x, -z]), [way.r + 0.06, -0.09], [way.l - 0.06, -0.09]],
-        3.02,
-        3.2,
+    const cap = (line: P[], back: number, low: number, high: number) =>
+      deck(f, [...line, [line[24][0], -back], [line[0][0], -back]], low, high)
+    f.use('stucco', cast, 0.96)
+    cap(arc(way.l - 0.08, way.r + 0.08, bow.sag + 0.1, 0.03), 0.09, 3.04, hood.y[0])
+    cap(arc(at(hood.to), at(hood.from), hood.sag, 0.035), 0.05, hood.y[0], hood.y[1])
+    // A broad pipe from the gutter to the ground.
+    f.use('metal', 0x7f786c)
+    const x = at(behind.pipe)
+    const z = eave.z - wall.back
+    f.tube(
+      [
+        [x + 0.2, eave.y - 0.05, z + 0.05],
+        [x + 0.2, eave.y - 0.16, z + 0.04],
+        [x + 0.12, eave.y - 0.34, 0.2],
+        [x, eave.y - 0.56, 0.08],
+        [x, eave.y - 0.75, 0.075],
+        [x, 0.02, 0.075],
+      ],
+      0.05,
+      14,
+    )
+    for (const t of [3.6, 2.1, 0.6])
+      f.tube(
+        [
+          [x, t, 0.075],
+          [x, t + 0.08, 0.075],
+        ],
+        0.06,
+        14,
       )
-      f.use('zinc', 0x7f7c74)
-      deck(f, [...arc(0.1).map(([x, z]): P => [x, -z]), [way.r + 0.1, 0], [way.l - 0.1, 0]], 3.2, 3.225)
-    })
   })
-  // The low wall of the back garden, open before the door.
-  for (const [a, b] of [
-    [wall.west + 0.1, -9.62],
-    [-7.75, wall.east],
-  ]) {
-    f.at(a, 0, 17.35, 0, () => brickwork(f, 0, b - a, -0.06, 0.42))
-    f.at(b, 0, 17.23, 180, () => brickwork(f, 0, b - a, -0.06, 0.42))
-    f.at(a, 0, 17.35, 0, () => onEdge(f, 0, b - a, 0.42, 0.075, -0.15, 0.03))
+  // Low kerbs of stone round two beds, open before the door.
+  const { kerb, beds } = behind
+  const deep = kerb.z - wall.back
+  for (const [l, r] of beds) {
+    f.use('stucco', 0xaaa496)
+    f.box((l + r) / 2, -0.06, kerb.z - 0.11, r - l, kerb.y + 0.06, 0.22, 0.02)
+    for (const x of [l + 0.09, r - 0.09]) {
+      if (x < -12 || x > -4.2) continue
+      f.box(x, -0.06, kerb.z - deep / 2 - 0.1, 0.18, kerb.y + 0.06, deep - 0.2, 0.02)
+    }
+    f.use('mud', 0x5a4a37)
+    f.box((l + r) / 2, 0, kerb.z - deep / 2 - 0.1, r - l - 0.2, 0.09, deep - 0.2)
   }
 }
