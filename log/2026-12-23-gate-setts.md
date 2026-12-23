@@ -21,3 +21,9 @@ Photographs: A46338S, A47920 and A46137S, and the list of what gives the entranc
 ## Open
 
 - A46338S may show rows that run away from the camera right of the middle. Ours all run across.
+
+## Second round, after a critic gave the gate 4 of 10
+
+- Corners are knocked rounder, neighbours differ less in tone, and dust fills whole runs of joints level. Sharp corners and a colour for each stone read as new brick paving.
+- The pavements before the gate were laid in street stones by mistake. A47920 shows them plain and worn.
+- The dark patches in A45504S, on the southern avenue, are water from the hose that lies there. They stay out.
