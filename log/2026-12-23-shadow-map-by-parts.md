@@ -10,6 +10,14 @@
 - A test follows all parts with a card that answers late: each is asked for before it is drawn, drawn once, and together they cover the map.
 - The hard case "a kept shadow in parts" does the same on the card: 16 parts of the valley's shadow map, each asked for with nothing drawn, then drawn once it lacks nothing. The picture is that of three.js but for 0.06 % of its dots.
 
+### The map is made when the site is built
+
+- `tools/makeShade.mjs` opens the fair after its shapes are cut, draws the 64 squares from the finest shapes that the map can show, and keeps their depths as files of 16 bits a dot ([depth.ts](../src/marquetry/depth.ts): each dot is guessed from three neighbours, and only the difference is packed). **22.5 MB for all 64,** 0.08 to 1 MB each. The page fetches the nearest first and writes one a frame. Before, the map asked for the shapes of the whole fair, over 1,000 MB.
+- They hold for the sun of the walk. A photograph with a sun of its own still draws the map from shapes.
+- Where the files are on their way, the map is empty at first and not drawn roughly. That first rough picture of the whole fair was the largest single piece of work at the start: without a graphics card it took three minutes and more than 10 GB.
+- **Did not work at first:** two runs died for want of memory, both because of that picture. And each time a square was asked for, it was also drawn into a scissor of no size, which costs the card every corner of every triangle. [gl.ts](../src/marquetry/gl.ts) now leaves out a draw that goes nowhere, so asking is free on the visitor's card too.
+- It takes under eight minutes here, five of them for opening the page and for the ready-made shapes.
+
 ## Beds were gone from the air
 
 From high up, things smaller than a few dots are left out (`aerialDetail` in [detail.ts](../src/renderer/detail.ts)). Shapes of many triangles counted as smaller still, up to a hundred times, as they are dear. The comment there says that planting stays, but the finish of the beds had lost the name by which it was known. The old renderer has an extra, simple bed for the air that was large enough to stay. The new one has none, as its plants get simpler by themselves, so all flowers, ferns and climbers were gone from the map. Beds have their name again, and the number of triangles counts no more where shapes are drawn in pieces. The shadows of beds went at 120 to 180 m for the same old reason, and stay now. `tests/bedsInPieces.test.mjs` looks from 2 to 700 m.

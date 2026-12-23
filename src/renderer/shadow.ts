@@ -276,11 +276,19 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     direction.copy(towards)
     shadow.camera.layers.mask = layers.mask
     softer.set(shadow.camera, soft)
-    cast(renderer, scene, undefined, bare)
-    renew()
-    whole = true
-    come.length = 0
     written = made && made.sun.angleTo(towards) < 1e-4 ? tiles.map(() => false) : undefined
+    come.length = 0
+    renew()
+    // What comes from files soon is not drawn before: a whole fair takes long, however rough.
+    whole = !bare && !written
+    cast(renderer, scene, undefined, !whole)
+    if (!whole) {
+      const before = renderer.getRenderTarget()
+      map.scissor.set(0, 0, siteSize, siteSize)
+      renderer.setRenderTarget(map)
+      renderer.clear(false, true, false)
+      renderer.setRenderTarget(before)
+    }
     uniforms.siteMap.value = map.depthTexture
   }
   /** Something new casts a shadow. */
