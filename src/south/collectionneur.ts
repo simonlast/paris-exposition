@@ -10,12 +10,11 @@ import { letter } from '../signs/sticks.ts'
 import type { Place } from '../model.ts'
 import { bush, turfed } from '../gardens.ts'
 import { backedPane, beam, both, box, drum, finish, group, relief, sized } from '../kit.ts'
-import { clamp, dice, ease, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
-import { dancers } from './bernard.ts'
+import { clamp, dice, figure, fuse, hedge, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { boudoir } from './boudoir.ts'
 import { clear } from './laliqueHall.ts'
 import { grandSalon } from './grandSalon.ts'
-import { grand, janniot, moved, rise, salon, scale } from './hotelSites.ts'
+import { frieze, grand, janniot, moved, rise, salon, scale } from './hotelSites.ts'
 import plate from './embrace.json' with { type: 'json' }
 import { painting } from '../paintings.ts'
 import { mix, noise } from './plumet.ts'
@@ -175,10 +174,10 @@ function rotunda() {
   ]
   for (const [a, b] of runs) parts.push(arc(a, b, 0, 5.72, r, white))
   parts.push(
-    arc(-reach, reach, 5.72, 5.94, r + 0.07, white),
+    arc(-reach, reach, 5.72, frieze.foot, r + 0.07, white),
     shelf(-reach, reach, 5.72, r, r + 0.07, false),
   )
-  parts.push(shelf(-reach, reach, 5.94, r, r + 0.07, true))
+  parts.push(shelf(-reach, reach, frieze.foot, r - 0.03, r + 0.07, true))
   for (const c of [-turn, 0, turn]) {
     // Deep reveals, a lintel, and the hood that swells over each window.
     parts.push(
@@ -222,9 +221,9 @@ function rotunda() {
   // Fascia over the frieze, then the shallow stepped roof. The wall behind the
   // panels closes the joints beside them.
   parts.push(
-    arc(-reach, reach, 5.9, 7.8, r - 0.03, white),
-    arc(-reach, reach, 7.76, 8.33, r + 0.07, white),
-    shelf(-reach, reach, 7.76, r, r + 0.07, false),
+    arc(-reach, reach, frieze.foot - 0.04, frieze.top + 0.04, r - 0.03, white),
+    arc(-reach, reach, frieze.top, 8.33, r + 0.07, white),
+    shelf(-reach, reach, frieze.top, r - 0.03, r + 0.07, false),
   )
   parts.push(
     arc(-reach, reach, 8.3, 8.36, r + 0.12, pale),
@@ -247,32 +246,15 @@ function rotunda() {
   return fuse(...parts)
 }
 
-// Bernard's three panels share the wall, divided by narrow strips.
-function panel(k: number) {
-  const from = [-71, -23.2, 25.2][k],
-    to = [-25.2, 23.2, 71][k]
-  const w = (to - from) * rad * r,
-    h = 1.82,
-    depth = dancers(w, k)
-  return sheet(
-    168,
-    94,
-    (u, v) => {
-      const a = (from + (to - from) * u) * rad,
-        edge = Math.min(1, 16 * Math.min(u, 1 - u), 12 * Math.min(v, 1 - v)),
-        q = r - 0.003 + 0.036 * edge * depth((u - 0.5) * w, v * h)
-      return [q * Math.sin(a), 5.94 + v * h, q * Math.cos(a)]
-    },
-    (x, _y, z) => mix(0xeee7d8, 0xfbf6ea, ease(0, 0.025, Math.hypot(x, z) - r)),
-  )
-}
+// Joseph Bernard's three panels stand between these strips, see `frieze` in
+// hotelSites.ts and sculptureSites.ts.
 const strips = () => {
   const parts: T.BufferGeometry[] = []
   for (const c of [-24.2, 24.2])
     parts.push(
-      arc(c - 1, c + 1, 5.94, 7.76, r + 0.07, white, 2),
-      side(c - 1, 5.94, 7.76, r, r + 0.07, true),
-      side(c + 1, 5.94, 7.76, r, r + 0.07, false),
+      arc(c - 1, c + 1, frieze.foot, frieze.top, r + 0.07, white, 2),
+      side(c - 1, frieze.foot, frieze.top, r - 0.03, r + 0.07, true),
+      side(c + 1, frieze.foot, frieze.top, r - 0.03, r + 0.07, false),
     )
   return fuse(...parts)
 }
@@ -995,7 +977,6 @@ export function collectionneur(_: Place) {
     group(0, 0, round.z, 180, () => {
       whole('rotunda', rotunda, 0, 0, 0)
       whole('strips', strips, 0, 0, 0)
-      for (const k of [0, 1, 2]) whole('frieze' + k, () => panel(k), 0, 0, 0)
       for (const a of [-round.turn, 0, round.turn]) {
         whole('curtain', glazing, 0, 0, 0, a)
         whole('sash', sashes, 0, 0, 0, a)

@@ -18,7 +18,7 @@ import { decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
-import { janniot, salon } from './south/hotelSites.ts'
+import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
@@ -524,6 +524,16 @@ const placed: Site[] = [
     z: janniot.z + salon.group.d / 2,
     facing: 180,
   },
+  // Joseph Bernard's dancers on the round salon, bent to its wall (tools/rotunda_frieze).
+  ...Object.entries(frieze.panels).map(([side, middle]) => ({
+    name: 'Collectionneur · Dancers, ' + side,
+    cast: 'bernard-round-' + side,
+    stuff: 'limestone' as const,
+    ...ground(0, salon.round.z),
+    y: frieze.foot * rise,
+    facing: 180 + middle,
+    reach: 45,
+  })),
   {
     // A woman before a slab hung with leaves. Sculptor not known.
     name: 'La Maîtrise · Stone nude on the lawn',
