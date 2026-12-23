@@ -1,6 +1,7 @@
 // Every check of baked files, sources, statues and the log, as many at once as there
 // are processors. Each one's output is shown whole when it ends.
 //   npm run check:assets
+//   npm run check:own    without the files that every join makes again
 import { spawn } from 'node:child_process'
 import { availableParallelism } from 'node:os'
 
@@ -30,6 +31,10 @@ const checks = [
   'node tools/keyViews.mjs --check',
   'node tools/roomLight.mjs --check',
 ]
+// Made from the whole fair, so a branch alone can't have them right for long.
+const joined = /groundZones|architectureForms|boatDecks|shelter|check:record/
+if (process.argv.includes('--own'))
+  checks.splice(0, checks.length, ...checks.filter((check) => !joined.test(check)))
 const failed = []
 const run = (check) =>
   new Promise((done) => {

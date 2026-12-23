@@ -34,7 +34,7 @@
   ],
   "shows": "The front, the hanging banners and the street lamp.",
   "files": [
-   "src/banner.webp"
+   "src/flags/badges.webp"
   ]
  },
  "A45647S": {
@@ -131,6 +131,35 @@
    "italy/frieze.webp"
   ]
  },
+ "A48040S": {
+  "supports": [
+   "75"
+  ],
+  "shows": "The front frieze square on during demolition, with every figure clear of the recess.",
+  "files": [
+   "sculpture/belgian-front-labourers.bin",
+   "sculpture/belgian-front-labourers-normal.webp",
+   "sculpture/belgian-front-labourers-shade.webp",
+   "sculpture/belgian-front-reclining.bin",
+   "sculpture/belgian-front-reclining-normal.webp",
+   "sculpture/belgian-front-reclining-shade.webp",
+   "sculpture/belgian-front-seated.bin",
+   "sculpture/belgian-front-seated-normal.webp",
+   "sculpture/belgian-front-seated-shade.webp",
+   "sculpture/belgian-front-greeting.bin",
+   "sculpture/belgian-front-greeting-normal.webp",
+   "sculpture/belgian-front-greeting-shade.webp",
+   "sculpture/belgian-front-elders.bin",
+   "sculpture/belgian-front-elders-normal.webp",
+   "sculpture/belgian-front-elders-shade.webp"
+  ]
+ },
+ "A48041S": {
+  "supports": [
+   "75"
+  ],
+  "shows": "The same frieze from a step to the side. Averaged with A48040S for the carving."
+ },
  "A73293": {
   "supports": [
    "66",
@@ -190,6 +219,24 @@
    "83"
   ]
  },
+ "PH73541": {
+  "type": "photograph",
+  "title": "Fontaine de la place de la Concorde",
+  "maker": "Hippolyte Blancard",
+  "date": "about 1890",
+  "archive": "Musée Carnavalet, on Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/w/index.php?search=PH73541&ns6=1",
+  "licence": "CC0 1.0",
+  "shows": "The whole fountain with its six seated figures, both bowls and the rim of the basin.",
+  "supports": [
+   "concorde-towns"
+  ],
+  "files": [
+   "sculpture/concorde-fountain-normal.webp",
+   "sculpture/concorde-fountain-shade.webp",
+   "sculpture/concorde-fountain.bin"
+  ]
+ },
  "PH73550": {
   "type": "photograph",
   "title": "Statue de la ville de Bordeaux, place de la Concorde",
@@ -208,6 +255,24 @@
    "sculpture/concorde-bordeaux.bin"
   ]
  },
+ "PH73563": {
+  "type": "photograph",
+  "title": "Statue de la ville de Nantes, place de la Concorde",
+  "maker": "Hippolyte Blancard",
+  "date": "about 1890",
+  "archive": "Musée Carnavalet, on Wikimedia Commons",
+  "link": "https://commons.wikimedia.org/w/index.php?search=PH73563&ns6=1",
+  "licence": "CC0 1.0",
+  "shows": "The town from the front, seated on her pavilion with rudder and staff of Mercury.",
+  "supports": [
+   "concorde-towns"
+  ],
+  "files": [
+   "sculpture/concorde-nantes-normal.webp",
+   "sculpture/concorde-nantes-shade.webp",
+   "sculpture/concorde-nantes.bin"
+  ]
+ },
  "polito-brasini": {
   "type": "plan",
   "title": "Padiglione Italiano · 16 project drawings",
@@ -221,6 +286,42 @@
    "83"
   ]
  },
+ "pop-00159126": {
+  "type": "photograph",
+  "title": "Pavillon des Alpes-Maritimes · garden",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159126",
+  "licence": "Link only",
+  "shows": "The ring of pillars, the terrace and the wall with the relief.",
+  "supports": [
+   "101"
+  ]
+ },
+ "pop-00159127": {
+  "type": "photograph",
+  "title": "Pavillon des Alpes-Maritimes · garden with fountain",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159127",
+  "licence": "Link only",
+  "shows": "The urn, the pool and the eaves of the wall.",
+  "supports": [
+   "101"
+  ]
+ },
+ "pop-00159174": {
+  "type": "photograph",
+  "title": "Pavillon de l’Élégance · front",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159174",
+  "licence": "Link only",
+  "shows": "The porch on two columns, the long window, the ironwork by Baguès and part of the patterned walls. Heights are scaled from it.",
+  "supports": [
+   "103"
+  ]
+ },
  "pop-00159502": {
   "type": "photograph",
   "title": "Pavillon de l’Italie · three-quarter view",
@@ -231,6 +332,21 @@
   "shows": "Front and side together.",
   "supports": [
    "83"
+  ]
+ },
+ "pop-00159571": {
+  "type": "photograph",
+  "title": "Pavillon de l’Élégance · carved group",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159571",
+  "licence": "Link only",
+  "shows": "The pattern of leaves on the front wall, and winged figures that are not built yet.",
+  "supports": [
+   "103"
+  ],
+  "files": [
+   "paintings/elegance-leaves.webp"
   ]
  },
  "RP-F-2012-96-155": {

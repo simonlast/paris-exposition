@@ -4,6 +4,7 @@ import { sunOnly } from './cast.ts'
 import { cut as cutTo, type Clusters } from './clusters.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { jobOf, smallest, type Cutter } from './refine.ts'
+import { laterOf, type Later } from './later.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -106,6 +107,10 @@ type Group = {
 }
 export type Hidden = (box: T.Box3, mesh: T.Mesh) => boolean | undefined
 
+// Told by the camera of a shadow map: what falls only where another map decides.
+const elsewhere = new WeakMap<T.Camera, Hidden>()
+export const leavesOut = (sun: T.Camera, test: Hidden) => void elsewhere.set(sun, test)
+
 const several = (mesh: T.Mesh): mesh is Several => !!(mesh as T.InstancedMesh).isInstancedMesh
 const plain = T.Object3D.prototype
 const identity = new T.Matrix4()
@@ -129,6 +134,7 @@ export const hasVersions = (mesh: T.Object3D, versions: Versions) => void swappi
 type Share = (distance: number) => number
 const thinning = new WeakMap<T.Object3D, Share>()
 export const thinsBy = (mesh: T.Object3D, share: Share) => void thinning.set(mesh, share)
+export const shareOf = (mesh: T.Object3D) => thinning.get(mesh)
 // Told which camera looks, whenever a mesh is in the picture.
 const watching = new WeakMap<T.Object3D, (camera: T.Camera) => void>()
 export function whenSeen(mesh: T.Object3D, tell: (camera: T.Camera) => void) {
@@ -501,6 +507,17 @@ type Place = {
   // Where the simpler steps go in the list once the shape is cut in pieces, and
   // how many corners there is room for.
   spare?: { start: number; room: number; g: T.BufferGeometry; from: number; scale: number }
+  // Of a light version, which stands in for a shape that comes later.
+  wait?: Wait
+}
+// The room on the card for a shape that comes later, and what to do once it is there.
+export type Wait = {
+  note: Later
+  start: number
+  base: number
+  geometry: T.BufferGeometry
+  formats: [string, Format][]
+  users: ((place: Place) => void)[]
 }
 const longest = 3 * 2048
 // Room in the table for the pieces of shapes that are cut later.
@@ -574,6 +591,11 @@ function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
   }
   return list
 }
+// As many pieces as the full shape will have. Until then the first draws the light one.
+function cutsFor(corners: number, light: number, box: T.Box3): Cut[] {
+  const many = corners <= 2 * longest ? 1 : Math.ceil(corners / longest)
+  return Array.from({ length: many }, (_, k) => ({ start: 0, count: k ? 0 : light, box }))
+}
 // Directions in short numbers, unless they hold something else.
 function shortNormals(shapes: [T.BufferGeometry, Place][], vertices: number) {
   const data = new Int16Array(vertices * 4)
@@ -604,16 +626,29 @@ function join(members: Part[], fine: boolean) {
     names.every((k) => a.attributes[k] === b.attributes[k])
   const names = vertexNames(first)
   const byPosition = new Map<unknown, typeof known>()
+  const geometry = new T.BufferGeometry()
   let vertices = 0,
     corners = 0
+  const waiting: Place[] = []
   const makers = new Map(members.flatMap((m) => m.shapes.map((g) => [g, m] as const)))
   for (const g of makers.keys()) {
     if (shapes.has(g)) continue
     const alike = byPosition.get(g.attributes.position) ?? []
     byPosition.set(g.attributes.position, alike)
     const twin = alike.find(([other]) => same(g, other))
+    const note = laterOf(g)
+    // A light version has a place of its own, as it will move to the full shape.
+    const put = (place: Place) => {
+      if (!note) return void shapes.set(g, place)
+      const cuts = cutsFor(note.corners, place.count, boxOf(g))
+      const rest = names.map((name): [string, Format] => [name, formatOf(g, name)])
+      const wait: Wait = { note, start: 0, base: 0, geometry, formats: rest, users: [] }
+      const own = { ...place, cuts, spare: undefined, wait }
+      waiting.push(own)
+      shapes.set(g, own)
+    }
     if (twin) {
-      shapes.set(g, twin[1])
+      put(twin[1])
       continue
     }
     const size = g.attributes.position.count
@@ -634,12 +669,19 @@ function join(members: Part[], fine: boolean) {
       place.spare = { start: corners, room, g, from, scale }
       corners += room
     }
-    shapes.set(g, place)
+    put(place)
     alike.push([g, place])
     known.push([g, place])
     vertices += size
   }
-  const geometry = new T.BufferGeometry()
+  // Room for what comes later lies behind everything that is there.
+  const room = { vertices: 0, corners: 0 }
+  for (const { wait } of waiting) {
+    wait!.start = corners + room.corners
+    wait!.base = vertices + room.vertices
+    room.corners += wait!.note.corners
+    room.vertices += wait!.note.vertices
+  }
   for (const name of names) {
     const a = first.attributes[name]
     // One format for as many shapes as can be, so that they share pipelines.
@@ -672,6 +714,14 @@ function join(members: Part[], fine: boolean) {
     else for (let i = 0; i < count; i++) index[start + i] = base + from + i
   }
   geometry.setIndex(new T.BufferAttribute(index, 1))
+  if (waiting.length) {
+    rooms.set(geometry.index!, room.corners)
+    for (const name of names)
+      rooms.set(geometry.attributes[name], room.vertices * geometry.attributes[name].itemSize)
+    for (const { wait } of waiting)
+      for (const [name, format] of wait!.formats)
+        Object.assign(format, kindOf(geometry.attributes[name]))
+  }
   // The card keeps the only copy.
   for (const a of [geometry.index!, ...Object.values(geometry.attributes)])
     (a as T.BufferAttribute).onUpload(function (this: T.BufferAttribute) {
@@ -721,6 +771,47 @@ function joinAll(sets: Part[][], fine: boolean) {
   return made
 }
 
+// How an attribute lies on the card, and what a shape has there that lacks it.
+type Format = {
+  type: Float32ArrayConstructor
+  size: number
+  normalized: boolean
+  half: boolean
+  plain: number[]
+}
+const kindOf = (a: T.BufferAttribute | T.InterleavedBufferAttribute) => ({
+  type: a.array.constructor as Float32ArrayConstructor,
+  size: a.itemSize,
+  normalized: a.normalized,
+  half: a instanceof T.Float16BufferAttribute,
+})
+export function formatOf(g: T.BufferGeometry, name: string): Format {
+  const a = g.attributes[name]
+  return { ...kindOf(a), plain: Array.from({ length: a.itemSize }, (_, k) => a.getComponent(0, k)) }
+}
+/** A stretch of an attribute of `g` in some format. */
+export function inFormat(g: T.BufferGeometry, name: string, format: Format, from: number, to: number) {
+  const { type, size, normalized, half, plain } = format
+  const a = g.attributes[name] as T.BufferAttribute | undefined
+  if (a && kind(a) === type.name + size + normalized + half)
+    return a.array.subarray(from * size, to * size)
+  const out = new type((to - from) * size)
+  // Three short numbers take the room of four, and the fourth stays empty.
+  const width = Math.min(size, a?.itemSize ?? plain.length)
+  const one = normalized ? T.MathUtils.normalize(1, out) : 1
+  for (let i = from; i < to; i++)
+    for (let k = 0; k < width; k++) {
+      let v = a ? a.getComponent(i, k) : plain[k]
+      if (half) v = T.DataUtils.toHalfFloat(v)
+      else if (normalized)
+        v = Math.round(Math.max(out instanceof Uint8Array ? 0 : -1, Math.min(1, v)) * one)
+      out[(i - from) * size + k] = v
+    }
+  return out
+}
+// How many more numbers a list has room for than it has.
+const rooms = new WeakMap<object, number>()
+
 // Sends the shapes of some groups to the card a part at a time. Three would send
 // each list whole when it is first drawn, all in one frame.
 function parcelOf(gl: WebGL2RenderingContext, groups: Group[]) {
@@ -743,11 +834,19 @@ function parcelOf(gl: WebGL2RenderingContext, groups: Group[]) {
         const { array, itemSize, count, normalized } = from
         const buffer = gl.createBuffer()!
         gl.bindBuffer(target, buffer)
-        gl.bufferData(target, array.byteLength, gl.STATIC_DRAW)
+        const more = rooms.get(from) ?? 0
+        gl.bufferData(target, array.byteLength + more * array.BYTES_PER_ELEMENT, gl.STATIC_DRAW)
         const type =
           from instanceof T.Float16BufferAttribute ? gl.HALF_FLOAT : types.get(array.constructor)!
         const size = array.BYTES_PER_ELEMENT as 1 | 2 | 4
-        const to = new T.GLBufferAttribute(buffer, type, itemSize, size, count, normalized)
+        const to = new T.GLBufferAttribute(
+          buffer,
+          type,
+          itemSize,
+          size,
+          count + more / itemSize,
+          normalized,
+        )
         known.set(from, (list = { from, to, target, left: array.byteLength }))
       }
       return list.to
@@ -912,6 +1011,10 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     finishes.set(key, finish)
     return finish
   }
+  // What has to be on the card before the next view.
+  const unsent: (() => void)[] = []
+  // Shapes whose light version is drawn.
+  const waits: Wait[] = []
   // The shapes as they were built.
   const built = new Set<T.BufferGeometry>()
   // How much of the table is taken.
@@ -1003,7 +1106,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         const box = new T.Box3()
         const spheres: number[] = []
         const row = rows.length
-        for (const run of runs(part, count / 3)) {
+        // The copies that are drawn in pieces.
+        const split: number[] = []
+        for (const run of runs(part, (whole[0].wait?.note.corners ?? count) / 3)) {
           pieces.push({ base: rows.length / 4, wide: rowsFor(own) > 4 })
           for (const i of run.copies) {
             const at = rows.length
@@ -1022,6 +1127,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           // has no place yet, even with room for a single plant.
           const { cuts } = whole[0]
           const single = run.copies.length === 1 && cuts.length > 1 && !cells && !part.refills
+          if (single) split.push(run.copies[0])
           for (const [k, piece] of (single ? cuts : [{ start: 0, count, box: run.box }]).entries()) {
             if (k) pieces.push(pieces[pieces.length - 1])
             const bounds = single ? copyBox(piece.box, matrix, run.copies[0]) : piece.box
@@ -1035,7 +1141,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         if (mesh.parent instanceof T.LOD) swaps.add(mesh.parent)
         const chain: T.Object3D[] = []
         for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) chain.push(o)
-        items.push({
+        const item: Item = {
           mesh,
           chain,
           box,
@@ -1063,6 +1169,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
             spheres: Float32Array.from(spheres),
             vanishes: part.vanishes,
           },
+        }
+        items.push(item)
+        const places = split.map((i) => Float32Array.from({ length: 16 }, (_, k) => matrix[i * 16 + k]))
+        whole.forEach(({ wait }, v) => {
+          if (wait && (cells || !v)) wait.users.push((place) => arrive(group, item, place, v, places))
         })
       }
       const [{ mesh: model }] = members
@@ -1176,7 +1287,14 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         // The width of a dot of its map, in metres.
         const texel =
           2 / (sun.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? 2048))
-        choose(group, group.shadow, sun.layers.mask & ~1 ? sun : eye, look(sun), undefined, texel)
+        choose(
+          group,
+          group.shadow,
+          sun.layers.mask & ~1 ? sun : eye,
+          look(sun),
+          elsewhere.get(sun),
+          texel,
+        )
       }
       mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
         draw(group.shadow, used)
@@ -1204,7 +1322,13 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     }
     for (const set of sets.values()) for (const { shapes } of set) for (const g of shapes) built.add(g)
     const parcel = parcelOf(gl, added)
+    const own = [...new Set([...made.values()].flatMap(({ shapes }) => [...shapes.values()]))].flatMap(
+      ({ wait }) => wait ?? [],
+    )
+    waits.push(...own)
     const finish = () => void (parcel(0) && parcel(Infinity))
+    // Three would send it by itself, without room for what comes later.
+    if (own.length) unsent.push(() => parcel(Infinity))
     return {
       groups: added,
       finish,
@@ -1223,6 +1347,32 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         }
       },
     }
+  }
+
+  // Draw the full shape from now on. `split` has the copies that go in pieces.
+  function arrive(group: Group, item: Item, place: Place, v: number, split: Float32Array[]) {
+    const { start, count, cuts } = place
+    if (item.versions) {
+      item.versions.starts[v] = start * 4
+      item.versions.counts[v] = count
+      return
+    }
+    for (let i = item.from; i < item.to; i++) {
+      const k = i - item.from
+      const piece = split.length ? cuts[k % cuts.length] : { start: 0, count }
+      group.counts[i] = piece.count
+      for (const { starts } of [group, group.colour, group.shadow]) starts[i] = (start + piece.start) * 4
+      if (split.length)
+        group.boxes[i]
+          .copy(copyBox(cuts[k % cuts.length].box, split[Math.floor(k / cuts.length)], 0))
+          .expandByScalar(0.005)
+    }
+    if (item.carried && split.length) {
+      item.carried.cuts = cuts.map(({ box }) => box)
+      // It may have moved since.
+      item.carried.world.elements.fill(0)
+    }
+    item.whole = place
   }
 
   const frustum = new T.Frustum(),
@@ -1437,7 +1587,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       for (let i = from; i < end; i++) {
         const n = Math.min(counts[i], Math.max(0, left))
         left -= counts[i]
-        if (!n) break
+        if (!n) {
+          if (left <= 0) break
+          // Kept free for a shape that is still on its way.
+          continue
+        }
         if (!one && (!view.intersectsBox(boxes[i]) || hidden?.(boxes[i], mesh))) continue
         to.used[to.many++] = i
         to.counts[i] = n
@@ -1577,6 +1731,52 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       const { groups, send, show } = take(root)
       return { groups, send, show }
     },
+    /** Shapes that are drawn as light versions, each with room for the full one. */
+    waits,
+    /** Puts a full shape on the card, a part at a time. Gives what draws it. */
+    async fill(
+      { start, base, geometry, formats, users, note }: Wait,
+      full: T.BufferGeometry,
+      pause: () => Promise<unknown>,
+    ) {
+      const { count: vertices } = full.attributes.position
+      const corners = (full.index ?? full.attributes.position).count
+      if (vertices !== note.vertices || corners !== note.corners)
+        throw Error('Another shape than expected')
+      const put = (
+        target: number,
+        to: unknown,
+        at: number,
+        list: ArrayBufferView & { BYTES_PER_ELEMENT: number },
+      ) => {
+        const last = gl.getParameter(gl.VERTEX_ARRAY_BINDING)
+        gl.bindVertexArray(null)
+        gl.bindBuffer(target, (to as T.GLBufferAttribute).buffer)
+        gl.bufferSubData(target, at * list.BYTES_PER_ELEMENT, list)
+        gl.bindVertexArray(last)
+      }
+      const most = 1 << 17
+      for (const [name, format] of formats)
+        for (let from = 0; from < vertices; from += most) {
+          const list = inFormat(full, name, format, from, Math.min(vertices, from + most))
+          put(
+            gl.ARRAY_BUFFER,
+            geometry.attributes[name],
+            (base + from) * format.size,
+            list as Uint8Array,
+          )
+          await pause()
+        }
+      const own = full.index?.array
+      for (let from = 0; from < corners; from += 4 * most) {
+        const list = new Uint32Array(Math.min(corners - from, 4 * most))
+        for (let i = 0; i < list.length; i++) list[i] = base + (own ? own[from + i] : from + i)
+        put(gl.ELEMENT_ARRAY_BUFFER, geometry.index, start + from, list)
+        await pause()
+      }
+      const place: Place = { start, base, vertices, count: corners, cuts: cut(full, 0, corners) }
+      return () => users.forEach((use) => use(place))
+    },
     // Let go of the shapes as they were built, once nothing more is to come.
     forget() {
       forget(scene, built)
@@ -1587,6 +1787,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     prepare(camera: T.Camera, hidden: Hidden | undefined, casting: boolean) {
       settled = false
       start.finish()
+      for (const send of unsent.splice(0)) send()
       const view = look(camera)
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       for (const group of shown) {

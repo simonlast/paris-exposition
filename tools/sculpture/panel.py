@@ -1,13 +1,14 @@
 """Pack a height field from relief.py as a panel the walk can load.
 
   python panel.py relief.npz public/sculpture/name [--faces 30000 --far 2500]
-                  [--map 1024] [--depth 1] [--back 0.02] [--cut] [--bend 4]
+                  [--whole] [--map 1024] [--depth 1] [--back 0.02] [--cut] [--bend 4]
 
 Writes the same three files as pack.py. The panel faces +z, its foot is at y 0,
 its middle at x 0 and its lowest hollow at z = back, so z 0 is the wall.
 depth stretches the carving when another photograph shows its true projection.
 --focus x,y,r,k spends faces where they are looked at, such as a head: the shape is
 kept k times closer there. x, y and r are in metres on the panel, may be repeated.
+ground below 1 darkens what faces down, fine doubles the map of shade.
 A `mask` in relief.npz leaves out the parts where it is 0, for an open frame,
 and --mask takes one from a picture (white is kept).
 --repeat lays copies on top of each other first. --mirror swaps left and right.
@@ -20,6 +21,8 @@ round bends the panel about an upright column of that radius, whose axis is x 0,
 bend lays the panel round a drum of that radius, in metres. Its origin is then on
 the axis of the drum, and the wall of the drum is where z was 0.
 A `mask` in relief.npz leaves out the parts where it is 0, for an open frame.
+With a `behind` as well (metres behind the wall line, same size) the piece is closed at the back,
+for figures that stand free before a dark recess.
 """
 import argparse
 import cv2, fast_simplification, numpy as np
@@ -36,7 +39,10 @@ p.add_argument('--mask'), p.add_argument('--repeat', type=int, default=1), p.add
 p.add_argument('--arch', type=float), p.add_argument('--hollow', type=float)
 p.add_argument('--cut', action='store_true'), p.add_argument('--round', type=float, default=0)
 p.add_argument('--bend', type=float, default=0)
+p.add_argument('--whole', action='store_true', help='keep the highest points, which are cut level otherwise')
 p.add_argument('--focus', action='append', default=[])
+# For carving that stands in the shade: light from above, and its map as fine as the normals.
+p.add_argument('--ground', type=float, default=1), p.add_argument('--fine', action='store_true')
 a = p.parse_args()
 d = dict(np.load(a.relief))
 if a.mask:
@@ -46,7 +52,7 @@ for k in set(d) & {'h', 'n', 'mask', 'tone'}:
     if a.mirror and not a.arch:
         d[k] = d[k][:, ::-1] * (np.float32([-1, 1, 1]) if k == 'n' else 1)
 h, W = d['h'].astype(np.float32), float(d['metres'])
-lo, hi = np.percentile(h, [0.2, 99.8])
+lo, hi = np.percentile(h, [0.2, 100 if a.whole else 99.8])
 if not a.cut:
     h = (np.clip(h, lo, hi) - lo) * a.depth + a.back
 R, C = h.shape
@@ -55,6 +61,7 @@ H = R * cell
 
 
 kept = d['mask'] > 0 if 'mask' in d else None
+behind = d['behind'].astype(np.float32) if 'behind' in d else None
 
 
 def sheet(z, rim=True):
@@ -65,7 +72,7 @@ def sheet(z, rim=True):
     i = np.arange(r * c).reshape(r, c)
     A, B, D, E = (q.ravel() for q in (i[:-1, :-1], i[:-1, 1:], i[1:, :-1], i[1:, 1:]))
     f = np.vstack([np.stack([A, D, B], 1), np.stack([B, D, E], 1)])
-    if a.cut:
+    if a.cut and behind is None:
         f = f[(v[f, 2] > 0).any(1)]
     if kept is not None:
         m = cv2.resize(np.uint8(kept), (c, r), interpolation=cv2.INTER_NEAREST).ravel() > 0
@@ -74,6 +81,22 @@ def sheet(z, rim=True):
         at = np.zeros(len(v), int)
         at[used] = np.arange(len(used))
         v, f = v[used], at[f]
+        if behind is not None:
+            b = cv2.resize(behind, (c, r), interpolation=cv2.INTER_AREA).ravel()[used]
+            n = len(v)
+            f = f.astype(np.int64)
+            e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+            key = np.sort(e, 1)
+            _, first, count = np.unique(key[:, 0].astype(np.int64) * n + key[:, 1], return_index=True, return_counts=True)
+            e = e[first[count == 1]]
+            # The outline follows the picture's cells; ease its steps along the edge.
+            near = np.bincount(e.ravel(), minlength=n)
+            for _ in range(8 if rim else 2):
+                for k in (0, 1):
+                    mean = np.bincount(e[:, 0], v[e[:, 1], k], n) + np.bincount(e[:, 1], v[e[:, 0], k], n)
+                    v[:, k] = np.where(near > 0, (v[:, k] + mean / np.maximum(near, 1)) / 2, v[:, k])
+            f = np.vstack([f, f[:, ::-1] + n, np.stack([e[:, 1], e[:, 0], e[:, 0] + n], 1), np.stack([e[:, 1], e[:, 0] + n, e[:, 1] + n], 1)])
+            v = np.vstack([v, np.stack([v[:, 0], v[:, 1], -b], 1)])
     elif rim:
         ring = np.concatenate([i[0, ::-1], i[1:, 0], i[-1, 1:], i[-2:0:-1, -1]])
         n = len(v)
@@ -160,24 +183,33 @@ mw, mh = (a.map, max(4, round(a.map * R / C / 4) * 4)) if C >= R else (max(4, ro
 fit = lambda t, w, k: cv2.resize(t.astype(np.float32), (w, k), interpolation=cv2.INTER_AREA)
 gx, gy = np.meshgrid(((np.arange(mw) + 0.5) / mw - 0.5) * W, (1 - (np.arange(mh) + 0.5) / mh) * H)
 Image.fromarray(np.round((turn(fit(n, mw, mh), gx, gy) * 0.5 + 0.5) * 255).astype(np.uint8)).save(a.out + '-normal.webp', quality=90, method=6)
-x, y = np.meshgrid((np.arange(mw // 2) + 0.5) / (mw // 2), (np.arange(mh // 2) + 0.5) / (mh // 2))
-z = fit(h, mw // 2, mh // 2)
+sw, sh = (mw, mh) if a.fine else (mw // 2, mh // 2)
+x, y = np.meshgrid((np.arange(sw) + 0.5) / (sw), (np.arange(sh) + 0.5) / (sh))
+z = fit(h, sw, sh)
 q = np.stack([(x - 0.5) * W, (1 - y) * H, z], -1).reshape(-1, 3)
 flat = lv
 if a.bend:
     q, v, lv, fv = bent(q), bent(v), bent(lv), bent(fv)
-m = fit(n, mw // 2, mh // 2).reshape(-1, 3)
+m = fit(n, sw, sh).reshape(-1, 3)
 m /= np.linalg.norm(m, axis=1, keepdims=True)
-s = shade([caster(v, f)], q + m * cell, m, reach=H).reshape(mh // 2, mw // 2)
+s = shade([caster(v, f)], q + m * cell, m, reach=H, ground=a.ground).reshape(sh, sw)
+if behind is not None:
+    # Cells on the outline mix in the dark beyond it. Carry the last sound ones out over the edge.
+    sound = ndimage.binary_erosion(fit(kept, sw, sh) > 0.99, iterations=3, border_value=1)
+    at = ndimage.distance_transform_edt(~sound, return_distances=False, return_indices=True)
+    s = s[tuple(at)]
+if a.ground < 1:
+    # A bare upright wall comes out at 0.85, so that ledges can be lighter than it.
+    s = np.clip(s * 1.7 / (1 + a.ground), 0, 1)
 s = ndimage.gaussian_filter(s, 0.6)
 if 'tone' in d:
-    s = s * np.clip((fit(d['tone'], mw // 2, mh // 2) - 0.62) / 0.36, 0.1, 1)
+    s = s * np.clip((fit(d['tone'], sw, sh) - 0.62) / 0.36, 0.1, 1)
 Image.fromarray(np.round(s * 255).astype(np.uint8)).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)
 if 'colour' in d:
     paint = cv2.resize(d['colour'], (mw, mh), interpolation=cv2.INTER_CUBIC)
     Image.fromarray(paint[..., ::-1]).save(a.out + '-colour.webp', quality=88, method=6)
 ln = normals(lv, lf)
-edge = flat[:, 2] < a.back * 0.5
+edge = flat[:, 2] < a.back * 0.5  # the rim and the back keep their own normals
 g = n[np.clip((uv[:, 1] * R).astype(int), 0, R - 1), np.clip((uv[:, 0] * C).astype(int), 0, C - 1)]
 write.normals = turn(np.where(edge[:, None], ln, g), lv[:, 0], lv[:, 1])
 lv, fv = bend(lv), bend(fv)

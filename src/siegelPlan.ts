@@ -8,25 +8,27 @@ const { piers } = galleryAt(1, -8.5)
 export const recess = {
   scale: (piers[1] - piers[0]) / 2 / 5.75,
   offset: 0.266,
-  // Each cheek folds inwards in eleven boards: distance from the middle, depth.
+  // Each cheek folds inwards in nine boards: distance from the middle and depth,
+  // in metres as built. Both sides are alike, so the same edge read left and right
+  // in Maciet 309-20-39 gives the two numbers.
+  axis: -0.0155,
   folds: [
-    [2.07, 0.025],
-    [1.93, 0.113],
-    [1.941, 0.26],
-    [1.793, 0.306],
-    [1.796, 0.47],
-    [1.512, 0.752],
-    [1.564, 0.888],
-    [1.311, 0.982],
-    [1.335, 1.097],
-    [1.164, 1.189],
-    [1.19, 1.39],
-    [0.996, 1.46],
+    [1.738, 0.32],
+    [1.659, 0.432],
+    [1.639, 0.588],
+    [1.506, 0.508],
+    [1.388, 0.57],
+    [1.312, 0.666],
+    [1.209, 0.812],
+    [1.133, 0.906],
+    [1.05, 1.48],
+    [0.983, 1.458],
   ],
-  boards: [0.2685, 3.7455],
+  // The boards run up past the dark beam that carries the letters.
+  boards: [0.262, 3.93],
   // The wall cases: middle, depth, turn and size of the glazed front.
-  cases: { x: 1.391, z: -0.629, turn: 0.978, y: 1.885, w: 0.47, h: 0.925 },
-  pane: { x: -0.031, y: 2.08, z: -1.45, w: 2.089, h: 3.108 },
+  cases: { x: 1.377, z: -0.655, turn: 0.866, y: 1.888, w: 0.425, h: 0.925 },
+  pane: { x: -0.018, y: 2.099, z: -1.45, w: 2.18, h: 3.126 },
   // Floor of the display and the wall behind it.
   floor: 0.552,
   back: -2.24,

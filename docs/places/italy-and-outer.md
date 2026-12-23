@@ -24,7 +24,8 @@ Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in 
 
 - Positions come from the air photograph of 24 May 1925 laid flat on the ground. It beats today's plans and trees.
 - The front stands on Girault's plan at x 55.9, z -268. Heights are a compromise between the laser and his photographs. Do not move it by one of them alone.
-- The sides, the round corners and the back are in `src/petit/sides.ts`, from the same album. `src/backdrop/petitPalais.ts` keeps the roofs, the chimney stacks and the garden court.
+- The sides, the round corners and the back are in `src/petit/sides.ts`, from the same album. `src/backdrop/petitPalais.ts` keeps the roofs and the chimney stacks.
+- The garden court is `src/petit/court.ts`, read off Girault's plan (page 17) and pages 48 to 63 of his album ([measures](../../research/petit-palais.md#garden-court)). It is seen from the air only. Left out: the winged figures on the porch, the boys over the arches, the busts on the piers and the mosaics and painted vaults of the ring.
 - The entrance steps have no side walls. They run into the foot of the porch.
 - `src/backdrop/city.ts` leaves out the city's own streets here, so the fair's ground shows.
 - The avenue goes on to the Champs-Élysées as two photographs from the air show it. Kerbs, islands and trees there are in `tools/parisCity.py` (`BEHIND_PALACES`, `GROWN`): change them there and run `--streets`, which takes 20 seconds. The survey's own trees are not used between x -100 and 110, z -512 and -343.
@@ -114,7 +115,7 @@ A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/oute
 - Both photographers stood on the avenue at about x 196, z -134. Keep that ground open (`outerClearing`).
 - `rubble()`, `quoins()` and `footing()` make rough stones for corners and wall feet. `roughcast` is now thrown mortar with clots of three sizes, damp patches and earth at the foot. All pavilions that use it changed with it.
 - Rope and dark rooms: visitors looked in from the door, so nobody enters.
-- Open: the walls of the house across the court, which no photograph shows; the neighbour to the west, Le Clos normand, is still a plain block.
+- Open: the walls of the house across the court, which no photograph shows. The neighbour to the west, Le Clos-Normand, is on [the page of the Cours-la-Reine](cours-la-reine.md).
 
 ## Transformer tower and the lower quay (plot 136)
 
@@ -143,6 +144,42 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 - The young tree in its guard and the one on the axis of the porch are fixed by plates. The architect complained of the second.
 - ESPAÑA and the architect's painted signature are in `src/signs/espana.ts`, measured on the museum's large copy of A45542S.
 - Open: the stone animals on the lawns, the upper storey, and the hedged garden behind. The porch columns seem to stand about 15 cm too far from the wall in A45542S.
+
+## Rose garden of Luxembourg (plot 88)
+
+Code in `src/outer/roseraie.ts`, measures in `roseraiePlan.ts`. [Measurements](../../research/atlas/roseraie.md).
+
+- One porch, over the east way. Plate VII draws two others that were never built, so do not add them.
+- Its place hangs together with the post office and Spain, on plate VII.
+- The photographs may only be linked, so there is no comparison.
+- Open: the lion on the name panel, for which a sharper print is needed.
+
+## Commissariat général (plot 114)
+
+Code in `src/outer/commissariat*.ts`, measures in `commissariatPlan.ts`. [Measurements](../../research/atlas/commissariat.md).
+
+- Walls and garden come from plate VII, heights from two solved cameras. Everything agrees within 30 cm, so do not move one part alone.
+- Its place comes from plate VII in the frame of [positions.md](positions.md).
+- The survey of the city lays today's lawns over this spot. `officeCourtGLSL` in `src/ground/layout.ts` cuts them out down to the gravel of the fair.
+- The photographs may only be linked, so there is no comparison.
+- The day comes in by the clear roof light and the milky glass under it, and by the open door. Both rooms have their own probes.
+- Open: the Martel brothers' tall group in the basin, Burkalter's fountain, the painting round the great door, the swallows on the glass ceiling.
+
+## Post office (plot 89)
+
+Code in `src/outer/postes*.ts`, measures in `postesPlan.ts`. [Measurements](../../research/atlas/postes.md).
+
+- Three cameras solved together on plate VII. Do not move one height alone, they are shared between the photographs.
+- The clock tower stands over the south-east door, not over the middle of the hall.
+- The photographs may only be linked, so there is no comparison.
+- Open: the picture in Gruber's windows, the sign on the shield and the words over the way to the writing room. A sharper print would settle all three.
+
+## Telephone exchange (plot 82)
+
+Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../../research/atlas/central.md).
+
+- Only the plan and a grey roof from the air are known. Everything above the ground is the plainest guess. Do not add detail without a photograph.
+- Open: any photograph of it.
 
 ## The pavilion of the Serbs, Croats and Slovenes (plot 86)
 
@@ -197,9 +234,10 @@ By Josef Hoffmann, with Oskar Strnad's organ tower and Peter Behrens's glass hou
 - Three photographs with solved cameras agree with plan VI to a few centimetres. Do not move the pavilion.
 - Its terrace and that of the Japanese restaurant stand on piles over the low quay. `underTerraces` in `src/model.ts` holds the ends of that stretch.
 - The door AUSTRIA is open. Steps lead to the reception room (`autricheRoom.ts`) and on to the long hall (`autricheHall.ts`), both from photographs of the museum in Vienna. A ramp goes down to the two show halls and the room of papers (`autricheShow.ts`), and the covered way leads out. What stands in the cases is in `autricheGoods.ts` and `autricheWares.ts`. It is one form of its own, drawn only within 26 m.
+- Anton Hanak's bronze, the Burning Man, is measured and cast but rests, with its block left out, until statues meet the new standard (`hanak` in `autrichePlan.ts`, [how it was made](../../research/sculpture.md)).
 - The white ceilings of the long hall and the room of papers shine with the daylight that falls on them (`dayCloth` in `src/cours/index.ts`). There is no lamp in these rooms.
 - The roof over the long hall and the white velum under it are marked `sheer`, so the baked light treats them as open sky. The flat roof has a hole there. Without either the hall goes black.
-- Open: the rooms by the river, from the organ tower and the tapestry room to the café, which the museum has photographed one by one; the bronze by Anton Hanak in the reception room and the small figures in the cases; the standing figure in a tub, the bronze and the reclining figure over the court; the name below the flutes.
+- Open: the rooms by the river, from the organ tower and the tapestry room to the café, which the museum has photographed one by one; the small figures in the cases; the standing figure in a tub (plate 69 of the report shows her pose but no face or hands, so the place stays empty until a better picture turns up), the bronze and the reclining figure over the court; the name below the flutes.
 
 ## The Japanese restaurant (plot 62b)
 

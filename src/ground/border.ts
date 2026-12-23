@@ -3,19 +3,20 @@ import kerbs from './kerbs.json' with { type: 'json' }
 import concorde from './concordeKerbs.json' with { type: 'json' }
 import streets from './streetKerbs.json' with { type: 'json' }
 import { albertKerbs } from '../albert/kerbs.ts'
-import { kerbWidth, roadway, verge, vergeHeight } from './layout.ts'
+import { kerbWidth, refuges, roadway, verge, vergeHeight } from './layout.ts'
 import { leaveOutSlivers, settle } from '../renderer/settle.ts'
 
 // Kerb and verge in one section, metres out from the road edge. The road runs
 // up to the stone, as in A46138S, A47096S and A47967S.
 // The stone is square, its edge rubbed to about a centimetre (A45551). A pair of points at a hard edge splits its normal.
-const section: [out: number, y: number, tilt: number][] = [
+type Section = [out: number, y: number, tilt: number, mark?: number][]
+const section: Section = [
   [0.004, 0.005, -1.4],
   [0.008, 0.1, -1.4],
   [0.013, 0.11, -0.8],
   [0.024, 0.115, -0.1],
   [kerbWidth, 0.116, 0],
-  ...[0.31, 0.6, 0.9, 1.25, verge].map((d): [number, number, number] => {
+  ...[0.31, 0.6, 0.9, 1.25, verge].map((d): Section[number] => {
     const rise = (vergeHeight(d + 0.01) - vergeHeight(d - 0.01)) / 0.02
     return [d, vergeHeight(d) + (d < verge ? 0.002 : 0), Math.atan(-rise)]
   }),
@@ -45,27 +46,41 @@ function openStreet<K extends { line: number[] }>(kerb: K): K[] {
 
 // On the house side the footway lies level with the kerb and runs in under the
 // fronts. Ten metres on `out` tell the material that these are slabs.
-const paved: [out: number, y: number, tilt: number, mark?: number][] = [
+const paved: Section = [
   ...section.slice(0, 5),
   [kerbWidth, 0.116, 0, 10],
   [3, 0.117, 0, 10],
   [6.6, 0.119, 0, 10],
 ]
 
-// A long straight kerb seen edge-on is thinner than a pixel, and a card then
-// gives it the depth of its near end: a white hairline at eye level across the
-// walls in front. Short pieces cannot come forward that far.
-const longest = 6
-function inPieces(line: number[]) {
-  const out = line.slice(0, 3)
-  for (let i = 3; i < line.length; i += 3) {
-    const a = line.slice(i - 3, i),
-      n = Math.ceil(Math.hypot(line[i] - a[0], line[i + 1] - a[1]) / longest)
-    for (let k = 1; k < n; k++) out.push(...a.map((from, j) => from + ((line[i + j] - from) * k) / n))
-    out.push(...line.slice(i, i + 3))
-  }
-  return out
+// The refuges are paved level with their kerb from side to side, pale like the
+// footway beside them (A-144_0024).
+function refuge([x0, z0, x1, z1, r]: (typeof refuges)[number]) {
+  const long = Math.hypot(x1 - x0, z1 - z0),
+    turn = Math.atan2(z1 - z0, x1 - x0),
+    half = Math.PI * r,
+    steps = Math.ceil(half / 0.2)
+  const line: number[] = []
+  for (const end of [0, 1])
+    for (let i = long ? 0 : end; i <= steps; i++) {
+      const a = turn + Math.PI * (i / steps - 0.5 + end)
+      line.push(
+        (end ? x0 : x1) + r * Math.cos(a),
+        (end ? z0 : z1) + r * Math.sin(a),
+        end * (half + long) + (half * i) / steps,
+      )
+    }
+  line.push(line[0], line[1], 2 * (half + long))
+  const top: Section = [...section.slice(0, 5), [kerbWidth, 0.116, 0, 10], [r - 0.005, 0.119, 0, 10]]
+  return { closed: true, line, side: 1, across: top }
 }
+
+const aroundRefuge = ({ closed, line }: (typeof kerbs)[number]) =>
+  closed &&
+  refuges.some(
+    ([x, z, x1, z1, r]) =>
+      Math.min(Math.hypot(line[0] - x, line[1] - z), Math.hypot(line[0] - x1, line[1] - z1)) < r + 0.5,
+  )
 
 // Sweep the section along every kerb. It rests on the level bank, which
 // keeps the walking surface and the archive cameras where they were.
@@ -73,27 +88,47 @@ function inPieces(line: number[]) {
 // with the road on the right.
 export function borderGeometry() {
   return sweepKerbs([
-    ...kerbs.flatMap(openStreet).map((k) => ({ ...k, line: beforeFabert(k.line), side: 0 })),
+    ...kerbs
+      .filter((k) => !aroundRefuge(k))
+      .flatMap(openStreet)
+      .map((k) => ({ ...k, line: beforeFabert(k.line), side: 0 })),
+    ...refuges.map(refuge),
     ...streets.map((k) => ({
       ...k,
       side: 1,
-      paved: !k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128),
+      across: k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128) ? section : paved,
     })),
     ...concorde.map((k) => ({ ...k, side: 1 })),
     ...albertKerbs().map((k) => ({ ...k, side: 1 })),
-  ].map((k) => ({ ...k, line: inPieces(k.line) })))
+  ])
 }
 
-function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number; paved?: boolean }[]) {
-  const count = kerbs.reduce((n, k) => n + (k.line.length / 3) * (k.paved ? paved : section).length, 0)
+// A straight kerb of a hundred metres would be one sliver from the visitor's feet
+// to the horizon, whose far end came through trunks and walls as white dashes.
+// In short runs `leaveOutSlivers` can leave out what is too thin to see.
+const longest = 6
+function inShortRuns(line: number[]) {
+  const runs = line.slice(0, 3)
+  for (let i = 3; i < line.length; i += 3) {
+    const from = line.slice(i - 3, i),
+      to = line.slice(i, i + 3)
+    const n = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / longest))
+    for (let k = 1; k < n; k++) runs.push(...from.map((a, j) => a + ((to[j] - a) * k) / n))
+    runs.push(...to)
+  }
+  return runs
+}
+
+function sweepKerbs(whole: { closed: boolean; line: number[]; side: number; across?: Section }[]) {
+  const kerbs = whole.map((k) => ({ ...k, line: inShortRuns(k.line) }))
+  const count = kerbs.reduce((n, k) => n + (k.line.length / 3) * (k.across ?? section).length, 0)
   const position = new Float32Array(count * 3)
   // Stones along in 16ths, millimetres out and the direction of the run.
   const strip = new Int16Array(count * 4)
   const normal = new Int8Array(count * 4)
   const index: number[] = []
   let v = 0
-  for (const { line, closed, side: known, paved: slabs } of kerbs) {
-    const across: typeof paved = slabs ? paved : section
+  for (const { line, closed, side: known, across = section } of kerbs) {
     const n = line.length / 3
     const at = (i: number) => {
       const k = closed ? (i + n - 1) % (n - 1) : Math.max(0, Math.min(n - 1, i))
@@ -146,7 +181,7 @@ function sweepKerbs(kerbs: { closed: boolean; line: number[]; side: number; pave
 export function border(scene: T.Scene, material: T.MeshStandardMaterial) {
   // The feather edges lie almost on the bank. Settle them in depth.
   settle(material, 0.001)
-  leaveOutSlivers(material, 300)
+  leaveOutSlivers(material, 300, 60)
   const mesh = new T.Mesh(borderGeometry(), material)
   mesh.name = 'Road borders'
   mesh.receiveShadow = true

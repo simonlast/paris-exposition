@@ -120,8 +120,15 @@ export const seats: Seat[] = [
   [38.45, 191.2, 268],
   [38.6, 192.0, 236],
   // A45571X. Seven along the flower bed on the far side of the gallery.
-  ...row([51.25, 173.6], [51.25, 178.3], 7, 90),
-  ...row([51.25, 165.9], [51.25, 168.9], 4, 90),
+  ...([172.12, 172.73, 173.24, 173.93, 174.36, 174.89, 175.55].map((z, i) => [
+    51.2 + 0.03 * Math.sin(i * 2.7),
+    z,
+    90 + 7 * Math.sin(i * 1.9),
+  ]) as Seat[]),
+  ...([167.6, 168.24, 168.91, 169.81].map((z, i) => [51.22, z, 90 + 8 * Math.sin(i * 2.3)]) as Seat[]),
+  // A45532S. Two by the marble box at the foot of La Maîtrise's north column.
+  [38.5, 213.45, 315],
+  [37.75, 213.2, 280],
   // A47206S. Along the path to La Maîtrise's great stair, on both sides.
   // They stand in loose groups on the gravel, turned as people left them.
   [15.4, 224.75, 158],
@@ -149,21 +156,25 @@ export const seats: Seat[] = [
   // A45572S. At the edge of the turf before the figure, turned towards the steps.
   [36.05, 198.05, 72],
   [35.58, 197.95, 66],
-  // A47095 and A47094X. The row on the grass before the shrubs, and the knot of
-  // chairs at its end. Depths come from the height of a chair, since the
-  // ground there lay lower than the scene has it.
-  [30.35, 245.6, 172],
-  [30.95, 245.75, 181],
-  [31.5, 245.85, 176],
-  [32.1, 245.9, 184],
-  [32.65, 245.95, 178],
-  [33.25, 245.9, 186],
-  [33.95, 246.5, 118],
-  [34.55, 245.8, 128],
-  [35.05, 245.4, 205],
-  [35.65, 245.3, 150, 'iron'],
-  [35.95, 244.7, 164, 'arm'],
-  [36.3, 245.35, 72],
+  // A47095 and A47094X. The row on the edge of the grass, turned a little to the
+  // west, and the knot of chairs past its end. Each is set by the feet and the
+  // back in the plate. They look a sixth smaller there, as the ground fell
+  // towards the road and the scene's is level.
+  [30.75, 245.6, 196, 'iron'],
+  [31.15, 246.05, 209],
+  [31.6, 246.2, 206],
+  [31.98, 246.25, 211],
+  [32.42, 246.45, 203],
+  [32.84, 246.6, 208],
+  [33.72, 245.7, 139],
+  [34.4, 244.65, 134],
+  [34.92, 243.85, 178, 'arm'],
+  [35.08, 244.5, 163],
+  [35.52, 243.9, 168, 'arm'],
+  [36.6, 240.6, 172, 'arm'],
+  [36.05, 243.6, 137],
+  [35.55, 239.2, 12],
+  [36.3, 239.1, 5],
   // A45525. Along the foot of the Italian front.
   [-19.76, -130.02, 86],
   [-20.37, -129.22, 98],
@@ -238,11 +249,13 @@ export const seats: Seat[] = [
 
 // A45691. The café terrace beyond the avenue. The plate shows two files of
 // tables with slatted chairs. Their number is read along the kerb, and the
-// depth of the second file is a guess. They keep clear of the avenue's trees.
-export const tables = Array.from({ length: 10 }, (_, i) => ({
-  x: [130.9, 133.1, 135.4, 137.7, 140][i % 5] + 0.12 * Math.sin(i * 5.1),
-  z: -132.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
-}))
+// depth of the second file is a guess. They stand before the café of Ringuet and keep
+// clear of the avenue's trees.
+export const tables = Array.from({ length: 10 }, (_, i) => {
+  const [x, z] = [[0.9, 3, 5.2, 8.2, 10.5][i % 5] + 0.12 * Math.sin(i * 5.1), [6, 7.9][Math.floor(i / 5)] + 0.1 * Math.sin(i * 3.3)]
+  // Along the south wall of the café, whose frame leans 6.7 degrees.
+  return { x: 123.33 + 0.9932 * x + 0.1167 * z, z: -138.62 - 0.1167 * x + 0.9932 * z }
+})
 // A45504S, by the museum of Süe et Mare.
 tables.push({ x: -16.1, z: 456 }, { x: -17.05, z: 443.2 }, { x: -13.2, z: 444 })
 // Cnum plate II-51. Two files of tables under the balcony of the
@@ -298,7 +311,7 @@ export const crates: Crate[] = [
   { x: 9.75, z: 143.25, size: 0.58, plant: 'conifer', top: 3.4 },
   // Right of the porch in A47096S and A45593S, thin and feathery. Its pair stands
   // on the small lawn, see `cornerBed` in lambert.ts.
-  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.1 },
+  { x: 17.3, z: 144.75, size: 0.54, plant: 'fir', top: 3.27 },
 ]
 
 // A45525. Clipped heads on bare stems, in small round tubs. Two stand on the

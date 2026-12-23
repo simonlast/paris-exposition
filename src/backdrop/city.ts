@@ -6,8 +6,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { turfPicture } from './groundPicture.ts'
-import { concordeGLSL } from '../ground/layout.ts'
+import { concordeGLSL, officeCourtGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
+import { dustRoad } from '../ground/dust.ts'
+import { settStones } from '../ground/settStones.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { frontMaterial, railMaterial } from './frontMaterial.ts'
 import { houseMaterial } from './houses.ts'
@@ -38,6 +40,11 @@ const streets = `
   }
   float square=concorde(vGround);
   road=max(min(road,-gateFloor(vGround)),square);
+  // Courts and the garden behind the houses of the rue Fabert. The survey takes any gap between
+  // fronts for a street. From the air they are as pale as gravel where the sun gets in.
+  float inner=step(-210.,vGround.x)*step(vGround.x,-138.7)*step(165.,vGround.y)*step(vGround.y,560.)
+    *step(8.,abs(vGround.y-306.+.05*(vGround.x+139.)))*step(8.5,abs(vGround.y-437.+.12*(vGround.x+139.)));
+  road=mix(road,-6.,inner);
   plate.g*=1.-step(0.,square);
   // The floor of the moat before the Invalides is grass from wall to wall.
   if(vDown>1.) { plate=vec2(.78,1.); road=-6.; }
@@ -65,9 +72,11 @@ const streets = `
       pale*=mix(1.,.7+.3*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
       groundTilt=laid.tilt*.6*close;
     } else {
-      Ground stones=plainGround(vGround.yx*1.8,gx.yx*1.8,gy.yx*1.8,SETTS);
-      setts*=mix(1.,mix(.5,1.15,smoothstep(.15,.5,stones.height))*(.6+.4*dot(stones.colour,vec3(.33))/.265),close);
-      groundTilt=stones.tilt.yx*close;
+      // The stones of the fair's own streets, in the darker tone of the town.
+      float drift=texture2D(wearMap,vGround*.0171+.37).b*.6+texture2D(wearMap,vGround.yx*.083).b*.4;
+      Ground stones=settBed(vGround,gx,gy,.1+.45*drift,vec3(.215,0.,0.));
+      setts=mix(setts,stones.colour*.5,close);
+      groundTilt=stones.tilt*close;
     }
   }
   #endif
@@ -88,6 +97,7 @@ const streets = `
     step(574.,vGround.y)*step(-126.6,vGround.x)*step(vGround.x,121.5));
   float slabbed=flank;
   flank=max(flank,yard);
+  flank*=1.-inner;
   if(flank>0.) {
     vec3 smoothed=vec3(.107,.107,.11)*(.84+.2*grain)*(.84+.32*patches);
     #ifdef SCANS
@@ -180,15 +190,16 @@ const streets = `
     // along its terrace and on both sides of the parterre on its axis. See docs/places/club.md.
 ${walks('vGround')}
     float raked=max(clubWalk,.8*island);
-    damp*=1.-raked;
+    damp*=(1.-raked)*(1.-.8*inner);
     gravel=mix(gravel,vec3(.455,.4,.32)*(.8+.4*patches),raked);
+    gravel=mix(gravel,vec3(.4,.36,.295)*(.8+.4*patches),inner);
     soil=mix(soil,gravel*.8,raked);
     tread=mix(gravel,soil,damp)*(.86+.28*grain);
     #ifdef SCANS
     // Only where a visitor can stand beside it.
-    if(away<45.+45.*raked && (vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380. || vGround.y<-335. && vGround.y>-475. && abs(vGround.x)<110. || vGround.y>85. && vGround.y<200. && vGround.x<-240. && vGround.x>-870.)) {
+    if(away<45.+45.*raked && (vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380. || vGround.y<-335. && vGround.y>-475. && abs(vGround.x)<110. || vGround.y>85. && vGround.y<200. && vGround.x<-240. && vGround.x>-870. || vGround.y>-140. && vGround.y<-30. && vGround.x<-280. && vGround.x>-720.)) {
       bare=garden*(1.-smoothstep(20.,45.,away-45.*raked));
-      Ground stones=hexGround(vGround,gx,gy,STONES), sand=plainGround(askew*1.37,mat2(.82,.57,-.57,.82)*gx*1.37,mat2(.82,.57,-.57,.82)*gy*1.37,SAND);
+      Ground stones=hexGround(vGround,gx,gy,PEBBLES), sand=plainGround(askew*1.37,mat2(.82,.57,-.57,.82)*gx*1.37,mat2(.82,.57,-.57,.82)*gy*1.37,SAND);
       float strewn=smoothstep(.45,.85,stones.height+.5*noise2(other*1.9)-.5*damp)*mix(1.,.55,damp);
       vec3 near=mix(soil*sand.colour/vec3(.39,.345,.275),mix(gravel,soil*2.,.6*damp)*stones.colour/vec3(.385,.347,.285),max(strewn,1.-damp));
       tread=mix(tread,near,bare);
@@ -218,6 +229,7 @@ ${walks('vGround')}
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
   #ifdef OVER_SITE
+  if(officeCourt(vGround)) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
   // the pavement by the river wears away into the gravel of the fair.
   // The edge frays into single stones up close.
@@ -313,6 +325,7 @@ export function city(scene: T.Scene) {
       if (maps) {
         s.uniforms.groundColour = { value: maps.groundColour }
         s.uniforms.groundRelief = { value: maps.groundRelief }
+        s.uniforms.wearMap = { value: maps.wearMap }
       }
       s.uniforms.plan = { value: plan.picture }
       s.uniforms.tussocks = { value: tussocks() }
@@ -332,7 +345,7 @@ export function city(scene: T.Scene) {
         (overSite ? '#define OVER_SITE\nvarying float vRim;\n' : '') +
         'varying vec2 vGround; varying float vDown; uniform sampler2D plan; uniform sampler2D kerbs, outskirts;\n' +
         (maps
-          ? `#define SCANS\n#define STONES ${layer('gravel')}\n#define SAND ${layer('sand')}\n#define ASPHALT ${layer('asphalt')}\n#define SETTS ${layer('setts')}\n${scanPars}${hexTiling}`
+          ? `#define SCANS\n#define PEBBLES ${layer('gravel')}\n#define SAND ${layer('sand')}\n#define ASPHALT ${layer('asphalt')}\nuniform sampler2D wearMap;\n${scanPars}${hexTiling}${dustRoad}${settStones}`
           : '') +
         'float soft, groundCavity=1.; vec2 groundTilt=vec2(0.);\n' +
         tuftLOD('soft') +
@@ -341,6 +354,7 @@ export function city(scene: T.Scene) {
         pulseGLSL +
         tramRails +
         concordeGLSL +
+        officeCourtGLSL +
         '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)
@@ -430,7 +444,6 @@ export function city(scene: T.Scene) {
       [374, -156],
     ]),
     strip(northCorner()),
-    quay(-700, -285, -114, -107),
     quay(-840, -272, 108, 101),
     worn([
       [186, 59.4],

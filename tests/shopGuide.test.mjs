@@ -42,8 +42,8 @@ import { displays, localViews, museumViews, secondViews, discrepancies } from '.
 import { future } from '../src/future.ts'
 test('All furnished displays have individual descriptions and every museum link resolves to a source', () => {
   assert.deepEqual(Object.keys(displays).sort(), shopFaces.map((f) => f.id).sort())
-  // Bare rooms may read alike. Everything with goods in it has its own words.
-  const furnished = Object.values(displays).filter((text) => !text.startsWith('An empty room'))
+  // Closed shops may read alike. Everything with goods in it has its own words.
+  const furnished = Object.values(displays).filter((text) => !text.startsWith('Closed curtains'))
   assert.equal(new Set(furnished).size, furnished.length)
   assert.ok(furnished.length >= 36)
   for (const [id, source] of [...Object.entries(museumViews), ...Object.entries(secondViews)]) {

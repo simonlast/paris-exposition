@@ -1,6 +1,6 @@
 import { Finish, type Mass } from './mass.ts'
-import { vase } from './orders.ts'
 import { level, pavilion, site, slopes } from '../petit/plan.ts'
+import { courtEdge } from '../petit/court.ts'
 import { dome, drum } from '../petit/sides.ts'
 import { fill, inset, type Ring } from './paris.ts'
 
@@ -50,14 +50,6 @@ const outline: [number, number][] = [
 // the garden.
 const cornice = level.cornice
 const fronted = (x0: number, x1: number) => x0 < 67.1 && x1 < 67.1
-// The half circle of the garden, open towards the entrance wing.
-const centre = [65, -268] as const
-const reach = 33
-const arc = (radius: number, steps = 26): [number, number][] =>
-  Array.from({ length: steps + 1 }, (_, i) => {
-    const a = ((i / steps - 0.5) * Math.PI * 176) / 180
-    return [centre[0] + radius * Math.cos(a), centre[1] + 0.86 * radius * Math.sin(a)]
-  })
 export const ring = (points: [number, number][]): Ring => ({
   x: Float32Array.from(points, (p) => p[0]),
   z: Float32Array.from(points, (p) => p[1]),
@@ -222,20 +214,22 @@ export function petitPalais(m: Mass) {
     return sum + x * b - a * z
   }, 0)
   const O = ring(area > 0 ? outline : reversed(outline))
-  // Garden front: a half ring of paired columns before a taller wall.
-  const front = arc(reach - 6),
-    back = arc(reach)
-  const chord = (from: [number, number][]) => ring(from)
   // The roof steps back only to the parapet of the front.
   const edge = inset(O, (i) => (fronted(O.x[i], O.x[(i + 1) % O.x.length]) ? 1 : 0.3))
-  const deck = [edge, chord(back)]
+  // The garden court is built in src/petit/court.ts.
+  const deck = [edge, ring(courtEdge())]
   flat(m, deck, cornice + 0.1, lead, Finish.lead)
   // Ceiling and back wall of the front wing, so no light comes through behind
   // the windows and the gate of src/petit.
   flat(m, deck, cornice + 0.1, stone, Finish.stone, true)
+  // The wall passes behind the court side of the wing.
   const inner = [
     [66.9, -328.2],
     [65.6, -324],
+    [65.6, -294],
+    [62.5, -294],
+    [62.5, -242],
+    [65.6, -242],
     [65.6, -212],
     [66.4, -207.6],
   ]
@@ -243,86 +237,6 @@ export function petitPalais(m: Mass) {
     const [[x0, z0], [x1, z1]] = [inner[i - 1], inner[i]]
     m.quad([x0, 0, z0], [x1, 0, z1], [x1, cornice + 0.1, z1], [x0, cornice + 0.1, z0], stone)
   }
-  for (let i = 1; i < front.length; i++) {
-    const p = front[i - 1],
-      q = front[i],
-      P = back[i - 1],
-      Q = back[i]
-    const face = (
-      a: number[],
-      b: number[],
-      y0: number,
-      y1: number,
-      color: number,
-      finish = Finish.stone,
-    ) =>
-      m.quad(
-        [a[0], y0, a[1]],
-        [b[0], y0, b[1]],
-        [b[0], y1, b[1]],
-        [a[0], y1, a[1]],
-        color,
-        finish,
-        i * 3.3,
-        y0,
-      )
-    // Facing the centre of the court.
-    face(P, Q, 0, 9.6, 0x8b7f6c)
-    face(P, Q, 9.6, cornice + 1.1, stone)
-    // Coping and back of the parapet, seen over the roofs from the air.
-    const thick = (v: number[]) => [
-      centre[0] + ((v[0] - centre[0]) * (reach + 0.4)) / reach,
-      centre[1] + ((v[1] - centre[1]) * (reach + 0.4)) / reach,
-    ]
-    const [R, S] = [thick(P), thick(Q)]
-    const top = cornice + 1.1
-    m.quad([P[0], top, P[1]], [Q[0], top, Q[1]], [S[0], top, S[1]], [R[0], top, R[1]], pale)
-    face(S, R, cornice + 0.1, top, stone)
-    face(p, q, 7.4, 9.2, pale)
-    face(p, q, 0, 0.7, pale)
-    m.quad([p[0], 0.7, p[1]], [q[0], 0.7, q[1]], [Q[0], 0.7, Q[1]], [P[0], 0.7, P[1]], pale)
-    m.quad(
-      [p[0], 9.2, p[1]],
-      [q[0], 9.2, q[1]],
-      [Q[0], 10.8, Q[1]],
-      [P[0], 10.8, P[1]],
-      lead,
-      Finish.lead,
-    )
-    for (const t of [0.22, 0.44])
-      m.column(p[0] + (q[0] - p[0]) * t, 0.7, p[1] + (q[1] - p[1]) * t, 0.3, 6.7, pale, 7)
-    // Urns and coping on the wall above.
-    if (i % 2)
-      m.turned(
-        Q[0],
-        Q[1],
-        [
-          [0.3, cornice + 1.1],
-          [0.45, cornice + 1.7],
-          [0.1, cornice + 2.2],
-        ],
-        6,
-        pale,
-      )
-  }
-  // The entrance wing closes the court.
-  const [a, b] = [back[0], back.at(-1)!]
-  m.quad(
-    [a[0], 0, a[1]],
-    [b[0], 0, b[1]],
-    [b[0], cornice + 1.1, b[1]],
-    [a[0], cornice + 1.1, a[1]],
-    stone,
-    Finish.facade,
-  )
-  m.quad(
-    [b[0], 0, b[1]],
-    [a[0], 0, a[1]],
-    [a[0], cornice + 1.1, a[1]],
-    [b[0], cornice + 1.1, b[1]],
-    stone,
-    Finish.facade,
-  )
 
   // Slate ridges along the avenue. Glazed galleries round the other sides.
   for (const q of [-1, 1])

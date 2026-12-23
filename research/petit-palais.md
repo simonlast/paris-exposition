@@ -80,6 +80,22 @@ The [Petit Palais footprint](https://www.openstreetmap.org/way/107810913) and [v
 
 [The test](../tests/petit.test.mjs) samples twenty horizontal rows between 2000 and 2366 in the full Rol plate. It checks the visible left outline because nearer shop piers hide the right. At the surveyed camera with roll, mean absolute horizontal error falls from 51.0 to 8.7 px against the original axis, or from 20.2 to 6.9 px after centring each dome separately. These stations were used during fitting and serve as regression controls. The nearer gallery still overlaps different parts of the dome.
 
+## Garden court
+
+Measured from Girault's album, plan page 17 at 9.6 pixels a metre, and the photographs of the court on pages 48 to 63. Link only, not published here. The middle of the ring is at x 72.8, z −268.
+
+| Part | Measure |
+|---|---|
+| Columns of the ring, radius | 26.3 m |
+| Wall behind them, radius | 31.7 m |
+| Pairs of columns, degrees from the axis | 3.7, 11.1, 18.5, then 50 to 87 every 7.4 |
+| Arched entrances | 33.9 degrees |
+| Gravel, floor, top of pedestals | 3.5, 4.1, 5.0 m |
+| Top of columns, frieze, cornice | 9.8, 11.2, 12.0 m |
+| Upper wall, balustrade | 17.1, 19 m |
+
+The heights are scaled from the pitch of the columns and good to about 0.2 m. A-144_0025 (24 May 1925) shows dark basins with pale kerbs and low scattered shrubs; it does not resolve the plants, nor whether the basins held water. Water, shrubs and the end walls of the ring are inferred.
+
 ## Cost
 
 The same 8,080 roof triangles participate in ordinary, reflected and shadow passes. Their placement and instance scales changed. No additional dome materials were introduced.

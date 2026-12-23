@@ -124,9 +124,8 @@ async function petitWalls(server) {
   const position = []
   const at = new T.Vector3(),
     turned = new T.Matrix4()
-  const place = (name, x, z, angle) => {
-    turned.makeRotationY((angle * Math.PI) / 180).setPosition(x, 0, z)
-    for (const part of forms[name].parts.values())
+  const stand = (form) => {
+    for (const part of form.parts.values())
       for (let i = 0; i < part.count; i++)
         position.push(
           ...at
@@ -135,6 +134,17 @@ async function petitWalls(server) {
             .toArray(),
         )
   }
+  const place = (name, x, z, angle) => {
+    turned.makeRotationY((angle * Math.PI) / 180).setPosition(x, 0, z)
+    stand(forms[name])
+  }
+  // The garden court, whose walls close the roof around it.
+  const inner = await load('court')
+  const courts = [inner.courtRing, inner.courtFront, inner.courtGarden]
+  inner.petitCourt.forEach((spot, i) => {
+    turned.copy(inner.petitCourtFrame(spot))
+    stand(courts[i]())
+  })
   place('Petit Palais front', site.x, site.z, -site.bearing)
   for (const { name, x, z, turn } of petitRound) place(name, x, z, turn)
   // The dome over the porch has a file of its own.

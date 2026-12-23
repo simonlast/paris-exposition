@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { uvSpan } from '../cours/form.ts'
+import { siteOf } from '../renderer/site.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { front, vestibule } from './plan.ts'
 import { hallPars, hallPatches } from './hallLight.ts'
@@ -233,7 +234,7 @@ export function italianMaterials(finishes: Finishes) {
           .replace('#include <uv_vertex>', '#include <uv_vertex>\nvNormalMapUv=uv*1.35;')
           .replace(
             '#include <begin_vertex>',
-            '#include <begin_vertex>\nvPlan=uv;vSite=(modelMatrix*vec4(position,1.)).xyz;vUp=normal.y;',
+            `#include <begin_vertex>\nvPlan=uv;${siteOf('vSite')}vUp=normal.y;`,
           )
       s.fragmentShader =
         'uniform int finish;\n' +
