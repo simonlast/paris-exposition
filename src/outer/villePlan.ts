@@ -69,7 +69,7 @@ export const avenue = [...kerbside, ...across].map(([x, z], i) => {
 })
 // Edging, grass and hedge between the garden and the gravel square by the river, across the feet
 // of A45409S.
-export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }
+export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.72, end: 1.37 }
 export const kerb = { x: 41.2, runs: [[-11.7, -7.25], [-4.55, -0.3]] as readonly Point[] }
 
 // The kiosks of the wine office, R34 bis on plan VI, in the same frame. `z` counts from the middle of
