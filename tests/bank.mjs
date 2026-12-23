@@ -10,8 +10,8 @@ export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
     // The low platform runs on under the terraces of Japan and Austria.
     [-216, 108.3],
-    // The low quay runs on past plots 54 and 53 to the Concorde.
-    [-180, 355],
+    // The low quay runs on past plots 54 and 53 to the bend by the Concorde.
+    [-180, 340],
     // The low quay of the right bank runs from West Africa to the Pont des Invalides.
     [-850, -252],
   ])
@@ -19,11 +19,12 @@ export function checkBankShadows(scene, openings) {
   const [north, south, quay] = openings
   // East of the terraces the land steps back behind the tram's ledge.
   assert.equal(north[1], farBank.start)
+  // On the left bank the opening runs up to the bend itself.
+  assert.equal(south[1], southTurn)
   const walls = [
     [-1, -landWest, quay[0]],
     [-1, quay[1], north[0]],
     [1, -landWest, south[0]],
-    [1, south[1], southTurn],
   ]
   const runs = walls.map(([, a, b]) => b - a)
   const slabs = []
@@ -47,7 +48,7 @@ export function checkBankShadows(scene, openings) {
   assert.equal(slabs.length, walls.length)
   for (const [side, west, east] of walls) {
     const a = west + (west === -landWest ? 1.01 : 0.01),
-      b = east - (east === southTurn ? 1 : 0.01)
+      b = east - 0.01
     // A convex box containing all four corners contains the rectangle.
     const corners = []
     for (const u of [a, b])
