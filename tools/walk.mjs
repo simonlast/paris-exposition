@@ -2,6 +2,7 @@
 // See critique/README.md, "Walking the site".
 //
 //   node tools/walk.mjs route                    chooses the fixed stations, once
+//   node tools/walk.mjs mend                     moves stations that a new building shut
 //   node tools/walk.mjs jobs <folder> release-10 writes a camera for each view
 //   node tools/locate.mjs <folder>               draws them
 //
@@ -17,8 +18,10 @@ const live = 'https://simonlast.org/paris-exposition/'
 const [mode, folder, release] = process.argv.slice(2)
 const rad = Math.PI / 180
 
-// Where visitors go: the esplanade, the bridge and the Cours-la-Reine.
+// Where visitors go: the esplanade, the bridge, the Cours-la-Reine and the Cours Albert Ier.
 const open = []
+for (let z = -80; z <= 0; z += 4)
+  for (let x = -636; x < -212; x += 4) if (walkable(x, z)) open.push({ x, z })
 for (let z = -184; z <= 584; z += 4)
   for (let x = -212; x <= 312; x += 4)
     if ((z > 58 ? Math.abs(x) < 112 : z > -58 ? Math.abs(x) < 20 : true) && walkable(x, z))
@@ -66,6 +69,24 @@ if (mode === 'route') {
       '\n',
   )
   console.log(`${stations.length} stations`)
+} else if (mode === 'mend') {
+  const route = JSON.parse(readFileSync(file, 'utf8'))
+  route.stations = route.stations.map((p) => {
+    if (walkable(p.x, p.z)) return p
+    const far = (q) => Math.hypot(q.x - p.x, q.z - p.z)
+    const near = open.reduce((a, b) => (far(b) < far(a) ? b : a))
+    console.log(p.x, p.z, 'to', near.x, near.z)
+    return { ...near, looks: looks(near) }
+  })
+  // Ground opened since the route was chosen. New stations go last, so the others keep their number.
+  while (true) {
+    const lone = (p) => Math.min(...route.stations.map((q) => Math.hypot(p.x - q.x, p.z - q.z)))
+    const p = open.reduce((a, b) => (lone(b) > lone(a) ? b : a))
+    if (lone(p) < 42) break
+    route.stations.push({ ...p, looks: looks(p) })
+    console.log('new', p.x, p.z)
+  }
+  writeFileSync(file, JSON.stringify(route, null, 1) + '\n')
 } else if (mode === 'jobs' && folder && /^release-\d+$/.test(release ?? '')) {
   const route = JSON.parse(readFileSync(file, 'utf8'))
   const shut = route.stations.flatMap((p, i) => (walkable(p.x, p.z) ? [] : [i + 1]))
@@ -109,6 +130,6 @@ if (mode === 'route') {
   )
   console.log(`${views.length} views`)
 } else {
-  console.error('node tools/walk.mjs route | jobs <folder> release-10')
+  console.error('node tools/walk.mjs route | mend | jobs <folder> release-10')
   process.exit(1)
 }

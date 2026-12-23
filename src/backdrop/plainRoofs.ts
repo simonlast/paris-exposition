@@ -18,24 +18,11 @@ const tile = 0x8c5a40,
   glazing = 0xa3a39b,
   stone = 0xd8ccb5
 const covers: Record<string, [Cover, number]> = {
-  '72': ['hip', tile],
-  '73': ['hip', lead],
-  '74': ['lantern', lead],
-  '82': ['terrace', slate],
   '85': ['sheds', glazing],
   '85b': ['sheds', zinc],
-  '89': ['hip', zinc],
   '94': ['long', lead],
   '96': ['terrace', lead],
-  '101': ['long', zinc],
-  '103': ['hip', lead],
-  '28': ['long', zinc],
-  '31': ['hip', zinc],
-  '33': ['long', zinc],
-  '34': ['long', zinc],
-  '35': ['hip', tile],
   '59': ['long', zinc],
-  '60': ['hip', lead],
 }
 
 function roof(m: Mass, cover: Cover, color: number, wide: number, deep: number, y: number) {

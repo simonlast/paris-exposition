@@ -123,6 +123,8 @@ const L = lalique,
 // and plate EAL 22 of the Musée des Arts décoratifs, each solved on its own.
 // The dining room stands behind the hall. Heights are above the floor.
 export const laliqueInside = {
+  // Half the width of the square hall between its plaster faces.
+  hall: 4.475,
   wall: 0.36,
   // Between hall and wings, and between hall and dining room.
   opening: { side: 2.28, back: 2.5, head: 2.82, tall: 3.42 },

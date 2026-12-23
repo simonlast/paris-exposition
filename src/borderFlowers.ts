@@ -53,11 +53,13 @@ export function boxShoot(w: Weave) {
 export function pillarRose(w: Weave) {
   const dark: Rgb = [0.055, 0.08, 0.035],
     fresh: Rgb = [0.23, 0.28, 0.13],
-    bark: Rgb = [0.25, 0.2, 0.14]
-  for (let k = 0; k < 6; k++) {
+    bark: Rgb = [0.17, 0.132, 0.092]
+  for (let k = 0; k < 8; k++) {
     w.part(1, k)
     const tall = 2.5 * (0.6 + 0.4 * w.rnd()),
-      foot = (k - 2.5) * 0.11 + w.jit(0.06),
+      reach = (k - 3.5) * 0.085 + w.jit(0.06),
+      // Two old plants. Their canes leave the ground together and fan out.
+      root = (k % 3 ? -0.09 : 0.11) + w.jit(0.035),
       lean = w.jit(0.13),
       phase = 6.3 * w.rnd()
     const wind = 0.035 + 0.04 * w.rnd()
@@ -65,7 +67,7 @@ export function pillarRose(w: Weave) {
       const t = i / 12
       return V(
         // Bare stems wander over the whole face.
-        foot * (0.75 - 0.35 * t) + lean * smooth(1.6 * t) + 1.7 * wind * Math.sin(phase + 6 * t) * smooth(3 * t),
+        root + (reach - root) * smooth(2.6 * t) * (1 - 0.35 * t) + lean * smooth(1.6 * t) + 1.7 * wind * Math.sin(phase + 6 * t) * smooth(5 * t),
         tall * t,
         // Rooted a little in front of the pier.
         0.03 + 0.07 * (1 - smooth(t * 3.5)) + 0.012 * Math.sin(phase + 11 * t),
@@ -76,7 +78,7 @@ export function pillarRose(w: Weave) {
       w.part(2, k, i)
       const t = 0.12 + 0.88 * ((i + w.rnd()) / 26)
       const height = (t * tall) / 2.5
-      if (w.rnd() > 0.35 + 0.9 * smooth((height - 0.1) * 6) * smooth((1.02 - height) * 2.1)) continue
+      if (w.rnd() > 0.22 + 0.75 * smooth((height - 0.1) * 6) * smooth((1.02 - height) * 2.1)) continue
       const { p } = along(path, t)
       const b = 0.2 + w.rnd() * 2.74
       const twig = shoot(w, p, V(1.2 * Math.cos(b), 0.35 + w.jit(0.9), 0.75 * Math.sin(b)), 0.09 + 0.17 * w.rnd(), 3, 0.25, 0.05)

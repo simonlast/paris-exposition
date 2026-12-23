@@ -90,18 +90,12 @@
    "75"
   ],
   "files": [
-   "sculpture/belgian-beckoning-normal.webp",
-   "sculpture/belgian-beckoning-shade.webp",
-   "sculpture/belgian-beckoning.bin",
-   "sculpture/belgian-boy-normal.webp",
-   "sculpture/belgian-boy-shade.webp",
-   "sculpture/belgian-boy.bin",
-   "sculpture/belgian-craftsman-normal.webp",
-   "sculpture/belgian-craftsman-shade.webp",
-   "sculpture/belgian-craftsman.bin",
    "sculpture/belgian-greeting-normal.webp",
    "sculpture/belgian-greeting-shade.webp",
    "sculpture/belgian-greeting.bin",
+   "sculpture/belgian-craftsman-normal.webp",
+   "sculpture/belgian-craftsman-shade.webp",
+   "sculpture/belgian-craftsman.bin",
    "sculpture/belgian-hooded-normal.webp",
    "sculpture/belgian-hooded-shade.webp",
    "sculpture/belgian-hooded.bin",
@@ -287,6 +281,22 @@
   "shows": "Large plates of the Grand Palais and the Petit Palais when new: plan, porch, colonnades, corners and every carving of the avenue front.",
   "supports": [
    "GP"
+  ]
+ },
+ "heraldry-1909": {
+  "type": "drawing",
+  "title": "A Complete Guide to Heraldry · the royal arms and the dragon passant",
+  "maker": "Arthur Charles Fox-Davies",
+  "date": "1909",
+  "archive": "Project Gutenberg",
+  "link": "https://www.gutenberg.org/ebooks/41617",
+  "licence": "Public domain",
+  "shows": "The lions of England, the harp of Ireland and a dragon like the one of Wales, as drawn at the time.",
+  "supports": [
+   "76"
+  ],
+  "files": [
+   "src/flags/badges.webp"
   ]
  },
  "knob-staal-1925": {

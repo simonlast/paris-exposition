@@ -3,13 +3,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { frames, toSite } from '../albert/plan.ts'
 import { bank, lineAt, lipWidth } from '../albert/quayPlan.ts'
 import { levels } from '../albert/quayLevels.ts'
-import { meshGuard } from '../boatParts.ts'
 import { heap } from '../flowerBeds.ts'
 import { caneChair } from '../flowerBoat.ts'
 import { backedPane, beam, both, box, drum, finish, group, relief } from '../kit.ts'
 import { roman } from '../signs/roman.ts'
 import { solid } from '../signs/solid.ts'
-import { hem, rope } from './parts.ts'
+import { hem, rope, slopingNet } from './parts.ts'
 import { Strips, breadth, soften, type Outline } from './hullForm.ts'
 import { joffre as place } from './plan.ts'
 
@@ -85,7 +84,11 @@ function hull() {
     // Inside of the bulwark.
     s.course('wood', -k, 0.02, long, (u) => top(u) - 0.42, top, -0.12)
     // The bow windows stand back between posts, so that each has a depth.
-    const posts = [[0.02, lights[0][0]], ...lights.slice(1).map(([a], i) => [lights[i][1], a]), [6.5, 6.7]]
+    const posts = [
+      [0.02, lights[0][0]],
+      ...lights.slice(1).map(([a], i) => [lights[i][1], a]),
+      [6.5, 6.7],
+    ]
     for (const [a, b] of posts) {
       s.course('brown', k, a, b, sill, head)
       for (const [u, turn] of [
@@ -94,7 +97,12 @@ function hull() {
       ] as const)
         s.add(
           'brown',
-          [s.at(u, k, sill(u), -0.15), s.at(u, k, sill(u), 0), s.at(u, k, head(u), 0), s.at(u, k, head(u), -0.15)],
+          [
+            s.at(u, k, sill(u), -0.15),
+            s.at(u, k, sill(u), 0),
+            s.at(u, k, head(u), 0),
+            s.at(u, k, head(u), -0.15),
+          ],
           !turn,
         )
       // Turned colonnettes stand before the posts in 1923 and 1925.
@@ -111,7 +119,15 @@ function hull() {
         s.course('cream', k, Math.max(0.03, u - w), u + w, sill, head, -0.11)
       }
       const mid = (u: number) => (sill(u) + head(u)) / 2
-      s.course('cream', k, a, b, (u) => mid(u) - 0.014, (u) => mid(u) + 0.014, -0.11)
+      s.course(
+        'cream',
+        k,
+        a,
+        b,
+        (u) => mid(u) - 0.014,
+        (u) => mid(u) + 0.014,
+        -0.11,
+      )
       s.course('cream', k, a, b, (u) => head(u) - 0.05, head, -0.11)
       // Pale drapes drawn apart behind the panes.
       const fold = Math.min(0.16, (b - a) * 0.14)
@@ -154,7 +170,19 @@ function bowGlass() {
 
 // The name, bent round the bow. Letters are 37 cm high, as in the postcard.
 const edges = (() => {
-  const widths: Record<string, number> = { M: 0.33, A: 0.27, R: 0.25, É: 0.22, C: 0.24, H: 0.27, L: 0.21, J: 0.19, O: 0.25, F: 0.21, E: 0.22 }
+  const widths: Record<string, number> = {
+    M: 0.33,
+    A: 0.27,
+    R: 0.25,
+    É: 0.22,
+    C: 0.24,
+    H: 0.27,
+    L: 0.21,
+    J: 0.19,
+    O: 0.25,
+    F: 0.21,
+    E: 0.22,
+  }
   let x = 0
   const out: [string, number, number][] = []
   for (const c of 'MARÉCHAL JOFFRE') {
@@ -174,23 +202,64 @@ function glyph(c: string, a: number, b: number) {
   if (c === 'É')
     return [
       ...roman('E', a, b, 0, tall, cut),
-      [[[a + 0.1, tall + 0.03], [a + 0.13, tall + 0.03], [a + 0.21, tall + 0.11], [a + 0.15, tall + 0.11]] as [number, number][]],
+      [
+        [
+          [a + 0.1, tall + 0.03],
+          [a + 0.13, tall + 0.03],
+          [a + 0.21, tall + 0.11],
+          [a + 0.15, tall + 0.11],
+        ] as [number, number][],
+      ],
     ]
   if (c === 'F') return roman('E', a, b, 0, tall, cut).filter((_, i) => ![3, 4].includes(i))
-  if (c === 'H') return [...stem(a + 0.05), ...stem(b - 0.05), [[[a + 0.05, 0.2], [b - 0.05, 0.2], [b - 0.05, 0.228], [a + 0.05, 0.228]] as [number, number][]]]
+  if (c === 'H')
+    return [
+      ...stem(a + 0.05),
+      ...stem(b - 0.05),
+      [
+        [
+          [a + 0.05, 0.2],
+          [b - 0.05, 0.2],
+          [b - 0.05, 0.228],
+          [a + 0.05, 0.228],
+        ] as [number, number][],
+      ],
+    ]
   if (c === 'M') {
-    const leg = (x: number, t: number) => [[[x, 0], [x + t, 0], [x + t, tall], [x, tall]] as [number, number][]]
+    const leg = (x: number, t: number) => [
+      [
+        [x, 0],
+        [x + t, 0],
+        [x + t, tall],
+        [x, tall],
+      ] as [number, number][],
+    ]
     const slant = (p: [number, number][]) => [p]
     return [
       leg(a, 0.028),
       leg(b - 0.08, 0.08),
       leg(a - 0.02, 0.07).map((k) => k.map(([x, y]) => [x, y ? 0.018 : 0] as [number, number])),
-      slant([[a, tall], [a + 0.09, tall], [a + w * 0.53, 0.05], [a + w * 0.43, 0.05]]),
-      slant([[b - 0.05, tall], [b, tall], [b - 0.05, tall - 0.06], [a + w * 0.5, 0.05], [a + w * 0.45, 0.05]]),
+      slant([
+        [a, tall],
+        [a + 0.09, tall],
+        [a + w * 0.53, 0.05],
+        [a + w * 0.43, 0.05],
+      ]),
+      slant([
+        [b - 0.05, tall],
+        [b, tall],
+        [b - 0.05, tall - 0.06],
+        [a + w * 0.5, 0.05],
+        [a + w * 0.45, 0.05],
+      ]),
     ]
   }
   if (c === 'J') {
-    const pts: [number, number][] = [[b - 0.085, tall], [b, tall], [b, 0.1]]
+    const pts: [number, number][] = [
+      [b - 0.085, tall],
+      [b, tall],
+      [b, 0.1],
+    ]
     for (let i = 0; i <= 8; i++) {
       const t = (-i / 8) * Math.PI * 0.85
       pts.push([b - 0.09 + 0.09 * Math.cos(t), 0.09 + 0.1 * Math.sin(t)])
@@ -244,7 +313,10 @@ function stem() {
       [2, 3],
       [3, 0],
     ]) {
-      const at = (i: number) => [Math.sin((i * Math.PI) / 2) * 0.062, 3.12 + Math.cos((i * Math.PI) / 2) * 0.13]
+      const at = (i: number) => [
+        Math.sin((i * Math.PI) / 2) * 0.062,
+        3.12 + Math.cos((i * Math.PI) / 2) * 0.13,
+      ]
       const [z, y] = at(a),
         [Z, Y] = at(b)
       beam(0.148, y, z, 0.148, Y, Z, 0.013, 0.013, wood)
@@ -271,7 +343,8 @@ function side(k: number) {
       const n = Math.max(2, Math.round(w / 0.27))
       for (let i = 1; i < n; i++)
         box(-b - (w * i) / n, y0, out(0.02), i * 2 === n ? 0.05 : 0.022, y1 - y0, 0.024, white)
-      for (let j = 1; j < 4; j++) box(middle, y0 + ((y1 - y0) * j) / 4 - 0.011, out(0.02), w, 0.022, 0.022, white)
+      for (let j = 1; j < 4; j++)
+        box(middle, y0 + ((y1 - y0) * j) / 4 - 0.011, out(0.02), w, 0.022, 0.022, white)
       // Open shutters: white boards with a green edge and two cut hearts.
       for (const [e, f] of [
         [a, b - 0.05],
@@ -285,7 +358,8 @@ function side(k: number) {
         for (const y of [0.56, 1.915]) box(x, y, out(0.026), wide, 0.044, 0.034, green)
         for (const y of [0.74, 1.55]) box(x, y, out(0.044), wide - 0.1, 0.07, 0.016, white)
         const gap = Math.min(0.15, wide / 4)
-        for (const q of both) relief('joffre-cut', cut, x + q * gap, 1.7, out(0.038), 1, 1, 1, green, k > 0 ? 0 : 180)
+        for (const q of both)
+          relief('joffre-cut', cut, x + q * gap, 1.7, out(0.038), 1, 1, 1, green, k > 0 ? 0 : 180)
       }
     }
     // Line above the shutters.
@@ -293,7 +367,8 @@ function side(k: number) {
     box(-29.9, 2.0, out(0.03), 11.4, 0.05, 0.06, white)
   })
   // Short pale posts carry the edge of the terrace on the bulwark.
-  for (let u = 3.9; u < 20.7; u += 0.4) box(-u, top(u) + 0.05, k * 2.62, 0.07, 2.92 - top(u), 0.07, 0xcbbd9f)
+  for (let u = 3.9; u < 20.7; u += 0.4)
+    box(-u, top(u) + 0.05, k * 2.62, 0.07, 2.92 - top(u), 0.07, 0xcbbd9f)
 }
 // The pointed hole at the head of a shutter.
 function cut() {
@@ -317,7 +392,8 @@ function cloth({ from, to, half, edge, rise }: typeof roof) {
   const n = 14,
     bays = Math.round((to - from) / 3.2)
   const faces: number[] = []
-  const quad = (a: number[], b: number[], c: number[], d: number[]) => faces.push(...a, ...b, ...c, ...a, ...c, ...d)
+  const quad = (a: number[], b: number[], c: number[], d: number[]) =>
+    faces.push(...a, ...b, ...c, ...a, ...c, ...d)
   for (let j = 0; j < bays * 4; j++)
     for (let i = 0; i < n; i++) {
       const u = (q: number) => from + ((to - from) * q) / (bays * 4)
@@ -343,9 +419,30 @@ function awning() {
       [roof.from - 0.01, 90],
       [roof.to + 0.01, 270],
     ])
-      relief('joffre-points', () => hem(2 * roof.half, 0.186, 0.1, 0.13, arch), -u, roof.edge, 0, 1, 1, 1, 0xe9e0cb, turn)
+      relief(
+        'joffre-points',
+        () => hem(2 * roof.half, 0.186, 0.1, 0.13, arch),
+        -u,
+        roof.edge,
+        0,
+        1,
+        1,
+        1,
+        0xe9e0cb,
+        turn,
+      )
     for (const k of both)
-      relief('joffre-fringe', () => hem(long, 0.1, 0.1, 0.06, () => 0), -(roof.from + long / 2), roof.edge, k * roof.half, 1, 1, 1, 0xb9a684)
+      relief(
+        'joffre-fringe',
+        () => hem(long, 0.1, 0.1, 0.06, () => 0),
+        -(roof.from + long / 2),
+        roof.edge,
+        k * roof.half,
+        1,
+        1,
+        1,
+        0xb9a684,
+      )
     // On the river side a second cloth hangs out over the water from the edge.
     box(-9.6, roof.edge - 0.86, roof.half + 0.3, 10.2, 0.9, 0.012, 0x6f6a58, 0, -0.75)
     // and a dark one closes the side as far as the middle of the terrace.
@@ -361,7 +458,8 @@ function awning() {
       }
       for (const k of both) box(-u, 2.98, k * 2.12, 0.07, curve(2.12) - 3.05, 0.07, u < 3 ? cream : wood)
     }
-    for (const k of both) box(-(roof.from + long / 2), roof.edge - 0.05, k * 2.3, long - 0.2, 0.05, 0.05, wood)
+    for (const k of both)
+      box(-(roof.from + long / 2), roof.edge - 0.05, k * 2.3, long - 0.2, 0.05, 0.05, wood)
   })
 }
 
@@ -374,7 +472,15 @@ function rail(from: number, to: number, z: number, y: number, rise: number) {
   const row = (pitch: number, wide: number, low: number, high: number) => {
     const n = Math.max(1, Math.round(long / pitch))
     for (let i = 0; i < n; i++)
-      box(-(from + ((i + 0.5) * long) / n), y + low * rise, z, (long / n) * wide, (high - low) * rise, 0.022, white)
+      box(
+        -(from + ((i + 0.5) * long) / n),
+        y + low * rise,
+        z,
+        (long / n) * wide,
+        (high - low) * rise,
+        0.022,
+        white,
+      )
   }
   row(0.89, 0.56, 0.82, 1.2)
   row(0.61, 0.52, 0.18, 0.7)
@@ -388,7 +494,18 @@ function table(x: number, z: number, y: number, turn: number) {
       box(0, 0.5, 0, 0.74, 0.225, 0.74, 0xe6e1d5)
       for (const a of both) for (const b of both) box(a * 0.28, 0, b * 0.28, 0.045, 0.6, 0.045, white)
       for (const s of both)
-        relief('delices-cane-chair', caneChair, s * 0.72, 0, 0.04 * s, 0.94, 0.94, 0.94, white, s > 0 ? 0 : 180)
+        relief(
+          'delices-cane-chair',
+          caneChair,
+          s * 0.72,
+          0,
+          0.04 * s,
+          0.94,
+          0.94,
+          0.94,
+          white,
+          s > 0 ? 0 : 180,
+        )
       if (Math.round(x * 7) % 3 === 0)
         relief('delices-cane-chair', caneChair, 0.03, 0, 0.74, 0.94, 0.94, 0.94, white, 90)
     }),
@@ -436,7 +553,17 @@ function decks() {
         for (let j = 0; j < 3; j++) {
           const y = terrace + 1.46 + j * 0.085
           const up = i % 2 ? 0.075 : -0.075
-          beam(-from + 0.16, y + (up < 0 ? 0.075 : 0), a, -from + 0.16, y + (up > 0 ? 0.075 : 0), a + 0.2, 0.012, 0.016, cream)
+          beam(
+            -from + 0.16,
+            y + (up < 0 ? 0.075 : 0),
+            a,
+            -from + 0.16,
+            y + (up > 0 ? 0.075 : 0),
+            a + 0.2,
+            0.012,
+            0.016,
+            cream,
+          )
         }
         box(-from + 0.163, terrace + 1.44, a, 0.02, 0.26, 0.018, cream)
       }
@@ -461,7 +588,8 @@ function decks() {
     table(x, -1.12, terrace, 4 - i * 3)
     table(x - 0.25, 1.14, terrace, i * 4 - 8)
   }
-  for (const [i, x] of [-29.6, -32.9].entries()) for (const k of both) table(x, k * 1.05, 2.96, 7 * k + i * 5)
+  for (const [i, x] of [-29.6, -32.9].entries())
+    for (const k of both) table(x, k * 1.05, 2.96, 7 * k + i * 5)
 }
 
 function rigging() {
@@ -477,7 +605,8 @@ function rigging() {
     for (const k of both) {
       drum(-1.55, 2.6, k * 1.15, 0.2, 0.75, 0x2c2622, 16)
       drum(-1.55, 3.32, k * 1.15, 0.235, 0.05, 0x3a322d, 16)
-      for (const [j, y] of [2.95, 3.01, 3.07].entries()) drum(-1.55, y, k * 1.15, 0.225 + 0.01 * (j % 2), 0.05, 0x9c8a68, 14)
+      for (const [j, y] of [2.95, 3.01, 3.07].entries())
+        drum(-1.55, y, k * 1.15, 0.225 + 0.01 * (j % 2), 0.05, 0x9c8a68, 14)
     }
     drum(-22.3, 2.6, -0.2, 0.12, 7.4, 0x5b4634, 14)
     drum(-22.3, 9.95, -0.2, 0.16, 0.2, 0x3c2f26, 14, 0.4)
@@ -527,17 +656,47 @@ function gangway(gap: number) {
   const slope = Math.atan2(drop, long)
   group(-17.7, 0, -form.half, 180, () => {
     finish('timber', () => {
-      box(0, from + drop / 2 - 0.04, long / 2 - 0.3, 1.15, 0.045, Math.hypot(long, drop) + 0.2, 0x6b5744, 0, -slope)
+      box(
+        0,
+        from + drop / 2 - 0.04,
+        long / 2 - 0.3,
+        1.15,
+        0.045,
+        Math.hypot(long, drop) + 0.2,
+        0x6b5744,
+        0,
+        -slope,
+      )
       for (const k of both)
-        box(k * 0.55, from + drop / 2 - 0.2, long / 2 - 0.3, 0.09, 0.17, Math.hypot(long, drop) + 0.2, wood, 0, -slope)
+        box(
+          k * 0.55,
+          from + drop / 2 - 0.2,
+          long / 2 - 0.3,
+          0.09,
+          0.17,
+          Math.hypot(long, drop) + 0.2,
+          wood,
+          0,
+          -slope,
+        )
     })
     finish('paint', () => {
       for (const k of both) {
         for (let i = 0; i <= n; i++)
           box(k * 0.56, from + (drop * i) / n, -0.25 + (long * i) / n, 0.05, 1.02, 0.05, wood)
         beam(k * 0.56, from + 1.0, -0.25, k * 0.56, from + drop + 1.0, long - 0.25, 0.045, 0.045, wood)
-        for (let i = 0; i < n; i++)
-          relief('amours-net', () => meshGuard(), k * 0.56, from + (drop * i) / n + 0.14, -0.25 + (long * i) / n, long / n, 1.3, 1, 0xd9cfb8, 90, 0)
+        relief(
+          'joffre-net',
+          () => slopingNet(long, drop, n, 0.8),
+          k * 0.56,
+          from + 0.14,
+          -0.25,
+          1,
+          1,
+          1,
+          0xd9cfb8,
+          90,
+        )
       }
     })
   })
