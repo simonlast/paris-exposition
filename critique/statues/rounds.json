@@ -242,25 +242,16 @@
     "before": "03a6a23c34ebbe42"
   },
   "club-centre": {
-    "shape": "2481d4e49c989454",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "in place: the small head joins no neck, the bodies on the left are one lump",
-    "date": "2026-12-22"
+    "shape": "3e9bafb29ebc46e2",
+    "verdict": "waiting"
   },
   "club-elements": {
-    "shape": "9bc97fa4d8b30008",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "in place: scattered cuts, no cloud or wave to read",
-    "date": "2026-12-22"
+    "shape": "11eaa8aec1490b15",
+    "verdict": "waiting"
   },
   "club-flora": {
-    "shape": "d9f97870ce811ae9",
-    "verdict": "fail",
-    "bad": 3.5,
-    "worst": "in place: only the sunflower reads, flat plateaus with soft edges",
-    "date": "2026-12-22"
+    "shape": "c06319513ee4b473",
+    "verdict": "waiting"
   },
   "colonial-gable": {
     "shape": "d6da8d2c852040c2",

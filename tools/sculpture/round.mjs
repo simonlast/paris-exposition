@@ -85,6 +85,9 @@ await page.evaluate(async () => {
       far: reach * 12,
     })
     sun.shadow.camera.updateProjectionMatrix()
+    // A flat panel needs a margin, or its wall shades itself in broad bands.
+    sun.shadow.normalBias = flat ? 0.02 : 0
+    sun.shadow.bias = flat ? -0.0006 : 0
     sun.target.position.copy(middle)
     const from = (turn, away, y) =>
       new T.Vector3(Math.sin(turn + front) * away, y, Math.cos(turn + front) * away)

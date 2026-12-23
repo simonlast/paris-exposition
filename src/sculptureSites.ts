@@ -105,7 +105,7 @@ export const stuffs = {
     weather: 0.45,
   },
   // The same coat as the front of the architects' club, warm grey in A45607S.
-  clubRender: { colour: 0xd8ceb9, bloom: 0xe2d9c6, hollow: 0x968b76, roughness: 0.92, metalness: 0, weather: 0.45 },
+  clubRender: { colour: 0xe4dac5, bloom: 0xeae1cf, hollow: 0xaba089, roughness: 0.95, metalness: 0, weather: 0.6 },
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
@@ -312,6 +312,9 @@ export const toned = new Set<string>([
   'clichy-sword',
   'lawn-nude',
   'clichy-marble',
+  'club-centre',
+  'club-flora',
+  'club-elements',
 ])
 // Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
 const FRONT: [string, number, number][] = [
@@ -596,11 +599,8 @@ const resting = new Set([
   'sweden-triton',
   'kuna-rytm',
   'clichy-marble',
-  'club-centre',
-  'club-flora',
   'court-builder',
   'petit-lance',
-  'club-elements',
   'court-garland',
   'petit-venus',
   'colonial-lion',

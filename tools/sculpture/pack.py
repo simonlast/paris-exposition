@@ -161,7 +161,9 @@ def shade(high, p, n, rays=112, reach=0.35, lift=0.0016, ground=1.0):
         d = t * (r * np.cos(a))[:, None] + b * (r * np.sin(a))[:, None] + n * np.sqrt(1 - u)[:, None]
         tri = high[0].intersects_first(p + n * lift, d)
         seen += (tri < 0) * (ground + (1 - ground) * np.clip(d[:, 1] * 2 + 0.5, 0, 1))
-    return seen / rays
+    # An open wall sees half dark ground, which would darken the whole relief beside the wall it
+    # hangs on. Scale that away and keep a little room for ledges that face the sky.
+    return np.minimum(seen / rays / min(1, (1 + ground) / 2 * 1.12), 1)
 
 
 def raster(uv, idx, size):
