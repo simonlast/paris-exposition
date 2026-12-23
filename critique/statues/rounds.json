@@ -366,27 +366,8 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-left": {
-    "shape": "ad8629d4ae2be76d",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "15: the mound between the two groups reads as a swelling, smooth heads in the seated group",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "bernard-danse-nantes",
-      "head": [
-        15.2,
-        15.2
-      ],
-      "headWidth": [
-        13,
-        13.7
-      ]
-    },
-    "instead": {
-      "shape": "7952ff219cd1f47b",
-      "bad": 3
-    }
+    "shape": "a03eecaae1421f48",
+    "verdict": "waiting"
   },
   "bernard-middle": {
     "shape": "fb014098dfd32946",
@@ -408,27 +389,8 @@
     }
   },
   "bernard-right": {
-    "shape": "7636547971db5a29",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "15: the pair behind the middle dancer have slab skirts and hollow faces, the right end is bare. 2.5 on its sheet",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "bernard-danse-nantes",
-      "head": [
-        11.8,
-        12
-      ],
-      "headWidth": [
-        12.9,
-        13.4
-      ]
-    },
-    "instead": {
-      "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
-      "bad": 4
-    }
+    "shape": "076b2b0389bf1415",
+    "verdict": "waiting"
   },
   "bernard-round-left": {
     "shape": "32e80bbfdc5cb49b",

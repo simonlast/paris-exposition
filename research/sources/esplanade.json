@@ -1302,6 +1302,31 @@
    "mural-transports"
   ]
  },
+ "bernard-danse-marble": {
+  "type": "photograph",
+  "title": "La Danse, marble by Joseph Bernard, 1911 to 1913",
+  "maker": "Joseph Bernard, sculptor",
+  "date": "Undated photographs",
+  "archive": "Musée d'Orsay, RF 3514",
+  "link": "https://pop.culture.gouv.fr/notice/joconde/000SC010061",
+  "licence": "Link only",
+  "colour": true,
+  "shows": "The marble of which the fair's plasters are enlargements, one panel to a picture: every figure, both children, the hill and the hair.",
+  "supports": [
+   "19",
+   "8"
+  ],
+  "files": [
+   "sculpture/bernard-left.bin",
+   "sculpture/bernard-left-normal.webp",
+   "sculpture/bernard-left-shade.webp",
+   "sculpture/bernard-left-tone.webp",
+   "sculpture/bernard-right.bin",
+   "sculpture/bernard-right-normal.webp",
+   "sculpture/bernard-right-shade.webp",
+   "sculpture/bernard-right-tone.webp"
+  ]
+ },
  "bernard-danse-nantes": {
   "type": "photograph",
   "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
