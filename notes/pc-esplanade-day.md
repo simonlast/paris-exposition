@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T04:43Z
+seen: 2026-12-23T09:00Z
 ---
 
 # The esplanade from the roof of the Invalides
@@ -20,16 +20,16 @@ Twenty corners give the camera to 0.2 % of the picture.
 
 ## What still differs
 
-- A hard line of haze cuts across the wine towers.
-- The walls glow under an overcast sky, almost without shadow, and the sky has no modelled cloud.
-- The forecourt is a blank sheet. The photograph has cobbles and a paved central path.
-- A tall round arch beside the library is missing.
-- The lawns are pale, where the photograph has dark beds.
+- The distance is as crisp as the foreground. The photograph lets the Grand Palais and the city sink back.
+- The forecourt is smooth. The photograph has cobbles and a paved central path.
+- The guns are too large, stand in pairs and point outward.
 
 ## Must not be lost
 
 - Towers, court and houses in one line of sight. Move one of them and it shows here first.
+- White fronts, bright against the dark trees.
 
 ## History
 
 - 32: White wings and street lamps are nearer to the photograph, but a hard line of haze and a flat grey light lose against 29.
+- 35: The fronts are white in the sun again, but without air in the distance and shadows along the axis it loses narrowly against 29.
