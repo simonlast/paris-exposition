@@ -1213,7 +1213,6 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     card!.repeat(list)
     renderer.info.render.calls += list.told.repeated
   }
-  scene.add(player)
   // Have a group choose and draw its pieces whenever three.js comes to its mesh.
   function hook(group: Group) {
     groups.push(group)
@@ -1925,6 +1924,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       else repeating.delete(camera)
       ongoing.add(camera)
       player.visible = !!list
+      if (list && !player.parent) scene.add(player)
       for (const group of shown) {
         regard(group, 'colour', camera, hidden)
         group.mesh.visible =
