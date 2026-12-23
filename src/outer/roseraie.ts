@@ -321,30 +321,11 @@ function mosaic(f: Form, face: P[], wide: number, back: boolean) {
     [frame + by, inner.eave - by * 0.4],
     [frame + by, foot + by],
   ]
-  if (back) return westPanel(f, face, shrink, m, foot)
-  const steps = [0, 0.1]
-  steps.forEach((by, i) => {
-    f.use('tile', [0xd8d3c5, 0xbdb7a8][i], 0.98)
-    f.slab(i ? shrink(by) : face, 0, 0.05 - 0.018 * i, [shrink(by + 0.1)])
-  })
-  tesserae(f, shrink(steps[steps.length - 1] + 0.1), m)
-  f.use('tile', 0x85857f)
-  raised(
-    f,
-    setLine('ROSERAIE', m - 0.84, m + 0.84, 3.42, 0.145, { s: 0.022, t: 0.02 }, 0.35),
-    0.004,
-    0.012,
-  )
-  raised(
-    f,
-    setLine('LUXEMBOURGEOISE', m - 0.82, m + 0.82, 3.29, 0.085, { s: 0.014, t: 0.012 }, 0.3),
-    0.004,
-    0.012,
-  )
+  namePanel(f, face, shrink, m, foot, !back)
 }
 
 // Small square stones over a field, kept clear of its edge.
-function tesserae(f: Form, field: P[], m: number) {
+function tesserae(f: Form, field: P[], m: number, arms = false) {
   const size = 0.052
   const [y0, y1] = [field[0][1], field[2][1]]
   for (let y = y0 + size / 2; y < y1; y += size)
@@ -357,14 +338,69 @@ function tesserae(f: Form, field: P[], m: number) {
         )
       )
         continue
+      if (arms && onLion(x - m, y, 0.55 * size)) {
+        finer(f, x, y, size, m)
+        continue
+      }
       f.use('tile', 0xd9d5c9, 0.9 + 0.16 * f.random())
       const h = size / 2 - 0.002
       f.quad([x - h, y - h, 0.004], [x + h, y - h, 0.004], [x + h, y + h, 0.004], [x - h, y + h, 0.004])
     }
 }
-// Towards the garden the panel has a putty-coloured frame with a chequer of blue and white in it, and
-// the name in blue on white (A46206S, A46207S).
-function westPanel(f: Form, face: P[], shrink: (by: number) => P[], m: number, foot: number) {
+// The lion of Luxembourg with its forked tail, as strokes of [x from the middle, height, half width].
+// The legs, the lower paw and the loop of the tail are traced from plate XCIV of the report's volume on
+// gardens. Head, raised paw and the end of the tail lie in shade there and follow the arms.
+const lion: [number, number, number][][] = [
+  [[0.03, 4.25, 0.05], [-0.02, 4.15, 0.075], [-0.03, 4.03, 0.065], [-0.01, 3.94, 0.05], [0.02, 3.87, 0.055]],
+  [[0.03, 4.26, 0.048], [-0.045, 4.245, 0.026]],
+  [[-0.02, 4.31, 0.013], [-0.03, 4.355, 0.009]],
+  [[0.01, 4.31, 0.013], [0.01, 4.365, 0.011]],
+  [[0.04, 4.31, 0.013], [0.05, 4.355, 0.009]],
+  [[-0.06, 4.14, 0.045], [-0.2, 4.17, 0.032], [-0.29, 4.24, 0.028], [-0.37, 4.27, 0.014]],
+  [[-0.29, 4.24, 0.024], [-0.39, 4.22, 0.012]],
+  [[-0.29, 4.24, 0.02], [-0.33, 4.31, 0.011]],
+  [[-0.07, 4.0, 0.04], [-0.21, 3.925, 0.026], [-0.3, 3.89, 0.026], [-0.37, 3.86, 0.013]],
+  [[-0.3, 3.89, 0.022], [-0.32, 3.94, 0.011]],
+  [[-0.3, 3.89, 0.022], [-0.31, 3.84, 0.011]],
+  [[-0.12, 3.96, 0.022], [-0.15, 3.885, 0.014], [-0.2, 3.85, 0.012]],
+  [[0, 3.86, 0.05], [-0.12, 3.75, 0.05], [-0.2, 3.71, 0.032], [-0.29, 3.68, 0.022], [-0.365, 3.7, 0.013]],
+  [[-0.29, 3.68, 0.022], [-0.365, 3.62, 0.012]],
+  [[-0.21, 3.7, 0.026], [-0.225, 3.61, 0.019], [-0.25, 3.53, 0.012]],
+  [[-0.24, 3.57, 0.014], [-0.35, 3.515, 0.013]],
+  [[-0.12, 3.73, 0.035], [-0.09, 3.66, 0.011]],
+  [[-0.2, 3.66, 0.016], [-0.145, 3.6, 0.024]],
+  [[0.04, 3.86, 0.05], [0.14, 3.75, 0.047], [0.23, 3.7, 0.036], [0.265, 3.6, 0.023], [0.225, 3.51, 0.023], [0.14, 3.52, 0.013]],
+  [[0.22, 3.72, 0.022], [0.32, 3.74, 0.011]],
+  [[0.2, 3.69, 0.03], [0.1, 3.66, 0.019], [0.03, 3.695, 0.013]],
+  [[0.1, 3.66, 0.018], [0.04, 3.615, 0.018], [0.075, 3.58, 0.013]],
+  [[0.05, 3.89, 0.018], [0.17, 3.875, 0.016], [0.26, 3.915, 0.018], [0.295, 3.99, 0.018], [0.27, 4.07, 0.018], [0.18, 4.11, 0.017], [0.13, 4.18, 0.016], [0.15, 4.26, 0.016], [0.23, 4.28, 0.018], [0.3, 4.23, 0.01]],
+  [[0.18, 4.11, 0.016], [0.24, 4.16, 0.016], [0.31, 4.16, 0.01]],
+  [[0.19, 3.96, 0.012], [0.13, 3.99, 0.015], [0.1, 4.04, 0.01]],
+]
+const onLion = (x: number, y: number, near = 0) =>
+  lion.some((stroke) =>
+    stroke.slice(1).some(([c, d, q], i) => {
+      const [a, b, p] = stroke[i]
+      const [u, v] = [c - a, d - b]
+      const t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v)))
+      return Math.hypot(x - a - t * u, y - b - t * v) < p + (q - p) * t + near
+    }),
+  )
+// Where the lion runs the stones are a quarter as wide. Dull red after the arms.
+function finer(f: Form, x: number, y: number, size: number, m: number) {
+  const n = 4,
+    part = size / n
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      const [a, b] = [x - size / 2 + (i + 0.5) * part, y - size / 2 + (j + 0.5) * part]
+      f.use('tile', onLion(a - m, b) ? 0x96392f : 0xd9d5c9, 0.9 + 0.16 * f.random())
+      const h = part / 2 - 0.0006
+      f.quad([a - h, b - h, 0.004], [a + h, b - h, 0.004], [a + h, b + h, 0.004], [a - h, b + h, 0.004])
+    }
+}
+// The panel has a putty-coloured frame with a chequer of blue and white in it, and the name in blue on
+// white. A46206S and A46207S show the side of the garden, plate XCIV the side of the avenue.
+function namePanel(f: Form, face: P[], shrink: (by: number) => P[], m: number, foot: number, arms: boolean) {
   // The frame has no lower side.
   const open = (by: number) => shrink(by).map(([x, y], i): P => [x, i % 5 ? y : foot])
   const [a, b, c] = [0.21, 0.33, 0.47]
@@ -383,7 +419,7 @@ function westPanel(f: Form, face: P[], shrink: (by: number) => P[], m: number, f
     }
   // One dark square on each slope of the frame.
   for (const s of [-1, 1]) f.at(m + s * 1.03, 4.53, 0.018, 0, () => mark(f, 0, 0, 1, 0))
-  tesserae(f, open(c), m)
+  tesserae(f, open(c), m, arms)
   const cut = { s: 0.026, t: 0.022 }
   f.use('tile', blue)
   raised(f, setLine('ROSERAIE', m - 0.76, m + 0.76, foot + 0.26, 0.15, cut, 0.35), 0.004, 0.012)
