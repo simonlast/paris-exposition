@@ -8,11 +8,12 @@ import { chooserOf, type Chooser, type Still } from '../marquetry/chooser.ts'
 import type { Card } from '../marquetry/gl.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from '../marquetry/lists.ts'
 import { readyIn, type Ready } from '../marquetry/ready.ts'
-import { jobOf, smallest, type Cutter, type Packed } from '../marquetry/shape.ts'
+import { jobOf, smallest, type Cutter, type Job, type Packed } from '../marquetry/shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from '../marquetry/sheet.ts'
 import { storeOf, type Shape } from '../marquetry/store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
+import './levels.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -671,7 +672,7 @@ function cut(g: T.BufferGeometry, first: number, count: number): Cut[] {
 }
 // Directions in short numbers, unless they hold something else.
 function shortNormals(shapes: [T.BufferGeometry, Place][], vertices: number) {
-  const data = new Int16Array(vertices * 4)
+  const data = new Int16Array(Math.max(1, vertices) * 4)
   for (const [g, { base, vertices: n }] of shapes) {
     const { array } = g.attributes.normal
     for (let i = 0; i < n; i++)
@@ -687,8 +688,41 @@ const layoutOf = (g: T.BufferGeometry) =>
   vertexNames(g)
     .map((k) => k + kind(g.attributes[k]))
     .join()
-// With `least`, shapes of so many triangles or more may be cut in pieces.
-function join(members: Part[], least?: number) {
+const fitsShort = (shapes: T.BufferGeometry[]) =>
+  shapes.every(({ attributes: { normal: a } }) => {
+    if (!(a.array instanceof Float32Array) || a.itemSize !== 3) return false
+    for (let i = 0; i < a.array.length; i++) if (!(Math.abs(a.array[i]) < 1.0001)) return false
+    return true
+  })
+// The lists that a joined shape will have, without a number in them.
+function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
+  const g = new T.BufferGeometry()
+  for (const name of names) {
+    const { array, itemSize, normalized } = first.attributes[name]
+    const Kind = array.constructor as Float32ArrayConstructor
+    const size = Kind.BYTES_PER_ELEMENT < 4 && itemSize === 3 ? 4 : itemSize
+    const Of =
+      first.attributes[name] instanceof T.Float16BufferAttribute
+        ? T.Float16BufferAttribute
+        : T.BufferAttribute
+    g.setAttribute(
+      name,
+      name === 'normal' && short
+        ? new T.BufferAttribute(new Int16Array(0), 4, true)
+        : new Of(new Kind(0), size, normalized),
+    )
+  }
+  return g
+}
+/** Finds the pieces of a shape that was cut before. `places` has every matrix it stands with. */
+export type Find = (job: Job, places: () => number[]) => Ready | undefined
+type Places = (g: T.BufferGeometry) => number[]
+// What moves, or changes with what the finish hands it, is drawn whole.
+const stands = ({ mesh, share, refills, own }: Part) =>
+  !share && !refills && !moves(mesh) && own?.name !== 'lightOffset'
+// With `least`, shapes of so many triangles or more may be cut in pieces. Those that
+// `find` has in pieces already bring no vertices.
+function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
   const fine = !!least
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
@@ -710,13 +744,21 @@ function join(members: Part[], least?: number) {
     const { count } = g.index ?? g.attributes.position
     return Math.min(count, g.drawRange.count) >= 3 * least! && !makers.get(g)!.refills
   }
+  const scaleOf = (g: T.BufferGeometry) => e.fromArray(makers.get(g)!.matrix).getMaxScaleOnAxis() || 1
+  const inPieces = (g: T.BufferGeometry, from: number, count: number) =>
+    find && !restless.has(g)
+      ? find(jobOf(g, from, count, scaleOf(g), form!), () => standsAt!(g))
+      : undefined
+  const restless = new Set(members.filter((m) => !stands(m)).flatMap((m) => m.shapes))
+  const short = !!find && names.includes('normal') && fitsShort([...makers.keys()])
+  const form = find && sheetOf(formOf(first, names, short)).layout
   const order = [...makers.keys()]
   if (fine) order.sort((a, b) => +cuttable(a) - +cuttable(b))
   for (const g of order) {
     if (shapes.has(g)) continue
     const alike = byPosition.get(g.attributes.position) ?? []
     byPosition.set(g.attributes.position, alike)
-    const twin = alike.find(([other]) => same(g, other))
+    const twin = alike.find(([other, { ready }]) => same(g, other) && !(ready && restless.has(g)))
     if (twin) {
       shapes.set(g, twin[1])
       continue
@@ -732,6 +774,15 @@ function join(members: Part[], least?: number) {
     const whole = (g.index ?? g.attributes.position).count
     const from = Math.max(0, g.drawRange.start),
       count = Math.min(whole, g.drawRange.start + g.drawRange.count) - from
+    const mayCut = !!least && count >= 3 * least && !(count % 3) && g.attributes.position.itemSize >= 3
+    const found = mayCut ? inPieces(g, from, count) : undefined
+    if (found) {
+      const cuts = [{ start: 0, count: 0, box: boxOf(g) }]
+      const place = { start: corners, count: 0, vertices: 0, base: vertices, cuts, ready: found }
+      shapes.set(g, place)
+      alike.push([g, place])
+      continue
+    }
     const place: Place = {
       start: corners,
       count,
@@ -740,8 +791,7 @@ function join(members: Part[], least?: number) {
       cuts: cut(g, from, count),
     }
     corners += count
-    if (least && count >= 3 * least && !(count % 3) && g.attributes.position.itemSize >= 3)
-      place.source = { g, from, scale: e.fromArray(makers.get(g)!.matrix).getMaxScaleOnAxis() || 1 }
+    if (mayCut) place.source = { g, from, scale: scaleOf(g) }
     shapes.set(g, place)
     alike.push([g, place])
     known.push([g, place])
@@ -752,7 +802,7 @@ function join(members: Part[], least?: number) {
     const a = first.attributes[name]
     // One format for as many shapes as can be, so that they share pipelines.
     if (name === 'normal' && a.array instanceof Float32Array && a.itemSize === 3) {
-      const data = shortNormals(known, vertices)
+      const data = find && !short ? undefined : shortNormals(known, vertices)
       if (data) {
         geometry.setAttribute(name, new T.BufferAttribute(data, 4, true))
         continue
@@ -761,7 +811,7 @@ function join(members: Part[], least?: number) {
     const type = a.array.constructor as Float32ArrayConstructor
     // Three short numbers take the room of four. Cards read them faster so.
     const size = type.BYTES_PER_ELEMENT < 4 && a.itemSize === 3 ? 4 : a.itemSize
-    const data = new type(vertices * size)
+    const data = new type(Math.max(1, vertices) * size)
     for (const [g, { base, vertices: n }] of known) {
       const { array } = g.attributes[name]
       if (size === a.itemSize) data.set(array.subarray(0, n * size), base * size)
@@ -772,7 +822,7 @@ function join(members: Part[], least?: number) {
     const Kind = a instanceof T.Float16BufferAttribute ? T.Float16BufferAttribute : T.BufferAttribute
     geometry.setAttribute(name, new Kind(data, size, a.normalized))
   }
-  const index = new Uint32Array(corners)
+  const index = new Uint32Array(Math.max(3, corners))
   for (const [g, { start, count, base }] of known) {
     const from = Math.max(0, g.drawRange.start)
     const own = g.index?.array
@@ -801,7 +851,7 @@ function join(members: Part[], least?: number) {
 
 // Houses and their shade differ in how they are drawn, not in shape. A set whose
 // shapes are all in another uses the lists of that one.
-function joinAll(sets: Part[][], least?: number) {
+function joinAll(sets: Part[][], least?: number, find?: Find) {
   const made = new Map<Part[], ReturnType<typeof join>>()
   const like = new Map<string, ReturnType<typeof join>[]>()
   const all = sets.map((members) => {
@@ -816,12 +866,26 @@ function joinAll(sets: Part[][], least?: number) {
         .join(),
     }
   })
+  // Every place where a shape stands, whichever set it is in.
+  let stood: Map<unknown, number[]> | undefined
+  const standsAt = ({ attributes: { position } }: T.BufferGeometry) => {
+    if (!stood) {
+      stood = new Map()
+      for (const m of sets.flat())
+        for (const { attributes } of new Set(m.shapes)) {
+          const list = stood.get(attributes.position) ?? []
+          stood.set(attributes.position, list)
+          for (let i = 0; i < 16 * m.count; i++) list.push(m.matrix[i])
+        }
+    }
+    return stood.get(position)!
+  }
   for (const { members, shapes, key } of all.sort((a, b) => b.size - a.size)) {
     const others = like.get(key) ?? []
     like.set(key, others)
     const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
     if (!found) {
-      const own = join(members, least)
+      const own = join(members, least, find, standsAt)
       others.push(own)
       made.set(members, own)
       continue
@@ -994,8 +1058,15 @@ const joins = new WeakMap<T.Scene, ReturnType<typeof joinParts>>()
 export const joinedIn = (scene: T.Scene) => joins.get(scene)
 
 // Join everything in the scene. With `more`, places are added later, so the shapes
-// as they were built stay until `forget`.
-export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = false, more = false) {
+// as they were built stay until `forget`. Shapes that `find` has in pieces come as they
+// are, and show from `refine` on.
+export function joinParts(
+  renderer: T.WebGLRenderer,
+  scene: T.Scene,
+  fine = false,
+  more = false,
+  find?: Find,
+) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const multi = gl.getExtension('WEBGL_multi_draw')
   const groups: Group[] = []
@@ -1359,6 +1430,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     }
     if (multi)
       root.traverse((mesh) => {
+        if (probe?.leaveOut?.(mesh)) return mesh.layers.disableAll()
         if (versioned(mesh)) return mesh.takeParts().forEach(add)
         if (!(mesh instanceof T.Mesh)) return
         // Pieces are cut from lists that each lie by themselves.
@@ -1369,7 +1441,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       })
     const rows: number[] = []
     const pieces: { base: number; wide: boolean }[] = []
-    const made = joinAll([...sets.values()], least)
+    const made = joinAll([...sets.values()], least, find)
     // Finishes that differ in a few lines share a shader.
     const shared = share(
       new Map(
@@ -1444,7 +1516,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           share: part.share,
           tell: watching.get(mesh),
           whole: whole[0],
-          fixed: !part.share && !part.refills && !moves(mesh) && own?.name !== 'lightOffset',
+          fixed: stands(part),
           carried: chain.some((o) => moving.has(o))
             ? { row, world: new T.Matrix4().fromArray(matrix), cuts: whole[0].cuts.map((c) => c.box) }
             : undefined,
@@ -1775,7 +1847,12 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     bits = new Uint32Array(roll.bits.length)
     for (const group of cards) group[pass].triangles = 0
     const list = all.boxes()
-    for (const n of roll.list) {
+    for (let n = 0; n < all.things.length; n++) {
+      if (!(roll.bits[n >> 5] & (1 << (n & 31)))) {
+        // Most of 32 at a time, if none of them shows.
+        if (!roll.bits[n >> 5]) n |= 31
+        continue
+      }
       if (outside(list, 6 * n)) continue
       const { box, mesh } = all.things[n]
       if (hidden?.(box, mesh)) continue
@@ -1961,6 +2038,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     if (probe?.plain !== undefined) group.all ??= group.items
     group.items = group.items.filter(({ whole }) => !laid.has(whole))
     group.bounds = undefined
+    // Most are left with nothing. They would still be asked in every frame.
+    if (made.number !== undefined && !group.items.length && !group.all) {
+      shown.delete(group)
+      group.mesh.removeFromParent()
+    }
     shown.add(made)
     scene.add(mesh)
   }
@@ -1975,6 +2057,13 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   const overrides = new Map<string, T.Material>()
   const start = take(scene)
   start.show()
+  // Which shapes stand still wherever they are.
+  const standing = () => {
+    const fixed = new Map<Place, boolean>()
+    for (const { whole, fixed: still } of groups.flatMap(({ items }) => items))
+      if (whole.source || whole.ready) fixed.set(whole, still && fixed.get(whole) !== false)
+    return fixed
+  }
   const joined = {
     groups,
     // Put the first shapes on the card ahead of the first view, a part at a time.
@@ -2037,9 +2126,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     // Cut the shapes into pieces that follow the distance, one group at a time.
     async refine(cut: Cutter, together = false) {
       atOnce = together
-      const fixed = new Map<Place, boolean>()
-      for (const { whole, fixed: still } of groups.flatMap(({ items }) => items))
-        if (whole.source || whole.ready) fixed.set(whole, still && fixed.get(whole) !== false)
+      const fixed = standing()
       store ??= storeOf(renderer, unit, probe?.room ?? (card ? 768 : 512) * 2 ** 20, !!card)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)

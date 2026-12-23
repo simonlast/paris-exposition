@@ -80,7 +80,8 @@ const still = 0,
   shared = 1,
   single = 2
 
-const parts = 32
+// A few draws are in each, so that few have their turn in a frame.
+const parts = 64
 const block = 64
 const rest = 600
 

@@ -193,8 +193,12 @@ async function onCard({ shapes, copies }) {
     const { count, begin, step, steps, ball } = pieces
     const taker = new Int32Array(count.length).fill(-1)
     for (let s = 0; s + 1 < begin.length; s++) taker.fill(s, begin[s], begin[s + 1])
+    // What each step leaves, which the pieces it replaces are written against.
+    const left = steps.length ? Array.from({ length: begin.length - 1 }, () => []) : []
     for (let i = 0; i < count.length; i++) {
-      const { corner: list, rows } = readPiece(pieces, i, body)
+      const piece = readPiece(pieces, i, body, 0, left[taker[i]])
+      if (step[i] >= 0) left[step[i]].push(piece)
+      const { corner: list, rows } = piece
       vertices.set(rows, 32 * vertex)
       corners.set(list, corner)
       const at = words * (first + i)

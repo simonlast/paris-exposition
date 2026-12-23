@@ -40,6 +40,22 @@ const s = await createServer({
   logLevel: 'error',
   server: { host: 'localhost', hmr: false, watch: null },
 })
+// By the server and not through the browser's own route, which keeps a copy of all of it.
+s.middlewares.stack.unshift({
+  route: '/cutcache',
+  handle(ask, answer) {
+    const f = '.test/cutcache/' + tag + '-' + ask.url.split('/').pop()
+    if (ask.method === 'POST') {
+      const parts = []
+      ask.on('data', (part) => parts.push(part))
+      ask.on('end', () => {
+        writeFileSync(f, Buffer.concat(parts))
+        answer.end('ok')
+      })
+    } else if (existsSync(f)) answer.end(readFileSync(f))
+    else answer.writeHead(204).end()
+  },
+})
 await s.listen()
 const p = await b.newPage({ viewport: { width: 1440, height: 932 } })
 p.setDefaultTimeout(1200000)
@@ -110,14 +126,6 @@ await p.route('**/own.html*', (r) =>
     body: '<body style="margin:0"><canvas id="view" style="width:1440px;height:932px"></canvas></body>',
   }),
 )
-await p.route('**/cutcache/*', async (r) => {
-  const f = '.test/cutcache/' + tag + '-' + r.request().url().split('/').pop()
-  if (r.request().method() === 'POST') {
-    writeFileSync(f, r.request().postDataBuffer() ?? Buffer.alloc(0))
-    return r.fulfill({ body: 'ok' })
-  }
-  return existsSync(f) ? r.fulfill({ body: readFileSync(f) }) : r.fulfill({ status: 204 })
-})
 await p.goto(s.resolvedUrls.local[0] + 'own.html?gpu&core=new')
 say('page')
 await p.evaluate(async () => {
@@ -200,7 +208,7 @@ for (const name of list) {
       let i = 0
       for (; i < 60; i++) {
         window.cleared = i > 2
-        window.chosen = i > 8
+        window.chosen = i > 4
         const a = performance.now()
         draw(v, i * 33)
         const b = performance.now()
@@ -212,50 +220,57 @@ for (const name of list) {
       return i
     }, v),
   )
-  await cdp.send('Profiler.start')
-  const ms = await p.evaluate(async (v) => {
-    const t = []
-    for (let i = 0; i < 60; i++) {
-      const a = performance.now()
-      draw({ ...v, yaw: v.yaw + (i % 2 ? 0.04 : -0.04) }, 5000 + i * 33)
-      t.push(performance.now() - a)
-      await queue.onSubmittedWorkDone()
-    }
-    return t.sort((a, b) => a - b)[30]
-  }, v)
-  const { profile } = await cdp.send('Profiler.stop')
-  writeFileSync('/tmp/own-' + name + '.json', JSON.stringify(profile))
-  const self = new Map(),
-    node = new Map(profile.nodes.map((q) => [q.id, q])),
-    up = new Map()
-  for (const q of profile.nodes) for (const c of q.children ?? []) up.set(c, q.id)
-  const key = (q) =>
-      q.callFrame.functionName +
-      ' ' +
-      q.callFrame.url.split('/').pop().split('?')[0] +
-      ':' +
-      q.callFrame.lineNumber,
-    all = new Map()
-  profile.samples.forEach((id, i) => {
-    const d = profile.timeDeltas[i]
-    self.set(key(node.get(id)), (self.get(key(node.get(id))) ?? 0) + d)
-    const seen = new Set()
-    for (let x = id; x; x = up.get(x)) {
-      const k = key(node.get(x))
-      if (!seen.has(k)) {
-        seen.add(k)
-        all.set(k, (all.get(k) ?? 0) + d)
+  for (const way of ['turning', 'walking']) {
+    const walks = way === 'walking'
+    await cdp.send('Profiler.start')
+    const ms = await p.evaluate(
+      async ([v, walks]) => {
+        const t = []
+        for (let i = 0; i < 60; i++) {
+          const a = performance.now()
+          const step = walks ? { z: v.z + 0.04 * i } : { yaw: v.yaw + 0.8 * i }
+          draw({ ...v, ...step }, 5000 + i * 33)
+          t.push(performance.now() - a)
+          await queue.onSubmittedWorkDone()
+        }
+        return t.sort((a, b) => a - b)[30]
+      },
+      [v, walks],
+    )
+    const { profile } = await cdp.send('Profiler.stop')
+    writeFileSync(`/tmp/own-${name}-${way}.json`, JSON.stringify(profile))
+    const self = new Map(),
+      node = new Map(profile.nodes.map((q) => [q.id, q])),
+      up = new Map()
+    for (const q of profile.nodes) for (const c of q.children ?? []) up.set(c, q.id)
+    const key = (q) =>
+        q.callFrame.functionName +
+        ' ' +
+        q.callFrame.url.split('/').pop().split('?')[0] +
+        ':' +
+        q.callFrame.lineNumber,
+      all = new Map()
+    profile.samples.forEach((id, i) => {
+      const d = profile.timeDeltas[i]
+      self.set(key(node.get(id)), (self.get(key(node.get(id))) ?? 0) + d)
+      const seen = new Set()
+      for (let x = id; x; x = up.get(x)) {
+        const k = key(node.get(x))
+        if (!seen.has(k)) {
+          seen.add(k)
+          all.set(k, (all.get(k) ?? 0) + d)
+        }
       }
+    })
+    say(name, way, ms.toFixed(1) + ' ms a frame of own code')
+    for (const [t, m] of [
+      ['self', self],
+      ['total', all],
+    ]) {
+      console.log(' ' + t)
+      for (const [k, v] of [...m].sort((a, b) => b[1] - a[1]).slice(0, 28))
+        console.log('  ', (v / 60000).toFixed(2), k)
     }
-  })
-  say(name, ms.toFixed(1) + ' ms a frame of own code')
-  for (const [t, m] of [
-    ['self', self],
-    ['total', all],
-  ]) {
-    console.log(' ' + t)
-    for (const [k, v] of [...m].sort((a, b) => b[1] - a[1]).slice(0, 28))
-      console.log('  ', (v / 60000).toFixed(2), k)
   }
 }
 await b.close()

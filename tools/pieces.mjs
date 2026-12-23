@@ -37,8 +37,8 @@ if (!isMainThread && parentPort) {
 
 const code = () => {
   const hash = createHash('sha256')
-  for (const file of ['src/marquetry/shape.ts', 'src/marquetry/cut.ts', 'src/marquetry/file.ts'])
-    hash.update(readFileSync(join(root, file)))
+  for (const file of ['shape', 'cut', 'measure', 'file'])
+    hash.update(readFileSync(join(root, `src/marquetry/${file}.ts`)))
   // The version that cuts, as installed.
   const folder = import.meta
     .resolve('meshoptimizer')
@@ -57,57 +57,75 @@ export function markOf(job, made) {
 }
 
 /**
- * Cut every job. Answers in their order, with nothing for a shape that has to stay
- * whole. A shape that cannot be cut also stays whole, and is named in `failed`.
+ * Workers that cut one job after another. `cut` gives the mark under which the answer lies
+ * in the store and whether it was there already. `read` gives the answer, with nothing for
+ * a shape that has to stay whole.
  */
-export async function cutAll(
-  jobs,
-  { store = join(root, 'node_modules/.cache/pieces'), days = 14 } = {},
-) {
+export function bench({
+  store = join(root, 'node_modules/.cache/pieces'),
+  days = 14,
+  hands = Math.max(1, availableParallelism() - 1),
+} = {}) {
   mkdirSync(store, { recursive: true })
   const made = code()
-  const marks = jobs.map((job) => markOf(job, made))
-  const answers = new Map()
-  const waiting = new Map()
-  marks.forEach((mark, i) => {
-    if (answers.has(mark) || waiting.has(mark)) return
-    const file = join(store, mark)
-    if (!existsSync(file)) return waiting.set(mark, jobs[i])
-    answers.set(mark, deserialize(readFileSync(file)))
-    utimesSync(file, new Date(), new Date())
-  })
-  const kept = answers.size,
-    failed = []
-  // The largest first, so that the workers finish together.
-  const queue = [...waiting].sort(([, a], [, b]) => b.count - a.count)
-  const bench = async () => {
-    const worker = new Worker(here)
-    try {
-      for (let next = queue.shift(); next; next = queue.shift()) {
-        const [mark, job] = next
-        const { cut, error } = await new Promise((resolve, reject) => {
-          worker.once('message', resolve)
-          worker.once('error', reject)
-          worker.postMessage(job)
-        }).finally(() => worker.removeAllListeners('error'))
-        answers.set(mark, cut)
-        if (error) {
-          failed.push({ job: marks.indexOf(mark), error })
-          continue
-        }
-        const file = join(store, mark)
-        writeFileSync(file + '.' + process.pid, serialize(cut))
-        renameSync(file + '.' + process.pid, file)
+  const doing = new Map()
+  const free = [],
+    waiting = []
+  let all = 0
+  const next = () => {
+    while (waiting.length && (free.length || all < hands)) {
+      const worker = free.pop() ?? (all++, new Worker(here))
+      const { mark, job, resolve, reject } = waiting.shift()
+      const end = (then) => {
+        worker.removeAllListeners('message')
+        worker.removeAllListeners('error')
+        then()
+        next()
       }
-    } finally {
-      await worker.terminate()
+      worker.once('error', (error) => {
+        all--
+        end(() => reject(error))
+      })
+      worker.once('message', ({ cut, error }) => {
+        free.push(worker)
+        end(() => {
+          if (error) return reject(Error(error))
+          const file = join(store, mark)
+          writeFileSync(file + '.' + process.pid, serialize(cut))
+          renameSync(file + '.' + process.pid, file)
+          resolve()
+        })
+      })
+      worker.postMessage(job)
     }
   }
-  const cores = Math.max(1, availableParallelism() - 1)
-  await Promise.all(Array.from({ length: Math.min(cores, queue.length) }, bench))
-  // Two weeks unused is long enough for a branch to come back.
-  const old = Date.now() - days * 864e5
-  for (const name of readdirSync(store))
-    if (statSync(join(store, name)).mtimeMs < old) rmSync(join(store, name), { force: true })
-  return { cuts: marks.map((mark) => answers.get(mark)), kept, cut: waiting.size, failed }
+  return {
+    async cut(job) {
+      const mark = markOf(job, made)
+      const file = join(store, mark)
+      if (!doing.has(mark) && existsSync(file)) {
+        utimesSync(file, new Date(), new Date())
+        return { mark, kept: true }
+      }
+      const kept = doing.has(mark)
+      if (!kept)
+        doing.set(
+          mark,
+          new Promise((resolve, reject) => {
+            waiting.push({ mark, job, resolve, reject })
+            next()
+          }),
+        )
+      await doing.get(mark)
+      return { mark, kept }
+    },
+    read: (mark) => deserialize(readFileSync(join(store, mark))),
+    async end() {
+      await Promise.all(free.map((worker) => worker.terminate()))
+      // Two weeks unused is long enough for a branch to come back.
+      const old = Date.now() - days * 864e5
+      for (const name of readdirSync(store))
+        if (statSync(join(store, name)).mtimeMs < old) rmSync(join(store, name), { force: true })
+    },
+  }
 }

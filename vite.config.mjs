@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import { library } from './tools/library.mjs'
 import { shapes } from './tools/shapes.mjs'
 import { small } from './tools/smallPictures.mjs'
 import { statues } from './tools/statues.mjs'
@@ -38,7 +39,22 @@ export default defineConfig(({ command, isPreview }) => {
     // Workers load the builders only when a ready-made shape is missing.
     worker: { format: 'es' },
     // Both carry a file of their own that must stay beside them.
-    optimizeDeps: { exclude: ['naga-wasm', '@webgpu/glslang'] },
+    optimizeDeps: {
+      exclude: ['naga-wasm', '@webgpu/glslang'],
+      // The server only finds what the page itself imports. What a worker asks for first
+      // had everything bundled again, and code already on its way then failed to load.
+      include: [
+        'three',
+        'three/addons/geometries/RoundedBoxGeometry.js',
+        'three/addons/libs/meshopt_decoder.module.js',
+        'three/addons/loaders/KTX2Loader.js',
+        'three/addons/utils/BufferGeometryUtils.js',
+        'meshoptimizer',
+        'meshoptimizer/decoder',
+        'meshoptimizer/encoder',
+        'lucide',
+      ],
+    },
     plugins: [
       {
         name: 'glslang',
@@ -56,6 +72,7 @@ export default defineConfig(({ command, isPreview }) => {
         },
       },
       shapes(),
+      library(),
       statues(),
       small(),
       {

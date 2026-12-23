@@ -48,7 +48,10 @@ import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
-import { cutters } from './marquetry/shape'
+import pieces from 'virtual:library'
+import { markOf, openLibrary } from './marquetry/library'
+import { cutters, type Cutter, type Job } from './marquetry/shape'
+import { unzip } from './workshop/stored'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
 import { openSmall } from './renderer/pictures'
@@ -85,6 +88,8 @@ export async function world(
   // Pieces are cut from whole shapes, so it needs them all.
   const core = new URLSearchParams(location.search).get('core')
   const workshop = openWorkshop()
+  // Shapes that were cut when the site was built. Whatever is missing there is cut here.
+  const opened = core && pieces.length ? openLibrary((i) => unzip(pieces[i])) : undefined
   if (opening) {
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
@@ -224,18 +229,27 @@ export async function world(
   kept?.look(scene)
   probe?.end()
   probe?.begin('joining')
+  const library = await opened
+  const find = probe?.find ?? (library && ((job: Job) => library.find(markOf(job))))
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
-  const joined = probe?.apart ? undefined : joinParts(renderer, scene, cutting)
+  const joined = probe?.apart ? undefined : joinParts(renderer, scene, cutting, false, find)
   if (probe) probe.joined = joined
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
       for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
     if (core) {
-      const { cut, end } = probe?.cut ? { cut: probe.cut, end() {} } : cutters(core === 'ready')
-      refined = joined.refine(cut, core === 'ready').finally(end)
-      if (core === 'ready') await refined
+      const first = core === 'ready' || !!library
+      let workers: ReturnType<typeof cutters> | undefined
+      const cut: Cutter = async (job) => {
+        // Some are known to stay whole.
+        if (library?.has(markOf(job))) return
+        probe?.missing?.(job)
+        return (probe?.cut ?? (workers ??= cutters(first)).cut)(job)
+      }
+      refined = joined.refine(cut, first).finally(() => workers?.end())
+      if (first) await refined
     }
   }
   // By now every finish has been looked at.
@@ -449,7 +463,13 @@ export async function world(
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)
-    advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))
+    advanceTrees(
+      seconds,
+      camera.position,
+      frustum,
+      (box) => cover.hidden(box) || !!walls?.hidden(box),
+      !moved && !relit,
+    )
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -474,6 +494,7 @@ export async function world(
         frustum,
         light,
         still: !!lens,
+        anew: again,
         opening: arriving,
         hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
       }

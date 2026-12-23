@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { joinParts } from '../src/renderer/joined.ts'
+import { joinParts, movesAlone } from '../src/renderer/joined.ts'
+import { markOf } from '../src/marquetry/library.ts'
 import { prepare, standIn } from '../src/marquetry/ready.ts'
 import { cutShape } from '../src/marquetry/shape.ts'
 import { card } from './marquetry/card.mjs'
@@ -168,4 +169,47 @@ test('a shape that was cut before the page opened comes piece by piece', async (
   assert.deepEqual(drawn[1][1], drawn[0][1])
   // Close to the start only its simplest piece was needed.
   assert.ok(parts[0] < body.length / 20)
+})
+
+test('shapes that are found in pieces bring no vertices, unless they move', async () => {
+  const material = new T.MeshStandardMaterial()
+  const known = new Map()
+  const make = async (find) => {
+    const scene = new T.Scene(),
+      ball = new T.SphereGeometry(1, 90, 60)
+    const { count } = ball.attributes.position
+    const still = new T.Mesh(ball, material),
+      door = new T.Mesh(ball.clone(), material)
+    still.position.z = -10
+    door.position.set(4, 0, -10)
+    scene.add(new T.Mesh(new T.BoxGeometry(), material), still, door)
+    movesAlone(door)
+    scene.updateMatrixWorld()
+    const renderer = card()
+    const joined = joinParts(renderer, scene, true, false, find)
+    const vertices = [...joined.groups[0].shapes.values()].reduce((n, { vertices }) => n + vertices, 0)
+    await joined.refine(async (job) => {
+      const made = await cutShape(job)
+      const { head, body } = made
+      if (!find)
+        known.set(JSON.stringify(markOf(job)), {
+          head,
+          source: async (from, to) => body.slice(from, to),
+        })
+      return made
+    }, true)
+    const eye = new T.PerspectiveCamera(75, 1.5, 0.1, 1000)
+    eye.position.z = 5
+    eye.updateMatrixWorld()
+    for (let i = 0; i < 5; i++) {
+      await new Promise(setImmediate)
+      frame(renderer, scene, joined, eye)
+    }
+    return [vertices, names(frame(renderer, scene, joined, eye)), count]
+  }
+  const [all, before, count] = await make()
+  const [left, after] = await make((job) => known.get(JSON.stringify(markOf(job))))
+  assert.equal(known.size, 1)
+  assert.deepEqual(after, before)
+  assert.equal(all - left, count)
 })

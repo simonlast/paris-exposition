@@ -33,6 +33,12 @@ export interface RenderProbe {
   corners?: number
   // Cuts shapes somewhere else, such as in a server that keeps what it cut before.
   cut?: import('../marquetry/shape.ts').Cutter
+  // For timing: which things not to draw at all, to see what the rest costs.
+  leaveOut?: (object: import('three').Object3D) => boolean
+  // Takes the place of the shapes that were cut when the site was built.
+  find?: import('./joined.ts').Find
+  // Hears of every shape that was not cut when the site was built.
+  missing?: (job: import('../marquetry/shape.ts').Job) => void
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
   // The drawing of what stands still, once it is joined.
