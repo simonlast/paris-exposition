@@ -45,7 +45,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Middle door and its iron | fail | fail | angular hooks instead of spirals |
 | Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
 
-**Next:** The iron of the doors is made of angular hooks, where the photograph has round spirals in groups of three.
+**Next:** The photograph has the crowns heavier at both sides, and shows the fork of both trunks.
 
 ## A45677
 
@@ -85,7 +85,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · be
 | 05 basin | fail | fail | blank water |
 | 06 shrubs and trees | fail | fail | leaves all alike |
 
-**Next:** The spire is cream and black. The photograph has one dark lattice with the sky glittering through every facet.
+**Next:** The scales of the roof are brown on their undersides, and the photograph has them pale.
 
 ## A47136S
 
@@ -223,7 +223,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 5. Stone is over-even with ruler-sharp blocks, the forecourt burnt out white, windows black without reflections
 6. The right tree hides more of the tower than in the photograph
 
-**Next:** The side frieze is a few smooth figures. The photograph has one crowded, interlocked relief with a wreath.
+**Next:** Two sharper plates of the front frieze show more bare bodies than our robed figures have.
 
 ## CNAM-II-23
 
@@ -340,7 +340,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 statue and garden | fail | fail | Faceless balloon figure, floating legs |
 | 07 trees at left | fail | fail | Empty sky for a tall mass of chestnuts |
 
-**Next:** The light was opened by most of a stop after release 32. Nobody has judged it since.
+**Next:** The chestnuts are dark now, a little greener than the black brown of the plate. The wall of clipped leaves at the right has a sharper edge in the plate.
 
 ## A47908
 
@@ -805,7 +805,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Right side: the photograph has a full, dark fir against the house, a tall pale lamp mast in front of it and a deep bank of trees and bamboo behind. The scene has thin, stiff firs with bare gaps, no mast, and an open view to a pale building with a grey roof.
 3. Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels.
 
-**Next:** A full, dark fir stands against the house in the photograph, with a tall pale lamp mast before it.
+**Next:** The tower still shows about 40 pixels of 900 too far left and a sixth too wide. Its own place is certain, so the house and this camera are next to be checked against the plan.
 
 ## A45691
 
@@ -822,7 +822,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
 3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
 
-**Next:** The light was opened by most of a stop after release 32, where the porch looked like slate. Nobody has judged it since.
+**Next:** The crowns and the lawn are far greener than the plate's dark olive.
 
 ## A45712S
 
@@ -839,7 +839,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Conifer in the middle: the photograph has a slim, drooping, blue-green tree with fine, soft foliage. The scene has a broad, dark tree of large jagged spikes that dominates the picture and blocks the porch.
 3. Fence and building surfaces: the photograph has a tall, uneven fence of thick pale canes in mixed heights, and weathered wood, matting and grey shingles. The scene has a low, thin, regular wire-like grid, clean even patterns and a pale planked porch roof. The view is also shifted, with the porch lower and further right.
 
-**Next:** The garden should hide much of the ground floor.
+**Next:** The planting should hide more of the ground floor. The leaves are greener and the bamboo paler than in the plate.
 
 ## A47212S
 

@@ -1,14 +1,17 @@
 import { Shape } from 'three'
 import { Finish, type Mass } from './mass.ts'
 import { balusters, boss, eggs, face, husks, laurel, shield, stamp } from './carved.ts'
+import { antinOpen, antinSide, stack, stairTower } from './antin.ts'
 import { vase } from './orders.ts'
+import { antinEnd, arc, curved, cx, middle, outline, porchEdge, recess, type Point } from './palaisPlan.ts'
 import { corner as hollowAt, hollows, wingFoot } from './palaisColumns.ts'
 
 // Fronts of the Grand Palais towards the avenue, the river and the
 // Champs-Élysées. Plan and heights from IGN LiDAR HD (3 March 2023), openings
 // and order from A73794X, A46137S, A47920 and A-144_0025.
 
-export type Point = [x: number, z: number]
+export type { Point }
+export { arc, middle, outline, porchEdge }
 export type Profile = [out: number, y: number][]
 
 export const stone = 0xb1ada2,
@@ -21,7 +24,6 @@ export const stone = 0xb1ada2,
 // it. Fronts rise with the street, and the lift is gone at the ridge, which is
 // seen from the river.
 export const lift = (y: number) => y + 1.6 * Math.min(1, Math.max(0, (38 - y) / 15))
-export const middle = -270.3
 
 // Under a ceiling the back wall sees little of the sky, at its foot more.
 const step = (a: number, b: number, t: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
@@ -155,75 +157,6 @@ export function each(
 
 const low = 18.45,
   high = 20.05
-// A fluted Ionic column with its scrolls (A46137S).
-export function ionic(m: Mass, x: number, y: number, z: number, r: number, h: number) {
-  const flutes = 20,
-    foot = y + r * 1.05,
-    neck = y + h - r * 1.5
-  m.turned(
-    x,
-    z,
-    [
-      [r * 1.4, y],
-      [r * 1.4, y + r * 0.35],
-      [r * 1.15, y + r * 0.5],
-      [r * 1.28, y + r * 0.75],
-      [r * 1.04, foot],
-    ],
-    16,
-    pale,
-  )
-  const ring = [0, 0.35, 1].map((t) => {
-    const wide = r * (1 - 0.15 * t * t),
-      up = foot + (neck - foot) * t
-    return Array.from({ length: flutes * 4 }, (_, i) => {
-      const angle = (Math.floor(i / 4) + [0, 0.22, 0.61, 1][i % 4]) * ((2 * Math.PI) / flutes),
-        deep = i % 4 === 2 ? 0.9 : 1
-      // The two faces of a groove look towards each other.
-      const turn = angle + [0, 0.7, 0, -0.7][i % 4]
-      return m.vertex(
-        x + wide * deep * Math.sin(angle),
-        up,
-        z + wide * deep * Math.cos(angle),
-        Math.sin(turn),
-        0,
-        Math.cos(turn),
-        angle * r,
-        up,
-        stone,
-        Finish.stone,
-      )
-    })
-  })
-  for (let k = 1; k < ring.length; k++)
-    for (let i = 0; i < flutes * 4; i++) {
-      const j = (i + 1) % (flutes * 4)
-      m.face(ring[k - 1][i], ring[k - 1][j], ring[k][j], ring[k][i])
-    }
-  m.turned(
-    x,
-    z,
-    [
-      [r * 0.85, neck],
-      [r * 0.95, neck + r * 0.12],
-      [r * 1.12, neck + r * 0.6],
-      [r * 1.12, neck + r * 0.95],
-    ],
-    16,
-    pale,
-  )
-  m.box(x, y + h - r * 0.45, z, r * 2.7, r * 0.45, r * 2.5, pale)
-  m.box(x, y + h - r * 0.75, z, r * 2.3, r * 0.3, r * 2.2, pale)
-  for (const s of [-1, 1]) {
-    const scroll = new Shape(),
-      eye = new Shape()
-    scroll.absarc(x + s * r * 1.08, y + h - r * 0.98, r * 0.5, 0, 2 * Math.PI, false)
-    eye.absarc(x + s * r * 1.08, y + h - r * 0.98, r * 0.17, 0, 2 * Math.PI, false)
-    m.slab(scroll, z, r * 2.2, pale, Finish.stone, 14)
-    m.slab(eye, z, r * 2.36, stone, Finish.stone, 6)
-  }
-}
-
 // The parapet between two posts: pierced by balusters, or shut by a panel
 // with a sunk frame and a boss hung on its lower edge.
 export function pierced(m: Mass, x: number, wide: number) {
@@ -303,70 +236,8 @@ function pilaster(m: Mass, x: number, wide = 0.95) {
   m.box(x, 13.1, 0.12, wide + 0.25, 1.15, 0.4, pale)
 }
 
-// A quarter of the outline, from the portal to the middle of the river front.
-// The eastern corner is cut back in a hollow below the bronze horses.
-const cx = -92.5
-export const arc = (dx: number, inset = 0) => -(151.9 + inset + (dx * dx) / 133)
-const arcs = [28.5, 24.2, 19.9, 15.6, 11.3, 7]
-const river = [
-  [-43.4, -175.9],
-  [-43.4, -167.4],
-  [-46.4, -166.7],
-  [-48.6, -165.4],
-  [-51, -163.4],
-  [-52.9, -161.2],
-  [-54.2, -158.9],
-  [-54.4, -156.7],
-  [-62, -156.7],
-  [-62, arc(30.5)],
-  ...arcs.map((dx) => [cx + dx, arc(dx)]),
-  [cx + 7, -151.4],
-  [cx - 7, -151.4],
-  ...[...arcs].reverse().map((dx) => [cx - dx, arc(dx)]),
-  [-123, arc(30.5)],
-  [-123, -156.7],
-  [-130.3, -156.7],
-  [-130.3, -159.6],
-  [-133.6, -163.6],
-  [-136.5, -165.3],
-  [-136.5, -175.5],
-] as Point[]
-const mirror = ([x, z]: Point): Point => [x, 2 * middle - z]
-const front = -44.3,
-  back = -134.2
-export const porchEdge = 33.4
-
-// Walls of the main building, walked with the building on the left.
-const north = river.map(mirror)
-const east: Point[] = [
-  [front, -175.9],
-  [front, middle + porchEdge],
-  [front, middle - porchEdge],
-  [front, 2 * middle + 175.9],
-]
-export const outline: Point[] = [
-  ...east,
-  ...north,
-  [back, 2 * middle + 175.5],
-  [back, -321.4],
-  [-199, -321.4],
-  [-200.5, -340],
-  [-234.3, -340.6],
-  [-244.6, -333],
-  [-240.2, -280.6],
-  [-243.6, -276.9],
-  [-241, -253],
-  [-236.8, -250],
-  [-232.1, -204.5],
-  [-229.5, -195.6],
-  [-195, -195.4],
-  [-186, -200.5],
-  [-187.5, -218.7],
-  [back, -218.7],
-  [back, -175.5],
-  ...[...river].reverse(),
-]
 const atPorch = (i: number) => i === 1
+const firstAntin = outline.indexOf(antinEnd[0])
 const atWing = (i: number) => i === 0 || i === 2
 const urns = [90.2, 86.2, 74.1, 70.2, 58.2, 54.2, 42.3, 38.3]
 
@@ -460,24 +331,27 @@ function galleryBlind(m: Mass) {
   m.at(0, 0, behind, 0, () => {
     m.slab(ring, 0.08, 0.24, stone, Finish.stone, 14)
     m.slab(archway(0.95, floor, 7.2), 0.02, 0.05, 0x918e84, Finish.stone, 14)
-    // Oval among straps and scrolls, with a carved tail over the arch.
-    m.at(0, 11.95, 0, 0, () => {
-      shield(m, 0, 0, 0.05, 1.7, 2.3)
-      face(m, 0, 1.25, 0.2, 0.6)
-      for (const s of [-1, 1]) {
-        for (const [x, y, w, h, a] of [
-          [1.15, 0.9, 0.5, 0.75, 0.7],
-          [1.35, 0.2, 0.36, 0.9, 0.1],
-          [1.25, -0.65, 0.42, 0.85, -0.5],
-          [0.75, -1.35, 0.42, 0.9, -1],
-          [0.4, -1.95, 0.4, 0.8, 0.5],
-        ])
-          boss(m, s * x, y, 0.04, w, h, 0.26, stone, s * a)
-        husks(m, s * 1.62, 1, 0.05, 2.2, 0.3)
-      }
-      shield(m, 0, -2.75, 0.1, 0.9, 0.8)
-      husks(m, 0, -1.4, 0.14, 0.9, 0.36)
-    })
+    cartouche(m)
+  })
+}
+// Oval among straps and scrolls, with a carved tail below.
+function cartouche(m: Mass) {
+  m.at(0, 11.95, 0, 0, () => {
+    shield(m, 0, 0, 0.05, 1.7, 2.3)
+    face(m, 0, 1.25, 0.2, 0.6)
+    for (const s of [-1, 1]) {
+      for (const [x, y, w, h, a] of [
+        [1.15, 0.9, 0.5, 0.75, 0.7],
+        [1.35, 0.2, 0.36, 0.9, 0.1],
+        [1.25, -0.65, 0.42, 0.85, -0.5],
+        [0.75, -1.35, 0.42, 0.9, -1],
+        [0.4, -1.95, 0.4, 0.8, 0.5],
+      ])
+        boss(m, s * x, y, 0.04, w, h, 0.26, stone, s * a)
+      husks(m, s * 1.62, 1, 0.05, 2.2, 0.3)
+    }
+    shield(m, 0, -2.75, 0.1, 0.9, 0.8)
+    husks(m, 0, -1.4, 0.14, 0.9, 0.36)
   })
 }
 // The first and last bays: a doorway below a table hung with garlands.
@@ -518,6 +392,186 @@ function seat(m: Mass) {
   }
 }
 
+// The river end (print PH1985:0164 and A73794X, details after plate 89 of 1900, which shows the same
+// order on the hall behind): between two columns a tall arched window, a shelf on brackets, a small
+// window in a frame hung with leaves, a balustrade below, and a barred pair of cellar windows.
+const pedestal = (m: Mass, x: number, z: number) => {
+  m.box(x, 3.1, z, 1.5, 0.7, 1.4, stone)
+  m.box(x, 3.79, z, 1.62, 0.165, 1.52, pale)
+}
+const rect = (x: number, y: number, w: number, h: number) => {
+  const s = new Shape()
+  s.moveTo(x - w / 2, y)
+  s.lineTo(x + w / 2, y)
+  s.lineTo(x + w / 2, y + h)
+  s.lineTo(x - w / 2, y + h)
+  s.closePath()
+  return s
+}
+const sash = 0x8f8b80
+function riverWindow(m: Mass) {
+  const r = 0.98,
+    foot = 3.2,
+    turn = 7.75
+  // The wall itself, with its two openings cut through.
+  const wide = 2.9
+  const face = rect(0, foot, wide, 11.2)
+  face.holes.push(archway(r, foot + 0.01, turn), rect(0, 10.95, 1.3, 2.15))
+  m.slab(face, -0.21, 0.42, stone, Finish.stone, 18)
+  m.box(0, foot, -0.5, wide, 11.2, 0.16, 0x1d1f20, Finish.lead)
+  const mould = (grow: number, z: number, deep: number) => {
+    const s = archway(r + grow, foot, turn)
+    s.holes.push(archway(r + grow - 0.13, foot + 0.01, turn))
+    m.slab(s, z, deep, pale, Finish.stone, 18)
+  }
+  mould(0.13, 0.02, 0.12)
+  mould(0.27, 0.05, 0.16)
+  mould(0.36, 0.03, 0.06)
+  m.slab(archway(r, foot, turn), -0.33, 0.04, glass, Finish.window, 18)
+  // Glazing bars: a heavy transom at the spring of the arch, two uprights, panes of equal height.
+  m.box(0, turn - 0.12, -0.27, 2 * r, 0.24, 0.12, sash)
+  for (const x of [-0.36, 0.36]) {
+    m.box(x, foot, -0.28, 0.09, turn - foot, 0.1, sash)
+    m.box(x, turn, -0.28, 0.07, Math.sqrt(r * r - x * x), 0.08, sash)
+  }
+  for (const s of [-1, 1]) m.box(s * (r - 0.05), foot, -0.28, 0.1, turn - foot, 0.1, sash)
+  for (let i = 1; i < 4; i++) m.box(0, foot + (i * (turn - foot)) / 4, -0.29, 2 * r, 0.05, 0.06, sash)
+  const rim = archway(r, turn, turn + 0.001)
+  rim.holes.push(archway(r - 0.1, turn + 0.002, turn + 0.003))
+  m.slab(rim, -0.28, 0.1, sash, Finish.stone, 18)
+  // Keystone with a rolled head, and the shelf on its brackets.
+  m.box(0, 8.62, 0.12, 0.42, 0.75, 0.34, pale)
+  boss(m, 0, 9.35, 0.26, 0.5, 0.3, 0.16)
+  boss(m, 0, 8.95, 0.28, 0.26, 0.6, 0.1)
+  m.box(0, 9.62, 0.2, 2.62, 0.13, 0.42, pale)
+  m.box(0, 9.52, 0.12, 2.46, 0.1, 0.26, pale)
+  for (const s of [-1, 1]) {
+    m.box(s * 1.08, 9.12, 0.1, 0.2, 0.4, 0.24, pale)
+    boss(m, s * 1.08, 9.08, 0.14, 0.18, 0.16, 0.1)
+    // A rosette on the panel between shelf and window.
+    m.box(s * 1.02, 9.86, 0.05, 0.42, 0.62, 0.1, pale)
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * 2 * Math.PI
+      boss(
+        m,
+        s * 1.02 + Math.cos(a) * 0.09,
+        10.17 + Math.sin(a) * 0.09,
+        0.1,
+        0.11,
+        0.14,
+        0.06,
+        pale,
+        a - 1.57,
+      )
+    }
+  }
+  framed(m, 0, 9.88, 0.02, 1.5, 0.58)
+  // The small window in its double frame.
+  m.box(0, 10.5, 0.14, 2.06, 0.16, 0.34, pale)
+  for (const [grow, z, deep] of [
+    [0.16, 0.04, 0.14],
+    [0.32, 0.07, 0.2],
+  ]) {
+    const s = rect(0, 10.95 - grow, 1.3 + 2 * grow, 2.15 + 2 * grow)
+    s.holes.push(rect(0, 10.95 - grow + 0.15, 1.3 + 2 * grow - 0.3, 2.15 + 2 * grow - 0.3))
+    m.slab(s, z, deep, pale)
+  }
+  m.box(0, 10.95, -0.33, 1.3, 2.15, 0.04, glass, Finish.window)
+  m.box(0, 10.95, -0.28, 0.09, 2.15, 0.1, sash)
+  for (const s of [-1, 1]) m.box(s * 0.61, 10.95, -0.28, 0.08, 2.15, 0.1, sash)
+  for (const y of [10.95, 11.63, 12.35, 13.02]) m.box(0, y, -0.29, 1.3, 0.07, 0.08, sash)
+  // Leaves hung down both sides, and a garland over the top.
+  for (const s of [-1, 1]) {
+    husks(m, s * 1.17, 13.35, 0.02, 2.5, 0.22)
+    for (let i = 0; i < 13; i++) {
+      const t = (i + 0.5) / 13
+      boss(
+        m,
+        s * (0.18 + 0.9 * t),
+        13.8 - 0.2 * Math.sin(Math.PI * t) + (i % 2 ? 0.05 : -0.05),
+        0.1,
+        0.1,
+        0.24,
+        0.1,
+        pale,
+        s * (i % 2 ? 0.7 : 2.3),
+      )
+    }
+  }
+  boss(m, 0, 13.85, 0.14, 0.42, 0.34, 0.2)
+}
+// Two barred windows with a stout post between them, in the foot of the wall.
+function cellarPair(m: Mass) {
+  m.box(0, 0.55, 0.61, 1.9, 1.35, 0.05, 0x1d1f20)
+  m.box(0, 0.5, 0.66, 0.34, 1.45, 0.16, pale)
+  for (const s of [-1, 1]) m.box(s * 1.03, 0.4, 0.67, 0.2, 1.7, 0.2, pale)
+  m.box(0, 1.9, 0.68, 2.36, 0.2, 0.24, pale)
+  m.box(0, 2.1, 0.72, 2.5, 0.08, 0.34, pale)
+  m.box(0, 0.36, 0.7, 2.36, 0.14, 0.28, pale)
+  for (const s of [-1, 1]) {
+    for (let i = -2; i <= 2; i++)
+      m.box(s * 0.55 + i * 0.14, 0.55, 0.66, 0.03, 1.35, 0.03, 0x1f2122, Finish.iron)
+    for (const y of [0.9, 1.45]) m.box(s * 0.55, y, 0.665, 0.74, 0.03, 0.02, 0x1f2122, Finish.iron)
+  }
+}
+function railing(m: Mass, x: number, z: number, free: number) {
+  m.box(x, 3.15, z, free, 0.14, 0.5, pale)
+  balusters(m, x, 3.29, z, free, 0.5)
+  m.box(x, 3.79, z, free, 0.165, 0.52, pale)
+}
+function riverBay(m: Mass, length: number) {
+  m.box(0, 2.95, -0.4, length + 0.4, 0.22, 1.1, stone)
+  // The wall beside the windows, behind the columns.
+  for (const s of [-1, 1])
+    m.box(
+      (s * (1.45 + length / 2 + 0.1)) / 2,
+      3.15,
+      -recess - 0.3,
+      length / 2 - 1.45 + 0.1,
+      11.3,
+      0.6,
+      stone,
+    )
+  m.at(0, 0, -recess, 0, () => stamp(m, 'river window', riverWindow))
+  stamp(m, 'cellar pair', cellarPair)
+  const free = length - 1.5
+  for (const s of [-1, 1]) railing(m, (s * (free / 2 + 0.14)) / 2, 0.12, free / 2 - 0.14)
+  m.box(0, 3.15, 0.12, 0.3, 0.8, 0.5, pale)
+  pierced(m, 0, length - 1.15)
+  for (const s of [-1, 1]) {
+    pedestal(m, (s * length) / 2, -0.25)
+    post(m, (s * length) / 2)
+  }
+}
+// The middle of the front stands forward. No photograph shows its windows: they go on as beside it.
+function riverCentre(m: Mass, length: number) {
+  for (const x of [-2.95, 0, 2.95]) {
+    m.at(x, 0, 0, 0, () => stamp(m, 'river window', riverWindow))
+    m.at(x, 0, 0, 0, () => stamp(m, 'cellar pair', cellarPair))
+    railing(m, x, 0.35, 2.5)
+    pierced(m, x, 1.9)
+  }
+  for (const x of [-4.42, -1.475, 1.475, 4.42]) {
+    m.box(x, 3.15, 0.35, 0.4, 0.8, 0.56, pale)
+    post(m, x, 0.9)
+  }
+  // The wall between and beside them.
+  for (const s of [-1, 1]) {
+    m.box(s * 1.475, 3.15, -0.4, 0.06, 11.3, 0.8, stone)
+    m.box((s * (4.4 + length / 2)) / 2, 3.15, -0.4, length / 2 - 4.4, 11.3, 0.8, stone)
+    shut(m, (s * (4.85 + length / 2)) / 2, length / 2 - 4.9, false)
+  }
+}
+// The flat piers beside the curve: plain stone with a carved oval high up (A73794X).
+function ovalPier(m: Mass, length: number) {
+  framed(m, 0, 9.0, 0.02, 3.5, 5)
+  m.at(0, 0, 0, 0, () => stamp(m, 'cartouche', cartouche))
+  for (const s of [-1, 1]) {
+    m.box(s * (length / 2 - 0.75), 3.2, 0.1, 1.3, 0.75, 0.42, pale)
+    m.box(s * (length / 2 - 0.75), 3.95, 0.08, 1.06, 10.35, 0.24, stone)
+  }
+  shut(m, 0, length - 0.05, false)
+}
 // Every other side: windows between pilasters, and a parapet of balusters.
 function side(m: Mass, length: number, corner: boolean) {
   if (length < 3.4) {
@@ -657,9 +711,22 @@ function hollow(m: Mass) {
   }
 }
 
+function garden(m: Mass, draw: () => void) {
+  const front = m.fine
+  m.fine = m.garden ?? front
+  draw()
+  m.fine = front
+}
 export function walls(m: Mass) {
   m.open = underRoof(-45, -48.4, 14.2, floor, porchEdge, 94.4)
-  const solid = (i: number) => !atPorch(i) && !atWing(i)
+  const level = (i: number) => {
+    const [x, z] = outline[i],
+      [u, v] = outline[(i + 1) % outline.length]
+    return Math.abs(z - v) < 0.01 && Math.abs(z - middle) > 110 ? Math.abs((x + u) / 2 - cx) : -1
+  }
+  const centre = (i: number) => level(i) >= 0 && level(i) < 1
+  const oval = (i: number) => level(i) > 30
+  const solid = (i: number) => !atPorch(i) && !atWing(i) && !curved(i) && !centre(i) && !antinOpen(i - firstAntin)
   sweep(m, outline, plinth, stone, Finish.stone, (i) => !atPorch(i))
   sweep(m, outline, wall, stone, Finish.stone, solid)
   crown(m, outline, (i) => !atPorch(i))
@@ -674,7 +741,12 @@ export function walls(m: Mass) {
     (i) => !atPorch(i),
     (length, i) => {
       if (atWing(i)) wing(m, i)
+      else if (i >= firstAntin && i < firstAntin + antinEnd.length - 1)
+        garden(m, () => antinSide(m, i - firstAntin, length))
       else if (corner(i)) shut(m, 0, length + 0.2, false)
+      else if (curved(i)) riverBay(m, length)
+      else if (oval(i)) ovalPier(m, length)
+      else if (centre(i)) riverCentre(m, length)
       else side(m, length, false)
     },
   )
@@ -700,8 +772,12 @@ export function walls(m: Mass) {
     // A pair of urns closes the middle of each curved front.
     turn(cx, -151.4, 0, () => {
       for (const x of [-4.6, 4.6]) vase(m, x, coping, -0.24, 1, stone, pale)
-      for (const x of [-6.2, -5, 5, 6.2]) ionic(m, x, 3.2, 0.5, 0.52, 11.1)
+      for (const x of [-6.2, -5, 5, 6.2]) pedestal(m, x, 0.42)
     })
   }
   m.open = undefined
+  garden(m, () => {
+    stairTower(m)
+    stack(m)
+  })
 }

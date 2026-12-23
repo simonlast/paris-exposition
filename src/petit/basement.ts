@@ -266,7 +266,14 @@ export function lion(f: Mason, y: number, z: number, size = 0.44) {
   })
 }
 // A smooth sheet from a function of a grid.
-function relief(f: Mason, n: number, m: number, at: (i: number, j: number) => XYZ, flip = false) {
+function relief(
+  f: Mason,
+  n: number,
+  m: number,
+  at: (i: number, j: number) => XYZ,
+  flip = false,
+  bare?: (i: number, j: number) => boolean,
+) {
   const p = Array.from({ length: m + 1 }, (_, j) =>
     Array.from({ length: n + 1 }, (_, i) => new T.Vector3(...at(i, j))),
   )
@@ -283,6 +290,7 @@ function relief(f: Mason, n: number, m: number, at: (i: number, j: number) => XY
   const xyz = (v: T.Vector3): XYZ => [v.x, v.y, v.z]
   for (let j = 0; j < m; j++)
     for (let i = 0; i < n; i++) {
+      if (bare?.(i, j) && bare(i + 1, j) && bare(i, j + 1) && bare(i + 1, j + 1)) continue
       const c = (
         flip
           ? [
@@ -351,6 +359,209 @@ export function joints(f: Mason, path: Point[], y0: number, y1: number, out: num
   )
 }
 
+// The leaf that wraps a corner of the bowl, as plate 6 shows it in full sun: long
+// flutes leave the lip together, swing outwards on their way down and end in
+// hooked tips along the foot. Half-way up, a smaller leaf curls off the last of
+// them and trails into a tendril. Every stroke is a rounded ridge: the points of
+// its middle line (from the corner, up the bowl), and its half width and height
+// at both ends, in metres.
+const LEAF: [number, number] = [96, 72]
+const SUNK = -0.012
+// The upright lines of the sheet swing out with the flutes, so that no ridge is cut into steps.
+const swing = (i: number, v: number) =>
+  0.86 * (i / LEAF[0]) ** (1 + 1.05 * T.MathUtils.smoothstep(v, 0.08, 0.86))
+type Stroke = { line: Spot[]; wide: Spot; high: Spot }
+const strokes: Stroke[] = [
+  {
+    line: [
+      [0.0, 1.0],
+      [0.0, 0.7],
+      [0.0, 0.35],
+      [0.01, 0.03],
+    ],
+    wide: [0.036, 0.05],
+    high: [0.06, 0.05],
+  },
+  {
+    line: [
+      [0.075, 0.99],
+      [0.07, 0.72],
+      [0.085, 0.36],
+      [0.125, 0.05],
+    ],
+    wide: [0.03, 0.046],
+    high: [0.05, 0.044],
+  },
+  {
+    line: [
+      [0.135, 0.98],
+      [0.125, 0.74],
+      [0.16, 0.4],
+      [0.235, 0.075],
+    ],
+    wide: [0.028, 0.044],
+    high: [0.044, 0.04],
+  },
+  {
+    line: [
+      [0.19, 0.97],
+      [0.18, 0.76],
+      [0.235, 0.44],
+      [0.345, 0.1],
+    ],
+    wide: [0.026, 0.04],
+    high: [0.038, 0.036],
+  },
+  {
+    line: [
+      [0.235, 0.95],
+      [0.235, 0.78],
+      [0.31, 0.49],
+      [0.45, 0.14],
+    ],
+    wide: [0.024, 0.035],
+    high: [0.034, 0.03],
+  },
+  // The hooks at the foot.
+  {
+    line: [
+      [0.125, 0.08],
+      [0.165, 0.045],
+      [0.185, 0.085],
+    ],
+    wide: [0.026, 0.012],
+    high: [0.036, 0.018],
+  },
+  {
+    line: [
+      [0.235, 0.1],
+      [0.285, 0.06],
+      [0.305, 0.105],
+    ],
+    wide: [0.026, 0.012],
+    high: [0.034, 0.018],
+  },
+  {
+    line: [
+      [0.345, 0.12],
+      [0.4, 0.08],
+      [0.42, 0.125],
+    ],
+    wide: [0.024, 0.012],
+    high: [0.032, 0.016],
+  },
+  {
+    line: [
+      [0.45, 0.15],
+      [0.505, 0.11],
+      [0.53, 0.155],
+    ],
+    wide: [0.02, 0.01],
+    high: [0.026, 0.014],
+  },
+  // The leaf that curls away under the lip.
+  {
+    line: [
+      [0.26, 0.93],
+      [0.36, 0.97],
+      [0.44, 0.9],
+      [0.47, 0.76],
+    ],
+    wide: [0.024, 0.03],
+    high: [0.03, 0.042],
+  },
+  {
+    line: [
+      [0.27, 0.85],
+      [0.35, 0.87],
+      [0.4, 0.78],
+      [0.41, 0.66],
+    ],
+    wide: [0.022, 0.028],
+    high: [0.028, 0.04],
+  },
+  {
+    line: [
+      [0.28, 0.76],
+      [0.33, 0.76],
+      [0.355, 0.68],
+      [0.355, 0.6],
+    ],
+    wide: [0.02, 0.024],
+    high: [0.026, 0.036],
+  },
+  {
+    line: [
+      [0.47, 0.77],
+      [0.51, 0.68],
+      [0.5, 0.57],
+    ],
+    wide: [0.028, 0.014],
+    high: [0.04, 0.02],
+  },
+  {
+    line: [
+      [0.41, 0.67],
+      [0.445, 0.57],
+      [0.435, 0.48],
+    ],
+    wide: [0.026, 0.013],
+    high: [0.038, 0.018],
+  },
+  // Its tendrils.
+  {
+    line: [
+      [0.36, 0.56],
+      [0.47, 0.44],
+      [0.6, 0.37],
+      [0.72, 0.38],
+    ],
+    wide: [0.018, 0.008],
+    high: [0.024, 0.008],
+  },
+  {
+    line: [
+      [0.47, 0.44],
+      [0.55, 0.32],
+      [0.65, 0.27],
+    ],
+    wide: [0.016, 0.007],
+    high: [0.02, 0.007],
+  },
+]
+// Each middle line in short straight steps.
+const walked = strokes.map(({ line, wide, high }) => {
+  const curve = new T.CatmullRomCurve3(line.map(([u, v]) => new T.Vector3(u, v * 0.65, 0)))
+  const points = curve.getPoints(18)
+  return { points, wide, high, far: Math.max(...wide) }
+})
+/** How far the carving stands off the bowl, `u` metres from the corner and `v` of its height up. */
+function cornerLeaf(u: number, v: number) {
+  const y = v * 0.65
+  let [most, ground] = [0, 0]
+  for (const { points, wide, high, far } of walked) {
+    let [best, at] = [Infinity, 0]
+    for (let k = 0; k < points.length - 1; k++) {
+      const [p, q] = [points[k], points[k + 1]]
+      const [dx, dy] = [q.x - p.x, q.y - p.y]
+      const t = Math.min(1, Math.max(0, ((u - p.x) * dx + (y - p.y) * dy) / (dx * dx + dy * dy)))
+      const gap = Math.hypot(u - p.x - t * dx, y - p.y - t * dy)
+      if (gap < best) [best, at] = [gap, (k + t) / (points.length - 1)]
+    }
+    if (best > far * 1.5) continue
+    const half = wide[0] + (wide[1] - wide[0]) * at
+    const tall = high[0] + (high[1] - high[0]) * at
+    // Full in the middle, with a steep edge.
+    const r = best / half
+    if (r < 1) most = Math.max(most, tall * (1 - r * r))
+    // The web of stone between the ridges.
+    ground = Math.max(ground, 0.4 * tall * (1 - T.MathUtils.smoothstep(r, 0.9, 1.45)))
+  }
+  const rise = Math.max(most, ground)
+  // Beyond the carving the sheet dips under the bowl, and `relief` leaves it out.
+  return rise > 0.0015 ? rise : SUNK
+}
+
 // Block for a group of figures beside the steps: a plain die, a bowl whose
 // corners are wrapped in leaves, and a slab (plate 6, album page 33).
 export function pedestal(f: Mason, y: number, w = 1.45, d = 1.1) {
@@ -406,32 +617,22 @@ export function pedestal(f: Mason, y: number, w = 1.45, d = 1.1) {
     for (const b of sides)
       for (const long of [true, false]) {
         // Each leaf lies on a face and turns the corner to its other half.
-        const reach = long ? 0.74 : 0.6
+        const reach = long ? 0.86 : 0.68
         const point = (i: number, j: number): XYZ => {
-          const [n, m] = [36, 34]
-          const v = j / m
-          // Its outer edge narrows at the waist and curls over at the lip.
-          const wide = reach * (0.62 + 0.38 * Math.abs(2 * v - 0.95) ** 1.5)
-          const s = i / n
-          const lobes = 0.5 + 0.5 * Math.cos(s * Math.PI * 2 * 5.5)
-          const low = 0.02 + 0.055 * (1 - lobes) + 0.06 * s
-          const h = low + (1.0 - low) * v
-          const fringe = 0.03 * (0.5 + 0.5 * Math.cos(v * Math.PI * 2 * 4.5))
-          const u = s * (wide - fringe * s)
-          // Ribs fan from the lip to a lobe each, deeper towards the foot.
-          const rib = (0.022 * (1 - v) + 0.009) * lobes
-          const rim = Math.min(1, (1 - s) / 0.1, v / 0.05 + 0.15)
-          const claw =
-            0.075 *
-            (1 - s) ** 2 *
-            (Math.exp(-((v / 0.16) ** 2)) + 0.75 * Math.exp(-(((v - 0.86) / 0.18) ** 2)))
-          const scroll = 0.05 * Math.exp(-(((s - 0.78) / 0.16) ** 2) - ((v - 0.86) / 0.13) ** 2)
-          const o = face(h) + (0.028 + rib) * rim + claw + scroll - 0.012 * (s > 0.985 ? 1 : 0)
+          const v = 0.012 + 0.982 * (j / LEAF[1])
+          const u = swing(i, v)
+          const out = face(v) + cornerLeaf(u, v)
+          // The two halves meet on the slope of the corner.
+          const turn = cornerLeaf(0, v) + face(v)
+          const from = turn * Math.max(0, 1 - u / 0.09)
+          const across = (u * reach) / 0.86
           return long
-            ? [a * (w + claw * 0.9 + 0.03 - u), foot + tall * h, b * (d + o)]
-            : [a * (w + o), foot + tall * h, b * (d + claw * 0.9 + 0.03 - u)]
+            ? [a * (w + from - across), foot + tall * v, b * (d + out)]
+            : [a * (w + out), foot + tall * v, b * (d + from - across)]
         }
-        relief(f, 36, 34, point, long ? a * b > 0 : a * b < 0)
+        const bare = (i: number, j: number) =>
+          cornerLeaf(swing(i, 0.012 + 0.982 * (j / LEAF[1])), 0.012 + 0.982 * (j / LEAF[1])) === SUNK
+        relief(f, ...LEAF, point, long ? a * b > 0 : a * b < 0, bare)
       }
   // Upright joints of the die.
   const line: Point[] = [

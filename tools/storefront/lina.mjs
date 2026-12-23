@@ -4,16 +4,18 @@
 // whose camera is solved. It shows four figures: a white dress with a long
 // veil by the door, a grey one behind it, a mauve one and a girl in rose.
 import { Matrix4 } from 'three'
-import { V, drape, ellipsoid } from './cloth.mjs'
-import { blend, capsule, egg } from './figure.mjs'
+import { V } from './cloth.mjs'
 import { cobbler, curve } from './shoes.mjs'
-import { mannequins } from './mannequin.mjs'
+import { brideDress } from './bride_dress.mjs'
+import { dayDress } from './day_dress.mjs'
+import { body, mannequins } from './mannequin.mjs'
 import { pose, on, stock } from './parts.mjs'
+import { fallen, threads, wear } from './worn.mjs'
 
 const kit = stock(new URL('./lina.json', import.meta.url))
 const { part, grid, tube, lathe, random, emit, bake } = kit
 const floor = 0.291
-const { solid, head, legs, hand, lay } = mannequins(kit, { floor: floor + 0.001 })
+const { solid, bust, legs, hand, lay } = mannequins(kit, { floor: floor + 0.001 })
 const tau = 2 * Math.PI
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
 const mix = (a, b, t) => a + (b - a) * t
@@ -39,89 +41,30 @@ const plate = (px, py, z) => {
 }
 
 // ---- Shared cuts ----------------------------------------------------------------
-const trunk = [
-  ellipsoid(V(0, 1.3, 0), V(0.172, 0.17, 0.11)),
-  ellipsoid(V(0, 1.03, -0.002), V(0.138, 0.2, 0.104)),
-  ellipsoid(V(0, 0.8, -0.005), V(0.162, 0.19, 0.12)),
-]
-// A dress as a closed ring that settles on the body. The girth is given by height.
-function dress({
-  neck,
-  hem,
-  girth,
-  nx = 128,
-  ny = 64,
-  folds = 13,
-  fold = 0.05,
-  k = 0.68,
-  from = 1.4,
-  solids = trunk,
-  flare = 0.03,
-  steps = 220,
-}) {
-  // prettier-ignore
-  return drape({
-    nx,
-    ny,
-    closed: true,
-    steps,
-    bend: 0.1,
-    at: (u, v) => {
-      const a = tau * u - Math.PI
-      const r = Math.max(0.09 + 0.08 * Math.min(1, v * 6) ** 0.6, (girth(v) / tau) * 1.1) + flare * v
-      return round(r * (1 + fold * v * Math.sin(folds * a + Math.sin(3 * a))), a, mix(neck(a), hem, v), mix(0.62, k, v)) // prettier-ignore
-    },
-    rest: (a, b, w) => {
-      const d = Math.abs((a % w) - (b % w)),
-        i = Math.min(d, w - d),
-        v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / ny
-      return Math.hypot((girth(v) * i) / w, ((Math.floor(a / w) - Math.floor(b / w)) * (from - hem)) / ny)
-    },
-    pins: Array.from({ length: nx }, (_, i) => [i, 0]),
-    solids,
-  })
-}
-// Folds laid on after the cloth has settled, deeper towards the hem.
-function pleat(sim, depth, folds, from = 0, power = 1) {
-  sim.p.forEach((q, i) => {
-    const v = Math.floor(i / sim.w) / sim.ny,
-      a = tau * ((i % sim.w) / sim.nx),
-      l = Math.hypot(q.x, q.z)
-    const d = depth * clamp((v - from) / (1 - from)) ** power * (Math.sin(folds * a + 1.4 * Math.sin(3 * a + 1)) + 0.5 * Math.sin((folds * 0.62) * a + 2 * v)) // prettier-ignore
-    q.x *= 1 + d / l
-    q.z *= 1 + d / l
-  })
-}
 function place(sim, f) {
   for (const q of sim.p) q.applyMatrix4(f)
   return sim
 }
-function limb(f, shoulder, elbow, wrist, tip, finish, { stub = 0.03, spread = 0.9 } = {}) {
-  const arm = blend(0.014, capsule(shoulder, elbow, 0.039, 0.031), capsule(elbow, wrist, 0.031, 0.019))
-  const pts = [shoulder, elbow, wrist]
-  const [low, high] = [Math.min, Math.max].map((m, i) => V(...['x', 'y', 'z'].map((k) => m(...pts.map((q) => q[k])) + (i ? 0.06 : -0.06)))) // prettier-ignore
-  solid(arm, low, high, 'wax', { frame: f, cell: 0.0094, tint: 1.05, finish })
-  hand(f, wrist, tip, { cell: 0.0054, spread, stub, root: 0.0195 })
-}
-function bust(f, nape, finish = 'wax') {
-  const d = blend(
-    0.04,
-    egg(V(0, 1.31, 0), V(0.155, 0.13, 0.094)),
-    capsule(V(-0.1, 1.365, -0.012), V(0.1, 1.365, -0.012), 0.038),
-    capsule(V(0, 1.36, -0.01), nape, 0.054, 0.05),
-  )
-  solid(d, V(-0.2, 1.24, -0.15), V(0.2, 1.62, 0.15), 'wax', {
-    frame: f,
+// Head, neck, shoulders and bare arms in one skin with the body, for what a dress leaves
+// open. Arms are shoulder, elbow, wrist and finger tips. Returns the pose for body().
+function bare(f, [x, y, z, yaw, tilt], size, arms, feet, o = {}) {
+  const limbs = arms.map((a) => a.map((q) => V(...q)))
+  const stance = {
+    feet,
+    neck: V(0, 1.395, -0.02),
+    arms: limbs.map(([, elbow, wrist]) => [elbow, wrist]),
+  }
+  const reach = Math.max(...limbs.flat().map((q) => Math.abs(q.x))) + 0.05
+  const deep = Math.max(...limbs.flat().map((q) => q.z)) + 0.05
+  bust(on(f, x, y, z, tilt, yaw, 0).multiply(new Matrix4().makeScale(size, size, size)), f, [body({ ...stance, grow: -0.003 })], {
+    low: V(-reach, 0.8, -0.16),
+    high: V(reach, 1.62, Math.max(0.16, deep)),
     cell: 0.0105,
-    tint: 1.04,
-    finish,
-  })
-}
-// Head and neck, in the frame of the figure.
-function face(f, [x, y, z, yaw, tilt], size, hair, o = {}) {
-  const look = on(f, x, y, z, tilt, yaw, 0).multiply(new Matrix4().makeScale(size, size, size))
-  head(look, { hair, painted: true, bob: true, crop: -0.15, cell: 0.0054, ...o })
-  return [look, V(0, -0.135, -0.077).applyMatrix4(look).applyMatrix4(f.clone().invert())]
+    hidden: (q) => Math.abs(q.x) < (q.y < 1.2 ? 0.13 : 0.112) && q.z < 0.13 && q.y < (q.z < -0.03 ? 1.418 : 1.31),
+    ...o,
+  }) // prettier-ignore
+  for (const [, , wrist, tip] of limbs) hand(f, wrist, tip, { cell: 0.0054, spread: 0.9, stub: 0.03, root: 0.0195 }) // prettier-ignore
+  return stance
 }
 const frame = (p, yaw, size) => pose(p.x, floor, p.z, 0, yaw).multiply(new Matrix4().makeScale(size, size, size)) // prettier-ignore
 
@@ -176,70 +119,25 @@ const shod = (h) => (f) =>
 const white = plate(2141, 1400, -0.4)
 {
   const f = frame(white, -0.5, 0.93)
-  const inside = f.clone().invert()
   legs(f, [[-0.07, 0.03, -0.12], [0.062, -0.02, 0.16]], { top: 0.24, region: 'hose', cell: 0.0105, shod: shod(0.056) }) // prettier-ignore
-  const [look, nape] = face(f, [0, 1.625, 0.045, 0.12, 0.1], 0.98, 'fair')
-  bust(f, nape)
-  limb(f, V(-0.15, 1.355, -0.01), V(-0.24, 1.1, 0.02), V(-0.31, 0.885, 0.075), V(-0.345, 0.73, 0.1), 'wax') // prettier-ignore
-  limb(f, V(0.15, 1.355, -0.01), V(0.215, 1.105, 0.0), V(0.225, 0.895, 0.075), V(0.215, 0.735, 0.11), 'wax') // prettier-ignore
-  const neck = (a) => 1.415 - 0.05 * Math.max(0, Math.cos(a)) + 0.015 * Math.abs(Math.sin(a))
-  const gown = dress({ neck, hem: 0.17, ny: 76, girth: (v) => 0.66 + 0.33 * Math.min(1, v * 6) ** 0.7 + 0.24 * ease((v - 0.36) * 1.8), folds: 11, fold: 0.06, solids: [...trunk, ellipsoid(V(0, 0.5, 0), V(0.15, 0.3, 0.105))] }) // prettier-ignore
-  pleat(gown, 0.011, 12, 0.42, 0.6)
-  place(gown, f)
-  emit(gown, 'white', (u, v) => [u * 4, v], { tint: 1.18, fill: 0.4, finish: 'silk' })
-  tube(ring(gown, 0), 0.0042, 'satin', { finish: 'silk', sides: 6, tint: 1.6 })
-  tube(ring(gown, gown.ny), 0.0024, 'satin', { finish: 'silk', sides: 5 })
-  // Full sleeves to the wrist, caught in a cuff.
-  for (const [s, e, w] of [
-    [V(-0.118, 1.385, -0.008), V(-0.24, 1.1, 0.02), V(-0.306, 0.9, 0.07)],
-    [V(0.118, 1.385, -0.008), V(0.215, 1.105, 0), V(0.226, 0.91, 0.07)],
-  ]) {
-    const sleeve = lay([], 40, 34, true)
-    for (let j = 0; j <= 34; j++) {
-      const t = j / 34,
-        c = t < 0.52 ? s.clone().lerp(e, t / 0.52) : e.clone().lerp(w, (t - 0.52) / 0.48)
-      c.y -= 0.012 * Math.sin(Math.PI * t)
-      const r = mix(0.05, 0.05, t) + 0.012 * Math.sin(Math.PI * clamp(t * 3)) + 0.022 * Math.sin(Math.PI * clamp((t - 0.25) / 0.72)) - 0.022 * ease((t - 0.9) / 0.1) // prettier-ignore
-      for (let i = 0; i < 40; i++) {
-        const a = (tau * i) / 40
-        const q = r + 0.005 * t * Math.sin(7 * a + 3 * t) + 0.004 * Math.sin(26 * t + 1.5 * Math.sin(a)) * Math.sin(Math.PI * t) // prettier-ignore
-        sleeve.p.push(V(c.x + q * Math.cos(a), c.y + 0.35 * q * Math.cos(a) * Math.sign(s.x) * -1, c.z + q * Math.sin(a))) // prettier-ignore
-      }
-    }
-    place(sleeve, f)
-    emit(sleeve, 'white', (u, v) => [u * 2, v * 0.7], { tint: 1.18, fill: 0.42, finish: 'silk' })
-    tube(ring(sleeve, 33), 0.0045, 'satin', { finish: 'silk', sides: 6, tint: 1.6 })
+  const arms = [
+    [[-0.15, 1.355, -0.01], [-0.24, 1.1, 0.02], [-0.31, 0.885, 0.075], [-0.345, 0.73, 0.1]],
+    [[0.15, 1.355, -0.01], [0.215, 1.105, 0], [0.225, 0.895, 0.075], [0.215, 0.735, 0.11]],
+  ] // prettier-ignore
+  const set = [0, 1.608, 0.045, 0.12, 0.1]
+  const look = on(f, ...set.slice(0, 3), set[4], set[3], 0).multiply(new Matrix4().makeScale(0.98, 0.98, 0.98)) // prettier-ignore
+  const stance = bare(f, set, 0.98, arms, [[-0.07, 0.03, -0.12], [0.062, -0.02, 0.16]], { hair: 'fair', small: true, hat: true, build: [0.975, 1, 1] }) // prettier-ignore
+  const { gown, drawn, sleeves } = brideDress(stance)
+  wear(kit, drawn, f, 'white', { repeat: [0.25, 0.9], tint: 1.18, fill: 0.3, finish: 'silk' })
+  for (const { sim, cuff } of sleeves) {
+    emit(place(sim, f), 'white', (u, v) => [u * 2, v * 0.7], { tint: 1.18, fill: 0.3, finish: 'silk' })
+    tube(cuff.map((q) => q.clone().applyMatrix4(f)), 0.0055, 'satin', { finish: 'silk', sides: 6, tint: 1.6 }) // prettier-ignore
   }
-  // A satin sash low on the hips, drawn to a flower at the side, with two ends.
-  const sash = lay([], 72, 10, true)
-  for (let j = 0; j <= 10; j++)
-    for (let i = 0; i < 72; i++) {
-      const a = (tau * i) / 72,
-        v = j / 10 - 0.5
-      const row = gown.p[gown.id(Math.round(((a + Math.PI) % tau) / tau * 128) % 128, 28)].clone().applyMatrix4(inside) // prettier-ignore
-      const r =
-        Math.max(0.182, Math.hypot(row.x, row.z / 0.7)) +
-        0.012 +
-        0.004 * Math.sin(v * 17 + Math.sin(2 * a))
-      sash.p.push(round(r, a, 0.9 - 0.02 * Math.cos(a - 0.5) - v * 0.075, 0.72))
-    }
-  place(sash, f)
-  emit(sash, 'satin', (u, v) => [v, u * 3], { tint: 1.08, fill: 0.16, finish: 'silk' })
-  flower(on(f, -0.045, 0.885, 0.165, 0.2, -0.1), 0.045, 'satin', 'silk')
-  for (const [x, l, s] of [
-    [-0.06, 0.5, 1],
-    [-0.02, 0.42, 4],
-  ]) {
-    const end = fall(
-      [
-        [V(x, 0.875, 0.155), V(0.035, 0, 0), 0.002],
-        [V(x - 0.008, 0.875 - l * 0.4, 0.178), V(0.05, 0, 0.012), 0.006],
-        [V(x - 0.02, 0.875 - l, 0.182), V(0.062, 0.02, 0.02), 0.009],
-      ],
-      { nx: 14, ny: 26, folds: 1.4, seed: s },
-    )
-    emit(place(end, f), 'satin', (u, v) => [u, v * 1.5], { tint: 1.05, fill: 0.15, finish: 'silk' })
-  }
+  // A silk flower at the front of the low waist, the one ornament the plate shows.
+  const knot = threads(gown, [4, 5])
+    .map(({ at }) => at(0.02))
+    .reduce((a, b) => (b[0].z > 0 && Math.abs(b[0].x + 0.03) < Math.abs(a[0].x + 0.03) ? b : a), [V(9, 0, 0)])[0] // prettier-ignore
+  flower(on(f, knot.x, knot.y, knot.z + 0.008, 0.1, -0.1), 0.045, 'satin', 'silk')
 
   // The veil. A cap of tulle bound by a wreath of wax orange blossom.
   const crown = (a, y, r = 1) => V(0.087 * r * Math.sin(a), y, -0.078 + 0.106 * r * Math.cos(a)).applyMatrix4(look) // prettier-ignore
@@ -252,7 +150,7 @@ const white = plate(2141, 1400, -0.4)
         0.03 * Math.sin(h) ** 3 * (Math.sin(21 * a + 1.7 * Math.sin(4 * a)) + 0.4 * Math.sin(37 * a))
       cap.p.push(crown(a, 0.034 + 0.106 * Math.cos(h), Math.max(0.02, Math.sin(h)) * (0.965 + gather)))
     }
-  emit(cap, 'tulle', (u, v) => [u * 3, v], { tint: 1.1, fill: 0.3, finish: 'tulle' })
+  emit(cap, 'tulle', (u, v) => [u * 6, v * 2], { tint: 1.1, fill: 0.3, finish: 'tulle' })
   for (let i = 0; i < 74; i++) {
     const a = tau * (i * 0.61803 + 0.04 * random()),
       low = 0.2 * (0.5 + 0.5 * Math.cos(a))
@@ -272,16 +170,15 @@ const white = plate(2141, 1400, -0.4)
       .lerp(far, t)
       .add(V(0, -0.02 * Math.sin(Math.PI * t), 0))
   const wide = far.clone().sub(top)
-  for (const [t, w, to, s, n] of [
-    [0.5, 1.02, 0.02, 1.2, 9],
-  ]) {
+  for (const [t, w, to, s, n] of [[0.5, 1.02, 0.02, 1.2, 9]]) {
     const a = mid(t),
       b = breast.clone().add(V(to, 0, 0.004))
     const drop = V(-0.03 + to, 0.92, 0.125).applyMatrix4(f)
     const band = fall(
       [
         [a, wide.clone().multiplyScalar(w), 0.006],
-        [a.clone().lerp(b, 0.45).add(V(0, -0.03, 0.02)), wide.clone().multiplyScalar(w * 0.8).add(V(0, 0.02, 0)), 0.014], // prettier-ignore
+        // It bellies out in front of her face.
+        [a.clone().lerp(b, 0.45).add(V(-0.035, -0.03, 0.065)), wide.clone().multiplyScalar(w * 0.8).add(V(0, 0.02, 0)), 0.014], // prettier-ignore
         [b, V(-0.3, 0.03, -0.01), 0.018],
         [
           b
@@ -295,7 +192,7 @@ const white = plate(2141, 1400, -0.4)
       ],
       { nx: 96, ny: 60, folds: n, seed: s },
     )
-    emit(band, 'tulle', (u, v) => [u * 2, v * 3], { tint: 1.12, fill: 0.4, finish: 'tulle' })
+    emit(band, 'tulle', (u, v) => [u * 4, v * 6], { tint: 1.12, fill: 0.4, finish: 'tulle' })
   }
   tube([mid(-0.06), mid(0.5), mid(1.03)], 0.0035, 'satin', { finish: 'silk', sides: 6 })
   tube([mid(1.0), far.clone().setY(3.3)], 0.0012, 'hatfelt', { sides: 4 })
@@ -317,7 +214,7 @@ const white = plate(2141, 1400, -0.4)
       ],
       { nx: 84, ny: 84, folds: 8, seed: s },
     )
-    emit(veil, 'tulle', (u, v) => [u * 2, v * 6], { tint: 1.12, fill: 0.4, finish: 'tulle' })
+    emit(veil, 'tulle', (u, v) => [u * 4, v * 12], { tint: 1.12, fill: 0.4, finish: 'tulle' })
   }
 }
 
@@ -345,17 +242,15 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
   const p = plate(2342, 1400, -0.3)
   const f = frame(p, -0.42, 0.785)
   legs(f, [[-0.068, 0.02, -0.18], [0.066, 0.0, 0.14]], { top: 0.52, region: 'hose', cell: 0.0108, shod: shod(0.036) }) // prettier-ignore
-  const [, nape] = face(f, [-0.025, 1.6, 0.045, -0.85, -0.24], 1.13, 'auburn', { sleek: false })
-  bust(f, nape)
-  limb(f, V(-0.152, 1.35, -0.01), V(-0.215, 1.09, 0.035), V(-0.15, 0.875, 0.225), V(-0.06, 0.785, 0.305), 'wax') // prettier-ignore
-  limb(f, V(0.152, 1.35, -0.01), V(0.235, 1.09, 0.025), V(0.05, 0.87, 0.25), V(-0.055, 0.768, 0.318), 'wax') // prettier-ignore
-  const neck = (a) => 1.445 - 0.075 * Math.max(0, Math.cos(a))
-  const bodice = dress({ neck, hem: 0.84, ny: 40, girth: (v) => 0.62 + 0.4 * Math.min(1, v * 5) ** 0.7 + 0.02 * v, folds: 9, fold: 0.03 }) // prettier-ignore
-  pleat(bodice, 0.0035, 15, 0.1)
-  place(bodice, f)
-  emit(bodice, 'rose', (u, v) => [u * 4, v], { tint: 1.06, fill: 0.16, finish: 'silk' })
-  tube(ring(bodice, 0), 0.005, 'cord', { finish: 'silk', sides: 6 })
-  // Cap sleeves stand out in a small frill.
+  const stance = bare(f, [-0.025, 1.6, 0.045, -0.85, -0.24], 1.13, [
+    [[-0.152, 1.35, -0.01], [-0.215, 1.09, 0.035], [-0.15, 0.875, 0.225], [-0.06, 0.785, 0.305]],
+    [[0.152, 1.35, -0.01], [0.235, 1.09, 0.025], [0.05, 0.87, 0.25], [-0.055, 0.768, 0.318]],
+  ], [[-0.068, 0.02, -0.18], [0.066, 0.0, 0.14]], { hair: 'auburn' }) // prettier-ignore
+  // Only the bodice falls over her. The skirt of petals is stiff and has a cut of its own.
+  const cloth = fallen(dayDress, stance, { waist: 0.9, hem: 0.62, skirt: 1.1, blouse: 0.02 })
+  wear(kit, cloth, f, 'rose', { tint: 1.06, fill: 0.16, finish: 'silk', only: [0, 1, 2, 3] })
+  // Cap sleeves stand out in a small frill. Its first row lies under the bodice, so
+  // that sleeve and dress meet in a seam and not in a slit.
   for (const s of [-1, 1]) {
     const frill = lay([], 40, 7)
     for (let j = 0; j <= 7; j++)
@@ -363,8 +258,9 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
         const t = i / 40,
           v = j / 7,
           a = mix(-1.9, 1.9, t)
-        const wave = 0.009 * v * Math.sin(t * 34 + s)
-        frill.p.push(V(s * (0.158 + 0.07 * v * Math.cos(a * 0.8) + wave), 1.395 - 0.035 * (1 - Math.cos(a)) - 0.075 * (1 - Math.cos(a)) * 0.6 - 0.05 * v * v, 0.062 * Math.sin(a) * (1 + 0.28 * v))) // prettier-ignore
+        const wave = 0.009 * v * Math.sin(t * 34 + s),
+          tuck = j ? 0 : 1
+        frill.p.push(V(s * (0.13 + 0.095 * v * Math.cos(a * 0.8) + wave - 0.04 * tuck), 1.453 - 0.034 * tuck - 0.035 * (1 - Math.cos(a)) - 0.075 * (1 - Math.cos(a)) * 0.6 - 0.05 * v * v, -0.018 + 0.074 * Math.sin(a) * (1 + 0.28 * v - 0.06 * tuck))) // prettier-ignore
       }
     emit(place(frill, f), 'petal', (u, v) => [u * 3, 0.5 + v * 0.5], {
       tint: 1.08,
@@ -394,107 +290,91 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
     tube(ring(skirt, ny), 0.0026, 'cord', { finish: 'silk', sides: 5, tint: 1.3 })
   }
   // A cord marks the waist, with a small rosette at the hip.
-  tube(Array.from({ length: 49 }, (_, i) => round(0.189, (tau * i) / 48, 0.9 + 0.004 * Math.sin(i), 0.74).applyMatrix4(f)), 0.007, 'cord', { finish: 'silk', sides: 7, tint: 1.6 }) // prettier-ignore
+  tube(Array.from({ length: 49 }, (_, i) => round(0.196, (tau * i) / 48, 0.9 + 0.004 * Math.sin(i), 0.74).applyMatrix4(f)), 0.007, 'cord', { finish: 'silk', sides: 7, tint: 1.6 }) // prettier-ignore
   flower(on(f, 0.13, 0.9, 0.12, 0, 0.8), 0.036, 'cord', 'silk', 8)
 }
 
 // ---- The mauve dress, and the grey one behind the door ---------------------------------
-function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, edge, feet, bare }) {
+// Bare arms and a neck in one skin with the body. The dress is cut flat and falls over it.
+function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, edge, feet }) {
   const f = frame(at, yaw, size)
-  legs(f, feet, { top: 0.4, region: 'hose', shoe: 'dark', cell: 0.0155 })
-  const [, nape] = face(f, look, 1.02, hair, { cell: 0.0068 })
-  bust(f, nape, 'goods')
-  for (const a of arms) limb(f, ...a.map((q) => V(...q)), 'goods')
-  const neck = (a) => 1.42 - 0.075 * Math.max(0, Math.cos(a)) + 0.01 * Math.abs(Math.sin(a))
-  const bodice = dress({ neck, hem: waist, nx: 112, ny: 36, girth: (v) => 0.62 + 0.34 * Math.min(1, v * 5) ** 0.7 - 0.05 * v, folds: 9, fold: 0.03 }) // prettier-ignore
-  pleat(bodice, 0.005, 17, 0.05)
-  place(bodice, f)
-  emit(bodice, region, (u, v) => [u * 4, v * 0.8], { tint: 1.08, fill: 0.16 })
-  tube(ring(bodice, 0), 0.004, edge, { finish: 'silk', sides: 6 })
-  const nx = 168,
-    ny = 34,
-    cloth = lay([], nx, ny, true)
-  const y0 = waist + 0.035
-  const at3 = (a, v, out = 0) => {
-    const g = Math.sin(19 * a + 1.6 * Math.sin(4 * a)) + 0.6 * Math.sin(31 * a + 2 * v)
-    const r =
-      mix(0.166, skirt, ease(v * 0.9 + 0.1) ** 0.8) + out + (0.004 + 0.016 * v) * g * (1 - 0.3 * v)
-    return round(r, a, mix(y0, hem, v) + 0.01 * v * Math.sin(3 * a), mix(0.72, 0.86, v))
+  legs(f, feet, { top: 0.46, region: 'hose', shoe: 'dark', cell: 0.0155 })
+  const stance = bare(f, look, 1.02, arms, feet, { hair, small: 'skin', other: hair === 'brown' })
+  const cloth = fallen(dayDress, stance, { waist, hem, skirt })
+  wear(kit, cloth, f, region, { tint: 1.08, fill: 0.16 })
+  // A band on the skirt, from one share of its length to another.
+  const down = threads(cloth, [4, 5])
+  const strip = (from, to, region, lift, o) => {
+    const band = lay([], down.length, 9, true)
+    for (let j = 0; j <= 9; j++)
+      for (const { at, far } of down) {
+        const [p, n] = at(mix(from, to, j / 9))
+        band.p.push(p.addScaledVector(n.setY(0).normalize(), lift(j / 9, far)))
+      }
+    emit(place(band, f), region, (u, v) => [u * 5, v], o)
+    return band
   }
-  for (let j = 0; j <= ny; j++) for (let i = 0; i < nx; i++) cloth.p.push(at3((tau * i) / nx, j / ny))
-  emit(place(cloth, f), region, (u, v) => [u * 6, v], { tint: 1.05, fill: 0.16 })
-  // The ribbon round the waist covers the join.
-  tube(Array.from({ length: 41 }, (_, i) => round(0.178, (tau * i) / 40, waist + 0.035, 0.73).applyMatrix4(f)), 0.012, edge, { finish: 'silk', sides: 8 }) // prettier-ignore
-  return { f, at3, bare }
+  // A ribbon round the waist covers the join.
+  strip(-0.012, 0.052, edge, () => 0.004, { tint: 1.1, fill: 0.15, finish: 'silk' })
+  return { f, strip }
 }
 {
   // Mauve: bare arms held off a gathered skirt, whose flounce is paler.
-  const { f, at3 } = second({
+  const { f, strip } = second({
     at: plate(2231, 1400, -0.68),
     yaw: -0.5,
     size: 0.905,
     region: 'mauve',
     edge: 'ribbon',
     hair: 'brown',
-    look: [0, 1.625, 0.045, 0.1, 0.06],
+    look: [0, 1.587, 0.045, 0.1, 0.06],
     waist: 0.965,
     hem: 0.42,
-    skirt: 0.285,
+    skirt: 1.8,
     feet: [[-0.07, 0.02, -0.16], [0.07, 0, 0.18]], // prettier-ignore
     arms: [
       [[-0.15, 1.355, -0.01], [-0.232, 1.1, 0.0], [-0.27, 0.88, 0.05], [-0.29, 0.72, 0.07]],
       [[0.15, 1.355, -0.01], [0.25, 1.1, 0.0], [0.33, 0.87, 0.045], [0.385, 0.71, 0.06]],
     ], // prettier-ignore
   })
-  for (const [v0, drop, out] of [
-    [0.8, 0.115, 0.008],
-    [0.97, 0.09, 0.004],
+  // Two gathered flounces, sewn on along their upper edge.
+  for (const [from, to] of [
+    [0.76, 0.93],
+    [0.94, 1.1],
   ]) {
-    const nx = 200,
-      flounce = lay([], nx, 9, true)
-    for (let j = 0; j <= 9; j++)
-      for (let i = 0; i < nx; i++) {
-        const v = j / 9,
-          a = (tau * i) / nx
-        const q = at3(a, v0, out + 0.026 * v + 0.012 * v * Math.sin(44 * a + 2 * Math.sin(5 * a)))
-        q.y -= drop * v * (1 + 0.05 * Math.sin(44 * a))
-        flounce.p.push(q)
-      }
-    emit(place(flounce, f), 'flounce', (u, v) => [u * 5, v], { tint: 1.12, fill: 0.2 })
-    tube(ring(flounce, 0), 0.003, 'flounce', { sides: 5 })
+    const flounce = strip(from, to, 'flounce', (v, far) => 0.004 + 0.012 * v + 0.007 * v ** 0.6 * Math.sin((far * tau) / 0.045 + 2 * Math.sin(far * 9)), { tint: 1.12, fill: 0.2 }) // prettier-ignore
+    tube(ring(flounce, 0), 0.0025, 'flounce', { sides: 5 })
   }
   // Ends of the ribbon at the left hip, under a bow.
   for (const [x, l, s] of [
     [0.1, 0.3, 1],
     [0.135, 0.24, 3],
   ]) {
-    const end = fall([[V(x, 1.0, 0.115), V(0.03, 0, -0.01), 0.002], [V(x + 0.012, 1 - l * 0.5, 0.165), V(0.042, 0, -0.01), 0.004], [V(x + 0.02, 1 - l, 0.205), V(0.05, 0.015, -0.01), 0.005]], { nx: 10, ny: 20, folds: 1.2, seed: s }) // prettier-ignore
+    const end = fall([[V(x, 0.965, 0.125), V(0.03, 0, -0.01), 0.002], [V(x + 0.012, 0.965 - l * 0.5, 0.165), V(0.042, 0, -0.01), 0.004], [V(x + 0.02, 0.965 - l, 0.2), V(0.05, 0.015, -0.01), 0.005]], { nx: 10, ny: 20, folds: 1.2, seed: s }) // prettier-ignore
     emit(place(end, f), 'ribbon', (u, v) => [u, v * 2], { tint: 1.1, fill: 0.15, finish: 'silk' })
   }
-  flower(on(f, 0.115, 1.0, 0.115, 0, 0.7), 0.045, 'ribbon', 'silk', 8)
+  flower(on(f, 0.115, 0.955, 0.125, 0, 0.7), 0.045, 'ribbon', 'silk', 8)
 }
 {
   // Grey: only its left side shows, dark hair and a dark band at the hem.
-  const { f, at3 } = second({
+  const { strip } = second({
     at: plate(2083, 1400, -0.92),
     yaw: -0.15,
     size: 0.9,
     region: 'grey',
     edge: 'band',
     hair: 'brown',
-    look: [0, 1.625, 0.045, 0.5, 0.08],
+    look: [0, 1.587, 0.045, 0.5, 0.08],
     waist: 0.9,
     hem: 0.37,
-    skirt: 0.25,
+    skirt: 1.6,
     feet: [[-0.07, 0, -0.16], [0.07, 0.02, 0.16]], // prettier-ignore
     arms: [
       [[-0.15, 1.355, -0.01], [-0.22, 1.1, 0.0], [-0.235, 0.88, 0.06], [-0.23, 0.72, 0.085]],
       [[0.15, 1.355, -0.01], [0.225, 1.1, 0.0], [0.25, 0.88, 0.055], [0.255, 0.72, 0.08]],
     ], // prettier-ignore
   })
-  const band = lay([], 168, 5, true)
-  for (let j = 0; j <= 5; j++) for (let i = 0; i < 168; i++) band.p.push(at3((tau * i) / 168, 0.86 + 0.028 * j, 0.004)) // prettier-ignore
-  emit(place(band, f), 'band', (u, v) => [u * 6, v], { tint: 1, fill: 0.12 })
+  strip(0.86, 1, 'band', () => 0.003, { tint: 1, fill: 0.12 })
 }
 
 // ---- Beside them ------------------------------------------------------------------------

@@ -289,8 +289,8 @@ const avenue = {
   east: [
     [319.3, 333],
     [337, 351],
-    [354.9, 361.7],
-    [365.8, 386.8],
+    [354.1, 361.6],
+    [365.5, 386.4],
     [397.5, 417.3],
     [423.4, 430.3],
     [433, 440.7],
@@ -319,6 +319,24 @@ const laurel: [number, number][] = [
   [0.05, 3.62],
   [0, 3.84],
 ]
+// The two before Roubaix, from A46200: x, z, height and width against the first. A45582 shows
+// the two beds north of them whole and without any.
+const besideRoubaix: [number, number][] = [
+  [0.58, 0.05],
+  [0.63, 0.4],
+  [0.5, 0.95],
+  [0.4, 1.43],
+  [0.34, 1.9],
+  [0.3, 2.32],
+  [0.24, 2.85],
+  [0.2, 3.3],
+  [0.11, 3.5],
+  [0, 3.58],
+]
+const eastLaurels = [
+  [11.8, 367.1, 1, 1],
+  [11.3, 355.9, 0.92, 1.12],
+] as const
 export function avenueBeds(kerbs: { west: number; east: number }) {
   shorn(kerbs.west - 1.9, 0.08, 358.64, laurel, 0.35, true)
   for (const [side, beds] of Object.entries(avenue))
@@ -334,11 +352,18 @@ export function avenueBeds(kerbs: { west: number; east: number }) {
           kerbBorder(0, long, { yews, thick: z0 < 388, pale: z1 < 365 }),
         )
       } else {
-        const yews =
-          // None in the first two, which A45582 shows whole.
-          z0 > 352 && z1 < 365
-            ? [1.2, long - 1.2].map((z): [number, number, number] => [z, 2.9 + 0.12 * Math.sin(z), 0.44])
-            : []
+        const own = eastLaurels.filter(([, z]) => z > z0 && z < z1)
+        for (const [x, z, tall, broad] of own)
+          shorn(
+            x,
+            0.08,
+            z,
+            besideRoubaix.map(([a, h]) => [a * broad, h * tall]),
+            0.35,
+            true,
+          )
+        // Nothing grows in the bed where they stand, however far back.
+        const yews = own.map(([, z, , broad]): [number, number, number] => [z1 - z, 0, 0.55 * broad])
         group(kerbs.east, 0.1, z1, 180, () => kerbBorder(0, long, { yews }))
       }
     }
@@ -758,7 +783,7 @@ export function roseClump(
   const r = dice(seed, z)
   // No two clumps are alike: some full, some thin enough to see through, some
   // with a gap where plants failed and only their sticks stand.
-  const chance = 0.88 + 0.28 * r(),
+  const chance = 1.04 + 0.26 * r(),
     vigour = strong ?? chance,
     across = strong ? 7 : 5 + Math.floor(3 * r()),
     gap = !strong && r() < 0.5 ? 1.2 * (r() - 0.5) : 9
@@ -769,7 +794,7 @@ export function roseClump(
   const plants = Array.from({ length: across * rows }, (_, i) => {
       const u = ((i % across) + 0.5 + 0.7 * (r() - 0.5)) / across - 0.5,
         v = (Math.floor(i / across) + 0.5 + 0.6 * (r() - 0.5)) / rows - 0.5
-      const weak = r() < 0.12 || Math.abs(u - gap) < 0.16
+      const weak = r() < 0.07 || Math.abs(u - gap) < 0.16
       const tall = weak ? 0.5 + 0.2 * r() : 0.86 + 0.4 * r()
       return {
         x: u * 1.14 * long,

@@ -410,7 +410,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 1.5 · 
 6. Pylons are clean and razor-edged, without stains or chips, and the brick of the hall is too pale and stripy
 7. A flag hangs on the mast in the photograph, ours has strings of bunting; the notice board has dashes instead of writing
 
-**Next:** The feathery tree is a dense dome. In the photograph its crown is open, and one can see the gate through it.
+**Next:** The feathery tree has a rounder top than in the photograph, where single sprays stand up beside the chariot.
 
 ## A47919S
 
@@ -548,7 +548,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 | Trees and spire behind | fail | fail | Thin separate trees where a dark mass stands |
 | Paving | fail | fail | A stone block in the corner, one even tone |
 
-**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours splits into brown strips.
+**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours is greyer now, but its shade is still too dark.
 
 ## A45534
 
@@ -620,7 +620,7 @@ layout 3.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · 
 | 02 brick front windows and names | fail | fail | grey plaster |
 | 03 door steps and chairs | fail | fail | hidden door |
 
-**Next:** The curved front is smooth, grey plaster. The photograph has pale brick across nearly all of it.
+**Next:** The door shows as a black sliver. In the photograph the tall, arched door faces us.
 
 ## A45523S
 
@@ -771,7 +771,7 @@ layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty
 | Sign tower | fail | fail | broken parasol |
 | Building behind the trees | fail | fail | plain wall |
 
-**Next:** The ornate white building that closes the path, with its oval cartouche, is missing.
+**Next:** The white building that closes the path is the garden end of the Palais d'Antin, with its oval shield. It is built from the plates of 1900 but has not been judged in this view.
 
 ## CNAM-II-65
 
@@ -828,7 +828,7 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 | Path, lawn and bushes | fail | fail | shrub missing, folded polygon beds |
 | Window box and flowers | fail | fail | leaves like confetti |
 
-**Next:** The huge shrub of the left foreground is missing, and a hanging tree hides part of the front instead.
+**Next:** The shrub of the left foreground had larger, rounder leaves.
 
 ## A46338S
 
@@ -860,7 +860,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 04 avenue between the gates | fail | fail | toy houses |
 | 05 road paving | fail | fail | flat dashes |
 
-**Next:** The friezes are pale. In the photograph the figures stand out against dark hollows and can be read from across the road.
+**Next:** The setts are pale and warm, brighter than the gate. In the photograph they are grey, and darker than it.
 
 ## A45405
 
@@ -894,7 +894,7 @@ layout 2 · shape 2.5 · art 2.5 · materials 3.5 · planting 2 · light 2.5 · 
 | 06 benches, beds and vases | fail | fail | second bench missing, grey paving |
 | 07 bare render | fail | fail | blurred tint without relief |
 
-**Next:** The porch is a flat brown blank with stepped shadows.
+**Next:** The ground is blue-grey paving, instead of pale gravel.
 
 ## A45444S
 
@@ -1081,7 +1081,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3.5 · light 3 · be
 | 04 blue rails | fail | fail | no grass, black blotches |
 | 05 balcony | fail | fail | sticks and squares |
 
-**Next:** The creeper on the balcony is a hedge of straight sticks.
+**Next:** The hall lacks a plaque of calligraphy and one panel of tiles.
 
 ## A47117S
 
@@ -1141,7 +1141,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 04 belt, window and canopy | fail | fail | zigzag folds |
 | 05 poplar before the wing | fail | fail | short dense tree |
 
-**Next:** That bench crosses the lower part of the jar in this view.
+**Next:** Two tall, airy trees should screen the wing at the right. Ours is one short, dense tree.
 
 ## A48006S
 
@@ -1516,7 +1516,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 03 bay trees and hedge | fail | fail | balls of confetti |
 | 04 tower and gallery | fail | fail | dark stepped screens |
 
-**Next:** The leaded windows are loose wires over black. The photograph has whole pictures in closed cells.
+**Next:** The leaded glass reflects a pale sky in the photograph. Ours is darker.
 
 ## A46139S
 
@@ -1578,7 +1578,7 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 | 03 bracket | fail | fail | overhanging bars |
 | 04 mat and step | fail | fail | basketweave for cord |
 
-**Next:** The door is a flat picture without relief, with marks of the old photograph on it.
+**Next:** The bronze is less mottled than in the photograph.
 
 ## A47920
 

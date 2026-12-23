@@ -9,17 +9,31 @@
 3. **Name the real objects.** Straighten each flat thing and compare it with museum and library collections. The white “card” in the Simultané window was Sonia Delaunay's own 1925 album.
 4. **Read all photographs of a shop together.** Two views showed the same cloths in opposite order, which proved that the shop was open from front to back.
 5. **Recover patterns by stacking repeats.** `repeats.py` averages every copy of a motif. Then redraw the clean motif as sharp shapes at the cloth's real size.
-6. **Drape cloth, do not model it.** `cloth.mjs` cuts the piece flat, pins it where the photograph shows it held and lets it fall.
+6. **Drape cloth, do not model it.** Use `drape.mjs`: `fall` takes panels cut flat, their seams, the stuff, the solids beneath and what holds them, and returns the garment at rest. Worked examples are `skirt` and `gown` in `dumas.mjs`, and `day_dress.mjs` on a figure.
+   - Read the hollows off the plate and give them as `push`. It works only while the cloth falls.
+   - Print from the flat pattern (`skin` keeps it), never from the finished shape.
+   - Take the shade inside folds from `openness`. Give open edges a turned hem (`turned` in `gown`).
+   - Cloth on the floor needs its hem held or tied under, or it spreads flat. Cut long pieces 3 to 4 per cent short, because they give under their weight.
+   - Start a garment clear of the arms, its side seams in the hollow of a fold and each fold at least six cells wide. Check `tangles`; if many points are caught away from a gather, change the start.
+   - Cloth stretched over a shape that bends two ways, such as knees or a couch, needs its pattern from `flatten`. Rows and columns measured alone leave hard creases across the slant. Example: `siegel_skirt.mjs`.
+   - `tailor.mjs` holds what every garment shares: `cut` a shape in space into a flat pattern, `finish` it with its edges, its outer side turned to the street and only as many faces as show (`thin.mjs`). A coat, a cape or a dress is then about 60 lines: `max_cape.mjs`, `batik_dress.mjs`. Fell the inner garment first and give its girth to the outer one as a solid.
+   - `coat.mjs` has a coat body, a wide sleeve round any line of an arm, open or drawn in at the wrist, and a standing collar. Give it the girth and lengths read from the plate, and the feet, or a stride pokes through the hem. Fur goes on as `shells` over the fallen hide.
+   - An awning is cloth too: `awnings.mjs` hangs the canvas between roller and bar. Threads give about 2 parts in 100 under their weight, so cut a tight one short.
+   - A full skirt is a tube, also where nobody sees its back. The hidden half is what makes the front sag and fold as in the plate.
+   - To hang a curtain, start it half open and let `hold` draw it shut (`curtains.mjs`).
+   - `thin` keeps a few thousand faces with the normals and shade of the fine cloth.
+   - `cloth.mjs` is the older, coarser solver.
+   - A printed flower or figure too small to trace: read its kind, place and size off the plate, then draw it properly in numbered inks (`dumas_roses.py`). Traced blots look like camouflage.
 7. **Keep the mess.** Copy the crowded, uneven arrangement in the photograph. Do not tidy it.
 8. **Say what is known.** List each object as surviving, documented, partly documented or inferred.
 
 9. **Fur** is six thin shells over the draped garment, each with fewer hairs than the last (`shells` in `weil.mjs`). Garments under it come from the cloth solver.
-10. **Small mannequins** are soft solids melted into one skin (`figure.mjs`). This is good enough at 3 m. Faces are still simple.
+10. **Small mannequins** are soft solids melted into one skin (`figure.mjs`). This is good enough at 3 m.
 11. **Carved shop panels** are traced part by part over the straightened photograph, each part with its own dome and a cut around it (`weil_carving.py`). Relief from brightness alone came out lumpy.
 12. **Pots and vessels** (`enamel.mjs`). Read the width at six or seven heights through the fitted camera and turn that outline. Press it to flat sides where the plate shows facets. Paint each pattern on its own unrolled strip, with the middle facing the photographer.
 13. **A flat front** straightens into a picture in metres. Read every bar, joint and letter from it.
 
-14. **Large mannequins** (`mannequin.mjs`: `head`, `legs`, `hand`, `yoke`). Legs, shoes and hands are soft solids, the coat comes from the cloth solver, the face is painted on a fitted oval. Aim each hand along the forearm or it floats off the wrist. Where one garment covers another, sink the lower one by 14 mm.
+14. **Large mannequins** (`mannequin.mjs`: `head`, `legs`, `hand`, `yoke`). Legs, shoes and hands are soft solids, the coat comes from the cloth solver, the head is a really carved one (step 20). Aim each hand along the forearm or it floats off the wrist. Where one garment covers another, sink the lower one by 14 mm.
 15. **White fur** is a smooth solid with fine noise in its picture. Shells of strands look like torn paper in white.
 16. **Wrought iron and cut letters** are traced once from the straightened photograph (`batik_iron.py`) and cut as metal with a hammered, rounded edge (`wrought.mjs`). Set beads, buds and ties on top as separate solids.
 17. **Flat cut figures** come from their outline. Read it off the largest scan with a grid laid over it, one light blur first, and give the outline thickness and soft edges (`sawn` in `herbst.mjs`). Round limbs joined end to end looked like wax. Stripes on cloth go the same way: polygons with sharp corners, never a threshold of the plate, which melts them.
@@ -27,7 +41,9 @@
 
 19. **Wrought iron** (`kiss.mjs`). Trace the middle line and the width of every rod on the photograph, then sweep a three-sided ridge along it. Straight bars, ribs, scrolls and leaves come from rules measured on the plate. Metal behind glass looks like stone until it has three things: overlapping hammer marks in the print, a sharp lamp baked by the way each face turns (`relief` in `parts.mjs`), and a cloth clearly darker than the bars.
 
-Faces and shoes still give a mannequin away within 2 m.
+20. **A mannequin's face** copies a mannequin of 1925, not a living woman and not a marble. Siégel's and Imans's figures were openly made things: one even matt tone, simplified planes, a narrow nose, narrow dark eyes, thin brows, a small dark mouth. Ellipsoids with painted eyes looked frightening at every size. `head` in `mannequin.mjs` has four such faces on the skull of an open scan ([how they are made](../tools/storefront/heads/README.md)). Shape them in `face_shape.py` and paint thinly (`face.py`). Blush, lashes, wet eyes and a carved marble face all looked eerie. Slits that are too thin look shut or dead through glass. For a bare neck use `bust`, which makes head, neck and chest one surface. Any line under the chin looks like a severed head. Hair needs a parting, crests of finger waves, a shine and fine strands that follow the comb, or it looks like a bathing cap. Put a bare-armed dress on a whole `body()` with `worn.mjs`.
+
+Shoes still give a mannequin away within 2 m.
 
 ## Test pieces
 

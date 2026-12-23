@@ -19,3 +19,52 @@ export const nancy = {
   drum: { r: 5.35, head: 10.63 },
   wing: { front: 8.566, end: 25.32, cut: 1.69, head: 4.705, attic: 5.94, inset: 1.95 },
 } as const
+// The carved field inside the frame of the frieze, and where its casts stand in the world.
+// A portal's two casts stand back to back, 13 cm behind the face of the frame, and are open
+// where A47973 shows daylight. tools/nancy_frieze.py makes them, tools/nancy_pylons.py the slabs.
+const { frieze, front, columns } = nancy
+export const carved = {
+  half: 4.62,
+  foot: frieze.foot + 0.121,
+  head: frieze.foot + 0.121 + 1.473,
+  wall: 0.13,
+}
+const portal = front - frieze.back,
+  ring = front - columns.back
+// The carved slabs on the pylons stand on the wall, 14 cm proud of it, down to the geraniums.
+const slab = { at: 6.82, foot: 0.9 }
+type Cast = { cast: string; x: number; y: number; z: number; facing: number; mirrored?: boolean }
+export const nancyCasts: Cast[] = [-1, 1].flatMap((s) => [
+  {
+    cast: 'nancy-workers',
+    x: nancy.x + s * (portal - carved.wall),
+    y: carved.foot,
+    z: nancy.z,
+    facing: s * 90,
+  },
+  {
+    cast: 'nancy-workers',
+    x: nancy.x + s * (portal - carved.wall),
+    y: carved.foot,
+    z: nancy.z,
+    facing: -s * 90,
+    mirrored: true,
+  },
+  {
+    cast: 'nancy-mill',
+    x: nancy.x,
+    y: carved.foot,
+    z: nancy.z + s * (ring - 0.075),
+    facing: s > 0 ? 180 : 0,
+  },
+])
+// Seen from outside, the right one has its rosette above, the left one below (CNAM-II-57).
+export const nancyPylons: Cast[] = [-1, 1].flatMap((s) =>
+  (['right', 'left'] as const).map((hand) => ({
+    cast: `nancy-pylon-${hand}`,
+    x: nancy.x + s * (front - 0.005),
+    y: slab.foot,
+    z: nancy.z - s * (hand === 'right' ? slab.at : -slab.at),
+    facing: s * 90,
+  })),
+)

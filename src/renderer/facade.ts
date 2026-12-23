@@ -2,6 +2,7 @@ import * as T from 'three'
 import { file } from '../files.ts'
 import { finishes, steps } from '../finishes.ts'
 import { loadScans, scanGLSL } from './scans.ts'
+import { arrive } from '../arrive.ts'
 
 // Building surfaces for every part placed by the kit. One program covers
 // plaster, stone, timber, zinc, slate, paint, gilding and glazing, so adding
@@ -10,7 +11,7 @@ const size = 1024
 const layers = 5
 
 async function strip(name: string) {
-  const response = await fetch(file('./bridge/' + name + '.webp'))
+  const response = await arrive(file('./bridge/' + name + '.webp'))
   if (!response.ok) throw Error('Cannot load ' + name)
   return createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
@@ -621,8 +622,10 @@ if(kind!=PLAIN){
       // line where the wall stands on the paving. Boats and the low quay lie below it.
       float over=world.y-clichyFloor(world.xz),up=max(0.,over),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
-      // Boats and quays below the street take none.
-      diffuseColor.rgb*=1.-step(-.3,over)*upright*(.24*splash+.55*exp(-up*45.))*vec3(.82,1.,1.2);
+      // Boats, quays and the sides of basins, below the street, take none. Nor does a block
+      // that goes on down into a basin.
+      float sunk=box?step(world.y-spot.y-reach.y,-.15):0.;
+      diffuseColor.rgb*=1.-(1.-sunk)*smoothstep(-.05,-.02,over)*upright*(.24*splash+.55*exp(-up*45.))*vec3(.82,1.,1.2);
     }
     if(axis!=1&&box&&skin==STONE&&reach.y-spot.y<3.5){
       float drop=reach.y-spot.y;

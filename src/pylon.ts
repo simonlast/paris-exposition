@@ -9,7 +9,7 @@ import { siteOf } from './renderer/site.ts'
 // Four-cap frame in research/bridge-survey/axes. The IGN points constrain
 // the footprint, shaft envelope, projecting bed and steps under the figures.
 // Approximate the in-between profiles from A73764X, Rol 753 and the modern
-// SW oblique in research/renommee.md. The trophies remain relief studies.
+// SW oblique in research/renommee.md.
 type Section = [y: number, radius: number, shade?: number]
 type Point = [x: number, y: number, z: number, shade: number]
 const { sin, cos, PI } = Math
@@ -22,6 +22,9 @@ class Pier {
   colors: number[] = []
   texels: number[] = []
   triangles: number[] = []
+  soot: number[] = []
+  // How far the part being laid is out of the rain, from 0 to 1.
+  dry = 0
   bearing = 0
   near = true
   patch(n: number, m: number, at: (i: number, j: number) => Point) {
@@ -33,6 +36,7 @@ class Pier {
         const p = this.positions.length / 3
         this.positions.push(x * c + z * s, y, z * c - x * s)
         this.colors.push(v, 0.98 * v, 0.94 * v)
+        this.soot.push(this.dry)
         this.texels.push(0.56 * x + 0.37 * z, 0.55 * y - 0.16 * z)
         if (i && j) this.triangles.push(p - n - 2, p - n - 1, p, p - n - 2, p, p - 1)
       }
@@ -60,11 +64,12 @@ class Pier {
       ? profile
       : profile.filter(
           ([y], i) =>
-            i === 0 || i === profile.length - 1 || (y < 5.7 || y > 14.6 ? i % 4 === 1 : i % 18 === 1),
+            i === 0 || i === profile.length - 1 || (y < 5.7 || y > 14.6 ? i % 4 === 1 : i % 27 === 1),
         )
     // The back quarter is inside the square shaft all the way from
     // the plinth to the capital, including both circumferential seams.
-    const buried = this.near ? 3 : 1
+    // Its edges go well into the wall. A centimetre let light through in dashes.
+    const buried = this.near ? 2 : 1
     this.patch(steps - 2 * buried, rings.length - 1, (i, j) => {
       const [y, r, v = 1] = rings[j],
         a = ((2 * (i + buried)) / steps + 0.75) * PI
@@ -282,6 +287,7 @@ class Pier {
     g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
     g.setAttribute('uv', new T.Float32BufferAttribute(this.texels, 2))
     g.setAttribute('color', new T.Float32BufferAttribute(this.colors, 3))
+    g.setAttribute('soot', new T.Float32BufferAttribute(this.soot, 1))
     g.setIndex(this.triangles)
     setSmoothNormals(g)
     return g
@@ -295,7 +301,11 @@ function courses(y0: number, y1: number, r: number, top: number, n: number): Sec
   for (let j = 0; j < n; j++) {
     const y = y0 + ((y1 - y0) * j) / n,
       a = r + ((top - r) * j) / n
-    out.push([y, a - 0.006, 0.81], [y + 0.009, a, 0.98 + 0.05 * sin(4.2 * j)])
+    // Each course keeps one tone to its upper edge. Without that point it faded into
+    // the dark of the next joint, and every column was striped.
+    const tone = 0.96 + 0.045 * sin(4.2 * j) + 0.03 * sin(11.3 * j + y0)
+    const next = y0 + ((y1 - y0) * (j + 1)) / n
+    out.push([y, a - 0.006, 0.86], [y + 0.007, a, tone], [next - 0.007, a, tone])
   }
   out.push([y1, top])
   return out
@@ -342,7 +352,9 @@ function pedestal(s: Pier, seat: number) {
     [5.05, 2.12],
     [5.09, 0.01],
   ])
+  s.dry = 1
   s.square([...courses(5.04, 15.12, 1.36, 1.36, 21), [15.31, 1.37]])
+  s.dry = 0
   s.square([
     [15.27, 0.01, 0.55],
     [15.29, 1.94, 0.61],
@@ -479,125 +491,19 @@ function face(s: Pier) {
   s.entablature()
   s.capital(-1)
   s.capital(1)
-  if (!s.near) {
-    // Keep the raised capitals and hanging relief visible across the river.
-    for (const side of [-1, 1]) {
-      s.bead(
-        [
-          [0.22 * side, 14.2, 0.62],
-          [0.424 * side, 13.583],
-          [0.335 * side, 12.89],
-          [0.135 * side, 12.34, 0.54],
-        ],
-        1.342,
-        0.188,
-        5,
-      )
-      s.bead(
-        [
-          [0.45 * side, 11.946, 0.65],
-          [0.37 * side, 11.44],
-          [0.1 * side, 11.104, 0.29],
-        ],
-        1.341,
-        0.185,
-        5,
-      )
-    }
-    return
-  }
-  for (const side of [-1, 1]) {
-    // Paired curls and tapering leaves are visible beside the high relief;
-    // the individual subjects differ and remain unmodelled.
-    const mirror = (a: Section[]) => a.map(([x, y, k]) => [x * side, y, k] as Section)
-    s.bead(
-      mirror([
-        [0.108, 14.232, 0.15],
-        [0.36, 14.026],
-        [0.478, 13.749],
-        [0.407, 13.65],
-        [0.343, 13.73, 0.19],
-      ]),
-      1.355,
-      0.096,
-    )
-    s.bead(
-      mirror([
-        [0.41, 13.597],
-        [0.496, 13.319],
-        [0.452, 13.01],
-        [0.375, 12.801],
-        [0.292, 12.559],
-        [0.173, 12.459],
-        [0.069, 12.227, 0.35],
-      ]),
-      1.354,
-      0.107,
-    )
-    for (let i = 0; i < 5; i++) {
-      const h = 12.63 + 0.238 * i
-      s.bead(
-        mirror([
-          [0.19, h - 0.148, 0.16],
-          [0.383, h, 0.78],
-          [0.538, h + 0.073],
-          [0.687, h + 0.31, 0.024],
-        ]),
-        1.397,
-        0.084,
-      )
-    }
-    s.bead(
-      mirror([
-        [0.49, 12.003, 0.09],
-        [0.564, 11.766],
-        [0.415, 11.436],
-        [0.306, 11.244],
-        [0.151, 11.13],
-        [0.055, 11.011, 0.32],
-      ]),
-      1.356,
-      0.144,
-    )
-    // Projecting lower scrolls. Keep the middle field clear until the
-    // different shield and figure groups can be studied independently.
-    s.bead(
-      mirror([
-        [0.554, 3.171, 0.29],
-        [0.639, 3.286],
-        [0.549, 3.399],
-        [0.402, 3.337],
-        [0.41, 2.996],
-        [0.356, 2.733],
-        [0.258, 2.507],
-        [0.126, 2.392],
-        [0.045, 2.223, 0.057],
-      ]),
-      2.141,
-      0.105,
-    )
-    s.bead(
-      mirror([
-        [0.356, 3.006, 0.4],
-        [0.605, 2.815],
-        [0.553, 2.502],
-        [0.407, 2.359],
-        [0.259, 2.114, 0.078],
-      ]),
-      2.139,
-      0.089,
-    )
-  }
+  // The carved trophies between the columns and on the pedestal are casts
+  // (`pylonTrophies` in sculptureSites.ts).
+  if (!s.near) return
   // Repeating running-wave frieze visible just below the drip in 753.
   for (let i = -7; i <= 7; i++) {
     const path: Section[] = []
-    for (let j = 0; j <= 9; j++) {
-      const t = j / 9,
+    for (let j = 0; j <= 12; j++) {
+      const t = j / 12,
         a = PI * (1.2 + 2.1 * t),
         r = 0.137 - 0.112 * t
       path.push([i * 0.285 + r * cos(a), 3.8 + r * sin(a), 1 - 0.44 * t])
     }
-    s.bead(path, 2.195, 0.029)
+    s.bead(path, 2.195, 0.029, 4)
   }
 }
 
@@ -608,7 +514,9 @@ function casting(near: boolean, seat: number) {
   for (let i = 0; i < 4; i++) {
     s.bearing = (i * PI) / 2
     corner(s)
+    s.dry = 0.5
     face(s)
+    s.dry = 0
   }
   return s.geometry()
 }
@@ -625,13 +533,13 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
     // Pick out the gilded plinth in the same casting as the stone. Keep
     // this transition on the raised bed, below the separately fitted group.
     shader.vertexShader =
-      'varying float pierHeight; varying vec3 pierSite;\n' +
+      'attribute float soot; varying float vSoot; varying float pierHeight; varying vec3 pierSite;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        `#include <begin_vertex>${siteOf('pierSite')}pierHeight = position.y;`,
+        `#include <begin_vertex>${siteOf('pierSite')}pierHeight = position.y; vSoot = soot;`,
       )
     shader.fragmentShader =
-      'varying float pierHeight; varying vec3 pierSite;\n' +
+      'varying float vSoot; varying float pierHeight; varying vec3 pierSite;\n' +
       agedMetal +
       shader.fragmentShader
         .replace(
@@ -642,6 +550,15 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
         float stone=texture2D(map,vMapUv).g;
         float wash=texture2D(map,vMapUv*vec2(.43,.16)).g;
         diffuseColor.rgb*=clamp(.35+.39*pore+.33*stone+.38*wash,.38,1.04);
+        // Twenty-five years of coal smoke. Rain keeps the columns and the upper
+        // faces pale. Soot stays where it never reaches: under the coping, round
+        // the capitals and on the wall between the columns (A45499S).
+        vec3 pierOut=normalize(vNormal)*mat3(viewMatrix);
+        float smoke=.55*wash+.45*texture2D(map,vMapUv*.11+.37).g;
+        float ledge=smoothstep(14.2,14.9,pierHeight+1.6*(smoke-.5))*(1.-smoothstep(17.40,17.47,pierHeight));
+        float dry=vSoot*smoothstep(4.9,8.5,pierHeight+3.*(smoke-.5));
+        float soot=max(ledge,.72*dry)*(1.-smoothstep(.35,.8,pierOut.y))*(.72+.5*smoke);
+        diffuseColor.rgb*=1.-min(.80,.82*soot)*vec3(.97,1.,1.02);
       #endif
     `,
         )

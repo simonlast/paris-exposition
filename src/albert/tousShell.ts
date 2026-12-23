@@ -16,12 +16,12 @@ import {
   wall,
 } from './tousPlan.ts'
 
-export const ochre = 0xbda98a
-export const concrete = 0xb8a88c
+export const ochre = 0xa89d8b
+export const concrete = 0xaea596
 // The undersides of the roofs, which every plate shows in deep shade.
 const soffit = 0x4b443b
 export const cement = 0xa8a396
-export const timber = 0x3d5378
+export const timber = 0x3d485e
 // Every opening of the plates shows dark walls behind it. Their exact colour is inferred.
 export const inside = 0x4d3f31
 const degrees = 180 / Math.PI

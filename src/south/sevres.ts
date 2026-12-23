@@ -128,8 +128,10 @@ function urn() {
       0xc2baab,
     ),
     ...[2.215, 2.33].map((y) => beads(1.13, y, 0.014, 180)),
+    // It overhangs the block below, so it needs an underside too.
     vase(
       [
+        [0.9, 2.12],
         [1.13, 2.12],
         [1.13, 2.13],
         [1.1, 2.13],
@@ -195,10 +197,10 @@ function urn() {
       130,
       (a, y) =>
         1.372 +
-        0.0075 * flowers(a * 1.4, y) * ease(3.53, 3.56, y) * ease(5.08, 5.05, y) -
+        0.0045 * flowers(a * 1.4, y) * ease(3.53, 3.56, y) * ease(5.08, 5.05, y) -
         joint(a, tiles),
       // Dust lies in the hollows, which is what the plate records.
-      (a, y) => 0.06 * (1 - Math.min(1, flowers(a * 1.4, y))),
+      (a, y) => 0.04 * (1 - Math.min(1, flowers(a * 1.4, y))),
       756,
     ),
   )
@@ -239,7 +241,7 @@ function urn() {
           [r0 + 0.012, y0],
         ],
         60,
-        0xd9d3c6,
+        0xd6d3ce,
       ),
     )
   parts.push(
@@ -400,7 +402,7 @@ function plinth() {
         ).rotateY((a * Math.PI) / 2),
       )
     }
-    parts.push(slab(0, y + h - 0.02, 0, w, 0.02, d, 0xe4dfd2))
+    parts.push(slab(0, y + h - 0.02, 0, w, 0.02, d, 0xe1dfd9))
   }
   block(2 * garden.plinth, 2 * garden.foot, 0, 1.68, 3)
   block(2.0, 1.95, 1.68, 0.45, 12)
@@ -411,7 +413,7 @@ function plinth() {
 
 function court() {
   const { pitch, floor } = garden
-  const pave = 0xe7e0d2
+  const pave = 0xe3e0da
   for (const { x, z, s } of urns)
     group(x, 0, z, s > 0 ? 0 : 180, () => {
       relief('sevres-urn', urn, 0, 0, 0, 1, 1, 1, 0xffffff, (Math.round(x) * 47) % 360)
@@ -435,7 +437,7 @@ function court() {
           pitch - 2 * garden.plinth,
           floor - 0.13 * k,
           run,
-          k % 2 ? 0xeee8dc : pave,
+          k % 2 ? 0xebe8e3 : pave,
         )
       }
 }

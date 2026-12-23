@@ -124,7 +124,16 @@ export function fuse(...parts: T.BufferGeometry[]) {
 // Box given like kit.box: x and z centred, y at the base.
 // A slab whose edges are rounded by r, as plaster and cast cement have them. The
 // normals turn over the rounding, so the edges catch the light. 44 triangles.
-export function softSlab(x: number, y: number, z: number, w: number, h: number, d: number, paint: Paint, r = 0.008) {
+export function softSlab(
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  paint: Paint,
+  r = 0.008,
+) {
   const half = [w / 2, h / 2, d / 2],
     at: number[] = [],
     out: number[] = []
@@ -154,18 +163,42 @@ export function softSlab(x: number, y: number, z: number, w: number, h: number, 
       return s
     }
     for (const i of signs) {
-      face([[corner(i, -1, -1), a], [corner(i, 1, -1), a], [corner(i, 1, 1), a], [corner(i, -1, 1), a]])
+      face([
+        [corner(i, -1, -1), a],
+        [corner(i, 1, -1), a],
+        [corner(i, 1, 1), a],
+        [corner(i, -1, 1), a],
+      ])
       // The edge along a, between faces b and c.
       for (const j of signs)
-        face([[corner(-1, i, j), b], [corner(1, i, j), b], [corner(1, i, j), c], [corner(-1, i, j), c]])
+        face([
+          [corner(-1, i, j), b],
+          [corner(1, i, j), b],
+          [corner(1, i, j), c],
+          [corner(-1, i, j), c],
+        ])
     }
   }
   for (const i of signs)
-    for (const j of signs) for (const k of signs) face([0, 1, 2].map((a) => [[i, j, k], a] as [number[], number]))
+    for (const j of signs)
+      for (const k of signs) face([0, 1, 2].map((a) => [[i, j, k], a] as [number[], number]))
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
   g.setAttribute('normal', new T.Float32BufferAttribute(out, 3))
   return painted(g.translate(x, y + h / 2, z), paint)
+}
+// A block cut to an outline, like ExtrudeGeometry, with its arrises taken off by r so
+// that they catch the light. Its outside is exactly the outline and the depth.
+export function hewn(shape: T.Shape | T.Shape[], depth: number, r = 0.01, curveSegments = 12) {
+  return new T.ExtrudeGeometry(shape, {
+    depth: depth - 2 * r,
+    curveSegments,
+    bevelEnabled: true,
+    bevelThickness: r,
+    bevelSize: r,
+    bevelOffset: -r,
+    bevelSegments: 1,
+  }).translate(0, 0, r)
 }
 export function slab(x: number, y: number, z: number, w: number, h: number, d: number, paint: Paint) {
   return painted(new T.BoxGeometry(w, h, d).translate(x, y + h / 2, z), paint)

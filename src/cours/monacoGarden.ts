@@ -1,6 +1,6 @@
 import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from './form.ts'
-import { basin, flank, lamp } from './monacoPlan.ts'
+import { basin, flank, lamp, roofLight } from './monacoPlan.ts'
 
 // The garden side of Monaco, solved from A46149 in the frame of the pavilion:
 // x runs right across the front, y = 0 is the ground and z = 0 the front wall.
@@ -32,9 +32,6 @@ export function sideWall(f: Form, s: number) {
     f.use('plaster', pale)
     for (let i = 0; i < 4; i++)
       run((i - 1.5) * pitch - pier / 2, (i - 1.5) * pitch + pier / 2, sill, head)
-    // Behind the glass, a dark room seen through long curtains.
-    f.use('plaster', 0x4a4335)
-    run(-wide, wide, sill, head, -0.56, 0.06)
     for (let i = 0; i < 3; i++) {
       const x = (i - 1) * pitch,
         w = pitch - pier
@@ -62,7 +59,6 @@ export function sideWall(f: Form, s: number) {
         [x + iw / 2, y1, z - 0.03],
         [x - iw / 2, y1, z - 0.03],
       )
-      curtain(f, x, z - 0.13, iw + 0.1, y0 - 0.05, y1 + 0.02, i)
     }
     // Fillets run from the ground to the eave.
     f.use('plaster', pale)
@@ -76,8 +72,25 @@ export function sideWall(f: Form, s: number) {
     line(-0.2, 0.06, 0.055)
   })
 }
-// Straight hanging folds, deeper at the foot. They hide the room behind.
-function curtain(f: Form, x: number, z: number, w: number, y0: number, y1: number, i: number) {
+// The curtains of those windows, for monaco.ts.
+export function sideCurtains(f: Form, s: number) {
+  const { middle, pitch, pier, sill, head, depth } = windows
+  f.at(s * flank.face, 0, middle, s < 0 ? 90 : -90, () => {
+    for (let i = 0; i < 3; i++)
+      curtain(f, (i - 1) * pitch, -depth - 0.13, pitch - pier - 0.07, sill + 0.08, head - 0.065, i)
+  })
+}
+// Straight hanging folds, deeper at the foot.
+export function curtain(
+  f: Form,
+  x: number,
+  z: number,
+  w: number,
+  y0: number,
+  y1: number,
+  i: number,
+  tone = 0xc3b98d,
+) {
   const n = 64
   const fold = (k: number, t: number): [number, number] => {
     const u = k / n
@@ -92,9 +105,13 @@ function curtain(f: Form, x: number, z: number, w: number, y0: number, y1: numbe
       const slope = (p: [number, number], q: [number, number]) =>
         new Vector3(p[1] - q[1], 0, q[0] - p[0]).normalize()
       const [m, o] = [slope(a, b), slope(d, c)]
-      f.use('plaster', 0xc3b98d, 0.94 + 0.06 * Math.sin(k * 1.7))
+      f.use('plaster', tone, 0.94 + 0.06 * Math.sin(k * 1.7))
       f.tri([a[0], ya, a[1]], [b[0], ya, b[1]], [c[0], yb, c[1]], [m, m, o])
       f.tri([a[0], ya, a[1]], [c[0], yb, c[1]], [d[0], yb, d[1]], [m, o, o])
+      // And its other side, towards the room.
+      const [k0, k1] = [m.clone().negate(), o.clone().negate()]
+      f.tri([a[0], ya, a[1]], [c[0], yb, c[1]], [b[0], ya, b[1]], [k0, k1, k0])
+      f.tri([a[0], ya, a[1]], [d[0], yb, d[1]], [c[0], yb, c[1]], [k0, k1, k1])
     }
 }
 
@@ -102,18 +119,26 @@ function curtain(f: Form, x: number, z: number, w: number, y0: number, y1: numbe
 // sunk into its underside before the doors.
 export function eaves(f: Form, bay: number) {
   const { y, side, front, back } = flank.eave
-  const [d, z] = [front - back, (front + back) / 2]
   f.use('plaster', pale)
-  f.box(0, y, z, 2 * side, 0.09, d, 0.012)
-  f.box(0, y + 0.09, z, 2 * side - 0.05, 0.17, d - 0.05, 0.012)
-  f.box(0, y + 0.26, z, 2 * side + 0.05, 0.06, d + 0.05, 0.012)
+  // Open in the middle, under the glass of skylights() in monaco.ts.
+  const { half, near, far } = roofLight
+  const ring = (y0: number, high: number, out: number) => {
+    const [w, z0, z1] = [side + out, front + out, back - out]
+    f.box(0, y0, (z0 + near) / 2, 2 * w, high, z0 - near)
+    f.box(0, y0, (z1 + far) / 2, 2 * w, high, far - z1)
+    for (const s of [-1, 1])
+      f.box((s * (w + half)) / 2, y0, (near + far) / 2, w - half, high, near - far)
+  }
+  ring(y, 0.09, 0)
+  ring(y + 0.09, 0.17, -0.025)
+  ring(y + 0.26, 0.06, 0.025)
   // A plain moulding where the walls meet the eave.
   for (const s of [-1, 1])
     f.box(s * (flank.face + 0.04), y - 0.09, flank.back / 2, 0.1, 0.09, -flank.back, 0.01)
   f.box(0, y - 0.09, flank.back - 0.03, 2 * flank.face + 0.1, 0.09, 0.1, 0.01)
   for (const x of [-bay, 0, bay]) {
     const [w, h0, h1, r] = [1.36, 0.36, 0.72, 0.12]
-    const ring = (k0: number, k1: number, drop: number) => {
+    const oval = (k0: number, k1: number, drop: number) => {
       const line: XYZ[] = []
       for (const [cx, cz, from] of [
         [w, h0, Math.PI],
@@ -134,7 +159,7 @@ export function eaves(f: Form, bay: number) {
       [0.978, 0.88, 0.008, plaster],
     ] as const) {
       f.use('plaster', tone)
-      const line = ring(k0, k1, drop)
+      const line = oval(k0, k1, drop)
       const c: XYZ = [x, y - drop, (h0 + h1) / 2]
       line.forEach((a, i) => {
         const b = line[(i + 1) % line.length]
@@ -151,7 +176,9 @@ export function wing(f: Form) {
   const { face, front, back, top } = flank.wing
   const [d, z] = [front - back, (front + back) / 2]
   f.use('plaster', plaster)
-  f.box(0, 0, z, 2 * face, top - 0.06, d)
+  // Its end walls and roof. The wall towards the river is in monaco.ts, with its windows.
+  for (const s of [-1, 1]) f.box(s * (face - 0.125), 0, z, 0.25, top - 0.06, d)
+  f.box(0, 3.4, z, 2 * face, top - 0.06 - 3.4, d)
   f.use('plaster', pale)
   f.box(0, 3.34, z - 0.07, 2 * face + 0.28, 0.24, d + 0.14, 0.012)
   f.box(0, 3.58, z - 0.03, 2 * face + 0.1, 0.07, d + 0.06, 0.012)
@@ -464,9 +491,10 @@ function pads(f: Form, x: number, y: number, z: number, count: number, size: num
   }
 }
 // A dracaena on a thin bare stem.
-function dracaena(f: Form, x: number, y: number, z: number, stem: number, size: number) {
+function dracaena(f: Form, x: number, y: number, z: number, stem: number, size: number, tip?: number) {
   f.use('wood', 0x6b5a45)
-  const lean = 0.05 * (f.random() - 0.5)
+  // How far the crown stands from the foot, over six steps.
+  const lean = tip === undefined ? 0.05 * (f.random() - 0.5) : tip / 1.2
   f.tube(
     Array.from({ length: 7 }, (_, i): XYZ => [
       x + lean * i * 0.2 + 0.01 * Math.sin(i * 2),
@@ -875,12 +903,13 @@ export function monacoGarden() {
       d += r * 2.05
     }
   }
-  // Plant by plant from the photograph.
-  agave(f, -6.95, 0.24, -0.55, 1.02, 30)
-  agave(f, -6.42, 0.24, 0.95, 0.72, 20)
+  // Plant by plant from the photograph. The tall dracaena, the two agaves before it and
+  // the jars stand where the lines of sight of A46149 and A45403 cross.
+  agave(f, -6.75, 0.26, -0.46, 1.06, 30)
+  agave(f, -6.72, 0.24, 0.42, 0.72, 20)
   agave(f, -7.55, 0.25, -8.75, 1.22, 28)
   agave(f, -7.75, 0.22, -7.35, 0.6, 18)
-  dracaena(f, -6.35, 0.28, -1.12, 2.05, 0.62)
+  dracaena(f, -6.64, 0.26, -1.07, 2.52, 0.72, -0.13)
   dracaena(f, -7.6, 0.26, -6.95, 2.55, 0.6)
   column(f, -6.75, 0.24, -2.3, 1.82, 0.075, 0.02, 40)
   column(f, -6.68, 0.24, -2.02, 1.22, 0.07, -0.03, 10)

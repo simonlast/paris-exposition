@@ -48,6 +48,9 @@ export function eleganceHit(x: number, z: number, pad: number) {
     inside(-hall.half, hall.half, hall.back, hall.front) ||
     inside(apse.x0, apse.x1, apse.back, hall.back) ||
     inside(apse.x1, annex.x1, annex.back, hall.back) ||
+    // The two piers of the west side.
+    inside(-8.87, -hall.half, -15.35, -14.43) ||
+    inside(-8.87, -hall.half, -7.07, -6.15) ||
     inside(-4.6, 4.6, hall.front, 0) ||
     // The ledges under the panels, the barrier with its pots, and the columns.
     inside(-7.4, -4.65, hall.front, 0) ||

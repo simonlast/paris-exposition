@@ -2,7 +2,7 @@
 // from below and in A45594S along the row, and each pair of lines crosses at one
 // height and reach. It is 0.4 m higher than the western eave and of another make: a
 // beam pierced right through, a level orange soffit, a row of small blocks, a plain
-// brown board, white balls at the ends of the tiles, and a white planted trough.
+// pale board under a small cornice, a string of electric lamps, and a white planted trough.
 // The post line is z = 0 and the avenue +z.
 import * as T from 'three'
 import { grow } from '../bedding.ts'
@@ -11,7 +11,7 @@ import { dice, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { east, pitch } from './towerSites.ts'
 
-const { beam, soffit, fascia, trough } = east.eave
+const { beam, soffit, fascia, trough, roof } = east.eave
 const iron = 0x57504a
 
 // One pierced web, 14 tall openings to a bay with curved triangles between them.
@@ -74,47 +74,46 @@ export function eastEave(part = 1) {
     paint: number | ((x: number, y: number, z: number) => number),
     n = 1,
   ) => add(sheet(n, 1, (u, v): V3 => [(u - 0.5) * L, y + (Y - y) * v, o + (O - o) * v], paint))
-  // Orange soffit, nearly level, with a thin fillet along its outer edge.
-  strip(half, soffit.y - 0.015, soffit.out, soffit.y, (x, _y, z) =>
-    mix(0xa5682f, 0x80491d, cloud(x * 1.3, z * 7) * 0.7 + 0.3 * cloud(x * 9, z * 21)), 30)
-  add(slab(0, soffit.y - 0.012, soffit.out + 0.012, L, 0.04, 0.024, 0x7d6450))
-  // The dark hollow behind the board, with 15 blocks to a bay.
-  strip(soffit.out, soffit.y + 0.03, fascia.out - 0.02, soffit.y + 0.03, 0x2f2620)
+  // Orange soffit up to a plain brown board, whose outer edge has a thin pale fillet.
+  const { board } = east.eave
+  strip(half, soffit.y + 0.015, board, soffit.y + 0.03, (x, _y, z) =>
+    mix(0xab8258, 0x88623d, cloud(x * 1.3, z * 7) * 0.7 + 0.3 * cloud(x * 9, z * 21)), 30)
+  const plank = (x: number, _y: number, z: number) => mix(0x8b7764, 0x705d4c, cloud(x * 1.1, z * 11))
+  add(slab(0, soffit.y + 0.002, (board + soffit.out) / 2, L, 0.03, soffit.out - board, plank))
+  add(slab(0, soffit.y - 0.004, soffit.out + 0.004, L, 0.012, 0.012, 0xb3a084))
+  // The dark hollow behind the edge board, crossed by 15 ribs to a bay. Each has a small
+  // foot near the board, and only the foot catches the light: the studs of A45594S.
+  strip(soffit.out - 0.01, soffit.y + 0.01, soffit.out - 0.01, soffit.y + 0.1, 0x3a3027)
+  strip(soffit.out - 0.01, soffit.y + 0.1, fascia.out - 0.02, soffit.y + 0.1, 0x2f2620)
   const m = Math.max(1, Math.round(15 * part))
-  for (let i = 0; i < m; i++)
-    add(slab((i - (m - 1) / 2) * (L / m), soffit.y - 0.02, (soffit.out + fascia.out) / 2, 0.085, 0.07, fascia.out - soffit.out, 0x7b6350))
-  // One plain board, a little weathered, under a thin dark lip.
-  const wood = (x: number, y: number, z: number) =>
-    mix(0x8d6b52, 0x745542, cloud(x * 0.9 + z, y * 13) * 0.75 + 0.25 * cloud(x * 14, y * 40))
-  add(slab(0, fascia.foot, fascia.out, L, fascia.top - fascia.foot, 0.03, wood))
-  strip(fascia.out, fascia.top, fascia.balls - 0.02, fascia.top - 0.012, (x, y, z) => shade(wood(x, y, z), 0.8))
-  add(slab(0, fascia.top - 0.014, fascia.balls - 0.02, L, 0.02, 0.016, 0x4a372c))
-  // Round tiles run down to the edge, 30 to a bay, each closed by a white ball.
-  const k = Math.max(1, Math.round(30 * part)),
-    step = L / k
-  for (let i = 0; i < k; i++) {
-    const x = (i - (k - 1) / 2) * step,
-      t = cloud(i * 3.7, 5)
-    add(
-      painted(new T.SphereGeometry(0.046, 10, 7).translate(x, fascia.top + 0.004 * (t - 0.5), fascia.balls), (_x, y) =>
-        mix(0xd9cfbf, 0xfaf5ea, Math.min(1, Math.max(0, (y - fascia.top + 0.046) / 0.07))),
-      ),
-      sheet(
-        5,
-        1,
-        (u, v): V3 => {
-          const a = Math.PI * (1 - u)
-          return [x + 0.044 * Math.cos(a), fascia.top + 0.035 * Math.sin(a) + 0.09 * v, fascia.balls - 0.02 - (fascia.balls - trough.out) * v]
-        },
-        mix(0xe9e0d0, 0xc6baa6, t),
-      ),
-    )
+  for (let i = 0; i < m; i++) {
+    const x = (i - (m - 1) / 2) * (L / m)
+    add(slab(x, soffit.y + 0.055, (soffit.out + fascia.out) / 2 - 0.013, 0.085, 0.05, fascia.out - soffit.out - 0.025, 0x4a3b30))
+    add(slab(x, soffit.y + 0.022, 0.71, 0.085, 0.034, 0.066, 0xcbb497))
   }
-  strip(fascia.balls - 0.03, fascia.top, trough.out - 0.01, fascia.top + 0.08, 0x9a8d7b)
+  // One plain pale board, a little weathered. Two fillets and a small cornice crown it.
+  const wood = (x: number, y: number, z: number) =>
+    mix(0xab9580, 0x8f7a66, cloud(x * 0.9 + z, y * 13) * 0.75 + 0.25 * cloud(x * 14, y * 40))
+  const brown = (x: number, y: number, z: number) => shade(wood(x, y, z), 0.72)
+  const { top: high, out } = fascia
+  add(slab(0, fascia.foot, out - 0.015, L, high - fascia.foot, 0.03, wood))
+  add(slab(0, high - 0.046, out + 0.004, L, 0.014, 0.012, brown))
+  add(slab(0, high - 0.022, out + 0.008, L, 0.022, 0.024, brown))
+  // Its face leans back a little. The lamps stand out from it.
+  const crown = fascia.crown
+  strip(out, high, crown.out, high, brown)
+  strip(crown.out, high, crown.out, high + 0.012, brown)
+  strip(crown.out, high + 0.012, crown.back, crown.top, (x, y, z) => mix(0xbfb09c, 0xa3937f, cloud(x * 1.7 + z, y * 9)))
+  // Over the porch the roof can't be seen in any plate. It is a plain sheet (inferred).
+  strip(crown.back, crown.top, trough.out - 0.01, roof - 0.01, 0x7d6e5e)
   // The trough: rendered walls, a moulding below the rim, earth inside.
   const cast = (x: number, y: number, z: number) =>
-    mix(0xf6f0e4, 0xd3c9b8, 0.5 * cloud(x * 1.6 + z, y * 2.5) * cloud(x * 6, y * 0.8) + 0.18 * cloud(x * 21, y * 17))
-  const foot2 = fascia.top + 0.03
+    mix(0xf3f0eb, 0xd3c9b8, 0.5 * cloud(x * 1.6 + z, y * 2.5) * cloud(x * 6, y * 0.8) + 0.18 * cloud(x * 21, y * 17))
+  const foot2 = trough.foot
+  // It rests on three blocks to a bay, and light comes through between them. A47960S.
+  const blocks = Math.max(1, Math.round(3 * part))
+  for (let i = 0; i < blocks; i++)
+    add(slab((i / blocks - 0.5) * L + 0.13, roof, trough.out - trough.deep / 2, 0.26, foot2 - roof, trough.deep, cast))
   for (const [z, thick] of [
     [trough.out - 0.03, 0.06],
     [trough.out - trough.deep, 0.06],
@@ -125,6 +124,34 @@ export function eastEave(part = 1) {
   add(slab(0, foot2, trough.out - trough.deep / 2, L, 0.05, trough.deep, 0xa79c8b))
   add(slab(0, trough.top - 0.07, trough.out - trough.deep / 2, L, 0.02, trough.deep - 0.1, 0x54442f))
   return fuse(...parts)
+}
+
+// Thirty frosted electric lamps to a bay, each in a dark socket and pointing at the
+// avenue. A46158S shows the necks, and in A45557S the sky shines through the glass.
+export function eastLamps(part = 1) {
+  const L = pitch * part,
+    k = Math.max(1, Math.round(30 * part)),
+    { lamp } = east.eave
+  const glass = new T.LatheGeometry(
+    [[0.011, 0], [0.013, 0.012], [0.021, 0.027], [0.027, 0.045], [0.0255, 0.061], [0.0155, 0.074], [0, 0.078]].map(
+      ([r, y]) => new T.Vector2(r, y),
+    ),
+    10,
+  ).rotateX(Math.PI / 2)
+  const socket = new T.CylinderGeometry(0.013, 0.016, 0.07, 8, 1, true).rotateX(Math.PI / 2)
+  const parts = Array.from({ length: k }, (_, i) => {
+    // No two hang quite alike.
+    const x = ((i + 0.5) / k - 0.5) * L,
+      sway = 0.14 * (cloud(i * 3.7, 5) - 0.5),
+      dip = 0.18 * (cloud(i * 2.9, 11) - 0.5)
+    const place = (g: T.BufferGeometry, z: number) =>
+      g.clone().translate(0, 0, z).rotateX(dip).rotateY(sway).translate(x, lamp.y, lamp.foot)
+    return [painted(place(socket, 0.025), 0x3d342c), painted(place(glass, 0.056), 0xe9e6dc)]
+  })
+  const g = fuse(...parts.flat())
+  // Smooth glass. A shadow this small would be a single square of the sun's map.
+  g.name = 'glazed lamps fine'
+  return g
 }
 
 // What grew in the trough in A46158S, on 31 August: small sprigs with a few rose, white
@@ -151,7 +178,7 @@ export function eastPlanting(seed: number, L = pitch) {
         ...(colour === undefined ? {} : { colour }),
       }
     })
-  const tones = [0xecc9c4, 0xf3ece0, 0xe0a9a6, 0xf1e6cf, 0xe6d08f]
+  const tones = [0xecc9c4, 0xf0ece7, 0xe0a9a6, 0xf1e6cf, 0xe6d08f]
   const share = L / pitch
   const upright = (tall: number, big: number) => (_x: number, s: number) => {
     const size = big * (0.85 + 0.6 * roll()) * (0.7 + 0.45 * s)

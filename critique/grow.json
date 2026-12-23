@@ -41,68 +41,11 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45406S",
-   "score": 70,
-   "guess": "About x 138, z -185, on the garden axis; direction not known. Rough: a white column closes the view, trees hide everything else",
-   "why": "The Moser garden on the Cours-la-Reine, a place with no located photograph. Clear picture",
-   "owner": "Gardens by the bridge"
-  },
-  {
-   "id": "A46208",
-   "score": 70,
-   "guess": "x -32, z -215, yaw -68, looking west. Rough: plain Grand Palais wing on the left and its columns and statue on the right, which fits the south end of the avenue front",
-   "why": "New: the newspaper L'Intransigeant's carved kiosk against the Grand Palais. It is not in our list of positions",
-   "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A46130S",
-   "score": 68,
-   "guess": "The garden end of Belgium. The tower stands above a low hall with three leaded windows, a kneeling statue, a well with an iron cage and beds. The scene has a bare wall with trees there, so build that end first, then solve the camera. Looked from x 80, z -142 on 23 December 2026",
-   "why": "The other end of Belgium, with its garden, well and flower beds",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A45674S",
    "score": 62,
    "guess": "x 115, z 365, direction unknown. Rough: the title puts it in front of the Saint-Dominique-Constantine gate",
    "why": "Garden court with a pool on the east side of the esplanade, where we have nothing located",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47960S",
-   "score": 60,
-   "guess": "Near x -80, z 500, direction unknown. Rough: the title says by the court of the Artistes décorateurs; a sign reads Classe 7, Ensembles mobiliers",
-   "why": "Greber's garden and the gallery wall behind it",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47177",
-   "score": 58,
-   "guess": "Near x -80, z 500, facing another way than A47960S. Rough: same garden; the large dome behind is not identified and would fix the direction",
-   "why": "The other side of Greber's garden. The dome is a good test of the layout",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47133S",
-   "score": 57,
-   "guess": "On the esplanade, spot unknown. Rough: from memory of the garden, nothing in the picture gives the place",
-   "why": "Guevrekian's garden of water and light in clear colour, one of the best-known gardens of the exposition",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A45681S",
-   "score": 55,
-   "guess": "x 210, z -123, looking along the side gallery of the court. Rough: the title says side of the Polish court; direction not known",
-   "why": "Close, sharp view of the patterned walls of the Polish gallery",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A45711S",
-   "score": 12,
-   "guess": "x 140, z -176, looking north (yaw 0). Fair: gable end of a long narrow building facing the road",
-   "why": "Curved brick front of the Morancé and Corcelet pavilion; nothing located on this side",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
   },
   {
    "id": "A45410S",
@@ -650,10 +593,6 @@
    "why": "near-copy of A46130S"
   },
   {
-   "id": "A73770X",
-   "why": "near-copy of A46130S"
-  },
-  {
    "id": "A45535",
    "why": "near-copy of A45534"
   },
@@ -872,10 +811,6 @@
   {
    "id": "A45529",
    "why": "near-copy of A45528"
-  },
-  {
-   "id": "A47895S",
-   "why": "near-copy of A47896S"
   },
   {
    "id": "A47163S",
@@ -1124,6 +1059,10 @@
   {
    "id": "A45625S",
    "why": "near-copy of A45626S, taken from the same spot"
+  },
+  {
+   "id": "A45674S",
+   "why": "near-copy of A45673S, taken half a metre to one side"
   }
  ]
 }

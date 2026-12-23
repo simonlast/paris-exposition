@@ -72,7 +72,13 @@ const colour = `
     tint*=.80+.34*grime;
     tint*=mix(vec3(1.),vec3(.60,.61,.64),smoothstep(.40,.85,streak)*(.35+.65*under)*(1.-.6*plaster));
     tint*=1.-.24*under*(1.-plaster);
-    if(${is(Skin.wall)} && plaster<.5) {
+    if(${is(Skin.wall)} && flag>1.5) {
+      // Brick, 22 cm long in courses of 7 cm, with pale joints that melt into it far off.
+      float row=floor(t/.07), shift=.5*mod(row,2.);
+      vec3 clay=mix(vec3(.29,.125,.078),vec3(.38,.18,.112),hash2(vec2(floor(s/.22+shift),row)))*(.80+.30*grime);
+      float seam=max(train(t/.07,0.,.13,dt/.07),train(s/.22+shift,0.,.045,ds/.22));
+      tint=mix(clay,vec3(.36,.33,.28),.62*seam)*mix(1.,.72,smoothstep(.40,.85,streak)*(.35+.65*under))*(1.-.24*under);
+    } else if(${is(Skin.wall)} && plaster<.5) {
       // Coursed blocks, or deep channels on the lower wall.
       bool channelled=flag>.5;
       float rise=channelled ? .46 : .40, length_=channelled ? 1.15 : .92, joint=channelled ? .034 : .008;

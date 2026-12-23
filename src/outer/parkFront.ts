@@ -408,7 +408,7 @@ function cloth(f: Form) {
     const p = (x: number, t: number, drop = 0): XYZ => [x, 3.55 - 1.45 * t - 0.12 * Math.sin(Math.PI * t) - drop, 0.17 + 2.35 * t]
     const strips = Math.round((r - l) / 0.11)
     for (let i = 0; i < strips; i++) {
-      f.use('leaf', i % 2 ? 0xbcb29d : 0x8f8672)
+      f.use('weave', i % 2 ? 0xdcc497 : 0xb39b70)
       const [x, X] = [l + ((r - l) * i) / strips, l + ((r - l) * (i + 1)) / strips]
       for (let j = 0; j < n; j++) {
         f.quad(p(x, (j + 1) / n), p(X, (j + 1) / n), p(X, j / n), p(x, j / n))

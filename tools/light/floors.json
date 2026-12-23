@@ -1,1 +1,39 @@
-{ "gallery": [10, 296, 36, 88, -0.5] }
+{
+  "sheet": [6752, 4552],
+  "low": -6.5,
+  "rise": 0.05,
+  "places": [
+    {
+      "name": "gallery",
+      "at": [10, 296, 36, 88],
+      "step": 0.05,
+      "turned": true,
+      "put": [3304, 2704],
+      "ground": [3904, 3936]
+    },
+    {
+      "name": "bridge",
+      "at": [-35, -75, 70, 225],
+      "step": 0.1,
+      "turned": true,
+      "put": [3304, 2000],
+      "ground": [3304, 3936]
+    },
+    {
+      "name": "esplanade",
+      "at": [-125, 150, 255, 330],
+      "step": 0.1,
+      "turned": true,
+      "put": [0, 2000],
+      "ground": [5000, 3424]
+    },
+    {
+      "name": "right bank",
+      "at": [-275, -250, 675, 200],
+      "step": 0.1,
+      "turned": false,
+      "put": [0, 0],
+      "ground": [3304, 3424]
+    }
+  ]
+}

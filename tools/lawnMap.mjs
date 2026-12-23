@@ -121,7 +121,8 @@ export function survey(scene, beds) {
         const n = Math.max(1, Math.ceil(long / 0.09))
         // Skies, roads and far hills.
         if (long > 300) continue
-        if (n > 12 && long < 80 && !near(box.setFromPoints(p))) continue
+        // A side of 200 m would be two million points, so look first whether turf is near.
+        if (n > 12 && !near(box.setFromPoints(p))) continue
         for (let i = 0; i <= n; i++)
           for (let j = 0; j <= n - i; j++) {
             const u = i / n,
@@ -142,7 +143,10 @@ export function survey(scene, beds) {
 
 // `clear` is the fair without this map, `floor` its height underfoot, and `lower`
 // the quays, which have a map of their own.
-export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, ways = [] }) {
+export function lawnMap(
+  { turf, plants, solid },
+  { clear, inFair, floor, lower, ways = [], closed = new Set() },
+) {
   // Steps and floors laid over grass keep their own rules, up to the last corner
   // of a square.
   const corners = [0, -0.45, 0.45].flatMap((a) => [0, -0.45, 0.45].map((b) => [a * cell, b * cell]))
@@ -261,7 +265,7 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, 
       map.delete(k)
       shut.delete(k)
     }
-  // Lawns with a fence all round, which Simon wants to walk on too.
+  // Lawns with a fence all round, which Simon wants to walk on too, and ways in 1925.
   for (const { from, to } of ways)
     for (const k of [...shut]) {
       const [x, z] = place(k).map((v) => (v + 0.5) * cell)
@@ -296,7 +300,7 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, 
     if (!known.has(k)) {
       const [i, j] = place(k),
         [x, z] = [(i + 0.5) * cell, (j + 0.5) * cell]
-      known.set(k, inFair(x, z) && clear(x, z) ? floor(x, z) : undefined)
+      known.set(k, inFair(x, z) && clear(x, z) && !closed.has(k) ? floor(x, z) : undefined)
     }
     return known.get(k)
   }
@@ -382,24 +386,39 @@ export async function lawnRules(mod) {
   const { inFair } = await mod('fair')
   const { quayHeight } = await mod('quayFloor')
   const { lawnGates } = await mod('lambertSites')
+  const { passages } = await mod('outer/plan')
+  const { gallery } = await mod('clichySites')
   return {
     clear: clearGround,
     floor: pavedHeight,
-    ways: lawnGates,
+    // And the steps of L'Esprit Nouveau, between shrubs that brush a visitor's coat, and
+    // those of Place Clichy, between grass banks that stand higher than the lower steps.
+    ways: [
+      ...lawnGates,
+      { from: [passages[0][0].x, passages[0][0].z], to: [passages[0][1].x, passages[0][1].z] },
+      {
+        from: [gallery.edge - gallery.count * gallery.tread - 0.3, gallery.entry],
+        to: [gallery.edge + 0.3, gallery.entry],
+      },
+    ],
     inFair,
     lower: (x, z) => quayHeight(x, z) < -1 && !clearGround(x, z),
   }
 }
 
-// The file src/lawns.json for a finished scene.
-export async function bakeLawns(scene, beds, mod) {
-  const map = lawnMap(survey(scene, beds), await lawnRules(mod))
+// The file src/lawns.json for a finished scene. `closed` are the squares beside solid
+// things, from bakeSolids: nobody leaves a lawn through them.
+export async function bakeLawns(scene, beds, mod, closed) {
+  const map = lawnMap(survey(scene, beds), { ...(await lawnRules(mod)), closed })
+  // Where a photographer stood in 1925 there was room, even close up to a bed.
+  for (const { x, z, flight } of (await mod('survey')).survey)
+    if (!flight) map.shut.delete(at(Math.floor(x / cell), Math.floor(z / cell)))
   const tiles = Object.entries(packLawns(map)).map(([k, v]) => `    "${k}": ${JSON.stringify(v)}`)
   const text = `{\n  "cell": ${cell},\n  "rise": ${rise},\n  "tiles": {\n${tiles.join(',\n')}\n  }\n}\n`
   return { ...map, text }
 }
-// Ground in square metres where two such files disagree on what is open.
-export function lawnsApart(a, b) {
+// Ground in square metres where two such files disagree on what is open, or shut.
+export function lawnsApart(a, b, shut = 0) {
   const open = (text) => {
     const cells = new Set()
     for (const [name, [, runs]] of Object.entries(JSON.parse(text).tiles)) {
@@ -408,7 +427,8 @@ export function lawnsApart(a, b) {
       let at = 0
       for (let k = 0; k < codes.length; k += 2)
         for (let n = codes[k + 1]; n; n--, at++)
-          if (codes[k] && codes[k] % 2 === 0) cells.add([i * 32 + (at & 31), j * 32 + (at >> 5)].join())
+          if (codes[k] && codes[k] % 2 === shut)
+            cells.add([i * 32 + (at & 31), j * 32 + (at >> 5)].join())
     }
     return cells
   }

@@ -3,6 +3,9 @@ import { landEast, landWest, southTurn, waterPlane } from '../src/bridgeSurvey.t
 import { court } from '../src/south/gardenSites.ts'
 import { farBank } from '../src/model.ts'
 import assert from 'node:assert/strict'
+import { overLine } from '../src/outer/quayLinePlan.ts'
+import { well as moserWell } from '../src/outer/moserPlan.ts'
+import { clichyCourt, clichyFloor } from '../src/ground/clichyFloor.ts'
 import * as T from 'three'
 // Call in geometry.mjs on the assembled district. The four inside planes
 // use a 30 mm setback on the high wall faces and clear every opening.
@@ -10,8 +13,8 @@ export function checkBankShadows(scene, openings) {
   assert.deepEqual(openings, [
     // The low platform runs on under the terraces of Japan and Austria.
     [-216, 108.3],
-    // The low quay runs on past plots 54 and 53 to the Concorde.
-    [-180, 355],
+    // The low quay runs on past plots 54 and 53 to the bend by the Concorde.
+    [-180, 340],
     // The low quay of the right bank runs from West Africa to the Pont des Invalides.
     [-850, -252],
   ])
@@ -19,11 +22,12 @@ export function checkBankShadows(scene, openings) {
   const [north, south, quay] = openings
   // East of the terraces the land steps back behind the tram's ledge.
   assert.equal(north[1], farBank.start)
+  // On the left bank the opening runs up to the bend itself.
+  assert.equal(south[1], southTurn)
   const walls = [
     [-1, -landWest, quay[0]],
     [-1, quay[1], north[0]],
     [1, -landWest, south[0]],
-    [1, south[1], southTurn],
   ]
   const runs = walls.map(([, a, b]) => b - a)
   const slabs = []
@@ -47,7 +51,7 @@ export function checkBankShadows(scene, openings) {
   assert.equal(slabs.length, walls.length)
   for (const [side, west, east] of walls) {
     const a = west + (west === -landWest ? 1.01 : 0.01),
-      b = east - (east === southTurn ? 1 : 0.01)
+      b = east - 0.01
     // A convex box containing all four corners contains the rectangle.
     const corners = []
     for (const u of [a, b])
@@ -94,7 +98,9 @@ export function checkBankShadows(scene, openings) {
 
 // Verify the analytic rejection against the assembled opaque slabs. Every sight
 // line to the water must meet one of them. The land is open only round the sunken
-// Vacherot garden, whose floor and walls close it lower down.
+// Vacherot garden, under Moser's canal and pool, and over the railway's cutting beside the
+// amusement park, whose floors and walls close them lower down. The court of Place Clichy
+// is a bent sheet, up to 18 cm deep, looked at from above first.
 function checkBankCoverage(scene) {
   const solids = []
   const m = new T.Matrix4()
@@ -115,6 +121,15 @@ function checkBankCoverage(scene) {
       if (size.x * size.z > 60) solids.push({ inv: m.clone().invert(), top })
     }
   }
+  const { west, east, north, south } = clichyCourt
+  const down = new T.Raycaster()
+  down.far = 0.4
+  for (const x of [west + 0.05, (west + east) / 2, east - 0.05])
+    for (const z of [north + 0.05, south - 0.05]) {
+      const floor = clichyFloor(x, z)
+      down.set(new T.Vector3(x, floor + 0.2, z), new T.Vector3(0, -1, 0))
+      assert.ok(down.intersectObjects(scene.children, false).length, 'No paving at ' + [x, z])
+    }
   const { halfLength, halfWidth, gradient } = waterPlane
   const corners = []
   for (const u of [-halfLength, halfLength])
@@ -141,6 +156,13 @@ function checkBankCoverage(scene) {
               .lerp(b, j / 12)
               .lerp(c.clone().lerp(d, j / 12), i / 12)
             if (Math.hypot(at.x - court.x, at.z - court.z) < court.half * 1.5) continue
+            if (overLine(at.x, at.z)) continue
+            if (at.x > west && at.x < east && at.z > north && at.z < south) continue
+            if (
+              Math.abs(at.x - moserWell.x) < moserWell.long + 2.5 &&
+              Math.abs(at.z - moserWell.z) < moserWell.wide + 2.5
+            )
+              continue
             assert.ok(
               solids.some(({ inv, top }) => {
                 const p = at.clone().applyMatrix4(inv)

@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
-import type { Form, XYZ } from './form.ts'
+import { Form, type XYZ } from './form.ts'
 import { flashing, ribbedRoof } from './roof.ts'
 
 // Pavillon de la Suède, Carl Bergsten. Fitted jointly to A45526 and A45691.
@@ -30,18 +30,18 @@ export const lawns: [number, number, number, number][] = [
   // Outside the box edging, down to the path between the two pavilions. A45526.
   [-10.5, 6.3, 21.2, 22.9],
 ]
-const white = 0xf3f0e8,
-  blue = 0xbccadf,
-  band = 0x8b8e92,
+const white = 0xf2f1ec,
+  blue = 0xcbd4e5,
+  band = 0xa3a5a7,
   stone = 0xcfc8b9,
   iron = 0x2b2826,
-  // The urn, weathered to a dull brown.
-  weathered = 0x5a4f46
+  // The urn, near black. A45526.
+  weathered = 0x262322
 
-// Sixteen shallow flutes meeting in sharp arrises.
+// Twelve broad, shallow flutes, counted from their widths in A45526 and A45691.
 function fluted(f: Form, x: number, z: number, section: number[][]) {
-  const flutes = 16,
-    cut = [0, 0.05, 0.062, 0.05]
+  const flutes = 12,
+    cut = [0, 0.02, 0.027, 0.02]
   const at = (i: number, [y, r]: number[]): XYZ => {
     const a = (i * 2 * Math.PI) / (flutes * 4)
     const q = r - cut[i % 4] * (r / 0.26)
@@ -385,46 +385,36 @@ function portico(f: Form) {
       [0, 0.268],
       [2.4, 0.266],
       [5.2, 0.252],
-      [6.4, 0.242],
+      [6.56, 0.242],
     ])
-    f.lathe(
-      x,
-      z,
-      [
-        [6.38, 0.245],
-        [6.41, 0.27],
-        [6.45, 0.27],
-        [6.48, 0.245],
-        [6.5, 0.245],
-      ],
-      28,
-    )
-    f.box(x, 6.63, z, 0.86, 0.12, 0.62, 0.02)
-    for (const k of [-1, 1]) {
-      const c = x + k * 0.38
-      const roll: number[][] = []
-      for (let i = 0; i < 20; i++)
-        roll.push([
-          c + 0.135 * Math.cos((i * Math.PI) / 10),
-          6.615 + 0.135 * Math.sin((i * Math.PI) / 10),
-        ])
-      f.slab(roll, z - 0.33, 0.66, [], true)
-      // The scroll is a raised coil on both ends of the roll.
-      for (const end of [-1, 1]) {
-        const coil: XYZ[] = []
-        for (let i = 0; i <= 26; i++) {
-          const t = i / 26,
-            a = k * (t * 4.2 * Math.PI) + Math.PI / 2
-          coil.push([
-            c + (0.12 - 0.1 * t) * Math.cos(a),
-            6.615 + (0.12 - 0.1 * t) * Math.sin(a),
-            z + end * 0.33,
-          ])
-        }
-        f.tube(coil, 0.011, 4)
-      }
+    // The capital is one plain slab rolled under at both ends, with a thin raised rim.
+    const [reach, r, top] = [0.46, 0.172, 6.75]
+    const profile: [number, number][] = []
+    const c = reach - r
+    for (let i = 0; i <= 14; i++) {
+      const a = Math.PI / 2 - (i * Math.PI * 1.02) / 14
+      profile.push([c + r * Math.cos(a), top - r + r * Math.sin(a)])
     }
-    f.box(x, 6.5, z, 0.66, 0.1, 0.5, 0.02)
+    // The lip turns up again inside, beside the shaft.
+    profile.push([0.262, top - 0.325], [0.255, top - 0.29], [0.262, top - 0.235], [0.248, top - 0.2])
+    const whole = [...profile, ...profile.map(([u, y]): [number, number] => [-u, y]).reverse()]
+    f.slab(
+      whole.map(([u, y]) => [x + u, y]),
+      z - 0.32,
+      0.64,
+      [],
+      true,
+    )
+    for (const end of [-1, 1])
+      f.tube(
+        [...whole, whole[0]].map(([u, y]): XYZ => [
+          x + u * 0.985,
+          top - (top - y) * 0.985 - 0.003,
+          z + end * 0.32,
+        ]),
+        0.011,
+        5,
+      )
   }
   // Doorway in its white surround with both leaves shut, three panes to a leaf
   // (A45526). A45691 has it open on a dark hall that no photograph shows.
@@ -450,69 +440,298 @@ function portico(f: Form) {
   f.box(0, 0.06, leaf - 0.01, 2 * door - 0.06, high - 0.08, 0.012)
 }
 
-const bronze = 0x9a8573
-// Winged youths stoop to girls kneeling on rocks. Low relief in fired clay,
-// the outer pair diving and the inner pair in level flight.
-function pair(f: Form, x: number, y: number, z: number, side: number, dive: boolean) {
-  const limb = (a: XYZ, b: XYZ, r: number, R: number): Limb => [
-    [side * a[0], a[1], a[2]],
-    [side * b[0], b[1], b[2]],
-    r,
-    R,
-  ]
-  const flight: Limb[] = dive
-    ? [
-        limb([-0.14, 0.87, 0.03], [0.1, 0.8, 0.045], 0.062, 0.062),
-        limb([-0.14, 0.87, 0.03], [-0.13, 0.65, 0.04], 0.062, 0.04),
-        limb([-0.13, 0.65, 0.04], [-0.29, 0.47, 0.025], 0.036, 0.022),
-        limb([-0.29, 0.47, 0.025], [-0.29, 0.37, 0.03], 0.024, 0.014),
-        limb([0.2, 0.67, 0.06], [0.21, 0.66, 0.06], 0.047, 0.047),
-        limb([0.08, 0.77, 0.05], [0.04, 0.6, 0.06], 0.03, 0.022),
-        limb([0.04, 0.6, 0.06], [0.12, 0.5, 0.05], 0.022, 0.015),
-        limb([0.14, 0.76, 0.05], [0.27, 0.55, 0.05], 0.028, 0.016),
-      ]
-    : [
-        limb([0.06, 0.6, 0.03], [-0.1, 0.74, 0.045], 0.056, 0.06),
-        limb([0.06, 0.6, 0.03], [0.14, 0.44, 0.045], 0.055, 0.034),
-        limb([0.14, 0.44, 0.045], [0.28, 0.54, 0.025], 0.032, 0.015),
-        limb([0.05, 0.6, 0.02], [0, 0.46, 0.03], 0.05, 0.03),
-        limb([0, 0.46, 0.03], [0.14, 0.43, 0.02], 0.03, 0.015),
-        limb([-0.2, 0.78, 0.06], [-0.2, 0.79, 0.06], 0.045, 0.045),
-        limb([-0.12, 0.75, 0.05], [-0.26, 0.67, 0.06], 0.026, 0.02),
-        limb([-0.26, 0.67, 0.06], [-0.27, 0.8, 0.05], 0.018, 0.013),
-      ]
-  // Ribbed membranes fan from the shoulder.
-  for (let i = 0; i < 7; i++) {
-    const t = i / 6
-    const a = dive ? 2.62 + 0.62 * t : 1.15 - 1.35 * t,
-      l = dive ? 0.36 - 0.05 * t : 0.3 - 0.04 * Math.abs(t - 0.4)
-    const root: XYZ = dive ? [0.06, 0.84, 0.02] : [-0.07, 0.75, 0.02]
-    flight.push(limb(root, [root[0] + l * Math.cos(a), root[1] + l * Math.sin(a), 0.012], 0.02, 0.029))
-  }
-  const o = dive ? 0.16 : -0.14
-  const girl: Limb[] = [
-    limb([o - 0.03, 0.04, 0.02], [o + 0.01, 0.2, 0.02], 0.125, 0.085),
-    limb([o + 0.06, 0.02, 0.05], [o - 0.12, 0.02, 0.05], 0.055, 0.045),
-    limb([o + 0.1, 0.04, 0.03], [o + 0.05, 0.16, 0.03], 0.09, 0.06),
-    limb([o - 0.11, 0.05, 0.03], [o - 0.07, 0.24, 0.02], 0.08, 0.05),
-    limb([o - 0.01, 0.2, 0.04], [o, 0.32, 0.045], 0.08, 0.062),
-    limb([o + 0.02, 0.42, 0.05], [o + 0.02, 0.43, 0.05], 0.046, 0.046),
-    limb([o + 0.02, 0.2, 0.07], [o + 0.13, 0.2, 0.07], 0.046, 0.034),
-    limb([o + 0.13, 0.2, 0.07], [o + 0.12, 0.06, 0.07], 0.034, 0.022),
-    limb([o - 0.06, 0.32, 0.05], [o - 0.12, 0.22, 0.07], 0.027, 0.02),
-    limb([o - 0.12, 0.22, 0.07], [o, 0.17, 0.09], 0.02, 0.014),
+const bronze = 0x887d76
+// Winged youths stoop to kneeling girls. Relief in fired clay, four different groups, drawn
+// limb by limb over the scan of A45526: the numbers are its points, enlarged 4.4 times, with
+// the middle and the top of the ledge given for each. `lift` raises a limb off the wall by a
+// share of its thickness. A column hides half of the third youth. That half is inferred.
+type P = [number, number]
+type Stroke = [from: P, to: P, thick: number, thin: number, lift?: number]
+type Fan = { root: P; edge: P[] }
+type Carving = { ledge: P; youth: Stroke[]; wing: Fan[]; girl: Stroke[]; mantle: Fan[]; about: P }
+const carvings: Record<'dive' | 'glide' | 'hover' | 'fall', Carving> = {
+  dive: {
+    ledge: [224, 485],
+    youth: [
+      [[162, 128], [176, 148], 30, 30],
+      [[166, 126], [242, 148], 29, 31],
+      [[242, 148], [266, 196], 31, 25],
+      [[166, 150], [172, 236], 29, 18, 1],
+      [[172, 236], [114, 302], 18, 10, 1],
+      [[114, 302], [107, 342], 11, 7, 1],
+      [[188, 152], [190, 236], 24, 16, 0.3],
+      [[190, 236], [136, 292], 15, 10, 0.3],
+      [[266, 200], [292, 214], 15, 14],
+      [[302, 220], [304, 227], 20, 18, 1.1],
+      [[318, 228], [322, 232], 7, 5, 2],
+      [[250, 200], [230, 248], 13, 9, 1.4],
+      [[230, 248], [262, 292], 9, 6, 1.4],
+      [[262, 292], [274, 299], 6, 4, 1.6],
+      [[292, 236], [318, 268], 9, 7, 0.6],
+      [[318, 268], [344, 262], 7, 4, 0.8],
+      [[138, 110], [200, 116], 6, 9, 4.6],
+      [[200, 116], [246, 128], 9, 10, 4.2],
+      [[246, 128], [262, 178], 10, 6, 3.6],
+    ],
+    wing: [],
+    girl: [
+      [[264, 452], [266, 404], 42, 30],
+      [[266, 404], [266, 360], 27, 22],
+      [[318, 462], [336, 464], 20, 17, 1],
+      [[266, 350], [266, 336], 11, 10],
+      [[266, 322], [266, 326], 17, 15, 1.1],
+      [[246, 354], [232, 338], 12, 9, 1],
+      [[232, 338], [225, 308], 8, 5, 1.4],
+      [[286, 354], [299, 340], 12, 9, 1],
+      [[299, 340], [304, 312], 8, 5, 1.4],
+    ],
+    mantle: [
+      {
+        root: [226, 314],
+        edge: [
+          [214, 350],
+          [209, 380],
+          [206, 412],
+          [208, 440],
+          [216, 464],
+          [232, 478],
+          [252, 474],
+          [262, 440],
+        ],
+      },
+      {
+        root: [303, 316],
+        edge: [
+          [322, 352],
+          [330, 384],
+          [340, 412],
+          [350, 444],
+          [356, 470],
+          [334, 478],
+          [306, 474],
+          [284, 460],
+        ],
+      },
+    ],
+    about: [268, 485],
+  },
+  glide: {
+    ledge: [232, 498],
+    youth: [
+      [[156, 276], [206, 250], 21, 22],
+      [[206, 250], [272, 218], 22, 23],
+      [[152, 278], [130, 270], 19, 14],
+      [[130, 270], [113, 218], 13, 8, 1.2],
+      [[113, 218], [84, 222], 7, 4, 2],
+      [[190, 268], [168, 298], 14, 9, 0.5],
+      [[168, 298], [150, 304], 8, 4, 0.6],
+      [[284, 216], [300, 214], 14, 13],
+      [[314, 214], [318, 218], 19, 17, 1.1],
+      [[331, 222], [335, 224], 6, 4, 2.4],
+      [[296, 202], [322, 154], 11, 8, 1.2],
+      [[322, 154], [344, 112], 8, 5, 1.4],
+      [[344, 112], [345, 98], 6, 3, 1.4],
+      [[268, 236], [226, 274], 11, 8, 2.6],
+      [[226, 274], [184, 296], 8, 5, 2.4],
+      [[222, 262], [236, 292], 12, 14, 0.4],
+    ],
+    wing: [
+      {
+        root: [272, 204],
+        edge: [
+          [156, 112],
+          [152, 134],
+          [154, 158],
+          [158, 182],
+          [164, 206],
+          [174, 230],
+          [190, 248],
+        ],
+      },
+    ],
+    girl: [
+      [[318, 464], [322, 414], 33, 24],
+      [[322, 414], [324, 378], 22, 18],
+      [[338, 474], [352, 474], 20, 16, 1],
+      [[323, 368], [320, 354], 9, 9],
+      [[317, 340], [321, 345], 15, 14, 1.1],
+      [[340, 376], [355, 344], 10, 7, 1],
+      [[355, 344], [337, 298], 7, 4, 1.4],
+      [[306, 374], [293, 348], 10, 7, 1.4],
+      [[293, 348], [290, 322], 6, 4, 2],
+    ],
+    mantle: [
+      {
+        root: [316, 366],
+        edge: [
+          [222, 360],
+          [207, 374],
+          [212, 398],
+          [221, 422],
+          [232, 448],
+          [246, 472],
+          [266, 488],
+        ],
+      },
+    ],
+    about: [316, 498],
+  },
+  hover: {
+    ledge: [205, 478],
+    youth: [
+      [[146, 146], [204, 178], 24, 24],
+      [[204, 178], [256, 204], 23, 21],
+      [[256, 204], [282, 200], 19, 14],
+      [[282, 200], [300, 150], 13, 8, 1.2],
+      [[300, 150], [328, 154], 7, 4, 2],
+      [[224, 196], [244, 226], 14, 9, 0.5],
+      [[244, 226], [262, 232], 8, 4, 0.6],
+      [[132, 136], [146, 142], 13, 14],
+      [[128, 126], [126, 132], 20, 18, 1.1],
+      [[112, 132], [108, 136], 6, 4, 2.4],
+      [[136, 154], [84, 166], 12, 8, 1.4],
+      [[84, 166], [78, 130], 8, 6, 1.4],
+      [[78, 130], [88, 110], 6, 3, 1.4],
+      [[176, 188], [182, 244], 12, 17, 0.4],
+      [[182, 244], [196, 252], 14, 11, 0.4],
+    ],
+    wing: [
+      {
+        root: [142, 134],
+        edge: [
+          [256, 40],
+          [260, 62],
+          [258, 86],
+          [254, 110],
+          [248, 134],
+          [238, 158],
+          [222, 176],
+        ],
+      },
+    ],
+    girl: [
+      [[128, 446], [126, 400], 36, 26],
+      [[126, 400], [124, 362], 24, 19],
+      [[96, 458], [112, 460], 17, 16, 1],
+      [[123, 352], [120, 332], 10, 9],
+      [[121, 312], [117, 317], 17, 15, 1.1],
+      [[104, 356], [84, 338], 11, 7, 1],
+      [[84, 338], [95, 316], 7, 4, 2],
+    ],
+    mantle: [
+      {
+        root: [134, 350],
+        edge: [
+          [186, 372],
+          [204, 392],
+          [212, 414],
+          [210, 438],
+          [204, 458],
+          [186, 470],
+        ],
+      },
+    ],
+    about: [128, 478],
+  },
+  fall: {
+    ledge: [215, 480],
+    youth: [
+      [[166, 224], [212, 192], 23, 24],
+      [[212, 192], [262, 166], 24, 25],
+      [[262, 178], [288, 238], 21, 13, 1.1],
+      [[288, 238], [344, 206], 13, 8, 1.2],
+      [[344, 206], [374, 220], 6, 3, 1.8],
+      [[272, 164], [334, 176], 19, 12, 0.6],
+      [[334, 176], [342, 116], 11, 6, 0.8],
+      [[342, 116], [366, 100], 6, 3, 1],
+      [[160, 232], [152, 238], 14, 14],
+      [[146, 242], [142, 236], 19, 18, 1.1],
+      [[132, 250], [130, 254], 6, 4, 2.4],
+      [[168, 206], [128, 156], 12, 8, 0.9],
+      [[128, 156], [90, 108], 8, 5, 1],
+      [[90, 108], [78, 98], 5, 3, 1.2],
+      [[186, 232], [216, 254], 12, 8, 2.4],
+      [[216, 254], [196, 278], 8, 7, 2.6],
+      [[196, 278], [152, 274], 7, 4, 2.6],
+    ],
+    wing: [
+      {
+        root: [184, 192],
+        edge: [
+          [264, 66],
+          [276, 78],
+          [284, 96],
+          [290, 116],
+          [288, 138],
+          [276, 154],
+        ],
+      },
+    ],
+    girl: [
+      [[130, 446], [132, 400], 35, 25],
+      [[132, 400], [132, 364], 23, 18],
+      [[96, 460], [112, 462], 17, 16, 1],
+      [[131, 354], [130, 336], 9, 9],
+      [[130, 316], [126, 320], 16, 14, 1.1],
+      [[134, 306], [152, 344], 10, 13, 0.8],
+      [[112, 364], [94, 344], 10, 7, 1],
+      [[94, 344], [86, 332], 6, 4, 1.4],
+      [[150, 366], [176, 352], 11, 7, 2],
+    ],
+    mantle: [
+      {
+        root: [144, 354],
+        edge: [
+          [220, 362],
+          [236, 376],
+          [234, 398],
+          [226, 420],
+          [214, 440],
+          [198, 460],
+          [176, 472],
+        ],
+      },
+    ],
+    about: [134, 480],
+  },
+}
+function pair(f: Form, x: number, y: number, z: number, group: keyof typeof carvings) {
+  const { ledge, youth, wing, girl, mantle, about } = carvings[group]
+  const size = 1.22,
+    grid = 390
+  const limbs = (strokes: Stroke[], [mx, my]: P): Limb[] =>
+    strokes.map(([[a, b], [c, d], r, R, lift = 0.7]) => [
+      [(a - mx) / grid, (my - b) / grid, (lift * r) / grid],
+      [(c - mx) / grid, (my - d) / grid, (lift * R) / grid],
+      r / grid,
+      R / grid,
+    ])
+  // Wings and mantles fan out in ribs, and the skin between them is thin.
+  const ribs = ({ root, edge }: Fan): Stroke[] => [
+    ...edge.map((to): Stroke => [root, to, 6, 6, 1.6]),
+    ...edge
+      .slice(1)
+      .flatMap((to, i): Stroke[] =>
+        [0.33, 0.67].map((t) => [
+          root,
+          [edge[i][0] + (to[0] - edge[i][0]) * t, edge[i][1] + (to[1] - edge[i][1]) * t],
+          5,
+          5,
+          0.9,
+        ]),
+      ),
   ]
   f.use('stone', bronze)
-  sculpt(f, flight, [x, y, z], 1.22, 0.0165)
-  sculpt(f, girl, [x, y, z], 1.22, 0.0175, {
-    hem: 0,
-    top: 0.24,
-    rise: side * 0.3,
-    sag: 0,
-    count: 0,
-    depth: 0.011,
-    pleats: 15,
-  })
+  sculpt(f, limbs([...youth, ...wing.flatMap(ribs)], ledge), [x, y, z], size, 0.0072, undefined, 0.012)
+  sculpt(
+    f,
+    limbs([...girl, ...mantle.flatMap(ribs)], about),
+    [x + ((about[0] - ledge[0]) / grid) * size, y, z],
+    size,
+    0.0076,
+    { hem: 0, top: 0.3, rise: 0, sag: 0, count: 0, depth: 0.007, pleats: 21 },
+    0.012,
+  )
   f.box(x, y - 0.04, z + 0.05, 0.84, 0.035, 0.15, 0.008)
   f.box(x, y - 0.075, z + 0.05, 0.72, 0.035, 0.12, 0.008)
   f.box(x, y - 0.11, z + 0.05, 0.6, 0.035, 0.09, 0.008)
@@ -520,15 +739,15 @@ function pair(f: Form, x: number, y: number, z: number, side: number, dive: bool
 
 function dressing(f: Form) {
   const { back } = sweden
-  for (const [x, side, dive] of [
-    [-3.45, 1, true],
-    [-1.5, -1, false],
-    [1.45, 1, false],
-    [3.52, 1, false],
+  for (const [x, group] of [
+    [-3.45, 'dive'],
+    [-1.5, 'glide'],
+    [1.45, 'hover'],
+    [3.52, 'fall'],
   ] as const)
-    pair(f, x, 1.93, back, side, dive)
+    pair(f, x, 1.93, back, group)
   // The draped figure over the door raises a cup in one hand.
-  f.use('stone', 0xe9e0c9)
+  f.use('stone', 0xf0eeea)
   const robe = standing(
     [
       [-0.17, 0.77, 0.03],
@@ -556,56 +775,116 @@ function dressing(f: Form) {
   })
   f.box(0, 4.3, back + 0.08, 0.86, 0.06, 0.24, 0.01)
   f.box(0, 4.22, back + 0.08, 0.98, 0.08, 0.28, 0.01)
-  // Pale carved bowls between the columns and the piers.
+  // Pale bowls between the columns and the piers: a smooth egg on a low foot, thin vines that
+  // climb it in long curves, and flower heads that stand out from the rim. Outline and vines
+  // from A45691 at 2000 pixels. The back repeats the front.
   for (const s of [-1, 1]) {
     const x = s * 3.33,
       z = -0.3
-    f.use('stone', 0xefe9db)
-    f.box(x, 0, z, 0.42, 0.06, 0.42, 0.01)
+    const clay = 0xddd6c8
+    f.use('stone', clay)
+    // The foot is open in the middle of each side.
+    for (let k = 0; k < 4; k++)
+      f.at(x, 0, z, 45 + k * 90, () => f.box(0, 0, 0.12, 0.2, 0.075, 0.13, 0.015))
+    const side: [number, number][] = [
+      [0.07, 0.2],
+      [0.1, 0.205],
+      [0.15, 0.25],
+      [0.26, 0.332],
+      [0.38, 0.388],
+      [0.5, 0.421],
+      [0.66, 0.442],
+      [0.86, 0.452],
+      [0.885, 0.462],
+      [0.9, 0.455],
+      [0.9, 0.425],
+      [0.66, 0.405],
+      [0.55, 0],
+    ]
+    f.lathe(x, z, side, 48)
     f.lathe(
       x,
       z,
       [
-        [0.06, 0.18],
-        [0.1, 0.17],
-        [0.15, 0.13],
-        [0.2, 0.2],
-        [0.34, 0.34],
-        [0.52, 0.42],
-        [0.68, 0.445],
-        [0.74, 0.47],
-        [0.79, 0.47],
-        [0.79, 0.41],
-        [0.55, 0.37],
-        [0.5, 0],
+        [0.07, 0],
+        [0.07, 0.2],
       ],
-      36,
+      24,
     )
-    const around = (a: number, y: number, out = 0.012): XYZ => {
-      const r = 0.2 + 0.245 * Math.sin(((y - 0.2) / 0.48) * (Math.PI / 2)) + out
+    const radius = (y: number) => {
+      const i = side.findIndex(([h]) => h >= y)
+      const [[y0, r0], [y1, r1]] = [side[i - 1], side[i]]
+      return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0)
+    }
+    const on = (a: number, y: number, out = 0.004): XYZ => {
+      const r = radius(Math.min(0.88, Math.max(0.09, y))) + out
       return [x + r * Math.sin(a), y, z + r * Math.cos(a)]
     }
-    for (let i = 0; i < 9; i++) {
-      const a = (i * 2 * Math.PI) / 9
-      const loop: XYZ[] = []
-      for (let k = 0; k <= 10; k++)
-        loop.push(around(a + (k / 10) * 0.7, 0.66 - 0.17 * Math.sin((k / 10) * Math.PI)))
-      f.tube(loop, (t) => 0.012 + 0.016 * Math.sin(t * Math.PI), 6)
-      const stem: XYZ[] = []
-      for (let k = 0; k <= 8; k++)
-        stem.push(around(a + 0.35 + 0.16 * Math.sin(k * 0.9), 0.24 + k * 0.034))
-      f.tube(stem, (t) => 0.024 - 0.014 * t, 6)
-      f.lathe(
-        ...([around(a, 0.66)[0], around(a, 0.66)[2]] as [number, number]),
+    const vine = (points: [number, number][], thick: number) => {
+      const path: XYZ[] = []
+      for (let i = 1; i < points.length; i++)
+        for (let k = i > 1 ? 1 : 0; k <= 5; k++) {
+          const t = k / 5
+          const [p, q, r, u] = [i - 2, i - 1, i, i + 1].map(
+            (j) => points[Math.max(0, Math.min(points.length - 1, j))],
+          )
+          const mix = (n: 0 | 1) =>
+            0.5 *
+            (2 * q[n] +
+              (r[n] - p[n]) * t +
+              (2 * p[n] - 5 * q[n] + 4 * r[n] - u[n]) * t * t +
+              (3 * q[n] - p[n] - 3 * r[n] + u[n]) * t ** 3)
+          path.push(on(mix(0), mix(1)))
+        }
+      f.tube(path, (t) => thick * (1 - 0.45 * t), 7)
+    }
+    const flower = (a: number, y: number, size: number) => {
+      const petals = 5,
+        spin = 6.28 * f.random()
+      for (let k = 0; k < petals; k++) {
+        const q = spin + (k * 2 * Math.PI) / petals
+        const reach = size * (0.85 + 0.3 * f.random())
+        f.tube(
+          [0.1, 0.6, 1].map((t) =>
+            on(
+              a + (reach * t * Math.cos(q)) / 0.45,
+              y + reach * t * Math.sin(q),
+              0.02 + 0.03 * t * (1.2 - t),
+            ),
+          ),
+          (t) => size * (0.2 + 0.32 * Math.sin(0.5 + 2.2 * t)),
+          7,
+        )
+      }
+      f.tube([on(a, y, 0.02), on(a, y, 0.062)], (t) => size * (0.4 - 0.2 * t), 8)
+    }
+    for (let k = 0; k < 5; k++) {
+      const a = (k * 2 * Math.PI) / 5 + s * 0.2 + 0.12 * (f.random() - 0.5)
+      f.use('stone', clay, f.vary(0.03))
+      vine(
         [
-          [0.62, 0],
-          [0.63, 0.03],
-          [0.67, 0.042],
-          [0.71, 0.03],
-          [0.72, 0],
+          [a + 0.16, 0.09],
+          [a + 0.11, 0.24],
+          [a - 0.1, 0.42],
+          [a - 0.24, 0.55],
+          [a - 0.08, 0.68],
+          [a + 0.27, 0.76],
         ],
-        8,
+        0.017,
       )
+      vine(
+        [
+          [a + 0.24, 0.62],
+          [a + 0.4, 0.57],
+          [a + 0.6, 0.6],
+          [a + 0.95, 0.5],
+        ],
+        0.012,
+      )
+      flower(a + 0.27, 0.79, 0.062)
+      flower(a - 0.24, 0.77, 0.048)
+      flower(a + 0.86, 0.8, 0.058)
+      flower(a + 0.98, 0.52, 0.045)
     }
     // Black funnel lamps on white posts against the side walls.
     const X = s * 4.36
@@ -642,40 +921,49 @@ function dressing(f: Form) {
 // An iron cup on a small foot. coursBeds.ts plants it.
 export const swedishPots = { x: -5.02, rows: [3.5, 5.55, 7.7, 10.1, 12.7, 14.6], soil: 0.4 }
 export function ironPot(f: Form, x: number, y: number, z: number) {
-  f.use('metal', 0x1f1f21)
+  // A bell on a small spreading foot, its lip turned out. A45691 at 2000 pixels.
+  f.use('metal', 0x2a2927)
   f.lathe(
     x,
     z,
     [
-      [0, 0.105],
-      [0.025, 0.11],
-      [0.045, 0.075],
-      [0.075, 0.07],
-      [0.1, 0.105],
-      [0.15, 0.15],
-      [0.22, 0.174],
-      [0.32, 0.18],
-      [0.39, 0.186],
-      [0.42, 0.206],
-      [0.435, 0.206],
-      [0.435, 0.178],
-      [0.36, 0.165],
+      [0, 0.112],
+      [0.012, 0.112],
+      [0.05, 0.094],
+      [0.075, 0.084],
+      [0.082, 0.09],
+      [0.095, 0.112],
+      [0.12, 0.137],
+      [0.155, 0.157],
+      [0.2, 0.17],
+      [0.25, 0.177],
+      [0.31, 0.18],
+      [0.36, 0.184],
+      [0.4, 0.194],
+      [0.428, 0.208],
+      [0.436, 0.21],
+      [0.442, 0.206],
+      [0.436, 0.193],
+      [0.4, 0.178],
+      [0.36, 0.17],
       [0.36, 0],
     ].map(([h, r]) => [y + h, r]),
-    24,
+    36,
   )
-  // A stubby lug stands on the rim at either side. A45691.
+  // A strap rolled up like a scroll stands on the lip at either side.
   for (const s of [-1, 1])
-    f.tube(
-      [
-        [x + 0.142 * s, y + 0.41, z + 0.152 * s],
-        [x + 0.148 * s, y + 0.442, z + 0.158 * s],
-        [x + 0.156 * s, y + 0.442, z + 0.166 * s],
-        [x + 0.152 * s, y + 0.405, z + 0.162 * s],
-      ],
-      0.009,
-      6,
-    )
+    f.at(x, y, z, -43, () => {
+      for (const side of [-0.021, 0, 0.021])
+        f.tube(
+          Array.from({ length: 16 }, (_, i): XYZ => {
+            const a = -2.2 + (i / 15) * 6.6,
+              r = 0.026 - 0.011 * (i / 15)
+            return [side, 0.466 + r * Math.sin(a), s * (0.212 + r * Math.cos(a))]
+          }),
+          0.0115,
+          6,
+        )
+    })
   f.use('wood', 0x2e241b)
   f.lathe(
     x,
@@ -801,14 +1089,48 @@ function bench(f: Form, x: number, y: number, z: number, bearing: number) {
 function forecourt(f: Form) {
   const { landing, pool } = sweden
   const g = -landing
-  // Four worn risers from the landing down to the paving.
-  f.use('stone', stone)
-  f.box(0, -0.13, -1.05, 2 * (sweden.half - 0.7), 0.13, 2.3, 0.012)
+  // Four worn steps of long blocks from the landing down to the paving. In A45691 the treads
+  // are pale and rubbed, the risers a dull grey brown, and the edge has lost its crust in places.
+  const course = (y: number, h: number, w: number, back: number, front: number) => {
+    const [left, right, nose] = [-0.2 - w / 2, -0.2 + w / 2, 0.042]
+    const depth = front - back
+    for (let x = left; x < right - 0.01;) {
+      const long = right - x < 1.7 ? right - x : 0.85 + 0.75 * f.random()
+      f.use('stone', 0x9b9790, f.vary(0.12))
+      f.box(x + long / 2, y, front - 0.154, long - 0.004, h - nose, 0.3, 0.004)
+      // A tread, with a piece or two that broke and show fresh stone.
+      const cuts = [0, long]
+      if (f.random() < 0.55) {
+        const at = (0.15 + 0.6 * f.random()) * long
+        cuts.splice(1, 0, at, Math.min(long - 0.05, at + 0.09 + 0.2 * f.random()))
+      }
+      for (let k = 1; k < cuts.length; k++) {
+        const fresh = k === 2
+        const [u, v] = [
+          x + cuts[k - 1] + (k > 1 ? 0 : 0.002),
+          x + cuts[k] - (k < cuts.length - 1 ? 0 : 0.002),
+        ]
+        f.use('stone', 0xcbc8c1, f.vary(0.07))
+        f.box((u + v) / 2, y + h - nose, (back + front - 0.03) / 2, v - u, nose, depth - 0.03, 0)
+        f.use('stone', fresh ? 0xe2dfd9 : 0xd0cdc6, f.vary(0.05))
+        f.box((u + v) / 2, y + h - nose, front - 0.015, v - u, nose - 0.001, 0.03, 0.009)
+      }
+      x += long
+    }
+  }
   const steps = 3
   for (let i = 0; i <= steps; i++) {
-    const y = g + ((steps - i) * landing) / (steps + 1)
-    f.box(-0.2, y, 0.25 + i * 0.17, 9.05 + i * 0.36, landing / (steps + 1), 1.0 + i * 0.36, 0.014)
+    const [h, front] = [landing / (steps + 1), 0.75 + i * 0.35]
+    course(g + (steps - i) * h, h, 9.05 + i * 0.36, i ? front - 0.6 : -0.25, front)
   }
+  // Floor of the porch.
+  const [wide, rows, across] = [2 * (sweden.half - 0.7), 2, 9]
+  for (let i = 0; i < rows; i++)
+    for (let k = 0; k < across; k++) {
+      f.use('stone', 0xcbc8c1, f.vary(0.08))
+      const [p, q] = [wide / across, 1.95 / rows]
+      f.box(-wide / 2 + (k + 0.5) * p, -0.13, -2.2 + (i + 0.5) * q, p - 0.004, 0.13, q - 0.004, 0.003)
+    }
   // swedenGrounds.ts lays the slabs around the basin.
   const top = g + 0.1
   // Basin walls, seen above and through the water.
@@ -827,111 +1149,105 @@ function forecourt(f: Form) {
   const [ux, uz] = [-0.17, 16.95]
   f.use('stone', stone)
   f.box(ux, top - 0.02, uz, 1.42, 0.2, 2.2, 0.018)
+  // Cast in dark iron with all but no rust. Every outline is read off A45526 at 2000 pixels.
   f.at(ux, top + 0.18, uz, 0, () => {
     f.use('metal', weathered)
-    f.box(0, 0, 0, 0.72, 0.11, 0.72, 0.012)
-    f.box(0, 0.115, 0, 0.71, 0.02, 0.71, 0.008)
-    f.box(0, 0.14, 0, 0.67, 0.71, 0.67, 0.01)
-    f.box(0, 0.85, 0, 0.7, 0.04, 0.7, 0.012)
+    f.box(0, 0, 0, 0.74, 0.135, 0.74, 0.006)
+    f.box(0, 0.135, 0, 0.715, 0.022, 0.715, 0.008)
+    f.box(0, 0.157, 0, 0.7, 0.018, 0.7, 0.007)
+    f.box(0, 0.175, 0, 0.67, 0.69, 0.67, 0.006)
+    f.box(0, 0.865, 0, 0.715, 0.028, 0.715, 0.009)
+    // One slack cord hangs high on each face, nailed near the corners.
     for (let k = 0; k < 4; k++)
       f.at(0, 0, 0, k * 90, () => {
         const swag: XYZ[] = []
-        for (let i = 0; i <= 12; i++)
-          swag.push([-0.27 + i * 0.045, 0.78 - 0.1 * Math.sin((i * Math.PI) / 12), 0.338])
-        f.tube(swag, (t) => 0.007 + 0.009 * Math.sin(t * Math.PI), 6)
-        for (const s of [-1, 1]) f.box(s * 0.3, 0.2, 0.335, 0.012, 0.58, 0.012)
+        for (let i = 0; i <= 14; i++)
+          swag.push([-0.26 + (i * 0.52) / 14, 0.8 - 0.075 * Math.sin((i * Math.PI) / 14), 0.337])
+        f.tube(swag, (t) => 0.004 + 0.008 * Math.sin(t * Math.PI), 6)
+        for (const s of [-1, 1]) f.box(s * 0.26, 0.793, 0.336, 0.03, 0.014, 0.012, 0.004)
       })
-    // A tall body that tapers to a low domed foot, read off A45526 at 2000 pixels.
-    const y = 0.89,
-      tall = 1.09
+    const y = 0.893
     const body = [
       [0, 0.24],
-      [0.025, 0.245],
-      [0.045, 0.21],
-      [0.07, 0.15],
-      [0.1, 0.118],
-      [0.125, 0.115],
-      [0.14, 0.135],
-      [0.155, 0.13],
-      [0.2, 0.158],
-      [0.28, 0.21],
-      [0.38, 0.262],
-      [0.5, 0.31],
-      [0.62, 0.343],
-      [0.72, 0.355],
-      [0.8, 0.354],
-      [0.84, 0.342],
-      [0.855, 0.36],
-      [0.885, 0.36],
-      [0.9, 0.33],
-      [0.9, 0.3],
-      [0.93, 0.305],
-      [0.955, 0.235],
-      [0.98, 0.13],
-      [0.995, 0.06],
-      [1.015, 0.048],
-      [1.04, 0.066],
-      [1.075, 0.06],
-      [1.105, 0.02],
-      [1.11, 0],
-    ].map(([h, r]) => [h * tall, r * 0.97])
+      [0.016, 0.24],
+      [0.024, 0.226],
+      [0.1, 0.178],
+      [0.118, 0.17],
+      [0.122, 0.148],
+      [0.135, 0.138],
+      [0.15, 0.142],
+      [0.17, 0.165],
+      [0.2, 0.198],
+      [0.25, 0.235],
+      [0.32, 0.274],
+      [0.4, 0.308],
+      [0.48, 0.335],
+      [0.56, 0.354],
+      [0.64, 0.366],
+      [0.72, 0.371],
+      [0.79, 0.368],
+      [0.845, 0.36],
+      [0.862, 0.352],
+      [0.868, 0.34],
+      [0.905, 0.29],
+      [0.935, 0.246],
+      [0.955, 0.222],
+      [0.968, 0.214],
+      [0.974, 0.226],
+      [0.984, 0.226],
+      [0.99, 0.212],
+      [1.0, 0.15],
+      [1.014, 0.09],
+      [1.026, 0.05],
+      [1.036, 0.047],
+      [1.05, 0.062],
+      [1.08, 0.076],
+      [1.11, 0.079],
+      [1.145, 0.071],
+      [1.18, 0.052],
+      [1.2, 0.03],
+      [1.21, 0],
+    ]
     f.lathe(
       0,
       0,
       body.map(([h, r]) => [h + y, r]),
-      48,
+      56,
     )
-    const skin = (h: number) => {
-      const i = Math.max(
-        1,
-        body.findIndex(([q]) => q >= h),
-      )
-      const [[p, q], [r, t]] = [body[i - 1], body[i]]
-      return q + ((h - p) / (r - p)) * (t - q)
-    }
-    for (const h of [0.49, 0.87]) {
-      const cord: XYZ[] = []
-      const r = skin(h) + 0.003
-      for (let i = 0; i <= 40; i++)
-        cord.push([r * Math.sin((i * Math.PI) / 20), y + h, r * Math.cos((i * Math.PI) / 20)])
-      f.tube(cord, 0.009, 5)
-    }
-    // The band between the cords is packed with low relief too worn to name in any
-    // photograph, so it is only the broken surface that is copied, not a subject.
-    for (let i = 0; i < 90; i++) {
-      const a = i * 2.399963,
-        h = 0.54 + 0.28 * f.random(),
-        lean = 0.9 * (f.random() - 0.5),
-        long = 0.05 + 0.05 * f.random()
-      const worn: XYZ[] = []
-      for (let k = 0; k <= 4; k++) {
-        const t = k / 4 - 0.5,
-          q = Math.min(0.85, Math.max(0.51, h + t * long)),
-          b = a + (lean * t * long + 0.012 * Math.sin(k * 1.7 + i)) / 0.33,
-          r = skin(q) - 0.004
-        worn.push([r * Math.sin(b), y + q, r * Math.cos(b)])
-      }
-      f.tube(worn, (t) => 0.004 + 0.011 * Math.sin(t * Math.PI), 5)
-    }
-    // Thick ears stand upright at either side.
-    for (const s of [-1, 1])
+    // The knob is a closed bud, its scales in spirals.
+    for (let i = 0; i < 44; i++) {
+      const t = (i + 0.5) / 44,
+        a = i * 2.399963,
+        h = 1.05 + 0.145 * t,
+        r = 0.079 * Math.sqrt(Math.max(0, 1 - ((h - 1.108) / 0.1) ** 2)) - 0.006
       f.tube(
-        [
-          [0.3, 0.55],
-          [0.36, 0.585],
-          [0.392, 0.65],
-          [0.402, 0.74],
-          [0.402, 0.83],
-          [0.39, 0.885],
-          [0.365, 0.89],
-          [0.352, 0.85],
-          [0.345, 0.79],
-        ].map(([x, h]): XYZ => [s * x * 0.97, y + h * tall, 0]),
-        0.03,
-        8,
+        [-1, -0.5, 0, 0.5, 1].map((k): XYZ => [r * Math.sin(a), y + h + 0.016 * k, r * Math.cos(a)]),
+        (t) => 0.002 + 0.0085 * Math.sin(t * Math.PI),
+        6,
       )
+    }
+    // Upright ears rise past the shoulder at either side. Against the light they are solid.
+    for (const s of [-1, 1]) {
+      const ring = Array.from({ length: 25 }, (_, i): XYZ => {
+        const a = (i / 24) * 2 * Math.PI
+        return [s * (0.4 + 0.034 * Math.cos(a)), y + 0.81 + 0.118 * Math.sin(a), 0]
+      })
+      for (const z of [-0.028, 0, 0.028])
+        f.tube(
+          ring.map(([x, h]) => [x, h, z]),
+          0.021,
+          8,
+        )
+      for (const z of [-0.012, 0.012])
+        for (let i = 1; i < 25; i++) {
+          const mid: XYZ = [s * 0.4, y + 0.81, z],
+            [p, q] = [ring[i - 1], ring[i]].map(([x, h]): XYZ => [x, h, z])
+          if (z * s > 0) f.tri(mid, p, q)
+          else f.tri(mid, q, p)
+        }
+    }
   })
-  // Geraniums line the lawn, small iron jars stand opposite.
+  // Geraniums line the lawn.
   for (const z of swedishPots.rows) {
     ironPot(f, swedishPots.x, g + 0.06, z)
     if (z > 5) {
@@ -948,37 +1264,64 @@ function forecourt(f: Form) {
       )
     }
   }
-  for (const z of [4.6, 8.62, 13]) {
-    f.use('metal', 0x2b2422)
-    f.lathe(
-      4.25,
-      z,
-      [
-        [top, 0.17],
-        [top + 0.04, 0.16],
-        [top + 0.09, 0.11],
-        [top + 0.2, 0.2],
-        [top + 0.32, 0.23],
-        [top + 0.42, 0.2],
-        [top + 0.47, 0.12],
-        [top + 0.51, 0.12],
-        [top + 0.54, 0.17],
-        [top + 0.54, 0.1],
-        [top + 0.4, 0],
-      ],
-      24,
-    )
-    for (const s of [-1, 1])
-      f.tube(
-        [
-          [4.25 + s * 0.21, top + 0.36, z],
-          [4.25 + s * 0.29, top + 0.43, z],
-          [4.25 + s * 0.2, top + 0.46, z],
-        ],
-        0.014,
-        5,
-      )
-  }
+  // Two iron vessels stand by the mast. The tub hides the foot of the nearer one, and the nearer
+  // one the top of the other, which is therefore only a plain dome. A45526.
+  f.use('metal', 0x3a322f)
+  f.lathe(
+    4.52,
+    12,
+    [
+      [0, 0.2],
+      [0.03, 0.2],
+      [0.05, 0.175],
+      [0.09, 0.19],
+      [0.2, 0.236],
+      [0.33, 0.27],
+      [0.45, 0.288],
+      [0.54, 0.286],
+      [0.6, 0.262],
+      [0.64, 0.215],
+      [0.665, 0.15],
+      [0.685, 0.105],
+      [0.71, 0.086],
+      [0.75, 0.084],
+      [0.785, 0.1],
+      [0.8, 0.112],
+      [0.812, 0.112],
+      [0.812, 0.085],
+      [0.72, 0.07],
+      [0.7, 0],
+    ].map(([h, r]) => [top + h, r]),
+    40,
+  )
+  for (let k = 0; k < 4; k++)
+    f.at(4.52, top, 12, 20 + k * 90, () => {
+      const ear: XYZ[] = []
+      for (let i = 0; i <= 12; i++) {
+        const a = -0.5 + (i / 12) * 4.1
+        ear.push([0, 0.65 + 0.05 * Math.sin(a), 0.19 + 0.05 * Math.cos(a)])
+      }
+      f.tube(ear, 0.016, 7)
+    })
+  f.lathe(
+    4.22,
+    10,
+    [
+      [0, 0.262],
+      [0.02, 0.262],
+      [0.032, 0.245],
+      [0.07, 0.212],
+      [0.12, 0.178],
+      [0.19, 0.15],
+      [0.28, 0.135],
+      [0.38, 0.13],
+      [0.45, 0.122],
+      [0.5, 0.09],
+      [0.52, 0.04],
+      [0.525, 0],
+    ].map(([h, r]) => [top + h, r]),
+    32,
+  )
   for (const x of [5.24, -5]) tub(f, x, g, 21.65)
   // The low box edging of the long grass and the path that crosses it. The
   // grass is in swedenGrounds.ts.
@@ -1006,8 +1349,31 @@ function forecourt(f: Form) {
         }
       f.bar([-w / 2, 0.36, 0], [w / 2, 0.36, 0], 0.012)
     })
-  bench(f, 7.6, g, 9.5, -90)
-  bench(f, 7.6, g, 13.4, -90)
+  // One iron bench without a back at the edge of the paving, its ends solid and spread at the
+  // foot. Only the near end is in A45691; the other repeats it.
+  f.use('metal', 0x2b2c2c)
+  for (const z of [5.7, 7.9]) {
+    const side = [
+      [0, 0.33],
+      [0.03, 0.32],
+      [0.1, 0.27],
+      [0.22, 0.225],
+      [0.36, 0.215],
+      [0.5, 0.235],
+      [0.56, 0.255],
+    ]
+    for (let i = 1; i < side.length; i++) {
+      const [[h0, w0], [h1, w1]] = [side[i - 1], side[i]]
+      const at = (h: number, w: number, d: number): XYZ => [4.44 + w, top - 0.02 + h, z + d]
+      for (const s of [-1, 1]) {
+        const d = 0.022 * s
+        f.quad(at(h0, -w0 * s, d), at(h0, w0 * s, d), at(h1, w1 * s, d), at(h1, -w1 * s, d))
+        f.quad(at(h0, w0 * s, d), at(h0, w0 * s, -d), at(h1, w1 * s, -d), at(h1, w1 * s, d))
+      }
+    }
+  }
+  f.box(4.44, top + 0.53, 6.8, 0.56, 0.045, 2.44, 0.014)
+  f.box(4.44, top + 0.49, 6.8, 0.46, 0.05, 2.2, 0.006)
   // It turns its back to the lawn, beside the cauldron at the avenue door.
   bench(f, 8.1, g, -2.95, 193)
   // Bare pine mast at the edge of the paving, its rope made fast at chest height
@@ -1043,11 +1409,6 @@ function forecourt(f: Form) {
     f.bar([0.15, 0.78, 0], [0.09, 12.58, 0], 0.011)
     f.bar([0.15, 0.78, 0.03], [0.09, 12.58, 0.03], 0.011)
     for (let i = 0; i < 4; i++) f.box(0.15, 0.7 + i * 0.035, 0, 0.045, 0.02, 0.09, 0.008)
-  })
-  // The block under Milles's triton (sculptureSites.ts), where A45526, A45691 and A46147S cross.
-  f.at(7.75, g, 1.83, -10, () => {
-    f.use('stone', 0xd3c9b6)
-    f.box(0, 0, 0, 0.6, 0.92, 0.44, 0.015)
   })
 }
 export function swedenPavilion(f: Form) {
