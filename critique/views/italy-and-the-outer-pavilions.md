@@ -1029,6 +1029,48 @@ layout 2.5 · shape 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
 
 **Next:** The crowns are an even, bright green wall over dull stones. The photograph has dark, backlit masses with a large opening to the sky at the left, and sun on slabs, kerbs and shrubs.
 
+## A45619S
+
+**The inn on the village square** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45619S.webp" width="300" alt="Photograph A45619S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2 · art 1.5 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade
+2. The chestnut above is large single leaves like folded cards on bare branches. The photograph has a dense, dark, fine-leaved mass
+3. The tall trees behind the roofs at the left are missing
+4. The low pavilion at the right is a pale, clean box. In the photograph it sinks into deep shade
+5. The tiled gable of the bakery has large, wavy, mauve tiles. The photograph has small, flat, ochre ones
+6. The terrace has a high, sharp stone edge. The photograph has a thin one, almost level with the gravel
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Open room and pier | fail | fail | a flat brown box instead of black depth |
+| Shutters and orange boards | fail | fail | one embossed bump on grey plaster |
+| Chimney, dormer and wheel sign | fail | fail | large mauve tiles |
+| Terrace, chairs and kerb | fail | fail | a high, sharp kerb |
+| Half-hip and chimney of the roof | fail | fail | a smooth pipe for the ridge |
+
+**release 41, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 1.5 · materials 3 · planting 2.5 · light 3 · beauty 3
+
+1. The sunlit ground is a cold blue white, like snow. The photograph has pale, warm gravel. Measured: 104, 110, 119 in the foreground, where release 35 had a brown 85, 81, 72
+2. The gable stays mid grey while the ground glares. In the photograph the gable is the brightest thing in the picture and blazes in full sun
+3. The leaves overhead are large black paper cut-outs without any green
+4. The open room is a milky brown grey, where the photograph is nearly black
+5. The pavilion at the right is large, pale and bare; the photograph has a dark one with columns
+6. The tall trees behind the left house are missing
+7. The same embossed lumps cover every wall
+
+**Next:** The gable is mid grey. In the photograph sunlit limewash blazes and is the brightest thing in the picture. The sun of this view seems to graze that wall, so its hour needs checking.
+
 ## A45634S
 
 **Corner of the Spanish pavilion** · matters 3 of 5
@@ -1650,36 +1692,6 @@ layout 2 · shape 2 · art 4 · materials 2.5 · planting 2 · light 1.5 · beau
 6. The plaster's bumps are coarse and uniform, the steps ruler-straight
 
 **Next:** The carved reliefs over the arches and the draped, gilded statue are missing.
-
-## A45619S
-
-**The inn on the village square** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45619S.webp" width="300" alt="Photograph A45619S"> |  |
-| Outline score |  |
-
-**release 35, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2 · art 1.5 · materials 3 · planting 3 · light 2.5 · beauty 2
-
-1. The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade
-2. The chestnut above is large single leaves like folded cards on bare branches. The photograph has a dense, dark, fine-leaved mass
-3. The tall trees behind the roofs at the left are missing
-4. The low pavilion at the right is a pale, clean box. In the photograph it sinks into deep shade
-5. The tiled gable of the bakery has large, wavy, mauve tiles. The photograph has small, flat, ochre ones
-6. The terrace has a high, sharp stone edge. The photograph has a thin one, almost level with the gravel
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Open room and pier | fail | fail | a flat brown box instead of black depth |
-| Shutters and orange boards | fail | fail | one embossed bump on grey plaster |
-| Chimney, dormer and wheel sign | fail | fail | large mauve tiles |
-| Terrace, chairs and kerb | fail | fail | a high, sharp kerb |
-| Half-hip and chimney of the roof | fail | fail | a smooth pipe for the ridge |
-
-**Next:** The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade.
 
 ## A45629
 

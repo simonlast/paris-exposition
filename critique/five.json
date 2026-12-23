@@ -1596,6 +1596,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "Veranda roof and fence burn near white"
+      },
+      "A45619S": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Blue-white ground, like snow"
       }
     }
   }

@@ -28201,6 +28201,31 @@
       "worst": "a smooth pipe for the ridge"
      }
     ]
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 3
+    },
+    "kept": false,
+    "finds": [
+     "The sunlit ground is a cold blue white, like snow. The photograph has pale, warm gravel. Measured: 104, 110, 119 in the foreground, where release 35 had a brown 85, 81, 72",
+     "The gable stays mid grey while the ground glares. In the photograph the gable is the brightest thing in the picture and blazes in full sun",
+     "The leaves overhead are large black paper cut-outs without any green",
+     "The open room is a milky brown grey, where the photograph is nearly black",
+     "The pavilion at the right is large, pale and bare; the photograph has a dark one with columns",
+     "The tall trees behind the left house are missing",
+     "The same embossed lumps cover every wall"
+    ],
+    "holds": "Pale ground against deep shade, with the edge of the shadow where the photograph has it"
    }
   ],
   "pictures": []
