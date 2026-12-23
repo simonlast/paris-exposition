@@ -1,4 +1,4 @@
-import { courtGround } from './invalidesCourt.ts'
+import { courtGround, courtPaving } from './invalidesCourt.ts'
 import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
 import { cityShade, closeCity } from '../kit.ts'
@@ -249,6 +249,9 @@ ${walks('vGround')}
     groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
+  #ifdef FORECOURT
+  if(lawn<.5) courtPaving(vGround,gx,gy,px,grain,diffuseColor.rgb,groundTilt);
+  #endif
   #ifdef OVER_SITE
   if(officeCourt(vGround)||moserFloor(vGround)) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
@@ -336,11 +339,12 @@ export function city(scene: T.Scene) {
       mesh.layers.set(closeCity)
     }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
-  const streetFinish = (overSite = false) => {
+  const streetFinish = (overSite = false, forecourt = false) => {
     const paving = new T.MeshStandardMaterial({
       roughness: 0.95,
     })
-    paving.customProgramCacheKey = () => (overSite ? 'palace-lawns' : 'paris-streets')
+    paving.customProgramCacheKey = () =>
+      forecourt ? 'invalides-court' : overSite ? 'palace-lawns' : 'paris-streets'
     paving.onBeforeCompile = (s) => {
       const { maps } = scans
       if (maps) {
@@ -377,6 +381,7 @@ export function city(scene: T.Scene) {
         concordeGLSL +
         officeCourtGLSL +
         moserFloor +
+        (forecourt ? '\n#define FORECOURT\n' + courtPaving : '') +
         '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)
@@ -395,7 +400,7 @@ export function city(scene: T.Scene) {
     return paving
   }
   add(geometry(plan.ground), streetFinish(), 'Paris streets').position.y = 0.03
-  add(courtGround(), streetFinish(), 'Court of the Invalides')
+  add(courtGround(), streetFinish(false, true), 'Court of the Invalides')
   // The survey stops at the edge of the site, which cuts through the palace
   // gardens. Lay their turf and shaded earth over the gravel on this side.
   const strip = (corners: readonly (readonly [number, number])[]) => {

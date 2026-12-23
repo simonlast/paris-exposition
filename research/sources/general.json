@@ -544,6 +544,20 @@
    "*"
   ]
  },
+ "panoramax-foreign-ministry": {
+  "type": "photograph",
+  "title": "The foreign minister's house on the quai d'Orsay today",
+  "maker": "Immergis for the City of Paris",
+  "date": "September 2023",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=1158c503-b851-419b-9232-a849e3c32f4a",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "Thirteen bays between two pavilions, half columns, roundels, balconies and roofs, unchanged since 1925.",
+  "supports": [
+   "view-river"
+  ]
+ },
  "panoramax-gabriel": {
   "type": "photograph",
   "title": "Gabriel's two palaces on the Place de la Concorde today",

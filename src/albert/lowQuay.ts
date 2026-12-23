@@ -143,7 +143,7 @@ export function albertQuay() {
     const plate = x === reach.west ? 'XI' : 'IX'
     const u = toPlate(plate, x, x === reach.west ? 5 : -45)[0]
     const part = bank.find((b) => b.plate === plate)!
-    const [p, q] = [lineAt(part.parapet, u), lineAt(part.lip, u) + 12]
+    const [p, q] = [lineAt(part.parapet, u), lineAt(part.lip, u) + (x === reach.west ? 12 : lipWidth)]
     inFrame(plate, () => {
       quayBox(u, -9, (p + q) / 2, q - p, 8.99, 0.8, pale, 90)
       box(u, 0, (p + q) / 2, 0.47, 0.66, q - p, stone)

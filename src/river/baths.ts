@@ -65,7 +65,7 @@ function roof(m: Mass, x: Spot, z: Spot, y: [number, number], alongX: boolean) {
     m.quad(corners[0], corners[1], corners[2], corners[3], tone, Finish.lead)
   }
   // The edge board under the sheets.
-  m.box((a + b) / 2, Math.min(p, q) - 0.22, (c + d) / 2, b - a, 0.2, d - c, shade(boards, 0.8))
+  m.box((a + b) / 2, Math.min(p, q) - 0.34, (c + d) / 2, b - a, 0.2, d - c, shade(boards, 0.8))
 }
 
 export function baths(m: Mass) {
@@ -77,22 +77,22 @@ function deligny(m: Mass) {
   const [long, deep, eaves] = [86.4, 27, 5.2]
   const pool = { x: [8.6, 78.6] as Spot, z: [4.8, 19.8] as Spot }
   // Hull, and the four outer walls on it.
-  m.box(long / 2, 0, 2.4, long + 0.5, 0.7, 5.2, hull)
-  m.box(long / 2, 0, 23.4, long + 0.5, 0.7, 7.6, hull)
-  m.box(4.3, 0, deep / 2, 9, 0.7, deep, hull)
-  m.box(82.5, 0, deep / 2, 8.2, 0.7, deep, hull)
-  wall(m, [long, 0], [0, 0], 0.7, eaves, boards)
-  wall(m, [0, 0], [0, deep], 0.7, eaves + 0.3, boards)
-  wall(m, [0, deep], [8.6, deep], 0.7, eaves + 0.3, boards)
-  wall(m, [8.6, 25.6], [long - 8, 25.6], 0.7, eaves - 0.7, boards)
-  wall(m, [long - 8, deep], [long, deep], 0.7, eaves, boards)
-  wall(m, [long, deep], [long, 0], 0.7, eaves, boards)
+  m.box(43.6, 0, 2.4, 69.6, 0.62, 5.2, hull)
+  m.box(43.6, 0, 23.4, 69.6, 0.62, 7.6, hull)
+  m.box(4.275, 0, 13.5, 9.05, 0.62, 27.4, hull)
+  m.box(82.525, 0, 13.5, 8.25, 0.62, 27.4, hull)
+  wall(m, [long, 0], [0, 0], 0.6, eaves, boards)
+  wall(m, [0, 0], [0, deep], 0.6, eaves + 0.3, boards)
+  wall(m, [0, deep], [8.6, deep], 0.6, eaves + 0.3, boards)
+  wall(m, [8.6, 25.6], [long - 8, 25.6], 0.6, eaves - 0.7, boards)
+  wall(m, [long - 8, deep], [long, deep], 0.6, eaves, boards)
+  wall(m, [long, deep], [long, 0], 0.6, eaves, boards)
   // Roofs: the end by the bridge stands a step above the long wings.
   roof(m, [-0.3, 8.8], [-0.3, deep + 0.3], [eaves + 0.35, eaves + 0.75], false)
   roof(m, [8.8, long - 8], [-0.3, pool.z[0]], [eaves, eaves + 0.45], true)
   roof(m, [8.8, long - 8], [pool.z[1], 25.9], [eaves + 0.45, eaves - 0.6], true)
   roof(m, [long - 8, long + 0.3], [-0.3, deep + 0.3], [eaves + 0.45, eaves], false)
-  m.box(8.8, eaves + 0.1, deep / 2, 0.12, 0.66, deep + 0.6, boards)
+  m.box(8.8, eaves + 0.1, deep / 2, 0.12, 0.8, deep + 0.6, boards)
   // Gallery round the pool. Its river side is an arcade of twenty-four arches.
   const n = 24,
     step = (pool.x[1] - pool.x[0]) / n,
@@ -135,7 +135,7 @@ function deligny(m: Mass) {
   wall(m, [pool.x[0], pool.z[1]], [pool.x[0], pool.z[0]], 0.6, eaves + 0.3, inner, 2.9)
   wall(m, [pool.x[1], pool.z[0]], [pool.x[1], pool.z[1]], 0.6, eaves + 0.3, inner, 2.9)
   wall(m, [pool.x[1], pool.z[1]], [pool.x[0], pool.z[1]], 0.6, eaves + 0.3, inner, 2.9)
-  m.box(pool.x[1] - 1.2, 0.55, 12.3, 2.4, 0.22, 15, deck)
+  m.box(pool.x[1] - 1.2, 0.55, 13.4, 2.4, 0.22, 12.8, deck)
   // Two footways hang across the water from end to end.
   for (const [at, wave] of [
     [9.2, 0.35],
@@ -161,9 +161,9 @@ function deligny(m: Mass) {
 function small(m: Mass) {
   const [long, eaves] = [52.4, 3.9]
   m.box(2.4, 0, 9.25, 5.1, 0.6, 18.8, hull)
-  m.box(long / 2, 0, 2.4, long, 0.6, 4, hull)
-  m.box(long / 2, 0, 17, long, 0.6, 3.6, hull)
-  m.box(50.4, 0, 9.25, 4.2, 0.6, 17, hull)
+  m.box(26.625, 0, 2.4, 43.35, 0.6, 4, hull)
+  m.box(26.625, 0, 17, 43.35, 0.6, 3.6, hull)
+  m.box(50.4, 0, 9.25, 4.2, 0.6, 18.8, hull)
   // The cabins at the bridge end stand higher than the rest.
   wall(m, [4.8, 0], [0, 0], 0.6, eaves + 1, boards)
   wall(m, [0, 0], [0, 18.5], 0.6, eaves + 1, boards)

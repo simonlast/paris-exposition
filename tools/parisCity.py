@@ -9,6 +9,7 @@ something of ordinary height stood there. Vertical photograph A-145_0002
 
   pip install numpy scipy shapely pillow
   python3 tools/parisCity.py .test/bdtopo            # --kerbs: only the kerbs of the Concorde
+                                                     # --ministry: only the lawns of the foreign ministry
                                                      # --streets: only the streets in FLANKS and the trees of the avenue
 
 The folder caches the download. Writes public/city/houses.bin (houses and
@@ -227,6 +228,12 @@ MOAT = pair((-112.8, 742), (-112.8, 626.5), (-52, 616.3), (-52, 607), (-7.6, 607
 FORECOURT = box(-104.3, 617, 100.7, 744)
 LAWNS = (pair((-92, 647), (-31.3, 637.2), (-29, 642.4), (-92, 714))
          + pair((-20, 647), (-55.6, 718), (-86, 718)) + pair((-9.8, 650), (-9.8, 718), (-50.6, 718)))
+# The foreign ministry from D-117_0035: grass between the stairs, a bed behind the
+# railing and the garden with one path, dark between its trees.
+MINISTRY = [Polygon([(183.5, 114.5), (227.6, 115.4), (227.2, 127), (183, 126)]), Polygon([(184, 90.6), (213, 90.3), (211, 97.4), (186, 97.6)]),
+            Polygon([(172, 152), (212.4, 152), (212.4, 214), (208, 240), (200, 276), (172, 276)]),
+            Polygon([(215.6, 152), (243, 152), (243, 276), (203.6, 276), (211.4, 240), (215.6, 214)])]
+LAWNS += MINISTRY
 
 # The exposition's own ground, and the river with the quays modelled there.
 WEST, EAST_END = -1000, 472
@@ -439,6 +446,8 @@ GROVES = [g.difference(unary_union([box(p['x'] - p['w'] / 2, p['z'] - p['d'] / 2
 
 
 def main():
+    if '--ministry' in sys.argv:
+        return ministry()
     houses = list(shapes(fetch('batiment', 'geometrie,hauteur,nombre_d_etages,date_d_apparition,nature,construction_legere,materiaux_de_la_toiture,usage_1')))
     green = [p for p, q in shapes(fetch('zone_de_vegetation', 'geometrie,nature')) if q['nature'] != 'Vigne']
     water = unary_union([p for p, q in shapes(fetch('surface_hydrographique', 'geometrie,nature,persistance')) if p.area > 3000])
@@ -794,6 +803,17 @@ def replant(fresh=False):
     im = Image.fromarray(picture.clip(0, 255).astype('u1'))
     im.save(path, quality=82, method=6)
     print(path.name, im.size, path.stat().st_size)
+
+
+def ministry():
+    """Lay the lawns of the foreign ministry in the picture that is there."""
+    path = ROOT / 'public/city/ground.webp'
+    picture = np.asarray(Image.open(path).convert('RGB')).copy()
+    i0, i1, j0, j1 = [round(v / CELL) for v in (138 - X0, 246 - X0, 90 - Z0, 278 - Z0)]
+    x, z = np.meshgrid(X0 + (np.arange(i0, i1) + 0.5) * CELL, Z0 + (np.arange(j0, j1) + 0.5) * CELL)
+    green = contains(unary_union(MINISTRY), points(x.ravel(), z.ravel())).reshape(x.shape)
+    picture[j0:j1, i0:i1, 1] = np.where(green, 255, 0)
+    Image.fromarray(picture).save(path, quality=92, method=6)
 
 
 def save_kerbs(edge):

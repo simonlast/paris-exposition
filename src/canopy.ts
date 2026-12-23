@@ -16,10 +16,11 @@ export const canopy: { at: number; runs: [number, number][]; low?: boolean }[] =
   { at: 60, runs: [[168, 285]] },
   { at: 67.5, runs: [[126, 285]] },
   { at: 75, runs: [[126, 285]] },
+  { at: 95.5, runs: [[133, 158]] },
+  // Behind the kerb of the quay road, which follows z + 0.1x = 97.
   {
-    at: 95.5,
+    at: 97.9,
     runs: [
-      [133, 158],
       [178, 192],
       [200, 285],
     ],
