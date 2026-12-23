@@ -33,7 +33,7 @@ import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { poolPictures } from './renderer/around.ts'
 import { waterUniforms } from './renderer/water.ts'
-import { jetMesh } from './renderer/jets.ts'
+import { fairJets } from './renderer/jets.ts'
 import { riverSurface } from './renderer/river'
 import {
   riverInView,
@@ -196,7 +196,8 @@ export async function world(
   const reflectWindows = windowMirrors(
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
-  scene.add(jetMesh())
+  const jets = fairJets()
+  scene.add(...jets.meshes)
   const aroundPools = poolPictures(scene)
   drawAlike(scene)
   air.bind(scene, shelter, bounce)
@@ -293,6 +294,8 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
+  // What the windows in view show from behind the visitor's back.
+  let mirrored: ((box: T.Box3) => boolean) | undefined
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
@@ -382,6 +385,7 @@ export async function world(
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
+    jets.show(lens?.id)
     const relit = previousLight !== light
     if (relit) {
       // Restore walk lighting before a surface can appear in a mirror.
@@ -489,7 +493,18 @@ export async function world(
       water.material.uniforms.indirect.value = false
       probe?.end()
     }
-    advanceTrees(seconds, camera.position, frustum, hidden)
+    const mirrors = {
+      renderer,
+      scene,
+      eye: camera,
+      frustum,
+      light,
+      still: !!lens,
+      opening: arriving,
+      hidden,
+    }
+    if (moved || relit) mirrored = reflectWindows.aim(mirrors)
+    advanceTrees(seconds, camera.position, frustum, hidden, mirrored)
     if (moved || relit) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -507,19 +522,9 @@ export async function world(
     if (moved || relit || unsharp) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
-      const update = {
-        renderer,
-        scene,
-        eye: camera,
-        frustum,
-        light,
-        still: !!lens,
-        opening: arriving,
-        hidden,
-      }
-      unsharp = reflectWindows(update)
+      unsharp = reflectWindows(mirrors)
       for (const pane of Object.values(finishes.bent)) {
-        pane.prepare(update)
+        pane.prepare(mirrors)
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false

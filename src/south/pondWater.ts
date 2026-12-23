@@ -58,7 +58,7 @@ export function pondWater() {
              }
              vec3 lit=totalDiffuse/max(diffuseColor.rgb,vec3(.004));
              // A reddish tone marks a shallow basin, whose pale floor shows through.
-             vec3 murk=mix(vec3(.012,.0125,.0075),vec3(.075,.073,.06),step(.03,vColor.r));
+             vec3 murk=mix(vec3(.027,.028,.018),vec3(.075,.073,.06),step(.03,vColor.r));
              outgoingLight=waterSeen(pondAt,look,up,seen,lit,murk);
            }
          }

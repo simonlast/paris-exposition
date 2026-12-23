@@ -29,8 +29,11 @@ A house window works out its mirror per pixel, without drawing anything twice. O
 
 ## Traps
 
+- A mirror image that cannot come from where the pane stands says that the pane stands otherwise. In A45499S the cut corner of Place Clichy mirrors a nude that a flat pane would never show: the window is two panes that meet in a point.
 - Reflections look strong where the shop behind is dark and weak where it is lit. Fix the light in the shop, not the glass.
 - A reflection is evidence. The plate of Fers émaillés (CNAM-XI-17) shows a bridge lamp over the left pots and dark rounded masses, probably trees, reaching two thirds up the glass under a pale sky. Ours has the lamp at the far left and a low, distant river bank. So the shop may have stood nearer a bank than we have it.
+
+- Trees are put out only where the eye looks. For the windows, `aim` in `src/renderer/glass.ts` also asks for those that a pane mirrors from behind your back, in the detail of a tree 50 m off. Without it the panes showed bare roofs where the plates have foliage.
 
 ## Tried and dropped
 

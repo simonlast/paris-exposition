@@ -15,15 +15,20 @@
 
 - Lalique's fountain runs: a thin jet from every corner of every tier, after a night photograph of 1925. It breaks into drops and stirs the pool where it lands.
 - The two mosaic pools of the Porte Saint-Dominique-Constantine mirror the white wall. They were flat dark sheets.
+- Still water has a little silt in it. Where it mirrors dark things its lightness was 14 to 19, and the plates A45677, A45691 and A45526 have 29, 21 and 36.
+- The Japanese house has its flag, on a tall mast banded in black and white. An air photograph of October shows both, and a corner of them stands in A45712S.
+- Shop windows mirror the trees behind you. They were left out unless they also stood in view.
 - White lines along mirrored roof edges are gone: only taps near the distance that was met are averaged.
 - The end windows of Nancy have two bars across, as in A46211S.
+- One tall jet runs in Moser's garden, after plate LVI of volume XI.
+- The windows of Place Clichy are folded panes, as their mirror images in A45499S prove, and mirror the nude and the fence.
 - La Maîtrise's long windows and Pomone's salon have clear glass before their drawn curtains. The crowns that were painted on the cloth are gone.
 
-- In release 36 a side of the pools' surroundings cost about 100 ms in one frame on the Mac mini, and the first picture in the cloud took five minutes instead of one. Now each side is put together over ten frames for whoever walks, and a photograph only the sides that its water mirrors.
+- In release 36 a side of the pools' surroundings cost about 100 ms in one frame on the Mac mini, and the first picture in the cloud took five minutes instead of one. Most of that went into the plants of the whole fair, put out anew for every side. Now a side puts out only what it sees, in six parts for whoever walks, and a photograph only the sides that its water mirrors.
 
 ## Did not work
 
-- Drawing the surroundings at half their size, or in six upright strips: the first left the mirrored urn jagged, and both saved little, because half the work of a side does not depend on its size.
+- Drawing the surroundings at half their size, or in six upright strips: the first left the mirrored urn jagged, and both saved little, because every side put out all the plants of the fair.
 - Forty to seventy steps along the ray, however they were spaced: each missed something, and left teeth along pillars and a torn neck on an urn. Now a small map of the nearest thing in every block lets the ray stride through empty air and step finely only near things.
 - One picture alone: whatever stood behind an urn at the rim was stretched across the water. Hence the second picture without the rim.
 - Leaving out only what stands within 1.8 m of the rim cut a plinth in half. It takes 2.9 m.

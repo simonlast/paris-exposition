@@ -194,44 +194,80 @@ function lozenge(x: number, y: number, z: number) {
   beam(x, y, z + 0.008, x, y + 0.6, z + 0.008, 0.01, 0.01, lead)
   beam(x - 0.2, y + 0.38, z + 0.008, x + 0.2, y + 0.38, z + 0.008, 0.01, 0.01, lead)
 }
-const glassy = -0.13
+// Each window is two panes that meet in a flat point towards the court. In A45499S the pane
+// to the right of the bar in the cut corner mirrors the nude on the lawn, 36.22, 205.27. So it
+// turns 24 degrees from the wall, and a degree less loses her behind the reveal. The sunlit
+// ledge before the glass in the same plate, and the bent sill, show the point as well.
+const point = -0.07,
+  ends = -0.64,
+  behind = -1.2
+// Dull dark linings that close in behind the glass, as the windows meet at the cut corners.
+function showroom(half: number, bar: number) {
+  const narrow = half - 0.29,
+    dark = 0x0a0a0e
+  const front = (u: number) => [[-half, ends], [bar, point], [half, ends]][Math.round(u * 2)]
+  const wall = (x: number, z: number, X: number, Z: number) =>
+    sheet(1, 1, (u, v) => [x + (X - x) * u, v * (head - sill), z + (Z - z) * u], dark)
+  const level = (y: number, up: boolean, colour: number) =>
+    sheet(
+      2,
+      1,
+      (u, v) => {
+        const [x, z] = front(u),
+          far = -narrow + 2 * narrow * u
+        return [x + (far - x) * v, y, z + (behind - z) * v]
+      },
+      colour,
+      !up,
+    )
+  return fuse(
+    wall(-half, ends, -narrow, behind),
+    wall(-narrow, behind, narrow, behind),
+    wall(narrow, behind, half, ends),
+    level(0.012, true, 0x2b2826),
+    level(head - sill - 0.002, false, dark),
+  )
+}
 function showcase(w: number, i: number) {
   const open = w - 0.47,
-    high = head - sill
-  // A dull dark board. As a plain box it took the grain of the plastered walls, which
-  // showed through the glass as fine scratches.
-  relief('clichy-back', () => sheet(1, 1, (u, v) => [u - 0.5, v, 0], 0x0a0a0e), 0, sill, -0.435, w - 0.1, high, 1, 0xffffff)
-  box(0, sill, -0.29, open + 0.1, 0.012, 0.3, 0x2b2826)
+    half = open / 2,
+    high = head - sill,
+    bar = i === 1 ? -0.02 : 0.13
+  relief(`clichy-showroom ${w.toFixed(2)} ${bar}`, () => showroom(half, bar), 0, sill, 0, 1, 1, 1, 0xffffff)
   for (const s of both) {
-    // Deep white reveals, and dark linings behind the glass.
-    flush(s * (w / 2 - 0.118), -0.215, 0.242, 0.43)
-    box(s * (open / 2 - 0.004), sill, glassy - 0.16, 0.012, high, 0.3, 0x0d0d11)
-    box(s * (open / 2 - 0.014), sill, glassy, 0.028, high, 0.045, lead)
+    // Deep white reveals.
+    flush(s * (w / 2 - 0.118), -0.34, 0.242, 0.68)
+    box(s * (half - 0.014), sill, ends, 0.028, high, 0.045, lead)
     // The arms of the rolled awning hang down either side.
-    const x = s * (open / 2 + 0.07)
+    const x = s * (half + 0.07)
     beam(x, head - 0.02, 0.035, x + 0.02 * s, head - 1.04, 0.05, 0.012, 0.012, ink)
     // A cord with a wooden toggle hangs from the left one. A45499S.
     if (s < 0) {
       beam(x - 0.02, head - 1.04, 0.05, x - 0.045, sill + 0.14, 0.02, 0.004, 0.004, ink)
       drum(x - 0.037, sill + 0.34, 0.03, 0.017, 0.055, ink, 8)
     }
+    // One pane, from the bar to the reveal, in its own frame.
+    const long = s * half - bar,
+      wide = Math.hypot(long, ends - point),
+      turned = (Math.atan2(point - ends, Math.abs(long)) * 180) / Math.PI
+    group(bar + long / 2, 0, (point + ends) / 2, -s * turned, () => {
+      for (const y of [sill, head - 0.032]) box(0, y, 0, wide, 0.032, 0.04, lead)
+      hangPane(0, (sill + head) / 2, 0.012, wide - 0.05, high - 0.06)
+    })
   }
   box(0, head - 0.045, 0.03, open + 0.24, 0.03, 0.035, 0x4b4640)
-  for (const y of [sill, head - 0.032]) box(0, y, glassy, open, 0.032, 0.05, lead)
-  const bar = i === 1 ? -0.14 : 0.11
-  box(bar, sill, glassy + 0.004, 0.024, high, 0.034, 0x6d665c)
-  hangPane(0, (sill + head) / 2, glassy + 0.012, open - 0.05, high - 0.06)
+  box(bar, sill, point, 0.028, high, 0.03, 0x6d665c)
   if (i === 1) {
-    relief('clichy-cloth', rosetteCloth, 0.33, sill, -0.3, 1, 1, 1, 0xffffff)
-    lozenge(0.36, sill + 1.72, -0.29)
+    relief('clichy-cloth', rosetteCloth, 0.13, sill + 0.012, -0.62, 1.02, 1.02, 1, 0xa09ea2)
+    lozenge(0.19, sill + 1.75, -0.55)
     return
   }
-  const at = i === 2 ? 0.3 : i === 0 ? -0.35 : 0.2
-  relief('clichy-pleats', pleated, at, sill + 0.012, -0.33, 1.07, 1.8, 1, 0xffffff)
-  box(at, sill + 1.8, -0.33, 1.12, 0.02, 0.05, 0x6b6156)
+  const at = i === 2 ? 0.42 : i === 0 ? -0.35 : 0.2
+  relief('clichy-pleats', pleated, at, sill + 0.012, -0.76, 1.09, 1.83, 1, 0xffffff)
+  box(at, sill + 1.83, -0.76, 1.14, 0.02, 0.05, 0x6b6156)
   // The long window holds a second, lower length to the left. A45499S.
-  if (i === 2) relief('clichy-pleats', pleated, -0.8, sill + 0.012, -0.31, 0.76, 1.1, 0.8, 0xffffff)
-  if (i === 2) box(at + 0.42, sill + 1.6, -0.27, 0.18, 0.08, 0.006, 0x8f8d86)
+  if (i === 2) relief('clichy-pleats', pleated, -0.67, sill + 0.012, -0.76, 0.78, 1.12, 0.8, 0xffffff)
+  if (i === 2) box(at + 0.43, sill + 1.63, -0.68, 0.18, 0.08, 0.006, 0x8f8d86)
 }
 // Only a stand-in until the shop windows' own mirrors take the panes over.
 function vase() {
@@ -515,7 +551,7 @@ function pavilion(turn: number, pylon: number, wear: number) {
   course(courtFloor + 0.124, 0.057, 0.196, edge)
   course(courtFloor + 0.181, sill - courtFloor - 0.181, 0, plaster)
   course(sill - 0.036, 0.036, 0.024, edge)
-  course(sill, head - sill, -0.497, 0x141317)
+  course(sill, head - sill, -1.45, 0x141317)
   course(head, rim - 0.116 - head, 0, plaster)
   // A shallow cove, then on every step a sheet-metal lip that stands clear of
   // the wall and throws a thin shadow on it. A45499S.

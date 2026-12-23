@@ -64,7 +64,7 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 
-- The panes of Place Clichy carry `userData.shopGlass`, so the shop windows' mirrors take them over once that work is joined. Look at A45499S then: the plate shows the white figure and the fence in the corner window.
+- Every display window of Place Clichy is two panes that meet in a flat point, 57 cm forward of the reveals (`showcase` in `src/clichy.ts`). The lawn nude in the mirror of A45499S gives the angle, 24 degrees. A pale figure above the lower cloth of the southern window, and a pole with a dark pennant beside it, are not explained yet. The windows on the west and towards the gallery repeat it, inferred. The panes carry the shops' true mirrors.
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
 - Place Clichy's gallery is settled from A45571X, A45590 and A45568S, solved together. Two rows of pillars at x 47.8 and 50.55, and z 165.4, 169.95, 172.05 and 177.4; underside of the beam at 3.34 m and roof at 4.02, both above the court and so 2.6 and 3.3 m above the gallery's own floor. There is no third row: what looked like one is the eastern row. The lawn pavilion's red and gold posts stand 5.4 and 6.4 m from its middle. Don't fit any one of these cameras alone.
 - Place Clichy is one smooth pale coat, with no joints or blotches (A45571X, A45499S): its two plaster colours are named `coat` in `src/finishes.ts`. The arcade's planters are 44 cm high and 1.46 m wide, read from A47099.

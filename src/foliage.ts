@@ -393,6 +393,7 @@ export function grove(
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
+    mirrored?: (bounds: T.Box3) => boolean,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
@@ -402,8 +403,11 @@ export function grove(
     showGardens(eye, zoom)
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
-      if (!frustum.intersectsBox(box) || hidden?.(box)) return -1
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
+      // A window shows a tree behind the visitor small and dim. Nearer than this it would
+      // also lose the leaves outside the picture.
+      if (!frustum.intersectsBox(box) || hidden?.(box))
+        return away < 150 && mirrored?.(box) ? Math.max(50, away) * zoom : -1
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
     showTrees(distanceTo, eye, frustum, zoom)

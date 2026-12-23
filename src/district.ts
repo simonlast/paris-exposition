@@ -117,9 +117,10 @@ export function pavilions(
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
+    mirrored?: (bounds: T.Box3) => boolean,
   ) {
     wave(seconds, eye)
-    advanceGrove(seconds, eye, frustum, hidden)
+    advanceGrove(seconds, eye, frustum, hidden, mirrored)
   }
   probe?.mark?.('landscape')
   quayHall(scene)

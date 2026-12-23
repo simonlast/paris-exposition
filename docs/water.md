@@ -1,6 +1,6 @@
 # Pools and still water
 
-The 1925 plates show small pools as almost black water that mirrors trees and walls, still as glass, under a thin dark rim. Near your feet you see through it to a silty bottom. A45677, A45691 and A47088S show it best.
+The 1925 plates show small pools as dark water, a little green with silt (lightness 21 to 36 where it mirrors dark things), that mirrors trees and walls, still as glass, under a thin dark rim. Near your feet you see through it to a silty bottom. A45677, A45691 and A47088S show it best.
 
 ## Use it
 
@@ -17,11 +17,12 @@ The 1925 plates show small pools as almost black water that mirrors trees and wa
 
 - Lalique's fountain (`src/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water.
 - The fountain heads of the main gate are plaster, cast to look like water. Nothing runs there.
-- Roux-Spitz's fountain stands dry over a still basin in its plate (volume XI, LXXVIII). Moser's garden has one tall upright jet in broad daylight (volume XI, LVI).
+- Roux-Spitz's fountain stands dry over a still basin in its plate (volume XI, LXXVIII). No picture of it running was found on 23 December 2026. The Canadian Centre for Architecture has an album of the architect's fountains, not online ([record](https://www.cca.qc.ca/en/search/details/collection/object/421)).
+- Moser's garden (`src/outer/moser.ts`) has one tall jet by day, in the middle of the pebble round (volume XI, LVI). Its top is above the edge of the plate, so 3.3 m is a guess from how it thins. In A45406S it is turned off, with `off`.
 
 ## How it works
 
-Within 38 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. While you walk, each of the nine sides is put together over ten frames, a tenth of the things in it at a time (`turn` of `renderStatic`), every second frame until you are within 12 m, and the mirror fades in when all are there. Drawing a side in upright strips was tried: a sixth of a side still took half its time. For a photograph everything needed is drawn at once: only pools in plain sight that fill at least a thousandth of the picture, and only the sides that lie beyond the water. Two pools can have a mirror at a time.
+Within 45 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. While you walk, each of the nine sides is put together in six parts (`turn` of `renderStatic`), one every third frame, or every second within 12 m, and the mirror fades in when all are there. Each side puts out only the plants it sees. Release 36 put out those of the whole fair nine times, which took most of the time, so a quarter of a side cost two thirds of a whole one on the Mac mini. For a photograph everything needed is drawn at once: only pools in plain sight that fill at least a thousandth of the picture, and only the sides that lie beyond the water. Two pools can have a mirror at a time.
 
 A second picture leaves out what stands within 2.9 m of the rim. The ray changes over to it when it passes behind an urn or a flower pot.
 
