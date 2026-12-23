@@ -314,6 +314,18 @@ export function roughGrass(
     }
   grow('rough', sod)
 }
+// The same on ground of its own.
+export function shaggy(...[area, y, spill]: Parameters<typeof roughGrass>) {
+  const [x0, x1, z0, z1] = area
+  const line = [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+  ] as const
+  grassGround('shaggy ' + area.map((v) => v.toFixed(2)), line, () => y, true)
+  roughGrass(area, y, spill)
+}
 // The mower leaves some yards longer than others, in no order. Regular waves
 // showed as dark bands across Lambert's lawn.
 const uneven = (x: number, z: number) =>
@@ -523,8 +535,16 @@ function planted(x: number, z: number, h: number, y: number): Planting {
   return { x: p.x, z: p.z, lift: p.y, height: (h * 14.5) / 12.9, width: 1, angle: 7 * p.x + p.z }
 }
 export function cone(x: number, z: number, radius: number, h: number, y = 0) {
-  // The grown yew is 12.9 m high and 2.3 m in radius.
-  topiary.push({ ...planted(x, z, h, y), width: ((radius / h) * 12.9) / 2.3, clipped: true })
+  // The grown cone is 12.9 m high and 2.3 m in radius. No two along a walk are cut
+  // to one height, or stand quite straight.
+  const r = dice(x, z)
+  const tall = h * (0.93 + 0.12 * r())
+  topiary.push({
+    ...planted(x, z, tall, y),
+    width: ((radius / h) * 12.9 * (0.9 + 0.2 * r())) / 2.3,
+    lean: 0.05 * (r() - 0.5),
+    clipped: true,
+  })
 }
 
 // A young spruce or thuja left to grow: open whorls of unequal reach, some

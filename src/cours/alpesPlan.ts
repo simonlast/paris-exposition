@@ -106,6 +106,13 @@ export function alpesHeight(x: number, z: number) {
   if (onTerrace(x, z)) return alpes.terrace
   return onTerrace(x, z, 0.25) ? alpes.terrace / 2 : 0
 }
+// Tall shrubs that shut the view behind the ring (A45538).
+export const shrubs: [number, number][] = [
+  [2.6, -8.1],
+  [5.9, -6.9],
+  [7.9, -3.4],
+  [8, 2.6],
+]
 export function alpesHit(x: number, z: number, pad: number) {
   for (const [x0, z0, x1, z1] of alpes.rooms)
     if (x > x0 - pad && x < x1 + pad && z > z0 - pad && z < z1 + pad) return true
@@ -118,6 +125,13 @@ export function alpesHit(x: number, z: number, pad: number) {
   if (pillarPairs.some(([u, v]) => Math.hypot(x - u, z - v) < 0.5 + pad)) return true
   if (jars.some(([u, v]) => Math.hypot(x - u, z - v) < 0.35 + pad)) return true
   if (trees.some(([u, v]) => Math.hypot(x - u, z - v) < 0.2 + pad)) return true
+  // The tall shrubs behind the ring.
+  for (let i = 1; i < shrubs.length; i++) {
+    const [[ax, az], [bx, bz]] = [shrubs[i - 1], shrubs[i]]
+    const [u, v] = [bx - ax, bz - az]
+    const t = Math.min(1, Math.max(0, ((x - ax) * u + (z - az) * v) / (u * u + v * v)))
+    if (Math.hypot(x - ax - t * u, z - az - t * v) < 0.3 + pad) return true
+  }
   // The trough under the relief.
   return Math.abs(x + 13.15) < 2.2 + pad && z > -5.8 && z < -5.2 + pad
 }

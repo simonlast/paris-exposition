@@ -6,7 +6,19 @@ import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import type { Place } from '../model.ts'
 import { backedPane, beam, both, box, drum, group, oval, relief, sized } from '../kit.ts'
-import { blooms, dice, ease, fuse, painted, planting, sheet, slab, turned, vase } from '../southKit.ts'
+import {
+  blooms,
+  dice,
+  ease,
+  fuse,
+  hewn,
+  painted,
+  planting,
+  sheet,
+  slab,
+  turned,
+  vase,
+} from '../southKit.ts'
 import { braid, jar, prism, stagger } from './courtArt.ts'
 import { dado, pier as carvedPier, rail as handrail } from './courtPier.ts'
 import { painting } from '../paintings.ts'
@@ -60,9 +72,9 @@ function curtain(foot: number, top: number, z: number, long: number, cover: numb
   grow('ivyGreen', ivy)
 }
 
-const plaster = 0xfaf4e8,
-  shade = 0xeae1d0,
-  pale = 0xfffaf0,
+const plaster = 0xf7f4ef,
+  shade = 0xe6e1da,
+  pale = 0xfcfaf6,
   tan = 0xb3a791,
   iron = 0x33312e,
   bulb = 0xfffdf4
@@ -259,13 +271,13 @@ function doorway(x: number) {
   })
   box(x, lip + 0.13, z + 0.34, run, 0.66, 0.5, 0xcac1b0)
   group(x, 0, z + 0.09, 180, () => curtain(lip + 0.13, lip + 0.77, 0, run - 0.2, 0.5))
-  box(x, 0, 509.6, 5.6, floor, 1.6, 0xd5cbb8)
+  box(x, 0, 509.6, 5.6, floor, 1.6, 0xd0cbc3)
   // Steps up between the planters.
-  for (let i = 0; i < 3; i++) box(x, 0, 507.95 + 0.2 * i, 5.6, 0.12 * (i + 1), 1.9 - 0.4 * i, 0xd5cbb8)
+  for (let i = 0; i < 3; i++) box(x, 0, 507.95 + 0.2 * i, 5.6, 0.12 * (i + 1), 1.9 - 0.4 * i, 0xd0cbc3)
 }
 const bench = () => {
   const c = 0xffffff,
-    parts = [slab(0, 0, 0.42, 1.72, 0.42, 0.75, 0xe0d8c8), slab(0, 0.42, 0.45, 1.7, 0.07, 0.8, c)]
+    parts = [slab(0, 0, 0.42, 1.72, 0.42, 0.75, 0xdcd8d1), slab(0, 0.42, 0.45, 1.7, 0.07, 0.8, c)]
   for (const s of both) {
     const p = new Shape()
     p.moveTo(-0.42, 0)
@@ -274,7 +286,7 @@ const bench = () => {
       .absarc(0.24, 0.62, 0.18, 0, Math.PI / 2, false)
       .lineTo(-0.42, 0.8)
       .closePath()
-    const g = new ExtrudeGeometry(p, { depth: 0.24, bevelEnabled: false, curveSegments: 5 })
+    const g = hewn(p, 0.24, 0.012, 5)
     g.rotateY(-Math.PI / 2).translate(s * 0.97 + 0.12, 0, 0.45)
     parts.push(painted(g, c))
   }
@@ -288,7 +300,7 @@ const bench = () => {
           b = (v * 4) % 1
         return [(u - 0.5) * 1.3, 0.55 + v * 0.42, 0.05 + 0.03 * Math.abs(Math.hypot(a - 0.5, b) - 0.35)]
       },
-      0xd9d0bf,
+      0xd5d0c9,
     ),
   )
   return fuse(...parts)
@@ -302,7 +314,7 @@ function planter(x: number) {
   box(x, 0, z, 2.74, 1, d, 0xbdb5a5)
   box(x, 0.98, z, 2.78, 0.1, d + 0.04, 0xcfc7b7)
   box(x, 1.05, z, 2.46, 0.04, d - 0.3, 0x4b3d2c)
-  relief('court-bench', bench, x, 0, front, 0.98, 0.92, 1, 0xd9d2c4, 180)
+  relief('court-bench', bench, x, 0, front, 0.98, 0.92, 1, 0xd5d2cc, 180)
   // Clipped tight, a little over a metre wide and two and a half high. Of each pair in A45561S the
   // one farther from the middle is blunt and full, the other drawn to a point.
   const blunt: [number, number][] = [
@@ -333,7 +345,7 @@ function peristyle() {
   const half = pilaster + 0.5
   // Wide pale paving, a stair along the whole front.
   box(axis, 0, (526.4 + 510.1) / 2, 2 * half, floor, 526.4 - 510.1, 0xa39884)
-  for (let i = 0; i < 3; i++) box(axis, 0, 509.95 - 0.42 * i, 2 * half, 0.3 - 0.1 * i, 0.44, 0xd5cbb8)
+  for (let i = 0; i < 3; i++) box(axis, 0, 509.95 - 0.42 * i, 2 * half, 0.3 - 0.1 * i, 0.44, 0xd0cbc3)
   // One row of paired columns. Behind them the hall is dark, with a wide view
   // through to the court between two solid cabinets.
   box(axis, head, z, 2 * half, 0.7, 0.62, plaster)
@@ -429,7 +441,7 @@ function coffers(run: number, at: number[]) {
         const z = from + v * (to - from)
         return [(2 * u - 1) * half(z), ceiling(z), z]
       },
-      (x, _, z) => (Math.sin(x * 9.1 + z * 4) * Math.sin(x * 2.3 - z * 7) > 0.7 ? 0xf8f2e6 : 0xfffaf0),
+      (x, _, z) => (Math.sin(x * 9.1 + z * 4) * Math.sin(x * 2.3 - z * 7) > 0.7 ? 0xf5f2ed : 0xfcfaf6),
     )
   const parts = [cloth(cove, rail), cloth(rail, brow), cloth(brow, canopy)]
   // A bar along the run, resting on the slope at depth z.
@@ -446,9 +458,9 @@ function coffers(run: number, at: number[]) {
       .translate(x, (ceiling(z0) + ceiling(z1)) / 2, (z0 + z1) / 2)
   }
   parts.push(
-    bar(-half(rail), half(rail), rail, 0.22, 0.17, 0xf6efe1),
-    bar(-half(brow) + 0.05, half(brow) - 0.05, brow, 0.16, 0.1, 0xf6efe1),
-    bar(-half(brow + 0.1), half(brow + 0.1), brow + 0.1, 0.03, 0.05, 0xc9bfa9),
+    bar(-half(rail), half(rail), rail, 0.22, 0.17, 0xf2efe9),
+    bar(-half(brow) + 0.05, half(brow) - 0.05, brow, 0.16, 0.1, 0xf2efe9),
+    bar(-half(brow + 0.1), half(brow + 0.1), brow + 0.1, 0.03, 0.05, 0xd6cfc2),
   )
   const edges = [-half(0) + 0.35, ...at.flatMap((c) => [c - 0.83, c + 0.83]), half(0) - 0.35].sort(
     (p, q) => p - q,
@@ -461,8 +473,8 @@ function coffers(run: number, at: number[]) {
       const left = edges[i] + 0.12,
         right = edges[i + 1] - 0.12
       for (const [inset, w, h, tone] of [
-        [0.11, 0.05, 0.03, 0xe2d8c4],
-        [0.24, 0.028, 0.018, 0xd2c7b0],
+        [0.11, 0.05, 0.03, 0xe9e3d8],
+        [0.24, 0.028, 0.018, 0xddd5c6],
       ]) {
         const z0 = near + inset,
           z1 = far - inset,
@@ -498,7 +510,7 @@ function coffers(run: number, at: number[]) {
           const z = z0 + v * (z1 - z0)
           return [(2 * u - 1) * half(z), y0 + v * (y1 - y0), z]
         },
-        () => 0xfdf8ec,
+        () => 0xfaf8f3,
       ),
     )
   }
@@ -559,7 +571,7 @@ const roses = () => {
         h = high(x, y) + 0.001
       return [x, 5.81 + y * q - h * c, 0.31 + y * c + h * q]
     },
-    (x, y, z) => (high(x, (z - 0.31) * c + (y - 5.81) * q) > 0.003 ? 0xfffaf0 : 0xeee6d5),
+    (x, y, z) => (high(x, (z - 0.31) * c + (y - 5.81) * q) > 0.003 ? 0xfcfaf6 : 0xeae6df),
   )
 }
 // One side of the cloister in its own frame: wall along x, court toward +z.
@@ -568,7 +580,7 @@ function cloister(run: number, murals: string[], key: string) {
   const { canopy } = yard,
     open = !murals[0]
   if (!open) {
-    box(0, 0.4, -0.02, run, 1.56, 0.1, 0xe4dccb)
+    box(0, 0.4, -0.02, run, 1.56, 0.1, 0xe0dcd5)
   }
   box(0, open ? 5.6 : 0.4, -0.12, run, open ? 1 : 6.2, 0.2, shade)
   const spots = Array.from({ length: murals.length + 1 }, (_, i) =>
@@ -587,7 +599,7 @@ function cloister(run: number, murals: string[], key: string) {
         r = run / 2 + yard.cut - canopy,
         mid = (r - l) / 2
       return fuse(
-        slab(mid, 6.5, canopy, l + r, 0.12, 0.16, 0xe8decb),
+        slab(mid, 6.5, canopy, l + r, 0.12, 0.16, 0xe3ded6),
         slab(mid, 6.62, canopy + 0.03, l + r, 0.2, 0.24, 0xffffff),
         slab(mid, 6.82, canopy + 0.08, l + r, 0.07, 0.36, 0xffffff),
       )
@@ -618,7 +630,7 @@ function cloister(run: number, murals: string[], key: string) {
     // The bronzes of craftsmen on the pillars are still to come. Two made-up figures
     // stood here before. /research/statues.md
     relief('court-lace-pier', carvedPier, c, 0, 0, 1, 1, 1, 0xffffff)
-    for (const s of both) relief('court-rib', rib, c + s * 0.83, 0, 0.02, 1, 1, 1, 0xfbf5ea)
+    for (const s of both) relief('court-rib', rib, c + s * 0.83, 0, 0.02, 1, 1, 1, 0xf8f5f0)
     x += pier
     if (open) box(c, yard.floor, -0.2, 0.9, 5.7 - yard.floor, 0.5, plaster)
     const m = murals[i]
@@ -732,7 +744,7 @@ function mosaic(seed: number) {
   const roll = dice(seed * 77 + 41),
     t = Math.tan(oct),
     [inner, step, outer] = [2.73, 2.81, 3.16],
-    ground = [0xb7ab82, 0xc9c19e, 0xa9b4a8, 0xd6d2bf, 0x9aa9ad, 0xbfae7c, 0xc4c3b0]
+    ground = [0xb7ab82, 0xc9c19e, 0xa9b4a8, 0xd4d2c9, 0x9aa9ad, 0xbfae7c, 0xc4c3b0]
   const lift = (r: number) => (r < step ? -0.1 : -0.062 + ((r - step) / (outer - step)) * 0.115)
   // [distance from the middle, half length, half width, shift] of every row.
   const rows = [
@@ -759,13 +771,13 @@ function mosaic(seed: number) {
     if (r < inner + 0.008) return 0x73839a
     if (r < step - 0.012) {
       const k = Math.abs(((((x / 0.052) % 1) + 1) % 1) - 0.5) * 2
-      return k > (r - inner - 0.008) / (step - inner - 0.02) ? 0x71819b : 0xe4e1d2
+      return k > (r - inner - 0.008) / (step - inner - 0.02) ? 0x71819b : 0xe2e1da
     }
     if (r < step + 0.012) return 0xa39268
     if (r > outer - 0.014) return 0x3e4658
     const d = drops(x, r)
     if (d < 0.78) return roll() < 0.5 ? 0x64748f : 0x7383a0
-    if (d < 1.2) return 0xe9e6d8
+    if (d < 1.2) return 0xe7e6e0
     // Loose arcs of one colour run round the drops.
     return ground[Math.floor(d * 5 + 1.6 * roll()) % ground.length]
   }
@@ -818,7 +830,7 @@ function paving() {
   }
   // Four pale slabs join that band to the heads of the channels.
   for (let i = 0; i < 4; i++)
-    parts.push(slab(0, 0, 4.18, 1.2, 0.028, 1.3, 0xe6decd).rotateY(((2 * i + 1) * Math.PI) / 4))
+    parts.push(slab(0, 0, 4.18, 1.2, 0.028, 1.3, 0xe2ded7).rotateY(((2 * i + 1) * Math.PI) / 4))
   parts.push(
     turned(
       [
@@ -826,7 +838,7 @@ function paving() {
         [(3.1 * yard.pool) / Math.cos(oct), 0.03],
       ],
       8,
-      0xe6decd,
+      0xe2ded7,
       oct,
     ),
     turned(
@@ -835,7 +847,7 @@ function paving() {
         [3.6 / Math.cos(oct), 0.03],
       ],
       8,
-      0xe6decd,
+      0xe2ded7,
       oct,
     ),
   )
@@ -855,7 +867,7 @@ function tray() {
         [0.43, 0.42],
         [0.37, 0.46],
       ],
-      0xe4d9c5,
+      0xdfdad1,
     ),
     six(
       [
@@ -863,7 +875,7 @@ function tray() {
         [0.37, 1.46],
         [0, 1.461],
       ],
-      0xe9dfcc,
+      0xe4dfd7,
     ),
     // Under the tray, sloping out to the rim.
     six(
@@ -876,7 +888,7 @@ function tray() {
         [1.0, 2.1],
         [0, 2.105],
       ],
-      0xece3d2,
+      0xe8e3dc,
     ),
     turned(
       [
@@ -955,7 +967,7 @@ function tray() {
                 .scale(1, high / (w * 0.6), 1)
                 .translate(x, y + (rows - 1 - j) * high + high, apothem + 0.004 * (j % 2))
                 .rotateY(f * (Math.PI / 3)),
-              j % 2 ? 0xe6dcc8 : 0xf0e8d8,
+              j % 2 ? 0xe1dcd4 : 0xece8e1,
             ),
           )
         }
@@ -987,7 +999,7 @@ function pool() {
       bevelSegments: 1,
     })
     return painted(g.rotateX(-Math.PI / 2), (x, _y, z) =>
-      Math.sin(x * 23) * Math.sin(z * 19) > 0.55 ? 0xe2d7c2 : 0xeee6d6,
+      Math.sin(x * 23) * Math.sin(z * 19) > 0.55 ? 0xddd8ce : 0xeae6df,
     )
   }
   const hole: [number, number][] = [
@@ -1111,7 +1123,7 @@ function garden() {
   )
   // Four low steps go down from the walk to a strip round the hedges. A46172S and
   // A46173S give their edges and show the pillars standing on that strip.
-  const cream = [0xe9dfcc, 0xe3d8c3, 0xeee5d4, 0xddd1bb, 0xe6dbc7]
+  const cream = [0xe4dfd7, 0xded9cf, 0xeae5de, 0xd7d2c8, 0xe1dcd3]
   const ring = (
     inner: number,
     outer: number,
@@ -1151,7 +1163,7 @@ function garden() {
   const { steps, strip, floor } = yard,
     rise = (floor - strip) / steps.length
   // The walk itself is one smooth cement floor in A46173S, with hardly a joint.
-  ring(steps[3], half + 0.05, floor, 2.3, 3.3, [0xe4dac7, 0xe2d8c5, 0xe5dcca], 0)
+  ring(steps[3], half + 0.05, floor, 2.3, 3.3, [0xdfdad2, 0xddd8d0, 0xe1dcd5], 0)
   for (const i of [2, 1, 0]) ring(steps[i], steps[i + 1] + 0.02, strip + (i + 1) * rise, 0.55, 1.9)
   ring(yard.hedge - 0.32, steps[0] + 0.02, strip, 0.7, 1.1)
   const edge = yard.hedge
@@ -1170,7 +1182,7 @@ function garden() {
         along ? wide : deep,
         level + 0.01,
         along ? deep : wide,
-        0xe2d8c5,
+        0xddd8d0,
       )
     }
   for (const s of both) {
@@ -1202,7 +1214,7 @@ function garden() {
           'court-bed',
           () => {
             return fuse(
-              ...[kite, twin].flatMap((f) => [flat(f(0), 0.07, 0xe6dcc9), flat(f(0.25), 0.1, 0x62753a)]),
+              ...[kite, twin].flatMap((f) => [flat(f(0), 0.07, 0xe1dcd4), flat(f(0.25), 0.1, 0x62753a)]),
             )
           },
           0,
@@ -1220,7 +1232,7 @@ function garden() {
           { y: 0.1, low: 0.7, grass: 0.32, band: 0.5 },
         )
         group(0, 0, 0, 45, () => {
-          for (const q of both) box(q * 0.27, 0, -7.15, 0.26, 0.1, 4.7, 0xe6dcc9)
+          for (const q of both) box(q * 0.27, 0, -7.15, 0.26, 0.1, 4.7, 0xe1dcd4)
           box(0, 0.01, -7.15, 0.28, 0.03, 4.7, 0x4d5a5a)
           relief('court-jar-foot', jarFoot, 0, 0, -yard.jar, 1, 1, 1, 0xffffff)
           const corner = s < 0 ? (t < 0 ? 'SE' : 'NE') : t < 0 ? 'SW' : 'NW'
@@ -1289,7 +1301,7 @@ function garden() {
             (x, y) => {
               const v = (-0.1 - y) / 0.1
               if (v < 0.17 || v > 0.83) return 0xa8986f
-              return Math.abs((x / 0.19) % 1) > 0.16 && v > 0.32 && v < 0.68 ? 0x7d8a99 : 0xcfcdbd
+              return Math.abs((x / 0.19) % 1) > 0.16 && v > 0.32 && v < 0.68 ? 0x7d8a99 : 0xcecdc6
             },
           ).rotateY((i * Math.PI) / 4),
         ),
@@ -1308,7 +1320,7 @@ function garden() {
             [3.41, 0.07],
           ],
           8,
-          0xe5dccb,
+          0xe1dcd5,
           oct,
         ),
       )
@@ -1334,7 +1346,7 @@ function garden() {
         0xffffff,
         oct,
       )
-      g.name = 'glazed-water court'
+      g.name = 'glazed-water round a pillar'
       return g
     },
     axis,
@@ -1379,7 +1391,7 @@ function corners() {
         z = yard.centre + t * (yard.half - yard.canopy - 0.1)
       box(x, 6.85, z, 0.55, 0.28, 0.55, pale, 45)
       drum(x, 7.13, z, 0.06, 0.24, iron, 6)
-      oval(x, 7.55, z, 0.5, 0.5, 0.5, 0xd8d5c6)
+      oval(x, 7.55, z, 0.5, 0.5, 0.5, 0xd6d5ce)
       // The four canted doorways.
       const m = yard.half - yard.cut / 2,
         bearing = t > 0 ? (s > 0 ? 135 : 225) : s > 0 ? 45 : 315
@@ -1496,7 +1508,7 @@ function passage() {
     const end = landing[i + 1]?.[0] ?? to
     box(0, 0, (at + end) / 2, w, y - 0.012, end - at + (end === to ? 0 : 0.02), 0xa39884)
   })
-  box(0, 5.15, z, w, 0.3, to - from, 0xe4dccb)
+  box(0, 5.15, z, w, 0.3, to - from, 0xe0dcd5)
   box(0, 5.45, z, w, 0.12, to - from + 0.4, plaster)
   for (const s of both) {
     box(s * (w / 2 + 0.05), 0.35, z, 0.2, 4.9, to - from, shade)

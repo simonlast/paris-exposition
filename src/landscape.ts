@@ -14,6 +14,8 @@ import { victorClearing } from './gates/victorPlan.ts'
 import { clearStems, oldTree } from './outer/oldTree.ts'
 import { axis, frames, yard } from './south/courtSites.ts'
 import { court } from './south/gardenSites.ts'
+import { well } from './south/guevrekianPlan.ts'
+import { clichyCourt, clichyFloor } from './ground/clichyFloor.ts'
 import { lilies } from './south/sevresSites.ts'
 import { jouetClearing, jouetTrees } from './jouet/plan.ts'
 import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
@@ -134,6 +136,18 @@ function skipCity(w: number) {
 // Upper bank grain already has a warm mineral tint. Combined albedo
 // is sRGB 175/164/145 before aggregate, light and wear.
 const bankTones = 0xcdc8c1
+
+// The lower paving before Place Clichy, about the middle of its hole.
+function clichySheet() {
+  const { west, east, north, south } = clichyCourt
+  const x = (west + east) / 2,
+    z = (north + south) / 2
+  const g = new T.PlaneGeometry(east - west, south - north, 24, 75).rotateX(-Math.PI / 2)
+  const p = g.getAttribute('position')
+  for (let i = 0; i < p.count; i++) p.setY(i, clichyFloor(p.getX(i) + x, p.getZ(i) + z))
+  g.computeVertexNormals()
+  return g
+}
 
 // Carry the upper parapet around the return rather than across the exit.
 function parapet(a: number, d: number, to: number, edge: number) {
@@ -380,9 +394,9 @@ export function landscape(
       const depth = s > 0 ? eastApron.back : northApron.back
       const turn = s > 0 ? southTurn : 406
       if (s > 0) {
-        // The slab stops round the lily garden, the Collectionneur's sunken garden and the pool of
-        // the metalworkers' court, whose water lies below the street. The holes are square
-        // to the river, so four strips square to each place close its corners.
+        // The slab stops round the lily garden, the Collectionneur's sunken garden,
+        // Guévrékian's pools and the pool of the metalworkers' court, whose water lies below
+        // the street. The holes are square to the river, so four strips square to each place close its corners.
         const turn = 5.71059 * (Math.PI / 180)
         const slab = (x0: number, x1: number, z0: number, z1: number) =>
           groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
@@ -400,20 +414,37 @@ export function landscape(
         slab(-landWest, ends[0], sides[0], sides[1])
         slab(ends[1], southTurn, sides[0], sides[1])
         from = sides[1]
-        for (const { x, z, half } of [lily, court, { x: axis, z: frames.yard.z, half: yard.well }]) {
+        const { west, east, north, south } = clichyCourt
+        const paving = {
+          x: (west + east) / 2,
+          z: (north + south) / 2,
+          half: (east - west) / 2,
+          long: (south - north) / 2,
+        }
+        const holes: { x: number; z: number; half: number; long?: number }[] = [
+          paving,
+          lily,
+          court,
+          well,
+          { x: axis, z: frames.yard.z, half: yard.well },
+        ]
+        for (const { x, z, half, long = half } of holes) {
           const garden = new T.Vector3(x, 0, z).applyMatrix4(placement().invert()),
-            cut = half * (Math.cos(turn) + Math.sin(turn))
+            wideCut = half * Math.cos(turn) + long * Math.sin(turn),
+            cut = long * Math.cos(turn) + half * Math.sin(turn)
           slab(-landWest, southTurn, from, garden.z - cut)
-          slab(-landWest, garden.x - cut, garden.z - cut, garden.z + cut)
-          slab(garden.x + cut, southTurn, garden.z - cut, garden.z + cut)
+          slab(-landWest, garden.x - wideCut, garden.z - cut, garden.z + cut)
+          slab(garden.x + wideCut, southTurn, garden.z - cut, garden.z + cut)
           from = garden.z + cut
-          const reach = cut * (Math.cos(turn) + Math.sin(turn)) + 0.1,
+          const reach = wideCut * Math.cos(turn) + cut * Math.sin(turn) + 0.1,
+            deep = cut * Math.cos(turn) + wideCut * Math.sin(turn) + 0.1 - long,
             wide = reach - half
           group(garden.x, 0, garden.z, 5.71059, () => {
             for (const s of both) {
-              groundBox(0, -1.004, s * (half + wide / 2), 2 * reach, 1, wide, bankTones)
-              groundBox(s * (half + wide / 2), -1.004, 0, wide, 1, 2 * half, bankTones)
+              groundBox(0, -1.004, s * (long + deep / 2), 2 * reach, 1, deep, bankTones)
+              groundBox(s * (half + wide / 2), -1.004, 0, wide, 1, 2 * long, bankTones)
             }
+            if (long !== half) groundForm('clichy', clichySheet, bankTones)
           })
         }
         // The hole for the lily garden is eight-sided, to end under its round kerb.
@@ -748,7 +779,7 @@ export function landscape(
   avenueBeds({ west: -11.26, east: 9.56 })
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
-  for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.3)
+  for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.5)
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
   // Over the roof of the arcade by La Maîtrise only two crowns showed. The rest
@@ -811,7 +842,12 @@ export function landscape(
   ]
   // Plan VI draws every tree in the garden of the Alpes-Maritimes. Two estimated ones
   // hung over its painted niche (A46198) and its ring of pillars (A45538).
-  const surveyed = (t: Planting) => t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160
+  // Plan VII does the same east of the Porte d'honneur, round the kiosks of the Nacrolaque
+  // and L'Illustration, and a photograph from the west shows no tree in front (00159555).
+  // From Moser's garden to the fountain by Roux-Spitz plan VI, A45406S and plate LVI know them all.
+  const surveyed = (t: Planting) =>
+    (t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160) || (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152) ||
+    (t.x > 150 && t.x < 216 && t.z > -194 && t.z < -177.5)
   const kept = trees
     .concat(quayRoadTrees)
     .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t) && !near(cours, t))
@@ -823,7 +859,7 @@ export function landscape(
   trees.push(...ledgeTrees)
   trees.push(
     ...parkTrees().filter(
-      (t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !near(trees, t),
+      (t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !surveyed(t) && !near(trees, t),
     ),
   )
   // The ten individual garden trees beside the visitor paths carry

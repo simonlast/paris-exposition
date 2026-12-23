@@ -30,7 +30,7 @@ if __name__ == "__main__":
     args = ap.parse_args()
     data = [
         sample("public/photos/full/A47152S.jpg", 0, 0),
-        sample("public/photos/full/A47153S.jpg", -7, 4),
+        sample("research/photographs/full/A47153S.jpg", -7, 4),
     ]
     for f in args.raw:
         data.append(sample(f, -380, -505))

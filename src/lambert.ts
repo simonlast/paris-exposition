@@ -35,6 +35,8 @@ import {
   westNear,
   turf,
   dip,
+  own,
+  within,
   type Garden,
 } from './lambertSites.ts'
 import { fuse, painted } from './southKit.ts'
@@ -44,7 +46,7 @@ type Corner = [x: number, y: number, z: number]
 
 // Everything here is drawn once in local metres and turned for the west.
 const each = (fn: (g: Garden) => void) => {
-  for (const g of gardens) group(g.x, 0, g.z, g.side > 0 ? 0 : 180, () => fn(g))
+  for (const g of gardens) group(g.x, 0, g.z, g.side > 0 ? 0 : 180, () => within(g, () => fn(g)))
 }
 
 // A lawn as rows across it, close together where its edge turns. A banked one
@@ -133,7 +135,7 @@ const kerbSection: Section = [
   [0.238, 0.231],
   [0.249, 0.227],
   [toe, 0.219],
-  [toe, -0.03],
+  [toe, -0.3],
 ]
 // A slab of one metre each way whose top falls towards `way`.
 function incline(way: number) {
@@ -150,12 +152,12 @@ const kerb = (key: string, line: Point[]) => {
   const run = line.filter(
     (p, i) => !i || Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) > 0.05,
   )
-  const laid = () => {
+  const laid = own(() => {
     const g = moulding(run, kerbSection, 2.4, 0.003)
     const p = g.attributes.position
     for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - dip(p.getX(i), p.getZ(i)))
     return g
-  }
+  })
   relief('flag-' + key, laid, 0, 0, 0, 1, 1, 1, pale)
 }
 // Blades over the whole lawn, up to the coping.
@@ -172,7 +174,7 @@ function mow(from: number, to: number, edge: (v: number) => Point) {
     const m = Math.max(1, Math.round((b - a) / tile))
     for (let i = 0; i <= m; i++) sod.push([a + ((b - a) * i) / m, v])
   }
-  blades(sod, turf)
+  blades(sod, own(turf))
 }
 
 // A47096S, A45591S and A46194S. A six-sided box of dark boards. A terracotta band hangs
@@ -246,7 +248,7 @@ export function lambert() {
     const annex = (v: number) => annexEdge(v, garden.side)
     relief(
       'lambert-soil-' + garden.name,
-      () => ground(closer(rows), edge, 0.012),
+      own(() => ground(closer(rows), edge, 0.012)),
       0,
       0,
       0,
@@ -257,7 +259,7 @@ export function lambert() {
     )
     relief(
       'lambert-annex-' + garden.name,
-      () => ground(closer(annexRows[garden.name]), annex, 0.012, true),
+      own(() => ground(closer(annexRows[garden.name]), annex, 0.012, true)),
       0,
       0,
       0,
@@ -266,23 +268,23 @@ export function lambert() {
       1,
       0x4a452c,
     )
-    sward('lambert-' + garden.name, () => ground(closer(rows), edge))
-    sward('lambert-annex-' + garden.name, () => ground(closer(annexRows[garden.name]), annex, 0, true))
+    sward('lambert-' + garden.name, own(() => ground(closer(rows), edge)))
+    sward('lambert-annex-' + garden.name, own(() => ground(closer(annexRows[garden.name]), annex, 0, true)))
     kerb('lambert-kerb-' + garden.name, kerbRun(rows, edge))
     const front = annexRows.west.map((v): Point => [annex(v)[0], v]).reverse()
     const nose: Point[] = [[annex(westNear)[1], westNear], ...front]
     const behind = westRows.map((v): Point => [annex(v)[1], v])
     if (garden.side < 0) {
-      relief('lambert-shop-lawn', () => ground(closer(westRows), annex, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
-      sward('lambert-shop-lawn', () => ground(closer(westRows), annex))
+      relief('lambert-shop-lawn', own(() => ground(closer(westRows), annex, 0.012)), 0, 0, 0, 1, 1, 1, 0x4a452c)
+      sward('lambert-shop-lawn', own(() => ground(closer(westRows), annex)))
       mow(westFar, annexFar + 0.57, (v) => annex(Math.min(v, annexFar - 0.02)))
       // Open where the grass meets the walls of the shop.
       kerb('lambert-kerb-annex', nose)
       kerb('lambert-kerb-shop', behind)
     }
     else {
-      relief('lambert-court', () => ground(closer(courtRows), courtEdge, 0.012, true), 0, 0, 0, 1, 1, 1, 0x4a452c)
-      sward('lambert-court', () => ground(closer(courtRows), courtEdge, 0, true))
+      relief('lambert-court', own(() => ground(closer(courtRows), courtEdge, 0.012, true)), 0, 0, 0, 1, 1, 1, 0x4a452c)
+      sward('lambert-court', own(() => ground(closer(courtRows), courtEdge, 0, true)))
       const [near, far] = annex(annexNear)
       // Towards Pomone the grass runs on to the paving without a kerb. A45587S.
       const ring: Point[] = [[near, annexNear], [near, annexFar], ...kerbRun(courtRows, courtEdge).slice(0, -1), [far, annexNear], [near, annexNear]]
@@ -296,18 +298,18 @@ export function lambert() {
       const last: [number, number][] = []
       for (let v = openKerb[0] + 0.25; v < openKerb[1]; v += 0.5)
         for (const back of [0.62, 0.2]) last.push([Math.min(courtEdge(v - 0.28)[1], courtEdge(v + 0.28)[1]) - back, v])
-      blades(last, turf)
-      relief('lambert-corner', () => ground(cornerRows, cornerEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
-      sward('lambert-corner', () => ground(cornerRows, cornerEdge))
+      blades(last, own(turf))
+      relief('lambert-corner', own(() => ground(cornerRows, cornerEdge, 0.012)), 0, 0, 0, 1, 1, 1, 0x4a452c)
+      sward('lambert-corner', own(() => ground(cornerRows, cornerEdge)))
       kerb('lambert-kerb-corner', kerbRun(cornerRows, cornerEdge))
       mow(cornerFar, cornerNear, cornerEdge)
       relief('lambert-planter', planter, cornerTub.u, turf(cornerTub.u, cornerTub.v) - 0.02, cornerTub.v, 1, 1, 1, 0xffffff)
     }
     mow(-half, half, edge)
     mow(annexFar, garden.side > 0 ? annexNear : westNear, annex)
-    fringe(kerbRun(rows, edge), turf, lip - 0.03)
-    fringe(garden.side > 0 ? kerbRun([annexFar, annexNear], annex) : nose, turf, lip - 0.03)
-    if (garden.side < 0) fringe(behind, turf, lip - 0.03)
+    fringe(kerbRun(rows, edge), own(turf), lip - 0.03)
+    fringe(garden.side > 0 ? kerbRun([annexFar, annexNear], annex) : nose, own(turf), lip - 0.03)
+    if (garden.side < 0) fringe(behind, own(turf), lip - 0.03)
     // A walk of long slabs, a little uneven, lies between the street kerb
     // and the lawn. A47096S.
     const lay = (from: number, to: number, stone: number, u: number, w: number, y: number) => {
@@ -415,13 +417,13 @@ function redCarpet([u0, v0]: Point, [u1, v1]: Point) {
       const u = u0 + ((j + 0.5 * (i % 2) + 0.3 * Math.sin(k * 1.7)) / nu) * (u1 - u0),
         v = v0 + ((i + 0.3 * Math.cos(k * 2.3)) / nv) * (v1 - v0)
       const out = [j ? 0 : -0.7, i ? (i === nv ? 0.7 : 0) : -0.7]
-      const size = 1 + 0.16 * Math.sin(k * 4.7)
+      const size = 1 + 0.24 * Math.sin(k * 4.7)
       plants.push({
         x: u,
         y: turf(u, v) - 0.03,
         z: v,
         size,
-        height: 0.66 + 0.07 * Math.sin(u * 3 + v * 1.3) + 0.08 * Math.sin(k * 2.9),
+        height: 0.7 + 0.09 * Math.sin(u * 3 + v * 1.3) + 0.16 * Math.sin(k * 2.9),
         turn: k * 2.4,
         tilt: new T.Vector3(out[0] + 0.15 * Math.sin(k), 1, out[1] + 0.15 * Math.cos(k * 1.3)).normalize(),
       })
@@ -696,7 +698,7 @@ export function lambertPlanting() {
       // The blue is thin and broken, with the green showing through.
       drift(
         'ageratum', [18.0, -9.2], [19.1, 9.2], 0.24, 1.12, [0x9da3c4, 0x8f97bf, 0xaeb2cd],
-        (u, v) => Math.sin(2.9 * v + 2 * u) + Math.sin(6.1 * v - 3 * u) > -0.75,
+        (u, v) => Math.sin(2.9 * v + 2 * u) + Math.sin(6.1 * v - 3 * u) > -0.3,
       )
       geraniumBank([18.95, -8.4], [21.3, 8.4])
     }

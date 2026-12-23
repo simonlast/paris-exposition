@@ -418,13 +418,13 @@ export function grove(
     if (Math.abs(now - zoom) > 1e-6) zoom = now
     showGardens(eye, zoom)
     // Measure to the edge of the crown, where its closest leaves are.
-    const sees = (box: T.Box3) => frustum.intersectsBox(box) && !hidden?.(box)
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
+      if (!frustum.intersectsBox(box) || hidden?.(box)) return -1
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
     if (rests) return
-    showTrees(sees, distanceTo, eye, zoom)
+    showTrees(distanceTo, eye, frustum, zoom)
   }
   return Object.assign(advance, { material })
 }

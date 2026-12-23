@@ -8,6 +8,7 @@
 //   v  along the avenue from the middle of the flower stand, +z in the east
 // and the western garden is drawn at a bearing of 180 degrees.
 // The kerbs beside the avenue are not quite symmetrical: `kerb` is their u.
+import { clichyFloor } from './ground/clichyFloor.ts'
 export type Garden = { name: 'east' | 'west'; x: number; z: number; side: 1 | -1; kerb: number }
 export const gardens: Garden[] = [
   { name: 'east', x: -1.05, z: 172.4, side: 1, kerb: 11.6 },
@@ -93,10 +94,29 @@ const smooth = (t: number) => {
 // the plinth of the kerb stands only 5 to 6 cm above the paving. A45590 and
 // A45568S together, at four points; the western garden is taken to match.
 // `d` metres in from the far edge, the fence stands 9 cm lower than the crest.
+// The court itself lies lower than the avenue beside the eastern garden, and the edge
+// of that lawn goes down with it. `within` says whose turf is being laid.
+let here: Garden = eastern
+export function within<T>(garden: Garden, work: () => T) {
+  const before = here
+  here = garden
+  try {
+    return work()
+  } finally {
+    here = before
+  }
+}
+// Shapes are cut later, on another thread. This keeps the garden they belong to.
+export function own<A extends unknown[], T>(work: (...a: A) => T) {
+  const garden = here
+  return (...a: A) => within(garden, () => work(...a))
+}
 export function dip(u: number, v: number) {
   if (Math.abs(v) > half + 0.5) return 0
-  const d = lawnEdge(Math.max(-half, Math.min(half, v)), 0)[1] - u
-  return 0.165 * (1 - smooth((d - 0.9) / 3.6))
+  const far = lawnEdge(Math.max(-half, Math.min(half, v)), 0)[1],
+    d = far - u
+  const court = here === eastern ? clichyFloor(eastern.x + far, eastern.z + v) : 0
+  return (0.165 - court) * (1 - smooth((d - 0.9) / 3.6))
 }
 export const turf = (u: number, v: number) => mound(u, v) - dip(u, v)
 function mound(u: number, v: number) {

@@ -1,10 +1,13 @@
+import { clichyFloor } from './ground/clichyFloor.ts'
+// Height of the court's paving, where it is level.
+export const courtFloor = clichyFloor(40, 185)
 // The paired pavilions and their gallery. World metres. The aerial plan of
 // 24 May 1925 gives both outlines, and A45590, A45499S and A45568S solved
 // together put the display corners within 30 cm of them.
 // Origins are the break between the west wall and angled display.
 export const bows = [
   { x: 40.65, z: 159.7 },
-  { x: 39.95, z: 194.06 },
+  { x: 40.1, z: 194.36 },
 ]
 export const turn = 2.13,
   depth = 15.7,
@@ -22,7 +25,8 @@ export const gallery = {
   // shops, solved together, and the roof in the air photograph agree on them.
   west: 47.8,
   east: 50.55,
-  // Underside of the beams, and top of the roof over them.
+  // Underside of the beams, and top of the roof over them, both from the level of
+  // the court. A47098 gives the same heights, level with the heads of the windows.
   soffit: 3.34,
   roof: 4.02,
   // Broader bays join it to either pavilion, on a line further west. No plate
@@ -33,7 +37,7 @@ export const gallery = {
   // The paving runs on to the arcade, level with this gallery. A45571X, A47098.
   back: 52,
   tread: 0.385,
-  rise: 0.125,
+  rise: (0.75 - courtFloor) / 6,
   count: 6,
   half: 0.68,
   entry: 172,
@@ -48,12 +52,13 @@ export const beds = [
   { from: 45.25, to: 48.42, gap: [169.72, 172.72] },
   { from: 50.36, to: 50.94, gap: [169.74, 172.26] },
 ] as const
-export const level = gallery.count * gallery.rise
+// The gallery's floor, above the avenue. The court is lower: see `courtFloor`.
+export const level = 0.75
 // The planted terrace south of the second pavilion. A45499S.
 // It is the northern bank of La Maîtrise's terrace. Only the jar by the
 // window and the row of flowers behind the turf belong to this plot.
 export const terrace = { x: 44.92, east: 51, z: 196.62, south: 200.95, high: 0.8 }
-export const jar = { x: 44.62, z: 197.4 }
+export const jar = { x: 44.8, z: 197.36 }
 export function inClichy(x: number, z: number, pad = 0.32) {
   if (x < 38 || x > 56 || z < 143 || z > 203) return false
   for (const [i, bow] of bows.entries()) {
@@ -92,11 +97,13 @@ export function inClichy(x: number, z: number, pad = 0.32) {
   if (Math.hypot(x - figure.x, z - figure.z) < 0.36 + pad) return true
   return false
 }
-// The seated stone figure behind the entrance bay.
-export const figure = { x: 49.3, z: 171.3 }
+// The seated stone figure behind the entrance bay, where the lines of sight of A45571X and A47098 cross.
+export const figure = { x: 49.14, z: 171.16 }
 export function clichyHeight(x: number, z: number) {
   const g = gallery
   if (z < g.north || z > g.south) return 0
   if (x > g.back) return 0
-  return Math.max(0, level + (Math.min(0, x - g.edge + 0.5 * g.tread) * g.rise) / g.tread)
+  // The lowest tread lies just below the avenue, though above the court.
+  const y = level + (Math.min(0, x - g.edge + 0.5 * g.tread) * g.rise) / g.tread
+  return y > courtFloor ? y : 0
 }

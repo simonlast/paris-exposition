@@ -1202,7 +1202,7 @@ since('The lady in the')
     egg(V(0, 1.31, 0.0), V(0.165, 0.13, 0.1)),
     capsule(V(-0.1, 1.355, -0.012), V(0.1, 1.355, -0.012), 0.038),
   ]
-  bust(look, g, chest, { base: V(0.004, 1.35, -0.014), low: V(-0.2, 1.2, -0.14), high: V(0.2, 1.6, 0.14), hair: 'hair', knot: true, build: [0.975, 0.995, 1] }) // prettier-ignore
+  bust(look, g, chest, { base: V(0.004, 1.35, -0.014), low: V(-0.2, 1.2, -0.14), high: V(0.2, 1.6, 0.14), hair: 'hair', knot: true, other: true }) // prettier-ignore
   // Dress and waistcoat are real cloth, cut and dropped in batik_dress.mjs.
   const { gown, vest } = latticeDress({ stages: 2 })
   const worn = (cloth, uv, look) => {
@@ -1288,6 +1288,14 @@ since('The lady in the')
       { frame: f, finish: 'cloth', sides: 6 },
     )
   }
+  // The blouse goes on under the dress, and shows where the armholes are open.
+  solid(
+    (p) => Math.max(Math.min(...chest.map((e) => e(p))) - 0.003, 0.108 - Math.abs(p.x), p.y - 1.405),
+    V(-0.2, 1.17, -0.14),
+    V(0.2, 1.42, 0.14),
+    'gauze',
+    { frame: g, cell: 0.0085, finish: 'goods', tint: 0.92, uv: (p) => [p.z * 4, p.y * 4] },
+  )
   arm(V(-0.124, 1.35, -0.008), V(-0.262, 1.08, 0.075), V(-0.318, 1.31, 0.145), V(-0.272, 1.44, 0.185))
   arm(V(0.124, 1.35, -0.008), V(0.186, 1.09, -0.02), V(0.205, 0.87, 0.07), V(0.2, 0.7, 0.12))
 }

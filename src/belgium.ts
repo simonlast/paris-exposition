@@ -1,6 +1,7 @@
 import { mast } from './flags/mast.ts'
 import * as T from 'three'
 import { belgianCrown, upperHall } from './belgianCrown.ts'
+import { belgianGarden } from './belgianGarden.ts'
 import { belgianGround } from './belgianGround.ts'
 import { both, box, backedPane, drum, group, relief, sized } from './kit.ts'
 import { belgianSteps } from './model.ts'
@@ -303,18 +304,6 @@ function link() {
     })
 }
 
-// The low storey behind the tower. Plan VII gives its outline and the air photographs a
-// flat roof with an edge. No picture shows its walls, so they stay plain.
-function rear() {
-  const { half, back } = belgianSteps.rear
-  const from = belgianSteps.tower.back,
-    middle = (from + back) / 2,
-    long = from - back
-  box(0, 0, middle, 2 * half, 4.4, long, face)
-  box(0, 4.4, middle - 0.1, 2 * half + 0.4, 0.18, long + 0.2, cap)
-  box(0, 4.56, middle, 2 * half - 0.4, 0.24, long - 0.2, face)
-}
-
 // The rear tower, measured on A47136S. Four flat pilasters run up each long
 // side, through the slab and past the parapet. Stepped crowns carry the bronze
 // groups by Marcel Wolfers, which stand in src/sculptureSites.ts.
@@ -467,7 +456,8 @@ function galleries() {
       group(0, 0, out, 0, () => {
         box(0, top - 0.03, 0.1, w + 0.9, 0.25, 0.9, cap)
         const n = Math.round(w / 0.8)
-        for (let i = 0; i < n; i++) box(((i + 0.5) / n - 0.5) * w, top - 0.33, 0.06, 0.34, 0.24, 0.42, cap)
+        for (let i = 0; i < n; i++)
+          box(((i + 0.5) / n - 0.5) * w, top - 0.33, 0.06, 0.34, 0.24, 0.42, cap)
         box(0, top + 0.22, -0.2, w - 0.1, 0.86, 0.3, face)
         box(0, top + 0.45, -0.1, w * 0.5, 0.9, 0.3, face)
         for (const s of both) {
@@ -488,7 +478,7 @@ export function belgium() {
     group(0, 0, tower.front - drawnTower.front * inMetres.tower[2], 0, () =>
       fitted(inMetres.tower, belfry),
     )
-    rear()
+    belgianGarden()
     belgianGround()
     visitStand()
   })

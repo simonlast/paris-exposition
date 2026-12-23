@@ -106,11 +106,11 @@ export const skyRadiance = `
      // Dust reddens a low sun in the morning plates.
      vec3 dust=mix(vec3(1.),vec3(1.24,1.086,.907),smoothstep(.75,.98,solarDirection.x));
      if(veil>0.){
-       vec3 thin=mix(vec3(.74,.755,.79),vec3(.37,.40,.455),max(0.,d.y))*dust;
+       vec3 thin=mix(vec3(.77,.76,.74),vec3(.40,.405,.425),max(0.,d.y))*dust;
        // Haze is brightest towards the sun, and drowns the dark undersides there.
        float ahead=cosine*cosine;
        thin*=1.+.5*ahead; veil+=(1.-veil)*.5*ahead*veil;
-       sky=mix(sky,vec3(dot(sky,vec3(.2126,.7152,.0722))),.45*min(1.,2.*veil));
+       sky=mix(sky,vec3(dot(sky,vec3(.2126,.7152,.0722))),.8*min(1.,2.*veil));
        sky=mix(sky,thin,veil);
      }
      if(dull>0.) sky=mix(sky,skyScan(d,registration.zw,-1.,level)*dust*vec3(.83,.80,.75),dull);

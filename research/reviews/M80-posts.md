@@ -2,7 +2,7 @@
 
 Both October exposures show a darker lower face on each of the four short **outer** posts. The inner uprights read continuously pale. The break is already present in the two aperture-height zones on each side, independent of the beads on the returns.
 
-In [A47152S](../../public/photos/full/A47152S.jpg) average 8-bit grayscale over each horizontal strip. The reported row is the steepest negative derivative after Gaussian smoothing along y with σ 1.3 px. Bounds exclude the upper endpoint. For [A47153S](../../public/photos/full/A47153S.jpg) translate the sampling rectangle by (−7,+4) east or (−9,+6) west and report the row back in the first plate's frame. For the native walls crop subtract (380,505). Heights come from intersecting the calibrated ray at the observed row with the front of the assembled post.
+In [A47152S](../../public/photos/full/A47152S.jpg) average 8-bit grayscale over each horizontal strip. The reported row is the steepest negative derivative after Gaussian smoothing along y with σ 1.3 px. Bounds exclude the upper endpoint. For [A47153S](../../research/photographs/full/A47153S.jpg) translate the sampling rectangle by (−7,+4) east or (−9,+6) west and report the row back in the first plate's frame. For the native walls crop subtract (380,505). Heights come from intersecting the calibrated ray at the observed row with the front of the assembled post.
 
 | Face | x range | y range | Observed rows 52 / 53 | Local height, 52 | Revised row |
 |---|---|---|---|---:|---:|

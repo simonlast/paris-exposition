@@ -1,5 +1,5 @@
 import { farBank } from './model.ts'
-import { concordeWall, landEast } from './bridgeSurvey.ts'
+import { concordeWall, landEast, upstreamWall } from './bridgeSurvey.ts'
 import * as T from 'three'
 import { both, box, group, quayBox, relief, stone, trim, drum } from './kit'
 
@@ -175,6 +175,12 @@ export function bend(side: number, scene: T.Scene, bank: T.Material, tone: numbe
   surface.setColorAt(0, new T.Color(tone))
   surface.receiveShadow = true
   scene.add(surface)
+  face(line, side, openings)
+  // From here on the surveyed city lies behind the wall.
+  if (south) face(upstreamWall, side, [])
+}
+// Coursed masonry along a line, with its parapet but for the `openings`.
+function face(line: number[][], side: number, openings: number[]) {
   for (let j = 1; j < line.length; j++) {
     const [x, z] = line[j - 1],
       [end, d] = line[j],
@@ -206,8 +212,6 @@ export function bend(side: number, scene: T.Scene, bank: T.Material, tone: numbe
     edge(0.33, -0.12, 1.1, 0.53, stone)
     edge(0.18, -0.42, 0.32, 0.75, limestone)
     edge(0.33, 0.92, 0.13, 0.64, trim)
-    if (south && j < openings[1]) edge(0.01, -0.78, 0.24, 0.34, stone)
+    if (side > 0 && j < openings[1]) edge(0.01, -0.78, 0.24, 0.34, stone)
   }
-  // The surveyed quay goes on 27 m farther out. A plain wall closes the step.
-  if (south) quayBox(476.7, -9, 75.4, 28, 8.96, 0.8, 0xb9a482, 77.6)
 }

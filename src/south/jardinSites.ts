@@ -10,23 +10,82 @@ export const westBeds: { x0: number; x1: number; z0: number; z1: number }[] = [
   { x0: -28.4, x1: -23.8, z0: 451.9, z1: 456.5 },
   { x0: -21.7, x1: -17.7, z0: 451.9, z1: 456.5 },
 ]
-export const ring = {
-  x: 23.5,
-  z: 448.6,
-  // Distances from the middle to a side: bed, bench, first and second step, turf.
-  heart: 1.9,
-  bench: 4.75,
-  step: 5.2,
-  bank: 6.05,
-  turf: 7.05,
-  edge: 8.3,
+// Gréber's garden. Its middle, and every outline from there, east and south positive. Read
+// from plans II and III, A47177, A47960S and the ministry's 00158993, whose three cameras
+// were solved together: they agree within about 20 cm. The north east quarter stands for
+// all four. The half south of the middle and the outer ends repeat it, as the plans do.
+export const ring = { x: 23.79, z: 448.62, kerb: 1.7, lawn: 1.55, stone: 0.34 } as const
+export type Corner = [number, number]
+// Low boxes at the foot, planters at the height of the benches' backs, and the high bed of
+// the climbing towers.
+export const beds: Record<'low' | 'middle' | 'high', { top: number; line: Corner[] }> = {
+  low: {
+    top: 0.38,
+    line: [
+      [0, -5.6],
+      [0.68, -5.6],
+      [0.68, -5.1],
+      [2.18, -5.1],
+      [2.17, -5.75],
+      [0, -5.75],
+    ],
+  },
+  middle: {
+    top: 0.92,
+    line: [
+      [0, -5.75],
+      [2.17, -5.75],
+      [2.18, -5.1],
+      [2.58, -4.7],
+      [2.9, -5.02],
+      [5.09, -2.83],
+      [4.77, -2.51],
+      [5.41, -1.87],
+      [7.42, -1.87],
+      [7.42, -4.25],
+      [6.75, -4.25],
+      [6.75, -2.5],
+      [5.73, -2.5],
+      [5.73, -3.23],
+      [2.06, -6.45],
+      [0, -6.45],
+    ],
+  },
+  high: {
+    top: 1.2,
+    line: [
+      [0, -6.45],
+      [2.06, -6.45],
+      [5.73, -3.23],
+      [5.73, -2.5],
+      [6.75, -2.5],
+      [6.75, -4.03],
+      [2.66, -7.7],
+      [0, -7.7],
+    ],
+  },
+}
+// Six rows of four towers: bearing of the row, distance, spacing, and from left to right as
+// seen from the middle how high the nasturtiums have climbed. The south row is inferred.
+export const towers = [
+  { turn: 0, out: 7.05, step: 0.9, climbed: [3.45, 3.5, 3.25, 1.95] },
+  { turn: 45, out: 6.85, step: 0.925, climbed: [3.35, 3.3, 3.4, 3.3] },
+  { turn: 135, out: 6.85, step: 0.925, climbed: [3.3, 3.0, 3.35, 3.2] },
+  { turn: 180, out: 7.05, step: 0.9, climbed: [3.3, 3.45, 3.1, 3.4] },
+  { turn: 225, out: 6.85, step: 0.925, climbed: [3.35, 3.4, 3.2, 3.25] },
+  { turn: 315, out: 6.85, step: 0.925, climbed: [2.75, 2.95, 3.42, 3.3] },
+] as const
+// Bearings of the four benches, their front and back edge and length.
+export const benches = {
+  turns: [45, 135, 225, 315],
+  front: 4.95,
+  back: 5.62,
+  from: -1.45,
+  to: 1.6,
 } as const
-// Turn of each planted side of the ring, in degrees from north. The ring is open
-// to the east and the west.
-export const sides = [-45, 0, 45, 135, 180, 225] as const
+export const herm = 5.34
 
 const rad = Math.PI / 180
-const slope = Math.tan(22.5 * rad)
 // Walking stops at the walls, the stepped beds and the hedges. World places.
 export const gardenSolids: Solid[] = [
   { x: (patio.west + patio.east) / 2, z: patio.north - 0.1, w: patio.east - patio.west + 0.5, d: 0.9 },
@@ -41,15 +100,19 @@ export const gardenSolids: Solid[] = [
     w: x1 - x0,
     d: z1 - z0,
   })),
-  { x: ring.x, z: ring.z, r: ring.heart + 0.15 },
-  ...sides.map((a) => {
-    const mid = (ring.bench + ring.turf) / 2
-    return {
-      x: ring.x + mid * Math.sin(a * rad),
-      z: ring.z - mid * Math.cos(a * rad),
-      w: 2 * mid * slope,
-      d: ring.turf - ring.bench,
-      turn: -a * rad,
-    }
-  }),
+  { x: ring.x, z: ring.z, r: ring.kerb + 0.05 },
+  // Bench, planters and towers of each slanting side, the low boxes with their herm, and
+  // the planters along both ways in.
+  ...benches.turns.map((a) => ({
+    x: ring.x + 6.15 * Math.sin(a * rad),
+    z: ring.z - 6.15 * Math.cos(a * rad),
+    w: 5,
+    d: 2.4,
+    turn: -a * rad,
+  })),
+  ...[-1, 1].flatMap((s) => [
+    { x: ring.x, z: ring.z + s * 6.4, w: 4.6, d: 2.6 },
+    // Add the bust, 0.4 by 0.5 m at `herm`, when it stands there again.
+    ...[-1, 1].map((e) => ({ x: ring.x + e * 6.42, z: ring.z + s * 3.06, w: 2, d: 2.38 })),
+  ]),
 ]

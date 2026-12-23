@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { formerRiver, inFormerRiver } from '../bridgeSurvey.ts'
+import { formerRiver, formerWater, inFormerRiver, quayTrees } from '../bridgeSurvey.ts'
 import { again } from '../arrive.ts'
 import { file } from '../files.ts'
 import { Pictures } from '../renderer/pictures.ts'
@@ -15,6 +15,11 @@ import { aside, changed, gone, ordinary, streets } from './streetRow.ts'
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
 // BD TOPO, and the vertical photograph of 24 May 1925 confirms them.
 export type Ring = { x: Float32Array; z: Float32Array; side: Uint16Array }
+const ring = (corners: [x: number, z: number][]): Ring => ({
+  x: Float32Array.from(corners, ([x]) => x),
+  z: Float32Array.from(corners, ([, z]) => z),
+  side: new Uint16Array(corners.length),
+})
 type Plot = {
   rings: Ring[]
   eaves: number
@@ -100,7 +105,13 @@ export function buildCity(data: ArrayBuffer): Built {
   const { of, packs } = faces(plots)
   // Only the fronts along the quays can appear in the river.
   const houses = [...districts(plots, of, (x, z) => Math.abs(z + 0.1 * x) < 260)]
-  return { fronts: packs, houses, ...terrain(ground), river: level(river), trees: onLand(trees) }
+  return {
+    fronts: packs,
+    houses,
+    ...terrain(ground),
+    river: level([...river, [ring(formerWater())]]),
+    trees: withRow(onLand(trees), quayTrees()),
+  }
 }
 // A side wall without any window, among the kinds of side that the survey tells apart.
 const blind = 6
@@ -806,6 +817,16 @@ export function cutAway(shape: Shape, holes: readonly (readonly Corner[])[]): Sh
     index: Uint32Array.from(kept),
   }
 }
+// Trees of 1925 join those of the survey where none stands within 4 m already.
+function withRow(trees: Float32Array, row: [x: number, z: number, high: number][]) {
+  const all = [...trees]
+  for (const [x, z, high] of row) {
+    let free = true
+    for (let i = 0; i < all.length && free; i += 3) free = Math.hypot(all[i] - x, all[i + 1] - z) > 4
+    if (free) all.push(x, z, high)
+  }
+  return Float32Array.from(all)
+}
 // Trees on ground that was still river in 1925 go.
 const onLand = (trees: Float32Array) => {
   const kept: number[] = []
@@ -840,5 +861,8 @@ function terrain(grounds: Ring[][]) {
         wall(i, j, 0, 1)
       }
   }
-  return { ground: cutAway(level(grounds), [...cutting(), ...lineCutting(), ...formerRiver()]), walls: walls.shape() }
+  return {
+    ground: cutAway(level(grounds), [...cutting(), ...lineCutting(), ...formerRiver()]),
+    walls: walls.shape(),
+  }
 }

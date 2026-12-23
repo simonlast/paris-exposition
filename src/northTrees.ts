@@ -28,12 +28,28 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 123.9, z: -130.7, as: { height: 11, width: 0.5, angle: 3.4 } },
   // Before the Élégance. The ministry's photograph 00159174 sees the front round it.
   { x: 55.3, z: -159.4, as: { height: 17, width: 0.42, exact: true } },
+  // The kiosk of the Nacrolaque was built round this one. Its limbs part above the ovals (00159555).
+  { x: 37.2, z: -173.3, as: { height: 22, width: 0.8, exact: true } },
+  // Beside L'Illustration, clear of its roof as in the colour plate.
+  { x: 40.3, z: -157.9, as: { height: 23, width: 0.55 } },
   // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
   // left edge of the plate, the other stands out of the picture on the right.
-  { x: 109.6, z: -129.1, as: { x: 109.67, z: -128.42, height: 12, width: 0.36, angle: 5.34, exact: true } },
+  {
+    x: 109.6,
+    z: -129.1,
+    as: { x: 109.67, z: -128.42, height: 12, width: 0.36, angle: 5.34, exact: true },
+  },
   // The next one stands 25 m from A47895S, a little left of the street lamp.
-  { x: 102.2, z: -128.3, as: { x: 103.8, z: -127.5, height: 12, width: 0.36, angle: 5.03, exact: true } },
-  { x: 116.8, z: -129.9, as: { x: 117.02, z: -130.47, height: 12, width: 0.36, angle: 1.57, exact: true } },
+  {
+    x: 102.2,
+    z: -128.3,
+    as: { x: 103.8, z: -127.5, height: 12, width: 0.36, angle: 5.03, exact: true },
+  },
+  {
+    x: 116.8,
+    z: -129.9,
+    as: { x: 117.02, z: -130.47, height: 12, width: 0.36, angle: 1.57, exact: true },
+  },
   { x: 110.5, z: -121.2, as: { height: 12, width: 0.36, angle: 4.08 } },
   // Only a corner of leaves shows on its left, and the sky is open above the roof.
   { x: 95.1, z: -127.7, as: { height: 23, width: 0.36, angle: 5.34 } },
@@ -42,7 +58,12 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // The row behind it, by the tops of its round crowns against that sky.
   { x: 93.2, z: -143.1, as: { height: 11.8, round: true } },
   { x: 86.2, z: -142.3, as: { height: 11.5, round: true } },
-  { x: 78.9, z: -141.5, as: { height: 11.5, round: true } },
+  // Right beside the camera of A46130S, which sees only its lowest leaves.
+  {
+    x: 78.9,
+    z: -141.5,
+    as: { x: 78.9, z: -142.3, height: 11.5, width: 0.55, round: true, exact: true },
+  },
   { x: 85.3, z: -149.4, as: { height: 14.5, round: true } },
   { x: 64.1, z: -141.1, as: { height: 14, round: true } },
   { x: 62.5, z: -148.4, as: { height: 14, round: true } },
@@ -56,6 +77,12 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // nearest of its round-headed windows stands clear of their trunks.
   { x: 139.1, z: -124.6, as: { x: 138.6, z: -123.8, height: 19, width: 0.66, exact: true } },
   { x: 131.1, z: -131.5, as: { x: 130.5, z: -129.9, height: 19, width: 0.6, exact: true } },
+  // Beside the tower of L'Intransigeant, by its foot and crown in A46208. The sky is open above it, so the next one is no taller.
+  { x: -59.6, z: -147.5, as: { height: 10.4, width: 0.6, angle: 0.7, exact: true } },
+  { x: -66.6, z: -146.8, as: { height: 10.6, width: 0.7 } },
+  // Nor does a branch hang into that picture from the two beside its camera, across the drive.
+  { x: -44.1, z: -137, as: { height: 11, width: 0.45, angle: 2 } },
+  { x: -51.6, z: -136.2, as: { height: 11, width: 0.5, angle: 4.4 } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4, width: 0.7 } },
   { x: 159, z: -118, as: { height: 23, width: 0.6 } },
@@ -78,6 +105,10 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside the cameras of A45414S, A45691 and A45542S, whose leaves stay at the edge.
   { x: 270.5, z: -130.9, as: { height: 18, width: 0.42 } },
   { x: 266, z: -130.3, as: { height: 17, width: 0.5 } },
+  // South of the fountain by Roux-Spitz, which stands in full sun in A45406S and on plate LXXVIII.
+  { x: 202.2, z: -175.4, as: { height: 13, width: 0.55 } },
+  { x: 206.7, z: -175.9, as: { height: 13, width: 0.5 } },
+  { x: 212.4, z: -176.5, as: { height: 17, width: 0.42 } },
   { x: 175.3, z: -102.7, as: { height: 17, width: 0.36 } },
   { x: 170.6, z: -101.6, as: { height: 21, width: 0.36, angle: 2.47 } },
   { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },
@@ -149,12 +180,13 @@ const open = (x: number, z: number) =>
 const lean = (5.71 * Math.PI) / 180
 const elsewhere = [
   ...britishTrees,
-  ...[...franche.trees.map((t) => [franche.site, t] as const), ...provence.trees.map((u) => [provence.site, [u, 2.1]] as const)].map(
-    ([{ x, z }, [u, v]]) => ({
-      x: x + u * Math.cos(lean) + v * Math.sin(lean),
-      z: z - u * Math.sin(lean) + v * Math.cos(lean),
-    }),
-  ),
+  ...[
+    ...franche.trees.map((t) => [franche.site, t] as const),
+    ...provence.trees.map((u) => [provence.site, [u, 2.1]] as const),
+  ].map(([{ x, z }, [u, v]]) => ({
+    x: x + u * Math.cos(lean) + v * Math.sin(lean),
+    z: z - u * Math.sin(lean) + v * Math.cos(lean),
+  })),
 ]
 
 export function northTrees(): Planting[] {

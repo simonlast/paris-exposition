@@ -5,15 +5,15 @@
 // is inferred.
 import * as T from 'three'
 import { both, relief } from '../kit.ts'
-import { clamp, dice, fuse, painted, sheet, slab, type Paint, type V3 } from '../southKit.ts'
+import { clamp, dice, fuse, hewn, painted, sheet, slab, type Paint, type V3 } from '../southKit.ts'
 import { clear, pane } from './diamantaires.ts'
 import { leaves } from './leaves.ts'
 
 const cz = 351.82,
   timber = 0x74818a,
   lit = 0x90999b,
-  white = 0xe9e8dc,
-  plaster = 0xeee9da,
+  white = 0xe8e8e2,
+  plaster = 0xebe9e2,
   board = 0xcccdc2,
   dark = 0x2b373c
 // Height of the terrace, and the plane of the lower wall.
@@ -26,7 +26,7 @@ function cut(outline: P2[], x: number, deep: number, paint: Paint, holes: P2[][]
   const trace = (q: P2[]) => q.map(([s, y]) => new T.Vector2(-s, y))
   const shape = new T.Shape(trace(outline))
   for (const h of holes) shape.holes.push(new T.Path(trace(h)))
-  const g = new T.ExtrudeGeometry(shape, { depth: deep, bevelEnabled: false, curveSegments: 1 })
+  const g = hewn(shape, deep, Math.min(0.006, deep / 5), 1)
   return painted(g.rotateY(Math.PI / 2).translate(x - deep, 0, cz), paint)
 }
 // Cast stone with its arrises rubbed round, darker towards the foot and streaked
@@ -195,7 +195,7 @@ function rosettes(
   g.computeVertexNormals()
   const colour = new Uint8Array(tone.length * 4),
     c = new T.Color()
-  const cloth = new T.Color(0xe6dcc6)
+  const cloth = new T.Color(0xe1dcd3)
   tone.forEach((h, i) => {
     // Printed thinly, so the ground shows through.
     c.setHex(h).lerp(cloth, 0.36)
@@ -265,13 +265,13 @@ function frame(main: Slope) {
     parts.push(slab(wall - 0.05, deck - 0.02, cz + s * 2.735, 0.34, 0.03, 1.2, 0xc9c5b8))
     // Upright flutes in the render beside the doors.
     for (let v = 3.46; v < 3.84; v += 0.085)
-      parts.push(slab(wall + 0.012, deck, cz + s * v, 0.028, 1.35, 0.045, 0xf4efe2))
+      parts.push(slab(wall + 0.012, deck, cz + s * v, 0.028, 1.35, 0.045, 0xf1efe9))
     for (let v = 1.88; v < 2.02; v += 0.085)
-      parts.push(slab(wall + 0.012, deck, cz + s * v, 0.028, 1.35, 0.045, 0xf4efe2))
+      parts.push(slab(wall + 0.012, deck, cz + s * v, 0.028, 1.35, 0.045, 0xf1efe9))
     // Moulded brackets in the plaster below the first beam.
-    for (const v of [2.0, 3.55]) parts.push(corbel(wall + 0.12, 2.79, s * v, 0xe6dfcd, 0.8))
+    for (const v of [2.0, 3.55]) parts.push(corbel(wall + 0.12, 2.79, s * v, 0xe2dfd7, 0.8))
     // Plaque over the door. It is lettered in A47222, too small to read, and stays bare.
-    parts.push(slab(-18.75, 2.782, cz + s * 2.75, 0.03, 0.156, 0.42, 0xe8e4d6))
+    parts.push(slab(-18.75, 2.782, cz + s * 2.75, 0.03, 0.156, 0.42, 0xe6e4de))
   }
   // Cream panels, then the timbers that frame them.
   storeys.forEach(({ x, lo, hi, post }, k) => {
@@ -289,7 +289,7 @@ function frame(main: Slope) {
           edge.map(([a, y]) => [s * a, y]),
           x,
           0.1,
-          roughcast(31 + k, 0xf0e9d6),
+          roughcast(31 + k, 0xece9e1),
         ),
       )
       // Raking timber under the verge.
@@ -412,7 +412,7 @@ function bayFrame() {
     ]
     q.forEach(([a, b], i) => (i ? plan.lineTo(a, -s * b) : plan.moveTo(a, -s * b)))
     plan.closePath()
-    const post = new T.ExtrudeGeometry(plan, { depth: 5.55 - 0.3, bevelEnabled: false })
+    const post = hewn(plan, 5.55 - 0.3)
     post.rotateX(-Math.PI / 2).translate(0, 0.3, cz)
     parts.push(painted(post, lit))
     // Side of the bay, drawn flat and turned into place.
@@ -552,7 +552,7 @@ function interior() {
   parts.push(slab(mid, 5.46, cz, long + 0.6, 0.06, 3.5, 0x4e4b46))
   // A stand in the bay with lengths of striped cloth, one over another.
   parts.push(slab(-19.2, deck, cz + 0.1, 0.62, 0.6, 1.5, 0x5b4531))
-  const stripes = [0x31446b, 0xd8cfc0, 0x9d3d3a, 0x2c6d8c, 0xe3dccb, 0x7c2f33, 0x25304a]
+  const stripes = [0x31446b, 0xd4d0c9, 0x9d3d3a, 0x2c6d8c, 0xdfdcd5, 0x7c2f33, 0x25304a]
   for (let i = 0; i < 7; i++)
     parts.push(
       sheet(
@@ -608,7 +608,7 @@ export const terrace = {
   steps: [-1.65, -3.05] as P2,
   tread: 0.38,
 }
-const stone = 0xe9e4d6
+const stone = 0xe6e4de
 function court() {
   const { front, north, south, steps, tread } = terrace
   const parts: T.BufferGeometry[] = []
@@ -628,7 +628,7 @@ function court() {
           w - 0.008,
           0.06 + 0.002 * ((i * 3 + j) % 3),
           d - 0.008,
-          [0xd9d2c1, 0xd3ccbb, 0xdfd8c8][(i * 5 + j * 2) % 3],
+          [0xd5d2cb, 0xcfccc5, 0xdbd8d1][(i * 5 + j * 2) % 3],
         ),
       )
     }
@@ -651,7 +651,7 @@ function court() {
   ])
     parts.push(
       worn(front - 0.1, 0, cz + (a + b) / 2, 0.2, deck - 0.02, b - a, stone),
-      worn(front - 0.1, deck - 0.02, cz + (a + b) / 2, 0.26, 0.07, b - a, 0xf1ede1, 0.02),
+      worn(front - 0.1, deck - 0.02, cz + (a + b) / 2, 0.26, 0.07, b - a, 0xefede8, 0.02),
     )
   for (let i = 0; i < 3; i++)
     parts.push(
@@ -671,29 +671,29 @@ function court() {
         tread + 0.06,
         0.035,
         steps[0] - steps[1] - (i ? 0.02 : -0.24),
-        0xf1ede1,
+        0xefede8,
       ),
     )
   // Cheek beside the fountain, pillar with a pot, then a parapet on two piers.
   parts.push(
     worn(front + 0.62, 0, cz + steps[0] + 0.12, 1.24, 0.46, 0.24, stone),
-    worn(front + 0.63, 0.46, cz + steps[0] + 0.12, 1.3, 0.05, 0.29, 0xf1ede1),
+    worn(front + 0.63, 0.46, cz + steps[0] + 0.12, 1.3, 0.05, 0.29, 0xefede8),
   )
   parts.push(
     worn(front + 0.2, 0, cz + steps[1] - 0.24, 0.48, 1.13, 0.46, stone),
-    worn(front + 0.2, 1.13, cz + steps[1] - 0.24, 0.54, 0.07, 0.52, 0xf1ede1),
+    worn(front + 0.2, 1.13, cz + steps[1] - 0.24, 0.54, 0.07, 0.52, 0xefede8),
   )
   const p = steps[1] - 0.5
-  parts.push(worn(front, 0.9, cz + (p + north) / 2 - 0.1, 0.3, 0.18, p - north + 0.2, 0xf1ede1))
+  parts.push(worn(front, 0.9, cz + (p + north) / 2 - 0.1, 0.3, 0.18, p - north + 0.2, 0xefede8))
   for (const v of [p - 0.18, north + 0.12]) parts.push(worn(front, 0, cz + v, 0.24, 0.9, 0.3, stone))
-  parts.push(worn(front, 0, cz + (p + north) / 2, 0.16, 0.62, Math.abs(north - p), 0xded7c6))
+  parts.push(worn(front, 0, cz + (p + north) / 2, 0.16, 0.62, Math.abs(north - p), 0xdad7d0))
   return fuse(...parts)
 }
 function fountain() {
   const x = terrace.front
   const parts: T.BufferGeometry[] = []
-  const cast = 0xf0ece0,
-    pale = 0xf4f1e7
+  const cast = 0xeeece7,
+    pale = 0xf2f1ed
   // Back wall with sloping shoulders and a raised crest.
   const back: P2[] = [
     [-1.52, 0],
@@ -726,7 +726,7 @@ function fountain() {
     [0.88, 0.34, 0.62],
     [0.74, 0.62, 0.34],
   ]) {
-    parts.push(worn(x + 0.05 + d / 2, 0, cz, d, h - 0.03, 2 * half - 0.05, 0xd9d3c2))
+    parts.push(worn(x + 0.05 + d / 2, 0, cz, d, h - 0.03, 2 * half - 0.05, 0xd6d3cc))
     parts.push(worn(x + 0.05 + d / 2, h - 0.035, cz, d + 0.05, 0.04, 2 * half + 0.05, pale))
     for (let v = -half + 0.045; v < half; v += 0.09)
       if (Math.abs(v) > 0.1)
@@ -738,14 +738,14 @@ function fountain() {
             0.035,
             h > 0.5 ? 0.265 : 0.285,
             0.048,
-            0xeee9db,
+            0xebe9e3,
           ),
         )
     parts.push(worn(x + 0.058 + d, h > 0.5 ? 0.34 : 0, cz, 0.016, h > 0.5 ? 0.25 : 0.31, 0.12, 0x4b5350))
     parts.push(worn(x + 0.07 + d / 2, h + 0.004, cz, d + 0.06, 0.008, 0.12, 0x4b5350))
   }
   parts.push(
-    worn(x + 0.17, 0.82, cz, 0.3, 0.32, 0.72, 0xd2cdb9),
+    worn(x + 0.17, 0.82, cz, 0.3, 0.32, 0.72, 0xcfcdc4),
     worn(x + 0.19, 1.1, cz, 0.36, 0.045, 0.78, pale),
   )
   parts.push(worn(x + 0.2, 0.62, cz, 0.1, 0.21, 0.13, 0x4b5350))
@@ -763,7 +763,7 @@ function fountain() {
   plan.holes.push(new T.Path(kerb.map(([s, d]) => new T.Vector2(x + d, -s))))
   parts.push(
     painted(
-      new T.ExtrudeGeometry(plan, { depth: 0.13, bevelEnabled: false })
+      hewn(plan, 0.13)
         .rotateX(-Math.PI / 2)
         .translate(0, 0, cz),
       pale,

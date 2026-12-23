@@ -41,7 +41,8 @@ import { danemarkHit } from './danemarkPlan.ts'
 import { greceHit } from './grecePlan.ts'
 import { japonHit } from './japonPlan.ts'
 import { moranceHit, origin as morance } from './morancePlan.ts'
-import { moserHit, origin as moser } from './moserPlan.ts'
+import { moserHit, origin as moser, rise as moserRise, trunks as moserTrunks } from './moserPlan.ts'
+import { origin as rouxSpitz, rouxSpitzHit } from './rouxSpitzPlan.ts'
 import { suisseHit } from './suissePlan.ts'
 import { origin as line, overLine } from './quayLinePlan.ts'
 import { origin as ville, trees as villeTrees, villeHit } from './villePlan.ts'
@@ -82,6 +83,8 @@ export const outer = {
   Morancé: morance,
   // The garden of the nurserymen Moser beside it, number 43 of the same plan.
   Moser: moser,
+  // The stepped fountain at the end of its axis, R48.
+  'Roux-Spitz': rouxSpitz,
   // The railway in its cutting on the quay d'Orsay, west of the Pont des Invalides.
   'Quay line': line,
   // The art publishers Bernheim-Jeune and the Maison des Artistes, G94 and G94 bis on plan VII.
@@ -170,6 +173,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '94b': 'Ville de Paris',
   '96': 'Morancé',
   '43m': 'Moser',
+  '95': 'Roux-Spitz',
   '97': 'Club',
   '106': 'Tourisme',
   '110': 'Halte-relais',
@@ -432,6 +436,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '85b') return bernheimHit(u, v, pad)
   if (ref === '96') return moranceHit(u, v, pad)
   if (ref === '43m') return moserHit(u, v, pad)
+  if (ref === '95') return rouxSpitzHit(u, v, pad)
   if (ref === '97') return clubHit(u, v, pad)
   if (ref === '79') return danemarkHit(u, v, pad)
   if (ref === '78b') return turquieHit(u, v, pad)
@@ -444,13 +449,15 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       on(x - w / 2, x + w / 2, z - d / 2, z + d / 2)
     return (
       // Counters, and everything behind them. The hall between is open.
-      on(-5.8, -2.8, -28.1, -5.4) ||
-      on(1.85, 4.2, -28.1, -5.4) ||
-      on(-5.8, 4.2, -28.1, -27.9) ||
+      on(-5.8, -2.85, -28.1, -5.4) ||
+      on(1.86, 4.66, -28.1, -5.4) ||
+      on(-5.8, 4.66, -28.1, -24.82) ||
       on(-7, -5.8, -14.6, -9.1) ||
       // Doors as wide as an arm's length need no more than a shoulder of room.
-      on(-2.2 + tight, -1.12 - tight, -5.4, -2.65) ||
-      on(1.12 + tight, 2.7, -5.4, -2.65) ||
+      // The west pair is shut, the east pair stands open.
+      on(-2.95, -0.26 - tight, -3.6, -3.5) ||
+      on(1.86, 2.7, -5.4, -2.65) ||
+      on(-2.9, -2.1 - tight, -2.85, -2.65) ||
       on(-6.3, -2.2, -5.4, -2.9) ||
       on(-6.3, -6.1, -2.9, 3) ||
       on(-2.4, -2.2, -2.9, 2.95) ||
@@ -809,6 +816,16 @@ export const outerTrees: {
     const a = (bearing * Math.PI) / 180
     return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), height, angle, width }
   }),
+  // In the garden of Moser, by A45406S.
+  ...moserTrunks.map(([u, v, height, angle, width, lean], i) => ({
+    x: moser.x + u,
+    z: moser.z + v,
+    height,
+    angle,
+    width,
+    ...(lean && { lean }),
+    ...(!i && { forked: true, lift: moserRise(u, v) - 0.1 }),
+  })),
   // The five in the court and on the terrace of Austria, from plan VI. The avenue's own rows are
   // in src/northTrees.ts.
   ...autricheTrees

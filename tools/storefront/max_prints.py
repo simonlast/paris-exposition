@@ -267,9 +267,9 @@ fur('monkey', (22, 17, 16), (62, 48, 40), 0, 1026, long=22, lock=(3, 44), wave=3
 fur('fox', (234, 228, 214), (248, 244, 234), 300, 1500, long=10, lock=(2.2, 18), wave=2.5)
 
 # A painted wax face, for the carved head.
-wax_face = face(skin=(232, 194, 162))
-place('face', wax_face * (1 + 0.012 * noise(330, 240, 3))[..., None], 1232, 820)
-place('wax', rgb(232, 194, 162) * (1 + 0.016 * noise(120, 120, 14))[..., None], 1476, 820)
+wax_face = face(skin=(236, 207, 182))
+place('face', wax_face, 1232, 820)
+place('wax', rgb(236, 207, 182) * (1 + 0.004 * noise(120, 120, 14))[..., None], 1476, 820)
 
 # Fine strands only. The waves are carved.
 place('blond', rgb(206, 172, 122) * (0.6 + 0.4 * strands())[..., None], 1600, 820)
