@@ -94,7 +94,7 @@ def fill(points, shape):
         free[int(y), int(x)] = 0
     out = list(points)
     while True:
-        gap = np.argwhere(cv2.distanceTransform(free, cv2.DIST_L2, 5) > 13.2)
+        gap = np.argwhere(cv2.distanceTransform(free, cv2.DIST_L2, 5) > 14.6)
         if not len(gap):
             break
         cell = np.zeros((shape[0] // 28 + 1, shape[1] // 28 + 1), bool)

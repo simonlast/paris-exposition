@@ -18,17 +18,30 @@ const both = [-1, 1]
 const [wide, high] = sheetSize
 const fine = 2048 / wide
 const proud = 0.02
-const chevrons = [2.61, 3.223].flatMap((y) =>
-  [-1, 0, 1].flatMap((row) => {
-    // Each diagonal runs on until it is behind the moulding.
-    const low = Math.max(0, -row * 0.5 - 0.03),
-      top = Math.min(1, 1.03 - row * 0.5)
-    return Array.from({ length: 8 }, (_, i) =>
-      [low, top].map((v) => [-1.595 + 0.39875 * (i + (i % 2 ? 1 - v : v)), y + 0.259 * (v + row * 0.5)]),
-    )
-  }),
+// Both courses of the zigzag, fitted to the dark lines of the plate. Each runs on
+// until it is behind the moulding or the side.
+const chevrons = [
+  { foot: 2.6551, rise: 0.2198, step: 0.1141, low: 2.647, top: 2.897 },
+  { foot: 3.2115, rise: 0.2215, step: 0.1185, low: 3.205, top: 3.45 },
+].flatMap(({ foot, rise, step, low, top }) =>
+  [-1, 0, 1].flatMap((row) =>
+    Array.from({ length: 10 }, (_, k) => {
+      const i = k - 1,
+        x = -1.5488 + 0.3934 * i,
+        y = foot + row * step
+      const cut = (v: number) => {
+        // How far along, by height and then by width.
+        const u = Math.max(0, Math.min(1, Math.max((low - y) / rise, Math.min((top - y) / rise, v))))
+        const across = i % 2 ? 1 - u : u
+        const inside = Math.max((-1.6 - x) / 0.3934, Math.min((1.6 - x) / 0.3934, across))
+        const w = i % 2 ? 1 - inside : inside
+        return [x + 0.3934 * inside, y + rise * w]
+      }
+      return [cut(0), cut(1)]
+    }).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.02),
+  ),
 )
-const mouldings = [2.603, 2.885, 3.211, 3.495]
+const mouldings = [2.647, 2.897, 3.205, 3.45]
 function beaten() {
   const w = 2048,
     h = Math.round(high * fine)
@@ -42,19 +55,23 @@ function beaten() {
     const x = (spots[i] / 1e4) * fine,
       y = (spots[i + 1] / 1e4) * fine
     // Some blows were harder than others.
-    const force = 0.13 * Math.sin(i * 12.9898)
+    const force = 0.2 * Math.sin(i * 12.9898)
     for (let v = Math.max(0, Math.ceil(y - reach)); v <= Math.min(h - 1, y + reach); v++)
       for (let u = Math.max(0, Math.ceil(x - reach)); u <= Math.min(w - 1, x + reach); u++) {
         const d = ((u - x) ** 2 + (v - y) ** 2) / size ** 2
-        const cap = force - d * (0.45 + 0.5 * d)
+        const cap = force - d
         if (cap > relief[v * w + u]) relief[v * w + u] = cap
       }
   }
+  // Metal of some thickness cannot take a sharp crease.
+  for (const step of [1, w])
+    for (let i = step; i < relief.length - step; i++)
+      relief[i] = 0.5 * relief[i] + 0.25 * (relief[i - step] + relief[i + step])
   const data = new Uint8Array(w * h * 4)
   const at = (u: number, v: number) =>
     relief[Math.max(0, Math.min(h - 1, v)) * w + Math.max(0, Math.min(w - 1, u))]
-  // Rises 1.9 mm from the crease to the crown.
-  const slope = (0.0019 * fine) / 8
+  // Rises 1.7 mm from the crease to the crown.
+  const slope = (0.0017 * fine) / 8
   for (let v = 0; v < h; v++)
     for (let u = 0; u < w; u++) {
       // Sobel. It rounds the crease as the thickness of the metal does.
@@ -68,7 +85,8 @@ function beaten() {
       const k = 4 * ((h - 1 - v) * w + u)
       data[k] = 127.5 + (127.5 * x) / l
       data[k + 1] = 127.5 + (127.5 * y) / l
-      data[k + 3] = 255
+      // How much of the sky a point sees, from how deep it lies between its crowns.
+      data[k + 3] = 255 * Math.max(0.6, Math.min(1, 1.08 + 0.42 * at(u, v)))
     }
   // Letters and bars, as strips between two points with the height of their face.
   function strip([x0, y0]: number[], [x1, y1]: number[], half: number, face: number, ends = 0) {
@@ -109,7 +127,7 @@ function beaten() {
       )
     }
   for (const [a, b] of chevrons) strip(a, b, 0.0062, 0.013, 3)
-  for (const y of mouldings) strip([-wide / 2, y], [wide / 2, y], 0.0078, 0.02, 3)
+  for (const y of mouldings) strip([-wide / 2, y], [wide / 2, y], 0.0088, 0.02, 3)
   const map = new T.DataTexture(data, w, h)
   map.generateMipmaps = true
   map.minFilter = T.LinearMipmapLinearFilter
@@ -123,14 +141,20 @@ const foot = 3.079 - high / 2
 // The sun's shadow map has points wider than these strips. So each point of the
 // sheet looks towards the sun through the heights in blue.
 function metal(map: T.Texture, shadows: boolean) {
-  const mat = new T.MeshStandardMaterial({ normalMap: map, roughness: 0.62, metalness: 0.45 })
+  const mat = new T.MeshStandardMaterial({ normalMap: map, roughness: 0.6, metalness: 0.4 })
   mat.customProgramCacheKey = () => 'dumas-sheet' + shadows
   mat.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace(
       '#include <normal_fragment_maps>',
       `vec3 plain=normal;
-      vec2 lean=texture2D(normalMap,vNormalMapUv).xy*2.-1.;
+      vec4 beat=texture2D(normalMap,vNormalMapUv);
+      vec2 lean=beat.xy*2.-1.;
       normal=normalize(tbn*vec3(lean,sqrt(max(.05,1.-dot(lean,lean)))));`,
+    )
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <aomap_fragment>',
+      `reflectedLight.indirectDiffuse*=beat.a;reflectedLight.indirectSpecular*=beat.a;
+      #include <aomap_fragment>`,
     )
     if (shadows)
       s.fragmentShader = s.fragmentShader.replace(
@@ -162,10 +186,11 @@ function metal(map: T.Texture, shadows: boolean) {
   }
   return mat
 }
-function sheet(w: number, h: number) {
+function sheet(w: number, h: number, up = 0) {
   const g = new T.PlaneGeometry(w, h)
   const uv = g.attributes.uv
-  for (let i = 0; i < 4; i++) uv.setXY(i, (uv.getX(i) * w) / wide, 0.5 + ((uv.getY(i) - 0.5) * h) / high)
+  for (let i = 0; i < 4; i++)
+    uv.setXY(i, (uv.getX(i) * w) / wide, 0.5 + ((uv.getY(i) - 0.5) * h + up) / high)
   return g
 }
 
@@ -234,19 +259,19 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
   for (let i = -13; i <= 13; i++) box(i * 0.118, 0.2309, -2.99, 0.0035, 0.001, 4.7, 0x3d322a, stone)
   // Maciet head. Chevrons break at the same half-period as the
   // lower course. The rolled shade overlaps the highest row.
-  box(0, 3.079, -0.103, 3.245, 0.966, 0.122, 0x796d5f, m.valance)
+  box(0, 3.0995, -0.103, 3.245, 0.925, 0.122, 0x796d5f, m.valance)
   const bumps = beaten()
-  put(sheet(wide, high), metal(bumps, true), 0x353533, 0, 3.079, -0.041, 1, 1, 1)
+  put(sheet(wide, 0.925, 3.0995 - 3.079), metal(bumps, true), 0x343433, 0, 3.0995, -0.041, 1, 1, 1)
   const under = metal(bumps, false)
   bumps.wrapT = T.MirroredRepeatWrapping
-  put(sheet(3.24, 1.16), under, 0x353533, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
+  put(sheet(3.24, 1.16), under, 0x343433, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
   // Flat bars of blackened metal, darker than the sheet.
   const black = new T.MeshStandardMaterial({ metalness: 0.75, roughness: 0.7 })
-  for (const y of mouldings) box(0, y, -0.031, 3.218, 0.0155, 0.02, 0x2c2c2b, black)
+  for (const y of mouldings) box(0, y, -0.031, 3.218, 0.0175, 0.02, 0x222221, black)
   for (const [a, b] of chevrons) {
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
     const turn = Math.atan2(dy, dx)
-    put(cube, black, 0x222221, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -0.0345, Math.hypot(dx, dy) + 0.004, 0.0125, 0.013, 0, turn) // prettier-ignore
+    put(cube, black, 0x1a1a19, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -0.0345, Math.hypot(dx, dy) + 0.004, 0.0125, 0.013, 0, turn) // prettier-ignore
   }
   // Broad marble strip and a checked pavement at the recessed leaf.
   box(0, 0.228, -0.197, 3.234, 0.012, 0.85, 0xb4aca0, stone)
@@ -269,7 +294,7 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
     box(0.998 * s, 0.331, -0.3295, w, 0.197, 0.052, dark, bronze, angle)
     // Its outer end stops behind the head.
     box(0.938 * s, 2.686, -0.3593, w - 0.134, 0.044, 0.053, dark, bronze, angle)
-    box(1.591 * s, 3.071, -0.019, 0.036, 0.95, 0.055)
+    box(1.591 * s, 3.0915, -0.019, 0.036, 0.909, 0.055)
     box(1.567 * s, 3.51, 0.028, 0.042, 0.109, 0.084)
     box(1.602 * s, 2.302, 0.021, 0.015, 0.613, 0.017, 0x8d8475)
     for (const h of [2.022, 2.099, 2.514]) box(1.6 * s, h, 0.017, 0.036, 0.02, 0.038, 0x8d8475)

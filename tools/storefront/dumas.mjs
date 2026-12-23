@@ -827,18 +827,18 @@ for (const [order, { width, points }] of strips.entries()) {
     return [(a[0] + b[0]) * k, (a[1] + b[1]) * k]
   })
   const o = part('goods', 'strip', {
-    frame: pose(0, 2.906, -0.0385 + 0.00012 * (order % 7)),
-    tint: 0.62,
+    frame: pose(0, 2.906, -0.0385 + 0.00005 * (order % 7)),
+    tint: 0.36,
     fill: 0.1,
   })
   const total = at.at(-1),
     n = Math.max(1, Math.round(total / 0.012))
   const cross = [
     [1, -0.002],
-    [1, 0.0112],
-    [0.88, 0.0125],
-    [-0.88, 0.0125],
-    [-1, 0.0112],
+    [1, 0.0121],
+    [0.96, 0.0125],
+    [-0.96, 0.0125],
+    [-1, 0.0121],
     [-1, -0.002],
   ]
   const ring = (t) => {
