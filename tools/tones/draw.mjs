@@ -3,7 +3,7 @@
 //
 //   CHROME=/opt/pw-browsers/chromium node tools/tones/draw.mjs [ID …] [--part=0/12] [--size=900] [--out=.test/tones]
 //
-// About a minute a view in a cloud container. .github/workflows/tones.yml draws all
+// In a cloud container the first view takes some six minutes, the next ones one to two. .github/workflows/tones.yml draws all
 // of them on twelve machines.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -21,9 +21,24 @@ const size = Number(option('size', 900))
 const out = option('out', '.test/tones')
 const ids = args.filter((a) => !a.startsWith('--'))
 const plates = JSON.parse(readFileSync('tools/tones/plates.json', 'utf8'))
-const views = comparisonViews
-  .filter((m) => (ids.length ? ids.includes(m.id) : plates[m.id]))
-  .filter((_, i) => i % parts === part)
+// Each machine takes photographs that were taken near each other: they share their
+// finishes, and every new finish costs up to half a minute to translate.
+function near(list, first, count) {
+  if (count === 1) return list
+  const span = (k) => Math.max(...list.map((m) => m[k])) - Math.min(...list.map((m) => m[k]))
+  const along = span('x') > span('z') ? 'x' : 'z'
+  const half = count >> 1
+  const cut = Math.round((list.length * half) / count)
+  const row = list.toSorted((a, b) => a[along] - b[along])
+  return first < half
+    ? near(row.slice(0, cut), first, half)
+    : near(row.slice(cut), first - half, count - half)
+}
+const views = near(
+  comparisonViews.filter((m) => (ids.length ? ids.includes(m.id) : plates[m.id])),
+  part,
+  parts,
+)
 mkdirSync(out, { recursive: true })
 
 const spot = 'air.bind(scene, shelter, bounce)'
@@ -70,15 +85,17 @@ console.log('open')
 let asked = 0
 page.on('request', () => asked++)
 for (const m of views) {
-  let before, sheet
+  const start = Date.now()
+  let before
   for (let tries = 0; tries < 3; tries++) {
     before = asked
-    sheet = await page.evaluate(([m, size]) => window.tones(m, size), [m, size])
+    await page.evaluate(([m, size]) => window.tones.look(m, size), [m, size])
     await page.waitForTimeout(200)
     if (asked === before) break
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(500)
   }
+  const sheet = await page.evaluate(() => window.tones.sheet())
   const { picture, kind, paint, up, far, w, h } = sheet
   writeFileSync(join(out, m.id + '.png'), Buffer.from(picture.split(',')[1], 'base64'))
   writeFileSync(join(out, m.id + '.kind.gz'), gzipSync(Buffer.from(kind, 'base64')))
@@ -86,7 +103,7 @@ for (const m of views) {
   writeFileSync(join(out, m.id + '.paint.gz'), gzipSync(Buffer.from(paint, 'base64'), { level: 3 }))
   writeFileSync(join(out, m.id + '.far.gz'), gzipSync(Buffer.from(far, 'base64'), { level: 3 }))
   writeFileSync(join(out, m.id + '.json'), JSON.stringify({ w, h, name: m.name }))
-  console.log(m.id, m.name)
+  console.log(m.id, m.name, Math.round((Date.now() - start) / 1000) + ' s')
 }
 await browser.close()
 await server.close()

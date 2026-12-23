@@ -37,7 +37,8 @@ The last command writes the live picture, the same picture under path-traced lig
 
 `tools/tones` measures how far the scene is from every sunny colour plate, by material and by distance. Run it on each release and compare the totals.
 
-1. Commit with `[draw tones <full commit>]` in the message and a change in `tools/tones`, or start `.github/workflows/tones.yml` by hand. Twelve machines draw 110 views in about 45 minutes, with the material, paint, slope and distance of each pixel. Ask the release thread first. For a few views, run `node tools/tones/draw.mjs A45488` yourself.
+1. Commit with `[draw tones <full commit>]` in the message and a change in `tools/tones`, or start `.github/workflows/tones.yml` by hand. Twelve machines draw 110 views, with the material, paint, slope and distance of each pixel. Ask the release thread first. For a few views, run `node tools/tones/draw.mjs A45488` yourself.
+   Without a graphics card, a shader takes up to half a minute to translate, once for each layout of the target. So the sheets are drawn on a target like that of the view (`viewTarget`), and each machine takes photos taken near each other.
 2. Fetch the artifacts `tones-*` into `.test/tones` and run `python3 tools/tones/compare.py 36`. It takes a minute, prints the tables and writes `critique/tones/36.json`.
 
 One fit takes the faults of the plates (exposure, contrast, cast, faded edges) apart from ours, because a plate's fault touches everything in one photo and ours comes back on the same material in many. What all plates share is listed by itself. The plates are in `tools/tones/plates.json`: add a new sunny colour photo there, as `wet` if its ground is.
