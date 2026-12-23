@@ -22,7 +22,8 @@ export const gallery = {
   // shops, solved together, and the roof in the air photograph agree on them.
   west: 47.8,
   east: 50.55,
-  // Underside of the beams, and top of the roof over them.
+  // Underside of the beams, and top of the roof over them, both from the level of
+  // the court. A47098 gives the same heights, level with the heads of the windows.
   soffit: 3.34,
   roof: 4.02,
   // Broader bays join it to either pavilion, on a line further west. No plate

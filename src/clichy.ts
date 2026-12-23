@@ -516,6 +516,15 @@ function pavilion(turn: number, pylon: number, wear: number) {
         // One window beside the corner, then plain wall. A45499S.
         group((3 - w) / 2, 0, 0, 0, () => showcase(3, 2))
         wall(3, w)
+      } else if (i === 4 && turn) {
+        // The southern pavilion has one towards the gallery as well, a little
+        // wider, from the corner to the porch. A47098.
+        const wide = 3.55,
+          from = w - 0.075 - wide
+        group(from + (wide - w) / 2, 0, 0, 0, () => showcase(wide, 4))
+        wall(0, from)
+        wall(w - 0.075, w)
+        lettering('north', w / 2 - 1.56, head, 0)
       } else if (i < 2 || i === 5) showcase(w, i === 5 ? 6 : i)
       else wall(0, w)
       // The west face carries three lines too. Too oblique to read, so they repeat.
@@ -682,7 +691,8 @@ function arcade() {
   steps()
   // Continuous roof. Over the way through it is a foot higher from side to side,
   // with the name to the east (A45571X) and the device to the west (A45590).
-  box(center, h + 0.2, z, w, deep - 0.2, d, plaster)
+  const end = g.porches[1] - 0.18
+  box(center, h + 0.2, (g.north + end) / 2, w, deep - 0.2, end - g.north, plaster)
   box(center, g.roof, z, w - 0.3, 0.03, d, edge)
   box(center, g.roof, middle, w, cap, long, plaster)
   box(center, g.roof + cap, middle, w + 0.4, 0.018, long + 0.05, lip)
@@ -695,13 +705,14 @@ function arcade() {
     const lo = g.porch - 0.18,
       hi = g.east + 0.18
     // Beams hang round a ceiling as high as the gallery's. Under them the name over
-    // the door can be read, as in A45590.
+    // the door can be read, as in A45590. The southern one is higher (A47098).
     const rim = 0.36,
-      inner = a === g.north ? b - rim / 2 : a + rim / 2
-    box((lo + hi) / 2, h + 0.2, (a + b) / 2, hi - lo, 0.78, b - a, plaster)
-    box((lo + hi) / 2, h - 0.03, inner, hi - lo, 0.23, rim, plaster)
+      inner = a === g.north ? b - rim / 2 : a + rim / 2,
+      up = a === g.north ? 0.2 : 0.38
+    box((lo + hi) / 2, h + up, (a + b) / 2, hi - lo, 0.98 - up, b - a, plaster)
+    box((lo + hi) / 2, h - 0.03, inner, hi - lo, up + 0.03, rim, plaster)
     for (const x of [lo + rim / 2, hi - rim / 2])
-      box(x, h - 0.03, (a + b) / 2, rim, 0.23, b - a, plaster)
+      box(x, h - 0.03, (a + b) / 2, rim, up + 0.03, b - a, plaster)
     box((lo + hi) / 2, h + 0.98, (a + b) / 2, hi - lo + 0.06, 0.03, b - a + 0.06, lip)
     const pier = a === g.north ? g.porches[0] : g.porches[1]
     box(g.porch, 0, pier, 0.346, h, 0.346, plaster)
@@ -758,13 +769,17 @@ function arcade() {
     [g.north, 1],
     [g.south, -1],
   ]) {
-    const at = 49.35
-    box(at, level, v + s * 0.02, 1.73, 2.5, 0.09, 0x2c2a2b)
+    // The southern door is as high as the windows, with the name on the same
+    // line as their lettering. A47098.
+    const at = s > 0 ? 49.35 : 48.95,
+      high = s > 0 ? 2.5 : head - level
+    box(at, level, v + s * 0.02, 1.73, high, 0.09, 0x2c2a2b)
     for (const u of [-0.43, 0.43]) {
-      box(at + u, level + 0.06, v + s * 0.075, 0.8, 2.38, 0.035, 0x40383a)
-      box(at + u, level + 0.4, v + s * 0.1, 0.6, 1.9, 0.02, 0x4f5358)
+      box(at + u, level + 0.06, v + s * 0.075, 0.8, high - 0.12, 0.035, 0x40383a)
+      box(at + u, level + 0.4, v + s * 0.1, 0.6, high - 0.6, 0.02, 0x4f5358)
     }
-    lettering('door', at + 0.2 * s, level + 2.55, v + s * 0.005, s > 0 ? 0 : 180)
+    const line = s > 0 ? level + 2.55 : head + 0.08
+    lettering('door', s > 0 ? at + 0.2 : at - 0.06, line, v + s * 0.005, s > 0 ? 0 : 180)
   }
   // A strip of turf lies level between the flowers and the head of the slope.
   const lawn = beds[0].from - g.edge

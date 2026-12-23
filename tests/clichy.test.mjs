@@ -39,7 +39,7 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
 })
 
 test('Every inscription stands clear of the upper cornice on its own face', () => {
-  const target = ['west', 'east', 'corner', 'front']
+  const target = ['west', 'east', 'corner', 'front', 'north']
   for (const face of target) {
     const shape = reliefTemplate('sign-clichy-' + face)
     const { position, normal: facing } = shape.attributes
@@ -69,7 +69,7 @@ test('Every inscription stands clear of the upper cornice on its own face', () =
       }
     }
     // The front's lines repeat on the west face of both displays.
-    assert.equal(count, { west: 1, east: 1, corner: 2, front: 4 }[face])
+    assert.equal(count, { west: 1, east: 1, corner: 2, front: 4, north: 1 }[face])
   }
 })
 test('Six risers toward the avenue, grade follows the visible treads and excludes sloped turf', () => {
