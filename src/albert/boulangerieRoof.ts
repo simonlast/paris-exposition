@@ -6,13 +6,13 @@ import { deck } from './tousShell.ts'
 
 // The roofs of the bakery: red interlocking tiles between broad hips of white cement (A47999,
 // notice 00159582), and the same tiles low over the oven (A45440).
-const reds = [0x86604f, 0x8f6857, 0x7b584b, 0x966f5e, 0x826251, 0x745346]
+const reds = [0x8a7062, 0x92786a, 0x7f685d, 0x998072, 0x866f63, 0x7a645a]
 const tiling = {
   wide: 0.215,
   long: 0.34,
   colours: reds,
   finish: 'tile' as const,
-  shade: 0.5,
+  shade: 0.72,
   wave: true,
 }
 export const cement = 0xc9c4b6
@@ -53,10 +53,10 @@ function band(f: Form, a: XYZ, b: XYZ, wide = 0.25) {
     a[2] + (b[2] - a[2]) * t,
   ]
   f.use('roughcast', 0xb3ada0)
-  f.bar(a, b, wide, 0.16)
-  f.bar(a, b, wide * 0.72, 0.2)
+  f.bar(a, b, wide, 0.11)
+  f.bar(a, b, wide * 0.72, 0.15)
   const line = Array.from({ length: n + 1 }, (_, i) => at(i / n))
-  f.tube(line, wide * 0.3, 10)
+  f.tube(line, wide * 0.24, 10)
 }
 
 export function roofs(f: Form) {
@@ -99,7 +99,7 @@ export function roofs(f: Form) {
       0.16,
       0.02,
     )
-    band(f, [x - 0.02 * (x - top.x), eave + 0.04, z - 0.02 * (z - top.z)], [top.x, top.y + 0.035, top.z])
+    band(f, [x - 0.02 * (x - top.x), eave + 0.045, z - 0.02 * (z - top.z)], [top.x, top.y + 0.04, top.z])
   }
   f.use('stucco', cement)
   f.lathe(
