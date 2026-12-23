@@ -199,6 +199,16 @@ export function boulangerieGarden() {
       chair('slat', px, pz, (a * 180) / Math.PI + 26 * (roll(7 * i + k) - 0.5), level(pz))
     }
   })
+  // Chairs left about on the gravel by the washrooms, where their feet stand in A47999.
+  for (const [x, z, facing] of [
+    [-30.83, -3.5, 96],
+    [-30.7, -4.55, 158],
+    [-31.4, -4.1, 20],
+    [-17.9, -3.85, 78],
+    [-16.8, -4.6, 118],
+    [-17.4, -3.0, 95],
+  ] as const)
+    chair('slat', x, z, facing, 0)
   for (const [i, [x, y, z, r]] of pots.entries())
     grow('pelargonium', [{ x, y: y + r * 1.55, z, size: r * 7, turn: 1.7 + i, colour: 0xc2553a }])
 }
