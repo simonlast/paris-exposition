@@ -1838,16 +1838,186 @@ function gutters(f: Form, start: number, west: number, east: number, y: number) 
   )
 }
 
+// Split planks of every width, each a piece of its own with a dark gap beside it (A46150S).
+function planks(f: Form, x0: number, x1: number, y0: number, y1: number) {
+  const widths: number[] = []
+  let sum = 0
+  while (sum < x1 - x0) {
+    const w = 0.13 + 0.12 * f.random()
+    widths.push(w)
+    sum += w
+  }
+  const fit = (x1 - x0) / sum
+  let x = x0
+  for (const w of widths) {
+    const gap = 0.005 + 0.007 * f.random()
+    f.use('wood', 0xb09f8a, f.vary(0.2))
+    f.box(x + (w * fit) / 2, y0, 0.005 * f.random(), w * fit - gap, y1 - y0, 0.018, 0.003)
+    x += w * fit
+  }
+}
+
+// A whole trunk with its bark left on: long plates, each standing out by its own few millimetres,
+// with deep cracks between them.
+function trunk(f: Form, x: number, z: number, radius: number, height: number) {
+  const round = 17,
+    tall = Math.round(height / 0.14)
+  const seeds = Array.from({ length: round * tall }, () => [
+    f.random(),
+    f.random(),
+    f.random(),
+    0.8 + 0.35 * f.random(),
+  ])
+  const girth = 2 * Math.PI * radius
+  const at = (a: number, y: number) => {
+    const u = (a / (2 * Math.PI)) * round,
+      v = (y / height) * tall
+    let near = 9,
+      next = 9,
+      plate = seeds[0]
+    for (let i = Math.floor(u) - 1; i <= Math.floor(u) + 1; i++)
+      for (let j = Math.max(0, Math.floor(v) - 1); j <= Math.min(tall - 1, Math.floor(v) + 1); j++) {
+        const q = seeds[j * round + ((i + round) % round)]
+        const d = Math.hypot(((u - i - q[0]) * girth) / round, (v - j - q[1]) * 0.062)
+        if (d < near) [next, near, plate] = [near, d, q]
+        else if (d < next) next = d
+      }
+    const t = Math.min(1, (next - near) / 0.02),
+      whole = t * t * (3 - 2 * t)
+    const r = radius * (1 + 0.02 * Math.sin(2 * a + y * 1.7)) - 0.05 * radius * (y / height)
+    return { r: r - 0.009 * (1 - whole) + 0.006 * plate[2], shade: plate[3] * (0.5 + 0.5 * whole) }
+  }
+  const sides = 84,
+    rows = Math.round(height / 0.03)
+  const grid = Array.from({ length: rows + 1 }, (_, j) =>
+    Array.from({ length: sides }, (_, i) => {
+      const a = (i / sides) * 2 * Math.PI,
+        y = (j / rows) * height
+      const { r, shade } = at(a, y)
+      const da = (at(a + 0.05, y).r - at(a - 0.05, y).r) / 0.1,
+        dy = (at(a, y + 0.012).r - at(a, y - 0.012).r) / 0.024
+      const [s, c] = [Math.sin(a), Math.cos(a)]
+      return {
+        p: [x + r * s, y, z + r * c] as XYZ,
+        n: new Vector3(s - (da / r) * c, -dy, c + (da / r) * s).normalize(),
+        t: [0.35 * shade, 0.27 * shade, 0.2 * shade] as XYZ,
+      }
+    }),
+  )
+  f.use('wood', 0x8a7258)
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < sides; i++) {
+      const k = (i + 1) % sides
+      const [a, b, c, d] = [grid[j][i], grid[j][k], grid[j + 1][k], grid[j + 1][i]]
+      const [u, v] = [(i / sides) * girth, ((i + 1) / sides) * girth]
+      const [y, Y] = [a.p[1], d.p[1]]
+      f.tri(a.p, b.p, c.p, [a.n, b.n, c.n], [y, u, y, v, Y, v], [a.t, b.t, c.t])
+      f.tri(a.p, c.p, d.p, [a.n, c.n, d.n], [y, u, Y, v, Y, u], [a.t, c.t, d.t])
+    }
+  // Sawn flat at the top.
+  f.use('wood', 0xa08a68)
+  const top = grid[rows]
+  for (let i = 0; i < sides; i++) f.tri([x, height, z], top[i].p, top[(i + 1) % sides].p)
+}
+
+// The pole in the corner of the fence: a peeled trunk, and on two iron arms a pipe that carries a
+// dark ball in a claw. The plate cuts it off just above the ball, and what it was for is not known.
+function pole(f: Form) {
+  const top = 8.75,
+    [x, z] = [-4.77, 3.94]
+  // It leans, and its arms reach towards the porch.
+  const at = (y: number): [number, number] => [x - 0.0115 * y, z - 0.0185 * y]
+  f.use('wood', 0xbfab8e)
+  f.tube(
+    Array.from({ length: 8 }, (_, i): XYZ => {
+      const y = (top * i) / 7,
+        [a, b] = at(y)
+      return [a + 0.012 * Math.sin(i * 1.9), y, b + 0.012 * Math.cos(i * 2.3)]
+    }),
+    (t) => 0.077 - 0.027 * t,
+    14,
+  )
+  const [a, b] = at(top)
+  f.lathe(
+    a,
+    b,
+    [
+      [top - 0.01, 0.05],
+      [top + 0.012, 0.03],
+      [top + 0.015, 0],
+    ],
+    14,
+  )
+  const out = (y: number): XYZ => {
+    const [u, v] = at(y)
+    return [u - 0.28, y, v - 0.45]
+  }
+  f.use('metal', 0x5c5c5e)
+  f.tube([out(5.6), out(6.8), out(8.02)], 0.022, 8)
+  for (const y of [5.67, 7.98]) {
+    const [u, v] = at(y),
+      [p, , q] = out(y)
+    f.bar([p, y, q], [u + 0.05, y, v + 0.08], 0.035, 0.02)
+  }
+  const [p, , q] = out(8.34)
+  for (let i = 0; i < 4; i++) {
+    const w = (i * Math.PI) / 2 + 0.4,
+      [s, c] = [Math.sin(w), Math.cos(w)]
+    f.tube(
+      [
+        [p, 8.01, q],
+        [p + 0.1 * s, 8.06, q + 0.1 * c],
+        [p + 0.2 * s, 8.17, q + 0.2 * c],
+      ],
+      0.011,
+      6,
+    )
+  }
+  const ball: number[][] = []
+  for (let i = 0; i <= 16; i++) {
+    const t = (i / 16) * Math.PI
+    ball.push([8.33 - 0.235 * Math.cos(t), 0.235 * Math.sin(t)])
+  }
+  f.use('metal', 0x55565c)
+  f.lathe(p, q, ball, 28)
+  f.lathe(
+    p,
+    q,
+    [
+      [8.5, 0.05],
+      [8.62, 0.05],
+      [8.63, 0.04],
+      [8.63, 0],
+    ],
+    14,
+  )
+  // A short spout at the side, turned towards the road.
+  f.tube(
+    [
+      [p - 0.1, 8.42, q - 0.12],
+      [p - 0.17, 8.47, q - 0.24],
+      [p - 0.2, 8.5, q - 0.29],
+    ],
+    0.04,
+    10,
+  )
+}
+
 function fence(f: Form) {
   const { x, z, height } = japan.fence
   const [g0, g1] = japan.gate
-  const run = (a: number, b: number, sign: boolean) => {
-    boards(f, a, b, 0.05, height - 0.28, 0, 0.17, weathered, 0.2)
-    boards(f, a, b, 0.05, height - 0.28, -0.05, 0.17, weathered, 0.2)
-    const n = Math.max(1, Math.round((b - a) / 1.45))
-    for (let i = 0; i <= n; i++) post(f, a + ((b - a) * i) / n, 0, height, 0.01, 0.085)
-    f.use('wood', bamboo)
-    for (const y of [0.42, 0.86, 1.3, height - 0.27])
+  const run = (a: number, b: number, sign: boolean, bay = 1.45, thick = 0.1) => {
+    planks(f, a, b, 0.05, height - 0.28)
+    // The sill the planks stand on, dark with dust from the road.
+    f.use('wood', 0x6f5f4c)
+    f.box((a + b) / 2, 0, -0.01, b - a, 0.07, 0.06, 0.006)
+    const n = Math.max(1, Math.round((b - a) / bay))
+    for (let i = 0; i <= n; i++) {
+      f.use('wood', 0x9c8b76, f.vary(0.08))
+      f.box(a + ((b - a) * i) / n, 0, 0.01, thick, height, thick, 0.008)
+    }
+    f.use('wood', 0xc2b59b)
+    for (const y of [0.17, 0.5, 0.88, 1.25, height - 0.27])
       for (const d of [0.045])
         f.tube(
           [
@@ -1861,9 +2031,9 @@ function fence(f: Form) {
     const top: number[][] = [],
       m = Math.round((b - a) / 0.16)
     for (let i = 0; i <= m; i++)
-      top.push([a + ((b - a) * i) / m, height - 0.09 + 0.025 * Math.sin(i * 1.3) * f.random()])
-    f.use('wood', 0xa1885f)
-    f.slab([[b, height - 0.2], [a, height - 0.2], ...top], -0.012, 0.024, [], true)
+      top.push([a + ((b - a) * i) / m, height - 0.08 + 0.025 * Math.sin(i * 1.3) * f.random()])
+    f.use('wood', 0xa89880)
+    f.slab([[b, height - 0.215], [a, height - 0.215], ...top], -0.012, 0.024, [], true)
     rail(f, a, b, height - 0.03, 0.01, 0.04, 0.07)
     if (sign) {
       f.at(b - 0.47, 1.42, 0.065, 0, () => {
@@ -1878,26 +2048,10 @@ function fence(f: Form) {
     run(-5.82, g0 - 0.2, true)
     run(g1 + 0.2, z, false)
     for (const g of [g0, g1]) {
-      // Whole trunks with their bark left on.
-      f.use('wood', 0x766450)
-      f.lathe(
-        g,
-        0,
-        [
-          [0, 0.185],
-          [0.6, 0.18],
-          [1.8, 0.172],
-          [2.51, 0.168],
-          [2.53, 0.16],
-          [2.53, 0],
-        ],
-        22,
-        0.055,
-        7,
-      )
+      trunk(f, g, 0, 0.178, 2.53)
     }
   })
-  f.at(0, 0, z, 0, () => run(x, japan.fence.end, false))
+  f.at(0, 0, z, 0, () => run(x, japan.fence.end, false, 1.57, 0.065))
   picket(
     f,
     [
@@ -1997,16 +2151,16 @@ function needle(f: Form, p: XYZ, out: Vector3, size: number, colours: number[]) 
 }
 // The plants are in coursBeds.ts.
 function garden(f: Form) {
-  // Slatted garden chairs folded against the paling.
-  for (let i = 0; i < 7; i++) {
-    const x = -4.1 + i * 1.15
-    f.at(x, 0, japan.fence.z + 0.31, 8 - 4 * (i % 4), () => {
+  // Slatted garden chairs pushed one into the other along the paling.
+  for (let i = 0; i < 20; i++) {
+    const x = -4.3 + i * 0.44 + 0.05 * f.random()
+    f.at(x, 0, japan.fence.z + 0.33, 267 + 6 * f.random(), () => {
       f.use('metal', 0x3c3a36)
       for (const s of [-0.19, 0.19]) {
         f.bar([s, 0, 0.2], [s, 0.86, -0.16], 0.018, 0.01)
         f.bar([s, 0, -0.18], [s, 0.45, 0.2], 0.018, 0.01)
       }
-      f.use('wood', 0x9b7c4e)
+      f.use('wood', 0x9b7c4e, f.vary(0.12))
       for (let k = 0; k < 6; k++) f.box(0, 0.44, -0.13 + k * 0.062, 0.4, 0.016, 0.045)
       for (const y of [0.68, 0.8]) f.box(0, y, -0.1 - (y - 0.68) * 0.42, 0.4, 0.07, 0.016)
     })
@@ -2020,6 +2174,7 @@ export function japanPavilion() {
   const { x, z, scale } = japan.size
   f.at(x, 0, z, 0, () => rooms(f), 0, scale)
   fence(f)
+  pole(f)
   garden(f)
   return f
 }
