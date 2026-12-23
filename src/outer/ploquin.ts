@@ -1,6 +1,7 @@
 import { Form, type XYZ } from '../cours/form.ts'
-import { bush, grassGround, trodden, turfed } from '../gardens.ts'
-import { earth, heap } from '../flowerBeds.ts'
+import { grow, type Seedling, type Species } from '../bedding.ts'
+import { dice, grassGround, trodden, turfed } from '../gardens.ts'
+import { earth, heap, inside, leafyMound } from '../flowerBeds.ts'
 import { slabs } from './moser.ts'
 import {
   arbour, arbours, arches, basket, baskets, bench, borders, bushes, cells, corners, flags, hoops, lawns, shrubs, slab, strips, turf, urns, waist, wells, type Point,
@@ -202,8 +203,32 @@ function plot(key: string, line: readonly Point[], rim?: number) {
   grassGround('ploquin-' + key, edge, height)
   const soil = rim ? inset(line, rim) : undefined
   turfed(edge, height, { bare: soil ? [soil] : [] })
-  if (soil) earth(soil, turf + 0.015)
+  if (!soil) return
+  earth(soil, turf + 0.015)
+  sown(soil, turf + 0.01, 0.12, (r, depth) =>
+    depth < 0.13
+      ? ['cinerariaLeaf', 0.75 + 0.3 * r(), 0.7 + 0.2 * r()]
+      : [r() < 0.8 ? 'foliage' : 'bloodleaf', 0.62 + 0.25 * r(), 0.55 + 0.3 * r() + 0.5 * Math.min(0.5, depth - 0.13)],
+  )
 }
+// Plants over a bed inside an outline: the kind, size and height for a depth behind its edge.
+function sown(line: readonly Point[], y: number, step: number, kind: (r: () => number, depth: number) => [Species, number, number, number?]) {
+  const [xs, zs] = [line.map((p) => p[0]), line.map((p) => p[1])]
+  const r = dice(xs[0], zs[0])
+  const plants: Partial<Record<Species, Seedling[]>> = {}
+  for (let a = Math.min(...xs); a < Math.max(...xs); a += step)
+    for (let b = Math.min(...zs); b < Math.max(...zs); b += step) {
+      const [x, z] = [a + step * r(), b + step * r()]
+      const depth = inside(line, x, z)
+      if (depth < 0.03) continue
+      const [name, size, height, colour] = kind(r, depth)
+      ;(plants[name] ??= []).push({ x, y, z, size, height, turn: 6.3 * r(), shade: 0.2 * r(), ...(colour ? { colour } : {}) })
+    }
+  for (const [name, list] of Object.entries(plants)) grow(name as Species, list)
+}
+const pale = [0xefe6dc, 0xe9d6d2, 0xe6dfc4]
+
+const round = (x: number, z: number, wide: number, tall: number) => leafyMound('foliage', [x, turf, z], [wide, tall, wide], 7, { step: 0.12, long: 0.24, reach: 0.3 })
 
 // Everything that grows, in the same frame. The plate gives the shapes of the plants, not their
 // colours: round shrubs with broad leaves, baskets heaped with small flowers, low dark beds with
@@ -214,8 +239,14 @@ export function ploquinGarden() {
   corners.forEach((l, i) => plot('corner' + i, l, 0.32))
   borders.forEach((l, i) => plot('border' + i, l, 0.16))
   waist.forEach((l, i) => plot('waist' + i, l, 0.32))
-  strips.forEach((l) => earth(l, 0.02))
-  for (const [x, z] of bushes) bush(x, z, 0.44, 0.78, turf)
-  for (const [x, z] of shrubs) bush(x, z, 0.42, 0.62, turf)
+  strips.forEach((l) => {
+    earth(l, 0.02)
+    sown(l, 0.02, 0.15, (r) => {
+      const t = r()
+      return t < 0.5 ? ['foliage', 0.9, 0.8 + 0.4 * r()] : [t < 0.85 ? 'salvia' : 'daisy', 1.2, 1.5 + 0.6 * r(), pale[Math.floor(3 * r())]]
+    })
+  })
+  for (const [x, z] of bushes) round(x, z, 0.95, 0.85)
+  for (const [x, z] of shrubs) round(x, z, 0.85, 0.68)
   for (const [x, z] of baskets) heap('pelargonium', x, z, basket.long - 0.3, basket.wide - 0.24, { y: turf + 0.34, tall: 0.75, step: 0.15, power: 2, dome: 0.3, lean: 0.6 })
 }

@@ -14,7 +14,7 @@ const four = (line: readonly Point[]) => [-1, 1].flatMap((sx) => [-1, 1].map((sz
 const ends = (line: readonly Point[]) => [-1, 1].map((sx) => both(line, sx, 1))
 const sides = (line: readonly Point[]) => [-1, 1].map((sz) => both(line, 1, sz))
 
-export const turf = 0.075
+export const turf = 0.04
 export const lawns = ends([[1.1, -0.95], [2.8, -2.65], [8.35, -2.65], [9.95, -1.1], [9.95, 1.1], [8.35, 2.65], [2.8, 2.65], [1.1, 0.95]])
 // Round the lawns, with a path a foot or two wide between: a cell at either end and one in the
 // middle for a clipped bush, four beds on the corners, four along the sides and two in the waist.
