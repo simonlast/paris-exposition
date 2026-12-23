@@ -237,14 +237,16 @@ function terrace(f: Form) {
   )
 }
 const { eave, ridgeZ, windows: panes } = upper
-const lift = (roof.ridge.y - eave.y) / (eave.z - ridgeZ)
-const over = (z: number) => roof.ridge.y - lift * (z - ridgeZ)
+const { hip, party } = b
+// The slope beside the upper room runs on from the ridge to the gutter over the shutters.
+const slope = (z: number) =>
+  roof.ridge.y - ((roof.ridge.y - b.skirt.top) * (z - ridgeZ)) / (wall.back - 0.02 - ridgeZ)
 const fall = (roof.ridge.y - b.main.eave.y) / (b.main.eave.z - ridgeZ)
 const under = (z: number) => roof.ridge.y - fall * (z - ridgeZ)
 
 // The upper room: its front over the wing, and its two sides up to the raised roof.
 function room(f: Form) {
-  const top = over(wall.back) - 0.06
+  const top = hip.eave - 0.04
   const from: P = [upper.west, wall.back]
   const to: P = [upper.east, wall.back]
   const v = (x: number) => x - upper.west
@@ -267,7 +269,7 @@ function room(f: Form) {
     f.use('roughcast', render)
     f.quad([0, parapet - 0.1, 0], [long, parapet - 0.1, 0], [long, 3.95, 0], [0, 3.95, 0])
   })
-  const start = 13.2
+  const start = 15.6
   for (const [x, turn] of [
     [upper.east, 1],
     [upper.west, -1],
@@ -279,7 +281,7 @@ function room(f: Form) {
       [b.main.wall + 0.01, foot(17)],
       [wall.back, foot(17)],
       [wall.back, top],
-      [start, over(start) - 0.06],
+      [start, top],
     ]
     f.use('roughcast', render, 0.98)
     // Seen from outside, z runs to the left on the east side and to the right on the west side.
@@ -379,43 +381,136 @@ function roofs(f: Form) {
     [upper.east, low.y, low.z],
     [upper.east, ridge.y, ridge.z],
   ]
-  const raised: XYZ[] = [
-    [upper.east + 0.06, ridge.y, ridge.z],
-    [upper.east + 0.06, eave.y, eave.z],
-    [W, eave.y, eave.z],
-    [W, ridge.y, ridge.z],
+  plainTiles(f, plain, slates)
+  lining(f, plain, 0x5a4334)
+  // The same slope between the gable and the upper room, and out of sight under its roof.
+  const beside = (l: number, r: number, z: number): XYZ[] => [
+    [r, ridge.y, ridge.z],
+    [r, slope(z), z],
+    [l, slope(z), z],
+    [l, ridge.y, ridge.z],
   ]
-  for (const line of [plain, raised]) {
-    plainTiles(f, line, slates)
-    lining(f, line, 0x5a4334)
-  }
+  plainTiles(f, beside(party.x, upper.west + 0.1, wall.back - 0.02), slates)
+  plainTiles(f, beside(upper.west + 0.1, upper.east, 15), slates)
+  hipped(f)
+  gable(f)
   crest(f, [E, ridge.y - 0.01, ridge.z], [W, ridge.y - 0.01, ridge.z])
   for (const [l, r, at] of [
     [upper.east, E, low],
-    [W, upper.east + 0.06, eave],
+    [hip.west, hip.east, eave],
   ] as [number, number, { y: number; z: number }][])
     f.at(0, 0, 0, 180, () => gutter(f, [-r, at.y, -at.z], [-l, at.y, -at.z], 0.065, 0x4a4c4f))
-  // A boxed end and rafters under the raised eave.
-  plank(
-    f,
-    [upper.east + 0.04, eave.y, eave.z],
-    [upper.east + 0.04, over(wall.back), wall.back],
-    0.2,
-    0.035,
-    0x6d4a37,
-    0.08,
-  )
-  for (let x = W + 0.25; x < upper.east; x += 0.42)
+  // Rafters under the eave of the upper room.
+  for (let x = hip.west + 0.22; x < hip.east; x += 0.42)
     plank(
       f,
-      [x, over(eave.z) - 0.12, eave.z - 0.03],
-      [x, over(wall.back - 0.05) - 0.12, wall.back - 0.05],
+      [x, hip.eave - 0.12, eave.z - 0.03],
+      [x, hip.eave + 0.12, wall.back - 0.05],
       0.09,
       0.065,
       0x4a3b31,
     )
   lamps(f, upper.west - 0.1, upper.east, eave.y - 0.13, eave.z - 0.12, 11)
 }
+// The roof of the upper room stands across the main one, with a hip to the river, a sweep at the
+// foot and an iron finial. A45440 shows it from the west. The small weathercock is left out.
+function hipped(f: Form) {
+  const { west: W, east: E, ridge, end, waist } = hip
+  const m = (W + E) / 2
+  const back = ridgeZ + 0.1
+  const foot = eave.z
+  const z = end + (foot - end) * waist.in
+  const half = ((E - W) / 2) * waist.in
+  for (const s of [-1, 1]) {
+    const edge = s < 0 ? W : E
+    const high: XYZ[] = [
+      [m, ridge, back],
+      [m, ridge, end],
+      [m + s * half, waist.y, z],
+      [m + s * half, waist.y, back],
+    ]
+    const low: XYZ[] = [
+      [m + s * half, waist.y, back],
+      [m + s * half, waist.y, z],
+      [edge, hip.eave, foot],
+      [edge, hip.eave, back],
+    ]
+    for (const side of [high, low]) plainTiles(f, side, slates)
+    lining(f, low, 0x5a4334)
+    crest(f, [m, ridge - 0.02, end], [m + s * half, waist.y - 0.02, z], 0.07)
+    crest(f, [m + s * half, waist.y - 0.02, z], [edge, hip.eave - 0.02, foot], 0.07)
+    plank(f, [edge, hip.eave, foot], [edge, hip.eave, 14.6], 0.12, 0.03, 0x5b4535, 0.08)
+  }
+  plainTiles(
+    f,
+    [
+      [m - half, waist.y, z],
+      [m + half, waist.y, z],
+      [m, ridge, end],
+    ],
+    slates,
+  )
+  const front: XYZ[] = [
+    [W, hip.eave, foot],
+    [E, hip.eave, foot],
+    [m + half, waist.y, z],
+    [m - half, waist.y, z],
+  ]
+  plainTiles(f, front, slates)
+  lining(f, front, 0x5a4334)
+  crest(f, [m, ridge - 0.01, back], [m, ridge - 0.01, end])
+  const t = ridge
+  f.use('metal', 0x54585c)
+  f.lathe(
+    m,
+    end,
+    [
+      [t - 0.05, 0.12],
+      [t + 0.12, 0.09],
+      [t + 0.16, 0.055],
+      [t + 0.22, 0.05],
+      [t + 0.29, 0.095],
+      [t + 0.36, 0.05],
+      [t + 0.44, 0.045],
+      [t + 0.5, 0.11],
+      [t + 0.54, 0.11],
+      [t + 0.6, 0.045],
+      [t + 0.68, 0.055],
+      [t + 1.12, 0.02],
+      [t + 1.2, 0.012],
+      [t + 1.24, 0],
+    ],
+    14,
+  )
+}
+// A pale gable stands over the roof on the side of the inn and runs down to the gutter.
+function gable(f: Form) {
+  const { x, thick, peak, low, front } = party
+  const line: P[] = [
+    [low.z, low.y - 0.5],
+    [low.z, low.y],
+    [peak.z, peak.y],
+    [front.z, front.y],
+    [front.z, front.y - 0.5],
+  ]
+  f.use('roughcast', 0xbab4a5)
+  for (const s of [-1, 1])
+    f.at(x, 0, 0, s * 90, () =>
+      f.slab(
+        line.map(([z, y]) => [s * z, y]),
+        0,
+        thick / 2,
+      ),
+    )
+  for (const [p, q] of [
+    [peak, low],
+    [peak, front],
+  ]) {
+    f.use('stone', 0x5b5a58)
+    f.bar([x, p.y + 0.02, p.z], [x, q.y + 0.02, q.z], thick + 0.06, 0.05)
+    crest(f, [x, p.y + 0.02, p.z], [x, q.y + 0.02, q.z], 0.07)
+  }
+}
 // The height of the house at a depth of the plan, for the walls beside the neighbours.
 export const heightAt = (z: number, west: boolean) =>
-  z < ridgeZ ? main(z) : west ? over(z) : z < b.main.wall ? under(z) : parapet
+  z < ridgeZ ? main(z) : west ? slope(z) : z < b.main.wall ? under(z) : parapet

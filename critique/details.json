@@ -6486,5 +6486,99 @@
     0.7
    ]
   }
+ ],
+ "A45619S": [
+  {
+   "name": "Open room and pier",
+   "box": [
+    0.26,
+    0.6,
+    0.56,
+    0.8
+   ]
+  },
+  {
+   "name": "Shutters and orange boards",
+   "box": [
+    0.24,
+    0.36,
+    0.5,
+    0.64
+   ]
+  },
+  {
+   "name": "Chimney, dormer and wheel sign",
+   "box": [
+    0.46,
+    0.4,
+    0.64,
+    0.64
+   ]
+  },
+  {
+   "name": "Terrace chairs and kerb",
+   "box": [
+    0.4,
+    0.7,
+    0.66,
+    0.84
+   ]
+  },
+  {
+   "name": "Half hip and chimney of the roof",
+   "box": [
+    0.2,
+    0.34,
+    0.44,
+    0.52
+   ]
+  }
+ ],
+ "A47989S": [
+  {
+   "name": "Iron sign",
+   "box": [
+    0.1,
+    0.17,
+    0.28,
+    0.46
+   ]
+  },
+  {
+   "name": "Door, sills and pots",
+   "box": [
+    0.02,
+    0.34,
+    0.25,
+    0.9
+   ]
+  },
+  {
+   "name": "Gutter and rafter ends",
+   "box": [
+    0.1,
+    0.05,
+    0.45,
+    0.45
+   ]
+  },
+  {
+   "name": "Wall, card and pipe",
+   "box": [
+    0.22,
+    0.42,
+    0.42,
+    0.82
+   ]
+  },
+  {
+   "name": "Houses along the walk",
+   "box": [
+    0.36,
+    0.05,
+    0.62,
+    0.7
+   ]
+  }
  ]
 }
