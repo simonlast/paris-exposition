@@ -7,6 +7,7 @@
 // Large pictures also arrive that way: first a small version, and the full one from
 // here, those in view first. Nothing needs to be told which pictures those are.
 import * as T from 'three'
+import { carrier, portion, type Load } from './parts.ts'
 import { reads, slots } from './reads.ts'
 import { cameFrom, originOf, picture, starting, sendTurn } from './pictures.ts'
 
@@ -28,7 +29,7 @@ type Kept = {
   /** Whether something reads it in a way that cannot be told. Then it stays whole. */
   whole: boolean
 }
-type Job = { kept: Kept; level: number; image: ImageBitmap; row: number; made?: WebGLTexture }
+type Job = { kept: Kept; level: number; image: ImageBitmap; load?: Load }
 
 /** How fine a picture lies on a shape, a stretch of triangles at a time. */
 export function stretches(g: T.BufferGeometry, channel: string, long = 512): Place[] | undefined {
@@ -138,13 +139,10 @@ const together = (a: Place | undefined, b: Place): Place => ({
   more: Math.min(a?.more ?? Infinity, b.more),
 })
 
-// How much of a picture a frame may send, in pixels: 4 MB. A browser hands pictures
-// over through a store of 16 MB. One of 2048 x 2048 fills it, and the page waits.
-const portion = 1 << 20
-
 export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const { state, properties } = renderer
+  const parts = carrier(renderer)
   const found = new Map<T.Texture['source'], Kept>()
   const known = new WeakSet<T.Material>()
   const keptOf = (map: T.Texture) => {
@@ -261,6 +259,13 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
 
   // Pictures that came small and are being fetched in full.
   const growing = new Set<T.Texture['source']>()
+  // One picture is sent to its end before the next, so that few are on the card twice.
+  let line: Promise<unknown> = Promise.resolve()
+  const alone = (work: () => Promise<void>) => {
+    const done = line.then(work)
+    line = done.catch(() => {})
+    return done
+  }
   // Put the full picture where the small one is, on the card or still on its way there.
   // It goes to the card at once, and a part a frame when visitors look. If it waited
   // for the first thing that draws it, all pictures of a place would go in the frame in
@@ -273,14 +278,20 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       return picture(url, flip)
     })
     const hung = () => [...(found.get(source)?.maps ?? [map])]
-    const parts =
-      !opening && image.width * image.height > portion && hung().every(usual)
-        ? await inParts(image, new Set(hung().map(formatOf)))
-        : undefined
-    if (!opening && !parts) await sendTurn()
+    const loads = new Map<number, Load>()
+    if (!opening && image.width * image.height > portion && hung().every(usual))
+      await alone(async () => {
+        for (const format of new Set(hung().map(formatOf))) {
+          await sendTurn()
+          const load = parts.start(image, format === gl.SRGB8_ALPHA8)
+          loads.set(format, load)
+          while (!parts.send(load)) await sendTurn()
+        }
+      })
+    else if (!opening) await sendTurn()
     const maps = hung()
     // Another use may have come meanwhile, of a kind that was not sent.
-    const sent = parts && maps.every((one) => usual(one) && parts.has(formatOf(one))) ? parts : undefined
+    const sent = loads.size > 0 && maps.every((one) => usual(one) && loads.has(formatOf(one)))
     const small = source.data as ImageBitmap
     // The storage on the card has another size, so it cannot be used again.
     for (const one of maps) if (cardOf(one)) one.dispose()
@@ -305,29 +316,15 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       // three.js has made the room. What was sent goes there within the card.
       const sizes = Math.floor(Math.log2(Math.max(image.width, image.height))) + 1
       const cards = new Map(maps.map((one) => [cardOf(one)!, formatOf(one)]))
-      for (const [card, format] of cards) {
-        copy(sent.get(format)!, 0, card, sizes, image.width, image.height)
-        blurred.set(card, level)
-      }
+      for (const [format, load] of loads)
+        parts.whole(load, (whole) => {
+          for (const [card, kind] of cards)
+            if (kind === format) copy(whole, 0, card, sizes, image.width, image.height)
+        })
+      for (const card of cards.keys()) blurred.set(card, level)
       source.dataReady = true
-    }
-    for (const whole of parts?.values() ?? []) gl.deleteTexture(whole)
+    } else for (const { plain } of loads.values()) plain.dispose()
     globalThis.dispatchEvent?.(new Event('picture'))
-  }
-  // The full picture on the card, once for each format, sent a part a frame.
-  async function inParts(image: ImageBitmap, formats: Set<number>) {
-    const { width, height } = image
-    const made = new Map<number, WebGLTexture>()
-    for (const format of formats) {
-      const whole = storage({ width, height }, 0, format).made
-      made.set(format, whole)
-      for (let row = 0; row < height;) {
-        await sendTurn()
-        row += sendRows(whole, image, row)
-      }
-      gl.generateMipmap(gl.TEXTURE_2D)
-    }
-    return made
   }
   // For each picture that came small, whether that is enough for now. If not, the
   // full one is fetched, those that lack most first. `all` also decides on pictures
@@ -368,7 +365,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
    * that cannot be judged. `focal` is that of `step`, in pixels.
    */
   async function open(eye: T.Vector3, focal: number) {
-    await Promise.all(settle([eye], focal, true))
+    const waited = settle([eye], focal, true)
+    parts.prepare()
+    await Promise.all(waited)
   }
   const sizeOf = ({ width, height, maps }: Kept, level: number) => {
     const cards = new Set([...maps].map(cardOf)).size
@@ -377,7 +376,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
 
   const settings = [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER, gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]
   const sharp = gl.getExtension('EXT_texture_filter_anisotropic')
-  function storage(kept: Pick<Kept, 'width' | 'height'>, level: number, format: number) {
+  function storage(kept: Kept, level: number, format: number) {
     const [w, h] = [kept.width, kept.height].map((n) => Math.max(1, n >> level))
     const made = gl.createTexture()!
     state.bindTexture(gl.TEXTURE_2D, made)
@@ -458,27 +457,13 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     jobs.set(kept, undefined)
     try {
       const { url, flip } = originOf([...kept.maps][0])!
-      jobs.set(kept, { kept, level, image: await picture(url, flip), row: 0 })
+      jobs.set(kept, { kept, level, image: await picture(url, flip) })
     } catch (e) {
       console.warn(e)
       jobs.delete(kept)
     }
     // A still view is drawn once, so ask for another frame.
     globalThis.dispatchEvent?.(new Event('picture'))
-  }
-  // Send the rows of a picture from `row` on, as many as a frame may, and say how many.
-  function sendRows(card: WebGLTexture, image: ImageBitmap, row: number) {
-    const { width, height } = image
-    const rows = Math.min(height - row, Math.ceil(portion / width))
-    state.bindTexture(gl.TEXTURE_2D, card)
-    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
-    state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
-    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
-    state.pixelStorei(gl.UNPACK_SKIP_ROWS, row)
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, width, rows, gl.RGBA, gl.UNSIGNED_BYTE, image)
-    state.pixelStorei(gl.UNPACK_SKIP_ROWS, 0)
-    return rows
   }
   // Send a part of what has come. True once a picture is whole again.
   function send(job: Job) {
@@ -492,13 +477,11 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       return true
     }
     const [format] = formats
-    job.made ??= storage(kept, 0, format).made
-    job.row += sendRows(job.made, image, job.row)
-    if (job.row < height) return false
-    gl.generateMipmap(gl.TEXTURE_2D)
-    const whole = job.made
-    exchange(kept, () => cut(kept, whole, 0, job.level, format), job.level)
-    gl.deleteTexture(whole)
+    job.load ??= parts.start(image, format === gl.SRGB8_ALPHA8)
+    if (!parts.send(job.load)) return false
+    parts.whole(job.load, (whole) =>
+      exchange(kept, () => cut(kept, whole, 0, job.level, format), job.level),
+    )
     return true
   }
 

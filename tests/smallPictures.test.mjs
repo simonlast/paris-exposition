@@ -5,6 +5,14 @@ import { keepPictures } from '../src/renderer/keep.ts'
 import { cameFrom, nameOf, originOf, starting } from '../src/renderer/pictures.ts'
 import { halved } from '../tools/smallPictures.mjs'
 
+// Where a colour picture is made of its numbers.
+const targets = {
+  getRenderTarget: () => null,
+  getActiveCubeFace: () => 0,
+  getActiveMipmapLevel: () => 0,
+  setRenderTarget() {},
+  render() {},
+}
 test('A small picture is halved as the card does it', () => {
   const black = [0, 0, 0, 255],
     white = [255, 255, 255, 255]
@@ -35,6 +43,7 @@ test('The scene opens with full pictures only where they show, or where that can
     state: {},
     properties: new WeakMap(),
     initTexture: (map) => sent.push(map),
+    ...targets,
   }
   renderer.properties.get = () => ({})
   const scene = new T.Scene()
@@ -104,9 +113,11 @@ test('Pictures that come after the opening go to the card a part a frame, before
     initTexture(map) {
       assert.equal(map.version > 0, true)
       cards.set(map, {})
-      calls.push(['init', map.name, map.source.dataReady])
+      if (map.name) calls.push(['init', map.name, map.source.dataReady])
+      else assert.equal(map.source.dataReady, false)
       map.onUpdate?.()
     },
+    ...targets,
   }
   const maps = ['large', 'little', 'numbers'].map((name) => {
     const map = new T.Texture(small)
