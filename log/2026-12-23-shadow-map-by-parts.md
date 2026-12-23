@@ -16,3 +16,7 @@ From high up, things smaller than a few dots are left out (`aerialDetail` in [de
 The room itself is made as large at once as the shapes may need. It used to double while somebody walked, and the last time copied 512 MB.
 
 Each new piece went through all 16,384 rows of the store to find the one with the least room to spare. While walking that took more than a millisecond a frame on the mini, and longer when much came at once. Rows are now kept by the room they have ([room.ts](../src/marquetry/room.ts)): 200,000 pieces in a full store take 0.6 s instead of 21.9 s here, and fill it as well (98.1 % and 98.5 %). While something is far too rough, a frame may spend 4 ms on putting shapes in place and no longer 8.
+
+## The hedge at the Ville de Paris is the true one
+
+Beside release 35 the hedge and the bed behind it have smaller leaves, 10 m away. There the old renderer draws its `middle` plants: a part of the leaves, each enlarged to cover for the rest (`swell` in [bedding.ts](../src/bedding.ts)). The new one draws every leaf at its own size, as both do within a few steps of the plant. So it stays.
