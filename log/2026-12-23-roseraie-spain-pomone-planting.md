@@ -10,6 +10,7 @@ Photographs: A46206S (rose garden of Luxembourg), A45638S (walk beside Spain), C
 - Raising the grass 26 cm towards the walls brought back the strip of lawn that the foreground had hidden.
 - Hydrangeas: `leafyMound('bigleaf')` at 0.72 of the full height, with `hydrangea` heads from the club's porch crowded on the top.
 - Pomone: the kerb line was read off CNAM-II-4 by laying sight lines on the ground. The hedge follows it round the outer corner.
+- `standardRose` now has the leaves and flowers of `tiedRose`: folded leaflets in fives and sevens and cupped, layered petals. The finest shape is drawn only within 2 m. At 9 m and beyond it costs what it did.
 
 ## Did not work
 
@@ -22,4 +23,3 @@ Photographs: A46206S (rose garden of Luxembourg), A45638S (walk beside Spain), C
 - The two stone animals beside Spain wait for a sculptor.
 - Folding chairs before Pomone's bed in CNAM-II-4.
 - Pomone's kerb is browner than on the plate.
-- Within arm's reach the leaves and flowers of the standard roses are still angular.

@@ -28,9 +28,9 @@
   "dahlia · middle": [1.17,1],
   "dahlia · distant": [1.33,1],
   "dahlia · far": [1.32,1.13],
-  "standardRose · middle": [1.32,1],
-  "standardRose · distant": [1.47,1],
-  "standardRose · far": [1.48,1],
+  "standardRose · middle": [1.2,1],
+  "standardRose · distant": [1.51,1],
+  "standardRose · far": [1.51,1],
   "daisy · distant": [1.34,1],
   "edging · middle": [1,1.15],
   "edging · distant": [1,1.1],
@@ -154,5 +154,6 @@
   "flowerTrail · far": [1,1.19],
   "roundleaf · middle": [1.03,1],
   "roundleaf · distant": [1,1.12],
-  "roundleaf · far": [1,1.49]
+  "roundleaf · far": [1,1.49],
+  "standardRose · plain": [1.13,1]
 }
