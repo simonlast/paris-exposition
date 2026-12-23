@@ -575,7 +575,7 @@ function exposure(id: string): {
     case 'A46213S':
       return { sun: paris(249, 13.3), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
     case 'A47973':
-      return { sun: paris(262, 9.1), haze: 0.6, strength: 3.8, sky: 1.35, environment: 1.2 }
+      return { sun: paris(262, 9.1), haze: 0.6, strength: 3.8, sky: 1.35, environment: 1.2, bounce: 2 }
     case 'A47970':
       return { sun: paris(262, 9), haze: 0.6, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A45517S':
@@ -623,7 +623,8 @@ function exposure(id: string): {
         sun: paris(id < 'A4716' ? 272 : 280, 13),
         haze: 0.97,
         strength: 0.6,
-        sky: 1.1,
+        // Pale paving under a grey sky lights the wall under the canopy from below.
+        ...(id === 'A47125S' ? { sky: 0.9, bounce: 2.2 } : { sky: 1.1 }),
         environment: 0.95,
       }
     case 'A47122S':

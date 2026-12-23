@@ -156,6 +156,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     roughness: s.roughness,
     metalness: s.metalness,
   })
+  m.defines = { ...m.defines, SUN_TAPS: 16, SUN_CARVED: '' }
   if (maps) {
     m.normalMap = maps.normals
     m.normalMapType = T.ObjectSpaceNormalMap
