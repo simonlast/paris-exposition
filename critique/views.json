@@ -6130,6 +6130,30 @@
       "worst": "ordinary fence runs through the low gate"
      }
     ]
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The veranda roof, the bamboo and the canes of the fence burn to near white; in the photograph the roof is a weathered mid grey and the canes are tan",
+     "The window panes are a milky, blank grey, where the photograph has dark glass with depth",
+     "The woven panels show a key pattern, where the photograph has a broad zigzag weave",
+     "Rafter ends are equal white cubes, chevrons and canes are repeated and spotless",
+     "The conifer has bare, drooping boughs, and the planting at both sides is thin",
+     "The folding chairs and the slanting pole at the fence are missing"
+    ],
+    "holds": "The flag and its pole at the upper left, and livelier timber in the sun"
    }
   ],
   "pictures": [

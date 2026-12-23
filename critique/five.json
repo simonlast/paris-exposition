@@ -1588,6 +1588,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "Leaves like black paper, and a burnt white forecourt"
+      },
+      "A45712S": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "Veranda roof and fence burn near white"
       }
     }
   }

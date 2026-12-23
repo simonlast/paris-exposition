@@ -1588,6 +1588,17 @@ layout 2 · shape 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2
 | 05 conifer and garden | fail | fail | bare wires with fringes |
 | 06 bamboo fence | fail | fail | ordinary fence runs through the low gate |
 
+**release 41, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2
+
+1. The veranda roof, the bamboo and the canes of the fence burn to near white; in the photograph the roof is a weathered mid grey and the canes are tan
+2. The window panes are a milky, blank grey, where the photograph has dark glass with depth
+3. The woven panels show a key pattern, where the photograph has a broad zigzag weave
+4. Rafter ends are equal white cubes, chevrons and canes are repeated and spotless
+5. The conifer has bare, drooping boughs, and the planting at both sides is thin
+6. The folding chairs and the slanting pole at the fence are missing
+
 **Next:** The conifer in the middle is bare wire with drooping fringes. The photograph has a slender spire over full, layered, grey-green boughs.
 
 ## A47212S
