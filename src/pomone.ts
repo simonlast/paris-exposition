@@ -12,6 +12,7 @@ import type { Form } from './signs/pen.ts'
 import { within, closeCity } from './kit.ts'
 import { places, pomoneFront, rad } from './model.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
+import { houseWindow } from './renderer/houseGlass.ts'
 import type { Finishes } from './streetMaterials.ts'
 import gate1925 from './pomoneGate.json' with { type: 'json' }
 import { cutGlass } from './pomoneLights.ts'
@@ -338,6 +339,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     shader.uniforms.localCentre = door.uniforms.centre
   }
   const glass = new T.MeshStandardMaterial({ roughness: 0.147, metalness: 0.06 })
+  // Clear glass before the drawn linings of the salons. It mirrors the trees and the sky.
+  const lined = houseWindow(new T.MeshStandardMaterial({ roughness: 0.08 }), 'house glass')
   // A47152S and A47153S resolve sixteen repeats across the long head,
   // but no reliable continuation below the first row or on the chamfers.
   const openings = new Map<T.Matrix4, { repeats: number; reveal: number[] }>()
@@ -1004,9 +1007,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const mat =
       c === wall || c === lip || c === base
         ? stone
-        : c === pane || c === curtain || c === 0x544f4c
-          ? glass
-          : lead
+        : c === curtain
+          ? lined
+          : c === pane || c === 0x544f4c
+            ? glass
+            : lead
     return place(cube, mat, x, y + h / 2, z, w, h, d, c, -ry * rad, rx, rz)
   }
   // A47152S and A47153S. Phase is measured to the right on each face,

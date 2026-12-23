@@ -1005,6 +1005,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   const swaps = new Set<T.LOD>()
   // The groups in the scene. Those of a place that is still on its way are not.
   const shown = new Set<Group>()
+  const joint = new WeakSet<T.Mesh>()
   // Finishes by what they need to know, so that a later place has nothing to compile.
   const finishes = new Map<string, T.Material>()
   const finishOf = (key: string, make: () => T.Material) => {
@@ -1226,6 +1227,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         shadow: choice(),
       }
       groups.push(group)
+      joint.add(group.mesh)
       added.push(group)
       const draw = (choice: Choice, used: T.Material) => {
         const { counts, starts, copies, triangles, used: pieces, many } = choice
@@ -1851,6 +1853,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         joined.done()
       }
     },
+    // Whether this mesh stands for many joined ones.
+    draws: (mesh: T.Mesh) => joint.has(mesh),
     done() {
       chosen = undefined
       for (const { mesh } of groups) mesh.visible = true

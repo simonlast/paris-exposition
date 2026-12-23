@@ -46,6 +46,10 @@ const near = 0.04,
   side = 1536
 // Views that make up the two pictures: round and up, then round again.
 const sides = 9
+// For whoever walks a side takes this many frames, each of which adds a part of the things
+// in it, so that no frame takes much longer than the next. A strip of the side at a time
+// saves far less: half the work of a side does not depend on its size.
+const parts = 10
 // Metres from which a pool is made ready, and at which it lets go of its place.
 const call = 38
 
@@ -283,6 +287,7 @@ const sheet = new T.Mesh(
       vec3 d=vec3(sin(turn)*cos(rise),sin(rise),-cos(turn)*cos(rise));
       vec4 q=clip*vec4(d,1.);
       vec2 p=q.xy/q.w*.5+.5;
+      if(q.w<=0.||p.x<0.||p.x>1.||p.y<0.||p.y>1.) discard;
       vec4 c=textureLod(picture,p,0.);
       float deep=textureLod(depth,p,0.).r;
       float along=max(1e-4,dot(d,ahead));
@@ -332,10 +337,10 @@ const survey = new T.ShaderMaterial({
     }`,
 })
 
-// All of the fair counts as in view, at the detail that an eye with an open lens needs.
+// All of the fair counts as in view, at the detail that the round picture can hold.
 const everywhere = new T.Frustum()
 {
-  const lens = new T.PerspectiveCamera(55, 1, 0.1, 10)
+  const lens = new T.PerspectiveCamera(72, 1, 0.1, 10)
   everywhere.setFromProjectionMatrix(lens.projectionMatrix)
   for (const plane of everywhere.planes) plane.constant = 1e6
 }
@@ -349,6 +354,8 @@ export type AroundUpdate = {
   light: string
   /** Draw at once whatever this view needs, as for a photograph. */
   still: boolean
+  /** Whether a wall between hides a box from the eye. */
+  hidden: (box: T.Box3) => boolean
   /** Other work is still under way. Begin nothing new. */
   busy: boolean
   /** Puts out all plants, seen from this point. */
@@ -369,20 +376,27 @@ export function poolPictures(scene: T.Scene) {
     return lens
   })
   let store: T.WebGLRenderTarget | undefined, flat: T.WebGLRenderTarget | undefined
-  const held: ({ pool: Water; light: string; sides: number } | undefined)[] =
-    Array(slots).fill(undefined)
+  // `parts` counts what is done of the picture a walker needs, and `drawn` marks the sides
+  // that are there at all.
+  type Held = { pool: Water; light: string; parts: number; drawn: number }
+  // The side that is begun and not finished.
+  let begun: { own: Held; turn: number } | undefined
+  const held: (Held | undefined)[] = Array(slots).fill(undefined)
+  const whole = sides * parts
   const seat = new T.Vector3()
   let frame = 0
   const distance = (pool: Water, eye: T.Vector3) => pool.box.distanceToPoint(eye)
 
+  // Draws side `turn` of the two pictures, or one part of the things in it.
   function drawSide(
     renderer: T.WebGLRenderer,
     scene: T.Scene,
     slot: number,
     plant: AroundUpdate['plant'],
+    turn: number,
+    part?: number,
   ) {
     const own = held[slot]!,
-      turn = own.sides++,
       k = turn % 5,
       outer = turn > 4
     seat.copy(own.pool.spot)
@@ -397,8 +411,8 @@ export function poolPictures(scene: T.Scene) {
       (box.max.x - box.min.x) / 2,
       (box.max.z - box.min.z) / 2,
     )
-    const whole = own.pool.area > 0.75 * 4 * over.z * over.w
-    aroundUniforms.aroundLevel.value[slot].set(box.min.y - 0.4, box.max.y + 0.4, whole ? 0.72 : 0)
+    const round = own.pool.area > 0.75 * 4 * over.z * over.w
+    aroundUniforms.aroundLevel.value[slot].set(box.min.y - 0.4, box.max.y + 0.4, round ? 0.72 : 0)
     const { pillar } = own.pool
     const across = aroundUniforms.aroundAcross.value[slot].set(0, 0, 0, 0)
     if (pillar) across.set(2 * over.x - seat.x, seat.y, 2 * over.y - seat.z, 1)
@@ -406,6 +420,9 @@ export function poolPictures(scene: T.Scene) {
     plant(seat, everywhere)
     flat ??= new T.WebGLRenderTarget(side, side, {
       ...viewTarget,
+      // Parts are added to it one after another.
+      storeMultisampledColorBuffer: true,
+      storeMultisampledDepthBuffer: true,
       depthTexture: new T.DepthTexture(side, side, T.FloatType),
       resolveDepthBuffer: true,
     })
@@ -425,14 +442,20 @@ export function poolPictures(scene: T.Scene) {
     // Begin beyond whatever stands within three metres of the water.
     const edge = [seat.z - box.min.z, box.max.x - seat.x, box.max.z - seat.z, seat.x - box.min.x][k]
     const start = outer && !pillar ? Math.max(1, edge) + 2.9 : near
-    if (lens.near !== start) {
-      lens.near = start
-      lens.updateProjectionMatrix()
-    }
+    lens.near = start
+    lens.updateProjectionMatrix()
     lens.updateMatrixWorld()
     const clears = renderer.autoClear
     renderer.setRenderTarget(flat)
-    renderStatic(renderer, scene, lens)
+    renderer.autoClear = !part
+    renderStatic(renderer, scene, lens, part === undefined ? undefined : { part, of: parts })
+    begun = { own, turn }
+    if (part !== undefined && part < parts - 1) {
+      renderer.setRenderTarget(null)
+      renderer.autoClear = clears
+      return
+    }
+    begun = undefined
     const { uniforms } = sheet.material
     uniforms.picture.value = flat.texture
     uniforms.depth.value = flat.depthTexture
@@ -455,7 +478,56 @@ export function poolPictures(scene: T.Scene) {
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
     aroundUniforms.around.value = store.texture
-    if (own.sides === sides) drawMap(renderer, slot)
+    own.drawn |= 1 << turn
+  }
+  // Sides that nobody needs hold plain sky, not what another pool left there.
+  function clear(renderer: T.WebGLRenderer, slot: number) {
+    if (!store) return
+    const gl = renderer.getContext() as WebGL2RenderingContext
+    store.viewport.set(0, slot * tall, wide, tall)
+    store.scissor.copy(store.viewport)
+    store.scissorTest = true
+    renderer.setRenderTarget(store)
+    gl.clearBufferfv(gl.COLOR, 0, [0.5, 0.56, 0.62, 60000])
+    renderer.setRenderTarget(null)
+  }
+  function dropFlat() {
+    flat?.depthTexture?.dispose()
+    flat?.dispose()
+    flat = undefined
+    begun = undefined
+  }
+
+  // What a photograph shows of a pool: the share of its picture that the water fills, and
+  // the sides that the water in view mirrors, which lie beyond it.
+  const spot = new T.Vector3()
+  function need(pool: Water, eye: T.PerspectiveCamera, frustum: T.Frustum) {
+    const { min, max } = pool.box,
+      from = eye.position,
+      away = Math.max(0.1, distance(pool, from)),
+      high = Math.max(0, from.y - max.y)
+    const sky = 2 * Math.tan((eye.fov * T.MathUtils.DEG2RAD) / 2)
+    const fills = (pool.area * high) / (away * away * Math.hypot(away, high) * sky * sky * eye.aspect)
+    let wanted = 0
+    const grid = 8
+    for (let i = 0; i <= grid; i++)
+      for (let j = 0; j <= grid; j++) {
+        spot.set(
+          T.MathUtils.lerp(min.x, max.x, i / grid),
+          max.y,
+          T.MathUtils.lerp(min.z, max.z, j / grid),
+        )
+        if (!frustum.containsPoint(spot)) continue
+        const [x, z] = [spot.x - from.x, spot.z - from.z],
+          flat = Math.hypot(x, z)
+        for (let turn = 0; turn < sides; turn++) {
+          const k = turn % 5,
+            facing = x * Math.sin((k * Math.PI) / 2) - z * Math.cos((k * Math.PI) / 2)
+          if (k === 4 ? high > 0.25 * flat : facing > 0.15 * flat) wanted |= 1 << turn
+        }
+      }
+    // A pool may show between the points.
+    return { fills, wanted: wanted || (1 << sides) - 1 }
   }
 
   function drawMap(renderer: T.WebGLRenderer, slot: number) {
@@ -500,13 +572,19 @@ export function poolPictures(scene: T.Scene) {
       for (const own of held) if (own) own.light = ''
     },
     // Returns whether a pool near the eye still waits for its picture.
-    step({ renderer, scene, eye, frustum, light, still, busy, plant }: AroundUpdate) {
+    step({ renderer, scene, eye, frustum, light, still, busy, hidden, plant }: AroundUpdate) {
       frame++
       const from = eye.position
       const wanted = all
         .map((pool) => ({ pool, away: distance(pool, from) }))
         .filter(
-          ({ pool, away }) => away < (still ? 90 : call) && (!still || frustum.intersectsBox(pool.box)),
+          ({ pool, away }) =>
+            away < (still ? 90 : call) &&
+            // A photograph needs no picture of a pool out of sight or of a few pixels.
+            (!still ||
+              (frustum.intersectsBox(pool.box) &&
+                need(pool, eye, frustum).fills > 1e-3 &&
+                !hidden(pool.box))),
         )
         .sort((p, q) => p.away - q.away)
         .slice(0, slots)
@@ -526,36 +604,40 @@ export function poolPictures(scene: T.Scene) {
             if (!others.length || (!still && others[0].away < away + 3)) continue
             slot = others[0].i
           }
-          held[slot] = { pool, light, sides: 0 }
+          held[slot] = { pool, light, parts: 0, drawn: 0 }
+          clear(renderer, slot)
         }
         const own = held[slot]!
         if (own.light !== light) {
           own.light = light
-          own.sides = 0
+          own.parts = own.drawn = 0
+          clear(renderer, slot)
         }
         const shown = aroundUniforms.aroundFrom.value[slot]
-        if (own.sides === sides) {
-          if (shown.w < 1) {
-            shown.w = still ? 1 : Math.min(1, shown.w + 0.05)
-            fading ||= shown.w < 1
-          }
-          continue
-        }
         if (still) {
-          while (own.sides < sides) drawSide(renderer, scene, slot, plant)
+          const missing = need(pool, eye, frustum).wanted & ~own.drawn
+          for (let turn = 0; turn < sides; turn++)
+            if (missing & (1 << turn)) drawSide(renderer, scene, slot, plant, turn)
+          if (missing) drawMap(renderer, slot)
           shown.w = 1
-        } else {
-          // One side every few frames on the way there, so that nobody waits for it.
-          if (frame % 3 === 0) drawSide(renderer, scene, slot, plant)
+        } else if (own.parts < whole) {
+          // A part at a time on the way there, so that nobody waits for it, and faster for
+          // whoever lands beside the water.
+          if (away < 12 || frame % 2 === 0) {
+            const turn = Math.floor(own.parts / parts)
+            // Another pool's side was drawn in between.
+            if (begun?.own !== own || begun.turn !== turn) own.parts = turn * parts
+            drawSide(renderer, scene, slot, plant, turn, own.parts % parts)
+            if (++own.parts === whole) drawMap(renderer, slot)
+          }
           return true
+        } else if (shown.w < 1) {
+          shown.w = Math.min(1, shown.w + 0.05)
+          fading ||= shown.w < 1
         }
       }
-      // The side view is large. Nobody needs it once every picture is whole.
-      if (flat && held.every((own) => !own || own.sides === sides)) {
-        flat.depthTexture?.dispose()
-        flat.dispose()
-        flat = undefined
-      }
+      // Nobody needs the side view once every picture is whole.
+      if (!fading) dropFlat()
       return fading
     },
   }

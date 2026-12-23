@@ -159,7 +159,7 @@ export function jetMesh(jets = all) {
             #if NUM_DIR_LIGHTS>0
               vec3 toSun=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
               float against=max(0.,dot(normalize(vJetAt-cameraPosition),toSun));
-              diffuseColor.rgb*=1.15+1.6*against*against*against*against;
+              diffuseColor.rgb*=1.15+1.5*against*against*against;
             #endif
           }`,
       )

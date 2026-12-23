@@ -321,7 +321,7 @@ function returns() {
           : [[0.3, 2]]
       for (const [i, [x, w]] of lights.entries())
         group(s * x, 0, 0, 0, () =>
-          curtained(w, 1.507, 2.379, 30 + i + 4 * s, { parted: 0, tint: 0xd8d2c6, mirror: true, bare: s < 0 }),
+          curtained(w, 1.507, 2.379, 30 + i + 4 * s, { parted: 0, tint: 0xd8d2c6, bare: s < 0 }),
         )
       if (s < 0) group(s * 3, 0, 0, 0, () => featherLight(0.902, 1.48, 2.411))
       // Soil, and a loose low row of plants along the front of the terrace.

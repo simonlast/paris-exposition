@@ -451,6 +451,19 @@
    "H"
   ]
  },
+ "lalique-night": {
+  "type": "photograph",
+  "title": "Fontaine lumineuse de René Lalique, la nuit",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Roger-Viollet",
+  "link": "https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112",
+  "licence": "Link only",
+  "shows": "The fountain running at night: a thin jet from every corner of every tier, falling into the pool.",
+  "supports": [
+   "9"
+  ]
+ },
  "lalique-sources": {
   "type": "article",
   "title": "Les Sources de France",

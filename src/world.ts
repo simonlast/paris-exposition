@@ -299,7 +299,7 @@ export async function world(
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
   let poolsLeft = true
-  const stepPools = (light: string, still: boolean, seconds: number) =>
+  const stepPools = (light: string, still: boolean, seconds: number, hidden: (box: T.Box3) => boolean) =>
     aroundPools.step({
       renderer,
       scene,
@@ -308,6 +308,7 @@ export async function world(
       light,
       still,
       busy: arriving,
+      hidden,
       plant: (eye, all) => advanceTrees(seconds, eye, all),
     })
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
@@ -475,17 +476,18 @@ export async function world(
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
     // Now and then the water stirs. A comparison shows it at rest.
     waterUniforms.breeze.value = seconds
+    const walls = eyeOccluders(scene, camera, frustum),
+      cover = eyeCover(scene, camera)
+    const hidden = (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box)
     // What stands round the nearest pools, for the water to mirror.
     if (moved || relit || poolsLeft) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
-      poolsLeft = stepPools(light, !!lens, seconds)
+      poolsLeft = stepPools(light, !!lens, seconds, hidden)
       water.material.uniforms.indirect.value = false
       probe?.end()
     }
-    const walls = eyeOccluders(scene, camera, frustum),
-      cover = eyeCover(scene, camera)
-    advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))
+    advanceTrees(seconds, camera.position, frustum, hidden)
     if (moved || relit) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -511,7 +513,7 @@ export async function world(
         light,
         still: !!lens,
         opening: arriving,
-        hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
+        hidden,
       }
       unsharp = reflectWindows(update)
       for (const pane of Object.values(finishes.bent)) {
