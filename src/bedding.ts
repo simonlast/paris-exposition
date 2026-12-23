@@ -1425,7 +1425,7 @@ const species = {
   flowerTrail: { grow: flowerTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 5 },
   roundleaf: { grow: roundleaf, fine: 1.8, near: 8, plain: 12, coarse: 1.6, forms: 5 },
   // The same with few flowers, for the top of a bank that is over or in shade.
-  rhododendronGreen: { grow: (w: Weave) => rhododendron(w, 0.16), fine: 1.8, near: 4, plain: 9, coarse: 2.6, forms: 4 },
+  rhododendronGreen: { grow: (w: Weave) => rhododendron(w, 0), fine: 1.8, near: 4, plain: 9, coarse: 2.6, forms: 4 },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 2.2, forms: 5 },

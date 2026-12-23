@@ -67,6 +67,23 @@ function exposure(id: string): {
     // of the doors and the carved panels are just raked: a sun 137 degrees round.
     case 'A45607S':
       return { sun: paris(182, 10.7), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+    // An October noon: the front takes the sun square on, through thinning leaves.
+    case 'A47657S':
+      return { sun: paris(297, 12.4), haze: 0.35, strength: 4.4, sky: 0.8, environment: 0.66 }
+    // The same pavilion from the east in the afternoon, all its end in one even, pale shade.
+    case 'A45409S':
+      return { sun: paris(157, 15.2), haze: 0.75, strength: 1.8, sky: 0.95, environment: 0.8 }
+    // A misty morning with the sun in the trees ahead.
+    case 'A45406S':
+      return { sun: paris(150, 8.4), haze: 0.75, strength: 2.6, sky: 0.82, environment: 0.68 }
+    // The front is still in its own shade and the sun lies in patches on the pavement.
+    case 'A45711S':
+      return { sun: paris(198, 8.4), haze: 0.6, strength: 3, sky: 0.95, environment: 0.8 }
+    // Mist over the river in November, and a pale spring day before the opening.
+    case 'A48037S':
+      return { sun: paris(316, 12.5), haze: 0.85, strength: 1.4, sky: 0.95, environment: 0.8 }
+    case 'A73796X':
+      return { sun: paris(100, 11), haze: 0.8, strength: 1.7, sky: 0.95, environment: 0.8 }
     // The pier's faint shadow crosses the platform and the jambs facing east are lit.
     // The sky is pale and empty: sun through haze, as in A45520S of the same morning.
     case 'A45501S':
