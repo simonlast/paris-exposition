@@ -616,6 +616,7 @@ export function aubergeInside() {
   return f
 }
 // A plain table with a chair at each long side, as the furnished plan sets them out.
+// The chairs are pushed in, so that a visitor can pass between the tables.
 function dining(f: Form, x: number, z: number) {
   f.use('oak', 0x8a6a45, f.vary(0.06))
   f.board([1, 0, 0], () => {
@@ -629,7 +630,7 @@ function dining(f: Form, x: number, z: number) {
     for (const t of [-1, 1]) f.box(x, floor + 0.62, z + t * 0.24, 0.66, 0.09, 0.022, 0.003)
   })
   for (const s of [-1, 1])
-    splat(f, x + s * 0.62, z + 0.04 * (f.random() - 0.5), s * 90 + 8 * (f.random() - 0.5))
+    splat(f, x + s * 0.47, z + 0.04 * (f.random() - 0.5), s * 90 + 8 * (f.random() - 0.5))
 }
 // The pale chairs of A45441: a broad board down the middle of the back, and a rush seat. The
 // bearing is where the back is, with 0 towards the river.
