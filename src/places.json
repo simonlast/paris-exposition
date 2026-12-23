@@ -1637,6 +1637,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "120l",
+  "name": "Toilettes du village",
+  "x": -410.82,
+  "z": -67.80,
+  "w": 6.4,
+  "d": 3.5,
+  "h": 3.7,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A45619S",
+  "evidence": "plan"
+ },
+ {
   "ref": "132",
   "name": "École du village",
   "x": -389.21,

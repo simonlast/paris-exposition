@@ -24,6 +24,7 @@ import { poissonnerieHit } from '../albert/poissonneriePlan.ts'
 import { bourgeoisHit } from '../albert/bourgeoisPlan.ts'
 import { boulangerieHit } from '../albert/boulangeriePlan.ts'
 import { cimetiereHit } from '../albert/cimetierePlan.ts'
+import { sanitaireHit } from '../albert/sanitairePlan.ts'
 import { ecoleHit } from '../albert/ecolePlan.ts'
 import { aubergeHit } from '../albert/aubergePlan.ts'
 import { tisserandHit } from '../albert/tisserandPlan.ts'
@@ -99,6 +100,7 @@ export const outer = {
   Auberge: { x: -389.9, z: -63.4, bearing: -5.54 },
   Boulangerie: { x: -389.9, z: -63.4, bearing: -5.54 },
   Cimetiere: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Sanitaire: { x: -389.9, z: -63.4, bearing: -5.54 },
   Ecole: { x: -389.9, z: -63.4, bearing: -5.54 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
@@ -164,6 +166,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '120i': 'Auberge',
   '120j': 'Boulangerie',
   '120q': 'Cimetiere',
+  '120l': 'Sanitaire',
   '132': 'Ecole',
   '128': 'Bretagne',
   '136': 'Transformer',
@@ -378,6 +381,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120i') return aubergeHit(u, v, pad)
   if (ref === '120j') return boulangerieHit(u, v, pad)
   if (ref === '120q') return cimetiereHit(u, v, pad)
+  if (ref === '120l') return sanitaireHit(u, v, pad)
   if (ref === '132') return ecoleHit(u, v, pad)
   if (ref === '120b') return bazarHit(u, v, pad)
   if (ref === '120e') return tousHit(u, v, pad)

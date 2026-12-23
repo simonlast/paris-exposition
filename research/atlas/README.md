@@ -62,6 +62,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Inn La Potée Lorraine](auberge.md) | [From the square · A45619S](../../public/photos/A45619S.jpg) and [river walk · A47989S](../../public/photos/A47989S.jpg) | A45441, A45613S, A45440, A45620S, A47999 |
 | [Bakery Au Pain de France](boulangerie.md) | [The street · A47999](../../public/photos/A47999.jpg) and [river walk · A45440](../../public/photos/A45440.jpg) | A48000, A45619S, A45610S |
 | [School of the village](ecole.md) | [The front · A47054S](../../public/photos/A47054S.jpg) | A47053S, A-144_0024, A-144_0026 |
+| [Washrooms of the village](sanitaire.md) | [Eaves and urn · A47999](../../public/photos/A47999.jpg) | [A45619S](../../public/photos/A45619S.jpg) |
 | [Graveyard of the village](cimetiere.md) | [The alley · A45615S](../../public/photos/A45615S.jpg) | A45616S |
 | [Bazaar of the Magasins réunis](bazar.md) | None that may be shown | [Notice 00159188](https://pop.culture.gouv.fr/notice/memoire/00159188), link only |
 | [Village pharmacy](pharmacie.md) | [Shop corner · A45698S](../../public/photos/A45698S.jpg) | [Morning, with the house behind · A45652XS](../../public/photos/A45652XS.jpg) |
