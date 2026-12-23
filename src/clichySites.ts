@@ -4,7 +4,7 @@
 // Origins are the break between the west wall and angled display.
 export const bows = [
   { x: 40.65, z: 159.7 },
-  { x: 39.95, z: 194.06 },
+  { x: 40.1, z: 194.36 },
 ]
 export const turn = 2.13,
   depth = 15.7,
@@ -53,7 +53,7 @@ export const level = gallery.count * gallery.rise
 // It is the northern bank of La Maîtrise's terrace. Only the jar by the
 // window and the row of flowers behind the turf belong to this plot.
 export const terrace = { x: 44.92, east: 51, z: 196.62, south: 200.95, high: 0.8 }
-export const jar = { x: 44.62, z: 197.4 }
+export const jar = { x: 44.8, z: 197.36 }
 export function inClichy(x: number, z: number, pad = 0.32) {
   if (x < 38 || x > 56 || z < 143 || z > 203) return false
   for (const [i, bow] of bows.entries()) {

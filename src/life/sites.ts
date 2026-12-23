@@ -117,8 +117,8 @@ export const seats: Seat[] = [
   [37.6, 164.4, 8],
   [36.9, 163.85, 352],
   // A45499S. Two before the low block of the southern pylon.
-  [38.45, 191.2, 268],
-  [38.6, 192.0, 236],
+  [39.0, 193.2, 268],
+  [39.06, 193.9, 236],
   // A45571X. Seven along the flower bed on the far side of the gallery.
   ...([172.12, 172.73, 173.24, 173.93, 174.36, 174.89, 175.55].map((z, i) => [
     51.2 + 0.03 * Math.sin(i * 2.7),

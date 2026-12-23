@@ -18,7 +18,7 @@ Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is
 | Mast on La Maîtrise's terrace | Left out. It stood at 51.6, 205.8 in May and June (A45532S, the air photographs). A47099 of 24 September looks straight at that spot and shows open ground |
 | Third great jar | 45.5, 215.32, at the corner of the pavilion, behind the end of the fence |
 | White figure and the eight-sided lawn west of the steps | 36.2, 205.45. Outline `figureLawn` in `src/maitriseGarden.ts`, read from the aerial |
-| Clichy displays | 40.2, 159.7 and 39.95, 194.06, each 11.7 by 15.7 m. The southern one must stay out of the right edge of A45532S |
+| Clichy displays | 40.65, 159.7 and 40.1, 194.36, each 11.7 by 15.7 m. The southern one must stay out of the right edge of A45532S, which stops it going further south. A45499S and the spacing of the two roofs in the 1925 plan photograph would put it another 0.1 to 0.4 m south |
 | Lambert gardens | mirrored about -1.05, 172.4 |
 | Archer | 36.42, 170.3 |
 | Small pale woman | 37.1, 172.4 |
@@ -68,6 +68,7 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
 - Place Clichy's gallery is settled from A45571X, A45590 and A45568S, solved together. Two rows of pillars at x 47.8 and 50.55, and z 165.4, 169.95, 172.05 and 177.4; beam 3.34 m above the floor, roof 4.02. There is no third row: what looked like one is the eastern row. The lawn pavilion's red and gold posts stand 5.4 and 6.4 m from its middle. Don't fit any one of these cameras alone.
 - Place Clichy is one smooth pale coat, with no joints or blotches (A45571X, A45499S): its two plaster colours are named `coat` in `src/finishes.ts`. The arcade's planters are 44 cm high and 1.46 m wide, read from A47099.
+- The camera of A45499S is fitted on the bridge's surveyed south-eastern pylon and the stone nude together. Keep the pylon in any new fit: without it the lens came out 6% too long and the pylon 17% too wide. The northern pavilion still lies 1.5% of the width too far right there, so it may stand 0.3 m too far east; the air photograph hints at the same.
 - Place Clichy's roof steps are its outline moved in by 1.45 and 2.75 m (`inset` in `src/clichy.ts`), measured on the cut corners in A45499S. Don't scale the outline: that makes the cut corners too long.
 - The drawing in the open screen on Place Clichy's roofs, a fountain between saplings, is traced in `screenRods` in `src/clichy.ts` from A45571X laid flat on its four clipped corners.
 - The beds of Place Clichy's gallery (`beds` in `src/clichySites.ts`) stop for the way through. From the front: red pelargoniums, a grey-blue ribbon, then cannas and mixed flowers. A45571X.
