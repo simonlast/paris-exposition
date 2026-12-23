@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { sunAt } from './renderer/sky.ts'
 
 // The bridge axis faces 4 degrees east of true north. See research/README.md.
@@ -18,12 +19,21 @@ export function parisLight(id: string) {
   // tables). The sky used to give twice its part, and every shade looked lit from within. Thin
   // cloud scatters more.
   const share = 0.57 + 0.25 * haze
+  const open = sky * (1 + 0.48 * haze) * share,
+    around = environment * share
+  // Under a veiled sky the shade is filled: facing the sun, a wall gets six times what
+  // the clear sky gives it, about three times at half haze and once under a grey sky. The
+  // strengths below were chosen while the sky was twice as bright and fall short of that.
+  const most = Math.max(0.6, 5.8 * (1 - haze) ** 0.9)
+  const now = (0.82 * strength * lift) / (open + around)
+  const veil = T.MathUtils.smoothstep(haze, 0, 0.3)
+  const fill = 1 + veil * (T.MathUtils.clamp(now / most, 1, 3) - 1)
   return {
     sun,
     haze,
     strength: strength * lift,
-    sky: sky * (1 + 0.48 * haze) * share,
-    environment: environment * share,
+    sky: open * fill,
+    environment: around * fill,
     bounce,
   }
 }

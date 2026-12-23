@@ -269,6 +269,9 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   // What a reflection meets. Walls and paving stand in for the sky that the
   // ray cannot reach, as a share of the open sky's own light.
   float clear=clamp(a.a+dot(open,gaze),0.,1.);
+  // Two harmonics spread the few gaps of a grove over half the sky, and windows under
+  // the trees shone as if they faced open country.
+  clear*=mix(smoothstep(0.,.35,a.a),1.,roomAir);
   if(lantern>=0.) clear=0.;
   roomSky=max(0.,lantern);
   vec3 walls=a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,-gaze));

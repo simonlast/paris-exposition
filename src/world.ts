@@ -342,11 +342,23 @@ export async function world(
       sky.align(lighting.sun, lighting.haze)
       sky.held.value = lens ? 0.74 : 1
       // The bounce was traced for the walking sun. For a photograph keep
-      // its colour and scale the total light reaching level ground.
-      const share = (l: typeof lighting) => 1.35 * l.sun.y * l.strength + 1.6 * l.sky
+      // its colour and scale the total light reaching the ground, or the ground and
+      // the walls together: a low sun leaves the ground dim and lights the fronts.
+      const share = (l: typeof lighting, y: number) => 1.35 * y * l.strength + 1.6 * l.sky
+      const both = (l: typeof lighting) => (l.sun.y + 0.45 * Math.hypot(l.sun.x, l.sun.z)) / 1.6
+      const gain = Math.max(
+        share(lighting, lighting.sun.y) / share(walkLight, walkLight.sun.y),
+        share(lighting, both(lighting)) / share(walkLight, both(walkLight)),
+      )
+      // A sun from another side strikes the walls and paving that the picture is about,
+      // where the traced one left them in shade. Exact light in such views gave about
+      // half as much again.
+      const aside = lighting.sun.angleTo(walkLight.sun) * T.MathUtils.RAD2DEG
+      const turned =
+        lighting.bounce === 1 ? 1 + 0.5 * T.MathUtils.smoothstep(aside, 12, 32) : lighting.bounce
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
-        (lighting.bounce * share(lighting)) / share(walkLight),
+        turned * gain,
         0,
         1,
       )
