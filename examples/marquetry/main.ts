@@ -19,14 +19,14 @@ canvas.addEventListener('pointermove', (e) => {
 })
 const pressed = (...names: string[]) => +names.some((name) => held.has(name))
 
+const world = valley({
+  trees: number('trees'),
+  grass: number('grass'),
+  houses: number('houses'),
+  walkers: number('walkers'),
+})
 /** Shows the valley. Gives back how to stop. */
 async function open() {
-  const world = valley({
-    trees: number('trees'),
-    grass: number('grass'),
-    houses: number('houses'),
-    walkers: number('walkers'),
-  })
   const shown = await stage(canvas, world, { plain: asked.has('plain') })
   const fit = () => shown.size(innerWidth, innerHeight, Math.min(devicePixelRatio, 2))
   fit()
@@ -47,15 +47,14 @@ async function open() {
   Object.assign(window, { world, shown })
   return () => {
     removeEventListener('resize', fit)
-    shown.renderer.setAnimationLoop(null)
-    shown.renderer.dispose()
+    shown.end()
   }
 }
 
 let opened = performance.now()
 let stop = open()
-// A lost card takes everything with it. The valley is built anew where the visitor
-// stands, unless the last one was lost right away.
+// A lost card takes everything with it. It opens again where the visitor stands,
+// unless the last one was lost right away.
 canvas.addEventListener('webglcontextlost', async () => {
   if (performance.now() - opened < 10_000) return console.error('The card was lost twice in a row')
   opened = performance.now()

@@ -35,6 +35,7 @@ function frame() {
 | `send(bytes)`                         | Sends a part. Tells whether there is more                                                                                                                                                                                                                                                                                                                                               |
 | `refine(cut)`                         | Cuts shapes and hands them to the store. Give it `cutters().cut`, or `cutShape` to do it on the spot                                                                                                                                                                                                                                                                                    |
 | `add(root)`                           | Joins something new. Put it in the scene and update its matrices first; then `send` until it is done and call `show()`                                                                                                                                                                                                                                                                  |
+| `remove(root)`, `end()`               | Gives what is below an object, or the whole scene, back to three.js and frees its room                                                                                                                                                                                                                                                                                                  |
 | `prepare`, `done`                     | Before and after each `render`                                                                                                                                                                                                                                                                                                                                                          |
 | `recast()`                            | Whether shadows should be drawn again because finer pieces have come                                                                                                                                                                                                                                                                                                                    |
 | `store()`                             | What is on the card: `used`, `sent`, `waits()`, `full()`                                                                                                                                                                                                                                                                                                                                |
@@ -50,24 +51,22 @@ function frame() {
 | A mesh with an attribute named in `changesAlways`                     | By three.js as usual                                                                                          |
 | Glass, cut-out pictures, skinned and morphing shapes, other materials | By three.js as usual                                                                                          |
 
-An object that shows no triangle because it, or anything above it, is hidden costs nothing. Taking a joined object out of the scene does not stop it from being drawn yet: hide it with `visible = false`. Its shape stays in memory.
+An object that shows no triangle because it, or anything above it, is hidden costs nothing. To take one out for good, call `joined.remove(object)`: its meshes are three.js's again, and its room is free. Taking it out of the scene alone does not stop it from being drawn.
 
 Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out.
 
 ## When things go wrong
 
-| Case                                         | What happens                                                                                                               |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Too little room on the card                  | Everything in view becomes coarser together, over a few seconds, and then rests. Nothing goes missing                      |
-| The simplest pieces of all shapes do not fit | `refine` fails with "No room on the card for the simplest shapes"                                                          |
-| The card is lost                             | The canvas gets `webglcontextlost`. Drawing does nothing from then on. Build the scene anew and open it on the same canvas |
-| No WebGPU                                    | `openWebGPU` fails                                                                                                         |
+| Case                                         | What happens                                                                                                                                                                                  |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Too little room on the card                  | Everything in view becomes coarser together, over a few seconds, and then rests. Nothing goes missing                                                                                         |
+| The simplest pieces of all shapes do not fit | `refine` fails with "No room on the card for the simplest shapes"                                                                                                                             |
+| The card is lost                             | The canvas gets `webglcontextlost`, and drawing does nothing from then on. Call `joined.end()`, which gives the scene back, and open it again on the same canvas. For both `more` must be set |
+| No WebGPU                                    | `openWebGPU` fails                                                                                                                                                                            |
 
 ## Cannot do yet
 
-- Take a joined shape out and give back its room.
 - Draw moving things or things from `add` in pieces.
-- Open again after a lost card with the same scene objects.
 
 A few marks have to be set before joining: `movesAlone(object)`, `hasVersions(mesh, versions)` for a mesh that changes its shape with distance, `whenLooking(mesh, tell)` to hear which camera looks, `trimsOnly(hook)` for a hook that only leaves out what cannot be seen, and `runsOn(name)` for an instanced attribute that counts on with the corners.
 

@@ -35,6 +35,7 @@ type Inner = Shape & {
   number: number
   // How many of the finer steps that are there stand on each one.
   above: Uint32Array
+  gone?: boolean
 }
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
@@ -150,6 +151,7 @@ export function storeOf(
     sent: 0,
     add,
     ask,
+    remove,
     use,
     leave,
     load,
@@ -348,10 +350,34 @@ export function storeOf(
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape
   }
+  /** Give back all that a shape has. It must not be drawn any more. */
+  function remove(shape: Shape) {
+    const mine = shape as Inner
+    if (mine.gone) return
+    mine.gone = true
+    asked = asked.filter((one) => one.shape !== mine)
+    came = came.filter((one) => one.shape !== mine)
+    for (let s = 0; s < mine.state.length; s++) {
+      idle.delete(nameOf(mine, s))
+      early.delete(nameOf(mine, s))
+      if (mine.users[s]) needed -= mine.bytes[s]
+      mine.users[s] = 0
+      mine.state[s] = mine.here[s] = 0
+      store.reader?.turned(mine, s)
+    }
+    for (let i = 0; i < mine.place.length; i++) {
+      if (mine.place[i] < 0) continue
+      if (mine.taker[i] < 0) needed -= 16 * room.size(texelsOf(mine, i))
+      give(mine, i)
+    }
+    // There is room again for what had to wait.
+    starved = false
+    store.version++
+  }
   /** Ask for what a step replaces. `by` says how much it is missed. */
   function ask(shape: Shape, step: number, by: number) {
-    const { state } = shape as Inner
-    if (state[step]) return
+    const { state, gone } = shape as Inner
+    if (gone || state[step]) return
     // Nothing can go before the card tells anew what it uses. Asking until then is in vain.
     if (starved && store.reader) {
       if (store.reader.heard() === fullAt) return

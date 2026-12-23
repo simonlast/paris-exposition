@@ -11,6 +11,8 @@ type Thing = {
   chain: T.Object3D[]
   box: T.Box3
   tell?: (camera: T.Camera) => void
+  /** Taken out for good. */
+  gone?: boolean
 }
 export type Roll = {
   /** One bit for each thing. */
@@ -54,8 +56,8 @@ export function roster() {
   let lot = 0
 
   const shows = (n: number, mask: number) => {
-    const { mesh, chain } = things[n]
-    return (mesh.layers.mask & mask) !== 0 && chain.every((o) => o.visible)
+    const { mesh, chain, gone } = things[n]
+    return !gone && (mesh.layers.mask & mask) !== 0 && chain.every((o) => o.visible)
   }
   // Bring one thing up to date.
   function set({ bits, many }: Roll, n: number, on: boolean) {
@@ -104,9 +106,14 @@ export function roster() {
       rolls.clear()
       return first
     },
+    /** Some are gone. */
+    update() {
+      things.forEach(({ gone }, n) => gone && changed.add(n))
+    },
     /** Those that show to a camera with these layers. Whoever watches hears of the camera. */
     showing({ mask }: T.Layers, camera?: T.Camera): Roll {
-      if (camera) for (const { mesh, tell } of watched) if (mesh.layers.mask & mask) tell!(camera)
+      if (camera)
+        for (const { mesh, tell, gone } of watched) if (!gone && mesh.layers.mask & mask) tell!(camera)
       if (changed.size) {
         for (const [mask, roll] of rolls) for (const n of changed) set(roll, n, shows(n, mask))
         changed.clear()

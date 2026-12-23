@@ -9,8 +9,8 @@ const wide = 480,
   high = 300
 const wait = () => new Promise((next) => setTimeout(next))
 
-async function open(plain, size = {}, canvas = document.createElement('canvas')) {
-  const world = valley({ trees: 30, grass: 800, houses: 3, walkers: 60, ...size })
+async function open(plain, size = {}, canvas = document.createElement('canvas'), again) {
+  const world = again ?? valley({ trees: 30, grass: 800, houses: 3, walkers: 60, ...size })
   const shown = await stage(canvas, world, { plain, show: false, cut: (job) => cutShape(job) })
   shown.size(wide, high)
   const { joined, renderer } = shown
@@ -147,8 +147,9 @@ export const cases = {
       it.draw()
       await it.turn()
     }
-    // Then it opens again on the same canvas. The scene is built anew.
-    const next = await open(plain, {}, canvas)
+    // Then it opens again on the same canvas, with the same scene.
+    it.end()
+    const next = await open(plain, {}, canvas, it.world)
     await next.ready
     told['after it'] = { heard, ...(await next.rest()) }
     return { 'after it': await next.picture() }
@@ -174,7 +175,7 @@ export const cases = {
     const it = await open(plain)
     await it.ready
     await it.rest()
-    const { finishes, scene } = it.world
+    const { finishes } = it.world
     const box = new T.BoxGeometry(0.8, 0.8, 0.8, 4, 4, 4)
     const here = []
     for (let k = 0; k < 60; k++) {
@@ -182,7 +183,7 @@ export const cases = {
       const mesh = new T.Mesh(box, k % 2 ? finishes.tile : finishes.stone)
       mesh.castShadow = mesh.receiveShadow = true
       one.add(mesh)
-      movesAlone(mesh)
+      movesAlone(one)
       await it.add(one)
       here.push(one)
       here.forEach((o, i) => {
@@ -191,13 +192,13 @@ export const cases = {
         o.rotation.y = 0.1 * k
         o.updateMatrixWorld()
       })
-      if (k % 3 === 2) scene.remove(here.shift())
+      if (k % 3 === 2) it.remove(here.shift())
       it.renderer.shadowMap.needsUpdate = true
       it.draw()
       await it.turn()
     }
     const mid = await it.picture()
-    for (const one of here.splice(0)) scene.remove(one)
+    for (const one of here.splice(0)) it.remove(one)
     it.renderer.shadowMap.needsUpdate = true
     told['all gone'] = await it.rest()
     return { 'forty of them': mid, 'all gone': await it.picture() }

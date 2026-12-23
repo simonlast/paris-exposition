@@ -69,6 +69,10 @@ type Item = {
   // Of a mesh that moves with what it hangs from.
   carried?: { row: number; world: T.Matrix4; cuts: T.Box3[] }
   tell?: (camera: T.Camera) => void
+  // Taken out again.
+  gone?: boolean
+  // What the store has of it.
+  held?: Shape
   // The shape in the joined lists, and whether it may be cut in pieces.
   whole: Place
   fixed: boolean
@@ -1055,11 +1059,15 @@ function forget(scene: T.Scene, shapes: Iterable<T.BufferGeometry>) {
         a.array = new (a.array.constructor as Uint8ArrayConstructor)(0)
 }
 
-// Take a mesh out of the scene. What hangs from it stays.
+// Take a mesh out of the scene. What hangs from it stays, on a stand of its own.
+let turns = 0
+const retired = new WeakMap<T.Mesh, { turn: number; parent: T.Object3D; stand?: T.Object3D }>()
 function retire(mesh: T.Mesh) {
   const { parent } = mesh
-  if (mesh.children.length && parent) {
-    const stand = new T.Object3D()
+  if (!parent) return
+  let stand: T.Object3D | undefined
+  if (mesh.children.length) {
+    stand = new T.Object3D()
     stand.matrixAutoUpdate = false
     stand.matrix.copy(mesh.matrix)
     parent.add(stand)
@@ -1067,6 +1075,16 @@ function retire(mesh: T.Mesh) {
     stand.updateMatrixWorld(true)
   }
   mesh.removeFromParent()
+  retired.set(mesh, { turn: turns++, parent, stand })
+}
+function restore(mesh: T.Mesh) {
+  const was = retired.get(mesh)
+  if (!was) return
+  retired.delete(mesh)
+  was.parent.add(mesh)
+  if (!was.stand) return
+  if (was.stand.children.length) mesh.add(...was.stand.children)
+  was.stand.removeFromParent()
 }
 
 const joins = new WeakMap<T.Scene, ReturnType<typeof joinParts>>()
@@ -1257,12 +1275,33 @@ export function joinParts(
   const built = new Set<T.BufferGeometry>()
   // How much of the table is taken.
   let slots = 0
+  // What was given back of it.
+  const gaps: { at: number; count: number }[] = []
+  function giveBack(at: number, count: number) {
+    const before = gaps.find((g) => g.at + g.count === at),
+      after = gaps.find((g) => g.at === at + count)
+    if (before) before.count += count
+    if (before && after) before.count += after.count
+    else if (after) Object.assign(after, { at, count: after.count + count })
+    else if (!before) gaps.push({ at, count })
+    if (before && after) gaps.splice(gaps.indexOf(after), 1)
+  }
+  // The groups that came together, and their part of the table.
+  const parts: { at: number; count: number; left: Set<Group> }[] = []
   // Whether the card has the table. Parts of it can only follow the whole.
   let sent = false
   // Take room in the table, in a larger one if this is full.
-  function reserve(count: number) {
+  function reserve(size: number) {
+    const count = Math.ceil(size / 4) * 4
+    const gap = gaps.find((g) => g.count >= count)
+    if (gap) {
+      gap.at += count
+      gap.count -= count
+      if (!gap.count) gaps.splice(gaps.indexOf(gap), 1)
+      return gap.at - count
+    }
     const at = slots
-    slots += Math.ceil(count / 4) * 4
+    slots += count
     const old = table.value as T.DataTexture | null
     const line = width * 4
     if (old && slots <= old.image.data!.length) return at
@@ -1422,7 +1461,6 @@ export function joinParts(
 
   // Join what is under one object and not joined yet.
   function take(root: T.Object3D) {
-    const origin = slots
     const added: Group[] = []
     const sets = new Map<string, Part[]>()
     const add = (part: Part) => {
@@ -1582,7 +1620,7 @@ export function joinParts(
         : depthFor(copied, sheet?.layout)
       const group: Group = {
         mesh,
-        first: origin + firstPiece,
+        first: firstPiece,
         sheet,
         shapes,
         culls: material.side === T.FrontSide,
@@ -1601,13 +1639,16 @@ export function joinParts(
     if (added.length) {
       // The pieces come first, then the copies.
       const head = Math.ceil(pieces.length / 4) * 4
-      reserve(head + rows.length)
+      const count = head + rows.length
+      const origin = reserve(count)
+      parts.push({ at: origin, count: Math.ceil(count / 4) * 4, left: new Set(added) })
+      for (const group of added) group.first += origin
       const texture = table.value as T.DataTexture
       const data = texture.image.data as Float32Array
       const first = origin + head
       pieces.forEach(({ base, wide }, i) => (data[origin + i] = (wide ? -1 : 1) * (first / 4 + base)))
       data.set(rows, first)
-      renew(texture, origin, head + rows.length)
+      renew(texture, origin, count)
       for (const { items } of added)
         for (const { refill, carried } of items) {
           if (refill) refill.row += first
@@ -1903,7 +1944,7 @@ export function joinParts(
       if (outside(list, 6 * n)) continue
       const { mesh, chain, box, from, to: end, versions, share } = item
       if (!mesh.visible || !mesh.layers.test(eye.layers)) continue
-      if (!chain.every((o) => o.visible) || hidden?.(box, mesh)) continue
+      if (item.gone || !chain.every((o) => o.visible) || hidden?.(box, mesh)) continue
       if (item.steps) {
         const { steps } = item
         const from: View = {
@@ -1992,7 +2033,7 @@ export function joinParts(
     return place && { place, closed: culls, mirrored: mesh.scale.x < 0 }
   }
   function exchange(group: Group, laid: Map<Place, Shape>) {
-    const mine = group.items.filter(({ whole }) => laid.has(whole))
+    const mine = group.items.filter(({ whole, gone }) => !gone && laid.has(whole))
     if (!mine.length) return
     const data = (table.value as T.DataTexture).image.data as Float32Array
     const items = mine.map((item): Item => {
@@ -2014,7 +2055,7 @@ export function joinParts(
           steps.push(placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005)))
         }
       }
-      return { ...item, from: 0, to: 0, versions: undefined, steps }
+      return { ...item, from: 0, to: 0, versions: undefined, steps, held: shape }
     })
     const mesh = group.mesh.clone()
     // Three draws nothing of it. The lists do.
@@ -2039,6 +2080,7 @@ export function joinParts(
       ...listsOf([], [], []),
     }
     hook(made)
+    for (const { left } of parts) if (left.has(group)) left.add(made)
     if (chooser) {
       const first = all.add(items)
       cards.push(made)
@@ -2060,6 +2102,53 @@ export function joinParts(
     }
     shown.add(made)
     scene.add(mesh)
+  }
+  // Nothing of a group is left. What it had on the card can go, unless others use it.
+  function dissolve(group: Group) {
+    shown.delete(group)
+    group.mesh.removeFromParent()
+    if (groups.includes(group)) groups.splice(groups.indexOf(group), 1)
+    for (const { lists } of group.views?.values() ?? []) lists.end()
+    for (const part of [...parts]) {
+      part.left.delete(group)
+      if (part.left.size) continue
+      parts.splice(parts.indexOf(part), 1)
+      giveBack(part.at, part.count)
+    }
+    const others = [...groups, ...shown]
+    const { sheet, mesh } = group
+    if (sheet?.texture && !others.some((other) => other.sheet?.texture === sheet.texture)) {
+      gl.deleteTexture(sheet.texture.sourceTexture as WebGLTexture)
+      sheet.texture = undefined
+    }
+    const used = new Set(
+      others.flatMap(({ mesh: { geometry: g } }) => [g.index, ...Object.values(g.attributes)]),
+    )
+    const { index, attributes } = mesh.geometry
+    for (const list of new Set([index, ...Object.values(attributes)]))
+      if (list instanceof T.GLBufferAttribute && !used.has(list as never)) gl.deleteBuffer(list.buffer)
+    mesh.geometry.dispose()
+  }
+  function remove(root: T.Object3D) {
+    const every = new Set([...groups, ...shown])
+    const out = new Set<T.Mesh>()
+    for (const { items } of every)
+      for (const item of items)
+        if (root === scene || item.chain.includes(root)) {
+          item.gone = true
+          out.add(item.mesh)
+        }
+    if (!out.size) return
+    all.update()
+    const held = new Set<Shape>(),
+      gone = new Set<Shape>()
+    for (const { items } of every)
+      for (const item of items) if (item.held) (item.gone ? gone : held).add(item.held)
+    for (const shape of gone) if (!held.has(shape)) store!.remove(shape)
+    for (const group of every) if (group.items.every((item) => item.gone)) dissolve(group)
+    // The last first, since some hung from a stand that came with an earlier one.
+    const turn = (mesh: T.Mesh) => retired.get(mesh)?.turn ?? -1
+    for (const mesh of [...out].sort((a, b) => turn(b) - turn(a))) restore(mesh)
   }
   // When the sun's view was last drawn again, and how often in a row.
   let recastAt = 0,
@@ -2088,6 +2177,18 @@ export function joinParts(
     add(root: T.Object3D) {
       const { groups, send, show } = take(root)
       return { groups, send, show }
+    },
+    /**
+     * Take out what was joined below an object, or all of it for the scene itself, and give
+     * its meshes back to three.js. Works as long as shapes are kept (`more`).
+     */
+    remove,
+    /** Give the whole scene back, so that it can be joined again, on another card if need be. */
+    end() {
+      remove(scene)
+      player.removeFromParent()
+      table.value?.dispose()
+      if (joins.get(scene) === joined) joins.delete(scene)
     },
     // Let go of the shapes as they were built, once nothing more is to come.
     forget() {
@@ -2176,7 +2277,13 @@ export function joinParts(
             found.set(place, await store!.add(head, source ?? ((from, to) => body.subarray(from, to))))
           }
           const sheet = some[0].sheet!
-          const then = () => some.forEach((group) => exchange(group, found))
+          const then = () => {
+            some.forEach((group) => exchange(group, found))
+            // Some may have been taken out in the meantime.
+            const wanted = new Set(some.flatMap(({ items }) => items.map(({ held }) => held)))
+            for (const group of shown) for (const { held } of group.items) wanted.add(held)
+            for (const shape of found.values()) if (!wanted.has(shape)) store!.remove(shape)
+          }
           if (!together) {
             if (found.size) then()
             sheet.data = new Uint32Array(0)
@@ -2206,6 +2313,8 @@ export function joinParts(
       for (const { whole } of groups.flatMap(({ items }) => items)) whole.source = undefined
       if (!more) joined.forget()
     },
+    /** How much of the table of places is taken, in numbers. */
+    table: () => slots - gaps.reduce((sum, { count }) => sum + count, 0),
     /** What the shapes in pieces take on the card. */
     store: () => store,
     /** What the card chose a moment ago, if it does. */

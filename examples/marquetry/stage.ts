@@ -65,6 +65,17 @@ export async function stage(
       while (place.send(48e6)) await new Promise((next) => setTimeout(next))
       place.show()
     },
+    /** Takes something out again. */
+    remove(root: T.Object3D) {
+      joined?.remove(root)
+      scene.remove(root)
+    },
+    /** Gives the scene back as it was, for another stage. */
+    end() {
+      renderer.setAnimationLoop(null)
+      joined?.end()
+      renderer.dispose()
+    },
     /** The picture, the lowest row first. */
     async read() {
       if (over) return (await over.read()).rows
