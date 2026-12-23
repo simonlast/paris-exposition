@@ -1,0 +1,393 @@
+import * as T from 'three'
+import { closeGround } from '../ground.ts'
+import { closeCity } from '../kit.ts'
+import { renderStatic } from './staticBatches.ts'
+import { viewTarget } from './viewTarget.ts'
+
+// What still water mirrors. Everything round a pool is drawn once, from a point just
+// above the water, into a picture that also holds how far away each thing is. Every
+// pixel of the pool then follows its own mirrored ray through that picture until it
+// meets something. So a pool mirrors its real trees, walls and sky at the right place
+// from wherever you stand, and nothing is drawn twice while you walk.
+
+// Pools held at once, the nearest first.
+const slots = 2
+const wide = 4096,
+  high = 1024,
+  // Each pool has a second picture without what stands at its rim. A ray that passes
+  // behind an urn goes on in that one, and finds the front that the urn hides.
+  rest = 512,
+  tall = high + rest
+// The picture runs from a little below the horizon to straight up. Its rows lie closest
+// just over the horizon, where a pool looks from most places.
+const lowest = -0.35,
+  bend = 1.5
+// Metres above the water from which the pictures are taken.
+const lift = 0.3
+const near = 0.04,
+  far = 3000,
+  side = 1536
+// Views that make up the two pictures: round and up, then round again.
+const sides = 9
+// Metres from which a pool is made ready, and at which it lets go of its place.
+const call = 38
+
+export type Water = { box: T.Box3; spot: T.Vector3; area: number }
+const waters: Water[] = []
+const a = new T.Vector3(),
+  b = new T.Vector3(),
+  c = new T.Vector3()
+
+// Tell of a piece of still water, in world space. It is drawn by a material that asks
+// `poolAround` below.
+export function addWater(shape: T.BufferGeometry, place: T.Matrix4) {
+  const p = shape.attributes.position,
+    { index } = shape
+  const at = (v: T.Vector3, k: number) =>
+    v.fromBufferAttribute(p, index ? index.getX(k) : k).applyMatrix4(place)
+  const box = new T.Box3(),
+    spots: { at: T.Vector3; area: number }[] = []
+  let area = 0
+  for (let k = 0; k < (index ?? p).count; k += 3) {
+    at(a, k)
+    at(b, k + 1)
+    at(c, k + 2)
+    for (const v of [a, b, c]) box.expandByPoint(v)
+    const size = Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) / 2
+    area += size
+    // Points spread over the sheet, to choose the one to look round from.
+    for (const [u, v] of [
+      [1 / 3, 1 / 3],
+      [0.15, 0.15],
+      [0.7, 0.15],
+      [0.15, 0.7],
+    ])
+      spots.push({
+        at: a
+          .clone()
+          .multiplyScalar(1 - u - v)
+          .addScaledVector(b, u)
+          .addScaledVector(c, v),
+        area: size,
+      })
+  }
+  if (!area) return
+  // A quarter of the way out from the middle, because a fountain often stands there.
+  const aim = box.getCenter(new T.Vector3())
+  aim.x += (box.max.x - box.min.x) * 0.17
+  aim.z += (box.max.z - box.min.z) * 0.17
+  const off = ({ at, area }: (typeof spots)[0]) => at.distanceTo(aim) - 0.2 * Math.sqrt(area)
+  const { at: spot } = spots.reduce((best, s) => (off(s) < off(best) ? s : best))
+  waters.push({ box, spot, area })
+}
+
+// Sheets that touch, or stand over each other in one fountain, share a picture.
+function pools() {
+  const found: Water[] = []
+  for (const w of [...waters].sort((p, q) => q.area - p.area)) {
+    const grown = w.box.clone().expandByVector(new T.Vector3(1, 1.4, 1))
+    const pool = found.find((f) => {
+      const both = f.box.clone().union(w.box).getSize(a)
+      return f.box.intersectsBox(grown) && Math.max(both.x, both.z) < 22
+    })
+    if (pool) pool.box.union(w.box)
+    else found.push({ box: w.box.clone(), spot: w.spot.clone(), area: w.area })
+  }
+  return found
+}
+
+const empty = () => Array.from({ length: slots }, () => new T.Vector4())
+export const aroundUniforms = {
+  around: { value: null as T.Texture | null },
+  // Where each picture was taken from, and how far it has faded in.
+  aroundFrom: { value: empty() },
+  // The middle and half size of the pool that it serves.
+  aroundOver: { value: empty() },
+  aroundLevel: { value: Array.from({ length: slots }, () => new T.Vector2(1e4, -1e4)) },
+}
+
+const f = (x: number) => x.toFixed(5)
+// Between a direction and its place in the picture, both ways.
+const chart = `
+  vec2 aroundPlace(vec3 d){
+    float rise=(asin(clamp(d.y,-1.,1.))-(${f(lowest)}))/${f(Math.PI / 2 - lowest)};
+    return vec2(atan(d.x,-d.z)*${f(1 / (2 * Math.PI))}+.5,pow(clamp(rise,0.,1.),${f(1 / bend)}));
+  }`
+
+// `poolAround(at, ray, seen)` gives in `seen` the light that comes back along the ray, and
+// returns how far that picture has faded in: 0 where there is none. `at` lies on the
+// water, `ray` is of length 1 and points up.
+export const aroundGLSL = `
+  uniform sampler2D around;uniform vec4 aroundFrom[${slots}];uniform vec4 aroundOver[${slots}];uniform vec2 aroundLevel[${slots}];
+  ${chart}
+  // The layer is 0 for the whole picture and 1 for the one without the rim.
+  float aroundFar(vec3 d,int slot,int layer){
+    int rows=layer==0?${high}:${rest};
+    ivec2 k=ivec2(aroundPlace(d)*vec2(${wide}.,float(rows)));
+    return texelFetch(around,ivec2(k.x%${wide},clamp(k.y,0,rows-1)+slot*${tall}+layer*${high}),0).a;
+  }
+  vec3 aroundLight(vec3 d,int slot,int layer){
+    float rows=layer==0?${high}.:${rest}.;
+    vec2 p=aroundPlace(d);
+    p.y=(clamp(p.y*rows,.5,rows-.5)+float(slot*${tall}+layer*${high}))/${slots * tall}.;
+    return textureLod(around,p,0.).rgb;
+  }
+  // Whether a point is still in front of everything. The water itself and its leaves lie
+  // in the picture too, but no ray meets them.
+  bool aroundClear(vec3 q,float l,float s,float least){
+    return l<s||q.y*s/l<least||q.y/l<${f(Math.sin(lowest + 0.01))};
+  }
+  float poolAround(vec3 at,vec3 ray,out vec3 seen){
+    seen=vec3(0.);
+    int slot=-1;
+    for(int i=0;i<${slots};i++){
+      vec2 off=abs(at.xz-aroundOver[i].xy)-aroundOver[i].zw;
+      if(slot<0&&aroundFrom[i].w>0.&&max(off.x,off.y)<.3&&at.y>aroundLevel[i].x&&at.y<aroundLevel[i].y) slot=i;
+    }
+    if(slot<0) return 0.;
+    vec3 from=at-aroundFrom[slot].xyz;
+    // Some basins are drawn as a window at the rim, with the water lower down.
+    float floorAt=max(from.y,${f(-lift)})+.03;
+    float before=0.,t=.05; vec3 look=ray; int layer=0;
+    for(int i=0;i<30;i++){
+      vec3 q=from+ray*t; float l=length(q),s=aroundFar(q/l,slot,layer);
+      if(!aroundClear(q,l,s,floorAt)){
+        float lo=before,hi=t;
+        for(int k=0;k<7;k++){
+          float m=.5*(lo+hi); q=from+ray*m; l=length(q); s=aroundFar(q/l,slot,layer);
+          if(aroundClear(q,l,s,floorAt)) lo=m; else hi=m;
+        }
+        q=from+ray*hi; l=length(q); s=aroundFar(q/l,slot,layer);
+        // Passing behind something is not meeting it.
+        if(l-s<.02+.012*l||layer==1){ look=q/l; break; }
+        layer=1; t=hi; continue;
+      }
+      before=t; t*=1.3;
+    }
+    seen=aroundLight(look,slot,layer);
+    return aroundFrom[slot].w;
+  }`
+
+// Copies one side into the round picture, with distances.
+const sheet = new T.Mesh(
+  new T.PlaneGeometry(2, 2),
+  new T.ShaderMaterial({
+    name: 'round picture',
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      picture: { value: null },
+      depth: { value: null },
+      clip: { value: new T.Matrix4() },
+      ahead: { value: new T.Vector3() },
+      top: { value: 0 },
+      start: { value: near },
+      outer: { value: 0 },
+    },
+    vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: `uniform sampler2D picture,depth;uniform mat4 clip;uniform vec3 ahead;uniform float top,start,outer;varying vec2 st;
+    void main(){
+      float turn=(st.x-.5)*${f(2 * Math.PI)},rise=${f(lowest)}+${f(Math.PI / 2 - lowest)}*pow(st.y,${f(bend)});
+      vec3 d=vec3(sin(turn)*cos(rise),sin(rise),-cos(turn)*cos(rise));
+      vec4 q=clip*vec4(d,1.);
+      vec2 p=q.xy/q.w*.5+.5;
+      vec4 c=textureLod(picture,p,0.);
+      float deep=textureLod(depth,p,0.).r;
+      float along=max(1e-4,dot(d,ahead));
+      bool up=d.y>max(abs(d.x),abs(d.z));
+      if(outer>.5&&along>=max(abs(d.x),abs(d.z))-1e-5&&up){ up=false; p.y=min(p.y,.999); deep=1.; }
+      if(up!=(top>.5)||(!up&&along<max(abs(d.x),abs(d.z))-1e-5)) discard;
+      float away=deep>.999999?60000.:start*${f(far)}/(${f(far)}-deep*(${f(far)}-start))/along;
+      gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(400.)),min(away,60000.));
+    }`,
+  }),
+)
+sheet.frustumCulled = false
+
+// All of the fair counts as in view, at the detail that an eye with an open lens needs.
+const everywhere = new T.Frustum()
+{
+  const lens = new T.PerspectiveCamera(55, 1, 0.1, 10)
+  everywhere.setFromProjectionMatrix(lens.projectionMatrix)
+  for (const plane of everywhere.planes) plane.constant = 1e6
+}
+
+export type AroundUpdate = {
+  renderer: T.WebGLRenderer
+  scene: T.Scene
+  eye: T.PerspectiveCamera
+  frustum: T.Frustum
+  /** Changes with the sun. */
+  light: string
+  /** Draw at once whatever this view needs, as for a photograph. */
+  still: boolean
+  /** Other work is still under way. Begin nothing new. */
+  busy: boolean
+  /** Puts out all plants, seen from this point. */
+  plant: (eye: T.Vector3, frustum: T.Frustum) => void
+}
+export function poolPictures(scene: T.Scene) {
+  scene.updateMatrixWorld()
+  scene.traverse((o) => {
+    if (o instanceof T.Mesh && o.name === 'Still water') addWater(o.geometry, o.matrixWorld)
+  })
+  const all = pools()
+  const cameras = Array.from({ length: 5 }, () => {
+    const lens = new T.PerspectiveCamera(90, 1, near, far)
+    lens.rotation.order = 'YXZ'
+    // As fine as the eye sees it. Leaves by the water are mirrored one by one.
+    for (const layer of [1, 2, closeGround, closeCity]) lens.layers.enable(layer)
+    return lens
+  })
+  let store: T.WebGLRenderTarget | undefined, flat: T.WebGLRenderTarget | undefined
+  const held: ({ pool: Water; light: string; sides: number } | undefined)[] =
+    Array(slots).fill(undefined)
+  const seat = new T.Vector3()
+  let frame = 0
+  const distance = (pool: Water, eye: T.Vector3) => pool.box.distanceToPoint(eye)
+
+  function drawSide(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    slot: number,
+    plant: AroundUpdate['plant'],
+  ) {
+    const own = held[slot]!,
+      turn = own.sides++,
+      k = turn % 5,
+      outer = turn > 4
+    seat.copy(own.pool.spot)
+    seat.y += lift
+    const from = aroundUniforms.aroundFrom.value[slot],
+      over = aroundUniforms.aroundOver.value[slot]
+    const { box } = own.pool
+    from.set(seat.x, seat.y, seat.z, 0)
+    over.set(
+      (box.min.x + box.max.x) / 2,
+      (box.min.z + box.max.z) / 2,
+      (box.max.x - box.min.x) / 2,
+      (box.max.z - box.min.z) / 2,
+    )
+    aroundUniforms.aroundLevel.value[slot].set(box.min.y - 0.4, box.max.y + 0.4)
+    plant(seat, everywhere)
+    flat ??= new T.WebGLRenderTarget(side, side, {
+      ...viewTarget,
+      depthTexture: new T.DepthTexture(side, side, T.FloatType),
+      resolveDepthBuffer: true,
+    })
+    store ??= new T.WebGLRenderTarget(wide, tall * slots, {
+      type: T.HalfFloatType,
+      depthBuffer: false,
+      wrapS: T.RepeatWrapping,
+      generateMipmaps: false,
+    })
+    const lens = cameras[k]
+    lens.position.copy(seat)
+    lens.rotation.set(k === 4 ? Math.PI / 2 : 0, k === 4 ? 0 : (-k * Math.PI) / 2, 0)
+    if (lens.coordinateSystem !== renderer.coordinateSystem) {
+      lens.coordinateSystem = renderer.coordinateSystem
+      lens.updateProjectionMatrix()
+    }
+    // Begin beyond whatever stands within three metres of the water.
+    const edge = [seat.z - box.min.z, box.max.x - seat.x, box.max.z - seat.z, seat.x - box.min.x][k]
+    const start = outer ? Math.max(1, edge) + 2.9 : near
+    if (lens.near !== start) {
+      lens.near = start
+      lens.updateProjectionMatrix()
+    }
+    lens.updateMatrixWorld()
+    const clears = renderer.autoClear
+    renderer.setRenderTarget(flat)
+    renderStatic(renderer, scene, lens)
+    const { uniforms } = sheet.material
+    uniforms.picture.value = flat.texture
+    uniforms.depth.value = flat.depthTexture
+    uniforms.top.value = k === 4 ? 1 : 0
+    uniforms.start.value = start
+    // The second picture has no top of its own. Its sides reach up as far as they can.
+    uniforms.outer.value = outer ? 1 : 0
+    lens.getWorldDirection(uniforms.ahead.value)
+    // Directions only, so the eye's own place drops out.
+    uniforms.clip.value
+      .copy(lens.matrixWorldInverse)
+      .setPosition(0, 0, 0)
+      .premultiply(lens.projectionMatrix)
+    store.viewport.set(0, slot * tall + (outer ? high : 0), wide, outer ? rest : high)
+    store.scissor.copy(store.viewport)
+    store.scissorTest = true
+    aroundUniforms.around.value = null
+    renderer.autoClear = false
+    renderer.setRenderTarget(store)
+    renderer.render(sheet, lens)
+    renderer.setRenderTarget(null)
+    renderer.autoClear = clears
+    aroundUniforms.around.value = store.texture
+  }
+
+  return {
+    pools: all,
+    /** Something new stands in the fair. Take every picture again. */
+    renew() {
+      for (const own of held) if (own) own.light = ''
+    },
+    // Returns whether a pool near the eye still waits for its picture.
+    step({ renderer, scene, eye, frustum, light, still, busy, plant }: AroundUpdate) {
+      frame++
+      const from = eye.position
+      const wanted = all
+        .map((pool) => ({ pool, away: distance(pool, from) }))
+        .filter(
+          ({ pool, away }) => away < (still ? 90 : call) && (!still || frustum.intersectsBox(pool.box)),
+        )
+        .sort((p, q) => p.away - q.away)
+        .slice(0, slots)
+      if (busy && !still) return wanted.length > 0
+      let fading = false
+      for (const { pool, away } of wanted) {
+        let slot = held.findIndex((own) => own?.pool === pool)
+        if (slot < 0) {
+          // Take an empty place, or that of the farthest pool nobody wants. A pool gives way
+          // only to one that is clearly nearer, so two never trade places at every step.
+          slot = held.findIndex((own) => !own)
+          if (slot < 0) {
+            const others = held
+              .map((own, i) => ({ i, away: distance(own!.pool, from), pool: own!.pool }))
+              .filter((o) => !wanted.some((w) => w.pool === o.pool))
+              .sort((p, q) => q.away - p.away)
+            if (!others.length || (!still && others[0].away < away + 3)) continue
+            slot = others[0].i
+          }
+          held[slot] = { pool, light, sides: 0 }
+        }
+        const own = held[slot]!
+        if (own.light !== light) {
+          own.light = light
+          own.sides = 0
+        }
+        const shown = aroundUniforms.aroundFrom.value[slot]
+        if (own.sides === sides) {
+          if (shown.w < 1) {
+            shown.w = still ? 1 : Math.min(1, shown.w + 0.05)
+            fading ||= shown.w < 1
+          }
+          continue
+        }
+        if (still) {
+          while (own.sides < sides) drawSide(renderer, scene, slot, plant)
+          shown.w = 1
+        } else {
+          // One side every few frames on the way there, so that nobody waits for it.
+          if (frame % 3 === 0) drawSide(renderer, scene, slot, plant)
+          return true
+        }
+      }
+      // The side view is large. Nobody needs it once every picture is whole.
+      if (flat && held.every((own) => !own || own.sides === sides)) {
+        flat.depthTexture?.dispose()
+        flat.dispose()
+        flat = undefined
+      }
+      return fading
+    },
+  }
+}

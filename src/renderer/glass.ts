@@ -32,7 +32,7 @@ const stepped = 0.6
 // Pixels across, below which a window is a glint of plain daylight.
 const least = 5
 // Twice the most that a pane leans, in radians. See `tilt` in the shader.
-const astray = 0.0092
+const astray = 0.0135
 const samples = { ...viewTarget, resolveDepthBuffer: false }
 
 const vertexShader = `attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
@@ -63,6 +63,11 @@ const bend = `
   vec2 tilt=(own.xy-.5)*.006;
   tilt+=vec2(sin(s.x*1.9+own.z*17.+.8*sin(s.y*1.3+own.w*6.)),sin(s.y*2.3+own.w*23.+.7*sin(s.x*1.7)))*.0011;
   tilt+=vec2(sin(s.x*9.7+s.y*2.1+own.x*31.),.6*sin(s.y*7.9-s.x*1.4+own.y*29.))*.00042;
+  // Polishing by hand leaves shallow hollows, a palm to a forearm wide. No two are alike,
+  // and a lamp post seen in them has soft kinks.
+  vec2 hollow=s*vec2(2.7,1.9)+own.zw*13.;
+  tilt+=vec2(cos(hollow.x*2.+3.1*sin(hollow.y*1.3))+.6*cos(hollow.x*4.7-2.3*sin(hollow.y*2.9)),
+             .7*cos(hollow.y*2.6+2.7*sin(hollow.x*1.1)))*.0006;
   vec3 sight=normalize(at-cameraPosition);
   vec3 ray=reflect(sight,normalize(n-side*tilt.x-rise*tilt.y));`
 const pane = `
@@ -74,8 +79,15 @@ const pane = `
   vec2 near=min(st,1.-st);
   float film=texture2D(surface,s*.63).r;
   float dust=(.004+.03*film*film)*(1.+1.2*exp(-max(0.,min(near.x,near.y))*28.));
-  float cover=sheet+dust*(1.-sheet);
-  gl_FragColor=vec4((mirrored*vec3(.95,.99,1.)*sheet+daylight*.5*dust)/cover,cover);
+  // The cloth never gets into the corners, least of all the lower ones.
+  float corner=length(max(vec2(0.),near)/vec2(.11,.09));
+  dust+=(.035+.09*film)*exp(-corner*corner*1.6)*(st.y<.5?1.:.45);
+  // Plate glass of the time holds iron. What shows through it is a little darker and
+  // greener, and the last finger's breadth at the rim is clearly green.
+  float iron=(.022+.05*exp(-max(0.,min(near.x,near.y))*160.))*(1.-coat);
+  vec3 light=mirrored*vec3(.95,.99,1.)*sheet+daylight*(.5*dust+iron*vec3(.02,.075,.05));
+  float cover=1.-(1.-sheet)*(1.-dust)*(1.-iron);
+  gl_FragColor=vec4(light/cover,cover);
   #include <colorspace_fragment>`
 const fragmentShader = `${varyings}uniform sampler2D reflection;uniform mat4 project;uniform vec4 plane;uniform vec4 part;
 void main(){${bend}
