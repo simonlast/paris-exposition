@@ -215,6 +215,9 @@ const boxes = grid.rooms.map((r) => {
     bool inside=true;${enclosed((r as { inside?: Inside }).inside, box)}
     vec3 m=n;
     m.xz=turn*m.xz;${skins[r.name] ? '\n    float deep,faces;' + skin(r.name, r.size) : ''}
+    // In every room: a face that looks out of the box from a hand's breadth inside is the outside of a wall.
+    vec3 ahead=d+m*.2;
+    inside=inside&&abs(ahead.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(ahead.z)<${(r.size[2] / 2 + more).toFixed(4)}&&ahead.y<${(r.size[1] + more).toFixed(4)};
     if(inside&&${within(r.name)}${box}){
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
