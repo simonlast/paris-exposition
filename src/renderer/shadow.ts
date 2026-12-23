@@ -469,7 +469,14 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     light.updateMatrixWorld()
     light.target.updateMatrixWorld()
   }
-  return { uniforms, render, renew, step, map, squares: () => tiles.map(square) }
+  return {
+    uniforms,
+    render,
+    renew,
+    step,
+    map,
+    squares: () => tiles.map((tile) => ({ ...square(tile), done: tile.done > 0 })),
+  }
 }
 // The filter spans about 0.2 m, close to the penumbra of a lamp or cornice at
 // this distance. siteTexel converts metres to map units.

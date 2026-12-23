@@ -23,6 +23,7 @@ async function keep(i, data) {
   files[i] = `${String(i).padStart(2, '0')}-${digest(packed).slice(0, 12)}.bin`
   writeFileSync(join(folder, 'shade', files[i]), packed)
   bytes += packed.length
+  say(`square ${i}, ${(packed.length / 1e6).toFixed(2)} MB`)
 }
 const server = await createServer({
   root,

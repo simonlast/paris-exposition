@@ -721,13 +721,19 @@ export async function world(
   /** Makes the large shadow map whole and hands it over, a square after the other. */
   async function shade(keep: (i: number, depths: Uint16Array) => Promise<unknown>) {
     const turn = () => Promise.all([over?.idle(), new Promise((done) => setTimeout(done))])
-    while (stepSite(renderer, scene, undefined, joined?.partOf, true)) {
-      joined?.store()?.load(Infinity)
+    const read = depthReader(renderer, site.squares()[0].size)
+    const kept = new Set<number>()
+    for (let more = true; more;) {
+      more = stepSite(renderer, scene, undefined, joined?.partOf, true)
+      // Each load waits in the memory of the browser until the card has taken it.
+      joined?.store()?.load(64e6)
       await turn()
+      for (const [i, square] of site.squares().entries())
+        if (square.done && !kept.has(i)) {
+          kept.add(i)
+          await keep(i, await read(site.map, square))
+        }
     }
-    const squares = site.squares()
-    const read = depthReader(renderer, squares[0].size)
-    for (const [i, square] of squares.entries()) await keep(i, await read(site.map, square))
   }
   return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shade })
 }
