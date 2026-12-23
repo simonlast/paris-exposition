@@ -1,7 +1,7 @@
 import { thicket } from '../bedding.ts'
 import { climber, hedge, shorn } from '../gardens.ts'
 import { group } from '../kit.ts'
-import { Form } from './form.ts'
+import { Form, letters, type XYZ } from './form.ts'
 import { clos, ringuet } from './northPlan.ts'
 
 // Le Clos-Normand and the café of E. Ringuet et Cie. Ringuet stands behind Sweden in
@@ -150,9 +150,9 @@ export function ringuetPavilion() {
   const { hall, loggia } = ringuet
   const { x0, x1, half, top } = hall
   const cornice = top - 0.62
-  // The hall. A45691 shows the south wall east of its door, and the east wall over
-  // the veranda. The rest of the walls carry the same window on.
-  const wall = (a: P, b: P, bells: boolean, holes: number[][][] = []) =>
+  // The hall. A45691 and A73813X show the south wall and the east wall over the
+  // veranda. The north wall repeats the south.
+  const wall = (a: P, b: P, bells: boolean, named: boolean, holes: number[][][] = []) =>
     along(f, a, b, (long) => {
       const mid = long / 2
       f.use('limewash', cream)
@@ -167,7 +167,9 @@ export function ringuetPavilion() {
       // A light trellis runs along the parapet.
       const n = Math.round(long / 0.24),
         w = long / n
-      for (let i = 0; i < n; i++)
+      const board = named ? 2.15 : 0
+      for (let i = 0; i < n; i++) {
+        if (Math.abs((i + 0.5) * w - mid) < board) continue
         for (const s of sides)
           f.bar(
             [(i + 0.5 - s / 2) * w, cornice + 0.24, 0.012],
@@ -175,22 +177,54 @@ export function ringuetPavilion() {
             0.022,
             0.02,
           )
+      }
+      if (named) {
+        // The firm's name between two posts, on the south and east. A73813X shows both
+        // in the winter after the fair. A line of small letters under it is unreadable.
+        f.use('limewash', cream)
+        f.box(mid, cornice + 0.02, 0.015, 2 * board, top - cornice + 0.03, 0.05, 0.008)
+        for (const s of sides)
+          f.box(mid + s * board, cornice, 0.03, 0.17, top - cornice + 0.07, 0.1, 0.01)
+        f.box(mid, top + 0.03, 0.03, 2 * board + 0.2, 0.05, 0.14, 0.008)
+        f.use('wood', 0x3b3934)
+        const [y, z] = [cornice + 0.19, 0.043]
+        letters(f, 'E. RINGUET', mid - 0.5, y, z, 2.7, 0.33, 0.055, 0.008)
+        letters(f, 'ET', mid + 1.1, y, z, 0.23, 0.17, 0.028, 0.008)
+        letters(f, 'C', mid + 1.45, y, z, 0.25, 0.33, 0.055, 0.008)
+        letters(f, 'IE', mid + 1.75, y + 0.15, z, 0.2, 0.17, 0.028, 0.008)
+      }
       if (!bells) return
       for (const s of sides) bellWindow(f, mid + s * 3.1)
       doors(f, mid, 2.1, 2.7)
     })
-  wall([x0, half], [x1, half], true)
-  wall([x1, -half], [x0, -half], true)
-  wall([x0, -half], [x0, half], false)
-  wall([x1, half], [x1, -half], false, [box(half - 1.15, 3.6, half + 1.15, 4.5)])
+  wall([x0, half], [x1, half], true, true)
+  wall([x1, -half], [x0, -half], true, false)
+  wall([x0, -half], [x0, half], false, false)
+  // An oval window under the name, over the roof of the veranda. A73813X and A45691.
+  const [rx, ry, oy] = [0.93, 0.47, 4.02]
+  const oval = (grow: number): P[] =>
+    Array.from({ length: 40 }, (_, i) => {
+      const t = (i / 20) * Math.PI
+      return [half + (rx + grow) * Math.cos(t), oy + (ry + grow) * Math.sin(t)]
+    })
+  wall([x1, half], [x1, -half], false, true, [oval(0)])
   along(f, [x1, half], [x1, -half], () => {
     f.use('plaster', 0x35312a)
-    f.slab(box(half - 1.15, 3.6, half + 1.15, 4.5), -0.2, 0.01)
+    f.slab(oval(0.02), -0.2, 0.01)
     f.use('pane', 0x8f9a98)
-    f.slab(box(half - 1.15, 3.6, half + 1.15, 4.5), -0.11, 0.006)
+    f.slab(oval(0.01), -0.11, 0.006)
     f.use('wood', joinery)
-    for (let i = 0; i <= 6; i++) f.box(half - 1.13 + i * 0.377, 3.6, -0.08, 0.04, 0.9, 0.04)
-    for (const y of [3.6, 4.03, 4.46]) f.box(half, y, -0.078, 2.3, 0.04, 0.044)
+    for (const u of [-0.62, -0.31, 0, 0.31, 0.62]) {
+      const h = ry * Math.sqrt(1 - (u / rx) ** 2)
+      f.box(half + u, oy - h, -0.08, 0.035, 2 * h, 0.04)
+    }
+    for (const v of [-0.16, 0.16]) {
+      const w = rx * Math.sqrt(1 - (v / ry) ** 2)
+      f.box(half, oy + v - 0.017, -0.078, 2 * w, 0.035, 0.044)
+    }
+    f.use('limewash', cream)
+    const rim = oval(0.05).map(([a, b]): XYZ => [a, b, 0.01])
+    f.tube([...rim, rim[0]], 0.04, 8)
   })
   veranda(f)
   // Flat roof behind the parapet, with a glazed roof over the hall.
