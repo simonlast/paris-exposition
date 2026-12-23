@@ -78,6 +78,7 @@ import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 import { lawnHeight, lawnRoom } from './lawnGround.ts'
+import { solidAt } from './solidGround.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -1091,7 +1092,9 @@ function near(x: number, z: number) {
 }
 // Where a visitor can stand. Beyond the fence the city is only scenery. On a lawn
 // only what grows or stands there is in the way, never the outline of its plot.
-const room = (x: number, z: number) => lawnRoom(x, z) ?? (clearGround(x, z) || quayRoom(x, z))
+// Elsewhere the outlines decide, and what they forget stands in solids.json.
+export const pavedGround = (x: number, z: number) => clearGround(x, z) || quayRoom(x, z)
+const room = (x: number, z: number) => lawnRoom(x, z) ?? (!solidAt(x, z) && pavedGround(x, z))
 export const walkable = (x: number, z: number) => inFair(x, z) && room(x, z)
 // Height of what a visitor stands on. Where a street runs over the quay, as at
 // the bridge, it is the street. Photographs count from groundHeight instead.
@@ -1232,22 +1235,17 @@ export function footing(x: number, z: number, low = false) {
 // From the air they no longer do, or the view would jolt while passing over.
 // The ground as it matters to low flight. Terraces and platforms round off with
 // height, or every edge would jolt the eye while passing over.
+const around = Array.from({ length: 96 }, (_, i) => {
+  // A sunflower, so that a straight wall is crossed by one point at a time.
+  const r = Math.sqrt((i + 0.5) / 96),
+    a = i * 2.39996
+  return { x: r * Math.sin(a), z: r * Math.cos(a), weight: 1.15 - r }
+})
+const aroundTotal = around.reduce((sum, p) => sum + p.weight, 0)
 function rolling(x: number, z: number, reach: number) {
-  let sum = groundHeight(x, z) * 2,
-    total = 2
-  for (const [r, n] of [
-    [0.25, 6],
-    [0.5, 10],
-    [0.75, 14],
-    [1, 18],
-  ])
-    for (let i = 0; i < n; i++) {
-      const a = (i * 2 * Math.PI) / n + r
-      const weight = 1.15 - r
-      sum += weight * groundHeight(x + r * reach * Math.sin(a), z + r * reach * Math.cos(a))
-      total += weight
-    }
-  return sum / total
+  let sum = 0
+  for (const p of around) sum += p.weight * groundHeight(x + p.x * reach, z + p.z * reach)
+  return sum / aroundTotal
 }
 export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
   if (low) return y + footing(x, z, true)
