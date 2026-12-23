@@ -1376,7 +1376,7 @@ layout 1 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · beau
 6. Hedges and cone trees are dusty and pale, where the photograph's cone trees are dark and narrow
 7. Round-backed metal chairs stand where the photograph has slatted ones, and the small post in the front bed is missing
 
-**Next:** The sunlight is cold and the road grey. The photograph has warm cream walls.
+**Next:** The road is smeared and a little muddy, without grain.
 
 ## A47971S
 
