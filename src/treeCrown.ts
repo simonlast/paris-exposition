@@ -1254,12 +1254,13 @@ export function plantCrowns(
       }
     // What stands over the still water is seen in it upside down, near enough to show leaves.
     const over = sites.filter(
-      ({ centre: c }) => Math.hypot(c.x - mirroredTrees.x, c.z - mirroredTrees.z) < mirroredTrees.reach,
+      ({ centre: c, hidden }) =>
+        hidden < 5 && Math.hypot(c.x - mirroredTrees.x, c.z - mirroredTrees.z) < mirroredTrees.reach,
     )
     if (over.length)
       for (const [g, m] of [
         [limbs.get(airy ? 0.25 * 0.055 : 0.055)!, bark],
-        [crownGeometry(tree, 4000, shape('plate'), 0.92), plain],
+        [crownGeometry(tree, 2800, shape('plate'), 0.92), plain],
       ] as const) {
         const mesh = new T.InstancedMesh(shell(g), m, over.length)
         mesh.geometry.setAttribute(

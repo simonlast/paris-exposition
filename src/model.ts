@@ -344,23 +344,25 @@ const british = places.find((p) => p.ref === '76' && p.w > 40)!
 const belgianSite = places.find((p) => p.ref === '75')!
 export const belgianSteps = {
   front: belgianSite.w / 2,
-  // The tower was measured on A47136S, and one plate cannot tell its size from its distance.
-  // A45563S, taken from behind, shows its north edge over the roof of Limoges. So it is drawn
-  // 5 percent smaller and as much nearer to that camera, which sees no difference.
-  tower: { x: 1.67, y: 0.1, z: 1.55, scale: 0.95 },
+  // Metres, solved from three photographs, the slanted air photograph and plan VII together.
+  // The pieces in belgium.ts are drawn in the units of one plate and set to these sizes.
   count: 5,
-  tread: 0.46,
-  rise: 0.14,
-  // Steps run the full width of the building and end at low walls (A47136S).
-  foot: 4.2,
-  stepWidth: 20.1,
-  cheek: { width: 0.84, height: 1.45, back: -12.2 },
-  sideWing: { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 },
+  tread: 0.41,
+  rise: 0.113,
+  // Steps run the full width of the building and end at low walls (A47136S, plan VII).
+  foot: 2.65,
+  stepWidth: 14.75,
+  cheek: { width: 0.65, height: 1.13, back: -10.9 },
+  porch: 3.77,
+  sideWing: { half: 7.74, front: -1.52, back: -9.62 },
   // Clipped hedge along the south side, and the lamp before it.
-  hedge: { x: 11.4, half: 0.42, from: 4.4, to: -26 },
-  lamp: { x: 20.5, z: 0.68 },
-  lantern: { x: 15, z: -9.2 },
-  gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
+  hedge: { x: 8.75, half: 0.36, from: 2.8, to: -27 },
+  lamp: { x: 15.7, z: -0.17 },
+  lantern: { x: 11.99, z: -7.46 },
+  gallery: { half: 6.67, back: -29.9 },
+  tower: { half: 6.13, front: -29.34, back: -34.75 },
+  // One low storey behind the tower, on plan VII and both air photographs.
+  rear: { half: 6.1, back: -39.5 },
 }
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
@@ -630,13 +632,14 @@ export function groundHeight(x: number, z: number) {
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
   if (x > 15.3 && x < 25.3 && z > -143.7 && z < -118.7) {
-    const { front, foot, tread, rise, count, stepWidth } = belgianSteps
+    const { front, foot, tread, rise, count, stepWidth, sideWing } = belgianSteps
     const a = belgianSite.rot * rad,
       c = Math.cos(a),
       s = Math.sin(a)
     const u = -(x - belgianSite.x) * c - (z - belgianSite.z) * s - front
     const side = Math.abs((z - belgianSite.z) * c - (x - belgianSite.x) * s)
-    if (u > 0 && side < stepWidth / 2)
+    // The landing runs on beside the porch, up to the walls of the wings.
+    if (u > sideWing.front && side < stepWidth / 2)
       return rise * Math.max(0, Math.min(count, (foot + tread / 2 - u) / tread))
   }
   if (x > -39.3 && x < -21.3 && z > -132.6 && z < -112.6) {
@@ -734,7 +737,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
     const across = (z - p.z) * c - (x - p.x) * s
-    const { hedge, lamp, lantern, gallery } = belgianSteps
+    const { hedge, lamp, lantern, gallery, tower, rear, porch } = belgianSteps
     if (
       Math.abs(across - hedge.x) < hedge.half + pad &&
       depth > -hedge.from - pad &&
@@ -745,14 +748,14 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     if (Math.hypot(across - lantern.x, depth + lantern.z) < 0.2 + pad) return true
     const half =
       depth < -sideWing.front - pad
-        ? 4.75
+        ? porch
         : depth < -sideWing.back + pad
           ? sideWing.half
-          : depth < -gallery.back + pad
+          : depth < -gallery.back
             ? gallery.half
-            : 8.05
-    const tower = depth > 33.4 - pad ? 7.26 : 0
-    return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
+            : rear.half
+    const beside = depth > -tower.front - pad && depth < -tower.back + pad ? tower.half : 0
+    return depth > -0.1 - pad && depth < -rear.back + pad && dz < Math.max(half, beside) + pad
   }
   // La Tamise's projecting west return is just outside the plan line.
   if (p.ref === '76' && p.d > 20 && dz < 8.54 + pad) {

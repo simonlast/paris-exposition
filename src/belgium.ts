@@ -1,48 +1,60 @@
 import { mast } from './flags/mast.ts'
 import * as T from 'three'
-import { belgianCrown } from './belgianCrown.ts'
+import { belgianCrown, upperHall } from './belgianCrown.ts'
 import { belgianGround } from './belgianGround.ts'
 import { both, box, backedPane, drum, group, relief, sized } from './kit.ts'
 import { belgianSteps } from './model.ts'
 
 // A47136S, A47137S, A45555. Local z = 0 is the face of the three
 // portals. Depth increases into the plot along -z. See research/belgium.py.
-const face = 0xdad0bf,
-  cap = 0xe2dac9,
-  bed = 0xcdc3b1
+const face = 0xd8d3cb,
+  cap = 0xe1ddd6,
+  bed = 0xcac5bc
 const iron = 0x433e38
+// Every piece is drawn in the units of A47136S alone, which cannot tell size from
+// distance. A47136S, plates 85 and 86 of La Construction moderne, the slanted air
+// photograph and plan VII together give the metres: width, height and depth.
+const inMetres = {
+  porch: [0.77, 0.807, 0.87],
+  wings: [0.77, 0.807, 0.895],
+  hall: [upperHall.wide, upperHall.high, upperHall.deep],
+  galleries: [0.75, 0.807, 0.895],
+  tower: [0.876, 0.865, 0.83],
+} as const
+const fitted = ([wide, high, deep]: readonly [number, number, number], fn: () => void) =>
+  sized(wide, fn, high, deep)
 function entrance() {
   const { count, tread, rise, stepWidth, foot } = belgianSteps
   for (let i = 0; i < count; i++) {
     const length = foot - i * tread
-    box(0, i * rise, (length - 2.7) / 2, stepWidth, rise, length + 2.7, 0xa39b8e)
+    box(0, i * rise, (length - 2.4) / 2, stepWidth, rise, length + 2.4, 0xa19d97)
   }
   const top = count * rise
   // Low walls close the ends of the steps and hold the beds along the wings.
   const { cheek } = belgianSteps
   for (const side of both) {
     const x = side * (stepWidth / 2 + cheek.width / 2)
-    box(x, 0, foot - 0.45, cheek.width, cheek.height, 0.9, face)
+    box(x, 0, foot - 0.36, cheek.width, cheek.height, 0.72, face)
     box(
       x,
       0,
-      (foot - 0.9 + cheek.back) / 2,
-      cheek.width - 0.4,
+      (foot - 0.72 + cheek.back) / 2,
+      cheek.width - 0.3,
       cheek.height - 0.05,
-      foot - 0.9 - cheek.back,
+      foot - 0.72 - cheek.back,
       face,
     )
     box(
       x,
       cheek.height - 0.05,
       (foot + cheek.back) / 2,
-      cheek.width - 0.32,
+      cheek.width - 0.24,
       0.07,
       foot - cheek.back,
       cap,
     )
   }
-  portico(top)
+  fitted(inMetres.porch, () => portico(top / inMetres.porch[1]))
 }
 
 // The three openings, measured on plate 85 (across and up) and on the full
@@ -97,7 +109,7 @@ function portico(floor: number) {
     // No photograph shows a leaf or a frame in these openings, only darkness.
     // belgianCrown.ts closes them further in.
   }
-  span(-edge, edge, 0, floor, -2.6, -4.9, 0xa39b8e)
+  span(-edge, edge, 0, floor, -2.6, -4.9, 0xa19d97)
   // Ceiling of the porch, then the cornice that passes behind the pilasters
   // and turns both corners.
   span(-edge, edge, 8.3, eaves, inside, second)
@@ -122,12 +134,16 @@ function portico(floor: number) {
 }
 
 function hall() {
-  belgianCrown()
-  for (const k of both) wing(k)
-  link()
+  fitted(inMetres.hall, () => {
+    belgianCrown()
+    link()
+  })
+  fitted(inMetres.wings, () => {
+    for (const k of both) wing(k)
+  })
 }
 
-const { sideWing: wingPlan } = belgianSteps
+const wingPlan = { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 }
 // Low wing on each side, with deep piers between three windows. Heights come
 // from plate 85 and depths from the long side seen in A47136S. The far wing is
 // only visible from the front, so its flank repeats the near one.
@@ -267,6 +283,9 @@ function flag(x: number, y: number, z: number) {
 // Lower block between the hall and the galleries, with two rows of pierced
 // ornament on the side.
 function link() {
+  // A second, narrower piece runs on to the galleries, seen in both air photographs.
+  box(0, 0, -23, 8.9, 8.3, 6.2, face)
+  box(0, 8.3, -23, 9.2, 0.2, 6.2, cap)
   box(0, 0, -17.8, 10.3, 8.78, 4.4, face)
   for (const k of both)
     group(k * 5.15, 0, -17.8, -90 * k, () => {
@@ -283,12 +302,24 @@ function link() {
     })
 }
 
+// The low storey behind the tower. Plan VII gives its outline and the air photographs a
+// flat roof with an edge. No picture shows its walls, so they stay plain.
+function rear() {
+  const { half, back } = belgianSteps.rear
+  const from = belgianSteps.tower.back,
+    middle = (from + back) / 2,
+    long = from - back
+  box(0, 0, middle, 2 * half, 4.4, long, face)
+  box(0, 4.4, middle - 0.1, 2 * half + 0.4, 0.18, long + 0.2, cap)
+  box(0, 4.56, middle, 2 * half - 0.4, 0.24, long - 0.2, face)
+}
+
 // The rear tower, measured on A47136S. Four flat pilasters run up each long
 // side, through the slab and past the parapet. Stepped crowns carry the bronze
 // groups by Marcel Wolfers, which stand in src/sculptureSites.ts.
-const tower = { half: 7, front: -33.43, back: -39.95 }
+const drawnTower = { half: 7, front: -33.43, back: -39.95 }
 function belfry() {
-  const { half, front, back } = tower
+  const { half, front, back } = drawnTower
   const mid = (front + back) / 2,
     deep = front - back
   box(0, -0.3, mid, 2 * half, 23.2, deep, face)
@@ -393,7 +424,7 @@ const gable = () => {
 // Low galleries between hall and tower, and the block that rises behind them.
 // Only the first three windows and one panel show in A47136S; the rest repeats.
 function galleries() {
-  const { half, front, back, height } = belgianSteps.gallery
+  const { half, front, back, height } = { half: 8.9, front: -10.75, back: -32.8, height: 5.45 }
   const mid = (front + back) / 2,
     long = front - back
   box(0, 0, mid, 2 * half, height, long, face)
@@ -423,7 +454,9 @@ function galleries() {
     [z0, z1] = [-24, -33.4]
   const m = (z0 + z1) / 2,
     d = z0 - z1
-  box(0, height, m, 2 * h, 12.05 - height, d, face)
+  // This block is taller against its width than the parts before it.
+  const top = 13.2
+  box(0, height, m, 2 * h, top - height, d, face)
   for (const [w, a, out] of [
     [2 * h, 0, d / 2],
     [d, 90, h],
@@ -431,27 +464,30 @@ function galleries() {
   ])
     group(0, 0, m, a, () =>
       group(0, 0, out, 0, () => {
-        box(0, 12.02, 0.1, w + 0.9, 0.25, 0.9, cap)
+        box(0, top - 0.03, 0.1, w + 0.9, 0.25, 0.9, cap)
         const n = Math.round(w / 0.8)
-        for (let i = 0; i < n; i++) box(((i + 0.5) / n - 0.5) * w, 11.72, 0.06, 0.34, 0.24, 0.42, cap)
-        box(0, 12.27, -0.2, w - 0.1, 0.86, 0.3, face)
-        box(0, 12.5, -0.1, w * 0.5, 0.9, 0.3, face)
+        for (let i = 0; i < n; i++) box(((i + 0.5) / n - 0.5) * w, top - 0.33, 0.06, 0.34, 0.24, 0.42, cap)
+        box(0, top + 0.22, -0.2, w - 0.1, 0.86, 0.3, face)
+        box(0, top + 0.45, -0.1, w * 0.5, 0.9, 0.3, face)
         for (const s of both) {
-          box(s * (w / 2 - 0.5), 12.27, -0.28, 0.72, 1.32, 0.6, face)
-          box(s * (w / 2 - 1.1), 12.27, -0.24, 0.5, 1.05, 0.45, cap)
+          box(s * (w / 2 - 0.5), top + 0.22, -0.28, 0.72, 1.32, 0.6, face)
+          box(s * (w / 2 - 1.1), top + 0.22, -0.24, 0.5, 1.05, 0.45, cap)
         }
       }),
     )
-  box(0, 12.05, m, 2 * h - 0.4, 0.35, d - 0.4, 0x8d877b)
+  box(0, top, m, 2 * h - 0.4, 0.35, d - 0.4, 0x8d877b)
 }
 
 export function belgium() {
-  const shift = belgianSteps.tower
+  const { tower } = belgianSteps
   group(-belgianSteps.front, 0, 0, 90, () => {
     hall()
     entrance()
-    galleries()
-    group(shift.x, shift.y, shift.z, 0, () => sized(shift.scale, belfry))
+    fitted(inMetres.galleries, galleries)
+    group(0, 0, tower.front - drawnTower.front * inMetres.tower[2], 0, () =>
+      fitted(inMetres.tower, belfry),
+    )
+    rear()
     belgianGround()
   })
 }

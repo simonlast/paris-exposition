@@ -4,7 +4,17 @@ import { ball, blades, climber } from '../gardens.ts'
 import { group } from '../kit.ts'
 import { paintedForm } from '../paintings.ts'
 import { spread } from '../signs/block.ts'
-import { alpes, alpesHeight, alpesHit, apart, niche, pier, pillarPairs, steps } from './alpesPlan.ts'
+import {
+  alpes,
+  alpesHeight,
+  alpesHit,
+  apart,
+  niche,
+  pier,
+  pillarPairs,
+  steps,
+  urn,
+} from './alpesPlan.ts'
 import { Form, raised, type XYZ } from './form.ts'
 import { ridgeTiles, tileRoof } from './provenceRoofs.ts'
 
@@ -17,7 +27,7 @@ import { ridgeTiles, tileRoof } from './provenceRoofs.ts'
 // plates A45538, A45539 and A46198.
 const { terrace, bow, pool, paving, step, ring, walk } = alpes
 const wall = 0xc3a68a
-const lime = 0xeee5d2
+const lime = 0xeee8db
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
 const blue = 0x545e70
@@ -676,7 +686,6 @@ function pools(f: Form) {
   f.quad(at(shaft[0], head), at(shaft[1], head), at(shaft[2], head), at(shaft[7], head))
   f.quad(at(shaft[7], head), at(shaft[2], head), at(shaft[3], head), at(shaft[6], head))
   f.quad(at(shaft[6], head), at(shaft[3], head), at(shaft[4], head), at(shaft[5], head))
-  f.box(0, head, 0, 0.66, 0.08, 0.66, 0.02)
   for (let k = 0; k < 4; k++) {
     // The cup under each carving, with its thread of water.
     f.at(0, terrace, 0, k * 90, () => {
@@ -742,22 +751,22 @@ function pools(f: Form) {
   // The urn: a ribbed bowl held by four smooth lobes, which run down past it as thick feet
   // and stand over the corners of the shaft (A45539).
   f.use('stone', 0xe2dac9)
-  const y = terrace + pier.head + 0.08
+  const y = terrace + pier.head
   const round = 192
   // Height, the bowl, and the middle and thickness of a lobe.
   const profile = [
-    [0, 0.1, 0.23, 0.115],
-    [0.08, 0.1, 0.235, 0.115],
-    [0.14, 0.13, 0.245, 0.12],
-    [0.2, 0.22, 0.26, 0.128],
-    [0.28, 0.31, 0.28, 0.14],
-    [0.38, 0.375, 0.305, 0.155],
-    [0.5, 0.42, 0.33, 0.17],
-    [0.6, 0.44, 0.345, 0.178],
-    [0.67, 0.445, 0.35, 0.18],
-    [0.72, 0.44, 0.35, 0.172],
-    [0.735, 0.42, 0.345, 0.15],
-    [0.69, 0.38, 0.33, 0.12],
+    [0, 0.14, 0.355, 0.142],
+    [0.09, 0.14, 0.355, 0.142],
+    [0.16, 0.2, 0.365, 0.146],
+    [0.23, 0.3, 0.378, 0.153],
+    [0.32, 0.395, 0.396, 0.164],
+    [0.43, 0.47, 0.415, 0.178],
+    [0.57, 0.525, 0.435, 0.194],
+    [0.69, 0.55, 0.448, 0.203],
+    [0.79, 0.558, 0.455, 0.205],
+    [0.83, 0.55, 0.455, 0.196],
+    [0.845, 0.53, 0.45, 0.172],
+    [0.8, 0.48, 0.432, 0.138],
   ]
   const shell = (k: number, i: number): XYZ => {
     const a = (k / round) * 2 * Math.PI
@@ -789,8 +798,8 @@ function pools(f: Form) {
     }
   f.use('roughcast', 0x4a3f30)
   f.lathe(0, 0, [
-    [y + 0.68, 0.4],
-    [y + 0.68, 0],
+    [y + 0.775, 0.5],
+    [y + 0.775, 0],
   ])
 }
 
@@ -1314,37 +1323,37 @@ export function alpesGarden() {
   // The urn overflows.
   const up: Seedling[] = [],
     over: Seedling[] = []
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 100; i++) {
     const a = i * 2.4,
-      d = 0.44 * Math.sqrt(i / 64)
+      d = urn.r * Math.sqrt(i / 100)
     up.push({
       x: d * Math.sin(a),
-      y: terrace + pier.head + 0.72,
+      y: terrace + urn.high - 0.03,
       z: d * Math.cos(a),
       size: 0.72 + 0.3 * r(),
-      height: (1.1 + 0.45 * r()) * (1 - 0.35 * (d / 0.44) ** 2),
+      height: (1.1 + 0.45 * r()) * (1 - 0.35 * (d / urn.r) ** 2),
       turn: 6.3 * r(),
       tilt: new T.Vector3(0.55 * d * Math.sin(a), 0.5, 0.55 * d * Math.cos(a)).normalize(),
       colour: [0xe6bcc2, 0xeed6d2, 0xdfa7b0][i % 3],
     })
   }
   // A skirt of shoots that hangs over the rim, longest between the lobes.
-  for (let i = 0; i < 44; i++) {
-    const a = (i / 44) * 6.283 + 0.12 * r(),
-      out = i % 3 ? 0.44 : 0.5
+  for (let i = 0; i < 58; i++) {
+    const a = (i / 58) * 6.283 + 0.12 * r(),
+      out = i % 3 ? urn.r + 0.02 : urn.r + 0.08
     const down = i % 3 ? 0.05 + 0.25 * r() : 0
     over.push({
       x: out * Math.sin(a),
-      y: terrace + pier.head + 0.79 - down,
+      y: terrace + urn.high + 0.05 - down,
       z: out * Math.cos(a),
       size: 0.75 + 0.6 * r(),
       turn: a,
     })
     if (i % 2)
       up.push({
-        x: 0.47 * Math.sin(a),
-        y: terrace + pier.head + 0.76,
-        z: 0.47 * Math.cos(a),
+        x: (urn.r + 0.05) * Math.sin(a),
+        y: terrace + urn.high + 0.02,
+        z: (urn.r + 0.05) * Math.cos(a),
         size: 0.6 + 0.25 * r(),
         height: 0.6,
         turn: 6.3 * r(),

@@ -30,8 +30,8 @@ export const lawns: [number, number, number, number][] = [
   // Outside the box edging, down to the path between the two pavilions. A45526.
   [-10.5, 6.3, 21.2, 22.9],
 ]
-const white = 0xf3f0e8,
-  blue = 0xd0d6e3,
+const white = 0xf2f1ec,
+  blue = 0xc6d1ea,
   band = 0x8b8e92,
   stone = 0xcfc8b9,
   iron = 0x2b2826,
@@ -757,7 +757,7 @@ function dressing(f: Form) {
   ] as const)
     pair(f, x, 1.93, back, group)
   // The draped figure over the door raises a cup in one hand.
-  f.use('stone', 0xe9e0c9)
+  f.use('stone', 0xe8e2d3)
   const robe = standing(
     [
       [-0.17, 0.77, 0.03],
@@ -789,7 +789,7 @@ function dressing(f: Form) {
   for (const s of [-1, 1]) {
     const x = s * 3.33,
       z = -0.3
-    f.use('stone', 0xefe9db)
+    f.use('stone', 0xeeebe5)
     f.box(x, 0, z, 0.42, 0.06, 0.42, 0.01)
     f.lathe(
       x,
@@ -902,7 +902,7 @@ export function ironPot(f: Form, x: number, y: number, z: number) {
   )
   // A strap rolled up like a scroll stands on the lip at either side.
   for (const s of [-1, 1])
-    f.at(x, y, z, 43, () => {
+    f.at(x, y, z, -43, () => {
       for (const side of [-0.021, 0, 0.021])
         f.tube(
           Array.from({ length: 16 }, (_, i): XYZ => {

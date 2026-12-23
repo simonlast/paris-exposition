@@ -172,10 +172,13 @@ export function leadedGlass(s: Shader) {
          clear=max(clear,max(hall,inner));
          // On dark facets some panes catch a little more light than others.
          float fleck=paneChance(pane+31.).x;
-         diffuseColor.rgb*=mix(vec3(.095,.103,.106),vec3(.402,.451,.407),clear);
+         diffuseColor.rgb*=mix(vec3(.19,.207,.215),vec3(.35,.385,.375),clear);
          diffuseColor.rgb*=1.+4.*(1.-clear)*near*fleck*fleck*fleck;
          diffuseColor.rgb*=mix(vec3(.62,.68,.7),vec3(1.12,1.1,1.07),chance.z);
-         diffuseColor.a=mix(mix(.66,.9,chance.x*.85+field.x*.15)+.12*dust,mix(.22,.5,chance.x),clear);
+         // Where two sheets happen to stand in line, the sky glitters through a handful
+         // of panes together, more towards the foot of a facet. A45677.
+         float open=smoothstep(.5,.75,.55*field.y+.45*fleck)*near;
+         diffuseColor.a=mix(mix(.42,.7,chance.x*.6+field.x*.4)*(1.-.75*open)+.1*dust,mix(.2,.5,chance.x),clear);
          // Looking up from the hall, the sky fills the panes. An eye used to the
          // dim hall would see it plain white and lose the leads, as if the roof
          // were open. Each sheet holds back most of it, as plate 154 of La
@@ -203,7 +206,7 @@ export function leadedGlass(s: Shader) {
         `// Bevels and dust throw sunlight about, so a facet turned to the sun
          // goes white while its neighbours only dim what stands behind them.
          float struck=dot(reflectedLight.directDiffuse,vec3(.3,.5,.2))/max(.02,dot(diffuseColor.rgb,vec3(.3,.5,.2)));
-         float white=clear*(1.-lead)*smoothstep(.04,.13,struck*(.8+.4*chance.z));
+         float white=.7*clear*(1.-lead)*smoothstep(.04,.13,struck*(.8+.4*chance.z));
          diffuseColor.a=mix(diffuseColor.a,.93,white);
          totalDiffuse=reflectedLight.directDiffuse*(1.+2.9*white)+reflectedLight.indirectDiffuse*mix(.45,1.,white);
          totalDiffuse*=1.-.76*hall;
