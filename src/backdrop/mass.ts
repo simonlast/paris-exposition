@@ -345,6 +345,8 @@ const paint = `
     float near=1.-smoothstep(.004,.03,max(du,dy));
     float grain=noise2(vec2(side*31.,vSpot.y*37.)+vSpot.xz*11.)*.6+noise2(vec2(side*83.,vSpot.y*91.))*.4;
     tint*=.76+.24*grime+.18*streak+near*.16*(grain-.5);
+    // Rain keeps the ledges pale, and soot stays on the undersides (A46137S).
+    tint*=1.+.14*max(vUp,0.)-.36*max(-vUp,0.);
     float row=floor(y/.52);
     tint*=1.-.10*train(y/.52,0.,.03,dy/.52);
     tint*=1.-.07*train(u/1.25+.5*mod(row,2.),0.,.012,du/1.25);
@@ -406,13 +408,13 @@ export function massMaterial(name = 'monument', perMetre = 0.00062, tall = false
     s.uniforms.haze = { value: perMetre }
     s.uniforms.tall = { value: Number(tall) }
     s.vertexShader =
-      'attribute vec4 color; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot;\n' +
+      'attribute vec4 color; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot; varying float vUp;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
-        `#include <begin_vertex>\n vColor=color; vMass=uv; ${siteOf('vSpot')}`,
+        `#include <begin_vertex>\n vColor=color; vMass=uv; vUp=normal.y; ${siteOf('vSpot')}`,
       )
     s.fragmentShader =
-      'uniform float haze, tall; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot;\n' +
+      'uniform float haze, tall; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot; varying float vUp;\n' +
       pulseGLSL +
       s.fragmentShader
         .replace('#include <color_fragment>', paint)
