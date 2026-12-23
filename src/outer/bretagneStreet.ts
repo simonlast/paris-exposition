@@ -75,7 +75,8 @@ export function stoop(f: Form) {
     // The two lowest run on in front of the post.
     const wide = i < 2 ? out - 0.11 * i : inner
     f.use('stone', [0xaaa69b, 0xa39f94, 0xb0aca1, 0xa8a499][i], f.vary(0.04))
-    const stop = i < 2 ? post.l - 0.13 : back
+    // They end inside the wall behind them, short of its outer face.
+    const stop = i < 2 ? post.l - 0.13 : back + 0.05
     f.box(
       (foot + stop) / 2,
       i ? rise * i : -0.2,
@@ -87,7 +88,15 @@ export function stoop(f: Form) {
     )
   }
   // The landing runs on into the corner beside the bakery.
-  f.box((back + bretagne.recess.at) / 2, 0, -0.42, bretagne.recess.at - back, level, 0.84, 0.01)
+  f.box(
+    (back + 0.05 + bretagne.recess.at) / 2,
+    0,
+    -0.42,
+    bretagne.recess.at - back - 0.05,
+    level,
+    0.84,
+    0.01,
+  )
   const cement = 0x9b968a
   f.use('stucco', cement)
   f.box(

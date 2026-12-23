@@ -631,7 +631,7 @@ function northFront(f: Form) {
       [...arched, small, streetArch, loggia, gable, window],
     )
     // Beside the door the house steps back towards the bakery.
-    f.at(corner, 0, 0, -90, () => wall(f, rect(-deep, 0, 0, 7.02), 0, 0.3))
+    f.at(corner, 0, 0, 90, () => wall(f, rect(-deep, 0, 0, 7.02), 0, 0.3))
     wall(f, rect(end, 0, corner + 0.1, north(deep) - 0.05), -deep, 0.42)
     // Copings of the two gables.
     f.use('plaster', pale)
@@ -1055,7 +1055,7 @@ function gables(f: Form) {
     f.use('plaster', pale)
     coping(f, [0.25 - deep, north(deep - 0.25)], [-top.x, top.y + 0.04], 0.05)
     coping(f, [-top.x, top.y + 0.04], [-verge, south(verge) + 0.02], 0.05)
-    course(f, -11.8, -0.1)
+    course(f, -11.8, -0.05 - deep)
   })
 }
 
