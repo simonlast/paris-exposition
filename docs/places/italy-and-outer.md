@@ -24,7 +24,8 @@ Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in 
 
 - Positions come from the air photograph of 24 May 1925 laid flat on the ground. It beats today's plans and trees.
 - The front stands on Girault's plan at x 55.9, z -268. Heights are a compromise between the laser and his photographs. Do not move it by one of them alone.
-- The sides, the round corners and the back are in `src/petit/sides.ts`, from the same album. `src/backdrop/petitPalais.ts` keeps the roofs, the chimney stacks and the garden court.
+- The sides, the round corners and the back are in `src/petit/sides.ts`, from the same album. `src/backdrop/petitPalais.ts` keeps the roofs and the chimney stacks.
+- The garden court is `src/petit/court.ts`, read off Girault's plan (page 17) and pages 48 to 63 of his album ([measures](../../research/petit-palais.md#garden-court)). It is seen from the air only. Left out: the winged figures on the porch, the boys over the arches, the busts on the piers and the mosaics and painted vaults of the ring.
 - The entrance steps have no side walls. They run into the foot of the porch.
 - `src/backdrop/city.ts` leaves out the city's own streets here, so the fair's ground shows.
 - Open: the two winged groups beside the arch, the two groups by the steps.
@@ -159,6 +160,7 @@ Code in `src/outer/commissariat*.ts`, measures in `commissariatPlan.ts`. [Measur
 - Its place comes from plate VII in the frame of [positions.md](positions.md).
 - The survey of the city lays today's lawns over this spot. `officeCourtGLSL` in `src/ground/layout.ts` cuts them out down to the gravel of the fair.
 - The photographs may only be linked, so there is no comparison.
+- The day comes in by the clear roof light and the milky glass under it, and by the open door. Both rooms have their own probes.
 - Open: the Martel brothers' tall group in the basin, Burkalter's fountain, the painting round the great door, the swallows on the glass ceiling.
 
 ## Post office (plot 89)

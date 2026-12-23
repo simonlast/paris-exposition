@@ -94,7 +94,7 @@ const outerClearing = (x: number, z: number) =>
   victorClearing(x, z) ||
   // Nothing grew on the place at the Pont des Invalides but the rows of the Cours
   // (A-144_0024).
-  (x > -300 && x < -244 && z > -150 && z < -92) ||
+  (x > -300 && x < -244 && z > -152 && z < -92) ||
   onPlan(x, z) ||
   // Nor on its roadway.
   (x < -228 && z < -60 && roadway(x, z) < 0.6) ||
@@ -348,7 +348,12 @@ function westPlatform() {
     }
 }
 
-export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshStandardMaterial) {
+export function landscape(
+  scene: T.Scene,
+  leaves: FoliageTextures,
+  bank: T.MeshStandardMaterial,
+  border: T.MeshStandardMaterial,
+) {
   const trees: Planting[] = []
   function tree(x: number, z: number, height: number) {
     const angle = rnd() * Math.PI * 2,
@@ -444,7 +449,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
         carrousel()
-        westTerrace(depth, bankTones, parapet)
+        westTerrace(depth, bankTones)
         steps(-1)
         quayGarden()
         quayBeds()
@@ -719,8 +724,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const low = (t: Planting): Planting => {
     const far = Math.hypot(t.x - 34.4, t.z - 188.6)
     const shown = Math.hypot(t.x - 87.3, t.z - 247.9) < 1 || Math.hypot(t.x - 65.7, t.z - 257.9) < 1
-    if (t.x < 62 || t.x > 128 || t.z > 330 || shown) return t
-    return { ...t, height: Math.min(t.height, 1.5 + 0.16 * far) }
+    if (t.x < 62 || t.x > 128 || t.z > 330) return t
+    // Its broad head stands over the last urn in A46334S.
+    if (shown) return t.z > 250 ? { ...t, height: 21, width: 1.05 } : t
+    return { ...t, height: Math.min(t.height, 1.7 + 0.18 * far) }
   }
   // Beside the decorators' court stood lower, open trees of small leaves. A47983
   // has sky over them towards the south, and the front of the court in clean
@@ -743,7 +750,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
+    // Two heads with a dip between them, behind the diamond pavilion in A45560S.
+    if (Math.hypot(t.x + 70.7, t.z - 282.7) < 1) return { ...t, height: 20.9, width: 1, elm: true }
+    if (Math.hypot(t.x + 76.2, t.z - 282.7) < 1) return { ...t, height: 16.8, width: 0.78, elm: true }
     const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
+    // Close behind the Studium Louvre none stands over its roof (A45560S).
+    if (t.x < -62 && t.z < 262) return { ...t, height: 12.4 + 1.6 * vigour, width: 0.62, elm: true }
     return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
   }
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
@@ -816,7 +828,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trimmed(trees.concat(gardens))
-  treeLight(bank, allTrees, [...britishPots, ...pomonePots])
+  treeLight(bank, border, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)
     oldTree(scene, bark)

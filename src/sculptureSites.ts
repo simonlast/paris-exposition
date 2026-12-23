@@ -109,7 +109,7 @@ export const stuffs = {
     weather: 0.45,
   },
   // The same coat as the front of the architects' club, warm grey in A45607S.
-  clubRender: { colour: 0xe4dac5, bloom: 0xeae1cf, hollow: 0xaba089, roughness: 0.95, metalness: 0, weather: 0.6 },
+  clubRender: { colour: 0xd0c7b4, bloom: 0xd6cebd, hollow: 0x9c927d, roughness: 0.95, metalness: 0, weather: 0.6 },
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
@@ -232,7 +232,18 @@ export const stuffs = {
     metalness: 0.45,
     weather: 0.6,
   },
-  // Painted plaster on the piers of the arcade: cream, with old gold left in the hollows (A47099).
+  // Painted plaster on the piers of the arcade: cream fruit over a niche of pale gold (A47099, A45572S).
+  arcadePlaster: {
+    colour: 0xb7b09c,
+    bloom: 0xc3bdac,
+    hollow: 0x968a6e,
+    roughness: 0.84,
+    metalness: 0,
+    weather: 0.45,
+    // The panel below the bunch is yellower than the bunch and about as light (A45572S).
+    low: { under: 2, colour: 0xbda671 },
+  },
+  // Cream paint with old gold left in the hollows.
   gilt: {
     colour: 0xb7b09c,
     bloom: 0xc3bdac,
@@ -391,8 +402,9 @@ const SIDE: [string, number, number, number?][] = [
 export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 // How far the back of the pylon's carving lies from its middle.
 const pylonFace = 0.302
-// Where the woman with the sword stands, solved from A45568S and A45590 together.
-export const swordBearer = { x: 36.313, y: 0.341, z: 169.703 }
+// Where the woman with the sword stands, solved from A45571X and A45590 together
+// with the gallery and Lambert's fence.
+export const swordBearer = { x: 36.47, y: 0.341, z: 170.5 }
 // Dejean's Welcome on her block before the Porte de la Concorde: `gateRing.statue` in
 // cours/plan.ts, enlarged and turned with the gate.
 export const welcome: Site = {
@@ -475,7 +487,7 @@ const placed: Site[] = [
     return {
       name: 'Galerie des boutiques · pier ' + (i + 1),
       cast: 'arcade-fruit',
-      stuff: back ? 'giltRed' : 'gilt',
+      stuff: back ? 'giltRed' : 'arcadePlaster',
       x: back ? galerie.heel : galerie.x,
       y: floorAt(z) + 1.273,
       z,
@@ -489,18 +501,19 @@ const placed: Site[] = [
     cast: 'clichy-sword',
     stuff: 'wornBronze',
     ...swordBearer,
+    scale: 1.03,
     facing: 89.5,
     reach: 45,
   },
   {
     // A girl under a scroll of flowers, over a small basin. Sculptor not known. Turned, sized
-    // and placed from A45568S and A45590 together.
+    // and placed from A45568S and A45590 together, with the gallery.
     name: 'Place Clichy · Marble fountain',
     cast: 'clichy-marble',
     stuff: 'marble',
-    x: 37.36,
+    x: 37.15,
     y: 0.24,
-    z: 172.745,
+    z: 172.9,
     facing: 98,
     reach: 30,
   },

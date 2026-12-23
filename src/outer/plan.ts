@@ -22,6 +22,7 @@ import { mairieHit } from '../albert/mairiePlan.ts'
 import { pharmacieHit } from '../albert/pharmaciePlan.ts'
 import { poissonnerieHit } from '../albert/poissonneriePlan.ts'
 import { bourgeoisHit } from '../albert/bourgeoisPlan.ts'
+import { tisserandHit } from '../albert/tisserandPlan.ts'
 import { bazarHit } from '../albert/bazarPlan.ts'
 import { sabotierHit } from '../albert/sabotierPlan.ts'
 import { tousHit } from '../albert/tousPlan.ts'
@@ -90,6 +91,7 @@ export const outer = {
   Sabotier: { x: -389.9, z: -63.4, bearing: -5.54 },
   Bazar: { x: -389.9, z: -63.4, bearing: -5.54 },
   Bourgeois: { x: -389.9, z: -63.4, bearing: -5.54 },
+  Tisserand: { x: -389.9, z: -63.4, bearing: -5.54 },
   // The transformer tower beside the parapet of the lower quay, see src/albert/quay.ts.
   Transformer: { x: -439.09, z: -30.9, bearing: -5.54 },
   // The quay itself and the house on it are drawn in the frame of plate IX.
@@ -150,6 +152,7 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '120e': 'Tous',
   '120f': 'Mairie',
   '120h': 'Bourgeois',
+  '120g': 'Tisserand',
   '128': 'Bretagne',
   '136': 'Transformer',
 }
@@ -343,6 +346,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '120n') return poissonnerieHit(u, v, pad)
   if (ref === '120d') return sabotierHit(u, v, pad)
   if (ref === '120h') return bourgeoisHit(u, v, pad)
+  if (ref === '120g') return tisserandHit(u, v, pad)
   if (ref === '120b') return bazarHit(u, v, pad)
   if (ref === '120e') return tousHit(u, v, pad)
   if (ref === '60') return parkHallHit(u, v, pad)
@@ -566,6 +570,8 @@ export function outerClearing(x: number, z: number) {
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
   }
+  // The round basin before the Commissariat général and the bed that rings it.
+  if (Math.hypot(x + 164.83, z + 148.3) < 4.6) return true
   // The terrace and court of the architects' club, whose trees are listed below too.
   {
     const { x: X, z: Z, bearing } = outer.Club

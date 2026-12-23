@@ -310,7 +310,7 @@ const shades = `
     float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.7,vSite.y*.06)).r;
     float foot=1.-smoothstep(.05,.55+.9*damp,vSite.y);
     diffuseColor.rgb*=tone.x+tone.y*coat;
-    // The light comes from above, so each clot of a deep coat shades the wall under it.
+    // The light comes from above, so each clot shades the wall under it, more in a deeper coat.
     // The sky alone would leave it flat.
     // A second coat at another scale keeps the repeat of the map out of sight.
     vec2 over_=vec2(vMapUv.x*.73+vMapUv.y*.11,vMapUv.y*.73-vMapUv.x*.11)+.37;
@@ -318,7 +318,7 @@ const shades = `
     float here=mix(texture2D(map,vMapUv).g,texture2D(map,over_).g,turn);
     float above=mix(texture2D(map,vMapUv+vec2(0.,.013)).g,texture2D(map,over_+vec2(0.,.011)).g,turn);
     float under=smoothstep(.02,.3,above-here)-.35*smoothstep(.02,.3,here-above);
-    diffuseColor.rgb*=1.-(.55*under+.16*smoothstep(.5,.2,here))*clamp(relief-1.2,0.,1.)*(1.-vUp);
+    diffuseColor.rgb*=1.-(.55*under+.16*smoothstep(.5,.2,here))*clamp(.5*relief-.1,0.,1.)*(1.-vUp);
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     diffuseColor.rgb*=1.-.34*(damp-.35)-.26*(run-.35)-.3*(blotch-.56);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
@@ -527,7 +527,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           )
           .replace(
             '#include <begin_vertex>',
-            '#include <begin_vertex>' + siteOf('vSite') + 'vUp=abs(normal.y);vTree=grain;',
+            `#include <begin_vertex>${siteOf('vSite')}vUp=abs(normal.y);vTree=grain;`,
           )
       s.fragmentShader =
         'uniform sampler2D weather;uniform int finish;uniform vec2 tone;uniform float relief;varying vec4 vTree;varying vec3 vSite;varying float vUp;\nuniform sampler2D stoneScans,wear;\n' +
@@ -646,6 +646,15 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     forceSinglePass: false,
   })
   lattice.onBeforeCompile = leadedGlass
+  // The bake lets the day through this glass, and it is drawn as bright as that day makes it.
+  const milk = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.95,
+    emissive: 0xfff6e8,
+    emissiveIntensity: 0.3,
+    side: T.DoubleSide,
+  })
+  milk.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
   glass.onBeforeCompile = windowGlass
   // Old window glass, almost clear, faintly rippled.
   const pane = new T.MeshStandardMaterial({
@@ -694,6 +703,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     zinc,
     glass,
     lattice,
+    milk,
     pane,
     leaf,
     cloth,

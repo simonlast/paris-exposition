@@ -62,7 +62,8 @@ function clip(pane: Pane, [x, y]: number[], [X, Y]: number[]): [number, number] 
   return T - t > 1e-3 ? [t, T] : undefined
 }
 export function leaded(f: Form, pane: Pane, z: number) {
-  f.use('glass', 0x9c9c8c)
+  // Gruber's glass was pale and let the day through without a view.
+  f.use('milk', 0x9c9c8c)
   const m = pane.reduce(([a, b], [c, d]) => [a + c / pane.length, b + d / pane.length], [0, 0])
   // Seen from both sides.
   pane.forEach((a, i) => {

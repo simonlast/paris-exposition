@@ -3,19 +3,26 @@
 // from the height 0 down.
 const pole = 0.055
 
-// The air of a nearly still summer day. Every kind breathes at the same moments
-// of its run: the middle, length and strength of each breath, for a large cloth
-// near the ground. Small cloths on roofs get more of it.
-const summer = (more, seed, still = 0.25) => ({
-  still,
+// A still summer day, as Simon asked: every flag hangs without moving, and every so often a
+// light breeze stirs it. Two of them in half a minute: the middle and length of each in
+// seconds, and how fast the air moves at its height, in metres a second. `quiet` names the
+// moments of rest between, where the scene can keep a flag waiting. A run begins 8 seconds
+// before its first kept moment.
+const summer = (fast, seed) => ({
+  still: 0,
   rough: 1.1,
   breaths: [
-    [8, 5.5, 0.36 * more],
-    [21, 4, 0.28 * more],
+    [12.5, 6, fast],
+    [26.9, 5, 0.78 * fast],
   ],
   seed,
 })
 const seconds = 28.8
+export const quiet = [0, 14.4]
+// How much longer it runs: two loops with harder wind, to shake out the folds it was hung
+// with, and more to choose from.
+export const shake = 2 * seconds
+export const look = 5 * seconds
 
 // A flag on a rope along the pole. The canvas edge is laced to it.
 const roped = ({ long, hoist, tip = 1, fork = 0, r = pole, open = 0.3, ...more }) => {
@@ -65,7 +72,7 @@ export const kinds = {
     nx: 128,
     ny: 24,
     open: 0.12,
-    wind: summer(0.8, 5),
+    wind: summer(0.55, 5),
     seconds,
   }),
   // An ordinary flag in light air.
@@ -75,7 +82,7 @@ export const kinds = {
     nx: 60,
     ny: 40,
     r: 0.045,
-    wind: summer(3.9, 23, 0.4),
+    wind: summer(1.2, 23),
     seconds,
   }),
   // The swallow tail over the Danish pavilion, CNAM-II-74.
@@ -86,7 +93,7 @@ export const kinds = {
     nx: 68,
     ny: 34,
     r: 0.04,
-    wind: summer(1.45, 8),
+    wind: summer(0.8, 8),
     seconds,
   }),
   // Small pointed flags that stand out on roofs and boats, A45530, A73765X.
@@ -97,7 +104,7 @@ export const kinds = {
     nx: 44,
     ny: 28,
     r: 0.025,
-    wind: summer(1.4, 31, 0.45),
+    wind: summer(0.95, 31),
     seconds,
   }),
   // The little flags on the halyards of the main gate, A47920.
@@ -108,8 +115,11 @@ export const kinds = {
     nx: 16,
     ny: 12,
     r: 0.005,
-    bend: 3e-5,
-    wind: summer(1.2, 44),
+    // Softer and in finer steps than the rest, or so small a net never comes to rest.
+    shear: 5,
+    bend: 1e-5,
+    steps: 24,
+    wind: summer(0.7, 44),
     seconds,
   }),
   // A large ordinary flag in still air. It falls together along the pole, so that
@@ -120,7 +130,7 @@ export const kinds = {
     nx: 84,
     ny: 56,
     r: 0.05,
-    wind: summer(0.8, 37),
+    wind: summer(0.6, 37),
     seconds,
   }),
   // A narrow cloth on a short arm to one side of the pole, A45566S.
@@ -136,7 +146,7 @@ export const kinds = {
     ],
     held: (i) => i === 0,
     pole: { r: 0.055 },
-    wind: summer(0.8, 29),
+    wind: summer(0.55, 29),
     seconds,
   },
   // The banners of the British pavilion, A45534, A45536 and A45525: flat along the
@@ -162,7 +172,7 @@ export const kinds = {
     ],
     held: (i, j) => i === 0 || (i === 112 && Math.abs(j - 14) < 2),
     pole: { r: 0.075, x: -0.126 },
-    wind: summer(0.75, 17),
+    wind: summer(0.55, 17),
     seconds,
   },
 }
