@@ -8,7 +8,14 @@ import * as T from 'three'
 export const portion = 1 << 20
 
 /** A picture on its way. */
-export type Load = { image: ImageBitmap; colour: boolean; row: number; plain: T.Texture }
+export type Load = {
+  image: ImageBitmap
+  width: number
+  height: number
+  colour: boolean
+  row: number
+  plain: T.Texture
+}
 
 // The numbers of a colour picture stand for light in the way of a screen. Read them so,
 // and the card stores them the same way again, to the last bit.
@@ -78,12 +85,12 @@ export function carrier(renderer: T.WebGLRenderer) {
     plain.source.dataReady = false
     plain.needsUpdate = true
     renderer.initTexture(plain)
-    return { image, colour, row: 0, plain }
+    const { width, height } = image
+    return { image, width, height, colour, row: 0, plain }
   }
   /** Send the next part. True once all of it is on the card. */
   function send(load: Load) {
-    const { image, row } = load
-    const { width, height } = image
+    const { image, width, height, row } = load
     const rows = Math.min(height - row, Math.ceil(portion / width))
     state.bindTexture(gl.TEXTURE_2D, cardOf(load.plain))
     state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
@@ -96,10 +103,10 @@ export function carrier(renderer: T.WebGLRenderer) {
     load.row += rows
     return load.row >= height
   }
-  /** The whole picture with all its sizes, for as long as `use` runs. */
-  function whole({ image, colour, plain }: Load, use: (card: WebGLTexture) => void) {
+  /** The whole picture with all its sizes, for as long as `use` runs. `image` may be closed. */
+  function whole({ width, height, colour, plain }: Load, use: (card: WebGLTexture) => void) {
     if (colour) {
-      const made = colours(plain, image.width, image.height)
+      const made = colours(plain, width, height)
       use(cardOf(made.texture))
       made.dispose()
     } else {

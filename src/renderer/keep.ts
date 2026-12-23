@@ -277,9 +277,11 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       await new Promise((resolve) => setTimeout(resolve, 3000))
       return picture(url, flip)
     })
+    // A closed picture has no size any more.
+    const { width, height } = image
     const hung = () => [...(found.get(source)?.maps ?? [map])]
     const loads = new Map<number, Load>()
-    if (!opening && image.width * image.height > portion && hung().every(usual))
+    if (!opening && width * height > portion && hung().every(usual))
       await alone(async () => {
         for (const format of new Set(hung().map(formatOf))) {
           await sendTurn()
@@ -314,12 +316,12 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     for (const one of maps) renderer.initTexture(one)
     if (sent) {
       // three.js has made the room. What was sent goes there within the card.
-      const sizes = Math.floor(Math.log2(Math.max(image.width, image.height))) + 1
+      const sizes = Math.floor(Math.log2(Math.max(width, height))) + 1
       const cards = new Map(maps.map((one) => [cardOf(one)!, formatOf(one)]))
       for (const [format, load] of loads)
         parts.whole(load, (whole) => {
           for (const [card, kind] of cards)
-            if (kind === format) copy(whole, 0, card, sizes, image.width, image.height)
+            if (kind === format) copy(whole, 0, card, sizes, width, height)
         })
       for (const card of cards.keys()) blurred.set(card, level)
       source.dataReady = true
