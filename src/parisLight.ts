@@ -44,9 +44,10 @@ function exposure(id: string): {
     // of the doors and the carved panels are just raked: a sun 137 degrees round.
     case 'A45607S':
       return { sun: paris(182, 10.7), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
-    // The pier's shadow crosses the platform and the jambs facing east are lit.
+    // The pier's faint shadow crosses the platform and the jambs facing east are lit.
+    // The sky is pale and empty: sun through haze, as in A45520S of the same morning.
     case 'A45501S':
-      return { sun: paris(169, 8.4), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+      return { sun: paris(169, 8.4), haze: 0.6, strength: 3.4, sky: 0.88, environment: 0.74 }
     case 'A45530':
       return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25, sky: 0.82, environment: 0.65 }
     // Both Rol views were made on 21 April. Use the same estimated
