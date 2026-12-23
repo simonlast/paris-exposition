@@ -1364,7 +1364,18 @@ layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beau
 6. The kiosks are plain stepped boxes without the dark domed top
 7. The building behind the right pier is missing, and the barrier blocks are smooth and moulded
 
-**Next:** The statue lacks a finished face and fingers, seen close.
+**release 38, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The trees are nearly black, in flat tiers like cedars. The photograph has round, full crowns, and light in their leaves
+2. The lit faces of the piers and the pedestal burn to a blank white
+3. The statue is waxy with a blurred face, and the carved leaves on her block are swollen
+4. The road has long, stretched streaks
+5. A second dome stands large at the right, which the photograph does not show
+6. The posts of the fence are clean blocks, and the pots cast no clear shadow on the piers
+
+**Next:** The trees are nearly black, in flat tiers like cedars. The photograph has round, full crowns with light in their leaves.
 
 ## A45411S
 

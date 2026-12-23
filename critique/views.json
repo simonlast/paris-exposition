@@ -9727,6 +9727,30 @@
      "The building behind the right pier is missing, and the barrier blocks are smooth and moulded"
     ],
     "holds": "The ring of piers fits the photograph, trees fill the gaps behind the statue and between the piers, and the Grand Palais is mostly hidden as it should be"
+   },
+   {
+    "release": "release-38",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The trees are nearly black, in flat tiers like cedars. The photograph has round, full crowns, and light in their leaves",
+     "The lit faces of the piers and the pedestal burn to a blank white",
+     "The statue is waxy with a blurred face, and the carved leaves on her block are swollen",
+     "The road has long, stretched streaks",
+     "A second dome stands large at the right, which the photograph does not show",
+     "The posts of the fence are clean blocks, and the pots cast no clear shadow on the piers"
+    ],
+    "holds": "The pose and open hands of the statue, and the pale, sunlit piers"
    }
   ],
   "pictures": [

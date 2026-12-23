@@ -1168,6 +1168,14 @@
         "shape": 3.5,
         "air": 3.0,
         "first": "the wiry conifer in the middle"
+      },
+      "A47212S": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 3.5,
+        "air": 2.5,
+        "first": "the black, tiered trees"
       }
     }
   }
