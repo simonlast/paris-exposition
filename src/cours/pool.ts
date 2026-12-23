@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { viewTarget } from '../renderer/viewTarget.ts'
 import { renderStatic } from '../renderer/staticBatches.ts'
+import { reflectedCity } from '../kit.ts'
 import { settled } from '../renderer/settle.ts'
 
 // The still basin between Sweden and Poland. The two pavilions, their garden
@@ -37,16 +38,19 @@ function surface(w: number, d: number, step: number) {
 // `corner` is the side of a square step cut out of every corner. `sunk` puts the water
 // that far below the rim. The ground has no hole there, so the walls of the basin are
 // found along the line of sight, as if the surface were a window into it.
+// `tiles` lays small blue-green tiles of that size on the floor, seen through a hand of clear
+// water. `trees` adds the light copies of trees, planting and buildings that shop windows mirror too.
 export function stillWater(
   width: number,
   depth: number,
-  { corner: step = 0, reach = poolMirror.reach, sunk = 0 } = {},
+  { corner: step = 0, reach = poolMirror.reach, sunk = 0, tiles = 0, trees = false } = {},
 ) {
   const target = new T.WebGLRenderTarget(1, 1, { ...viewTarget, resolveDepthBuffer: false })
   const uniforms = {
     reflection: { value: target.texture },
     project: { value: new T.Matrix4() },
     mirrored: { value: 0 },
+    tiles: { value: tiles },
     basin: { value: new T.Vector3(width / 2, sunk, depth / 2) },
   }
   const material = new T.ShaderMaterial({
@@ -56,7 +60,7 @@ export function stillWater(
     vertexShader: `varying vec3 site,spot,from;void main(){
       spot=position;from=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
       vec4 p=modelMatrix*vec4(position,1.);site=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;${settled(0.002)}}`,
-    fragmentShader: `uniform sampler2D reflection;uniform mat4 project;uniform float mirrored;uniform vec3 basin;varying vec3 site,spot,from;
+    fragmentShader: `uniform sampler2D reflection;uniform mat4 project;uniform float mirrored,tiles;uniform vec3 basin;varying vec3 site,spot,from;
     // How far a line runs before it meets a wall of the basin.
     float edge(vec2 p,vec2 d){vec2 t=(sign(d)*basin.xz-p)/(d+step(abs(d),vec2(1e-5))*1e-5);return max(0.,min(t.x,t.y));}
     float speck(vec2 p){return fract(sin(dot(floor(p),vec2(12.99,78.23)))*43758.5);}
@@ -94,6 +98,12 @@ export function stillWater(
       float f=.02+.98*pow(1.-max(v.y,0.),5.);
       // Shallow water over a dark, slightly mossy floor.
       vec3 bed=vec3(.043,.045,.029)*(.6+.4*v.y);
+      if(tiles>0.){
+        vec2 cell=(at.xz-v.xz/max(v.y,.15)*.12+slope*9.)/tiles,near=abs(fract(cell)-.5);
+        float soft=fwidth(cell.x)+fwidth(cell.y),line=smoothstep(.4-soft,.46+soft,max(near.x,near.y))/(1.+2.*soft);
+        float one=fract(sin(dot(floor(cell),vec2(12.9898,78.233)))*43758.5453);
+        bed=mix(vec3(.05,.078,.082)*(.75+.5*one),vec3(.105,.12,.112),line);
+      }
       gl_FragColor=vec4(mix(mix(bed,mirror,min(1.,f*1.12+.05)),side,bank),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -133,6 +143,7 @@ export function stillWater(
     mirror.rotation.x *= -1
     mirror.rotation.z *= -1
     mirror.layers.set(poolLayer)
+    if (trees) mirror.layers.enable(reflectedCity)
     mirror.updateMatrixWorld()
     const m = mirror.projectionMatrix.elements
     m[9] *= -1

@@ -145,6 +145,15 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 - ESPAÑA and the architect's painted signature are in `src/signs/espana.ts`, measured on the museum's large copy of A45542S.
 - Open: the stone animals on the lawns, the upper storey, and the hedged garden behind. The porch columns seem to stand about 15 cm too far from the wall in A45542S.
 
+## Bernheim-Jeune and the Maison des Artistes (plots 85 and 85b)
+
+Two white houses side by side by the quay, G94 and G94 bis on plan VII. Code in `src/outer/bernheim.ts`, measures in `bernheimPlan.ts`.
+
+- **Which is which.** The western house is Bernheim-Jeune, plot 85b. The report has the two names the other way round, but the ministry's 00159163 shows the sign of the art publishers on the house with the rounded niche, and that niche is on the western plan.
+- **Bernheim-Jeune.** Front, sign, niche and steps after 00159163 and 00159568 (link only). The bronze in the niche is left out and its block stands empty.
+- **Maison des Artistes.** No photograph from the ground is known. The footprint is from plan VII. Its heights, the dark upper floor, the white frame on the roof and the glazed vault are from the air photograph A-144_0025.
+- **Inferred.** Sashes and mouldings of the Maison des Artistes, and the backs of both. All doors are shut.
+
 ## Rose garden of Luxembourg (plot 88)
 
 Code in `src/outer/roseraie.ts`, measures in `roseraiePlan.ts`. [Measurements](../../research/atlas/roseraie.md).
