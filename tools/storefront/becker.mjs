@@ -165,15 +165,18 @@ box(pose(opening.left + 0.24, floor, -0.5, -0.16, 0.35), 0.2, 0.32, 0.002, 'shee
       }
     }
   flat([[opening.left, 0.12], [opening.right, 0.12], [opening.right, back], [opening.left, back]], low, 'plinth', 1.5, 0.6) // prettier-ignore
-  // The side wall takes the daylight. A47154 shows the back in deep shade.
-  const wall = (a, b, tint = 1) => {
+  // The side wall takes the daylight and stands nearly white behind the queen in
+  // A47154, which shows the back in deep shade.
+  const wall = (a, b, tint = 1, fill = 0) => {
+    const from = kit.parts.length
     run(a, b, low, 3.62, 0.03, 'wall', { out: 0, print: [1, 1], tint })
+    for (const g of kit.parts.slice(from)) g.fill = fill
     run(a, b, floor, floor + 0.085, 0.012, 'skirt', { out: 0.012, finish: 'gloss' })
   }
   // Daylight falls off along the side wall. Behind the name it is already dark.
   const fall = [0.12, 0.42, 0.48, 0.54, 0.6, 0.66, 0.72, 0.78, 0.84, back]
-  for (let i = 1; i < fall.length; i++) wall([opening.left, fall[i]], [opening.left, fall[i - 1]], 1.12 - 0.085 * (i - 1)) // prettier-ignore
-  wall([opening.left, back], [opening.right, back], 0.36)
+  for (let i = 1; i < fall.length; i++) wall([opening.left, fall[i]], [opening.left, fall[i - 1]], 1.2 - 0.035 * (i - 1), 0.9 - 0.06 * (i - 1)) // prettier-ignore
+  wall([opening.left, back], [opening.right, back], 0.42)
   wall([opening.right, 0.76], [opening.right, back], 0.62)
   // Ceiling, facing down.
   const o = part('goods', 'wall', { tint: 0.4 })

@@ -6,10 +6,7 @@ import { body } from './mannequin.mjs'
 
 const kept = new URL('../../.test/cloth/', import.meta.url)
 const mix = (a, b, t) => a + (b - a) * t
-const sources = [
-  readFileSync(new URL('./drape.mjs', import.meta.url), 'utf8'),
-  body.toString(),
-]
+const sources = [readFileSync(new URL('./drape.mjs', import.meta.url), 'utf8'), body.toString()]
 
 // cut is the garment, as a function of the body and its measures. A fall takes about a
 // minute, so it is kept until the cut, the pose or the way of falling changes.
@@ -26,13 +23,20 @@ export function fallen(cut, pose, measures) {
   return out
 }
 
-// Draws it. repeat is the size of the print in metres.
-export function wear({ part }, cloth, frame, region, { repeat = [0.25, 0.45], tint = 1, fill = 0, finish = 'cloth' } = {}) { // prettier-ignore
+// Draws it. repeat is the size of the print in metres, only the panels to keep.
+export function wear(
+  { part },
+  cloth,
+  frame,
+  region,
+  { repeat = [0.25, 0.45], tint = 1, fill = 0, finish = 'cloth', only } = {},
+) {
+  // prettier-ignore
   const { P, N, faces, flat, light } = cloth
   const o = part(finish, region, { frame, tint, fill })
   const ids = flat.map(({ id, panel, at }) =>
     o.v(...P.slice(3 * id, 3 * id + 3), at[0] / repeat[0] + 0.37 * Math.floor(panel / 2), at[1] / repeat[1], mix(0.5, 1.14, light[id] ** 0.8), V(...N.slice(3 * id, 3 * id + 3)))) // prettier-ignore
-  for (const f of faces) o.f(...f.map((i) => ids[i]))
+  for (const f of faces) if (!only || only.includes(flat[f[0]].panel)) o.f(...f.map((i) => ids[i]))
   o.done()
 }
 

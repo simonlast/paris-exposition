@@ -53,31 +53,36 @@ const line = (rows) => {
 
 // ---- Cheeks -------------------------------------------------------------------------
 // Nine boards a side, set in folds and painted white, dark and grey. Tones from the
-// plate, from the road inwards. The wall case is let into the fifth to seventh.
+// plate, from the road inwards. The wall case is let into the fifth to seventh. The
+// eighth runs far inwards. The plate sees it edge on; the colour photograph A47154
+// looks straight at it and shows a brown stripe, then a pale one to the glass.
 const caseHeights = [recess.cases.y - recess.cases.h / 2, recess.cases.y + recess.cases.h / 2]
 {
   const [low, high] = recess.boards
   const paint = [
     ['pale', 1.06],
-    ['stripe', 0.42],
-    ['stripe', 0.72],
+    ['stripe', 0.62],
+    ['stripe', 0.84],
     ['pale', 1.06],
-    ['grey', 0.94],
+    ['stripe', 0.86],
     ['pale', 1.02],
-    ['grey', 0.86],
-    ['stripe', 0.46],
+    ['grey', 1.04],
+    ['stripe', 0.72],
+    ['pale', 0.86],
     ['stripe', 0.8],
   ]
+  const [near, far] = recess.folds.slice(7, 9)
+  const folds = [...recess.folds.slice(0, 8), near.map((q, k) => mix(q, far[k], 0.38)), ...recess.folds.slice(8)] // prettier-ignore
   for (const s of [-1, 1]) {
     const corner = ([x, d]) => V(recess.axis + s * x, 0, -d)
     for (const [j, [region, tint]] of paint.entries()) {
-      const [a, b] = [corner(recess.folds[j]), corner(recess.folds[j + 1])]
+      const [a, b] = [corner(folds[j]), corner(folds[j + 1])]
       const out = V(-(b.z - a.z), 0, b.x - a.x).normalize()
       if (out.z < 0) out.negate()
       const from = random() * 0.4
       const spans = j > 3 && j < 7 ? [[low, caseHeights[0]], [caseHeights[1], high]] : [[low, high]] // prettier-ignore
       for (const [y0, y1] of spans) {
-        const o = part('goods', region, { fill: 0.14, tint })
+        const o = part('goods', region, { fill: j > 5 ? 0.34 : 0.14, tint })
         // The boards are canvas over laths and belly a little between their edges.
         grid(
           o,
@@ -90,10 +95,10 @@ const caseHeights = [recess.cases.y - recess.cases.h / 2, recess.cases.y + reces
             const crease = 0.004 * Math.sin(Math.PI * u) * Math.exp((low - y) / 0.05) * Math.sin(17 * u + 31 * y + j) // prettier-ignore
             const p = (s < 0 ? a : b).clone().lerp(s < 0 ? b : a, u).addScaledVector(out, belly + crease) // prettier-ignore
             // Dark under the beam, and in the angle of each inward fold.
-            const deep = 0.25 + 0.5 * (j / 8)
+            const deep = 0.25 + 0.5 * (j / 9)
             const shade = 0.12 + 0.88 * ease((high - 0.1 - y) / (deep + 0.25))
             const inner = s < 0 ? u : 1 - u
-            const fold = [0, 2, 4, 6, 8].includes(j) ? 1 - 0.18 * ease((inner - 0.72) / 0.28) : 1
+            const fold = [0, 2, 4, 6, 9].includes(j) ? 1 - 0.18 * ease((inner - 0.72) / 0.28) : 1
             return [p.x, y, p.z, 0, 0, shade * fold]
           },
           (u, v) => [from + u * 0.55, (high - mix(y1, y0, v)) / (high - low)],
@@ -115,7 +120,7 @@ const caseHeights = [recess.cases.y - recess.cases.h / 2, recess.cases.y + reces
         ? q.f(row[j - 1][0], row[j][0], row[j][1], row[j - 1][1])
         : q.f(row[j][0], row[j - 1][0], row[j - 1][1], row[j][1])
     q.done()
-    // The jamb of grey plaster in front: a broad roll, a small one and a hollow.
+    // The jamb in front: a broad roll, a small one and a hollow.
     const outline = [
       [1.93, 0.05],
       [1.93, 0.2],
@@ -137,7 +142,7 @@ const caseHeights = [recess.cases.y - recess.cases.h / 2, recess.cases.y + reces
     ]
     const line = curve(outline.map((p, i) => [i / (outline.length - 1), p[0]]))
     const back = curve(outline.map((p, i) => [i / (outline.length - 1), p[1]]))
-    const jamb = part('goods', 'grey', { fill: 0.1, tint: 0.8 })
+    const jamb = part('goods', 'rust', { fill: 0.24, tint: 1 })
     grid(
       jamb,
       64,

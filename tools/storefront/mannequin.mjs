@@ -246,6 +246,8 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
           if (!low[i]) return q
           const r = q.clone()
           for (let k = 0; k < 4; k++) r.addScaledVector(slope(gap, r), -gap(r))
+          // Its lower edge dips under the skin of the bust, or it draws a line.
+          r.addScaledVector(slope(gap, r), -0.0016 * Math.min(1, Math.max(0, (-0.166 - q.y) / 0.014)))
           return r.lerp(q, 1 - low[i])
         }),
         n: n.map((v, i) => v.clone().lerp(out[i], low[i]).normalize()),

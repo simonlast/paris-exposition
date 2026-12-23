@@ -1194,7 +1194,7 @@ since('The lady in the')
   // smooth cheek towards the raised hand and the knot behind can be read.
   // Slim, as the plate has her: 36 cm across the shoulders.
   const g = f.clone().multiply(new Matrix4().makeScale(0.86, 1, 0.94))
-  const look = on(f, -0.004, 1.632, 0.062, 0.03, -0.88, 0.04)
+  const look = on(f, -0.004, 1.618, 0.06, 0.03, -0.88, 0.04)
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   // Bust under the low neckline.
   const chest = [
