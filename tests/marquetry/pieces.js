@@ -55,7 +55,7 @@ export async function drawPieces(canvas, context, read, wait) {
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
 
-  const joined = joinParts(renderer, scene, true)
+  const joined = joinParts(renderer, scene, { fine: true })
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
   const draw = () => {

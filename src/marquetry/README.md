@@ -8,16 +8,13 @@ See it: `npm run dev`, then open `/examples/marquetry/`. Add `?plain` for three.
 
 ## Use
 
-The door, `joinParts`, still stands in `src/renderer/joined.ts` and will move in here.
-
 ```ts
 const { gl } = await openWebGPU(canvas, { show: true })
 const renderer = new WebGLRenderer({ canvas, context: gl })
 
 movesAlone(sails) // before joining: whatever will move as a whole
 scene.updateMatrixWorld(true)
-const joined = joinParts(renderer, scene, true, true)
-camera.layers.enable(3) // the visitor's own camera
+const joined = joinParts(renderer, scene, { fine: true, more: true })
 
 while (joined.send(48e6)) await nextFrame() // it can be drawn once this ends
 const own = cutters() // workers
@@ -31,16 +28,16 @@ function frame() {
 }
 ```
 
-| Call                                     | What it does                                                                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `openWebGPU(canvas, { show, kept })`     | Gives a context that three.js takes for WebGL. `kept` holds shaders translated earlier; without it two translators are fetched first |
-| `joinParts(renderer, scene, fine, more)` | Takes over the scene. `fine` readies it for `refine`; `more` says that things will be added later, so shapes are kept in memory      |
-| `send(bytes)`                            | Sends a part. Tells whether there is more                                                                                            |
-| `refine(cut)`                            | Cuts shapes and hands them to the store. Give it `cutters().cut`, or `cutShape` to do it on the spot                                 |
-| `add(root)`                              | Joins something new. Put it in the scene and update its matrices first; then `send` until it is done and call `show()`               |
-| `prepare`, `done`                        | Before and after each `render`                                                                                                       |
-| `recast()`                               | Whether shadows should be drawn again because finer pieces have come                                                                 |
-| `store()`                                | What is on the card: `used`, `sent`, `waits()`, `full()`                                                                             |
+| Call                                  | What it does                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openWebGPU(canvas, { show, kept })`  | Gives a context that three.js takes for WebGL. `kept` holds shaders translated earlier; without it two translators are fetched first                                                                                                                                                                                                                                                    |
+| `joinParts(renderer, scene, options)` | Takes over the scene. `fine` readies it for `refine`; `more` says that things will be added later, so shapes stay in memory; `height` is the height in dots that detail is chosen for (1300); `isEye` tells the visitor's camera from a mirror's, or else the first one drawn is; `sunLayer` is a layer that joined things keep off; `find` hands over shapes cut before (`library.ts`) |
+| `send(bytes)`                         | Sends a part. Tells whether there is more                                                                                                                                                                                                                                                                                                                                               |
+| `refine(cut)`                         | Cuts shapes and hands them to the store. Give it `cutters().cut`, or `cutShape` to do it on the spot                                                                                                                                                                                                                                                                                    |
+| `add(root)`                           | Joins something new. Put it in the scene and update its matrices first; then `send` until it is done and call `show()`                                                                                                                                                                                                                                                                  |
+| `prepare`, `done`                     | Before and after each `render`                                                                                                                                                                                                                                                                                                                                                          |
+| `recast()`                            | Whether shadows should be drawn again because finer pieces have come                                                                                                                                                                                                                                                                                                                    |
+| `store()`                             | What is on the card: `used`, `sent`, `waits()`, `full()`                                                                                                                                                                                                                                                                                                                                |
 
 ## What is drawn how
 
@@ -50,6 +47,7 @@ function frame() {
 | The same, below an object given to `movesAlone`                       | Whole, follows its object                                                                                     |
 | The same, added with `add`                                            | Whole, at full detail                                                                                         |
 | An `InstancedMesh` whose `instanceMatrix` is not static               | Whole, filled again whenever it changes. It needs a `boundingSphere` that holds everywhere it will ever reach |
+| A mesh with an attribute named in `changesAlways`                     | By three.js as usual                                                                                          |
 | Glass, cut-out pictures, skinned and morphing shapes, other materials | By three.js as usual                                                                                          |
 
 An object that shows no triangle because it, or anything above it, is hidden costs nothing. Taking a joined object out of the scene does not stop it from being drawn yet: hide it with `visible = false`. Its shape stays in memory.
@@ -71,15 +69,20 @@ Leaves and grass: set `geometry.userData.massed = true` on a shape made of many 
 - Draw moving things or things from `add` in pieces.
 - Open again after a lost card with the same scene objects.
 
+A few marks have to be set before joining: `movesAlone(object)`, `hasVersions(mesh, versions)` for a mesh that changes its shape with distance, `whenLooking(mesh, tell)` to hear which camera looks, `trimsOnly(hook)` for a hook that only leaves out what cannot be seen, and `runsOn(name)` for an instanced attribute that counts on with the corners.
+
 ## Files
 
-| File                                                   | Holds                                                               |
-| ------------------------------------------------------ | ------------------------------------------------------------------- |
-| `webgpu.ts`, `gl.ts`, `glsl.ts`, `kept.ts`, `again.ts` | Three.js on WebGPU: the context, its shaders, and draws that repeat |
-| `shape.ts`, `cut.ts`, `cut.worker.ts`, `measure.ts`    | Cutting a shape into pieces and measuring how far each is off       |
-| `file.ts`, `ready.ts`                                  | Pieces as a file, and shapes cut before the page opened             |
-| `store.ts`, `room.ts`, `sheet.ts`                      | The room on the card                                                |
-| `chooser.ts`, `lists.ts`, `aim.ts`                     | Choosing pieces                                                     |
+| File                                                            | Holds                                                                           |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `webgpu.ts`, `gl.ts`, `glsl.ts`, `kept.ts`, `again.ts`          | Three.js on WebGPU: the context, its shaders, and draws that repeat             |
+| `shape.ts`, `cut.ts`, `cut.worker.ts`, `measure.ts`             | Cutting a shape into pieces and measuring how far each is off                   |
+| `file.ts`, `ready.ts`                                           | Pieces as a file, and shapes cut before the page opened                         |
+| `store.ts`, `room.ts`, `sheet.ts`                               | The room on the card                                                            |
+| `chooser.ts`, `lists.ts`, `aim.ts`                              | Choosing pieces                                                                 |
+| `joined.ts`, `roster.ts`, `levels.ts`, `unlaced.ts`, `blend.ts` | The door: takes a scene over, keeps what shows, and lets finishes share shaders |
+| `library.ts`                                                    | Finds shapes that were cut when a site was built                                |
+| `switches.ts`                                                   | What a test may switch, on `window.renderProbe`                                 |
 
 ## Tests
 

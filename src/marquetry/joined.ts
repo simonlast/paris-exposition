@@ -1,7 +1,6 @@
 import * as T from 'three'
 import { unlaced } from './unlaced.ts'
 import { probe } from './switches.ts'
-import { sunOnly } from './layers.ts'
 import type { Repeats } from './again.ts'
 import { aim, inView, placedAt, type Placed, type View } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
@@ -148,8 +147,6 @@ export interface Versioned extends T.Object3D {
   takeParts(): Part[]
 }
 const versioned = (o: T.Object3D): o is Versioned => 'takeParts' in o
-// The height of a view in pixels when versions are chosen.
-export const viewHeight = 1300
 // Meshes that swap their geometry with distance: all versions, finest first, and
 // the largest thing that each leaves out, in metres.
 type Versions = { shapes: T.BufferGeometry[]; cells: readonly number[] }
@@ -172,10 +169,15 @@ export function whenLooking(mesh: T.Object3D, tell: (camera: T.Camera) => void) 
 // What moves by itself after the scene is built.
 const moving = new WeakSet<T.Object3D>()
 export const movesAlone = (object: T.Object3D) => void moving.add(object)
+// Lists with one number for each copy, which counts on with the corners of a shape. A shader
+// adds the number of the corner to it.
+const running = new Set<string | undefined>()
+export const runsOn = (name: string) => void running.add(name)
+// Lists that say anew in every frame how a mesh is drawn. Such a mesh is left alone.
+const lively = new Set<string>()
+export const changesAlways = (name: string) => void lively.add(name)
 // Numbers of their own that change from frame to frame.
 const moves = (o: T.Object3D | null): boolean => !!o && (moving.has(o) || moves(o.parent))
-
-const lively = ['handoff', 'levelMix']
 
 const width = 1024
 // Stands for a draw of pieces that stay on the card.
@@ -417,7 +419,7 @@ function eligible(mesh: T.Object3D): mesh is T.Mesh {
     mesh instanceof T.SkinnedMesh
   )
     return false
-  if (lively.some((k) => g.hasAttribute(k))) return false
+  if (Object.keys(g.attributes).some((k) => lively.has(k))) return false
   let moves = false
   mesh.traverseAncestors((o) => void (moves ||= moving.has(o)))
   if (moving.has(mesh) || (moves && several(mesh))) return false
@@ -600,7 +602,7 @@ type Place = {
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
 const gap = 512
-// How far off a piece may be drawn, in pixels of a window of `viewHeight`.
+// How far off a piece may be drawn, in pixels of a window of the height that is asked for.
 const error = 0.5
 // Cameras whose picture is not looked at as closely as the view itself, and how many times
 // larger an error may be there.
@@ -717,9 +719,22 @@ function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
 /** Finds the pieces of a shape that was cut before. `places` has every matrix it stands with. */
 export type Find = (job: Job, places: () => number[]) => Ready | undefined
 type Places = (g: T.BufferGeometry) => number[]
+export type Options = {
+  /** Ready for `refine`, which cuts shapes into pieces. */
+  fine?: boolean
+  /** Things will be added later, so shapes stay in memory. */
+  more?: boolean
+  find?: Find
+  /** The height in dots that detail is chosen for, however large the window is. */
+  height?: number
+  /** Which camera is the visitor's own, not that of a mirror. The first one if not told. */
+  isEye?: (camera: T.Camera) => boolean
+  /** A layer that joined things are not on, for a camera that only wants the shadows drawn. */
+  sunLayer?: number
+}
 // What moves, or changes with what the finish hands it, is drawn whole.
 const stands = ({ mesh, share, refills, own }: Part) =>
-  !share && !refills && !moves(mesh) && own?.name !== 'lightOffset'
+  !share && !refills && !moves(mesh) && !running.has(own?.name)
 // With `least`, shapes of so many triangles or more may be cut in pieces. Those that
 // `find` has in pieces already bring no vertices.
 function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
@@ -1063,10 +1078,11 @@ export const joinedIn = (scene: T.Scene) => joins.get(scene)
 export function joinParts(
   renderer: T.WebGLRenderer,
   scene: T.Scene,
-  fine = false,
-  more = false,
-  find?: Find,
+  { fine = false, more = false, find, height: viewHeight = 1300, isEye: eyes, sunLayer }: Options = {},
 ) {
+  // The camera of the first picture.
+  let visitor: T.Camera | undefined
+  const isEye = eyes ?? ((camera: T.Camera) => camera === visitor)
   const gl = renderer.getContext() as WebGL2RenderingContext
   const multi = gl.getExtension('WEBGL_multi_draw')
   const groups: Group[] = []
@@ -1087,7 +1103,7 @@ export function joinParts(
   // Which of them a camera has. What a mirror shows is kept while it stands still.
   function seenBy(camera: T.Camera, eye = camera, pass = 'colour') {
     if (pass === 'shadow') return views!.sun
-    if (eye.layers.isEnabled(3)) return views!.eye
+    if (isEye(eye)) return views!.eye
     const { others } = views!
     let one = others.get(camera)
     if (!one) {
@@ -1481,7 +1497,7 @@ export function joinParts(
             const at = rows.length
             for (let k = 0; k < 4 * rowsFor(own); k++) rows.push(0)
             // Such a list that runs on with the number of the corner.
-            writeCopy(rows, at, i, matrix, colour, own, own?.name === 'lightOffset' ? -base : 0)
+            writeCopy(rows, at, i, matrix, colour, own, running.has(own?.name) ? -base : 0)
           }
           if (cells) {
             const [g] = part.shapes
@@ -1558,7 +1574,7 @@ export function joinParts(
       mesh.updateMatrix()
       mesh.matrixAutoUpdate = false
       mesh.layers.enableAll()
-      mesh.layers.disable(sunOnly)
+      if (sunLayer !== undefined) mesh.layers.disable(sunLayer)
       mesh.customDepthMaterial = model.customDepthMaterial
         ? finishOf(key + 'depth', () =>
             finishFrom(model.customDepthMaterial!, table, copied, own, undefined, sheet?.layout),
@@ -1759,8 +1775,7 @@ export function joinParts(
   // The size of an error that can just be seen, at a distance of one metre. A mirror has fewer
   // dots than the window.
   function slopeFor(eye: T.Camera, texel = 0) {
-    const high =
-      texel || eye.layers.isEnabled(3) ? viewHeight : (renderer.getRenderTarget()?.height ?? viewHeight)
+    const high = texel || isEye(eye) ? viewHeight : (renderer.getRenderTarget()?.height ?? viewHeight)
     const focal = (eye.projectionMatrix.elements[5] * Math.min(viewHeight, high)) / 2
     return ((probe?.error ?? error) * (softer.get(eye) ?? 1)) / focal
   }
@@ -1839,7 +1854,7 @@ export function joinParts(
     sidesOf(view)
     const roll = all.showing(eye.layers, pass === 'colour' ? eye : undefined)
     // The card finds out by itself what the eye cannot see, piece by piece.
-    if (eye.layers.isEnabled(3) && !probe?.sorted) {
+    if (isEye(eye) && !probe?.sorted) {
       bits = roll.bits
       cards.forEach((group, k) => (group[pass].triangles = roll.many[k]))
       return
@@ -2085,6 +2100,7 @@ export function joinParts(
       start.finish()
       frames++
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
+      visitor ??= camera
       chosen = camera
       const list =
         views && !casting && !probe?.plain && !probe?.anew && hidden
@@ -2114,7 +2130,7 @@ export function joinParts(
       pack()
       if (byCard) {
         ask(seenBy(camera), camera, dot, camera, !!hidden)
-        if (camera.layers.isEnabled(3)) lookAhead(camera)
+        if (isEye(camera)) lookAhead(camera)
       }
       // Only now it is known which draws can be repeated: the lists may have grown.
       list?.next()

@@ -29,9 +29,7 @@ export async function stage(
   Object.assign(renderer.shadowMap, { enabled: true, autoUpdate: false, needsUpdate: true })
   scene.updateMatrixWorld(true)
   if (!plain) for (const one of moving) movesAlone(one)
-  const joined = plain ? undefined : joinParts(renderer, scene, true, true)
-  // Tells which camera is the visitor's own.
-  camera.layers.enable(3)
+  const joined = plain ? undefined : joinParts(renderer, scene, { fine: true, more: true })
   let ready = Promise.resolve()
   if (joined) {
     while (joined.send(48e6)) await new Promise((next) => setTimeout(next))
