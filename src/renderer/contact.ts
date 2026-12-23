@@ -480,7 +480,7 @@ export function contactPass() {
     // Higher still the haze lightens the picture by itself.
     const { y } = camera.position
     const above = walk
-      ? 0.9 * T.MathUtils.smoothstep(y, 20, 120) - 0.8 * T.MathUtils.smoothstep(y, 130, 330)
+      ? 0.9 * T.MathUtils.smoothstep(y, 20, 120) - 0.5 * T.MathUtils.smoothstep(y, 130, 330)
       : 0
     uniforms.gain.value = 2 ** (ev + above)
     uniforms.strength.value = strength
