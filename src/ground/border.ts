@@ -31,6 +31,18 @@ function beforeFabert(line: number[]) {
   return kept
 }
 
+// The chart shuts the street north of the Petit Palais at its edge. The road goes
+// on there, and streetKerbs.json has its kerbs.
+function openStreet<K extends { line: number[] }>(kerb: K): K[] {
+  const { line } = kerb
+  const shut = (i: number) => line[i] > 47.45 && line[i + 1] < -330
+  const runs: number[][] = [[]]
+  for (let i = 0; i < line.length; i += 3)
+    if (!shut(i)) runs.at(-1)!.push(...line.slice(i, i + 3))
+    else if (runs.at(-1)!.length) runs.push([])
+  return runs.filter((run) => run.length > 3).map((run) => ({ ...kerb, line: run }))
+}
+
 // On the house side the footway lies level with the kerb and runs in under the
 // fronts. Ten metres on `out` tell the material that these are slabs.
 const paved: [out: number, y: number, tilt: number, mark?: number][] = [
@@ -46,8 +58,12 @@ const paved: [out: number, y: number, tilt: number, mark?: number][] = [
 // with the road on the right.
 export function borderGeometry() {
   return sweepKerbs([
-    ...kerbs.map((k) => ({ ...k, line: beforeFabert(k.line), side: 0 })),
-    ...streets.map((k) => ({ ...k, side: 1, paved: !k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128) })),
+    ...kerbs.flatMap(openStreet).map((k) => ({ ...k, line: beforeFabert(k.line), side: 0 })),
+    ...streets.map((k) => ({
+      ...k,
+      side: 1,
+      paved: !k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128),
+    })),
     ...concorde.map((k) => ({ ...k, side: 1 })),
     ...albertKerbs().map((k) => ({ ...k, side: 1 })),
   ])
