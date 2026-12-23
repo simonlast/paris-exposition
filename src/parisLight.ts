@@ -279,7 +279,9 @@ function exposure(id: string): {
     case 'A45677':
       return { sun: paris(189, 15), haze: 0.85, strength: 1.5, sky: 0.95, environment: 0.8 }
     // The court wall faces this sun squarely and is the whitest thing in the plate.
+    // The sun has come round far enough to reach the gravel.
     case 'A45678S':
+      return { sun: paris(189, 9.2), haze: 0.6, strength: 3.4, sky: 0.95, environment: 0.8, bounce: 1.3 }
     // The same court, along its walk, in the same clear sun.
     case 'A45681S':
       return { sun: paris(189, 8.3), haze: 0.6, strength: 3.4, sky: 0.95, environment: 0.8, bounce: 1.3 }
@@ -441,7 +443,7 @@ function exposure(id: string): {
       // The dormers throw their shadows down the northern slope: early morning.
       return { sun: paris(172, 8.2), haze: 0.74, strength: 3, sky: 0.86, environment: 0.7 }
     case 'A45549S':
-      return { sun: paris(172, 8.2), haze: 0.86, strength: 2.4, sky: 0.86, environment: 0.7 }
+      return { sun: paris(172, 7.5), haze: 0.86, strength: 2.6, sky: 1.2, environment: 1 }
     // November. The east fronts are lit over a wet road.
     // The eave's shadow crosses the gallery's wall 1.9 m up, and Lyon's reaches
     // the porch: morning. The plate is so exposed that shade is pale.
@@ -721,7 +723,7 @@ function exposure(id: string): {
     // north wall of the Greek house. September is veiled. The Danish door has the sun straight on.
     // The Yugoslav plate is a bright November day without shadows.
     case 'A45553':
-      return { sun: paris(june18, 6.4), haze: 0.35, strength: 3.6, sky: 0.95, environment: 0.8 }
+      return { sun: paris(june18, 6.4), haze: 0.5, strength: 3.6, sky: 4, environment: 3.4, bounce: 2 }
     case 'A47119S':
       return { sun: paris(269, 14.6), haze: 0.95, strength: 1.9, sky: 1.2, environment: 1 }
     case 'CNAM-II-79':
