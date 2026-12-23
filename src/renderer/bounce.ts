@@ -345,6 +345,10 @@ vec3 plainBounce(vec3 c){
 // The light round a leaf, from all sides alike, as leaves turn every way.
 // How open the sky is over a crown, for the light that comes through its leaves.
 float crownSky=1.;
+// How much of the light round its crown a leaf gets, by its place and tilt.
+float leafShare=1.;
+// What shines through it from the sky behind.
+vec3 leafGlow=vec3(0.);
 vec4 lightAround(vec3 p,out float edge){
   vec3 q=p-${vec(grid.lower)};
   float rest=${(grid.wings * cell[2]).toFixed(4)}-q.z;

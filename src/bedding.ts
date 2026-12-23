@@ -329,7 +329,7 @@ function spruce(w: Weave, free = false) {
     k = 0
   while (y < H - 0.3) {
     const t = y / H
-    const arms = free ? 4 : t > 0.8 ? 4 : 5
+    const arms = free || t > 0.8 ? 5 : 6
     // Some years were better than others.
     const year = 0.78 + 0.34 * w.rnd()
     for (let i = 0; i < arms; i++) {
@@ -358,7 +358,7 @@ function spruce(w: Weave, free = false) {
           )
       const path = [0, 0.25, 0.5, 0.75, 1].map(bough)
       w.stem(path, 0.006 + 0.009 * reach, 0.0025, bark, 0.42, 0.35)
-      const twigs = Math.round(free ? 7 + 15 * reach : 5 + 11 * reach)
+      const twigs = Math.round(free ? 10 + 21 * reach : 7 + 14 * reach)
       for (let j = 0; j < twigs; j++) {
         const u = 0.14 + (0.86 * (j + w.rnd())) / twigs
         const hand = j % 2 ? 1 : -1
@@ -395,7 +395,7 @@ function spruce(w: Weave, free = false) {
             point,
             V(w.jit(0.55), 1, w.jit(0.55)).normalize(),
             0.075 + 0.05 * w.rnd(),
-            0.027,
+            0.034,
             c,
             access,
             0.25 + 0.5 * u,
@@ -403,7 +403,7 @@ function spruce(w: Weave, free = false) {
         }
       }
     }
-    y += free ? 0.2 + 0.2 * w.rnd() : 0.3 + 0.14 * w.rnd()
+    y += free ? 0.17 + 0.17 * w.rnd() : 0.3 + 0.14 * w.rnd()
     k++
   }
 }

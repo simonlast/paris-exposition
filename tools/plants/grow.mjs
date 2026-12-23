@@ -976,12 +976,12 @@ export function grow(form) {
       const span = size * (form.fine ?? 1)
       const node = add(n.at, axis, -0.035 * Math.floor(j / 2))
       let p = add(node, out, stalk)
-      // Chestnut leaves hang, the outer tiers most, so a crown shows its lit
-      // upper faces to someone in the street.
-      const blade = unit([out[0], out[1] - (n.shoot ? 0.22 + 0.6 * tier + 0.35 * rnd() : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
+      // The hands of a shoot lie nearly level and only the outer tiers hang, so that a
+      // bough is a lit roof over a dark room (A73770X).
+      const blade = unit([out[0], out[1] - (n.shoot ? 0.06 + 0.36 * tier + 0.26 * rnd() : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
       // The hands of one shoot lie over each other like tiles and face out, so whole
       // boughs catch the light together (A45538).
-      const loose = n.shoot ? 0.4 : 0.75, open = n.shoot ? 0.5 : 0.3
+      const loose = n.shoot ? 0.34 : 0.75, open = n.shoot ? 0.32 : 0.3
       let up = unit([loose * (rnd() - 0.5) + out[0] * open, 1, loose * (rnd() - 0.5) + out[2] * open])
       up = unit(add(up, blade, -dot(up, blade)))
       // The stalk drawn in treeCrown.ts then ends on the twig.

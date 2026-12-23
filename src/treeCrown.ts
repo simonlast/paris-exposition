@@ -874,7 +874,8 @@ const light = `
   #include <lights_fragment_end>
   // Deep inside, light still arrives through the leaves above, greener at
   // every pass, and from the pale ground below.
-  float open=mix(mix(.32,.62,near),2.8,vLeaf.x);
+  // Between the lit boughs a crown is nearly black (A73770X, A45526).
+  float open=mix(.26,3.,vLeaf.x*mix(1.,.45+.55*vLeaf.x,near));
   // Far off, the shade between the leaves is finer than the few that are drawn.
   float shaded=mix(1.,.5,smoothstep(20.,130.,vFar.x));
   open*=shaded;
@@ -910,9 +911,13 @@ const light = `
   float place=dot(reflectedLight.indirectDiffuse,vec3(PI))/max(.003,diffuseColor.r+diffuseColor.g+diffuseColor.b);
   float clearing=smoothstep(.2,1.5,place);
   open*=.6+.4*clearing;
-  float apart=mix(.5,1.45,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
+  float apart=mix(.34,1.62,smoothstep(-.5,.9,upward))*(.62+.76*fract(sin(vLeaf.w*431.3)*613.1))*mix(.72,1.2,vLeaf.z);
+  float share=open*mix(1.,apart,near*step(vLeaf.y,1.5));
+  #ifdef BOUNCE
+    leafShare=.75*share;
+  #endif
   // A leaf lets through nearly as much of the sky behind it as it sends back.
-  reflectedLight.indirectDiffuse*=1.9*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
+  reflectedLight.indirectDiffuse*=1.9*share*green;
   #ifdef USE_ENVMAP
     // The light of a photograph is filled up for its stone in the shade. Leaves need
     // no more of it: before Monaco (A45403) they are the darkest thing in the plate.
@@ -923,15 +928,14 @@ const light = `
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
     vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    float seen=.25+.75*clearing;
+    vec3 shine=diffuseColor.rgb*vec3(.2,.19,.115)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*(.25+.75*clearing);
+    reflectedLight.indirectDiffuse+=shine;
     #ifdef BOUNCE
-      // Under a grove there is hardly any sky to let through.
-      seen*=.12+.88*smoothstep(.05,.6,crownSky);
+      leafGlow=shine;
     #endif
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*seen;
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
-  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);
+  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25+.9*smoothstep(.3,.95,upward),near):.4);
 `
 type Pull = {
   picked?: number

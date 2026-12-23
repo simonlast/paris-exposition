@@ -4,6 +4,7 @@ import { grow, type Seedling } from './bedding.ts'
 import { coursFrames } from './cours/index.ts'
 import { monaco } from './cours/monaco.ts'
 import { bedding } from './cours/monacoGarden.ts'
+import { clippedBox } from './cours/clippedBox.ts'
 import { sweden, swedishPots } from './cours/sweden.ts'
 import { patioPlants } from './gates/patioBeds.ts'
 import { within } from './kit.ts'
@@ -28,6 +29,7 @@ export function coursBeds() {
   maghrebPlants()
   hallPlants()
   const frames = coursFrames()
+  clippedBox(frames)
   // A45691. No two pots are of a height. The fifth is the fullest, and the
   // one nearest the camera holds a cutting of three or four leaves.
   within(frames.sweden, () => {

@@ -123,6 +123,16 @@ function pier(f: Form, x: number, z: number, bearing: number) {
     )
   })
 }
+// On either hand of the middle. Their plants are in clippedBox.ts.
+export const concordeTubs = [
+  [4.7, 13.4],
+  [10.1, 10.6],
+]
+export const concordeBays = [
+  [2.55, 11.9],
+  [6.5, 6.8],
+  [8.6, 2.4],
+]
 // Straight faceted tub on a broad round foot, with a ragged tuft in it.
 function planter(f: Form, x: number, z: number) {
   f.use('stone', bright)
@@ -140,13 +150,6 @@ function planter(f: Form, x: number, z: number) {
     )
   drum(0, 0.34, 0.7, 16)
   drum(0.34, 1.04, 0.37, 12)
-  for (const [dx, dz, r, y] of [
-    [0, 0, 0.36, 1.22],
-    [0.2, 0.1, 0.24, 1.34],
-    [-0.17, 0.12, 0.26, 1.3],
-    [0.02, -0.2, 0.25, 1.36],
-  ])
-    f.ball(x + dx, y, z + dz, r, 420, [0x5f6b3a, 0x75804a, 0x8a6a3a, 0x4d5a30], 0.085, 0.85)
 }
 function standard(f: Form, x: number, z: number) {
   f.use('wood', 0x6a5a44)
@@ -160,7 +163,6 @@ function standard(f: Form, x: number, z: number) {
     ],
     8,
   )
-  f.ball(x, 2.1, z, 0.44, 1500, [0x47552c, 0x586738, 0x38452a], 0.055)
 }
 // Ticket booth of painted board, standing on its corner. The 2000 px scan of
 // A47212S shows three bands of grey-green, darkest below, a round notice, two
@@ -565,14 +567,8 @@ export function concordeGate() {
   // cut lines of text below.
   f.at(px, 0, pz, -45, () => relief(f, -1.04, 3.48, 1.04))
   for (const s of [-1, 1]) {
-    planter(f, s * 4.7, 13.4)
-    planter(f, s * 10.1, 10.6)
-    for (const [x, z] of [
-      [2.55, 11.9],
-      [6.5, 6.8],
-      [8.6, 2.4],
-    ])
-      standard(f, s * x, z)
+    for (const [x, z] of concordeTubs) planter(f, s * x, z)
+    for (const [x, z] of concordeBays) standard(f, s * x, z)
     kiosk(f, s * 8.5, 12.4, 45, s)
   }
   // All of the above was fitted at a ring radius of 11.28 m. Plumet's plan

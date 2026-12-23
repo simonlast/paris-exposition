@@ -833,31 +833,6 @@ function avenueLamp(f: Form) {
   })
 }
 
-// A clipped yew, thin and dark, with sprigs that break its outline.
-function yew(f: Form, x: number, z: number, r: number, h: number) {
-  const wide = (t: number) => r * Math.min(1, 6 * t + 0.35) * (1 - t) ** 0.8
-  f.use('wood', 0x1c2417)
-  f.lathe(
-    x,
-    z,
-    Array.from({ length: 13 }, (_, i) => [0.03 + (h * i) / 12, wide(i / 12) * 0.86]),
-    16,
-  )
-  for (let i = 0; i < 5200; i++) {
-    const t = 1 - Math.sqrt(f.random())
-    const a = f.random() * 2 * Math.PI
-    const swell = 1 + 0.07 * Math.sin(a * 3 + t * 9) + 0.05 * Math.sin(a * 5 - t * 21)
-    const R = wide(t) * swell * (0.86 + 0.16 * f.random())
-    const n = new Vector3(Math.cos(a), 0.45, Math.sin(a)).normalize()
-    f.leaf(
-      [x + R * Math.cos(a), 0.04 + t * h, z + R * Math.sin(a)],
-      n,
-      0.05 * f.vary(0.4),
-      [0x3a4a2c, 0x46572f, 0x2f3d25, 0x55663a],
-    )
-  }
-}
-
 export function monacoGarden() {
   const f = new Form(6414)
   // Loose earth, heaped against the wall.
@@ -923,7 +898,6 @@ export function monacoGarden() {
   agave(f, -7.62, 0.22, -1.75, 0.32, 18)
   agave(f, -7.7, 0.22, -4.45, 0.36, 18)
   agave(f, -6.72, 0.22, 1.45, 0.3, 16)
-  yew(f, -12.4, -0.3, 0.34, 1.52)
   fountain(f)
   avenueLamp(f)
   return f

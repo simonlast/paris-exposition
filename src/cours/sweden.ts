@@ -1032,11 +1032,11 @@ export function tub(f: Form, x: number, y: number, z: number) {
       f.tube(curl, (t) => 0.018 - 0.007 * t, 6)
     }
   }
-  // Thousands of small leaves, clipped close and a little uneven.
-  const greens = [0x2c3a18, 0x5d7030, 0x4d5f26, 0x425322, 0x6c7f3a, 0x5a6a32]
-  f.ball(x, y + 0.94, z, 0.365, 9000, greens, 0.021)
 }
-// Ankle-high clipped box, leaf by leaf over a dark core.
+export const swedishTubs = [
+  [5.24, 21.65],
+  [-5, 21.65],
+]
 // Edging of the lawn along the avenue, turning the corner to the door (A46147S).
 export const edging: [number, number][] = [
   [9.62, 17.3],
@@ -1049,25 +1049,6 @@ export const edging: [number, number][] = [
   [6.85, -2.45],
   [5.6, -2.6],
 ]
-function hedge(f: Form, x0: number, x1: number, z: number, y: number, tall = 1) {
-  f.use('wood', 0x2f3d20)
-  f.box((x0 + x1) / 2, y, z, x1 - x0 - 0.06, 0.13 * tall, 0.1 * tall, 0.04)
-  const count = Math.round((x1 - x0) * 900 * tall ** 1.5)
-  for (let i = 0; i < count; i++) {
-    const a = f.random() * Math.PI
-    const out = new Vector3((f.random() - 0.5) * 0.5, Math.sin(a), Math.cos(a))
-    f.leaf(
-      [
-        x0 + f.random() * (x1 - x0),
-        y + 0.02 + (0.13 + 0.07 * f.random()) * tall * Math.sin(a) + 0.015 * f.random(),
-        z + (0.07 + 0.06 * f.random()) * tall * Math.cos(a),
-      ],
-      out,
-      0.034,
-      [0x4c5c2c, 0x5f7036, 0x3b4a24, 0x6d7a42],
-    )
-  }
-}
 function bench(f: Form, x: number, y: number, z: number, bearing: number) {
   f.at(x, y, z, bearing, () => {
     f.use('metal', 0x2a2e2b)
@@ -1318,19 +1299,8 @@ function forecourt(f: Form) {
     ].map(([h, r]) => [top + h, r]),
     32,
   )
-  for (const x of [5.24, -5]) tub(f, x, g, 21.65)
-  // The low box edging of the long grass and the path that crosses it. The
-  // grass is in swedenGrounds.ts.
-  // It stops just past the tub, where the gravel of the path comes in. A45526.
-  hedge(f, -10.5, 4.86, 21.05, g, 1.6)
-  hedge(f, 5.62, 6.4, 21.05, g, 1.6)
-  for (const [i, [x1, z1]] of edging.slice(1).entries()) {
-    const [x0, z0] = edging[i]
-    const long = Math.hypot(x1 - x0, z1 - z0)
-    f.at((x0 + x1) / 2, 0, (z0 + z1) / 2, Math.atan2(z1 - z0, x1 - x0) / (Math.PI / 180), () =>
-      hedge(f, -long / 2 - 0.05, long / 2 + 0.05, 0, g),
-    )
-  }
+  // The box in them and the low edgings are planted in clippedBox.ts.
+  for (const [x, z] of swedishTubs) tub(f, x, g, z)
   // Folding iron guards at the ends of the steps.
   f.use('metal', iron)
   for (const [x, z, w] of [

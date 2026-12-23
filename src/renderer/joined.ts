@@ -149,7 +149,9 @@ const moves = (o: T.Object3D | null): boolean => !!o && (moving.has(o) || moves(
 
 const lively = ['handoff', 'levelMix']
 
-const width = 1024
+// 2048 wide, so that a full scene stays under the 8192 rows that many cards allow.
+const widthBits = 11
+const width = 1 << widthBits
 const lookup = `
   uniform highp sampler2D joinedTable;
   attribute float joinedFirst;
@@ -164,14 +166,14 @@ const lookup = `
   #ifdef USE_NORMALMAP_OBJECTSPACE
     varying mat3 joinedTurn;
   #endif
-  vec4 joinedRow(int i){ return texelFetch(joinedTable,ivec2(i&${width - 1},i>>10),0); }
+  vec4 joinedRow(int i){ return texelFetch(joinedTable,ivec2(i&${width - 1},i>>${widthBits}),0); }
   void joinedPlace(){
     // Below nought, every copy has a fifth row for what it carries.
     float base;
     if(joinedShift<0){
       int slot=gl_DrawID-1-joinedShift;
       int at=slot>>2;
-      base=texelFetch(joinedOrder,ivec2(at&${width - 1},at>>10),0)[slot&3];
+      base=texelFetch(joinedOrder,ivec2(at&${width - 1},at>>${widthBits}),0)[slot&3];
     }else{
       int piece=int(joinedFirst)+joinedShift+gl_DrawID;
       base=joinedRow(piece>>2)[piece&3];
