@@ -109,7 +109,9 @@ function bird(side) {
       for (let i = 1; i < c.length; i++)
         for (let k = i === 1 ? 0 : 1; k <= 8; k++) {
           const t = k / 8
-          line.push(V(x + s * (i % 2 ? 6.2 : -6.2) * Math.sin(Math.PI * t), c[i - 1] + (c[i] - c[i - 1]) * t, 0))
+          line.push(
+            V(x + s * (i % 2 ? 6.2 : -6.2) * Math.sin(Math.PI * t), c[i - 1] + (c[i] - c[i - 1]) * t, 0),
+          )
         }
       strip(line, 2, 0.005, 1, (i) => s * 0.0026 * Math.cos((Math.PI * i) / 8))
     }
@@ -129,24 +131,49 @@ function bird(side) {
       top = o.v(m.x, m.y, face + 0.0195, 0.5, 0.9)
     const turn = side < 0 ? (f) => f.reverse() : (f) => f
     for (let i = 0; i < ring.length; i++) {
-      for (let j = 1; j < 4; j++) o.f(...turn([rows[j - 1][i], rows[j][i], rows[j][i + 1], rows[j - 1][i + 1]]))
+      for (let j = 1; j < 4; j++)
+        o.f(...turn([rows[j - 1][i], rows[j][i], rows[j][i + 1], rows[j - 1][i + 1]]))
       o.f(...turn([rows[3][i], top, rows[3][i + 1]]))
     }
     o.done()
     strip([...ring, ring[0]], 1.7, 0.012, 1)
     // Veins, and the rivets of the crown.
-    for (const [u, v] of [[-0.5, -0.72], [0, -0.76], [0.5, -0.72]]) // prettier-ignore
+    for (const [u, v] of [
+      [-0.5, -0.72],
+      [0, -0.76],
+      [0.5, -0.72],
+    ])
+      // prettier-ignore
       strip(run([V(mid.x, mid.y + 24, 0), V(mid.x + u * 12, mid.y, 0), V(mid.x + u * 42, mid.y + v * 34, 0)], 7), 1.3, 0.007, 6)
   }
   const { star, thistles, wheel } = rounds
   loop(star.x, star.y, 28, 4.6, 0, 0, 2 * Math.PI, 6, 8)
-  strip(run([V(star.x - 12, star.y - 8, 0), V(star.x - 2, star.y - 6, 0), V(star.x + 3, star.y + 6, 0), V(star.x + 13, star.y + 10, 0)]), 3.4, 0.008, 0)
+  strip(
+    run([
+      V(star.x - 12, star.y - 8, 0),
+      V(star.x - 2, star.y - 6, 0),
+      V(star.x + 3, star.y + 6, 0),
+      V(star.x + 13, star.y + 10, 0),
+    ]),
+    3.4,
+    0.008,
+    0,
+  )
   loop(star.x, star.y, 52, 3.4)
   loop(star.x, star.y, 65, 2.8)
   for (let i = 0; i < star.holes; i++) {
     const a = (2 * Math.PI * (i + 0.5)) / star.holes,
       [c, s] = [Math.cos(a), Math.sin(a)]
-    strip([V(star.x + 50 * c, star.y + 50 * s, 0), V(star.x + 58 * c, star.y + 58 * s, 0), V(star.x + 66 * c, star.y + 66 * s, 0)], 5.4, 0.007, 0)
+    strip(
+      [
+        V(star.x + 50 * c, star.y + 50 * s, 0),
+        V(star.x + 58 * c, star.y + 58 * s, 0),
+        V(star.x + 66 * c, star.y + 66 * s, 0),
+      ],
+      5.4,
+      0.007,
+      0,
+    )
   }
   for (const { x, y, r } of thistles) {
     loop(x, y, r, 3.8, 1)
@@ -155,11 +182,40 @@ function bird(side) {
     const top = y - 38 * k,
       base = y + 6 * k
     for (const s of [-1, -0.5, 0, 0.5, 1])
-      strip(run([V(x - 14 * k, base, 0), V(x - 14 * k + s * 24 * k, y - 14 * k, 0), V(x - 14 * k + s * 18 * k, top, 0)]), 2.2, 0.007, 0)
-    strip(run([V(x - 40 * k, y - 26 * k, 0), V(x - 14 * k, y - 38 * k, 0), V(x + 12 * k, y - 26 * k, 0)]), 2.4, 0.008, 2)
-    strip(run([V(x - 14 * k, base, 0), V(x - 12 * k, y + 26 * k, 0), V(x - 16 * k, y + 46 * k, 0)]), 3.6, 0.008, 1)
+      strip(
+        run([
+          V(x - 14 * k, base, 0),
+          V(x - 14 * k + s * 24 * k, y - 14 * k, 0),
+          V(x - 14 * k + s * 18 * k, top, 0),
+        ]),
+        2.2,
+        0.007,
+        0,
+      )
+    strip(
+      run([V(x - 40 * k, y - 26 * k, 0), V(x - 14 * k, y - 38 * k, 0), V(x + 12 * k, y - 26 * k, 0)]),
+      2.4,
+      0.008,
+      2,
+    )
+    strip(
+      run([V(x - 14 * k, base, 0), V(x - 12 * k, y + 26 * k, 0), V(x - 16 * k, y + 46 * k, 0)]),
+      3.6,
+      0.008,
+      1,
+    )
     for (const s of both)
-      strip(run([V(x - 13 * k, y + 26 * k, 0), V(x - 13 * k + s * 12 * k, y + 14 * k, 0), V(x - 13 * k + s * 20 * k, y + 20 * k, 0), V(x - 13 * k + s * 14 * k, y + 28 * k, 0)]), 2.2, 0.007, 1)
+      strip(
+        run([
+          V(x - 13 * k, y + 26 * k, 0),
+          V(x - 13 * k + s * 12 * k, y + 14 * k, 0),
+          V(x - 13 * k + s * 20 * k, y + 20 * k, 0),
+          V(x - 13 * k + s * 14 * k, y + 28 * k, 0),
+        ]),
+        2.2,
+        0.007,
+        1,
+      )
   }
   loop(wheel.x, wheel.y, wheel.r - 3, 3.8, 1)
   loop(wheel.x, wheel.y, 9, 4.2, 2)
@@ -168,7 +224,20 @@ function bird(side) {
       ray = (r, b) => V(wheel.x + r * Math.cos(a + b), wheel.y + r * Math.sin(a + b), 0)
     strip([ray(6, 0), ray(34, 0), ray(62, 0)], 3.4, 0.008, 2)
     // Between the arms, a petal on each diagonal.
-    strip(run([ray(9, 0.78), ray(30, 0.36), ray(50, 0.42), ray(57, 0.785), ray(50, 1.15), ray(30, 1.21), ray(9, 0.79)]), 2.6, 0.008, 1)
+    strip(
+      run([
+        ray(9, 0.78),
+        ray(30, 0.36),
+        ray(50, 0.42),
+        ray(57, 0.785),
+        ray(50, 1.15),
+        ray(30, 1.21),
+        ray(9, 0.79),
+      ]),
+      2.6,
+      0.008,
+      1,
+    )
   }
 }
 for (const side of both) bird(side)
@@ -189,7 +258,13 @@ function figure(solid, frame, cell, region, { finish = 'wax', tint = 1, fill = 0
 const face = (h, { ears = true } = {}) => {
   const q = h / 6
   const e = (x, y, z, a, b, c) => egg([x * q, y * q, z * q], [a * q, b * q, c * q])
-  const l = (a, b, r, t) => limb(a.map((c) => c * q), b.map((c) => c * q), r * q, t * q)
+  const l = (a, b, r, t) =>
+    limb(
+      a.map((c) => c * q),
+      b.map((c) => c * q),
+      r * q,
+      t * q,
+    )
   const mass = joined(
     [
       e(0, 0.5, -0.4, 2.15, 2.5, 2.55),
@@ -201,7 +276,14 @@ const face = (h, { ears = true } = {}) => {
     ],
     0.42 * q,
   )
-  const cut = less(mass, joined(both.map((s) => e(s * 0.82, 0.1, 2.35, 0.55, 0.3, 0.5)), 0.05 * q), 0.22 * q)
+  const cut = less(
+    mass,
+    joined(
+      both.map((s) => e(s * 0.82, 0.1, 2.35, 0.55, 0.3, 0.5)),
+      0.05 * q,
+    ),
+    0.22 * q,
+  )
   return joined(
     [
       cut,
@@ -220,58 +302,99 @@ const head = (at, h, frame, region, { turn = 0, nod = 0, tilt = 0, ears, finish 
   figure(face(h, { ears }), frame.clone().multiply(pose(at[0] / 100, at[1] / 100, at[2] / 100, nod, turn, tilt)), h / 44, region, { finish, tint, fill: 0.35 }) // prettier-ignore
 const v = (px, py, ox, oy, z = 0, k = 0.48) => [(px - ox) * k, (oy - py) * k, z]
 
-// The white youth in a long loincloth, 45 cm. Maciet x540–580, y1062–1163.
+// The white figure in a gathered short-sleeved tunic, 45 cm. Maciet x540–580,
+// y1062–1163: loose sleeves to the elbow, a band under the chest, one long fold
+// between the thighs, and a hem that hangs in a full lobe over close, bare shins.
+// One hand rests on the thigh. The face is turned to the left and cannot be read.
 {
   const p = (x, y, z) => v(x, y, 558, 1163, z)
-  const trunk = joined(
+  const blouse = joined(
     [
-      body([[13, 0, 0.1, 4.1, 3], [19, -0.1, 0.2, 3.95, 3.1], [24, -0.1, 0, 3.75, 2.75], [28, 0, 0.1, 3.7, 2.5], [32, 0.2, 0.1, 4.5, 3], [35.2, 0.3, -0.1, 5.1, 2.9], [37.2, 0.3, -0.3, 3.6, 2.1], [38.6, 0.2, -0.3, 1.6, 1.6]]), // prettier-ignore
-      egg([-1.7, 33.4, 1.9], [2.2, 1.7, 1.1]),
-      egg([2.2, 33.4, 1.9], [2.2, 1.7, 1.1]),
-      limb([0.2, 37.6, -0.2], [0.2, 40.2, 0.2], 1.45, 1.35),
-      egg([-5.2, 35.6, -0.2], [1.9, 1.9, 1.8]),
-      egg([5.8, 35.4, -0.2], [1.9, 1.9, 1.8]),
-      limb(p(546.4, 1088, -0.2), p(543, 1105, 0.2), 1.5, 1.12),
-      limb(p(543, 1105, 0.2), p(544, 1119, 1.1), 1.12, 0.8),
-      egg(p(546, 1123.5, 1.5), [0.95, 1.9, 0.8]),
-      limb(p(570, 1089, -0.2), p(577, 1105, -0.1), 1.5, 1.1),
-      limb(p(577, 1105, -0.1), p(578.4, 1118, 1), 1.1, 0.8),
-      egg(p(577, 1123.5, 1.4), [0.95, 2, 0.8]),
+      body([[31.9, -0.4, 0.15, 4.0, 2.9], [32.8, -0.4, 0.2, 4.45, 3.2], [34.4, -0.35, 0.15, 4.7, 3.25], [36.2, -0.2, -0.1, 4.5, 2.8], [37.7, 0, -0.3, 3.2, 2.2], [38.9, 0.1, -0.3, 1.7, 1.7]], [15, 0.05, 31.5, 38]), // prettier-ignore
+      limb(p(551.6, 1086.8, -0.2), p(546.2, 1092.6, 0), 1.5, 1.8),
+      limb([-0.6, 38.5, -0.4], [-3.4, 36.7, -0.3], 1.1, 1.4),
+      limb(p(564.6, 1086.6, -0.2), p(570.6, 1093.2, -0.1), 1.5, 1.85),
+      limb([0.8, 38.5, -0.4], [3.6, 36.7, -0.3], 1.1, 1.4),
     ],
-    1.1,
+    0.85,
   )
-  const cloth = joined(
+  const limbs = joined(
     [
-      body([[6.4, 0.2, 0.9, 3.2, 2.9], [8, 0.2, 0.9, 4, 3.5], [11, 0.1, 0.7, 4.15, 3.5], [16, -0.1, 0.4, 4.15, 3.35], [21, -0.1, 0.2, 4, 3.25], [25.6, -0.1, 0.1, 3.85, 2.95]], [9, 0.022, 7, 22]), // prettier-ignore
-      limb([-0.9, 24.5, 3], [-1.1, 13, 3.9], 0.42, 0.7),
-    ],
-    0.7,
-  )
-  const legs = joined(
-    both.flatMap((s) => [
-      limb([s * 1.5 + 0.2, 8.5, 0.6], [s * 1.45 + 0.2, 4.6, 0], 1.6, 1.45),
-      limb([s * 1.45 + 0.2, 4.6, 0], [s * 1.35 + 0.2, 1, -0.2], 1.45, 0.85),
-      limb([s * 1.35 + 0.2, 0.7, -0.2], [s * 1.55 + 0.2, 0.5, 3], 0.95, 0.62),
-    ]),
-    0.6,
-  )
-  const curls = joined(
-    [
-      egg([0.2, 43.5, -0.55], [2.32, 2.55, 2.5]),
-      ...Array.from({ length: 15 }, (_, i) => {
-        const a = ((i % 5) - 2) * 0.62,
-          b = 0.35 + 0.42 * Math.floor(i / 5)
-        return egg([0.2 + 2.1 * Math.sin(a) * Math.cos(b), 43.4 + 2.2 * Math.sin(b), -0.4 + 2.2 * Math.cos(a) * Math.cos(b)], [0.62, 0.5, 0.55]) // prettier-ignore
-      }),
+      limb([0.1, 37.8, -0.2], [0.05, 40.6, 0.1], 1.4, 1.3),
+      limb(p(545.4, 1092, 0), p(541.4, 1106, 0.2), 1.3, 1.08),
+      limb(p(541.4, 1106, 0.2), p(541.9, 1118.6, 1.2), 1.08, 0.72),
+      limb(p(571.4, 1093, -0.1), p(578, 1108, 0), 1.35, 1.08),
+      limb(p(578, 1108, 0), p(578.8, 1119, 0.9), 1.08, 0.74),
+      egg(p(543, 1121.4, 1.7), [0.8, 1.15, 0.6]),
+      egg(p(578.3, 1121.6, 1.2), [0.72, 1.2, 0.85]),
     ],
     0.3,
   )
+  // Relaxed hands, the fingers a little bent and just apart.
+  const fingers = joined(
+    [0, 1, 2, 3].flatMap((k) => [
+      limb(
+        p(542.1 + 1.05 * k, 1122.4 - 0.5 * k, 1.9),
+        p(544.4 + 1.05 * k, 1127.6 - 0.9 * k, 2.6),
+        0.24,
+        0.17,
+      ),
+      limb(p(578.3, 1122.8, 0.45 + 0.5 * k), p(577.2, 1128 - 0.6 * k, 0.75 + 0.46 * k), 0.4, 0.28),
+    ]),
+    0.12,
+  )
+  const skirt = joined(
+    [
+      body([[8.6, -0.1, 0.9, 2.6, 2.3], [9.6, -0.1, 0.9, 3.35, 3.1], [12, -0.2, 0.75, 3.6, 3.2], [16, -0.35, 0.5, 3.95, 3.1], [21, -0.45, 0.15, 4.25, 3.3], [25, -0.5, 0.05, 4.1, 3.05], [29.5, -0.45, 0.15, 3.75, 2.6], [31.9, -0.4, 0.1, 3.9, 2.75]], [15, 0.055, 9, 32]), // prettier-ignore
+      egg([0.3, 9.6, 1.9], [2.7, 2.5, 2.4]),
+      egg([1.6, 10.3, 1.4], [2, 1.9, 2.1]),
+    ],
+    0.6,
+  )
+  const cloth = less(
+    skirt,
+    joined([limb([-1.3, 23, 3.75], [-1, 14.4, 4.15], 0.12, 0.5), limb([0.9, 20, 3.7], [1.6, 12.6, 4.1], 0.08, 0.24)], 0.1), // prettier-ignore
+    0.35,
+  )
+  const legs = joined(
+    both.flatMap((s) => [
+      limb([s * 1.5 + 0.1, 9.5, 0.6], [s * 1.5 + 0.1, 6.2, -0.1], 1.65, 1.6),
+      limb([s * 1.5 + 0.1, 6.2, -0.1], [s * 1.35 + 0.1, 1.2, -0.3], 1.6, 0.9),
+      limb([s * 1.35 + 0.1, 0.75, -0.3], [s * 1.6 + 0.1, 0.5, 2.6], 0.95, 0.62),
+    ]),
+    0.35,
+  )
+  const hair = joined(
+    [
+      egg([0.25, 43.55, -0.45], [2.35, 2.35, 2.45]),
+      egg([1.75, 42.5, -0.9], [1.25, 1.6, 1.5]),
+      ...Array.from({ length: 7 }, (_, i) => {
+        const a = -1.5 + 0.55 * i
+        return limb([0.25 + 0.7 * Math.sin(a), 45.6, -0.5 + 0.7 * Math.cos(a)], [0.25 + 2.15 * Math.sin(a), 44, -0.45 + 2.2 * Math.cos(a)], 0.35, 0.42) // prettier-ignore
+      }),
+    ],
+    0.25,
+  )
   const spot = behind(foot(782, 1464, bed + 0.018), 0.085, 0.045)
   const frame = pose(spot.x, bed + 0.018, spot.z, 0, 0.12).scale(V(1.06, 1.06, 1.06))
-  figure(joined([trunk, cloth, legs], 0.35), frame, 0.25, 'white', { finish: 'wax', tint: 1.06, fill: 0.35 })
-  head([0.1, 42.6, 0.35], 5.9, frame, 'white', { turn: -0.3, tint: 1.06 })
-  figure(curls, frame, 0.17, 'white', { tint: 1 })
-  box(pose(spot.x + 0.018, bed, spot.z + 0.004, 0, 0.05), 0.135, 0.018, 0.1, 'white', 'white', 0.002, 'wax', 1)
+  figure(joined([blouse, joined([limbs, fingers], 0.4), cloth, legs], 0.12), frame, 0.16, 'white', {
+    finish: 'wax',
+    tint: 1.06,
+    fill: 0.35,
+  })
+  head([-0.05, 42.6, 0.3], 5.7, frame, 'white', { turn: -0.8, tint: 1.06 })
+  figure(hair, frame, 0.17, 'white', { tint: 1 })
+  box(
+    pose(spot.x + 0.018, bed, spot.z + 0.004, 0, 0.05),
+    0.135,
+    0.018,
+    0.1,
+    'white',
+    'white',
+    0.002,
+    'wax',
+    1,
+  )
 }
 
 // The dancer on a rock, Maciet x213–256, y1080–1168. Cold-painted metal.
@@ -300,15 +423,39 @@ const v = (px, py, ox, oy, z = 0, k = 0.48) => [(px - ox) * k, (oy - py) * k, z]
     ],
     0.75,
   )
-  const cap = joined([egg([1, 39, -0.15], [2.55, 2.1, 2.2]), limb([-1.6, 37.8, 0.4], [-1.4, 36.6, 0.4], 0.75, 0.5), limb([3.1, 38, 0], [3, 36.7, 0], 0.75, 0.5)], 0.6)
+  const cap = joined(
+    [
+      egg([1, 39, -0.15], [2.55, 2.1, 2.2]),
+      limb([-1.6, 37.8, 0.4], [-1.4, 36.6, 0.4], 0.75, 0.5),
+      limb([3.1, 38, 0], [3, 36.7, 0], 0.75, 0.5),
+    ],
+    0.6,
+  )
   const rock = joined(
-    [body([[2.6, 0, 0, 4.9, 3.6], [3.6, 0.2, 0.1, 5, 3.7], [4.6, 0.9, 0, 4, 3], [5.8, 1.2, -0.2, 2.9, 2.2], [6.5, 0.8, -0.1, 1.9, 1.5]], [5, 0.13, 2.6, 9])],
+    [
+      body(
+        [
+          [2.6, 0, 0, 4.9, 3.6],
+          [3.6, 0.2, 0.1, 5, 3.7],
+          [4.6, 0.9, 0, 4, 3],
+          [5.8, 1.2, -0.2, 2.9, 2.2],
+          [6.5, 0.8, -0.1, 1.9, 1.5],
+        ],
+        [5, 0.13, 2.6, 9],
+      ),
+    ],
     0.5,
   )
   const spot = behind(foot(343, 1472, bed), 0.11, 0.035)
   const frame = pose(spot.x, bed, spot.z, 0, 0.1)
   figure(flesh, frame, 0.2, 'ivory', { tint: 0.92 })
-  head([0.75, 38, 0.35], 4.1, frame, 'ivory', { turn: 0.25, nod: 0.12, tilt: 0.1, ears: false, tint: 0.95 })
+  head([0.75, 38, 0.35], 4.1, frame, 'ivory', {
+    turn: 0.25,
+    nod: 0.12,
+    tilt: 0.1,
+    ears: false,
+    tint: 0.95,
+  })
   figure(joined([cap, body([[24.1, 1.2, 0, 3, 2.5], [25.6, 1.25, 0, 2.95, 2.45], [27.4, 1.3, 0, 2.75, 2.25]], [13, 0.05, 24, 28])], 0.2), frame, 0.24, 'gilt', { finish: 'gloss', tint: 0.85 }) // prettier-ignore
   figure(rock, frame, 0.32, 'stoneware', { tint: 1.1 })
   box(pose(spot.x, bed, spot.z, 0, 0.1), 0.088, 0.027, 0.07, 'ivory', 'ivory', 0.002, 'wax', 0.95)
@@ -333,7 +480,14 @@ const v = (px, py, ox, oy, z = 0, k = 0.48) => [(px - ox) * k, (oy - py) * k, z]
     ],
     0.6,
   )
-  const limbs = joined([limb(p(245, 960, 0), p(247, 963, 0), 0.8, 1), limb(p(250.4, 983, 0.8), p(250.6, 994, 0.8), 0.75, 0.52), limb(p(254.4, 983, -0.6), p(254.6, 994, -0.6), 0.75, 0.52)], 0.4)
+  const limbs = joined(
+    [
+      limb(p(245, 960, 0), p(247, 963, 0), 0.8, 1),
+      limb(p(250.4, 983, 0.8), p(250.6, 994, 0.8), 0.75, 0.52),
+      limb(p(254.4, 983, -0.6), p(254.6, 994, -0.6), 0.75, 0.52),
+    ],
+    0.4,
+  )
   const coat = joined(
     [
       body([[4.2, 8, -0.3, 2.9, 2.5], [7, 7.8, -0.2, 2.7, 2.3], [11, 7, 0, 2.2, 1.9], [14.6, 6.2, 0, 2.5, 1.9], [16.6, 5.8, 0, 2, 1.5]], [7, 0.06, 4, 12]), // prettier-ignore
@@ -343,12 +497,20 @@ const v = (px, py, ox, oy, z = 0, k = 0.48) => [(px - ox) * k, (oy - py) * k, z]
     ],
     0.5,
   )
-  const hair = joined([egg(p(241, 952.5, -0.4), [1.5, 1.5, 1.8]), egg(p(247.6, 955, -1), [1.3, 1.7, 1.4])], 0.4)
+  const hair = joined(
+    [egg(p(241, 952.5, -0.4), [1.5, 1.5, 1.8]), egg(p(247.6, 955, -1), [1.3, 1.7, 1.4])],
+    0.4,
+  )
   const spot = wall(330, 1252, -0.46)
   const frame = pose(spot.x, 1.643, -0.46, 0, 0.08)
   figure(lady, frame, 0.25, 'porcelain', { finish: 'glaze', tint: 1.05, fill: 0.35 })
   figure(limbs, frame, 0.2, 'porcelain', { finish: 'gloss' })
-  head(p(236.6, 951.4, 0.3), 3.9, frame, 'porcelain', { turn: 0.95, nod: -0.1, ears: false, finish: 'gloss' })
+  head(p(236.6, 951.4, 0.3), 3.9, frame, 'porcelain', {
+    turn: 0.95,
+    nod: -0.1,
+    ears: false,
+    finish: 'gloss',
+  })
   head(p(244.4, 955.2, 0.5), 3.9, frame, 'skin', { turn: -0.95, nod: 0.25, finish: 'gloss' })
   figure(coat, frame, 0.24, 'lacquer', { finish: 'glaze', tint: 1.2 })
   figure(hair, frame, 0.24, 'ink', { finish: 'glaze' })
@@ -416,14 +578,87 @@ const v = (px, py, ox, oy, z = 0, k = 0.48) => [(px - ox) * k, (oy - py) * k, z]
   )
   const spot = behind(foot(1206, 1466, bed + 0.02), 0.11, 0.06)
   const frame = pose(spot.x, bed + 0.02, spot.z, 0, 0.1)
-  figure(nude, frame, 0.22, 'bronze', { finish: 'gloss', tint: 1.5 })
-  head(p(863.6, 1138.4, 0.9), 4.1, frame, 'bronze', { turn: 0.6, nod: 0.25, finish: 'gloss', tint: 1.5 })
-  box(pose(spot.x - 0.025, bed, spot.z, 0, 0.1), 0.23, 0.02, 0.12, 'stoneware', 'stoneware', 0.002, 'wax', 0.8)
+  figure(nude, frame, 0.22, 'patina', { finish: 'gloss', tint: 1.25 })
+  head(p(863.6, 1138.4, 0.9), 4.1, frame, 'patina', {
+    turn: 0.6,
+    nod: 0.25,
+    finish: 'gloss',
+    tint: 1.25,
+  })
+  box(
+    pose(spot.x - 0.025, bed, spot.z, 0, 0.1),
+    0.23,
+    0.02,
+    0.12,
+    'stoneware',
+    'stoneware',
+    0.002,
+    'wax',
+    0.8,
+  )
 }
+
+// ---- Chairs ------------------------------------------------------------------------
+// Two upholstered chairs behind the doors. Maciet x700–800 shows the form: a back
+// that rises in an ogee to 1.11 m, closed sides, a deep front and short tapered
+// feet. Their places and the way they face are those of A47195.
+function chair(x, z, turn) {
+  const frame = pose(x, 0.227, z, 0, turn)
+  // Half of the plan from the middle of the back to the end of an arm: across,
+  // depth and height over the floor.
+  const half = [[0, -0.35, 0.868], [0.1, -0.348, 0.852], [0.2, -0.335, 0.788], [0.29, -0.3, 0.722], [0.36, -0.235, 0.684], [0.4, -0.13, 0.67], [0.413, 0, 0.665], [0.415, 0.14, 0.66], [0.412, 0.27, 0.652]] // prettier-ignore
+  const way = new CatmullRomCurve3([...half.slice(1).reverse().map(([a, b, h]) => V(-a, h, b)), ...half.map(([a, b, h]) => V(a, h, b))]).getPoints(72) // prettier-ignore
+  const thick = 0.075
+  const normal = (i) => {
+    const [a, b] = [way[Math.max(0, i - 1)], way[Math.min(way.length - 1, i + 1)]]
+    const l = Math.hypot(b.x - a.x, b.z - a.z)
+    return [(b.z - a.z) / l, -(b.x - a.x) / l]
+  }
+  // Across the shell: up the outside, over a round top and down to the seat.
+  const section = (h) => [
+    [0, 0.15],
+    [0.006, 0.4],
+    [0.002, h - 0.06],
+    ...Array.from({ length: 9 }, (_, i) => {
+      const a = (Math.PI * i) / 8
+      return [-thick / 2 + (thick / 2) * Math.cos(a), h - thick / 2 + (thick / 2) * Math.sin(a)]
+    }),
+    [-thick - 0.004, h - 0.1],
+    [-thick - 0.018, 0.29],
+  ]
+  const shell = part('wax', 'velvet', { frame, tint: 1, fill: 0.1 })
+  const rings = way.map((p, i) => {
+    const [u, w] = normal(i)
+    return section(p.y).map(([r, y], k) => shell.v(p.x + r * u, y, p.z + r * w, p.x * 1.3 + p.z, y * 0.9 + k * 0.01, 0.8 + 0.2 * Math.sin(k))) // prettier-ignore
+  })
+  for (let i = 1; i < rings.length; i++)
+    for (let k = 1; k < rings[i].length; k++)
+      shell.f(rings[i - 1][k - 1], rings[i][k - 1], rings[i][k], rings[i - 1][k])
+  shell.f(...rings[0])
+  shell.f(...rings.at(-1).slice().reverse())
+  shell.done()
+  // Piping follows the top on both sides.
+  for (const [r, y] of [[0.001, 0.034], [-thick - 0.001, 0.034]])
+    tube(way.map((p, i) => { const [u, w] = normal(i); return V(p.x + r * u, p.y - y, p.z + r * w).applyMatrix4(frame) }), 0.005, 'velvet', { finish: 'wax', sides: 6, tint: 0.55 }) // prettier-ignore
+  box(frame.clone().multiply(pose(0, 0.147, 0)), 0.7, 0.13, 0.58, 'velvet', 'velvet', 0.012, 'wax', 0.85)
+  box(frame.clone().multiply(pose(0, 0.272, 0.01)), 0.655, 0.085, 0.58, 'velvet', 'velvet', 0.03, 'wax', 1.05) // prettier-ignore
+  for (const [a, b] of [[-0.35, 0.24], [0.35, 0.24], [-0.27, -0.26], [0.27, -0.26]]) // prettier-ignore
+    lathe(frame.clone().multiply(pose(a, 0, b)), [[0, 0.155], [0.032, 0.155], [0.03, 0.12], [0.017, 0], [0, 0]], 'lacquer', 4, 'gloss', 1.5) // prettier-ignore
+}
+chair(-0.65, -1.5, 0.12)
+chair(1.057, -1.49, 0.45)
 
 // ---- Vases -------------------------------------------------------------------------
 // Profiles are half widths and heights in pixels of the plate, from the foot.
-function vase(px, py, floor, profile, k, region, { finish = 'glaze', tint = 1, sides = 40, y = floor, z, turn = 0 } = {}) {
+function vase(
+  px,
+  py,
+  floor,
+  profile,
+  k,
+  region,
+  { finish = 'glaze', tint = 1, sides = 40, y = floor, z, turn = Math.PI } = {},
+) {
   const wide = k * Math.max(...profile.map((p) => p[0]))
   const spot = z === undefined ? behind(foot(px, py, floor), wide, k * profile[1][0]) : wall(px, py, z)
   const n = profile.length
@@ -444,16 +679,16 @@ function vase(px, py, floor, profile, k, region, { finish = 'glaze', tint = 1, s
 }
 const m = 0.0046 // metres to a pixel of the Maciet plate, inside the cases
 // White tin-glazed jar with a turned lip, left case.
-vase(388, 1469, bed, [[0, 0], [9.6, 0.1], [9.9, 2.4], [11, 8], [14, 16], [18.8, 24], [20.7, 32], [19.6, 40], [14.6, 46], [8.8, 48.6], [8.2, 50], [9.2, 51.6], [8.9, 52.6], [7, 52], [6.6, 47], [0, 44]], m, 'tin', { finish: 'gloss', tint: 1.18 }) // prettier-ignore
+vase(386, 1469, bed, [[0, 0], [9.6, 0.1], [10.2, 2.4], [13, 8], [17.8, 16], [21.4, 24], [22.4, 31], [20.6, 39], [15, 45.6], [8.8, 48.6], [8.2, 50], [9.2, 51.6], [8.9, 52.6], [7, 52], [6.6, 47], [0, 44]], m, 'tin', { finish: 'gloss', tint: 1.18 }) // prettier-ignore
 // Slender white bottle, middle case.
 vase(677, 1462, bed, [[0, 0], [5.8, 0.1], [6.4, 3], [7.3, 11], [7.7, 20], [7.3, 30], [5.8, 37], [4.2, 42], [3.5, 45], [3.1, 45.4], [2.6, 44], [2.4, 38], [0, 36]], m, 'porcelain', { tint: 1 }) // prettier-ignore
 // The blue jar with its white collar.
-vase(831, 1470, bed, [[0, 0], [7, 0.1], [7.6, 1.6], [10, 9], [12.2, 18], [13, 26], [12.4, 33], [9.8, 39], [5.4, 41.6], [2.8, 42.6], [2.5, 45], [2.8, 46.4], [2.2, 46.6], [1.8, 44], [0, 41]], m, 'jar', { tint: 1.05, turn: 0.5 }) // prettier-ignore
+vase(831, 1470, bed, [[0, 0], [8.2, 0.1], [9, 1.6], [11, 9], [12.5, 18], [13, 26], [12.2, 33], [9.4, 38.4], [5.6, 41], [3.4, 42], [3, 45], [3.4, 46.8], [2.8, 47], [2.4, 44], [0, 41]], m, 'jar', { tint: 1.05, turn: Math.PI + 0.2 }) // prettier-ignore
 // Dark round pot behind the middle stile, and the black bowl before the statue.
-vase(757, 1470, bed, [[0, 0], [8, 0.1], [13, 4], [16.4, 11], [16.6, 18], [13, 25], [7, 29], [5.4, 30], [5.2, 31], [4, 30.4], [0, 27]], m, 'brown', { tint: 0.7 }) // prettier-ignore
-vase(787, 1473, bed, [[0, 0], [4, 0.1], [5, 1.4], [8, 5], [9.4, 8.6], [9.2, 9], [8.4, 8.4], [5, 3.2], [0, 2.4]], m, 'lacquer', { tint: 1.3 }) // prettier-ignore
+vase(757, 1470, bed, [[0, 0], [8, 0.1], [13, 4], [16.4, 11], [16.6, 18], [13, 25], [7, 29], [5.4, 30], [5.2, 31], [4, 30.4], [0, 27]], m, 'maroon', { tint: 1, finish: 'gloss' }) // prettier-ignore
+vase(787, 1473, bed, [[0, 0], [6.2, 0.1], [6.8, 1], [7.7, 5], [8.5, 8.2], [9.5, 8.9], [9.4, 9.5], [8.2, 9], [6.4, 2.4], [0, 1.8]], m, 'maroon', { tint: 0.8 }) // prettier-ignore
 // Little covered dish with a knob, left case.
-vase(293, 1472, bed, [[0, 0], [5.4, 0.1], [6, 1.2], [8.6, 4.4], [9.6, 8], [9, 8.8], [6, 11], [2, 12.4], [1.4, 13], [2.1, 14.2], [1.7, 15.8], [0, 16.2]], m, 'jar', { tint: 1.1 }) // prettier-ignore
+vase(293, 1472, bed, [[0, 0], [5.4, 0.1], [6, 1.2], [8.6, 4.4], [9.6, 8], [9, 8.8], [6, 11], [2, 12.4], [1.4, 13], [2.1, 14.2], [1.7, 15.8], [0, 16.2]], m, 'ivory', { tint: 1.1 }) // prettier-ignore
 // Right case: a tall dark vase with a gilt climber, and a shouldered one.
 vase(1180, 1462, bed, [[0, 0], [10, 0.1], [11, 4], [12.6, 26], [15, 60], [17.4, 100], [17, 122], [14, 134], [11.4, 140], [12.4, 145], [11.6, 146], [9.6, 141], [0, 128]], 0.0036, 'climber', { finish: 'lustre', tint: 1.15, turn: -1.5 }) // prettier-ignore
 vase(1229, 1462, bed, [[0, 0], [7, 0.1], [7.6, 4], [10.4, 18], [12.2, 32], [11.8, 44], [9, 52], [4.6, 56], [3.8, 59], [6, 63], [6.4, 64.4], [5.4, 64], [2.8, 58], [0, 55]], 0.00372, 'lacquer', { tint: 1.6 }) // prettier-ignore
@@ -461,9 +696,27 @@ vase(1229, 1462, bed, [[0, 0], [7, 0.1], [7.6, 4], [10.4, 18], [12.2, 32], [11.8
 vase(486, 1757, 0.227, [[0, 0], [10, 0.1], [15.4, 4], [17.7, 14], [16.2, 24], [10, 31.4], [3.9, 35], [2.4, 36.4], [2.9, 38.6], [2.4, 39], [1.6, 36], [0, 33]], 0.0068, 'bottle', { finish: 'gloss', turn: -1.2, z: -1.3, y: 0.227 }) // prettier-ignore
 
 // ---- Small things ------------------------------------------------------------------
-const slab = (px, py, w, h, d, region, { y = bed, z, turn = 0, lean = 0, tint = 1, finish = 'wax' } = {}) => {
+const slab = (
+  px,
+  py,
+  w,
+  h,
+  d,
+  region,
+  { y = bed, z, turn = 0, lean = 0, tint = 1, finish = 'wax' } = {},
+) => {
   const s = z === undefined ? behind(foot(px, py, y), Math.min(w, 0.12) / 2, d / 2) : wall(px, py, z)
-  box(pose(s.x, y, s.z, lean, turn), w, h, d, region, region, Math.min(0.0012, h / 3, d / 3), finish, tint)
+  box(
+    pose(s.x, y, s.z, lean, turn),
+    w,
+    h,
+    d,
+    region,
+    region,
+    Math.min(0.0012, h / 3, d / 3),
+    finish,
+    tint,
+  )
 }
 // Dark leather case propped open behind the dancer, a white label on its edge.
 {
@@ -471,7 +724,17 @@ const slab = (px, py, w, h, d, region, { y = bed, z, turn = 0, lean = 0, tint = 
   const frame = pose(s.x, bed, s.z, -0.22, 0.18)
   box(frame, 0.2, 0.17, 0.028, 'leather', 'leather', 0.003, 'gloss')
   for (const x of [-0.068, -0.052, 0.034, 0.05])
-    box(frame.clone().multiply(pose(x, 0.0006, 0)), 0.006, 0.1705, 0.031, 'ink', 'ink', 0.001, 'gloss', 1.5)
+    box(
+      frame.clone().multiply(pose(x, 0.0006, 0)),
+      0.006,
+      0.1705,
+      0.031,
+      'ink',
+      'ink',
+      0.001,
+      'gloss',
+      1.5,
+    )
   box(frame.clone().multiply(pose(-0.022, 0.148, 0.0165, 0, 0, -0.5)), 0.052, 0.011, 0.002, 'white', 'white', 0.0005, 'wax', 1.1) // prettier-ignore
 }
 // Cards and an open booklet on the bed of the middle case.
@@ -484,9 +747,23 @@ slab(872, 1468, 0.09, 0.004, 0.018, 'ink', { turn: 0.3, finish: 'gloss' })
 {
   const y = 1.391,
     z = -0.41
-  for (const [px, lean] of [[327, 0.2], [343, -0.16]]) { // prettier-ignore
+  for (const [px, lean] of [
+    [327, 0.2],
+    [343, -0.16],
+  ]) {
+    // prettier-ignore
     const s = wall(px, 1322, z)
-    box(pose(s.x, y, z, -0.25, lean, lean * 0.6), 0.062, 0.105, 0.006, 'white', 'white', 0.0015, 'wax', 0.95)
+    box(
+      pose(s.x, y, z, -0.25, lean, lean * 0.6),
+      0.062,
+      0.105,
+      0.006,
+      'white',
+      'white',
+      0.0015,
+      'wax',
+      0.95,
+    )
   }
   for (let i = 0; i < 6; i++) {
     const s = wall(310 + 12.5 * i, 1322, z + 0.07),
@@ -501,7 +778,13 @@ slab(872, 1468, 0.09, 0.004, 0.018, 'ink', { turn: 0.3, finish: 'gloss' })
   }
 }
 // Right case. Little dishes at the ends of the shelves.
-for (const [px, py, y] of [[1165, 1245, 1.643], [1163, 1318, 1.391], [1184, 1318, 1.391], [1233, 1320, 1.391]]) { // prettier-ignore
+for (const [px, py, y] of [
+  [1165, 1245, 1.643],
+  [1163, 1318, 1.391],
+  [1184, 1318, 1.391],
+  [1233, 1320, 1.391],
+]) {
+  // prettier-ignore
   const s = wall(px, py, -0.4)
   lathe(pose(Math.min(s.x, 1.725), y, -0.4), [[0, 0.004], [0.012, 0.006], [0.018, 0.017], [0.019, 0.017], [0.016, 0.004], [0.011, 0], [0, 0]], 'porcelain', 18, 'glaze', 1) // prettier-ignore
 }
@@ -510,10 +793,29 @@ for (const [px, py, y] of [[1165, 1245, 1.643], [1163, 1318, 1.391], [1184, 1318
   const s = wall(1218, 1316, -0.44)
   s.x = Math.min(s.x, 1.685)
   const frame = pose(s.x, 1.391 + 0.0535, s.z, 1.32, 0, 0).multiply(pose(0, 0, 0, 0, 0.35)).scale(V(1.12, 1, 0.94)) // prettier-ignore
-  const rings = [[0.0575, 0.012], [0.05, 0.0085], [0.04, 0.0045], [0.029, 0.0025], [0.016, 0.0015], [0, 0.001]]
+  const rings = [
+    [0.0575, 0.012],
+    [0.05, 0.0085],
+    [0.04, 0.0045],
+    [0.029, 0.0025],
+    [0.016, 0.0015],
+    [0, 0.001],
+  ]
   for (let i = 1; i < rings.length; i++)
     lathe(frame, [rings[i - 1], rings[i]], ['lilac', 'porcelain', 'lilac', 'lilac', 'porcelain'][i - 1], 44, 'glaze', [1, 0.86, 0.8, 0.62, 0.8][i - 1]) // prettier-ignore
-  lathe(frame, [[0, -0.003], [0.02, -0.003], [0.056, 0.0095], [0.0575, 0.012]], 'porcelain', 44, 'glaze', 0.9)
+  lathe(
+    frame,
+    [
+      [0, -0.003],
+      [0.02, -0.003],
+      [0.056, 0.0095],
+      [0.0575, 0.012],
+    ],
+    'porcelain',
+    44,
+    'glaze',
+    0.9,
+  )
 }
 // On the dark table at the back: a black drum, a gilt nude seated against it,
 // and a group of small pots. A47195 x722–865, y1355–1400.
@@ -540,8 +842,8 @@ for (const [px, py, y] of [[1165, 1245, 1.643], [1163, 1318, 1.391], [1184, 1318
     0.7,
   )
   const frame = pose(at(850), y + 0.012, z + 0.06, 0, -0.1)
-  figure(nude, frame, 0.26, 'gilt', { finish: 'gloss', tint: 1.05 })
-  head(p(689.6, 1085.6, 0.3), 4.2, frame, 'gilt', { turn: 1.1, nod: 0.2, finish: 'gloss', tint: 1.05 })
+  figure(nude, frame, 0.26, 'bronze', { finish: 'lustre', tint: 1.9 })
+  head(p(689.6, 1085.6, 0.3), 4.2, frame, 'bronze', { turn: 1.1, nod: 0.2, finish: 'lustre', tint: 1.9 })
   box(pose(at(851), y, z + 0.06, 0, -0.1), 0.17, 0.012, 0.085, 'lacquer', 'lacquer', 0.002, 'glaze', 1.6)
   for (const [px, r, h, tint] of [[716, 0.036, 0.05, 1.5], [730, 0.045, 0.075, 1.2], [745, 0.034, 0.058, 1.8]]) // prettier-ignore
     lathe(pose(at(px), y, z + 0.05), [[0, h * 0.86], [r * 0.5, h * 0.9], [r * 0.6, h], [r * 0.68, h * 0.98], [r * 0.62, h * 0.86], [r, h * 0.6], [r * 0.9, h * 0.26], [r * 0.5, 0], [0, 0]], 'stoneware', 26, 'glaze', tint * 0.6) // prettier-ignore
@@ -567,7 +869,8 @@ sheet('paper', -1.17, -0.51, 1.498, 2.3, -2.155, 0.82, 1.64, { from: 0.08 })
 sheet('paper', 0.64, 1.17, 1.498, 2.3, -2.155, 0.82, 1.64, { from: 0.3 })
 // The printed notice on both side plinths, 330 by 240 mm.
 for (const s of both) {
-  const [a, b] = s < 0 ? [V(-1.76, 0, 0.085), V(-1.229, 0, -0.319)] : [V(1.269, 0, -0.319), V(1.766, 0, 0.085)]
+  const [a, b] =
+    s < 0 ? [V(-1.76, 0, 0.085), V(-1.229, 0, -0.319)] : [V(1.269, 0, -0.319), V(1.766, 0, 0.085)]
   const l = a.distanceTo(b),
     w = 0.352,
     h = w * (520 / 720)
