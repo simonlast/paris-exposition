@@ -3,16 +3,20 @@
 // They are cut here and written to files (src/marquetry/library.ts). So whatever makes or
 // changes a shape on the page needs no word about it. The whole fair takes about 10 GB.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { availableParallelism, totalmem } from 'node:os'
 import { join, relative } from 'node:path'
 import { promisify } from 'node:util'
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { gzip } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-import { readPieces, trimmed } from '../src/marquetry/file.ts'
-import { writeLibrary } from '../src/marquetry/library.ts'
+import { readPieces } from '../src/marquetry/file.ts'
+import { layOut } from '../src/marquetry/library.ts'
 import { digest, digestOf, folder, list, root } from './library.mjs'
 import { bench, markOf } from './pieces.mjs'
-import { nearest, slope } from './reach.mjs'
+import { parts, whole as joinedUp } from './light.mjs'
+import { pack } from './shapes.mjs'
 
 const megabytes = (n) => (n / 1e6).toFixed(1) + ' MB'
 const kinds = {
@@ -36,16 +40,30 @@ function unpack(data) {
 
 // The page has to make its own shapes here.
 process.env.MARQUETRY = ''
+process.env.READY_SHAPES = '1'
 const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
-const cutters = bench()
+// The page and what cuts beside it have to fit in the memory of the machine.
+const hands = Math.min(availableParallelism() - 1, Math.floor((totalmem() - 10e9) / 3e9))
+const cutters = bench({ hands: Math.max(1, hands) })
 const known = new Map()
 const fetched = new Set()
 let shapes = 0,
   triangles = 0,
   kept = 0,
   told = 0
+// The copies that arrive are cleared away in time, and not only when memory runs short.
+setFlagsFromString('--expose-gc')
+const tidy = runInNewContext('gc')
+let arrived = 0
+function clear(bytes) {
+  arrived += bytes
+  if (arrived < 5e8) return
+  arrived = 0
+  tidy()
+}
 async function take(data) {
+  clear(data.length)
   const { job, places, mark } = unpack(data)
   const made = await cutters.cut(job)
   shapes++
@@ -61,10 +79,20 @@ async function take(data) {
   const { index } = job
   const all = markOf({ ...job, scale: 0, index: index && Uint32Array.from(index) }, '')
   const other = known.get(name)
-  if (!other) known.set(name, { mark, all, cut: made.mark, places: [places], scale: job.scale })
-  else if (other.all !== all)
+  if (!other) {
+    const pieces = !!cutters.read(made.mark)
+    known.set(name, { mark, all, cut: made.mark, pieces, places: [places], scale: job.scale })
+  } else if (other.all !== all)
     throw Error(`Two shapes of ${job.count} corners have the mark ${mark.name}`)
   else other.places.push(places)
+  return { cut: known.get(name).pieces }
+}
+// The finished shapes of a job, without the numbers that only their pieces need.
+const lean = []
+async function keep(data) {
+  clear(data.length)
+  const { result, job } = unpack(data)
+  lean.push({ job, data: await pack(result) })
 }
 const server = await createServer({
   root,
@@ -75,16 +103,18 @@ const server = await createServer({
     {
       name: 'shape',
       configureServer: ({ middlewares }) =>
-        void middlewares.use('/shape', (request, response) => {
-          const parts = []
-          request.on('data', (part) => parts.push(part))
-          request.on('end', () =>
-            take(Buffer.concat(parts)).then(
-              () => response.end(),
-              (error) => ((response.statusCode = 500), response.end(error.message)),
-            ),
-          )
-        }),
+        Object.entries({ '/shape': take, '/lean': keep }).forEach(([path, does]) =>
+          middlewares.use(path, (request, response) => {
+            const parts = []
+            request.on('data', (part) => parts.push(part))
+            request.on('end', () =>
+              does(Buffer.concat(parts)).then(
+                (answer) => response.end(JSON.stringify(answer ?? null)),
+                (error) => ((response.statusCode = 500), response.end(error.message)),
+              ),
+            )
+          }),
+        ),
     },
   ],
 })
@@ -98,6 +128,7 @@ const browser = await chromium.launch({
     '--use-webgpu-adapter=swiftshader',
     '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',
+    '--js-flags=--expose-gc',
   ],
 })
 try {
@@ -127,12 +158,9 @@ await cutters.end()
 say(
   `${shapes} shapes, ${known.size} of them different, ${(triangles / 1e6).toFixed(1)} million triangles, ${kept} known from before`,
 )
-// What is finer than anybody can see from where a visitor may go stays out.
-let before = 0,
-  after = 0
 const to = (m, x, y, z) => [0, 1, 2].map((k) => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k])
-// A ball around all pieces of a shape.
-function around({ ball }) {
+// The middle of all pieces of a shape.
+function middleOf({ ball }) {
   const lo = [Infinity, Infinity, Infinity],
     hi = [-Infinity, -Infinity, -Infinity]
   for (let i = 0; i < ball.length; i++) {
@@ -140,47 +168,16 @@ function around({ ball }) {
     lo[i % 4] = Math.min(lo[i % 4], ball[i])
     hi[i % 4] = Math.max(hi[i % 4], ball[i])
   }
-  const middle = lo.map((v, k) => (v + hi[k]) / 2)
-  let r = 0
-  for (let i = 0; i < ball.length; i += 4)
-    r = Math.max(r, Math.hypot(...middle.map((v, k) => ball[i + k] - v)) + ball[i + 3])
-  return [...middle, r]
+  return lo.map((v, k) => (v + hi[k]) / 2)
 }
-function shown(cut, whole, matrices) {
-  // A shape that stands in many places is looked at as a whole.
-  const many = matrices.length > 4
-  const stands = matrices.map((m) => {
-    const most = Math.max(...[0, 4, 8].map((k) => Math.hypot(m[k], m[k + 1], m[k + 2])))
-    const away = (x, y, z, r) => nearest(...to(m, x, y, z), r * most)
-    return { most, away, all: away(...whole) }
-  })
-  const less = trimmed(cut, (x, y, z, r, error) =>
-    stands.some(({ most, away, all }) => {
-      const fine = (error * most) / slope
-      return all < fine && (many || away(x, y, z, r) < fine)
-    }),
-  )
-  before += cut.body.length
-  after += less.body.length
-  return less
-}
-const files = writeLibrary(
+const { files, where } = layOut(
   [...known.values()].map(({ mark, cut, places, scale }) => {
-    const matrices = places.flatMap((list) =>
-      Array.from({ length: list.length / 16 }, (_, i) => list.subarray(16 * i, 16 * i + 16)),
-    )
+    const first = places[0]
     const all = cutters.read(cut)
-    if (!all) return { mark, scale, at: [...matrices[0].subarray(12, 15)] }
-    const whole = around(readPieces(all.head))
-    return {
-      mark,
-      scale,
-      at: to(matrices[0], ...whole.slice(0, 3)),
-      cut: shown(all, whole, matrices),
-    }
+    if (!all) return { mark, scale, at: [...first.subarray(12, 15)] }
+    return { mark, scale, at: to(first, ...middleOf(readPieces(all.head))), cut: all }
   }),
 )
-say(`nobody can see ${megabytes(before - after)} of ${megabytes(before)}`)
 rmSync(folder, { recursive: true, force: true })
 mkdirSync(folder, { recursive: true })
 let bytes = 0
@@ -197,6 +194,38 @@ const zip = async () => {
 }
 await Promise.all(Array.from({ length: 4 }, zip))
 say(`${files.length} files, ${megabytes(bytes)}`)
+// Now it is known where the pieces are.
+mkdirSync(join(folder, 'lean'))
+const bundles = []
+lean.sort((a, b) => a.job - b.job)
+for (const { job, data } of lean) {
+  const { result, packed } = parts(data)
+  for (const one of result.pack.pieces) {
+    one.where = where(one.mark)
+    if (!one.where?.length) throw Error('The pieces of a shape are missing')
+    delete one.mark
+  }
+  const bytes = joinedUp({ result, packed })
+  let last = bundles.at(-1)
+  if (!last || last.size > 3e6) bundles.push((last = { jobs: [], parts: [], size: 0 }))
+  // What is not the work of a job comes last and has no number.
+  if (job < 1e9) last.jobs.push(job)
+  last.parts.push(bytes)
+  last.size += bytes.length
+}
+let small = 0
+const leanFiles = []
+for (const { jobs, parts } of bundles) {
+  const data = await promisify(gzip)(Buffer.concat(parts), { level: 9 })
+  const file = digest(data).slice(0, 16) + '.bin'
+  writeFileSync(join(folder, 'lean', file), data)
+  leanFiles.push({ file, jobs })
+  small += data.length
+}
+writeFileSync(join(folder, 'lean/list.json'), JSON.stringify(leanFiles))
+say(
+  `${lean.length} jobs without the numbers of their pieces, ${megabytes(small)} in ${leanFiles.length} files`,
+)
 // Everything that the page read, whatever it is. Only the part of Marquetry that draws may
 // change without new files: it makes no shape. If it ever did, the page would miss that shape
 // by its mark and cut it itself.
@@ -215,7 +244,9 @@ const used = [
     ...['cut', 'measure', 'file', 'shape', 'library'].map((name) => `src/marquetry/${name}.ts`),
     'src/fair.ts',
     'src/matches.ts',
-    ...['library', 'makeLibrary', 'pieces', 'reach'].map((name) => `tools/${name}.mjs`),
+    ...['library', 'libraryPage', 'light', 'makeLibrary', 'pieces', 'shapes'].map(
+      (name) => `tools/${name}.mjs`,
+    ),
     'package-lock.json',
   ]),
 ].filter((file) => !draws.has(file))

@@ -83,6 +83,7 @@ A few marks have to be set before joining: `movesAlone(object)`, `hasVersions(me
 | `chooser.ts`, `lists.ts`, `aim.ts`                              | Choosing pieces                                                                                                                                                                       |
 | `joined.ts`, `roster.ts`, `levels.ts`, `unlaced.ts`, `blend.ts` | The door: takes a scene over, keeps what shows, and lets finishes share shaders                                                                                                       |
 | `library.ts`, `library.worker.ts`, `reading.ts`                 | Finds shapes that were cut when a site was built, and reads their files beside the page. Loose pieces of about 1 MB, which can lie on any server that allows other sites to read them |
+| `apart.ts`                                                      | Shapes that came without their numbers, because only their pieces are drawn, and where those pieces lie                                                                               |
 | `switches.ts`                                                   | What a test may switch, on `window.renderProbe`                                                                                                                                       |
 
 ## Tests

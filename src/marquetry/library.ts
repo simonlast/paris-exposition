@@ -105,7 +105,9 @@ const near = (cells: number[]) => {
 }
 
 /** Lay out all shapes in files of about `most` bytes. The first holds what every view needs. */
-export function writeLibrary(entries: Entry[], most = 2 ** 20) {
+export const writeLibrary = (entries: Entry[], most?: number) => layOut(entries, most).files
+/** The same, and tells where the pieces of a shape lie, as `at` takes it. */
+export function layOut(entries: Entry[], most = 2 ** 20) {
   const index: Index = {}
   const first: Uint8Array[] = []
   let used = 0
@@ -167,7 +169,7 @@ export function writeLibrary(entries: Entry[], most = 2 ** 20) {
   const start = new Uint8Array(4 * Math.ceil((4 + text.length) / 4))
   new DataView(start.buffer).setUint32(0, text.length, true)
   start.set(text, 4)
-  return [[start, ...first], ...files]
+  return { files: [[start, ...first], ...files], where: (mark: Mark) => closest(index, mark) }
 }
 
 /** `keep` is how many bytes of files stay in memory for the next piece. */
