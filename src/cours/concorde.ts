@@ -351,8 +351,8 @@ function relief(f: Form, x: number, y: number, z: number) {
   const lay = ([au, av, bu, bv, cu, cv, half]: (typeof fronds)[number], base: number, swell: number) => {
     if (!inside(cu / 100 + 0.05, cv / 100 + 0.05) || cv < 1) return
     f.use('plaster', bright, f.vary(0.02))
-    const steps = 16,
-      across = 6
+    const steps = 20,
+      across = 10
     const rows: T.Vector3[][] = []
     for (let i = 0; i <= steps; i++) {
       const t = i / steps,
@@ -371,12 +371,12 @@ function relief(f: Form, x: number, y: number, z: number) {
       rows.push(
         Array.from({ length: across + 1 }, (_, n) => {
           const k = (2 * n) / across - 1
-          // Two rounded halves on either side of a sunk middle rib.
-          const rise = 0.022 * Math.sqrt(1 - k * k) - 0.016 * Math.exp(-((k / 0.2) ** 2))
+          // Two full halves on either side of a sunk middle rib.
+          const rise = 0.05 * (1 - k * k) ** 0.6 - 0.026 * Math.exp(-((k / 0.16) ** 2))
           return new T.Vector3(
             x + Math.min(w - 0.02, Math.max(0.01, u - dv * k * body)),
             y - Math.max(0.01, v + du * k * body),
-            z + base + rise * full + 0.014 * Math.sin(Math.PI * t),
+            z + base + rise * full + 0.012 * Math.sin(Math.PI * t) + 0.022 * t * t,
           )
         }),
       )

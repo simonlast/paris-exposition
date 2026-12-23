@@ -52,6 +52,10 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 85.4, z: -161.8, as: { height: 11, width: 0.45, angle: 5.11 } },
   { x: 92.6, z: -162.8, as: { height: 11, width: 0.45, angle: 5.11 } },
   { x: 99.4, z: -163.3, as: { height: 11, width: 0.45, angle: 5.11 } },
+  // Before the café Ringuet, by lines of sight from A45691 and A73813X. In both the
+  // nearest of its round-headed windows stands clear of their trunks.
+  { x: 139.1, z: -124.6, as: { x: 138.6, z: -123.8, height: 19, width: 0.66, exact: true } },
+  { x: 131.1, z: -131.5, as: { x: 130.5, z: -129.9, height: 19, width: 0.6, exact: true } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4, width: 0.7 } },
   { x: 159, z: -118, as: { height: 23, width: 0.6 } },
@@ -68,7 +72,7 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 270.5, z: -130.9, as: { height: 18, width: 0.42 } },
   { x: 266, z: -130.3, as: { height: 17, width: 0.5 } },
   { x: 175.3, z: -102.7, as: { height: 17, width: 0.36 } },
-  { x: 170.6, z: -101.6, as: { height: 17, width: 0.36, angle: 2.47 } },
+  { x: 170.6, z: -101.6, as: { height: 21, width: 0.36, angle: 2.47 } },
   { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },
   // In the court of Austria. Plate II-69 looks past the trunk of a chestnut on the left, and lets much
   // light through the others.
@@ -174,13 +178,14 @@ export function northTrees(): Planting[] {
         ...known,
       })
     // Its twin on the river side. A45677 looks down between the two: crowns 14 m
-    // high that reach 3 m towards the pavilions.
+    // high that reach 3 m towards the pavilions. Any wider, and a bough grew
+    // through the wall into the painted hall of Poland.
     else if (row === 1 && x > 140)
       trees.push({
         x,
         z,
         height: (x > 303 ? 11.6 : 13.6) + 1.2 * r,
-        width: 0.5 + 0.06 * wave(i + 3),
+        width: 0.41 + 0.05 * wave(i + 3),
         angle: 6.283 * wave(i + 7),
         ...known,
       })

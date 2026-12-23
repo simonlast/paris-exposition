@@ -345,6 +345,10 @@ const british = places.find((p) => p.ref === '76' && p.w > 40)!
 const belgianSite = places.find((p) => p.ref === '75')!
 export const belgianSteps = {
   front: belgianSite.w / 2,
+  // The tower was measured on A47136S, and one plate cannot tell its size from its distance.
+  // A45563S, taken from behind, shows its north edge over the roof of Limoges. So it is drawn
+  // 5 percent smaller and as much nearer to that camera, which sees no difference.
+  tower: { x: 1.67, y: 0.1, z: 1.55, scale: 0.95 },
   count: 5,
   tread: 0.46,
   rise: 0.14,
