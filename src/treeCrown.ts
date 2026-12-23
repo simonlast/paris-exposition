@@ -173,7 +173,10 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
           const [dx, dy, dz] = [Math.sin(turn) * flat, Math.cos(turn) * flat, Math.sin(lift)]
           const [sx, sy] = [(wide / 2) * Math.cos(turn), (-wide / 2) * Math.sin(turn)]
           // Lit as part of the plate, and a little by its own side of the twig.
-          const [nx, ny] = [-1.1 * dz * Math.sin(turn) + 0.35 * dx, -1.1 * dz * Math.cos(turn) + 0.35 * dy]
+          const [nx, ny] = [
+            -1.1 * dz * Math.sin(turn) + 0.35 * dx,
+            -1.1 * dz * Math.cos(turn) + 0.35 * dy,
+          ]
           s.index.push(
             put(px + sx, py + sy, pz, nx, ny, 0.5, 0.2),
             put(px + l * dx, py + l * dy, pz + l * dz, nx, ny, 0.8, 1),
@@ -1031,7 +1034,8 @@ export const crownShare = (distance: number) => {
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
 // chestnut and the four that were traced from plates.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
+export const speciesOf = (form: number) =>
+  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1]
 const clippedCone = 6
@@ -1119,10 +1123,32 @@ export const armLength = 5
 export const treesPerForm = 4096
 const armTrees = 4,
   armLeaves = 1800
+type Leaf = { leaf: number; ball: T.Sphere }
 function armReach(tree: Tree, sites: Site[], mesh: T.InstancedMesh, list: T.DataTexture) {
   const row = list.image.data as Float32Array
-  const arm = { eye: new T.Vector3(Infinity, 0, 0), reach: new Map<Site, number>() }
+  const arm = { eye: new T.Vector3(Infinity, 0, 0), reach: new Map<Site, number>(), show }
   const p = new T.Vector3()
+  // How far a leaf of unit size reaches from its bud. The finish folds it by up to 1.2.
+  const { position } = mesh.geometry.attributes
+  const widest =
+    1.3 *
+    Math.max(
+      ...Array.from({ length: position.count }, (_, i) =>
+        Math.hypot(position.getX(i), position.getY(i), position.getZ(i)),
+      ),
+    )
+  // The leaves that were picked: their numbers, and the balls they stay in.
+  let picked: Leaf[] = []
+  // Most of them are overhead or behind the visitor. Lists those that the picture can show.
+  function show(planes: T.Plane[]) {
+    const seen = picked.filter(({ ball }) =>
+      planes.every((plane) => plane.distanceToPoint(ball.center) > -ball.radius),
+    )
+    seen.forEach(({ leaf }, i) => (row[24 * armTrees + i] = leaf))
+    mesh.count = seen.length
+    mesh.visible = seen.length > 0
+    if (seen.length) list.needsUpdate = true
+  }
   return (eye: T.Vector3) => {
     if (!(eye.distanceTo(arm.eye) > 0.12)) return arm
     arm.eye.copy(eye)
@@ -1132,7 +1158,7 @@ function armReach(tree: Tree, sites: Site[], mesh: T.InstancedMesh, list: T.Data
       .filter(({ far }) => far < 1)
       .sort((a, b) => a.far - b.far)
       .slice(0, armTrees)
-    const found: [number, number][] = []
+    const found: (Leaf & { far: number })[] = []
     close.forEach(({ site }, k) => {
       const scale = site.matrix.elements[5],
         long = armLength * site.size
@@ -1151,22 +1177,21 @@ function armReach(tree: Tree, sites: Site[], mesh: T.InstancedMesh, list: T.Data
         )
           continue
         const far = bentPoint(p, site.habit).applyMatrix4(site.matrix).distanceTo(eye) / long
-        if (far < 1.01) found.push([far, k * 32768 + i])
+        if (far >= 1.01) continue
+        const size = (tree.leaves.getUint16(20 * i + 6, true) / 10000) * site.matrix.getMaxScaleOnAxis()
+        found.push({ far, leaf: k * 32768 + i, ball: new T.Sphere(p.clone(), 0.05 + widest * size) })
       }
     })
-    found.sort((a, b) => a[0] - b[0])
-    const most = found.length > armLeaves ? found[armLeaves - 1][0] - 0.01 : 1
-    mesh.count = Math.min(found.length, armLeaves)
-    mesh.visible = mesh.count > 0
-    if (!mesh.count) return arm
+    found.sort((a, b) => a.far - b.far)
+    const most = found.length > armLeaves ? found[armLeaves - 1].far - 0.01 : 1
+    picked = found.slice(0, armLeaves)
+    if (!picked.length) return arm
     close.forEach(({ site }, k) => {
       const long = Math.fround(most * armLength * site.size)
       arm.reach.set(site, long)
       site.matrix.toArray(row, 24 * k)
       row.set([1, site.habit, 0, 0, eye.x, eye.y, eye.z, long], 24 * k + 16)
     })
-    for (let i = 0; i < mesh.count; i++) row[24 * armTrees + i] = found[i][1]
-    list.needsUpdate = true
     return arm
   }
 }
@@ -1408,7 +1433,7 @@ export function plantCrowns(
     return [{ sites, batches, pick, trees, tree, balls, many, thick, near: new Map<Site, Near>() }]
   })
 
-  const seen = { eye: new T.Vector3(Infinity, 0, 0), planes: new Float64Array(24) }
+  const seen = { mirrored: false, eye: new T.Vector3(Infinity, 0, 0), planes: new Float64Array(24) }
   const from = new T.Vector3(),
     back = new T.Matrix4(),
     next = new Uint16Array(crownLevels.length + 1)
@@ -1468,8 +1493,11 @@ export function plantCrowns(
     eye: T.Vector3,
     frustum: T.Frustum,
     zoom: number,
+    /** Whether windows show what stands behind the visitor. */
+    mirrored = false,
   ) => {
-    let still = seen.eye.equals(eye)
+    let still = seen.eye.equals(eye) && seen.mirrored === mirrored
+    seen.mirrored = mirrored
     seen.eye.copy(eye)
     frustum.planes.forEach(({ normal, constant }, k) => {
       const plane = [normal.x, normal.y, normal.z, constant]
@@ -1481,6 +1509,7 @@ export function plantCrowns(
       const { sites, batches, pick, trees, near, many, balls, tree } = form
       const row = trees.image.data as Float32Array
       const arm = pick(eye)
+      if (!still) arm.show(mirrored ? [] : frustum.planes)
       // What stands before the camera changes with the camera or the walls.
       let same = still
       for (const site of sites) {

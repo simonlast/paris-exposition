@@ -20,6 +20,15 @@ Branch `claude/project-thread-f0rpf8`, after 20c4368b. At the south esplanade th
 - **Leaves that no side shows, within one plant.** Looked at from 96 sides, every leaf shows from one of them.
 - **Leaves deep in a bed.** Up close 45 % on average of the triangles in the middle of a bed show from no side, at 150 m 25 %. That needs a list for each place in a bed and gains perhaps a quarter. Kept in hand.
 
+## The Ville de Paris
+
+Counted with the real trees and buildings, at x 214, z -180, looking north. 11.2 million triangles of trees stand in the picture there, 3 to 5 million at the other places. That is why it is slow. With the building as a plain box 255,000 of 9.8 million show, and 12 in 100 bunches of leaves show at least one leaf.
+
+- **Room.** Draws of three.js that wait had room for 8 million triangles. The rest was drawn in full. Now 16.
+- **Finest leaves.** Up to 1,800 leaves within arm's length have 470 triangles each, wherever they are. Most hang overhead. Only those in the picture are listed now: 1.46 million triangles fewer here, 0.77 at the Cours.
+- **Walls.** Only plain boxes hid what stands behind them. Now every large upright triangle of a still, solid shape does (`facesOf` in `src/renderer/cover.ts`). A shape counts if it throws the shadow of its plain form, because then its finish does not move it. At the Cours 1,027 trees are hidden instead of 39 and the trees need 3.4 instead of 5.3 million triangles. At the Ville de Paris 169 instead of none, but the trees behind stand over its wall, so that saves only 0.4 million. It costs the page 0.3 to 1 ms in a container while the eye moves, 2.3 at the Cours.
+- **Leaves hide little.** Tested with the ball round each bunch against what stands nearer, leaves alone hide 1 % of the far trees and 20 % of the near bunches.
+
 ## Open
 
 - Times on the Mac mini, also for the trees. Cards that number triangles (`primitive-index`, as the Mac does) take a way through the bare pass that software cannot run, so look at the trees there first.

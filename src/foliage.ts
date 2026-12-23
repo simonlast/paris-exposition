@@ -453,7 +453,7 @@ export function grove(
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
     if (rests) return
-    showTrees(distanceTo, eye, frustum, zoom)
+    showTrees(distanceTo, eye, frustum, zoom, !!mirrored)
   }
   return Object.assign(advance, { material })
 }
