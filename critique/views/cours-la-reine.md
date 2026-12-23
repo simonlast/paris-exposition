@@ -68,7 +68,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · 
 5. The door posts carry a plain white bar where the photograph has chevrons
 6. The tall spiky palm at the left, the full group of chairs and the gravel are missing
 
-**Next:** Leaves hang across the whole top and hide the lettering of the middle painting. The photograph is open there.
+**Next:** A curtain of leaves hangs before the left and middle paintings and hides the lettering. The photograph is open there.
 
 ## A45677
 

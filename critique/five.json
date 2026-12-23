@@ -348,6 +348,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "exposure: black window, clipped sky"
+      },
+      "A45403": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "leaves before the paintings, black doors"
       }
     }
   }
