@@ -1,3 +1,4 @@
+import { palaisHit } from './backdrop/palaisPlan.ts'
 import { petitHeight, petitHit } from './petit/plan.ts'
 import { plazaHit } from './plazaPlan.ts'
 import { boutiqueHeight } from './south/brickSites.ts'
@@ -79,6 +80,9 @@ import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 import { lawnHeight, lawnRoom } from './lawnGround.ts'
 import { floorHeight, solidAt } from './solidGround.ts'
+import { illustration, illustrationHeight, illustrationHit } from './illustration/plan.ts'
+import { intransigeantHit } from './intransigeant/plan.ts'
+import { nacrolaque, nacrolaqueHeight, nacrolaqueHit } from './nacrolaque/plan.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -247,11 +251,13 @@ export const places = plan.map((p) => {
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
   // Traced from the official plan, see albert/plan.ts.
-  if (p.ref === '125') return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
+  if (p.ref === '125')
+    return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
   if (p.ref === '126') return { ...p, ...asie.box, w: 25.8, d: 26, h: 12.56, rot: asie.bearing }
   if (p.ref === '127') return { ...p, ...colonial.box, w: 27.3, d: 21.5, h: 12.3, rot: colonial.bearing }
   if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
-  if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
+  if (p.ref === '123')
+    return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
   if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
@@ -514,8 +520,19 @@ export const endFixtures = {
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
   if (z < -255 && z > -281 && x > 30 && x < 47) return petitHeight(x, z)
+  if (x > 30 && x < 39 && z > -165 && z < -156) {
+    const c = Math.cos(illustration.bearing * rad),
+      s = Math.sin(illustration.bearing * rad)
+    const [dx, dz] = [x - illustration.x, z - illustration.z]
+    return illustrationHeight(dx * c + dz * s, dz * c - dx * s)
+  }
+  if (x > 32 && x < 42 && z > -178 && z < -169)
+    return nacrolaqueHeight(x - nacrolaque.x, z - nacrolaque.z)
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
-    const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
+    const platform = Math.max(
+      maitriseGardenHeight(x, z),
+      maitriseHeight(x - maitriseAt.x, z - maitriseAt.z),
+    )
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
@@ -790,6 +807,9 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       (x > -244 - pad && x < -186.5 + pad && z > -341.6 - pad && z < -195.4 + pad) ||
       (x > -190 && x < -135 && z > -321.4 - pad && z < -218.7 + pad)
     )
+  // The river front is cut back at its corners, and L'Intransigeant's tower
+  // stands before one of them.
+  if (p.ref === 'GP' && z > -180) return inBounds && palaisHit(x, z, pad)
   if (p.ref === '40') return maitriseHit(x - p.x, z - p.z, pad)
   if (p.ref === '46') {
     const v = z - p.z
@@ -887,6 +907,11 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   if (p.ref === '50') {
     return x > galerie.wall && inGalerie(x, z, pad)
   }
+  if (p.kind === 'intransigeant')
+    return intransigeantHit((x - p.x) * c + (z - p.z) * s, (z - p.z) * c - (x - p.x) * s, pad)
+  if (p.kind === 'illustration')
+    return illustrationHit((x - p.x) * c + (z - p.z) * s, (z - p.z) * c - (x - p.x) * s, pad)
+  if (p.kind === 'nacrolaque') return nacrolaqueHit(x - p.x, z - p.z, pad)
   if (p.kind === 'honour') {
     if (!inBounds) return false
     const { inner, pitch, run } = honourGate
@@ -1357,7 +1382,8 @@ export function flightFloor(x: number, z: number) {
       const along = u * Math.cos(turn) + v * Math.sin(turn)
       // Amours has lower skirts. Keep the near plane clear of the
       // scalloped edge at any bearing, including at the aisle boundary.
-      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5) return floor
+      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5)
+        return floor
     }
   // Along the open western promenade keep the low aerial route between
   // the coping and planted screen. The shore here is about 6 m below zero.

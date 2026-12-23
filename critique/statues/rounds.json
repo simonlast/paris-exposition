@@ -794,6 +794,48 @@
     },
     "relief": true
   },
+  "illustration-medallion": {
+    "shape": "bdbe04b359f6c85d",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "16: the left neck is a rounded peg, faces almost blank, hands mittens, drapery simpler than the print",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "plain glass in the ring, preferred by none of three critics",
+      "bad": 3
+    }
+  },
+  "intransigeant-corner": {
+    "shape": "00ac1c07514ccec2",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "15: ridges of even width read as piped cord, face and hand of the runner run together",
+    "date": "2026-12-23",
+    "ornament": true
+  },
+  "intransigeant-men": {
+    "shape": "e1d247cce51ffbe4",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "15: small heads behind are loose pebbles, bodies are padded strips between dark cuts, hands are mittens",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "plain field, preferred by no judge in two views from the ground",
+      "bad": 3
+    }
+  },
+  "intransigeant-wall": {
+    "shape": "18f338aaa7f3723f",
+    "verdict": "pass",
+    "bad": 1,
+    "worst": "15: the reader's head is a knot of crossing bars, hard to read as a face",
+    "date": "2026-12-23",
+    "ornament": true
+  },
   "italy-niche-left": {
     "shape": "60060022803218e2",
     "verdict": "fail",

@@ -41,13 +41,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A46208",
-   "score": 70,
-   "guess": "x -32, z -215, yaw -68, looking west. Rough: plain Grand Palais wing on the left and its columns and statue on the right, which fits the south end of the avenue front",
-   "why": "New: the newspaper L'Intransigeant's carved kiosk against the Grand Palais. It is not in our list of positions",
-   "owner": "Cours-la-Reine"
-  },
-  {
    "id": "A45674S",
    "score": 62,
    "guess": "x 115, z 365, direction unknown. Rough: the title puts it in front of the Saint-Dominique-Constantine gate",
@@ -839,10 +832,6 @@
   {
    "id": "A45529",
    "why": "near-copy of A45528"
-  },
-  {
-   "id": "A47895S",
-   "why": "near-copy of A47896S"
   },
   {
    "id": "A47163S",

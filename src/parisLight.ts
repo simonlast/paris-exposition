@@ -144,6 +144,10 @@ function exposure(id: string): {
       return { sun: paris(278, 9.5), haze: 0.91, strength: 0.9, sky: 1.2, environment: 1 }
     case 'A47195':
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
+    // 7 September, a clear morning. The sun is high on the left: the wall of newspapers has it
+    // full, the door side raking, and the hood throws its shade down the porch.
+    case 'A46208':
+      return { sun: paris(250, 11.3), haze: 0.4, strength: 4.2, sky: 0.8, environment: 0.7 }
     // Both façades face the morning. The plates show them evenly lit, so the
     // hour and the thin cloud are estimates.
     case 'A46137S':
