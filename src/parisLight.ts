@@ -128,26 +128,12 @@ function exposure(id: string): {
     // hours are guesses.
     case 'A47065X':
       return { sun: paris(262, 10.5), haze: 0.75, strength: 2.2, sky: 0.9, environment: 0.75 }
-    // Judges found a flat grey day dead beside the thin sun of A47065X.
-    case 'A47087S':
-      return {
-        sun: paris(262, 10.5),
-        haze: 0.7,
-        strength: 2.3,
-        sky: 1.15,
-        environment: 0.95,
-        bounce: 1.5,
-      }
-    // The hall turns its back to the sun and is still nearly as light as the paving.
+    // The fronts of the hall look west and are nearly as light as the paving, or lighter.
+    // A morning sun left them at half of that, and judges found it dead. The plates show no
+    // edge of a shadow, so the clear afternoon is ours.
     case 'A47066':
-      return {
-        sun: paris(262, 10.5),
-        haze: 0.8,
-        strength: 1.6,
-        sky: 1.5,
-        environment: 1.25,
-        bounce: 1.8,
-      }
+    case 'A47087S':
+      return { sun: paris(262, 14.5), haze: 0.35, strength: 3.6, sky: 0.9, environment: 0.75 }
     case 'A47088S':
       return { sun: paris(264, 11), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     // Its west side in September, under high white clouds.

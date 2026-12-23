@@ -95,4 +95,16 @@ export const skyExposure = `
       reflectedLight.indirectDiffuse=legacyDiffuse;
       reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
     #endif
+    #ifndef CROWN_LIGHT
+      // Paint, iron and oiled wood that stand outdoors carry dust, and none of them sends
+      // back less than some four percent. On 56 plates dark things are two to three times
+      // as light as they were here with a paint of one or two percent.
+      vec3 duskyPaint=max(material.diffuseColor,vec3(.002));
+      vec3 dustedPaint=1.+vec3(.036,.034,.031)*exp(-dot(duskyPaint,vec3(8.,12.,5.)))/duskyPaint;
+      #if defined(BOUNCE)
+        dustedPaint=mix(dustedPaint,vec3(1.),roomAir);
+      #endif
+      reflectedLight.directDiffuse*=dustedPaint;
+      reflectedLight.indirectDiffuse*=dustedPaint;
+    #endif
    `
