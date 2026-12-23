@@ -16,6 +16,7 @@ import {
   type Panel,
   type Work,
 } from './plan.ts'
+import { siteOf } from '../renderer/site.ts'
 
 // The Pavillon du Vitrail: a dark hall on posts over the low quay, with
 // windows of coloured glass in its folded walls. The outside follows the two
@@ -266,10 +267,7 @@ function glazing(work: Work, facing: T.Vector3, middle: T.Vector3) {
     s.uniforms.facing = { value: facing }
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 place;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nplace=(modelMatrix*vec4(position,1.)).xyz;',
-      )
+      .replace('#include <begin_vertex>', `#include <begin_vertex>${siteOf('place')}`)
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
@@ -369,10 +367,7 @@ export function vitrailHall(scene: T.Scene) {
   wall.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 place;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nplace=(modelMatrix*vec4(position,1.)).xyz;',
-      )
+      .replace('#include <begin_vertex>', `#include <begin_vertex>${siteOf('place')}`)
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 place;')
       .replace(

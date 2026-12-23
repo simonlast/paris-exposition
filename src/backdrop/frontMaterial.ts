@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { Skin } from './streetFront.ts'
+import { siteOf } from '../renderer/site.ts'
 
 // Paints the fronts of streetFront.ts. Every point knows how deep it stands in
 // its opening and how far below which ledge, so sun and sky are worked out for
@@ -10,7 +11,7 @@ attribute vec2 run; attribute vec4 cell, lid, kind;
 varying vec2 vRun, vLid; varying vec4 vCell; varying vec3 vPlace; varying vec2 vGrain; flat varying vec4 vKind; flat varying vec2 vAlong;
 `
 const place = `
-  vRun=run*.01; vLid=lid.xy*.01; vCell=cell*.01; vKind=kind; vPlace=(modelMatrix*vec4(position,1.)).xyz;
+  vRun=run*.01; vLid=lid.xy*.01; vCell=cell*.01; vKind=kind; ${siteOf('vPlace')}
   float turnedBy=lid.z/5000.;
   vAlong=vec2(cos(turnedBy),sin(turnedBy));
   // Stone runs along each face, round corners and over the tops of ledges.

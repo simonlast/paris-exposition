@@ -5,6 +5,7 @@ import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { made } from '../workshop/made.ts'
 import { scanGLSL } from '../renderer/scans.ts'
+import { siteOf } from '../renderer/site.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
 // height used for shading, blue a slow mark of its own where one is given. Nothing here is traced from a photograph.
@@ -526,7 +527,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           )
           .replace(
             '#include <begin_vertex>',
-            '#include <begin_vertex>\nvSite=(modelMatrix*vec4(position,1.)).xyz;vUp=abs(normal.y);vTree=grain;',
+            `#include <begin_vertex>${siteOf('vSite')}vUp=abs(normal.y);vTree=grain;`,
           )
       s.fragmentShader =
         'uniform sampler2D weather;uniform int finish;uniform vec2 tone;uniform float relief;varying vec4 vTree;varying vec3 vSite;varying float vUp;\nuniform sampler2D stoneScans,wear;\n' +

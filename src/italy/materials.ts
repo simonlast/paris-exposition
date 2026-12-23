@@ -4,6 +4,7 @@ import type { Finishes } from '../streetMaterials.ts'
 import { front, vestibule } from './plan.ts'
 import { hallPars, hallPatches } from './hallLight.ts'
 import type { HallFinish, ItalianFinish, StreetFinish } from './mould.ts'
+import { siteOf } from '../renderer/site.ts'
 
 // Marks shared by every wall. vPlan is metres on the face, vSite the world.
 const common = `
@@ -233,7 +234,7 @@ export function italianMaterials(finishes: Finishes) {
           .replace('#include <uv_vertex>', '#include <uv_vertex>\nvNormalMapUv=uv*1.35;')
           .replace(
             '#include <begin_vertex>',
-            '#include <begin_vertex>\nvPlan=uv;vSite=(modelMatrix*vec4(position,1.)).xyz;vUp=normal.y;',
+            `#include <begin_vertex>\nvPlan=uv;${siteOf('vSite')}vUp=normal.y;`,
           )
       s.fragmentShader =
         'uniform int finish;\n' +

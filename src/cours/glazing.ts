@@ -1,4 +1,5 @@
 import { houseShine, skyline } from '../renderer/houseGlass.ts'
+import { siteOf } from '../renderer/site.ts'
 
 // Period glass, shared by the pavilions. Panes were bedded by hand, so each
 // sits a degree or so out of true and mirrors its own piece of sky or trees.
@@ -33,10 +34,7 @@ export const thinGlass = `float gleam=min(1.,dot(totalSpecular,vec3(.3,.5,.2)));
 export function plateGlass(s: Shader) {
   s.vertexShader =
     'varying vec3 vSheet;\n' +
-    s.vertexShader.replace(
-      '#include <begin_vertex>',
-      '#include <begin_vertex>\nvSheet=(modelMatrix*vec4(position,1.)).xyz;',
-    )
+    s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>${siteOf('vSheet')}`)
   s.fragmentShader =
     `varying vec3 vSheet;
 float speck(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -201,7 +199,7 @@ export function windowGlass(s: Shader) {
     s.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
-      vSheet=(modelMatrix*vec4(position,1.)).xyz;vPane=fract(sin(floor(color.rgb*2040.)*vec3(12.9898,78.233,37.719))*43758.5453);`,
+      ${siteOf('vSheet')}vPane=fract(sin(floor(color.rgb*2040.)*vec3(12.9898,78.233,37.719))*43758.5453);`,
     )
   s.fragmentShader =
     'varying vec3 vSheet;flat varying vec3 vPane;\n' +

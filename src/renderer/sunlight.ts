@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { renderWith } from './joined.ts'
+import { siteOf } from './site.ts'
 
 // A stable high-resolution shadow frustum for static detail. The street-wide
 // map has ~22 mm texels, wider than the lettering and the door grille.
@@ -91,7 +92,7 @@ export function localSun(groups: T.Mesh[][], centre: T.Vector3, extent: number, 
           `
         #include <begin_vertex>
         vec3 N=transformNormalByInverseViewMatrix(transformedNormal,viewMatrix);
-        vec3 surface=(modelMatrix*vec4(transformed,1.)).xyz;
+        vec3 surface;${siteOf('surface', 'transformed')}
         // A bilinear comparison can reach a texel beyond its centre.
         // Project the four taps and their interpolation footprint on
         // the receiver normal. This bounds the separation required by

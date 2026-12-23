@@ -15,3 +15,7 @@
 ## Did not work
 
 - A lean that changes within a metre of glass pulls the mirrored trees into drips. It now changes over about seven metres.
+
+## Found on the way
+
+- A finish that works out its place from `modelMatrix` alone breaks as soon as one of its users is drawn as copies: joined drawing then draws all of them with `USE_INSTANCING`. In release 31 the amusement park did that to the plaster, and the mud of the foot ran across the middle of Sweden's wall. `siteOf` in `src/renderer/site.ts` does it right in nine files, and `tests/site.test.mjs` fails on the next one.
