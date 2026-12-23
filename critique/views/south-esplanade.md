@@ -1184,7 +1184,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · be
 4. The big guns are doubled, too large and point outward. The plate has one compact gun with its trail on each side
 5. The dome on the skyline is a cut-out blue egg
 
-**Next:** A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
+**Next:** A tall arch with a half dome, west of the library, is missing.
 
 ## A46154
 
@@ -1884,7 +1884,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 3 · beauty
 | Beds, brick edges and path | fail | fail | one even speckle of gravel, equal clean blocks |
 | Yellow marble, tiles and roof edge | fail | fail | two gilt plaques overlap at the corner |
 
-**Next:** The pavilion stands about 0.7 m too high beside the cages. The garden was a terrace above the forecourt, ours is level.
+**Next:** White chairs stood in the open door.
 
 ## A45711S
 
