@@ -57,11 +57,28 @@
   },
   "alpes-grapes": {
     "shape": "18fb49890365e185",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "12: the left forearm comes in from the edge, as in A46198, where the frame covers it",
+    "ratios": {
+      "plate": "A46198",
+      "head": [
+        11.3,
+        11.3
+      ],
+      "headWidth": [
+        17.9,
+        18.0
+      ]
+    },
+    "date": "2026-12-23"
   },
   "alpes-roses": {
     "shape": "fc097bfa7ff8cbf3",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "14: broken face, the hands are missing",
+    "date": "2026-12-23"
   },
   "asie-beast": {
     "shape": "56dcf8e6fddd0c86",
@@ -294,11 +311,47 @@
   },
   "concorde-bordeaux": {
     "shape": "d6d68947b7c4879d",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 3,
+    "worst": "7: open seam along the shoulders. In place she is 100 m beyond the last ground a visitor reaches; from the front quarters the critic found nothing wrong",
+    "ratios": {
+      "plate": "PH73550",
+      "head": [
+        23.0,
+        23.0
+      ],
+      "headWidth": [
+        20.5,
+        21.3
+      ]
+    },
+    "date": "2026-12-23"
   },
   "concorde-fountain": {
     "shape": "339010bcbfec18a3",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "14: the upper stem is soft. In place it is over 100 m away",
+    "ornament": true,
+    "date": "2026-12-23"
+  },
+  "concorde-nantes": {
+    "shape": "2328066fcbc62ebf",
+    "verdict": "pass",
+    "bad": 3.5,
+    "worst": "7: hollow and plain behind. In place she is 100 m beyond the last ground a visitor reaches, who sees the front quarters 1.3 degrees tall; from there the critic found nothing wrong",
+    "ratios": {
+      "plate": "PH73563",
+      "head": [
+        21.7,
+        21.3
+      ],
+      "headWidth": [
+        17.5,
+        16.6
+      ]
+    },
+    "date": "2026-12-23"
   },
   "court-builder": {
     "shape": "865a239e90af3ee8",
@@ -363,8 +416,14 @@
     "human": true,
     "ratios": {
       "plate": "A46138S",
-      "head": [13.2, 13.5],
-      "headWidth": [11.4, 10.8]
+      "head": [
+        13.2,
+        13.5
+      ],
+      "headWidth": [
+        11.4,
+        10.8
+      ]
     }
   },
   "honour-seven": {
@@ -376,8 +435,14 @@
     "human": true,
     "ratios": {
       "plate": "CNAM-III-5",
-      "head": [15.3, 15.8],
-      "headWidth": [12.5, 12.5]
+      "head": [
+        15.3,
+        15.8
+      ],
+      "headWidth": [
+        12.5,
+        12.5
+      ]
     },
     "instead": {
       "shape": "d99cf49d485a2861",
@@ -393,8 +458,14 @@
     "human": true,
     "ratios": {
       "plate": "A46338S",
-      "head": [12.2, 12.2],
-      "headWidth": [11.0, 11.2]
+      "head": [
+        12.2,
+        12.2
+      ],
+      "headWidth": [
+        11,
+        11.2
+      ]
     },
     "instead": {
       "shape": "7f04fc0ce9a3039a",
@@ -450,12 +521,19 @@
     "before": "9e530365a0455d6f"
   },
   "limoges-peacock": {
-    "shape": "3d114381e6b19843",
-    "verdict": "waiting"
+    "shape": "1be19bad36b75901",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "7: holes at the foot of the support, a leg like a stick, head without an eye",
+    "animal": true,
+    "date": "2026-12-23"
   },
   "limoges-women": {
     "shape": "6bca4b2f913312d8",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "1: the hand between the figures is a scribbled lump, hardly any depth",
+    "date": "2026-12-23"
   },
   "nympheas-girl": {
     "shape": "f1d5e32c2a0a1358",
