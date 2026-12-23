@@ -295,7 +295,8 @@ const white = plate(2141, 1400, -0.4)
     const band = fall(
       [
         [a, wide.clone().multiplyScalar(w), 0.006],
-        [a.clone().lerp(b, 0.45).add(V(0, -0.03, 0.02)), wide.clone().multiplyScalar(w * 0.8).add(V(0, 0.02, 0)), 0.014], // prettier-ignore
+        // It bellies out in front of her face.
+        [a.clone().lerp(b, 0.45).add(V(-0.035, -0.03, 0.065)), wide.clone().multiplyScalar(w * 0.8).add(V(0, 0.02, 0)), 0.014], // prettier-ignore
         [b, V(-0.3, 0.03, -0.01), 0.018],
         [
           b

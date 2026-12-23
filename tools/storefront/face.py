@@ -48,10 +48,11 @@ def face(
         # The edge of the lid is drawn with one brush line, widest over the iris.
         fine = np.linspace(x[0] + 0.6, x[-1] + 1.5, 400)
         u = (fine - 30.5) / 15
-        lay(line(s * fine, -3.5 - 1.0 * u - 1.4 * u**2, 1.25 * np.clip(1 - u**2, 0.05, 1) ** 0.5), iris, 0.85, 0.12)
-        # The brow is a single thin stroke along the arch.
+        lay(line(s * fine, -3.5 - 1.0 * u - 1.4 * u**2 + 1.6 * np.clip(u - 0.3, 0, 1) ** 1.5, 1.25 * np.clip(1 - u**2, 0.05, 1) ** 0.5), iris, 0.85, 0.12)
+        # The brow is a single thin stroke. It is highest over the pupil: an arch that
+        # peaks near the nose and falls outwards looks like grief.
         fine = np.linspace(11, 47, 400)
-        arch = 20.2 - 10.5 * np.clip((fine - 22) / 28, -1, 1.3) ** 2
+        arch = 19.4 - 7.5 * np.clip((fine - 30) / 24, -1.3, 1.3) ** 2
         lay(line(s * fine, arch, 1.0 * np.sin(np.pi * (fine - 9) / 40) ** 0.7), brow, 0.42, 0.25)
     x, top, seam, foot = where['mouth']
     lay(shape(x, top, foot), lips, 0.94, 0.2)
