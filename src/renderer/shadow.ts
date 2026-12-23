@@ -313,6 +313,11 @@ const sunShadow = `
     float share=quadMean(lit),light=quadMean(lit*v);
     return share>0. ? light/share : v;
   }
+  // Only the crisp map deals its samples out over a block. Each pixel reads the map of
+  // the site in full, and the mean would cut that shadow into squares of two by two.
+  float sharedSun(float far,float lit,float v){
+    return mix(litMean(lit,v),v,smoothstep(.6,1.,far));
+  }
   // A coat of varnish has a normal of its own, so it always asks.
   float facesSun(float facing){
     #ifdef USE_CLEARCOAT
@@ -336,7 +341,7 @@ const sunShadow = `
   #else
   #define SUN_CLEAR 0.
   #endif
-  uniform vec3 shadowSpan;
+  uniform vec4 shadowSpan;
   uniform highp sampler2DShadow siteMap;
   uniform mat4 siteMatrix;
   uniform vec3 siteTexel;
@@ -352,7 +357,7 @@ const sunShadow = `
       siteMatrix[0][1]*n.x+siteMatrix[1][1]*n.y+siteMatrix[2][1]*n.z)/siteTexel.xy;
   }
   vec3 outward(vec3 n,vec3 sun){return vec3(acrossSun(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
-  float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun){
+  float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel){
     vec3 s=q.xyz/q.w;
     s.z+=bias-SUN_CLEAR*shadowSpan.y;
     if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
@@ -373,7 +378,7 @@ const sunShadow = `
     float least=radius/size.x;
     // Close to what casts it, the shadow is as crisp as the map allows. A cubic
     // B-spline in four samples keeps an edge at a slant from climbing in stairs.
-    if(wide<=0.){
+    if(wide<=0.&&pixel*shadowSpan.x<1.5/size.x){
       vec2 at=s.xy*size-.5,f=fract(at),g=1.-f;
       vec2 low=g*g*g/6.+2./3.-.5*f*f*(2.-f),high=1.-low;
       vec2 p=(floor(at)-.5+(2./3.-.5*f*f*(2.-f))/low)/size,q=(floor(at)+1.5+f*f*f/6./high)/size;
@@ -381,7 +386,7 @@ const sunShadow = `
         +high.y*(low.x*texture(map,vec3(p.x,q.y,s.z))+high.x*texture(map,vec3(q,s.z)));
     }
     s+=SUN_STEP*lift*max(0.,wide-clear);
-    r=vec2(max(least,wide*shadowSpan.x));
+    r=vec2(max(least,max(wide,pixel)*shadowSpan.x));
     // Every sample is compared with the depth of the face at that spot, so a
     // wide disc cannot shade its own face. Moving the whole disc out instead
     // slid the shadow along a wall that the sun only grazes, and broke it up
@@ -405,7 +410,7 @@ const sunShadow = `
 // Fade relative to the viewer's ground point, not the moving map edge. The
 // guard band contains the full filter footprint on BOTH sides of a refresh.
 // Mirrors sample the same weights as the main view.
-function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector3, site: ReturnType<typeof siteSun>) {
+function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: ReturnType<typeof siteSun>) {
   // A photograph has no fade radius. It hands over at the edge of its map.
   const fade = `farWeight(vDirectionalShadowCoord[ i ].xy)`
   const lights = T.ShaderChunk.lights_fragment_begin
@@ -417,11 +422,11 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector3, site: Retu
     const point = 'cameraPosition + eyeOffset'
     const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
-    const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
+    const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))))`
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
       // Where one map has all the weight, the other is not read.
-      `litMean(${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1.)`,
+      `sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1.)`,
     )
   }
   const variants = [false, true].map((through) => ({
@@ -493,8 +498,10 @@ function spread({ x, y, z }: View) {
 
 export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const focus = new T.Vector3()
-  // Map units per metre, across the light and along it, then how wide a shadow spreads.
-  const span = new T.Vector3(0, 0, 1)
+  // Map units per metre, across the light and along it, then how wide a shadow spreads,
+  // and half a pixel as an angle. On ground seen at a slant a pixel covers more than a
+  // leaf's shadow, which has to soften to match or it breaks up into dashes.
+  const span = new T.Vector4(0, 0, 1, 0)
   const site = siteSun(sun)
   bindFade(scene, focus, span, site)
   const right = new T.Vector3(),
@@ -512,6 +519,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const update = (v: View, lens?: Match) => {
     const photo = !!lens
     span.z = spread(v)
+    span.w = Math.tan((((lens?.fov ?? 56) / 2) * Math.PI) / 180) / 1100
     incoming.subVectors(sun.position, target.position).normalize()
     const reset = photo !== wasPhoto || incoming.distanceToSquared(direction) > 1e-16
     wasPhoto = photo
@@ -570,7 +578,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
     shadow.radius = r === 32 ? 2.4 : detail ? 1.6 : 1
     Object.assign(camera, { left: -r, right: r, top: r, bottom: -r })
     camera.updateProjectionMatrix()
-    span.set(1 / (2 * r), 1 / (camera.far - camera.near), span.z)
+    span.set(1 / (2 * r), 1 / (camera.far - camera.near), span.z, span.w)
     sun.position.copy(target.position).addScaledVector(direction, 270)
     return true
   }

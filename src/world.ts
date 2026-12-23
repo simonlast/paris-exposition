@@ -39,7 +39,7 @@ import {
 import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
-import { parisLight } from './parisLight'
+import { greyDay, parisLight } from './parisLight'
 import { probe } from './renderer/profiling'
 import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
@@ -466,7 +466,7 @@ export async function world(
       scene,
       camera,
       1,
-      lens?.ev,
+      lens && (lens.ev ?? greyDay(lens.id)),
       !lens,
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,

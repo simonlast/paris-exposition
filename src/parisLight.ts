@@ -27,6 +27,17 @@ export function parisLight(id: string) {
     bounce,
   }
 }
+// Stops that a photographer opens up under a thin or grey sky, so that a pale wall
+// comes out as pale as on a clear day. Nothing makes up for the dusk. A plate with an
+// exposure of its own, `ev`, keeps that.
+export function greyDay(id: string) {
+  const { haze, strength, sky } = parisLight(id)
+  if (strength < 1) return 0
+  const veiled = Math.min(1, Math.max(0, (haze - 0.2) / 0.3))
+  const clear = 4.6,
+    wall = 0.7 * strength + sky
+  return veiled * Math.min(1.1, Math.max(0, Math.log2(clear / wall)))
+}
 
 // A clouded sky carries a larger share of the light.
 // `bounce` lifts the traced light where the photograph's sun reaches a floor

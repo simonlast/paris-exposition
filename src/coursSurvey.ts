@@ -296,6 +296,8 @@ export const survey: (Match & { scope: string })[] = [
   {
     id: 'A45684S',
     name: 'Poland · Painted hall, July and August',
+    // As dim as it was, whatever the sky outside.
+    ev: 0,
     stop: 6,
     ref: '66',
     x: 193.1781,
