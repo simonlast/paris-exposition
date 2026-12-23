@@ -226,7 +226,7 @@ PAD, WIDE, TALL, MM = 40, 480, 1402, 2.0
 HEAD = 106, 60  # row of the head at the axis, and its rise to the corners
 # Lower outline, as share of the half width and row.
 FOOT = np.array([[1.0, 1036], [0.83, 1062], [0.62, 1108], [0.4, 1195], [0.22, 1275], [0.12, 1335], [0.04, 1395], [0, 1448]])
-POCKET = 0.3  # how much darker the ground of a pocket is
+POCKET = 0.38  # how much darker the ground of a pocket is
 
 
 def lower_edge(u):

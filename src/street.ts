@@ -435,7 +435,7 @@ function block(
   function pier(drop = 0) {
     put(cube, stucco, wall, 0, 4.03, -0.082, 1.49, 8.14, 1.574)
     for (const k of [-1.5, -0.5, 0.5, 1.5])
-      put(column, stucco, wall, k * 0.225, 6.93 - drop / 2, 0.7, 0.13, 1.8 + drop, 0.028)
+      put(column, stucco, wall, k * 0.225, 6.93 - drop / 2, 0.7, 0.13, 1.8 + drop, 0.017)
     // The same flutes run round the sides that rise above the shops.
     for (const i of both)
       for (let k = -2; k <= 2; k++)
@@ -446,7 +446,7 @@ function block(
       put(cube, stucco, wall, i * 0.855, 3.77, 0.285, 0.22, 7.58, 0.25)
       pierLamp(put, m, cube, socket, bead, i)
     }
-    put(pierPanel, m.pier, pierStone, 0, 4.893 - drop, 0.705, 0.94, 2.644, 0.62)
+    put(pierPanel, m.pier, pierStone, 0, 4.893 - drop, 0.705, 0.94, 2.644, 0.8)
   }
   const bayName = (index: number, sign: number, outer: boolean) =>
     (side < 0 ? 'W' : 'E') + (sign < 0 ? 'N' : 'S') + (outer ? 'River' : 'Street') + (index + 1)
