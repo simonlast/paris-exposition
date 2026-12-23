@@ -3283,6 +3283,19 @@ layout 2 · shape 3 · art 2.5 · materials 3 · planting 2 · light 2.5 · beau
 5. Yellow borders too wide, so that little grass is left
 6. The mirror in the pool is speckled, with a ragged strip of flowers
 
+**release 39, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 3 · art 2.5 · materials 2.5 · planting 2 · light 2.5 · beauty 2
+
+1. The niche is a blank panel. It had a real, arched recess, and the photograph shows a bronze in it
+2. The figure on the pillar is soapy, with melted hair and a dark halo. It was sharper before
+3. The gallery and its paintings are still too dark, and sun and shade barely part, so the day is dull
+4. Lumps like knuckles sit under the bowl of the table, and its dome is of plain stone
+5. The mirror in the pool ripples like melted glass
+6. The tiles of the rim look printed, too blue and too regular
+7. The hedge and the beds are of uniform leaves
+8. A globe stands on the corner of the roof, which the photograph does not show
+
 **Next:** The niches are closed by a flat panel. The state before had a real recess, and the photograph shows a bronze in each.
 
 ## A47973

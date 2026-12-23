@@ -1308,6 +1308,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "smooth tower shafts and printed streaks on the long wall"
+      },
+      "A47125S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "soapy relief and a blank niche"
       }
     }
   }
