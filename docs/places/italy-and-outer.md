@@ -260,5 +260,5 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - The west end of the diorama hall touches the palace wing and overlaps it by about a metre. Its real gap is hidden in every picture.
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
 - The Porte d'Orsay stands about x 107, z 79.5, across the Quai d'Orsay (A45692S, A45693S, CNAM-II-49).
-- The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51).
+- The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51). It stands on plate VII, origin (-158.83, -171). Chairs are in `src/life/sites.ts`, plants in `src/outer/haltePlants.ts`, and the white octagon G.74 behind it in `src/outer/ronde.ts`. No tree stands at (-147.5, -145.1), though the plan rings one: three colour plates look through that spot.
 - Its signs are drawn letter by letter in `src/signs/relais.ts`. A surface that ends in the plane of a wall flickers there, so roof floors and side walls stop 2 to 5 cm short.

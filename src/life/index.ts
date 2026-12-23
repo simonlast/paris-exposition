@@ -34,6 +34,8 @@ const forms = {
   iron: (seed: number) => ironChair(false, seed),
   arm: (seed: number) => ironChair(true, seed),
   stacked: stackedChair,
+  // Slats and irons in ochre paint. A45626S.
+  ochre: slatChair,
   cane: (seed: number) => caneChair(false, seed),
   fan: (seed: number) => caneChair(true, seed),
   blue: () => wickerChair(true),
@@ -41,9 +43,10 @@ const forms = {
 }
 const laid = { crossed: crossedTable, laid: () => laidTable(1), pair: () => laidTable(3) }
 // Three slatted chairs with their own boards, stains and rust stand in turn.
-const makes = { slat: 3, folded: 2, iron: 2, arm: 1, stacked: 3, cane: 2, fan: 1, blue: 1, straw: 1 }
+const makes = { slat: 3, folded: 2, iron: 2, arm: 1, stacked: 3, ochre: 3, cane: 2, fan: 1, blue: 1, straw: 1 }
 // Weathering differs from chair to chair.
 const wear = [0xffffff, 0xe9e2d6, 0xf4e6d0, 0xd9d2c6, 0xfff2dc, 0xcfc6b8, 0xefe9e2]
+const painted: Partial<Record<SeatKind, number[]>> = { ochre: [0xffd795, 0xf3c988, 0xffdfa6] }
 const spot = new T.Vector3()
 
 // One movable chair. `facing` is the walking yaw of whoever sits on it. Inside
@@ -51,6 +54,7 @@ const spot = new T.Vector3()
 export function chair(kind: SeatKind, x: number, z: number, facing: number, y = groundHeight(x, z)) {
   spot.set(x, 0, z).applyMatrix4(placement())
   const roll = (k: number) => Math.abs(Math.sin(spot.x * 12.9898 + spot.z * 78.233 + k) * 43758.5) % 1
+  const tints = painted[kind] ?? wear
   const make = Math.floor(roll(1.7) * makes[kind])
   relief(
     'life-' + kind + make,
@@ -61,7 +65,7 @@ export function chair(kind: SeatKind, x: number, z: number, facing: number, y = 
     1,
     1,
     1,
-    wear[Math.floor(roll(0) * wear.length)],
+    tints[Math.floor(roll(0) * tints.length)],
     // Nobody sets a chair down quite straight.
     facing - 180 + 5 * (roll(3.1) - 0.5),
   )

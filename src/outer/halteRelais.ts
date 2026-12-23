@@ -430,7 +430,7 @@ function stair(f: Form) {
     f.box(x + 0.22, y, z1 + 0.06, 0.52, 0.05, 0.24, 0.008)
     f.use('metal', dark)
     f.box(x + 0.3, y - 0.42, z1 + 0.19, 0.05, 0.13, 0.09, 0.006)
-    hydrangea(f, x + 0.5, y, z1 + 0.05)
+    hydrangea(f, x + 0.38, y, z1 + 0.05)
   }
   f.use('plaster', 0xb5a593)
   f.box(4.7, 3.1, (z0 + z1) / 2, 0.95, 0.38, z1 - z0)
@@ -439,13 +439,16 @@ function stair(f: Form) {
 // and the ivy under them grow in haltePlants.ts.
 const heads = [0xf6f5ee, 0xf1f3e4, 0xe6ecd4, 0xfaf8f2, 0xdfe6cb]
 function hydrangea(f: Form, x: number, y: number, z: number) {
-  for (let i = 0; i < 24; i++) {
-    const a = i * 2.39996 + 0.4 * f.random(),
-      q = Math.sqrt((i + 0.5) / 24)
+  // No two boxes flower alike.
+  const n = 11 + Math.floor(8 * f.random()),
+    [wide, tall] = [0.3 + 0.08 * f.random(), 0.3 + 0.1 * f.random()]
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.39996 + 1.1 * f.random(),
+      q = Math.sqrt((i + f.random()) / n)
     bloom(
       f,
-      [x + 0.46 * q * Math.cos(a), y + 0.42 - 0.27 * q * q + 0.1 * (f.random() - 0.5), z - 0.02 + 0.27 * q * Math.sin(a)],
-      0.085 + 0.035 * f.random(),
+      [x + wide * q * Math.cos(a), y + tall - 0.2 * q * q + 0.17 * (f.random() - 0.5), z - 0.02 + 0.22 * q * Math.sin(a)],
+      0.055 + 0.045 * f.random(),
       heads,
     )
   }
@@ -561,9 +564,17 @@ function shortFront(f: Form) {
     f.slab(rect(-D, 0, -0.25, soffit), -0.25, 0.25, [rect(-3.4, 0.06, -2, 2.4)])
     f.use('wood', 0x4a3428)
     for (const x of [-3.05, -2.35]) f.box(x, 0.06, -0.12, 0.68, 2.34, 0.05)
-    f.use('wood', 0xc4c2b4)
+    f.use('wood', 0xdcdacb)
     for (let i = 0; i < 24; i++)
       f.box(-7.3 + i * 0.17, 0.35, terrace - 0.95 + 0.02 * (i % 2), 0.165, 2.35, 0.03, 0.004)
+    // Small notices pinned to it.
+    f.use('plaster', 0xf3efe2)
+    for (const [x, y, h] of [
+      [-4.9, 1.52, 0.3],
+      [-4.55, 1.4, 0.24],
+      [-4.2, 1.44, 0.24],
+    ])
+      f.box(x, y, terrace - 0.91, 0.2, h, 0.012)
   })
   // Slab wall of the terrace towards the lawn, with the painted sign over it.
   const edge = 0.24
@@ -586,37 +597,37 @@ function shortFront(f: Form) {
   f.use('plaster', 0xd9cfbd)
   f.box(-0.3, 0, 0.06, 0.63, 0.5, 0.6, 0.012)
   // A tall advertising bottle stands beside it.
-  f.use('metal', 0x5b2a20)
+  f.use('metal', 0x452019)
   f.lathe(
-    -1.35,
-    -0.5,
+    -0.92,
+    -0.42,
     [
-      [0, 0.2],
-      [0.1, 0.25],
-      [1.15, 0.25],
-      [1.45, 0.17],
-      [1.75, 0.085],
-      [2.2, 0.08],
+      [0, 0.17],
+      [0.08, 0.205],
+      [1.2, 0.205],
+      [1.42, 0.16],
+      [1.66, 0.085],
+      [2.2, 0.07],
     ],
     20,
   )
-  f.use('plaster', 0xc9b89a)
+  f.use('plaster', 0x8a5a48)
   f.lathe(
-    -1.35,
-    -0.5,
+    -0.92,
+    -0.42,
     [
-      [0.5, 0.256],
-      [0.95, 0.256],
+      [0.62, 0.21],
+      [0.86, 0.21],
     ],
     20,
   )
   f.use('metal', 0x4f78a0)
   f.lathe(
-    -1.35,
-    -0.5,
+    -0.92,
+    -0.42,
     [
-      [2.12, 0.1],
-      [2.3, 0.1],
+      [2.12, 0.088],
+      [2.3, 0.088],
       [2.32, 0],
     ],
     20,
@@ -1086,7 +1097,7 @@ export function halteLawn() {
         )
       }),
     )
-  grassPlot('halte-lawn', bed, (x, z) => 0.055 + 0.1 * Math.max(0, 1 - out(x, z)))
+  grassPlot('halte-lawn', bed, (x, z) => 0.03 + 0.09 * Math.max(0, 1 - out(x, z)))
   haltePlants(bed)
 }
 function garden(f: Form) {
@@ -1094,13 +1105,13 @@ function garden(f: Form) {
   f.use('stone', 0x59643a)
   for (let k = 0; k < 4; k++) {
     const [a, b] = [bed[k], bed[(k + 1) % 4]]
-    f.tri([c[0], 0.14, c[1]], [b[0], 0.04, b[1]], [a[0], 0.04, a[1]])
-    f.quad([b[0], -0.1, b[1]], [a[0], -0.1, a[1]], [a[0], 0.05, a[1]], [b[0], 0.05, b[1]])
+    f.tri([c[0], 0.1, c[1]], [b[0], 0.015, b[1]], [a[0], 0.015, a[1]])
+    f.quad([b[0], -0.1, b[1]], [a[0], -0.1, a[1]], [a[0], 0.025, a[1]], [b[0], 0.025, b[1]])
     // Hoops of bent rod, each springing from the middle of the last.
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
       n = Math.round(l / 0.24)
     f.use('metal', 0x4b5245)
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n - 1; i++) {
       const p = (t: number, y: number): XYZ => [
         a[0] + ((b[0] - a[0]) * (i + t)) / n,
         y,
@@ -1110,7 +1121,7 @@ function garden(f: Form) {
       f.tube(
         Array.from({ length: 13 }, (_, k): XYZ => {
           const b = (k / 12) * Math.PI
-          return p(1 - Math.cos(b), 0.2 * Math.sin(b) ** 0.8)
+          return p((1 - Math.cos(b)) * 0.95, 0.2 * Math.sin(b) ** 0.8)
         }),
         0.007,
         5,

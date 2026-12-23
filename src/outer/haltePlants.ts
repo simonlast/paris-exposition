@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import { grow, type Seedling } from '../bedding.ts'
 import { heap, leafyMound } from '../flowerBeds.ts'
-import { bush, cone, dice } from '../gardens.ts'
+import { bush, dice, shorn } from '../gardens.ts'
 
 // The planting of the Halte-relais in its own frame, from the colour plates A45625S to
 // A45627S of July 1925 and Cnum plate II-51.
@@ -18,21 +18,21 @@ function ivy(r: () => number, y: number, z: number, from: number, to: number, tr
       x: from + ((i + r()) / n) * (to - from),
       y: y - 0.02,
       z: z - 0.1 + 0.14 * r(),
-      size: 0.75 + 0.3 * r(),
-      height: 0.5 + 0.42 * r(),
+      size: 0.6 + 0.3 * r(),
+      height: 0.4 + 0.36 * r(),
       turn: 6.3 * r(),
       tilt: new Vector3(1.1 * (r() - 0.5), 0.8, 0.5 + 0.5 * r()).normalize(),
       colour: greens[Math.floor(3 * r())],
     })
   for (const [x, long] of tresses)
     // Sprays that follow one another down the face, thinner towards the end.
-    for (let d = 0; d < long; d += 0.17)
-      for (let k = 0; k < (d < 0.45 * long ? 2 : 1); k++)
+    for (let d = 0; d < long; d += 0.14)
+      for (let k = 0; k < (d < 0.4 * long ? 2 : 1); k++)
         plants.push({
-          x: x + (0.16 - 0.1 * (d / long)) * (r() - 0.5) * 2 + 0.05 * Math.sin(5 * d + x),
+          x: x + (0.1 - 0.06 * (d / long)) * (r() - 0.5) * 2 + 0.05 * Math.sin(5 * d + x),
           y: y + 0.03 - d,
           z: z + 0.035 + 0.02 * r(),
-          size: (0.8 - 0.3 * (d / long)) * (0.8 + 0.3 * r()),
+          size: (0.62 - 0.25 * (d / long)) * (0.8 + 0.3 * r()),
           height: 0.75 + 0.25 * r(),
           turn: 6.3 * r(),
           tilt: new Vector3(0.5 * (r() - 0.5), -1, 0.16 + 0.14 * r()).normalize(),
@@ -92,19 +92,13 @@ export function haltePlants(bed: readonly (readonly [number, number])[]) {
     ),
     // Planter over the sign.
     ...ivy(r, 5.35, 0.36, -3.25, -0.85, [[-3.1, 0.62], [-2.85, 0.75], [-2.6, 0.4], [-2.3, 0.55]]),
-      // Down the cheek of the stair, from every block.
+        // From the caps of the stair, at the foot of the next block. The faces stay bare.
     ...[
-      [0.5, 1.59],
-      [1.6, 2.15],
-      [2.57, 2.82],
-      [3.64, 3.45],
-    ].flatMap(([x, y]) =>
-      ivy(r, y + 0.05, 3.5, x - 0.42, x + 0.5, [
-        [x - 0.1 + 0.15 * r(), 0.45 + 0.2 * r()],
-        [x + 0.42, 0.85 + 0.25 * r()],
-        [x + 0.56, 0.6 + 0.3 * r()],
-      ]),
-    ),
+      [0.86, 1.59, 0.72],
+      [1.86, 2.15, 1.05],
+      [2.92, 2.82, 0.95],
+      [3.98, 3.45, 1.2],
+    ].flatMap(([x, y, long]) => ivy(r, y + 0.04, 3.52, x - 0.12, x + 0.16, [[x, long], [x + 0.13, 0.55 * long]])),
   ])
   // Leaves of the hydrangeas, broad and hanging, below and between the heads.
   for (const [x, y] of [
@@ -113,7 +107,7 @@ export function haltePlants(bed: readonly (readonly [number, number])[]) {
     [2.57, 2.82],
     [3.64, 3.45],
   ])
-    leafyMound('bankleaf', [x, y - 0.1, 3.35], [1.0, 0.16, 0.5], 3 + x, { step: 0.2, long: 0.17, reach: 0.27 })
+    leafyMound('bankleaf', [x - 0.12, y - 0.06, 3.35], [0.72, 0.16, 0.42], 3 + x, { step: 0.19, long: 0.16, reach: 0.27 })
   // Upright green behind the planter, before the sunshades.
   heap('privetSprig', -2.05, 0.2, 2.3, 0.3, { y: 5.34, tall: 1.5, size: 1.3, step: 0.13, dome: 0.4, lean: 0.8 })
 
@@ -139,7 +133,8 @@ export function haltePlants(bed: readonly (readonly [number, number])[]) {
     const { u, v } = local(x, z)
     bush(u, v, w, h)
   }
-  cone(5.6, 11.4, 1.2, 3.15)
+  // The clipped yew, a little fuller to one side of its line.
+  shorn(5.6, 0, 11.4, [[1.02, 0.06], [1.26, 0.45], [1.16, 1.05], [0.9, 1.75], [0.55, 2.45], [0.2, 2.98], [0, 3.14]], 0.42)
   // Bands of low plants on the lawn, in plate II-51: along its sides, and three patches.
   // Their flowers cannot be told, so they are green.
   const c = [0.4, 12.2] as const
@@ -150,7 +145,7 @@ export function haltePlants(bed: readonly (readonly [number, number])[]) {
       y: 0.07,
       z: v + 0.24 * (r() - 0.5),
       size: 0.8 + 0.3 * r(),
-      height: 0.7 + 0.4 * r(),
+      height: 0.42 + 0.3 * r(),
       turn: 6.3 * r(),
       tilt: new Vector3(0.5 * (r() - 0.5), 1, 0.5 * (r() - 0.5)).normalize(),
     })
