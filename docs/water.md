@@ -5,13 +5,23 @@ The 1925 plates show small pools as almost black water that mirrors trees and wa
 ## Use it
 
 - A rectangular basin: `stillWater(width, depth, { corner, sunk })` from `src/cours/pool.ts`. `sunk` is how far the water stands below the rim. `tiles` lays a tiled floor under clear water.
+- A sheet of any outline: `stillSheet(outline, { open: true })` from the same file.
+- Say `open: true` when nothing stands in the middle. The surroundings are then seen from the middle of the pool, instead of from near its edge.
 - Any other shape: name the group or mesh `glazed-water of …`, spelled that way, in a dark colour near 0x1a211b. The kit gives it the water and registers it for a mirror. Named `glazed water`, with a space, it is painted glass, flat and blue.
 - Everything outside the pools, the fountains and the river is dry. Only the wall under the rim is wet.
 - Don't paint the mirror, and don't draw the scene a second time for it.
 
+## Jets
+
+`addJet({ from, push, floor, bore })` from `src/renderer/jets.ts`, in metres and metres a second in the scene's frame, while the building is made. `floor` is the height where it lands and `bore` half the width of the thread. A clear thread leaves the pipe, wavers, breaks into drops and splashes. Every jet of the fair is one drawing of about 100 triangles a jet, moved by the graphics card. The jets are not in the mirror, where they would stand still.
+
+- Lalique's fountain (`src/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water.
+- The fountain heads of the main gate are plaster, cast to look like water. Nothing runs there.
+- Roux-Spitz's fountain stands dry over a still basin in its plate (volume XI, LXXVIII). Moser's garden has one tall upright jet in broad daylight (volume XI, LVI).
+
 ## How it works
 
-Within 38 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. The pictures are made one side every third frame while you walk, and all at once for a photograph. Two pools can have a mirror at a time.
+Within 38 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. While you walk, each of the nine sides is put together over ten frames, a tenth of the things in it at a time (`turn` of `renderStatic`), every second frame until you are within 12 m, and the mirror fades in when all are there. Drawing a side in upright strips was tried: a sixth of a side still took half its time. For a photograph everything needed is drawn at once: only pools in plain sight that fill at least a thousandth of the picture, and only the sides that lie beyond the water. Two pools can have a mirror at a time.
 
 A second picture leaves out what stands within 2.9 m of the rim. The ray changes over to it when it passes behind an urn or a flower pot.
 

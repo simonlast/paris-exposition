@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T08:54Z
+seen: 2026-12-23T10:45Z
 expect: 6
 why: The mannequins' faces and hands are the largest gap.
 ---

@@ -461,17 +461,18 @@ function tallWindow(m: number, w: number, bill = false) {
         0xffffff,
       )
 }
+// The long rows have one bright bar across, the windows round the end two, a third apart (A46211S).
+const long = [2.567],
+  short = [1, 2].map((k) => sill + ((head - sill) * k) / 3)
 // Clear glass set deep, a sheet to each light, that mirrors the trees over the avenue. The fine
 // leaves behind it in A46213S are too coarse to copy, so the room is dark.
-const glazing = (holes: [number, number, number][]) => {
+const glazing = (holes: [number, number, number][], bars = long) => {
   const parts: T.BufferGeometry[] = []
   for (const [m, w, foot] of holes) {
     if (!foot) continue
     const xs = [-0.5, -0.27, 0.27, 0.5].map((q) => m + q * w)
-    for (const [y, top] of [
-      [foot, 2.567],
-      [2.567, head],
-    ])
+    const ys = [foot, ...bars, head]
+    for (const [y, top] of bars.concat(head).map((top, i) => [ys[i], top]))
       for (let i = 0; i < 3; i++)
         parts.push(
           painted(
@@ -488,14 +489,14 @@ const glazing = (holes: [number, number, number][]) => {
   g.name = 'glazed window'
   return g
 }
-function mullions(holes: [number, number, number][], shift = 0) {
+function mullions(holes: [number, number, number][], bars = long) {
   const parts: T.BufferGeometry[] = []
   for (const [m, w, foot] of holes) {
-    parts.push(slab(m + shift, foot, -0.23, w, head - foot, 0.03, 0x23272a))
+    parts.push(slab(m, foot, -0.23, w, head - foot, 0.03, 0x23272a))
     if (!foot) continue
-    parts.push(softSlab(m + shift, 2.55, -0.165, w, 0.035, 0.05, 0xd6d5d1))
+    for (const y of bars) parts.push(softSlab(m, y - 0.017, -0.165, w, 0.035, 0.05, 0xd6d5d1))
     for (const x of [-0.27, 0.27])
-      parts.push(softSlab(m + shift + x * w, foot, -0.165, 0.03, head - foot, 0.05, 0xd6d5d1))
+      parts.push(softSlab(m + x * w, foot, -0.165, 0.03, head - foot, 0.05, 0xd6d5d1))
   }
   return fuse(...parts)
 }
@@ -680,8 +681,8 @@ export function nancy() {
         group(0, 0, -W.end, 180, () => {
           put('end', () => screen(-e, e, endHoles, [true, true]))
           coves(-e, e, [true, true])
-          put('end-glass', () => glazing(endHoles))
-          put('end-bars', () => mullions(endHoles))
+          put('end-glass', () => glazing(endHoles, short))
+          put('end-bars', () => mullions(endHoles, short))
         })
         box(0, 0, -(pb + W.end) / 2 + 0.3, 2 * W.front - 2.6, 4.5, W.end - pb - 2.6, 0x2c2a28)
       })

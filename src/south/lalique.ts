@@ -5,9 +5,10 @@
 // Musée Lalique counts 128 figures of 47 to 70 cm in sixteen models, with fish,
 // shells, water lilies and reeds in their hands. Four models are drawn here, and
 // what they look like up close is inferred.
-import { BufferAttribute, BufferGeometry, Color, Float32BufferAttribute } from 'three'
+import { BufferAttribute, BufferGeometry, Color, Float32BufferAttribute, Vector3 } from 'three'
 import { grassGround, turfed } from '../gardens.ts'
-import { box, group, relief, sized } from '../kit.ts'
+import { box, group, placement, relief, sized } from '../kit.ts'
+import { addJet } from '../renderer/jets.ts'
 import {
   ball,
   blend,
@@ -511,6 +512,24 @@ function band(inset: number): [number, number][] {
   ] as [number, number][]
   return [...outer, outer[0], ...[...inner.slice(0), inner[0]]]
 }
+// A thin jet leaves every scroll, one for each of the figures. A photograph taken at night
+// (Roger-Viollet 261022) shows them: nearly level at first, stronger lower down, clear
+// threads for a metre and then a veil of drops. They all land in the pool. A45486 and the
+// postcards were taken by day with the water shut off.
+// `y` is the height of the rail, and `up` and `r` place the mouth of the pipe on it.
+let springs = 0
+function spring(y: number, up: number, r: number) {
+  const frame = placement(),
+    k = frame.getMaxScaleOnAxis(),
+    // No two pipes are alike.
+    uneven = cell(springs, 3) - 0.5,
+    aside = 0.07 * (cell(springs++, 11) - 0.5),
+    speed = (4.4 - (2.2 * (y - rings[0])) / (rings[tiers] - rings[0])) * (1 + 0.16 * uneven)
+  const from = new Vector3(0, up, r).applyMatrix4(frame)
+  const out = new Vector3(aside, 0, 1).transformDirection(frame).multiplyScalar(speed)
+  out.y = 0.06 * speed
+  addJet({ from, push: out, floor: from.y - (y + up) * k + 0.07, bore: 0.005 })
+}
 function standing() {
   for (let i = 0; i < 4; i++) relief('lalique-base', quarter, 0, 0.1, 0, 1, 1, 1, 0xffffff, i * 90 - 2)
   // The plinth: dark panes in pale frames, three to a side, under a flat step.
@@ -537,6 +556,7 @@ function standing() {
         group(0, 0, 0, 22.5, () => {
           const s = 0.75 + 0.35 * r
           relief('lalique-scroll', scroll, 0, -0.07, r - 0.02, s, s, s, 0xffffff)
+          spring(y, -0.07 + 0.1 * s, r + 0.11 * s)
         })
         if (i === tiers - 1) return
         // Each tier stands straight and steps in at the rail above.

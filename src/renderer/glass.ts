@@ -78,7 +78,8 @@ const pane = `
   // of MAX it is nearly white in the upper panes, with the towers opposite dark against it,
   // and the figures below stand clear.
   float bright=dot(mirrored,vec3(.2126,.7152,.0722)),open=smoothstep(.08,.26,ray.y)*smoothstep(.1,.32,bright);
-  mirrored=mix(mirrored,vec3(bright)*vec3(.97,1.,1.04)*3.,.8*open);
+  // Blue sky comes back nearly as pale as cloud, so its edges never cut through the goods.
+  mirrored=mix(mirrored,3.*pow(bright,.55)*vec3(.97,1.,1.04),.8*open);
   // Both faces of the sheet reflect, and again inside it: 4 percent each by the book, seen
   // head-on. We take 3. The shops here get less light than real ones, where the street
   // shines in and is thrown about, so at full strength the sunlit side of the bridge stands

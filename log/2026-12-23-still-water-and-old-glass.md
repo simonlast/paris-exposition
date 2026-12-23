@@ -13,8 +13,17 @@
 - Windows are not drawn again while you stand still, and large ones every second frame while you walk. Not timed yet.
 - The pillar in the basin of the Cour des Métiers stands on its own mirror image, and its foot is no longer orange: splashed mud was laid at full strength on all stone just below the street (A47125S).
 
+- Lalique's fountain runs: a thin jet from every corner of every tier, after a night photograph of 1925. It breaks into drops and stirs the pool where it lands.
+- The two mosaic pools of the Porte Saint-Dominique-Constantine mirror the white wall. They were flat dark sheets.
+- White lines along mirrored roof edges are gone: only taps near the distance that was met are averaged.
+- The end windows of Nancy have two bars across, as in A46211S.
+- La Maîtrise's long windows and Pomone's salon have clear glass before their drawn curtains. The crowns that were painted on the cloth are gone.
+
+- In release 36 a side of the pools' surroundings cost about 100 ms in one frame on the Mac mini, and the first picture in the cloud took five minutes instead of one. Now each side is put together over ten frames for whoever walks, and a photograph only the sides that its water mirrors.
+
 ## Did not work
 
+- Drawing the surroundings at half their size, or in six upright strips: the first left the mirrored urn jagged, and both saved little, because half the work of a side does not depend on its size.
 - Forty to seventy steps along the ray, however they were spaced: each missed something, and left teeth along pillars and a torn neck on an urn. Now a small map of the nearest thing in every block lets the ray stride through empty air and step finely only near things.
 - One picture alone: whatever stood behind an urn at the rim was stretched across the water. Hence the second picture without the rim.
 - Leaving out only what stands within 1.8 m of the rim cut a plinth in half. It takes 2.9 m.
@@ -23,7 +32,6 @@
 
 ## Open
 
-- A faint slanted seam runs through the left of the water in A45677.
-- The upper panes of MAX are paler now, but still darker than the plate.
+- The upper panes of MAX mirror the awning and the roof across the street as in the plate, but the sky in them is a middle grey where the plate is white.
 - The basin of Sweden stands 13 cm below its rim. A45526 looks more like 15 cm, A45691 and A45677 more like 9.
 - Swaying plants stand still in the mirror.
