@@ -374,7 +374,7 @@ function exposure(id: string): {
     // Mulhouse. The roof slope toward the avenue is lit.
     case 'A45504S':
       // Walls toward the east are bright, those toward the west in shade.
-      return { sun: paris(172, 8.6), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.68 }
+      return { sun: paris(172, 8.6), haze: 0.25, strength: 3.9, sky: 0.62, environment: 0.52 }
     case 'A45522S':
       // Southern and eastern faces both lie in sun, and the dormers shade downhill.
       return { sun: paris(172, 9.8), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.68 }
@@ -824,7 +824,8 @@ function exposure(id: string): {
       return { sun: paris(173, 13), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }
     // Press pictures from the roofs, under broken cloud.
     case 'pc-esplanade-day':
-      return { sun: paris(200, 11), haze: 0.25, strength: 4.4, sky: 0.8, environment: 0.68 }
+      // A low sun from the east parts the wings from the long wall and draws long shadows.
+      return { sun: paris(200, 8.2), haze: 0.2, strength: 3.9, sky: 0.62, environment: 0.52 }
     case 'pc-gate-above':
       return { sun: paris(200, 10), haze: 0.85, strength: 2.4, sky: 0.95, environment: 0.81 }
     // 24 May 1925. In the vertical plate the shadows of the four towers fall due north on the plan.

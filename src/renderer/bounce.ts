@@ -53,6 +53,9 @@ const fronts: Record<string, [number, number]> = {
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
+  // The pavement in front of the bridge's shops, up to 7 m from the middle of the road.
+  'Eastern shops of the bridge': [2.9, 3.4],
+  'Western shops of the bridge': [2.9, 3.4],
 }
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
@@ -122,7 +125,10 @@ const boxes = grid.rooms.map((r) => {
   return {
     x: r.at[0],
     z: r.at[2],
-    reach,
+    half: {
+      x: (Math.abs(Math.cos(a)) * r.size[0] + Math.abs(Math.sin(a)) * r.size[2]) / 2,
+      z: (Math.abs(Math.sin(a)) * r.size[0] + Math.abs(Math.cos(a)) * r.size[2]) / 2,
+    },
     test: `
   {
     vec3 d=p-${vec(r.at)};
@@ -150,10 +156,10 @@ function choose(list: Box[]): string {
   let best: { axis: 'x' | 'z'; cut: number; low: Box[]; high: Box[] } | undefined
   if (list.length > 1)
     for (const axis of ['x', 'z'] as const)
-      for (const { [axis]: at, reach } of list) {
-        const cut = at + reach + 0.01
-        const low = list.filter((b) => b[axis] + b.reach < cut),
-          high = list.filter((b) => b[axis] - b.reach > cut)
+      for (const { [axis]: at, half } of list) {
+        const cut = at + half[axis] + 0.01
+        const low = list.filter((b) => b[axis] + b.half[axis] < cut),
+          high = list.filter((b) => b[axis] - b.half[axis] > cut)
         if (!high.length || low.length + high.length < list.length) continue
         const uneven = Math.abs(low.length - high.length)
         if (!best || uneven < Math.abs(best.low.length - best.high.length))

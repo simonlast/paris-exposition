@@ -132,10 +132,16 @@ const paintedLoft = paintedLight.clone()
 paintedLoft.color.setScalar(loftLight)
 paintedLoft.userData = paintedLight.userData
 // Net before a window in the shade: no brighter than the shaded garden and the lower
-// sky make it, or the eye closes and the room turns black. The strings of the lustre hold to it too.
+// sky make it, or the eye closes and the room turns black.
 const paintedNet = paintedLight.clone()
 paintedNet.color.setScalar(0.4)
 paintedNet.userData = paintedLight.userData
+// Lamps that burn in the photographs. The trace takes them for lights, as bright as drawn.
+const paintedLamp = new T.MeshBasicMaterial({ vertexColors: true })
+paintedLamp.userData.lamp = true
+const paintedLustre = paintedLamp.clone()
+paintedLustre.color.setScalar(0.4)
+paintedLustre.userData = paintedLamp.userData
 // The sun's stand-in layer, shared with the bridge lamps.
 const lampShadow = 11
 type Bin = {
@@ -491,15 +497,19 @@ export function flush(scene: T.Scene, ground: T.Material) {
                         ? paintedJoints
                         : shape.name === 'lit ceiling'
                           ? paintedLoft
-                          : ['lit net', 'lit high net', 'lit crystal'].includes(shape.name)
+                          : ['lit net', 'lit high net'].includes(shape.name)
                             ? paintedNet
-                            : shape.name.startsWith('lit')
-                              ? paintedLight
-                              : shape.name.startsWith('indoors glasslit')
-                                ? glasslit
-                                : shape.name.startsWith('indoors')
-                                  ? paintedRoom
-                                  : paint
+                            : shape.name === 'lit crystal'
+                              ? paintedLustre
+                              : ['lit shades', 'lit pleats'].includes(shape.name)
+                                ? paintedLamp
+                                : shape.name.startsWith('lit')
+                                  ? paintedLight
+                                  : shape.name.startsWith('indoors glasslit')
+                                    ? glasslit
+                                    : shape.name.startsWith('indoors')
+                                      ? paintedRoom
+                                      : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

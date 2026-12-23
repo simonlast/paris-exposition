@@ -3,6 +3,8 @@ import { landEast, landWest, southTurn, waterPlane } from '../src/bridgeSurvey.t
 import { court } from '../src/south/gardenSites.ts'
 import { farBank } from '../src/model.ts'
 import assert from 'node:assert/strict'
+import { overLine } from '../src/outer/quayLinePlan.ts'
+import { well as moserWell } from '../src/outer/moserPlan.ts'
 import * as T from 'three'
 // Call in geometry.mjs on the assembled district. The four inside planes
 // use a 30 mm setback on the high wall faces and clear every opening.
@@ -95,7 +97,8 @@ export function checkBankShadows(scene, openings) {
 
 // Verify the analytic rejection against the assembled opaque slabs. Every sight
 // line to the water must meet one of them. The land is open only round the sunken
-// Vacherot garden, whose floor and walls close it lower down.
+// Vacherot garden, under Moser's canal and pool, and over the railway's cutting beside the
+// amusement park, whose floors and walls close them lower down.
 function checkBankCoverage(scene) {
   const solids = []
   const m = new T.Matrix4()
@@ -142,6 +145,12 @@ function checkBankCoverage(scene) {
               .lerp(b, j / 12)
               .lerp(c.clone().lerp(d, j / 12), i / 12)
             if (Math.hypot(at.x - court.x, at.z - court.z) < court.half * 1.5) continue
+            if (overLine(at.x, at.z)) continue
+            if (
+              Math.abs(at.x - moserWell.x) < moserWell.long + 2.5 &&
+              Math.abs(at.z - moserWell.z) < moserWell.wide + 2.5
+            )
+              continue
             assert.ok(
               solids.some(({ inv, top }) => {
                 const p = at.clone().applyMatrix4(inv)

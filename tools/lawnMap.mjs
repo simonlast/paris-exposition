@@ -142,7 +142,7 @@ export function survey(scene, beds) {
 
 // `clear` is the fair without this map, `floor` its height underfoot, and `lower`
 // the quays, which have a map of their own.
-export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, ways = [] }) {
+export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, ways = [], closed = new Set() }) {
   // Steps and floors laid over grass keep their own rules, up to the last corner
   // of a square.
   const corners = [0, -0.45, 0.45].flatMap((a) => [0, -0.45, 0.45].map((b) => [a * cell, b * cell]))
@@ -286,7 +286,7 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, 
     if (!known.has(k)) {
       const [i, j] = place(k),
         [x, z] = [(i + 0.5) * cell, (j + 0.5) * cell]
-      known.set(k, inFair(x, z) && clear(x, z) ? floor(x, z) : undefined)
+      known.set(k, inFair(x, z) && clear(x, z) && !closed.has(k) ? floor(x, z) : undefined)
     }
     return known.get(k)
   }
@@ -383,9 +383,10 @@ export async function lawnRules(mod) {
   }
 }
 
-// The file src/lawns.json for a finished scene.
-export async function bakeLawns(scene, beds, mod) {
-  const map = lawnMap(survey(scene, beds), await lawnRules(mod))
+// The file src/lawns.json for a finished scene. `closed` are the squares beside solid
+// things, from bakeSolids: nobody leaves a lawn through them.
+export async function bakeLawns(scene, beds, mod, closed) {
+  const map = lawnMap(survey(scene, beds), { ...(await lawnRules(mod)), closed })
   // Where a photographer stood in 1925 there was room, even close up to a bed.
   for (const { x, z, flight } of (await mod('survey')).survey)
     if (!flight) map.shut.delete(at(Math.floor(x / cell), Math.floor(z / cell)))
