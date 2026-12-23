@@ -10,6 +10,8 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 
 - Position and sizes were solved from three plates together. Do not move it to suit 696 or the air view.
 - The pair of banded masts stands beside the gate, on the detailed plan too. Tall double-armed street lamps, 7.8 m high, stand on the paved island and by the west kerb (A45523S, A45525, 696). One photograph alone put the first 5 m too far west; always sight from two.
+- Postcard RP-F-2012-96-155, from the roof of the Petit Palais, solves on eighteen points of the gate to about 3 pixels of 1800: x 41.4, y 19.3, z -212.2, looking to the south-west (bearing 231.4), focal length 1621 pixels. The horses of the Grand Palais and the Eiffel Tower fall within 12 and 5 pixels. The clock tower falls 25 pixels, 1.5 m, too far right and so hides the Eiffel Tower. A46137S asks for the same.
+- That postcard shows a tall flagpole with a draped flag on a carved foot at about x -17, z -141, before Italy. A45523S and A45525 of June look at that spot and show none, and A47919S of November neither. It is left out.
 - Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [crafts/flags.md](../../crafts/flags.md).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
@@ -31,7 +33,7 @@ Code in `src/intransigeant/`, carvings from [the maker's prints](../../tools/int
 - Its inside is shut behind dark glass, though A46208 shows the door open: nobody photographed the room.
 - Between the newspapers on the walls stand a man running with a sheet and a man reading, traced from the print of the door. The telegraph men over the door are true in outline and pose but soft up close: [what was tried and what to mend](../../log/2026-12-23-intransigeant-tower.md).
 - Inferred: the back and the north side repeat the wall of newspapers, the low room at the back is the plan's outline with plain walls, and the bed north of the steps repeats the southern one.
-- Open: the end of the Grand Palais behind it. The photograph has balustrades over the ground floor, framed small windows and a carved panel by the cornice. Also the small kiosks to the west (G. 66a to c) and the seated figure on the pedestal by the steps of the palace.
+- The end of the Grand Palais behind it is built since 23 December 2026: [evidence](../../research/bridge-survey/grand-palais.md#the-river-end). Also the small kiosks to the west (G. 66a to c) and the seated figure on the pedestal by the steps of the palace.
 
 ## The kiosk of the Nacrolaque (54n, plan VII R. 54)
 
