@@ -14,10 +14,10 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 
 ## Two statues in the niches of Italy's front
 
-- Photographs: Auguste Léon, A47919S, A45523S and A45525, for both figures, their size, place and turn (each about 200 pixels tall); La Construction moderne, 1 November 1925, page 5 (link only), for the man. The article names Zanelli for the statues of the front; whether that means these two is not settled.
-- Shape: each figure redrawn sharp with FLUX.2-klein-4B (Apache 2.0) from the photographs laid square-on (`tools/italyReliefs/ortho.py`), then shaped with TRELLIS.2-4B (MIT). His head was turned to the inscription afterwards; her dress was laid over belly and thigh, her head made 8 percent larger.
-- Seen: the man, band round thick hair, head to the inscription, bare chest, a cylinder upright in the bend of his right arm, mantle over the left shoulder falling to the ground at his right, bent left leg with cloth slung below the knee. The woman, head turned to the inscription, right arm across the chest, a round object with a neck, read as a lute or lyre, at her left hip, a clinging dress to the feet with slanting folds. Both about 2.7 m tall on a block 0.16 m high.
-- Inferred: both faces, the small folds, hands, feet and sandals, the shape of the instrument, and both backs, which the niches hide.
+- Photographs: La Construction moderne, 1 November 1925, page 5 (link only), for the left figure, which is only about 115 pixels tall; Auguste Léon, A47919S and A45523S, for the right one, smaller still. The same pair stands there in June and in November. The article names Zanelli for the statues of the front; whether that means these two is not settled.
+- Shape: each figure redrawn sharp with FLUX.2-klein-4B (Apache 2.0) from the blurred photograph, checked beside it for outline and pose, then shaped with TRELLIS.2-4B (MIT). Left: his right arm came back across the hip, so that part alone was painted again after the photograph.
+- Seen: left, the band round his hair, the head turned to the inscription, bare chest, right hand held out, left hand behind the hip, mantle knotted at the right hip and falling in a slant over the left thigh, bare feet, the low block. Right, the short hair, the arm across the chest, cloth gathered at the left wrist, long drapery with hanging points, legs close together.
+- Inferred: both faces, the small folds, hands and feet, the sandals, and both backs, which the niches hide.
 
 ## Cast over L'Acropole, and its repeats on the bridge
 
@@ -74,17 +74,15 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Shape of the sides: two plates each, surface directions by Marigold (OpenRAIL++), depth from points marked in both. The deepest figures stand about 9 cm out of the wall. The backs of the cups and the undersides of the wings are filled in.
 - Shape of the cross: outlines traced by hand and relief from tone, since it is painted and about 200 pixels wide. It hangs 9 to 17 m up.
 - Colour: the near plate of each side, with the light of the photograph divided out broadly.
-
 ## Fruit and flowers, Galerie des boutiques
 
-- Photographs: Cadé's square-on plate in _La Construction moderne_, 6 September 1925, p. 577 (link only), which gives the place of every large piece on three piers; A47099, which gives depth, edges and colour; A45587S, from the garden.
+- Photographs: Cadé's square-on plate in *La Construction moderne*, 6 September 1925, p. 577 (link only), which gives the place of every large piece on three piers; A47099, which gives depth, edges and colour; A45587S, from the garden.
 - Shape: `tools/sculpture/arcade_fruit.py`, then `pack.py --still`.
 - Seen: gourds, larger blooms, hanging bunches, outline of the heap, flowers over and under the grille. Inferred: the small fruit between, the undersides, and the kinds of flower.
-
 ## Figure with the garland, decorators' court
 
 - Plates: A47966S (2000 pixels, the figure about 600 high) and A47965S from the same spot. Sculptor not known yet.
-- Shape: proportions and pose from a jointed body found through the plate's camera (`tools/sculpture/body/garland.json`), legs, raised arm, hand, hair roll and chest rebuilt on it (`tools/sculpture/court/onbody/`). First version, `tools/sculpture/court/`: body from the sharpened photograph, head and raised hand from a restored crop of it, roses and leaves carved over the planed garland and cut deeper where the photograph shows a hollow.
+- Shape: `tools/sculpture/court/`. Body from the sharpened photograph, head and raised hand from a restored crop of it, roses and leaves carved over the planed garland and cut deeper where the photograph shows a hollow.
 - Seen: the outline from the west, her pose, the cap of hair with its lit edge, the raised hand with its fold, the garland in three swags of roses with fluted bands, the plinth of two blocks. Inferred: the features of the face, which is in shade, the lowered hand, the far side, the whole back, and every rose that the camera did not see. Also inferred since the front was rebuilt: where the head sits across the shoulders, both collarbones, the hair at the back with its knot, single fingers and toes, the garland over the nape.
 - Place, from the ground line of the plinth in A47965S: about 0.3 m nearer the camera than the air photograph gave. Height 1.95 m with the slab under the feet, on a plinth of 0.51 m.
 

@@ -672,6 +672,7 @@ const resting = new Set([
   'club-centre',
   'club-flora',
   'club-elements',
+  'court-garland',
   'petit-venus',
   'limoges-peacock',
   'alpes-roses',
@@ -782,15 +783,15 @@ function elephant(
   }
 }
 
-// A man with a mantle and a woman in a clinging dress, beside the inscription on Italy's
-// front (La Construction moderne, 1 November 1925, page 5; size, place and turn from A47919S and A45523S).
+// A man with a mantle and a draped youth, beside the inscription on Italy's
+// front (La Construction moderne, 1 November 1925, page 5, and A47919S).
 function nicheStatues(): Site[] {
   const turn = (-italyBearing * Math.PI) / 180
   const { x: out, z, sill, foot } = nicheStatue
   return (
     [
-      ['left', -out - 0.01, 10],
-      ['right', out - 0.17, 0],
+      ['left', -out - 0.08, 10],
+      ['right', out, 0],
     ] as const
   ).map(([side, x, look]) => ({
     name: 'Italy · statue in the ' + side + ' niche',
@@ -800,7 +801,8 @@ function nicheStatues(): Site[] {
     y: sill + foot,
     z: italyFront.z - x * Math.sin(turn) + z * Math.cos(turn),
     facing: look - italyBearing,
-    scale: 1,
+    // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
+    scale: 0.94,
     reach: 60,
   }))
 }

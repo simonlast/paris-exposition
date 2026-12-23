@@ -4,16 +4,12 @@
 // scale: the plate, ours, and our outline over the plate. The box is in pixels of a plate
 // 2000 wide. Judge proportions here first, before the all-round sheet: the camera is the
 // survey's, so a head that is too small shows at once, however steep the view.
-// --turn=8 tries another facing, in degrees, without touching the scene.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import { comparisonViews } from '../../src/matches.ts'
 
-const [cast, id, box, out, file = `public/photos/${id}.jpg`] = process.argv
-  .slice(2)
-  .filter((a) => !a.startsWith('--'))
-const turn = Number(process.argv.find((a) => a.startsWith('--turn='))?.slice(7) ?? 0)
+const [cast, id, box, out, file = `public/photos/${id}.jpg`] = process.argv.slice(2)
 if (!out) throw Error('Give a cast, a plate, a box and a picture to write')
 const view = comparisonViews.find((m) => m.id === id)
 if (!view) throw Error('No surveyed plate ' + id)
@@ -35,7 +31,7 @@ await page.route('**/bare.html', (r) =>
 )
 await page.goto(server.resolvedUrls.local[0] + 'bare.html')
 const picture = await page.evaluate(
-  async ({ cast, view, box, plate, turn }) => {
+  async ({ cast, view, box, plate }) => {
     const T = await import('/@id/three')
     const { sculpture, loadSculpture } = await import('/src/sculpture.ts')
     const { sites } = await import('/src/sculptureSites.ts')
@@ -62,9 +58,7 @@ const picture = await page.evaluate(
     r.shadowMap.enabled = true
     const scene = new T.Scene()
     sculpture(scene, await loadSculpture())
-    for (const o of scene.children)
-      if (o.isLOD && o.name === site.name) o.rotateY((turn * Math.PI) / 180)
-      else if (o.isLOD) o.visible = false
+    for (const o of scene.children) if (o.isLOD && o.name !== site.name) o.visible = false
     const at = new T.Vector3(site.x, site.y, site.z)
     const c = new T.PerspectiveCamera(view.fov, view.aspect, 0.05, 400)
     c.layers.enable(closeCity)
@@ -113,7 +107,7 @@ const picture = await page.evaluate(
           g.fillRect(2 * wide + 20 + x, y, 1.5, 1.5)
     return sheet.toDataURL('image/jpeg', 0.93).split(',')[1]
   },
-  { cast, view, box: box.split(',').map(Number), plate, turn },
+  { cast, view, box: box.split(',').map(Number), plate },
 )
 writeFileSync(out, Buffer.from(picture, 'base64'))
 await browser.close()

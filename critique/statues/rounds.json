@@ -504,8 +504,8 @@
     "animal": true
   },
   "court-garland": {
-    "shape": "f3183966b8c9ffec",
-    "verdict": "pass",
+    "shape": "ba82e42906dd87ee",
+    "verdict": "fail",
     "human": true,
     "ratios": {
       "plate": "A47965S",
@@ -518,9 +518,9 @@
         13.3
       ]
     },
-    "bad": 1.5,
-    "worst": "14: her raised hand is a square stump from the front; the back slab is one even texture",
-    "date": "2026-12-23"
+    "bad": 3.5,
+    "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
+    "date": "2026-12-22"
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
@@ -631,42 +631,20 @@
     }
   },
   "italy-niche-left": {
-    "shape": "5cd23114dbefbf42",
-    "verdict": "pass",
-    "bad": 2,
-    "worst": "12: the standing leg is buried in the cloth, his chin has an edge",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "A47919S",
-      "head": [
-        207,
-        210
-      ],
-      "headWidth": [
-        195,
-        205
-      ]
-    }
+    "shape": "60060022803218e2",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "1: no draped leg under the cloth, foot in the air beside the base",
+    "date": "2026-12-22",
+    "before": "60060022803218e2"
   },
   "italy-niche-right": {
-    "shape": "4754298c4bb3564d",
+    "shape": "ce748304d330a1eb",
     "verdict": "pass",
-    "bad": 2,
-    "worst": "14: her eyes are soft; the plates disagree on the width of her head, ours lies between them",
-    "date": "2026-12-23",
-    "human": true,
-    "ratios": {
-      "plate": "A47919S and A45523S, mean",
-      "head": [
-        237,
-        243
-      ],
-      "headWidth": [
-        198,
-        205
-      ]
-    }
+    "bad": 1,
+    "worst": "10: the bent leg ends in a point of cloth",
+    "date": "2026-12-22",
+    "before": "ce748304d330a1eb"
   },
   "janniot-goujon": {
     "shape": "ffc6a3b621fbfaaf",
@@ -685,27 +663,12 @@
     "before": "22f44e13a9fdabd6"
   },
   "lambert-mother": {
-    "shape": "0f927d90cfcd6194",
+    "shape": "e415cb0a889e64a7",
     "verdict": "pass",
     "bad": 2,
-    "worst": "8: his raised arm is still plain from behind; two blind judges chose this one over the approved version",
-    "date": "2026-12-23",
-    "instead": {
-      "shape": "e415cb0a889e64a7",
-      "bad": 2.5
-    },
-    "human": true,
-    "ratios": {
-      "plate": "Archives de Marseille 89 Fi 43",
-      "head": [
-        162,
-        165
-      ],
-      "headWidth": [
-        138,
-        132
-      ]
-    }
+    "worst": "8: the child's raised arm hangs like a bag, heels are round knobs",
+    "date": "2026-12-22",
+    "before": "e415cb0a889e64a7"
   },
   "lawn-nude": {
     "shape": "9e530365a0455d6f",
