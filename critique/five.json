@@ -836,6 +836,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "smooth, even stone and the wax frieze"
+      },
+      "A45563S": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "glowing mint trees and chalky plaster"
       }
     }
   }

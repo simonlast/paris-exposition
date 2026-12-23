@@ -24833,6 +24833,30 @@
       "worst": "boughs over the parapet"
      }
     ]
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "Sky, steps and paving burn to blank white, and the plaster is a cold, chalky grey with streaks like marble. The plate has warm cream plaster",
+     "The crowns glow an even mint green without a dark inside. The plate has a deep, dark mass of chestnuts at the right",
+     "The women on the pier are thin grooves on a glaring slab",
+     "The gravel is dark pebbles strewn on a flat sheet, and the box plants are perfect spheres",
+     "The planting rows are straight. On the plate they curve",
+     "The open ironwork door at the left and the tiled kiosk at the right are missing"
+    ],
+    "holds": "The open sky with the stepped wall top against it, the ship painting and the blue mosaic basin"
    }
   ],
   "pictures": []
