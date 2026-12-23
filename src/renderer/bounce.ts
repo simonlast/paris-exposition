@@ -303,6 +303,30 @@ vec3 plainBounce(vec3 c){
   vec3 pale=mix(vec3(1.07,.99,.89),vec3(1.02,1.,.96),airy);
   return mix(c,dot(c,vec3(.2126,.7152,.0722))*pale,max(.75*tinge,.75*outside));
 }
+#ifdef CROWN_LIGHT
+// The light round a leaf, from all sides alike, as leaves turn every way.
+// How open the sky is over a crown, for the light that comes through its leaves.
+float crownSky=1.;
+vec4 lightAround(vec3 p,out float edge){
+  vec3 q=p-${vec(grid.lower)};
+  float rest=${(grid.wings * cell[2]).toFixed(4)}-q.z;
+  float wing=step(${(half - cell[0]).toFixed(4)},abs(p.x))*step(0.,rest);
+  float west=step(p.x,0.);
+  float across=wing>0. ? ${(half + shift).toFixed(4)}-abs(p.x) : max(${half.toFixed(4)}-abs(p.x),min(rest,6.));
+  float along=min(q.z,wing>0. ? rest : ${grid.extent[2].toFixed(4)}-q.z);
+  // Above the probes the sky is as open as at their top.
+  edge=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,q.y);
+  float over=clamp((q.y-${(grid.extent[1] - 2).toFixed(4)})/2.,0.,1.);
+  q.y=min(q.y,${(grid.extent[1] - 0.5 * cell[1]).toFixed(4)});
+  if(edge<=0.) return vec4(0.);
+  vec3 cellAt=q/${vec(cell)};
+  cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
+  cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
+  vec4 found=bounced(0.,cellAt);
+  found.a=mix(found.a,1.,over);
+  return found;
+}
+#endif
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};

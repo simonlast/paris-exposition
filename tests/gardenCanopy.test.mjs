@@ -9,7 +9,7 @@ import { groundHeight, places, rad, walkable } from '../src/model.ts'
 function lens(id) {
   const m = findMatch(id)
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
-  camera.position.set(m.x, m.eye, m.z)
+  camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
   camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
   camera.projectionMatrix.elements[9] = m.shift * 2
   camera.updateMatrixWorld()

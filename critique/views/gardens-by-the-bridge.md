@@ -588,7 +588,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 6. The left window holds a lattice and big leaves; the photograph shows vases and round ornaments
 7. The letters are a little too heavy, and one row has three bars where the photograph has four
 
-**Next:** The paving in front is a pale sheet whose joints dissolve.
+**Next:** The crouching figure on the terrace has no clear face or fingers.
 
 ## A45571X
 

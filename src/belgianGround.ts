@@ -34,9 +34,11 @@ export function belgianGround() {
     return low + (high - low) * end * Math.max(0, 1 - Math.max(0, out) / 2)
   })
   hedge(x, (from + to) / 2, 2 * half, from - to, 0.68, 0.18)
-  // The bed between the hall and its low wall, a tangle before each window.
+  // The bed between the hall and its low wall, a tangle before each window. Its edge is as
+  // pale as the wall (A47136S), with earth only on top.
   const inner = sideWing.half
-  box(inner + 0.1, 0.56, (sideWing.front + sideWing.back) / 2, 0.24, 0.5, 8, soil)
+  box(inner + 0.1, 0.56, (sideWing.front + sideWing.back) / 2, 0.24, 0.49, 8, 0xd8d3cb)
+  box(inner + 0.09, 1.04, (sideWing.front + sideWing.back) / 2, 0.2, 0.02, 7.9, soil)
   const pitch = (sideWing.front - sideWing.back - 0.45) / 3
   for (let i = 0; i < 3; i++) {
     const z = sideWing.front - 0.27 - (i + 0.5) * pitch

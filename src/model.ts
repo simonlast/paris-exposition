@@ -71,6 +71,7 @@ import { relocate, southHit } from './south/sites.ts'
 import { laliqueFloor } from './south/gardenPavilionSites.ts'
 import { hotelFloor } from './south/hotelSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
+import { clichyFloor } from './ground/clichyFloor.ts'
 import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
 import { inVitrail } from './vitrail/plan.ts'
@@ -185,11 +186,11 @@ export const sideCenterAt = (z: number, x: number) =>
 // sight with its top. How far back they stand on that line comes from 696 and A46137S, which show the
 // row against the clock tower. The species is inferred.
 export const clockGrove = [
-  { x: -23.6, z: -157.7, height: 19.9, angle: 0.32, width: 0.66, round: true, exact: true },
-  { x: -24.4, z: -165.4, height: 18.9, angle: 3.21, width: 0.64, round: true, exact: true },
-  { x: -24, z: -171, height: 19.3, angle: 1.9, width: 0.62, round: true, exact: true },
-  { x: -24.2, z: -177, height: 21.2, angle: 5.23, width: 0.62, round: true, exact: true },
-  { x: -23.8, z: -181.4, height: 14.7, angle: 4.1, width: 0.6, round: true, exact: true },
+  { x: -23.6, z: -157.7, height: 19.9, angle: 0.32, width: 0.66, elm: true, exact: true },
+  { x: -24.4, z: -165.4, height: 18.9, angle: 3.21, width: 0.64, elm: true, exact: true },
+  { x: -24, z: -171, height: 19.3, angle: 1.9, width: 0.62, elm: true, exact: true },
+  { x: -24.2, z: -177, height: 21.2, angle: 5.23, width: 0.62, elm: true, exact: true },
+  { x: -23.8, z: -181.4, height: 14.7, angle: 4.1, width: 0.6, elm: true, exact: true },
 ]
 // Solved from A46338S, A46138S and A47920 together, see research/atlas/honour.md.
 // CNAM-III-5 and the detailed plan show the last gateway of each side wider.
@@ -734,7 +735,7 @@ export function groundHeight(x: number, z: number) {
   const gallery = galerieHeight(x, z)
   if (gallery > 0) return gallery
   const terrace = clichyHeight(x, z)
-  if (terrace > 0) return terrace
+  if (terrace) return terrace
   if (x > 15.3 && x < 25.3 && z > -143.7 && z < -118.7) {
     const { front, foot, tread, rise, count, stepWidth, sideWing } = belgianSteps
     const a = belgianSite.rot * rad,
@@ -793,6 +794,7 @@ export function groundHeight(x: number, z: number) {
       )
     )
   }
+  if (z > 143 && z < 218 && x > 22) return clichyFloor(x, z)
   const edge = Math.max(
     0,
     Math.min(

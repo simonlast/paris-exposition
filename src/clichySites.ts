@@ -1,3 +1,6 @@
+import { clichyFloor } from './ground/clichyFloor.ts'
+// Height of the court's paving, where it is level.
+export const courtFloor = clichyFloor(40, 185)
 // The paired pavilions and their gallery. World metres. The aerial plan of
 // 24 May 1925 gives both outlines, and A45590, A45499S and A45568S solved
 // together put the display corners within 30 cm of them.
@@ -34,7 +37,7 @@ export const gallery = {
   // The paving runs on to the arcade, level with this gallery. A45571X, A47098.
   back: 52,
   tread: 0.385,
-  rise: 0.125,
+  rise: (0.75 - courtFloor) / 6,
   count: 6,
   half: 0.68,
   entry: 172,
@@ -49,7 +52,8 @@ export const beds = [
   { from: 45.25, to: 48.42, gap: [169.72, 172.72] },
   { from: 50.36, to: 50.94, gap: [169.74, 172.26] },
 ] as const
-export const level = gallery.count * gallery.rise
+// The gallery's floor, above the avenue. The court is lower: see `courtFloor`.
+export const level = 0.75
 // The planted terrace south of the second pavilion. A45499S.
 // It is the northern bank of La Maîtrise's terrace. Only the jar by the
 // window and the row of flowers behind the turf belong to this plot.
@@ -99,5 +103,7 @@ export function clichyHeight(x: number, z: number) {
   const g = gallery
   if (z < g.north || z > g.south) return 0
   if (x > g.back) return 0
-  return Math.max(0, level + (Math.min(0, x - g.edge + 0.5 * g.tread) * g.rise) / g.tread)
+  // The lowest tread lies just below the avenue, though above the court.
+  const y = level + (Math.min(0, x - g.edge + 0.5 * g.tread) * g.rise) / g.tread
+  return y > courtFloor ? y : 0
 }

@@ -520,7 +520,8 @@ export function clusters({ leaves, count }: Tree) {
   ])
     for (let at = 0; at < count; at += size) {
       const part = keys.subarray(at, at + size)
-      for (let k = 0; k < part.length; k++) part[k] = Math.round((p(part[k], c) + 20) * 2000) * 32768 + part[k]
+      for (let k = 0; k < part.length; k++)
+        part[k] = Math.round((p(part[k], c) + 20) * 2000) * 32768 + part[k]
       part.sort()
       for (let k = 0; k < part.length; k++) part[k] %= 32768
     }
@@ -664,8 +665,8 @@ const treeStart = `
     int at=int(texelFetch(trees,ivec2((gl_InstanceID>>2)%6,picked+gl_InstanceID/24),0)[gl_InstanceID&3]);
     tree=at>>15;blade=at&32767;
   } else {
-    // Whole numbers up to 2 to the 24th. Adding a half would round the odd ones above 2 to the
-    // 23rd, from tree 2048 on, to the next bunch and past the last leaf.
+    // A whole number already. From tree 2048 on a half more no longer fits a float, and
+    // rounds up to the next bunch: past the last leaf, that is one as large as a street.
     int at=int(bunchAt);
     tree=at>>12;
     blade=((at>>1)&2047)*16+int(seat.x+.5);
@@ -872,7 +873,12 @@ const light = `
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
     vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*(.25+.75*clearing);
+    float seen=.25+.75*clearing;
+    #ifdef BOUNCE
+      // Under a grove there is hardly any sky to let through.
+      seen*=.12+.88*smoothstep(.05,.6,crownSky);
+    #endif
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*seen;
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);
@@ -1053,6 +1059,7 @@ function bentPoint(p: T.Vector3, habit: number) {
 // eye among the boughs is close to a few hundred. Those are listed again when
 // the eye has moved a hand's breadth, and the crown leaves them out.
 export const armLength = 5
+export const treesPerForm = 4096
 const armTrees = 4,
   armLeaves = 1800
 function armReach(tree: Tree, sites: Site[], mesh: T.InstancedMesh, list: T.DataTexture) {
@@ -1184,6 +1191,11 @@ export function plantCrowns(
         shown: -1,
       }
     })
+    // The number of a bunch is sent as a float, which is whole up to 16.7 million.
+    if (sites.length > treesPerForm || tree.count > 2048 * bunch)
+      throw new Error(
+        `Tree form ${form}: ${sites.length} trees of ${tree.count} leaves are too many to number`,
+      )
     const { order, balls, many } = clusters(tree)
     const map = leafTexture(tree, order)
     // For each tree its matrix in four texels, the share of leaves and the habit,
@@ -1264,7 +1276,10 @@ export function plantCrowns(
       T.FloatType,
     )
     const single = bunchGeometry(shape('fine'), 1)
-    single.setAttribute('bunchAt', new T.InstancedBufferAttribute(new Float32Array(1), 1, false, armLeaves))
+    single.setAttribute(
+      'bunchAt',
+      new T.InstancedBufferAttribute(new Float32Array(1), 1, false, armLeaves),
+    )
     const fine = new T.InstancedMesh(
       single,
       crownMaterial(clock, crown, 0, {
@@ -1341,7 +1356,12 @@ export function plantCrowns(
     next = new Uint16Array(crownLevels.length + 1)
   // The level of every cluster of a tree, each from its own distance. Leaves behind
   // others count as further away, by how much of the crown lies between.
-  function sort(near: Near, site: Site, row: number, { tree, balls, many, thick }: (typeof forms)[number]) {
+  function sort(
+    near: Near,
+    site: Site,
+    row: number,
+    { tree, balls, many, thick }: (typeof forms)[number],
+  ) {
     const { eye, zoom } = near,
       m = site.matrix.elements,
       scale = site.reach / tree.radius
@@ -1489,12 +1509,15 @@ export function plantCrowns(
           sort(kept, site, n, form)
         }
         // Of a crown close by, a part lies outside the picture.
-        const cut = actual > 12 ? [] : frustum.planes.filter(({ normal, constant }) => {
-          const x = normal.x > 0 ? box.min.x : box.max.x,
-            y = normal.y > 0 ? box.min.y : box.max.y,
-            z = normal.z > 0 ? box.min.z : box.max.z
-          return normal.x * x + normal.y * y + normal.z * z + constant < 0
-        })
+        const cut =
+          actual > 12
+            ? []
+            : frustum.planes.filter(({ normal, constant }) => {
+                const x = normal.x > 0 ? box.min.x : box.max.x,
+                  y = normal.y > 0 ? box.min.y : box.max.y,
+                  z = normal.z > 0 ? box.min.z : box.max.z
+                return normal.x * x + normal.y * y + normal.z * z + constant < 0
+              })
         const scale = site.reach / tree.radius,
           { at, bunches } = kept
         for (let i = 0; i < batches.length; i++) {
@@ -1515,7 +1538,8 @@ export function plantCrowns(
             for (let c = 0; seen && c < cut.length; c++) {
               const { normal, constant } = cut[c]
               seen =
-                normal.x * at[3 * b] + normal.y * at[3 * b + 1] + normal.z * at[3 * b + 2] + constant > -loose
+                normal.x * at[3 * b] + normal.y * at[3 * b + 1] + normal.z * at[3 * b + 2] + constant >
+                -loose
             }
             if (seen) list[sent++] = bunches[k]
           }

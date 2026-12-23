@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T09:16Z
+seen: 2026-12-23T10:03Z
 expect: 6
 why: A clear corner view, in June sun, of a building that is mostly right, now with its hedge in front.
 ---
@@ -14,6 +14,8 @@ The pavilion of the Bon Marché seen from the avenue: the stepped entrance on th
 
 - Every edge of the building was read from other photographs. This plate, solved afterwards, agrees with sixteen of them to about 3 pixels of 880. It confirms the heights of the roofs and the lantern.
 - The hedge of broad, dark leaves stands in a bed with a low kerb and goes round the corner of the garden room. Its line on the ground was measured here.
+- The camera was 65 cm too low at first, because the building alone hardly shows how high the lens stood. With the edge of Lambert's lawn and the chairs on the ground it is 1.88 m up, and both fit within 2 pixels.
+- Eight open chairs stand in two rows with folded ones leaning behind them, two iron ones past their end, and one on Lambert's grass.
 
 The walls are cast in tilted sheets, a little paler or darker, that seem to overlap. They were read from A45588S, the twin of [[A45587S]]. The foot of the walls is one straight line here.
 
@@ -24,11 +26,11 @@ Cornices, lantern posts and grilles look nearly black on this plate, which did n
 ## Inferred
 
 - How far the bed runs on along the end wall, past the edge of what the photograph shows clearly.
+- How many folded chairs lean behind each open one.
 - The hour. The slanting shadow of the garden room on the hall gives a high sun, a little past noon in June.
 
 ## What still differs
 
-- Rows of folding chairs stand before the hedge in the photograph.
 - The kerb is paler there than here.
 
 ## Must not be lost

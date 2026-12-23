@@ -320,7 +320,7 @@ function cypress(w: Weave) {
 // A45514 and the porch of A47096S.
 function spruce(w: Weave, free = false) {
   const deep: Rgb = free ? [0.022, 0.036, 0.024] : [0.05, 0.072, 0.046],
-    fresh: Rgb = free ? [0.092, 0.118, 0.066] : [0.2, 0.245, 0.15]
+    fresh: Rgb = free ? [0.092, 0.118, 0.066] : [0.15, 0.185, 0.112]
   const bark: Rgb = [0.1, 0.075, 0.052]
   const H = 6
   const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.022, 0)
@@ -358,7 +358,7 @@ function spruce(w: Weave, free = false) {
           )
       const path = [0, 0.25, 0.5, 0.75, 1].map(bough)
       w.stem(path, 0.006 + 0.009 * reach, 0.0025, bark, 0.42, 0.35)
-      const twigs = Math.round(7 + 15 * reach)
+      const twigs = Math.round(free ? 7 + 15 * reach : 5 + 11 * reach)
       for (let j = 0; j < twigs; j++) {
         const u = 0.14 + (0.86 * (j + w.rnd())) / twigs
         const hand = j % 2 ? 1 : -1
@@ -635,6 +635,56 @@ function bamboo(w: Weave) {
           mix(old, young, w.rnd() * 0.75 + 0.25 * t),
           access,
           0.4 + 0.5 * t,
+        )
+      }
+    }
+  }
+}
+
+// A young tree of about four metres, a year or two after it was planted: a thin pale
+// trunk, steep bare limbs, and small leaves only towards their ends (A45712S).
+function sapling(w: Weave) {
+  const bark: Rgb = [0.3, 0.275, 0.225],
+    old: Rgb = [0.075, 0.1, 0.045],
+    young: Rgb = [0.2, 0.235, 0.1]
+  const trunk = shoot(w, V(0, 0, 0), V(w.jit(0.06), 1, w.jit(0.06)), 4, 9, 0.05, 0)
+  w.stem(trunk, 0.019, 0.004, bark, 0.85, 0.15)
+  const limbs = 13
+  for (let k = 0; k < limbs; k++) {
+    const t = 0.3 + (0.68 * (k + 0.7 * w.rnd())) / limbs
+    const { p } = along(trunk, t)
+    const a = k * 2.39996 + w.jit(0.6)
+    const long = (1.25 - 0.85 * t) * (0.75 + 0.5 * w.rnd())
+    const limb = shoot(w, p, V(Math.cos(a), 1.15 + 0.7 * w.rnd(), Math.sin(a)), long, 6, 0.1, -0.02)
+    w.stem(limb, 0.0075 * (1.2 - 0.6 * t), 0.0022, bark, 0.8, 0.35)
+    for (let i = 0; i < 6; i++) {
+      const s = 0.3 + (0.7 * (i + w.rnd())) / 6
+      const from = along(limb, s)
+      const b = a + (i % 2 ? 1 : -1) * (0.5 + 0.7 * w.rnd())
+      const twig = shoot(
+        w,
+        from.p,
+        V(Math.cos(b), 0.5 + 0.7 * w.rnd(), Math.sin(b)),
+        0.14 + 0.26 * w.rnd(),
+        4,
+        0.14,
+        0.04,
+      )
+      if (w.coarse < 3) w.stem(twig, 0.0026, 0.0011, bark, 0.75, 0.5)
+      const leaves = 11
+      for (let j = 0; j < leaves; j++) {
+        if (!w.keep()) continue
+        const at = along(twig, 0.25 + (0.75 * (j + 0.6)) / leaves)
+        const c = b + (j % 2 ? 1 : -1) * (0.5 + 0.8 * w.rnd())
+        w.oval(
+          at.p,
+          V(Math.cos(c), w.jit(0.6) - 0.2, Math.sin(c)).normalize(),
+          V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+          0.05 + 0.03 * w.rnd(),
+          0.03,
+          mix(old, young, w.rnd()),
+          0.55 + 0.45 * s,
+          0.6,
         )
       }
     }
@@ -1694,6 +1744,7 @@ const species = {
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   falseCypress: { grow: falseCypress, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
+  sapling: { grow: sapling, reach: 2, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
 export type Species = keyof typeof species
 // Grass is drawn only around the visitor, near and middling.
@@ -1745,6 +1796,7 @@ const singles = new Set<Species>([
   'plume',
   'falseCypress',
   'bamboo',
+  'sapling',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
 const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'capucine', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'leafyRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf', 'plumleaf'])

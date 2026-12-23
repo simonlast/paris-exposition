@@ -59,7 +59,11 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 93.2, z: -143.1, as: { height: 11.8, round: true } },
   { x: 86.2, z: -142.3, as: { height: 11.5, round: true } },
   // Right beside the camera of A46130S, which sees only its lowest leaves.
-  { x: 78.9, z: -141.5, as: { x: 78.9, z: -142.3, height: 11.5, width: 0.55, exact: true } },
+  {
+    x: 78.9,
+    z: -141.5,
+    as: { x: 78.9, z: -142.3, height: 11.5, width: 0.55, round: true, exact: true },
+  },
   { x: 85.3, z: -149.4, as: { height: 14.5, round: true } },
   { x: 64.1, z: -141.1, as: { height: 14, round: true } },
   { x: 62.5, z: -148.4, as: { height: 14, round: true } },
