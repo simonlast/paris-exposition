@@ -26434,6 +26434,31 @@
      "A thin chestnut branch hangs at the left, where the photograph has a dense mass of leaves"
     ],
     "holds": "The full, overlapping rose heads before door and windows, the leafy hedge and the strip of lawn"
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The plaster has one even, pimpled grain with razor-clean edges, and no stains",
+     "The sky is too dark and grey for walls in such sun, and the greens are veiled",
+     "The door is shut, blue grey and panelled. The photograph has it open and dark",
+     "The shadow under the sill of the gallery is a saw, and the sill runs on too long",
+     "A thin chestnut branch hangs at the left, where the photograph has a dense, dark mass of leaves",
+     "The lions are lumps without cut detail, and the climber on the pergola is missing",
+     "The foot of the hedge ends in separate little tufts on smooth grass"
+    ],
+    "holds": "The white parapet with its pedestals and dark lattices, and the full rose heads overlapping door and windows"
    }
   ],
   "pictures": []

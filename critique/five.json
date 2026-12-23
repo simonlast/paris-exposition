@@ -1220,6 +1220,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "bleached stone without shade"
+      },
+      "A46206S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "evenly pimpled plaster"
       }
     }
   }

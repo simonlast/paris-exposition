@@ -1835,46 +1835,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2.5 · beauty
 
 **Next:** The ground is a smooth blue-grey sheet. The photograph has pale, warm gravel.
 
-## A46206S
-
-**The Spanish pavilion from the rose garden** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46206S.webp" width="300" alt="Photograph A46206S"> |  |
-| Outline score |  |
-
-**release 34, round 1: 3 of 4 off**
-
-layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. The garden in front is one thicket of thin stems with scattered flowers. The plate has layers: rose trees, a dark hedge, low pale planting and a broad clipped edge of grass
-2. Under the five arches the plate has a projecting white parapet with sunk panels and ledges. The scene has a flat wall with six small blocks
-3. The plaster is speckled grey all over. In the plate it is almost white in the sun, with stains only along the trim
-4. A chestnut branch covers the left tower, where the plate has a dense tall leaf mass at the edge of the picture and a clear tower
-5. The porch at the right has grey panels with dark slots. The plate has weathered uprights with a sunlit opening between them
-6. The lions are smooth grey lumps, and the trim is thick and brown
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 | fail | fail | flat wall for the projecting parapet |
-| 02 | fail | fail | smooth lions, thick brown trim |
-| 03 | fail | fail | coarse steps in the opening of the tower, spiky tiles |
-| 04 | fail | fail | one thicket for four layers |
-
-**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
-
-1. A leaden grey sky stands behind a front in full sun, so light and sky contradict each other
-2. The plaster has one even, pimpled bump and beaded edges
-3. The lions are like melted wax, without cut detail
-4. The door is shut and ornamented. The photograph has it open and dark
-5. The lattices of the gallery are too green and clean, and the climber on the pergola is missing
-6. A thin chestnut branch hangs at the left, where the photograph has a dense mass of leaves
-
-**Next:** A leaden grey sky stands behind a front in full sun. Light and sky contradict each other.
-
 ## A47054S
 
 **The school of the village** · matters 3 of 5
@@ -2094,6 +2054,58 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 8. Pale columns and a low building at the right are not in the plate
 
 **Next:** The setts are too large and blurred, and the rails lack grooves and wear.
+
+## A46206S
+
+**The Spanish pavilion from the rose garden** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46206S.webp" width="300" alt="Photograph A46206S"> |  |
+| Outline score |  |
+
+**release 34, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The garden in front is one thicket of thin stems with scattered flowers. The plate has layers: rose trees, a dark hedge, low pale planting and a broad clipped edge of grass
+2. Under the five arches the plate has a projecting white parapet with sunk panels and ledges. The scene has a flat wall with six small blocks
+3. The plaster is speckled grey all over. In the plate it is almost white in the sun, with stains only along the trim
+4. A chestnut branch covers the left tower, where the plate has a dense tall leaf mass at the edge of the picture and a clear tower
+5. The porch at the right has grey panels with dark slots. The plate has weathered uprights with a sunlit opening between them
+6. The lions are smooth grey lumps, and the trim is thick and brown
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | flat wall for the projecting parapet |
+| 02 | fail | fail | smooth lions, thick brown trim |
+| 03 | fail | fail | coarse steps in the opening of the tower, spiky tiles |
+| 04 | fail | fail | one thicket for four layers |
+
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. A leaden grey sky stands behind a front in full sun, so light and sky contradict each other
+2. The plaster has one even, pimpled bump and beaded edges
+3. The lions are like melted wax, without cut detail
+4. The door is shut and ornamented. The photograph has it open and dark
+5. The lattices of the gallery are too green and clean, and the climber on the pergola is missing
+6. A thin chestnut branch hangs at the left, where the photograph has a dense mass of leaves
+
+**release 39, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The plaster has one even, pimpled grain with razor-clean edges, and no stains
+2. The sky is too dark and grey for walls in such sun, and the greens are veiled
+3. The door is shut, blue grey and panelled. The photograph has it open and dark
+4. The shadow under the sill of the gallery is a saw, and the sill runs on too long
+5. A thin chestnut branch hangs at the left, where the photograph has a dense, dark mass of leaves
+6. The lions are lumps without cut detail, and the climber on the pergola is missing
+7. The foot of the hedge ends in separate little tufts on smooth grass
+
+**Next:** The plaster has one even, pimpled grain with razor-clean edges, and no stains.
 
 ## A47655S
 
