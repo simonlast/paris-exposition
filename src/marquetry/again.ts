@@ -12,11 +12,13 @@
 // While the eye turns, a dozen names change for hundreds of draws in every frame. So a value
 // that many draws hold is kept once, and the card itself writes it to each of them.
 
-import { fieldsIn, type Field, type Numbered } from './fields.ts'
-
 /** One draw, as the card takes it. */
 export interface Drawn {
-  program: Numbered & { numbers?: GPUBindGroupLayout }
+  program: {
+    data: { i: Int32Array }[]
+    numbers?: GPUBindGroupLayout
+    locations: Map<string, { places: Span[] }>
+  }
   pipeline: GPURenderPipeline
   pictures: GPUBindGroup
   list: GPUBindGroup
@@ -31,6 +33,15 @@ export interface Drawn {
   /** Whether all it takes is still there. A picture that was only made anew is taken up. */
   holds: () => boolean
 }
+type Span = {
+  stage: number
+  offset: number
+  stride: number
+  count: number
+  rows: number
+  columns: number
+}
+
 type Kept = {
   drawn: Drawn
   fields: Field[]
@@ -57,6 +68,9 @@ type Kept = {
 }
 /** A value that some draws hold for a name. */
 type Held = { value: Int32Array; many: number; at: number }
+/** One name in a program: its number, and where its value is, in each stage that has it. */
+type Field = { id: number; stage: number; words: Uint32Array; places: Place[] }
+type Place = { stage: number; words: Uint32Array }
 /** What a name does: nobody saw it change, it changes for all alike, or for one alone. */
 const still = 0,
   shared = 1,
@@ -67,6 +81,12 @@ const parts = 64
 const block = 64
 const rest = 600
 
+/** Where a value is among the numbers of its stage, in words. */
+function* wordsOf({ offset, stride, count, rows, columns }: Span) {
+  for (let n = 0; n < count; n++)
+    for (let c = 0; c < columns; c++)
+      for (let r = 0; r < rows; r++) yield (offset + n * stride) / 4 + 4 * c + r
+}
 const alike = (a: ArrayLike<number>, b: ArrayLike<number>) => {
   if (a.length !== b.length) return false
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
@@ -82,8 +102,34 @@ const spread = /* wgsl */ `
   if(i<arrayLength(&to)){numbers[to[i].x]=values[to[i].y];}
 }`
 
-export function againOn(device: GPUDevice, { idOf, fieldsOf } = fieldsIn()) {
+export function againOn(device: GPUDevice) {
   let pipeline: GPUComputePipeline | undefined
+  // Names get numbers, as there are a hundred in each program and a few draws are compared
+  // whole in every frame.
+  const ids = new Map<string, number>()
+  const idOf = (name: string) => {
+    let id = ids.get(name)
+    if (id === undefined) ids.set(name, (id = ids.size))
+    return id
+  }
+  const known = new WeakMap<Drawn['program'], Field[]>()
+  function fieldsOf(program: Drawn['program']) {
+    let fields = known.get(program)
+    if (!fields) {
+      known.set(program, (fields = []))
+      const seen = new Set<object>()
+      for (const [name, at] of program.locations) {
+        if (seen.has(at) || !at.places.length) continue
+        seen.add(at)
+        const places = at.places.map((place) => ({
+          stage: place.stage,
+          words: Uint32Array.from(wordsOf(place)),
+        }))
+        fields.push({ id: idOf(name), ...places[0], places })
+      }
+    }
+    return fields
+  }
   /** One list, for one camera. `likely` are names of numbers that will change. */
   return function repeats(likely: string[] = []) {
     const kept = new Map<number, Kept>()

@@ -2,8 +2,6 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { againOn, type Drawn, type Repeats } from './again'
-import { fieldsIn } from './fields.ts'
-import { plainOn } from './plain.ts'
 import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection } from './glsl.ts'
 
@@ -65,35 +63,6 @@ export type Card = {
   /** Forget what can no longer be drawn. To be called before asking what it needs. */
   fresh(list: Repeats): void
   repeat(list: Repeats): void
-  /** Draws that are made in their order, for one camera, without working them out anew. */
-  plain(likely: string[], handed: string[]): PlainList
-}
-export type PlainList = {
-  /** A picture begins. */
-  next(): void
-  /** Make this draw, if it is known well enough. */
-  draw(n: number, handed: ArrayLike<number>[]): boolean
-  /** Do what makes one draw the usual way, and remember it. `seen` if it is known to have
-      changed, and any further change will be seen as well. */
-  note(n: number, usual: () => void, seen?: boolean): void
-  shares(name: string): boolean
-  count: { plain: number; usual: number; own: number }
-}
-/** One draw with all it takes. */
-type One = {
-  program: Program
-  pipeline: GPURenderPipeline
-  target: number
-  group: GPUBindGroup
-  pictures: { picture: Picture; shadow: boolean; id: number }[]
-  from: Feed['from']
-  /** Buffers of which we made a copy for it. */
-  packed: Feed['rooms']
-  constant?: number[]
-  index?: { room: Room; gpu: GPUBuffer; key: string; format: GPUIndexFormat }
-  n: number
-  copies: number
-  first: number
 }
 type Side = { picture: Picture; level: number; layer: number }
 type Frame = {
@@ -1383,39 +1352,7 @@ export async function glOver(
   // What the pipeline was made for: program, mode, pictures, state, vertices and target.
   let pipelineOfWhat = [0, 0, 0, 0, 0, 0]
 
-  // What kinds of pictures the open pass draws into.
-  const kindsOf = (f: Frame) =>
-    (set.target ??= numberOf(
-      `target ${samplesOf(f)} ${f.depth?.picture.format} ${colorsOf(f).map((c) => c?.picture.format)}`,
-    ))
-  function feedTo(pass: GPURenderPassEncoder, from: Feed['from']) {
-    const vertex = (set.vertex ??= []),
-      offsets = (set.offsets ??= [])
-    for (let i = 0; i < from.length; i++) {
-      const { gpu, offset, room: r } = from[i]
-      if (r) r.used = epoch
-      if (vertex[i] === gpu && offsets[i] === offset) continue
-      pass.setVertexBuffer(i, gpu, offset)
-      vertex[i] = gpu
-      offsets[i] = offset
-    }
-  }
-  function frameTo(pass: GPURenderPassEncoder) {
-    if (set.view !== s.viewport) {
-      const [x, y, w, h] = s.viewport
-      pass.setViewport(x, y, w, h, 0, 1)
-      set.view = s.viewport
-    }
-    const scissor = on.has(C.SCISSOR_TEST) ? s.scissor : everything
-    if (set.scissor !== scissor) {
-      const size = sizeOf(s.draw),
-        box = scissor === everything ? [0, 0, ...size] : boxIn(scissor, size)
-      pass.setScissorRect(box[0], box[1], box[2], box[3])
-      set.scissor = scissor
-    }
-  }
   function ready(mode: number) {
-    draws++
     const p = s.program!
     const f = s.draw
     if (p.failed || !p.about || p.waits) return
@@ -1457,7 +1394,12 @@ export async function glOver(
       )
       changed = false
     }
-    const target = kindsOf(f)
+    if (set.target === undefined) {
+      const colors = colorsOf(f)
+      set.target = numberOf(
+        `target ${samplesOf(f)} ${f.depth?.picture.format} ${colors.map((c) => c?.picture.format)}`,
+      )
+    }
     const was = pipelineOfWhat
     if (
       !pipeline ||
@@ -1466,9 +1408,9 @@ export async function glOver(
       was[2] !== bound.howId ||
       was[3] !== stateId ||
       was[4] !== feed.id ||
-      was[5] !== target
+      was[5] !== set.target
     ) {
-      const what = [p.id, mode, bound.howId, stateId, feed.id, target],
+      const what = [p.id, mode, bound.howId, stateId, feed.id, set.target],
         key = what.join(' ')
       let made = pipelines.get(key)
       if (!made) {
@@ -1517,8 +1459,28 @@ export async function glOver(
       set.numbers = p
     }
     if (set.pictures !== bound.group) pass.setBindGroup(1, (set.pictures = bound.group))
-    feedTo(pass, feed.from)
-    frameTo(pass)
+    const vertex = (set.vertex ??= []),
+      offsets = (set.offsets ??= [])
+    for (let i = 0; i < feed.from.length; i++) {
+      const { gpu, offset, room: r } = feed.from[i]
+      if (r) r.used = epoch
+      if (vertex[i] === gpu && offsets[i] === offset) continue
+      pass.setVertexBuffer(i, gpu, offset)
+      vertex[i] = gpu
+      offsets[i] = offset
+    }
+    if (set.view !== s.viewport) {
+      const [x, y, w, h] = s.viewport
+      pass.setViewport(x, y, w, h, 0, 1)
+      set.view = s.viewport
+    }
+    const scissor = on.has(C.SCISSOR_TEST) ? s.scissor : everything
+    if (set.scissor !== scissor) {
+      const size = sizeOf(f),
+        box = scissor === everything ? [0, 0, ...size] : boxIn(scissor, size)
+      pass.setScissorRect(box[0], box[1], box[2], box[3])
+      set.scissor = scissor
+    }
     if (on.has(C.BLEND) && set.constant !== s.constant)
       pass.setBlendConstant((set.constant = s.constant) as Any)
     if (on.has(C.STENCIL_TEST) && set.stencil !== s.stencilFunc[1])
@@ -1996,116 +1958,6 @@ export async function glOver(
     return new Uint8Array(out.buffer)
   }
 
-  const names = fieldsIn()
-  const plain = plainOn(names)
-  // The last draw, if it was made with a count of its own, and how many there were.
-  let latest: { n: number; copies: number; first: number; type?: number } | undefined,
-    draws = 0
-  // The last draw as something that can be made again.
-  function one(): One | undefined {
-    const p = s.program!
-    if (!latest || !pipeline || p.about!.blocks.length || on.has(C.STENCIL_TEST)) return
-    const { type, ...how } = latest
-    const room = s.vertices.index
-    return {
-      program: p,
-      pipeline,
-      target: set.target!,
-      group: set.pictures!,
-      pictures: p.pictures!.map(({ name, type, kind, shadow }) => {
-        const t = units[p.units.get(name)!][kind]
-        const fits =
-          t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
-        const picture = fits ? t : blankOf(kind, type)
-        return { picture, shadow, id: readOf(picture, shadow).id }
-      }),
-      from: feed.from,
-      packed: feed.from.some((f) => !f.room && !f.plain) ? feed.rooms : [],
-      constant: on.has(C.BLEND) ? s.constant : undefined,
-      index:
-        type === undefined
-          ? undefined
-          : {
-              room: room!,
-              gpu: room!.gpu!,
-              key: room!.id + ' ' + type,
-              format: type === C.UNSIGNED_INT ? 'uint32' : 'uint16',
-            },
-      ...how,
-    }
-  }
-  function plainList(likely: string[], handed: string[]): PlainList {
-    const list = plain<One>(likely, handed)
-    return {
-      next: list.next,
-      shares: list.shares,
-      count: list.count,
-      note(n, usual, seen) {
-        const before = draws
-        latest = undefined
-        usual()
-        const drawn = draws === before + 1 ? one() : undefined
-        if (drawn) list.note(n, drawn, seen)
-        else list.forget(n)
-      },
-      draw(n, handed) {
-        const k = list.known(n)
-        if (!k) return false
-        const { drawn } = k,
-          { program: p, index } = drawn
-        for (const { gpu, room } of drawn.from) if (room && room.gpu !== gpu) return false
-        for (const [room, version] of drawn.packed) if (room.version !== version) return false
-        if (index && index.room.gpu !== index.gpu) return false
-        for (const { picture, shadow, id } of drawn.pictures)
-          if (!picture.gpu || readOf(picture, shadow).id !== id) return false
-        for (const w of cleared)
-          if (
-            w.clear &&
-            drawn.pictures.some(
-              ({ picture: t }) => w.depth?.picture === t || w.color.some((c) => c?.picture === t),
-            )
-          )
-            openPass(w)
-        if (ringAt + p.need > ringSize || (asking && asked.length >= questions)) submit()
-        const pass = openPass(s.draw)
-        if (kindsOf(s.draw) !== drawn.target) return false
-        const data = list.fill(k, handed)
-        if (!data) return false
-        ask(pass)
-        for (const { picture } of drawn.pictures) picture.used = epoch
-        for (let i = 0; i < data.length; i++) {
-          plainAt[i] = room(data[i].byteLength)
-          ringWords.set(data[i], plainAt[i] / 4)
-        }
-        if (set.pipeline !== drawn.pipeline) pass.setPipeline((set.pipeline = drawn.pipeline))
-        if (!set.listed) {
-          pass.setBindGroup(2, listGroup, [0])
-          set.listed = true
-        }
-        pass.setBindGroup(0, p.loose!, plainAt, 0, data.length)
-        // The program's own numbers are bound anew when it is next used.
-        set.numbers = undefined
-        if (set.pictures !== drawn.group) pass.setBindGroup(1, (set.pictures = drawn.group))
-        feedTo(pass, drawn.from)
-        frameTo(pass)
-        if (drawn.constant && set.constant !== drawn.constant)
-          pass.setBlendConstant((set.constant = drawn.constant) as Any)
-        if (index) {
-          index.room.used = epoch
-          if (set.index !== index.key) {
-            pass.setIndexBuffer(index.gpu, index.format)
-            set.index = index.key
-          }
-          pass.drawIndexed(drawn.n, drawn.copies, drawn.first)
-        } else pass.draw(drawn.n, drawn.copies, drawn.first)
-        count.draws++
-        return true
-      },
-    }
-  }
-  const plainAt = new Uint32Array(4),
-    ringWords = new Int32Array(ring.buffer)
-
   // ---------------------------------------------------------------- the context
   const attach = (attachment: number, side: Side | undefined, target: number) => {
     const f = target === C.READ_FRAMEBUFFER ? s.read : s.draw
@@ -2267,8 +2119,7 @@ export async function glOver(
         if (kept && !s.program!.about!.blocks.length) kept.by.note(kept.as, drawn(index, args, offset))
       },
       /** A list of draws that are written down and repeated, for one camera. */
-      repeats: againOn(device, names),
-      plain: plainList,
+      repeats: againOn(device),
       fresh,
       /** Make all draws of such a list that were not made the usual way. */
       repeat(list: Repeats) {
@@ -2856,14 +2707,10 @@ export async function glOver(
     getQueryParameter: (q: Question, k: number) => (k === C.QUERY_RESULT_AVAILABLE ? q.ready : q.result),
 
     drawArrays(mode: number, first: number, n: number) {
-      if (!n) return
-      ready(mode)?.draw(n, 1, first)
-      latest = { n, copies: 1, first }
+      if (n) ready(mode)?.draw(n, 1, first)
     },
     drawArraysInstanced(mode: number, first: number, n: number, copies: number) {
-      if (!n || !copies) return
-      ready(mode)?.draw(n, copies, first)
-      latest = { n, copies, first }
+      if (n && copies) ready(mode)?.draw(n, copies, first)
     },
     drawElements: (mode: number, n: number, type: number, offset: number) =>
       gl.drawElementsInstanced(mode, n, type, offset, 1),
@@ -2873,7 +2720,6 @@ export async function glOver(
       if (!p) return
       indexed(p, type)
       p.drawIndexed(n, copies, offset / wideOf(type))
-      latest = { n, copies, first: offset / wideOf(type), type }
     },
   }
   for (const [n, size] of [
