@@ -26,6 +26,22 @@ const file = (a: [number, number], b: [number, number], n: number, facing: numbe
     'stacked',
   ])
 
+// An open chair with `n` folded ones leaning behind it.
+const against = ([x, z, facing]: [number, number, number], n: number): Seat[] => [
+  [x, z, facing],
+  ...Array.from({ length: n }, (_, i): Seat => {
+    const back = 0.3 + 0.062 * i,
+      aside = 0.03 * Math.sin(i * 2.7 + x),
+      a = (facing * Math.PI) / 180
+    return [
+      x - back * Math.sin(a) + aside * Math.cos(a),
+      z + back * Math.cos(a) + aside * Math.sin(a),
+      facing + 3 * Math.sin(i * 3.9 + z),
+      'folded',
+    ]
+  }),
+]
+
 export const seats: Seat[] = [
   // A45514. Two by the kerb of Vacherot's garden.
   [-24.17, 333.55, 237, 'folded'],
@@ -76,6 +92,22 @@ export const seats: Seat[] = [
   [-151.05, -203.5, 205],
   [-156.9, -212.5, 160],
   [-156.5, -213.9, 336],
+  // CNAM-II-4, June. Three open chairs and five before Pomone, each with folded ones
+  // leaning against its back. Two iron ones past their end, two left about to the
+  // north and one on Lambert's grass. How many are folded is a guess.
+  ...against([17.33, 111.18, 277], 6),
+  ...against([17.5, 111.7, 274], 7),
+  ...against([17.62, 112.24, 279], 6),
+  ...against([18.45, 113.2, 280], 5),
+  ...against([18.76, 113.66, 277], 6),
+  ...against([19.04, 114.07, 283], 4),
+  ...against([19.33, 114.5, 279], 7),
+  ...against([19.6, 114.92, 281], 5),
+  [20.72, 115.3, 262, 'iron'],
+  [20.95, 115.85, 285, 'iron'],
+  [18.75, 108.75, 268],
+  [18.95, 109.4, 281],
+  [23.6, 122.75, 250, 'iron'],
   // A47096S. Between the glove pavilion and Lambert's lawn.
   [10.73, 152.64, 205],
   [11.6, 151.95, 196],
@@ -130,7 +162,7 @@ export const seats: Seat[] = [
   ...([167.6, 168.24, 168.91, 169.81].map((z, i) => [51.22, z, 90 + 8 * Math.sin(i * 2.3)]) as Seat[]),
   // A45532S. Two by the marble box at the foot of La Maîtrise's north column.
   [38.5, 213.45, 315],
-  [37.75, 213.2, 280],
+  [37.42, 213.54, 280],
   // A47206S. Along the path to La Maîtrise's great stair, on both sides.
   // They stand in loose groups on the gravel, turned as people left them.
   [15.4, 224.75, 158],
