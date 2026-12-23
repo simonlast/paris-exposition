@@ -68,6 +68,10 @@ export const skyExposure = `
       #ifdef LOCAL_SKY
         if(localSky>=0.) openShare=localSky;
       #endif
+      vec3 ground=floorLight(skyPoint,probeN);
+      openShare=mix(openShare,ground.x,ground.z);
+      // Whatever hides the sky close by hides the lit walls as well.
+      traced.rgb*=mix(1.,ground.y,ground.z);
       // The clear sky is brighter around the sun.
       vec3 skyIrradiance=${openSky}*indirectScale.x*openShare*(1.+.34*dot(probeN,solarDirection));
       vec3 indirect=(plainSky(skyIrradiance)+plainBounce(traced.rgb*bounceTint)*indirectScale.y)*BRDF_Lambert(material.diffuseColor);
