@@ -92,7 +92,7 @@ import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
 import { sevresMarble } from './south/sevresMarble.ts'
-import { mirrorStreet } from './south/galleryPolish.ts'
+import { mirrorStreet, polishScans } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { bentGlass } from './renderer/glass.ts'
 import { reflectedRow } from './renderer/detail'
@@ -677,7 +677,9 @@ export async function streetMaterials(
   galleryStone.anisotropy = 8
   const gallery = mirrorStreet(
     new T.MeshStandardMaterial({ map: galleryStone, roughness: 0.2, envMapIntensity: 0.6 }),
+    'wall',
   )
+  polishScans.value = facade.stone
   brickwork.colorSpace = T.SRGBColorSpace
   brickwork.anisotropy = 8
   const brick = new T.MeshStandardMaterial({

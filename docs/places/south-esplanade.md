@@ -18,8 +18,8 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
 | French gallery (7) | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 43.37, free posts of the courts on 43.56, post heads at 5.37 m. The eave reaches 0.9 m past the posts. Section solved from three plates at once, `east` in `src/south/towerSites.ts`. First court: fences on z 332.1 and 337, fronts on 325.63 and 344.01 (A46158S and the air photograph) |
 | Foreign gallery (8) | Posts on x -41.63, every 6.36 m from z 307.2. Wall on -45.47. The middle of its sculpture court lies on the axis of Vacherot's garden. The wine tower north of it stands at (-54.47, 295.3) |
-| Nancy (14) | 23.49, 392. The round hall is open from front to back |
-| Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
+| Nancy (14) | 22.94, 392, 0.55 m farther west since 23 December (see the walk below). The round hall is open from front to back |
+| Roubaix-Tourcoing (16) | 23.05, 351.8, moved likewise, an octagon 16.44 across |
 | Collectionneur (19) | Centre line x -26.26, garden front z 326.6, 18.5 m wide, tiers at 5.13, 6.87, 8.6 and 10.36 m. A45522S, A45494 and A45579S solved together with the lamps, Mulhouse, the wine tower and the air photograph. `hotelSites.ts` keeps the fitted numbers; `ground()` turns them into metres (1.04 in plan, 1.025 in height). See [the log](../../log/2026-12-23-collectionneur-in-place.md) |
 | Restaurant and club of the press (33) | One building round the trunks of the trees, x -122 to -87, z 243 to 278. Outline plan IV (I 109), walls and windows A73233X, roofs over the gate A48046S. `src/outer/pressePlan.ts` |
 | Restaurant de l'Écureuil (28) | I 45 on plan II, x 90.9 to 119, z 531 to 553. Only the plan shows it. Bend round the large floor at (108.9, 543.6). `src/outer/ecureuilPlan.ts` |
@@ -56,7 +56,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - `tools/pavilion_panels.py` squares up a wall panel through a fitted camera. `tools/plate_fit.py` solves cameras and sizes together.
 - Pavilion 18 has four narrow slated arms about a hub at x 25.1, z 314.2: 7.5 m high at the ends and 9.5 m in the middle. The west and east gables stand 8.4 m from the hub, the north face 9.2 m behind the plot's middle. A47971S, A46722S and the air photograph were read together. The north and east walls are inferred.
 - The first eastern court ends in a plain gable with a door between two niches (`plainEnd` in `longGallery.ts`). The eave balls are white on both sides.
-- The southern eastern court is the decorators' (`classSeven.ts`, places in `decorators` in `towerSites.ts`). Its plan is on the air photograph, its front in A47983 and A47965S. To measure there, redraw the plates square on or from above; in A47983 take the lawn 17 cm higher than it is built.
+- The southern eastern court is the decorators' (`classSeven.ts`, places in `decorators` in `towerSites.ts`). Its plan is on the air photograph, its front in A47983 and A47965S. To measure there, redraw the plates square on or from above; in A47983 take the lawn 17 cm higher than it is built. The two carved slabs beside its door are casts, `classe-seven-left` and `-right` ([how](../../log/2026-12-23-class-seven-slabs.md)); the wall across the court keeps plain ones, because no plate shows it.
 - The southern western court is that of Joseph Bernard's dancers (`bernardCourt.ts`, places in `bernard` in `towerSites.ts`). A46160 gives its front and porch, the air photograph the four hedges. The dancers are casts on both fronts (`tools/bernard`, from the surviving plasters), the two small pictures come from `tools/bernard_court.py`. Its porch edge has round tiles and no roses.
 - The gallery's walk passes through framed doorways beside each wine tower's porch (A46163S). They are the wings in `wineTower.ts`.
 - The free posts of the western courts stand at x -46.1, the wall of the halls at -45.47.
@@ -101,7 +101,9 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - Crès: the north half repeats the south one, as on the plan. The marks on the dark plaques, the curls at the top of the door grille and the titles in the windows cannot be read. The lawn on its south side ran to the kerb by summer, though not yet in the air photograph of May. Folding chairs stand along it in A46181X and are missing. In that comparison the bookshop comes out 17 percent too narrow and 30 px of 800 too far left, the obelisks 10 percent, while the Louvre fits: its camera should be fitted again with the bookshop's corners as marks.
 - Plot 31 is cleared: plan II draws nothing there.
 - Wine towers: A45522S, A45504S and A47957S each want them 1.5 to 4 % taller, more toward the top. Ours are still 29.7 m to the top of a cap.
-- Nancy's low wing toward the avenue stands about 1 m too far west in A45504S.
+- The walk before the French gallery: since the porch grew by a tenth, A45557S puts Roubaix 0.6 m farther west and A45594S puts Nancy 0.35 to 0.5 m farther west; the photographer of A46158S had no room behind them either. Both moved by 0.55 m with their hedges and cameras.
+- Nancy's low wing toward the avenue stands about 1.5 m too far west in A45504S, 1 m before that move. So the wing may be shallower than it was fitted.
+- Northeast wine tower in A45557S: its cap stands 52 px of 2000 higher and 7 % wider than ours. A46158S does not ask for that. Not explained.
 - The domed pavilion (38): its name, the north and east fronts and the room behind the glass. The hut with a flat roof at (47.6, 277) in A47981S and A45501S.
 - Garden of Sèvres (A45505): the statue in the porch of the west hall; the near seat in A47065X is longer than ours. The south-west corner is mirrored.
 - Sèvres, from the three plates of September: not built: the brown border round each cone, the sign in its place.

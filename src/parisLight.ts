@@ -104,6 +104,21 @@ function exposure(id: string): {
       return { sun: paris(278, 13.75), haze: 0.91, strength: 0.66 }
     // The east-facing carving catches a brighter sky than the sheltered
     // opening. A morning exposure is inferred, the precise hour is unknown.
+    // The garden of Sèvres on two mild days of September. No shadow has an edge, the
+    // hours are guesses.
+    case 'A47065X':
+      return { sun: paris(262, 10.5), haze: 0.75, strength: 2.2, sky: 0.9, environment: 0.75 }
+    case 'A47066':
+      return { sun: paris(262, 11), haze: 0.92, strength: 1.4, sky: 0.86, environment: 0.7 }
+    case 'A47087S':
+    case 'A47088S':
+      return { sun: paris(264, 11), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
+    // Its west side in September, under high white clouds.
+    case 'A47976':
+      return { sun: paris(258, 13.5), haze: 0.4, strength: 3.6, sky: 0.84, environment: 0.7 }
+    // 14 October: a low sun on the faces towards us, with long shade in front.
+    case 'A47208':
+      return { sun: paris(287, 10.5), haze: 0.35, strength: 3.8, sky: 0.8, environment: 0.7 }
     // The amusement park in a mist that swallows the Eiffel Tower. The plate is of 16 November, the hour is a guess.
     case 'A48037S':
     case 'A73796X':
