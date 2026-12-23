@@ -314,39 +314,6 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 
 **Next:** The floor is matt. The photograph has dark polished boards that mirror the pillars.
 
-## A45538
-
-**Alpes-Maritimes · Ring of pillars** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45538.webp" width="300" alt="Photograph A45538"> |  |
-| Outline score |  |
-
-**release 32, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty 3
-
-1. The whole garden lies in near-black gloom, about three stops too dark in every tone; the photograph is a sunlit clearing whose shade stays warm and readable
-2. The fountain is blank: carved figures in its niches, the relief on its steps and the ribbed bowl on thick feet are missing, and a few blooms stand where a broad mass of pink geraniums hangs over
-3. The ring's beam is straight pieces with a joint and runs on behind the left trunk; the photograph shows a smooth curve with bold rafter ends and a rounded end clear of the trunk
-4. The paving is large clean polygons with even gaps; the photograph has smaller rough slabs with thick tufts of grass
-5. The jar is a broad, faceted pot standing below the kerb; the photograph has a slender, stained jar on the paving with plants spilling down
-6. The agave is thin stiff spikes; the photograph has broad straps that fold over
-7. The chairs have square posts and flat boards; the photograph has thin bent frames and narrow bowed slats
-8. A bulky skirt of ivy swallows the trunk's foot, bark is stretched streaks, leaves are small where chestnut fans should hang
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 | fail | fail | empty niches, blank slabs |
-| 02 | fail | fail | beam in straight pieces |
-| 03 | fail | fail | ivy skirt, streaked bark |
-| 04 | fail | fail | faceted jar, spiky agave |
-| 05 | fail | fail | clean polygons |
-| 06 | fail | fail | heavy square chairs |
-
-**Next:** The carved panels on the fountain are missing.
-
 ## A47895S
 
 **Limoges · Garden by Nivet** · matters 3 of 5
@@ -827,6 +794,50 @@ layout 2 · shape 3 · art 3 · materials 2.5 · planting 2 · light 2 · beauty
 6. The door is shut. The plate shows a dark opening with one leaf
 
 **Next:** The pool mirrors large, flat leaves. The photograph mirrors the building and the dark crowns.
+
+## A45538
+
+**Alpes-Maritimes · Ring of pillars** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45538.webp" width="300" alt="Photograph A45538"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 3 · beauty 3
+
+1. The whole garden lies in near-black gloom, about three stops too dark in every tone; the photograph is a sunlit clearing whose shade stays warm and readable
+2. The fountain is blank: carved figures in its niches, the relief on its steps and the ribbed bowl on thick feet are missing, and a few blooms stand where a broad mass of pink geraniums hangs over
+3. The ring's beam is straight pieces with a joint and runs on behind the left trunk; the photograph shows a smooth curve with bold rafter ends and a rounded end clear of the trunk
+4. The paving is large clean polygons with even gaps; the photograph has smaller rough slabs with thick tufts of grass
+5. The jar is a broad, faceted pot standing below the kerb; the photograph has a slender, stained jar on the paving with plants spilling down
+6. The agave is thin stiff spikes; the photograph has broad straps that fold over
+7. The chairs have square posts and flat boards; the photograph has thin bent frames and narrow bowed slats
+8. A bulky skirt of ivy swallows the trunk's foot, bark is stretched streaks, leaves are small where chestnut fans should hang
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | empty niches, blank slabs |
+| 02 | fail | fail | beam in straight pieces |
+| 03 | fail | fail | ivy skirt, streaked bark |
+| 04 | fail | fail | faceted jar, spiky agave |
+| 05 | fail | fail | clean polygons |
+| 06 | fail | fail | heavy square chairs |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The niches of the fountain are empty. The plate has carved figures and a rough pattern on the steps
+2. A bright fence, an arched wall and pale ground shine behind the ring. The plate is deep and dark there
+3. The tree at the right is a pale, straight post, almost without ivy
+4. The climbers are stiff upright twigs beside bare pillars
+5. The flags are thick pillows, and grass sprouts from the face of the kerb
+6. The rope is a rigid bar
+
+**Next:** The carved figures on the fountain are missing: its niches are empty.
 
 ## A45539
 

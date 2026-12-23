@@ -24976,6 +24976,30 @@
       "worst": "heavy square chairs"
      }
     ]
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The niches of the fountain are empty. The plate has carved figures and a rough pattern on the steps",
+     "A bright fence, an arched wall and pale ground shine behind the ring. The plate is deep and dark there",
+     "The tree at the right is a pale, straight post, almost without ivy",
+     "The climbers are stiff upright twigs beside bare pillars",
+     "The flags are thick pillows, and grass sprouts from the face of the kerb",
+     "The rope is a rigid bar"
+    ],
+    "holds": "The ring with its pillars in place, the overflowing bowl of flowers and the dappled sun"
    }
   ],
   "pictures": []
