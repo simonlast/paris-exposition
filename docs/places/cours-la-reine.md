@@ -30,6 +30,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - The Japanese house stands within half a metre of plan VII (fence, gate, walls), so it need not move 10 m north, as an earlier note said. Open: in A46150S the Belgian tower shows 40 pixels of 960 too far left. A fit with the tower as a mark wants a lens of 31 to 33 degrees instead of 28.6, and the house 1.7 m behind its fence instead of 5 m. That contradicts the plan, so it needs a third view before anything moves.
 - The low hall behind the tower is on plan VII and in A46130S and A73770X, solved together. The plan draws it 12 m wide; both photographs give 9 m. Code in `src/belgianGarden.ts`. The kneeling statue and the carving on the well are left out.
 - The five pavilions north of the avenue (plots 72, 73, 74, 101, 103) replaced invented halls on 22 December. Their measures are in `limogesPlan.ts`, `alpesPlan.ts`, `elegancePlan.ts` and `northPlan.ts`. [How, and what is inferred](../../log/2026-12-22-five-invented-halls.md).
+- Élégance: the west side follows the ministry's photograph 00159555. Its camera was solved from the round kiosk in front and plan VII. The kiosk hides the southern half, which repeats the northern as the plan does. The east side and the back are inferred.
 - Limoges: A45563S and A47895S were solved together and agree within 5 cm. The Alpes-Maritimes: A45538 and A45539 were solved together from their sixteen pillars, the kerb and the fountain, and A46198 on plan VI.
 
 ## Traps
@@ -41,6 +42,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - Flags of Belgium, Poland, Spain and the Soviet Union are hung outside the worker-built shapes, by `within` in `src/cours/index.ts` and in `src/flags/stray.ts`. See [flags](../../crafts/flags.md).
 - Each pavilion has its own frame. Changing the frame moves its photo cameras.
 - No two surfaces of the Polish lantern may share a plane: the glass lets both show and they flicker.
+- A wall with the sun behind it needs a lining. Bevelled edges on its shaded side otherwise catch the sun in bright hairlines, because the street's shadow falls from the outer face itself. A second thin wall inside cures it (`westSide` in `elegance.ts`).
 
 ## Open
 
@@ -48,6 +50,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 
 - Élégance: the winged figures on the patterned walls are missing. Only a 340 px picture of them is known (00159571).
 - Le Clos-Normand: no photograph from the ground has been found, so the walls are plain, the doors are shut and there is no name on them. Ringuet is the cream café behind Sweden in A45691; A73813X, taken during the demolition through bare trees, shows both windows of the south front, the oval over the veranda and the name E. RINGUET ET Cie on the south and east parapets. The west and north fronts are inferred. Two chestnuts before it stand where the lines of sight of A45691 and A73813X cross, up to 1.7 m from their circles on the plan.
+- Sweden's green triton rests until it passes from every side, and its block is gone with it: a bare block read as a mistake. It stood where A45526, A45691 and A46147S cross, at (7.75, 1.83) in the pavilion's frame, turned -10 degrees: 0.6 by 0.44 units and 0.92 high, stone 0xd3c9b6. Bring both back together.
 - Sweden's basin has no hole in the ground. The water is a window: `sunk` in `src/cours/pool.ts` finds the stained walls along the line of sight.
 - A stall with a green name board stood behind Limoges in A47895S, by the north wall of Austria. One view does not place it, so it is left out.
 - Alpes-Maritimes, Limoges: every inside is shut. No photograph shows one.
