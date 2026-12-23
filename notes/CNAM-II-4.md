@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T04:22Z
+seen: 2026-12-23T07:31Z
 expect: 6
 why: A clear corner view, in June sun, of a building that is mostly right. The planting in front will decide it.
 ---
@@ -21,3 +21,15 @@ The pavilion of the Bon Marché seen from the avenue: the stepped entrance on th
 ## Must not be lost
 
 - The three steps of each entrance tower, the saw of points under the cornice, and the planting on both roofs.
+
+## What still differs
+
+- A chest-high hedge and long rows of folding chairs stand before the front in the photograph. The scene has bare paving and tubs.
+- One loose, dark crown stands by the entrance in the photograph. Ours are two clipped balls in tubs.
+- The marble is thin squiggles and stamped fans. The photograph has dense, mottled veining.
+- Cornices, posts and grilles are as pale as the walls. In the photograph they are dark.
+- The points under the cornice hardly stand out. The photograph has them light over a dark band.
+
+## History
+
+- 34: First close look, 3: the building is right to a few pixels, garden and marble are not.
