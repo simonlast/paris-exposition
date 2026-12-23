@@ -127,6 +127,13 @@ export function pondWater() {
            bool metiers=max(abs(pondAt.x-(${f(metiers.x)})),abs(pondAt.z-${f(metiers.z)}))<${yd(yard.half - yard.canopy)};
            float stir=lilyPool(pondAt)?.0018:metiers?.0016:.006;
            vec3 up=normalize(vec3(stir*sin(pondAt.x*21.+2.*sin(pondAt.z*13.)),1.,stir*sin(pondAt.z*24.+2.*sin(pondAt.x*11.))));
+           if(lilyPool(pondAt)){
+             // Lazy swells between the leaves, and a fine shiver that softens the edges
+             // of what the water mirrors, as in A45501S.
+             vec2 q=pondAt.xz*2.3+1.1*vec2(pondNoise(pondAt.zx*1.7),pondNoise(pondAt.xz*1.5+7.));
+             up.xz+=.011*(vec2(pondNoise(q),pondNoise(q+19.))-.5)+.007*(vec2(pondNoise(pondAt.xz*31.),pondNoise(pondAt.xz*31.+11.))-.5);
+             up=normalize(up);
+           }
            // The glass fountain stirs its pool: rings that run out from the shaft and
            // break up in small waves without a pattern.
            vec2 round=pondAt.xz-vec2(${f(fountain.x)},${f(fountain.z)});

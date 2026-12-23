@@ -1103,7 +1103,8 @@ const species = {
   greyleaf: { grow: (w: Weave) => spindle(w, { dark: [0.1, 0.13, 0.08], fresh: [0.36, 0.39, 0.27], long: 0.18, leaf: 0.032, spread: 0.13, wide: 0.36 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
   // A low edging with small silver leaves.
   silver: { grow: (w: Weave) => spindle(w, { dark: [0.2, 0.235, 0.17], fresh: [0.6, 0.62, 0.5], long: 0.1, leaf: 0.024, spread: 0.12, wide: 0.6 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
-  tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
+  tiedRose: { grow: (w: Weave) => tiedRose(w), fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
+  trussRose: { grow: (w: Weave) => tiedRose(w, 2), fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 3, near: 7, coarse: 1.7, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -1140,6 +1141,7 @@ const singles = new Set<Species>([
   'hollyhock',
   'pillarRose',
   'tiedRose',
+  'trussRose',
   'ivyGeranium',
   'ivyGreen',
   'woodbine',

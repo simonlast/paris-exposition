@@ -242,7 +242,9 @@ function rose(w: Weave, at: T.Vector3, face: T.Vector3, open: number) {
 }
 // A young rose tied up a thin stick, 1.05 m: one or two wiry canes that wind
 // round it, leaves from the ankle to the tip, and a flower or two. A45492.
-export function tiedRose(w: Weave) {
+// `trusses` is how many heads each cane carries near its tip instead, for the
+// clumps in full flower beside the south-west arch. A45501S.
+export function tiedRose(w: Weave, trusses = 0) {
   w.limp = true
   const dark: Rgb = [0.05, 0.064, 0.038],
     fresh: Rgb = [0.158, 0.175, 0.11],
@@ -273,6 +275,22 @@ export function tiedRose(w: Weave) {
       // Young leaves at the tip are bronze.
       const c = mix(mix(dark, fresh, 0.8 * w.rnd() ** 1.3), [0.2, 0.125, 0.075], 0.7 * smooth(6 * t - 5) * w.rnd())
       roseLeaf(w, [3, k, i], p, b, (0.072 + 0.04 * w.rnd()) * (1.1 - 0.35 * t), c, access)
+    }
+    // Loose heads of four to seven, facing every way, with a bud or two between.
+    for (let i = 0; i < trusses; i++) {
+      w.part(5, k, i)
+      const t = i ? 0.62 + 0.36 * w.rnd() : 1,
+        b = 6.3 * w.rnd()
+      const { p } = along(path, t)
+      const neck = p.clone().add(bearing(b, 1.2).multiplyScalar(0.05 + 0.05 * w.rnd()))
+      if (w.coarse < 9) w.stem([p, p.clone().lerp(neck, 0.5).add(V(0, 0.01, 0)), neck], 0.0018, 0.0013, bark, 0.8, 0.5)
+      const blooms = 4 + Math.floor(4 * w.rnd())
+      for (let j = 0; j < blooms; j++) {
+        const face = bearing(j * 2.39996 + b, 0.15 + 1.2 * w.rnd()).normalize()
+        const end = neck.clone().addScaledVector(face, 0.034 + 0.018 * w.rnd())
+        if (w.coarse < 2) w.stem([neck, end], 0.0011, 0.0009, fresh, 0.8, 0.5)
+        rose(w, end, face, j && w.rnd() < 0.2 ? 0.05 : 0.45 + 0.5 * w.rnd())
+      }
     }
     // Flowers on short side shoots, mostly in the upper half.
     for (let i = 0; i < 2; i++) {

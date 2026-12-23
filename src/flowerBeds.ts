@@ -741,7 +741,10 @@ export function looseRow(long: number, deep: number, y: number) {
 // A clump of young roses in its own square of soil, `long` along x. Each is tied
 // to a thin stick, three rows of them, set by hand at every angle. Some have
 // grown past their stick and some have hardly started. A45492.
-export function roseClump(seed: number, y: number, z: number, long = 0.52, deep = 0.4) {
+// `flower` puts a clump in full bloom, in the colours given.
+export function roseClump(seed: number, y: number, z: number, flower?: { colours: number[]; share: number }) {
+  const long = 0.52,
+    deep = 0.4
   const r = dice(seed, z)
   // No two clumps are alike: some full, some thin enough to see through, some
   // with a gap where plants failed and only their sticks stand.
@@ -750,11 +753,9 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
     gap = r() < 0.5 ? 1.2 * (r() - 0.5) : 9
   const rows = 3
   // Mostly one colour to a clump, as each was planted. A45492.
-  const kinds = [0xeee6d0, 0xe6d58c, 0xdfc870, 0xe3bfae]
-  const own = Math.floor(3 * r())
-  grow(
-    'tiedRose',
-    Array.from({ length: across * rows }, (_, i) => {
+  const kinds = flower?.colours ?? [0xeee6d0, 0xe6d58c, 0xdfc870, 0xe3bfae]
+  const own = Math.floor((kinds.length - 1) * r())
+  const plants = Array.from({ length: across * rows }, (_, i) => {
       const u = ((i % across) + 0.5 + 0.7 * (r() - 0.5)) / across - 0.5,
         v = (Math.floor(i / across) + 0.5 + 0.6 * (r() - 0.5)) / rows - 0.5
       const weak = r() < 0.12 || Math.abs(u - gap) < 0.16
@@ -767,10 +768,12 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
         height: vigour * tall,
         turn: 6.3 * r(),
         tilt: new T.Vector3(0.14 * u + 0.3 * (r() - 0.5), 1, 0.14 * v + 0.2 * (r() - 0.5)).normalize(),
-        colour: kinds[r() < 0.25 ? Math.floor(4 * r()) : own],
+        colour: kinds[r() < 0.25 ? Math.floor(kinds.length * r()) : own],
       }
-    }),
-  )
+    })
+  const full = plants.map(() => r() < (flower?.share ?? 0))
+  grow('tiedRose', plants.filter((_, i) => !full[i]))
+  grow('trussRose', plants.filter((_, i) => full[i]))
   // Crumbs and dry bits on the soil.
   grow(
     'crumbs',
