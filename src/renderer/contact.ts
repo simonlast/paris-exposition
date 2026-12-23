@@ -408,12 +408,12 @@ export function contactPass() {
     // A photographer could wait longer than the eye does. The ev of a plate comes on top.
     float wanted=clamp(pow(.125/exp(sum.x/sum.y),.6),1.,12.);
     // A look out of a white room's door does not ask for more.
-    wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),14.);
+    wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),40.);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     float before=texelFetch(opened,ivec2(0),0).x;
     // Eyes take longer to open than to close.
-    float pace=lapse<0.||!(before>=.4&&before<=15.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
+    float pace=lapse<0.||!(before>=.4&&before<=45.)?1.:1.-exp(-lapse/(wanted>before?.9:.4));
     gl_FragColor=vec4(exp2(mix(log2(max(before,.5)),log2(wanted),pace)),0.,0.,1.);
    }`,
     }),
@@ -428,8 +428,8 @@ export function contactPass() {
   // The living room of L'Esprit Nouveau has near white walls in L2(13)42.
   // Lalique's hall is cream from floor to ceiling in A46182S.
   const white = [
-    { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 2.4 },
-    { at: [23.16, 467.31], size: [15, 15], reach: 2.4 },
+    { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 5 },
+    { at: [23.16, 467.31], size: [15, 15], reach: 3 },
   ]
   function eyeRange({ x, y, z }: T.Vector3) {
     const room = white.find(

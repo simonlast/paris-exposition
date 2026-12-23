@@ -114,6 +114,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A48013',
+    ev: 0.9,
     name: 'Maison d’Alsace · Porch',
     scope: 'Porch and court gate · brass lamp and stall missing',
     preview: true,

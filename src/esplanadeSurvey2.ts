@@ -132,7 +132,7 @@ export const survey: (Match & { scope: string })[] = [
   // when the report's plan gave the true size.
   {
     id: 'A46166S',
-    ev: 0.6,
+    ev: 1.5,
     name: 'Cour des Métiers · South walk',
     stop: 5,
     ref: '1',

@@ -258,6 +258,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45501S',
+    ev: 0.8,
     name: 'Nymphéas garden · Two arches in line',
     stop: 3,
     ref: '37a',
