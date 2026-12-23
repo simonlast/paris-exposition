@@ -6436,6 +6436,32 @@
      "Ceiling without mouldings, plain bars for the scrolled gate, a stone lump on the pedestal, and another figure in the right niche."
     ],
     "holds": "The vase is now the vase of the plate, the lawns are real grass, and the building at the top right is there."
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Pillar, kerbs, eave and pedestals are burnt to a flat white",
+     "The gold of the relief is gone: the figure is white and smooth, where the photograph has mottled gilt",
+     "The bronzes are missing, and their plinths stand empty",
+     "The hedge has large, spiky, greyish leaves",
+     "The mosaic of the rim looks printed, and its kerb is blank",
+     "The paving repeats the same dotted lines",
+     "The brackets cross clumsily in the corner of the roof",
+     "The basin of the table is like white plastic"
+    ],
+    "holds": "The same relief with its streaming hair and raised arm, the pool that mirrors walk and painting, the dark red beds edged in yellow and the patch of sun on the doors"
    }
   ],
   "pictures": [

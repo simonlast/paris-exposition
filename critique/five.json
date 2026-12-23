@@ -1332,6 +1332,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "bleached paving and empty niches"
+      },
+      "A47122S": {
+        "light": 2.0,
+        "exposure": 3.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "pillar and kerbs burnt to white"
       }
     }
   }

@@ -3023,7 +3023,20 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · 
 5. Grass is pale and spiky and grows out of the stone kerbs, whose clean pale line is strong in the plate. The paving is large raised slabs; the plate is flat, dark and small.
 6. Ceiling without mouldings, plain bars for the scrolled gate, a stone lump on the pedestal, and another figure in the right niche.
 
-**Next:** The face of the gilt relief is harder than in the photograph, its nose too sharp, close up.
+**release 39, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2.5 · beauty 2
+
+1. Pillar, kerbs, eave and pedestals are burnt to a flat white
+2. The gold of the relief is gone: the figure is white and smooth, where the photograph has mottled gilt
+3. The bronzes are missing, and their plinths stand empty
+4. The hedge has large, spiky, greyish leaves
+5. The mosaic of the rim looks printed, and its kerb is blank
+6. The paving repeats the same dotted lines
+7. The brackets cross clumsily in the corner of the roof
+8. The basin of the table is like white plastic
+
+**Next:** Pillar, kerbs, eave and pedestals are burnt to a flat white.
 
 ## A46160
 
