@@ -1044,7 +1044,8 @@ const species = {
         bare: 0.04,
         upright: 0.85,
         sag: 0.02,
-        bloom: 0.11,
+        // From afar the few flowers grew into one red edge that no plate shows.
+        bloom: w.coarse > 1 ? 0.028 : 0.11,
         flower: 0.02,
       }),
     near: 22,

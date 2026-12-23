@@ -168,7 +168,7 @@ export function raised(k: Carver, from: number, to: number) {
     index = 0
   const at = (u: number, y: number, d: number) =>
     loose
-      ? k.vertex([u, y, d], spot('petal', 0.5, 0.75), 0x9c9688, 1, n)
+      ? k.vertex([u, y, d], spot('petal', 0.5, 0.75), 0xb8a478, 1, n)
       : k.vertex([u, y, d], chart(u, y), tone, 1, n)
   // Bare trellis behind. Tiles start on a stud and a rod.
   const { low, high } = field,

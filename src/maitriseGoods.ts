@@ -850,13 +850,13 @@ export function roseOver(x: number, y: number, z: number, w: number, seed: numbe
   const r = dice(seed)
   grow(
     'wallRose',
-    Array.from({ length: Math.round(w * 7) }, (_, i) => {
+    Array.from({ length: Math.round(w * 12) }, (_, i) => {
       const hangs = i % 4 === 3
       return {
         x: x + w * (r() - 0.5),
         y: y - (hangs ? 0.08 : 0),
-        z: z + 0.7 * (r() - 0.5),
-        size: 0.6 + 0.3 * r(),
+        z: z + 0.8 * (r() - 0.4),
+        size: 0.72 + 0.34 * r(),
         height: hangs ? 0.42 : 0.34 + 0.24 * r(),
         turn: 6.3 * r(),
         tilt: new T.Vector3(r() - 0.5, hangs ? -0.9 : 0.75, 0.8 * (r() - 0.4)).normalize(),
