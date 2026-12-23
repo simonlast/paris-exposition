@@ -74,47 +74,55 @@ export function boss(
   for (let k = 0; k < around; k++) m.triangle(rows[rings - 1][k], rows[rings - 1][(k + 1) % around], tip)
 }
 
-// One hanging leaf: narrow at its root, broad above the middle, pointed, with a ridge down its back
-// and a tip that turns away from the wall. `lean` swings it about the root.
-function leaf(m: Mass, x: number, y: number, z: number, wide: number, long: number, out: number, lean = 0) {
+// One hanging leaf: narrow at its root, broad above the middle, pointed, with a ridge down its back,
+// a hollow on either side of it and edges that go down into the ground. `lean` swings it about the root.
+function leaf(m: Mass, x: number, y: number, z: number, wide: number, long: number, out: number, lean = 0, fine = false) {
   m = m.carving
   const c = Math.cos(lean),
     s = Math.sin(lean)
+  // A fine leaf has ribs that run from the ridge to the edge, and an edge that waves between them.
+  const rib = (t: number, v: number) => (fine ? 0.09 * Math.cos((t * 3.2 - 0.9 * Math.abs(v)) * 2 * Math.PI) * Math.sin(Math.PI * Math.abs(v)) * Math.sin(Math.PI * t) : 0)
   const at = (t: number, v: number): [number, number, number] => {
-    const half = (wide / 2) * (0.16 * (1 - t) + 1.06 * Math.sin(Math.PI * t ** 0.72) ** 0.85)
-    const rise = 0.3 + 0.7 * Math.sin(Math.PI * (0.12 + 0.62 * t)) + 0.25 * t ** 4
-    const section = [1, 0.4, 0.1][Math.round(2 * Math.abs(v))]
+    const wave = fine ? 1 + 0.05 * Math.cos((t * 3.2 - 0.9) * 2 * Math.PI) * Math.sin(Math.PI * t) : 1
+    const half = (wide / 2) * (0.2 * (1 - t) + 1.02 * Math.sin(Math.PI * t ** 0.7) ** 0.8) * wave
+    const rise = 0.35 + 0.65 * Math.sin(Math.PI * (0.1 + 0.68 * t)) + 0.2 * t ** 5
+    const a = Math.abs(v)
+    const section = 0.95 * (1 - a) ** 1.7 + 0.42 * Math.sin(Math.PI * a) ** 1.3 - 0.12 * a ** 3 + rib(t, v)
     const [u, w] = [v * half, -t * long]
     return [x + u * c - w * s, y + u * s + w * c, z + out * rise * section]
   }
-  const rows = Array.from({ length: 8 }, (_, i) =>
+  const n = fine ? 16 : 7
+  const side = fine ? [0, 0.18, 0.42, 0.7, 1] : [0, 0.45, 1]
+  const across = [...side.map((v) => [-v, -1]).reverse(), ...side.map((v) => [v, 1])]
+  const rows = Array.from({ length: n + 1 }, (_, i) =>
     // The ridge belongs to both halves, each with a slope of its own, so it stays sharp.
-    [-1, -0.5, 0, 0, 0.5, 1].map((v, k) => {
-      const t = i / 7
-      const [from, to] = [Math.max(k < 3 ? -1 : 0, v - 0.5), Math.min(k < 3 ? 0 : 1, v + 0.5)]
-      const p = at(t, v)
-      const [a, b] = [at(Math.max(0, t - 0.04), v), at(Math.min(1, t + 0.04), v)]
-      const [l, r] = [from, to].map((side) => at(Math.min(0.94, Math.max(0.05, t)), side))
+    across.map(([v, half]) => {
+      const t = i / n
+      const near = Math.min(0.94, Math.max(0.05, t))
+      const [from, to] = half < 0 ? [Math.max(-1, v - 0.12), Math.min(0, v + 0.12)] : [Math.max(0, v - 0.12), Math.min(1, v + 0.12)]
+      const [l, r] = [at(near, from), at(near, to)]
+      const [a, b] = [at(Math.max(0, t - 0.03), v), at(Math.min(1, t + 0.03), v)]
       const [e, f] = [r.map((q, k) => q - l[k]), a.map((q, k) => q - b[k])]
-      return m.vertex(...p, e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0], plain, plain, pale, Finish.stone)
+      return m.vertex(...at(t, v), e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0], plain, plain, pale, Finish.stone)
     }),
   )
   for (let i = 1; i < rows.length; i++)
-    for (const k of [1, 2, 4, 5]) m.face(rows[i][k - 1], rows[i][k], rows[i - 1][k], rows[i - 1][k - 1])
+    for (let k = 1; k < across.length; k++) if (k !== side.length) m.face(rows[i][k - 1], rows[i][k], rows[i - 1][k], rows[i - 1][k - 1])
 }
 // A chain of husks hung from a ring, the ornament that runs all over the front
 // (plates 70 and 83). Each husk opens into three leaves over the next.
-export function husks(m: Mass, x: number, y: number, z: number, length: number, wide = 0.3) {
-  const count = Math.max(2, Math.round(length / (wide * 1.15))),
+export function husks(m: Mass, x: number, y: number, z: number, length: number, wide = 0.3, fine = false) {
+  const count = Math.max(2, Math.round(length / (wide * 0.95))),
     step = length / count
   for (let i = 0; i < count; i++) {
     const top = y - i * step,
       w = wide * (1 - 0.32 * (i / count))
-    for (const s of [-1, 1]) leaf(m, x + s * w * 0.1, top - step * 0.16, z, w * 0.46, step * 0.95, w * 0.26, s * 0.46)
-    leaf(m, x, top - step * 0.2, z + w * 0.12, w * 0.52, step * 1.02, w * 0.3)
-    boss(m, x, top - step * 0.14, z, w * 0.3, step * 0.24, w * 0.36)
+    // The leaves lie over the head of the husk below, so the chain has no gaps.
+    for (const s of [-1, 1]) leaf(m, x + s * w * 0.08, top - step * 0.1, z - w * 0.02, w * 0.5, step * 1.12, w * 0.24, s * 0.34, fine)
+    leaf(m, x, top - step * 0.12, z + w * 0.1, w * 0.56, step * 1.3, w * 0.3, 0, fine)
+    boss(m, x, top - step * 0.1, z, w * 0.34, step * 0.22, w * 0.42)
   }
-  boss(m, x, y - length - wide * 0.1, z, wide * 0.24, wide * 0.36, wide * 0.22)
+  boss(m, x, y - length - wide * 0.18, z, wide * 0.2, wide * 0.26, wide * 0.2)
 }
 
 // Leaves laid along a level band, all pointing outward from the middle.
