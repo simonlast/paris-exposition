@@ -20,6 +20,7 @@ import {
   type V3,
 } from '../southKit.ts'
 import { mix, noise } from './faience.ts'
+import { balustrade, coping, doorLeaf, monogram, ovalGrille, slated } from './appliedArtsCast.ts'
 
 // Dimensions below are at 118 px to the metre. The camera distance that goes
 // with them falls inside the next pavilion, so the building is drawn at nine
@@ -45,16 +46,6 @@ const base = 0.35,
   back = 10.2,
   mid = -0.97
 
-// Courses of the great roof: a dark line under each and a tone for each slate.
-const courses = (x: number, y: number) => {
-  const row = Math.floor(y * 4.6),
-    f = y * 4.6 - row
-  return mix(
-    mix(slate, 0x7a8089, 0.75 * noise(Math.floor(x * 2.6 + (row % 2) / 2) * 3.1, row * 5.7)),
-    0x5d636c,
-    0.7 * ease(0.3, 0, f),
-  )
-}
 // Flutes 1 m wide, ten to the metre, 1 m tall and ready to stretch.
 const flute = () =>
   sheet(
@@ -151,99 +142,21 @@ function gate(x: number, y: number, z: number, w: number, h: number) {
   )
 }
 
-// Cast balustrade: forked balusters, a fountain at the middle, roses below.
-function balustrade(w: number) {
-  const parts: T.BufferGeometry[] = []
-  const h = 1.2
-  parts.push(slab(0, h, 0, w, 0.09, 0.16, pale), slab(0, -0.02, 0, w, 0.07, 0.2, shade))
-  const n = Math.round(w / 0.2)
-  for (let i = 0; i <= n; i++) {
-    const x = (i / n - 0.5) * (w - 0.08)
-    parts.push(slab(x, 0.04, 0, 0.05, h - 0.2, 0.06, wall))
-    for (const s of both)
-      parts.push(
-        painted(
-          new T.BoxGeometry(0.03, 0.2, 0.05).rotateZ(-s * 0.2).translate(x + s * 0.022, h - 0.1, 0),
-          pale,
-        ),
-      )
-  }
-  // Jets: two tall central loops and lower arcs falling either side.
-  const jet = (x0: number, x1: number, top: number, foot: number) => {
-    for (const q of [-0.05, 0, 0.05]) {
-      const pts: T.Vector3[] = []
-      const r = Math.abs(x1 - x0) / 2 + q
-      pts.push(new T.Vector3(x0 - Math.sign(x1 - x0) * q, 0.3, 0.07))
-      for (let i = 0; i <= 8; i++) {
-        const a = Math.PI - (i / 8) * Math.PI
-        pts.push(
-          new T.Vector3(
-            (x0 + x1) / 2 + Math.sign(x1 - x0) * r * Math.cos(a),
-            top - Math.abs(x1 - x0) / 2 + r * Math.sin(a),
-            0.07,
-          ),
-        )
-      }
-      pts.push(new T.Vector3(x1 + Math.sign(x1 - x0) * q, foot, 0.07))
-      parts.push(
-        painted(
-          new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'catmullrom', 0.1), 14, 0.021, 4),
-          pale,
-        ),
-      )
-    }
-  }
-  for (const s of both) {
-    jet(s * 0.03, s * 0.3, 1.13, 0.3)
-    jet(s * 0.3, s * 0.92, 0.92, 0.32)
-    jet(s * 0.05, s * 0.42, 0.52, 0.2)
-  }
-  parts.push(slab(0, 0.04, 0.05, 1.05, 0.2, 0.16, wall))
-  const span = w / 2 - 0.6
-  for (let i = 0; i < 24; i++) {
-    const s = i % 2 ? 1 : -1,
-      t = ((i >> 1) + 0.5) / 12,
-      x = s * (0.58 + t * span)
-    // The heaps rise toward the fountain and thin out at the posts.
-    const bank = 0.16 + 0.32 * Math.sin(Math.PI * Math.min(1, 0.3 + t * 0.8)) * noise(i * 1.7, 2)
-    const r = 0.1 + 0.08 * noise(i * 2.3, 8)
-    for (const [k, y] of [0.1, bank].entries()) {
-      // Dahlias: petals raised in two rings about a button.
-      const n = 5 + ((i + k) % 3)
-      parts.push(
-        sheet(
-          n * 3,
-          4,
-          (u, v) => {
-            const a = -u * Math.PI * 2,
-              lobe = Math.abs(Math.cos((a * n) / 2)),
-              q = r * v * (0.72 + 0.28 * lobe)
-            return [
-              x + (k ? 0.05 : 0) + q * Math.cos(a),
-              y + q * Math.sin(a),
-              0.05 + (v < 0.3 ? 0.075 : 0.02 + 0.06 * Math.sin(v * 2.6) * (0.35 + 0.65 * lobe)),
-            ]
-          },
-          (_x, _y, z) => mix(0x9b958a, pale, ease(0.04, 0.12, z)),
-        ),
-      )
-    }
-  }
-  return fuse(...parts)
-}
-
 // Half width of the gable at a height above the eaves, read down the coping.
 const sideWindows = [-1.13, -0.565, 0, 0.565, 1.13]
 const slope: [number, number][] = [
-  [2.86, 5.5],
-  [2.6, 5.5],
-  [2.42, 5.6],
-  [2.24, 5.8],
-  [1.98, 6.2],
-  [1.2, 7.1],
-  [0.55, 8.02],
-  [0.28, 8.42],
-  [0.13, 8.56],
+  [2.86, 5.44],
+  [2.6, 5.44],
+  [2.42, 5.52],
+  [2.26, 5.69],
+  [2.1, 5.91],
+  [1.7, 6.47],
+  [1.3, 7.03],
+  [0.9, 7.6],
+  [0.62, 7.99],
+  [0.45, 8.23],
+  [0.3, 8.42],
+  [0.15, 8.55],
   [0, 8.6],
 ]
 // The side gables are narrower, with a row of five windows over a broad door.
@@ -276,94 +189,18 @@ function gable(flank = false, dark = flank) {
     wall,
   )
   const parts = [face]
-  // Broad rolled coping, ending in an upturned lip beyond the wall.
-  for (const s of both) {
-    const line = [[2.98 * q, 5.62] as [number, number], ...edge]
-    parts.push(
-      sheet(
-        line.length - 1,
-        14,
-        (u, v) => {
-          const i = Math.round(u * (line.length - 1)),
-            [x, y] = line[i],
-            a = line[Math.max(0, i - 1)],
-            b = line[Math.min(line.length - 1, i + 1)]
-          const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
-            nx = i === line.length - 1 ? 0 : (b[1] - a[1]) / l,
-            ny = i === line.length - 1 ? 1 : -(b[0] - a[0]) / l
-          // From the face of the wall round to the back, so that no sky shows between.
-          const t = v * 5.25 - 1.56
-          return [
-            s * (x + nx * 0.105 * Math.sin(t)),
-            y + ny * 0.105 * Math.sin(t),
-            0.16 * Math.cos(t) + 0.03 - 0.4 * ease(0.75, 1, v),
-          ]
-        },
-        pale,
-        s > 0,
-      ),
-    )
-  }
-  // Sunk oval, then the society's interlaced M A A. CNAM-II-8 shows a dark opening
-  // behind the letters on the north and west gables, and A47971S plaster on the south.
-  if (dark)
-    parts.push(
-      painted(new T.CircleGeometry(1, 48).scale(0.59, 1.09, 1).translate(0, 6.66, 0.004), 0x2b2825),
-    )
+  for (const s of both) parts.push(coping([[3.12 * q, 5.5], [2.98 * q, 5.47], ...edge], s))
+  // The society's interlaced S A A. CNAM-II-8 shows a dark grille behind the
+  // letters on the north and west gables, and A47971S plaster on the south, with
+  // the letters in a thin pale line and one side of the oval sunk.
+  if (dark) parts.push(ovalGrille(0.6, 1.1, 6.66))
+  else parts.push(...monogram(0.014, 0.002, 0xffffff, false).map((g) => g.translate(0, 6.66, 0)))
   parts.push(
-    painted(new T.TorusGeometry(1, 0.022, 5, 48).scale(0.6, 1.1, 1).translate(0, 6.66, 0.0), shade),
+    painted(
+      new T.TorusGeometry(1, 0.013, 5, 48).scale(0.6, 1.1, 1).translate(0, 6.66, 0),
+      dark ? pale : shade,
+    ),
   )
-  const bars: [V3, V3][] = [
-    [
-      [-0.38, 6.05, 0],
-      [-0.2, 7.05, 0],
-    ],
-    [
-      [-0.2, 7.05, 0],
-      [-0.02, 6.05, 0],
-    ],
-    [
-      [-0.3, 6.45, 0],
-      [-0.1, 6.45, 0],
-    ],
-    [
-      [0.05, 6.05, 0],
-      [0.22, 7.05, 0],
-    ],
-    [
-      [0.22, 7.05, 0],
-      [0.4, 6.05, 0],
-    ],
-    [
-      [0.12, 6.45, 0],
-      [0.32, 6.45, 0],
-    ],
-    [
-      [-0.2, 7.05, 0],
-      [0, 6.6, 0],
-    ],
-    [
-      [0, 6.6, 0],
-      [0.22, 7.05, 0],
-    ],
-    [
-      [0, 5.95, 0],
-      [0, 6.6, 0],
-    ],
-  ]
-  for (const [a, b] of bars) {
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1])
-    parts.push(
-      painted(
-        new T.BoxGeometry(0.035, l, 0.03)
-          .rotateZ(-Math.atan2(b[0] - a[0], b[1] - a[1]))
-          .translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.01),
-        pale,
-      ),
-    )
-  }
-  for (const y of [7.22, 5.86])
-    parts.push(painted(new T.TorusGeometry(0.13, 0.018, 5, 18).translate(0, y, 0.01), pale))
   if (flank) {
     // Dark rooms behind the openings, the course under the windows and glazing bars.
     parts.push(
@@ -468,37 +305,52 @@ const ridgeLine = new T.CatmullRomCurve3(
   ].map(([x, y]) => new T.Vector3(x / K, y / K, 0)),
 )
 const roofEnd = 7.4 / K
-// One slope of a ridge that reaches `from` one way and `to` the other.
-// `wings` are the distances at which the main walls stop beside the side gables.
-function arm(from: number, to: number, wings?: [number, number]) {
-  const spine = Array.from({ length: 61 }, (_, i) => ridgeLine.getPoint(i / 60))
-  const ridge = (x: number) => {
-    const d = Math.abs(x)
-    const i = Math.max(
-      1,
-      spine.findIndex((q) => q.x >= d),
-    )
-    const p = spine[i - 1],
-      q = spine[i] ?? p
-    return p.y + ((q.y - p.y) * (d - p.x)) / Math.max(1e-6, q.x - p.x)
+const spine = Array.from({ length: 121 }, (_, i) => ridgeLine.getPoint(i / 120))
+const ridge = (x: number) => {
+  const d = Math.min(Math.abs(x), roofEnd * 0.999)
+  const i = Math.max(
+    1,
+    spine.findIndex((q) => q.x >= d),
+  )
+  const p = spine[i - 1],
+    q = spine[i] ?? p
+  return p.y + ((q.y - p.y) * (d - p.x)) / Math.max(1e-6, q.x - p.x)
+}
+// The foot, the depth and the rise of a slope at one place along it. `edge` is
+// where the main wall stops beside a side gable: beyond it the slates stop on
+// the returns of that gable.
+const profile = (along: number, reach: number, edge?: number) => {
+  const x = along * roofEnd * 0.999,
+    deep = (2.3 + 1.7 * ease(4.3, 2.3, Math.abs(x) * K)) / K,
+    wing = edge ? ease(edge - 0.15, edge, reach) : 0
+  return { top: ridge(x), foot: 3.85 + 1.5 * wing, deep: deep + (2.36 - deep) * wing }
+}
+const rise = (v: number) => v ** 0.93 * 0.9 + 0.1 * v ** 3
+type Reach = { from: number; to: number; wings?: [number, number] }
+// Height of a roof over a place `x` along its ridge and `d` from it.
+function heightAt({ from, to, wings }: Reach, x: number, d: number) {
+  const along = x / (x < 0 ? from : to)
+  if (Math.abs(along) > 1) return -1
+  const { top, foot, deep } = profile(along, Math.abs(x), wings?.[x < 0 ? 0 : 1])
+  return d > deep ? -1 : foot + (top - foot) * rise(1 - d / deep)
+}
+// One slope of a ridge that reaches `from` one way and `to` the other. Slates that
+// lie inside the crossing roof are left out: `turn` tells which way it crosses.
+function arm(own: Reach, other: Reach, turn: 1 | -1, seed: number) {
+  const { from, to, wings } = own
+  const at = (u: number, v: number): V3 => {
+    const along = (u - 0.5) * 2,
+      reach = along * (along < 0 ? from : to),
+      { top, foot, deep } = profile(along, Math.abs(reach), wings?.[along < 0 ? 0 : 1])
+    return [reach, foot + (top - foot) * rise(v), deep * (1 - v)]
   }
-  return sheet(
-    120,
-    100,
-    (u, v) => {
-      const along = (u - 0.5) * 2,
-        x = along * roofEnd * 0.999,
-        deep = (2.3 + 1.7 * ease(4.3, 2.3, Math.abs(x) * K)) / K
-      const reach = along * (along < 0 ? from : to),
-        rise = v ** 0.93 * 0.9 + 0.1 * v ** 3,
-        // Beyond the main walls the slates stop on the returns of the side gables.
-        edge = wings?.[along < 0 ? 0 : 1] ?? 0,
-        wing = wings ? ease(edge - 0.15, edge, Math.abs(reach)) : 0,
-        foot = 3.85 + 1.5 * wing
-      return [reach, foot + (ridge(x) - foot) * rise, (deep + (2.36 - deep) * wing) * (1 - v)]
-    },
-    (x, y) => courses(x, y),
+  return slated(
+    at,
+    from + to,
+    6.2,
+    seed,
     false,
+    ([x, y, z]) => heightAt(other, turn * z, Math.abs(x)) > y + 0.12,
   )
 }
 // Gabled dormers at the corners of the hub, between the arms. Their ridges
@@ -522,13 +374,7 @@ function dormer() {
   ]
   for (const s of both) {
     parts.push(
-      sheet(
-        16,
-        20,
-        (u, v) => [s * w * (1 - v), h * v + 1.1 * u * v, 0.16 - 3.2 * u],
-        (_x, y, z) => courses(z, y),
-        s < 0,
-      ),
+      slated((u, v) => [s * w * (1 - v), h * v + 1.1 * u * v, 0.16 - 3.2 * u], 3.3, 3.6, 7 + s, s < 0),
       painted(
         new T.BoxGeometry(0.09, Math.hypot(w, h), 0.12)
           .rotateZ(s * Math.atan2(w, h))
@@ -790,6 +636,17 @@ export function appliedArts() {
     group(0, 0, side.west, 0, () => {
       group(mid, 0, 0, 0, () => {
         relief('ama-side-gable', () => gable(true), 0, 0, out.west - side.west, 1, 1, 1, 0xffffff)
+        relief(
+          'ama-door',
+          () => doorLeaf(1.6, 2.72),
+          -1.49,
+          base,
+          out.west - side.west - 0.1,
+          1,
+          1,
+          1,
+          0xffffff,
+        )
         // Its two returns, and the flat roof behind the slates.
         for (const s of both)
           box(s * (foot - 0.12), base, out.west - side.west - 0.57, 0.24, 5.1, 1.1, wall)
@@ -843,22 +700,17 @@ export function appliedArts() {
 
   const south = front - mid - 0.3,
     north = back + mid - 0.3
-  const across = [out.west - 0.3, out.east - 0.3] as const
-  relief('ama-roof-south', () => arm(...across, [side.west, side.east]), 0, 0, mid, 1, 1, 1, 0xffffff, 0)
-  relief(
-    'ama-roof-north',
-    () => arm(across[1], across[0], [side.east, side.west]),
-    0,
-    0,
-    mid,
-    1,
-    1,
-    1,
-    0xffffff,
-    180,
-  )
-  relief('ama-roof-west', () => arm(north, south), 0, 0, mid, 1, 1, 1, 0xffffff, 90)
-  relief('ama-roof-east', () => arm(south, north), 0, 0, mid, 1, 1, 1, 0xffffff, 270)
+  const long: Reach = { from: out.west - 0.3, to: out.east - 0.3, wings: [side.west, side.east] },
+    back180: Reach = { from: long.to, to: long.from, wings: [side.east, side.west] },
+    cross: Reach = { from: north, to: south },
+    crossBack: Reach = { from: south, to: north }
+  // Bearings 0, 180, 90 and 270: the local z of each slope along the other ridge.
+  const slope = (key: string, own: Reach, other: Reach, turn: 1 | -1, seed: number, bearing: number) =>
+    relief('ama-roof-' + key, () => arm(own, other, turn, seed), 0, 0, mid, 1, 1, 1, 0xffffff, bearing)
+  slope('south', long, cross, 1, 1, 0)
+  slope('north', back180, cross, -1, 2, 180)
+  slope('west', cross, long, -1, 3, 90)
+  slope('east', crossBack, long, 1, 4, 270)
   // Four dormers turn a third of the way toward the corners: A47971S sees the
   // southern pair aslant and A46722S sees the south-western one nearly square.
   // CNAM-II-8 faces the north-western one, which stands a little further out.
