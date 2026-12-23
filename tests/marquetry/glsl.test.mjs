@@ -87,3 +87,11 @@ test('a finish of tiny triangles is asked where they cover a dot', () => {
   }
   for (const stage of toVulkan(vertex, fragment('')).stages) assert.doesNotMatch(stage, /centroid/)
 })
+
+test('a name that is given another meaning is refused, as WebGL does', () => {
+  // The first one has been used by then, so the second would do nothing and nobody would know.
+  const twice = (second) => () => preprocess(`#define OFF 0.\nfloat a=OFF;\n${second}\nfloat b=OFF;`)
+  assert.throws(twice('#define OFF .05'), /OFF is defined twice/)
+  assert.doesNotThrow(twice('#define OFF  0.'))
+  assert.match(twice('#undef OFF\n#define OFF .05')(), /b=\.05/)
+})

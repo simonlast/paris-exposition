@@ -442,10 +442,10 @@ const sunShadow = `
   #else
   #define SUN_CLEAR 0.
   #endif
-  // Metres that stay free of shade between a surface and what stands before it.
-  #ifndef SUN_OFF
-  #define SUN_OFF 0.
-  #endif
+  // Metres that stay free of shade between a surface and what stands before it. A finish may
+  // set it before the light is worked out. A #define of its own comes too late for this.
+  float sunOff=0.;
+  #define SUN_OFF sunOff
   uniform vec2 shadowShift;
   uniform float sunBlur;
 ${throughGlass()}  uniform highp sampler2DShadow siteMap;

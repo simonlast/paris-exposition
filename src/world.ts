@@ -212,6 +212,7 @@ export async function world(
   await iron.finish()
   probe?.end()
   const reflectWindows = windowMirrors(
+    scene,
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
   drawAlike(scene)

@@ -1078,6 +1078,12 @@ type Site = {
   hidden: number
   habit: number
   size: number
+  /** Its level and share of leaves from where the eye stands, and what it was last given. */
+  level: number
+  share: number
+  /** Where it is drawn: which batch, or -1, and which place in it. */
+  batch: number
+  slot: number
 }
 export function plantCrowns(
   scene: T.Scene,
@@ -1131,6 +1137,10 @@ export function plantCrowns(
         habit: habitOf(t),
         // The same leaves on a small plant are small, so judge it as if near.
         size: t.clipped || t.fir ? matrix.elements[5] : 1,
+        level: -1,
+        share: 0,
+        batch: -1,
+        slot: 0,
       }
     })
     const map = leafTexture(tree)
@@ -1195,7 +1205,7 @@ export function plantCrowns(
       }
       leaves.name = `Trees ${form} · ${blade}`
       stems.name = `Trees ${form} · wood`
-      return { leaves, stems, trees, habits, slots: new Array<T.Matrix4 | undefined>(sites.length) }
+      return { leaves, stems, trees, habits, slots: [] as Site[] }
     })
     // Leaves within arm's length, picked one by one, in every detail.
     const list = new T.DataTexture(
@@ -1299,57 +1309,90 @@ export function plantCrowns(
     return [{ sites, batches, pick }]
   })
 
+  const from = new T.Vector3(Infinity, 0, 0)
+  let lens = 0
   return (
+    sees: (box: T.Box3) => boolean,
     distanceTo: (box: T.Box3, centre: T.Vector3, reach: number, low: number) => number,
     eye: T.Vector3,
+    zoom: number,
   ) => {
+    // What a tree looks like depends on where the eye stands, not on where it looks.
+    const stays = from.equals(eye) && lens === zoom
+    from.copy(eye)
+    lens = zoom
     for (const { sites, batches, pick } of forms) {
       const arm = pick(eye)
-      const counts = batches.map(() => 0),
-        moved = batches.map(() => false)
-      for (const site of sites) {
-        const { matrix, box, centre, reach, low, hidden, habit, size } = site
-        const actual = distanceTo(box, centre, reach, low) / size
-        // Also skips a frame whose camera is not yet a number.
-        if (!(actual >= 0)) continue
-        // From the ground, the edge of a grove hides most of what is behind.
-        const distance =
-          hidden > 1 && eye.y < 8
-            ? actual * T.MathUtils.lerp(1, hidden, T.MathUtils.smoothstep(actual, 25, 60))
-            : actual
-        const i = crownLevels.findIndex(({ to }) => distance <= to)
-        const { stems, trees, habits, slots } = batches[i]
+      const moved = batches.map(() => false)
+      const write = (site: Site) => {
+        const { stems, trees, habits } = batches[site.batch],
+          { slot, matrix, habit } = site
         const row = trees.image.data as Float32Array
-        const slot = counts[i]++
-        if (slots[slot] !== matrix) {
-          slots[slot] = matrix
-          stems.setMatrixAt(slot, matrix)
-          matrix.toArray(row, slot * 24)
-          habits.array[slot] = row[slot * 24 + 17] = habit
-          moved[i] = true
+        stems.setMatrixAt(slot, matrix)
+        matrix.toArray(row, slot * 24)
+        habits.array[slot] = row[slot * 24 + 17] = habit
+        moved[site.batch] = true
+      }
+      for (const site of sites) {
+        if (!stays) {
+          const { box, centre, reach, low, hidden, size } = site
+          const actual = distanceTo(box, centre, reach, low) / size
+          // From the ground, the edge of a grove hides most of what is behind.
+          const distance =
+            hidden > 1 && eye.y < 8
+              ? actual * T.MathUtils.lerp(1, hidden, T.MathUtils.smoothstep(actual, 25, 60))
+              : actual
+          // Before the camera is placed its distance is not a number, and no tree shows.
+          site.level = crownLevels.findIndex(({ to }) => distance <= to)
+          site.share = Math.fround(crownShare(distance))
         }
-        const f = Math.fround(crownShare(distance))
-        if (row[slot * 24 + 16] !== f) {
-          row[slot * 24 + 16] = f
+        const batch = site.level >= 0 && sees(site.box) ? site.level : -1
+        if (batch !== site.batch) {
+          if (site.batch >= 0) {
+            // The last one takes its place, so that the others stay where they are.
+            const { slots } = batches[site.batch]
+            const last = slots.pop()!
+            moved[site.batch] = true
+            if (last !== site) {
+              slots[site.slot] = last
+              last.slot = site.slot
+              write(last)
+              touch(last)
+            }
+          }
+          site.batch = batch
+          if (batch >= 0) {
+            site.slot = batches[batch].slots.push(site) - 1
+            write(site)
+          }
+        }
+        if (batch >= 0) touch(site)
+      }
+      // The share of its leaves, and how far the leaves reach that are drawn one by one.
+      function touch(site: Site) {
+        const { trees } = batches[site.batch]
+        const row = trees.image.data as Float32Array
+        const at = site.slot * 24 + 16
+        if (row[at] !== site.share) {
+          row[at] = site.share
           trees.needsUpdate = true
         }
-        const near = slot * 24 + 20,
-          long = arm.reach.get(site) ?? 0
+        const long = arm.reach.get(site) ?? 0
         if (
-          row[near + 3] !== long ||
+          row[at + 7] !== long ||
           (long &&
-            (row[near] !== Math.fround(arm.eye.x) ||
-              row[near + 1] !== Math.fround(arm.eye.y) ||
-              row[near + 2] !== Math.fround(arm.eye.z)))
+            (row[at + 4] !== Math.fround(arm.eye.x) ||
+              row[at + 5] !== Math.fround(arm.eye.y) ||
+              row[at + 6] !== Math.fround(arm.eye.z)))
         ) {
-          row.set([arm.eye.x, arm.eye.y, arm.eye.z, long], near)
+          row.set([arm.eye.x, arm.eye.y, arm.eye.z, long], at + 4)
           trees.needsUpdate = true
         }
       }
-      for (const [i, { leaves, stems, trees, habits }] of batches.entries()) {
-        stems.count = counts[i]
-        leaves.count = counts[i] * leaves.instanceMatrix.meshPerAttribute
-        leaves.visible = stems.visible = counts[i] > 0
+      for (const [i, { leaves, stems, trees, habits, slots }] of batches.entries()) {
+        stems.count = slots.length
+        leaves.count = slots.length * leaves.instanceMatrix.meshPerAttribute
+        leaves.visible = stems.visible = slots.length > 0
         if (moved[i]) for (const a of [stems.instanceMatrix, habits, trees]) a.needsUpdate = true
       }
     }

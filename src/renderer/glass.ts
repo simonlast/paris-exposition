@@ -31,6 +31,9 @@ type Sheet = {
   // Pixels for each unit of height, at a distance of one.
   lens: number
   shows: Set<Pane>
+  // All its panes, and how far across the widest is.
+  box: T.Box3
+  widest: number
 }
 // Panes set a little in front of or behind each other still share a mirror.
 const stepped = 0.6
@@ -131,6 +134,24 @@ function describe(mesh: T.InstancedMesh, index: number) {
   return { facing, pane: { mesh, index, corners, box: new T.Box3().setFromPoints(corners) } }
 }
 
+const flatGlass = (surface: T.Texture, daylight: T.Color) =>
+  new T.ShaderMaterial({
+    name: 'shop window',
+    transparent: true,
+    depthWrite: false,
+    vertexShader,
+    fragmentShader,
+    uniforms: {
+      reflection: { value: null },
+      surface: { value: surface },
+      project: { value: new T.Matrix4() },
+      plane: { value: new T.Vector4() },
+      part: { value: new T.Vector4() },
+      shown: { value: 0 },
+      daylight: { value: daylight },
+    },
+  })
+
 // Sort every pane of a scene into planes, once it is built. `glass` is the
 // material that shops give their panes. A mesh marked `shopGlass` joins them,
 // whether it holds one pane an instance or many sheets in one shape.
@@ -151,22 +172,7 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
         (s) => s.normal.dot(facing) > 0.99995 && Math.abs(s.offset - offset) < stepped,
       )
       if (!sheet) {
-        const material = new T.ShaderMaterial({
-          name: 'shop window',
-          transparent: true,
-          depthWrite: false,
-          vertexShader,
-          fragmentShader,
-          uniforms: {
-            reflection: { value: null },
-            surface: { value: surface },
-            project: { value: new T.Matrix4() },
-            plane: { value: new T.Vector4() },
-            part: { value: new T.Vector4() },
-            shown: { value: 0 },
-            daylight: { value: daylight },
-          },
-        })
+        const material = flatGlass(surface, daylight)
         sheet = {
           normal: facing,
           offset,
@@ -178,11 +184,15 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
           eye: new T.Matrix4(),
           lens: 0,
           shows: new Set(),
+          box: new T.Box3(),
+          widest: 0,
         }
         sheets.push(sheet)
       }
       sheet.offset = Math.max(sheet.offset, offset)
       sheet.panes.push(pane)
+      sheet.box.union(pane.box)
+      sheet.widest = Math.max(sheet.widest, pane.box.min.distanceTo(pane.box.max))
     }
     scene.remove(mesh)
   }
@@ -203,6 +213,62 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
     }
   }
   return sheets
+}
+
+// Windows so far away that they are a glint of plain daylight, whatever stands opposite. From
+// the air that is nearly every one, so all of one shape are drawn at once. Only where the
+// visitor stands decides which they are, so nothing changes when the eye turns.
+export function glints(scene: T.Scene, sheets: Sheet[]) {
+  const dull = new Set<Sheet>()
+  const shapes = new Map<T.BufferGeometry, { s: Sheet; p: Pane }[]>()
+  for (const s of sheets)
+    for (const p of s.panes) {
+      const alike = shapes.get(p.mesh.geometry)
+      if (alike) alike.push({ s, p })
+      else shapes.set(p.mesh.geometry, [{ s, p }])
+    }
+  const [first] = sheets
+  const material =
+    first && flatGlass(first.material.uniforms.surface.value, first.material.uniforms.daylight.value)
+  const sets = [...shapes].map(([shape, panes]) => {
+    const mesh = new T.InstancedMesh(shape, material, panes.length)
+    mesh.name = 'shop windows far away'
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    mesh.layers.set(3)
+    mesh.frustumCulled = false
+    mesh.visible = false
+    scene.add(mesh)
+    return { mesh, panes }
+  })
+  const from = new T.Vector3(Infinity, 0, 0)
+  let tall = 0
+  /** `size` is how many pixels a metre fills at a distance of one. */
+  return (eye: T.Vector3, size: number) => {
+    if (from.equals(eye) && tall === size) return dull
+    from.copy(eye)
+    tall = size
+    let changed = false
+    for (const s of sheets) {
+      const far = s.widest * size < least * s.box.distanceToPoint(eye)
+      if (far === dull.has(s)) continue
+      changed = true
+      if (far) dull.add(s)
+      else dull.delete(s)
+    }
+    if (!changed) return dull
+    for (const { mesh, panes } of sets) {
+      let n = 0
+      for (const { s, p } of panes) {
+        if (!dull.has(s)) continue
+        p.mesh.getMatrixAt(p.index, m)
+        mesh.setMatrixAt(n++, m)
+      }
+      mesh.count = n
+      mesh.visible = n > 0
+      mesh.instanceMatrix.needsUpdate = true
+    }
+    return dull
+  }
 }
 
 const near = new T.Vector4(),
@@ -336,7 +402,8 @@ export type WindowUpdate = {
   opening?: boolean
   hidden?: (box: T.Box3) => boolean
 }
-export function windowMirrors(sheets: Sheet[]) {
+export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
+  const farOnes = glints(scene, sheets)
   const mirror = new T.PerspectiveCamera()
   mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false
   mirror.layers.set(0)
@@ -374,8 +441,11 @@ export function windowMirrors(sheets: Sheet[]) {
       parts: T.Box2[]
       panes: Pane[]
     }[] = []
+    // A still picture shows even these with what they mirror.
+    const plain = farOnes(from, still ? Infinity : eye.projectionMatrix.elements[5] * height * 0.5)
     for (const s of sheets) {
       s.material.visible = false
+      if (plain.has(s)) continue
       if (from.dot(s.normal) - s.offset < 0.01) continue
       const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
       if (!panes.length) continue

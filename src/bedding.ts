@@ -2336,15 +2336,17 @@ function beddingMaterial(clock: { value: number }) {
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
     shader.fragmentShader =
       '#pragma centroid\nvarying vec2 vStrand;\n' +
-      // The sun sees the sketch of a plant, whose leaves lie across the real
-      // ones and would draw steps on them. Shade falls from 5 cm away.
-      '#define SUN_OFF (vPlant.y<3.5||vPlant.y>4.5 ? .05 : 0.)\n' +
       dapple +
       veins +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
           `
+          // The sun sees the sketch of a plant, whose leaves lie across the real
+          // ones and would draw steps on them. Shade falls from 5 cm away.
+          #ifdef SUN_OFF
+            sunOff=vPlant.y<3.5||vPlant.y>4.5 ? .05 : 0.;
+          #endif
           float petal=1.-step(.5,abs(vPlant.y-3.));
           float blade=1.-step(.5,min(vPlant.y,min(abs(vPlant.y-1.),abs(vPlant.y-5.))));
           // Thin blades overshoot between samples, which showed as white sparks.

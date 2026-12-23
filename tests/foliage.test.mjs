@@ -237,6 +237,31 @@ test('Eye, mirrors and sun each see one version of the trees, and idle frames up
   assert.ok(near(scene).every((m) => !m.visible))
 })
 
+test('Trees that leave the view hand their place on, and the others stay where they are', () => {
+  const trees = Array.from({ length: 12 }, (_, i) => sample(4 * i, 0))
+  const { scene, advance } = plot(trees)
+  const eye = new T.Vector3(20, 1.62, 45)
+  const shown = () => {
+    const at = new T.Matrix4()
+    return scene.children
+      .filter((m) => m.visible && m.count && /wood/.test(m.name))
+      .flatMap((m) =>
+        Array.from({ length: m.count }, (_, i) => {
+          m.getMatrixAt(i, at)
+          return Math.round(at.elements[12])
+        }),
+      )
+      .sort((a, b) => a - b)
+  }
+  const only = (list) => (box) => !list.some((x) => Math.abs((box.min.x + box.max.x) / 2 - x) < 1.5)
+  const all = trees.map((t) => Math.round(t.x))
+  advance(0, eye, everything)
+  assert.deepEqual(shown(), all)
+  for (const list of [all.slice(3), all.slice(0, 5), [], all.slice(4, 9), all]) {
+    advance(0, eye, everything, only(list))
+    assert.deepEqual(shown(), list)
+  }
+})
 test('Ground tiles cover every affected footprint, including dense crossings over cell boundaries', () => {
   const bank = new T.MeshStandardMaterial(),
     border = new T.MeshStandardMaterial()

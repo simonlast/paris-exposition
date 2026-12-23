@@ -98,7 +98,18 @@ export const treeForm = ({
   round,
 }: Pick<
   Planting,
-  'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar' | 'forked' | 'round'
+  | 'x'
+  | 'z'
+  | 'angle'
+  | 'wall'
+  | 'airy'
+  | 'cedar'
+  | 'clipped'
+  | 'fir'
+  | 'elm'
+  | 'poplar'
+  | 'forked'
+  | 'round'
 >) => {
   if (forked) return 9
   if (round) return 10
@@ -388,6 +399,7 @@ export function grove(
     matrixOf,
   )
 
+  let zoom = 0
   const advance = (
     seconds: number,
     eye: T.Vector3,
@@ -400,16 +412,19 @@ export function grove(
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
-    const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    const now = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
+    // then every bed was looked at again.
+    if (Math.abs(now - zoom) > 1e-6) zoom = now
     showGardens(eye, zoom)
     // Measure to the edge of the crown, where its closest leaves are.
+    const sees = (box: T.Box3) => frustum.intersectsBox(box) && !hidden?.(box)
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
-      if (!frustum.intersectsBox(box) || hidden?.(box)) return -1
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
     if (rests) return
-    showTrees(distanceTo, eye)
+    showTrees(sees, distanceTo, eye, zoom)
   }
   return Object.assign(advance, { material })
 }
