@@ -5,7 +5,7 @@ import { lampShadow } from './bridgeLights.ts'
 import { rad } from './model.ts'
 import { movesAlone } from './renderer/joined.ts'
 import type { Late as LateShape } from './renderer/late.ts'
-import { Pictures, sendTurn } from './renderer/pictures.ts'
+import { Pictures, sendTurn, takeOver } from './renderer/pictures.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 import { siteOf } from './renderer/site.ts'
@@ -404,12 +404,7 @@ export function lateStatues(
     for (const key of ['normals', 'shade', 'tone', 'colour'] as const) {
       const [to, from] = [own[key], cast[key]]
       if (!to || !from) continue
-      to.source = from.source
-      to.onUpdate = () => {
-        to.onUpdate = null
-        ;(to.image as ImageBitmap).close()
-      }
-      to.needsUpdate = true
+      takeOver(to, from)
       await sendTurn()
       renderer.initTexture(to)
     }

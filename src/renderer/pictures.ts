@@ -27,6 +27,23 @@ type Start = {
   late?: boolean
 }
 export const starting = new Map<T.Texture['source'], Start>()
+/**
+ * Let a texture that is in use show what another one brought. A full picture that comes
+ * later has to know which of the two is on the card. `now` fetches it without waiting to
+ * see where the texture hangs.
+ */
+export function takeOver(to: T.Texture, from: T.Texture, now = false) {
+  to.source = from.source
+  to.onUpdate = () => {
+    to.onUpdate = null
+    ;(to.image as ImageBitmap).close()
+  }
+  to.needsUpdate = true
+  const start = starting.get(from.source)
+  if (!start) return
+  start.map = to
+  if (now) start.since = -Infinity
+}
 /** From here on pictures arrive small. Only for a scene with a `keepPictures`. */
 export function openSmall(url: string, places: Places) {
   if (!url) return

@@ -14,7 +14,9 @@
 
 - Sending only one whole picture a frame. One alone still makes a frame of 30 to 40 ms.
 - The first version read the size of a picture after the browser had closed it. The size is 0 then, and every late picture stayed black. The unit test missed it because its pictures kept their size. They lose it now, as real ones do.
+- A late statue takes over the small picture that was brought for it, but only the brought texture was known here. When its turn in the row came late, the full picture was sent into the room of the small one and refused, and the statue stayed blurred. `takeOver` in `src/renderer/pictures.ts` now tells which texture is on the card.
 
 ## Good to know
 
 - Code that sends a large picture itself should await `sendTurn()` first, and send no more than 4 MB in a frame.
+- WebGL refuses a picture that does not fit its room without a word in the console. Ask `gl.getError()` in tests.
