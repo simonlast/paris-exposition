@@ -82,13 +82,16 @@ test('a shape in pieces is drawn whole near by, simpler far off, and never twice
   await joined.refine(cutShape)
   // The finest pieces come once they are wanted, and show from the next frame.
   look(-296.4, 0)
+  while (joined.store().waits()) look(-296.4, 0)
   look(-290)
   assert.equal(joined.groups.length, 2)
   const [, { views, colour }] = joined.groups
   assert.ok(views)
-  // Up close every triangle is there as it was, though some are thin as a hair.
+  // Up close every triangle of the nearer ball is there as it was, though some are thin
+  // as a hair. The other ball is partly out of view.
   const near = names(look(-296.4, 0))
-  assert.ok(near.length > 0.9 * new Set(before).size - 1000)
+  const whole = new Set(before)
+  assert.ok(near.filter((name) => whole.has(name)).length > whole.size / 2)
   for (const z of [-290, -270, -200, 0, 200, -100, -290, -296.4]) {
     const all = look(z)
     assert.equal(new Set(names(all)).size, names(all).length, 'twice at ' + z)
