@@ -126,6 +126,8 @@ export const skyExposure = `
       #if defined(BOUNCE)
         dustedPaint=mix(dustedPaint,vec3(1.),roomAir);
       #endif
+      // Water, glass and lacquer stay black.
+      dustedPaint=mix(vec3(1.),dustedPaint,smoothstep(.22,.42,material.roughness));
       reflectedLight.directDiffuse*=dustedPaint;
       reflectedLight.indirectDiffuse*=dustedPaint;
     #endif
