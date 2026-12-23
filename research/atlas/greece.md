@@ -9,6 +9,7 @@ C. Skyrianos, 1925, plot 80, a country house. Code: `src/outer/grece.ts`, measur
 | [A45553](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_une_habitation_paysanne_-_A45553.jpg), 18 June 1925 | East and north sides: loggia, outer stair, porch, shutters, relief, creepers, irises |
 | [A47119S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_Gr%C3%A8ce%2C_architecte_C._Skyrianos%2C_fontaine_de_Caracos_-_A47119S.jpg), 26 September 1925 | South gallery, terrace, fountain by Caracos, fence and chairs. The Danish brickwork behind |
 | [Plate II-79](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0245) of the official report | The whole house from the same path: both eaves, the round pier with its flagstaff, the ground floor window open, a board with SORTIE on the stair |
+| D-117_0024, from the air, 9 October 1925 (IGN) | The west side: two small windows upstairs, the stair window 3.15 m high, the hips of the roof. A white upright on the roof near x 8.4, z -4.4 may be a tall chimney or stand behind the house, so it is not built |
 | Plan VII of the official report. Link only | Outline, stair, walls and beds |
 
 ## How it was measured
@@ -29,7 +30,7 @@ The window under the terrace is shut, as in A45553. The plate shows it open. The
 ## Inferred
 
 - The height of the flagstaff.
-- The west side beyond the fountain, the upper south windows behind the leaves, and the slopes of the roof.
+- The panes of the two upper west windows, the upper south windows behind the leaves, and the slopes of the roof.
 - The inside. The doors are shut.
 
 ## Unknown

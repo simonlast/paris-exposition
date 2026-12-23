@@ -59,6 +59,7 @@ import {
   groundForm,
   groundSheet,
   quayBox,
+  quayForm,
   oval,
   relief,
   box,
@@ -83,6 +84,7 @@ import {
   galleryHedges,
   inStation,
   northApron,
+  northEdge,
   farBank,
   underTerraces,
   farWest,
@@ -364,6 +366,17 @@ function westPlatform() {
     }
 }
 
+// A level sheet from x = 0 to `long`, whose far corner on the side of the river is round.
+function roundEnd(long: number, wide: number, r: number) {
+  const shape = new T.Shape()
+  shape
+    .moveTo(0, wide / 2)
+    .lineTo(0, -wide / 2)
+    .lineTo(long - r, -wide / 2)
+  shape.absarc(long - r, r - wide / 2, r, -Math.PI / 2, 0, false).lineTo(long, wide / 2)
+  return new T.ShapeGeometry(shape, 16).rotateX(-Math.PI / 2)
+}
+
 export function landscape(
   scene: T.Scene,
   leaves: FoliageTextures,
@@ -549,17 +562,29 @@ export function landscape(
           // The tram runs in under the last ten metres. See river/tramway.ts.
           groundBox((a + b) / 2 - 5, -10, -(depth + back) / 2, b - a - 10, 10, depth - back, bankTones)
           groundSheet(b - 5, 0, -(23.6 + back) / 2, 10, 23.6 - back, bankTones)
-          quayBox((a + b) / 2, -9, -back / 2, b - a, 3.015, back + 0.02, 0xb9a482)
+          // Their edge toward the river is drawn below, with that of the landing.
+          const front = 5.5
+          quayBox((a + b) / 2, -9, -(back + front) / 2, b - a, 3.015, back - front, 0xb9a482)
           quayBox((a + b) / 2, -9, -back - 0.4, b - a, 8.98, 1.46, 0xb9a482)
           // East of the terraces it lies open to the sky, as far as its end.
-          quayBox((b + farBank.quay) / 2, -9, -back / 2, farBank.quay - b, 3.015, back + 0.02, 0xb9a482)
-          // Pale and even from the air: gravel, up to the edge stones.
-          groundSheet(
-            (b + farBank.quay) / 2 - 0.7,
-            -5.974,
-            -(back - 2.8) / 2,
-            farBank.quay - b - 1.4,
-            back + 2,
+          quayBox(
+            (b + farBank.quay) / 2,
+            -9,
+            -(back + front) / 2,
+            farBank.quay - b,
+            3.015,
+            back - front,
+            0xb9a482,
+          )
+          // Pale and even from the air: gravel, up to the edge stones, which follow the round corner.
+          groundForm(
+            'low quay gravel',
+            () =>
+              roundEnd(farBank.quay - 1.4 - b, back - 2.9, farBank.round - 1.4).translate(
+                b,
+                -5.974,
+                -(back + 2.1) / 2,
+              ),
             bankTones,
           )
         }
@@ -631,25 +656,35 @@ export function landscape(
         const landing = s > 0 && k < 0
         // Meet the lamp at u27 and carry the coping to the far quay
         // without exposing an end face across the lower landing.
-        const projection = (a: number) => 1.3 + ((a - northApron.start) * 5.5) / 210
         if (northeast) {
-          const slope = Math.atan2(5.5, 210)
+          const slope = Math.atan(northEdge(1) - northEdge(0))
           group(
             northApron.start - along,
             0,
-            projection(northApron.start),
+            northEdge(northApron.start),
             (slope * 180) / Math.PI,
             () => {
               const run = farBank.quay - northApron.start
-              quayBox(run / 2, -9, -3.46, run, 3.015, 6.93, 0xb9a482)
-              quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
+              // The outer corner is round (plate of 24 May 1925 and D-117_0024).
+              const { round } = farBank
+              quayBox(run / 2, -9, -(6.925 + round) / 2, run, 3.015, 6.925 - round, 0xb9a482)
+              quayBox((run - round) / 2, -9, -round / 2, run - round, 3.015, round + 0.01, 0xb9a482)
+              quayBox((run - round) / 2, -6.25, 0, run - round, 0.37, 0.34, trim)
+              const bend = (r: number, low: number, high: number) => () =>
+                new T.CylinderGeometry(r, r, high - low, 24, 1, false, 0, Math.PI / 2).translate(
+                  run - round,
+                  (low + high) / 2,
+                  -round,
+                )
+              quayForm('round corner', bend(round, -9, -5.985), 0xb9a482)
+              quayForm('round corner trim', bend(round + 0.17, -6.25, -5.98), trim)
             },
           )
         }
         for (let i = -101; i <= 103; i += 5) {
           if (i < skip - 103 || (northeast && along + i > farBank.quay - 1)) continue
           if (northeast) {
-            box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
+            box(i, -6, northEdge(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
           } else {
             if (!landing || i - along < -138)
               box(i, -5.92, landing ? westEdge(i - along) + 0.8 : -s * 6, 0.37, 0.54, 0.4, dark)

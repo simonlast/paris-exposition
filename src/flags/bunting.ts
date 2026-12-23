@@ -23,6 +23,7 @@ export const designs = {
   denmark: { dyes: [0xad3c37, 0xe9e4d6, 0xad3c37], badge: 'cross' },
   turkey: { dyes: [0xad4238, 0xe9e4d6, 0xad4238], badge: 'crescent' },
   japan: { dyes: [0xe6e0d2, 0x9a3a33, 0xe6e0d2], badge: 'sun' },
+  austria: { dyes: [0xa53d35, 0xe4ddcc, 0xa53d35], cuts: [1 / 3, 2 / 3], across: true },
   soviet: { dyes: [0x8c2b24, 0xd2a544, 0x8c2b24], badge: 'sickle' },
   poiret: { dyes: [0xad4437, 0xe9e4d6, 0xad4437], cuts: [1 / 3, 2 / 3], across: true },
   // The banners of Britain: A45534 and A45525. The badges come from engravings of

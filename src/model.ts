@@ -309,7 +309,20 @@ export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // The low platform itself goes on beside the ledge as far as `quay`, a step
 // lower: A-145_0002 shows both from the end of the Austrian terrace, with the
 // two tracks, their trees and the shade of the step.
-export const farBank = { start: 108.3, quay: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
+// Its outer corner is round, `round` metres in radius.
+export const farBank = {
+  start: 108.3,
+  quay: 143,
+  round: 4,
+  back: 13.2,
+  street: 22.3,
+  end: 406,
+  ledge: -5.7,
+}
+// How far the edge of the low platform lies toward the river from z + .1x = -56. One straight line
+// from the lamp of the landing (1.3 m, with it) to the round end, on plan VI and in D-117_0024.
+export const northEdge = (a: number) =>
+  1.3 - ((a - northApron.start) * 2.4) / (farBank.quay - northApron.start)
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.

@@ -39,6 +39,7 @@ A design is shown only where a photograph shows it, or where a country is docume
 | Soviet Union | Red with gold at the head, on the staff of the tower | A45530, A73765X, both sight lines meet the staff | Drawing of the emblem |
 | Turkey | Red with white, on the wound mast of the pavilion | A45418 | Crescent and star |
 | Japanese house | The red sun on white, 7.2 by 4.8 m, on a mast 18.7 m high in bands of black and white | D-117_0024 shows it whole, A45712S its bands and the cloth over the roof | Length of the sheet. Raised after 24 May: the plan from the air has no mast |
+| Austria | Red, white and red, at the head of the striped mast by the river | D-117_0024, from the air | A bright middle stripe between darker cloth, 2.5 to 3 m long. The reds are inferred |
 | La Corne d’Or | Yellow and navy strips on the quay | A45418, A45566S, A45687 | The red badge on the yellow one is too small to read and is left out |
 | Poiret’s boat | Small red and white flag over two orange lanterns | A45420S, A47104S cross | Stripes |
 | Goldscheider | Two plain pale flags | A47970 | — |

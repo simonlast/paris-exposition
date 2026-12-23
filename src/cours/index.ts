@@ -59,7 +59,7 @@ import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
 import { espagne, espagneFlag } from '../outer/espagne.ts'
-import { autriche, autricheRoof } from '../outer/autriche.ts'
+import { autriche, autricheFlag, autricheRoof } from '../outer/autriche.ts'
 import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autricheShow.ts'
 import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
@@ -675,6 +675,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Postes hall', outerFrames.Postes())
   within(outerFrames.Espagne(), espagneFlag)
   within(outerFrames.Turquie(), turquieFlag)
+  within(outerFrames.Autriche(), autricheFlag)
   within(outerFrames.Club(), clubGarden)
   within(outerFrames.Morancé(), moranceGarden)
   within(outerFrames.Moser(), moserGarden)
