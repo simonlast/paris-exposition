@@ -3138,7 +3138,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-esplanade-day/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-esplanade-day/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 52 | 52 | 52 | 52 | 52 |
 
-**Next:** A tall arch with a half dome, west of the library, is missing.
+**Next:** The road is dark asphalt. In the photograph it is as pale as the white walls.
 
 ## A45488
 
