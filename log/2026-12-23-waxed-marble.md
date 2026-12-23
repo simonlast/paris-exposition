@@ -24,7 +24,12 @@ The arcade of A45557S is the test place for making one spot look truly real. Thi
 
 - The fine flecks, the dust and the roundness of the edges.
 
+- Reading the open sky for every polished face. A ray that turned inward went through the back wall, and dark pillars took a green skin from trees. It now stops at the wall and ceiling (`mirrorStreet`).
+- Sunlit fronts in the mirror at every hour. In the morning they stand in the gallery's own shadow, and their reflection washed out the back wall.
+
 ## Judged
+
+Second joined version (e752e37ac), a fresh blind judge: new in four of five views, old at the chair by a hair (patches in the gravel). Whole 2 against 2.5. Named next: growth on the roof edge and the blurred plinth, both mended since, then contact at the chairs' feet, the pierced beam lost in black, flat brick opposite, glass without reflection under the roof.
 
 First joined version (f9c2d2d90) by a blind judge: new in A45557S, at the pillar and looking out, old at the wall (the line above) and at the chair (dark patches in the gravel). The whole stayed at 2.5 for both. The growth on the roof edge and the flat light were named first.
 

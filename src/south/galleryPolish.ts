@@ -89,7 +89,7 @@ const body = /* glsl */ `
   }
   // A ray that turns inward meets the ceiling and the back wall, not the open sky.
   // Without this the pillars had a green skin, the trees seen through the wall.
-  else reflectedLight.indirectSpecular *= .15;
+  else reflectedLight.indirectSpecular = .3 * vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11)));
 }`
 
 // The scan of real stone, set when the pictures are in (streetMaterials.ts).
@@ -143,7 +143,8 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             c = max(vec3(.004), c * vec3(1.03, 1., .97) * smoothstep(-.2, .45, grey));
             // The panel named rouge in galleryAtlas.json.
             float low = step(vMapUv.x, .4436) * step(.2705, vMapUv.y) * step(vMapUv.y, .3297);
-            c = mix(c, mix(vec3(.105, .078, .066), mix(vec3(dot(c, vec3(.3, .59, .11))) * vec3(1.1, .98, .92), c, .4) * .7, .62), low);
+            vec3 base = mix(vec3(.052, .030, .024), vec3(.125, .088, .073), smoothstep(.07, .22, grey + .08 * fleck));
+            c = mix(c, mix(base, vec3(.235, .180, .152), smoothstep(.24, .44, grey + .14 * fleck)), low);
           }
           c *= 1. + .20 * fleck;`
                 : 'c *= 1. + .20 * fleck;'
