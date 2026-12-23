@@ -6,6 +6,7 @@ import { aim, inView, placedAt, type Placed, type View } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
 import type { Card } from './gl.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
+import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
@@ -527,6 +528,17 @@ const plainHooks = {
 const kind = (a: T.BufferAttribute | T.InterleavedBufferAttribute) =>
   a.array.constructor.name + a.itemSize + a.normalized + (a instanceof T.Float16BufferAttribute)
 
+type Listed = T.BufferAttribute | T.InterleavedBufferAttribute
+const oneOf = ({ array, normalized }: Listed) =>
+  normalized ? 2 ** (8 * array.BYTES_PER_ELEMENT - +/^Int/.test(array.constructor.name)) - 1 : 1
+// What a list means by a number, and what it writes for one.
+const readerOf = (a: Listed) =>
+  a instanceof T.Float16BufferAttribute ? T.DataUtils.fromHalfFloat : (v: number) => v / oneOf(a)
+const writerOf = (a: Listed) =>
+  a instanceof T.Float16BufferAttribute
+    ? T.DataUtils.toHalfFloat
+    : (v: number) => (a.normalized ? Math.round(v * oneOf(a)) : v)
+
 const e = new T.Matrix4(),
   ball = new T.Sphere(),
   round = new T.Box3(),
@@ -611,6 +623,9 @@ const error = 0.5
 // Cameras whose picture is not looked at as closely as the view itself, and how many times
 // larger an error may be there.
 export const softer = new WeakMap<T.Camera, number>()
+// Cameras of the sun whose map is drawn a part at a time. Each part is drawn until it has all
+// that it lacks, and then lets go of its shapes. See `partOf`.
+export const byParts = new WeakSet<T.Camera>()
 const corner = new T.Vector3()
 // Three reads one number at a time, which takes seconds for a large scene.
 function bounds(
@@ -697,6 +712,7 @@ const layoutOf = (g: T.BufferGeometry) =>
 const fitsShort = (shapes: T.BufferGeometry[]) =>
   shapes.every(({ attributes: { normal: a } }) => {
     if (!(a.array instanceof Float32Array) || a.itemSize !== 3) return false
+    if (isEmptied(a as T.BufferAttribute)) return fitsOne(a as T.BufferAttribute)
     for (let i = 0; i < a.array.length; i++) if (!(Math.abs(a.array[i]) < 1.0001)) return false
     return true
   })
@@ -803,6 +819,9 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
       alike.push([g, place])
       continue
     }
+    probe?.whole?.(g)
+    if (isEmptied(g.attributes.position as T.BufferAttribute))
+      throw Error('The numbers of a shape are needed that stayed behind: ' + g.name)
     const place: Place = {
       start: corners,
       count,
@@ -833,13 +852,20 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
     const size = type.BYTES_PER_ELEMENT < 4 && a.itemSize === 3 ? 4 : a.itemSize
     const data = new type(Math.max(1, vertices) * size)
     for (const [g, { base, vertices: n }] of known) {
-      const { array } = g.attributes[name]
-      if (size === a.itemSize) data.set(array.subarray(0, n * size), base * size)
+      const own = g.attributes[name] as T.BufferAttribute
+      const { array } = own
+      // A coarser version can hold its paint in bytes where the full one has fractions.
+      if (kind(own) !== kind(a)) {
+        const read = readerOf(own),
+          write = writerOf(a)
+        for (let i = 0; i < n * own.itemSize; i++)
+          data[(base + Math.floor(i / own.itemSize)) * size + (i % own.itemSize)] = write(read(array[i]))
+      } else if (size === a.itemSize) data.set(array.subarray(0, n * size), base * size)
       else
         for (let i = 0; i < n; i++)
           for (let k = 0; k < 3; k++) data[(base + i) * 4 + k] = array[i * 3 + k]
       // With a fourth number three.js reads a tone's opacity, and there it is full.
-      if (name === 'color' && size !== a.itemSize) {
+      if (name === 'color' && size !== own.itemSize) {
         const signed = new type([-1])[0] < 0
         const full = a.normalized ? 2 ** (8 * type.BYTES_PER_ELEMENT - +signed) - 1 : 1
         for (let i = 0; i < n; i++) data[(base + i) * 4 + 3] = full
@@ -1128,10 +1154,22 @@ export function joinParts(
   let chooser: Chooser | undefined
   // For the eye and what renderStatic draws, for the sun, and for any other camera.
   type Seen = ReturnType<Chooser['view']>
-  let views: { eye: Seen; sun: Seen; others: Map<T.Camera, { seen: Seen; used: number }> } | undefined
+  let views:
+    | {
+        eye: Seen
+        sun: Seen
+        parts: Map<T.Camera, Seen>
+        others: Map<T.Camera, { seen: Seen; used: number }>
+      }
+    | undefined
   // Which of them a camera has. What a mirror shows is kept while it stands still.
   function seenBy(camera: T.Camera, eye = camera, pass = 'colour') {
-    if (pass === 'shadow') return views!.sun
+    if (pass === 'shadow') {
+      if (!byParts.has(camera)) return views!.sun
+      const { parts } = views!
+      if (!parts.has(camera)) parts.set(camera, chooser!.view(0.25, true))
+      return parts.get(camera)!
+    }
     if (isEye(eye)) return views!.eye
     const { others } = views!
     let one = others.get(camera)
@@ -1275,6 +1313,7 @@ export function joinParts(
   const swaps = new Set<T.LOD>()
   // The groups in the scene. Those of a place that is still on its way are not.
   const shown = new Set<Group>()
+  const joint = new WeakSet<T.Object3D>()
   // Finishes by what they need to know, so that a later place has nothing to compile.
   const finishes = new Map<string, T.Material>()
   const finishOf = (key: string, make: () => T.Material) => {
@@ -1372,6 +1411,7 @@ export function joinParts(
   // Have a group choose and draw its pieces whenever three.js comes to its mesh.
   function hook(group: Group) {
     groups.push(group)
+    joint.add(group.mesh)
     const { mesh } = group
     const draw = (
       choice: Choice,
@@ -1465,8 +1505,8 @@ export function joinParts(
         2 / (sun.projectionMatrix.elements[5] * (gl.getParameter(gl.VIEWPORT) as Int32Array)[3])
       regard(group, 'shadow', sun, elsewhere.get(sun), texel, sun.layers.mask & ~1 ? sun : eye)
     }
-    mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
-      draw(group.shadow, used, group.seen?.shadow, views?.sun)
+    mesh.onAfterShadow = (_renderer, _object, _eye, sun, _geometry, used) => {
+      draw(group.shadow, used, group.seen?.shadow, views && seenBy(sun, sun, 'shadow'))
     }
   }
 
@@ -1907,6 +1947,7 @@ export function joinParts(
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
+      passing: !!texel && byParts.has(camera),
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2339,6 +2380,7 @@ export function joinParts(
         views ??= {
           eye: chooser.view(1, false, true),
           sun: chooser.view(1, true),
+          parts: new Map(),
           others: new Map(),
         }
       }
@@ -2418,6 +2460,18 @@ export function joinParts(
     told: () => views?.eye.told,
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
+    /**
+     * How the last part of a map in `byParts` is doing: whether the card has told what it
+     * lacks, whether all of that has come since, and whether it lacked nothing. Nothing where
+     * the card does not choose, as there every part is whole at once.
+     */
+    partOf(camera: T.Camera) {
+      const seen = views?.parts.get(camera)
+      if (!seen) return
+      const { told } = seen
+      const known = told.frame === told.chosen
+      return { known, whole: known && !told.missed && !told.rough && !told.short, came: !seen.lacks() }
+    },
     /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
     sunBehind: () => !!views && behindOf(views.sun.told),
     chooser: () => chooser,
@@ -2491,6 +2545,8 @@ export function joinParts(
         joined.done()
       }
     },
+    /** Whether this mesh stands for many joined ones. */
+    draws: (mesh: T.Object3D) => joint.has(mesh) || mesh === player,
     done() {
       if (chosen) ongoing.delete(chosen)
       chosen = undefined

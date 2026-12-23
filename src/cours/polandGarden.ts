@@ -1,6 +1,7 @@
 import { grow, thicket } from '../bedding.ts'
 import { globe, lawn } from '../gardens.ts'
-import { group } from '../kit.ts'
+import { group, groundSheet } from '../kit.ts'
+import { polishWalk } from './plan.ts'
 import { poland } from './poland.ts'
 
 // Low planting round the Polish pavilion, in the pavilion's own frame.
@@ -9,11 +10,7 @@ import { poland } from './poland.ts'
 // each side of the avenue front, behind the tubs of the pool garden.
 export const polandBeds = {
   boxes: [-3.41, 2.89],
-  bays: [
-    [-2.25, poland.court - 0.75],
-    [2.6, poland.court - 0.75],
-    [-3.7, poland.gate + 1.6],
-  ],
+  bays: polishWalk.tubs,
   balls: [
     [-6.1, -0.7],
     [6.1, -0.6],
@@ -22,6 +19,10 @@ export const polandBeds = {
 const reds = [0xb4442c, 0x9c2b22, 0xc4603a, 0xa83426, 0xb8705a]
 
 export function polandGarden() {
+  // Raked gravel, a hand's breadth higher than the street (A45678S).
+  const { inner, gravel, across } = polishWalk
+  const [near, far] = [poland.court - 0.1, across + 0.1]
+  groundSheet(0, gravel, (near + far) / 2, 2 * inner + 0.1, near - far, 0xcdc8c1)
   for (const x of polandBeds.boxes) {
     const z = poland.gate - 0.95
     // Heaped along the middle and flopping over the lip.
@@ -48,7 +49,7 @@ export function polandGarden() {
       })
   }
   for (const [x, z] of polandBeds.bays)
-    group(x, 0, z, 40 * x, () => {
+    group(x, polishWalk.gravel, z, 40 * x, () => {
       // A round head on short stems, shaggy where it was last left alone.
       const n = 15
       grow(

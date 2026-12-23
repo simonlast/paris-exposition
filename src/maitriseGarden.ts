@@ -1,3 +1,4 @@
+import { courtFloor } from './clichySites.ts'
 import { galerie, walk } from './galerie/layout.ts'
 import { bankHeight } from './ground/bank.ts'
 // World metres. The gallery terrace is independent of the pavilion's
@@ -132,11 +133,16 @@ export function maitriseGardenHeight(x: number, z: number) {
     z > south + run + tread + bowed(gardenEnds[0].right)
   )
     return 0
-  const rise = (d: number) => height * Math.max(0, Math.min(1, 1 + (d - tread / 2) / (count * tread)))
+  const rise = (d: number, low = 0) => low + (height - low) * Math.max(0, Math.min(1, 1 + (d - tread / 2) / (count * tread)))
   for (const e of gardenEnds)
     if (x >= e.left && x <= e.right && z - e.z - bowed(x) > -tread) return rise(e.z + bowed(x) - z)
   if (z < north || z > (x >= gardenEnds[0].right ? terrace.aisleEnd : south)) return 0
-  if (Math.abs(z - axis) <= half) return rise(x - head)
+  if (Math.abs(z - axis) <= half) {
+    // Its lowest tread is level with the avenue. A hair more keeps it from
+    // reading as open ground.
+    const y = rise(x - head, courtFloor)
+    return y > courtFloor + 0.01 ? Math.max(0.001, y) : 0
+  }
   return x >= terraceEdge(z) ? height : 0
 }
 // The gallery controls its own piers and windows. A visitor on either

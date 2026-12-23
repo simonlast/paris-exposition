@@ -32,4 +32,9 @@ declare module 'virtual:small-pictures' {
 declare module 'virtual:library' {
   const urls: string[]
   export default urls
+  // The files of finished shapes for a page that draws from those, without the numbers
+  // that only their pieces need.
+  export const shapes: { url: string; jobs: number[] }[]
+  // The large shadow map in squares (src/renderer/shadow.ts), from tools/makeShade.mjs.
+  export const shade: string[]
 }

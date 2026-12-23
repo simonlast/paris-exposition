@@ -1,0 +1,25 @@
+# The large shadow map gets its shapes a part at a time
+
+## Worked
+
+- **Why the room for shapes was always full.** The map of the sun over the whole fair and the city is drawn once and kept. It has dots of about 10 cm, so it asked for every step that is off by more than that, everywhere at once: 2,051 MB, of 1,024 there are. Steps off by over 20 cm still take 1,554 MB, over 1 m 737. So the map took all that was left, made the visitor's own view up to 1.2 times coarser, and never got finished: on the mini up to 6,700 pieces of it were too rough at rest.
+- **Now it is drawn in 64 parts,** nearest first ([shadow.ts](../src/renderer/shadow.ts), `step`). At first all of it is drawn at once from what is there. Then each part asks for the shapes that it lacks, and only when all have come is it drawn, in one go. While it asks, nothing is drawn, so the old shadow stays until the finer one takes its place. After that its shapes may go, as the picture is kept.
+- **The visitor goes first.** A part begins only while the view has all its pieces. What a part asks for takes the room that is left, and never makes the view coarser (`passing` in [chooser.ts](../src/marquetry/chooser.ts)).
+- **Farther than 200 m from the visitor** a shadow may be off by more, up to 2.5 times at 500 m. A part is drawn again once the visitor is so near that it should be 1.4 times finer.
+- Late statues and plants make every part be drawn again, one after the other, instead of the whole map in one frame.
+- A test follows all parts with a card that answers late: each is asked for before it is drawn, drawn once, and together they cover the map.
+- The hard case "a kept shadow in parts" does the same on the card: 16 parts of the valley's shadow map, each asked for with nothing drawn, then drawn once it lacks nothing. The picture is that of three.js but for 0.06 % of its dots.
+
+## Beds were gone from the air
+
+From high up, things smaller than a few dots are left out (`aerialDetail` in [detail.ts](../src/renderer/detail.ts)). Shapes of many triangles counted as smaller still, up to a hundred times, as they are dear. The comment there says that planting stays, but the finish of the beds had lost the name by which it was known. The old renderer has an extra, simple bed for the air that was large enough to stay. The new one has none, as its plants get simpler by themselves, so all flowers, ferns and climbers were gone from the map. Beds have their name again, and the number of triangles counts no more where shapes are drawn in pieces. The shadows of beds went at 120 to 180 m for the same old reason, and stay now. `tests/bedsInPieces.test.mjs` looks from 2 to 700 m.
+
+## A place on the card was looked for in every row
+
+The room itself is made as large at once as the shapes may need. It used to double while somebody walked, and the last time copied 512 MB.
+
+Each new piece went through all 16,384 rows of the store to find the one with the least room to spare. While walking that took more than a millisecond a frame on the mini, and longer when much came at once. Rows are now kept by the room they have ([room.ts](../src/marquetry/room.ts)): 200,000 pieces in a full store take 0.6 s instead of 21.9 s here, and fill it as well (98.1 % and 98.5 %). While something is far too rough, a frame may spend 4 ms on putting shapes in place and no longer 8.
+
+## The hedge at the Ville de Paris is the true one
+
+Beside release 35 the hedge and the bed behind it have smaller leaves, 10 m away. There the old renderer draws its `middle` plants: a part of the leaves, each enlarged to cover for the rest (`swell` in [bedding.ts](../src/bedding.ts)). The new one draws every leaf at its own size, as both do within a few steps of the plant. So it stays.

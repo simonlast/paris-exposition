@@ -18,6 +18,8 @@ export interface Switches {
   flat?: number
   // Make every draw anew instead of repeating those that were written down.
   anew?: boolean
+  // Hears of every shape whose numbers joining needs, as it has no pieces.
+  whole?: (g: import('three').BufferGeometry) => void
   // Bytes on the card for shapes in pieces.
   room?: number
   // How many corners a view may have at first.

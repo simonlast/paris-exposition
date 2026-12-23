@@ -4,11 +4,22 @@ import { pulseGLSL } from './haze.ts'
 
 // Height of the wall's face in metres. The arris of each stone is a little worn.
 const reliefGLSL = `
+// The grain of the limestone from close by: x is its grain, y its pits and shell holes.
+// Each size leaves before a pixel grows as wide as it.
+vec2 stoneGrain(vec2 st, float px) {
+  vec2 q=mod(st,53.);
+  vec4 keep=1.-smoothstep(.25,.8,px*vec4(66.,71.,190.,430.));
+  float mottle=noise2(q*23.), crumb=noise2(q*71.+5.);
+  float g=.42*(mottle-.5)*keep.x+.5*(crumb-.5)*keep.y;
+  if(keep.z>0.) g+=.42*(noise2(q*190.+9.)-.5)*keep.z+.36*(noise2(q*430.)-.5)*keep.w;
+  return vec2(g,smoothstep(.73,.93,crumb*.62+mottle*.38+.12*noise2(q*7.))*keep.y);
+}
 float relief(vec2 st, vec2 size, vec2 slit, float px) {
   float course=floor(st.y/size.y), slot=st.x/size.x+hash1(course*3.1+7.)*.9;
   vec2 off=abs(fract(vec2(slot,st.y/size.y)-.5*slit+.5)-.5)*size;
   float groove=(1.-smoothstep(.003,.012+px,min(off.x,off.y)))*min(1.,.012/px);
-  return .022*noise2(st*13.)+.05*noise2(st*2.3)-.009*groove;
+  vec2 speck=px<.012 ? stoneGrain(st,px) : vec2(0.);
+  return .022*noise2(st*13.)+.05*noise2(st*2.3)-.009*groove+.0032*speck.x-.0032*speck.y;
 }
 `
 
@@ -57,8 +68,12 @@ export function quayStone() {
           joint*=1.-dressed*(flat_ ? .6 : smoothstep(-6.5,-6.46,vWall.y));
           float coarse=noise2(st*vec2(.33,.41)+3.), mid=noise2(st*2.3), fine=noise2(st*13.);
           vec3 lime=vec3(.375,.335,.262)*(.80+.34*which)*(.72+.36*coarse+.18*mid+.10*fine);
-          lime=mix(lime,lime*vec3(1.12,.98,.80),smoothstep(.72,.95,hash2(vec2(course,floor(slot))+9.)));
+          lime=mix(lime,lime*vec3(1.07,.985,.88),smoothstep(.72,.95,hash2(vec2(course,floor(slot))+9.)));
           lime=mix(lime,vec3(.56,.535,.475)*(.93+.10*which)*(.80+.24*coarse+.12*mid+.08*fine),dressed);
+          if(px<.012) {
+            vec2 speck=stoneGrain(st,px);
+            lime*=(1.+.62*speck.x)*(1.-.42*speck.y);
+          }
           lime*=1.-mix(.42,.34,dressed)*joint;
           float gloss=0.;
           if(!flat_) {

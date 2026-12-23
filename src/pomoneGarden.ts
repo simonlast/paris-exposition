@@ -8,6 +8,7 @@ import {
   pomoneBorder,
   pomonePots,
   pomoneSeats,
+  pomoneCorner,
   pomoneReturn,
   soilDepth,
 } from './pomoneSeats.ts'
@@ -329,6 +330,11 @@ export function pomoneGarden(
     box(-1.278, 0.336, 1.062, 0.416, 0.014, 1.281, earth)
     box(-0.22, 0.337, 0, bed.length + 0.326, 0.012, bed.width - 0.11, earth)
   })
+  for (const { x, z, length, width } of [pomoneCorner.end, pomoneCorner.front, pomoneCorner.gap])
+    group(x, 0, z, 135, () => {
+      box(0, 0, 0, length, pomoneCorner.rim - 0.002, width, bedStone)
+      box(0, pomoneCorner.rim - 0.003, 0, length - (length < 1 && width > 1 ? 0.12 : 0), 0.012, width - (length < 1 && width > 1 ? 0.12 : 0), earth)
+    })
   const row = pomoneHedge
   group(row.x, 0, row.z, 135, () => {
     // The end stones fit under both long edges. Recess their top a

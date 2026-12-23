@@ -10,7 +10,7 @@ import { blocks, decks, gates } from './ironGateSites.ts'
 
 const iron = 0x71544a,
   dark = 0x4b3b39,
-  pale = 0xd8d2c4
+  pale = 0xd5d2cc
 const high = 4,
   lintel = 2.95
 // Open channel with its web at `x`, flanges reaching towards `s`.
@@ -119,7 +119,7 @@ function pennant() {
       // Blue at the point of the staff, then white and red, A47963.
       (x, y, z) => {
         const along = (x + y - 4.2) / 2.3
-        const dye = along > 0.67 ? 0x34436c : along > 0.34 ? 0xe6e1d5 : 0xa8382f
+        const dye = along > 0.67 ? 0x34436c : along > 0.34 ? 0xe3e1dc : 0xa8382f
         return shade(dye, 0.86 + 0.2 * cloud(x * 16 + z * 30, y * 14))
       },
       true,
@@ -141,7 +141,7 @@ function head() {
     curveSegments: 12,
   }).translate(0, 0, -0.06)
   g.deleteAttribute('uv')
-  return painted(g, 0xd9d3c5)
+  return painted(g, 0xd6d3cd)
 }
 export function ironGates() {
   for (const [w, e, n, s, h] of decks) box((w + e) / 2, 0, (n + s) / 2, e - w, h, s - n, 0xcfc7b7)

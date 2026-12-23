@@ -40,6 +40,16 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 
 When a plate shows a wall square on, take its real veins. `tools/sevres_marble.py` turns the wall upright with the camera of the view and stores the distance to the edge of every vein, 2 mm to a pixel, beside a plain picture of the veins for afar. The shader in `src/south/sevresMarble.ts` keeps the edge sharp from any distance and adds grit, rust and hair veins that no plate can show. The same tool sews a sheet that repeats, for walls no plate shows.
 
+**Marble that comes from a photograph.** Up close its pixels show. Don't sharpen the picture: move the threshold between its dark and pale parts by the flecks of the scan, as `mirrorStreet` in `src/south/galleryPolish.ts` does for the French gallery. Turn slabs over, never mirror them.
+
+## Worn edges
+
+No arris of 1925 was a razor. `softSlab` in `src/southKit.ts` is a slab with edges rounded by 8 mm: the normal turns over the rounding, so the edge catches a line of light. It has 44 triangles, so use it for what is seen from close by.
+
+## Brick
+
+`brickMaterial` in `src/renderer/brick.ts` draws brickwork brick by brick from its place in the world, with sunk joints and no repeating picture. Measure the course height and the tones on a plate first. Roubaix: 64.5 mm a course.
+
 ## What made it look real, largest effect first
 
 1. **The right object.** The pillars were too thick with the wrong cut, and the benches had their arches in the wrong place. No texture could have saved them. Measure on two photographs first.
@@ -70,3 +80,11 @@ Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the wh
 - Measure gilding against the sky or the stone beside it, not by eye. In the sun of A73764X the figures are .53 to .72 as bright as the sky, .44 in the hollows; red over blue is 1.2 to 1.4 against the sky, where today's gold is above 2. In the shade of A73765X they are .3 to .45, and still brown underneath and grey on top.
 - One even colour with much metal goes black against a bright sky, because it only mirrors what is behind you. Dust and film scatter light, and that keeps the form readable.
 - A gilt relief in stone (`courtGilt`) is stone washed with gold: .7 as bright as its stone in A47122S.
+
+## Slates and other fine courses
+
+A roof of slates laid one by one breaks into rings from afar. Give the shape a name that begins `coursed` and it melts into the mean of its paint where a course is finer than a pixel (`paintedCourses` in `src/kit.ts`). Give the narrow side of each piece the normal of its face.
+
+## A reflection worked out in a shader
+
+Add it after `#include <aomap_fragment>`. The traced light of a room or porch multiplies everything specular there, which dims and tints a mirror picture that is already complete (`streetSeen` in `src/south/galleryPolish.ts`).

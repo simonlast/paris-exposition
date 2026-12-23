@@ -12,9 +12,8 @@ export const sweden = {
   landing: 0.52,
   wall: 6.87,
   back: -2.1,
-  length: 19.9,
-  // Outer wall of the river wing, past the curved recess.
-  wing: 6.85,
+  // To the west wall. Its eave falls on z = -22.23 in A-144_0025 and D-117_0024 alike.
+  length: 21.78,
   pool: { left: -2.33, right: 2.19, near: 2.7, far: 15.06 },
   paving: { half: 4.62, far: 18.6 },
   mast: { x: 4.84, z: 10.5 },
@@ -31,17 +30,17 @@ export const lawns: [number, number, number, number][] = [
   [-10.5, 6.3, 21.2, 22.9],
 ]
 const white = 0xf2f1ec,
-  blue = 0xc6d1ea,
-  band = 0x8b8e92,
+  blue = 0xcbd4e5,
+  band = 0xa3a5a7,
   stone = 0xcfc8b9,
   iron = 0x2b2826,
   // The urn, near black. A45526.
   weathered = 0x262322
 
-// Sixteen shallow flutes meeting in sharp arrises.
+// Twelve broad, shallow flutes, counted from their widths in A45526 and A45691.
 function fluted(f: Form, x: number, z: number, section: number[][]) {
-  const flutes = 16,
-    cut = [0, 0.05, 0.062, 0.05]
+  const flutes = 12,
+    cut = [0, 0.02, 0.027, 0.02]
   const at = (i: number, [y, r]: number[]): XYZ => {
     const a = (i * 2 * Math.PI) / (flutes * 4)
     const q = r - cut[i % 4] * (r / 0.26)
@@ -92,9 +91,7 @@ function exedra(f: Form, s: number) {
   ring(r - 0.07, r + parapet + 0.06, crown - 0.08, crown)
   // Square ends stand above the eaves with a thin moulded top.
   for (const z of [bay.from + 0.45, bay.to - 0.45]) {
-    // The river wing carries its end out to its own wall.
-    const out = s < 0 && z < bay.to ? sweden.wing : half
-    const [x, w] = [(out + half - 1.5) / 2, out - half + 1.5]
+    const [x, w] = [half - 0.75, 1.5]
     f.use('plaster', white)
     f.box(s * x, sweden.wall, z, w, crown - 0.08 - sweden.wall, 0.9, 0.012)
     f.box(s * x, crown - 0.08, z, w + 0.12, 0.08, 1.02, 0.01)
@@ -251,9 +248,10 @@ function cauldron(f: Form, x: number, y: number, z: number) {
     )
   }
 }
-// Tall window with a round one over it, two to a side as in A73813X.
+// Tall window with a round one over it, two to a side as in A73813X. The plate shows the
+// river side; the avenue side repeats it.
 function roomWindows(f: Form, s: number) {
-  const face = s < 0 ? sweden.wing : sweden.half - 0.1
+  const face = sweden.half - 0.1
   f.use('stone', band)
   f.box(
     s * (face - 0.1),
@@ -263,7 +261,7 @@ function roomWindows(f: Form, s: number) {
     sweden.landing + 0.22,
     sweden.length + bay.to + 0.01,
   )
-  for (const z of [-10.2, -17])
+  for (const z of [-10.6, -19.6])
     f.at(s * (face + 0.004), 0, z, -s * 90, () => {
       f.use('glass', 0x20272a)
       f.box(0, 0.3, 0, 1, 3.3, 0.012)
@@ -288,42 +286,37 @@ function roomWindows(f: Form, s: number) {
 }
 // Low dark roof in ribbed sheets with two lights in it, all from the aerial.
 function roof(f: Form) {
-  const { half, wall, wing, length } = sweden
+  const { half, wall, length } = sweden
   const y = wall + 0.17
-  const eave = half + 0.68,
-    river = wing + 0.72
+  const eave = half + 0.68
   const deck = {
     from: 0.62,
     to: -length - 0.45,
     y,
     rise: 0.44,
     hip: 1.7,
-    edge: (s: number, z: number) => {
-      const out = s < 0 && z < bay.to ? river : eave
-      return z < bay.from && z > bay.to ? Math.min(out, cut(z)) : out
-    },
+    edge: (_: number, z: number) => (z < bay.from && z > bay.to ? Math.min(eave, cut(z)) : eave),
     turns: [...Array.from({ length: 17 }, (_, i) => bay.to + ((bay.from - bay.to) * i) / 16)],
   }
   ribbedRoof(f, deck)
   // Square light on the crossing of the two recesses.
   f.use('zinc', flashing)
-  f.box(0, y + 0.3, bite.z + 0.7, 3.1, 0.42, 2, 0.01)
+  f.box(0, y + 0.3, -4.55, 2.7, 0.42, 1.8, 0.01)
   f.use('metal', 0xd4d6d2)
-  f.box(0, y + 0.72, bite.z + 0.7, 2.96, 0.05, 1.86, 0.01)
+  f.box(0, y + 0.72, -4.55, 2.56, 0.05, 1.66, 0.01)
   f.use('plaster', 0xf0f1ee)
-  for (let i = 0; i < 5; i++) f.box((i - 2) * 0.58, y + 0.77, bite.z + 0.7, 0.55, 0.02, 1.76)
+  for (let i = 0; i < 5; i++) f.box((i - 2) * 0.5, y + 0.77, -4.55, 0.47, 0.02, 1.56)
   // Oblong light across the last room.
   f.use('zinc', flashing)
-  f.box(-1.3, y + 0.18, -17.2, 4.5, 0.36, 1.36, 0.01)
+  f.box(-0.4, y + 0.18, -19.6, 4.1, 0.36, 1.3, 0.01)
   f.use('plaster', 0xf0f1ee)
-  for (let i = 0; i < 7; i++) f.box(-1.3 + (i - 3) * 0.61, y + 0.54, -17.2, 0.58, 0.03, 1.16)
+  for (let i = 0; i < 7; i++) f.box(-0.4 + (i - 3) * 0.56, y + 0.54, -19.6, 0.53, 0.03, 1.1)
 }
 function portico(f: Form) {
   const { half, landing: g, wall, back, length } = sweden
   const pier = 0.69
   const [door, high] = [0.635, 3.88]
-  // Lower body behind the portico, split around the open hall. A wing steps
-  // out on the river side.
+  // Lower body behind the portico, split around the open hall.
   f.use('plaster', white)
   const deep = 4
   const { from, to } = bay
@@ -331,10 +324,11 @@ function portico(f: Form) {
   f.box(0, high, (from + to) / 2, 6.6, wall - high, from - to, 0)
   for (const s of [-1, 1]) f.box(s * 2.3, -g, (from + to) / 2, 2, high + g, from - to)
   f.box(0, -g, (back - deep + to) / 2, 2.7, high + g, back - deep - to)
-  // Exhibition rooms, stepped out towards the river.
-  const { wing } = sweden,
-    middle = (half - 0.1 - wing) / 2
-  f.box(middle, -g, (to - length) / 2, half - 0.1 + wing, wall + g, length + to, 0.02)
+  // Exhibition rooms, flush with the piers on both sides.
+  f.box(0, -g, (to - length) / 2, 2 * half - 0.2, wall + g + 0.2, length + to, 0.02)
+  // Plain moulding that closes the wall against the roof. A73813X.
+  f.box(0, wall - 0.1, (to - length) / 2 - 0.05, 2 * half - 0.04, 0.16, length + to - 0.1, 0.02)
+  f.box(0, wall + 0.05, (to - length) / 2 - 0.09, 2 * half + 0.1, 0.14, length + to - 0.02, 0.02)
   f.box(0, -g, (back + from) / 2 - 0.1, 2 * half - 0.3, 0.6, 0.4)
   // Blue recess with its doorway cut through.
   f.use('plaster', blue)
@@ -355,11 +349,13 @@ function portico(f: Form) {
   for (const s of [-1, 1]) {
     f.use('plaster', white)
     f.box(s * (half - pier / 2), 0.22, -0.35, pier, wall - 0.22, 0.7, 0.012)
-    f.box(s * (half - 0.1), 0.22, -1.65, 0.2, wall - 0.22, 1.9)
+    // Runs over the back edge of the pier, or the sun draws a line in the joint. A73813X
+    // shows one smooth flank.
+    f.box(s * (half - 0.098), 0.22, -1.307, 0.2, wall - 0.22, 2.586)
     f.box(s * (half - 0.05), 0.22, back - 0.55, 0.2, wall - 0.22, 0.9, 0.02)
     f.use('stone', band)
     f.box(s * (half - pier / 2), -g, -0.35, pier + 0.012, g + 0.22, 0.712)
-    f.box(s * (half - 0.1), -g, -1.65, 0.212, g + 0.22, 1.9)
+    f.box(s * (half - 0.098), -g, -1.307, 0.212, g + 0.22, 2.586)
   }
   for (const s of [-1, 1]) roomWindows(f, s)
   // Small window high in the plain west wall, seen from the air.
@@ -385,46 +381,36 @@ function portico(f: Form) {
       [0, 0.268],
       [2.4, 0.266],
       [5.2, 0.252],
-      [6.4, 0.242],
+      [6.56, 0.242],
     ])
-    f.lathe(
-      x,
-      z,
-      [
-        [6.38, 0.245],
-        [6.41, 0.27],
-        [6.45, 0.27],
-        [6.48, 0.245],
-        [6.5, 0.245],
-      ],
-      28,
-    )
-    f.box(x, 6.63, z, 0.86, 0.12, 0.62, 0.02)
-    for (const k of [-1, 1]) {
-      const c = x + k * 0.38
-      const roll: number[][] = []
-      for (let i = 0; i < 20; i++)
-        roll.push([
-          c + 0.135 * Math.cos((i * Math.PI) / 10),
-          6.615 + 0.135 * Math.sin((i * Math.PI) / 10),
-        ])
-      f.slab(roll, z - 0.33, 0.66, [], true)
-      // The scroll is a raised coil on both ends of the roll.
-      for (const end of [-1, 1]) {
-        const coil: XYZ[] = []
-        for (let i = 0; i <= 26; i++) {
-          const t = i / 26,
-            a = k * (t * 4.2 * Math.PI) + Math.PI / 2
-          coil.push([
-            c + (0.12 - 0.1 * t) * Math.cos(a),
-            6.615 + (0.12 - 0.1 * t) * Math.sin(a),
-            z + end * 0.33,
-          ])
-        }
-        f.tube(coil, 0.011, 4)
-      }
+    // The capital is one plain slab rolled under at both ends, with a thin raised rim.
+    const [reach, r, top] = [0.46, 0.172, 6.75]
+    const profile: [number, number][] = []
+    const c = reach - r
+    for (let i = 0; i <= 14; i++) {
+      const a = Math.PI / 2 - (i * Math.PI * 1.02) / 14
+      profile.push([c + r * Math.cos(a), top - r + r * Math.sin(a)])
     }
-    f.box(x, 6.5, z, 0.66, 0.1, 0.5, 0.02)
+    // The lip turns up again inside, beside the shaft.
+    profile.push([0.262, top - 0.325], [0.255, top - 0.29], [0.262, top - 0.235], [0.248, top - 0.2])
+    const whole = [...profile, ...profile.map(([u, y]): [number, number] => [-u, y]).reverse()]
+    f.slab(
+      whole.map(([u, y]) => [x + u, y]),
+      z - 0.32,
+      0.64,
+      [],
+      true,
+    )
+    for (const end of [-1, 1])
+      f.tube(
+        [...whole, whole[0]].map(([u, y]): XYZ => [
+          x + u * 0.985,
+          top - (top - y) * 0.985 - 0.003,
+          z + end * 0.32,
+        ]),
+        0.011,
+        5,
+      )
   }
   // Doorway in its white surround with both leaves shut, three panes to a leaf
   // (A45526). A45691 has it open on a dark hall that no photograph shows.
@@ -450,7 +436,7 @@ function portico(f: Form) {
   f.box(0, 0.06, leaf - 0.01, 2 * door - 0.06, high - 0.08, 0.012)
 }
 
-const bronze = 0xbfab99
+const bronze = 0x887d76
 // Winged youths stoop to kneeling girls. Relief in fired clay, four different groups, drawn
 // limb by limb over the scan of A45526: the numbers are its points, enlarged 4.4 times, with
 // the middle and the top of the ledge given for each. `lift` raises a limb off the wall by a
@@ -757,7 +743,7 @@ function dressing(f: Form) {
   ] as const)
     pair(f, x, 1.93, back, group)
   // The draped figure over the door raises a cup in one hand.
-  f.use('stone', 0xe8e2d3)
+  f.use('stone', 0xf0eeea)
   const robe = standing(
     [
       [-0.17, 0.77, 0.03],
@@ -785,56 +771,116 @@ function dressing(f: Form) {
   })
   f.box(0, 4.3, back + 0.08, 0.86, 0.06, 0.24, 0.01)
   f.box(0, 4.22, back + 0.08, 0.98, 0.08, 0.28, 0.01)
-  // Pale carved bowls between the columns and the piers.
+  // Pale bowls between the columns and the piers: a smooth egg on a low foot, thin vines that
+  // climb it in long curves, and flower heads that stand out from the rim. Outline and vines
+  // from A45691 at 2000 pixels. The back repeats the front.
   for (const s of [-1, 1]) {
     const x = s * 3.33,
       z = -0.3
-    f.use('stone', 0xeeebe5)
-    f.box(x, 0, z, 0.42, 0.06, 0.42, 0.01)
+    const clay = 0xddd6c8
+    f.use('stone', clay)
+    // The foot is open in the middle of each side.
+    for (let k = 0; k < 4; k++)
+      f.at(x, 0, z, 45 + k * 90, () => f.box(0, 0, 0.12, 0.2, 0.075, 0.13, 0.015))
+    const side: [number, number][] = [
+      [0.07, 0.2],
+      [0.1, 0.205],
+      [0.15, 0.25],
+      [0.26, 0.332],
+      [0.38, 0.388],
+      [0.5, 0.421],
+      [0.66, 0.442],
+      [0.86, 0.452],
+      [0.885, 0.462],
+      [0.9, 0.455],
+      [0.9, 0.425],
+      [0.66, 0.405],
+      [0.55, 0],
+    ]
+    f.lathe(x, z, side, 48)
     f.lathe(
       x,
       z,
       [
-        [0.06, 0.18],
-        [0.1, 0.17],
-        [0.15, 0.13],
-        [0.2, 0.2],
-        [0.34, 0.34],
-        [0.52, 0.42],
-        [0.68, 0.445],
-        [0.74, 0.47],
-        [0.79, 0.47],
-        [0.79, 0.41],
-        [0.55, 0.37],
-        [0.5, 0],
+        [0.07, 0],
+        [0.07, 0.2],
       ],
-      36,
+      24,
     )
-    const around = (a: number, y: number, out = 0.012): XYZ => {
-      const r = 0.2 + 0.245 * Math.sin(((y - 0.2) / 0.48) * (Math.PI / 2)) + out
+    const radius = (y: number) => {
+      const i = side.findIndex(([h]) => h >= y)
+      const [[y0, r0], [y1, r1]] = [side[i - 1], side[i]]
+      return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0)
+    }
+    const on = (a: number, y: number, out = 0.004): XYZ => {
+      const r = radius(Math.min(0.88, Math.max(0.09, y))) + out
       return [x + r * Math.sin(a), y, z + r * Math.cos(a)]
     }
-    for (let i = 0; i < 9; i++) {
-      const a = (i * 2 * Math.PI) / 9
-      const loop: XYZ[] = []
-      for (let k = 0; k <= 10; k++)
-        loop.push(around(a + (k / 10) * 0.7, 0.66 - 0.17 * Math.sin((k / 10) * Math.PI)))
-      f.tube(loop, (t) => 0.012 + 0.016 * Math.sin(t * Math.PI), 6)
-      const stem: XYZ[] = []
-      for (let k = 0; k <= 8; k++)
-        stem.push(around(a + 0.35 + 0.16 * Math.sin(k * 0.9), 0.24 + k * 0.034))
-      f.tube(stem, (t) => 0.024 - 0.014 * t, 6)
-      f.lathe(
-        ...([around(a, 0.66)[0], around(a, 0.66)[2]] as [number, number]),
+    const vine = (points: [number, number][], thick: number) => {
+      const path: XYZ[] = []
+      for (let i = 1; i < points.length; i++)
+        for (let k = i > 1 ? 1 : 0; k <= 5; k++) {
+          const t = k / 5
+          const [p, q, r, u] = [i - 2, i - 1, i, i + 1].map(
+            (j) => points[Math.max(0, Math.min(points.length - 1, j))],
+          )
+          const mix = (n: 0 | 1) =>
+            0.5 *
+            (2 * q[n] +
+              (r[n] - p[n]) * t +
+              (2 * p[n] - 5 * q[n] + 4 * r[n] - u[n]) * t * t +
+              (3 * q[n] - p[n] - 3 * r[n] + u[n]) * t ** 3)
+          path.push(on(mix(0), mix(1)))
+        }
+      f.tube(path, (t) => thick * (1 - 0.45 * t), 7)
+    }
+    const flower = (a: number, y: number, size: number) => {
+      const petals = 5,
+        spin = 6.28 * f.random()
+      for (let k = 0; k < petals; k++) {
+        const q = spin + (k * 2 * Math.PI) / petals
+        const reach = size * (0.85 + 0.3 * f.random())
+        f.tube(
+          [0.1, 0.6, 1].map((t) =>
+            on(
+              a + (reach * t * Math.cos(q)) / 0.45,
+              y + reach * t * Math.sin(q),
+              0.02 + 0.03 * t * (1.2 - t),
+            ),
+          ),
+          (t) => size * (0.2 + 0.32 * Math.sin(0.5 + 2.2 * t)),
+          7,
+        )
+      }
+      f.tube([on(a, y, 0.02), on(a, y, 0.062)], (t) => size * (0.4 - 0.2 * t), 8)
+    }
+    for (let k = 0; k < 5; k++) {
+      const a = (k * 2 * Math.PI) / 5 + s * 0.2 + 0.12 * (f.random() - 0.5)
+      f.use('stone', clay, f.vary(0.03))
+      vine(
         [
-          [0.62, 0],
-          [0.63, 0.03],
-          [0.67, 0.042],
-          [0.71, 0.03],
-          [0.72, 0],
+          [a + 0.16, 0.09],
+          [a + 0.11, 0.24],
+          [a - 0.1, 0.42],
+          [a - 0.24, 0.55],
+          [a - 0.08, 0.68],
+          [a + 0.27, 0.76],
         ],
-        8,
+        0.017,
       )
+      vine(
+        [
+          [a + 0.24, 0.62],
+          [a + 0.4, 0.57],
+          [a + 0.6, 0.6],
+          [a + 0.95, 0.5],
+        ],
+        0.012,
+      )
+      flower(a + 0.27, 0.79, 0.062)
+      flower(a - 0.24, 0.77, 0.048)
+      flower(a + 0.86, 0.8, 0.058)
+      flower(a + 0.98, 0.52, 0.045)
     }
     // Black funnel lamps on white posts against the side walls.
     const X = s * 4.36
@@ -1039,14 +1085,48 @@ function bench(f: Form, x: number, y: number, z: number, bearing: number) {
 function forecourt(f: Form) {
   const { landing, pool } = sweden
   const g = -landing
-  // Four worn risers from the landing down to the paving.
-  f.use('stone', stone)
-  f.box(0, -0.13, -1.05, 2 * (sweden.half - 0.7), 0.13, 2.3, 0.012)
+  // Four worn steps of long blocks from the landing down to the paving. In A45691 the treads
+  // are pale and rubbed, the risers a dull grey brown, and the edge has lost its crust in places.
+  const course = (y: number, h: number, w: number, back: number, front: number) => {
+    const [left, right, nose] = [-0.2 - w / 2, -0.2 + w / 2, 0.042]
+    const depth = front - back
+    for (let x = left; x < right - 0.01;) {
+      const long = right - x < 1.7 ? right - x : 0.85 + 0.75 * f.random()
+      f.use('stone', 0x9b9790, f.vary(0.12))
+      f.box(x + long / 2, y, front - 0.154, long - 0.004, h - nose, 0.3, 0.004)
+      // A tread, with a piece or two that broke and show fresh stone.
+      const cuts = [0, long]
+      if (f.random() < 0.55) {
+        const at = (0.15 + 0.6 * f.random()) * long
+        cuts.splice(1, 0, at, Math.min(long - 0.05, at + 0.09 + 0.2 * f.random()))
+      }
+      for (let k = 1; k < cuts.length; k++) {
+        const fresh = k === 2
+        const [u, v] = [
+          x + cuts[k - 1] + (k > 1 ? 0 : 0.002),
+          x + cuts[k] - (k < cuts.length - 1 ? 0 : 0.002),
+        ]
+        f.use('stone', 0xcbc8c1, f.vary(0.07))
+        f.box((u + v) / 2, y + h - nose, (back + front - 0.03) / 2, v - u, nose, depth - 0.03, 0)
+        f.use('stone', fresh ? 0xe2dfd9 : 0xd0cdc6, f.vary(0.05))
+        f.box((u + v) / 2, y + h - nose, front - 0.015, v - u, nose - 0.001, 0.03, 0.009)
+      }
+      x += long
+    }
+  }
   const steps = 3
   for (let i = 0; i <= steps; i++) {
-    const y = g + ((steps - i) * landing) / (steps + 1)
-    f.box(-0.2, y, 0.25 + i * 0.17, 9.05 + i * 0.36, landing / (steps + 1), 1.0 + i * 0.36, 0.014)
+    const [h, front] = [landing / (steps + 1), 0.75 + i * 0.35]
+    course(g + (steps - i) * h, h, 9.05 + i * 0.36, i ? front - 0.6 : -0.25, front)
   }
+  // Floor of the porch.
+  const [wide, rows, across] = [2 * (sweden.half - 0.7), 2, 9]
+  for (let i = 0; i < rows; i++)
+    for (let k = 0; k < across; k++) {
+      f.use('stone', 0xcbc8c1, f.vary(0.08))
+      const [p, q] = [wide / across, 1.95 / rows]
+      f.box(-wide / 2 + (k + 0.5) * p, -0.13, -2.2 + (i + 0.5) * q, p - 0.004, 0.13, q - 0.004, 0.003)
+    }
   // swedenGrounds.ts lays the slabs around the basin.
   const top = g + 0.1
   // Basin walls, seen above and through the water.
@@ -1325,11 +1405,6 @@ function forecourt(f: Form) {
     f.bar([0.15, 0.78, 0], [0.09, 12.58, 0], 0.011)
     f.bar([0.15, 0.78, 0.03], [0.09, 12.58, 0.03], 0.011)
     for (let i = 0; i < 4; i++) f.box(0.15, 0.7 + i * 0.035, 0, 0.045, 0.02, 0.09, 0.008)
-  })
-  // The block under Milles's triton (sculptureSites.ts), where A45526, A45691 and A46147S cross.
-  f.at(7.75, g, 1.83, -10, () => {
-    f.use('stone', 0xd3c9b6)
-    f.box(0, 0, 0, 0.6, 0.92, 0.44, 0.015)
   })
 }
 export function swedenPavilion(f: Form) {

@@ -19,7 +19,7 @@ import { slatHut } from './slatHut.ts'
 import { decorators } from './towerSites.ts'
 
 const { north, south, slabs, plinths, figures, fences } = decorators
-const plaster = 0xf6efe2,
+const plaster = 0xf3efea,
   gilt = 0xd2bb86
 
 // Measured in both plates at once, to about 5 cm.
@@ -56,7 +56,7 @@ const streaked = (x: number, y: number) =>
     0.55 * cloud(x * 9, y * 0.5) * cloud(x * 2.3 + 4, y * 0.9) + 0.1 * cloud(x * 31, y * 5),
   )
 const footing = (x: number, y: number, z: number) =>
-  mix(0xefe8db, 0xd6cdbf, 0.7 * cloud(x * 3 + z, y * 2.4) + 0.3 * cloud(x * 17, y * 15))
+  mix(0xece8e3, 0xd2cec7, 0.7 * cloud(x * 3 + z, y * 2.4) + 0.3 * cloud(x * 17, y * 15))
 
 // A slab with a long underside that slopes up to a thin edge.
 function hood(x: number, half: number, y: number, reach: number) {
@@ -135,11 +135,15 @@ function front({ base, shelf, ends, pier, dado }: Front = ours) {
           const x = a + (b - a) * u
           return [x, roof(x + (u ? -0.001 : 0.001)), 0.06 - 0.42 * v]
         },
-        0xfaf5ea,
+        0xf7f5f0,
       ),
     )
   }
   for (const x of [west + 0.01, east - 0.01]) add(slab(x, 0, -0.18, 0.02, 9.4, 0.36, plaster))
+  // On the porch side the wall steps out on a corbel, to close the end of the hall's eave.
+  if (pier)
+    for (let k = 0; k < 3; k++)
+      add(slab(west - 0.07 * (k + 1), 7.76 + 0.09 * k, -0.18, 0.14, 1.64 - 0.09 * k, 0.36 - 0.004 * k, streaked))
   // Back of the wall, open behind the door.
   for (const i of both) {
     const a = i < 0 ? west : east,
@@ -168,12 +172,12 @@ function front({ base, shelf, ends, pier, dado }: Front = ours) {
       add(slab(X, 0, -0.03, 2 * carving + 0.06, shelf - 0.05, 0.26, footing))
       add(slab(X, shelf - 0.05, -0.02, 2 * carving + 0.12, 0.05, 0.32, plaster))
     } else add(slab(X, 0, -0.08, 2 * carving, shelf, 0.106, dado))
-    add(slab(X, shelf, -0.08, 2 * carving, top - shelf, 0.1, 0xd9d0c0))
+    add(slab(X, shelf, -0.08, 2 * carving, top - shelf, 0.1, 0xd5d0ca))
     // Flat pilaster and small plate beside the door.
     const w = jamb - gap
     add(slab(door + i * (gap + w / 2), 0, 0.035, w, 5.43, 0.07, streaked))
     add(slab(door + i * (gap + w / 2), 0, 0.06, w + 0.02, base, 0.12, dado))
-    add(slab(door + i * 1.8, 1.72, 0.085, 0.4, 0.22, 0.03, 0xe5ddce))
+    add(slab(door + i * 1.8, 1.72, 0.085, 0.4, 0.22, 0.03, 0xe1ddd7))
     add(slab(door + i * gap, 0.2, -0.17, 0.03, head - 0.2, 0.34, shade(plaster, 0.92)))
   }
   add(slab(door, head, 0.035, 2 * gap, 5.43 - head, 0.07, streaked))
@@ -188,9 +192,9 @@ function front({ base, shelf, ends, pier, dado }: Front = ours) {
       12,
       6,
       (u, v): V3 => [door + 2.1 * (2 * u - 1), 0.05 + 0.15 * Math.min(1, v * 1.4), 1.05 - 1.1 * v],
-      (x, _y, z) => mix(0xe4dbcb, 0xbdb2a0, 0.8 * cloud(x * 3, z * 4)),
+      (x, _y, z) => mix(0xe0dbd4, 0xbdb2a0, 0.8 * cloud(x * 3, z * 4)),
     ),
-    slab(door, 0, 0, 2 * gap, 0.196, 0.5, 0xd8cebd),
+    slab(door, 0, 0, 2 * gap, 0.196, 0.5, 0xd3cfc7),
   )
   for (const i of both) add(slab(door + i * 2.09, 0, 0.06, 0.02, 0.195, 0.4, 0xc9beac))
   return fuse(...parts)
@@ -284,7 +288,7 @@ function leaf(w: number, tone: number, notice = false) {
     parts.push(
       painted(
         new T.BoxGeometry(0.21, 0.42, 0.003).rotateZ(-0.06).translate(w * 0.5, 1.93, 0.014),
-        0xeee7d6,
+        0xeae7e0,
       ),
     )
   // Brass pull on two brackets and iron hinges.
@@ -397,7 +401,7 @@ function trowelled({ base, ends }: Front = ours) {
     [0, door + jamb],
   ])
     sheetOf(a, b, 5.43, roof(a), roof(b), z)
-  paper('court-plaster', points, uv, index, { tone: 0xe0d4c2, mirror: true })
+  paper('court-plaster', points, uv, index, { tone: 0xdad5cd, mirror: true })
 }
 
 // Two rows of thin pale gilt letters, flat on the plaster.
@@ -412,7 +416,7 @@ function paving() {
   for (let z = 0.3; z < south - 0.3; z += 0.62)
     for (let x = -edge; x < edge;) {
       const w = Math.min(0.62 + 0.55 * roll(), edge - x + 0.01)
-      const tone = shade(mix(0xe6decf, 0xcdc4b5, roll() * roll()), 0.97 + 0.05 * roll())
+      const tone = shade(mix(0xe2ded8, 0xcdc4b5, roll() * roll()), 0.97 + 0.05 * roll())
       parts.push(
         slab(x + w / 2, 0, z + 0.3, w - 0.007, 0.05 + 0.002 * roll(), 0.613, (X, _y, Z) =>
           shade(tone, 0.9 + 0.14 * cloud(X * 3.1, Z * 2.7)),
@@ -474,14 +478,14 @@ function run(points: readonly (readonly [number, number])[]) {
 const plinth = () =>
   fuse(
     slab(0, 0, 0, 1, 1, 1, (x, y, z) =>
-      mix(0xf0eade, 0xcdc4b4, 0.75 * cloud(x * 4 + z * 3, y * 5) + (y < 0.1 ? 0.2 : 0)),
+      mix(0xedeae5, 0xcdc4b4, 0.75 * cloud(x * 4 + z * 3, y * 5) + (y < 0.1 ? 0.2 : 0)),
     ),
   )
 const marble = () =>
   fuse(
     ...[0, 1, 2, 3].map((k) =>
       slab(0, 0, (k - 1.5) / 4, 1, 1, 0.246, (x, _y, z) =>
-        mix(0xfbf8f1, 0xd3cdc3, 0.6 * cloud(x * 5 + k * 3, z * 9)),
+        mix(0xfbf8f1, 0xd0cdc9, 0.6 * cloud(x * 5 + k * 3, z * 9)),
       ),
     ),
   )
@@ -503,9 +507,9 @@ const column = () =>
         [0.42, 4.84],
       ],
       20,
-      0xd9d2c4,
+      0xd5d2cc,
     ),
-    slab(0, 4.84, 0, 0.95, 0.26, 0.95, 0xe3dccf),
+    slab(0, 4.84, 0, 0.95, 0.26, 0.95, 0xe0dcd7),
   )
 
 // A long bed with blunt ends whose edge swells between the clumps.
@@ -638,7 +642,7 @@ function doorway(kind: Front = ours, red = false) {
 // hidden but for a strip, so its place stays plain.
 export const firstFront = { rise: 1.107, middle: 51.65, panels: [door - panelAt, door + panelAt] }
 const cement = (x: number, y: number, z: number) =>
-  mix(0xd3cec3, 0xb3ada0, 0.6 * cloud(x * 2.2 + z, y * 1.7) + 0.3 * cloud(x * 15, y * 13) * cloud(x, 7))
+  mix(0xd0cec9, 0xb3ada0, 0.6 * cloud(x * 2.2 + z, y * 1.7) + 0.3 * cloud(x * 15, y * 13) * cloud(x, 7))
 const first: Front = {
   base: 1.62 / firstFront.rise,
   shelf: 1.88 / firstFront.rise,
@@ -669,7 +673,16 @@ export function classFront(signed: boolean) {
     { tone: 0xb5a28b },
   )
 }
+// The dark board with the same two lines that hangs from the inner beam of the gallery,
+// on the axis of Gréber's garden (A47960S). It reads toward the avenue.
+const hanging = () =>
+  fuse(
+    slab(0, 0, 0, 4.05, 0.64, 0.03, 0x4a4146),
+    painted(solid(classe(), 0, 0.006).scale(1.13, 1.13, 1).translate(-1.66, 0.0, 0.017), 0xd9cfae),
+    ...both.map((s) => slab(s * 1.6, 0.64, 0, 0.02, 0.25, 0.02, 0x4a4146)),
+  )
 export function decoratorsCourt(middle: number) {
+  group(43.37, 3.96, 449.3, 90, () => relief('decorators-board', hanging, 0, 0, 0, 1, 1, 1, 0xffffff))
   group(middle, 0, north, 0, () => {
     relief('decorators-front', () => front(), 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('decorators-title', () => title(), 0, 0, 0, 1, 1, 1, 0xffffff)

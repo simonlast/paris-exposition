@@ -24,6 +24,21 @@ export function checkTreeCapacity(scene, advanceTrees) {
       }
       return n
     }, 0)
+  // Bunches of leaves are listed one by one: 4096 for each tree, whose place is in the texture.
+  const bunches = ({ x, z }) =>
+    near
+      .filter((m) => m.visible && m.userData.trees && m.geometry.attributes.bunchAt.count >= m.count)
+      .flatMap((mesh) => {
+        const { data } = mesh.userData.trees.image
+        const form = mesh.name.split(' · ')[0]
+        return [...mesh.geometry.attributes.bunchAt.array.subarray(0, mesh.count)]
+          .filter((v) => {
+            matrix.fromArray(data, 24 * Math.floor(v / 4096))
+            p.setFromMatrixPosition(matrix)
+            return Math.abs(p.x - x) < 1e-3 && Math.abs(p.z - z) < 1e-3
+          })
+          .map((v) => form + ' ' + v)
+      })
   assert.equal(sites.length, 10)
   for (const site of sites)
     assert.ok(
@@ -37,13 +52,12 @@ export function checkTreeCapacity(scene, advanceTrees) {
       advanceTrees(0, new T.Vector3(site.x + d, 1.62, site.z), all)
       for (const mesh of near)
         assert.ok(mesh.count <= mesh.instanceMatrix.count * mesh.instanceMatrix.meshPerAttribute)
-      for (const part of ['wood', 'fine|star|fan|hand|chip|pair|plate']) {
-        const n = stands(
-          near.filter((m) => m.visible && RegExp(`(${part})$`).test(m.name)),
-          site,
-        )
-        assert.equal(n, 1, `${n} ${part} at ${d} m from ${site.x},${site.z}`)
-      }
+      const where = `at ${d} m from ${site.x},${site.z}`
+      const stems = near.filter((m) => m.visible && m.name.endsWith('wood'))
+      assert.equal(stands(stems, site), 1, 'a trunk ' + where)
+      const leaves = bunches(site)
+      assert.ok(leaves.length > 0, 'leaves ' + where)
+      assert.equal(new Set(leaves).size, leaves.length, 'leaves twice ' + where)
     }
   }
 }

@@ -1,6 +1,6 @@
 # Pomone · upper arc and right C
 
-Independent judgement at plate, walking, near and oblique distance. Compare the same surveyed window in [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../public/photos/full/A47153S.jpg). Both views informed the study. Neither establishes the crown depth or glass response.
+Independent judgement at plate, walking, near and oblique distance. Compare the same surveyed window in [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../research/photographs/full/A47153S.jpg). Both views informed the study. Neither establishes the crown depth or glass response.
 
 | Trial | Technical /4 | Visual /4 | Most visible effect |
 | --- | ---: | ---: | --- |

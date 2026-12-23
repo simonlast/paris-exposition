@@ -74,6 +74,11 @@ export type Look = {
   }
   /** One bit for each item, by the numbers given with its copies. */
   shown: Uint32Array<ArrayBuffer>
+  /**
+   * For a part of a kept picture that is drawn until it has all it lacks, and then lets go of
+   * its shapes. It takes what room is left, and never makes the others coarser.
+   */
+  passing?: boolean
 }
 
 /** A list on the card that grows, and only sends what changed. */
@@ -1028,7 +1033,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       seen: 0,
       chunks: 0,
       counts: new Uint32Array(most),
+      /** The choice that this tells of, and the last one. */
       frame: 0,
+      chosen: 0,
       // Whether there was too little room in any choice since this was last set to false.
       short: false,
       // For a view that is kept: steps that were missed and have come since this was 0.
@@ -1123,7 +1130,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const encoder = card.encoder()
         if (hide) before!.choose(encoder, to, to.slope, { solid: true })
         // What is kept may not be chosen again for long, so it tells everything at once.
-        const tells = kept || (!reading && frame - asked > (store.full() ? 0 : 20))
+        const tells = !to.passing && (kept || (!reading && frame - asked > (store.full() ? 0 : 20)))
+        // What it lacked before was for another part.
+        if (to.passing) {
+          missing.clear()
+          told.short = false
+        }
+        told.chosen = frame
         const near = kept ? store.strain : Math.min(spare, store.strain)
         if (tells) {
           const needs = lists.needs()
@@ -1162,6 +1175,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       again: (likely?: string[]) => (lists.again ??= card.repeats(likely, lists.shows)),
       /** What finds out which of its triangles show, if it was asked to. */
       shows: lists.shows,
+      /** How many steps that the last picture lacked have still not come. */
+      lacks: () => missing.size,
       /** Give back what it takes on the card. */
       end() {
         views.delete(mine)

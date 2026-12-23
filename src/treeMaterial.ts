@@ -66,15 +66,17 @@ float dapple(vec3 view, vec3 sun, float open, float wide){
 `
 const plantBegin = `
   vec3 transformed=bent(rounded(position,leaf.y));
-  // A crown set on a stem of its own has no roots: its foot closes inside the stem.
-  if(instanceMatrix[3].y>1.) transformed.xz*=smoothstep(.3,.75,position.y);
+  // A crown set on a stem of its own has no roots: its foot closes inside the stem, whose
+  // top is as wide as this bole (src/outer/oldTree.ts).
+  float raised=instanceMatrix[3].y>1.?instanceMatrix[3].y:0.;
+  if(raised>0.) transformed.xz*=smoothstep(.08,.26,position.y*length(instanceMatrix[1].xyz));
   vLeaf=leaf;
   // Its own place on the tree, and which tree.
   vBark=vec4(position+habit*vec3(37.,0.,23.),habit);
   mat3 place=mat3(instanceMatrix);
   vec3 stretch=vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
   // Metres above the ground.
-  vLeaf.y=position.y*sqrt(stretch.y);
+  vLeaf.y=position.y*sqrt(stretch.y)+raised;
   if(summerTime>0. && vLeaf.z>0.){
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
     float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;
@@ -135,14 +137,16 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         float spots=grainy<.03?lumps(vBark.xyz*vec3(21.,17.,21.)):.5;
         spots=mix(spots,.5,smoothstep(.012,.03,grainy));
         float lichen=smoothstep(.62,.72,.55*coat+.45*spots+.12*(barkTone-.3))*smoothstep(.4,1.6,vLeaf.y);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.285,.22)*(.6+barkTone),.6*lichen);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.285,.22)*(.6+barkTone),.45*lichen);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.86,1.08,.62),.7*smoothstep(.45,.75,coat)*(1.-smoothstep(1.,4.,vLeaf.y)));
         diffuseColor.rgb*=mix(vec3(.84,.86,.9),vec3(1.14,1.08,.98),fract(vBark.w*7.7));
         // Rain splashes soil up the foot, higher in the furrows, and moss
         // keeps to it. The bark darkens into the ground it stands in.
         float splash=1.-smoothstep(.02,.95,vLeaf.y+1.6*(barkTone-.35)+.12*sin(vMapUv.x*18.8+2.*sin(vMapUv.x*6.283)));
         diffuseColor.rgb*=mix(vec3(1.),vec3(.4,.385,.31),splash*splash);
-        diffuseColor.rgb=mix(vec3(.1,.088,.068)*(.6+1.1*barkTone),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));`,
+        diffuseColor.rgb=mix(vec3(.1,.088,.068)*(.6+1.1*barkTone),diffuseColor.rgb,smoothstep(.3,.9,vLeaf.w));
+        // Every plate shows the trunks near black beside the stone (A45403, A48000).
+        diffuseColor.rgb*=.55;`,
         )
         .replace(
           '#include <normal_fragment_maps>',
@@ -159,6 +163,10 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         // The traced light already knows the crown overhead, so only the crease is dimmed here.
         float open=mix(.45,1.,smoothstep(.05,.6,vLeaf.x));
         reflectedLight.indirectDiffuse*=open*mix(1.,.7,splash);
+        #ifdef BOUNCE
+          // As for the leaves: the shade of a photograph is filled up for its stone.
+          reflectedLight.indirectDiffuse*=mix(1.,.2,smoothstep(4.6,5.7,indirectScale.x));
+        #endif
         reflectedLight.indirectSpecular*=open*.6;`,
         )
   }

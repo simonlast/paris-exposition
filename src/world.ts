@@ -30,6 +30,9 @@ import * as T from 'three'
 import { again } from './arrive.ts'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
+import { poolPictures } from './renderer/around.ts'
+import { waterUniforms } from './renderer/water.ts'
+import { fairJets } from './renderer/jets.ts'
 import { riverSurface } from './renderer/river'
 import {
   riverInView,
@@ -50,7 +53,8 @@ import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
-import pieces from 'virtual:library'
+import pieces, { shapes as lean, shade as shadeFiles } from 'virtual:library'
+import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
 import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
@@ -90,7 +94,8 @@ export async function world(
   const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
   // Pieces are cut from whole shapes, so it needs them all.
   const core = new URLSearchParams(location.search).get('core')
-  const workshop = openWorkshop()
+  const leanly = !!core && !!lean.length && !probe?.full
+  const workshop = openWorkshop(undefined, leanly ? { files: lean } : {})
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   const opened =
     core && pieces.length
@@ -132,7 +137,7 @@ export async function world(
       loadForms(),
       loadCity(),
       loadReliefs(),
-      loadSculpture(opening, lightStatues),
+      loadSculpture(opening, lightStatues, undefined, leanly ? workshop.unpacked : undefined),
       again(loadCloth),
       loadFloor(),
     ])
@@ -211,8 +216,12 @@ export async function world(
   await iron.finish()
   probe?.end()
   const reflectWindows = windowMirrors(
+    scene,
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
+  const jets = fairJets()
+  scene.add(...jets.meshes)
+  const aroundPools = poolPictures(scene)
   drawAlike(scene)
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
@@ -225,14 +234,27 @@ export async function world(
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
-  const { update: updateShadow, draw: drawShadow, drawSite } = streetShadows(scene, sun)
+  const {
+    update: updateShadow,
+    draw: drawShadow,
+    drawSite,
+    renewSite,
+    stepSite,
+    site,
+  } = streetShadows(
+    scene,
+    sun,
+    core && shadeFiles.length
+      ? { sun: parisLight('walk').sun.clone().normalize(), tile: depthFiles(shadeFiles) }
+      : undefined,
+  )
   // The shadows that are drawn once, and those of them that are to be drawn again.
   const keptShadows = [
     () => detailSun.update(renderer, scene, sun, true),
     () => passageSun.update(renderer, scene, sun, true),
-    () => drawSite(renderer),
   ]
   const stale: (() => void)[] = []
+  let siteWaits = false
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
@@ -242,7 +264,9 @@ export async function world(
   probe?.end()
   probe?.begin('joining')
   const library = await opened
-  const find = probe?.find ?? (library && ((job: Job) => library.find(markOf(job))))
+  const find =
+    probe?.find ??
+    (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
   const joined = probe?.apart ? undefined : joinParts(renderer, scene, cutting, false, find)
@@ -318,10 +342,31 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
+  // What the windows in view show from behind the visitor's back.
+  let mirrored: ((box: T.Box3) => boolean) | undefined
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
+  // Whether a pool near the eye still waits for its picture.
+  let poolsLeft = true
+  // Whether the plants are set out for a pool just now, and not for the visitor.
+  let elsewhere = false
+  const stepPools = (light: string, still: boolean, seconds: number, hidden: (box: T.Box3) => boolean) =>
+    aroundPools.step({
+      renderer,
+      scene,
+      eye: camera,
+      frustum,
+      light,
+      still,
+      busy: arriving,
+      hidden,
+      plant(eye, all) {
+        elsewhere = true
+        advanceTrees(seconds, eye, all)
+      },
+    })
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''
@@ -393,6 +438,7 @@ export async function world(
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
+    jets.show(lens?.id)
     const relit = previousLight !== light
     if (relit) {
       // Restore walk lighting before a surface can appear in a mirror.
@@ -407,12 +453,27 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
+      air.uniforms.smoke.value = lighting.smoke
+      air.uniforms.mist.value = lighting.mist
       // Under haze a photograph's sky is printed to the tone of the plates, hardly
       // lighter than pale stone, whatever the exposure of the ground. On a clear day
       // its clouds are as white as the walls.
       const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
       const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
-      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * 2 ** -stops, hazy) : 1
+      // A sunny front may not stand before a leaden sky: judges marked that down
+      // (A46206S, A47066). Where a strong sun comes through the haze the sky is brighter,
+      // with some blue. Clear days need none.
+      const fair = lens
+        ? T.MathUtils.smoothstep(lighting.strength * lighting.sun.y, 1.6, 2.3) *
+          T.MathUtils.smoothstep(lighting.haze, 0.3, 0.5)
+        : 0
+      air.uniforms.fairness.value = fair
+      // A closed sky is darker still: 83 against our 91 in lightness on the plates that
+      // have one (critique/tones/35.json).
+      const closed = 1 - 0.27 * T.MathUtils.smoothstep(lighting.haze, 0.76, 0.92) * (1 - fair)
+      sky.held.value = lens
+        ? T.MathUtils.lerp(0.96, 1.07 * (1 + 0.35 * fair) * 2 ** -stops, hazy) * closed
+        : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -456,6 +517,7 @@ export async function world(
       tint.multiplyScalar(1 / (0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b))
       probe?.begin('sun shadow', gl)
       for (const draw of keptShadows) draw()
+      drawSite(renderer)
       stale.length = 0
       probe?.end()
     }
@@ -466,7 +528,17 @@ export async function world(
     // that no frame has to wait for all. A photograph holds still.
     stale.shift()?.()
     const settled = complete && !late.left() && !moved
-    if (settled) complete = false
+    if (settled) {
+      complete = false
+      aroundPools.renew()
+      // A mirror drawn before the trees were there would keep shining with open sky.
+      reflectWindows.renew()
+      unsharp = true
+      poolsLeft = true
+      renewSite()
+    }
+    // The large map gets its shapes a part at a time, once the view has its own.
+    siteWaits = stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
@@ -474,22 +546,41 @@ export async function world(
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
     const again = !!joined?.mirrorsLate()
-    if (again && !stale.length) stale.push(...keptShadows.slice(0, 2))
+    if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     if (!lens?.id) air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
+    // Now and then the water stirs. A comparison shows it at rest.
+    waterUniforms.breeze.value = seconds
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)
-    advanceTrees(
-      seconds,
-      camera.position,
+    const hidden = (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box)
+    // What stands round the nearest pools, for the water to mirror.
+    if (moved || relit || poolsLeft) {
+      probe?.begin('pools', gl)
+      water.material.uniforms.indirect.value = true
+      poolsLeft = stepPools(light, !!lens, seconds, hidden)
+      water.material.uniforms.indirect.value = false
+      probe?.end()
+    }
+    const mirrors = {
+      renderer,
+      scene,
+      eye: camera,
       frustum,
-      (box) => cover.hidden(box) || !!walls?.hidden(box),
-      !moved && !relit,
-    )
+      light,
+      still: !!lens,
+      anew: again,
+      opening: arriving,
+      hidden,
+    }
+    if (moved || relit || again) mirrored = reflectWindows.aim(mirrors)
+    const rests = !moved && !relit && !again && !elsewhere
+    elsewhere = false
+    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -507,20 +598,9 @@ export async function world(
     if (moved || relit || unsharp || again) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
-      const update = {
-        renderer,
-        scene,
-        eye: camera,
-        frustum,
-        light,
-        still: !!lens,
-        anew: again,
-        opening: arriving,
-        hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
-      }
-      unsharp = reflectWindows(update)
+      unsharp = reflectWindows(mirrors)
       for (const pane of Object.values(finishes.bent)) {
-        pane.prepare(update)
+        pane.prepare(mirrors)
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
@@ -623,7 +703,8 @@ export async function world(
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
     if (here !== last) stills = 0
     last = here
-    if (asked || stills++ >= 600 || (stills >= answers && !rough())) return
+    if (asked || stills++ >= (siteWaits ? 3000 : 600)) return
+    if (stills >= answers && !rough() && !siteWaits) return
     asked = true
     const again = () => {
       asked = false
@@ -635,5 +716,24 @@ export async function world(
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
   }
-  return Object.assign(drawn, { settled: () => refined, kept, expect })
+  /** Whether nothing in view and no shadow still waits for finer shapes. */
+  const resting = () => !siteWaits && !rough()
+  /** Makes the large shadow map whole and hands it over, a square after the other. */
+  async function shade(keep: (i: number, depths: Uint16Array) => Promise<unknown>) {
+    const turn = () => Promise.all([over?.idle(), new Promise((done) => setTimeout(done))])
+    const read = depthReader(renderer, site.squares()[0].size)
+    const kept = new Set<number>()
+    for (let more = true; more;) {
+      more = stepSite(renderer, scene, undefined, joined?.partOf, true)
+      // Each load waits in the memory of the browser until the card has taken it.
+      joined?.store()?.load(64e6)
+      await turn()
+      for (const [i, square] of site.squares().entries())
+        if (square.done && !kept.has(i)) {
+          kept.add(i)
+          await keep(i, await read(site.map, square))
+        }
+    }
+  }
+  return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shade })
 }

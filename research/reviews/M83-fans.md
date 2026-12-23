@@ -1,6 +1,6 @@
 # Pomone · west sill and bevel
 
-[Auguste Léon's first exposure](../../public/photos/full/A47152S.jpg) and [second exposure](../../public/photos/full/A47153S.jpg) on 5 October 1925 show light and dark strokes on the same face. The [period material references](M79-plaster.md) support decorated plaster with some gold accents. They leave the pigment, sheen and exact technique unresolved. The present drawing changes the colour of the painted surface only. The bead courses, terrace, metal and glass remain separate. Neither painted fan needs raised metal.
+[Auguste Léon's first exposure](../../public/photos/full/A47152S.jpg) and [second exposure](../../research/photographs/full/A47153S.jpg) on 5 October 1925 show light and dark strokes on the same face. The [period material references](M79-plaster.md) support decorated plaster with some gold accents. They leave the pigment, sheen and exact technique unresolved. The present drawing changes the colour of the painted surface only. The bead courses, terrace, metal and glass remain separate. Neither painted fan needs raised metal.
 
 ## Above the west case
 

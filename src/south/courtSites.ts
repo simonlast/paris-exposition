@@ -1,3 +1,4 @@
+import { gardenWalls } from './guevrekianPlan.ts'
 import type { Move, Solid } from './solid.ts'
 
 // The front and the planted court were each solved from photographs, which give
@@ -204,8 +205,10 @@ export const pergola: [number, number][] = [
   [-45.7, 528.1],
   [-48.1, 531],
 ]
-// La Douce France: four carved pillars in a row before a pool, and the garden
-// that answers it on the west.
+// A stand with a round hood by the way in from the south-west gate, read off
+// pc-esplanade-day to about a metre.
+export const archKiosk = { x: -66.85, z: 531.4, turn: 281 }
+// La Douce France: four carved pillars in a row before a pool.
 export const portico = {
   from: [47.9, 506.9] as [number, number],
   to: [57.2, 516.4] as [number, number],
@@ -218,11 +221,6 @@ export const portico = {
     [58, 516.6],
   ] as [number, number][],
 }
-export const westPool: [number, number][] = [
-  [-57, 520.2],
-  [-57, 510.9],
-  [-48, 510.9],
-]
 // The covered walk that carries each gallery round to the outer turrets. Plan II draws
 // its posts in pairs, one pair on each side of the road, one at each end of the bend and
 // one at the wall. They lie on two rings about one centre, here moved 1.7 m north with the
@@ -273,7 +271,8 @@ for (const [ref, s, set] of [
     ...(s < 0
       ? [
           ...pergola.map(([u, v]) => ({ x: u - x, z: v - z, r: 0.35 })),
-          { x: -53.5 - x, z: 514 - z, w: 8, d: 7.5 },
+          ...gardenWalls.map((g) => ({ ...g, x: g.x - axis - x, z: g.z - z })),
+          { x: archKiosk.x - 0.59 - x, z: archKiosk.z + 0.11 - z, w: 4.6, d: 1.2, turn: 1.38 },
         ]
       : [{ x: 53.4 - x, z: 510.6 - z, w: 9, d: 11.5, turn: Math.PI / 4 }]),
   ]

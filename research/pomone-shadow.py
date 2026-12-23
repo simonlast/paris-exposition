@@ -35,7 +35,7 @@ x += x0
 # Same 14-patch affine registration as research/pomone-salons.py.
 a = read("public/photos/full/A45587S.jpg")[y, x]
 b = map_coordinates(
-    read("public/photos/full/A45588S.jpg"),
+    read("research/photographs/full/A45588S.jpg"),
     [
         y - 4.7172 - 0.0026891 * x - 0.0001429 * y,
         x + 10.7916 + 0.0004684 * x + 0.0021078 * y,

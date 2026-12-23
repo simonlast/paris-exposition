@@ -57,6 +57,7 @@ const sets = {
   f: { px: 505, high: 1, on: 'sill', deep: 0.13, pole: [505, 1290] },
   g: { px: 235, on: 'low', deep: 0.22, pole: [240, 1690], arms: [[1662, 57, 74]], rough: 1 },
   h: { px: 485, on: 'low', deep: 0.2, pole: [493, 1570] },
+  y: { px: 415, deep: 0.1 },
   i: { px: 260, deep: 0.03 },
   j: { px: 240, on: 'floor', deep: 0.16, pole: [243, 1975], arms: [[1975, 54, 0]] },
   k: { px: 470, on: 'floor', deep: 0.17, pole: [468, 1985], arms: [[2006, 38, -20]] },
@@ -167,15 +168,34 @@ function stand(set, { move } = {}) {
 for (const [set, s] of Object.entries(sets)) if (s.pole && !s.bare) stand(set)
 
 // ---- Cards --------------------------------------------------------------------------
-function card(region, px0, py0, px1, py1, deep, high = 0) {
-  const l = lightAt((px0 + px1) / 2, high)
-  const c = [[px0, py0], [px0, py1], [px1, py1], [px1, py0]].map(([x, y], i) => hit(l, x, y, deep + (i % 3 ? 0 : 0.012))) // prettier-ignore
+// Round corners, and a head that bows up by `bow` of the height.
+function card(region, px0, py0, px1, py1, deep, high = 0, bow = 0) {
+  const l = lightAt((px0 + px1) / 2, high),
+    r = bow ? 0.5 : Math.min(9, (py1 - py0) * 0.14)
+  const edge = []
+  for (const [x, y, from] of [
+    [px0 + r, py0 + r, 2],
+    [px0 + r, py1 - r, 1],
+    [px1 - r, py1 - r, 0],
+    [px1 - r, py0 + r, 3],
+  ])
+    // prettier-ignore
+    for (let i = 0; i < 6; i++) {
+      const a = ((from + 1 - i / 5) * Math.PI) / 2
+      edge.push([x + r * Math.cos(a), y + r * Math.sin(a)])
+    }
+  if (bow)
+    for (let i = 1; i < 16; i++)
+      edge.push([mix(px1, px0, i / 16), py0 - bow * (py1 - py0) * Math.sin((i / 16) * Math.PI) ** 2])
   for (const back of [0, 1]) {
     const o = part('goods', back ? 'pole' : region, { fill: 0.3 })
-    const q = c.map((p, i) =>
-      o.v(p.x - l.n.x * back * 0.0015, p.y, p.z - l.n.z * back * 0.0015, i > 1 ? 1 : 0, i % 3 ? 1 : 0),
-    )
-    o.f(...(back ? q.reverse() : q))
+    const at = ([x, y]) => {
+      const q = hit(l, x, y, deep + 0.012 * (1 - (y - py0) / (py1 - py0)))
+      return o.v(q.x - l.n.x * back * 0.0015, q.y, q.z - l.n.z * back * 0.0015, (x - px0) / (px1 - px0), Math.max(0, (y - py0) / (py1 - py0))) // prettier-ignore
+    }
+    const c = at([(px0 + px1) / 2, (py0 + py1) / 2]),
+      q = edge.map(at)
+    q.forEach((p, i) => (back ? o.f(c, q[(i + 1) % q.length], p) : o.f(c, p, q[(i + 1) % q.length])))
     o.done()
   }
 }
@@ -183,7 +203,7 @@ card('card prix', 128, 1375, 316, 1434, 0.03, 1)
 card('card detail', 60, 1837, 171, 1899, 0.055)
 card('card retail', 300, 1829, 419, 1893, 0.055)
 card('card paris', 300, 2174, 421, 2226, 0.03)
-card('card modeles', 1727, 1331, 1907, 1434, 0.05, 1)
+card('card modeles', 1727, 1332, 1907, 1434, 0.05, 1, 0.12)
 card('card retail', 1646, 1827, 1765, 1893, 0.07)
 card('card detail', 1880, 1838, 1998, 1903, 0.07)
 card('card prix', 1726, 1832, 1903, 1908, 0.045)
@@ -231,6 +251,14 @@ chain()
   const r = lightAt(1820, 1),
     ring = Array.from({ length: 25 }, (_, i) => hit(r, 1818 + 13 * Math.cos((i * Math.PI) / 12), 1304 + 13 * Math.sin((i * Math.PI) / 12), 0.088)) // prettier-ignore
   tube(ring, 0.0032, 'dark', { finish: 'gloss', sides: 8 })
+}
+{
+  // The long purse hangs by its chain. The cord behind the post that joins its two
+  // tassels is hidden on the plate, so it runs the shortest way (inferred).
+  const l = lightAt(415),
+    at = (x, y) => hit(l, x, y, 0.1)
+  tube([at(403, 1470), at(401, 1540), at(398, 1616)], 0.0016, 'chain', { finish: 'gloss', sides: 5 })
+  tube([at(400, 1640), at(406, 1657), at(420, 1650), at(433, 1656)], 0.0022, 'chain', { finish: 'gloss', sides: 6 }) // prettier-ignore
 }
 {
   // A fan of cut steel leans behind the white gauntlets.
@@ -437,8 +465,20 @@ const curl = (cx, cy, r0, r1, a0, a1, n = 26) =>
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)]
   })
 const p = Math.PI
-strip([...curl(872, 1456, 6, 21, 0.4 * p, -1.0 * p, 22), [853, 1474], [872, 1500], [890, 1524], ...curl(873, 1564, 26, 6, -0.3 * p, 2.1 * p, 34)], 0.0125, 0.0085) // prettier-ignore
-strip([...curl(1172, 1452, 5, 20, 0.6 * p, -0.9 * p, 20), [1143, 1470], [1141, 1520], [1141, 1570], ...curl(1163, 1578, 22, 22, p, 0.12 * p, 12), [1185, 1562], [1185, 1544], [1168, 1544]], 0.0125, 0.0085) // prettier-ignore
+const bent = (list) =>
+  new CatmullRomCurve3(list.map(([x, y]) => V(x, y, 0)))
+    .getPoints(list.length * 4)
+    .map((q) => [q.x, q.y])
+strip(bent([[866, 1460], [874, 1467], [884, 1464], [888, 1452], [875, 1438], [860, 1441], [849, 1457], [852, 1478], [866, 1495], [882, 1515], [894, 1535], [898, 1560], [893, 1582], [880, 1597], [866, 1601], [852, 1591], [847, 1570], [852, 1553], [865, 1546], [877, 1554], [879, 1569], [869, 1577], [862, 1567], [864, 1558]]), 0.0145, 0.0078) // prettier-ignore
+strip(bent([[1168, 1451], [1161, 1459], [1168, 1467], [1179, 1463], [1185, 1451], [1178, 1440], [1165, 1437], [1148, 1444], [1138, 1462], [1135, 1490], [1135, 1530], [1135, 1570], [1140, 1587], [1155, 1599], [1170, 1598], [1184, 1587], [1188, 1570], [1187, 1545]]), 0.0145, 0.0078) // prettier-ignore
+strip(
+  [
+    [1187, 1546],
+    [1168, 1546],
+  ],
+  0.011,
+  0.0078,
+)
 // The handle: two flat levers that stand out from the post.
 {
   const a = flat(664, 1526, z0 + 0.02),
@@ -832,7 +872,7 @@ const sheet = (region, x0, x1, y0, y1, z, uv = [1, 1], tint = 1, finish = 'goods
     // prettier-ignore
     box(pose(0, Y(b), wall + z / 2), 2 * half, Y(a) - Y(b), z, 'panel', 'panel', 0.004, 'goods', tone, [0.6, 0.3])
   // Marbled paper in the middle, planks beside it.
-  sheet('marbled', X(690), X(1340), Y(1955), Y(1112), wall, [5, 6])
+  sheet('marbled', X(690), X(1340), Y(1955), Y(1112), wall, [5, 6], 1.3)
   sheet('boards', -half, X(690), Y(1955), Y(1112), wall, [3, 1], 1.0)
   sheet('boards', X(1340), half, Y(1955), Y(1112), wall, [3, 1], 1.0)
   for (let x = -half + 0.06; x < half; x += 0.09)
@@ -863,7 +903,7 @@ const sheet = (region, x0, x1, y0, y1, z, uv = [1, 1], tint = 1, finish = 'goods
     [0.6, 0.4],
   )
   // The eight-sided mirror hangs from one pale strap.
-  const o = part('lustre', 'mirror', { fill: 0.5, tint: 0.36 })
+  const o = part('lustre', 'mirror', { fill: 1, tint: 2.1 })
   const eight = [[880, 1200], [1134, 1200], [1212, 1270], [1212, 1782], [1134, 1862], [880, 1862], [812, 1782], [812, 1270]].map(([x, y]) => [X(x), Y(y)]) // prettier-ignore
   const c = o.v((X(812) + X(1212)) / 2, Y(1531), wall + 0.022, 0.5, 0.5)
   const ids = eight.map(([x, y]) => o.v(x, y, wall + 0.022, (x - X(812)) / (X(1212) - X(812)), (Y(1200) - y) / (Y(1200) - Y(1862)))) // prettier-ignore
@@ -893,6 +933,8 @@ const sheet = (region, x0, x1, y0, y1, z, uv = [1, 1], tint = 1, finish = 'goods
     flat(966, 966, -2.3).y,
     flat(966, 738, -2.3).y,
     -2.3,
+    [1, 1],
+    1.5,
   )
   box(
     pose(n.x, flat(966, 966, -2.3).y - 0.004, -2.312),
@@ -937,7 +979,7 @@ function chair(frame, k = 1) {
   const f = (x, y, z) => V(x, y, z).applyMatrix4(frame)
   for (const x of both)
     for (const z of both) {
-      const leg = [[0.018, 0.44], [0.022, 0.4], [0.017, 0.385], [0.024, 0.34], [0.022, 0.22], [0.013, 0.0], [0, 0]] // prettier-ignore
+      const leg = [[0.03, 0.44], [0.03, 0.39], [0.02, 0.38], [0.02, 0.37], [0.028, 0.355], [0.019, 0.34], [0.027, 0.28], [0.026, 0.2], [0.014, 0.0], [0, 0]] // prettier-ignore
       lathe(
         on(frame, x * 0.19, 0, z * 0.18),
         z > 0 ? leg : leg.map(([r, y]) => [r * 0.85, y]),
@@ -957,10 +999,12 @@ function chair(frame, k = 1) {
   const line = [[-0.195, 0.46], [-0.195, 0.66], ...arch, [0.195, 0.66], [0.195, 0.46]] // prettier-ignore
   tube(
     line.map(([x, y]) => f(x, y, -0.2 - (y - 0.46) * 0.12)),
-    0.0165,
+    0.019,
     'wood',
-    { finish: 'gloss', sides: 8 },
+    { finish: 'gloss', sides: 10, tint: 1.7 },
   )
+  // The laths end in a rail, so none hangs loose.
+  box(on(frame, 0, 0.51, -0.206), 0.39, 0.03, 0.02, 'wood', 'wood', 0.005, 'gloss', 1.7)
   const top = (x) => 0.87 + 0.2 * Math.sqrt(Math.max(0, 1 - (x / 0.195) ** 2))
   const lath = (a, b, w, over) => {
     const n = 16

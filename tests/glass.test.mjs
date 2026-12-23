@@ -82,7 +82,7 @@ test('Large windows are redrawn at once, small ones in turn, hidden ones never',
   eye.position.set(2, 1.7, 0)
   const frustum = look(eye, [3, 1.7, 10])
   const renderer = recorder()
-  const update = windowMirrors(sheets)
+  const update = windowMirrors(scene, sheets)
   const frame = (options) =>
     update({ renderer, scene, eye, frustum, light: 'walk', still: false, ...options })
   const more = frame({})
@@ -103,7 +103,7 @@ test('An eye that only turns keeps what a window shows, until it rests', () => {
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   eye.position.set(1, 1.7, -3)
   const renderer = recorder()
-  const update = windowMirrors(sheets)
+  const update = windowMirrors(scene, sheets)
   const frame = (x, options) => {
     renderer.drawn.length = 0
     const frustum = look(eye, [x, 1.7, 4])
@@ -128,7 +128,7 @@ test('A window at the edge of the screen is not drawn in every frame of a turn',
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   eye.position.set(0, 1.7, -3)
   const renderer = recorder()
-  const update = windowMirrors(sheets)
+  const update = windowMirrors(scene, sheets)
   let drawn = 0
   for (let i = 0; i < 60; i++) {
     renderer.drawn.length = 0
@@ -147,7 +147,7 @@ test('Small windows far away are left alone while what they show stays put', () 
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   eye.position.set(0, 1.7, 0)
   const renderer = recorder()
-  const update = windowMirrors(sheets)
+  const update = windowMirrors(scene, sheets)
   const frames = (n, at) => {
     renderer.drawn.length = 0
     let more
@@ -188,7 +188,7 @@ test('Small windows wait while the scene opens', () => {
   eye.position.set(2, 1.7, 0)
   const frustum = look(eye, [3, 1.7, 10])
   const renderer = recorder()
-  const update = windowMirrors(sheets)
+  const update = windowMirrors(scene, sheets)
   const frame = (opening) =>
     update({ renderer, scene, eye, frustum, light: 'walk', still: false, opening })
   assert.ok(frame(true))
@@ -207,4 +207,62 @@ test('Bent glass is refused, because a flat mirror would show it wrong', () => {
   mesh.setMatrixAt(0, new T.Matrix4())
   scene.add(mesh)
   assert.throws(() => shopWindows(scene, glass, new T.Texture(), new T.Color()), /Bent glass/)
+})
+
+test('Windows too far away to mirror anything are drawn together, and each window once', () => {
+  // Each has a plane of its own, so each had a draw of its own.
+  const rows = Array.from({ length: 40 }, (_, i) => [3 * i, 2, 5 * i, 1 + (i % 3), 2, Math.PI])
+  const { scene, sheets } = street(...rows)
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  const renderer = recorder()
+  const update = windowMirrors(scene, sheets)
+  const matrix = new T.Matrix4()
+  const frame = (z, x, options) => {
+    eye.position.set(20, 30, z)
+    const frustum = look(eye, [x, 0, 60])
+    update({ renderer, scene, eye, frustum, light: 'walk', still: false, ...options })
+    const drawn = scene.children.filter((m) => m.visible && m.material.visible && m.count)
+    const places = drawn.flatMap((mesh) =>
+      Array.from({ length: mesh.count }, (_, i) => {
+        mesh.getMatrixAt(i, matrix)
+        return matrix.elements[12]
+      }),
+    )
+    return { draws: drawn.length, places: places.sort((a, b) => a - b), renders: renderer.drawn.length }
+  }
+  const away = frame(-1500, 60)
+  assert.equal(away.draws, 1)
+  assert.deepEqual(
+    away.places,
+    rows.map(([x]) => x),
+  )
+  const [far] = scene.children.filter((m) => m.visible && m.material.visible)
+  const { version } = far.instanceMatrix
+  assert.equal(far.material.uniforms.shown.value, 0)
+  assert.deepEqual(frame(-1500, -40).places, away.places, 'a turn changes nothing')
+  assert.equal(far.instanceMatrix.version, version)
+  // Half way, some mirror and the others do not. Out here all are in view.
+  const between = frame(-300, 60)
+  assert.ok(between.draws > 1 && between.draws < 40)
+  assert.equal(new Set(between.places).size, between.places.length)
+  renderer.drawn.length = 0
+  assert.equal(frame(-1500, 60, { still: true }).renders, 40, 'a still picture mirrors in all')
+})
+
+test('A window asks for what stands behind the visitor, and not for the rest', () => {
+  const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI])
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(0, 1.7, 0)
+  const frustum = look(eye, [0, 1.7, 10])
+  const shows = windowMirrors(scene, sheets).aim({
+    renderer: recorder(),
+    scene,
+    eye,
+    frustum,
+    light: 'walk',
+  })
+  const box = (x, z) => new T.Box3().setFromCenterAndSize(new T.Vector3(x, 2, z), new T.Vector3(2, 4, 2))
+  assert.ok(shows(box(0, -20)))
+  assert.ok(!shows(box(40, -5)))
+  assert.ok(!shows(box(0, 20)))
 })

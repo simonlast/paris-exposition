@@ -548,7 +548,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 | Trees and spire behind | fail | fail | Thin separate trees where a dark mass stands |
 | Paving | fail | fail | A stone block in the corner, one even tone |
 
-**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours splits into brown strips.
+**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours is greyer now, but its shade is still too dark.
 
 ## A45534
 
@@ -894,7 +894,7 @@ layout 2 · shape 2.5 · art 2.5 · materials 3.5 · planting 2 · light 2.5 · 
 | 06 benches, beds and vases | fail | fail | second bench missing, grey paving |
 | 07 bare render | fail | fail | blurred tint without relief |
 
-**Next:** The porch is a flat brown blank with stepped shadows.
+**Next:** The ground is blue-grey paving, instead of pale gravel.
 
 ## A45444S
 
@@ -1081,7 +1081,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3.5 · light 3 · be
 | 04 blue rails | fail | fail | no grass, black blotches |
 | 05 balcony | fail | fail | sticks and squares |
 
-**Next:** The creeper on the balcony is a hedge of straight sticks.
+**Next:** The hall lacks a plaque of calligraphy and one panel of tiles.
 
 ## A47117S
 
@@ -1141,7 +1141,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 04 belt, window and canopy | fail | fail | zigzag folds |
 | 05 poplar before the wing | fail | fail | short dense tree |
 
-**Next:** That bench crosses the lower part of the jar in this view.
+**Next:** Two tall, airy trees should screen the wing at the right. Ours is one short, dense tree.
 
 ## A48006S
 
@@ -1516,7 +1516,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 03 bay trees and hedge | fail | fail | balls of confetti |
 | 04 tower and gallery | fail | fail | dark stepped screens |
 
-**Next:** The leaded windows are loose wires over black. The photograph has whole pictures in closed cells.
+**Next:** The leaded glass reflects a pale sky in the photograph. Ours is darker.
 
 ## A46139S
 
@@ -1578,7 +1578,7 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 | 03 bracket | fail | fail | overhanging bars |
 | 04 mat and step | fail | fail | basketweave for cord |
 
-**Next:** The door is a flat picture without relief, with marks of the old photograph on it.
+**Next:** The bronze is less mottled than in the photograph.
 
 ## A47920
 

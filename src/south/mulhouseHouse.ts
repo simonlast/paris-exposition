@@ -11,14 +11,14 @@ import { tiledFace, type Edge } from './roofTiles.ts'
 
 const cz = 351.82,
   slate = 0x55626a,
-  white = 0xf0eee4,
+  white = 0xefeee9,
   timber = 0x93a0a7,
-  plaster = 0xeee9da
+  plaster = 0xebe9e2
 // Straw-yellow tiles with grey-white ones among them. A45578S and A45549S.
 const field = [
-  0xdad2b0, 0xd6ceaa, 0xded5b5, 0xd0caac, 0xd9d5c2, 0xcecec6, 0xdccdb6, 0xd3d2be, 0xd1d1d0, 0xdad0a6,
+  0xdad2b0, 0xd6ceaa, 0xded5b5, 0xd0caac, 0xd7d5cc, 0xcecec6, 0xdccdb6, 0xd2d1c9, 0xd1d1d0, 0xdad0a6,
 ]
-const pale = [0xdedccd, 0xcfd1ca, 0xe3e0d0, 0xc3c8c5, 0xdcd4b4]
+const pale = [0xdddcd5, 0xcfd1ca, 0xe1e0d9, 0xc3c8c5, 0xdcd4b4]
 const slates = [0x5d6a71, 0x67747a, 0x525f66, 0x74818a]
 
 function profile(points: [number, number][]) {
@@ -327,7 +327,7 @@ function roof() {
     const g = new T.CylinderGeometry(w * 0.48, w * 0.55, l + 0.02, 6, 1, true)
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()))
     g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)
-    faces.push(painted(g, 0xf1efe6))
+    faces.push(painted(g, 0xf0efeb))
   }
   return faces
 }
@@ -523,7 +523,7 @@ function drape(x: number, jamb: number, to: number, wide: number, out: number) {
     },
     (_x, _y, z) =>
       c
-        .setHex(0xdad9ce)
+        .setHex(0xd9d9d4)
         .multiplyScalar(0.86 + 0.14 * Math.sin((Math.abs(z - jamb) / wide) * 34))
         .getHex(),
     out * to > 0,
@@ -552,7 +552,7 @@ function walls(glazed = false) {
       const inWing = Math.abs(x - wx) < 2.3
       const z = inWing ? front : back
       if (inWing && Math.abs(x - wx) < 0.85) continue
-      parts.push(slab(x, 0.1, z + s * 0.02, 0.13, 1.35, 0.09, 0xfaf4e6))
+      parts.push(slab(x, 0.1, z + s * 0.02, 0.13, 1.35, 0.09, 0xf7f4ee))
       const under = inWing ? 2.86 : x < wx ? westEave - 0.14 : 2.72
       parts.push(
         slab(
@@ -566,14 +566,14 @@ function walls(glazed = false) {
         ),
       )
     }
-    parts.push(slab(wx, 0.08, front + s * 0.005, 4.5, 1.4, 0.03, 0xcfccc0))
+    parts.push(slab(wx, 0.08, front + s * 0.005, 4.5, 1.4, 0.03, 0xcdccc7))
     parts.push(
-      slab((ends.wall - 19.05) / 2, 0.08, back + s * 0.005, -19.05 - ends.wall, 1.4, 0.03, 0xcfccc0),
+      slab((ends.wall - 19.05) / 2, 0.08, back + s * 0.005, -19.05 - ends.wall, 1.4, 0.03, 0xcdccc7),
     )
     parts.push(
-      slab((ends.wall - 19) / 2, 1.45, back + s * 0.03, -19 - ends.wall + 0.05, 0.07, 0.09, 0xd8d6cb),
+      slab((ends.wall - 19) / 2, 1.45, back + s * 0.03, -19 - ends.wall + 0.05, 0.07, 0.09, 0xd7d6d1),
     )
-    parts.push(slab(wx, 1.45, front + s * 0.02, 4.62, 0.07, 0.07, 0xd8d6cb))
+    parts.push(slab(wx, 1.45, front + s * 0.02, 4.62, 0.07, 0.07, 0xd7d6d1))
     // Door with stepped jambs under the curved tile eyebrow.
     parts.push(slab(wx, 0, front + s * 0.05, 1.5, 2.5, 0.16, timber))
     for (const q of [-1, 1]) {
@@ -612,11 +612,11 @@ function walls(glazed = false) {
                 0.05 + 0.05 * k,
                 0.2,
                 0.045,
-                0xd9d8cc,
+                0xd8d8d2,
               ),
             )
       }
-      parts.push(slab(x, 0.8, back + s * 0.07, w + 0.1, 0.07, 0.18, 0xd8d6cb))
+      parts.push(slab(x, 0.8, back + s * 0.07, w + 0.1, 0.07, 0.18, 0xd7d6d1))
     }
   }
   // The wing's returns: a broad window against the main body, then a slatted
@@ -632,10 +632,10 @@ function walls(glazed = false) {
         paint: number,
         to = parts,
       ) => to.push(slab(wx + q * (2.3 + out / 2), y, cz + s * z, out, h, w, paint))
-      for (let v = 5.97; v < 6.65; v += 0.2) face(v, 0.1, 0.1, 1.98, 0.05, 0xfaf4e6)
-      face(6.31, 2.08, 0.72, 0.07, 0.07, 0xd8d6cb)
-      face(4.74, 0.1, 2.28, 0.74, 0.04, 0xfaf4e6)
-      face(4.74, 0.84, 2.32, 0.07, 0.15, 0xd8d6cb)
+      for (let v = 5.97; v < 6.65; v += 0.2) face(v, 0.1, 0.1, 1.98, 0.05, 0xf7f4ee)
+      face(6.31, 2.08, 0.72, 0.07, 0.07, 0xd7d6d1)
+      face(4.74, 0.1, 2.28, 0.74, 0.04, 0xf7f4ee)
+      face(4.74, 0.84, 2.32, 0.07, 0.15, 0xd7d6d1)
       face(4.74, 0.91, 2.24, 1.82, 0.06, 0xcfd0c8)
       for (const [z, w] of [
         [5.42, 0.68],
@@ -659,7 +659,7 @@ function walls(glazed = false) {
     }
   // West end wall.
   for (let z = cz - 3.3; z < cz + 3.4; z += 0.24)
-    parts.push(slab(ends.wall - 0.01, 0.1, z, 0.09, 1.35, 0.13, 0xfaf4e6))
+    parts.push(slab(ends.wall - 0.01, 0.1, z, 0.09, 1.35, 0.13, 0xf7f4ee))
   if (!glazed) return fuse(...parts)
   const g = fuse(...panes)
   g.name = 'glazed window of the Mulhouse house'
@@ -735,7 +735,7 @@ export function house() {
           [0.02, 0.4],
         ],
         10,
-        0xdad9cf,
+        0xd9d9d4,
       ),
     -19.58,
     9.66,

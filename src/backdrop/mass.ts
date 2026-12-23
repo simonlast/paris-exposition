@@ -223,6 +223,7 @@ export class Mass {
         [r * 0.86, y + h - r * 1.5],
         [r * 1.35, y + h - r * 0.6],
         [r * 1.4, y + h],
+        [0, y + h],
       ],
       sides,
       color,
@@ -403,7 +404,7 @@ const paint = `
   }
   diffuseColor=vec4(tint,1.);
 `
-export function massMaterial(name = 'monument', perMetre = 0.00062, tall = false) {
+export function massMaterial(name = 'monument', perMetre = 0.0004, tall = false) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.9 })
   mat.name = name
   mat.customProgramCacheKey = () => 'monument'
