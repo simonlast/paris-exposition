@@ -97,7 +97,7 @@ export function pavilions(
   probe?.mark?.('architecture')
   britishLantern(scene)
   britishLamp(scene)
-  const breeze = britishBanners(scene, finishes.banner)
+  britishBanners(scene, finishes.banner)
   britishSide(scene)
   britishCrown(scene)
   probe?.mark?.('Britain')
@@ -111,14 +111,13 @@ export function pavilions(
   placeSigns()
   strayFlags()
   probe?.mark?.('furniture')
-  const advanceGrove = landscape(scene, leaves, finishes.bank)
+  const advanceGrove = landscape(scene, leaves, finishes.bank, finishes.border)
   function advanceTrees(
     seconds: number,
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
   ) {
-    breeze(seconds)
     wave(seconds, eye)
     advanceGrove(seconds, eye, frustum, hidden)
   }

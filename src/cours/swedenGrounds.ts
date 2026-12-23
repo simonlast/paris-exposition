@@ -21,7 +21,8 @@ function swedenChairs() {
 
 // Lawns and paving round the basin, in the frame of the pavilion. A45691: the
 // grass was let grow a hand high, leans in tufts and hangs over the stone.
-const stones = [0xb9b5aa, 0xc2beb3, 0xb1ada3, 0xc8c5bb]
+// Broad pale slabs laid so close that A45526 hardly shows a joint at 2000 pixels.
+const stones = [0xc6c1b5, 0xc9c4b8, 0xc4bfb3, 0xcac6bb]
 export function swedenGrounds() {
   const { pool, paving, landing } = sweden
   const ground = -landing
@@ -43,9 +44,9 @@ export function swedenGrounds() {
     // Grass spills only where it meets the stone, not into a wall or hedge.
     roughGrass([x0, x1, z0, z1], ground + 0.09, {
       west: x0 > 0,
-      east: x1 < 0,
-      north: z0 > paving.far,
-      south: false,
+      east: x1 < 0 || z1 > 21,
+      north: z0 > paving.far && z0 < 21,
+      south: z1 > 21,
     })
   }
   swedenChairs()
@@ -55,21 +56,21 @@ export function swedenGrounds() {
       d = (z1 - z0) / along
     for (let i = 0; i < across; i++)
       for (let j = 0; j < along; j++) {
-        const sway = 0.003 * Math.sin(++n * 2.7)
+        const sway = 0.001 * Math.sin(++n * 2.7)
         flagstone(
           x0 + (i + 0.5) * w,
           ground,
           z0 + (j + 0.5) * d,
-          w - 0.009,
+          w - 0.004,
           0.1 + sway,
-          d - 0.009,
+          d - 0.004,
           stones[(n * 7) % 4],
         )
       }
   }
   const { half, far } = paving
-  lay(-half, pool.left, 1, pool.far, 2, 11)
-  lay(pool.right, half, 1, pool.far, 2, 11)
-  lay(pool.left, pool.right, 1.6, pool.near, 4, 1)
-  lay(-half, half, pool.far, far, 8, 3)
+  lay(-half, pool.left, 1, pool.far, 1, 9)
+  lay(pool.right, half, 1, pool.far, 1, 9)
+  lay(pool.left, pool.right, 1.6, pool.near, 3, 1)
+  lay(-half, half, pool.far, far, 5, 2)
 }

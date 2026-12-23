@@ -1548,7 +1548,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 | 06 fountain pillar | fail | fail | Carved capital missing |
 | 07 hedge and paving | fail | fail | Steps and basins missing |
 
-**Next:** The bronzes in the niches stand in other poses. The middle one should be hunched, with its hands to its chest.
+**Next:** The bronzes of craftsmen in the niches are missing. Ours had been made up and were taken out.
 
 ## A46182S
 
@@ -2673,7 +2673,7 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · 
 5. Grass is pale and spiky and grows out of the stone kerbs, whose clean pale line is strong in the plate. The paving is large raised slabs; the plate is flat, dark and small.
 6. Ceiling without mouldings, plain bars for the scrolled gate, a stone lump on the pedestal, and another figure in the right niche.
 
-**Next:** The gilt relief itself is missing. The photograph has a finely cut nude, close in tone to its stone.
+**Next:** The face of the gilt relief is harder than in the photograph, its nose too sharp, close up.
 
 ## A45595S
 
@@ -3497,6 +3497,17 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 
 **Next:** The porch is about 12 % too low. The tower, the window, the gable and the door all fall in line with the photograph, but the posts and the roof do not reach high enough.
 
+## A46179S
+
+**Les Jardins · Painting in the court walk** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46179S.webp" width="300" alt="Photograph A46179S"> |  |
+| Outline score |  |
+
+**Next:** The bronze craftsmen in the niches are missing.
+
 ## A47127S
 
 **Les Sports · Painting by Henri Marret** · matters 3 of 5
@@ -3539,7 +3550,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47208.webp" width="300" alt="Photograph A47208"> |  |
 | Outline score |  |
 
-**Next:** The basin and its arches stand about a metre too far north. An air photograph of May 1925 shows the same.
+**Next:** The marble is redder and cleaner than in the low autumn sun.
 
 ## CNAM-II-12
 

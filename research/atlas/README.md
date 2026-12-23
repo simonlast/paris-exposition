@@ -43,6 +43,10 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Transformer tower](transformer.md) | None | [Plate II-42](../../public/photos/cnum/CNAM-II-42.jpg) |
 | [Soviet Union](ussr.md) | [18 June · A45540S](../../public/photos/A45540S.jpg) | [Rijksmuseum · RP-F-2012-96-158](../../public/photos/rijks/RP-F-2012-96-158.jpg) and [plate II-94](../../public/photos/cnum/CNAM-II-94.jpg) |
 | [Spain](espagne.md) | [18 June · A45542S](../../public/photos/A45542S.jpg) and [1 July · A45645S](../../public/photos/A45645S.jpg) | [Rijksmuseum · RP-F-2012-96-156](../../public/photos/rijks/RP-F-2012-96-156.jpg) and [plate II-75](../../public/photos/cnum/CNAM-II-75.jpg) |
+| [Commissariat général](commissariat.md) | None that may be shown | [Notice 00159175](https://pop.culture.gouv.fr/notice/memoire/00159175) and [the salon, 00159176](https://pop.culture.gouv.fr/notice/memoire/00159176), link only |
+| [Rose garden of Luxembourg](roseraie.md) | None that may be shown | [Notice 00159162](https://pop.culture.gouv.fr/notice/memoire/00159162) and [00159272](https://pop.culture.gouv.fr/notice/memoire/00159272), link only |
+| [Post office](postes.md) | None that may be shown | [Notice 00159542](https://pop.culture.gouv.fr/notice/memoire/00159542), [00159543](https://pop.culture.gouv.fr/notice/memoire/00159543) and [the hall, 00159151](https://pop.culture.gouv.fr/notice/memoire/00159151), link only |
+| [Telephone exchange](central.md) | None known | Plate VII only |
 | [Village church](eglise.md) | [September · A47985](../../public/photos/A47985.jpg) and [31 October · A47901SX](../../public/photos/A47901SX.jpg) | [A47107](../../public/photos/A47107.jpg) and [plate II-25](../../public/photos/cnum/CNAM-II-25.jpg) |
 | [Town hall of the village](mairie.md) | [September · A47996S](../../public/photos/A47996S.jpg) | [26 September · A47117S](../../public/photos/A47117S.jpg) |
 | [Austria and the Japanese restaurant](austria.md) | [Plate II-69](../../public/photos/cnum/CNAM-II-69.jpg) | [From the air · A-144_0025](../../public/photos/full/A-144_0025.jpg) |

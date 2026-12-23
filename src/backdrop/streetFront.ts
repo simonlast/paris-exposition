@@ -25,7 +25,8 @@ type Spot = readonly [u: number, y: number, out: number]
 
 // What stands before each opening: a white summer blind let down flush (B),
 // one propped out from the sill (H), a rounded hood (C), a door (D), shutters
-// folded back (S), or nothing but the window (.). A space leaves the wall whole.
+// folded back (S) or closed (L), an iron grille (G), or nothing but the window
+// (.). A space leaves the wall whole.
 export type Row = {
   sill: number
   head: number
@@ -34,9 +35,13 @@ export type Row = {
   // Where its openings stand, if not in the bays of the house.
   bays?: readonly number[]
   top?: 'arch' | 'lintel' | 'pediment' | 'hood'
+  // How far an arch rises. Without it, a half circle.
+  rise?: number
   rail?: boolean
   frame?: number
   depth?: number
+  // A stone wedged into the head and standing out from it. Its carving is left out.
+  key?: boolean
 }
 export type Balcony = {
   y: number
@@ -45,6 +50,10 @@ export type Balcony = {
   out: number
   stone?: boolean
   bare?: boolean
+  // Curved outward, on a swelling base of stone.
+  bow?: boolean
+  // Where great scrolls carry it. Without them it gets the usual small ones.
+  scrolls?: readonly number[]
 }
 export type Front = {
   from: Point
@@ -57,10 +66,15 @@ export type Front = {
   plaster?: boolean
   // Height of the channelled lower wall.
   rustic?: number
-  bands?: readonly (readonly [y: number, high: number, out: number])[]
+  // Channelled stone elsewhere, such as strips up the corners.
+  grooves?: readonly (readonly [from: number, to: number, low: number, high: number])[]
+  // Flat fields between the windows, edged with a thin moulding.
+  panels?: readonly (readonly [from: number, to: number, low: number, high: number])[]
+  // A band may carry blocks like the main cornice.
+  bands?: readonly (readonly [y: number, high: number, out: number, blocks?: boolean])[]
   balconies?: readonly Balcony[]
-  // Parts of the front that stand forward.
-  forward?: readonly (readonly [from: number, to: number, out: number])[]
+  // Parts of the front that stand forward, from the ground or from so high up.
+  forward?: readonly (readonly [from: number, to: number, out: number, low?: number])[]
   pilasters?: readonly (readonly [at: number, wide: number, low: number, high: number])[]
   cornice?: { high: number; out: number; blocks?: boolean }
   parapet?: { high: number; from?: number; to?: number; every?: number; open?: boolean }
@@ -72,11 +86,18 @@ export type Front = {
     state: string
     stone?: boolean
   }
-  // A low terrace of stone before the front.
-  terrace?: readonly (readonly [from: number, to: number, high: number, out: number])[]
+  // A last storey set back behind the cornice, with a railing along its edge.
+  attic?: { high: number; back: number; wide: number; sill: number; head: number; rail?: boolean }
+  // A low terrace of stone before the front, with an iron fence of its own height on its edge.
+  terrace?: readonly (readonly [from: number, to: number, high: number, out: number, fence?: number])[]
   // A garden wall stands free, this thick.
   thick?: number
-  canopies?: readonly (readonly [at: number, wide: number, y: number])[]
+  // A railing of so many metres along the top of such a wall.
+  fence?: number
+  // Rounded gables that finish the bays below them, above the cornice.
+  // A gable may hold a great round window.
+  crowns?: readonly (readonly [from: number, to: number, rise: number, glass?: boolean])[]
+  canopies?: readonly (readonly [at: number, wide: number, y: number, out?: number])[]
   // How the front turns into its neighbours at either end, so that mouldings
   // meet on the mitre: 1 for a square corner. `past` is how far the neighbour
   // stands forward there. An end without one is closed.
@@ -236,14 +257,19 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
     tone: Math.min(255, Math.round((front.tone ?? 1) * 100) + (front.plaster ? 128 : 0)),
     id: Math.floor(seed * 255),
   }
-  const forward = (u: number) => front.forward?.find(([a, b]) => u > a && u < b)?.[2] ?? 0
+  const breaks = (y: number) => (front.forward ?? []).filter(([, , , low]) => y >= (low ?? 0))
+  const forward = (u: number, y: number) => breaks(y).find(([a, b]) => u > a && u < b)?.[2] ?? 0
   const cornice = front.cornice ?? { high: 0.55, out: 0.45 }
   const bands = front.bands ?? []
   // The channels end on a whole course, 0.46 m high in frontMaterial.ts.
   const rustic = Math.round((front.rustic ?? 0) / 0.46) * 0.46
+  const course = (y: number) => Math.round(y / 0.46) * 0.46
+  const grooves = (front.grooves ?? []).map(
+    ([a, b, low, high]) => [a, b, course(low), course(high)] as const,
+  )
   // A balcony follows the breaks of the front behind it.
   const balconies = (front.balconies ?? []).flatMap((b) =>
-    stretches(long, front.forward ?? [])
+    (b.bow ? [[b.from, b.to]] : stretches(long, breaks(b.y)))
       .map(([p, q]) => ({ ...b, from: Math.max(b.from, p), to: Math.min(b.to, q) }))
       .filter((c) => c.to - c.from > 0.2),
   )
@@ -426,10 +452,20 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       ...holes.flatMap((h) => [h.u0, h.u1]),
       ...lids.flatMap((l) => (l.from > 0 ? [l.from, l.to] : [])),
       ...(front.forward ?? []).flatMap(([a, b]) => [a, b]),
+      ...grooves.flatMap(([a, b]) => [a, b]),
     ],
     long,
   )
-  const ys = levels([...holes.flatMap((h) => [h.y0, h.y1]), ...lids.map((l) => l.y), rustic], eaves)
+  const ys = levels(
+    [
+      ...holes.flatMap((h) => [h.y0, h.y1]),
+      ...lids.map((l) => l.y),
+      ...(front.forward ?? []).map(([, , , low]) => low ?? 0),
+      ...grooves.flatMap(([, , low, high]) => [low, high]),
+      rustic,
+    ],
+    eaves,
+  )
   const under = (u: number, y: number) => {
     let best: Lid | undefined
     for (const l of lids)
@@ -442,7 +478,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       const u = (u0 + u1) / 2,
         y = (y0 + y1) / 2
       if (holes.some((h) => u > h.u0 && u < h.u1 && y > h.y0 && y < h.y1)) continue
-      const out = forward(u)
+      const out = forward(u, y)
       const l = under(u, y)
       const lid = (v: number): readonly [number, number] => (l ? [l.y - v, l.out] : [spread, 0])
       pack.place(
@@ -456,23 +492,35 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
         ],
         {
           lid: [lid(y0), lid(y0), lid(y1), lid(y1)],
-          flag: y1 <= rustic + 0.006 ? 1 : 0,
+          flag:
+            y1 <= rustic + 0.006 ||
+            grooves.some(([a, b, low, high]) => u > a && u < b && y > low && y < high)
+              ? 1
+              : 0,
         },
       )
     }
-  for (const [a, b, out] of front.forward ?? [])
+  for (const [a, b, out, low = 0] of front.forward ?? []) {
+    if (low)
+      pack.place(at, Skin.trim, [
+        [a, low, 0],
+        [b, low, 0],
+        [b, low, out],
+        [a, low, out],
+      ])
     for (const [u, turn] of [
       [a, false],
       [b, true],
     ] as const) {
       const face: Spot[] = [
-        [u, 0, 0],
-        [u, 0, out],
+        [u, low, 0],
+        [u, low, out],
         [u, eaves, out],
         [u, eaves, 0],
       ]
       pack.place(at, Skin.wall, turn ? face.reverse() : face)
     }
+  }
 
   // A rail of wrought iron, one flat sheet that the material cuts into bars.
   const rail = (spots: readonly [Spot, Spot], high: number, flag: number) => {
@@ -492,7 +540,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
 
   for (const h of holes) {
     const { u0, u1, y0, y1, row, state, id } = h
-    const base = forward((u0 + u1) / 2)
+    const base = forward((u0 + u1) / 2, (y0 + y1) / 2)
     const wide = u1 - u0,
       deep = row.depth ?? 0.3
     const door = state === 'D'
@@ -500,7 +548,8 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
     const inner = (spots: readonly Spot[], skin: Skin, more: Partial<Extra> = {}) =>
       pack.place(at, skin, spots, { cell: spots.map(([u, y, o]) => cell(u, y, base - o)), ...more })
     const back = base - deep
-    const spring = row.top === 'arch' ? y1 - wide / 2 : y1
+    const rise = Math.min(row.rise ?? wide / 2, wide / 2)
+    const spring = row.top === 'arch' ? y1 - rise : y1
     inner(
       [
         [u0, y0, base],
@@ -540,11 +589,12 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       )
     else {
       // The corners above a round head, and the curved face inside it.
-      const r = wide / 2,
-        steps = 10
+      const r = (wide * wide) / 8 / rise + rise / 2,
+        steps = row.rise ? 6 : wide > 2 ? 24 : 10
+      const half = rise < r ? Math.asin(wide / 2 / r) : Math.PI / 2
       const spot = (i: number): [number, number] => {
-        const a = Math.PI * (1 - i / steps)
-        return [(u0 + u1) / 2 + r * Math.cos(a), y1 - r + r * Math.sin(a)]
+        const a = half * ((2 * i) / steps - 1)
+        return [(u0 + u1) / 2 + r * Math.sin(a), y1 - r + r * Math.cos(a)]
       }
       for (let i = 0; i < steps; i++) {
         const [ua, ya] = spot(i),
@@ -613,7 +663,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
         ],
         cell: [cell(u0, y0, deep), cell(u1, y0, deep), cell(u1, y1, deep), cell(u0, y1, deep)],
         id,
-        flag: row.top === 'arch' ? 1 : 0,
+        flag: row.top === 'arch' && !row.rise ? 1 : 0,
       },
     )
     // A raised frame round the opening.
@@ -702,6 +752,35 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
           )
         }
       }
+    }
+    if (row.key) {
+      // Wider at its head, and leaning out a little.
+      const mid = (u0 + u1) / 2,
+        low = y1 - 0.06,
+        high = y1 + 0.5
+      const spots: Spot[] = [
+        [mid - 0.13, low, base + 0.1],
+        [mid + 0.13, low, base + 0.1],
+        [mid + 0.2, high, base + 0.2],
+        [mid - 0.2, high, base + 0.2],
+      ]
+      const wall = spots.map(([u, y]): Spot => [u, y, base])
+      pack.place(at, Skin.trim, spots)
+      for (let k = 0; k < 4; k++) {
+        const n = (k + 1) % 4
+        pack.place(at, Skin.trim, [spots[n], spots[k], wall[k], wall[n]])
+      }
+    }
+    if (state === 'G') {
+      const o = base - 0.08
+      rail(
+        [
+          [u0 + 0.02, y0, o],
+          [u1 - 0.02, y0, o],
+        ],
+        y1 - y0 - 0.03,
+        3,
+      )
     }
     if (!door && y0 > 0.4) {
       block(Skin.trim, u0 - 0.1, u1 + 0.1, y0 - 0.14, y0, base - 0.02, base + (row.rail ? 0.24 : 0.12))
@@ -810,7 +889,19 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
           pack.place(at, Skin.cloth, turn ? [...side].reverse() : [...side].reverse(), { id, flag: 1 })
         }
       }
-    } else if (state === 'S')
+    } else if (state === 'L')
+      for (const a of [u0 + 0.01, (u0 + u1) / 2 + 0.01]) {
+        const leaf = wide / 2 - 0.02,
+          high = spring - y0 - 0.04
+        const run = [
+          [0, 0],
+          [leaf, 0],
+          [leaf, high],
+          [0, high],
+        ] as const
+        block(Skin.louvre, a, a + leaf, y0 + 0.04, spring, base - 0.09, base - 0.045, { run })
+      }
+    else if (state === 'S')
       for (const s of [-1, 1]) {
         const leaf = wide / 2
         const a = s < 0 ? u0 - leaf - 0.02 : u1 + 0.02
@@ -835,9 +926,19 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
         ])
     return left.filter(([p, q]) => q - p > 0.05)
   }
-  for (const [y, high, out] of bands)
-    for (const [p, q, o] of stretches(long, front.forward ?? []))
-      for (const [a, b] of clear(p, q, y, y + high))
+  const blocks = (a: number, b: number, o: number, top: number, h: number, w: number) => {
+    const n = Math.round((b - a) / 0.62)
+    for (let i = 0; i < n; i++) {
+      const u = a + ((i + 0.5) * (b - a)) / n
+      block(Skin.trim, u - 0.12, u + 0.12, top - h * 0.16, top, o + w * 0.3, o + w * 0.78, {
+        lid: [0, 1, 2, 3].map((k) => [k < 2 ? 0.2 : 0.02, w * 0.3] as const),
+      })
+    }
+  }
+  for (const [y, high, out, carved] of bands)
+    for (const [p, q, o] of stretches(long, breaks(y)))
+      for (const [a, b] of clear(p, q, y, y + high)) {
+        if (carved) blocks(a, b, o, y + high * 0.54, high, out)
         mould(
           [
             [0, 0],
@@ -852,8 +953,20 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
           o,
           y,
         )
+      }
+  for (const [a, b, low, high] of front.panels ?? []) {
+    const o = forward((a + b) / 2, (low + high) / 2)
+    const w = 0.07
+    for (const [u0, u1, y0, y1] of [
+      [a, b, low, low + w],
+      [a, b, high - w, high],
+      [a, a + w, low + w, high - w],
+      [b - w, b, low + w, high - w],
+    ])
+      block(Skin.trim, u0, u1, y0, y1, o, o + 0.035)
+  }
   for (const [u, wide, low, high] of front.pilasters ?? []) {
-    const o = forward(u)
+    const o = forward(u, low)
     block(Skin.trim, u - wide / 2, u + wide / 2, low + 0.3, high - 0.35, o, o + 0.12)
     block(Skin.trim, u - wide / 2 - 0.05, u + wide / 2 + 0.05, low, low + 0.3, o, o + 0.17)
     mould(
@@ -873,7 +986,11 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
   }
 
   for (const b of balconies) {
-    const o = forward((b.from + b.to) / 2)
+    const o = forward((b.from + b.to) / 2, b.y)
+    if (b.bow) {
+      bow(b, o)
+      continue
+    }
     const turn = mitre(b.from, b.to)
     mould(
       [
@@ -902,22 +1019,40 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       },
     )
     // Scrolled brackets on the wall either side of each window.
-    const stand = b.bare
-      ? []
-      : [...bays.flatMap((u) => [u - 1.02, u + 1.02]), b.from + 0.2, b.to - 0.2]
-          .filter((u) => u > b.from + 0.1 && u < b.to - 0.1)
-          .sort((p, q) => p - q)
-          .filter((u, i, all) => !i || u - all[i - 1] > 0.45)
+    const great = b.scrolls
+    const stand = great
+      ? [...great]
+      : b.bare
+        ? []
+        : [...bays.flatMap((u) => [u - 1.02, u + 1.02]), b.from + 0.2, b.to - 0.2]
+            .filter((u) => u > b.from + 0.1 && u < b.to - 0.1)
+            .sort((p, q) => p - q)
+            .filter((u, i, all) => !i || u - all[i - 1] > 0.45)
     for (const u of stand) {
-      const deep = b.out * 0.78
-      const side = [
-        [0, 0.62],
-        [0.1, 0.6],
-        [0.2, 0.42],
-        [deep * 0.6, 0.27],
-        [deep, 0.16],
-        [deep, 0],
-      ]
+      const deep = b.out * (great ? 0.86 : 0.78),
+        half = great ? 0.19 : 0.09
+      // A great one curls out at its foot, draws in, and swells again under the slab.
+      const side = great
+        ? [
+            [0, 1.42],
+            [0.17, 1.44],
+            [0.26, 1.33],
+            [0.24, 1.18],
+            [0.26, 0.92],
+            [deep * 0.42, 0.62],
+            [deep * 0.72, 0.5],
+            [deep * 0.95, 0.44],
+            [deep, 0.28],
+            [deep, 0],
+          ]
+        : [
+            [0, 0.62],
+            [0.1, 0.6],
+            [0.2, 0.42],
+            [deep * 0.6, 0.27],
+            [deep, 0.16],
+            [deep, 0],
+          ]
       for (let k = 1; k < side.length; k++) {
         const [oa, da] = side[k - 1],
           [ob, db] = side[k]
@@ -926,16 +1061,16 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
           at,
           Skin.trim,
           [
-            [u - 0.09, y - da, o + oa],
-            [u + 0.09, y - da, o + oa],
-            [u + 0.09, y - db, o + ob],
-            [u - 0.09, y - db, o + ob],
+            [u - half, y - da, o + oa],
+            [u + half, y - da, o + oa],
+            [u + half, y - db, o + ob],
+            [u - half, y - db, o + ob],
           ],
           {
             lid: [da, da, db, db].map((v) => [v + 0.02, deep] as const),
           },
         )
-        for (const s of [-0.09, 0.09]) {
+        for (const s of [-half, half]) {
           const face: Spot[] = [
             [u + s, y - da, o + oa],
             [u + s, y - db, o + ob],
@@ -973,6 +1108,72 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
             1,
             1,
           )
+    }
+  }
+
+  // A balcony that swells out to its middle, over a base that rounds back to the wall.
+  function bow(b: Balcony, o: number) {
+    const steps = 18
+    const edge = (i: number, t = 1): readonly [number, number] => {
+      const a = (2 * i) / steps - 1
+      const swell = 0.24 + 0.76 * Math.sqrt(1 - a * a)
+      return [(b.from + b.to) / 2 + ((b.to - b.from) / 2) * a * (0.7 + 0.3 * t), o + b.out * swell * t]
+    }
+    const base = [
+      [1, -0.17],
+      [0.94, -0.24],
+      [0.7, -0.42],
+      [0.34, -0.62],
+      [0, -0.86],
+    ]
+    for (let i = 0; i < steps; i++) {
+      const [p, q] = [edge(i), edge(i + 1)]
+      pack.place(at, Skin.trim, [
+        [p[0], b.y - 0.17, p[1]],
+        [q[0], b.y - 0.17, q[1]],
+        [q[0], b.y, q[1]],
+        [p[0], b.y, p[1]],
+      ])
+      pack.place(at, Skin.trim, [
+        [p[0], b.y, p[1]],
+        [q[0], b.y, q[1]],
+        [q[0], b.y, o],
+        [p[0], b.y, o],
+      ])
+      for (let k = 1; k < base.length; k++) {
+        const [[ta, ya], [tb, yb]] = [base[k - 1], base[k]]
+        const [a, c, d, e] = [edge(i, tb), edge(i + 1, tb), edge(i + 1, ta), edge(i, ta)]
+        pack.place(
+          at,
+          Skin.trim,
+          [
+            [a[0], b.y + yb, a[1]],
+            [c[0], b.y + yb, c[1]],
+            [d[0], b.y + ya, d[1]],
+            [e[0], b.y + ya, e[1]],
+          ],
+          { lid: [yb, yb, ya, ya].map((y) => [-y, 0.2] as const) },
+        )
+      }
+      const [l, r] = [edge(i, 0.94), edge(i + 1, 0.94)]
+      rail(
+        [
+          [l[0], b.y, l[1]],
+          [r[0], b.y, r[1]],
+        ],
+        0.95,
+        1,
+      )
+    }
+    for (const [u, out, turn] of [
+      [edge(0)[0], edge(0, 0.94)[1], false],
+      [edge(steps)[0], edge(steps, 0.94)[1], true],
+    ] as const) {
+      const ends: [Spot, Spot] = [
+        [u, b.y, o],
+        [u, b.y, out],
+      ]
+      rail(turn ? [ends[1], ends[0]] : ends, 0.95, 1)
     }
   }
 
@@ -1034,7 +1235,18 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
     }
   }
 
-  for (const [a, b, high, out] of front.terrace ?? []) {
+  for (const [a, b, high, out, fence] of front.terrace ?? []) {
+    if (fence) {
+      const [o, y] = [out - 0.2, high + 0.12]
+      rail(
+        [
+          [a, y, o],
+          [b, y, o],
+        ],
+        fence,
+        4,
+      )
+    }
     block(Skin.trim, a, b, 0, high, 0, out)
     block(Skin.trim, a, b, high, high + 0.12, out - 0.4, out + 0.05)
   }
@@ -1050,7 +1262,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
   }
 
   // The main cornice, with blocks below it on the grander fronts.
-  for (const [a, b, o] of stretches(long, front.forward ?? [])) {
+  for (const [a, b, o] of stretches(long, breaks(eaves))) {
     const { high: h, out: w } = cornice
     mould(
       [
@@ -1070,26 +1282,101 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       o,
       eaves - h,
     )
-    if (cornice.blocks) {
-      const n = Math.round((b - a) / 0.62)
-      for (let i = 0; i < n; i++) {
-        const u = a + ((i + 0.5) * (b - a)) / n
-        const y = eaves - h * 0.44
-        block(Skin.trim, u - 0.12, u + 0.12, y - h * 0.16, y, o + w * 0.3, o + w * 0.78, {
-          lid: [0, 1, 2, 3].map((k) => [k < 2 ? 0.2 : 0.02, w * 0.3] as const),
-        })
-      }
-    }
+    if (cornice.blocks) blocks(a, b, o, eaves - h * 0.44, h, w)
   }
   if (front.parapet) {
     const p = front.parapet
     parapet(p.from ?? 0, p.to ?? long, eaves + 0.04, p.high, 0.02, p.every ?? 2.6, p.open ?? true)
   }
 
-  for (const [u, wide, y] of front.canopies ?? []) {
+  if (front.fence) {
+    const o = -(front.thick ?? 0) / 2
+    rail(
+      [
+        [0, eaves, o],
+        [long, eaves, o],
+      ],
+      front.fence,
+      1,
+    )
+  }
+
+  for (const [a, b, rise, glazed] of front.crowns ?? []) {
+    const o = forward((a + b) / 2, eaves),
+      steps = 14,
+      far = -2.4
+    const base = eaves + 0.04
+    const top = (k: number, over: number): readonly [number, number] => {
+      const t = (Math.PI * k) / steps
+      const half = (b - a) / 2 + over
+      return [(a + b) / 2 - half * Math.cos(t), base + (rise + over) * Math.sin(t)]
+    }
+    for (let k = 0; k < steps; k++) {
+      const [u0, y0] = top(k, 0),
+        [u1, y1] = top(k + 1, 0),
+        [v0, z0] = top(k, 0.32),
+        [v1, z1] = top(k + 1, 0.32)
+      if (glazed) {
+        // Panes set back in a ring of stone.
+        const [p0, q0] = top(k, -0.4),
+          [p1, q1] = top(k + 1, -0.4)
+        const pane: Spot[] = [
+          [p0, base, o - 0.05],
+          [p1, base, o - 0.05],
+          [p1, q1, o - 0.05],
+          [p0, q0, o - 0.05],
+        ]
+        const [left, right, high] = [a + 0.4, b - 0.4, base + rise - 0.4]
+        pack.place(at, Skin.glass, pane, {
+          run: pane.map(([u, y]) => [u - left, y - base] as const),
+          cell: pane.map(([u, y]) => [u - left, right - u, high - y, 0.25] as const),
+          flag: 1,
+          id: 120,
+        })
+        pack.place(at, Skin.trim, [
+          [p0, q0, o],
+          [p1, q1, o],
+          [u1, y1, o],
+          [u0, y0, o],
+        ])
+        pack.place(at, Skin.trim, [
+          [p0, q0, o - 0.05],
+          [p1, q1, o - 0.05],
+          [p1, q1, o],
+          [p0, q0, o],
+        ])
+      } else
+        pack.place(at, Skin.wall, [
+          [u0, base, o],
+          [u1, base, o],
+          [u1, y1, o],
+          [u0, y0, o],
+        ])
+      // The moulding round it, then its little roof running back into the slope.
+      pack.place(at, Skin.trim, [
+        [u0, y0, o + 0.3],
+        [u1, y1, o + 0.3],
+        [v1, z1, o + 0.3],
+        [v0, z0, o + 0.3],
+      ])
+      pack.place(at, Skin.trim, [
+        [u1, y1, o],
+        [u1, y1, o + 0.3],
+        [u0, y0, o + 0.3],
+        [u0, y0, o],
+      ])
+      pack.place(at, Skin.zinc, [
+        [v0, z0, o + 0.3],
+        [v1, z1, o + 0.3],
+        [v1, z1, far],
+        [v0, z0, far],
+      ])
+    }
+  }
+
+  for (const [u, wide, y, out = 1.7] of front.canopies ?? []) {
     // A glazed iron canopy over the way in, sloping back to the wall.
-    const o = forward(u),
-      out = 1.7
+    const o = forward(u, y)
     const [a, b] = [u - wide / 2, u + wide / 2]
     const n = Math.round(wide / 0.55)
     const glass: Spot[] = [
@@ -1101,8 +1388,8 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
     const run = [
       [0, 0],
       [wide, 0],
-      [wide, 1.8],
-      [0, 1.8],
+      [wide, out + 0.1],
+      [0, out + 0.1],
     ] as const
     pack.place(at, Skin.canopy, glass, { run })
     pack.place(at, Skin.canopy, [glass[1], glass[0], glass[3], glass[2]], {
@@ -1124,11 +1411,98 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
     }
   }
 
+  if (front.attic) {
+    const { high, back, wide, sill, head, rail: railed } = front.attic
+    const top = eaves + high
+    pack.place(at, Skin.zinc, [
+      [0, eaves + 0.05, -0.18],
+      [long, eaves + 0.05, -0.18],
+      [long, eaves + 0.05, -back],
+      [0, eaves + 0.05, -back],
+    ])
+    const [low, lintel] = [eaves + sill, eaves + head]
+    const lid = (y: number) => [top - y, 0.3] as const
+    const wall = (a: number, b: number, y0: number, y1: number) =>
+      pack.place(
+        at,
+        Skin.wall,
+        [
+          [a, y0, -back],
+          [b, y0, -back],
+          [b, y1, -back],
+          [a, y1, -back],
+        ],
+        { lid: [lid(y0), lid(y0), lid(y1), lid(y1)] },
+      )
+    const spans = [0, ...bays.flatMap((u) => [u - wide / 2, u + wide / 2]), long]
+    for (let i = 1; i < spans.length; i++) {
+      const [a, b] = [spans[i - 1], spans[i]]
+      if (b - a < 0.01) continue
+      if (i % 2) wall(a, b, eaves, top)
+      else {
+        wall(a, b, eaves, low)
+        wall(a, b, lintel, top)
+        const cell = (u: number, y: number) => [u - a, b - u, lintel - y, 0.2] as const
+        pack.place(
+          at,
+          Skin.glass,
+          [
+            [a, low, -back - 0.2],
+            [b, low, -back - 0.2],
+            [b, lintel, -back - 0.2],
+            [a, lintel, -back - 0.2],
+          ],
+          {
+            run: [
+              [0, 0],
+              [wide, 0],
+              [wide, head - sill],
+              [0, head - sill],
+            ],
+            cell: [cell(a, low), cell(b, low), cell(b, lintel), cell(a, lintel)],
+            id: Math.floor(mix(seed * 71 + i * 3.3) * 255),
+          },
+        )
+        for (const [u, turn] of [
+          [a, false],
+          [b, true],
+        ] as const) {
+          const face: Spot[] = [
+            [u, low, -back],
+            [u, low, -back - 0.2],
+            [u, lintel, -back - 0.2],
+            [u, lintel, -back],
+          ]
+          pack.place(at, Skin.trim, turn ? face.reverse() : face)
+        }
+        pack.place(at, Skin.trim, [
+          [a, lintel, -back - 0.2],
+          [b, lintel, -back - 0.2],
+          [b, lintel, -back],
+          [a, lintel, -back],
+        ])
+      }
+    }
+    // Its own small cornice carries the edge of the roof.
+    block(Skin.trim, 0, long, top - 0.2, top, -back, 0.3 - back)
+    if (railed)
+      rail(
+        [
+          [0.03, eaves + 0.05, 0.02],
+          [long - 0.03, eaves + 0.05, 0.02],
+        ],
+        0.95,
+        1,
+      )
+  }
+
   if (front.dormers) {
+    const crest = eaves + (front.attic?.high ?? 0)
     const { at: where, low, high, wide, state, stone } = front.dormers
+    const behind = front.attic?.back ?? 0
     where.forEach((u, i) => {
-      const [a, b, o] = [u - wide / 2, u + wide / 2, -0.32]
-      const [y0, y1] = [eaves + low, eaves + high]
+      const [a, b, o] = [u - wide / 2, u + wide / 2, -0.32 - behind]
+      const [y0, y1] = [crest + low, crest + high]
       const skin = stone ? Skin.trim : Skin.zinc
       const side = stone ? 0.26 : 0.13
       const id = Math.floor(mix(seed * 53 + i * 2.7) * 255)
@@ -1176,7 +1550,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
         )
       }
       // Cheeks run back into the slope, under a little roof of their own.
-      const far = -2.6
+      const far = -2.6 - behind
       for (const [s, turn] of [
         [a - side, false],
         [b + side, true],

@@ -231,6 +231,32 @@ export function sheet(line: Ring, height: (x: number, z: number) => number, size
   return g
 }
 
+// The edge of a lawn as feet and the spade left it: up to 8 cm in from the line,
+// and round at the corners (A45582, A45551). Only straight sides of a metre or
+// more change, so drawn curves stay.
+export function trodden(line: Ring): Ring {
+  const next = (i: number) => line[(i + 1) % line.length]
+  const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * next(i)[1] - next(i)[0] * z, 0))
+  const long = (i: number) => {
+    const [[a, b], [c, d]] = [line.at(i)!, next((i + line.length) % line.length)]
+    return Math.hypot(c - a, d - b)
+  }
+  return line.flatMap(([ax, az], i) => {
+    const [bx, bz] = next(i)
+    const length = long(i)
+    if (length < 1) return long(i - 1) < 1 ? [[ax, az] as const] : []
+    const [ux, uz] = [(bx - ax) / length, (bz - az) / length]
+    const n = Math.ceil(length / 0.4)
+    return Array.from({ length: n + 1 }, (_, j) => {
+      const t = Math.min(length - 0.13, Math.max(0.13, (j / n) * length))
+      const [x, z] = [ax + ux * t, az + uz * t]
+      const bite = 0.5 + 0.28 * Math.sin(2.1 * x - 3.7 * z) + 0.22 * Math.sin(7.3 * x + 5.9 * z + 1)
+      const deep = 0.08 * bite * bite
+      return [x - turned * uz * deep, z + turned * ux * deep] as const
+    })
+  })
+}
+
 // A whole lawn inside an outline: the ground and the blades that stand on it.
 // Lawns that give the same key must have the same outline.
 export function grassPlot(
@@ -240,6 +266,8 @@ export function grassPlot(
   // `fine` is the longest side of a triangle of the ground, for a rounded bank.
   options: { wild?: boolean; tile?: number; fine?: number } = {},
 ) {
+  // Banks end at a foot or a kerb of their own.
+  if (!options.wild && !options.fine) line = trodden(line)
   grassGround(key, line, height, options.wild, options.fine)
   turfed(line, height, options)
   if (options.fine) bankFoot(line, height, options.wild)
@@ -568,7 +596,9 @@ export function shorn(
   laurel = false,
 ) {
   const r = dice(x, z)
-  const fine = laurel ? 1 : 0.5
+  const fine = laurel ? 1 : 0.5,
+    // Bunches of laurel reach further out than tufts of box.
+    under = laurel ? 0.1 : 0.03
   const runs = profile.slice(1).map(([b, k], i) => {
     const [a, h] = profile[i]
     return {
@@ -584,7 +614,7 @@ export function shorn(
     'shorn ' + profile.join(),
     () =>
       new T.LatheGeometry(
-        profile.map(([q, h]) => new T.Vector2(Math.max(0, q - 0.05), h - (q ? 0 : 0.05))),
+        profile.map(([q, h]) => new T.Vector2(Math.max(0, q - under - 0.02), h - (q ? 0 : 0.05))),
         16,
       ),
     x,
@@ -608,11 +638,11 @@ export function shorn(
         [cx, cz] = [Math.cos(turn), Math.sin(turn)]
       const level = h + (k - h) * t,
         round = a + (b - a) * t
-      const out = round + 0.03 * swell(x + 3 * cx, 5 * level, z + 3 * cz) - 0.03
+      const out = round + 0.03 * swell(x + 3 * cx, 5 * level, z + 3 * cz) - under
       tufts.push({
-        x: x + cx * out,
+        x: x + cx * Math.max(0, out),
         y: y + level,
-        z: z + cz * out,
+        z: z + cz * Math.max(0, out),
         size: fine * (0.85 + 0.35 * r()),
         height: fine * (0.8 + 0.6 * r() + (r() < 0.05 ? 0.5 : 0)),
         turn: r() * 6.3,
@@ -963,6 +993,8 @@ export function flowerBed(
 
 export function plantGardens(scene: T.Scene, textures: PlantTextures, clock: { value: number }) {
   const flat = { shape: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at: turfs, wild: false }
+  // Rectangles get a worn edge in the shader. Lawns of their own shape have it already.
+  flat.shape.setAttribute('squared', new T.Float32BufferAttribute([1, 1, 1, 1], 1))
   // Below uncut grass the turf lies in deep shade.
   const deep = new T.Color(0.46, 0.62, 0.44)
   const material = turfMaterial(textures.turf)
@@ -992,13 +1024,16 @@ function turfMaterial(map: T.Texture) {
     shader.uniforms.tussocks = { value: tussocks() }
     shader.uniforms.turfMap = { value: map }
     shader.vertexShader =
-      'varying vec2 vTurf;\n' +
+      'attribute float squared; varying vec2 vTurf; varying vec4 vRim;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\n vTurf=(instanceMatrix*vec4(position,1.)).xz;',
+        `#include <begin_vertex>
+        vTurf=(instanceMatrix*vec4(position,1.)).xz;
+        vec2 span=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
+        vRim=squared>.5?vec4(position.xz*span,.5*span):vec4(0.,0.,9.,9.);`,
       )
     shader.fragmentShader =
-      'varying vec2 vTurf;\n' +
+      'varying vec2 vTurf; varying vec4 vRim;\n' +
       tuftLOD('length(fwidth(vTurf))') +
       tussockGLSL +
       turfGLSL +
@@ -1006,6 +1041,11 @@ function turfMaterial(map: T.Texture) {
         .replace(
           '#include <map_fragment>',
           `
+        // Up to 8 cm worn off the sides, and the corners round, as in trodden().
+        vec2 left=vRim.zw-abs(vRim.xy);
+        float bite=.5+.28*sin(2.1*vTurf.x-3.7*vTurf.y)+.22*sin(7.3*vTurf.x+5.9*vTurf.y+1.);
+        float worn=.08*bite*bite*min(1.,2.*min(vRim.z,vRim.w))+.012*sin(41.*vTurf.x+3.*bite)*sin(37.*vTurf.y);
+        if(min(left.x,left.y)<worn||left.x+left.y<worn+.12) discard;
         float away=length(vViewPosition);
         // From above the gaps are too fine to see much sooner.
         float steep=smoothstep(.25,.8,abs(dot(normalize(vNormal),normalize(vViewPosition))));
