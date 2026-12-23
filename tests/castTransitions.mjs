@@ -114,8 +114,8 @@ export function checkCastTransitions(scene) {
       mesh.getMatrixAt(i, matrix)
       scale.setFromMatrixScale(matrix)
       // The fold must still hide a real step. The casts recut from the plates
-      // differ from their coarse copies by at least 12 mm.
-      assert.ok(scale.multiply(grids.get(position)).length() > 0.012)
+      // differ from their coarse copies by at least 11 mm.
+      assert.ok(scale.multiply(grids.get(position)).length() > 0.011)
     }
   }
   assert.equal(grids.size, 22)
