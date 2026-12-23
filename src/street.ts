@@ -940,7 +940,7 @@ function block(
     // the same fall round to the river. Step the whole roof down.
     const stepAt = side > 0 && s < 0 && long ? -piers[2] - p.z : undefined
     const scale = side < 0 || s > 0 || terminal ? 0.82 : 1
-    const cuts: [axis: number, radius: number, head?: number][] =
+    const cuts: [axis: number, radius: number, head?: number, keep?: number][] =
       lastSouth && side > 0 ? [[dimRoom.z, dimRoom.half, 3.5 / scale]] : []
     if (long && side > 0)
       cuts.push(
@@ -958,6 +958,13 @@ function block(
         // Both photographs of the Boutique Simultané look through it.
         [-(piers[0] + 3 * piers[1]) / 4, 2.03, 4.32],
       )
+    if (long && side < 0 && s > 0) {
+      // The rooms of Siégel and Becker run deeper than the avenue side of the wall.
+      cuts.push(
+        [(piers[0] + 3 * piers[1]) / 4 - 0.24, 1.07, 5.03, 1.36],
+        [(3 * piers[0] + piers[1]) / 4 + 0.84, 1.43, 4.75, 0.31],
+      )
+    }
     core(
       p,
       wall,

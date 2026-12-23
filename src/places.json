@@ -1855,5 +1855,44 @@
   "rot": -5.71,
   "photo": "",
   "evidence": "plan"
+ },
+ {
+  "ref": "66i",
+  "name": "L’Intransigeant",
+  "x": -58.77,
+  "z": -153.16,
+  "w": 9.9,
+  "d": 6.9,
+  "h": 16.4,
+  "kind": "intransigeant",
+  "rot": 2,
+  "photo": "",
+  "evidence": "photo"
+ },
+ {
+  "ref": "54n",
+  "name": "Nacrolaque Jean Paisseau",
+  "x": 37.2,
+  "z": -173.3,
+  "w": 8.4,
+  "d": 8.4,
+  "h": 7.15,
+  "kind": "nacrolaque",
+  "rot": -1.4,
+  "photo": "",
+  "evidence": "photo"
+ },
+ {
+  "ref": "60i",
+  "name": "L’Illustration",
+  "x": 34.33,
+  "z": -160.36,
+  "w": 5.35,
+  "d": 5.75,
+  "h": 5.9,
+  "kind": "illustration",
+  "rot": -6.2,
+  "photo": "",
+  "evidence": "photo"
  }
 ]
