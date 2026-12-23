@@ -17,6 +17,8 @@ const wide = 4096,
   // Each pool has a second picture without what stands at its rim. A ray that passes
   // behind an urn goes on in that one, and finds the front that the urn hides.
   rest = 512,
+  // It reaches only this high, because the rim's own things stand low.
+  brow = 0.61,
   tall = high + rest
 // The picture runs from a little below the horizon to straight up. Its rows lie closest
 // just over the horizon, where a pool looks from most places.
@@ -111,10 +113,11 @@ export const aroundUniforms = {
 const f = (x: number) => x.toFixed(5)
 // Between a direction and its place in the picture, both ways.
 const chart = `
-  vec2 aroundPlace(vec3 d){
-    float rise=(asin(clamp(d.y,-1.,1.))-(${f(lowest)}))/${f(Math.PI / 2 - lowest)};
+  vec2 aroundPlace(vec3 d,float top){
+    float rise=(asin(clamp(d.y,-1.,1.))-(${f(lowest)}))/(top-(${f(lowest)}));
     return vec2(atan(d.x,-d.z)*${f(1 / (2 * Math.PI))}+.5,pow(clamp(rise,0.,1.),${f(1 / bend)}));
   }`
+const zenith = Math.PI / 2
 
 // `poolAround(at, ray, seen)` gives in `seen` the light that comes back along the ray, and
 // returns how far that picture has faded in: 0 where there is none. `at` lies on the
@@ -125,12 +128,12 @@ export const aroundGLSL = `
   // The layer is 0 for the whole picture and 1 for the one without the rim.
   float aroundFar(vec3 d,int slot,int layer){
     int rows=layer==0?${high}:${rest};
-    ivec2 k=ivec2(aroundPlace(d)*vec2(${wide}.,float(rows)));
+    ivec2 k=ivec2(aroundPlace(d,layer==0?${f(zenith)}:${f(brow)})*vec2(${wide}.,float(rows)));
     return texelFetch(around,ivec2(k.x%${wide},clamp(k.y,0,rows-1)+slot*${tall}+layer*${high}),0).a;
   }
   vec3 aroundLight(vec3 d,int slot,int layer){
     float rows=layer==0?${high}.:${rest}.;
-    vec2 p=aroundPlace(d);
+    vec2 p=aroundPlace(d,layer==0?${f(zenith)}:${f(brow)});
     p.y=(clamp(p.y*rows,.5,rows-.5)+float(slot*${tall}+layer*${high}))/${slots * tall}.;
     return textureLod(around,p,0.).rgb;
   }
@@ -138,6 +141,14 @@ export const aroundGLSL = `
   // in the picture too, but no ray meets them.
   bool aroundClear(vec3 q,float l,float s,float least){
     return l<s||q.y*s/l<least||q.y/l<${f(Math.sin(lowest + 0.01))};
+  }
+  // Where the ray stops being clear, between a clear point and one that is not.
+  float aroundCross(vec3 from,vec3 ray,float lo,float hi,int slot,int layer,float least){
+    for(int k=0;k<8;k++){
+      float m=.5*(lo+hi); vec3 q=from+ray*m; float l=length(q);
+      if(aroundClear(q,l,aroundFar(q/l,slot,layer),least)) lo=m; else hi=m;
+    }
+    return hi;
   }
   float poolAround(vec3 at,vec3 ray,out vec3 seen){
     seen=vec3(0.);
@@ -153,22 +164,29 @@ export const aroundGLSL = `
     // Even steps as seen from where the picture was taken, so that nothing narrow is
     // stepped over, near or far.
     float off=length(from),sweep=acos(clamp(dot(from,ray)/off,-1.,1.)),before=0.;
-    vec3 look=ray; int layer=0;
+    vec3 look=ray; int layer=0; bool met=false;
     for(int i=1;i<${paces};i++){
       float turned=sweep*float(i)/${paces}.,t=off*sin(turned)/max(1e-4,sin(sweep-turned));
-      vec3 q=from+ray*t; float l=length(q),s=aroundFar(q/l,slot,layer);
-      if(!aroundClear(q,l,s,floorAt)){
-        float lo=before,hi=t;
-        for(int k=0;k<7;k++){
-          float m=.5*(lo+hi); q=from+ray*m; l=length(q); s=aroundFar(q/l,slot,layer);
-          if(aroundClear(q,l,s,floorAt)) lo=m; else hi=m;
+      vec3 q=from+ray*t; float l=length(q);
+      if(!aroundClear(q,l,aroundFar(q/l,slot,layer),floorAt)){
+        float hit=aroundCross(from,ray,before,t,slot,layer,floorAt);
+        vec3 h=from+ray*hit; float far=length(h),s=aroundFar(h/far,slot,layer);
+        // Things farther off, and leaves overhead, hide next to nothing that matters.
+        met=layer==1||far-s<.02+.012*far||s>9.||h.y/far>${f(Math.sin(brow - 0.03))};
+        if(met){ look=h/far; break; }
+        // It only passes behind something. Go on in the picture without the rim.
+        layer=1;
+        if(!aroundClear(q,l,aroundFar(q/l,slot,1),floorAt)){
+          met=true; look=normalize(from+ray*aroundCross(from,ray,before,t,slot,1,floorAt)); break;
         }
-        q=from+ray*hi; l=length(q); s=aroundFar(q/l,slot,layer);
-        // Passing behind something is not meeting it.
-        if(l-s<.02+.012*l||layer==1){ look=q/l; break; }
-        layer=1; before=hi; continue;
       }
       before=t;
+    }
+    // Farther off than the last step the ray turns so little that it closes in by itself.
+    if(!met&&ray.y>${f(Math.sin(brow - 0.03))}) layer=0;
+    if(!met) for(int k=0;k<4;k++){
+      float s=max(aroundFar(look,slot,layer),off+.01),b=dot(from,ray);
+      look=normalize(from+ray*(sqrt(max(0.,b*b-off*off+s*s))-b));
     }
     seen=aroundLight(look,slot,layer);
     return aroundFrom[slot].w;
@@ -193,7 +211,7 @@ const sheet = new T.Mesh(
     vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: `uniform sampler2D picture,depth;uniform mat4 clip;uniform vec3 ahead;uniform float top,start,outer;varying vec2 st;
     void main(){
-      float turn=(st.x-.5)*${f(2 * Math.PI)},rise=${f(lowest)}+${f(Math.PI / 2 - lowest)}*pow(st.y,${f(bend)});
+      float turn=(st.x-.5)*${f(2 * Math.PI)},crown=outer>.5?${f(brow)}:${f(zenith)},rise=${f(lowest)}+(crown-(${f(lowest)}))*pow(st.y,${f(bend)});
       vec3 d=vec3(sin(turn)*cos(rise),sin(rise),-cos(turn)*cos(rise));
       vec4 q=clip*vec4(d,1.);
       vec2 p=q.xy/q.w*.5+.5;
@@ -201,7 +219,6 @@ const sheet = new T.Mesh(
       float deep=textureLod(depth,p,0.).r;
       float along=max(1e-4,dot(d,ahead));
       bool up=d.y>max(abs(d.x),abs(d.z));
-      if(outer>.5&&along>=max(abs(d.x),abs(d.z))-1e-5&&up){ up=false; p.y=min(p.y,.999); deep=1.; }
       if(up!=(top>.5)||(!up&&along<max(abs(d.x),abs(d.z))-1e-5)) discard;
       float away=deep>.999999?60000.:start*${f(far)}/(${f(far)}-deep*(${f(far)}-start))/along;
       gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(400.)),min(away,60000.));
@@ -310,7 +327,6 @@ export function poolPictures(scene: T.Scene) {
     uniforms.depth.value = flat.depthTexture
     uniforms.top.value = k === 4 ? 1 : 0
     uniforms.start.value = start
-    // The second picture has no top of its own. Its sides reach up as far as they can.
     uniforms.outer.value = outer ? 1 : 0
     lens.getWorldDirection(uniforms.ahead.value)
     // Directions only, so the eye's own place drops out.

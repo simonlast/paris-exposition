@@ -1,0 +1,20 @@
+# Pools are dark and mirror what stands around them; shop glass is old
+
+23 December 2026 · Every pool of the fair, every shop window
+
+## Worked
+- Pools were a pale sheet, or a mirror of hand-placed boxes with hard edges. They now mirror the real trees, walls, tiles and urns, stronger at a shallow angle, over a dark silty bottom ([how](../docs/water.md)).
+- The surroundings are drawn once with their distances and followed by each ray. The basin of Sweden and Poland no longer draws both pavilions again in every frame.
+- The basin wall is a thin dark rim, as in A45677 and A45691.
+- The side courts and Lambert's fountain had a flat blue water, because of a space in a name and a colour of their own.
+- Shop glass has shallow hollows, so the horizon and the lamps bend a little. It has dust in the corners, green edges and a paler sky, as in CNAM-XI-17.
+
+## Did not work
+- Steps along the ray that grow with distance left teeth along columns. Even steps of the angle, with an exact crossing, do not.
+- One picture alone: whatever stood behind an urn at the rim was stretched across the water. Hence the second picture without the rim.
+- Leaving out only what stands within 1.8 m of the rim cut a plinth in half. It takes 2.9 m.
+- A bottom in the brown of the plates' paving. In the sun it shone.
+
+## Open
+- The basin of Sweden stands 9 cm below its rim. A45526 looks more like 15 cm, A45691 and A45677 much less.
+- Swaying plants stand still in the mirror.

@@ -45,7 +45,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 
 - Élégance: the winged figures on the patterned walls are missing. Only a 340 px picture of them is known (00159571).
 - Le Clos-Normand: no photograph from the ground has been found, so the walls are plain, the doors are shut and there is no name on them. Ringuet is the cream café behind Sweden in A45691; A73813X, taken during the demolition through bare trees, shows both windows of the south front, the oval over the veranda and the name E. RINGUET ET Cie on the south and east parapets. The west and north fronts are inferred.
-- Sweden's basin has no hole in the ground. The water is a window: `sunk` in `src/cours/pool.ts` finds the stained walls along the line of sight.
+- Sweden's basin has no hole in the ground. The water is a window: `sunk` in `src/cours/pool.ts` finds the stained walls along the line of sight. It is 9 cm since 23 December 2026: A45677 and A45691 show a thin rim, A45526 one of about 15 cm. How the water mirrors: [pools](../water.md).
 - A stall with a green name board stood behind Limoges in A47895S, by the north wall of Austria. One view does not place it, so it is left out.
 - Alpes-Maritimes, Limoges: every inside is shut. No photograph shows one.
 - Polish court: the slab at the door is 32 cm high, because the hall floor is. A45678S shows about 25.
