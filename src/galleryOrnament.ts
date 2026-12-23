@@ -6,7 +6,8 @@ import { carving } from './carving.ts'
 type Opening = typeof import('./portals.json').south & { reach?: number }
 // A45530 and A47154 show paired concave courses around a square pier.
 // Continue the arc around each corner, with a hard return and a stepped lip.
-function capital() {
+// The lower course projects by the given share of the upper one.
+function capital(lower: number) {
   const positions: number[] = [],
     indices: number[] = []
   function point(x: number, y: number, z: number) {
@@ -32,8 +33,8 @@ function capital() {
     }
     // radius, central elevation and rise towards the corner
     const outline = [
-      [0.935, -0.555, 0.19],
-      [0.935, -0.262, 0.218],
+      [lower, -0.555, 0.19],
+      [lower, -0.262, 0.218],
       [1, -0.262, 0.218],
       [1, 0, 0.24],
     ]
@@ -115,7 +116,9 @@ function turret() {
   setSmoothNormals(g)
   return g
 }
-export const cap = capital(),
+// On the shafts between the shops the lower course lies flush with the wall.
+export const cap = capital(0.935),
+  pierCap = capital(0.968),
   crest = turret()
 // A45530 x1510–1660. Four cuts separate wide faces in the return
 // beside the carved jamb. Keep each arris just inside the plinth.
@@ -143,9 +146,10 @@ export const delzaReturn = foldedReturn()
 // The middle span has two curved sections on each shoulder. Keep the corner
 // between them sharp and use the same points for cornice, carving and lights.
 // Heights refer to the middle of the upper moulding. See research/central-crown.md.
-function centralProfile(edge: number, half: number, crown: number, d: number) {
+// A47154 puts the west row's moulding 26 cm lower where it meets the pier.
+function centralProfile(edge: number, half: number, crown: number, foot: number, d: number) {
   const point = (x: number, y: number) => new T.Vector2(x, y + d)
-  const root = point(-edge, 6.635),
+  const root = point(-edge, foot),
     turn = point(1.23 - half, 8.325),
     tip = point(-crown, 10.305)
   // A quadratic's midpoint drops by half the drop of its control point.
@@ -166,7 +170,7 @@ function centralProfile(edge: number, half: number, crown: number, d: number) {
 }
 
 export function arcProfile({ center, half, high, crown, reach }: Opening, d: number) {
-  if (center === 0) return centralProfile(half + (reach ?? 2.67), half, crown, d)
+  if (center === 0) return centralProfile(half + (reach ?? 2.67), half, crown, reach ? 6.7 : 6.375, d)
   const edge = half + 3.08
   // Rol 751 west face. Projected shoulder rises from the return, then
   // bends sharply up towards the lip above the flat part of the soffit.
@@ -280,9 +284,9 @@ export function archRelief(
       const row = t * g.parameters.heightSegments
       let y = centralCheek
         ? bottom +
-          Math.min(row, 68) * (periodY / 36) +
-          (Math.max(0, row - 68) * (top - bottom - (68 * periodY) / 36)) /
-            (g.parameters.heightSegments - 68)
+          Math.min(row, 60) * (periodY / 36) +
+          (Math.max(0, row - 60) * (top - bottom - (60 * periodY) / 36)) /
+            (g.parameters.heightSegments - 60)
         : bottom + (top - bottom) * t
       if (centralCheek) {
         // Both grids use 60 rows above the spring at the joint. The lower
@@ -372,9 +376,9 @@ export function archRelief(
 // Close the mounting side of the curved shell.
 function fixture() {
   const lower = 7.275,
-    start = 0.478,
-    reach = 0.25,
-    rise = 0.383,
+    start = 0.43,
+    reach = 0.245,
+    rise = 0.36,
     y = lower + 0.117
   // Keep the measured lip and crown. Both A45530 and A47154
   // show a tall, shallow return, with the bulb just below it.
@@ -390,10 +394,10 @@ function fixture() {
   const outer = [...arc(0), new T.Vector2(start + reach, lower)]
   const inner = [...arc(0.028), new T.Vector2(start + reach - 0.028, lower)]
   const shell = new T.ExtrudeGeometry(new T.Shape([...outer, ...inner.slice().reverse()]), {
-    depth: 0.222,
+    depth: 0.29,
     bevelEnabled: false,
   })
-  shell.translate(0, 0, -0.111)
+  shell.translate(0, 0, -0.145)
   // Close the outer cheek only. The bulb remains accessible from below.
   const cheek = new T.ExtrudeGeometry(new T.Shape([...inner, new T.Vector2(start, lower)]), {
     depth: 1,
@@ -411,13 +415,13 @@ export function pierLamp(
   socket: T.BufferGeometry,
   bead: T.BufferGeometry,
   i: number,
-  neck: number,
 ) {
-  const lowered = neck * 0.52
+  const x = i * 0.892,
+    lowered = 0.16
   // A short return under the visor catches light in both plates.
-  put(returnBlock, stucco, 0xe1d9c9, i * 0.788, 7.229 - lowered, 0.49, 0.14, 0.208, 0.084)
-  put(hood, stucco, 0xf1e7d3, i * 0.754, -lowered, 0, 1, 1, 1, 0, 0, -Math.PI / 2)
-  put(hoodCheek, stucco, 0xd7cfc3, i * 0.855, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
-  put(socket, bronze, 0x282626, i * 0.803, 7.445 - lowered, 0.666, 0.009, 0.334, 0.009)
-  put(bead, stone, 0xbab09f, i * 0.803, 7.253 - lowered, 0.666, 0.038, 0.038, 0.038)
+  put(returnBlock, stucco, 0xe1d9c9, x, 7.035, 0.45, 0.275, 0.19, 0.06)
+  put(hood, stucco, 0xf1e7d3, x, -lowered, 0, 1, 1, 1, 0, 0, -Math.PI / 2)
+  put(hoodCheek, stucco, 0xd7cfc3, i * 1.012, -lowered, 0, 1, 1, 0.02, 0, 0, -Math.PI / 2)
+  put(socket, bronze, 0x282626, x, 7.325, 0.575, 0.009, 0.35, 0.009)
+  put(bead, stone, 0xbab09f, x, 7.13, 0.575, 0.055, 0.055, 0.055)
 }

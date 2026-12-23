@@ -209,73 +209,92 @@ def tile():
     big = lambda z: cv2.resize(np.pad(z, 6, mode='wrap').astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)[6 * k : -6 * k, 6 * k : -6 * k]
     cuts = big(np.minimum(chisel(dark, 0, mm, 22, 9, 420, 0, True), 0))
     forms = flowers(H * k, W * k, TILE, curve)
-    h = blur(big(0.15 * form) + forms + 0.8 * cuts, 1, True)
-    tone, mm = big(tone), mm / k
-    grain = np.clip(tone / blur(tone, 10, True), 0.9, 1.08)
-    return h, crease(h, mm, True) * grain
+    h = blur(big(0.3 * form) + forms + 0.8 * cuts, 1, True)
+    # The faces take the tone of the plate itself: the drawn forms alone come out
+    # smooth and blown up, and lose every line scratched into the leaves.
+    plate, mm = big(blur(tone, 1.2, True)), mm / k
+    plate = plate / np.median(plate)
+    # Averaging eight copies spreads each cut by about 6 mm. Draw it in again.
+    plate = np.clip((plate + 0.9 * (plate - blur(plate, 5 / mm, True))) ** 1.7, 0.25, 1.25)
+    return h, np.sqrt(np.clip(crease(h, mm, True), 0, None)) * plate
 
 
 # The hanging panel -----------------------------------------------------------
 PAD, WIDE, TALL, MM = 40, 480, 1402, 2.0
 HEAD = 106, 60  # row of the head at the axis, and its rise to the corners
 # Lower outline, as share of the half width and row.
-FOOT = np.array([[1.0, 1036], [0.83, 1070], [0.62, 1135], [0.42, 1215], [0.25, 1300], [0.12, 1380], [0.03, 1436], [0, 1448]])
+FOOT = np.array([[1.0, 1036], [0.83, 1062], [0.62, 1108], [0.4, 1195], [0.22, 1275], [0.12, 1335], [0.04, 1395], [0, 1448]])
+POCKET = 0.45  # how much darker the ground of a pocket is
 
 
-# Share of the panel that the carving takes within its frame.
-FIT = 0.917
+def lower_edge(u):
+    from scipy.interpolate import PchipInterpolator
+    return PchipInterpolator(FOOT[::-1, 0], FOOT[::-1, 1])(np.clip(u, 0, 1))
 
 
-# The bands of the panel, read by eye from the unfolded, mirrored plate (run this
-# with --plate to see it). Right half only: distance from the axis, row, and half
-# the width of the band there. Back ones first.
+RIM = 14  # width of the plain edge at the sides
+
+
+# The bands of the panel, read by eye from the plate of A47154 laid flat, both its
+# halves (run this with --plate to see it). Distance from the axis, row, and half
+# the width of the band there. The second number is how many lines are drawn along
+# the band. Back ones first.
 RIBS = [
     # The leaves at the side, each with its tip at the border.
-    [(132, 838, 8), (182, 806, 13), (240, 752, 9)],
-    [(150, 742, 8), (190, 690, 13), (226, 640, 14), (244, 610, 8)],
-    [(164, 640, 8), (186, 606, 13), (206, 560, 13), (240, 540, 8)],
-    [(140, 610, 8), (164, 566, 14), (190, 520, 15), (214, 478, 14), (242, 462, 8)],
-    [(128, 566, 8), (146, 500, 14), (166, 446, 17), (196, 414, 16), (242, 404, 9)],
+    (1, [(120, 868, 6), (160, 846, 15), (200, 832, 13), (240, 826, 5)]),
+    (2, [(150, 838, 6), (182, 780, 19), (206, 724, 19), (222, 684, 14), (241, 656, 5)]),
+    (1, [(178, 836, 5), (206, 806, 10), (241, 794, 5)]),
+    (1, [(176, 700, 5), (196, 640, 17), (214, 596, 14), (241, 568, 5)]),
+    (2, [(152, 640, 6), (172, 574, 19), (192, 526, 20), (214, 500, 14), (241, 488, 5)]),
     # The plumes of the spray.
-    [(112, 300, 8), (124, 212, 15), (142, 150, 17), (176, 96, 17), (240, 70, 12)],
-    [(108, 540, 9), (116, 460, 16), (124, 380, 18), (138, 310, 19), (164, 252, 19), (200, 228, 17), (242, 236, 9)],
-    [(84, 470, 9), (88, 380, 17), (98, 290, 20), (112, 200, 20), (132, 120, 20), (164, 40, 18)],
-    # The loop round each eye, then the inner plume. It runs down into a strap that
-    # crosses its twin on the axis and rolls up into the upper scroll.
-    [(26, 352, 9), (54, 440, 10), (78, 470, 11), (84, 520, 11), (72, 570, 10), (52, 596, 9)],
-    [(-14, 520, 12), (0, 490, 12), (14, 462, 12), (29, 415, 12), (31, 362, 13), (42, 300, 17), (54, 230, 22), (62, 150, 24), (64, 60, 24)],
-    [(28, 552, 9), (29, 600, 12), (24, 650, 13), (22, 700, 14), (32, 760, 16), (56, 812, 17), (98, 852, 18), (150, 860, 18), (200, 890, 18), (226, 940, 17),
-     (216, 994, 17), (172, 1026, 18), (124, 1022, 17), (92, 990, 15), (90, 948, 14), (116, 926, 14), (144, 940, 14), (146, 966, 13), (128, 974, 12)],
-    [(-14, 460, 12), (0, 490, 12), (16, 524, 12), (34, 566, 13), (66, 594, 15), (112, 596, 17), (156, 624, 18), (168, 674, 17), (144, 716, 16),
-     (100, 730, 15), (68, 706, 14), (64, 668, 12), (88, 652, 11), (116, 662, 11), (122, 686, 10), (106, 698, 9)],
+    (2, [(132, 640, 6), (150, 540, 17), (166, 460, 21), (182, 390, 22), (204, 334, 18), (241, 302, 6)]),
+    (1, [(160, 210, 5), (174, 150, 9), (200, 108, 10), (238, 78, 5)]),
+    (2, [(108, 640, 7), (118, 540, 15), (128, 450, 18), (140, 370, 19), (154, 300, 19), (176, 236, 18), (204, 172, 15), (241, 136, 6)]),
+    (2, [(76, 500, 7), (90, 420, 15), (102, 350, 19), (112, 280, 20), (126, 210, 21), (144, 150, 19), (166, 108, 14), (196, 78, 7)]),
+    (1, [(62, 400, 5), (74, 310, 10), (88, 230, 14), (104, 170, 17), (122, 124, 15), (138, 84, 11)]),
+    (2, [(20, 500, 7), (24, 420, 13), (32, 340, 18), (40, 260, 21), (48, 190, 24), (52, 140, 25), (52, 92, 24)]),
+    # The curl round each eye.
+    (2, [(-8, 632, 8), (12, 596, 11), (24, 556, 12), (32, 520, 12), (54, 501, 12), (80, 510, 13), (92, 540, 13), (84, 572, 11), (66, 584, 8), (56, 574, 5)]),
+    # The strap that leaves the upper scroll, crosses its twin on the axis and rolls
+    # up into the lower one.
+    (3, [(74, 668, 12), (44, 690, 15), (22, 730, 16), (16, 772, 18), (34, 820, 20), (54, 862, 21), (84, 892, 19), (128, 903, 18), (174, 914, 18), (206, 944, 18),
+         (218, 988, 18), (206, 1034, 18), (172, 1064, 19), (130, 1066, 19), (94, 1044, 20), (78, 1004, 20), (92, 966, 18), (124, 954, 16), (150, 970, 15), (156, 996, 14), (140, 1014, 12), (124, 1006, 8)]),
+    # The upper scroll, from the axis out and round.
+    (3, [(-16, 556, 8), (0, 578, 10), (18, 606, 13), (50, 632, 17), (98, 640, 19), (144, 654, 20), (174, 690, 20), (180, 734, 20), (158, 772, 20),
+         (116, 785, 20), (74, 772, 18), (54, 738, 16), (66, 706, 15), (94, 695, 14), (120, 708, 14), (126, 732, 13), (110, 748, 11), (96, 740, 8)]),
     # The reeds of the foot.
-    [(76, 1056, 5), (80, 1100, 9), (62, 1176, 5)],
-    [(54, 1040, 6), (52, 1120, 10), (36, 1230, 7), (20, 1300, 4)],
-    [(24, 842, 8), (30, 940, 13), (28, 1080, 12), (18, 1220, 9), (6, 1330, 4)],
-    [(0, 960, 6), (0, 1080, 10), (0, 1230, 8), (0, 1370, 4)],
+    (1, [(150, 1088, 4), (118, 1130, 7), (92, 1184, 6), (66, 1236, 4)]),
+    (1, [(84, 1096, 5), (78, 1150, 11), (58, 1230, 8), (34, 1300, 4)]),
+    (1, [(46, 960, 5), (50, 1040, 11), (48, 1120, 12), (36, 1220, 9), (18, 1318, 4)]),
+    (1, [(20, 900, 6), (22, 980, 13), (20, 1080, 15), (16, 1200, 12), (8, 1330, 5)]),
 ]
 
 
-# Where the panel is cut right down, read from the same plate: closed outlines of
-# the right half, as distance from the axis and row.
+# Where the panel is cut right down, read from the same plate: closed outlines, as
+# distance from the axis and row.
 POCKETS = [
-    [(-9, 60), (17, 62), (20, 110), (17, 170), (9, 240), (-3, 284)],
-    [(82, 62), (120, 46), (110, 80), (98, 94)],
-    [(176, 40), (240, 8), (240, 60), (206, 63)],
-    [(232, 104), (239, 140), (216, 186), (176, 224), (157, 222), (162, 194), (186, 146), (210, 112)],
-    [(214, 308), (240, 296), (240, 394), (214, 400), (195, 372), (198, 336)],
-    [(-18, 448), (0, 427), (18, 448), (0, 470)],
-    [(34, 488), (52, 479), (72, 486), (72, 518), (57, 548), (43, 526)],
-    [(-21, 584), (0, 545), (21, 584), (10, 616), (0, 644), (-10, 616)],
-    [(240, 545), (240, 607), (216, 602), (212, 574)],
-    [(240, 630), (240, 724), (214, 718), (202, 690), (220, 652)],
-    [(50, 741), (82, 752), (122, 748), (104, 768), (72, 772), (55, 764)],
-    [(-14, 790), (0, 760), (14, 790), (29, 836), (14, 858), (-14, 858), (-29, 836)],
-    [(-9, 886), (0, 872), (9, 886), (7, 920), (0, 948), (-7, 920)],
-    [(240, 798), (240, 874), (212, 868), (198, 842)],
-    [(110, 897), (150, 885), (185, 900), (205, 936), (197, 976), (172, 994), (163, 977), (178, 944), (163, 915), (132, 907)],
-    [(59, 928), (70, 960), (73, 1010), (66, 1048), (53, 1040), (50, 980)],
-    [(190, 1036), (148, 1092), (100, 1172), (60, 1256), (28, 1334), (0, 1378), (-6, 1366), (22, 1300), (48, 1226), (82, 1146), (120, 1080), (160, 1044)],
+    [(-22, 122), (0, 116), (22, 122), (28, 142), (17, 186), (12, 240), (5, 292), (0, 304), (-5, 292), (-12, 240), (-17, 186), (-28, 142)],
+    [(68, 102), (110, 100), (102, 118), (90, 136), (80, 122)],
+    [(178, 84), (236, 46), (238, 66), (214, 82), (190, 104), (172, 124)],
+    [(238, 92), (238, 122), (212, 134), (192, 150), (198, 124), (216, 104)],
+    [(238, 152), (238, 192), (216, 226), (190, 270), (166, 298), (160, 280), (178, 234), (206, 180)],
+    [(238, 320), (238, 474), (216, 484), (202, 470), (200, 420), (212, 360)],
+    [(238, 506), (238, 554), (214, 572), (206, 556), (218, 526)],
+    [(238, 582), (238, 646), (218, 660), (208, 646), (218, 608)],
+    [(238, 672), (238, 782), (216, 790), (208, 766), (222, 714)],
+    [(238, 806), (238, 818), (220, 822), (214, 816)],
+    [(238, 840), (238, 912), (222, 900), (200, 876), (204, 852)],
+    [(-20, 488), (0, 467), (20, 488), (0, 509)],
+    [(38, 540), (46, 520), (62, 522), (74, 538), (68, 560), (52, 566), (42, 556)],
+    [(-26, 630), (0, 594), (26, 630), (10, 648), (-10, 648)],
+    [(-7, 716), (0, 706), (7, 716), (0, 728)],
+    [(-42, 896), (-18, 850), (0, 812), (18, 850), (42, 896), (20, 906), (-20, 906)],
+    [(-14, 924), (14, 924), (11, 970), (0, 1000), (-11, 970)],
+    [(78, 668), (100, 661), (126, 667), (150, 690), (134, 686), (112, 677), (92, 677), (76, 684)],
+    [(46, 794), (62, 786), (84, 804), (130, 805), (148, 800), (140, 816), (88, 820), (62, 826)],
+    [(72, 962), (92, 934), (130, 922), (164, 930), (188, 956), (196, 990), (186, 1026), (166, 1046), (158, 1040), (176, 1012), (178, 984), (164, 954), (134, 938), (104, 944), (84, 966)],
+    [(58, 976), (64, 1000), (68, 1056), (62, 1076), (50, 1068), (54, 1020)],
+    [(98, 1132), (116, 1100), (146, 1096), (126, 1124), (106, 1144)],
 ]
 
 
@@ -284,7 +303,7 @@ def pockets(shape, k):
     half = np.zeros(shape, np.uint8)
     for points in POCKETS:
         ring = curve([(x, y, 1) for x, y in points + points[:1]])[:, :2]
-        cv2.fillPoly(half, [np.int32(np.round((ring + [WIDE / 2, 0]) * k * 16))], 1, cv2.LINE_8, 4)
+        cv2.fillPoly(half, [np.int32(np.round((ring + [WIDE / 2, -PAD]) * k * 16))], 1, cv2.LINE_8, 4)
     half[:, : shape[1] // 2] = 0
     out = np.maximum(half, half[:, ::-1])
     return cv2.distanceTransform(out, cv2.DIST_L2, 5) / k
@@ -302,20 +321,24 @@ def curve(points):
 
 
 def ribbed(ground, k):
-    """Lay the bands over the ground. They are broad and gently rounded, with
-    a turned edge and a cut round them where they cross."""
+    """Lay the bands over the ground. They are flat ribbons with soft edges, lines
+    drawn along them, and a cut round them where they cross."""
     from scipy.spatial import cKDTree
     high, wide = ground.shape
     y, x = np.mgrid[0:high, 0:wide] / k
-    a = abs(x - WIDE / 2 + 0.5 / k)
+    y, a = y + PAD, abs(x - WIDE / 2 + 0.5 / k)
     h = ground.copy()
     hand = np.random.default_rng(25)
-    for n, points in enumerate(RIBS):
+    # The rolls are solid: their turns stand on a disc, not on the ground.
+    discs = (np.hypot(a - at, y - row) - size for at, row, size in ((134, 998, 58), (110, 722, 66)))
+    for lines, points in RIBS:
+        if lines == 3:
+            h = np.maximum(h, 15 * np.clip(-next(discs) / 3, 0, 1))
         line = curve(points)
         # No two strokes of a modelling tool are quite alike.
         knots = np.arange(0, len(line) + 45, 45)
-        waver = np.interp(np.arange(len(line)), knots, hand.normal(size=len(knots)))
-        line[:, 2] *= (1.14 if n > 8 else 1.06) * (1 + 0.04 * waver)
+        waver = [np.interp(np.arange(len(line)), knots, hand.normal(size=len(knots))) for _ in range(2)]
+        line[:, 2] *= 1 + 0.05 * waver[0]
         ends = line[[0, -1]].copy()
         line = cv2.GaussianBlur(line, (1, 0), sigmaX=0.1, sigmaY=14, borderType=cv2.BORDER_REPLICATE)
         line = np.vstack([ends[:1], line, ends[1:]]).astype(np.float32)
@@ -325,13 +348,21 @@ def ribbed(ground, k):
         at = np.minimum(at, len(line) - 1)
         half = line[at, 2]
         t = np.minimum(away / half, 2)
-        roll = np.sqrt(np.clip(1 - np.clip((t - 0.84) / 0.16, 0, 1) ** 2, 0, 1))
-        groove = np.where((half > 13), np.exp(-((away / 2.1) ** 2)), 0)
-        top = 20 + 0.55 * half + 5 * (n > 8) + 5 * np.linspace(0, 1, len(line))[at] * (n > 8)
+        run = np.gradient(line[:, :2], axis=0)
+        across = np.where((a[near] - line[at, 0]) * run[at, 1] - (y[near] - line[at, 1]) * run[at, 0] < 0, -t, t)
+        rounded = np.sqrt(np.clip(1 - np.clip((t - 0.72) / 0.28, 0, 1) ** 2, 0, 1))
+        # Each line is a narrow V. It fades where the band gets too thin for it.
+        room = np.clip((half - 7) / 5, 0, 1)
+        press = np.interp(at, np.arange(len(line)), np.interp(np.arange(len(line)), knots, hand.uniform(0.35, 1, len(knots))))
+        cuts = 0
+        for place in np.linspace(-1, 1, lines + 2)[1:-1]:
+            shift = 0.05 * np.interp(at, np.arange(len(waver[1])), waver[1])
+            cuts = np.maximum(cuts, np.clip(1 - abs(across - place * 0.92 - shift) * half / 3.2, 0, 1))
+        top = 22 + 0.35 * half + 6 * (lines == 3) + 4 * np.linspace(0, 1, len(line))[at] * (lines == 3)
         now = h[near]
-        cut = np.clip((away - half) / 3.5, 0, 1)
-        behind = np.where(away < half + 3.5, np.minimum(now, 4 + (now - 4) * cut), now)
-        h[near] = np.where(t < 1, np.maximum(top * roll * (1 - (0.36 * np.minimum(t, 1) ** 2 if n > 8 else 0.5 * np.minimum(t, 1))) - (2 * groove if n > 8 else 0), np.minimum(behind, 4)), behind)
+        cut = np.clip((away - half) / 3, 0, 1)
+        behind = np.where(away < half + 3, np.minimum(now, 5 + (now - 5) * cut), now)
+        h[near] = np.where(t < 1, np.maximum(top * rounded * (1 - 0.14 * np.minimum(t, 1) ** 2) - 6.5 * room * press * cuts, np.minimum(behind, 5)), behind)
     return h
 
 
@@ -384,7 +415,7 @@ def drop():
     if '--plate' in sys.argv:
         cv2.imwrite('panel-plate.png', np.clip(128 + 45 * fine, 0, 255))
     # The plate is 78 pixels across the panel, too few for a filter to carve
-    # from. It gives the holes and the broad swell. The ribs are drawn over it.
+    # from. It gives the broad swell. The bands are drawn over it.
     k = 2
     crop = np.s_[PAD : PAD + TALL + 14, PAD : PAD + WIDE]
     big = lambda z: cv2.resize(z[crop].astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
@@ -397,31 +428,27 @@ def drop():
     h = blur((h + h[:, ::-1]) / 2, 0.8)
     grain = big(q - b)
     grain = (grain + grain[:, ::-1]) / 2
-    # All this is the carving within the frame. In Rol 753 it takes 189 of the
-    # 206 pixels across. The frame goes round it, and is thicker at the head.
-    fit = np.float32([[FIT, 0, k * WIDE / 2 * (1 - FIT)], [0, FIT, k * (36 - 6 * FIT)]])
-    place = lambda z, rim: cv2.warpAffine(z.astype(np.float32), fit, h.shape[::-1], flags=cv2.INTER_LINEAR, borderValue=rim)
-    yy, xx = np.mgrid[0 : h.shape[0], 0 : h.shape[1]] / k
+    # The two halves were modelled by hand, so they never quite match.
+    hand = np.random.default_rng(7)
+    yy, xx = np.mgrid[0 : h.shape[0], 0 : h.shape[1]].astype(np.float32)
+    drift = [cv2.resize(cv2.GaussianBlur(hand.normal(size=(24, 9)).astype(np.float32), (0, 0), 1), h.shape[::-1], interpolation=cv2.INTER_CUBIC) for _ in range(2)]
+    h, grain = (cv2.remap(z.astype(np.float32), xx + 9 * k * drift[0], yy + 11 * k * drift[1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE) for z in (h, grain))
+    # A narrow plain edge holds it, a little wider under the head.
+    yy, xx = yy / k, xx / k
     side = abs(xx - WIDE / 2 + 0.5 / k) / (WIDE / 2)
-    lower = np.interp(side, FOOT[::-1, 0], FOOT[::-1, 1]) - PAD
+    lower = lower_edge(side) - PAD
     upper = HEAD[0] - PAD - HEAD[1] * side**2
     panel = ((yy > upper) & (yy < lower)).astype(np.uint8)
     panel[:, [0, -1]] = 0
     edge = cv2.distanceTransform(panel, cv2.DIST_L2, 5) / k
-    broad = 23 + 15 * np.clip(1 - (yy - upper - 10) / 40, 0, 1)
-    across = np.clip(edge / broad, 0, 1.6)
-    crown = np.clip(1 - (yy - upper - 14) / 30, 0, 1)
-    frame = (36 + 12 * crown * np.sin(np.pi * np.clip(across, 0, 1)) ** 0.7) * np.clip(edge / 2.5, 0, 1) ** 0.5 * np.clip((1.08 - across) / 0.1, 0, 1) ** 0.5
-    frame -= 3 * (1 - crown) * np.exp(-(((across - 0.72) / 0.07) ** 2))
-    h, grain = place(h, 0), place(grain, 0)
-    h = np.where(across < 1.08, np.maximum(frame, 0), h)
-    # Beside the last reed the ground is cut down as far as the point.
-    h = np.where((across >= 1.08) & (h < 14), h * np.clip((1210 - yy) / 90, 0, 1), h)
-    h = h * (panel > 0)
-    h = np.where(edge < 7, blur(h, 2.6), blur(h, 0.8))
+    crown = np.clip(1 - (yy - upper - 12) / 24, 0, 1)
+    across = edge / (RIM + 5 * crown)
+    rim = 34 * np.clip(edge / 2.5, 0, 1) ** 0.5 * np.clip((1.1 - across) / 0.12, 0, 1) ** 0.5
+    h = np.where(across < 1.1, np.maximum(rim, 0), h) * (panel > 0)
+    h = np.where(edge < 7, blur(h, 2.2), blur(h, 0.7))
     deep = np.clip(1 - h / 8, 0, 1) * (across > 1) * panel
     tone = crease(h, MM / k) * (1 + np.clip(grain, -1, 1) * 0.05)
-    tone = tone * (1 - 0.8 * blur(deep, 2)) * np.where((across < 1.05) & (panel > 0), 1.1 + 0.12 * crown, 1)
+    tone = 1.1 * tone * (1 - POCKET * blur(deep, 2))
     return h, tone.astype(np.float32)
 
 
@@ -460,7 +487,6 @@ def rake(h, mmx, mmy, light=(-0.45, 0.6, 0.66)):
 if __name__ == '__main__':
     arch, arch_tone = tile()
     panel, panel_tone = drop()
-    arch_tone = arch_tone * daylight(arch, TILE[0] / arch.shape[1], True)
     panel_tone = panel_tone * daylight(panel, MM / 2)
     maps('arch', arch, arch_tone, TILE[0] / arch.shape[1], TILE[1] / arch.shape[0], True)
     maps('pier', panel, panel_tone, MM / 2, MM / 2, False)

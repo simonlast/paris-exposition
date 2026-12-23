@@ -221,7 +221,7 @@ export function checkGalleryRoof(scene) {
         const ridge = top(0)
         const crest = sign > 0 ? [10.22, 9.2, 8.31, 7.41, 7.32] : [10.25, 9.2, 8.31, 7.41, 7.32]
         const level = side < 0 ? crest[i] : [10.37, 9.4, 8.65, 7.7, 7.45][i]
-        const scale = (level - y) / 9.04
+        const scale = (level - y) / 8.92
         if (side > 0 && sign < 0 && i < 4) {
           // At the corner nearest the camera, sample the upper crest,
           // projecting lip and held-out visor through the actual geometry.
@@ -230,17 +230,17 @@ export function checkGalleryRoof(scene) {
             const p = new T.Vector3(x + dx, y + h, z + dz).project(delza)
             return (1 - p.y) * 950
           }
-          const crestRow = row(3.25, 0.47)
-          const lipRow = row(3.55, 0.86)
+          const crestRow = row(3.13, 0.47)
+          const lipRow = row(3.46, 0.75)
           const target = [316, 795, 1023, 1170][i]
           const lip = [369, 839, 1056, 1201][i]
           assert.ok(Math.abs(crestRow - target) < [26, 15, 15, 18][i], 'Eastern crown at ' + z)
           assert.ok(Math.abs(lipRow - lip) < [17, 18, 18, 32][i], 'Eastern cornice at ' + z)
           // Upwards from the pavement, a ray into the visor should hit
           // the rolled lower edge before the main capital.
-          ray.set(new T.Vector3(14.715, 5, z + 0.798), new T.Vector3(0, 1, 0))
+          ray.set(new T.Vector3(14.661, 5, z + 0.892), new T.Vector3(0, 1, 0))
           const hood = hit()
-          assert.ok(hood && Math.abs(hood.y - y - 7.275 * scale) < 0.004)
+          assert.ok(hood && Math.abs(hood.y - y - 7.115 * scale) < 0.004)
           const visor = (1 - hood.project(delza).y) * 950
           assert.ok(Math.abs(visor - [577, 995, 1144, 1260][i]) < 38, 'Eastern visor at ' + z)
           // The last eave must stand proud of the main roof. A shorter

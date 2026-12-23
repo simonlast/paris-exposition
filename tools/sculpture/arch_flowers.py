@@ -25,7 +25,7 @@ FACES = [
 ]
 # Stems: points along the middle with half the width there.
 STEMS = [
-    [(150, 380, 8), (168, 560, 17), (158, 780, 22), (166, 1010, 20), (178, 1210, 10)],
+    [(138, 690, 10), (150, 800, 22), (160, 1010, 22), (174, 1210, 10)],
     [(366, 890, 12), (388, 1010, 20), (430, 1100, 22), (506, 1190, 20)],
     [(590, 304, 10), (700, 344, 18), (824, 398, 22), (908, 500, 24), (948, 650, 16)],
     [(490, 1176, 12), (610, 1184, 24), (712, 1244, 30), (764, 1350, 32), (780, 1480, 32), (786, 1640, 30), (806, 1720, 14)],
@@ -33,6 +33,7 @@ STEMS = [
 # Blooms: middle, radius and height, then the cup's middle, radius and depth.
 BLOOMS = [
     (1130, 20, 192, 9, 1092, 40, 106, 15), (735, 1090, 140, 9, 742, 1096, 82, 15), (820, 256, 126, 7, 812, 262, 88, 13),
+    # A fringed bloom. Its folds and dots are too fine to draw. The plate gives them.
     (1400, 785, 268, 11, 0, 0, 0, 0),
     (370, 245, 92, 11, 326, 232, 32, 16), (576, 240, 74, 10, 552, 232, 27, 14), (1010, 226, 80, 10, 982, 216, 33, 14),
     (200, 560, 100, 11, 188, 516, 40, 15), (272, 914, 76, 9, 260, 910, 29, 13), (286, 1084, 94, 12, 262, 1058, 46, 16),
@@ -118,12 +119,6 @@ def flowers(high, wide, tile, curve):
             vein(outline, top)
     for bx, by, size, top, cx, cy, across, depth in BLOOMS:
         lay(circle(bx, by, size), top)
-        if size > 200:
-            # Broad, ragged petals lie over each other round the second flower.
-            for i in range(11):
-                a = 2 * np.pi * (i + 0.2 * hand.normal()) / 11
-                lay(circle(bx + 176 * np.cos(a), by + 176 * np.sin(a), 92, 0.1), top + 2.5 * hand.uniform(), 17, 1, 3)
-            lay(circle(bx, by, 120, 0.06), top + 1.5, 20, 2, 3)
         if depth:
             cup(circle(cx, cy, across, 0.04), depth)
     for points in STEMS:
@@ -131,9 +126,5 @@ def flowers(high, wide, tile, curve):
     # The large rose is a wide flat petal round a sunken heart.
     lay(ring(ROSE), 17)
     cup(circle(618, 668, 176, 0.04), 7, 3)
-    for i in range(5):
-        a = 0.5 + 2 * np.pi * i / 5
-        lay(circle(622 + 84 * np.cos(a), 684 + 84 * np.sin(a), 74 - 4 * i, 0.07), 13 + 0.8 * i, 18, 1, 3)
-    cup(circle(606, 700, 44, 0.05), 5, 5)
-    lay(circle(600, 714, 26), 12, 12, 0, 3)
+    # The small petals of the heart are faint. The plate gives them.
     return h
