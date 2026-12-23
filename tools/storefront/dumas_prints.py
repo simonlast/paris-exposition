@@ -128,7 +128,7 @@ def check(n=640):
             else:
                 for path in signs[order[j][i]]:
                     p = smooth([(x + w * (0.18 + 0.64 * u), y + h * (0.18 + 0.64 * v)) for u, v in path])
-                    cv2.polylines(ink, [np.int32(p * c * 16)], False, 255, round(0.07 * c), cv2.LINE_AA, 4)
+                    cv2.polylines(ink, [np.int32(p * c * 16)], False, 255, round(0.058 * c), cv2.LINE_AA, 4)
     # Blocks never meet exactly: the edge wanders by a thread.
     dx, dy = (noise(n, n, 5, wrap=True) * 0.3 for _ in range(2))
     yy, xx = np.mgrid[:n, :n].astype(np.float32)
@@ -140,8 +140,8 @@ def check(n=640):
         return cv2.remap(m, xx + dx.astype(np.float32) + 8, yy + dy.astype(np.float32) + 8, cv2.INTER_LINEAR)[..., None]
 
     im = rgb(232, 225, 208) * (1 + 0.012 * noise(n, n, 14, wrap=True))[..., None]
-    im = im + (rgb(112, 70, 54) - im) * print_(mid) * 0.95
-    im = im + (rgb(50, 36, 38) - im) * print_(heart, 5) * 0.95
+    im = im + (rgb(134, 108, 88) - im) * print_(mid) * 0.95
+    im = im + (rgb(82, 62, 54) - im) * print_(heart, 7) * 0.95
     im = im + (rgb(58, 46, 50) - im) * print_(line) * 0.86
     dark = rgb(43, 37, 46) * (1 + 0.06 * noise(n, n, 1.1, wrap=True) + 0.05 * noise(n, n, 9, wrap=True))[..., None]
     a = print_(ink)
@@ -151,242 +151,50 @@ def check(n=640):
 place('check', check(), 0, 0, 8)
 
 # ---- The flowered print -------------------------------------------------------------
-# One repeat is 134 x 161 pixels of the plate, or 0.33 x 0.40 m. Kind, middle and
-# size of each motif in those pixels, from (1560, 960).
-flowers = [
-    ('mop', 9.5, 112, 14.5, 0),
-    ('mop', 78, 86, 11, 0.3),
-    ('daisy', 82, 28, 13.5, 0),
-    ('peony', 32, 6.5, 10, 0.2),
-    ('rose', 85, 157, 9.5, 2.2),
-    ('rose', 38, 75, 9.5, 0.3),
-    ('rose', 53, 71, 8.5, 1.4),
-    ('rose', 127, 50, 8, 3.9),
-    ('rose', 105, 145, 8.5, 2.6),
-    ('rose', 47, 127, 7.5, 0.7),
-    ('rose', 30, 98, 7, 1.9),
-    ('rose', 44, 145, 6.5, 5.0),
-    ('tulip', 109, 8, 8, 0),
-    ('arc', 20, 157, 7.5, 0),
-    ('mop', 7, 9, 7.8, 0.1),
-    ('drops', 9, 22, 6, 0),
-    ('rose', 17, 74, 5.2, 0.8),
-    ('rose', 45, 100, 5.5, 2.9),
-    ('daisy', 85, 46, 6, 0.5),
-    ('rose', 108, 36, 4.6, 0.4),
-    ('mop', 115, 51, 6.5, 0),
-    ('rose', 103, 69, 5.6, 3.2),
-    ('rose', 114, 75, 4.8, 1.2),
-    ('rose', 131, 133, 5.5, 4.4),
-    ('rose', 90, 40, 4, 0),
-    ('bells', 53, 23, 9, 0),
-    ('bells', 105, 120, 7, 0.6),
-    ('tails', 72, 128, 14, 0),
-    ('tails', 118, 4, 7, 0.2),
-    ('fern', 24, 137, 9, 0.4),
-    ('fern', 62, 52, 9, 1.2),
-    ('fern', 97, 92, 9, 2.6),
-    ('fern', 118, 98, 8, 3.8),
-    ('fern', 18, 50, 9, 5.1),
-    ('fern', 42, 47, 8, 3.0),
-    ('fern', 126, 22, 7, 0.9),
-    ('fern', 60, 104, 8, 4.4),
-    ('fern', 92, 112, 7, 5.6),
-    ('fern', 12, 88, 6, 2.0),
-    ('fern', 60, 4, 8, 4.9),
-]
+# One repeat is 130 x 161 pixels of the plate, or 0.32 x 0.40 m. Its outlines are
+# traced from the flat gown by dumas_trace.py, at eight tones from the ground up.
+trace = json.loads((Path(__file__).with_name('dumas_trace.json')).read_text())
+W0, H0 = trace['size']
 
 
-def blossom(kind, x, y, r, a, out):
-    """Yield (layer tone, polygon). Tones: 0 deep, 1 shade, 2 petal, 3 light, 4 leaf, 5 leaf light."""
-
-    def petal(cx, cy, d, long, wide, tone, bend=0.0, tip=0.35):
-        pts = []
-        for t in np.linspace(0, 2 * pi, 22, endpoint=False):
-            u, v = cos(t), sin(t)
-            u2 = u * long
-            v2 = v * wide * (1 - tip * u) + bend * long * u * u
-            pts.append((cx + u2 * cos(d) - v2 * sin(d), cy + u2 * sin(d) + v2 * cos(d)))
-        out.append((tone, pts))
-
-    if kind in ('rose', 'peony'):
-        # Leaves behind, then petals from the rim to a dark heart off the middle.
-        for k in range(4 if r > 6 else 2):
-            d = a + 0.9 + k * 1.9
-            petal(x + cos(d) * r * 1.12, y + sin(d) * r * 1.12, d, r * 0.55, r * 0.24, 4)
-            petal(x + cos(d) * r * 1.16, y + sin(d) * r * 1.16, d + 0.1, r * 0.42, r * 0.07, 5)
-        n = 7 if kind == 'rose' else 9
-        for k in range(n):
-            d = a + 2 * pi * k / n + 0.15 * sin(3 * k + r)
-            q = r * (0.6 + 0.07 * sin(5 * k + a))
-            petal(x + cos(d) * q, y + sin(d) * q, d + pi / 2, r * 0.5, r * 0.38, 1)
-            petal(x + cos(d) * q * 1.06, y + sin(d) * q * 1.06, d + pi / 2, r * 0.44, r * 0.29, 2)
-            petal(x + cos(d) * q * 1.3, y + sin(d) * q * 1.3, d + pi / 2, r * 0.36, r * 0.11, 3, 0.12)
-        hx, hy = x + cos(a) * r * 0.16, y + sin(a) * r * 0.16
-        if kind == 'peony':
-            petal(hx, hy, a, r * 0.42, r * 0.36, 0)
-            for k in range(6):
-                d = a + k * 1.05
-                petal(hx + cos(d) * r * 0.24, hy + sin(d) * r * 0.24, d + 1.3, r * 0.2, r * 0.09, 2 if k % 2 else 3)
-        else:
-            petal(hx, hy, a, r * 0.52, r * 0.46, 1)
-            petal(hx + r * 0.1 * cos(a + 2.2), hy + r * 0.1 * sin(a + 2.2), a + 0.4, r * 0.43, r * 0.36, 2)
-            petal(hx - r * 0.2 * cos(a), hy - r * 0.2 * sin(a), a + pi / 2, r * 0.36, r * 0.14, 3, 0.25)
-            petal(hx, hy, a + 0.8, r * 0.22, r * 0.17, 0)
-            petal(hx + r * 0.12 * cos(a), hy + r * 0.12 * sin(a), a + pi / 2, r * 0.17, r * 0.05, 3, -0.3)
-    elif kind == 'mop':
-        # A round head of many small four-petalled flowers.
-        for k in range(5 if r > 9 else 2):
-            d = a + 0.5 + k * 1.31
-            petal(x + cos(d) * r * 1.05, y + sin(d) * r * 1.05, d, r * 0.5, r * 0.2, 4)
-        petal(x, y, 0, r * 0.94, r * 0.8, 1, tip=0)
-        n = int(5 + r * 1.9)
-        for k in range(n):
-            q = r * 0.92 * ((k + 0.4) / n) ** 0.5
-            d = a + k * 2.39996
-            fx, fy, s = x + cos(d) * q, y + sin(d) * q * 0.86, r * 0.17 + 0.55
-            for e in range(4):
-                g = k * 0.7 + e * pi / 2
-                petal(fx + cos(g) * s * 0.55, fy + sin(g) * s * 0.55, g, s * 0.55, s * 0.4, 3 if (k + e) % 5 else 2, tip=-0.3)
-            petal(fx, fy, 0, s * 0.17, s * 0.17, 0, tip=0)
-    elif kind == 'daisy':
-        for ring, (q, m, tone) in enumerate(((0.72, 17, 2), (0.6, 15, 3), (0.36, 11, 2), (0.24, 8, 3))):
-            for k in range(m):
-                d = a + 2 * pi * (k + ring * 0.5) / m
-                j = q * (1 + 0.13 * sin(7 * k + ring))
-                petal(x + cos(d) * r * j, y + sin(d) * r * j, d, r * 0.31, r * 0.085, 1, tip=-0.4)
-                petal(x + cos(d) * r * (j + 0.02), y + sin(d) * r * (j + 0.02), d, r * 0.29, r * 0.062, tone, tip=-0.4)
-        petal(x, y, 0, r * 0.12, r * 0.12, 0, tip=0)
-    elif kind == 'tulip':
-        for k in (-1, 1, 0):
-            petal(x + k * r * 0.42, y - r * 0.1, pi / 2 + k * 0.28, r * 0.72, r * 0.36, 2 if k else 3)
-            petal(x + k * r * 0.42, y - r * 0.1, pi / 2 + k * 0.28, r * 0.55, r * 0.06, 1)
-        for k in range(3):
-            petal(x, y + r * (0.95 + 0.42 * k), 0.12, r * (0.62 - 0.1 * k), r * 0.12, 5 if k % 2 else 4, -0.2)
-    elif kind == 'arc':
-        # A spray that bends over, buds along its back.
-        for k in range(9):
-            d = pi * (1.02 + k * 0.12)
-            fx, fy = x + cos(d) * r, y + sin(d) * r * 0.9
-            petal(fx, fy, d + pi / 2, r * 0.2, r * 0.17, 3 if k % 2 else 2)
-        petal(x, y + r * 0.1, 0.2, r * 0.5, r * 0.16, 4)
-    elif kind == 'drops':
-        for k in (-1, 0, 1):
-            petal(x + k * r * 0.45, y + r * 0.3, pi / 2 - k * 0.35, r * 0.75, r * 0.2, 3 if k else 2)
-    elif kind == 'bells':
-        petal(x - r * 0.1, y - r * 0.2, 0.9, r * 1.1, r * 0.05, 4)
-        for k, (u, v, s) in enumerate(((-0.35, -0.75, 0.3), (-0.1, -0.35, 0.36), (0.25, 0.1, 0.46), (0.02, 0.72, 0.24), (0.5, 0.78, 0.26))):
-            petal(x + u * r, y + v * r, a + 0.6 + 0.4 * k, r * s, r * s * 0.68, 3)
-            petal(x + u * r + r * 0.06, y + v * r + r * 0.04, a + 0.6 + 0.4 * k, r * s * 0.4, r * s * 0.1, 1)
-    elif kind == 'tails':
-        # Hanging tassels of love-lies-bleeding.
-        for k in range(6):
-            lean, length = -0.75 + 0.32 * k, 1.9 + 0.5 * sin(2.3 * k)
-            for i in range(17):
-                t = i / 16
-                fx = x + r * (lean * (1 - (1 - t) ** 2.2) + 0.5 - 0.3 * k * 0.2)
-                fy = y - r * 0.2 + r * length * (t**1.5 - 0.35 * sin(pi * min(1, t * 1.6)) * 0.5)
-                s = r * (0.075 - 0.03 * t)
-                petal(fx, fy, pi / 2, s * 1.35, s, 3 if (i + k) % 3 else 2, tip=0)
-                if i % 3 == 1:
-                    petal(fx + s, fy, pi / 2, s * 0.8, s * 0.3, 0, tip=0)
-        petal(x + r * 0.5, y - r * 0.35, -0.4, r * 0.5, r * 0.16, 4)
-    elif kind == 'fern':
-        n = 5
-        for i in range(n):
-            t = i / (n - 1)
-            d = a + 0.7 * t
-            fx, fy = x + cos(d) * r * (1.8 * t - 0.9), y + sin(d) * r * (1.8 * t - 0.9)
-            for e in (-1, 1):
-                g = d + e * 0.95
-                s = r * (0.5 - 0.26 * t)
-                petal(fx + cos(g) * s * 0.9, fy + sin(g) * s * 0.9, g, s * 0.8, s * 0.26, 4 if (i + e) % 3 else 5)
-        petal(x + cos(a + 1) * r, y + sin(a + 1) * r, 0, r * 0.14, r * 0.13, 3, tip=0)
-        petal(x + cos(a - 0.4) * r * 1.2, y + sin(a - 0.4) * r * 1.2, 0, r * 0.12, r * 0.11, 2, tip=0)
-
-
-W0, H0 = 134, 161
-shapes = []
-# Foliage washed in behind everything: broad veined leaves about each flower and
-# little sprays in the gaps, fainter than the flowers.
-for i, (kind, x, y, r, a) in enumerate(flowers):
-    if kind in ('fern', 'drops', 'bells', 'tails'):
-        continue
-    for k in range(7 if r > 7 else 4):
-        d = a * 1.7 + i + k * 2 * pi / (7 if r > 7 else 4) + 0.35 * sin(3 * k + i)
-        q, l = r * (1.12 + 0.16 * sin(5 * k + i)), r * (0.5 + 0.17 * sin(2 * k + i)) + 1.6
-        cx, cy = x + cos(d) * q, y + sin(d) * q
-        g = d + 0.5 * sin(k + i)
-        shapes.append((6, [(cx + cos(g) * l * cos(t) - sin(g) * l * 0.42 * sin(t) * (1 - 0.35 * cos(t)), cy + sin(g) * l * cos(t) + cos(g) * l * 0.42 * sin(t) * (1 - 0.35 * cos(t))) for t in np.linspace(0, 2 * pi, 20, endpoint=False)]))
-        for e in (-1, 0, 1):
-            h = g + 0.35 * e
-            ax, ay = cx - cos(g) * l * 0.7 * (e == 0), cy - sin(g) * l * 0.7 * (e == 0)
-            shapes.append((7, [(ax + cos(h) * l * (0.75 if e else 1.4) * c - sin(h) * l * w, ay + sin(h) * l * (0.75 if e else 1.4) * c + cos(h) * l * w) for c, w in ((0, 0.035), (1, 0.012), (1, -0.012), (0, -0.035))]))
-spot = np.random.default_rng(7)
-# Large leafy sprays: a stem with pointed, toothed leaves that hang from it.
-for i in range(30):
-    x, y, a = spot.uniform(0, W0), spot.uniform(0, H0), spot.uniform(0, 2 * pi)
-    l = spot.uniform(9, 15)
-    for k in range(int(spot.integers(5, 9))):
-        t = k / 7
-        g = a + (1 if k % 2 else -1) * (0.5 + 0.35 * t) + 0.3 * sin(5 * k + i)
-        cx, cy = x + cos(a + 0.5 * t) * l * t, y + sin(a + 0.5 * t) * l * t
-        m = l * (0.55 - 0.2 * t) * spot.uniform(0.8, 1.2)
-        edge = []
-        for e in (1, -1):
-            for q in range(8) if e > 0 else range(8, -1, -1):
-                u = q / 8
-                wide = 0.3 * m * sin(pi * u**0.7) ** 0.8 * (1 if q % 2 else 0.74)
-                edge.append((cx + cos(g) * m * u - sin(g) * wide * e, cy + sin(g) * m * u + cos(g) * wide * e))
-        shapes.append((7 if (i + k) % 3 else 4, edge))
-        shapes.append((6, [(cx + cos(g) * m * u - sin(g) * v, cy + sin(g) * m * u + cos(g) * v) for u, v in ((0.05, 0.22), (0.85, 0.05), (0.85, -0.05), (0.05, -0.22))]))
-taken = [(f[1], f[2], f[3]) for f in flowers if f[0] != 'fern']
-sprigs = 0
-while sprigs < 90:
-    x, y = spot.uniform(0, W0), spot.uniform(0, H0)
-    if any(((x - u + W0 / 2) % W0 - W0 / 2) ** 2 + ((y - v + H0 / 2) % H0 - H0 / 2) ** 2 < (r + 2.2) ** 2 for u, v, r in taken):
-        continue
-    taken.append((x, y, 1.6))
-    sprigs += 1
-    a, m = spot.uniform(0, 2 * pi), int(spot.integers(3, 7))
-    for i in range(m):
-        d = a + (i - m / 2) * 0.55
-        l = spot.uniform(1.5, 2.9)
-        cx, cy = x + cos(d) * l * 1.2, y + sin(d) * l * 1.2
-        shapes.append((int(spot.choice([6, 7, 4, 1, 2])), [(cx + cos(d) * l * cos(t) - sin(d) * l * 0.34 * sin(t), cy + sin(d) * l * cos(t) + cos(d) * l * 0.34 * sin(t)) for t in np.linspace(0, 2 * pi, 12, endpoint=False)]))
-for kind, x, y, r, a in sorted(flowers, key=lambda f: f[0] not in ('fern', 'tails')):
-    blossom(kind, x, y, r * (1.0 if kind in ('fern', 'tails', 'bells') else 0.98), a, shapes)
-
-
-def floral(palettes, ground, w=560, h=673, shadow=None):
-    k = 3
-    im = np.zeros((h * k, w * k, 3), np.uint8)
-    im[:] = ground
+def drawn(polygons, w, h, k=3):
+    """Outlines of the trace as a wrapped mask, holes left open."""
+    m = np.zeros((h * k, w * k), np.uint8)
     s = np.float32([w / W0, h / H0]) * k
-    owner = 0
-    last = None
-    for tone, pts in shapes:
-        colour = palettes[tone]
-        p = np.float32(pts) * s
-        lo, hi = p.min(0), p.max(0)
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                move = np.float32([dx * w * k, dy * h * k])
-                if (hi + move < 0).any() or (lo + move > (w * k, h * k)).any():
-                    continue
-                cv2.fillPoly(im, [np.int32((p + move) * 8)], colour, cv2.LINE_AA, 3)
-    im = small(im, w, h).astype(np.float32)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            layer = [np.int32((np.float32(p) + (dx * W0, dy * H0)) * s * 16) for p in polygons]
+            each = np.zeros_like(m)
+            cv2.fillPoly(each, layer, 255, cv2.LINE_AA, 4)
+            m = np.maximum(m, each)
+    return small(m, w, h).astype(np.float32) / 255
+
+
+def floral(ground, halo, leaf, flower, w=560, h=694):
+    """Print the tones one over another, foliage and flowers each in their own inks."""
+    soft = lambda a, s: cv2.GaussianBlur(np.pad(a, 24, mode='wrap'), (0, 0), s)[24:-24, 24:-24]
+    bloom = np.clip(soft(drawn(trace['flowers'], w, h), 5) * 1.5 - 0.1, 0, 1)[..., None]
+    masks = [drawn(t, w, h) for t in trace['tones']]
+    im = np.ones((h, w, 3), np.float32) * rgb(*ground)
+    # Leaves washed in about every motif, darker than the ground on pale cloth.
+    if halo:
+        near = soft(masks[1], 3.4) + 0.07 * noise(h, w, 2.4, wrap=True)
+        im += (rgb(*halo) - im) * np.clip((near - 0.3) * 9, 0, 1)[..., None] * 0.55
+        im += (rgb(*halo) * 0.72 - im) * np.clip((near - 0.52) * 9, 0, 1)[..., None] * 0.7
+    steps = np.linspace(0, len(leaf) - 1, len(masks))
+    between = lambda inks, t: tuple(np.interp(t, range(len(inks)), c) for c in zip(*inks))
+    for m, t in zip(masks, steps):
+        a, b = between(leaf, t), between(flower, t)
+        ink = rgb(*a) * (1 - bloom) + rgb(*b) * bloom
+        im += (ink - im) * soft(m, 0.45)[..., None]
     im *= (1 + 0.035 * noise(h, w, 1.3, wrap=True) + 0.02 * noise(h, w, 12, wrap=True))[..., None]
-    return weave(cv2.GaussianBlur(np.pad(im, ((4, 4), (4, 4), (0, 0)), mode='wrap'), (0, 0), 0.5)[4:-4, 4:-4])
+    return weave(im)
 
 
 # Aubergine ground with pale flowers; the same on cream; and on a greyed sage.
-night = [(52, 26, 34), (124, 74, 78), (172, 132, 122), (222, 204, 184), (72, 80, 66), (118, 122, 96), (66, 66, 60), (92, 94, 80)]
-cream = [(66, 40, 48), (112, 70, 80), (170, 120, 120), (214, 196, 184), (60, 70, 62), (100, 110, 92), (118, 124, 106), (90, 100, 86)]
-sage = [(62, 46, 52), (104, 74, 80), (156, 118, 116), (206, 192, 176), (58, 64, 58), (92, 98, 84), (108, 110, 96), (82, 88, 76)]
-place('night', floral(night, (36, 29, 36)), 672, 0, 8)
-place('cream', floral(cream, (238, 229, 208)), 1264, 0, 8)
-place('sage', floral(sage, (178, 172, 150)), 0, 700, 8)
+place('night', floral((44, 36, 41), None, [(52, 48, 48), (66, 68, 58), (88, 94, 74), (116, 120, 94), (150, 148, 118), (186, 178, 148)], [(62, 44, 50), (98, 64, 68), (136, 92, 88), (174, 130, 116), (204, 172, 150), (228, 212, 190)]), 672, 0, 8)
+place('cream', floral((226, 217, 196), (132, 133, 110), [(84, 87, 70), (66, 70, 56), (76, 81, 62), (100, 105, 81), (140, 141, 112), (172, 168, 138)], [(150, 112, 108), (138, 92, 92), (158, 108, 102), (184, 140, 126), (208, 176, 158), (228, 210, 190)]), 1264, 0, 8)
+place('sage', floral((146, 139, 118), (98, 99, 80), [(76, 78, 62), (66, 68, 54), (72, 76, 59), (88, 91, 70), (108, 108, 85), (136, 131, 108)], [(112, 86, 80), (100, 70, 68), (122, 86, 79), (148, 114, 101), (172, 146, 128), (196, 178, 156)]), 0, 712, 8)
 
 # ---- A small dappled print, on the stand by the river side ---------------------------
 n = 320
@@ -399,7 +207,7 @@ for _ in range(1500):
         for dy in (-n, 0, n):
             cv2.fillPoly(dots, [np.int32((q + p + (dx, dy)) * K * 8)], 255, cv2.LINE_AA, 3)
 a = small(dots, n, n)[..., None].astype(np.float32) / 255
-place('dapple', weave(rgb(52, 41, 38) * (1 - a) + rgb(164, 138, 104) * a), 600, 700, 8)
+place('dapple', weave(rgb(52, 41, 38) * (1 - a) + rgb(164, 138, 104) * a), 600, 712, 8)
 
 # Dark stuff for the skirt inside and the table, with pale brushed marks.
 h, w = 320, 420
@@ -408,7 +216,7 @@ for x, y, l, s in ((60, 60, 90, 9), (92, 90, 60, 6), (150, 180, 70, 6), (212, 40
     p = [(x + 4 * sin(0.07 * i + x) + (s * (1 - i / l) ** 0.6) * e, y + i) for e in (-1, 1) for i in (range(0, l, 3) if e < 0 else range(l - 1, -1, -3))]
     cv2.fillPoly(m, [np.int32(np.float32(p) * K * 8)], 255, cv2.LINE_AA, 3)
 a = (small(m, w, h).astype(np.float32) / 255 * np.clip(0.1 + 0.08 * noise(h, w, 1.2, 8), 0, 1))[..., None]
-place('table', weave(rgb(46, 39, 41) * (1 + 0.05 * noise(h, w, 2, 12))[..., None] * (1 - a) + rgb(190, 170, 140) * a, False), 948, 700)
+place('table', weave(rgb(46, 39, 41) * (1 + 0.05 * noise(h, w, 2, 12))[..., None] * (1 - a) + rgb(190, 170, 140) * a, False), 948, 712)
 
 # ---- The folding picture card ---------------------------------------------------------
 # Ladies and gentlemen in printed gowns about a parasol, on pale paper. Both windows
@@ -456,11 +264,11 @@ t = np.zeros(w, np.float32)
 x = 0
 while x < w:
     d = int(rng.uniform(9, 26))
-    t[x : x + d] = rng.choice([0.3, 0.55, 0.75, 0.95, 1.0])
+    t[x : x + d] = rng.choice([0.3, 0.42, 0.7, 0.9, 1.0])
     x += d
-t = cv2.GaussianBlur(t[None], (0, 0), 3.2)[0]
+t = cv2.GaussianBlur(t[None], (0, 0), 1.3)[0]
 im = rgb(238, 229, 206) * (0.34 + 0.6 * t)[None, :, None] * (1 + 0.05 * noise(h, w, 2.2))[..., None]
-place('strip', im, 500, 1480)
+place('strip', im, 600, 1480)
 
 im = rgb(148, 132, 110) * (1 + 0.05 * noise(60, 400, 40, 0.8) + 0.02 * noise(60, 400, 3, 0.5))[..., None]
 place('lath', im, 948, 1330)
