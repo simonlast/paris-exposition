@@ -5,6 +5,7 @@ import { again } from './arrive.ts'
 import { keepAsking } from './pictures'
 import { archive } from './archive'
 import { noWebGPU } from './marquetry/support.ts'
+import { goOld } from './renderer/cutting'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
@@ -548,8 +549,10 @@ again(() => import('./world'))
   })
   .catch((e) => {
     console.error(e)
+    const none = e instanceof Error && e.message === noWebGPU
+    if (none && goOld()) return
     displayError(
-      e instanceof Error && e.message === noWebGPU
+      none
         ? 'This exhibition needs a browser with WebGPU.'
         : 'Unable to start 3D. Check your connection and that WebGL 2 is enabled, then click to try again.',
     )
