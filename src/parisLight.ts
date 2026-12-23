@@ -383,7 +383,7 @@ function exposure(id: string): {
     // An October morning in mist: no Eiffel Tower, and the palace's spire is a ghost. The
     // shadow of each pier climbs its neighbour from the left.
     case 'A47212S':
-      return { sun: paris(288, 10), haze: 0.94, strength: 2.4, sky: 0.9, environment: 0.75 }
+      return { sun: paris(288, 10), haze: 0.6, strength: 3, sky: 1.35, environment: 1.05, smoke: 10 }
     // South esplanade.
     // Forecourt of the Cour des Métiers. The dome is a silhouette against the sun.
     case 'A45486':
