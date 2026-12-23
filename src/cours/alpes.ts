@@ -1058,35 +1058,33 @@ export function alpesGarden() {
   for (const [i, [x, z, way]] of pillarPairs.entries()) {
     for (const s of [-1, 1]) {
       const [u, v] = [x + s * 0.24 * Math.cos(way * rad), z + s * 0.24 * Math.sin(way * rad)]
-      // Roses on thin canes, with a few strands of ivy. The red shows between them.
+      // Roses on thin canes, few of them still in flower. The red shows between them.
+      const side = 6.3 * r()
       for (let k = 0; k < 14; k++) {
-        const t = 6.3 * r()
+        // They wrap the shaft, one side higher than the other.
+        const t = side + (k < 6 ? 6.3 * r() : 3.6 * (r() - 0.5))
         canes.push({
           x: u + 0.15 * Math.cos(t),
-          y: terrace + (k < 6 ? 0 : 0.5 + 0.9 * r()),
+          y: terrace + (k < 6 ? 0.05 : 0.4 + 0.75 * r()),
           z: v + 0.15 * Math.sin(t),
-          size: 0.6 + 0.3 * r(),
-          height: 0.85 + 0.35 * r(),
+          size: 0.68 + 0.3 * r(),
+          height: 0.75 + 0.35 * r(),
           turn: 6.3 * r(),
-          colour: [0xd98f9c, 0xe3b0b2, 0xcf7c8e][Math.floor(3 * r())],
+          colour: [0xdca3ab, 0xe6bcbd, 0xd4909c][Math.floor(3 * r())],
         })
       }
-      // They wrap the shaft, one side higher than the other.
-      const t = 360 * r()
-      for (const [k, high] of [1.7 + 0.6 * r(), 1.1 + 0.5 * r(), 0.7 + 0.5 * r()].entries())
-        group(u, 0, v, t + 120 * k + 40 * r(), () => climber(0, terrace, 0.13, 0.24, high, 0.2))
     }
     const [c, q] = [0.42 * Math.cos(way * rad), 0.42 * Math.sin(way * rad)]
     // Low pink flowers round the foot, on both sides of a clipped ball.
     const colours = [0xc98f9f, 0xb8788c, 0xd9b3b4]
-    thicket('bedding', [x - c, z - q], [x + c, z + q], 12, {
+    thicket('bedding', [x - c, z - q], [x + c, z + q], 18, {
       y: terrace,
-      size: 0.42,
+      size: 0.5,
       depth: 0.75,
       colours,
     })
     thicket('ivyGreen', [x - c, z - q], [x + c, z + q], 4, { y: terrace, size: 0.42, depth: 0.7 })
-    if (i % 2) ball(x, z, terrace + 0.05, 0.62)
+    if (i % 2 === 0) ball(x, z, terrace + 0.05, 0.62)
   }
   grow('caneRose', canes)
   // Grass has grown in the joints of the paving.
@@ -1098,33 +1096,37 @@ export function alpesGarden() {
     }
   blades(turf, () => terrace - 0.055, true, 0.72)
   // The urn overflows: a dome of pink geraniums as wide as the bowl, and strands
-  // that fall over the rim on every side, to its foot in places.
+  // that hang from the rim on every side, to its foot in places.
   const up: Seedling[] = [],
     over: Seedling[] = [],
     strands: Seedling[] = []
   for (let i = 0; i < 46; i++) {
     const a = i * 2.39996,
       t = Math.sqrt((i + 0.5) / 46),
-      d = t * (urn.r + 0.02)
+      d = t * (urn.r - 0.05)
     up.push({
       x: d * Math.sin(a),
       y: terrace + urn.high + 0.12 * (1 - t * t),
       z: d * Math.cos(a),
       size: 0.95 + 0.35 * r(),
-      height: 0.8 + 0.4 * r() - 0.25 * t,
+      height: 1.05 + 0.45 * r() - 0.3 * t,
       turn: 6.3 * r(),
-      tilt: new T.Vector3(0.75 * t * Math.sin(a), 1, 0.75 * t * Math.cos(a)).normalize(),
-      colour: [0xe0a3ae, 0xe9c4c4, 0xd68c9c, 0xe6b3b8][i % 4],
+      tilt: new T.Vector3(0.4 * t * Math.sin(a), 1, 0.4 * t * Math.cos(a)).normalize(),
+      colour: [0xeac0c4, 0xf0d8d4, 0xe2a9b3, 0xeccaca][i % 4],
     })
   }
-  for (let i = 0; i < 34; i++) {
-    const a = (i / 34) * 6.283 + 0.25 * r(),
-      at = { x: urn.r * Math.sin(a), y: terrace + urn.high, z: urn.r * Math.cos(a), turn: a }
-    strands.push({ ...at, size: 0.9 + 0.4 * r(), height: 0.7 + 1.1 * r() ** 1.5 })
-    if (i % 2) over.push({ ...at, size: 0.6 + 0.5 * r() })
+  // They hang in bunches, and the bowl shows between them (A45539).
+  for (let i = 0; i < 18; i++) {
+    const a = Math.floor(i / 3) * 1.05 + 0.5 * r(),
+      at = { x: urn.r * Math.sin(a), y: terrace + urn.high, z: urn.r * Math.cos(a) }
+    // Every third one has slipped lower and hangs from the ones above.
+    const low = i % 3 === 0 ? 0.2 + 0.15 * r() : 0
+    const tilt = new T.Vector3(Math.sin(a), low ? -1.6 : 0.3 - 0.9 * r(), Math.cos(a)).normalize()
+    strands.push({ ...at, y: at.y - low, tilt, turn: 6.3 * r(), size: 0.75 + 0.45 * r(), height: 0.8 + 0.6 * r() })
+    if (i % 3 === 1) over.push({ ...at, turn: a, size: 0.6 + 0.5 * r() })
   }
   grow('pelargonium', up)
-  grow('trailer', strands)
+  grow('ivyGreen', strands)
   grow('ivy', over)
   // Flowers in the stepped boxes of the pier and under the relief.
   for (const a of [45, 135, 225, 315])
@@ -1160,8 +1162,8 @@ export function alpesGarden() {
   }
   // A few thin strands of ivy on the trunk within the paving. Its outline shows.
   const [tx, tz] = alpes.trees[1]
-  for (let k = 0; k < 4; k++)
-    group(tx, 0, tz, k * 90 + 40 * r(), () => climber(0, terrace, 0.27, 0.17, 1 + 0.9 * r(), 0.15))
+  for (let k = 0; k < 2; k++)
+    group(tx, 0, tz, k * 150 + 40 * r(), () => climber(0, terrace, 0.27, 0.1, 1 + 0.9 * r(), 0))
   thicket('foliage', [tx - 0.3, tz], [tx + 0.3, tz], 6, { y: terrace, size: 0.3, depth: 0.6 })
   // Oleanders beside the house and in the corners of the terrace, on the plan.
   thicket('laurel', [-16.85, -22], [-16.95, -9], 19, { size: 1.5, depth: 0.5, uneven: 0.4 })

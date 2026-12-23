@@ -12,12 +12,16 @@ A45403, A48013, A45563S and A45538, plate and render at the same crop.
 - `critique/clear.json` names the parts of a photograph without a leaf in front. `npm run test:geometry` fails when a crown covers one.
 - The row behind Limoges is set by the tops of its crowns against the sky, about 12 m.
 
+- Leaves of one shoot face outward and overlap like tiles, so whole boughs catch the light together (`tools/plants/grow.mjs`). The fans also spread instead of hanging straight down: a judge had called them rags (A45403).
+- The urn of Alpes-Maritimes: a dome of geraniums to the rim and ivy geraniums that hang from it, some slipped lower. Roses alone on the pillars. Ivy at their feet hid the red.
+- `baySprig` for a bay on a stem (A45563S): long leaves in whorls. Cut smooth like box it was a black ball.
+
 ## Did not work
 
-- Two more triangles for the blunt end of each leaflet. They doubled the cost of a tree near by. One broad corner further out says the same.
-
+- A leaflet with one broad corner and a point. The point bends down out of sight, the end looks cut off square, and near leaves read as paper fans (A48013). Three triangles with a rounded end put it right, up to 12 m. Four doubled the cost for nothing more to see.
+- `npm run test:geometry` while sources were being edited: it reloaded them and found no trees. It now ignores edits, and the sight check fails on an empty list.
 - Trees drawn in to 0.36 of their width to clear a view. Their twigs close up into tassels. From 0.6 upwards a taller tree clears the same view and keeps its spread, and its trunk is thicker (A45403).
 
 ## Open
 
-- The chestnuts behind the ring in A45538 hang in broad fans. Ours are smaller in leaf.
+- The chestnuts behind the ring in A45538 hang in broad fans with a grey sheen of sky. Ours are smaller in leaf and greener.
