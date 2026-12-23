@@ -42,6 +42,9 @@ const choose = plan.places
   })
   .reverse()
   .join('\n')
+// One box round all places. Most of the city lies outside.
+const least = [0, 1].map((i) => Math.min(...plan.places.map(({ at }) => at[i])))
+const most = [0, 1].map((i) => Math.max(...plan.places.map(({ at }) => at[i] + at[i + 2])))
 export const floorGLSL = `
   uniform sampler2D floorMap;
   // The share of the sky at a spot of the ground, how that compares with the metre
@@ -53,7 +56,8 @@ export const floorGLSL = `
     vec2 dx=dFdx(p.xz),dy=dFdy(p.xz);
     float level=smoothstep(.55,.8,n.y);
     // Walls, and ground that no place covers, need no picture.
-    if(level<=0.) return vec3(0.,1.,0.);
+    if(level<=0.||any(lessThan(p.xz,vec2(${least.map(f)})))||any(greaterThan(p.xz,vec2(${most.map(f)}))))
+      return vec3(0.,1.,0.);
     ${choose}
     counts*=level;
     if(counts<=0.) return vec3(0.,1.,0.);

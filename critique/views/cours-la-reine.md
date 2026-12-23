@@ -45,7 +45,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Middle door and its iron | fail | fail | angular hooks instead of spirals |
 | Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
 
-**Next:** The crowns are pale green against the sky. The photograph has them nearly black, and heavier at both sides.
+**Next:** The crowns are olive but far too light inside. The photograph has them nearly black, heavier at both sides, and shows the fork of both trunks.
 
 ## A45677
 
@@ -822,7 +822,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
 3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
 
-**Next:** The water is pale and shows the sky. The photograph's is dark: the crowns above it stand in it.
+**Next:** The faces and hands of the reliefs are plain.
 
 ## A45712S
 
