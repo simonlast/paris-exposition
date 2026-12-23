@@ -44,3 +44,12 @@ gets its shapes from files and without their numbers, and a development page mak
 ## Good to know
 
 - `npm run shaders` and `src/shaders.json` are gone.
+
+## The large shadow map on Linux
+
+- **Worked.** Without a graphics card the map asked for a list of over a gigabyte in one piece and got none. Long
+  lists now grow by a quarter and stay below that. Squares in the middle of the fair were also drawn after eight tries,
+  whether or not their shapes had come, which is right for a visitor and wrong for a file that all of them get.
+  At build each square now waits for all it lacks, and says so if something is still missing.
+- To compare two maps, compare the sizes of their squares: on another card they differ by 1 or 2 %, and a square
+  that lacks shapes by 5 to 40 %.
