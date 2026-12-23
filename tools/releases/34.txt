@@ -1,0 +1,17 @@
+// What to look at first in release 34. See tools/releasePictures.mjs.
+A45684S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45684S
+A45403=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45403
+A47099=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47099
+A45590=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45590
+A46160=#0,70,94,29,-37,-11,1,-1,comparisons&match=A46160
+A47983=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47983
+A47175S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47175S
+CNAM-XI-23=#0,70,94,29,-37,-11,1,-1,comparisons&match=CNAM-XI-23
+A45530=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45530
+A47154=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47154
+A45563S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45563S
+A45526=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45526
+bridge=#0,0,-40,1.62,180,0,0,-1,explore
+avenue-end=#0,0,-300,1.62,0,2,1,-1,explore
+north=#0,92,-152,1.62,-8,4,0,-1,explore
+air=#0,60,-60,160,20,-40,1,-1,explore
