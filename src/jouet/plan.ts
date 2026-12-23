@@ -9,10 +9,17 @@ export type Stall = { x: number; z: number; turn: number; w: number; d: number }
 const row = (xs: number[], z: number, turn: number): Stall[] =>
   xs.map((x) => ({ x, z, turn, w: 2.45, d: 2.65 }))
 export const north = row(
-  [4.45, 7.5, 10.62, 13.75, 16.85, 19.97, 23.05, -5.1, -15.2, -18.3, -21.4],
+  [4.15, 7.72, 10.36, 13.95, 17.34, 19.99, 23.3, -5.1, -15.2, -18.3, -21.4],
   -8.3,
   0,
 )
+// Two pairs stand wall to wall, so their roofs meet in a valley and share a post of the rail
+// (A47188S, A47198S). The plan draws them evenly spaced.
+export const pairs = [
+  [1, 2],
+  [4, 5],
+] as const
+for (const pair of pairs) for (const i of pair) north[i].w = 2.63
 export const south = row(
   [-21.4, -18.2, -14.9, -5.1, -2.1, 1.05, 4.1, 7.3, 10.4, 13.5, 16.6, 19.7, 22.6],
   10.35,
@@ -78,7 +85,7 @@ export const lamps = [
   [-22.47, -3.8],
   [4.96, 5.23],
   [-1.58, 5.37],
-  [20.08, -3.4],
+  [20.23, -3.19],
 ] as const
 // The columns stand 4.4 m apart across it: both A47186S and A47224S fit only so (tools/toyCase.py).
 export const platform = { left: 4.7, right: 18.75, far: -2.13, near: 3.73, y: 0.29 }
@@ -101,7 +108,8 @@ type Box = readonly [l: number, r: number, far: number, near: number]
 const boxes: readonly Box[] = [
   [8.9, 14.45, -0.78, 2.38],
   [14.3, 14.75, -0.37, 1.97],
-  [mill.left - 4.2, mill.right, mill.far, mill.near],
+  // With the steps and the turf before the house.
+  [mill.left - 4.2, mill.right + 0.9, mill.far, mill.near],
   [-13, -7, -11, -7.3],
   [-13, -7, 9.4, 13],
   // Legs and leaves of the arches.

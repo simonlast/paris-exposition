@@ -18,6 +18,7 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 
 - Looking for the same fault in the other 102 casts, with a switch in the shader that leaves the fine slopes out. Bernard's middle panel, class 7, the main gate and Belgium all change, so theirs are drawn. Swapping pictures from the page proves nothing here: `keep.ts` puts its own back.
 - Taking the rain threads off every carving made for the fair (`unrained` in `src/sculpture.ts`). Old stone, marble and bronze keep them.
+- A47154 looked brown because it had no sun. Its plaster has the plate's hue (red over blue 1.42 against 1.44), but the fronts had .39 of the road's light where the plate has .78. Fronts and sides differ two to one there, so a veiled sun stands in the east. At nine o'clock with half a haze: fronts .77, sides .35 (plate .39), flutes .62 (.67). Measure walls against the road before touching their paint.
 
 ## Failed
 

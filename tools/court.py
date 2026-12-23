@@ -43,19 +43,34 @@ def finish(name, flat):
 
 
 k = 2000 / 1500
-vase = lambda dy, dx: unroll(
-    'A46203S' if dy else 'A46204S',
-    [((p + dy) * k, w * k) for p, w in [(343, 30), (362, 31), (367, 44), (377, 51), (402, 57), (430, 58), (462, 55.5), (500, 48), (540, 37), (566, 31)]],
-    ([0, 2000], [(774 + dx) * k] * 2),
+vase = lambda: unroll(
+    'A46203S',
+    [((p + 17) * k, w * k) for p, w in [(343, 30), (362, 31), (367, 44), (377, 51), (402, 57), (430, 58), (462, 55.5), (500, 48), (540, 37), (566, 31)]],
+    ([0, 2000], [773.5 * k] * 2),
     ([343 * k, 460 * k, 566 * k], [-3, 6, 12]),
     (1100, 760),
 )
+
+
+def runs(flat):
+    """Settle the grain of the plate along the glaze, which ran straight down."""
+    lab = cv2.cvtColor(np.uint8(np.clip(flat, 0, 255)), cv2.COLOR_BGR2LAB).astype(np.float32)
+    # Its light: smooth, with every run and drop of the dark glaze kept.
+    fine = cv2.GaussianBlur(lab[..., 0], (0, 0), sigmaX=2.2, sigmaY=7)
+    wide = cv2.GaussianBlur(lab[..., 0], (0, 0), sigmaX=7, sigmaY=22)
+    row = cv2.blur(lab[..., 0].mean(1)[:, None], (1, 161)).ravel()
+    light = wide + 1.5 * (fine - wide)
+    # The body turns away from the sky towards its foot. Two thirds of that go.
+    light += 0.66 * (row.mean() - row)[:, None]
+    lab[..., 0] = 178 + 1.25 * (light - light.mean())
+    for i, tone in ((1, -3), (2, 4)):
+        lab[..., i] = cv2.GaussianBlur(lab[..., i], (0, 0), sigmaX=9, sigmaY=26) + tone
+    return cv2.cvtColor(np.uint8(np.clip(lab, 0, 255)), cv2.COLOR_LAB2BGR).astype(np.float32)
+
+
 if __name__ == '__main__':
-    a, b = vase(17, -0.5), vase(0, 0)
-    a, b = [cv2.cvtColor(np.uint8(np.clip(q, 0, 255)), cv2.COLOR_BGR2LAB).astype(np.float32) for q in (a, b)]
-    b = (b - b.mean((0, 1))) * a.std((0, 1)) / b.std((0, 1)) + a.mean((0, 1))
-    # Both plates are a little blue in the shade.
-    finish('court-vase', cv2.cvtColor(np.uint8(np.clip((a + b) / 2 + np.float32([6, -3, 5]), 0, 255)), cv2.COLOR_LAB2BGR).astype(np.float32))
+    # The plate is a little blue in the shade.
+    finish('court-vase', runs(vase()))
 
     # The big jar by the road. A48001S has it blue and A45446S green, so the
     # colour is the middle of the two.

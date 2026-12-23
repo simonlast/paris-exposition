@@ -36,6 +36,8 @@ export function furniture(f: Form) {
   cityLamp(f, -10.46, 1.78)
   // A smaller lamp of the same make on the walk to the east, placed by A45638S and A47916S.
   f.at(11.8, 0, 1.9, 0, () => cityLamp(f, 0, 0), 0, 0.8)
+  // The kerb across the walk, to the lawn on its other side.
+  kerb(f, [11.97, -3.6], [13.85, -2.62])
   chair(f, -8.55, -4.5, -80)
   chair(f, 6.2, 5.2, 150)
   for (const tree of bays) bay(f, tree)
@@ -48,6 +50,18 @@ export function furniture(f: Form) {
       bloom(f, [x + q * Math.cos(a), 0.06 + h * (1 - 0.45 * (q / r) ** 2) + 0.07 * f.random(), z + q * Math.sin(a)], 0.055 + 0.035 * f.random(), whites)
     }
   }
+}
+
+// Dressed kerbstones, a hand high, with open joints.
+function kerb(f: Form, [x0, z0]: P, [x1, z1]: P) {
+  const long = Math.hypot(x1 - x0, z1 - z0),
+    n = Math.round(long / 1.05)
+  f.at(x0, 0, z0, (Math.atan2(z1 - z0, x1 - x0) * 180) / Math.PI, () => {
+    for (let i = 0; i < n; i++) {
+      f.use('stone', 0xaaa598, f.vary(0.07))
+      f.box(((i + 0.5) * long) / n, -0.05, 0, long / n - 0.008, 0.13, 0.16, 0.012)
+    }
+  })
 }
 
 // Clipped hedges against the walls, and the low scrolls of box in the grass.
@@ -265,6 +279,7 @@ export function espagneGarden() {
   grassPlot('espagne-west', [[-half - 0.1, -2.0], [-7.2, 0.3], [-7.2, 0.9], [-2.0, 0.75], [-1.9, 1.4], [-2.6, 2.4], [-4.4, 3.3], [-7, 3.9], [-10, 4.0], [-12.6, 3.0], [-13.2, 0], [-13.0, -4.2], [-12, -4.7], [-half - 0.1, -4.7]], flat)
   grassPlot('espagne-north-west', [[-half - 0.1, -8.1], [-12, -8.1], [-12.8, -9], [-12.6, -12.6], [-6, -13], [-2.2, -12.6], [-2.2, -10.7], [-half - 0.1, -10.2]], flat)
   grassPlot('espagne-front', [[2.1, 0.75], [7.2, 0.6], [8.4, 0.2], [8.6, 1.3], [7, 1.75], [4, 1.6], [2.4, 1.4]], flat)
-  grassPlot('espagne-east', [[half + 0.1, -1.6], [9.6, -1.4], [11.4, -2.2], [12.6, -4.5], [12.9, -8], [12.4, -11.4], [10.5, -13], [7, -13.2], [6.4, -12.8], [6.4, -10.3], [half + 0.1, -10.2]], flat)
+  // Its edge along the walk, the round end by the lamp and the kerb are measured in A45638S.
+  grassPlot('espagne-east', [[half + 0.1, 0.35], [8.7, 0.3], [8.7, 1.5], [9.4, 2.15], [10.2, 2.25], [10.9, 2], [11.6, 0.6], [11.95, -1.6], [11.92, -3.5], [11.8, -6.8], [11.7, -9.7], [11.4, -11.8], [10.5, -13], [7, -13.2], [6.4, -12.8], [6.4, -10.3], [half + 0.1, -10.2]], flat)
   grassPlot('espagne-north', [[-0.8, -10.9], [3.4, -10.9], [2.9, -12.6], [2.4, -15.2], [0.4, -15.6], [-1.2, -14.4]], flat)
 }
