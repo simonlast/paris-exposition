@@ -654,6 +654,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   scene.add(basin)
   // The round basin before the Commissariat. Its square of water ends under the stepped rim.
   const round = stillWater(4.8, 4.8, { corner: 0.7, reach: 16 })
-  round.applyMatrix4(new T.Matrix4().makeTranslation(0.16, 0.218, 23.28).premultiply(outerFrames.Commissariat()))
+  round.applyMatrix4(
+    new T.Matrix4().makeTranslation(0.16, 0.218, 23.28).premultiply(outerFrames.Commissariat()),
+  )
   scene.add(round)
 }

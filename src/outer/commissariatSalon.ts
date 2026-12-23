@@ -554,7 +554,7 @@ function overhead(f: Form) {
     teeth(46, [s * x, -z], [s * x, z])
   }
   // Milky glass. Its painted swallows (notice 00159576) are left out.
-  f.use('glass', 0xd6d2c4)
+  f.use('milk', 0xd6d2c4)
   const y = glass.y + 0.03
   f.quad([-glass.x, y, -glass.z], [glass.x, y, -glass.z], [glass.x, y, glass.z], [-glass.x, y, glass.z])
   f.use('metal', 0x3a3733)
