@@ -340,6 +340,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "exposure: burnt road and sky"
+      },
+      "A48013": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "exposure: black window, clipped sky"
       }
     }
   }

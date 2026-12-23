@@ -1815,7 +1815,7 @@ layout 2 · shape 2 · art 2 · materials 2.5 · planting 2 · light 1.5 · beau
 5. The brass lamp and the striped awning at the right are missing
 6. Large trees at the left where the photograph has low, distant ones; two tall windows at the right that it doesn't show
 
-**Next:** Two full trunks stand across the front. The photograph has an open view, framed only by boughs.
+**Next:** The arched window of the porch is black. The photograph shows its panes.
 
 ## A45693S
 
