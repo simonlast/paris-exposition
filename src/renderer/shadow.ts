@@ -279,6 +279,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     softer.set(shadow.camera, soft)
     written = made && made.sun.angleTo(towards) < 1e-4 ? tiles.map(() => false) : undefined
     come.length = 0
+    underWay = new Set()
     renew()
     // What comes from files soon is not drawn before: a whole fair takes long, however rough.
     whole = !bare && !written
@@ -300,7 +301,9 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   }
   // Which tiles have their depths from the files, or nothing where another sun shines.
   let written: boolean[] | undefined
-  let coming = 0
+  // Those asked for and not written yet. One that has come and waits for its turn is among
+  // them, or it would be fetched again in every frame.
+  let underWay = new Set<number>()
   const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
   const write = depthPainter()
   const square = ({ part, x, y }: Tile) => ({
@@ -314,6 +317,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     if (next) {
       write(renderer, map, square(tiles[next.i]), next.depths)
       asked[next.i] = true
+      underWay.delete(next.i)
     }
     const left = tiles
       .map((tile, i) => ({ i, away: tile.middle.distanceTo(eye) + 1e4 * tile.part }))
@@ -321,25 +325,17 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     if (!left.length) return false
     left.sort((a, b) => a.away - b.away)
     for (const { i } of left) {
-      if (coming >= 4) break
+      if (underWay.size >= 6) break
       if (underWay.has(i)) continue
       underWay.add(i)
-      coming++
-      made!
-        .tile(i)
-        .then(
-          (depths) => written === asked && void come.push({ i, depths }),
-          // Without its files the map gets its shapes after all.
-          () => (written = undefined),
-        )
-        .finally(() => {
-          underWay.delete(i)
-          coming--
-        })
+      made!.tile(i).then(
+        (depths) => written === asked && void come.push({ i, depths }),
+        // Without its files the map gets its shapes after all.
+        () => written === asked && (written = undefined),
+      )
     }
     return true
   }
-  const underWay = new Set<number>()
   // Whether all was drawn at once since the last news.
   let whole = false
   let now: { tile: Tile; far: number; goes: number; frames: number } | undefined
