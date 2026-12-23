@@ -37,7 +37,7 @@ import {
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
 import { boxShoot, bushDahlia, ivyGeranium, pillarRose, tiedRose } from './borderFlowers.ts'
-import { climbingNasturtium, fringe, spindle, woodbine } from './wallPlants.ts'
+import { fringe, spindle, woodbine } from './wallPlants.ts'
 import { petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { flowerTrail, rhododendron, roundleaf } from './moserPlants.ts'
@@ -1527,7 +1527,6 @@ const species = {
   ivyGreen: { grow: (w: Weave) => ivyGeranium(w, 0.06), fine: 2, near: 6, coarse: 2.2, forms: 3 },
   woodbine: { grow: (w: Weave) => woodbine(w), fine: 1.9, near: 9, coarse: 2, forms: 6 },
   woodbineTip: { grow: (w: Weave) => woodbine(w, true), fine: 1.9, near: 9, coarse: 2, forms: 4 },
-  climbingNasturtium: { grow: climbingNasturtium, fine: 1.8, near: 8, coarse: 2.4, forms: 6 },
   spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
   // The loose shrubs before it: branching, with a skin of small drooping leaves.
   bigleaf: {
@@ -1705,7 +1704,6 @@ const singles = new Set<Species>([
   'ivyGreen',
   'woodbine',
   'woodbineTip',
-  'climbingNasturtium',
   'spindle',
   'silver',
   'bigleaf',
@@ -1725,7 +1723,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'climbingNasturtium', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',

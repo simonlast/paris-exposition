@@ -1,19 +1,22 @@
-// The small garden beside the museum, at the south end of the avenue. Plan II of the
-// 1925 report gives its outline, a paved court with a half-round basin. A-144_0047
-// shows the white walls and benches and the loose shrubs. The beds are plain grass, and
-// only what the air photograph shows stands in them. Its twin across the avenue is in
-// greberGarden.ts.
+// The two small gardens at the south end of the avenue. Plans II and III of the
+// 1925 report give their outlines, a paved court with a half-round basin in one
+// and stepped beds with clipped cubes round an eight-sided bed in the other.
+// A-144_0047 shows the white walls and benches, the rows of cubes and the loose
+// shrubs. No photograph shows them from the ground, so the beds are
+// plain grass and only what the air photograph shows stands in them.
 import * as T from 'three'
 import { thicket } from '../bedding.ts'
 import { boxEdge, rosePier } from '../flowerBeds.ts'
-import { lawn } from '../gardens.ts'
+import { grassPlot, lawn } from '../gardens.ts'
 import { both, box, finish, group, relief } from '../kit.ts'
 import { dice, fuse, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
 import { mix, noise } from './plumet.ts'
-import { patio, westBeds } from './jardinSites.ts'
+import { patio, ring, westBeds } from './jardinSites.ts'
 
 const white = 0xefe9db,
-  cope = 0xf5f0e4
+  cope = 0xf5f0e4,
+  soil = 0x54483a
+const slope = Math.tan(Math.PI / 8)
 const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0) =>
   relief(key, make, x, y, z, 1, 1, 1, 0xffffff)
 
@@ -201,4 +204,90 @@ export function museumGarden() {
     })
     planting('ball', x - s * (w / 2 - 0.85), 0, z0 + 0.95, 0.9, 0.9, 0.9)
   }
+}
+
+// One side of a stepped bed: a prism between two sides of the octagon.
+function tier(from: number, to: number, y: number, h: number, face: number, top: number) {
+  const end = (a: number, s: number) => s * a * slope
+  return fuse(
+    sheet(1, 1, (u, v) => [end(from, 2 * u - 1), y + h * v, -from], face),
+    sheet(1, 1, (u, v) => [end(to, 1 - 2 * u), y + h * v, -to], face),
+    ...both.map((s) =>
+      sheet(
+        1,
+        1,
+        (u, v): V3 => {
+          const a = s > 0 ? from + (to - from) * u : to + (from - to) * u
+          return [end(a, s), y + h * v, -a]
+        },
+        face,
+      ),
+    ),
+    sheet(
+      6,
+      2,
+      (u, v): V3 => {
+        const a = from + (to - from) * v
+        return [end(a, 2 * u - 1), y + h, -a]
+      },
+      top,
+    ),
+  )
+}
+// Top of a side of the ring between two distances from the middle.
+const side = (from: number, to: number): [number, number][] => [
+  [-from * slope, -from],
+  [-to * slope, -to],
+  [to * slope, -to],
+  [from * slope, -from],
+]
+export function fontaineGarden() {
+  const { x, z, heart, bench, step, bank, turf, edge } = ring
+  group(x, 0, z, 0, () => {
+    for (const half of [0, 180])
+      for (const turn of [-45, 0, 45])
+        group(0, 0, 0, half - turn, () => {
+          const long = (a: number) => 2 * a * slope
+          finish('plaster', () => {
+            whole('jardin-bench', () => tier(bench, bench + 0.36, 0, 0.42, white, cope))
+            whole('jardin-kerb', () => tier(step - 0.1, step, 0, 0.5, white, cope))
+            whole('jardin-kerb2', () => tier(bank - 0.12, bank, 0, 0.85, white, cope))
+          })
+          whole('jardin-soil', () => tier(step, bank - 0.12, 0, 0.42, white, soil))
+          whole('jardin-soil2', () => tier(bank, turf, 0, 0.78, white, soil))
+          grassPlot('jardin-low', side(step + 0.02, bank - 0.14), () => 0.425)
+          grassPlot('jardin-high', side(bank + 0.02, turf - 0.02), () => 0.785)
+          // Clipped cubes of box stand in a row along the upper step.
+          for (let i = 0; i < 4; i++) {
+            const u = ((i - 1.5) / 4) * long(bank)
+            planting('box', u, 0.78, -(bank + turf) / 2, 0.62, 0.62, 0.62)
+          }
+          if (turn) {
+            thicket('privet', [-long(turf) / 2, -turf - 0.6], [long(turf) / 2, -turf - 0.6], 13, {
+              size: 1.35,
+              depth: 0.6,
+              shade: 0.12,
+            })
+          } else planting('box', 0, 0, -(turf + 0.65), long(turf) - 0.6, 1.75, 0.6)
+        })
+    // Heart of the garden: a raised eight-sided bed.
+    for (let k = 0; k < 8; k++)
+      group(0, 0, 0, k * 45, () => {
+        finish('plaster', () =>
+          whole('jardin-heart', () => tier(heart - 0.24, heart, 0, 0.36, white, cope)),
+        )
+        whole('jardin-heart-soil', () => tier(0.02, heart - 0.24, 0, 0.28, white, soil))
+      })
+    grassPlot(
+      'jardin-heart',
+      Array.from({ length: 8 }, (_, k): [number, number] => {
+        const a = ((k + 0.5) * Math.PI) / 4,
+          r = (heart - 0.26) / Math.cos(Math.PI / 8)
+        return [r * Math.sin(a), -r * Math.cos(a)]
+      }),
+      () => 0.29,
+    )
+    // Turf outside the steps, north and south only.
+    for (const s of both) lawn(0, s * ((turf + edge) / 2 + 0.1), 6.4, edge - turf - 0.1, 0.05)
+  })
 }

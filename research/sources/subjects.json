@@ -293,10 +293,7 @@
  },
  "garden-greber": {
   "name": "Garden of Jacques Gréber",
-  "kind": "garden",
-  "place": "12",
-  "documented": "Boxes, benches, towers, stone and planting of the northern half and the western opening follow two colour plates.",
-  "guessed": "The southern half repeats the northern one, as plan II draws it. The head on a pillar is not shown yet."
+  "kind": "garden"
  },
  "garden-guevrekian": {
   "name": "Garden of water and light · Guévrékian",
