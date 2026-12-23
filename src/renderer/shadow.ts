@@ -4,7 +4,7 @@ import { castShadows } from './cast.ts'
 import { trimsOnly } from './joined.ts'
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
-import { eastApron, farBank, farWest, lowerQuayRun, northApron, westApron, type View } from '../model.ts'
+import { eastApron, farBank, farWest, lowerQuayRun, underTerraces, westApron, type View } from '../model.ts'
 
 // A single cached map. Its origin moves in blocks of 128 / 256 texels
 // (1024 / 2048 maps), always along the light's axes. The fractional UV of
@@ -92,7 +92,7 @@ const deckLight = `
 // frame z+.1x=±55.70, its transverse distance is .30/sqrt(1.01) m
 // inside the nominal bank line. Retain the interrupted apron openings.
 export const bankOpenings = [
-  [farWest.start, northApron.end],
+  [farWest.start, underTerraces.end],
   [westApron.start, eastApron.underHall],
   lowerQuayRun,
 ] as const
@@ -292,21 +292,20 @@ const sunShadow = `
     v=.5*(dFdx(odd.x*v)-dFdx((1.-odd.x)*v));
     return .5*(dFdy(odd.y*v)-dFdy((1.-odd.y)*v));
   }
-  // A face turned from the sun takes no light from it, so it reads no shadow and has
-  // no say in the mean. On a card that takes one difference for the whole block, the
-  // two corners of the mean can both be turned away while the others are lit: those
-  // keep what they read themselves, or pale dashes run along creases in the shade.
-  // A coat of varnish has a normal of its own.
-  float towardSun(float facing){
+  // The mean of the corners that face the sun. The others read no shadow, and may
+  // not count: their light would show as a white speck on a lit corner in shade.
+  // The mean can leave out a corner, which then keeps what it read itself.
+  float litMean(float lit,float v){
+    float share=quadMean(lit),light=quadMean(lit*v);
+    return share>0. ? light/share : v;
+  }
+  // A coat of varnish has a normal of its own, so it always asks.
+  float facesSun(float facing){
     #ifdef USE_CLEARCOAT
       return 1.;
     #else
-      return facing>0.?1.:0.;
+      return facing>0. ? 1. : 0.;
     #endif
-  }
-  float sharedLight(float light,float toward){
-    float voices=quadMean(toward),sum=quadMean(toward*light);
-    return voices>0.?sum/voices:toward>0.?light:1.;
   }
   // Leaves set fewer. Their own texture hides the grain, and their normals
   // are those of the crown, so they keep to a plain step off the leaf.
@@ -391,13 +390,13 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector2, site: Retu
   // there. Leaves and petals let light through from behind and always ask.
   const distant = (through: boolean, fn?: string) => {
     const point = 'cameraPosition + eyeOffset'
+    const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
-    const toward = through ? '1.' : 'towardSun(dot(geometryNormal, directLight.direction))'
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
       // Where one map has all the weight, the other is not read.
-      `sharedLight(${toward} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 0., ${toward})`,
+      `litMean(${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1.)`,
     )
   }
   const variants = [false, true].map((through) => ({

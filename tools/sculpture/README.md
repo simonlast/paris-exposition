@@ -106,6 +106,11 @@ statue route for each figure. The Belgian frieze was made that way:
   `trellis.py` made face the front back to the side the plate shows. A face looks out on the side that
   sees more sky, neighbours vote on it, and one Poisson solve goes through all.
   A seated figure that is open underneath closes well.
+- `frieze.py ... rock` lays one ground under all of them. It reads the low parts
+  of the packed figures (`under` in the plan), fills in between, and comes just
+  far enough forward to swallow the slab that each figure brought along.
+- Two figures that touch are drawn and shaped apart. The far arm of one simply
+  passes behind the other.
 
 ## Statues: about two hours each, mostly unattended
 
@@ -301,3 +306,7 @@ always inferred on the relief route unless a second view fixes it.
 ## The coarse shape
 
 Every cast file holds two shapes. Beyond the `reach` of its site the coarse one is drawn, so it needs looking at as well. `python far.py --check` compares the outlines of the two for every cast; good ones score 0.95 or more. `python far.py <cast> --faces 6000` makes it again from the full one. Rock or hems folded flat can use up all the triangles and leave shards for the body.
+
+## One photograph hides depth
+
+A part restored on its own (a head, a hand) fits the photograph at any distance from the camera. **Choose that distance from the front view of the clay, not from the photograph:** head over the breastbone, neck between the shoulders, shoulders level. `court/graft.py` slides it along the line of sight. Draw 0°, 30°, 60°, -30°, -60° and 180° in clay after every step, and only then the photograph's side.

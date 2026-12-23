@@ -54,13 +54,13 @@ export const strays = [
   { x: -8.6, z: -12.05, y: 0.47, turn: 90, scale: 0.8, dark: true },
 ]
 // Dark standing log on the north-east lawn, on gravel behind a low wire. A45449
-// and A45446S cut it at the edge of the plate. Its near side is where the two
-// lines of sight cross, its width a guess.
-export const log = { x: 15.81, z: -7.77, radius: 0.55, top: 1.25, ring: 0.92 } as const
+// and A45446S cut it at the edge of the plate, A45405 shows all of its width.
+export const log = { x: 15.7, z: -7.66, radius: 0.44, top: 1.37, ring: 0.8 } as const
 // Oak benches: place, bearing, and whether the wood is still pale.
 export const benches: { x: number; z: number; bearing: number; pale?: boolean; tag?: boolean }[] = [
   { x: 16.85, z: -18.2, bearing: 0 },
-  { x: 11.25, z: -10.45, bearing: 187, tag: true },
+  { x: 9.55, z: -10.84, bearing: 181, tag: true }, // A45405
+  { x: 13.92, z: -5.92, bearing: 272 }, // A45405
   { x: 14.35, z: 6.4, bearing: 90 },
   { x: -3.2, z: -11.68, bearing: 180, pale: true, tag: true },
   { x: -10.15, z: -15.6, bearing: 270, pale: true },
@@ -70,6 +70,7 @@ export const lamps: [number, number, number][] = [
   [-5.67, -9.03, 5.1],
   [-5.82, 8.25, 5.1],
   [6.9, -17.75, 4.9],
+  [17, -7.84, 5.25], // A45405
   [53, 8.2, 5.1],
 ]
 export const poplars: P2[] = [[-3.3, 11.7], [-8.5, 11.8], [12, 11.9], [17, 11.9], [22.2, 12.1], [27.3, 12.4], [32.3, 12.4]]

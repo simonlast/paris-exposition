@@ -11,4 +11,4 @@
 - No photograph shows the northern and western cases. Their blinds are inferred.
 
 ## Open
-- The gilt grille over each case is openwork in A45506, thin scrolls before dark blue glass. Ours is a thick relief on a painted ground.
+- Solved the same evening, see [the close-up note](2026-12-22-studium-louvre-close-up.md): the grille over each case is openwork now.

@@ -144,22 +144,56 @@ const clots = [
   [47, 0.55, 0.62, 3000],
   [96, 0.6, 0.36, 7000],
 ] as const
-// Mud render thrown on and dragged with a trowel: short ragged ridges a few
-// centimetres long. One repeat covers 1.7 m. Mean height .245, as the lime scan.
+// Mud render laid on by hand in short dabs, dragged sideways and left ragged
+// (A45405 shows strokes of 3 to 8 cm). One repeat covers 1.7 m. Mean height
+// .245, as the lime scan.
 const daub = () =>
-  field(512, (u, v) => {
-    const a = u + 0.03 * (noise(u, v, 9, 9, 7) - 0.5),
-      b = v + 0.03 * (noise(u, v, 8, 10, 8) - 0.5)
-    const ridge = (nx: number, ny: number, salt: number) => {
-      const n = 1 - Math.abs(2 * noise(a + 1, b + 1, nx, ny, salt) - 1)
-      return n * n
+  slowField('daub', 1024, (u, v) => {
+    const a = u + 0.02 * (noise(u, v, 11, 11, 7) - 0.5) + 0.006 * (noise(u, v, 90, 90, 6) - 0.5),
+      b = v + 0.02 * (noise(u, v, 9, 12, 8) - 0.5) + 0.006 * (noise(u, v, 90, 90, 5) - 0.5)
+    let height = 0
+    for (const [nx, ny, share, tall, salt] of dabs) {
+      const x = a * nx,
+        y = b * ny,
+        i = Math.floor(x),
+        j = Math.floor(y)
+      for (let q = -1; q <= 1; q++)
+        for (let p = -1; p <= 1; p++) {
+          const c = ((i + p + nx) % nx) + salt,
+            r = (j + q + ny) % ny
+          if (hash(c, r + 300) > share) continue
+          const lean = 0.7 * (hash(c, r + 400) - 0.5),
+            size = 0.55 + 0.4 * hash(c, r + 700)
+          const dx = x - i - p - hash(c, r + 500),
+            dy = y - j - q - hash(c, r + 600) + lean * dx
+          const d = Math.hypot(dx, dy) / size
+          if (d < 1) height = Math.max(height, tall * (1 - d ** 2.4) * (0.6 + 0.4 * hash(c, r + 800)) * (0.85 + 0.5 * dy))
+        }
     }
-    const swell = noise(a + 1, b + 1, 15, 17, 9),
-      coarse = noise(a + 1, b + 1, 38, 41, 12),
-      drag = ridge(46, 52, 10),
-      grit = noise(u, v, 150, 150, 11)
-    const h = 0.28 * swell + 0.3 * coarse + 0.24 * drag * coarse + 0.2 * grit
-    return [h, 0.245 + 0.6 * (h - 0.42)]
+    const swell = noise(a + 1, b + 1, 13, 15, 9),
+      crust = noise(u, v, 70, 120, 12),
+      grit = noise(u, v, 230, 230, 11)
+    const h = 0.12 + 0.18 * swell + 0.42 * height + 0.14 * crust + 0.12 * grit
+    return [h, 0.245 + 0.85 * (h - 0.53)]
+  })
+// Cells across and up in one repeat, share that is filled, height, start of the dice.
+const dabs = [
+  [27, 41, 0.6, 1, 0],
+  [49, 73, 0.7, 0.75, 3000],
+  [97, 134, 0.65, 0.5, 7000],
+] as const
+// Smooth lime coat laid on with a steel float: wide shallow swells, the faint
+// edges of its strokes, and a few pinholes. One repeat covers 2.6 m.
+const floated = () =>
+  field(1024, (u, v) => {
+    const a = u + 0.04 * (noise(u, v, 5, 5, 21) - 0.5),
+      b = v + 0.04 * (noise(u, v, 5, 5, 22) - 0.5)
+    const swell = noise(a + 1, b + 1, 7, 8, 23) * 0.6 + noise(a + 1, b + 1, 17, 15, 24) * 0.4
+    const edge = (nx: number, ny: number, salt: number) => Math.max(0, 1 - 9 * Math.abs(noise(a + 1, b + 1, nx, ny, salt) - 0.5))
+    const stroke = edge(9, 23, 25) * noise(u, v, 11, 11, 26)
+    const pit = Math.max(0, noise(u, v, 210, 210, 27) - 0.93) * 6
+    const h = 0.7 * (swell - 0.5) + 0.09 * stroke + 0.05 * noise(u, v, 180, 180, 28) + 0.035 * noise(u, v, 61, 97, 29) - 0.2 * pit
+    return [0.5 + h, 0.245 + 0.2 * h]
   })
 // Diamond leading, in blue.
 function leading() {
@@ -244,10 +278,11 @@ const shades = `
     float cloud=texture2D(weather,vec2(vSite.x-vSite.z*.83,vSite.y*.8)*.13).r;
     // Exhibition plaster of one season. Faint runs below the copings
     // and a thin splash line, never the grime of a standing street.
+    // Limewash shows no runs, only soft patches: tone.y trades one for the other.
     float wall=1.-smoothstep(.4,.8,vUp);
     float splash=wall*(1.-smoothstep(0.,.42+.3*cloud,vSite.y));
-    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*wall*(run-.35)-.09*(cloud-.35);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*.75);
+    diffuseColor.rgb*=1.+tone.x*(lime+.7*broad)-.13*(1.-tone.y)*wall*(run-.35)-(.09+.1*tone.y)*(cloud-.35);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.765,.7),splash*(.75-.6*tone.y));
   }
   if(finish==2||finish==7) diffuseColor.rgb*=tone.x+tone.y*texture2D(map,vMapUv).r;
   // Thrown mortar dries in patches, washes out below the eaves and takes up
@@ -520,6 +555,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Coarse mud render, trowelled on by hand.
   const mud = render(0.59, 0.9, 0, 0.97, { map: daub(), relief: 1.9 })
+  const limewash = render(0.385, 0.75, 0, 0.94, { map: floated(), relief: 2.4, tone: [0.75, 0.9] })
   // Whitewashed roughcast with a finer grain, as on the Spanish pavilion.
   const stucco = finish(
     { kind: 'thrown', map: pebbled, scale: [2.1, 2.1], tone: [0.78, 0.9], relief: 0.62 },
@@ -604,6 +640,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     brick,
     cladding,
     plaster,
+    limewash,
     roughcast,
     mud,
     stucco,

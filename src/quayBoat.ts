@@ -1,13 +1,15 @@
+import { mast } from './flags/mast.ts'
 import { bowSeat } from './bowSeat.ts'
 import { canopy, deckThickness, meshGuard, milk, panel } from './boatParts.ts'
 import { caneChair, flowerBoat, redDeck } from './flowerBoat.ts'
 import { flowerBoxes, sprayBoxes } from './planter.ts'
 import { launch } from './river/launch.ts'
+import { sternGallery } from './sternGallery.ts'
 import { carnationDrop, carnationSides } from './carnations.ts'
 import { blueTerrace, risers, stage, thinSpray, tub } from './blueTerrace.ts'
 import * as T from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { group, box, beam, drum, relief, finish, both } from './kit.ts'
+import { group, box, beam, drum, oval, relief, finish, both } from './kit.ts'
 import { berth, type Place } from './model.ts'
 import { waterLevel } from './renderer/riverCamera.ts'
 
@@ -33,6 +35,9 @@ export function westEdge(a: number) {
   return -T.MathUtils.lerp(blueCoping, poiretCoping, T.MathUtils.clamp(t, 0, 1))
 }
 
+// The stern of the blue barge is a flat curve, about a metre and a half deep.
+const blunt = 0.55
+
 // Round the ends with a slight flare out of the water. The superstructure
 // is independent, so the window reveals can recede behind its outer skin.
 function hull(waist = halfBeam, long = 15) {
@@ -46,7 +51,7 @@ function hull(waist = halfBeam, long = 15) {
   shape.absarc(long, 0, r, -Math.PI / 2, Math.PI / 2, false)
   for (const x of steps) shape.lineTo(x, r).lineTo(x, waist)
   shape.lineTo(-long, waist)
-  shape.absarc(-long, 0, waist, Math.PI / 2, Math.PI * 1.5, false)
+  shape.absellipse(-long, 0, waist < r ? r * blunt : r, waist, Math.PI / 2, Math.PI * 1.5, false, 0)
   const g = new T.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 5 })
   g.rotateX(-Math.PI / 2)
   const pos = g.attributes.position
@@ -71,7 +76,7 @@ function strake() {
     prow.absarc(15, 0, r, -Math.PI / 2, Math.PI / 2, false)
     prow.lineTo(cut, r)
     const stern = new T.Shape()
-    stern.absarc(-15, 0, r, Math.PI - swing, Math.PI + swing, false)
+    stern.absellipse(-15, 0, r * blunt, r, Math.PI - swing, Math.PI + swing, false, 0)
     const g = new T.ExtrudeGeometry([prow, stern], {
       depth: high - low,
       bevelEnabled: false,
@@ -406,12 +411,15 @@ function archedCabin(y: number) {
   for (const side of both) {
     group(0, 0, 0, side > 0 ? 0 : 180, () => {
       box(0, 0.58, 2.375, width, sill - 0.58, 0.284, milk)
+      // All ten windows are open on the river side in the press photograph of
+      // October 1925, and no flowers hang under them there or in A45420S.
+      const quay = side > 0
       for (let j = 0; j < bays; j++) {
         const x = (j - (bays - 1) / 2) * pitch
         relief('boat-trellis', trellis, x, sill, 2.48, bayScale, bayScale, 1, 0x8f8776)
-        if (j % 2) box(x, sill, 2.23, 1.58 * bayScale, 0.8 * bayScale, 0.052, 0xf2ecde)
+        if (quay && j % 2) box(x, sill, 2.23, 1.58 * bayScale, 0.8 * bayScale, 0.052, 0xf2ecde)
       }
-      flowerBoxes(-width / 2, width / 2, 0.366, 2.59)
+      if (quay) flowerBoxes(-width / 2, width / 2, 0.366, 2.59)
     })
     // The plain end panels have one small recessed window apiece.
     const end = side * porthole
@@ -1256,6 +1264,7 @@ export function quayBoat(p: Place) {
         [-14.95, accessX - 0.77],
         [accessX + 0.77, right],
       ])
+    if (blue) sternGallery(deck)
     // The flowers of the blue boat stand outside its deck, half a metre lower.
     deckPart((right + left) / 2, right - left, deck, blue ? -8 : 0, blue ? 4.58 : deckMap.beam, blue ? gravel : milk)
     for (const side of both) {
@@ -1302,11 +1311,21 @@ export function quayBoat(p: Place) {
             [x + (X - x) * t, 0.93 + 0.12 * t - 0.5 * t * (1 - t), z + (Z - z) * t] as const
           beam(...at(k / 6), ...at((k + 1) / 6), 0.022, 0.022, 0xb8a888)
         }
-      // Mast and spreader visible from the bridge.
-      drum(-11, deck, 0, 0.052, 5.35, 0xaa8356, 12)
-      box(-11, deck + 4.08, 0, 0.041, 0.05, 1.54, milk)
-      for (const side of both)
-        beam(-11, deck + 5.14, 0, -11, deck + 4.1, side * 0.77, 0.022, 0.022, milk)
+      // Mast with a yard and two orange lanterns, where the lines of A45420S and
+      // A47104S pass within 2 m of each other. The flag is red and white and never
+      // sharp, so its stripes are inferred.
+      const oak = 0xaa8356
+      mast({ height: 7.1, foot: 0.06, tip: 0.03, colour: oak, end: 'ball', cleat: 1.1 }, -11, deck, 0, {
+        kind: 'pennon',
+        design: 'poiret',
+        drop: 0.12,
+      })
+      box(-11, deck + 4.9, 0, 0.041, 0.05, 1.84, milk)
+      for (const side of both) {
+        beam(-11, deck + 5.8, 0, -11, deck + 4.92, side * 0.9, 0.018, 0.018, milk)
+        drum(-11, deck + 4.62, side * 0.9, 0.008, 0.28, 0x4c4740, 6)
+        oval(-11, deck + 4.46, side * 0.9, 0.2, 0.34, 0.2, 0xc8682e)
+      }
       blueTerrace(deck, meshGuard)
     }
   })

@@ -14,8 +14,8 @@ import { ball, blend, fuse, limb, model, painted, sheet, slab, type Field, type 
 const orange = 0xb3755b,
   cream = 0xe8dfc8,
   blue = 0xa9b6d2
-const terracotta = 0xc58a68,
-  burnt = 0xb47656
+const terracotta = 0xb87c58,
+  burnt = 0xa8694a
 const rope = 0xb9ad92,
   umber = 0x6d5a47,
   gilt = 0xbcae90
@@ -203,19 +203,24 @@ function medallion(fine: number) {
       r = size * reach
     const first = at.length / 3
     covers.push({ x, y, z, r: r * 0.9 * Math.cos(Math.PI / n), before: index.length })
+    // A round white bead of about 1.5 cm stands proud all round, and the olive
+    // ground swells only a little inside it. Seen along the fence the beads are
+    // all that shows, like loops of cord (A45590, A45568S).
+    const rim = 0.0075 / r
     const section = [
-      [1, -0.016],
-      [1, 0.006],
-      [0.95, 0.009],
-      [0.89, 0.007],
-      [0.86, 0.001],
-      [0.62, dome * 0.6],
-      [0.32, dome * 0.92],
+      [1, -0.012],
+      [1, 0.012],
+      [1 - 0.6 * rim, 0.0185],
+      [1 - 1.5 * rim, 0.0185],
+      [1 - 2.1 * rim, 0.012],
+      [1 - 2.2 * rim, 0.001],
+      [0.6, dome * 0.62],
+      [0.3, dome * 0.93],
     ]
     for (const [k, h] of section)
       for (let i = 0; i < n; i++) {
         const a = angle + (i * turn) / n
-        lip.push(k > 0.87)
+        lip.push(k > 1 - 2.15 * rim)
         at.push(x + Math.sin(a) * r * k, y + Math.cos(a) * r * k, z + h + lean * r * k * Math.sin(a - angle))
       }
     const crown = at.length / 3
@@ -234,12 +239,12 @@ function medallion(fine: number) {
   }
   // Each scale leans on its neighbour, so all of them overlap the same way
   // round, like the petals of a dahlia. A45499S.
-  for (let i = 0; i < 16; i++) scale(0.79, ((i + 0.5) * turn) / 16, 0.2, 0, 11, 0.032, 0.2)
+  for (let i = 0; i < 16; i++) scale(0.79, ((i + 0.5) * turn) / 16, 0.2, 0, 11, 0.022, 0.14)
   for (let i = 0; i < 8; i++) {
-    scale(0.555, (i * turn) / 8, 0.255, 0.02, 14, 0.042, 0.2)
-    scale(0.305, ((i + 0.5) * turn) / 8, 0.185, 0.038, 12, 0.032, 0.22)
+    scale(0.555, (i * turn) / 8, 0.255, 0.024, 14, 0.028, 0.14)
+    scale(0.305, ((i + 0.5) * turn) / 8, 0.185, 0.046, 12, 0.022, 0.16)
   }
-  scale(0, 0, 0.2, 0.058, 16, 0.045)
+  scale(0, 0, 0.2, 0.066, 16, 0.045)
   // Leave out what lies under a higher scale.
   const seen: number[] = []
   let own = 0
@@ -260,8 +265,8 @@ function medallion(fine: number) {
   g.setIndex(seen)
   // The back closes on one plain disc.
   return fuse(
-    toned(g, (i) => (lip[i] ? 0xfdfaf2 : 0xa0967e)),
-    painted(new T.CircleGeometry(0.33, 16).translate(0, 0, -0.004), 0x9a907a),
+    toned(g, (i) => (lip[i] ? 0xfdfaf2 : 0x8d8263)),
+    painted(new T.CircleGeometry(0.33, 16).translate(0, 0, -0.004), 0x877c5e),
   )
 }
 
