@@ -1780,7 +1780,7 @@ test('Pomone · eight joined facets and the two visible tripartite lights', () =
   ]) {
     const m = matches.find((a) => a.id === id)
     const cam = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
-    cam.position.set(m.x, m.eye, m.z)
+    cam.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
     cam.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
     cam.projectionMatrix.elements[9] = 2 * m.shift
     cam.updateMatrixWorld()
@@ -1799,7 +1799,7 @@ test('A45587S · upper salon copings step back on both sides', () => {
   const wall = hall.children.find((m) => m.geometry.hasAttribute('cladding'))
   const m = matches.find((m) => m.id === 'A45587S')
   const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
-  camera.position.set(m.x, m.eye, m.z)
+  camera.position.set(m.x, m.eye + groundHeight(m.x, m.z), m.z)
   camera.rotation.set(m.pitch * rad, -m.yaw * rad, 0, 'YXZ')
   camera.projectionMatrix.elements[9] = 2 * m.shift
   camera.updateMatrixWorld()

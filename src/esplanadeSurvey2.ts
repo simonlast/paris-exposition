@@ -1,5 +1,6 @@
 import type { Match } from './matches'
 import { groundHeight } from './model.ts'
+import { clichyFloor } from './ground/clichyFloor.ts'
 
 // Second set for the south esplanade, fitted with tools/plate_fit.py against the
 // buildings as modelled. The scope notes say where plate and model part.
@@ -99,7 +100,7 @@ export const survey: (Match & { scope: string })[] = [
     ref: '44',
     x: 40.661,
     y,
-    eye: 1.715,
+    eye: 1.715 - clichyFloor(40.661, 179.184),
     z: 179.184,
     yaw: -9.082,
     pitch: -0.002,

@@ -5,6 +5,7 @@ import { clichy } from '../src/clichy.ts'
 import { bows, gallery as g, turn, level } from '../src/clichySites.ts'
 import { flush, reliefTemplate } from '../src/kit.ts'
 import { walkable, walkStep, groundHeight, places } from '../src/model.ts'
+import { clichyFloor } from '../src/ground/clichyFloor.ts'
 
 const assembly = new T.Scene()
 clichy()
@@ -125,7 +126,8 @@ test('Continuous foot route from the avenue, along the gallery and out onto the 
       if (i % 4) continue
       const floor = first(x, h + 1.62, z, 0, -1, 0)
       // Past the platform the paving belongs to the arcade, tested with it.
-      if (x < g.back) near(floor?.point.y ?? 0, h, 0.07)
+      // The ground itself is not in this scene. Its height is the paving's.
+      if (x < g.back) near(floor?.point.y ?? clichyFloor(x, z), h, 0.07)
       const ceiling = first(x, h + 0.06, z, 0, 1, 0)
       if (x > g.west - 0.1 && x < g.east + 0.1) assert.ok(ceiling && ceiling.point.y - level > 2.27)
       if (ceiling) assert.ok(ceiling.point.y - h > 2.18)

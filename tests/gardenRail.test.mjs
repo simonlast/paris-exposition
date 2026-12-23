@@ -2,13 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { matches } from '../src/matches.ts'
-import { rad } from '../src/model.ts'
+import { groundHeight, rad } from '../src/model.ts'
 import { pomoneGarden } from '../src/pomoneGarden.ts'
 import { flush } from '../src/kit.ts'
 
 function project(lens) {
   const c = new T.PerspectiveCamera(lens.fov, 2560 / 1900, 0.12, 2500)
-  c.position.set(lens.x, lens.eye, lens.z)
+  c.position.set(lens.x, lens.eye + groundHeight(lens.x, lens.z), lens.z)
   c.rotation.set(lens.pitch * rad, -lens.yaw * rad, 0, 'YXZ')
   c.projectionMatrix.elements[9] = 2 * lens.shift
   c.updateMatrixWorld()

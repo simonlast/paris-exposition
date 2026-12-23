@@ -199,14 +199,15 @@ const slabs = `
             vec2 open=(1.-smoothstep(wide,wide*1.7+.8*fw,gap))*min(vec2(1.),3.2*wide/fw);
             vec4 lot=textureLod(wearMap,floor(cell+.5)*.21*.27+.4,1.);
             float grime=smoothstep(.58,.7,lot.b*.7+lot.g*.3);
-            float joint=max(open.x*mix(.4,1.,smoothstep(.35,.65,.6*lot.r+.4*fleck.g))*(1.-.25*dust),open.y*mix(.4,1.,grime)*(1.-.3*dust))*tiled;
+            float comes=smoothstep(.35,.65,.6*near_.g+.4*far_.r);
+            float joint=max(open.x*mix(.65,1.,comes)*(1.-.25*dust),open.y*mix(.65,1.,1.-comes)*(1.-.3*dust))*tiled;
             float tint=fract(sin(dot(row,vec2(12.99,78.23)))*437.58), seen=1.-smoothstep(.2,.8,max(fw.x,fw.y));
             // Rough cement: the grain of the stone, dust in the hollows, feet over it.
             float trod=smoothstep(.4,.62,.5*far_.g+.35*near_.b+.15*fleck.g);
             vec3 cement=mix(vec3(.55,.52,.455),g.colour*1.22,.5)*(.8+.2*trod+.12*near_.g)*(.94+.12*fleck.r);
             vec3 tile=mix(vec3(.475,.455,.41),g.colour,.33)*(.86+.22*tint*seen+.05*(1.-seen));
             // Dirt lies along the joints it has filled, in soft halos.
-            tile*=1.-.16*grime*seen*(1.-smoothstep(.02,.32,min(gap.x,gap.y)));
+            tile*=1.-.06*grime*seen*(1.-smoothstep(.02,.32,min(gap.x,gap.y)));
             tile=mix(tile,vec3(.56,.525,.455)*(.95+.1*fleck.g),.42*dust);
             g.colour=mix(cement,tile,tiled)*(1.-.66*joint);
             g.tilt*=mix(.7,.42,tiled);
@@ -218,6 +219,15 @@ const slabs = `
               float lies_=smoothstep(-.1,.12,loose_.height-1.+.62*grit_);
               g.colour=mix(g.colour,vec3(.5,.468,.405)*(.5+.5*loose_.colour/.4),.8*lies_);
               g.tilt=mix(g.tilt,loose_.tilt*.8,lies_);
+            }
+            // At the garden walks the paving goes under their gravel, without a line (the air
+            // photograph of 24 May 1925 shows none).
+            float ends_=min(${slabCourt[3].toFixed(2)}-p.y,p.y<161.?9.:p.x-${slabCourt[0].toFixed(2)});
+            float covered_=smoothstep(-.12,.12,1.-ends_/1.5+1.3*(near_.b-.5)+.5*(fleck.b-.5)-.35*tiled*joint);
+            if(covered_>0.){
+              Dusty over_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06,.7);
+              g.colour=mix(g.colour,over_.colour*vec3(.885,.862,.832)*(.93+.14*drift),covered_);
+              g.tilt=mix(g.tilt,over_.tilt,covered_); groundSun=mix(1.,over_.sun,covered_);
             }
             groundRough=.84;`
 
