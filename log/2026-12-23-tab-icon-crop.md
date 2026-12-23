@@ -10,3 +10,5 @@
 
 - The dancer, the basket, the face and the dress at tab size: none can be told at 16 pixels. The gazelle can, but it is black.
 - [Redrawing the figure as one shape](2026-12-23-tab-icon.md), which Simon turned down.
+
+The addresses in `index.html` carry `?v=2`, because the site's host lets browsers keep a file of the same name for four hours.
