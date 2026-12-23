@@ -7,6 +7,7 @@ import { casts as colonialCasts, colonial, fromColonial } from './albert/colonia
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
 import { tousCasts } from './albert/tousCasts.ts'
+import { front as austriaFront, hanak } from './outer/autrichePlan.ts'
 import { clubCasts } from './outer/clubPlan.ts'
 import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
@@ -259,6 +260,15 @@ export const stuffs = {
     roughness: 0.5,
     metalness: 0.45,
     weather: 1.05,
+  },
+  // Bronze kept indoors, nearly black and waxed (photograph 258867).
+  gallery: {
+    colour: 0x46382b,
+    bloom: 0x675947,
+    hollow: 0x120e0b,
+    roughness: 0.42,
+    metalness: 0.6,
+    weather: 0.25,
   },
   // Cream plaster of the Horticulture hall (A46205).
   buff: {
@@ -611,6 +621,22 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
+  // Anton Hanak's bronze in the reception room of Austria, seen from the side in photograph 258867
+  // and from the front in another of the museum in Vienna. He looks at the door on the avenue.
+  ((): Site => {
+    const { x, z, bearing } = outer.Autriche
+    const a = (bearing * Math.PI) / 180
+    return {
+      name: 'Austria · bronze by Anton Hanak',
+      cast: 'hanak',
+      stuff: 'gallery',
+      x: x + hanak.x * Math.cos(a) - hanak.z * Math.sin(a),
+      y: austriaFront.sill + hanak.block,
+      z: z + hanak.x * Math.sin(a) + hanak.z * Math.cos(a),
+      facing: 180 - bearing,
+      reach: 24,
+    }
+  })(),
   // Four round the bed look outwards (A46203S), the larger two east along the
   // walk (A45446S).
   ...pierSpots.map((p): Site => elephant('court-elephant', 'drip', p.x, p.z, 0.45, p.turn, 1)),
