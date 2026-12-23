@@ -149,7 +149,9 @@ test('Windows long out of sight give their pictures back, and draw again when se
   const visit = (i) => {
     eye.position.set(40 * i, 1.6, 2 - 2 * i)
     const frustum = look(eye, [40 * i, 2, -3 - 2 * i])
-    mirrors({ renderer, scene, eye, frustum, light: 'noon', still: true })
+    const update = { renderer, scene, eye, frustum, light: 'noon', still: true }
+    mirrors.plan(update)
+    mirrors(update)
   }
   const front = (i) => sheets.find((s) => Math.abs(s.offset - (-3 - 2 * i)) < 1e-6)
   for (let i = 0; i < count; i++) {
