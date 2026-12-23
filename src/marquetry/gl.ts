@@ -103,6 +103,8 @@ type Feed = {
   cast: string[]
   version: number
   rooms: [Room, number][]
+  /** So many copies can share a number, and no more. */
+  shared: number
   woven?: GPUBuffer
 }
 type Place = {
@@ -1141,7 +1143,15 @@ export async function glOver(
       if (same) return known
     }
     drop(known?.woven)
-    const feed: Feed = { id: 0, layout: [], from: [], cast: [], version: v.version, rooms: [] }
+    const feed: Feed = {
+      id: 0,
+      layout: [],
+      from: [],
+      cast: [],
+      version: v.version,
+      rooms: [],
+      shared: Infinity,
+    }
     const groups = new Map<string, number>()
     const blanks = new Map<GPUBuffer, number>()
     const add = (
@@ -1191,12 +1201,16 @@ export async function glOver(
         }
         const format = vertexFormat(a)
         feed.rooms.push([a.buffer, a.buffer.version])
+        // A card has no numbers that change with every so many copies. Where all copies share
+        // one, it stands still.
+        const still = a.divisor > 1
+        if (still) feed.shared = Math.min(feed.shared, a.divisor)
         const taken = bytesOf(a.type) * (bytesOf(a.type) < 4 && a.size === 3 ? 4 : a.size)
         if (stride % 4 || a.offset % 4 || (a.offset % stride) + taken > stride)
           add(
             { shaderLocation, offset: 0, format },
             repack(a.buffer, a, stride, each),
-            Math.ceil(each / 4) * 4,
+            still ? 0 : Math.ceil(each / 4) * 4,
             step,
             0,
           )
@@ -1205,7 +1219,7 @@ export async function glOver(
           add(
             { shaderLocation, offset, format },
             a.buffer.gpu,
-            stride,
+            still ? 0 : stride,
             step,
             a.offset - offset,
             a.buffer,
@@ -1387,6 +1401,9 @@ export async function glOver(
   // What the pipeline was made for: program, mode, pictures, state, vertices and target.
   let pipelineOfWhat = [0, 0, 0, 0, 0, 0]
 
+  const share = (copies: number) => {
+    if (copies > feed.shared) once(`${copies} copies of a draw, where ${feed.shared} may share a number`)
+  }
   function ready(mode: number) {
     const p = s.program!
     const f = s.draw
@@ -2855,7 +2872,10 @@ export async function glOver(
       if (n) ready(mode)?.draw(n, 1, first)
     },
     drawArraysInstanced(mode: number, first: number, n: number, copies: number) {
-      if (n && copies) ready(mode)?.draw(n, copies, first)
+      const p = n && copies ? ready(mode) : undefined
+      if (!p) return
+      share(copies)
+      p.draw(n, copies, first)
     },
     drawElements: (mode: number, n: number, type: number, offset: number) =>
       gl.drawElementsInstanced(mode, n, type, offset, 1),
@@ -2863,6 +2883,7 @@ export async function glOver(
       if (!n || !copies) return
       const p = ready(mode)
       if (!p) return
+      share(copies)
       indexed(p, type)
       p.drawIndexed(n, copies, offset / wideOf(type))
     },

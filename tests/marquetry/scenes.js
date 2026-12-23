@@ -69,6 +69,24 @@ export async function drawAll(canvas, context, read) {
   scene.add(cones)
   await show('copies')
 
+  // Near leaves of the fair share one number, which three.js tells by its divisor.
+  const alike = new T.InstancedMesh(
+    new T.ConeGeometry(0.2, 0.6, 12),
+    new T.ShaderMaterial({
+      vertexShader:
+        'attribute float tall; varying vec3 n; void main(){ n=normal; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position*vec3(1.,tall,1.),1.); }',
+      fragmentShader: 'varying vec3 n; void main(){ gl_FragColor=vec4(.5+.5*n,1.); }',
+    }),
+    9,
+  )
+  alike.instanceMatrix = cones.instanceMatrix
+  alike.geometry.setAttribute('tall', new T.InstancedBufferAttribute(new Float32Array([2]), 1, false, 9))
+  cones.visible = false
+  scene.add(alike)
+  await show('one number for all copies')
+  scene.remove(alike)
+  cones.visible = true
+
   const target = new T.WebGLRenderTarget(wide, high, { samples: 4, type: T.HalfFloatType })
   const sheet = new T.Mesh(
     new T.PlaneGeometry(2, 2),
