@@ -419,7 +419,7 @@ export function passageLight(
   return localSun(
     [[passage], capitals, [fence], [seat], [floor]],
     new T.Vector3(-23.65, -2.4, 63.6),
-    7.7,
+    8.3,
     256,
   )
 }

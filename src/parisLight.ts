@@ -697,10 +697,9 @@ function exposure(id: string): {
     case 'A-144_0025':
       return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
     default:
-      // 28 August, ten in the morning by the clocks of 1925, sun 37 degrees up.
-      // Of the hours tried it puts the most walls in sight into the sun: 31 percent
-      // from the photo places, against 17 at six in the evening in June. Change
+      // 15 July, a quarter past four in the afternoon by the clocks of 1925, sun 43 degrees
+      // up in the west. Simon chose it on 23 December 2026 from six lights. Change
       // bounceGrid.json with the strengths, and trace all light again.
-      return { sun: paris(240, 9), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+      return { sun: paris(196, 15.2), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }

@@ -489,7 +489,7 @@ export function contactPass() {
       ? 0.9 * T.MathUtils.smoothstep(y, 20, 120) - 0.5 * T.MathUtils.smoothstep(y, 130, 330)
       : 0
     uniforms.gain.value = 2 ** (ev + above)
-    const { balance, depth, open, glance } = walk ? daylight() : { ...look, open: 0, glance: 0 }
+    const { balance, depth, open, glance } = walk ? daylight : { ...look, open: 0, glance: 0 }
     iris.material.uniforms.outside.value.set(2 ** open, 2 ** glance)
     uniforms.tone.value.set(
       ...(balance.map((v) => v * look.exposure) as [number, number, number]),
