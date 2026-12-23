@@ -14,6 +14,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
+- The carvings are by Navarre: craftsmen, then men hauling and women with bundles, then seven figures. How they were read from the plates is in `tools/honour/panels.sh`.
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
 - The ground behind the gate is in the next section. The lamp and seated group seen from `pc-esplanade-gate` are the tall lamp at the end of the taxi bay and Convers' or Ferrary's group beside the steps.
 
@@ -23,6 +24,7 @@ Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in 
 
 - Positions come from the air photograph of 24 May 1925 laid flat on the ground. It beats today's plans and trees.
 - The front stands on Girault's plan at x 55.9, z -268. Heights are a compromise between the laser and his photographs. Do not move it by one of them alone.
+- The sides, the round corners and the back are in `src/petit/sides.ts`, from the same album. `src/backdrop/petitPalais.ts` keeps the roofs, the chimney stacks and the garden court.
 - The entrance steps have no side walls. They run into the foot of the porch.
 - `src/backdrop/city.ts` leaves out the city's own streets here, so the fair's ground shows.
 - Open: the two winged groups beside the arch, the two groups by the steps.
@@ -110,7 +112,7 @@ A modern farm by Gauchery and Dreyer. Code in `src/outer/berry.ts` and `src/oute
 - Both photographers stood on the avenue at about x 196, z -134. Keep that ground open (`outerClearing`).
 - `rubble()`, `quoins()` and `footing()` make rough stones for corners and wall feet. `roughcast` is now thrown mortar with clots of three sizes, damp patches and earth at the foot. All pavilions that use it changed with it.
 - Rope and dark rooms: visitors looked in from the door, so nobody enters.
-- Open: the walls of the house across the court, which no photograph shows; the neighbour to the west, Le Clos normand, is still a plain block.
+- Open: the walls of the house across the court, which no photograph shows. The neighbour to the west, Le Clos-Normand, is on [the page of the Cours-la-Reine](cours-la-reine.md).
 
 ## Transformer tower and the lower quay (plot 136)
 
@@ -139,6 +141,41 @@ By Pascual Bravo. Code in `src/outer/espagne.ts` and its neighbours, measures in
 - The young tree in its guard and the one on the axis of the porch are fixed by plates. The architect complained of the second.
 - ESPAÑA and the architect's painted signature are in `src/signs/espana.ts`, measured on the museum's large copy of A45542S.
 - Open: the stone animals on the lawns, the upper storey, and the hedged garden behind. The porch columns seem to stand about 15 cm too far from the wall in A45542S.
+
+## Rose garden of Luxembourg (plot 88)
+
+Code in `src/outer/roseraie.ts`, measures in `roseraiePlan.ts`. [Measurements](../../research/atlas/roseraie.md).
+
+- One porch, over the east way. Plate VII draws two others that were never built, so do not add them.
+- Its place hangs together with the post office and Spain, on plate VII.
+- The photographs may only be linked, so there is no comparison.
+- Open: the lion on the name panel, for which a sharper print is needed.
+
+## Commissariat général (plot 114)
+
+Code in `src/outer/commissariat*.ts`, measures in `commissariatPlan.ts`. [Measurements](../../research/atlas/commissariat.md).
+
+- Walls and garden come from plate VII, heights from two solved cameras. Everything agrees within 30 cm, so do not move one part alone.
+- Its place comes from plate VII in the frame of [positions.md](positions.md).
+- The survey of the city lays today's lawns over this spot. `officeCourtGLSL` in `src/ground/layout.ts` cuts them out down to the gravel of the fair.
+- The photographs may only be linked, so there is no comparison.
+- Open: the Martel brothers' tall group in the basin, Burkalter's fountain, the painting round the great door, the swallows on the glass ceiling.
+
+## Post office (plot 89)
+
+Code in `src/outer/postes*.ts`, measures in `postesPlan.ts`. [Measurements](../../research/atlas/postes.md).
+
+- Three cameras solved together on plate VII. Do not move one height alone, they are shared between the photographs.
+- The clock tower stands over the south-east door, not over the middle of the hall.
+- The photographs may only be linked, so there is no comparison.
+- Open: the picture in Gruber's windows, the sign on the shield and the words over the way to the writing room. A sharper print would settle all three.
+
+## Telephone exchange (plot 82)
+
+Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../../research/atlas/central.md).
+
+- Only the plan and a grey roof from the air are known. Everything above the ground is the plainest guess. Do not add detail without a photograph.
+- Open: any photograph of it.
 
 ## The pavilion of the Serbs, Croats and Slovenes (plot 86)
 

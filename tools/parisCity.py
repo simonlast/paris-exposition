@@ -304,6 +304,23 @@ PLACE = SQUARE.buffer(-1.5, join_style='mitre').buffer(1.5).difference(unary_uni
 # plans I to III, as in src/ground/layout.ts. The rue de l'Université on the
 # west lies in shade there, so its two kerbs are inferred from the fronts.
 FLANKS = [box(119, 97, 160, 588).union(box(111, 284, 119.5, 301)), box(-160, 158.6, -124, 588)]
+# The square before the Invalides, from the same photograph: the kerb along the
+# end of the esplanade, the footway outside the moat and four refuges.
+FLANKS.append(unary_union([box(-160, 588, 168, 636), box(-126.6, 574, 121.5, 588.1)])
+              .difference(unary_union([*MOAT, box(-52, 607.2, 48.4, 640)])).buffer(0))
+BEFORE_MOAT = Polygon([
+    # West to east along the fair
+    (-126.8, 570), (-126.8, 590.3), (-78.5, 590.3), (-70.2, 585), (-69.3, 574), (-58.6, 574), (-58.4, 579), (-56.4, 580.9), (-27.7, 580.7),
+    (-24.4, 579), (-23.2, 575.6), (-8.6, 575.6), (-5, 577.8), (-1.8, 578.8), (1.4, 577.8), (5, 575.4), (21, 575.4), (22.2, 578.6), (24.2, 580.1),
+    (53.2, 580), (55.4, 578), (55.6, 574), (60, 574), (60.6, 577.5), (64, 581.5), (70, 586), (75.5, 588.6), (121.55, 588.6), (121.55, 570),
+    (133, 570), (133, 605), (131, 613), (131.4, 618.4), (134, 620.4), (150, 621.8), (170, 624.2),
+    # Back along the moat
+    (170, 643.2), (160, 639.3), (128.6, 629.5), (120, 626), (111.8, 620.7), (99.5, 615.2), (81.4, 610.5), (70.5, 606.8), (62, 603.9),
+    (57.7, 602.8), (5.5, 602.7), (5.5, 612), (-8.6, 612), (-8.6, 602.7), (-57.7, 603), (-65, 605.4), (-77.7, 609.7), (-89.5, 613.8),
+    (-108.6, 620), (-115.4, 623.8), (-118.6, 627.6), (-119.8, 632), (-119.8, 645), (-135.6, 645), (-135.6, 570)])
+REFUGES = [Point(-114.4, 608).buffer(2.2).union(Polygon([(-115.6, 606.2), (-105.6, 601.9), (-104.4, 604.2), (-113.2, 609.8)]))
+           .buffer(-0.6).buffer(0.6), Point(114.4, 604.1).buffer(2.4),
+           LineString([(-64.5, 588.2), (-61.9, 588.2)]).buffer(1.4), box(59, 585.7, 66.4, 588.6).buffer(-0.7).buffer(0.7)]
 FLANK_ROADS = [
     Polygon([(121.55, 60), (134.7, 60), (134.7, 100), (134.5, 180), (134, 215), (133.8, 288), (133.5, 300), (133.4, 404),
              (133.2, 470), (132.8, 505), (133, 540), (133, 600), (121.55, 600)]),
@@ -325,9 +342,10 @@ def flanked(roads):
     """The survey's streets with the two beside the esplanade as they lay in 1925."""
     # The way in to the gate turns on 4 m, as `sweep` draws it in layout.ts.
     way = unary_union(FLANK_ROADS[:2]).buffer(4, quad_segs=16).buffer(-4, quad_segs=16)
-    streets = unary_union([way, *FLANK_ROADS[2:]])
+    streets = unary_union([way, *FLANK_ROADS[2:], BEFORE_MOAT])
     # Pavements turn their corners on a radius of 2.4 m (A47114).
     streets = streets.buffer(2.4, quad_segs=16).buffer(-2.4, quad_segs=16)
+    streets = streets.difference(unary_union(REFUGES))
     flanks = unary_union(FLANKS)
     return unary_union([roads.difference(flanks), streets.intersection(flanks)])
 

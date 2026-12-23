@@ -9,11 +9,14 @@ import { chromium } from 'playwright'
 
 const [out, kind, design, ...given] = process.argv.slice(2)
 if (!design) throw Error('Give a picture to write, a kind and a design')
-const views = (given.length ? given : ['0/0/16/0/36/40', '0/60/16/0/36/40', '3/0/16/0/36/200', '6/180/5/-3/36/120']).map((t) =>
-  t.split('/').map(Number),
-)
+const views = (
+  given.length ? given : ['0/0/16/0/36/40', '0/60/16/0/36/40', '3/0/16/0/36/200', '6/180/5/-3/36/120']
+).map((t) => t.split('/').map(Number))
 const film = process.env.FILM
-const server = await createServer({ server: { host: '127.0.0.1', port: +(process.env.PORT ?? 4457), hmr: false, watch: null }, logLevel: 'error' })
+const server = await createServer({
+  server: { host: '127.0.0.1', port: +(process.env.PORT ?? 4457), hmr: false, watch: null },
+  logLevel: 'error',
+})
 await server.listen()
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
@@ -22,7 +25,9 @@ const browser = await chromium.launch({
 const page = await browser.newPage()
 page.on('pageerror', (e) => console.error(e.message))
 page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 1500)))
-await page.route('**/bare.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><canvas></canvas>' }))
+await page.route('**/bare.html', (r) =>
+  r.fulfill({ contentType: 'text/html', body: '<!doctype html><canvas></canvas>' }),
+)
 await page.goto(server.resolvedUrls.local[0] + 'bare.html')
 await page.evaluate(
   async ({ kind, design, columns, size }) => {
@@ -30,7 +35,11 @@ await page.evaluate(
     const { loadCloth } = await import('/src/flags/cloth.ts')
     const { fly, hoistFlags } = await import('/src/flags/index.ts')
     await loadCloth()
-    const r = new T.WebGLRenderer({ canvas: document.querySelector('canvas'), antialias: true, preserveDrawingBuffer: true })
+    const r = new T.WebGLRenderer({
+      canvas: document.querySelector('canvas'),
+      antialias: true,
+      preserveDrawingBuffer: true,
+    })
     r.setSize(size * columns, size)
     r.toneMapping = T.ACESFilmicToneMapping
     r.shadowMap.enabled = true
@@ -40,7 +49,10 @@ await page.evaluate(
     scene.background = new T.Color(0x9fb4cc)
     fly(kind, design, [0, 0, 0], { bearing: 0 })
     const advance = hoistFlags(scene)
-    const pole = new T.Mesh(new T.CylinderGeometry(0.05, 0.075, 15, 20), new T.MeshStandardMaterial({ color: 0xe9e6de, roughness: 0.6 }))
+    const pole = new T.Mesh(
+      new T.CylinderGeometry(0.05, 0.075, 15, 20),
+      new T.MeshStandardMaterial({ color: 0xe9e6de, roughness: 0.6 }),
+    )
     pole.position.y = -6.6
     pole.castShadow = pole.receiveShadow = true
     scene.add(pole, new T.HemisphereLight(0xc4d6ee, 0x9a8f7c, 1.6))
@@ -77,7 +89,10 @@ if (film) {
   mkdirSync(film, { recursive: true })
   const [first, ...rest] = views[0]
   for (let k = 0; k < +(process.env.FRAMES ?? 90); k++)
-    writeFileSync(`${film}/${String(k).padStart(4, '0')}.jpg`, Buffer.from(await page.evaluate((v) => window.draw([v]), [first + k / 15, ...rest]), 'base64'))
+    writeFileSync(
+      `${film}/${String(k).padStart(4, '0')}.jpg`,
+      Buffer.from(await page.evaluate((v) => window.draw([v]), [first + k / 15, ...rest]), 'base64'),
+    )
 } else writeFileSync(out, Buffer.from(await page.evaluate((v) => window.draw(v), views), 'base64'))
 await browser.close()
 await server.close()

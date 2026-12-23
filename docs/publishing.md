@@ -1,9 +1,10 @@
 # Publishing
 
-Merging to main publishes. Nothing waits for a Mac, and nothing is checked twice.
+Merging to main publishes. Nothing is checked twice, and nothing depends on one machine.
 
 1. **Join.** `npm run join -- <branch> <branch>` on your own branch merges main and the finished branches, checks everything side by side in about five minutes, and makes again only the baked files that no longer fit. It stops when two branches changed the same lines. Add `--light` when buildings or trees moved: bounced light has no check of its own and takes about ten minutes more.
-2. **Pull request.** Nine checks run side by side on Linux: unit tests, baked files, the workers that build shapes and what happens without them, a short walk in four parts, and the opening scene for somebody who still has the last release's files. The pull request's build is stored.
+2. **Pull request.** GitHub runs what needs no graphics card, five checks side by side: the unit tests in two halves, shapes, baked files and the ready-made shapes. It also makes and stores the build. Each check keeps its pass under the files it covers ([covers.sh](../tools/publish/covers.sh)). Push again after a failure and only the checks that failed, or whose files changed, run.
+   At the same time the Mac mini draws the scene: `npm ci && npm run build && npm run check:drawn` on the same commit. It walks through the fair, tries the workers that build shapes and what happens without them, and opens the scene as somebody who still has the last release's files. The thread that looks after the mini runs it and draws the release's pictures. **Don't merge before it passes.** Write its last lines into the pull request and the release's log. When the mini can't be reached, start [walk.yml](../.github/workflows/walk.yml) on the branch, which walks a short way in software, and wait for that instead.
 3. **Merge.** When main has exactly the files that were checked, those files go live in about a minute. When main moved in between, or the push came without a pull request, main runs the checks first.
 4. **Afterwards.** The [full walk on a Mac](../.github/workflows/sweep.yml) and the [GPU timing](../PERF.md) look at the new release. Read them before the next release. If they find something serious, fix it or go back.
 

@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 
 import asie
-from asie import blur, dome, heights, same, save, see, stack
+from asie import blur, calm, dome, heights, same, save, see, seen, stack
 
 asie.plates |= {
     'A46140S': ([6.429, -17.989, 1.453, 92.189, 1.698, -0.774, 2491.3, 3.006], same),
@@ -130,7 +130,7 @@ def door():
     carve('square', more(a, 2), 480, 0.004, 0.04, 0.09, 1.8, grain=2.6)
 
 
-def free(name, a, ppm, roof=None, deep=0.1, wide=0.05):
+def free(name, a, ppm, roof=None, deep=0.1, wide=0.05, plain=False):
     """An ornament that stands against the sky, cut out by its own darkness."""
     b = a.mean(2)
     sky = np.percentile(b, 92)
@@ -141,15 +141,19 @@ def free(name, a, ppm, roof=None, deep=0.1, wide=0.05):
     solid = np.uint8(np.isin(tag, [i for i in range(1, n) if stats[i, 4] > 0.02 * solid.size]))
     y, x = np.nonzero(solid)
     y0, y1, x0, x1 = max(y.min() - 3, 0), y.max() + 1, max(x.min() - 3, 0), x.max() + 4
-    solid, b = solid[y0:y1, x0:x1], b[y0:y1, x0:x1]
+    solid, b, c = solid[y0:y1, x0:x1], b[y0:y1, x0:x1], np.float32(a)[y0:y1, x0:x1]
     t = np.where(solid > 0, b, np.median(b[solid > 0])) / 255
     k = 1000 / solid.shape[1]
     up = lambda q: cv2.resize(np.float32(q), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
     mask = blur(up(solid), 0.9 * k) > 0.5
-    form = blur(up(heights(blur(t, 1), ppm, 0.15)), 0.6 * k)
+    # Too small to carve: one rounded body in the plate's own colours.
+    colour = seen(up(np.where(solid[..., None] > 0, c, np.median(c[solid > 0], 0))), 200, 135) if plain else None
+    form = 0.5 if plain else blur(up(heights(blur(t, 1), ppm, 0.15)), 0.6 * k)
     h = 0.02 + deep * 0.6 * dome(mask, wide * ppm * k) + deep * 0.4 * form
+    if plain:
+        h = blur(h, 0.02 * ppm * k)
     for side, turn in ((name, 1), (name + '-right', -1)):
-        save(side, np.where(mask, h, 0.02)[:, ::turn], solid.shape[1] / ppm, up(t)[:, ::turn], mask[:, ::turn])
+        save(side, np.where(mask, h, 0.02)[:, ::turn], solid.shape[1] / ppm, (np.ones(mask.shape) if plain else up(t))[:, ::turn], mask[:, ::turn], colour[:, ::turn] if plain else None)
     print('  offset right', x0 / ppm, 'from the top', y0 / ppm, 'to', y1 / ppm)
 
 
@@ -164,7 +168,7 @@ def crests():
     free('ridge', a, 200, None, 0.14, 0.07)
     a = flat(['A46140S', 'A46139S'], 3.52, 3.15, 4.55, 5.05, ppm, z=8.17)[:, ::-1]
     # Mirrored, so that it sits on the left like the others.
-    free('lion', a, ppm, None, 0.09, 0.05)
+    free('lion', a, ppm, None, 0.13, 0.09, plain=True)
 
 
 def glass():

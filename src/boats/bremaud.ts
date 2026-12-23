@@ -44,7 +44,8 @@ function hull() {
   // Seams of the deck where it can be seen beside the house.
   finish('timber', () => {
     for (const k of both)
-      for (const z of [2.62, 2.84, 3.06]) box(-long / 2, deck - 0.002, k * z, long - 4, 0.006, 0.012, 0x55452f)
+      for (const z of [2.62, 2.84, 3.06])
+        box(-long / 2, deck - 0.002, k * z, long - 4, 0.006, 0.012, 0x55452f)
   })
 }
 
@@ -61,12 +62,14 @@ function cabins() {
       const bays = 11,
         pitch = long / bays
       for (let i = 0; i <= bays; i++) box(-(from + i * pitch), deck, z, 0.12, eave - deck, 0.09, white)
-      for (let u = from + 0.2; u < house.to; u += 0.2) box(-u, deck + 0.16, z - k * 0.018, 0.012, eave - deck - 0.2, 0.006, seam)
+      for (let u = from + 0.2; u < house.to; u += 0.2)
+        box(-u, deck + 0.16, z - k * 0.018, 0.012, eave - deck - 0.2, 0.006, seam)
       box(middle, deck, z, long, 0.16, 0.07, white)
       box(middle, eave - 0.1, z, long, 0.1, 0.09, white)
     }
     for (const u of [from, house.to])
-      for (let z = -2.1; z < 2.2; z += 0.2) box(-u + (u === from ? 0.002 : -0.002), deck, z, 0.006, eave - deck, 0.012, seam)
+      for (let z = -2.1; z < 2.2; z += 0.2)
+        box(-u + (u === from ? 0.002 : -0.002), deck, z, 0.006, eave - deck, 0.012, seam)
     // The two leaves stand at the head of the gangway.
     const d = (door[0] + door[1]) / 2
     for (const s of both) box(-d + s * 0.36, deck + 0.04, -house.half - 0.05, 0.7, 2.1, 0.06, green)
@@ -102,7 +105,15 @@ function roof() {
     for (const u of [house.from + 0.92, house.to - 0.03])
       for (let i = 0; i < 2 * n; i++) {
         const q = (i + 0.5) / n - 1
-        box(-u, eave - 0.05, (q * house.half * 1.02), 0.05, 0.12 + rise * (1 - (q * 0.79) ** 2), house.half / n + 0.01, cream)
+        box(
+          -u,
+          eave - 0.05,
+          q * house.half * 1.02,
+          0.05,
+          0.12 + rise * (1 - (q * 0.79) ** 2),
+          house.half / n + 0.01,
+          cream,
+        )
       }
   })
   finish('paint', () => {
@@ -117,13 +128,35 @@ function roof() {
     }
     box(-31.6, eave + 0.3, 0, 1.1, 0.2, 0.3, dark)
     // Posts of the covered stern.
-    for (const k of both) for (const u of [32.1, 33.7]) box(-u, deck, k * 2.75, 0.09, eave - deck + 0.03, 0.09, white)
+    for (const k of both)
+      for (const u of [32.1, 33.7]) box(-u, deck, k * 2.75, 0.09, eave - deck + 0.03, 0.09, white)
   })
   finish('plain', () => {
     const arch = (t: number) => rise * (1 - (2 * t - 1) ** 2)
     for (const k of both)
-      relief('bremaud-hem', () => hem(28.8, 0.24, 0.17, 0.09, () => 0), -18.9, eave + 0.05, k * (half + 0.005), 1, 1, 1, 0xe9dfc8)
-    relief('bremaud-end', () => hem(5.9, 0.24, 0.17, 0.09, arch), -34.01, eave + 0.06, 0, 1, 1, 1, 0xe9dfc8, 90)
+      relief(
+        'bremaud-hem',
+        () => hem(28.8, 0.24, 0.17, 0.09, () => 0),
+        -18.9,
+        eave + 0.05,
+        k * (half + 0.005),
+        1,
+        1,
+        1,
+        0xe9dfc8,
+      )
+    relief(
+      'bremaud-end',
+      () => hem(5.9, 0.24, 0.17, 0.09, arch),
+      -34.01,
+      eave + 0.06,
+      0,
+      1,
+      1,
+      1,
+      0xe9dfc8,
+      90,
+    )
   })
 }
 
@@ -149,7 +182,12 @@ function rails() {
         beam(x, y + 0.93, z, X, y + 0.93, Z, 0.05, 0.05, dark)
         for (const h of [0.3, 0.62]) beam(x, y + h, z, X, y + h, Z, 0.022, 0.022, white)
       }
-      if (k > 0) for (const h of [0.3, 0.62, 0.93]) beam(-long + 0.06, y + h, -0.5, -long + 0.06, y + h, 0.5, 0.03, 0.03, white)
+      // Across the stern, from the last post on one side to the one opposite.
+      if (k > 0) {
+        const [x, , z] = s.at(long - 0.02, k, 0, -0.08)
+        beam(x, y + 0.93, -z, x, y + 0.93, z, 0.05, 0.05, dark)
+        for (const h of [0.3, 0.62]) beam(x, y + h, -z, x, y + h, z, 0.022, 0.022, white)
+      }
       for (let v = 3; v < from - 0.5; v += 2.4) {
         const [x, , z] = s.at(v, k, 0, -0.08)
         drum(x, y, z, 0.02, 0.85, white, 8)
@@ -184,10 +222,9 @@ function gear() {
         drum(x, deck, k * 2.8, 0.1, 0.42, tar, 12)
         drum(x, deck + 0.42, k * 2.8, 0.135, 0.05, tar, 12)
       }
-    // The rudder and its long tiller.
+    // The rudder and its post.
     box(-long - 0.62, -0.6, 0, 1.15, 1.75, 0.1, green)
-    drum(-long - 0.06, -0.6, 0, 0.06, 2.6, tar, 10)
-    beam(-long + 1.2, 2.05, 0.2, -long - 2.6, 1.86, -0.05, 0.09, 0.09, dark)
+    drum(-long - 0.06, -0.6, 0, 0.06, 1.95, tar, 10)
   })
 }
 
@@ -202,7 +239,15 @@ export function bremaud() {
     roof()
     rails()
     gear()
-    gangway({ x: place.gangway - stem[0], from: edge, to: -form.half, deck: deck + 0.12, wide: 1.5, paint: white, dark })
+    gangway({
+      x: place.gangway - stem[0],
+      from: edge,
+      to: -form.half,
+      deck: deck + 0.12,
+      wide: 1.5,
+      paint: white,
+      dark,
+    })
     finish('plain', () => {
       rope([-1.9, 1.5, -2.8], [4.2, quay + 0.05, edge - 0.7], 0.5)
       rope([-long + 1, 1.5, -2.8], [-long - 4, quay + 0.05, edge - 0.7], 0.5)

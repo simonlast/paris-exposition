@@ -10,7 +10,7 @@ import { box, cut, plate, worn } from './espagneTile.ts'
 // three arched doors that bends round a terrace, with a gabled way through on either side.
 // Drawn from A45607S, A45608S, A45586, A45609 and La Construction moderne, 29 November 1925.
 // See docs/places/club.md.
-export const lime = 0xddd5c4
+export const lime = 0xcac3b3
 export const concrete = 0xbfb7a5
 export const darkIron = 0x272c30
 const zinc = 0x7d8280
@@ -43,7 +43,7 @@ export function flat(f: Form, line: readonly Point[], y: number, holes: readonly
 }
 // The coping: a thin slab of cement that throws a sharp shadow, stained along its edge.
 function coping(f: Form, l: number, r: number, y: number, back: number, out = 0.14, thick = 0.17) {
-  f.use('stucco', 0xd4ccbb)
+  f.use('stucco', 0xc2bbab)
   f.box((l + r) / 2, y - thick, (out - back) / 2, r - l, thick, out + back, 0.012)
   f.use('zinc', zinc)
   f.box((l + r) / 2, y, (out - back) / 2, r - l - 0.02, 0.012, out + back - 0.03)
@@ -77,7 +77,7 @@ function bay(f: Form, i: number) {
     cutBehind(f, [-w, 0, w, high - 0.1], arch, tone)
     // The smooth band round the arch.
     const outer = segment(door.half + 0.09, 0, door.spring + 0.05, door.crown + 0.09)
-    f.use('stucco', 0xe6e0d2)
+    f.use('stucco', 0xd3cdc0)
     f.slab([...outer, ...[...arch].reverse()].map(([x, y]) => [x, y]), -recess.deep, recess.deep - 0.025)
     // Deep plain sides.
     f.use('stucco', lime, 0.97)
@@ -141,14 +141,14 @@ function leaves(f: Form, i: number) {
   if (i !== 1) curtain(f, z - 0.09, top)
 }
 function curtain(f: Form, z: number, top: (x: number) => number) {
-  for (const [l, r] of [[-1.5, -0.05], [0.05, 1.5]]) {
-    // Each breadth is cut to the arch, so the net is gathered in narrow falls.
+  for (const [l, r] of [[-1.52, 0.015], [-0.015, 1.52]]) {
+    // Each breadth is cut to the arch, its hem behind the iron frame, and the net is gathered in narrow falls.
     const n = 24
-    f.use('cloth', 0x3c4247)
+    f.use('cloth', 0x262a2d)
     for (let k = 0; k < n; k++) {
       const at = (i: number): [number, number] => [l + ((r - l) * i) / n, z - 0.018 - 0.018 * Math.sin(i * 2.3 + l)]
       const [a, b] = [at(k), at(k + 1)]
-      f.quad([a[0], floor + 0.04, a[1]], [b[0], floor + 0.04, b[1]], [b[0], top(Math.abs(b[0])) - 0.03, b[1]], [a[0], top(Math.abs(a[0])) - 0.03, a[1]])
+      f.quad([a[0], floor + 0.04, a[1]], [b[0], floor + 0.04, b[1]], [b[0], top(Math.abs(b[0])) + 0.04, b[1]], [a[0], top(Math.abs(a[0])) + 0.04, a[1]])
     }
   }
 }
@@ -186,7 +186,7 @@ function crown(f: Form) {
       f.at(0, 0, apothem, 0, () => {
         cut(f, [-w, foot, w, bend], [lozenge()], 0.3, worn(40 + i, foot, [[-w, w, bend, 1]]), lime)
         // A raised rim round each window, and the two low set-backs over the front.
-        f.use('stucco', 0xe6e0d2)
+        f.use('stucco', 0xd3cdc0)
         plate(f, lozenge(0.09), 0, 0.035, [lozenge()])
         f.use('metal', darkIron)
         plate(f, lozenge(), -0.2, 0.05, [lozenge(-0.06)])
@@ -212,7 +212,7 @@ function crown(f: Form) {
         f.tri(p, r, s, [m, o, o])
       }
       const e = apothem + out + 0.05
-      f.use('stucco', 0xe8e4d9)
+      f.use('stucco', 0xd4d1c7)
       f.quad([-wide(e), top - 0.15, e], [wide(e), top - 0.15, e], [wide(e), top, e], [-wide(e), top, e])
       f.quad([-wide(e - 0.05), top - 0.15, e - 0.05], [wide(e - 0.05), top - 0.15, e - 0.05], [wide(e), top - 0.15, e], [-wide(e), top - 0.15, e])
       f.use('zinc', zinc)
@@ -277,9 +277,9 @@ function entrance(f: Form) {
     cut(f, [L, -terrace, R, high - 0.1], [hole], 0.55, worn(77, -terrace, [[L, R, high, 0.8]]), 0xd9d1c0)
     coping(f, L, R, high, 0.4, 0.1)
     // Wall over the canopy, set forward, with its own coping.
-    f.use('stucco', 0xe2dccf)
+    f.use('stucco', 0xcfc9bd)
     f.box(0, 3.55, 0.12, 3.9, 1.62, 0.26, 0.01)
-    f.use('stucco', 0xd8d2c4)
+    f.use('stucco', 0xc6c0b3)
     f.box(0, 3.72, 0.262, 3.1, 1.02, 0.03, 0.008)
     for (const [w, h, t] of [[3.34, 1.24, 0.05], [3.6, 1.44, 0.04]])
       for (const s of [-1, 1]) {
@@ -361,7 +361,7 @@ function grounds(f: Form) {
       [stairs[0].right, edge.right],
     ]
     for (const [l, r] of runs) {
-      f.use('stucco', 0xd2cbbb)
+      f.use('stucco', 0xc0baab)
       cutFace(f, l, r)
       f.use('stone', concrete)
       f.box((l + r) / 2, terrace - 0.05, edge.z - 0.13, r - l, 0.09, 0.32, 0.015)
@@ -378,7 +378,7 @@ function grounds(f: Form) {
     }
   })
   // The wall sinks into the slope at either end.
-  f.use('stucco', 0xcfc8b8)
+  f.use('stucco', 0xbdb7a8)
   for (const [from, s] of [[edge.left, -1], [edge.right, 1]])
     for (let k = 0; k < 15; k++) {
       const [a, b] = [from + (s * slopes.run * k) / 15, from + (s * slopes.run * (k + 1)) / 15]

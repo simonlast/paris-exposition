@@ -25,7 +25,9 @@ export function settle(material: T.Material, share: number) {
 // pixel, and its depth cannot be worked out. It then came to the front of
 // everything, as a white hairline across walls at eye level. Leave out what lies
 // wholly beyond `metres` and so close to the horizon that it cannot be seen.
-export function leaveOutSlivers(material: T.Material, metres: number) {
+// `level` is for strips a few hands wide, which vanish much nearer than that:
+// from there on their level faces go, and the upright ones stay.
+export function leaveOutSlivers(material: T.Material, metres: number, level?: number) {
   const compile = material.onBeforeCompile,
     key = material.customProgramCacheKey.bind(material)
   material.onBeforeCompile = function (shader, renderer) {
@@ -35,12 +37,13 @@ export function leaveOutSlivers(material: T.Material, metres: number) {
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `#include <project_vertex>
-        sliver=step(${metres.toFixed(1)},-mvPosition.z)*step(abs(cameraPosition.y),-.01*mvPosition.z);`,
+        sliver=step(${metres.toFixed(1)},-mvPosition.z)*step(abs(cameraPosition.y),-.01*mvPosition.z);
+        ${level ? `sliver=max(sliver,step(.7,normal.y)*step(${level.toFixed(1)},-mvPosition.z)*step(abs(cameraPosition.y),-.025*mvPosition.z));` : ''}`,
       )
     // It is 1 all over a shape only where every corner is that far.
     shader.fragmentShader =
       'varying float sliver;\n' +
       shader.fragmentShader.replace('void main() {', 'void main() {\n  if(sliver>.999) discard;')
   }
-  material.customProgramCacheKey = () => `${key()}|no slivers ${metres}`
+  material.customProgramCacheKey = () => `${key()}|no slivers ${metres} ${level ?? ''}`
 }

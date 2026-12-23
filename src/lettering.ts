@@ -312,21 +312,17 @@ export function delzaMark() {
       [544, 704],
     ],
     [
-      [466, 323],
-      [506, 311],
-      [512, 286],
-    ],
-    [
       [462, 706],
-      [520, 716],
-      [568, 706],
-      [611, 687],
+      [536, 716],
+      [602, 739],
+      [655, 744],
     ],
     [
-      [550, 325],
-      [581, 321],
-      [621, 331],
-      [692, 339],
+      [692, 344],
+      [644, 334],
+      [598, 319],
+      [547, 303],
+      [513, 296],
     ],
     [
       [558, 687],
@@ -348,9 +344,9 @@ export function delzaMark() {
     ],
   ]
   const wires = curves.map((row, i) => {
-    if ([1, 2, 3, 4, 7, 9].includes(i)) ends.push(row[row.length - 1])
-    const spline = new T.CatmullRomCurve3(row.map(([u, v]) => new T.Vector3(x(u), y(v), -0.0035)))
-    return new T.TubeGeometry(spline, 6 * row.length, 0.0061, 10)
+    if ([1, 2, 3, 5, 6, 8].includes(i)) ends.push(row[row.length - 1])
+    const spline = new T.CatmullRomCurve3(row.map(([u, v]) => new T.Vector3(x(u), y(v), -0.0022)))
+    return new T.TubeGeometry(spline, 6 * row.length, 0.0044, 10)
   })
   return {
     front: disc(slots),

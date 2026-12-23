@@ -183,8 +183,10 @@ def sunlit(a):
     g = light.mean(2)
     near = cv2.GaussianBlur(g, (0, 0), sigmaX=16, sigmaY=12)
     far = cv2.GaussianBlur(g, (0, 0), sigmaX=90, sigmaY=40)
-    k = np.exp(-(((np.arange(H) - np.argmax(row.mean(1) > 0.55)) / 22) ** 2))[:, None]
-    return light * (1 - k + k * far / near)[..., None]
+    # So is the haze above it, which the division makes pale.
+    edge = np.argmax(row.mean(1) > 0.55)
+    k = np.exp(-((np.maximum(np.arange(H) - edge, 0) / 22) ** 2))[:, None]
+    return light * (1 - k + k * np.minimum(far, np.median(g[edge:])) / near)[..., None]
 
 
 # The fret: one repeat is 132.4 x 233 pixels at 400 pixels to the metre.
@@ -286,7 +288,7 @@ def panels():
         # A45449 stands nearest and is the sharpest. The small copy adds little.
         weight = np.float32([3, 1.3, 1.3, 1.3, 0.6][: len(a)])
         a = crisp(np.average(a, axis=0, weights=weight), 4)
-        colour(name, sunlit(a)[36:-30, 60:-60], 0.1, 1.1, 1.3)
+        colour(name, sunlit(a)[36:-30, 60:-60], 0.1, 1.1, 0.8)
         t = a.mean(2) / 255
         e = 60
         t = t[36:-30, e:-e]
@@ -381,6 +383,8 @@ def porch():
 
 def pictures(to):
     for name in ('asie-porch', 'asie-band', 'asie-board-south', 'asie-board-north', 'asie-vase'):
+        if not (out / f'{name}.png').exists():
+            continue
         image = cv2.imread(str(out / f'{name}.png'))
         if name == 'asie-porch':
             # Grey stone: the coloured grain of the plate goes, its light and shade stay.

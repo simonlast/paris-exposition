@@ -18,17 +18,10 @@ const tile = 0x8c5a40,
   glazing = 0xa3a39b,
   stone = 0xd8ccb5
 const covers: Record<string, [Cover, number]> = {
-  '72': ['hip', tile],
-  '73': ['hip', lead],
-  '74': ['lantern', lead],
-  '82': ['terrace', slate],
   '85': ['sheds', glazing],
   '85b': ['sheds', zinc],
-  '89': ['hip', zinc],
   '94': ['long', lead],
   '96': ['terrace', lead],
-  '101': ['long', zinc],
-  '103': ['hip', lead],
   '59': ['long', zinc],
 }
 

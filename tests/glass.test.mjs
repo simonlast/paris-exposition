@@ -98,6 +98,25 @@ test('Large windows are redrawn at once, small ones in turn, hidden ones never',
   assert.ok(sheets.every((s) => !s.material.visible))
 })
 
+test('Small windows wait while the scene opens', () => {
+  const far = Array.from({ length: 3 }, (_, i) => [8.5 + i, 2, 30 + 6 * i, 1, 1, Math.PI])
+  const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI], ...far)
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(2, 1.7, 0)
+  const frustum = look(eye, [3, 1.7, 10])
+  const renderer = recorder()
+  const update = windowMirrors(sheets)
+  const frame = (opening) =>
+    update({ renderer, scene, eye, frustum, light: 'walk', still: false, opening })
+  assert.ok(frame(true))
+  assert.equal(renderer.drawn.length, 1)
+  // Until then they show no reflection, rather than a wrong one.
+  const without = sheets.filter((s) => s.material.visible && s.material.uniforms.shown.value === 0)
+  assert.ok(without.length > 0)
+  frame(false)
+  assert.equal(renderer.drawn.length, 3)
+})
+
 test('Bent glass is refused, because a flat mirror would show it wrong', () => {
   const scene = new T.Scene(),
     glass = new T.MeshBasicMaterial()

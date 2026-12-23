@@ -371,7 +371,10 @@ function slit(w: number) {
 }
 // The tea room windows. Posts carry climbers up to a white pergola, with a
 // low row of plants before them. Post positions from A47095 and A45572S.
-function pergola(w: number, seed: number) {
+// Behind the glass the curtains are drawn on the south side, but for a gap in
+// two of them (A47095), and open on the north (A45572S). East is inferred.
+const drawn = { south: [[0.62, 1], [0.4, 0.58], [0, 0]], open: [[0.24, 1], [0.13, 0.88], [0.34, 1]] } as const
+function pergola(w: number, seed: number, way: keyof typeof drawn = 'open', roofed = true) {
   const k = w / 4.2
   const posts = [-2.02, -0.92, 1.2, 2.02].map((x) => x * k)
   const sill = 5.3,
@@ -383,44 +386,55 @@ function pergola(w: number, seed: number) {
       b = posts[i + 1] - 0.09
     group((a + b) / 2, 0, 0.004, 0, () => {
       curtained(b - a, sill, tall, seed + i, {
-        tint: i === 1 ? 0xffffff : 0xfff0c4,
-        parted: i === 1 ? 0.04 : 0.22,
+        tint: way === 'south' && i === 0 ? 0xffeeb4 : 0xffffff,
+        parted: 0,
+        clear: drawn[way][i],
       })
-      if (i === 1) box(0, sill + tall * 0.5, 0.03, b - a, 0.025, 0.03, 0x5a5348)
+      if (i === 1) box(0, sill + tall * 0.5, 0.03, b - a, 0.025, 0.03, 0xb9b4a6)
     })
   }
   for (const [i, x] of posts.entries()) {
     box(x, sill, 0.05, 0.18, tall + 0.12, 0.12, white)
-    creeper(x, sill, 0.12, 0.44, tall + 0.2, seed * 7 + i)
+    for (let j = 0; j < 7; j++) box(x + (j / 6 - 0.5) * 0.36, sill, 0.125, 0.011, tall + 0.1, 0.011, white)
+    creeper(x, sill, 0.13, 0.46, tall + 0.2, seed * 7 + i)
+    creeper(x + 0.03, sill, 0.14, 0.42, tall + 0.1, seed * 7 + i + 50)
+    creeper(x - 0.04, sill + tall * 0.5, 0.16, 0.56, tall * 0.55, seed * 7 + i + 90)
     rambler(x, sill - 0.05, 0.16, tall + 0.35, seed * 7 + i)
-    creeper(x - 0.05, sill + tall * 0.35, 0.16, 0.5, tall * 0.68, seed * 7 + i + 90)
-    creeper(x + 0.03, sill, 0.14, 0.38, tall * 0.7, seed * 7 + i + 50)
-    box(x, 7.36, 0.6, 0.14, 0.15, 1.24, white)
+    if (roofed) box(x, 7.36, 0.6, 0.14, 0.15, 1.24, white)
   }
+  windowRow(0, 5.32, 0.24, w, 0.26, seed + 400, 0.4)
+  if (!roofed) return
   const reach = w + 0.62
   for (let i = 0; i <= 10; i++) box(reach * (i / 10 - 0.5), 7.52, 0.62, 0.095, 0.14, 1.32, white)
   box(0, 7.4, 1.0, reach, 0.12, 0.1, white)
   box(0, 7.5, 1.27, reach + 0.12, 0.2, 0.09, white)
-  windowRow(0, 5.32, 0.24, w, 0.26, seed + 400, 0.4)
   // A few shoots have found their way on top.
   for (const x of [posts[0] + 0.1, posts[1], posts[2] - 0.7, posts[2] + 0.2, posts[3]])
     windowRow(x, 7.6, 1.1, 0.55, 0.26, seed + 420 + x, 0.2)
 }
 
 // Bearings of the four lights round the staircase lobby, solved from A47095.
-const stairLights = [0.1, 0.45, 0.765, 1.065]
+const stairLights = [0.18, 0.52, 0.88, 1.22]
+// Top of the hall's walls.
+const stageTop = 10.24
 function upper() {
   // The central room steps back behind the high light. The northern
   // and southern tea rooms carry a separate, much lower terrace.
+  // Its corners are cut at 45 degrees. A47095 and A45572S, solved together,
+  // and the air photograph of 24 May 1925.
   const hall: Pair[] = [
-    [-5.162, -2.594],
-    [-5.162, 2.594],
-    [-3.054, 4.355],
-    [4.1, 4.25],
-    [6.233, 2.25],
-    [6.233, -2.25],
-    [4.1, -4.25],
-    [-3.054, -4.355],
+    [-5.162, -2.47],
+    [-5.162, 2.47],
+    [-4.7, 2.47],
+    [-3.05, 4.7],
+    [-3.05, 5.15],
+    [3, 5.15],
+    [5.05, 3.1],
+    [5.05, -3.1],
+    [3, -5.15],
+    [-3.05, -5.15],
+    [-3.05, -4.7],
+    [-4.7, -2.47],
   ]
   // Below the terraces the front leaves room for the three entries.
   const cut = 5.52,
@@ -430,68 +444,102 @@ function upper() {
       [-5.162, 1.4],
       [-5.162, 2.06],
       [-2.87, 4.355],
-      ...hall.slice(3, 7),
+      [4.1, 4.25],
+      [6.233, 2.25],
+      [6.233, -2.25],
+      [4.1, -4.25],
       [-2.87, -4.355],
       [-5.162, -2.06],
       [-5.162, -1.4],
     ]
   relief('lafayette-foot', () => plan(foot), 0, 0, 0, 1, cut, 1, white)
-  relief('lafayette-stage', () => plan(hall), 0, cut, 0, 1, 10.519 - cut, 1, white)
-  // The top storey has cut shoulders, with the hedge set in between them.
+  relief('lafayette-stage', () => plan(hall), 0, cut, 0, 1, stageTop - cut, 1, white)
+  // The top storey. Towards the front its side walls rake down to the piers of
+  // the tall window, over a sloping roof.
   relief(
     'maitrise-top',
     () => {
-      const cut = 0.62
-      const s = new Shape([
-        new Vector2(-2.61, 0),
-        new Vector2(2.61, 0),
-        new Vector2(2.61, 2.126 - cut),
-        new Vector2(2.61 - 0.42, 2.126),
-        new Vector2(-2.61 + 0.42, 2.126),
-        new Vector2(-2.61, 2.126 - cut),
-      ])
-      return new ExtrudeGeometry(s, { depth: 8.17, bevelEnabled: false }).rotateY(-Math.PI / 2)
+      const s = new Shape(
+        [
+          [1.5, 10.1],
+          [1.5, 12.4],
+          [-4.93, 12.4],
+          [-4.93, 12.14],
+          [-5.04, 12.14],
+          [-5.76, 11.42],
+          [-5.76, 11.1],
+          [-5.1, 11.1],
+          [-5.1, 10.1],
+        ].map(([x, y]) => new Vector2(x, y)),
+      )
+      return new ExtrudeGeometry(s, { depth: 4.98, bevelEnabled: false }).translate(0, 0, -2.49)
     },
-    3.246,
-    10.426,
+    0,
+    0,
     0,
     1,
     1,
     1,
     white,
   )
-  rim(-0.839, 12.53, 0, 8.1, 4.3, 0.34)
-  box(-1.572, 0, 0, 2.18, 10.562, 10.687, white)
-  box(1.544, 0, 0, 6.087, 10.517, 10.263, white)
-  for (const s of both) band(1.55, 10.5, s * 4.95, 6.08, 0.34, 0.36)
-  for (const s of both) band(4.42, 10.5, s * 3.9, 0.34, 1.7, 0.36)
+  rim(-1.715, 12.38, 0, 6.43, 4.98, 0.34)
+  // Down to the ground behind the rooms.
+  box(-1.572, 0, 0, 2.18, 5, 10.687, white)
+  box(1.544, 0, 0, 6.087, 5, 10.263, white)
+  for (const s of both) {
+    band(-0.025, stageTop - 0.02, s * 4.98, 6.05, 0.34, 0.34)
+    group(3.9, 0, s * 4, s * -45, () => band(0, stageTop - 0.02, 0, 2.9, 0.34, 0.34))
+  }
+  band(4.88, stageTop - 0.02, 0, 0.34, 6.1, 0.34)
   for (const s of both) {
     // The rounded transition of the staircase lobby has four vertical lights.
-    const x = -2.432,
-      z = s * 3.081
-    drum(x, 4.965, z, 2.327, 5.613, white, 48)
-    for (let i = 0; i < 7; i++) {
+    const x = -2.85,
+      z = s * 3.15
+    drum(x, 4.965, z, 1.9, stageTop - 0.12 - 4.965, white, 48)
+    for (let i = 3; i < 7; i++) {
       const a = i * 28 - 78
-      group(x, 0, z, s * a + (s < 0 ? 180 : 0), () => band(0, 10.56, 2.13, 1.1, 0.34, 0.36))
+      group(x, 0, z, s * a + (s < 0 ? 180 : 0), () => band(0, stageTop - 0.14, 1.71, 0.92, 0.34, 0.34))
     }
     for (let i = 0; i < 4; i++) {
       const a = stairLights[i]
       group(
-        x - 2.318 * Math.cos(a),
+        x - 1.891 * Math.cos(a),
         0,
-        z + s * 2.318 * Math.sin(a),
+        z + s * 1.891 * Math.sin(a),
         90 - (s * a * 180) / Math.PI,
         () => {
           ascendingLight(5.7, 1.94 + 0.233 * i, i)
         },
       )
     }
-    group(0.335, 0, s * 9.237, s < 0 ? 180 : 0, () => {
-      box(0, 0, -2.402, 5.61, 8.5, 4.804, white)
-      rim(0, 8.48, -2.402, 5.61, 4.8, 0.42)
-      for (const j of both) for (const z of [-0.18, -3.62]) post(j * 2.62, 8.48, z, 1.12)
-      pergola(4.082, 40 + 3 * s)
-      group(2.806 * s, 0, -2.298, -90 * s, () => pergola(3.521, 50 + 3 * s))
+    group(0.24, 0, s * 9.237, s < 0 ? 180 : 0, () => {
+      box(0, 0, -2.402, 5.48, 8.42, 4.804, white)
+      rim(0, 8.4, -2.402, 5.48, 4.8, 0.42)
+      for (const j of both) for (const z of [-0.18, -3.62]) post(j * 2.56, 8.4, z, 1.12)
+      pergola(4.082, 40 + 3 * s, s > 0 ? 'south' : 'open')
+      group(2.806 * s, 0, -2.298, -90 * s, () => pergola(3.521, 50 + 3 * s, 'open', false))
+    })
+    // The floor of that terrace, between the two rooms and the hall.
+    const floor: Pair[] = [
+      [2.9, 5],
+      [2.9, 9],
+      [6.2, 7.6],
+      [7.6, 6.2],
+      [9.1, 2.7],
+      [4.9, 2.7],
+    ]
+    relief('maitrise-corner-floor-' + s, () => plan(floor.map(([x, z]): Pair => [x, s * z])), 0, 4.6, 0, 1, 1, 1, white)
+    // Two rails cross the corner terrace from this room to the eastern one, with
+    // short rungs through them. Both ends of the outer rail were found in A47095
+    // and A45572S; the rungs in A45572S.
+    const from = [3.5, 8.83],
+      to = [6.3, 2.75]
+    const long = Math.hypot(to[0] - from[0], to[1] - from[1])
+    const turn = (Math.atan2(to[0] - from[0], from[1] - to[1]) * 180) / Math.PI
+    group((from[0] + to[0]) / 2, 0, (s * (from[1] + to[1])) / 2, s * -(90 - turn), () => {
+      box(0, 7.48, 0, long, 0.2, 0.09, white)
+      box(0, 7.48, -s * 0.34, long, 0.16, 0.08, white)
+      for (let i = 0; i < 5; i++) box((i / 4 - 0.5) * (long - 0.5), 7.4, -s * 0.24, 0.12, 0.14, 0.8, white)
     })
   }
   group(9.134, 0, 0, -90, () => {
