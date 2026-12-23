@@ -225,7 +225,7 @@ function table(f: Form, x: number, z: number) {
 function bricks(f: Form) {
   // Low stepped wall from the grass to the first pier, on a tarred foot.
   const low: [number, number, number][] = [
-    [-19.9, -20.7, 0.52],
+    [-19.55, -20.7, 0.52],
     [-20.7, -21.75, 0.26],
     [-21.75, -22.4, 0.52],
     [-22.4, -23.38, 0.36],

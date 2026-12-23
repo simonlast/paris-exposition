@@ -32,12 +32,13 @@ const verge = 12.14
 const upper = 11.3 // outer face of the wall over the low south rooms
 const dormers = [-6.9, -11.1, -15.15]
 const low = {
-  eave: 3.24,
+  // Where the eaves of A45440 and A45610S meet, and in line with those of A45689S and A47993.
+  eave: 3.5,
   crest: 5.82,
   a: [12, 0.7],
-  b: [17.22, -4.33],
-  c: [17.78, -20.22],
-  d: [12.27, -22.4],
+  b: [17.8, -4.4],
+  c: [17.97, -19.8],
+  d: [12.27, -23],
   A: [11.83, -2.51],
   B: [13.77, -4.38],
   C: [14.3, -18.87],
@@ -739,8 +740,8 @@ function lowRooms(f: Form) {
       make(Math.hypot(to[0] - from[0], to[1] - from[1])),
     )
   const [a, b, c, d] = [outline[1], outline[2], outline[3], outline[4]]
-  const crown = 3.7,
-    tall = 3.7
+  const crown = 3.94,
+    tall = 3.94
   const bay = (length: number, l: number, r: number) => {
     f.use('roughcast', cream)
     wall(f, rect(0, 0, length, tall), 0, 0.4, [rect(l, 1.72, r, 3.24)])
@@ -864,6 +865,9 @@ function lowRooms(f: Form) {
   slates(f, [p(low.a, eave), p(low.b, eave), p(low.B, y), p(low.A, y)], soffit)
   slates(f, [p(low.b, eave), p(low.c, eave), p(low.C, y), p(low.B, y)], soffit)
   slates(f, [p(low.c, eave), p(low.d, eave), p(low.D, y), p(low.C, y)], soffit)
+  // The roof turns back to the corner of the house.
+  const home: XYZ = [11.7, eave + 0.02, end - 0.1]
+  slates(f, [p(low.d, eave), home, p(low.D, y)], soffit)
   for (const [q, s] of [
     [low.b, low.B],
     [low.c, low.C],
@@ -880,8 +884,8 @@ function lowRooms(f: Form) {
   band(p(low.A, y + 0.03), p(low.B, y + 0.03))
   band(p(low.B, y + 0.03), p(low.C, y + 0.03))
   band(p(low.C, y + 0.03), p(low.D, y + 0.03))
-  band(p(low.A, y + 0.03), [11.87, 3.5, 0.14])
-  band(p(low.D, y + 0.03), [12.02, 3.5, -21.95])
+  band(p(low.A, y + 0.03), [11.87, 3.7, 0.14])
+  band(p(low.D, y + 0.03), [12.02, 3.7, -22.4])
   // Rafters show under the eaves (A45440).
   const wide = 0.62
   for (const [i, q, r] of [
@@ -932,9 +936,9 @@ function lowRooms(f: Form) {
       for (const s of [-1, 1]) {
         f.tube(
           [
-            [s * 0.42, 3.24, 0.68],
-            [s * 0.42, 3.12, 0.66],
-            [s * 0.36, 3.02, 0.5],
+            [s * 0.42, 3.5, 0.72],
+            [s * 0.42, 3.36, 0.7],
+            [s * 0.36, 3.18, 0.52],
             [s * 0.2, 2.96, 0.28],
             [s * 0.07, 2.9, 0.18],
             [s * 0.06, 2.82, 0.16],
@@ -946,9 +950,9 @@ function lowRooms(f: Form) {
           s * 0.42,
           0.68,
           [
-            [3.13, 0.046],
-            [3.19, 0.052],
-            [3.24, 0.052],
+            [3.38, 0.046],
+            [3.44, 0.052],
+            [3.49, 0.052],
           ],
           12,
         )

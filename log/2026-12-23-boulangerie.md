@@ -11,6 +11,7 @@
 - Solving A48000 on the board of the bakery and the front of Ti Breiz together. It gave the whole street side of that house, its stairs and its sign, and is now a comparison.
 - Looking at the edges of the plates. A dark pier and an eave at the left edge of A45440 turned out to be the porch of Ti Breiz. Two rays, one from A45440 and one from A45610S, meet at its corner, 2 m from where plate IX has it.
 - Throwing the plaster on the pillars as real clots, 4 cm apart and up to 2 cm thick. A finish alone looked like cast concrete beside A47999.
+- Laying the eave of Ti Breiz over four plates at once. The one drawn before hung 25 cm too low and hid the oven stack in A45440. The two plates taken from either side meet on one corner, and A45689S and A47993 then agree.
 
 ## Did not work
 

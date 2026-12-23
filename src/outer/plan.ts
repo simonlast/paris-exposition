@@ -216,8 +216,8 @@ export const bretagne = {
     [11.86, 0],
     [16.5, -4.8],
     // Seen from both sides in A45440 and A45610S, two metres further along than on plate IX.
-    [17.1, -19.9],
-    [12, -21.7],
+    [17.1, -19.5],
+    [12, -22.4],
     [0.8, -21.7],
     [0, -20.25],
   ],
