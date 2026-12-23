@@ -24,7 +24,7 @@ import { foliageTexture } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
 import { lampShadow } from './bridgeLights'
 import { sunOnly } from './renderer/cast'
-import { prepareCasterPrograms, streetShadows } from './renderer/shadow'
+import { housed, prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
@@ -41,6 +41,7 @@ import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { greyDay, parisLight } from './parisLight'
+import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
 import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
@@ -91,6 +92,9 @@ export async function world(
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
+  // Three counts the pictures of both stages together but warns by the limit of one. That
+  // is a message for every draw with much light on it. Each stage has its own check.
+  renderer.capabilities.maxTextures = renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
   const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
@@ -117,6 +121,8 @@ export async function world(
     camera = new T.PerspectiveCamera(56, 1, 0.12, 20000)
   const air = airLight()
   const walkLight = parisLight('walk')
+  const walkScale = new T.Vector4(1, 1, 0, 1),
+    plainScale = new T.Vector4(1, 1, 0, 1)
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
   const { water, mirror, reflection } = riverSurface(scene, air)
@@ -357,7 +363,11 @@ export async function world(
       // Restore walk lighting before a surface can appear in a mirror.
       if (!lens && previousLight) restoreLight?.()
       previousLight = light
-      const lighting = parisLight(light, lens?.ev !== undefined)
+      const lighting = parisLight(lens?.id || 'walk', lens?.ev !== undefined)
+      if (!lens?.id) {
+        lighting.sky *= daylight.shade
+        lighting.environment *= daylight.shade
+      }
       if (reverse && !lens) lighting.sun.z *= -1
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
@@ -383,14 +393,15 @@ export async function world(
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
         turned * gain,
-        0,
+        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0, 0.6) : 0,
         1,
       )
+      walkScale.set(air.indirectScale.value.x, gain * daylight.bounce, daylight.warm, 1)
       finishes.pleats.envMapRotation.copy(scene.environmentRotation)
       finishes.gold.envMapRotation.copy(scene.environmentRotation)
       sun.position.copy(sun.target.position).addScaledVector(lighting.sun, 270)
       sun.intensity = lighting.strength
-      sun.color.set(0xffefd9)
+      sun.color.set(lens?.id ? 0xffefd9 : daylight.colour)
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
         ...((['r', 'g', 'b'] as const).map((c) => (sun.color[c] / bakedSun[c]) ** 0.75) as [
@@ -423,6 +434,8 @@ export async function world(
       sun.target.updateMatrixWorld()
       renderer.shadowMap.needsUpdate = true
     }
+    // The chosen daylight belongs out of doors. A room keeps the light traced for it.
+    if (!lens?.id) air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds

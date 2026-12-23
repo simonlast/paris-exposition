@@ -28,8 +28,10 @@ Simon: "sevres arch looks fake. and the ground and stone around it ... all feels
 - Few large stones on soft dust looked pasted on. Many small ones that grade into the dust do not.
 - Dark patches read as damp. Everything is dry, so the layout changes stone, not tone.
 - Streaks along the road smear into brush strokes when seen across from far off. They fade with distance.
+- Sharper filtering of the ground pictures (12 samples along the view, not 4) hardly changed the soft streaks in the middle distance, and the avenue took 25 % longer to draw. The streaks come from the slow layout seen at a low angle.
 
 ## Open
 
+- Third blind judge: road close up 7.5, round the arch 6, lawns 5, north square 3.5. Its three worst faults are shadows. After those come soft streaks in the middle distance, and kerbs without chips or tone differences.
 - Long shadow edges step, and shade on pale ground turns blue. Both belong to the light.
 - The two scans add 3.2 MB to the ground pictures.

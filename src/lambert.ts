@@ -610,7 +610,7 @@ function cornerBed() {
   const [fu, fv] = [13.35, -27.35],
     y = turf(fu, fv)
   drum(fu, y, fv, 0.2, 0.42, 0x2f302f, 12, 1.12)
-  grow('spruce', [{ x: fu, y: y + 0.38, z: fv, size: 0.5, height: 0.45, turn: 1.1 }])
+  grow('falseCypress', [{ x: fu, y: y + 0.38, z: fv, size: 0.5, height: 0.48, turn: 1.1 }])
   grow('standardRose', [
     { x: 12.95, y, z: -26.65, size: 0.62, height: 0.72, turn: 2, colour: 0xe8b8b4 },
   ])
@@ -806,6 +806,8 @@ export function lambertPlanting() {
         [18.9, -26, 0.8, 0.86],
         [19.5, -26, 0.9, 1.04],
         [20.4, -26, 0.8, 0.84],
+        [21.1, -26, 0.95, 0.96],
+        [21.9, -26.1, 0.9, 0.9],
       ])
     tall('olive', [
       [22.9, behind, 0.9, 0.8],
@@ -821,7 +823,8 @@ export function lambertPlanting() {
       [26.6, behind, 1, 0.98],
     ])
     shrubs('screen', [22.9, screen], [29.3, screen - 0.1], 12, { size: 0.98, depth: 0.3, uneven: 0.2 })
-    shrubs('screen', [23.2, -24.75], [29.3, -24.85], 9, { size: 0.68, depth: 0.12, uneven: 0.18 })
+    // A dark, glossy and even band stands a forearm above the rail.
+    shrubs('laurel', [23.2, -24.78], [29.3, -24.88], 19, { size: 0.84, depth: 0.14, uneven: 0.08 })
     if (east) {
       shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
       // Four small bushes in flower, with grass between them.

@@ -43,7 +43,9 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
 
 - Élégance: the winged figures on the patterned walls are missing. Only a 340 px picture of them is known (00159571).
-- Le Clos-Normand: no photograph from the ground has been found, so the walls are plain, the doors are shut and there is no name on them. Ringuet is the cream café behind Sweden in A45691; its west and north fronts are inferred from what that shows.
+- Le Clos-Normand: no photograph from the ground has been found, so the walls are plain, the doors are shut and there is no name on them. Ringuet is the cream café behind Sweden in A45691; A73813X, taken during the demolition through bare trees, shows both windows of the south front, the oval over the veranda and the name E. RINGUET ET Cie on the south and east parapets. The west and north fronts are inferred.
+- Sweden's basin has no hole in the ground. The water is a window: `sunk` in `src/cours/pool.ts` finds the stained walls along the line of sight.
+- A stall with a green name board stood behind Limoges in A47895S, by the north wall of Austria. One view does not place it, so it is left out.
 - Alpes-Maritimes, Limoges: every inside is shut. No photograph shows one.
 - Polish court: the slab at the door is 32 cm high, because the hall floor is. A45678S shows about 25.
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
