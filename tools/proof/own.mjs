@@ -45,13 +45,54 @@ p.on('crash', () => {
   process.exit(1)
 })
 let n = 0
-p.on('console', (m) => /error/.test(m.type()) && n++ < 8 && say(m.text().slice(0, 300)))
+p.on('console', (m) => /error|info/.test(m.type()) && n++ < 80 && say(m.text().slice(0, 300)))
 await p.addInitScript(() => {
   Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 })
   const f = () => {}
-  window.renderProbe = { begin: f, end: f, frame: f, present: f }
+  // Software cannot show the canvas of a card.
+  window.renderProbe = { begin: f, end: f, frame: f, present: f, unseen: true }
   for (const P of [GPURenderPassEncoder, GPURenderBundleEncoder])
     for (const n of ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect']) P.prototype[n] = f
+  // Pictures stay empty, or the fair does not fit in 16 GB.
+  GPUQueue.prototype.copyExternalImageToTexture = f
+  const write = GPUQueue.prototype.writeTexture
+  GPUQueue.prototype.writeTexture = function (to, data, ...more) {
+    if (data.byteLength < 2 ** 20) return write.call(this, to, data, ...more)
+  }
+  const open = GPUAdapter.prototype.requestDevice
+  GPUAdapter.prototype.requestDevice = async function (...a) {
+    const device = await open.apply(this, a)
+    ;(window.kept ??= []).push(this, device)
+    void device.lost.then((why) => console.error('LOST', why.reason, why.message))
+    return device
+  }
+  // Nothing is drawn, so pictures that were cleared once stay clear.
+  const begin = GPUCommandEncoder.prototype.beginRenderPass
+  GPUCommandEncoder.prototype.beginRenderPass = function (to) {
+    if (!window.cleared) return begin.call(this, to)
+    const kept = (c) => c && { ...c, loadOp: 'load', resolveTarget: undefined }
+    const depth = to.depthStencilAttachment
+    return begin.call(this, {
+      ...to,
+      colorAttachments: [...to.colorAttachments].map(kept),
+      depthStencilAttachment: depth && {
+        ...depth,
+        ...(depth.depthLoadOp && { depthLoadOp: 'load' }),
+        ...(depth.stencilLoadOp && { stencilLoadOp: 'load' }),
+      },
+    })
+  }
+  // What the card chose stays as it is once it is known, as software takes seconds for it.
+  for (const n of ['dispatchWorkgroups', 'dispatchWorkgroupsIndirect']) {
+    const work = GPUComputePassEncoder.prototype[n]
+    GPUComputePassEncoder.prototype[n] = function (...a) {
+      if (!window.chosen) work.apply(this, a)
+    }
+  }
+  const read = GPUBuffer.prototype.mapAsync
+  GPUBuffer.prototype.mapAsync = function (...a) {
+    return window.chosen ? new Promise(() => {}) : read.apply(this, a)
+  }
   const sub = GPUQueue.prototype.submit
   GPUQueue.prototype.submit = function (l) {
     window.queue = this
@@ -154,9 +195,15 @@ for (const name of list) {
     await p.evaluate(async (v) => {
       let i = 0
       for (; i < 60; i++) {
+        window.cleared = i > 2
+        window.chosen = i > 8
+        const a = performance.now()
         draw(v, i * 33)
+        const b = performance.now()
         await queue.onSubmittedWorkDone()
         await new Promise((r) => setTimeout(r, 5))
+        if (i % 10 < 2)
+          console.info(`frame ${i}: ${(b - a) | 0} ms, card ${(performance.now() - b) | 0} ms`)
       }
       return i
     }, v),
