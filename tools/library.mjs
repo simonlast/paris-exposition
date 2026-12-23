@@ -13,16 +13,43 @@ export const folder = join(root, 'node_modules/.cache/library')
 export const list = join(folder, 'made.json')
 export const digest = (data) => createHash('sha256').update(data).digest('hex')
 export const digestOf = (file) => existsSync(join(root, file)) && digest(readFileSync(join(root, file)))
+// These hand the files over, set up what draws them or say how, and make no shape. If one ever
+// did, the page would miss that shape by its mark and cut it itself.
+const others = new Set([
+  'src/marquetry/ahead.ts',
+  'src/renderer/shadow.ts',
+  'src/world.ts',
+  'tools/library.mjs',
+  'tools/makeLibrary.mjs',
+])
 const fits = () =>
   existsSync(list) &&
-  Object.entries(JSON.parse(readFileSync(list))).every(([file, mark]) => digestOf(file) === mark)
+  Object.entries(JSON.parse(readFileSync(list))).every(
+    ([file, mark]) => others.has(file) || digestOf(file) === mark,
+  )
 
 // What makes the shaders of the card from those of the page.
 export const translators = () =>
   digest(
     [
-      ...['ahead', 'gl', 'glsl', 'kept', 'webgpu'].map((name) => `src/marquetry/${name}.ts`),
+      ...['again', 'ahead', 'chooser', 'gl', 'glsl', 'kept', 'webgpu'].map(
+        (name) => `src/marquetry/${name}.ts`,
+      ),
+      'src/renderer/shadow.ts',
       'package-lock.json',
+    ]
+      .map(digestOf)
+      .join(),
+  )
+// What decides on the ways of drawing, besides the scene.
+export const drawers = () =>
+  digest(
+    [
+      'src/marquetry/ahead.ts',
+      'src/marquetry/gl.ts',
+      'src/marquetry/shows.ts',
+      'tools/pretend.js',
+      'tools/waysPage.js',
     ]
       .map(digestOf)
       .join(),
@@ -52,21 +79,35 @@ export function library() {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
         return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""'
-      // One after the other, as each takes much memory. The pieces are cut from the first.
+      // One after the other, as each takes much memory. One that was stopped for lack of it has
+      // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
       if (!fits())
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeLibrary.mjs'), {
             execArgv: ['--max-old-space-size=10000'],
           })
-          child.on('exit', (code) => (code ? reject(Error('Could not cut the shapes')) : resolve()))
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not cut the shapes')) : resolve(),
+          )
         })
       if (!shadeOf() && !process.env.WITHOUT_SHADE)
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeShade.mjs'), {
             env: { ...process.env, SHAPES: '', WITHOUT_SHADE: '1' },
           })
-          child.on('exit', (code) => (code ? reject(Error('Could not draw the shade')) : resolve()))
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not draw the shade')) : resolve(),
+          )
+        })
+      if (!process.env.WITHOUT_SHADE && !process.env.WITHOUT_WAYS && shadeOf().ways !== drawers())
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeWays.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not list the ways to draw')) : resolve(),
+          )
         })
       const { files: squares, shaders } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
       const shade = squares.map((file) => 'shade/' + file)
