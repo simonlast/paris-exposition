@@ -23,16 +23,25 @@ function surface(w: number, d: number, step: number) {
 }
 // `corner` is the side of a square step cut out of every corner. `sunk` puts the water
 // that far below the rim. The ground has no hole there, so the walls of the basin are
-// found along the line of sight, as if the surface were a window into it.
-export function stillWater(width: number, depth: number, { corner: step = 0, sunk = 0 } = {}) {
+// found along the line of sight, as if the surface were a window into it. `tiles` lays small
+// blue-green tiles of that size on the floor, seen through a hand of clear water.
+export function stillWater(
+  width: number,
+  depth: number,
+  { corner: step = 0, sunk = 0, tiles = 0 } = {},
+) {
   const material = new T.ShaderMaterial({
-    uniforms: { ...waterUniforms, basin: { value: new T.Vector3(width / 2, sunk, depth / 2) } },
+    uniforms: {
+      ...waterUniforms,
+      basin: { value: new T.Vector3(width / 2, sunk, depth / 2) },
+      tiles: { value: tiles },
+    },
     // The bank below is one slab 3 km long, and its interpolated depth can
     // rise through a film of water only centimetres above it.
     vertexShader: `varying vec3 site,spot,from;void main(){
       spot=position;from=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
       vec4 p=modelMatrix*vec4(position,1.);site=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;${settled(0.002)}}`,
-    fragmentShader: `uniform vec3 basin;varying vec3 site,spot,from;
+    fragmentShader: `uniform vec3 basin;uniform float tiles;varying vec3 site,spot,from;
     ${waterGLSL}
     // How far a line runs before it meets a wall of the basin.
     float edge(vec2 p,vec2 d){vec2 t=(sign(d)*basin.xz-p)/(d+step(abs(d),vec2(1e-5))*1e-5);return max(0.,min(t.x,t.y));}
@@ -68,7 +77,15 @@ export function stillWater(width: number, depth: number, { corner: step = 0, sun
       float known=poolAround(at,back,seen);
       if(known<1.) seen=mix(waterPlain(back,mix(vec3(.62,.68,.72),vec3(.36,.45,.56),v.y)),seen,known);
       if(twin>0.) seen=mix(seen,wall(hit+ray.xz*edge(hit,ray.xz),sunk-min(up,sunk)),twin);
+      // The tiled floor, bent up by the water. Its pixel size is taken whether it is there or not.
+      vec2 cell=(at.xz-v.xz/max(v.y,.15)*.12+face.xz*.6)/max(tiles,.01),off=abs(fract(cell)-.5);
+      float blur=fwidth(cell.x)+fwidth(cell.y);
       vec3 water=waterSeen(at,look,face,seen,vec3(.5,.48,.43),vec3(.012,.0125,.0075));
+      if(tiles>0.){
+        float joint=smoothstep(.4-blur,.46+blur,max(off.x,off.y))/(1.+2.*blur);
+        vec3 bed=mix(vec3(.05,.078,.082)*(.75+.5*speck(cell)),vec3(.105,.12,.112),joint);
+        water=mix(bed,seen,min(1.,1.3*(.02+.98*pow(1.-max(v.y,0.),5.))));
+      }
       gl_FragColor=vec4(mix(water,side,bank),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

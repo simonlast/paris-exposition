@@ -4,7 +4,7 @@ The 1925 plates show small pools as almost black water that mirrors trees and wa
 
 ## Use it
 
-- A rectangular basin: `stillWater(width, depth, { corner, sunk })` from `src/cours/pool.ts`. `sunk` is how far the water stands below the rim.
+- A rectangular basin: `stillWater(width, depth, { corner, sunk })` from `src/cours/pool.ts`. `sunk` is how far the water stands below the rim. `tiles` lays a tiled floor under clear water.
 - Any other shape: name the group or mesh `glazed-water of …`, spelled that way, in a dark colour near 0x1a211b. The kit gives it the water and registers it for a mirror. Named `glazed water`, with a space, it is painted glass, flat and blue.
 - Everything outside the pools, the fountains and the river is dry. Only the wall under the rim is wet.
 - Don't paint the mirror, and don't draw the scene a second time for it.
