@@ -99,9 +99,9 @@ export const stuffs = {
   },
   // The old marbles on Italy's front, a shade paler than the wall round them.
   travertine: {
-    colour: 0xcbc3b4,
-    bloom: 0xded8cb,
-    hollow: 0x80766a,
+    colour: 0xc6c2ba,
+    bloom: 0xdad7d0,
+    hollow: 0x7d776f,
     roughness: 0.84,
     metalness: 0,
     weather: 0.8,
@@ -1051,10 +1051,10 @@ function nicheStatues(): Site[] {
   const { x: out, z, sill, foot } = nicheStatue
   return (
     [
-      ['left', -out - 0.08, 10],
-      ['right', out, 0],
+      ['left', -out - 0.14, 10, 1.02],
+      ['right', out, 0, 1.07],
     ] as const
-  ).map(([side, x, look]) => ({
+  ).map(([side, x, look, scale]) => ({
     name: 'Italy · statue in the ' + side + ' niche',
     cast: 'italy-niche-' + side,
     stuff: 'travertine',
@@ -1062,8 +1062,9 @@ function nicheStatues(): Site[] {
     y: sill + foot,
     z: italyFront.z - x * Math.sin(turn) + z * Math.cos(turn),
     facing: look - italyBearing,
-    // The man's arms are wider than the niche: a little smaller keeps his elbow out of the inscription.
-    scale: 0.94,
+    // Measured on A45523S. The man's arms are wide: he stays a little smaller and
+    // further out, to keep his elbow out of the inscription.
+    scale,
     reach: 60,
   }))
 }
