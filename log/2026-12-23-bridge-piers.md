@@ -12,12 +12,16 @@ Simon called the panels on the bridge pillars and the big arch "pretty bad". The
 - The west row's arch moulding meets the pier 26 cm lower than we had it. Rol 751 shows the same on the river side. A45530 shows no such drop on the east row, so only the west one moved.
 - Laying the panel of A47154 flat with a stronger contrast. The bands, the curls round the two eyes and the lines drawn along each band can then be read, and were traced again.
 - Taking the shade of the arch carving from the averaged plate itself. The drawn forms alone came out smooth and blown up, and lost every scratched line.
-- Holding back the broad shade of the averaged plate and keeping only its thin lines. The plate shows flat faces with a crisp cut round them. A critic called our earlier flowers dough.
+- Real depth. Simon, 02:42 UTC: "the new reliefs on the bridge column and arches look flat and fake ... the one above the shops looks good". That one has a point every 8 mm and 37 mm of depth. Ours had points 2 to 3 cm apart, and the maps drew the rest. Both are now shapes of about 5 cm with points 5 and 10 mm apart. A45530 shows the arch's broken edge from the side, which gives the depth.
+- Reading the arch flowers as shingles: dark at the upper left, where each is tucked in, and at the lower right, where it stands free. The shadows then fall as in the plate.
+- Keeping the plate's own cuts away from the drawn outlines. Cut twice, an edge comes out chewed.
 - The plain band round the arch takes half shade in the plate, so its surface now rolls over into the opening.
 - To test one built shape, stand up only the bridge. That takes 12 seconds, where the whole fair takes six minutes.
 
 ## Did not work
 
+- Making the flowers flatter, as a critic asked who compared only the lines. It took them further from carving.
+- A fully round back on every form. It looks like dough.
 - Round petals on the fringed bloom and in the heart of the rose. The plate does not show them. They were invented and are gone.
 
 ## Open

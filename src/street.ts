@@ -445,7 +445,7 @@ function block(
       put(cube, stucco, wall, i * 0.855, 3.77, 0.285, 0.22, 7.58, 0.25)
       pierLamp(put, m, cube, socket, bead, i)
     }
-    put(pierPanel, m.pier, pierStone, 0, 4.893 - drop, 0.705, 0.94, 2.644, 0.8)
+    put(pierPanel, m.pier, pierStone, 0, 4.893 - drop, 0.705, 0.94, 2.644, 1)
   }
   const bayName = (index: number, sign: number, outer: boolean) =>
     (side < 0 ? 'W' : 'E') + (sign < 0 ? 'N' : 'S') + (outer ? 'River' : 'Street') + (index + 1)

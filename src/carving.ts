@@ -7,7 +7,7 @@ import { archHeights, archUnit, pierHeights, pierUnit } from './bridgeCasts.ts'
 // eight copies of its tile in A47154.
 export function carving(kind: 'panel' | 'repeat' = 'panel') {
   const repeat = kind === 'repeat'
-  const [nx, ny] = repeat ? [96, 96] : [360, 226]
+  const [nx, ny] = repeat ? [240, 240] : [360, 226]
   const depth = new Float32Array((nx + 1) * (ny + 1))
   if (repeat) {
     const bytes = atob(archHeights)
@@ -97,9 +97,9 @@ const outline = [
 ]
 export function hanging() {
   const bytes = atob(pierHeights)
-  const [columns, lines] = [120, 354]
+  const [columns, lines] = [160, 472]
   const [wide, tall, top] = [480, 1416, 6] // the solved field, 2 mm a unit
-  const [nx, ny] = [50, 132]
+  const [nx, ny] = [200, 560] // a point every 5 mm, closer than on the panels over the shops
   const height = (x: number, y: number) => {
     const u = Math.min(Math.max((x / wide) * columns, 0), columns - 0.001),
       v = Math.min(Math.max((y / tall) * lines, 0), lines - 0.001)
@@ -128,7 +128,8 @@ export function hanging() {
       const y = T.MathUtils.lerp(66 - 60 * u * u, foot, t)
       const x = wide / 2 + s * 238
       const rim = Math.min(i, j, nx - i, ny - j) === 1
-      const z = wall ? -0.02 : rim ? 0.034 : height(x, y)
+      // The floor of a pocket stays just clear of the shaft behind it.
+      const z = wall ? -0.02 : rim ? 0.034 : 0.005 + height(x, y)
       const n = j * (nx + 1) + i
       position.setXYZ(n, x / wide - 0.5, 0.5 - (y - top) / 1402, z)
       color.setX(n, wall ? 0.62 : 1)

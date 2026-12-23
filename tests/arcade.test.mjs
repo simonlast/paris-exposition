@@ -158,9 +158,9 @@ test('Portal cheek carries the same physical leaf and slope into the next repeat
     // Stay clear of the smooth margin beside the opening.
     const a = new T.Vector3(),
       b = new T.Vector3()
-    // The pitch is constant for 60 rows. Above them the grid follows the rim.
-    for (let y = 4; y < 60 - ny; y++)
-      for (let x = 12; x < w - nx - 12; x++) {
+    // The pitch is constant for 180 rows. Above them the grid follows the rim.
+    for (let y = 12; y < 180 - ny; y++)
+      for (let x = 36; x < w - nx - 36; x++) {
         const i = (h - y) * (w + 1) + x
         a.fromBufferAttribute(normal, i)
         slope = Math.max(slope, Math.hypot(a.x, a.y))

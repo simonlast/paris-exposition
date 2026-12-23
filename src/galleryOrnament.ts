@@ -235,6 +235,9 @@ function slopes(grid: T.PlaneGeometry) {
   return field
 }
 const castSlopes = slopes(pattern)
+// Three points of the grid to each 3 cm, so the leaves are round and shade
+// each other. The first reduced level is every third point.
+const fine = 3
 
 // Every row uses the same abscissas. Intersect the curved moulding once
 // per column and keep the vertex order of the original indexed grid.
@@ -249,10 +252,11 @@ export function archRelief(
   const g = new T.PlaneGeometry(
       1,
       1,
-      centralCheek ? 117 : cheek || half > 5 ? 80 : 64,
-      centralCheek ? 96 : cheek ? 84 : 60,
+      fine * (centralCheek ? 117 : cheek || half > 5 ? 80 : 64),
+      fine * (centralCheek ? 96 : cheek ? 84 : 60),
     ),
     p = g.attributes.position
+  g.userData.step = fine
   const shoulder = half > 5 && (j === 1 || j === 5)
   const slopes = cheek || shoulder ? new Float32Array(2 * p.count) : undefined
   const lean = new Float32Array(2 * p.count)
@@ -282,12 +286,12 @@ export function archRelief(
       // Keep the lower repeats on a constant pitch. Only the final rows
       // stretch up to follow the curved rim. Each 2.34 m cheek covers 39/16 tiles.
       const t = p.getY(i) + 0.5
-      const row = t * g.parameters.heightSegments
+      const row = (t * g.parameters.heightSegments) / fine
       let y = centralCheek
         ? bottom +
           Math.min(row, 60) * (periodY / 36) +
           (Math.max(0, row - 60) * (top - bottom - (60 * periodY) / 36)) /
-            (g.parameters.heightSegments - 60)
+            (g.parameters.heightSegments / fine - 60)
         : bottom + (top - bottom) * t
       if (centralCheek) {
         // Both grids use 60 rows above the spring at the joint. The lower

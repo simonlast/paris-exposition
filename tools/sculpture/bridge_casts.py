@@ -98,7 +98,7 @@ def crease(h, mm, wrap=False):
     lost = 0
     for reach in (5, 12, 28):
         lost = lost + np.clip((blur(h, reach / mm, wrap) - h) / reach, 0, 0.9)
-    return 1 - 0.54 * np.clip(lost / 1.3, 0, 1)
+    return 1 - 0.4 * np.clip(lost / 1.6, 0, 1)
 
 
 # The arch tile ---------------------------------------------------------------
@@ -207,17 +207,18 @@ def tile():
     dark = np.maximum(0.925 - soft, 3 * line - 0.055)
     k = 2
     big = lambda z: cv2.resize(np.pad(z, 6, mode='wrap').astype(np.float32), None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)[6 * k : -6 * k, 6 * k : -6 * k]
-    cuts = big(np.minimum(chisel(dark, 0, mm, 22, 9, 420, 0, True), 0))
-    forms = flowers(H * k, W * k, TILE, curve)
-    h = blur(big(0.06 * form) + forms + 0.8 * cuts, 1, True)
-    # The faces take the tone of the plate itself: the drawn forms alone come out
-    # smooth and blown up, and lose every line scratched into the leaves.
+    cuts = big(chisel(dark, 0, mm, 15, 9, 420, 5, True))
+    forms, edges = flowers(H * k, W * k, TILE, curve)
+    # Along an outline the drawn form makes the shadow. Cut there as well, the
+    # edge comes out chewed. Inside a form the plate's own lines and holes stay.
+    cuts = np.where(cuts < 0, cuts * np.clip((edges - 7) / 9, 0, 1), cuts * np.clip((edges - 7) / 40, 0, 1))
+    h = np.maximum(blur(big(form) + forms + cuts, 1, True), 0)
+    # The forms cast their own shade. Of the plate's tone only the scratches,
+    # chips and stains are left, so nothing looks lit when the sun has moved on.
     plate, mm = big(blur(tone, 1.2, True)), mm / k
     plate = plate / np.median(plate)
-    # Averaging eight copies spreads each cut by about 6 mm. Draw it in again, and
-    # hold back the broad shade, which makes the flat faces look swollen.
     broad = blur(plate, 7 / mm, True)
-    plate = np.clip((1 + 0.45 * (broad - 1) + 1.7 * (plate - broad)) ** 1.7, 0.25, 1.25)
+    plate = np.clip(1 + 0.25 * (broad - 1) + 1.3 * (plate - broad), 0.6, 1.2)
     return h, np.sqrt(np.clip(crease(h, mm, True), 0, None)) * plate
 
 
@@ -226,7 +227,7 @@ PAD, WIDE, TALL, MM = 40, 480, 1402, 2.0
 HEAD = 106, 60  # row of the head at the axis, and its rise to the corners
 # Lower outline, as share of the half width and row.
 FOOT = np.array([[1.0, 1036], [0.83, 1062], [0.62, 1108], [0.4, 1195], [0.22, 1275], [0.12, 1335], [0.04, 1395], [0, 1448]])
-POCKET = 0.38  # how much darker the ground of a pocket is
+POCKET = 0.12  # how much darker the ground of a pocket is
 
 
 def lower_edge(u):
@@ -330,12 +331,12 @@ def ribbed(ground, k):
     y, x = np.mgrid[0:high, 0:wide] / k
     y, a = y + PAD, abs(x - WIDE / 2 + 0.5 / k)
     h = ground.copy()
-    hand = np.random.default_rng(25)
+    hand, order = np.random.default_rng(25), 0
     # The rolls are solid: their turns stand on a disc, not on the ground.
     discs = (np.hypot(a - at, y - row) - size for at, row, size in ((134, 998, 58), (110, 722, 66)))
     for lines, points in RIBS:
         if lines == 3:
-            h = np.maximum(h, 15 * np.clip(-next(discs) / 3, 0, 1))
+            h = np.maximum(h, 20 * np.clip(-next(discs) / 3, 0, 1))
         line = curve(points)
         # No two strokes of a modelling tool are quite alike.
         knots = np.arange(0, len(line) + 45, 45)
@@ -360,11 +361,16 @@ def ribbed(ground, k):
         for place in np.linspace(-1, 1, lines + 2)[1:-1]:
             shift = 0.05 * np.interp(at, np.arange(len(waver[1])), waver[1])
             cuts = np.maximum(cuts, np.clip(1 - abs(across - place * 0.92 - shift) * half / 3.2, 0, 1))
-        top = 22 + 0.35 * half + 6 * (lines == 3) + 4 * np.linspace(0, 1, len(line))[at] * (lines == 3)
+        # Leaves behind, straps over them, and each roll rising to its eye. A steep
+        # side to half the height, then a round back.
+        order += 1
+        way = np.linspace(0, 1, len(line))[at]
+        top = 24 + 12 * order / len(RIBS) + 0.3 * half + (8 + 9 * way) * (lines == 3)
+        rounded = 0.5 * rounded + 0.5 * np.sqrt(np.clip(1 - np.minimum(t, 1) ** 2, 0, 1))
         now = h[near]
-        cut = np.clip((away - half) / 3, 0, 1)
-        behind = np.where(away < half + 3, np.minimum(now, 5 + (now - 5) * cut), now)
-        h[near] = np.where(t < 1, np.maximum(top * rounded * (1 - 0.14 * np.minimum(t, 1) ** 2) - 6.5 * room * press * cuts, np.minimum(behind, 5)), behind)
+        cut = np.clip((away - half) / 5, 0, 1)
+        behind = np.where(away < half + 5, np.minimum(now, 5 + (now - 5) * cut), now)
+        h[near] = np.where(t < 1, np.maximum(top * rounded - 6.5 * room * press * cuts, np.minimum(behind, 5)), behind)
     return h
 
 
@@ -469,16 +475,6 @@ def maps(name, h, tone, mmx, mmy, wrap):
     return n
 
 
-def daylight(h, mm, wrap=False):
-    """A share of the light in the plate, from the upper left. In open shade the
-    scene's own light is too even to show low relief."""
-    p = 8
-    gy, gx = np.gradient(blur(np.pad(h, p, mode='wrap' if wrap else 'edge'), 1.2 / mm))
-    n = np.dstack([-gx / mm, gy / mm, np.ones_like(gx)])[p:-p, p:-p]
-    lit = (n / np.linalg.norm(n, axis=2, keepdims=True)) @ np.array([-0.42, 0.56, 0.71])
-    return 1 + 0.42 * np.clip(lit - 0.71, -0.8, 0.25)
-
-
 def rake(h, mmx, mmy, light=(-0.45, 0.6, 0.66)):
     gy, gx = np.gradient(h)
     v = np.dstack([-gx / mmx, gy / mmy, np.ones_like(h)])
@@ -489,23 +485,19 @@ def rake(h, mmx, mmy, light=(-0.45, 0.6, 0.66)):
 if __name__ == '__main__':
     arch, arch_tone = tile()
     panel, panel_tone = drop()
-    panel_tone = panel_tone * daylight(panel, MM / 2)
     maps('arch', arch, arch_tone, TILE[0] / arch.shape[1], TILE[1] / arch.shape[0], True)
     maps('pier', panel, panel_tone, MM / 2, MM / 2, False)
     text = ''
-    for name, h, nx, ny in (('arch', arch, 96, 96), ('pier', panel, 120, 354)):
+    for name, h, nx, ny in (('arch', arch, 240, 240), ('pier', panel, 160, 472)):
         low, high = np.percentile(h, [0.2, 99.8])
         h = np.clip(h, low, high) - low
-        # The grid is coarse, so it takes the smooth form. The maps hold the cuts.
+        # True depth, a point every 3 to 4 mm. The maps add what is finer.
         if name == 'arch':
-            g = blur(cv2.resize(h, (W, H), interpolation=cv2.INTER_AREA), 9, True)
+            g = blur(cv2.resize(h, (W, H), interpolation=cv2.INTER_AREA), 5, True)
             yy, xx = np.mgrid[0:ny, 0:nx].astype(np.float32)
             g = cv2.remap(np.pad(g, ((0, 9), (0, 9)), mode='wrap'), xx * W / nx, yy * H / ny, cv2.INTER_LINEAR)
         else:
-            low = 0
-# Kept shallow, or its facets catch the low sun as teeth.
-            solid = blur((h > 0).astype(np.float32), 24)
-            g = cv2.resize(0.4 * blur(h, 24) + 0.6 * 22 * solid, (nx + 1, ny + 1), interpolation=cv2.INTER_AREA)
+            g = cv2.resize(blur(h, 7), (nx + 1, ny + 1), interpolation=cv2.INTER_AREA)
         unit = float(g.max()) / 255
         data = base64.b64encode(np.round(g / unit).astype(np.uint8).tobytes()).decode()
         text += (
