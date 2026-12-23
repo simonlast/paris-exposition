@@ -8,7 +8,7 @@ import { bench, half, young } from './espagnePlan.ts'
 import { curl, joints } from './espagneTile.ts'
 import { shrub } from './shrub.ts'
 import { hydrangea as bloom } from './clubPorch.ts'
-import { heap } from '../flowerBeds.ts'
+import { leafyMound } from '../flowerBeds.ts'
 import { cityLamp } from './cityLamp.ts'
 
 // Round the Spanish pavilion: lawns with low clipped scrolls, hydrangeas by the walls, bay
@@ -41,11 +41,11 @@ export function furniture(f: Form) {
   for (const [x, z] of bays) bay(f, x, z)
   // White heads crowd together at the top of each bush, larger ones in the middle (A45638S).
   for (const [x, z, r, h] of hydrangeas) {
-    const n = Math.round(13 * r)
+    const n = Math.round(30 * r)
     for (let i = 0; i < n; i++) {
       const a = i * 2.39996 + x,
         q = 0.62 * r * Math.sqrt((i + 0.3) / n)
-      bloom(f, [x + q * Math.cos(a), h * (1.08 - 0.3 * (q / r) ** 2) + 0.08 * f.random(), z + q * Math.sin(a)], 0.062 + 0.03 * f.random(), whites)
+      bloom(f, [x + q * Math.cos(a), 0.05 + h * (1 - 0.25 * (q / r) ** 2) + 0.07 * f.random(), z + q * Math.sin(a)], 0.055 + 0.035 * f.random(), whites)
     }
   }
 }
@@ -200,7 +200,7 @@ function strip(f: Form, w: number, b: number, t: number) {
 export function espagneGarden() {
   // Hydrangeas before the walls: glossy dark leaves. Their heads are in furniture().
   for (const [x, z, r, h] of hydrangeas)
-    heap('bay', x, z, 2 * r, 2 * r, { y: 0.04, tall: h / 0.9, size: 0.72, step: 0.24, power: 2.4, dome: 0.35, lean: 0.7 })
+    leafyMound('bigleaf', [x, 0.04, z], [2 * r, h, 2 * r], 3 * x + z, { step: 0.12, long: 0.22 })
   for (const [x, z, r, h] of [[-6.2, 0.75, 0.55, 0.42], [-5.1, 0.8, 0.45, 0.36], [6.0, 0.85, 0.5, 0.45], [9.0, 0.4, 0.5, 0.6]]) bush(x, z, r, h)
   // A bed in the grass to the east, between the two animals: low plants with pale leaves close
   // together, and rounded dull pink heads, most of them towards the far end (A45638S).
