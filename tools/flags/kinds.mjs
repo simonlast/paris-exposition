@@ -16,6 +16,8 @@ const summer = (more, seed, still = 0.25) => ({
   seed,
 })
 const seconds = 28.8
+// How much longer it runs, to find a moment where the loop closes unseen.
+export const look = 90
 
 // A flag on a rope along the pole. The canvas edge is laced to it.
 const roped = ({ long, hoist, tip = 1, fork = 0, r = pole, open = 0.3, ...more }) => {
@@ -53,7 +55,9 @@ export const kinds = {
     ny: 52,
     thick: 0.04,
     r: 0.07,
-    wind: summer(0.55, 11),
+    wind: summer(0.38, 11, 0.2),
+    // It takes a minute and a half to shake out the folds it was hung with.
+    look: 180,
     seconds,
   }),
   // Long pointed pennants that hang almost still along their masts: Poland,

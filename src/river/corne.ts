@@ -280,8 +280,8 @@ export function corne() {
     // where the lines of A45418 reach the height of their poles. A45566S
     // has a red badge at the head of the yellow one, too small to read.
     for (const [x, z, dye, begin] of [
-      [12.2, 9.1, 'yellow', 12.3],
-      [13.45, 6.2, 'navy', 1.8],
+      [12.2, 9.1, 'yellow', 11.4],
+      [13.45, 6.2, 'navy', 0.2],
     ] as const) {
       const look = { height: 9.7, foot: 0.055, tip: 0.035, colour: timber, end: 'ball' } as const
       mast(look, x, foot, z)

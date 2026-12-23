@@ -262,7 +262,7 @@ function flag(x: number, y: number, z: number) {
       kind: 'limp',
       design: 'belgium',
       drop: 0.08,
-      begin: x > 0 ? 13.5 : 3.1,
+      begin: x > 0 ? 19 : 13.2,
     },
   )
 }

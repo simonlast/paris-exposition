@@ -640,7 +640,7 @@ function garden(f: Form) {
 export const turquieFlag = () =>
   raise('limp', 'turkey', mast[0], mastHigh - 0.9, mast[1], 0.09, {
     size: 1.08,
-    begin: 9.4,
+    begin: 2.2,
     bearing: 185,
   })
 // A white tent on six pairs of posts that make a star on the plan. From the air it is a round

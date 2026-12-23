@@ -1,22 +1,28 @@
 // node tools/flags/bake.mjs [kind ...]
 //
-// Works out how every kind of flag moves, and writes src/flags/cloth.bin. A kind
-// is run for half a minute and closed into a loop. Every moment of it is kept,
-// ten to the second, packed by src/flags/squeeze.ts to within 3 mm.
+// Works out how every kind of flag moves, and writes src/flags/cloth.bin. A kind is
+// run for two minutes or more, and half a minute of it is closed into a loop. Every
+// moment is kept, ten to the second, packed by src/flags/squeeze.ts to within 3 mm.
 // Give kinds by name to redo only those. Each keeps its run in .test/flags.
 // RUN=1 stops after the runs, so that several can go side by side.
+// CLOSE=1 closes the loops again without running the cloth.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { squeeze, unsqueeze } from '../../src/flags/squeeze.ts'
 import { hang } from './cloth.mjs'
-import { kinds } from './kinds.mjs'
+import { kinds, look } from './kinds.mjs'
+import { tangles } from './tangle.mjs'
 
 const root = new URL('../../', import.meta.url)
 const cache = new URL('.test/flags/', root)
 mkdirSync(cache, { recursive: true })
 const redo = process.argv.slice(2)
 
-const overlap = 3
+// How long the cloth is led back at the end of a loop, in moments, and how hard: the pull
+// grows with this power of the time, so that it is felt only at the very end.
+const back = 120,
+  pull = 4,
+  power = 6
 // How finely places are kept, in metres, and the light that reaches them.
 const step = 0.003,
   shadeStep = 0.04
@@ -24,25 +30,112 @@ const step = 0.003,
 const apart = 4,
   pause = 3
 
-function run(name) {
-  const at = new URL(name + '.json', cache)
-  if (existsSync(at) && !redo.includes(name)) {
-    const { count, ...rest } = JSON.parse(readFileSync(at))
-    const all = new Float32Array(readFileSync(new URL(name + '.f32', cache)).buffer.slice(0))
-    return {
-      ...rest,
-      frames: Array.from({ length: count }, (_, k) =>
-        all.subarray((k * all.length) / count, ((k + 1) * all.length) / count),
-      ),
-    }
-  }
-  const spec = kinds[name]
-  const { frames, nx, ny, fps } = hang({ ...spec, loop: spec.seconds, seconds: spec.seconds + overlap })
+const kept = (file, count) => {
+  const all = new Float32Array(readFileSync(new URL(file, cache)).buffer.slice(0))
+  return Array.from({ length: count }, (_, k) =>
+    all.subarray((k * all.length) / count, ((k + 1) * all.length) / count),
+  )
+}
+function keep(file, frames) {
   const all = new Float32Array(frames.length * frames[0].length)
   frames.forEach((f, k) => all.set(f, k * f.length))
-  writeFileSync(new URL(name + '.f32', cache), new Uint8Array(all.buffer))
-  writeFileSync(at, JSON.stringify({ nx, ny, fps, count: frames.length }))
-  return { frames, nx, ny, fps }
+  writeFileSync(new URL(file, cache), new Uint8Array(all.buffer))
+}
+function run(name) {
+  const at = new URL(name + '.json', cache),
+    closed = new URL(name + '-loop.f32', cache)
+  const spec = kinds[name]
+  const fresh = !existsSync(at) || (redo.includes(name) && !process.env.CLOSE)
+  if (fresh) {
+    const { frames, nx, ny, fps } = hang({
+      ...spec,
+      loop: spec.seconds,
+      seconds: spec.seconds + (spec.look ?? look),
+    })
+    keep(name + '.f32', frames)
+    writeFileSync(at, JSON.stringify({ nx, ny, fps, count: frames.length }))
+  }
+  const { count, ...rest } = JSON.parse(readFileSync(at))
+  const length = Math.round(spec.seconds * rest.fps)
+  if (fresh || process.env.CLOSE || !existsSync(closed))
+    keep(name + '-loop.f32', close(kept(name + '.f32', count), spec, length, rest))
+  return { ...rest, frames: kept(name + '-loop.f32', length) }
+}
+
+// Closes the loop. Mixing the last moments with the first would pass the layers of the cloth
+// through each other wherever it is folded another way. Instead the cloth itself is led,
+// more and more, along the way it hung a whole loop before, with its folds kept apart. The
+// loop is the stretch of a long run that needs the least of this and has the fewest tangles.
+function close(frames, spec, length, { nx, ny, fps }) {
+  const width = frames[0].length
+  const apart = (a, b) => {
+    let sum = 0
+    for (let i = 0; i < width; i++) sum += (a[i] - b[i]) ** 2
+    return (3 * sum) / width
+  }
+  const pause = 12
+  const caught = Array.from({ length: Math.ceil(frames.length / pause) }, (_, k) =>
+    tangles(frames[k * pause], nx, ny, 3),
+  )
+  // Ten threads through the cloth look as bad as a centimetre of leading.
+  const cost = (from) => {
+    let sum = 0,
+      threads = 0,
+      count = 0
+    for (let m = from - back; m <= from; m += 6) sum += apart(frames[m], frames[m + length])
+    for (let k = Math.ceil((from - back) / pause); k * pause < from + length; k++, count++)
+      threads += caught[k]
+    return 100 * Math.sqrt(sum / (back / 6 + 1)) + threads / count / 10
+  }
+  const starts = []
+  for (let from = back; from + length < frames.length; from += 3) starts.push([cost(from), from])
+  starts.sort((a, b) => a[0] - b[0])
+  // The best three that lie apart are tried.
+  const tries = []
+  for (const [, from] of starts)
+    if (tries.length < 3 && tries.every((t) => Math.abs(t - from) > 30)) tries.push(from)
+  let best
+  for (const from of tries) {
+    const loop = lead(from)
+    let threads = 0
+    for (let k = 0; k < length; k += pause) threads += tangles(loop[k], nx, ny, 3)
+    console.log(`from ${from}: ${((threads * pause) / length).toFixed(0)} threads caught`)
+    if (!best || threads < best.threads) best = { loop, threads }
+  }
+  return best.loop
+
+  function lead(from) {
+    const start = from + length - back,
+      goal = new Float32Array(width)
+    const { frames: led } = hang({
+      ...spec,
+      loop: spec.seconds,
+      lead: {
+        from: start / fps,
+        to: (from + length + 1) / fps,
+        now: frames[start],
+        before: frames[start - 1],
+        at(t) {
+          const k = Math.max(0, t * fps - start),
+            m = Math.min(back, Math.floor(k)),
+            w = Math.min(1, k - m)
+          const [a, b] = [frames[from - back + m], frames[from - back + m + 1]]
+          for (let i = 0; i < width; i++) goal[i] = a[i] + w * (b[i] - a[i])
+          return { goal, rate: pull * Math.min(1, k / back) ** power }
+        },
+      },
+    })
+    const end = led[back],
+      left = Math.sqrt(apart(end, frames[from]))
+    console.log(`led to ${(100 * left).toFixed(1)} cm`)
+    // What little is left goes over the last second.
+    return Array.from({ length }, (_, k) => {
+      const m = k - (length - back)
+      if (m <= 0) return frames[from + k]
+      const w = Math.max(0, (m - back + fps) / fps)
+      return led[m].map((v, i) => v + w * (frames[from][i] - end[i]))
+    })
+  }
 }
 
 // The contacts leave the net a little rough. Take that out, but not the folds, and
@@ -174,7 +267,7 @@ function openings(p, nx, ny, points) {
   return out
 }
 
-if (process.env.RUN) {
+if (process.env.RUN || process.env.CLOSE) {
   redo.forEach(run)
   process.exit()
 }
@@ -199,16 +292,8 @@ function store(data, sizes, by) {
 
 for (const name of Object.keys(kinds)) {
   const { frames: raw, nx, ny, fps } = run(name)
-  const smooth = raw.map((p) => eased(p, nx, ny))
-  // Close the loop: the end runs on into the beginning.
-  const extra = overlap * fps,
-    count = smooth.length - extra
-  const loop = Array.from({ length: count }, (_, k) => {
-    if (k >= extra) return smooth[k]
-    const t = k / extra,
-      w = t * t * (3 - 2 * t)
-    return smooth[k].map((v, i) => v * w + smooth[k + count][i] * (1 - w))
-  })
+  const loop = raw.map((p) => eased(p, nx, ny)),
+    count = loop.length
   const across = nx + 1,
     all = across * (ny + 1)
   const low = [1e9, 1e9, 1e9],

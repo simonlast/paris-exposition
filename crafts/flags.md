@@ -5,6 +5,7 @@
 ## Best method
 
 - **Record soft cloth, keep every moment.** `tools/flags/cloth.mjs` hangs a sheet of wool bunting from its rope: 170 g to the square metre, 25 N/m of shear and 1.5e-4 N·m of bending, folds that touch, slide and never pass through each other, and air that pushes on each face. `node tools/flags/bake.mjs` closes 28.8 seconds of it into a loop and packs all 288 moments, to within 3 mm, in `src/flags/cloth.bin`. The scene plays them back on the graphics card, on a smooth curve through four moments.
+- **Close the loop with the cloth itself.** Every kind runs for two minutes or more. `bake.mjs` picks the stretch of 28.8 seconds with the fewest tangles whose ends hang most alike, and then leads the cloth, more and more over its last twelve seconds, back to how it hung at the start, with its folds still kept apart. `tools/flags/tangle.mjs` counts the threads that pass through a face. A tidy flag has fewer than ten. `CLOSE=1` closes a loop again without running the cloth.
 - **A relatively still summer day.** Simon asks for very subtle movement. The air is almost still, with small eddies from half a metre to four metres, and two soft breaths in half a minute (`summer` in `tools/flags/kinds.mjs`). The cloth stirs, a breath lifts part of it, and it falls back into other folds. Nothing swings far from its pole.
 - **Soft means soft.** Cloth in a simulation is almost always far too stiff. Ours was 3,000 times too hard to bend, and looked like oilcloth until that was found. Check a new cloth in a stronger breeze against film of a real flag.
 - **Pick a kind** from `tools/flags/kinds.mjs`: `streamer` (8.4 by 1.9 m), `calm` (a pointed pennant, 6 by 1.1), `limp` (a large flag in still air), `square` (an ordinary flag), `swallow`, `pennon`, `bunt` (a string of small ones), `strip` (narrow, gathered on a short arm) and `gonfalon` (a tapered banner on a bar, tied in at the foot). The two pleats at the foot of a `gonfalon` come from `pleats` in its cut. Any kind can be drawn larger or smaller. Add a kind only when a photograph shows a cloth that hangs in another way.
@@ -13,7 +14,7 @@
 - **One wind.** `windBearing` lies along the wind of the trees and the river and blows from the west, as in A45530 and A73765X. Photographs of other days show other winds. Large cloths swing slower than small ones, and no two flags start together.
 - **Little wind.** In nearly every photograph the cloth hangs down along its pole. A flag that stands out belongs on a high roof or to a small light cloth.
 - **A comparison never moves.** At clock 0 each flag has a fixed pose, set by `begin`. Choose it so that the cloth lies as in the photograph.
-- **Try a change** with `RUN=1 node tools/flags/bake.mjs square`, about a minute for each kind, and pack all of them with `node tools/flags/bake.mjs`. After a new recording every `begin` must be chosen again.
+- **Try a change** with `RUN=1 node tools/flags/bake.mjs square`, two to five minutes for each kind and a quarter of an hour for `streamer`, and pack all of them with `node tools/flags/bake.mjs`. After a new recording every `begin` must be chosen again.
 - **Look at one alone** in three seconds: `node tools/flags/stage.mjs out.jpg square spain "0/20/6/0/40/40 5/60/6/0/40/200"`. Each view is seconds, turn, distance, height, field of view and sun. `FILM=folder FRAMES=120` writes a film.
 - **Cost.** All flags share one program and one picture of the movement. The computer sets one number for each flag and frame. The rest happens on the graphics card. The recording is 1.7 MB to download. A worker unpacks it, so that opening the scene does not wait. Unpacked it holds 64 MB on the card.
 
@@ -91,6 +92,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45530](https://c
 | One wind for the whole cloth | It moves as one piece. Eddies must be smaller than the flag |
 | Folds that cling to each other | A blind judge saw the same folds survive every swing, like a frozen rope. Wool slides on wool |
 | A slack rope beside the pole | It showed through the cloth as a brown line. The free fall is now hauled tight, inside the reach of the flag |
+| Mixing the end of a loop into its beginning | Two differently folded cloths were blended, so hundreds of threads passed through each other for two seconds, on every flag |
 | A net as fine along as across | Folds run down the cloth. Points spent across it give more of them for the same size |
 | Breaths of 1.5 m/s on the long flags | They lifted 40 degrees from the pole. Too strong for a still day |
 | Folds that touch at half their width | Layers cut through each other in the loose end, and a critic found it at once. Folds now keep 0.8 of a cell apart, and the packing pushes any left over apart again |

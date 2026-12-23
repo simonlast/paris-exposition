@@ -16,6 +16,6 @@ export function strayFlags() {
 function soviet() {
   const [x, z] = posts[0]
   within(outerFrames.URSS(), () =>
-    raise('square', 'soviet', x, 28.1, z + 0.14, 0.05, { size: 1.65, begin: 13.2 }),
+    raise('square', 'soviet', x, 28.1, z + 0.14, 0.05, { size: 1.65, begin: 3.2 }),
   )
 }
