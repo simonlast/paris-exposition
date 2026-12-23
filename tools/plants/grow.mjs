@@ -50,6 +50,8 @@ const forms = [
   ...provenceTrees.map((traced, i) => ({ seed: 72 + i, habit: 'traced', tall: 13.4, fine: 0.66, traced })),
   // The one whose rim hangs before the Greek house (A45553).
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
+  // A chestnut of the closed avenue behind the garden of the birds (A45409S).
+  { seed: 63, fine: 0.95, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 92 } },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -790,7 +792,8 @@ function sprays(live, rnd, { droop = 1, low = 3.4, share = 0.55 } = {}, seen) {
   const head = ([x, y, z]) => Math.sin(1.35 * x + 0.8 * Math.sin(0.9 * z + a) + b) + Math.sin(1.5 * y + 0.8 * Math.sin(1.1 * x + c)) + Math.sin(1.35 * z + 0.8 * Math.sin(1.2 * y + b) + a)
   const twig = (from, d, length, r, order, side) => {
     // Some twigs stop short of the rim in the plate, so it stays loose.
-    const shy = seen ? 0.04 + 0.4 * rnd() ** 2 : 0
+    const shy = seen ? 0.03 + 0.25 * rnd() ** 2 : 0
+    const id = order === 1 ? live.length : live[from].twig
     const n = Math.max(2, Math.round(length / 0.13)), step = length / n
     let p = live[from].at, parent = from
     for (let i = 1; i <= n; i++) {
@@ -801,7 +804,7 @@ function sprays(live, rnd, { droop = 1, low = 3.4, share = 0.55 } = {}, seen) {
       // It ends where the plate has no leaves, but for a bare one here and there.
       if (seen && !clearOf(seen, next, shy) && (!clearOf({ ...seen, over: undefined }, next, shy) || rnd() < 0.93)) return
       p = next
-      live.push({ p, at: p, d, parent, order, r: r * (1 - 0.6 * u) + 0.001, tip: i === n ? 1 : 0, spray: side, born: 20 })
+      live.push({ p, at: p, d, parent, order, r: r * (1 - 0.6 * u) + 0.001, tip: i === n ? 1 : 0, spray: side, born: 20, twig: id, side: order === 6 ? from : -1 })
       parent = live.length - 1
       if (order < 6 && i < n - 1 && rnd() < 0.72) {
         const hand = i % 2 ? 1 : -1
@@ -816,8 +819,104 @@ function sprays(live, rnd, { droop = 1, low = 3.4, share = 0.55 } = {}, seen) {
     if (n.r > 0.016 || (!n.tip && rnd() < 1 - share)) continue
     if (head(n.at) + 0.5 * (rnd() - 0.5) < (seen ? -1.7 : -0.4)) continue
     const reach = Math.hypot(n.at[0], n.at[2]) + 0.1
-    const d = unit(add(add(unit(add(n.at, live[n.parent].at, -1)), [n.at[0] / reach, 0.25, n.at[2] / reach], 0.55), jitter(rnd, 0.9)))
-    twig(i, d, 0.45 + 0.65 * rnd(), 0.0065, 1, unit(cross(d, Math.abs(d[1]) > 0.93 ? [1, 0, 0] : [0, 1, 0])))
+    const to = seen?.close !== undefined ? add(n.at, seen.eye, -1) : undefined
+    const thrice = to && dot(to, seen.ahead) > 0.5 && dot(to, seen.right) / dot(to, seen.ahead) > seen.close
+    for (let k = thrice ? 3 : 1; k > 0; k--) {
+      const d = unit(add(add(unit(add(n.at, live[n.parent].at, -1)), [n.at[0] / reach, 0.25, n.at[2] / reach], 0.55), jitter(rnd, thrice ? 1.5 : 0.9)))
+      twig(i, d, 0.45 + 0.65 * rnd(), 0.0065, 1, unit(cross(d, Math.abs(d[1]) > 0.93 ? [1, 0, 0] : [0, 1, 0])))
+    }
+  }
+}
+
+// How much of the sky or the wall behind it a crown covers in a plate, read by eye at some
+// `cover` points: [across, rise, share]. Twigs are taken out whole until no more is covered,
+// so the gaps have ragged edges like those in the plate.
+function carve(live, leaves, rnd, { eye, right, ahead, cover }) {
+  const up = cross(right, ahead)
+  const cell = 0.0075
+  const placed = leaves.map((l) => {
+    const d = add(l.p, eye, -1), z = dot(d, ahead)
+    const [x, y] = [dot(d, right) / z, dot(d, up) / z]
+    if (z < 0.5 || Math.abs(x) > 0.44 || y > 0.4) return
+    // Seen at every slant, a leaf shows half its face. Leaves of one twig hide each other, so
+    // half as much again is wanted than if they were strewn.
+    return { key: Math.floor(x / cell) + ',' + Math.floor(y / cell), x, y, deep: (0.5 * 0.27 * l.span ** 2) / (cell * z) ** 2 }
+  })
+  const cells = new Map()
+  for (const q of placed) {
+    if (!q) continue
+    let c = cells.get(q.key)
+    if (!c) {
+      let sum = 0, all = 1e-9
+      for (const [x, y, share] of cover) {
+        const near = 1 / ((q.x - x) ** 2 + (q.y - y) ** 2 + 2e-4) ** 2
+        sum += near * share
+        all += near
+      }
+      c = { deep: 0, want: -1.6 * Math.log(1 - Math.min(0.985, sum / all)) }
+      cells.set(q.key, c)
+    }
+    c.deep += q.deep
+  }
+  const gone = new Set()
+  // First whole twigs, then their side twigs, then single leaves.
+  for (const [unit, slack] of [[(n) => n.twig, 1.25], [(n) => (n.side >= 0 ? n.side + ',' + n.twig : undefined), 1.1], [(n, i) => 'leaf' + i, 1]]) {
+    const groups = new Map()
+    leaves.forEach((l, i) => {
+      if (gone.has(i) || !placed[i]) return
+      const k = unit(live[l.from], i)
+      if (k === undefined) return
+      if (!groups.has(k)) groups.set(k, [])
+      groups.get(k).push(i)
+    })
+    const queue = [...groups.values()].map((list) => [rnd(), list]).sort((a, b) => a[0] - b[0])
+    for (const [, list] of queue) {
+      let over = 0
+      for (const i of list) {
+        const c = cells.get(placed[i].key)
+        over += c.deep - slack * c.want
+      }
+      if (over <= 0) continue
+      for (const i of list) {
+        cells.get(placed[i].key).deep -= placed[i].deep
+        gone.add(i)
+      }
+    }
+  }
+  const kept = leaves.filter((_, i) => !gone.has(i))
+  // A twig goes with its last leaf.
+  const holds = live.map((n) => !n.spray)
+  for (const l of kept) holds[l.from] = true
+  for (let i = live.length - 1; i > 0; i--) if (holds[i]) holds[live[i].parent] = true
+  const place = new Map([[-1, -1]])
+  const wood = live.filter((n, i) => holds[i] && place.set(i, place.size - 1))
+  wood.forEach((n) => (n.parent = place.get(n.parent)))
+  live.splice(0, live.length)
+  for (const n of wood) live.push(n)
+  leaves.splice(0, leaves.length)
+  for (const l of kept) leaves.push(l)
+}
+
+// Long bare strings that hang out of the leaves, each with a leaf or two at its end.
+function strings(live, rnd, { eye, right, ahead, strings: [x0, x1, y0, y1, many] }) {
+  const up = cross(right, ahead)
+  const ends = live.map((n, i) => i).filter((i) => {
+    const d = add(live[i].at, eye, -1), z = dot(d, ahead)
+    const [x, y] = [dot(d, right) / z, dot(d, up) / z]
+    return live[i].spray && z > 0.5 && x > x0 && x < x1 && y > y0 && y < y1
+  })
+  for (let k = 0; k < many && ends.length; k++) {
+    let parent = ends[Math.floor(rnd() * ends.length)], p = live[parent].at
+    // Each swings out in a bow of its own before it hangs.
+    let d = unit([2 * (rnd() - 0.5), -0.5, 2 * (rnd() - 0.5)])
+    const bow = 0.9 * (rnd() - 0.5), n = 6 + Math.floor(8 * rnd()), way = unit(cross(d, [0, 1, 0]))
+    for (let i = 1; i <= n; i++) {
+      d = unit(add(add(add(d, [0, -0.13, 0]), way, 0.5 * bow * Math.sin(0.7 * i)), jitter(rnd, 0.32)))
+      p = add(p, d, 0.1)
+      const leafy = i === n || rnd() < 0.12
+      live.push({ p, at: p, d, parent, order: 6, r: Math.min(live[parent].r, 0.0032 - 0.0016 * (i / n)), tip: i === n ? 1 : 0, spray: leafy ? unit(cross(d, [1, 0, 0])) : undefined, born: 20 })
+      parent = live.length - 1
+    }
   }
 }
 
@@ -870,27 +969,30 @@ function shear(live, rnd, { along, half }) {
 // A crown that is closed all round. Each bough ends in a round head of leaves,
 // one and a half metres across or more, the heads crowd together into a dome, and
 // between them it is dark. Sky shows only in small holes (A46137S).
-function heads(live, rnd, { wide, middle, base }) {
+// With `candles` the heads are upright tufts instead, a metre and a half high and taller than
+// wide, each a stack of parasols that narrows to its leading shoot. Between the tufts and
+// under every parasol one looks into the dark (A45409S, behind the garden of the birds).
+function heads(live, rnd, { wide, middle, base, candles = 0 }) {
   const top = crest - 0.25
   // The heads sit just inside the outline, close enough to run together.
   const balls = []
-  const want = 36
+  const want = candles || 36
   for (let i = 0; i < want; i++) {
     const y = 1 - (2 * i + 1) / want, a = i * 2.39996 + 0.5 * (rnd() - 0.5)
     if (y < -0.86) continue
-    const r = 1.05 + 0.95 * rnd()
+    const r = candles ? 0.6 + 0.42 * rnd() : 1.05 + 0.95 * rnd()
     // Some reach well past their neighbours, or the crown is a ball on a stick.
-    const s = Math.sqrt(1 - y * y), out = (wide - r) * (0.78 + 0.42 * rnd())
+    const s = Math.sqrt(1 - y * y), out = (wide - r) * (candles ? (i % 4 === 1 ? 0.5 : 0.72 + 0.6 * rnd()) : 0.78 + 0.42 * rnd())
     // A dome above, drawn in more slowly below, where the boughs hang.
     const full = y > 0 ? s ** 1.15 : s ** 0.6
-    balls.push({ c: [out * full * Math.cos(a), middle + y * (y > 0 ? top - r - middle : middle - base - r) + 1.3 * (rnd() - 0.6), out * full * Math.sin(a)], r })
+    balls.push({ c: [out * full * Math.cos(a), middle + y * (y > 0 ? top - r - middle : middle - base - r) + (candles ? 0.9 : 1.3) * (rnd() - 0.6), out * full * Math.sin(a)], r })
   }
-  const inside = (p, but, slack = 0) => balls.some((b, i) => i !== but && Math.hypot(p[0] - b.c[0], (p[1] - b.c[1]) * 1.1, p[2] - b.c[2]) < b.r - slack)
+  const inside = (p, but, slack = 0) => balls.some((b, i) => i !== but && Math.hypot(p[0] - b.c[0], (p[1] - b.c[1]) * (candles ? 0.55 : 1.1), p[2] - b.c[2]) < b.r - slack)
   // The limbs, as far as they stay within the crown.
   const kept = [], index = new Map([[-1, -1]])
   live.forEach((n, i) => {
     if (!index.has(n.parent)) return
-    if (i > 9 && (n.r < 0.018 || Math.hypot(n.at[0], n.at[2]) > wide - 1.1 || n.at[1] > top - 1)) return
+    if (i > 9 && (n.r < 0.018 || Math.hypot(n.at[0], n.at[2]) > wide - (candles ? 1.9 : 1.1) || n.at[1] > top - 1)) return
     index.set(i, kept.length)
     kept.push({ ...n, parent: index.get(n.parent), tip: 0 })
   })
@@ -927,6 +1029,27 @@ function heads(live, rnd, { wide, middle, base }) {
       if (!inside(to, b, 0.45)) reach(heart, to, 0.012, 0.008, 2, 0.05)
     }
     const until = live.length > first ? live.length : first
+    if (candles) {
+      const tiers = Math.round((3 * r) / 0.3), high = 3 * r, spin = 6.28 * rnd()
+      const way = Math.hypot(c[0], c[2]) + 1e-6
+      // Tufts lean out a little over the ones below.
+      const lean = [(0.25 * c[0]) / way, 0, (0.25 * c[2]) / way]
+      for (let t = 0; t <= tiers; t++) {
+        const u = t / tiers, wide = r * (1.02 - 0.95 * u ** 1.25) * (0.9 + 0.2 * rnd())
+        const around = t === tiers ? 1 : Math.max(3, Math.round((6.28 * wide) / 0.2))
+        for (let i = 0; i < around; i++) {
+          const a = spin + t + (6.28 * i) / around + 0.35 * (rnd() - 0.5)
+          const [x, z] = [Math.cos(a), Math.sin(a)]
+          if (rnd() < 0.05 || (t < tiers && way > 1 && (x * c[0] + z * c[2]) / way < -0.45)) continue
+          const far = t === tiers ? 0.05 : wide * (0.8 + 0.3 * rnd())
+          const to = [c[0] + lean[0] * u + far * x, c[1] + high * (u - 0.45) + 0.26 * (rnd() - 0.5) - 0.42 * far, c[2] + lean[2] * u + far * z]
+          if (inside(to, b, 0.15) || to[1] < base - 0.3 || to[1] > crest + 0.1) continue
+          const end = reach(until > first ? nearest(to, first, until) : heart, to, 0.0065, 0.004, 2, 0.08)
+          live[end].tip = 1
+        }
+      }
+      return
+    }
     const many = Math.round((4 * Math.PI * r * r) / 0.29 ** 2)
     for (let i = 0; i < many; i++) {
       const y = 1 - (2 * i + 1) / many, s = Math.sqrt(1 - y * y), a = i * 2.39996 + 2 * b + 0.4 * (rnd() - 0.5)
@@ -963,6 +1086,7 @@ export function grow(form) {
   const chestnut = !form.sprays && (forked || (!form.airy && !form.loose && !form.habit))
   if (form.hang) hang(live, rnd, form.tiers, form.thick)
   if (form.sprays) sprays(live, rnd, form.sprays, form.traced?.seen)
+  if (form.sprays && form.traced?.seen.strings) strings(live, rnd, form.traced.seen)
   if (form.heads) heads(live, rnd, form.heads)
   if (form.wall) shear(live, rnd, form.wall)
   const kids = live.map(() => 0)
@@ -978,7 +1102,7 @@ export function grow(form) {
         const blade = unit(add(add(axis, n.spray, 0.8 * hand), [0, -0.12 - 0.4 * rnd(), 0]))
         let up = unit([0.7 * (rnd() - 0.5), 1, 0.7 * (rnd() - 0.5)])
         up = unit(add(up, blade, -dot(up, blade)))
-        leaves.push({ p: add(n.at, blade, 0.01), blade, up, span: form.sprays.leaf ? form.sprays.leaf + 0.06 * rnd() : 0.15 + 0.1 * rnd(), tone: 0.5 + 0.35 * (rnd() - 0.5) + 0.15 * Math.sin(i * 0.05) })
+        leaves.push({ from: i, p: add(n.at, blade, 0.01), blade, up, span: form.sprays.leaf ? form.sprays.leaf + 0.06 * rnd() : 0.15 + 0.1 * rnd(), tone: 0.5 + 0.35 * (rnd() - 0.5) + 0.15 * Math.sin(i * 0.05) })
       }
       return
     }
@@ -1032,6 +1156,7 @@ export function grow(form) {
     leaves.length = 0
     leaves.push(...kept)
   }
+  if (form.traced?.seen.cover) carve(live, leaves, rnd, form.traced.seen)
   if (form.traced?.seen.tufts) {
     const kept = leaves.filter((l) => clearOf(form.traced.seen, l.p, 0))
     leaves.length = 0
@@ -1145,7 +1270,7 @@ export function grow(form) {
     const { eye, right, ahead } = form.traced.seen
     for (const l of leaves) {
       const d = add(l.p, eye, -1), z = dot(d, ahead)
-      if (z > 0.5 && Math.abs(dot(d, right) / z) < 0.45 && l.p[1] < 7) l.worth += 0.17
+      if (z > 0.5 && Math.abs(dot(d, right) / z) < 0.45 && l.p[1] < 7) l.worth += form.traced.seen.cover ? 0.5 : 0.17
     }
   }
   leaves.sort((a, b) => b.worth - a.worth)

@@ -80,6 +80,8 @@ export type Planting = {
   traced?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
   // A chestnut with room around it: a closed dome of round heads (A46137S).
   round?: boolean
+  // A narrower chestnut in a closed row, built of upright tufts with dark between them (A45409S).
+  tufted?: boolean
   // Limbed up, so its leaves begin at two fifths of its height: where a photograph taken from
   // beside the trunk shows no leaf, and for young trees by a walk.
   high?: boolean
@@ -108,6 +110,7 @@ export const treeForm = ({
   poplar,
   forked,
   round,
+  tufted,
   traced,
   high,
   street,
@@ -125,15 +128,17 @@ export const treeForm = ({
   | 'poplar'
   | 'forked'
   | 'round'
+  | 'tufted'
   | 'traced'
   | 'high'
   | 'street'
 >) => {
-  if (street !== undefined) return (elm ? 22 : 24) + street
+  if (street !== undefined) return (elm ? 23 : 25) + street
   if (traced !== undefined) return 11 + traced
-  if (high) return 20 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
+  if (high) return 21 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
   if (forked) return 9
   if (round) return 10
+  if (tufted) return 20
   if (poplar) return 8
   if (fir) return 7
   if (clipped) return 6

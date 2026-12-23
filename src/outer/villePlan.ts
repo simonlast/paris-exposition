@@ -65,11 +65,13 @@ const across: readonly Point[] = [
 ]
 export const avenue = [...kerbside, ...across].map(([x, z], i) => {
   const r = (i * 0.618) % 1
-  // Behind the garden of the birds they are closed domes, leaf over leaf, dark between their heads.
+  // Behind the garden of the birds they close up into a wall of upright tufts, dark between them.
+  // Its skyline in A45409S begins at the roof, two trees in, and climbs to the right.
   const closed = x > 230 && x < 264
+  const skyline = z > -224 ? { 236.4: 17.6, 241: 17, 246: 17.8 }[x] : undefined
   return {
-    x, z, height: 14.4 + 2.8 * r, angle: (i * 2.4) % 6.283, width: 0.72 + 0.16 * ((i * 0.37) % 1) + (closed ? 0.16 : 0),
-    ...(closed ? { round: true } : { within: true }),
+    x, z, height: skyline ?? 14.4 + 2.8 * r, angle: (i * 2.4) % 6.283, width: 0.72 + 0.16 * ((i * 0.37) % 1) + (closed ? 0.05 : 0),
+    ...(closed ? { tufted: true } : { within: true }),
   }
 })
 // Three old trees on the landings of the flight into the garden of the birds, solid round trunks
