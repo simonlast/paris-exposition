@@ -1362,7 +1362,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | Brick wall and bands | fail | fail | large pale smooth bricks |
 | Doors and glass | fail | fail | dark tunnel |
 
-**Next:** The bricks are smoother than in the photograph, which shows small, rough courses.
+**Next:** The bricks are small and each its own now, still a little even beside the photograph's rough courses.
 
 ## A47965S
 
@@ -3138,7 +3138,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/pc-esplanade-day.webp" width="300" alt="Photograph pc-esplanade-day"> | <img src="../../critique/pictures/pc-esplanade-day/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/pc-esplanade-day/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/pc-esplanade-day/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/pc-esplanade-day/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/pc-esplanade-day/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 52 | 52 | 52 | 52 | 52 |
 
-**Next:** A tall round arch beside the library is missing.
+**Next:** A tall arch with a half dome, west of the library, is missing.
 
 ## A45488
 
