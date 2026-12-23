@@ -5,9 +5,9 @@ python tools/sevres_marble.py writes public/south/sevres.webp.
 The plate shows the outer face of the south-west arch almost square on, so
 the camera of that view turns the face upright without any stretching. Every
 pale vein is then outlined at half its own brightness. The picture holds two
-panels, one above the other: the traced face itself, and a sheet of the same
-stone that repeats, sewn together from pieces of the face, for the other
-faces and the low wall. Red is the distance to the edge of a vein, green the
+panels, one above the other: the traced face itself, and a sheet that repeats
+for the other faces and the low wall, laid shell by shell after the sizes and
+the lie of the veins in the three plates. Red is the distance to the edge of a vein, green the
 light and dark clouds of the ground, blue the veins as they are, each as pale
 as in the plate, for when they are too far off to have an edge.
 """
@@ -79,62 +79,80 @@ def trace(flat, stone):
     return level, clouds, pale, inner
 
 
-def sew(layers, inner, block=174, lap=46, tries=900, seed=5):
-    """A sheet that repeats, from pieces of the face joined where they agree."""
+def shells(seed=5):
+    """A sheet of the same stone that repeats. The veins of A45501S, A45583S and A45492
+    are flat shells: level, slightly bowed, pointed at both ends, 4 to 30 cm long and up
+    to 2 cm thick, in drifts with quiet stone between them. A few stand on end."""
     roll = np.random.default_rng(seed)
-    # Every piece may be turned end for end: the veins run level either way.
-    turns = [(layers[:, ::a, ::b], inner[::a, ::b]) for a in (1, -1) for b in (1, -1)]
-    spots = []
-    for m in (t[1] for t in turns):
-        whole = cv2.erode(m.astype(np.uint8), np.ones((block, block)), anchor=(0, 0), borderValue=0)
-        spots.append(np.argwhere(whole))
-    step = block - lap - 1
-    rows, cols = int(np.ceil(HIGH / step)), int(np.ceil(WIDE / step))
-    used = {}
-    out, done = np.zeros((3, HIGH, WIDE), np.float32), np.zeros((HIGH, WIDE), bool)
+    fine = 2
+    size = (HIGH * fine, WIDE * fine)
 
-    def seam(cost):
-        """Cheapest path down a strip."""
-        c = cost.copy()
-        for i in range(1, len(c)):
-            p = np.pad(c[i - 1], 1, constant_values=np.inf)
-            c[i] += np.minimum(np.minimum(p[:-2], p[1:-1]), p[2:])
-        path = [int(np.argmin(c[-1]))]
-        for i in range(len(c) - 2, -1, -1):
-            k = path[-1]
-            lo = max(0, k - 1)
-            path.append(lo + int(np.argmin(c[i, lo:k + 2])))
-        return np.array(path[::-1])
+    def drift(s):
+        """Soft noise that repeats, about 0 to 1."""
+        n = roll.standard_normal((HIGH // 8, WIDE // 8)).astype(np.float32)
+        n = cv2.GaussianBlur(np.tile(n, (3, 3)), (0, 0), sigmaX=1.7 * s / 8, sigmaY=s / 8)[HIGH // 8:2 * (HIGH // 8), WIDE // 8:2 * (WIDE // 8)]
+        return np.clip(cv2.resize(n, (WIDE, HIGH), interpolation=cv2.INTER_CUBIC) / n.std() * .25 + .5, 0, 1)
 
-    for j in range(rows):
-        for i in range(cols):
-            y0, x0 = round(j * HIGH / rows), round(i * WIDE / cols)
-            iy, ix = np.ix_((y0 + np.arange(block)) % HIGH, (x0 + np.arange(block)) % WIDE)
-            old, seen = out[:, iy, ix], done[iy, ix]
-            best = None
-            near = [used[k] for k in used if min((k[0] - j) % rows, (j - k[0]) % rows) < 3 and min((k[1] - i) % cols, (i - k[1]) % cols) < 4]
-            for _ in range(tries):
-                t = roll.integers(4)
-                a, b = spots[t][roll.integers(len(spots[t]))]
-                # The same veins twice within a glance would show.
-                home = (a if t < 2 else HIGH - block - a, b if t % 2 == 0 else WIDE - block - b)
-                p = turns[t][0][:, a:a + block, b:b + block]
-                e = (((p[0] - old[0]) ** 2) + ((p[1] - old[1]) / 40) ** 2)[seen][::3].sum() if seen.any() else 0
-                e += 2000 * sum(abs(home[0] - q[0]) < 75 and abs(home[1] - q[1]) < 75 for q in near)
-                if best is None or e < best[0]: best = (e, p, home)
-            p = best[1]
-            used[j, i] = best[2]
-            cost = np.minimum((p[0] - old[0]) ** 2, 1) + .02
-            take = np.ones((block, block), bool)
-            cols_, rows_ = np.arange(block)[None], np.arange(block)[:, None]
-            if seen[lap:-lap, :lap].all(): take &= cols_ > seam(cost[:, :lap])[:, None]
-            if seen[lap:-lap, -lap:].all(): take &= cols_ < block - lap + seam(cost[:, -lap:])[:, None]
-            if seen[:lap, lap:-lap].all(): take &= rows_ > seam(cost[:lap].T)[None]
-            if seen[-lap:, lap:-lap].all(): take &= rows_ < block - lap + seam(cost[-lap:].T)[None]
-            take |= ~seen
-            out[:, iy, ix] = np.where(take, p, old)
-            done[iy, ix] = True
-    return out
+    def ragged(s):
+        n = cv2.GaussianBlur(np.pad(roll.standard_normal((HIGH, WIDE)).astype(np.float32), 40, mode='wrap'), (0, 0), s)[40:-40, 40:-40]
+        return n / n.std() / 2
+
+    crowd = drift(75)
+    on, near = np.zeros(size, np.uint8), np.zeros(size, np.uint8)
+    kinds = [(290, (100, 320), (9, 20)), (900, (35, 120), (6, 16)), (420, (50, 220), (3, 5)), (1100, (9, 30), (4, 11))]
+    for count, longs, thicks in kinds:
+        done = 0
+        while done < count:
+            x, y = roll.uniform(0, WIDE), roll.uniform(0, HIGH)
+            if roll.random() > .22 + 1.1 * max(0., crowd[int(y), int(x)] - .15): continue
+            long, thick = roll.uniform(*longs) / (PX * 1000), roll.uniform(*thicks) / (PX * 1000)
+            steep = roll.random() < .09 and long < 60
+            lean = roll.uniform(.7, 1.4) * roll.choice([-1, 1]) if steep else roll.normal(0, .07)
+            t = np.linspace(0, 1, 40)
+            wave = np.cumsum(cv2.GaussianBlur(roll.standard_normal((1, 40)), (0, 0), 3.5)[0])
+            mid = roll.normal(0, .12) * long * 4 * t * (1 - t) * .5 + (wave - np.linspace(wave[0], wave[-1], 40)) * .012 * long
+            # Thickest off the middle, with necks and swellings, never quite closed.
+            peak = roll.uniform(.25, .75)
+            body = np.minimum(t / peak, (1 - t) / (1 - peak)) ** roll.uniform(.22, .55)
+            body = body * (1 + .55 * cv2.GaussianBlur(roll.standard_normal((1, 40)), (0, 0), 2.6)[0] * 2) * thick / 2
+            body = np.maximum(body, .5)
+            along = (t - .5) * long
+            up = np.concatenate([mid - body, (mid + body * roll.uniform(.6, 1))[::-1]])
+            line = np.concatenate([along, along[::-1]])
+            c, n = np.cos(lean), np.sin(lean)
+            ring = np.stack([x + line * c - up * n, y + line * n + up * c], -1)
+            patch = np.zeros(size, np.uint8)
+            for i in (-1, 0, 1):
+                for j in (-1, 0, 1):
+                    moved = ring + [i * WIDE, j * HIGH]
+                    if moved.max(0).min() < 0 or moved[:, 0].min() > WIDE or moved[:, 1].min() > HIGH: continue
+                    cv2.fillPoly(patch, [np.round(moved * fine * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+            # A side arm at a slant, as in the upper steps of A45501S.
+            if long > 25 and roll.random() < .3:
+                k = roll.integers(8, 32)
+                foot = (ring[k] + ring[79 - k]) / 2
+                arm = foot + roll.choice([-1, 1]) * np.array([roll.uniform(-1, 1), 1]) * roll.uniform(8, 26)
+                for i in (-1, 0, 1):
+                    for j in (-1, 0, 1):
+                        a, b = [tuple(int(v) for v in (q + [i * WIDE, j * HIGH]) * fine) for q in (foot, arm)]
+                        cv2.line(patch, a, b, 1, int(roll.integers(4, 9)))
+            got = patch.astype(bool)
+            # Shells may touch, but seldom.
+            if near[got].mean() > (.12 if roll.random() < .15 else 0):
+                done += .2
+                continue
+            on |= patch
+            near |= cv2.dilate(patch, np.ones((9, 15), np.uint8))
+            done += 1
+    # Broken edges: the stone was crushed and healed, so no outline runs smooth.
+    Y, X = np.mgrid[0:size[0], 0:size[1]].astype(np.float32)
+    big = lambda s: cv2.resize(ragged(s), size[::-1], interpolation=cv2.INTER_LINEAR)
+    dx, dy = [sum(a * big(s) for s, a in ((9, 15), (4, 8), (1.8, 4.5))) * k for k in (1, .8)]
+    on = cv2.remap(np.pad(on, 64, mode='wrap'), X + dx + 64, Y + dy + 64, cv2.INTER_NEAREST)
+    level = cv2.resize(on.astype(np.float32), (WIDE, HIGH), interpolation=cv2.INTER_AREA)
+    level = cv2.GaussianBlur(np.pad(level, 8, mode='wrap'), (0, 0), .8)[8:-8, 8:-8]
+    print('shells cover', round(float((level > .5).mean()), 3))
+    return np.stack([level, 14 * (drift(26) - .5) + 10 * (drift(70) - .5), .45 + .55 * drift(40)])
 
 
 def distance(level, wrap):
@@ -151,14 +169,16 @@ def distance(level, wrap):
 def pack(layers, wrap):
     level, clouds, pale = layers
     d = distance(level, wrap)
-    return np.stack([np.clip(d + .3, 0, 1) * (.35 + .65 * pale) * 255, 128 + clouds * 5, 128 + d * 12], -1).clip(0, 255).astype(np.uint8)
+    # From afar only the mean of the cream skin and the grey heart is left.
+    heart = 1 - .3 * np.clip((d - 1) / 2, 0, 1)
+    return np.stack([np.clip(d + .3, 0, 1) * (.35 + .65 * pale) * heart * 255, 128 + clouds * 5, 128 + d * 12], -1).clip(0, 255).astype(np.uint8)
 
 
 if __name__ == '__main__':
     flat, stone = face()
     *layers, inner = trace(flat, stone)
     layers = np.stack(layers).astype(np.float32)
-    sheet = sew(layers, inner)
+    sheet = shells()
     out = np.vstack([pack(layers, False), pack(sheet, True)])
     cv2.imwrite(str(ROOT / 'public/south/sevres.webp'), out, [cv2.IMWRITE_WEBP_QUALITY, 92])
     # Colours of the ground and the veins beside white plaster in equal shade.
