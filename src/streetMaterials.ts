@@ -92,7 +92,7 @@ import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
 import { sevresMarble } from './south/sevresMarble.ts'
-import { mirrorStreet, polishScans } from './south/galleryPolish.ts'
+import { mirrorStreet } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { bentGlass } from './renderer/glass.ts'
 import { reflectedRow } from './renderer/detail'
@@ -646,12 +646,8 @@ export async function streetMaterials(
     emissiveIntensity: 0.08,
   })
   const ceramic = new T.MeshStandardMaterial({ roughness: 0.19, metalness: 0.18, envMapIntensity: 1.6 })
-  const opal = new T.MeshStandardMaterial({
-    color: 0xfff9e5,
-    emissive: 0xffd897,
-    emissiveIntensity: 0.19,
-    roughness: 0.48,
-  })
+  // White enamel. The signs are not lit by day, so it gives no light of its own.
+  const opal = new T.MeshStandardMaterial({ color: 0xfff9e5, roughness: 0.48 })
   const herbstVeil = new T.MeshStandardMaterial({
     transparent: true,
     // Daylight fills the cloth, so little shows through it.
@@ -677,9 +673,7 @@ export async function streetMaterials(
   galleryStone.anisotropy = 8
   const gallery = mirrorStreet(
     new T.MeshStandardMaterial({ map: galleryStone, roughness: 0.2, envMapIntensity: 0.6 }),
-    'wall',
   )
-  polishScans.value = facade.stone
   brickwork.colorSpace = T.SRGBColorSpace
   brickwork.anisotropy = 8
   const brick = new T.MeshStandardMaterial({

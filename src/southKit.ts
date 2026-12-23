@@ -122,51 +122,6 @@ export function fuse(...parts: T.BufferGeometry[]) {
   return g
 }
 // Box given like kit.box: x and z centred, y at the base.
-// A slab whose edges are rounded by r, as plaster and cast cement have them. The
-// normals turn over the rounding, so the edges catch the light. 44 triangles.
-export function softSlab(x: number, y: number, z: number, w: number, h: number, d: number, paint: Paint, r = 0.008) {
-  const half = [w / 2, h / 2, d / 2],
-    at: number[] = [],
-    out: number[] = []
-  const signs = [-1, 1]
-  // A corner belongs to three faces: on face a it stands out in full along a.
-  const point = (s: number[], a: number) => {
-    for (let k = 0; k < 3; k++) at.push(s[k] * (half[k] - (k === a ? 0 : r)))
-    for (let k = 0; k < 3; k++) out.push(k === a ? s[k] : 0)
-  }
-  const face = (corners: [number[], number][]) => {
-    const p = corners.map(([s, a]) => s.map((v, k) => v * (half[k] - (k === a ? 0 : r))))
-    const u = [0, 1, 2].map((k) => p[1][k] - p[0][k]),
-      v = [0, 1, 2].map((k) => p[2][k] - p[0][k])
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
-    const flip = p[0].reduce((sum, q, k) => sum + q * n[k], 0) < 0
-    for (let k = 1; k < corners.length - 1; k++)
-      for (const q of flip ? [0, k + 1, k] : [0, k, k + 1]) point(...corners[q])
-  }
-  for (let a = 0; a < 3; a++) {
-    const b = (a + 1) % 3,
-      c = (a + 2) % 3
-    const corner = (i: number, j: number, k: number) => {
-      const s = [0, 0, 0]
-      s[a] = i
-      s[b] = j
-      s[c] = k
-      return s
-    }
-    for (const i of signs) {
-      face([[corner(i, -1, -1), a], [corner(i, 1, -1), a], [corner(i, 1, 1), a], [corner(i, -1, 1), a]])
-      // The edge along a, between faces b and c.
-      for (const j of signs)
-        face([[corner(-1, i, j), b], [corner(1, i, j), b], [corner(1, i, j), c], [corner(-1, i, j), c]])
-    }
-  }
-  for (const i of signs)
-    for (const j of signs) for (const k of signs) face([0, 1, 2].map((a) => [[i, j, k], a] as [number[], number]))
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
-  g.setAttribute('normal', new T.Float32BufferAttribute(out, 3))
-  return painted(g.translate(x, y + h / 2, z), paint)
-}
 export function slab(x: number, y: number, z: number, w: number, h: number, d: number, paint: Paint) {
   return painted(new T.BoxGeometry(w, h, d).translate(x, y + h / 2, z), paint)
 }

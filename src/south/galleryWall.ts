@@ -79,8 +79,7 @@ export function eastPicture(kind: Bay) {
   for (let k = -1; k <= 1; k++) {
     const turn: [number, number] = k ? flip : [0, 1]
     parts.push(
-      // The slabs of the plinth are not matched: turned over, never mirrored.
-      tile('rouge', (k * L) / 3, y0, L / 3, y1 - y0, 0.02, turn, turn),
+      tile('rouge', (k * L) / 3, y0, L / 3, y1 - y0, 0.02, turn),
       tile('frieze', (k * L) / 3, y3, L / 3, y4 - y3, 0.02, turn),
     )
   }
@@ -186,16 +185,7 @@ const frame = (
 ) => {
   const q = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
   q.holes.push(new T.Path(hole.map(([x, y]) => new T.Vector2(x, y)).reverse()))
-  // Cast cement has no razor edges: 7 mm are taken off each arris in front.
-  const r = 0.007
-  const g = new T.ExtrudeGeometry(q, {
-    depth: depth - r,
-    bevelThickness: r,
-    bevelSize: r,
-    bevelOffset: -r,
-    bevelSegments: 1,
-  })
-  return painted(g.translate(0, 0, z), paint)
+  return painted(new T.ExtrudeGeometry(q, { depth, bevelEnabled: false }).translate(0, 0, z), paint)
 }
 // Eight sides, the upright ones very short.
 const eight = (w: number, h: number, flat: number, y = 0): [number, number][] => [
@@ -414,7 +404,7 @@ function slabFace(
   up: [number, number],
   h = Math.abs(up[1] - up[0]),
 ) {
-  const g = new T.PlaneGeometry(w - 0.01, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
+  const g = new T.PlaneGeometry(w, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
   const uv = g.attributes.uv
   for (let q = 0; q < 4; q++)
     uv.setXY(
@@ -424,19 +414,6 @@ function slabFace(
       (up[0] + (up[1] - up[0]) * (0.004 + 0.992 * uv.getY(q))) / 4.64,
     )
   paintedForm(name, g.translate(0, 0, z), 0xb9b5ad, 'polished')
-  // A worn arris 5 mm across. The normal turns over it, so it catches a line of light.
-  const r = 0.005,
-    a = new T.PlaneGeometry(1, h),
-    at = a.attributes.position,
-    n = a.attributes.normal,
-    t = a.attributes.uv
-  for (let q = 0; q < 4; q++) {
-    const far = at.getX(q) > 0
-    at.setXYZ(q, w / 2 - (far ? 0 : r), y + h / 2 + at.getY(q), w / 2 - (far ? r : 0))
-    n.setXYZ(q, far ? 1 : 0, 0, far ? 0 : 1)
-    t.setXY(q, across[0] + (across[1] - across[0]) * (far ? 1 : 0.98), uv.getY(at.getY(q) > y + h / 2 ? 0 : 2))
-  }
-  paintedForm(name, a.rotateY((k * Math.PI) / 2).translate(0, 0, z), 0xb9b5ad, 'polished')
 }
 
 // Square posts of the eastern gallery: a slim shaft on a block a little wider,

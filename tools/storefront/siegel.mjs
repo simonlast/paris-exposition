@@ -420,9 +420,9 @@ const trunk = (() => {
     E(505, 775, -1.795, 0.158, 0.15, 0.125, 0.7),
     // Shoulder blades and the line across the shoulders.
     capsule(P(190, 415, -1.86), P(415, 398, -1.745), 0.052, 0.05),
-    capsule(P(326, 300, -1.805), P(322, 390, -1.8), 0.038, 0.07),
+    capsule(P(342, 345, -1.838), P(322, 394, -1.805), 0.036, 0.066),
     capsule(P(308, 345, -1.81), P(196, 398, -1.86), 0.03, 0.045),
-    capsule(P(352, 262, -1.788), P(326, 335, -1.8), 0.037, 0.048),
+    capsule(P(354, 326, -1.842), P(336, 360, -1.822), 0.036, 0.05),
     E(250, 462, -1.722, 0.05, 0.075, 0.026),
     E(372, 455, -1.692, 0.05, 0.075, 0.026),
   )
@@ -494,7 +494,7 @@ const cloth = (p) => {
 }
 {
   const at = P(420, 204, -1.79)
-  head(pose(at.x, at.y, at.z, 0.07, Math.PI / 2 - 0.44, 0.03).multiply(new Matrix4().makeScale(1.05, 1.05, 1.05)), { hair: 'hair', crop: -0.15, bob: false, slick: true, slender: 0.86, cell: 0.0038 }) // prettier-ignore
+  head(pose(at.x, at.y, at.z, 0.07, Math.PI / 2 - 0.44, 0.03).multiply(new Matrix4().makeScale(1.05, 1.05, 1.05)), { hair: 'hair', crop: -0.16, slick: true }) // prettier-ignore
 }
 
 // ---- Skirt ------------------------------------------------------------------------------------

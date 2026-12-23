@@ -160,7 +160,7 @@ export function hangPaintings(scene: T.Scene, plaster: T.MeshStandardMaterial) {
     const mesh = new T.Mesh(
       mergeGeometries(shapes),
       finish === 'polished'
-        ? mirrorStreet(new T.MeshStandardMaterial({ map, roughness: 0.2, envMapIntensity: 0.6 }), name.endsWith('east') ? 'red post' : 'grey post')
+        ? mirrorStreet(new T.MeshStandardMaterial({ map, roughness: 0.2, envMapIntensity: 0.6 }), false)
         : new T.MeshStandardMaterial({ map, roughness: finish }),
     )
     mesh.name = 'painted ' + name

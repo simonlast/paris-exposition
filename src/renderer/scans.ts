@@ -114,10 +114,8 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
     dull-=keep*.22*(h*2.-1.);
   }
   vec3 hand=floated(scans,uv,dx,dy,px);
-  // A ceiling was floated by hand as well, and light from the side shows it.
-  float floats=max(upright,.8*smoothstep(.75,.95,-out_.y));
-  bump+=(along*hand.x+across*hand.y)*much*floats;
-  tone+=hand.z*floats;
+  bump+=(along*hand.x+across*hand.y)*much*upright;
+  tone+=hand.z*upright;
   dull-=1.6*hand.z;
   paint*=1.+much*tone*vec3(.95,1.,1.06);
   if(upright>0.){

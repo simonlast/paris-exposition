@@ -18,7 +18,6 @@ import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
-import { loadFloor } from './renderer/floor'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
@@ -112,7 +111,6 @@ export async function world(
       loadReliefs(),
       loadSculpture(opening, lightStatues),
       loadCloth(),
-      loadFloor(),
     ])
   probe?.end()
   probe?.begin('setup')

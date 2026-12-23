@@ -3,7 +3,6 @@ import { waterLevel, skew, drift, railOffset } from '../bridgeSurvey.ts'
 import { halfSpan } from '../bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
-import { floorGLSL, floorUniforms } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
 // represents forward scattering by dust. Work in linear light.
@@ -187,11 +186,10 @@ export function airLight() {
             s.uniforms.skyAxis = { value: bounce[2] }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
-            Object.assign(s.uniforms, floorUniforms)
           }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
-            (traced ? '#define BOUNCE\n' + bounceUniforms + bounceLight + floorGLSL : '') +
+            (traced ? '#define BOUNCE\n' + bounceUniforms + bounceLight : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }
         s.vertexShader =

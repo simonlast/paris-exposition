@@ -134,7 +134,7 @@ for (const m of comparisonViews)
 const made = {
   // Drawn by the scene itself, or computed from its own geometry.
   computed:
-    /(-probe|-sky|court|dining-field|vitrail-(?:\w+-light|lining|ceiling|floor|plain|\w+-lean))\.(webp|png)$|^public\/(ground\/wear\.jpg|light\/\w+\.(webp|png))$/,
+    /(-probe|-sky|court|dining-field|vitrail-(?:\w+-light|lining|ceiling|floor|plain|\w+-lean))\.(webp|png)$|^public\/ground\/wear\.jpg$/,
   // Kept only so that older releases still open.
   retired: /^public\/bridge\/(salons|merchandise|frieze|setts-\w+|paving-\w+)\.jpg$/,
 }
