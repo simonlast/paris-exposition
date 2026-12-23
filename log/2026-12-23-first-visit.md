@@ -23,12 +23,17 @@
 
 ## Few pictures are unpacked at a time
 
-Since the full pictures take turns, all that lacked were fetched and unpacked at once and then
-waited. A picture of 2048 pixels takes 16 MB unpacked and a few hundred KB in its file. The
-Mac mini ran out of memory in the first minutes of the new renderer ("Array buffer allocation
-failed", "Failed to fetch"). That the waiting pictures were the cause is inferred: neither
-message named a file.
+In the first minutes of the new renderer the Mac mini ran out of memory for a while ("Array
+buffer allocation failed", "Failed to fetch"). The messages named no file, and it did not
+happen in a container, so the cause is not proven. What could pile up now has a limit, and what
+fails is asked for again and named.
 
+- Full pictures were all fetched and unpacked at once and then waited for their turn. One of
+  2048 pixels takes 16 MB unpacked and a few hundred KB in its file. From the gate they came to
+  327 MB at most, so this alone was not the cause.
+- The worker that reads shapes, asked for 512 steps at a time, holds about 700 MB with or
+  without a limit. The whole process came to 1.5 GB without it and 1.2 GB with it, once each.
+- The squares of the sun's map are about 2 MB each and come four at a time: too little.
 - **Worked:** a picture waits as its file and is unpacked when its turn is near: two at a time
   when visitors look, eight behind the poster (`few` in `src/arrive.ts`).
 - **Worked:** unpacking is tried again as fetching is, for pictures and for ready-made shapes.
