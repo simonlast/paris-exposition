@@ -57,7 +57,13 @@ const beyond = (last: Point) =>
 // Beside the transformer tower stood a young tree, no taller than a bush, and one of
 // middling height (CNAM-II-42). The plate leaves no room for a trunk inside the tower,
 // and plan IX none on the steps beside the house.
-const young: Record<number, { height?: number; width?: number }> = {
+const young: Record<number, { height?: number; width?: number; angle?: number }> = {
+  // The boughs over A48013. Height, width and turn of these four were searched so that
+  // their leaves cover the part of the plate that its leaves cover.
+  [-285.8]: { height: 12.5, width: 0.86, angle: 4.19 },
+  [-290.3]: { height: 11.6, width: 1.2, angle: 5.65 },
+  [-295]: { height: 11.6, width: 1.2, angle: 4.19 },
+  [-299.7]: { height: 11.6, width: 1.2, angle: 3.35 },
   // The nearest tree in A45444S reaches over the avenue, above the lamp.
   [-576.6]: { height: 19, width: 0.42 },
   // The branch over A45446S reaches into its upper right corner only, and the crowns
@@ -91,9 +97,9 @@ export const albertTrees = [
         lift: levels.strip,
         ...young[x],
       }
-    // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
-    // a few leaves at its left edge.
-    const slim = k === 1 && x > -306 && x < -289
+    // A slim crown before L'Art en Alsace. A45702S was taken from under this row and has
+    // only a few leaves at its left edge.
+    const slim = k === 1 && x > -306 && x < -300
     // A45446S looks out from under two crowns that leave the front of Indochina free.
     const aside = k === 1 && x > -640 && x < -622
     const width = slim ? 0.86 : aside ? 0.5 : 0.82 + 0.2 * ((i * 0.37) % 1)
