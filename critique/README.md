@@ -73,12 +73,13 @@ Then draw the site from above and update [the layout check](layout.md), and [wal
 
 Simon, 22 December 2026: "We should make sure that we're not just optimizing for the photos, but also we're walking around and make sure it's all coherent. That could be like an extra QA step."
 
-Run it on the live version straight after a release, so that it never holds one up. It takes about ten minutes to draw, in a checkout of the release.
+Run it on the live version straight after a release, so that it never holds one up. One container needs over an hour for it, so twelve hosted machines draw it in about 15 minutes. Not while the next release is being checked, which needs the same machines.
 
 ```
-node tools/walk.mjs jobs .test/walk release-10
-node tools/locate.mjs .test/walk        # to go faster, split the files over three folders and run three
+gh api -X POST repos/simonlast/paris-exposition/actions/workflows/walk.yml/dispatches -f ref=main -f 'inputs[release]=32'
 ```
+
+The pictures are the run's artifacts, `route-0` to `route-11`. To draw a few views here: `node tools/walk.mjs jobs .test/walk release-32 0/12`, then `node tools/locate.mjs .test/walk --once`.
 
 When a new building stands on a station, `node tools/walk.mjs mend` moves it and adds stations on newly opened ground.
 
