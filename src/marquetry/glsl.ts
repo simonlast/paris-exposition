@@ -164,30 +164,31 @@ const sizes: Record<string, [size: number, align: number]> = {
   vec4: [16, 16],
   ivec4: [16, 16],
   uvec4: [16, 16],
-  mat2: [32, 16],
   mat3: [48, 16],
   mat4: [64, 16],
 }
 type Struct = [type: string, name: string][]
 const up = (n: number, to: number) => Math.ceil(n / to) * to
-// Where every number lies, as std140 has it.
+// Where every number lies, as WGSL has it: a list of single numbers lies close, where WebGL's
+// own blocks give each of them the room of four.
 function layOut(list: Struct, structs: Map<string, Struct>) {
   const out: Loose[] = []
   const sizeOf = (type: string): [number, number] => {
     const struct = structs.get(type)
-    if (!struct) return sizes[type]
-    return [up(walk(struct, 0, ''), 16), 16]
+    if (!struct) {
+      if (!sizes[type]) throw Error('No place is known for numbers of the kind ' + type)
+      return sizes[type]
+    }
+    const align = Math.max(...struct.map(([type]) => sizeOf(type)[1]))
+    return [up(walk(struct, 0, ''), align), align]
   }
   function walk(list: Struct, at: number, prefix: string, keep?: Loose[]): number {
     for (const [type, full] of list) {
       const name = bare(full),
         array = full.includes('[')
-      let [size, align] = sizeOf(type)
+      const [one, align] = sizeOf(type)
       const count = many(full)
-      if (array) {
-        align = 16
-        size = up(size, 16)
-      }
+      const size = array ? up(one, align) : one
       at = up(at, align)
       const struct = structs.get(type)
       if (keep && struct)

@@ -47,13 +47,12 @@ import { skyDome } from './renderer/sky'
 import { exposed, parisLight } from './parisLight'
 import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
-import shadersURL from './shaders.json?url'
 import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
-import pieces, { shapes as lean, shade as shadeFiles } from 'virtual:library'
+import pieces, { shapes as lean, shade as shadeFiles, shaders } from 'virtual:library'
 import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
 import { readingApart } from './marquetry/reading'
@@ -71,12 +70,12 @@ import { byWebGPU, core, cutting } from './renderer/cutting'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
-// Draws with WebGPU. The file has the shaders that were translated when the site was built.
-// While the scene is worked on it is always behind, and then all are translated here.
+// Draws with WebGPU. The file has the shaders that were translated when the site was built
+// (tools/makeShade.mjs). Whatever it lacks is translated here.
 async function openCard(canvas: HTMLCanvasElement) {
   const [{ openWebGPU }, kept] = await Promise.all([
     import('./marquetry/webgpu.ts'),
-    import.meta.env.DEV ? undefined : fetch(shadersURL).then((r) => r.json()),
+    shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
   ])
   return openWebGPU(canvas, { show: !probe?.unseen, kept })
 }

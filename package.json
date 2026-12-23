@@ -27,7 +27,6 @@
     "check:leaks": "python3 tools/light/leaks.py --check",
     "check:assets": "node tools/checkAssets.mjs",
     "check:own": "node tools/checkAssets.mjs --own",
-    "shaders": "node tools/shaders.mjs",
     "check:webgpu": "node tests/marquetry/webgpu.mjs",
     "check:hard": "node tests/marquetry/hard.mjs",
     "check:quick": "npm run build && node tests/browser.mjs --quick",
