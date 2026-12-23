@@ -158,6 +158,9 @@ function unpack(bytes: Uint8Array, columns: number) {
 
 // A house of today on the quay, where the hall of the amusement park stood (A-144_0048).
 const newer = (x: number, z: number) => x > -312 && x < -292 && z > 105 && z < 117
+// The low house by the quai d'Orsay. Its shadow in the vertical photograph of 24 May 1925 makes
+// it about 4 m high, so it had one storey.
+const lowHouse = (x: number, z: number) => x > 137 && x < 166 && z > 88 && z < 130
 
 function readCity(data: ArrayBuffer): Survey {
   const [houses, blocks, grounds, rivers, treeCount, sideCount, cornerCount] = new Uint32Array(
@@ -219,6 +222,7 @@ function readCity(data: ArrayBuffer): Survey {
       corners: tops.subarray(nc, (nc += 3 * counts[2 * i])),
       faces: faces.subarray(nf, (nf += 3 * counts[2 * i + 1])),
     }
+  for (const plot of all.slice(0, houses)) if (lowHouse(plot.rings[0].x[0], plot.rings[0].z[0])) plot.eaves = 4
   return {
     plots: all.slice(0, houses + blocks).filter(({ rings: [{ x, z }] }) => !newer(x[0], z[0])),
     ground: all.slice(houses + blocks, houses + blocks + grounds).map((p) => p.rings),
