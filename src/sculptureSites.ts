@@ -284,12 +284,12 @@ export const stuffs = {
     metalness: 0.6,
     weather: 0.6,
   },
-  // Stone washed with gold (A47122S, A47125S). The relief is .7 as bright as the stone
-  // round it and only a little yellower; its hollows still show more than a third of that.
+  // Stone washed with gold (A47122S, A47125S). In A47125S the relief is .85 as bright as
+  // the stone round it and its ground .78, its blue .78 of its red against .92 in the stone.
   courtGilt: {
-    colour: 0xdcc793,
-    bloom: 0xe2d6b0,
-    hollow: 0xa08450,
+    colour: 0xb9ae90,
+    bloom: 0xc6bfa6,
+    hollow: 0x94876a,
     roughness: 0.6,
     metalness: 0.18,
     weather: 0.75,

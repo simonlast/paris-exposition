@@ -7,7 +7,7 @@
 import * as T from 'three'
 import { backedPane, beam, both, box, group, relief, sized } from '../kit.ts'
 import { grow } from '../bedding.ts'
-import { dice, fuse, hewn, hedge, painted, sheet, slab } from '../southKit.ts'
+import { dice, fuse, hewn, hedge, painted, sheet, slab, softSlab } from '../southKit.ts'
 import {
   axis,
   curve,
@@ -159,10 +159,10 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
           continue
         }
         if (!o.door && !o.white && !o.flush)
-          parts.push(slab(o.x, o.y - 0.1, 0.03, o.w + 0.24, 0.1, 0.22, pale))
+          parts.push(softSlab(o.x, o.y - 0.1, 0.03, o.w + 0.24, 0.1, 0.22, pale))
         for (const i of both)
           parts.push(
-            slab(
+            softSlab(
               o.x + i * (o.w / 2 - 0.035),
               o.y,
               -0.16,
@@ -176,22 +176,22 @@ function wall(key: string, w: number, y0: number, y1: number, holes: Hole[], pie
           parts.push(slab(o.x, o.y + o.h - 0.07, -0.16, o.w, 0.07, 0.08, frame))
         const n = o.bars ?? 1
         for (let i = 1; i < n; i++)
-          parts.push(slab(o.x + (i / n - 0.5) * o.w, o.y, -0.17, 0.045, o.h, 0.06, frame))
+          parts.push(softSlab(o.x + (i / n - 0.5) * o.w, o.y, -0.17, 0.045, o.h, 0.06, frame))
         const m = o.rails ?? 1
         for (let i = 1; i < m; i++)
-          parts.push(slab(o.x, o.y + (i / m) * o.h, -0.17, o.w, 0.045, 0.06, frame))
+          parts.push(softSlab(o.x, o.y + (i / m) * o.h, -0.17, o.w, 0.045, 0.06, frame))
         if (o.cage) parts.push(...cage(o))
         if (o.door) parts.push(slab(o.x, o.y, -0.19, o.w, 0.95, 0.07, 0x5a4632))
         if (o.hood)
           parts.push(
-            slab(o.x, o.y + o.h + 0.1, 0.32, o.w + 0.5, 0.12, 0.66, pale),
-            slab(o.x, o.y + o.h + 0.02, 0.24, o.w + 0.3, 0.08, 0.46, cream),
+            softSlab(o.x, o.y + o.h + 0.1, 0.32, o.w + 0.5, 0.12, 0.66, pale),
+            softSlab(o.x, o.y + o.h + 0.02, 0.24, o.w + 0.3, 0.08, 0.46, cream),
           )
       }
       // Flat strips divide a long blank face, under the cornice.
       for (let i = 0; i <= piers; i++)
         if (piers)
-          parts.push(slab((i / piers - 0.5) * (w - 0.7), y0, 0.05, 0.7, y1 - y0 - 0.3, 0.12, cream))
+          parts.push(softSlab((i / piers - 0.5) * (w - 0.7), y0, 0.05, 0.7, y1 - y0 - 0.3, 0.12, cream))
       return fuse(...parts)
     },
     0,
@@ -713,9 +713,9 @@ function ranges() {
       () => {
         const n = Math.round(run / 0.34)
         return fuse(
-          slab(0, 0.12, 0.05, run, 0.05, 0.1, pale),
+          softSlab(0, 0.12, 0.05, run, 0.05, 0.1, pale),
           ...Array.from({ length: n }, (_, i) =>
-            slab((i + 0.5 - n / 2) * 0.34, 0, 0.055, 0.17, 0.12, 0.11, pale),
+            softSlab((i + 0.5 - n / 2) * 0.34, 0, 0.055, 0.17, 0.12, 0.11, pale),
           ),
         )
       },
@@ -812,10 +812,10 @@ function bent(r: number, way: 1 | -1, stretch: number, brown: boolean) {
 // beside the road, so each has a low stone under it. No photograph shows one.
 const footing = () =>
   fuse(
-    slab(0, -0.05, 0, 0.72, 0.13, 0.72, (x, _y, z) =>
+    softSlab(0, -0.05, 0, 0.72, 0.13, 0.72, (x, _y, z) =>
       Math.max(Math.abs(x), Math.abs(z)) > 0.35 ? 0xa89f8f : plinth,
     ),
-    slab(0, 0.08, 0, 0.64, 0.035, 0.64, 0xcfc7b8),
+    softSlab(0, 0.08, 0, 0.64, 0.035, 0.64, 0xcfc7b8),
   )
 function walk(side: number) {
   const { x, z, inner, outer, run, end, rise } = curve,

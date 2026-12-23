@@ -15,6 +15,7 @@ import {
   painted,
   sheet,
   slab,
+  softSlab,
   turned,
   vase,
   type Paint,
@@ -185,7 +186,7 @@ function shell() {
           ),
         )
     }
-    parts.push(place(slab(0, kerb + rise + 0.01, 0, 0.16, 0.05, d + 0.14, coping)))
+    parts.push(place(softSlab(0, kerb + rise + 0.01, 0, 0.16, 0.05, d + 0.14, coping)))
   }
   lantern(0, -20.5, 2.1, 7.7, 0.42, 0.5, true)
   lantern(-5.2, -11.7, 2.3, 4.6, 0.5, 0.42, false)
@@ -204,9 +205,9 @@ function door() {
   parts.push(
     slab(B - 0.15, head, 0, 0.3, H - head, 2 * half, white),
     slab(B - 0.3, H - 0.4, 0, 0.6, top - H + 0.4, 2 * screen, white),
-    slab(B - 0.3, top, 0, 0.64, 0.035, 2 * screen + 0.04, coping),
+    softSlab(B - 0.3, top, 0, 0.64, 0.035, 2 * screen + 0.04, coping),
     slab(B - deep / 2 - 0.1, head, 0, deep + 0.2, 0.1, 2 * half, shade),
-    slab(B - 0.02, H - 0.02, 0, 0.08, 0.045, 2 * half, coping),
+    softSlab(B - 0.02, H - 0.02, 0, 0.08, 0.045, 2 * half, coping),
   )
   for (const s of both) {
     // Quarter of an ellipse between the front and the jambs.
@@ -232,7 +233,9 @@ function door() {
     [1.45, 0.15],
     [1, 0.3],
   ])
-    parts.push(slab(B + (out - deep) / 2, y, 0, out + deep, 0.15, 2 * half + 0.5 * (1 - y), 0xdbd8d2))
+    parts.push(
+      softSlab(B + (out - deep) / 2, y, 0, out + deep, 0.15, 2 * half + 0.5 * (1 - y), 0xdbd8d2),
+    )
   const iron = 0x2c2520,
     lit = 0x64533f
   parts.push(slab(B - deep - 0.12, 0.4, 0, 0.06, head - 0.4, 2 * jamb + 0.4, iron))
@@ -600,12 +603,20 @@ function urn(i: number) {
     )
   const parts: T.BufferGeometry[] = []
   if (shape === 'square') {
-    parts.push(slab(0, 0, 0, 0.5, from, 0.5, pale))
+    parts.push(softSlab(0, 0, 0, 0.5, from, 0.5, pale))
     for (let k = 0; k < 5; k++)
       parts.push(
-        slab(0, from + k * 0.085, 0, 0.56 + 0.055 * k, 0.09, 0.56 + 0.055 * k, k % 2 ? pale : 0xdcd8d0),
+        softSlab(
+          0,
+          from + k * 0.085,
+          0,
+          0.56 + 0.055 * k,
+          0.09,
+          0.56 + 0.055 * k,
+          k % 2 ? pale : 0xdcd8d0,
+        ),
       )
-    parts.push(slab(0, tall - 0.1, 0, 2 * lip, 0.1, 2 * lip, 0xedeae4))
+    parts.push(softSlab(0, tall - 0.1, 0, 2 * lip, 0.1, 2 * lip, 0xedeae4))
     for (let k = 0; k < 7; k++)
       for (const s of both)
         parts.push(
@@ -712,8 +723,8 @@ const bowl = () =>
 // The wide dish on four square legs that leads the west row in A45488.
 function dish() {
   const parts = [
-    slab(0, 0, 0, 0.42, 0.04, 0.42, 0xd8d5ce),
-    slab(0, 0.75, 0, 0.42, 0.06, 0.42, 0xd8d5ce),
+    softSlab(0, 0, 0, 0.42, 0.04, 0.42, 0xd8d5ce),
+    softSlab(0, 0.75, 0, 0.42, 0.06, 0.42, 0xd8d5ce),
     vase(
       [
         [0, 0.8],
@@ -730,7 +741,7 @@ function dish() {
     ),
   ]
   for (const i of both)
-    for (const j of both) parts.push(slab(i * 0.15, 0.04, j * 0.15, 0.11, 0.72, 0.11, 0xdfdcd6))
+    for (const j of both) parts.push(softSlab(i * 0.15, 0.04, j * 0.15, 0.11, 0.72, 0.11, 0xdfdcd6))
   return fuse(...parts)
 }
 // Round jars, thrown in rings.

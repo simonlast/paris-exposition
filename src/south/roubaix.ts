@@ -7,7 +7,7 @@ import { both, box, group, relief } from '../kit.ts'
 import { shaggy } from '../gardens.ts'
 import { martelTrees } from './martelTrees.ts'
 import { privets } from './privets.ts'
-import { fuse, painted, sheet, slab } from '../southKit.ts'
+import { fuse, painted, sheet, slab, softSlab } from '../southKit.ts'
 import { roubaixName } from '../signs/provinces.ts'
 import { solid } from '../signs/solid.ts'
 import { words } from './gardenPavilions.ts'
@@ -96,7 +96,7 @@ function carving() {
     for (const s of both)
       parts.push(
         corbel(-s).translate(s * 0.94, y, bed + 0.002),
-        slab(s * 0.94, y, 0, 0.47, 0.215, 2 * bed, stone),
+        softSlab(s * 0.94, y, 0, 0.47, 0.215, 2 * bed, stone),
       )
   return fuse(...parts)
 }
@@ -143,16 +143,16 @@ function dressings(f: Front) {
   // The wall head is flashed only where the gable leaves it.
   const run = h - edge(5)
   for (const s of both)
-    parts.push(slab(s * (edge(5) + run / 2), R.wall, -0.1, run + 0.03, 0.05, 0.42, lead))
+    parts.push(softSlab(s * (edge(5) + run / 2), R.wall, -0.1, run + 0.03, 0.05, 0.42, lead))
   // Uprights with a splayed foot.
   for (const u of uprights(f))
     for (const s of both)
       parts.push(
         slab(s * u, 0, 0, 0.47, b0, 0.14, stone),
-        slab(s * u, 0, 0.02, 0.5, 0.12, 0.16, 0xd5d2cc),
+        softSlab(s * u, 0, 0.02, 0.5, 0.12, 0.16, 0xd5d2cc),
       )
   for (const x of windows(f)) {
-    parts.push(slab(x, sill - 0.06, 0.02, light, 0.06, 0.24, stone))
+    parts.push(softSlab(x, sill - 0.06, 0.02, light, 0.06, 0.24, stone))
   }
   // Frame of the medallion.
   for (const s of both) parts.push(slab(s * 0.63, 4.66, 0, 0.08, 1.43, 0.11, stone))
@@ -178,7 +178,7 @@ function boards(parts: T.BufferGeometry[], half: number, clear: number) {
       const w = clear ? half - inner : 2 * half
       const x = clear ? s * (inner + w / 2) : 0
       parts.push(
-        slab(x, b0 + i * tall + 0.022, 0, w + 0.03, tall - 0.022, 2 * out, stone),
+        softSlab(x, b0 + i * tall + 0.022, 0, w + 0.03, tall - 0.022, 2 * out, stone),
         slab(x, b0 + i * tall, 0, w, 0.03, 2 * out - 0.05, 0x8b8478),
       )
     }
@@ -207,7 +207,7 @@ function slantStone() {
   const parts: T.BufferGeometry[] = []
   boards(parts, slant / 2, 0)
   corners(parts, slant / 2)
-  parts.push(slab(0, R.wall, -0.1, slant + 0.06, 0.05, 0.42, lead))
+  parts.push(softSlab(0, R.wall, -0.1, slant + 0.06, 0.05, 0.42, lead))
   return fuse(...parts)
 }
 
@@ -230,7 +230,7 @@ function lanternEave(half: number) {
   const parts: T.BufferGeometry[] = []
   for (let i = 0; i < 5; i++) {
     const y = 8.03 + i * 0.1
-    parts.push(slab(0, y + 0.018, 0, 2 * half + 0.05 + 0.03 * i, 0.082, 0.1 + 0.036 * i, 0xa89878))
+    parts.push(softSlab(0, y + 0.018, 0, 2 * half + 0.05 + 0.03 * i, 0.082, 0.1 + 0.036 * i, 0xa89878))
     parts.push(slab(0, y, 0, 2 * half + 0.03 * i, 0.02, 0.06 + 0.036 * i, 0x3a2d24))
   }
   parts.push(slab(0, 8.53, 0, 2 * half + 0.2, 0.05, 0.34, 0x3f3a35))
@@ -450,7 +450,10 @@ function shrubs() {
     [R.z + 3.2, 2.6],
     [R.z - 3.1, 3.2],
   ]) {
-    shaggy([R.x + 8.4, R.x + 10.3, z - long / 2 - 0.7, z + long / 2 + 0.7], 0.06, { east: true, south: true })
+    shaggy([R.x + 8.4, R.x + 10.3, z - long / 2 - 0.7, z + long / 2 + 0.7], 0.06, {
+      east: true,
+      south: true,
+    })
     privets(R.x + 8.85, z - long / 2, z + long / 2, 1.4)
   }
   for (const [i, w] of [0.95, 0.8, 0.7].entries())
