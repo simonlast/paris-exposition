@@ -141,9 +141,9 @@ async function petitWalls(server) {
   // The garden court, whose walls close the roof around it.
   const inner = await load('court')
   const courts = [inner.courtRing, inner.courtFront, inner.courtGarden]
-  inner.petitCourt.forEach((spot, i) => {
-    turned.copy(inner.petitCourtFrame(spot))
-    stand(courts[i]())
+  courts.forEach((court, i) => {
+    turned.copy(inner.petitCourtFrame(inner.petitCourt[i]))
+    stand(court())
   })
   place('Petit Palais front', site.x, site.z, -site.bearing)
   for (const { name, x, z, turn } of petitRound) place(name, x, z, turn)
