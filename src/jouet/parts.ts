@@ -4,7 +4,9 @@ import type { Form, XYZ } from '../cours/form.ts'
 export const both = [-1, 1] as const
 export const paint = {
   blue: 0xb9c7d5,
-  deep: 0x9aa7b9,
+  deep: 0x93a8c0,
+  // Undersides of the gables, the strongest blue of the village (A47188S, A47198S).
+  soffit: 0x93b0cf,
   navy: 0x4b566a,
   white: 0xe9e4d6,
   cream: 0xe0d8bc,

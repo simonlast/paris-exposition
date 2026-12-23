@@ -223,6 +223,7 @@ export class Mass {
         [r * 0.86, y + h - r * 1.5],
         [r * 1.35, y + h - r * 0.6],
         [r * 1.4, y + h],
+        [0, y + h],
       ],
       sides,
       color,

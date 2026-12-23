@@ -49,7 +49,7 @@ export const pane = arc(danes.glass.mid, danes.glass.end, danes.glass.half)
 // Height underfoot, or nothing away from the plot.
 export function copenhagenHeight(x: number, z: number) {
   const { floor, rise, half, back, tread, top, stair, platform, wall } = danes
-  if (x < -53.4 || x > -38 || z < 148 || z > 197) return
+  if (x < -53.4 || x > -38 || z < 148.5 || z > 197) return
   for (const m of danes.zs) {
     const v = Math.abs(z - m)
     if (v > half) continue
@@ -162,7 +162,9 @@ export const beds: Bed[] = [
   },
 ]
 export const outline = ({ edge, kerb, lawn }: Bed): Line =>
-  kerb[0][0] === edge[edge.length - 1][0] ? [...edge, ...kerb.slice(1), ...lawn] : [...kerb.slice(0, -1), ...edge, ...lawn]
+  kerb[0][0] === edge[edge.length - 1][0]
+    ? [...edge, ...kerb.slice(1), ...lawn]
+    : [...kerb.slice(0, -1), ...edge, ...lawn]
 function inBed(x: number, z: number, pad: number) {
   return beds.some((bed) => {
     let odd = false,

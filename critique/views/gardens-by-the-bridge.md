@@ -302,7 +302,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 6. The shaft is plastic-clean and its rosettes swirl like pinwheels
 7. A gold figure at the far left, a blue-green statue at the right and an orange bed are not in the photograph
 
-**Next:** Both tubs spill low over their zigzag band, and their flowers stand closer together. In the photograph the band is clear and more leaves show between the heads.
+**Next:** Both tubs still spill over parts of their zigzag band. In the photograph most of it is clear.
 
 ## A47095
 
@@ -620,7 +620,7 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · be
 | Court behind | fail | fail | The building with the arch is missing |
 | Paving | fail | fail | A kerb and a road where the photograph has slabs |
 
-**Next:** The trees by the avenue are greener and fuller than in the photograph.
+**Next:** The open screen on the roof sits about half a metre lower and further left in the photograph.
 
 ## A45499S
 
@@ -881,7 +881,7 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 5. The bronze is a little soft and blotchy, with a simplified face and hands
 6. Striped wall panels like stretched texture on the shop front, and a kite-shaped ornament in the window
 
-**Next:** The bushes are greener than in the photograph, and a little more open.
+**Next:** The steps of the roof stand 15 to 40 cm higher in the photograph.
 
 ## A47099
 

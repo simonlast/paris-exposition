@@ -2,11 +2,14 @@ import type { P } from './alsace.ts'
 import { inLine } from './postesPlan.ts'
 
 // Walls of the telephone exchange of the exhibition, plot 82, G 112 on plate VII, in a frame with x
-// to the east and z to the south. The plan is the same on both sides of its middle line. No
-// photograph is known, so every height is inferred. See research/atlas/central.md.
+// to the east and z to the south. The plan is the same on both sides of its middle line. The air
+// photograph of 9 October 1925 shows the roofs: a low hip over the switch room, its eaves near 4 m and
+// 0.6 m out, and a flat roof about 1.2 m lower to the east. See research/atlas/central.md.
 export const floor = 0.3
-export const hallTop = 4.5
-export const roomTop = 3.5
+export const hallTop = 4.2
+export const roomTop = 3.05
+// Ridge of the hip, from north to south.
+export const ridge = { x: -1.8, half: 3.2, y: 5.15 }
 export const east = { x: 5.15, wall: 2.07, end: 6.05, cut: 0.72 }
 export const doorway = { from: -0.75, to: 0.82, head: 2.75 }
 export const step = { x: 5.86, from: -0.8, to: 0.87 }

@@ -263,4 +263,3 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A47915S: near-copy of A47916S
 - A47211S: near-copy of A45693S, in autumn; its sun shows the colours of the canvas best
 - A45625S: near-copy of A45626S, taken from the same spot
-- A45674S: near-copy of A45673S, taken half a metre to one side

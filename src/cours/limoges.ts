@@ -5,6 +5,7 @@ import { paintedForm, painting } from '../paintings.ts'
 import { group } from '../kit.ts'
 import { chair } from '../life/index.ts'
 import { limoges } from './limogesPlan.ts'
+import { kioskTiles, tiledKiosk } from './tiledKiosk.ts'
 import { drawing, frame, railScale, railWide, reeds } from './limogesRail.ts'
 import { Form, type XYZ } from './form.ts'
 import { streetLamp } from '../gates/fence.ts'
@@ -788,6 +789,7 @@ export function limogesPavilion(f = new Form(74)) {
   fountain(f)
   borders(f)
   lamp(f)
+  tiledKiosk(f)
   return f
 }
 
@@ -817,6 +819,7 @@ export function limogesGarden() {
       ),
     )
   fountainFaces()
+  kioskTiles()
   for (const s of sides) {
     grassPlot(
       'limoges-lawn-' + s,
@@ -877,7 +880,7 @@ export function limogesGarden() {
     const profile: P[] = []
     for (let i = 0; i <= 9; i++) {
       const a = (i / 9) * Math.PI
-      profile.push([0.34 * Math.sin(a) ** 0.8, 1.5 - 0.29 * Math.cos(a)])
+      profile.push([0.2 * Math.sin(a) ** 0.8, 1.49 - 0.2 * Math.cos(a)])
     }
     shorn(u, 0.04, v, profile, 0.05, 'baySprig')
   }

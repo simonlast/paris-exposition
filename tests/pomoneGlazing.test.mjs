@@ -75,8 +75,9 @@ test('Cut glass has real depth, varied normals, bounded coverage and no collapse
   assert.equal(inscriptions[0].count, 1)
   // The signs on the walls and doors share one more draw.
   assert.equal(hall.children.filter((m) => m.geometry.name === 'Pomone signs').length, 1)
-  // The roof with its opening for the lantern is one more, the gilded skins another.
-  assert.ok(hall.children.length - inscriptions.length <= 11)
+  // The roof with its opening for the lantern is one more, the gilded skins another,
+  // the clear glass before the salons' curtains a third.
+  assert.ok(hall.children.length - inscriptions.length <= 12)
   let triangles = 0
   for (const mesh of hall.children) {
     assert.ok(mesh.isInstancedMesh && mesh.receiveShadow && mesh.userData.customFinish)

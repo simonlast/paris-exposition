@@ -45,7 +45,7 @@ import { moserHit, origin as moser, rise as moserRise, trunks as moserTrunks } f
 import { origin as rouxSpitz, rouxSpitzHit } from './rouxSpitzPlan.ts'
 import { suisseHit } from './suissePlan.ts'
 import { origin as line, overLine } from './quayLinePlan.ts'
-import { origin as ville, trees as villeTrees, villeHit } from './villePlan.ts'
+import { origin as ville, avenue as villeAvenue, trees as villeTrees, villeHit } from './villePlan.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
@@ -739,6 +739,7 @@ export const outerTrees: {
   lift?: number
   forked?: boolean
   seen?: boolean
+  within?: boolean
 }[] = [
   ...[
     { x: 2.87, z: -4.2, height: 13.4, angle: 0.7, width: 1.55, lift: 9.1 },
@@ -816,6 +817,7 @@ export const outerTrees: {
     const a = (bearing * Math.PI) / 180
     return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), height, angle, width }
   }),
+  ...villeAvenue,
   // In the garden of Moser, by A45406S.
   ...moserTrunks.map(([u, v, height, angle, width, lean], i) => ({
     x: moser.x + u,
@@ -919,9 +921,9 @@ export const outerTrees: {
       [-15.6, 3.6, 12.6, 5.1, 0.74],
       [-17.5, 9.1, 13.4, 2.3, 0.85],
       [-18.2, -14.8, 13, 0.6, 0.85],
-      [13.4, -16.6, 12.6, 3.7, 0.8],
-    ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => {
+      [13.4, -16.6, 16.41, 0, 1, undefined, 3],
+    ] as [number, number, number, number, number, number?, 3?][]
+  ).map(([u, v, height, angle, width, lift, traced]) => {
     const { x, z, bearing } = outer.Espagne
     const a = (bearing * Math.PI) / 180
     return {
@@ -931,6 +933,7 @@ export const outerTrees: {
       angle,
       width,
       ...(lift && { lift }),
+      ...(traced && { traced, exact: true }),
     }
   }),
   // Round the architects' club: the forked chestnut on the terrace, grown to its own form and

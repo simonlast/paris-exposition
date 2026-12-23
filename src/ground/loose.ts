@@ -68,8 +68,8 @@ const stonePlace = `
       float tone=.28+.3*fract(seat.w*57.);
       looseColour=tone*mix(vec3(1.,.93,.81),vec3(.93,.96,1.),fract(seat.w*91.)*.6);`
 // The paths along the two long galleries were loose gravel, coarse and close (A45557S,
-// A45594S). Its stones lie thinner where feet have worn it and stop short of the kerb.
-export const gravelPaths = { from: 300, to: 490, east: [29, 38.62], west: [-41.1, -29] } as const
+// A45594S). Its stones lie thinner where feet have worn it, and gather against the kerb.
+export const gravelPaths = { from: 300, to: 490, east: [29, 38.68], west: [-41.17, -29] } as const
 const onGravel = (x: number, z: number, wide = 8) =>
   z > gravelPaths.from - wide &&
   z < gravelPaths.to + wide &&
@@ -80,7 +80,9 @@ const gravelPlace = `
       float lies_=textureLod(wearMap,mat2(.8,.6,-.6,.8)*at*.287+.13,0.).b;
       float grade=fract(seat.w*31.);
       float metres=mix(.003,.0095,grade*grade*grade);
-      if(path_&&pick<.3+1.1*smoothstep(.25,.7,lies_)) size=metres*vec3(1.,.4+.3*fract(seat.w*23.),.6+.6*fract(seat.w*17.));
+      // Feet and brooms push some of it up against the kerb, more here and less there.
+      float kerb_=1.-smoothstep(.03,.3,min(abs(at.x-${gravelPaths.east[1].toFixed(2)}),abs(at.x-(${gravelPaths.west[0].toFixed(2)}))));
+      if(path_&&pick<.3+1.1*smoothstep(.25,.7,lies_)+.8*kerb_*smoothstep(.3,.6,textureLod(wearMap,at.yy*vec2(.21,.13),0.).b)) size=metres*vec3(1.,.4+.3*fract(seat.w*23.),.6+.6*fract(seat.w*17.));
       float tone=.34+.3*fract(seat.w*57.);
       // The underside sits in its own shade.
       looseColour=tone*mix(vec3(1.,.955,.88),vec3(.95,.98,1.),fract(seat.w*91.)*.7)*mix(.8,1.06,smoothstep(-.7,.3,position.y));`
