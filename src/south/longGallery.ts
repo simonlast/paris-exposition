@@ -575,14 +575,15 @@ function fountain() {
 // What each bay and post of the east wall carries. Doors and windows alternate:
 // A45557S shows a window in bay 6 and a door in bay 7, A45595S doors in bays 13,
 // 15 and 17 with windows between. The two mosaics take turns in the windows.
-const picture = (i: number) => (i % 2 ? 'door' : i % 4 ? 'flowers' : 'women')
+// A46158S shows a third picture, fans of fine lines, in the bay before the first court.
+const picture = (i: number) => (i === 2 ? 'fans' : i % 2 ? 'door' : i % 4 ? 'flowers' : 'women')
 // Posts 8, 12 and 14 stand by onyx and post 13 by black and white stone. The
 // other piers follow the mosaics beside them. Figures are seen at 12 and 14 in
 // June. A47113 shows the girl of post 14 in September between two mosaics, so she
 // had been moved: where to is not known.
 const figures: readonly number[] = galleryStatues.posts
 const pier = (i: number) =>
-  i % 3 === 2 || i === 15 || figures.includes(i) ? 'onyx' : i % 3 === 1 ? 'breche' : 'drapery'
+  i < 3 ? 'plain' : i % 3 === 2 || i === 15 || figures.includes(i) ? 'onyx' : i % 3 === 1 ? 'breche' : 'drapery'
 
 // The wall of one bay.
 function front(side: Side, i: number) {

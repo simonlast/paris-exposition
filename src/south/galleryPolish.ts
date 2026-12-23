@@ -80,6 +80,9 @@ const body = /* glsl */ `
     float facing = clamp(dot(n, toEye), 0., 1.);
     // As much as wax gives back. Twice that much hid the specks of the pillars.
     float shine = .045 + .955 * pow(1. - facing, 5.);
+    // The foot of the wall carries the pale court as a soft lustre, in A46158S
+    // plainly more than its bare Fresnel share: light that the slabs throw on it too.
+    shine += .085 * plinth;
     // A round arris turns away within a pixel and would draw a white thread.
     float bent = smoothstep(.12, .5, length(fwidth(n)));
     shine = mix(shine, .1, bent);
@@ -93,7 +96,9 @@ const body = /* glsl */ `
 }`
 
 // The scan of real stone, set when the pictures are in (streetMaterials.ts).
-export const polishScans: { value: T.Texture } = { value: new T.DataTexture(new Uint8Array([128, 128, 128, 128]), 1, 1) }
+export const polishScans: { value: T.Texture } = {
+  value: new T.DataTexture(new Uint8Array([128, 128, 128, 128]), 1, 1),
+}
 polishScans.value.needsUpdate = true
 
 // What a photograph of a marble cannot give. It holds 3 mm to a pixel, taken
@@ -110,6 +115,7 @@ const stone = /* glsl */ `
   float polishNear = 1. - smoothstep(.003, .012, polishPx);
   vec4 grain = vec4(.5);
   if (polishNear > 0.) grain = scanStone(stoneScans, polishUv * 1.7, polishDx * 1.7, polishDy * 1.7);
+  float plinth = 0.;
   float fleck = (grain.r * 2. - 1.) * polishNear;
   float smear = textureGrad(stoneScans, polishUv * vec2(.31, .17) + .4, polishDx * .31, polishDy * .17).a * 2. - 1.;
   float dust = (1. - smoothstep(.0, .22 + .16 * smear, polishAt.y - .1)) * .6;
@@ -134,22 +140,34 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
               ? // A breccia: dark red ground, pale broken pieces with crisp edges
                 // (A46158S, A45594S), much darker in the shade of A45557S.
                 `float piece = max(smoothstep(.24, .50, grey + .16 * fleck), .8 * polishNear * smoothstep(.70, .95, grain.r));
-          c = mix(vec3(.018, .007, .006), vec3(.115, .055, .043), smoothstep(.12, .32, grey + .08 * fleck));
+          c = mix(vec3(.030, .013, .010), vec3(.140, .072, .057), smoothstep(.12, .32, grey + .08 * fleck));
           c = mix(c, vec3(.44, .35, .295), piece) * (1. + .22 * fleck);`
               : kind === 'wall'
                 ? // The eastern marbles get back the depth of a waxed slab. The plinth
                   // is a quiet grey red beside the wall (A46158S), not orange.
                   `if (polishAt.x > 0.) {
             c = max(vec3(.004), c * vec3(1.03, 1., .97) * smoothstep(-.2, .45, grey));
-            // The panel named rouge in galleryAtlas.json.
-            float low = step(vMapUv.x, .4436) * step(.2705, vMapUv.y) * step(vMapUv.y, .3297);
-            vec3 base = mix(vec3(.052, .030, .024), vec3(.125, .088, .073), smoothstep(.07, .22, grey + .08 * fleck));
-            c = mix(c, mix(base, vec3(.235, .180, .152), smoothstep(.24, .44, grey + .14 * fleck)), low);
+            // The plinth and the frieze are the stone of the posts (A46158S): the panel
+            // named rose in galleryAtlas.json. Its specks are thresholds, crisp from close by.
+            float low = plinth = step(.8755, vMapUv.x) * step(vMapUv.x, .9252) * step(.33464, vMapUv.y) * step(vMapUv.y, .6472);
+            // Laid from the scan of a red marble by its place, so no slab repeats another.
+            vec3 patch_ = textureGrad(stoneScans, polishUv * .62, polishDx * .62, polishDy * .62).rgb;
+            float piece = smoothstep(.49, .62, patch_.r + .22 * (patch_.g - .5) + .10 * fleck);
+            vec3 base = mix(vec3(.034, .017, .014), vec3(.135, .080, .066), smoothstep(.25, .75, patch_.b + .35 * smear + .15 * fleck));
+            c = mix(c, mix(base, vec3(.28, .222, .190), piece), low);
+            // The pale breccia is quiet in A46158S: the lift from the plate had its veins too strong.
+            float quiet = step(.48828, vMapUv.x) * step(vMapUv.x, .58594) * step(.33464, vMapUv.y) * step(vMapUv.y, .64714);
+            c = mix(c, c * .4 + vec3(.245, .208, .165), quiet);
+            // The mottled panels round the last window: grey brown patches on a pale ground.
+            float spots = step(vMapUv.x, .4436) * step(.2705, vMapUv.y) * step(vMapUv.y, .3297);
+            c = mix(c, mix(vec3(.150, .112, .080), vec3(.36, .31, .24), smoothstep(.16, .40, grey + .12 * fleck)), spots);
           }
           c *= 1. + .20 * fleck;`
                 : 'c *= 1. + .20 * fleck;'
           }
           c *= 1. + .10 * smear;
+          // The foot of the wall is wiped with the floor and keeps its polish (A46158S).
+          dust *= 1. - .75 * plinth;
           diffuseColor.rgb = mix(c, vec3(.27, .24, .20), .30 * dust);`,
         )
         .replace(
