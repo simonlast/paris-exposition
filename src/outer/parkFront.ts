@@ -274,7 +274,8 @@ export function parkGate() {
   // Reveals of the opening, and the timber that carries the wall towards the station.
   for (const x of [opening.l, opening.r]) f.box(x, x < -60 ? gate.foot : ground, -0.24, 0.2, opening.y - (x < -60 ? gate.foot : ground), 0.5)
   f.box((opening.l + opening.r) / 2, opening.y - 0.05, -0.24, opening.r - opening.l + 0.2, 0.2, 0.5)
-  for (let x: number = opening.l; x >= start; x -= pitch / 2) {
+  // The bracket at the end hangs free over the wall of the street.
+  for (let x: number = opening.l; x >= start + 4; x -= pitch / 2) {
     f.use('wood', board, f.vary(0.08))
     f.box(x, ground, -0.22, 0.24, gate.foot - ground + 0.3, 0.24, 0.01)
     f.bar([x, 1.2, -0.3], [x, ground, -1.6], 0.12)

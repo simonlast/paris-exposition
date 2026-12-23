@@ -9,7 +9,8 @@ Plot 94, R38 on plan VI of the official report: a long white pavilion with a por
 - **Place and walls.** Plan VI in the frame of [positions](positions.md). The middle of the portal is at x 208.9, z -214.55 and the building is turned 22.1 degrees. Our old plain hall stood 47 m further east, on the garden.
 - **Portal, vases, fountain.** A47657S and A47658S, solved on the portal, the two vases, four trees and the fountain. The ministry's 00159085 shows the portal with the right wing, 00159086 the west end, 00159518 the door (link only).
 - **East end, cages, wall, portico.** A45409S and A45410S, solved on the corners of the end wall and two cages. The four openings, the grilles, the gilt tiles and the marble band are all in even shade there.
-- **Marble.** The pictures are the stone itself, from the plates (`tools/ville.py`).
+- **Marble.** The pictures are the stone itself, from the plates (`tools/ville.py`). Over the door it gives back 0.97, 0.93 and 0.82 (red, green, blue) of the light of the white wall beside it.
+- **Portal, close up.** The frames of the door step back from the face of the wall, 16 cm wide each: every one has a shadow under the one outside it. The arms lie in a sunk square, with a full shield, a crown that widens upwards and a scroll at each shoulder. The two great vases have a pier of blocks up each side that becomes the handle and curls into a shell. Their stone is a neutral grey beside the wall, not blue.
 
 ## Settled
 
@@ -32,11 +33,12 @@ R48 on plan VI, plot 95 here, with reliefs by Delamarre. `src/outer/rouxSpitz.ts
 
 ## Inferred
 
+- On the arms of the city: the ship, the lilies and the sprays. The plate shows light and dark masses there; the city's arms are always these.
 - The back, which no photograph shows: plain, with the plinth and cornice of the front.
 - The foot of the great door. Colour plates show only its head and its scrolled border.
 - East half of the marble portico as a mirror of the west half, and its hall, which is plain. Columns stand where the plan has them and follow the one column on the plates.
 - Behind the glass is only a dark curtain. No room was photographed through these doors well enough to build.
-- The garden of the birds lay about 0.7 m above the forecourt. Ours is level. The two plates of the garden and the two of the portal give the same doors and eaves 0.7 m apart, and plan VI draws the flight of steps between them, near x 247, z -192. Until the garden is raised, the pavilion stands that much too high beside the cages in A45409S.
+- The garden of the birds lay about 0.7 m above the forecourt. Ours is level. The two plates of the garden and the two of the portal give the same doors and eaves 0.7 m apart, and plan VI draws the flight of steps between them, near x 247, z -192. Until the garden is raised, the pavilion stands that much too high beside the cages in A45409S. Read again on 23 December, plan VI has two levels. A flight about 11 m long, in three bays between x 243 and 249, leads from the forecourt to a small square south of the garden. Two short flights, near (246.5, -197.5) and (269.7, -188.5), lead from there through the planted edge to the garden. So the square is probably about 0.35 m up and the garden 0.7 m.
 
 ## Open
 

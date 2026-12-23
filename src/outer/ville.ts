@@ -4,7 +4,7 @@ import { heap } from '../flowerBeds.ts'
 import { grow } from '../bedding.ts'
 import { bush, dice, hedge, shorn } from '../gardens.ts'
 import { group } from '../kit.ts'
-import { painting, paper } from '../paintings.ts'
+import { paper } from '../paintings.ts'
 import { chair } from './alsace.ts'
 import { grille, portalDoor } from './villeIron.ts'
 import { attic, beds, door, eave, fountain, front, level, near, opening, outline, portal, urns, type Point } from './villePlan.ts'
@@ -253,33 +253,37 @@ function gate(f: Form) {
   f.at(0, 0, portal.front, 0, () => {
     const deep = portal.front - back
     const field = rect(-2.95, 2.95, 8.15, 11.45)
-    const hole = eight(0, door.half, door.sill, door.head, door.cut, 0)
+    // The frames step back from the wall to the door, each a hand narrower (A47657S).
+    const [step, deeper] = [0.165, 0.095]
+    const frame = (i: number) => eight(0, door.half, door.sill, door.head, door.cut, step * i).map(([a, b]) => [a, Math.max(b, door.sill)])
     f.use('limewash', white)
-    f.slab(rect(-half, half, 0, y), -0.6, 0.6, [hole, field])
+    f.slab(rect(-half, half, 0, y), -0.6, 0.6, [frame(4), field])
     for (const e of [-1, 1]) f.at(e * half, 0, 0, e * -90, () => f.quad([e > 0 ? 0 : -deep, 0, 0], [e > 0 ? deep : 0, 0, 0], [e > 0 ? deep : 0, y, 0], [e > 0 ? 0 : -deep, y, 0]))
     f.at(0, 0, -deep, 180, () => f.quad([-half, 0, 0], [half, 0, 0], [half, y, 0], [-half, y, 0]))
     // Back of the marble field.
     f.use('limewash', white, 0.96)
-    f.slab(rect(-3, 3, 8.1, 11.5), -0.14, 0.02)
+    f.slab(rect(-3, 3, 8.1, 11.5), -0.2, 0.08, [rect(-armsHalf, armsHalf, armsAt - armsHalf, armsAt + armsHalf)])
     plinthOf(f, half)
-    // Four frames, each a hand further out.
     for (let i = 0; i < 4; i++) {
-      const o = 0.235 * i
-      f.use('limewash', white, 1.03 - 0.01 * i)
-      f.slab(eight(0, door.half, door.sill, door.head, door.cut, o + 0.225).map(([a, b]) => [a, b === door.sill ? 0 : b]), 0, 0.035 + 0.045 * i, [eight(0, door.half, door.sill, door.head, door.cut, o - 0.001)])
+      f.use('limewash', white, 1 + 0.01 * i)
+      f.slab(frame(i + 1), -0.6, 0.6 - deeper * (4 - i), [frame(i)])
     }
     border(f)
     // Band over the border, and the arms of the city on the marble.
     f.use('limewash', white, 1.04)
     f.box(0, 7.68, 0.03, 6.1, 0.44, 0.1, 0.015)
-    f.at(0, 9.8, -0.1, 0, () => arms(f))
+    f.at(0, armsAt, -0.19, 0, () => arms(f))
     for (const e of [-1, 1]) f.box(e * 2.98, 8.15, 0.01, 0.05, 3.32, 0.05, 0.006)
     // Mouldings that step out under the slab.
     const profile = [[0, y - 0.32], [0.05, y - 0.3], [0.05, y - 0.2], [0.11, y - 0.16], [0.11, y - 0.06], [0.2, y], [0.2, y + 0.08], [0.32, y + 0.12], [0.32, y + 0.2], [0.8, y + 0.24], [0.82, y + 0.28], [0.82, portal.top - 0.04], [0.8, portal.top], [0, portal.top + 0.04]] as const
-    f.use('limewash', 0xbcae95)
-    run(f, -half, half, [1, 1], profile)
-    for (const e of [-1, 1]) f.at(e * half, 0, 0, e * -90, () => run(f, e > 0 ? 0 : -deep, e > 0 ? deep : 0, [1, 1], profile))
-    f.at(0, 0, -deep, 180, () => run(f, -half, half, [1, 1], profile))
+    // The mouldings are a warm stone. The edge of the slab above them is as white as the wall.
+    for (const [colour, part] of [[0xbcae95, profile.slice(0, 11)], [white, profile.slice(10)]] as const) {
+      f.use('limewash', colour)
+      const way = (from: number, to: number) => run(f, from, to, [1, 1], part)
+      way(-half, half)
+      for (const e of [-1, 1]) f.at(e * half, 0, 0, e * -90, () => way(e > 0 ? 0 : -deep, e > 0 ? deep : 0))
+      f.at(0, 0, -deep, 180, () => way(-half, half))
+    }
     f.use('limewash', white, 1.02)
     const w = half - 0.1
     const low = portal.top
@@ -322,100 +326,186 @@ function border(f: Form) {
   strip(-3.0, 3.0, 7.05, 7.62)
   for (const e of [-1, 1]) {
     strip(Math.min(e * 2.55, e * 3.0), Math.max(e * 2.55, e * 3.0), 1.45, 7.05)
-    // The corners cut off by the frames.
-    f.use('limewash', white, 0.98)
-    f.slab([[e * 2.52, 5.95], [e * 2.52, 7.05], [e * 1.5, 7.05]], 0, 0.02)
   }
 }
-// Shield with the ship of Paris in a wreath, on a square of marble.
+// The arms of Paris, cut into a square sunk in the marble field (A47657S): a full shield under
+// a wide crown of towers, scrolls at its shoulders, a ribbon under its point. The plate shows
+// those masses and the line under the lilies. The ship and lilies are the city's arms as they
+// always are, and the sprays at the sides are read from their light and dark only.
+const [armsAt, armsHalf] = [9.8, 0.69]
 function arms(f: Form) {
-  f.use('limewash', 0xd4cbb6)
-  f.slab(rect(-0.72, 0.72, -0.7, 0.7), 0, 0.04, [rect(-0.66, 0.66, -0.64, 0.64)])
-  f.slab(rect(-0.67, 0.67, -0.65, 0.65), 0, 0.015)
-  const shield: P[] = [[-0.42, 0.36], [0.42, 0.36], [0.41, 0.02], [0.34, -0.24], [0.2, -0.45], [0, -0.6], [-0.2, -0.45], [-0.34, -0.24], [-0.41, 0.02]]
-  f.slab(shield, 0.01, 0.06)
-  f.use('limewash', 0xdcd4c1)
-  f.box(0, 0.14, 0.075, 0.84, 0.03, 0.025, 0.006)
-  // Hull, mast and sail over waves.
-  f.slab([[-0.24, -0.1], [-0.27, -0.02], [-0.18, -0.06], [0.18, -0.06], [0.27, -0.02], [0.24, -0.1], [0.15, -0.18], [-0.15, -0.18]], 0.07, 0.04)
-  f.box(0, -0.08, 0.085, 0.02, 0.22, 0.02)
-  f.slab([[-0.1, -0.02], [0.13, -0.02], [0.17, 0.05], [0.12, 0.11], [-0.1, 0.11], [-0.05, 0.05]], 0.07, 0.03)
-  for (const y of [-0.24, -0.31]) f.tube(Array.from({ length: 13 }, (_, i): XYZ => [-0.22 + 0.037 * i, y + 0.016 * Math.sin(i * 1.6), 0.075]), 0.014, 5)
-  for (const x of [-0.2, 0, 0.2]) f.box(x, 0.2, 0.08, 0.06, 0.09, 0.025, 0.008)
-  // Crown of towers, and leaves of oak and laurel on either side.
-  for (let i = 0; i < 5; i++) f.box(-0.24 + 0.12 * i, 0.4, 0.04, 0.09, 0.15, 0.07, 0.01)
-  f.box(0, 0.38, 0.035, 0.6, 0.07, 0.06, 0.01)
-  for (const e of [-1, 1])
-    for (let i = 0; i < 11; i++) {
-      const a = -1.35 + i * 0.235
-      const [x, y] = [e * (0.48 * Math.cos(a) + 0.04), 0.5 * Math.sin(a) - 0.02]
-      for (const t of [-0.6, 0.6]) f.tube([[x, y, 0.03], [x + e * 0.05 * Math.cos(a + 1.2 + t), y + 0.07 * Math.sin(a + 1.2 + t), 0.05], [x + e * 0.09 * Math.cos(a + 1.2 + t), y + 0.12 * Math.sin(a + 1.2 + t), 0.03]], (q) => 0.022 * Math.sin(Math.PI * (0.15 + 0.8 * q)), 6)
+  const rise = (d: number, soft: number) => Math.min(1, Math.max(0, d / soft)) ** 0.5
+  // Distance inside the shield, straight above and drawn to a point below.
+  const half = (y: number) => (y > 0.02 ? 0.42 : 0.42 * Math.max(0, 1 - ((0.02 - y) / 0.64) ** 2.2) ** 0.62)
+  const inShield = (x: number, y: number) => Math.min(half(y) - Math.abs(x), 0.34 - 0.035 * Math.cos(x * 7.5) - y)
+  const blob = (x: number, y: number, cx: number, cy: number, rx: number, ry: number, turn: number) => {
+    const [c, s] = [Math.cos(turn), Math.sin(turn)]
+    const [u, v] = [((x - cx) * c + (y - cy) * s) / rx, (-(x - cx) * s + (y - cy) * c) / ry]
+    return Math.sqrt(Math.max(0, 1 - u * u - v * v))
+  }
+  const height = (x: number, y: number) => {
+    let h = 0
+    const m = Math.abs(x)
+    // Sprays that climb from the ribbon to the shoulders.
+    for (let i = 0; i < 9; i++) {
+      const a = -1.28 + i * 0.2
+      const [cx, cy] = [0.53 * Math.cos(a) + 0.02, 0.56 * Math.sin(a) + 0.02]
+      for (const t of [-0.55, 0.5]) h = Math.max(h, 0.034 * blob(m, y, cx + 0.045 * Math.cos(a + 1.3 + t), cy + 0.045 * Math.sin(a + 1.3 + t), 0.085, 0.03, a + 1.3 + t))
+    }
+    // A scroll rolls outwards from each shoulder.
+    const [sx, sy] = [m - 0.5, y - 0.33]
+    const around = Math.atan2(sy, sx)
+    const coil = Math.hypot(sx, sy) - (0.075 + 0.02 * around)
+    h = Math.max(h, 0.058 * Math.sqrt(Math.max(0, 1 - (coil / 0.034) ** 2)))
+    // The ribbon under the point.
+    const ribbon = y + 0.615 - 0.035 * Math.cos(x * 9)
+    if (m < 0.44) h = Math.max(h, 0.03 * Math.sqrt(Math.max(0, 1 - (ribbon / 0.045) ** 2)))
+    // The crown widens upwards: a rim, then five towers with gaps between.
+    const wide = 0.25 + 0.16 * (y - 0.36)
+    if (y > 0.36 && y < 0.63 && m < wide) {
+      const round = Math.sqrt(Math.max(0, 1 - (x / wide) ** 2))
+      const tower = Math.abs((((x / wide) * 2.5 + 7.5) % 1) - 0.5)
+      if (y < 0.43) h = Math.max(h, 0.045 + 0.035 * round)
+      else if (y < 0.53 || tower < 0.33) h = Math.max(h, 0.028 + 0.035 * round + (tower < 0.33 ? 0.012 : 0))
+    }
+    const d = inShield(x, y)
+    if (d > 0) {
+      // A full, cushioned shield with a raised edge.
+      let s = 0.052 * rise(d, 0.05) + 0.022 * rise(d, 0.4) + (d < 0.028 ? 0.006 : 0)
+      if (d > 0.035) {
+        if (Math.abs(y - 0.075) < 0.012) s += 0.01
+        // Lilies in the head of the shield.
+        if (y > 0.09)
+          for (const [cx, cy] of [[-0.27, 0.24], [0, 0.24], [0.27, 0.24], [-0.135, 0.145], [0.135, 0.145]])
+            s = Math.max(s, 0.066 + 0.02 * Math.max(blob(x, y, cx, cy + 0.008, 0.014, 0.042, 0), blob(x, y, cx - 0.026, cy + 0.004, 0.012, 0.03, 0.5), blob(x, y, cx + 0.026, cy + 0.004, 0.012, 0.03, -0.5), blob(x, y, cx, cy - 0.016, 0.03, 0.007, 0)))
+        // The ship: a hull that lifts at both ends, a mast and a full sail.
+        const keel = -0.27 + 1.5 * x * x
+        const deck = -0.17 + 1.9 * x * x
+        if (m < 0.23 && y > keel && y < deck) s += 0.03 * Math.sqrt(Math.max(0, 1 - (x / 0.235) ** 2)) + 0.008
+        if (m < 0.01 && y > -0.18 && y < 0.05) s += 0.014
+        s += 0.034 * blob(x, y, 0.015, -0.065, 0.13, 0.075, 0.08)
+        // Waves under it.
+        if (y < keel - 0.012 && y > -0.52) s += 0.008 * Math.max(0, Math.sin(y * 120 + 1.6 * Math.sin(x * 22)))
+      }
+      h = Math.max(h, s)
+    }
+    return h
+  }
+  const n = 140
+  const at = (i: number) => -armsHalf + (2 * armsHalf * i) / n
+  const e = (2 * armsHalf) / n
+  // Edges as a chisel leaves them, a little round.
+  const cut = (x: number, y: number) => (2 * height(x, y) + height(x + e / 2, y + e / 2) + height(x - e / 2, y + e / 2) + height(x + e / 2, y - e / 2) + height(x - e / 2, y - e / 2) + 0.5 * (height(x + e, y) + height(x - e, y) + height(x, y + e) + height(x, y - e))) / 8
+  const grid = Array.from({ length: n + 1 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => cut(at(i), at(j))))
+  const slope = (i: number, j: number) => {
+    const g = (a: number, b: number) => grid[Math.min(n, Math.max(0, b))][Math.min(n, Math.max(0, a))]
+    return new Vector3((g(i - 1, j) - g(i + 1, j)) / (2 * e), (g(i, j - 1) - g(i, j + 1)) / (2 * e), 1).normalize()
+  }
+  f.use('limewash', 0xd2c09a)
+  const p = (i: number, j: number): XYZ => [at(i), at(j), grid[j][i]]
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      f.tri(p(i, j), p(i + 1, j), p(i + 1, j + 1), [slope(i, j), slope(i + 1, j), slope(i + 1, j + 1)])
+      f.tri(p(i, j), p(i + 1, j + 1), p(i, j + 1), [slope(i, j), slope(i + 1, j + 1), slope(i, j + 1)])
     }
 }
 
-// Great vase of stoneware blocks: eight sides that step out as they rise, a rim, and a
-// pair of curled ferns for handles.
-const glaze = [0x646e7c, 0x6a7482, 0x71787f, 0x606974, 0x6c7583, 0x777b7f]
+// Great vase of stoneware blocks: eight sides that hang a little further out with every course,
+// a rim of blocks, and on two sides a handle that climbs past the rim and curls into a shell.
+// Heights and widths are read off A47657S at 1.9 mm to the pixel of its enlargement. Against the
+// white wall the stoneware is a neutral grey, with single blocks bluer or browner.
+const glaze = [0x7f8288, 0x858583, 0x898780, 0x7a7d83, 0x827f79, 0x8d8c89, 0x757678]
+const courses = [1.95, 2.42, 2.9, 3.38, 3.86, 4.36, 4.94]
 function urn(f: Form) {
+  const tone = () => f.use('stone', glaze[Math.floor(f.random() * glaze.length)], f.vary(0.13))
   f.use('limewash', white, 0.92)
   f.box(0, 0, 0, 2.2, 0.58, 1.5, 0.02)
-  f.box(0, 0.58, 0, 1.22, 0.62, 1.0, 0.02)
-  // Eight sides of large square blocks on a fluted neck. The sides step out as they climb, and
-  // a cord of small beads runs down every edge.
-  f.use('glaze', 0x6a7078)
-  f.box(0, 1.2, 0, 1.24, 0.34, 1.02, 0.02)
-  const block = (x: number, low: number, high: number, w: number, r: number) => {
-    f.use('stone', glaze[Math.floor(f.random() * 6)], f.vary(0.08))
-    f.box(x, low, r - 0.14, w - 0.008, high - low - 0.008, 0.28, 0.014)
+  f.box(0, 0.58, 0, 1.12, 0.36, 1.12, 0.02)
+  for (const x of [-0.29, 0.29]) {
+    tone()
+    f.box(x, 0.94, 0, 0.574, 0.35, 1.12, 0.025)
   }
-  const rows = [2.06, 2.5, 2.92, 3.3, 3.72, 4.14, 4.46, 4.72]
-  const out = [0.49, 0.505, 0.52, 0.565, 0.58, 0.625, 0.635]
+  const side = Math.tan(Math.PI / 8)
   for (let k = 0; k < 8; k++)
     f.at(0, 0, 0, 45 * k, () => {
-      f.use('glaze', glaze[k % 6], 0.92)
-      for (const x of [-0.13, -0.045, 0.045, 0.13]) f.box(x, 1.54, 0.33, 0.075, 0.52, 0.16, 0.03)
-      rows.slice(1).forEach((high, j) => {
-        const w = 2 * out[j] * Math.tan(Math.PI / 8)
-        // The two halves of a side do not break at the same height.
-        const d = [0.05, -0.06, 0.03, -0.04, 0.06, 0, 0]
+      // The neck: narrow fluted blocks between the foot and the first course.
+      for (const x of [-0.13, -0.045, 0.045, 0.13]) {
+        tone()
+        f.box(x, 1.29, 0.33, 0.078, 0.5, 0.18, 0.03)
+      }
+      // A pointed stop closes the foot of each side.
+      const foot = 0.5
+      const half = foot * side - 0.03
+      tone()
+      f.box(0, 1.76, foot - 0.16, 2 * foot * side, 0.2, 0.3, 0.012)
+      f.tri([-half, 1.77, foot - 0.005], [half, 1.77, foot - 0.005], [0, 1.8, foot + 0.06])
+      f.tri([half, 1.77, foot - 0.005], [0, 1.94, foot - 0.005], [0, 1.8, foot + 0.06])
+      f.tri([0, 1.94, foot - 0.005], [-half, 1.77, foot - 0.005], [0, 1.8, foot + 0.06])
+      const out = (j: number) => 0.515 + 0.013 * j
+      // The two halves of a side break at slightly different heights.
+      const lift = (e: number, j: number) => (j < 1 || j > 5 ? 0 : e * (k % 2 ? 1 : -1) * [0, 0.05, -0.03, 0.06, -0.05, 0.03][j])
+      for (let j = 0; j < 6; j++)
         for (const e of [-1, 1]) {
-          const lift = (q: number) => (q < 0 || q > 5 ? 0 : (e * (k % 2 ? 1 : -1) * d[q]))
-          block((e * w) / 4, rows[j] + lift(j - 1), high + lift(j), w / 2, out[j] + (e * (k % 2 ? 1 : -1) > 0 ? 0.022 : 0))
+          const [low, high, r] = [courses[j] + lift(e, j), courses[j + 1] + lift(e, j + 1), out(j) + (e > 0 === !!(k % 2) ? 0.016 : 0)]
+          // Now and then a course is two flat blocks.
+          const cut = f.random() < 0.35 ? low + (high - low) * (0.4 + 0.2 * f.random()) : high
+          for (const [from, to] of [[low, cut], [cut, high]]) {
+            if (to - from < 0.01) continue
+            tone()
+            f.box((e * r * side) / 2, from, r - 0.14, r * side - 0.007, to - from - 0.008, 0.28, 0.014)
+          }
+        }
+      f.at(0, 0, 0, 22.5, () => {
+        // A cord of beads down every edge, from the rim to the foot.
+        for (let y = 1.95, i = 0; y < 4.9; y += 0.105, i++) {
+          const r = out(Math.min(5, (y - 1.95) / 0.5)) / Math.cos(Math.PI / 8)
+          if (i % 4 === 0) f.use('stone', 0x97968f, f.vary(0.1))
+          f.box(0, y, r - 0.05, 0.075, 0.099, 0.13, 0.02)
         }
       })
-      f.at(0, 0, 0, 22.5, () => {
-        f.use('glaze', 0x7f8791)
-        f.box(0, 2.0, 0.5, 0.07, 1.3, 0.14, 0.02)
-        f.box(0, 3.26, 0.575, 0.07, 1.46, 0.16, 0.02)
-        for (let y = 2.05; y < 4.7; y += 0.11) f.box(0, y, y < 3.24 ? 0.577 : 0.662, 0.045, 0.07, 0.03, 0.012)
-      })
+      // The rim, two blocks to a side.
+      for (const e of [-1, 1]) {
+        tone()
+        f.box((e * 0.62 * side) / 2, 4.94, 0.48, 0.62 * side - 0.005, 0.3, 0.28, 0.028)
+      }
     })
   f.use('mud', 0x2a2b2c)
-  f.lathe(0, 0, [[1.2, 0.36], [4.7, 0.5]], 8)
-  f.use('glaze', 0x858b90)
-  f.at(0, 0, 0, 22.5, () => {
-    f.lathe(0, 0, [[4.7, 0.68], [4.72, 0.76], [4.72, 0.76], [4.84, 0.76], [4.84, 0.76], [4.86, 0.73], [5.02, 0.73], [5.02, 0.73], [5.05, 0.7], [5.05, 0.5], [4.9, 0.48]], 8)
-  })
+  f.lathe(0, 0, [[1.2, 0.36], [4.9, 0.44]], 8)
   f.use('mud', 0x2c2822)
-  f.lathe(0, 0, [[4.92, 0.6], [4.94, 0]], 16)
-  for (const e of [-1, 1]) {
-    // A stem of scales climbs from the rim, leans out and ends in a ribbed shell on edge.
-    const stem = (t: number): readonly [number, number] => [e * (0.47 + 0.17 * t ** 3), 4.95 + 0.86 * t]
-    for (let i = 0; i < 11; i++) {
-      const [x, y] = stem(i / 10)
-      f.use('glaze', glaze[i % 6], f.vary(0.1))
-      f.at(x, y, 0, 0, () => f.lathe(0, 0, [[-0.05, 0.1], [0, 0.13 - 0.003 * i], [0.05, 0.14], [0.065, 0.09], [0.07, 0]], 10))
-    }
-    const [cx, cy] = [e * 0.76, 5.7]
-    for (let k = 0; k < 13; k++) {
-      const a = (k / 13) * 2 * Math.PI
-      f.use('glaze', glaze[k % 6], f.vary(0.1))
-      const p = (q: number, h: number): XYZ => [cx + q * Math.cos(a), cy + q * Math.sin(a), h]
-      for (const s of [-1, 1]) f.tube([p(0.04, s * 0.13), p(0.13, s * 0.15), p(0.22, s * 0.11), p(0.275, s * 0.02)], (t) => 0.018 + 0.047 * Math.sin(Math.PI * Math.min(1, 0.12 + 0.75 * t)), 8)
-    }
-    f.use('glaze', 0x59626f)
-    f.tube([[cx, cy, -0.18], [cx, cy, -0.16], [cx, cy, 0.16], [cx, cy, 0.18]], (t) => (t < 0.02 || t > 0.98 ? 0.03 : 0.055), 12)
+  f.lathe(0, 0, [[5.1, 0.5], [5.12, 0]], 16)
+  for (const e of [-1, 1]) handle(f, e, tone)
+}
+
+// A handle: a pier of blocks up the side of the vase, a broad stem above the rim, and a shell
+// on edge with a boss in its middle. Deep lobes run round its whole back from face to face.
+function handle(f: Form, e: number, tone: () => void) {
+  const deep = 0.24
+  for (const [low, high, out] of [[2.22, 2.72, 0.63], [2.72, 3.25, 0.67], [3.25, 3.8, 0.67], [3.8, 4.36, 0.67], [4.36, 4.94, 0.67], [4.94, 5.24, 0.68]]) {
+    tone()
+    f.box(e * (out - 0.12), low, 0, 0.24, high - low - 0.007, 2 * deep - 0.04, 0.014)
   }
+  const [cx, cy, r] = [0.69, 5.71, 0.285]
+  tone()
+  f.box(e * 0.54, 5.2, 0, 0.26, 0.4, 2 * deep - 0.03, 0.03)
+  const disc: number[][] = []
+  for (let i = 0; i < 28; i++) disc.push([e * cx + 0.215 * Math.cos((i / 14) * Math.PI), cy + 0.215 * Math.sin((i / 14) * Math.PI)])
+  tone()
+  f.slab(disc, 0.035 - deep, 2 * deep - 0.07, [], true)
+  // Each lobe starts near the boss, swells over the edge, crosses the back and returns.
+  const shell = 0x848582
+  const lobe = (x: number, y: number, ax: number, ay: number, long: number) => {
+    f.use('stone', shell, f.vary(0.1))
+    const p = (q: number, z: number): XYZ => [e * (x + ax * q), y + ay * q, z]
+    const path = [p(-long, deep - 0.035), p(-long * 0.45, deep - 0.012), p(-0.055, deep - 0.03), p(-0.034, deep - 0.09), p(-0.03, 0)]
+    f.tube([...path, ...path.slice(0, -1).reverse().map(([a, b, c]): XYZ => [a, b, -c])], (t) => 0.02 + 0.036 * Math.min(1, 5 * Math.min(t, 1 - t)), 10)
+  }
+  for (let i = 0; i < 3; i++) lobe(0.325 + 0.016 * i, 5.27 + 0.115 * i, -0.94, -0.34 + 0.12 * i, 0.2)
+  for (let i = 0; i < 13; i++) {
+    const a = Math.PI + 0.12 - (i / 13) * 2 * Math.PI
+    lobe(cx + r * Math.cos(a), cy + r * Math.sin(a), Math.cos(a), Math.sin(a), 0.175)
+  }
+  f.use('stone', shell)
+  for (const s of [-1, 1]) f.tube([[e * cx, cy, s * (deep - 0.06)], [e * cx, cy, s * (deep - 0.01)], [e * cx, cy, s * (deep + 0.03)], [e * cx, cy, s * (deep + 0.055)]], (t) => 0.078 * Math.sqrt(Math.max(0.02, 1 - t ** 3)), 14)
 }
 
 // The fountain before the door: a vase of gilt marble on a white block, with four spouts
@@ -466,7 +556,8 @@ function basin(f: Form) {
   const gilt = 0xb9a679
   f.use('stone', gilt)
   for (const x of [-0.58, 0.58]) for (const z of [-0.58, 0.58]) f.lathe(x, z, [[top, 0.19], [top + 0.2, 0.18]], 28, 0.07, 9)
-  f.box(0, top, 0, 0.9, 0.2, 0.9)
+  f.use('stone', 0x5d5343)
+  f.box(0, top, 0, 0.5, 0.2, 0.5)
   f.use('stone', gilt, 1.04)
   f.lathe(0, 0, [[top + 0.2, 0], [top + 0.2, 0.83], [top + 0.2, 0.83], [top + 0.3, 0.83], [top + 0.3, 0.83], [top + 0.32, 0.8], [top + 0.36, 0.735], [top + 0.8, 0.745], [top + 1.25, 0.76], [top + 1.42, 0.77], [top + 1.46, 0.815], [top + 1.54, 0.822], [top + 1.56, 0.8], [top + 1.56, 0.71], [top + 1.45, 0.69]], 56)
   f.use('mud', 0x3b3226)
@@ -560,5 +651,17 @@ function veins() {
   }
   paper('ville-marble', points, uv, index, { tone: 0xcbbfa8, oil: true, mirror: true })
   // The field over the door, three slabs wide.
-  painting('ville-marble-portal', [[-2.96, 8.14], [2.96, 8.14], [2.96, 11.46], [-2.96, 11.46]], 0, 0, portal.front - 0.115, { tone: 0xcbbfa8, oil: true })
+  // It is cut out round the arms.
+  const [r, low, high] = [2.96, 8.14, 11.46]
+  const [b, t] = [armsAt - armsHalf, armsAt + armsHalf]
+  const field: number[][] = [], place: number[] = [], faces: number[] = []
+  for (const [x, X, y, Y] of [[-r, -armsHalf, low, high], [armsHalf, r, low, high], [-armsHalf, armsHalf, low, b], [-armsHalf, armsHalf, t, high]]) {
+    const at = field.length
+    for (const [u, v] of rect(x, X, y, Y)) {
+      field.push([u, v, portal.front - 0.115])
+      place.push((u + r) / (2 * r), (v - low) / (high - low))
+    }
+    faces.push(at, at + 1, at + 2, at, at + 2, at + 3)
+  }
+  paper('ville-marble-portal', field.flat(), place, faces, { tone: 0xbbaa84, oil: true })
 }

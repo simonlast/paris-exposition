@@ -10,7 +10,7 @@ import { keepTiers } from '../renderer/tiers.ts'
 // A45420S, with a camera fitted to the Pont des Invalides, the Eiffel Tower and
 // plot 55, every height. Metres along the bank and inland from it, except for
 // the drum, which stands in site axes round its own middle.
-export const attractions = { east: -147.4, west: -178.3, deck: -2.85 }
+export const attractions = { east: -147.4, west: -176.55, deck: -2.85 }
 const middle = { x: -156, z: 76.3 }
 
 const white = 0xe9e2d3,
@@ -101,11 +101,14 @@ const at = (r: number, a: number, y: number): [number, number, number] => [
 // Striped canvas in soft folds, one to a stripe, with a scalloped valance over
 // its head and the pleated edge of the roof above the painted band.
 const stripes = 170
+const faded = 0xb39b9a
 const canvas = () => cuts(drape(6, 6), drape(4, 3), drape(2, 2))
 function drape(steps: number, rows: number) {
   const s = new Skin()
-  const red = new T.Color(0xa65a52),
-    pale = new T.Color(0xe8dccd)
+  // Faded: between it and the pale stripe the plate averages 0.38, 0.34, 0.33 in linear light,
+  // beside a painted band whose reds it keeps (A45420S).
+  const red = new T.Color(faded),
+    pale = new T.Color(0xf3e9df)
   const n = stripes * steps,
     top = 1.98
   const height = (j: number) => sill + ((top - sill) * j) / rows
@@ -350,7 +353,7 @@ function lining() {
         [X, h(X), 0],
         [x, h(x), 0],
       ],
-      new T.Color(i % 8 < 4 ? 0xa65a52 : 0xe8dccd),
+      new T.Color(i % 8 < 4 ? faded : 0xf3e9df),
     )
   }
   return cuts(s.form())
@@ -683,9 +686,9 @@ function station() {
     for (const z of [d - 1, d + 1.6]) box(from, 0, z, 0.18, floor, 0.18, sage)
     // Stairs down along the front.
     for (const h of [0, 0.95])
-      beam(from + 0.7, 5.35 + h, d - 3.4, from + 0.7, 0.6 + h, d + 4.4, 0.24 - 0.17 * h, 0.09, sage)
+      beam(from + 0.62, 5.35 + h, d - 3.4, from + 0.62, 0.6 + h, d + 4.4, 0.24 - 0.17 * h, 0.09, sage)
     for (let i = 0; i < 26; i++)
-      box(from + 0.45, 0.65 + i * 0.187, d + 4.3 - i * 0.3, 0.75, 0.04, 0.3, sageDark)
+      box(from + 0.36, 0.65 + i * 0.187, d + 4.3 - i * 0.3, 0.52, 0.04, 0.3, sageDark)
   })
   for (const s of [-1, 1]) {
     const lean = Math.atan2(ridge - eave, truss)
@@ -713,7 +716,7 @@ export function carrousel() {
 export function carrouselDrum() {
   group(middle.x, 0, middle.z, 0, () => {
     relief('carrousel-canvas', canvas, 0, 0, 0, 1, 1, 1, 0xffffff)
-    relief('carrousel-backing', backing, 0, 0, 0, 1, 1, 1, 0xb79a8c)
+    relief('carrousel-backing', backing, 0, 0, 0, 1, 1, 1, 0xb3a49b)
     relief('carrousel-valance', valance, 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('carrousel-eaves', eaves, 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('carrousel-roof', roof, 0, 0, 0, 1, 1, 1, 0xd9d2c2)
