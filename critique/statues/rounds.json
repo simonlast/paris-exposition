@@ -392,7 +392,8 @@
     "instead": {
       "shape": "7952ff219cd1f47b",
       "bad": 3
-    }
+    },
+    "excepted": "7952ff219cd1f47b"
   },
   "bernard-middle": {
     "shape": "fb014098dfd32946",
@@ -411,7 +412,8 @@
         12.9,
         12.8
       ]
-    }
+    },
+    "excepted": "fb014098dfd32946"
   },
   "bernard-right": {
     "shape": "7636547971db5a29",
@@ -434,7 +436,8 @@
     "instead": {
       "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
       "bad": 4
-    }
+    },
+    "excepted": "7636547971db5a29"
   },
   "bernard-round-left": {
     "shape": "f9b3121f75eb5499",
@@ -457,7 +460,8 @@
     "instead": {
       "shape": "flat figures drawn in code",
       "bad": 4
-    }
+    },
+    "excepted": "f9b3121f75eb5499"
   },
   "bernard-round-middle": {
     "shape": "075e6a912638639e",
@@ -480,7 +484,8 @@
     "instead": {
       "shape": "flat figures drawn in code",
       "bad": 4
-    }
+    },
+    "excepted": "075e6a912638639e"
   },
   "bernard-round-right": {
     "shape": "a80023b4d17b93ec",
@@ -503,7 +508,8 @@
     "instead": {
       "shape": "flat figures drawn in code",
       "bad": 4
-    }
+    },
+    "excepted": "a80023b4d17b93ec"
   },
   "classe-seven-left": {
     "shape": "5a6f2002dbc142a1",
