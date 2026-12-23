@@ -629,7 +629,7 @@ function exposure(id: string): {
         environment: 0.95,
         // Two plates show the whole court: the walls under the canopy are three quarters as
         // light as the pillar in the open. Lit as traced they came out at a third.
-        bounce: { A47125S: 8, A73775XS: 4.5 }[id] ?? 1,
+        bounce: id === 'A47125S' ? 8 : id === 'A73775XS' ? 4.5 : 1,
       }
     // The same grey day under the canopy, lit from the bright court at its side.
     case 'A46179S':

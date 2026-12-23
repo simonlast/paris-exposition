@@ -21,6 +21,7 @@ import { basin } from './sevresSites.ts'
 import { mix, noise } from './faience.ts'
 import {
   archTop,
+  castBlock,
   castStep,
   dottedFloat,
   marbleArch,
@@ -146,8 +147,7 @@ function pads() {
 }
 const rad = Math.PI / 180
 export function nympheas() {
-  const pale = 0xdfdbd3,
-    cast = 0xd4d0c9
+  const pale = 0xdfdbd3
   // Paved garden floor, then the low kerb round the outside.
   relief(
     'nym-floor',
@@ -221,7 +221,18 @@ export function nympheas() {
     [0.95, -1.4, 180],
     [-0.6, 2.15, 40],
   ])
-    group(x, down, z, turn, () => box(0, -0.02, 0, 0.2, 0.22, 0.012, 0xe7e5e0, 0, -0.35))
+    relief(
+      'nym-tablet',
+      () => castBlock(0.2, 0.22, 0.018).rotateX(-0.35),
+      x,
+      down - 0.02,
+      z,
+      1,
+      1,
+      1,
+      0xffffff,
+      turn,
+    )
   const gap = Math.atan2(leg - 0.03, ring) * (180 / Math.PI)
   for (const [i, b] of [0, 90, 180, 270].entries())
     relief(
@@ -268,7 +279,18 @@ export function nympheas() {
       half('nym-stair-high', inside(landing.r, landing.y, tread), Math.PI / 2)
       half('nym-stair-low', inside(disc, tread, floor), Math.PI / 2)
       // The step ends in a block on each side, just inside the marble.
-      for (const s of both) box(s * 0.97, tread, ring - 0.105, 0.24, top - tread, 0.21, cast)
+      for (const s of both)
+        relief(
+          'nym-block',
+          () => castBlock(0.24, top - tread, 0.21),
+          s * 0.97,
+          tread,
+          ring - 0.105,
+          1,
+          1,
+          1,
+          0xffffff,
+        )
       // A slack chain closes the threshold.
       relief('nym-chain', () => painted(thresholdChain(), 0x8a7c60), 0, 0, ring, 1, 1, 1, 0xffffff)
     })
@@ -283,7 +305,7 @@ export function nympheas() {
     '0 -1': { colours: blush, share: 0.85 },
     '0 0': { colours: blush, share: 0.2 },
     '0 1': { colours: blush, share: 0.45 },
-    '2 -1': { colours: blush, share: 0.7 },
+    '2 -1': { colours: blush, share: 0.3 },
     '3 2': { colours: blush, share: 0.15 },
   }
   // Five trellised rose clumps in each interval, with a few before the pool.
@@ -314,7 +336,13 @@ export function nympheas() {
         )
         // The five nearest the camera of A45492 stand well over the wall before
         // them, the middle ones as high as those by the arches.
-        roseClump(11 * q + i + 3, 0.05, r, inFlower[`${q} ${i}`], q === 2 ? 1.13 - 0.03 * Math.abs(i) : undefined)
+        roseClump(
+          11 * q + i + 3,
+          0.05,
+          r,
+          inFlower[`${q} ${i}`],
+          q === 2 ? 1.13 - 0.03 * Math.abs(i) : undefined,
+        )
       })
     }
 }

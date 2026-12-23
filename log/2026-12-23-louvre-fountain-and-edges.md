@@ -27,6 +27,11 @@
 - To compare such settings, let one page draw them all: a scene keeps its light until the photograph's id changes, so a trial must change that key too, or every picture after the first is a copy.
 - Beside a plate in full sun, a carving that looks right alone looks puffy. Compare depth under the plate's own light, never on a sheet.
 
+## Water lily garden
+
+- Only one arch face is traced from a plate. Its veins at the same size on the other arches and the wall looked coarse, so those now take the sheet 1.6 and 2 times smaller, folded back at its top edge and level with a joint.
+- The brown band at the foot of blocks below the street came from the splashed mud of the walls. Small blocks in a sunken garden are now `castBlock`, in the stone of the steps.
+
 ## Open
 
 - The tall arch with a half dome west of the library, near (-71, 504) if it stands on the ground. Only this one view shows it, from behind.
