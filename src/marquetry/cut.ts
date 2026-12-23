@@ -681,7 +681,7 @@ export function ofTheirOwn({ index, first, count }: Clusters) {
 }
 
 /** How much of a shape is loose bits such as leaves, which cannot be simplified this way. */
-export function loose(position: Float32Array, index: Uint32Array) {
+export function loose(position: Float32Array, index: Uint32Array, most = 12) {
   const place = MeshoptSimplifier.generatePositionRemap(position, 3)
   const parent = Uint32Array.from(place)
   const find = (i: number) => {
@@ -696,8 +696,25 @@ export function loose(position: Float32Array, index: Uint32Array) {
   const size = new Uint32Array(parent.length)
   for (let i = 0; i < index.length; i += 3) size[find(index[i])]++
   let bits = 0
-  for (const n of size) if (n <= 12) bits += n
+  for (const n of size) if (n <= most) bits += n
   return (3 * bits) / index.length
+}
+
+/** Whether a shape is a mass of leaves: small loose parts that face every way, unlike tiles or boards. */
+export function leafy(position: Float32Array, index: Uint32Array) {
+  if (loose(position, index, 8) <= 0.6) return false
+  const ways = new Set<number>()
+  const at = (v: number, k: number) => position[3 * v + k]
+  for (let i = 0; i < index.length && ways.size <= 60; i += 3) {
+    const [a, b, c] = index.subarray(i, i + 3)
+    const [u, v] = [b, c].map((o) => [0, 1, 2].map((k) => at(o, k) - at(a, k)))
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const long = Math.hypot(...n)
+    if (!long) continue
+    const [x, y, z] = n.map((m) => Math.round((8 * m) / long) + 8)
+    ways.add(x + 17 * (y + 17 * z))
+  }
+  return ways.size > 60
 }
 
 const stack: number[] = []

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { clusters, loose, ofTheirOwn, ready as cutter } from './cut.ts'
+import { clusters, leafy, loose, ofTheirOwn, ready as cutter } from './cut.ts'
 import { writePieces } from './file.ts'
 import type { Layout } from './sheet.ts'
 
@@ -85,8 +85,7 @@ export async function cutShape({
   const index = Uint32Array.from({ length: count }, (_, i) => (list ? list[from + i] : from + i))
   // Half numbers are too rough for leaves that grow.
   const mayThin = !place.half
-  const leafy = loose(position, index)
-  if (!mayThin && leafy > 0.3) return
+  if (!mayThin && loose(position, index) > 0.3) return
   const size = others.reduce((sum, { size }) => sum + size, 0)
   if (size > 32) return
   const extra = new Float32Array(n * size)
@@ -112,7 +111,7 @@ export async function cutShape({
   const shape = clusters(position, index, extra, weights, shades, mayThin)
   // In a mass of leaves one that is a little off is hard to find. At one dot instead of
   // half a dot it is still about as close to the whole plant as four samples a dot allow.
-  if (leafy > 0.6) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
+  if (leafy(position, index)) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
   const own = ofTheirOwn(shape)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))

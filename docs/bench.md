@@ -79,7 +79,7 @@ Simon, 23 December 2026: "Once the render is shown to fully work and it's clearl
 **Fully works**
 
 1. Closeness to full detail, at all 20 places: no worst patch more than 0.01 further off than today's, and the mean over all places no worse.
-2. Movement: on all six walks and flights no more flicker than today, and no shape that visibly jumps where today's does not.
+2. Movement: on all six walks and flights no more flicker than today, and no shape that visibly jumps where today's does not. A fast rise from the ground leaves no trace of earlier frames: Simon noticed smearing there on 23 December. Each frame has to be clean by itself, and blending in earlier ones is only a light finish that nobody can notice.
 3. Every comparison photograph drawn both ways (`proof.mjs twins --photos=`), each view settled first. Every sheet where a patch differs by more than 0.02 goes to a blind judge, who may not find a loss in any. The set has to include foliage, water and its mirror, shop glass, stained glass, interiors, statues, lettering and the view straight down.
 4. No warning from the card at any of them. One refused pipeline blackens the whole frame.
 5. The checks of a release pass with it switched on: walking, the archive, resizing, a hidden page that comes back.
