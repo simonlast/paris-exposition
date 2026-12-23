@@ -11,6 +11,7 @@ import { fuse, hedge, painted, planting, slab, turned } from '../southKit.ts'
 import { mix } from './plumet.ts'
 import { words } from './gardenPavilions.ts'
 import { faience, shops, walk } from './brickSites.ts'
+import { sheeted } from './sheeted.ts'
 import atlas from './brickAtlas.json' with { type: 'json' }
 
 export const surface = 'patterned brick'
@@ -157,6 +158,18 @@ function gallery() {
   box(0, 0, at((end + north) / 2), 2 * half - 0.8, 7.1, end - north - 0.1, 0x4d463c)
   whole('cornice', () => cornice(half, (south - end) / 2, 9.1, 1), 0, 0, at(mid))
   whole('long-cornice', () => cornice(half, (end - north) / 2, 7.08, 0.7), 0, 0, at((end + north) / 2))
+  // Grey sheets behind a pale rim. An air photograph of 9 October 1925 (IGN D-117_0035)
+  // shows no brown.
+  const flat = (w: number, d: number, y: number, m: number, n: number) =>
+    sheeted([-w, y, d], [w, y, d], [w, y, -d], [-w, y, -d], m, n, 0xa3a29d, 41 + n)
+  whole('roof', () => flat(half + 0.3, (south - end) / 2 + 0.3, 9.905, 5, 5), 0, 0, at(mid))
+  whole(
+    'long-roof',
+    () => flat(half + 0.15, (end - north) / 2 + 0.1, 7.645, 5, 40),
+    0,
+    0,
+    at((end + north) / 2),
+  )
   for (const [x, dz, bearing] of [
     [0, (south - end) / 2, 0],
     [half, 0, 270],
