@@ -1621,6 +1621,34 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       shown: bits,
     })
   }
+  // What stands around the eye comes too, once it has all that is in view.
+  let everything = new Uint32Array(0)
+  function lookAhead(eye: T.Camera) {
+    const { told } = views!.eye
+    if (
+      !(eye instanceof T.PerspectiveCamera) ||
+      !eye.layers.isEnabled(3) ||
+      told.missed ||
+      store!.waits() ||
+      store!.crowded()
+    )
+      return
+    if (everything.length !== bits.length || frames % 60 === 0) {
+      everything = new Uint32Array(bits.length)
+      for (const { number, items } of shown)
+        if (number !== undefined)
+          for (const { mesh, chain, number: n } of items)
+            if (mesh.visible && mesh.layers.test(eye.layers) && chain.every((o) => o.visible))
+              everything[n! >> 5] |= 1 << (n! & 31)
+    }
+    const { elements: at } = eye.matrixWorld
+    chooser!.ahead({
+      sides: planes,
+      eye: [at[12], at[13], at[14]],
+      slope: (2 * (probe?.error ?? error)) / (eye.projectionMatrix.elements[5] * viewHeight),
+      shown: everything,
+    })
+  }
   function choose(
     group: Group,
     to: Choice,
@@ -1842,7 +1870,10 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       held.send()
       store?.load(4e6)
       pack()
-      if (views && !probe?.plain) ask(views.eye, camera)
+      if (views && !probe?.plain) {
+        ask(views.eye, camera)
+        lookAhead(camera)
+      }
       passing.camera = undefined
     },
     // Cut the shapes into pieces that follow the distance, one group at a time.
@@ -1851,7 +1882,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       const fixed = new Map<Place, boolean>()
       for (const { whole, fixed: still } of groups.flatMap(({ items }) => items))
         if (whole.source || whole.ready) fixed.set(whole, still && fixed.get(whole) !== false)
-      store ??= storeOf(renderer, unit, probe?.room, !!card)
+      store ??= storeOf(renderer, unit, probe?.room ?? (card ? 768 : 512) * 2 ** 20, !!card)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= { eye: chooser.view(), sun: chooser.view(0.5), other: chooser.view(0.25) }

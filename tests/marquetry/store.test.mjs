@@ -88,8 +88,11 @@ test('Pieces that come later are asked for once, and one that is lost is asked f
   assert.equal(late.look(3), simple)
   assert.ok(asked > before)
   assert.ok(late.store.waits())
-  await new Promise(setImmediate)
-  late.look(3)
+  // Only so many are on their way at a time.
+  for (let i = 0; i < 10 && late.store.waits(); i++) {
+    await new Promise(setImmediate)
+    late.look(3)
+  }
   assert.ok(late.look(3) > 2 * simple)
   assert.ok(!late.store.waits())
 })

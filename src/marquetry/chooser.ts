@@ -110,7 +110,7 @@ function growing(device: GPUDevice, words: number, usage = GPUBufferUsage.STORAG
 }
 
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,};
 struct Copy{x:vec4f,y:vec4f,z:vec4f,most:f32,base:f32,group:u32,item:u32,};
 // size: how many corners, and from the 16th bit on how many texels a vertex has.
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
@@ -166,7 +166,7 @@ struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};
 ${shared}
 ${behind}
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
-  let id=(g.x+g.y*1024u)*64u+k;
+  let id=look.first+(g.x+g.y*1024u)*64u+k;
   if(id>=look.pairs){return;}
   let pair=pairs[id];
   let c=copies[pair.x];
@@ -175,7 +175,7 @@ ${behind}
   if(((shown[item>>5u]>>(item&31u))&1u)==0u){return;}
   let some=chunks[pair.y];
   let at=stands(c,some.ball.xyz);
-  if(outside(at,some.ball.w*c.most)){return;}
+  if(look.around==0u&&outside(at,some.ball.w*c.most)){return;}
   // Small things hide next to nothing.
   if(look.solid>0u&&some.ball.w*c.most<${smallest}*distance(at,look.eye)){return;}
   // All of these are finer than anyone can see from here.
@@ -211,23 +211,26 @@ ${behind}
     ready=s.state==2u;
   }
   let at=stands(c,p.ball.xyz);
-  if(outside(at,p.ball.w*c.most)||behind(at,p.ball.w*c.most)){return;}
+  if(look.around==0u&&(outside(at,p.ball.w*c.most)||behind(at,p.ball.w*c.most))){return;}
   if(p.own>0u){
     let s=steps[p.own-1u];
     let by=over(c,s.ball,s.error);
     if(by>1.){
       if(s.state==2u){return;}
+      // Rougher than was asked for, so it may cover what is in plain sight.
+      if(look.solid>0u){return;}
       if(s.state==0u&&atomicMax(&marks[2u*p.own-1u],look.frame)<look.frame){
         let n=atomicAdd(&tally[2],1u);
         if(n<${asks}u){
           atomicStore(&tally[${header + most}u+2u*n],p.own-1u);
-          atomicStore(&tally[${header + most + 1}u+2u*n],bitcast<u32>(by));
+          atomicStore(&tally[${header + most + 1}u+2u*n],bitcast<u32>(select(by,.1*by,look.around>0u)));
         }
       }
     }
   }
   if(!ready){return;}
   if(p.taker>0u){atomicMax(&marks[2u*p.taker-2u],look.frame);}
+  if(look.around>0u){return;}
   let slot=atomicAdd(&tally[1],1u);
   if(slot>=look.seen){return;}
   seen[slot]=vec4u(some.x,i,atomicAdd(&tally[${header}u+c.group],p.size&65535u),c.group);
@@ -550,7 +553,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
 
   /** The lists that the card writes for one choice. `share` is how much of the first room they get. */
   function listsOf(share: number) {
-    const look = make(256, UNIFORM | COPY_DST)
+    const look = make(288, UNIFORM | COPY_DST)
     const tally = make(tallySize, STORAGE | COPY_SRC | COPY_DST)
     const args = make(4 * (argsAt + 5 * most), STORAGE | INDIRECT)
     let seen: GPUBuffer | undefined,
@@ -599,9 +602,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         encoder: GPUCommandEncoder,
         to: Look,
         slope: number,
-        how: { hide?: boolean; solid?: boolean },
+        how: { hide?: boolean; solid?: boolean; around?: [from: number, to: number] },
       ) {
-        const words = new Float32Array(64)
+        const words = new Float32Array(72)
         const whole = new Uint32Array(words.buffer)
         words.set(to.sides)
         words.set(to.eye, 24)
@@ -610,6 +613,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         words[33] = (to.flat ?? 0) * store.strain
         whole[34] = how.solid ? 1 : 0
         whole[35] = how.hide ? 1 : 0
+        const [begin, end] = how.around ?? [0, pairs.count]
+        whole[28] = end
+        whole[64] = begin
+        whole[65] = how.around ? 1 : 0
         if (to.hide) {
           const { view, projection: p } = to.hide
           // How far off what hides may be, as a share of its distance.
@@ -691,16 +698,39 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           go(pass)
           pass.end()
         }
-        const some = Math.ceil(pairs.count / 64)
+        const some = Math.ceil((end - begin) / 64)
         run('chunks', (pass) => pass.dispatchWorkgroups(Math.min(1024, some), Math.ceil(some / 1024)))
         run('some', (pass) => pass.dispatchWorkgroups(1))
         run('pieces', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
+        if (how.around) return
         run('all', (pass) => pass.dispatchWorkgroups(1))
         run('corners', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
         if (how.solid) hiding!.go(encoder, solids!, out!, args)
       },
     }
     return lists
+  }
+
+  // Have all lists on the card as they are now.
+  function tell(items: Uint32Array<ArrayBuffer>) {
+    // What was asked of the card before must not see what is written now.
+    card.submit()
+    for (const list of all) list.send()
+    const named = (buffer: GPUBuffer, name: string) =>
+      Object.assign(buffer, { label: name + ' ' + buffer.size })
+    if (!marks || marks.size < 8 * steps.count) {
+      marks?.destroy()
+      marks = named(make(16 * Math.max(1024, steps.count), STORAGE | COPY_SRC), 'marks')
+    }
+    if (!work || work.size < 8 * pairs.count) {
+      work?.destroy()
+      work = named(make(16 * Math.max(1024, pairs.count), STORAGE), 'work')
+    }
+    if (!shown || shown.size < items.byteLength) {
+      shown?.destroy()
+      shown = named(make(2 * Math.max(64, items.byteLength), STORAGE | COPY_DST), 'shown')
+    }
+    device.queue.writeBuffer(shown, 0, items)
   }
 
   /** What one view shows. `share` is how much of the first room it gets. */
@@ -741,12 +771,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           })
           told.counts.set(got.subarray(header, header + most))
           enough(got, lists)
-          const real = new Float32Array(got.buffer)
-          for (let i = 0; i < Math.min(got[2], asks); i++) {
-            const a = header + most + 2 * i
-            const one = holder(got[a])
-            store.ask(one.shape, got[a] - one.step, real[a + 1])
-          }
+          ask(got)
           if (before && got.length > tallySize / 4) {
             const solid = got.subarray(tallySize / 4)
             told.hiding = solid[3] / 3
@@ -782,24 +807,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         last = { numbers, shown: to.shown.slice() }
         lastVersion = version
         lastFrame = frame
-        // What was asked of the card before must not see what is written now.
-        card.submit()
-        for (const list of all) list.send()
-        const named = (buffer: GPUBuffer, name: string) =>
-          Object.assign(buffer, { label: name + ' ' + buffer.size })
-        if (!marks || marks.size < 8 * steps.count) {
-          marks?.destroy()
-          marks = named(make(16 * Math.max(1024, steps.count), STORAGE | COPY_SRC), 'marks')
-        }
-        if (!work || work.size < 8 * pairs.count) {
-          work?.destroy()
-          work = named(make(16 * Math.max(1024, pairs.count), STORAGE), 'work')
-        }
-        if (!shown || shown.size < to.shown.byteLength) {
-          shown?.destroy()
-          shown = named(make(2 * Math.max(64, to.shown.byteLength), STORAGE | COPY_DST), 'shown')
-        }
-        device.queue.writeBuffer(shown, 0, to.shown)
+        tell(to.shown)
         const hide = !!to.hide && solid.some((s) => s)
         lists.ready()
         if (hide) {
@@ -821,6 +829,57 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       slots: () => lists.picture(),
       draw: (group: number) => lists.draw(group),
     }
+  }
+  // Ask the store for what the card missed.
+  function ask(got: Uint32Array<ArrayBuffer>) {
+    const real = new Float32Array(got.buffer)
+    for (let i = 0; i < Math.min(got[2], asks); i++) {
+      const at = header + most + 2 * i
+      const one = holder(got[at])
+      store.ask(one.shape, got[at] - one.step, real[at + 1])
+    }
+  }
+  let beyond: ReturnType<typeof listsOf> | undefined
+  let next = 0,
+    found = 0,
+    rested: { eye: number[]; version: number } | undefined
+  /**
+   * Fetch what the eye would need if it turned, or stepped out from behind something. Goes
+   * through a part of all copies at a time, then rests until the eye has moved by `far`.
+   */
+  function ahead(to: Look, far = 1) {
+    const eye = Array.from(to.eye).slice(0, 3)
+    if (next === 0) {
+      if (rested?.version === pairs.count && Math.hypot(...eye.map((n, i) => n - rested!.eye[i])) < far)
+        return
+      rested = { eye, version: pairs.count }
+      found = 0
+    }
+    if (!pairs.count) return
+    frame++
+    tell(to.shown)
+    beyond ??= listsOf(0.01)
+    beyond.ready()
+    const end = Math.min(pairs.count, next + Math.max(65536, Math.ceil(pairs.count / 16 / 64) * 64))
+    const encoder = card.encoder()
+    beyond.choose(encoder, to, to.slope, { around: [next, end] })
+    next = end < pairs.count ? end : 0
+    const last = !next
+    const back = make(tallySize, COPY_DST | MAP_READ)
+    encoder.copyBufferToBuffer(beyond.tally, 0, back, 0, tallySize)
+    card.after(() =>
+      back.mapAsync(GPUMapMode.READ).then(
+        () => {
+          const got = new Uint32Array(back.getMappedRange())
+          ask(got)
+          found = Math.max(found, got[2])
+          back.destroy()
+          // Not all of it could be asked for at once.
+          if (last && found > asks) rested = undefined
+        },
+        () => {},
+      ),
+    )
   }
   // Which shape a step belongs to.
   function holder(step: number) {
@@ -890,6 +949,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       return group
     },
     view,
+    ahead,
     /** How much there is on the card. */
     count: () => ({
       copies: copies.count,

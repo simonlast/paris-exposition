@@ -6,7 +6,7 @@
 
 - **`?gpu` in the address opens the fair with WebGPU.** The scene and its materials stay as they are: three.js gets a context that looks like WebGL and hands everything to WebGPU ([gl.ts](../src/marquetry/gl.ts)), and the shaders are translated while the page runs ([glsl.ts](../src/marquetry/glsl.ts)). The esplanade, drawn in software, differs from today's picture by more than 8 of 255 in 0.08 % of its values. Without the switch nothing changes.
 - **`npm run check:webgpu`** draws small scenes both ways and compares them.
-- **`?gpu&core=new`: the card chooses the pieces** ([chooser.ts](../src/marquetry/chooser.ts)), for the eye, the sun and the mirrors. It leaves out whole chunks, picks each piece by its distance and by what stands before it, and tells which finer ones to fetch. On a scene of 62 shapes no pixel in three views differs by more than 4 of 255 from WebGL, once both choose equally fine.
+- **`?gpu&core=new`: the card chooses the pieces** ([chooser.ts](../src/marquetry/chooser.ts)), for the eye, the sun and the mirrors. It leaves out whole chunks, picks each piece by its distance and by what stands before it, and tells which finer ones to fetch. On a scene of 62 shapes 0.00 % of the pixels in three views differ from WebGL by more than 4 of 255, once both choose equally fine.
 - A trial with plants alone ran in half the time on two hosted Macs, see [bench.md](../docs/bench.md#tries-on-their-own).
 
 ## Did not work
@@ -21,3 +21,13 @@
 - The whole fair with `?gpu&core=new` has not been seen yet, and nothing of the fair has been timed on a Mac with WebGPU.
 - Finding out what is hidden draws rough shapes first. In the small scene that took as many triangles as it left over.
 - Shadows are still drawn whole each time they change. Tiles that are kept come next.
+
+## The whole fair, 23 December 2026
+
+The esplanade first came out as one grey slab. It was the simplest step of the Paris streets, 32 triangles for 6.5 km, which stayed because pieces were sent in the wrong order: what was missed most was fetched first, and what came last was sent first. Now what is missed most is sent first, at most 64 steps are on their way at a time, and what waited 30 frames is asked for anew. A piece that is rougher than was asked for no longer hides what is behind it.
+
+With that the esplanade is drawn with its buildings, gardens and trees. In software, with only 320 MB for pieces, 9 % of the values are still more than 8 off today's picture: plants are coarser for want of room, and some shadows had not been drawn again. Not timed on a Mac yet.
+
+It takes 9 million triangles there. 80,000 bedding plants are in view, and even a plant 300 m off, a pixel or two high, takes 34. About 2 of the 5 million triangles counted for beds are beyond 100 m. Merging far plants is the next saving.
+
+What stands around the eye is now fetched as well, once all that is in view has come, so that a turn of the head does not show rough pieces. Not measured yet.

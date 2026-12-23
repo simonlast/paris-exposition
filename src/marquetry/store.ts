@@ -35,6 +35,10 @@ type Inner = Shape & {
   above: Uint32Array
 }
 const most = 1 << 20
+// How many steps may be on their way, so that what is missed most is never behind the rest.
+const atOnce = 64
+// After so many frames, what still waits is asked for anew, by whoever still misses it.
+const patience = 30
 
 /** Which steps are there, whatever the order they come in. */
 export function readied(pieces: Pieces, source: Source): Shape {
@@ -119,8 +123,8 @@ export function storeOf(
   const idle = new Set<number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
-  let asked: { shape: Inner; step: number; by: number }[] = []
-  let came: { shape: Inner; step: number; bytes: Uint8Array }[] = []
+  let asked: { shape: Inner; step: number; by: number; call: number }[] = []
+  let came: { shape: Inner; step: number; by: number; bytes: Uint8Array }[] = []
   const store = {
     unit,
     bind: () => bind(),
@@ -145,9 +149,13 @@ export function storeOf(
     strain: 1,
     /** Whether something had to wait for room. */
     full: () => starved,
+    /** Whether there is little room left, so that only what is in view should come. */
+    crowded: () => needed + store.read > 0.6 * line * limit || store.used > 0.85 * line * limit,
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + away > 0,
   }
+  let calls = 0,
+    strained = 0
   let away = 0,
     starved = false,
     // Bytes of what cuts use now, and of the simplest pieces.
@@ -306,7 +314,7 @@ export function storeOf(
     if (state[step]) return
     state[step] = 1
     store.reader?.turned(shape, step)
-    asked.push({ shape: shape as Inner, step, by })
+    asked.push({ shape: shape as Inner, step, by, call: calls })
   }
   /** A cut uses a piece, or no longer does. */
   function use(shape: Shape, i: number) {
@@ -317,21 +325,31 @@ export function storeOf(
     const s = shape.taker[i]
     if (s >= 0) letGo(shape as Inner, s)
   }
-  let calls = 0
   /** Send up to so many bytes of what was asked for, what is missed most first. */
   function load(bytes: number) {
     const before = store.sent
     let full = false
-    if (store.strain > 1 && ++calls % 30 === 0 && needed + store.read < 0.7 * line * limit)
+    calls++
+    if (store.strain > 1 && ++strained % 30 === 0 && needed + store.read < 0.7 * line * limit)
       store.strain = Math.max(1, store.strain / 1.1)
+    const old = asked.filter(({ call }) => calls - call > patience)
+    if (old.length) {
+      asked = asked.filter(({ call }) => calls - call <= patience)
+      for (const { shape, step } of old) {
+        shape.state[step] = 0
+        store.reader?.turned(shape, step)
+      }
+      store.version++
+    }
     asked.sort((a, b) => a.by - b.by)
-    while ((came.length || asked.length) && store.sent - before < bytes && !full) {
+    came.sort((a, b) => a.by - b.by)
+    while ((came.length || (asked.length && away < atOnce)) && store.sent - before < bytes && !full) {
       const next = came.pop()
       if (next) {
         full = !land(next.shape, next.step, next.bytes)
         continue
       }
-      const { shape, step } = asked.pop()!
+      const { shape, step, by } = asked.pop()!
       const { at, begin } = shape
       const part = shape.source(at[begin[step]], at[begin[step + 1]])
       if (part instanceof Uint8Array) full = !land(shape, step, part)
@@ -339,7 +357,7 @@ export function storeOf(
         away++
         part
           .then(
-            (bytes) => void came.push({ shape, step, bytes }),
+            (bytes) => void came.push({ shape, step, by, bytes }),
             () =>
               void setTimeout(() => {
                 shape.state[step] = 0

@@ -36,33 +36,33 @@ Not a run over the places, so not in the history.
 
 **The card chooses the pieces (WebGPU), 22 December 2026.** `node tools/cardTrial.mjs`, a field of plants on a hosted Mac (macos-26, run 51174765041). Both ways draw the same picture but for 0.39 % of the pixels, counted in software.
 
-| Plants | Way | Our own code, ms | Whole frame, ms | Slowest, ms |
-|---|---|---|---|---|
-| 7,120, moving | WebGL | 3.3 | 14.4 | 374.8 |
-| | WebGPU | 0.1 | 7.1 | 8.0 |
-| 7,120, standing still | WebGL | 1.2 | 10.2 | 14.7 |
-| | WebGPU | 0.1 | 6.7 | 7.3 |
-| 28,480, moving | WebGL | 12.7 | 40.5 | 84.2 |
-| | WebGPU | 0.1 | 18.3 | 45.2 |
-| 28,480, standing still | WebGL | 4.2 | 25.7 | 53.2 |
-| | WebGPU | 0.1 | 18.5 | 36.7 |
+| Plants                 | Way    | Our own code, ms | Whole frame, ms | Slowest, ms |
+| ---------------------- | ------ | ---------------- | --------------- | ----------- |
+| 7,120, moving          | WebGL  | 3.3              | 14.4            | 374.8       |
+|                        | WebGPU | 0.1              | 7.1             | 8.0         |
+| 7,120, standing still  | WebGL  | 1.2              | 10.2            | 14.7        |
+|                        | WebGPU | 0.1              | 6.7             | 7.3         |
+| 28,480, moving         | WebGL  | 12.7             | 40.5            | 84.2        |
+|                        | WebGPU | 0.1              | 18.3            | 45.2        |
+| 28,480, standing still | WebGL  | 4.2              | 25.7            | 53.2        |
+|                        | WebGPU | 0.1              | 18.5            | 36.7        |
 
 Once more on another Mac (macos-15, run 51182044919), with room for ten times the plants:
 
-| Plants | Way | Our own code, ms | Whole frame, ms | Slowest, ms |
-|---|---|---|---|---|
-| 7,120, moving | WebGL | 4.4 | 17.0 | 79.7 |
-| | WebGPU | 0.1 | 7.1 | 14.6 |
-| 7,120, standing still | WebGL | | 10.9 | |
-| | WebGPU | | 7.3 | |
-| 28,480, moving | WebGL | 13.4 | 41.8 | 75.6 |
-| | WebGPU | 0.2 | 19.4 | 64.9 |
-| 28,480, standing still | WebGL | | 25.9 | |
-| | WebGPU | | 18.7 | |
-| Ten times the first, moving | WebGL | 30.6 | 96.6 | 175.8 |
-| | WebGPU | 0.1 | 46.5 | 82.8 |
-| Ten times the first, standing still | WebGL | 16.8 | 71.8 | |
-| | WebGPU | 0.2 | 42.9 | |
+| Plants                              | Way    | Our own code, ms | Whole frame, ms | Slowest, ms |
+| ----------------------------------- | ------ | ---------------- | --------------- | ----------- |
+| 7,120, moving                       | WebGL  | 4.4              | 17.0            | 79.7        |
+|                                     | WebGPU | 0.1              | 7.1             | 14.6        |
+| 7,120, standing still               | WebGL  |                  | 10.9            |             |
+|                                     | WebGPU |                  | 7.3             |             |
+| 28,480, moving                      | WebGL  | 13.4             | 41.8            | 75.6        |
+|                                     | WebGPU | 0.2              | 19.4            | 64.9        |
+| 28,480, standing still              | WebGL  |                  | 25.9            |             |
+|                                     | WebGPU |                  | 18.7            |             |
+| Ten times the first, moving         | WebGL  | 30.6             | 96.6            | 175.8       |
+|                                     | WebGPU | 0.1              | 46.5            | 82.8        |
+| Ten times the first, standing still | WebGL  | 16.8             | 71.8            |             |
+|                                     | WebGPU | 0.2              | 42.9            |             |
 
 At ten times the plants both draw 27 to 28 million triangles. So the card's own time still grows with the triangles, and the next gains are fewer of them: those behind others, and those in shadows. A run on macos-15 at the first commit failed, and its log is gone. One Mac and one run each, so the ratio counts and not the milliseconds.
 
