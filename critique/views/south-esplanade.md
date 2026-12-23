@@ -1976,7 +1976,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 3 · beauty
 | Beds, brick edges and path | fail | fail | one even speckle of gravel, equal clean blocks |
 | Yellow marble, tiles and roof edge | fail | fail | two gilt plaques overlap at the corner |
 
-**Next:** White chairs stood in the open door.
+**Next:** The pot at the left is redder and holds red flowers. In the photograph it is paler, with blue ones.
 
 ## A45711S
 
