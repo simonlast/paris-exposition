@@ -41,6 +41,9 @@ async function open(plain, size = {}, canvas = document.createElement('canvas'),
     },
     async picture() {
       shown.draw()
+      // A picture without new shadows takes the fast way, once its draws were written down.
+      for (let k = 0; k < 3 && joined && !shown.repeated(); k++) shown.draw()
+      if (joined && !shown.repeated()) throw Error('Nothing was repeated')
       return Array.from(await shown.read())
     },
     close() {

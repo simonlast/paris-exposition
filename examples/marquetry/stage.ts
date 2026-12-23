@@ -38,7 +38,8 @@ export async function stage(
   }
   function draw() {
     if (joined?.recast()) renderer.shadowMap.needsUpdate = true
-    joined?.prepare(camera, undefined, renderer.shadowMap.needsUpdate)
+    // Nothing is known to be hidden. Without the function its draws would not be repeated.
+    joined?.prepare(camera, () => false, renderer.shadowMap.needsUpdate)
     renderer.render(scene, camera)
     joined?.done()
   }
@@ -49,6 +50,8 @@ export async function stage(
     sun,
     /** Ends when every shape is in pieces. */
     ready,
+    /** How many of the last draws were repeated from an earlier picture. */
+    repeated: () => joined?.repeats(camera)?.repeated ?? 0,
     draw,
     size(width: number, height: number, density = 1) {
       renderer.setPixelRatio(density)
