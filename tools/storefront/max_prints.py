@@ -273,8 +273,8 @@ place('wax', rgb(232, 194, 162) * (1 + 0.016 * noise(120, 120, 14))[..., None], 
 
 # Fair hair: fine comb marks only. The waves are carved.
 comb = noise(240, 240, 1.0, 30)
-place('blond', rgb(214, 178, 122) * (0.95 + 0.07 * comb)[..., None], 1600, 820)
-place('hair', rgb(46, 30, 24) * (0.95 + 0.1 * comb)[..., None], 1804, 1064)
+place('blond', rgb(214, 178, 122) * (0.99 + 0.012 * comb)[..., None], 1600, 820)
+place('hair', rgb(46, 30, 24) * (0.97 + 0.05 * comb)[..., None], 1804, 1064)
 
 # Coat of the far figure: long pale fringe on dark, and a figured skirt.
 x = np.arange(300)

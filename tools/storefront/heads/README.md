@@ -6,6 +6,7 @@
 - **Made by:** `python tools/storefront/head_scan.py <the zip> <a work folder>`, about three minutes after reading.
 - **Kept from the scan:** face, ears and the waves of the hair.
 - **Changed:** curls and bands beside the ears are evened out, the bun is closed over with the strands next to it, and the neck is straight and slim. The slick hair follows the figure in the photograph of Siégel's shop (Maciet 309-20-39).
+- **Paint:** inferred, also in the Batik shop, where the plate shows only a pale head.
 - **Inferred:** no photograph of the bridge shows a wax face large enough to copy. The lowered lids follow Siégel's figure, the only one that can be read.
 
 File: four counts (skin points, skin faces, hair points, hair faces), then for skin and hair the points in 1/100 mm, normals times 32,000 and faces. Gzipped.

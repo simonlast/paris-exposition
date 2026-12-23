@@ -14,6 +14,16 @@ import { curve } from './shoes.mjs'
 
 const { PNG } = createRequire(import.meta.url)('pngjs')
 const tau = 2 * Math.PI
+// The direction in which a distance grows fastest.
+const slope = (d, p) => {
+  const e = 0.0015
+  const at = (x, y, z) => d(V(p.x + x, p.y + y, p.z + z))
+  return V(
+    at(e, 0, 0) - at(-e, 0, 0),
+    at(0, e, 0) - at(0, -e, 0),
+    at(0, 0, e) - at(0, 0, -e),
+  ).normalize()
+}
 
 // heads/*.bin: counts, then skin and hair, each as points in 1/100 mm, normals and faces.
 const heads = {}
@@ -173,12 +183,34 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       crop = -0.19,
       small = false,
       hat = false,
+      onto,
     } = {},
   ) {
-    const frame = at.clone().multiply(new Matrix4().makeScale(0.95, 1.02, 1))
+    const stretch = V(0.95, 1.02, 1)
+    const frame = at.clone().multiply(new Matrix4().makeScale(stretch.x, stretch.y, stretch.z))
     const style = slick ? 'slick' : knot ? 'knot' : 'waved'
     const { skin } = carved(style + (small === true ? '-small' : '')),
       { hair: locks } = carved(style + (small ? '-small' : ''))
+    const gap = (q) => onto(q.clone().multiply(stretch))
+    // From the throat down the skin settles onto the neck of the bust, a distance
+    // in the head's own frame, so that both are one surface.
+    const settled = ({ p, n, index }) => {
+      const low = p.map((q) => {
+          const t = Math.min(1, Math.max(0, (-0.118 - q.y) / 0.034))
+          return t * t * (3 - 2 * t)
+        }),
+        out = p.map((q) => slope(gap, q))
+      return {
+        index,
+        p: p.map((q, i) => {
+          if (!low[i]) return q
+          const r = q.clone()
+          for (let k = 0; k < 4; k++) r.addScaledVector(slope(gap, r), -gap(r))
+          return r.lerp(q, 1 - low[i])
+        }),
+        n: n.map((v, i) => v.clone().lerp(out[i], low[i]).normalize()),
+      }
+    }
     const lay = ({ p, n, index }, o, uv, hidden = () => false) => {
       const kept = new Map()
       const v = (i) => {
@@ -193,7 +225,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       o.done()
     }
     lay(
-      skin,
+      onto ? settled(skin) : skin,
       part('wax', painted ? 'face' : 'wax', { frame, tint: 1.06 }),
       painted ? onPaint : (p) => [p.x * 5 + p.z * 4, p.y * 4],
       (p) => p.y < crop,
@@ -212,6 +244,37 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       (p.y + 0.57 * p.z) * (slick ? 7 : 4.5) + 0.5,
       p.z * 0.8,
     ])
+  }
+  // A head on its bare neck and bust. chest is a list of distances in the frame
+  // of the figure, base the pit of the neck and thick its radius there.
+  function bust(
+    look,
+    frame,
+    chest,
+    { base = V(0, 1.36, -0.01), thick = 0.052, low, high, cell = 0.0105, ...o } = {},
+  ) {
+    const into = frame.clone().invert().multiply(look),
+      back = into.clone().invert(),
+      size = look.getMaxScaleOnAxis() / frame.getMaxScaleOnAxis()
+    const at = (y, z) => V(0, y, z).applyMatrix4(into)
+    const throat = at(-0.136, -0.078)
+    const d = blend(
+      0.035,
+      ...chest,
+      // The neck first follows the head, then bends to the chest.
+      blend(
+        0.012,
+        capsule(at(-0.1, -0.082), throat, 0.0395, 0.0395),
+        capsule(base, throat, thick, 0.0405),
+      ),
+    )
+    head(look, { ...o, onto: (q) => d(q.clone().applyMatrix4(into)) / size })
+    solid(d, low, high, 'wax', {
+      frame,
+      cell,
+      tint: 1.06,
+      hidden: (q) => q.clone().applyMatrix4(back).y > -0.16,
+    })
   }
   // Legs in silk and strapped shoes. Feet are given as [x, z, turn].
   function legs(
@@ -448,5 +511,5 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       },
     )
   }
-  return { solid, head, legs, hand, lay, normals, shells, outward: OUT, yoke }
+  return { solid, head, bust, legs, hand, lay, normals, shells, outward: OUT, yoke }
 }

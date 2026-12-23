@@ -19,7 +19,7 @@ const emit = (sim, region, uv, o) =>
   kit.emit(sim, region, uv, { finish: sheen.has(region) ? 'silk' : 'cloth', ...o })
 const { opening, floor, head: top, near, post, turn, jamb, end, back } = becker
 const low = becker.ground
-const { solid, head, legs, hand } = mannequins(kit, { floor: floor + 0.001 })
+const { solid, bust, legs, hand } = mannequins(kit, { floor: floor + 0.001 })
 const tau = 2 * Math.PI
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
 const mix = (a, b, t) => a + (b - a) * t
@@ -325,19 +325,12 @@ const step = (f, toe, heel) => {
   // One foot behind the other, both read off the boards.
   legs(f, [step(f, foot(221, 1051), foot(249, 974, 0.07)), step(f, foot(380, 1092), foot(312, 1064))], { top: 0.5, region: 'hose', cell: 0.0078, shod }) // prettier-ignore
   const look = on(f, 0.084, 1.64, 0.035, 0.24, 1.15, 0.02)
-  head(look, { hair: 'hair', knot: true, crop: -0.128 })
-  const inward = (y, z) => V(0, y, z).applyMatrix4(look).applyMatrix4(f.clone().invert())
-  const nape = inward(-0.112, -0.079),
-    throat = inward(-0.132, -0.076)
-  const bust = blend(
-    0.04,
+  const chest = [
     egg(V(0, 1.31, 0), V(0.165, 0.13, 0.1)),
     capsule(V(-0.1, 1.372, -0.012), V(0.1, 1.372, -0.012), 0.04),
-    // The neck first follows the head, then bends to the chest.
-    capsule(nape, throat, 0.0395, 0.041),
-    capsule(V(0.004, 1.36, -0.01), throat, 0.056, 0.042),
-  )
-  solid(bust, V(-0.21, 1.2, -0.15), V(0.21, 1.62, 0.15), 'wax', { frame: f, cell: 0.0095, tint: 1.04 })
+  ]
+  const [low, high] = [V(-0.21, 1.2, -0.15), V(0.21, 1.62, 0.15)]
+  bust(look, f, chest, { base: V(0.004, 1.36, -0.01), low, high, hair: 'hair', knot: true })
 
   // Her left arm, bent across, with the fingers laid on the lamé.
   const shoulder = V(0.152, 1.362, -0.012),
@@ -599,12 +592,9 @@ const step = (f, toe, heel) => {
   const p = collas(872, 892, 4.3)
   const f = pose(p.x, floor, p.z, 0, -2.0)
   legs(f, [[-0.075, 0.03, 0.5], [0.05, -0.02, 1.15]], { top: 0.5, region: 'hose', cell: 0.0078, shod }) // prettier-ignore
-  const look = on(f, 0.03, 1.655, 0.064, 0.24, 0.85)
-  head(look, { hair: 'dark', crop: -0.128 })
-  const inward = (y, z) => V(0, y, z).applyMatrix4(look).applyMatrix4(f.clone().invert())
-  const nape = inward(-0.112, -0.079),
-    throat = inward(-0.12, -0.07)
-  solid(blend(0.04, egg(V(0, 1.32, 0), V(0.165, 0.13, 0.1)), capsule(V(-0.1, 1.385, -0.012), V(0.1, 1.385, -0.012), 0.04), blend(0.012, capsule(nape, throat, 0.041, 0.041), capsule(V(0, 1.36, 0.014), throat, 0.051, 0.041))), V(-0.21, 1.2, -0.15), V(0.21, 1.62, 0.15), 'wax', { frame: f, cell: 0.0095, tint: 1.04 }) // prettier-ignore
+  const look = on(f, 0.03, 1.655, 0.074, 0.24, 0.85)
+  const chest = [egg(V(0, 1.32, 0), V(0.165, 0.13, 0.1)), capsule(V(-0.1, 1.385, -0.012), V(0.1, 1.385, -0.012), 0.04)] // prettier-ignore
+  bust(look, f, chest, { base: V(0, 1.36, 0.022), thick: 0.046, low: V(-0.21, 1.2, -0.15), high: V(0.21, 1.62, 0.15), hair: 'dark' }) // prettier-ignore
   const dress = sheath({ neck: (a) => 1.425 + 0.02 * Math.abs(Math.sin(a)), hem: 0.43, girth: (v) => 0.6 + 0.44 * Math.min(1, v * 6) ** 0.7 + 0.1 * v, folds: 9, fold: 0.05 }) // prettier-ignore
   dress.p.forEach((q) => q.applyMatrix4(f))
   emit(dress, 'scroll', (u, v) => [u * 2 + 0.3, v * 1.15], { tint: 1.25, fill: 0.15 })

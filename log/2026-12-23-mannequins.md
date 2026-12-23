@@ -14,7 +14,8 @@ Twenty figures shared one coarse head: soft solids with staring eyes painted on.
 - **Lowered lids.** Marble eyes have no pupils. Painted open they stare. A line of lashes on the lower rim closes them, as on Siégel's figure in the plate.
 - **Thin paint** (`face.py`): cheeks, lips, a shadow on the lid, a thin brow. The carving does the rest.
 - **Hats** press the hair flat (`hat: true`), and hats keep their own shape.
-- **Necks** follow the axis of the head for 4 cm and then bend to the chest. Before that a ledge showed at the nape.
+- **Head, neck and bust are one surface** (`bust` in `mannequin.mjs`). A first critic called 7 of 14 heads unsettling, most of all because a line under the chin made the head look set on. From the throat down the carved skin now settles onto the neck of the bust, with its normals.
+- **A soft shade along the hairline** takes away the look of a bathing cap.
 
 ## Did not work
 
@@ -25,5 +26,4 @@ Twenty figures shared one coarse head: soft solids with staring eyes painted on.
 ## Open
 
 - Clothes are stiff. Another thread works out one way to drape them for all shops.
-- Collars of the dark coats in Fourrures MAX have ragged points.
 - Shoes.

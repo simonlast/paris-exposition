@@ -15,7 +15,7 @@ const kit = stock(new URL('./batik.json', import.meta.url))
 const { parts, part, grid, box, tube, lathe, emit, random, bake } = kit
 const { half, plinth, floor, top, pane, depth, uprights, rails } = atelier
 const iron = JSON.parse(readFileSync(new URL('./batik-iron.json', import.meta.url)))
-const { solid, head, legs, hand } = mannequins(kit, { floor, front: pane - 0.01 })
+const { solid, bust, legs, hand } = mannequins(kit, { floor, front: pane - 0.01 })
 const tau = 2 * Math.PI
 const since = (n) => process.env.TIMES && console.log(n, Math.round(performance.now()))
 // Heights in the photograph start at the plinth.
@@ -1195,21 +1195,13 @@ since('The lady in the')
   // Slim, as the plate has her: 36 cm across the shoulders.
   const g = f.clone().multiply(new Matrix4().makeScale(0.86, 1, 0.94))
   const look = on(f, -0.004, 1.632, 0.062, 0.03, -0.88, 0.04)
-  head(look, { hair: 'jacket', painted: false, knot: true, crop: -0.128 })
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   // Bust under the low neckline.
-  const inward = (y, z) => V(0, y, z).applyMatrix4(look).applyMatrix4(g.clone().invert())
-  const nape = inward(-0.112, -0.079),
-    throat = inward(-0.132, -0.076)
-  const bust = blend(
-    0.04,
+  const chest = [
     egg(V(0, 1.31, 0.0), V(0.165, 0.13, 0.1)),
     capsule(V(-0.1, 1.355, -0.012), V(0.1, 1.355, -0.012), 0.038),
-    // The neck first follows the head, then bends to the chest.
-    capsule(nape, throat, 0.0395, 0.041),
-    capsule(V(0.004, 1.35, -0.014), throat, 0.056, 0.042),
-  )
-  solid(bust, V(-0.2, 1.2, -0.14), V(0.2, 1.6, 0.14), 'wax', { frame: g, cell: 0.0095, tint: 1.04 })
+  ]
+  bust(look, g, chest, { base: V(0.004, 1.35, -0.014), low: V(-0.2, 1.2, -0.14), high: V(0.2, 1.6, 0.14), hair: 'jacket', knot: true }) // prettier-ignore
   const nx = 120,
     ny = 66,
     hem = 0.235

@@ -321,14 +321,17 @@ def compose():
         + np.maximum(np.abs(Y + 0.018) - 0.007, 0) * 1.1
     )
     S = np.where(Z < -0.112, smax(S, (np.abs(X) - lim) * 0.8, 0.005), S)
+    # The back of the skull runs into the nape at a slant, with no shelf.
     clip = (
         np.interp(
-            Z, [-0.2, -0.13, -0.10, -0.05, -0.03, 0.02], [-0.066, -0.066, -0.066, -0.088, -0.103, -0.113]
+            Z,
+            [-0.2, -0.165, -0.13, -0.105, -0.05, -0.03, 0.02],
+            [-0.022, -0.044, -0.064, -0.074, -0.088, -0.103, -0.113],
         ).astype(np.float32)
         - Y
     )
     clip = gaussian_filter(clip, 6)
-    head = smax(S, clip * 0.9, 0.022)
+    head = smax(S, clip * 0.85, 0.03)
     neck = smin(
         cap((0, -0.03, -0.086), (0, -0.165, -0.080), 0.045, 0.0425),
         cap((0, -0.165, -0.080), (0, -0.24, -0.072), 0.044, 0.092),
