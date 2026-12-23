@@ -990,7 +990,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 7. The bronze children are waxy and upright
 8. The fluting of the urns is knife clean, where the bowls are almost smooth
 
-**Next:** The walls behind carry a false grid of tiles with stray ticks. The photograph has flutes, and release 35 had them.
+**Next:** The ground is a coarse, blotchy noise. The photograph has it pale and smooth.
 
 ## A45522S
 
@@ -3476,7 +3476,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 2.5 · planting 2 · light 2.5 · 
 7. The hedge and the beds are of uniform leaves
 8. A globe stands on the corner of the roof, which the photograph does not show
 
-**Next:** The niches are closed by a flat panel. The state before had a real recess, and the photograph shows a bronze in each.
+**Next:** The niches are empty. The photograph shows a bronze in each.
 
 ## A47973
 
