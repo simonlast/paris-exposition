@@ -5,6 +5,12 @@
 declare module 'virtual:shapes' {
   const files: { url: string; jobs: number[] }[]
   export default files
+  // Files of the full version of large shapes, by place, and for each shape how far
+  // its light version strays (src/renderer/later.ts) and the balls it stands in.
+  export const later: {
+    url: string
+    shapes: { error: number; far: number; balls: [number, number, number, number][] }[]
+  }[]
 }
 
 // The light versions of all statues, from tools/statues.mjs. Empty while developing.

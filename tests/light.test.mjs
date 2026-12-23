@@ -1,44 +1,54 @@
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { lightPattern } from '../src/scoring/light.ts'
-const w = 128,
-  h = 96
-const blocks = Uint8Array.from({ length: w * h }, (_, i) => (Math.floor((i % w) / 16) % 2 ? 80 : 120))
-test('Light patterns retain polarity and separate exposure from local contrast', () => {
-  const same = lightPattern(
-    blocks,
-    blocks.map((x) => 2 * x),
-    w,
-    h,
-    8,
+import { test } from 'node:test'
+import * as T from 'three'
+import { laterOf } from '../src/renderer/later.ts'
+import { Packer, unpack } from '../src/workshop/pack.ts'
+import { open } from '../src/workshop/stored.ts'
+import { mark, placesIn, split } from '../tools/light.mjs'
+import { pack } from '../tools/shapes.mjs'
+
+const one = (g) => {
+  const packer = new Packer()
+  packer.add(g)
+  return pack({ kind: 'late', pack: packer.pack })
+}
+
+test('large shapes are split into a light version and the shape itself, unchanged', async () => {
+  const ball = new T.SphereGeometry(2, 100, 60),
+    small = new T.BoxGeometry().toNonIndexed(),
+    moved = new T.SphereGeometry(2, 100, 60)
+  const shapes = [ball, small, moved]
+  const packer = new Packer()
+  shapes.forEach((g) => packer.add(g))
+  const data = await pack({ kind: 'monuments', pack: packer.pack })
+  const marks = shapes.map(mark)
+  // Its builder changed this one, so it may not be taken apart.
+  moved.attributes.position.setX(0, 9)
+  const scene = new T.Scene()
+  for (const [i, g] of shapes.entries()) {
+    const mesh = new T.Mesh(g, new T.MeshStandardMaterial())
+    mesh.position.set(100 * i, 0, 0)
+    scene.add(mesh)
+  }
+  const parted = await split(
+    [{ data, marks, stand: shapes }],
+    placesIn(scene, () => undefined, [0, 0.04]),
+    new T.Vector3(0, 0, 80),
+    one,
   )
-  assert.equal(same.agreement, 1)
-  assert.equal(same.ratio, 1)
-  const reversed = lightPattern(
-    blocks,
-    blocks.map((x) => 200 - x),
-    w,
-    h,
-    8,
-  )
-  assert.ok(reversed.agreement < -0.94)
-  const flat = lightPattern(
-    blocks,
-    blocks.map((x) => 50 + x / 2),
-    w,
-    h,
-    8,
-  )
-  assert.ok(flat.agreement > 0.99 && flat.ratio > 0.48 && flat.ratio < 0.52)
-})
-test('Covering frame and blank regions stay out of lighting measurements', () => {
-  const marked = blocks.map((x, i) => (i % w < 10 || i < 7 * w ? 0 : x))
-  assert.deepEqual(lightPattern(marked, blocks, w, h, 8), lightPattern(blocks, blocks, w, h, 8))
-  const blank = new Uint8Array(w * h).fill(180)
-  const result = lightPattern(blocks, blank, w, h, 8)
-  assert.equal(result.ratio, 0)
-  assert.equal(result.agreement, 0)
-  assert.throws(() => lightPattern(blank, blocks, w, h, 8), /reference contrast/)
-  assert.throws(() => lightPattern(blocks, blocks, w, h, 18), /dimensions/)
-  assert.throws(() => lightPattern(blank, blocks, w, h - 1, 8), /dimensions/)
+  assert.equal(parted.late.length, 1)
+  assert.deepEqual(parted.late[0].shapes[0].balls, [[0, 0, 0, 2.02]])
+  const [stored] = await open(parted.jobs[0])
+  const [light, box, whole] = unpack(stored.pack)
+  assert.ok(light.index.count < ball.index.count / 2)
+  assert.equal(laterOf(light).corners, ball.index.count)
+  assert.equal(mark(box), marks[1])
+  assert.equal(mark(whole), marks[2])
+  assert.ok(!laterOf(box) && !laterOf(whole))
+  // No corner strays, as they are corners of the shape itself.
+  const at = light.attributes.position
+  for (let i = 0; i < at.count; i++)
+    assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(at, i).length() - 2) < 1e-3)
+  const [late] = await open(parted.late[0].data)
+  assert.equal(mark(unpack(late.pack)[0]), marks[0])
 })

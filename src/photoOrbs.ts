@@ -71,6 +71,11 @@ function buildings() {
       walls.push(wall(x, z - 1.2, w, d - 2.4, h, rot))
       continue
     }
+    // The corners of Roubaix are cut, and A46158S looks past one of them.
+    if (place.ref === '16') {
+      walls.push(wall(x, z, w, d - 5.9, h, rot), wall(x, z, w - 5.9, d, h, rot))
+      continue
+    }
     if (kind !== 'honour') {
       walls.push(wall(x, z, w, d, h, rot))
       continue

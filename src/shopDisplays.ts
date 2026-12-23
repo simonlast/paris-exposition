@@ -32,7 +32,8 @@ export const displays: Record<string, string> = {
   ESRiver6: 'Francis Jourdain’s ceramics on stepped iron shelves',
   ESRiver7: 'The empty D.I.M. room, with the avenue beyond',
   ESStreet1: 'The three projecting vitrines of L’Acropole',
-  ESStreet2: 'Pairs of gloves below the three ALEXANDRE signs',
+  ESStreet2:
+    'Embroidered gauntlets, gloves and bags behind beaten iron, below the three ALEXANDRE signs',
   ESStreet3: 'René Herbst’s furniture and recessed entrance',
   ESStreet4: 'Printed furnishing fabrics behind folded glass',
   ESStreet5: 'Shoe silhouettes around a small recessed case',

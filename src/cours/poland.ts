@@ -1360,11 +1360,13 @@ function court(f: Form) {
       f.box(0, 3.19, 0.1, 1.75, 1.81, 0.2)
       f.box(0, 5.0, 0.06, 3.36, 0.2, 0.36, 0.015)
       f.use('stone', shade)
-      f.box(0, 0, 0.4, 3.7, 0.16, 0.9, 0.012)
-      f.box(0, 0.16, 0.25, 3.6, 0.18, 0.6, 0.012)
+      // One pale slab at the door, and a grey flag flush with the gravel. A45678S.
+      f.box(0, 0, 0.31, 3.7, 0.335, 0.76, 0.012)
+      f.use('stone', 0x8f8b80)
+      f.box(-0.2, 0, 0.99, 1.5, 0.03, 0.56, 0.008)
       // A thick coir mat lies before the sill.
       f.use('weave', 0x6b5836)
-      f.box(0.02, 0.34, 0.325, 1.62, 0.025, 0.4, 0.008)
+      f.box(0.02, 0.335, 0.44, 1.62, 0.025, 0.42, 0.008)
       f.use('plaster', bright)
       for (const s of [-1, 1]) f.box(s * 0.99, floor, 0.24, 0.24, 2.98, 0.12, 0.01)
       f.box(0, 3.18, 0.24, 2.22, 0.2, 0.12, 0.01)
@@ -1768,7 +1770,7 @@ function flagMast(f: Form) {
 // The cloth on the mast. It is the brown of the pole in A45411S and hangs to
 // about 2.7 m; no other colour shows there.
 export const polandFlag = () =>
-  raise('calm', 'poland', mast.x, mast.height - 0.4, mast.z, 0.12, { size: 1.72, begin: 3.6 })
+  raise('calm', 'poland', mast.x, mast.height - 0.4, mast.z, 0.12, { size: 1.72, begin: 20.9 })
 
 export function polandPavilion() {
   const f = new Form(66)

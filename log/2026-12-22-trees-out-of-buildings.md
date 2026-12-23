@@ -9,7 +9,7 @@
 
 ## Did not work
 
-- Taking out every tree that could not be cleared entirely. Six stand on the plan hard against a house, so they stay, cut back as far as it goes, with up to 4% of their leaves behind a wall.
+- Taking out every tree that could not be cleared entirely. Six stand on the plan hard against a house, so they stay, cut back as far as it goes, with up to 6% of their leaves behind a wall.
 
 ## Open
 

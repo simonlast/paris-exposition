@@ -94,10 +94,8 @@ function portico(floor: number) {
       const x = from + 0.16 + ((wide - 0.32) * k) / (teeth - 1)
       span(x - 0.155, x + 0.155, 8.76, 8.96, 0.03, wall - 0.1, cap)
     }
-    // No photograph shows a leaf in these openings, only darkness. The doors
-    // stood open on a lobby, which belgianCrown.ts closes further in.
-    for (const s of both) box(mid + s * half * 0.98, floor, -2.04, 0.07, inner - floor, 0.14, iron)
-    box(mid, inner - 0.08, -2.04, 2 * half, 0.08, 0.14, iron)
+    // No photograph shows a leaf or a frame in these openings, only darkness.
+    // belgianCrown.ts closes them further in.
   }
   span(-edge, edge, 0, floor, -2.6, -4.9, 0xa39b8e)
   // Ceiling of the porch, then the cornice that passes behind the pilasters
@@ -253,12 +251,18 @@ function tallLight(x: number, z: number, posts = false) {
 function flag(x: number, y: number, z: number) {
   drum(x, y, z, 0.3, 0.12, cap, 12)
   drum(x, y + 0.12, z, 0.2, 0.34, bed, 10, 0.7)
-  mast({ height: 7.5, foot: 0.06, tip: 0.035, colour: 0x4a4540, end: 'ball', cleat: 1.2 }, x, y + 0.4, z, {
-    kind: 'limp',
-    design: 'belgium',
-    drop: 0.08,
-    begin: x > 0 ? 10.8 : 4.8,
-  })
+  mast(
+    { height: 7.5, foot: 0.06, tip: 0.035, colour: 0x4a4540, end: 'ball', cleat: 1.2 },
+    x,
+    y + 0.4,
+    z,
+    {
+      kind: 'limp',
+      design: 'belgium',
+      drop: 0.08,
+      begin: x > 0 ? 13.5 : 3.1,
+    },
+  )
 }
 // Lower block between the hall and the galleries, with two rows of pierced
 // ornament on the side.

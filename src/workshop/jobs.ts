@@ -10,7 +10,7 @@ import { keepTiers, tierShapes } from '../renderer/tiers.ts'
 import { pomoneInside } from '../pomoneHall.ts'
 import { onEsplanade } from '../south/index.ts'
 import { keepMade, type Made, type Recorded } from './made.ts'
-import { Packer, portable, unpack, type Pack } from './pack.ts'
+import { Packer, portable, unpack, type Pack, type Whole } from './pack.ts'
 
 // Work that needs no renderer. Each job runs the ordinary builder and sends
 // its finished shapes back, where the same builder finds them already made.
@@ -53,6 +53,8 @@ type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
 export type Result =
   | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
   | { kind: 'lambert'; pack: Pack; reliefs: Relief[] }
+  // The full version of a shape that came light. See src/renderer/later.ts.
+  | { kind: 'late'; pack: Pack }
   // What only a build makes: see made.ts.
   | {
       kind: 'made'
@@ -131,29 +133,43 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   return { result: { kind: job.kind, pack: packer.pack, reliefs }, transfer: [] }
 }
 
-// Everything else that a build made while it put the whole fair together.
+// Everything else that a build made while it put the whole fair together, and which
+// shape of the scene each one is.
 export function collect({ made, reliefs, tiers }: Recorded) {
   const packer = new Packer()
+  const stand: T.BufferGeometry[] = []
+  const add = (g: T.BufferGeometry, own = g) => {
+    const id = packer.add(g)
+    stand[id] = own
+    return id
+  }
   const list: Relief[] = []
   for (const [key, { shape, copy }] of reliefs) {
     if (!portable(copy)) continue
     const found = tiers.find((t) => t.shape === shape)
     list.push({
       key,
-      shape: packer.add(copy),
+      shape: add(copy, shape),
       size: found?.size.toArray(),
-      tiers: (found?.shapes ?? []).map((g) => packer.add(g === shape ? copy : g)),
+      tiers: (found?.shapes ?? []).map((g) => add(g === shape ? copy : g, g)),
     })
   }
-  const own = [...made].map(([key, { shapes, rest }]) => {
+  const own = [...made].map(([key, { shapes, stand, rest }]) => {
     if (!shapes.every(portable)) throw Error('Only plain shapes can be made in advance: ' + key)
-    return { key, shapes: shapes.map((g) => packer.add(g)), rest }
+    return { key, shapes: shapes.map((g, i) => add(g, stand[i])), rest }
   })
-  return { kind: 'made', pack: packer.pack, reliefs: list, made: own } satisfies Result
+  const result = { kind: 'made', pack: packer.pack, reliefs: list, made: own } satisfies Result
+  return { result, stand }
 }
 
-export function receive(result: Result) {
-  const shapes = unpack(result.pack)
+// Hand the shapes to their builders. `whole` has those that need not wait.
+export function receive(result: Result, whole?: Whole) {
+  const shapes = unpack(result.pack, whole)
+  give(result, shapes)
+  return shapes
+}
+function give(result: Result, shapes: T.BufferGeometry[]) {
+  if (result.kind === 'late') return
   if (result.kind === 'monuments') return skyline.forEach((name, i) => keepMonument(name, shapes[i]))
   if (result.kind === 'plants') return keepPlants(shapes, result.share, beds, result.fine)
   if (result.kind === 'italy')

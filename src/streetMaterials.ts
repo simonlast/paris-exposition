@@ -6,7 +6,7 @@ import { skyChart } from './renderer/sky.ts'
 import diningURL from './dining-field.webp?url'
 import type { ProbeLayout } from './renderer/probeAtlas'
 import acropoleURL from './acropole.webp?url'
-import bannerURL from './banner.webp?url'
+import bannerURL from './flags/badges.webp?url'
 import { createSoffitPaint } from './soffitPaint'
 import paintURL from './pomoneGold.png?url'
 import pomoneFloorURL from './pomone/floor.webp?url'
@@ -41,6 +41,12 @@ import linaURL from './lina.bin?url'
 import linaPrintsURL from './lina.webp?url'
 import beckerPrintsURL from './becker.webp?url'
 import reineURL from './reine.bin?url'
+import acropoleGoodsURL from './acropole.bin?url'
+import acropolePrintsURL from './acropoleGoods.webp?url'
+import tetardURL from './tetard.bin?url'
+import tetardPrintsURL from './tetard.webp?url'
+import alexandreURL from './alexandre.bin?url'
+import alexandrePrintsURL from './alexandre.webp?url'
 import dumasURL from './dumas.bin?url'
 import dumasPrintsURL from './dumas.webp?url'
 import siegelURL from './siegel.bin?url'
@@ -65,6 +71,10 @@ import {
   reineFinishes,
   siegelFinishes,
   dumasFinishes,
+  alexandreFinishes,
+  acropoleFinishes,
+  tetardFinishes,
+  stockScale,
   herbstFinishes,
   kissFinishes,
   loadStock,
@@ -120,6 +130,9 @@ export async function streetMaterials(
       | 'reine'
       | 'siegel'
       | 'dumas'
+      | 'alexandre'
+      | 'acropole'
+      | 'tetard'
       | 'kiss',
       ReturnType<typeof loadStock>
     >
@@ -191,6 +204,9 @@ export async function streetMaterials(
     pleyel,
     siegel,
     dumas,
+    alexandre,
+    acropole,
+    tetard,
     reine,
     kiss,
     castNormals,
@@ -244,6 +260,11 @@ export async function streetMaterials(
     displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
     displays.siegel ?? loadStock(loader, siegelURL, siegelPrintsURL, 'Siégel', siegelFinishes),
     displays.dumas ?? loadStock(loader, dumasURL, dumasPrintsURL, 'Dumas', dumasFinishes),
+    displays.alexandre ??
+      loadStock(loader, alexandreURL, alexandrePrintsURL, 'Alexandre', alexandreFinishes),
+    displays.acropole ??
+      loadStock(loader, acropoleGoodsURL, acropolePrintsURL, 'Acropole', acropoleFinishes),
+    displays.tetard ?? loadStock(loader, tetardURL, tetardPrintsURL, 'Tétard', tetardFinishes),
     displays.reine ?? loadStock(loader, reineURL, reinePrintsURL, 'Reine', reineFinishes),
     displays.kiss ?? loadStock(loader, kissURL, kissPrintsURL, 'Paul Kiss', kissFinishes),
     loader.loadAsync('./sculpture/acropole-normal.webp', undefined, false),
@@ -542,12 +563,87 @@ export async function streetMaterials(
     )
   }
   const pier = carved(plain, pierNormals, pierTone, unit)
+  // What a polished piece mirrors: the pane and the street behind the visitor,
+  // plaster on the other sides, planks, and the floor. The shop
+  // is a box in the frame of the stock.
+  // Tétard's own silver is packed at a sixth of its size and stands on plain shelves.
+  const polished = tetard.slice(3, 5).map(({ material }) => material)
+  const cut = tetard[5].material
+  const size = `*${stockScale}.`
+  for (const material of [...polished, cut]) {
+    material.customProgramCacheKey = () =>
+      material === cut ? 'room-in-crystal' : 'room-in-silver' + size
+    material.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vSpot,vFace,vEye;')
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          mat4 shop=modelMatrix;
+          #ifdef USE_INSTANCING
+            shop=modelMatrix*instanceMatrix;
+          #endif
+          vSpot=position${size};vFace=normal;vEye=(inverse(shop)*vec4(cameraPosition,1.)).xyz${size};`,
+        )
+      s.fragmentShader = s.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vSpot,vFace,vEye;
+          vec3 roomSeen(vec3 p,vec3 d){
+            const vec3 low=vec3(-2.1,.2,-2.7),high=vec3(2.1,3.8,0.);
+            vec3 t=max((low-p)/d,(high-p)/d);
+            float far=min(t.x,min(t.y,t.z));
+            vec3 q=p+d*far;
+            // Plaster is bright beside the window and dim at the back.
+            vec3 seen=vec3(.36,.345,.31)*(.2+1.1*exp(q.z*1.5));
+            if(t.y<=far)seen=d.y<0.?vec3(.17,.115,.07)*(.35+1.1*exp(q.z*1.3)):seen*.8;
+            if(t.z<=far&&d.z>0.){
+              // The avenue: a pale pavement with soft shadows across it, the
+              // shops on the other side with dark windows, and the sky.
+              float side=d.x*3.+q.x*.6;
+              float bars=.5+.32*sin(side*1.7+.9)+.18*sin(side*3.9);
+              float houses=.12+.04*sin(side*2.3)+.03*sin(side*5.1);
+              vec3 street=mix(vec3(.46,.425,.36)*(.3+.85*bars),vec3(.3,.285,.24)*(.12+1.1*smoothstep(.25,.75,1.-bars)),smoothstep(-.09,-.02,d.y));
+              vec3 sky=mix(vec3(1.05,1.06,1.05),vec3(.62,.75,.95),smoothstep(.1,.8,d.y));
+              street=mix(street,sky,smoothstep(houses-.04,houses+.04,d.y));
+              // The wall round the window has its back to the light.
+              float open=smoothstep(1.62,1.38,abs(q.x))*smoothstep(.2,.36,q.y)*smoothstep(3.72,3.55,q.y);
+              seen=mix(vec3(.17,.16,.14),street,open);
+            }
+            // The two bronze uprights of the case nearest to the street.
+            float post=abs(abs(d.x)/max(d.z,.01)-1.15);
+            seen*=1.-.5*smoothstep(.17,.03,post);
+            return seen;
+          }`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `// No sheet of beaten silver is quite flat.
+          vec3 wave=.0028*(sin(vSpot.yzx*vec3(83.,57.,71.))+.6*sin(vSpot.zxy*vec3(131.,149.,97.)+1.7))+.007*sin(vSpot.zxy*vec3(43.,37.,31.)+.6);
+          vec3 look=normalize(vSpot-vEye),face=normalize(vFace+wave);
+          vec3 back=reflect(look,face);
+          float slant=pow(1.-max(0.,dot(-look,face)),5.);
+          ${
+            material === cut
+              ? // Clear where you look straight through, bright and dense at every edge.
+                `float rim=1.-abs(dot(look,face));
+          vec3 lens=roomSeen(vSpot,normalize(refract(look,face,.66)+vec3(0.,.12,0.)));
+          outgoingLight=mix(lens*.8,roomSeen(vSpot,back)*1.5+.03,.25+.7*slant)*vColor.rgb;
+          diffuseColor.a=clamp(.16+1.1*rim*rim+.5*smoothstep(.5,1.,max(outgoingLight.r,outgoingLight.b)),0.,1.);`
+              : `outgoingLight=roomSeen(vSpot,back)*mix(vec3(.93,.9,.84),vec3(1.),slant)*vColor.rgb;`
+          }
+          #include <opaque_fragment>`,
+        )
+    }
+  }
   const paintedGlass = new T.MeshStandardMaterial({
     map: painted,
+    color: 0xd2d2d2,
     roughness: 0.35,
     emissiveMap: painted,
-    emissive: 0xffddaf,
-    emissiveIntensity: 0.21,
+    emissive: 0xfff4e4,
+    emissiveIntensity: 0.08,
   })
   const ceramic = new T.MeshStandardMaterial({ roughness: 0.19, metalness: 0.18, envMapIntensity: 1.6 })
   const opal = new T.MeshStandardMaterial({
@@ -761,6 +857,9 @@ export async function streetMaterials(
     pleyel,
     siegel,
     dumas,
+    alexandre,
+    acropole,
+    tetard,
     reine,
     kiss,
     linaSky,
@@ -779,7 +878,7 @@ export async function streetMaterials(
     gallery,
     brick,
     lifts,
-    sevres: sevresMarble(sevresVeins),
+    sevres: sevresMarble(sevresVeins, facade.stone),
     sevresFloor,
     amber: cathedralGlass(),
     valance,

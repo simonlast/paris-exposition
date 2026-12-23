@@ -22,9 +22,20 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // western one 1.5 m from its circle on the plan. Their crowns start higher too.
   { x: 117.2, z: -113.6, as: { height: 19.4, width: 0.68, angle: 3.2, exact: true } },
   { x: 125.6, z: -114.9, as: { height: 19.4, width: 0.68, angle: 1.31, exact: true } },
+  // Before the Élégance. The ministry's photograph 00159174 sees the front round it.
+  { x: 55.3, z: -159.4, as: { height: 17, width: 0.42, exact: true } },
+  // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
+  // left edge of the plate, the other stands out of the picture on the right.
+  { x: 109.6, z: -129.1, as: { x: 109.67, z: -128.42, height: 19, width: 0.5, exact: true } },
+  { x: 116.8, z: -129.9, as: { x: 117.02, z: -130.47, height: 19, width: 0.5, exact: true } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4 } },
   { x: 159, z: -118, as: { height: 23, width: 0.72 } },
+  // Beside Belgium. A47136S sees the whole tower over them, from 50 m away.
+  { x: 44.5, z: -114.9, as: { height: 10.8, width: 0.88 } },
+  { x: 51.2, z: -115.6, as: { height: 12.2, width: 0.9 } },
+  { x: 59, z: -116.7, as: { height: 13.4 } },
+  { x: 66.2, z: -117.4, as: { height: 14.4 } },
   // Before the Soviet pavilion. A45540S was taken from under them and shows no leaf.
   { x: -113.4, z: -105.9, as: { height: 21, width: 0.42 } },
   { x: -105.8, z: -106.7, as: { height: 21, width: 0.42 } },

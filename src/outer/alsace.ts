@@ -13,7 +13,7 @@ import { alsaceStairs, court } from './plan.ts'
 // air photographs. See research/atlas/alsace.md.
 const ochre = 0xdacdaa
 const pale = 0xe9dfc6
-const white = 0xf0ece0
+const white = 0xe3dfd4
 const cement = 0xc4c3ba
 const boards = 0xd9d2c0
 const zinc = 0x8d918e

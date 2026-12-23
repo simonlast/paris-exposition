@@ -118,6 +118,35 @@ function sideWall() {
   block(-0.06, deep + 0.06, 13.12, 13.2, 0.68, -0.1, cap)
 }
 
+// A thick ring of laurel, 58 cm across. In A47136S one leans in each of the first
+// two low openings, a bright ring about ten pixels wide. Its leaves are inferred.
+const wreath = () => {
+  const around = 260,
+    about = 18,
+    ring = 0.215
+  const g = new T.PlaneGeometry(1, 1, around, about)
+  const at = g.attributes.position
+  for (let i = 0; i < at.count; i++) {
+    const u = at.getX(i) + 0.5,
+      a = u * 2 * Math.PI,
+      b = (at.getY(i) + 0.5) * 2 * Math.PI
+    // Five rows of pointed leaves climb from the foot to the top on both sides.
+    const climb = Math.abs(((u + 0.75) % 1) - 0.5) * 2
+    const row = (b / (2 * Math.PI)) * 5,
+      p = (((climb * 15 + (Math.floor(row) % 2) / 2) % 1) + 1) % 1
+    const across = Math.abs((row % 1) - 0.5) * 2
+    const leaf = Math.max(
+      0,
+      1 - across / (0.12 + 0.95 * Math.sin(Math.PI * Math.min(1, (1 - p) ** 0.8))),
+    )
+    const r = 0.058 + 0.026 * Math.sqrt(leaf) * (1 - 0.5 * p) + 0.004 * Math.max(0, 1 - across * 6)
+    const out = ring + r * Math.cos(b)
+    at.setXYZ(i, out * Math.cos(a), out * Math.sin(a) + 0.29, r * Math.sin(b))
+  }
+  g.computeVertexNormals()
+  return g
+}
+
 // Recessed upper stages, each with its own slab, and the low drum with its garland.
 // Every edge here was solved from plate 85 and A47136S together: the plate
 // alone made this part a metre too low, because it stands so far back.
@@ -244,7 +273,7 @@ export function belgianCrown() {
   // Solid hall below the openings, then a core set back behind them.
   // Its front leaves room for the porch of belgium.ts.
   block(-half, half, 0, 9.6, front - 3.6, back, face)
-  // A dark lobby lies behind the porch. Its inner doors are inferred.
+  // A47136S shows only darkness behind the porch, so nothing stands in it.
   block(-half, half, 7.3, 9.6, front - 1.23, front - 3.6, face)
   for (const s of both)
     block(
@@ -257,11 +286,6 @@ export function belgianCrown() {
       face,
     )
   block(-4.6, 4.6, 0, 7.3, front - 3.5, front - 3.62, 0x191817)
-  for (const x of [-3.1, 0, 3.1])
-    for (const s of both) {
-      block(x + s * 0.44 - 0.36, x + s * 0.44 + 0.36, 0.95, 3.5, front - 3.44, front - 3.52, 0x2a2119)
-      backedPane(x + s * 0.44, 1.9, front - 3.43, 0.46, 1.3, 0.03, 0x100f0d)
-    }
   block(-half, half, 8.68, 9.6, front, front - 1.23, face)
   for (const s of both)
     block(Math.min(s * 4.8, s * half), Math.max(s * 4.8, s * half), 0, 8.68, front, front - 1.23, face)
@@ -272,6 +296,7 @@ export function belgianCrown() {
     group(s * half, 0, front, s * -90, () => {
       // The bays repeat in reverse, so the wall can start from either end.
       group(s < 0 ? -deep : 0, 0, 0, 0, sideWall)
+      for (const x of [2.6, 4.22]) relief('belgian-wreath', wreath, s * x, 9.99, -0.16, 1, 1, 1, face)
     })
   block(-half, half, 13.12, 13.2, front - 0.1, back, cap)
   crown()

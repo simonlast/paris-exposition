@@ -22,9 +22,17 @@ export const basin = {
   // Middle of the wall and arches, then the pool and the outside kerb.
   ring: 6.1,
   pool: 2.9,
-  kerb: 7.15,
-  // Half disc before each arch, round the middle of the wall.
-  disc: 1.95,
+  // The kerb and what lies before the arches were measured on the ground of A45501S:
+  // a round step in the road, 1.53 m from the middle of the arch, and in it a landing
+  // that is sunk to the level of the road. A45492 shows the landing go on as a full
+  // circle inside, with a last step and the garden's floor a quarter of a metre below
+  // the road. The kerb agrees with the air photograph.
+  kerb: 6.76,
+  disc: 1.285,
+  landing: { r: 0.85, y: 0.012 },
+  top: 0.16,
+  tread: -0.1,
+  floor: -0.21,
   arch: 45,
   open: 1.035,
   leg: 1.673,
@@ -61,6 +69,20 @@ export function terraceHeight(x: number, z: number) {
   if (u > 1.5 * garden.pitch || v > back + 1.33) return 0
   return fit.scale * garden.floor * Math.max(0, Math.min(1, (back + 1.33 - v) / 1.52))
 }
+// Middle of the lily garden on the ground, and the eight-sided hole in the bank under it.
+export const lilies = { x: fit.x, z: fit.z + fit.scale * (basin.z - garden.z), hole: 7.25 }
+// Walking height in the lily garden: down over the landing of an arch.
+export function liliesHeight(x: number, z: number) {
+  const u = Math.abs(x - lilies.x) / fit.scale,
+    v = Math.abs(z - lilies.z) / fit.scale
+  if (Math.hypot(u, v) > basin.ring) return 0
+  const from = Math.hypot(u - basin.ring * Math.SQRT1_2, v - basin.ring * Math.SQRT1_2)
+  return (
+    fit.scale *
+    basin.floor *
+    Math.max(0, Math.min(1, (from - basin.landing.r) / (basin.disc - basin.landing.r)))
+  )
+}
 const rad = Math.PI / 180
 const arches = [0, 1, 2, 3].map((i) => (i < 2 ? 1 : -1) * basin.arch + (i % 2) * 180)
 
@@ -88,9 +110,25 @@ const grown = (list: Solid[]): Solid[] => {
 // Eight-sided roofs of the air photograph. `cut` is the corner taken off.
 export const hall = { out: 19.9, z: 0.17, long: 19.9, deep: 15.8, cut: [3.1, 2.6] }
 // The bowed ends stand out in their middle. A47092S was taken close beside one.
+// The corners are cut off, and CNAM-II-12 was taken from the wedge that leaves.
 const bowed: Solid[] = [
-  { x: 0, z: 0, w: hall.long - 0.84, d: hall.deep },
+  { x: 0, z: 0, w: hall.long - 0.84, d: hall.deep - 2 * hall.cut[1] },
+  { x: 0, z: 0, w: hall.long - 2 * hall.cut[0], d: hall.deep },
   { x: 0, z: 0, w: hall.long, d: 6.5 },
+  ...[-1, 1].flatMap((u) =>
+    [-1, 1].map((v): Solid => {
+      const [a, b] = hall.cut
+      const long = Math.hypot(a, b)
+      // A slab along the cut, 0.8 m to either side of its middle line.
+      return {
+        x: u * (hall.long / 2 - a / 2 - (0.8 * b) / long),
+        z: v * (hall.deep / 2 - b / 2 - (0.8 * a) / long),
+        w: long,
+        d: 1.6,
+        turn: -u * v * Math.atan2(b, a),
+      }
+    }),
+  ),
 ]
 // Steps before the street doors. A47092S was taken from beside them.
 const steps = (s: number): Solid[] => [{ x: s * 11, z: 0, w: 1.6, d: 6.4 }]
@@ -102,7 +140,7 @@ export const solids: Record<string, Solid[]> = {
       // Thinner than they are, because two photographers stood close: A47088S inside
       // the south piers, A45505 between two northern piers with the lens over the hedge.
       ...piers.x.map((x) => ({ x, z: v * piers.z, w: 0.55, d: 0.28 })),
-      ...[-1, 1].map((u) => ({ x: u * 8.4, z: v * 8, w: 10.5, d: 0.3 })),
+      ...[-1, 1].map((u) => ({ x: u * 6.03, z: v * 8, w: 5.75, d: 0.3 })),
       ...[-1, 1].map((u) => ({ x: u * 2.07, z: v * piers.z, w: 1.6, d: 0.28 })),
       ...[-1, 1].flatMap((u): Solid[] => {
         const at = (x0: number, x1: number, z0: number, z1: number): Solid => ({
@@ -120,8 +158,9 @@ export const solids: Record<string, Solid[]> = {
         ]
       }),
     ]),
-    // Chains, planters and the sign close the south row.
-    { x: 0, z: piers.z, w: 27.4, d: 0.28 },
+    // Chains, planters and the sign close the south row. Beside the halls one can step
+    // over the chain, as the photographer of CNAM-II-12 must have done.
+    { x: 0, z: piers.z, w: 2 * piers.x[11], d: 0.28 },
     { x: middle.x, z: middle.z, r: fountain.arm },
   ],
   '37E': [...bowed, ...steps(1)],
@@ -145,7 +184,7 @@ export const moves: Record<string, Move> = {
   },
   '37b': {
     x: fit.x,
-    z: fit.z + fit.scale * (basin.z - garden.z),
+    z: lilies.z,
     w: 14.3 * fit.scale,
     d: 14.3 * fit.scale,
     h: 3.8,

@@ -11,6 +11,8 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzip } from 'node:zlib'
 import { promisify } from 'node:util'
+import * as T from 'three'
+import { mark, placesIn, split } from './light.mjs'
 
 const here = fileURLToPath(import.meta.url)
 const stays = (job) => job.kind === 'plants'
@@ -86,24 +88,47 @@ export async function theRest(server, done) {
   const { assemble } = await import('./assemble.mjs')
   const { recordShapes } = await server.ssrLoadModule('/src/workshop/made.ts')
   const { collect, receive } = await server.ssrLoadModule('/src/workshop/jobs.ts')
-  done.forEach(receive)
+  const stand = done.map((result) => receive(result))
+  const marks = stand.map((shapes) => shapes.map(mark))
   const record = recordShapes()
-  await assemble((file) => server.ssrLoadModule('/src/' + file + '.ts'))
-  return collect(record)
+  const { scene } = await assemble((file) => server.ssrLoadModule('/src/' + file + '.ts'))
+  return { ...collect(record), scene, done: stand.map((stand, i) => ({ stand, marks: marks[i] })) }
 }
 if (process.send && process.argv[1] === here && process.argv[4]) {
   const [root, folder, count] = process.argv.slice(2)
   const { open } = await import('../src/workshop/stored.ts')
   const { reads } = await import('./assemble.mjs')
   const server = await source(root)()
-  const done = []
-  for (let i = 0; i < count; i++) {
-    const file = join(folder, i + '.job')
-    if (existsSync(file)) done.push(...(await open(readFileSync(file))))
+  const names = Array.from({ length: +count }, (_, i) => i).filter((i) =>
+    existsSync(join(folder, i + '.job')),
+  )
+  const files = names.map((i) => readFileSync(join(folder, i + '.job')))
+  const results = []
+  for (const file of files) results.push(...(await open(file)))
+  const { result, stand, scene, done } = await theRest(server, results)
+  const jobs = done.map((job, i) => ({ ...job, data: files[i] }))
+  const { Packer, unpack } = await server.ssrLoadModule('/src/workshop/pack.ts')
+  jobs.push({ data: await pack(result), stand, marks: unpack(result.pack).map(mark) })
+  // Large shapes go to files by place, and a light version of each stays.
+  const { shareOf } = await server.ssrLoadModule('/src/renderer/joined.ts')
+  const { cells } = await server.ssrLoadModule('/src/renderer/tiers.ts')
+  const { entrance } = await server.ssrLoadModule('/src/flight.ts')
+  const one = (g) => {
+    const packer = new Packer()
+    packer.add(g)
+    return pack({ kind: 'late', pack: packer.pack })
   }
-  writeFileSync(join(folder, 'rest.job'), await pack(await theRest(server, done)))
-  const files = [...inUse(server), ...reads.map((file) => join(root, file))]
-  process.send({ files }, () => process.exit())
+  const parted = await split(
+    jobs,
+    placesIn(scene, shareOf, cells),
+    new T.Vector3(entrance.x, entrance.y, entrance.z),
+    one,
+  )
+  parted.jobs.forEach((data, i) => writeFileSync(join(folder, (names[i] ?? 'rest') + '.job'), data))
+  parted.late.forEach(({ data }, i) => writeFileSync(join(folder, i + '.late'), data))
+  writeFileSync(join(folder, 'late.json'), JSON.stringify(parted.late.map(({ shapes }) => shapes)))
+  const used = [...inUse(server), ...reads.map((file) => join(root, file))]
+  process.send({ files: used }, () => process.exit())
 } else if (process.send && process.argv[1] === here) {
   const [root, folder] = process.argv.slice(2)
   const server = await source(root)()
@@ -170,23 +195,30 @@ async function make(root, store) {
     last.parts.push(data)
     last.size += data.length
   }
+  const put = async (parts) => {
+    const data = await promisify(gzip)(Buffer.concat(parts), { level: 9 })
+    const file = digest(data).slice(0, 16) + '.bin'
+    writeFileSync(join(folder, file), data)
+    renameSync(join(folder, file), join(store, file))
+    return { file, bytes: data.length }
+  }
   const made = await Promise.all(
-    bundles.map(async ({ jobs, parts }) => {
-      const data = await promisify(gzip)(Buffer.concat(parts), { level: 9 })
-      const file = digest(data).slice(0, 16) + '.bin'
-      writeFileSync(join(folder, file), data)
-      renameSync(join(folder, file), join(store, file))
-      return { file, jobs, bytes: data.length }
-    }),
+    bundles.map(async ({ jobs, parts }) => ({ ...(await put(parts)), jobs })),
+  )
+  const later = await Promise.all(
+    JSON.parse(readFileSync(join(folder, 'late.json'))).map(async (shapes, i) => ({
+      ...(await put([readFileSync(join(folder, i + '.late'))])),
+      shapes,
+    })),
   )
   rmSync(folder, { recursive: true })
   const from = {}
   for (const file of files) from[relative(root, file)] = digest(readFileSync(file))
-  const megabytes = made.reduce((n, m) => n + m.bytes, 0) / 1e6
+  const megabytes = (list) => (list.reduce((n, m) => n + m.bytes, 0) / 1e6).toFixed(1)
   console.log(
-    `Made ${wanted.length} jobs into ${made.length} files, ${megabytes.toFixed(1)} MB, in ${Math.round((Date.now() - begun) / 1000)} s`,
+    `Made ${wanted.length} jobs into ${made.length} files, ${megabytes(made)} MB, and ${later.reduce((n, { shapes }) => n + shapes.length, 0)} large shapes into ${later.length} later ones, ${megabytes(later)} MB, in ${Math.round((Date.now() - begun) / 1000)} s`,
   )
-  return { from, made }
+  return { from, made, later }
 }
 
 // The files for this source, from the last time or made now.
@@ -195,7 +227,16 @@ export async function readyShapes(root) {
   mkdirSync(store, { recursive: true })
   const list = join(store, 'made.json')
   const known = existsSync(list) ? JSON.parse(readFileSync(list)) : []
-  const tools = digest(readFileSync(here) + readFileSync(join(root, 'package-lock.json')))
+  const tools = digest(
+    [
+      here,
+      join(dirname(here), 'light.mjs'),
+      join(dirname(here), 'lightWorker.mjs'),
+      join(root, 'package-lock.json'),
+    ]
+      .map((f) => readFileSync(f))
+      .join(),
+  )
   const seen = new Map()
   const now = (file) => {
     if (!seen.has(file)) {
@@ -207,7 +248,7 @@ export async function readyShapes(root) {
   let found = known.find(
     (k) =>
       k.tools === tools &&
-      k.made.every((m) => existsSync(join(store, m.file))) &&
+      [...k.made, ...(k.later ?? [])].every((m) => existsSync(join(store, m.file))) &&
       Object.entries(k.from).every(([file, mark]) => now(file) === mark),
   )
   if (!found) {
@@ -215,11 +256,13 @@ export async function readyShapes(root) {
     const kept = [found, ...known].slice(0, 6)
     writeFileSync(list, JSON.stringify(kept))
     // Drop what no kept list names.
-    const used = new Set(kept.flatMap((k) => k.made.map((m) => m.file)))
+    const used = new Set(kept.flatMap((k) => [...k.made, ...(k.later ?? [])].map((m) => m.file)))
     for (const k of known)
-      for (const m of k.made) if (!used.has(m.file)) rmSync(join(store, m.file), { force: true })
+      for (const m of [...k.made, ...(k.later ?? [])])
+        if (!used.has(m.file)) rmSync(join(store, m.file), { force: true })
   }
-  return found.made.map(({ file, jobs }) => ({ path: join(store, file), jobs }))
+  const path = ({ file, ...rest }) => ({ ...rest, path: join(store, file) })
+  return { files: found.made.map(path), later: found.later.map(path) }
 }
 
 // Gives src/workshop/index.ts its files in a build, and none while developing.
@@ -235,13 +278,15 @@ export function shapes({ off = false } = {}) {
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     async load(id) {
       if (id !== '\0' + name) return
-      if (!building) return 'export default []'
-      const files = await readyShapes(root)
+      if (!building) return 'export default []\nexport const later = []'
+      const { files, later } = await readyShapes(root)
+      const urls = [...files, ...later]
       return (
-        files
+        urls
           .map(({ path }, i) => `import u${i} from ${JSON.stringify(path + '?url&no-inline')}\n`)
           .join('') +
-        `export default [${files.map(({ jobs }, i) => `{ url: u${i}, jobs: ${JSON.stringify(jobs)} }`)}]`
+        `export default [${files.map(({ jobs }, i) => `{ url: u${i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
+        `export const later = [${later.map(({ shapes }, i) => `{ url: u${files.length + i}, shapes: ${JSON.stringify(shapes)} }`)}]`
       )
     },
   }

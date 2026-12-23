@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import { ok } from 'node:assert/strict'
 import { petitDrum, petitSlate, petitZinc, petitRoof } from '../src/petitDome.ts'
+import { drum, petitBack, petitCorner, petitRound, petitSide } from '../src/petit/sides.ts'
 import * as T from 'three'
 import { matches } from '../src/matches.ts'
 import { groundHeight, places, rad } from '../src/model.ts'
@@ -103,4 +104,31 @@ test('Rol 751 measures the left roof silhouette in the surveyed bridge frame', (
     meanError(2888).toFixed(1),
   )
   ok(meanError(2888) < 13)
+})
+
+test('The sides and round corners of the Petit Palais meet and stay inside their budget', () => {
+  const shapes = { side: petitSide(), drum: petitCorner(), back: petitBack() }
+  let tris = 0
+  for (const form of Object.values(shapes))
+    for (const part of form.parts.values()) {
+      tris += part.count / 3
+      ok(part.p.subarray(0, part.count * 3).every(Number.isFinite))
+      ok(part.n.subarray(0, part.count * 3).every(Number.isFinite))
+    }
+  ok(tris < 500000)
+  // Both walls run on until they touch the drum.
+  const far = (form, x) => {
+    const { p, count } = form.parts.get('stone')
+    let most = 0
+    for (let i = 0; i < count; i++) most = Math.max(most, x * p[3 * i])
+    return most
+  }
+  for (const { name, x, z, turn } of petitRound) {
+    if (name === 'Petit Palais drum') continue
+    const end = far(name === 'Petit Palais side' ? shapes.side : shapes.back, z < -300 ? -1 : 1)
+    const s = z < -300 ? -1 : 1
+    const [ex, ez] = [x + s * end * Math.cos(turn * rad), z - s * end * Math.sin(turn * rad)]
+    const q = ez > -268 ? 1 : -1
+    ok(Math.hypot(ex - drum.x, ez - (-268 + q * drum.z)) < drum.r + 0.7, `${name} ${ex} ${ez}`)
+  }
 })

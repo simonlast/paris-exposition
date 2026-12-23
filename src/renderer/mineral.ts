@@ -422,6 +422,11 @@ ${slabs}
             if(surfacePoint.x<-200.&&surfacePoint.z<0.)
               g.colour*=vec3(.35,.375,.41)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
             groundRough=.78; paved=1.;
+            if(surfacePoint.x<-228.&&surfacePoint.z<-25.){
+              vec2 rail=squareRails(surfacePoint.xz,length(fwidth(surfacePoint.xz)));
+              g.colour=mix(mix(g.colour,vec3(.3,.292,.28),rail.x),vec3(.02),rail.y);
+              g.tilt*=1.-rail.x; groundRough=mix(groundRough,.38,rail.x);
+            }
             ${
               bank
                 ? `// Before the main gate and the Porte d'Orsay the stones were mid grey with
@@ -526,6 +531,10 @@ ${soil}
         // No light is baked this far west, so the warmth that the pale walls throw back is in the paint.
         diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.98,.8),village);
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
+        // Soil under the trees on the low quay west of the bridge, browner than gravel and
+        // worn paler where feet and carts went (westPlatform in landscape.ts).
+        if(!upright&&surfacePoint.y<-5.5&&surfacePoint.x<-66.&&surfacePoint.x>-222.&&surfacePoint.z<0.)
+          diffuseColor.rgb*=mix(vec3(.5,.39,.27),vec3(.74,.62,.47),smoothstep(.3,.7,.6*slowWear.b+.4*midWear.g));
       `,
         )
         .replace('#include <color_fragment>', bank ? '' : '#include <color_fragment>')

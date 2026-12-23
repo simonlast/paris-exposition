@@ -1,4 +1,5 @@
 import type { Planting } from './foliage.ts'
+import { alpes } from './cours/alpesPlan.ts'
 import { franche } from './cours/franchePlan.ts'
 import { provence } from './cours/provencePlan.ts'
 import { clearGround } from './model.ts'
@@ -26,10 +27,18 @@ const gate: [number, number, number, number][] = [
   // height and place together, 1.6 m from a trunk on plan VI.
   [352.7, -148.2, 11, 0.9],
 ]
+// The dark mass left of Belgium in A47136S, across the drive. The air photograph
+// ends 2 m short of it. Direction and height are measured, the distance is taken
+// from the row that plan VI shows beside it.
+const drive: [number, number, number, number][] = [
+  [36.4, -171, 21.5, 0.8],
+  [41.6, -176, 24, 0.82],
+  [45, -170, 16.5, 0.85],
+]
 export function coursTrees(): Planting[] {
   // The third trunk before Monaco, where the sight lines of A45403 and A46149 cross.
   const trees: Planting[] = [{ x: 132.05, z: -115.2, height: 18.2, width: 0.72, angle: 4.4, exact: true }]
-  for (const [i, [x, z, height, width]] of gate.entries())
+  for (const [i, [x, z, height, width]] of [...gate, ...drive].entries())
     if (open(x, z)) trees.push({ x, z, height, width, angle: 6.283 * wave(i + 80) })
   // Young chestnuts right before the Provence front, by their feet in A46128S,
   // A46192S and A73815X. They fork at 3 m and let the walls show through.
@@ -51,6 +60,17 @@ export function coursTrees(): Planting[] {
       height: 14.6 + 2.4 * wave(i + 120),
       width: v > -9 ? 0.42 : 0.82,
       angle: 6.283 * wave(i + 134),
+    })
+  // Chestnuts within the garden of the Alpes-Maritimes, by their feet in A45538
+  // and on plan VI.
+  for (const [i, [u, v]] of alpes.trees.entries())
+    trees.push({
+      x: alpes.site.x + u * Math.cos(lean) + v * Math.sin(lean),
+      z: alpes.site.z - u * Math.sin(lean) + v * Math.cos(lean),
+      height: 14.5 + 2.6 * wave(i + 150),
+      width: i < 2 ? 0.62 : 0.85,
+      angle: 6.283 * wave(i + 161),
+      exact: true,
     })
   return trees
 }
