@@ -33,7 +33,7 @@ Comments on statues, paintings, shop goods and planting are kept in full on the 
 | R21 | Tree shadows on walls are too sharp. | Compare the edge of a leaf shadow with a plate at the same distance. | Open |
 | R22 | No people in the scene yet. | Furniture, signs, plants and statues only. | Standing rule |
 | R23 | Lettering looks consistently bad all around. | [Signs and lettering](crafts/lettering.md) has the method and a ranked list of every sign. Eleven are redrawn from their plates and wait for a release. The bridge shops and Pomone are next. | In progress |
-| R24 | Joseph Bernard's dancers are partly cut off and not drawn. When working on comparisons, check other perspectives as well, so that no obvious gaps are left. | The dancers of the small court (A46160) and of the Collectionneur's round salon (A45579S) are being mended. The check: [from every side](docs/README.md#from-every-side), `closeups.mjs --around`, for every comparison. | In progress, then a standing rule |
+| R24 | Joseph Bernard's dancers are partly cut off and not drawn. When working on comparisons, check other perspectives as well, so that no obvious gaps are left. | The dancers round the Collectionneur's salon (A45579S, A46723S) are now carved from Bernard's own plaster ([log](log/2026-12-23-bernards-frieze.md)). Those of the small court (A46160) are being mended. The check: [from every side](docs/README.md#from-every-side), `closeups.mjs --around`, for every comparison. | In progress, then a standing rule |
 
 ## Redfern scale · 21 December 2026
 

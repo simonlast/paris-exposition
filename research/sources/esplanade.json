@@ -1284,21 +1284,6 @@
    "mural-transports"
   ]
  },
- "CNAM-II-33": {
-  "supports": [
-   "10"
-  ]
- },
- "CNAM-II-40": {
-  "supports": [
-   "11"
-  ]
- },
- "CNAM-II-48": {
-  "supports": [
-   "13"
-  ]
- },
  "bernard-danse-nantes": {
   "type": "photograph",
   "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
@@ -1336,6 +1321,21 @@
   "shows": "The middle panel of the small court of the foreign sections, 207 by 451 cm: standing women, an embracing pair and dancers.",
   "supports": [
    "8"
+  ]
+ },
+ "CNAM-II-33": {
+  "supports": [
+   "10"
+  ]
+ },
+ "CNAM-II-40": {
+  "supports": [
+   "11"
+  ]
+ },
+ "CNAM-II-48": {
+  "supports": [
+   "13"
   ]
  },
  "collectionneur-boulogne": {
