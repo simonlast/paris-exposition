@@ -1,0 +1,27 @@
+# Nobody walks through solid things any more
+
+23 December 2026 · Interface
+
+## Worked
+
+- The finished fair was laid under the walking rules, every 25 cm. The outlines in `src/model.ts` are drawn by hand, and about 700 m² of solid things had been forgotten or built later: the steps of the Grand Palais, shops and rides in the park, terrace walls, balustrades, a lamp post by Lambert's garden.
+- `tools/solidMap.mjs` now reads them off the finished scene in the same pass as the lawns, and writes `src/solids.json`. It only ever closes ground, off the lawns, in the 20 cm squares where something rises from below the brow (1.4 m) to above the hip (80 cm). A new building needs no outline any more to be solid.
+- 219 random visitors with `node tools/wander.mjs`: no jolt on foot, no dead end.
+
+- The map found a fault nobody saw while one could walk through it: the boards of the Porte d'Orsay ran across the mouth of the east footbridge of the Pavillon du Vitrail. Plan V carries them about 4 m out from the parapet, past both footbridges, and in A45693S the two booths hide that stretch. They now step back east of the footbridge, and one can go in by one arm and out by the other.
+
+## By choice
+
+- A square stays open where a photographer stood in 1925, on the lawns as well. A47910 was taken a hand's width from a pilaster, A45691 at the edge of a bed.
+- Two things give way: the doors of the Italian hall, which open for whoever comes, and the low gates round the middle of the Cour des Métiers. Those were shut in 1925, but behind them lies grass one can walk on.
+- The first gateway west of the main gate is closed to visitors, because CNAM-II-10 shows a barrier on both sides of its pier. The other gateways are open.
+
+## Did not work
+
+- Keeping 22 cm away from everything solid. It shut eleven doorways and aisles that the tests walk through.
+- Counting everything above 55 cm. Sills, kerbs and plinths closed ways in.
+
+## Open
+
+- Low flight, about 7 m up, drops in steps of 20 to 30 cm where the street ends above the low quay by the village (-365, -37 to -358, -22).
+- What moves or opens must be named in `givesWay` in `tools/solidMap.mjs`.

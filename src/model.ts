@@ -75,6 +75,7 @@ import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 import { lawnHeight, lawnRoom } from './lawnGround.ts'
+import { solidAt } from './solidGround.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -1061,7 +1062,9 @@ function near(x: number, z: number) {
 }
 // Where a visitor can stand. Beyond the fence the city is only scenery. On a lawn
 // only what grows or stands there is in the way, never the outline of its plot.
-const room = (x: number, z: number) => lawnRoom(x, z) ?? (clearGround(x, z) || quayRoom(x, z))
+// Elsewhere the outlines decide, and what they forget stands in solids.json.
+export const pavedGround = (x: number, z: number) => clearGround(x, z) || quayRoom(x, z)
+const room = (x: number, z: number) => lawnRoom(x, z) ?? (!solidAt(x, z) && pavedGround(x, z))
 export const walkable = (x: number, z: number) => inFair(x, z) && room(x, z)
 // Height of what a visitor stands on. Where a street runs over the quay, as at
 // the bridge, it is the street. Photographs count from groundHeight instead.

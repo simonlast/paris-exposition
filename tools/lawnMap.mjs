@@ -383,6 +383,9 @@ export async function lawnRules(mod) {
 // The file src/lawns.json for a finished scene.
 export async function bakeLawns(scene, beds, mod) {
   const map = lawnMap(survey(scene, beds), await lawnRules(mod))
+  // Where a photographer stood in 1925 there was room, even close up to a bed.
+  for (const { x, z, flight } of (await mod('survey')).survey)
+    if (!flight) map.shut.delete(at(Math.floor(x / cell), Math.floor(z / cell)))
   const tiles = Object.entries(packLawns(map)).map(([k, v]) => `    "${k}": ${JSON.stringify(v)}`)
   const text = `{\n  "cell": ${cell},\n  "rise": ${rise},\n  "tiles": {\n${tiles.join(',\n')}\n  }\n}\n`
   return { ...map, text }
