@@ -186,6 +186,7 @@ Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../
 By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
 
 - Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
+- Placed on 23 December from A47916S, which shows Spain's arches and window behind it. Plan VII had it 2 m too far to the north-east. A47915S and the vertical air photograph agree on the distance to the avenue.
 - Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria, Switzerland and Turkey.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
@@ -260,5 +261,5 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - The west end of the diorama hall touches the palace wing and overlaps it by about a metre. Its real gap is hidden in every picture.
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
 - The Porte d'Orsay stands about x 107, z 79.5, across the Quai d'Orsay (A45692S, A45693S, CNAM-II-49).
-- The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51).
+- The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51). It stands on plate VII, origin (-158.83, -171). Chairs are in `src/life/sites.ts`, plants in `src/outer/haltePlants.ts`, and the white octagon G.74 behind it in `src/outer/ronde.ts`. No tree stands at (-147.5, -145.1), though the plan rings one: three colour plates look through that spot.
 - Its signs are drawn letter by letter in `src/signs/relais.ts`. A surface that ends in the plane of a wall flickers there, so roof floors and side walls stop 2 to 5 cm short.

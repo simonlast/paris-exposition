@@ -1172,6 +1172,31 @@ const species = {
     coarse: 2.4,
     forms: 5,
   },
+  // The same of a bay grown as a ball on a stem, its new leaves light. A45563S.
+  baySprig: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.17,
+        spread: 0.24,
+        leaders: 2,
+        shoots: 4,
+        leaves: 8,
+        length: 0.08,
+        width: 0.027,
+        dark: [0.05, 0.072, 0.033],
+        fresh: [0.13, 0.165, 0.068],
+        tip: [0.21, 0.25, 0.1],
+        bare: 0,
+        upright: 1,
+        depth: 0.4,
+      }),
+    // Blunt leaves as far as their outline can be told.
+    fine: 2.6,
+    near: 3,
+    plain: 12,
+    coarse: 2.4,
+    forms: 5,
+  },
   // A tall, airy screen of small leaves behind a trellis. A47096S, A45568S.
   screen: {
     grow: (w: Weave) =>

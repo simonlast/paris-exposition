@@ -8,6 +8,7 @@ export const stockScale = 6
 type Finish =
   | 'cloth'
   | 'silk'
+  | 'velvet'
   | 'goods'
   | 'gloss'
   | 'glaze'
@@ -112,10 +113,48 @@ export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = s
     at += count * 4
     g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(data, at, count * 2), 2, true))
     at += count * 4
-    g.setIndex(new T.BufferAttribute(new Uint16Array(data, at, corners), 1))
-    at += Math.ceil((corners * 2) / 4) * 4
+    const Index = count > 65535 ? Uint32Array : Uint16Array
+    g.setIndex(new T.BufferAttribute(new Index(data, at, corners), 1))
+    at += Math.ceil((corners * Index.BYTES_PER_ELEMENT) / 4) * 4
     return g
   })
+}
+
+// Woven stuff. One texel of a shop's prints is about half a millimetre of cloth, which is
+// one yarn, so close by the threads can be told apart: each has its own tone, and here
+// and there runs thicker. Fibres that stand off the cloth catch the light where it
+// turns away from the eye: a breath on cotton, a bright edge on velvet.
+function woven(material: T.MeshStandardMaterial, yarn: number, nap: number) {
+  material.customProgramCacheKey = () => 'woven' + yarn + '/' + nap
+  material.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        float yarnTone(float i,float along){
+          float a=fract(sin(i*12.9898)*43758.5453),b=fract(sin(i*78.233+3.1)*24634.6345);
+          return (a-.5)+.9*smoothstep(.72,1.,sin(along*(.02+.03*b)+40.*a));
+        }`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        vec2 yarn=vMapUv*vec2(textureSize(map,0));
+        vec2 step2=fwidth(yarn);
+        vec2 clear=1.-smoothstep(vec2(.3),vec2(1.1),step2);
+        if(clear.x+clear.y>0.){
+          vec2 cell=floor(yarn),at=fract(yarn)-.5;
+          float over=mod(cell.x+cell.y,2.);
+          vec2 round2=1.-4.*at*at;
+          float lift=mix(round2.x,round2.y,over);
+          float tone=mix(yarnTone(cell.x,yarn.y),yarnTone(cell.y+7.,yarn.x),over);
+          diffuseColor.rgb*=1.+${yarn.toFixed(2)}*min(clear.x,clear.y)*(.55*(lift-.6)+.5*tone);
+        }
+        float turned=1.-abs(dot(normal,normalize(vViewPosition)));
+        diffuseColor.rgb*=1.+${nap.toFixed(2)}*turned*turned*turned;`,
+      )
+  }
+  return material
 }
 
 export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
@@ -131,9 +170,14 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
   const polished = () =>
     new T.MeshStandardMaterial({ map, vertexColors: true, metalness: 0.9, roughness: 0.2 })
   const make: Record<Finish, () => T.MeshStandardMaterial> = {
-    cloth: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.92, side: T.DoubleSide }),
+    cloth: () =>
+      woven(new T.MeshStandardMaterial({ ...lit, roughness: 0.92, side: T.DoubleSide }), 0.5, 0.16),
+    // Its pile drinks the light that falls straight on it.
+    velvet: () =>
+      woven(new T.MeshStandardMaterial({ ...lit, roughness: 0.98, side: T.DoubleSide }), 0.12, 1.5),
     // Satin and lamé, seen from both sides.
-    silk: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.4, side: T.DoubleSide }),
+    silk: () =>
+      woven(new T.MeshStandardMaterial({ ...lit, roughness: 0.4, side: T.DoubleSide }), 0.18, 0.35),
     goods: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.62 }),
     gloss: () => new T.MeshStandardMaterial({ ...lit, roughness: 0.31 }),
     // Glass fused to iron, bright at every edge.
