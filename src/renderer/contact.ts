@@ -406,7 +406,9 @@ export function contactPass() {
     // makes up for a good half of what the light lacks. A dark room is darker than
     // the street but can be read: the Polish hall, at 6, matches its plate A45684S.
     // A photographer could wait longer than the eye does. The ev of a plate comes on top.
-    float wanted=min(clamp(pow(.125/exp(sum.x/sum.y),.6),1.,12.)*reach,14.);
+    float wanted=clamp(pow(.125/exp(sum.x/sum.y),.6),1.,12.);
+    // A look out of a white room's door does not ask for more.
+    wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),14.);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     float before=texelFetch(opened,ivec2(0),0).x;
@@ -427,9 +429,9 @@ export function contactPass() {
   // Lalique's hall is cream from floor to ceiling in A46182S.
   const white = [
     { at: [-162.9, -205.8], size: [6.6, 12.4], reach: 2.4 },
-    { at: [23.16, 467.31], size: [10, 10], reach: 2.4 },
+    { at: [23.16, 467.31], size: [15, 15], reach: 2.4 },
   ]
-  function reach({ x, y, z }: T.Vector3) {
+  function eyeRange({ x, y, z }: T.Vector3) {
     const room = white.find(
       ({ at, size }) => y < 9 && Math.abs(x - at[0]) < size[0] / 2 && Math.abs(z - at[1]) < size[1] / 2,
     )
@@ -510,7 +512,7 @@ export function contactPass() {
     }
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
-    iris.material.uniforms.reach.value = uniforms.walk.value > 0 ? reach(camera.position) : 1
+    iris.material.uniforms.reach.value = uniforms.walk.value > 0 ? eyeRange(camera.position) : 1
     renderer.setRenderTarget(next)
     renderer.render(iris, screen)
     uniforms.opened.value = next.texture

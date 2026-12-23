@@ -12,7 +12,7 @@ New detail should not make anyone wait at the main gate. For pictures this happe
 4. What joins the scene after opening must be shown to `kept.look()` once it has its shape.
 5. Give two pictures different file names in `src`. Two of one name always come in full.
 
-Shapes do not have this yet. Until they do, put what is large and far from the gate behind a lighter form, as below.
+For shapes there is one queue, `lateShapes` in `src/renderer/late.ts`. It knows nothing about statues or plants, which both use it. Give it, for each shape, where it stands (`ball`), from how far away its lighter form is drawn anyway (`reach`), how to fetch it (`ready`) and how to put it in place (`show`). It fetches what a visitor would miss most first, by distance, size and view, and changes a shape only where nobody sees it. The lighter form must be in the scene from the start. A new statue needs nothing for this.
 
 ## Where the wait comes from
 
@@ -39,7 +39,7 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - Load pictures through `Pictures` in `src/renderer/pictures.ts`, and other public files through `file()` in `src/files.ts`.
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Draw shadows through `castShadows` in `src/renderer/cast.ts`, never by rendering the scene for a camera that sees nothing: that sends every picture to the card.
-- What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. Plants do this: see `openWithoutFinePlants` in `src/bedding.ts`. So do statues: see `lateStatues` in `src/sculpture.ts`. A new statue needs nothing for it.
+- What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. See the queue above. Statues (`lateStatues` in `src/sculpture.ts`) and plants (`lateBeds` in `src/bedding.ts`) are examples.
 - Changing static geometry, or how it is stored, needs `npm run shelter`.
 
 - A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
