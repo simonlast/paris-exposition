@@ -37,3 +37,8 @@ Three fresh blind judges against da73d8a3b. First: brick worse than before, plin
 - Named most by all three: nothing polished reflects anything clearly, things barely touch the ground, white pavilions look like plaster models.
 - Not timed: the brick reads the scan twice a pixel, the breccia three times.
 - The first pillar of A46160 is blurred from close by.
+
+## Also
+
+- Place Clichy: the fine scratches over the corner window were the plaster grain of the dark board behind the glass. It is a plain dull sheet now (`src/clichy.ts`). When glass looks scratched, look at what stands behind it first.
+- The white nude on the lawn can't be the figure mirrored in that window in A45499S: from the photographer's place the pane, turned 45°, looks west along z 195 to 199, and the nude stands at z 205.

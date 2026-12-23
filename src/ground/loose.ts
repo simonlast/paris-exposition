@@ -78,7 +78,7 @@ const gravelPlace = `
       if(path_&&pick<.3+1.1*smoothstep(.25,.7,lies_)) size=metres*vec3(1.,.4+.3*fract(seat.w*23.),.6+.6*fract(seat.w*17.));
       float tone=.34+.3*fract(seat.w*57.);
       // The underside sits in its own shade.
-      looseColour=tone*mix(vec3(1.,.955,.88),vec3(.95,.98,1.),fract(seat.w*91.)*.7)*mix(.62,1.08,smoothstep(-.7,.3,position.y));`
+      looseColour=tone*mix(vec3(1.,.955,.88),vec3(.95,.98,1.),fract(seat.w*91.)*.7)*mix(.8,1.06,smoothstep(-.7,.3,position.y));`
 const leafPlace = `
       float cover=textureLod(litterMap,(at+512.)/1024.,0.).r;
       // Leaves lodge in the gutter and against walls.
@@ -152,11 +152,15 @@ ${leafPlace}
         } else {
 ${stonePlace}
         }
-        size*=1.-smoothstep(.72,.98,away);
+        // Path stones thin out one by one, so no line shows where they end.
+        float last=kind==3?mix(.3,.76,fract(pick*37.+seat.w*11.)):.72;
+        size*=1.-smoothstep(last,last+(kind==3?.22:.26),away);
         if(kind!=2&&(!onBank(at)||zone.z<.12)) size=vec3(0.);
         vec3 objectNormal=normal/max(size,vec3(.0005));
         objectNormal.xz=spin*objectNormal.xz;
-        objectNormal=normalize(objectNormal);`,
+        objectNormal=normalize(objectNormal);
+        // Pale ground all round lights the shaded side of so small a stone.
+        if(kind==3) objectNormal=normalize(mix(objectNormal,vec3(0.,1.,0.),.5));`,
         )
         .replace(
           '#include <begin_vertex>',
