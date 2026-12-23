@@ -101,7 +101,7 @@ export const survey: (Match & { scope: string })[] = [
     name: 'Porte d’honneur · Banded mast',
     stop: 8,
     ref: 'H',
-    scope: 'Fountain heads, screen and mast · Grand Palais lantern differs',
+    scope: 'Fountain heads, screen and mast',
     x: 30.077,
     y: 1.72,
     z: -141.723,

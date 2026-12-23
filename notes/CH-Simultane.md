@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T04:24Z
+seen: 2026-12-23T09:54Z
 expect: 5.5
 why: The right designs on three cloths and an even stroke for the letters come first.
 ---
@@ -20,16 +20,20 @@ Three photographs show this shop. Positions, names and line breaks follow this o
 
 ## What still differs
 
+- The front lies in a dull brown shade. The photograph has a sunlit awning and bright shelves.
+- The glass hardly reflects. The photograph has a strong veil of river and sky over the cloths.
+- A ragged fringe hangs under the awning, and the roll is too thick.
+- The bags on the shelves are plain. The photograph shows decorated ones.
 - Three of the four cloths do not carry the right design.
-- The panel behind the letters is clean and pale. The photograph's is dark and streaked, so the white letters glow.
-- The coats are smooth bells instead of draped cloth.
-- The walls round the shop are too smooth and bright.
+- The balustrade in the reflection has square bars. The photograph has turned ones.
 
 ## Must not be lost
 
 - The triangle cloth, the open album, the patterned box and the speckled plinth.
+- The white letters, whole on their darker panel.
 
 ## History
 
 - 8: First look, the right shop.
 - 14: Judged more strictly: the cloths and the letters.
+- 35: A split against 14: the letters and the wall are right now, but the shop has lost its sun.

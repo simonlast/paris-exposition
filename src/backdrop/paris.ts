@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { formerRiver, formerWater, inFormerRiver, quayTrees } from '../bridgeSurvey.ts'
+import { formerRiver, formerWater, inFormerRiver, quayTrees, upstreamLowQuay } from '../bridgeSurvey.ts'
 import { again } from '../arrive.ts'
 import { file } from '../files.ts'
 import { Pictures } from '../renderer/pictures.ts'
@@ -891,7 +891,12 @@ function terrain(grounds: Ring[][]) {
       }
   }
   return {
-    ground: cutAway(level(grounds), [...cutting(), ...lineCutting(), ...formerRiver()]),
+    ground: cutAway(level(grounds), [
+      ...cutting(),
+      ...lineCutting(),
+      ...formerRiver(),
+      ...upstreamLowQuay,
+    ]),
     walls: walls.shape(),
   }
 }

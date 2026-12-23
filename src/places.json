@@ -1365,6 +1365,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "97b",
+  "name": "Jardin de Ploquin",
+  "x": 171.65,
+  "z": -197.8,
+  "w": 24,
+  "d": 20,
+  "h": 4,
+  "kind": "hall",
+  "rot": 21.5,
+  "photo": "",
+  "evidence": "plan"
+ },
+ {
   "ref": "96",
   "name": "Éditions Morancé et Corcellet",
   "x": 140.53,
