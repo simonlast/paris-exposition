@@ -51,3 +51,7 @@ export const floorGLSL = `
     return vec3(root*root,clamp((root*root+.02)/(wide*wide+.02),.3,1.15),counts);
   }
 `
+// For a finish that has no room for one more picture, as the paving of the city.
+export const noFloorGLSL = `
+  vec3 floorLight(vec3 p,vec3 n){return vec3(0.,1.,0.);}
+`
