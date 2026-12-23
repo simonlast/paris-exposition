@@ -176,11 +176,19 @@ def floral(ground, halo, leaf, flower, w=560, h=694):
     bloom = np.clip(soft(drawn(trace['flowers'], w, h), 5) * 1.5 - 0.1, 0, 1)[..., None]
     masks = [drawn(t, w, h) for t in trace['tones']]
     im = np.ones((h, w, 3), np.float32) * rgb(*ground)
-    # Leaves washed in about every motif, darker than the ground on pale cloth.
+    # On pale cloth the same bunches lie on dark leaves: what is dark between the petals
+    # of the gown is foliage here, and it frays out into the open ground.
     if halo:
-        near = soft(masks[1], 3.4) + 0.07 * noise(h, w, 2.4, wrap=True)
-        im += (rgb(*halo) - im) * np.clip((near - 0.3) * 9, 0, 1)[..., None] * 0.55
-        im += (rgb(*halo) * 0.72 - im) * np.clip((near - 0.52) * 9, 0, 1)[..., None] * 0.7
+        near = 0.95 * soft(masks[2], 13) + 0.6 * soft(masks[1], 4) + 0.12 * noise(h, w, 5, wrap=True) + 0.12 * noise(h, w, 14, wrap=True)
+        for ink, edge, amount in halo:
+            im += (rgb(*ink) - im) * np.clip((near - edge) * 7, 0, 1)[..., None] * amount
+        # Petals and leaves shade off softly, as a block print of many tones does.
+        tone = sum(soft(m, 1.9) for m in masks)
+        tone += 0.7 * (tone - soft(tone, 6))
+        shade = lambda inks: np.stack([np.interp(tone, np.linspace(2.2, len(masks), len(inks)), c) for c in zip(*inks)], -1)
+        ink = shade(leaf) * (1 - bloom) + shade(flower) * bloom
+        im += (ink - im) * np.clip((tone - 1.5) / 1.6, 0, 1)[..., None]
+        masks = []
     steps = np.linspace(0, len(leaf) - 1, len(masks))
     between = lambda inks, t: tuple(np.interp(t, range(len(inks)), c) for c in zip(*inks))
     for m, t in zip(masks, steps):
@@ -193,8 +201,8 @@ def floral(ground, halo, leaf, flower, w=560, h=694):
 
 # Aubergine ground with pale flowers; the same on cream; and on a greyed sage.
 place('night', floral((44, 36, 41), None, [(52, 48, 48), (66, 68, 58), (88, 94, 74), (116, 120, 94), (150, 148, 118), (186, 178, 148)], [(62, 44, 50), (98, 64, 68), (136, 92, 88), (174, 130, 116), (204, 172, 150), (228, 212, 190)]), 672, 0, 8)
-place('cream', floral((226, 217, 196), (132, 133, 110), [(84, 87, 70), (66, 70, 56), (76, 81, 62), (100, 105, 81), (140, 141, 112), (172, 168, 138)], [(150, 112, 108), (138, 92, 92), (158, 108, 102), (184, 140, 126), (208, 176, 158), (228, 210, 190)]), 1264, 0, 8)
-place('sage', floral((146, 139, 118), (98, 99, 80), [(76, 78, 62), (66, 68, 54), (72, 76, 59), (88, 91, 70), (108, 108, 85), (136, 131, 108)], [(112, 86, 80), (100, 70, 68), (122, 86, 79), (148, 114, 101), (172, 146, 128), (196, 178, 156)]), 0, 712, 8)
+place('cream', floral((226, 217, 196), [((168, 166, 138), 0.3, 0.6), ((118, 122, 94), 0.46, 0.8), ((84, 91, 68), 0.68, 0.7)], [(94, 101, 77), (124, 129, 100), (160, 161, 130)], [(164, 116, 108), (206, 164, 149), (236, 218, 200)]), 1264, 0, 8)
+place('sage', floral((196, 188, 163), [((140, 138, 112), 0.3, 0.6), ((108, 110, 86), 0.48, 0.75), ((78, 83, 62), 0.72, 0.65)], [(74, 79, 60), (96, 100, 77), (124, 125, 100)], [(134, 98, 89), (172, 140, 125), (226, 211, 192)]), 0, 712, 8)
 
 # ---- A small dappled print, on the stand by the river side ---------------------------
 n = 320
