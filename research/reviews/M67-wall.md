@@ -1,6 +1,6 @@
 # M67 · Pomone stair returns
 
-[A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../public/photos/full/A47153S.jpg) show the western stepped line running across the corner from (763,1088) to (819,1151). On the opposite side four dots descend above the door. [M66](M66.md#paint-on-pomone) clipped the end of the western line and repeated its beginning there instead. The two October exposures are nearly coincident. Both informed the drawing, so the agreement below checks placement and gives little independent evidence for depth. [Evidence for applied decoration](../atlas/pomone.md#outer-wall-decoration) leaves both material and lustre uncertain.
+[A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../research/photographs/full/A47153S.jpg) show the western stepped line running across the corner from (763,1088) to (819,1151). On the opposite side four dots descend above the door. [M66](M66.md#paint-on-pomone) clipped the end of the western line and repeated its beginning there instead. The two October exposures are nearly coincident. Both informed the drawing, so the agreement below checks placement and gives little independent evidence for depth. [Evidence for applied decoration](../atlas/pomone.md#outer-wall-decoration) leaves both material and lustre uncertain.
 
 ## Following the corner
 

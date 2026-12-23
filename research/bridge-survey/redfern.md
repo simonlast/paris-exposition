@@ -26,7 +26,7 @@ The central span is about 5.53 m with two 1.6 m flanks. The opposite face at Sal
 
 ## Photographic checks
 
-Roger Dumas, 22 June 1925, Musée départemental Albert-Kahn, [original credits and links](../atlas/redfern.md). Use [A45593S](../../public/photos/full/A45593S.jpg) at 2560 × 1900 and [A73232XS](../../public/photos/full/A73232XS.jpg) at 2560 × 1899. The second exposure confirms the slender post crossing the name, the two deep cheeks, scalloped cornice and outline of the letters. It adds little depth baseline.
+Roger Dumas, 22 June 1925, Musée départemental Albert-Kahn, [original credits and links](../atlas/redfern.md). Use [A45593S](../../public/photos/full/A45593S.jpg) at 2560 × 1900 and [A73232XS](../../research/photographs/full/A73232XS.jpg) at 2560 × 1899. The second exposure confirms the slender post crossing the name, the two deep cheeks, scalloped cornice and outline of the letters. It adds little depth baseline.
 
 Project the endpoints separately with the fixed [Lambert garden camera](../../src/southSurvey.ts). In the old geometry the combined width of the roller and projecting hem was accidentally close even though each edge was too short. X and Z are coupled. Moving only the old 4.58 m roller west to X−12.80 at Z61.50 predicts x449–560. Moving the old wall south to Z67 at X−11.25 predicts x449–567. Both fit the horizontal centre, neither answers where the portal and wider piers should stand.
 

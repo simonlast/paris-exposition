@@ -1,6 +1,6 @@
 # Sauvage gallery · the grille behind the scrolls
 
-[June exposure 87](../../public/photos/full/A45587S.jpg) and [88](../../public/photos/full/A45588S.jpg) show small crossed lines in the backing between the spirals. The [September oblique](../../public/photos/full/A47099.jpg) shows the horizontals more clearly. The [contemporary account and close view](M78-gallery.md) support open gold trelliswork, interlocking scrolls and a darker tie. The photographed grille ahead of the pier is a different part of the building. These sources do not establish the wire section, attachment or exact colours. The drawings of the walls of Pomone itself are independent of this gallery.
+[June exposure 87](../../public/photos/full/A45587S.jpg) and [88](../../research/photographs/full/A45588S.jpg) show small crossed lines in the backing between the spirals. The [September oblique](../../public/photos/full/A47099.jpg) shows the horizontals more clearly. The [contemporary account and close view](M78-gallery.md) support open gold trelliswork, interlocking scrolls and a darker tie. The photographed grille ahead of the pier is a different part of the building. These sources do not establish the wire section, attachment or exact colours. The drawings of the walls of Pomone itself are independent of this gallery.
 
 ## Registration
 
