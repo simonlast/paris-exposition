@@ -492,3 +492,41 @@ test('the normal map of a statue also turns with its own piece in a shared shade
     assert.doesNotMatch(shader.fragmentShader, /normalMatrix \*/)
   }
 })
+
+test('a tone of three small numbers gets no opacity, whether shapes are joined whole or in pieces', () => {
+  for (const fine of [false, true]) {
+    const scene = new T.Scene()
+    // Two finishes that differ in a line, so that they share a shader.
+    for (const [i, line] of ['roughnessFactor *= .5;', 'roughnessFactor *= .7;'].entries()) {
+      const material = new T.MeshStandardMaterial({ vertexColors: true })
+      material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <metalnessmap_fragment>',
+          `$&\n${line}`,
+        )
+      }
+      material.customProgramCacheKey = () => 'tone' + i
+      const g = new T.BoxGeometry()
+      const count = g.attributes.position.count
+      g.setAttribute('color', new T.BufferAttribute(new Uint8Array(3 * count).fill(90), 3, true))
+      scene.add(new T.Mesh(g, material))
+    }
+    scene.updateMatrixWorld()
+    const { groups } = joinParts(card(), scene, fine)
+    assert.equal(groups.length, 2)
+    for (const { mesh } of groups) {
+      const { color } = mesh.geometry.attributes
+      const shader = {
+        vertexShader: T.ShaderLib.physical.vertexShader,
+        fragmentShader: T.ShaderLib.physical.fragmentShader,
+        uniforms: {},
+      }
+      mesh.material.onBeforeCompile(shader)
+      // Three.js declares a tone by its size. A shader written out has to agree.
+      const text = shader.vertexShader
+      if (!text.includes('#include <color_vertex>'))
+        assert.equal(/vColor \*= color/.test(text), color.itemSize === 4)
+      if (color.itemSize === 4) assert.equal(color.array[3], 255)
+    }
+  }
+})

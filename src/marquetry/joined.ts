@@ -837,6 +837,12 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
       else
         for (let i = 0; i < n; i++)
           for (let k = 0; k < 3; k++) data[(base + i) * 4 + k] = array[i * 3 + k]
+      // With a fourth number three.js reads a tone's opacity, and there it is full.
+      if (name === 'color' && size !== a.itemSize) {
+        const signed = new type([-1])[0] < 0
+        const full = a.normalized ? 2 ** (8 * type.BYTES_PER_ELEMENT - +signed) - 1 : 1
+        for (let i = 0; i < n; i++) data[(base + i) * 4 + 3] = full
+      }
     }
     const Kind = a instanceof T.Float16BufferAttribute ? T.Float16BufferAttribute : T.BufferAttribute
     geometry.setAttribute(name, new Kind(data, size, a.normalized))
@@ -854,7 +860,9 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places) {
   // Three.js reads from the lists what a finish needs, so a short one stays.
   if (sheet)
     for (const name of names) {
-      const { array, itemSize, normalized } = geometry.attributes[name] as T.BufferAttribute
+      const { array, normalized } = geometry.attributes[name] as T.BufferAttribute
+      // A tone that was given room for a fourth number has no opacity all the same.
+      const { itemSize } = (name === 'color' ? first : geometry).attributes[name]
       geometry.setAttribute(name, new T.BufferAttribute(array.slice(0, itemSize), itemSize, normalized))
     }
   // The card keeps the only copy.
@@ -1499,11 +1507,12 @@ export function joinParts(
     // Finishes that differ in a few lines share a shader.
     const shared = share(
       new Map(
-        [...sets].map(([key, [{ mesh, shapes, copied, colour, own }]]) => [
+        [...sets].map(([key, [{ mesh, copied, colour, own }]]) => [
           key,
           {
             material: mesh.material as T.MeshStandardMaterial,
-            geometry: shapes[0],
+            // As it is drawn: joining may have changed how many numbers a tone has.
+            geometry: made.get(sets.get(key)!)!.geometry,
             layout: made.get(sets.get(key)!)!.layout,
             copied,
             colour: !!colour,
