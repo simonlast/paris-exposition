@@ -1,6 +1,7 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
+import { againOn, type Drawn, type Repeats } from './again'
 import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection } from './glsl.ts'
 
@@ -50,7 +51,16 @@ export type Card = {
   after(then: () => void): void
   textureOf(picture: WebGLTexture): GPUTexture
   pictureFrom(gpu: GPUTexture): WebGLTexture
-  drawIndirect(index: GPUBuffer, args: GPUBuffer, offset: number): void
+  drawIndirect(
+    index: GPUBuffer,
+    args: GPUBuffer,
+    offset: number,
+    kept?: { by: Repeats; as: number },
+  ): void
+  repeats(likely?: string[]): Repeats
+  /** Forget what can no longer be drawn. To be called before asking what it needs. */
+  fresh(list: Repeats): void
+  repeat(list: Repeats): void
 }
 type Side = { picture: Picture; level: number; layer: number }
 type Frame = {
@@ -238,6 +248,8 @@ export async function glOver(
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     })
   let ringAt = 0
+  /** Goes up when something that was drawn with may be gone. */
+  let renewed = 0
   const programs = new Set<Program>()
 
   const questions = 1024
@@ -341,6 +353,7 @@ export async function glOver(
     Object.assign(p, { format, w, h, d, levels, samples })
     p.views.clear()
     p.reads = []
+    renewed++
     p.id = ++ids
     p.gpu = device.createTexture({
       size: [Math.max(1, w), Math.max(1, h), Math.max(1, d)],
@@ -1303,17 +1316,16 @@ export async function glOver(
       return readOf(fits ? t : blankOf(kind, type), shadow)
     })
     const how = reads.map((r) => r.type + ',').join('')
+    return (way.bound = { how, howId: numberOf(how), group: groupOf(p, how, reads) })
+  }
+  function groupOf(p: Program, how: string, reads: Read[]) {
     count.groups++
-    return (way.bound = {
-      how,
-      howId: numberOf(how),
-      group: device.createBindGroup({
-        layout: layoutOf(p, how).group,
-        entries: p.pictures.flatMap(({ binding }, i) => [
-          { binding, resource: reads[i].view },
-          { binding: binding + 1, resource: reads[i].sampler },
-        ]),
-      }),
+    return device.createBindGroup({
+      layout: layoutOf(p, how).group,
+      entries: p.pictures!.flatMap(({ binding }, i) => [
+        { binding, resource: reads[i].view },
+        { binding: binding + 1, resource: reads[i].sampler },
+      ]),
     })
   }
   let feed: Feed, pipeline: GPURenderPipeline | undefined
@@ -1472,6 +1484,65 @@ export async function glOver(
     layout: listing,
     entries: [{ binding: 0, resource: { buffer: listed, size: 16 } }],
   })
+  // The last draw, as something that can be repeated.
+  const intos = new Map<number, GPURenderBundleEncoderDescriptor>()
+  function intoOf(f: Frame) {
+    const colors = colorsOf(f)
+    const n = numberOf(
+      `target ${samplesOf(f)} ${f.depth?.picture.format} ${colors.map((c) => c?.picture.format)}`,
+    )
+    let into = intos.get(n)
+    if (!into)
+      intos.set(
+        n,
+        (into = {
+          colorFormats: colors.map((c) => c?.picture.format ?? null),
+          depthStencilFormat: f.depth?.picture.format,
+          sampleCount: samplesOf(f),
+        }),
+      )
+    return into
+  }
+  function fresh(list: Repeats) {
+    if (renewed === list.renewed) return
+    list.check()
+    list.renewed = renewed
+  }
+  function drawn(index: GPUBuffer, args: GPUBuffer, offset: number): Drawn {
+    const p = s.program!
+    const pictures = p.pictures!.map(({ name, type, kind, shadow }) => {
+      const t = units[p.units.get(name)!][kind]
+      const fits =
+        t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
+      const picture = fits ? t : blankOf(kind, type)
+      return { picture, shadow, id: readOf(picture, shadow).id }
+    })
+    const { from } = feed
+    const { how } = boundOf(p)
+    const again: Drawn = {
+      program: p,
+      pipeline: pipeline!,
+      pictures: boundOf(p).group,
+      list: listGroup,
+      vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
+      index,
+      args,
+      offset,
+      into: intoOf(s.draw),
+      uses: pictures.map((x) => x.picture),
+      holds() {
+        if (p.failed || !from.every(({ gpu, room }) => !room || room.gpu === gpu)) return false
+        if (!pictures.every(({ picture }) => picture.gpu)) return false
+        const reads = pictures.map(({ picture, shadow }) => readOf(picture, shadow))
+        if (reads.every(({ id }, i) => id === pictures[i].id)) return true
+        if (reads.map((r) => r.type + ',').join('') !== how) return false
+        reads.forEach(({ id }, i) => (pictures[i].id = id))
+        again.pictures = groupOf(p, how, reads)
+        return true
+      },
+    }
+    return again
+  }
   function drawList(
     p: GPURenderPassEncoder,
     type: number,
@@ -1876,6 +1947,7 @@ export async function glOver(
     target === C.ELEMENT_ARRAY_BUFFER ? s.vertices.index : s.buffers.get(target)
   const makeBuffer = (b: Room, size: number) => {
     if (b.gpu && b.size === size && b.used !== epoch) return
+    if (b.gpu) renewed++
     drop(b.gpu)
     b.size = size
     b.version = ++ids
@@ -2010,12 +2082,49 @@ export async function glOver(
         return p
       },
       /** Draw as many triangles as the card has counted. */
-      drawIndirect(index: GPUBuffer, args: GPUBuffer, offset: number) {
+      drawIndirect(
+        index: GPUBuffer,
+        args: GPUBuffer,
+        offset: number,
+        kept?: { by: Repeats; as: number },
+      ) {
         const p = ready(C.TRIANGLES)
         if (!p) return
         p.setIndexBuffer(index, 'uint32')
         set.index = undefined
         p.drawIndexedIndirect(args, offset)
+        if (kept && !s.program!.about!.blocks.length) kept.by.note(kept.as, drawn(index, args, offset))
+      },
+      /** A list of draws that are written down and repeated, for one camera. */
+      repeats: againOn(device),
+      fresh,
+      /** Make all draws of such a list that were not made the usual way. */
+      repeat(list: Repeats) {
+        fresh(list)
+        // What was drawn with its numbers before must have them until it is done.
+        if (list.epoch === epoch) submit()
+        const bundles = list.play()
+        list.epoch = epoch
+        if (!bundles.length) return
+        const { into } = list
+        const pictures = list.pictures()
+        for (const f of cleared)
+          if (f.clear && [f.depth, ...f.color].some((c) => c && pictures.has(c.picture))) openPass(f)
+        const pass = openPass(s.draw)
+        if (into && into !== intoOf(s.draw)) {
+          once('A list of draws was kept for another kind of picture')
+          list.clear()
+          return
+        }
+        const [w, h] = sizeOf(s.draw)
+        const [x, y, wide, high] = s.viewport
+        pass.setViewport(x, y, wide, high, 0, 1)
+        const box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, [w, h]) : [0, 0, w, h]
+        pass.setScissorRect(box[0], box[1], box[2], box[3])
+        for (const p of pictures) (p as Picture).used = epoch
+        pass.executeBundles(bundles)
+        count.draws += list.told.repeated
+        set = {}
       },
     } satisfies Card,
   }
@@ -2068,6 +2177,7 @@ export async function glOver(
     if (p.set[k] === v) return
     p.set[k] = v
     p.reads = []
+    renewed++
   }
 
   const gl: Any = {
@@ -2280,6 +2390,7 @@ export async function glOver(
     deleteTexture(p: Picture | null) {
       if (!p?.gpu) return
       drop(p.gpu)
+      renewed++
       p.gpu = undefined
       for (const u of units) for (const k in u) if (u[k] === p) u[k] = undefined
     },

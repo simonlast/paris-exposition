@@ -17,6 +17,8 @@ export interface RenderProbe {
   lists?: boolean
   // With ?gpu, also draw what stands behind something else.
   unhidden?: boolean
+  // With ?gpu, make every draw anew instead of repeating those that were written down.
+  anew?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
   // With ?gpu, how many corners a view may have at first.

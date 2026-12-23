@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { probe } from './profiling.ts'
 import { sunOnly } from './cast.ts'
+import type { Repeats } from '../marquetry/again.ts'
 import { aim, inView, placedAt, type Placed, type View } from '../marquetry/aim.ts'
 import { chooserOf, type Chooser } from '../marquetry/chooser.ts'
 import type { Card } from '../marquetry/gl.ts'
@@ -18,6 +19,17 @@ import { share, useShared, type Shared } from './blend.ts'
 // vertices, one list of corners, and a table that says where each part stands.
 // The frame then only chooses which pieces to draw. See ENGINE.md, "Joined
 // drawing".
+
+// What Three works out anew when a camera moves. Whatever else changes is found by itself.
+const withCamera = [
+  'viewMatrix',
+  'projectionMatrix',
+  'cameraPosition',
+  'modelViewMatrix',
+  'normalMatrix',
+  'directionalLights[0].direction',
+  'hemisphereLights[0].direction',
+]
 
 // A finish that draws copies reads instanceMatrix. Any other reads modelMatrix.
 type Several = T.Mesh & Pick<T.InstancedMesh, 'instanceMatrix' | 'instanceColor' | 'count'>
@@ -1178,21 +1190,52 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       shadow: choice(),
     }
   }
+  // Cameras whose pass has begun, and the draws that repeat for them. A mirror may be drawn
+  // in the middle of the pass of the eye.
+  const ongoing = new Set<T.Camera>()
+  const repeating = new Map<T.Camera, Repeats>()
+  const repeats = ({ number, mesh }: Group) =>
+    number !== undefined && !mesh.renderOrder && !(mesh.material as T.Material).transparent
+  // Comes after all that is not seen through, and draws what was not drawn one by one.
+  const player = new T.Mesh(
+    new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)),
+    new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+  )
+  player.name = 'What repeats'
+  player.frustumCulled = false
+  player.renderOrder = 1e-6
+  player.layers.enableAll()
+  player.visible = false
+  player.onAfterRender = (_renderer, _scene, camera) => {
+    const list = repeating.get(camera)
+    if (!list) return
+    repeating.delete(camera)
+    card!.repeat(list)
+    renderer.info.render.calls += list.told.repeated
+  }
+  scene.add(player)
   // Have a group choose and draw its pieces whenever three.js comes to its mesh.
   function hook(group: Group) {
     groups.push(group)
     const { mesh } = group
-    const draw = (choice: Choice, used: T.Material, seen: Lists | undefined, from: Seen | undefined) => {
+    const draw = (
+      choice: Choice,
+      used: T.Material,
+      seen: Lists | undefined,
+      from: Seen | undefined,
+      camera?: T.Camera,
+    ) => {
       const { counts, starts, copies, triangles, used: pieces, many } = choice
-      if (!triangles) return
       if (group.number !== undefined) {
-        if (!from) return
+        const keep = !!repeating.get(camera!) && repeats(group) && used === group.mesh.material
+        if (!from || (!triangles && !keep)) return
         gl.uniform1i(tell(used, group.sheet, from.slots()).shift, kept)
-        from.draw(group.number)
+        from.draw(group.number, keep)
         renderer.info.render.calls++
         renderer.info.render.triangles += from.told.counts[group.number] / 3
         return
       }
+      if (!triangles) return
       const { shift } = tell(used, group.sheet)
       if (group.views) {
         if (!seen) return
@@ -1243,7 +1286,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       renderer.info.render.triangles += triangles
     }
     mesh.onBeforeRender = (_renderer, _scene, camera) => {
-      if (camera === chosen) return
+      if (camera === chosen || (group.number !== undefined && ongoing.has(camera))) return
       group.packed = undefined
       regard(group, 'colour', camera)
     }
@@ -1256,6 +1299,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         used,
         group.seen?.colour,
         group.number === undefined ? undefined : seenBy(camera),
+        camera,
       )
     }
     mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
@@ -1871,9 +1915,20 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       chosen = camera
       bits = new Uint32Array(Math.ceil(numbered / 32))
+      const list =
+        views && !casting && !probe?.plain && !probe?.anew && hidden
+          ? seenBy(camera).again(withCamera)
+          : undefined
+      if (list) card!.fresh(list)
+      list?.next()
+      if (list) repeating.set(camera, list)
+      else repeating.delete(camera)
+      ongoing.add(camera)
+      player.visible = !!list
       for (const group of shown) {
         regard(group, 'colour', camera, hidden)
-        group.mesh.visible = casting || group.colour.triangles > 0
+        group.mesh.visible =
+          casting || (list && repeats(group) ? list.needs(group.number!) : group.colour.triangles > 0)
         // A camera that has not looked for a while leaves its room to others.
         for (const [other, { lists, used }] of group.views ?? [])
           if (frames - used > 200) {
@@ -1964,6 +2019,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
     chooser: () => chooser,
+    /** How many draws of a camera are repeated, and how many are made the usual way. */
+    repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
     /** Whether shadows lacked something that has come since. */
     recast() {
       const { version } = store!
@@ -2009,7 +2066,9 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       }
     },
     done() {
+      if (chosen) ongoing.delete(chosen)
       chosen = undefined
+      player.visible = false
       for (const { mesh } of groups) mesh.visible = true
     },
   }

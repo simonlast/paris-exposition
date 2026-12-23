@@ -1,3 +1,4 @@
+import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
 import type { Placed } from './aim.ts'
 import { own } from './lists.ts'
@@ -577,9 +578,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       picture: () => picture,
       end() {
         const all = [look, tally, args, seen, out, slots]
+        lists.again?.end()
         card.after(() => all.forEach((x) => x?.destroy()))
       },
-      draw: (group: number) => card.drawIndirect(out!, args, 4 * (argsAt + 5 * group)),
+      /** Draws of one camera that are kept and repeated. */
+      again: undefined as Repeats | undefined,
+      draw(group: number, keep = false) {
+        const kept = keep && lists.again && { by: lists.again, as: group }
+        card.drawIndirect(out!, args, 4 * (argsAt + 5 * group), kept || undefined)
+      },
       ready() {
         const [a, b] = [
           Math.min(1 << (32 - own - 1), slotsWide * Math.ceil(lists.need[0] / slotsWide)),
@@ -596,6 +603,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
           })
           picture = card.pictureFrom(slots)
+          lists.again?.clear()
           bound = ''
         }
         if (b > lists.corners) {
@@ -603,6 +611,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           card.after(() => old?.destroy())
           lists.corners = b
           out = make(4 * b, STORAGE | INDEX)
+          lists.again?.clear()
           bound = ''
         }
       },
@@ -839,7 +848,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       },
       /** The slots, for whatever draws. */
       slots: () => lists.picture(),
-      draw: (group: number) => lists.draw(group),
+      draw: (group: number, keep = false) => lists.draw(group, keep),
+      /** Its draws, written down and repeated. `likely` names numbers that change with the camera. */
+      again: (likely?: string[]) => (lists.again ??= card.repeats(likely)),
       /** Give back what it takes on the card. */
       end() {
         lists.end()

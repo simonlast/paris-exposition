@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { againOn } from '../../src/marquetry/again.ts'
+
+globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2 }
+
+// A card that only remembers what it was told.
+function stage(count) {
+  const device = {
+    createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
+    queue: {
+      writeBuffer: (to, at, from, start, many) =>
+        to.words.set(from.subarray(start, start + many), at / 4),
+    },
+    createBindGroup: ({ entries }) => ({ buffer: entries[0].resource.buffer }),
+    createRenderBundleEncoder() {
+      const draws = []
+      let group, at
+      return {
+        setPipeline() {},
+        setVertexBuffer() {},
+        setIndexBuffer() {},
+        setBindGroup(i, g, offsets) {
+          if (i === 0) [group, at] = [g, offsets]
+        },
+        drawIndexedIndirect: (_args, n) => draws.push({ n, buffer: group.buffer, at }),
+        finish: () => draws,
+      }
+    },
+  }
+  const kinds = [0, 1, 2].map((kind) => ({
+    data: [{ i: new Int32Array(8) }, { i: new Int32Array(4) }],
+    numbers: { kind },
+    locations: new Map([
+      ['view', { places: [{ stage: 0, offset: 0, stride: 16, count: 1, rows: 3, columns: 1 }] }],
+      ['look', { places: [{ stage: 0, offset: 16, stride: 16, count: 1, rows: 1, columns: 1 }] }],
+      ...(kind
+        ? [['time', { places: [{ stage: 1, offset: 0, stride: 16, count: 1, rows: 1, columns: 1 }] }]]
+        : []),
+    ]),
+  }))
+  const list = againOn(device)(['view'])
+  const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
+  /** One frame. Gives how many were drawn the usual way and how many were wrong. */
+  return {
+    list,
+    frame(world) {
+      list.next()
+      const shown = new Map()
+      for (let n = 0; n < count; n++) {
+        const truth = [...world.view, world.looks[n], world.time]
+        const program = kinds[n % 3]
+        if (!list.needs(n)) continue
+        program.data[0].i.set(truth.slice(0, 3))
+        program.data[0].i[4] = truth[3]
+        program.data[1].i[0] = n % 3 ? world.time : 0
+        list.note(n, {
+          program,
+          pipeline: pipelines[n % 3],
+          pictures: {},
+          vertices: [],
+          uses: [],
+          offset: n,
+          holds: () => true,
+        })
+        shown.set(n, 'usual')
+      }
+      const usual = shown.size
+      let wrong = 0
+      for (const draws of list.play())
+        for (const { n, buffer, at } of draws) {
+          assert.ok(!shown.has(n), `${n} is drawn twice`)
+          shown.set(n, 'again')
+          const [a, b] = at.map((x) => x / 4)
+          const is = [...buffer.words.subarray(a, a + 3), buffer.words[a + 4]]
+          const should = [...world.view, world.looks[n]]
+          if (n % 3) (is.push(buffer.words[b]), should.push(world.time))
+          wrong += is.join() !== should.join()
+        }
+      assert.equal(shown.size, count, 'every one is drawn')
+      return { usual, wrong }
+    },
+  }
+}
+
+test('Draws are repeated with the numbers of the present frame', () => {
+  const { frame } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+  frame(world)
+  frame(world)
+  for (let i = 0; i < 100; i++) {
+    world.view = [i, 2 * i, 3]
+    const { usual, wrong } = frame(world)
+    assert.equal(wrong, 0)
+    assert.ok(usual < 20, `${usual} the usual way`)
+  }
+})
+
+test('A number that nobody announced is found, and followed from then on', () => {
+  const { frame } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+  for (let i = 0; i < 5; i++) frame(world)
+  const wrong = []
+  for (let i = 1; i < 60; i++) {
+    world.time = i
+    wrong.push(frame(world).wrong)
+  }
+  assert.ok(wrong[0] > 0, 'nobody could know')
+  assert.equal(
+    wrong.slice(1).reduce((a, b) => a + b),
+    0,
+  )
+})
+
+test('What moves in one draw alone is not carried over to others', () => {
+  const { frame, list } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, () => 5) }
+  for (let i = 0; i < 5; i++) frame(world)
+  let wrong = 0
+  for (let i = 1; i < 200; i++) {
+    world.looks[17] = 5 + i
+    world.view = [i, 0, 0]
+    const found = frame(world).wrong
+    assert.ok(found <= 1, `${found} wrong in frame ${i}`)
+    if (i > 100) wrong += found
+  }
+  assert.equal(wrong, 0)
+  assert.equal(list.told.own, 1)
+})
