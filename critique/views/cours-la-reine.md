@@ -1191,7 +1191,19 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2.5 · 
 6. The columns are thin slats with broken white slivers, not round fluted shafts
 7. The water is a blank white sheet
 
-**Next:** The right tree cuts the urn in half and hides the end of the building.
+**release 39, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The bronze group on its pedestal, the heart of the photograph, is missing
+2. The foreground is gloomy and dead grey. The photograph has warm, dappled ground, and an earlier version had it
+3. A black bar like a table lies across the basin
+4. Bare, straight twigs hang like threads from the crowns
+5. The capital at the left is broken, and the portico nearly black
+6. The trunk at the right hides half the urn
+7. A domed building rises behind the trees where the photograph has only haze
+
+**Next:** The bronze group on its pedestal, the heart of the photograph, is left out until it can be made well.
 
 ## A45684S
 

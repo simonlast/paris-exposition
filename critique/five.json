@@ -1244,6 +1244,14 @@
         "shape": 2.5,
         "air": 2.0,
         "first": "burnt white pavement and path"
+      },
+      "A46147S": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the empty place of the bronze, then dead grey ground"
       }
     }
   }

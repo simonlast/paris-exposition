@@ -6191,6 +6191,31 @@
      "The water is a blank white sheet"
     ],
     "holds": "Bark, the dark door and the dappled light on the wall are better than before"
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The bronze group on its pedestal, the heart of the photograph, is missing",
+     "The foreground is gloomy and dead grey. The photograph has warm, dappled ground, and an earlier version had it",
+     "A black bar like a table lies across the basin",
+     "Bare, straight twigs hang like threads from the crowns",
+     "The capital at the left is broken, and the portico nearly black",
+     "The trunk at the right hides half the urn",
+     "A domed building rises behind the trees where the photograph has only haze"
+    ],
+    "holds": "Smaller leaves with sunlit clumps and dark depth, true blacks, fluted columns in dappled sun"
    }
   ],
   "pictures": [
