@@ -50,3 +50,11 @@ Three fresh blind judges against da73d8a3b. First: brick worse than before, plin
 - Slates laid one by one (`coursed` in `kit.ts` and `paintedStone.ts`): where a course is finer than a pixel, its paint melts into the mean. The tail of a slate is lit as its face. Any shape whose name begins `coursed` gets this.
 - The polished wall (`galleryPolish.ts`) threw the sunlit brick back as a flat sandy band. A45557S shows a dark wall with a dull sheen, so at a glancing angle it now mirrors 0.4 of a clean polish, with a softer edge. The posts keep theirs.
 - Open: the road farther off is 0.09 where the plate has 0.26 (light). A polished stone with a clear reflection is still missed by judges on foot.
+
+## The colour of shade, and pillars from afar
+
+- Measuring red over blue in linear light, place by place, found what no judge had named: in the sun we agreed with A45557S, in the shade ours was brown (back wall 2.67 against 0.94, ceiling 1.98 against 1.06). The light thread made the traced light cooler. The marble of the wall was too brown as well and is now nearly grey.
+- `breccia` gives back the spread that averaging takes away, so the pillars keep pale specks from any distance. The first try, white on black, was right in A45557S and far too hard in A46158S. Check a stone against both a dark and a bright plate.
+- The roof edge has its string of lamps (galleries thread), and the roof behind it is lower.
+- The uneven lie of the gravel is held at rest, because it took 117 ms a frame at the avenue's end.
+- Sixth blind judge: the new version ahead in all five views (photograph 80 %, pillar 80, wall 75, chair 70, out 60), gap 2 against 2.5. Still a render at a second look. Named first: stone without a clear polish, stamped carving on the gable, a blank kiosk with a ragged edge, white pavilions like plaster models, a road smoother than the gravel of the plate.

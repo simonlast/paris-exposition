@@ -180,7 +180,7 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
                   `if (polishAt.x > 0.) {
             // Grey green and grey, not brown: A45557S has as much blue as red in this wall. The
             // plate it was lifted from lay in warm evening shade.
-            c = mix(vec3(1.02, 1., .90) * grey, c, .42);
+            c = mix(vec3(1.02, 1., .90) * grey, c, .55);
             c = max(vec3(.004), c * smoothstep(-.2, .45, grey));
             // The plinth and the frieze are the stone of the posts (A46158S): the panel
             // named rose in galleryAtlas.json. Its specks are thresholds, crisp from close by.
