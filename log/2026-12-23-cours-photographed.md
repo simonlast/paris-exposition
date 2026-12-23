@@ -12,8 +12,12 @@
 - Limoges after a split judging of A45563S. The walls take the shared plaster; the lime wash showed streaks like marble. The rows of yellow edging were projected from the plate on to the lawn: a metre apart, straight in the middle, bent forward by 60 cm at both kerbs, and half as thick as ours.
 - Bright hairlines on every bevelled edge of that wall in the morning. They were sunlight: the shadow is cast by the faces turned away from the sun, here the outer face itself, so an edge that stands 4 cm out and tilts up is lit. A lining inside the wall casts the shadow from further back.
 - The photograph of Belgium (A47136S) was taken with more light from the sky than ours had. Measured on front and side of the wall, then set in `parisLight.ts`.
+- Sweden's basin mirrored leaves the size of doors. The mirror draws the chestnuts above it from 2800 leaves a crown, each swollen to fill the crown. Now 9000, in the shape of a hand of leaflets.
+- The ring of pillars of the Alpes-Maritimes, after the judging of A45538: roses wind up the shafts in three shoots, tall shrubs shut the view behind the ring, ivy stands round the trunk, the rope sags, and no grass grows out of the kerb.
 
 ## Inferred
+
+- The kind of the tall shrubs behind the ring, and their line round the east side. The plate shows only dark leaves.
 
 - The kind of flowers on the Swedish bowls (they show as clusters of round lumps) and the back of the bowls.
 - The southern half of the Élégance's west side, hidden by the kiosk, repeats the northern half. Its colours. Doors stay shut.

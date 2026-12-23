@@ -15,9 +15,9 @@ import { streetLamp } from '../gates/fence.ts'
 // show windows behind stands on plan VI and in the air photograph only, so its walls
 // are plain and its doors closed.
 const { floor, hall, rear, pier, porch, stair, basin, lawn, island, bays, balls, peacock } = limoges
-const lime = 0xf5f0e2
-const foot = 0xf1ead7
-const timber = 0x8c7060
+const lime = 0xf6eeda
+const foot = 0xf2e8cf
+const timber = 0xb0937e
 const iron = 0x2c2a28
 const kerb = 0xd8cfbd
 type P = [number, number]
@@ -726,7 +726,7 @@ function borders(f: Form) {
     const r = 0.005 + 0.008 * f.random() ** 2,
       turn = 6.3 * f.random(),
       long = 1 + 0.5 * f.random()
-    f.use('stone', [0xc4bdaf, 0xb7b0a3, 0xcdc6b9, 0xaea596][i % 4], f.vary(0.08))
+    f.use('stone', [0xd6cfc1, 0xcac3b6, 0xddd7ca, 0xc0b8a9][i % 4], f.vary(0.08))
     const ring = [0, 1, 2, 3].map((k): XYZ => {
       const a = turn + (k * Math.PI) / 2,
         w = r * (k % 2 ? 1 : long) * (0.8 + 0.4 * f.random())
@@ -859,17 +859,17 @@ export function limogesGarden() {
   // Loose tufts of a small-leaved shrub edged with yellow, not clipped balls.
   const sprigs: Seedling[] = []
   for (const [u, v] of balls)
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 24; i++) {
       const a = 2.39996 * i,
-        d = Math.sqrt((i + 0.5) / 34)
+        d = Math.sqrt((i + 0.5) / 24)
       sprigs.push({
-        x: u + 0.23 * d * Math.cos(a) + 0.03 * (r() - 0.5),
-        y: 0.03 + 0.17 * Math.sqrt(1 - d * d) * (0.8 + 0.4 * r()),
-        z: v + 0.23 * d * Math.sin(a) + 0.03 * (r() - 0.5),
-        size: 0.75 + 0.35 * r(),
-        height: 0.75 + 0.35 * r(),
+        x: u + 0.15 * d * Math.cos(a) + 0.03 * (r() - 0.5),
+        y: 0.02 + 0.1 * Math.sqrt(1 - d * d) * (0.8 + 0.4 * r()),
+        z: v + 0.15 * d * Math.sin(a) + 0.03 * (r() - 0.5),
+        size: 0.6 + 0.3 * r(),
+        height: 0.6 + 0.3 * r(),
         turn: 6.3 * r(),
-        colour: [0xf4f0c0, 0xe2e4b0, 0xc8d2a0][i % 3],
+        colour: [0xffffd0, 0xfff8c8, 0xe8ecb8][i % 3],
       })
     }
   grow('privetSprig', sprigs)

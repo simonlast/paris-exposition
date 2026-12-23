@@ -199,7 +199,7 @@ function exposure(id: string): {
     // Belgium: the south side is lit and the west porch is in half shade, half as bright
     // as the side, under a white sky.
     case 'A47136S':
-      return { sun: paris(267, 10.6), haze: 0.84, strength: 2.3, sky: 1.1, environment: 0.98 }
+      return { sun: paris(267, 10.6), haze: 0.8, strength: 2.9, sky: 1.2, environment: 1.1, bounce: 0.6 }
     // Both street and garden walls are lit under broken cloud.
     case 'A47967S':
       return { sun: paris(october12, 13.6), haze: 0.5, strength: 3.4, sky: 0.84, environment: 0.7 }

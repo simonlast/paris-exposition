@@ -816,7 +816,7 @@ function porcelain(): Site[] {
     reach: 30,
   })
   return [
-    site('women', 'two women', -0.17, 0.52, -0.03, 90),
+    { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'stone' },
     // Turned as in A47896S, which looks at it from the north-east.
     { ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21), stuff: 'stone' },
   ]
