@@ -1,5 +1,6 @@
 {
   "places": ["cours", "garden", "esplanade", "map"],
+  "note": "Found at 03:12 UTC on 23 December: every version up to 0577266c leaves out most copies of small shapes, such as boards, kerbs and boxes. Their times are a little too good, so compare them with each other and not with today’s renderer. A repaired version is on its way.",
   "today": {
     "sha": "747461db",
     "cours": [55.4, 18.4],
@@ -42,6 +43,15 @@
       "garden": [32.3, 10.2],
       "esplanade": [33.8, 9.0],
       "map": [58.3, 23.8]
+    },
+    {
+      "sha": "0577266c",
+      "date": "2026-12-23T02:58:00Z",
+      "what": "Repeated draws, a cheaper river mirror, and loose leaves one dot off instead of half",
+      "cours": [36.9],
+      "garden": [26.4],
+      "esplanade": [27.8],
+      "map": [39.5]
     }
   ]
 }

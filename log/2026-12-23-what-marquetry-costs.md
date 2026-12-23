@@ -24,6 +24,8 @@ The main view split up (3bc4c024, ms of the card for the scene pass alone):
 
 So 70 to 80 % is geometry. At the garden and esplanade a whole pixel saves 6 to 7 ms a frame; whether anybody sees it is not measured yet. At the Cours and on the map hardly anything gets simpler with it, because much there is not cut in pieces.
 
+**All times of `core=new` on this page are a little too good.** From abf6c25d to 0577266c, of small shapes that stand in runs only the first copy of up to 64 was drawn: boards, kerbs and boxes were missing. The renderer's owner found it, not our timings, because we had put off comparing the pictures. Compare pictures before believing a time.
+
 ## Worked
 
 - `proof.mjs profile` times every pass on the card and names our slowest functions. The main view takes 14 to 21 ms of the card everywhere. On the map the river's mirror takes another 17, whatever its size in pixels.
