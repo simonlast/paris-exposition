@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import { grow, type Seedling } from '../bedding.ts'
-import { climber, hedge, lawn, ledge, poplar, soil } from '../gardens.ts'
+import { climber, grassGround, hedge, ledge, poplar, soil, turfed } from '../gardens.ts'
 import { group, within } from '../kit.ts'
 import { colonial } from './colonialPlan.ts'
 import { courtFrame } from './court.ts'
@@ -133,27 +133,12 @@ function roundBed() {
   grow('leggy', potted)
 }
 
-// Turf laid in strips up to the slanting borders.
+// One sheet of turf up to the slanting borders. Laid in strips, the ground showed in every joint.
 function turfs() {
-  const step = 0.5
-  for (const line of greens) {
-    const xs = line.map((p) => p[0]),
-      zs = line.map((p) => p[1])
-    const z0 = Math.min(...zs),
-      z1 = Math.max(...zs)
-    for (let x = Math.min(...xs); x < Math.max(...xs) - 0.05; x += step) {
-      const mid = x + step / 2
-      let from: number | undefined
-      for (let z = z0; z <= z1 + 0.1; z += 0.1) {
-        const green = z <= z1 && inside(line, mid, z + 0.05)
-        if (green && from === undefined) from = z
-        if (!green && from !== undefined) {
-          if (z - from > 0.25) lawn(mid, (from + z) / 2, step, z - from, turf)
-          from = undefined
-        }
-      }
-    }
-  }
+  greens.forEach((line, i) => {
+    grassGround('court-green-' + i, line, () => turf)
+    turfed(line, () => turf)
+  })
 }
 // Patches of dark leaves with a few yellow flowers (A45446S, A45405).
 function patches() {

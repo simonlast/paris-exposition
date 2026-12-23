@@ -23,7 +23,7 @@ import { outerClearing as outerGround, outerTrees } from './outer/plan.ts'
 import { ministryShrubs, parkTrees, quayRoadTrees } from './backdrop/greenery.ts'
 import { bend, concorde } from './concorde.ts'
 import { avenueBeds } from './flowerBeds.ts'
-import { flowerBed, lawn, looseHedge } from './gardens.ts'
+import { flowerBed, grassPlot, lawn, looseHedge } from './gardens.ts'
 import { houseBridge } from './quayHall.ts'
 import { concordeRow, eastGrove, eastQuay, lowQuay } from './eastQuay.ts'
 import {
@@ -120,6 +120,10 @@ const outerClearing = (x: number, z: number) =>
   (x < -228 && z < -60 && roadway(x, z) < 0.6) ||
   // Estimated trunks do not stand in the boards round the gardens.
   (z < 0 && fenceHit(x, z, 0.45))
+const stationLawn = [
+  [73.2, 101.4], [75.4, 100], [79.5, 99.2], [106.2, 97.2], [107.6, 98.1], [107.9, 104],
+  [108.6, 109.5], [108.6, 114.6], [107.2, 116], [88, 116], [86, 115.3], [75.6, 115.2], [74, 113.8],
+] as const
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
 
 function bed(
@@ -827,8 +831,9 @@ export function landscape(
   coursBeds()
   // Behind the kerbstones of the carriageway in ground/layout.ts.
   avenueBeds({ west: -11.26, east: 9.56 })
-  // The lawn north of the station hall (A-145_0002).
-  lawn(90.5, 108, 35, 18)
+  // The lawn north of the station hall. Its north side follows the station's fence, and its
+  // corners are worn round (A-145_0002).
+  grassPlot('station-lawn', stationLawn, () => 0.05)
   for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.5)
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
