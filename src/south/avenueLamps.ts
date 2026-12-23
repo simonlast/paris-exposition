@@ -12,7 +12,8 @@ import { prism } from './courtArt.ts'
 // A45578S nearer 347.
 // The eastern row is nearer the axis of the avenue. The shadow of its first lamp on
 // the air photograph ends at its foot; A45492, A45582 and A46722S agree on that
-// one and the next two, A45504S gives the rest.
+// one and the next two, A45504S gives the rest. Of the last pair one lantern each hangs
+// into A45486 at the left and right edge, and the postcard of the fountain has both posts.
 export const lampLine = {
   west: [
     [-12.6, 316.7],
@@ -20,6 +21,7 @@ export const lampLine = {
     [-12.4, 378.8],
     [-12.3, 409.8],
     [-12.3, 440.8],
+    [-13.3, 469.8],
   ],
   east: [
     [10.2, 316.1],
@@ -27,6 +29,7 @@ export const lampLine = {
     [10.5, 377.7],
     [11, 407.2],
     [11, 438.4],
+    [10.4, 469.5],
   ],
 }
 // Two more in line with the Sèvres garden. The air photograph shows them with
@@ -304,10 +307,15 @@ export const lawnPost = { x: 24.5, z: 245 }
 // Lambert's western garden. A45591S shows it whole, and no lamp of three
 // lights near it.
 export const gardenLamp = { x: -11.6, z: 197, size: 0.945 }
+// One more stood at the kerb before the east doorway of the Cour des Métiers. A45561S
+// shows it from its foot to about 6 m, and the air photograph has it with its shadow. Which way its arms point is inferred.
+export const courtPost = { x: 29.55, z: 494.82 }
 const foot = ({ x, z, size }: typeof gardenLamp) => [x, groundHeight(x, z), z, size, size, size] as const
 export function avenueLamps() {
   relief('avenue-post', post, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, 110)
   relief('avenue-bowls', bowls, lawnPost.x, 0, lawnPost.z, 1, 1, 1, 0xffffff, 110)
+  relief('avenue-post', post, courtPost.x, 0, courtPost.z, 1, 1, 1, 0xffffff, 90)
+  relief('avenue-bowls', bowls, courtPost.x, 0, courtPost.z, 1, 1, 1, 0xffffff, 90)
   relief('door-post', doorPost, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-lantern', doorLantern, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-post', doorPost, ...foot(gardenLamp), 0xffffff)
