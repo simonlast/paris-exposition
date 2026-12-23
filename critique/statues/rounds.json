@@ -416,11 +416,11 @@
     "excepted": "fb014098dfd32946"
   },
   "bernard-right": {
-    "shape": "18b4dcf6369b12f8",
+    "shape": "2991d2a4c7184309",
     "verdict": "fail",
     "relief": true,
-    "bad": 3.5,
-    "worst": "in the court: the three children run together, the paired heads are a little like masks, regular ripples at the far right. Blind pair there, new against the last one: 3.5 against 3.8",
+    "bad": 2.5,
+    "worst": "in the court: the seated man's arms and the hands at the chest are hard to read, the standing pair's faces a little like masks. Three cuts side by side with A46160: this one has the knees and the three separate children of the plate",
     "date": "2026-12-23",
     "human": true,
     "ratios": {
@@ -435,8 +435,8 @@
       ]
     },
     "instead": {
-      "shape": "2991d2a4c7184309",
-      "bad": 3.8
+      "shape": "18b4dcf6369b12f8",
+      "bad": 3.5
     }
   },
   "bernard-round-left": {

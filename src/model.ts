@@ -858,7 +858,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
             : rear.half
     const beside = depth > -tower.front - pad && depth < -tower.back + pad ? tower.half : 0
     // The garden behind is planted from kerb to kerb.
-    if (depth > 35.2 - pad && depth < 50.6 + pad && across > -8.7 - pad && across < 7.2 + pad) return true
+    if (depth > 35.2 - pad && depth < 50.6 + pad && across > -8.7 - pad && across < 7.2 + pad)
+      return true
     return depth > -0.1 - pad && depth < -rear.back + pad && dz < Math.max(half, beside) + pad
   }
   // La Tamise's projecting west return is just outside the plan line.
