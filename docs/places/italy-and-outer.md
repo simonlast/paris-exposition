@@ -23,6 +23,7 @@ Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in 
 
 - Positions come from the air photograph of 24 May 1925 laid flat on the ground. It beats today's plans and trees.
 - The front stands on Girault's plan at x 55.9, z -268. Heights are a compromise between the laser and his photographs. Do not move it by one of them alone.
+- The sides, the round corners and the back are in `src/petit/sides.ts`, from the same album. `src/backdrop/petitPalais.ts` keeps the roofs, the chimney stacks and the garden court.
 - The entrance steps have no side walls. They run into the foot of the porch.
 - `src/backdrop/city.ts` leaves out the city's own streets here, so the fair's ground shows.
 - Open: the two winged groups beside the arch, the two groups by the steps.

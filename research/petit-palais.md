@@ -22,6 +22,28 @@ Heights come from the square-on views, scaled by the [laser survey](https://geos
 
 Inferred: which parts of the gate are gilt, the dark hall behind it, how soot lies on the stone, and everything repeated in the table. Missing: the two winged groups beside the arch (Saint-Marceaux) and the two groups by the steps (Convers, The Four Seasons; Ferrary, The Seine and its tributaries). Their pedestals stand empty.
 
+## The sides and the back (23 December 2026)
+
+Code: [`src/petit/sides.ts`](../src/petit/sides.ts). From the same album, by page of the scan: the ground floor plan (17), details of a basement arch and a bay (42), a whole side (44), a round corner beside a side (45), the garden door (46, 47). A link and a measure only. Seen from the fair over the board fence, and from the air.
+
+| Part | Measured | From |
+|---|---|---|
+| Sides | 55.2 m, eight bays of 6.9 m. Arch 1.58 m half wide, springing at 12.2 m. Columns 1.93 m from the middle of the window, shaft radius 0.33 m | National map for the length, page 45 square on for the rest |
+| Round corners | Centre (122.4, -268 ± 34.4), radius 6.75 m. Three windows 53° apart | Plan, national map |
+| Their domes | Slates from 20.4 to 27.7 m, leads to 28.4 m, tip near 32.8 m | Page 45. The bend of the cornice puts the camera 27 m away. Girault's drawing PPGC24 marks levels near 23.9, 28.8 and 31.6 m |
+| Back | 55.3 m, windows at 10.05, 17 and 23.95 m either side of the door, middle 11.4 m wide and 1.35 m proud, with paired columns | Plan |
+| Garden door | Carved frame, balcony on two consoles, two framed tablets | Page 46. Widths follow the plan |
+| Chimney stacks | Three behind the back balustrade | A-144_0025 |
+
+Inferred:
+
+- The middle of the back above the balcony. No picture shows it square on. Page 45 catches its edge: the entablature steps out and a gable rises over it, as on the corner pavilions of the avenue. The same gable is used, without its carving.
+- The back windows repeat the bay of the sides. The plan shows the same columns and niches there.
+- The fourth chimney stack, by symmetry.
+- The carved words in the frieze over each pier cannot be read. The tablets are left plain.
+- The order of the shields on the parapet, RF and the ship in turn, is read on three of them and continued.
+- Ribs and round lights on the far side of the domes.
+
 ## The plaza on 24 May 1925
 
 [A-144_0025](../public/photos/full/A-144_0025.jpg) laid flat with [`tools/airCamera.py`](../tools/airCamera.py) gives a true plan of the avenue between the palaces, good to about half a metre once moved 1.2 m east and 0.3 m south to fit the steps of the Petit Palais. Read from it, in [`src/plazaPlan.ts`](../src/plazaPlan.ts): kerbs, a bay for taxis before each palace, two lawns with ribbons of white bedding in clipped edging, the shrubbery under the southern wing, four firs before the northern one, and tall lamps whose lean gives 8.7 m. The plants' kinds are inferred from the album's view of 1900, which shows rhododendrons and firs.
