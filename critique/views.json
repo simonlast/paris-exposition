@@ -22168,17 +22168,145 @@
  "A47087S": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "The clusters between the urn and La Maîtrise, and dustier flowers.",
+  "next": "The urn's crown is thin scrolls with bullseye spirals standing apart round a smooth cylinder; the photograph has broad, heavy, drooping lobes packed round a rough finial",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-29",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "finds": [
+     "The urn's crown is thin scrolls with bullseye spirals standing apart round a smooth cylinder; the photograph has broad, heavy, drooping lobes packed round a rough finial",
+     "The bowl is buried under ivy leaves and dozens of red heads; the photograph shows a tall straight grey-green drum, fully exposed, with about a dozen heads above the rim and a round spout",
+     "The fountain's figures are dark wire lines of one width; the photograph has shallow carving with modelled bodies. Its copings and cascade are pale stone, ours thick striped green rolls",
+     "The medallion is melted with ochre cut-outs, and the wall has few broad soft flutes for many narrow ones",
+     "The gate pillars have saw-toothed edges, and the shadow under the eave breaks into steps",
+     "The sculpture by the pool is a smooth pebble on a tall double plinth; the photograph has a broad low angular mass that fills its slab",
+     "The pointed conifer by the flagpole is missing; the tubs have a zigzag where the photograph's are plain; the yew is rounded, not a flat-topped taper",
+     "The bed is a dense maroon carpet; the photograph's plants are loose and leggy"
+    ],
+    "holds": "The plan of the garden matches, sun and shade separate well, and the whole view is handsome",
+    "close": [
+     {
+      "name": "Great urn",
+      "real": false,
+      "true": false,
+      "worst": "thin scrolls stand apart round a cylinder"
+     },
+     {
+      "name": "Flowers in the bowl",
+      "real": false,
+      "true": false,
+      "worst": "the bowl is buried"
+     },
+     {
+      "name": "Stepped walls and basin",
+      "real": false,
+      "true": false,
+      "worst": "wire lines on flat blocks"
+     },
+     {
+      "name": "Bridge and pavilions behind",
+      "real": false,
+      "true": false,
+      "worst": "saw-toothed pillars"
+     },
+     {
+      "name": "Hall wall, medallion and vase",
+      "real": false,
+      "true": false,
+      "worst": "melted bodies, a blob face"
+     },
+     {
+      "name": "Yew, clipped balls and pool",
+      "real": false,
+      "true": false,
+      "worst": "a creased pebble on a double plinth"
+     }
+    ]
+   }
+  ],
   "pictures": []
  },
  "A47088S": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "Water lilies in the pools, and the brown border round each cone.",
+  "next": "The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-29",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 3
+    },
+    "finds": [
+     "The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads",
+     "The fluted walls are about fourteen broad plaster ribs; the photograph has narrow flutes of small tiles with pale joints",
+     "The medallion is soft dough with a cartoon face and spike hands, on dark brown; the photograph is crisply cut on a pale buff ground in a scalloped opening",
+     "The rim is a sharp box with smeared blue stripes; the photograph has rounded separate glazed tiles with ringed flowers, and a pale stone strip",
+     "A bud, a pale slab and bright leaves fill the lower edge where the photograph has nothing; the camera may stand too far back",
+     "The paving has large clean polygons with even joints; the photograph has small worn stones and a brown border",
+     "The yew is smooth and round-topped; the photograph's is a ragged, flat-topped tower",
+     "The doorway is a flat black board; the photograph shows a pillar, an arch and lamps inside"
+    ],
+    "holds": "Medallions, vases on their piers, clipped balls, yew and snail all stand in their places",
+    "close": [
+     {
+      "name": "Medallion and blue vase",
+      "real": false,
+      "true": false,
+      "worst": "a dough figure with spike hands"
+     },
+     {
+      "name": "Fluted wall and doorway",
+      "real": false,
+      "true": false,
+      "worst": "broad blurred ribs without tiles"
+     },
+     {
+      "name": "Water, lilies and reflections",
+      "real": false,
+      "true": false,
+      "worst": "an opaque grey sheet, no lilies or reflections"
+     },
+     {
+      "name": "Blue tiled rim",
+      "real": false,
+      "true": false,
+      "worst": "a torn dark patch with a ruler-straight edge"
+     },
+     {
+      "name": "Clipped balls and yew cone",
+      "real": false,
+      "true": false,
+      "worst": "a smooth round-topped mass"
+     },
+     {
+      "name": "Stone snail and carved shell",
+      "real": false,
+      "true": false,
+      "worst": "large clean polygon paving"
+     }
+    ]
+   }
+  ],
   "pictures": []
  },
  "A47065X": {

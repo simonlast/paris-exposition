@@ -270,6 +270,22 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "Smooth, burnt cream stone and the dough medallions"
+      },
+      "A47087S": {
+        "light": 2.0,
+        "exposure": 1.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.0,
+        "first": "The melted medallion and the scroll crown"
+      },
+      "A47088S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "The blank grey pool with its cut-off reflection"
       }
     },
     "walk": {

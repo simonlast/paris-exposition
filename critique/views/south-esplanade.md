@@ -191,6 +191,72 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 
 **Next:** The fountain's bowl is buried under a wide trailing mass of flat leaves; the photograph shows a tall, streaked, weathered basin in full view, red heads on top and pale pink flowers below
 
+## A47087S
+
+**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. The urn's crown is thin scrolls with bullseye spirals standing apart round a smooth cylinder; the photograph has broad, heavy, drooping lobes packed round a rough finial
+2. The bowl is buried under ivy leaves and dozens of red heads; the photograph shows a tall straight grey-green drum, fully exposed, with about a dozen heads above the rim and a round spout
+3. The fountain's figures are dark wire lines of one width; the photograph has shallow carving with modelled bodies. Its copings and cascade are pale stone, ours thick striped green rolls
+4. The medallion is melted with ochre cut-outs, and the wall has few broad soft flutes for many narrow ones
+5. The gate pillars have saw-toothed edges, and the shadow under the eave breaks into steps
+6. The sculpture by the pool is a smooth pebble on a tall double plinth; the photograph has a broad low angular mass that fills its slab
+7. The pointed conifer by the flagpole is missing; the tubs have a zigzag where the photograph's are plain; the yew is rounded, not a flat-topped taper
+8. The bed is a dense maroon carpet; the photograph's plants are loose and leggy
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Great urn | fail | fail | thin scrolls stand apart round a cylinder |
+| Flowers in the bowl | fail | fail | the bowl is buried |
+| Stepped walls and basin | fail | fail | wire lines on flat blocks |
+| Bridge and pavilions behind | fail | fail | saw-toothed pillars |
+| Hall wall, medallion and vase | fail | fail | melted bodies, a blob face |
+| Yew, clipped balls and pool | fail | fail | a creased pebble on a double plinth |
+
+**Next:** The urn's crown is thin scrolls with bullseye spirals standing apart round a smooth cylinder; the photograph has broad, heavy, drooping lobes packed round a rough finial
+
+## A47088S
+
+**Sèvres · The west hall across a pool** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 3
+
+1. The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
+2. The fluted walls are about fourteen broad plaster ribs; the photograph has narrow flutes of small tiles with pale joints
+3. The medallion is soft dough with a cartoon face and spike hands, on dark brown; the photograph is crisply cut on a pale buff ground in a scalloped opening
+4. The rim is a sharp box with smeared blue stripes; the photograph has rounded separate glazed tiles with ringed flowers, and a pale stone strip
+5. A bud, a pale slab and bright leaves fill the lower edge where the photograph has nothing; the camera may stand too far back
+6. The paving has large clean polygons with even joints; the photograph has small worn stones and a brown border
+7. The yew is smooth and round-topped; the photograph's is a ragged, flat-topped tower
+8. The doorway is a flat black board; the photograph shows a pillar, an arch and lamps inside
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Medallion and blue vase | fail | fail | a dough figure with spike hands |
+| Fluted wall and doorway | fail | fail | broad blurred ribs without tiles |
+| Water, lilies and reflections | fail | fail | an opaque grey sheet, no lilies or reflections |
+| Blue tiled rim | fail | fail | a torn dark patch with a ruler-straight edge |
+| Clipped balls and yew cone | fail | fail | a smooth round-topped mass |
+| Stone snail and carved shell | fail | fail | large clean polygon paving |
+
+**Next:** The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
+
 ## A47981S
 
 **Collectionneur · Janniot group and the wine tower** · matters 5 of 5
@@ -3335,28 +3401,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47131S.webp" width="300" alt="Photograph A47131S"> | <img src="../../critique/pictures/A47131S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47131S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47131S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47131S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47131S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 79 | 78 | 78 | 78 | 78 |
-
-## A47087S
-
-**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
-| Outline score |  |
-
-**Next:** The clusters between the urn and La Maîtrise, and dustier flowers.
-
-## A47088S
-
-**Sèvres · The west hall across a pool** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
-| Outline score |  |
-
-**Next:** Water lilies in the pools, and the brown border round each cone.
 
 ## A47127S
 
