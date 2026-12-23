@@ -1885,6 +1885,46 @@ layout 3 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beauty
 
 **Next:** On the right a dense wall of trees closes the photograph. Ours lets the garden of Moser and the sky through.
 
+## A46166S
+
+**Cour des Métiers · South walk** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46166S.webp" width="300" alt="Photograph A46166S"> | <img src="../../critique/pictures/A46166S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46166S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46166S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46166S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46166S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46166S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46166S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 66 | 65 | 65 | 67 | 63 | 63 |  |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The near vase at left is wrong. The photograph has a broad-shouldered vase with fine gold and dark zigzags, a band of diamonds and vertical ribs below, its base hidden by the hedge; the scene has a barrel shape with blurred white waves on a fully exposed grey plinth.
+2. The wall paintings are different pictures. The large one should be packed with cranes, a white tower and tangled machinery, and the next should show an arch and interior scenes; the scene has blurry rows of blocky figures under flat sky or a purple wall.
+3. The garden and ironwork are simplified. The photograph has solid beds of dark red foliage edged in yellow, a dark sunken pool and gates with ornate diamonds; the scene has loose pink and white flowers on flat green, pale blue water and gates with a plain V.
+
+**release 39, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The picture is overexposed: the parapet, the eaves and the path are burnt white, where the photograph has cream stone and a tan path
+2. The walk behind is pale throughout. In the photograph it falls into deep shade, and the paintings glow in it
+3. Four bronzes are missing from their plinths
+4. The hedge in front has oversized, pointed leaves. The photograph has a small-leaved, clipped hedge that is open at its foot
+5. The pillar carries one large, waxy nude. The photograph has shallow, crowded, translucent relief
+6. The diamonds of the vase are cream on bright red, where the photograph has dull gold on brown
+7. The path is a blank white with a few hairline joints
+8. The door is a flat, symmetrical board
+9. A spire at the upper left and a white globe on the eaves are not in the photograph
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Large painting | fail | fail | An empty plinth, and a dado near white |
+| Second painting and niche | fail | fail | An empty niche, and a milky, blurred painting |
+| Glass fountain pillar | fail | fail | One smooth, wax-like nude with brown hollows |
+| Ribbed vase | fail | fail | Thin zigzags and cream diamonds on red |
+| Hedges and flower beds | fail | fail | A mound of oversized leaves on a blank white path |
+| Vault, lamps and doorway | fail | fail | Both bronzes missing, and a flat door |
+
+**Next:** The picture is overexposed. The parapet and the path are burnt white, two to three times as bright as the cream stone and the tan path of the photograph.
+
 ## A46172S
 
 **Cour des Métiers · South-west corner** · matters 3 of 5
@@ -3074,23 +3114,6 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 6. The panels in the fence posts look like cobbles, and the shop fronts repeat one bay
 
 **Next:** The hands of the seated man at the right and the faces of the pair behind him are hard to read.
-
-## A46166S
-
-**Cour des Métiers · South walk** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46166S.webp" width="300" alt="Photograph A46166S"> | <img src="../../critique/pictures/A46166S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46166S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46166S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46166S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46166S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46166S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46166S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 66 | 65 | 65 | 67 | 63 | 63 |  |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The near vase at left is wrong. The photograph has a broad-shouldered vase with fine gold and dark zigzags, a band of diamonds and vertical ribs below, its base hidden by the hedge; the scene has a barrel shape with blurred white waves on a fully exposed grey plinth.
-2. The wall paintings are different pictures. The large one should be packed with cranes, a white tower and tangled machinery, and the next should show an arch and interior scenes; the scene has blurry rows of blocky figures under flat sky or a purple wall.
-3. The garden and ironwork are simplified. The photograph has solid beds of dark red foliage edged in yellow, a dark sunken pool and gates with ornate diamonds; the scene has loose pink and white flowers on flat green, pale blue water and gates with a plain V.
-
-**Next:** The near vase should have broad shoulders, fine gold and dark zigzags and a band of diamonds.
 
 ## A46182S
 
