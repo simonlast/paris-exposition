@@ -27721,6 +27721,30 @@
       "worst": "identical chairs with straight legs on even grey noise"
      }
     ]
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The great vessel in the middle is a blank mustard drum without its carved figures and fluted feet",
+     "The reliefs on both wings beside the door are missing, and the frieze over the door is faint",
+     "The pedestal and the parapet come close to burning white, and the fountain is made of flat slabs",
+     "The crowns are much denser and lower than in the photograph, and their leaves a greyish olive",
+     "The crest looks like a stamped badge",
+     "Side walls are blank grey, chairs identical, and the hedge a speckled dome"
+    ],
+    "holds": "The front, cornice and crest can be read between the trees; the vase has its tiled collar, staggered blocks and both scrolls; the fountain is bright against dappled shade"
    }
   ],
   "pictures": []

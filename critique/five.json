@@ -1564,6 +1564,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "Smooth stone without joints or pits, and blank gravel"
+      },
+      "A47657S": {
+        "light": 1.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "The great vessel is a smooth, uncarved drum"
       }
     }
   }

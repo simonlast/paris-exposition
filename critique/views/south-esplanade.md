@@ -2081,37 +2081,6 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · be
 
 **Next:** The carved frame of the porch is lumpy, where the photograph has crisp, continuous scrolling leaves.
 
-## A47657S
-
-**Ville de Paris · portal and fountain** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47657S.webp" width="300" alt="Photograph A47657S"> |  |
-| Outline score |  |
-
-**release 35, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2 · beauty 2.5
-
-1. The great vessel in the middle is a blank tan drum. The plate shows carved figures all round it
-2. The crowns cover the cornice, the arms of Paris and both vases. The plate opens a wide window onto the front
-3. The figure reliefs on both wings are missing: an empty wall at the left, an empty frame at the right
-4. The fountain is one flat grey. The plate has bright faces that stand forward at angles, a stained basin and a low curb
-5. The scrolls of the vases are smooth flowers on ribbed hoses, and the tiles too clean
-6. The bark is a stretched streak, and one pale trunk stands where the plate has two dark ones
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Marble field with the arms of Paris | fail | fail | leaves bury half the panel, and the arms are a thin outline |
-| Stepped door frame | fail | fail | a blank drum before the door |
-| Left stoneware vase | fail | fail | a plastic flower on a ribbed hose |
-| Gilt vase and fountain | fail | fail | a blank vessel and a flat grey pedestal |
-| Right vase and chestnuts | fail | fail | one pale trunk instead of two dark ones |
-| Hedges, chairs and ground | fail | fail | identical chairs with straight legs on even grey noise |
-
-**Next:** The carved figures: round the great vessel in the middle, and on both wings.
-
 ## A47965S
 
 **French gallery · Decorators’ court** · matters 3 of 5
@@ -3532,6 +3501,48 @@ layout 2.5 · shape 3 · art 2.5 · materials 2.5 · planting 2 · light 2.5 · 
 8. A globe stands on the corner of the roof, which the photograph does not show
 
 **Next:** The niches are closed by a flat panel. The state before had a real recess, and the photograph shows a bronze in each.
+
+## A47657S
+
+**Ville de Paris · portal and fountain** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47657S.webp" width="300" alt="Photograph A47657S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2 · beauty 2.5
+
+1. The great vessel in the middle is a blank tan drum. The plate shows carved figures all round it
+2. The crowns cover the cornice, the arms of Paris and both vases. The plate opens a wide window onto the front
+3. The figure reliefs on both wings are missing: an empty wall at the left, an empty frame at the right
+4. The fountain is one flat grey. The plate has bright faces that stand forward at angles, a stained basin and a low curb
+5. The scrolls of the vases are smooth flowers on ribbed hoses, and the tiles too clean
+6. The bark is a stretched streak, and one pale trunk stands where the plate has two dark ones
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Marble field with the arms of Paris | fail | fail | leaves bury half the panel, and the arms are a thin outline |
+| Stepped door frame | fail | fail | a blank drum before the door |
+| Left stoneware vase | fail | fail | a plastic flower on a ribbed hose |
+| Gilt vase and fountain | fail | fail | a blank vessel and a flat grey pedestal |
+| Right vase and chestnuts | fail | fail | one pale trunk instead of two dark ones |
+| Hedges, chairs and ground | fail | fail | identical chairs with straight legs on even grey noise |
+
+**release 41, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The great vessel in the middle is a blank mustard drum without its carved figures and fluted feet
+2. The reliefs on both wings beside the door are missing, and the frieze over the door is faint
+3. The pedestal and the parapet come close to burning white, and the fountain is made of flat slabs
+4. The crowns are much denser and lower than in the photograph, and their leaves a greyish olive
+5. The crest looks like a stamped badge
+6. Side walls are blank grey, chairs identical, and the hedge a speckled dome
+
+**Next:** The carved figures: round the great vessel in the middle, which is a blank drum, and on both wings.
 
 ## CNAM-II-74
 
