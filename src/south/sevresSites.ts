@@ -171,8 +171,16 @@ export const solids: Record<string, Solid[]> = {
   '37W': [...bowed, ...steps(-1)],
   '37b': grown([{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall]),
   '18': [
-    { x: 0, z: -1.12, w: 14.2, d: 16.1 },
-    { x: 0, z: -1.65, w: 16.7, d: 4.1 },
+    { x: 0.06, z: -1.12, w: 13, d: 16.1 },
+    { x: 0.25, z: -1.06, w: 16.1, d: 8.82 },
+    { x: 0.27, z: -0.87, w: 16.7, d: 4.1 },
+    { x: 7.35, z: -4.4, w: 1.9, d: 7.6 },
+    { x: 0, z: -9.7, w: 2.9, d: 1.1 },
+    { x: -2.43, z: -10.89, w: 7.2, d: 0.6 },
+    { x: -7.2, z: -10.5, w: 1.4, d: 0.6 },
+    { x: -7.7, z: -9.5, w: 0.6, d: 1.5 },
+    { x: -7.4, z: -5.9, w: 1.7, d: 0.6 },
+    { x: -8.3, z: -4.5, w: 0.6, d: 2.9 },
     { x: 5.94, z: 6.48, r: 1.05 },
     { x: 0, z: 7.3, w: 4, d: 1.7 },
     { x: 0, z: 15, w: 14, d: 0.6 },
@@ -196,5 +204,6 @@ export const moves: Record<string, Move> = {
   // The halls stand behind the outer urns. Their roofs in the air photograph.
   '37E': { x: fit.x + hall.out, z: fit.z + hall.z, w: hall.long, d: hall.deep, h: 6.1 },
   '37W': { x: fit.x - hall.out, z: fit.z + hall.z, w: hall.long, d: hall.deep, h: 6.1 },
-  '18': { w: 16.8, d: 18.4 },
+  // CNAM-II-8 and the air photograph, solved together to 0.3 m.
+  '18': { x: 23.73, z: 317.15, w: 16.8, d: 18.4 },
 }

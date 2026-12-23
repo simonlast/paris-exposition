@@ -80,7 +80,7 @@ export const outer = {
   // Kay Fisker's pavilion of Denmark, from its middle.
   Danemark: { x: -132.38, z: -78.37, bearing: -7.2 },
   // The pavilion of the Serbs, Croats and Slovenes, beside it.
-  Yougoslavie: { x: -147.69, z: -104.63, bearing: -5.96 },
+  Yougoslavie: { x: -148.76, z: -102.96, bearing: -5.96 },
   // The church of the French village, from the middle of its front on plate IX.
   Eglise: { x: -353.316, z: -51.874, bearing: -5.54 },
   // The town hall of the village, from the middle of its front, which looks north to the street.
