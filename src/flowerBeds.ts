@@ -302,7 +302,8 @@ const tallYews = [
   [370.6, 3.55, 0.56],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
-  [428.8, 3.8, 0.55],
+  // The museum's own yew stands here. gardenPavilions.ts.
+  [429, 0, 0.55],
   [438.8, 4, 0.6],
 ]
 // The first is a cherry laurel, twice as wide at the foot as in the middle, so

@@ -50,6 +50,8 @@ export const musee = {
   top: 4.513,
   dome: 5.55,
   crown: 8.95,
+  // Length of the short return at either end of a wall, before the hollow of the corner.
+  ear: 0.8,
 } as const
 // Hedge along the museum's avenue front, from its middle and east wall, and the
 // turf before it out to the kerb. Plate XLVIII, with the ends from the air.
@@ -105,14 +107,14 @@ export const plots = {
   '12': { x: fontaine.x, z: fontaine.z },
   '13': { x: musee.x, z: musee.z },
 }
-const octagon = (half: number, cut: number): Solid[] => [
+const octagon = (half: number, cut: number, deep = 0): Solid[] => [
   { x: 0, z: 0, w: 2 * half, d: 2 * (half - cut) },
   { x: 0, z: 0, w: 2 * (half - cut), d: 2 * half },
-  // Two crossed slabs reach the four cut corners.
+  // Two crossed slabs reach the four cut corners, `deep` metres short of the straight cut.
   ...[45, -45].map((a) => ({
     x: 0,
     z: 0,
-    w: Math.SQRT2 * (2 * half - cut),
+    w: Math.SQRT2 * (2 * half - cut) - 2 * deep,
     d: Math.SQRT2 * cut,
     turn: (a * Math.PI) / 180,
   })),
@@ -208,7 +210,7 @@ export const solids: Record<string, Solid[]> = {
   '11': [...octagon(court.half, court.cut), turned(revue, at, 0, 0.75, 6.2, 1.5)],
   '12': [...octagon(fontaine.half, fontaine.cut), { x: -fontaine.half - 1.15, z: 0, w: 0.75, d: 13.8 }],
   '13': [
-    ...octagon(musee.half, musee.cut),
+    ...octagon(musee.half, musee.cut, 1.27),
     { x: -musee.half - 0.95, z: 0, w: 0.75, d: 9.4 },
     { x: musee.half + border.out, z: (border.from + border.to) / 2, w: 0.8, d: border.to - border.from },
   ],
