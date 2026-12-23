@@ -15,6 +15,7 @@ import { taillerie } from '../signs/taillerie.ts'
 import { clamp, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { lift, lifted } from './lifts.ts'
+import { hangPane } from '../shopPanes.ts'
 import { surface } from './cathedralGlass.ts'
 import { ironGates } from './ironGate.ts'
 import { kiosks } from './kiosk.ts'
@@ -222,7 +223,6 @@ const workshop = (show: 'letters' | 'shown') =>
 // The painted words stand on the glass itself, a hand in front of the workshop. A47093S has
 // traces of the same lines on the next window.
 const words = () => painted(solid(taillerie(), 0, 0).translate(0, sill, wall - 0.033), 0xeeece5)
-const windowPane = () => clear([pane(2.26, rail - sill, 0, sill, wall - 0.035)])
 
 function doorFrame() {
   const parts: T.BufferGeometry[] = corners()
@@ -748,7 +748,7 @@ function pavilion() {
           whole('workshop-' + show, () => workshop(show))
           whole('words', words)
         }
-        whole('window-pane', windowPane)
+        hangPane(0, (sill + rail) / 2, wall - 0.028, 2.26, rail - sill)
         if (k > 4) whole('rolled-blind', rolledBlind)
       }
       group(0, 0, 0, 22.5, () => {

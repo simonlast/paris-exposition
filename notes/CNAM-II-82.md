@@ -14,6 +14,8 @@ The garden side of the Japanese house with its annexe, stacked tiled roofs, long
 
 The house itself is described best by its three colour photographs, [[A45712S]], [[A46150S]] and [[A47063S]].
 
+The banded mast before the gate carries the flag of Japan, which [[A45712S]] and the air photograph D-117_0024 show. It stands between two rough posts, as here.
+
 ## What still differs
 
 - A long row of bamboo blinds hides the upper windows. The photograph shows tall, glazed, open ones.

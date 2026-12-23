@@ -26,6 +26,8 @@ const at = (ref: string): [number, number] => {
   return [x, z]
 }
 export const japanSite = { x: 28.3, z: -93.1 }
+// The foot of its flag mast. See src/flags/stray.ts.
+export const japanMast = { x: 17.2, z: -101.75 }
 // Metres on the ground for one unit of each model. The fits left size and
 // distance free. Plate VI gives both: a Swedish front of 9 m, 25.7 m from the
 // Polish one, whose hall is 9.8 m wide.
@@ -378,6 +380,7 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.ref === '123') return hallHit(x, z, pad)
   if (p.ref in outerPlots) return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
+    if (Math.hypot(x - japanMast.x, z - japanMast.z) < 0.3 + pad) return true
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
     return japan(u, v, pad)
   }

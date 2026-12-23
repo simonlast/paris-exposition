@@ -38,7 +38,7 @@ A design is shown only where a photograph shows it, or where a country is docume
 | Denmark | Two swallow tails, 2.7 by 1.35 m | CNAM-II-74 | — |
 | Soviet Union | Red with gold at the head, on the staff of the tower | A45530, A73765X, both sight lines meet the staff | Drawing of the emblem |
 | Turkey | Red with white, on the wound mast of the pavilion | A45418 | Crescent and star |
-| Japanese house | The red sun on white, 7.2 by 4.8 m, on a mast 18.7 m high in bands of black and white | D-117_0024 shows it whole, A45712S its bands and the cloth over the roof | Length of the sheet. Raised after 24 May: the plan from the air has no mast |
+| Japanese house | The red sun on white, 7.2 by 4.8 m, on a mast 18.7 m high in bands of black and white | D-117_0024 shows it whole, CNAM-II-82 its foot between two rough posts, A45712S the cloth over the roof. The three lines of sight meet within half a metre | Length of the sheet. Raised after 24 May: the plan from the air has no mast |
 | La Corne d’Or | Yellow and navy strips on the quay | A45418, A45566S, A45687 | The red badge on the yellow one is too small to read and is left out |
 | Poiret’s boat | Small red and white flag over two orange lanterns | A45420S, A47104S cross | Stripes |
 | Goldscheider | Two plain pale flags | A47970 | — |
