@@ -1,9 +1,10 @@
 // What to look at in release 32. See tools/releasePictures.mjs.
 bridge=#0,0,-40,1.62,180,0,0,-1,explore
 bridge-shop=#0,-6,20,1.62,60,2,0,-1,explore
-petit-court=#0,60,-190,45,-40,-35,1,-1,explore
-fabert-court=#0,-110,330,30,-90,-30,1,-1,explore
-tram=#0,-40,70,12,-60,-15,1,-1,explore
+petit-court=#0,108,-268,38,-90,-42,1,-1,explore
+fabert-court=#0,-172,330,60,180,-60,1,-1,explore
+tram=#0,180,-60,8,-60,-20,1,-1,explore
+far-bank=#0,-40,70,12,-60,-15,1,-1,explore
 A45441=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45441
 A47096S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47096S
 A45590=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45590
