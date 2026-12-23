@@ -973,8 +973,9 @@ export const crownShare = (distance: number) => {
 }
 
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
-// locust, a cedar, a yew, a young fir, a young poplar and the club's forked chestnut.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0][form]
+// locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
+// chestnut and the four that were traced from plates.
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0][form]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1]
 const clippedCone = 6

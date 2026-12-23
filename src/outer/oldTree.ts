@@ -2,7 +2,9 @@ import * as T from 'three'
 import { branchGeometry } from '../treeGeometry.ts'
 import { stems as churchStems } from '../albert/egliseTrees.ts'
 import { stems } from './espagnePlan.ts'
-import { outer } from './plan.ts'
+import { clubStem } from './clubPlan.ts'
+import { outer, outerTrees } from './plan.ts'
+import { treeScale } from '../foliage.ts'
 
 // The old tree that L'Esprit Nouveau was built around, in the bark of the
 // other trees. It forks just under the round eye of the roof and is bare below
@@ -72,11 +74,22 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
 }
 
 // The clear stems of young trees whose crowns start higher than a grown tree's: two before the
-// Spanish pavilion and the row before the village church. Each ends in the bole of its crown, in the same bark, and carries the
-// knots that both plates show.
+// Spanish pavilion, the row before the village church and one beside the architects' club. Each ends in the bole of its crown, in the same bark, and carries the
+// knots that both plates show. The stem beside the club stands in a gap no plate looks into:
+// it is only carried down plainly from the crown.
 export function clearStems(scene: T.Scene, bark: T.MeshStandardMaterial) {
   stand(scene, bark, 'Stems before the Spanish pavilion', outer.Espagne, stems)
   stand(scene, bark, 'Stems before the village church', outer.Eglise, churchStems)
+  stand(scene, bark, 'Stem beside the architects’ club', outer.Club, [clubStem])
+}
+// How wide the bole of a planted crown is where it leaves its stem, as `rounded` in
+// src/treeMaterial.ts draws it. A stem thinner than that wears its crown like a sleeve.
+function boleOf(x: number, z: number) {
+  const tree = outerTrees.find((t) => t.lift && Math.hypot(t.x - x, t.z - z) < 0.1)
+  if (!tree) throw Error(`No crown stands on the stem at ${x.toFixed(2)}, ${z.toFixed(2)}`)
+  const h = treeScale(tree.height),
+    gx = h * tree.width
+  return 0.245 * Math.sqrt(gx * Math.sqrt(gx * h))
 }
 type Stem = {
   x: number
@@ -98,7 +111,12 @@ function stand(
     uv: number[] = [],
     leaf: number[] = [],
     index: number[] = []
-  for (const { x, z, high, foot, top, knots } of stems) {
+  const turn = (bearing * Math.PI) / 180
+  for (const stem of stems) {
+    const { x, z, high, knots } = stem
+    const bole = boleOf(X + x * Math.cos(turn) - z * Math.sin(turn), Z + x * Math.sin(turn) + z * Math.cos(turn))
+    const top = Math.max(stem.top, bole),
+      foot = Math.max(stem.foot, 1.12 * top)
     const sides = 28,
       rows = Math.round(high / 0.05),
       start = position.length / 3
@@ -119,10 +137,9 @@ function stand(
           const ring = Math.exp(-(((y - h) / 0.05) ** 2))
           r += size * (Math.exp(-d * d) + 0.35 * ring)
         }
-        if (j === rows) r *= 0.9
         position.push(cx + r * Math.cos(a), y, cz + r * Math.sin(a))
         uv.push(i / sides, y / (2 * Math.PI * foot))
-        leaf.push(0.3 + 0.2 * Math.min(1, Math.max(0, y)), 0, 0, 0.66)
+        leaf.push(0.3 + 0.2 * Math.min(1, Math.max(0, y)), 0, 0, 0.96)
         if (j && i) {
           const q = start + j * (sides + 1) + i
           index.push(q - sides - 2, q - 1, q - sides - 1, q - sides - 1, q - 1, q)

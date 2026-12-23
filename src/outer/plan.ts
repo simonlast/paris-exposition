@@ -921,9 +921,9 @@ export const outerTrees: {
       [-15.6, 3.6, 12.6, 5.1, 0.74],
       [-17.5, 9.1, 13.4, 2.3, 0.85],
       [-18.2, -14.8, 13, 0.6, 0.85],
-      [13.4, -16.6, 12.6, 3.7, 0.8],
-    ] as [number, number, number, number, number, number?][]
-  ).map(([u, v, height, angle, width, lift]) => {
+      [13.4, -16.6, 16.41, 0, 1, undefined, 3],
+    ] as [number, number, number, number, number, number?, 3?][]
+  ).map(([u, v, height, angle, width, lift, traced]) => {
     const { x, z, bearing } = outer.Espagne
     const a = (bearing * Math.PI) / 180
     return {
@@ -933,6 +933,7 @@ export const outerTrees: {
       angle,
       width,
       ...(lift && { lift }),
+      ...(traced && { traced, exact: true }),
     }
   }),
   // Round the architects' club: the forked chestnut on the terrace, grown to its own form and

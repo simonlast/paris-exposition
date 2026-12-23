@@ -66,15 +66,17 @@ float dapple(vec3 view, vec3 sun, float open, float wide){
 `
 const plantBegin = `
   vec3 transformed=bent(rounded(position,leaf.y));
-  // A crown set on a stem of its own has no roots: its foot closes inside the stem.
-  if(instanceMatrix[3].y>1.) transformed.xz*=smoothstep(.3,.75,position.y);
+  // A crown set on a stem of its own has no roots: its foot closes inside the stem, whose
+  // top is as wide as this bole (src/outer/oldTree.ts).
+  float raised=instanceMatrix[3].y>1.?instanceMatrix[3].y:0.;
+  if(raised>0.) transformed.xz*=smoothstep(.08,.26,position.y*length(instanceMatrix[1].xyz));
   vLeaf=leaf;
   // Its own place on the tree, and which tree.
   vBark=vec4(position+habit*vec3(37.,0.,23.),habit);
   mat3 place=mat3(instanceMatrix);
   vec3 stretch=vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
   // Metres above the ground.
-  vLeaf.y=position.y*sqrt(stretch.y);
+  vLeaf.y=position.y*sqrt(stretch.y)+raised;
   if(summerTime>0. && vLeaf.z>0.){
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
     float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;

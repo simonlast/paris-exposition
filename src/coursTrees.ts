@@ -43,8 +43,10 @@ const belgian: [number, number, number, number][] = [
   [54.3, -122.4, 11.8, 0.8],
 ]
 export function coursTrees(): Planting[] {
-  // The third trunk before Monaco, where the sight lines of A45403 and A46149 cross.
-  const trees: Planting[] = [{ x: 132.05, z: -115.2, height: 18.2, width: 0.72, angle: 4.4, exact: true }]
+  // The third trunk before Monaco, by the fountain, traced from A46149.
+  const trees: Planting[] = [
+    { x: 131.87, z: -115.33, height: 16.41, width: 1, angle: 0, exact: true, traced: 2 },
+  ]
   for (const [i, [x, z, height, width]] of [...gate, ...drive, ...belgian].entries())
     if (open(x, z)) trees.push({ x, z, height, width, angle: 6.283 * wave(i + 80) })
   // Young chestnuts right before the Provence front, by their feet in A46128S,
