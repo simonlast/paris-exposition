@@ -429,7 +429,7 @@ const sunShadow = `
     return vec2(siteMatrix[0][0]*n.x+siteMatrix[1][0]*n.y+siteMatrix[2][0]*n.z,
       siteMatrix[0][1]*n.x+siteMatrix[1][1]*n.y+siteMatrix[2][1]*n.z)/siteTexel.xy;
   }
-  vec3 outward(vec3 n,vec3 sun){return vec3(acrossSun(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
+  vec3 sunLift(vec3 n,vec3 sun){return vec3(acrossSun(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel,vec3 stretch){
     vec3 s=q.xyz/q.w;
     s.z+=bias-SUN_CLEAR*shadowSpan.y;
@@ -440,14 +440,14 @@ const sunShadow = `
     vec2 r=shadowSpan.x*vec2(.07);
     // To clear a tilted plane, a disc needs its radius times the sine.
     float sine=sqrt(max(0.,1.-pow(dot(n,sun),2.)));
-    vec3 lift=outward(n,sun)*sine;
+    vec3 lift=sunLift(n,sun)*sine;
     // Even a crisp edge reads four texels, 9 cm to each side. In a corner of a room
     // those lie outdoors, so there the face is read from a little inside the room.
     float room=1.-smoothstep(.3,1.,shadowSpan.z);
     float clear=.07*grazing(n,sun);
     // The step into the room must not leave the next wall behind, so it also goes
     // back along the ray, away from the sun. That slides no shadow along the face.
-    s+=mix(lift*clear,.12*outward(n,sun)+vec3(0.,0.,.1*shadowSpan.y),room);
+    s+=mix(lift*clear,.12*sunLift(n,sun)+vec3(0.,0.,.1*shadowSpan.y),room);
     vec3 far=1.-vec3(
       texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
@@ -505,7 +505,7 @@ function bindFade(scene: T.Scene, origin: T.Vector3, span: T.Vector4, site: Retu
     const point = 'cameraPosition + eyeOffset'
     const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
-    const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))), outward(underPixel(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.), solarDirection))`
+    const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))), sunLift(underPixel(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.), solarDirection))`
     return lights.replace(
       /getShadow\( directionalShadowMap[^)]+\)/,
       // Where one map has all the weight, the other is not read.
