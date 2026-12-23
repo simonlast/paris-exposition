@@ -68,15 +68,17 @@ window.toneKinds = (scene, finishes) => {
     m.onBeforeCompile = function (shader, renderer) {
       before.call(m, shader, renderer)
       // A flag of the camera that nothing else here uses says which sheet is drawn.
-      // Kinds go where the opacity would, so what is blended cannot carry one: panes
-      // and water write pure black, and anything else that is see-through leaves out.
+      // The target has no room for the kind beside the paint, so they take turns from
+      // pixel to pixel. What is blended cannot carry a kind: panes and water write pure
+      // black, and anything else that is see-through leaves out.
       const opaque = !m.transparent || m.blending === T.NoBlending
       const pane = kinds[kind] === 'glass' || kinds[kind] === 'water'
       const paint = /\bdiffuseColor\b|<color_fragment>/.test(shader.fragmentShader)
         ? 'diffuseColor.rgb'
         : 'vec3( 0.0 )'
       const sheet = opaque
-        ? `gl_FragColor = vec4( ${paint}, ${kind}.0 );`
+        ? `gl_FragColor = vec4( mod( floor( gl_FragCoord.x ) + floor( gl_FragCoord.y ), 2.0 ) < 0.5
+            ? ${paint} : vec3( ${kind}.0, ${check(kind)}.0, 0.0 ), 1.0 );`
         : pane
           ? `gl_FragColor = vec4( 0.0, 0.0, 0.0, 1.0 );`
           : 'discard;'
@@ -90,6 +92,9 @@ window.toneKinds = (scene, finishes) => {
   }
 }
 
+// A second number for each kind. Where an edge mixes two kinds, the two no longer agree.
+const check = (kind) => ((kind * 7) % 23) + 1
+
 const bytes = (list) => {
   let s = ''
   for (let i = 0; i < list.length; i += 32768) s += String.fromCharCode(...list.subarray(i, i + 32768))
@@ -98,14 +103,18 @@ const bytes = (list) => {
 export async function open(canvas) {
   const { start } = await import('../locatePage.js')
   const locate = await start(canvas)
-  return (view, long) => {
+  // The canvas keeps its picture only until the browser's next frame.
+  let picture
+  const look = (view, long) => {
     locate({ ...view, flat: true }, long)
-    const picture = canvas.toDataURL('image/png')
+    picture = canvas.toDataURL('image/png')
+  }
+  const sheet = () => {
     const eye = locate.eye()
     const at = new T.Vector3().setFromMatrixPosition(eye.matrixWorld)
     const [w, h] = [canvas.width, canvas.height]
-    const sheet = new Float32Array(w * h * 4)
-    const points = locate.points(sheet, true)
+    const sheets = [new Float32Array(w * h * 4), new Float32Array(w * h * 4)]
+    const points = locate.points(...sheets)
     const kind = new Uint8Array(w * h),
       up = new Uint8Array(w * h),
       paint = new Uint8Array(w * h * 3),
@@ -119,9 +128,12 @@ export async function open(canvas) {
         far[to] = there
           ? Math.hypot(points[from] - at.x, points[from + 1] - at.y, points[from + 2] - at.z)
           : 0
-        const value = sheet[from + 3]
-        const pane = value === 1 && !sheet[from] && !sheet[from + 1] && !sheet[from + 2]
-        kind[to] = !there ? 0 : pane ? kinds.indexOf('glass') : value === Math.round(value) ? value : 0
+        // Which of the two drawings has the paint of this pixel, and which the kind.
+        const turn = (x + h - 1 - y) % 2
+        const [hue, mark] = [sheets[turn], sheets[1 - turn]]
+        const [value, second] = [mark[from], mark[from + 1]]
+        const pane = !value && !second && !mark[from + 2]
+        kind[to] = !there ? 0 : pane ? kinds.indexOf('glass') : second === check(value) ? value : 0
         // How far the surface looks up: 200 for a floor, 100 for a wall, 0 for a ceiling.
         const right = from + 4 * (x < w - 1 ? 1 : -1),
           below = from + 4 * w * (y < h - 1 ? -1 : 1)
@@ -135,7 +147,7 @@ export async function open(canvas) {
         up[to] = there ? 100 - 100 * (n[1] / (Math.hypot(...n) || 1)) : 100
         // The square root keeps the steps between dark paints.
         for (let k = 0; k < 3; k++)
-          paint[3 * to + k] = 255 * Math.sqrt(Math.min(1, Math.max(0, sheet[from + k])))
+          paint[3 * to + k] = 255 * Math.sqrt(Math.min(1, Math.max(0, hue[from + k])))
       }
     return {
       picture,
@@ -147,4 +159,5 @@ export async function open(canvas) {
       h,
     }
   }
+  return { look, sheet }
 }

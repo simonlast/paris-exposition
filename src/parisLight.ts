@@ -82,11 +82,6 @@ function exposure(id: string): {
     // The front is still in its own shade and the sun lies in patches on the pavement.
     case 'A45711S':
       return { sun: paris(198, 8.4), haze: 0.6, strength: 3, sky: 0.95, environment: 0.8 }
-    // Mist over the river in November, and a pale spring day before the opening.
-    case 'A48037S':
-      return { sun: paris(316, 12.5), haze: 0.85, strength: 1.4, sky: 0.95, environment: 0.8 }
-    case 'A73796X':
-      return { sun: paris(100, 11), haze: 0.8, strength: 1.7, sky: 0.95, environment: 0.8 }
     // The pier's faint shadow crosses the platform and the jambs facing east are lit.
     // The sky is pale and empty: sun through haze, as in A45520S of the same morning.
     case 'A45501S':
@@ -156,6 +151,13 @@ function exposure(id: string): {
     // 14 October: a low sun on the faces towards us, with long shade in front.
     case 'A47208':
       return { sun: paris(287, 10.5), haze: 0.35, strength: 3.8, sky: 0.8, environment: 0.7 }
+    // The amusement park on 16 November, in a mist that leaves a ghost of the Eiffel
+    // Tower. The hour is a guess.
+    case 'A48037S':
+      return { sun: paris(320, 11), haze: 0.95, strength: 1.1, sky: 1, environment: 0.84 }
+    // The same front on a pale spring day before the opening. The mist is thinner.
+    case 'A73796X':
+      return { sun: paris(100, 11), haze: 0.935, strength: 1.7, sky: 0.95, environment: 0.8 }
     // Veiled sun on the fronts: beside the road they have .78 of its light and the sides
     // of the piers .39. Under a grey sky the same plaster looked like brown mud.
     case 'A47154':
@@ -366,9 +368,10 @@ function exposure(id: string): {
       return { sun: paris(261, 12.4), haze: 0.8, strength: 2.6, sky: 1, environment: 0.9 }
     case 'A45712S':
       return { sun: paris(198, 10), haze: 0.85, strength: 1.5, sky: 0.95, environment: 0.8 }
-    // The shadow of each pier climbs its neighbour from the left.
+    // An October morning in mist: no Eiffel Tower, and the palace's spire is a ghost. The
+    // shadow of each pier climbs its neighbour from the left.
     case 'A47212S':
-      return { sun: paris(288, 10), haze: 0.6, strength: 2.4, sky: 0.9, environment: 0.75 }
+      return { sun: paris(288, 10), haze: 0.94, strength: 2.4, sky: 0.9, environment: 0.75 }
     // South esplanade.
     // Forecourt of the Cour des Métiers. The dome is a silhouette against the sun.
     case 'A45486':
