@@ -113,6 +113,16 @@ const grown = (list: Solid[]): Solid[] => {
 }
 // Eight-sided roofs of the air photograph. `cut` is the corner taken off.
 export const hall = { out: 19.9, z: 0.17, long: 19.9, deep: 15.8, cut: [3.1, 2.6] }
+// Blondat's boy of the air, carved from A47088S (tools/blondat_reliefs.py), on the bowed front
+// of the west hall. `wall` is the height of the wall in the cast, 2 mm behind its face.
+const boy = { z: 4.22, up: 2.75, wall: 0.072, tall: 2.2, end: hall.deep / 2 - hall.cut[1] }
+export const airRelief = {
+  cast: 'sevres-air',
+  facing: 90 - (Math.atan((0.84 * boy.z) / boy.end ** 2) * 180) / Math.PI,
+  x: fit.x - hall.out + hall.long / 2 + 0.42 * (1 - (boy.z / boy.end) ** 2) - boy.wall,
+  y: boy.up - boy.tall / 2,
+  z: fit.z + hall.z + boy.z - (boy.wall * 0.84 * boy.z) / boy.end ** 2,
+}
 // The bowed ends stand out in their middle. A47092S was taken close beside one.
 // The corners are cut off, and CNAM-II-12 was taken from the wedge that leaves.
 const bowed: Solid[] = [

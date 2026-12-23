@@ -1,6 +1,6 @@
 # Pomone · clipped return left of the October entrance
 
-Compare [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../public/photos/full/A47153S.jpg) at native size. Left means negative X in the hall frame. This is the side by the Galerie des boutiques françaises.
+Compare [A47152S](../../public/photos/full/A47152S.jpg) and [A47153S](../../research/photographs/full/A47153S.jpg) at native size. Left means negative X in the hall frame. This is the side by the Galerie des boutiques françaises.
 
 The clipped foliage crosses the foot of the arcade, from the edge of the photographic area near x85 to about x440. The pale rim meets the nearer stair bed at x316, which hides the remaining base. Thin dark bars crossing the rim might belong to chairs. They do not resolve the number or type. [The floor plan, fig. 26](https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-23-02-2026.pdf#page=13) is consistent with planted margins but no particular end position. [The June garden views](../garden.md) show a related planting on a different side. The boxes in [A47099](../../public/photos/full/A47099.jpg) line the arcade itself well behind this location.
 

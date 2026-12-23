@@ -319,7 +319,7 @@ const shapes: Record<string, () => T.BufferGeometry> = {
         size: flower ? 0.012 + 0.011 * roll() : 0.018 + 0.014 * roll(),
         kind: flower ? 'round' : undefined,
         tone: flower
-          ? from([0xc68a98, 0xd8a64a, 0xb7a3c2, 0xe6dcd0, 0xc9705c], roll())
+          ? from([0xc68a98, 0xd8a64a, 0xb7a3c2, 0xe1ddd7, 0xc9705c], roll())
           : from([0x5f7640, 0x718850, 0x4b6132], roll()),
         light: 0.55 + 0.5 * (y / 0.4),
       })

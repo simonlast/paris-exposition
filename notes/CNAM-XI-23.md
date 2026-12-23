@@ -26,7 +26,7 @@ The ermine cape is known from a magazine of the time as well.
 - The hair still looks modelled close up. The faces follow real shop figures of 1925, but which face stood here is a guess.
 - The dark-coated figure disappears behind reflections.
 - The carpet has scattered sprigs, where the photograph has sweeping bands.
-- The upper panes are nearly black, instead of bright sky.
+- The upper panes mirror the sky, the awning and the towers opposite, but the sky in them is grey instead of nearly white.
 - The show card is a crude drawing.
 
 ## Must not be lost

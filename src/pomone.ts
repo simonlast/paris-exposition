@@ -855,18 +855,32 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
           vec2 worn=vec2(vPanel.x+vPanel.z,vPanel.y);
           float a=sin(worn.x*2.3+1.9*sin(worn.y*1.31+.7)),b=sin(worn.y*2.9+1.6*sin(worn.x*1.73+2.1));
           field*=.52+.33*a*b+.13*sin(worn.x*5.3-worn.y*4.1);
-          // Straight-edged patches a little paler or darker, as the castings dried.
-          vec2 cell=worn*mat2(.62,.36,-.42,.7);
-          vec2 home=floor(cell);
-          float nearest=9.,second=9.,own=0.;
-          for(int i=-1;i<2;i++) for(int j=-1;j<2;j++) {
-            vec2 k=home+vec2(i,j);
-            vec2 h=fract(sin(vec2(dot(k,vec2(127.1,311.7)),dot(k,vec2(269.5,183.3))))*43758.5453);
-            float q=distance(cell,k+h);
-            if(q<nearest) { second=nearest; nearest=q; own=h.x+h.y; }
-            else second=min(second,q);
+        }
+        // The whole shell is cast in tilted sheets that seem to lie over one another,
+        // a little paler or darker, some with a thin ochre edge. A45588S, and
+        // CNAM-II-4 for the west and the entrance.
+        if(vPanel.w>0.) {
+          vec2 at=vec2(vPanel.x+vPanel.z,vPanel.y);
+          float soft=max(length(fwidth(at)),.003),tone=0.,line=0.;
+          for(int i=0;i<4;i++) {
+            float n=float(i);
+            float turn=i==2?-.30:.38+.05*n;
+            vec2 size=vec2(1.02,.78)-.09*n;
+            vec2 q=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*at/size+n*vec2(.37,.61);
+            // Rows are shifted like bricks, so no long joint runs through.
+            q.x+=.43*floor(q.y);
+            vec2 k=floor(q);
+            vec4 h=fract(sin(vec4(dot(k,vec2(127.1,311.7)),dot(k,vec2(269.5,183.3)),dot(k,vec2(113.5,271.9)),dot(k,vec2(246.1,124.6)))+n*17.3)*43758.5453);
+            if(i>0 && h.w<.38) continue;
+            vec2 half_=(.34+.16*h.xy)*size;
+            vec2 away=abs((fract(q)-.5)*size)-half_;
+            float d=max(away.x,away.y);
+            float inside=1.-smoothstep(-soft,soft,d);
+            tone=mix(tone,h.z*2.-1.,inside);
+            line=max(line*(1.-inside),step(.45,h.x)*(1.-smoothstep(.003,.003+soft,abs(d)))*min(1.,.007/soft));
           }
-          diffuseColor.rgb*=1.+.085*(own-1.)*smoothstep(0.,.05,second-nearest);
+          diffuseColor.rgb*=1.+(garden?.08:.085)*tone;
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.78,.72,.60),.55*line);
         }
         float coverage=mix(field*max(0.,vPanel.w),1.-smoothstep(-e,e,d),smoothstep(8.89,9.02,vPanel.y)*step(.01,vPanel.w));
         if(high) {
@@ -1629,12 +1643,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       box(s * 2.65, 1.42, 7.064, 0.05, 2.78, 0.07, casing)
 
       // Both October plates show the dark base continuing above the landing
-      // to the gate jamb and around the returns to the salon corners.
+      // to the gate jamb.
       const band = 0.24
       // The facing projects 12 mm. Its two butt joints and depth are inferred.
-      box(s * 4.876, 1.42, 7, 4.272, band, 0.024, base)
-      box(s * 7, 1.42, 5.6, 0.024, band, 2.776, base)
-      box(s * 8.454, 1.42, 4.2, 2.932, band, 0.024, base)
+      // It ends behind the stair tower. CNAM-II-4, in June and from the corner, has
+      // the wall down to one line along the hall and both salon faces.
+      box(s * 4.6, 1.42, 7, 3.72, band, 0.024, base)
 
       // Clipped corners of the two staircase enclosures. Their successive
       // setbacks are visible in the section as well as the exterior view.
@@ -2135,8 +2149,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // Roux-Spitz fig. 26 gives one four-part opening in the dining room.
   function gardenOpening() {
     windows.add(place(cube, stone, 0, 2.83, 8.4, 3.14, 2.82, 2.84, wall))
-    // Dark sill at y1379. Its depth and the hidden end are estimates.
-    box(0, 1.42, 9.86, 3.14, 0.315, 0.09, base)
+    // The wall runs on under the window as a low sill, before a dark flower box
+    // (CNAM-II-4). A45587S has the top of the box at y1379.
+    tile(0, 1.42, 9.45, 3.14, 0.1, 0.94, 1.0245, 0.69, 3.1605, -0.193)
+    box(0, 1.52, 9.86, 3.14, 0.215, 0.09, base)
     // The last light is much closer in value to the plaster than its
     // muntins in both June exposures. Assume pale backing behind glass.
     const railFinish = 0x8a775d

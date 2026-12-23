@@ -1,6 +1,6 @@
 # M68 · Pomone glass at the east jamb
 
-The [M67 review](M67-wall.md#detail-views) found a dark gap between the spray on the entrance glass and the wall. In [A47152S](../../public/photos/full/A47152S.jpg) inspect x1380–1540, y925–1190. [A47153S](../../public/photos/full/A47153S.jpg) shows the same stepped edge and inclined highlights. Both October exposures informed the drawing. They share nearly the same viewpoint and provide little independent evidence for depth.
+The [M67 review](M67-wall.md#detail-views) found a dark gap between the spray on the entrance glass and the wall. In [A47152S](../../public/photos/full/A47152S.jpg) inspect x1380–1540, y925–1190. [A47153S](../../research/photographs/full/A47153S.jpg) shows the same stepped edge and inclined highlights. Both October exposures informed the drawing. They share nearly the same viewpoint and provide little independent evidence for depth.
 
 ## Drawing the return
 
