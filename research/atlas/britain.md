@@ -33,6 +33,14 @@ The cloths come from the plate itself: tent, damask, two flowered curtains, the 
 
 Not built: the bronze on the table and the two figures of the art room (they wait with the statues), the hall of religious art behind the curtain (A47909, mural by A. K. Lawrence, sculpture by H. Wilson), and the painted wall fountain of A46321S.
 
+## The back, from the air
+
+IGN D-117_0024, 9 October 1925, open licence, looks down on it from the west. Its camera was solved for the bridge and is good to about half a metre here: the two western piers of the lantern come out at 13.5 and 21.3 m, where the ground photographs had put them at 13.6 and 21.2 m.
+
+- The hall for concerts is a white block, 11.7 m wide, with a parapet round a low hipped roof. Its back wall stands 41.75 m behind the door of the street.
+- Behind it a lower block: parapet at 7.25 m, 10.5 m wide, round corners of about 1.3 m. Its flat roof carries two bars from side to side and shorter ones at both ends, read as roof lights. In its west wall a wide window, 2.7 to 4.6 m up, between two narrow ones that reach 5.1 m.
+- Inferred: the glass, the frames and the northern corner, which trees hide. No door is seen, so none is drawn.
+
 ## In the simulation
 
 [Street and façade](../../src/britain.ts) · [Standards](../../src/britishBanners.ts) · [Portal](../../src/britishPortal.ts) · [Tests](../../tests/britain.test.mjs) · [Feedback B01–B08](../../FEEDBACK.md)

@@ -227,8 +227,9 @@ const refuge = (x: number, z: number) =>
 // fins of the gate to a third of a metre (tools/placeCamera.py). Trees hide the south
 // side of the street and both sides of the lane, so these are inferred.
 const victorAvenue: [number, number][] = [
-  [-231.9, -26],
-  [-233.7, -43],
+  // Over the bridge, as far as the left bank.
+  [-217.2, 79],
+  [-230.4, -45.2],
   [-228.6, -50.6],
   [-227.5, -55.1],
   [-225.2, -58.0],
@@ -290,9 +291,9 @@ const victorAvenue: [number, number][] = [
   [-251.0, -67.5],
   [-250.0, -60.1],
   [-249.3, -52.5],
-  [-247.6, -46],
-  [-245.9, -43],
-  [-243.6, -26],
+  [-245.4, -47.6],
+  [-241.2, -45.2],
+  [-227.9, 79],
 ]
 
 // The pavement round the Sèvres garden and its halls, one smooth oval, traced
@@ -411,7 +412,10 @@ function eased(line: [number, number][]): [number, number][] {
 
 // Read from Plumet's general plan, plate 1, at 0.47 m per pixel. Expect about
 // one metre of error away from the plots.
+// Nothing but water lies under the Pont des Invalides here.
+const onBridge = (x: number, z: number) => z >= 0 && z < 79 && x > -250 && x < -205
 export function roadway(x: number, z: number) {
+  if (onBridge(x, z)) return polygon(x, z, victorAvenue)
   if (z < 0) {
     const bridge = box(x, z, -kerbLine, kerbLine, -66, 60)
     const town = Math.max(
@@ -427,7 +431,14 @@ export function roadway(x: number, z: number) {
   const neck = box(x, z, -kerbLine, kerbLine, -60, 130)
   const mall = mallEdge(x, z)
   const avenue = Math.min(neck, mall)
-  const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
+  // East of the avenue the air photograph has the garden side of the quay about
+  // two metres nearer the river, with the row of trees behind that kerb.
+  const ease = (from: number, to: number) => {
+    const t = Math.min(1, Math.max(0, (x - from) / (to - from)))
+    return t * t * (3 - 2 * t)
+  }
+  const across = (z + 0.1 * x - 89.5) / slope
+  const quay = Math.max(-across, across + 2.2 * ease(12, 26) * (1 - ease(104, 122))) - 7.4
   // The carriageway opens round the Sèvres garden. The step of the Nymphéas
   // basin stands on the road itself, without a kerb round it (A45520S).
   // The aerial and A45582 agree on both kerbs of the avenue south of it.
@@ -496,7 +507,7 @@ export function setts(x: number, z: number) {
   return Math.min(
     z > 470 && Math.abs(x) < 90 ? Math.max(roadway(x, z), 13 - Math.abs(x)) : 1e3,
     box(x, z, -26, 36, -162, -112),
-    z < 0 && x < -200 ? polygon(x, z, victorAvenue) : 1e3,
+    (z < 0 && x < -200) || onBridge(x, z) ? polygon(x, z, victorAvenue) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
   )
 }
@@ -557,18 +568,30 @@ export const crossingGLSL = `${stretchGLSL('toStretch')}
 vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
   float d=99.;
   if(p.x<${tramway[0][0].toFixed(2)}&&abs(p.y+130.)<5.) d=${nearLine('toStretch', 'p', tramway)};
-  float bend=9.;
-  if(abs(p.y+147.)<10.)
-    bend=min(${gateTracks.map((line) => `abs(min(9.,${nearLine('toStretch', 'p', line)})-.72)`).join()});
+  float bend=9., slot=9.;
+  if(abs(p.y+147.)<10.){
+${gateTracks
+  .map(
+    (line) =>
+      `    { float off=min(9.,${nearLine('toStretch', 'p', line)}); bend=min(bend,abs(off-.72)); slot=min(slot,abs(off-.677)); }`,
+  )
+  .join('\n')}
+  }
   // Dirt packs along each rail, so from afar it is a dark line.
-  // The grooves of the bend lie on both sides of its rails.
-  float rail=min(bend,min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,abs(bend-.03)));
+  // The rails of the bend are grooved: a worn head 6 cm wide, with the slot for the flange on
+  // the inner side.
+  float rail=min(max(bend-.01,0.),min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,max(slot-.006,0.)));
   // Dust lies in patches, drawn out along the rows (A45523S).
   float tone=smoothstep(.12,.82,.52*wear.b+.06*fine.g+.42*textureLod(wearMap,p*vec2(.17,.62)+.4,2.5).b);
   vec2 at=vec2(floor(p.x/.215+.5*floor(p.y/.145))*.215,floor(p.y/.145)*.145)+.5*(wear.gb-.5), inside;
 ${relaid
   .map(
-    ([x, z, u, v]) => `  inside=min(at-vec2(${x.toFixed(1)},${z.toFixed(1)}),vec2(${u.toFixed(1)},${v.toFixed(1)})-at);
+    ([
+      x,
+      z,
+      u,
+      v,
+    ]) => `  inside=min(at-vec2(${x.toFixed(1)},${z.toFixed(1)}),vec2(${u.toFixed(1)},${v.toFixed(1)})-at);
   tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));`,
   )
   .join('\n')}
@@ -597,8 +620,9 @@ const squareTracks = [
     [-249.7, -76.1],
     [-244, -69.3],
     [-239.6, -60],
-    [-237, -50],
-    [-236, -26],
+    [-238.7, -51],
+    [-238.1, -45],
+    [-224.75, 79],
   ],
   [
     [-281, -91.9],
@@ -613,8 +637,9 @@ const squareTracks = [
     [-245.1, -108],
     [-241.4, -88],
     [-237.2, -70],
-    [-234, -50],
-    [-233, -26],
+    [-235.7, -53],
+    [-235.05, -45],
+    [-221.7, 79],
   ],
   [
     [-267.3, -352],
@@ -625,7 +650,7 @@ const squareTracks = [
     [-248.2, -108],
     [-244.4, -88],
     [-240.4, -70],
-    [-237.2, -52],
+    [-238.8, -53],
   ],
 ].map((line) =>
   // Cut the corners once, so that the rails bend gently.
@@ -805,7 +830,11 @@ export function kerbPaths(step = 0.5) {
   // The deck has its own kerbs up to the abutment. Those of the avenue
   // Victor-Emmanuel III run on to the balustrade of the Pont des Invalides.
   for (const [key, { p }] of nodes)
-    if (Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) || (p[1] > 0 && p[0] > southEnd))
+    if (
+      Math.abs(p[1]) < (p[0] < -200 && p[1] < 0 ? 44 : 70) ||
+      (p[1] > 0 && p[0] > southEnd) ||
+      (p[0] < -200 && p[1] > 0 && p[1] < 80)
+    )
       nodes.delete(key)
   // South of z 544 the kerbs of the two side streets are in streetKerbs.json.
   for (const [key, { p }] of nodes) if (p[1] > 544 && Math.abs(p[0]) > 90) nodes.delete(key)

@@ -3,7 +3,7 @@ import * as T from 'three'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { clichy } from '../src/clichy.ts'
-import { bows, gallery as g, turn, level } from '../src/clichySites.ts'
+import { bows, floorAt, gallery as g, turn, level } from '../src/clichySites.ts'
 import { flush, reliefTemplate } from '../src/kit.ts'
 import { walkable, walkStep, groundHeight, places } from '../src/model.ts'
 import { clichyFloor } from '../src/ground/clichyFloor.ts'
@@ -29,9 +29,9 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
     const arrival = (y) => first(u - 1, y, v + 1, 1, 0, -1).distance
     near(arrival(0.69), Math.SQRT2)
     near(arrival(3.433), Math.SQRT2)
-    // Painted pieces, such as the dark board behind the glass, have a layer of their own.
+    // Painted pieces, such as the dark linings behind the glass, have a layer of their own.
     ray.layers.enable(11)
-    near(first(u - 0.64, 2.658, v + 1.36, 1, 0, -1).distance, Math.SQRT2 + 0.435)
+    near(first(u - 0.64, 2.658, v + 1.36, 1, 0, -1).distance, Math.SQRT2 + 1.2)
     ray.layers.set(0)
     assert.ok(!walkable(u, v))
     assert.ok(walkable(u - 0.89, v + 0.89))
@@ -88,7 +88,7 @@ test('Six risers toward the avenue, grade follows the visible treads', () => {
         const v = z + side * 0.306
         assert.ok(walkable(x, v))
         // From the lower court up to the floor of the gallery.
-        const tread = courtFloor + ((j + 1) * (0.75 - courtFloor)) / 6
+        const tread = courtFloor + ((j + 1) * (floorAt(g.edge) - courtFloor)) / 6
         near(first(x, 1.8, v, 0, -1, 0).point.y, tread)
         near(groundHeight(x, v), tread)
       }

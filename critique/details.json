@@ -1022,6 +1022,42 @@
       "box": [0.02, 0.38, 0.34, 0.84]
     }
   ],
+  "A45681S": [
+    {
+      "name": "Poznań panel",
+      "check": "Keys, crown and letters of the shield cut crisply, pale stems in fives, dark ground",
+      "box": [0.63, 0.1, 0.98, 0.92],
+      "walk": 2.5
+    },
+    {
+      "name": "Wilno panel",
+      "check": "Saint Christopher in the pointed oval, crossed bands of stems, celadon leaves",
+      "box": [0.39, 0.27, 0.6, 0.93],
+      "walk": 2.5
+    },
+    {
+      "name": "Lwów panel",
+      "check": "Lion and shield, arches of fine stripes",
+      "box": [0.28, 0.37, 0.38, 0.87],
+      "walk": 2.5
+    },
+    {
+      "name": "End panel",
+      "box": [0.03, 0.44, 0.28, 0.88],
+      "walk": 2.5
+    },
+    {
+      "name": "Lamps and beams",
+      "check": "Frosted bowls in brass rings on a pale ceiling between square beams",
+      "box": [0.03, 0.03, 0.62, 0.45]
+    },
+    {
+      "name": "Benches and floor",
+      "check": "Oak planks on curled white consoles, polished grey strips of stone",
+      "box": [0.03, 0.8, 0.62, 0.96],
+      "walk": 2
+    }
+  ],
   "A46163S": [
     {
       "name": "Painted gable",
@@ -7076,6 +7112,162 @@
       "box": [0.54, 0.52, 0.95, 0.96]
     }
   ],
+  "A47098": [
+    {
+      "name": "Lettering and stepped roof line",
+      "box": [0.18, 0.2, 0.72, 0.46]
+    },
+    {
+      "name": "Pillars and beam",
+      "box": [0.55, 0.2, 1, 0.75]
+    },
+    {
+      "name": "Seated figure and chairs",
+      "box": [0.05, 0.55, 0.5, 0.85]
+    },
+    {
+      "name": "Flower bed",
+      "box": [0.42, 0.62, 1, 0.95]
+    }
+  ],
+  "A47133S": [
+    {
+      "name": "Ball of leaded glass on its red block",
+      "box": [0.17, 0.35, 0.4, 0.72]
+    },
+    {
+      "name": "Four pools, their walls, colors and pipes",
+      "box": [0, 0.55, 1, 0.93]
+    },
+    {
+      "name": "Folded beds of blue, yellow and white",
+      "box": [0.52, 0.46, 1, 0.8]
+    },
+    {
+      "name": "Toothed wall from white to red and its openings",
+      "box": [0, 0.24, 1, 0.5]
+    },
+    {
+      "name": "Lamp among the flowers",
+      "box": [0.53, 0.34, 0.64, 0.54]
+    }
+  ],
+  "A47177": [
+    {
+      "name": "Dome with its seams",
+      "box": [0.48, 0.05, 1, 0.3]
+    },
+    {
+      "name": "Climbers on the towers",
+      "box": [0.02, 0.22, 0.36, 0.6]
+    },
+    {
+      "name": "Climbers and bushes before the wall",
+      "box": [0.46, 0.24, 0.86, 0.62]
+    },
+    {
+      "name": "Bust, chair and white planters",
+      "box": [0.36, 0.5, 0.84, 0.8],
+      "walk": 3
+    },
+    {
+      "name": "Slatted bench and chairs",
+      "box": [0.02, 0.6, 0.42, 0.8],
+      "walk": 3
+    },
+    {
+      "name": "Rough cube, lawn and broken paving",
+      "box": [0.04, 0.76, 0.9, 1]
+    }
+  ],
+  "A47960S": [
+    {
+      "name": "Tower with nasturtiums at the right",
+      "box": [0.8, 0.06, 0.98, 0.76]
+    },
+    {
+      "name": "Gallery front with pierced beam and sign",
+      "box": [0.38, 0.42, 0.84, 0.64]
+    },
+    {
+      "name": "Statues before the gallery",
+      "box": [0.54, 0.6, 0.86, 0.8],
+      "walk": 4
+    },
+    {
+      "name": "Row of towers and bench",
+      "box": [0.1, 0.48, 0.42, 0.88]
+    },
+    {
+      "name": "Bust, chair and planter",
+      "box": [0.03, 0.66, 0.2, 0.92],
+      "walk": 3
+    },
+    {
+      "name": "Bush and flower bed in front",
+      "box": [0.4, 0.68, 0.98, 0.98]
+    }
+  ],
+  "ign-D-117_0024": [
+    {
+      "name": "Clos-Normand, Sweden and Monaco",
+      "box": [0.1, 0.08, 0.3, 0.38]
+    },
+    {
+      "name": "Belgium and the main gate",
+      "box": [0.1, 0.28, 0.33, 0.48]
+    },
+    {
+      "name": "Terraces by the river",
+      "box": [0.25, 0.15, 0.43, 0.36]
+    },
+    {
+      "name": "Britain and La Corne d'Or",
+      "box": [0.37, 0.43, 0.62, 0.72]
+    },
+    {
+      "name": "Spain to Greece",
+      "box": [0.36, 0.64, 0.6, 0.9]
+    },
+    {
+      "name": "Italy and the Soviet pavilion",
+      "box": [0.28, 0.43, 0.45, 0.68]
+    },
+    {
+      "name": "Boats on the left bank",
+      "box": [0.66, 0.37, 0.9, 0.68]
+    }
+  ],
+  "ign-D-117_0035": [
+    {
+      "name": "Gardens by the station",
+      "box": [0.28, 0.4, 0.56, 0.63]
+    },
+    {
+      "name": "Wine towers and shops",
+      "box": [0.43, 0.24, 0.68, 0.47]
+    },
+    {
+      "name": "Court of Trades",
+      "box": [0.5, 0.1, 0.77, 0.32]
+    },
+    {
+      "name": "Amusement park",
+      "box": [0.61, 0.57, 1, 0.82]
+    },
+    {
+      "name": "Foreign ministry",
+      "box": [0, 0.41, 0.33, 0.72]
+    },
+    {
+      "name": "Bridge square",
+      "box": [0, 0.76, 0.37, 1]
+    },
+    {
+      "name": "Houses west of the esplanade",
+      "box": [0.66, 0.11, 1, 0.63]
+    }
+  ],
   "A47065X": [
     {
       "name": "Tower with belvederes",
@@ -7440,46 +7632,6 @@
       "box": [0.2, 0.7, 0.98, 0.92]
     }
   ],
-  "A47098": [
-    {
-      "name": "Lettering and stepped roof line",
-      "box": [0.18, 0.2, 0.72, 0.46]
-    },
-    {
-      "name": "Pillars and beam",
-      "box": [0.55, 0.2, 1, 0.75]
-    },
-    {
-      "name": "Seated figure and chairs",
-      "box": [0.05, 0.55, 0.5, 0.85]
-    },
-    {
-      "name": "Flower bed",
-      "box": [0.42, 0.62, 1, 0.95]
-    }
-  ],
-  "A47133S": [
-    {
-      "name": "Ball of leaded glass on its red block",
-      "box": [0.17, 0.35, 0.4, 0.72]
-    },
-    {
-      "name": "Four pools, their walls, colors and pipes",
-      "box": [0, 0.55, 1, 0.93]
-    },
-    {
-      "name": "Folded beds of blue, yellow and white",
-      "box": [0.52, 0.46, 1, 0.8]
-    },
-    {
-      "name": "Toothed wall from white to red and its openings",
-      "box": [0, 0.24, 1, 0.5]
-    },
-    {
-      "name": "Lamp among the flowers",
-      "box": [0.53, 0.34, 0.64, 0.54]
-    }
-  ],
   "A46130S": [
     {
       "name": "Woman on the marble block",
@@ -7593,98 +7745,6 @@
     {
       "name": "Hedges, chairs and ground",
       "box": [0, 0.76, 0.6, 1]
-    }
-  ],
-  "A47177": [
-    {
-      "name": "Dome with its seams",
-      "box": [0.48, 0.05, 1, 0.3]
-    },
-    {
-      "name": "Climbers on the towers",
-      "box": [0.02, 0.22, 0.36, 0.6]
-    },
-    {
-      "name": "Climbers and bushes before the wall",
-      "box": [0.46, 0.24, 0.86, 0.62]
-    },
-    {
-      "name": "Bust, chair and white planters",
-      "box": [0.36, 0.5, 0.84, 0.8],
-      "walk": 3
-    },
-    {
-      "name": "Slatted bench and chairs",
-      "box": [0.02, 0.6, 0.42, 0.8],
-      "walk": 3
-    },
-    {
-      "name": "Rough cube, lawn and broken paving",
-      "box": [0.04, 0.76, 0.9, 1]
-    }
-  ],
-  "A47960S": [
-    {
-      "name": "Tower with nasturtiums at the right",
-      "box": [0.8, 0.06, 0.98, 0.76]
-    },
-    {
-      "name": "Gallery front with pierced beam and sign",
-      "box": [0.38, 0.42, 0.84, 0.64]
-    },
-    {
-      "name": "Statues before the gallery",
-      "box": [0.54, 0.6, 0.86, 0.8],
-      "walk": 4
-    },
-    {
-      "name": "Row of towers and bench",
-      "box": [0.1, 0.48, 0.42, 0.88]
-    },
-    {
-      "name": "Bust, chair and planter",
-      "box": [0.03, 0.66, 0.2, 0.92],
-      "walk": 3
-    },
-    {
-      "name": "Bush and flower bed in front",
-      "box": [0.4, 0.68, 0.98, 0.98]
-    }
-  ],
-  "A45681S": [
-    {
-      "name": "Poznań panel",
-      "check": "Keys, crown and letters of the shield cut crisply, pale stems in fives, dark ground",
-      "box": [0.63, 0.1, 0.98, 0.92],
-      "walk": 2.5
-    },
-    {
-      "name": "Wilno panel",
-      "check": "Saint Christopher in the pointed oval, crossed bands of stems, celadon leaves",
-      "box": [0.39, 0.27, 0.6, 0.93],
-      "walk": 2.5
-    },
-    {
-      "name": "Lwów panel",
-      "check": "Lion and shield, arches of fine stripes",
-      "box": [0.28, 0.37, 0.38, 0.87],
-      "walk": 2.5
-    },
-    {
-      "name": "End panel",
-      "box": [0.03, 0.44, 0.28, 0.88],
-      "walk": 2.5
-    },
-    {
-      "name": "Lamps and beams",
-      "check": "Frosted bowls in brass rings on a pale ceiling between square beams",
-      "box": [0.03, 0.03, 0.62, 0.45]
-    },
-    {
-      "name": "Benches and floor",
-      "check": "Oak planks on curled white consoles, polished grey strips of stone",
-      "box": [0.03, 0.8, 0.62, 0.96],
-      "walk": 2
     }
   ]
 }

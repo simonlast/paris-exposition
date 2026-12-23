@@ -196,8 +196,8 @@ Two white houses side by side by the quay, G94 and G94 bis on plan VII. Code in 
 
 - **Which is which.** The western house is Bernheim-Jeune, plot 85b. The report has the two names the other way round, but the ministry's 00159163 shows the sign of the art publishers on the house with the rounded niche, and that niche is on the western plan.
 - **Bernheim-Jeune.** Front, sign, niche and steps after 00159163 and 00159568 (link only). The bronze in the niche is left out and its block stands empty.
-- **Maison des Artistes.** No photograph from the ground is known. The footprint is from plan VII. Its heights, the dark upper floor, the white frame on the roof and the glazed vault are from the air photograph A-144_0025.
-- **Inferred.** Sashes and mouldings of the Maison des Artistes, and the backs of both. All doors are shut.
+- **Maison des Artistes.** No photograph from the ground is known. The footprint is from plan VII. Its heights, the dark upper floor, the white frame and the roof are from the air photographs A-144_0025 and D-117_0024. The frame is the head of the upper walls, not a pergola standing on the roof: in May the dark upper floor reaches right up to it. The roof lies lower inside, with a sharp ridge along the house, and two beams cross over it. The court behind has a gate at its far end, drawn double on the plan.
+- **Inferred.** Sashes, mouldings, roof covering and railings of the Maison des Artistes, and the backs of both. All doors are shut.
 
 ## Rose garden of Luxembourg (plot 88)
 
@@ -232,7 +232,7 @@ Code in `src/outer/postes*.ts`, measures in `postesPlan.ts`. [Measurements](../.
 
 Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../../research/atlas/central.md).
 
-- Only the plan and a grey roof from the air are known. Everything above the ground is the plainest guess. Do not add detail without a photograph.
+- Only the plan and the roofs are known: a low hip with deep eaves over the switch room and a flat roof 1.2 m lower to the east (IGN D-117_0024, October 1925). The walls are the plainest guess. Do not add detail without a photograph.
 - Open: any photograph of it.
 
 ## The pavilion of the Serbs, Croats and Slovenes (plot 86)
@@ -250,7 +250,7 @@ By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yo
 
 By C. Skyrianos. Code in `src/outer/grece.ts`, measures in `src/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md).
 
-- Three photographs (A45553, A47119S, II-79) show all but the west side. The creepers, the irises and the clematis are traced from A45553.
+- Three photographs (A45553, A47119S, II-79) show all but the west side, which D-117_0024 shows from the air. The roof is of red pan tiles, as A45553 shows in colour, though it looks like slate in that plate. The creepers, the irises and the clematis are traced from A45553.
 - The photographer of A45553 stood close to the corner of Denmark. Moving either house puts a wall in that view.
 - Open: the figure of the fountain by Caracos and the carving of its block. They need the method of the statues.
 
@@ -292,6 +292,8 @@ By Josef Hoffmann, with Oskar Strnad's organ tower and Peter Behrens's glass hou
 - Anton Hanak's bronze, the Burning Man, is measured and cast but rests, with its block left out, until statues meet the new standard (`hanak` in `autrichePlan.ts`, [how it was made](../../research/sculpture.md)).
 - The white ceilings of the long hall and the room of papers shine with the daylight that falls on them (`dayCloth` in `src/cours/index.ts`). There is no lamp in these rooms.
 - The roof over the long hall and the white velum under it are marked `sheer`, so the baked light treats them as open sky. The flat roof has a hole there. Without either the hall goes black.
+- Ten of the café's tables and the striped mast by the river come from D-117_0024, an air photograph of 9 October 1925. It shows about 36 table tops. Those that would stand in the bed, the porch or the glass wall of the ground photographs, or on the bare court of plate II-69, are left out, and the parasols stay as in May. The red of the mast is inferred, the plate shows only dark and pale bands.
+- East of the terrace lies the low quay, six metres down, not a raised terrace. See [river and city](river-and-city.md).
 - Open: the rooms by the river, from the organ tower and the tapestry room to the café, which the museum has photographed one by one; the small figures in the cases; the standing figure in a tub (plate 69 of the report shows her pose but no face or hands, so the place stays empty until a better picture turns up), the bronze and the reclining figure over the court; the name below the flutes.
 
 ## The Japanese restaurant (plot 62b)

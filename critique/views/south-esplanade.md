@@ -1184,7 +1184,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · be
 4. The big guns are doubled, too large and point outward. The plate has one compact gun with its trail on each side
 5. The dome on the skyline is a cut-out blue egg
 
-**Next:** The distance is as crisp as the foreground. The photograph lets the Grand Palais and the city sink back.
+**Next:** A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
 
 ## A46154
 
@@ -1884,7 +1884,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 3 · beauty
 | Beds, brick edges and path | fail | fail | one even speckle of gravel, equal clean blocks |
 | Yellow marble, tiles and roof edge | fail | fail | two gilt plaques overlap at the corner |
 
-**Next:** The pavilion stands in a dead, dark grey. The photograph has pale, warm stone.
+**Next:** The pavilion stands about 0.7 m too high beside the cages. The garden was a terrace above the forecourt, ours is level.
 
 ## A45711S
 
@@ -3037,7 +3037,7 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 5. The caps of the lamps flare like bells. The plate has a globe on a straight drum
 6. The panels in the fence posts look like cobbles, and the shop fronts repeat one bay
 
-**Next:** The door is three blank dark boards. The photograph has patterned iron bands and slanting bars on dark glass.
+**Next:** The hands of the seated man at the right and the faces of the pair behind him are hard to read.
 
 ## A46166S
 
@@ -3935,7 +3935,7 @@ layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 2 · light 2 · beau
 5. The brick is flat, and its upright course smeared
 6. The hedges are spiky with bare twigs. The plate has them dense and dark
 
-**Next:** The front lies in weak, grey sun. In the photograph it is clearly lighter than its shaded side.
+**Next:** The bricks are smoother than in the photograph, which shows small, rough courses.
 
 ## A46723S
 

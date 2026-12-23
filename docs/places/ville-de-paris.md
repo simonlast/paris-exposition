@@ -17,6 +17,8 @@ Plot 94, R38 on plan VI of the official report: a long white pavilion with a por
 - The dancers carved round the fountain, the four tall figures on the wings and the reliefs of the ends are left out until our figures are good enough. Their panels are plain.
 - The sign over the marble works is cut by the edge of both plates after MARBRE and DE ST PON. The museum's title and the width of the door give MARBRERIES DE ST PONS.
 
+- **The avenue behind.** Plan VI has two rows of street trees along the back wall, one every five metres (`avenue` in `villePlan.ts`). They are the dark wall of leaves in A45409S and A45410S.
+- **The light of A45409S** is an even grey sky: nothing throws a shadow, on this plate or its twin.
 - **The forecourt.** Plan VI draws two small beds and a paved strip where A47657S has two large ones, close to the fountain, with a chestnut at the inner corner of each, big-leaved shrubs and a row of folding chairs. The photograph gives these (`near`). The plan keeps the rest.
 
 ## The fountain by Roux-Spitz
@@ -34,12 +36,14 @@ R48 on plan VI, plot 95 here, with reliefs by Delamarre. `src/outer/rouxSpitz.ts
 - The foot of the great door. Colour plates show only its head and its scrolled border.
 - East half of the marble portico as a mirror of the west half, and its hall, which is plain. Columns stand where the plan has them and follow the one column on the plates.
 - Behind the glass is only a dark curtain. No room was photographed through these doors well enough to build.
-- The ground fell about 0.7 m from the garden to the portal. Ours is level.
+- The garden of the birds lay about 0.7 m above the forecourt. Ours is level. The two plates of the garden and the two of the portal give the same doors and eaves 0.7 m apart, and plan VI draws the flight of steps between them, near x 247, z -192. Until the garden is raised, the pavilion stands that much too high beside the cages in A45409S.
 
 ## Open
 
 - The paved gardens between the beds and the avenue, on plan VI.
 - The mosaic drinking fountain in the ministry's 00159489, a bowl about 2.5 m high before an end of the pavilion. Its place is not known: it is not R48.
+- Two more fountains of this garden survive in Boulogne-Billancourt, and [one page](https://vestiges-expositions.fr.gd/VESTIGES-1925.htm) shows each in 1925 and today: the *Fontaine du Rire* by Paul Moreau-Vauthier in glazed stoneware by Gentil and Bourdet (square Léon Blum), and the bronze *Fontaine des Cygnes* by Marcel Loyau (place Denfert-Rochereau; also plate LXXXI of the report's volume XI). The 1925 view of the swans has a basin, a trellis and white posts behind, which fits the round basin R46 (plot 95b); not proved. Where the *Fontaine du Rire* stood is not known. Both are figures, for the statue threads.
+- The dancers round the vase of R40. A47657S shows arms, backs and hanging cloth, but the heads are under the ivy and the bodies run into each other at 7 mm to the pixel. No name and no closer photograph turned up on 23 December.
 - A second fountain by Roux-Spitz, with bronze figures by Martial (plate LIX of the report's volume XI). Its place is not known.
 - Three benches before each wing are on the plan only, and their form is not known.
 - The kiosks R34 at the east end of the garden: plan only.

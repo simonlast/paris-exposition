@@ -469,7 +469,7 @@ layout 2 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · be
 5. The palm fronds of the left painting break up into scribble
 6. The jars are too round and the steps too clean
 
-**Next:** The photograph has the crowns heavier at both sides, and shows the fork of both trunks.
+**Next:** The hall is a little lighter through the doors than in the photograph.
 
 ## A46150S
 

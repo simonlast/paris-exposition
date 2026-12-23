@@ -21,7 +21,15 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
+import {
+  bernard,
+  bernardPanels,
+  decorators,
+  dutchEnd,
+  galleryStatues,
+  line,
+  pitch,
+} from './south/towerSites.ts'
 import { upperHall } from './belgianCrown.ts'
 import { belgianSteps, honourGate, honourPlace, honourWidth, pylons } from './model.ts'
 import { carvings, intransigeant } from './intransigeant/plan.ts'
@@ -295,12 +303,12 @@ export const stuffs = {
     metalness: 0.6,
     weather: 0.6,
   },
-  // Stone washed with gold (A47122S, A47125S). The relief is .7 as bright as the stone
-  // round it and only a little yellower; its hollows still show more than a third of that.
+  // Stone washed with gold (A47122S, A47125S). In A47125S the relief is .85 as bright as
+  // the stone round it and its ground .78, its blue .78 of its red against .92 in the stone.
   courtGilt: {
-    colour: 0xdcc793,
-    bloom: 0xe2d6b0,
-    hollow: 0xa08450,
+    colour: 0xb9ae90,
+    bloom: 0xc6bfa6,
+    hollow: 0x94876a,
     roughness: 0.6,
     metalness: 0.18,
     weather: 0.75,
@@ -494,9 +502,26 @@ export const stuffs = {
     weather: 0.4,
   },
   // The same lime where the plate gives the tones.
-  limePlate: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.12, painted: true },
+  limePlate: {
+    colour: 0xd9cfb4,
+    bloom: 0xe0d7bf,
+    hollow: 0xc0b294,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0.12,
+    painted: true,
+  },
   // Pale plaster of Nancy's ironworkers, with the tones of the plate.
-  nancyPlaster: { colour: 0xe0ddd7, bloom: 0xe7e5e0, hollow: 0xb7b2a9, roughness: 1, metalness: 0, weather: 0.12, painted: true, tooth: 0.0022 },
+  nancyPlaster: {
+    colour: 0xe0ddd7,
+    bloom: 0xe7e5e0,
+    hollow: 0xb7b2a9,
+    roughness: 1,
+    metalness: 0,
+    weather: 0.12,
+    painted: true,
+    tooth: 0.0022,
+  },
 } as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -580,7 +605,7 @@ export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 const pylonFace = 0.302
 // Where the woman with the sword stands, solved from A45571X and A45590 together
 // with the gallery and Lambert's fence.
-export const swordBearer = { x: 36.47, y: 0.341 + courtFloor, z: 170.5 }
+export const swordBearer = { x: 36.29, y: 0.441 + courtFloor, z: 171 }
 // Dejean's Welcome on her block before the Porte de la Concorde: `gateRing.statue` in
 // cours/plan.ts, enlarged and turned with the gate.
 export const welcome: Site = {
@@ -748,9 +773,9 @@ const placed: Site[] = [
     name: 'Place Clichy · Marble fountain',
     cast: 'clichy-marble',
     stuff: 'marble',
-    x: 37.15,
+    x: 37.1,
     y: 0.24 + courtFloor,
-    z: 172.9,
+    z: 173.5,
     facing: 98,
     reach: 30,
   },
@@ -892,8 +917,18 @@ const placed: Site[] = [
   }),
   // The ironworkers of Nancy: over both portals, seen from outside and from the ring, and the
   // middle of the same frieze on the two sides of the ring that lead to the wings.
-  ...nancyCasts.map((cast): Site => ({ name: 'Nancy · Ironworkers', stuff: 'nancyPlaster', reach: 60, ...cast })),
-  ...nancyPylons.map((cast): Site => ({ name: 'Nancy · Pylons', stuff: 'nancyPlaster', reach: 45, ...cast })),
+  ...nancyCasts.map((cast): Site => ({
+    name: 'Nancy · Ironworkers',
+    stuff: 'nancyPlaster',
+    reach: 60,
+    ...cast,
+  })),
+  ...nancyPylons.map((cast): Site => ({
+    name: 'Nancy · Pylons',
+    stuff: 'nancyPlaster',
+    reach: 45,
+    ...cast,
+  })),
   { name: 'Sèvres · The boy of the air', stuff: 'nancyPlaster', reach: 40, ...airRelief },
   // Silvestre's three panels over the doors of the architects' club.
   ...clubCasts.map(({ cast, name, u, v, y, bearing }): Site => {
@@ -1355,7 +1390,14 @@ function belgianFrieze(): Site[] {
 function towerGroups(): Site[] {
   const { tower } = belgianSteps
   const turn = -84.29 * (Math.PI / 180)
-  const at = (cast: string, across: number, up: number, deep: number, yaw: number, scale: number): Site => {
+  const at = (
+    cast: string,
+    across: number,
+    up: number,
+    deep: number,
+    yaw: number,
+    scale: number,
+  ): Site => {
     // Set on the tower where `belgium` puts it.
     const [x, y, z] = [0.876 * across, 0.865 * up, tower.front + 0.83 * (deep + 33.43)]
     return {

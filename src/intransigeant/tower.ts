@@ -518,7 +518,9 @@ export function glazing() {
       [-opening.half, opening.top, 0],
     ),
   )
-  return g.geometry()
+  const pane = g.geometry()
+  pane.name = 'glazed window, tower door'
+  return pane
 }
 
 // Brandt's gate, from the second print: two leaves between narrow fixed strips, each with five rows

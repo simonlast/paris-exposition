@@ -11,7 +11,9 @@ import { colonial } from './colonialPlan.ts'
 //
 // Everything stands in the frame of the front: u to the right as the court sees
 // it, z out towards the court.
-const cream = 0xd6cbb2
+// Nearly neutral: red over blue 1.21, green between. Under the even sky of A46139S the walls are 1.12 of the
+// sky, and in shade 1.0 to 1.2 (A45449, A46203S, A48001S). The cream they had, 1.5, was that of Indochina.
+const cream = 0xcfcabe
 // Painted timber, near black in A45449 and A46203S and only faintly brown in the sun.
 const brown = 0x292420
 const dark = 0x27221d
@@ -210,13 +212,21 @@ function gabled(f: Form) {
     up: [0, out / slant, rise / slant],
   })
   rafters(f, -side + 0.1, side - 0.1, 0, out, foot - 0.1, eave - 0.03, -half, half)
-  // Beam of terracotta with a round boss at every half metre.
-  const clay = 0x5f524c
+  // Beam of pinkish grey terracotta with a round boss at every half metre (A46139S, A48001S).
+  const clay = 0x7f7572
   f.use('tile', clay)
   f.box(0.03, 9.32, -0.08, 6.4, 0.22, 0.22, 0.02)
   f.use('tile', clay, 1.12)
   f.box(0.03, 9.5, -0.07, 6.4, 0.045, 0.27, 0.014)
-  for (let i = 0; i < 10; i++) disc(f, -2.36 + 0.518 * i + 0.03, 9.43, 0.035, 0.078, clay)
+  for (let i = 0; i < 10; i++) {
+    const u = -2.33 + 0.518 * i
+    f.use('tile', clay, 1.08)
+    f.tube([[u, 9.43, 0], [u, 9.43, 0.075]], 0.092, 20)
+    disc(f, u, 9.43, 0.075, 0.092, clay)
+  }
+  // Pale bed of mortar where the tiles meet it.
+  f.use('plaster', 0xa8a199)
+  f.box(0.03, 9.315, 0.045, 6.4, 0.04, 0.06, 0.012)
   for (const s of both) {
     // Its ends are drums with a ringed face.
     const u = s * 3.52 + 0.03
@@ -232,9 +242,9 @@ function gabled(f: Form) {
   jar(f, 0, 11.7, -0.12, 1.06)
   // The gable: a wall, a pale moulded rake and glazed tiles along the verge.
   const [w, y] = [2.72, 9.54]
-  f.use('plaster', 0xb3a48f)
+  f.use('plaster', 0xaca498)
   f.slab([[-w, y], [w, y], [0, 11.18]], -0.16, 0.16)
-  f.use('plaster', 0xcabda8)
+  f.use('plaster', 0xc3bcb2)
   const rake = (inner: number, outer: number, z: number, d: number) => {
     // Measured up from the line of the slope, along the vertical.
     const k = (11.2 - y) / w
@@ -243,9 +253,9 @@ function gabled(f: Form) {
     f.slab([a[0], a[1], a[2], b[2], b[1], b[0]].map((p) => [...p]), z, d)
   }
   rake(-0.27, -0.03, 0, 0.055)
-  f.use('plaster', 0xb9a78f)
+  f.use('plaster', 0xb2a799)
   rake(-0.14, -0.05, 0.05, 0.045)
-  f.use('plaster', 0xd2c6b1)
+  f.use('plaster', 0xcbc5bb)
   rake(-0.09, -0.02, 0.09, 0.04)
   f.box(0.03, 9.545, 0.02, 4.1, 0.065, 0.06, 0.01)
   // Verge tiles, blue green, lapped down the slope.
@@ -253,7 +263,7 @@ function gabled(f: Form) {
     const n = 17
     for (let i = 0; i < n; i++) {
       const [a, b] = [i / n, (i + 1.15) / n].map((t): P2 => [s * (w + 0.12) * t, 11.26 - (11.26 - 9.55) * t])
-      f.use('tile', [0x666c5f, 0x737866, 0x5b6156, 0x7b7f6b][i % 4], f.vary(0.14))
+      f.use('tile', [0x7a8584, 0x88928f, 0x707c7e, 0x8f968b][i % 4], f.vary(0.14))
       f.bar([a[0], a[1] - 0.02, 0.02], [b[0], b[1] + 0.012, 0.02], 0.1, 0.3)
     }
     f.use('tile', 0x70776a)
