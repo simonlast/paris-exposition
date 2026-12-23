@@ -213,7 +213,7 @@ function gabled(f: Form) {
   })
   rafters(f, -side + 0.1, side - 0.1, 0, out, foot - 0.1, eave - 0.03, -half, half)
   // Beam of pinkish grey terracotta with a round boss at every half metre (A46139S, A48001S).
-  const clay = 0x716764
+  const clay = 0x7f7572
   f.use('tile', clay)
   f.box(0.03, 9.32, -0.08, 6.4, 0.22, 0.22, 0.02)
   f.use('tile', clay, 1.12)
@@ -263,7 +263,7 @@ function gabled(f: Form) {
     const n = 17
     for (let i = 0; i < n; i++) {
       const [a, b] = [i / n, (i + 1.15) / n].map((t): P2 => [s * (w + 0.12) * t, 11.26 - (11.26 - 9.55) * t])
-      f.use('tile', [0x6d7778, 0x7b8583, 0x646f72, 0x82897f][i % 4], f.vary(0.14))
+      f.use('tile', [0x7a8584, 0x88928f, 0x707c7e, 0x8f968b][i % 4], f.vary(0.14))
       f.bar([a[0], a[1] - 0.02, 0.02], [b[0], b[1] + 0.012, 0.02], 0.1, 0.3)
     }
     f.use('tile', 0x70776a)

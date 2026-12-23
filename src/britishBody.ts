@@ -46,6 +46,10 @@ const lengths = [shoulder.x - 4.1, (shoulder.r * Math.PI) / 2, shoulder.z - shou
 const run = lengths[0] + lengths[1] + lengths[2]
 const wall = britishSite.d / 2,
   far = 1.75 - britishSite.w
+// Hall for concerts, and the lower rooms behind it. Read off the air photograph of 9 October 1925
+// (IGN D-117_0024), good to about half a metre.
+const concert = { half: 5.8, near: -30.25, far: -41.75, top: 13.65, rim: 0.32 }
+const rear = { half: 5.25, r: 1.3, top: 7.25, roof: 6.75, rim: 0.28 }
 
 // Along the wall from the last step, round the shoulder and down the side.
 const round =
@@ -247,8 +251,8 @@ function shell(f: Form) {
 function gallery(f: Form) {
   const near = -11.8,
     eaves = 8.85,
-    mid = (near + far) / 2,
-    half = (near - far) / 2
+    mid = (near + concert.far) / 2,
+    half = (near - concert.far) / 2
   f.use('plaster', plaster, 0.97)
   const outline = [
     [-half, 0],
@@ -282,22 +286,137 @@ function gallery(f: Form) {
     piece(from, half, sill, head)
   })
   f.at(wall, 0, mid, -90, () => f.slab(outline, -0.378, 0.378))
-  f.at(0, 0, far, 180, () =>
-    f.slab(
-      [
-        [-wall, 0],
-        [wall, 0],
-        [wall, eaves],
-        [-wall, eaves],
-      ],
-      -0.3,
-      0.3,
-    ),
-  )
   spray(f)
-  // Hall for concerts, under the lantern.
   f.use('plaster', plaster, 0.97)
-  f.box(0, eaves, -36, 11.6, 4.8, 11.5)
+  f.box(0, 0, concert.far + 0.19, 2 * wall, eaves, 0.38)
+  concertRoof(f)
+  rearRooms(f)
+}
+
+// The hall for concerts under the lantern: a parapet round a low hipped roof.
+function concertRoof(f: Form) {
+  const { half, near, far, top, rim } = concert
+  const long = near - far,
+    mid = (near + far) / 2,
+    low = 0.5
+  f.use('plaster', plaster, 0.97)
+  f.box(0, 8.85, mid, 2 * half, top - low - 8.85, long)
+  for (const s of both) f.box(s * (half - rim / 2), top - low, mid, rim, low, long)
+  for (const z of [near - rim / 2, far + rim / 2]) f.box(0, top - low, z, 2 * (half - rim), low, rim)
+  // It rises to the foot of the lantern.
+  const [x, z] = [half - rim, long / 2 - rim]
+  const [u, h] = [2.3, top + 0.02]
+  const foot = top - low + 0.05
+  f.use('zinc', 0x8f8e88)
+  for (const s of both) {
+    face(
+      f,
+      [
+        [s * x, foot, mid - z],
+        [s * x, foot, mid + z],
+        [s * u, h, mid + u],
+        [s * u, h, mid - u],
+      ],
+      new T.Vector3(0, 1, 0),
+    )
+    face(
+      f,
+      [
+        [-x, foot, mid + s * z],
+        [x, foot, mid + s * z],
+        [u, h, mid + s * u],
+        [-u, h, mid + s * u],
+      ],
+      new T.Vector3(0, 1, 0),
+    )
+  }
+}
+
+// The rooms at the very back: plain walls with round corners, three windows to the west and a flat
+// roof within a parapet, with two roof lights under bars.
+function rearRooms(f: Form) {
+  const { half, r, top, roof, rim } = rear
+  const near = concert.far,
+    flat = half - r
+  f.use('plaster', plaster, 0.97)
+  const windows = [
+    [-0.57, 0.57, 2.7, 4.6],
+    [-2.28, -1.6, 2.7, 5.1],
+    [1.6, 2.28, 2.7, 5.1],
+  ]
+  const box = ([a, b, c, d]: number[]) => [
+    [a, c],
+    [b, c],
+    [b, d],
+    [a, d],
+  ]
+  f.at(0, 0, far, 180, () => {
+    f.slab(box([-flat, flat, 0, top]), -rim, rim, windows.map(box))
+    for (const [a, b, c, d] of windows) {
+      f.use('plaster', 0x54483c)
+      f.slab(box([a, b, c, d]), -0.31, 0.02)
+      f.use('wood', 0x6b5a48)
+      const n = b - a > 1 ? 2 : 1
+      for (const x of [a + 0.03, b - 0.03, ...(n > 1 ? [(a + b) / 2] : [])])
+        f.box(x, c, -0.2, 0.06, d - c, 0.05, 0.006)
+      for (const y of [c, c + (d - c) * 0.62, d - 0.06])
+        f.box((a + b) / 2, y, -0.2, b - a, 0.06, 0.05, 0.006)
+      f.use('pane', 0x8f9a98)
+      f.slab(box([a, b, c, d]), -0.215, 0.004)
+      f.use('plaster', white)
+      f.box((a + b) / 2, c - 0.07, 0.02, b - a + 0.14, 0.07, 0.16, 0.01)
+    }
+    f.use('plaster', plaster, 0.97)
+  })
+  for (const s of both) {
+    f.box(s * (half - rim / 2), 0, (near + far + r) / 2, rim, top, near - far - r)
+    const turn =
+      (radius: number, y: number) =>
+      (u: number, v: number): XYZ => {
+        const a = (u * Math.PI) / 2
+        return [s * (flat + radius * Math.cos(a)), y + (top - y) * v, far + r - radius * Math.sin(a)]
+      }
+    const outside = away(s * flat, far + r)
+    sheet(f, 16, 1, turn(r, 0), outside)
+    sheet(f, 16, 1, turn(r - rim, roof), (p) => outside(p).negate())
+    for (let i = 0; i < 16; i++) {
+      const [a, b] = [i / 16, (i + 1) / 16]
+      face(
+        f,
+        [turn(r, 0)(a, 1), turn(r, 0)(b, 1), turn(r - rim, 0)(b, 1), turn(r - rim, 0)(a, 1)],
+        new T.Vector3(0, 1, 0),
+      )
+    }
+  }
+  f.use('zinc', 0x8b8a84)
+  const inner = half - rim / 2
+  f.box(0, roof - 0.1, (near + far + r) / 2, 2 * inner, 0.1, near - far - r)
+  f.box(0, roof - 0.1, far + r / 2 + rim / 4, 2 * flat, 0.1, r - rim / 2)
+  for (const s of both)
+    for (let i = 0; i < 12; i++) {
+      const at = (k: number): XYZ => {
+        const a = (k * Math.PI) / 24,
+          q = r - rim / 2
+        return [s * (flat + q * Math.cos(a)), roof, far + r - q * Math.sin(a)]
+      }
+      face(f, [[s * flat, roof, far + r], at(i), at(i + 1)], new T.Vector3(0, 1, 0))
+    }
+  // Bars right across, and shorter ones over the two lights.
+  f.use('plaster', 0xd6cdb9)
+  const [front, back] = [-42.45, -45.45]
+  for (const z of [front, back]) f.box(0, roof, z, 2 * inner - 0.2, 0.22, 0.14, 0.01)
+  f.box(-1.6, roof, back - 1, 3.3, 0.16, 0.1, 0.01)
+  for (const s of both) {
+    const [a, b] = [1.7, 4.6]
+    f.use('plaster', 0xd6cdb9)
+    for (const x of [a, b]) f.box(s * x, roof, (front + back) / 2, 0.1, 0.2, front - back)
+    for (let i = 1; i < 4; i++)
+      f.box((s * (a + b)) / 2, roof + 0.06, front + ((back - front) * i) / 4, b - a, 0.14, 0.08, 0.008)
+    f.use('plaster', 0x3b3d3c)
+    f.box((s * (a + b)) / 2, roof, (front + back) / 2, b - a, 0.012, front - back)
+    f.use('pane', 0x9aa4a1)
+    f.box((s * (a + b)) / 2, roof + 0.1, (front + back) / 2, b - a, 0.008, front - back)
+  }
 }
 
 // Low zinc roof over the gallery, with one roof light to each bay on the

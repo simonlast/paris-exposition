@@ -256,10 +256,11 @@ function concertHall(width: number) {
 export function britain(p: Place) {
   group(p.w / 2 - 1.75, 0, 0, -90, () => {
     const length = p.w - 1.75
-    // Dark core and flat roof of the rear rooms. The walls are plaster.
-    const rear = -30.1
-    box(0, 0, (rear - length) / 2, p.d - 0.76, 8.8, length + rear - 0.2, 0x4b4640)
-    box(0, 8.85, (rear - length) / 2, p.d, 0.17, length + rear, plaster)
+    // Dark core of the hall for concerts and of the lower rooms behind it. The walls are plaster.
+    const rear = -30.1,
+      back = -41.75
+    box(0, 0, (rear + back) / 2, p.d - 0.76, 8.8, rear - back - 0.2, 0x4b4640)
+    box(0, 0, (back - length + 1.4) / 2, 9.8, 6.6, length + back - 1.4, 0x4b4640)
     // Floor of the gallery. Its rooms are in britishRooms.ts.
     box(0, 0, (rear - 11.84) / 2, p.d - 0.76, 1, -11.84 - rear, 0x4b4640)
     concertHall(p.d)

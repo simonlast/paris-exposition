@@ -18,4 +18,4 @@ Ours was 1.37 to 1.42 in all four, from a paint of 1.51.
 
 ## Open
 
-- A46139S and A48001S show the beam and the carved gable about twice as bright as ours, A45449 as dark as ours. The paint is set between them.
+- A46139S and A48001S show the beam and the carved gable about twice as bright as ours, A45449 as dark as ours. The beam and tiles are now set nearer the first two; the carving is unchanged.

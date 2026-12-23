@@ -227,7 +227,7 @@ Code in `src/outer/postes*.ts`, measures in `postesPlan.ts`. [Measurements](../.
 
 Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../../research/atlas/central.md).
 
-- Only the plan and a grey roof from the air are known. Everything above the ground is the plainest guess. Do not add detail without a photograph.
+- Only the plan and the roofs are known: a low hip with deep eaves over the switch room and a flat roof 1.2 m lower to the east (IGN D-117_0024, October 1925). The walls are the plainest guess. Do not add detail without a photograph.
 - Open: any photograph of it.
 
 ## The pavilion of the Serbs, Croats and Slovenes (plot 86)
