@@ -9,10 +9,17 @@ export type Stall = { x: number; z: number; turn: number; w: number; d: number }
 const row = (xs: number[], z: number, turn: number): Stall[] =>
   xs.map((x) => ({ x, z, turn, w: 2.45, d: 2.65 }))
 export const north = row(
-  [4.45, 7.5, 10.62, 13.75, 16.85, 19.97, 23.05, -5.1, -15.2, -18.3, -21.4],
+  [4.15, 7.72, 10.36, 13.95, 17.34, 19.99, 23.3, -5.1, -15.2, -18.3, -21.4],
   -8.3,
   0,
 )
+// Two pairs stand wall to wall, so their roofs meet in a valley and share a post of the rail
+// (A47188S, A47198S). The plan draws them evenly spaced.
+export const pairs = [
+  [1, 2],
+  [4, 5],
+] as const
+for (const pair of pairs) for (const i of pair) north[i].w = 2.63
 export const south = row(
   [-21.4, -18.2, -14.9, -5.1, -2.1, 1.05, 4.1, 7.3, 10.4, 13.5, 16.6, 19.7, 22.6],
   10.35,

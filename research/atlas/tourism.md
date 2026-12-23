@@ -52,6 +52,10 @@ Three prints of the Canadian Centre for Architecture show it, for measuring only
 
 Porch and hall say that the pavilion is taller than we build it. With the widths of plan VII, print 507088 puts the lowest platform of the porch at 3.47 m, not 2.8, and the others at 4.6 and 5.7. The doors of the hall are 3.05 m high, taller than our porch. People in CNAM-II-6 say the same. A factor of 1.2 would make the tower 35 m high, as books of 1925 give it. Against that stand CNAM-II-6 as solved, the gate seen from the Petit Palais (`pc-esplanade-gate`) and Rol's view of April, which want 29 m. Nothing was changed. The top of the doors is hidden from outside by the platform.
 
+### Open: does it stand 0.75 m too far north-west?
+
+The postcard RP-F-2012-96-155, solved on eighteen points of the main gate (see [Italy and the outer pavilions](../../docs/places/italy-and-outer.md)), and A46137S both see the clock tower about 0.75 m to the side of ours, so that ours hides the Eiffel Tower. An axis near x −34.5, z −160.6 fits, and so does 1 m south alone: one direction of view cannot tell. Both cameras hang on the gate, while our place comes from CNAM-II-6 and the air photograph, which agree to 0.4 m. So either gate or tower may be off. Not moved: it needs a view across theirs, from the west or the river, with gate and tower in one picture. The postcard reads the top 8 pixels lower than ours, so it does not ask for a taller tower either.
+
 ## Inferred
 
 - All colours of the hall: the prints are black and white.

@@ -66,7 +66,7 @@ No photograph is known of the small stands: K, R and S 120, A130, A134 and the C
 - **Souks** (`src/albert/souks.ts`, numbers in `souksPlan.ts`). Seen in A-144_0048: flat pale roofs, white piers with dark stalls between them, the pale court. Read from the plan: counters, partition, windows to the river, three steps down from the avenue. Inferred: mouldings, glazing bars, the wooden boards.
 - **Insulated house** (`src/albert/insulated.ts`). Outline, entrance bay, terrace and stairs from the plan. Two floors, flat roof and windows are inferred.
 - **Indochina** (`src/albert/asie.ts`, numbers in `asiePlan.ts`, carvings by `tools/asie.py`, the dragons of the porch roof by `tools/dragons.py`). Seen: the east front with its porch, reliefs, roofs and vases, and part of both side wings. Inferred: the back and the rooms.
-- **Colonial Art** (`src/albert/colonial.ts`, numbers in `colonialPlan.ts`, carvings by `tools/colonial.py`). Seen: the entrance block and what the poplars leave open of the wings. Inferred: the river side, the short ends and the sides of the belt.
+- **Colonial Art** (`src/albert/colonial.ts`, numbers in `colonialPlan.ts`, carvings by `tools/colonial.py`). Seen: the entrance block and what the poplars leave open of the wings. Its timber is nearly black, with grey rafter ends, and the lattice runs up to the eave. Inferred: the river side, the short ends and the sides of the belt.
 - **Flower court** (`src/albert/court.ts`, `courtPlants.ts`, numbers in `courtPlan.ts`, glazes by `tools/court.py`). Seen: bed, basin, vase, two carp, nine elephants, jars, borders, benches, lamps and the north shoots. Inferred: the standing log, cut by the edge of two plates and perhaps something else, the far two carp, the piers along the walk's north side that hold nothing.
 
 ## Prints of the ministry
@@ -79,7 +79,8 @@ Records 00159187 to 00159212 and 00159267 to 00159271 on [pop.culture.gouv.fr](h
 
 ## Settled where photographs disagree
 
-- The oak bench of A45405 stands at the bed's corner. In A48001S that spot is free, and A45446S and the plan have it a few metres east. The scene follows those two.
+- The oak bench with the oval label stands at x 11.5, z -10.6 on plate XI: A45405 and A45449 agree to 30 cm. Closer in, it hid the blue jar, whose spot is free in A48001S.
+- The kerbs are open brickwork with a pink coping, and run into the sides of the jars' piers. No kerb passes in front of a pier (A45405, A45446S, A46139S).
 - The jar by the road is blue in A48001S and green in A45446S. The scene takes the middle.
 
 ## What makes Indochina read right

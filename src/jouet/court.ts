@@ -49,8 +49,8 @@ function lamp(f: Form, x: number, z: number) {
       [0.42, 0.35],
     ])
       f.box(0, y, 0, w, 0.085, w, 0.018)
-    mast(0.5, 3.24, 0.29, 0.215, 0x7e8fac)
-    mast(3.36, 4.78, 0.205, 0.165, 0x7e8fac)
+    mast(0.5, 3.24, 0.29, 0.215, 0x7d90a4)
+    mast(3.36, 4.78, 0.205, 0.165, 0x7d90a4)
     mast(4.92, 5.3, 0.15, 0.13, 0x68779a)
     mast(5.3, 5.5, 0.13, 0.0, 0x68779a)
     f.use('plaster', paint.yellow)
@@ -98,7 +98,7 @@ function lamp(f: Form, x: number, z: number) {
           t = 4.5,
           w = 0.33,
           h = 0.3
-        f.use('zinc', 0x3e4146)
+        f.use('zinc', 0x62666a)
         const lid: XYZ[] = [
           [X - 0.27, t, 0.27],
           [X + 0.27, t, 0.27],
@@ -180,10 +180,10 @@ function pavilion(f: Form) {
   const under = 3.44
   const bands = [
     [0.67, 0.71, 0x7d8f74],
-    [0.72, 0.83, 0xb8664c],
-    [0.83, 0.93, 0xc3a75c],
-    [0.935, 0.957, 0x5c6675],
-    [2.94, 3, 0x4d5866],
+    [0.72, 0.83, 0xbd8159],
+    [0.83, 0.93, 0xc9b06a],
+    [0.935, 0.957, 0x7b8894],
+    [2.94, 3, 0x75828f],
     [3.03, 3.21, 0xb7a154],
   ]
   for (const [x, z] of columns) column(f, x, z, 0.53, y, under, bands)
@@ -202,10 +202,22 @@ function pavilion(f: Form) {
       [1, 0, 5.84],
     ],
   )
+  // Joints of the ceiling's boards (A47224S, A47198S).
+  f.use('plaster', 0x9c9686)
+  for (let x = left + 1.6; x < right - 0.6; x += 1.52)
+    f.box(x, under - 0.003, (far + near) / 2, 0.009, 0.003, near - far + 1.4)
+  for (const z of [far + 0.9, (far + near) / 2, near - 0.9])
+    f.box((left + right) / 2 + 0.4, under - 0.003, z, right - left + 0.6, 0.003, 0.009)
   // Boarding hidden over the ceiling. Without its thickness the sun leaks in along the tops of the
   // walls, as a row of bright teeth.
   f.use('wood', 0x6b5a45)
-  f.box((left + right) / 2, under + 0.03, (far + near) / 2, right - left + 0.6, 0.16, near - far + 0.5)
+  deck(
+    f,
+    rounded(left - 0.1, right + 1.1, far - 0.55, near + 0.55, 1.95, 6),
+    under + 0.03,
+    under + 0.19,
+    true,
+  )
   const c = cases,
     mid = (c.far + c.near) / 2
   // Banded piers on both sides of the end case.
@@ -214,12 +226,12 @@ function pavilion(f: Form) {
       z = mid + e * off
     let q = y
     for (const [a, b, colour] of [
-      [y, 0.6, 0x5c6675],
-      [0.63, 0.74, 0xb8664c],
+      [y, 0.6, 0x74818d],
+      [0.63, 0.74, 0xbd7a56],
       [0.77, 0.81, 0xc3a75c],
       [2.93, 2.965, 0xb7a154],
-      [2.985, 3.1, 0xb8664c],
-      [3.13, 3.31, 0x4d5866],
+      [2.985, 3.1, 0xb56a50],
+      [3.13, 3.31, 0x5f6e7f],
     ]) {
       f.use('plaster', paint.cream, 1.05)
       if (a > q) f.box(x, q, z, 0.4, a - q, 0.4)
@@ -350,7 +362,7 @@ function pavilion(f: Form) {
         [],
         true,
       )
-      f.use('plaster', 0x7c4a3a)
+      f.use('plaster', 0x8b7f6c)
       for (const e of both)
         f.at(0, 0, 0, e > 0 ? 0 : 180, () => {
           f.quad(
@@ -516,7 +528,7 @@ function gardenFences(f: Form) {
     const l = Math.hypot(to[0] - from[0], to[1] - from[1])
     const turn = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
     f.at((from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2, turn, () =>
-      pickets(f, -l / 2, l / 2, i ? 1.3 : 1.05, i ? 0.19 : 0.19, 0.105),
+      pickets(f, -l / 2, l / 2, i ? 1.3 : 1.05, 0.215, 0.077),
     )
   }
   // 1,000 px of A47245S span 2.7 m at the fence, and the grass is at y 1310.
@@ -961,7 +973,7 @@ export function pictures() {
     if (wide) for (const e of both) hang(s, e * 1.05, 1.52, -0.6, box(2.05, 1.66), view[e > 0 ? 2 : 1])
     else hang(s, 0, 1.52, -0.6, box(s.w - 0.25, 1.66), v)
   })
-  for (const g of gaps) hang(g, 0.02, 1.17, -0.026, box(0.31, 0.31), flower)
+  for (const g of gaps) hang(g, 0, 1.24, -0.026, box(0.31, 0.31), flower)
   for (const s of ends) {
     // Back wall of the end shops, on the street.
     const b = (s.turn * Math.PI) / 180

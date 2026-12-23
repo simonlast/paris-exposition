@@ -3,14 +3,14 @@ import type { Form, XYZ } from '../cours/form.ts'
 
 export const both = [-1, 1] as const
 export const paint = {
-  blue: 0xa3b3c8,
-  deep: 0x8a9cb9,
-  navy: 0x424c61,
+  blue: 0xb0c4db,
+  deep: 0x92a5bf,
+  navy: 0x4b566a,
   white: 0xe9e4d6,
   cream: 0xe0d8bc,
   yellow: 0xd9ca8c,
-  felt: 0xc9baa2,
-  roll: 0xb09178,
+  felt: 0xc6bba8,
+  roll: 0xb59d7e,
   black: 0x2f2d2c,
   green: 0x6d8f72,
   red: 0xb0553c,
@@ -75,6 +75,66 @@ export function cap(
     true,
   )
 }
+// Uneven like stretched cloth: a wave of no fixed length, from -1 to 1.
+export const uneven = (s: number, seed: number) =>
+  (Math.sin(s * 1.7 + seed) + Math.sin(s * 2.93 + 2.1 * seed) + Math.sin(s * 4.71 + 3.7 * seed)) / 3
+// The same outline with a point at least every so many metres.
+export function finer(outline: readonly (readonly number[])[], pitch: number) {
+  return outline.flatMap((a, i) => {
+    const b = outline[(i + 1) % outline.length],
+      n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / pitch))
+    return Array.from({ length: n }, (_, k) => [
+      a[0] + ((b[0] - a[0]) * k) / n,
+      a[1] + ((b[1] - a[1]) * k) / n,
+    ])
+  })
+}
+// Lip of a roof: cloth drawn round a roll and tucked in below, where it gathers in fine slanting
+// puckers (A47198S, A47247). On the round stands the roof itself swells out over the board, and only
+// the tuck is brown (A47196S). Its foot lies at y, and it is 0.35 m high.
+export function lip(
+  f: Form,
+  outline: readonly (readonly number[])[],
+  y: number,
+  seed: number,
+  soft = false,
+) {
+  const line = finer(smooth(outline, 1), 0.055).reverse(),
+    n = line.length
+  let s = 0
+  const run = line.map((p, i) => {
+    if (i) s += Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1])
+    return s
+  })
+  const out = line.map((_, i) => {
+    const a = line[(i + n - 2) % n],
+      b = line[(i + 2) % n],
+      l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]
+  })
+  const side = Math.sign(
+    out.reduce((t, [e, g], i) => t + e * (line[i][0] - line[0][0]) + g * (line[i][1] - line[0][1]), 0),
+  )
+  const steps = 15,
+    rows = Array.from({ length: steps + 1 }, (_, k) => {
+      // From the tuck behind the board, under the roll and over it to the roof.
+      const a = (-118 + (212 * k) / steps) * (Math.PI / 180),
+        tight = Math.pow(1 - k / steps, 1.6)
+      return line.map(([x, z], i) => {
+        const w = run[i] + 0.09 * Math.sin(a),
+          big = 0.02 * uneven(run[i] * 0.9, seed),
+          fold = 0.016 * tight * uneven(w * 27, seed + 1) + 0.004 * uneven(w * 11, seed + 2)
+        const r = 0.175 + big + fold,
+          d = side * (r * Math.cos(a) - 0.01)
+        return [x + out[i][0] * d, y + 0.17 + r * Math.sin(a), z + out[i][1] * d] as const
+      })
+    })
+  f.use('plaster', paint.roll)
+  if (!soft) return skin(f, rows, true)
+  skin(f, rows.slice(0, 5), true)
+  f.use('plaster', paint.felt, 1.02)
+  skin(f, rows.slice(4), true)
+}
 // Clockwise from above: rounded box, with n points to a corner.
 export function rounded(l: number, r: number, far: number, near: number, c: number, n = 6) {
   const out: [number, number][] = []
@@ -133,8 +193,8 @@ export function pickets(
   l: number,
   r: number,
   h: number,
-  pitch = 0.17,
-  w = 0.085,
+  pitch = 0.2,
+  w = 0.075,
   colour = paint.white,
 ) {
   const n = Math.round((r - l) / pitch)
