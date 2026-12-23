@@ -47,7 +47,7 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
     tee(0.4 * i + 0.175, true)
     tee(0.4 * i - 0.025, false)
   }
-  f.use('plaster', cream, 0.56)
+  f.use('plaster', cream, 0.38)
   f.quad([x0, y, z], [x1, y, z], [x1, y + 0.302, z], [x0, y + 0.302, z])
   f.use('plaster', cream)
   f.slab(rect(x0, x1, y, y + 0.302), z, 0.014, holes)
@@ -79,7 +79,7 @@ type Roof = { out: number; low: number; high: number; pitch: number; lift: numbe
 const main: Roof = { out: 1.24, low: heights.eave, high: heights.roof, pitch: 0.212, lift: 0.34 }
 const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2 }
 // Worn celadon, more grey than green in the sun (A45446S).
-const glaze = [0xa3a898, 0xb0b4a4, 0x969c8c, 0xbcbeae, 0xa9ae9d]
+const glaze = [0x878d7d, 0x949989, 0x7b8172, 0xa0a393, 0x8d9282]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -110,10 +110,10 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
         const c = (k / 6) * Math.PI
         return [u + rr * Math.cos(c), top(u, Math.max(0, d)) + up + rr * Math.sin(c), d]
       }
-      for (let k = 0; k < 6; k++) f.quad(point(s, k, w, 0.02), point(s, k + 1, w, 0.02), point(t, k + 1, w * 0.88, 0.012), point(t, k, w * 0.88, 0.012))
+      for (let k = 0; k < 6; k++) f.quad(point(s, k + 1, w, 0.02), point(s, k, w, 0.02), point(t, k, w * 0.88, 0.012), point(t, k + 1, w * 0.88, 0.012))
       if (j === 0) {
         // The end tile hangs down as a shield, one beside the other without a gap.
-        f.use('tile', 0x949989, f.vary(0.2))
+        f.use('tile', 0x858b7b, f.vary(0.2))
         const y = top(u, s) + 0.02
         const h = p * 0.485
         const rim = [[-h, 0.035], [-h, -0.012], [-0.86 * h, -0.05], [-0.58 * h, -0.095], [-0.24 * h, -0.128], [0, -0.138], [0.24 * h, -0.128], [0.58 * h, -0.095], [0.86 * h, -0.05], [h, -0.012], [h, 0.035], [0.7 * h, 0.072], [0.3 * h, 0.092], [-0.3 * h, 0.092], [-0.7 * h, 0.072]]
@@ -199,10 +199,10 @@ function corbel(f: Form, x: number, z: number, y: number) {
     [0.47, 0.13, 0.95, 0.12],
   ]
   for (const [up, h, out, w] of parts) {
-    f.use('wood', 0x4b4940, f.vary(0.1))
+    f.use('wood', 0x67625a, f.vary(0.1))
     f.box(x, y + up, z + out / 2 - 0.02, w, h - 0.012, out, 0.02)
     // Rounded nose, paler where it catches the light.
-    f.use('stone', 0x6d6a5e, f.vary(0.1))
+    f.use('stone', 0x8b8675, f.vary(0.1))
     f.box(x, y + up + 0.03, z + out - 0.03, w + 0.02, h - 0.07, 0.07, 0.03)
   }
 }
@@ -220,7 +220,7 @@ function corbels(f: Form, long: number, [a, b]: Ends) {
   if (b > 0)
     f.at(long, 0, 0, -45, () => {
       for (const [k, out] of [0.72, 1.02, 1.32, 1.58].entries()) {
-        f.use('wood', 0x45443c)
+        f.use('wood', 0x5e5a50)
         const h = y + 0.02 + k * 0.145
         f.box(0, h, out / 2 - 0.1, 0.13, 0.085, out, 0.02)
         f.box(0, h + 0.05, out - 0.08, 0.12, 0.11, 0.13, 0.03)
@@ -472,7 +472,7 @@ function porch(f: Form) {
       // White carved brackets under the beam.
       for (const s of both) {
         if ((i === 0 && s < 0) || (i === 3 && s > 0)) continue
-        f.use('stone', 0xc9c6b9)
+        f.use('stone', 0xb3b0a3)
         const x = u + s * 0.19,
           k = (a: number, b: number) => [x + s * a, b]
         f.slab([k(0, 4.49), k(0.29, 4.49), k(0.31, 4.45), k(0.27, 4.39), k(0.2, 4.38), k(0.18, 4.31), k(0.11, 4.27), k(0.09, 4.17), k(0.04, 4.12), k(0, 4.02)], Z - 0.24, 0.14, [], true)
@@ -570,8 +570,8 @@ function vestibule(f: Form) {
 }
 // Red lacquered door: a panel over it, a round of open lattice and a fret below.
 function door(f: Form, c: number, y: number, z: number, w: number) {
-  const red = 0x47241a,
-    dark = 0x2b1a15
+  const red = 0x3e2416,
+    dark = 0x21140f
   f.use('wood', dark)
   f.box(c, y, z - 0.06, w, 4, 0.05)
   const wood = (k = 1) => f.use('wood', red, k * f.vary(0.08))
@@ -614,7 +614,7 @@ function door(f: Form, c: number, y: number, z: number, w: number) {
     }
   // Narrow carved strip, then the fretted foot of each leaf.
   for (const s of both) {
-    f.use('wood', 0x8d5a35)
+    f.use('wood', 0x7a4a29)
     f.slab(rect(c + s * 0.42 - 0.3, c + s * 0.42 + 0.3, y + 0.98, y + 1.09), z, 0.025)
     const [l, b, u, h] = [c + s * 0.42 - 0.31, y + 0.15, 0.62, 0.66]
     wood(1.15)

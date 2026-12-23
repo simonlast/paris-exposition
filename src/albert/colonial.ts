@@ -423,7 +423,7 @@ function doorCase(f: Form) {
   }
   // Two leaves folded back against the sides, and the stairs between dim walls.
   const deep = -7.75
-  f.use('plaster', 0x2f2a25)
+  f.use('plaster', 0x1c1815)
   for (const s of both) {
     const u = s < 0 ? -0.95 : 1
     s < 0
@@ -432,13 +432,13 @@ function doorCase(f: Form) {
     wood(f, 0x35291f)
     f.box(s < 0 ? open[0] + 0.0 : open[1] - 0.0, 0.03, -0.75, 0.05, 2.85, 0.95, 0.008)
   }
-  f.use('plaster', 0x352f29)
+  f.use('plaster', 0x1e1a16)
   f.quad([-0.95, 4, 0], [1, 4, 0], [1, 4, deep], [-0.95, 4, deep])
   f.quad([-0.95, 0, deep], [1, 0, deep], [1, 4, deep], [-0.95, 4, deep])
   f.use('stone', 0x81776a)
   f.quad([-1.72, 0.012, 0.3], [1.78, 0.012, 0.3], [1.78, 0.012, -2.5], [-1.72, 0.012, -2.5])
   for (let i = 0; i < 9; i++) {
-    f.use('stone', 0x554e44, f.vary(0.05))
+    f.use('stone', 0x38322b, f.vary(0.05))
     f.box(0.025, 0, -2.4 - 0.3 * i - (deep + 2.4 + 0.3 * i) / -2, 1.94, 0.155 * (i + 1), -(deep + 2.4 + 0.3 * i), 0.012)
   }
 }

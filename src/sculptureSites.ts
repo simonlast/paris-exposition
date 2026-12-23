@@ -293,12 +293,15 @@ export const stuffs = {
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
   limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
+  frieze: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.2, painted: true },
   moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
   // The same glaze where the plate gives the colours.
   mossPlate: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.12, painted: true },
-  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.15, painted: true },
-  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.15, painted: true },
+  olive: { colour: 0x605c4a, bloom: 0x8f8b74, hollow: 0x2c2a20, roughness: 0.52, metalness: 0, weather: 0.1, painted: true },
+  celadon: { colour: 0x55625d, bloom: 0x8a9d97, hollow: 0x1a2927, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
   // Colonial Art: green glaze and the dark timber (A46139S).
+  // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
+  glazed: { colour: 0x656552, bloom: 0x85866f, hollow: 0x24281f, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
   jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
   // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
   wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
@@ -617,7 +620,7 @@ const placed: Site[] = [
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'limePlate' : 'limewash'
+    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'frieze' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
   // Silvestre's three panels over the doors of the architects' club.
