@@ -366,10 +366,10 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-round-left": {
-    "shape": "32e80bbfdc5cb49b",
+    "shape": "f9b3121f75eb5499",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "the half-hidden heads behind the women are missing, faces soft",
+    "bad": 3,
+    "worst": "14: the musicians' heads are blank and their bodies run together",
     "date": "2026-12-23",
     "human": true,
     "ratios": {
@@ -389,10 +389,10 @@
     }
   },
   "bernard-round-middle": {
-    "shape": "1f229fb15d30bebb",
+    "shape": "075e6a912638639e",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "the bodies of the central group run together, ground too smooth and empty",
+    "bad": 2,
+    "worst": "15: faces and hands are smeared",
     "date": "2026-12-23",
     "human": true,
     "ratios": {
@@ -412,10 +412,10 @@
     }
   },
   "bernard-round-right": {
-    "shape": "8ba327fda48d90a9",
+    "shape": "a80023b4d17b93ec",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "crisper than the two others, speckle at its edge",
+    "worst": "15: the two women at the right have no eyes",
     "date": "2026-12-23",
     "human": true,
     "ratios": {
