@@ -1367,6 +1367,30 @@
      "The road is smeared, the kerb blue-grey"
     ],
     "holds": "The front chairs have the photograph's size, the signs can be read"
+   },
+   {
+    "release": "light neutral film on 31",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The terrace behind the urns is a flat black wall, where the photograph shows a deep room with piers, openings and a blue railing",
+     "The lantern's grilles and the eaves sink to black",
+     "The corner windows are closed with cream blinds",
+     "The urns' fruit is loose gourds, not one tight dome",
+     "The front chairs are a sparse, even row, the photograph has a crowded line",
+     "The brick of the tiled building is too pale"
+    ],
+    "holds": "No longer cold: the road has the photograph's brightness, the brick is warmer and crisper"
    }
   ],
   "pictures": [
@@ -5115,6 +5139,31 @@
      "The Invalides is a flat brown-grey front with pasted windows, and Lyon's roof scales repeat"
     ],
     "holds": "The bronze girls are the photograph's own: bobbed hair, draped tunic, one leg stretched out, with folds and highlights that crown both arches over full rose bushes"
+   },
+   {
+    "release": "light neutral film on 31",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The plants in front of the pool are shorter and thinner than in the photograph and in release 29",
+     "The bronzes look like wax with helmet hair",
+     "The marble's veins are thick and worm-like, the arch linings orange like wood",
+     "A flat brown square sits on the cube in the pool",
+     "The Invalides' roof is one flat navy, the paving in front blank",
+     "The base of the far wall is nearly black, with panels the photograph does not show",
+     "The tower at the left has no shade"
+    ],
+    "holds": "Warmer sun and deeper shade give steps, marble and pool depth; stone keeps grain and joints; the curved kerb and end blocks behind the steps can be read"
    }
   ],
   "pictures": [

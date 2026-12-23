@@ -719,82 +719,6 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** A tall round arch beside the library is missing.
 
-## A45551
-
-**Studium Louvre · South-east front** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45551.webp" width="300" alt="Photograph A45551"> | <img src="../../critique/pictures/A45551/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45551/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45551/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45551/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45551/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45551/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45551/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 65 | 64 | 67 | 68 | 66 | 67 | 66 |
-
-**release 8, first look: 2.5 of 4 off**
-
-1. The neighbour at left is the wrong building. The photograph shows a richly patterned tile and mosaic pavilion with steps up to its doors; the scene has a large tree and a plain beige hall with a grey roof.
-2. The Louvre pavilion walls are too dark and streaky. The photograph shows creamy white walls with soft shallow steps around the windows; the scene has grey, dirty walls with hard black grooves and extra vertical ribs.
-3. The entrance and upper terrace are off. The photograph shows large pale letters standing clear, one door beside a pale recess with an arched opening, and an open terrace with tall bushy plants; the scene has thin gold letters lost on a gold band, two flat dark doors, a black wall upstairs and a low trimmed flower strip.
-
-**release 11, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 2.5
-
-1. The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
-2. The great urns: pale gold bouquets of packed carved flowers on lobed white bowls. The scene has brown cones with balls and discs stuck on faceted bowls.
-3. The entrance: one glazed door beside a deep opening with cut corners and a gilt border, and the sign on a dark patterned gilt panel. The scene has two black doors, a smeared gold strip and the letters on grey stone.
-4. The corner windows: slim figures, one in a striped coat and cloche, one in blue and one seated in pink and violet, behind reflecting glass and fine gilt metalwork. The scene has faceless lumps in the wrong windows, no glass and swollen tubes.
-5. The foreground: a continuous kerb, a wide gravel walk with chairs on it and clipped balls. The scene has grass on both sides of the kerb, chairs in the road and a flat green sliver in the road.
-6. The front is creamy and calm. The scene has a grey one, over-grooved, with black slots.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Great urns and terrace | fail | fail | Brown cones with stuck-on balls before a flat charcoal wall. |
-| Sign and door | fail | fail | A smeared gilt strip between black doors. |
-| Corner window | fail | fail | Faceless lumps and no glass. |
-| Roof and lantern | fail | fail | A flat dark board where the plate looks into a deep room. |
-| Tiled building at left | fail | fail | The glazed doors are flat black boards. |
-| Lawn, chairs and kerb | fail | fail | Grass on both sides of the kerb. |
-| Near the urns | fail |  | Balls and discs stuck on a cone. |
-| Near the sign and door | fail |  | A smeared gilt strip. |
-| Near the corner window | fail |  | A figure with a blank face, and dotted curtains. |
-| Near the lawn | fail |  | A flat green sheet pokes through the kerb. |
-
-**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
-
-1. The show windows are closed with flat cream blinds; the photograph has dark glass with a column, curtains and dressed figures
-2. The fruit on the urns reads as separate striped gourds
-3. A great urn and its pier cut off the left edge of the picture, with a round shadow on the road; the photograph shows a street lamp there
-4. The tiled front at the left is paler than before and its corner post has faded to grey
-5. The roof edge has large bright regular tile ends like a comb; the photograph a thin wavering line
-6. The road is a stretched blur without grit
-7. Chairs stand in one even row
-8. A bicycle, vase shelves in the entrance and a pale mass at the left that the photograph does not show; the door has lost its slanted handles
-
-**release 30, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 3
-
-1. Too bright all over: road and sky burn to white paper
-2. The show windows are closed with flat cream blinds that glow like a lightbox
-3. The tiled building is grey-white where the photograph is ochre
-4. The terrace behind the urns is a black void
-5. The urns' fruit are loose balls and its shrubs clean cones
-6. A bicycle and a pale mass at the left are not in the photograph
-
-**release 31, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
-
-1. The road is blue-white like snow and the stone facing it stays cold grey; the photograph has warm cream in both
-2. The terrace behind the urns is a dead black void, and the lantern nearly black under its eaves
-3. The corner windows are closed with glowing cream blinds where the photograph has deep glass
-4. The urns' fruit is loose, waxy pumpkins, not one tight dome
-5. The tiled building is chalky grey where the photograph is ochre
-6. The road is smeared, the kerb blue-grey
-
-**Next:** The picture is too bright: the road and the sky burn to white.
-
 ## A45506
 
 **Studium Louvre · Entrance side** · matters 4 of 5
@@ -1207,7 +1131,106 @@ layout 1.5 · shape 2 · art 1 · materials 3 · planting 1.5 · light 2 · beau
 5. The near lamp at the left stands well left of its place
 6. The Invalides is a flat brown-grey front with pasted windows, and Lyon's roof scales repeat
 
+**light neutral film on 31, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 2 · light 2 · beauty 1.5
+
+1. The plants in front of the pool are shorter and thinner than in the photograph and in release 29
+2. The bronzes look like wax with helmet hair
+3. The marble's veins are thick and worm-like, the arch linings orange like wood
+4. A flat brown square sits on the cube in the pool
+5. The Invalides' roof is one flat navy, the paving in front blank
+6. The base of the far wall is nearly black, with panels the photograph does not show
+7. The tower at the left has no shade
+
 **Next:** The marble runs on over the arch without joints between its blocks.
+
+## A45551
+
+**Studium Louvre · South-east front** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45551.webp" width="300" alt="Photograph A45551"> | <img src="../../critique/pictures/A45551/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45551/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45551/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45551/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45551/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45551/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45551/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 65 | 64 | 67 | 68 | 66 | 67 | 66 |
+
+**release 8, first look: 2.5 of 4 off**
+
+1. The neighbour at left is the wrong building. The photograph shows a richly patterned tile and mosaic pavilion with steps up to its doors; the scene has a large tree and a plain beige hall with a grey roof.
+2. The Louvre pavilion walls are too dark and streaky. The photograph shows creamy white walls with soft shallow steps around the windows; the scene has grey, dirty walls with hard black grooves and extra vertical ribs.
+3. The entrance and upper terrace are off. The photograph shows large pale letters standing clear, one door beside a pale recess with an arched opening, and an open terrace with tall bushy plants; the scene has thin gold letters lost on a gold band, two flat dark doors, a black wall upstairs and a low trimmed flower strip.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 2.5
+
+1. The terrace: a deep, furnished room with posts, openings, a blue railing and a bank of conifers and pink shrubs. The scene has a flat charcoal wall and a low, even strip of ivy.
+2. The great urns: pale gold bouquets of packed carved flowers on lobed white bowls. The scene has brown cones with balls and discs stuck on faceted bowls.
+3. The entrance: one glazed door beside a deep opening with cut corners and a gilt border, and the sign on a dark patterned gilt panel. The scene has two black doors, a smeared gold strip and the letters on grey stone.
+4. The corner windows: slim figures, one in a striped coat and cloche, one in blue and one seated in pink and violet, behind reflecting glass and fine gilt metalwork. The scene has faceless lumps in the wrong windows, no glass and swollen tubes.
+5. The foreground: a continuous kerb, a wide gravel walk with chairs on it and clipped balls. The scene has grass on both sides of the kerb, chairs in the road and a flat green sliver in the road.
+6. The front is creamy and calm. The scene has a grey one, over-grooved, with black slots.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Great urns and terrace | fail | fail | Brown cones with stuck-on balls before a flat charcoal wall. |
+| Sign and door | fail | fail | A smeared gilt strip between black doors. |
+| Corner window | fail | fail | Faceless lumps and no glass. |
+| Roof and lantern | fail | fail | A flat dark board where the plate looks into a deep room. |
+| Tiled building at left | fail | fail | The glazed doors are flat black boards. |
+| Lawn, chairs and kerb | fail | fail | Grass on both sides of the kerb. |
+| Near the urns | fail |  | Balls and discs stuck on a cone. |
+| Near the sign and door | fail |  | A smeared gilt strip. |
+| Near the corner window | fail |  | A figure with a blank face, and dotted curtains. |
+| Near the lawn | fail |  | A flat green sheet pokes through the kerb. |
+
+**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The show windows are closed with flat cream blinds; the photograph has dark glass with a column, curtains and dressed figures
+2. The fruit on the urns reads as separate striped gourds
+3. A great urn and its pier cut off the left edge of the picture, with a round shadow on the road; the photograph shows a street lamp there
+4. The tiled front at the left is paler than before and its corner post has faded to grey
+5. The roof edge has large bright regular tile ends like a comb; the photograph a thin wavering line
+6. The road is a stretched blur without grit
+7. Chairs stand in one even row
+8. A bicycle, vase shelves in the entrance and a pale mass at the left that the photograph does not show; the door has lost its slanted handles
+
+**release 30, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 3
+
+1. Too bright all over: road and sky burn to white paper
+2. The show windows are closed with flat cream blinds that glow like a lightbox
+3. The tiled building is grey-white where the photograph is ochre
+4. The terrace behind the urns is a black void
+5. The urns' fruit are loose balls and its shrubs clean cones
+6. A bicycle and a pale mass at the left are not in the photograph
+
+**release 31, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The road is blue-white like snow and the stone facing it stays cold grey; the photograph has warm cream in both
+2. The terrace behind the urns is a dead black void, and the lantern nearly black under its eaves
+3. The corner windows are closed with glowing cream blinds where the photograph has deep glass
+4. The urns' fruit is loose, waxy pumpkins, not one tight dome
+5. The tiled building is chalky grey where the photograph is ochre
+6. The road is smeared, the kerb blue-grey
+
+**light neutral film on 31, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2
+
+1. The terrace behind the urns is a flat black wall, where the photograph shows a deep room with piers, openings and a blue railing
+2. The lantern's grilles and the eaves sink to black
+3. The corner windows are closed with cream blinds
+4. The urns' fruit is loose gourds, not one tight dome
+5. The front chairs are a sparse, even row, the photograph has a crowded line
+6. The brick of the tiled building is too pale
+
+**Next:** The road is blue-white and the stone cold grey. The photograph has warm cream in both.
 
 ## A45494
 
