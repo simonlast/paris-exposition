@@ -1,4 +1,3 @@
-import type * as T from 'three'
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
 import type { Placed } from './aim.ts'
@@ -191,6 +190,8 @@ ${behind}
   if(id>=look.pairs){return;}
   let pair=pairs[id];
   let c=copies[pair.x];
+  // Its set has room for it, but holds fewer now.
+  if(c.most<=0.){return;}
   if(look.solid>(c.item>>31u)){return;}
   let item=c.item&0x7fffffffu;
   if(((shown[item>>5u]>>(item&31u))&1u)==0u){return;}
@@ -1170,15 +1171,26 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       })
       return group
     },
-    /** A copy of a group stands elsewhere from now on. `n` counts them as they were added. */
-    move(group: number, n: number, { elements: m }: T.Matrix4) {
-      const at = begins[group] + n
+    /**
+     * Copies of a group, from the `n`th on as they were added, stand elsewhere from now on.
+     * `places` holds a matrix for each. Those that follow up to `room` are not there.
+     */
+    move(group: number, n: number, places: ArrayLike<number>, many = 1, room = many) {
       const real = copies.real()
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) real[16 * at + 4 * r + c] = m[4 * c + r]
-      real[16 * at + 12] = Math.sqrt(
-        Math.max(...[0, 4, 8].map((i) => m[i] ** 2 + m[i + 1] ** 2 + m[i + 2] ** 2)),
-      )
-      copies.change(at)
+      const first = begins[group] + n
+      for (let i = 0; i < many; i++) {
+        const from = 16 * i,
+          to = 16 * (first + i)
+        for (let r = 0; r < 3; r++)
+          for (let c = 0; c < 4; c++) real[to + 4 * r + c] = places[from + 4 * c + r]
+        let most = 0
+        for (let c = from; c < from + 12; c += 4)
+          most = Math.max(most, places[c] ** 2 + places[c + 1] ** 2 + places[c + 2] ** 2)
+        // A copy without a size is not there either.
+        real[to + 12] = Math.sqrt(most)
+      }
+      for (let i = many; i < room; i++) real[16 * (first + i) + 12] = 0
+      copies.change(first, room)
     },
     view,
     ahead,

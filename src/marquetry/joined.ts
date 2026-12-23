@@ -65,7 +65,7 @@ type Item = {
   // long it is, what it leaves out, and the sphere round each copy.
   share?: Share
   // Of a set that is filled again: where its rows are, and which filling they hold.
-  refill?: { set: Several; row: number; held: number; own?: T.BufferAttribute }
+  refill?: { set: Several; row: number; held: number; count?: number; own?: T.BufferAttribute }
   // Of a mesh that moves with what it hangs from.
   carried?: { row: number; world: T.Matrix4; cuts: T.Box3[] }
   tell?: (camera: T.Camera) => void
@@ -737,9 +737,9 @@ export type Options = {
   sunLayer?: number
 }
 // What changes with what the finish hands it is drawn whole. So is what moves, unless the
-// card chooses: it only has to hear where a thing stands now.
+// card chooses: it only has to hear where things stand now.
 const stands = ({ mesh, share, refills, own }: Part, travels: boolean) =>
-  !share && !refills && (travels || !moves(mesh)) && !running.has(own?.name)
+  !share && (travels || !(refills || moves(mesh))) && !running.has(own?.name)
 // With `least`, shapes of so many triangles or more may be cut in pieces. Those that
 // `find` has in pieces already bring no vertices.
 function join(members: Part[], least?: number, find?: Find, standsAt?: Places, travels = false) {
@@ -762,7 +762,7 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
   const cuttable = (g: T.BufferGeometry) => {
     if (readyIn(g)) return true
     const { count } = g.index ?? g.attributes.position
-    return Math.min(count, g.drawRange.count) >= 3 * least! && !makers.get(g)!.refills
+    return Math.min(count, g.drawRange.count) >= 3 * least! && (travels || !makers.get(g)!.refills)
   }
   const scaleOf = (g: T.BufferGeometry) => e.fromArray(makers.get(g)!.matrix).getMaxScaleOnAxis() || 1
   const inPieces = (g: T.BufferGeometry, from: number, count: number) =>
@@ -1732,7 +1732,8 @@ export function joinParts(
       box.union(boxes[from + k].copy(cut).applyMatrix4(world).expandByScalar(0.005)),
     )
   }
-  // The same for what is drawn in pieces, which the card chooses and places by itself.
+  // The same for what is drawn in pieces, alone or in a set that is filled again. There the
+  // card chooses.
   const travellers = new Map<Item, { group: number; copy: number }>()
   function travel() {
     for (const [item, { group, copy }] of travellers) {
@@ -1740,7 +1741,23 @@ export function joinParts(
         travellers.delete(item)
         continue
       }
-      const { mesh, chain, box, carried } = item
+      const { mesh, chain, box, carried, refill: set } = item
+      if (set) {
+        const { instanceMatrix, count } = set.set
+        if (set.held === instanceMatrix.version && set.count === count) continue
+        set.held = -1
+        refill(set)
+        set.held = instanceMatrix.version
+        chooser!.move(
+          group,
+          copy,
+          instanceMatrix.array,
+          count,
+          Math.max(count, set.count ?? instanceMatrix.count),
+        )
+        set.count = count
+        continue
+      }
       const { row, world, cuts } = carried!
       e.multiplyMatrices(chain[1].matrixWorld, mesh.matrix)
       if (e.equals(world)) continue
@@ -1751,7 +1768,7 @@ export function joinParts(
       box.makeEmpty()
       for (const cut of cuts) box.union(round.copy(cut).applyMatrix4(world))
       box.expandByScalar(0.005)
-      chooser!.move(group, copy, world)
+      chooser!.move(group, copy, world.elements)
     }
   }
   // Send a part of the table up again. Each line goes by itself.
@@ -2092,8 +2109,10 @@ export function joinParts(
       const steps: Placed[] = []
       for (let i = item.from; i < item.to; i += each) {
         const base = data[group.first + i]
-        // Small shapes stand together in runs. In pieces each copy is by itself.
-        for (let copy = 0; copy < group.copies[i]; copy++) {
+        // Small shapes stand together in runs. In pieces each copy is by itself. A set that is
+        // filled again has room for all that may come.
+        const many = item.refill ? item.refill.set.instanceMatrix.count : group.copies[i]
+        for (let copy = 0; copy < many; copy++) {
           const row = Math.abs(base) + copy * (base < 0 ? 5 : 4)
           const place = new T.Matrix4().set(
             ...(Array.from(data.subarray(4 * row, 4 * row + 12)) as Parameters<T.Matrix4['set']>),
@@ -2137,7 +2156,7 @@ export function joinParts(
       const [travelling, begins]: [Item[], number[]] = [[], []]
       let copy = 0
       for (const item of items) {
-        if (item.carried) {
+        if (item.carried || item.refill) {
           travelling.push(item)
           begins.push(copy)
         }

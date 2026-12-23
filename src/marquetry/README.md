@@ -43,14 +43,14 @@ function frame() {
 
 ## What is drawn how
 
-| In the scene                                                          | How                                                                                                           |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Opaque `MeshStandardMaterial`, alone or as an `InstancedMesh`         | In pieces, once `refine` has cut it                                                                           |
-| The same, below an object given to `movesAlone`                       | In pieces too, and follows its object. Moving it costs one record on the card                                 |
-| The same, added with `add`                                            | Whole, at full detail                                                                                         |
-| An `InstancedMesh` whose `instanceMatrix` is not static               | Whole, filled again whenever it changes. It needs a `boundingSphere` that holds everywhere it will ever reach |
-| A mesh with an attribute named in `changesAlways`                     | By three.js as usual                                                                                          |
-| Glass, cut-out pictures, skinned and morphing shapes, other materials | By three.js as usual                                                                                          |
+| In the scene                                                          | How                                                                                                                              |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Opaque `MeshStandardMaterial`, alone or as an `InstancedMesh`         | In pieces, once `refine` has cut it                                                                                              |
+| The same, below an object given to `movesAlone`                       | In pieces too, and follows its object. Moving it costs one record on the card                                                    |
+| The same, added with `add`                                            | Whole, at full detail                                                                                                            |
+| An `InstancedMesh` whose `instanceMatrix` is not static               | In pieces, filled again whenever it or its `count` changes. It needs a `boundingSphere` that holds everywhere it will ever reach |
+| A mesh with an attribute named in `changesAlways`                     | By three.js as usual                                                                                                             |
+| Glass, cut-out pictures, skinned and morphing shapes, other materials | By three.js as usual                                                                                                             |
 
 An object that shows no triangle because it, or anything above it, is hidden costs nothing. To take one out for good, call `joined.remove(object)`: its meshes are three.js's again, and its room is free. Taking it out of the scene alone does not stop it from being drawn.
 
