@@ -5911,6 +5911,32 @@
      "A grey veil lies over the trees behind the roof"
     ],
     "holds": "The plain, down-curled heads of the columns, the dark trees that let the blue porch lead, and the deep pool"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The woman over the door is waxy and has no face",
+     "The reliefs are clay figures with balls for heads and a dark halo round each",
+     "The bronze of the garden and its block are missing, a central loss",
+     "The walk and the piers are near-blank white, and the trees milky where the photograph is deep and dark",
+     "The bowls carry stuck-on flowers, and the pots are smooth and all alike",
+     "The door is a closed grid. The photograph has a dark opening with one leaf folded back",
+     "A row of chairs and a second bench stand where the photograph shows none",
+     "The rim of the basin is a blurred brown band"
+    ],
+    "holds": "Open sky over the left of the roof, the lamp close to the pier, the shade across the blue wall and a calm mirror of bowl and trees"
    }
   ],
   "pictures": [

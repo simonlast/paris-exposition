@@ -1440,6 +1440,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "the thin crowns, then the mannequin over the door"
+      },
+      "A45691": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the clay figures, then blank white paving and milky trees"
       }
     }
   }

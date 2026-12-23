@@ -909,7 +909,20 @@ layout 2.5 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · be
 5. The bronze of the garden and its block are both gone, so nothing marks its place
 6. A grey veil lies over the trees behind the roof
 
-**Next:** The crowns and the lawn are far greener than the plate's dark olive.
+**release 40, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The woman over the door is waxy and has no face
+2. The reliefs are clay figures with balls for heads and a dark halo round each
+3. The bronze of the garden and its block are missing, a central loss
+4. The walk and the piers are near-blank white, and the trees milky where the photograph is deep and dark
+5. The bowls carry stuck-on flowers, and the pots are smooth and all alike
+6. The door is a closed grid. The photograph has a dark opening with one leaf folded back
+7. A row of chairs and a second bench stand where the photograph shows none
+8. The rim of the basin is a blurred brown band
+
+**Next:** The woman over the door is waxy and has no face.
 
 ## A45538
 
