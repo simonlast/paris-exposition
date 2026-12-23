@@ -129,13 +129,13 @@ if (last) {
     for (const kind of ['pointermove', 'focusin']) document.addEventListener(kind, show)
   }
   if (mini?.versions.length) {
-    const name = (n) => n.replace(/^./, (c) => c.toUpperCase())
+    const name = (n) => n.replaceAll('-', ' ').replace(/^./, (c) => c.toUpperCase()).replace('paris', 'Paris')
     const { places, today, versions } = mini
     const best = versions.at(-1)
     const known = places.filter((p) => best[p])
     const won = known.filter((p) => best[p][0] < 0.95 * today[p][0]),
       lost = known.filter((p) => best[p][0] > 1.05 * today[p][0])
-    const names = (list) => list.map((n) => (n === 'cours' ? 'the Cours-la-Reine' : 'the ' + n)).join(' and ').replace(/ and (?=.* and )/g, ', ')
+    const names = (list) => list.map((n) => (n === 'cours' ? 'the Cours-la-Reine' : n === 'ville-de-paris' ? 'Ville de Paris' : 'the ' + n)).join(' and ').replace(/ and (?=.* and )/g, ', ')
     $('title').textContent = mini.note ? 'Marquetry against today’s renderer: to be timed again' : !lost.length ? 'Marquetry is faster or level everywhere we time it' : won.length ? 'Marquetry is faster on ' + names(won) + ', slower on ' + names(lost) : 'Marquetry is still slower on ' + names(lost)
     $('lead').textContent = (places.every((p) => best[p][0] > 17) ? 'No place reaches the goal of 17 milliseconds yet. ' : '') + 'Newest version timed on the Mac mini: ' + best.sha + '. The full comparison further down is older and ran on a slower hosted Mac.'
     $('climb').hidden = false
@@ -143,11 +143,11 @@ if (last) {
     const cell = (v, than) => {
       if (!v) return '<td><small>not timed</small></td>'
       const change = than ? Math.round(100 * (v[0] / than[0] - 1)) : 0
-      return '<td class="' + (!than || Math.abs(change) < 5 ? '' : change < 0 ? 'won' : 'lost') + '"><b>' + v[0].toFixed(0) + '</b>' + (than ? '<small>' + (Math.abs(change) < 5 ? 'level' : Math.abs(change) + '% ' + (change < 0 ? 'faster' : 'slower')) + '</small>' : '') + (v[1] ? '<small>own code ' + v[1].toFixed(0) + '</small>' : '') + '</td>'
+      return '<td class="' + (!than || Math.abs(change) < 5 ? '' : change < 0 ? 'won' : 'lost') + '"><b>' + v[0].toFixed(0) + '</b>' + (than ? '<small>' + (Math.abs(change) < 5 ? 'level' : Math.abs(change) + '% ' + (change < 0 ? 'less time' : 'more time')) + '</small>' : '') + (v[1] ? '<small>own code ' + v[1].toFixed(0) + '</small>' : '') + '</td>'
     }
     $('mini').innerHTML = '<thead><tr><th>Version</th>' + places.map((p) => '<th>' + name(p) + '</th>').join('') + '</tr></thead><tbody>' +
       "<tr><td>Today's drawing<small>" + safe(today.sha) + '</small></td>' + places.map((p) => cell(today[p])).join('') + '</tr>' +
-      versions.map((v) => '<tr><td>' + safe(v.what) + '<small>' + safe(v.sha + ', ' + day(v)) + '</small></td>' + places.map((p) => cell(v[p], mini.note ? undefined : today[p])).join('') + '</tr>').join('') + '</tbody>'
+      versions.map((v) => '<tr><td>' + safe(v.what) + '<small>' + safe(v.sha + ', ' + day(v) + (v.today ? ', against ' + v.today.sha + ' of its time' : '')) + '</small></td>' + places.map((p) => cell(v[p], mini.note ? undefined : (v.today ?? today)[p])).join('') + '</tr>').join('') + '</tbody>'
   }
   $('all').innerHTML = '<thead><tr><th>Attempt</th>' + measures.map(([, n, u]) => '<th>' + n + (u ? ', ' + u : '') + '</th>').join('') + '</tr></thead><tbody>' +
     history.slice().reverse().map((e) => '<tr><td>' + safe(day(e) + ' · ' + e.sha + (e.mac ? '' : ', quick')) + (e.expected ? '<br><small>Expected: ' + safe(e.expected) + '</small>' : '') + (e.note ? '<br><small>' + (e.expected ? 'Happened: ' : '') + safe(e.note) + '</small>' : '') + '</td>' + measures.map(([k]) => '<td>' + (e.total.now[k] ?? '') + '<br>' + (e.total.next[k] ?? '') + '</td>').join('') + '</tr>').join('') + '</tbody>'
