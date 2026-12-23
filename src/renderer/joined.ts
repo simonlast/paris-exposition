@@ -983,7 +983,26 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   const least = !fine ? undefined : card && !probe?.lists ? 1 : smallest
   let chooser: Chooser | undefined
   // For the eye and what renderStatic draws, for the sun, and for any other camera.
-  let views: Record<'eye' | 'sun' | 'other', ReturnType<Chooser['view']>> | undefined
+  type Seen = ReturnType<Chooser['view']>
+  let views: { eye: Seen; sun: Seen; others: Map<T.Camera, { seen: Seen; used: number }> } | undefined
+  // Which of them a camera has. What a mirror shows is kept while it stands still.
+  function seenBy(camera: T.Camera, eye = camera, pass = 'colour') {
+    if (pass === 'shadow') return views!.sun
+    if (eye.layers.isEnabled(3)) return views!.eye
+    const { others } = views!
+    let one = others.get(camera)
+    if (!one) {
+      for (const [other, { seen, used }] of others)
+        if (frames - used > 200 || others.size > 12) {
+          seen.end()
+          others.delete(other)
+          if (others.size <= 12) break
+        }
+      others.set(camera, (one = { seen: chooser!.view(0.05), used: 0 }))
+    }
+    one.used = frames
+    return one.seen
+  }
   let numbered = 0,
     bits = new Uint32Array(0)
   // The camera of the last choice for the sun or another camera, and what it has drawn.
@@ -1163,16 +1182,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   function hook(group: Group) {
     groups.push(group)
     const { mesh } = group
-    const draw = (
-      choice: Choice,
-      used: T.Material,
-      seen: Lists | undefined,
-      by: 'eye' | 'sun' | 'other',
-    ) => {
+    const draw = (choice: Choice, used: T.Material, seen: Lists | undefined, from: Seen | undefined) => {
       const { counts, starts, copies, triangles, used: pieces, many } = choice
       if (!triangles) return
       if (group.number !== undefined) {
-        const from = views![by]
+        if (!from) return
         gl.uniform1i(tell(used, group.sheet, from.slots()).shift, kept)
         from.draw(group.number)
         renderer.info.render.calls++
@@ -1237,7 +1251,12 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       const culls = group.culls && used === mesh.material
       // Through three's own record, or it takes later backs for hidden.
       if (culls) renderer.state.enable(gl.CULL_FACE)
-      draw(group.colour, used, group.seen?.colour, camera === chosen ? 'eye' : 'other')
+      draw(
+        group.colour,
+        used,
+        group.seen?.colour,
+        group.number === undefined ? undefined : seenBy(camera),
+      )
     }
     mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
       ;(material as T.MeshDepthMaterial).map = null
@@ -1247,7 +1266,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       regard(group, 'shadow', sun, undefined, texel, sun.layers.mask & ~1 ? sun : eye)
     }
     mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
-      draw(group.shadow, used, group.seen?.shadow, 'sun')
+      draw(group.shadow, used, group.seen?.shadow, views?.sun)
     }
   }
 
@@ -1576,7 +1595,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       drawn.add(group)
       bits = new Uint32Array(Math.ceil(numbered / 32))
       for (const other of shown) if (other.number !== undefined) choose(other, other[pass], eye, view)
-      ask(views![pass === 'shadow' ? 'sun' : 'other'], eye, texel)
+      ask(seenBy(camera, eye, pass), eye, texel)
       return
     }
     let one = group.views.get(camera)
@@ -1625,13 +1644,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   let everything = new Uint32Array(0)
   function lookAhead(eye: T.Camera) {
     const { told } = views!.eye
-    if (
-      !(eye instanceof T.PerspectiveCamera) ||
-      !eye.layers.isEnabled(3) ||
-      told.missed ||
-      store!.waits() ||
-      store!.crowded()
-    )
+    if (!(eye instanceof T.PerspectiveCamera) || told.missed || store!.waits() || store!.crowded())
       return
     if (everything.length !== bits.length || frames % 60 === 0) {
       everything = new Uint32Array(bits.length)
@@ -1872,8 +1885,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       store?.load(4e6, 2)
       pack()
       if (views && !probe?.plain) {
-        ask(views.eye, camera)
-        lookAhead(camera)
+        ask(seenBy(camera), camera)
+        if (camera.layers.isEnabled(3)) lookAhead(camera)
       }
       passing.camera = undefined
     },
@@ -1886,7 +1899,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       store ??= storeOf(renderer, unit, probe?.room ?? (card ? 768 : 512) * 2 ** 20, !!card)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
-        views ??= { eye: chooser.view(), sun: chooser.view(0.5), other: chooser.view(0.25) }
+        views ??= { eye: chooser.view(), sun: chooser.view(0.5), others: new Map() }
       }
       const shapes = new Map<Place, Promise<Packed | undefined>>()
       const alike = new Map<Group['shapes'], Group[]>()

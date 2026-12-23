@@ -575,6 +575,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       corners: 0,
       need: [262144 * share, first * share],
       picture: () => picture,
+      end() {
+        const all = [look, tally, args, seen, out, slots]
+        card.after(() => all.forEach((x) => x?.destroy()))
+      },
       draw: (group: number) => card.drawIndirect(out!, args, 4 * (argsAt + 5 * group)),
       ready() {
         const [a, b] = [
@@ -836,6 +840,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       /** The slots, for whatever draws. */
       slots: () => lists.picture(),
       draw: (group: number) => lists.draw(group),
+      /** Give back what it takes on the card. */
+      end() {
+        lists.end()
+        before?.end()
+      },
     }
   }
   // Ask the store for what the card missed.
