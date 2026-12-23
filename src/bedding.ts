@@ -876,6 +876,28 @@ const species = {
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
   olive: { grow: (w: Weave) => shrub(w, olive), reach: 4.6, near: 13, whole: 9, coarse: 3.4, forms: 2 },
   // The same loose habit with bronze young growth.
+  // Oleander, open and loose, its long narrow leaves pale in the sun. A46198.
+  oleander: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        ...olive,
+        height: 3,
+        spread: 1.35,
+        leaders: 13,
+        shoots: 34,
+        leaves: 24,
+        length: 0.125,
+        width: 0.021,
+        dark: [0.06, 0.085, 0.045],
+        fresh: [0.27, 0.31, 0.17],
+        bare: 0.22,
+      }),
+    reach: 4,
+    near: 13,
+    whole: 9,
+    coarse: 3.4,
+    forms: 3,
+  },
   bronze: {
     grow: (w: Weave) =>
       shrub(w, {

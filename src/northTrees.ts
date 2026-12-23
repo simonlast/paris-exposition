@@ -27,6 +27,8 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
   // left edge of the plate, the other stands out of the picture on the right.
   { x: 109.6, z: -129.1, as: { x: 109.67, z: -128.42, height: 19, width: 0.5, exact: true } },
+  // The next one stands 25 m from A47895S, a little left of the street lamp.
+  { x: 102.2, z: -128.3, as: { x: 103.8, z: -127.5, height: 19, width: 0.6, exact: true } },
   { x: 116.8, z: -129.9, as: { x: 117.02, z: -130.47, height: 19, width: 0.5, exact: true } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4 } },
@@ -44,7 +46,7 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 270.5, z: -130.9, as: { height: 18, width: 0.42 } },
   { x: 266, z: -130.3, as: { height: 17, width: 0.5 } },
   { x: 175.3, z: -102.7, as: { height: 17, width: 0.36 } },
-  { x: 170.6, z: -101.6, as: { height: 17, width: 0.36 } },
+  { x: 170.6, z: -101.6, as: { height: 17, width: 0.36, angle: 2.47 } },
   { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },
   // In the court of Austria. Plate II-69 looks past the trunk of a chestnut on the left, and lets much
   // light through the others.
