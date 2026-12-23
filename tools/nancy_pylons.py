@@ -4,7 +4,7 @@ Two photographs together give the shape. A46213S looks from the right and shows 
 sharply. Plate LVII of the official report (CNAM-II-57) looks straight on, shows both, and shows
 that the slab stands about 14 cm out of the wall: its middle shifts against its rim between the two.
 A garland of leaves and fruit rolls from the wall up to the plain face. Over the bar the inner panel
-is only a faint plait, under it discs, a rosette and leaves are cut a finger deep.
+is only a faint plait, under it discs, a rosette and leaves are cut less than a centimetre deep.
 
 The left pylon has its large rosette below and its small disc above, the other way round from the
 right. What the geraniums hide goes on in the plainest way.
@@ -116,9 +116,13 @@ class Slab:
         v = deep * np.clip(1 - gap, 0, 1) ** soft
         self.h[y0:y1, x0:x1] -= v
 
-    def drill(self, x, y, r, deep):
-        q = np.hypot(X - x, Y - y) / r
-        self.h -= deep * np.clip(1.25 * (1 - q**4), 0, 1)
+    def pit(self, x, y, r, deep):
+        """A hollow where forms part: longer than wide, uneven, with sloping sides, never a drilled hole."""
+        turn = (x * 7.3 + y * 3.1) % np.pi
+        u, v = (X - x) * np.cos(turn) + (Y - y) * np.sin(turn), (Y - y) * np.cos(turn) - (X - x) * np.sin(turn)
+        v = v + 0.35 * np.abs(u) ** 1.5 / r**0.5
+        q = np.hypot(u / (1.5 * r), v / (0.7 * r))
+        self.h -= deep * smooth(1.15 - q)
 
 
 def circle(x, y, r, wave=0, lobes=1, turn=0.0):
@@ -141,14 +145,15 @@ def leaf(s, tip, foot, wide, high, bend=0.0, ribs=5, cut=1.0, alone=False):
     half = half * (1 - 0.10 * np.abs(np.sin(np.pi * ribs * t)))
     line = np.r_[mid + n * half[:, None], (mid - n * half[:, None])[::-1]]
     s.pad(line, high, max(wide * 0.30, 6), alone)
-    s.cut(mid[3:62], 8, 1.1 * cut, 0.3)
-    for i in range(1, ribs + 1):
-        k = int(66 * (i / (ribs + 1)) ** 0.9)
+    s.cut(mid[3:62], 6, 0.7 * cut, 0.3)
+    fine = round(ribs * 1.7)
+    for i in range(1, fine + 1):
+        k = int(66 * (i / (fine + 1)) ** 0.9)
         for side in (1, -1):
             start = mid[min(k + 7, 69)]
             end = mid[max(k - 3, 0)] + n * side * half[k] * 0.92
             middle = (start + end) / 2 + along / long * 3
-            s.cut([start, middle, end], 7, 0.9 * cut, 0.35)
+            s.cut([start, middle, end], 5, 0.5 * cut, 0.35)
 
 
 def under(s, places, run):
@@ -157,7 +162,7 @@ def under(s, places, run):
     v = np.float32([-u[1], u[0]])
     for i, p in enumerate(places):
         side = 1 if i % 2 else -1
-        leaf(s, p + u * 78 + v * side * 26, p - u * 66 - v * side * 20, 78, 1.5, 0.08 * side, 5, 0.8, True)
+        leaf(s, p + u * 78 + v * side * 26, p - u * 66 - v * side * 20, 78, 1.0, 0.08 * side, 5, 0.8, True)
 
 
 def garland(s, at, flip):
@@ -180,7 +185,7 @@ def garland(s, at, flip):
         ((24, 2070), (60, 1960), 60, 0.05, 4),
     ]:
         a, b = P([tip, foot])
-        leaf(s, a, b, wide, 2.1, bend * flip, ribs)
+        leaf(s, a, b, wide, 1.3, bend * flip, ribs)
     for x, y, r, high in [
         (96, 330, 46, 3.4),
         (98, 60, 40, 3.2),
@@ -191,25 +196,25 @@ def garland(s, at, flip):
         (36, 1392, 32, 2.8),
     ]:
         cx = at(x)
-        s.pad(circle(cx, y, r, 0.10, 7, 0.4), high, r * 0.8)
+        s.pad(circle(cx, y, r, 0.10, 7, 0.4), high * 0.6, r * 0.8)
         if r > 60:
-            # A flower: petals folded over each other round three drilled eyes.
-            for k in range(7):
-                t = 2 * np.pi * (k / 7) + 0.3
+            # A flower: petals folded over each other round its eye.
+            for k in range(9):
+                t = 2 * np.pi * (k / 9) + 0.3
                 c, q = np.cos(t), np.sin(t)
                 c2, q2 = np.cos(t + 0.35), np.sin(t + 0.35)
-                s.cut([(cx + c * r * 0.34, y + q * r * 0.34), (cx + c * r * 0.68, y + q * r * 0.68), (cx + c2 * r * 0.97, y + q2 * r * 0.97)], 8, 1.3, 0.3)
-            s.pad(circle(cx, y, r * 0.30), 0.9, r * 0.22, True)
+                s.cut([(cx + c * r * 0.34, y + q * r * 0.34), (cx + c * r * 0.68, y + q * r * 0.68), (cx + c2 * r * 0.97, y + q2 * r * 0.97)], 6, 0.7, 0.3)
+            s.pad(circle(cx, y, r * 0.30), 0.6, r * 0.22, True)
         else:
-            s.cut([(cx - r * 0.5, y + r * 0.5), (cx + r * 0.1, y + r * 0.2), (cx + r * 0.6, y - r * 0.35)], 6, 0.9, 0.35)
-    # The deep drilled eyes, where the plate has black dots.
+            s.cut([(cx - r * 0.5, y + r * 0.5), (cx + r * 0.1, y + r * 0.2), (cx + r * 0.6, y - r * 0.35)], 5, 0.5, 0.35)
+    # The hollows between them, where the plate has its dark spots.
     for x, y, r in [
         (32, 397, 9), (70, 208, 9), (142, 285, 9), (150, 357, 9), (147, 472, 11), (143, 545, 8), (108, 512, 7), (102, 566, 6),
         (118, 641, 6), (150, 712, 13), (78, 819, 9), (56, 885, 10), (143, 798, 9), (142, 857, 8), (22, 919, 8), (125, 928, 8),
         (17, 1040, 8), (150, 1110, 10), (52, 1386, 10), (120, 1346, 7), (102, 1495, 8), (90, 1556, 7), (122, 1628, 7),
         (148, 1690, 13), (145, 1776, 10), (78, 1809, 10), (36, 1839, 9), (140, 1840, 8), (40, 2010, 9),
     ]:  # fmt: skip
-        s.drill(at(x), y, r, 2.6)
+        s.pit(at(x), y, r, 0.17 * r)
 
 
 def crown(s):
@@ -221,12 +226,15 @@ def crown(s):
         ((700, 84), (860, 40), 80, -0.06),
         ((440, 96), (330, 74), 50, 0.0),
     ]:
-        leaf(s, tip, foot, wide, 2.1, bend, 5)
+        leaf(s, tip, foot, wide, 1.3, bend, 5)
     for x, y, r in [(252, 78, 40), (620, 78, 36), (150, 92, 34), (450, 32, 28), (735, 84, 32)]:
-        s.pad(circle(x, y, r, 0.1, 6), 3.2, r * 0.8)
-        s.cut([(x - r * 0.6, y + r * 0.3), (x, y + r * 0.1), (x + r * 0.6, y - r * 0.4)], 6, 1.0, 0.35)
+        s.pad(circle(x, y, r, 0.1, 6), 1.9, r * 0.8)
+        s.cut([(x - r * 0.6, y + r * 0.3), (x, y + r * 0.1), (x + r * 0.6, y - r * 0.4)], 5, 0.5, 0.35)
     for x, y, r in [(218, 82, 11), (300, 84, 8), (590, 104, 13), (540, 98, 8), (690, 90, 9), (690, 34, 9), (745, 56, 8), (258, 118, 7), (480, 112, 8)]:
-        s.drill(x, y, r, 2.4)
+        s.pit(x, y, r, 0.17 * r)
+
+
+LOW = 0.55  # The panel is only scratched beside the garland.
 
 
 def rosette(s, x, y, r):
@@ -234,29 +242,28 @@ def rosette(s, x, y, r):
     ring = r * 0.10
     s.pad(circle(x, y, r), 0.3, 6)
     q = np.hypot(X - x, Y - y)
-    s.h -= 1.5 * np.exp(-(((q - r) / 5.5) ** 2))
-    s.h += np.where(q < r, 1.1 * np.sqrt(np.clip(1 - ((q - r * 0.86) / (ring * 1.6)) ** 2, 0, 1)), 0)
+    s.h -= LOW * 1.5 * np.exp(-(((q - r) / 4.5) ** 2))
+    s.h += np.where(q < r, LOW * 1.1 * np.sqrt(np.clip(1 - ((q - r * 0.86) / (ring * 1.6)) ** 2, 0, 1)), 0)
     s.h -= np.where(q < r * 0.7, 0.5 * smooth((r * 0.7 - q) / 10), 0)
-    s.pad(circle(x, y, r * 0.66, 0.16, 7, 0.2), 1.6, r * 0.2, True)
+    s.pad(circle(x, y, r * 0.66, 0.16, 7, 0.2), LOW * 1.6, r * 0.2, True)
     for k in range(7):
         t = 2 * np.pi * k / 7 + np.pi - 0.4 / 3.5
-        s.cut([(x + np.cos(t) * r * 0.24, y + np.sin(t) * r * 0.24), (x + np.cos(t) * r * 0.62, y + np.sin(t) * r * 0.62)], 8, 1.1, 0.4)
-        s.drill(x + np.cos(t) * r * 0.50, y + np.sin(t) * r * 0.50, r * 0.055, 1.6)
-    s.pad(circle(x, y, r * 0.2), 0.9, r * 0.16, True)
+        s.cut([(x + np.cos(t) * r * 0.24, y + np.sin(t) * r * 0.24), (x + np.cos(t) * r * 0.62, y + np.sin(t) * r * 0.62)], 6, LOW * 1.1, 0.4)
+    s.pad(circle(x, y, r * 0.2), LOW, r * 0.16, True)
 
 
 def disc(s, x, y, r, rings, high=1.5):
     """A smooth boss in rings that open like a shell below it."""
     q = np.hypot(X - x, Y - y)
-    s.pad(circle(x, y, r), high, r * 0.55, True)
+    s.pad(circle(x, y, r), LOW * high, r * 0.55, True)
     s.pad(circle(x, y, r + 12), 0.0, 9)
-    s.h -= 1.2 * np.exp(-(((q - r) / 5) ** 2))
+    s.h -= LOW * 1.2 * np.exp(-(((q - r) / 4) ** 2))
     for k, (a, wide) in enumerate(rings):
         turn = np.arctan2(Y - y, X - x)
         gap = np.abs(np.angle(np.exp(1j * (turn - np.pi / 2))))
         near = smooth((wide - gap) / 0.45)
-        s.h -= (1.2 - 0.2 * k) * np.exp(-(((q - a) / 5) ** 2)) * near
-        s.h += 0.5 * np.exp(-(((q - a + 13) / 8) ** 2)) * near
+        s.h -= LOW * (1.2 - 0.2 * k) * np.exp(-(((q - a) / 4) ** 2)) * near
+        s.h += LOW * 0.5 * np.exp(-(((q - a + 13) / 8) ** 2)) * near
 
 
 def pod(s, tip, foot, wide, bend=0.0):
@@ -268,8 +275,8 @@ def pod(s, tip, foot, wide, bend=0.0):
     mid = a + along * t[:, None] + n * (bend * np.sin(np.pi * t))[:, None]
     half = wide / 2 * np.sin(np.pi * t**0.8) ** 0.8
     line = np.r_[mid + n * half[:, None], (mid - n * half[:, None])[::-1]]
-    s.pad(line, 1.5, wide * 0.3)
-    s.cut(mid[4:56], 7, 0.9, 0.35)
+    s.pad(line, LOW * 1.5, wide * 0.3)
+    s.cut(mid[4:56], 5, LOW * 0.9, 0.35)
 
 
 def across(x):
@@ -287,11 +294,11 @@ def right_panel(s):
     rosette(s, c(478), 1288, 150)
     pod(s, (c(405), 1540), (c(610), 1545), 118)
     pod(s, (c(382), 1545), (c(222), 1552), 108)
-    s.cut([(c(262), 1432), (c(290), 1402), (c(322), 1482)], 8, 1.1, 0.3)
+    s.cut([(c(262), 1432), (c(290), 1402), (c(322), 1482)], 8, LOW * 1.1, 0.3)
     disc(s, c(552), 1668, 78, [(98, 1.7), (128, 1.4), (160, 1.2)])
     pod(s, (c(400), 1590), (c(300), 1760), 92, 14)
-    s.cut([(c(212), 1650), (c(228), 1700), (c(275), 1735), (c(330), 1775), (c(430), 1768), (c(470), 1736)], 9, 1.2, 0.2)
-    s.cut([(c(214), 1800), (c(300), 1838), (c(420), 1826), (c(500), 1800)], 9, 1.1, 0.2)
+    s.cut([(c(212), 1650), (c(228), 1700), (c(275), 1735), (c(330), 1775), (c(430), 1768), (c(470), 1736)], 9, LOW * 1.2, 0.2)
+    s.cut([(c(214), 1800), (c(300), 1838), (c(420), 1826), (c(500), 1800)], 9, LOW * 1.1, 0.2)
 
 
 def left_panel(s):
@@ -299,20 +306,20 @@ def left_panel(s):
     disc(s, c(290), 1062, 52, [(78, 2.8)])
     for k in range(5):
         t = 2 * np.pi * k / 5 + 0.3
-        s.drill(c(290) + np.cos(t) * 34, 1062 + np.sin(t) * 34, 6, 1.2)
+        s.pit(c(290) + np.cos(t) * 34, 1062 + np.sin(t) * 34, 5, LOW)
     pod(s, (c(370), 1150), (c(560), 1030), 88, -10)
     pod(s, (c(425), 1240), (c(600), 1200), 70, 8)
-    s.cut([(c(212), 1160), (c(280), 1166), (c(330), 1140)], 8, 1.1, 0.3)
-    s.cut([(c(212), 1272), (c(290), 1250), (c(350), 1278), (c(420), 1330), (c(500), 1342), (c(618), 1284)], 10, 1.3, 0.15)
+    s.cut([(c(212), 1160), (c(280), 1166), (c(330), 1140)], 8, LOW * 1.1, 0.3)
+    s.cut([(c(212), 1272), (c(290), 1250), (c(350), 1278), (c(420), 1330), (c(500), 1342), (c(618), 1284)], 10, LOW * 1.3, 0.15)
     disc(s, c(290), 1362, 72, [(96, 1.0)])
     pod(s, (c(420), 1400), (c(590), 1420), 84, 6)
     pod(s, (c(448), 1556), (c(600), 1556), 108)
     pod(s, (c(425), 1556), (c(262), 1558), 108)
     rosette(s, c(382), 1722, 146)
     pod(s, (c(545), 1690), (c(615), 1580), 60)
-    s.cut([(c(500), 1762), (c(560), 1738), (c(612), 1690)], 9, 1.2, 0.25)
-    s.cut([(c(205), 1590), (c(222), 1640), (c(242), 1682)], 8, 1.0, 0.3)
-    s.cut([(c(540), 1830), (c(580), 1800), (c(622), 1786)], 8, 1.0, 0.3)
+    s.cut([(c(500), 1762), (c(560), 1738), (c(612), 1690)], 9, LOW * 1.2, 0.25)
+    s.cut([(c(205), 1590), (c(222), 1640), (c(242), 1682)], 8, LOW * 1.0, 0.3)
+    s.cut([(c(540), 1830), (c(580), 1800), (c(622), 1786)], 8, LOW * 1.0, 0.3)
 
 
 def border():
@@ -338,7 +345,7 @@ def border():
     s.h = s.h * m + top * (1 - m)
     band = np.clip((BAND - d) / 1.0, 0, 1)
     s.h = base * (1 - band) + s.h * band
-    s.h -= 1.4 * np.exp(-(((d - BAND) / 5) ** 2))
+    s.h -= 1.0 * np.exp(-(((d - BAND) / 4) ** 2))
 
     return s.h, d
 
@@ -349,11 +356,11 @@ def carve(side, plain, d):
     x0, y0, x1, y1 = PANEL
     for top_, foot in ((y0, BAR[0]), (BAR[1], y1)):
         inner = np.minimum(np.minimum(X - x0, x1 - X), np.minimum(Y - top_, foot - Y))
-        s.h -= 1.8 * smooth(inner / 4)
+        s.h -= 1.4 * smooth(inner / 4)
     # The faint plait of the upper panel, in three fields.
     for lo, hi in ((200, 415), (430, 660), (675, 895)):
         run = (X + 0.62 * Y) / 23
-        weave = 0.5 * np.abs(np.sin(run)) + 0.10 * np.sin((X - 1.5 * Y) / 60)
+        weave = 0.14 * np.abs(np.sin(run)) + 0.10 * np.sin((X - 1.5 * Y) / 60)
         inside = np.minimum(np.minimum(X - x0 - 14, x1 - 14 - X), np.minimum(Y - lo, hi - Y))
         s.h += weave * smooth(inside / 26)
     keep = s.h.copy()
@@ -367,7 +374,7 @@ def carve(side, plain, d):
 
     h = np.maximum(h, 0.0) / 100
     h = cv2.bilateralFilter(np.float32(h), 7, 0.004, 1.6)
-    h = 0.35 * h + 0.65 * blur(h, 1.2)
+    h = 0.55 * h + 0.45 * blur(h, 1.0)
     rng = np.random.default_rng(46213 + (side == 'left'))
     for size, high in ((1.4, 0.00015), (6, 0.0004), (22, 0.0010)):
         g = blur(rng.standard_normal((H, W)), size)

@@ -1,5 +1,5 @@
 // The brick octagon of Roubaix and Tourcoing with its four stepped gables. The
-// carved stones, ironwork and brick tones come from A46211S by way of
+// carved stones and brick tones come from A46211S by way of
 // tools/esplanade_lifts.py. The north front is not seen in any plate and
 // repeats the south one. The lantern's skylight is read from the air only.
 import * as T from 'three'
@@ -14,6 +14,7 @@ import { words } from './gardenPavilions.ts'
 import { courses, lift, lifted } from './lifts.ts'
 import { mix, noise } from './plumet.ts'
 import { roubaix as R } from './roubaixSites.ts'
+import { tulipWindow } from './roubaixIron.ts'
 import { capital, clamp, closed, corbel, crown, medallion, open } from './tulips.ts'
 
 const stone = 0xebe5d8,
@@ -50,7 +51,6 @@ function wall(f: Front) {
     parts.push(...courses('field', x, a, 0, lintel), ...courses('soldier', x, a, lintel, b0))
     if (b - a < 2) {
       parts.push(...courses('field', a, b, 0, sill), ...courses('soldier', a, b, lintel, b0))
-      parts.push(lift('grille', (a + b) / 2, sill, light, lintel - sill, -0.1, [0.13, 0.98]))
     }
     x = b
   }
@@ -93,7 +93,11 @@ function carving() {
   // The medallion, and the stones that cling to its frame.
   parts.push(medallion().translate(-0.02, 4.77, 0.03))
   for (const y of [4.46, 5.27, 6.07])
-    for (const s of both) parts.push(corbel(-s).translate(s * 0.94, y, 0.012))
+    for (const s of both)
+      parts.push(
+        corbel(-s).translate(s * 0.94, y, 0.016),
+        slab(s * 0.94, y, -0.02, 0.47, 0.215, 0.07, stone),
+      )
   return fuse(...parts)
 }
 const capitals = (f: Front) => () =>
@@ -149,19 +153,18 @@ function dressings(f: Front) {
       )
   for (const x of windows(f)) {
     parts.push(slab(x, sill - 0.06, 0.02, light, 0.06, 0.24, stone))
-    for (const s of both)
-      parts.push(slab(x + s * (light / 2 - 0.02), sill, -0.05, 0.04, lintel - sill, 0.12, 0xa98645))
   }
   // Frame of the medallion.
   for (const s of both) parts.push(slab(s * 0.63, 4.66, 0, 0.08, 1.43, 0.11, stone))
   parts.push(slab(0, 6.02, 0, 1.34, 0.08, 0.11, stone), slab(0, 4.65, 0, 1.34, 0.08, 0.13, stone))
   const [half, low, high] = R.sign
-  parts.push(slab(0, low, 0.07, 2 * half, high - low, 0.14, 0xeae4d7))
+  // Let into the wall: A46211S shows no more than a thin edge.
+  parts.push(slab(0, low, 0, 2 * half, high - low, 0.1, 0xeae4d7))
   parts.push(
     ...[
       painted(solid(roubaixName(3.93, 0.23), -0.004, 0), 0x55534f),
       ...words("TAPIS, ÉTOFFES D'AMEUBLEMENT", 0, 3.53, 2.9, 0.135, 0.024, 0x5b5955),
-    ].map((g) => g.translate(0, 0, 0.165)),
+    ].map((g) => g.translate(0, 0, 0.075)),
   )
   return fuse(...parts)
 }
@@ -189,7 +192,7 @@ function corners(parts: T.BufferGeometry[], half: number, near = 0) {
   }
 }
 const clamps = () =>
-  fuse(...[3.23, 4.18].flatMap((y) => both.map((s) => clamp(-s).translate(s * 1.74, y, 0.142))))
+  fuse(...[3.23, 4.18].flatMap((y) => both.map((s) => clamp(-s).translate(s * 1.74, y, 0.052))))
 
 function slantWall() {
   const w = slant / 2
@@ -227,7 +230,7 @@ function lanternEave(half: number) {
   const parts: T.BufferGeometry[] = []
   for (let i = 0; i < 5; i++) {
     const y = 8.03 + i * 0.1
-    parts.push(slab(0, y + 0.018, 0, 2 * half + 0.05 + 0.03 * i, 0.082, 0.1 + 0.036 * i, 0x80725f))
+    parts.push(slab(0, y + 0.018, 0, 2 * half + 0.05 + 0.03 * i, 0.082, 0.1 + 0.036 * i, 0xa89878))
     parts.push(slab(0, y, 0, 2 * half + 0.03 * i, 0.02, 0.06 + 0.036 * i, 0x3a2d24))
   }
   parts.push(slab(0, 8.53, 0, 2 * half + 0.2, 0.05, 0.34, 0x3f3a35))
@@ -388,9 +391,10 @@ function roofs() {
 // one. The west door stood open.
 function porch(shut: boolean) {
   const parts: T.BufferGeometry[] = []
-  const deep = 1.05,
+  // How far back the leaves hang, from the side of the reveal that A46211S and A46200 show.
+  const deep = shut ? 0.3 : 0.48,
     d = R.door
-  for (const s of both) parts.push(slab(s * (d + 0.02), 0, -deep / 2, 0.06, b1, deep, 0x9a8a7a))
+  for (const s of both) parts.push(slab(s * (d + 0.02), 0, -deep / 2, 0.06, b1, deep, stone))
   parts.push(
     slab(0, b1 - 0.01, -deep / 2, 2 * d, 0.04, deep, stone),
     slab(0, 0, -deep / 2 + 0.1, 2 * d, 0.1, deep + 0.4, 0xbdb5a6),
@@ -402,7 +406,12 @@ function porch(shut: boolean) {
   }
   const back = -deep
   parts.push(slab(0, 0, back - 0.05, 2 * d, b1, 0.05, 0xded8cb))
-  const paint = 0xc9a894,
+  parts.push(
+    ...words("ENTREE DE L'AUTRE COTE", 0, 2.56, 1.36, 0.08, 0.004, 0x6b655c).map((g) =>
+      g.translate(0, 0, back - 0.024),
+    ),
+  )
+  const paint = 0xc3b0a1,
     line = 0xa4593f
   // Six leaves under a head with cut corners.
   const headAt = (x: number) => 2.42 - Math.max(0, Math.abs(x) - 0.62) * 0.72
@@ -470,6 +479,7 @@ export function roubaix() {
         put('carving', carving)
         put('capitals-' + kind, capitals(f))
         put('clamps', clamps)
+        for (const x of windows(f)) put('window', () => tulipWindow(light, lintel - sill, -0.1), x, sill)
         put('gable-roof' + (kind === 'glazed'), () => gableRoof(kind === 'glazed'))
         if (f !== 'glazed') put('porch-' + f, () => porch(f === 'shut'))
         else {

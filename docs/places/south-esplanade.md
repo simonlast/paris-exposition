@@ -93,7 +93,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 
 - The painting in the north gable of the long western hall. Only its upper left part is known, from pc-esplanade-night.
 - Copenhagen's roofs, the height of the bridge arcade and the place of Lalique against the views from the wine tower.
-- Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII.
+- Nancy: the hall is darker than plate LVIII. The east wing repeats the west one, which A46200 shows. The kerb of the avenue lies near x 8.6 in A46200 and the air photograph, and about 9.3 with us (ground thread).
 - Pavillon Lalique: the child statue on each marble table and the four white reliefs over the doors of the dining room wait for the statue threads; plain panels stand in their place. The plaster of the glass ceiling is one body baked by `tools/lalique/ceiling.py` from lines read off A46182S; correct a line there and bake again. Inferred: the ceiling within 2.2 m of its middle, the rose where the ribs meet, the roof light, the dining room from outside, the backs of the wings. The showcases stand empty, because no plate shows what they held. The great vase shows the room through its own material, `src/south/laliqueGlass.ts`: it holds the brightness of the hall as fixed numbers in `behind()`, to be scaled when the light there changes.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees stand in `martelTrees.ts`. The lowest tier and the far sides are inferred.

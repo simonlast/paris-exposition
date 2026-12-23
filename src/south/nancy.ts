@@ -14,6 +14,7 @@ import { solid } from '../signs/solid.ts'
 import { lift, lifted } from './lifts.ts'
 import { mix, noise } from './plumet.ts'
 import { carved, nancy as N } from './nancySites.ts'
+import { cove, coveCorner, coveEnd, coveUnit, scale, scaleUnit } from './nancyWing.ts'
 
 const plaster = 0xece7db,
   rim = 0xd9d3c6,
@@ -442,13 +443,16 @@ const pitch = 1.55,
   sill = 0.83,
   head = 3.08,
   row = -14.96
+// The last two metres before the cut corner step back, with one tall window (A46200).
+const bay = { from: 21.82, back: 0.15, foot: 0.14 }
+const tall: [number, number, number][] = [[-22.485, 1.15, 0]]
 // Openings of the long side by their middles and widths.
 const openings: [number, number, number][] = [
-  [-21.98, 0.84, 0],
   ...[-2, -1, 0, 1, 2].map((k) => [row + k * pitch, light, sill] as [number, number, number]),
 ]
-// A wall with openings, its middle at 0 and front on z 0.
-function screen(a: number, b: number, holes: [number, number, number][], shift = 0) {
+// A wall with openings, its front on z 0. The cornice runs on past an end that turns a corner.
+function screen(a: number, b: number, holes: [number, number, number][], ends: [boolean, boolean]) {
+  const shift = 0
   const parts: T.BufferGeometry[] = []
   const t = 0.55
   let x = a
@@ -462,45 +466,87 @@ function screen(a: number, b: number, holes: [number, number, number][], shift =
         slab((l + r) / 2, foot, -0.24, w, 0.05, 0.56, rim),
       )
     parts.push(slab((l + r) / 2, head, -t / 2, w, W.head - 0.2 - head, t, plaster))
-    // Fluted lintel.
-    for (let i = 0; i < Math.round(w / 0.09); i++)
+    // Fluted lintel. The tall windows have a string of scales instead.
+    for (let i = 0; foot && i < Math.round(w / 0.09); i++)
       parts.push(slab(l + 0.045 + i * 0.09, head, 0.008, 0.05, 0.16, 0.016, rim))
     x = r
   }
   if (b > x + 1e-3) parts.push(slab((x + b) / 2, 0, -t / 2, b - x, W.head - 0.2, t, plaster))
   const m = (a + b) / 2,
     w = b - a
+  parts.push(slab(m, 0, 0.02, w + 0.04, 0.16, 0.06, rim), slab(m, 3.84, 0.012, w, 0.035, 0.03, rim))
+  const on = 0.37 * Math.tan(Math.PI / 8)
+  const l = a - (ends[0] ? on : 0),
+    r = b + (ends[1] ? on : 0)
   parts.push(
-    slab(m, 0, 0.02, w + 0.04, 0.16, 0.06, rim),
-    slab(m, 3.84, 0.012, w, 0.035, 0.03, rim),
-    slab(m, 4.44, 0.02, w + 0.04, 0.05, 0.06, rim),
-    slab(m, W.head - 0.22, 0, w + 0.14, 0.2, 0.32, plaster),
-    slab(m, W.head - 0.02, -0.02, w + 0.2, 0.04, 0.42, rim),
+    slab((l + r) / 2, cove.head - 0.02, 0.06, r - l, 0.205, 0.62, plaster),
+    slab((l + r) / 2, cove.head - 0.035, 0.055, r - l, 0.03, 0.57, rim),
+    slab((l + r) / 2, W.head - 0.02, 0.05, r - l, 0.04, 0.66, rim),
   )
-  // Low fans in the frieze under the cornice.
-  const n = Math.max(1, Math.round(w / 1.05))
-  for (let i = 0; i < n; i++) {
-    const c = a + ((i + 0.5) * w) / n
-    for (const [r0, r1] of [
-      [0.4, 0.44],
-      [0.22, 0.25],
-      [0, 0.07],
-    ])
-      parts.push(
-        sheet(
-          12,
-          1,
-          (u, v) => {
-            const q = Math.PI * (1 - u),
-              r = v ? r0 : r1
-            return [c + Math.cos(q) * r, 3.9 + Math.sin(q) * r * 1.12, 0.014]
-          },
-          0xc9c3b5,
-          true,
-        ),
-      )
-  }
   return fuse(...parts)
+}
+// The carved cove over a wall, one pitch after the other.
+function coves(a: number, b: number, ends: [boolean, boolean]) {
+  const n = Math.round((b - a) / cove.pitch),
+    w = (b - a) / n / cove.pitch
+  for (let i = 0; i < n; i++)
+    relief('nancy-cove', coveUnit, a + i * w * cove.pitch, 0, 0, w, 1, 1, 0xffffff)
+  if (ends[0]) put('cove-corner-l', () => coveCorner(-1), a)
+  if (ends[1]) put('cove-corner-r', () => coveCorner(1), b)
+}
+// A tall window in a deep reveal: hammered glass between pale bars, scales round it, and on the
+// avenue the bill of A46200. Local x is the middle of the opening.
+function tallWindow(m: number, w: number, bill = false) {
+  const h = head - bay.foot
+  put(
+    'tall-window',
+    () => {
+      const parts = [
+        slab(0, 0, -0.275, w, bay.foot, 0.55, rim),
+        slab(0, bay.foot, -0.36, w, h, 0.03, 0x23272a),
+        slab(0, bay.foot, -0.31, w, 0.045, 0.06, 0xd8d5cb),
+        slab(0, head - 0.045, -0.31, w, 0.045, 0.06, 0xd8d5cb),
+      ]
+      for (const y of [1.65, 2.39]) parts.push(slab(0, y, -0.31, w, 0.04, 0.05, 0xdedbd1))
+      for (const x of [-0.36 * w, 0.265 * w])
+        parts.push(slab(x, bay.foot, -0.31, 0.035, h, 0.05, 0xdedbd1))
+      return fuse(...parts)
+    },
+    m,
+  )
+  put('tall-glass', () => lifted([lift('hammered', 0, bay.foot, w, h, -0.34)]), m)
+  if (bill) put('bill', () => lifted([lift('bill', -0.025, 1.7, 0.46, 0.57, -0.33)]), m)
+  const n = Math.round((w + 0.23) / scale),
+    k = (w + 0.23) / n / scale
+  for (let i = 0; i < n; i++)
+    relief(
+      'nancy-scale',
+      scaleUnit,
+      m - w / 2 - 0.115 + i * k * scale,
+      head + 0.0575,
+      0,
+      k,
+      1,
+      1,
+      0xffffff,
+    )
+  const up = Math.round(head / scale)
+  for (const s of both)
+    for (let i = 0; i < up; i++)
+      relief(
+        'nancy-scale-up-' + s,
+        () =>
+          scaleUnit()
+            .rotateZ((s * Math.PI) / 2)
+            .translate(0, s > 0 ? 0 : scale, 0),
+        m + s * (w / 2 + 0.0575),
+        (i * head) / up,
+        0,
+        1,
+        head / up / scale,
+        1,
+        0xffffff,
+      )
 }
 // Glass set deep, with a bright bar each way and wrought stems.
 const glazing = (holes: [number, number, number][], shift = 0) =>
@@ -680,28 +726,39 @@ export function nancy() {
           const bearing = i > 0 ? 270 : 90
           // On the west front local x runs south, so the wing lies at -x.
           const turned = i > 0
-          const holes = turned
-            ? openings.map(([m, w, f]) => [-m, w, f] as [number, number, number])
-            : openings
-          const [a, b] = turned ? [pb, y] : [-y, -pb]
+          const flip = (q: [number, number, number][]) =>
+            turned ? q.map(([m, w, f]) => [-m, w, f] as [number, number, number]) : q
+          const holes = flip(openings)
+          const key = turned ? 'east' : 'west'
           group(i * W.front, 0, 0, bearing, () => {
-            const key = turned ? 'east' : 'west'
-            put('wing-' + key, () => screen(a, b, holes))
+            const [a, b] = turned ? [pb, bay.from] : [-bay.from, -pb]
+            put('wing-' + key, () => screen(a, b, holes, [false, false]))
+            coves(a, b, [false, false])
+            put('cove-end-' + key, () => coveEnd(0.4, turned ? 1 : -1), turned ? b : a)
             put('glass-' + key, () => glazing(holes))
             put('bars-' + key, () => mullions(holes))
           })
-          const c = W.cut / 2,
-            l = (W.cut * Math.SQRT2) / 2
-          const corner: [number, number, number][] = [[0, 1.24, sill]]
-          group(i * (W.front - c), 0, -(W.end - c), i > 0 ? 225 : 135, () => {
-            put('corner', () => screen(-l, l, corner))
-            put('corner-glass', () => glazing(corner))
-            put('corner-bars', () => mullions(corner))
+          // The bay that steps back, up to where it meets the cut corner.
+          group(i * (W.front - bay.back), 0, 0, bearing, () => {
+            const far = y + bay.back
+            const [a, b] = turned ? [bay.from, far] : [-far, -bay.from]
+            const ends: [boolean, boolean] = [!turned, turned]
+            put('bay-' + key, () => screen(a, b, flip(tall), ends))
+            coves(a, b, ends)
+            for (const [m, w] of flip(tall)) tallWindow(m, w, !turned && s < 0)
+          })
+          const c = W.cut - bay.back,
+            l = (c * Math.SQRT2) / 2
+          group(i * (W.front - bay.back - c / 2), 0, -(W.end - c / 2), i > 0 ? 225 : 135, () => {
+            put('corner', () => screen(-l, l, [[0, 1.15, 0]], [true, true]))
+            coves(-l, l, [true, true])
+            tallWindow(0, 1.15)
           })
         }
         const e = W.front - W.cut
         group(0, 0, -W.end, 180, () => {
-          put('end', () => screen(-e, e, endHoles))
+          put('end', () => screen(-e, e, endHoles, [true, true]))
+          coves(-e, e, [true, true])
           put('end-glass', () => glazing(endHoles))
           put('end-bars', () => mullions(endHoles))
         })

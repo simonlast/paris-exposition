@@ -102,7 +102,7 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 
 - Plates: A46213S from the right, about 260 pixels wide, and CNAM-II-57 from straight ahead, about 100 pixels wide each.
 - Shape: `tools/nancy_pylons.py`, leaf by leaf, then `panel.py`.
-- Seen: frame, bar and panels, the right rosette, discs and rings, the garland's large leaves, flowers and drilled eyes at their heights, and that the slab stands out about 14 cm. The left panel is read from CNAM-II-57 alone and is rougher. Inferred: small leaves between the large ones, the garland on the inner edge, which repeats the outer one because its eyes sit at the same heights, and the foot behind the geraniums.
+- Seen: frame, bar and panels, the right rosette, discs and rings, the garland's large leaves, flowers and dark hollows at their heights, and that the slab stands out about 14 cm. The left panel is read from CNAM-II-57 alone and is rougher. Inferred: small leaves between the large ones, the garland on the inner edge, which repeats the outer one because its hollows sit at the same heights, and the foot behind the geraniums.
 
 ## Girl with a flower basket, French gallery
 

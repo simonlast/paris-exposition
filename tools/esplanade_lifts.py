@@ -21,7 +21,7 @@ from plate_fit import project  # noqa: E402
 from brick_facade import Wall  # noqa: E402
 
 CAMS = {
-    'A46200': (0.6869, 381.8906, 1.6964, 37.7201, -1.0307, -0.3889, 32.0907, 0.1617),
+    'A46200': (2.4101, 377.6166, 1.3306, 39.2618, -3.0794, -0.0899, 36.8598, 0.2313),
     'A46211S': (40.886, 338.1151, 1.7421, 215.4636, 0.3426, 0.2769, 36.0714, 0.2246),
     'A46213S': (0.9039, 409.7844, 1.7558, 38.2798, -0.0059, -0.1174, 35.9519, 0.1241),
     'A47058S': (-25.3043, 337.5419, 1.2644, 3.8412, 1.4163, -0.5053, 45.0088, -0.046),
@@ -105,33 +105,47 @@ def lift(px0, px1, py0, py1, ppm=220, carved=True):
     return white(im, np.percentile(im.reshape(-1, 3), 93, axis=0) if carved else (232, 222, 226), STONE * 1.05)
 
 
+COURSE = 0.0667  # 16 courses between the stone block and the ledge at the corner in A46211S
+
+
+def mix(rng, tone, spread):
+    """One brick: rose, ochre or grey-brown, as they lie side by side in A46211S and A46200."""
+    k = rng.normal(1, spread)
+    warm = rng.normal(0, spread * 0.35)
+    kind = rng.random()
+    lean = (1.012, 0.994, 0.99) if kind < 0.35 else (1.01, 1.004, 0.98) if kind < 0.6 else (0.985, 0.99, 1.0)
+    return tuple(float(np.clip(v * k * (1 + warm * s) * q, 0, 255)) for v, s, q in zip(tone, (1, 0, -1), lean))
+
+
 def bricks(w, h, tone, spread):
+    """Stretchers and headers by turns in every course, with flush joints little lighter than the brick
+    and a thin shade under each course."""
     b = Wall(w, 0, h)
-    b.rect(0, w, 0, h, tuple(min(255, v * 1.2) for v in tone))
+    b.rect(0, w, 0, h, tuple(min(255, v * 1.1) for v in tone))
     rng, y, row = np.random.default_rng(16), 0.0, 0
-    # Eleven courses to 0.8 m on A46211S; headers and stretchers mixed.
     while y < h - 0.01:
-        u = -0.12 * (row % 2) - 0.03 * (row % 3)
+        u, k = -0.167 * (row % 2) - 0.02 * (row % 3), 0
         while u < w:
-            long = 0.225 if rng.random() < 0.8 else 0.11
-            k = rng.normal(1, spread)
-            warm = rng.normal(0, spread * 0.35)
-            c = tuple(float(np.clip(v * k * (1 + warm * s), 0, 255)) for v, s in zip(tone, (1, 0, -1)))
-            cv2.rectangle(b.im, b.at(max(u, 0) + 0.005, min(y + 0.073, h) - 0.005), b.at(min(u + long, w) - 0.005, y + 0.005), c, -1)
-            u += long
-        y, row = y + 0.0727, row + 1
+            long = 0.225 if k % 2 == 0 else 0.11
+            if rng.random() < 0.08:
+                long = 0.335 - long
+            l, r, top = max(u, 0) + rng.uniform(0.002, 0.006), min(u + long, w) - rng.uniform(0.002, 0.006), min(y + COURSE, h)
+            c = mix(rng, tone, spread)
+            cv2.rectangle(b.im, b.at(l, top - 0.004), b.at(r, y + 0.006), c, -1)
+            cv2.rectangle(b.im, b.at(l, y + 0.006), b.at(r, y + 0.002), tuple(v * rng.uniform(0.7, 0.86) for v in c), -1)
+            u, k = u + long, k + 1
+        y, row = y + COURSE, row + 1
     return b.done()[..., ::-1]
 
 
 def soldiers(w, h, tone, spread):
     """Standing bricks under a ledge."""
     b = Wall(w, 0, h)
-    b.rect(0, w, 0, h, tuple(v * 1.1 for v in tone))
+    b.rect(0, w, 0, h, tuple(v * 1.06 for v in tone))
     rng = np.random.default_rng(3)
-    n = round(w / 0.0727)
+    n = round(w / COURSE)
     for i in range(n):
-        k = rng.normal(1, spread)
-        cv2.rectangle(b.im, b.at((i + 0.08) * w / n, h - 0.006), b.at((i + 0.92) * w / n, 0.006), tuple(float(np.clip(v * k, 0, 255)) for v in tone), -1)
+        cv2.rectangle(b.im, b.at((i + 0.06) * w / n, h - 0.006), b.at((i + 0.94) * w / n, 0.006), mix(rng, tone, spread), -1)
     return b.done()[..., ::-1]
 
 
@@ -143,19 +157,38 @@ def nancy(plate, x, u0, u1, y0, y1, ppm):
     return square(plate, [(x, y, MID + u) for u, y in ((u0, y1), (u1, y1), (u1, y0), (u0, y0))], u1 - u0, y1 - y0, ppm)
 
 
+def hammered():
+    """The glass of the tall window at Nancy's corner in A46200: lens-shaped dents that catch the sky, as
+    bright and as dark over the pane as the plate has them. The dents themselves are made up of noise."""
+    w, h, ppm = 1.13, 2.2, 190
+    seen = cv2.cvtColor(np.uint8(np.clip(nancy('A46200', 15.2, -23.08, -21.95, 0.88, 3.06, 100), 0, 255)), cv2.COLOR_BGR2GRAY)
+    # The bars and the bill are not glass.
+    glass = np.ones(seen.shape, np.float32)
+    H, W = seen.shape
+    for a, b in ((0.12, 0.2), (0.76, 0.84)):
+        glass[:, int(a * W) : int(b * W)] = 0
+    for y in (2.39, 1.65):
+        glass[int((3.06 - y - 0.06) * 100) : int((3.06 - y + 0.06) * 100)] = 0
+    glass[int(0.74 * 100) : int(1.42 * 100), int(0.26 * W) : int(0.74 * W)] = 0
+    far = lambda q: cv2.GaussianBlur(np.float32(q), (0, 0), 13)  # noqa: E731
+    broad = cv2.resize(far(seen * glass) / np.maximum(far(glass), 0.02), (round(w * ppm), round(h * ppm)), interpolation=cv2.INTER_CUBIC)
+    rng = np.random.default_rng(46200)
+    n = rng.standard_normal(broad.shape).astype(np.float32)
+    n = cv2.GaussianBlur(n, (0, 0), 1.5, sigmaY=2.1)
+    n = n / n.std()
+    lens = np.clip(n, -0.6, 2.2)
+    im = broad * (0.82 + 0.22 * lens)
+    return np.clip(im[..., None] * np.float32((1.0, 0.985, 0.95)), 14, 225)
+
+
 pieces = {
-    'field': bricks(4, 4, (196, 187, 171), .032),
-    'dark': bricks(1, 3, (116, 101, 87), .08),
-    'soldier': soldiers(4, .3, (172, 162, 146), .045),
+    'hammered': hammered(),
+    'bill': calm(nancy('A46200', 15.2, -22.74, -22.28, 1.7, 2.27, 260), 5, 7),
+    'field': bricks(4, 4, (162, 157, 149), .032),
+    'dark': bricks(1, 3, (124, 109, 90), .07),
+    'soldier': soldiers(4, .3, (152, 146, 136), .035),
 }
 images = {n: im.astype(np.float32) for n, im in pieces.items()}
-images['grille'] = lift(334, 494, 1028, 1226, carved=False)
-# A bush covers the lower left of the window, which repeats the right.
-g = images['grille']
-h, w = g.shape[:2]
-m = round(w * 0.535)
-g[h // 2:, 2 * m - w: m] = g[h // 2:, m:][:, ::-1]
-g[h // 2:, :2 * m - w] = g[h // 2:, 2 * m - w: 2 * m - w + 1]
 images['stems'] = white(calm(nancy('A46213S', FRONT + .15, -11.8, -11.27, 0.86, 3.08, 170), 3), (255, 250, 250))
 
 

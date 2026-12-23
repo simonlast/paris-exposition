@@ -27,9 +27,9 @@ METRES = (9.24, 1.473)
 K = 3  # cells to a pixel of the plate
 W, H = 1445 * K, 231 * K
 CELL = METRES[0] / W
+LEAN = 0.2  # cm of rise to a cell on a plane fully in the light
 # relief.py reads faces and folds best on pieces about 500 pixels wide.
 PIECES = [(263, 800), (640, 1180), (1020, 1560), (1171, 1708)]
-TO = cv2.getPerspectiveTransform(QUAD, np.float32([[0, 0], [W, 0], [W, H], [0, H]]))
 
 
 def blur(q, s):
@@ -37,7 +37,12 @@ def blur(q, s):
 
 
 def there(points):
-    return cv2.perspectiveTransform(np.float32(points)[None], TO)[0].astype(float)
+    """Plate to cells, as the PIECES lie: evenly along the frieze, and from its upper edge to its lower."""
+    x, y = np.float64(points).T
+    a, b, c, d = np.float64(QUAD)
+    run = (x - a[0]) / (b[0] - a[0])
+    top, foot = a[1] + (b[1] - a[1]) * run, d[1] + (c[1] - d[1]) * run
+    return np.stack([run * W, (y - top) / (foot - top) * H], 1)
 
 
 def outline(points, flat):
@@ -102,19 +107,21 @@ def lay(h, m, high, swell, more, above):
         f = high + 5.0 * (arc[:, None] - 1) * np.ones_like(under)
     elif more == 'flat':
         f = high - 0.35 * (1 - np.clip(d / 3, 0, 1)) ** 2
+    elif more == 'face':
+        f = under + np.clip(high - under, 0.25, 0.7)
     else:
-        # A rim as round as the form is thick, over a face that swells like a limb.
+        # Broad planes that turn over a short, firm edge, as a knife leaves plaster.
         wide = max(d.max(), 1)
-        rim = min(8, 0.7 * wide)
-        dome = np.sqrt(np.clip(1 - (1 - d / wide) ** 2, 0, 1)) - 1
-        f = high + 1.15 * swell * dome * (1.5 if more == 'join' else 1) - 1.1 * (1 - np.clip(d / rim, 0, 1)) ** 2
+        rim = min(5, 0.6 * wide)
+        plane = np.clip(d / min(0.55 * wide, 26), 0, 1) - 1
+        f = high + 0.62 * swell * plane * (1.5 if more == 'join' else 1) - 0.45 * (1 - np.clip(d / rim, 0, 1)) ** 2
         f = f - above[box]
-    a = np.clip(d / (4 if more == 'join' else 1.3), 0, 1)
+    a = np.clip(d / {'join': 4, 'face': 2.2}.get(more, 1.3), 0, 1)
     a = a * a * (3 - 2 * a)
     if more == 'join':
         f = np.maximum(f, under) + 0.8 * np.clip(1 - np.abs(f - under) / 3, 0, 1) ** 2 * np.clip(d / 8, 0, 1)
     else:
-        f = np.maximum(f, under + 0.25)
+        f = np.maximum(f, under + 0.25) if more != 'face' else f
     h[box] = under * (1 - a) + f * a
 
 
@@ -134,6 +141,26 @@ def stitched(folder):
     return view / sure[..., None], fine / sure
 
 
+def leaning(tone, rims, figures):
+    """Heights in cm of the planes in folds and faces. The light falls from above, so a bright plane
+    looks up and a dark one down: slopes along y from the tone, joined into one surface."""
+    away = cv2.distanceTransform(rims, cv2.DIST_L2, 5)
+    sure = np.clip((away - 1.5) / 3, 0, 1) * figures
+    # Even planes with sharp borders between them: the grain goes, the ridges stay.
+    even = np.float32(tone)
+    for _ in range(3):
+        even = cv2.bilateralFilter(even, 9, 0.05, 4)
+    mean = blur(even * sure, 22) / np.maximum(blur(sure, 22), 0.05)
+    slope = np.clip((even - mean) / 0.16, -1.3, 1.3) * sure
+    pad = 64
+    big = np.pad(slope, pad)
+    wy, wx = np.meshgrid(2 * np.pi * np.fft.fftfreq(big.shape[0]), 2 * np.pi * np.fft.rfftfreq(big.shape[1]), indexing='ij')
+    # Nothing broader than a sleeve: that is the forms' own height.
+    down = wy**2 + 0.12 * wx**2 + (1 / 34) ** 2
+    rise = np.fft.irfft2(np.fft.rfft2(big) * -1j * wy / down, big.shape)[pad:-pad, pad:-pad]
+    return np.float32(1.5 * np.tanh(rise * LEAN / 1.5) * np.clip(away / 4, 0, 1) * figures)
+
+
 def carve(folder, check=None):
     view, fine = stitched(folder)
     tone = cv2.cvtColor(np.uint8(view), cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
@@ -151,20 +178,20 @@ def carve(folder, check=None):
         masks.append(filled(c))
     top = np.zeros((H * 2, W * 2), np.int32)
     for k, (m, form) in enumerate(zip(masks, forms), 1):
-        if 'join' not in form:
+        if 'join' not in form and 'face' not in form:
             top[m > 0] = k
     h = np.zeros((H, W), np.float32)
     small = cv2.resize(top.astype(np.float32), (W, H), interpolation=cv2.INTER_NEAREST).astype(int)
     for k, (m, (high, swell, _, *more)) in enumerate(zip(masks, forms), 1):
         # A form dips a little where another lies on it.
         over = np.uint8((small <= k) | (small == 0))
-        dip = 0.8 * np.exp(-cv2.distanceTransform(over, cv2.DIST_L2, 5) / 12) if more[:1] not in (['flat'], ['roll']) else h * 0
+        dip = 0.5 * np.exp(-cv2.distanceTransform(over, cv2.DIST_L2, 5) / 12) if more[:1] not in (['flat'], ['roll']) else h * 0
         lay(h, m, high, swell, more[0] if more else '', dip)
 
     # Between two forms that nearly touch the stone is a groove, not a trench down to the ground.
     near = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))
     men = cv2.dilate(np.uint8(small > len(WORKS) + len(MILL)), np.ones((9, 9), np.uint8))
-    h = np.where(men > 0, np.maximum(h, blur(cv2.morphologyEx(h, cv2.MORPH_CLOSE, near), 2) - 1.8), h)
+    h = np.where(men > 0, np.maximum(h, blur(cv2.morphologyEx(h, cv2.MORPH_CLOSE, near), 2) - 1.4), h)
 
     # The plate's own drawing: long lines darker than the stone beside them, away from the outlines.
     disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))
@@ -173,17 +200,16 @@ def carve(folder, check=None):
     _, spot, size, _ = cv2.connectedComponentsWithStats(np.uint8(line > 0.16), connectivity=8)
     line = line * blur(np.float32(size[:, cv2.CC_STAT_AREA][spot] > 110), 0.8)
     rims = np.full((H, W), 255, np.uint8)
-    for c in lines:
+    for c, form in zip(lines, forms):
+        if 'face' in form:
+            continue
         cv2.polylines(rims, [np.int32(np.round(c))], True, 0)
     clear = np.clip((cv2.distanceTransform(rims, cv2.DIST_L2, 5) - 3) / 5, 0, 1)
     figures = blur(np.float32(small > len(WORKS) + len(MILL) + len(FOOT)), 2)
-    h = h - 1.3 * blur(np.tanh(1.6 * line), 0.7) * clear * figures
-    # Muscles, folds and faces: the finer heights of relief.py, held to 2 cm either way.
-    h = h + np.where(fine > 0, 1.0 * np.tanh(0.75 * fine), 2.0 * np.tanh(0.375 * fine)) * clear * (0.25 + 0.75 * figures)
-    # What is brighter than the stone round it leans to the light, which comes from above.
-    drift = blur(soft, 2.5) - blur(soft, 16)
-    shade = np.clip(drift, -0.12, 0.12) * clear * figures
-    h = h + 3.0 * blur(shade, 1)
+    h = h - 1.3 * blur(np.tanh(2.2 * line), 0.6) * clear * figures
+    # Muscles, folds and faces: the finer heights of relief.py, and the planes that the light shows.
+    h = h + np.where(fine > 0, 0.6 * np.tanh(1.2 * fine), 1.5 * np.tanh(0.5 * fine)) * clear * (0.25 + 0.75 * figures)
+    h = h + leaning(soft, rims, figures)
 
     for x, y, r in BOLTS:
         cx, cy = there([(x, y)])[0]
@@ -202,7 +228,7 @@ def carve(folder, check=None):
     h = h * (1 - steep) + blur(h, 1.7) * steep
     # The hand of the plasterer.
     rng = np.random.default_rng(47973)
-    for size_, high in ((1.2, 0.00012), (5, 0.0004), (16, 0.0008)):
+    for size_, high in ((1.1, 0.00022), (3.5, 0.00045), (12, 0.0009)):
         g = blur(rng.standard_normal((H, W)), size_)
         h = h + np.float32(high * g / g.std())
     if check:

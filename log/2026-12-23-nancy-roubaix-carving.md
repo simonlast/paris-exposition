@@ -11,11 +11,21 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 - Letting every leaf grow until it nearly meets its neighbour. Leaves on bare ground look like clip art.
 - Roubaix's small stones as shapes in code (`src/south/tulips.ts`), up to 3,000 triangles each, shared by the four gables.
 - A new comparison: plate LVII, the whole front of Nancy.
+- Roubaix's bricks, counted in A46211S: courses of 6.7 cm instead of 7.3, headers and stretchers by turns instead of one header in five, joints hardly lighter than the brick, and tan, rose and ochre side by side. Beside them the white stones read from the avenue, as in A46200.
+- Laying our outline over the plate at eight times the size. It showed that the outlines of the ironworkers had slipped up to 6 plate pixels (4 cm) against the plate's own folds, because the two were straightened in different ways. That, not the tracing, had made the faces blank and broad and the clothes puffy. Check that every layer of a carving lies on the same grid before tuning any of them.
+- Planes in cloth from the tone: light falls from above, so a bright patch looks up and a dark one down. Joined into one surface they give flat planes and sharp ridges.
+
+- Nancy's side wing from A46200 (`src/south/nancyWing.ts`): the tall window, the cornice of shells and the drops. The camera of that plate had been 50 px off. Solved again on both pavilions it agrees with the beds of the air photograph to 10 cm, and the old dispute of 1.3 m over Nancy's corner is gone.
+- The windows of Roubaix as bent rods (`src/south/roubaixIron.ts`) instead of a photograph on a board. The white reveal of the porch, the notice over the shut door, the tan eaves.
+- Two clipped laurels and ten chairs before Roubaix, from A46200.
+- The orange band round the foot of the pylon in the Cour des Métiers (A47125S): the mud that splashes up a wall was painted on everything between the street and 30 cm below it, at its full strength. It now stops at the street, so the sides of basins stay clean (`facade.ts`, `scans.ts`).
+- The water there mirrors its walls softly and nearly black. The pools of Sèvres mirror the door, the flutes and the hedge of the hall, and the lily trays lie under the water instead of on it.
 
 ## Did not work
 
 - Gaps between two men cut down to the ground: they turned into pebbles. A groove of 2 cm reads as stone.
 - Growing the leaves until no ground was left: they turned into crazy paving. 3 cm is enough.
+- Round drilled holes for the dark spots of the slabs, and leaves cut a finger deep: too bold beside the photograph. Now sloping hollows and cuts of half the depth.
 - Heights straight from the light and shade of A46213S: the grain is as strong as the carving.
 
 ## Inferred
@@ -24,6 +34,5 @@ Simon: "make sure all carved reliefs everywhere are actually 3d". On these two p
 
 ## Open
 
-- The faces of the ironworkers are broader than in the plate.
 - The discs round the drum of Nancy are blank.
 - In A47973: the pictures behind the columns, and the fountain's ribs.
