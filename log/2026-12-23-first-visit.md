@@ -41,3 +41,15 @@ fails is asked for again and named.
   `src/arrive.ts`), in the order they are asked for. The built page had 95 at once. Chrome
   refuses more once too much waits (`ERR_INSUFFICIENT_RESOURCES`), whatever the machine has.
   That was seen on the development server only.
+
+## The page lets go of what only the card reads
+
+At rest the page of the new renderer kept 1,241 MB of plain numbers, and now 920. Shapes in use are 0.2 GB of it, and the lists of the renderer about 0.3.
+
+- **Worked:** pictures of plain numbers that never change (bounced light, sky light, facades,
+  signs, leaves, the recorded flags) are dropped once they are on the card: `onlyOnCard` in
+  `src/renderer/pictures.ts`. Use it for new ones that no code reads again. In the old renderer
+  none of them was asked for a second time, at the gate or on the bridge.
+- **Worked:** the city's shapes and the recordings of the flags are let go of once the scene is
+  built (`leaveCity`, `leaveCloth`). A finish keeps everything that its function names: the
+  paving of the streets named the whole city for its three pictures, and so kept 121 MB.
