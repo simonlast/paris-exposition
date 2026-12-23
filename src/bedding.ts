@@ -1963,7 +1963,7 @@ export function lateBeds(prepare: (mesh: T.Mesh) => Promise<unknown>): Late[] {
   return beds.splice(0).map(({ bed, ball, build }) => {
     let mesh: T.InstancedMesh
     return {
-      ball,
+      balls: [ball],
       reach: 1.12 * bed.until[0],
       async ready() {
         await new Promise((resolve) => setTimeout(resolve))
