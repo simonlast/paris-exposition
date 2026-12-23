@@ -17,7 +17,12 @@ After Simon, 02:55 UTC: the clothes in the shops "look very stiff and fake".
 - `day_dress.mjs`: a first dress on a figure, over the closed bodies of `mannequin.mjs`. It hangs from the shoulders by its own weight and lies still in 45 seconds. Lina Mouton gets it next.
 - `tangles` counts the threads that run through the cloth. Each frame the solver draws caught folds back out. In the day dress this and a better start took it from 350 points to 28, all under the arm at the waist.
 
+- Siégel's reclining figure: `siegel_skirt.mjs` cuts the skirt as a tube round both thighs, smooth over the knees and gathered at the hip, with the satin gore and its petals. `flatten` lays the shape on her out flat, which took away hard creases across the slant.
+- Fourrures MAX: `max_cape.mjs` cuts the white coat and the circular cape, which falls over her raised forearm.
+- Batik français: `batik_dress.mjs` cuts the lattice dress and the long waistcoat over it. The waistcoat falls over the dress as it came to rest.
+
 ## Did not work
+- A skirt cut as one open sheet, held at its edges: it hangs like a hammock, with folds across.
 - Starting a dress wound round the shoulders, with a side seam on the crest of a fold, or with folds under six cells wide: it comes to rest caught in itself.
 - Links solved row by row drag every fold to one side. Links that share no point are now solved as one group.
 - Turning the order round at each step feeds the cloth with speed until it bursts.

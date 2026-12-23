@@ -17,6 +17,7 @@ export const stuffs = {
   cretonne: { weight: 0.22, bend: 2.6e-5, shear: 45, thick: 0.0009, grip: 0.45 },
   velvet: { weight: 0.3, bend: 2.2e-5, shear: 18, thick: 0.002, grip: 0.5 },
   wool: { weight: 0.3, bend: 3.5e-5, shear: 25, thick: 0.002, grip: 0.5 },
+  canvas: { weight: 0.45, bend: 2.5e-4, shear: 220, thick: 0.0012, grip: 0.5 },
 }
 
 // A panel is a sheet of nx by ny threads. cut(u, v) gives the place of a point in
@@ -716,4 +717,48 @@ export function openness({ P, N, faces, flat }, { step = 0.004, sides = 80 } = {
   }
   // A layer that lies wrong side out in a fold is lit on the side that is seen.
   return Float64Array.from({ length: n }, (_, i) => Math.max(...[0, 1].map((s) => (all[s][i] ? sum[s][i] / all[s][i] : 0)))) // prettier-ignore
+}
+
+// The flat pattern of a surface that is drawn in space. `net` holds its points in rows,
+// `run` how long each row is up to a point, `down` the same along the columns. Longer
+// than on the surface, there is cloth to spare. Every thread and slant comes as near its
+// length as a plane allows. Without this, cloth cut by rows and columns alone pulls into
+// hard creases across the slant.
+export function flatten(net, run, down, log) {
+  const [m, k] = [net.length - 1, net[0].length - 1]
+  const middle = Math.round(k / 2)
+  const flat = net.map((row, i) => row.map((_, j) => [run[i][j] - run[i][middle], down[i][j]]))
+  const ties = []
+  for (let i = 0; i <= m; i++)
+    for (let j = 0; j <= k; j++) {
+      const wide = j < k ? run[i][j + 1] - run[i][j] : 0,
+        deep = i < m ? down[i + 1][j] - down[i][j] : 0
+      if (wide) ties.push([flat[i][j], flat[i][j + 1], wide])
+      if (deep) ties.push([flat[i][j], flat[i + 1][j], deep])
+      if (!wide || !deep) continue
+      // The slant between two threads keeps the angle that they have in space.
+      const [u, v] = [net[i][j + 1], net[i + 1][j]].map((q) => q.map((e, c) => e - net[i][j][c]))
+      const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+      const lean = Math.max(-0.9, Math.min(0.9, dot / (Math.hypot(...u) * Math.hypot(...v) || 1)))
+      const slant = (sign) => Math.sqrt(wide ** 2 + deep ** 2 + sign * 2 * wide * deep * lean)
+      ties.push([flat[i][j], flat[i + 1][j + 1], slant(1)])
+      ties.push([flat[i][j + 1], flat[i + 1][j], slant(-1)])
+    }
+  const back = ties.toReversed()
+  for (let r = 0; r < 4000; r++)
+    for (const [a, b, l] of r % 2 ? ties : back) {
+      const [x, y] = [b[0] - a[0], b[1] - a[1]]
+      const now = Math.hypot(x, y) || 1e-9
+      const e = (0.4 * (now - l)) / now
+      a[0] += e * x
+      a[1] += e * y
+      b[0] -= e * x
+      b[1] -= e * y
+    }
+  if (log) {
+    const off = ties.map(([a, b, l]) => Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1]) / l - 1))
+    off.sort((a, b) => a - b)
+    console.log(`flat pattern: half of it within ${(100 * off[off.length >> 1]).toFixed(1)} %, all but a twentieth within ${(100 * off[Math.floor(off.length * 0.95)]).toFixed(1)} %`) // prettier-ignore
+  }
+  return flat
 }
