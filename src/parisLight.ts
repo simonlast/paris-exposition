@@ -344,13 +344,22 @@ function exposure(id: string): {
     // 22 June after rain, soft light from the open sky over the shops.
     case 'A45571X':
       return { sun: paris(173, 9.5), haze: 0.85, strength: 2, sky: 1.05, environment: 0.95 }
-    // 17 July under thin cloud. The jambs of the arch shade softly to the right.
+    // 17 July under thin cloud. The jambs of the arch shade softly to the right. In the
+    // morning the light falls in at the great window, which the walking sun leaves in shade.
     case 'A45702S':
     case 'A45706S':
-      return { sun: paris(198, 9.6), haze: 0.85, strength: 2.4, sky: 1, environment: 0.85 }
-    // September. The shadow of the lamp gives a sun 30 degrees short of south.
+      return {
+        sun: paris(198, 9.6),
+        haze: 0.85,
+        strength: 2.4,
+        sky: 1,
+        environment: 0.85,
+        bounce: id === 'A45706S' ? 3 : 1,
+      }
+    // September. The shadow of the lamp gives a sun 30 degrees short of south,
+    // and it shows the painted panelling behind the great window.
     case 'A48012':
-      return { sun: paris(258, 10.6), haze: 0.5, strength: 3.9, sky: 0.85, environment: 0.7 }
+      return { sun: paris(258, 10.6), haze: 0.5, strength: 3.9, sky: 0.85, environment: 0.7, bounce: 3 }
     // The same day, a little earlier. The shadow of the eaves ends 0.7 m down the
     // creeper, so the sun stood well before the front. The porch lies in shade.
     case 'A48013':
