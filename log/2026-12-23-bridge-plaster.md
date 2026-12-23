@@ -25,3 +25,7 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 ## Open
 
 - The seated figures at the feet of the pylons and the carved trophies. Rol 753 shows one corner very sharply.
+- A pale hairline on the corner plinths, where two rounded blocks meet.
+- The carving on the arch is still heavier than the fine flowers of A47154. Its blurred shadows are gone (`userData.fine`: finer than the street's shadow map, so it casts none).
+- The scan's small nicks can still be seen to repeat on the flutes at arm's length.
+- `CAST` keeps its rain threads. They come from the plinths in A45501S and A46215S.
