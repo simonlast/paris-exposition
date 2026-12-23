@@ -467,7 +467,7 @@ export function flush(scene: T.Scene, ground: T.Material) {
     const tiers = new Tiers(closeCity)
     for (const { shape, matrix, colors } of pools.values()) {
       if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
-        for (const place of matrix) addWater(shape, place)
+        for (const place of matrix) addWater(shape, place, shape.name.includes('pillar'))
       const material =
         shape.name === 'glazed lacquer'
           ? lacquered

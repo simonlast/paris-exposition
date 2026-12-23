@@ -11,6 +11,7 @@
 - Shop glass has shallow hollows, so the horizon and the lamps bend a little. It has dust in the corners, green edges and a paler sky, as in CNAM-XI-17.
 - The street no longer cuts through the figures in Siégel, Lina Mouton, MAX and Batik. Head-on the glass gives back 6 percent, and the open sky lies pale in the upper panes.
 - Windows are not drawn again while you stand still, and large ones every second frame while you walk. Not timed yet.
+- The pillar in the basin of the Cour des Métiers stands on its own mirror image, and its foot is no longer orange: splashed mud was laid at full strength on all stone just below the street (A47125S).
 
 ## Did not work
 
