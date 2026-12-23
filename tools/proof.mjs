@@ -335,6 +335,12 @@ const write = (...text) => {
   }
   writeFileSync(join(out, 'report.md'), lines.join('\n') + '\n')
 }
+// The report as it stands so far, in place of the one before. A run on a Mac hands it
+// out while it goes on.
+const sofar = (...text) => {
+  lines.splice(0, lines.length, ...text)
+  writeFileSync(join(out, 'report.md'), lines.join('\n') + '\n')
+}
 const machine = () =>
   gpu
     ? 'a hosted virtual M1. Any figure for the M5 is an estimate'
@@ -400,12 +406,22 @@ async function visit(server, side, { query, views, paths } = {}) {
         yaw: view.yaw + (i % 2 ? 0.04 : -0.04),
       }))
       row.stills[name] = await page.evaluate((o) => window.proof.time(o), { frames, lead: gpu ? 5 : 1 })
+      say(
+        side.side.padEnd(4),
+        name,
+        median(row.stills[name].all).toFixed(1),
+        'ms, own code',
+        median(row.stills[name].own).toFixed(1),
+      )
     }
-    for (const { name, frames } of paths)
+    for (const { name, frames } of paths) {
       row.flights[name] = await page.evaluate((o) => window.proof.time(o), {
         frames: gpu ? frames : frames.slice(0, 3),
         lead: gpu ? 5 : 1,
       })
+      const { all } = row.flights[name]
+      say(side.side.padEnd(4), name, median(all).toFixed(1), 'ms, longest', Math.max(...all).toFixed(0))
+    }
     row.memory = await page.evaluate(() => window.proof.memory())
     row.footprint = await footprint(browser)
     return row
@@ -487,16 +503,21 @@ async function speed() {
       ...views.map(({ name }) => name + ' ' + median(v.stills[name].all).toFixed(0)),
     )
     save()
+    if (i) tell()
   }
   for (const s of new Set(Object.values(at))) await s.close()
-  report.rows = sums(visits, views, paths)
-  write(
-    `## Speed: ${sides.old.name} against ${sides.new.name}`,
-    '',
-    `${visits.length} visits in turn on ${machine()}. Drawn as ${visits[0].size.join(' × ')} on ${visits[0].card}.`,
-    '',
-    ...table(report.rows),
-  )
+  console.log(lines.join('\n'))
+
+  function tell() {
+    report.rows = sums(visits, views, paths)
+    sofar(
+      `## Speed: ${sides.old.name} against ${sides.new.name}`,
+      '',
+      `${visits.length} visits in turn on ${machine()}. Drawn as ${visits[0].size.join(' × ')} on ${visits[0].card}.`,
+      '',
+      ...table(report.rows),
+    )
+  }
 }
 
 // Where a frame goes: what each kind of work and each pass takes, for both versions.
@@ -769,6 +790,20 @@ async function scale() {
 // quick, and every picture says something about the way it was drawn.
 async function twins() {
   const views = option('at') || option('photos') || bench ? stills : wanted(stills)
+  const shelf = createHttpServer((q, r) => {
+    const name = q.url.slice(1)
+    if (!name) return r.setHeader('content-type', 'text/html').end('<!doctype html>')
+    const own = /^(judge|measure)\.js$/.test(name)
+    if (own) r.setHeader('content-type', 'text/javascript')
+    r.end(readFileSync(own ? join(root, 'tools/proof', name) : join(out, name)))
+  })
+  await new Promise((done) => shelf.listen(0, '127.0.0.1', done))
+  const judge = await launch()
+  const desk = await judge.newPage()
+  await desk.goto(`http://127.0.0.1:${shelf.address().port}/`)
+  await desk.addScriptTag({ type: 'module', url: '/judge.js' })
+  await desk.waitForFunction(() => window.twins)
+  report.twins = []
   for (const side of [sides.old, sides.new]) {
     if (side.side === 'old' && args.includes('--keep')) {
       if (views.every(({ name }) => existsSync(join(out, `old-${name}.png`)))) continue
@@ -784,6 +819,7 @@ async function twins() {
     try {
       const { page, info } = await open(browser, server.resolvedUrls.local[0], side)
       report.size = info.size
+      pictureWidth = info.size[0]
       say(side.side, 'open')
       for (const { name, view } of views) {
         await page.arrive(view)
@@ -792,52 +828,47 @@ async function twins() {
           frames: gpu ? 16 : 3,
         })
         writeFileSync(join(out, `${side.side}-${name}.png`), Buffer.from(picture, 'base64'))
-        say(side.side, name)
+        const found = side.side === 'new' ? await hold(name) : undefined
+        say(
+          side.side,
+          name,
+          ...(found ? [found.off.toFixed(2) + ' % off, worst', found.worst.toFixed(3)] : []),
+        )
       }
     } finally {
       await browser.close()
       await server.close()
     }
   }
-  const browser = await launch()
-  const page = await browser.newPage()
-  const server = createHttpServer((q, r) => {
-    const name = q.url.slice(1)
-    if (!name) return r.setHeader('content-type', 'text/html').end('<!doctype html>')
-    const own = /^(judge|measure)\.js$/.test(name)
-    if (own) r.setHeader('content-type', 'text/javascript')
-    r.end(readFileSync(own ? join(root, 'tools/proof', name) : join(out, name)))
-  })
-  await new Promise((done) => server.listen(0, '127.0.0.1', done))
-  await page.goto(`http://127.0.0.1:${server.address().port}/`)
-  await page.addScriptTag({ type: 'module', url: '/judge.js' })
-  await page.waitForFunction(() => window.twins)
-  pictureWidth = report.size[0]
-  report.twins = []
-  for (const { name } of views) {
-    const { sheet, ...found } = await page.evaluate((o) => window.twins(o), {
+  await judge.close()
+  shelf.close()
+  console.log(lines.join('\n'))
+
+  // Each place as soon as both pictures of it are there.
+  async function hold(name) {
+    const { sheet, ...found } = await desk.evaluate((o) => window.twins(o), {
       old: `/old-${name}.png`,
       now: `/new-${name}.png`,
       density: density(),
     })
-    writeFileSync(join(out, `sheet-${name}.png`), Buffer.from(sheet, 'base64'))
+    writeFileSync(join(out, `sheet-${name}.jpg`), Buffer.from(sheet, 'base64'))
     report.twins.push({ name, ...found })
+    report.twins.sort((a, b) => b.worst - a.worst)
+    save()
+    sofar(
+      `## Alike? ${sides.old.name} and ${sides.new.name}`,
+      '',
+      'Worst first. 0 is the same and 1 is black against white. The sheets show old, new and the difference eight times as strong.',
+      '',
+      '| Place | Worst patch | Whole picture | Pixels off by more than 8 of 255 | New minus old: red, green, blue | Where, in pixels |',
+      '|---|---:|---:|---:|---:|---|',
+      ...report.twins.map(
+        (r) =>
+          `| ${r.name} | ${r.worst.toFixed(3)} | ${r.mean.toFixed(4)} | ${r.off.toFixed(1)} % | ${r.shift.join(', ')} | ${r.places.map((p) => `${p.x},${p.y}`).join('; ')} |`,
+      ),
+    )
+    return found
   }
-  await browser.close()
-  server.close()
-  report.twins.sort((a, b) => b.worst - a.worst)
-  write(
-    `## Alike? ${sides.old.name} and ${sides.new.name}`,
-    '',
-    'Worst first. 0 is the same and 1 is black against white. The sheets show old, new and the difference eight times as strong.',
-    '',
-    '| Place | Worst patch | Whole picture | Pixels off by more than 8 of 255 | New minus old: red, green, blue | Where, in pixels |',
-    '|---|---:|---:|---:|---:|---|',
-    ...report.twins.map(
-      (r) =>
-        `| ${r.name} | ${r.worst.toFixed(3)} | ${r.mean.toFixed(4)} | ${r.off.toFixed(1)} % | ${r.shift.join(', ')} | ${r.places.map((p) => `${p.x},${p.y}`).join('; ')} |`,
-    ),
-  )
 }
 
 async function looks() {

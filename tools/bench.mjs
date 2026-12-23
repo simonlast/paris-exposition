@@ -115,6 +115,20 @@ else {
   }
   const quick = ['garden', 'flower-bed-back', 'crossing', 'cours', 'esplanade'].join()
   const part = option('part')
+  // To climb on: four telling places and the flight that used to freeze, first their speed
+  // and then today's pictures beside the new ones. Not for the history.
+  if (part === 'short') {
+    const some = 'esplanade,garden,cours,map'
+    run(
+      'speed',
+      option('name') ?? 'short',
+      '--gpu',
+      `--only=${some},rise`,
+      `--minutes=${option('minutes') ?? 10}`,
+    )
+    run('twins', (option('name') ?? 'short') + '-looks', '--gpu', `--only=${some}`)
+    process.exit()
+  }
   const out = join(root, '.test/bench', option('name') ?? 'result')
   mkdirSync(out, { recursive: true })
   const looks =

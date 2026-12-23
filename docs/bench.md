@@ -26,6 +26,12 @@ Four more change with every commit: three cameras of photographs and one spot in
 
 Five places, small pictures, no Mac. It says how close the pictures are, how many triangles and draws a frame takes, and how long our own code runs, but nothing about the time on a graphics card. The first run for a scene also draws full detail, which is most of the wait. It stays in `.test/proof/bench-<scene>` until something other than `src/renderer` changes. Its numbers cannot be compared with those of a Mac run.
 
+## The short one, to climb on
+
+`--part=short` on a Mac: esplanade, garden, Cours-la-Reine and the map, and the flight that rises to it. First the speed of both, ten minutes, then today's pictures beside the new ones. The full benchmark still decides what ships.
+
+Every run on a Mac hands out what it has after about 6, 9, 12, 16 and 21 minutes, and then less often, as artifacts `so-far-1` and on. The log in them has a line for each place as soon as it is timed.
+
 ## More detail than today
 
 `node tools/proof.mjs scale` ([proof.md](proof.md)) gives everything near a place 4, 9 or 25 times the triangles. Leaves, petals and blades become more and smaller ones, because cut-up leaves would merge again and flatter the renderer.
