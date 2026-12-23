@@ -606,5 +606,17 @@
         "first": "waxy bronzes and beige on beige"
       }
     }
+  },
+  "release-34": {
+    "photo": {
+      "A46160": {
+        "light": 1.5,
+        "exposure": 1.5,
+        "surfaces": 2.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "the dancers' long skirts and dark outlines"
+      }
+    }
   }
 }
