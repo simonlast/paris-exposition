@@ -477,7 +477,11 @@ export function contactPass() {
     uniforms.eye.value.copy(camera.position)
     // From the air the subject is crowns and shaded roofs, no longer pale stone and
     // sky, and a photographer would open up for them.
-    const above = walk ? 0.9 * T.MathUtils.smoothstep(camera.position.y, 20, 120) : 0
+    // Higher still the haze lightens the picture by itself.
+    const { y } = camera.position
+    const above = walk
+      ? 0.9 * T.MathUtils.smoothstep(y, 20, 120) - 0.8 * T.MathUtils.smoothstep(y, 130, 330)
+      : 0
     uniforms.gain.value = 2 ** (ev + above)
     uniforms.strength.value = strength
     const gl = renderer.getContext() as WebGL2RenderingContext
