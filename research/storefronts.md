@@ -137,9 +137,9 @@ Two photographs, both link only: [Maciet 309-20-39](https://dr.madparis.fr/IMG/j
 
 ## Impressions Paul Dumas
 
-One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide. `src/dumasPlan.ts` holds its camera, `tools/storefront/dumas.mjs` the display and `tools/storefront/dumas_prints.py` the two prints.
+One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide. `src/dumasPlan.ts` holds its camera, `tools/storefront/dumas.mjs` the display, `tools/storefront/dumas_prints.py` the two prints and `tools/storefront/dumas_trace.py` the outlines of the flowered one.
 
-- Documented: the front, the letters, the zigzags, the notice in the leading (LES ARTICLES EXPOSES SONT LA PROPRIETE DE G. VERNET), two skirts and a gown in each window, both prints and their repeats, the folding card with figures about a parasol, the signature of René Herbst, the fringed awning.
+- Documented: the front, the letters, the zigzags, the notice in the leading (LES ARTICLES EXPOSES SONT LA PROPRIETE DE G. VERNET), two skirts and a gown in each window, both prints and their repeats, the drawing of the flowered print (six parts in seven of it, the rest is hidden in every repeat), the leaded door with its lever, the folding card with figures about a parasol, the signature of René Herbst, the fringed awning.
 - Partly: the dark gown at the right, the speckled cloth, the dark skirt and the table inside.
 - Inferred: all colours, everything seen from behind.
 
@@ -147,7 +147,7 @@ One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide
 
 Two photographs by day, taken from nearly the same spot and both link only: Maciet 309-20-39 (MAD-Siegel) and plate 32 of the Herbst album. The display had changed between them. We show the Maciet one. `src/siegelPlan.ts` holds the plan and the lens.
 
-- Documented: eleven folds a side, painted by turns pale and dark; both wall cases, their shelves and what stands on them; dark cloth in widths with pale edges; the couch with its rolled back; the pose of the mannequin, her flat hair, the low back closed by a dark satin band with four hooks, the gathered skirt, the satin panel with a petal hem, the strapped shoes.
+- Documented: nine boards a side, set in folds and painted white, grey and dark, cut round the wall cases; the grey moulded jambs in front of them; the white board under the glass; both wall cases, their shelves and what stands on them; dark cloth in widths with pale edges; the couch with its rolled back; the pose of the mannequin, her flat hair, the low back closed by a dark satin band with four hooks, the gathered skirt, the satin panel with a petal hem, the strapped shoes.
 - Partly documented: the little relief in the left case. Its light and dark patches are traced, but its subject cannot be made out.
 - Inferred: every colour, the side of the figure turned away, the kind of objects in the dark boxes, the writing on the cards.
 
@@ -257,7 +257,7 @@ Autochrome [A45530](../public/photos/full/A45530.jpg) for everything. EALP 0 221
 | ------------------------------------------------------------------------- | ----------- | ------------------------------------------------------ |
 | Festoons, rod, hooks, disc, roll, scallops, tassels, bunched fringe, door | Documented  | A45530, places and sizes                               |
 | Two kinds of tassel, marble base                                          | Documented  | Both photographs                                       |
-| Twist of the gilt cords, wound knots                                      | Inferred    | Broken light along the cords in A45530                 |
+| Smooth fluted folds of the festoons, hollow round tips                    | Documented  | A45530 with its grain averaged out                     |
 | Inside of the shop                                                        | Not visible | Left dark and empty, apart from the card in the window |
 
 Run `npm run daylight` after any change to these shapes.

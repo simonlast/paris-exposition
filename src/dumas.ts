@@ -10,8 +10,8 @@ export const dumasZ = 25.8
 const dark = 0x302927
 const both = [-1, 1]
 
-// The head and the soffit are of one sheet, beaten into close flat scales about
-// 20 mm across that meet in fine dark lines. One repeat is 20 cm wide.
+// The head and the soffit are of one sheet, beaten into close round bosses about
+// 20 mm across. Each has a lit and a shaded side, and no line runs between them. One repeat is 20 cm wide.
 const repeat = 0.2
 function pebbled() {
   const n = 256,
@@ -43,16 +43,29 @@ function pebbled() {
           second = first
           first = d
           // Each blow leaves its own small tilt.
-          h = 0.012 * (a * dx + b * dy) - 0.0011 * d * d
+          h = 0.012 * (a * dx + b * dy) - 0.0016 * d * d
           t = c
         } else if (d < second) second = d
       }
       const rim = Math.min(1, (second - first) / 5.5)
       const k = 4 * (y * n + x)
-      height.fill(255 * Math.max(0, Math.min(1, 0.28 + 0.5 * rim ** 0.6 + h)), k, k + 3)
-      // Dust and tarnish stay in the lines between.
-      tone.fill(158 + 72 * rim ** 0.7 + 20 * t, k, k + 3)
+      height.fill(
+        255 * Math.max(0, Math.min(1, 0.2 + 0.55 * Math.sin((rim * Math.PI) / 2) + h * 1.3)),
+        k,
+        k + 3,
+      )
+      tone.fill(18 * t, k, k + 3)
       height[k + 3] = tone[k + 3] = 255
+    }
+  // Under the awning the bosses are lit from the open sky in front and above, so
+  // their upper sides are pale and the hollows below them hold the dust.
+  const at = (x: number, y: number) => height[4 * (((y + n) % n) * n + ((x + n) % n))]
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const k = 4 * (y * n + x)
+      const rise = at(x - 2, y) + at(x, y + 2) * 1.6 - at(x + 2, y) - at(x, y - 2) * 1.6
+      const lit = 150 + tone[k] + 0.18 * (at(x, y) - 170) - 0.62 * rise
+      tone.fill(Math.max(40, Math.min(255, lit)), k, k + 3)
     }
   const [bumpMap, map] = [height, tone].map((data) => {
     const t = new T.DataTexture(data, n, n)
@@ -65,7 +78,7 @@ function pebbled() {
     return t
   })
   map.colorSpace = T.SRGBColorSpace
-  return new T.MeshStandardMaterial({ map, bumpMap, bumpScale: 0.9, roughness: 0.62, metalness: 0.08 })
+  return new T.MeshStandardMaterial({ map, bumpMap, bumpScale: 1.6, roughness: 0.5, metalness: 0.25 })
 }
 function sheet(w: number, h: number) {
   const g = new T.PlaneGeometry(w, h)
@@ -76,7 +89,8 @@ function sheet(w: number, h: number) {
 
 export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.BufferGeometry) {
   const { stone, bronze } = m
-  const wire = new Mold()
+  const wire = new Mold(),
+    bars = new Mold()
   const box = (
     x: number,
     y: number,
@@ -141,8 +155,8 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
   // lower course. The rolled shade overlaps the highest row.
   box(0, 3.079, -0.103, 3.245, 0.966, 0.122, 0x796d5f, m.valance)
   const pebbles = pebbled()
-  put(sheet(3.245, 0.966), pebbles, 0x6b6458, 0, 3.079, -0.041, 1, 1, 1)
-  put(sheet(3.24, 1.16), pebbles, 0x7b7365, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
+  put(sheet(3.245, 0.966), pebbles, 0x8a8170, 0, 3.079, -0.041, 1, 1, 1)
+  put(sheet(3.24, 1.16), pebbles, 0x857c6d, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
   for (const y of [2.603, 2.885, 3.211, 3.495]) box(0, y, -0.038, 3.218, 0.019, 0.038)
   for (const y of [2.61, 3.223]) {
     for (let row = -1; row <= 1; row++) {
@@ -156,7 +170,7 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
             y + 0.259 * (v + row * 0.5),
             -0.037,
           )
-        wire.cord([pt(low), pt(hi)], 0.009, 5)
+        bars.cord([pt(low), pt(hi)], 0.0065, 6)
       }
     }
   }
@@ -184,7 +198,7 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
     box(1.567 * s, 3.51, 0.028, 0.042, 0.109, 0.084)
     box(1.602 * s, 2.302, 0.021, 0.015, 0.613, 0.017, 0x8d8475)
     for (const h of [2.022, 2.099, 2.514]) box(1.6 * s, h, 0.017, 0.036, 0.02, 0.038, 0x8d8475)
-    box(1.596 * s, 1.47, -0.052, 0.041, 2.46, 0.12)
+    box(1.596 * s, 1.415, -0.052, 0.041, 2.35, 0.12)
     box(0.398 * s, 1.466, -0.627, 0.072, 2.465, 0.079)
     box(0.22 * s, 1.414, -0.61, 0.009, 1.98, 0.013)
     box(s * 0.995, 0.323, -1.204, 1.202, 0.196, 1.154, 0x443636, stone)
@@ -200,7 +214,7 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
     shape.setIndex(s > 0 ? [0, 2, 1] : [0, 1, 2])
     shape.computeVertexNormals()
     put(shape, stone, 0x443636, 0, 0, 0, 1, 1, 1)
-    for (const h of [0.598, 0.673, 2.21, 2.275]) {
+    for (const h of [0.511, 0.573, 2.276, 2.341]) {
       wire.line(
         [
           [0, h, -0.609],
@@ -227,7 +241,12 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
   for (const y of rails) {
     box(0, y, -0.607, y === 1.229 || y === 1.656 ? 0.75 : 0.446, 0.006, 0.012)
   }
+  // Two more rails cross the whole leaf, and a small lever stands at its left edge.
+  for (const y of [0.713, 2.181]) box(0, y, -0.607, 0.75, 0.007, 0.012)
+  box(-0.351, 1.272, -0.578, 0.018, 0.05, 0.01)
+  box(-0.305, 1.277, -0.557, 0.1, 0.012, 0.012)
   put(wire.geometry(), bronze, 0x241d1a, 0, 0, 0, 1, 1, 1)
+  put(bars.geometry(), bronze, 0x39322c, 0, 0, 0, 1, 1, 1)
   // The river door repeats the leading and the notice.
   const rear = new Mold()
   grille(rear)
@@ -263,6 +282,7 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
     )
   }
   put(rear.geometry(), bronze, 0x241d1a, -0.069, 0, -4.852, 1, 1, 1)
+  box(-0.069, 2.08, -5.459, 0.75, 0.007, 0.012)
   for (const y of rails) {
     const w = y === 1.229 || y === 1.656 ? 0.75 : 0.446
     box(-0.069, y, -5.459, w, 0.006, 0.012)
