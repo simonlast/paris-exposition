@@ -1,0 +1,267 @@
+"""The outer panels, read from the marble of 1913 that the fair's plaster enlarges.
+
+python tools/bernard/marble.py left|right <photograph of that panel>, in the folder nantes.py wrote to. The photograph
+(00-025901 left, 00-025906 right, `bernard-danse-marble` in research/sources) may be measured but not published: only the shape is
+taken from it, none of its tone. The marble hangs on a curve, so it is first laid on the places the plaster
+groups have in A46160. Writes <name>-panel.npz and <name>-tone.png for tools/sculpture/panel.py,
+--faces 40000 --far 3000 --map 2048 --depth 1.5 (left) or 1.25 (right) --back 0.005."""
+
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+from scipy.interpolate import RBFInterpolator
+
+sys.path.append(str(Path(__file__).resolve().parent.parent / 'sculpture'))
+import outer
+from finish import finish
+from relief import fine, integrate, slopes
+
+S = 1.62
+W, H = round(1280 * S), round(588 * S)
+
+
+class left:
+    # The same points in the photograph and on the panel, 280 panel units to the metre.
+    same = [(150, 290, 220, 327), (192, 262, 307, 267), (234, 325, 400, 387), (240, 295, 417, 331), (244, 215, 433, 190)]
+    same += [(158, 168, 257, 103), (110, 238, 150, 220), (66, 315, 65, 373), (205, 310, 347, 383), (185, 410, 303, 543)]
+    same += [(207, 405, 353, 540), (360, 237, 735, 222), (400, 155, 817, 80), (450, 232, 919, 233), (565, 217, 1150, 197)]
+    same += [(530, 411, 1087, 550), (550, 328, 1140, 393), (370, 402, 780, 543), (465, 405, 947, 547), (595, 150, 1203, 53)]
+    same += [(325, 137, 657, 33), (60, 117, 60, 4), (300, 121, 600, 4), (650, 112, 1312, 4), (62, 432, 62, 588)]
+    same += [(330, 424, 655, 570), (640, 434, 1290, 588), (640, 280, 1290, 300)]
+    box = 96, 448, 30, 680
+    parts = (20, 600), (340, 920), (640, 1280)
+    # The marble's upper edge and the edge of its ledge, made straight: panel x, y of the edge.
+    top = [(0, 10), (60, 10), (300, 9), (620, 6), (900, 4), (1280, 3)]
+    ledge = [(0, 560), (60, 559), (200, 557), (420, 548), (620, 545), (800, 550), (1000, 553), (1280, 554)]
+    # Its ends, and the hooks that hold it.
+    ends = 52, 1262
+    hooks = [(155, 205)]
+    chips = []
+    calm = [[(1185, 0), (1300, 0), (1300, 230), (1215, 230)], [(300, 0), (640, 0), (600, 22), (300, 16)]]
+    ground = 480, 600, 50, 140
+
+
+class right:
+    same = [(196, 231, 38, 203), (254, 181, 142, 103), (293, 227, 232, 188), (308, 227, 266, 190), (345, 176, 345, 84)]
+    same += [(311, 328, 277, 385), (260, 393, 168, 512), (357, 260, 362, 248), (481, 186, 586, 98), (513, 243, 634, 240)]
+    same += [(498, 260, 627, 270), (455, 328, 550, 380), (410, 410, 461, 545), (466, 409, 570, 547), (490, 393, 626, 493)]
+    same += [(553, 244, 746, 211), (643, 302, 922, 310), (598, 269, 819, 232), (643, 240, 918, 198), (645, 187, 918, 96)]
+    same += [(668, 184, 976, 99), (652, 357, 1021, 419), (724, 361, 1114, 415), (558, 327, 746, 374), (598, 330, 832, 371)]
+    same += [(721, 255, 1082, 211), (170, 124, -10, 4), (300, 128, 243, 4), (450, 131, 540, 4), (600, 130, 838, 4)]
+    same += [(735, 128, 1135, 4), (170, 421, -10, 552), (300, 411, 243, 552), (450, 412, 540, 552), (600, 418, 838, 552)]
+    same += [(700, 424, 1060, 552)]
+    box = 104, 456, 150, 750
+    parts = (0, 580), (300, 880), (600, 1180)
+    top = [(0, 4), (1280, 4)]
+    ledge = [(0, 547), (400, 549), (560, 547), (620, 541), (680, 537), (760, 540), (900, 544), (1100, 548), (1280, 548)]
+    ends = -60, 1114
+    hooks = [(146, 182), (976, 1014)]
+    chips = [(346, 250, 15), (596, 129, 5)]
+    calm = [[(-20, 0), (320, 0), (312, 24), (110, 26), (40, 14), (-20, 14)], [(180, 18), (310, 18), (300, 66), (215, 48)]]
+    calm += [[(385, 0), (660, 0), (655, 100), (625, 40), (560, 30), (548, 120), (430, 125), (400, 60)]]
+    calm += [[(660, 0), (1130, 0), (1130, 230), (1070, 160), (1015, 110), (1015, 22), (880, 26), (850, 90), (815, 90), (800, 14)]]
+    ground = 370, 530, 14, 84
+
+
+# Heads the flat museum light leaves without roundness, traced on the photograph, lowest first. Each swells by the
+# given millimetres within the given distance of its outline.
+HEADS = {
+    'right': [],
+    'left': [
+        (9, 14, [(180, 221), (186, 205), (205, 185), (222, 174), (245, 169), (258, 171), (274, 181), (279, 190), (262, 200)]),
+        (9, 16, [(198, 210), (230, 200), (262, 197), (264, 212), (259, 232), (250, 236), (240, 244), (228, 240), (219, 237)]),
+        (13, 17, [(376, 398), (380, 382), (392, 370), (408, 364), (420, 370), (424, 388), (420, 402), (408, 411), (388, 413)]),
+        (6, 16, [(803, 66), (822, 62), (844, 66), (848, 85), (846, 108), (838, 119), (818, 110), (806, 95)]),
+        (6, 16, [(893, 70), (910, 66), (921, 70), (921, 90), (917, 108), (903, 119), (886, 112), (880, 95)]),
+        (5, 16, [(958, 88), (972, 75), (990, 78), (1002, 95), (995, 112), (976, 121), (962, 108)]),
+        (6, 16, [(1042, 82), (1060, 60), (1078, 50), (1090, 60), (1094, 82), (1084, 96), (1076, 110), (1058, 112), (1044, 102)]),
+        (7, 18, [(1095, 85), (1105, 65), (1125, 58), (1140, 75), (1136, 100), (1118, 114), (1100, 105)]),
+    ],
+}
+
+
+def heads(name):
+    z = np.zeros((H, W), 'f4')
+    for high, wide, p in HEADS[name]:
+        m = np.zeros((H, W), 'u1')
+        cv2.fillPoly(m, [np.int32(np.float32(p) * S)], 1)
+        r = np.clip(cv2.distanceTransform(m, cv2.DIST_L2, 5) / (wide * S), 0, 1)
+        z += high / 1000 * np.sqrt(1 - (1 - r) ** 2)
+    return cv2.GaussianBlur(z, (0, 0), 2)
+
+
+def enlarged(k, photo):
+    import torch
+    from transformers import Swin2SRForImageSuperResolution, Swin2SRImageProcessor
+
+    name = 'caidas/swin2SR-realworld-sr-x4-64-bsrgan-psnr'
+    net, prep = Swin2SRForImageSuperResolution.from_pretrained(name).eval(), Swin2SRImageProcessor.from_pretrained(name)
+    y0, y1, x0, x1 = k.box
+    a = cv2.imread(photo)[y0:y1, x0:x1]
+    out, share = np.zeros((a.shape[0] * 4, a.shape[1] * 4, 3), 'f4'), np.zeros((1, a.shape[1] * 4, 1), 'f4')
+    for x in range(0, a.shape[1], 130):
+        l, r = max(0, x - 16), min(a.shape[1], x + 146)
+        c = a[:, l:r]
+        with torch.no_grad():
+            y = net(**prep(c[..., ::-1].copy(), return_tensors='pt')).reconstruction[0]
+        y = (y.clamp(0, 1).permute(1, 2, 0).numpy() * 255)[..., ::-1][: c.shape[0] * 4, : c.shape[1] * 4]
+        i = np.arange(y.shape[1])
+        w = np.minimum(i, i[::-1]).clip(1, 60)[None, :, None].astype('f4')
+        out[:, l * 4 : r * 4] += y * w
+        share[:, l * 4 : r * 4] += w
+    return out / share
+
+
+def flat(k, photo):
+    f = RBFInterpolator(
+        np.float64([p[2:] for p in k.same]), np.float64([p[:2] for p in k.same]), kernel='thin_plate_spline', smoothing=1500
+    )
+    X, Y = np.meshgrid(np.arange(0, W + 40, 20) / S, np.arange(0, H + 40, 20) / S)
+    g = f(np.c_[X.ravel(), Y.ravel()]).reshape(*X.shape, 2).astype('f4')
+    y, x = np.mgrid[0:H, 0:W].astype('f4')
+    mx, my = (cv2.remap(g[..., i], x / 20, y / 20, cv2.INTER_LINEAR) for i in (0, 1))
+    return cv2.remap(
+        enlarged(k, photo), (mx - k.box[2]) * 4 + 1.5, (my - k.box[0]) * 4 + 1.5, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE
+    )
+
+
+def facing(k, im):
+    """Read in three overlapping parts, each about as large as the model likes."""
+    import torch
+    from diffusers import MarigoldNormalsPipeline
+    from PIL import Image
+
+    pipe = MarigoldNormalsPipeline.from_pretrained(
+        'prs-eth/marigold-normals-v1-1', use_safetensors=True, torch_dtype=torch.float32
+    )
+    parts = []
+    for x0, x1 in k.parts:
+        c = im[: int(588 * S), int(x0 * S) : int(x1 * S), ::-1].copy()
+        rng = torch.Generator().manual_seed(3)
+        parts.append(pipe(Image.fromarray(c), num_inference_steps=4, processing_resolution=768, generator=rng).prediction[0])
+    return parts
+
+
+def joined(k, parts):
+    n, share = np.zeros((H, W, 3), 'f4'), np.zeros((1, W, 1), 'f4')
+    for part, x0, first, last in zip(parts, (p[0] for p in k.parts), (1, 0, 0), (0, 0, 1)):
+        a, h, w = int(x0 * S), part.shape[0], part.shape[1]
+        i = np.arange(w)
+        near = np.minimum(i + 1000 * first, i[::-1] + 1000 * last).clip(1, 250)[None, :, None].astype('f4') ** 2
+        n[:h, a : a + w] += part * near
+        n[h:, a : a + w] += part[-1:] * near
+        share[:, a : a + w] += near
+    n[..., 2] += share[..., 0] == 0
+    n /= np.maximum(share, 1)
+    return n / np.linalg.norm(n, axis=2, keepdims=True)
+
+
+def level(k, a):
+    """Upper edge and ledge straight; what lies between 45 and 470 stays where it is."""
+    y, x = np.mgrid[0:H, 0:W].astype('f4') / S
+    top, ledge = (np.interp(x[0], *zip(*p)).astype('f4')[None] for p in (k.top, k.ledge))
+    y = np.where(y < 45, top + y * (45 - top) / 45, y)
+    y = np.where(y > 470, 470 + (y - 470) * (ledge - 470) / 82.5, y)
+    return cv2.remap(a, x * S, y * S, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+
+def plaster(name):
+    """Slopes of the Nantes plaster, for the figures that are faint in the marble. The fair's stand out further, as A46160
+    shows, so they swell by what the plaster has, under the marble's own lines."""
+    lay, aff, poly = outer.lay, outer.aff, outer.poly
+    if name == 'left':
+        a, b = lay('s3', 6, 110, aff(5.25, 75, 345, 5.18, 57, 53, 6)), lay('s4', 270, 408, aff(5.39, 287, 655, 5.1, 57, 62, 270))
+        couple = [
+            (700, 125),
+            (1000, 125),
+            (985, 200),
+            (930, 330),
+            (900, 420),
+            (880, 552),
+            (640, 552),
+            (640, 470),
+            (715, 330),
+            (780, 275),
+            (755, 235),
+            (700, 215),
+        ]
+        parts = (a, poly(outer.GROUP, 8), 0.45, 3), (b, poly(couple, 14), 0.5, 3)
+    else:
+        a, b = (
+            lay('s1', 598, 702, aff(5.13, 645, 165, 5.24, 83, 185, 598)),
+            lay('s2', 838, 992, aff(5.15, 908, 715, 5.24, 83, 185, 838)),
+        )
+        dancers = [(-60, -60), (420, -60), (420, 620), (-60, 620)]
+        nude = [(450, -60), (665, -60), (665, 200), (640, 330), (690, 620), (450, 620)]
+        group = [(665, -60), (1108, -60), (1108, 552), (690, 552), (640, 330), (665, 200)]
+        parts = (a, poly(dancers, 14), 0.15, 3), (b, poly(nude, 10), 0.3, 3), (b, poly(group, 10), 0.8, 1.2)
+    for (n, _), where, share, soft in parts:
+        pair = slopes(n / np.linalg.norm(n, axis=2, keepdims=True), np.ones((H, W), 'f4'), 0.1 * W)
+        yield [cv2.GaussianBlur(np.clip(a, -2, 2).astype('f4'), (0, 0), soft) * where * share for a in pair]
+
+
+def carve(name, im, parts):
+    k = globals()[name]
+    n, im = level(k, joined(k, parts)), level(k, im)
+    # Chips in the marble that the plaster does not have.
+    for x, y, r in k.chips:
+        m = np.zeros((H, W), 'f4')
+        cv2.circle(m, (int(x * S), int(y * S)), int(r * S), 1, -1)
+        m = cv2.GaussianBlur(m, (0, 0), 5)[..., None]
+        n = n * (1 - m) + cv2.GaussianBlur(n, (0, 0), 14) * m
+    # Chisel marks along the top, which read as damage from the ground.
+    for p in k.calm:
+        n[..., :2] *= 1 - 0.65 * outer.poly(p, 12)[..., None]
+    if name == 'right':
+        # The three standing heads: the marble's reading breaks up here, so the plaster leads.
+        n[..., :2] *= 1 - 0.7 * outer.poly([(664, 16), (808, 16), (808, 98), (664, 98)], 6)[..., None]
+    n[..., :2] *= 1.45
+    grey = im.mean(2)
+    # The hooks that hold the marble and the wall beyond it are not carving.
+    X, Y = np.meshgrid(np.arange(W) / S, np.arange(H) / S)
+    ends = (X < k.ends[0]) | (X > k.ends[1] - 6) | (Y < 5)
+    away = np.maximum(cv2.GaussianBlur((Y < 14).astype('f4'), (0, 0), 5), np.clip((k.ends[0] + 12 - X) / 26, 0, 1))
+    for a, b in k.hooks:
+        away = np.maximum(away, cv2.GaussianBlur(((Y < 20) & (X > a) & (X < b)).astype('f4'), (0, 0), 3))
+    away = np.maximum(away, np.clip((X - k.ends[1] + 12) / 14, 0, 1))[..., None].astype('f4')
+    n = n * (1 - away) + np.float32([0, 0, 1]) * away
+    gx, gy = slopes(n, np.ones((H, W), 'f4'), 0.1 * W)
+    a, b = fine(cv2.cvtColor(grey.clip(0, 255).astype('u1'), cv2.COLOR_GRAY2BGR), (-0.6, 0.75), 0.5, 9)
+    gx += a * (1 - away[..., 0])
+    gy += b * (1 - away[..., 0])
+    for a, b in plaster(name):
+        gx += a
+        gy += b
+    cell = 4.57 / W
+    down, right = np.gradient(heads(name) / cell)
+    gx += right
+    gy += down
+    h = integrate(gx, gy) * cell
+    n = np.dstack([-gx, gy, np.ones_like(gx)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    x0, x1, y0, y1 = k.ground
+    sky = (Y > y0) & (Y < y1) & (X > x0) & (X < x1)
+    # Bare ends lie level with the ground beside them, so that no edge shows where the marble stops.
+    beside = [np.median(h[(Y > 15) & (Y < 330) & (abs(X - x) < 8)]) for x in (max(k.ends[0], 0) + 20, k.ends[1] - 12)]
+    beside = np.interp(X[:1], (max(k.ends[0], 0), k.ends[1]), beside).astype('f4')
+    plain = np.full((H, W, 3), 180, 'u1')
+    finish(h, n, plain, ends, (int(y0 * S), int(y1 * S), int(x0 * S), int(x1 * S)), beside, W, H, name, 4.57, rough=0.0006)
+    z = np.load(name + '-panel.npz')['h']
+    look = (n @ np.float32([-0.5, 0.5, 0.7]) * 200).clip(0, 255)
+    deep = (z - z.min()) / np.ptp(z) * 255
+    cv2.imwrite(name + '-look.png', np.vstack([look, deep]).astype('u1'))
+    print('heights, m:', np.percentile(z, [0, 2, 25, 50, 75, 98, 100]).round(4), 'ground', np.median(h[sky]).round(4))
+
+
+if __name__ == '__main__':
+    name, photo = sys.argv[1:]
+    kept = Path(name + '-marble.npz')
+    if not kept.exists():
+        k = globals()[name]
+        im = flat(k, photo)
+        a, b, c = facing(k, im.clip(0, 255).astype('u1'))
+        np.savez(kept, im=im, a=a, b=b, c=c)
+    k = np.load(kept)
+    carve(name, k['im'], [k[p].astype('f4') for p in 'abc'])

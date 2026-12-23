@@ -1034,10 +1034,16 @@ function sideDoor() {
         slab(x, y + 1, 0.06, w, 0.05, 0.05, pale),
       )
     } else {
-      // Carved leaves in four rows.
+      // Plain panelled leaves. No plate shows these doors, so nothing is carved on them.
       for (let r = 0; r < 4; r++)
-        for (const i of both)
-          parts.push(slab(i * 0.39, 0.32 + r * 0.72, 0.06, 0.6, 0.56, 0.05, r % 2 ? 0x8a5e3b : 0x7a5134))
+        for (const i of both) {
+          const y = 0.32 + r * 0.72
+          parts.push(
+            slab(i * 0.39, y, 0.05, 0.6, 0.56, 0.03, 0x6b4730),
+            slab(i * 0.39, y + 0.05, 0.065, 0.5, 0.46, 0.03, 0x7f5637),
+            slab(i * 0.39, y + 0.08, 0.075, 0.44, 0.4, 0.03, 0x85593a),
+          )
+        }
       parts.push(slab(0, 0.1, 0.1, 0.05, 3.1, 0.05, 0x4d3422))
     }
   }

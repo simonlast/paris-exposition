@@ -402,7 +402,7 @@ export async function streetMaterials(
   limestone.onBeforeCompile = limewash(0)
   // Two plates disagree: beside the dry road the sunlit wall is brown in A45530
   // (0.66 of its light) and nearly grey in A47154 (0.73). This lies between them.
-  stucco.color.setRGB(0.475, 0.455, 0.42)
+  stucco.color.setRGB(0.475, 0.454, 0.432)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
@@ -671,12 +671,8 @@ export async function streetMaterials(
     emissiveIntensity: 0.08,
   })
   const ceramic = new T.MeshStandardMaterial({ roughness: 0.19, metalness: 0.18, envMapIntensity: 1.6 })
-  const opal = new T.MeshStandardMaterial({
-    color: 0xfff9e5,
-    emissive: 0xffd897,
-    emissiveIntensity: 0.19,
-    roughness: 0.48,
-  })
+  // White enamel. The signs are not lit by day, so it gives no light of its own.
+  const opal = new T.MeshStandardMaterial({ color: 0xfff9e5, roughness: 0.48 })
   const herbstVeil = new T.MeshStandardMaterial({
     transparent: true,
     // Daylight fills the cloth, so little shows through it.

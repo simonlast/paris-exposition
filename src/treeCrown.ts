@@ -208,8 +208,8 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     // Daylight shows between them: joined, they would make a maple leaf (A48013).
     // No two hang alike, and none is quite as long as the next.
     const [many, wide, open] = {
-      star: [7, 1.04, 1.05],
-      fan: [7, 1.14, 1.05],
+      star: [7, 1, 1.14],
+      fan: [7, 1.1, 1.14],
       hand: [5, 1.35, 1.2],
       chip: [3, 1.6, 1.3],
     }[kind]
@@ -226,8 +226,8 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       const own = 0.5 + 0.5 * Math.sin(5.1 * a + 1)
       const at = (t: number, w: number) => {
         // The rib leaves the stalk almost level and bends down to its tip.
-        const from = 0.15 + 0.45 * own,
-          turned = 1 + 0.35 * own
+        const from = 0.15 + 0.4 * own,
+          turned = 0.7 + 0.35 * own
         const pitch = from + turned * t
         const out = length * ((Math.sin(pitch) - Math.sin(from)) / turned),
           down = length * ((Math.cos(from) - Math.cos(pitch)) / turned)
@@ -244,7 +244,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
           fold * Math.cos(pitch) - down,
           nx / nz,
           ny / nz,
-          side,
+          w,
           t,
         )
       }
@@ -254,13 +254,11 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
         if (whole) s.index.push(hub, tip, at(0.68, -0.82))
         continue
       }
+      // Rounded off at its end. With a point there, which bends down out of
+      // sight, the leaflet looks cut off square and the leaf a paper fan.
       const root = at(0, 0),
-        tip = at(1, 0)
-      for (const side of [1, -1]) {
-        const edge = at(0.77, side)
-        if (side > 0) s.index.push(root, edge, tip)
-        else s.index.push(root, tip, edge)
-      }
+        [a0, a1, b1, b0] = [at(0.7, 1), at(0.95, 0.5), at(0.95, -0.5), at(0.7, -1)]
+      s.index.push(root, a0, a1, root, a1, b1, root, b1, b0)
     }
   } else if (
     species > 1 &&
@@ -1112,7 +1110,7 @@ export function plantCrowns(
         centre: new T.Vector3(t.x, t.height * 0.55, t.z),
         reach: tree.radius * matrix.getMaxScaleOnAxis(),
         low: tree.base * matrix.elements[5],
-        hidden: deep(t) ? 5 : t.within ? 2.6 : 1,
+        hidden: deep(t) ? 5 : t.within === true ? 2.6 : t.within || 1,
         habit: habitOf(t),
         // The same leaves on a small plant are small, so judge it as if near.
         size: t.clipped || t.fir ? matrix.elements[5] : 1,

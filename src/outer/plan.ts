@@ -1,6 +1,7 @@
 // Pavilions beyond the two avenues. Positions are read from the IGN oblique
 // D-117.24 of October 1925 with its camera solved on the four bridge pylons
 // and two corners of the Grand Palais. See research/atlas/outer.md.
+import { hitsRonde } from './rondePlan.ts'
 import { cresHit } from './cresPlan.ts'
 import { ecureuilHit } from './ecureuilPlan.ts'
 import { officesHit } from './officesPlan.ts'
@@ -39,7 +40,7 @@ import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 export const outer = {
   "L'Esprit Nouveau": { x: -172.6, z: -199.6, bearing: 0 },
   Tourisme: { x: -33.9, z: -162, bearing: 0 },
-  'Halte-relais': { x: -162.78, z: -169.2, bearing: -45.6 },
+  'Halte-relais': { x: -158.83, z: -171, bearing: -45.6 },
   // Across the Quai d'Orsay. Its front looks east, up the quay.
   "Porte d'Orsay": { x: 107, z: 79.5, bearing: -96.5 },
   // By the Cours-la-Reine, west of the bridge. Its front looks east.
@@ -79,7 +80,7 @@ export const outer = {
   // Kay Fisker's pavilion of Denmark, from its middle.
   Danemark: { x: -132.38, z: -78.37, bearing: -7.2 },
   // The pavilion of the Serbs, Croats and Slovenes, beside it.
-  Yougoslavie: { x: -147.69, z: -104.63, bearing: -5.96 },
+  Yougoslavie: { x: -148.76, z: -102.96, bearing: -5.96 },
   // The church of the French village, from the middle of its front on plate IX.
   Eglise: { x: -353.316, z: -51.874, bearing: -5.54 },
   // The town hall of the village, from the middle of its front, which looks north to the street.
@@ -391,9 +392,11 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   }
   if (ref === '110')
     return (
-      on(-0.86, 18.7, -8.5, 0.35) ||
+      on(-0.86, 14.65, -10.06, 0.35) ||
+      on(14.6, 18.7, -2.3, 0.35) ||
       on(-1.1, 5.2, 2.15, 3.45) ||
-      on(-3.4, -3.1, -7.3, -3.3) ||
+      on(-2.8, -2.5, -7.3, -3.3) ||
+      hitsRonde(u, v, pad) ||
       Math.hypot(u - 5.6, v - 11.4) < 1 + pad
     )
   if (ref === '118') {
@@ -620,7 +623,7 @@ export function outerClearing(x: number, z: number) {
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
-  return u > -17 && u < 22 && v > -13 && v < 27 && (v > 0 || u > -8)
+  return u > -17 && u < 22 && v > -14 && v < 27 && (v > 0 || u > -8)
 }
 
 // Old trees of the Grand Palais garden that L'Esprit Nouveau was built among.
@@ -653,9 +656,10 @@ export const outerTrees: {
     // Across the walk from the first. The garden view shows it left of the
     // first and as thick, so as near, and no view of the front has it.
     { x: 13.4, z: 7.8, height: 26, angle: 5.9, width: 0.72, lean: -0.09 },
-    // Beside the oval hall and along the palace. No trunk stood before the
+    // At the right of the round building G.74, where the colour plate A45626S has it dark
+    // before the palace and leaves the bay with the cartouche clear. No trunk stood before the
     // front between here and the south-east corner: two photographs show it bare.
-    { x: -11.6, z: 5.2, height: 16.4, angle: 3.3, width: 0.95 },
+    { x: -5.5, z: 8, height: 15.6, angle: 3.3, width: 0.62 },
     { x: 20.8, z: -14.2, height: 17, angle: 0.9, width: 0.85 },
     { x: 28.4, z: -9.8, height: 18.2, angle: 0.2, width: 0.9 },
     { x: 31.6, z: 2.4, height: 17.6, angle: 2.9, width: 0.8 },
@@ -663,9 +667,10 @@ export const outerTrees: {
     const { x, z } = outer["L'Esprit Nouveau"]
     return { ...tree, x: tree.x + x, z: tree.z + z }
   }),
-  { x: -150.9, z: -186.6, height: 15.8, angle: 0.5, width: 0.9 },
+  { x: -149.5, z: -185.6, height: 15.8, angle: 0.5, width: 0.9 },
   { x: -145.2, z: -185.9, height: 15, angle: 2.4, width: 0.9 },
-  { x: -145.6, z: -177.7, height: 14.6, angle: 4.9, width: 0.9 },
+  // The great trunk at the left edge of A45626S, over the loose shrubs.
+  { x: -158.3, z: -152.3, height: 30, angle: 1.2, width: 0.62 },
   // Right of the Soviet pavilion, at the edge of its three photographs.
   { x: -93.4, z: -103.6, height: 14.4, angle: 1.2, width: 0.9 },
   // Round the Commissariat général. Plate VII marks their trunks with small rings. A45626S shows

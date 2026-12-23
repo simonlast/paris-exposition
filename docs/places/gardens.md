@@ -15,7 +15,7 @@ Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is
 | Raised walk before it | x 52 to 57.55, z 141.62 to 196.5, level with the Clichy platform |
 | La Maîtrise, centre | 40.90, 226.00. Front faces west. Steps, porches and lobbies in `src/maitriseSites.ts`, gardens round it in `src/maitriseGarden.ts` |
 | Steps south of it | top edge starts at 45.3, 236.3 and bows out to 238.6 at x 55.6 |
-| Mast on La Maîtrise's terrace | 51.6, 205.8, about 8 m high by its shadow, four stone arms on the diagonals, 2.3 m long. `mast` in `src/maitriseGarden.ts` |
+| Mast on La Maîtrise's terrace | Left out. It stood at 51.6, 205.8 in May and June (A45532S, the air photographs). A47099 of 24 September looks straight at that spot and shows open ground |
 | Third great jar | 45.5, 215.32, at the corner of the pavilion, behind the end of the fence |
 | White figure and the eight-sided lawn west of the steps | 36.2, 205.45. Outline `figureLawn` in `src/maitriseGarden.ts`, read from the aerial |
 | Clichy displays | 40.2, 159.7 and 39.95, 194.06, each 11.7 by 15.7 m. The southern one must stay out of the right edge of A45532S |
@@ -60,16 +60,18 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 ## Open
 
 - The bed between La Maîtrise and the wine tower is orange and knee high, but low and pink with an open path through it in A45532S (18 June). A47206S, from another month, has it high.
-- The mast's round head, and the back door side of number 42, are inferred.
+- The back door side of number 42 is inferred.
 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 
 - The panes of Place Clichy carry `userData.shopGlass`, so the shop windows' mirrors take them over once that work is joined. Look at A45499S then: the plate shows the white figure and the fence in the corner window.
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
 - Place Clichy's gallery is settled from A45571X, A45590 and A45568S, solved together. Two rows of pillars at x 47.8 and 50.55, and z 165.4, 169.95, 172.05 and 177.4; beam 3.34 m above the floor, roof 4.02. There is no third row: what looked like one is the eastern row. The lawn pavilion's red and gold posts stand 5.4 and 6.4 m from its middle. Don't fit any one of these cameras alone.
+- Place Clichy is one smooth pale coat, with no joints or blotches (A45571X, A45499S): its two plaster colours are named `coat` in `src/finishes.ts`. The arcade's planters are 44 cm high and 1.46 m wide, read from A47099.
+- The drawing in the open screen on Place Clichy's roofs, a fountain between saplings, is traced in `screenRods` in `src/clichy.ts` from A45571X laid flat on its four clipped corners.
 - The beds of Place Clichy's gallery (`beds` in `src/clichySites.ts`) stop for the way through. From the front: red pelargoniums, a grey-blue ribbon, then cannas and mixed flowers. A45571X.
 - The woman with the sword stands at (36.47, 170.5). A45568S and A45590 agree on it. In A45571X she then stands about 2% of the width too far right.
-- The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. No photograph shows the windows on the garden side. There the grey curtain of the street windows is drawn across, `drawnCurtain` in `src/gantDisplay.ts`.
+- The mannequins in the Ganterie windows wear the carved head of the bridge's mannequins ([how](../../tools/storefront/heads/README.md)). Their clothes are still plain up close. No photograph shows the windows on the garden side. There the grey curtain of the street windows is drawn across, `drawnCurtain` in `src/gantDisplay.ts`.
 - The small stone post beside the woman with the sword is a fountain: a girl with raised arms under a scroll of flowers, on a disc over a round basin (A45568S, A45590). It is the casting `clichy-marble`. It is not a horned mask, although it looks like one at low resolution.
 - Lambert's great lawns and their kerb come down 16.5 cm to the court on the far side (`dip`, from A45568S and A45590). The turf by the small fountain and the woman with the sword is at y 0.14. The western lawn is taken to match.
 - The rosettes of the fence are eight white loops that cross, eight more behind, and a ringed boss, over swelling olive ground (`medallion()` in `src/lambertStand.ts`). A45571X shows them closest.
