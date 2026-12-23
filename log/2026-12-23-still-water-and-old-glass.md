@@ -33,6 +33,9 @@
 - A47088S, opened before any other pool, lost the upper half of its mirror image, because the stored picture began as zeros instead of sky. Black hairlines and a dark rim round the vase came from rays that stayed in the second picture. Both are mended.
 - The glass behind the gate of the L'Intransigeant tower was a flat black board. It mirrors trees and sky now.
 - Windows of the red restaurant (Cercle de la Presse) glowed like lit screens in release 38. Their mirrors showed open sky where trees stand behind the visitor. Now the trees are put out for them, and every window looks again once the whole fair has arrived.
+- The red restaurant still shone in two of three cold starts of release 39. A window that waits for its picture showed plain daylight, and small windows wait until the whole fair has arrived. Now it shows dim surroundings, and the last window drawn no longer keeps them.
+- Release 39 took 83 ms in the French gallery instead of 60. The trees that windows mirror from behind the visitor were drawn in the main picture too. They are put out for the windows alone now, only in frames that draw one.
+- In a photograph every pool has a true mirror, drawn from the eye's image under the water. The torn bowl in A45526 and the ragged sky in A45406S are gone.
 
 ## Did not work
 
