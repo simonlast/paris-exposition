@@ -12,7 +12,7 @@ A version is a commit, then switches in the address (`?core=new`), then switches
 
 ## Speed
 
-Each version is built as it would be published. It is opened alone in a new browser, shown ten still views and six flights, and closed. The visits go old, new, new, old, so a machine that slows down harms both alike. Every frame is timed until the card has finished it.
+Each version is built as it would be published. It is opened alone in a new browser, shown ten still views and seven flights, and closed. The visits go old, new, new, old, so a machine that slows down harms both alike. Every frame is timed until the card has finished it.
 
 - **99% range** is where the true ratio lies, judged from pairs of neighbouring visits. "New is lower" needs the whole range below 1. "Not shown" means just that, not that they are equal.
 - **Same version twice** is how much two neighbouring visits of one version differ. A difference near it means little.

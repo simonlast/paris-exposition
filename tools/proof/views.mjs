@@ -79,6 +79,8 @@ export const flights = [
   ['cours', [-150, -184, 1.72, 90, 5], [100, -184, 1.72, 90, 5]],
   ['rise', [0, 150, 1.62, 0, 3], [0, 590, 620, 0, -62]],
   ['over', [0, -150, 35, 180, -22], [0, 380, 35, 180, -22]],
+  // Up to Sweden's basin, whose water draws its surroundings when someone comes near.
+  ['basin', [222, -128, 1.62, 252, 0], [165, -121, 1.62, 200, -4]],
 ].map(([name, from, to]) => ({ name, frames: between(from, to, steps) }))
 
 export const benchFlights = ['gardens', 'cours', 'rise']
