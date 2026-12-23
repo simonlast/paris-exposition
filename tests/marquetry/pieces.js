@@ -19,6 +19,8 @@ export async function drawPieces(canvas, context, read, wait) {
   const scene = new T.Scene()
   scene.background = new T.Color(0x88aacc)
   const camera = new T.PerspectiveCamera(50, wide / high, 0.1, 300)
+  // The visitor's own eye.
+  camera.layers.enable(3)
   const sun = new T.DirectionalLight(0xffffff, 2)
   sun.position.set(3, 5, 2)
   sun.castShadow = true
@@ -58,8 +60,10 @@ export async function drawPieces(canvas, context, read, wait) {
   const joined = joinParts(renderer, scene, { fine: true })
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
+  // The walk always has something to say here. Without it no draw is repeated.
+  const hidden = () => false
   const draw = () => {
-    joined.prepare(camera, undefined, renderer.shadowMap.needsUpdate)
+    joined.prepare(camera, hidden, renderer.shadowMap.needsUpdate)
     renderer.render(scene, camera)
     joined.done()
   }
@@ -79,8 +83,20 @@ export async function drawPieces(canvas, context, read, wait) {
       const short = k < 32 || recast || joined.store().waits() || joined.store().sent > from
       still = short ? 0 : still + 1
     }
-    draw()
+    // Once to the side and back, as draws that repeat get their numbers in another way.
+    for (const aside of [0.7, 0]) {
+      camera.position.x = x + aside
+      camera.updateMatrixWorld()
+      draw()
+    }
     pictures[name] = Array.from(await read(wide, high))
+    // Only the card finds out which triangles show.
+    const told = joined.told()
+    if (told) {
+      const { triangles, showing } = told
+      console.info(`${name}: ${Math.round(showing)} of ${Math.round(triangles)} triangles show`)
+      if (!(showing > 0 && showing < triangles)) console.error('Nothing was left out')
+    }
   }
   return pictures
 }

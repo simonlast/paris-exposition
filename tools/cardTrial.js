@@ -15,7 +15,7 @@ const wide = 1920,
   high = 1200
 const lit = 'max(dot(n,normalize(vec3(.4,.8,.45))),0.)*.8+.2'
 
-async function field(kinds) {
+export async function field(kinds) {
   await ready
   const shapes = [],
     copies = []
