@@ -536,52 +536,6 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** The light is grey. The photograph is bright, with nearly white walls in soft light.
 
-## A47088S
-
-**Sèvres · The west hall across a pool** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 3
-
-1. The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
-2. The fluted walls are about fourteen broad plaster ribs; the photograph has narrow flutes of small tiles with pale joints
-3. The medallion is soft dough with a cartoon face and spike hands, on dark brown; the photograph is crisply cut on a pale buff ground in a scalloped opening
-4. The rim is a sharp box with smeared blue stripes; the photograph has rounded separate glazed tiles with ringed flowers, and a pale stone strip
-5. A bud, a pale slab and bright leaves fill the lower edge where the photograph has nothing; the camera may stand too far back
-6. The paving has large clean polygons with even joints; the photograph has small worn stones and a brown border
-7. The yew is smooth and round-topped; the photograph's is a ragged, flat-topped tower
-8. The doorway is a flat black board; the photograph shows a pillar, an arch and lamps inside
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Medallion and blue vase | fail | fail | a dough figure with spike hands |
-| Fluted wall and doorway | fail | fail | broad blurred ribs without tiles |
-| Water, lilies and reflections | fail | fail | an opaque grey sheet, no lilies or reflections |
-| Blue tiled rim | fail | fail | a torn dark patch with a ruler-straight edge |
-| Clipped balls and yew cone | fail | fail | a smooth round-topped mass |
-| Stone snail and carved shell | fail | fail | large clean polygon paving |
-
-**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
-
-1. The pale hall, its medallion, pots and clipped balls are about two stops too dark and brown; in the photograph the walls are white in soft light
-2. The water is dead and mirrors only one hard-cut dark patch; the photograph mirrors pedestal, hedge and fluted wall
-3. The lilies are flat pads that look pasted on, over thin floating rectangles
-4. The fluted walls are broad, smooth ribs; the photograph has narrow flutes of small tiles
-5. The medallion is a waxy figure with slit marks
-6. The tiles of the rim are glossy, all alike, their pattern stretched and repeated
-7. Panel joints run over the fascia that the photograph does not show, and the pitting of the stone is too coarse
-8. A large finial and a curved stone fill the lower edge, and crazy paving lies where the photograph has a sunken bed with a brown border
-
-**Next:** The tiles are a little bluer than the grey-blue of the photograph.
-
 ## A47976
 
 **Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
@@ -1552,6 +1506,62 @@ layout 2 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · be
 
 **Next:** The medallion and the stone beasts are too smooth.
 
+## A47088S
+
+**Sèvres · The west hall across a pool** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 3
+
+1. The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
+2. The fluted walls are about fourteen broad plaster ribs; the photograph has narrow flutes of small tiles with pale joints
+3. The medallion is soft dough with a cartoon face and spike hands, on dark brown; the photograph is crisply cut on a pale buff ground in a scalloped opening
+4. The rim is a sharp box with smeared blue stripes; the photograph has rounded separate glazed tiles with ringed flowers, and a pale stone strip
+5. A bud, a pale slab and bright leaves fill the lower edge where the photograph has nothing; the camera may stand too far back
+6. The paving has large clean polygons with even joints; the photograph has small worn stones and a brown border
+7. The yew is smooth and round-topped; the photograph's is a ragged, flat-topped tower
+8. The doorway is a flat black board; the photograph shows a pillar, an arch and lamps inside
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Medallion and blue vase | fail | fail | a dough figure with spike hands |
+| Fluted wall and doorway | fail | fail | broad blurred ribs without tiles |
+| Water, lilies and reflections | fail | fail | an opaque grey sheet, no lilies or reflections |
+| Blue tiled rim | fail | fail | a torn dark patch with a ruler-straight edge |
+| Clipped balls and yew cone | fail | fail | a smooth round-topped mass |
+| Stone snail and carved shell | fail | fail | large clean polygon paving |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The pale hall, its medallion, pots and clipped balls are about two stops too dark and brown; in the photograph the walls are white in soft light
+2. The water is dead and mirrors only one hard-cut dark patch; the photograph mirrors pedestal, hedge and fluted wall
+3. The lilies are flat pads that look pasted on, over thin floating rectangles
+4. The fluted walls are broad, smooth ribs; the photograph has narrow flutes of small tiles
+5. The medallion is a waxy figure with slit marks
+6. The tiles of the rim are glossy, all alike, their pattern stretched and repeated
+7. Panel joints run over the fascia that the photograph does not show, and the pitting of the stone is too coarse
+8. A large finial and a curved stone fill the lower edge, and crazy paving lies where the photograph has a sunken bed with a brown border
+
+**release 36, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
+
+1. The mirror in the pool breaks into hard cut-out steps, and the flutes in it wiggle
+2. The boy of the air is a smooth doll without feet, with outlines too black. The plate has shallow carving
+3. The wall has a few broad lobes where the plate has narrow flutes of small tiles
+4. The tiles of the rim are smeared and stretched
+5. A second shell and a curved stone stand in front, which the plate has not, and the brown band of paving by the pedestal is missing
+
+**Next:** The mirror in the pool breaks into hard steps.
+
 ## A47957S
 
 **The avenue in November** · matters 5 of 5
@@ -2065,35 +2075,6 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · be
 
 **Next:** The carved frame of the porch is lumpy, where the photograph has crisp, continuous scrolling leaves.
 
-## A46211S
-
-**Roubaix-Tourcoing · Gallery side** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46211S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46211S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46211S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46211S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 58 | 58 | 43 | 44 |  |
-
-**release 20, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
-
-1. Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
-2. Doorway is a dark tunnel with the doors half hidden; in the plate broad doors fill a shallow recess, with ENTREE DE L'AUTRE COTE above
-3. Leaf carving on the gable steps, sign corners and pier heads is a blurred print pasted on boxes, sides blank; the plate has crisp cut leaves on every face
-4. Ironwork in the windows is an out-of-focus picture without relief
-5. Corner stones of the upper block are brown brick strips; the plate has pale toothed quoins and pale eaves
-6. Windows of the Nancy pavilion are a mirrored smear; the plate has dark panes with paper notices
-7. Ground is smooth asphalt with straight verges; the plate has pale gravel and curved tapering beds with dense dark upright hedges
-8. Sign letters are a modern condensed face; the plate has angular ones with dotted capital I and a small raised D
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Brick wall and bands | fail | fail | large pale smooth bricks |
-| Doors and glass | fail | fail | dark tunnel |
-
-**Next:** The bricks are smoother than in the photograph, which shows small, rough courses.
-
 ## A47657S
 
 **Ville de Paris · portal and fountain** · matters 3 of 5
@@ -2166,35 +2147,6 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 6. The beds are separate round cushions, and the bank of shrubs behind the garden is missing
 
 **Next:** The figures on the lawn and beside the door are missing. One has been carved, but it does not look right from every side yet.
-
-## A47973
-
-**Nancy · Ironworkers over the portal** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47973/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47973/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47973/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 77 | 77 | 78 | 77 |  |
-
-**release 20, round 1: 3 of 4 off**
-
-layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
-2. Glass panels behind the columns show other motifs, flat and blurred; the plate has a sunburst, a large flower and a bird with a scaled tail, over white-veined black marble
-3. Light strips on the columns are thick cream bars that hang clear of the shaft; in the plate they are fine lines set into the edges, without plinths
-4. Ironworkers frieze is waxy with shading that looks printed; dark domed plugs stick up over the capitals
-5. Letters over the portal are narrow, heavy and flat; the plate has wide thin cut ones
-6. Door jambs have coarse rows of identical grey spikes; the plate has small dense bright studs, also in the soffit
-7. Shrubs stand behind the fountain where the plate has mottled marble and pale ground
-8. A raised step, blotchy paving and a kerb; the plate has a flush threshold and coarse gravel
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Fountain in the middle | fail | fail | smooth capsules |
-| Glass behind the columns | fail | fail | other motifs |
-
-**Next:** The panels behind the columns show other pictures. The photograph has a sunburst, a large flower and a bird with a scaled tail.
 
 ## A47983
 
@@ -3092,35 +3044,6 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · 
 
 **Next:** The face of the gilt relief is harder than in the photograph, its nose too sharp, close up.
 
-## A46213S
-
-**Nancy · Avenue front** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46213S.webp" width="300" alt="Photograph A46213S"> | <img src="../../critique/pictures/A46213S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46213S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46213S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46213S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46213S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 58 | 58 | 63 | 64 | 64 |
-
-**release 20, round 1: 2.5 of 4 off**
-
-layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2
-
-1. A large lamp post stands in the bed across the wing and the wine tower; the plate has none there
-2. Inside of the portal is a flat black void; the plate shows a door, a notice, wall ribs and light through an opening
-3. Carved panel is mirrored about its middle and makes blob faces, with a cut line in the border and the plate's black speck printed on it
-4. Discs round the dome are blank; the plate has relief in each
-5. Beds are small scarlet dots with a yellow block behind a tall loose border; the plate heaps coral heads and pale leaves over a low clipped one, with a blue drift and hoops
-6. Road is smeared beige; the plate has branching cracks and patched seams. Kerb blocks are identical
-7. A black hole opens in the ground at the front corner of the bed
-8. Glazing of the low wing is a blurred brown pattern; the plate has crisp leaded design
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Portal and ironworkers | fail | fail | black void |
-| Carved panel | fail | fail | mirrored print |
-
-**Next:** A large lamp post stands across the wing and the tower. The photograph has none there.
-
 ## A46160
 
 **Foreign gallery · Joseph Bernard’s dancers** · matters 3 of 5
@@ -3365,7 +3288,57 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 7. A ball stands on the corner of the roof, where the photograph has a squat block
 8. Paving slabs near the pool are blank white
 
-**Next:** An orange band runs round the foot of the pillar above the water. The photograph shows plain stone.
+**release 36, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The wall round the court lies in dead grey shade and the paintings sink into murk. In the plate the white wall glows
+2. The figures in the niches are missing
+3. The pillar is cold grey, speckled stone with a mustard panel. In the plate panel and stone are close in tone, pale and warm
+4. The figure on the panel is smooth as wax
+5. The mirror in the pool is nearly black, with a wavy cut-off edge
+6. The vase carries stuck-on scales, and the cream edge of the beds is too bright and even
+
+**Next:** The wall round the court is far too dark. In the photograph it is white, and the paintings are light.
+
+## A47973
+
+**Nancy · Ironworkers over the portal** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A47973.webp" width="300" alt="Photograph A47973"> | <img src="../../critique/pictures/A47973/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47973/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47973/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47973/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47973/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 77 | 77 | 78 | 77 |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. Fountain in the middle is smooth pale capsules on a solid drum; the plate has slender weathered ribs with daylight through narrow slits
+2. Glass panels behind the columns show other motifs, flat and blurred; the plate has a sunburst, a large flower and a bird with a scaled tail, over white-veined black marble
+3. Light strips on the columns are thick cream bars that hang clear of the shaft; in the plate they are fine lines set into the edges, without plinths
+4. Ironworkers frieze is waxy with shading that looks printed; dark domed plugs stick up over the capitals
+5. Letters over the portal are narrow, heavy and flat; the plate has wide thin cut ones
+6. Door jambs have coarse rows of identical grey spikes; the plate has small dense bright studs, also in the soffit
+7. Shrubs stand behind the fountain where the plate has mottled marble and pale ground
+8. A raised step, blotchy paving and a kerb; the plate has a flush threshold and coarse gravel
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Fountain in the middle | fail | fail | smooth capsules |
+| Glass behind the columns | fail | fail | other motifs |
+
+**release 36, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The hall sinks into black and the front is a lifeless brown grey. The plate has luminous shade, a sunlit floor and a pale front in the sun
+2. The ironworkers of the front frieze are inflated and soapy with thick black outlines, and the press is simplified. The plate is shallower and finer
+3. The glass behind the columns is smeared and shows other pictures. The plate has a sunburst, a large flower and a bird
+4. Shrubs stand behind the hall, which the plate has not
+5. The letters are flat brown paint, not cut in
+
+**Next:** The hall is nearly black, and the front brown grey. In the photograph the shade is luminous, and the front lies pale in the sun.
 
 ## CNAM-II-74
 
@@ -3764,6 +3737,46 @@ layout 2.5 · shape 2 · art 2 · materials 2 · planting 2.5 · light 1.5 · be
 
 **Next:** A thick mass of climbers stands on the roof. The photograph shows small tufts along a tiled edge.
 
+## A46213S
+
+**Nancy · Avenue front** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46213S.webp" width="300" alt="Photograph A46213S"> | <img src="../../critique/pictures/A46213S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46213S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46213S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46213S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46213S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 58 | 58 | 63 | 64 | 64 |
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. A large lamp post stands in the bed across the wing and the wine tower; the plate has none there
+2. Inside of the portal is a flat black void; the plate shows a door, a notice, wall ribs and light through an opening
+3. Carved panel is mirrored about its middle and makes blob faces, with a cut line in the border and the plate's black speck printed on it
+4. Discs round the dome are blank; the plate has relief in each
+5. Beds are small scarlet dots with a yellow block behind a tall loose border; the plate heaps coral heads and pale leaves over a low clipped one, with a blue drift and hoops
+6. Road is smeared beige; the plate has branching cracks and patched seams. Kerb blocks are identical
+7. A black hole opens in the ground at the front corner of the bed
+8. Glazing of the low wing is a blurred brown pattern; the plate has crisp leaded design
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Portal and ironworkers | fail | fail | black void |
+| Carved panel | fail | fail | mirrored print |
+
+**release 36, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 2 · planting 1.5 · light 2 · beauty 1.5
+
+1. The carved slab is puffy and too deep, with simple discs and leaves. The plate shows faint, shallow carving
+2. A lamp post stands across the low wing. The plate has none there
+3. The scallops of the low wing stick out too far, and its windows are black panes
+4. The hall is a black void. The plate shows a door, a notice and light through an opening
+5. The discs round the dome are blank
+6. The road is even gravel. The plate has cracked, patched paving
+
+**Next:** The carved slab beside the portal is too deep and puffy. The photograph shows it faint and shallow.
+
 ## A45594S
 
 **French gallery · Looking south** · matters 3 of 5
@@ -3827,6 +3840,46 @@ layout 2 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 1.5 · 
 6. The gravel is smeared into streaks in the middle distance
 
 **Next:** A thick creeper runs along the roof. The trough is nearly bare in this photograph, and full in the one of the last day of August.
+
+## A46211S
+
+**Roubaix-Tourcoing · Gallery side** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46211S.webp" width="300" alt="Photograph A46211S"> | <img src="../../critique/pictures/A46211S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46211S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46211S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46211S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A46211S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 58 | 58 | 43 | 44 |  |
+
+**release 20, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. Brick is large, smooth, pale beige with ruler-straight joints; the plate has small rough dark brown courses with uneven joints
+2. Doorway is a dark tunnel with the doors half hidden; in the plate broad doors fill a shallow recess, with ENTREE DE L'AUTRE COTE above
+3. Leaf carving on the gable steps, sign corners and pier heads is a blurred print pasted on boxes, sides blank; the plate has crisp cut leaves on every face
+4. Ironwork in the windows is an out-of-focus picture without relief
+5. Corner stones of the upper block are brown brick strips; the plate has pale toothed quoins and pale eaves
+6. Windows of the Nancy pavilion are a mirrored smear; the plate has dark panes with paper notices
+7. Ground is smooth asphalt with straight verges; the plate has pale gravel and curved tapering beds with dense dark upright hedges
+8. Sign letters are a modern condensed face; the plate has angular ones with dotted capital I and a small raised D
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Brick wall and bands | fail | fail | large pale smooth bricks |
+| Doors and glass | fail | fail | dark tunnel |
+
+**release 36, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 2 · light 2 · beauty 2
+
+1. The sun on the front is weak and grey, and the ground murky. The plate has a clearly lighter front
+2. The carved pods on the steps of the gable are fat and doughy, and the tassels of the sign are like clay bows
+3. The frieze under Nancy's cornice is jagged and looks torn, its windows have beaded frames, and one runs down to the ground
+4. The corner stones are brown brick. The plate has dressed blocks
+5. The brick is flat, and its upright course smeared
+6. The hedges are spiky with bare twigs. The plate has them dense and dark
+
+**Next:** The front lies in weak, grey sun. In the photograph it is clearly lighter than its shaded side.
 
 ## A46723S
 

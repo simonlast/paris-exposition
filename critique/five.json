@@ -966,5 +966,49 @@
         "first": "the yellow printed wood"
       }
     }
+  },
+  "release-36": {
+    "photo": {
+      "A47088S": {
+        "light": 2.0,
+        "exposure": 1.5,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "hard steps in the mirror of the pool"
+      },
+      "A47125S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "the wall in dead grey shade"
+      },
+      "A47973": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "the black hall"
+      },
+      "A46213S": {
+        "light": 2.0,
+        "exposure": 1.5,
+        "surfaces": 2.0,
+        "shape": 2.0,
+        "air": 2.0,
+        "first": "the puffy carved slab"
+      },
+      "A46211S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "weak grey sun on the front"
+      }
+    }
   }
 }
