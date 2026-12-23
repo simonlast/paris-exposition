@@ -90,11 +90,11 @@ export const skyExposure = `
         vec3 around=plainSky(${openSky}*indirectScale.x*traced.a)+plainBounce(traced.rgb*bounceTint)*indirectScale.y;
         // Most photographs have 2 to 4.6 times the sky of the walk. Where one has much more
         // it fills the shade up for the stone, and the leaves stay dark (A45403).
-        around*=2.6*mix(1.,.05,smoothstep(4.6,5.7,indirectScale.x));
+        around*=mix(1.8,2.6,smoothstep(1.,2.,indirectScale.x))*mix(1.,.05,smoothstep(4.6,5.7,indirectScale.x));
         // Where nothing was traced the old light is as much too strong (A47999).
         // Shaded leaves are grey rather than green in the plates (A45691): much of what they
         // send back is the sky on their wax.
-        vec3 shadedLeaf=mix(material.diffuseColor,vec3(dot(material.diffuseColor,vec3(.2126,.7152,.0722))),.4);
+        vec3 shadedLeaf=mix(material.diffuseColor,dot(material.diffuseColor,vec3(.2126,.7152,.0722))*vec3(1.08,1.,.84),.35);
         reflectedLight.indirectDiffuse=mix(legacyDiffuse*.6,around*BRDF_Lambert(shadedLeaf),covered*indirectScale.w);
       #endif
       reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);

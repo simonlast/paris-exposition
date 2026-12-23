@@ -13,6 +13,7 @@ import { availableParallelism } from 'node:os'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
+import { tracedTrees } from './tracedTrees.mjs'
 
 // Two natural horse chestnuts, an elm with a few forked limbs that rise to
 // uneven heads (A46334S, A45560S), and a chestnut sheared into a wall
@@ -37,6 +38,9 @@ const forms = [
   // A chestnut with room around it, rounded off all over: behind the main gate
   // (A46137S), and by itself on the skyline.
   { seed: 61, radius: 4.5, lobes: 0.12, lean: 0.02, heads: { wide: 4.75, middle: 6.9, base: 3.1 } },
+  // Three before Monaco, limb by limb from two plates (A45403, A46149), and the one whose
+  // bough hangs in beside the Spanish pavilion (A45638S).
+  ...tracedTrees.map((traced, i) => ({ seed: 67 + i, habit: 'traced', tall: 14.6, traced })),
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -516,10 +520,144 @@ function forked(rnd) {
   return { live: dense, leaves: [] }
 }
 
-function shaped({ seed, habit }) {
+// A tree whose limbs were traced, with leaves only where the plate has them. As in forked(),
+// twigs grow towards free spots, here in a shell round an inside that is bare.
+function traced(rnd, { limbs, rooms, seen }) {
+  const live = []
+  const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+  limbs.forEach(([points, radii], k) => {
+    let parent = -1
+    points.forEach((p, i) => {
+      if (!i && k) {
+        parent = live.findIndex((n) => apart(n.p, p) < 0.02)
+        if (parent < 0) throw Error('Limb ' + k + ' starts in the air')
+        return
+      }
+      // Joints close enough together for twigs all along.
+      const from = live[parent]
+      const steps = from ? Math.ceil(apart(from.p, p) / 0.45) : 1
+      const was = from?.own ?? radii[i]
+      const start = i === 1 && k ? Math.min(was, radii[i] * 1.25) : was
+      for (let j = 1; j <= steps; j++) {
+        const at = from ? from.p.map((v, c) => v + ((p[c] - v) * j) / steps) : p
+        live.push({
+          p: at,
+          d: from ? unit(add(p, from.p, -1)) : [0, 1, 0],
+          parent,
+          order: k ? 1 : 0,
+          own: Math.min(was, start + ((radii[i] - start) * j) / steps),
+          born: 0,
+        })
+        parent = live.length - 1
+      }
+    })
+  })
+  const wave = [rnd() * 9, rnd() * 9, rnd() * 9]
+  const { eye, right, ahead, edge } = seen
+  const up = cross(right, ahead)
+  const hangsClear = (p) => {
+    const d = add(p, eye, -1)
+    const z = dot(d, ahead)
+    // Beside and behind the camera nothing hangs into the picture.
+    if (z < 0.5) return p[1] > 3
+    const across = dot(d, right) / z
+    const i = edge.findIndex(([x]) => x > across)
+    if (i < 1) return true
+    const [a, b] = [edge[i - 1], edge[i]]
+    // A hand of leaves hangs a quarter of a metre below its twig.
+    return dot(d, up) / z > a[1] + ((b[1] - a[1]) * (across - a[0])) / (b[0] - a[0]) + 0.28 / z
+  }
+  let spots = []
+  for (const [c, r, n] of rooms)
+    for (let i = 0; i < n; i++) {
+      const q = [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1]
+      const a = Math.atan2(q[2], q[0]),
+        out = Math.hypot(...q)
+      if (out > 0.86 + 0.09 * Math.sin(3 * a + wave[0]) + 0.07 * Math.sin(5 * a + 4 * q[1])) {
+        i--
+        continue
+      }
+      const p = c.map((v, j) => v + r[j] * q[j])
+      const tier = Math.sin(
+        5 * p[1] +
+          1.3 * Math.sin(1.3 * p[0] + wave[1]) +
+          1.2 * Math.sin(1.5 * p[2] + wave[2]) +
+          0.9 * Math.hypot(p[0], p[2]),
+      )
+      if (tier < -0.25 + 0.5 * (rnd() - 0.5)) continue
+      if (r[0] > 3 && out < 0.6 && rnd() < 0.93) continue
+      if (p[1] < 2.9 || !hangsClear(p)) continue
+      spots.push(p)
+    }
+  // Joints by the metre cube they lie in.
+  const box = (p) => p.map(Math.floor)
+  const cells = new Map(),
+    bare = new Map()
+  const file = (n, i) => {
+    const k = box(n.p).join()
+    const to = n.own ? bare : cells
+    if (!to.has(k)) to.set(k, [])
+    to.get(k).push(i)
+  }
+  live.forEach((n, i) => file(n, i))
+  const around = (from, p, reach, visit) => {
+    const [x, y, z] = box(p),
+      w = Math.ceil(reach)
+    for (let i = x - w; i <= x + w; i++)
+      for (let j = y - w; j <= y + w; j++)
+        for (let k = z - w; k <= z + w; k++)
+          for (const n of from.get(i + ',' + j + ',' + k) ?? []) visit(n)
+  }
+  const step = 0.13
+  // The nearest joint of each spot. Only new joints can come nearer.
+  const nearest = spots
+    .map((s) => {
+      let best = -1,
+        near = 3
+      around(bare, s, 3, (i) => {
+        if (live[i].own > 0.1) return
+        const d = apart(live[i].p, s)
+        if (d < near) [near, best] = [d, i]
+      })
+      return { s, best, near }
+    })
+    .filter((o) => o.best >= 0)
+  let open = nearest
+  for (let round = 0; round < 60 && open.length; round++) {
+    const pull = new Map()
+    for (const o of open)
+      pull.set(o.best, add(pull.get(o.best) ?? [0, 0, 0], unit(add(o.s, live[o.best].p, -1))))
+    const fresh = new Map()
+    for (const [i, way] of pull) {
+      const n = live[i]
+      const d = unit(add(add(add(unit(way), n.d, 0.45), [0, 0.1, 0]), jitter(rnd, 0.5)))
+      const shoot = {
+        p: add(n.p, d, step * (0.85 + 0.3 * rnd())),
+        d,
+        parent: i,
+        order: 2,
+        born: rnd() < 0.3 ? 20 : 0,
+      }
+      live.push(shoot)
+      const k = box(shoot.p).join()
+      if (!fresh.has(k)) fresh.set(k, [])
+      fresh.get(k).push(live.length - 1)
+    }
+    open = open.filter((o) => {
+      around(fresh, o.s, Math.min(o.near, 1), (i) => {
+        const d = apart(live[i].p, o.s)
+        if (d < o.near) [o.near, o.best] = [d, i]
+      })
+      return o.near >= 0.2 || live[o.best].own
+    })
+  }
+  return { live, leaves: [] }
+}
+
+function shaped({ seed, habit, traced: plan }) {
   const rnd = random(seed)
-  const { live, leaves } = { cedar, yew, fir, poplar, forked }[habit](rnd)
-  if (habit === 'forked') {
+  const { live, leaves } = { cedar, yew, fir, poplar, forked, traced }[habit](rnd, plan)
+  if (habit === 'forked' || habit === 'traced') {
     girth(live, 0.0042, 2.25, 0.2)
     live.forEach((n) => (n.r = n.own ?? Math.min(n.r, 0.8 * live[n.parent].r)))
     for (const n of live) n.at = [...n.p]
@@ -793,7 +931,7 @@ function heads(live, rnd, { wide, middle, base }) {
 export function grow(form) {
   cell = form.cell ?? 0.3
   const { live, rnd, leaves = [] } = form.habit ? shaped(form) : growWood(form)
-  const forked = form.habit === 'forked'
+  const forked = form.habit === 'forked' || form.habit === 'traced'
   const chestnut = forked || (!form.airy && !form.loose && !form.habit)
   if (form.hang) hang(live, rnd, form.tiers, form.thick)
   if (form.sprays) sprays(live, rnd)
@@ -956,7 +1094,15 @@ export function grow(form) {
   const sky = (p) => domeRays.reduce((s, d) => s + Math.exp(-0.62 * through(p, d)), 0) / domeRays.length
   // A leaf that cannot pay for itself falls early, so the inside is bare.
   // One sees through a honey locust everywhere (A46137S).
-  const wanted = form.wall ? 32000 : form.sprays ? 27000 : form.airy ? 18000 : form.hang || form.heads ? 32000 : 24000
+  const wanted = form.wall
+    ? 32000
+    : form.sprays
+      ? 27000
+      : form.airy
+        ? 18000
+        : form.hang || form.heads || form.traced
+          ? 32000
+          : 24000
   console.log(leaves.length, 'grown', live.length, 'joints')
   for (const l of leaves) l.worth = Math.min(0.22, sky(l.p)) + 0.2 * rnd()
   leaves.sort((a, b) => b.worth - a.worth)

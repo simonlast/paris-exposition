@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
-import { bush, climber, grassPlot, ledge, mound, sow } from '../gardens.ts'
+import { bush, climber, grassPlot, hedge, ledge, mound, shorn, sow } from '../gardens.ts'
 import { group } from '../kit.ts'
 import { chair, type P } from './alsace.ts'
 import { bench, half, young } from './espagnePlan.ts'
@@ -23,7 +23,7 @@ export function furniture(f: Form) {
   f.at(11.8, 0, 1.9, 0, () => cityLamp(f, 0, 0), 0, 0.8)
   chair(f, -8.55, -4.5, -80)
   chair(f, 6.2, 5.2, 150)
-  for (const [x, z] of bays) bay(f, x, z)
+  for (const tree of bays) bay(f, tree)
 }
 
 // Clipped hedges against the walls, and the low scrolls of box in the grass.
@@ -35,8 +35,6 @@ function hedges(f: Form) {
     [-2.9, 0.35, 0.7, 0.42, 0.5],
     [3.0, 0.35, 0.75, 0.42, 0.5],
     [6.9, 0.85, 0.9, 0.42, 0.5],
-    [8.0, -4.1, 0.34, 1.25, 0.95],
-    [8.0, -8.6, 0.34, 1.5, 1.05],
     [7.0, -10.75, 0.9, 0.45, 0.9],
     [-6.6, -10.75, 1.3, 0.5, 0.6],
     [2.0, -11.2, 1.0, 0.42, 0.7],
@@ -77,19 +75,37 @@ function hedges(f: Form) {
 }
 const up = new Vector3(0, 1, 0)
 
-// Bay trees with round heads, clipped, each on one stem.
-const bays: P[] = [
-  [8.6, -3.2],
-  [8.75, -5.4],
-  [8.7, -7.45],
-  [8.6, -9.5],
+// Bay trees with round heads, loosely clipped, each on one thin dark stem: place, radius,
+// height of the middle and bow of the stem, all four measured on A45638S.
+const bays: [x: number, z: number, r: number, y: number, lean: number][] = [
+  [8.65, -2.5, 0.39, 1.42, 0.02],
+  [8.4, -4.3, 0.38, 1.38, -0.01],
+  [8.2, -6.05, 0.46, 1.48, -0.03],
+  [8.38, -9.05, 0.45, 1.5, 0.01],
 ]
-function bay(f: Form, x: number, z: number) {
-  f.use('wood', 0x5d5142)
-  f.tube([[x, 0, z], [x + 0.012, 0.5, z], [x - 0.008, 1.0, z + 0.01], [x, 1.35, z]], 0.026, 8)
-  f.use('wood', 0x6a5b48)
-  f.box(x + 0.05, 0, z, 0.025, 1.2, 0.025)
-  f.ball(x, 1.58, z, 0.44, 3000, [0x2f4226, 0x3a5230, 0x4a653b, 0x5f7b4b], 0.046, 0.95)
+function bay(f: Form, [x, z, , y, lean]: (typeof bays)[number]) {
+  f.use('wood', 0x2e2a24)
+  f.tube(
+    [
+      [x, 0, z],
+      [x + lean, 0.45, z],
+      [x + 0.4 * lean, 0.95, z + 0.01],
+      [x, y, z],
+    ],
+    0.02,
+    8,
+  )
+  // The dish of dug earth round its foot.
+  f.use('wood', 0x3a3127)
+  f.tube(
+    Array.from({ length: 13 }, (_, i): XYZ => [
+      x + 0.2 * Math.cos((i * Math.PI) / 6),
+      0.05,
+      z + 0.2 * Math.sin((i * Math.PI) / 6),
+    ]),
+    0.022,
+    5,
+  )
 }
 // Iron hoops and slats that kept carts from a young tree.
 function guard(f: Form, x: number, z: number) {
@@ -201,6 +217,23 @@ export function espagneGarden() {
     group(s * 7.05, 0, -1.9, s * 90, () => ledge(0, 5.3, 0, 0.56, { depth: 0.2, rise: 0.36, drop: 0.4, flowers: 'salmon', bloom: 0.2 }))
     climber(s * 4.35, 5.3, -0.16, 0.4, 2.4, 0.4)
   }
+  for (const [x, z, r, y] of bays)
+    shorn(
+      x,
+      0,
+      z,
+      Array.from({ length: 10 }, (_, i): [number, number] => {
+        const a = (i / 9) * Math.PI
+        // The heads are a little flat below, where the shears hardly reach.
+        return [0.9 * r * Math.sin(a) ** 0.75, y - 0.86 * r * Math.cos(a) * (i < 5 ? 0.85 : 1)]
+      }),
+      0.05,
+      'baySprig',
+    )
+  // Before the east wall, cut level by hand, with a gap for the window between.
+  hedge(7.9, -4.05, 0.56, 2.5, 0.95)
+  hedge(7.9, -8.6, 0.56, 3.1, 1.05)
+  hedge(7.86, -6.4, 0.4, 1.1, 0.4)
   const flat = () => 0.05
   grassPlot('espagne-west', [[-half - 0.1, -2.0], [-7.2, 0.3], [-7.2, 0.9], [-2.0, 0.75], [-1.9, 1.4], [-2.6, 2.4], [-4.4, 3.3], [-7, 3.9], [-10, 4.0], [-12.6, 3.0], [-13.2, 0], [-13.0, -4.2], [-12, -4.7], [-half - 0.1, -4.7]], flat)
   grassPlot('espagne-north-west', [[-half - 0.1, -8.1], [-12, -8.1], [-12.8, -9], [-12.6, -12.6], [-6, -13], [-2.2, -12.6], [-2.2, -10.7], [-half - 0.1, -10.2]], flat)

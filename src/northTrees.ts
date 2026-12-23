@@ -17,11 +17,22 @@ export const onPlan = (x: number, z: number) =>
   x > -247 && x < 346 && z + 0.11 * x > -156.5 && z + 0.1 * x < -75
 // What a photograph tells about one tree, by its place on the plan.
 const measured: { x: number; z: number; as: Partial<Planting> }[] = [
-  // Before Monaco (A45403, A46149). Turned so that the drawn panels show between
-  // the two trunks, as they do in the plate. Both stand on its sight lines, the
-  // western one 1.5 m from its circle on the plan. Their crowns start higher too.
-  { x: 117.2, z: -113.6, as: { height: 24, width: 0.62, angle: 5.76, exact: true } },
-  { x: 125.6, z: -114.9, as: { height: 24, width: 0.62, angle: 1.31, exact: true } },
+  // Before Monaco, traced limb by limb. The lines of sight of A45403 and A46149 cross at the
+  // foot of the first, 40 cm from its circle on the plan.
+  {
+    x: 117.2,
+    z: -113.6,
+    as: { x: 117.07, z: -113.5, height: 16.41, width: 1, angle: 0, exact: true, traced: 1 },
+  },
+  {
+    x: 125.6,
+    z: -114.9,
+    as: { x: 125.2, z: -114.9, height: 16.41, width: 1, angle: 0, exact: true, traced: 0 },
+  },
+  // By the parapet behind it. A46149 sees the first one's top 13 m up, and the morning sun
+  // passes over the second on to the white wall.
+  { x: 127.7, z: -97.2, as: { height: 14.6, width: 0.85 } },
+  { x: 135, z: -98, as: { height: 12.4, width: 0.8 } },
   // The three beside the camera of A45403 leave all three paintings clear.
   { x: 117.6, z: -122.1, as: { height: 11, width: 0.5, angle: 1.57 } },
   { x: 124.6, z: -122.9, as: { height: 11, width: 0.65, angle: 5.5 } },

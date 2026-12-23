@@ -71,6 +71,10 @@ export type Planting = {
   poplar?: boolean
   // The forked chestnut of the architects' club, grown limb by limb from A45607S.
   forked?: boolean
+  // A chestnut traced limb by limb, in tools/plants/tracedTrees.mjs: before Monaco the left and
+  // the right one of the front and the one by the fountain (A45403, A46149), and the one that
+  // hangs in beside the Spanish pavilion (A45638S). Such a form faces true north.
+  traced?: 0 | 1 | 2 | 3
   // A chestnut with room around it: a closed dome of round heads (A46137S).
   round?: boolean
   // A photograph shows its boughs over the house beside it, so nobody cuts it back.
@@ -95,10 +99,24 @@ export const treeForm = ({
   poplar,
   forked,
   round,
+  traced,
 }: Pick<
   Planting,
-  'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar' | 'forked' | 'round'
+  | 'x'
+  | 'z'
+  | 'angle'
+  | 'wall'
+  | 'airy'
+  | 'cedar'
+  | 'clipped'
+  | 'fir'
+  | 'elm'
+  | 'poplar'
+  | 'forked'
+  | 'round'
+  | 'traced'
 >) => {
+  if (traced !== undefined) return 11 + traced
   if (forked) return 9
   if (round) return 10
   if (poplar) return 8
@@ -368,11 +386,17 @@ export function grove(
   // The sky and geometry tools plant no grown trees.
   if (grown.length) treeFeet(scene, trees, dug)
   const showGardens = plantGardens(scene, plants, clock)
-  const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, lift = 0 }: Planting) => {
+  const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, traced, lift = 0 }: Planting) => {
     const h = treeScale(height)
     const matrix = new T.Matrix4()
       .makeRotationY(angle)
-      .scale(new T.Vector3(h * width, h, h * width * (wall || forked ? 1 : treeDepth(angle))))
+      .scale(
+        new T.Vector3(
+          h * width,
+          h,
+          h * width * (wall || forked || traced !== undefined ? 1 : treeDepth(angle)),
+        ),
+      )
     if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
     return matrix.setPosition(x, lift, z)
   }
