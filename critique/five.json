@@ -1236,6 +1236,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "stock figures in the frieze and thin trees"
+      },
+      "A45563S": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.0,
+        "first": "burnt white pavement and path"
       }
     }
   }

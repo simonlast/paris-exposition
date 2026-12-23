@@ -25603,6 +25603,31 @@
      "The open ironwork door at the left and the tiled kiosk at the right are missing"
     ],
     "holds": "The open sky with the stepped wall top against it, the ship painting and the blue mosaic basin"
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The pavement and the path burn to a flat white, and the pebbles lie like crumbs",
+     "The plaster is over-smooth, with smears and wrinkles instead of grain",
+     "The relief of the pier is thin, scratched lines on a blank panel",
+     "The crowns lie under a grey-green veil, and the shaded pier is dead grey",
+     "The beams of the pergola have one printed grain and ruler-sharp edges",
+     "The leaves of the small round tree are too large and pointed",
+     "The glazed door at the left is missing, and a railing stands where the photograph has pale boards"
+    ],
+    "holds": "The open sky over a stepped parapet, both paintings, the striped lawn, the blue mosaic of the basin and the kiosk behind"
    }
   ],
   "pictures": []
