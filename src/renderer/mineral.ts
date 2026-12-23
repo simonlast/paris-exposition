@@ -172,29 +172,22 @@ const slabs = `
             float tiled=smoothstep(-.012,.012,p.x-38.58-.05*(near_.r-.5)-.02*(fleck.r-.5));
             vec2 cell=(p-vec2(38.58,0.))/.21,part=fract(cell),fw=max(fwidth(cell),vec2(1e-4));
             vec2 gap=min(part,1.-part), row=floor(cell);
-            vec2 open=(1.-smoothstep(vec2(.008),.02+.8*fw,gap))*min(vec2(1.),.034/fw);
+            // Joints of 5 to 9 mm, so that rows still show ten metres off (A45568S, A45499S).
+            vec2 wide=vec2(.013)+.012*vec2(near_.r,near_.b);
+            vec2 open=(1.-smoothstep(wide,wide*1.7+.8*fw,gap))*min(vec2(1.),3.2*wide/fw);
             vec4 lot=textureLod(wearMap,floor(cell+.5)*.21*.27+.4,1.);
             float grime=smoothstep(.58,.7,lot.b*.7+lot.g*.3);
-            float joint=max(open.x*mix(.62,1.,lot.r)*(1.-.55*dust),open.y*mix(.16,.95,grime)*(1.-.7*dust))*tiled;
+            float joint=max(open.x*mix(.66,1.,lot.r)*(1.-.25*dust),open.y*mix(.62,1.,grime)*(1.-.3*dust))*tiled;
             float tint=fract(sin(dot(row,vec2(12.99,78.23)))*437.58), seen=1.-smoothstep(.2,.8,max(fw.x,fw.y));
             vec3 cement=mix(vec3(.55,.52,.455),g.colour,.2)*(.93+.12*near_.g);
-            vec3 tile=mix(vec3(.475,.455,.41),g.colour,.33)*(.94+.1*tint*seen);
+            vec3 tile=mix(vec3(.475,.455,.41),g.colour,.33)*(.86+.22*tint*seen+.05*(1.-seen));
             // Dirt lies along the joints it has filled, in soft halos.
             tile*=1.-.16*grime*seen*(1.-smoothstep(.02,.32,min(gap.x,gap.y)));
-            tile=mix(tile,vec3(.56,.525,.455)*(.95+.1*fleck.g),.75*dust);
-            g.colour=mix(cement,tile,tiled)*(1.-.55*joint);
+            tile=mix(tile,vec3(.56,.525,.455)*(.95+.1*fleck.g),.42*dust);
+            g.colour=mix(cement,tile,tiled)*(1.-.66*joint);
             g.tilt*=mix(.22,.35,tiled);
             g.height=mix(g.height,0.,joint);
-            groundRough=.84;
-            // Loose stones trodden into dust before the southern half of the stair.
-            float stones=smoothstep(-.35,.35,p.y-206.5+1.5*(near_.b-.5))*(1.-smoothstep(-.3,.3,p.y-209.4+(near_.r-.5)))*smoothstep(-.2,.2,p.x-38.3)*step(p.x,45.);
-            if(stones>0.){
-              Ground rubble=hexGround(p*.42,dx*.42,dy*.42,GRAVEL);
-              float up=dot(rubble.colour,vec3(.33))/.385;
-              float bare=smoothstep(.35,.65,stones+.6*(rubble.height-.5));
-              g.colour=mix(g.colour,vec3(.47,.44,.38)*clamp(1.+2.2*(up-1.),.25,1.6),bare);
-              g.tilt=mix(g.tilt,rubble.tilt*.8,bare); g.height=mix(g.height,rubble.height,bare); groundRough=mix(groundRough,.94,bare);
-            }`
+            groundRough=.84;`
 
 // Footway slabs of the streets beside the esplanade, a little under a metre
 // square. The courses run along the esplanade, their joints staggered (A47114).

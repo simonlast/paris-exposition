@@ -10,9 +10,11 @@
 - Sand and paving need nearly the same brightness. With the tone of the southern walks the sand was too brown, and the edge between the two looked like a stain.
 - Every lawn was cut with a ruler. `trodden` in `src/gardens.ts` takes up to 8 cm off straight sides and rounds the corners (A45582, A45551). Rectangles from `lawn` get the same line in the turf shader. Loose blades along the rim do the rest.
 - The walk before the brick shops was a painted slab. Gravel lies on it now, up to a stone edge at the steps.
+- The tiled court before La Maîtrise ([log](2026-12-22-clichy-court-tiles.md)) had joints of 2 to 4 mm that faded a few metres off. They are 5 to 9 mm now, with less dust over them, and both directions show to the walls, as in A45499S, A45568S and A45572S. The tiles stopped at z 206, short of the kerb. They go on to z 209.6.
 
 ## Did not work
 
+- Loose stones before the stair at La Maîtrise. The older code never drew them, because the court ended too early. Drawn, they looked like spilt chalk. A45499S shows tiles there.
 - Measuring frame time with three scenes open. A container with 16 GB runs out of memory.
 
 ## Inferred

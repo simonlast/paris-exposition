@@ -557,7 +557,7 @@ ${islands.map((i) => `  round=max(round,step(length(p-vec2(${i.x.toFixed(1)},${i
 
 // Scored slabs in the Clichy court, between the lawn and the terrace steps
 // (A45590, A45570, A45499S). West, east, north and south edges.
-export const slabCourt = [29, 52, 143, 206] as const
+export const slabCourt = [29, 52, 143, 209.6] as const
 
 // Flagstones between the glove pavilion and the lawn (A47096S). West, east,
 // north and south edges.
