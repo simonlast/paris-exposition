@@ -183,7 +183,7 @@ function tower(f: Form) {
   band(7.68, 8.08, 0x7f9a72)
   band(8.08, 9.8, paint.white)
   // Dark dome, a little more than half a ball.
-  f.use('plaster', 0x6f6a6d)
+  f.use('plaster', 0x79767a)
   const R = 1.7,
     c = 10.78
   const dome = [[9.6, 1.1]]
