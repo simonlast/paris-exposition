@@ -1640,39 +1640,6 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · light 2.5 · beauty 2
 
 **Next:** The bronze craftsmen in the niches are missing. In the photograph they give the pale walk its dark accents.
 
-## A46182S
-
-**Pavillon Lalique · The hall with the great vase** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46182S.webp" width="300" alt="Photograph A46182S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · light 2 · beauty 2
-
-1. The glass vase looks like opaque grey clay: in the photograph it lets light through, with sharp relief and flat facets that catch the light one by one
-2. The horses on the vase are swollen outlines with dot eyes; the photograph has fine heads, manes and forelegs in shallow relief
-3. The glass light with petals that hangs in the opening is missing
-4. The borders of the doors are dark oval beads; the photograph has pale square glass flowers
-5. The vase is turned wrongly: a bar stands dead centre, in the photograph off to the side
-6. Curtains are stiff equal tubes, the photograph shows thin satin pinched at the hooks
-7. Walls, floor and plinth are blank and brownish: no speckled polished stone, no sheen, and the upper wall is too dark
-8. The floor band is large blue-grey bricks instead of small pale pieces
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Vase neck and shoulders | fail | fail | Swollen horses with dot eyes |
-| Vase foot and plinth | fail | fail | One blurred sprig in every panel, a blank plinth |
-| Branches of the ceiling | fail | fail | Whole panes filled with an even crushed texture |
-| Glazed doors and left curtain | fail | fail | Dark oval beads instead of flower tiles |
-| Right curtain, corner and seat | fail | fail | Stiff equal folds |
-| Floor and its bands | fail | fail | Raised blue-grey bricks |
-
-**Next:** Nobody has judged this view since the ceiling and the vase were made again.
-
 ## A46205
 
 **Horticulture** · matters 3 of 5
@@ -2851,6 +2818,51 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 3. The garden and ironwork are simplified. The photograph has solid beds of dark red foliage edged in yellow, a dark sunken pool and gates with ornate diamonds; the scene has loose pink and white flowers on flat green, pale blue water and gates with a plain V.
 
 **Next:** The near vase should have broad shoulders, fine gold and dark zigzags and a band of diamonds.
+
+## A46182S
+
+**Pavillon Lalique · The hall with the great vase** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46182S.webp" width="300" alt="Photograph A46182S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · light 2 · beauty 2
+
+1. The glass vase looks like opaque grey clay: in the photograph it lets light through, with sharp relief and flat facets that catch the light one by one
+2. The horses on the vase are swollen outlines with dot eyes; the photograph has fine heads, manes and forelegs in shallow relief
+3. The glass light with petals that hangs in the opening is missing
+4. The borders of the doors are dark oval beads; the photograph has pale square glass flowers
+5. The vase is turned wrongly: a bar stands dead centre, in the photograph off to the side
+6. Curtains are stiff equal tubes, the photograph shows thin satin pinched at the hooks
+7. Walls, floor and plinth are blank and brownish: no speckled polished stone, no sheen, and the upper wall is too dark
+8. The floor band is large blue-grey bricks instead of small pale pieces
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Vase neck and shoulders | fail | fail | Swollen horses with dot eyes |
+| Vase foot and plinth | fail | fail | One blurred sprig in every panel, a blank plinth |
+| Branches of the ceiling | fail | fail | Whole panes filled with an even crushed texture |
+| Glazed doors and left curtain | fail | fail | Dark oval beads instead of flower tiles |
+| Right curtain, corner and seat | fail | fail | Stiff equal folds |
+| Floor and its bands | fail | fail | Raised blue-grey bricks |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · light 2.5 · beauty 2
+
+1. The walls seem to glow by themselves under a yellow veil, and floor and doorway burn to flat white
+2. Jagged, burnt white slivers run along the ribs of the ceiling, and its glass is duller than its frame; in the photograph the glass is bright and the ribs plain
+3. The plinth of the vase is blurry brown blotches, where the photograph has even polished stone
+4. The metal seams of the vase are cream strips; the photograph's are dark metal
+5. The animals on the vase look moulded in plastic, and their heads are hard to read
+6. The band on the floor is raised blocks with a raised inner panel; the photograph has flush bands
+7. The seat at the right is a crude stool without its patterned back
+
+**Next:** The walls glow under a yellow veil, and the floor and the doorway burn to white.
 
 ## A46334S
 

@@ -524,6 +524,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "rod hedge and the wrong court through the arch"
+      },
+      "A46182S": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "yellow glow, floor and doorway burnt white"
       }
     }
   }

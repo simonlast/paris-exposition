@@ -23648,6 +23648,30 @@
       "worst": "Raised blue-grey bricks"
      }
     ]
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The walls seem to glow by themselves under a yellow veil, and floor and doorway burn to flat white",
+     "Jagged, burnt white slivers run along the ribs of the ceiling, and its glass is duller than its frame; in the photograph the glass is bright and the ribs plain",
+     "The plinth of the vase is blurry brown blotches, where the photograph has even polished stone",
+     "The metal seams of the vase are cream strips; the photograph's are dark metal",
+     "The animals on the vase look moulded in plastic, and their heads are hard to read",
+     "The band on the floor is raised blocks with a raised inner panel; the photograph has flush bands",
+     "The seat at the right is a crude stool without its patterned back"
+    ],
+    "holds": "The satin curtains hang in soft folds as in the photograph, the glass lamp hangs in the opening, and the vase has its leaf relief"
    }
   ],
   "pictures": []
