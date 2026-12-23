@@ -1157,23 +1157,12 @@
     }
   },
   "greber-herm": {
-    "shape": "f961d2d7226309e5",
+    "shape": "470f0f57b3c44ece",
     "verdict": "fail",
     "human": true,
     "bad": 2,
-    "worst": "7: the hair ends run into the shaft like wax and no neck shows. 15 and 16: a dark notch between side lock and back hair, pits between the leaves, the two sides cut differently. The face would pass alone",
+    "worst": "16: the knot is soft lobes without strands, and the back of the head under the wreath is scratched on one side and blank on the other. The face, the throat and the pose are believed.",
     "date": "2026-12-23",
-    "ratios": {
-      "plate": "A47177",
-      "head": [
-        14.9,
-        14.2
-      ],
-      "headWidth": [
-        14.2,
-        14.4
-      ]
-    },
     "parts": {
       "face-neck": "no",
       "whole": "no"

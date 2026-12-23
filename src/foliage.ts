@@ -78,6 +78,12 @@ export type Planting = {
   traced?: 0 | 1 | 2 | 3
   // A chestnut with room around it: a closed dome of round heads (A46137S).
   round?: boolean
+  // Limbed up, so its leaves begin at two fifths of its height: where a photograph taken from
+  // beside the trunk shows no leaf, and for young trees by a walk.
+  high?: boolean
+  // Its local x (0) or -x (1) points to a street some 6 m above its foot. The boughs over the
+  // footway are cut to walk under.
+  street?: 0 | 1
   // A photograph shows its boughs over the house beside it, so nobody cuts it back.
   seen?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
@@ -101,6 +107,8 @@ export const treeForm = ({
   forked,
   round,
   traced,
+  high,
+  street,
 }: Pick<
   Planting,
   | 'x'
@@ -116,8 +124,12 @@ export const treeForm = ({
   | 'forked'
   | 'round'
   | 'traced'
+  | 'high'
+  | 'street'
 >) => {
+  if (street !== undefined) return (elm ? 17 : 19) + street
   if (traced !== undefined) return 11 + traced
+  if (high) return 15 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
   if (forked) return 9
   if (round) return 10
   if (poplar) return 8

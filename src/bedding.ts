@@ -39,10 +39,15 @@ import swell from './plantSwell.json' with { type: 'json' }
 import {
   boxShoot,
   bushDahlia,
+  copperleaf,
+  gladiolus,
   ivyGeranium,
+  lowRose,
   pillarRose,
+  shieldShoot,
   standardRose,
   tiedRose,
+  youngStandard,
 } from './borderFlowers.ts'
 import { fringe, spindle, woodbine } from './wallPlants.ts'
 import { capucine, petunia, potTrail } from './potPlants.ts'
@@ -1183,9 +1188,12 @@ const species = {
   },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   canna: { grow: canna, fine: 3, near: 10, coarse: 2.4, forms: 4 },
+  copperleaf: { grow: copperleaf, fine: 3, near: 8, coarse: 2.6, forms: 5 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 1.9, near: 3.2, plain: 9, coarse: 3, forms: 3 },
+  youngStandard: { grow: youngStandard, fine: 1.8, near: 3.4, plain: 9, coarse: 2.6, forms: 6 },
+  lowRose: { grow: lowRose, fine: 1.6, near: 3, plain: 7, coarse: 2.4, forms: 6 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 6 },
@@ -1816,6 +1824,8 @@ const species = {
     coarse: 2.4,
     forms: 6,
   },
+  shieldShoot: { grow: shieldShoot, fine: 1.8, near: 8, coarse: 2, forms: 6 },
+  gladiolus: { grow: gladiolus, fine: 1.8, near: 3.4, plain: 8, coarse: 2.2, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 3, near: 7, coarse: 1.7, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -1876,6 +1886,8 @@ const singles = new Set<Species>([
   'rose',
   'leggy',
   'standardRose',
+  'youngStandard',
+  'lowRose',
   'spruce',
   'plume',
   'falseCypress',
@@ -1942,6 +1954,9 @@ const mixed = new Set<Species>([
   'flowerTrail',
   'roundleaf',
   'plumleaf',
+  'gladiolus',
+  'shieldShoot',
+  'copperleaf',
 ])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
@@ -1950,6 +1965,7 @@ const small = new Set<Species>([
   'creamleaf',
   'broadleaf',
   'begonia',
+  'copperleaf',
   'box',
   'yew',
   'ivy',

@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T12:02Z
+seen: 2026-12-23T13:42Z
 ---
 
 # The esplanade from the roof of the Invalides
@@ -32,14 +32,18 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 
 ## What still differs
 
+- A tall arch with a half dome, west of the library, is missing.
 - A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
 - Cars along the kerb and the signs on the two lamp posts are left out.
 
 ## Must not be lost
 
 - Towers, court and houses in one line of sight. Move one of them and it shows here first.
+- White fronts, bright against the dark trees.
 
 ## History
 
+- 32: White wings and street lamps are nearer to the photograph, but a hard line of haze and a flat grey light lose against 29.
+- 35: The fronts are white in the sun again, but without air in the distance and shadows along the axis it loses narrowly against 29.
 - 36: Cages, pierced band, sills and blocks on the south walls, read from a larger print.
 - 37: Judged narrowly behind release 29: one clean beige wall, untextured roofs, dark road. Walls and roofs are new.

@@ -17,15 +17,16 @@ const row = [
   [-32.1, 6.9, 3.6, 7.6, 0.13, 5.8, 0.64],
   [-37.0, 7.2, 3.3, 8.6, 0.14, 1.2, 0.62],
   // Before the west row. They were older: a stem in A45440 is 46 cm thick, and the crowns
-  // of A47991S close above the walk from three metres up.
+  // of A47991S close above the walk from three metres up. The last four are turned and sized
+  // so that their leaves end where they do in A45440 and A47989S.
   // The first stands 1.9 m east of its circle on the plan: A47054S sees the whole front of the
   // school, with leaves in the corner and no trunk.
   [-40.4, 7.9, 3.4, 8.0, 0.17, 2.6, 1.15],
   [-47.69, 7.8, 3.5, 8.4, 0.2, 0.7, 1.3],
-  [-52.63, 7.7, 3.0, 9.0, 0.22, 4.4, 1.35],
-  [-56.87, 7.2, 3.0, 9.0, 0.22, 5.5, 1.35],
-  [-61.69, 7.45, 3.0, 9.0, 0.23, 1.8, 1.35],
-  [-67.2, 9.2, 3.2, 9.0, 0.23, 3.4, 1.3],
+  [-52.63, 7.7, 3.0, 8.0, 0.22, 0.52, 1.1],
+  [-56.87, 7.2, 3.0, 8.0, 0.22, 3.4, 0.9],
+  [-61.69, 7.45, 3.0, 8.0, 0.23, 0.79, 1.3],
+  [-67.2, 9.2, 3.2, 12.0, 0.23, 1.31, 1.3],
   // Before the pharmacy they were kept low and round. Their feet are read from A45698S and
   // the first also from A45652XS; the last stands at the right edge of that plate.
   [22.4, 7.95, 3.35, 3.7, 0.085, 3.1, 1.15],

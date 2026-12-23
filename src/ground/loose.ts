@@ -7,6 +7,7 @@ import { inGardens } from '../meadow.ts'
 import { moserFloor } from '../outer/moserPlan.ts'
 import { court } from '../south/gardenSites.ts'
 import { clichyFloorGLSL } from './clichyFloor.ts'
+import { gravelBank } from './porch.ts'
 import { axis, frames, yard } from '../south/courtSites.ts'
 import { corner, leg } from '../south/guevrekianPlan.ts'
 import { lilies } from '../south/sevresSites.ts'
@@ -19,16 +20,23 @@ function random(seed: number) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 
-function scatter(shape: T.BufferGeometry, count: number, seed: number) {
-  const g = new T.InstancedBufferGeometry()
-  g.setIndex(shape.index)
-  for (const name of ['position', 'normal']) g.setAttribute(name, shape.getAttribute(name))
+// The seats of a tile, sorted into parts by parts fields.
+function scatter(shape: T.BufferGeometry, count: number, seed: number, parts: number) {
   const next = random(seed)
-  const seat = new Uint16Array(count * 4)
-  for (let i = 0; i < seat.length; i++) seat[i] = next() * 65535
-  g.setAttribute('seat', new T.InstancedBufferAttribute(seat, 4, true))
-  g.instanceCount = count
-  return g
+  const fields: number[][] = Array.from({ length: parts * parts }, () => [])
+  for (let i = 0; i < count; i++) {
+    const seat = Array.from({ length: 4 }, () => Math.floor(next() * 65535))
+    const [x, z] = seat.map((v) => Math.min(parts - 1, Math.floor((v / 65535) * parts)))
+    fields[z * parts + x].push(...seat)
+  }
+  return fields.map((seats) => {
+    const g = new T.InstancedBufferGeometry()
+    g.setIndex(shape.index)
+    for (const name of ['position', 'normal']) g.setAttribute(name, shape.getAttribute(name))
+    g.setAttribute('seat', new T.InstancedBufferAttribute(new Uint16Array(seats), 4, true))
+    g.instanceCount = seats.length / 4
+    return g
+  })
 }
 
 const common = `
@@ -83,6 +91,9 @@ const gravelPlace = `
       // Feet and brooms push some of it up against the kerb, more here and less there.
       float kerb_=1.-smoothstep(.03,.3,min(abs(at.x-${gravelPaths.east[1].toFixed(2)}),abs(at.x-(${gravelPaths.west[0].toFixed(2)}))));
       if(path_&&pick<.3+1.1*smoothstep(.25,.7,lies_)+.8*kerb_*smoothstep(.3,.6,textureLod(wearMap,at.yy*vec2(.21,.13),0.).b)) size=metres*vec3(1.,.4+.3*fract(seat.w*23.),.6+.6*fract(seat.w*17.));
+      // The gravel rises to the kerb.
+      float bank_=max(0.,1.-min(abs(at.x-${gravelPaths.east[1].toFixed(2)}),abs(at.x-(${gravelPaths.west[0].toFixed(2)})))/${gravelBank.width.toFixed(2)});
+      if(path_) raised=${gravelBank.height.toFixed(3)}*bank_*bank_;
       float tone=.34+.3*fract(seat.w*57.);
       // The underside sits in its own shade.
       looseColour=tone*mix(vec3(1.,.955,.88),vec3(.95,.98,1.),fract(seat.w*91.)*.7)*mix(.8,1.06,smoothstep(-.7,.3,position.y));`
@@ -123,7 +134,7 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3) {
       kind: { value: kind },
       cityPlan: { value: groundPicture.value ?? litter },
       // Metres a side.
-      tile: { value: [13, 30, 26, 15][kind] },
+      tile: { value: sides[kind] },
       litterMap: { value: litter },
       wearMap: { value: maps.wearMap },
       zoneMap: { value: maps.zoneMap },
@@ -148,6 +159,7 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3) {
         float turn=6.2831853*fract(seat.w*7.+pick*3.);
         mat2 spin=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
         vec3 size=vec3(0.);
+        float raised=0.;
         float lying=0.;
         looseColour=vec3(0.);
         if(kind==3){
@@ -174,7 +186,7 @@ ${stonePlace}
           `
         vec3 transformed=position*size;
         transformed.xz=spin*transformed.xz+at;
-        transformed.y+=(kind!=2?vergeY(zone.x)+clichyFloor(at):.034+.028*step(.55,lying))+size.y*.35;`,
+        transformed.y+=(kind!=2?vergeY(zone.x)+clichyFloor(at):.034+.028*step(.55,lying))+raised+size.y*.35;`,
         )
     s.fragmentShader =
       'varying vec3 looseColour;\n' +
@@ -183,26 +195,80 @@ ${stonePlace}
   return mat
 }
 
+// One kind of loose piece. Its tile is cut into `parts` by `parts` fields, and only the
+// fields in view are drawn: most stones lie beside the visitor or behind the back.
+// Presented as a LOD, so the eye's own selection updates it once a frame.
+export class Scatter extends T.LOD {
+  side: number
+  parts: number
+  absent: (x: number, z: number) => boolean
+  frustum = new T.Frustum()
+  clip = new T.Matrix4()
+  ball = new T.Sphere()
+  constructor(side: number, parts: number, absent: (x: number, z: number) => boolean) {
+    super()
+    this.side = side
+    this.parts = parts
+    this.absent = absent
+  }
+  update(camera: T.Camera) {
+    const [x, y, z] = camera.matrixWorld.elements.slice(12, 15)
+    // Nothing to place on the deck or in high flight.
+    const none = y > 9 || this.absent(x, z)
+    this.clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    this.frustum.setFromProjectionMatrix(this.clip, camera.coordinateSystem, camera.reversedDepth)
+    for (const [k, field] of this.children.entries())
+      field.visible = !none && fieldPlaces(k, this.parts, this.side, x, z).some((p) => this.shows(p))
+  }
+  shows([x, z]: readonly [number, number]) {
+    this.ball.center.set(x, 0.05, z)
+    this.ball.radius = (this.side / this.parts) * Math.SQRT1_2 + 0.15
+    return this.frustum.intersectsSphere(this.ball)
+  }
+}
+
+// Where the middle of field k lies for a visitor at x and z. The tile wraps half a side
+// away, so a field on that line lies on both sides of it. The shader has nothing left to
+// draw beyond half a side, in any direction.
+export function fieldPlaces(k: number, parts: number, side: number, x: number, z: number) {
+  const wide = side / parts
+  const along = (n: number, eye: number) => {
+    const from = (n + 0.5) * wide - eye + side / 2,
+      d = from - Math.floor(from / side) * side - side / 2
+    return Math.abs(d) > (side - wide) / 2 ? [d, d - Math.sign(d) * side] : [d]
+  }
+  const short = (d: number) => Math.max(0, Math.abs(d) - wide / 2)
+  return along(k % parts, x).flatMap((dx) =>
+    along(Math.floor(k / parts), z)
+      .filter((dz) => Math.hypot(short(dx), short(dz)) < side / 2)
+      .map((dz) => [x + dx, z + dz] as const),
+  )
+}
+
+// Metres a side of the tile of each kind.
+const sides = [13, 30, 26, 15]
 function add(
   scene: T.Scene,
   name: string,
-  g: T.InstancedBufferGeometry,
+  [shape, count, seed]: [shape: T.BufferGeometry, count: number, seed: number],
   mat: T.Material,
+  side: number,
+  parts: number,
   layer: number,
   absent = (x: number, z: number) => Math.abs(x) < 24 && Math.abs(z) < 58,
 ) {
-  const mesh = new T.Mesh(g, mat)
-  mesh.name = name
-  mesh.frustumCulled = false
-  mesh.receiveShadow = true
-  mesh.layers.set(layer)
-  const count = g.instanceCount
-  // Nothing to place on the deck or in high flight.
-  mesh.onBeforeRender = (_r, _s, camera) => {
-    const { x, y, z } = camera.position
-    g.instanceCount = y > 9 || absent(x, z) ? 0 : count
+  const all = new Scatter(side, parts, absent)
+  all.name = name
+  all.layers.set(layer)
+  for (const g of scatter(shape, count, seed, parts)) {
+    const mesh = new T.Mesh(g, mat)
+    mesh.name = name
+    mesh.frustumCulled = false
+    mesh.receiveShadow = true
+    mesh.layers.set(layer)
+    all.add(mesh)
   }
-  scene.add(mesh)
+  scene.add(all)
 }
 
 // 'broken' leaves a crushed stone with uneven sides instead of a water-worn one.
@@ -281,24 +347,28 @@ function litterMap(trees: Tree[]) {
 
 export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[], layer: number) {
   const litter = litterMap(trees)
-  add(scene, 'Loose gravel', scatter(pebble(), 7000, 19250428), finish(maps, litter, 0), layer)
+  add(scene, 'Loose gravel', [pebble(), 7000, 19250428], finish(maps, litter, 0), sides[0], 3, layer)
   add(
     scene,
     'Path gravel',
-    scatter(pebble(0.3), 34000, 19250606),
+    [pebble(0.3), 34000, 19250606],
     finish(maps, litter, 3),
+    sides[3],
+    6,
     layer,
     (x, z) => !onGravel(x, z),
   )
   if (!trees.length) return
-  add(scene, 'Leaf litter', scatter(leaf(), 3600, 19250704), finish(maps, litter, 1), layer)
+  add(scene, 'Leaf litter', [leaf(), 3600, 19250704], finish(maps, litter, 1), sides[1], 1, layer)
   if (!groundPicture.value) return
   // Beyond the plan of the site the city's ground lies level.
   add(
     scene,
     'Garden litter',
-    scatter(leaf(), 3600, 19251012),
+    [leaf(), 3600, 19251012],
     finish(maps, litter, 2),
+    sides[2],
+    1,
     layer,
     (x, z) => !inGardens(x, z, 20),
   )
