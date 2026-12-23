@@ -155,10 +155,13 @@ export const hasVersions = (mesh: T.Object3D, versions: Versions) => void swappi
 type Share = (distance: number) => number
 const thinning = new WeakMap<T.Object3D, Share>()
 export const thinsBy = (mesh: T.Object3D, share: Share) => void thinning.set(mesh, share)
-// Told which camera looks, whenever a mesh is in the picture.
+// Told which camera looks, whenever one does that could see a mesh, also if the mesh is
+// not in the picture: whoever stands with their back to a door still wants it open.
 const watching = new WeakMap<T.Object3D, (camera: T.Camera) => void>()
-export function whenSeen(mesh: T.Object3D, tell: (camera: T.Camera) => void) {
+export const isWatched = (mesh: T.Object3D) => watching.has(mesh)
+export function whenLooking(mesh: T.Object3D, tell: (camera: T.Camera) => void) {
   watching.set(mesh, tell)
+  mesh.frustumCulled = false
   mesh.onBeforeRender = (_renderer, _scene, camera) => tell(camera)
 }
 // What moves by itself after the scene is built.
@@ -404,7 +407,7 @@ function eligible(mesh: T.Object3D): mesh is T.Mesh {
   if (Array.isArray(m) || !(m instanceof T.MeshStandardMaterial)) return false
   if (m.transparent || m.alphaTest > 0 || m.alphaToCoverage || m.alphaHash || !m.visible) return false
   if (
-    !(mesh.frustumCulled || refilled(mesh)) ||
+    !(mesh.frustumCulled || refilled(mesh) || watching.has(mesh)) ||
     mesh.morphTargetInfluences ||
     mesh instanceof T.SkinnedMesh
   )
@@ -1718,7 +1721,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       slope: slopeFor(eye, texel),
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
-      flat: (probe?.flat ?? 0.2) * texel,
+      flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -1785,12 +1788,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     const trusts = group.number !== undefined && eye.layers.isEnabled(3) && !probe?.sorted
     for (let n = 0; n < items.length; n++) {
       const item = items[n]
-      const looks = !trusts || !!item.tell
-      if (looks && outside(list, 6 * n)) continue
+      if (item.tell && to === group.colour && item.mesh.layers.test(eye.layers)) item.tell(eye)
+      if (!trusts && outside(list, 6 * n)) continue
       const { mesh, chain, box, from, to: end, versions, share } = item
       if (!mesh.visible || !mesh.layers.test(eye.layers)) continue
-      if (!chain.every((o) => o.visible) || (looks && hidden?.(box, mesh))) continue
-      if (to === group.colour) item.tell?.(eye)
+      if (!chain.every((o) => o.visible) || (!trusts && hidden?.(box, mesh))) continue
       if (item.steps && !lists) {
         bits[item.number! >> 5] |= 1 << (item.number! & 31)
         // How many there will be only the card knows.
@@ -1804,7 +1806,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           eye: place.set(at[12], at[13], at[14]),
           focal,
           error: probe?.error ?? error,
-          texel,
+          texel: texel * (softer.get(eye) ?? 1),
           hidden: hidden && ((box) => hidden(box, mesh)),
         }
         for (const copy of steps) {

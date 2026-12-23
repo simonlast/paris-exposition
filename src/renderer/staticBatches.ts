@@ -4,7 +4,7 @@ import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
 import { paneMasks } from './paneMask.ts'
 import type { shopOccluders } from './occluders.ts'
-import { joinedIn, trimsOnly, type Hidden } from './joined.ts'
+import { isWatched, joinedIn, trimsOnly, type Hidden } from './joined.ts'
 
 // The eight corners of an affine instance box repeat each endpoint four
 // times. Each row reaches its lower bound at the corner chosen by the
@@ -319,6 +319,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         for (const item of still(scene)) {
           const { mesh } = item
           if (!mesh.visible || !mesh.layers.test(camera.layers) || !unseen(item, view, cover)) continue
+          if (isWatched(mesh)) continue
           restore.push(mesh)
           mesh.visible = false
         }

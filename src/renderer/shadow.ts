@@ -1,7 +1,7 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
 import { castShadows } from './cast.ts'
-import { trimsOnly } from './joined.ts'
+import { softer, trimsOnly } from './joined.ts'
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
 import {
@@ -171,6 +171,9 @@ function siteSun(light: T.DirectionalLight) {
     cityTexel: { value: new T.Vector3() },
   }
   shadow.mapSize.set(siteSize, siteSize)
+  // What it lights is looked up at least 9 cm off its surface (siteLight), so a shape may be
+  // two fifths of a dot off and still not stand in its own shade.
+  softer.set(shadow.camera, 2)
   const map = (shadow.map = shadowTarget(shadow, T.UnsignedShortType))
   // Each part clears and fills its own band.
   map.scissorTest = true
