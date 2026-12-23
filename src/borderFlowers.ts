@@ -694,3 +694,56 @@ export function copperleaf(w: Weave) {
     }
   }
 }
+
+// A snapdragon, 0.5 m: a few leafy stems, each with a dense spike that opens from below. Two round
+// lips close the mouth of every flower. Flowers are grown white and take the colour of the plant.
+// Plate LXXI of the report's volume on gardens, before the wall of Vacherot's garden.
+export function snapdragon(w: Weave) {
+  const dark: Rgb = [0.055, 0.09, 0.04],
+    fresh: Rgb = [0.18, 0.24, 0.1],
+    stalk: Rgb = [0.19, 0.24, 0.11]
+  for (let k = 0; k < 4; k++) {
+    w.part(1, k)
+    const a = k * 2.39996 + w.jit(0.4),
+      tall = (k ? 0.4 : 0.5) * (0.85 + 0.25 * w.rnd())
+    const path = shoot(w, V(0.02 * Math.cos(a), -0.02, 0.02 * Math.sin(a)), V((k ? 0.26 : 0.05) * Math.cos(a), 1, (k ? 0.26 : 0.05) * Math.sin(a)).normalize(), tall, 9, 0.03, -0.02)
+    if (w.coarse < 9) w.stem(path, 0.0032, 0.0018, stalk, 0.6, 0.35)
+    for (let i = 0; i < 20; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = 0.05 + (0.52 * i) / 20,
+        b = i * 2.39996 + k
+      const { p } = along(path, t)
+      const long = 0.052 * (0.8 + 0.4 * w.rnd()) * (1.1 - 0.5 * t)
+      const out = V(Math.cos(b), 0.5 + w.jit(0.3), Math.sin(b)).normalize()
+      w.oval(p.clone().addScaledVector(out, 0.3 * long), out, V(-out.x * 0.6, 1, -out.z * 0.6).normalize(), long, 0.3 * long, mix(dark, fresh, w.rnd()), 0.25 + 0.75 * smooth(1.8 * t), 0.35)
+    }
+    const flowers = 20
+    for (let i = 0; i < flowers; i++) {
+      if (w.part(3, k, i) >= 1) continue
+      const s = i / (flowers - 1),
+        t = 0.52 + 0.47 * s,
+        b = i * 2.39996 + 2 * k
+      const { p, d } = along(path, t)
+      const out = V(Math.cos(b), 0.12, Math.sin(b)).normalize()
+      if (s > 0.8) {
+        // Green buds close the tip.
+        if (w.coarse < 9) w.stem([p, p.clone().addScaledVector(out, 0.008).addScaledVector(d, 0.006)], 0.0035, 0.0015, [0.4, 0.44, 0.28], 0.9, 0.5)
+        continue
+      }
+      const size = 0.0165 * (1.05 - 0.5 * s) * (0.9 + 0.2 * w.rnd())
+      const c = 0.9 + 0.1 * w.rnd()
+      const mouth = p.clone().addScaledVector(out, 0.017 * (1.1 - 0.4 * s))
+      if (w.coarse > 1) {
+        w.floret(mouth, out, (1.5 * size) / w.grown, [c, c, 0.95 * c], 0.95, 0.5, { wide: 1.2 })
+        continue
+      }
+      const side = V(-out.z, 0, out.x)
+      for (const [x, y, k2] of [[-0.42, 0.62, 1], [0.42, 0.62, 1], [-0.62, -0.42, 0.95], [0.62, -0.42, 0.95], [0, -0.72, 1]]) {
+        const way = side.clone().multiplyScalar(x).addScaledVector(d, y).normalize()
+        w.petal(mouth, way, out, 1.25 * size * k2, 1.25 * size, [c, c, 0.95 * c], 0.95, 0.5, 0.45)
+      }
+      // The yellowish palate between the lips.
+      w.disc(mouth.clone().addScaledVector(out, 0.004), side, out, 0.32 * size, [c, 0.93 * c, 0.6 * c], 0.9, 0.5, { cup: -0.5, kind: Kind.petal })
+    }
+  }
+}
