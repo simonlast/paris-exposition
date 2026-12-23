@@ -30,7 +30,7 @@ def ridge(a, s):
     return np.maximum((xx + yy) / 2 + np.sqrt((xx - yy) ** 2 / 4 + xy**2), 0) * s**1.5
 
 
-def marble(name, file, hidden, joints, fine, quality=80):
+def marble(name, file, hidden, joints, fine, strength=1, quality=80):
     """White stone with the veins of the plate. `hidden` is what stands before it, in
     pixels: boxes, or circles given as (x, y, r). Veins run on across `joints`."""
     a = read(file)
@@ -55,12 +55,13 @@ def marble(name, file, hidden, joints, fine, quality=80):
     # Specks are dust and grain, not veins.
     _, lab, stats, _ = cv2.connectedComponentsWithStats(np.uint8(vein > 0.12), connectivity=8)
     vein *= soft(np.float32((stats[:, 4] > 150) & (np.arange(len(stats)) > 0))[lab], 1)
-    vein = soft(vein, 0.7)
+    # The veins break up in the grain of the plate; a wider blur joins them again.
+    vein = np.maximum(soft(vein, 0.8), 0.9 * soft(vein, 2.2))
     haze = np.clip((soft(even, fine * 14) - soft(even, fine * 3)) * 26 * free, 0, 1)
     haze = np.maximum(haze, np.clip(soft(vein, fine * 4) * 1.6, 0, 0.8))
     white, grey, dark = map(np.float32, [(228, 224, 214), (194, 191, 186), (104, 104, 110)])
     out = white + (grey - white) * (0.75 * haze)[..., None]
-    out = out + (dark - out) * vein[..., None]
+    out = out + (dark - out) * (strength * vein)[..., None]
     drift = soft(rng.normal(0, 1, a.shape).astype(np.float32), 45)
     out *= 1 + 0.014 * (drift / drift.std())[..., None]
     save(name, out, quality)
@@ -74,6 +75,7 @@ marble(
     [box(0, 78, 206, 158), box(613, 342, 142), box(222, 474, 825, 648), box(440, 600, 630, 774), box(0, 516, 46, 774), box(860, 0, 943, 774)],
     [box(232, 0, 266, 774), box(454, 0, 462, 774), box(0, 0, 943, 16), box(0, 758, 943, 774)],
     1.7,
+    0.5,
 )
 shift = lambda x, y, X, Y: box(max(0, x - 943), y, X - 943, Y)
 marble(
@@ -82,6 +84,7 @@ marble(
     [shift(1086, 126, 1660, 552), shift(1112, 526, 1690, 586), shift(1540, 516, 1800, 774), shift(943, 0, 1000, 774), shift(990, 76, 1024, 126), shift(1770, 86, 1800, 130)],
     [shift(943, 0, 1800, 28), shift(943, 757, 1800, 774), shift(1010, 0, 1026, 774), shift(1728, 0, 1744, 774), shift(1090, 0, 1100, 774), shift(1646, 0, 1656, 774)],
     1.7,
+    0.5,
 )
 marble(
     "house-paonazzo-bath",
