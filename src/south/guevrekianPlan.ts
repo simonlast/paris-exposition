@@ -18,7 +18,7 @@ export const levels = {
   // Water at the back, in the middle and in the two lower basins.
   back: -0.03, middle: -0.345, side: -0.64, floor: -0.8,
 }
-export const ball = { at: 2.41, y: 0.885, r: 0.71 }
+export const ball = { u: 2.41, v: 2.35, y: 0.885, r: 0.71 }
 export const stand = { wide: 1.5, from: 3.15, to: 3.82, top: 0.14 }
 export const lamp = { at: -1, y: 0.56, h: 1.05 }
 // Corner of the block by the road, which way its long side runs, and its size.
