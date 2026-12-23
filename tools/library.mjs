@@ -81,7 +81,8 @@ function shadeOf() {
  */
 export const drawnBefore = join(root, 'tools/shade')
 function takeShade() {
-  if (shadeOf()) return
+  // What a hosted machine keeps from its last build may be an earlier set.
+  if (!process.env.CI && shadeOf()) return
   const file = join(drawnBefore, 'made.json')
   if (existsSync(file)) {
     const { cut, ...made } = JSON.parse(readFileSync(file))
