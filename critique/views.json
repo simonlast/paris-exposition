@@ -23664,5 +23664,78 @@
    }
   ],
   "pictures": []
+ },
+ "A45563S": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "Boughs close the sky over the building and cover the stepped top of its walls; the photograph has open sky and the whole roofline clear, with the crowns only behind and at the right",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-32",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "Boughs close the sky over the building and cover the stepped top of its walls; the photograph has open sky and the whole roofline clear, with the crowns only behind and at the right",
+     "The front is camouflaged by blotches of leaf shadow and more than three stops too dark in shade; the photograph is one pale, evenly lit wall",
+     "The two carved women break up into arcs and dashes; the photograph has two complete figures in one continuous fine line",
+     "The basin reads as red brick with faint smudges; the photograph has a buff wall with a blue band of waves and scattered discs, and real water",
+     "The path is a brown rippled sheet; the photograph has pale loose gravel",
+     "The pavilion with patterned tiles behind the right porch is a blank beige wall",
+     "The standard tree at the right is a black ragged mass; the photograph has a round leafy head on a slim stem",
+     "The rafter ends are bent hooks; the photograph has round scrolls with a cut spiral",
+     "The painting in the left porch is nearly black"
+    ],
+    "holds": "The building, porches, kerbs and planted lawns stand where the photograph has them",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "carved women in fragments, flat water"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "painting nearly black"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "hooks instead of scrolls"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "brown rippled path, broken planting lines"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "black standard tree, blank wall behind"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "boughs over the parapet"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

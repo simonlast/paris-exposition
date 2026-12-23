@@ -380,6 +380,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "waxy carving of piers and cornice, then the yellow ceiling"
+      },
+      "A45563S": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "crushed blacks under a canopy that should be open sky"
       }
     }
   }

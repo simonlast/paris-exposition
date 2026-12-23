@@ -407,6 +407,40 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 
 **Next:** The floor is matt. The photograph has dark polished boards that mirror the pillars.
 
+## A45563S
+
+**Limoges · Carved pier and basin** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45563S.webp" width="300" alt="Photograph A45563S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. Boughs close the sky over the building and cover the stepped top of its walls; the photograph has open sky and the whole roofline clear, with the crowns only behind and at the right
+2. The front is camouflaged by blotches of leaf shadow and more than three stops too dark in shade; the photograph is one pale, evenly lit wall
+3. The two carved women break up into arcs and dashes; the photograph has two complete figures in one continuous fine line
+4. The basin reads as red brick with faint smudges; the photograph has a buff wall with a blue band of waves and scattered discs, and real water
+5. The path is a brown rippled sheet; the photograph has pale loose gravel
+6. The pavilion with patterned tiles behind the right porch is a blank beige wall
+7. The standard tree at the right is a black ragged mass; the photograph has a round leafy head on a slim stem
+8. The rafter ends are bent hooks; the photograph has round scrolls with a cut spiral
+9. The painting in the left porch is nearly black
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | carved women in fragments, flat water |
+| 02 | fail | fail | painting nearly black |
+| 03 | fail | fail | hooks instead of scrolls |
+| 04 | fail | fail | brown rippled path, broken planting lines |
+| 05 | fail | fail | black standard tree, blank wall behind |
+| 06 | fail | fail | boughs over the parapet |
+
+**Next:** The plate is lit evenly by a bright sky, and our walls lie in the shade of the trees.
+
 ## A46201
 
 **Czechoslovakia · Garden in September** · matters 3 of 5
