@@ -158,13 +158,13 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: -103.9, z: -90.1, as: { height: 14.2, width: 0.42 } },
   { x: -96.6, z: -90.9, as: { height: 14.8, width: 0.55 } },
   { x: -89.4, z: -91.9, as: { height: 14.1, width: 0.6 } },
-  // Beside the flag of the Greek house, no wider than their neighbours at Turkey.
-  { x: -145.3, z: -68.2, as: { height: 11.5, width: 0.5 } },
-  { x: -152.3, z: -67.4, as: { height: 11.8, width: 0.55 } },
+  // Beside the flag of the Greek house: the dark mass at the upper left of A45553.
+  { x: -145.3, z: -68.2, as: { height: 12.6, width: 0.85 } },
+  { x: -152.3, z: -67.4, as: { height: 12.2, width: 0.55 } },
   // Beside the cameras of the Greek house, A45553 and A47119S.
-  { x: -147.4, z: -85.6, as: { height: 14.5, width: 0.75, high: true } },
-  { x: -154.6, z: -84.8, as: { height: 14.9, width: 0.73, high: true } },
-  { x: -159.7, z: -66.3, as: { height: 14.9, width: 0.73, high: true } },
+  { x: -147.4, z: -85.6, as: { height: 15.06, width: 1, angle: 0, exact: true, traced: 8 } },
+  { x: -154.6, z: -84.8, as: { height: 14.9, width: 0.6, high: true } },
+  { x: -159.7, z: -66.3, as: { x: -159.6, z: -65.6, height: 14.9, width: 0.73, high: true } },
   { x: -166.7, z: -65.7, as: { height: 14.6, width: 0.76, high: true } },
   // Before the Halte-relais. A45626S has no trunk where the plan's ring stands, so it
   // is just past the right edge; the young one is thin, and plate II-51 sees the lattice clear.
