@@ -4,8 +4,8 @@ import { courtEdge } from '../petit/court.ts'
 import { dome, drum } from '../petit/sides.ts'
 import { fill, inset, type Ring } from './paris.ts'
 
-const stone = 0x968f83,
-  pale = 0xa09a8d,
+const stone = 0xafaca0,
+  pale = 0xbab6aa,
   slate = 0x4b4e52,
   lead = 0x686963,
   glazing = 0x8f938f
