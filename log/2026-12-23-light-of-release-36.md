@@ -15,7 +15,7 @@
 - `src/parisLight.ts` held nine plates twice after a merge. The second entry never counted and is gone.
 
 - Shade is bluer. Three threads measured it on their own: in A45557S the road in shade has a red of .80 of its blue and ours had 1.12, on the bridge (A45530) a shaded wall is neutral beside the road and ours was 1.15. The light of the sky keeps 85 percent of its colour, not 60, and light thrown back loses three quarters of its warmth out of doors. Covered walks and porches count as outdoors.
-- Edges of shadows on the ground ran in steps of two dots, because each block of four dots shared the mean of its samples. Every dot now takes its own 16, all in one pattern. Leaves, with 5, still share.
+- Edges of shadows on the ground ran in steps of two dots, because each block of four dots shared the mean of its samples. Every dot now takes its own 16, all in one pattern. Leaves, with 5, still share. Sixteen dots in one pattern broke a patch of sun the size of a hand, under the trees of the esplanade, into a rosette. In the soft rim a dot now takes 48; in plain sun or shade the first 16 agree and it stops there.
 - `smoke` in `src/parisLight.ts` thickens the air of one photograph. In pc-esplanade-day the far palace sinks back and the sky stays blue. More `haze` had turned the sky grey.
 - A47066: the hall stands with its back to the sun and is still nearly as light as the paving on the plate, so its sky is strong and its sun weak.
 
