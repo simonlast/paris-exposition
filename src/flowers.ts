@@ -566,10 +566,12 @@ export function salvia(w: Weave) {
 
 // Blood-leaf, a bedding plant grown for dark red foliage: round puckered
 // leaves in pairs, 30 cm high. The front band in A46194S.
-export function bloodleaf(w: Weave) {
-  const dark: Rgb = [0.034, 0.017, 0.017],
-    fresh: Rgb = [0.142, 0.058, 0.043],
-    tip: Rgb = [0.24, 0.115, 0.088]
+// `dusty` is the plum-coloured kind round the elephants: broader leaves that hang
+// like scales, dull below and rosy at the tips. A46203S.
+export function bloodleaf(w: Weave, dusty = false) {
+  const dark: Rgb = dusty ? [0.05, 0.028, 0.034] : [0.034, 0.017, 0.017],
+    fresh: Rgb = dusty ? [0.155, 0.084, 0.09] : [0.142, 0.058, 0.043],
+    tip: Rgb = dusty ? [0.27, 0.155, 0.145] : [0.24, 0.115, 0.088]
   for (let k = 0; k < 13; k++) {
     w.part(1, k)
     const a = k * 2.39996,
@@ -583,23 +585,23 @@ export function bloodleaf(w: Weave) {
         b = Math.floor(i / 2) * 1.5 + (i % 2) * Math.PI + k
       const { p } = along(path, t)
       const at = p.clone().add(bearing(b, 0.5).multiplyScalar(0.013))
-      const size = 0.036 * (0.6 + 0.65 * w.rnd()) * (1.25 - 0.55 * t)
+      const size = (dusty ? 0.043 : 0.036) * (0.6 + 0.65 * w.rnd()) * (1.25 - 0.55 * t)
       const young = w.rnd()
       // The pair at the tip stands up.
-      const out = bearing(b, 0.35 + 0.9 * t ** 3 + w.jit(0.4)).normalize(),
+      const out = bearing(b, (dusty ? -0.25 : 0.35) + 0.9 * t ** 3 + w.jit(0.4)).normalize(),
         face = bearing(b, 1.7).add(V(w.jit(0.4), 0, w.jit(0.4))).normalize(),
         // The youngest pair at a tip is pink, and one leaf in five has stayed olive,
         // which mottles a bed from afar. A46194S, A46336S.
         c =
-          t > 0.8 && young > 0.82
+          t > 0.8 && young > (dusty ? 0.3 : 0.82)
             ? mix(fresh, tip, 0.7 * w.rnd())
-            : young < 0.2
+            : young < 0.2 && !dusty
               ? mix([0.06, 0.066, 0.026], [0.165, 0.17, 0.066], w.rnd())
               : mix(dark, fresh, young * young * 0.8 + 0.25 * t),
         // Dark hollows part one plant from the next.
         access = 0.08 + 0.92 * smooth(1.25 * (p.y / 0.22) - 2.6 * r)
-      if (w.fine) leaf(w, at, out, face, 1.1 * size, 0.42 * size, 0.38, c, access)
-      else w.oval(at, out, face, size, 0.62 * size, c, access, 0.35)
+      if (w.fine && !dusty) leaf(w, at, out, face, 1.1 * size, 0.42 * size, 0.38, c, access)
+      else w.oval(at, out, face, size, (dusty ? 0.82 : 0.62) * size, c, access, 0.35)
     }
   }
 }
