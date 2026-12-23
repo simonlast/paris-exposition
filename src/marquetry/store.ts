@@ -49,9 +49,16 @@ const urgent = 4
 const hurry = 4
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
-// Once everything has been made coarser, the card needs so many answers until it no longer
-// counts what was finer before.
-const settle = 6
+// When a view does not fit, everything gets coarser by whole notches of so much.
+const notch = 1.1
+export const notches = 36
+/** The first notch at which nobody needs a step that is missed by so much. */
+export const notchOf = (by: number) =>
+  Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(notch) - 1e-6)))
+// The share of the room that views may fill. The rest is for what they needed a moment ago.
+const share = 0.94
+// After so many answers without room, though all should fit, it is taken for smaller.
+const settle = 8
 
 /** Which steps are there, whatever the order they come in. */
 export function readied(pieces: Pieces, source: Source, readerOf = reader()): Shape {
@@ -111,10 +118,18 @@ export type Reader = {
   moved(shape: Shape, piece: number): void
   /** Whether what a step replaces may be drawn, is on its way or is away. */
   turned(shape: Shape, step: number): void
-  /** Whether a step was in use a moment ago. */
+  /** Whether a view needs a step, or it has only just come. */
   uses(shape: Shape, step: number): boolean
-  /** Goes up whenever it knows anew what is in use. */
+  /** Goes up whenever it knows anew what is needed. */
   heard(): number
+  wants(): Wants
+}
+/** What all views together need, whatever is there. */
+export type Wants = {
+  /** The bytes of the steps that nobody needs any more from each notch on. */
+  above: Float64Array
+  /** What is needed only when everything is finer than this many times coarser is not counted. */
+  floor: number
 }
 /**
  * `bytes` is the most room it takes on the card. With `corners`, those of a piece
@@ -152,7 +167,7 @@ export function storeOf(
     bind: () => bind(),
     texture: () => texture!,
     reader: undefined as Reader | undefined,
-    /** Bytes that the reader has in use. */
+    /** Bytes of what the reader needs. */
     read: 0,
     /** Goes up whenever something comes, so that cuts which missed it look again. */
     version: 0,
@@ -178,14 +193,19 @@ export function storeOf(
     waits: () => asked.length + came.length + away > 0,
   }
   let calls = 0,
-    strained = 0
+    strained = 0,
+    // How many times coarser, in notches, and what was known when that was looked at last.
+    at = 0,
+    judged = -1,
+    // The notch that did not fit when everything was last made coarser.
+    tooFine = -1,
+    // How often in a row there was no room, and what then counts as all of it.
+    short = 0,
+    fits = share * line * limit
   let away = 0,
     starved = false,
     // What the reader had told when there was no room.
     fullAt = -1,
-    // What it had told when all was made coarser, and the bytes in use that proved too many.
-    strainedAt = -settle,
-    tooMany = 0.8 * line * limit,
     // Bytes of what cuts use now, and of the simplest pieces.
     needed = 0
 
@@ -412,6 +432,50 @@ export function storeOf(
     if (s >= 0) letGo(shape as Inner, s)
   }
   /**
+   * How much coarser everything has to be follows from what the views need, and not from
+   * what is there or came first. So a view ends the same whichever way it was come to.
+   */
+  function judge(reader: Reader) {
+    if (reader.heard() === judged) return
+    judged = reader.heard()
+    if (fullAt < judged - 1) short = 0
+    const { above, floor } = reader.wants()
+    const needs = (from: number) => {
+      let sum = needed
+      for (let k = from + 1; k <= notches; k++) sum += above[k]
+      return sum
+    }
+    let to = at
+    while (to < notches && needs(to) > fits) to++
+    // Finer again by one notch at a time, or it would be seen. What was too much a moment ago
+    // has to fit with some to spare, since other pieces do not hide quite the same.
+    if (to > at) tooFine = to - 1
+    else if (
+      at &&
+      notch ** (at - 1) >= floor &&
+      needs(at - 1) <= (tooFine === at - 1 ? 0.97 : 1) * fits
+    ) {
+      to--
+      tooFine = -1
+    }
+    store.read = needs(to) - needed
+    if (to === at) return
+    const by = notch ** (to - at)
+    at = to
+    store.strain = notch ** at
+    // What was asked for may not be needed any more.
+    for (const list of [asked, came])
+      for (const one of list.splice(0)) {
+        one.by /= by
+        if (one.by > 1) (list as (typeof one)[]).push(one)
+        else forget(one)
+      }
+  }
+  function forget({ shape, step }: { shape: Inner; step: number }) {
+    shape.state[step] = 0
+    store.reader?.turned(shape, step)
+  }
+  /**
    * Send up to so many bytes of what was asked for, what is missed most first, and take no
    * longer than so many milliseconds. Both may be more while something is far too rough.
    */
@@ -424,20 +488,15 @@ export function storeOf(
     const before = store.sent
     let full = false
     calls++
+    if (store.reader) judge(store.reader)
     // Finer again, but only if that will fit, or it would go back and forth for ever. A
     // tenth finer takes a fifth more room at the most.
-    if (store.strain > 1 && ++strained % 30 === 0 && 1.25 * (needed + store.read) < tooMany)
-      if (!store.reader || store.reader.heard() - strainedAt >= settle) {
-        store.strain = Math.max(1, store.strain / 1.1)
-        strainedAt = store.reader?.heard() ?? 0
-      }
+    else if (store.strain > 1 && ++strained % 10 === 0 && 1.25 * needed < 0.8 * line * limit)
+      store.strain = Math.max(1, store.strain / 1.1)
     const old = asked.filter(({ call }) => calls - call > patience)
     if (old.length) {
       asked = asked.filter(({ call }) => calls - call <= patience)
-      for (const { shape, step } of old) {
-        shape.state[step] = 0
-        store.reader?.turned(shape, step)
-      }
+      for (const one of old) forget(one)
       store.version++
     }
     // They would wait for ever if what they need was given up.
@@ -478,23 +537,16 @@ export function storeOf(
     // What is still wanted will be asked for again.
     if (full) {
       starved = true
-      fullAt = store.reader?.heard() ?? -1
-      // Unless what is out of view will do.
-      const uses = needed + store.read
-      if (!store.reader) {
-        if (uses > 0.8 * line * limit) store.strain = Math.min(32, 1.1 * store.strain)
-      } else if (fullAt - strainedAt >= settle) {
-        // By as much as what is left over would need.
-        let more = 0
-        for (const { shape, step } of [...asked, ...came]) more += shape.bytes[step]
-        store.strain = Math.min(32, store.strain * Math.min(1.5, Math.max(1.1, 1 + more / uses)))
-        strainedAt = fullAt
-        tooMany = Math.min(uses, 0.8 * line * limit)
-      }
-      for (const { shape, step } of [...asked, ...came]) {
-        shape.state[step] = 0
-        store.reader?.turned(shape, step)
-      }
+      if (store.reader) {
+        // Room may be in parts too small to use.
+        if (fullAt < judged && ++short > settle) {
+          fits = Math.max(0.5 * line * limit, 0.95 * fits)
+          short = 0
+        }
+        fullAt = judged
+        // Unless what is out of view will do.
+      } else if (needed > 0.8 * line * limit) store.strain = Math.min(32, 1.1 * store.strain)
+      for (const one of [...asked, ...came]) forget(one)
       asked = []
       came = []
     }
