@@ -630,6 +630,7 @@ export const survey: (Match & { scope: string })[] = [
   // Solved together, with the tower that A47136S gives as their scale.
   {
     id: 'A46130S',
+    preview: true,
     name: 'Belgium · Garden and well',
     stop: 0,
     ref: '75',
@@ -648,6 +649,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A73770X',
+    preview: true,
     name: 'Belgium · Garden windows',
     stop: 0,
     ref: '75',
