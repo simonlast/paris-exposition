@@ -279,7 +279,7 @@ function showcase(w: number, i: number) {
   box(0, head - 0.045, 0.03, open + 0.24, 0.03, 0.035, 0x4b4640)
   box(bar, sill, point, 0.028, high, 0.03, 0x6d665c)
   if (i === 1) {
-    relief('clichy-cloth', rosetteCloth, 0.13, sill + 0.012, -0.62, 1.02, 1.02, 1, 0xffffff)
+    relief('clichy-cloth', rosetteCloth, 0.13, sill + 0.012, -0.62, 1.02, 1.02, 1, 0xa09ea2)
     lozenge(0.19, sill + 1.75, -0.55)
     return
   }

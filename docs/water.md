@@ -17,7 +17,7 @@ The 1925 plates show small pools as dark water, a little green with silt (lightn
 
 - Lalique's fountain (`src/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water.
 - The fountain heads of the main gate are plaster, cast to look like water. Nothing runs there.
-- Roux-Spitz's fountain stands dry over a still basin in its plate (volume XI, LXXVIII).
+- Roux-Spitz's fountain stands dry over a still basin in its plate (volume XI, LXXVIII). No picture of it running was found on 23 December 2026. The Canadian Centre for Architecture has an album of the architect's fountains, not online ([record](https://www.cca.qc.ca/en/search/details/collection/object/421)).
 - Moser's garden (`src/outer/moser.ts`) has one tall jet by day, in the middle of the pebble round (volume XI, LVI). Its top is above the edge of the plate, so 3.3 m is a guess from how it thins. In A45406S it is turned off, with `off`.
 
 ## How it works

@@ -17,6 +17,7 @@
 - The two mosaic pools of the Porte Saint-Dominique-Constantine mirror the white wall. They were flat dark sheets.
 - Still water has a little silt in it. Where it mirrors dark things its lightness was 14 to 19, and the plates A45677, A45691 and A45526 have 29, 21 and 36.
 - The Japanese house has its flag, on a tall mast banded in black and white. An air photograph of October shows both, and a corner of them stands in A45712S.
+- Shop windows mirror the trees behind you. They were left out unless they also stood in view.
 - White lines along mirrored roof edges are gone: only taps near the distance that was met are averaged.
 - The end windows of Nancy have two bars across, as in A46211S.
 - One tall jet runs in Moser's garden, after plate LVI of volume XI.

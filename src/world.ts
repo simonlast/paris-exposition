@@ -294,6 +294,8 @@ export async function world(
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
+  // What the windows in view show from behind the visitor's back.
+  let mirrored: ((box: T.Box3) => boolean) | undefined
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
@@ -490,7 +492,18 @@ export async function world(
       water.material.uniforms.indirect.value = false
       probe?.end()
     }
-    advanceTrees(seconds, camera.position, frustum, hidden)
+    const mirrors = {
+      renderer,
+      scene,
+      eye: camera,
+      frustum,
+      light,
+      still: !!lens,
+      opening: arriving,
+      hidden,
+    }
+    if (moved || relit) mirrored = reflectWindows.aim(mirrors)
+    advanceTrees(seconds, camera.position, frustum, hidden, mirrored)
     if (moved || relit) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -508,19 +521,9 @@ export async function world(
     if (moved || relit || unsharp) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
-      const update = {
-        renderer,
-        scene,
-        eye: camera,
-        frustum,
-        light,
-        still: !!lens,
-        opening: arriving,
-        hidden,
-      }
-      unsharp = reflectWindows(update)
+      unsharp = reflectWindows(mirrors)
       for (const pane of Object.values(finishes.bent)) {
-        pane.prepare(update)
+        pane.prepare(mirrors)
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false

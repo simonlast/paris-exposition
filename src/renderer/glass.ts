@@ -334,10 +334,61 @@ export function windowMirrors(sheets: Sheet[]) {
     for (const p of panes) spread(p.corners, fold, s.held, box)
     return Math.max(-box.min.x, -box.min.y, box.max.x, box.max.y) < 1
   }
-  return ({ renderer, scene, eye, frustum, light, still, opening, hidden }: WindowUpdate) => {
+  // Where the panes of a sheet lie in the picture, and leaves `mirror` behind the sheet.
+  function find(s: Sheet, { eye, frustum, hidden, renderer }: WindowUpdate) {
+    const from = place.setFromMatrixPosition(eye.matrixWorld)
+    if (from.dot(s.normal) - s.offset < 0.01) return
+    const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
+    if (!panes.length) return
+    const fold = (p: T.Vector3) =>
+      corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
+    behind(eye, s.normal, s.offset, mirror)
+    clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+    // Waves and tilts turn a ray by up to `astray`, so it looks a little past
+    // the edge of its pane, and past the edge of the screen.
+    const lens = eye.projectionMatrix.elements
+    reach.set(astray * (lens[0] + 1 / lens[0]), astray * (lens[5] + 1 / lens[5]))
+    low.set(-1, -1).sub(reach)
+    high.set(1, 1).add(reach)
+    const part = new T.Box2(),
+      parts: T.Box2[] = []
+    for (const p of panes) {
+      const one = new T.Box2()
+      spread(p.corners, fold, clip, one)
+      one.min.sub(reach).max(low)
+      one.max.add(reach).min(high)
+      if (one.isEmpty() || one.max.x - one.min.x < 1e-6 || one.max.y - one.min.y < 1e-6) continue
+      parts.push(one)
+      part.union(one)
+    }
+    if (!parts.length) return
+    const span = Math.max(
+      ...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)),
+    )
+    const across = span * lens[5] * renderer.domElement.height * 0.5
+    return { panes, fold, part, parts, across }
+  }
+  const sights: T.Frustum[] = []
+  // Tells whether what is in a box shows in a window that the eye sees, for whatever puts out
+  // the trees behind the visitor's back.
+  function aim(update: WindowUpdate) {
+    let many = 0
+    for (const s of sheets) {
+      const found = find(s, update)
+      if (!found || (found.across < least && !update.still)) continue
+      narrow(mirror, found.part, s.normal, s.offset)
+      clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+      ;(sights[many++] ??= new T.Frustum()).setFromProjectionMatrix(clip)
+    }
+    return (box: T.Box3) => {
+      for (let i = 0; i < many; i++) if (sights[i].intersectsBox(box)) return true
+      return false
+    }
+  }
+  function reflect(update: WindowUpdate) {
+    const { renderer, scene, eye, light, still, opening } = update
     frame++
     const { width, height } = renderer.domElement
-    const from = v.setFromMatrixPosition(eye.matrixWorld).clone()
     const jobs: {
       s: Sheet
       box: T.Box2
@@ -348,38 +399,12 @@ export function windowMirrors(sheets: Sheet[]) {
     }[] = []
     for (const s of sheets) {
       s.material.visible = false
-      if (from.dot(s.normal) - s.offset < 0.01) continue
-      const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
-      if (!panes.length) continue
-      const fold = (p: T.Vector3) =>
-        corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
-      behind(eye, s.normal, s.offset, mirror)
-      clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-      // Waves and tilts turn a ray by up to `astray`, so it looks a little past
-      // the edge of its pane, and past the edge of the screen.
-      const lens = eye.projectionMatrix.elements
-      reach.set(astray * (lens[0] + 1 / lens[0]), astray * (lens[5] + 1 / lens[5]))
-      low.set(-1, -1).sub(reach)
-      high.set(1, 1).add(reach)
-      const part = new T.Box2(),
-        parts: T.Box2[] = []
-      for (const p of panes) {
-        const one = new T.Box2()
-        spread(p.corners, fold, clip, one)
-        one.min.sub(reach).max(low)
-        one.max.add(reach).min(high)
-        if (one.isEmpty() || one.max.x - one.min.x < 1e-6 || one.max.y - one.min.y < 1e-6) continue
-        parts.push(one)
-        part.union(one)
-      }
-      if (!parts.length) continue
+      const found = find(s, update)
+      if (!found) continue
+      const { panes, fold, part, parts, across } = found
       s.material.visible = true
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
-      const span = Math.max(
-        ...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)),
-      )
-      const across = span * eye.projectionMatrix.elements[5] * height * 0.5
       s.material.uniforms.shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
       if (across < least && !still) continue
       const fresh = s.light === light
@@ -438,8 +463,10 @@ export function windowMirrors(sheets: Sheet[]) {
     // Whether another frame would still sharpen something.
     return due.length < jobs.length
   }
+  return Object.assign(reflect, { aim })
 }
 const corner3 = new T.Vector3(),
+  place = new T.Vector3(),
   low = new T.Vector2(),
   high = new T.Vector2(),
   reach = new T.Vector2()

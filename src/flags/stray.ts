@@ -39,6 +39,6 @@ function japan() {
     17.2,
     0,
     -101.7,
-    { kind: 'limp', design: 'japan', drop: 0.1, size: 1.85, bearing: 120, begin: 8.6 },
+    { kind: 'limp', design: 'japan', drop: 0.1, size: 1.85, bearing: 120, begin: 21 },
   )
 }

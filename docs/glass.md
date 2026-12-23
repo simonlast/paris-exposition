@@ -33,6 +33,8 @@ A house window works out its mirror per pixel, without drawing anything twice. O
 - Reflections look strong where the shop behind is dark and weak where it is lit. Fix the light in the shop, not the glass.
 - A reflection is evidence. The plate of Fers émaillés (CNAM-XI-17) shows a bridge lamp over the left pots and dark rounded masses, probably trees, reaching two thirds up the glass under a pale sky. Ours has the lamp at the far left and a low, distant river bank. So the shop may have stood nearer a bank than we have it.
 
+- Trees are put out only where the eye looks. For the windows, `aim` in `src/renderer/glass.ts` also asks for those that a pane mirrors from behind your back, in the detail of a tree 50 m off. Without it the panes showed bare roofs where the plates have foliage.
+
 ## Tried and dropped
 
 - A mirrored sky in its full blue, twice as bright. It dyed the figures at Lina Mouton lilac.
