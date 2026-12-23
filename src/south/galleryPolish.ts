@@ -51,8 +51,14 @@ const body = /* glsl */ `
     vec3 front = (viewMatrix * vec4(side, 0., 0., 0.)).xyz, up = (viewMatrix * vec4(0., 1., 0., 0.)).xyz;
     vec3 lit = vec3(0.), floorLight = vec3(0.);
     #if NUM_DIR_LIGHTS > 0
-      lit += directionalLights[0].color * max(0., dot(front, directionalLights[0].direction));
-      floorLight += .6 * directionalLights[0].color * max(0., dot(up, directionalLights[0].direction));
+      // In the morning the gallery's own roof keeps the sun off the walk and off the
+      // foot of the fronts across it (A45557S).
+      vec3 d = (vec4(directionalLights[0].direction, 0.) * viewMatrix).xyz;
+      float climb = d.x * side > .02 ? d.y / (d.x * side) : 99.;
+      float road = p.x + r.x * min(a, -p.y / min(r.y, -.001));
+      lit += directionalLights[0].color * max(0., dot(front, directionalLights[0].direction))
+        * smoothstep(-.3 - w, .3 + w, y + 6.1 * climb - 6.9);
+      floorLight += .6 * directionalLights[0].color * max(0., d.y) * smoothstep(-.4, .4, (38.2 - road) * climb - 6.9);
     #endif
     #if NUM_HEMI_LIGHTS > 0
       // The plates show fronts in the shade shining almost as white as the sky.
@@ -66,14 +72,24 @@ const body = /* glsl */ `
     // The line of shade under a cornice.
     stone *= 1. - .3 * smoothstep(-w, w, y - top + .95) * smoothstep(-w, w, top - .7 - y);
     float hedge = (1. - smoothstep(1.4 - w, 1.4 + w, y)) * step(1.9, o) * step(o, 20.);
-    stone = mix(stone, vec3(.07, .09, .04), hedge);
-    vec3 seen = mix(1.4 * stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
+    // Far away along the walk the hedge and the wall above it run into one tone.
+    // Without this the pillars turned green under a strong morning sun.
+    hedge = mix(hedge, .2 * step(1.9, o) * step(o, 20.), smoothstep(.25, 1., w));
+    stone = mix(stone, vec3(.036, .037, .027), hedge);
+    vec3 seen = mix(stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
     float facing = clamp(dot(n, toEye), 0., 1.);
-    // A little above bare stone: these slabs were waxed.
-    float shine = .08 + .92 * pow(1. - facing, 3.);
+    // As much as wax gives back. Twice that much hid the specks of the pillars.
+    float shine = .045 + .955 * pow(1. - facing, 5.);
+    // A round arris turns away within a pixel and would draw a white thread.
+    float bent = smoothstep(.12, .5, length(fwidth(n)));
+    shine = mix(shine, .1, bent);
+    reflectedLight.indirectSpecular *= 1. - .7 * bent;
     reflectedLight.indirectSpecular *= mix(.12, 1. - built, open);
     reflectedLight.indirectSpecular += seen * shine * built * open;
   }
+  // A ray that turns inward meets the ceiling and the back wall, not the open sky.
+  // Without this the pillars had a green skin, the trees seen through the wall.
+  else reflectedLight.indirectSpecular = .3 * vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11)));
 }`
 
 // The scan of real stone, set when the pictures are in (streetMaterials.ts).
@@ -117,16 +133,18 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             kind === 'red post'
               ? // A breccia: dark red ground, pale broken pieces with crisp edges
                 // (A46158S, A45594S), much darker in the shade of A45557S.
-                `float piece = smoothstep(.13, .42, grey + .13 * fleck);
-          c = mix(vec3(.030, .012, .010), vec3(.120, .054, .042), smoothstep(.04, .17, grey + .07 * fleck));
-          c = mix(c, vec3(.34, .25, .205), piece) * (1. + .22 * fleck);`
+                `float piece = max(smoothstep(.24, .50, grey + .16 * fleck), .8 * polishNear * smoothstep(.70, .95, grain.r));
+          c = mix(vec3(.018, .007, .006), vec3(.115, .055, .043), smoothstep(.12, .32, grey + .08 * fleck));
+          c = mix(c, vec3(.44, .35, .295), piece) * (1. + .22 * fleck);`
               : kind === 'wall'
                 ? // The eastern marbles get back the depth of a waxed slab. The plinth
                   // is a quiet grey red beside the wall (A46158S), not orange.
                   `if (polishAt.x > 0.) {
             c = max(vec3(.004), c * vec3(1.03, 1., .97) * smoothstep(-.2, .45, grey));
-            float low = 1. - smoothstep(.98, 1.0, polishAt.y);
-            c = mix(c, mix(vec3(.105, .078, .066), mix(vec3(dot(c, vec3(.3, .59, .11))) * vec3(1.1, .98, .92), c, .4) * .7, .62), low);
+            // The panel named rouge in galleryAtlas.json.
+            float low = step(vMapUv.x, .4436) * step(.2705, vMapUv.y) * step(vMapUv.y, .3297);
+            vec3 base = mix(vec3(.052, .030, .024), vec3(.125, .088, .073), smoothstep(.07, .22, grey + .08 * fleck));
+            c = mix(c, mix(base, vec3(.235, .180, .152), smoothstep(.24, .44, grey + .14 * fleck)), low);
           }
           c *= 1. + .20 * fleck;`
                 : 'c *= 1. + .20 * fleck;'
@@ -147,7 +165,7 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             vec2 q = polishUv * .21, gx = polishDx * .21, gy = polishDy * .21;
             float h = textureGrad(stoneScans, q, gx, gy).a;
             vec2 rise = vec2(textureGrad(stoneScans, q + vec2(.008, 0.), gx, gy).a, textureGrad(stoneScans, q + vec2(0., .008), gx, gy).a) - h;
-            normal = normalize(normal - mat3(viewMatrix) * (polishAlong * rise.x + vec3(0., rise.y, 0.)) * .10);
+            normal = normalize(normal - mat3(viewMatrix) * (polishAlong * rise.x + vec3(0., rise.y, 0.)) * .10 * (1. - smoothstep(.006, .02, polishPx)));
           }`,
         )
   }

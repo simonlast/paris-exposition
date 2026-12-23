@@ -580,7 +580,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 7. Panel joints run over the fascia that the photograph does not show, and the pitting of the stone is too coarse
 8. A large finial and a curved stone fill the lower edge, and crazy paving lies where the photograph has a sunken bed with a brown border
 
-**Next:** The hall and its medallion are about two stops too dark and brown. The photograph shows white walls in soft light.
+**Next:** The tiles are a little bluer than the grey-blue of the photograph.
 
 ## A47976
 
@@ -1680,7 +1680,7 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beau
 5. Roof is pale and shows no slates; saw-toothed shadows under eave and sill
 6. The tricolour is not in the plate
 
-**Next:** The coping of the gable is a smooth tube, without its deep hood and shadow.
+**Next:** The flag on the house is not in the photograph.
 
 ## A46200
 
@@ -1709,7 +1709,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | Nancy pavilion | fail | fail | black slot and printed arcs |
 | Roubaix gable and door | fail | fail | floating boxes |
 
-**Next:** The pavilion of Nancy cuts off the sign after the first word.
+**Next:** The kerb stands about a metre farther off than in the photograph, and is not worn.
 
 ## A47172
 
@@ -1875,7 +1875,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3.5 · planting 2.5 · light 3 · 
 5. The wine tower sits too low
 6. The steps of the gable are blank, where the plate has a carving on each
 
-**Next:** A creeper in flower covers the edge of the roof. The photograph has a bare edge with its row of balls.
+**Next:** The road is a dead charcoal. The photograph has lit gravel, with shade only near the gallery.
 
 ## A45406S
 
@@ -2092,7 +2092,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | Brick wall and bands | fail | fail | large pale smooth bricks |
 | Doors and glass | fail | fail | dark tunnel |
 
-**Next:** The bricks are large, smooth and pale. The photograph has small, rough, dark brown courses.
+**Next:** The bricks are smoother than in the photograph, which shows small, rough courses.
 
 ## A47657S
 
@@ -3424,7 +3424,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 | 03 | fail | fail | battens for the iron door |
 | 04 | fail | fail | smeared slates |
 
-**Next:** The west door has an ornamented iron leaf that stands open. Ours is dark with three battens.
+**Next:** A small seated figure on a round dish at the left edge is missing. It is a few dozen dots high here, too little to carve a body from.
 
 ## A46163S
 
@@ -3639,7 +3639,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 6. The gallery roof is flat stripes, and the branches of the conifers are bare poles
 7. The pergola stands too far right and hides less of the left side of the roof
 
-**Next:** The lawn is flat, with ruler-straight edges.
+**Next:** The grass is a little paler and more upright than the tufted, half fallen grass here.
 
 ## A46181X
 

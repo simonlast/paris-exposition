@@ -403,7 +403,7 @@ const paint = `
   }
   diffuseColor=vec4(tint,1.);
 `
-export function massMaterial(name = 'monument', perMetre = 0.00062, tall = false) {
+export function massMaterial(name = 'monument', perMetre = 0.0004, tall = false) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.9 })
   mat.name = name
   mat.customProgramCacheKey = () => 'monument'

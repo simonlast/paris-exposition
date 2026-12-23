@@ -392,13 +392,13 @@ export function ivyGeranium(w: Weave, heads = 0.42) {
         r = Math.sqrt(Math.max(0, 1 - y * y)),
         b = i * 2.39996 + k
       const d = V(Math.cos(b) * r, y, Math.sin(b) * r)
-      const at = top.clone().addScaledVector(d, 0.016 + 0.022 * w.rnd())
+      const at = top.clone().addScaledVector(d, 0.017 + 0.011 * w.rnd())
       if (w.fine) w.stem([top, at], 0.0008, 0.0007, wire, 0.7, 0.7)
       const face = d
         .clone()
         .add(V(w.jit(0.7) + 0.35 * Math.cos(a), 0.25 + w.jit(0.4), w.jit(0.7) + 0.35 * Math.sin(a)))
         .normalize()
-      w.floret(at, face, ((0.0175 + 0.004 * w.rnd()) * (w.coarse > 9 ? 1.45 : w.coarse > 1 ? 1.2 : 1)) / w.grown, pale(w, 0.34), 0.42 + 0.58 * smooth(0.5 + 0.6 * y), 0.7, { wide: 0.8, curl: 0.15 + 0.4 * w.rnd(), cleft: 0.45 })
+      w.floret(at, face, ((0.0152 + 0.004 * w.rnd()) * (w.coarse > 9 ? 1.45 : w.coarse > 1 ? 1.2 : 1)) / w.grown, pale(w, 0.34), 0.42 + 0.58 * smooth(0.5 + 0.6 * y), 0.7, { wide: 0.8, curl: 0.15 + 0.4 * w.rnd(), cleft: 0.45 })
     }
   }
 }

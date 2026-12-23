@@ -825,9 +825,17 @@ function block(
       )
       // Each course of the plinth turns the corner. It runs on to the face of the
       // side plinth, 12 cm out, and 2 mm past it, or a notch or a seam stays between the two blocks.
-      const foot = (paint: number, inner: number, y: number, z: number, h: number, d: number) => {
+      const foot = (
+        paint: number,
+        inner: number,
+        y: number,
+        z: number,
+        h: number,
+        d: number,
+        reach = 0.122,
+      ) => {
         const from = half - inner,
-          to = 2.75 + projection / 2 + 0.122
+          to = 2.75 + projection / 2 + reach
         put(cube, stucco, paint, (i * (from + to)) / 2, y, z, to - from, h, d)
       }
       if (delza) {
@@ -838,7 +846,11 @@ function block(
         foot(0xc4baaa, -0.009, 0.32, -0.145, 0.306, 0.568)
         foot(0xe1dacc, -0.002, 0.479, -0.144, 0.024, 0.607)
         foot(0xb8b0a2, 0, 0.171, -0.135, 0.075, 0.633)
-      } else foot(0xd8cfbe, 0.02, 0.303, -0.223, 0.442, 0.669)
+      } else {
+        // Here the side plinth makes the corner. Its end lay 1 mm behind this block,
+        // and seen edge-on it came through as a white dashed line.
+        foot(0xe5ddc8, 0.02, 0.32, -0.223, 0.398, 0.669, 0.06)
+      }
       // In A47154 the sharp ridges have the same pitch as on DELZA.
       if (carved) {
         put(carvedJamb(i, 2, delza), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
@@ -912,7 +924,7 @@ function block(
     // the same fall round to the river. Step the whole roof down.
     const stepAt = side > 0 && s < 0 && long ? -piers[2] - p.z : undefined
     const scale = side < 0 || s > 0 || terminal ? 0.82 : 1
-    const cuts: [axis: number, radius: number, head?: number][] =
+    const cuts: [axis: number, radius: number, head?: number, keep?: number][] =
       lastSouth && side > 0 ? [[dimRoom.z, dimRoom.half, 3.5 / scale]] : []
     if (long && side > 0)
       cuts.push(
@@ -930,6 +942,13 @@ function block(
         // Both photographs of the Boutique Simultané look through it.
         [-(piers[0] + 3 * piers[1]) / 4, 2.03, 4.32],
       )
+    if (long && side < 0 && s > 0) {
+      // The rooms of Siégel and Becker run deeper than the avenue side of the wall.
+      cuts.push(
+        [(piers[0] + 3 * piers[1]) / 4 - 0.24, 1.07, 5.03, 1.36],
+        [(3 * piers[0] + piers[1]) / 4 + 0.84, 1.43, 4.75, 0.31],
+      )
+    }
     core(
       p,
       wall,
@@ -1103,7 +1122,10 @@ function block(
             )
         const reaches = lastSouth || (eastCentre && central)
         const base = reaches ? run + 0.02 : 2.714
-        put(cube, stucco, 0xe5ddc8, step * (base / 2 - 0.009), 0.32, -0.078, base, 0.398, 0.398)
+        // Out to the front of the plinth round the corner, and 1 mm past it.
+        const early = delzaReturn || linaEnd ? 0.009 : 0.1125,
+          end = base - 0.009
+        put(cube, stucco, 0xe5ddc8, step * ((end - early) / 2), 0.32, -0.078, end + early, 0.398, 0.398)
         // Cross the end seam under the southern return up to the pier.
         const moulding = reaches ? run + 0.04 : terminal && k < 0 ? 3.12 : 2.802
         put(cube, stucco, ivory, step * (moulding / 2 - 0.011), 4.174, -0.037, moulding, 0.132, 0.32)

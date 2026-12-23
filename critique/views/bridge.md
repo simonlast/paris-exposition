@@ -503,7 +503,7 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 3. The corner cluster is one part mirrored four times
 4. The striped garment in the middle window is transparent
 
-**Next:** The glass lacks the strong reflections: reversed letters, bright leaves and diagonal stripes.
+**Next:** The glass mirrors the pillar opposite, the street and the sky, more faintly than the plate, and without its reversed letters and diagonal stripes.
 
 ## CNAM-XI-26
 

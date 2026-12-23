@@ -457,7 +457,7 @@ layout 2 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · be
 5. The palm fronds of the left painting break up into scribble
 6. The jars are too round and the steps too clean
 
-**Next:** The crowns are one pale mass and hide the forks of the trunks. In the photograph dark limbs fork at the height of the paintings, and the leaves are nearly black.
+**Next:** The crowns are olive but far too light inside. The photograph has them nearly black, heavier at both sides, and shows the fork of both trunks.
 
 ## A45684S
 
@@ -1051,7 +1051,7 @@ layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2 · be
 6. The pillar at the right is bare orange. The plate has it dark with climbers
 7. Shadows on the frame of the niche are saw-toothed
 
-**Next:** The figure is smooth as wax and too bright. The photograph has a tooled ground and sharp fruit.
+**Next:** The carved figure is softer than in the plate.
 
 ## CNAM-II-42
 

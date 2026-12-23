@@ -67,6 +67,8 @@ const shapes: Record<string, string> = {
   'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.92,4.107),d.xz/vec2(3.92,4.107))<1.',
   // Up to the inner face of the avenue wall, and not into the boudoir beside it.
   'Gallery of the Collectionneur': 'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)',
+  // High only in the middle. The outside of the high walls stands over the low sides.
+  Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
 }
 const within = (name: string) => {
   if (shapes[name]) return shapes[name] + '&&'

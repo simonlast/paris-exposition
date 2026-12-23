@@ -13,10 +13,14 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 - Blunt edges of 13 mm, with a chipped skin where the normal turns fast.
 - The central arch has its own colour for the plain panels. They now share `soffitRed` and the finish of the beams.
 - Taking the same recipe to every other building: `stoneSkin` and its twin in `facade.ts` now have a floor under the dark specks (`specks`), half the slow stain and a third of the mended patches. Each building keeps its colour and coarseness. Looked at beside the older version on the pharmacy (A45698S) and in the French gallery (A45557S).
+- The carved slopes of all three casts (arch, shop panel, pillar) had never been drawn. The shader set `normal`, but three.js had already built the frame for the plaster's grain, and the grain then put the coarse slopes of the mesh back. `tbn[2]=normal` after setting it mends that. Any shader that changes `normal` after `normal_fragment_begin` on a material with a normal map needs the same line. Contrast of the arch in A47154 went from 2.1 times the plate's to about 1.7, and its lines are thin.
+- The white dashes on the corner plinths: the end of a block lay 1 mm behind the face of another. Seen edge-on, its slivers came through. One block now makes the corner.
 
 ## Failed
 
 - Following A45530 alone. In the walk's low sun the whole street turned the colour of caramel.
+- A greener wall, as A47195 suggests beside its white sills. Measured in A45530 it came out olive: red over green is 1.20 there, and the old ratio gives 1.18. Only the tone went down, by 3%.
+- Judging recuts of the arch flowers by eye in the scene before the slopes were drawn. Three of them looked level or worse, but nobody saw their fine part.
 - Trusting one comparison about the pylons. In A45499S they look 13% too big. The laser survey has 380 points on each coping and gives 5.8 to 6.0 m, as built. The gilded group is too big by the same share, so the camera is wrong.
 
 ## Inferred
@@ -26,7 +30,6 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 ## Open
 
 - The seated figures at the feet of the pylons and the carved trophies. Rol 753 shows one corner very sharply.
-- A pale hairline on the corner plinths, where two rounded blocks meet.
-- The carving on the arch is still heavier than the fine flowers of A47154. Its blurred shadows are gone (`userData.fine`: finer than the street's shadow map, so it casts none).
+- The carving on the arch still has more contrast than the flowers of A47154, partly because the light that comes back from the ground is too weak there. Its blurred shadows are gone (`userData.fine`: finer than the street's shadow map, so it casts none).
 - The scan's small nicks can still be seen to repeat on the flutes at arm's length.
 - `CAST` keeps its rain threads. They come from the plinths in A45501S and A46215S.

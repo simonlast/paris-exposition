@@ -21,8 +21,9 @@ After Simon, 02:55 UTC: the clothes in the shops "look very stiff and fake".
 - Siégel's reclining figure: `siegel_skirt.mjs` cuts the skirt as a tube round both thighs, smooth over the knees and gathered at the hip, with the satin gore and its petals. `flatten` lays the shape on her out flat, which took away hard creases across the slant.
 - Fourrures MAX: `max_cape.mjs` cuts the white coat and the circular cape, which falls over her raised forearm.
 - Batik français: `batik_dress.mjs` cuts the lattice dress and the long waistcoat over it. The waistcoat falls over the dress as it came to rest.
+- Becker: the painted cape and the robe under it fall over her bent arm. Fourrures Weil: cape and coat fall as skins, slim and near black as in the plate, and a stole that the plate does not show is gone.
 
-The three are baked in their shops. Seen alone in daylight from the front, both sides and close up: the skirt at Siégel lies as in MAD-Siegel, with a few caught threads in the gathers at the hip.
+They are baked in their shops. Seen alone in daylight from the front, both sides and close up: the skirt at Siégel lies as in MAD-Siegel, with a few caught threads in the gathers at the hip.
 
 ## Did not work
 
@@ -37,4 +38,4 @@ The three are baked in their shops. Seen alone in daylight from the front, both 
 
 - The window is darker than in the plate. The light thread has the question.
 - Colours of the prints are inferred. The plate is black and white.
-- Velvet, silk and fur garments and thin cloth that lets light through are not made this way yet.
+- Thin cloth that lets light through is not made this way yet.

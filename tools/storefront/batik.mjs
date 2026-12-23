@@ -1202,7 +1202,7 @@ since('The lady in the')
     egg(V(0, 1.31, 0.0), V(0.165, 0.13, 0.1)),
     capsule(V(-0.1, 1.355, -0.012), V(0.1, 1.355, -0.012), 0.038),
   ]
-  bust(look, g, chest, { base: V(0.004, 1.35, -0.014), low: V(-0.2, 1.2, -0.14), high: V(0.2, 1.6, 0.14), hair: 'hair', knot: true, build: [0.975, 0.995, 1] }) // prettier-ignore
+  bust(look, g, chest, { base: V(0.004, 1.35, -0.014), low: V(-0.2, 1.2, -0.14), high: V(0.2, 1.6, 0.14), hair: 'hair', knot: true, other: true }) // prettier-ignore
   // Dress and waistcoat are real cloth, cut and dropped in batik_dress.mjs.
   const { gown, vest } = latticeDress({ stages: 2 })
   const worn = (cloth, uv, look) => {

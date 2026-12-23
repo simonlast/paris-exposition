@@ -1979,7 +1979,7 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 5. The mast is too fat, smooth and saturated, with heavy gold caps
 6. The trees are still denser than on the plate, and the branch at the upper right and the folding chairs are missing
 
-**Next:** The shafts are smooth and nearly without tone.
+**Next:** The plaster is still a little creamier than the bluish plate, and the shade darker.
 
 ## CNAM-II-60
 

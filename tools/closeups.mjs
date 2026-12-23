@@ -228,6 +228,7 @@ for (const { id, view, details } of jobs) {
   mkdirSync(parts, { recursive: true })
   const scan = [
     join(root, 'public', photoPath(view, true)),
+    join(root, 'research/photographs/full', id + '.jpg'),
     join(scans, id + '.jpg'),
     join(root, 'public', photoPath(view)),
   ].find((path) => existsSync(path))
