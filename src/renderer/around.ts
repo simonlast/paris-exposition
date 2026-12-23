@@ -51,6 +51,8 @@ const kerb = 0.1
 const foot = 0.03
 // Frames for which the eye must rest before it gets true mirrors.
 const patience = 10
+// Frames that then draw the mirror of one pool.
+const calmParts = 16
 const near = 0.04,
   far = 3000,
   side = 1536
@@ -601,14 +603,18 @@ export function poolPictures(scene: T.Scene) {
     still?.dispose()
     still = undefined
   }
-  // A photograph uses this picture as it is. For a walker it is copied beside the others, so
-  // that the water needs no second one.
-  function drawMirrors(
-    { renderer, scene, eye, plant, still: photograph }: AroundUpdate,
-    pools: Water[],
-  ) {
+  type Mirror = {
+    pool: Water
+    part: T.Box2
+    w: number
+    h: number
+    y: number
+  }
+  // Which part of the picture each pool fills, one above the other.
+  function layMirrors({ renderer, eye, still: photograph }: AroundUpdate, pools: Water[]) {
     const { width, height } = renderer.domElement
-    const jobs = pools.flatMap((pool) => {
+    let y = 0
+    return pools.flatMap((pool): Mirror[] => {
       const { min, max } = pool.box,
         { level } = pool
       if (eye.position.y < level + 0.02) return []
@@ -630,58 +636,109 @@ export function poolPictures(scene: T.Scene) {
       let w = Math.ceil(((part.max.x - part.min.x) * width) / 2),
         h = Math.ceil(((part.max.y - part.min.y) * height) / 2)
       if (!photograph) [w, h] = [Math.min(w, calm.wide), Math.min(h, calm.high)]
-      return w > 1 && h > 1 ? [{ pool, level, part, w, h }] : []
+      if (w < 2 || h < 2) return []
+      y += h
+      return [{ pool, part, w, h, y: y - h }]
     })
+  }
+  const mirrorTarget = (jobs: Mirror[], kept: boolean) => {
+    const target = new T.WebGLRenderTarget(
+      Math.max(...jobs.map((j) => j.w)),
+      jobs.reduce((sum, j) => sum + j.h, 0),
+      {
+        ...viewTarget,
+        resolveDepthBuffer: false,
+        // Parts are added to it one after another.
+        storeMultisampledColorBuffer: kept,
+        storeMultisampledDepthBuffer: kept,
+      },
+    )
+    target.scissorTest = true
+    return target
+  }
+  // Draws the mirror of one pool, or one part of the things in it.
+  function drawMirror(
+    { renderer, scene, eye, plant }: AroundUpdate,
+    target: T.WebGLRenderTarget,
+    { pool, part, w, h, y }: Mirror,
+    i: number,
+    turn?: { part: number; of: number },
+  ) {
+    const { level } = pool
+    // The water in the mirrors must not read the picture that is being drawn.
+    const { around } = aroundUniforms,
+      was = around.value,
+      clears = renderer.autoClear
+    around.value = null
+    behind(eye, above, level, glass)
+    clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
+    plant(glass.position, sight.setFromProjectionMatrix(clip))
+    // The ground has no hole where a sunken basin lies, and slabs have no sides to be seen
+    // from below. Begin above both.
+    const { y: rim } = pool.spot
+    cutTo(glass, part, above, rim > level ? rim + 0.04 : rim)
+    target.viewport.set(0, y, w, h)
+    target.scissor.copy(target.viewport)
+    renderer.setRenderTarget(target)
+    renderer.autoClear = !turn?.part
+    renderStatic(renderer, scene, glass, turn)
+    renderer.setRenderTarget(null)
+    renderer.autoClear = clears
+    around.value = was
+    const { min, max } = pool.box
+    aroundUniforms.mirrorProject.value[i].multiplyMatrices(
+      glass.projectionMatrix,
+      glass.matrixWorldInverse,
+    )
+    aroundUniforms.mirrorOver.value[i].set(
+      (min.x + max.x) / 2,
+      (min.z + max.z) / 2,
+      (max.x - min.x) / 2,
+      (max.z - min.z) / 2,
+    )
+    aroundUniforms.mirrorLevel.value[i] = level
+  }
+  // A photograph gets all of them at once, and uses the picture as it is.
+  function drawMirrors(update: AroundUpdate, pools: Water[]) {
+    const jobs = layMirrors(update, pools)
     dropMirrors()
     if (!jobs.length) return
-    const across = Math.max(...jobs.map((j) => j.w)),
-      up = jobs.reduce((sum, j) => sum + j.h, 0)
-    // The water in the mirrors must not read the picture that is being drawn.
-    aroundUniforms.around.value = null
-    still = new T.WebGLRenderTarget(across, up, { ...viewTarget, resolveDepthBuffer: false })
-    still.scissorTest = true
-    let y = 0
-    jobs.forEach(({ pool, level, part, w, h }, i) => {
-      behind(eye, above, level, glass)
-      clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
-      plant(glass.position, sight.setFromProjectionMatrix(clip))
-      // The ground has no hole where a sunken basin lies, and slabs have no sides to be seen
-      // from below. Begin above both.
-      const { y: rim } = pool.spot
-      cutTo(glass, part, above, rim > level ? rim + 0.04 : rim)
-      still!.viewport.set(0, y, w, h)
-      still!.scissor.copy(still!.viewport)
-      renderer.setRenderTarget(still!)
-      renderStatic(renderer, scene, glass)
-      const { min, max } = pool.box
-      aroundUniforms.mirrorProject.value[i].multiplyMatrices(
-        glass.projectionMatrix,
-        glass.matrixWorldInverse,
+    const target = (still = mirrorTarget(jobs, false))
+    jobs.forEach((job, i) => {
+      drawMirror(update, target, job, i)
+      aroundUniforms.mirrorPart.value[i].set(
+        0,
+        job.y / target.height,
+        job.w / target.width,
+        job.h / target.height,
       )
-      aroundUniforms.mirrorPart.value[i].set(0, y / up, w / across, h / up)
-      aroundUniforms.mirrorOver.value[i].set(
-        (min.x + max.x) / 2,
-        (min.z + max.z) / 2,
-        (max.x - min.x) / 2,
-        (max.z - min.z) / 2,
-      )
-      aroundUniforms.mirrorLevel.value[i] = level
-      y += h
     })
-    renderer.setRenderTarget(null)
-    if (photograph) {
-      aroundUniforms.mirrorShown.value = 1
-      aroundUniforms.around.value = still.texture
-      return
-    }
+    aroundUniforms.mirrorShown.value = 1
+    aroundUniforms.around.value = target.texture
+  }
+
+  // For somebody who stands still they are put together a part at a time, so that no frame
+  // takes much longer than the next. Then they are copied beside the other pictures, so that
+  // the water needs no second one.
+  let slow: { jobs: Mirror[]; target: T.WebGLRenderTarget; done: number } | undefined
+  function dropSlow() {
+    slow?.target.dispose()
+    slow = undefined
+  }
+  function drawSlowly(update: AroundUpdate) {
+    const { jobs, target, done } = slow!,
+      i = Math.floor(done / calmParts)
+    drawMirror(update, target, jobs[i], i, { part: done % calmParts, of: calmParts })
+    if (++slow!.done < jobs.length * calmParts) return
+    const { renderer } = update
     if (!store) for (let slot = 0; slot < slots; slot++) clear(renderer, slot)
     const quad = new T.Mesh(sheet.geometry, copy),
       clears = renderer.autoClear
     quad.frustumCulled = false
     renderer.autoClear = false
-    copy.uniforms.picture.value = still.texture
-    y = 0
-    jobs.forEach(({ w, h }, i) => {
+    aroundUniforms.around.value = null
+    copy.uniforms.picture.value = target.texture
+    jobs.forEach(({ w, h, y }, i) => {
       store!.viewport.set(i * calm.wide, slots * tall, w, h)
       store!.scissor.copy(store!.viewport)
       renderer.setRenderTarget(store!)
@@ -693,14 +750,12 @@ export function poolPictures(scene: T.Scene) {
         w / wide,
         h / store!.height,
       )
-      y += h
     })
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
     copy.uniforms.picture.value = null
-    still.dispose()
-    still = undefined
     aroundUniforms.around.value = store!.texture
+    dropSlow()
   }
 
   // Counts the frames since the eye last moved, and gives the pools in view their true mirror
@@ -722,6 +777,7 @@ export function poolPictures(scene: T.Scene) {
     if (rested < patience) {
       shown.value = Math.max(0, shown.value - 0.2)
       if (!shown.value) dropMirrors()
+      dropSlow()
       return wanted.length > 0
     }
     if (rested === patience) {
@@ -730,7 +786,13 @@ export function poolPictures(scene: T.Scene) {
         .filter(
           (pool) => frustum.intersectsBox(pool.box) && fills(pool, eye) > 1e-3 && !hidden(pool.box),
         )
-      drawMirrors(update, pools)
+      dropMirrors()
+      const jobs = layMirrors(update, pools)
+      if (jobs.length) slow = { jobs, target: mirrorTarget(jobs, true), done: 0 }
+    }
+    if (slow) {
+      drawSlowly(update)
+      return true
     }
     if (!aroundUniforms.mirrorPart.value[0].z) return false
     shown.value = Math.min(1, shown.value + 0.1)
@@ -804,6 +866,8 @@ export function poolPictures(scene: T.Scene) {
         .sort((p, q) => p.away - q.away)
         .slice(0, update.still ? mirrors : slots)
       if (update.still) {
+        dropSlow()
+        rested = 0
         drawMirrors(
           update,
           wanted.map((w) => w.pool),
@@ -816,6 +880,8 @@ export function poolPictures(scene: T.Scene) {
       }
       if (busy) return wanted.length > 0
       const resting = atRest(update, wanted)
+      // One thing at a time.
+      if (slow) return true
       let fading = resting
       for (const { pool, away } of wanted) {
         let slot = held.findIndex((own) => own?.pool === pool)
