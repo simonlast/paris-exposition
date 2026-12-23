@@ -992,6 +992,31 @@
      "The crowns at the left are egg-shaped, with too few trunks"
     ],
     "holds": "The dark urn with its ring handles, the open river front under the crowns, the blue wall against white piers and the sunlit paving"
+   },
+   {
+    "release": "release-38",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The mirror in the pool is torn: the bowl stands in it twice, with hard edges and stray red blocks",
+     "The woman over the door is a dark, faceless mannequin. In the photograph she is pale",
+     "The reliefs are darker than the photograph's light brown, and like clay",
+     "Leaves and grass are too grey and cold for a summer day",
+     "The urn and its pedestal are flat black plastic without grain or wear",
+     "The bronze group and its block at the right are left out",
+     "Flowers look stuck on the bowls, and the clipped bush is made of square leaves"
+    ],
+    "holds": "The white shafts with broad, plain heads, and the dark trees that set off the white and blue porch"
    }
   ],
   "pictures": [

@@ -633,7 +633,19 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 5. Grass blades grow over the paving, and a cut-out leaf shape lies in the pool
 6. The crowns at the left are egg-shaped, with too few trunks
 
-**Next:** The chestnuts are dark now, a little greener than the black brown of the plate. The wall of clipped leaves at the right has a sharper edge in the plate.
+**release 38, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The mirror in the pool is torn: the bowl stands in it twice, with hard edges and stray red blocks
+2. The woman over the door is a dark, faceless mannequin. In the photograph she is pale
+3. The reliefs are darker than the photograph's light brown, and like clay
+4. Leaves and grass are too grey and cold for a summer day
+5. The urn and its pedestal are flat black plastic without grain or wear
+6. The bronze group and its block at the right are left out
+7. Flowers look stuck on the bowls, and the clipped bush is made of square leaves
+
+**Next:** The mirror in the pool is torn: the bowl stands in it twice, with hard edges and stray red blocks.
 
 ## A45678S
 
