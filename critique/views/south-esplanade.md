@@ -1330,6 +1330,109 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** The road is white like snow, and the front a dull, streaky grey. The photograph has warm cream in both.
 
+## A45489
+
+**Foreign gallery · Wine tower** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45489.webp" width="300" alt="Photograph A45489"> | <img src="../../critique/pictures/A45489/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45489/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45489/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45489/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45489/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45489/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45489/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 64 | 64 | 69 | 68 | 74 | 74 |  |
+
+- **Simon, release 8:** Too much grey concrete where the real one is darker. The curved window cuts oddly into the wall, the grating has the wrong shapes, and the foliage is unrealistic.
+
+**release 8, first look: 2.5 of 4 off**
+
+1. Right side: the photograph has a dark timber pergola on tall piers with chequered bands, close to the path, wrapped in climbers and a tall feathery conifer. In the scene it is pushed to the picture edge and cut off, with bright clipped hedges in front and a bare wall exposed.
+2. Under the gallery at lower left: the photograph shows a large curved stone bench before a white lattice fence, and sunlight falling on the pillars and floor. The scene has a hedge and a chair instead of the bench, and the pillars and floor are in dull shade.
+3. Stepped white building at right: the photograph shows it rising steeply to near the top third in crisp clean tiers. In the scene it is clearly lower and further right, with blotchy beige walls and extra projecting blocks at its foot.
+
+**release 11, round 1: 2.5 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3 · light 2 · beauty 2
+
+1. Right foreground: a four-pillar chequered pergola and a tall, dark, feathery conifer stand close and complete. The scene pushes the pergola to the edge, has no conifer and adds a bright box hedge.
+2. The stepped building: pale smooth tiers that rise steeply. The scene has a wide, low, beige one with a coarse surface and a blank box at the left.
+3. The canopy: a slim edge with a bright, ragged tile band and small flowers all along it, with the second tower and long balconies above. The scene has heavy eaves that hide the second tower, salmon panels, egg-like balls and a black pipe.
+4. The seat and trellis: a pale moulded seat before a tall white trellis of square grids. The scene has a plain brown block, a low picket rail and faceted balls.
+5. The marble has long diagonal veins. The scene has a brown-grey crackle of one scale.
+6. The end of the arcade: a tall white pier with a clipped ball shrub, over coarse gravel. The scene has neither the pier nor the shrub, and smeared ground.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Wine tower | fail | fail | The second tower and the long balconies are hidden, and two thin twigs stand for the flowers along the edge. |
+| Eaves and roof edge | fail | fail | Salmon panels with a regular saw-tooth shadow and egg-like balls below, and a black pipe across. |
+| Pillars and wall | fail | fail | A crackle of one scale instead of long veins. |
+| Seat and trellis | fail | fail | A plain brown block and a low picket rail. |
+| Stepped building | fail | fail | A low, coarse beige building with a blank box. |
+| Pergola and conifer | fail | fail | Cut off by the edge, with no conifer. |
+| Near the pillars | fail |  | The veins stop at the corner and the canopy ends in a raw saw-tooth. |
+| Near the seat | fail |  | Razor-sharp slabs with ripple lines, and pieces of fence in the air. |
+| Near the pergola | fail |  | Diamond leaves float round the stems beside a bare conifer pole. |
+
+**ac947cf5, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The clay relief beside the seat is melted and unreadable, a smeared tan sheet; the plate shows a dark red-brown panel at this spot.
+2. Large light green shrubs hide the feet of the pergola. In the plate its piers stand open to the ground, with a dark feathery conifer beside them; ours is a thin pole with drooping tufts.
+3. The near pillar and a black downpipe fill the left edge and hide the entrance; the plate shows its dark door and window clearly.
+4. The soffit is thin and mustard; the plate has a broad red-brown one. The tile ends are a row of identical black dots on fat white rolls.
+5. The marble repeats one small blotchy pattern on every pillar; the plate has long diagonal veins.
+6. The stepped white building is smooth grey without joints, stains or changes of tone.
+7. The walk is smooth pale slabs; the plate has gravel.
+8. The frieze holes are polygons and the porch ceiling is blank.
+
+**galleries 3ddb1796, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. Roof edge is almost bare: the plate has climbers along the whole edge, and the roses of the version before were lost
+2. The tile band is too thin, broken into jagged white flecks with black punched dots for ends
+3. The relief panel beside the entrance is melted wax and unreadable; the plate shows only a dark surface there
+4. The seat is smooth cast plaster in one beige tone, evenly rounded, without joints or chips
+5. The stepped building wears one embossed texture on every wall with ruler-sharp edges
+6. Marble is a blurred print; the plate has strong long diagonal veins
+7. Conifers are large flat willow-like blades and hide the end of the pergola beam; bushes are paper shards
+8. Paving is pale and smooth where the plate has rough gravel; a pale pillar slab stands at the left edge
+9. The two capped posts behind the seat's fence are missing; the door surround is too white
+
+**b2470b97, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. The pergola pillars have puffy blocks with swollen joints the plate does not show, and the timber has smeared stretched grain and lost its dark red
+2. The relief panel looks like crumpled clay with no readable figures; the wall painting is a smear
+3. The seat has thin ruler-drawn lines the plate does not show; the two capped piers behind the trellis are missing, and the trellis is grey and thick where the plate's is thin and white
+4. The conifer is a pale drooping cut-out with willow-like leaves on bare sticks; the plate has dark, fine, layered needles
+5. Marble is a soft grey blur repeated on each pillar, without the plate's strong diagonal veins; the doors are blank white where the plate has streaked marble
+6. Roof roses are too tall and lush and hide the rear turret; the plate has thin low growth
+7. Paving is smooth and blank where the plate has coarse gravel
+8. The clipped cone is near black with white specks
+
+**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. Brown relief is melted wax
+2. Pergola pillars are puffy blocks with joints the plate lacks
+3. Paving should be gravel
+4. Marble veins are blurred
+
+**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The tall conifer beside the pergola is gone. Only thin twigs stand there, and a dark window shows that the photograph does not have
+2. Shaded plaster is covered in repeating blotches like fish scales, on the tower, the stepped house and the wall behind the seat
+3. Ivy buries the chequered pillars of the pergola. The photograph has them clear, with light climbers
+4. The light is grey and chilly on the sunlit stone, where the older picture had warm sun against cool shade
+5. The marble of the pillars is smeared and cloudy
+6. The brown panel looks like melted plastic, where the photograph has a dark opening
+7. The doors in the arcade are like pasted boards
+
+**Next:** The tall conifer beside the pergola is gone. It stood there in release 19, and a dark window shows in its place.
+
 ## A45494
 
 **Collectionneur · From the Nymphéas** · matters 4 of 5
@@ -2356,97 +2459,6 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 7. The loose chairs and tables at the right are missing
 
 **Next:** The road is one smeared tone, the largest surface in the picture.
-
-## A45489
-
-**Foreign gallery · Wine tower** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45489.webp" width="300" alt="Photograph A45489"> | <img src="../../critique/pictures/A45489/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45489/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45489/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45489/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45489/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45489/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45489/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 64 | 64 | 69 | 68 | 74 | 74 |  |
-
-- **Simon, release 8:** Too much grey concrete where the real one is darker. The curved window cuts oddly into the wall, the grating has the wrong shapes, and the foliage is unrealistic.
-
-**release 8, first look: 2.5 of 4 off**
-
-1. Right side: the photograph has a dark timber pergola on tall piers with chequered bands, close to the path, wrapped in climbers and a tall feathery conifer. In the scene it is pushed to the picture edge and cut off, with bright clipped hedges in front and a bare wall exposed.
-2. Under the gallery at lower left: the photograph shows a large curved stone bench before a white lattice fence, and sunlight falling on the pillars and floor. The scene has a hedge and a chair instead of the bench, and the pillars and floor are in dull shade.
-3. Stepped white building at right: the photograph shows it rising steeply to near the top third in crisp clean tiers. In the scene it is clearly lower and further right, with blotchy beige walls and extra projecting blocks at its foot.
-
-**release 11, round 1: 2.5 of 4 off**
-
-layout 3 · shape 2.5 · art 2.5 · materials 2.5 · planting 3 · light 2 · beauty 2
-
-1. Right foreground: a four-pillar chequered pergola and a tall, dark, feathery conifer stand close and complete. The scene pushes the pergola to the edge, has no conifer and adds a bright box hedge.
-2. The stepped building: pale smooth tiers that rise steeply. The scene has a wide, low, beige one with a coarse surface and a blank box at the left.
-3. The canopy: a slim edge with a bright, ragged tile band and small flowers all along it, with the second tower and long balconies above. The scene has heavy eaves that hide the second tower, salmon panels, egg-like balls and a black pipe.
-4. The seat and trellis: a pale moulded seat before a tall white trellis of square grids. The scene has a plain brown block, a low picket rail and faceted balls.
-5. The marble has long diagonal veins. The scene has a brown-grey crackle of one scale.
-6. The end of the arcade: a tall white pier with a clipped ball shrub, over coarse gravel. The scene has neither the pier nor the shrub, and smeared ground.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Wine tower | fail | fail | The second tower and the long balconies are hidden, and two thin twigs stand for the flowers along the edge. |
-| Eaves and roof edge | fail | fail | Salmon panels with a regular saw-tooth shadow and egg-like balls below, and a black pipe across. |
-| Pillars and wall | fail | fail | A crackle of one scale instead of long veins. |
-| Seat and trellis | fail | fail | A plain brown block and a low picket rail. |
-| Stepped building | fail | fail | A low, coarse beige building with a blank box. |
-| Pergola and conifer | fail | fail | Cut off by the edge, with no conifer. |
-| Near the pillars | fail |  | The veins stop at the corner and the canopy ends in a raw saw-tooth. |
-| Near the seat | fail |  | Razor-sharp slabs with ripple lines, and pieces of fence in the air. |
-| Near the pergola | fail |  | Diamond leaves float round the stems beside a bare conifer pole. |
-
-**ac947cf5, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. The clay relief beside the seat is melted and unreadable, a smeared tan sheet; the plate shows a dark red-brown panel at this spot.
-2. Large light green shrubs hide the feet of the pergola. In the plate its piers stand open to the ground, with a dark feathery conifer beside them; ours is a thin pole with drooping tufts.
-3. The near pillar and a black downpipe fill the left edge and hide the entrance; the plate shows its dark door and window clearly.
-4. The soffit is thin and mustard; the plate has a broad red-brown one. The tile ends are a row of identical black dots on fat white rolls.
-5. The marble repeats one small blotchy pattern on every pillar; the plate has long diagonal veins.
-6. The stepped white building is smooth grey without joints, stains or changes of tone.
-7. The walk is smooth pale slabs; the plate has gravel.
-8. The frieze holes are polygons and the porch ceiling is blank.
-
-**galleries 3ddb1796, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · beauty 1.5
-
-1. Roof edge is almost bare: the plate has climbers along the whole edge, and the roses of the version before were lost
-2. The tile band is too thin, broken into jagged white flecks with black punched dots for ends
-3. The relief panel beside the entrance is melted wax and unreadable; the plate shows only a dark surface there
-4. The seat is smooth cast plaster in one beige tone, evenly rounded, without joints or chips
-5. The stepped building wears one embossed texture on every wall with ruler-sharp edges
-6. Marble is a blurred print; the plate has strong long diagonal veins
-7. Conifers are large flat willow-like blades and hide the end of the pergola beam; bushes are paper shards
-8. Paving is pale and smooth where the plate has rough gravel; a pale pillar slab stands at the left edge
-9. The two capped posts behind the seat's fence are missing; the door surround is too white
-
-**b2470b97, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
-
-1. The pergola pillars have puffy blocks with swollen joints the plate does not show, and the timber has smeared stretched grain and lost its dark red
-2. The relief panel looks like crumpled clay with no readable figures; the wall painting is a smear
-3. The seat has thin ruler-drawn lines the plate does not show; the two capped piers behind the trellis are missing, and the trellis is grey and thick where the plate's is thin and white
-4. The conifer is a pale drooping cut-out with willow-like leaves on bare sticks; the plate has dark, fine, layered needles
-5. Marble is a soft grey blur repeated on each pillar, without the plate's strong diagonal veins; the doors are blank white where the plate has streaked marble
-6. Roof roses are too tall and lush and hide the rear turret; the plate has thin low growth
-7. Paving is smooth and blank where the plate has coarse gravel
-8. The clipped cone is near black with white specks
-
-**9bb5d5d3, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty 1.5
-
-1. Brown relief is melted wax
-2. Pergola pillars are puffy blocks with joints the plate lacks
-3. Paving should be gravel
-4. Marble veins are blurred
-
-**Next:** The brown relief looks like melted wax.
 
 ## A45506
 

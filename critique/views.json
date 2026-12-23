@@ -9254,6 +9254,31 @@
      "Marble veins are blurred"
     ],
     "holds": "Judged directly against 36675529, without walking views."
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The tall conifer beside the pergola is gone. Only thin twigs stand there, and a dark window shows that the photograph does not have",
+     "Shaded plaster is covered in repeating blotches like fish scales, on the tower, the stepped house and the wall behind the seat",
+     "Ivy buries the chequered pillars of the pergola. The photograph has them clear, with light climbers",
+     "The light is grey and chilly on the sunlit stone, where the older picture had warm sun against cool shade",
+     "The marble of the pillars is smeared and cloudy",
+     "The brown panel looks like melted plastic, where the photograph has a dark opening",
+     "The doors in the arcade are like pasted boards"
+    ],
+    "holds": "The clouds in the sky, the strong dark and light of the marble, and the pair of pedestals behind the seat"
    }
   ],
   "pictures": [
