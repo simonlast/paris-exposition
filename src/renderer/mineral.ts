@@ -300,7 +300,8 @@ const bankDust = `
         float sett=smoothstep(.05,-.05,zone.y+(midWear.b-.5)*.12);
         paved=smoothstep(.06,-.06,zone.x);
         // The pavements before the main gate were plain and worn, not laid in street stones (A47920).
-        if(zone.x>0.&&abs(surfacePoint.x-5.)<32.&&surfacePoint.z<-146.&&surfacePoint.z>-163.) sett=0.;
+        // Street stones reach from kerb to kerb. Behind it they met the walk in a torn edge.
+        if(zone.x>0.&&abs(surfacePoint.x-5.)<40.&&surfacePoint.z<-108.&&surfacePoint.z>-166.) sett=0.;
         vec2 porch_=upright?vec2(0.):porchFloor(surfacePoint);
         bool slabbed=all(greaterThan(p,vec2(${slabCourt[0].toFixed(2)},${slabCourt[2].toFixed(2)})))&&all(lessThan(p,vec2(${slabCourt[1].toFixed(2)},${slabCourt[3].toFixed(2)})));
         bool gate=abs(surfacePoint.x-5.)<32.&&abs(surfacePoint.z+137.)<26.;
@@ -422,7 +423,7 @@ ${village}
         // Along the galleries lay loose gravel (A45557S, A45594S, A45595S).
         float gallery_=smoothstep(24.,29.,abs(p.x))*smoothstep(244.,256.,p.y);
         // Walks and open ground first: the same dust and stones as the road, sieved finer.
-        float size_=1.3, more_=.12*(drift-.5)-.06-.13*packed+.2*gallery_+.1*village, uneven_=.7+.6*gallery_+.5*village;
+        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed+.2*gallery_-.1*village, uneven_=.7+.6*gallery_;
         vec2 along_=p.yx*1.3;
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
@@ -649,8 +650,9 @@ ${soil}
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
-        // The street of the village was nearly grey, like its walls (A47999, A48000).
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.97,1.,1.05),village);
+        // The street of the village was packed fine grit, paler than its walls and a cool grey,
+        // with broad soft stains (A47996S, A48000).
+        diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,1.15,1.25)*(1.08-.3*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
         // Soil under the trees on the low quay west of the bridge, browner than gravel and
         // worn paler where feet and carts went (westPlatform in landscape.ts).

@@ -13,6 +13,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Concrete post north of the lawn | -41, 255.6 |
 | Goldscheider (41) | -19.85, 206.3, front to the avenue. North side and lean-to from A45591S. Porch pattern, glass door and slates from A47970, in `src/south/goldscheiderPorch.ts` |
 | Copenhagen (43) | Backs on x -52.07, front corners on x -42.33, middles on z 155.75 and 189.41, terrace between them at 1.12 m. Two plates solved together to 2 pixels. All in `copenhagenSites.ts` |
+| Raised walk north of Copenhagen | Gravel out to x -47.8, then a bank to -45.3 with a ramp at z 135 to 142, from the air photograph ([log](../../log/2026-12-23-three-breaks-in-the-ground.md)) |
 | Georges Crès, bookshop (42) | Middle of the front on z 205.55, noses on x 11 and 11.4, wall between them on 14.4. Plan IV and the solved camera of the ministry's photograph 00158918, which is printed **mirrored** (A46181X has the door on the right). The stepped wall and the walled lawn behind: A45532S, plan IV and the vertical photograph. `src/outer/cresPlan.ts` |
 | Christofle and Baccarat (45) | Front wall on x -14.65, middle z 138.02. Postcard NGV 80193 solved with the air photograph, all corners within 3 px of 1280. `christofleSites.ts` |
 | Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
