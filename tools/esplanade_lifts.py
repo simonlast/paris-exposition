@@ -143,38 +143,13 @@ def nancy(plate, x, u0, u1, y0, y1, ppm):
     return square(plate, [(x, y, MID + u) for u, y in ((u0, y1), (u1, y1), (u1, y0), (u0, y0))], u1 - u0, y1 - y0, ppm)
 
 
-def pylon():
-    """The carved field of the south pylon. A young tree hides its lower left,
-    which repeats the right half turned over."""
-    im = nancy('A46213S', FRONT, 5.65, 7.97, 1.45, 6.1, 130)
-    im = level(calm(im, 4), 50)
-    h, w = im.shape[:2]
-    hide = round(h * 0.62)
-    im[hide:, : w // 2] = im[hide:, w - w // 2:][:, ::-1]
-    g = im.mean(2)
-    return np.clip((1 + 1.7 * (g - np.median(g)) / np.median(g))[..., None] * STONE * 0.97, 0, 255)
-
-
-def workers():
-    im = calm(square('A47973', [(FRIEZE, 6.155, MID - 4.72), (FRIEZE, 6.155, MID + 4.72), (FRIEZE, 4.459, MID + 4.72), (FRIEZE, 4.459, MID - 4.72)], 9.44, 1.696, 170), 5, 4)
-    g = level(im, 200).mean(2)
-    g = g / np.percentile(g, 92)
-    return np.clip(np.power(g, 1.25)[..., None] * STONE, 0, 255)
-
-
 pieces = {
     'field': bricks(4, 4, (196, 187, 171), .032),
     'dark': bricks(1, 3, (116, 101, 87), .08),
     'soldier': soldiers(4, .3, (172, 162, 146), .045),
 }
-sheet = {
-    'medallion': (690, 869, 462, 656), 'grille': (334, 494, 1028, 1226), 'tulips': (1032, 1122, 331, 401),
-    'tulip': (948, 1040, 234, 304), 'crown': (704, 880, 20, 108), 'corbelL': (612, 690, 540, 576),
-    'corbelR': (876, 954, 540, 576), 'capital': (493, 561, 992, 1056), 'clampL': (462, 556, 700, 732), 'clampR': (988, 1090, 700, 732),
-}
 images = {n: im.astype(np.float32) for n, im in pieces.items()}
-glazed = ('medallion', 'grille')
-images |= {n: lift(*q, carved=n not in glazed) for n, q in sheet.items()}
+images['grille'] = lift(334, 494, 1028, 1226, carved=False)
 # A bush covers the lower left of the window, which repeats the right.
 g = images['grille']
 h, w = g.shape[:2]
@@ -182,7 +157,6 @@ m = round(w * 0.535)
 g[h // 2:, 2 * m - w: m] = g[h // 2:, m:][:, ::-1]
 g[h // 2:, :2 * m - w] = g[h // 2:, 2 * m - w: 2 * m - w + 1]
 images['stems'] = white(calm(nancy('A46213S', FRONT + .15, -11.8, -11.27, 0.86, 3.08, 170), 3), (255, 250, 250))
-images['workers'] = workers()
 
 
 def workshop(side):
@@ -302,7 +276,6 @@ def jars():
 images |= jars()
 images |= over_door()
 images['letters'], images['shown'] = lettered(), workshop(1)
-images['pylon'] = pylon()
 
 if __name__ == '__main__':
     W, gap = 1624, 8

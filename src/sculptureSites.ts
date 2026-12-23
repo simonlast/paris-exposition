@@ -15,6 +15,7 @@ import { bearing as italyBearing, front as italyFront, nicheStatue } from './ita
 import { decorators } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
+import { nancyCasts, nancyPylons } from './south/nancySites.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
 import { janniot, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
@@ -302,6 +303,8 @@ export const stuffs = {
   },
   // The same lime where the plate gives the tones.
   limePlate: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.12, painted: true },
+  // Pale plaster of Nancy's ironworkers, with the tones of the plate.
+  nancyPlaster: { colour: 0xe2dccf, bloom: 0xe9e4d9, hollow: 0xb9b1a2, roughness: 0.9, metalness: 0, weather: 0.12, painted: true },
 } as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -577,6 +580,10 @@ const placed: Site[] = [
     const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'limePlate' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
+  // The ironworkers of Nancy: over both portals, seen from outside and from the ring, and the
+  // middle of the same frieze on the two sides of the ring that lead to the wings.
+  ...nancyCasts.map((cast): Site => ({ name: 'Nancy · Ironworkers', stuff: 'nancyPlaster', reach: 60, ...cast })),
+  ...nancyPylons.map((cast): Site => ({ name: 'Nancy · Pylons', stuff: 'nancyPlaster', reach: 45, ...cast })),
   // Silvestre's three panels over the doors of the architects' club.
   ...clubCasts.map(({ cast, name, u, v, y, bearing }): Site => {
     const { x, z, bearing: turn } = outer.Club

@@ -14,6 +14,7 @@ import { words } from './gardenPavilions.ts'
 import { courses, lift, lifted } from './lifts.ts'
 import { mix, noise } from './plumet.ts'
 import { roubaix as R } from './roubaixSites.ts'
+import { capital, clamp, closed, corbel, crown, medallion, open } from './tulips.ts'
 
 const stone = 0xebe5d8,
   zinc = 0xb9bcbb,
@@ -69,47 +70,34 @@ function wall(f: Front) {
       half = edge(k)
     parts.push(...courses('field', -half, half, foot, top(k)))
   }
-  // The medallion, and the carved stones that cling to its frame.
-  parts.push(lift('medallion', 0, 4.727, 1.193, 1.293, 0.05))
-  for (const y of [4.45, 5.26, 6.06]) {
-    parts.push(lift('corbelL', -0.96, y, 0.52, 0.24, 0.045))
-    parts.push(lift('corbelR', 0.96, y, 0.52, 0.24, 0.045))
-  }
-  for (const u of uprights(f))
-    for (const s of both)
-      parts.push(lift('capital', s * u, b0 - 0.43, 0.45, 0.43, 0.075, s > 0 ? [0, 1] : [1, 0]))
   return lifted(parts)
 }
 
-// Carved ends of the steps. Tulips alternate from one step to the next.
+// Carved ends of the steps. Tulips alternate from one step to the next. The
+// returns are carved too, as A45557S and A46211S show edge on.
+const bed = 0.034
 function carving() {
-  const parts = [lift('crown', 0, G.head - 0.6, 2 * G.top, 0.6, 0.06)]
-  for (let k = 1; k <= 5; k++)
-    for (const s of both)
-      parts.push(
-        lift(
-          k % 2 ? 'tulips' : 'tulip',
-          s * (edge(k) - 0.3),
-          top(k) - 0.47,
-          0.61,
-          0.47,
-          0.06,
-          s > 0 ? [0, 1] : [1, 0],
-        ),
-      )
-  // The returns are carved too, as A45557S and A46211S show edge on.
+  const parts = [crown().translate(0, G.head - 0.6, bed)]
   for (let k = 0; k <= 5; k++)
     for (const s of both) {
-      const tall = k ? 0.47 : 0.6,
-        out = k ? edge(k) + 0.012 : G.top + 0.012
+      const tall = k ? 0.47 : 0.6
+      const cut = (fine = 1) => (k % 2 ? closed : open)(0.6, tall - 0.07, fine)
+      if (k) parts.push(cut().translate(s * (edge(k) - 0.3), top(k) - tall, bed))
       parts.push(
-        lift(k % 2 ? 'tulips' : 'tulip', 0, top(k) - tall, 0.59, tall - 0.07)
+        cut(0.7)
+          .scale(0.94, 1, 0.8)
           .rotateY((s * Math.PI) / 2)
-          .translate(s * (out + 0.008), 0, -0.25),
+          .translate(s * ((k ? edge(k) : G.top) + 0.016), top(k) - tall, -0.25),
       )
     }
-  return lifted(parts)
+  // The medallion, and the stones that cling to its frame.
+  parts.push(medallion().translate(-0.02, 4.77, 0.03))
+  for (const y of [4.46, 5.27, 6.07])
+    for (const s of both) parts.push(corbel(-s).translate(s * 0.94, y, 0.012))
+  return fuse(...parts)
 }
+const capitals = (f: Front) => () =>
+  fuse(...uprights(f).flatMap((u) => both.map((s) => capital().translate(s * u, b0 - 0.43, 0.074))))
 function dressings(f: Front) {
   const parts: T.BufferGeometry[] = []
   const thick = 0.55
@@ -128,16 +116,16 @@ function dressings(f: Front) {
         slab(
           k ? s * (half - 0.3) : 0,
           top(k) - tall,
-          0.055 - (thick + 0.055) / 2,
+          0.03 - (thick + 0.03) / 2,
           w + 0.03,
           tall,
-          thick + 0.055,
+          thick + 0.03,
           stone,
         ),
         slab(
           k ? s * (half - 0.3) : 0,
           top(k) - 0.07,
-          0.07 - (thick + 0.07) / 2,
+          0.085 - (thick + 0.07) / 2,
           w + 0.07,
           0.07,
           thick + 0.09,
@@ -201,12 +189,7 @@ function corners(parts: T.BufferGeometry[], half: number, near = 0) {
   }
 }
 const clamps = () =>
-  lifted(
-    [3.23, 4.18].flatMap((y) => [
-      lift('clampL', -1.75, y, 0.62, 0.21, 0.155),
-      lift('clampR', 1.73, y, 0.68, 0.21, 0.155),
-    ]),
-  )
+  fuse(...[3.23, 4.18].flatMap((y) => both.map((s) => clamp(-s).translate(s * 1.74, y, 0.142))))
 
 function slantWall() {
   const w = slant / 2
@@ -485,6 +468,7 @@ export function roubaix() {
         put('wall-' + kind, () => wall(f))
         put('stone-' + kind, () => dressings(f))
         put('carving', carving)
+        put('capitals-' + kind, capitals(f))
         put('clamps', clamps)
         put('gable-roof' + (kind === 'glazed'), () => gableRoof(kind === 'glazed'))
         if (f !== 'glazed') put('porch-' + f, () => porch(f === 'shut'))

@@ -565,6 +565,9 @@ function exposure(id: string): {
       return { sun: paris(172, 14.7), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.7 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Even light on the avenue front, with hardly a shadow beside the pylons: hazy sun from behind.
+    case 'CNAM-II-57':
+      return { sun: paris(205, 16), haze: 0.7, strength: 3, sky: 1, environment: 0.85 }
     case 'CNAM-II-33':
       return { sun: paris(180, 11), haze: 0.8, strength: 2.4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-40':

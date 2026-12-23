@@ -49,6 +49,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - The names on Nancy and Roubaix (`src/signs/provinces.ts`) and the lines over the class 7 door (`src/signs/classe.ts`) stay with their buildings, each letter between measured edges.
 - Real stone, mosaic and carving are lifted from photographs into one picture, `public/south/gallery.webp`, by `tools/gallery_marble.py`.
 - `tools/esplanade_lifts.py` does the same for Roubaix, Nancy and the Diamantaires' workshop, into `public/south/lifts.webp`. Pieces are placed with `lift()` in `lifts.ts`.
+- The carvings of Nancy and Roubaix are no longer among them. Nancy's ironworkers (`tools/nancy_frieze.py`) and slabs (`tools/nancy_pylons.py`) are casts placed by `nancySites.ts`; Roubaix's stones are shapes in `tulips.ts`. To see whether a carving stands out or lies sunk, lay a plate from the side over one from straight ahead: Nancy's slabs shift by 13 cm, so they stand out.
 - The marble of the Jardin des Nymphéas (37b) is traced from A45501S by `tools/sevres_marble.py` into `public/south/sevres.webp`. `sevresMarble.ts` lays it on the arches and the low wall, and also makes their kerb, steps and chain. Wall 44 cm high, slabs 4.5 cm thick with a dark beaded channel between them. See [the log](../../log/2026-12-22-sevres-marble.md).
 - `cathedralGlass.ts` is see-through amber wire glass. Its shadow drops every other texel, so half the sun comes through.
 - The Diamantaires' frieze is traced as real relief in `diamantaireFrieze.ts`, from faces squared up at 500 px a metre.
@@ -91,7 +92,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 
 - The painting in the north gable of the long western hall. Only its upper left part is known, from pc-esplanade-night.
 - Copenhagen's roofs, the height of the bridge arcade and the place of Lalique against the views from the wine tower.
-- Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII. The frieze is a photograph in a frame until the carved one is ready.
+- Nancy: A46200 has the north-west corner about 1.3 m further south, with a wider window, than A46213S gives. The hall is darker than plate LVIII.
 - Pavillon Lalique: the child statue on each marble table and the four white reliefs over the doors of the dining room wait for the statue threads; plain panels stand in their place. The plaster of the glass ceiling is one body baked by `tools/lalique/ceiling.py` from lines read off A46182S; correct a line there and bake again. Inferred: the ceiling within 2.2 m of its middle, the rose where the ribs meet, the roof light, the dining room from outside, the backs of the wings. The showcases stand empty, because no plate shows what they held. The great vase shows the room through its own material, `src/south/laliqueGlass.ts`: it holds the brightness of the hall as fixed numbers in `behind()`, to be scaled when the light there changes.
 - Roubaix: the lead of the north gable is a guess. No plate shows that front.
 - Martel's four concrete trees stand in `martelTrees.ts`. The lowest tier and the far sides are inferred.

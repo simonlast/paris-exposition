@@ -1,7 +1,7 @@
 // The pavilion of Nancy and the East. A round iron hall opens right through from
 // the avenue to the gallery behind it, between four pylons. The frieze of rolling
-// mill workers, the pylons' carving and the window ironwork are lifted from
-// A47973 and A46213S by tools/esplanade_lifts.py. Plate LVIII shows the hall. The
+// mill workers and the slabs on the pylons are casts, placed by nancySites.ts. The
+// window ironwork is lifted from A46213S by tools/esplanade_lifts.py. Plate LVIII shows the hall. The
 // east front, the south wing and the windows of the short ends repeat what the
 // plates show of the west front, the north wing and its corner.
 import * as T from 'three'
@@ -13,7 +13,7 @@ import { nancyName } from '../signs/provinces.ts'
 import { solid } from '../signs/solid.ts'
 import { lift, lifted } from './lifts.ts'
 import { mix, noise } from './plumet.ts'
-import { nancy as N } from './nancySites.ts'
+import { carved, nancy as N } from './nancySites.ts'
 
 const plaster = 0xece7db,
   rim = 0xd9d3c6,
@@ -56,18 +56,10 @@ function front() {
   const parts: T.BufferGeometry[] = []
   const deep = 3.5
   for (const s of both) {
-    // A pylon, with the carved field sunk between a broad frame.
+    // A pylon. The carved slab on it is a cast, placed by nancySites.ts.
     const m = (pa + pb) / 2,
       w = pb - pa
-    parts.push(slab(s * m, 0, -deep / 2 - 0.03, w, ph, deep - 0.06, plaster))
-    const a = 5.62,
-      b = 8
-    parts.push(
-      slab(s * ((pa + a) / 2), 0, -0.03, a - pa, ph, 0.06, plaster),
-      slab(s * ((b + pb) / 2), 0, -0.03, pb - b, ph, 0.06, plaster),
-      slab(s * ((a + b) / 2), 0, -0.03, b - a, 1.45, 0.06, plaster),
-      slab(s * ((a + b) / 2), 6.1, -0.03, b - a, ph - 6.1, 0.06, plaster),
-    )
+    parts.push(slab(s * m, 0, -deep / 2, w, ph, deep, plaster))
     // Trough of geraniums against its foot, on a plinth.
     parts.push(
       slab(s * 6.86, 0, 0.36, 2.9, 0.82, 0.72, plaster),
@@ -96,21 +88,29 @@ function front() {
 }
 const letters = () => painted(solid(nancyName(6.92), 0.002, 0.006), 0xb9b3a7)
 
-const carving = () =>
-  lifted(both.map((s) => lift('pylon', s * 6.81, 1.45, 2.38, 4.65, -0.055, s > 0 ? [0, 1] : [1, 0])))
-
-// The frieze: photographed stone in a moulded frame, seen from both sides.
-const nancyFrieze = () =>
-  lifted([
-    lift('workers', 0, F.foot, 2 * F.half, F.head - F.foot, 0.02),
-    lift('workers', 0, F.foot, 2 * F.half, F.head - F.foot, 0.02, [1, 0])
-      .rotateY(Math.PI)
-      .translate(0, 0, -0.26),
-  ])
+// The moulded frame of the frieze. The ironworkers in it are casts, placed by nancySites.ts,
+// and the frame is open behind them, because daylight shows through the frieze in A47973.
 function friezeFrame() {
-  const parts = [slab(0, F.foot, -0.13, 2 * F.half, F.head - F.foot, 0.26, rim)]
+  const parts: T.BufferGeometry[] = []
+  for (const [y, h] of [
+    [F.foot, carved.foot - F.foot],
+    [carved.head, F.head - carved.head],
+  ])
+    parts.push(slab(0, y, -carved.wall, 2 * F.half, h, 0.3, plaster))
+  for (const s of both)
+    parts.push(
+      slab(
+        (s * (carved.half + F.half)) / 2,
+        F.foot,
+        -carved.wall,
+        F.half - carved.half,
+        F.head - F.foot,
+        0.3,
+        plaster,
+      ),
+    )
   for (const y of [F.foot - 0.06, F.head - 0.06])
-    parts.push(slab(0, y, -0.13, 2 * F.half + 0.1, 0.1, 0.42, plaster))
+    parts.push(slab(0, y, -carved.wall, 2 * F.half + 0.1, 0.1, 0.42, plaster))
   // Iron soffit over it, up to the head of the opening.
   parts.push(slab(0, F.head + 0.04, -0.1, 2 * oa, 0.1, 1.9, 0x5f5c57))
   return fuse(...parts)
@@ -405,7 +405,7 @@ function crown() {
       (x, y, z) => mix(0xd6d1c5, 0xc2bdb0, noise(x * 1.7 + y, z * 1.7)),
     ),
   )
-  // Fifty-two sunk squares, each with a raised disc.
+  // Fifty-two sunk squares, each with a raised disc that fills it (A46213S).
   const n = 52,
     m = (O.head + 0.16 + D.head - 0.18) / 2,
     tall = D.head - O.head - 0.38
@@ -424,7 +424,9 @@ function crown() {
       painted(move(new T.PlaneGeometry(0.5, tall).translate(0, 0, D.r - 0.095)), 0x8e887c),
       painted(
         move(
-          new T.CylinderGeometry(0.19, 0.21, 0.07, 14).rotateX(Math.PI / 2).translate(0, 0, D.r - 0.07),
+          new T.CylinderGeometry(0.225, 0.235, 0.07, 18)
+            .rotateX(Math.PI / 2)
+            .translate(0, 0, D.r - 0.07),
         ),
         plaster,
       ),
@@ -642,9 +644,7 @@ export function nancy() {
       const s = bearing === 90 ? -1 : 1
       group(s * N.front, 0, 0, bearing, () => {
         put('front', front)
-        put('carving', carving)
         put('letters', letters, 0, 0, -N.back)
-        put('frieze', nancyFrieze, 0, 0, -F.back)
         put('frieze-frame', friezeFrame, 0, 0, -F.back)
         for (const i of both) {
           put('jamb', jamb, i * (oa + 0.02), 0, -N.back + (i < 0 ? -1.4 : 0), i < 0 ? 180 : 0)
@@ -664,9 +664,6 @@ export function nancy() {
     for (const s of both) {
       // Ring over the way into each wing, and the dark room beyond it.
       group(0, 0, s * apothem, s > 0 ? 180 : 0, () => {
-        put('side-frieze', () =>
-          lifted([lift('workers', 0, F.foot, side, F.head - F.foot, 0.06, [0.28, 0.72])]),
-        )
         put('bars', bars)
         for (const i of both) put('column', column, (i * side) / 2, N.floor, 0)
       })

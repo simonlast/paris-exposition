@@ -129,6 +129,22 @@ export const archiveSources: Target[] = [
     licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
   },
   {
+    id: 'CNAM-II-57',
+    title: 'Pavillon de Nancy et de l’Est · Bourgon and Le Bourgeois, architects',
+    kind: 'Period photograph',
+    source: 'https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0199',
+    credit:
+      'Archives photographiques des Beaux-Arts · Rapport général, vol. II, pl. LVII · Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr',
+    locator: 'CNAM-II-57',
+    question: 'How far do the carved slabs stand out from the pylons?',
+    related: 'A46213S',
+    preview: 'photos/cnum/CNAM-II-57.jpg',
+    full: 'photos/cnum/CNAM-II-57.jpg',
+    size: '880 × 544',
+    license: 'Non-commercial reuse · terms',
+    licenseUrl: 'https://cnum.cnam.fr/RUB/Conditions_d_utilisation.php',
+  },
+  {
     id: 'CNAM-II-69',
     title: "Pavillon de l'Autriche · Josef Hoffmann, architect",
     kind: 'Period photograph',
