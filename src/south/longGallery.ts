@@ -62,16 +62,19 @@ import {
 } from './poeteCourt.ts'
 import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
-import { courtAt, galleryStatues, line, pitch, runs, tower } from './towerSites.ts'
+import { eastEave, eastPlanting } from './eastEave.ts'
+import { courtAt, east as french, galleryStatues, line, pitch, runs, tower } from './towerSites.ts'
 
 const L = pitch,
-  wallAt = -3.84,
-  back0 = -3.88,
+  // Faces of the back walls, seen from the post line.
+  wallAt = { west: -3.84, east: french.wall },
   back = -21.84,
   wall = 0xefe6d6,
   pale = 0xf8f2e5,
   slate = 0x3c3f40
 type Side = 'west' | 'east'
+// Front of the solid halls behind the walls.
+const frontOf: Record<Side, number> = { west: -4.05, east: french.wall - 0.21 }
 // Share of a bay between the first post and the northern wine tower.
 const stub: Record<Side, number> = {
   west: (line.west.start - tower.north.west - tower.reach) / L,
@@ -86,7 +89,7 @@ export function post(side: Side, z: number, i: number) {
 
 // Structure of one bay over the porch, common to halls and courts.
 function porch(open = false, wide = false) {
-  const more = wide ? wallAt - courtAt : 0
+  const more = wide ? wallAt.west - courtAt : 0
   const parts: T.BufferGeometry[] = []
   const paving = (x: number, z: number) => mix(0xe4ddd0, 0xcfc7b8, cloud(x * 2, z * 2))
   // No dark edge shows toward the southern court (A46160).
@@ -122,6 +125,38 @@ function porch(open = false, wide = false) {
   parts.push(slab(0, 6, -0.62, L, 0.34, 0.5, pale), slab(0, 6.32, -0.6, L, 0.08, 0.6, pale))
   parts.push(slab(0, 6.4, -0.62, L, 0.02, 0.44, 0x5c4c37))
   for (let i = 0; i < 8; i++) parts.push(slab((i - 3.5) * (L / 8), 5.86, -0.35, 0.22, 0.24, 0.3, wall))
+  return fuse(...parts)
+}
+
+// The same bay on the French side, whose porch is taller and deeper.
+function eastPorch(open: boolean) {
+  const parts: T.BufferGeometry[] = [],
+    { ceiling, eave } = french,
+    back = open ? french.court - 0.3 : french.wall,
+    deep = 0.19 - back,
+    middle = 0.19 - deep / 2,
+    // The roof runs up to the troughs, one on each side of an open porch.
+    behind = open ? french.court + eave.trough.out : french.wall + 0.02,
+    before = eave.trough.out - eave.trough.deep
+  const paving = (x: number, z: number) => mix(0xe4ddd0, 0xcfc7b8, cloud(x * 2, z * 2))
+  parts.push(slab(0, 0, middle, L, 0.094, deep + 0.05, open ? 0xcfc7b8 : 0x9b9384))
+  for (const i of both)
+    for (let k = 0; k < 3; k++)
+      parts.push(
+        slab((i * L) / 4, 0, 0.19 - ((k + 0.5) * deep) / 3, L / 2 - 0.012, 0.1, deep / 3 - 0.012, (x, _y, z) =>
+          paving(x + i * 7, z + k * 3),
+        ),
+      )
+  parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
+  const inner = open ? french.court + eave.beam.half : french.wall
+  parts.push(slab(0, ceiling, (inner - eave.beam.half) / 2, L, 0.1, -inner - eave.beam.half + 0.1, 0xffffff))
+  const roof = eave.trough.top - 0.22
+  parts.push(slab(0, roof, (before + behind) / 2, L, 0.06, before - behind, 0xb9b2a5))
+  // Closed above both beams, so that no low sun comes in over them.
+  for (const z of open ? [0, french.court] : [0])
+    parts.push(slab(0, eave.beam.top, z, L, roof - eave.beam.top, 0.12, 0x5b5146))
+  // A shallow beam from each post to the wall (A46158S).
+  parts.push(slab(-L / 2, 5.48, (inner - eave.beam.half) / 2, 0.3, ceiling - 5.47, -inner - eave.beam.half, 0xf0ede6))
   return fuse(...parts)
 }
 
@@ -246,7 +281,7 @@ function roofGlass() {
 }
 
 // A gable end. Outline follows the roof; front +z after it is turned.
-function gable() {
+function gable(back0 = -3.88) {
   const q = new T.Shape()
   q.moveTo(back0, 0)
   q.lineTo(back0, 5.9)
@@ -460,7 +495,7 @@ const pier = (i: number) =>
 
 // The wall of one bay.
 function front(side: Side, i: number) {
-  group(0, 0, wallAt, 0, () => {
+  group(0, 0, wallAt[side], 0, () => {
     if (side === 'west') {
       // A45489 has windows at both ends of the short hall. A45488 has a door in
       // the ninth bay and a window in the tenth, counted from its solved camera.
@@ -478,21 +513,27 @@ function front(side: Side, i: number) {
       relief('gallery-door-glass', eastDoorGlass, 0, 0, 0, 1, 1, 1, 0xffffff)
     } else {
       relief('gallery-window-' + kind, () => eastWindow(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
-      relief('gallery-pane', () => eastPane(0), 0, windowHeight[kind], 0, 1, 1, 1, 0xffffff)
+      relief('gallery-pane-' + kind, () => eastPane(windowHeight[kind]), 0, 0, 0, 1, 1, 1, 0xffffff)
     }
   })
 }
 function bay(side: Side, kind: 'hall' | 'court', i: number) {
   const east = side === 'east',
-    eave = () => relief('gallery-awning-' + side, () => awning(1, east), 0, 0, 0, 1, 1, 1, 0xffffff)
-  eave()
-  if (kind === 'court')
-    relief('gallery-porch-open-' + side, () => porch(true, !east), 0, 0, 0, 1, 1, 1, 0xffffff)
-  else relief('gallery-porch', () => porch(), 0, 0, 0, 1, 1, 1, 0xffffff)
-  roses(6.3, -0.5, i, side)
+    open = kind === 'court'
+  if (east) {
+    relief('gallery-eave-east', () => eastEave(), 0, 0, 0, 1, 1, 1, 0xffffff)
+    relief('gallery-porch-east' + (open ? '-open' : ''), () => eastPorch(open), 0, 0, 0, 1, 1, 1, 0xffffff)
+    eastPlanting(i)
+  } else {
+    relief('gallery-awning-west', () => awning(), 0, 0, 0, 1, 1, 1, 0xffffff)
+    if (open) relief('gallery-porch-open-west', () => porch(true, true), 0, 0, 0, 1, 1, 1, 0xffffff)
+    else relief('gallery-porch', () => porch(), 0, 0, 0, 1, 1, 1, 0xffffff)
+    roses(6.3, -0.5, i)
+  }
   if (kind === 'hall') {
     // The southern front in A46160 is as low as the northern one in A45489.
-    const low = side === 'west' ? dutchRoof : 1
+    const low = side === 'west' ? dutchRoof : 1,
+      front0 = frontOf[side]
     front(side, i)
     relief('gallery-roof', roofBay, 0, 0, 0, 1, low, 1, 0xffffff)
     relief('gallery-eave', outerEave, 0, low < 1 ? 0.6 : 0, 0, 1, low, 1, 0xffffff)
@@ -502,10 +543,10 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
       // The same room as behind the Dutch door, at one end of the bay.
       const deep = 2.8,
         door = -12.8
-      box((-end * deep) / 2, 0, -12.95, L - deep, 5.9, 17.8, wall)
+      box((-end * deep) / 2, 0, (front0 - 21.85) / 2, L - deep, 5.9, front0 + 21.85, wall)
       for (const [a, b] of [
         [-21.85, door - 2],
-        [door + 2, -4.05],
+        [door + 2, front0],
       ])
         box(end * ((L - deep) / 2 - 0.2), 0, (a + b) / 2, deep - 0.4, 5.9, b - a, wall)
     } else if (side === 'west' && i === 2) {
@@ -517,14 +558,21 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
         [dutchX + 2.1, -4.05],
       ])
         box((deep - L) / 2, 0, (a + b) / 2, deep, 5.9, b - a, wall)
-    } else box(0, 0, -12.95, L, 5.9, 17.8, wall)
+    } else box(0, 0, (front0 - 21.85) / 2, L, 5.9, front0 + 21.85, wall)
     box(0, 5.9, -12.4, L, low < 1 ? 1.84 : 2.4, 18.8, wall)
+  } else if (east) {
+    // Through the rear beam A46158S shows the same orange soffit, so the same eave
+    // is taken to run along the court.
+    group(0, 0, french.court, 180, () => {
+      relief('gallery-eave-east', () => eastEave(), 0, 0, 0, 1, 1, 1, 0xffffff)
+      eastPlanting(i + 60)
+    })
   } else {
     // Toward the court the eave is a plain brown edge without tiles, and the
     // roses stand in a pale trough held clear of the roof (A46154, A47175S).
-    group(0, 0, side === 'west' ? courtAt : wallAt, 180, () => {
+    group(0, 0, courtAt, 180, () => {
       // The court of the dancers has round tiles in place of the roses.
-      if (side === 'west' && i > 20) {
+      if (i > 20) {
         relief('bernard-eave', dancersEave, 0, 0, 0, 1, 1, 1, 0xffffff)
         return
       }
@@ -552,13 +600,12 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
 }
 // Roses in the trough above the tiles. Single canes lean out over the lip,
 // uneven and thin in A45489, thicker beyond the Dutch door in A46154. On the
-// east A45557S and A45595S show a clean edge with hardly a sprig.
-function roses(y: number, z: number, i: number, side: Side) {
+// east has its own planting, `eastPlanting`.
+function roses(y: number, z: number, i: number) {
   const roll = dice(i * 77 + 5)
   const jog = (k: number) => k * (roll() - 0.5)
   const tones = [0xf0dcd8, 0xe3b9b6, 0xf6eee8, 0xc98a8c]
-  const east = side === 'east'
-  const n = east ? 3 : 17 + ((i * 5) % 4)
+  const n = 17 + ((i * 5) % 4)
   const plants = (lean: number, size: number) =>
     Array.from({ length: n }, (_, k) => {
       const s = size * (0.6 + 0.7 * roll())
@@ -573,12 +620,11 @@ function roses(y: number, z: number, i: number, side: Side) {
         colour: tones[Math.floor(roll() * tones.length)],
       }
     })
-  grow('rose', plants(0.35, east ? 0.26 : 0.32))
-  grow('foliage', plants(0.5, east ? 0.22 : 0.28))
+  grow('rose', plants(0.35, 0.32))
+  grow('foliage', plants(0.5, 0.28))
   // In the west loose clumps lean out over the tiles all along the lip, thick in
   // one place and thin in the next (A45489).
-  if (!east)
-    for (const kind of ['rose', 'foliage'] as const)
+  for (const kind of ['rose', 'foliage'] as const)
       grow(
         kind,
         Array.from({ length: 20 }, (_, k) => {
@@ -599,7 +645,7 @@ function roses(y: number, z: number, i: number, side: Side) {
   const drifts = [jog(L), jog(L), jog(L)]
   grow(
     'rose',
-    Array.from({ length: east ? 0 : 24 }, (_, k) => {
+    Array.from({ length: 24 }, (_, k) => {
       const down = 0.9 * Math.sqrt(roll()),
         s = 0.16 + 0.22 * roll()
       return {
@@ -628,7 +674,7 @@ function firstCourt(width: number) {
   relief('gallery-fountain', fountain, 0, 0.05, back + 3.2, 1.25, 1.25, 1.25, 0xffffff)
   for (const i of both) {
     planting('cone', i * 5.2, 0.05, back + 2.1, 1.3, 4.2, 1.3)
-    for (const z of [-4.76, -6.36]) {
+    for (const z of [-5.36, -6.96]) {
       relief('gallery-gate-pier', gatePier, i * 3, 0.05, z, 1, 1, 1, 0xffffff)
       for (let k = 0; k < 3; k++)
         relief('gallery-fence', fence, i * (3.22 + (k + 0.5) * fenceLength), 0.05, z, 1, 1, 1, 0xffffff)
@@ -636,13 +682,13 @@ function firstCourt(width: number) {
     const from = 3.3,
       to = width / 2 - 0.5,
       roll = dice(511 + i)
-    box((i * (from + to)) / 2, 0.05, -4.4, to - from, 0.38, 0.34, 0x5d6660)
+    box((i * (from + to)) / 2, 0.05, -5, to - from, 0.38, 0.34, 0x5d6660)
     grow(
       'privet',
       Array.from({ length: Math.round((to - from) / 0.2) }, (_, k) => ({
         x: i * (from + 0.1 + 0.2 * k),
         y: 0.36,
-        z: -4.4 + 0.14 * (roll() - 0.5),
+        z: -5 + 0.14 * (roll() - 0.5),
         size: 0.6 + 0.16 * roll(),
         height: 0.95 * (0.9 + 0.2 * roll()),
         turn: 6.3 * roll(),
@@ -808,34 +854,40 @@ export function longGallery(side: Side) {
       // Rainwater pipes stand on every third post in the views of each side.
       // A45489 shows none on the post its photographer stood beside.
       if (i % 3 === 0 && !(west && i === 6))
-        relief('gallery-pipe', downpipe, 0, 0, west ? 0.3 : 0.25, 1, 1, 1, 0xffffff)
+        relief('gallery-pipe-' + side, () => downpipe(side), 0, 0, west ? 0.3 : 0.25, 1, 1, 1, 0xffffff)
       const court = runs.find((r) => r.kind === 'court' && i > r.from && i < r.to)
       if (court && west && i > 20) {
         brecciaPost(courtAt, i)
         relief('gallery-bands-west', () => postBands('west'), 0, 0, courtAt, 1, 1, 1, 0xffffff)
-      } else if (court) post(side, west ? courtAt : wallAt, i)
+      } else if (court) post(side, west ? courtAt : french.court, i)
       if (!west && (i === 6 || i === 21)) {
         const way = i === 6 ? 1 : -1
-        relief('gallery-corner' + way, () => eastCorner(way), 0, 0, wallAt, 1, 1, 1, 0xffffff)
-        relief('gallery-corner-back' + way, () => eastCornerBack(way), 0, 0, wallAt, 1, 1, 1, 0xffffff)
+        relief('gallery-corner' + way, () => eastCorner(way), 0, 0, wallAt.east, 1, 1, 1, 0xffffff)
+        relief('gallery-corner-back' + way, () => eastCornerBack(way), 0, 0, wallAt.east, 1, 1, 1, 0xffffff)
       }
       if (west || !runs.some((r) => r.kind === 'hall' && i > r.from && i < r.to)) return
       const kind = pier(i)
-      relief('gallery-pier-' + kind, () => eastPier(kind), 0, 0, wallAt, 1, 1, 1, 0xffffff)
+      relief('gallery-pier-' + kind, () => eastPier(kind), 0, 0, wallAt.east, 1, 1, 1, 0xffffff)
       if (!figures.includes(i)) return
       const { along, out } = galleryStatues
-      relief('gallery-plinth', plinth, along, 0, wallAt + out, 1, 1, 1, 0xffffff)
+      relief('gallery-plinth', plinth, along, 0, wallAt.east + out, 1, 1, 1, 0xffffff)
     })
   // The porch runs on to the tower in part of a bay. The western one passes a
   // plain wall with one recess (A45489), the narrower eastern one a bare wall.
   const rest = stub[side]
   at(-rest / 2, () => {
-    relief('gallery-awning-stub-' + side, () => awning(rest), 0, 0, 0, 1, 1, 1, 0xffffff)
-    relief('gallery-porch', () => porch(), 0, 0, 0, rest, 1, 1, 0xffffff)
+    if (west) {
+      relief('gallery-awning-stub-west', () => awning(rest), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-porch', () => porch(), 0, 0, 0, rest, 1, 1, 0xffffff)
+    } else {
+      relief('gallery-eave-stub', () => eastEave(rest), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-porch-east', () => eastPorch(false), 0, 0, 0, rest, 1, 1, 0xffffff)
+      eastPlanting(40, L * rest)
+    }
     relief('gallery-roof', roofBay, 0, 0, 0, rest, dutchRoof, 1, 0xffffff)
-    box(0, 0, -12.95, L * rest, 5.9, 17.8, wall)
+    box(0, 0, (frontOf[side] - 21.85) / 2, L * rest, 5.9, frontOf[side] + 21.85, wall)
     box(0, 5.9, -12.4, L * rest, 1.84, 18.8, wall)
-    group(0, 0, wallAt, 0, () => {
+    group(0, 0, wallAt[side], 0, () => {
       box(0, 0.1, 0.02, L * rest, 0.5, 0.08, pale)
       if (!west) return
       box(0, 0.9, 0.02, 1.5, 3.6, 0.05, shade(wall, 0.86))
@@ -844,7 +896,7 @@ export function longGallery(side: Side) {
     })
   })
   // Plain wall from the hall's corner to the Dutch front.
-  if (west) at(3, () => box(-0.2, 0, wallAt - 0.75, 0.3, 5.9, 1.6, pale))
+  if (west) at(3, () => box(-0.2, 0, wallAt.west - 0.75, 0.3, 5.9, 1.6, pale))
   if (west) bernardCourt()
   else decoratorsCourt(q.post + 12.8)
   for (const r of runs) {
@@ -867,7 +919,7 @@ export function longGallery(side: Side) {
       const plain = plainEnd(side, i)
       if (i === 21 || i === 24) continue
       at(i, () => {
-        if (!north && !plain) relief('gallery-gable', gable, flip ? 0 : 0.34, 0, 0, 1, west ? dutchRoof : 1, 1, 0xffffff)
+        if (!north && !plain) relief('gallery-gable-' + side, () => gable(west ? -3.88 : french.wall - 0.04), flip ? 0 : 0.34, 0, 0, 1, west ? dutchRoof : 1, 1, 0xffffff)
         const face = flip ? -0.35 : 0.35
         group(face, 0, north ? dutchX : -12.8, flip ? 90 : 270, () => {
           if (north)
@@ -892,7 +944,7 @@ export function longGallery(side: Side) {
               relief('gallery-niche-marble', nicheMarble, panelAt(j) * w, 0, 0, w, h, w, 0xffffff)
             }
             // The wall runs on to the porch on one side and the back on the other.
-            box(-9.05, 0, -0.17, 1.45, 5.9, 0.34, wall)
+            box(-8.42, 0, -0.17, 0.22, 5.9, 0.34, wall)
             box(-9.25, 5.9, -0.17, 1.85, 2.9, 0.34, wall)
             box(9.05, 0, -0.17, 1.45, 8.9, 0.34, wall)
           } else relief('gallery-side', sideDoor, 0, 0, 0, 1, 1, 1, 0xffffff)

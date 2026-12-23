@@ -5,7 +5,7 @@
 // from the postcard pc-esplanade-general. The doors on the other sides and the
 // bars of their windows are inferred.
 import * as T from 'three'
-import { backedPane, beam, both, box, group, relief } from '../kit.ts'
+import { backedPane, beam, both, box, group, relief, sized } from '../kit.ts'
 import { fuse, hedge, painted, sheet, slab } from '../southKit.ts'
 import { curve, library, pergola, portico, range, theatre, westPool, type Block } from './courtSites.ts'
 import { awning } from './galleryEave.ts'
@@ -706,7 +706,8 @@ function walk(side: number) {
     for (let i = 0; i <= spans; i++)
       group(side * x, 0, z, -side * (90 - i * step), () => {
         group(0, 0, r, way > 0 ? 0 : 180, () => {
-          post(kind, 0, i)
+          // The curved walk is a tenth lower than the French gallery, as its deck is.
+          sized(side > 0 ? 0.9025 : 1, () => post(kind, 0, i))
           relief('side-footing', footing, 0, 0, 0, 1, 1, 1, 0xffffff)
         })
       })

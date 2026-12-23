@@ -28,11 +28,31 @@ export const tower = {
 export const courtAt = -4.47
 export const line = {
   west: { post: -41.63, start: 307.2, wall: -45.47, body: -63.47 },
-  east: { post: 39.14, start: 306.2, wall: 42.98, body: 60.98 },
+  east: { post: 39.14, start: 306.2, wall: 43.37, body: 60.98 },
 }
+// Section of the eastern porch, solved from A45557S, A45594S and A46158S together with
+// the shape of the panels in the square-on plates A47109S to A47112S. The long views
+// alone cannot tell a wide lens from a narrow walk: they had it a tenth too small.
+// Heights in metres above the path, depths and reaches from the post line.
+export const east = {
+  wall: -4.23,
+  // Free posts of the courts.
+  court: -4.42,
+  ceiling: 5.77,
+  post: { bands: [1.145, 2.19, 4.2], neck: 5.23, head: 5.37, foot: 0.38, shaft: 0.35 },
+  // Dado, picture, transom, frieze and cornice, and the width of a picture.
+  levels: [0.1, 1.14, 4.72, 5.29, 5.65],
+  picture: 3.05,
+  eave: {
+    beam: { foot: 5.37, top: 5.72, half: 0.165 },
+    soffit: { y: 5.735, out: 0.59 },
+    fascia: { foot: 5.72, top: 5.955, out: 0.81, balls: 0.905 },
+    trough: { top: 6.59, out: 0.61, deep: 0.5 },
+  },
+} as const
 // Pedestals before the wall of the eastern hall on 22 June (A45594S, A45595S): the posts
 // they stand at, their size, and how far along the wall and out of it they stand.
-export const galleryStatues = { posts: [12, 14], width: 0.52, height: 1.12, along: -0.2, out: 0.42 }
+export const galleryStatues = { posts: [12, 14], width: 0.575, height: 1.24, along: -0.2, out: 0.46 }
 // Bays from north to south: short gallery, court, long gallery, court, short gallery.
 export const runs = [
   { kind: 'hall', from: 0, to: 3 },
@@ -188,7 +208,7 @@ for (const [key, side, x] of [
     if (r.kind === 'hall') continue
     for (let i = r.from; i <= r.to; i++)
       list.push({
-        x: (key.endsWith('W') ? side.post + courtAt : side.wall) - x,
+        x: (key.endsWith('W') ? side.post + courtAt : side.post - east.court) - x,
         z: side.start + i * pitch - z,
         r: 0.25,
       })

@@ -430,6 +430,7 @@ export const sites: Site[] = [
     x: line.east.wall - galleryStatues.out,
     y: galleryStatues.height,
     z: line.east.start + 14 * pitch + galleryStatues.along,
+    scale: 1.107,
     facing: -90,
     reach: 30,
   },
