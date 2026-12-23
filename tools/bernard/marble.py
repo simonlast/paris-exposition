@@ -39,6 +39,7 @@ class left:
     ends = 52, 1262
     hooks = [(155, 205)]
     chips = []
+    calm = [[(1185, 0), (1300, 0), (1300, 230), (1215, 230)], [(300, 0), (640, 0), (600, 22), (300, 16)]]
     ground = 480, 600, 50, 140
 
 
@@ -58,6 +59,9 @@ class right:
     ends = -60, 1114
     hooks = [(146, 182), (976, 1014)]
     chips = [(346, 250, 15), (596, 129, 5)]
+    calm = [[(-20, 0), (320, 0), (312, 24), (110, 26), (40, 14), (-20, 14)], [(180, 18), (310, 18), (300, 66), (215, 48)]]
+    calm += [[(385, 0), (660, 0), (655, 100), (625, 40), (560, 30), (548, 120), (430, 125), (400, 60)]]
+    calm += [[(660, 0), (1130, 0), (1130, 230), (1070, 160), (1015, 110), (1015, 22), (880, 26), (850, 90), (815, 90), (800, 14)]]
     ground = 370, 530, 14, 84
 
 
@@ -207,6 +211,9 @@ def carve(name, im, parts):
         cv2.circle(m, (int(x * S), int(y * S)), int(r * S), 1, -1)
         m = cv2.GaussianBlur(m, (0, 0), 5)[..., None]
         n = n * (1 - m) + cv2.GaussianBlur(n, (0, 0), 14) * m
+    # Chisel marks along the top, which read as damage from the ground.
+    for p in k.calm:
+        n[..., :2] *= 1 - 0.65 * outer.poly(p, 12)[..., None]
     if name == 'right':
         # The three standing heads: the marble's reading breaks up here, so the plaster leads.
         n[..., :2] *= 1 - 0.7 * outer.poly([(664, 16), (808, 16), (808, 98), (664, 98)], 6)[..., None]
@@ -214,11 +221,11 @@ def carve(name, im, parts):
     grey = im.mean(2)
     # The hooks that hold the marble and the wall beyond it are not carving.
     X, Y = np.meshgrid(np.arange(W) / S, np.arange(H) / S)
-    ends = (X < k.ends[0]) | (X > k.ends[1]) | (Y < 5)
+    ends = (X < k.ends[0]) | (X > k.ends[1] - 6) | (Y < 5)
     away = np.maximum(cv2.GaussianBlur((Y < 14).astype('f4'), (0, 0), 5), np.clip((k.ends[0] + 12 - X) / 26, 0, 1))
     for a, b in k.hooks:
         away = np.maximum(away, cv2.GaussianBlur(((Y < 20) & (X > a) & (X < b)).astype('f4'), (0, 0), 3))
-    away = np.maximum(away, np.clip((X - k.ends[1] + 16) / 26, 0, 1))[..., None].astype('f4')
+    away = np.maximum(away, np.clip((X - k.ends[1] + 12) / 14, 0, 1))[..., None].astype('f4')
     n = n * (1 - away) + np.float32([0, 0, 1]) * away
     gx, gy = slopes(n, np.ones((H, W), 'f4'), 0.1 * W)
     a, b = fine(cv2.cvtColor(grey.clip(0, 255).astype('u1'), cv2.COLOR_GRAY2BGR), (-0.6, 0.75), 0.5, 9)
