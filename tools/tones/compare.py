@@ -173,8 +173,8 @@ if __name__ == '__main__':
                shares=explains, all=dict(level=a.tolist(), contrast=b.tolist()), materials={}, distances={}, photos_={})
 
     def table(title, key, names, store):
-        print(f'\n{title}\n| | photos | area | ' + ' | '.join(f'{t}: plate L, ours, ΔL Δa Δb' for t in TONES) + ' |')
-        print('|---|---|---|' + '---|' * 3)
+        print(f'\n{title}\n| | photos | area | ' + ' | '.join(f'{t}: plate L, ours, ΔL Δa Δb' for t in TONES) + ' | share of our fault |')
+        print('|---|---|---|' + '---|' * 4)
         for n in names:
             sel = np.array([key(r) == n for r in R])
             many = {r['id'] for r, s in zip(R, sel) if s}
@@ -192,7 +192,7 @@ if __name__ == '__main__':
             area = sum(r['share'] for r, s in zip(R, sel) if s) / 3 / len(ids)
             weight = float((W[sel] * (ours[sel] ** 2).sum(1)).sum() / (W * (ours**2).sum(1)).sum())
             store[str(n)] = dict(photos=len(many), area=round(area, 4), weight=round(weight, 4), **kept)
-            print(f'| {n} | {len(many)} | {100 * area:.1f}% | ' + ' | '.join(cells) + f' | {100 * weight:.0f}%')
+            print(f'| {n} | {len(many)} | {100 * area:.1f}% | ' + ' | '.join(cells) + f' | {100 * weight:.0f}% |')
 
     order = sorted({r['kind'] for r in R}, key=lambda k: -sum(r['share'] for r in R if r['kind'] == k))
     table('By material, after taking out the plates\' own faults', lambda r: r['kind'], order, out['materials'])
