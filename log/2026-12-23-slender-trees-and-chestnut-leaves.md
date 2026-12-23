@@ -22,6 +22,8 @@ A45403, A48013, A45563S and A45538, plate and render at the same crop.
 - `npm run test:geometry` while sources were being edited: it reloaded them and found no trees. It now ignores edits, and the sight check fails on an empty list.
 - Trees drawn in to 0.36 of their width to clear a view. Their twigs close up into tassels. From 0.6 upwards a taller tree clears the same view and keeps its spread, and its trunk is thicker (A45403).
 
+- Growing only the two open chestnuts again after a change to the shoots. The clipped rows of the esplanade use them too. `node tools/plants/grow.mjs` grows all ten forms in 20 seconds.
+
 ## Open
 
 - The chestnuts behind the ring in A45538 hang in broad fans with a grey sheen of sky. Ours are smaller in leaf and greener.
