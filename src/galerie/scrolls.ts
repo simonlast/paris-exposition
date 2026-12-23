@@ -290,15 +290,15 @@ export function veins(s: number, t: number, rows: number) {
 export const rows = (p: Piece) => Math.max(3, Math.round(p.length / 0.026))
 // No two leaves are gilded alike: olive, copper and clean gold side by side, a
 // few of them bright. Linear light, for the hollows and for the veins.
-const tones = { gilt: [0.8, 0.65, 0.36], pale: [0.84, 0.75, 0.54], shade: [0.3, 0.2, 0.1], red: [0.36, 0.15, 0.07] }
+const tones = { gilt: [0.82, 0.71, 0.48], pale: [0.88, 0.82, 0.67], shade: [0.34, 0.26, 0.16], red: [0.36, 0.15, 0.07] }
 const blend = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t)
 export function gilding(p: Piece) {
   const { gilt, pale, shade, red } = tones
   const lot = noise(p.seed + 5)
-  const cast = lot < 0.34 ? [0.62, 0.6, 0.4] : lot < 0.62 ? [0.74, 0.55, 0.42] : gilt
-  const light = p.gain * (0.42 + 0.58 * noise(p.seed + 9) ** 1.5 + (noise(p.seed + 17) > 0.9 ? 0.25 : 0))
+  const cast = lot < 0.34 ? [0.68, 0.66, 0.5] : lot < 0.62 ? [0.77, 0.61, 0.48] : gilt
+  const light = p.gain * (0.54 + 0.5 * noise(p.seed + 9) ** 1.5 + (noise(p.seed + 17) > 0.9 ? 0.25 : 0))
   const lit = (c: number[]) => c.map((v) => Math.min(0.9, v * light))
-  const hollow = blend(blend(cast, shade, 0.62 - 0.3 * Math.max(0, Math.min(1, p.gain - 1))), red, Math.min(1, p.red * 1.15))
+  const hollow = blend(blend(cast, shade, 0.3 - 0.15 * Math.max(0, Math.min(1, p.gain - 1))), red, Math.min(1, p.red * 1.15))
   return { hollow: lit(hollow), vein: lit(blend(hollow, blend(cast, pale, 0.3 + 0.4 * noise(p.seed)), 0.95 - 0.1 * p.red)) }
 }
 // The trellis behind: bars 66.5 mm apart, pegs 82 mm. A47099, measured by

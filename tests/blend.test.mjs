@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { add, blendOf, judge, share, statements, write } from '../src/marquetry/blend.ts'
+import { add, blendOf, judge, pictures, share, statements, write } from '../src/marquetry/blend.ts'
+import { hasRoom } from '../src/renderer/blend.ts'
 
 const none = new Set()
 const lines = (text, flags = []) => statements(text, new Map(flags), none)
@@ -41,6 +42,23 @@ test('what all finishes say is said once, and the rest stands behind a switch', 
   assert.match(text, /if \( \( \( 1 >> joinedKind \) & 1 \) == 1 \) \{\na\*=2\.;\n\}/)
   // What a later part needs is declared ahead of the switch.
   assert.match(text, /float b;\nif \( \( \( 2 >> joinedKind \) & 1 \) == 1 \) \{\nb=3\.;\n\}/)
+})
+
+test('every picture that a statement names is counted', () => {
+  const lines = [
+    'uniform sampler2D map;',
+    'uniform highp sampler3D bounceColour, bounceAxis, skyAxis;',
+    'uniform sampler2D spotLightMap[ 2 ];',
+    'uniform float grain;',
+  ]
+  assert.equal(pictures(lines), 4)
+})
+
+test('the light of the ground keeps out of a finish that is full', () => {
+  const own = (n) => Array.from({ length: n }, (_, i) => `uniform float a${i}; uniform sampler2D b${i};`)
+  const material = new T.MeshStandardMaterial({ map: new T.Texture() })
+  assert.ok(hasRoom(material, own(7).join(' ')))
+  assert.ok(!hasRoom(material, own(8).join(' ')))
 })
 
 test('a name with two meanings, or too much that differs, keeps finishes apart', () => {

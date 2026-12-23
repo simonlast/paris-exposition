@@ -4,6 +4,8 @@ import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { cineraria } from './cineraria.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
 import { officeCourtGLSL } from './ground/layout.ts'
+import { walks } from './outer/clubPlan.ts'
+import { moserFloor } from './outer/moserPlan.ts'
 import { cell, meadow } from './meadow.ts'
 import type { Late } from './renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
@@ -39,6 +41,7 @@ import { boxShoot, bushDahlia, ivyGeranium, pillarRose, tiedRose } from './borde
 import { fringe, spindle, woodbine } from './wallPlants.ts'
 import { petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
+import { flowerTrail, rhododendron, roundleaf } from './moserPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -815,7 +818,7 @@ function sward(w: Weave) {
       : V(inside(tuft.x + reach * Math.cos(way)), -0.004, inside(tuft.z + reach * Math.sin(way)))
     const a = w.rnd() * 6.3,
       h = (0.019 + 0.016 * w.rnd() + 0.02 * w.rnd() ** 5) * (loose ? 0.8 : tuft.tall)
-    const half = 1.1 * (0.0021 + 0.0013 * w.rnd())
+    const half = 0.0018 + 0.0012 * w.rnd()
     const side = V(Math.cos(a), 0, Math.sin(a))
     // Many lie over their neighbours, trodden or cut and fallen, and close the
     // turf. Upright blades alone look like a brush.
@@ -826,9 +829,16 @@ function sward(w: Weave) {
       .add(V(w.jit(0.017), h * (1 - 0.62 * fallen), w.jit(0.017)))
       .addScaledVector(tuft.lean, loose ? 0 : 1)
       .add(V(Math.cos(falls) * 0.045 * fallen, 0, Math.sin(falls) * 0.045 * fallen))
-    const green = mix([0.235, 0.31, 0.135], [0.455, 0.535, 0.265], w.rnd())
+    // Several grasses grow together: a deep blue-green one, a fresh one and a
+    // yellower one. Every blade also turns another side to the light.
+    const sort = w.rnd()
+    const green = mix(
+      sort < 0.3 ? [0.2, 0.3, 0.165] : sort < 0.75 ? [0.27, 0.35, 0.13] : [0.36, 0.38, 0.14],
+      sort < 0.3 ? [0.38, 0.5, 0.27] : sort < 0.75 ? [0.47, 0.56, 0.22] : [0.59, 0.59, 0.27],
+      w.rnd(),
+    )
     const c =
-      w.rnd() < 0.03 + 0.07 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
+      w.rnd() < 0.02 + 0.05 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
     const low = mix(c, shade, 0.22)
     const root = w.blade(at, side, -half, rank, low, 0.45, 0, 0)
     w.blade(at, side, half, rank, low, 0.45, 0, 0)
@@ -917,15 +927,35 @@ function sprawl(w: Weave) {
     // The first stems lie on the grass, the last stand highest and are shorter.
     const rise = -0.08 + 0.42 * t * t + 0.12 * w.rnd()
     const length = (1.62 - 0.2 * t) * (0.78 + 0.26 * w.rnd())
-    const root = V(0.55 * w.rnd() * w.rnd(), 0.03 + 0.42 * t * (0.4 + 0.6 * w.rnd()), 0.7 * Math.sin(k * 1.7))
-    const path = shoot(w, root, V(Math.cos(yaw), rise + 0.16, Math.sin(yaw) - 0.18 * root.z), length, 9, 0.11, 0.022)
+    const root = V(
+      0.55 * w.rnd() * w.rnd(),
+      0.03 + 0.42 * t * (0.4 + 0.6 * w.rnd()),
+      0.7 * Math.sin(k * 1.7),
+    )
+    const path = shoot(
+      w,
+      root,
+      V(Math.cos(yaw), rise + 0.16, Math.sin(yaw) - 0.18 * root.z),
+      length,
+      9,
+      0.11,
+      0.022,
+    )
     path.forEach((q) => (q.y = Math.max(0.025, q.y)))
     w.stem(path, 0.0065 + 0.005 * w.rnd(), 0.0025, mix(bark, grey, w.rnd()), 0.75, 0.35)
     // Short dead side twigs on the bare half. From afar they are not drawn, but
     // still take their numbers, or every leaf after them would move.
     for (let i = 0; i < 4; i++) {
       const { p, d } = along(path, 0.12 + 0.4 * w.rnd())
-      const twig = shoot(w, p, d.clone().add(V(w.jit(0.7), 0.35 + w.jit(0.5), w.jit(0.7))), 0.12 + 0.24 * w.rnd(), 3, 0.25, 0)
+      const twig = shoot(
+        w,
+        p,
+        d.clone().add(V(w.jit(0.7), 0.35 + w.jit(0.5), w.jit(0.7))),
+        0.12 + 0.24 * w.rnd(),
+        3,
+        0.25,
+        0,
+      )
       if (w.coarse < 3) w.stem(twig, 0.0035, 0.001, bark, 0.7, 0.5)
     }
     const shoots = 20
@@ -934,7 +964,15 @@ function sprawl(w: Weave) {
       const { p, d } = along(path, at)
       if (smooth((p.x - 0.55) / 0.75) < w.rnd()) continue
       const b = i * 2.39996 + k
-      const twig = shoot(w, p, V(0.25 * Math.cos(b), 0.4 + 0.5 * w.rnd(), Math.sin(b)).addScaledVector(d, 0.6), 0.14 + 0.24 * w.rnd(), 4, 0.2, 0.05)
+      const twig = shoot(
+        w,
+        p,
+        V(0.25 * Math.cos(b), 0.4 + 0.5 * w.rnd(), Math.sin(b)).addScaledVector(d, 0.6),
+        0.14 + 0.24 * w.rnd(),
+        4,
+        0.2,
+        0.05,
+      )
       if (w.coarse < 3) w.stem(twig, 0.0025, 0.001, bark, 0.6, 0.4)
       const flat = V(-Math.sin(b), w.jit(0.5), Math.cos(b)).normalize(),
         young = w.rnd()
@@ -952,7 +990,20 @@ function sprawl(w: Weave) {
         const face = V(w.jit(0.5), 1, w.jit(0.5)).addScaledVector(spot.d, 0.4).normalize()
         const access = 0.15 + 0.85 * smooth(0.75 * spot.p.y + 0.4 * at + 0.15 * s - 0.05)
         const size = 0.7 + 0.6 * w.rnd()
-        w.oval(spot.p, point, face, 0.047 * size, 0.024 * size, mix(mix(dark, fresh, 0.55 * young * s + 0.3 * access), tip, 0.7 * smooth(1.6 * young * s - 0.7)), access, 0.4)
+        w.oval(
+          spot.p,
+          point,
+          face,
+          0.047 * size,
+          0.024 * size,
+          mix(
+            mix(dark, fresh, 0.55 * young * s + 0.3 * access),
+            tip,
+            0.7 * smooth(1.6 * young * s - 0.7),
+          ),
+          access,
+          0.4,
+        )
       }
     }
   }
@@ -1162,6 +1213,31 @@ const species = {
         width: 0.029,
         dark: [0.034, 0.048, 0.033],
         fresh: [0.115, 0.145, 0.092],
+        bare: 0,
+        upright: 1,
+        depth: 0.4,
+      }),
+    // Blunt leaves as far as their outline can be told.
+    fine: 2.6,
+    near: 3,
+    plain: 12,
+    coarse: 2.4,
+    forms: 5,
+  },
+  // The same of a bay grown as a ball on a stem, its new leaves light. A45563S.
+  baySprig: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.17,
+        spread: 0.24,
+        leaders: 2,
+        shoots: 4,
+        leaves: 8,
+        length: 0.08,
+        width: 0.027,
+        dark: [0.05, 0.072, 0.033],
+        fresh: [0.13, 0.165, 0.068],
+        tip: [0.21, 0.25, 0.1],
         bare: 0,
         upright: 1,
         depth: 0.4,
@@ -1442,7 +1518,14 @@ const species = {
   // The florist's pot plant of May. CNAM-II-74.
   cineraria: { grow: (w: Weave) => cineraria(w), fine: 1.4, near: 3, plain: 8, coarse: 2.6, forms: 5 },
   // The same plant between two flushes, nearly all leaf.
-  cinerariaLeaf: { grow: (w: Weave) => cineraria(w, 0.12), fine: 1.4, near: 3, plain: 8, coarse: 2.6, forms: 3 },
+  cinerariaLeaf: {
+    grow: (w: Weave) => cineraria(w, 0.12),
+    fine: 1.4,
+    near: 3,
+    plain: 8,
+    coarse: 2.6,
+    forms: 3,
+  },
   // Late in summer, nearly all leaves.
   petuniaLate: {
     grow: (w: Weave) => petunia(w, 0.055),
@@ -1488,6 +1571,25 @@ const species = {
   boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
   lowLeaves: { grow: lowLeaves, fine: 1.1, near: 1.8, plain: 2.8, coarse: 2.2, forms: 4 },
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
+  rhododendron: {
+    grow: (w: Weave) => rhododendron(w),
+    fine: 1.8,
+    near: 5,
+    plain: 14,
+    coarse: 1.9,
+    forms: 5,
+  },
+  flowerTrail: { grow: flowerTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 5 },
+  roundleaf: { grow: roundleaf, fine: 1.8, near: 8, plain: 12, coarse: 1.6, forms: 5 },
+  // The same with few flowers, for the top of a bank that is over or in shade.
+  rhododendronGreen: {
+    grow: (w: Weave) => rhododendron(w, 0),
+    fine: 1.8,
+    near: 4,
+    plain: 9,
+    coarse: 2.6,
+    forms: 4,
+  },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 2.2, forms: 5 },
@@ -1625,7 +1727,14 @@ const species = {
     forms: 4,
   },
   tiedRose: { grow: (w: Weave) => tiedRose(w), fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
-  trussRose: { grow: (w: Weave) => tiedRose(w, 2), fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
+  trussRose: {
+    grow: (w: Weave) => tiedRose(w, 2),
+    fine: 1.7,
+    near: 3,
+    plain: 7.5,
+    coarse: 2.4,
+    forms: 6,
+  },
   hollyhock: { grow: hollyhock, fine: 3, near: 7, coarse: 1.7, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -1658,6 +1767,9 @@ export type Seedling = {
 }
 // Seen one by one, so neighbours must differ. Elsewhere a plot repeats one form.
 const singles = new Set<Species>([
+  'rhododendron',
+  'rhododendronGreen',
+  'roundleaf',
   'ball',
   'olive',
   'bronze',
@@ -1740,6 +1852,10 @@ const mixed = new Set<Species>([
   'troughRose',
   'cineraria',
   'cinerariaLeaf',
+  'rhododendron',
+  'rhododendronGreen',
+  'flowerTrail',
+  'roundleaf',
 ])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
@@ -2031,10 +2147,13 @@ export const tussockGLSL = `
   // The colour plates show greyer, quieter grass than one expects, with blue at
   // 0.8 to 0.9 of green (A47096S, A45691). Go part of the way, since the plates
   // veil colour.
-  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.9,.9,.76)); }
-  // Thin, dry places and fresh ones, and shaded hollows.
+  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.72,.72,.66))*vec3(1.1,1.03,1.); }
+  // Thin places burnt pale and yellow by the summer, fresh ones, and shaded
+  // hollows. Lambert's lawn is patched like this at every size from a hand to
+  // a few steps (A47096S).
   vec3 grassTone(vec4 t,float amount){
-    return mix(vec3(1.),mix(vec3(1.27,1.2,1.16),vec3(1.07,1.14,1.13),t.w)*mix(.9,1.07,t.x),amount);
+    float fresh=smoothstep(.3,.68,t.w+.22*(t.x-.5));
+    return mix(vec3(1.),mix(vec3(1.6,1.45,1.06),vec3(1.06,1.12,.88),fresh)*mix(.9,1.07,t.x),amount);
   }
 `
 const tuftPixels = 256
@@ -2049,7 +2168,13 @@ export const turfGLSL = `
     vec2 b=textureGrad(turfMap,turn*p/.93+.21,turn*dx/.93,turn*dy/.93).rg;
     return mix(a,b,smoothstep(.42,.58,pick))*vec2(1./.425,1.);
   }
-  vec3 dried(vec3 c,float dry){ return mix(c,vec3(1.18,1.,1.05)*c,smoothstep(.25,.8,dry)); }
+  // The colour of every painted blade: from blue-green to yellow, some straw,
+  // and in the gaps the brown of old cuttings.
+  vec3 dried(vec3 c,vec2 mown){
+    c*=mix(vec3(.72,.96,.8),vec3(1.12,1.1,.76),smoothstep(.04,.26,mown.y));
+    c*=mix(vec3(1.),vec3(1.3,1.05,1.15),smoothstep(.3,.8,mown.y));
+    return mix(vec3(.16,.15,.075)*(c.g/.14),c,smoothstep(.1,.55,mown.x));
+  }
 `
 let tufts: T.DataTexture | undefined
 export function tussocks() {
@@ -2114,6 +2239,7 @@ function beddingMaterial(clock: { value: number }) {
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
       officeCourtGLSL +
+      moserFloor +
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -2138,7 +2264,9 @@ function beddingMaterial(clock: { value: number }) {
             cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
             // Below the trees it grows thin and long in turn (A47191S).
             cover*=mix(1.,mix(.45,1.,smoothstep(.3,.55,tuft.w)),smoothstep(.85,.5,grove.r));
-            if(officeCourt(root.xz)) cover=0.;
+            if(officeCourt(root.xz)||moserFloor(root.xz)) cover=0.;
+            ${walks('root.xz')}
+            cover*=1.-smoothstep(.3,.7,clubWalk);
           }
           stand=cover>0. ? 1.-smoothstep(.78*cover,cover,rank) : 0.;
           // At the far end they sink in no order, into the turf.
@@ -2328,8 +2456,13 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.66+.12+glow);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
-          // Sunlit lawns are a third to a half as bright as the paving (A45499S, A45572S).
-          reflectedLight.directDiffuse*=mix(1.,.72,turf);
+          // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
+          // and more in A47096S).
+          reflectedLight.directDiffuse*=mix(1.,1.2,turf);
+          #if NUM_DIR_LIGHTS > 0
+            // Against the sun its light comes through the blades.
+            reflectedLight.directDiffuse+=turf*open*glow*.8*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
+          #endif
           float sky=mix(.09,1.,open*open);
           reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 2.1 : .5),.06,turf);`,
         )

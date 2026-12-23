@@ -19,13 +19,13 @@ function first(from, to) {
   return ray.intersectObjects(scene.children)[0]?.point
 }
 test('Belgique · continuous stair approach to each of the three reveals', () => {
-  for (const x of [-3.08, 0, 3.08]) {
+  for (const x of [-2.39, 0, 2.39]) {
     for (let i = 0; i < 5; i++) {
       const depth = belgianSteps.foot - (i + 0.5) * belgianSteps.tread
       const p = point(x, 0, depth)
       assert(walkable(p.x, p.z))
       const hit = first(point(x, 3, depth), p)
-      assert(Math.abs(hit.y - 0.14 * (i + 1)) < 1e-4)
+      assert(Math.abs(hit.y - belgianSteps.rise * (i + 1)) < 1e-4)
       assert(Math.abs(hit.y - groundHeight(p.x, p.z)) < 1e-4)
     }
     const door = first(point(x, 2, 3), point(x, 2, -4))
@@ -39,12 +39,13 @@ test('A47136S · hall, upper cornice and rear tower share one oblique projection
   cam.rotation.set(0, -lens.yaw * rad, 0, 'YXZ')
   cam.position.set(lens.x, lens.eye + groundHeight(lens.x, lens.z), lens.z)
   cam.updateMatrixWorld()
+  const { half, front, back } = belgianSteps.tower
   for (const [x, z, h, u, v] of [
-    [-5.21, -1.37, 13.11, 183, 234],
-    [5.21, -1.37, 13.11, 358, 200],
-    [-7, -33.43, 22.94, 529, 179],
-    [7, -33.43, 22.94, 724, 147],
-    [7, -39.95, 22.94, 765, 166],
+    [-4.17, -1.14, 10.58, 183, 234],
+    [4.17, -1.14, 10.58, 358, 200],
+    [-half, front, 19.84, 529, 179],
+    [half, front, 19.84, 724, 147],
+    [half, back, 19.84, 765, 166],
   ]) {
     const p = point(x, h, z)
     const hit = first(p.clone().add(new T.Vector3(0, 1.3, 0)), p)

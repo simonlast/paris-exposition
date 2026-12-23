@@ -257,6 +257,8 @@ export class Tiers extends T.LOD {
       mesh.instanceColor = new T.InstancedBufferAttribute(form.color.slice(), 3)
       mesh.receiveShadow = true
       mesh.userData.customFinish = shape.name.startsWith('glazed')
+      // Drawn curtains let the day into the room behind them.
+      if (shape.name.endsWith(' sheer')) mesh.userData.sheer = true
       if (all) return mesh
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
       mesh.instanceColor.setUsage(T.DynamicDrawUsage)
@@ -275,6 +277,9 @@ export class Tiers extends T.LOD {
       const mesh = make(g, true)
       mesh.castShadow = cast
       mesh.layers.set(layer)
+      // The light is traced from the copy that casts the shadows. A second one, coarser,
+      // closed the windows of the round salon again.
+      mesh.userData.mirrorOnly = !cast
       this.bounds(mesh)
       scene.add(mesh)
     }

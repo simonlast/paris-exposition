@@ -377,6 +377,7 @@ export function valley({ trees = 90, grass = 5000, houses = 5, walkers = 300 }: 
     sun,
     finishes: all,
     /** What moves as a whole after the scene is built. */
+    people,
     moving: [sails] as T.Object3D[],
     step(seconds: number) {
       sails.rotation.z = 0.6 * seconds

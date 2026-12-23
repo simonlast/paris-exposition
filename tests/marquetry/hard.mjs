@@ -1,5 +1,5 @@
 // Whether Marquetry holds in hard cases, on the example scene and in software.
-// node tests/marquetry/hard.mjs [part of a name] [--keep]
+// node tests/marquetry/hard.mjs [part of a name] [--keep] [--bare]
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -7,6 +7,8 @@ import { deflateSync } from 'node:zlib'
 
 const asked = process.argv.find((a) => a.startsWith('--room='))?.slice(7)
 const [part = ''] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
+// First find out which triangles show, and draw only those.
+const bare = process.argv.includes('--bare')
 const keep = process.argv.includes('--keep')
 // How many pixels may differ by more than a hair, in percent. Pieces are at most half a
 // pixel off, so edges fall a little otherwise.
@@ -74,7 +76,7 @@ let failed = 0
 try {
   const open = async (room) => {
     const page = await browser.newPage()
-    if (room) await page.addInitScript((room) => (window.renderProbe = { room }), room)
+    await page.addInitScript((probe) => (window.renderProbe = probe), { ...(room && { room }), bare })
     page.setDefaultTimeout(600000)
     page.on('pageerror', (e) => console.log('  error:', e.message))
     page.on('console', (m) => {

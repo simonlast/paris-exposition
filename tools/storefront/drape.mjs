@@ -17,6 +17,7 @@ export const stuffs = {
   cretonne: { weight: 0.22, bend: 2.6e-5, shear: 45, thick: 0.0009, grip: 0.45 },
   velvet: { weight: 0.3, bend: 2.2e-5, shear: 18, thick: 0.002, grip: 0.5 },
   wool: { weight: 0.3, bend: 3.5e-5, shear: 25, thick: 0.002, grip: 0.5 },
+  canvas: { weight: 0.45, bend: 2.5e-4, shear: 220, thick: 0.0012, grip: 0.5 },
 }
 
 // A panel is a sheet of nx by ny threads. cut(u, v) gives the place of a point in
@@ -113,7 +114,16 @@ function finer(last, k, x, y) {
 // push(panel, u, v): a steady force in N/kg that works during `coax` of each stage.
 export function fall(
   piece,
-  { solids = [], hold = () => null, push, crowd = () => 1, stages = [], seed = 1925, log = false },
+  {
+    solids = [],
+    hold = () => null,
+    push,
+    crowd = () => 1,
+    stages = [],
+    seed = 1925,
+    untie = true,
+    log = false,
+  },
 ) {
   const { stuff } = piece
   let random = seed
@@ -267,9 +277,74 @@ export function fall(
     const out = [0, 0, 0],
       dt2 = dt * dt
     const from = level ? null : P.slice()
+    // Folds that have got through each other are drawn back the way they came: each
+    // crossing thread moves so that the line where the two sheets meet grows shorter
+    // (Volino and Magnenat-Thalmann 2006).
+    const tri = Int32Array.from(grids.flatMap((g) => {
+      const out = []
+      for (let j = 0; j < g.ny; j++)
+        for (let i = 0; i < g.nx; i++) {
+          const [a, b, c, d] = [g.ids[g.at(i, j)], g.ids[g.at(i, j + 1)], g.ids[g.at(i + 1, j + 1)], g.ids[g.at(i + 1, j)]]
+          out.push(a, b, c, a, c, d)
+        }
+      return out
+    })) // prettier-ignore
+    const cross = crossings(P, tri),
+      shift = new Float64Array(3 * n),
+      times = new Float64Array(n)
+    let caught = 0
+    const untangle = () => {
+      shift.fill(0)
+      times.fill(0)
+      caught = 0
+      const v = (i, j) => [P[3 * i] - P[3 * j], P[3 * i + 1] - P[3 * j + 1], P[3 * i + 2] - P[3 * j + 2]]
+      const x = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+      ]
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+      const unit = (a) => {
+        const l = Math.hypot(...a) || 1
+        return a.map((q) => q / l)
+      }
+      cross((a, b, t, sides, w0) => {
+        caught++
+        const [i, j, k] = [tri[3 * t], tri[3 * t + 1], tri[3 * t + 2]]
+        const N = unit(x(v(j, i), v(k, i))),
+          E = unit(v(b, a)),
+          en = dot(E, N)
+        const G = [0, 0, 0]
+        for (const c of sides) {
+          let r = unit(x(N, x(E, v(c, a))))
+          const inward = x(x(E, v(c, a)), E)
+          if (dot(r, inward) < 0) r = r.map((q) => -q)
+          const m = (2 * dot(E, r) * Math.sign(en)) / Math.max(0.15, Math.abs(en))
+          for (let q = 0; q < 3; q++) G[q] += r[q] - m * N[q]
+        }
+        const g = unit(G)
+        for (const [p, s, f] of [
+          [a, 1, 1 - w0],
+          [b, 1, w0],
+          [i, -1, 0.33],
+          [j, -1, 0.33],
+          [k, -1, 0.33],
+        ]) {
+          // prettier-ignore
+          if (!w[p]) continue
+          for (let q = 0; q < 3; q++) shift[3 * p + q] += s * g[q] * f
+          times[p] += f
+        }
+      })
+      for (let i = 0; i < n; i++)
+        if (times[i])
+          for (let q = 0; q < 3; q++)
+            P[3 * i + q] += (0.35 * h * shift[3 * i + q]) / Math.max(1, times[i])
+    }
     for (let t = 0; t < frames; t++) {
       const on = push && t < frames * coax ? 1 : 0
       const ramp = level ? 1 : Math.min(1, t / (frames * 0.25))
+      if (untie && t > frames * (level ? 0 : 0.2)) untangle()
       search()
       const slow = Math.exp(-dt * (t > frames * 0.75 ? 8 : drag))
       for (let s = 0; s < sub; s++) {
@@ -332,7 +407,8 @@ export function fall(
             z = P[j + 2] - P[i + 2]
           const d2 = x * x + y * y + z * z
           const gap = apart * Math.min(room[a], room[b])
-          if (d2 >= gap * gap || !sum) continue
+          // Caught threads are let through, or they would be held on the wrong side.
+          if (d2 >= gap * gap || !sum || (times[a] && times[b])) continue
           const d = Math.sqrt(d2) || 1e-6,
             k = ((d - gap) / d / sum) * 0.3
           // The way back is moved as well, so that contact gives no speed, and the two
@@ -386,7 +462,7 @@ export function fall(
           const l = Math.hypot(P[i] - P[j], P[i + 1] - P[j + 1], P[i + 2] - P[j + 2]) / rest[c]
           if (l > worst) [worst, where] = [l, [...P.slice(i, i + 3), rest[c]].map((x) => +x.toFixed(3))]
         }
-      console.log(`${n} points, ${(h * 1e3).toFixed(1)} mm, still moving ${(v * 1e3).toFixed(1)} mm/s, stretch ${worst.toFixed(3)} at ${where}, contacts ${np}, ${((Date.now() - t0) / 1e3).toFixed(1)} s`) // prettier-ignore
+      console.log(`${n} points, ${(h * 1e3).toFixed(1)} mm, still moving ${(v * 1e3).toFixed(1)} mm/s, stretch ${worst.toFixed(3)} at ${where}, contacts ${np}, crossings ${caught}, ${((Date.now() - t0) / 1e3).toFixed(1)} s`) // prettier-ignore
     }
   })
   return state
@@ -479,6 +555,106 @@ export function skin(state, turn = []) {
   }
   return { P, N, faces, flat }
 }
+// Where the cloth runs through itself: the points of every thread that crosses a face it
+// is not part of. An honest garment has none.
+export function tangles({ P, faces, flat }) {
+  const found = new Set()
+  crossings(
+    P,
+    Int32Array.from(faces.flatMap((f) => f.map((q) => flat[q].id))),
+  )((a, b) => found.add(a).add(b))
+  return [...found]
+}
+// Every thread of the mesh that goes through a face, as told to hit(a, b, face, sides,
+// share): its ends, the face, the far corners of its own faces, and how far along it
+// lies. The threads are listed once and may be asked again when P has moved.
+function crossings(P, tri) {
+  const nt = tri.length / 3,
+    edges = new Map()
+  let long = 0
+  for (let t = 0; t < nt; t++)
+    for (let k = 0; k < 3; k++) {
+      const [a, b, c] = [tri[3 * t + k], tri[3 * t + ((k + 1) % 3)], tri[3 * t + ((k + 2) % 3)]]
+      if (a === b || b === c || a === c) continue
+      const key = Math.min(a, b) * 1e7 + Math.max(a, b)
+      if (edges.has(key)) edges.get(key)[2].push(c)
+      else edges.set(key, [a, b, [c]])
+      long += Math.hypot(P[3 * a] - P[3 * b], P[3 * a + 1] - P[3 * b + 1], P[3 * a + 2] - P[3 * b + 2]) / (3 * nt) // prettier-ignore
+    }
+  const list = [...edges.values()],
+    size = 1 << 17,
+    head = new Int32Array(size),
+    lo = [0, 0, 0],
+    hi = [0, 0, 0]
+  let next = new Int32Array(1 << 18),
+    face = new Int32Array(1 << 18)
+  const seen = new Int32Array(nt)
+  const hash = (i, j, k) => ((i * 73856093) ^ (j * 19349663) ^ (k * 83492791)) & (size - 1)
+  return (hit) => {
+    const cell = 1.6 * long
+    const span = (q) => {
+      for (let i = 0; i < 3; i++) {
+        lo[i] = Infinity
+        hi[i] = -Infinity
+        for (const p of q) {
+          lo[i] = Math.min(lo[i], P[3 * p + i])
+          hi[i] = Math.max(hi[i], P[3 * p + i])
+        }
+        lo[i] = Math.floor(lo[i] / cell)
+        hi[i] = Math.floor(hi[i] / cell)
+      }
+    }
+    head.fill(-1)
+    let n = 0
+    for (let t = 0; t < nt; t++) {
+      span([tri[3 * t], tri[3 * t + 1], tri[3 * t + 2]])
+      for (let x = lo[0]; x <= hi[0]; x++)
+        for (let y = lo[1]; y <= hi[1]; y++)
+          for (let z = lo[2]; z <= hi[2]; z++) {
+            if (n === next.length) {
+              const more = [new Int32Array(2 * n), new Int32Array(2 * n)]
+              more[0].set(next)
+              more[1].set(face)
+              ;[next, face] = more
+            }
+            const h = hash(x, y, z)
+            face[n] = t
+            next[n] = head[h]
+            head[h] = n++
+          }
+    }
+    seen.fill(-1)
+    list.forEach(([a, b, sides], turn) => {
+      span([a, b])
+      const [px, py, pz] = [P[3 * a], P[3 * a + 1], P[3 * a + 2]]
+      const [dx, dy, dz] = [P[3 * b] - px, P[3 * b + 1] - py, P[3 * b + 2] - pz]
+      for (let x = lo[0]; x <= hi[0]; x++)
+        for (let y = lo[1]; y <= hi[1]; y++)
+          for (let z = lo[2]; z <= hi[2]; z++)
+            for (let e = head[hash(x, y, z)]; e >= 0; e = next[e]) {
+              const t = face[e]
+              if (seen[t] === turn) continue
+              seen[t] = turn
+              const [i, j, k] = [tri[3 * t], tri[3 * t + 1], tri[3 * t + 2]]
+              if (i === a || j === a || k === a || i === b || j === b || k === b) continue
+              const [ox, oy, oz] = [P[3 * i], P[3 * i + 1], P[3 * i + 2]]
+              const [ux, uy, uz] = [P[3 * j] - ox, P[3 * j + 1] - oy, P[3 * j + 2] - oz]
+              const [vx, vy, vz] = [P[3 * k] - ox, P[3 * k + 1] - oy, P[3 * k + 2] - oz]
+              const [hx, hy, hz] = [dy * vz - dz * vy, dz * vx - dx * vz, dx * vy - dy * vx]
+              const det = ux * hx + uy * hy + uz * hz
+              if (Math.abs(det) < 1e-14) continue
+              const [sx, sy, sz] = [px - ox, py - oy, pz - oz]
+              const p = (sx * hx + sy * hy + sz * hz) / det
+              if (p < 0 || p > 1) continue
+              const [gx, gy, gz] = [sy * uz - sz * uy, sz * ux - sx * uz, sx * uy - sy * ux]
+              const q = (dx * gx + dy * gy + dz * gz) / det
+              if (q < 0 || p + q > 1) continue
+              const w = (vx * gx + vy * gy + vz * gz) / det
+              if (w > 0 && w < 1) hit(a, b, t, sides, w)
+            }
+    })
+  }
+}
 // How open each point is to the room, from 0 to 1: pictures of the piece alone, taken
 // from many sides, tell which of its points each side can see. This keeps the narrow
 // shade in a fold, which the coarser pass over the whole display cannot.
@@ -541,4 +717,48 @@ export function openness({ P, N, faces, flat }, { step = 0.004, sides = 80 } = {
   }
   // A layer that lies wrong side out in a fold is lit on the side that is seen.
   return Float64Array.from({ length: n }, (_, i) => Math.max(...[0, 1].map((s) => (all[s][i] ? sum[s][i] / all[s][i] : 0)))) // prettier-ignore
+}
+
+// The flat pattern of a surface that is drawn in space. `net` holds its points in rows,
+// `run` how long each row is up to a point, `down` the same along the columns. Longer
+// than on the surface, there is cloth to spare. Every thread and slant comes as near its
+// length as a plane allows. Without this, cloth cut by rows and columns alone pulls into
+// hard creases across the slant.
+export function flatten(net, run, down, log) {
+  const [m, k] = [net.length - 1, net[0].length - 1]
+  const middle = Math.round(k / 2)
+  const flat = net.map((row, i) => row.map((_, j) => [run[i][j] - run[i][middle], down[i][j]]))
+  const ties = []
+  for (let i = 0; i <= m; i++)
+    for (let j = 0; j <= k; j++) {
+      const wide = j < k ? run[i][j + 1] - run[i][j] : 0,
+        deep = i < m ? down[i + 1][j] - down[i][j] : 0
+      if (wide) ties.push([flat[i][j], flat[i][j + 1], wide])
+      if (deep) ties.push([flat[i][j], flat[i + 1][j], deep])
+      if (!wide || !deep) continue
+      // The slant between two threads keeps the angle that they have in space.
+      const [u, v] = [net[i][j + 1], net[i + 1][j]].map((q) => q.map((e, c) => e - net[i][j][c]))
+      const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+      const lean = Math.max(-0.9, Math.min(0.9, dot / (Math.hypot(...u) * Math.hypot(...v) || 1)))
+      const slant = (sign) => Math.sqrt(wide ** 2 + deep ** 2 + sign * 2 * wide * deep * lean)
+      ties.push([flat[i][j], flat[i + 1][j + 1], slant(1)])
+      ties.push([flat[i][j + 1], flat[i + 1][j], slant(-1)])
+    }
+  const back = ties.toReversed()
+  for (let r = 0; r < 4000; r++)
+    for (const [a, b, l] of r % 2 ? ties : back) {
+      const [x, y] = [b[0] - a[0], b[1] - a[1]]
+      const now = Math.hypot(x, y) || 1e-9
+      const e = (0.4 * (now - l)) / now
+      a[0] += e * x
+      a[1] += e * y
+      b[0] -= e * x
+      b[1] -= e * y
+    }
+  if (log) {
+    const off = ties.map(([a, b, l]) => Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1]) / l - 1))
+    off.sort((a, b) => a - b)
+    console.log(`flat pattern: half of it within ${(100 * off[off.length >> 1]).toFixed(1)} %, all but a twentieth within ${(100 * off[Math.floor(off.length * 0.95)]).toFixed(1)} %`) // prettier-ignore
+  }
+  return flat
 }

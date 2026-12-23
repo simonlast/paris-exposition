@@ -37,19 +37,20 @@ function frame() {
 | `add(root)`                                  | Joins something new. Put it in the scene and update its matrices first; then `send` until it is done and call `show()`                                                                                                                                                                                                                                                                  |
 | `remove(root)`, `end()`                      | Gives what is below an object, or the whole scene, back to three.js and frees its room                                                                                                                                                                                                                                                                                                  |
 | `prepare(camera, hidden, casting)`, `done()` | Before and after each `render`. `hidden` tells of a box whether something the scene knows of stands before it. Give one for the visitor's camera even if it always says no: only then are draws written down and repeated, which saves most of the processor's work, and faces turned away left out. Give none for a mirror. `casting` says that shadows are drawn in this frame        |
+| `expect(x, y, z)`                            | Tells where the eye is about to go, so that what it needs there comes on the way                                                                                                                                                                                                                                                                                                        |
 | `recast()`                                   | Whether shadows should be drawn again because finer pieces have come                                                                                                                                                                                                                                                                                                                    |
 | `store()`                                    | What is on the card: `used`, `sent`, `waits()`, `full()`                                                                                                                                                                                                                                                                                                                                |
 
 ## What is drawn how
 
-| In the scene                                                          | How                                                                                                           |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Opaque `MeshStandardMaterial`, alone or as an `InstancedMesh`         | In pieces, once `refine` has cut it                                                                           |
-| The same, below an object given to `movesAlone`                       | Whole, follows its object                                                                                     |
-| The same, added with `add`                                            | Whole, at full detail                                                                                         |
-| An `InstancedMesh` whose `instanceMatrix` is not static               | Whole, filled again whenever it changes. It needs a `boundingSphere` that holds everywhere it will ever reach |
-| A mesh with an attribute named in `changesAlways`                     | By three.js as usual                                                                                          |
-| Glass, cut-out pictures, skinned and morphing shapes, other materials | By three.js as usual                                                                                          |
+| In the scene                                                          | How                                                                                                                              |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Opaque `MeshStandardMaterial`, alone or as an `InstancedMesh`         | In pieces, once `refine` has cut it                                                                                              |
+| The same, below an object given to `movesAlone`                       | In pieces too, and follows its object. Moving it costs one record on the card                                                    |
+| The same, added with `add`                                            | Whole, at full detail                                                                                                            |
+| An `InstancedMesh` whose `instanceMatrix` is not static               | In pieces, filled again whenever it or its `count` changes. It needs a `boundingSphere` that holds everywhere it will ever reach |
+| A mesh with an attribute named in `changesAlways`                     | By three.js as usual                                                                                                             |
+| Glass, cut-out pictures, skinned and morphing shapes, other materials | By three.js as usual                                                                                                             |
 
 An object that shows no triangle because it, or anything above it, is hidden costs nothing. To take one out for good, call `joined.remove(object)`: its meshes are three.js's again, and its room is free. Taking it out of the scene alone does not stop it from being drawn.
 
@@ -66,22 +67,23 @@ Leaves and grass: set `geometry.userData.massed = true` on a shape made of many 
 
 ## Cannot do yet
 
-- Draw moving things or things from `add` in pieces.
+- Draw things from `add` in pieces.
+- Draw what bends, such as a walking person, in pieces. What moves as a whole works.
 
 A few marks have to be set before joining: `movesAlone(object)`, `hasVersions(mesh, versions)` for a mesh that changes its shape with distance, `whenLooking(mesh, tell)` to hear which camera looks, `trimsOnly(hook)` for a hook that only leaves out what cannot be seen, and `runsOn(name)` for an instanced attribute that counts on with the corners.
 
 ## Files
 
-| File                                                            | Holds                                                                           |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `webgpu.ts`, `gl.ts`, `glsl.ts`, `kept.ts`, `again.ts`          | Three.js on WebGPU: the context, its shaders, and draws that repeat             |
-| `shape.ts`, `cut.ts`, `cut.worker.ts`, `measure.ts`             | Cutting a shape into pieces and measuring how far each is off                   |
-| `file.ts`, `ready.ts`                                           | Pieces as a file, and shapes cut before the page opened                         |
-| `store.ts`, `room.ts`, `sheet.ts`                               | The room on the card                                                            |
-| `chooser.ts`, `lists.ts`, `aim.ts`                              | Choosing pieces                                                                 |
-| `joined.ts`, `roster.ts`, `levels.ts`, `unlaced.ts`, `blend.ts` | The door: takes a scene over, keeps what shows, and lets finishes share shaders |
-| `library.ts`                                                    | Finds shapes that were cut when a site was built                                |
-| `switches.ts`                                                   | What a test may switch, on `window.renderProbe`                                 |
+| File                                                            | Holds                                                                                                                                                                                 |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `webgpu.ts`, `gl.ts`, `glsl.ts`, `kept.ts`, `again.ts`          | Three.js on WebGPU: the context, its shaders, and draws that repeat                                                                                                                   |
+| `shape.ts`, `cut.ts`, `cut.worker.ts`, `measure.ts`             | Cutting a shape into pieces and measuring how far each is off                                                                                                                         |
+| `file.ts`, `ready.ts`                                           | Pieces as a file, and shapes cut before the page opened                                                                                                                               |
+| `store.ts`, `room.ts`, `sheet.ts`                               | The room on the card                                                                                                                                                                  |
+| `chooser.ts`, `lists.ts`, `aim.ts`                              | Choosing pieces                                                                                                                                                                       |
+| `joined.ts`, `roster.ts`, `levels.ts`, `unlaced.ts`, `blend.ts` | The door: takes a scene over, keeps what shows, and lets finishes share shaders                                                                                                       |
+| `library.ts`, `library.worker.ts`, `reading.ts`                 | Finds shapes that were cut when a site was built, and reads their files beside the page. Loose pieces of about 1 MB, which can lie on any server that allows other sites to read them |
+| `switches.ts`                                                   | What a test may switch, on `window.renderProbe`                                                                                                                                       |
 
 ## Tests
 

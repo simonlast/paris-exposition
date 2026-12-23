@@ -190,6 +190,8 @@ ${behind}
   if(id>=look.pairs){return;}
   let pair=pairs[id];
   let c=copies[pair.x];
+  // Its set has room for it, but holds fewer now.
+  if(c.most<=0.){return;}
   if(look.solid>(c.item>>31u)){return;}
   let item=c.item&0x7fffffffu;
   if(((shown[item>>5u]>>(item&31u))&1u)==0u){return;}
@@ -579,6 +581,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const nothing = device
     .createTexture({ size: [1, 1], format: 'r32float', usage: GPUTextureUsage.TEXTURE_BINDING })
     .createView()
+  const begins: number[] = []
   const solid: boolean[] = []
   const facing: ('both' | 'front' | 'mirrored')[] = []
 
@@ -1167,6 +1170,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           (still.mirrored ? 8 : 0)
         : 0
       const at = copies.add(some.length)
+      begins[group] = at
       let chunksOf = 0
       const about = some.map(({ copy }) => known.get(copy.shape) ?? learn(copy.shape))
       for (const { many } of about) chunksOf += many
@@ -1187,6 +1191,27 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
       })
       return group
+    },
+    /**
+     * Copies of a group, from the `n`th on as they were added, stand elsewhere from now on.
+     * `places` holds a matrix for each. Those that follow up to `room` are not there.
+     */
+    move(group: number, n: number, places: ArrayLike<number>, many = 1, room = many) {
+      const real = copies.real()
+      const first = begins[group] + n
+      for (let i = 0; i < many; i++) {
+        const from = 16 * i,
+          to = 16 * (first + i)
+        for (let r = 0; r < 3; r++)
+          for (let c = 0; c < 4; c++) real[to + 4 * r + c] = places[from + 4 * c + r]
+        let most = 0
+        for (let c = from; c < from + 12; c += 4)
+          most = Math.max(most, places[c] ** 2 + places[c + 1] ** 2 + places[c + 2] ** 2)
+        // A copy without a size is not there either.
+        real[to + 12] = Math.sqrt(most)
+      }
+      for (let i = many; i < room; i++) real[16 * (first + i) + 12] = 0
+      copies.change(first, room)
     },
     view,
     ahead,
