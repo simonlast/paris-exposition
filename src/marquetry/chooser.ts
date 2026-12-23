@@ -1024,6 +1024,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const at = frame
         card.after(() => answer(back, at))
         if (frame - asked > 20) remember(encoder)
+        // What shows is found out ahead of the picture, but after this.
+        if (shows) card.submit()
       },
       /** The slots, for whatever draws. */
       slots: () => lists.picture(),

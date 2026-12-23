@@ -17,5 +17,5 @@
 ## Open
 
 - Pictures of the whole fair and its times on the Mac mini.
-- The main picture is begun, put aside and taken up again for the new pass. With four points a dot that moves a lot of memory.
+- What shows is found out in work of its own that is handed over ahead of the picture. In the first version the main picture was put aside in the middle for it. Whether that cost anything is not timed.
 - `corners` still leaves out triangles that make no dot. The new pass may make that needless (`+bare+uncut`).

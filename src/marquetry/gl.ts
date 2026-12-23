@@ -248,6 +248,8 @@ export async function glOver(
     passOf: Frame | undefined
   const doomed: { destroy(): void }[] = []
   const later: (() => void)[] = []
+  // What the card has to do before the present work.
+  const ahead: GPUCommandBuffer[] = []
   const count = { draws: 0, passes: 0, submits: 0, pipelines: 0, groups: 0 }
 
   // Numbers for the programs, one after another in one buffer.
@@ -326,7 +328,7 @@ export async function glOver(
       )
     }
     if (ringAt) queue.writeBuffer(ringCard, 0, ring, 0, ringAt)
-    queue.submit([encoder.finish()])
+    queue.submit([...ahead.splice(0), encoder.finish()])
     count.submits++
     encoder = undefined
     ringAt = 0
@@ -2239,8 +2241,9 @@ export async function glOver(
             pass.drawIndexedIndirect(shows!.to.draws, drawn.offset)
           })
         if (shows) {
-          endPass()
-          const encoder = begin()
+          // Written down apart and handed over first. So the pass that is open can stay so: to
+          // put away four samples a dot and take them up again moves a lot of memory.
+          const encoder = device.createCommandEncoder()
           const pass = shows.begin(encoder, size, samplesOf(s.draw))
           frame(pass)
           const bare = bundles.flatMap(({ bare }) => bare ?? [])
@@ -2248,6 +2251,7 @@ export async function glOver(
           single(pass, true)
           pass.end()
           shows.end(encoder)
+          ahead.push(encoder.finish())
         }
         const pass = openPass(s.draw)
         ask(pass)
