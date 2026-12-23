@@ -1,5 +1,6 @@
-import { facing as townFacing, level, townFoot, towns } from './backdrop/concordePlan.ts'
+import { facing as townFacing, level, townFoot, towns, fountains as concordeFountains } from './backdrop/concordePlan.ts'
 import { alpes, niche, pier } from './cours/alpesPlan.ts'
+import { limoges } from './cours/limogesPlan.ts'
 import { africa, casts as africaCasts, fromAfrica } from './albert/africaPlan.ts'
 import { casts, fromHall, hall } from './albert/hallPlan.ts'
 import { door, lastDoor } from './honour/door.ts'
@@ -659,6 +660,7 @@ const placed: Site[] = [
   ...belgianFrieze(),
   ...cities(),
   ...riviera(),
+  ...porcelain(),
 ]
 
 // Not good enough from every side yet (critique/round.md), so their places stay
@@ -671,10 +673,8 @@ const resting = new Set([
   'club-flora',
   'club-elements',
   'petit-venus',
-  'concorde-bordeaux',
-  'alpes-grapes',
+  'limoges-peacock',
   'alpes-roses',
-  'alpes-vines',
   'colonial-lion',
   'colonial-lion-right',
   'petit-tympanum-low',
@@ -682,6 +682,25 @@ const resting = new Set([
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
+// Limoges: the two women and the spout on its pier, from A45563S.
+function porcelain(): Site[] {
+  const turn = (limoges.turn * Math.PI) / 180
+  const site = (cast: string, name: string, u: number, y: number, v: number, facing: number): Site => ({
+    name: 'Limoges · ' + name,
+    cast: 'limoges-' + cast,
+    stuff: 'limestone',
+    x: limoges.site.x + u * Math.cos(turn) + v * Math.sin(turn),
+    y,
+    z: limoges.site.z - u * Math.sin(turn) + v * Math.cos(turn),
+    facing: limoges.turn + facing,
+    reach: 30,
+  })
+  return [
+    site('women', 'two women', -0.17, 0.52, -0.03, 90),
+    // Turned as in A47896S, which looks at it from the north-east.
+    { ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21), stuff: 'stone' },
+  ]
+}
 // The garden of the Alpes-Maritimes: its tablet from A46198, and the panels and
 // planted boxes of its fountain from A45539. That plate shows the south side. The
 // west side has another woman, too small to copy, so the one we know is repeated.
@@ -706,13 +725,6 @@ function riviera(): Site[] {
   return [
     site('grapes', 'grape bearer', niche.x, niche.foot, niche.z - 0.148, 0),
     ...round.map(([a, x, z]) => site('roses', 'woman with roses', back * x, pier.panel.foot, back * z, a)),
-    // Vines on both sides of each stepped box.
-    ...round.flatMap(([a]) =>
-      [-1, 1].map((s) => {
-        const [c, d] = [Math.cos(((a + 45) * Math.PI) / 180), Math.sin(((a + 45) * Math.PI) / 180)]
-        return site('vines', 'vines', 0.82 * d + s * 0.18 * c, 0.34, 0.82 * c - s * 0.18 * d, a + 45 + 90 * s)
-      }),
-    ),
   ]
 }
 
@@ -720,16 +732,30 @@ function riviera(): Site[] {
 // the gate, are cast from Blancard's photographs of 1890. The other six are a
 // hundred metres off and more, and repeat one of these two until they have their own.
 function cities(): Site[] {
-  return towns.map((town) => ({
-    name: 'Place de la Concorde · ' + town.name[0] + town.name.slice(1).toLowerCase(),
-    cast: 'concorde-bordeaux',
-    stuff: 'stone',
-    x: town.at[0],
-    y: level + townFoot,
-    z: town.at[1],
-    facing: -townFacing(town).bearing,
-    reach: 60,
-  }))
+  const place = (name: string) => 'Place de la Concorde · ' + name
+  return [
+    ...towns.map((town, i): Site => ({
+      name: place(town.name[0] + town.name.slice(1).toLowerCase()),
+      cast: i % 2 ? 'concorde-nantes' : 'concorde-bordeaux',
+      stuff: 'stone',
+      x: town.at[0],
+      y: level + townFoot,
+      z: town.at[1],
+      facing: -townFacing(town).bearing,
+      reach: 60,
+    })),
+    // Both fountains follow the one that PH73541 shows. The other has figures of the seas.
+    ...concordeFountains.map(([x, z]): Site => ({
+      name: place('fountain'),
+      cast: 'concorde-fountain',
+      stuff: 'bronze',
+      x,
+      y: level + 0.1,
+      z,
+      facing: -21,
+      reach: 60,
+    })),
+  ]
 }
 
 function elephant(

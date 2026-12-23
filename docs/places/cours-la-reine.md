@@ -1,6 +1,6 @@
 # Cours-la-Reine
 
-Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czechoslovakia, Belgium and the Concorde gate. Code in `src/cours/`, cameras in `src/coursSurvey.ts`, [evidence](../../research/atlas/cours-la-reine.md).
+Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czechoslovakia, Belgium, the Concorde gate, and north of the avenue Limoges, Ringuet, Le Clos-Normand, the Alpes-Maritimes and the Pavillon de l’Élégance. Code in `src/cours/`, cameras in `src/coursSurvey.ts`, [evidence](../../research/atlas/cours-la-reine.md).
 
 ## Settled
 
@@ -25,6 +25,8 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - No photograph shows a door leaf in the Belgian openings, only darkness.
 - The Place de la Concorde is `src/backdrop/concordeSquare.ts`. Its lamps, balustrades and columns are placed from A-144_0005, its pavilions and towns from Blancard's photographs of about 1890. It is made to be seen from the gate, not walked round ([how](../../log/2026-12-22-concorde-square.md)).
 - Belgium's tower stands right, 33 m behind the front, by A47136S and A-144_0025. From straight above, the 9 m deep roof at x 43 to 52 looks like the tower, but it is the low block before it.
+- The five pavilions north of the avenue (plots 72, 73, 74, 101, 103) replaced invented halls on 22 December. Their measures are in `limogesPlan.ts`, `alpesPlan.ts`, `elegancePlan.ts` and `northPlan.ts`. [How, and what is inferred](../../log/2026-12-22-five-invented-halls.md).
+- Limoges: A45563S and A47895S were solved together and agree within 5 cm. The Alpes-Maritimes: A45538, A45539 and A46198 were solved on plan VI.
 
 ## Traps
 
@@ -40,6 +42,10 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 
 The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
 
+- Élégance: the winged figures on the patterned walls are missing. Only a 340 px picture of them is known (00159571).
+- Le Clos-Normand: no photograph from the ground has been found, so the walls are plain, the doors are shut and there is no name on them. Ringuet is the cream café behind Sweden in A45691; its west and north fronts are inferred from what that shows.
+- Alpes-Maritimes, Limoges: every inside is shut. No photograph shows one.
+- Polish court: the slab at the door is 32 cm high, because the hall floor is. A45678S shows about 25.
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
 - The Swedish door is shut (A45526). A45691 shows it open on a hall that cannot be seen.
 - A second mast is missing beside the Swedish pool (A45526).
