@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
+import { onlyOnCard } from './renderer/pictures.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
 import { woodGeometry, type Tree } from './treeMesh.ts'
@@ -620,7 +621,7 @@ function leafTexture({ leaves, count }: Tree, order: Uint16Array) {
   }
   const map = new T.DataTexture(data, wide, data.length / (4 * wide), T.RGBAFormat, T.FloatType)
   map.needsUpdate = true
-  return map
+  return onlyOnCard(map)
 }
 
 // Windows large enough to show single leaves of the trees that stand opposite, and how far

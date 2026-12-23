@@ -500,6 +500,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   let before = 0,
     drawn = 0,
     turn = 0,
+    // The lens for which it was last judged what is lacking, in pixels.
+    near = 0,
     lacks = false
   const view = new T.Frustum(),
     across = new T.Matrix4()
@@ -518,9 +520,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     sharpen(Math.min(0.1, (now - drawn) / 1000))
     drawn = now
     if (jobs.size || blurred.size) globalThis.dispatchEvent?.(new Event('picture'))
+    const focal = (camera.projectionMatrix.elements[5] * height) / 2
     if (turn++ % 6) {
-      // A still view is drawn once. Come back for what it lacks.
-      if (lacks || starting.size || eye.distanceTo(last) > 0.01)
+      // A still view is drawn once. Come back for what it lacks, also after a closer look.
+      if (lacks || starting.size || eye.distanceTo(last) > 0.01 || focal > 1.01 * near)
         globalThis.dispatchEvent?.(new Event('picture'))
       return
     }
@@ -531,8 +534,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     last.copy(eye)
     before = now
     if (ahead && eye.distanceTo(ahead) < 3) ahead = undefined
+    near = focal
     const eyes = ahead ? [eye, soon, ahead] : [eye, soon]
-    const focal = (camera.projectionMatrix.elements[5] * height) / 2
     settle(eyes, focal, false)
     arrivals()
     let bytes = 0,

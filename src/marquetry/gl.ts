@@ -233,7 +233,11 @@ export async function glOver(
     'maxStorageBuffersPerShaderStage',
   ] as const)
     limits[k] = adapter.limits[k]
-  const device = await adapter.requestDevice({ requiredFeatures: features, requiredLimits: limits })
+  const device = await adapter
+    .requestDevice({ requiredFeatures: features, requiredLimits: limits })
+    .catch((cause) => {
+      throw Error(noWebGPU, { cause })
+    })
   const { queue } = device
   const told = new Set<string>()
   const once = (text: string) => {

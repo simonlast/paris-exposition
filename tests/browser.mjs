@@ -51,7 +51,10 @@ async function exercise(mobile, part = 'all') {
           .split(/\s+as\s+/)
           .at(-1),
       )
-      const body = `const world = async () => Object.assign(() => {}, { expect() {} }); world.world = world
+      // It counts its frames, and asks for some more while it draws, as pictures on their way do.
+      const body = `window.drawn = window.wanted = 0
+const draw = () => { window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
+const world = async () => Object.assign(draw, { expect() {} }); world.world = world
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await r.fulfill({ contentType: 'text/javascript', body })
     })
@@ -213,6 +216,56 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await page.waitForSelector('#pair', { state: 'hidden' })
   }
 
+  // Every orb and every tile of the archive shows its photograph, also when the host
+  // fails to answer at first.
+  async function thumbnails() {
+    const lost = 'thumbs/A48012.webp'
+    let refused = 0
+    await page.route('**/photos/' + lost + '*', (r) => (refused++ < 2 ? r.abort() : r.continue()))
+    const before = errors.length
+    const orbs = page.locator('.photo-orb')
+    assert.equal(await orbs.count(), comparisonViews.filter((m) => m.orb !== false).length)
+    await orbs.evaluateAll((all) => all.forEach((orb) => orb.onfocus()))
+    const empty = (selector) =>
+      page.evaluate(
+        (s) =>
+          [...document.querySelectorAll(s)]
+            .filter((img) => !img.complete || !img.naturalWidth)
+            .map((img) => img.getAttribute('src')),
+        selector,
+      )
+    const full = async (selector) => {
+      let left
+      for (let i = 0; i < 150; i++) {
+        left = await empty(selector)
+        if (!left.length) return
+        await page.waitForTimeout(100)
+      }
+      assert.fail(`${left.length} without a picture at ${selector}: ${left.slice(0, 5)}`)
+    }
+    await full('.orb-preview img')
+    assert.equal(await page.locator('.orb-preview.ready').count(), await orbs.count())
+    assert.equal(refused, 3, 'a lost photograph is asked for again')
+    await page.unroute('**/photos/' + lost + '*')
+    await click('#archiveBtn')
+    await page.waitForSelector('.tile img')
+    const listed = await (await page.request.get(url + 'data/sources.json')).json()
+    const wall = listed.filter((s) => s.thumb && s.type !== 'material').length
+    // Down to the end of the wall, and nothing in it waits for a scroll any more.
+    for (let i = 0; i < 100 && (await page.locator('.tile').count()) < wall; i++) {
+      await page.evaluate(() => document.querySelector('#credits').scrollIntoView())
+      await page.waitForTimeout(100)
+    }
+    assert.equal(await page.locator('.tile').count(), wall)
+    await page.evaluate(() =>
+      document.querySelectorAll('.tile img').forEach((i) => (i.loading = 'eager')),
+    )
+    await full('.tile img')
+    await click('#exploreBtn')
+    // The two refusals were ours.
+    errors.splice(before, errors.length, ...errors.slice(before).filter((e) => !/ERR_FAILED/.test(e)))
+  }
+
   // What floats over the scene must not hold up a scroll or a drag.
   async function overlays() {
     const home = '#0,0,94,1.62,0,0,1,-1,explore'
@@ -355,6 +408,7 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       assert.equal(await page.getAttribute('#exploreBtn', 'aria-pressed'), 'true')
     }
     await overlays()
+    if (!mobile) await thumbnails()
     // Over the river a scroll goes down to the water and stays there.
     await page.evaluate(() => (location.hash = '#0,-103,10,20,92,-8,1,-1,explore'))
     await rest((p) => p.y === 20, 'over the river')
@@ -485,6 +539,17 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await click('#otherPlate')
     await page.waitForSelector('#pair[data-photo="A45530"]')
     await shot('match')
+    // A comparison is drawn once, and as often as the scene still asks while it draws.
+    if (quick) {
+      await page.evaluate(() => {
+        window.drawn = 0
+        window.wanted = 5
+        dispatchEvent(new Event('picture'))
+      })
+      await page.waitForFunction(() => window.drawn >= 6)
+      await page.waitForTimeout(200)
+      assert.equal(await page.evaluate(() => window.drawn), 6)
+    }
     // Both sides share one zoom, which a link keeps.
     await click('#frame')
     await page.waitForSelector('body.enlarged')

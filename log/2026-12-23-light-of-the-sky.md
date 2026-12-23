@@ -19,6 +19,9 @@ page never came to rest, and its memory grew by 58 MB a second until files could
   asked for again meanwhile. The mini counted 8,275 requests for 1,062 files. Now one is under way
   until it is written, and at most six at once. The thread that runs the mini found this one.
 
+- The lists that the card reads grow by a quarter once they are long, no longer to twice their length.
+  The longest held 135 MB, up to half of it empty, and as much again on the card.
+
 ## Did not work
 
 - The depth mend of the same day was meant for the same black windows. It is right for things that

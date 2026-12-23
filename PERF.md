@@ -13,6 +13,8 @@ It takes about two minutes in a cloud container, needs no GPU or build, and incl
 
 Each merge that touches the scene also runs all views on a free GitHub Mac runner with a real Apple GPU. Read the table in the summary of the "Performance on a Mac GPU" run on main, or start one by hand for a branch. It compares the combined scene with M95 only, because three copies do not fit in that machine's memory. Use the container for your own change against main.
 
+The whole fair no longer fits beside a second build in a container of 16 GB. If the check runs out of memory there, leave it out and name in your handover the places to time and what was added to them. Each release is timed on a Mac mini before it goes out, and what is slower is mended or stays behind.
+
 ## Reading the result
 
 - **Fail**: a view is estimated over 28 ms on the M5 (30 fps is 33.3 ms) and your change adds to it, or draw calls, triangles, textures or geometry pass their ceiling, or a view goes over 80 graphics pipelines ([why, and how to stay under](ENGINE.md#graphics-pipelines)), or the scene takes more than four times as long to load as M95. Reduce the cost before merging.

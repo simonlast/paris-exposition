@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
@@ -31,7 +31,11 @@ let output
 export default defineConfig(({ command, isPreview }) => {
   const building = command === 'build' && !isPreview
   return {
-    define: { __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}) },
+    define: {
+      __FILES__: JSON.stringify(building ? contents(import.meta.dirname) : {}),
+      // Such a site draws with Marquetry. See src/renderer/cutting.ts.
+      __PIECES__: JSON.stringify(building && process.env.MARQUETRY === '1'),
+    },
     // A second working copy borrows the installed packages of the first.
     server: {
       fs: { allow: [import.meta.dirname, fileURLToPath(new URL('..', import.meta.resolve('three')))] },
@@ -91,6 +95,12 @@ export default defineConfig(({ command, isPreview }) => {
         },
         // A page compares itself with this file when it opens. See src/release.ts.
         closeBundle() {
+          // A photograph without its small picture would be an empty tile in the archive.
+          const listed = JSON.parse(readFileSync(join(output, 'data/sources.json'), 'utf8'))
+          const lost = listed
+            .filter((s) => s.thumb && !existsSync(join(output, s.thumb)))
+            .map((s) => s.thumb)
+          if (lost.length) throw new Error('Missing thumbnails: ' + lost.join(', '))
           const build = process.env.VITE_BUILD?.slice(0, 12)
           if (build) writeFileSync(join(output, 'release.json'), JSON.stringify({ build }))
         },

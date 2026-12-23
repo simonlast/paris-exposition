@@ -23,7 +23,11 @@ This puts the stored build of that commit back. Builds are kept for two weeks, a
 
 ## Where the shapes live
 
-The new renderer reads shapes that are cut when the site is built, about 1 GB. They are too many for GitHub Pages and go to a bucket at Cloudflare R2. The line `home=` in [build.sh](../tools/publish/build.sh) is the address of that bucket. While it is empty, nothing is cut and nothing is sent. Once it is filled in, the job `site` cuts what changed, builds the page with those addresses and sends the files with [shapes.sh](../tools/publish/shapes.sh). A file is named by what is in it, and none is ever deleted, so an earlier release finds its own. The job fails if one is missing in the bucket. [shapes.yml](../.github/workflows/shapes.yml) tries the keys, the bucket and its address with one small file, and the whole way of a release up to the bucket when a commit says `[send shapes]`. The first cut on a new machine takes over half an hour.
+The new renderer reads shapes that are cut when the site is built, about 1 GB. They are too many for GitHub Pages and go to a bucket at Cloudflare R2. [src/shapesHome.txt](../src/shapesHome.txt) is the address of that bucket. It is also the switch: a site that is built with its shapes draws with the new renderer, and one without them as before. While the file is empty, nothing is cut and nothing is sent. Once it is filled in, the job `site` cuts what changed, builds the page with those addresses and sends the files with [shapes.sh](../tools/publish/shapes.sh). A file is named by what is in it, and none is ever deleted, so an earlier release finds its own. The job fails if one is missing in the bucket. [shapes.yml](../.github/workflows/shapes.yml) tries the keys, the bucket and its address with one small file, and the whole way of a release up to the bucket when a commit says `[send shapes]`. The first cut on a new machine takes about 25 minutes.
+
+On the Mac mini, build with the shapes on its own disk: `MARQUETRY=1 npm run build && npm run check:drawn`. Its shapes don't have to be in the bucket then.
+
+**If the live site shows a fault of the new renderer:** put the last release without it back with [publish.yml](../.github/workflows/publish.yml) (under two minutes), and empty `src/shapesHome.txt` on main, so that the next merge does not bring it back. `?core=old` shows the old way in the same build, for comparing.
 
 ## Good to know
 
