@@ -63,6 +63,6 @@ export function ploquinHit(x: number, z: number, pad: number) {
   if (bushes.some(([a, b]) => Math.hypot(x - a, z - b) < 0.45 + pad)) return true
   if (baskets.some(([a, b]) => near(a, b, 2.45, 0.45))) return true
   if (urns.some(([a, b]) => near(a, b, 0.27, 0.27))) return true
-  if (arbours.some((a) => near(a.x, a.z + a.side * 0.2, arbour.wide / 2, 0.75))) return true
+  if (arbours.some((a) => near(a.x, a.z, arbour.wide / 2, arbour.deep / 2))) return true
   return strips.some((s) => x > s[0][0] - pad && x < s[1][0] + pad && z > s[0][1] - pad && z < s[2][1] + pad)
 }
