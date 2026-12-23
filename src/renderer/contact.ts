@@ -516,7 +516,7 @@ export function contactPass() {
       2 ** open,
       2 ** (glance + 0.8 * under),
       0.5 + 1.5 * under,
-      0.16 + 0.22 * under,
+      0.16 + 0.17 * under,
     )
     uniforms.tone.value.set(
       ...(balance.map((v) => v * look.exposure) as [number, number, number]),
