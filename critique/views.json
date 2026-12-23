@@ -25784,6 +25784,32 @@
      "The seat at the right is a crude stool without its patterned back"
     ],
     "holds": "The satin curtains hang in soft folds as in the photograph, the glass lamp hangs in the opening, and the vase has its leaf relief"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The walls are tan and heavy. The photograph has pale cream plaster in soft light",
+     "The curtains are dull, where the photograph shows satin that glows",
+     "The floor has cloudy smears and no joints or grain",
+     "The branches of the ceiling are evenly round tubes, and the blossoms between them pebbles",
+     "A bold shop front shows through the doors, where the photograph has pale, vague shapes, and the panes burn out",
+     "The borders of the doors are strings of beads. The photograph has squarish, flowered tiles",
+     "The animals on the neck of the vase look like pressed metal",
+     "The plinth is smooth, and the pilaster at the right a smear",
+     "The dark box beside the left curtain and the seat's figured back are missing"
+    ],
+    "holds": "A calm, deep ceiling, thin dark joints on the vase, and a flat, darker inlay in the floor with a quiet band of mosaic"
    }
   ],
   "pictures": []
