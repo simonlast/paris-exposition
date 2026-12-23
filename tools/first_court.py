@@ -32,5 +32,5 @@ calm = cv2.fastNlMeansDenoisingColored(plate[740:1060, 760:950], None, 4, 16, 3,
 corners = np.float32([(804.5, 777), (908.5, 787), (905.5, 1032), (804, 1029)]) - np.float32((760, 740))
 M = cv2.getPerspectiveTransform(corners, np.float32([[0, 0], [W, 0], [W, H], [0, H]]))
 panel = cv2.warpPerspective(calm, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-paint = linear(panel) / white * wall
+paint = linear(panel) / white * wall * .74  # the scene lights it more brightly than its plate
 cv2.imwrite(str(out / 'first-court.webp'), (screen(paint) * 255 + .5).astype('u1'), [cv2.IMWRITE_WEBP_QUALITY, 90])

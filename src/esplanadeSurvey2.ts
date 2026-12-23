@@ -281,6 +281,7 @@ export const survey: (Match & { scope: string })[] = [
     name: 'French gallery · First court and class 7',
     stop: 4,
     ref: '7',
+    aside: 1.7,
     x: 30.2323,
     z: 344.9409,
     y,
