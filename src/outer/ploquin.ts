@@ -46,7 +46,7 @@ export function ploquin() {
 // Dark soil shows where the spade cut the turf along a path.
 function cutEdge(f: Form, line: readonly Point[]) {
   const ring = trodden(line)
-  f.use('mud', 0x3b3024)
+  f.use('mud', 0x6a583e)
   ring.forEach(([a, b], i) => {
     const [c, d] = ring[(i + 1) % ring.length]
     const turned = Math.sign(ring.reduce((sum, [x, z], k) => sum + x * ring[(k + 1) % ring.length][1] - ring[(k + 1) % ring.length][0] * z, 0))
@@ -228,7 +228,7 @@ function sown(line: readonly Point[], y: number, step: number, kind: (r: () => n
 }
 const pale = [0xefe6dc, 0xe9d6d2, 0xe6dfc4]
 
-const round = (x: number, z: number, wide: number, tall: number) => leafyMound('foliage', [x, turf, z], [wide, tall, wide], 7, { step: 0.12, long: 0.24, reach: 0.3 })
+const round = (x: number, z: number, wide: number, tall: number) => leafyMound('foliage', [x, turf, z], [wide, tall, wide], 7, { step: 0.1, long: 0.2, reach: 0.3 })
 
 // Everything that grows, in the same frame. The plate gives the shapes of the plants, not their
 // colours: round shrubs with broad leaves, baskets heaped with small flowers, low dark beds with
@@ -246,7 +246,7 @@ export function ploquinGarden() {
       return t < 0.5 ? ['foliage', 0.9, 0.8 + 0.4 * r()] : [t < 0.85 ? 'salvia' : 'daisy', 1.2, 1.5 + 0.6 * r(), pale[Math.floor(3 * r())]]
     })
   })
-  for (const [x, z] of bushes) round(x, z, 0.95, 0.85)
-  for (const [x, z] of shrubs) round(x, z, 0.85, 0.68)
+  for (const [x, z] of bushes) round(x, z, 0.58, 0.54)
+  for (const [x, z] of shrubs) round(x, z, 0.6, 0.48)
   for (const [x, z] of baskets) heap('pelargonium', x, z, basket.long - 0.3, basket.wide - 0.24, { y: turf + 0.34, tall: 0.75, step: 0.15, power: 2, dome: 0.3, lean: 0.6 })
 }
