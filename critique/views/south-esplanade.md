@@ -587,7 +587,7 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 5. The kerb is ruler-straight; the photograph's is broken and irregular
 6. The post in the flower bed is missing, and the chairs have hoops where the photograph has slats
 
-**Next:** The bed at the left should be deep red, orange and white between dark hedges.
+**Next:** The sunlight is cold and the road grey. The photograph has warm cream walls.
 
 ## A45415
 
@@ -782,7 +782,7 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty
 5. The urns' fruit are loose balls and its shrubs clean cones
 6. A bicycle and a pale mass at the left are not in the photograph
 
-**Next:** The windows are plainer than here, because the blinds are down.
+**Next:** The picture is too bright: the road and the sky burn to white.
 
 ## A45506
 

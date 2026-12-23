@@ -85,7 +85,7 @@ layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 1.5
 5. The pavement is a blank sheet, the arch's brown fields one flat tone
 6. Across the bridge: a white awning where the photograph's is yellow, an empty Gimel window where goods stood
 
-**Next:** The glass of the shops is brownish and mirrors too much.
+**Next:** The piers are grey like cement. In the photograph they are a warm brown, and broader.
 
 ## 753
 

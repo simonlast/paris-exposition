@@ -733,7 +733,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beau
 6. The paving is a smear without joints
 7. The medallion's relief is melted
 
-**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours splits into brown strips.
+**Next:** A hard black upright line runs down the curved wall of the British pavilion.
 
 ## CNAM-II-80
 
@@ -1579,7 +1579,7 @@ layout 2 · shape 2 · art 4 · materials 2.5 · planting 2 · light 1.5 · beau
 5. An orange tiled roof shows through the middle door
 6. The plaster's bumps are coarse and uniform, the steps ruler-straight
 
-**Next:** The gilded statue is missing.
+**Next:** The carved reliefs over the arches and the draped, gilded statue are missing.
 
 ## A45629
 
