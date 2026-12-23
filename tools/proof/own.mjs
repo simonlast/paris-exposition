@@ -3,6 +3,7 @@
 // Opens the whole fair with software WebGPU but leaves out every draw, so that only our
 // own code and three's is left. The card's choice of pieces still runs. The first run cuts
 // all shapes, about ten minutes. They are kept in .test/cutcache until the cutting changes.
+// With MARQUETRY=1 before it, shapes come from the files of the site, which is quicker.
 // Use it to compare two versions here. Times on the Mac mini are what counts.
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -128,7 +129,7 @@ await p.route('**/own.html*', (r) =>
 )
 await p.goto(s.resolvedUrls.local[0] + 'own.html?gpu&core=new')
 say('page')
-await p.evaluate(async () => {
+await p.evaluate(async (files) => {
   const { cutters } = await import('/src/marquetry/shape.ts')
   const { cut } = cutters(true)
   window.hits = [0, 0]
@@ -136,16 +137,17 @@ await p.evaluate(async () => {
   // All shapes are asked for at once. Few at a time, or the page runs out of memory.
   let busy = 0
   const line = []
-  renderProbe.cut = async (job) => {
-    if (busy >= 2) await new Promise((r) => line.push(r))
-    busy++
-    try {
-      return await one(job)
-    } finally {
-      busy--
-      line.shift()?.()
+  if (!files)
+    renderProbe.cut = async (job) => {
+      if (busy >= 2) await new Promise((r) => line.push(r))
+      busy++
+      try {
+        return await one(job)
+      } finally {
+        busy--
+        line.shift()?.()
+      }
     }
-  }
   const one = async (job) => {
     const parts = [
       new TextEncoder().encode(
@@ -193,7 +195,7 @@ await p.evaluate(async () => {
   }
   const { world } = await import('/src/world.ts')
   window.draw = await world(document.querySelector('#view'))
-})
+}, process.env.MARQUETRY === '1')
 say('world')
 await p.evaluate(() => window.draw.settled())
 say('cut', await p.evaluate(() => hits.join(' kept, ') + ' cut'))
