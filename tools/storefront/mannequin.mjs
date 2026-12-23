@@ -550,20 +550,22 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       0.002 * Math.sin(p.x * 90 + p.y * 13)
     // Open at the neck and hollow at the cuffs.
     const throat = capsule(V(0, 1.5, 0.012), V(0, 1.7, 0.02), 0.058, 0.09)
-    solid(
-      (p) => Math.max(creased(p), -throat(p), p.y - collar + 0.3 * Math.max(0, p.z)),
-      V(-0.34, 0.99, -0.2),
-      V(0.34, 1.68, 0.27),
-      'black',
-      {
+    // The edge is rolled over, not cut, and finer than the rest or it tears.
+    const both = (a, b, k = 0.016) => Math.max(a, b) + Math.max(k - Math.abs(a - b), 0) ** 2 / k / 4
+    const coat = (p) => both(both(creased(p), -throat(p)), p.y - collar + 0.3 * Math.max(0, p.z))
+    const seam = 1.455
+    for (const [low, high, fine] of [
+      [0.99, seam, 0.0125 * cell],
+      [seam, 1.68, 0.0086],
+    ])
+      solid(coat, V(-0.34, low, -0.2), V(0.34, high, 0.27), 'black', {
         frame: f,
-        cell: 0.0125 * cell,
+        cell: fine,
         finish: 'cloth',
         tint: 1.25,
         fill: 0.12,
         uv: (p) => [p.x * 2.4 + p.z, p.y * 2],
-      },
-    )
+      })
   }
   return { solid, head, bust, legs, hand, lay, normals, shells, outward: OUT, yoke }
 }

@@ -4,8 +4,8 @@ Powers's Greek Slave (CC0, see heads/README.md). Writes heads/*.bin.
     python tools/storefront/head_scan.py <scan.zip> <work folder>
 
 The bands and curls of the marble's hair are taken off, the bun is closed over
-with the strands beside it, and the neck is made straight. The face is kept as
-it was carved. Needs numpy, scipy and fast_simplification, and about 6 GB."""
+with the strands beside it, and the neck is made straight. The face is made
+in face_shape.py after figures of 1925. Needs numpy, scipy and fast_simplification, and about 6 GB."""
 
 import gzip
 import sys
