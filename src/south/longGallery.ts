@@ -62,7 +62,7 @@ import {
 import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
 import { firstCourt } from './firstCourt.ts'
-import { eastEave, eastPlanting } from './eastEave.ts'
+import { eastEave, eastLamps, eastPlanting } from './eastEave.ts'
 import { courtAt, dutchEnd, east as french, galleryStatues, line, pitch, runs, tower } from './towerSites.ts'
 
 const L = pitch,
@@ -612,6 +612,7 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     open = kind === 'court'
   if (east) {
     relief('gallery-eave-east', () => eastEave(), 0, 0, 0, 1, 1, 1, 0xffffff)
+    relief('gallery-lamps-east', () => eastLamps(), 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('gallery-porch-east' + (open ? '-open' : ''), () => eastPorch(open), 0, 0, 0, 1, 1, 1, 0xffffff)
     eastPlanting(i)
   } else {
@@ -663,6 +664,7 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     // is taken to run along the court.
     group(0, 0, french.court, 180, () => {
       relief('gallery-eave-east', () => eastEave(), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-lamps-east', () => eastLamps(), 0, 0, 0, 1, 1, 1, 0xffffff)
       eastPlanting(i + 60)
     })
   } else {
@@ -957,6 +959,7 @@ export function longGallery(side: Side) {
       relief('gallery-porch', () => porch(), 0, 0, 0, rest, 1, 1, 0xffffff)
     } else {
       relief('gallery-eave-stub', () => eastEave(rest), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-lamps-stub', () => eastLamps(rest), 0, 0, 0, 1, 1, 1, 0xffffff)
       relief('gallery-porch-east', () => eastPorch(false), 0, 0, 0, rest, 1, 1, 0xffffff)
       eastPlanting(40, L * rest)
     }
