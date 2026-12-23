@@ -770,8 +770,27 @@
     "before": "0cf969c9d87ec3f2"
   },
   "greber-herm": {
-    "shape": "d2f7281f33325044",
-    "verdict": "waiting"
+    "shape": "44be68dab546d99d",
+    "verdict": "fail",
+    "human": true,
+    "bad": 2,
+    "worst": "7: a smooth lump under the hair at the back; hair ends ragged, the neck is a plain cone. Face and head size accepted",
+    "date": "2026-12-23",
+    "ratios": {
+      "plate": "A47177",
+      "head": [
+        14.9,
+        14.2
+      ],
+      "headWidth": [
+        14.2,
+        14.4
+      ]
+    },
+    "parts": {
+      "face-neck": "no",
+      "whole": "no"
+    }
   },
   "hanak": {
     "shape": "1a5623e43adf6b07",

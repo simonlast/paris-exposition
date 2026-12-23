@@ -112,7 +112,7 @@ export const gardenSolids: Solid[] = [
   })),
   ...[-1, 1].flatMap((s) => [
     { x: ring.x, z: ring.z + s * 6.4, w: 4.6, d: 2.6 },
-    { x: ring.x, z: ring.z + s * herm, w: 0.4, d: 0.5 },
+    // Add the bust, 0.4 by 0.5 m at `herm`, when it stands there again.
     ...[-1, 1].map((e) => ({ x: ring.x + e * 6.42, z: ring.z + s * 3.06, w: 2, d: 2.38 })),
   ]),
 ]

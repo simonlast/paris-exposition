@@ -766,6 +766,8 @@ const placed: Site[] = [
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set([
+  // Gréber's busts: face and size hold, nape and neck do not yet (critique/statues/rounds.json).
+  'greber-herm',
   'sweden-triton',
   'kuna-rytm',
   'clichy-marble',

@@ -45,12 +45,21 @@ function flags() {
         const l = Math.hypot(x - cx, z - cz)
         return [cx + ((x - cx) * (l + 0.07)) / l, cz + ((z - cz) * (l + 0.07)) / l]
       })
-      return painted(flat(wider, 0.008), (x, _y, z) => mix(0xa79d8a, 0xc0b6a2, noise(x * 14, z * 14)))
+      return painted(flat(wider, 0.008), (x, _y, z) => mix(0x989080, 0xb1a897, noise(x * 14, z * 14)))
     }),
     ...floor.flags.map((line) => {
-      const own = mix(0xcdc5b4, 0xe4ddcd, roll()),
+      const own = mix(0xcbc6bb, 0xebe8df, roll()),
         warm = roll()
-      const g = flat(line, 0.014).translate(0, 0.003 * roll(), 0)
+      // Only the upper face, a little smaller than traced: worn edges, sandy joints.
+      const mx = line.reduce((s, p) => s + p[0], 0) / line.length,
+        mz = line.reduce((s, p) => s + p[1], 0) / line.length
+      const worn = line.map(([x, z]) => {
+        const l = Math.hypot(x - mx, z - mz)
+        return new T.Vector2(mx + ((x - mx) * (l - 0.03)) / l, -(mz + ((z - mz) * (l - 0.03)) / l))
+      })
+      const g = new T.ShapeGeometry(new T.Shape(worn))
+        .rotateX(-Math.PI / 2)
+        .translate(0, 0.013 + 0.002 * roll(), 0)
       return painted(g, (x, _y, z) =>
         mix(
           mix(own, 0xd8c8a8, 0.25 * warm),
@@ -90,7 +99,7 @@ function kerb() {
               b = at(r, k + 1, y)
             return [a[0] + (b[0] - a[0]) * (1 - u), y, a[2] + (b[2] - a[2]) * (1 - u)]
           },
-          (x, y, z) => mix(0xe2dccd, 0xbbb2a0, 0.6 * noise(x * 4, z * 4 + y * 9) + (y < 0.05 ? 0.3 : 0)),
+          (x, y, z) => mix(0xece7db, 0xcfc8b8, 0.6 * noise(x * 4, z * 4 + y * 9) + (y < 0.05 ? 0.3 : 0)),
         ),
       )
   return fuse(...parts)
@@ -180,7 +189,7 @@ function planters() {
   )
 }
 
-// A long bench of red-brown slats: narrow ones in pairs and broad ones between, on
+// A long bench of brown slats: narrow ones in pairs and broad ones between, on
 // wooden trestles.
 function bench() {
   const { from, to } = benches
@@ -190,7 +199,7 @@ function bench() {
   const roll = dice(47)
   // Distance behind the front edge, height, width, and lean of each slat.
   const slats: [number, number, number, number][] = [
-    [0.02, 0.36, 0.12, 90],
+    [0.022, 0.42, 0.06, 80],
     [0.06, 0.44, 0.05, 14],
     [0.125, 0.448, 0.05, 2],
     [0.19, 0.445, 0.05, -4],
@@ -198,17 +207,17 @@ function bench() {
     [0.32, 0.428, 0.05, -8],
     [0.39, 0.42, 0.06, -8],
     [0.462, 0.475, 0.055, 74],
-    [0.482, 0.55, 0.055, 74],
-    [0.512, 0.645, 0.1, 74],
-    [0.54, 0.735, 0.04, 74],
-    [0.556, 0.79, 0.04, 74],
+    [0.482, 0.545, 0.06, 74],
+    [0.512, 0.645, 0.115, 74],
+    [0.54, 0.74, 0.05, 74],
+    [0.556, 0.797, 0.05, 74],
     [0.578, 0.865, 0.085, 74],
     [0.605, 0.93, 0.035, 60],
   ]
   for (const [d, y, w, lean] of slats) {
-    const own = mix(0x5b4035, 0x785a4b, roll())
+    const own = mix(0x705f53, 0x8d7a6a, roll())
     const g = slab(0, -0.012, 0, long - 0.01 * roll(), 0.024, w, (x, _y, z) =>
-      mix(own, 0x4a352d, 0.4 * noise(x * 1.7 + d * 40, z * 60 + d * 90)),
+      mix(own, 0x51443b, 0.4 * noise(x * 1.7 + d * 40, z * 60 + d * 90)),
     )
     g.rotateX((lean * Math.PI) / 180).translate(mid, y, -benches.front - d)
     parts.push(g)
@@ -216,7 +225,7 @@ function bench() {
   for (let i = 0; i < 4; i++) {
     const x = -1.21 + i * 0.93
     if (x > to) break
-    const leg = 0x66493c
+    const leg = 0x6e5d50
     const rear = slab(0, 0, 0, 0.055, 0.93, 0.07, leg)
     rear.rotateX((-10 * Math.PI) / 180).translate(x, 0, -benches.front - 0.47)
     parts.push(
@@ -322,7 +331,7 @@ function climbers(x: number, z: number, top: number, seed: number) {
   for (let h = foot; h < top - 0.3; h += 0.2) {
     const t = (h - foot) / (top - foot),
       half =
-        0.19 + 0.2 * (1 - t) ** 2 + 0.05 * Math.sin(2.6 * h + 2.1 * seed) - 0.1 * Math.max(0, t - 0.8)
+        0.14 + 0.22 * (1 - t) ** 3 + 0.05 * Math.sin(2.6 * h + 2.1 * seed) - 0.1 * Math.max(0, t - 0.8)
     const n = Math.round(9 + 5 * (1 - t))
     for (let i = 0; i < n; i++) {
       const a = (6.283 * (i + 0.8 * r())) / n + h
@@ -335,7 +344,7 @@ function climbers(x: number, z: number, top: number, seed: number) {
         x: x + (c * out) / wide,
         y: h + 0.14 * (r() - 0.5),
         z: z + (s * out) / wide,
-        size: 0.85 + 0.3 * r(),
+        size: 0.75 + 0.3 * r(),
         height: Math.min(1.25, (top - h + 0.12 * r()) / 0.6),
         turn: a + 0.7 * (r() - 0.5),
         tilt: new T.Vector3(
@@ -435,22 +444,25 @@ function fill(
     }
   for (const [kind, plants] of found) grow(kind, plants)
 }
-const violets = [0x4b3f86, 0x5a4a9a, 0x3b3470, 0x8d86c0, 0xe9e6ee, 0x6d3f7c]
+const violets = [0x665d90, 0x776da6, 0x585084, 0x9d97c4, 0xe9e6ee, 0x7f5c80]
 const lilacs = [0xb3aed0, 0xcfcbdc, 0x9d98c4]
 const golds = [0xe0a02c, 0xe8b84a, 0xd9772a, 0xf0dc9a]
 const from = <A>(list: A[], r: () => number) => list[Math.floor(list.length * r())]
+
+const hanging = (r: () => number, size: number): Pick =>
+  r() < 0.5 ? { kind: 'potTrail', size } : { kind: 'petuniaLate', size, colour: from(violets, r) }
 
 function flowers() {
   for (const [q, [sx, sz]] of quarters.entries()) {
     const turned = (line: readonly Corner[]): Corner[] => line.map(([x, z]) => [x * sx, z * sz])
     // Petunias, violet and white, heaped in the low boxes and hanging out of them.
-    fill(turned(beds.low.line), beds.low.top, 0.145, q, (r, _x, _z, edge) => {
-      if (edge < 0.16 && r() < 0.35) return { kind: 'potTrail', size: 0.8 }
+    fill(turned(beds.low.line), beds.low.top, 0.125, q, (r, _x, _z, edge) => {
+      if (edge < 0.18 && r() < 0.5) return hanging(r, 1)
       const p = r()
       return p < 0.2
         ? { kind: 'petunia', size: 0.75, tall: 0.95, colour: from(violets, r) }
         : p < 0.42
-          ? { kind: 'petuniaLate', size: 0.95, tall: 1.1, colour: from(violets, r) }
+          ? { kind: 'petuniaLate', size: 1.1, tall: 1.3, colour: from(violets, r) }
           : { kind: p < 0.62 ? 'foliage' : 'privetSprig', size: p < 0.62 ? 1 : 1.25, tall: 2 }
     })
     // The planters behind the benches: a close shrubby mass with small pale and yellow
@@ -458,7 +470,7 @@ function flowers() {
     fill(turned(beds.middle.line), beds.middle.top, 0.19, 10 + q, (r, x, z, edge) => {
       const [u, v] = [Math.abs(x), Math.abs(z)]
       if (u < 2.3) {
-        if (edge < 0.15 && r() < 0.4) return { kind: 'potTrail', size: 0.95 }
+        if (edge < 0.2 && r() < 0.6) return hanging(r, 1.1)
         const p = r()
         return p < 0.13
           ? { kind: 'petunia', size: 0.75, tall: 0.85, colour: from(violets, r) }
@@ -501,7 +513,7 @@ function flowers() {
             : undefined
       if (r() < 0.08) return { kind: 'marigold', size: 1.1, colour: from(golds, r) }
       if (r() < 0.62) return { kind: 'foliage', size: 0.7 }
-      return { kind: 'ageratum', size: 1.1, tall: 1.4, colour: from(lilacs, r) }
+      return { kind: 'ageratum', size: 1, tall: 1.05, colour: from(lilacs, r) }
     })
     // Round evergreens at both ends of the ways in. The one nearest A47960S is larger.
     const large = sx < 0 && sz > 0
@@ -517,13 +529,13 @@ function flowers() {
       thicket(kind, [a[0] * sx, a[1] * sz], [b[0] * sx, b[1] * sz], n, {
         size,
         depth,
-        shade: 0.1,
+        shade: 0.32,
         uneven: 0.2,
       })
-    shrub('thicket', [1.9, -8.0], [3.8, -7.4], 14, 2.2)
-    // None hides the last tower in A47960S.
-    if (large) shrub('thicket', [3.9, -7.2], [5.3, -6.1], 9, 1.9)
-    else shrub('thicket', [3.9, -7.2], [7.1, -4.6], 20, 1.9)
+    shrub('thicket', [1.9, -8.0], [3.8, -7.4], 20, 2.1)
+    // None hides the last tower of the south-western row in A47960S.
+    if (sx < 0 && sz < 0) shrub('thicket', [3.9, -7.2], [4.4, -6.9], 5, 1.9)
+    else shrub('thicket', [3.9, -7.2], [7.1, -4.6], 28, 1.9)
     shrub('thicket', [1.3, -8.1], [1.7, -8.1], 2, 1.1, 0.1)
     // A strip of turf round the outside.
     grassPlot(
@@ -546,8 +558,9 @@ function flowers() {
 
 export function greberGarden() {
   group(ring.x, 0, ring.z, 0, () => {
-    relief('flag-greber', flags, 0, 0, 0, 1, 1, 1, 0xffffff)
+    // Not a 'flag-' relief: that stone has one colour, and here every flag has its own.
     finish('stone', () => {
+      whole('greber-flags', flags)
       whole('greber-kerb', kerb)
       whole('greber-cube', cube)
     })
@@ -556,7 +569,7 @@ export function greberGarden() {
         r = (ring.lawn + 0.01) / Math.cos(Math.PI / 8)
       return [r * Math.sin(a), -r * Math.cos(a)]
     })
-    grassPlot('greber-lawn', lawnSide, () => 0.125)
+    grassPlot('greber-lawn', lawnSide, () => 0.165)
     planters()
     finish('timber', () => {
       for (const turn of benches.turns) group(0, 0, 0, turn, () => whole('greber-bench', bench))
@@ -564,9 +577,10 @@ export function greberGarden() {
     towerRows()
     flowers()
     // Chairs where the plates have them.
-    chair('slat', 0.62, -4.75, 205, 0)
-    chair('slat', -2.35, -4.0, 150, 0)
-    chair('iron', -2.95, -3.55, 140, 0)
-    chair('iron', -2.0, -4.35, 165, 0)
+    chair('slat', 0.45, -4.72, 205, 0)
+    chair('slat', -2.94, -2.95, 65, 0)
+    chair('iron', -2.84, -3.45, 140, 0)
+    chair('slat', -2.38, -3.8, 71, 0)
+    chair('iron', -1.9, -4.2, 165, 0)
   })
 }
