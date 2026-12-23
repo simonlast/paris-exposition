@@ -560,7 +560,7 @@ vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
       vec2 along=line[i]-line[i-1],q=p-line[i-1];
       d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
     }
-  float bend=9.;
+  float bend=9., inside=9.;
   if(abs(p.y+147.)<10.){
 ${gateTracks
   .map(
@@ -573,13 +573,14 @@ ${gateTracks
       vec2 along=bend${i}[i]-bend${i}[i-1],q=p-bend${i}[i-1];
       off${i}=min(off${i},length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
     }
-    bend=min(bend,abs(off${i}-.72));`,
+    bend=min(bend,abs(off${i}-.72)); inside=min(inside,abs(off${i}-.677));`,
   )
   .join('\n')}
   }
   // Dirt packs along each rail, so from afar it is a dark line.
-  // The grooves of the bend lie on both sides of its rails.
-  float rail=min(bend,min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,abs(bend-.03)));
+  // The rails of the bend are grooved: a worn head 6 cm wide, with the slot for the flange on
+  // the inner side.
+  float rail=min(max(bend-.01,0.),min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,max(inside-.006,0.)));
   // Dust lies in patches, drawn out along the rows (A45523S).
   float tone=smoothstep(.12,.82,.52*wear.b+.06*fine.g+.42*textureLod(wearMap,p*vec2(.17,.62)+.4,2.5).b);
   vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});

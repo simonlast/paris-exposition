@@ -4,6 +4,7 @@ import { bush, conifer, grassPlot, mound, turfed } from './gardens.ts'
 import { clichyFloor } from './ground/clichyFloor.ts'
 import { courtFloor } from './clichySites.ts'
 import { ragged, type Corner } from './ground/bank.ts'
+import { moulding, type Section } from './ground/masonry.ts'
 import {
   bowed,
   figureLawn,
@@ -767,7 +768,7 @@ function smooth(points: [number, number][], out = 0) {
   })
 }
 // The same outline moved outwards, with its corners a little rounded.
-function trimmed(points: [number, number][], out: number) {
+function trimmed(points: [number, number][], out: number, round = 0.7) {
   const n = points.length,
     side = (i: number) => {
       const [a, b] = [points[(i + n) % n], points[(i + 1) % n]],
@@ -782,7 +783,7 @@ function trimmed(points: [number, number][], out: number) {
     // Outward is to the left of the way round, seen from above.
     const x = p[0] + out * (s.v + m * s.u),
       z = p[1] + out * (-s.u + m * s.v)
-    const r = turn > 0 ? 0.7 : 0.02
+    const r = turn > 0 ? round : 0.02
     return Array.from({ length: 5 }, (_, k): [number, number] => {
       const q = k / 4,
         a = r * (1 - q) ** 2,
@@ -791,26 +792,25 @@ function trimmed(points: [number, number][], out: number) {
     })
   })
 }
+// The stone edge of the great lawn: a flat top and a sloped face, and at each bend two
+// straight runs that meet in a corner (A45499S). Metres out from the outline, and up from
+// the avenue. The foot runs down past the lower court.
+const lawnKerb: Section = [
+  [0.2, -0.05],
+  [0.2, 0.1],
+  [0.208, 0.106],
+  [0.375, 0.106],
+  [0.387, 0.102],
+  [0.396, 0.09],
+  [0.5, -0.17],
+  [0.5, -0.35],
+]
 function figureGround() {
-  const edge = trimmed(figureLawn, 0.5),
-    [x0, z0] = edge[0]
-  relief(
-    'flag-maitrise-lawn-edge',
-    () =>
-      new ExtrudeGeometry(new Shape(edge.map(([x, z]) => new Vector2(x - x0, z0 - z))), {
-        depth: 0.1,
-        bevelEnabled: false,
-      }).rotateX(-Math.PI / 2),
-    x0,
-    0,
-    z0,
-    1,
-    1,
-    1,
-    0xe6ddca,
-  )
-  // The stone edge is 0.3 m wide (A45499S laid flat).
-  apron('maitrise-figure-lawn', trimmed(figureLawn, 0.2), 0.13)
+  const [x0, z0] = figureLawn[0]
+  const ring = [...figureLawn, figureLawn[0]].map(([x, z]): [number, number] => [x - x0, z - z0])
+  relief('flag-maitrise-lawn-edge', () => moulding(ring, lawnKerb, 1.3, 0.005), x0, 0, z0, 1, 1, 1, 0xd0cec4)
+  // The turf grows right up to the stone, into its corners.
+  apron('maitrise-figure-lawn', trimmed(figureLawn, 0.205, 0.03), 0.115)
   // The tall privet at the right of A45572S.
   const stems: Seedling[] = []
   for (let i = 0; i < 9; i++) {
