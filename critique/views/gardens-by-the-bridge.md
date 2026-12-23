@@ -654,6 +654,39 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beau
 
 **Next:** The building is a dull middle grey beside bright paving. The photograph's plaster is near white.
 
+## A47133S
+
+**Guévrékian · Garden of water and light** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47133S.webp" width="300" alt="Photograph A47133S"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The walls of the pools are smooth grey with blurred, upright smudges, like polished metal. The photograph has pale, warm, grainy cement
+2. The trees behind are a black, closed curtain. The photograph has hazy, open crowns three times as light, with a gap of sky and a house
+3. The strip before the pools is pale grit and the kerb blue grey. The photograph has brown earth and a worn, warm kerb
+4. The white flowers are flat discs on bare stems, where the photograph has heavy, rounded cream heads in a mound
+5. The ball stands on a small black cone with a gap under it. In the photograph it nearly touches the slab
+6. Torn white slivers lie on the water, and white fragments float behind the toothed wall
+7. The opening in the middle of the wall is one mass of ivy, and the one at the right a tall strip. The photograph has two shrubs between pale uprights, and a small, high rectangle
+8. The lamp is a closed purple bottle. The photograph has slanting white blades round a narrow, dark core
+9. The blue bed is one repeated tuft
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Ball of leaded glass on its red block | fail | fail | A black cone and a gap under the ball |
+| Four pools, their walls, colours and pipes | fail | fail | Smeared grey walls like metal |
+| Folded beds of blue, yellow and white | fail | fail | Flat discs on bare stems |
+| Toothed wall and its openings | fail | fail | One mass of ivy over the teeth |
+| Lamp among the flowers | fail | fail | A closed purple bottle |
+
+**Next:** The walls of the pools are smooth grey with blurred, upright smudges. The photograph has pale, warm, grainy cement.
+
 ## A47177
 
 **Gréber’s garden · Climbing nasturtiums** · matters 3 of 5

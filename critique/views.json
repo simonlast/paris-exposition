@@ -28184,5 +28184,72 @@
    }
   ],
   "pictures": []
+ },
+ "A47133S": {
+  "owner": "Gardens by the bridge",
+  "matters": 3,
+  "next": "The walls of the pools are smooth grey with blurred, upright smudges, like polished metal. The photograph has pale, warm, grainy cement",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-39",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The walls of the pools are smooth grey with blurred, upright smudges, like polished metal. The photograph has pale, warm, grainy cement",
+     "The trees behind are a black, closed curtain. The photograph has hazy, open crowns three times as light, with a gap of sky and a house",
+     "The strip before the pools is pale grit and the kerb blue grey. The photograph has brown earth and a worn, warm kerb",
+     "The white flowers are flat discs on bare stems, where the photograph has heavy, rounded cream heads in a mound",
+     "The ball stands on a small black cone with a gap under it. In the photograph it nearly touches the slab",
+     "Torn white slivers lie on the water, and white fragments float behind the toothed wall",
+     "The opening in the middle of the wall is one mass of ivy, and the one at the right a tall strip. The photograph has two shrubs between pale uprights, and a small, high rectangle",
+     "The lamp is a closed purple bottle. The photograph has slanting white blades round a narrow, dark core",
+     "The blue bed is one repeated tuft"
+    ],
+    "holds": "The edges of the pools, the ball with its panes, the fading toothed wall and the folded beds line up with the photograph",
+    "close": [
+     {
+      "name": "Ball of leaded glass on its red block",
+      "real": false,
+      "true": false,
+      "worst": "A black cone and a gap under the ball"
+     },
+     {
+      "name": "Four pools, their walls, colours and pipes",
+      "real": false,
+      "true": false,
+      "worst": "Smeared grey walls like metal"
+     },
+     {
+      "name": "Folded beds of blue, yellow and white",
+      "real": false,
+      "true": false,
+      "worst": "Flat discs on bare stems"
+     },
+     {
+      "name": "Toothed wall and its openings",
+      "real": false,
+      "true": false,
+      "worst": "One mass of ivy over the teeth"
+     },
+     {
+      "name": "Lamp among the flowers",
+      "real": false,
+      "true": false,
+      "worst": "A closed purple bottle"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
