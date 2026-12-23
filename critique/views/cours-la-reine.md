@@ -788,7 +788,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 5. Whites in the harvest painting are clipped, so the folds of the rider's blouse are gone
 6. The beam changes tone abruptly; the posts have no wear
 
-**Next:** A jagged line of light leaks along the top of the wall.
+**Next:** The figures in the flower panels are brown smudges.
 
 ## A46150S
 

@@ -179,9 +179,11 @@ export function beaconForm(h: number, tall: boolean) {
   return fuse(...parts)
 }
 
-// Plaster medallions of overlapping domed scales in a warm grey, each with a white raised lip:
-// a boss, two rings of eight, and a scalloped rim of sixteen.
-// Read from the full scan of A47096S.
+// Plaster medallions in a warm grey under raised white cords. Eight great
+// loops cross each other like the petals drawn with a pair of compasses, eight
+// more show their tips between them at the rim, and a ringed boss sits in the
+// middle. The ground swells in every space between the cords. Read from the
+// full scans of A47096S, A45499S and A45568S.
 export function rosetteForm() {
   const full = medallion(1.5),
     size = new T.Vector3(0.98, 1, 1)
@@ -189,85 +191,94 @@ export function rosetteForm() {
   keepTiers(full, size, [full, ...far])
   return full
 }
-// `fine` scales the number of sides of each scale.
+// `fine` scales the number of sides of each loop.
 function medallion(fine: number) {
-  const at: number[] = [],
-    lip: boolean[] = [],
-    index: number[] = [],
-    covers: { x: number; y: number; z: number; r: number; before: number }[] = []
-  const reach = 0.405
-  const scale = (ring: number, angle: number, size: number, z: number, sides: number, dome: number, lean = 0) => {
-    const n = Math.max(6, Math.round(sides * fine))
-    const x = Math.sin(angle) * ring * reach,
-      y = Math.cos(angle) * ring * reach,
-      r = size * reach
-    const first = at.length / 3
-    covers.push({ x, y, z, r: r * 0.9 * Math.cos(Math.PI / n), before: index.length })
-    // A round white bead of about 1.5 cm stands proud all round, and the olive
-    // ground swells only a little inside it. Seen along the fence the beads are
-    // all that shows, like loops of cord (A45590, A45568S).
-    const rim = 0.0075 / r
-    const section = [
-      [1, -0.012],
-      [1, 0.012],
-      [1 - 0.6 * rim, 0.0185],
-      [1 - 1.5 * rim, 0.0185],
-      [1 - 2.1 * rim, 0.012],
-      [1 - 2.2 * rim, 0.001],
-      [0.6, dome * 0.62],
-      [0.3, dome * 0.93],
-    ]
-    for (const [k, h] of section)
-      for (let i = 0; i < n; i++) {
-        const a = angle + (i * turn) / n
-        lip.push(k > 1 - 2.15 * rim)
-        at.push(x + Math.sin(a) * r * k, y + Math.cos(a) * r * k, z + h + lean * r * k * Math.sin(a - angle))
-      }
-    const crown = at.length / 3
-    at.push(x, y, z + dome)
-    lip.push(false)
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n
-      for (let k = 0; k < section.length - 1; k++) {
-        const a = first + k * n,
-          b = a + n
-        index.push(a + i, b + i, a + j, a + j, b + i, b + j)
-      }
-      const a = first + (section.length - 1) * n
-      index.push(a + i, crown, a + j)
+  const R = 0.405,
+    away = 0.525 * R,
+    r = 0.475 * R,
+    boss = 0.21 * R,
+    cord = 0.0085
+  type Loop = { x: number; y: number; a: number }
+  const loops = (offset: number): Loop[] =>
+    Array.from({ length: 8 }, (_, i) => {
+      const a = ((i + offset) * turn) / 8
+      return { x: Math.sin(a) * away, y: Math.cos(a) * away, a }
+    })
+  const front = loops(0),
+    behind = loops(0.5)
+  const within = (x: number, y: number) => front.some((c) => Math.hypot(x - c.x, y - c.y) < r)
+  // Distance to the nearest cord that shows.
+  const gap = (x: number, y: number) => {
+    const d = Math.abs(Math.hypot(x, y) - boss)
+    if (Math.hypot(x, y) < boss) return d
+    let least = d
+    for (const c of front) least = Math.min(least, Math.abs(Math.hypot(x - c.x, y - c.y) - r))
+    if (!within(x, y)) for (const c of behind) least = Math.min(least, Math.abs(Math.hypot(x - c.x, y - c.y) - r))
+    return least
+  }
+  const ground = (x: number, y: number) => {
+    const out = Math.hypot(x, y)
+    const high = out < boss ? 0.05 : 0.034 * (1 - out / R)
+    return high + (out < boss ? 0.032 : 0.029) * Math.sqrt(Math.min(1, Math.max(0, gap(x, y) - 0.4 * cord) / 0.055))
+  }
+  const rings = Math.round(17 * fine),
+    sides = 8 * Math.round(7 * fine)
+  // The rim follows the outermost cords.
+  const rim = (a: number) => {
+    let far = 0
+    for (const c of [...front, ...behind]) {
+      const along = Math.cos(a - c.a) * away,
+        off = Math.sin(a - c.a) * away
+      if (Math.abs(off) < r) far = Math.max(far, along + Math.sqrt(r * r - off * off))
+    }
+    return far
+  }
+  const plate = sheet(
+    sides,
+    rings,
+    (u, v) => {
+      const a = -u * turn,
+        k = Math.max(0.0001, 1 - v) * rim(a)
+      const x = Math.sin(a) * k,
+        y = Math.cos(a) * k
+      return [x, y, v === 0 ? -0.012 : ground(x, y)]
+    },
+    0x8e8871,
+  )
+  // Each loop leans, so that it passes over one neighbour and under the other.
+  const cords: T.BufferGeometry[] = []
+  const steps = Math.round(34 * fine)
+  const wind = (cx: number, cy: number, radius: number, start: number, lift: number, shown: (x: number, y: number) => boolean) => {
+    const at = (i: number) => start + (i * turn) / steps
+    const point = (a: number, k: number, h: number): V3 => {
+      const x = cx + Math.sin(a) * (radius + k),
+        y = cy + Math.cos(a) * (radius + k)
+      return [x, y, 0.034 * Math.max(0, 1 - Math.hypot(x, y) / R) + lift + h + 0.009 * Math.sin(a - start)]
+    }
+    let from = -1
+    for (let i = 0; i <= steps; i++) {
+      const a = at(i + 0.5)
+      const on = i < steps && shown(cx + Math.sin(a) * radius, cy + Math.cos(a) * radius)
+      if (on && from < 0) from = i
+      if (on || from < 0) continue
+      const [first, last] = [from, i]
+      const section: [number, number][] = [
+        [-cord, -0.012],
+        [-0.7 * cord, 0.009],
+        [0.7 * cord, 0.009],
+        [cord, -0.012],
+      ]
+      cords.push(
+        sheet(3, last - first, (u, v) => point(at(first + v * (last - first)), ...section[Math.round(u * 3)]), 0xfdfaf2, true),
+      )
+      from = -1
     }
   }
-  // Each scale leans on its neighbour, so all of them overlap the same way
-  // round, like the petals of a dahlia. A45499S.
-  for (let i = 0; i < 16; i++) scale(0.79, ((i + 0.5) * turn) / 16, 0.2, 0, 11, 0.022, 0.14)
-  for (let i = 0; i < 8; i++) {
-    scale(0.555, (i * turn) / 8, 0.255, 0.024, 14, 0.028, 0.14)
-    scale(0.305, ((i + 0.5) * turn) / 8, 0.185, 0.046, 12, 0.022, 0.16)
-  }
-  scale(0, 0, 0.2, 0.066, 16, 0.045)
-  // Leave out what lies under a higher scale.
-  const seen: number[] = []
-  let own = 0
-  for (let i = 0; i < index.length; i += 3) {
-    if (covers[own + 1]?.before === i) own++
-    const corners = index.slice(i, i + 3)
-    const hidden = covers.some(
-      (c) =>
-        c.z > covers[own].z &&
-        corners.every((k) => Math.hypot(at[k * 3] - c.x, at[k * 3 + 1] - c.y) < c.r),
-    )
-    if (!hidden) seen.push(...corners)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
-  g.setIndex(index)
-  g.computeVertexNormals()
-  g.setIndex(seen)
+  for (const c of front) wind(c.x, c.y, r, c.a, 0.012, (x, y) => Math.hypot(x, y) > boss)
+  for (const c of behind) wind(c.x, c.y, r, c.a, 0.002, (x, y) => !within(x, y))
+  wind(0, 0, boss, 0, 0.03, () => true)
   // The back closes on one plain disc.
-  return fuse(
-    toned(g, (i) => (lip[i] ? 0xfdfaf2 : 0x8d8263)),
-    painted(new T.CircleGeometry(0.33, 16).translate(0, 0, -0.004), 0x877c5e),
-  )
+  return fuse(plate, ...cords, painted(new T.CircleGeometry(0.33, 16).translate(0, 0, -0.012), 0x877c5e))
 }
 
 // One run of open lattice, front +z. The openings are square. Darker posts carry a ball.

@@ -8,6 +8,7 @@ import type { Late as LateShape } from './renderer/late.ts'
 import { Pictures } from './renderer/pictures.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
+import { siteOf } from './renderer/site.ts'
 
 // Statues rebuilt from photographs or scans by tools/sculpture. Each one is a
 // reduced shape, with the carving it lost held in an object-space normal map.
@@ -180,7 +181,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
       'varying vec3 castSite; varying float castLow; uniform float lowEdge;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\ncastSite=(modelMatrix*vec4(position,1.)).xyz;\ncastLow=step(position.y,lowEdge);',
+        `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);`,
       )
     shader.fragmentShader =
       `varying vec3 castSite; varying float castLow;
