@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:34Z
+seen: 2026-12-23T07:14Z
 expect: 5.5
 why: The curtain and ceiling were raised after this judging. Dark stone round the front is next.
 ---
