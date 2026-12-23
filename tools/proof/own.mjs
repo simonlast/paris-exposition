@@ -9,12 +9,16 @@ import { createServer } from 'vite'
 import { places } from './views.mjs'
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-const tag = createHash('md5')
-  .update(readFileSync('src/marquetry/cut.ts'))
-  .update(readFileSync('src/marquetry/shape.ts'))
-  .update(readFileSync('src/marquetry/file.ts'))
-  .digest('hex')
-  .slice(0, 8)
+// `--cuts=<mark>` takes shapes that an older cutter made, as only our own code counts here.
+const older = process.argv.find((a) => a.startsWith('--cuts='))?.slice(7)
+const tag =
+  older ??
+  createHash('md5')
+    .update(readFileSync('src/marquetry/cut.ts'))
+    .update(readFileSync('src/marquetry/shape.ts'))
+    .update(readFileSync('src/marquetry/file.ts'))
+    .digest('hex')
+    .slice(0, 8)
 mkdirSync('.test/cutcache', { recursive: true })
 const t0 = Date.now(),
   say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', ...a)
