@@ -44,7 +44,7 @@ import {
 import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
-import { greyDay, parisLight } from './parisLight'
+import { exposed, parisLight } from './parisLight'
 import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
 import shadersURL from './shaders.json?url'
@@ -155,6 +155,7 @@ export async function world(
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
   const hazySun = new T.Color(0xfffaf2)
+  const ahead = new T.Vector3()
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -167,6 +168,7 @@ export async function world(
   camera.layers.enable(closeGround)
   camera.layers.enable(closeCity)
 
+  const creamSky = new T.Color(0xfff1dc)
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)
   const sun = new T.DirectionalLight(0xffe0b5, 4.34)
@@ -208,7 +210,8 @@ export async function world(
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   probe?.begin('workshop wait')
-  await workshop.done
+  // Whoever has lost the line hears it now, not after the pavilions are built as well.
+  await Promise.all([workshop.done, iron.arrived()])
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   const statues = sculpture(scene, casts)
@@ -454,6 +457,7 @@ export async function world(
       }
       if (reverse && !lens) lighting.sun.z *= -1
       skyLight.intensity = lighting.sky
+      skyLight.color.set(0xd0e4ff).lerp(creamSky, (lighting.warm ?? 0) / 1.6)
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
       air.uniforms.smoke.value = lighting.smoke
@@ -461,7 +465,7 @@ export async function world(
       // Under haze a photograph's sky is printed to the tone of the plates, hardly
       // lighter than pale stone, whatever the exposure of the ground. On a clear day
       // its clouds are as white as the walls.
-      const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
+      const stops = lens ? T.MathUtils.clamp(exposed(lens.id, lens.ev), -1, 0.6) : 0
       const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
       // A sunny front may not stand before a leaden sky: judges marked that down
       // (A46206S, A47066). Where a strong sun comes through the haze the sky is brighter,
@@ -474,9 +478,10 @@ export async function world(
       // A closed sky is darker still: 83 against our 91 in lightness on the plates that
       // have one (critique/tones/35.json).
       const closed = 1 - 0.27 * T.MathUtils.smoothstep(lighting.haze, 0.76, 0.92) * (1 - fair)
-      sky.held.value = lens
-        ? T.MathUtils.lerp(0.96, 1.07 * (1 + 0.35 * fair) * 2 ** -stops, hazy) * closed
-        : 1
+      // Towards the sun the sky is bright enough (A45514).
+      camera.getWorldDirection(ahead)
+      const lift = 0.35 * fair * (1 - T.MathUtils.smoothstep(ahead.dot(lighting.sun), 0, 0.6))
+      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * (1 + lift) * 2 ** -stops, hazy) * closed : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -497,7 +502,7 @@ export async function world(
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
         turned * gain,
-        lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0.3, 0.9) : 0,
+        lighting.warm ?? (lens?.ev === undefined ? T.MathUtils.smoothstep(lighting.haze, 0.3, 0.9) : 0),
         1,
       )
       walkScale.set(air.indirectScale.value.x, gain * daylight.bounce, daylight.warm, 1)
@@ -658,7 +663,7 @@ export async function world(
       scene,
       camera,
       1,
-      lens && (lens.ev ?? greyDay(lens.id)),
+      lens && exposed(lens.id, lens.ev),
       !lens,
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,

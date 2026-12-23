@@ -1,6 +1,7 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import { depthPainter } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
+import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
@@ -278,6 +279,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     softer.set(shadow.camera, soft)
     written = made && made.sun.angleTo(towards) < 1e-4 ? tiles.map(() => false) : undefined
     come.length = 0
+    underWay = new Set()
     renew()
     // What comes from files soon is not drawn before: a whole fair takes long, however rough.
     whole = !bare && !written
@@ -299,7 +301,9 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   }
   // Which tiles have their depths from the files, or nothing where another sun shines.
   let written: boolean[] | undefined
-  let coming = 0
+  // Those asked for and not written yet. One that has come and waits for its turn is among
+  // them, or it would be fetched again in every frame.
+  let underWay = new Set<number>()
   const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
   const write = depthPainter()
   const square = ({ part, x, y }: Tile) => ({
@@ -313,6 +317,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     if (next) {
       write(renderer, map, square(tiles[next.i]), next.depths)
       asked[next.i] = true
+      underWay.delete(next.i)
     }
     const left = tiles
       .map((tile, i) => ({ i, away: tile.middle.distanceTo(eye) + 1e4 * tile.part }))
@@ -320,25 +325,17 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     if (!left.length) return false
     left.sort((a, b) => a.away - b.away)
     for (const { i } of left) {
-      if (coming >= 4) break
+      if (underWay.size >= 6) break
       if (underWay.has(i)) continue
       underWay.add(i)
-      coming++
-      made!
-        .tile(i)
-        .then(
-          (depths) => written === asked && void come.push({ i, depths }),
-          // Without its files the map gets its shapes after all.
-          () => (written = undefined),
-        )
-        .finally(() => {
-          underWay.delete(i)
-          coming--
-        })
+      made!.tile(i).then(
+        (depths) => written === asked && void come.push({ i, depths }),
+        // Without its files the map gets its shapes after all.
+        () => written === asked && (written = undefined),
+      )
     }
     return true
   }
-  const underWay = new Set<number>()
   // Whether all was drawn at once since the last news.
   let whole = false
   let now: { tile: Tile; far: number; goes: number; frames: number } | undefined
@@ -585,10 +582,16 @@ function throughGlass() {
   const rooms = grid.rooms.flatMap(({ name, at, turn, size }) => {
     if (!beams[name]) return []
     const a = (turn * Math.PI) / 180
-    const [c, s, w, d] = [Math.cos(a), Math.sin(a), size[0] / 2, size[2] / 2].map((v) => v.toFixed(5))
+    const [c, s] = [Math.cos(a), Math.sin(a)].map((v) => v.toFixed(5))
+    const w = size[0] / 2,
+      d = size[2] / 2
+    // The outer face of a wall may lie in the box, and has the whole sun.
+    const [west, east, north, south] = (skins[name] ?? [0, 0, 0, 0]).map((v) => v && v + 0.03)
+    const between = (at: string, half: number, low: number, high: number) =>
+      `${at}>${(low - half).toFixed(3)}&&${at}<${(half - high).toFixed(3)}`
     return `
     d=p-vec3(${at.map((v) => v.toFixed(3)).join()});
-    if(d.y>-.3&&d.y<${(size[1] - 0.1).toFixed(2)}&&abs(${c}*d.x-${s}*d.z)<${w}&&abs(${s}*d.x+${c}*d.z)<${d})return ${beams[name].toFixed(3)};`
+    if(d.y>-.3&&d.y<${(size[1] - 0.1).toFixed(2)}&&${between(`${c}*d.x-${s}*d.z`, w, west, east)}&&${between(`${s}*d.x+${c}*d.z`, d, north, south)})return ${beams[name].toFixed(3)};`
   })
   return `  float throughGlass(vec3 p){
     vec3 d;${rooms.join('')}

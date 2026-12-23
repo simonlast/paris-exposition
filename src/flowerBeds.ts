@@ -302,7 +302,8 @@ const tallYews = [
   [370.6, 3.55, 0.56],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
-  [428.8, 3.8, 0.55],
+  // The museum's own yew stands here. gardenPavilions.ts.
+  [429, 0, 0.55],
   [438.8, 4, 0.6],
 ]
 // The first is a cherry laurel, twice as wide at the foot as in the middle, so
@@ -701,7 +702,7 @@ export function shrubRow(long: number, deep: number, y: number, { rise = 0.8, fl
       height: rise * tall * (0.92 + 0.16 * r()),
       turn: 6.3 * r(),
       tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.25 * r() * Math.sign(z)).normalize(),
-      shade: 0.15,
+      shade: 0.3,
     }))
   grow('bay', [...row(-0.24 * deep, 1.04), ...row((flowers ? 0.02 : 0.24) * deep, 0.94)])
   if (!flowers) return
@@ -1439,4 +1440,170 @@ export function cageField(x: number, z: number, w: number, d: number, bronze: bo
       })
     }
   for (const [kind, list] of Object.entries(plants)) grow(kind as Species, list)
+}
+
+// A round bush clothed in palm-sized leaves to the ground. Plate L of the report's volume on gardens.
+export function shieldBush(x: number, z: number, y: number, wide: number, tall: number, seed: number) {
+  const r = dice(seed, x + z)
+  const plants: Seedling[] = []
+  // A ball that has grown a little out of shape and draws in towards its foot.
+  const n = Math.round(95 * (wide * wide + wide * tall))
+  for (let i = 0; i < n; i++) {
+    const h = -0.8 + (1.8 * (i + r())) / n,
+      a = i * 2.39996 + 0.5 * r()
+    const ring = Math.sqrt(Math.max(0, 1 - h * h))
+    const [c, s] = [Math.cos(a), Math.sin(a)]
+    const lump = 1 + 0.1 * drift(2.5 * (x + c) + 2 * h, 2.5 * (z + s) + seed)
+    const out = new T.Vector3(c * ring, 0.95 * h + 0.18, s * ring).normalize()
+    const long = 0.19 * (0.85 + 0.3 * r())
+    const skin = 0.5 * lump
+    plants.push({
+      x: x + c * ring * wide * skin - out.x * 0.75 * long,
+      y: Math.max(y, y + tall * (0.445 + 0.555 * h) - out.y * 0.75 * long),
+      z: z + s * ring * wide * skin - out.z * 0.75 * long,
+      size: 1 + 0.3 * r(),
+      height: long / 0.2,
+      turn: 6.3 * r(),
+      tilt: out.add(new T.Vector3(0.45 * (r() - 0.5), 0.2 * r(), 0.45 * (r() - 0.5))).normalize(),
+      shade: 0.25 * Math.max(0, -h) + 0.1 * r(),
+    })
+  }
+  grow('shieldShoot', plants)
+}
+
+// A dark bed that swells to the middle, with a loose edging of silver-edged pelargoniums, as they
+// were planted by the thousand. The dark leaves carry a few small flowers. Plate L.
+export function darkBed(outline: readonly Corner[], y: number, high = 0.34, seed = 1) {
+  const xs = outline.map((p) => p[0]),
+    zs = outline.map((p) => p[1])
+  const r = dice(seed, xs[0] + zs[0])
+  const lots: Partial<Record<Species, Seedling[]>> = {}
+  const step = 0.135
+  for (let a = Math.min(...xs) - 0.05; a < Math.max(...xs) + 0.05; a += step)
+    for (let b = Math.min(...zs) - 0.05; b < Math.max(...zs) + 0.05; b += step) {
+      const x = a + step * r(),
+        z = b + step * r()
+      const deep = inside(outline, x, z)
+      if (deep < 0.02) continue
+      const wave = 1 + 0.16 * drift(3 * x, 3 * z)
+      const edge = deep < 0.2 + 0.03 * drift(5 * x, 5 * z)
+      const rise = high * (0.72 + 0.28 * Math.min(1, (deep - 0.18) / 0.25)) * wave
+      const pick = r()
+      const kind: Species = edge ? (pick < 0.55 ? 'edgedLeaf' : 'silver') : pick < 0.06 ? 'pelargonium' : pick < 0.55 ? 'foliage' : 'plumleaf'
+      ;(lots[kind] ??= []).push({
+        x,
+        y,
+        z,
+        size: edge ? 0.8 + 0.25 * r() : 0.92 + 0.28 * r(),
+        height: edge ? (kind === 'silver' ? 1.1 : 0.32) * (0.85 + 0.4 * r()) : (rise / 0.38) * (0.85 + 0.35 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.35 * (r() - 0.5), 1, 0.35 * (r() - 0.5)).normalize(),
+        shade: edge ? 0 : 0.5 + 0.2 * r(),
+        ...(kind === 'pelargonium' ? { colour: [0xf0dcd8, 0xe8c9c6][Math.floor(2 * r())] } : {}),
+      })
+    }
+  for (const [kind, plants] of Object.entries(lots)) grow(kind as Species, plants)
+}
+
+// Clumps of white gladioli in a strip along x. `front` is the side that looks into the garden, 1 for
+// +z. Between them stand their neighbours' leaves and some low green. Plate L.
+export function gladiolusRow([x0, x1]: readonly [number, number], z: number, deep: number, front: 1 | -1, seed: number, y = 0.02) {
+  const r = dice(seed, x0 + z)
+  const spikes: Seedling[] = [],
+    green: Seedling[] = []
+  const long = x1 - x0
+  for (let u = 0.12; u < long - 0.08; ) {
+    const n = 2 + Math.floor(7 * r() ** 1.4),
+      wide = 0.08 + 0.055 * n
+    for (let i = 0; i < n; i++)
+      spikes.push({
+        x: x0 + Math.min(long - 0.05, u + wide * r()),
+        y,
+        z: z + deep * 0.62 * (r() - 0.5),
+        size: 0.92 + 0.2 * r(),
+        height: 0.7 + 0.45 * r(),
+        turn: (front > 0 ? 0 : Math.PI) + 1.5 * (r() - 0.5),
+        tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.1 * front + 0.14 * (r() - 0.5)).normalize(),
+        colour: [0xffffff, 0xfbf6ea, 0xf6e9e2][Math.floor(3 * r() ** 1.5)],
+        shade: 0.12 * r(),
+      })
+    u += wide + 0.02 + 0.42 * r() ** 2.2
+  }
+  for (let i = 0; i < Math.round(long * 17); i++)
+    green.push({
+      x: x0 + 0.05 + (long - 0.1) * r(),
+      y,
+      // Most at the front, some at the back.
+      z: z + deep * front * ((i % 3 ? 0.36 : -0.4) + 0.2 * (r() - 0.5)),
+      size: 0.75 + 0.3 * r(),
+      height: 0.6 + 0.4 * r(),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.4 * (r() - 0.5), 1, 0.3 * front * r()).normalize(),
+      shade: 0.2 * r(),
+    })
+  grow('gladiolus', spikes)
+  grow('foliage', green)
+}
+
+// An outline drawn in on all sides. It has to bulge outwards.
+export function inset(line: readonly Corner[], by: number): Corner[] {
+  const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * line[(i + 1) % line.length][1] - line[(i + 1) % line.length][0] * z, 0))
+  const sides = line.map(([a, b], i) => {
+    const [c, d] = line[(i + 1) % line.length]
+    const l = Math.hypot(c - a, d - b)
+    const n = [(-(d - b) / l) * turned, ((c - a) / l) * turned]
+    return { n, d: n[0] * a + n[1] * b + by }
+  })
+  return sides.map((s, i) => {
+    const p = sides[(i + sides.length - 1) % sides.length]
+    const det = p.n[0] * s.n[1] - p.n[1] * s.n[0]
+    return [(p.d * s.n[1] - s.d * p.n[1]) / det, (p.n[0] * s.d - s.n[0] * p.d) / det]
+  })
+}
+
+// Roses planted out for a season: low bushes in wide, uneven rows over dug soil, inside `outline`
+// and outside `middle`, and young standards where `tall` says. The bed behind the Porte d'honneur.
+export function roseField(outline: readonly Corner[], middle: readonly Corner[], tall: readonly Corner[], y: number, seed: number) {
+  const r = dice(seed, outline[0][0])
+  const [xs, zs] = [outline.map((p) => p[0]), outline.map((p) => p[1])]
+  const step = 0.4
+  // Raked nearly flat, so that the lawn in the middle stands over it.
+  earth(outline, y, 0, 0, (x, z) => 0.4 * dug(outline, x, z))
+  const colours = [0xf3dfd8, 0xe7b7b4, 0xf6efe2, 0xdf9fa2]
+  const low: Seedling[] = [],
+    crumbs: Seedling[] = []
+  for (let a = Math.min(...xs); a < Math.max(...xs); a += step)
+    for (let b = Math.min(...zs); b < Math.max(...zs); b += step) {
+      const x = a + step * (0.5 + 0.55 * (r() - 0.5)),
+        z = b + step * (0.5 + 0.55 * (r() - 0.5))
+      const [size, height, turn, tone, missing] = [r(), r(), r(), r(), r()]
+      if (inside(outline, x, z) < 0.07 || inside(middle, x, z) > -0.14) continue
+      for (let i = 0; i < 3; i++) crumbs.push({ x: x + 0.4 * (r() - 0.5), y: y + 0.02, z: z + 0.4 * (r() - 0.5), size: 0.7 + 0.6 * r(), turn: 6.3 * r() })
+      if (missing < 0.05) continue
+      // Where the soil is better a whole patch grows taller.
+      const rich = 0.8 + 0.45 * drift(0.7 * x + seed, 0.7 * z)
+      low.push({
+        x, y, z,
+        size: 0.95 + 0.35 * size,
+        height: rich * (0.68 + 0.42 * height),
+        turn: 6.3 * turn,
+        // Each colour was planted in its own patch.
+        colour: colours[Math.floor(3.99 * Math.min(1, Math.max(0, 0.5 + 0.6 * drift(0.5 * x, 0.5 * z + 7) + 0.3 * (tone - 0.5))))],
+      })
+    }
+  grow('lowRose', low)
+  grow('crumbs', crumbs)
+  grow(
+    'youngStandard',
+    tall.map(([x, z]) => ({
+      x: x + 0.12 * (r() - 0.5),
+      y: y + 0.01,
+      z: z + 0.16 * (r() - 0.5),
+      size: 0.95 + 0.25 * r(),
+      height: 0.9 + 0.22 * r(),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.1 * (r() - 0.5), 1, 0.1 * (r() - 0.5)).normalize(),
+      colour: colours[Math.floor(4 * r())],
+    })),
+  )
 }

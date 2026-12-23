@@ -69,6 +69,7 @@ import { britishHeight, britishHit } from './britishPlan.ts'
 import { hitsPomoneGarden, pomoneSite } from './pomoneSeats.ts'
 import { relocate, southHit } from './south/sites.ts'
 import { laliqueFloor } from './south/gardenPavilionSites.ts'
+import { terraceLevel } from './south/jardinSites.ts'
 import { hotelFloor } from './south/hotelSites.ts'
 import { court as sunkenCourt, courtFloor } from './south/gardenSites.ts'
 import { clichyFloor } from './ground/clichyFloor.ts'
@@ -219,14 +220,19 @@ export const forecourt = {
     { x: -8.7, z: -227.5, r: 0.4 },
     { x: 10.2, z: -222.5, r: 0.4 },
   ],
-  cedar: { x: 14.3, z: -196.1, r: 0.7 },
+  // Two on the lawn, the old one in front of a younger. Their feet are where 696
+  // and CCA 361426, a print from the pavement by the Petit Palais, cross.
+  cedars: [
+    { x: 15.1, z: -202, r: 0.7 },
+    { x: 14.9, z: -192, r: 0.4 },
+  ],
   // Iron piers of the carriageway. Each outer pair carries a shut gate (A46338S).
   piers: [-6.5, -3.14, 2.7, 5.85].map((x) => ({ x, z: gateFront, r: 0.45 })),
 }
 const forecourtStems = [
   ...forecourt.masts,
   ...forecourt.lamps,
-  forecourt.cedar,
+  ...forecourt.cedars,
   ...forecourt.piers,
   // The board with its parasol, the postcards and the other lamp.
   { x: -15.75, z: -195, r: 0.7 },
@@ -274,7 +280,8 @@ export const banks = (x: number) => -x * 0.1
 // The western setback opens the view below plot 55. The last retaining
 // return on the eastern side meets plot 54.
 // West of -140 it runs on under the deck of the carousel (river/carrousel.ts).
-export const westApron = { start: -180, end: -65, back: 21.4 }
+// Its west end is the corner where the railing of the street begins in D-117_0035.
+export const westApron = { start: -176.9, end: -65, back: 21.4 }
 // Stairs from the street to the lower quays, mirrored about the bridge.
 export const quaySteps = { head: 33.9, landing: [39.3, 41.4], tail: 46.8, near: 17.05, far: 21.4 }
 export const eastApron = {
@@ -310,14 +317,28 @@ export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // lower: A-145_0002 shows both from the end of the Austrian terrace, with the
 // two tracks, their trees and the shade of the step.
 // Its outer corner is round, `round` metres in radius.
+// From `climb` on the line rises to the street and moves inland, and the wall with it, as far
+// as `turn`. It meets the street at `end`. Measured in A-144_0005 and D-117_0002 together.
 export const farBank = {
   start: 108.3,
   quay: 143,
   round: 4,
   back: 13.2,
   street: 22.3,
-  end: 406,
+  climb: 255,
+  turn: 300,
+  inner: 24.3,
+  end: 376,
   ledge: -5.7,
+}
+// The street's edge above the river here, inland from the line of the bank. Past the head of the
+// ramp the wall of the street runs out towards the Pont de la Concorde.
+export const farWall = { from: [384.5, 15.8], to: [454.58, -23.01] } as const
+export function farStreet(a: number) {
+  const { street, climb, turn, inner, end } = farBank
+  if (a < end) return street + (inner - street) * Math.max(0, Math.min(1, (a - climb) / (turn - climb)))
+  const { from, to } = farWall
+  return from[1] + ((to[1] - from[1]) * (Math.max(a, from[0]) - from[0])) / (to[0] - from[0])
 }
 // How far the edge of the low platform lies toward the river from z + .1x = -56. One straight line
 // from the lamp of the landing (1.3 m, with it) to the round end, on plan VI and in D-117_0024.
@@ -723,6 +744,7 @@ export function groundHeight(x: number, z: number) {
     const level = tousLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (x > -30 && x < -22 && z > 442 && z < 447) return terraceLevel(x, z)
   const low = towerLevel(x, z) || boatHeight(x, z) || bankHeight(x, z)
   if (low) return low
   const portico = coursHeight(x, z) || gardenHeight(x, z)
@@ -1078,11 +1100,7 @@ export function clearGround(x: number, z: number) {
     const depth = northX > northApron.head - 0.8 ? northApron.back : northReturn(northX + 0.55)
     if (river < 56 + depth * Math.sqrt(1.01) + 0.82) return false
   }
-  if (
-    z < 0 &&
-    northX > farBank.start - 0.8 &&
-    river < 56 + (northX < farBank.end ? farBank.street : farBank.back) * Math.sqrt(1.01) + 0.8
-  )
+  if (z < 0 && northX > farBank.start - 0.8 && river < 56 + farStreet(northX) * Math.sqrt(1.01) + 0.8)
     return false
   if (z > 0 && apronX > eastApron.start - 0.75 && apronX < eastApron.end + 0.75) {
     const edge =

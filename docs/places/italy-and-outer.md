@@ -20,7 +20,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - Read the gate from Edgar Brandt's prints first, `cca-porte` and `cca-porte-2` in `research/sources/articles.json` (link only, copies to measure in the project files, `outline/gate-prints`). They are far sharper than the colour plates. They gave the ribs and foam of the crowns, the flat bands of the shafts, the stacks of cups beside the doorways, the fields under the hoods, the dark panels of the last gateway and the carved craftsmen.
 - The gate is a matt, neutral pale grey: on A46137S and A47920 it has the colour of the sky, beside a brown palace. No source names its paint, and the plates show no metal shine. Do not warm it. Floors of slots and grooves are drawn apart, darker (`floors` in `src/honour/shape.ts`), because the traced light is too coarse for them. What still gives the entrance away: `finds/entrance-realism.md` in the project files.
 - The carvings are by Navarre: craftsmen, then men hauling and women with bundles, then seven figures. How they were read from the plates is in `tools/honour/panels.sh`.
-- Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.
+- Open: the subject over the third gateways, and the statue groups behind.
 - The ground behind the gate is in the next section. The lamp and seated group seen from `pc-esplanade-gate` are the tall lamp at the end of the taxi bay and Convers' or Ferrary's group beside the steps.
 
 ## L'Intransigeant's tower (66i, plan VII G. 66)
@@ -64,6 +64,7 @@ Code in `src/illustration/`, tracing of its frieze in `tools/illustration/`. By 
 Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in `src/plaza.ts`, kerbs in `src/ground/layout.ts`. [Sources, methods and what is inferred](../../research/petit-palais.md). The Grand Palais side, west of the west kerb, is in `src/palaisGarden.ts` and belongs to the thread for the views out of the fair.
 
 - Positions come from the air photograph of 24 May 1925 laid flat on the ground. It beats today's plans and trees.
+- The bed behind the last eastern gateway holds roses, not a band of white flowers: a mown rim, low bushes, a lawn in the middle and young standards (pc-esplanade-gate, `rosePlot`). [How it was read](../../log/2026-12-23-rose-bed-behind-the-gate.md).
 - The front stands on Girault's plan at x 55.9, z -268. Heights are a compromise between the laser and his photographs. Do not move it by one of them alone.
 - The sides, the round corners and the back are in `src/petit/sides.ts`, from the same album. `src/backdrop/petitPalais.ts` keeps the roofs and the chimney stacks.
 - The garden court is `src/petit/court.ts`, read off Girault's plan (page 17) and pages 48 to 63 of his album ([measures](../../research/petit-palais.md#garden-court)). It is seen from the air only. Left out: the winged figures on the porch, the boys over the arches, the busts on the piers and the mosaics and painted vaults of the ring.
@@ -130,7 +131,7 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 
 - The two fronts are parallel and 10.05 m apart. Four plates and the plan agree, so do not move one alone.
 - Both can be entered: through the gateway into the court, its stairs and the ground floor; under the hall by the passage, and up either front stair to the gallery. Floors and walls are in `src/outer/plan.ts`.
-- The bakes of the sky end at x -72. Rooms and passage out here are painted darker instead. If the bakes ever reach them, take the plain colours back.
+- The rooms, the porch and the passage have traced light of their own since December 2026. They were painted darker by hand before that, and for a while they were dark twice. Keep their paint plain.
 - The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
 - Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
 - The front of the house is planted by `alsaceGarden`: Virginia creeper (`woodbineWall`), clipped blocks (`clippedBlock`), loose shrubs, geraniums, two edgings and a rim of long grass (`shaggyRim`), from four plates. [Log](../../log/2026-12-22-alsace-planting.md).

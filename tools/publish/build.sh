@@ -4,7 +4,7 @@
 #   VITE_BUILD=<key> bash tools/publish/build.sh
 set -euo pipefail
 # Where the shapes live (tools/publish/shapes.sh sends them there). Empty: a site without them.
-home=
+home=${HOME_OF_SHAPES:-}
 if [ "${1:-}" = --home ]; then echo "$home"; exit 0; fi
 if [ -n "$home" ]; then
   export MARQUETRY=1 SHAPES=$home

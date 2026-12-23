@@ -8,7 +8,7 @@ import { toVulkan, type Reflection, type Taken } from './glsl.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
 /** Gives the WGSL of a stage, at once if it is known already. */
-export type Compile = (text: string, stage: 'vertex' | 'fragment') => string | Promise<string>
+export type Compile = (text: string, stage: 'vertex' | 'fragment') => string
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any
 
@@ -144,8 +144,6 @@ type Program = {
   ways: Way
   bounds: number
   numbers?: GPUBindGroupLayout
-  /** How many stages are still being translated. Until then nothing is drawn with it. */
-  waits: number
   loose?: GPUBindGroup
   failed?: string
 }
@@ -905,24 +903,18 @@ export async function glOver(
     p.holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
     p.sources = [vertex, fragment]
     // glslang tells only what is really used, as WebGL does.
-    const made = stages.map((text, i) => compile(text, i ? 'fragment' : 'vertex'))
-    const arrive = (wgsl: string[]) => {
-      const seen = wgsl.map(reached)
-      for (const x of reflection.pictures) {
-        x.stages = 0
-        wgsl.forEach((text, i) => {
-          const v = text.match(
-            RegExp(`@group\\(1\\)\\s*@binding\\(${x.binding}\\)\\s*var\\s+(\\w+)`),
-          )?.[1]
-          if (v && seen[i].has(v)) x.stages |= 1 << i
-        })
-      }
-      reflection.pictures = reflection.pictures.filter((x) => x.stages)
-      p.stages.set('fragment', shaderOf(wgsl[1]))
-      p.stages.set('', shaderOf(wgsl[0]))
+    const wgsl = stages.map((text, i) => compile(text, i ? 'fragment' : 'vertex'))
+    const seen = wgsl.map(reached)
+    for (const x of reflection.pictures) {
+      x.stages = 0
+      wgsl.forEach((text, i) => {
+        const v = text.match(RegExp(`@group\\(1\\)\\s*@binding\\(${x.binding}\\)\\s*var\\s+(\\w+)`))?.[1]
+        if (v && seen[i].has(v)) x.stages |= 1 << i
+      })
     }
-    if (made.every((text) => typeof text === 'string')) arrive(made)
-    else arriving(p, Promise.all(made), arrive)
+    reflection.pictures = reflection.pictures.filter((x) => x.stages)
+    p.stages.set('fragment', shaderOf(wgsl[1]))
+    p.stages.set('', shaderOf(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
       const f = new Float32Array(size / 4)
       return { f, i: new Int32Array(f.buffer), b: new Uint8Array(f.buffer), dirty: true }
@@ -969,16 +961,6 @@ export async function glOver(
       ],
     })
   }
-  function arriving<X>(p: Program, made: Promise<X>, arrive: (made: X) => void) {
-    p.waits++
-    made.then(arrive).then(
-      () => void p.waits--,
-      (e) => {
-        p.failed = String((e as Error).message)
-        once('Program: ' + p.failed.slice(0, 600))
-      },
-    )
-  }
   const shaderOf = (code: string) => {
     const module = device.createShaderModule({ code: 'diagnostic(off,derivative_uniformity);\n' + code })
     module.getCompilationInfo().then(
@@ -991,15 +973,13 @@ export async function glOver(
     )
     return module
   }
-  // A stage that is only needed for some draws. Nothing until it is translated.
+  // A stage that is only needed for some draws.
   function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl) {
     const found = p.stages.get(key)
     if (found) return found
-    const keep = (wgsl: string) => void p.stages.set(key, shaderOf(turn(wgsl)))
-    const made = compile(text(), key === 'cover' ? 'fragment' : 'vertex')
-    if (typeof made === 'string') keep(made)
-    else arriving(p, made, keep)
-    return p.stages.get(key)
+    const made = shaderOf(turn(compile(text(), key === 'cover' ? 'fragment' : 'vertex')))
+    p.stages.set(key, made)
+    return made
   }
   const coverStage = (p: Program) =>
     extra(
@@ -1467,7 +1447,7 @@ export async function glOver(
   function ready(mode: number) {
     const p = s.program!
     const f = s.draw
-    if (p.failed || !p.about || p.waits) return
+    if (p.failed || !p.about) return
     // Whoever only asks what a picture needs draws it into nothing, and that is no work.
     if (on.has(C.SCISSOR_TEST) && !(s.scissor[2] && s.scissor[3])) return
     // Pictures first, as what they are decides the layout.
@@ -2756,7 +2736,6 @@ export async function glOver(
         bounds: 0,
         at: new Uint32Array(),
         need: 0,
-        waits: 0,
       }
       programs.add(p)
       return p
@@ -2783,9 +2762,7 @@ export async function glOver(
           ? (p.about?.attributes.length ?? 0)
           : k === C.LINK_STATUS
             ? !p.failed
-            : k === 0x91b1
-              ? !p.waits
-              : true,
+            : true,
     getActiveUniform: (p: Program, i: number) => p.active[i],
     getActiveAttrib(p: Program, i: number) {
       const a = p.about!.attributes[i]

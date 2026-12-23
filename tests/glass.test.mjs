@@ -260,6 +260,36 @@ test('Windows too far away to mirror anything are drawn together, and each windo
   assert.equal(frame(-1500, 60, { still: true }).renders, 40, 'a still picture mirrors in all')
 })
 
+test('Windows long out of sight give their pictures back, and draw again when seen', () => {
+  // A long row of fronts, each on a line of its own, looked at one after another.
+  const count = 40
+  const { scene, sheets } = street(
+    ...Array.from({ length: count }, (_, i) => [40 * i, 2, -3 - 2 * i, 6, 4, 0]),
+  )
+  const mirrors = windowMirrors(scene, sheets)
+  const renderer = recorder()
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  const visit = (i) => {
+    eye.position.set(40 * i, 1.6, 2 - 2 * i)
+    const frustum = look(eye, [40 * i, 2, -3 - 2 * i])
+    const update = { renderer, scene, eye, frustum, light: 'noon', still: true }
+    mirrors.plan(update)
+    mirrors(update)
+  }
+  const front = (i) => sheets.find((s) => Math.abs(s.offset - (-3 - 2 * i)) < 1e-6)
+  for (let i = 0; i < count; i++) {
+    visit(i)
+    assert.ok(front(i).target, 'front ' + i + ' has its picture')
+    const kept = sheets.filter((s) => s.target && s !== front(i))
+    const pixels = kept.reduce((sum, s) => sum + s.target.width * s.target.height, 0)
+    assert.ok(pixels <= 4e6, pixels + ' pixels kept after front ' + i)
+  }
+  assert.ok(!front(0).target && front(count - 2).target, 'the oldest goes first')
+  const before = renderer.drawn.length
+  visit(0)
+  assert.ok(front(0).target && renderer.drawn.length > before)
+})
+
 test('A window asks for what stands behind the visitor, and not for the rest', () => {
   const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI])
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)

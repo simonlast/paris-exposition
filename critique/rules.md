@@ -18,6 +18,7 @@ Nothing in the scene may be invented where it could have been left out. See [don
 
 - A painting, relief, sign, statue, ornament or piece of furniture that the photograph shows is bare there is a fault in layout or art, however pretty.
 - A closed door, a dark room or an empty wall is not a fault when no photograph shows what belongs there.
+- The bronzes on the Belgian tower are plain masses without faces or folds, because the best photograph shows them 25 dots wide. Judge their outline, place and height only.
 - An unseen side that plainly repeats the seen one is not a fault. A new feature on it is.
 
 ## What does not count
@@ -98,6 +99,7 @@ Grade beauty on the render alone, before looking for differences, as if it were 
 
 - Stone or plaster that is flat, even or over-smooth: one tone from edge to edge, ruler-sharp or evenly rounded arrises, no grain, joints, tool marks, chips, stains or change of tone from block to block.
 - Figures like wax, soap or clay: no eyes, fingers or cut folds, bodies that melt together, black hollows in place of real undercutting.
+- A thing that ends where the photograph ends: a figure or a frieze cut off at the frame, a front with nothing behind it, a hole, a bare side. It shows in the sheet from every side, and it fails the photograph whatever its own view scores.
 - A relief that is not real shape: a flat cut-out with one height, a bump or a shaded picture on a flat wall. Look at it from the side: it must rise, turn and throw its own shadow.
 - Anything wet that is not a fountain, a basin or the river: a sheen on the ground, a mirror in the paving, dark damp patches.
 - Carved ornament that is a row of equal blocks, a soft swelling or a printed pattern, with no cut edge that catches the light.

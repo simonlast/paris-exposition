@@ -6,8 +6,8 @@ import { gateEntrance, gateGrowth, gateMast, gateRing } from './plan.ts'
 // from the Place de la Concorde. x runs right across that view, +z comes
 // towards it and the ring is centred on the origin. Ten square piers turn
 // with the ring. The rear inner pair rests on a loose fit of a few pixels.
-const wall = 0xece6d8,
-  bright = 0xf3eee2,
+const wall = 0xebe8df,
+  bright = 0xf2f0e9,
   shade = 0xcac3b4
 const top = 14.2
 
@@ -176,8 +176,32 @@ function kiosk(f: Form, x: number, z: number, bearing: number, side: number) {
       [1.86, 1.98, 0.26, 0xb3b4a4],
       [1.98, 2.13, 0.4, 0xb9baa9],
     ]) {
-      f.use('plaster', colour, f.vary(0.02))
-      f.box(0, y0, 0, w - inset, y1 - y0, w - inset, 0.008)
+      if (y0 > 1.3) {
+        f.use('plaster', colour, f.vary(0.02))
+        f.box(0, y0, 0, w - inset, y1 - y0, w - inset, 0.008)
+        continue
+      }
+      // The two lower bands are upright boards on a dark core. The plate shows the bands and
+      // their colours; that the boards have joints is inferred.
+      f.use('plaster', 0x3a3c33)
+      f.box(0, y0, 0, w - 0.03, y1 - y0, w - 0.03)
+      const [n, wide] = [6, (w - inset) / 6]
+      for (let k = 0; k < 4; k++)
+        f.at(0, 0, 0, k * 90, () => {
+          for (let i = 0; i < n; i++) {
+            f.use('plaster', colour, f.vary(0.035))
+            const long = i ? wide - 0.004 : wide - 0.024
+            f.box(
+              (i - (n - 1) / 2) * wide + (i ? 0 : 0.01),
+              y0,
+              w / 2 - 0.01 - inset / 2,
+              long,
+              y1 - y0 - 0.004,
+              0.02,
+              0.003,
+            )
+          }
+        })
     }
     f.use('plaster', 0xe8e6dc)
     {

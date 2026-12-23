@@ -65,7 +65,9 @@ def main(folder):
     # The upper edge lies in shade. The part below is turned over to fill it.
     top = 184
     p[:top] = p[top : 2 * top][::-1]
-    save(level(p, 260, 200)[6:-6, 6:-14], 'ville-marble-portal')
+    # Beside the white wall of the same plate the stone gives back 0.97, 0.93 and 0.82 of its light.
+    p = level(p, 260, 200) * np.array([0.845, 0.909, 0.924], np.float32)
+    save(p[6:-6, 6:-14], 'ville-marble-portal')
 
 
 main(sys.argv[1])

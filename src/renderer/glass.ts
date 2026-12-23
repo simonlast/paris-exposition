@@ -24,6 +24,8 @@ type Sheet = {
   // The picture held, and the part of the mirror it covers.
   target?: T.WebGLRenderTarget
   held: T.Matrix4
+  /** The last frame that looked into it. */
+  looked: number
   light: string
   /** Something new stands in what it mirrors. */
   stale: boolean
@@ -47,6 +49,9 @@ const dim = 0.12
 // Twice the most that a pane leans, in radians. See `tilt` in the shader.
 const astray = 0.0135
 const samples = { ...viewTarget, resolveDepthBuffer: false }
+// Pixels of the pictures that windows out of sight may keep, for when the eye turns back.
+// A pixel takes about 36 bytes on the card.
+const remembered = 4e6
 
 const vertexShader = `attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 void main(){
@@ -207,6 +212,7 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
           mesh: new T.Group(),
           material,
           held: new T.Matrix4(),
+          looked: 0,
           light: '',
           stale: false,
           eye: new T.Matrix4(),
@@ -459,6 +465,22 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
     while (spare.length > 6) spare.shift()!.dispose()
     return s.target
   }
+  let frame = 0
+  // Windows long out of sight give their pictures back, the longest first. Otherwise
+  // each shop front that was ever looked at would stay on the card.
+  function forget() {
+    let pixels = 0
+    for (const s of sheets
+      .filter((s) => s.target && s.looked < frame)
+      .sort((a, b) => b.looked - a.looked)) {
+      pixels += s.target!.width * s.target!.height
+      if (pixels <= remembered) continue
+      s.target!.dispose()
+      s.target = undefined
+      s.material.uniforms.reflection.value = null
+      s.light = ''
+    }
+  }
   // Where the panes of a sheet lie in its mirror's picture, no farther out than `low` and `high`.
   // A hidden pane counts for nothing. Leaves `mirror` behind the sheet.
   function find(s: Sheet, eye: T.PerspectiveCamera, panes: Pane[], fold: (p: T.Vector3) => T.Vector3) {
@@ -509,6 +531,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
   // of what shows in them, for whatever puts out the trees behind the visitor's back.
   function plan({ renderer, eye, frustum, light, still, anew, opening, hidden }: WindowUpdate) {
+    frame++
     const rests = last.equals(eye.matrixWorld)
     last.copy(eye.matrixWorld)
     let dull = false
@@ -540,6 +563,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       if (!parts.length) continue
       const across = span(panes, from) * lens[5] * height * 0.5
       s.material.visible = true
+      s.looked = frame
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
       const shown = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
@@ -638,7 +662,10 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       s.lens = eye.projectionMatrix.elements[5] * height
       s.shows = new Set(panes)
     }
-    if (due.length) renderer.setRenderTarget(null)
+    if (due.length) {
+      renderer.setRenderTarget(null)
+      forget()
+    }
     due = []
     return left
   }

@@ -81,3 +81,20 @@ export function facing({ at: [x, z], to }: (typeof towns)[number]) {
 // Height of the slab under each town, and how far the square stands above our zero.
 export const townFoot = 5.95
 export const level = 0.11
+
+// The two tracks of the quai, read from D-117_0002: up the ramp from the ledge by the
+// river (river/tramway.ts), round the lamp and between the tram stops.
+export const tramTrack: Point[] = [
+  [372.1, -113.9],
+  [378, -116],
+  [385, -120.5],
+  [397, -126.6],
+  [408, -127.4],
+  [421, -123.8],
+  [470, -106.8],
+  [503, -94.5],
+  [551, -76.5],
+  [566, -69.5],
+  [600, -49],
+  [660, -24],
+]
