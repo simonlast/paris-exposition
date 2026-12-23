@@ -32,3 +32,5 @@ message named a file.
 - **Worked:** a picture waits as its file and is unpacked when its turn is near: two at a time
   when visitors look, eight behind the poster (`few` in `src/arrive.ts`).
 - **Worked:** unpacking is tried again as fetching is, for pictures and for ready-made shapes.
+- **Worked:** the workers of Marquetry fetch at most twelve files of shapes and four squares of
+  the sun's map at a time, ask again for one that failed, and name it (`src/marquetry/files.ts`).
