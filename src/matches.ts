@@ -202,6 +202,8 @@ export const comparisonViews: Match[] = [
     ),
   ...survey,
 ]
+// The small copy, up to 480 px and 40 KB. tools/sources.mjs makes one of every photograph.
+export const thumbPath = (m: Match) => './photos/thumbs/' + m.id + '.webp'
 export const photoPath = (m: Match, full = false) =>
   './photos/' + (m.plate ? 'plates/' : full && !m.preview ? 'full/' : '') + m.id + '.jpg'
 export const findMatch = (id: string | null) => comparisonViews.find((m) => m.id === id)
