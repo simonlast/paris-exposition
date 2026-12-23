@@ -328,7 +328,7 @@ export function contactPass() {
     }
     }
     #pragma unroll_loop_end
-    float near=1.-min(.66,sum*.274)*(1.-smoothstep(18.,34.,-p.z));
+    float near=1.-min(.72,sum*.5)*(1.-smoothstep(18.,34.,-p.z));
     return near*(1.-min(.6,room*.2625)*(1.-smoothstep(90.,160.,-p.z)));
    }
    void main(){
