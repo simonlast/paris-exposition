@@ -220,8 +220,10 @@ ${behind}
       if(s.state==2u){return;}
       // Rougher than was asked for, so it may cover what is in plain sight.
       if(look.solid>0u){return;}
-      atomicAdd(&tally[4],1u);
-      if(s.state==0u&&atomicMax(&marks[2u*p.own-1u],look.frame)<look.frame){
+      // Light takes what is there, and only asks for what its picture could show.
+      let asks=look.flat<=0.||by>5.;
+      if(asks){atomicAdd(&tally[4],1u);}
+      if(asks&&s.state==0u&&atomicMax(&marks[2u*p.own-1u],look.frame)<look.frame){
         let n=atomicAdd(&tally[2],1u);
         if(n<${asks}u){
           atomicStore(&tally[${header + most}u+2u*n],p.own-1u);
@@ -484,6 +486,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const one = known.get(shape)
       return !!one && used[one.step + s] + lately > frame
     },
+    heard: () => heard,
   }
 
   // A ball round some balls, given as x, y, z, radius in a list.
@@ -899,6 +902,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   }
   let asked = 0
   // Learn from the card which steps it used of late.
+  let heard = 0
   function remember(encoder: GPUCommandEncoder) {
     asked = frame
     const many = steps.count
@@ -911,6 +915,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           const got = new Uint32Array(back.getMappedRange())
           for (let s = 0; s < many; s++) used[s] = Math.max(used[s], got[2 * s])
           back.destroy()
+          heard++
           let bytes = 0
           for (const { shape, step } of byStep)
             for (let s = 0; s < shape.here.length; s++)
