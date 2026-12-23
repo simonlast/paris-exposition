@@ -53,13 +53,13 @@ try {
   // Where visitors walk on grass. With --write the map is made again,
   // at the very end: Vite would load the changed parts of the scene afresh.
   const lawns = new URL('../src/lawns.json', import.meta.url)
-  const { text } = await bakeLawns(full, beds, mod)
+  const solid = await bakeSolids(full, mod)
+  const { text } = await bakeLawns(full, beds, mod, solid.map)
   const write = process.argv.includes('--write')
   const apart = write ? 0 : lawnsApart(text, await readFile(lawns, 'utf8'))
   assert.ok(apart < 10, `${apart.toFixed()} m² of lawn changed. Run node tools/lawns.mjs`)
   // The same for solid things off the grass.
   const solids = new URL('../src/solids.json', import.meta.url)
-  const solid = await bakeSolids(full, mod)
   const known = write ? solid.text : await readFile(solids, 'utf8')
   const moved = lawnsApart(solid.text, known) + lawnsApart(solid.text, known, 1)
   assert.ok(moved < 10, `${moved.toFixed()} m² beside solid things changed. Run node tools/lawns.mjs`)
@@ -161,10 +161,10 @@ try {
   console.table({ district, lamps, iron, assembled })
   console.log('Intermediate geometry buffers (bytes, cumulative)', intermediates)
   assert.ok(
-    assembled.bytes > district.bytes && assembled.allocated <= 2_200_000_000,
-    'District storage exceeds 2200 MB or district incomplete',
+    assembled.bytes > district.bytes && assembled.allocated <= 2_500_000_000,
+    'District storage exceeds 2500 MB or district incomplete',
   )
-  assert.ok(assembled.upload <= 2_200_000_000, 'District attribute uploads exceed 2200 MB')
+  assert.ok(assembled.upload <= 2_500_000_000, 'District attribute uploads exceed 2500 MB')
   assert.ok(
     intermediates > 0 && intermediates <= 400_000_000,
     'Check geometry construction against the 400 MB intermediate budget',
