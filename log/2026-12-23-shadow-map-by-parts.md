@@ -23,3 +23,12 @@ Each new piece went through all 16,384 rows of the store to find the one with th
 ## The hedge at the Ville de Paris is the true one
 
 Beside release 35 the hedge and the bed behind it have smaller leaves, 10 m away. There the old renderer draws its `middle` plants: a part of the leaves, each enlarged to cover for the rest (`swell` in [bedding.ts](../src/bedding.ts)). The new one draws every leaf at its own size, as both do within a few steps of the plant. So it stays.
+
+## Whole frames were refused under a tree
+
+The mini drew nothing where somebody stood right by a crown: "a draw of 1,444 copies finds 16 bytes". The leaves within arm's length all share one number, and three.js says so with a divisor of 1,800, one new number for every 1,800 copies. WebGPU knows no divisors, and [gl.ts](../src/marquetry/gl.ts) took every one for "one number a copy". The number now stands still for all copies, which is the only use there is, and a draw with more copies than may share it is reported. The scene "one number for all copies" in `npm run check:webgpu` tests it.
+
+## Release 39 on top
+
+- Its shop windows ask for the trees behind the visitor (`aim` in [glass.ts](../src/renderer/glass.ts)). In today's renderer those trees cost up to a third of a frame, since the main picture draws them as well. Here the card leaves out what is behind the eye, piece by piece.
+- Trees and beds rest while only the head turns. When a pool took its picture in such a frame, the trees stayed as the pool had set them out for its own seat. They no longer rest then.
