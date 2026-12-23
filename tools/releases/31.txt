@@ -15,3 +15,4 @@ A45514=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45514
 A46194S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A46194S
 A47122S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47122S
 A45594S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45594S
+city-ground=#0,0,-176,1.62,0,2,0,-1,explore
