@@ -17,7 +17,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
 - The front frieze of Belgium is the older set of nine robed figures ([how](../../log/2026-12-23-cours-photographed.md)). A cut in five pieces from A48040S and A48041S, which show it square on with more bare bodies, lost to it when judged. Its [method](../../tools/belgium/README.md) and files are kept. The side openings hold figures made from plate 85.
-- The Polish hall has its own glass dome inside the tower, on a white faceted frieze: plate 154 of La Construction moderne, 28 June 1925 ([log](../../log/2026-12-23-polish-dome.md)). The real ceiling stood about half a metre higher than ours.
+- The Polish hall has its own glass dome inside the tower, on a white faceted frieze: plate 154 of La Construction moderne, 28 June 1925 ([log](../../log/2026-12-23-polish-dome.md)). The ceiling of the hall is 4.86 above its floor in units of the model, solved on three photographs together ([log](../../log/2026-12-23-polish-hall-height.md)).
 - The Polish court follows the section's own plan (`polishWalk` in `src/cours/plan.ts`), with A45681S and A45678S fitted to it within a few centimetres: walks 1.8 m wide on both sides and across the gate end, posts 2.35 m apart, Kuna's block in the middle, gravel 23 cm above the street. Panels: [paintings](../../research/paintings.md).
 - The eight pillars of the Polish hall are bog oak raised from the Vistula, by the section's own catalogue. They stand 3.65 m from the middle, from both photographs, within 0.16 m. The panelling under the paintings is 1.18 m high. They are straight octagons with twelve sunk pyramids up each face (A73293, A45684S, A45685S). The benches are by Karol Stryjeński, 2.4 m long, with an arch behind every post.
 - The hall floor is parquet by Rudolf frères. Its pattern was recovered by straightening A73293 and A45684S, which agree when one is mirrored. A grey runner covered the middle in July 1925 (A45684S, A45685S); plate 154 of La Construction moderne, printed in June, shows none that can be made out. We keep the runner.
@@ -72,7 +72,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Franche-Comté, inferred: the timbers of both long fronts, the doors of the hall and the screens of the terrace. No picture shows the inside, so the doors are shut and the terrace has no tables. A photograph of the front would settle them.
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
-- Polish hall: A45684S shows a painted garland beside the doors.
+- Polish hall: GARVEST-1925 shows carved black doors at the court end, too oblique to copy, and a floor by the garden door 20 cm lower than ours.
 - Belgium has its true size in metres (`inMetres` in `belgium.ts`). Three air photographs from three sides agree with it to about a metre, and show its north side. The visits stand has its true place and size too; its mast top falls on the mast of A-144_0025.
 - The second stand on plan VII, 2 m east of the visits stand, has no photograph and is left out.
 - Belgium: the statue that stood at the entrance, and the carving in the small openings below the frieze, which A48040S and A48041S show about 100 pixels wide.
