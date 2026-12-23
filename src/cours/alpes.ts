@@ -245,8 +245,17 @@ function flags(f: Form) {
     const [z0, z1] = [Math.min(...edge.map((p) => p[1])), Math.max(...edge.map((p) => p[1]))]
     f.use('roughcast', 0x59573a, 0.8)
     const flat = edge.map(([x, z]) => new T.Vector2(x, z))
-    for (const t of T.ShapeUtils.triangulateShape(flat, [])) {
-      const [a, b, c] = t.map((i): XYZ => [flat[i].x, terrace - 0.012, flat[i].y])
+    // The ground leaves the pool free, and the coping covers the edge.
+    const inside = Math.min(...edge.map((p) => p[0])) < pool.x
+    const hole = inside
+      ? Array.from({ length: 8 }, (_, k) => {
+          const [x, z] = eight(pool.r + pool.lip / 2, k)
+          return new T.Vector2(pool.x + x, pool.z + z)
+        })
+      : []
+    const points = [...flat, ...hole]
+    for (const t of T.ShapeUtils.triangulateShape(flat, inside ? [hole] : [])) {
+      const [a, b, c] = t.map((i): XYZ => [points[i].x, terrace - 0.012, points[i].y])
       f.tri(a, c, b)
     }
     const size = 0.3
@@ -259,7 +268,11 @@ function flags(f: Form) {
           z0 + (j - 0.5 + 0.8 * (f.random() - 0.5)) * size,
         ])
     seeds.forEach(([x, z], n) => {
-      if (Math.hypot(x - pool.x, z - pool.z) < pool.r) return
+      // The side of the pool that faces this stone. None may reach through the coping.
+      const facing = Math.round(Math.atan2(x - pool.x, z - pool.z) / (Math.PI / 4)) * (Math.PI / 4)
+      const [fx, fz] = [Math.sin(facing), Math.cos(facing)]
+      const from = pool.r + pool.lip / 2
+      if ((x - pool.x) * fx + (z - pool.z) * fz < from) return
       let cell: P[] = [
         [x - 1, z - 1],
         [x + 1, z - 1],
@@ -276,6 +289,8 @@ function flags(f: Form) {
           if (cell.length < 3) return
         }
       for (const [a, b] of edges(x, z)) if (cell.length > 2) cell = cut(cell, a, b, inset)
+      const [ex, ez] = [pool.x + fx * from, pool.z + fz * from]
+      if (cell.length > 2) cell = cut(cell, [ex, ez], [ex + fz, ez - fx])
       if (cell.length < 3) return
       // Corners knocked off and edges broken with a hammer, so that no two stones share
       // a shape and none has a straight side.
@@ -636,9 +651,26 @@ function pools(f: Form) {
         [1, top - 0.08],
       ]
       const at = (p: P, h: number): XYZ => [p[0], h, p[1]]
+      const side = new T.Vector3(a[0] + b[0], 0, a[1] + b[1]).normalize()
       for (let i = 1; i < profile.length; i++) {
         const [[t, y], [u, Y]] = [profile[i - 1], profile[i]]
-        f.quad(at(mid(a, c, t), y), at(mid(b, d, t), y), at(mid(b, d, u), Y), at(mid(a, c, u), Y))
+        // Smooth across the curve, sharp where two stones meet.
+        const turn = (j: number) => {
+          const [p, q] = [profile[Math.max(1, j - 1)], profile[Math.min(profile.length - 1, j + 1)]]
+          const [run, rise] = [(q[0] - p[0]) * pool.lip, q[1] - p[1]]
+          const way = [a[0] + b[0], a[1] + b[1]]
+          const l = Math.hypot(way[0], way[1])
+          return new T.Vector3((way[0] / l) * rise, run, (way[1] / l) * rise).normalize()
+        }
+        const [n, m] = i === 1 ? [side, side] : [turn(i - 1), turn(i)]
+        const [p, q, r, s] = [
+          at(mid(a, c, t), y),
+          at(mid(b, d, t), y),
+          at(mid(b, d, u), Y),
+          at(mid(a, c, u), Y),
+        ]
+        f.tri(p, q, r, [n, n, m])
+        f.tri(p, r, s, [n, m, m])
       }
       // Three rows of small mosaic along the crown, light and grey by turns.
       const cubes = 46
