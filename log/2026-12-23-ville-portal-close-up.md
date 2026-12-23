@@ -16,6 +16,7 @@
 - A white line of light along the foot of the Grand Palais: the wall is a hollow shell and the sun lit the ground inside it. Pixels on the edge read that ground. An unseen shelf inside the foot (`lid` in `palaisWalls.ts`) shades it.
 - The leaf chains on the stands of the Grand Palais were rounded lumps. Three pointed leaves with a ridge cost no more triangles.
 - The kiosks of the wine office from a corner of plate LXXX. The camera was already solved for the cages, so every post of the plan could be read for its height without a new fit.
+- Two photographs from two gardens, looking across each other. Moser's plate had a "glazed kiosk" that nobody could name. Drawn through its camera, Ploquin's arbour falls there. It gave the arbour its paint and showed that Moser's flowers had been let 2 m too far.
 
 ## Did not work
 
