@@ -138,6 +138,8 @@ const streets = `
     // Two turned readings of unlike size, only near by, or the picture's repeat shows as stripes.
     if(yard>0.) smoothed*=1.+close*(.2*(texture2D(wearMap,askew*.31).g-.5)+.2*(texture2D(wearMap,other*.127+.4).g-.5));
     #endif
+    // Between the arms of the moat the way to the gate is as pale as the footways it crosses.
+    smoothed*=1.+.38*even*step(axis,10.)*smoothstep(602.5,602.9,vGround.y);
     // Black stains of oil, pale scabs and droppings of lime.
     smoothed*=1.-.42*busy*smoothstep(.68,.86,noise2(other*.83)*.75+.25*noise2(askew*5.));
     smoothed=mix(smoothed,vec3(.24,.23,.21),.5*busy*smoothstep(.8,.86,noise2(askew*vec2(.5,1.4))*.7+.3*noise2(other*7.))*(1.-smoothstep(.03,.1,px)));

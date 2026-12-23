@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T13:33Z
+seen: 2026-12-23T13:42Z
 ---
 
 # The esplanade from the roof of the Invalides
@@ -23,7 +23,6 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 ## What still differs
 
 - A tall round arch beside the library is missing.
-- The kerb before the hall swings out in a point. It should be a flat round bulge between two recesses.
 - Nobody has judged this view yet.
 
 ## Must not be lost
