@@ -853,10 +853,11 @@ export const inStation = (x: number, z: number, pad = 0) =>
   (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
   (x > 69.9 - pad && x < 111.6 + pad && z > 121.6 - pad && z < 220.6 + pad)
 // Two loose hedges along the walk before the French gallery. Middle, width and
-// the two ends, measured in A45594S.
+// the two ends, measured in A45594S. The second starts past Nancy's portal, as A47973 and the
+// air photograph show.
 export const galleryHedges = [
   { x: 32.72, w: 0.72, from: 370.9, to: 384.2 },
-  { x: 32.6, w: 1.05, from: 387.4, to: 393.8 },
+  { x: 32.3, w: 1.05, from: 396.4, to: 415 },
 ] as const
 // Ground with nothing standing on it, in the fair or beyond.
 export function clearGround(x: number, z: number) {

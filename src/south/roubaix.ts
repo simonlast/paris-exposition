@@ -95,8 +95,8 @@ function carving() {
   for (const y of [4.46, 5.27, 6.07])
     for (const s of both)
       parts.push(
-        corbel(-s).translate(s * 0.94, y, 0.016),
-        slab(s * 0.94, y, -0.02, 0.47, 0.215, 0.07, stone),
+        corbel(-s).translate(s * 0.94, y, bed + 0.002),
+        slab(s * 0.94, y, 0, 0.47, 0.215, 2 * bed, stone),
       )
   return fuse(...parts)
 }
@@ -411,8 +411,8 @@ function porch(shut: boolean) {
       g.translate(0, 0, back - 0.024),
     ),
   )
-  const paint = 0xc3b0a1,
-    line = 0xa4593f
+  const paint = 0xb8ac9f,
+    line = 0xa0684a
   // Six leaves under a head with cut corners.
   const headAt = (x: number) => 2.42 - Math.max(0, Math.abs(x) - 0.5) * 0.57
   const n = 6,
@@ -435,9 +435,9 @@ function porch(shut: boolean) {
       [0.95, 9],
     ]) {
       parts.push(leaf(0.055, foot, 0.034, line, clip))
-      parts.push(leaf(0.072, foot + 0.017, 0.038, 0xd3b6a2, clip - 0.017))
+      parts.push(leaf(0.072, foot + 0.017, 0.038, 0xc2b4a6, clip - 0.017))
       parts.push(leaf(0.125, foot + 0.075, 0.042, 0x8a6a58, clip - 0.075))
-      parts.push(leaf(0.137, foot + 0.087, 0.046, 0xccab96, clip - 0.087))
+      parts.push(leaf(0.137, foot + 0.087, 0.046, 0xbfb0a2, clip - 0.087))
     }
   }
   return fuse(...parts)
