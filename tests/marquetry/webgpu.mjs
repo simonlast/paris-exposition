@@ -27,6 +27,7 @@ try {
     const page = await browser.newPage()
     page.on('pageerror', (e) => console.log(e.message))
     page.on('console', (m) => {
+      if (m.type() === 'info') console.log(m.text())
       if (m.type() !== 'error' && !(gpu && m.type() === 'warning')) return
       if (gpu) failed++
       console.log(m.text().slice(0, 600))
@@ -66,8 +67,12 @@ try {
         // Once more with the shaders from a file, as visitors get them.
         const again = await draw(drawAll, keep(over.shaders))
         if (over.translating.made) console.error('Shaders missing in the file')
+        // And with a file that is behind. What is drawn only once, such as the light of the
+        // sky, must not be missing then.
+        const behind = await draw(drawAll, { lines: ['x'], shaders: { old: [0] } })
         for (const name in again)
-          if (again[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
+          for (const other of [again, behind])
+            if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
       }
       return { ...all, ...(await draw(drawPieces)) }
     }, gpu)

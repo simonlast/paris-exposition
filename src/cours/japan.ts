@@ -18,13 +18,13 @@ export const japan = {
   // Heights of the garden rooms.
   garden: { floor: 0.47, lintel: 2.115, eave: 2.53, wall: 3.2, brow: 3.57 },
 }
-const honey = 0xa98f69,
-  beam = 0x8f7857,
+const honey = 0xa49070,
+  beam = 0x8a7860,
   weathered = 0xb09b78,
   bark = 0x5e4630,
   lime = 0xe9e3d3,
   slate = 0x7f7f7e,
-  bamboo = 0xb8a47a,
+  bamboo = 0xc6b68f,
   cane = 0xab946c
 
 type Flat = [number, number][]
@@ -329,10 +329,13 @@ function irimoya(f: Form, { along, half, eave, rise, inset: g, ends, rafters = t
 }
 
 // Herringbone cladding. Boards rise and fall in alternate split-bamboo bays.
+// Bark in the end wall of the upper floor: brown, tawny and nearly black (A45712S).
+const bands = [0x7b634b, 0x8b6f4f, 0x665342, 0x4f443a, 0x9a7d59, 0x745a42]
+const sawn = [0x8d7655, 0x9c8562, 0x7a6448, 0xa8936f, 0x5b4935, 0x86704f, 0x6b5740]
 function herringbone(f: Form, x0: number, x1: number, y0: number, y1: number, z = 0) {
   const n = Math.max(1, Math.round((x1 - x0) / 0.36)),
     w = (x1 - x0) / n,
-    b = 0.105
+    b = 0.07
   for (let i = 0; i < n; i++) {
     const [l, r] = [x0 + i * w, x0 + (i + 1) * w]
     const s = i % 2 ? 1 : -1
@@ -342,7 +345,8 @@ function herringbone(f: Form, x0: number, x1: number, y0: number, y1: number, z 
       const clip = (v: number) => Math.min(y1, Math.max(y0, v))
       const [a0, a1, c0, c1] = [clip(a), clip(a + b - 0.006), clip(c), clip(c + b - 0.006)]
       if (a1 - a0 + c1 - c0 < 0.01) continue
-      f.use('wood', [0x93724c, 0x7b5c3b, 0xa98a5f, 0x644a31][Math.floor(f.random() * 4)], f.vary(0.14))
+      // Sawn from outer planks: dark and pale lie side by side (A45712S).
+      f.use('wood', sawn[Math.floor(f.random() * sawn.length)], f.vary(0.2))
       const uv = [0, y, w * 1.2, y, w * 1.2, y + b, 0, y + b]
       f.quad([l, a0, z], [r, c0, z], [r, c1, z], [l, a1, z], uv)
     }
@@ -353,8 +357,17 @@ function herringbone(f: Form, x0: number, x1: number, y0: number, y1: number, z 
   f.box(x1, y0, z + 0.012, 0.03, y1 - y0, 0.03)
 }
 function woven(f: Form, x0: number, x1: number, y0: number, y1: number, z = 0) {
-  f.use('weave', 0xbd9d6c, f.vary(0.06))
-  f.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z])
+  // The slant of the twill turns every few strips, up the wall, so that it stands in upright
+  // zigzags 16 cm wide (A45712S).
+  f.use('weave', 0xb49c78, f.vary(0.06))
+  const n = Math.max(1, Math.round((y1 - y0) / 0.058)),
+    h = (y1 - y0) / n
+  for (let i = 0; i < n; i++) {
+    const [l, u] = [y0 + i * h, y0 + (i + 1) * h]
+    const [a, b] = i % 2 ? [0.119, 0] : [0, 0.119]
+    const [u0, u1] = [x0 * 1.5, x1 * 1.5]
+    f.quad([x0, l, z], [x1, l, z], [x1, u, z], [x0, u, z], [u0, a, u1, a, u1, b, u0, b])
+  }
   f.use('wood', honey)
   for (const x of [x0, x1]) f.box(x, y0, z + 0.015, 0.045, y1 - y0, 0.045)
   for (const y of [y0, y1 - 0.04]) f.box((x0 + x1) / 2, y, z + 0.015, x1 - x0, 0.04, 0.045)
@@ -401,6 +414,11 @@ function blind(f: Form, x0: number, x1: number, y0: number, y1: number, z: numbe
   f.use('wood', beam)
   f.box((x0 + x1) / 2, y0 - 0.02, z, x1 - x0, 0.03, 0.03)
 }
+// What stands behind the glass of a screen, read from CNAM-II-82: drawn paper, a dim
+// room with paper further in, or a dark one.
+const paper = 0xb9b09c
+const dim = 0x767061
+const dark = 0x413e36
 // Sliding screen, read from the close view in A47063S and joined from separate
 // members. Tall ones have panes in the proportions 1:2:1 with a short row above
 // and below, over a board. Little brackets round every corner, with a nick
@@ -415,7 +433,7 @@ function screen(
   nx: number,
   ny: number,
   kick: number,
-  { clear = false, panels = 1 } = {},
+  { clear = false, panels = 1, behind = dark } = {},
 ) {
   const tall = h > 1.5 && kick > 0.2,
     stile = 0.036,
@@ -499,7 +517,7 @@ function screen(
     if (panels > 1) for (const [x0, x1] of parts) pane(x0, x1, y + 0.062, b - 0.034)
   }
   if (clear) f.use('pane', 0xdfe6e2)
-  else f.use('glass', 0x3a3f3c)
+  else f.use('glass', behind)
   f.quad([l, b, z - 0.002], [r, b, z - 0.002], [r, t, z - 0.002], [l, t, z - 0.002])
 }
 export function post(f: Form, x: number, y0: number, y1: number, z: number, w = 0.12) {
@@ -654,12 +672,16 @@ function house(f: Form) {
     }
     const [a, b] = [-l + 0.86, -0.92]
     f.use('wood', 0x54422f)
-    f.quad([a, sill, -0.5], [b, sill, -0.5], [b, 6.2, -0.5], [a, 6.2, -0.5])
+    // It runs on behind the end posts, or the sky shows past it from the side.
+    const [from, to] = [a - 0.8, b + 0.86]
+    f.quad([from, sill, -0.5], [to, sill, -0.5], [to, 6.2, -0.5], [from, 6.2, -0.5])
     for (let i = 0; i < 8; i++) {
       const p = (b - a) / 8,
         x = a + i * p
       if (i !== 2 && i !== 5)
-        screen(f, x + 0.02, sill + 0.05, -0.32 - (i % 2) * 0.05, p - 0.02, 1.62, 3, 4, 0.1)
+        screen(f, x + 0.02, sill + 0.05, -0.32 - (i % 2) * 0.05, p - 0.02, 1.62, 3, 4, 0.1, {
+          behind: [dim, dim, dark, paper, dim, dark, dim, paper][i],
+        })
       blind(f, x + 0.015, x + p - 0.015, 5.57, 6.62, 0.16)
     }
     balustrade(f, a, b, 12, sill)
@@ -702,7 +724,8 @@ function house(f: Form) {
     // Garden screens and their own strip of shingled eave.
     f.use('wood', 0x5b4c3a)
     f.quad([0, 0.6, 0], [3.7, 0.6, 0], [3.7, 2.9, 0], [0, 2.9, 0])
-    for (let i = 0; i < 4; i++) screen(f, 0.05 + i * 0.92, 0.62, 0.04, 0.9, 2.05, 3, 4, 0.42)
+    for (let i = 0; i < 4; i++)
+      screen(f, 0.05 + i * 0.92, 0.62, 0.04, 0.9, 2.05, 3, 4, 0.42, { behind: dim })
     rail(f, 0, 3.7, 0.46, 0.08, 0.15, 0.25)
     rail(f, 0, 3.7, 2.68, 0.05, 0.12, 0.12)
     f.use('wood', 0x857a69)
@@ -733,8 +756,11 @@ function house(f: Form) {
     f.quad([a, sill, 0.0], [b, sill, 0.0], [b, 6.35, 0.0], [a, 6.35, 0.0])
     const p = (b - a) / 5
     for (let i = 0; i < 5; i++) {
-      if (i !== 1) screen(f, a + i * p, sill + 0.08, 0.02 + (i % 2) * 0.02, p, 1.42, 3, 1, 0.35)
-      screen(f, a + i * p, sill + 1.5, 0.03, p, 0.32, 2, 1, 0.03)
+      if (i !== 1)
+        screen(f, a + i * p, sill + 0.08, 0.02 + (i % 2) * 0.02, p, 1.42, 3, 1, 0.35, {
+          behind: [dark, dark, dim, dim, paper][i],
+        })
+      screen(f, a + i * p, sill + 1.5, 0.03, p, 0.32, 2, 1, 0.03, { behind: i ? paper : dim })
     }
     f.use('plaster', lime)
     f.box(w - 0.55, 6.6, -0.08, 1.1, 0.85, 0.1)
@@ -749,7 +775,8 @@ function house(f: Form) {
     frieze(f, 0, w - 0.1, 2.78, 3.18, 0.01, 1.7)
     f.use('glass', 0x2a2722)
     f.quad([0.1, 0.9, 0.0], [5.25, 0.9, 0.0], [5.25, 2.78, 0.0], [0.1, 2.78, 0.0])
-    for (let i = 0; i < 5; i++) screen(f, 0.1 + i * 1.03, 0.95, 0.03, 1.02, 1.8, 3, 4, 0.1)
+    for (let i = 0; i < 5; i++)
+      screen(f, 0.1 + i * 1.03, 0.95, 0.03, 1.02, 1.8, 3, 4, 0.1, { behind: i > 2 ? paper : dim })
     boards(f, 0, w, 0.12, 0.9, 0.015, 0.2, 0x5f4a33)
     rail(f, 0, w, 0.86, 0.04, 0.1)
     rail(f, 0, w, 2.72, 0.03, 0.1)
@@ -816,12 +843,21 @@ function house(f: Form) {
     f.use('plaster', lime)
     f.quad([0, 0, -0.01], [wd, 0, -0.01], [wd, 7.86, -0.01], [0, 7.86, -0.01])
     const n = 9
-    for (let i = 0; i < n; i++)
-      for (let y = 3.5; y < 7; y += 0.19) {
-        f.use('wood', [bark, 0x6d5036, 0x4d3826, 0x8a6844][Math.floor(f.random() * 4)], f.vary(0.2))
+    f.use('wood', 0x3a2d20)
+    f.quad([0.04, 3.5, 0], [wd - 0.04, 3.5, 0], [wd - 0.04, 7.02, 0], [0.04, 7.02, 0])
+    // Sheets of uneven height run on from bay to bay, each bay a little out of line.
+    for (let y = 3.5, h = 0; y < 7; y += h) {
+      h = Math.min(0.06 + 0.1 * f.random(), 7.02 - y)
+      const row = Math.floor(f.random() * bands.length)
+      for (let i = 0; i < n; i++) {
+        const tone = f.random() < 0.6 ? row : Math.floor(f.random() * bands.length)
+        f.use('wood', bands[tone], f.vary(0.22))
         const [a, b] = [0.06 + (i * (wd - 0.12)) / n, 0.06 + ((i + 1) * (wd - 0.12)) / n]
-        f.quad([a, y, 0.012], [b, y, 0.012], [b, y + 0.185, 0.006], [a, y + 0.185, 0.006])
+        const slip = () => 0.012 * (f.random() - 0.5)
+        const [l, r, u, v] = [y + slip(), y + slip(), y + h + 0.004 + slip(), y + h + 0.004 + slip()]
+        f.quad([a, l, 0.014], [b, r, 0.014], [b, u, 0.006], [a, v, 0.006])
       }
+    }
     f.use('wood', 0xc6b48b)
     for (let i = 0; i <= n; i++)
       f.tube(
@@ -1043,7 +1079,7 @@ function leanTo(f: Form, x0: number, x1: number, top: number, low: number, reach
     const [a, b] = [i / n, (i + 1) / n]
     const y = (t: number) => top + (low - top) * t
     for (let k = 0; k < m; k++) {
-      f.use('wood', 0x978d7c, f.vary(0.14))
+      f.use('wood', 0x48433b, f.vary(0.2))
       const [l, r] = [x0 + k * p, x0 + (k + 1) * p - 0.004]
       f.quad(
         [l, y(b) + 0.02, b * reach],
@@ -1280,13 +1316,7 @@ function rooms(f: Form) {
   door(12.15, 12.96, east.z, 1)
   door(14.57, 15.54, east.z, 1)
   door(15.52, 16.42, east.z, 0)
-  // The east end stays open to the garden.
-  f.at(16.48, 0, 0, -90, () => {
-    f.use('wood', pale)
-    f.box(2.96, floor - 0.155, 0, 1, 0.16, 0.13, 0.006)
-    f.box(2.96, lintel, 0, 1, 0.075, 0.11, 0.005)
-    transom(f, 2.5, 3.44, lintel + 0.075, eave + 0.02, 0)
-  })
+  gardenEnd(f, { pale, boards: 0x8f7f66, reach, door })
   sheet(f, 5.8, 10.3, west.back, west.z + reach, wall, eave, 0, 1)
   sheet(f, 10.3, 17.35, east.back, east.z + reach, wall, eave, 1, 1)
   // Valley side of the step.
@@ -1297,17 +1327,27 @@ function rooms(f: Form) {
   bays(f, step, wall, brow, west.back)
   bays(f, [12.3, 14.05, 15.75], wall, brow, east.back)
   f.at(12.3, 0, 0, 90, () => bays(f, [west.back, east.back], wall, brow, 0))
-  f.at(15.75, 0, 0, -90, () => bays(f, [-east.back, 8.2], wall, brow, 0))
+  f.at(15.75, 0, 0, -90, () => bays(f, [-east.back, 4.77, 6.06, 7.85], wall, brow, 0))
   // Tiled halls behind, their eaves just over the frieze.
-  const hall = (a: number, b: number, front: number, half: number, rise: number, inset: number) => {
+  const hall = (
+    a: number,
+    b: number,
+    front: number,
+    half: number,
+    rise: number,
+    inset: number,
+    end = b - 0.85,
+  ) => {
     f.use('plaster', lime)
-    f.box((a + b) / 2, floor, front - 1.5 - half / 2, b - a - 1.7, brow - floor, half - 0.2)
+    f.box((a + 0.85 + end) / 2, floor, front - 1.5 - half / 2, end - a - 0.85, brow - floor, half - 0.2)
     f.at(a, 0, front - half, 90, () =>
       irimoya(f, { along: b - a, half, eave: brow + 0.12, rise, inset, ends: [true, true] }),
     )
   }
   hall(8.93, 13.2, -3.61, 2.0, 1.12, 0.85)
-  hall(11.49, 16.52, -2.81, 3.05, 1.7, 1.19)
+  // Its core stops behind the dark room of the garden end. Plate XCIII gives its depth and
+  // the ridge: 65 cm less, and 30 cm lower, than the front alone had suggested.
+  hall(11.49, 16.52, -2.81, 2.72, 1.42, 1.19, 13.9)
   // Avenue side of the halls, boarded below a shingled lean-to.
   f.at(0, 0, -8.2, 180, () => {
     f.use('plaster', lime)
@@ -1322,11 +1362,76 @@ function rooms(f: Form) {
     f.box(-10.6, 0, -0.5, 3.3, 3.7, 1)
     boards(f, -12.25, -8.95, 0.1, 3.7, 0.012, 0.2, 0x5f4a33)
   })
-  f.at(15.73, 0, 0, -90, () => {
+}
+// The end towards the Concorde, from plate XCIII of the report's garden volume. The veranda
+// turns the corner and runs across it: a door, a wide opening on a dark room, and three
+// doors, under the transom and low roof of the long side. Its places along the wall come
+// from the plate, seen from (25.6, -3.4), 1.35 m up, in this frame.
+type Door = (x0: number, x1: number, z: number, track?: number, panels?: number) => void
+function gardenEnd(f: Form, c: { pale: number; boards: number; reach: number; door: Door }) {
+  const { floor, lintel, eave, wall } = japan.garden
+  const posts = [2.43, 6.08, 7.85],
+    outer = 16.48,
+    inner = 15.75
+  f.at(0, 0, 0, -90, () => {
+    const [a, b] = [posts[0], posts[2]]
+    // Boards of the veranda run along it, over one deep beam.
+    f.use('wood', c.boards)
+    f.box((a + b) / 2, floor - 0.04, (inner + outer) / 2, b - a, 0.02, outer - inner)
+    boardsFlat(f, 3.5, b, inner - 0.05, outer - 0.05, floor)
+    for (let i = 1; i < posts.length; i++) {
+      const [u0, u1] = [posts[i - 1], posts[i]]
+      const [mid, long] = [(u0 + u1) / 2, u1 - u0]
+      f.use('wood', c.pale, f.vary(0.05))
+      f.box(mid, floor - 0.155, outer, long - 0.003, 0.16, 0.13, 0.006)
+      f.use('wood', 0xa5937a, f.vary(0.05))
+      f.box(mid, lintel, outer, long - 0.1, 0.075, 0.11, 0.005)
+      f.use('wood', 0x7f6849)
+      f.box(mid, lintel - 0.012, outer - 0.012, long - 0.1, 0.014, 0.022)
+      f.box(mid, floor + 0.005, outer - 0.012, long - 0.1, 0.008, 0.02)
+      transom(f, u0 + 0.02, u1 - 0.02, lintel + 0.075, eave + 0.02, outer)
+      f.use('wood', 0x7f6e57, f.vary(0.05))
+      f.box(mid, eave + 0.02, outer, long, 0.12, 0.12, 0.008)
+      f.use('wood', 0xaf9c7c, f.vary(0.05))
+      f.box(u1, 0.05, outer, 0.115, eave - 0.03, 0.115, 0.007)
+      f.use('stone', 0xb5ad9e)
+      f.box(u1, 0, outer, 0.21, 0.055, 0.21, 0.016)
+    }
+    c.door(2.5, 3.44, outer)
+    c.door(5.14, 6.03, outer)
+    c.door(6.14, 6.97, outer)
+    c.door(6.94, 7.79, outer, 1)
+    sheet(f, posts[0] - c.reach, b + 0.1, inner, outer + c.reach + 0.01, wall, eave, 1, 0, 3.5)
+    // Under the floor the plate is black: boards in deep shade close the rooms there.
+    f.use('wood', 0x3a3128)
+    f.box((3.5 + b) / 2, 0, inner + 0.01, b - 3.5, floor - 0.05, 0.03)
+    // Behind the doors stands a pale wall. Behind the opening lies a dark room; what it held
+    // is unknown, so it is bare.
+    const [l, r] = [3.62, 5.42]
     f.use('plaster', lime)
-    f.quad([3.5, floor, 0], [8.2, floor, 0], [8.2, wall, 0], [3.5, wall, 0])
-    boards(f, 3.5, 8.2, 0.1, 1.3, 0.012, 0.2, 0x7c6040)
-    for (const u of [3.56, 5.1, 6.7, 8.15]) post(f, u, 0, wall, 0.01, 0.1)
+    f.box((5.42 + b) / 2, floor, inner - 0.03, b - 5.42, wall - floor, 0.05)
+    f.box((l + r) / 2, lintel + 0.05, inner - 0.03, r - l, wall - lintel - 0.05, 0.05)
+    // The plate shows it black at noon, so its walls are dark boards.
+    f.use('wood', 0x3f362b)
+    f.box((l + b) / 2, floor, inner - 1.75, b - l, wall - floor, 0.05)
+    for (const u of [l - 0.02, b - 0.03]) f.box(u, floor, inner - 0.9, 0.05, wall - floor, 1.75)
+    f.use('wood', 0x6e5a40)
+    f.box((l + b) / 2, floor - 0.03, inner - 0.9, b - l, 0.03, 1.75)
+    f.box((l + b) / 2, lintel + 0.1, inner - 0.9, b - l, 0.03, 1.75)
+    f.quad(
+      [a, eave + 0.1, inner],
+      [b, eave + 0.1, inner],
+      [b, eave + 0.1, outer + 0.05],
+      [a, eave + 0.1, outer + 0.05],
+    )
+    f.use('wood', 0xaf9c7c)
+    for (const u of [l, r, b - 0.06]) f.box(u, floor, inner, 0.115, lintel - floor + 0.1, 0.115, 0.006)
+    f.use('wood', 0x978467)
+    f.box((l + b) / 2, lintel + 0.04, inner, b - l, 0.07, 0.1, 0.005)
+    // The end of the veranda by the avenue side is boarded, seen in no photograph.
+    f.at(b, 0, 0, 90, () => {
+      boards(f, -outer + 0.06, -inner, floor, eave, 0, 0.18, 0x7c6040)
+    })
   })
 }
 // Floor of narrow planks running along the veranda.
@@ -1537,12 +1642,13 @@ function sheet(
   low: number,
   left: number,
   right: number,
+  hip = 12.3,
 ) {
   const run = front - back,
     n = 9
   const y = (t: number) => high + (low - high) * t + 0.02 * Math.sin(Math.PI * t) * -1
   const ends = (t: number): [number, number] => [
-    left ? 12.3 + (x0 - 12.3) * t : x0,
+    left ? hip + (x0 - hip) * t : x0,
     right && x1 > 17 ? 15.75 + (x1 - 15.75) * t : x1 + (left ? 0 : 1.95 * (1 - t)),
   ]
   for (let i = 0; i < n; i++) {
@@ -1749,7 +1855,7 @@ function fence(f: Form) {
       [japan.rooms + 0.6, -0.8],
       [japan.rooms + 0.6, -11.5],
     ],
-    1.12,
+    1.45,
   )
 }
 // Open bamboo paling, lashed to thin rails.
@@ -1758,14 +1864,26 @@ function picket(f: Form, line: Flat, height: number) {
     const [a, b] = [line[i - 1], line[i]],
       l = Math.hypot(b[0] - a[0], b[1] - a[1])
     const at = (t: number, y: number): XYZ => [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t]
-    const n = Math.round(l / 0.17)
-    for (let k = 0; k < n; k++) {
-      const h = height * (0.86 + 0.24 * f.random())
-      f.use('wood', bamboo, f.vary(0.16))
-      f.tube([at((k + 0.5) / n, 0), at((k + 0.5 + 0.12 * (f.random() - 0.5)) / n, h)], 0.014, 5)
-    }
-    f.use('wood', 0xb79a5e)
-    for (const y of [0.3, 0.62, 0.9]) f.tube([at(0, y * height), at(1, y * height)], 0.015, 5)
+    // Canes of every length, one or two together, none quite upright.
+    for (let d = 0.06; d < l - 0.05; d += 0.08 + 0.15 * f.random())
+      for (let k = f.random() < 0.4 ? 2 : 1; k > 0; k--) {
+        const h = height * (0.78 + 0.34 * f.random()),
+          t = (d + 0.034 * k) / l
+        f.use('wood', bamboo, f.vary(0.22))
+        f.tube([at(t, 0), at(t + (0.05 * (f.random() - 0.5)) / l, h)], 0.016 + 0.008 * f.random(), 6)
+      }
+    // Rails as thick as the canes, one of them slipped (A45712S).
+    f.use('wood', bamboo, 0.94)
+    for (const y of [0.2, 0.48, 0.78])
+      f.tube(
+        [
+          at(0, (y + 0.05 * (f.random() - 0.5)) * height),
+          at(0.5, (y - 0.03) * height),
+          at(1, (y + 0.05 * (f.random() - 0.5)) * height),
+        ],
+        0.017,
+        6,
+      )
     // A bundle of canes stands at each turn.
     f.use('wood', bamboo, 0.9)
     for (let k = 0; k < 7; k++) {
@@ -1774,7 +1892,7 @@ function picket(f: Form, line: Flat, height: number) {
       f.tube(
         [
           [p[0] + 0.045 * Math.cos(q), 0, p[2] + 0.045 * Math.sin(q)],
-          [p[0] + 0.045 * Math.cos(q), height * 1.35, p[2] + 0.045 * Math.sin(q)],
+          [p[0] + 0.045 * Math.cos(q), height * 1.22, p[2] + 0.045 * Math.sin(q)],
         ],
         0.021,
         5,

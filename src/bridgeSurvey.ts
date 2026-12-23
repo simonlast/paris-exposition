@@ -65,15 +65,48 @@ export const concordeWall: [a: number, d: number][] = [
   [420.38, 57.97],
   [landEast, 88.8],
 ]
+// The same wall upstream, behind the floating baths, to where the next low quay juts
+// out: A-144_0005 shows its first 30 m, and the row of trees along the rest.
+export const upstreamWall: [a: number, d: number][] = [
+  [landEast, 88.8],
+  [545, 116],
+  [629, 143],
+  [629, 131.6],
+]
 // Today's lower road stands in the river of 1925 before that wall. Convex pieces in
 // site metres, clockwise from above, to take out of the surveyed city.
+const [turnC, turnS] = [1 / Math.hypot(1, 0.1), 0.1 / Math.hypot(1, 0.1)]
+const inSite = (a: number, d: number): [number, number] => [
+  a * turnC + d * turnS,
+  56 + d * turnC - a * turnS,
+]
 export function formerRiver(): [x: number, z: number][][] {
-  const [c, s] = [1 / Math.hypot(1, 0.1), 0.1 / Math.hypot(1, 0.1)]
-  const site = (a: number, d: number): [number, number] => [a * c + d * s, 56 + d * c - a * s]
-  return concordeWall.slice(1).map(([b, e], i) => {
-    const [a, d] = concordeWall[i]
-    return [site(a, -3), site(b, -3), site(b, e), site(a, d)]
+  const line = [...concordeWall, ...upstreamWall.slice(1, -1)]
+  return line.slice(1).map(([b, e], i) => {
+    const [a, d] = line[i]
+    return [inSite(a, -3), inSite(b, -3), inSite(b, e), inSite(a, d)]
   })
+}
+// The water that this gives back upstream, between today's wall and that of 1925.
+export function formerWater(): [x: number, z: number][] {
+  const today: [number, number][] = [
+    [629, 131],
+    [596.8, 120.9],
+    [landEast, 65.1],
+  ]
+  return [...upstreamWall.slice(0, -1), ...today].map(([a, d]) => inSite(a, d))
+}
+// The row of trees that stood along it, about 5 m behind the parapet. Their height is inferred.
+export function quayTrees() {
+  const row: [x: number, z: number, high: number][] = []
+  const [, turn, end] = upstreamWall
+  for (let a = 492, i = 0; a < end[0] - 4; a += 7.6, i++) {
+    const [p, q] = a < turn[0] ? [upstreamWall[0], turn] : [turn, end]
+    const d = p[1] + ((q[1] - p[1]) * (a - p[0])) / (q[0] - p[0])
+    const [x, z] = inSite(a + 0.5 * Math.sin(i * 2.3), d + 5.2 + 0.4 * Math.sin(i * 4.1))
+    row.push([x, z, 11 + 1.6 * Math.sin(i * 1.7)])
+  }
+  return row
 }
 const river = formerRiver()
 export const inFormerRiver = (x: number, z: number) =>
@@ -83,3 +116,36 @@ export const inFormerRiver = (x: number, z: number) =>
       return (c - a) * (z - b) - (d - b) * (x - a) > 0
     }),
   )
+
+// The low quay of the right bank just upstream of the Pont de la Concorde, where today's
+// street stands farther out (A-144_0005). The rest of it is drawn in river/concordeQuay.ts.
+const northBank = ([a, d]: readonly number[]): [x: number, z: number] => [
+  (a - 0.1 * d) / Math.sqrt(1.01),
+  -56 - (d + 0.1 * a) / Math.sqrt(1.01),
+]
+export const upstreamLowQuay = [
+  [
+    [468, -32.2],
+    [480, -38.4],
+    [480, -45],
+    [468, -45],
+  ],
+  [
+    [480, -38.4],
+    [504, -48.2],
+    [527, -62.6],
+    [480, -43.8],
+  ],
+].map((piece) => piece.map(northBank))
+// And the street beyond it, which then stood farther out than today's.
+export const upstreamStreet = [
+  [527, -62],
+  [530, -65],
+  [567.8, -84.9],
+  [580, -91.9],
+  [585, -97.8],
+  [601, -105.3],
+  [620, -109.3],
+  [640, -110.8],
+  [617.1, -97.4],
+].map(northBank)

@@ -1,0 +1,47 @@
+# Pools and still water
+
+The 1925 plates show small pools as dark water, a little green with silt (lightness 21 to 36 where it mirrors dark things), that mirrors trees and walls, still as glass, under a thin dark rim. Near your feet you see through it to a silty bottom. A45677, A45691 and A47088S show it best.
+
+## Use it
+
+- A rectangular basin: `stillWater(width, depth, { corner, sunk })` from `src/cours/pool.ts`. `sunk` is how far the water stands below the rim. `tiles` lays a tiled floor under clear water.
+- A sheet of any outline: `stillSheet(outline, { open: true })` from the same file.
+- Say `open: true` when nothing stands in the middle. The surroundings are then seen from the middle of the pool, instead of from near its edge.
+- Any other shape: name the group or mesh `glazed-water of …`, spelled that way, in a dark colour near 0x1a211b. The kit gives it the water and registers it for a mirror. Named `glazed water`, with a space, it is painted glass, flat and blue.
+- Everything outside the pools, the fountains and the river is dry. Only the wall under the rim is wet.
+- Don't paint the mirror. The code below finds what each pool shows.
+
+## Jets
+
+`addJet({ from, push, floor, bore })` from `src/renderer/jets.ts`, in metres and metres a second in the scene's frame, while the building is made. `floor` is the height where it lands and `bore` half the width of the thread. A clear thread leaves the pipe, wavers, breaks into drops and splashes. Every jet of the fair is one drawing of about 100 triangles a jet, moved by the graphics card. The jets are not in the mirror, where they would stand still.
+
+- Lalique's fountain (`src/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water.
+- The fountain heads of the main gate are plaster, cast to look like water. Nothing runs there.
+- Roux-Spitz's fountain stands dry over a still basin in its plate (volume XI, LXXVIII). No picture of it running was found on 23 December 2026. The Canadian Centre for Architecture has an album of the architect's fountains, not online ([record](https://www.cca.qc.ca/en/search/details/collection/object/421)).
+- Moser's garden (`src/outer/moser.ts`) has one tall jet by day, in the middle of the pebble round (volume XI, LVI). Its top is above the edge of the plate, so 3.3 m is a guess from how it thins. In A45406S it is turned off, with `off`.
+
+## How it works
+
+Within 45 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. While you walk, each of the nine sides is put together in six parts (`turn` of `renderStatic`), one every third frame, or every second within 12 m, and the mirror fades in when all are there. Each side puts out only the plants it sees. Release 36 put out those of the whole fair nine times, which took most of the time, so a quarter of a side cost two thirds of a whole one on the Mac mini. Two pools can have a mirror at a time.
+
+In a photograph, and for a walker who has stood still for ten frames, every pool gets a true mirror (`drawMirrors`): the fair drawn once more from the eye's own image under the water, as shop windows do. Nothing can tear, and edges are as sharp as the picture. It has to be in plain sight and fill at least a thousandth of the picture. A photograph has room for four, a walker for two, and there the mirror is put together in sixteen parts, one a frame, then fades in, and fades out at the next step. So the traced picture is only seen on the way.
+
+A second picture leaves out what stands within 2.9 m of the rim. When a ray passes behind an urn or a flower pot, both pictures are followed. Whatever the ray meets first counts: something in the second picture, or the next thing in the first one, where the ray comes out from behind the urn.
+
+`src/renderer/water.ts` holds the look: how much comes back at each angle, the bottom, the murk, and a breath of wind now and then.
+
+## Traps
+
+- The true mirror lies at the water, `sunk` below the sheet at the rim. When it lay at the rim, everything near the edge stood too high and the slab under the Polish urn was gone. It draws nothing lower than 4 cm above the sheet, because slabs seen from below are hollow.
+- A photo view says nothing about the mirror that somebody sees while walking. Look at both.
+- The hard places for the traced picture are narrow canals with pots along the rim, seen along their length from afar (A45406S).
+- A building closer than 2.9 m to the rim is cut open in the second picture, and shows its dark inside. So a ray must never stay in that picture once it has come out from behind the urn. When it did, A47088S had black hairlines and a dark rim round the mirrored vase.
+- What no side has filled must hold plain sky and never zeros. A distance of 0 stops every ray at once.
+- To try a change of the shader in seconds, read the stored picture back once and run `aroundGLSL` over it on an empty page.
+- Judge the mirror close up along pillars and urns. Teeth there mean steps that are too long.
+- The picture knows only the first thing in each direction. What hides behind an urn comes from the second picture, and what hides behind that is stretched.
+- Rays ignore whatever is lower than 10 cm above the water, because that is the paving. In the middle of a round or square basin the limit is 3 cm, so a pillar in the water touches its mirror image. A basin of an odd shape keeps 10 cm.
+- One place cannot see a pillar all round, and half its mirror image is lost. Put `pillar` in the name, `glazed-water round a pillar`. Then the second picture is taken from across it, instead of without the rim.
+- Plants that sway stand still in the mirror.
+- The bottom gets bright quickly in the sun. In the plates it is hardly there.
+- The mirror has to follow the sun: the pictures are made again when the light changes.

@@ -1,9 +1,10 @@
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { clusters, loose, ofTheirOwn, ready as cutter } from './cut.ts'
+import { clusters, loose, ofTheirOwn, ready as cutter, fewest } from './cut.ts'
 import { lenient, measured } from './measure.ts'
 import { writePieces, type Grain } from './file.ts'
 import type { Layout } from './sheet.ts'
+import { whereOf } from './apart.ts'
 
 const ready = Promise.all([cutter, MeshoptEncoder.ready])
 
@@ -24,6 +25,8 @@ export type Job = {
   massed?: Massed
   /** How the numbers of a vertex lie together on the card. */
   layout: Layout
+  /** Where its pieces lie in the library, if its numbers stayed behind (apart.ts). */
+  where?: number[]
 }
 /** A shape in pieces, ready to be kept or sent (file.ts). */
 import type { Source } from './store.ts'
@@ -55,8 +58,10 @@ export function jobOf(
   scale: number,
   layout: Layout,
 ): Job {
+  const where = whereOf(g, from, count, scale, layout)
   return {
     layout,
+    ...(where && { where }),
     index: g.index?.array,
     from,
     count,
@@ -136,8 +141,10 @@ export async function cutShape({
     others.flatMap(({ name, size }) =>
       Array.from({ length: size }, (_, k) => k < (told.mixes![name] ?? 0)),
     )
-  const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts, mixes)
-  if (massed && !told?.stirred) measured(shape, position, extra, size, shades)
+  const measures = !!massed && !told?.stirred
+  const until = measures ? fewest : undefined
+  const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts, mixes, until)
+  if (measures) measured(shape, position, extra, size, shades)
   // In a mass of leaves one that is a little off is hard to find.
   else if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= lenient
   const own = ofTheirOwn(shape)
@@ -245,10 +252,11 @@ function stretch(p: Float32Array, uv: Float32Array, index: Uint32Array, size: nu
 }
 
 // A few workers that take one shape after another. A page that is walked in
-// needs the rest of the machine.
+// needs the rest of the machine. More than four at once ask for so many files that
+// Chrome turns some down.
 export function cutters(alone = false) {
   const cores = navigator.hardwareConcurrency || 4
-  const count = alone ? cores : Math.max(1, Math.min(4, cores - 3))
+  const count = Math.min(4, alone ? cores : Math.max(1, cores - 3))
   type Task = { job: Job; done: (c: Packed | undefined) => void; failed: (e: Error) => void }
   const waiting: Task[] = []
   const free: Worker[] = []

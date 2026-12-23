@@ -3,6 +3,7 @@ import * as T from 'three'
 // The general air model closes to the horizon colour before 1.5 km, where
 // the grounds used to end. Keep that model up close and carry on beyond it
 // with ordinary extinction, so the city thins out instead of vanishing.
+// The rate is measured: the darkest tones of six plates, each against its distance.
 // airLight prepends its functions to any standard material it finds. It
 // leaves this block alone because the usual output include is already gone.
 // Air in front of a tall thing cannot outshine the sky behind it, and that
@@ -10,7 +11,7 @@ import * as T from 'three'
 // tower against the light stands out dark as it does in the plates.
 // In a mist the veil is as bright as the sky and hides all but a ghost (A48037S).
 // Both can name uniforms instead.
-export const distantAir = (perMetre: number | string = 0.00062, tall?: string) => `
+export const distantAir = (perMetre: number | string = 0.0004, tall?: string) => `
   {
     float metres=length(eyeOffset);
     vec3 heading=eyeOffset/max(metres,.001);

@@ -25,6 +25,13 @@ let record: Recorded | undefined
 export const keepMade = (key: string, found: Made) => void kept.set(key, found)
 export const recordShapes = (): Recorded => (record = { made: new Map(), reliefs: new Map(), tiers: [] })
 
+/** The same for shapes that no builder makes: nothing if they did not come. */
+export function takeMade<R>(key: string) {
+  const found = kept.get(key) as Made<R> | undefined
+  kept.delete(key)
+  return found
+}
+
 export function made<R = undefined>(key: string, build: () => Made<R>) {
   const found = kept.get(key) as Made<R> | undefined
   if (found) {

@@ -4,6 +4,7 @@ import * as T from 'three'
 import { ground, house, look, valley } from '/examples/marquetry/valley.ts'
 import { movesAlone, stage } from '/examples/marquetry/stage.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
+import { byParts } from '/src/marquetry/joined.ts'
 
 const wide = 480,
   high = 300
@@ -50,7 +51,12 @@ async function open(plain, size = {}, canvas = document.createElement('canvas'),
       // A picture without new shadows takes the fast way, once its draws were written down.
       for (let k = 0; k < 3 && joined && !shown.repeated(); k++) shown.draw()
       if (joined && !shown.repeated()) throw Error('Nothing was repeated')
-      return Array.from(await shown.read())
+      const picture = Array.from(await shown.read())
+      if (joined) {
+        await turn()
+        if (!joined.told().showing) throw Error('Nothing was drawn bare first')
+      }
+      return picture
     },
     close() {
       renderer.dispose()
@@ -125,8 +131,15 @@ export const cases = {
       ['from above', 0, 60, 0, 30, -0.45],
     ]) {
       look(it.world.camera, x, z, yaw, rise, pitch)
+      const askers = it.joined?.chooser()?.askers
+      askers?.()
       told[name] = await it.rest()
       pictures[name] = await it.picture()
+      if (!askers) continue
+      // Each view tells how much it needs, and the eye and the sun always need something.
+      const needs = Object.fromEntries(askers().map(({ called, bytes }) => [called, bytes]))
+      if (!needs.eye || !needs.sun) throw Error('Nobody asked: ' + JSON.stringify(askers()))
+      told[name].needs = needs
     }
     return pictures
   },
@@ -375,5 +388,61 @@ export const cases = {
     told['after a rest'] = await it.rest()
     pictures['after a rest'] = await it.picture()
     return pictures
+  },
+  // The shadow map is drawn once, and then a part at a time, each until it lacks nothing.
+  async 'a kept shadow in parts'(plain, told) {
+    const it = await open(plain, { trees: 90, grass: 3000, houses: 8 })
+    const { sun, joined, renderer } = it
+    const { shadow } = sun
+    const { camera } = shadow
+    if (joined) byParts.add(camera)
+    await it.ready
+    look(it.world.camera, 0, 9, 0)
+    told.view = await it.rest()
+    if (joined) {
+      const across = 4
+      const [viewport, { map }] = [shadow.getViewport(0), shadow]
+      const { left, right, bottom, top } = camera
+      map.scissorTest = true
+      const part = (x, y, wide, seen = true) => {
+        viewport.set(x * wide, y * wide, wide, wide)
+        map.scissor.set(viewport.x, viewport.y, seen ? wide : 0, seen ? wide : 0)
+        map.scissor.multiplyScalar(map.width)
+        camera.left = left + x * wide * (right - left)
+        camera.right = camera.left + wide * (right - left)
+        camera.bottom = bottom + y * wide * (top - bottom)
+        camera.top = camera.bottom + wide * (top - bottom)
+        camera.updateProjectionMatrix()
+        renderer.shadowMap.needsUpdate = true
+        it.draw()
+      }
+      let asks = 0,
+        most = 0
+      for (let k = 0; k < across ** 2; k++) {
+        const at = [k % across, Math.floor(k / across), 1 / across]
+        for (let tries = 0; ; tries++) {
+          if (tries > 20) throw Error(`Part ${k} never has all it needs`)
+          part(...at, false)
+          asks++
+          let state
+          for (let n = 0; n < 200; n++) {
+            await it.turn()
+            state = joined.partOf(camera)
+            if (state.whole || (state.known && state.came)) break
+            joined.store().load(16e6)
+          }
+          if (state.whole) break
+        }
+        part(...at)
+        most = Math.max(most, joined.store().used)
+      }
+      Object.assign(told.view, { asks, held: most })
+      // The visitor's picture looks the whole map up.
+      Object.assign(camera, { left, right, bottom, top })
+      camera.updateProjectionMatrix()
+      shadow.updateMatrices(sun)
+      renderer.shadowMap.needsUpdate = false
+    }
+    return { view: await it.picture() }
   },
 }

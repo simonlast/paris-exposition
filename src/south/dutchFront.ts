@@ -7,9 +7,9 @@ import { both } from '../kit.ts'
 import { ease, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 
-const wall = 0xefe6d6,
-  pale = 0xf8f2e5,
-  stone = 0xd9cfbe
+const wall = 0xebe6df,
+  pale = 0xf5f2ec,
+  stone = 0xd4d0c8
 export const dutch = { half: 8.97, mural: 7.78, foot: 4.87, side: 8.81, peak: 11.06, door: 0.09 }
 const { half, door } = dutch
 // Doorway: 3.23 m wide between the jambs, its head and the bar under the lights.
@@ -19,7 +19,14 @@ const gap = 1.615,
   bar = 2.94
 
 // Thin rods between points, for the lead lines and the letters.
-const rod = ([x, y]: number[], [X, Y]: number[], z: number, w: number, d: number, paint: number) => {
+export const rod = (
+  [x, y]: number[],
+  [X, Y]: number[],
+  z: number,
+  w: number,
+  d: number,
+  paint: number,
+) => {
   const l = Math.hypot(X - x, Y - y)
   const g = new T.BoxGeometry(w, l, d).rotateZ(-Math.atan2(X - x, Y - y))
   return painted(g.translate((x + X) / 2, (y + Y) / 2, z), paint)
@@ -144,7 +151,7 @@ export function dutchGable(plain = false) {
     // Door surround and its name plate, PAYS BAS in thin tall capitals.
     add(slab(door + i * 1.89, 0, 0.06, 0.55, head, 0.12, pale))
     if (plain) continue
-    add(slab(door + i * 1.89, 2.36, 0.13, 0.52, 0.26, 0.025, 0xeae3d5))
+    add(slab(door + i * 1.89, 2.36, 0.13, 0.52, 0.26, 0.025, 0xe6e3dd))
     add(...name(door + i * 1.89 - 0.21, 2.41, 0.146))
   }
   // Surround over the door, the slab of pale blocks and the course above it.
@@ -155,14 +162,14 @@ export function dutchGable(plain = false) {
   if (plain)
     add(
       slab(door, 6.2, 0.46, 5.4, 0.36, 0.92, (x, y, z) =>
-        mix(0xcfc5b4, 0xf5efe2, cloud(x * 2 + z, y * 6 + z * 3)),
+        mix(0xcfc5b4, 0xf2efe9, cloud(x * 2 + z, y * 6 + z * 3)),
       ),
     )
   for (let k = 0; k < (plain ? 0 : 10); k++) {
     const x = door + (k - 4.5) * 0.546
     const marble = (X: number, y: number, z: number) => {
       const vein = Math.abs(cloud(X * 2.6 + k * 3.1 + y, y * 4 + z * 2.2 + 0.7 * X) - 0.5)
-      const tone = mix(0xe6ddcd, 0xfaf5ea, cloud(X * 3 + k, y * 5 + z * 4))
+      const tone = mix(0xe2ddd6, 0xf7f5f0, cloud(X * 3 + k, y * 5 + z * 4))
       return vein < 0.035 ? mix(0xb5a995, tone, vein / 0.035) : tone
     }
     add(slab(x, 6.2, 0.16, 0.54, 0.34, 0.32, marble))
@@ -188,7 +195,7 @@ export function dutchGable(plain = false) {
   for (const i of both) add(slab(door + i * (gap - 0.01), sill, -0.17, 0.02, head - sill, 0.34, pale))
   add(
     slab(door, 0, 0.55, 5.3, 0.11, 1.1, 0xcfc6b5),
-    slab(door, 0.11, 0.36, 4.5, 0.11, 0.72, 0xdad1c0),
+    slab(door, 0.11, 0.36, 4.5, 0.11, 0.72, 0xd6d1ca),
     slab(door, 0, -0.1, 3.2, sill, 0.5, 0xc4bba9),
   )
   return fuse(...parts)
@@ -386,7 +393,10 @@ function vine(w: number, h: number, turns: number, paint: number) {
 // stands shut on the left and a dark one a little open on the right.
 // The lights over the door alone, or with the leaves and the room below them.
 export const dutchGrille = () => dutchDoor(true)
-export function dutchDoor(only = false) {
+// Bernard's court has the same grille on dark glass, without the pale lines (A46160).
+export const dancersGrille = () => dutchDoor(true, false)
+export const grilleSize = { door, bay: 1.077, foot: bar + 0.06, head }
+export function dutchDoor(only = false, lines = true) {
   const iron = 0x35332e,
     parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
@@ -407,14 +417,14 @@ export function dutchDoor(only = false) {
       add(rod([x + i * 0.1, 3.93], [x + i * 0.35, y0 + band], z, 0.018, 0.024, iron))
       add(slab(x + i * 0.1, 3.93, z, 0.018, 0.4, 0.034, iron))
       // Pale lines of the lower light, in the shape of a house upside down.
-      const lines: [number, number][] = [
+      const line: [number, number][] = [
         [0.02, 0.7],
         [0.29, 0.5],
         [0.29, 0.3],
         [0.11, band + 0.02],
       ]
-      for (let q = 1; q < lines.length; q++) {
-        const [a, b] = [lines[q - 1], lines[q]]
+      for (let q = 1; lines && q < line.length; q++) {
+        const [a, b] = [line[q - 1], line[q]]
         add(rod([x + i * a[0], y0 + a[1]], [x + i * b[0], y0 + b[1]], z - 0.012, 0.012, 0.012, 0xb4b1a4))
       }
     }
@@ -441,7 +451,7 @@ export function dutchDoor(only = false) {
     slab(door, sill, deep, 3.9, 1.35, 0.05, 0xb09a78),
     slab(door, sill + 1.35, deep, 3.9, 0.05, 0.08, 0x5c4a36),
   )
-  add(slab(door, sill + 1.4, deep, 3.9, 3.7, 0.04, 0xd8d2c4))
+  add(slab(door, sill + 1.4, deep, 3.9, 3.7, 0.04, 0xd5d2cc))
   add(slab(door, sill - 0.02, -1.5, 3.9, 0.03, 2.4, 0x6f6455))
   return fuse(...parts)
 }
@@ -495,7 +505,7 @@ export function dutchGlass(plain = false) {
         const dull = mix(0x85877f, 0xa3a49a, cloud(x * 2.3 + k, y * 1.7))
         const low = mix(shade(dull, 0.88), dull, ease(3.4, 3.9, y))
         if (plain) return mix(0x9a9f9f, 0x7f8688, cloud(x * 1.9 + k, y * 1.3))
-        return mix(shade(low, 1 - 0.35 * ease(4.9, 5.3, y)), 0xf1efe6, Math.min(1, lit))
+        return mix(shade(low, 1 - 0.35 * ease(4.9, 5.3, y)), 0xf0efeb, Math.min(1, lit))
       },
     ),
   )
@@ -546,12 +556,12 @@ function packed(u: number, v: number): [number, number] {
   }
   const rim = Math.max(0, best - next)
   const folds = 0.16 * Math.sin(34 * (u * 0.8 + v) + 5 * u * v)
-  return [Math.min(1, Math.sqrt(Math.min(1, rim * 2.2)) * 0.8 + 0.15 * best + folds * rim), rim]
+  return [Math.min(1, Math.sqrt(Math.min(1, rim * 6)) * 0.62 + 0.28 * best + folds * rim), rim]
 }
 
 // Gate pier, 0.44 m square and 2.4 m high: an open frame with a thin bar in each
 // face, a carved block at the top and a domed jar with a zigzag belt.
-const lattice = 0xf6f0e4
+const lattice = 0xf3f0eb
 export function gatePier() {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
@@ -571,7 +581,7 @@ export function gatePier() {
       slab(i * 0.175, 0.12, 0, 0.03, 1.4, 0.045, lattice),
     )
   add(slab(0, 1.56, 0, 0.284, 0.34, 0.284, 0xbfb6a5), slab(0, 1.88, 0, 0.43, 0.06, 0.43, lattice))
-  add(slab(0, 1.94, 0, 0.36, 0.03, 0.36, 0xd8cfbf))
+  add(slab(0, 1.94, 0, 0.36, 0.03, 0.36, 0xd4cfc9))
   // Shallow carving packed edge to edge: round heads of leaves over long
   // folds, traced from the near pier of A47175S. Turned round for two faces.
   for (let f = 0; f < 4; f++)
@@ -581,17 +591,17 @@ export function gatePier() {
         44,
         (u, v): V3 => {
           const e = Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 16)
-          return [(u - 0.5) * 0.28, 1.56 + 0.33 * v, 0.143 + 0.009 * e * packed(f % 2 ? 1 - u : u, v)[0]]
+          return [(u - 0.5) * 0.28, 1.56 + 0.33 * v, 0.143 + 0.007 * e * packed(f % 2 ? 1 - u : u, v)[0]]
         },
         (x, y) => {
           const u = x / 0.28 + 0.5
           const [h, rim] = packed(f % 2 ? 1 - u : u, (y - 1.56) / 0.33)
-          return mix(0xcdc4b4, mix(0xd9d0c0, 0xe6dece, h), Math.min(1, rim * 4))
+          return mix(0xcbc5bb, mix(0xd6d2ca, 0xe3ded6, h), Math.min(1, 0.35 + rim * 9))
         },
       ).rotateY((f * Math.PI) / 2),
     )
   const cast = (x: number, y: number, z: number) =>
-    mix(0xcdc4b4, 0xe4dccd, cloud(x * 14 + z * 11, y * 13))
+    mix(0xcdc4b4, 0xe0dcd6, cloud(x * 14 + z * 11, y * 13))
   add(
     turned(
       [
@@ -606,43 +616,41 @@ export function gatePier() {
     turned(
       [
         [0.09, 2.012],
-        [0.156, 2.006],
-        [0.158, 2.013],
-        [0.148, 2.035],
-        [0.144, 2.06],
-        [0.1385, 2.064],
-        [0.1385, 2.146],
-        [0.144, 2.15],
-        [0.145, 2.188],
-        [0.15, 2.192],
-        ...Array.from({ length: 17 }, (_, k): [number, number] => {
-          const a = (k / 16) * (Math.PI / 2)
-          return [0.151 * Math.cos(a) ** 0.85, 2.2 + 0.187 * Math.sin(a)]
+        [0.145, 2.008],
+        [0.15, 2.013],
+        [0.1495, 2.04],
+        [0.1475, 2.105],
+        [0.1495, 2.17],
+        [0.1495, 2.189],
+        [0.1455, 2.193],
+        [0.1455, 2.197],
+        // A globe that sinks a little into the drum: widest above the joint.
+        ...Array.from({ length: 21 }, (_, k): [number, number] => {
+          const a = -0.32 + (k / 20) * (Math.PI / 2 + 0.32)
+          return [0.1535 * Math.cos(a), 2.248 + 0.1535 * Math.sin(a)]
         }),
       ],
       48,
       cast,
     ),
   )
-  // Two raised zigzags cross into a row of ten diamonds.
-  const n = 10,
-    m = 5
-  for (let k = 0; k < n * m; k++)
-    for (const s of both) {
-      const at = (j: number) => {
-        const a = (j / (n * m)) * Math.PI * 2,
-          t = (j / m) % 2,
-          up = s * (Math.abs(t - 1) * 2 - 1) * 0.034
-        return new T.Vector3(0.1405 * Math.sin(a), 2.105 + up, 0.1405 * Math.cos(a))
-      }
-      const p = at(k),
-        q = at(k + 1)
-      const g = new T.BoxGeometry(0.009, p.distanceTo(q) + 0.002, 0.009)
-      g.applyQuaternion(
-        new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), q.clone().sub(p).normalize()),
-      )
-      add(painted(g.translate(...p.add(q).multiplyScalar(0.5).toArray()), 0xf1eadd))
-    }
+  // Two flat ribbons wave round the drum and cross, so low that only their edges show.
+  const n = 8,
+    m = 14
+  for (const s of both)
+    add(
+      sheet(
+        n * m,
+        3,
+        (u, v): V3 => {
+          const a = 2 * Math.PI * u,
+            y = 2.103 + s * 0.031 * Math.sin((n / 2) * a) + (v - 0.5) * 0.011
+          const r = 0.1472 + (v > 0.2 && v < 0.8 ? 0.0032 : 0)
+          return [r * Math.sin(a), y, r * Math.cos(a)]
+        },
+        (x, y, z) => shade(cast(x, y, z), 0.93),
+      ),
+    )
   return fuse(...parts)
 }
 // One 1.68 m length of the fence along x: thin squares of 25 by 21 cm, every

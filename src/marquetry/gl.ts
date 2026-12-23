@@ -2,12 +2,13 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { againOn, type Drawn, type Repeats } from './again'
+import { namesOn, showsOf, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection } from './glsl.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
 /** Gives the WGSL of a stage, at once if it is known already. */
-export type Compile = (text: string, stage: 'vertex' | 'fragment') => string | Promise<string>
+export type Compile = (text: string, stage: 'vertex' | 'fragment') => string
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any
 
@@ -37,6 +38,8 @@ type Picture = {
   reads: (Read | undefined)[]
   /** Whether a list may hold it, and has to hear when it changes. */
   listed?: boolean
+  /** Holds depth with near at 1 and far at 0, see `hold`. */
+  turned?: boolean
 }
 /** A picture as a program sees it. Each has a number of its own. */
 type Read = { id: number; view: GPUTextureView; sampler: GPUSampler; type: string }
@@ -57,12 +60,14 @@ export type Card = {
     index: GPUBuffer,
     args: GPUBuffer,
     offset: number,
-    kept?: { by: Repeats; as: number },
+    kept?: { by: Repeats; as: number; shows?: Shows },
   ): void
-  repeats(likely?: string[]): Repeats
+  repeats(likely?: string[], shows?: Shows): Repeats
+  /** Finds out what shows of one list of corners. */
+  shows(): Shows
   /** Forget what can no longer be drawn. To be called before asking what it needs. */
   fresh(list: Repeats): void
-  repeat(list: Repeats): void
+  repeat(list: Repeats, shows?: Shows): void
 }
 type Side = { picture: Picture; level: number; layer: number }
 type Frame = {
@@ -100,6 +105,8 @@ type Feed = {
   cast: string[]
   version: number
   rooms: [Room, number][]
+  /** So many copies can share a number, and no more. */
+  shared: number
   woven?: GPUBuffer
 }
 type Place = {
@@ -122,6 +129,11 @@ type Program = {
   /** Where its numbers are in the ring, and how much room they may take. */
   at: Uint32Array
   need: number
+  /** It may leave dots out by itself, or say how deep they are. */
+  holes?: boolean
+  /** Where a dot lies in the picture, if its dots ask, and for which part it was said. */
+  dots?: Location
+  view?: unknown
   pictures?: { name: string; binding: number; type: string; kind: Kind; shadow: boolean }[]
   units: Map<string, number>
   active: { name: string; size: number; type: number }[]
@@ -130,8 +142,6 @@ type Program = {
   ways: Way
   bounds: number
   numbers?: GPUBindGroupLayout
-  /** How many stages are still being translated. Until then nothing is drawn with it. */
-  waits: number
   loose?: GPUBindGroup
   failed?: string
 }
@@ -199,7 +209,12 @@ export async function glOver(
   const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
   if (!adapter) throw Error(noWebGPU)
   const features = (
-    ['float32-filterable', 'float32-blendable', 'rg11b10ufloat-renderable'] as GPUFeatureName[]
+    [
+      'float32-filterable',
+      'float32-blendable',
+      'rg11b10ufloat-renderable',
+      'primitive-index',
+    ] as GPUFeatureName[]
   ).filter((f) => adapter.features.has(f))
   const limits: Record<string, number> = {}
   for (const k of [
@@ -216,7 +231,11 @@ export async function glOver(
     'maxStorageBuffersPerShaderStage',
   ] as const)
     limits[k] = adapter.limits[k]
-  const device = await adapter.requestDevice({ requiredFeatures: features, requiredLimits: limits })
+  const device = await adapter
+    .requestDevice({ requiredFeatures: features, requiredLimits: limits })
+    .catch((cause) => {
+      throw Error(noWebGPU, { cause })
+    })
   const { queue } = device
   const told = new Set<string>()
   const once = (text: string) => {
@@ -240,6 +259,8 @@ export async function glOver(
     passOf: Frame | undefined
   const doomed: { destroy(): void }[] = []
   const later: (() => void)[] = []
+  // What the card has to do before the present work.
+  const ahead: GPUCommandBuffer[] = []
   const count = { draws: 0, passes: 0, submits: 0, pipelines: 0, groups: 0 }
 
   // Numbers for the programs, one after another in one buffer.
@@ -318,7 +339,7 @@ export async function glOver(
       )
     }
     if (ringAt) queue.writeBuffer(ringCard, 0, ring, 0, ringAt)
-    queue.submit([encoder.finish()])
+    queue.submit([...ahead.splice(0), encoder.finish()])
     count.submits++
     encoder = undefined
     ringAt = 0
@@ -417,6 +438,22 @@ export async function glOver(
   const wrap = (n: number): GPUAddressMode =>
     n === C.REPEAT ? 'repeat' : n === C.MIRRORED_REPEAT ? 'mirror-repeat' : 'clamp-to-edge'
   const mipped = (n: number) => n !== C.NEAREST && n !== C.LINEAR
+  // Depth that no program reads is kept the other way round, near at 1 and far at 0. A
+  // fraction is finest near 0, which makes up for how a camera crowds what is far away: with
+  // the nearest thing at 12 cm, steps are 2 cm at 200 m in WebGL and far below 1 mm here.
+  // So a pane just before a wall stays there. The stages do it themselves, see `turned` in
+  // glsl.ts, and a copy that a program may read is turned back.
+  function hold(p: Picture, format: GPUTextureFormat, w: number, h: number, samples = 1) {
+    allot(p, format, w, h, 1, 1, samples)
+    p.turned = format === 'depth32float'
+  }
+  const turned = (f: Frame) => !!f.depth?.picture.turned
+  const around: Partial<Record<GPUCompareFunction, GPUCompareFunction>> = {
+    less: 'greater',
+    'less-equal': 'greater-equal',
+    greater: 'less',
+    'greater-equal': 'less-equal',
+  }
   const compares = (n: number): GPUCompareFunction =>
     (
       [
@@ -586,7 +623,7 @@ export async function glOver(
     const color = ground.color[0]?.picture ?? pictureOf('2d'),
       depth = ground.depth?.picture ?? pictureOf('2d')
     allot(color, 'rgba8unorm', w, h, 1, 1)
-    allot(depth, 'depth32float', w, h, 1, 1)
+    hold(depth, 'depth32float', w, h)
     ground.color = [{ picture: color, level: 0, layer: 0 }]
     ground.depth = { picture: depth, level: 0, layer: 0 }
   }
@@ -679,7 +716,7 @@ export async function glOver(
             depthStencilAttachment: {
               view: sideView(depth),
               depthLoadOp: clear?.depth !== undefined ? 'clear' : 'load',
-              depthClearValue: clear?.depth ?? 1,
+              depthClearValue: turned(f) ? 1 - (clear?.depth ?? 1) : (clear?.depth ?? 1),
               depthStoreOp: 'store',
               ...(depth.picture.format.includes('stencil')
                 ? {
@@ -735,7 +772,8 @@ export async function glOver(
     return [a, b, Math.max(0, Math.min(W, x + w) - a), Math.max(0, Math.min(H, y + h) - b)]
   }
 
-  function clear(mask: number, value?: number[]) {
+  /** Clears what may be written inside the scissor. With `only`, one of several pictures. */
+  function clear(mask: number, value?: number[], only?: number, far = s.depth) {
     const f = s.draw,
       size = sizeOf(f),
       box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, size) : [0, 0, ...size]
@@ -748,9 +786,13 @@ export async function glOver(
       const c = f.clear ?? { color: [] }
       if (paints)
         f.color.forEach(
-          (side, i) => side && f.draws[i] !== false && (c.color[i] = value ?? [...s.color]),
+          (side, i) =>
+            side &&
+            f.draws[i] !== false &&
+            (only === undefined || only === i) &&
+            (c.color[i] = value ?? [...s.color]),
         )
-      if (deep) c.depth = Math.min(1, Math.max(0, s.depth))
+      if (deep) c.depth = Math.min(1, Math.max(0, far))
       if (stencil) c.stencil = s.stencil
       if (pass && passOf === f) endPass()
       f.clear = c
@@ -763,16 +805,17 @@ export async function glOver(
     const samples = (f.color.find((c) => c) ?? f.depth)!.picture.samples
     const names = colors.map((c) => c?.picture.format)
     const writes = s.mask.reduce((n, m, i) => n + (m ? 1 << i : 0), 0)
-    const outs = names
-      .map((n, i) => (n ? `@location(${i}) c${i}:vec4<${/uint/.test(n) ? 'u32' : 'f32'}>,` : ''))
-      .join('')
+    const written = (i: number) =>
+      paints && f.draws[i] !== false && (only === undefined || only === i) ? writes : 0
+    const kind = (n: string) => (/uint/.test(n) ? 'u32' : /sint/.test(n) ? 'i32' : 'f32')
+    const outs = names.map((n, i) => (n ? `@location(${i}) c${i}:vec4<${kind(n)}>,` : '')).join('')
     const pipeline = helper(
-      ['clear', names, f.depth?.picture.format, samples, writes, paints, deep].join(),
-      `struct O{${outs}@builtin(frag_depth) d:f32};@group(0) @binding(0) var<uniform> u:array<vec4f,2>;
-      @fragment fn f(i:V)->O{var o:O;${names.map((n, i) => (n ? `o.c${i}=vec4<${/uint/.test(n) ? 'u32' : 'f32'}>(u[0]);` : '')).join('')}o.d=u[1].x;return o;}`,
+      ['clear', names, f.depth?.picture.format, samples, names.map((_, i) => written(i)), deep].join(),
+      `struct O{${outs}${f.depth ? '@builtin(frag_depth) d:f32' : ''}};@group(0) @binding(0) var<uniform> u:array<vec4f,2>;
+      @fragment fn f(i:V)->O{var o:O;${names.map((n, i) => (n ? `o.c${i}=vec4<${kind(n)}>(u[0]);` : '')).join('')}${f.depth ? 'o.d=u[1].x;' : ''}return o;}`,
       {
         fragment: {
-          targets: names.map((n) => (n ? { format: n, writeMask: paints ? writes : 0 } : null)),
+          targets: names.map((n, i) => (n ? { format: n, writeMask: written(i) } : null)),
         } as Any,
         multisample: { count: samples },
         depthStencil: f.depth
@@ -781,7 +824,7 @@ export async function glOver(
       },
     )
     const at = room(32)
-    new Float32Array(ring.buffer, at, 8).set([...(value ?? s.color), s.depth, 0, 0, 0])
+    new Float32Array(ring.buffer, at, 8).set([...(value ?? s.color), turned(f) ? 1 - far : far, 0, 0, 0])
     p.setPipeline(pipeline)
     p.setBindGroup(
       0,
@@ -859,26 +902,21 @@ export async function glOver(
     )
     const { stages, reflection } = toVulkan(vertex, fragment)
     p.about = reflection
+    p.holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
     p.sources = [vertex, fragment]
     // glslang tells only what is really used, as WebGL does.
-    const made = stages.map((text, i) => compile(text, i ? 'fragment' : 'vertex'))
-    const arrive = (wgsl: string[]) => {
-      const seen = wgsl.map(reached)
-      for (const x of reflection.pictures) {
-        x.stages = 0
-        wgsl.forEach((text, i) => {
-          const v = text.match(
-            RegExp(`@group\\(1\\)\\s*@binding\\(${x.binding}\\)\\s*var\\s+(\\w+)`),
-          )?.[1]
-          if (v && seen[i].has(v)) x.stages |= 1 << i
-        })
-      }
-      reflection.pictures = reflection.pictures.filter((x) => x.stages)
-      p.stages.set('fragment', shaderOf(wgsl[1]))
-      p.stages.set('', shaderOf(wgsl[0]))
+    const wgsl = stages.map((text, i) => compile(text, i ? 'fragment' : 'vertex'))
+    const seen = wgsl.map(reached)
+    for (const x of reflection.pictures) {
+      x.stages = 0
+      wgsl.forEach((text, i) => {
+        const v = text.match(RegExp(`@group\\(1\\)\\s*@binding\\(${x.binding}\\)\\s*var\\s+(\\w+)`))?.[1]
+        if (v && seen[i].has(v)) x.stages |= 1 << i
+      })
     }
-    if (made.every((text) => typeof text === 'string')) arrive(made)
-    else arriving(p, Promise.all(made), arrive)
+    reflection.pictures = reflection.pictures.filter((x) => x.stages)
+    p.stages.set('fragment', shaderOf(wgsl[1]))
+    p.stages.set('', shaderOf(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
       const f = new Float32Array(size / 4)
       return { f, i: new Int32Array(f.buffer), b: new Uint8Array(f.buffer), dirty: true }
@@ -905,6 +943,8 @@ export async function glOver(
         })
       }
     })
+    p.dots = p.locations.get('dotView')
+    p.view = undefined
     for (const x of reflection.pictures) {
       const called = x.name + (x.list ? '[0]' : '')
       p.active.push({ name: called, size: 1, type: typeNames[x.type] })
@@ -923,16 +963,6 @@ export async function glOver(
       ],
     })
   }
-  function arriving<X>(p: Program, made: Promise<X>, arrive: (made: X) => void) {
-    p.waits++
-    made.then(arrive).then(
-      () => void p.waits--,
-      (e) => {
-        p.failed = String((e as Error).message)
-        once('Program: ' + p.failed.slice(0, 600))
-      },
-    )
-  }
   const shaderOf = (code: string) => {
     const module = device.createShaderModule({ code: 'diagnostic(off,derivative_uniformity);\n' + code })
     module.getCompilationInfo().then(
@@ -945,15 +975,13 @@ export async function glOver(
     )
     return module
   }
-  // A stage that is only needed for some draws. Nothing until it is translated.
+  // A stage that is only needed for some draws.
   function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl) {
     const found = p.stages.get(key)
     if (found) return found
-    const keep = (wgsl: string) => void p.stages.set(key, shaderOf(turn(wgsl)))
-    const made = compile(text(), key === 'cover' ? 'fragment' : 'vertex')
-    if (typeof made === 'string') keep(made)
-    else arriving(p, made, keep)
-    return p.stages.get(key)
+    const made = shaderOf(turn(compile(text(), key === 'cover' ? 'fragment' : 'vertex')))
+    p.stages.set(key, made)
+    return made
   }
   const coverStage = (p: Program) =>
     extra(
@@ -961,6 +989,16 @@ export async function glOver(
       'cover',
       () => toVulkan(p.sources[0], p.sources[1], new Set(), true).stages[1],
       (wgsl) => wgsl.replace(/@location\(15\)( @interpolate\([^)]*\))?/, '@builtin(sample_mask)'),
+    )
+  let forNames: Names | undefined
+  const names = () => (forNames ??= namesOn(device))
+  const bareStage = (p: Program, cast: string[]) =>
+    extra(
+      p,
+      'bare ' + cast,
+      () =>
+        toVulkan(p.sources[0], p.sources[1], new Set(cast), false, names().counts ? 'counted' : 'pulled')
+          .stages[0],
     )
   const vertexStage = (p: Program, cast: string[]) =>
     extra(p, cast.join(), () => toVulkan(p.sources[0], p.sources[1], new Set(cast)).stages[0])
@@ -1113,7 +1151,15 @@ export async function glOver(
       if (same) return known
     }
     drop(known?.woven)
-    const feed: Feed = { id: 0, layout: [], from: [], cast: [], version: v.version, rooms: [] }
+    const feed: Feed = {
+      id: 0,
+      layout: [],
+      from: [],
+      cast: [],
+      version: v.version,
+      rooms: [],
+      shared: Infinity,
+    }
     const groups = new Map<string, number>()
     const blanks = new Map<GPUBuffer, number>()
     const add = (
@@ -1163,12 +1209,16 @@ export async function glOver(
         }
         const format = vertexFormat(a)
         feed.rooms.push([a.buffer, a.buffer.version])
+        // A card has no numbers that change with every so many copies. Where all copies share
+        // one, it stands still.
+        const still = a.divisor > 1
+        if (still) feed.shared = Math.min(feed.shared, a.divisor)
         const taken = bytesOf(a.type) * (bytesOf(a.type) < 4 && a.size === 3 ? 4 : a.size)
         if (stride % 4 || a.offset % 4 || (a.offset % stride) + taken > stride)
           add(
             { shaderLocation, offset: 0, format },
             repack(a.buffer, a, stride, each),
-            Math.ceil(each / 4) * 4,
+            still ? 0 : Math.ceil(each / 4) * 4,
             step,
             0,
           )
@@ -1177,7 +1227,7 @@ export async function glOver(
           add(
             { shaderLocation, offset, format },
             a.buffer.gpu,
-            stride,
+            still ? 0 : stride,
             step,
             a.offset - offset,
             a.buffer,
@@ -1251,7 +1301,10 @@ export async function glOver(
   }
   const samplesOf = (f: Frame) => (f.color.find((c) => c) ?? f.depth)!.picture.samples
   const pipelines = new Map<string, GPURenderPipeline>()
-  const layouts = new Map<string, { group: GPUBindGroupLayout; whole: GPUPipelineLayout }>()
+  const layouts = new Map<
+    string,
+    { group: GPUBindGroupLayout; whole: GPUPipelineLayout; bare?: GPUPipelineLayout }
+  >()
   const blanks = new Map<string, Picture>()
   const blankOf = (kind: Kind, type: string) => {
     const format: GPUTextureFormat = type.endsWith('Shadow')
@@ -1356,10 +1409,15 @@ export async function glOver(
   // What the pipeline was made for: program, mode, pictures, state, vertices and target.
   let pipelineOfWhat = [0, 0, 0, 0, 0, 0]
 
+  const share = (copies: number) => {
+    if (copies > feed.shared) once(`${copies} copies of a draw, where ${feed.shared} may share a number`)
+  }
   function ready(mode: number) {
     const p = s.program!
     const f = s.draw
-    if (p.failed || !p.about || p.waits) return
+    if (p.failed || !p.about) return
+    // Whoever only asks what a picture needs draws it into nothing, and that is no work.
+    if (on.has(C.SCISSOR_TEST) && !(s.scissor[2] && s.scissor[3])) return
     // Pictures first, as what they are decides the layout.
     const { about } = p
     const bound = boundOf(p)
@@ -1372,6 +1430,11 @@ export async function glOver(
     if (ringAt + p.need > ringSize || (asking && asked.length >= questions)) submit()
     const pass = openPass(f)
     ask(pass)
+    // Where a dot lies in the picture, for programs whose dots find their own place.
+    if (p.dots && p.view !== s.viewport) {
+      const [x, y, w, h] = (p.view = s.viewport)
+      setNumbers(p.dots, [x, y, 2 / w, 2 / h])
+    }
     let moved = false
     for (let i = 0; i < p.data.length; i++) {
       const d = p.data[i]
@@ -1401,7 +1464,7 @@ export async function glOver(
     if (set.target === undefined) {
       const colors = colorsOf(f)
       set.target = numberOf(
-        `target ${samplesOf(f)} ${f.depth?.picture.format} ${colors.map((c) => c?.picture.format)}`,
+        `target ${samplesOf(f)} ${f.depth?.picture.format} ${turned(f)} ${colors.map((c) => c?.picture.format)}`,
       )
     }
     const was = pipelineOfWhat
@@ -1514,7 +1577,7 @@ export async function glOver(
   function intoOf(f: Frame) {
     const colors = colorsOf(f)
     const n = numberOf(
-      `target ${samplesOf(f)} ${f.depth?.picture.format} ${colors.map((c) => c?.picture.format)}`,
+      `target ${samplesOf(f)} ${f.depth?.picture.format} ${turned(f)} ${colors.map((c) => c?.picture.format)}`,
     )
     let into = intos.get(n)
     if (!into)
@@ -1534,6 +1597,30 @@ export async function glOver(
     list.check()
     list.renewed = renewed
   }
+  // The pipeline that draws what `ready` was last asked for without its finish, if it hides
+  // what is behind it and has no holes.
+  function bareOf() {
+    const p = s.program!
+    const whole =
+      !p.holes &&
+      !p.about!.blocks.length &&
+      !asking &&
+      on.has(C.DEPTH_TEST) &&
+      s.depthMask &&
+      (s.depthFunc === C.LESS || s.depthFunc === C.LEQUAL) &&
+      ![C.BLEND, C.STENCIL_TEST, C.SAMPLE_ALPHA_TO_COVERAGE].some((x) => on.has(x))
+    if (!whole) return
+    const key = 'bare ' + pipelineOfWhat.join(' ')
+    let made = pipelines.get(key)
+    if (!made) {
+      const f = s.draw
+      made = pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), true)
+      if (made) pipelines.set(key, made)
+    }
+    return made
+  }
+  /** Draws of this frame that wait until it is known what shows of them. */
+  let late: { drawn: Drawn; shows: Shows; data: Uint8Array[]; loose: GPUBindGroup }[] = []
   function drawn(index: GPUBuffer, args: GPUBuffer, offset: number): Drawn {
     const p = s.program!
     const pictures = p.pictures!.map(({ name, type, kind, shadow }) => {
@@ -1642,6 +1729,7 @@ export async function glOver(
     colors: (Side | undefined)[],
     f: Frame,
     samples: number,
+    bare = false,
   ) {
     count.pipelines++
     const layout = layoutOf(p, how)
@@ -1657,7 +1745,9 @@ export async function glOver(
       )[mode],
       solid = topology.startsWith('triangle'),
       off = on.has(C.POLYGON_OFFSET_FILL) && solid
-    const depth = f.depth?.picture.format
+    const depth = f.depth?.picture.format,
+      turns = turned(f),
+      way = compares(s.depthFunc)
     const face: GPUStencilFaceState = on.has(C.STENCIL_TEST)
       ? {
           compare: compares(s.stencilFunc[0]),
@@ -1685,12 +1775,23 @@ export async function glOver(
     if (!written.size) written.add(0)
     const covers = samples > 1 && on.has(C.SAMPLE_ALPHA_TO_COVERAGE) && !!colors[0]
     const keepsOpacity = covers && channels(colors[0]!.picture.format) === 4
-    const vertex = vertexStage(p, feed.cast),
+    const vertex = bare ? bareStage(p, feed.cast) : vertexStage(p, feed.cast),
       fragment = covers && !keepsOpacity ? coverStage(p) : p.stages.get('fragment')
     if (!vertex || !fragment) return
     return device.createRenderPipeline({
-      layout: layout.whole,
-      vertex: { module: vertex, entryPoint: 'main', buffers: feed.layout },
+      layout: bare
+        ? (layout.bare ??= device.createPipelineLayout({
+            bindGroupLayouts: [p.numbers!, layout.group, listing, names().layout],
+          }))
+        : layout.whole,
+      vertex: {
+        module: vertex,
+        entryPoint: 'main',
+        buffers: feed.layout,
+        // Near is 1 here. What brings a draw nearer by a fixed step keeps the size it has in
+        // WebGL, where steps are alike at every depth that a camera sees far away.
+        constants: turns ? { 7: 1, 8: off ? -Math.round(s.offset[1]) * 2 ** -24 : 0 } : {},
+      },
       primitive: {
         topology,
         // Pictures are kept upside down for WebGPU, so what turned left turns right.
@@ -1704,12 +1805,12 @@ export async function glOver(
       },
       depthStencil: depth
         ? {
-            format: depth,
+            format: bare ? names().depth : depth,
             depthWriteEnabled: deep && s.depthMask,
-            depthCompare: deep ? compares(s.depthFunc) : 'always',
-            depthBias: off ? Math.round(s.offset[1]) : 0,
-            depthBiasSlopeScale: off ? s.offset[0] : 0,
-            ...(depth.includes('stencil')
+            depthCompare: deep ? (turns && around[way]) || way : 'always',
+            depthBias: off && !turns ? Math.round(s.offset[1]) : 0,
+            depthBiasSlopeScale: off ? (turns ? -s.offset[0] : s.offset[0]) : 0,
+            ...(depth.includes('stencil') && !bare
               ? {
                   stencilFront: face,
                   stencilBack: face,
@@ -1719,21 +1820,24 @@ export async function glOver(
               : {}),
           }
         : undefined,
-      fragment: {
-        module: fragment,
-        entryPoint: 'main',
-        targets: colors.map((c, i) => {
-          if (!c) return null
-          const { format } = c.picture
-          const mixes =
-            !/uint|sint/.test(format) && (!/32float/.test(format) || has('float32-blendable'))
-          return {
-            format,
-            writeMask: written.has(i) ? writes : 0,
-            blend: on.has(C.BLEND) && mixes ? { color: part(0), alpha: part(1) } : undefined,
-          }
-        }),
-      },
+      fragment: bare
+        ? { module: names().fragment, entryPoint: 'main', targets: [{ format: names().format }] }
+        : {
+            module: fragment,
+            entryPoint: 'main',
+            constants: turns && p.about!.turns ? { 7: 1 } : {},
+            targets: colors.map((c, i) => {
+              if (!c) return null
+              const { format } = c.picture
+              const mixes =
+                !/uint|sint/.test(format) && (!/32float/.test(format) || has('float32-blendable'))
+              return {
+                format,
+                writeMask: written.has(i) ? writes : 0,
+                blend: on.has(C.BLEND) && mixes ? { color: part(0), alpha: part(1) } : undefined,
+              }
+            }),
+          },
     })
   }
   function indexed(pass: GPURenderPassEncoder, type: number) {
@@ -2113,45 +2217,102 @@ export async function glOver(
         index: GPUBuffer,
         args: GPUBuffer,
         offset: number,
-        kept?: { by: Repeats; as: number },
+        kept?: { by: Repeats; as: number; shows?: Shows },
       ) {
         const p = ready(C.TRIANGLES)
         if (!p) return
+        const { data, loose, about } = s.program!
+        const bare = kept?.shows && bareOf()
+        if (bare) {
+          const what = Object.assign(drawn(index, args, offset), { bare })
+          late.push({
+            drawn: what,
+            shows: kept.shows!,
+            data: data.map(({ b }) => b.slice()),
+            loose: loose!,
+          })
+          kept.by.note(kept.as, what)
+          return
+        }
         p.setIndexBuffer(index, 'uint32')
         set.index = undefined
         p.drawIndexedIndirect(args, offset)
-        if (kept && !s.program!.about!.blocks.length) kept.by.note(kept.as, drawn(index, args, offset))
+        if (kept && !about!.blocks.length) kept.by.note(kept.as, drawn(index, args, offset))
       },
       /** A list of draws that are written down and repeated, for one camera. */
       repeats: againOn(device),
+      shows: () => showsOf(device, names(), (then) => void later.push(then)),
       fresh,
       /** Make all draws of such a list that were not made the usual way. */
-      repeat(list: Repeats) {
+      repeat(list: Repeats, shows?: Shows) {
+        const mine = late.filter((x) => x.shows === shows)
+        late = late.filter((x) => x.shows !== shows)
         fresh(list)
         // What was drawn with its numbers before must have them until it is done.
         if (list.epoch === epoch) submit()
         const bundles = list.play()
         list.epoch = epoch
-        if (!bundles.length) return
+        if (!bundles.length && !mine.length) return
         const { into } = list
         const pictures = list.pictures()
         for (const f of cleared)
           if (f.clear && [f.depth, ...f.color].some((c) => c && pictures.has(c.picture))) openPass(f)
-        const pass = openPass(s.draw)
         if (into && into !== intoOf(s.draw)) {
           once('A list of draws was kept for another kind of picture')
           list.clear()
           return
         }
-        ask(pass)
-        const [w, h] = sizeOf(s.draw)
+        const size = sizeOf(s.draw)
         const [x, y, wide, high] = s.viewport
-        pass.setViewport(x, y, wide, high, 0, 1)
-        const box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, [w, h]) : [0, 0, w, h]
-        pass.setScissorRect(box[0], box[1], box[2], box[3])
+        const box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, size) : [0, 0, ...size]
+        const frame = (pass: GPURenderPassEncoder) => {
+          pass.setViewport(x, y, wide, high, 0, 1)
+          pass.setScissorRect(box[0], box[1], box[2], box[3])
+        }
         for (const p of pictures) (p as Picture).used = epoch
-        pass.executeBundles(bundles)
-        count.draws += list.told.repeated
+        // What was drawn before the lists knew it brings its own numbers.
+        const need = mine.reduce(
+          (n, { data }) => n + data.reduce((n, b) => n + Math.ceil(b.length / 256) * 256, 0),
+          0,
+        )
+        if (ringAt + need > ringSize) submit()
+        const at = mine.map(({ data }) =>
+          data.map((b) => {
+            const to = room(b.length)
+            ring.set(b, to)
+            return to
+          }),
+        )
+        const single = (pass: GPURenderPassEncoder, bare: boolean) =>
+          mine.forEach(({ drawn, loose }, i) => {
+            pass.setPipeline(bare ? drawn.bare! : drawn.pipeline)
+            pass.setBindGroup(0, loose, at[i])
+            pass.setBindGroup(1, drawn.pictures)
+            pass.setBindGroup(2, listGroup, [0])
+            drawn.vertices.forEach(({ gpu, offset }, n) => pass.setVertexBuffer(n, gpu, offset))
+            if (bare) return shows!.draw(pass, drawn.offset)
+            pass.setIndexBuffer(shows!.to.index, 'uint32')
+            pass.drawIndexedIndirect(shows!.to.draws, drawn.offset)
+          })
+        if (shows) {
+          // Written down apart and handed over first. So the pass that is open can stay so: to
+          // put away four samples a dot and take them up again moves a lot of memory.
+          const encoder = device.createCommandEncoder()
+          const pass = shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw))
+          frame(pass)
+          const bare = bundles.flatMap(({ bare }) => bare ?? [])
+          if (bare.length) pass.executeBundles(bare)
+          single(pass, true)
+          pass.end()
+          shows.end(encoder)
+          ahead.push(encoder.finish())
+        }
+        const pass = openPass(s.draw)
+        ask(pass)
+        frame(pass)
+        if (bundles.length) pass.executeBundles(bundles.map(({ full }) => full))
+        single(pass, false)
+        count.draws += list.told.repeated + mine.length
         set = {}
       },
     } satisfies Card,
@@ -2271,13 +2432,14 @@ export async function glOver(
     sampleCoverage: none,
 
     clear: (mask: number) => clear(mask),
-    clearBufferuiv(buffer: number, i: number, v: ArrayLike<number>) {
-      const f = s.draw
-      f.clear ??= { color: [] }
-      if (pass && passOf === f) endPass()
-      f.clear.color[i] = Array.from(v)
-      cleared.add(f)
-    },
+    clearBufferuiv: (_: number, i: number, v: ArrayLike<number>) =>
+      clear(C.COLOR_BUFFER_BIT, Array.from(v), i),
+    clearBufferiv: (_: number, i: number, v: ArrayLike<number>) =>
+      clear(C.COLOR_BUFFER_BIT, Array.from(v), i),
+    clearBufferfv: (what: number, i: number, v: ArrayLike<number>) =>
+      what === C.DEPTH
+        ? clear(C.DEPTH_BUFFER_BIT, undefined, undefined, v[0])
+        : clear(C.COLOR_BUFFER_BIT, Array.from(v), i),
 
     createBuffer: (): Room => ({ id: ++ids, size: 0, used: 0, version: 0 }),
     isBuffer: (b: Room) => !!b,
@@ -2369,7 +2531,6 @@ export async function glOver(
         bounds: 0,
         at: new Uint32Array(),
         need: 0,
-        waits: 0,
       }
       programs.add(p)
       return p
@@ -2396,9 +2557,7 @@ export async function glOver(
           ? (p.about?.attributes.length ?? 0)
           : k === C.LINK_STATUS
             ? !p.failed
-            : k === 0x91b1
-              ? !p.waits
-              : true,
+            : true,
     getActiveUniform: (p: Program, i: number) => p.active[i],
     getActiveAttrib(p: Program, i: number) {
       const a = p.about!.attributes[i]
@@ -2531,14 +2690,14 @@ export async function glOver(
     },
     bindRenderbuffer: (_t: number, p: Picture | null) => void (s.renderbuffer = p ?? undefined),
     renderbufferStorage: (_t: number, format: number, w: number, h: number) =>
-      allot(s.renderbuffer!, formatOf(format), w, h, 1, 1),
+      hold(s.renderbuffer!, formatOf(format), w, h),
     renderbufferStorageMultisample: (
       _t: number,
       samples: number,
       format: number,
       w: number,
       h: number,
-    ) => allot(s.renderbuffer!, formatOf(format), w, h, 1, 1, samples > 1 ? 4 : 1),
+    ) => hold(s.renderbuffer!, formatOf(format), w, h, samples > 1 ? 4 : 1),
     createFramebuffer: (): Frame => ({ color: [], draws: [true], read: C.COLOR_ATTACHMENT0 }),
     isFramebuffer: (f: Any) => !!f,
     deleteFramebuffer(f: Frame | null) {
@@ -2617,8 +2776,16 @@ export async function glOver(
       if (mask & C.DEPTH_BUFFER_BIT && read.depth && draw.depth) {
         const from = read.depth,
           to = draw.depth
+        // Never stretched, as WebGL has it.
+        const [ax, ay, w, h] = [Math.min(a0, a1), Math.min(b0, b1), Math.abs(a1 - a0), Math.abs(b1 - b0)]
+        const shift = [Math.min(x0, x1) - ax, Math.min(y0, y1) - ay]
         if (
+          !shift[0] &&
+          !shift[1] &&
+          w >= to.picture.w &&
+          h >= to.picture.h &&
           from.picture.samples === 1 &&
+          !from.picture.turned === !to.picture.turned &&
           from.picture.format === to.picture.format &&
           from.picture.w === to.picture.w &&
           from.picture.h === to.picture.h
@@ -2630,16 +2797,25 @@ export async function glOver(
           ])
         else {
           const many = from.picture.samples > 1,
-            format = to.picture.format
+            format = to.picture.format,
+            turns = !from.picture.turned !== !to.picture.turned
           const pipeline = helper(
-            `depth ${many} ${format}`,
-            `@group(0) @binding(0) var t:texture_depth_${many ? 'multisampled_' : ''}2d;
-            @fragment fn f(i:V)->@builtin(frag_depth) f32{return textureLoad(t,vec2i(i.p.xy),0);}`,
+            `depth ${many} ${format} ${turns}`,
+            `@group(0) @binding(0) var t:texture_depth_${many ? 'multisampled_' : ''}2d;@group(0) @binding(1) var<uniform> r:vec4f;
+            @fragment fn f(i:V)->@builtin(frag_depth) f32{return ${turns ? '1.-' : ''}textureLoad(t,vec2i(i.p.xy+r.xy),0);}`,
             {
               fragment: { targets: [] } as Any,
               depthStencil: { format, depthWriteEnabled: true, depthCompare: 'always' },
             },
           )
+          const uniform = device.createBuffer({
+            size: 16,
+            usage: GPUBufferUsage.UNIFORM,
+            mappedAtCreation: true,
+          })
+          new Float32Array(uniform.getMappedRange()).set(shift)
+          uniform.unmap()
+          doomed.push(uniform)
           const p = begin().beginRenderPass({
             colorAttachments: [],
             depthStencilAttachment: {
@@ -2661,9 +2837,11 @@ export async function glOver(
                   binding: 0,
                   resource: from.picture.gpu!.createView({ aspect: 'depth-only' }),
                 },
+                { binding: 1, resource: { buffer: uniform } },
               ],
             }),
           )
+          p.setScissorRect(ax, ay, Math.min(w, to.picture.w - ax), Math.min(h, to.picture.h - ay))
           p.draw(3)
           p.end()
         }
@@ -2714,7 +2892,10 @@ export async function glOver(
       if (n) ready(mode)?.draw(n, 1, first)
     },
     drawArraysInstanced(mode: number, first: number, n: number, copies: number) {
-      if (n && copies) ready(mode)?.draw(n, copies, first)
+      const p = n && copies ? ready(mode) : undefined
+      if (!p) return
+      share(copies)
+      p.draw(n, copies, first)
     },
     drawElements: (mode: number, n: number, type: number, offset: number) =>
       gl.drawElementsInstanced(mode, n, type, offset, 1),
@@ -2722,6 +2903,7 @@ export async function glOver(
       if (!n || !copies) return
       const p = ready(mode)
       if (!p) return
+      share(copies)
       indexed(p, type)
       p.drawIndexed(n, copies, offset / wideOf(type))
     },

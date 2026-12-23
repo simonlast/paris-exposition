@@ -134,7 +134,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47125S',
-    ev: 1.02,
+    ev: 0.5,
     name: 'Le Théâtre · Painting by Octave Guillonnet',
     stop: 5,
     ref: '1',
@@ -152,7 +152,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A73775XS',
-    ev: 1.2,
+    ev: 0.85,
     name: 'Cour des Métiers · Marret’s paintings lit at night',
     stop: 5,
     ref: '1',

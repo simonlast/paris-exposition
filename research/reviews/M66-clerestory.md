@@ -6,7 +6,7 @@ The original front has a lighter band of three panes flanked by two dark corner 
 
 ## Reading the photographs
 
-[Auguste Léon's October front](../../public/photos/full/A47152S.jpg) and [second exposure](../../public/photos/full/A47153S.jpg) show the contrast most clearly. [Roger Dumas's June view](../../public/photos/full/A45587S.jpg) and [its companion](../../public/photos/full/A45588S.jpg) give another broad window, partly hidden by planting. The two pairs give two camera positions. [Léon's September view](../../public/photos/full/A47096S.jpg), x1065–1628 y449–595, confirms the contrast on another approach. A standard crosses the left light and the lower part of this angle has no reliable camera fit.
+[Auguste Léon's October front](../../public/photos/full/A47152S.jpg) and [second exposure](../../research/photographs/full/A47153S.jpg) show the contrast most clearly. [Roger Dumas's June view](../../public/photos/full/A45587S.jpg) and [its companion](../../research/photographs/full/A45588S.jpg) give another broad window, partly hidden by planting. The two pairs give two camera positions. [Léon's September view](../../public/photos/full/A47096S.jpg), x1065–1628 y449–595, confirms the contrast on another approach. A standard crosses the left light and the lower part of this angle has no reliable camera fit.
 
 On the October view a ray through (1265,493) reflects upward and clears the underside of the head by 239 mm. At (1265,463) it strikes the surround, missing the opening by 58 mm. At (922,525) and (1667,479) on the chamfers the misses are 138 and 37 mm. The test also checks the corresponding change between (415,416) and (415,423) in the garden. The earlier pick at (415,404) falls on the model's trim. A few pixels of registration error matter here.
 

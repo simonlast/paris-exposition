@@ -7,7 +7,7 @@ import { fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzip } from 'node:zlib'
 import { promisify } from 'node:util'
@@ -40,13 +40,22 @@ export async function pack(result) {
   const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js')
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready])
   const parts = []
-  const arrays = result.pack.arrays.map(({ array, size, normalized, half }) => {
+  const arrays = result.pack.arrays.map(({ array, size, normalized, half, empty }) => {
     const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength)
     const own = size * array.BYTES_PER_ELEMENT
     const count = array.length / size
-    const a = { type: array.constructor.name, size, normalized, half, count, wide: own, way: 'plain' }
+    const a = {
+      type: array.constructor.name,
+      size,
+      normalized,
+      half,
+      empty,
+      count,
+      wide: own,
+      way: 'plain',
+    }
     let packed = bytes
-    if (size === 1 && /^Uint(16|32)/.test(a.type)) {
+    if (count && size === 1 && /^Uint(16|32)/.test(a.type)) {
       a.way = 'corners'
       packed = MeshoptEncoder.encodeIndexSequence(bytes, count, own)
     } else if (count && own <= 256) {
@@ -221,8 +230,14 @@ async function make(root, store) {
   return { from, made, later }
 }
 
-// The files for this source, from the last time or made now.
-export async function readyShapes(root) {
+// The files for this source, from the last time or made now. Once is enough for all who ask.
+const asked = new Map()
+export function readyShapes(root) {
+  const place = resolve(root)
+  if (!asked.has(place)) asked.set(place, findShapes(place))
+  return asked.get(place)
+}
+async function findShapes(root) {
   const store = join(dirname(dirname(fileURLToPath(import.meta.resolve('three')))), '../.cache/shapes')
   mkdirSync(store, { recursive: true })
   const list = join(store, 'made.json')
@@ -273,7 +288,8 @@ export function shapes({ off = false } = {}) {
     name: 'ready-made-shapes',
     configResolved(config) {
       root = config.root
-      building = config.command === 'build' && !off
+      // The page that hands its shapes over to be cut takes them too (makeLibrary.mjs).
+      building = (config.command === 'build' || process.env.READY_SHAPES === '1') && !off
     },
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     async load(id) {

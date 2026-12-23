@@ -3,6 +3,8 @@
 // every picture apart from its sampler, loose numbers in one block, a place for
 // everything that goes between the stages. Then glslang and naga do the rest.
 
+import { leaner } from './dots.ts'
+
 type Macro = { args?: string[]; body: string }
 const token = /[A-Za-z_]\w*|\d[\w.]*|\s+|[^\s\w]/g
 
@@ -104,6 +106,11 @@ export function preprocess(text: string, given: Record<string, string> = {}) {
     else if (what === 'define') {
       flush()
       const [, name, args, body] = rest.match(/^(\w+)(\([^)]*\))?\s*(.*)$/)!
+      // WebGL refuses this too. What came before has used the first one already.
+      const { body: before } = macros.get(name) ?? {}
+      const tidy = (text: string) => text.trim().replace(/\s+/g, ' ')
+      if (before !== undefined && tidy(before) !== tidy(body))
+        throw Error(`${name} is defined twice, as ${before} and as ${body}`)
       macros.set(name, {
         body: body.trim(),
         args: args
@@ -133,6 +140,8 @@ export type Reflection = {
   outputs: number
   /** Whether it asks which draw of a list it is. */
   lists: boolean
+  /** Whether the second stage has to know that depth is turned. */
+  turns: boolean
 }
 const plain = (type: string) => type.replace(/^([iu]?)sampler/, '$1texture').replace(/Shadow$/, '')
 const samplerOf = (type: string) => (type.endsWith('Shadow') ? 'samplerShadow' : 'sampler')
@@ -259,17 +268,57 @@ const isDeep = (text: string, at: number) => {
   return deep > 0
 }
 
+/** Whether a corner stands where a camera's matrix puts it. What moves its depth after that
+ *  is then also added up on its own, in `moved_`. */
+function turning(text: string, source: string) {
+  const places = [...text.matchAll(/\bgl_Position\s*=(?!=)([^;]*);/g)].map((m) => m[1])
+  // The matrix must be what is multiplied last, with nothing added.
+  const plain = (x: string) => {
+    if (!/^\s*projectionMatrix\s*\*/.test(x)) return false
+    let deep = 0
+    for (const c of x) {
+      if (c === '(' || c === '[') deep++
+      else if (c === ')' || c === ']') deep--
+      else if (!deep && /[-+?/]/.test(c)) return false
+    }
+    return true
+  }
+  const others = text
+    .replace(/\bgl_Position\s*=(?!=)/g, '')
+    .replace(/\bgl_Position\s*\.\s*z\s*[-+]=/g, '')
+    .replace(/\bgl_Position\s*\.\s*(?:x|y|xy)\s*[-+*/]?=(?!=)/g, '')
+  const seen =
+    /\buniform\s+mat4\s+projectionMatrix\s*;/.test(source) &&
+    !!places.length &&
+    places.every(plain) &&
+    !/\bgl_Position\b\s*(?:\.\s*\w+|\[[^\]]*\])?\s*[-+*/]?=(?!=)/.test(others)
+  return {
+    seen,
+    text: seen
+      ? text.replace(
+          /\bgl_Position\s*\.\s*z\s*([-+])=([^;]*);/g,
+          (all, sign, by) => `{${all}moved_${sign}=(${by});}`,
+        )
+      : text,
+  }
+}
+
 /** Both stages of a program as Vulkan would have them, and what they ask for. The
  *  attributes in `whole` arrive as whole numbers and become fractions here. A plus
  *  behind the name means that they have no sign. `covers`: the opacity of the first
  *  output chooses how many of the four samples are drawn. The card does that itself, but
  *  in WebGPU only for a picture that keeps opacity. The mask leaves at place 15, and has
- *  to be named the sample mask in WGSL, which naga cannot do. */
+ *  to be named the sample mask in WGSL, which naga cannot do. `alone`: the first stage
+ *  only says where a corner stands and passes nothing on. With `pulled` it also takes the
+ *  corners from a list and passes on which triangle of the list it is, for a card that
+ *  does not count them. */
 export function toVulkan(
   vertex: string,
   fragment: string,
   whole: ReadonlySet<string> = new Set(),
   covers = false,
+  alone?: 'counted' | 'pulled',
+  lean = true,
 ) {
   const reflection: Reflection = {
     attributes: [],
@@ -278,6 +327,7 @@ export function toVulkan(
     blocks: [],
     outputs: 1,
     lists: false,
+    turns: false,
   }
   // Places of what goes from one stage to the next.
   const between = new Map<string, number>()
@@ -293,18 +343,17 @@ export function toVulkan(
     found.stages |= 1 << stage
     return found.binding
   }
-  const convert = (source: string, stage: number) => {
-    const lists = /^\s*#extension\s+GL_ANGLE_multi_draw/m.test(source)
-    let s = source.replace(/^#version.*$/m, '').replace(/^\s*#extension.*$/gm, '')
-    s = preprocess(s, {
+  const plainly = (source: string) =>
+    preprocess(source.replace(/^#version.*$/m, '').replace(/^\s*#extension.*$/gm, ''), {
       GL_ES: '1',
       __VERSION__: '300',
       highp: '',
       mediump: '',
       lowp: '',
-      ...(lists && { GL_ANGLE_multi_draw: '1' }),
+      ...(/^\s*#extension\s+GL_ANGLE_multi_draw/m.test(source) && { GL_ANGLE_multi_draw: '1' }),
     })
-    s = s.replace(/\bprecision\s+\w+\s*;/g, '').replace(/\binvariant\s+gl_Position\s*;/g, '')
+  const convert = (source: string, stage: number) => {
+    let s = source.replace(/\bprecision\s+\w+\s*;/g, '').replace(/\binvariant\s+gl_Position\s*;/g, '')
     const loose: Struct = [],
       known = new Set<string>(),
       maps = new Map<string, string>(),
@@ -440,7 +489,7 @@ export function toVulkan(
     if (!stage) {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?out\s+(\w+)\s+([^;(){}]+);/g,
-        (kind = usual, type, list) => passing(kind, 'out', type, list),
+        (kind = usual, type, list) => (alone ? `${type} ${list};` : passing(kind, 'out', type, list)),
       )
       let at = 0
       const read = reached(s)
@@ -468,12 +517,41 @@ export function toVulkan(
       )
       // Pictures are kept as WebGL has them, the lowest row first, and only turned
       // when the page is shown. naga turns them, as Vulkan's are. Depth runs from 0.
-      after.push('gl_Position.z=.5*(gl_Position.z+gl_Position.w);')
+      // Depth may also be kept the other way round, near at 1 and far at 0, where numbers are
+      // finest: a small difference far away still counts. Working that out from z would bring
+      // back what z had lost, so where a camera's matrix made the place, it comes from w.
+      const { seen, text } = turning(s, source)
+      s = text
+      head.push(
+        'layout(constant_id=7) const bool turned=false;',
+        'layout(constant_id=8) const float nearer=0.;',
+        'float moved_;',
+      )
+      before.push('moved_=0.;')
+      after.push(
+        seen
+          ? `if(turned){mat4 m=projectionMatrix;bool sees=m[2][3]==-1.&&vec3(m[0][3],m[1][3],m[3][3])==vec3(0.)&&vec2(m[0][2],m[1][2])==vec2(0.);gl_Position.z=.5*(sees?(1.+m[2][2])*gl_Position.w-m[3][2]-moved_:gl_Position.w-gl_Position.z)+nearer*gl_Position.w;}else `
+          : 'if(turned)gl_Position.z=.5*(gl_Position.w-gl_Position.z)+nearer*gl_Position.w;else ',
+        'gl_Position.z=.5*(gl_Position.z+gl_Position.w);',
+      )
+      if (alone === 'pulled') after.push('triangle=gl_VertexIndex/3;')
     } else {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?in\s+(\w+)\s+([^;(){}]+);/g,
         (kind = usual, type, list) => passing(kind, 'in', type, list),
       )
+      // What a program reads and writes of depth stays as WebGL has it.
+      const reads = /\bgl_FragCoord\b(?!\s*\.\s*(?:x|y|w|xy)\b)/g
+      const read = s.search(reads) >= 0,
+        writes = /\bgl_FragDepth\b/.test(s)
+      reflection.turns = read || writes
+      if (reflection.turns) head.push('layout(constant_id=7) const bool turned=false;')
+      if (read) {
+        head.push('vec4 dot_;')
+        before.push('dot_=gl_FragCoord;if(turned)dot_.z=1.-dot_.z;')
+        s = s.replace(reads, 'dot_')
+      }
+      if (writes) after.push('if(turned)gl_FragDepth=1.-gl_FragDepth;')
       let first = true
       outside(/(?<=^|[;}\n])\s*(layout\s*\([^)]*\)\s*)?out\s+vec4\s+(\w+)\s*;/g, (where, name) => {
         const at = +(where?.match(/\d+/)?.[0] ?? 0)
@@ -490,9 +568,10 @@ export function toVulkan(
       `\nvoid main(){${before.join('')}joined_main();${after.join('')}}`
     // One number says which draw of a list it is and which copy.
     const listing = /\bgl_DrawID\b/.test(s)
+    const pulled = alone === 'pulled' && !stage
     if (listing) reflection.lists = true
     s = s
-      .replace(/\bgl_VertexID\b/g, 'gl_VertexIndex')
+      .replace(/\bgl_VertexID\b/g, pulled ? 'int(theirs[gl_VertexIndex])' : 'gl_VertexIndex')
       .replace(/\bgl_InstanceID\b/g, listing ? '(gl_InstanceIndex&65535)' : 'gl_InstanceIndex')
       .replace(/\bgl_DrawID\b/g, '(gl_InstanceIndex>>16|listed)')
     reflection.loose.push(layOut(loose, structs))
@@ -507,9 +586,15 @@ export function toVulkan(
     const structsFirst = [...head].sort((a, b) => +/^struct/.test(b) - +/^struct/.test(a))
     // Which draw it is comes from here when copies have attributes of their own, as
     // those are then counted from the first.
-    const number = listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : ''
+    const number =
+      (listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : '') +
+      (pulled
+        ? 'layout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(location=0) flat out int triangle;\n'
+        : '')
     return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
   }
-  const stages = [convert(vertex, 0), convert(fragment, 1)]
+  const texts: [string, string] = [plainly(vertex), plainly(fragment)]
+  const [first, second] = lean ? leaner(...texts, !!usual) : texts
+  const stages = [convert(first, 0), convert(second, 1)]
   return { stages, reflection }
 }

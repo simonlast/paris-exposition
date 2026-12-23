@@ -5,7 +5,9 @@ import { lampShadow } from './bridgeLights.ts'
 import { rad } from './model.ts'
 import { movesAlone } from './renderer/joined.ts'
 import type { Late as LateShape } from './renderer/late.ts'
-import { Pictures } from './renderer/pictures.ts'
+import { Pictures, sendTurn, takeOver } from './renderer/pictures.ts'
+import { probe } from './renderer/profiling.ts'
+import { takeMade } from './workshop/made.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 import { siteOf } from './renderer/site.ts'
@@ -69,30 +71,63 @@ function core(skin: T.BufferGeometry) {
 
 // `colour` is the photograph's own evened colour, for painted and glazed ware.
 type Maps = { normals: T.Texture; shade: T.Texture; tone?: T.Texture; colour?: T.Texture }
-// `late` when only the light shape is there yet. The maps are then still empty.
-type Stock = Map<string, Cast & Maps & { late?: boolean }>
+// `late` when only the light shape is there yet, or all shapes but no maps. The maps are
+// then still empty.
+type Stock = Map<string, Cast & Maps & { late?: 'shape' | 'maps' }>
 const reachOf = (site: Site) => site.reach ?? 55
 const painted = (name: string) => 'painted' in stuffs[sites.find((s) => s.cast === name)!.stuff]
 
-async function fetchCast(name: string, pictures: Pictures): Promise<Cast & Maps> {
+const pathOf = (name: string) => './sculpture/' + name
+async function fetchShape(name: string) {
+  const response = await arrive(file(pathOf(name) + '.bin'))
+  if (!response.ok) throw Error('Cannot load ' + name)
+  return decodeCast(await response.arrayBuffer(), name)
+}
+async function fetchMaps(name: string, pictures: Pictures): Promise<Maps> {
   const map = async (url: string) => {
     const t = await pictures.loadAsync(url, undefined, false)
     t.anisotropy = 4
     return t
   }
-  const path = './sculpture/' + name
-  const [data, normals, shade, tone, colour] = await Promise.all([
-    arrive(file(path + '.bin')).then((response) => {
-      if (!response.ok) throw Error('Cannot load ' + name)
-      return response.arrayBuffer()
-    }),
+  const path = pathOf(name)
+  const [normals, shade, tone, colour] = await Promise.all([
     map(path + '-normal.webp'),
     map(path + '-shade.webp'),
     toned.has(name) ? map(path + '-tone.webp') : undefined,
     painted(name) ? map(path + '-colour.webp') : undefined,
   ])
   if (colour) colour.colorSpace = T.SRGBColorSpace
-  return { ...decodeCast(data, name), normals, shade, tone, colour }
+  return { normals, shade, tone, colour }
+}
+const fetchCast = async (name: string, pictures: Pictures): Promise<Cast & Maps> =>
+  Object.assign({}, ...(await Promise.all([fetchShape(name), fetchMaps(name, pictures)])))
+
+// All shapes of statues as one job of the workshop, for a build that keeps their numbers
+// apart (tools/makeLibrary.mjs).
+type Units = { name: string; unit: number }[]
+const key = 'statues'
+function handOn(stock: Stock) {
+  if (!probe?.unpacked) return
+  const casts = [...stock]
+  const shapes = casts.flatMap(([, { near, far, core }]) => [near, far, core])
+  const rest: Units = casts.map(([name, { near }]) => ({ name, unit: near.userData.unit }))
+  const made = [{ key, shapes: shapes.map((_, i) => i), rest }]
+  probe.unpacked(
+    { job: Infinity },
+    { kind: 'made', pack: { arrays: [], shapes: [] }, reliefs: [], made },
+    shapes,
+  )
+}
+function fromWorkshop() {
+  const { shapes, rest } = takeMade<Units>(key) ?? {}
+  if (!shapes || !rest) return
+  return new Map(
+    rest.map(({ name, unit }, i) => {
+      const [near, far, core] = shapes.slice(3 * i, 3 * i + 3)
+      for (const g of [near, far, core]) g.userData.unit = unit
+      return [name, { near, far, core }]
+    }),
+  )
 }
 
 // The file of tools/statues.mjs: for each statue the lengths of its name and of
@@ -120,16 +155,24 @@ export async function loadSculpture(
   opening?: { x: number; z: number },
   light = '',
   pictures = new Pictures(),
+  // Waits for shapes that come from the workshop, if they do.
+  unpacked?: Promise<void>,
 ): Promise<Stock> {
   const near = (site: Site) =>
     !opening || Math.hypot(site.x - opening.x, site.z - opening.z) < 1.25 * reachOf(site)
   const names = new Set(sites.map((s) => s.cast))
-  const full = light ? new Set(sites.filter(near).map((s) => s.cast)) : names
+  const full = light || unpacked ? new Set(sites.filter(near).map((s) => s.cast)) : names
+  const made = unpacked?.then(fromWorkshop)
+  const shapeOf = async (name: string) => (await made)?.get(name) ?? (await fetchShape(name))
   const [casts, ...whole] = await Promise.all([
-    light && full.size < names.size ? unzip(light).then(lightCasts) : undefined,
-    ...[...full].map(async (name) => [name, await fetchCast(name, pictures)] as const),
+    full.size < names.size ? ((await made) ?? unzip(light).then(lightCasts)) : undefined,
+    ...[...full].map(async (name) => {
+      const [shape, maps] = await Promise.all([shapeOf(name), fetchMaps(name, pictures)])
+      return [name, { ...shape, ...maps }] as const
+    }),
   ])
   const stock: Stock = new Map(whole)
+  const late = (await made) ? 'maps' : 'shape'
   for (const name of names) {
     if (full.has(name)) continue
     const cast = casts?.get(name)
@@ -138,14 +181,42 @@ export async function loadSculpture(
     const tone = toned.has(name) ? empty() : undefined
     const colour = painted(name) ? empty() : undefined
     if (colour) colour.colorSpace = T.SRGBColorSpace
-    stock.set(name, { ...cast, normals: empty(), shade: empty(), tone, colour, late: true })
+    stock.set(name, { ...cast, normals: empty(), shade: empty(), tone, colour, late })
   }
+  handOn(stock)
   return stock
 }
 
 // The tone map's middle value, for casts without one.
 const untouched = new T.DataTexture(new Uint8Array([204, 204, 204, 255]), 1, 1)
 untouched.needsUpdate = true
+
+// Pieces made for the fair stood a season at most. Rain had not yet drawn threads
+// down them (A47154, A47195). Old stone, marble and bronze keep theirs.
+const unrained = new Set<Stuff>([
+  'limestone',
+  'coated',
+  'terracotta',
+  'staff',
+  'render',
+  'clubRender',
+  'gatePanel',
+  'hallStaff',
+  'faience',
+  'carvedLime',
+  'galleryMarble',
+  'tousTile',
+  'white',
+  'courtGilt',
+  'arcadePlaster',
+  'gilt',
+  'giltRed',
+  'buff',
+  'limewash',
+  'frieze',
+  'limePlate',
+  'mud',
+])
 
 // Weather collects in the hollows and runs down from the upper faces. The
 // occlusion map says where the hollows are.
@@ -156,6 +227,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     roughness: s.roughness,
     metalness: s.metalness,
   })
+  m.defines = { ...m.defines, SUN_TAPS: 16, SUN_CARVED: '' }
   if (maps) {
     m.normalMap = maps.normals
     m.normalMapType = T.ObjectSpaceNormalMap
@@ -171,10 +243,13 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
   m.onBeforeCompile = (shader) => {
     if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
     shader.uniforms.castWeather = { value: s.weather }
+    shader.uniforms.castRain = { value: unrained.has(kind) ? 0 : 1 }
     shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
+    shader.uniforms.castTooth = { value: 'tooth' in s ? s.tooth : 0 }
     shader.uniforms.hollowTone = { value: hollow }
     // Some castings are painted another colour below a height.
-    const low: { under: number; colour: number; hollow?: number } | undefined = 'low' in s ? s.low : undefined
+    const low: { under: number; colour: number; hollow?: number } | undefined =
+      'low' in s ? s.low : undefined
     shader.uniforms.lowPaint = { value: new T.Color(low?.colour) }
     // Old gold in its hollows, or else a darker shade of itself.
     const seat = low?.hollow ? new T.Color(low.hollow) : new T.Color(low?.colour).multiplyScalar(0.22)
@@ -193,7 +268,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     shader.fragmentShader =
       `varying vec3 castSite; varying float castLow, castRise;
       uniform vec3 hollowTone, bloomTone, lowPaint, lowHollow;
-      uniform float castWeather, glazeRuns;
+      uniform float castWeather, castRain, glazeRuns, castTooth;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
@@ -213,7 +288,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
             open=texture2D(aoMap,vAoMapUv).r;
           #endif
           float castWidth=length(fwidth(castSite));
-          float broad=castNoise(castSite*2.7), runs=castNoise(castSite*vec3(17.,2.3,17.));
+          float broad=castNoise(castSite*2.7), runs=mix(.5,castNoise(castSite*vec3(17.,2.3,17.)),castRain);
           // Turned off the axes, and in two sizes, so that flat faces show stains and not squares.
           vec3 askew=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*castSite;
           float fine=mix(.5,castNoise(askew*61.),1.-smoothstep(.004,.016,castWidth));
@@ -230,8 +305,10 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           float pitSize=.30*pow(castHash(pitCell+29.),2.5)*smoothstep(.25,.8,mottle+.2);
           float pores=(1.-smoothstep(pitSize*.55,pitSize+.02,length(fract(pitAt)-pitMid)))*step(.05,pitSize)*(1.-smoothstep(.0008,.0026,castWidth))*stone;
           // Thin tears that rain has drawn down the sides, broken where the form turns away.
-          float tears=smoothstep(.62,.88,castNoise(castSite*vec3(74.,3.1,74.)))*smoothstep(.35,.7,broad)*(1.-smoothstep(.004,.016,castWidth));
+          float tears=castRain*smoothstep(.62,.88,castNoise(castSite*vec3(74.,3.1,74.)))*smoothstep(.35,.7,broad)*(1.-smoothstep(.004,.016,castWidth));
           castRelief=stone*(.0002*grit+.00009*dust)-.00025*pores;
+          // The dry, combed face of plaster: grains of one to two centimetres, seen from some steps away.
+          if(castTooth>0.) castRelief+=castTooth*(mix(.5,castNoise(askew*58.),1.-smoothstep(.006,.014,castWidth))+.5*mix(.5,castNoise(askew.yzx*137.),1.-smoothstep(.0026,.006,castWidth)));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
           castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.12*(mottle-.5)+.2*(fine-.5)-.22*tears*(1.-abs(up))),0.,1.);
           if(glazeRuns>0.){
@@ -260,7 +337,8 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          roughnessFactor=clamp(roughnessFactor+.25*castBloom+.1*(fine-.5)+.3*(grit-.5),.05,1.);`,
+          roughnessFactor=clamp(roughnessFactor+.25*castBloom+.1*(fine-.5)+.3*(grit-.5),.05,1.);
+          if(castTooth>0.) roughnessFactor=1.;`,
         )
         .replace(
           '#include <metalnessmap_fragment>',
@@ -296,7 +374,7 @@ export function sculpture(scene: T.Scene, stock: Stock) {
 function place(
   scene: T.Scene,
   site: Site,
-  cast: Cast & { late?: boolean },
+  cast: Cast & Pick<Stock extends Map<string, infer S> ? S : never, 'late'>,
   nearFinish: T.Material,
   farFinish: T.Material,
 ): Late {
@@ -305,7 +383,7 @@ function place(
   lod.name = site.name
   lod.position.set(site.x, site.y, site.z)
   lod.rotation.y = site.facing * rad
-  lod.scale.set(site.mirrored ? -unit : unit, unit, unit)
+  lod.scale.set((site.mirrored ? -unit : unit) * (site.wide ?? 1), unit, unit)
   lod.layers.set(closeCity)
   const level = (g: T.BufferGeometry, m: T.Material) => {
     const mesh = new T.Mesh(g, m)
@@ -314,7 +392,7 @@ function place(
     return mesh
   }
   const far = level(cast.far, farFinish)
-  cast.far.computeBoundingSphere()
+  if (!cast.far.boundingSphere) cast.far.computeBoundingSphere()
   let near: T.Mesh
   if (cast.late) {
     // Its finish is set up with all others. Until its shape comes it borrows the
@@ -322,10 +400,10 @@ function place(
     const g = new T.BufferGeometry()
     for (const [name, a] of Object.entries(cast.far.attributes)) g.setAttribute(name, a)
     g.setIndex(cast.far.index)
-    near = level(g, nearFinish)
+    near = level(cast.late === 'maps' ? cast.near : g, nearFinish)
     near.visible = false
     near.userData.late = true
-    movesAlone(near)
+    if (cast.late === 'shape') movesAlone(near)
     lod.add(near)
     lod.addLevel(far, 0, 0.08)
   } else {
@@ -358,30 +436,28 @@ export function lateStatues(
   kept?: { look(root: T.Object3D): void },
   pictures = new Pictures(),
 ): LateShape[] {
-  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
   const bring = async (name: string) => {
-    const cast = await fetchCast(name, pictures).catch(async () => {
+    const own = stock.get(name)!
+    const get = (): Promise<Maps & Partial<Cast>> =>
+      (own.late === 'maps' ? fetchMaps : fetchCast)(name, pictures)
+    const cast = await get().catch(async () => {
       await new Promise((resolve) => setTimeout(resolve, 5000))
-      return fetchCast(name, pictures)
+      return get()
     })
     // Drawing by itself asks for both.
-    cast.near.computeBoundingBox()
-    cast.near.computeBoundingSphere()
-    const own = stock.get(name)!
+    cast.near?.computeBoundingBox()
+    cast.near?.computeBoundingSphere()
     for (const key of ['normals', 'shade', 'tone', 'colour'] as const) {
       const [to, from] = [own[key], cast[key]]
       if (!to || !from) continue
-      to.source = from.source
-      to.onUpdate = () => {
-        to.onUpdate = null
-        ;(to.image as ImageBitmap).close()
-      }
-      to.needsUpdate = true
-      await frame()
+      // One that was joined with others is not hung in `kept`, so ask for the full one now.
+      takeOver(to, from, own.late === 'maps')
+      await sendTurn()
       renderer.initTexture(to)
     }
     for (const { site, near } of waiting) {
-      if (site.cast !== name) continue
+      // One that has its shape was joined with all others.
+      if (site.cast !== name || !cast.near) continue
       near.geometry = cast.near
       kept?.look(near)
       await prepare(near)
@@ -395,7 +471,10 @@ export function lateStatues(
     ready: once.get(site.cast)!,
     show() {
       lod.levels.find(({ object }) => object === far)!.distance = reachOf(site)
-      lod.addLevel(near, 0, 0.08)
+      // The set only has to choose it. One that was joined left the scene, as others draw it,
+      // and `addLevel` would put it back.
+      if (near.parent) lod.addLevel(near, 0, 0.08)
+      else lod.levels.unshift({ object: near, distance: 0, hysteresis: 0.08 })
     },
   }))
 }

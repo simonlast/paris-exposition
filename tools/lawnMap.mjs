@@ -73,14 +73,15 @@ export function survey(scene, beds) {
       }
     return false
   }
-  // Squares of 10 cm, each with the lowest and highest thing over the turf there.
+  // Squares of 10 cm, each with the lowest and highest thing over the turf there, and
+  // the level of that turf.
   const solid = new Map()
   const put = (x, y, z, crown) => {
     const g = ground.get(at(Math.floor(x / wide), Math.floor(z / wide)))
     if (g === undefined || y < g + 0.12 || y > g + (crown ? 0.9 : 1.7)) return
     const k = at(Math.floor(10 * x), Math.floor(10 * z)),
       h = solid.get(k)
-    if (!h) solid.set(k, [y - g, y - g])
+    if (!h) solid.set(k, [y - g, y - g, g])
     else ((h[0] = Math.min(h[0], y - g)), (h[1] = Math.max(h[1], y - g)))
   }
   const m = new T.Matrix4(),
@@ -142,7 +143,10 @@ export function survey(scene, beds) {
 
 // `clear` is the fair without this map, `floor` its height underfoot, and `lower`
 // the quays, which have a map of their own.
-export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, ways = [], closed = new Set() }) {
+export function lawnMap(
+  { turf, plants, solid },
+  { clear, inFair, floor, lower, ways = [], closed = new Set() },
+) {
   // Steps and floors laid over grass keep their own rules, up to the last corner
   // of a square.
   const corners = [0, -0.45, 0.45].flatMap((a) => [0, -0.45, 0.45].map((b) => [a * cell, b * cell]))
@@ -237,8 +241,18 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, 
   const square = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => [a, b]))
   for (const k of solid.keys()) {
     const [i, j] = place(k)
+    // The steps that climb a bank, and the low walls beside them, are the way itself,
+    // though they stand high over the grass at its foot.
+    const [x, z] = [(i + 0.5) / 10, (j + 0.5) / 10],
+      [, high, low] = solid.get(k)
+    const step = square.some(([a, b]) => {
+      const [u, v] = [x + 0.25 * a, z + 0.25 * b],
+        y = floor(u, v)
+      return y > low + 0.12 && low + high < y + 0.2 && clear(u, v)
+    })
+    if (step) continue
     const inWay = tall(i, j, stride) || square.every(([a, b]) => tall(i + a, j + b, 0.35))
-    if (inWay) block((i + 0.5) / 10, (j + 0.5) / 10, body)
+    if (inWay) block(x, z, body)
   }
   for (const [x, y, z, r, top] of plants) {
     const g = map.get(at(Math.floor(x / cell), Math.floor(z / cell)))
@@ -373,11 +387,20 @@ export async function lawnRules(mod) {
   const { quayHeight } = await mod('quayFloor')
   const { lawnGates } = await mod('lambertSites')
   const { passages } = await mod('outer/plan')
+  const { gallery } = await mod('clichySites')
   return {
     clear: clearGround,
     floor: pavedHeight,
-    // And the steps of L'Esprit Nouveau, between shrubs that brush a visitor's coat.
-    ways: [...lawnGates, { from: [passages[0][0].x, passages[0][0].z], to: [passages[0][1].x, passages[0][1].z] }],
+    // And the steps of L'Esprit Nouveau, between shrubs that brush a visitor's coat, and
+    // those of Place Clichy, between grass banks that stand higher than the lower steps.
+    ways: [
+      ...lawnGates,
+      { from: [passages[0][0].x, passages[0][0].z], to: [passages[0][1].x, passages[0][1].z] },
+      {
+        from: [gallery.edge - gallery.count * gallery.tread - 0.3, gallery.entry],
+        to: [gallery.edge + 0.3, gallery.entry],
+      },
+    ],
     inFair,
     lower: (x, z) => quayHeight(x, z) < -1 && !clearGround(x, z),
   }

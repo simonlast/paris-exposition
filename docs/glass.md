@@ -10,7 +10,9 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 
 - Put a flat pane with `put(plane, m.secondaryGlass, 0xffffff, …)`, facing outwards. It finds its own reflection. Anything else in the scene can hold panes too: an `InstancedMesh` of that material at the top level is enough.
 - A pane seen from both sides needs one for each side.
+- In the south pavilions, `hangPane` in `src/shopPanes.ts` hangs one from the frame you are building in (Place Clichy, the diamond workshops, Rouard). Give the window a real depth behind it, about 70 cm: goods pressed flat against a dark board look painted.
 - The Galerie des boutiques and the Ganterie mark their panes with `userData.shopGlass`. In the Cours kit, every upright `pane` rectangle of at least 0.4 m a side and 0.7 m² is taken over on both faces (`src/renderer/panes.ts`). Smaller lights and arched panes keep the glass of `src/cours/glazing.ts`, which mirrors the same trees, fronts and gravel as a house window. Skylights mirror the sky.
+- An arched window can still have a true mirror: one upright rectangle in the wall's thickness, its upper corners hidden by the wall (the house of Alsace).
 - A pane needs a plain `quad`. A `slab` keeps the house glass, because its triangles do not form a rectangle for `panes.ts`.
 - Trees are mirrored as rough masses of 360 plates. Where they stand close before a great window, add the window to `greatWindows` in `src/treeCrown.ts`, and they are mirrored leaf by leaf.
 - Silvered glass, such as Cécil's letters, is the same pane with a `silver` attribute of 1 on its corners.
@@ -21,19 +23,24 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 
 ## How it works
 
-Panes in one plane share a mirror, cut to the part of the picture they fill and drawn at one texel a pixel. Large windows are redrawn every frame, small and far ones in turn. The glass itself is physical: about 8% of the light comes back when you stand in front of it and nearly all at a glancing angle. So bright things show over dark goods and hardly at all over pale ones, as in the 1925 plates.
+Panes in one plane share a mirror, cut to the part of the picture they fill and drawn at one texel a pixel. While you walk, a large window is redrawn at least every second frame, small and far ones in turn. While you stand still, one that holds all it needs is redrawn every twenty frames. About 6% of the light comes back when you stand in front of the glass and nearly all at a glancing angle. The book says 8%, but our shops get less light than real ones, and at 8% the sunlit street stood before the figures. At 4% the pillar in the plate of Batik was lost. Open sky comes back as a strong pale grey, because in the plate of MAX the upper panes are nearly white with the towers opposite dark against them, while the figures below stand clear.
 
-Each pane hangs up to 0.2° out of true and is faintly wavy. The film of dust is thicker at the edges.
+Each pane hangs up to 0.2° out of true and has shallow hollows, as rolled and polished glass had, so a straight horizon bends a little as you pass. The film of dust is thickest in the corners, and the rim is green.
 
 A house window works out its mirror per pixel, without drawing anything twice. One ray leaves the glass and meets the gravel, a soft line of trees and pale fronts 42 m off, or the real sky above. The line stands in the world, so it slides over the panes as you walk. What stands there is inferred, not what is really opposite.
 
 ## Traps
 
+- A mirror image that cannot come from where the pane stands says that the pane stands otherwise. In A45499S the cut corner of Place Clichy mirrors a nude that a flat pane would never show: the window is two panes that meet in a point.
 - Reflections look strong where the shop behind is dark and weak where it is lit. Fix the light in the shop, not the glass.
 - A reflection is evidence. The plate of Fers émaillés (CNAM-XI-17) shows a bridge lamp over the left pots and dark rounded masses, probably trees, reaching two thirds up the glass under a pale sky. Ours has the lamp at the far left and a low, distant river bank. So the shop may have stood nearer a bank than we have it.
 
+- Trees are put out only where the eye looks. For the windows drawn in a frame, `plan` in `src/renderer/glass.ts` also asks for those that a pane mirrors from behind your back, in the detail of a tree 50 m off. They must be gone again before the main picture: in release 39 they stayed, and the French gallery took a third longer. Without it the panes showed bare roofs where the plates have foliage.
+
 ## Tried and dropped
 
+- Cloth with sine folds. A blind looked like corrugated iron. Folds from `noise`, 6 to 25 cm wide, hang like cotton.
+- A mirrored sky in its full blue, twice as bright. It dyed the figures at Lina Mouton lilac.
 - Cube pictures of 256 texels a side for each shop. Every texel was six pixels wide.
 - Tinted glass that reflects only an average sky. It looks like no glass at all, and 55 of the panes had it.
 - Mirrored fronts with crisp window openings, in house windows. They read as brown blocks with slanting black bars. Leaves break them up now.

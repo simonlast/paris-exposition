@@ -46,7 +46,7 @@ const atOnce = 512
 // Something this many times rougher than it should be is easy to see, so it may take more
 // of a frame until it is gone.
 const urgent = 4
-const hurry = 4
+const hurry = 2
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
 // When a view does not fit, everything gets coarser by whole notches of so much.
@@ -188,7 +188,9 @@ export function storeOf(
     /** Whether something had to wait for room. */
     full: () => starved,
     /** Whether there is little room left, so that only what is in view should come. */
-    crowded: () => needed + store.read > 0.6 * line * limit || store.used > 0.85 * line * limit,
+    crowded: () => needed + store.read > 0.6 * line * limit,
+    /** Bytes of what nobody needs just now that can stay beside what is needed. */
+    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read),
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + away > 0,
   }
@@ -206,6 +208,8 @@ export function storeOf(
     // How often in a row there was no room, and what then counts as all of it.
     short = 0,
     fits = share * line * limit
+  // Bytes of all steps of all shapes.
+  let whole = 0
   let away = 0,
     starved = false,
     // What the reader had told when there was no room.
@@ -258,9 +262,12 @@ export function storeOf(
         going.push(nameOf(shape, u))
   }
   // The step that has been of no use the longest. What the card has in use is only known
-  // every few frames, so what can go is gathered once for each time it tells.
+  // every few frames, so the line is walked once for each time it tells, and only as far as
+  // room is needed: with a hundred thousand steps in it, all at once is a frame of its own.
   let going: number[] = [],
-    heard = -1
+    heard = -1,
+    queue = idle.values(),
+    left = 0
   function oldest() {
     const { reader } = store
     if (!reader) {
@@ -270,20 +277,22 @@ export function storeOf(
     if (reader.heard() !== heard) {
       heard = reader.heard()
       going = []
-      for (const name of [...idle]) {
-        const shape = shapes[Math.floor(name / most)],
-          s = name % most
-        if (reader.uses(shape, s)) {
-          // It goes to the end.
-          idle.delete(name)
-          idle.add(name)
-        } else going.push(name)
-      }
-      going.reverse()
+      queue = idle.values()
+      left = idle.size
     }
+    const stands = (name: number) => !!shapes[Math.floor(name / most)].above[name % most]
     while (going.length) {
       const name = going.pop()!
-      if (idle.has(name) && !shapes[Math.floor(name / most)].above[name % most]) return name
+      if (idle.has(name) && !stands(name)) return name
+    }
+    while (left-- > 0) {
+      const { value: name, done } = queue.next()
+      if (done) break
+      if (reader.uses(shapes[Math.floor(name / most)], name % most)) {
+        // It goes to the end.
+        idle.delete(name)
+        idle.add(name)
+      } else if (!stands(name)) return name
     }
   }
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
@@ -376,8 +385,15 @@ export function storeOf(
       return sum
     }
     for (let s = 0; s < bytes.length; s++) bytes[s] = sizeOf(begin[s], begin[s + 1])
-    const many = shape.top.length
+    const many = shape.top.length,
+      before = needed
     needed += sizeOf(0, many)
+    // As large at once as all of it may need. To grow later would mean to copy it in the
+    // middle of a walk.
+    whole += needed - before + bytes.reduce((a, b) => a + b, 0)
+    let high = rows
+    while (high < limit && high * line < whole) high *= 2
+    if (high > rows) resize(Math.min(limit, high))
     const simplest = await shape.read(-1)
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
@@ -388,6 +404,7 @@ export function storeOf(
     const mine = shape as Inner
     if (mine.gone) return
     mine.gone = true
+    whole -= mine.bytes.reduce((a, b) => a + b, 0)
     asked = asked.filter((one) => one.shape !== mine)
     came = came.filter((one) => one.shape !== mine)
     for (let s = 0; s < mine.state.length; s++) {
@@ -400,7 +417,11 @@ export function storeOf(
     }
     for (let i = 0; i < mine.place.length; i++) {
       if (mine.place[i] < 0) continue
-      if (mine.taker[i] < 0) needed -= 16 * room.size(texelsOf(mine, i))
+      if (mine.taker[i] < 0) {
+        const size = 16 * room.size(texelsOf(mine, i))
+        needed -= size
+        whole -= size
+      }
       give(mine, i)
     }
     // There is room again for what had to wait.

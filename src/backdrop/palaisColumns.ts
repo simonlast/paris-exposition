@@ -1,11 +1,12 @@
 import * as T from 'three'
 import { giant } from './carved.ts'
 import { Mass } from './mass.ts'
+import { arc, arcs, cx } from './palaisPlan.ts'
 import { middle } from './palaisWalls.ts'
 
 // Every fluted column of the avenue front, all cast from one mould: eight at
 // the entrance with two more on the stands, fourteen before each gallery, and
-// four round each hollow corner. Heights and places are in palaisPorch.ts and
+// four round each hollow corner, sixteen at the river end and as many at the other. Heights and places are in palaisPorch.ts and
 // palaisWalls.ts.
 type Column = { x: number; y: number; z: number; r: number; h: number }
 const tall = 19
@@ -44,6 +45,16 @@ export function columns(): Column[] {
         r: 0.53,
         h: wingBeam - wingFoot,
       })
+    // Between the bays of the curved end, and in pairs beside its middle.
+    for (const e of [-1, 1]) {
+      const river = (x: number, z: number, r = 0.53) =>
+        all.push({ x: cx + e * x, y: wingFoot, z: middle + s * (z - middle), r, h: wingBeam - wingFoot })
+      for (const d of arcs) {
+        const x = d === arcs[0] ? d - 0.5 : d === arcs.at(-1) ? d + 0.6 : d
+        river(x, arc(x) - 0.32)
+      }
+      for (const x of [5, 6.2]) river(x, -150.95, 0.5)
+    }
     const a = Math.SQRT1_2
     for (const e of [-1, 1])
       for (const p of hollows)

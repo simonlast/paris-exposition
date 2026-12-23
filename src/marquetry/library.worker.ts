@@ -1,4 +1,5 @@
 import { reader, readPieces, ready, type Piece } from './file.ts'
+import { fetcher } from './files.ts'
 import { openLibrary } from './library.ts'
 
 // Fetches files of a library and reads steps from them, so that the page only has to hand
@@ -12,12 +13,7 @@ export type Ask =
 /** The pieces of a step, or none if it could not be read. */
 export type Answer = { id: number; pieces?: Piece[] }
 
-async function fetched(url: string) {
-  const answer = await fetch(url)
-  if (!answer.ok || !answer.body) throw Error(`${answer.status} for ${url}`)
-  const plain = answer.body.pipeThrough(new DecompressionStream('gzip'))
-  return new Uint8Array(await new Response(plain).arrayBuffer())
-}
+const fetched = fetcher(12)
 let files: string[] = []
 let library: ReturnType<typeof openLibrary> | undefined
 const readerOf = reader(128e6)
@@ -64,7 +60,8 @@ self.onmessage = async ({ data }: MessageEvent<Ask>) => {
       { id, pieces },
       pieces.map(({ rows }) => rows.buffer),
     )
-  } catch {
+  } catch (error) {
+    console.warn(`No step ${step} of shape ${shape}: ${error}`)
     post({ id })
   } finally {
     busy--

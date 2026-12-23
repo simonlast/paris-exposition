@@ -1,6 +1,7 @@
 // Small scenes for tests/marquetry/webgpu.mjs, each with something else that WebGL
 // and WebGPU do differently. None of them is of the fair.
 import * as T from 'three'
+import { depthPainter, depthReader } from '/src/marquetry/depthPictures.ts'
 
 const wide = 320,
   high = 200
@@ -68,6 +69,24 @@ export async function drawAll(canvas, context, read) {
   scene.add(cones)
   await show('copies')
 
+  // Near leaves of the fair share one number, which three.js tells by its divisor.
+  const alike = new T.InstancedMesh(
+    new T.ConeGeometry(0.2, 0.6, 12),
+    new T.ShaderMaterial({
+      vertexShader:
+        'attribute float tall; varying vec3 n; void main(){ n=normal; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position*vec3(1.,tall,1.),1.); }',
+      fragmentShader: 'varying vec3 n; void main(){ gl_FragColor=vec4(.5+.5*n,1.); }',
+    }),
+    9,
+  )
+  alike.instanceMatrix = cones.instanceMatrix
+  alike.geometry.setAttribute('tall', new T.InstancedBufferAttribute(new Float32Array([2]), 1, false, 9))
+  cones.visible = false
+  scene.add(alike)
+  await show('one number for all copies')
+  scene.remove(alike)
+  cones.visible = true
+
   const target = new T.WebGLRenderTarget(wide, high, { samples: 4, type: T.HalfFloatType })
   const sheet = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -83,6 +102,22 @@ export async function drawAll(canvas, context, read) {
   renderer.render(scene, camera)
   renderer.setRenderTarget(null)
   await show('soft edges', flat)
+
+  // One picture shared by several: each clears its own strip, and the rest stays.
+  const strips = new T.WebGLRenderTarget(wide, high, { type: T.HalfFloatType, depthBuffer: false })
+  strips.scissorTest = true
+  const wipe = (y, tall, color) => {
+    strips.scissor.set(0, y, wide, tall)
+    renderer.setRenderTarget(strips)
+    renderer.getContext().clearBufferfv(renderer.getContext().COLOR, 0, color)
+  }
+  wipe(0, high, [0.1, 0.2, 0.6, 1])
+  wipe(0, high / 4, [0.7, 0.2, 0.1, 60000])
+  wipe(high / 2, high / 4, [0.1, 0.6, 0.2, 1])
+  renderer.setRenderTarget(null)
+  sheet.material.uniforms.t.value = strips.texture
+  await show('strips of one picture', flat)
+  sheet.material.uniforms.t.value = target.texture
 
   const room = new T.Scene()
   room.background = new T.Color(0x406080)
@@ -125,6 +160,28 @@ export async function drawAll(canvas, context, read) {
   }
   scene.add(batch)
   await show('a list of draws')
+
+  // A shadow map as numbers: a square of it read, and written elsewhere in another one.
+  const holds = () => {
+    const depthTexture = new T.DepthTexture(64, 64, T.UnsignedShortType)
+    depthTexture.compareFunction = T.LessEqualCompare
+    return new T.WebGLRenderTarget(64, 64, { format: T.RedFormat, depthTexture })
+  }
+  const [one, two] = [holds(), holds()]
+  renderer.setRenderTarget(one)
+  renderer.render(scene, camera)
+  renderer.setRenderTarget(two)
+  renderer.clear()
+  renderer.setRenderTarget(null)
+  const readDepths = depthReader(renderer, 32)
+  const depths = await readDepths(one, { x: 16, y: 24 })
+  if (new Set(depths).size < 50) throw Error('The depths are all alike')
+  depthPainter()(renderer, two, { x: 32, y: 8, size: 32 }, depths)
+  const again = await readDepths(two, { x: 32, y: 8 })
+  const wrong = again.filter((v, i) => v !== depths[i]).length
+  if (wrong) throw Error(`${wrong} depths came back as others`)
+  const beside = await readDepths(two, { x: 0, y: 8 })
+  if (beside.some((v) => v !== 65535)) throw Error('It wrote beside its square')
 
   // Three layers, below one another in one picture.
   const paper = document.createElement('canvas')
@@ -341,5 +398,54 @@ export async function drawAll(canvas, context, read) {
   sheet.material = new T.MeshBasicMaterial({ color: new T.Color(yes, no, 1) })
   await show('answers', flat, above)
   if (!yes || no) console.error(`Answers were ${yes} and ${no}`)
+
+  // Things 1 cm apart, 200 m away, for an eye that also sees what is at 10 cm. WebGL can
+  // only tell them apart if nothing is near, so there the eye begins at 100 m.
+  const distant = new T.Scene(),
+    eye = new T.PerspectiveCamera(2, wide / high, window.renderProbe ? 0.1 : 100, 20000)
+  distant.background = new T.Color(0x88aacc)
+  const facade = new T.Group()
+  facade.position.z = -200
+  facade.rotation.set(0.1, 0.4, 0)
+  distant.add(facade)
+  const layer = (x, y, z, w, h, color, more) => {
+    const mesh = new T.Mesh(new T.PlaneGeometry(w, h, 7, 5), new T.MeshBasicMaterial({ color, ...more }))
+    mesh.position.set(x, y, z)
+    facade.add(mesh)
+    return mesh
+  }
+  layer(0, 0, 0, 9, 6, 0xccbbaa)
+  layer(-2, 0, 0.01, 2, 3, 0x223344)
+  layer(-2, 0, 0.02, 0.2, 3, 0xffcc44)
+  layer(0.5, 0, -0.01, 2, 3, 0xff0000)
+  // Brought nearer by its own shader, and by the usual way.
+  layer(2.5, 1, -0.01, 1.5, 1.5, 0x227755).material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\n gl_Position.z+=projectionMatrix[3][2]*.002;',
+    )
+  }
+  layer(2.5, -1.2, 0, 1.5, 1.2, 0x774422, {
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -4,
+  })
+  await show('far away', distant, eye)
+  // The same into a picture with four samples, whose depth is read afterwards.
+  const deep = new T.WebGLRenderTarget(wide, high, {
+    samples: 4,
+    depthTexture: new T.DepthTexture(wide, high, T.UnsignedIntType),
+  })
+  const [near, far] = [camera.near, camera.far]
+  camera.near = 2
+  camera.far = 12
+  camera.updateProjectionMatrix()
+  renderer.setRenderTarget(deep)
+  renderer.render(scene, camera)
+  renderer.setRenderTarget(null)
+  sheet.material = new T.MeshBasicMaterial({ map: deep.depthTexture })
+  await show('depth of four samples', flat, above)
+  Object.assign(camera, { near, far })
+  camera.updateProjectionMatrix()
   return pictures
 }

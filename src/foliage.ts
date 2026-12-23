@@ -72,8 +72,18 @@ export type Planting = {
   poplar?: boolean
   // The forked chestnut of the architects' club, grown limb by limb from A45607S.
   forked?: boolean
+  // A chestnut traced limb by limb, in tools/plants/tracedTrees.mjs: before Monaco the left and
+  // the right one of the front and the one by the fountain (A45403, A46149), and the one that
+  // hangs in beside the Spanish pavilion (A45638S). Such a form faces true north.
+  traced?: 0 | 1 | 2 | 3
   // A chestnut with room around it: a closed dome of round heads (A46137S).
   round?: boolean
+  // Limbed up, so its leaves begin at two fifths of its height: where a photograph taken from
+  // beside the trunk shows no leaf, and for young trees by a walk.
+  high?: boolean
+  // Its local x (0) or -x (1) points to a street some 6 m above its foot. The boughs over the
+  // footway are cut to walk under.
+  street?: 0 | 1
   // A photograph shows its boughs over the house beside it, so nobody cuts it back.
   seen?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
@@ -96,10 +106,30 @@ export const treeForm = ({
   poplar,
   forked,
   round,
+  traced,
+  high,
+  street,
 }: Pick<
   Planting,
-  'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar' | 'forked' | 'round'
+  | 'x'
+  | 'z'
+  | 'angle'
+  | 'wall'
+  | 'airy'
+  | 'cedar'
+  | 'clipped'
+  | 'fir'
+  | 'elm'
+  | 'poplar'
+  | 'forked'
+  | 'round'
+  | 'traced'
+  | 'high'
+  | 'street'
 >) => {
+  if (street !== undefined) return (elm ? 17 : 19) + street
+  if (traced !== undefined) return 11 + traced
+  if (high) return 15 + T.MathUtils.euclideanModulo(Math.floor(angle / Math.PI), 2)
   if (forked) return 9
   if (round) return 10
   if (poplar) return 8
@@ -369,11 +399,17 @@ export function grove(
   // The sky and geometry tools plant no grown trees.
   if (grown.length) treeFeet(scene, trees, dug)
   const showGardens = plantGardens(scene, plants, clock)
-  const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, lift = 0 }: Planting) => {
+  const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, traced, lift = 0 }: Planting) => {
     const h = treeScale(height)
     const matrix = new T.Matrix4()
       .makeRotationY(angle)
-      .scale(new T.Vector3(h * width, h, h * width * (wall || forked ? 1 : treeDepth(angle))))
+      .scale(
+        new T.Vector3(
+          h * width,
+          h,
+          h * width * (wall || forked || traced !== undefined ? 1 : treeDepth(angle)),
+        ),
+      )
     if (lean) matrix.premultiply(new T.Matrix4().makeRotationZ(lean))
     return matrix.setPosition(x, lift, z)
   }
@@ -388,11 +424,13 @@ export function grove(
     matrixOf,
   )
 
+  let zoom = 0
   const advance = (
     seconds: number,
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
+    mirrored?: (bounds: T.Box3) => boolean,
     /** Whether the view is that of the last frame. */
     rests = false,
   ) => {
@@ -400,16 +438,22 @@ export function grove(
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
-    const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    const now = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
+    // then every bed was looked at again.
+    if (Math.abs(now - zoom) > 1e-6) zoom = now
     showGardens(eye, zoom)
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
-      if (!frustum.intersectsBox(box) || hidden?.(box)) return -1
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
+      // A window shows a tree behind the visitor small and dim. Nearer than this it would
+      // also lose the leaves outside the picture.
+      if (!frustum.intersectsBox(box) || hidden?.(box))
+        return away < 150 && mirrored?.(box) ? Math.max(50, away) * zoom : -1
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
     if (rests) return
-    showTrees(distanceTo, eye)
+    showTrees(distanceTo, eye, frustum, zoom)
   }
   return Object.assign(advance, { material })
 }

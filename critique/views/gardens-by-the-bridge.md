@@ -302,7 +302,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 6. The shaft is plastic-clean and its rosettes swirl like pinwheels
 7. A gold figure at the far left, a blue-green statue at the right and an orange bed are not in the photograph
 
-**Next:** Both tubs spill low over their zigzag band, and their flowers stand closer together. In the photograph the band is clear and more leaves show between the heads.
+**Next:** Both tubs still spill over parts of their zigzag band. In the photograph most of it is clear.
 
 ## A47095
 
@@ -588,7 +588,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 6. The left window holds a lattice and big leaves; the photograph shows vases and round ornaments
 7. The letters are a little too heavy, and one row has three bars where the photograph has four
 
-**Next:** The paving in front is a pale sheet whose joints dissolve.
+**Next:** The crouching figure on the terrace has no clear face or fingers.
 
 ## A45571X
 
@@ -620,7 +620,171 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · be
 | Court behind | fail | fail | The building with the arch is missing |
 | Paving | fail | fail | A kerb and a road where the photograph has slabs |
 
-**Next:** The trees by the avenue are greener and fuller than in the photograph.
+**Next:** The open screen on the roof sits about half a metre lower and further left in the photograph.
+
+## A47098
+
+**Place Clichy · Gallery from the shops** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47098.webp" width="300" alt="Photograph A47098"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The building is a dull middle grey beside glaring paving. The photograph's plaster is near white
+2. A row of about eleven equal chairs lines the bed. The photograph has one or two pieces at the left
+3. The near pillar comes forward to the paving in the photograph and divides the bed. Ours stands behind one unbroken kerb
+4. The seated figure is a clay dummy, upright, with a ball for a head. The photograph has pale stone, bowed over its knee on a tall white block
+5. Through the bays stand other buildings. The photograph has dark trees, a low white house and a large round shrub
+6. The kerb is a thin, clean, grey strip. The photograph has a thick, pale, stained one with plants spilling over it
+7. The flowers are large and in strong red and yellow, for small, dense, pale ones
+8. The letters are thick and dark, where the photograph has thin, pale strokes
+9. The soffit is blank, with an evenly spaced string of bulbs
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Lettering and roof line | fail | fail | One even, grey skin with soft blotches |
+| Pillars and beam | fail | fail | Ruler-sharp, uniform grey pillars |
+| Seated figure and chairs | fail | fail | A smooth clay dummy, and a row of equal chairs |
+| Flower bed | fail | fail | One unbroken, thin kerb before the pillar |
+
+**Next:** The building is a dull middle grey beside bright paving. The photograph's plaster is near white.
+
+## A47133S
+
+**Guévrékian · Garden of water and light** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47133S.webp" width="300" alt="Photograph A47133S"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The walls of the pools are smooth grey with blurred, upright smudges, like polished metal. The photograph has pale, warm, grainy cement
+2. The trees behind are a black, closed curtain. The photograph has hazy, open crowns three times as light, with a gap of sky and a house
+3. The strip before the pools is pale grit and the kerb blue grey. The photograph has brown earth and a worn, warm kerb
+4. The white flowers are flat discs on bare stems, where the photograph has heavy, rounded cream heads in a mound
+5. The ball stands on a small black cone with a gap under it. In the photograph it nearly touches the slab
+6. Torn white slivers lie on the water, and white fragments float behind the toothed wall
+7. The opening in the middle of the wall is one mass of ivy, and the one at the right a tall strip. The photograph has two shrubs between pale uprights, and a small, high rectangle
+8. The lamp is a closed purple bottle. The photograph has slanting white blades round a narrow, dark core
+9. The blue bed is one repeated tuft
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Ball of leaded glass on its red block | fail | fail | A black cone and a gap under the ball |
+| Four pools, their walls, colours and pipes | fail | fail | Smeared grey walls like metal |
+| Folded beds of blue, yellow and white | fail | fail | Flat discs on bare stems |
+| Toothed wall and its openings | fail | fail | One mass of ivy over the teeth |
+| Lamp among the flowers | fail | fail | A closed purple bottle |
+
+**Next:** The walls of the pools are smooth grey with blurred, upright smudges. The photograph has pale, warm, grainy cement.
+
+## A47177
+
+**Gréber’s garden · Climbing nasturtiums** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47177.webp" width="300" alt="Photograph A47177"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The pale bust on its tapering pillar is missing. It is the centre of the photograph
+2. A thick, raised kerb runs round the lawn. In the photograph lawn and paving meet almost flush
+3. The climbers are single, hanging discs. The photograph has dense mounds of overlapping, round leaves with dark depth
+4. The benches are of seven wide, flat boards. The photograph has about twice as many narrow, rounded slats
+5. The rails cross all the towers. In the photograph they vanish in the leaves
+6. The seams of the dome are even, hard lines. The photograph has faint, uneven ones and a ragged, lapped joint
+7. The shadow under the cornice is a saw
+8. Upright sprigs stand in rows and leave the planters bare. In the photograph one tangled mass spills over them
+9. The faces of the cube look smeared, and the joints of the paving are wide and even
+10. The bushes beside the fourth tower are low twigs. The photograph has tall, dark ones
+11. A street lamp stands at the upper left, against empty sky in the photograph
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Dome with its seams | fail | fail | Even, dark seams like drawn lines |
+| Climbers on the towers | fail | fail | Leaves hang singly, like scattered discs |
+| Climbers and bushes before the wall | fail | fail | Rails across every tower, and sparse twigs instead of tall bushes |
+| Bust, chair and white planters | fail | fail | No bust, and bare fronts of the planters |
+| Slatted bench and chairs | fail | fail | Wide, flat boards like plastic |
+| Rough cube, lawn and broken paving | fail | fail | A thick, mitred kerb round the lawn |
+
+**Next:** The two busts are missing. Ours is carved, but its nape and neck are not good enough yet. The bust is the centre of the photograph.
+
+## A47960S
+
+**Gréber’s garden · Towards the decorators’ court** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47960S.webp" width="300" alt="Photograph A47960S"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2
+
+1. Every statue before the gallery is missing. The photograph has a large arched group, a broad nude and several smaller figures
+2. The bust on its tapering pillar at the left is missing, and a planter stands where flowering shrubs grow
+3. Behind the sign is a flat screen of even trees. The photograph has a deep, dark, hazy space with a white board and a bright forecourt
+4. The climbers are single, large discs with the rails showing. The photograph has nearly solid walls of small round leaves with light in them
+5. The bush in front is a clipped dome of equal leaves. The photograph's is open and ragged, with larger, glinting leaves
+6. The lower bed holds separate, pale clumps with gaps. The photograph has one dark, trailing mass
+7. The benches have wide boards for narrow slats
+8. The panels of the gallery's wall are hard black and white, where the photograph has faint, pale reliefs
+9. The gravel is streaked like a stretched picture
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tower with nasturtiums at the right | fail | fail | Large, separate, matt discs like scales |
+| Gallery front with pierced beam and sign | fail | fail | A flat screen of repeated foliage behind the sign |
+| Statues before the gallery | fail | fail | Every statue is missing |
+| Row of towers and bench | fail | fail | Thin, separate strands with the rails showing |
+| Bust, chair and planter | fail | fail | No bust, and streaked gravel |
+| Bush and flower bed in front | fail | fail | A clipped dome of equal, small leaves |
+
+**Next:** The bust at the left is missing until ours is good enough.
+
+## CNAM-II-4
+
+**Pomone from the corner** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-4.webp" width="300" alt="Photograph CNAM-II-4"> |  |
+| Outline score |  |
+
+**release 34, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. The plate has a chest-high hedge of broad leaves right across the front, with long rows of folding chairs before it. The scene has bare paving, tubs and a low box
+2. Two clipped ball trees in square tubs hide the entrance. The plate shows one loose, dark crown there
+3. The marble is thin brown squiggles and stamped fans on smooth beige. The plate has dense, mottled veining
+4. The points under the cornice are a thin line on a flat wall. In the plate they are bold and light over a deep dark band
+5. The white wall ends in a ruler edge that drops lower beside the window, over a blank black base
+6. Not a fault: cornices, posts and grilles look dark in this plate because its film turned ochre dark. A45587S, A45588S and A47152S show them pale
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | two ball trees over the entrance, stamped marble |
+| 02 | fail | fail | a thin zigzag for the saw of points, pale lantern |
+| 03 | fail | fail | cut-sheet edge of the wall, blank black base |
+| 04 | fail | fail | bare paving for hedge and chairs |
+
+**Next:** The kerb is paler there than here.
 
 ## A45499S
 
@@ -881,7 +1045,7 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 5. The bronze is a little soft and blotchy, with a simplified face and hands
 6. Striped wall panels like stretched texture on the shop front, and a kite-shaped ornament in the window
 
-**Next:** The bushes are greener than in the photograph, and a little more open.
+**Next:** The steps of the roof stand 15 to 40 cm higher in the photograph.
 
 ## A47099
 

@@ -2,11 +2,13 @@
 // from walking distance, for the critics and judges. See critique/README.md.
 //
 //   node tools/closeups.mjs <folder> <id> … [--shard=0/3] [--scans=<folder>]
-//   node tools/closeups.mjs <folder> <id> … --around
+//   node tools/closeups.mjs <folder> <id> … --around [--gpu]
 //
 // With --around it looks at the same things from other places: beyond the frame of the
 // photograph, from the left, the right and behind, and close up. The six pictures come
 // as one sheet, <folder>/<id>-around.jpg. It needs no details, and prints each place.
+// A place that is drawn already is skipped, and "all" stands for every comparison.
+// --gpu draws with a Mac's graphics card instead of in software, far faster.
 //
 // critique/details.json holds the details of each photograph: a name, what to check, and
 // a box as left, top, right and bottom in fractions of the picture. "walk" adds a view
@@ -46,7 +48,7 @@ const slug = (text) =>
     .replaceAll(/[^a-z0-9]+/g, '-')
     .replaceAll(/^-|-$/g, '')
 
-const jobs = ids
+const jobs = (ids[0] === 'all' ? comparisonViews.map((m) => m.id) : ids)
   .filter((_, i) => i % shards === shard)
   .map((id) => {
     const view = comparisonViews.find((m) => m.id === id)
@@ -62,8 +64,20 @@ const server = await createServer({
 })
 await server.listen()
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  // The small headless browser has no graphics card, the full one does.
+  ...(process.env.CHROME
+    ? { executablePath: process.env.CHROME }
+    : args.includes('--gpu')
+      ? { channel: 'chromium' }
+      : {}),
+  args: args.includes('--gpu')
+    ? ['--use-angle=metal', '--ignore-gpu-blocklist']
+    : [
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+        '--ignore-gpu-blocklist',
+        '--js-flags=--expose-gc',
+      ],
 })
 const page = await browser.newPage({ viewport: { width: 1300, height: 1300 } })
 page.setDefaultTimeout(600000)
@@ -114,6 +128,16 @@ await page.evaluate(async () => {
   window.locate = await start(document.querySelector('#view'))
 })
 await settled()
+// Loading leaves 2.6 GB behind that is only cleared when it is asked for. Without this
+// a machine with 16 GB runs out of memory within a few pictures.
+const tidy = () =>
+  page.evaluate(async () => {
+    for (let i = 0; i < 3; i++) {
+      globalThis.gc?.()
+      await new Promise((done) => setTimeout(done, 700))
+    }
+  })
+await tidy()
 const draw = async (view, size, file) => {
   const take = () => page.evaluate(([v, l]) => window.locate(v, l), [view, size])
   let before = await asked(),
@@ -123,7 +147,13 @@ const draw = async (view, size, file) => {
     await settled()
     r = await take()
   }
-  writeFileSync(file, Buffer.from(r.picture.split(',')[1], 'base64'))
+  const bytes = Buffer.from(r.picture.split(',')[1], 'base64')
+  // Out of memory the browser goes on, but every later picture is black.
+  if (bytes.length < 9000) {
+    console.error(`${file} is black: out of memory. Run again for the photos that are left.`)
+    process.exit(3)
+  }
+  writeFileSync(file, bytes)
   return r
 }
 
@@ -152,6 +182,7 @@ const stand = (p, from, distance, turn) => {
 // The same things from elsewhere, so that nothing is right in the photograph alone.
 const lookAround = async (id, view) => {
   const out = join(folder, id + '-around')
+  if (existsSync(join(out, 'places.json'))) return
   mkdirSync(out, { recursive: true })
   const whole = await draw(view, 900, join(out, '1-photograph.jpg'))
   const points = new Float32Array(new Uint8Array(Buffer.from(whole.points, 'base64')).buffer)
@@ -169,7 +200,8 @@ const lookAround = async (id, view) => {
   const half = Math.tan((view.fov * rad) / 2)
   const wide = { ...view, fov: (2 * Math.atan(1.7 * half)) / rad, shift: (view.shift ?? 0) / 1.7 }
   await draw({ ...wide, flat: true }, 900, join(out, '2-beyond-the-frame.jpg'))
-  const list = ['1-photograph', '2-beyond-the-frame']
+  const list = ['1-photograph', '2-beyond-the-frame'],
+    places = {}
   if (!near.length) console.log(`${id}: nothing above the ground in the middle to walk round`)
   else {
     const hit = near.sort((a, b) => a.away - b.away)[near.length >> 1]
@@ -189,15 +221,26 @@ const lookAround = async (id, view) => {
       }
       await draw(spot, 900, join(out, name + '.jpg'))
       list.push(name)
+      places[name] = spot
       console.log(id, name, [spot.x, spot.z, spot.yaw].map((v) => v.toFixed(1)).join(' '))
     }
   }
-  execFileSync('python3', [join(root, 'tools/closeups.py'), 'sheet', out, ...list])
+  writeFileSync(join(out, 'places.json'), JSON.stringify(places))
+  try {
+    execFileSync('python3', [join(root, 'tools/closeups.py'), 'sheet', out, ...list], { stdio: 'pipe' })
+  } catch {
+    console.log(`${id}: no sheet, because Python or its Pillow is missing. The pictures are in ${out}`)
+  }
 }
 
 for (const { id, view, details } of jobs) {
+  await tidy()
   if (around) {
-    await lookAround(id, view)
+    try {
+      await lookAround(id, view)
+    } catch (e) {
+      console.log(`${id}: ${e.message}`)
+    }
     continue
   }
   const out = join(folder, id),
@@ -207,6 +250,7 @@ for (const { id, view, details } of jobs) {
   mkdirSync(parts, { recursive: true })
   const scan = [
     join(root, 'public', photoPath(view, true)),
+    join(root, 'research/photographs/full', id + '.jpg'),
     join(scans, id + '.jpg'),
     join(root, 'public', photoPath(view)),
   ].find((path) => existsSync(path))

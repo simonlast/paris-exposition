@@ -86,7 +86,7 @@ function crown(seed: number, detail: number, sprays = 0, leaves = 1) {
 }
 
 // The quay road east of the site can be reached on foot or in low flight,
-// so this row joins the fully modelled trees.
+// so this row joins the fully modelled trees. The yard of the foreign ministry had none.
 export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
   const x = 196 + i * 9,
     r = (i * 0.618) % 1
@@ -97,7 +97,17 @@ export const quayRoadTrees = Array.from({ length: 19 }, (_, i) => {
     angle: i * 2.4,
     width: 0.9 + 0.2 * r,
   }
-})
+}).filter(({ x }) => x > 250)
+
+// The bed of shrubs behind the railing of the foreign ministry (D-117_0035).
+export const ministryShrubs = Array.from({ length: 7 }, (_, i) => ({
+  x: 187 + i * 4 + ((i * 0.618) % 1),
+  z: 93 + 2.4 * ((i * 0.37) % 1),
+  height: 3 + 1.1 * ((i * 0.618) % 1),
+  angle: i * 2.4,
+  width: 1.15,
+  round: true,
+}))
 
 // The surveyed trees: x, z, height and a random share.
 function cityTrees() {
@@ -164,7 +174,13 @@ const clearedQuay = ([x, z]: number[]) => x > 104 && x < 170 && Math.abs(z + 0.1
 const enclosed = (t: number[], all: number[][]) => {
   const sides = new Set<number>()
   for (const o of all) {
-    if (o === t || o[2] < t[2] - 0.3 || Math.abs(o[0] - t[0]) > 13 || Math.hypot(o[0] - t[0], o[1] - t[1]) > 13) continue
+    if (
+      o === t ||
+      o[2] < t[2] - 0.3 ||
+      Math.abs(o[0] - t[0]) > 13 ||
+      Math.hypot(o[0] - t[0], o[1] - t[1]) > 13
+    )
+      continue
     const a = Math.atan2(o[1] - t[1], o[0] - t[0])
     for (const spread of [-0.45, 0, 0.45]) sides.add(Math.floor((a + spread + 7) / (Math.PI / 3)) % 6)
   }
@@ -230,7 +246,11 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   const place = ([x, z, height, r]: (typeof sites)[number]) => {
     const h = Math.abs(height),
       w = h * (0.62 + 0.25 * r)
-    return m.compose(new T.Vector3(x, chaillot(x, z), z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
+    return m.compose(
+      new T.Vector3(x, chaillot(x, z), z),
+      q.setFromAxisAngle(up, r * 40),
+      new T.Vector3(w, h, w),
+    )
   }
   const open = sites.filter((t) => !inCourt(t))
   const near = (t: (typeof sites)[number]) => away(t[0], t[1]) < 260

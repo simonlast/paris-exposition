@@ -27,6 +27,23 @@ type Start = {
   late?: boolean
 }
 export const starting = new Map<T.Texture['source'], Start>()
+/**
+ * Let a texture that is in use show what another one brought. A full picture that comes
+ * later has to know which of the two is on the card. `now` fetches it without waiting to
+ * see where the texture hangs.
+ */
+export function takeOver(to: T.Texture, from: T.Texture, now = false) {
+  to.source = from.source
+  to.onUpdate = () => {
+    to.onUpdate = null
+    ;(to.image as ImageBitmap).close()
+  }
+  to.needsUpdate = true
+  const start = starting.get(from.source)
+  if (!start) return
+  start.map = to
+  if (now) start.since = -Infinity
+}
 /** From here on pictures arrive small. Only for a scene with a `keepPictures`. */
 export function openSmall(url: string, places: Places) {
   if (!url) return
@@ -35,6 +52,17 @@ export function openSmall(url: string, places: Places) {
     () => undefined,
   )
   small = { file, places }
+}
+/**
+ * For a picture of plain numbers that only the card reads, and that never changes. The page
+ * lets go of them once they are there. A lost card starts the page anew (src/main.ts).
+ */
+export function onlyOnCard<M extends T.DataTexture | T.Data3DTexture | T.DataArrayTexture>(map: M) {
+  map.onUpdate = () => {
+    map.onUpdate = null
+    map.image.data = null
+  }
+  return map
 }
 // A build gives files in src an address of their own that ends in their name.
 export const nameOf = (url: string) =>
@@ -85,12 +113,23 @@ export class Pictures extends T.TextureLoader {
     return map
   }
 }
-export async function picture(url: string, flip = false) {
+// One large picture takes most of a frame to send, so they take turns.
+let last: Promise<void> = Promise.resolve()
+const nextFrame = () =>
+  new Promise<void>((resolve) => {
+    if (typeof requestAnimationFrame === 'undefined') setTimeout(resolve)
+    else requestAnimationFrame(() => resolve())
+  })
+/** Wait for a frame in which no other picture is sent. */
+export const sendTurn = () => (last = last.then(nextFrame))
+export const picture = async (url: string, flip = false) => decoded(await packed(url), flip)
+/** A picture as it lies in its file. Unpacked it takes up to twenty times as much. */
+export async function packed(url: string) {
   const response = await arrive(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
-  return decoded(await response.blob(), flip)
+  return response.blob()
 }
-const decoded = (data: Blob, flip: boolean) =>
+export const decoded = (data: Blob, flip: boolean) =>
   createImageBitmap(data, {
     imageOrientation: flip ? 'flipY' : 'from-image',
     premultiplyAlpha: 'none',

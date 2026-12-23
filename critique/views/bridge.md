@@ -4,66 +4,6 @@
 
 [All views](../climb.md)
 
-## A45530
-
-**Delza** · matters 5 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45530.webp" width="300" alt="Photograph A45530"> | <img src="../../critique/pictures/A45530/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45530/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45530/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45530/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45530/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45530/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45530/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 73 | 72 | 73 | 73 | 73 | 73 | 72 |
-
-**release 8, first look: 2 of 4 off**
-
-1. The stone colour and surface are off. The photograph shows warm tan, rough, speckled render; the scene is cool pale grey and smooth, and the top edges and far shops turn almost white.
-2. The tall piers on the right are wrong. The photograph shows a clear square pier with a curled scroll top and a flat ornamented face beside it; the scene has a jumble of thin overlapping strips with a small broken scroll.
-3. The shops at left differ. The photograph shows a white curved-top door and window, leafy panels close to the wall colour and a yellow lettered awning; the scene has a bare white grid over a dark opening, harsh blocky panels and a blank cream awning.
-
-**release 11, round 1: 2 of 4 off**
-
-layout 2 · shape 2.5 · art 2 · materials 2 · light 2 · beauty 2
-
-1. The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
-2. The row of towers: broad, deep brown pilasters that rise from the pavement to a curled scroll, six towers in all. The scene has thin broken strips with stuck-on hoods, five towers, and a coping that cuts through one of them.
-3. The walls: warm, rough buff-brown. The scene has chalky cream and grey-green planes with cloudy smears.
-4. Across the way: a panelled white shop front, a full Gimel window, script on the yellow awning, a ribbed dome and paired urns on a balustrade. The scene has a bare grid before a black hole, a few boxes, a blank awning, a smooth dome and a tree.
-5. The ground: a low, irregular step along the shops and worn plinths. The scene has a flat sheet, and corner plinths made of separate blocks that do not meet.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Painted panels under the arch | fail | pass | Ruler-straight beams where the real ones sag. |
-| Delza shop front and disc | fail | pass | The corner plinth is two boxes with a dark slot between them. |
-| Carved gable of the arch | fail | fail | Rows of one spiral with melted ripples. |
-| Row of shops and towers | fail | fail | The first tower is a bundle of thin strips. |
-| Shops across the bridge and spire | fail | fail | A bare white grid before a black hole. |
-| Pavement | fail | fail | No step along the shops. |
-| Near the painted panels | fail |  | Every panel is the same print. |
-| Near the shop front | fail |  | A thin flange sticks out under the plinth. |
-| Near the gable | fail |  | Swollen, rounded forms with no undercutting. |
-| Near the row of shops | fail |  | The coping pokes through the face of a tower. |
-| Near the pavement | fail |  | The blocks of the plinth do not meet. |
-
-**9c8e5d48, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
-
-1. The gable carving bleaches almost blank in direct sun and repeats like a stamped sheet close up
-2. The second shop front lost its lettered sign band, which the live version has and the plate shows
-3. Sunlit plaster is chalk white and smooth; the plate is warm tan with grain, joints and stains
-4. Plain brown fields under the arch are flat, and the cross ribs are ruler straight where the plate's sag
-5. The far shops across the bridge: the white grille hangs in the opening and the yellow lettered awning is plain white
-6. Plinths do not meet at the corner, a blue ledge juts out, and shadows on the flutes are saw-toothed
-
-**9bb5d5d3, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
-
-1. Shops across the bridge are plain empty rooms, which is Simon's rule for shops without photographs and not a fault
-2. Shop glass is brownish and mirror-like
-3. Gable carving is shallow
-
-**Next:** The glass of the shops is brownish and mirrors too much.
-
 ## 753
 
 **D.I.M. · South approach** · matters 4 of 5
@@ -138,49 +78,114 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 
 **Next:** The great seated stone woman on the base of the pylon is missing, and plain shapes stand in for the carved trophies.
 
-## CH-Simultane
+## A45530
 
-**Boutique Simultané · Quay** · matters 4 of 5
+**Delza** · matters 5 of 5
 
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/CH-Simultane.webp" width="300" alt="Photograph CH-Simultane"> | <img src="../../critique/pictures/CH-Simultane/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CH-Simultane/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CH-Simultane/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CH-Simultane/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CH-Simultane/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CH-Simultane/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 56 | 56 | 66 | 66 | 65 | 65 |
-
-- **Simon, release 8:** Quite a bit better. Positions are not quite there, and the lettering looks fake: no shadows, and too solid.
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45530.webp" width="300" alt="Photograph A45530"> | <img src="../../critique/pictures/A45530/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45530/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45530/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45530/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45530/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45530/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45530/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 73 | 72 | 73 | 73 | 73 | 73 | 72 |
 
 **release 8, first look: 2 of 4 off**
 
-1. The reflections in the window are wrong. The photograph has a clear stone balustrade of rounded balusters across the lower glass, a domed skyline and a large striped awning; the scene has faint square posts, two big lamps and a dark smudge of cloud.
-2. The surround is flat and wrongly framed. The photograph has a deep recess with a projecting stone lintel and pier and shadow under it; the scene has a thin dark frame stuck on a blank cream wall.
-3. The display and sign lack fine form. The two dark garments should be broad, soft draped shapes but are narrow, gathered cones like skirts, and the sign letters are thick with jagged edges and little shadow, where the photograph has slim letters standing well off the board.
+1. The stone colour and surface are off. The photograph shows warm tan, rough, speckled render; the scene is cool pale grey and smooth, and the top edges and far shops turn almost white.
+2. The tall piers on the right are wrong. The photograph shows a clear square pier with a curled scroll top and a flat ornamented face beside it; the scene has a jumble of thin overlapping strips with a small broken scroll.
+3. The shops at left differ. The photograph shows a white curved-top door and window, leafy panels close to the wall colour and a yellow lettered awning; the scene has a bare white grid over a dark opening, harsh blocky panels and a blank cream awning.
 
-**release 14, round 1: 2.5 of 4 off**
+**release 11, round 1: 2 of 4 off**
 
-layout 1.5 · shape 2.5 · art 2.5 · materials 3 · light 2 · beauty 2
+layout 2 · shape 2.5 · art 2 · materials 2 · light 2 · beauty 2
 
-1. The walls and piers round the shop are smooth cream sheets and a flat brown board sits over the window. The plate has mottled stained masonry, a heavy beam with a deep shadow under it and a moulded pier close by the door.
-2. A raised beige step and dark asphalt run along the front. In the plate pale worn paving meets a two-part dark plinth: a speckled band, a thin pale line and a darker base.
-3. Three of the four cloths are not the right design. The third panel has short separate pale bars at two angles on dark cloth, not a wide plaid; the left one is darker with bundles of fine uprights; the zigzag edge is dense nested diamonds.
-4. The uprights of N and M are hairlines, so the letters read as wedges. In the plate every stroke is about equally heavy.
-5. The panel behind the letters is a clean pale blue grey; the plate has it dark, streaked and uneven, which makes the white letters stand out.
-6. The clothes are smooth bells with a fur ring on top; the plate has a draped coat with folds.
-7. At the right a scarf stands stiffly on a post over the box. The plate has a rounded form with a dark arched outline, and the scarf falls from it in broad curves.
-8. The awning is one fat lumpy roll. The plate has a slim roll of two layers with slanting stripes, a sunlit fold on top and a tied end.
-9. The bags in the doorway are plain blocks with the same gold square; the plate has pale irregular ornament on their fronts.
-10. Reflections and shadow edges in the window are stepped like pixels, and plain bars stand where the plate mirrors turned balusters.
+1. The gable of the arch: a dense tangle of small, sharp flowers, leaves and stems. The scene repeats one spiral stamp in rows with melted ripples.
+2. The row of towers: broad, deep brown pilasters that rise from the pavement to a curled scroll, six towers in all. The scene has thin broken strips with stuck-on hoods, five towers, and a coping that cuts through one of them.
+3. The walls: warm, rough buff-brown. The scene has chalky cream and grey-green planes with cloudy smears.
+4. Across the way: a panelled white shop front, a full Gimel window, script on the yellow awning, a ribbed dome and paired urns on a balustrade. The scene has a bare grid before a black hole, a few boxes, a blank awning, a smooth dome and a tree.
+5. The ground: a low, irregular step along the shops and worn plinths. The scene has a flat sheet, and corner plinths made of separate blocks that do not meet.
 
 | Up close | Real | Accurate | Worst detail |
 |---|---|---|---|
-| Raised letters at the right | fail | fail | Hairline uprights on a clean pale panel. |
-| Patterned cloths | fail | fail | Only the triangle cloth is the right design. |
-| Open book and small things | fail | fail | The book is close; the scarf and bag at the right are not. |
-| Upright letters MAROQUINERIE | fail | fail | M and N almost break up. |
-| Awning and window top | fail | fail | A fat even sausage under a flat board. |
-| Shelves in the doorway | fail | fail | Plain boxes with repeated clasps. |
-| Plinth and pavement | fail | fail | An invented step, one-part plinth, asphalt. |
+| Painted panels under the arch | fail | pass | Ruler-straight beams where the real ones sag. |
+| Delza shop front and disc | fail | pass | The corner plinth is two boxes with a dark slot between them. |
+| Carved gable of the arch | fail | fail | Rows of one spiral with melted ripples. |
+| Row of shops and towers | fail | fail | The first tower is a bundle of thin strips. |
+| Shops across the bridge and spire | fail | fail | A bare white grid before a black hole. |
+| Pavement | fail | fail | No step along the shops. |
+| Near the painted panels | fail |  | Every panel is the same print. |
+| Near the shop front | fail |  | A thin flange sticks out under the plinth. |
+| Near the gable | fail |  | Swollen, rounded forms with no undercutting. |
+| Near the row of shops | fail |  | The coping pokes through the face of a tower. |
+| Near the pavement | fail |  | The blocks of the plinth do not meet. |
 
-**Next:** Three of the four cloths do not carry the right design.
+**9c8e5d48, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The gable carving bleaches almost blank in direct sun and repeats like a stamped sheet close up
+2. The second shop front lost its lettered sign band, which the live version has and the plate shows
+3. Sunlit plaster is chalk white and smooth; the plate is warm tan with grain, joints and stains
+4. Plain brown fields under the arch are flat, and the cross ribs are ruler straight where the plate's sag
+5. The far shops across the bridge: the white grille hangs in the opening and the yellow lettered awning is plain white
+6. Plinths do not meet at the corner, a blue ledge juts out, and shadows on the flutes are saw-toothed
+
+**9bb5d5d3, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. Shops across the bridge are plain empty rooms, which is Simon's rule for shops without photographs and not a fault
+2. Shop glass is brownish and mirror-like
+3. Gable carving is shallow
+
+**release 29, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 3 · light 2 · beauty 2
+
+1. The pavement is one smooth beige sheet; the photograph has grit, a broken kerb line and slab edges, and it is the brightest thing in the picture
+2. The underside of the arch has diagonal streaks like brushed metal, and its red panels are flat and too orange; the photograph's ribs sag and bulge
+3. The carved gable is soft and shallow and burns out in the sun; the photograph's is crisp and deeply undercut
+4. The awning across the bridge is blank white; the photograph's is yellow with writing
+5. Cast shadows on the pavement end in jagged steps like a comb
+6. Far towers are as sharp as the near one; in the photograph they pale down the row
+7. Flutes and plinth are razor-sharp and unchipped
+
+**release 30, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 1.5
+
+1. The stone has lost its warm brown and looks like grey cement
+2. Shop glass is nearly black and the blue door is bleached white
+3. An orange glow on the far piers has no visible cause
+4. The gable's carving is a soft swelling with no cut edges
+5. The pavement is a blank sheet, the arch's brown fields one flat tone
+6. Across the bridge: a white awning where the photograph's is yellow, an empty Gimel window where goods stood
+
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 1.5
+
+1. The pavement is one smooth cream sheet without joints, grit or wear
+2. The panels under the arch are flat brown and their ribs ruler-straight, where the photograph's cross-ribs sag
+3. Brown curtains are drawn in the window right of Gimel, where the photograph has a dark, stocked window
+4. The awning across the bridge is white and burns out; the photograph's is yellow
+5. The joinery down the row is white-grey where the photograph's is blue, and a black lattice stands where it has a white-painted front
+6. The carving of the gables is soft, without cut edges
+7. The last tower of the row is missing and opens a view to a mast and colonnade
+8. The flutes of the piers are ruler-sharp, their stains blotchy like print
+
+**release 39, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 2 · materials 3 · light 2.5 · beauty 2
+
+1. The sunlit and the shaded face of the corner pier are too close in tone, so it reads as overcast despite the cast shadows
+2. The wavy mouldings sink into the pier. Before, they caught the sun
+3. The plain red fields under the arch are nearly black, and the battens a slate blue
+4. The flowers in the gable are harsh black scratches
+5. The goods in Gimel's window are cut-out white blobs
+6. The pavement is a blank, poured sheet, where the photograph has a kerb and joints
+7. The shafts of the towers are smooth and uniform
+8. The first shop's door is white, where the photograph has blue
+
+**Next:** The sunlit side of the corner pier is too cool: 1.41 times as much red as blue, where the photograph has 1.61. Its contrast with the shaded face is right, 3.4 to 1 against 3.7, though a judge read it as overcast.
 
 ## A47154
 
@@ -243,7 +248,83 @@ layout 1 · shape 2 · art 2.5 · materials 3 · light 2 · beauty 2
 6. The road is smooth and blank without ruts, and the kerb too tall and clean
 7. The gilt horses are waxy and sit too low, partly hidden by the pillar
 
-**Next:** The road and walls are a little warmer than in this cold, veiled plate. The hard shadow of the arch is gone.
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · light 2.5 · beauty 2.5
+
+1. The stone is much too dark: a heavy brown mass under a burnt white sky. On the plate it is a pale grey, close to the road
+2. The carving of the arch is soft and melted, with blotchy black hollows
+3. Green and orange reflections muddy Lina Mouton's window
+4. The panels between the shops look like stuck-on tiles
+5. The horses are waxy, and the far shops are nearly as dark as the near ones
+
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 2.5 · materials 3 · light 2.5 · beauty 2.5
+
+1. The fronts sink into dead brown shade, and the windows of Ecker and Lina Mouton are nearly black. In the photograph the stone is pale and the displays can be read
+2. The carving is outlined in black, like worms and buttons
+3. Black panels stand on the pillars, where the photograph has soft, low relief
+4. The paintings under the arch are a blur
+5. The road is one even noise with a hard shadow edge, and the kerb shows a dripping pattern
+6. The horses are waxy bronze on a cornice that is far too dark
+
+**Next:** The fronts sink into dead brown shade, and the windows of Ecker and Lina Mouton are nearly black. In the photograph the stone is pale and the displays can be read.
+
+## CH-Simultane
+
+**Boutique Simultané · Quay** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/CH-Simultane.webp" width="300" alt="Photograph CH-Simultane"> | <img src="../../critique/pictures/CH-Simultane/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/CH-Simultane/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/CH-Simultane/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/CH-Simultane/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/CH-Simultane/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/CH-Simultane/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 56 | 56 | 66 | 66 | 65 | 65 |
+
+- **Simon, release 8:** Quite a bit better. Positions are not quite there, and the lettering looks fake: no shadows, and too solid.
+
+**release 8, first look: 2 of 4 off**
+
+1. The reflections in the window are wrong. The photograph has a clear stone balustrade of rounded balusters across the lower glass, a domed skyline and a large striped awning; the scene has faint square posts, two big lamps and a dark smudge of cloud.
+2. The surround is flat and wrongly framed. The photograph has a deep recess with a projecting stone lintel and pier and shadow under it; the scene has a thin dark frame stuck on a blank cream wall.
+3. The display and sign lack fine form. The two dark garments should be broad, soft draped shapes but are narrow, gathered cones like skirts, and the sign letters are thick with jagged edges and little shadow, where the photograph has slim letters standing well off the board.
+
+**release 14, round 1: 2.5 of 4 off**
+
+layout 1.5 · shape 2.5 · art 2.5 · materials 3 · light 2 · beauty 2
+
+1. The walls and piers round the shop are smooth cream sheets and a flat brown board sits over the window. The plate has mottled stained masonry, a heavy beam with a deep shadow under it and a moulded pier close by the door.
+2. A raised beige step and dark asphalt run along the front. In the plate pale worn paving meets a two-part dark plinth: a speckled band, a thin pale line and a darker base.
+3. Three of the four cloths are not the right design. The third panel has short separate pale bars at two angles on dark cloth, not a wide plaid; the left one is darker with bundles of fine uprights; the zigzag edge is dense nested diamonds.
+4. The uprights of N and M are hairlines, so the letters read as wedges. In the plate every stroke is about equally heavy.
+5. The panel behind the letters is a clean pale blue grey; the plate has it dark, streaked and uneven, which makes the white letters stand out.
+6. The clothes are smooth bells with a fur ring on top; the plate has a draped coat with folds.
+7. At the right a scarf stands stiffly on a post over the box. The plate has a rounded form with a dark arched outline, and the scarf falls from it in broad curves.
+8. The awning is one fat lumpy roll. The plate has a slim roll of two layers with slanting stripes, a sunlit fold on top and a tied end.
+9. The bags in the doorway are plain blocks with the same gold square; the plate has pale irregular ornament on their fronts.
+10. Reflections and shadow edges in the window are stepped like pixels, and plain bars stand where the plate mirrors turned balusters.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Raised letters at the right | fail | fail | Hairline uprights on a clean pale panel. |
+| Patterned cloths | fail | fail | Only the triangle cloth is the right design. |
+| Open book and small things | fail | fail | The book is close; the scarf and bag at the right are not. |
+| Upright letters MAROQUINERIE | fail | fail | M and N almost break up. |
+| Awning and window top | fail | fail | A fat even sausage under a flat board. |
+| Shelves in the doorway | fail | fail | Plain boxes with repeated clasps. |
+| Plinth and pavement | fail | fail | An invented step, one-part plinth, asphalt. |
+
+**release 35, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 1.5 · materials 2.5 · light 2.5 · beauty 2.5
+
+1. The whole front lies in a dull brown shade, like dusk. Only the letters reach white
+2. The glass hardly reflects. The plate has a strong veil of river and sky over the cloths
+3. A ragged brown fringe hangs along the top of the glass, under the awning
+4. The awning is a thick, even roll. The plate has a slim, tightly furled one with a sunlit top
+5. The shelves have dim backs and plain bags with clasps. The plate has bright backs and decorated bags
+6. The step is smooth and raised, without the worn, pale pavement of the plate
+
+**Next:** The front lies in a dull brown shade. The photograph has a sunlit awning and bright shelves.
 
 ## CNAM-XI-23
 
@@ -446,7 +527,7 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 3. The corner cluster is one part mirrored four times
 4. The striped garment in the middle window is transparent
 
-**Next:** The glass lacks the strong reflections: reversed letters, bright leaves and diagonal stripes.
+**Next:** The glass mirrors the pillar opposite, the street and the sky, more faintly than the plate, and without its reversed letters and diagonal stripes.
 
 ## CNAM-XI-26
 

@@ -265,7 +265,7 @@ export function grassPlot(
   line: Ring,
   height: (x: number, z: number) => number,
   // `fine` is the longest side of a triangle of the ground, for a rounded bank.
-  options: { wild?: boolean; tile?: number; fine?: number } = {},
+  options: { wild?: boolean; tile?: number; fine?: number; bare?: readonly Ring[] } = {},
 ) {
   // Banks end at a foot or a kerb of their own.
   if (!options.wild && !options.fine) line = trodden(line)
@@ -313,6 +313,18 @@ export function roughGrass(
       })
     }
   grow('rough', sod)
+}
+// The same on ground of its own.
+export function shaggy(...[area, y, spill]: Parameters<typeof roughGrass>) {
+  const [x0, x1, z0, z1] = area
+  const line = [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+  ] as const
+  grassGround('shaggy ' + area.map((v) => v.toFixed(2)), line, () => y, true)
+  roughGrass(area, y, spill)
 }
 // The mower leaves some yards longer than others, in no order. Regular waves
 // showed as dark bands across Lambert's lawn.
@@ -523,8 +535,16 @@ function planted(x: number, z: number, h: number, y: number): Planting {
   return { x: p.x, z: p.z, lift: p.y, height: (h * 14.5) / 12.9, width: 1, angle: 7 * p.x + p.z }
 }
 export function cone(x: number, z: number, radius: number, h: number, y = 0) {
-  // The grown yew is 12.9 m high and 2.3 m in radius.
-  topiary.push({ ...planted(x, z, h, y), width: ((radius / h) * 12.9) / 2.3, clipped: true })
+  // The grown cone is 12.9 m high and 2.3 m in radius. No two along a walk are cut
+  // to one height, or stand quite straight.
+  const r = dice(x, z)
+  const tall = h * (0.93 + 0.12 * r())
+  topiary.push({
+    ...planted(x, z, tall, y),
+    width: ((radius / h) * 12.9 * (0.9 + 0.2 * r())) / 2.3,
+    lean: 0.05 * (r() - 0.5),
+    clipped: true,
+  })
 }
 
 // A young spruce or thuja left to grow: open whorls of unequal reach, some
@@ -592,6 +612,7 @@ const up = new T.Vector3(0, 1, 0)
 // height] from the foot up, in metres. The tufts are half the size of a hedge's,
 // so that leaves keep their true size on a small shape. A45505. With `laurel` it
 // is cherry laurel, cut loosely (A45582), or a bay on a stem (A45563S, A47895S).
+// `close` is the size of the tufts, smaller where the shape has thin parts.
 export function shorn(
   x: number,
   y: number,
@@ -599,11 +620,12 @@ export function shorn(
   profile: [number, number][],
   shade = 0.3,
   laurel: boolean | 'baySprig' = false,
+  close = 0.5,
 ) {
   const r = dice(x, z)
-  const fine = laurel ? 1 : 0.5,
+  const fine = laurel ? 1 : close,
     // Bunches of laurel reach further out than tufts of box.
-    under = laurel ? 0.1 : 0.03
+    under = laurel ? 0.1 : 0.06 * close
   const runs = profile.slice(1).map(([b, k], i) => {
     const [a, h] = profile[i]
     return {
@@ -634,7 +656,7 @@ export function shorn(
     tufts: Seedling[] = []
   let i = 0
   for (const { a, b, h, k, slant, area } of runs) {
-    const n = Math.ceil(area / (laurel ? 0.0165 : 0.0135))
+    const n = Math.ceil(area / (laurel ? 0.0165 : 0.108 * close ** 3))
     for (let j = 0; j < n; j++, i++) {
       // Even over the cone between the two rings.
       const w = (j + r()) / n,

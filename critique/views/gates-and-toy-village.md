@@ -99,7 +99,7 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 06 round kiosk | fail | fail | Crumpled roof rim with gaps |
 | 07 path and grass | fail | fail | Smooth grey ground |
 
-**Next:** The pavilion at the left is a low, smooth cone. The photograph shows swollen, sculpted thatch.
+**Next:** The ground is smooth, instead of coarse, bright, loose gravel.
 
 ## A48046S
 
@@ -163,7 +163,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 | 06 white fence | fail | fail | Pickets far too wide |
 | 07 grass | fail | fail | Pale squiggles on a flat sheet |
 
-**Next:** Both feet of the arch carry a bright blue band. In the photograph the left foot has none.
+**Next:** A huge roof edge covers the lamp at the top right.
 
 ## A47188S
 
@@ -195,7 +195,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | 06 rail and low wall | fail | fail | Separate hoops with gaps |
 | 07 path and far end | fail | fail | Drooping roof on the round pavilion |
 
-**Next:** The windows all repeat the same toys. The photograph has another display in each.
+**Next:** The dolls and toys cannot be told apart in the photograph, so ours are plainer.
 
 ## A47198S
 
@@ -227,7 +227,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 | 06 shop goods | fail | fail | The same toys in every stall |
 | 07 grass and paving | fail | fail | Thick black hoops for the wire edging |
 
-**Next:** The rolled eave is smooth brown clay and too large.
+**Next:** At the left the photograph has a shaded pier and the edge of a door, instead of a wide lettered front.
 
 ## A47247
 
@@ -259,7 +259,7 @@ layout 3 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 06 thatched roof and kiosk | fail | fail | Smooth pink clay instead of thatch |
 | 07 lamp foot bin and gravel | fail | fail | Straight drum with bent spikes for a bin |
 
-**Next:** A massive striped column covers the right side, where the photograph has an open view under the eave.
+**Next:** The mill stands against an empty sky, where the photograph has tall, dense trees.
 
 ## A47114
 
@@ -323,7 +323,7 @@ layout 2 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 lane of gravel | fail | fail | Smeared sheet without stones |
 | 07 steps | fail | fail | Smooth pale kerbs |
 
-**Next:** The roof over the shop is a low, straight slope. The photograph shows a tall, lumpy dome.
+**Next:** The window reads as an open hole, without the hard white and blue reflections.
 
 ## A45673S
 
@@ -355,7 +355,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · be
 | 06 beam overhead | fail | fail | Evenly spaced tufts look pasted on |
 | 07 left wall and fountain | fail | fail | Three stacked discs instead of a mosaic dome |
 
-**Next:** The water is a matt sheet near the rim. In the photograph it lies low and mirrors the white wall.
+**Next:** The mosaic is blurred and the bowl too large. The photograph shows single tiles with crisp gold.
 
 ## A47249S
 
@@ -421,6 +421,73 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beau
 | 06 bed at the foot | fail | fail | same rosettes |
 
 **Next:** The relief is made of round lumps. The photograph shows a shallow, carved figure.
+
+## A45613S
+
+**The river side of the village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45613S.webp" width="300" alt="Photograph A45613S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The light is an even grey with weak dapples; the photograph has blazing gravel against deep, almost black shade
+2. A low, dark chestnut bough fills the upper right of the photograph and overlaps the houses; ours is a green canopy set further back over a row of bare trunks
+3. The joints of the pale tiles are dark, detached dashes; the photograph has thin, faint joints on large tiles
+4. The roughcast is coarse, repeating flakes, where the photograph has fine grain
+5. The gutter and thick downpipe at the left edge are missing, and so are the folding chairs
+6. The downpipes of the houses behind have saw-toothed edges, like a stack of discs, and black box heads; the photograph has one slim, plain pipe
+7. The curved window of the brick house has narrow red-brown posts and leaded strips; the photograph has a broad, pale frame with large panes
+8. The trailers in the flower box are big, pale-rimmed leaf discs all alike; the photograph has loose, thin, small leaves
+9. The town hall and the bazaar are as sharp as the near houses; in the photograph they dissolve in haze
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | dashed joints, flaked roughcast |
+| 02 | fail | fail | cloned leaf discs |
+| 03 | fail | fail | saw-toothed downpipe |
+| 04 | fail | fail | torn leaf chips, no haze |
+
+**Next:** The light is even and grey. The photograph has blazing gravel against almost black shade.
+
+## A46208
+
+**L’Intransigeant · A tower of newspapers** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46208.webp" width="300" alt="Photograph A46208"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The great column of the palace stands at the edge of the picture, with bare wall and a carved oval where the photograph has it close beside the pavilion
+2. The carved oval is ringed by smooth, loose eggs, and the brackets of the cornice are plain boxes. The photograph has dense, deeply cut foliage and a near-black soffit
+3. The crown has one narrow slit through swollen balls. The photograph has three wide, black openings between thin, ribbed shells
+4. The newspapers are thin piping on a flat white sheet, with one sheet repeated. The photograph has overlapping planes, each of its own tone
+5. The seated statue, its pedestal and the board are missing
+6. The door is a flat black void behind a closed gate. In the photograph it stands open under a blind
+7. The figures over the door are smooth, with blocks for heads
+8. The kiosk and the balustrade behind the tree are missing
+9. The shadow under the ledge is a saw, and the stone of the pier is smeared
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Sprays and mast | fail | fail | One slit through balls like pumpkins |
+| Bands of letters | fail | fail | Worm-like ridges between the letters |
+| Folded papers | fail | fail | Thin piping on a flat sheet |
+| Door | fail | fail | Blocks for heads, and a flat black void |
+| Statue | fail | fail | The statue is missing |
+| Tree and kiosk | fail | fail | The kiosk is missing |
+| Cornice and column | fail | fail | Smooth, loose eggs for foliage |
+
+**Next:** The great column of the palace stands too far to the right. The photograph has it close beside the pavilion, where ours shows bare wall and a carved oval.
 
 ## A47916S
 
@@ -585,6 +652,84 @@ layout 1.5 · shape 3 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 | 07 street fence poster | fail | fail | Pale strip splits the road |
 
 **Next:** The plumes of both lanterns are flat strips like bent card.
+
+## A45700S
+
+**The clog-maker's house** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45700S.webp" width="300" alt="Photograph A45700S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. The carved clog-maker with his giant boot, the subject of the photograph, is missing from the corner post
+2. The chestnut branch that hangs over the front is missing, so a bare gable, a slatted band and a white sky show
+3. The porch and balcony are evenly lit to the back; in the photograph they fall to near black
+4. The round tree on its visible trunk and the taller one behind it are missing at the left
+5. The pharmacy beside it has large glossy blue tiles and a hip like sausages, and its bay does not project over the sloping black base
+6. The ground is smooth cream sand; the photograph has coarse gravel
+7. The toys in the case are few, pale cut-outs; the photograph has a crowded row in dark blue, red and white
+8. White specks run down the door edges and a saw-toothed fringe round the foot of the post
+9. Pale strips line the undersides of rails and beams
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Shop sign and flowers | fail | fail | A yellow cap on the right duck, which has a dark hat |
+| Toy case and posters | fail | fail | Pale faceless cut-outs |
+| East windows and gutter | fail | fail | Glossy tiles, a hip like sausages |
+| Carved clog-maker and corner post | fail | fail | The carving is missing |
+| North windows, green slabs and shoes | fail | fail | Shoes in ranks, pale strips where it should be dark |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2 · art 3 · materials 2.5 · planting 3 · light 2 · beauty 2
+
+1. The carved clog-maker with his giant boot, the subject of the photograph, is missing from the corner post
+2. The dark chestnut bough over the front is missing, so a bare gable and roof show
+3. The posters and the floor of the porch sink into a brown veil; in the photograph the posters are legible and the floor is bright
+4. The round tree on its trunk at the left is missing
+5. The cottage's roof is blue plastic, with the same tile repeated
+6. The toys in the glass case are paper cut-outs, and the shoes in the window stand in one even row
+7. Hard white strips stand in the windows
+8. The ground at the left is a cold blue patch with a straight edge
+9. A smooth ball stands on the cottage's balcony, where the photograph has plants
+
+**Next:** The carved clog-maker with his giant boot is missing from the corner post.
+
+## RP-F-2012-96-155
+
+**Porte d’honneur · From the Petit Palais** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/RP-F-2012-96-155.webp" width="300" alt="Photograph RP-F-2012-96-155"> |  |
+| Outline score |  |
+
+**release 34, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 2.5 · planting 3 · light 2 · beauty 2
+
+1. The trees behind the gate are flat, bright layers of leaves that spill over the right screen and bury a shaft. The postcard has dense, dark, upright crowns behind a clear gate
+2. The Eiffel Tower stands almost wholly behind the clock tower. On the postcard it stands clear to the right of it, down to its lower stages
+3. The quadriga is smooth clay horses on a heap of lumps. The postcard shows ragged, undercut bronze with a tangled outline
+4. The clefts between the pipes of the fountain heads are flat black slots. The postcard has cast water in them, and broad layered slabs on top
+5. The square at the left is a blotchy cream sheet. The postcard has dark, worn paving with tracks
+6. The tall flagpole with its draped flag and carved base before Italy's door is missing
+7. The urns on the Grand Palais are smooth pale vases. On the postcard they are dark, with bushy carved tops
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | black slots for cast water |
+| 02 | fail | fail | boughs over the right screen |
+| 03 | fail | fail | no flagpole, a blank side panel |
+| 04 | fail | fail | clay quadriga, Eiffel Tower hidden |
+| 05 | fail | fail | smooth pale urns |
+
+**Next:** The Eiffel Tower stands clear to the right of the clock tower on the postcard. Ours is half hidden behind it.
 
 ## pc-esplanade-gate
 

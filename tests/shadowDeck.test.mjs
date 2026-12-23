@@ -180,3 +180,59 @@ test('A walk draws only new tiles of the shadow map, and each lies where it is l
   }
   assert.ok(most <= 2 * side, `${most} tiles in one step`)
 })
+test('The large map asks for the shapes of one part at a time and draws it once they are there', () => {
+  const scene = new T.Scene()
+  const sun = new T.DirectionalLight()
+  scene.add(sun, sun.target)
+  sun.position.copy(parisLight('walk').sun).multiplyScalar(270)
+  const { drawSite, renewSite, stepSite } = streetShadows(scene, sun)
+  const near = sun.shadow
+  const casts = []
+  const renderer = {
+    shadowMap: {},
+    getRenderTarget: () => null,
+    setRenderTarget() {},
+    render() {
+      sun.shadow.updateMatrices(sun)
+      const { map } = sun.shadow
+      const { x, y, z, w } = sun.shadow.getViewport(0)
+      casts.push({ at: [x, y, z, w].join(), asks: !map.scissor.z, size: z * w })
+    },
+  }
+  drawSite(renderer)
+  assert.equal(casts.length, 2, 'the fair and the city, at once')
+  assert.ok(casts.every(({ asks }) => !asks))
+  // The first answer lacks something, which comes a little later.
+  let asked = 0
+  const partOf = () => ({ known: true, whole: asked % 3 === 2, came: asked++ % 3 === 1 })
+  const eye = new T.Vector3(0, 2, 60)
+  const finish = () => {
+    casts.length = 0
+    assert.ok(stepSite(renderer, scene, eye, partOf, false) && !casts.length, 'the visitor goes first')
+    let steps = 0
+    while (stepSite(renderer, scene, eye, partOf, true)) assert.ok(++steps < 2000)
+    const drawn = casts.filter(({ asks }) => !asks)
+    assert.equal(new Set(drawn.map(({ at }) => at)).size, drawn.length, 'each part is drawn once')
+    assert.ok(Math.abs(drawn.reduce((sum, { size }) => sum + size, 0) - 1) < 1e-9, 'and all are')
+    for (const [i, { at, asks }] of casts.entries())
+      if (!asks) assert.ok(casts[i - 1].asks && casts[i - 1].at === at)
+    asked = 0
+  }
+  finish()
+  casts.length = 0
+  assert.ok(!stepSite(renderer, scene, eye, partOf, true) && !casts.length, 'then it rests')
+  renewSite()
+  finish()
+  // Some that were finished from afar are finished again from near by.
+  casts.length = 0
+  eye.set(0, 2, 500)
+  while (stepSite(renderer, scene, eye, partOf, true));
+  const again = casts.filter(({ asks }) => !asks).length
+  assert.ok(again > 0 && again < 40, `${again} drawn again`)
+  // Without a card that chooses, all is drawn at once, and only after news.
+  casts.length = 0
+  renewSite()
+  for (let i = 0; i < 3; i++) assert.ok(!stepSite(renderer, scene, eye, undefined, true))
+  assert.equal(casts.length, 2)
+  assert.equal(sun.shadow, near)
+})

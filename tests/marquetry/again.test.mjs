@@ -87,7 +87,7 @@ function stage(count) {
       }
       const usual = shown.size
       let wrong = 0
-      for (const draws of list.play())
+      for (const { full: draws } of list.play())
         for (const { n, buffer, at } of draws) {
           assert.ok(!shown.has(n), `${n} is drawn twice`)
           shown.set(n, 'again')

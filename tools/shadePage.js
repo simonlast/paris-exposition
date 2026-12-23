@@ -1,0 +1,13 @@
+// Opens the fair as for a visitor and hands its large shadow map over.
+export async function handOver() {
+  const none = () => {}
+  window.renderProbe = { begin: none, end: none, frame: none, present: none, unseen: true }
+  const { world } = await import('/src/world.ts')
+  const draw = await world(document.querySelector('#view'))
+  console.info('shade: the page is open')
+  await draw.settled()
+  await draw.shade(async (i, depths) => {
+    const answer = await fetch(`/shade/${i}`, { method: 'POST', body: depths })
+    if (!answer.ok) throw Error(await answer.text())
+  })
+}

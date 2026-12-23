@@ -162,9 +162,10 @@ Two photographs. The print by Collas (Collas-Becker, link only) looks in from ab
 
 One photograph, [Maciet 309-19-15](https://dr.madparis.fr/IMG/jpg/maciet-309-19-15-expo-1925-boutiques.jpg), link only. It shows both fronts of plots 7 and 9 almost square on, and looks right through the furrier's shop to the balustrade over the river. The balusters, 0.32 m apart, fix the distance of the lens.
 
-- Documented: every measure of the two fronts, the leopard skin round the window, three stepped flutes with white tubes at each side, both signs letter by letter, the painted panel with a couple of the 1850s, the four figures, the oval warrant, the SIEGEL card, the white pelt over the step, the zigzag with horns and seven-rayed flowers, the ironwork of the perfumer's door, and the place, size and kind of each sprayer, flacon and dressed box.
-- Partly documented: the first figure's dark coat, whose pattern hardly shows; the text of the warrant, which is kept as unreadable lines; the river grille, which shows only in part.
-- Inferred: every colour, the side walls, the screen behind the figures, the back of the perfumer's room and the cut of the smallest bottles.
+- Documented: every measure of the two fronts, the leopard skin round the window, three stepped flutes with white tubes at each side, both signs letter by letter, the painted panel with a couple of the 1850s, the four figures, the oval warrant, the SIEGEL card, the white pelt over the step, the zigzag with horns and seven-rayed flowers, the ironwork of the perfumer's door, and the place, size and kind of each sprayer, flacon and dressed box. The curtain with rings of petals and feathered leaves behind them and behind the door.
+- Partly documented: the first figure's dark coat, whose leaves and collar hardly show; the cloth on the side wall, its left half only; the text and arms of the warrant, which are kept as unreadable lines and grey shapes; two round white heads among Florina's boxes; the river grille, which shows only in part.
+- Documented by measure: the river window stands 3.93 m behind the avenue front. Its reversed letters, rail and floor line all agree ([how](../log/2026-12-23-river-window-of-the-furrier.md)).
+- Inferred: every colour, the side walls, the right half of the river front and the porch before it, the screen behind the figures, the back of the perfumer's room and the cut of the smallest bottles.
 
 Run `reine_prints.py` for the atlas and `reine.mjs` for the shops. `reine_trace.json` and `reine_panel.json` hold the outlines read from the plate.
 
@@ -273,8 +274,8 @@ Autochrome [A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l
 | Iron bird with scrolls and twisted bars over each door          | Documented      | Traced from both photographs                                                                                  |
 | Vases, covered dishes, cups, leather case, white label, notices | Documented      | Place and outline from A47195. Their depth, and whatever faces away, are inferred                             |
 | Six statuettes                                                  | Partly inferred | Pose, height and colours from A47195. Faces, fingers and the flowers of the skirt are too small to read there |
-| Wallpaper behind                                                | Partly inferred | Thin sprigs, wide apart, from Maciet x480 to 560. Which sprig stands where is not read                       |
-| Chairs and the room behind                                      | Partly inferred | Form of the chairs from Maciet, places from A47195. The desk is a dark shape with two supports                 |
+| Wallpaper behind                                                | Partly inferred | Thin sprigs, wide apart, from Maciet x480 to 560. Which sprig stands where is not read                        |
+| Chairs and the room behind                                      | Partly inferred | Form of the chairs from Maciet, places from A47195. The desk is a dark shape with two supports                |
 
 Run `acropole_trace.py` with the Maciet plate for the lines, `tools/acropole.py` for the painted lights, `acropole_prints.py` for the atlas and `acropole.mjs` for the goods.
 
@@ -287,6 +288,7 @@ By L. Charrière-Térechtchenko. Two plates of the Musée des Arts décoratifs, 
 | Beaten iron front, S and G in the door, handle, dimpled kicking plate                                                              | Documented      | Both plates                                                               |
 | Three names, lit panel over the door, scrolls, cloth shades, rings, white band                                                     | Documented      | Both plates                                                               |
 | 66 gloves, cuffs and bags with their beadwork, embroidery and tooling                                                              | Documented      | Outline and every stitch that can be read from EALP 0 222. Backs inferred |
+| Long purse with two beaded tassels beside the post                                                                                 | Documented      | EALP 0 222. Its chain above and the cord behind the post are inferred     |
 | White cuffs on the upper left shelf                                                                                                | Partly inferred | Half lost in a reflection                                                 |
 | Cards: Grand Prix, Vente au détail, Our gloves are sold, Pas de maison de détail                                                   | Documented      | EALP 0 222. Two lines behind the long gloves completed from the twin card |
 | Card of the bag maker, 175 rue St Honoré                                                                                           | Partly inferred | The name is read as Simone Gans, the third line hardly at all             |
@@ -296,5 +298,9 @@ By L. Charrière-Térechtchenko. Two plates of the Musée des Arts décoratifs, 
 | Motto “pour se bien ganter”, blind with DÉTAIL and RETAIL, fluted pilasters                                                        | Documented      | Maciet 309-20-39                                                          |
 | Black and white marble                                                                                                             | Documented      | Veins traced from EALP 0 222                                              |
 | All colours, side walls, ceiling                                                                                                   | Inferred        |                                                                           |
+
+The step before the door is bare and as low as the foot of the iron, 6 cm (documented, EALP 0 222).
+
+Every finger of every glove is a line with a width (`hands` in `alexandre_pieces.py`), read on the plate enlarged five times. The swell never comes from the tones of the plate.
 
 Run `alexandre_trace.py` with the plate for the outlines, `alexandre_prints.py` for the atlas and `alexandre.mjs` for the shop.

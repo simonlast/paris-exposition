@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
-import { bed, floor, glass, onTerrace, organStep, plinths, tables, trees, tubs } from './autrichePlan.ts'
+import { bed, floor, glass, mast, onTerrace, organStep, plinths, tables, trees, tubs } from './autrichePlan.ts'
 import { shrub } from './shrub.ts'
 
 // Evergreens, cane chairs, white tables and parasols of the Austrian court and café, after plate
@@ -287,15 +287,31 @@ export function autricheGarden(f: Form) {
   border(f)
   winterGarden(f)
   for (const [x, z] of trees.slice(5)) treeGrid(f, x, z, level(x, z))
+  flagMast(f)
   tables.forEach(([x, z, shade], i) => {
     const turn = 17 * i + 8
-    table(f, x, floor, z, turn)
-    if (shade) parasol(f, x + 0.62, floor, z - 0.5, 23 * i)
+    const y = level(x, z)
+    table(f, x, y, z, turn)
+    if (shade) parasol(f, x + 0.62, y, z - 0.5, 23 * i)
     const count = i % 3 ? 2 : 3
     for (let k = 0; k < count; k++) {
       const a = ((turn + 20 + (k * 360) / count + 24 * f.random()) * Math.PI) / 180
       const d = 0.66 + 0.12 * f.random()
-      chair(f, x + d * Math.sin(a), floor, z + d * Math.cos(a), -(a * 180) / Math.PI + (f.random() - 0.5) * 30)
+      chair(f, x + d * Math.sin(a), y, z + d * Math.cos(a), -(a * 180) / Math.PI + (f.random() - 0.5) * 30)
     }
   })
+}
+// Dark and pale bands of about 0.8 m, as the photograph from the air shows them. The black and
+// white plate does not tell the dark colour, so the red of the Austrian flag is inferred.
+function flagMast(f: Form) {
+  const { x, z, top } = mast
+  const bands = 8
+  const high = (top - floor) / bands
+  const r = (i: number) => 0.075 - 0.004 * i
+  for (let i = 0; i < bands; i++) {
+    f.use('wood', i % 2 ? 0xd8d2c4 : 0x8e3a30)
+    f.lathe(x, z, [[floor + i * high, r(i)], [floor + (i + 1) * high, r(i + 1)]], 16)
+  }
+  f.use('wood', 0xd8d2c4)
+  f.lathe(x, z, [[top, 0.045], [top + 0.03, 0.08], [top + 0.09, 0.09], [top + 0.15, 0.06], [top + 0.17, 0]], 16)
 }

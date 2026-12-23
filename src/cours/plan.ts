@@ -26,6 +26,8 @@ const at = (ref: string): [number, number] => {
   return [x, z]
 }
 export const japanSite = { x: 28.3, z: -93.1 }
+// The foot of its flag mast. See src/flags/stray.ts.
+export const japanMast = { x: 17.2, z: -101.75 }
 // Metres on the ground for one unit of each model. The fits left size and
 // distance free. Plate VI gives both: a Swedish front of 9 m, 25.7 m from the
 // Polish one, whose hall is 9.8 m wide.
@@ -34,7 +36,25 @@ export const size = { sweden: 0.84, poland: 0.945 }
 // middle of the lantern and hall, wall and marble of the court, garden gate and
 // mast. The section's own floor plan and plate VI give the lengths, and the
 // three outside photographs fit them as well as they fitted a longer building.
-export const polishPlan = { tower: -11.6, court: -19.7, statue: -22.74, gate: -29.5, mast: -33.76 }
+export const polishPlan = { tower: -11.6, court: -19.7, statue: -23.68, gate: -29.5, mast: -33.76 }
+// The covered walks round the court and what stands in it, from the section's
+// own plan, A45681S and A45678S, which agree to a few centimetres.
+export const polishWalk = {
+  inner: 2.68, // court side of the posts, from the axis
+  wall: 4.6, // inner face of the outer walls
+  post: 0.345,
+  posts: [-22.55, -25.02, -27.6], // middles, from the pavilion to the gate
+  start: -19.85,
+  across: -27.6,
+  gate: [-1.34, 0.82], // posts on either side of the way in
+  floor: 0.357,
+  gravel: 0.24,
+  statue: 0.05,
+  tubs: [
+    [2.34, -20.8],
+    [-2.29, -20.9],
+  ],
+}
 // In units of the Polish model.
 export const forecourt = { gap: 27.2, shift: -0.2 }
 // Sizes before the enlargement by `scale`, as fitted to A47212S.
@@ -110,32 +130,37 @@ function poland(x: number, z: number, pad: number) {
   if (Math.hypot(x + 5.26, z - mast) < 1.7 + pad) return true
   if (Math.hypot(x + 6.1, z + 0.7) < 0.45 + pad || Math.hypot(x - 6.1, z + 0.6) < 0.45 + pad) return true
   if (!box(x, z, -5.35, 5.35, gate - 1.9, -0.6, pad)) return false
-  // Hall, side wall, posts of the covered walk and the wall by the gate.
-  if (z > court - 0.68 - pad || x < -4.6 + pad || x > 3.55 - pad) {
+  // Hall, outer walls of the court and the benches along them.
+  const { inner, wall, post, posts, start, across } = polishWalk
+  if (z > start - pad || Math.abs(x) > wall - pad) {
     if (z > gate - 0.6 - pad) return true
   }
-  if (z > gate - 0.7 - pad && z < gate + 0.9 + pad)
+  if (z > gate - 0.7 - pad && z < gate + 0.6 + pad)
     return Math.abs(x - gateway.x) > gateway.half - pad * 0.75
   // Boxes of geraniums, then the tubs and the marble in the court.
   if (z < gate - 0.4)
     return Math.abs(Math.abs(x - gateway.x) - 3.15) < 0.5 + pad && z > gate - 1.75 - pad
   return (
-    box(x, z, -0.14, 1.36, statue - 0.75, statue + 0.75, pad) ||
-    Math.hypot(x + 2.25, z - court + 0.75) < 0.42 + pad ||
-    Math.hypot(x - 2.6, z - court + 0.75) < 0.42 + pad ||
-    Math.hypot(x + 3.7, z - gate - 1.6) < 0.42 + pad
+    Math.max(Math.abs(x - polishWalk.statue), Math.abs(z - statue)) < 0.66 + pad ||
+    polishWalk.tubs.some(([a, b]) => Math.hypot(x - a, z - b) < 0.3 + pad) ||
+    // Benches along the walls, then the posts.
+    (Math.abs(x) > wall - 0.3 - pad && z > posts[2] + 0.2 - pad) ||
+    posts.some((c) => box(Math.abs(x), z, inner, inner + post, c - post / 2, c + post / 2, pad)) ||
+    polishWalk.gate.some((c) =>
+      box(x, z, c - post / 2, c + post / 2, across - post / 2, across + post / 2, pad),
+    )
   )
 }
 function sweden(x: number, z: number, pad: number) {
   // The rooms behind reach past the curved recess on each side.
-  if (box(x, z, -6.85, 5.3, -19.9, -8.5, pad) || box(x, z, -5.5, 5.5, -3.1, -2.05, pad)) return true
+  if (box(x, z, -5.3, 5.3, -21.8, -8.5, pad) || box(x, z, -5.5, 5.5, -3.1, -2.05, pad)) return true
   if (box(x, z, -5.4, 5.4, -8.55, -3.1, pad)) {
     const [r, c] = [2.87, 6.375]
     if (Math.hypot(Math.abs(x) - c, z + 5.8) > r - pad) return true
   }
   // Cauldrons beside the avenue door and the lamp on the river side.
   if (z < -2 && [-2.9, -8.7].some((q) => Math.hypot(x - 6.36, z - q) < 0.5 + pad)) return true
-  if (Math.hypot(x + 5.95, z + 8.08) < 0.3 + pad) return true
+  if (Math.hypot(x + 4.72, z + 7.4) < 0.3 + pad) return true
   // End piers of the open portico, its two shafts, bowls and lamps.
   if (z < 0.8 && Math.abs(x) > 4.7 - pad && box(x, z, -5.5, 5.5, -2.1, 0.75, pad)) return true
   if (
@@ -278,8 +303,8 @@ function polish(x: number, z: number) {
 export const rhythm = (() => {
   const [cx, cz] = at('66')
   const u = -polishPlan.statue * size.poland - polishFront,
-    v = 0.61 * size.poland
-  return { x: cx + u * cos - v * sin, y: 0.9 * size.poland, z: cz + u * sin + v * cos }
+    v = polishWalk.statue * size.poland
+  return { x: cx + u * cos - v * sin, y: 0.917 * size.poland, z: cz + u * sin + v * cos }
 })()
 // The Dutch front looks back at Poland, z = 0 at its front wall.
 function dutch(x: number, z: number) {
@@ -323,17 +348,31 @@ export function coursHeight(x: number, z: number) {
   const ramp = (v: number, high: number, low: number) =>
     Math.min(1, Math.max(0, (low - v) / (low - high)))
   const sill = gateway.z - p[1]
-  if (Math.abs(p[0] - gateway.x) < 2.8 && sill > -1.65 && sill < 1.5)
-    return size.poland * gateway.rise * (sill > 0 ? ramp(sill, 0.75, 1.5) : ramp(-sill, 0.87, 1.65))
+  // Raised gravel in the court, and the walks one low step above it.
+  const { inner, floor, gravel, across, post } = polishWalk
+  const beside = Math.max(Math.abs(p[0]) - inner, across + post / 2 - p[1])
+  const yard = gravel + (floor - gravel) * ramp(-beside, 0, 0.12)
+  if (Math.abs(p[0] - gateway.x) < 2.8 && sill > -1.65 && sill < 0)
+    return sill > -1.0 || Math.abs(p[0] - gateway.x) < 1.2
+      ? size.poland * (yard + (gateway.rise - yard) * ramp(-sill, 0.87, 1.25))
+      : size.poland * yard
+  if (Math.abs(p[0] - gateway.x) < 2.8 && sill >= 0 && sill < 1.5)
+    return size.poland * gateway.rise * ramp(sill, 0.75, 1.5)
   // Three treads up to the hall and one down to the court behind it.
   if (Math.abs(p[0]) < 5 && p[1] < 1.6 && p[1] > polishPlan.court - 1.18)
     return (
       size.poland *
-      0.34 *
-      (p[1] > polishPlan.tower ? ramp(p[1], 0.95, 1.6) : ramp(polishPlan.court - p[1], 0.28, 1.18))
+      (p[1] > polishPlan.tower
+        ? 0.34 * ramp(p[1], 0.95, 1.6)
+        : yard + (0.34 - yard) * ramp(polishPlan.court - p[1], 0.68, 0.98))
     )
+  if (Math.abs(p[0]) < 4.8 && p[1] <= polishPlan.court - 1.18 && sill < -0.3) return size.poland * yard
   const [u, v] = swedish(p)
   if (Math.abs(u) < 5 && v > -2.1 && v < 1.85) return size.sweden * 0.52 * ramp(v, 0.7, 1.85)
+  // The landing on the river side and the steps to the shut door on the avenue.
+  if (u < -3.4 && v > -9.4 && v < -3)
+    return size.sweden * 0.32 * ramp(-u, 7.2, 7.5) * ramp(v, -3.45, -3.2)
+  if (u > 3.4 && v > -8.9 && v < -2.7) return size.sweden * 0.52 * ramp(u, 6.8, 7.7)
   return 0
 }
 
@@ -345,6 +384,7 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.ref === '123') return hallHit(x, z, pad)
   if (p.ref in outerPlots) return outerHit(p.ref, x, z, pad)
   if (p.ref === '62') {
+    if (Math.hypot(x - japanMast.x, z - japanMast.z) < 0.3 + pad) return true
     const [u, v] = local(x, z, japanSite.x, japanSite.z)
     return japan(u, v, pad)
   }
@@ -450,6 +490,8 @@ export const coursWalls = [
   solid([limoges.site.x, limoges.site.z], -7.05, 0, 8.3, 11.2, 6.4),
   solid([limoges.site.x, limoges.site.z], -16.3, 0, 10.2, 10.7, 4.5),
   solid([limoges.site.x, limoges.site.z], -0.3, 0.1, 0.8, 3.6, 4.2),
+  // The tiled kiosk north of it.
+  solid([limoges.site.x, limoges.site.z], limoges.kiosk.x, limoges.kiosk.z, 3.6, 3.6, 2.7),
   // Franche-Comté, open through the hall.
   ...[-1, 1].map((s) => solid([franche.site.x, franche.site.z], s * 10.4, 0, 9, 9.2, 5)),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),

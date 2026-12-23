@@ -293,9 +293,18 @@ function unseen(item: Standing, frustum: T.Frustum, cover: Cover) {
   return !bounds.isEmpty() && (!frustum.intersectsBox(bounds) || cover.hidden(bounds))
 }
 
+// A picture that several frames share: which part of the things this one draws. What is
+// seen through, and the sky, come last, because they need the rest behind them.
+export type Turn = { part: number; of: number }
+const partOf = (mesh: T.Mesh, of: number) =>
+  [mesh.material].flat().some((m) => m.transparent) || mesh.renderOrder >= 100
+    ? of - 1
+    : Math.floor((((mesh.id * 0x9e3779b1) >>> 0) / 2 ** 32) * of)
+const away: { layers: T.Layers; mask: number }[] = []
+
 const view = new T.Frustum()
 const projection = new T.Matrix4()
-export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
+export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera, turn?: Turn) {
   const joined = joinedIn(scene)
   const { children } = scene
   // Shadows first, so that the picture can leave out what is out of view.
@@ -355,6 +364,16 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         }
       }
     }
+    if (turn && !casting) {
+      const { part, of } = turn,
+        all = hidden
+      hidden = (box, mesh) => partOf(mesh, of) !== part || all(box, mesh)
+      scene.traverse((mesh) => {
+        if (!(mesh instanceof T.Mesh) || joined?.draws(mesh) || partOf(mesh, of) === part) return
+        away.push({ layers: mesh.layers, mask: mesh.layers.mask })
+        mesh.layers.mask = 0
+      })
+    }
     joined?.prepare(camera, hidden, casting)
     // What casts may be on any layer.
     if (!casting && !scene.matrixWorldAutoUpdate) scene.children = onLayers(scene, camera.layers)
@@ -362,6 +381,8 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
   } finally {
     scene.children = children
     joined?.done()
+    for (const { layers, mask } of away) layers.mask = mask
+    away.length = 0
     for (const mesh of restore) mesh.visible = true
     restore.length = 0
   }

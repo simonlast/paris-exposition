@@ -19,9 +19,14 @@ export function beginIron() {
   }
   // Nobody may be waiting yet when it fails, so the error is handed over as a value.
   const ready = again(build).catch((error: Error) => error)
-  async function finish() {
+  /** The ironwork, or the reason why it will not come. */
+  async function arrived() {
     const data = await ready
     if (data instanceof Error) throw data
+    return data
+  }
+  async function finish() {
+    const data = await arrived()
     if (data.layers.length !== layers.length || data.lamps.length !== lamps.length)
       throw Error('Incomplete bridge ironwork')
     data.layers.forEach(({ position, color, normal, index, access }, i) => {
@@ -41,5 +46,5 @@ export function beginIron() {
       geometry.userData.marks = marks
     })
   }
-  return { layers, lamps, finish }
+  return { layers, lamps, arrived, finish }
 }

@@ -12,6 +12,13 @@
 - Three looks at every child of the scene for every picture. A mirror gets a list without the thousand that are on none of its layers (`src/renderer/onLayers.ts`).
 - Lists of repeated draws were checked again whenever any picture was made or freed, such as the target of a small window. Now only when it is one that a list holds.
 - One in 64 of the repeated draws has its turn in a frame, not one in 32. A number that nobody announced may be old for that many frames.
+- From the air 305 of the 443 things that three draws one by one were shop windows, each a plane of its own with a mirror of its own, though nearly all are under 5 pixels wide and show plain daylight. Those now go out together, one draw for each of 15 shapes (`glints` in `src/renderer/glass.ts`). Only where the visitor stands decides which they are. In software, before and after on the map: 34.8 and 18.7 ms turning, 31.2 and 19.9 gliding, 10.6 and 7.1 at rest. In runs of their own, so take only the size of it.
+- In the garden, beds were looked at again whenever the eye turned: the zoom was worked out from two slanted planes, and rounding made it another number each time. On the mini `advance` took 4.2 of 9.7 ms there. It now has to change by a millionth. How trees rest while only the head turns was written too, but release 38 chooses leaves cluster by cluster, so that was left out at the join. Their cost while turning is open.
+- When the card is full, what may go was looked for among all steps on it at once, each time the card told what it uses. Now the line is walked only as far as room is needed.
+
+## Found beside it
+
+- In the new renderer plants stood in their own rough shadow. The 5 cm that keep them clear of it were a `#define` in `src/bedding.ts`, but the shadow code goes in front and had used its default by then. WebGL refuses a name that is given another meaning, so the beds did not draw at all in the old renderer. Our own preprocessor let it pass, and now refuses it too.
 
 ## Did not work
 

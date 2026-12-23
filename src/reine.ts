@@ -81,6 +81,12 @@ export function reinePair(
     pane(shops[0], a, b, foot, transom[0], reine.glass)
     pane(shops[0], a, b, transom[1], 3.44, reine.glass)
   }
+  // Its river front has the same two lights.
+  const { river } = pair
+  for (const [a, b] of [river.left, river.door]) {
+    pane(shops[0], a, b, river.sill, transom[0] + river.lift, river.z)
+    pane(shops[0], a, b, transom[1] + river.lift, 3.5, river.z)
+  }
   const [a, b] = florina.side
   for (const [x0, x1] of [
     [-b, -a],

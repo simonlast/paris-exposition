@@ -103,14 +103,16 @@ export const skyRadiance = `
      // cloud in some (A45494, A45499S). Thin haze whitens the blue and hides
      // cloud by degrees. A closed grey sky takes over only on a dull day.
      float veil=.7*smoothstep(0.,.6,cloudCover),dull=smoothstep(.76,.92,cloudCover);
+     // Where the sun still casts shadows the clouds part and show pale blue.
+     veil*=1.-.55*fairness; dull*=1.-fairness;
      // Dust reddens a low sun in the morning plates.
      vec3 dust=mix(vec3(1.),vec3(1.24,1.086,.907),smoothstep(.75,.98,solarDirection.x));
      if(veil>0.){
-       vec3 thin=mix(vec3(.74,.755,.79),vec3(.37,.40,.455),max(0.,d.y))*dust;
+       vec3 thin=mix(vec3(.775,.76,.725),vec3(.41,.405,.40),max(0.,d.y))*dust;
        // Haze is brightest towards the sun, and drowns the dark undersides there.
        float ahead=cosine*cosine;
        thin*=1.+.5*ahead; veil+=(1.-veil)*.5*ahead*veil;
-       sky=mix(sky,vec3(dot(sky,vec3(.2126,.7152,.0722))),.45*min(1.,2.*veil));
+       sky=mix(sky,vec3(dot(sky,vec3(.2126,.7152,.0722))),.8*min(1.,2.*veil));
        sky=mix(sky,thin,veil);
      }
      if(dull>0.) sky=mix(sky,skyScan(d,registration.zw,-1.,level)*dust*vec3(.83,.80,.75),dull);

@@ -8,6 +8,7 @@
 //   export const want = (x, y) => 1 for leaves, a negative number for clear, 0 for either
 //   export const free = [[x, z], ...]    trees that may change. A third entry has
 //     options for one tree: a trunk that shows needs a tall tree to be thick.
+//     `places: [[x, z], ...]` there tries a tree nobody has surveyed on other spots.
 //   export const sunny = [[x, y, z], ...]   optional: corners of a wall or court
 //     that lies in the sun. Leaves between it and the sun count against a tree.
 //   export const options = { height: [13, 16], width: [0.4, 0.6], turns: 24 }
@@ -82,14 +83,14 @@ if (sunny) {
 const [wide, high] = [64, 48]
 const leaf = new T.Vector3()
 // Leaves of one tree in each cell of the plate.
-function cover(tree, { height, width, angle }) {
+function cover(tree, { height, width, angle, x = tree.x, z = tree.z }) {
   // Half the directions belong to a second form of chestnut.
   const { leaves, count } = forms[treeForm({ ...tree, angle })]
   const h = height * (tree.matrix[5] / tree.height)
   const matrix = new T.Matrix4()
     .makeRotationY(angle)
-    .scale(new T.Vector3(h * width, h, h * width * (tree.wall || tree.forked ? 1 : treeDepth(angle))))
-    .setPosition(tree.x, tree.matrix[13], tree.z)
+    .scale(new T.Vector3(h * width, h, h * width * (tree.wall || tree.forked || tree.traced !== undefined ? 1 : treeDepth(angle))))
+    .setPosition(x, tree.matrix[13], z)
   const cells = new Float32Array(wide * high * views.length)
   for (const [v, view] of views.entries())
     for (let i = 0; i < count; i += 2) {
@@ -165,16 +166,19 @@ if (sunny) {
 console.log('now', score(now).toFixed(2))
 show(now)
 
-const choices = chosen.map((t, i) =>
-  (free[i][2] ?? options).height.flatMap((height) =>
-    (free[i][2] ?? options).width.flatMap((width) =>
-      Array.from({ length: options.turns }, (_, i) => {
-        const form = { height, width, angle: +((i * 2 * Math.PI) / options.turns).toFixed(2) }
-        return [form, cover(t, form)]
-      }),
+const choices = chosen.map((t, i) => {
+  const { height: heights, width: widths, places = [[t.x, t.z]] } = free[i][2] ?? options
+  return places.flatMap(([x, z]) =>
+    heights.flatMap((height) =>
+      widths.flatMap((width) =>
+        Array.from({ length: options.turns }, (_, i) => {
+          const form = { x, z, height, width, angle: +((i * 2 * Math.PI) / options.turns).toFixed(2) }
+          return [form, cover(t, form)]
+        }),
+      ),
     ),
-  ),
-)
+  )
+})
 // One tree at a time, from several starts.
 let best = [-Infinity]
 for (let start = 0; start < 5; start++) {

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../files.ts'
 import { arrive } from '../arrive.ts'
+import { clichyFloorGLSL } from '../ground/clichyFloor.ts'
 
 // Scans of real stone, four in one texture: the flecks of a red marble, the
 // grit of cast stone with its height, and the stains of an old cement wall.
@@ -37,6 +38,8 @@ export async function loadScans(url: string) {
 // Read a scan so that its repeat cannot be seen: three pieces of it, each moved
 // by a chance amount, meet along the sides of triangles a bit larger than a hand.
 export const scanGLSL = `
+// Mud and grit are measured from the paving, which lies lower before Place Clichy.
+${clichyFloorGLSL}
 vec2 scanDice(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 vec4 scanStone(sampler2D scans,vec2 p,vec2 dx,vec2 dy){
   vec2 q=p*2.7;
@@ -75,7 +78,8 @@ float rainThreads(vec2 at,float px,float many){
   return min(1.,sum);
 }
 // Plaster floated by hand. Slope of its slow waves in xy, and in z the tone of the
-// day's patches, hardly lighter or darker than the rest.
+// day's patches, hardly lighter or darker than the rest. The builders of 1925 left walls
+// so true that A46149 shows no wave at all in slanting light, so ours are only a hint.
 vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
   vec2 p=at*.13+.4,gx=dx*.13+vec2(.006,0.),gy=dy*.13+vec2(0.,.006);
   float h=textureGrad(scans,p,gx,gy).a;
@@ -83,7 +87,7 @@ vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
   float mend=textureGrad(scans,at*.043+.17,dx*.043+vec2(.002,0.),dy*.043+vec2(0.,.002)).a*2.-1.;
   float edge=max(.012,px*.6);
   float patch_=smoothstep(.10,.10+edge,mend)-smoothstep(.13,.13+edge,-mend);
-  return vec3(-rise*.9*(1.-smoothstep(.05,.15,px)),.03*patch_);
+  return vec3(-rise*.18*(1.-smoothstep(.05,.15,px)),.03*patch_);
 }
 // What a scan and the weather give to a painted face: pores and grit with their
 // relief, slow stains, waves of the float, mud and a dark line at
@@ -127,9 +131,9 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
   dull-=1.6*hand.z;
   paint*=1.+much*tone*vec3(.95,1.,1.06);
   if(upright>0.){
-    float up=at.y;
+    float up=at.y-clichyFloor(at.xz);
     // Nothing below the street takes mud: basins, boats, quays.
-    if(up<.9&&up>-.12){
+    if(up<.9&&up>-.03){
       float rag=textureGrad(scans,uv*.5,dx*.5,dy*.5).a*2.;
       float base=max(0.,up);
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,base);

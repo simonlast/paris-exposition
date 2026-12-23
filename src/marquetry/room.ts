@@ -9,13 +9,22 @@ export function roomIn(rows: number) {
   const taken = new Uint8Array(rows * parts)
   // The longest free run in each row.
   const longest = new Uint16Array(rows).fill(parts)
-  let top = 0
+  // The rows by how long that is, or finding one would mean to look at all. Rows that are
+  // free as a whole are only known by the first, since those to the front go first.
+  const like = Array.from({ length: parts }, () => new Set<number>())
+  let top = 0,
+    first = 0
   function measure(row: number) {
     let best = 0,
       run = 0
     for (let i = row * parts; i < (row + 1) * parts; i++)
       if (taken[i]) run = 0
       else if (++run > best) best = run
+    const was = longest[row]
+    if (best === was) return
+    if (was < parts) like[was].delete(row)
+    if (best < parts) like[best].add(row)
+    else first = Math.min(first, row)
     longest[row] = best
   }
   const mark = (at: number, texels: number, as: number) => {
@@ -34,10 +43,14 @@ export function roomIn(rows: number) {
       let at: number | undefined
       if (high === 1) {
         // Where the least is left over, or the room falls into parts too small for anything.
-        let best = -1
-        for (let row = 0; row < rows && longest[best] !== wanted; row++)
-          if (longest[row] >= wanted && (best < 0 || longest[row] < longest[best])) best = row
-        if (best < 0) return
+        let best: number | undefined
+        for (let long = wanted; long < parts && best === undefined; long++)
+          best = like[long].values().next().value
+        if (best === undefined) {
+          while (first < rows && longest[first] < parts) first++
+          if (first === rows) return
+          best = first
+        }
         const end = (best + 1) * parts
         let least = Infinity
         for (let i = best * parts, free = 0; i <= end; i++) {
@@ -52,7 +65,7 @@ export function roomIn(rows: number) {
           free = 0
         }
       } else
-        for (let row = 0, run = 0; row < rows && at === undefined; row++) {
+        for (let row = first, run = 0; row < rows && at === undefined; row++) {
           run = longest[row] === parts ? run + 1 : 0
           if (run === high) at = (row + 1 - high) * parts
         }
