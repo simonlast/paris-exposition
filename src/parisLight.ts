@@ -810,8 +810,9 @@ function exposure(id: string): {
       return { sun: paris(173, 13), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }
     // Press pictures from the roofs, under broken cloud.
     case 'pc-esplanade-day':
-      // A low sun from the east parts the wings from the long wall and draws long shadows.
-      return { sun: paris(200, 8.2), haze: 0.2, strength: 3.9, sky: 0.62, environment: 0.52 }
+      // The sun stands high in the south-east and lights the white south fronts, the
+      // brightest thing on the plate. Lower and further east, they stood in brown shade.
+      return { sun: paris(200, 10.4), haze: 0.2, strength: 4.6, sky: 0.62, environment: 0.52 }
     case 'pc-gate-above':
       return { sun: paris(200, 10), haze: 0.85, strength: 2.4, sky: 0.95, environment: 0.81 }
     // 24 May 1925. In the vertical plate the shadows of the four towers fall due north on the plan.
