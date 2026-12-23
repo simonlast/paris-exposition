@@ -9,7 +9,11 @@ import { mix } from './plumet.ts'
 type P = [number, number]
 type Form = (x: number, y: number) => number
 const light = 0xf0eadd,
-  hollow = 0x8f877a
+  // Limestone in the sun of A46211S and A45557S: even the hollows are pale.
+  hollow = 0xc4bcae
+// How far the forms stand out. On A45557S they are a fine drawing on a white stone,
+// with no hollow darker than the joint under a step.
+const proud = 0.62
 
 // A bud or a petal: an ellipse leaning by tilt, swelling to h.
 const bud =
@@ -84,7 +88,7 @@ function stone(w: number, h: number, forms: Form[], nu: number, nv: number) {
       const x = (u - 0.5) * w,
         y = v * h
       const rim = u && v && u < 1 && v < 1
-      return [x, y, rim ? depth(x, y) : -inset]
+      return [x, y, rim ? proud * depth(x, y) : -inset]
     },
     (x, y, z) => {
       // Hollows beside a form keep the dust and see less sky.
@@ -94,7 +98,7 @@ function stone(w: number, h: number, forms: Form[], nu: number, nv: number) {
         [-0.016, 0],
         [0, 0.022],
       ])
-        near = Math.max(near, depth(x + dx, y + dy))
+        near = Math.max(near, proud * depth(x + dx, y + dy))
       return mix(light, hollow, Math.max(0, Math.min(0.5, (near - Math.max(z, 0)) * 16)))
     },
   )
