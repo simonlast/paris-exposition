@@ -1,0 +1,21 @@
+# Only the triangles that show get their finish
+
+23 December 2026 · Renderer · no pull request yet
+
+## Worked
+
+- **A trial that stands alone** (`node tools/rasterTrial.mjs --gpu`): the same plants drawn in ten ways, pictures compared before times. On the Mac mini 16.9 million triangles with a simple finish take 6.4 ms with four points a dot. The esplanade's scene pass takes 28.6 ms for 16.4 million. So bare triangles are cheap, and the time goes to working out corners and finishes.
+- **`+bare`** ([shows.ts](../src/marquetry/shows.ts)): draws that repeat first run with their own vertex shader, stripped to where a corner stands, and write which triangle it is. A step on the card marks what is left at any point of the picture. The same programs then draw only those triangles. Wind and other movement stay right, nothing is kept from earlier frames, and finishes with `discard` are drawn as before. In the small scenes of `check:webgpu` the picture is the same, with 35,326 of 164,541 triangles left.
+- `node tests/marquetry/webgpu.mjs --bare` compares only that, in 80 seconds.
+
+## Did not work
+
+- **Tiny triangles drawn by a compute step** with the new 64-bit atomics of Chrome: from 23 % slower to 19 % faster with four points a dot. With one point it saves a third to a half, but edges are no longer smooth.
+- **Depth worked out by a compute step to find what shows:** it has to round places exactly as the card does. With room for that, far more triangles stay than need to.
+- The first run of the new test passed for nothing. `pieces.js` never drew the visitor's own eye (layer 3) and gave no `hidden`, so no draw was repeated. The test now fails if nothing was left out.
+
+## Open
+
+- Pictures of the whole fair and its times on the Mac mini.
+- The main picture is begun, put aside and taken up again for the new pass. With four points a dot that moves a lot of memory.
+- `corners` still leaves out triangles that make no dot. The new pass may make that needless (`+bare+uncut`).
