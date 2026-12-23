@@ -204,7 +204,15 @@ const loop = (l: number, r: number, b: number, t: number) => [[[l, b], [r, b]], 
 function bed(f: Form) {
   const { left, right, back, front, z, cages } = parterre
   const pale = [0xcdc7b8, 0xc5bfae, 0xd6d1c4]
-  for (const [a, b] of loop(left, right, back, front)) wall(f, a as [number, number], b as [number, number], 0.07, 0.06, pale)
+  for (const [a, b] of loop(left, right, back, front).slice(0, 3)) wall(f, a as [number, number], b as [number, number], 0.07, 0.06, pale)
+  // Towards the pavilion the outer kerb is set with white and dark tiles by turns (plate LXXX).
+  const tiles = 2 * Math.round((front - back) / 0.226) + 1
+  for (let i = 0; i < tiles; i++) {
+    f.use('glaze', i % 2 ? 0xd9d4c6 : 0x3a383a, f.vary(0.06))
+    f.box(left, 0, back + ((i + 0.5) * (front - back)) / tiles, 0.07, 0.125, (front - back) / tiles - 0.003, 0.002)
+  }
+  f.use('stucco', pale[2])
+  for (let i = 0; i < 26; i++) f.box(left + 0.005, 0.125, back + ((i + 0.5) * (front - back)) / 26, 0.1, 0.022 + 0.003 * f.random(), (front - back) / 26 - 0.004, 0.005)
   for (const [a, b] of loop(inner.left, inner.right, inner.back, inner.front)) wall(f, a as [number, number], b as [number, number], 0.2, 0.1, pale)
   for (const [k, x] of cages.entries()) {
     for (const [a, b] of loop(x - square, x + square, z - square, z + square)) wall(f, a as [number, number], b as [number, number], 0.15, 0.08, pale)
@@ -347,10 +355,10 @@ export function villeMarbleGarden() {
     grow('daisy', Array.from({ length: 46 }, (_, i) => {
       const a = (i / 46) * 2 * Math.PI + 0.1 * r()
       const q = (0.66 + 0.2 * r()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.7
-      return { x: x + q * Math.cos(a), y: 0.09, z: z + q * Math.sin(a), size: 0.8 + 0.25 * r(), height: 0.6 + 0.25 * r(), turn: 6.3 * r() }
+      return { x: x + q * Math.cos(a), y: 0.09, z: z + q * Math.sin(a), size: 0.8 + 0.25 * r(), height: 0.8 + 0.3 * r(), turn: 6.3 * r() }
     }))
     const dark: Parameters<typeof grow>[1] = []
-    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) if (Math.max(Math.abs(i), Math.abs(j)) > 3 || r() < 0.3) dark.push({ x: x + 0.21 * i + 0.08 * (r() - 0.5), y: 0.09, z: z + 0.21 * j + 0.08 * (r() - 0.5), size: 0.62 + 0.2 * r(), height: 0.5 + 0.2 * r(), turn: 6.3 * r() })
+    for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) if (Math.max(Math.abs(i), Math.abs(j)) > 3 || r() < 0.65) dark.push({ x: x + 0.21 * i + 0.08 * (r() - 0.5), y: 0.09, z: z + 0.21 * j + 0.08 * (r() - 0.5), size: 0.72 + 0.22 * r(), height: 0.56 + 0.24 * r(), turn: 6.3 * r() })
     grow('claret', dark)
     // The four fields between a square and the next change from red to green and gold.
     const next = k < 4 ? (x + cages[k + 1]) / 2 : inner.right
@@ -359,7 +367,7 @@ export function villeMarbleGarden() {
       for (const s of [-1, 1]) {
         const [a, b] = s < 0 ? [inner.back, z - square] : [z + square, inner.front]
         const red = (k + (e > 0 ? 1 : 0) + (s > 0 ? 1 : 0)) % 2 === 0
-        heap(red ? 'bloodleaf' : 'lowLeaves', (from + to) / 2, (a + b) / 2, to - from - 0.16, b - a - 0.16, { y: 0.09, tall: red ? 0.55 : 0.8, step: 0.17, dome: 0.1, power: 12, lean: 0.2 })
+        heap(red ? 'bloodleaf' : 'lowLeaves', (from + to) / 2, (a + b) / 2, to - from - 0.16, b - a - 0.16, { y: 0.09, tall: red ? 0.62 : 0.95, step: 0.145, dome: 0.1, power: 12, lean: 0.2 })
         if (!red) heap('marigold', (from + to) / 2, (a + b) / 2, to - from - 0.3, b - a - 0.2, { y: 0.09, tall: 0.62, step: 0.34, dome: 0, power: 12, lean: 0.2, colours: [0xd9a63c, 0xe2b95a] })
       }
   }

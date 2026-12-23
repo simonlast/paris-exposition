@@ -71,6 +71,7 @@ import { poolLevel, rouxSpitz, rouxSpitzGarden } from '../outer/rouxSpitz.ts'
 import { bernheim, maisonArtistes } from '../outer/bernheim.ts'
 import { quayLine } from '../outer/quayLine.ts'
 import { ville, villeGarden } from '../outer/ville.ts'
+import { wineKiosks } from '../outer/vin.ts'
 import { villeMarble, villeMarbleGarden } from '../outer/villeMarble.ts'
 import { suisse } from '../outer/suisse.ts'
 import { turquie, turquieFlag } from '../outer/turquie.ts'
@@ -413,6 +414,7 @@ export const coursForms = {
   'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
   'Ville de Paris garden': () => villeMarble(),
+  'Ville de Paris wine': () => wineKiosks(),
   Suisse: () => suisse(),
   Turquie: () => turquie(),
   Grèce: () => grece(),
@@ -686,6 +688,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames['Ville de Paris'](), villeGarden)
   within(outerFrames['Ville de Paris'](), villeMarbleGarden)
   add('Ville de Paris garden', outerFrames['Ville de Paris']())
+  add('Ville de Paris wine', outerFrames['Ville de Paris']())
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
   add('Pharmacie inside', outerFrames.Pharmacie())

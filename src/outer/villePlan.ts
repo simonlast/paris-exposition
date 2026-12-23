@@ -72,6 +72,24 @@ export const avenue = [...kerbside, ...across].map(([x, z], i) => {
 export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }
 export const kerb = { x: 41.2, runs: [[-11.7, -7.25], [-4.55, -0.3]] as readonly Point[] }
 
+// The kiosks of the wine office, R34 bis on plan VI, in the same frame. `z` counts from the middle of
+// their row. Heights from plate LXXX of the report's volume XI.
+const octagon = { x: 70.95, z: 6.1, r: 1.5 }
+export const vin = {
+  middle: -5.87, floor: 0.42, rail: 3.43, eave: 3.98, top: { side: 5.56, hall: 6.1 },
+  hall: { left: 68.05, right: 71.75, half: 2.5 }, gallery: { left: 70.4, right: 71.65 }, octagon,
+  // Corners of an eight-sided pavilion, its flat sides to the garden, the gallery and the paving.
+  eight: (k: number, e: number) =>
+    Array.from({ length: 8 }, (_, i): Point => {
+      const a = ((i + 0.5) / 8) * 2 * Math.PI
+      const r = (k * octagon.r) / Math.cos(Math.PI / 8)
+      return [octagon.x + r * Math.cos(a), e * octagon.z + r * Math.sin(a)]
+    }),
+  // Sides by number, from the one that runs from the first corner to the second.
+  inward: 1, steps: 3, outward: 5,
+  names: { 3: 'VOUVRAY', 2: 'SAUMUR' } as Record<number, string>,
+  chairs: [[68.7, -1.5, 150], [68.75, -0.7, 205], [68.6, 1.15, 165], [68.8, 1.9, 215], [69.6, 0.4, 20]] as readonly (readonly [number, number, number])[],
+}
 export function villeHit(x: number, z: number, pad: number) {
   const [u, v] = [Math.abs(x), z]
   if (u < 8 + pad && v < portal.front + pad && v > portal.back - pad) return true
@@ -79,6 +97,7 @@ export function villeHit(x: number, z: number, pad: number) {
   if (v < 0.5 + pad && v > -12.3 - pad && u > 34 && u - 38.7 < pad && u + Math.abs(v + 5.9) * 1.0 < 40.7 + 1.4 * pad) return true
   if (urns.some(([a, b]) => Math.abs(x - a) < 1.1 + pad && Math.abs(z - b) < 0.75 + pad)) return true
   if (x > portico.left - 1.7 - pad && x < portico.right + 1.7 + pad && z < portico.front + 1.5 + pad && z > portico.back - 0.3 - pad) return true
+  if (x > vin.hall.left - pad && x < vin.hall.right + 0.4 + pad && Math.abs(z - vin.middle) < octagon.z + octagon.r + pad) return x > 69.3 - pad || Math.abs(z - vin.middle) < vin.hall.half + pad
   if (brick.runs.some(([a, b]) => x > a - pad && x < b + pad && Math.abs(z - brick.z) < 0.9 + pad)) return true
   if (x > parterre.left - pad && x < parterre.right + pad && z > parterre.back - pad && z < parterre.front + pad) return true
   if (x > strip.left - pad && x < strip.right + pad && z > strip.hedge - pad && z < strip.end + pad) return true
