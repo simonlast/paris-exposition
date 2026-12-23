@@ -208,7 +208,7 @@ export function petunia(w: Weave, bloom = 1) {
 
 // A nasturtium's shield: the stalk joins near the middle, about nine pale veins
 // run to a shallowly waved edge, and the blade dips to its heart.
-function shield(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, size: number, c: Rgb, access: number) {
+export function shield(w: Weave, at: T.Vector3, ahead: T.Vector3, face: T.Vector3, size: number, c: Rgb, access: number) {
   if (w.coarse > 1) return w.disc(at, V(face.y, -face.x, 0.01).normalize(), face, size, c, access, 0.5, { rim: 12, cup: 0.02, cut: 0.05, whole: true, kind: Kind.palmate })
   const p = Array.from({ length: 4 }, () => 6.3 * w.rnd())
   const cup = 0.12 + w.jit(0.4),
