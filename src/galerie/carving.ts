@@ -141,8 +141,8 @@ export class Carver {
 }
 
 // The front hangs in the same haze as the walls: silvery, never white. A47099.
-const weathered = 0xbfc0c0,
-  trellis = 0x9d9b96
+const weathered = 0xe8e6e0,
+  trellis = 0xbdb9b0
 // The chart alone, for any stretch of the front. Far bays need no more.
 export function drawn(k: Carver, from: number, to: number) {
   for (let u = from; u < to - 1e-6; ) {
@@ -168,7 +168,7 @@ export function raised(k: Carver, from: number, to: number) {
     index = 0
   const at = (u: number, y: number, d: number) =>
     loose
-      ? k.vertex([u, y, d], spot('petal', 0.5, 0.75), 0x9c9688, 1, n)
+      ? k.vertex([u, y, d], spot('petal', 0.5, 0.75), 0xb8a478, 1, n)
       : k.vertex([u, y, d], chart(u, y), tone, 1, n)
   // Bare trellis behind. Tiles start on a stud and a rod.
   const { low, high } = field,
@@ -198,7 +198,7 @@ export function raised(k: Carver, from: number, to: number) {
   for (const shift of [-bay, 0, bay])
     for (const p of all) {
       const q = 0.5 + 0.5 * Math.sin(++index * 12.9898) * Math.cos(index * 4.1)
-      tone = new T.Color(weathered).multiplyScalar(p.kind === 'stem' ? 1 : 0.68 + 0.42 * q).lerp(new T.Color(0x9a8f7c), 0.25 * (1 - q)).getHex()
+      tone = new T.Color(weathered).multiplyScalar(p.kind === 'stem' ? 1 : 0.88 + 0.17 * q).getHex()
       const u = p.u + shift
       if (u < from || u > to) {
         last = undefined
@@ -252,7 +252,7 @@ export function chestRing(y: number): [number, number][] {
 // fluted margins, with carved flowers below and above. The one toward the
 // shops is bright red.
 export const niche = { half: 0.37, low: 1.28, high: 3.25, depth: 0.16 }
-export function panel(k: Carver, color = 0xb3ad9b) {
+export function panel(k: Carver, color = 0xc0ab7c) {
   const back = -niche.depth,
     face = back + 0.085
   const { half } = niche

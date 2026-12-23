@@ -24,6 +24,8 @@ export type Piece = {
   // 0 is gilding, 1 is red lacquer edged and veined in gold.
   red: number
   seed: number
+  // How bright its gilding is, against the rest of the front.
+  gain: number
 }
 type Row = {
   // Left (1) or right (-1) of the line as drawn.
@@ -41,6 +43,7 @@ type Row = {
 }
 type Scroll = {
   line: number[][]
+  gain?: number
   level: number
   stem?: number
   beads?: { side: number; out?: number; r?: number; step?: number; from?: number; to?: number }[]
@@ -65,14 +68,22 @@ const scrolls: Scroll[] = [
   },
   // The bright gilded C in the middle.
   {
+    gain: 1.45,
     line: [[3.75, 5.86], [3.7, 6.2], [3.45, 6.55], [3.1, 6.72], [2.7, 6.73], [2.35, 6.62], [2.1, 6.35], [1.97, 6.0], [1.97, 5.7], [2.1, 5.4], [2.35, 5.2], [2.65, 5.2], [2.88, 5.32], [3.0, 5.53]],
     level: 0.044,
     stem: 0.009,
     leaves: [
       { side: -1, from: 0, to: 0.42, out: 0.008, length: 0.23, step: 0.052, red: 0.12, lean: 0.25 },
-      { side: -1, from: 0.42, to: 0.99, out: 0.008, length: 0.17, step: 0.052, red: 0, lean: 0.2 },
+      // Its arm is laid in small scales, three deep. A47099, A45572S.
+      { side: -1, from: 0.42, to: 0.99, out: 0.085, length: 0.095, step: 0.05, width: 0.066, red: 0, lean: 0.2 },
+      { side: -1, from: 0.42, to: 0.99, out: 0.045, length: 0.085, step: 0.052, width: 0.066, red: 0, lean: 0.2, seat: 0.021 },
+      { side: -1, from: 0.42, to: 0.99, out: 0.006, length: 0.08, step: 0.049, width: 0.062, red: 0, lean: 0.2, seat: 0.03 },
+      { side: -1, from: 0, to: 0.42, out: 0.006, length: 0.1, step: 0.05, width: 0.062, red: 0.1, lean: 0.2, seat: 0.024 },
       { side: 1, from: 0, to: 0.42, out: 0.008, length: 0.19, step: 0.05, red: 0.12, lean: 0.2 },
-      { side: 1, from: 0.42, to: 0.99, out: 0.008, length: 0.15, step: 0.05, red: 0, lean: 0.2 },
+      { side: 1, from: 0.42, to: 0.99, out: 0.07, length: 0.09, step: 0.05, width: 0.064, red: 0, lean: 0.2 },
+      { side: 1, from: 0.42, to: 0.99, out: 0.036, length: 0.08, step: 0.052, width: 0.064, red: 0, lean: 0.2, seat: 0.021 },
+      { side: 1, from: 0.42, to: 0.99, out: 0.006, length: 0.075, step: 0.048, width: 0.06, red: 0, lean: 0.2, seat: 0.03 },
+      { side: 1, from: 0, to: 0.42, out: 0.006, length: 0.09, step: 0.05, width: 0.062, red: 0.1, lean: 0.2, seat: 0.024 },
     ],
   },
   // The beaded hook that carries the left scroll into the C.
@@ -211,6 +222,7 @@ export function pieces() {
   const list: Piece[] = []
   let seed = 0
   for (const s of scrolls) {
+    const { gain = 1 } = s
     for (const row of s.leaves ?? []) {
       const { side, from = 0, to = 1, out, length, step, red = 0, lean = 0 } = row
       const all = walk(s.line, step)
@@ -228,7 +240,7 @@ export function pieces() {
         const size = length * (0.9 + 0.2 * noise(seed + 0.37))
         // Leaves fan out on the outside of a turn, so widen with distance.
         const width = row.width ?? step * 1.16 + 0.004
-        list.push({ kind: 'leaf', u: p.u + nu * out, y: p.y + ny * out, du, dy, length: size, width, seat: row.seat ?? 0.012, rise: 0.02, red: red * 0.62 * (0.75 + 0.5 * noise(seed + 0.71)), seed })
+        list.push({ kind: 'leaf', u: p.u + nu * out, y: p.y + ny * out, du, dy, length: size, width, seat: row.seat ?? 0.012, rise: 0.02, red: red * 0.62 * (0.75 + 0.5 * noise(seed + 0.71)), seed, gain })
       }
     }
     for (const { side, out = 0.065, r = 0.028, step = 0.075, from = 0, to = 1 } of s.beads ?? [])
@@ -237,12 +249,12 @@ export function pieces() {
         seed++
         const d = side * (out + 0.005 * (noise(seed) - 0.5))
         const size = r * (0.92 + 0.16 * noise(seed + 0.5))
-        list.push({ kind: 'bead', u: p.u - p.dy * d, y: p.y + p.du * d, du: p.du, dy: p.dy, length: size * 0.96, width: size * 1.12, seat: s.level * 0.45, rise: size * 1.25, red: 0, seed })
+        list.push({ kind: 'bead', u: p.u - p.dy * d, y: p.y + p.du * d, du: p.du, dy: p.dy, length: size * 0.96, width: size * 1.12, seat: s.level * 0.45, rise: size * 1.25, red: 0, seed, gain })
       }
     const w = s.stem ?? 0.017
     if (w)
       for (const p of walk(s.line, 0.05))
-        list.push({ kind: 'stem', u: p.u, y: p.y, du: p.du, dy: p.dy, length: p.t, width: w, seat: 0, rise: s.level, red: 0, seed: seed })
+        list.push({ kind: 'stem', u: p.u, y: p.y, du: p.du, dy: p.dy, length: p.t, width: w, seat: 0, rise: s.level, red: 0, seed, gain })
   }
   // The tie hides what reaches it from above or below. The scrolls that cross
   // it stand in front, so their leaves keep a scalloped edge against it.

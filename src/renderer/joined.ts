@@ -107,6 +107,10 @@ type Group = {
 }
 export type Hidden = (box: T.Box3, mesh: T.Mesh) => boolean | undefined
 
+// Told by the camera of a shadow map: what falls only where another map decides.
+const elsewhere = new WeakMap<T.Camera, Hidden>()
+export const leavesOut = (sun: T.Camera, test: Hidden) => void elsewhere.set(sun, test)
+
 const several = (mesh: T.Mesh): mesh is Several => !!(mesh as T.InstancedMesh).isInstancedMesh
 const plain = T.Object3D.prototype
 const identity = new T.Matrix4()
@@ -1283,7 +1287,14 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         // The width of a dot of its map, in metres.
         const texel =
           2 / (sun.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? 2048))
-        choose(group, group.shadow, sun.layers.mask & ~1 ? sun : eye, look(sun), undefined, texel)
+        choose(
+          group,
+          group.shadow,
+          sun.layers.mask & ~1 ? sun : eye,
+          look(sun),
+          elsewhere.get(sun),
+          texel,
+        )
       }
       mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
         draw(group.shadow, used)

@@ -628,11 +628,15 @@
   "guessed": "All colours, since that photograph is black and white. The wall towards the river beyond its first windows, the back, and the leaves of the door, which stood open on a dark shop."
  },
  "120h": {
-  "documented": "The front, bay, gable, roofs, blue tiles, bench and fountain follow four colour photographs solved together on the plan. The hall follows one photograph of 1925 and the furnished plan.",
-  "guessed": "The far side with its shut door, the colours of the hall, the walls and stair behind the camera of 1925. The petals in the panels of the fountain are too small to read. The flower picture over the sideboard is left out."
+  "documented": "The front, bay, gable, roofs, blue tiles, bench and fountain follow four colour photographs solved together on the plan. The river side follows two more. The hall follows one photograph of 1925 and the furnished plan.",
+  "guessed": "The colours of the hall, the walls and stair behind the camera of 1925. The petals in the panels of the fountain are too small to read. The flower picture over the sideboard is left out."
  },
  "concorde-towns": {
   "name": "Towns and fountains of the Place de la Concorde",
   "kind": "statue"
+ },
+ "120g": {
+  "documented": "The bay, bricks, frieze, iron sign, balcony and roofs follow two colour photographs and one of the ministry, solved together on the plan. The river side follows two more colour photographs. The dining room follows one photograph of 1925 and the furnished plan.",
+  "guessed": "The garden door and the low windows of the stair, the passage and every colour of the dining room. The workshop is shut, since no picture shows it. The pictorial glass by Gruber in the bow window is left as plain glass."
  }
 }
