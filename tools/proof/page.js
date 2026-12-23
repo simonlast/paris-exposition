@@ -191,6 +191,46 @@ window.proof = {
     const flow = (performance.now() - began) / row.length
     return { own, all, flow, calls: window.meter.calls, triangles: window.meter.triangles }
   },
+  // The pace a visitor gets: every frame when the browser asks for it, and nothing
+  // awaited, so that our own code and the card work side by side. The eye turns slowly
+  // to and fro. The first second only settles.
+  async pace({ view, seconds }) {
+    await rest(view, window.proofClock)
+    const gaps = [],
+      own = []
+    let last, began
+    await new Promise((done, fail) => {
+      const step = (now) => {
+        try {
+          began ??= now
+          const past = (now - began) / 1000
+          if (past > 1 && last !== undefined) gaps.push(now - last)
+          last = now
+          if (past > 1 + seconds) return done()
+          const start = performance.now()
+          draw(
+            { ...view, yaw: view.yaw + 4 * Math.sin((past * 2 * Math.PI) / 10) },
+            (window.proofClock += 33),
+          )
+          if (past > 1) own.push(performance.now() - start)
+          requestAnimationFrame(step)
+        } catch (e) {
+          fail(e)
+        }
+      }
+      requestAnimationFrame(step)
+    })
+    await finished()
+    const slow = gaps.toSorted((a, b) => b - a).slice(0, Math.ceil(gaps.length / 20))
+    return {
+      usual: median(gaps),
+      mean: mean(gaps),
+      slow: mean(slow),
+      longest: slow[0],
+      own: median(own),
+      frames: gaps.length,
+    }
+  },
   // What each kind of work costs in one view. Everything is measured in turn on the
   // same page, in a new order every round, so a machine that slows down harms all alike.
   // With `both`, the version draws as today and with its pieces by turns, so that the

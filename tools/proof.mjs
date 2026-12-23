@@ -8,6 +8,7 @@
 //   node tools/proof.mjs cost --old=... --new=... [--only=garden,air] [--seconds=60] [--gpu]
 //   node tools/proof.mjs twins --old=... --new=... [--bench] [--photos=A45540S,751] [--gpu]
 //   node tools/proof.mjs profile --old=... --new=... [--bench --only=cours] [--gpu]   our own code
+//   node tools/proof.mjs pace --old=... --new=... [--only=cours] [--gpu]   between two frames, for a visitor
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
@@ -49,12 +50,12 @@ const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 if (
-  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile'].includes(mode) ||
+  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile', 'pace'].includes(mode) ||
   !option('old') ||
   !option('new')
 ) {
   console.error(
-    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile --old=<commit> --new=<commit>',
+    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile|pace --old=<commit> --new=<commit>',
   )
   process.exit(1)
 }
@@ -129,7 +130,7 @@ if (option('at'))
       return { name, view: { x, z, y, yaw, pitch } }
     })
 
-const launch = () =>
+const launch = (...more) =>
   chromium.launch({
     ...(existsSync('/opt/pw-browsers/chromium')
       ? { executablePath: '/opt/pw-browsers/chromium' }
@@ -144,6 +145,7 @@ const launch = () =>
       // Exact times of the card's passes.
       ...(mode === 'profile' ? ['--enable-webgpu-developer-features'] : []),
       ...(gpu ? [] : ['--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader']),
+      ...more,
     ],
   })
 
@@ -836,6 +838,54 @@ async function scale() {
 }
 
 // Which functions of our own code take the time of a frame, once a place has everything.
+// The time between two frames as a visitor sees them, at rest in each place. Once as
+// the browser runs, in steps of the display, and once as fast as it can.
+async function pace() {
+  const at = await servers('pace')
+  report.pace = {}
+  const rows = []
+  const free = ['--disable-gpu-vsync', '--disable-frame-rate-limit']
+  for (const [how, more] of [
+    ['as it runs', []],
+    ['without the display', free],
+  ])
+    for (const side of [sides.old, sides.new]) {
+      const browser = await launch(...more)
+      try {
+        const { page } = await open(browser, at[side.side].base, side)
+        for (const { name, view } of lowFirst(wanted(stills))) {
+          const seconds = Number(option('seconds') ?? (gpu ? 10 : 2))
+          const p = await page.evaluate((o) => window.proof.pace(o), { view, seconds })
+          report.pace[`${how} ${side.side} ${name}`] = p
+          say(
+            how,
+            side.side,
+            name,
+            p.usual.toFixed(1),
+            'ms between frames, slowest twentieth',
+            p.slow.toFixed(1),
+          )
+          const cells = [p.usual, p.mean, p.slow, p.longest, p.own].map((n) => n.toFixed(1))
+          rows.push(`| ${how} | ${name} | ${side.name} | ${cells.join(' | ')} | ${p.frames} |`)
+        }
+      } finally {
+        await browser.close()
+      }
+    }
+  for (const s of new Set(Object.values(at))) await s.close()
+  write(
+    '## Pace',
+    '',
+    'Milliseconds between two frames while the eye turns slowly, nothing awaited.',
+    '',
+    '| Browser | Place | Version | Usual | Mean | Slowest twentieth | Longest | Own code | Frames |',
+    '|---|---|---|---:|---:|---:|---:|---:|---:|',
+    ...rows,
+  )
+  save()
+  console.log(lines.join('\n'))
+}
+
 async function profile() {
   const at = await servers('profile')
   report.profile = {}
@@ -1333,7 +1383,7 @@ async function looks() {
 }
 
 try {
-  await { speed, looks, scale, load, cost, twins, profile }[mode]()
+  await { speed, looks, scale, load, cost, twins, profile, pace }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))

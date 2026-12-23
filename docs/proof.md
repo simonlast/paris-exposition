@@ -23,6 +23,10 @@ The hosted Mac is a virtual M1. Its ratios say something about Simon's M5, its m
 
 - To time a material, name a close view in `--only`, such as `sevres-marble` or `polish-floor`. They are listed as `close` in [views.mjs](../tools/proof/views.mjs); add yours.
 
+## Pace
+
+`speed` and `profile` wait for the card after every frame, so they give the whole work of a frame, our code and then the card. A browser does not wait: our code prepares the next frame while the card draws. `node tools/proof.mjs pace` draws only when the browser asks, awaits nothing, and gives the time between two frames, at rest with the eye turning slowly. It does so once as the browser runs, where times come in steps of the display, and once with the display's limit off. Work tells what to save, pace tells what a visitor sees.
+
 ## Load
 
 `node tools/proof.mjs load` opens each version again and again in new browsers and does nothing else. It reports a first visit, a second visit in the same browser, the download, and each stage of the opening. Files come from the same machine, so the network is not counted.
