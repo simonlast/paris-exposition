@@ -6,6 +6,9 @@
 Writes the same three files as pack.py. The panel faces +z, its foot is at y 0,
 its middle at x 0 and its lowest hollow at z = back, so z 0 is the wall.
 depth stretches the carving when another photograph shows its true projection.
+--focus x,y,r,k spends faces where they are looked at, such as a head: the shape is
+kept k times closer there. x, y and r are in metres on the panel, may be repeated.
+ground below 1 darkens what faces down, fine doubles the map of shade.
 A `mask` in relief.npz leaves out the parts where it is 0, for an open frame,
 and --mask takes one from a picture (white is kept).
 --repeat lays copies on top of each other first. --mirror swaps left and right.
@@ -37,6 +40,9 @@ p.add_argument('--arch', type=float), p.add_argument('--hollow', type=float)
 p.add_argument('--cut', action='store_true'), p.add_argument('--round', type=float, default=0)
 p.add_argument('--bend', type=float, default=0)
 p.add_argument('--whole', action='store_true', help='keep the highest points, which are cut level otherwise')
+p.add_argument('--focus', action='append', default=[])
+# For carving that stands in the shade: light from above, and its map as fine as the normals.
+p.add_argument('--ground', type=float, default=1), p.add_argument('--fine', action='store_true')
 a = p.parse_args()
 d = dict(np.load(a.relief))
 if a.mask:
@@ -129,12 +135,24 @@ def turn(n, x, y):
     return np.stack([u, v, w], -1)
 
 
+def closer(v):
+    """How many times closer the shape is kept at each point, 1 away from any focus."""
+    k = np.ones(len(v), np.float32)
+    for x, y, r, gain in (map(float, q.split(',')) for q in a.focus):
+        k += (gain - 1) * np.exp(-(((v[:, 0] - x) ** 2 + (v[:, 1] - y) ** 2) / r**2) ** 2)
+    return k
+
+
 v, f = sheet(h)
-lv, lf = fast_simplification.simplify(v, f, target_count=a.faces, agg=3)
+# Reduced with its depth stretched in the focus. A corner found there goes back by the
+# stretch at its own place, so the shape itself does not change.
+tall = v * np.stack([0 * v[:, 0] + 1, 0 * v[:, 0] + 1, closer(v)], 1)
+lv, lf = fast_simplification.simplify(tall.astype(np.float32), f, target_count=a.faces, agg=3)
 # One run can stop short of the target on rough carving.
 for agg in (3, 5, 7, 9):
     if len(lf) > a.faces:
         lv, lf = fast_simplification.simplify(lv, lf, target_count=a.faces, agg=agg)
+lv[:, 2] /= closer(lv)
 small = max(1, round((2 * R * C / a.far / 12) ** 0.5))
 fv, ff = fast_simplification.simplify(*sheet(cv2.resize(h, (C // small, R // small), interpolation=cv2.INTER_AREA)), target_count=a.far, agg=7)
 log('reduced', len(f), len(lf), len(ff), 'depth', round(float(h.max() - a.back), 3), 'm')
@@ -165,23 +183,27 @@ mw, mh = (a.map, max(4, round(a.map * R / C / 4) * 4)) if C >= R else (max(4, ro
 fit = lambda t, w, k: cv2.resize(t.astype(np.float32), (w, k), interpolation=cv2.INTER_AREA)
 gx, gy = np.meshgrid(((np.arange(mw) + 0.5) / mw - 0.5) * W, (1 - (np.arange(mh) + 0.5) / mh) * H)
 Image.fromarray(np.round((turn(fit(n, mw, mh), gx, gy) * 0.5 + 0.5) * 255).astype(np.uint8)).save(a.out + '-normal.webp', quality=90, method=6)
-x, y = np.meshgrid((np.arange(mw // 2) + 0.5) / (mw // 2), (np.arange(mh // 2) + 0.5) / (mh // 2))
-z = fit(h, mw // 2, mh // 2)
+sw, sh = (mw, mh) if a.fine else (mw // 2, mh // 2)
+x, y = np.meshgrid((np.arange(sw) + 0.5) / (sw), (np.arange(sh) + 0.5) / (sh))
+z = fit(h, sw, sh)
 q = np.stack([(x - 0.5) * W, (1 - y) * H, z], -1).reshape(-1, 3)
 flat = lv
 if a.bend:
     q, v, lv, fv = bent(q), bent(v), bent(lv), bent(fv)
-m = fit(n, mw // 2, mh // 2).reshape(-1, 3)
+m = fit(n, sw, sh).reshape(-1, 3)
 m /= np.linalg.norm(m, axis=1, keepdims=True)
-s = shade([caster(v, f)], q + m * cell, m, reach=H).reshape(mh // 2, mw // 2)
+s = shade([caster(v, f)], q + m * cell, m, reach=H, ground=a.ground).reshape(sh, sw)
 if behind is not None:
     # Cells on the outline mix in the dark beyond it. Carry the last sound ones out over the edge.
-    sound = ndimage.binary_erosion(fit(kept, mw // 2, mh // 2) > 0.99, iterations=3, border_value=1)
+    sound = ndimage.binary_erosion(fit(kept, sw, sh) > 0.99, iterations=3, border_value=1)
     at = ndimage.distance_transform_edt(~sound, return_distances=False, return_indices=True)
     s = s[tuple(at)]
+if a.ground < 1:
+    # A bare upright wall comes out at 0.85, so that ledges can be lighter than it.
+    s = np.clip(s * 1.7 / (1 + a.ground), 0, 1)
 s = ndimage.gaussian_filter(s, 0.6)
 if 'tone' in d:
-    s = s * np.clip((fit(d['tone'], mw // 2, mh // 2) - 0.62) / 0.36, 0.1, 1)
+    s = s * np.clip((fit(d['tone'], sw, sh) - 0.62) / 0.36, 0.1, 1)
 Image.fromarray(np.round(s * 255).astype(np.uint8)).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)
 if 'colour' in d:
     paint = cv2.resize(d['colour'], (mw, mh), interpolation=cv2.INTER_CUBIC)

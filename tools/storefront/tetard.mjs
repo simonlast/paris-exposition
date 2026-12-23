@@ -103,13 +103,47 @@ const pairs = (list, map = (x, y) => [x, y], z = 0) =>
 const run = (x, y, u, v, w, o = {}) => beaten([at(x, y, o.at), at(u, v, o.at)], size(w), o)
 
 // ---- The sign ----------------------------------------------------------------------
-// Pale canvas in the frame, with the shade of an awning over most of it that day.
+// Canvas in the frame, lit through from the river side. The casing of the shop
+// stands behind its middle and keeps the light from it, so the pale letters show
+// on a dark ground. Edges of that shade, and of the darker part at the top where
+// the casing slopes back, are read from the plate.
 {
   const o = part('cloth', 'canvas', { fill: 0.72 })
-  grid(o, 20, 8, (u, v) => {
-    const p = at(158 + 1690 * u, 176 + 554 * v, -0.018)
-    return [p.x, p.y, p.z]
-  }, (u, v) => [4 * u, 1.4 * v]) // prettier-ignore
+  const [top, foot] = [176, 730]
+  const through = (rows) => (y) => {
+    let i = 1
+    while (i < rows.length - 1 && y > rows[i][0]) i++
+    const [[a, p], [b, q]] = [rows[i - 1], rows[i]]
+    return p + ((q - p) * (y - a)) / (b - a)
+  }
+  const left = through([[176, 532], [340, 556], [470, 570], [580, 585], [730, 612]]) // prettier-ignore
+  const right = through([[176, 1512], [340, 1484], [470, 1465], [580, 1444], [730, 1424]]) // prettier-ignore
+  const soft = 3
+  const cols = [
+    ...Array.from({ length: 6 }, (_, i) => (y) => 158 + ((left(y) - soft - 158) * i) / 5),
+    ...Array.from({ length: 65 }, (_, i) => (y) => left(y) + soft + ((right(y) - left(y) - 2 * soft) * i) / 64), // prettier-ignore
+    ...Array.from({ length: 6 }, (_, i) => (y) => right(y) + soft + ((1848 - right(y) - soft) * i) / 5), // prettier-ignore
+  ]
+  const lines = [176, 230, 270, 284, 292, 300, 308, 316, 324, 332, 340, 343, 347, 380, 420, 470, 520, 580, 630, 680, 730] // prettier-ignore
+  const shade = (x, y, i) => {
+    if (i < 6 || i > 70) return 1
+    // Where the casing slopes back it is darker still, with a slanting edge at each side.
+    const slope = Math.min((x - 640) / 2.25, (1350 - x) / 2.1) + 285
+    const deep = y < 344 && y < slope ? 1 : 0
+    // The cloth is seamed over the two uprights behind it.
+    const seam = Math.exp(-(((x - 783) / 9) ** 2)) + Math.exp(-(((x - 1216) / 9) ** 2))
+    return (deep ? 0.055 : 0.105) * (1 - 0.2 * seam) * (1 + 0.08 * Math.sin(x * 0.021 + y * 0.013))
+  }
+  grid(o, cols.length - 1, lines.length - 1, (u, v) => {
+    const i = Math.round(u * (cols.length - 1)),
+      y = lines[Math.round(v * (lines.length - 1))]
+    const x = cols[i](y)
+    const p = at(x, y, -0.018)
+    return [p.x, p.y, p.z, 0, 0, shade(x, y, i)]
+  }, (u, v) => {
+    const y = lines[Math.round(v * (lines.length - 1))]
+    return [(4 * (cols[Math.round(u * (cols.length - 1))](y) - 158)) / 1690, (1.4 * (y - top)) / (foot - top)]
+  }) // prettier-ignore
   o.done()
 }
 // Four mouldings step in from the masonry.

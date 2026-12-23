@@ -36,6 +36,7 @@ Picture and shaping models pull every body toward an average one. Two more figur
 
 ## Known limits
 
+- The towns and fountains of the Place de la Concorde stand 100 m beyond the last ground a visitor can reach. They have plain, partly open backs. They are judged from the front quarters at that distance only, and `worst` says so. If the square ever opens to visitors, they must pass from all sides first.
 - A relief or a roof ornament is judged on its own sheet first, then in its place: open edges that the frame, the wall or the roof covers don't count. Say so in `worst`, as for the animals of French Africa and Indochina's roof.
 - The plain flat figures of the Maison de Tous (`tous-three`, `tous-pair`) are flat and blank in A47987S too. They are measured against that photograph, not against a figure in the round.
 - Critics are mild about faults in the front view when the back is good: two of three ranked the woman with the garland above the mother and child although her shoulder was missing. The brief asks for single views first since then.

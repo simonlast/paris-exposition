@@ -57,15 +57,28 @@
   },
   "alpes-grapes": {
     "shape": "18fb49890365e185",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "12: the left forearm comes in from the edge, as in A46198, where the frame covers it",
+    "ratios": {
+      "plate": "A46198",
+      "head": [
+        11.3,
+        11.3
+      ],
+      "headWidth": [
+        17.9,
+        18
+      ]
+    },
+    "date": "2026-12-23"
   },
   "alpes-roses": {
     "shape": "fc097bfa7ff8cbf3",
-    "verdict": "waiting"
-  },
-  "alpes-vines": {
-    "shape": "f8cd73d8f43fd587",
-    "verdict": "waiting"
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "14: broken face, the hands are missing",
+    "date": "2026-12-23"
   },
   "asie-beast": {
     "shape": "56dcf8e6fddd0c86",
@@ -369,25 +382,27 @@
     "before": "03a6a23c34ebbe42"
   },
   "club-centre": {
-    "shape": "1c41a886390d9510",
+    "shape": "8dd9238580e5fe54",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "in place: a small faceless head, the bodies on the left melt together",
+    "worst": "6: the animals on the left are melted, the limbs look inflated",
     "date": "2026-12-22"
   },
   "club-elements": {
-    "shape": "3de3d1e3a2a792f5",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "in place: pits and ridges, no figure to read",
-    "date": "2026-12-22"
+    "shape": "f36a2c52ef2d3124",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "16: seen at a slant the zigzags of the lightning break into dark bars",
+    "date": "2026-12-22",
+    "ornament": true
   },
   "club-flora": {
-    "shape": "6ec71c9f5e1ebc59",
-    "verdict": "fail",
-    "bad": 3.5,
-    "worst": "in place: shallow blurred squiggles, although its own sheet looks level",
-    "date": "2026-12-22"
+    "shape": "5479fce6277fcac8",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "6: the leaves and roses below the wheat run together",
+    "date": "2026-12-22",
+    "ornament": true
   },
   "colonial-gable": {
     "shape": "d6da8d2c852040c2",
@@ -410,6 +425,50 @@
     "bad": 4,
     "worst": "6: a shapeless lump, no lion to read",
     "date": "2026-12-22"
+  },
+  "concorde-bordeaux": {
+    "shape": "d6d68947b7c4879d",
+    "verdict": "pass",
+    "bad": 3,
+    "worst": "7: open seam along the shoulders. In place she is 100 m beyond the last ground a visitor reaches; from the front quarters the critic found nothing wrong",
+    "ratios": {
+      "plate": "PH73550",
+      "head": [
+        23,
+        23
+      ],
+      "headWidth": [
+        20.5,
+        21.3
+      ]
+    },
+    "date": "2026-12-23"
+  },
+  "concorde-fountain": {
+    "shape": "339010bcbfec18a3",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "14: the upper stem is soft. In place it is over 100 m away",
+    "ornament": true,
+    "date": "2026-12-23"
+  },
+  "concorde-nantes": {
+    "shape": "2328066fcbc62ebf",
+    "verdict": "pass",
+    "bad": 3.5,
+    "worst": "7: hollow and plain behind. In place she is 100 m beyond the last ground a visitor reaches, who sees the front quarters 1.3 degrees tall; from there the critic found nothing wrong",
+    "ratios": {
+      "plate": "PH73563",
+      "head": [
+        21.7,
+        21.3
+      ],
+      "headWidth": [
+        17.5,
+        16.6
+      ]
+    },
+    "date": "2026-12-23"
   },
   "court-builder": {
     "shape": "6e0994f2691f13ba",
@@ -488,6 +547,25 @@
     "worst": "16: eyes stretch into a band across the face",
     "date": "2026-12-22",
     "before": "fdd4440cdbf77fd8"
+  },
+  "gallery-basket-girl": {
+    "shape": "0cf969c9d87ec3f2",
+    "verdict": "pass",
+    "human": true,
+    "ratios": {
+      "plate": "A47113",
+      "head": [
+        16.0,
+        16.4
+      ],
+      "headWidth": [
+        17.8,
+        18.1
+      ]
+    },
+    "bad": 1.5,
+    "worst": "10: right hand and flowers melt into one clump",
+    "date": "2026-12-22"
   },
   "honour-dance": {
     "shape": "432ed4da08393d66",
@@ -602,6 +680,22 @@
     "date": "2026-12-22",
     "before": "9e530365a0455d6f"
   },
+  "limoges-peacock": {
+    "shape": "1be19bad36b75901",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "7: holes at the foot of the support, a leg like a stick, head without an eye",
+    "animal": true,
+    "date": "2026-12-23"
+  },
+  "limoges-women": {
+    "shape": "9e84df7e773ea1c1",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "1: the mouth of the spout is a guess at a dark, broken hole; feet are only partly drawn. Judged beside A45563S, whose panel has cut lines and no more",
+    "ornament": true,
+    "date": "2026-12-23"
+  },
   "nympheas-girl": {
     "shape": "f1d5e32c2a0a1358",
     "verdict": "fail",
@@ -611,11 +705,22 @@
     "before": "f1d5e32c2a0a1358"
   },
   "petit-lance": {
-    "shape": "dba23d853034a77d",
-    "verdict": "waiting",
-    "bad": 1.5,
-    "worst": "16: face smears, staff thins to a wire; ranked above the mother and child; proportions not measured yet, so it rests",
-    "date": "2026-12-22"
+    "shape": "83fd45330b914b25",
+    "verdict": "pass",
+    "bad": 2.5,
+    "worst": "16: from her right the face is a smeared edge without readable eye or mouth. No joint fault, ranked above the mother and child",
+    "date": "2026-12-22",
+    "ratios": {
+      "plate": "Guérinet 1900, plate 18, laid flat",
+      "head": [
+        18.5,
+        19.0
+      ],
+      "headWidth": [
+        19.5,
+        19.6
+      ]
+    }
   },
   "petit-tympanum-high": {
     "shape": "10f11ae3bd0b62fe",
@@ -693,5 +798,12 @@
     "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
     "date": "2026-12-22",
     "before": "c8e36f2a7d45e28e"
+  },
+  "hanak": {
+    "shape": "1a5623e43adf6b07",
+    "verdict": "waiting",
+    "bad": 2,
+    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child; proportions not corrected yet, so it rests",
+    "date": "2026-12-23"
   }
 }

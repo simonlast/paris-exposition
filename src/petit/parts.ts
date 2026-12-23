@@ -245,6 +245,8 @@ export const entablature = (): { architrave: Point[]; frieze: Point[]; cornice: 
       [0.92, c - 0.04],
       [0.92, c],
       [0, c + 0.09],
+      // Back under the parapet and the pediments, so nobody flying over looks through.
+      [-0.75, c + 0.091],
     ],
   }
 }

@@ -40,7 +40,7 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        17 | Librairie industrielle et des arts décoratifs | None     | Books it published are in libraries                            | empty         |
 | 18 avenue | A. & P. Dony                                  | None     |                                                                | empty         |
 |  18 river | Henri Miault                                  | None     |                                                                | empty         |
-|        19 | Delza                                         | Photo    | A45530. Mirrored in EALP 0 221. Trimmings remade 22 December   | second round  |
+|        19 | Delza                                         | Photo    | A45530. Mirrored in EALP 0 221. Trimmings remade 23 December   | second round  |
 |        20 | H. Vergne, furs                               | Partly   | L'Illustration: one coat                                       | empty         |
 |        21 | Tétard Frères, silver                         | Photo    | EALP 0 221. Herbst 3. Rebuilt 22 December                      | second round  |
 |        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5. Rebuilt 22 December                          | **done**      |
@@ -49,11 +49,11 @@ Plot 37, the smaller of D.I.M.'s two, also stands empty: the photographs show 39
 |        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December     | **done**      |
 | 25 avenue | Gants Alexandre                               | Photo    | EALP 0 222, Maciet 309-20-39. Herbst 24                        | second round  |
 |  25 river | L. Charrière-Térechtchenko                    | None     |                                                                | empty         |
-| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Second round 22 December                | **done**      |
+| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Third round 23 December                 | **done**      |
 |  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                       | front only    |
 |        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                              | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December            | **done**      |
-|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Second round 22 December                 | **done**      |
+|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Third round 23 December                  | **done**      |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                      | empty         |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December                 | **done**      |
 |  31 river | Mannati                                       | None     | Herbst 10                                                      | empty         |

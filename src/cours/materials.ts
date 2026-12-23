@@ -4,6 +4,7 @@ import { leadedGlass, plateGlass, windowGlass } from './glazing.ts'
 import { fetchPicture, standIn } from '../paintings.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { made } from '../workshop/made.ts'
+import { scanGLSL } from '../renderer/scans.ts'
 
 // Repeating height fields drawn in code. Red is relative albedo, green the
 // height used for shading, blue a slow mark of its own where one is given. Nothing here is traced from a photograph.
@@ -247,6 +248,11 @@ const shared = 'cours'
 // What each finish does to the paint, in the order of its uniform.
 const shades = `
   float bloom=0.,spangle=0.,bed=0.;
+  // Scanned stone under plaster, stone and thrown mortar. tone.y of plain faces
+  // says how much of it they take.
+  float skin=finish==1?tone.y:finish==8?.3:0.;
+  vec3 skinBump=vec3(0.);
+  float skinDull=0.;
   // Brickwork in half bond, drawn from the metres in uv: u along the course and
   // v across it. Joints and bricks fade to their average before they get
   // smaller than a pixel, so that a wall far away stays calm.
@@ -281,7 +287,7 @@ const shades = `
     diffuseColor.rgb*=moulded?1.05-.13*stain:1.1-.26*stain;
     bed=(-.0045*joint+.004*rough.x+.0016*kiln.z)*near;
   }
-  if(finish==1){
+  if(finish==1&&skin==0.){
     float lime=texture2D(map,vMapUv).g-.245;
     float broad=texture2D(map,vMapUv*.171+.37).g-.245;
     float run=texture2D(weather,vec2((vSite.x+vSite.z*1.31)*.9,vSite.y*.055)).r;
@@ -315,6 +321,18 @@ const shades = `
     float blotch=texture2D(weather,vec2(vSite.x+vSite.z*.79,vSite.y*1.1)*.83).r+.6*texture2D(weather,vec2(vSite.z-vSite.x*.71,vSite.y)*2.3).r;
     diffuseColor.rgb*=1.-.34*(damp-.35)-.26*(run-.35)-.3*(blotch-.56);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.7,.61),foot*.8);
+  }
+  if(skin>0.){
+    vec3 out_=normalize(vNormal)*mat3(viewMatrix);
+    float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
+    // Coloured paint covers the grain more than lime wash does.
+    skin*=mix(.35,1.,1.-smoothstep(.35,.7,(hi-lo)/max(hi,.02)));
+    stoneSkin(stoneScans,wear,vSite,out_,vec2(0.),skin,diffuseColor.rgb,skinBump,skinDull);
+    skinDull*=skin;
+    // Edges lose their paint first, and here and there a corner of plaster.
+    float chip,edge=wornEdge(stoneScans,vSite,out_,chip);
+    diffuseColor.rgb*=1.+.08*edge-.38*chip;
+    skinBump+=chip*.5*vec3(0.,-1.,0.);
   }
   // A season of shoes: long marks the way people walk, and dust between them.
   if(finish==7){
@@ -493,6 +511,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     m.customProgramCacheKey = () => shared
     m.onBeforeCompile = (s) => {
       s.uniforms.weather = { value: finishes.smudge }
+      s.uniforms.stoneScans = { value: finishes.facade.stone }
+      s.uniforms.wear = { value: finishes.facade.wear }
       s.uniforms.finish = { value: kinds.indexOf(kind) }
       s.uniforms.repeats = { value: new T.Vector2(...scale) }
       s.uniforms.tone = { value: new T.Vector2(...tone) }
@@ -509,7 +529,9 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
             '#include <begin_vertex>\nvSite=(modelMatrix*vec4(position,1.)).xyz;vUp=abs(normal.y);vTree=grain;',
           )
       s.fragmentShader =
-        'uniform sampler2D weather;uniform int finish;uniform vec2 tone;uniform float relief;varying vec4 vTree;varying vec3 vSite;varying float vUp;\n' +
+        'uniform sampler2D weather;uniform int finish;uniform vec2 tone;uniform float relief;varying vec4 vTree;varying vec3 vSite;varying float vUp;\nuniform sampler2D stoneScans,wear;\n' +
+        scanGLSL +
+        '\n' +
         s.fragmentShader
           .replace(
             'void main() {',
@@ -527,6 +549,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
             '#include <normal_fragment_maps>',
             `#include <normal_fragment_maps>
             if(finish==2||finish==7||finish==8||(finish==1&&relief>0.)) normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd(),faceDirection);
+            if(skin>0.) normal=normalize(normal+mat3(viewMatrix)*skinBump);
             if(finish==9) normal=perturbNormalArb(-vViewPosition,normal,vec2(dFdx(bed),dFdy(bed)),faceDirection);
             if(finish==6){
               // Turn the slope from the board's axes into the view, using how
@@ -542,23 +565,24 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
           .replace(
             '#include <roughnessmap_fragment>',
             `#include <roughnessmap_fragment>
+            if(skin>0.) roughnessFactor=clamp(roughnessFactor+skinDull,.4,1.);
             if(finish==4) roughnessFactor=clamp(roughnessFactor+.4*bloom+.3*spangle,.56,.9);
             if(finish==6) roughnessFactor=timberRough;`,
           )
     }
     return m
   }
-  // Lime finish shared with the street, sampled in metres. The scan averages
-  // .245 in linear light, so subtract it before applying the local paint.
-  const render = (scale: number, mottling: number, strength: number, roughness: number, rough = {}) => {
+  // Lime, cement and stone. `scan` is the share of the scanned stone they show, see
+  // stoneSkin. Mud takes none and has its own ridges, `mottling` deep.
+  const render = (scale: number, mottling: number, scan: number, roughness: number, rough = {}) => {
     const m = finish(
-      { kind: 'lime', scale: [scale, scale], tone: [mottling, 0], ...rough },
-      { normalScale: new T.Vector2(strength, strength), roughness },
+      { kind: 'lime', scale: [scale, scale], tone: [mottling, scan], ...rough },
+      { roughness },
     )
     m.color.setScalar(0.8)
     return m
   }
-  const plaster = render(1.05, 0.62, 0.34, 0.93)
+  const plaster = render(1.05, 0, 0.8, 0.93)
   const roughcast = finish(
     { kind: 'thrown', map: pebbled, scale: [1.11, 1.11], tone: [0.56, 0.92], relief: 1.05 },
     { roughness: 0.95 },
@@ -577,7 +601,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     { kind: 'thrown', map: pebbles(), scale: [1.4, 1.4], tone: [0.82, 0.3], relief: 2.2 },
     { roughness: 0.96 },
   )
-  const stone = render(1.7, 1.15, 0.55, 0.86)
+  const stone = render(1.7, 0, 1, 0.86)
   const wood = finish(
     { kind: 'toned', map: grain(), scale: [0.625, 2.5], tone: [0.32, 1.25], relief: 1.1 },
     { roughness: 0.82 },

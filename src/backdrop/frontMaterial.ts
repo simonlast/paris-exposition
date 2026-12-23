@@ -80,7 +80,9 @@ const colour = `
       tint*=.935+.13*hash2(block+id*31.);
       tint*=mix(vec3(1.),vec3(1.03,1.,.95),hash2(block*1.7+3.));
       float line=train(t/rise,0.,joint/rise,dt/rise), cross_=train(s/length_+shift,0.,joint/length_,ds/length_);
+      // The level channels are cut deep, the upright joints only scored.
       if(channelled) {
+        cross_*=.3;
         tint*=mix(vec3(1.),vec3(.40,.40,.41),max(line,cross_));
         tint*=1.+.22*train(t/rise,-.02/rise+1.,1.,dt/rise);
         skyOpen*=1.-.4*max(line,cross_);

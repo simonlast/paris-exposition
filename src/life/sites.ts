@@ -242,11 +242,13 @@ export const seats: Seat[] = [
 
 // A45691. The café terrace beyond the avenue. The plate shows two files of
 // tables with slatted chairs. Their number is read along the kerb, and the
-// depth of the second file is a guess. They keep clear of the avenue's trees.
-export const tables = Array.from({ length: 10 }, (_, i) => ({
-  x: [130.9, 133.1, 135.4, 137.7, 140][i % 5] + 0.12 * Math.sin(i * 5.1),
-  z: -132.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
-}))
+// depth of the second file is a guess. They stand before the café of Ringuet and keep
+// clear of the avenue's trees.
+export const tables = Array.from({ length: 10 }, (_, i) => {
+  const [x, z] = [[0.9, 3, 5.2, 8.2, 10.5][i % 5] + 0.12 * Math.sin(i * 5.1), [6, 7.9][Math.floor(i / 5)] + 0.1 * Math.sin(i * 3.3)]
+  // Along the south wall of the café, whose frame leans 6.7 degrees.
+  return { x: 123.33 + 0.9932 * x + 0.1167 * z, z: -138.62 - 0.1167 * x + 0.9932 * z }
+})
 // A45504S, by the museum of Süe et Mare.
 tables.push({ x: -16.1, z: 456 }, { x: -17.05, z: 443.2 }, { x: -13.2, z: 444 })
 // Cnum plate II-51. Two files of tables under the balcony of the
@@ -332,8 +334,6 @@ export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 export const kiosks = [
   { x: -33.43, z: -135.95, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
   { x: -44.1, z: -104.8, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
-  // Under the trees left of Belgium (A47136S). Its distance is a guess from its height.
-  { x: 26.4, z: -149.9, facing: 205, w: 3.4, d: 2, h: 3.3, dark: true },
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.

@@ -731,26 +731,26 @@ export function workshop(put: Put, m: Finishes) {
       // The rolled edge catches the sky at grazing angles.
       const rim = lathe(
         [
-          [0, -0.038],
-          [0.693, -0.038],
-          [0.701, -0.036],
-          [0.705, -0.032],
-          [0.705, 0.022],
-          [0.701, 0.027],
-          [0.696, 0.029],
-          [0.696, 0.025],
+          [0, 0.008],
+          [0.69, 0.008],
+          [0.698, 0.01],
+          [0.702, 0.014],
+          [0.702, 0.023],
+          [0.699, 0.027],
+          [0.695, 0.029],
+          [0.695, 0.025],
           [0, 0.025],
         ],
         128,
       )
-      mount(rim, m.gold, 0xbca583, 0, 3.13, 0.17, 1, 1, 1, Math.PI / 2)
+      mount(rim, m.gold, 0xa9a59f, 0, 3.13, 0.17, 1, 1, 1, Math.PI / 2)
       const mark = delzaMark()
       mount(mark.front, m.enamel, 0xc0c3cb, 0, 3.13, 0.205, 1, 1, 1)
       mount(mark.rim, m.gold, metal, 0, 3.13, 0.205, 1, 1, 1)
-      mount(mark.bars, m.inlay, 0x8c8381, 0, 3.13, 0.205, 1, 1, 1)
+      mount(mark.bars, m.inlay, 0x3b3840, 0, 3.13, 0.205, 1, 1, 1)
       for (const curve of mark.wires) mount(curve, m.gold, 0xe8cfaa, 0, 3.13, 0.205, 1, 1, 1)
       for (const [x, y] of mark.ends)
-        mount(ball, m.gold, metal, x, 3.13 + y, 0.2025, 0.014, 0.014, 0.0055)
+        mount(ball, m.gold, metal, x, 3.13 + y, 0.2025, 0.0125, 0.0125, 0.0055)
       delzaWindow(put, m)
     } else {
       linaWindow(put, m, plane)
