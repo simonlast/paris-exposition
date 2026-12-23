@@ -8,8 +8,9 @@ follow six bounces. Sun and sky are the same as in tools/bounce.py.
 """
 import json, multiprocessing as mp, os, sys, time
 import numpy as np
-from embreex import rtcore_scene as rtcs
-from embreex.mesh_construction import TriangleMesh
+
+sys.path.insert(0, 'tools')
+import embreeMesh
 
 opt = dict(a[2:].split('=') for a in sys.argv[1:] if a.startswith('--'))
 views = [a for a in sys.argv[1:] if not a.startswith('--')] or list(json.load(open('tools/light/views.json')))
@@ -20,12 +21,12 @@ grid = json.load(open('src/bounceGrid.json'))
 info = json.load(open('.test/bounce/scene.json'))
 sun_dir = np.array(info['sun'], 'f4')
 SUN, SKY = np.array(grid['sun'], 'f4'), np.array(grid['sky'], 'f4')
-tris = np.fromfile('.test/bounce/positions.bin', 'f4').reshape(-1, 3, 3)
-albedo = np.fromfile('.test/bounce/colours.bin', 'u1').reshape(-1, 3)
-leaf = np.fromfile('.test/bounce/leaves.bin', 'u1') > 0
-PASS = np.array([1.1, 1.3, 0.6], 'f4')
-scene = rtcs.EmbreeScene()
-mesh = TriangleMesh(scene, tris)
+tris = np.memmap('.test/bounce/positions.bin', 'f4', 'r').reshape(-1, 3, 3)
+albedo = np.memmap('.test/bounce/colours.bin', 'u1', 'r').reshape(-1, 3)
+leaf = np.memmap('.test/bounce/leaves.bin', 'u1', 'r')
+# As in tools/bounce.py: leaves, then leaded glass.
+PASS = np.array([[0, 0, 0], [1.1, 1.3, 0.6], [1, 1, 1]], 'f4')
+scene = embreeMesh.open_scene(tris)
 scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'), query='OCCLUDED')
 side = np.cross(sun_dir, [0, 1, 0]).astype('f4')
 side /= np.linalg.norm(side)
@@ -88,10 +89,10 @@ def trace(job):
             who = who[k]
             paint = albedo[prim].astype('f4') / 255
             # Leaves send part of the light on through.
-            green = leaf[prim]
+            green = leaf[prim] > 0
             through = green & (rng.random(len(k)) < 0.5)
             paint = np.where(green[:, None], paint * 2, paint)
-            paint = np.where(through[:, None], paint * PASS, paint)
+            paint = np.where(through[:, None], paint * PASS[leaf[prim]], paint)
             m = np.where(through[:, None], -m, m).astype('f4')
             q = (q + 0.012 * m).astype('f4')
             weight = weight[k] * paint

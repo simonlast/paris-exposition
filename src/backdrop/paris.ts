@@ -5,7 +5,7 @@ import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
 import { FrontPack, raiseFront, type Front, type Turn } from './streetFront.ts'
-import { aside, ordinary, streets } from './streetRow.ts'
+import { aside, changed, ordinary, streets } from './streetRow.ts'
 
 // The surveyed city baked by tools/parisCity.py. Outlines come from IGN's
 // BD TOPO, and the vertical photograph of 24 May 1925 confirms them.
@@ -68,7 +68,13 @@ async function readSurvey() {
 }
 
 export function buildCity(data: ArrayBuffer): Built {
-  const { plots, ground, river, trees } = readCity(data)
+  const { plots: today, ground, river, trees } = readCity(data)
+  // Put back the heights of 1925 where a photograph shows them.
+  const plots = today.flatMap((p) => {
+    const { x, z } = p.rings[0]
+    const other = changed.find(({ at }) => p.detailed && x.some((v, i) => Math.hypot(v - at[0], z[i] - at[1]) < 0.15))
+    return !other ? p : other.eaves ? { ...p, eaves: other.eaves } : []
+  })
   const { of, packs } = faces(plots)
   // Only the fronts along the quays can appear in the river.
   const houses = [...districts(plots, of, (x, z) => Math.abs(z + 0.1 * x) < 260)]
@@ -307,6 +313,34 @@ function faces(plots: Plot[]) {
         const front = known ? aside(known, a, b) : ordinary(a, b, plot.eaves, plot.seed)
         raised.push(front)
         sides[i] = front
+      })
+      // Where a house stands a little forward of the next, its stone turns the corner.
+      side.forEach((kind, i) => {
+        if (sides[i] || kind < 2) return
+        const [a, b] = ends(i)
+        const long = Math.hypot(a[0] - b[0], a[1] - b[1])
+        for (const [front, start] of [
+          [sides[(i + 1) % n], true],
+          [sides[(i + n - 1) % n], false],
+        ] as const) {
+          if (!front) continue
+          const deep = Math.min(1.2, long)
+          const [tx, tz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+          // Just clear of the bare wall behind it.
+          const spot = (u: number) => [a[0] + tx * u - tz * 0.02, a[1] + tz * u + tx * 0.02] as const
+          const { eaves, tone, plaster, rustic } = front
+          raised.push({
+            from: spot(start ? 0 : long - deep),
+            to: spot(start ? deep : long),
+            eaves,
+            tone,
+            plaster,
+            rustic,
+            cornice: { high: 0.02, out: 0.01 },
+            bays: [],
+            rows: [],
+          })
+        }
       })
       // Mouldings run on round every corner where two of these fronts meet.
       sides.forEach((front, i) => {

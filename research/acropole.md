@@ -2,6 +2,8 @@
 
 The [Musée départemental Albert-Kahn plate A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-une-boutique-d-art-moderne/617a7a42cf8b8968b337a6c3) is an Autochrome from 12 October 1925. [Open the full scan](../public/photos/full/A47195.jpg). Pixel positions below refer to its 1520 × 2048 frame. The [shop register and neighboring views](bridge.md) supply context. The back of this case is visible only through reflections.
 
+> 22 December 2026: the goods, the painted lights and the ironwork were rebuilt. See [storefronts](storefronts.md#lacropole) and [the painted lights](acropole-panels.md). The two lights over the doors are clear glass behind iron birds, not paint. The sections below on upper shelves and wirework describe the earlier trials.
+
 ## What the plate resolves
 
 Six painted transom panels sit above a folded window. Two door frames run to the threshold. The narrower centre upright stops on the projecting white case. Three pale plinths have solid top faces following the glass. Only the handle on the left door is clear. Thin lines descend around the sign fascia. The eye on the right is clearest near x1258. The sign reads **L ACROPOLE** with a space and a flat-topped A. No apostrophe can be resolved.

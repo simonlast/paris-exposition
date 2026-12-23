@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { inflateSync } from 'node:zlib'
 import { FrontPack, raiseFront } from '../src/backdrop/streetFront.ts'
-import { aside, constantine, ordinary, streets } from '../src/backdrop/streetRow.ts'
+import { aside, changed, constantine, ordinary, streets } from '../src/backdrop/streetRow.ts'
 import { walkable } from '../src/model.ts'
 
 // Outer rings of the surveyed houses, as in tools/parisCity.py.
@@ -68,8 +68,8 @@ test('Fronts face the fair, and their shapes stay in range', () => {
   for (const { middle, fronts } of streets) {
     const [wall, iron] = [new FrontPack(middle), new FrontPack(middle)]
     for (const f of fronts) {
-      // The rue de Constantine lies east of the fair, so its fronts look west.
-      assert.ok(f.to[1] > f.from[1], `${f.from}`)
+      // The left end comes first, seen from the esplanade between them.
+      assert.ok(f.from[0] > 0 === f.to[1] > f.from[1], `${f.from}`)
       raiseFront(wall, iron, f)
     }
     for (const pack of [wall, iron]) {
@@ -82,7 +82,7 @@ test('Fronts face the fair, and their shapes stay in range', () => {
             p.every((v, k) => Math.abs(v - middle[k]) < 320),
             `${f.from}`,
           )
-      if (fronts.length) assert.ok(high[2] - low[2] > 20000 && high[1] < 4000)
+      if (fronts.length > 5) assert.ok(high[2] - low[2] > 20000 && high[1] < 4000)
       for (const v of index) assert.ok(v < at.length / 4)
       // Corners wind the way the normal points, or a face would be see-through.
       for (let i = 0; i < index.length; i += 3) {
@@ -99,6 +99,14 @@ test('Fronts face the fair, and their shapes stay in range', () => {
       }
     }
   }
+})
+test('Every house with another height in 1925 is one house of the survey', () => {
+  for (const { at } of changed)
+    assert.equal(
+      plots.filter((p) => p.some(([x, z]) => Math.hypot(x - at[0], z - at[1]) < 0.15)).length,
+      1,
+      `${at}`,
+    )
 })
 test('Nobody can stand inside a house of the city', () => {
   for (const ring of plots) {

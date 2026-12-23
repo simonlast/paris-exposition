@@ -1117,6 +1117,16 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/a445dd8f87a33ebee40f83fe528aed45",
   "supports": [
    "pavilion-alpes"
+  ],
+  "files": [
+   "paintings/alpes-beam.webp",
+   "paintings/alpes-head.webp",
+   "sculpture/alpes-roses-normal.webp",
+   "sculpture/alpes-roses-shade.webp",
+   "sculpture/alpes-roses.bin",
+   "sculpture/alpes-vines-normal.webp",
+   "sculpture/alpes-vines-shade.webp",
+   "sculpture/alpes-vines.bin"
   ]
  },
  "A45540S": {
@@ -3921,6 +3931,12 @@
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/2c7bfe21f1b5e57932803dbe7d8e80ef",
   "supports": [
    "pavilion-alpes"
+  ],
+  "files": [
+   "paintings/alpes-niche.webp",
+   "sculpture/alpes-grapes-normal.webp",
+   "sculpture/alpes-grapes-shade.webp",
+   "sculpture/alpes-grapes.bin"
   ]
  },
  "A46200": {
@@ -6851,7 +6867,9 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/89208e328c54a4f106271d5f4f8f19fa",
   "supports": [
-   "37a"
+   "37a",
+   "37b",
+   "garden-sevres"
   ]
  },
  "A47209": {

@@ -422,26 +422,28 @@ function portico(f: Form) {
     }
     f.box(x, 6.5, z, 0.66, 0.1, 0.5, 0.02)
   }
-  // Doorway, its white surround, dark hall and one leaf folded inwards.
+  // Doorway in its white surround with both leaves shut, three panes to a leaf
+  // (A45526). A45691 has it open on a dark hall that no photograph shows.
   f.use('plaster', white)
   for (const s of [-1, 1]) f.box(s * (door + 0.1), 0, back + 0.02, 0.2, high + 0.2, 0.1, 0.01)
   f.box(0, high, back + 0.02, 2 * door, 0.2, 0.1, 0.01)
-  f.use('plaster', 0x3f3c38)
-  const far = back - 3.9
-  f.quad([-1.29, 0, far], [1.29, 0, far], [1.29, high, far], [-1.29, high, far])
-  f.quad([-door, 0, back], [-1.29, 0, far], [-1.29, high, far], [-door, high, back])
-  f.quad([1.29, 0, far], [door, 0, back], [door, high, back], [1.29, high, far])
-  f.use('stone', 0x6d6963)
-  f.quad([-door, 0.012, back + 0.1], [door, 0.012, back + 0.1], [1.29, 0.012, far], [-1.29, 0.012, far])
-  f.at(door, 0, back - 0.05, 98, () =>
-    f.at(0, 0, 0, 0, () => {
-      f.use('metal', 0x5b554b)
-      for (const x of [-0.6, -0.03]) f.box(x, 0.02, 0, 0.06, high - 0.06, 0.05)
-      for (let i = 0; i < 4; i++) f.box(-0.315, 0.02 + (i * (high - 0.12)) / 3, 0, 0.6, 0.06, 0.05)
-      f.use('glass', 0x23282a)
-      f.box(-0.315, 0.05, 0, 0.55, high - 0.1, 0.012)
-    }),
-  )
+  const leaf = back - 0.13
+  f.use('stone', band)
+  f.box(0, 0, back - 0.08, 2 * door, 0.05, 0.3)
+  f.use('wood', 0x8d857a)
+  for (const s of [-1, 1]) {
+    f.box(s * (door - 0.035), 0.05, leaf, 0.07, high - 0.05, 0.07, 0.006)
+    f.box(s * 0.038, 0.05, leaf, 0.07, high - 0.05, 0.06, 0.006)
+    for (const [y, h] of [
+      [0.05, 0.16],
+      [1.31, 0.07],
+      [2.57, 0.07],
+      [high - 0.07, 0.07],
+    ])
+      f.box((s * door) / 2, y, leaf, door - 0.1, h, 0.055, 0.005)
+  }
+  f.use('glass', 0x171a1b)
+  f.box(0, 0.06, leaf - 0.01, 2 * door - 0.06, high - 0.08, 0.012)
 }
 
 const bronze = 0x9a8573

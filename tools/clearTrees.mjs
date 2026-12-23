@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import * as T from 'three'
 import { createServer } from 'vite'
-import { allowed, pressed, treeCheck } from '../tests/treesClear.mjs'
+import { allowed, keepsTree, pressed, treeCheck } from '../tests/treesClear.mjs'
 import { assemble } from './assemble.mjs'
 
 const file = new URL('../src/treeTrim.json', import.meta.url)
@@ -32,6 +32,7 @@ try {
   cuts.sort((a, b) => loss(a) - loss(b))
   const trims = []
   for (const s of standing) {
+    if (s.tree.seen || keepsTree(s.tree)) continue
     const whole = check(s)
     if (!whole.pierced && whole.share <= allowed) continue
     let best = [1, 0, 0]

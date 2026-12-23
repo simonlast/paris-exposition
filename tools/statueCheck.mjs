@@ -13,7 +13,7 @@ export const record = new URL('../critique/statues/rounds.json', import.meta.url
 // Repeated ornament with no figure in it, and plain masses for pieces that no plate shows
 // clearly. A figure never goes here.
 const ornament =
-  /^(arcade-fruit|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass))/
+  /^(arcade-fruit|petit-(fruit|band|arch|horn|crest)|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass))/
 // Carving that a wall closes off behind. Seen from the front half only.
 const walls = /^(honour-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|petit-|belgian-(craftsman|hooded|seated)$)/
 export const wall = (cast) => walls.test(cast)
@@ -45,6 +45,15 @@ export function offRatios(ratios) {
   return off
 }
 
+// A carving that was already there and failing may give way to one that still fails, when a
+// critic who doesn't know which is which finds the new one less bad (Simon, 22 December 2026:
+// "feel free to ship anything that's a step up"). A human figure must also have the plate's proportions.
+export const gains = (row) =>
+  !!row.instead?.shape &&
+  (!row.human || !offRatios(row.ratios).length) &&
+  row.instead.shape !== row.shape &&
+  row.bad < row.instead.bad
+
 // Each fault is one line that says what to do about it.
 export function faults(casts, all, shapeOf, hasSheet) {
   const found = []
@@ -58,7 +67,7 @@ export function faults(casts, all, shapeOf, hasSheet) {
       found.push(
         `${cast}: no verdict yet, show its sheet to a fresh critic as critique/statues/README.md says`,
       )
-    else if (row.verdict === 'fail' && row.before !== row.shape)
+    else if (row.verdict === 'fail' && row.before !== row.shape && !gains(row))
       found.push(`${cast}: fails from some side (${row.worst}), rebuild it or leave its place empty`)
     else if (
       row.verdict === 'pass' &&
