@@ -4,6 +4,10 @@ import { places, type Place } from './model'
 import { credit, sources, type Source } from './sources'
 
 const batch = 40
+const pictures = (all: Source[]) =>
+  all
+    .filter((s) => s.thumb && s.type !== 'material')
+    .sort((a, b) => Number(!!findMatch(b.id)) - Number(!!findMatch(a.id)))
 // One continuous wall of photographs. Those with a camera in the scene come
 // first and open straight into the comparison. The rest open large.
 export function archive(compare: (m: Match) => void, visit: (p: Place) => void) {
@@ -101,14 +105,19 @@ export function archive(compare: (m: Match) => void, visit: (p: Place) => void) 
       opened = true
       sources()
         .then((all) => {
-          photos = all.filter((s) => s.thumb && s.type !== 'material')
-          photos.sort((a, b) => Number(!!findMatch(b.id)) - Number(!!findMatch(a.id)))
+          photos = pictures(all)
           observer.observe(end)
         })
         .catch(() => {
           opened = false
           wall.textContent = 'The photographs could not load. Reload the page to try again.'
         })
+    },
+    // One photograph without a comparison, over whatever is open.
+    async view(id: string) {
+      const all = photos.length ? photos : (photos = pictures(await sources()))
+      const i = all.findIndex((s) => s.id === id)
+      if (i >= 0) show(i)
     },
     close: () => dialog.close(),
   }

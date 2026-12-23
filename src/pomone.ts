@@ -2271,7 +2271,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   for (const s of both) {
     box(s * 6.55, 0, 8.7, 1.88, 0.34, 4.95, bedStone)
     group(s * 6.55, 0, 0, 0, () => {
-      for (let j = 0; j < 4; j++) hedge(0.34, 9 + j * 0.59, 1.6)
+      // Low before the taller row along the wall. A47152S.
+      for (let j = 0; j < 6; j++) planted(() => terraceRow(0, 0.34, 8.95 + j * 0.4, 1.7, { depth: 0.34, rise: 0.66 }))
     })
   }
   group(7.48, 0, -7.48, -135, () => {

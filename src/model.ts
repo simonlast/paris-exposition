@@ -29,11 +29,15 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
+import { bourgeoisLevel } from './albert/bourgeoisPlan.ts'
 import { pharmacieLevel } from './albert/pharmaciePlan.ts'
 import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
 import { sabotierLevel } from './albert/sabotierPlan.ts'
 import { tousLevel } from './albert/tousPlan.ts'
 import { egliseLevel } from './albert/eglisePlan.ts'
+import { commissariatLevel } from './outer/commissariatPlan.ts'
+import { postesLevel } from './outer/postesPlan.ts'
+import { centralLevel } from './outer/centralPlan.ts'
 import { restaurantHit } from './albert/restaurantPlan.ts'
 import { espagneLevel } from './outer/espagnePlan.ts'
 import { level as clubLevel } from './outer/clubPlan.ts'
@@ -52,7 +56,6 @@ import { bankHeight, bankHit, reach } from './albert/quayPlan.ts'
 import { hall } from './albert/hallPlan.ts'
 import { boatHeight } from './boats/decks.ts'
 import { gatesHit } from './gates/plan.ts'
-import { besideVictor } from './gates/victorPlan.ts'
 import { cafeHit, jouetHit } from './jouet/plan.ts'
 import { hitsLife } from './life/sites.ts'
 import { hitsPrimavera, stair } from './primaveraSites.ts'
@@ -67,7 +70,7 @@ import { terraceFloor } from './south/mulhouseSites.ts'
 import { deckHeight } from './south/ironGateSites.ts'
 import { inVitrail } from './vitrail/plan.ts'
 import { courtHeight } from './south/courtSites.ts'
-import { terraceHeight } from './south/sevresSites.ts'
+import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
@@ -242,7 +245,7 @@ export const places = plan.map((p) => {
   if (p.ref === '127') return { ...p, ...colonial.box, w: 27.3, d: 21.5, h: 12.3, rot: colonial.bearing }
   if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
   if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
-  if (p.kind !== 'shops') return besideVictor(relocate(p))
+  if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
   return { ...p, z: (Math.sign(p.z) * (edges[i] + edges[i + 1])) / 2, d: edges[i + 1] - edges[i] }
@@ -284,7 +287,10 @@ export const underTerraces = { start: 51.5, end: 108.3, back: 13.2 }
 // Plan VI draws the edge of the tram's ledge 12 to 13 m behind the edge of the
 // platform, the rails at 14 to 18 m, a row of trees at 20.5 m and the parapet of
 // the street at 22.5 m. Rol 100133 shows the same order, see river/tramway.ts.
-export const farBank = { start: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
+// The low platform itself goes on beside the ledge as far as `quay`, a step
+// lower: A-145_0002 shows both from the end of the Austrian terrace, with the
+// two tracks, their trees and the shade of the step.
+export const farBank = { start: 108.3, quay: 144.5, back: 13.2, street: 22.3, end: 406, ledge: -5.7 }
 // West of the bridge the low platform ran on in one line as far as the Pont
 // des Invalides, with the street wall behind it. A45418 and the photograph
 // from the air of 24 May 1925. The wall is set to meet the head of the stairs.
@@ -469,6 +475,7 @@ export function groundHeight(x: number, z: number) {
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
   if (z > 250 && z < 280) return terraceHeight(x, z)
+  if (z > 286 && z < 302 && x > -9 && x < 7.4) return liliesHeight(x, z)
   if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -60.5 && x < -23.5 && z > -98.9 && z < -75.9) {
     const c = Math.cos(british.rot * rad),
@@ -484,6 +491,27 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = ussrLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -179 && x < -163 && z > -166 && z < -147) {
+    const { x: X, z: Z, bearing } = outer.Commissariat
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = commissariatLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -232 && x < -203 && z > -119 && z < -86) {
+    const { x: X, z: Z, bearing } = outer.Postes
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = postesLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -189 && x < -185 && z > -75 && z < -69) {
+    const { x: X, z: Z, bearing } = outer['Central téléphonique']
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = centralLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -188 && x < -164 && z > -122 && z < -94) {
@@ -561,6 +589,13 @@ export function groundHeight(x: number, z: number) {
     const c = Math.cos(bearing * rad),
       s = Math.sin(bearing * rad)
     const level = sabotierLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -412 && x < -400 && z > -57 && z < -43) {
+    const { x: X, z: Z, bearing } = outer.Bourgeois
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = bourgeoisLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
   if (x > -384 && x < -365 && z > -63 && z < -45) {
@@ -658,6 +693,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad
   if (!('kind' in p)) return inBounds
+  // The French village as a whole. Its houses have plots of their own.
+  if (p.ref === '120') return false
   if (fittedCours(p)) return coursHit(p, x, z, pad)
   const hit = southHit(p, x, z, pad)
   if (hit !== undefined) return hit

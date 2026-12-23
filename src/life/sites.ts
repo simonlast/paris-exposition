@@ -245,11 +245,13 @@ export const seats: Seat[] = [
 
 // A45691. The café terrace beyond the avenue. The plate shows two files of
 // tables with slatted chairs. Their number is read along the kerb, and the
-// depth of the second file is a guess. They keep clear of the avenue's trees.
-export const tables = Array.from({ length: 10 }, (_, i) => ({
-  x: [130.9, 133.1, 135.4, 137.7, 140][i % 5] + 0.12 * Math.sin(i * 5.1),
-  z: -132.3 - Math.floor(i / 5) * 1.95 - (i % 5) * 0.12 + 0.2 * Math.sin(i * 3.3),
-}))
+// depth of the second file is a guess. They stand before the café of Ringuet and keep
+// clear of the avenue's trees.
+export const tables = Array.from({ length: 10 }, (_, i) => {
+  const [x, z] = [[0.9, 3, 5.2, 8.2, 10.5][i % 5] + 0.12 * Math.sin(i * 5.1), [6, 7.9][Math.floor(i / 5)] + 0.1 * Math.sin(i * 3.3)]
+  // Along the south wall of the café, whose frame leans 6.7 degrees.
+  return { x: 123.33 + 0.9932 * x + 0.1167 * z, z: -138.62 - 0.1167 * x + 0.9932 * z }
+})
 // A45504S, by the museum of Süe et Mare.
 tables.push({ x: -16.1, z: 456 }, { x: -17.05, z: 443.2 }, { x: -13.2, z: 444 })
 // Cnum plate II-51. Two files of tables under the balcony of the

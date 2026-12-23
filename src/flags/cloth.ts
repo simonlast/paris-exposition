@@ -1,74 +1,87 @@
 import * as T from 'three'
+import { unsqueeze } from './squeeze.ts'
 
-// How each kind of flag moves, as worked out by tools/flags/bake.mjs: the mean
-// shape, a few shapes to add to it, and how much of each at every moment.
-type List = { at: number; length: number; scale: number; bytes: number }
-type Entry = { nx: number; ny: number; fps: number; count: number; low: number[]; high: number[] } & Record<
-  'mean' | 'lean' | 'moves' | 'turns' | 'open' | 'shades' | 'weights',
-  List
->
+// How each kind of flag moves, as recorded by tools/flags/bake.mjs: where every
+// point is, ten times a second, for half a minute that runs on into itself.
+type Entry = Pick<Kind, 'nx' | 'ny' | 'fps' | 'count'> & {
+  low: number[]
+  high: number[]
+  mean: number[]
+  places: { at: number; sizes: number[] }[]
+  light: { at: number; sizes: number[] }[]
+}
 export type Kind = {
   nx: number
   ny: number
   fps: number
   count: number
-  box: T.Box3
+  low: number[]
+  high: number[]
+  // The mean place of every point, in metres.
   mean: Float32Array
-  lean: Float32Array
-  moves: Float32Array
-  turns: Float32Array
-  // What the other folds leave open to a point: which way, and how much.
-  open: Float32Array
-  shades: Float32Array
-  weights: Float32Array
+  // How far it is from there at each moment, as half floats, four to a point.
+  places: Uint16Array<ArrayBuffer>
+  // What the other folds leave open to a coarser net of points: which way, and
+  // how much, in bytes.
+  light: Uint8Array<ArrayBuffer>
+  lightSize: number[]
 }
-// Four numbers to a vertex attribute, so sixteen at most.
-export const shapes = 14
 const known = new Map<string, Kind>()
 export const clothKind = (name: string) => known.get(name)
 
-export function decodeCloth(bytes: ArrayBuffer) {
+const half = T.DataUtils.toHalfFloat
+// Unzipped bytes in, kinds out. Takes about a second, so the page does it aside.
+export function unpackCloth(bytes: ArrayBuffer) {
   const [size] = new Uint32Array(bytes, 0, 1)
-  const header = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, size))) as {
+  const { step, shadeStep, kinds } = JSON.parse(
+    new TextDecoder().decode(new Uint8Array(bytes, 4, size)),
+  ) as {
+    step: number
+    shadeStep: number
     kinds: Record<string, Entry>
   }
-  // A plain loop: Float32Array.from with a function takes ten times as long.
-  const read = ({ at, length, scale, bytes: b }: List) => {
-    const packed = new (b === 1 ? Int8Array : Int16Array)(bytes, 4 + size + at, length)
-    const out = new Float32Array(length)
-    for (let i = 0; i < length; i++) out[i] = packed[i] * scale
-    return out
+  const read = ({ at, sizes }: Entry['places'][0], by: number) => {
+    const n = sizes.reduce((a, b) => a * b)
+    const kept = new Uint8Array(bytes, 4 + size + at, 2 * n)
+    const whole = new Int16Array(n)
+    for (let i = 0; i < n; i++) {
+      const z = kept[i] | (kept[n + i] << 8)
+      whole[i] = z & 1 ? -(z + 1) >> 1 : z >> 1
+    }
+    return unsqueeze(whole, sizes, by)
   }
-  for (const [name, e] of Object.entries(header.kinds))
-    known.set(name, {
-      ...e,
-      box: new T.Box3(new T.Vector3(...e.low), new T.Vector3(...e.high)),
-      mean: read(e.mean),
-      lean: read(e.lean),
-      moves: read(e.moves),
-      turns: read(e.turns),
-      open: read(e.open),
-      shades: read(e.shades),
-      weights: read(e.weights),
-    })
+  return Object.entries(kinds).map(([name, { mean, places, light, ...rest }]) => {
+    const moved = new Uint16Array(places[0].sizes[0] * places[0].sizes[1] * places[0].sizes[2] * 4)
+    places.forEach((list, e) => read(list, step).forEach((v, i) => (moved[4 * i + e] = half(v))))
+    const lightSize = light[0].sizes
+    const seen = new Uint8Array(lightSize[0] * lightSize[1] * lightSize[2] * 4)
+    light.forEach((list, e) =>
+      read(list, shadeStep).forEach(
+        (v, i) => (seen[4 * i + e] = T.MathUtils.clamp(e < 3 ? (v / 3 + 0.5) * 255 : v * 255, 0, 255)),
+      ),
+    )
+    return [
+      name,
+      { ...rest, mean: Float32Array.from(mean, (v) => v / 2000), places: moved, light: seen, lightSize },
+    ] as const
+  })
 }
+export const keepCloth = (kinds: ReturnType<typeof unpackCloth>) =>
+  kinds.forEach(([name, kind]) => known.set(name, kind))
+
 export async function loadCloth() {
   if (known.size) return
-  const response = await fetch(new URL('./cloth.bin', import.meta.url))
-  if (!response.ok) throw Error('Cannot load the flags')
-  decodeCloth(await response.arrayBuffer())
-}
-
-// The numbers of one moment, on a smooth curve through the kept ones.
-export function pose(kind: Kind, seconds: number, out: Float32Array, at: number) {
-  const { count, weights: w } = kind
-  const t = T.MathUtils.euclideanModulo(seconds * kind.fps, count)
-  const i = Math.floor(t),
-    f = t - i
-  const [a, b, c, d] = [-1, 0, 1, 2].map((k) => ((i + k + count) % count) * shapes)
-  for (let k = 0; k < shapes; k++) {
-    const [p, q, r, s] = [w[a + k], w[b + k], w[c + k], w[d + k]]
-    out[at + k] = q + 0.5 * f * (r - p + f * (2 * p - 5 * q + 4 * r - s + f * (3 * (q - r) + s - p)))
+  const worker = new Worker(new URL('./cloth.worker.ts', import.meta.url), { type: 'module' })
+  try {
+    keepCloth(
+      await new Promise<ReturnType<typeof unpackCloth>>((done, fail) => {
+        worker.onmessage = ({ data }) => (data ? done(data) : fail(Error('Cannot load the flags')))
+        worker.onerror = () => fail(Error('Cannot load the flags'))
+        worker.postMessage(new URL('./cloth.bin', import.meta.url).href)
+      }),
+    )
+  } finally {
+    worker.terminate()
   }
 }
 
@@ -77,9 +90,6 @@ export function net(kind: Kind) {
   const { nx, ny } = kind
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.BufferAttribute(kind.mean, 3))
-  // Mean of the turning faces, so shorter than 1 where they turn a lot.
-  g.setAttribute('normal', new T.BufferAttribute(kind.lean, 3))
-  g.setAttribute('open', new T.BufferAttribute(kind.open, 4))
   const uv = new Float32Array(2 * (nx + 1) * (ny + 1))
   const faces: number[] = [],
     ranges: [number, number][] = []
@@ -106,36 +116,21 @@ export function net(kind: Kind) {
     ranges.push([from, faces.length - from])
   }
   g.setIndex(faces)
+  g.computeVertexNormals()
   return { geometry: g, ranges }
 }
 
-// The added shapes of every kind, in one picture: for each point and shape,
-// where the point goes, how its face turns, and what opens to it. Says where each kind begins.
-export function movement(kinds: Kind[]) {
-  const width = 1024
-  const starts: number[] = []
-  let texels = 0
-  for (const { nx, ny } of kinds) {
-    starts.push(texels)
-    texels += (nx + 1) * (ny + 1) * shapes * 3
-  }
-  const height = Math.max(1, Math.ceil(texels / width))
-  const data = new Uint16Array(width * height * 4)
-  const half = T.DataUtils.toHalfFloat
-  kinds.forEach((kind, n) => {
-    const points = (kind.nx + 1) * (kind.ny + 1)
-    for (let p = 0; p < points; p++)
-      for (let k = 0; k < shapes; k++) {
-        const from = 3 * (k * points + p),
-          to = 4 * starts[n] + 12 * (p * shapes + k)
-        for (let e = 0; e < 3; e++) {
-          data[to + e] = half(kind.moves[from + e])
-          data[to + 4 + e] = half(kind.turns[from + e])
-        }
-        for (let e = 0; e < 4; e++) data[to + 8 + e] = half(kind.shades[4 * (k * points + p) + e])
-      }
-  })
-  const texture = new T.DataTexture(data, width, height, T.RGBAFormat, T.HalfFloatType)
-  texture.needsUpdate = true
-  return { texture, starts }
+// The recording as pictures for the graphics card: across the net, up the net,
+// and one layer for each moment.
+export function recording({ nx, ny, count, mean, places, light, lightSize }: Kind) {
+  const moves = new T.Data3DTexture(places, nx + 1, ny + 1, count)
+  moves.type = T.HalfFloatType
+  const seen = new T.Data3DTexture(light, lightSize[0], lightSize[1], lightSize[2])
+  seen.minFilter = seen.magFilter = T.LinearFilter
+  seen.wrapR = T.RepeatWrapping
+  const four = new Float32Array((mean.length / 3) * 4)
+  for (let i = 0; i < mean.length; i++) four[((i / 3) | 0) * 4 + (i % 3)] = mean[i]
+  const rest = new T.DataTexture(four, nx + 1, ny + 1, T.RGBAFormat, T.FloatType)
+  for (const t of [moves, seen, rest]) t.needsUpdate = true
+  return { moves, seen, rest }
 }

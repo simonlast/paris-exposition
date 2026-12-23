@@ -27,6 +27,8 @@ The fair was a closed ring with gates in it. One file holds the ring, `src/fair.
 
 The two streets outside the fence, rue de Constantine and rue Fabert, are built as far as the house fronts: kerbs traced from the photograph from the air (`FLANKS` in `tools/parisCity.py`), a smooth dark road and slab footways after A47114 and A48046S. Gas lamps go on at the 27 m of A48046S. Those rows are inferred, and so are all lamps on the house side (`src/gates/streetLamps.ts`).
 
+The place at the Pont des Invalides, outside the fence, follows the slanted air photograph A-144_0024, laid flat with the camera that `tools/placeCamera.py` solves on the fins of the gate. The south kerb comes from plan IX. Its kerbs and islands are in `src/ground/layout.ts`, its tram tracks too, its lamps in `src/gates/streetLamps.ts` and its trees in `src/gates/albertTrees.ts`. The lamp patterns are inferred, and nothing that the photograph does not show was added.
+
 The Porte d'Honneur and the Porte d'Orsay belong to [Italy and the outer pavilions](italy-and-outer.md), the enclosure of the toy village to [its own page](toy-village.md), and the Porte de la Concorde to the [Cours-la-Reine](cours-la-reine.md).
 
 ## Settled

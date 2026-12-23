@@ -93,7 +93,7 @@ export function pondWater() {
          }
          // The four floats just beside.
          for(int k=0;k<4;k++){
-           float t=pondBox(o,d,vec3(k<2?1.07:-1.07,.07,k==0||k==2?1.07:-1.07),vec3(.09,.1,.09));
+           float t=pondBox(o,d,vec3(k<2?1.07:-1.07,${f(0.04 + basin.floor)},k==0||k==2?1.07:-1.07),vec3(.09,.1,.09));
            if(t<near){near=t;way=vec3(0.);tone=vec3(.07,.068,.064);}
          }
          // The low wall, and rose bushes with light between them.
@@ -107,7 +107,7 @@ export function pondWater() {
            else{
              float clump=abs(fract(turn/11.6+.5)-.5)*2.;
              vec2 leaf=vec2(turn+400.,p.y*10.);
-             float ragged=1.02-.55*clump*clump+.5*(pondNoise(leaf*vec2(.8,.6))-.5)+.25*(pondNoise(leaf*2.1)-.5);
+             float ragged=${f(0.99 + basin.floor)}-.55*clump*clump+.5*(pondNoise(leaf*vec2(.8,.6))-.5)+.25*(pondNoise(leaf*2.1)-.5);
              if(off>16.&&p.y<ragged) veil=smoothstep(0.,.22,ragged-p.y)*smoothstep(.18,.5,pondNoise(leaf*1.3)*.6+pondNoise(leaf*3.1)*.4+.1);
            }
          }
@@ -162,23 +162,23 @@ export function pondWater() {
              // The octagonal basin: its own low wall, the pylon with its gilt figures, the
              // hedge, then the walls under the canopy with their murals and pillars.
              vec3 o=pondAt-vec3(${f(metiers.x)},0.,${f(metiers.z)});
-             if(max(abs(o.x),abs(o.z))<${yd(2.9)}){
+             if(max(abs(o.x),abs(o.z))<${yd(2.9 * yard.pool)}){
                float t=1e5;
                for(int k=0;k<8;k++){
                  vec2 n=vec2(cos(float(k)*.785398),sin(float(k)*.785398));
-                 float c=dot(ray.xz,n); if(c>0.) t=min(t,(${yd(2.735)}-dot(o.xz,n))/c);
+                 float c=dot(ray.xz,n); if(c>0.) t=min(t,(${yd(2.735 * yard.pool)}-dot(o.xz,n))/c);
                }
-               if(o.y+t*ray.y<${yd(0.19)}){near=t;tone=vec3(.2,.2,.18);}
+               if(o.y+t*ray.y<${yd(yard.ground - 0.09)}){near=t;tone=vec3(.2,.2,.18);}
              }
-             float t=min(pondBox(o,ray,vec3(0.,${yd(0.52)},0.),vec3(${yd(0.45)},${yd(0.52)},${yd(0.45)})),pondBox(o,ray,vec3(0.,${yd(1.96)},0.),vec3(${yd(0.36)},${yd(0.94)},${yd(0.36)})));
+             float t=min(pondBox(o,ray,vec3(0.,${yd(0.32)},0.),vec3(${yd(0.47)},${yd(0.53)},${yd(0.47)})),pondBox(o,ray,vec3(0.,${yd(1.8)},0.),vec3(${yd(0.36)},${yd(0.95)},${yd(0.36)})));
              if(t<near){
                near=t; vec3 p=o+t*ray; float across=min(abs(p.x),abs(p.z));
-               tone=across<${yd(0.22)}&&p.y>${yd(1.18)}&&p.y<${yd(2.68)}?vec3(.34,.25,.09)*(.6+.8*pondNoise(vec2(across*14.,p.y*7.))):vec3(.33,.315,.275);
+               tone=across<${yd(0.22)}&&p.y>${yd(0.98)}&&p.y<${yd(2.54)}?vec3(.34,.25,.09)*(.6+.8*pondNoise(vec2(across*14.,p.y*7.))):vec3(.33,.315,.275);
              }
              vec2 far=1./abs(ray.xz),off=sign(ray.xz)*o.xz;
              vec2 e=(${yd(yard.hedge)}-off)*far; t=min(e.x,e.y);
              vec3 p=o+t*ray; float along=e.x<e.y?p.z:p.x;
-             if(t>0.&&t<near&&abs(along)>${yd(yard.gate)}&&p.y<${yd(1.12)}+.05*sin(along*9.)+.03*sin(along*31.)){near=t;tone=vec3(.05,.068,.034)*(.6+.9*pondNoise(vec2(along,p.y)*16.));}
+             if(t>0.&&t<near&&abs(along)>${yd(yard.gate)}&&p.y<${yd(1.02)}+.05*sin(along*9.)+.03*sin(along*31.)){near=t;tone=vec3(.05,.068,.034)*(.6+.9*pondNoise(vec2(along,p.y)*16.));}
              if(near>9e4){
                e=(${yd(yard.half - yard.canopy)}-off)*far; t=min(e.x,e.y); p=o+t*ray;
                if(p.y<${yd(7.4)}){

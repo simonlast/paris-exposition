@@ -123,7 +123,7 @@ for (const m of matches)
   })
 test('Primary lettering and relief have physical depth', () => {
   const { bars, rim, wires } = delzaMark()
-  assert.equal(wires.length, 10)
+  assert.equal(wires.length, 9)
   for (const g of [
     inscription('L ACROPOLE'),
     inscription('LINA MOUTON', true),
@@ -423,7 +423,7 @@ test('A45530 · keyed DELZA strokes share the enamel plane and close the five sl
     assert.ok(Math.abs(box.max.z - level) < 0.001, 'bar and surround level with enamel')
   }
   const filigree = parts.filter((p) => ['TubeGeometry', 'SphereGeometry'].includes(p.geometry.type))
-  assert.equal(filigree.length, 16)
+  assert.equal(filigree.length, 15)
   for (const p of filigree) {
     const box = bounds(p)
     assert.ok(

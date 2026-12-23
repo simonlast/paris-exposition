@@ -70,7 +70,10 @@ export function stillWater(
       #include <colorspace_fragment>
     }`,
   })
-  const water = new T.Mesh(surface(width, depth, step).rotateX(-Math.PI / 2), material)
+  const water = new T.Mesh<T.BufferGeometry, T.ShaderMaterial>(
+    surface(width, depth, step).rotateX(-Math.PI / 2),
+    material,
+  )
   water.name = 'Still water'
   const mirror = new T.PerspectiveCamera()
   let ready = false,
