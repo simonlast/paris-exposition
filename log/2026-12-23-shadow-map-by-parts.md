@@ -10,3 +10,9 @@
 ## Beds were gone from the air
 
 From high up, things smaller than a few dots are left out (`aerialDetail` in [detail.ts](../src/renderer/detail.ts)). Shapes of many triangles counted as smaller still, up to a hundred times, as they are dear. The comment there says that planting stays, but the finish of the beds had lost the name by which it was known. The old renderer has an extra, simple bed for the air that was large enough to stay. The new one has none, as its plants get simpler by themselves, so all flowers, ferns and climbers were gone from the map. Beds have their name again, and the number of triangles counts no more where shapes are drawn in pieces. The shadows of beds went at 120 to 180 m for the same old reason, and stay now. `tests/bedsInPieces.test.mjs` looks from 2 to 700 m.
+
+## A place on the card was looked for in every row
+
+The room itself is made as large at once as the shapes may need. It used to double while somebody walked, and the last time copied 512 MB.
+
+Each new piece went through all 16,384 rows of the store to find the one with the least room to spare. While walking that took more than a millisecond a frame on the mini, and longer when much came at once. Rows are now kept by the room they have ([room.ts](../src/marquetry/room.ts)): 200,000 pieces in a full store take 0.6 s instead of 21.9 s here, and fill it as well (98.1 % and 98.5 %). While something is far too rough, a frame may spend 4 ms on putting shapes in place and no longer 8.
