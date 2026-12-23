@@ -409,13 +409,13 @@ function redCarpet([u0, v0]: Point, [u1, v1]: Point) {
       const u = u0 + ((j + 0.5 * (i % 2) + 0.3 * Math.sin(k * 1.7)) / nu) * (u1 - u0),
         v = v0 + ((i + 0.3 * Math.cos(k * 2.3)) / nv) * (v1 - v0)
       const out = [j ? 0 : -0.7, i ? (i === nv ? 0.7 : 0) : -0.7]
-      const size = 1 + 0.16 * Math.sin(k * 4.7)
+      const size = 1 + 0.24 * Math.sin(k * 4.7)
       plants.push({
         x: u,
         y: turf(u, v) - 0.03,
         z: v,
         size,
-        height: 0.66 + 0.07 * Math.sin(u * 3 + v * 1.3) + 0.08 * Math.sin(k * 2.9),
+        height: 0.7 + 0.09 * Math.sin(u * 3 + v * 1.3) + 0.16 * Math.sin(k * 2.9),
         turn: k * 2.4,
         tilt: new T.Vector3(out[0] + 0.15 * Math.sin(k), 1, out[1] + 0.15 * Math.cos(k * 1.3)).normalize(),
       })

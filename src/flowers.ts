@@ -83,10 +83,10 @@ export function pelargonium(
       const out = bearing(b, 0.35 + 0.75 * t + w.jit(0.35)).normalize()
       const at = p.clone().addScaledVector(out, reach)
       // Pale broad leaves lie nearly level, each on its own stalk.
-      const drape = pale ? 0.6 : 1
+      const drape = pale ? 0.4 : 1
       const outward = bearing(b, 0).multiplyScalar(drape * (0.35 + 0.35 * age))
-      outward.x += drape * 1.6 * at.x + w.jit(0.42)
-      outward.z += drape * 1.6 * at.z + w.jit(0.42)
+      outward.x += drape * 1.6 * at.x + w.jit(pale ? 0.3 : 0.42)
+      outward.z += drape * 1.6 * at.z + w.jit(pale ? 0.3 : 0.42)
       const face = outward.setY(1).normalize()
       const open = (at.y - 0.05) / (0.9 * height) + 0.42 * Math.hypot(at.x, at.z)
       const access = pale ? 0.05 + 0.95 * smooth(1.25 * open - 0.34 + w.jit(0.3)) : 0.14 + 0.86 * smooth(open)
@@ -137,15 +137,16 @@ function zonal(w: Weave, at: V, ahead: V, face: V, size: number, c: Rgb, access:
     rim: w.fine ? 42 : 22,
     form: (a, t) => {
       const back = Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI)))
-      const notch = 0.72 * Math.exp(-((back / 0.24) ** 2))
-      const lobe = kind === Kind.palmate ? 0.06 * Math.cos(7 * a) + 0.042 * Math.cos(21 * a) : 0.05 * Math.cos(7 * a) + 0.028 * Math.cos(21 * a)
+      // The two sides of a pale leaf meet behind its stalk, so that it looks round.
+      const notch = (kind === Kind.palmate ? 0.34 : 0.72) * Math.exp(-((back / 0.24) ** 2))
+      const lobe = kind === Kind.palmate ? 0.035 * Math.cos(7 * a) + 0.045 * Math.cos(21 * a) : 0.05 * Math.cos(7 * a) + 0.028 * Math.cos(21 * a)
       const reach = t * (1 + 0.05 * Math.sin(2 * a + p[0]) + t * t * lobe) * (1 - notch)
       const pleat = 0.045 * t * (1 - Math.abs(Math.cos(3.5 * a)) * 1.6)
       return [reach, cup * t * t + pleat + t * t * (0.1 * Math.sin(3 * a + p[1]) + 0.07 * Math.sin(5 * a + p[2]))]
     },
     tint: (a, t) => {
       // Pale kinds have only a breath of the dark zone, and a bright rim.
-      const zone = kind === Kind.palmate ? 0.2 * Math.exp(-(((t - 0.5) / 0.2) ** 2)) - 0.16 * t ** 6 : 0
+      const zone = kind === Kind.palmate ? 0.2 * Math.exp(-(((t - 0.5) / 0.2) ** 2)) - 0.75 * t ** 8 : 0
       const k = 0.92 + 0.1 * t + 0.05 * Math.sin(3 * a + p[1]) - zone
       return [c[0] * k, c[1] * k, c[2] * k]
     },
@@ -173,7 +174,7 @@ export function umbel(w: Weave, key: number, at: V, axis: V, stage: number, flor
     // The same side is missing at every level.
     const ragged = loose && n > 1 ? Math.sin(2.3 * a + key * 1.7) * r + 0.7 * Math.sin(5 * y + key) : 0
     if (ragged < -0.62) continue
-    const p = at.clone().addScaledVector(d, size * (1 + 0.3 * ragged) * (0.66 + 0.62 * w.rnd()) * (1 - 0.32 * Math.max(0, y)))
+    const p = at.clone().addScaledVector(d, size * (1 + 0.3 * ragged) * (0.66 + 0.62 * w.rnd()) * (1 - 0.46 * Math.max(0, y)))
     if (w.fine) w.stem([at, p], 0.0009, 0.0007, [0.24, 0.2, 0.1], 0.6, 0.7)
     const face = d
       .clone()
@@ -587,9 +588,16 @@ export function bloodleaf(w: Weave) {
       // The pair at the tip stands up.
       const out = bearing(b, 0.35 + 0.9 * t ** 3 + w.jit(0.4)).normalize(),
         face = bearing(b, 1.7).add(V(w.jit(0.4), 0, w.jit(0.4))).normalize(),
-        // The youngest pair at a tip is pink.
-        c = t > 0.8 && young > 0.72 ? mix(fresh, tip, w.rnd()) : mix(dark, fresh, young * young * 0.8 + 0.25 * t),
-        access = 0.13 + 0.87 * smooth(p.y / 0.22 + 0.5 * r)
+        // The youngest pair at a tip is pink, and one leaf in five has stayed olive,
+        // which mottles a bed from afar. A46194S, A46336S.
+        c =
+          t > 0.8 && young > 0.82
+            ? mix(fresh, tip, 0.7 * w.rnd())
+            : young < 0.2
+              ? mix([0.06, 0.066, 0.026], [0.165, 0.17, 0.066], w.rnd())
+              : mix(dark, fresh, young * young * 0.8 + 0.25 * t),
+        // Dark hollows part one plant from the next.
+        access = 0.08 + 0.92 * smooth(1.25 * (p.y / 0.22) - 2.6 * r)
       if (w.fine) leaf(w, at, out, face, 1.1 * size, 0.42 * size, 0.38, c, access)
       else w.oval(at, out, face, size, 0.62 * size, c, access, 0.35)
     }
@@ -825,8 +833,10 @@ export function standardRose(w: Weave) {
 // Dwarf box set close as an edging, 34 cm high and once clipped. Shoots fan out
 // from the root and each ends at its own height. A47957S, along the grass.
 export function edging(w: Weave) {
-  const dark: Rgb = [0.058, 0.082, 0.032],
-    fresh: Rgb = [0.215, 0.21, 0.105]
+  // Grey-green with paler, yellower tips on top (A45549S).
+  const dark: Rgb = [0.12, 0.145, 0.085],
+    fresh: Rgb = [0.33, 0.36, 0.215],
+    tips: Rgb = [0.37, 0.38, 0.2]
   const half = 0.135,
     high = 0.31
   // Behind the leaves stands the dark twiggy inside of the hedge, so that no
@@ -885,7 +895,7 @@ export function edging(w: Weave) {
     const young = w.rnd(),
       u = top ? V(1, 0, 0) : V(n.z, 0, -n.x),
       v = V(0, 0, 0).crossVectors(n, u)
-    const lit = (top ? 1 : 0.5 + 0.45 * (at.y / high)) * (deep ? 0.55 : 1)
+    const lit = (top ? 1 : 0.72 + 0.27 * (at.y / high)) * (deep ? 0.55 : 1)
     for (let i = 0; i < 18; i++) {
       if (w.part(2, k, i) >= 1) continue
       const turn = i * 2.39996 + k,
@@ -911,7 +921,7 @@ export function edging(w: Weave) {
           .normalize(),
         size,
         0.62 * size,
-        mix(dark, fresh, (0.45 * young + 0.45 * w.rnd()) * (0.5 + 0.5 * lit)),
+        mix(dark, top && !deep && young > 0.45 ? tips : fresh, (0.45 * young + 0.45 * w.rnd()) * (0.5 + 0.5 * lit)),
         lit * (1 - 0.55 * d * d * w.rnd()),
         0.03,
       )
