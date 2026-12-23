@@ -24,7 +24,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Lily basin | Middle (-1.08, 295.33), from the air photograph. A45494 and A47981S agree |
 | Vacherot's garden | Centre (-26.15, 336.15), on the axis of the house, from the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
 | Two flag masts of the Sèvres garden | (29.2, 296.3), 15 m, and (10, 259.4), 10.45 m. No flag stands on the roof by the Martel trees, see [flags](../../crafts/flags.md) |
-| Avenue lamps | Two rows that are not mirrored. West: x -12.6 to -12.3, z 316.7 to 440.8, about 31.1 m apart. East: x 11, z 314.3 to 438.4 (A45504S, A45582, air photograph). 8.7 to 8.9 m high, lanterns 1.3 m north and south of the post. `lampLine` in `avenueLamps.ts` |
+| Avenue lamps | Two rows that are not mirrored. West: x -12.6 to -12.3, z 316.7 to 440.8, about 31.1 m apart. East: (10.2, 316.1), (10.3, 347.2), (10.5, 377.7), then x 11, z 407.2 and 438.4 (A45492, A45582, A46722S, A45504S, air photograph). 8.7 to 8.9 m high, lanterns 1.3 m north and south of the post. `lampLine` in `avenueLamps.ts` |
 | Cour des Métiers | Walk 0.70 m, strip round the hedges 0.17 m, four steps between them at 9.9 to 11.3 m from the middle. Hall 0.36 m. Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
 | Painted walls | South: L’Enseignement, L’Architecture, Le Mobilier. East: Les Transports, Les Sports, La Rue. West: Le Théâtre, La Parure, Les Jardins. The north side is open |
 | Lalique fountain | (-1.15, 491.4), 13.7 m high, sixteen tiers and 128 figures. Pool 15 m across its flats, grass out to 19.5 m inside a thin iron edging (17.8 toward the avenue), round pavement with its kerb 10.6 m from the centre |

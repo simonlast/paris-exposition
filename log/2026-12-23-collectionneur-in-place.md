@@ -9,6 +9,9 @@
 - The kerb was the best check of all. With the lens too low, everything on the ground came 1.4 times too near, which this page had listed as a riddle. At 2.23 m the kerb, the chairs and the grass all fall into place, so the photographer stood on something here.
 - The sunken garden shares the axis of the house, 0.75 m farther west. The lily basin lies 1.3 m farther south. With both there, A47981S no longer contradicts its own statue. Janniot's group keeps the size of the scan, its block at z 305.1.
 - Thirteen cameras were solved again.
+- The first three lamps of the eastern row stand at (10.2, 316.1), (10.3, 347.2) and (10.5, 377.7). The shadow of the first ends at its foot in the air photograph, and A45492, A45582 and A46722S, where they were 25 to 88 of 1300 pixels off, all agree.
+- The half round steps before the arches of the basin are 1.8 m in radius, not 2.3 (A45520S, A45494).
+- You could see into the round salon through slits beside the frieze. A wall behind closes them.
 - New from the plate: a third RUHLMANN sign on the south edge of the roof. The hedge before the house ends with the porches.
 
 ## Did not work
