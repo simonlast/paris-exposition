@@ -70,8 +70,13 @@ export function roster() {
     things,
     /** The lot of each thing. */
     lots,
-    /** The ends of their boxes, six numbers each. They stand still. */
+    /** The ends of their boxes, six numbers each. */
     boxes: () => boxes,
+    /** Its box is elsewhere now. */
+    moved(n: number) {
+      const { min, max } = things[n].box
+      boxes.set([min.x, min.y, min.z, max.x, max.y, max.z], 6 * n)
+    },
     /** A lot that comes to stand with the others. Gives the number of its first thing. */
     add(some: Thing[]) {
       const first = things.length

@@ -17,6 +17,8 @@ import { notches, notchOf, type Shape, type Store, type Wants } from './store.ts
 const chunk = 64
 const slotsWide = 1024
 /** What can be missed in one look. The rest is asked for next time. */
+// Choices so close to each other belong to one drawing of a kept picture.
+const atOnce = 16
 const asks = 4096
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
@@ -952,6 +954,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     const lists = listsOf(share)
     const mine: Needs = { from: () => undefined, many: 0, floor: 1 }
+    // The parts of a kept picture that have told what they need, by the size of their dots, and
+    // when each did.
+    const parts = new Map<number, number>()
+    let written: GPUBuffer | undefined
     views.add(mine)
     // A coarser choice of the solid groups, to see what they hide.
     let before: ReturnType<typeof listsOf> | undefined
@@ -1065,7 +1071,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const near = kept ? store.strain : Math.min(spare, store.strain)
         if (tells) {
           const needs = lists.needs()
-          encoder.clearBuffer(needs)
+          // A map of the sun is drawn in parts and tiles, one after the other. It needs what
+          // all of them do, until one is drawn anew.
+          const size = to.flat || to.slope
+          if (!kept || needs !== written || frame - (parts.get(size) ?? frame) > atOnce) {
+            encoder.clearBuffer(needs)
+            parts.clear()
+          }
+          parts.set(size, frame)
+          written = needs
           Object.assign(mine, { from: () => needs, many: steps.count, floor: store.strain / near })
         }
         told.strain = store.strain

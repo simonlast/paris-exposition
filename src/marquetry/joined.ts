@@ -1734,9 +1734,9 @@ export function joinParts(
   }
   // The same for what is drawn in pieces, alone or in a set that is filled again. There the
   // card chooses.
-  const travellers = new Map<Item, { group: number; copy: number }>()
+  const travellers = new Map<Item, { group: number; copy: number; thing: number }>()
   function travel() {
-    for (const [item, { group, copy }] of travellers) {
+    for (const [item, { group, copy, thing }] of travellers) {
       if (item.gone) {
         travellers.delete(item)
         continue
@@ -1768,6 +1768,7 @@ export function joinParts(
       box.makeEmpty()
       for (const cut of cuts) box.union(round.copy(cut).applyMatrix4(world))
       box.expandByScalar(0.005)
+      all.moved(thing)
       chooser!.move(group, copy, world.elements)
     }
   }
@@ -2169,7 +2170,13 @@ export function joinParts(
         group.solid && group.sheet!.layout.fields[0].type === 'float',
         stillIn(group),
       )
-      travelling.forEach((item, i) => travellers.set(item, { group: made.number!, copy: begins[i] }))
+      travelling.forEach((item, i) =>
+        travellers.set(item, {
+          group: made.number!,
+          copy: begins[i],
+          thing: first + items.indexOf(item),
+        }),
+      )
       // The card knows them now, and there are hundreds of thousands.
       for (const item of items) item.steps = []
     }
@@ -2326,7 +2333,7 @@ export function joinParts(
     async refine(cut: Cutter, together = false) {
       atOnce = together
       const fixed = standing()
-      store ??= storeOf(renderer, unit, probe?.room ?? (card ? 768 : 512) * 2 ** 20, !!card)
+      store ??= storeOf(renderer, unit, probe?.room ?? (card ? 1024 : 512) * 2 ** 20, !!card)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= { eye: chooser.view(), sun: chooser.view(1, true), others: new Map() }
