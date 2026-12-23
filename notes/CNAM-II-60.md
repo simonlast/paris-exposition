@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T10:04Z
+seen: 2026-12-23T14:08Z
 ---
 
 # The garden side of the Breton house
@@ -11,6 +11,12 @@ The Breton house Ti Breiz by Lucien Vaugeois from its garden, with gables, a log
 ## Why it looks this way
 
 The front of the same house is known from [[A45689S]] and [[A47993]], which gave its heights.
+
+The turf along the village street has the outline of this plate, from the corner of the front to short of the steps.
+
+## Left out or changed
+
+The low netting round the turf came later. The scene has it, after [[A47993]] and [[A48000]].
 
 ## Inferred
 
