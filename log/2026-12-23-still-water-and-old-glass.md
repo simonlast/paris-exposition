@@ -38,6 +38,7 @@
 - In a photograph every pool has a true mirror, drawn from the eye's image under the water. The torn bowl in A45526 and the ragged sky in A45406S are gone.
 - The great window of the house of Alsace had grey, tinted glass before a black room. It is one clear pane with a true mirror, which shows the hall across the way and its stair. The rooms behind had paint darkened by hand under traced light, so the shade counted twice; the paint is plain now, and the panelling as pale as in A48012. The ceiling closes against the walls, where a bright line leaked in. The passage of L'Art en Alsace was mended the same way.
 - Whoever stands still gets the same true mirror after ten frames. It is put together in sixteen parts, one a frame, and faded in, so walking costs nothing more and stopping never stutters. In the traced picture the dark hairlines on Moser's canal are gone, and far crowns have soft edges against the sky.
+- For the first seconds after opening, pools were an even green like paint. They now give back soft crowns with sky between them until their mirror is there, and frames no longer idle while it is drawn.
 
 ## Did not work
 

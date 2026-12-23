@@ -85,7 +85,7 @@ export function stillWater(
       back=normalize(vec3(back.x+1e-5,max(back.y,.002),back.z));
       vec3 seen;
       float known=poolAround(at,back,seen);
-      if(known<1.) seen=mix(waterPlain(back,mix(vec3(.62,.68,.72),vec3(.36,.45,.56),v.y)),seen,known);
+      if(known<1.) seen=mix(waterPlain(back,mix(vec3(.18,.2,.21),vec3(.11,.135,.165),v.y),.2),seen,known);
       if(twin>0.) seen=mix(seen,wall(hit+ray.xz*edge(hit,ray.xz),sunk-min(up,sunk)),twin);
       // The tiled floor, bent up by the water. Its pixel size is taken whether it is there or not.
       vec2 cell=(at.xz-v.xz/max(v.y,.15)*.12+face.xz*.6)/max(tiles,.01),off=abs(fract(cell)-.5);
