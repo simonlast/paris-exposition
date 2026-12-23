@@ -676,7 +676,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   }
 
   /** The lists that the card writes for one choice. `share` is how much of the first room they get. */
-  function listsOf(share: number) {
+  function listsOf(share: number, bare = false) {
+    // Finds out which of the chosen triangles show, so that no others get their finish.
+    const shows = bare ? card.shows() : undefined
     const look = make(352, UNIFORM | COPY_DST)
     const tally = make(tallySize, STORAGE | COPY_SRC | COPY_DST)
     const args = make(32, STORAGE | INDIRECT)
@@ -699,12 +701,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       end() {
         const all = [look, tally, args, draws, seen, out, slots]
         lists.again?.end()
+        shows?.close()
         card.after(() => all.forEach((x) => x?.destroy()))
       },
       /** Draws of one camera that are kept and repeated. */
       again: undefined as Repeats | undefined,
+      shows,
       draw(group: number, keep = false) {
-        const kept = keep && lists.again && { by: lists.again, as: group }
+        const kept = keep && lists.again && { by: lists.again, as: group, shows }
         card.drawIndirect(out!, draws, 20 * group, kept || undefined)
       },
       ready() {
@@ -731,6 +735,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           card.after(() => old?.destroy())
           lists.corners = b
           out = make(4 * b, STORAGE | INDEX)
+          shows?.take({ index: out, draws })
           lists.again?.clear()
           bound = ''
         }
@@ -881,8 +886,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   /**
    * What one view shows. `share` is how much of the first room it gets. A view that is
    * `kept` once it is drawn is told in `came` how much of what it missed is there now.
+   * With `bare`, draws that repeat first find out which triangles show, and draw those.
    */
-  function view(share = 1, kept = false) {
+  function view(share = 1, kept = false, bare = false) {
     const missing = new Set<number>()
     const follow = (step: number) => void (missing.delete(step) && told.came++)
     if (kept) waiting.add(follow)
@@ -894,7 +900,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         else missing.add(step)
       }
     }
-    const lists = listsOf(share)
+    const lists = listsOf(share, bare)
     // A coarser choice of the solid groups, to see what they hide.
     let before: ReturnType<typeof listsOf> | undefined
     let last: { numbers: number[]; shown: Uint32Array } | undefined
@@ -902,6 +908,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       lastFrame = 0
     const told = {
       triangles: 0,
+      // With `bare`, how many of them showed in the frame before.
+      showing: 0,
       // How many there were before those that make no dot were left out.
       offered: 0,
       // Of these many went into the picture that tells what is hidden.
@@ -941,12 +949,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             offered: got[3] / 3,
             triangles: 0,
           })
-          const drawn = got.subarray(got.length - 5 * most)
+          const showing = lists.shows ? 5 * most : 0
+          const drawn = got.subarray(got.length - 5 * most - showing)
+          told.showing = 0
+          if (showing)
+            for (let g = 0; g < groups; g++) told.showing += got[got.length - showing + 5 * g] / 3
           for (let g = 0; g < groups; g++) told.triangles += (told.counts[g] = drawn[5 * g]) / 3
           enough(got, lists)
           ask(got)
           if (kept) miss(got)
-          if (before && got.length > tallySize / 4 + 5 * most) {
+          if (before && got.length > tallySize / 4 + 5 * most + showing) {
             const solid = got.subarray(tallySize / 4, tallySize / 2)
             told.hiding = solid[3] / 3
             enough(solid, before)
@@ -1000,10 +1012,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const encoder = card.encoder()
         if (hide) before!.choose(encoder, to, to.slope * coarser, { solid: true })
         lists.choose(encoder, to, to.slope, { hide })
-        const back = make((before ? 2 : 1) * tallySize + 20 * most, COPY_DST | MAP_READ)
+        const back = make(
+          (before ? 2 : 1) * tallySize + (lists.shows ? 40 : 20) * most,
+          COPY_DST | MAP_READ,
+        )
         encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
         if (before) encoder.copyBufferToBuffer(before.tally, 0, back, tallySize, tallySize)
-        encoder.copyBufferToBuffer(lists.draws, 0, back, back.size - 20 * most, 20 * most)
+        const { shows } = lists
+        encoder.copyBufferToBuffer(lists.draws, 0, back, back.size - (shows ? 40 : 20) * most, 20 * most)
+        if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, back.size - 20 * most, 20 * most)
         const at = frame
         card.after(() => answer(back, at))
         if (frame - asked > 20) remember(encoder)
@@ -1012,7 +1029,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       slots: () => lists.picture(),
       draw: (group: number, keep = false) => lists.draw(group, keep),
       /** Its draws, written down and repeated. `likely` names numbers that change with the camera. */
-      again: (likely?: string[]) => (lists.again ??= card.repeats(likely)),
+      again: (likely?: string[]) => (lists.again ??= card.repeats(likely, lists.shows)),
+      /** What finds out which of its triangles show, if it was asked to. */
+      shows: lists.shows,
       /** Give back what it takes on the card. */
       end() {
         lists.end()

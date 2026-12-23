@@ -1,5 +1,5 @@
 // Whether WebGPU draws what WebGL does: small scenes, drawn with both in software.
-// node tests/marquetry/webgpu.mjs
+// node tests/marquetry/webgpu.mjs [--bare]
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { existsSync } from 'node:fs'
@@ -23,10 +23,11 @@ const server = await createServer({
 await server.listen()
 let failed = 0
 try {
-  const draw = async (gpu) => {
+  const draw = async (gpu, bare) => {
     const page = await browser.newPage()
     page.on('pageerror', (e) => console.log(e.message))
     page.on('console', (m) => {
+      if (m.type() === 'info') console.log(m.text())
       if (m.type() !== 'error' && !(gpu && m.type() === 'warning')) return
       if (gpu) failed++
       console.log(m.text().slice(0, 600))
@@ -38,43 +39,59 @@ try {
       }),
     )
     await page.goto(server.resolvedUrls.local[0] + 'scenes.html')
-    const pictures = await page.evaluate(async (gpu) => {
-      // The processor chooses 4 % finer than it must, so that its choice holds while the eye
-      // moves a little. Let the card do the same, or a few edges fall otherwise.
-      if (gpu) window.renderProbe = { error: 0.48 }
-      const { drawAll } = await import('/tests/marquetry/scenes.js')
-      const { drawPieces } = await import('/tests/marquetry/pieces.js')
-      const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
-      const { keep } = await import('/src/marquetry/kept.ts')
-      let over
-      const draw = async (scenes, kept) => {
-        const canvas = document.createElement('canvas')
+    const pictures = await page.evaluate(
+      async ([gpu, bare]) => {
+        // The processor chooses 4 % finer than it must, so that its choice holds while the eye
+        // moves a little. Let the card do the same, or a few edges fall otherwise.
+        if (gpu) window.renderProbe = { error: 0.48, bare }
+        const { drawAll } = await import('/tests/marquetry/scenes.js')
+        const { drawPieces } = await import('/tests/marquetry/pieces.js')
+        const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
+        const { keep } = await import('/src/marquetry/kept.ts')
+        let over
+        const draw = async (scenes, kept) => {
+          const canvas = document.createElement('canvas')
+          if (gpu) {
+            over = await openWebGPU(canvas, { show: false, kept })
+            return scenes(canvas, over.gl, async () => (await over.read()).rows, over.idle)
+          }
+          const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
+          const read = (w, h) => {
+            const rows = new Uint8Array(4 * w * h)
+            gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rows)
+            return rows
+          }
+          return scenes(canvas, gl, read, () => new Promise((done) => setTimeout(done)))
+        }
+        if (bare !== undefined) return draw(drawPieces)
+        const all = await draw(drawAll)
         if (gpu) {
-          over = await openWebGPU(canvas, { show: false, kept })
-          return scenes(canvas, over.gl, async () => (await over.read()).rows, over.idle)
+          // Once more with the shaders from a file, as visitors get them.
+          const again = await draw(drawAll, keep(over.shaders))
+          if (over.translating.made) console.error('Shaders missing in the file')
+          for (const name in again)
+            if (again[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
         }
-        const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
-        const read = (w, h) => {
-          const rows = new Uint8Array(4 * w * h)
-          gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rows)
-          return rows
-        }
-        return scenes(canvas, gl, read, () => new Promise((done) => setTimeout(done)))
-      }
-      const all = await draw(drawAll)
-      if (gpu) {
-        // Once more with the shaders from a file, as visitors get them.
-        const again = await draw(drawAll, keep(over.shaders))
-        if (over.translating.made) console.error('Shaders missing in the file')
-        for (const name in again)
-          if (again[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
-      }
-      return { ...all, ...(await draw(drawPieces)) }
-    }, gpu)
+        return { ...all, ...(await draw(drawPieces)) }
+      },
+      [gpu, bare],
+    )
     await page.close()
     return pictures
   }
-  const [then, now] = await Promise.all([draw(false), draw(true)])
+  // First only where everything stands, then the finish of what shows: the same picture.
+  // With --bare only that is compared.
+  const alone = process.argv.includes('--bare')
+  const [then, now, whole, bare] = await Promise.all([
+    alone ? {} : draw(false),
+    alone ? {} : draw(true),
+    draw(true, false),
+    draw(true, true),
+  ])
+  for (const name in bare) {
+    then[name + ', what shows'] = whole[name]
+    now[name + ', what shows'] = bare[name]
+  }
   for (const name in then) {
     const a = then[name],
       b = now[name]

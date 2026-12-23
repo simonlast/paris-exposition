@@ -19,6 +19,8 @@ export interface RenderProbe {
   unhidden?: boolean
   // With ?gpu, leave out objects on the processor too, before the card chooses.
   sorted?: boolean
+  // With ?gpu, first find out which triangles show, and draw only those (marquetry/shows.ts).
+  bare?: boolean
   // With ?gpu, also draw triangles that make no dot in the picture.
   uncut?: boolean
   // With ?gpu, how far off shapes in the sun's shadow may be, as a share of its texel (0.2).

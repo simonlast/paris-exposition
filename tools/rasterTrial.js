@@ -28,6 +28,9 @@ export const ways = {
   'tiny ones computed, 1 sample': { how: 'tiny', samples: 1, tiny: 32 },
   'tiny up to 8 dots, 4 samples': { how: 'tiny', samples: 4, tiny: 8 },
   'computed in two goes, 4 samples': { how: 'tiny', samples: 4, tiny: 32, twice: true },
+  'as now, only what shows, 4 samples': { how: 'shown', samples: 4, tiny: 32 },
+  'as now, only what shows, 8 dots, 4 samples': { how: 'shown', samples: 4, tiny: 8 },
+  'as now, only what shows, 1 sample': { how: 'shown', samples: 1, tiny: 32 },
 }
 
 export async function openCard() {
@@ -133,20 +136,25 @@ var<workgroup> begin:u32;
 // Draws each tiny triangle itself: for each point of the dots it spans, whether the point
 // lies inside, by the rule that cards follow. What is larger goes to the card's own list.
 // go 0 does all at once; 1 keeps only the depths and 2 the names, for cards that can't
-// compare two numbers in one step.
-const tinyOf = (samples, most, go) => /* wgsl */ `
-${go ? '' : 'enable atomic_vec2u_min_max;'}
+// compare two numbers in one step. 'depth' keeps depths alone, and 'show' then hands the card
+// those triangles that are the nearest at some point, with everything it can't tell.
+// `grid` is to how many parts of a dot the card rounds places.
+const tinyOf = (samples, most, go, grid) => /* wgsl */ `
+${go === 0 ? 'enable atomic_vec2u_min_max;' : ''}
 ${common}
 @group(0) @binding(2) var<storage,read> seen:array<vec4u>;
 @group(0) @binding(3) var<storage,read> corners:array<u32>;
 @group(0) @binding(4) var<storage,read> vertices:array<vec4u>;
 @group(0) @binding(5) var<storage,read_write> count:array<atomic<u32>>;
 @group(0) @binding(6) var<storage,read_write> out:array<u32>;
-@group(0) @binding(7) var<storage,read_write> dots:array<atomic<${go ? 'u32' : 'vec2u'}>>;
+@group(0) @binding(7) var<storage,${go === 'show' ? 'read' : 'read_write'}> dots:array<${{ 0: 'atomic<vec2u>', show: 'u32' }[go] ?? 'atomic<u32>'}>;
 const size=vec2i(${wide},${high});
 const points=array<vec2i,${samples}>(${(samples > 1 ? four : [[128, 128]]).map((p) => `vec2i(${p})`)});
 struct Task{first:u32,many:u32,vertex:u32,vertices:u32,copy:u32,};
 var<workgroup> given:Task;
+var<workgroup> kept:array<atomic<u32>,16>;
+var<workgroup> begin:u32;
+var<private> shows=false;
 // In 256ths of a dot, and the depth. A place that can't be told is far below zero.
 var<workgroup> stand:array<vec3i,896>;
 const lost=-0x40000000;
@@ -157,6 +165,8 @@ fn put(at:vec2i,s:i32,name:u32,z:f32){
     {
       0: 'atomicStoreMax(&dots[i],vec2u(name,depth));',
       1: 'atomicMax(&dots[2u*i+1u],depth);',
+      depth: 'atomicMax(&dots[i],depth);',
+      show: 'if(dots[i]<=depth){shows=true;}',
       2: 'if(atomicLoad(&dots[2u*i+1u])==depth){atomicMax(&dots[2u*i],name);}',
     }[go]
   }
@@ -176,16 +186,31 @@ fn draw(t:u32,name:u32)->bool{
   let bc=c.xy-b.xy;
   let ca=-ac;
   // A point on an edge belongs to the triangle below or to the right of it.
-  let edge=vec3i(select(1,0,bc.y<0||(bc.y==0&&bc.x>0)),select(1,0,ca.y<0||(ca.y==0&&ca.x>0)),select(1,0,ab.y<0||(ab.y==0&&ab.x>0)));
-  let za=bitcast<f32>(a.z);let part=vec2f(bitcast<f32>(b.z)-za,bitcast<f32>(c.z)-za)/f32(area);
+  ${
+    // Cards round a little differently from this. So what hides is taken a hair smaller and
+    // farther than it is, and what may show a hair larger and nearer.
+    { depth: 'let hair=', show: 'let hair=-' }[go]
+      ? `${{ depth: 'let hair=', show: 'let hair=-' }[go]}${256 / grid};
+  let edge=hair*vec3i(abs(bc.x)+abs(bc.y),abs(ca.x)+abs(ca.y),abs(ab.x)+abs(ab.y));`
+      : `let edge=vec3i(select(1,0,bc.y<0||(bc.y==0&&bc.x>0)),select(1,0,ca.y<0||(ca.y==0&&ca.x>0)),select(1,0,ab.y<0||(ab.y==0&&ab.x>0)));`
+  }
+  let za=bitcast<f32>(a.z);let zb=bitcast<f32>(b.z);let zc=bitcast<f32>(c.z);
+  let part=vec2f(zb-za,zc-za)/f32(area);
+  ${
+    go === 'depth' || go === 'show'
+      ? `let least=min(za,min(zb,zc));let largest=max(za,max(zb,zc));
+  let slant=vec2f(ac.yx)*part.x+vec2f(ab.yx)*part.y*-1.;
+  let off=f32(hair)*(abs(slant.x)+abs(slant.y));`
+      : ''
+  }
   for(var s=0;s<${samples};s++){
-    let low=max(vec2i(0),(lo-points[s]+255)>>vec2u(8u));
-    let to=min(size-1,(hi-points[s])>>vec2u(8u));
+    let low=max(vec2i(0),(lo-points[s]+${go === 'show' ? 255 - 256 / grid : 255})>>vec2u(8u));
+    let to=min(size-1,(hi-points[s]${go === 'show' ? '+' + 256 / grid : ''})>>vec2u(8u));
     for(var y=low.y;y<=to.y;y++){for(var x=low.x;x<=to.x;x++){
       let p=vec2i(x,y)*256+points[s];
       let pb=p-b.xy;let pc=p-c.xy;let pa=p-a.xy;
       let w=vec3i(bc.x*pb.y-bc.y*pb.x,ca.x*pc.y-ca.y*pc.x,ab.x*pa.y-ab.y*pa.x);
-      if(all(w>=edge)){put(vec2i(x,y),s,name,za+dot(vec2f(w.yz),part));}
+      if(all(w>=edge)){put(vec2i(x,y),s,name,${go === 'depth' || go === 'show' ? 'clamp(za+dot(vec2f(w.yz),part)+off,least,largest)+sign(f32(hair))*2.4e-7' : 'za+dot(vec2f(w.yz),part)'});}
     }}
   }
   return true;
@@ -199,18 +224,37 @@ fn draw(t:u32,name:u32)->bool{
   let task=workgroupUniformLoad(&given);
   for(var v=k;v<task.vertices;v+=64u){
     let c=look.view*vec4f(stands(task.copy,bitcast<vec3f>(vertices[2u*(task.vertex+v)].xyz)),1.);
-    let at=(vec2f(c.x,-c.y)/c.w*.5+.5)*vec2f(size)*256.;
-    if(c.z<=0.||c.w<=0.||any(abs(at)>vec2f(1e6))){stand[v]=vec3i(lost);}
-    else{stand[v]=vec3i(vec2i(round(at)),bitcast<i32>(c.z/c.w));}
+    let at=(vec2f(c.x,-c.y)/c.w*.5+.5)*vec2f(size)*${grid}.;
+    if(c.z<=0.||c.w<=0.||any(abs(at)>vec2f(${4000 * grid}.))){stand[v]=vec3i(lost);}
+    else{stand[v]=vec3i(vec2i(round(at))*${256 / grid},bitcast<i32>(c.z/c.w));}
   }
   workgroupBarrier();
-  for(var t=k;t<task.many;t+=64u){
-    if(!draw(t,((slot<<9u)|t)+1u)${go === 2 ? '&&false' : ''}){
+  ${go === 'show' ? showing : handing(go)}
+}`
+const handing = (go) => /* wgsl */ `for(var t=k;t<task.many;t+=64u){
+    if(!draw(t,((slot<<9u)|t)+1u)${go === 2 || go === 'depth' ? '&&false' : ''}){
       let to=atomicAdd(&count[3],3u);
       for(var i=0u;i<3u;i++){out[to+i]=(slot<<11u)|corners[task.first+3u*t+i];}
     }
+  }`
+const showing = /* wgsl */ `for(var t=k;t<task.many;t+=64u){
+    shows=false;
+    if(!draw(t,1u)||shows){atomicOr(&kept[t>>5u],1u<<(t&31u));}
   }
-}`
+  workgroupBarrier();
+  if(k==0u){
+    var n=0u;
+    for(var i=0u;i<16u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}
+    if(n>0u){begin=atomicAdd(&count[3],n);}
+  }
+  let first=workgroupUniformLoad(&begin);
+  for(var t=k;t<task.many;t+=64u){
+    let bits=atomicLoad(&kept[t>>5u]);let bit=1u<<(t&31u);
+    if((bits&bit)==0u){continue;}
+    var n=countOneBits(bits&(bit-1u));
+    for(var i=0u;i<(t>>5u);i++){n+=countOneBits(atomicLoad(&kept[i]));}
+    for(var i=0u;i<3u;i++){out[first+3u*n+i]=(slot<<11u)|corners[task.first+3u*t+i];}
+  }`
 
 const drawnNow = /* wgsl */ `${common}
 @group(0) @binding(2) var<storage,read> seen:array<vec4u>;
@@ -314,7 +358,9 @@ fn look_at(a:u32,b:u32,c:u32,dot_:vec2f)->vec3f{
 }`
 
 /** Everything of a field on the card, and a function that draws a frame in one of the ways. */
-export function drawer({ device, has }, { shapes, copies }) {
+export function drawer({ device, has, card }, { shapes, copies }) {
+  // Software rounds to a sixteenth, real cards to a 256th.
+  const grid = 256
   const B = GPUBufferUsage,
     S = B.STORAGE
   const room = (size, usage) => device.createBuffer({ size, usage })
@@ -483,13 +529,16 @@ export function drawer({ device, has }, { shapes, copies }) {
       (p) => p.dispatchWorkgroups(Math.min(1024, jobs), Math.ceil(jobs / 1024)),
     )
     run('tell', compute('tell', telling), [b.count, b.args], (p) => p.dispatchWorkgroups(1))
-    if (how === 'tiny') {
-      encoder.clearBuffer(b.dots, 0, 8 * samples * wide * high)
-      const steps = twice || !has['atomic-vec2u-min-max'] ? [1, 2] : [0]
+    if (how === 'tiny' || how === 'shown') {
+      encoder.clearBuffer(b.dots, 0, (how === 'tiny' ? 8 : 4) * samples * wide * high)
+      const steps =
+        how === 'shown' ? ['depth', 'show'] : twice || !has['atomic-vec2u-min-max'] ? [1, 2] : [0]
       for (const go of steps) {
-        const pipeline = compute(['tiny', samples, tiny, go].join(), tinyOf(samples, tiny, go))
+        const pipeline = compute(['tiny', samples, tiny, go].join(), tinyOf(samples, tiny, go, grid))
         const list = [b.look, b.places, b.seen, b.corners, b.vertices, b.count, b.out, b.dots]
-        run('tiny', pipeline, list, (p) => p.dispatchWorkgroupsIndirect(b.args, 0))
+        run(go === 'show' ? 'show' : 'tiny', pipeline, list, (p) =>
+          p.dispatchWorkgroupsIndirect(b.args, 0),
+        )
       }
     } else
       run('corners', compute('spread', spreading), [b.seen, b.corners, b.out, b.count], (p) =>
@@ -498,8 +547,8 @@ export function drawer({ device, has }, { shapes, copies }) {
     run('drawn', compute('tell', telling, 'drawn'), [b.count, b.args], (p) => p.dispatchWorkgroups(1))
 
     const counts = has['primitive-index']
-    const now = how === 'now'
-    const drawing = kept(['draw', how, samples].join(), () => {
+    const now = how === 'now' || how === 'shown'
+    const drawing = kept(['draw', now ? 'now' : how, samples].join(), () => {
       const module = device.createShaderModule({ code: now ? drawnNow : drawnBare(counts) })
       const entryPoint = now || (how !== 'bare' && !counts) ? 'vertex' : 'alone'
       return device.createRenderPipeline({
@@ -629,6 +678,13 @@ export function drawer({ device, has }, { shapes, copies }) {
   }
 }
 
+// How many dots of two pictures differ enough to see, in hundredths of all.
+function apart(a, b) {
+  let off = 0
+  for (let i = 0; i < a.length; i += 4)
+    if (Math.max(...[0, 1, 2].map((k) => Math.abs(a[i + k] - b[i + k]))) > 24) off++
+  return +((400 * off) / a.length).toFixed(3)
+}
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1]
 const views = {
   // Over the field, low in it, and high above it.
@@ -667,13 +723,13 @@ export async function trial({ kinds, frames, only, at = Object.keys(views) }) {
       const now = await draw.picture()
       const key = way.samples
       first ??= {}
-      if (!first[key]) first[key] = now
-      else {
-        let off = 0
-        for (let i = 0; i < now.length; i += 4)
-          if (Math.max(...[0, 1, 2].map((k) => Math.abs(now[i + k] - first[key][i + k]))) > 24) off++
-        row['dots that differ, %'] = +((100 * off) / (wide * high)).toFixed(3)
-      }
+      if (!first[key]) {
+        first[key] = now
+        // The same way again: pieces come in another order each time, which decides ties.
+        draw.frame(eye, look(view), way)
+        const again = await draw.picture()
+        row['dots that differ, %'] = apart(again, now)
+      } else row['dots that differ, %'] = apart(now, first[key])
       const c = new OffscreenCanvas(wide, high)
       c.getContext('2d').putImageData(new ImageData(now, wide, high), 0, 0)
       const blob = await c.convertToBlob({ type: 'image/png' })
@@ -685,7 +741,7 @@ export async function trial({ kinds, frames, only, at = Object.keys(views) }) {
     }
     // Every way in turn, round after round, so that a machine that slows down harms all alike.
     const got = chosen.map(() => ({ whole: [], parts: {} }))
-    const rounds = frames ? 3 : 0
+    const rounds = Math.min(3, frames)
     for (let round = 0; round < rounds; round++)
       for (const [w, [, way]] of chosen.entries())
         for (let i = 0; i < Math.ceil(frames / rounds) + 4; i++) {

@@ -1229,7 +1229,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     const list = repeating.get(camera)
     if (!list) return
     repeating.delete(camera)
-    card!.repeat(list)
+    card!.repeat(list, seenBy(camera).shows)
     renderer.info.render.calls += list.told.repeated
   }
   // Have a group choose and draw its pieces whenever three.js comes to its mesh.
@@ -2043,7 +2043,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       store ??= storeOf(renderer, unit, probe?.room ?? (card ? 768 : 512) * 2 ** 20, !!card)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
-        views ??= { eye: chooser.view(), sun: chooser.view(1, true), others: new Map() }
+        views ??= {
+          eye: chooser.view(1, false, !!probe?.bare),
+          sun: chooser.view(1, true),
+          others: new Map(),
+        }
       }
       const shapes = new Map<Place, Promise<Packed | undefined>>()
       const alike = new Map<Group['shapes'], Group[]>()

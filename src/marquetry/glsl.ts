@@ -264,12 +264,16 @@ const isDeep = (text: string, at: number) => {
  *  behind the name means that they have no sign. `covers`: the opacity of the first
  *  output chooses how many of the four samples are drawn. The card does that itself, but
  *  in WebGPU only for a picture that keeps opacity. The mask leaves at place 15, and has
- *  to be named the sample mask in WGSL, which naga cannot do. */
+ *  to be named the sample mask in WGSL, which naga cannot do. `alone`: the first stage
+ *  only says where a corner stands and passes nothing on. With `pulled` it also takes the
+ *  corners from a list and passes on which triangle of the list it is, for a card that
+ *  does not count them. */
 export function toVulkan(
   vertex: string,
   fragment: string,
   whole: ReadonlySet<string> = new Set(),
   covers = false,
+  alone?: 'counted' | 'pulled',
 ) {
   const reflection: Reflection = {
     attributes: [],
@@ -440,7 +444,7 @@ export function toVulkan(
     if (!stage) {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?out\s+(\w+)\s+([^;(){}]+);/g,
-        (kind = usual, type, list) => passing(kind, 'out', type, list),
+        (kind = usual, type, list) => (alone ? `${type} ${list};` : passing(kind, 'out', type, list)),
       )
       let at = 0
       const read = reached(s)
@@ -469,6 +473,7 @@ export function toVulkan(
       // Pictures are kept as WebGL has them, the lowest row first, and only turned
       // when the page is shown. naga turns them, as Vulkan's are. Depth runs from 0.
       after.push('gl_Position.z=.5*(gl_Position.z+gl_Position.w);')
+      if (alone === 'pulled') after.push('triangle=gl_VertexIndex/3;')
     } else {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?in\s+(\w+)\s+([^;(){}]+);/g,
@@ -490,9 +495,10 @@ export function toVulkan(
       `\nvoid main(){${before.join('')}joined_main();${after.join('')}}`
     // One number says which draw of a list it is and which copy.
     const listing = /\bgl_DrawID\b/.test(s)
+    const pulled = alone === 'pulled' && !stage
     if (listing) reflection.lists = true
     s = s
-      .replace(/\bgl_VertexID\b/g, 'gl_VertexIndex')
+      .replace(/\bgl_VertexID\b/g, pulled ? 'int(theirs[gl_VertexIndex])' : 'gl_VertexIndex')
       .replace(/\bgl_InstanceID\b/g, listing ? '(gl_InstanceIndex&65535)' : 'gl_InstanceIndex')
       .replace(/\bgl_DrawID\b/g, '(gl_InstanceIndex>>16|listed)')
     reflection.loose.push(layOut(loose, structs))
@@ -507,7 +513,11 @@ export function toVulkan(
     const structsFirst = [...head].sort((a, b) => +/^struct/.test(b) - +/^struct/.test(a))
     // Which draw it is comes from here when copies have attributes of their own, as
     // those are then counted from the first.
-    const number = listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : ''
+    const number =
+      (listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : '') +
+      (pulled
+        ? 'layout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(location=0) flat out int triangle;\n'
+        : '')
     return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
   }
   const stages = [convert(vertex, 0), convert(fragment, 1)]
