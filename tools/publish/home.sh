@@ -5,7 +5,7 @@
 #   R2_ACCOUNT=.. R2_KEY_ID=.. R2_SECRET=.. bash tools/publish/home.sh [bucket] [address]
 set -uo pipefail
 bucket=${1:-paris-exhibition}
-address=${2:-https://shapes.simonlast.org}
+address=${2:-https://paris-exhibition-shapes.simonlast.org}
 site=https://simonlast.org
 bad=0
 say() { echo "$1: $2"; [ "$2" = yes ] || bad=1; }
