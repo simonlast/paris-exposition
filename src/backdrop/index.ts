@@ -8,10 +8,11 @@ import { invalides } from './invalides.ts'
 import { eiffel } from './eiffel.ts'
 import { trocadero } from './trocadero.ts'
 import { concordeSquare } from './concordeSquare.ts'
-import { horizon, leftBank, rightBank, rueRoyale, westBridges } from './landmarks.ts'
+import { horizon, leftBank, rightBank, westBridges } from './landmarks.ts'
 import { Mass, massMaterial } from './mass.ts'
 import { plainRoofs } from './plainRoofs.ts'
 import { bourbon } from './bourbon.ts'
+import { gabriel } from './gabriel.ts'
 import { passerelle } from '../river/passerelle.ts'
 import { station } from './station.ts'
 import { antinColumns } from './antin.ts'
@@ -32,7 +33,7 @@ export const monuments = {
   'Pavilion roofs': [plainRoofs],
   'Left bank monuments': [leftBank],
   'Palais Bourbon': [bourbon, passerelle],
-  'Right bank monuments': [rueRoyale, rightBank],
+  'Right bank monuments': [gabriel, rightBank],
   'Place de la Concorde': [concordeSquare],
   'West bridges': [westBridges],
   'Eiffel Tower': [eiffel],

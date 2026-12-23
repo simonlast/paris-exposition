@@ -42,6 +42,7 @@ Notes: [backdrop](../../research/reviews/backdrop.md) and [sky](../../research/r
 - Today's lower road stands in the river of 1925 before that wall. `formerRiver` in `src/bridgeSurvey.ts` takes it out of the surveyed city, with its quay wall and its trees. Nothing may stand at street level between the river and the parapet: `hanging` in `src/landscape.ts` drops such trees.
 - The timber footbridge of 1925 beside the Pont de la Concorde is `src/river/passerelle.ts`, from A-144_0005, A-144_0028 and A-144_0029.
 - The Palais Bourbon is `src/backdrop/bourbon.ts`, from IGN's outline and two street photographs of 2024 solved together. `bourbonStands` drops the houses the survey would draw in its place. The words over the porch are left out until a photograph of 1925 shows them.
+- Gabriel's palaces on the Place de la Concorde are `src/backdrop/gabriel.ts`, from IGN's outline and three street photographs of 2025. The Crillon's western pediment has no carving until a photograph shows it larger.
 - The wear of the Place de la Concorde, dark lanes and pale dust, is read off A-144_0005 by `tools/concordeWear.py` into the blue of `public/city/ground.webp`. Run it again after `tools/parisCity.py`, which writes that picture anew.
 - A house closes the end of its own roof where it meets a neighbour (`raise` in `src/backdrop/paris.ts`). A strip along the slope is not enough: the sky shows through beneath it.
 - The columns of the Petit Palais and the vases of both palaces are in `src/backdrop/orders.ts`.
