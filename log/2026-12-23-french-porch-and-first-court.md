@@ -8,7 +8,8 @@
 - The first court is built from A46158S. Its front is the one of class 7 in the decorators' court, 1.107 times as high, with a cement dado, a picture in a recess, a blue and white tile and a seat edged with tiles. Letters, door, niche and hood fall on the plate within 0.1 m.
 - The air photograph of 24 May shows the whole plan of this court: two rows of hedge open in the middle, white piers, a seat before each half and a small tree at each end of the front. Piers found by their globes in A46158S match it to 0.15 m. The lawn, wall fountain and cones that stood here had no source and are gone.
 - The painted panel beside the door is lifted off the plate, where it is 107 pixels wide (`tools/first_court.py`). Nothing is sharpened or drawn in.
-- A46158S is a photo comparison now.
+- A46158S is a photo comparison now. Its photographer stood with the back to a slanted corner of Roubaix, so "Go here" needed that corner solid along its slant and not as a square, and the camera half a metre out from the wall. Refitted from there, the marked points move by 4 pixels of 2000 on the middle and 9 at most.
+- The new posts and base also stood too close to two older cameras. A47965S moved 25 cm and CNAM-II-33 15 cm along their lines of sight, with the lens to match.
 
 ## Chosen
 - The trough is full of flowers, as in A46158S of 31 August. The plates of June show hardly a sprig.
