@@ -1,5 +1,5 @@
 {
-  "sheet": [6752, 4552],
+  "sheet": [6752, 5192],
   "low": -6.5,
   "rise": 0.05,
   "places": [
@@ -34,6 +34,30 @@
       "turned": false,
       "put": [0, 0],
       "ground": [3304, 3424]
+    },
+    {
+      "name": "French village",
+      "at": [-460, -90, 142, 64],
+      "step": 0.1,
+      "turned": false,
+      "put": [0, 4552],
+      "ground": [3720, 4552]
+    },
+    {
+      "name": "Cours Albert",
+      "at": [-662, -70, 150, 64],
+      "step": 0.1,
+      "turned": false,
+      "put": [1420, 4552],
+      "ground": [4076, 4552]
+    },
+    {
+      "name": "toy village",
+      "at": [-185, 110, 80, 50],
+      "step": 0.1,
+      "turned": false,
+      "put": [2920, 4552],
+      "ground": [4452, 4552]
     }
   ]
 }
