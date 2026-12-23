@@ -422,10 +422,12 @@ ${village}
             g.colour*=tone*(1.-.62*joint)*(1.-.42*back)*(1.+.1*edgeNear)*(1.-face*(.1+.22*midWear.b));
             // Road sand lies against the foot in low drifts, with a dark crack
             // where it has fallen away (A45551).
-            float drift=.05*smoothstep(.35,.8,midWear.g)+.018*midWear.r;
+            // South of the basin it was dark dirt instead, in an uneven line (A45504S, A46213S).
+            float dirty_=smoothstep(205.,225.,surfacePoint.z);
+            float drift=(.05*smoothstep(.35,.8,midWear.g)+.018*midWear.r)*(1.-.35*dirty_);
             float sand=1.-smoothstep(drift,drift+.012,surfacePoint.y);
             float crack=(1.-smoothstep(.012,.035,surfacePoint.y))*(1.-smoothstep(.42,.62,midWear.g));
-            g.colour=mix(g.colour,vec3(.47,.44,.385)*(.85+.3*midWear.b),sand*face);
+            g.colour=mix(g.colour,mix(vec3(.47,.44,.385),vec3(.235,.215,.178),dirty_)*(.85+.3*midWear.b),sand*face*(1.-.25*dirty_));
             g.colour*=1.-.62*crack;
             g.tilt=course.zw*g.tilt.x*.6;
             // Dust and grit from the road lie on the top in thin uneven drifts,
@@ -595,10 +597,10 @@ ${soil}
           if(channel>0.){
             vec4 swept=texture2D(wearMap,surfacePoint.xz*.43+.31), grit=texture2D(wearMap,surfacePoint.xz*3.7);
             // Along the southern avenue the strip is broader (A45504S, A46213S).
-            float wide=.08+.26*swept.b${bank ? '+smoothstep(70.,110.,surfacePoint.z)*(.06+.3*swept.g)' : ''};
+            float wide=.08+.26*swept.b${bank ? '+smoothstep(205.,225.,surfacePoint.z)*(.1+.42*swept.g)' : ''};
             float dirt=1.-smoothstep(.3*wide,wide,-kerbside+.12*(grit.b-.5));
             g.colour*=1.-.12*channel;
-            g.colour=mix(g.colour,vec3(.25,.225,.185)*(.7+.6*grit.g),dirt*(.35+.4*swept.g)*paved);
+            g.colour=mix(g.colour,vec3(.25,.225,.185)*(.7+.6*grit.g),dirt*(.35+.4*swept.g${bank ? '+.15*smoothstep(205.,225.,surfacePoint.z)' : ''})*paved);
           }`
             : ''
         }
