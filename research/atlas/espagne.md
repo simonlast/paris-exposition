@@ -9,6 +9,7 @@ Pascual Bravo, 1925. Code: `src/outer/espagne.ts`, measures in `src/outer/espagn
 | [RP-F-2012-96-156](https://id.rijksmuseum.nl/200588653), Rijksmuseum | The front and the west side, sharp, with the street lamp |
 | [Plate II-75](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0237) | The west side, straight on |
 | [A45542S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27_Espagne_-_A45542S.jpg), 18 June 1925 | The porch in colour |
+| [A47917S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne%2C_Pascolo_Bravo_-_A47917S.jpg), 5 November 1925 | The front and west side in colour, clear of leaves: straw yellow columns to the west, blue on the front, one red-brown rib on the corner of the east front tower, chairs on the walk |
 | A45634S, A45645S, 1 July 1925 | The north-west corner with its side door, and the east side with its leaded windows |
 | A45637, A46206S, A47116S | Blind arch, bench, details |
 | [La Construction moderne, 14 February 1926](https://www.citedelarchitecture.fr/sites/default/files/documents/2025-03/pagesdefrapn02_com_1925-1926_020192607pavillond_espagneetmaisondusabotier_compressed.pdf), link only | Dimensioned plan, elevation, patio |

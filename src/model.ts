@@ -479,8 +479,8 @@ export function groundHeight(x: number, z: number) {
   if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
-  if (z > 250 && z < 280) return terraceHeight(x, z)
-  if (z > 286 && z < 302 && x > -9 && x < 7.4) return liliesHeight(x, z)
+  if (z > 250 && z < 282) return terraceHeight(x, z)
+  if (z > 286 && z < 304 && x > -10 && x < 7.4) return liliesHeight(x, z)
   if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -60.5 && x < -23.5 && z > -98.9 && z < -75.9) {
     const c = Math.cos(british.rot * rad),

@@ -1270,7 +1270,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | 07 | fail | fail | one bay repeated, blank end wall |
 | 08 | fail | fail | spiky sprigs instead of a clipped hedge |
 
-**Next:** The dancers are soft: legs and cloth melt into the ground, and the faces are blank.
+**Next:** The seated group at the left end of the dance is smoother than the rest: its only clear photograph is small.
 
 ## A46172S
 
@@ -1668,7 +1668,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beau
 5. The drum and scrolls of the tower are evenly stamped and over-smooth; the rear wall is a murky grey-brown
 6. The bulging front step is much larger than in the photograph, and the lamp post is a pale double lantern where the photograph has a dark, square-headed post
 
-**Next:** The bed and hedge are almost without flowers, where the photograph has masses of pink and white.
+**Next:** The roses now flower, salmon beside this arch and blush elsewhere, but the photograph has still more bloom in the hedge behind.
 
 ## A45560S
 
@@ -2556,7 +2556,7 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 | 04 buildings beyond | fail | fail | Pedestal, shrub and orange fence in the way |
 | 05 paving and forecourt | fail | fail | Grit without a joint, tall daisies |
 
-**Next:** The foreground is a tall meadow of daisies. The photograph has low, dark clumps with gaps.
+**Next:** The flowers are brighter against their leaves than in the photograph, and the kerb of Lambert's lawn shows behind the northern band.
 
 ## A46163S
 
@@ -2793,7 +2793,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 2. The frieze and the statue group: the photograph has shallow, delicate, crowded carving and crisp figures. The scene has fat, widely spaced cut-out figures on the frieze and smooth, faceless statues.
 3. Walls and light: the photograph's walls glow creamy white and almost merge with the bright, wet ground. The scene's walls are dull blue-grey with blotches and stray light streaks, and the ground is dry with a conspicuous kerb that the photograph does not show. *Does not count: the wet ground.*
 
-**Next:** The frieze has flat cut-out figures. The photograph has shallow, delicate, crowded carving.
+**Next:** The frieze's faces are softer than in the photograph, because the picture of the plaster it is carved from is small.
 
 ## CNAM-II-33
 
@@ -3000,7 +3000,7 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 4. Brown streaks down the shaded sides of the statues; light on them is harder than in the plate
 5. Curtain folds too blue and bold; thick black window frames
 
-**Next:** The frieze has flat silhouettes. The photograph has large, overlapping figures in shallow, fine carving.
+**Next:** The faces and hands of the frieze are softer than in the photograph.
 
 ## A47175S
 
@@ -3082,7 +3082,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 2. Lower foreground: the photograph shows small stone setts in clear curved rows across the whole road, meeting pale gravel. The scene has a smooth, blurred beige road with a raised kerb and no setts.
 3. Left edge: the photograph shows a neighbouring gallery with a dark tiled eave, pierced beam, patterned marble pillar and flowers above. The scene has only a blank grey wall. The thick lamp post at the right edge is missing too.
 
-**Next:** The neighbouring gallery at the left edge has a dark tiled eave, a pierced beam and a patterned marble pillar, which are simpler here.
+**Next:** The street before the kerb is laid with setts in the photograph and is smooth here.
 
 ## CNAM-II-48
 
@@ -3186,14 +3186,14 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 
 ## A46158S
 
-**French gallery · Court of the furniture makers** · matters 5 of 5
+**French gallery · First court and class 7** · matters 5 of 5
 
 | Photograph |  |
 |---||
 | <img src="../../public/photos/thumbs/A46158S.webp" width="300" alt="Photograph A46158S"> |  |
 | Outline score |  |
 
-**Next:** The porch is about 12 % too low. The tower, the window, the gable and the door all fall in line with the photograph, but the posts and the roof do not reach high enough.
+**Next:** The painted panel at the right edge shows only as a strip in the photograph. Its place is plain here.
 
 ## A46179S
 

@@ -36,7 +36,7 @@ export const roundWood = `
 vec3 girths(){ return vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)); }
 vec3 rounded(vec3 p,float root){
   vec3 g=girths();
-  return p+normal*root*root*(sqrt(g.x*g.y)/g-1.);
+  return p+normal*root*root*(sqrt(g.x*sqrt(g.x*g.y))/g-1.);
 }
 `
 // Leaves throw shadows on each other that are finer than the shadow map. Along
@@ -120,7 +120,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         float barkTone=dot(diffuseColor.rgb,vec3(.3,.6,.1));
         diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.05,1.,.88),.4);
         // In June the trunks are dark, darkest in the furrows (A46137S).
-        diffuseColor.rgb*=.5+.5*smoothstep(.04,.42,barkTone);
+        diffuseColor.rgb*=.75+.25*smoothstep(.04,.42,barkTone);
         // Limbs keep a smoother, paler and greyer skin than the old trunk.
         float aged=smoothstep(.9,1.,vLeaf.w);
         diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.16,.15,.128)*(.7+.9*barkTone),.4),diffuseColor.rgb,aged);
@@ -156,7 +156,8 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
           '#include <lights_fragment_end>',
           `
         #include <lights_fragment_end>
-        float open=mix(.14,1.,smoothstep(.05,.9,vLeaf.x));
+        // The traced light already knows the crown overhead, so only the crease is dimmed here.
+        float open=mix(.45,1.,smoothstep(.05,.6,vLeaf.x));
         reflectedLight.indirectDiffuse*=open*mix(1.,.7,splash);
         reflectedLight.indirectSpecular*=open*.6;`,
         )

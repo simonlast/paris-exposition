@@ -6,7 +6,10 @@
 // The goal file says what is wanted, in fractions of the plate from its top
 // left corner:
 //   export const want = (x, y) => 1 for leaves, a negative number for clear, 0 for either
-//   export const free = [[x, z], ...]    trees that may change
+//   export const free = [[x, z], ...]    trees that may change. A third entry has
+//     options for one tree: a trunk that shows needs a tall tree to be thick.
+//   export const sunny = [[x, y, z], ...]   optional: corners of a wall or court
+//     that lies in the sun. Leaves between it and the sun count against a tree.
 //   export const options = { height: [13, 16], width: [0.4, 0.6], turns: 24 }
 // Listing the trees takes the assembled scene, about two minutes. They are kept
 // in .test/standing.json; delete it after trees have moved.
@@ -18,7 +21,7 @@ import * as T from 'three'
 import { createServer } from 'vite'
 
 const [id, goalFile] = process.argv.slice(2)
-const { want, free, options } = await import(pathToFileURL(resolve(goalFile)))
+const { want, free, options, sunny } = await import(pathToFileURL(resolve(goalFile)))
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   optimizeDeps: { noDiscovery: true },
@@ -31,11 +34,16 @@ if (!existsSync(list)) {
   await assemble(mod)
   const { standing } = await mod('foliage')
   mkdirSync('.test', { recursive: true })
-  writeFileSync(list, JSON.stringify(standing.map(({ tree, form, matrix }) => ({ ...tree, form, matrix: matrix.elements }))))
+  writeFileSync(
+    list,
+    JSON.stringify(
+      standing.map(({ tree, form, matrix }) => ({ ...tree, form, matrix: matrix.elements })),
+    ),
+  )
 }
 const trees = JSON.parse(readFileSync(list, 'utf8'))
 const { readTrees } = await mod('treeMesh')
-const { treeDepth } = await mod('foliage')
+const { treeDepth, treeForm } = await mod('foliage')
 const packed = gunzipSync(readFileSync('src/trees.bin'))
 const forms = readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength))
 
@@ -48,40 +56,80 @@ camera.updateProjectionMatrix()
 camera.projectionMatrix.elements[9] = match.shift * 2
 const view = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
 
+const views = [view]
+if (sunny) {
+  // The court as the sun sees it, filling a second picture.
+  const { sun } = (await mod('parisLight')).parisLight(id, true)
+  console.log(
+    'sun',
+    sun
+      .toArray()
+      .map((v) => v.toFixed(2))
+      .join(' '),
+  )
+  const lamp = new T.OrthographicCamera(-1, 1, 1, -1, -60, 60)
+  lamp.position.set(...sunny[0])
+  lamp.lookAt(lamp.position.clone().sub(sun))
+  lamp.updateMatrixWorld()
+  const box = new T.Box3().setFromPoints(
+    sunny.map((p) => new T.Vector3(...p).applyMatrix4(lamp.matrixWorldInverse)),
+  )
+  Object.assign(lamp, { left: box.min.x, right: box.max.x, bottom: box.min.y, top: box.max.y })
+  lamp.updateProjectionMatrix()
+  views.push(lamp.projectionMatrix.clone().multiply(lamp.matrixWorldInverse))
+}
+
 const [wide, high] = [64, 48]
 const leaf = new T.Vector3()
 // Leaves of one tree in each cell of the plate.
 function cover(tree, { height, width, angle }) {
-  const { leaves, count } = forms[tree.form]
+  // Half the directions belong to a second form of chestnut.
+  const { leaves, count } = forms[treeForm({ ...tree, angle })]
   const h = height * (tree.matrix[5] / tree.height)
   const matrix = new T.Matrix4()
     .makeRotationY(angle)
     .scale(new T.Vector3(h * width, h, h * width * (tree.wall || tree.forked ? 1 : treeDepth(angle))))
     .setPosition(tree.x, tree.matrix[13], tree.z)
-  const cells = new Float32Array(wide * high)
-  for (let i = 0; i < count; i += 2) {
-    leaf
-      .set(leaves.getInt16(20 * i, true), leaves.getInt16(20 * i + 2, true), leaves.getInt16(20 * i + 4, true))
-      .divideScalar(2000)
-      .applyMatrix4(matrix)
-      .applyMatrix4(view)
-    if (Math.abs(leaf.z) > 1 || Math.abs(leaf.x) >= 1 || Math.abs(leaf.y) >= 1) continue
-    cells[Math.floor(((1 - leaf.y) / 2) * high) * wide + Math.floor(((leaf.x + 1) / 2) * wide)]++
-  }
+  const cells = new Float32Array(wide * high * views.length)
+  for (const [v, view] of views.entries())
+    for (let i = 0; i < count; i += 2) {
+      leaf
+        .set(
+          leaves.getInt16(20 * i, true),
+          leaves.getInt16(20 * i + 2, true),
+          leaves.getInt16(20 * i + 4, true),
+        )
+        .divideScalar(2000)
+        .applyMatrix4(matrix)
+        .applyMatrix4(view)
+      if (Math.abs(leaf.z) > 1 || Math.abs(leaf.x) >= 1 || Math.abs(leaf.y) >= 1) continue
+      cells[
+        v * wide * high +
+          Math.floor(((1 - leaf.y) / 2) * high) * wide +
+          Math.floor(((leaf.x + 1) / 2) * wide)
+      ]++
+    }
   return cells
 }
 const add = (sum, cells) => cells.forEach((c, i) => (sum[i] += c))
-const goal = Float32Array.from({ length: wide * high }, (_, i) => want(((i % wide) + 0.5) / wide, (Math.floor(i / wide) + 0.5) / high))
+const goal = Float32Array.from({ length: wide * high }, (_, i) =>
+  want(((i % wide) + 0.5) / wide, (Math.floor(i / wide) + 0.5) / high),
+)
+const all = goal.reduce((sum, w) => sum + Math.max(0, w), 0)
+const clear = views.length > 1 ? all / (wide * high) : 0
 const score = (cells) => {
-  let all = 0,
-    sum = 0
+  let sum = 0
   cells.forEach((c, i) => {
-    sum += goal[i] * Math.min(1, c / 2.5)
-    all += Math.max(0, goal[i])
+    sum += (goal[i] ?? -clear) * Math.min(1, c / 2.5)
   })
   return sum / all
 }
 const show = (cells) => {
+  if (sunny)
+    console.log(
+      'shaded',
+      Math.round((100 * cells.slice(wide * high).filter((c) => c > 1).length) / (wide * high)) + ' %',
+    )
   for (let y = 0; y < high; y += 2) {
     const row = Array.from({ length: wide }, (_, x) => cells[y * wide + x] + cells[(y + 1) * wide + x])
     console.log(row.map((c) => (c > 8 ? '#' : c > 2 ? '+' : c ? '.' : ' ')).join(''))
@@ -89,16 +137,36 @@ const show = (cells) => {
 }
 
 const chosen = free.map(([x, z]) => trees.find((t) => Math.hypot(t.x - x, t.z - z) < 0.6))
-const base = new Float32Array(wide * high)
-for (const t of trees) if (!chosen.includes(t) && Math.hypot(t.x - match.x, t.z - match.z) < 20) add(base, cover(t, { width: 1, angle: 0, ...t }))
+const base = new Float32Array(wide * high * views.length)
+for (const t of trees)
+  if (!chosen.includes(t) && Math.hypot(t.x - match.x, t.z - match.z) < 30)
+    add(base, cover(t, { width: 1, angle: 0, ...t }))
 const now = base.slice()
 for (const t of chosen) add(now, cover(t, { width: 1, angle: 0, ...t }))
+if (sunny) {
+  // Which trees stand in the light, to choose the ones that may change.
+  const shade = (t) =>
+    cover(t, { width: 1, angle: 0, ...t })
+      .slice(wide * high)
+      .filter((c) => c > 1).length
+  for (const t of trees.filter((t) => Math.hypot(t.x - sunny[0][0], t.z - sunny[0][2]) < 40)) {
+    const share = shade(t) / (wide * high)
+    if (share > 0.02)
+      console.log(
+        'in the sun',
+        t.x.toFixed(1),
+        t.z.toFixed(1),
+        t.height.toFixed(1),
+        Math.round(100 * share) + ' %',
+      )
+  }
+}
 console.log('now', score(now).toFixed(2))
 show(now)
 
-const choices = chosen.map((t) =>
-  options.height.flatMap((height) =>
-    options.width.flatMap((width) =>
+const choices = chosen.map((t, i) =>
+  (free[i][2] ?? options).height.flatMap((height) =>
+    (free[i][2] ?? options).width.flatMap((width) =>
       Array.from({ length: options.turns }, (_, i) => {
         const form = { height, width, angle: +((i * 2 * Math.PI) / options.turns).toFixed(2) }
         return [form, cover(t, form)]

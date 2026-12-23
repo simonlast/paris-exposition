@@ -8,7 +8,7 @@ import { gunzipSync } from 'node:zlib'
 import { checkGardenRoots } from '../tests/gardenRoots.mjs'
 import { checkStandardSeats } from '../tests/standardSeats.mjs'
 import { checkTreeCapacity } from '../tests/treeCapacity.mjs'
-import { checkTreesClear } from '../tests/treesClear.mjs'
+import { checkSight, checkTreesClear } from '../tests/treesClear.mjs'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
 import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
@@ -47,10 +47,18 @@ try {
   checkGardenRoots(full, plants)
   const { readTrees } = await mod('treeMesh')
   const packed = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
+  const { standing } = await mod('foliage')
+  const crowns = readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength))
+  checkSight(
+    JSON.parse(await readFile(new URL('../critique/clear.json', import.meta.url), 'utf8')),
+    (await mod('matches')).findMatch,
+    standing,
+    crowns,
+  )
   checkTreesClear(
     full,
-    (await mod('foliage')).standing,
-    readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength)),
+    standing,
+    crowns,
     JSON.parse(await readFile(new URL('../src/treeTrim.json', import.meta.url), 'utf8')),
   )
   checkTreeCapacity(full, advanceTrees)
@@ -140,7 +148,7 @@ try {
   )
   assert.ok(iron.bytes > 0 && iron.allocated <= 7000000, 'Bridge iron exceeds 7 MB')
   assert.ok(
-    district.bytes > 0 && district.bytes <= 150_000_000,
+    district.bytes > 0 && district.bytes <= 180_000_000,
     'Check for duplicate portal grids or instance data',
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')

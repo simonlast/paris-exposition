@@ -85,7 +85,17 @@ import { offices } from '../outer/offices.ts'
 import { coaster } from '../outer/coaster.ts'
 import { amusementPark } from '../outer/park.ts'
 import { parkDeck, parkStrut } from '../outer/parkDeck.ts'
-import { parkBay, parkCarving, parkGate, parkLace, parkNiche, parkPost, parkShops, parkTower, parkTowerCarving } from '../outer/parkFront.ts'
+import {
+  parkBay,
+  parkCarving,
+  parkGate,
+  parkLace,
+  parkNiche,
+  parkPost,
+  parkShops,
+  parkTower,
+  parkTowerCarving,
+} from '../outer/parkFront.ts'
 import { quaiWall } from '../outer/quaiWall.ts'
 import { parkHall } from '../outer/parkHall.ts'
 import { presse } from '../outer/presse.ts'
@@ -128,6 +138,8 @@ import {
   petitCourt,
 } from '../petit/court.ts'
 import { petitFront } from '../petit/front.ts'
+import { bargeQuay } from '../river/bargeQuay.ts'
+import { bankFrame, posterFence, posterFrame, posterPaper } from '../river/posterFence.ts'
 import { site as petitSite } from '../petit/plan.ts'
 import { petitBack, petitCorner, petitRound, petitSide } from '../petit/sides.ts'
 import { espritCurtains, espritNouveau } from '../outer/espritNouveau.ts'
@@ -224,11 +236,15 @@ export function coursFrames() {
       .makeRotationY(franche.turn * rad)
       .setPosition(franche.site.x, 0, franche.site.z),
     alpes: new T.Matrix4().makeRotationY(alpes.turn * rad).setPosition(alpes.site.x, 0, alpes.site.z),
-    limoges: new T.Matrix4().makeRotationY(limoges.turn * rad).setPosition(limoges.site.x, 0, limoges.site.z),
+    limoges: new T.Matrix4()
+      .makeRotationY(limoges.turn * rad)
+      .setPosition(limoges.site.x, 0, limoges.site.z),
     elegance: new T.Matrix4()
       .makeRotationY(elegance.turn * rad)
       .setPosition(elegance.site.x, 0, elegance.site.z),
-    ringuet: new T.Matrix4().makeRotationY(ringuet.turn * rad).setPosition(ringuet.site.x, 0, ringuet.site.z),
+    ringuet: new T.Matrix4()
+      .makeRotationY(ringuet.turn * rad)
+      .setPosition(ringuet.site.x, 0, ringuet.site.z),
     clos: new T.Matrix4().makeRotationY(clos.turn * rad).setPosition(clos.site.x, 0, clos.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
@@ -277,6 +293,8 @@ export const coursForms = {
   "L'Esprit Nouveau curtains": () => espritCurtains(),
   'Halte-relais': () => halteRelais(),
   "Porte d'Orsay": () => porteOrsay(),
+  'Poiret fence': posterFence,
+  'Barge quay': bargeQuay,
   // Beyond the main gate, see src/petit.
   'Petit Palais front': petitFront,
   'Petit Palais side': petitSide,
@@ -535,6 +553,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     'Petit Palais front',
     new T.Matrix4().makeRotationY(-petitSite.bearing * rad).setPosition(petitSite.x, 0, petitSite.z),
   )
+  add('Poiret fence', posterFrame())
+  add('Barge quay', bankFrame())
+  within(posterFrame(), posterPaper)
   for (const place of petitCourt) add(place.name, petitCourtFrame(place))
   within(petitCourtFrame(petitCourt[0]), courtLawns)
   for (const { name, x, z, turn } of petitRound)
