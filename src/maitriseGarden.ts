@@ -1,3 +1,4 @@
+import { courtFloor } from './clichySites.ts'
 import { galerie, walk } from './galerie/layout.ts'
 import { bankHeight } from './ground/bank.ts'
 // World metres. The gallery terrace is independent of the pavilion's
@@ -89,9 +90,8 @@ export const frontTurf = (x: number, z: number) => bankHeight(frontPlot, x, z, r
 export const pointTurf = (x: number, z: number) => bankHeight(pointLawn, x, z, rise, 0.6)
 export const lawnPlot = { west: 38.3, east: 44.9, back: 236, deep: 4.1 }
 export const fountain = { x: 42.3, z: 240.2 }
-// The mast's square foot and its four arms, and the jar at the pavilion's
-// corner. A45532S and the air photograph of May 1925.
-export const mast = { x: 51.6, z: 205.8, half: 1.05, reach: 2.3 }
+// The jar at the pavilion's corner, A45532S. A mast stood on the walk at 51.6,
+// 205.8 in May and June. A47099 of 24 September shows open ground there.
 export const thirdJar = { x: 45.5, z: 215.32 }
 // Shrubs fill the square, set back behind a strip of grass on the south side.
 export function inFrontShrubs(x: number, z: number, pad = 0) {
@@ -133,11 +133,16 @@ export function maitriseGardenHeight(x: number, z: number) {
     z > south + run + tread + bowed(gardenEnds[0].right)
   )
     return 0
-  const rise = (d: number) => height * Math.max(0, Math.min(1, 1 + (d - tread / 2) / (count * tread)))
+  const rise = (d: number, low = 0) => low + (height - low) * Math.max(0, Math.min(1, 1 + (d - tread / 2) / (count * tread)))
   for (const e of gardenEnds)
     if (x >= e.left && x <= e.right && z - e.z - bowed(x) > -tread) return rise(e.z + bowed(x) - z)
   if (z < north || z > (x >= gardenEnds[0].right ? terrace.aisleEnd : south)) return 0
-  if (Math.abs(z - axis) <= half) return rise(x - head)
+  if (Math.abs(z - axis) <= half) {
+    // Its lowest tread is level with the avenue. A hair more keeps it from
+    // reading as open ground.
+    const y = rise(x - head, courtFloor)
+    return y > courtFloor + 0.01 ? Math.max(0.001, y) : 0
+  }
   return x >= terraceEdge(z) ? height : 0
 }
 // The gallery controls its own piers and windows. A visitor on either
@@ -155,10 +160,6 @@ export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
     z < lawnEdge(x) + pad
   )
     return true
-  const u = Math.abs(x - mast.x),
-    v = Math.abs(z - mast.z)
-  if (Math.max(u, v) < mast.half + pad) return true
-  if (Math.abs(u - v) < 1.414 * (0.1 + pad) && Math.hypot(u, v) < mast.reach + pad) return true
   if (Math.hypot(x - thirdJar.x, z - thirdJar.z) < 0.56 + pad) return true
   if (Math.hypot(x - fountain.x, z - fountain.z) < 0.5 + pad) return true
   if (

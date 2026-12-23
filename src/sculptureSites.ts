@@ -1,3 +1,4 @@
+import { courtFloor } from './clichySites.ts'
 import { facing as townFacing, level, townFoot, towns, fountains as concordeFountains } from './backdrop/concordePlan.ts'
 import { alpes, niche, pier } from './cours/alpesPlan.ts'
 import { limoges } from './cours/limogesPlan.ts'
@@ -34,7 +35,7 @@ type Look = {
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
   // Painted another colour below this height, in metres.
-  low?: { under: number; colour: number }
+  low?: { under: number; colour: number; hollow?: number }
 }
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
@@ -246,12 +247,12 @@ export const stuffs = {
   arcadePlaster: {
     colour: 0xb7b09c,
     bloom: 0xc3bdac,
-    hollow: 0x968a6e,
+    hollow: 0x665a40,
     roughness: 0.84,
     metalness: 0,
     weather: 0.45,
-    // The panel below the bunch is yellower than the bunch and about as light (A45572S).
-    low: { under: 2, colour: 0xbda671 },
+    // Cream over gold in the panel below: the gold shows in every hollow (A47099 enlarged, A45572S).
+    low: { under: 2, colour: 0xc6bb97, hollow: 0x7d5f2e },
   },
   // Cream paint with old gold left in the hollows.
   gilt: {
@@ -422,7 +423,7 @@ export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 const pylonFace = 0.302
 // Where the woman with the sword stands, solved from A45571X and A45590 together
 // with the gallery and Lambert's fence.
-export const swordBearer = { x: 36.47, y: 0.341, z: 170.5 }
+export const swordBearer = { x: 36.47, y: 0.341 + courtFloor, z: 170.5 }
 // Dejean's Welcome on her block before the Porte de la Concorde: `gateRing.statue` in
 // cours/plan.ts, enlarged and turned with the gate.
 export const welcome: Site = {
@@ -544,7 +545,7 @@ const placed: Site[] = [
       y: floorAt(z) + 1.273,
       z,
       facing: back ? 90 : -90,
-      reach: 26,
+      reach: 45,
     }
   }),
   {
@@ -564,7 +565,7 @@ const placed: Site[] = [
     cast: 'clichy-marble',
     stuff: 'marble',
     x: 37.15,
-    y: 0.24,
+    y: 0.24 + courtFloor,
     z: 172.9,
     facing: 98,
     reach: 30,

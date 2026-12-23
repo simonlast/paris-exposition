@@ -110,6 +110,27 @@ export const survey: (Match & { scope: string })[] = [
     aspect: wide,
     scope: 'North pavilion, pylon, archer and Pomone',
   },
+  // Solved on sixteen edges of Pomone, from the lantern to the plinth, to about
+  // 3 pixels of 880, with the plate held upright.
+  {
+    id: 'CNAM-II-4',
+    plate: 'Cnum',
+    preview: true,
+    name: 'Pomone from the corner',
+    stop: 0,
+    ref: '48',
+    x: -1.982,
+    z: 114.341,
+    y,
+    eye: 1.235,
+    yaw: 93.011,
+    pitch: 0,
+    roll: 0.815,
+    fov: 29.06,
+    shift: 0.268,
+    aspect: 880 / 636,
+    scope: 'Entrance, lantern, copings and garden room · chairs stand by eye',
+  },
   {
     id: 'A45595S',
     ev: 0.3,

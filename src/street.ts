@@ -223,17 +223,47 @@ const ceilingRail = casting(
     ...ribSection.map(([x, d]) => new T.Vector2(x, -d)),
   ],
 ).rotateY(Math.PI / 2)
-const ceilingTie = casting(
-  [new T.Vector2(-0.175, 0.006), new T.Vector2(0.175, 0.006)],
-  [
-    [-0.175, -0.035],
-    [-0.165, -0.048],
-    [-0.145, -0.052],
-    [0.145, -0.052],
-    [0.165, -0.048],
-    [0.175, -0.035],
-  ].map(([x, y]) => new T.Vector2(x, y)),
-)
+// A45530. A cross piece is straight along a painted panel and swells out over
+// the plain red one, about 4 cm at its middle. `sides` are the edges that swell.
+function tie(half: number, top: number, bottom: number, sides: readonly (-1 | 1)[]) {
+  const shape = new T.Shape(
+    [
+      [-half, top],
+      [half, top],
+      [half, bottom + 0.017],
+      [half - 0.01, bottom + 0.004],
+      [half - 0.03, bottom],
+      [0.03 - half, bottom],
+      [0.01 - half, bottom + 0.004],
+      [-half, bottom + 0.017],
+    ].map(([x, y]) => new T.Vector2(x, y)),
+  )
+  const geo = new T.ExtrudeGeometry(shape, {
+    depth: 1,
+    steps: sides.length ? 14 : 1,
+    bevelEnabled: false,
+  })
+  geo.translate(0, 0, -0.5)
+  const p = geo.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      side = Math.sign(x) as -1 | 1
+    if (sides.includes(side)) p.setX(i, x + side * 0.038 * (1 - 4 * p.getZ(i) ** 2))
+  }
+  geo.computeVertexNormals()
+  return geo
+}
+const tieSet = (half: number, top: number, bottom: number) => ({
+  [-1]: tie(half, top, bottom, [-1]),
+  0: tie(half, top, bottom, []),
+  1: tie(half, top, bottom, [1]),
+})
+const ceilingTies = tieSet(0.175, 0.006, -0.052),
+  portalTies = tieSet(0.098, 0.018, -0.08)
+// Which edge of the cross piece before row `i` borders a red panel.
+function redSide(row: number, col: number, first: boolean, last: boolean): -1 | 0 | 1 {
+  return (row + col) % 2 ? (last ? 0 : 1) : first ? 0 : -1
+}
 // The lamp channels meet narrow side returns. A45530 shows a step on
 // both sides and a very narrow bright outside edge in raking light.
 const ceilingMargin = casting(
@@ -1212,7 +1242,7 @@ function block(
           turn * width,
           0.034,
           turn * depth,
-          paint ? 0xffffff : central ? 0x735c50 : soffitRed,
+          paint ? 0xffffff : central ? 0x695e5d : soffitRed,
           paint ? artFinish : fieldFinish,
           paint ? face : cube,
         )
@@ -1249,7 +1279,7 @@ function block(
             length - start,
             1,
             1,
-            0xaea89e,
+            0xaeadad,
             overhead,
             ceilingRail,
           )
@@ -1268,9 +1298,11 @@ function block(
               trim ? (front - start) / 0.35 : 1,
               1,
               pitch - 0.4,
-              0xbab7ac,
+              0xbabdbc,
               overhead,
-              ceilingTie,
+              ceilingTies[
+                (redSide(i, v, i === 0, i === joints.length - 1) * (j === 2 ? -1 : 1)) as -1 | 0 | 1
+              ],
             )
             if (i === joints.length - 1) break
             const first = joints[i] + (trim ? 0.089 : 0.166)
@@ -1290,7 +1322,17 @@ function block(
       for (let v = -1; v <= 1; v++) {
         for (let l = 0; l < rows; l++) {
           field(l, v, (l + 0.5) / rows, 1.412, length / rows - 0.12, 1.216)
-          board(l / rows, 0.031, v * 1.412, 0.196, 0.098, 1.257, 0xb8a991)
+          board(
+            l / rows,
+            0,
+            v * 1.412,
+            1,
+            1,
+            1.257,
+            0xb8a991,
+            stucco,
+            portalTies[redSide(l, v, l === 0, false)],
+          )
         }
       }
     }

@@ -20,7 +20,7 @@ The residuals are 0.40 to 0.57 per cent of the picture height. Each pavilion is 
 ## What the plates show
 
 * A45590 gives the six steps, .385 by .125 m and 1.36 m clear, the turf slopes beside them, the porch bays and the circular monogram.
-* A45571X and A47098 show the river side. The paving there is level with the gallery and runs past the chairs, with no steps in view. The flower beds hold pelargoniums in reds, pinks and white among leafier plants.
+* A45571X and A47098 show the river side. The paving there is level with the gallery and runs past the chairs, with no steps in view. The flower beds hold pelargoniums in reds, pinks and white among leafier plants. A47098 is located: camera at (56.15, 160.87), eye 1.53 m, field of view 37.9 degrees. Its pillars agree with the other three photographs within 1 to 2 percent, its beam sits 6 percent lower.
 * A45499S gives the bronze pylon with its leaded crystal and low block, and the planted terrace with its urn and rail.
 * A45568S gives the openwork plaster flowers on the trellis behind the archer.
 

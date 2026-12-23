@@ -2,6 +2,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { box, flagstone, group, relief, drum } from './kit.ts'
 import { level } from './clichySites.ts'
 import { eastern, turf } from './lambertSites.ts'
+import { courtFloor } from './clichySites.ts'
 import { swordBearer } from './sculptureSites.ts'
 
 // Silhouette study of the seated stone figure, from A47977S.
@@ -93,7 +94,7 @@ export const archer = swordBearer
 export function court() {
   // Threshold stones cross the court from the lawn to the foot of the slope.
   // They lie a little askew. A45590.
-  group(40, 0, 176.2, -9, () => {
+  group(40, courtFloor, 176.2, -9, () => {
     for (const [v, joints] of [
       [-0.6, [-1.1]],
       [0, [-1.5, 0.6]],

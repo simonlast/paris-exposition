@@ -37,7 +37,7 @@ const blend = (a: number, b: number, t: number) => {
 const ironPaint = (seed: number) => (x: number, y: number, z: number) => {
   const n = noise(x * 31 + z * 23, y * 27, seed),
     rust = noise(x * 13 + 7, y * 15 + z * 11, seed + 3)
-  const c = tone(0x6b5f51, 0.82 + 0.38 * n)
+  const c = tone(0x7d7263, 0.82 + 0.38 * n)
   if (rust > 0.7) return blend(c, 0x674c3d, 0.4)
   // Bare metal shows where hands and shoes have rubbed.
   return n > 0.8 ? blend(c, 0xa09684, 0.45) : y < 0.03 ? blend(c, 0x6b5746, 0.5) : c
@@ -345,7 +345,7 @@ function slatForm(seed: number, shut: boolean, fine: boolean) {
         round,
         (x, a, b) => ahead([x, y - a, z], 0.0165 + b + a * 0.29 - 0.016 * (1 - (x / 0.2055) ** 2)),
         // Handled more than the seat, so darker.
-        grain(blend(woods[Math.floor(roll(k, 9, seed) * woods.length)], 0x8a705a, 0.42), 20 + k),
+        grain(blend(woods[Math.floor(roll(k, 9, seed) * woods.length)], 0x8f8072, 0.26), 20 + k),
       ),
     )
     if (fine)

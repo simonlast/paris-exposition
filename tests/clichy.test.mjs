@@ -1,3 +1,4 @@
+import { courtFloor } from '../src/clichySites.ts'
 import * as T from 'three'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -27,7 +28,7 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
       v = z + turn / 2
     const arrival = (y) => first(u - 1, y, v + 1, 1, 0, -1).distance
     near(arrival(0.69), Math.SQRT2)
-    near(arrival(3.303), Math.SQRT2)
+    near(arrival(3.433), Math.SQRT2)
     near(first(u - 0.64, 2.658, v + 1.36, 1, 0, -1).distance, Math.SQRT2 + 0.435)
     assert.ok(!walkable(u, v))
     assert.ok(walkable(u - 0.89, v + 0.89))
@@ -40,7 +41,7 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
 })
 
 test('Every inscription stands clear of the upper cornice on its own face', () => {
-  const target = ['west', 'east', 'corner', 'front']
+  const target = ['west', 'east', 'corner', 'front', 'north']
   for (const face of target) {
     const shape = reliefTemplate('sign-clichy-' + face)
     const { position, normal: facing } = shape.attributes
@@ -70,7 +71,7 @@ test('Every inscription stands clear of the upper cornice on its own face', () =
       }
     }
     // The front's lines repeat on the west face of both displays.
-    assert.equal(count, { west: 1, east: 1, corner: 2, front: 4 }[face])
+    assert.equal(count, { west: 1, east: 1, corner: 2, front: 4, north: 1 }[face])
   }
 })
 test('Six risers toward the avenue, grade follows the visible treads', () => {
@@ -83,8 +84,10 @@ test('Six risers toward the avenue, grade follows the visible treads', () => {
       for (const side of [-1, 1]) {
         const v = z + side * 0.306
         assert.ok(walkable(x, v))
-        near(first(x, 1.8, v, 0, -1, 0).point.y, (j + 1) * 0.125)
-        near(groundHeight(x, v), (j + 1) * 0.125)
+        // From the lower court up to the floor of the gallery.
+        const tread = courtFloor + ((j + 1) * (0.75 - courtFloor)) / 6
+        near(first(x, 1.8, v, 0, -1, 0).point.y, tread)
+        near(groundHeight(x, v), tread)
       }
     }
   }
@@ -125,9 +128,10 @@ test('Continuous foot route from the avenue, along the gallery and out onto the 
       assert.ok(Math.abs(h - prev) < 0.025)
       if (i % 4) continue
       const floor = first(x, h + 1.62, z, 0, -1, 0)
+      // On the stair the way slopes, so it is off by up to half a riser.
       // Past the platform the paving belongs to the arcade, tested with it.
       // The ground itself is not in this scene. Its height is the paving's.
-      if (x < g.back) near(floor?.point.y ?? clichyFloor(x, z), h, 0.07)
+      if (x < g.back) near(floor?.point.y ?? clichyFloor(x, z), h, 0.08)
       const ceiling = first(x, h + 0.06, z, 0, 1, 0)
       if (x > g.west - 0.1 && x < g.east + 0.1) assert.ok(ceiling && ceiling.point.y - level > 2.27)
       if (ceiling) assert.ok(ceiling.point.y - h > 2.18)
@@ -146,6 +150,6 @@ test('Continuous foot route from the avenue, along the gallery and out onto the 
     [34.098, 191.451],
   ]) {
     assert.ok(walkable(x, z))
-    near(groundHeight(x, z), 0)
+    near(groundHeight(x, z), clichyFloor(x, z))
   }
 })
