@@ -2,6 +2,7 @@ import * as T from 'three'
 import { arrive } from '../arrive.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
 import { galleryAt } from '../model.ts'
+import { onlyOnCard } from './pictures.ts'
 
 // Directional indirect light for the whole site, traced offline by
 // tools/bounce.py. One texture each for bounced colour with sky visibility,
@@ -36,7 +37,7 @@ export async function loadBounce(url: string) {
   map.format = T.RGBAFormat
   map.minFilter = map.magFilter = T.LinearFilter
   map.needsUpdate = true
-  return map
+  return onlyOnCard(map)
 }
 
 const cell = grid.extent.map((v, i) => v / grid.counts[i])
