@@ -14,11 +14,11 @@ bridge-B=?day=B#0,1.5,-74,1.62,180,2,0,-1,explore
 bridge-C=?day=C#0,1.5,-74,1.62,180,2,0,-1,explore
 bridge-D=?day=D#0,1.5,-74,1.62,180,2,0,-1,explore
 bridge-E=?day=E#0,1.5,-74,1.62,180,2,0,-1,explore
-avenue-A=?day=A#0,0.4,268,1.62,181.5,3,0,-1,explore
-avenue-B=?day=B#0,0.4,268,1.62,181.5,3,0,-1,explore
-avenue-C=?day=C#0,0.4,268,1.62,181.5,3,0,-1,explore
-avenue-D=?day=D#0,0.4,268,1.62,181.5,3,0,-1,explore
-avenue-E=?day=E#0,0.4,268,1.62,181.5,3,0,-1,explore
+avenue-A=?day=A#0,0.4,274.6,1.62,181.5,3,1,-1,explore
+avenue-B=?day=B#0,0.4,274.6,1.62,181.5,3,1,-1,explore
+avenue-C=?day=C#0,0.4,274.6,1.62,181.5,3,1,-1,explore
+avenue-D=?day=D#0,0.4,274.6,1.62,181.5,3,1,-1,explore
+avenue-E=?day=E#0,0.4,274.6,1.62,181.5,3,1,-1,explore
 trees-A=?day=A#0,-80,285,1.62,-45,3,0,-1,explore
 trees-B=?day=B#0,-80,285,1.62,-45,3,0,-1,explore
 trees-C=?day=C#0,-80,285,1.62,-45,3,0,-1,explore
