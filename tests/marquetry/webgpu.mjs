@@ -86,6 +86,8 @@ try {
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
       }
+      if (gpu && !over.count.waited)
+        console.error('No draw of three.js waited until it was known what shows')
       return { ...all, ...pieces }
     }, gpu)
     await page.close()
