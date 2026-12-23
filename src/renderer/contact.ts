@@ -1,9 +1,10 @@
 import { daylight } from '../daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
-import { squeezing, steadyPass } from './steady.ts'
+import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
+import { housed } from './shadow.ts'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
 
 // One invalid or extreme texel would spread through the glare mip chain as a
@@ -18,9 +19,10 @@ gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,
 export const look = {
   // Exposure against the plain light of the scene.
   exposure: 2 ** -0.18,
-  // Neutral film. Balanced towards blue, sunlit roads and stone looked like snow
-  // (A45551), and Simon found the walk cold.
-  balance: [1, 1, 1.01],
+  // Hardly blue. Further towards blue, sunlit roads and stone looked like snow
+  // (A45551). Quite neutral, nine plates of ten were cooler than ours. The walk has a
+  // film of its own, because Simon found it cold.
+  balance: [0.98, 1, 1.035],
   // How far light and shade part. One is what the light itself gives.
   depth: 1.5,
   // In the darkest tones the film flattens out again, below `toe` of that pale stone.
@@ -154,6 +156,7 @@ export function contactPass() {
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
+   ${freshness}
    // About three percent of the light spreads widely around bright sky and
    // sunlit stone. Four taps hide the blocks of each small level.
    vec3 veil(){
@@ -229,7 +232,10 @@ export function contactPass() {
      // Paintings, letters and carving take more than grass, which would sparkle.
      float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
      vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));
-     source=expand(clamp(c+crisp*fine*(c-side),low,min(high,vec3(.975))));
+     // Only as much as earlier frames have softened it.
+     vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
+     float kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
     if(strength>0.){
@@ -396,14 +402,14 @@ export function contactPass() {
         reach: { value: 1 },
         meter: uniforms.meter,
         walk: uniforms.walk,
-        outside: { value: new T.Vector2(1, 1) },
+        outside: { value: new T.Vector4(1, 1, 0.5, 0.16) },
       },
       depthTest: false,
       depthWrite: false,
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       // Read a coarse copy of the frame, mostly around the middle. Bright sky
       // counts for little, so looking up does not black out the street.
-      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter;uniform float lapse,walk,reach;uniform vec2 outside;
+      fragmentShader: `uniform sampler2D frame;uniform highp sampler2D opened,meter;uniform float lapse,walk,reach;uniform vec4 outside;
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
     vec2 sum=vec2(0.);
@@ -422,7 +428,7 @@ export function contactPass() {
     // A look out of a white room's door does not ask for more.
     wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),40.);
     // Out of doors it follows where one looks: a little wider towards deep shade.
-    if(walk>0.)wanted=max(wanted,outside.x*clamp(sqrt(.16/exp(sum.x/sum.y)),1.,outside.y));
+    if(walk>0.)wanted=max(wanted,outside.x*clamp(pow(outside.w/exp(sum.x/sum.y),outside.z),1.,outside.y));
     // Where sunlit paving fills the view, as from the air, the eye closes until the
     // road keeps its colour.
     if(walk>0.)wanted*=clamp(pow(.3/exp(sum.x/sum.y),.8),.5,1.);
@@ -469,6 +475,7 @@ export function contactPass() {
     uniforms.lapse.value = jumped ? -1 : dt
   }
   const steady = steadyPass(uniforms, contactShade)
+  Object.assign(uniforms, steady.uniforms)
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -500,7 +507,15 @@ export function contactPass() {
       : 0
     uniforms.gain.value = 2 ** (ev + above)
     const { balance, depth, open, glance } = walk ? daylight : { ...look, open: 0, glance: 0 }
-    iris.material.uniforms.outside.value.set(2 ** open, 2 ** glance)
+    // Under the trees the eye makes up for more of the missing light. Rooms and views
+    // from the air keep what they had.
+    const under = (1 - housed.value) * (1 - T.MathUtils.smoothstep(y, 6, 30))
+    iris.material.uniforms.outside.value.set(
+      2 ** open,
+      2 ** (glance + 0.8 * under),
+      0.5 + 0.5 * under,
+      0.16 + 0.24 * under,
+    )
     uniforms.tone.value.set(
       ...(balance.map((v) => v * look.exposure) as [number, number, number]),
       depth,

@@ -235,7 +235,9 @@ vec3 plainSky(vec3 c){
 }
 vec3 plainBounce(vec3 c){
   float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
-  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),.75*tinge);
+  // Out of doors half of its warmth goes as well. As traced, its red is 1.65 times its
+  // blue, and pale walls in shade came out browner than the same walls in the sun.
+  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),max(.75*tinge,.5*(1.-roomAir)));
 }
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
@@ -248,7 +250,9 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   float along=min(q.z,wing>0. ? rest : ${grid.extent[2].toFixed(4)}-q.z);
   float lantern=-1.;
   vec2 above=vec2(0.);
-  edge=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,min(q.y,${(grid.extent[1] + 1).toFixed(4)}-q.y));
+  edge=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,q.y)
+    // Over the top of the grid the traced light gives way slowly, or a line crosses the towers.
+    *smoothstep(0.,7.,${(grid.extent[1] + 1).toFixed(4)}-q.y);
   vec3 cellAt=q/${vec(cell)};
   cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
   cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
