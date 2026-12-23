@@ -141,6 +141,46 @@ test('A window at the edge of the screen is not drawn in every frame of a turn',
   assert.ok(drawn <= 9, `${drawn} times in 41 frames`)
 })
 
+test('Small windows far away are left alone while what they show stays put', () => {
+  const far = Array.from({ length: 12 }, (_, i) => [3 * i - 16, 2, 60 + 5 * i, 1, 1, Math.PI])
+  const { scene, sheets } = street(...far)
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(0, 1.7, 0)
+  const renderer = recorder()
+  const update = windowMirrors(sheets)
+  const frames = (n, at) => {
+    renderer.drawn.length = 0
+    let more
+    for (let i = 0; i < n; i++) {
+      const frustum = look(eye, at(i))
+      more = update({ renderer, scene, eye, frustum, light: 'walk', still: false })
+    }
+    assert.equal(more, false)
+    return renderer.drawn.length
+  }
+  assert.equal(
+    frames(12, () => [0, 1.7, 80]),
+    12,
+  )
+  // A look aside and back, and a rest there.
+  assert.equal(
+    frames(41, (i) => [30 * Math.sin((Math.PI * Math.min(i, 38)) / 38), 1.7, 80]),
+    0,
+  )
+  // Two millimetres to the side.
+  eye.position.x = 0.002
+  assert.equal(
+    frames(3, () => [0, 1.7, 80]),
+    0,
+  )
+  // Half a metre shows, and each is drawn once.
+  eye.position.x = 0.5
+  assert.equal(
+    frames(12, () => [0, 1.7, 80]),
+    12,
+  )
+})
+
 test('Small windows wait while the scene opens', () => {
   const far = Array.from({ length: 3 }, (_, i) => [8.5 + i, 2, 30 + 6 * i, 1, 1, Math.PI])
   const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI], ...far)

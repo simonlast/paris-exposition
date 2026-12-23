@@ -21,10 +21,9 @@ type Sheet = {
   panes: Pane[]
   mesh: T.Group
   material: T.ShaderMaterial
-  // The picture held, the part of the mirror it covers and when it was drawn.
+  // The picture held, and the part of the mirror it covers.
   target?: T.WebGLRenderTarget
   held: T.Matrix4
-  drawn: number
   light: string
   // How the eye stood then, and which panes were in view. Between two of them nothing
   // is drawn.
@@ -175,7 +174,6 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
           mesh: new T.Group(),
           material,
           held: new T.Matrix4(),
-          drawn: -Infinity,
           light: '',
           eye: new T.Matrix4(),
           lens: 0,
@@ -310,13 +308,13 @@ function narrow(mirror: T.PerspectiveCamera, box: T.Box2, normal: T.Vector3, off
   inverse.copy(proj).invert()
 }
 
-// How far an eye has turned, in radians, or Infinity if it stands somewhere else.
-function turnedBy({ elements: a }: T.Matrix4, { elements: b }: T.Matrix4) {
-  if (a.every((n, i) => n === b[i])) return 0
-  if (a[12] !== b[12] || a[13] !== b[13] || a[14] !== b[14]) return Infinity
+// How far an eye has turned, in radians, and moved.
+function wentFrom({ elements: a }: T.Matrix4, { elements: b }: T.Matrix4) {
+  const moved = Math.hypot(a[12] - b[12], a[13] - b[13], a[14] - b[14])
+  if (a.every((n, i) => i > 11 || n === b[i])) return { turned: 0, moved }
   const trace = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + (a[4] * b[4] + a[5] * b[5] + a[6] * b[6])
   const cos = (trace + a[8] * b[8] + a[9] * b[9] + a[10] * b[10] - 1) / 2
-  return Math.max(1e-6, Math.acos(Math.min(1, Math.max(-1, cos))))
+  return { turned: Math.max(1e-6, Math.acos(Math.min(1, Math.max(-1, cos)))), moved }
 }
 
 const round = (n: number) => {
@@ -349,7 +347,6 @@ export function windowMirrors(sheets: Sheet[]) {
     clip = new T.Matrix4()
   const views: T.Frustum[] = []
   const last = new T.Matrix4()
-  let frame = 0
   function target(s: Sheet, width: number, height: number) {
     const [w, h] = [round(width), round(height)]
     if (s.target?.width === w && s.target.height === h) return s.target
@@ -362,7 +359,6 @@ export function windowMirrors(sheets: Sheet[]) {
     return s.target
   }
   return ({ renderer, scene, eye, frustum, light, still, anew, opening, hidden }: WindowUpdate) => {
-    frame++
     const rests = last.equals(eye.matrixWorld)
     last.copy(eye.matrixWorld)
     let dull = false
@@ -373,7 +369,8 @@ export function windowMirrors(sheets: Sheet[]) {
       box: T.Box2
       pixels: number
       must: boolean
-      age: number
+      /** How far its picture is off, in pixels or so. */
+      wrong: number
       parts: T.Box2[]
       panes: Pane[]
     }[] = []
@@ -395,7 +392,8 @@ export function windowMirrors(sheets: Sheet[]) {
       high.copy(screen)
       // While the eye turns, a little of what comes into view next, or a pane at the edge
       // of the screen had to be drawn again in every frame.
-      const turns = !rests && !still && turnedBy(s.eye, eye.matrixWorld) < Infinity
+      const { turned, moved } = wentFrom(s.eye, eye.matrixWorld)
+      const turns = !rests && !still && !moved
       if (!still) {
         const more = turns ? ahead : hair
         low.sub(more)
@@ -429,32 +427,37 @@ export function windowMirrors(sheets: Sheet[]) {
       // An eye that only turns sees the same picture behind the glass. It is not as sharp
       // where a pane has come nearer to the edge, so it is drawn again once the eye has
       // turned a little, or rests.
-      if (whole && !anew && !still && panes.every((p) => s.shows.has(p))) {
-        const turned = turnedBy(s.eye, eye.matrixWorld)
-        if (turned === 0 && s.lens === lens[5] * height) continue
-        if (!rests && turned < 0.12 && s.lens === lens[5] * height) {
+      const small = w * h < 0.06 * width * height
+      // How far what stands opposite may have shifted behind the glass since, in pixels. Panes
+      // far away see hardly anything of a step.
+      const near = Math.min(...panes.map((p) => p.box.distanceToPoint(from)))
+      const shift = (moved * lens[5] * height) / 2 / Math.max(near, 1e-3)
+      const kept = whole && !anew && !still && s.lens === lens[5] * height
+      if (kept && panes.every((p) => s.shows.has(p))) {
+        if (!turned && !moved) continue
+        if (small && shift < 0.25 && turned < 0.12) continue
+        if (!rests && shift < 0.25 && turned < (small ? 0.4 : 0.12) && (small || !moved)) {
           dull = true
           continue
         }
       }
       // Large windows are drawn at each step. Small ones may lag by a few.
-      const small = w * h < 0.06 * width * height
       if (!fresh && small && !still) s.material.uniforms.shown.value = 0
       jobs.push({
         s,
         box: part,
         pixels: w * h,
         must: still || !small || (fresh && !whole),
-        age: frame - s.drawn,
+        wrong: fresh ? shift + 20 * turned + (anew ? 1 : 0) : 1e3,
         parts,
         panes: drawn,
       })
     }
     const waiting = jobs
       .filter((j) => !j.must)
-      .sort((a, b) => b.age * b.pixels ** 0.5 - a.age * a.pixels ** 0.5)
+      .sort((a, b) => b.wrong * b.pixels ** 0.5 - a.wrong * a.pixels ** 0.5)
     const must = jobs.filter((j) => j.must)
-    const due = [...must, ...waiting.slice(0, opening ? 0 : must.length ? 1 : 2)]
+    const due = [...must, ...waiting.slice(0, opening ? 0 : rests ? 2 : 1)]
     for (const { s, box, pixels, parts, panes } of due) {
       behind(eye, s.normal, s.offset, mirror)
       // Between two windows of a row stands a wall. Skip what only it could show.
@@ -480,7 +483,6 @@ export function windowMirrors(sheets: Sheet[]) {
       u.project.value.copy(s.held)
       u.reflection.value = t.texture
       u.part.value.set(w / t.width, h / t.height, 0.5 / t.width, 0.5 / t.height)
-      s.drawn = frame
       s.light = light
       s.eye.copy(eye.matrixWorld)
       s.lens = eye.projectionMatrix.elements[5] * height

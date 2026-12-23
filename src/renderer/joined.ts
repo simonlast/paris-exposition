@@ -13,6 +13,7 @@ import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from '../mar
 import { storeOf, type Shape } from '../marquetry/store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
+import './levels.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
