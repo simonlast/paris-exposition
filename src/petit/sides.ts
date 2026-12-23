@@ -2,19 +2,9 @@ import { Form, type XYZ } from '../cours/form.ts'
 import { arc, curve, lobe, run, type Point } from '../italy/mould.ts'
 import { bend } from './bend.ts'
 import { finial, leaf } from './crowns.ts'
+import { coursed, lion } from './basement.ts'
 import { archedBay, balcony, belt, gable, keystone, lowArch, plinth, weather } from './front.ts'
-import {
-  baluster,
-  column,
-  courses,
-  crown,
-  curl,
-  grille,
-  rect,
-  tone,
-  urn,
-  type Mason,
-} from './parts.ts'
+import { baluster, column, courses, crown, curl, grille, rect, tone, urn, type Mason } from './parts.ts'
 import { level } from './plan.ts'
 
 // The sides and the back of the Petit Palais. Bays and drums from Girault's
@@ -53,7 +43,17 @@ function swag(f: Mason, x0: number, x1: number, y: number, sag: number, z: numbe
     const fat = 0.07 + 0.075 * (1 - t * t)
     const [x, h] = [x0 + ((x1 - x0) * i) / n, y - sag * (1 - t * t)]
     for (const q of sides)
-      lobe(f, x, h + q * fat * 0.55, z, 0.075 * f.vary(0.2), fat * 0.7 * f.vary(0.2), 0.06 + fat * 0.5, 6, 2)
+      lobe(
+        f,
+        x,
+        h + q * fat * 0.55,
+        z,
+        0.075 * f.vary(0.2),
+        fat * 0.7 * f.vary(0.2),
+        0.06 + fat * 0.5,
+        6,
+        2,
+      )
   }
 }
 function drop(f: Mason, x: number, y: number, long: number, z: number) {
@@ -61,7 +61,17 @@ function drop(f: Mason, x: number, y: number, long: number, z: number) {
   for (let i = 0; i < n; i++) {
     const t = i / n
     const w = 0.13 * (1 - 0.7 * t)
-    lobe(f, x + (i % 2 ? 1 : -1) * w * 0.35, y - long * t, z, w * f.vary(0.2), 0.085, 0.05 + w * 0.5, 6, 2)
+    lobe(
+      f,
+      x + (i % 2 ? 1 : -1) * w * 0.35,
+      y - long * t,
+      z,
+      w * f.vary(0.2),
+      0.085,
+      0.05 + w * 0.5,
+      6,
+      2,
+    )
   }
 }
 // The scrolled console that ties an arch to the architrave.
@@ -87,7 +97,8 @@ function corbel(f: Mason, y: number, z: number) {
     }
   }
   f.quad([-0.2, y, z - 0.1], [0.2, y, z - 0.1], [0.2, y, z + out(0)], [-0.2, y, z + out(0)])
-  for (const s of sides) f.at(s * 0.29, top - 0.2, z + 0.18, s * 90, () => curl(f, 0, 0, 0.17, 1.4, 0, s, 0.025, 14))
+  for (const s of sides)
+    f.at(s * 0.29, top - 0.2, z + 0.18, s * 90, () => curl(f, 0, 0, 0.17, 1.4, 0, s, 0.025, 14))
 }
 // A mask on the keystone of each basement light.
 function mask(f: Mason, z: number) {
@@ -97,7 +108,8 @@ function mask(f: Mason, z: number) {
   lobe(f, 0, 4.29, z + 0.46, 0.035, 0.07, 0.08, 6, 2)
   for (const s of sides) {
     lobe(f, s * 0.06, 4.36, z + 0.47, 0.03, 0.018, 0.03, 6, 2)
-    for (let k = 0; k < 4; k++) lobe(f, s * (0.12 + 0.03 * k), 4.5 - k * 0.12, z + 0.32, 0.07, 0.08, 0.1, 6, 2)
+    for (let k = 0; k < 4; k++)
+      lobe(f, s * (0.12 + 0.03 * k), 4.5 - k * 0.12, z + 0.32, 0.07, 0.08, 0.1, 6, 2)
   }
   lobe(f, 0, 4.18, z + 0.44, 0.06, 0.025, 0.04, 6, 2)
 }
@@ -129,7 +141,19 @@ function shaft(f: Mason, x: number) {
       const a = -Math.PI / 2 + (i * Math.PI) / 5
       return [y + h / 2 + (h / 2) * Math.sin(a), q + (h / 2) * Math.cos(a)]
     })
-  f.lathe(x, z, [...ring(6.24, 0.39, 0.11), [6.36, 0.385], [6.38, 0.37], ...ring(6.38, 0.36, 0.07), [6.47, r + 0.02], [6.5, r]], 24)
+  f.lathe(
+    x,
+    z,
+    [
+      ...ring(6.24, 0.39, 0.11),
+      [6.36, 0.385],
+      [6.38, 0.37],
+      ...ring(6.38, 0.36, 0.07),
+      [6.47, r + 0.02],
+      [6.5, r],
+    ],
+    24,
+  )
   f.use('stone', tone.wall)
   f.lathe(
     x,
@@ -142,14 +166,29 @@ function shaft(f: Mason, x: number) {
   )
   f.use('stone', tone.pale)
   // Low capital: necking, a ring of leaves and a square top with small horns.
-  f.lathe(x, z, [...ring(10.9, 0.29, 0.05), [10.96, 0.29], [11.08, 0.29], [11.17, 0.34], [11.24, 0.4], [11.27, 0.36]], 24)
+  f.lathe(
+    x,
+    z,
+    [
+      ...ring(10.9, 0.29, 0.05),
+      [10.96, 0.29],
+      [11.08, 0.29],
+      [11.17, 0.34],
+      [11.24, 0.4],
+      [11.27, 0.36],
+    ],
+    24,
+  )
   f.at(x, 0, z, 0, () => {
     for (let i = 0; i < 12; i++)
       f.at(0, 0, 0, i * 30, () => {
         lobe(f, 0, 11.1, 0.28, 0.055, 0.12, 0.05, 6, 2)
         lobe(f, 0, 11.2, 0.35, 0.05, 0.045, 0.05, 6, 2)
       })
-    for (let q = 0; q < 4; q++) f.at(0, 11.19, 0, 45 + q * 90, () => f.at(0, 0, 0.43, 90, () => curl(f, 0, 0, 0.085, 1.4, 1.5, 1, 0.025, 12)))
+    for (let q = 0; q < 4; q++)
+      f.at(0, 11.19, 0, 45 + q * 90, () =>
+        f.at(0, 0, 0.43, 90, () => curl(f, 0, 0, 0.085, 1.4, 1.5, 1, 0.025, 12)),
+      )
   })
   f.box(x, 11.27, z, 0.84, 0.09, 0.84, 0.02)
   f.use('stone', tone.wall)
@@ -175,7 +214,8 @@ function shaft(f: Mason, x: number) {
   const [a, b] = x > 0 ? [1.5, 2.36] : [-2.36, -1.5]
   for (let i = 0; i < 11; i++) f.box(a + ((b - a) * (i + 0.5)) / 11, 11.79, 0.42, 0.045, 0.13, 0.07)
   for (const s of sides)
-    for (let i = 0; i < 7; i++) f.box(s > 0 ? b + 0.04 : a - 0.04, 11.79, 0.36 - i * 0.078, 0.07, 0.13, 0.045)
+    for (let i = 0; i < 7; i++)
+      f.box(s > 0 ? b + 0.04 : a - 0.04, 11.79, 0.36 - i * 0.078, 0.07, 0.13, 0.045)
 }
 // One bay: a light in the basement, a tall arched window and its carving.
 function window(f: Mason, half: number, columns: boolean) {
@@ -207,7 +247,8 @@ function window(f: Mason, half: number, columns: boolean) {
 // The strip between two windows, with its cap under the architrave.
 function strip(f: Mason, a: number, b: number, face = true) {
   f.use('stone', tone.wall)
-  if (face) f.quad([a, level.sill, 0], [b, level.sill, 0], [b, level.architrave, 0], [a, level.architrave, 0])
+  if (face)
+    f.quad([a, level.sill, 0], [b, level.sill, 0], [b, level.architrave, 0], [a, level.architrave, 0])
   for (const x of [a, b]) {
     const c: XYZ[] = [
       [x, level.sill, field - 0.02],
@@ -244,7 +285,8 @@ function strip(f: Mason, a: number, b: number, face = true) {
     [0.13, level.architrave],
   ])
   const n = Math.max(1, Math.round((b - a) / 0.11))
-  for (let i = 0; i < n; i++) lobe(f, a + ((b - a) * (i + 0.5)) / n, 14.43, 0.07, 0.04, 0.045, 0.04, 5, 1)
+  for (let i = 0; i < n; i++)
+    lobe(f, a + ((b - a) * (i + 0.5)) / n, 14.43, 0.07, 0.04, 0.045, 0.04, 5, 1)
 }
 // A shallow niche under a shell, over a shelf on a carved cup.
 function niche(f: Mason, x: number) {
@@ -254,7 +296,16 @@ function niche(f: Mason, x: number) {
   f.at(x, 0, 0, 0, () => {
     f.use('stone', tone.wall)
     f.slab(rect(-p, level.sill, p, level.architrave), -deep, deep, [hole])
-    f.slab([[-half, low], [half, low], [half, spring], [-half, spring]], -deep, 0.001)
+    f.slab(
+      [
+        [-half, low],
+        [half, low],
+        [half, spring],
+        [-half, spring],
+      ],
+      -deep,
+      0.001,
+    )
     // Ribs of the shell spread from its foot to the edge of the arch.
     f.use('stone', tone.pale)
     const ribs = 11
@@ -263,14 +314,20 @@ function niche(f: Mason, x: number) {
       const m = (a + b) / 2
       const rim = (t: number, z: number): XYZ => [half * Math.cos(t), spring + half * Math.sin(t), z]
       const root: XYZ = [0, spring, -deep]
-      const mid = (t: number, k: number): XYZ => [k * half * Math.cos(t), spring + k * half * Math.sin(t), -deep * (1 - k * k * 0.75)]
+      const mid = (t: number, k: number): XYZ => [
+        k * half * Math.cos(t),
+        spring + k * half * Math.sin(t),
+        -deep * (1 - k * k * 0.75),
+      ]
       f.tri(root, mid(a, 0.6), mid(m, 0.55))
       f.tri(root, mid(m, 0.55), mid(b, 0.6))
       f.quad(mid(a, 0.6), rim(a, 0), rim(m, -0.09), mid(m, 0.55))
       f.quad(mid(m, 0.55), rim(m, -0.09), rim(b, 0), mid(b, 0.6))
       lobe(f, 0.47 * Math.cos(m), spring + 0.47 * Math.sin(m), 0, 0.055, 0.055, 0.035, 6, 1)
     }
-    for (const s of sides) for (let y = low + 0.1; y < spring; y += 0.09) lobe(f, s * (half + 0.045), y, 0, 0.03, 0.036, 0.025, 5, 1)
+    for (const s of sides)
+      for (let y = low + 0.1; y < spring; y += 0.09)
+        lobe(f, s * (half + 0.045), y, 0, 0.03, 0.036, 0.025, 5, 1)
     // Small console over the shell.
     f.box(0, 11.44, 0.09, 0.44, 0.07, 0.24, 0.012)
     f.box(0, 10.72, 0.05, 0.22, 0.72, 0.14, 0.03)
@@ -332,7 +389,16 @@ function tablet(f: Mason, x: number) {
     f.slab(rect(-1.04, 15.37, 1.04, 15.93), 0, 0.045, [rect(-0.95, 15.44, 0.95, 15.86)])
     for (const s of sides) {
       curl(f, s * 0.98, 15.82, 0.12, 1.2, s > 0 ? 0 : Math.PI, s, 0.03, 12)
-      for (let i = 0; i < 6; i++) f.lathe(s * 0.72 + (i - 2.5) * 0.065, 0.1, [[15.1, 0.03], [15.2, 0.018]], 7)
+      for (let i = 0; i < 6; i++)
+        f.lathe(
+          s * 0.72 + (i - 2.5) * 0.065,
+          0.1,
+          [
+            [15.1, 0.03],
+            [15.2, 0.018],
+          ],
+          7,
+        )
     }
   })
 }
@@ -360,10 +426,27 @@ function shield(f: Mason, x: number, ship: boolean) {
           0.026,
           5,
         )
-      line([[-0.17, -0.22], [-0.17, 0.22], [-0.02, 0.22], [0.05, 0.12], [-0.02, 0.01], [-0.17, 0]])
-      line([[-0.06, 0], [0.06, -0.22]])
-      line([[0.09, -0.22], [0.09, 0.2], [0.27, 0.2]])
-      line([[0.09, 0.02], [0.22, 0.02]])
+      line([
+        [-0.17, -0.22],
+        [-0.17, 0.22],
+        [-0.02, 0.22],
+        [0.05, 0.12],
+        [-0.02, 0.01],
+        [-0.17, 0],
+      ])
+      line([
+        [-0.06, 0],
+        [0.06, -0.22],
+      ])
+      line([
+        [0.09, -0.22],
+        [0.09, 0.2],
+        [0.27, 0.2],
+      ])
+      line([
+        [0.09, 0.02],
+        [0.22, 0.02],
+      ])
     }
     // Scrolls above, a wreath of leaves below, and the tongue that ties it down.
     for (const s of sides) {
@@ -411,7 +494,12 @@ function rail(f: Mason, a: number, b: number) {
     [0, level.parapet],
     [-0.3, level.parapet + 0.001],
   ])
-  f.quad([b, level.cornice, -0.72], [a, level.cornice, -0.72], [a, level.parapet, -0.72], [b, level.parapet, -0.72])
+  f.quad(
+    [b, level.cornice, -0.72],
+    [a, level.cornice, -0.72],
+    [a, level.parapet, -0.72],
+    [b, level.parapet, -0.72],
+  )
   f.use('stone', tone.pale)
   run(f, path, [
     [-0.32, level.coping - 0.17],
@@ -439,15 +527,38 @@ function posts(f: Mason, x: number) {
 function pipe(f: Mason, x: number) {
   f.use('metal', 0x6a675d)
   f.at(x, 0, 0, 0, () => {
-    f.tube([[0, 0.05, 0.52], [0, 3.85, 0.4], [0, 4.1, 0.6], [0, 4.9, 0.6], [0, 5.3, 0.17], [0, 14.4, 0.17], [0, 14.7, 0.3], [0, 15.95, 0.3], [0, 16.1, 0.95]], 0.075, 8)
-    for (let y = 6; y < 14.5; y += 1) f.lathe(0, 0.17, [[y - 0.05, 0.095], [y + 0.05, 0.095]], 10)
+    f.tube(
+      [
+        [0, 0.05, 0.52],
+        [0, 3.85, 0.4],
+        [0, 4.1, 0.6],
+        [0, 4.9, 0.6],
+        [0, 5.3, 0.17],
+        [0, 14.4, 0.17],
+        [0, 14.7, 0.3],
+        [0, 15.95, 0.3],
+        [0, 16.1, 0.95],
+      ],
+      0.075,
+      8,
+    )
+    for (let y = 6; y < 14.5; y += 1)
+      f.lathe(
+        0,
+        0.17,
+        [
+          [y - 0.05, 0.095],
+          [y + 0.05, 0.095],
+        ],
+        10,
+      )
   })
 }
 // Plain channelled wall of the basement with the strip above it.
 function solid(f: Mason, a: number, b: number) {
   if (b - a < 0.02) return
   f.use('stone', tone.wall)
-  run(f, straight(a, b, foot), courses(level.plinth, level.string, pitch))
+  run(f, straight(a, b, foot), coursed)
 }
 function footing(f: Mason, a: number, b: number) {
   f.use('stone', tone.low)
@@ -567,7 +678,11 @@ function lead(f: Mason) {
     const k = Math.min(dome.length - 1.001, t * (dome.length - 1))
     const i = Math.floor(k)
     const [p, q] = [dome[i], dome[i + 1]]
-    return { y: p[0] + (q[0] - p[0]) * (k - i), r: p[1] + (q[1] - p[1]) * (k - i), lean: Math.atan2(p[1] - q[1], q[0] - p[0]) }
+    return {
+      y: p[0] + (q[0] - p[0]) * (k - i),
+      r: p[1] + (q[1] - p[1]) * (k - i),
+      lean: Math.atan2(p[1] - q[1], q[0] - p[0]),
+    }
   }
   // The windows are 53 degrees apart. The rest of the ring is shared evenly.
   const rest = (360 - 3 * drum.between) / 4
@@ -586,35 +701,91 @@ function lead(f: Mason) {
         for (let i = 9; i < 40; i++) {
           const { y, r, lean } = at(i / 40)
           const x = s * Math.min(0.42, r * 0.16)
-          f.at(x, y, Math.sqrt(r * r - x * x) + 0.09, 0, () => {
-            for (const q of sides) lobe(f, q * 0.08, 0, 0, 0.1, 0.09, 0.09 * f.vary(0.3), 6, 1)
-            lobe(f, 0, 0.05, 0.03, 0.06, 0.06, 0.09, 6, 1)
-          }, -lean)
+          f.at(
+            x,
+            y,
+            Math.sqrt(r * r - x * x) + 0.09,
+            0,
+            () => {
+              for (const q of sides) lobe(f, q * 0.08, 0, 0, 0.1, 0.09, 0.09 * f.vary(0.3), 6, 1)
+              lobe(f, 0, 0.05, 0.03, 0.06, 0.06, 0.09, 6, 1)
+            },
+            -lean,
+          )
         }
       })
     }
-  const lights = [-drum.between, 0, drum.between, 1.5 * drum.between + rest / 2, -1.5 * drum.between - rest / 2]
+  const lights = [
+    -drum.between,
+    0,
+    drum.between,
+    1.5 * drum.between + rest / 2,
+    -1.5 * drum.between - rest / 2,
+  ]
   for (const a of lights)
     f.at(0, 0, 0, a, () => {
       const { y, r } = { y: 25.7, r: 4.88 }
-      f.at(0, y, r, 0, () => {
-        const oval = (w: number, h: number, z: number) =>
-          arc(0, 0, 1, 0, 2 * Math.PI, 24).map(([p, q]): XYZ => [p * w, q * h, z])
-        f.use('metal', tone.lead)
-        f.slab(oval(0.52, 0.66, 0).slice(0, -1).map(([p, q]) => [p, q]), -0.6, 0.95)
-        f.use('glass', tone.dark)
-        f.slab(oval(0.36, 0.49, 0).slice(0, -1).map(([p, q]) => [p, q]), 0.34, 0.02)
-        f.use('metal', tone.lead)
-        f.tube(oval(0.42, 0.56, 0.38), 0.1, 7)
-        // Hood with scrolled ends, a spray on top and a drop of leaves below.
-        f.tube(arc(0, 0.12, 0.66, 0.15, Math.PI - 0.15, 14).map(([p, q]): XYZ => [p, q, 0.36]), 0.1, 6)
-        for (const s of sides) {
-          curl(f, s * 0.72, 0.18, 0.17, 1.3, s > 0 ? Math.PI : 0, s, 0.055, 14)
-          for (let k = 0; k < 3; k++) leaf(f, s * 0.05, 0.8, 0.36, Math.PI / 2 - s * (0.2 + k * 0.45), 0.42 - k * 0.07, 0.1, 0.12)
-          for (let k = 0; k < 3; k++) leaf(f, s * 0.05, -0.66, 0.36, -Math.PI / 2 + s * (0.15 + k * 0.4), 0.5 - k * 0.1, 0.1, 0.1)
-        }
-        lobe(f, 0, 0.82, 0.36, 0.12, 0.14, 0.14, 8, 2)
-      }, -0.5)
+      f.at(
+        0,
+        y,
+        r,
+        0,
+        () => {
+          const oval = (w: number, h: number, z: number) =>
+            arc(0, 0, 1, 0, 2 * Math.PI, 24).map(([p, q]): XYZ => [p * w, q * h, z])
+          f.use('metal', tone.lead)
+          f.slab(
+            oval(0.52, 0.66, 0)
+              .slice(0, -1)
+              .map(([p, q]) => [p, q]),
+            -0.6,
+            0.95,
+          )
+          f.use('glass', tone.dark)
+          f.slab(
+            oval(0.36, 0.49, 0)
+              .slice(0, -1)
+              .map(([p, q]) => [p, q]),
+            0.34,
+            0.02,
+          )
+          f.use('metal', tone.lead)
+          f.tube(oval(0.42, 0.56, 0.38), 0.1, 7)
+          // Hood with scrolled ends, a spray on top and a drop of leaves below.
+          f.tube(
+            arc(0, 0.12, 0.66, 0.15, Math.PI - 0.15, 14).map(([p, q]): XYZ => [p, q, 0.36]),
+            0.1,
+            6,
+          )
+          for (const s of sides) {
+            curl(f, s * 0.72, 0.18, 0.17, 1.3, s > 0 ? Math.PI : 0, s, 0.055, 14)
+            for (let k = 0; k < 3; k++)
+              leaf(
+                f,
+                s * 0.05,
+                0.8,
+                0.36,
+                Math.PI / 2 - s * (0.2 + k * 0.45),
+                0.42 - k * 0.07,
+                0.1,
+                0.12,
+              )
+            for (let k = 0; k < 3; k++)
+              leaf(
+                f,
+                s * 0.05,
+                -0.66,
+                0.36,
+                -Math.PI / 2 + s * (0.15 + k * 0.4),
+                0.5 - k * 0.1,
+                0.1,
+                0.1,
+              )
+          }
+          lobe(f, 0, 0.82, 0.36, 0.12, 0.14, 0.14, 8, 2)
+        },
+        -0.5,
+      )
     })
   // Rolled cresting.
   f.lathe(
@@ -634,14 +805,19 @@ function lead(f: Mason) {
     ],
     48,
   )
-  for (let i = 0; i < 48; i++) f.at(0, 0, 0, i * 7.5, () => lobe(f, 0, 27.9, 2.16, 0.11, 0.09, 0.09, 6, 1))
+  for (let i = 0; i < 48; i++)
+    f.at(0, 0, 0, i * 7.5, () => lobe(f, 0, 27.9, 2.16, 0.11, 0.09, 0.09, 6, 1))
   for (let i = 0; i < 7; i++)
     f.at(0, 0, 0, ribs[i], () => {
       f.at(0, 28.2, 2.0, 90, () => {
-        for (const w of [-0.12, 0.12]) f.at(0, 0, w, 0, () => curl(f, -0.1, 0.12, 0.42, 1.35, Math.PI * 0.9, 1, 0.09, 20))
+        for (const w of [-0.12, 0.12])
+          f.at(0, 0, w, 0, () => curl(f, -0.1, 0.12, 0.42, 1.35, Math.PI * 0.9, 1, 0.09, 20))
       })
       for (const s of sides)
-        for (let k = 0; k < 4; k++) f.at(0, 28.3, 0, s * (6 + k * 5), () => leaf(f, 0, 0, 2.1, Math.PI / 2 + s * 0.3, 0.5 - k * 0.07, 0.13, 0.15))
+        for (let k = 0; k < 4; k++)
+          f.at(0, 28.3, 0, s * (6 + k * 5), () =>
+            leaf(f, 0, 0, 2.1, Math.PI / 2 + s * 0.3, 0.5 - k * 0.07, 0.13, 0.15),
+          )
     })
   f.at(0, 28.45, 0, 0, () => finial(f, 0, 0, 0), 0, 0.76)
 }
@@ -710,7 +886,7 @@ function middle(f: Mason) {
     f.use('stone', tone.low)
     run(f, path, plinth)
     f.use('stone', tone.wall)
-    run(f, path, courses(level.plinth, level.string, pitch))
+    run(f, path, coursed)
     // Granite tablet in a moulded frame, tied with ribbons.
     f.at(s * 4.15, 2.75, face, 0, () => {
       f.use('stone', tone.pale)
@@ -719,10 +895,22 @@ function middle(f: Mason) {
       f.use('stone', tone.deep)
       f.quad([-0.38, -0.66, 0.02], [0.38, -0.66, 0.02], [0.38, 0.66, 0.02], [-0.38, 0.66, 0.02])
       f.use('stone', tone.pale)
-      for (let i = 0; i < 5; i++) lobe(f, 0.09 * Math.cos(i * 1.257), 1.08 + 0.09 * Math.sin(i * 1.257), 0.04, 0.08, 0.08, 0.09, 6, 2)
+      for (let i = 0; i < 5; i++)
+        lobe(
+          f,
+          0.09 * Math.cos(i * 1.257),
+          1.08 + 0.09 * Math.sin(i * 1.257),
+          0.04,
+          0.08,
+          0.08,
+          0.09,
+          6,
+          2,
+        )
       for (const q of sides) {
         curl(f, q * 0.26, 1.08, 0.16, 1.1, q > 0 ? Math.PI : 0, -q, 0.04, 12)
-        for (let k = 0; k < 5; k++) lobe(f, q * (0.56 + 0.05 * Math.sin(k * 2)), 0.3 - k * 0.12, 0.02, 0.09, 0.08, 0.08, 6, 2)
+        for (let k = 0; k < 5; k++)
+          lobe(f, q * (0.56 + 0.05 * Math.sin(k * 2)), 0.3 - k * 0.12, 0.02, 0.09, 0.08, 0.08, 6, 2)
         swag(f, q * 0.05, q * 0.4, -0.95, 0.12, 0.02)
       }
     })
@@ -765,7 +953,12 @@ function middle(f: Mason) {
     [centre, foot],
   ])
   f.use('stone', tone.pale)
-  f.quad([-centre, level.sill, face], [centre, level.sill, face], [centre, level.sill, -0.6], [-centre, level.sill, -0.6])
+  f.quad(
+    [-centre, level.sill, face],
+    [centre, level.sill, face],
+    [centre, level.sill, -0.6],
+    [-centre, level.sill, -0.6],
+  )
   balcony(f, proud - 0.05)
   archedBay(f, bay.half, bay.spring, 2.72, level.cornice + 2.4, field)
   corbel(f, bay.spring + bay.half - 0.02, field)
@@ -777,11 +970,30 @@ function middle(f: Mason) {
   ])
   for (const s of sides)
     for (let y = door.low + 0.45; y < door.top + 0.4; y += 0.2)
-      leaf(f, s * (door.half + 0.22), y, face + 0.08, Math.PI / 2 + s * 0.5 * Math.sin(y * 16), 0.2, 0.08, 0.05)
-  for (let x = -1.5; x < 1.55; x += 0.2) leaf(f, x, door.top + 0.26, face + 0.08, 0.5 * Math.sin(x * 16), 0.2, 0.08, 0.05)
+      leaf(
+        f,
+        s * (door.half + 0.22),
+        y,
+        face + 0.08,
+        Math.PI / 2 + s * 0.5 * Math.sin(y * 16),
+        0.2,
+        0.08,
+        0.05,
+      )
+  for (let x = -1.5; x < 1.55; x += 0.2)
+    leaf(f, x, door.top + 0.26, face + 0.08, 0.5 * Math.sin(x * 16), 0.2, 0.08, 0.05)
   gate(f, door.half, door.low, door.top, face - 0.75)
   f.use('stone', tone.step)
-  for (let i = 0; i < 4; i++) f.box(0, 0, face + 0.1 + (3 - i) * 0.17 - 0.6, 2 * (2.3 + (3 - i) * 0.34), (door.low * (i + 1)) / 4, 2 * (0.6 + (3 - i) * 0.17), 0.015)
+  for (let i = 0; i < 4; i++)
+    f.box(
+      0,
+      0,
+      face + 0.1 + (3 - i) * 0.17 - 0.6,
+      2 * (2.3 + (3 - i) * 0.34),
+      (door.low * (i + 1)) / 4,
+      2 * (0.6 + (3 - i) * 0.17),
+      0.015,
+    )
   gable(f, centre + 0.95, level.cornice, 2.75, proud)
   // Lead behind the gable, back to the flat roof.
   f.use('metal', tone.lead)
@@ -800,15 +1012,26 @@ function gate(f: Mason, half: number, low: number, top: number, z: number) {
     for (let i = 0; i < 7; i++) lobe(f, (i - 3) * 0.4, low + 0.21, 0.03, 0.06, 0.06, 0.05, 8, 2)
     const bar = 2.62
     for (const y of [low + 0.42, bar, top - 0.05]) f.box(0, y, 0, 2 * half, 0.05, 0.05)
-    for (const x of [-half + 0.03, -0.93, -0.02, 0.02, 0.93, half - 0.03]) f.box(x, low, 0, 0.045, (Math.abs(x) > 1 ? top : bar) - low, 0.05)
+    for (const x of [-half + 0.03, -0.93, -0.02, 0.02, 0.93, half - 0.03])
+      f.box(x, low, 0, 0.045, (Math.abs(x) > 1 ? top : bar) - low, 0.05)
     for (const s of sides) {
       for (let i = 0; i < 4; i++) f.box(s * (0.22 + i * 0.17), 1.5, 0, 0.02, 0.78, 0.02)
-      for (const [y, q] of [[1.28, 1], [2.45, -1]] as const) {
+      for (const [y, q] of [
+        [1.28, 1],
+        [2.45, -1],
+      ] as const) {
         curl(f, s * 0.28, y, 0.15, 1.4, 0, s * q, 0.014, 18)
         curl(f, s * 0.68, y, 0.15, 1.4, Math.PI, -s * q, 0.014, 18)
       }
-      for (let i = 0; i < 6; i++) curl(f, s * 1.18, 1.25 + i * 0.36, 0.15, 1.5, i * 2, i % 2 ? s : -s, 0.014, 18)
-      for (const [x, y, r] of [[0.24, 2.92, 0.2], [0.66, 2.95, 0.22], [0.45, 3.2, 0.12], [1.05, 3.12, 0.16]]) curl(f, s * x, y, r, 1.6, x * 5, s, 0.014, 20)
+      for (let i = 0; i < 6; i++)
+        curl(f, s * 1.18, 1.25 + i * 0.36, 0.15, 1.5, i * 2, i % 2 ? s : -s, 0.014, 18)
+      for (const [x, y, r] of [
+        [0.24, 2.92, 0.2],
+        [0.66, 2.95, 0.22],
+        [0.45, 3.2, 0.12],
+        [1.05, 3.12, 0.16],
+      ])
+        curl(f, s * x, y, r, 1.6, x * 5, s, 0.014, 20)
     }
   })
 }

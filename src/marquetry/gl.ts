@@ -953,10 +953,14 @@ export async function glOver(
   }
   const shaderOf = (code: string) => {
     const module = device.createShaderModule({ code: 'diagnostic(off,derivative_uniformity);\n' + code })
-    void module.getCompilationInfo().then((i) => {
-      const e = i.messages.find((m) => m.type === 'error')
-      if (e) once('WGSL: ' + e.message + '\n' + code.split('\n')[e.lineNum - 2])
-    })
+    module.getCompilationInfo().then(
+      (i) => {
+        const e = i.messages.find((m) => m.type === 'error')
+        if (e) once('WGSL: ' + e.message + '\n' + code.split('\n')[e.lineNum - 2])
+      },
+      // The card was lost, which is told elsewhere.
+      () => {},
+    )
     return module
   }
   // A stage that is only needed for some draws. Nothing until it is translated.

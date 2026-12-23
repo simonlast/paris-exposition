@@ -320,10 +320,12 @@ export function againOn(device: GPUDevice) {
     // Carry over what changed.
     function carry() {
       const news: ReturnType<typeof changeOf>[] = []
+      /** Names that nobody could say anything about in this frame. */
+      const unsaid: boolean[] = []
       watched.forEach((some, id) => {
         if (!some) return
         const here = some.filter((k) => k.noted === frame)
-        if (here.length < some.length) wholeNext = true
+        if (here.length < some.length) wholeNext = unsaid[id] = true
         const [a, b] = here.map((k) => changeOf(k, id))
         if (!a && !b) return
         // As it was and as it is, in one go.
@@ -340,11 +342,13 @@ export function againOn(device: GPUDevice) {
           const change = news[id]
           if (change && change.length === length && agree(change.at, k.changed[c + 1], 2 * length))
             continue
+          // Those that are watched did not come, so this may be a change for all.
+          if (unsaid[id] && !change) continue
           if (ways[id]) k.leaves = true
           else {
             ways[id] = shared
             watching = joined = false
-            wholeNext = true
+            wholeNext = unsaid[id] = true
           }
         }
         k.changed.length = 0

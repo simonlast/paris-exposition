@@ -32,7 +32,7 @@ test('Bretagne · the steps lead to the door and the walls hold', () => {
     [-3, -10],
     [19, -10],
     [14, -25],
-    [12, 3],
+    [12, 4],
   ])
     assert(walkable(...site(u, v)), `ground at ${u} ${v}`)
 })

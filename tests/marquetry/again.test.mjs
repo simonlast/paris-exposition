@@ -70,7 +70,7 @@ function stage(count) {
       for (let n = 0; n < count; n++) {
         const truth = [...world.view, world.looks[n], world.time]
         const program = kinds[n % 3]
-        if (!list.needs(n)) continue
+        if (world.away?.(n) || !list.needs(n)) continue
         program.data[0].i.set(truth.slice(0, 3))
         program.data[0].i[4] = truth[3]
         program.data[1].i[0] = n % 3 ? world.time : 0
@@ -97,7 +97,7 @@ function stage(count) {
           if (n % 3) (is.push(buffer.words[b]), should.push(world.time))
           wrong += is.join() !== should.join()
         }
-      assert.equal(shown.size, count, 'every one is drawn')
+      if (!world.away) assert.equal(shown.size, count, 'every one is drawn')
       return { usual, wrong }
     },
   }
@@ -162,4 +162,27 @@ test('Values that draws hold together split and stay right', () => {
   }
   assert.equal(wrong, 0)
   assert.equal(list.told.own, 0)
+})
+
+test('Draws that stay away for a while are repeated again once they are back', () => {
+  for (const away of [() => true, (n) => n < 3, (n) => n % 2, (n) => n % 64 === 5]) {
+    const { frame, list } = stage(300)
+    const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+    let i = 0
+    const go = (frames) => {
+      for (const end = i + frames; i < end; i++) {
+        world.view = [i, 2 * i, 3]
+        world.time = i
+        frame(world)
+      }
+    }
+    go(90)
+    for (let round = 0; round < 3; round++) {
+      world.away = away
+      go(20)
+      world.away = undefined
+      go(20)
+    }
+    assert.equal(list.told.own, 0)
+  }
 })

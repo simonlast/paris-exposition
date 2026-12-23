@@ -973,6 +973,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       /** Choose for a view, unless nothing changed since the last time. */
       choose(to: Look) {
         frame++
+        learnUse()
         const numbers = [
           ...Array.from(to.sides),
           ...Array.from(to.eye).slice(0, 3),
@@ -1104,32 +1105,45 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     return byStep[lo]
   }
+  // A part of the answer at each look, or every so many frames would take longer.
+  function learnUse() {
+    if (!reading) return
+    const { back, got, many } = reading
+    const end = Math.min(byStep.length, reading.next + Math.ceil(byStep.length / 8))
+    for (; reading.next < end; reading.next++) {
+      const { shape, step } = byStep[reading.next]
+      // It came after the question.
+      if (step >= many) continue
+      // What stands on a step needs it as well, though it is not drawn any more. Those
+      // come after it.
+      for (let s = shape.here.length; s--;) {
+        const last = (used[step + s] = Math.max(used[step + s], got[2 * (step + s)]))
+        if (!shape.here[s] || last + lately <= frame) continue
+        reading.bytes += shape.bytes[s]
+        for (const u of shape.under[s]) used[step + u] = Math.max(used[step + u], last)
+      }
+    }
+    if (reading.next < byStep.length) return
+    store.read = reading.bytes
+    heard++
+    back.destroy()
+    reading = undefined
+  }
   let asked = 0
   // Learn from the card which steps it used of late.
   let heard = 0
+  let reading:
+    { back: GPUBuffer; got: Uint32Array; many: number; next: number; bytes: number } | undefined
   function remember(encoder: GPUCommandEncoder) {
     asked = frame
     const many = steps.count
-    if (!many) return
+    if (!many || reading) return
     const back = make(8 * many, COPY_DST | MAP_READ)
     encoder.copyBufferToBuffer(marks!, 0, back, 0, 8 * many)
     card.after(() =>
       back.mapAsync(GPUMapMode.READ).then(
         () => {
-          const got = new Uint32Array(back.getMappedRange())
-          for (let s = 0; s < many; s++) used[s] = Math.max(used[s], got[2 * s])
-          back.destroy()
-          heard++
-          let bytes = 0
-          // What stands on a step needs it as well, though it is not drawn any more. Those
-          // come after it.
-          for (const { shape, step } of byStep)
-            for (let s = shape.here.length; s--;) {
-              if (!shape.here[s] || used[step + s] + lately <= frame) continue
-              bytes += shape.bytes[s]
-              for (const u of shape.under[s]) used[step + u] = Math.max(used[step + u], used[step + s])
-            }
-          store.read = bytes
+          reading = { back, got: new Uint32Array(back.getMappedRange()), many, next: 0, bytes: 0 }
         },
         () => {},
       ),

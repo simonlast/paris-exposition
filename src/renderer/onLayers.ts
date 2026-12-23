@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import { watch } from './roster.ts'
+import { watch } from '../marquetry/roster.ts'
 
 // Three goes through all children of a scene for every picture, a couple of thousand, and
 // half of them are on no layer that a mirror sees. This gives a camera only those it may

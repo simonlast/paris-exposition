@@ -77,7 +77,9 @@ Records 00159187 to 00159212 and 00159267 to 00159271 on [pop.culture.gouv.fr](h
 ## What makes Indochina read right
 
 - The roof is grey celadon. Rows and hanging end tiles have nearly the same tone, and the end tiles touch, so the eave reads as one scalloped line (A45446S, A45449).
-- The porch panels show only masses in every plate. Birds and lotus modelled by hand were tried and dropped as invention. The casts taken from the plates stay.
+- The porch panels show only masses in every plate. Birds and lotus modelled by hand were tried and dropped as invention. The casts taken from the plates stay, low, and the averaged plates give their colour (`colour` in `tools/asie.py`). That is what makes the winged lions, the crane over the dragon and the lions with their ball legible.
+- Rolls of the roof tiles face up. Until 23 December 2026 they were wound the wrong way and read as grooves.
+- The carved stone of the porch is grey, half as bright as the cream wall beside it. The doors are dark, orange-brown only where the low sun reaches them.
 - The cream of the walls has to be a little darker than it looks in the plates, or the sun bleaches the key pattern and the reliefs away.
 
 ## Traps

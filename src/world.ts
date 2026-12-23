@@ -50,6 +50,7 @@ import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
 import pieces from 'virtual:library'
 import { markOf, openLibrary } from './marquetry/library'
+import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
 import { unzip } from './workshop/stored'
 import { keepPictures } from './renderer/keep'
@@ -89,7 +90,14 @@ export async function world(
   const core = new URLSearchParams(location.search).get('core')
   const workshop = openWorkshop()
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
-  const opened = core && pieces.length ? openLibrary((i) => unzip(pieces[i])) : undefined
+  const opened =
+    core && pieces.length
+      ? unzip(pieces[0]).then(async (first) => {
+          const { reads, ahead } = readingApart(pieces, first)
+          const library = await openLibrary(async (i) => (i ? unzip(pieces[i]) : first), { reads })
+          return { ...library, ahead }
+        })
+      : undefined
   if (opening) {
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
@@ -574,5 +582,46 @@ export async function world(
     if (sendRest) void sendRest()
     sendRest = undefined
   }
-  return Object.assign(draw, { settled: () => refined, kept })
+  // Whether the last picture still lacked pieces that anyone would miss.
+  const rough = () => {
+    const told = library && joined?.told()
+    return !!told && told.rough > 0.002 * told.seen
+  }
+  // The card answers a few pictures later.
+  const answers = 5
+  // Nobody sees the scene before the first view has its pieces.
+  if (library && opening) {
+    const until = performance.now() + 30_000
+    for (let n = 0; n < answers || (rough() && performance.now() < until); n++) {
+      draw(opening, performance.now())
+      // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
+      await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
+    }
+    library.ahead(150e6)
+  }
+  // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
+  // of its pieces are there.
+  let last = '',
+    stills = 0,
+    asked = false
+  const drawn: typeof draw = (...now) => {
+    draw(...now)
+    if (!library) return
+    const [v, , lens] = now
+    const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
+    if (here !== last) stills = 0
+    last = here
+    if (asked || stills++ >= 600 || (stills >= answers && !rough())) return
+    asked = true
+    const again = () => {
+      asked = false
+      window.dispatchEvent(new Event('picture'))
+    }
+    void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
+  }
+  const expect = (v: View) => {
+    kept?.expect(v.x, v.y, v.z)
+    joined?.expect(v.x, eyeLevel(v), v.z)
+  }
+  return Object.assign(drawn, { settled: () => refined, kept, expect })
 }

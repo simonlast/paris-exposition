@@ -2,6 +2,7 @@
 
   closeups.py pair <scan> <folder>    reads the list of crops from standard input
   closeups.py blind <old> <new> <out> <swap>
+  closeups.py sheet <folder> <name> …
 """
 from pathlib import Path
 import json, sys
@@ -35,6 +36,15 @@ if sys.argv[1] == 'pair':
         photo.save(out / 'parts' / (item['name'] + '.photo.jpg'), quality=92)
         join([photo, scene]).save(out / (item['name'] + '.jpg'), quality=90)
     print(out.name, f'scan {scan.width} x {scan.height}, scan pixels for each drawn one:', *finest)
+elif sys.argv[1] == 'sheet':
+    # The same things from other places, two in a row, in the order given.
+    out = Path(sys.argv[2])
+    pictures = [Image.open(out / (name + '.jpg')).convert('RGB') for name in sys.argv[3:]]
+    tall = max(p.height for p in pictures)
+    sheet = Image.new('RGB', (910 * 2, (tall + 10) * -(-len(pictures) // 2)))
+    for i, p in enumerate(pictures):
+        sheet.paste(p, (910 * (i % 2), (tall + 10) * (i // 2)))
+    sheet.save(out.with_suffix('.jpg'), quality=88)
 else:
     old, new, out, swap = Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5] == '1'
     a, b = (new, old) if swap else (old, new)

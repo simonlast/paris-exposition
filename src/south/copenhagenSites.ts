@@ -114,40 +114,60 @@ for (const [x, z] of jars) block(x - 0.22, x + 0.22, z - 0.22, z + 0.22)
 export const seats = { x: -50.2, z: 177.4 }
 block(seats.x - 0.75, seats.x + 0.75, seats.z - 1, seats.z + 1)
 // Fluted pedestal with a pot plant in the bed before the south pavilion.
-export const stand = { x: -35.1, z: 185.4 }
+export const stand = { x: -33.85, z: 185.45 }
 
-// Flower beds before the south pavilion, one on each side of the path to the
-// avenue. They fill the cut corners of the two octagon lawns, kerbed towards
-// the pavilions. Kerbs from both plates, lawns from the air photograph.
-type Bed = { edge: [x: number, z: number][]; lawn: [x: number, z: number][] }
+// Beds before the south pavilion, one on each side of the path to the avenue.
+// They fill the cut corners of the two octagon lawns. A band of flowers follows
+// `edge`, which has no kerb, with mown grass behind it. Only the side along the
+// path, `kerb`, is stone. Lawns from the air photograph, edges from CNAM-II-74.
+// In the southern bed that plate shows the tops of the plants and not their
+// feet, so its edge is read 0.45 m up.
+type Line = [x: number, z: number][]
+type Bed = { edge: Line; kerb: Line; lawn: Line }
 export const beds: Bed[] = [
   {
     edge: [
-      [-40.2, 175.6],
-      [-40.9, 175.6],
-      [-36.7, 181.6],
-      [-35.5, 186.25],
+      [-40.75, 175.6],
+      [-40.35, 177.7],
+      [-38.35, 180.3],
+      [-36.55, 182.25],
+      [-35.2, 185],
+      [-35, 186.25],
+    ],
+    kerb: [
+      [-35, 186.25],
       [-32.3, 186.25],
     ],
-    lawn: [[-40.2, 178.1]],
+    lawn: [
+      [-31.75, 185.7],
+      [-39.7, 177.75],
+      [-39.7, 175.6],
+    ],
   },
   {
     edge: [
-      [-31.6, 194.2],
-      [-32.2, 193.1],
-      [-35.7, 193.1],
-      [-38.7, 196.4],
-      [-38.9, 198.8],
-      [-35.95, 198.8],
+      [-34.3, 193.1],
+      [-35.9, 194.6],
+      [-37.6, 196.5],
+      [-38.6, 198.8],
     ],
-    lawn: [],
+    kerb: [
+      [-32.2, 193.1],
+      [-34.3, 193.1],
+    ],
+    lawn: [
+      [-35.95, 198.8],
+      [-31.6, 194.2],
+    ],
   },
 ]
+export const outline = ({ edge, kerb, lawn }: Bed): Line =>
+  kerb[0][0] === edge[edge.length - 1][0] ? [...edge, ...kerb.slice(1), ...lawn] : [...kerb.slice(0, -1), ...edge, ...lawn]
 function inBed(x: number, z: number, pad: number) {
-  return beds.some(({ edge, lawn }) => {
+  return beds.some((bed) => {
     let odd = false,
       near = Infinity
-    const line = [...edge, ...lawn]
+    const line = outline(bed)
     line.forEach(([ax, az], i) => {
       const [bx, bz] = line[(i + 1) % line.length]
       const dx = bx - ax,

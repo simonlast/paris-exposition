@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { solidAt } from '../src/solidGround.ts'
 import * as T from 'three'
 import { flush } from '../src/kit.ts'
 import { lens } from '../tools/lens.mjs'
@@ -68,10 +69,12 @@ test('Galerie · the traced scrolls stay on the fascia and fringe its foot', () 
 test('Galerie · carving is seated, finite and faces outward', () => {
   for (const o of frame.children) {
     if (!o.isLOD) continue
-    assert.equal(o.levels.length, 2)
-    const [a, b] = o.levels.map((l) => l.object.geometry)
-    assert.ok(a.index.count > b.index.count)
-    for (const geometry of [a, b]) {
+    const shapes = o.levels.map((l) => l.object.geometry)
+    assert.equal(shapes.length, 3)
+    assert.ok(shapes[0].index.count > 2 * shapes[1].index.count && shapes[1].index.count > shapes[2].index.count)
+    // Solid pieces until 3 cm of carving is less than half a pixel.
+    assert.ok(o.levels[2].distance >= 70)
+    for (const geometry of shapes) {
       const { position, normal } = geometry.attributes
       assert.ok(position.array.every(Number.isFinite))
       assert.equal(position.count, normal.count)
@@ -98,10 +101,10 @@ test('Galerie · carving is seated, finite and faces outward', () => {
 
 test('Galerie · one near bay and its pier stay within their budget', () => {
   const cost = (name) => frame.children.find((o) => o.isLOD && o.levels[0].object.geometry.name === name).levels.map((l) => l.object.geometry.index.count / 3)
-  const [fascia, drawn] = cost('gallery fascia'),
+  const [fascia, simpler, drawn] = cost('gallery fascia'),
     crown = crowns.geometry.index.count / 3
-  console.log('Fascia, drawn, crown triangles', fascia, drawn, crown)
-  assert.ok(fascia < 14000 && drawn <= 4)
+  console.log('Fascia, simpler, drawn, crown triangles', fascia, simpler, drawn, crown)
+  assert.ok(fascia < 14000 && simpler < 6000 && drawn <= 4)
   // Bars, trellis and ceiling squares. The carving is a casting of its own.
   assert.ok(crown < 1200)
 })
@@ -135,5 +138,7 @@ test('Galerie · the aisle runs from Pomone to La Maîtrise, and every opening l
     if (z < 161 || z > 183) assert.ok(!walkable(walk.west, z), 'off the edge at ' + z)
   }
   // East of the building the river road stays clear.
-  for (let z = 112; z < 236; z += 0.5) assert.ok(walkable(69.2, z), 'east at ' + z)
+  // Two walls of the station reach a step into it.
+  for (let z = 112; z < 236; z += 0.5)
+    assert.ok(walkable(69.2, z) || (solidAt(69.2, z) && walkable(68.4, z)), 'east at ' + z)
 })

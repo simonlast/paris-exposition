@@ -464,7 +464,8 @@ export function contactPass() {
       !dazzled ||
       dt <= 0 ||
       dt > 1 ||
-      stood.distanceTo(camera.position) > 4 ||
+      // A click on the map flies at up to 900 m a second, and that is no jump.
+      stood.distanceTo(camera.position) > 4 + 1000 * dt ||
       faced.angleTo(camera.quaternion) > 0.6
     then = time
     dazzled = true

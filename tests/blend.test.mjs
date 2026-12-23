@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { add, blendOf, judge, share, statements, write } from '../src/renderer/blend.ts'
+import { add, blendOf, judge, share, statements, write } from '../src/marquetry/blend.ts'
 
 const none = new Set()
 const lines = (text, flags = []) => statements(text, new Map(flags), none)

@@ -1,0 +1,32 @@
+// What a test may set on `window.renderProbe` before the page starts, to compare one
+// way of drawing with another.
+export interface Switches {
+  // How far off a piece may be, in pixels.
+  error?: number
+  // Draw the frame as without pieces. Set to true or false before the scene opens,
+  // so that whole shapes stay beside them.
+  plain?: boolean
+  // Still choose the pieces on the processor.
+  lists?: boolean
+  // Also draw what stands behind something else.
+  unhidden?: boolean
+  // Leave out objects on the processor too, before the card chooses.
+  sorted?: boolean
+  // First find out which triangles show, and draw only those (shows.ts).
+  bare?: boolean
+  // Also draw triangles that make no dot in the picture.
+  uncut?: boolean
+  // How far off shapes in the sun's shadow may be, as a share of its texel (0.2).
+  flat?: number
+  // Make every draw anew instead of repeating those that were written down.
+  anew?: boolean
+  // Bytes on the card for shapes in pieces.
+  room?: number
+  // How many corners a view may have at first.
+  corners?: number
+  // For timing: which things not to draw at all, to see what the rest costs.
+  leaveOut?: (object: import('three').Object3D) => boolean
+}
+/** Cutting also runs in workers, which have no window. */
+export const probe =
+  typeof window === 'undefined' ? undefined : (window as { renderProbe?: Switches }).renderProbe

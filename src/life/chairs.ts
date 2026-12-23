@@ -44,7 +44,7 @@ const ironPaint = (seed: number) => (x: number, y: number, z: number) => {
 }
 
 // A path rounded through its points.
-const curve = (points: V3[], n: number) =>
+export const curve = (points: V3[], n: number) =>
   new T.CatmullRomCurve3(
     points.map((p) => new T.Vector3(...p)),
     false,
@@ -52,7 +52,7 @@ const curve = (points: V3[], n: number) =>
   ).getPoints(n)
 
 // Round bar with closed ends.
-function rod(
+export function rod(
   path: T.Vector3[],
   r: number,
   paint: (x: number, y: number, z: number) => number,
@@ -659,7 +659,7 @@ function ironForm(arms: boolean, seed: number, fine: boolean) {
 
 // Near and far versions share their paint, so the change does not show.
 const one = new T.Vector3(1, 1, 1)
-function tiered(make: (fine: boolean) => T.BufferGeometry) {
+export function tiered(make: (fine: boolean) => T.BufferGeometry) {
   const near = make(true),
     far = make(false)
   keepTiers(near, one, [near, far, far, far, far])

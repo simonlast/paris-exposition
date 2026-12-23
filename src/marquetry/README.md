@@ -1,0 +1,92 @@
+# Marquetry
+
+Draws scenes with far more detail than a card could draw whole. It cuts every shape into small pieces at many levels of detail, sends only those that a view needs, and lets the graphics card choose among them in every frame. It works under three.js: materials, lights and shadows stay as they are written.
+
+It needs WebGPU. There is no other path. It knows nothing of the exposition, and `tests/marquetry/general.test.mjs` fails if it ever does.
+
+See it: `npm run dev`, then open `/examples/marquetry/`. Add `?plain` for three.js alone, `?walkers=5000` or `?trees=600` for more. [stage.ts](../../examples/marquetry/stage.ts) shows the whole of what a page has to do.
+
+## Use
+
+```ts
+const { gl } = await openWebGPU(canvas, { show: true })
+const renderer = new WebGLRenderer({ canvas, context: gl })
+
+movesAlone(sails) // before joining: whatever will move as a whole
+scene.updateMatrixWorld(true)
+const joined = joinParts(renderer, scene, { fine: true, more: true })
+
+while (joined.send(48e6)) await nextFrame() // it can be drawn once this ends
+const own = cutters() // workers
+joined.refine(own.cut).finally(own.end) // goes on while the scene is drawn
+
+function frame() {
+  if (joined.recast()) renderer.shadowMap.needsUpdate = true
+  joined.prepare(camera, () => false, renderer.shadowMap.needsUpdate)
+  renderer.render(scene, camera)
+  joined.done()
+}
+```
+
+| Call                                         | What it does                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openWebGPU(canvas, { show, kept })`         | Gives a context that three.js takes for WebGL. `kept` holds shaders translated earlier; without it two translators are fetched first                                                                                                                                                                                                                                                    |
+| `joinParts(renderer, scene, options)`        | Takes over the scene. `fine` readies it for `refine`; `more` says that things will be added later, so shapes stay in memory; `height` is the height in dots that detail is chosen for (1300); `isEye` tells the visitor's camera from a mirror's, or else the first one drawn is; `sunLayer` is a layer that joined things keep off; `find` hands over shapes cut before (`library.ts`) |
+| `send(bytes)`                                | Sends a part. Tells whether there is more                                                                                                                                                                                                                                                                                                                                               |
+| `refine(cut)`                                | Cuts shapes and hands them to the store. Give it `cutters().cut`, or `cutShape` to do it on the spot                                                                                                                                                                                                                                                                                    |
+| `add(root)`                                  | Joins something new. Put it in the scene and update its matrices first; then `send` until it is done and call `show()`                                                                                                                                                                                                                                                                  |
+| `remove(root)`, `end()`                      | Gives what is below an object, or the whole scene, back to three.js and frees its room                                                                                                                                                                                                                                                                                                  |
+| `prepare(camera, hidden, casting)`, `done()` | Before and after each `render`. `hidden` tells of a box whether something the scene knows of stands before it. Give one for the visitor's camera even if it always says no: only then are draws written down and repeated, which saves most of the processor's work, and faces turned away left out. Give none for a mirror. `casting` says that shadows are drawn in this frame        |
+| `recast()`                                   | Whether shadows should be drawn again because finer pieces have come                                                                                                                                                                                                                                                                                                                    |
+| `store()`                                    | What is on the card: `used`, `sent`, `waits()`, `full()`                                                                                                                                                                                                                                                                                                                                |
+
+## What is drawn how
+
+| In the scene                                                          | How                                                                                                           |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Opaque `MeshStandardMaterial`, alone or as an `InstancedMesh`         | In pieces, once `refine` has cut it                                                                           |
+| The same, below an object given to `movesAlone`                       | Whole, follows its object                                                                                     |
+| The same, added with `add`                                            | Whole, at full detail                                                                                         |
+| An `InstancedMesh` whose `instanceMatrix` is not static               | Whole, filled again whenever it changes. It needs a `boundingSphere` that holds everywhere it will ever reach |
+| A mesh with an attribute named in `changesAlways`                     | By three.js as usual                                                                                          |
+| Glass, cut-out pictures, skinned and morphing shapes, other materials | By three.js as usual                                                                                          |
+
+An object that shows no triangle because it, or anything above it, is hidden costs nothing. To take one out for good, call `joined.remove(object)`: its meshes are three.js's again, and its room is free. Taking it out of the scene alone does not stop it from being drawn.
+
+Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out.
+
+## When things go wrong
+
+| Case                                         | What happens                                                                                                                                                                                  |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Too little room on the card                  | Everything in view becomes coarser together, over a few seconds, and then rests. Nothing goes missing                                                                                         |
+| The simplest pieces of all shapes do not fit | `refine` fails with "No room on the card for the simplest shapes"                                                                                                                             |
+| The card is lost                             | The canvas gets `webglcontextlost`, and drawing does nothing from then on. Call `joined.end()`, which gives the scene back, and open it again on the same canvas. For both `more` must be set |
+| No WebGPU                                    | `openWebGPU` fails                                                                                                                                                                            |
+
+## Cannot do yet
+
+- Draw moving things or things from `add` in pieces.
+
+A few marks have to be set before joining: `movesAlone(object)`, `hasVersions(mesh, versions)` for a mesh that changes its shape with distance, `whenLooking(mesh, tell)` to hear which camera looks, `trimsOnly(hook)` for a hook that only leaves out what cannot be seen, and `runsOn(name)` for an instanced attribute that counts on with the corners.
+
+## Files
+
+| File                                                            | Holds                                                                           |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `webgpu.ts`, `gl.ts`, `glsl.ts`, `kept.ts`, `again.ts`          | Three.js on WebGPU: the context, its shaders, and draws that repeat             |
+| `shape.ts`, `cut.ts`, `cut.worker.ts`, `measure.ts`             | Cutting a shape into pieces and measuring how far each is off                   |
+| `file.ts`, `ready.ts`                                           | Pieces as a file, and shapes cut before the page opened                         |
+| `store.ts`, `room.ts`, `sheet.ts`                               | The room on the card                                                            |
+| `chooser.ts`, `lists.ts`, `aim.ts`                              | Choosing pieces                                                                 |
+| `joined.ts`, `roster.ts`, `levels.ts`, `unlaced.ts`, `blend.ts` | The door: takes a scene over, keeps what shows, and lets finishes share shaders |
+| `library.ts`                                                    | Finds shapes that were cut when a site was built                                |
+| `switches.ts`                                                   | What a test may switch, on `window.renderProbe`                                 |
+
+## Tests
+
+| Command                                  | Checks                                                                                                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node --test tests/marquetry/*.test.mjs` | The parts, without a card                                                                                                                                  |
+| `npm run check:webgpu`                   | WebGPU draws what WebGL draws                                                                                                                              |
+| `npm run check:hard`                     | The example against three.js alone: things added early, thousands that move, a small store, a lost card, a changing window. Give part of a name to run one |

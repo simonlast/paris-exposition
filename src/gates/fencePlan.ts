@@ -65,13 +65,15 @@ export const runs = {
     [118.1, 245],
     [95, 245.5],
   ],
-  // Plan V as far as x 118. The pavement beyond lies open in A45693S, with two
-  // booths on it, so the boards step back behind them and the trees. The plan
-  // carries this line across the low quay, where A-144_0029 shows none.
+  // Plan V, out past both footbridges of the Pavillon du Vitrail, which open
+  // inside the fair. The pavement further on lies open in A45693S, with two booths
+  // on it that hide the last of this line, so the boards step back behind them and
+  // the trees. The plan carries the line across the low quay, where A-144_0029
+  // shows none.
   'Fence Orsay': [
     [106.2, 71.7],
-    [118.6, 70.5],
-    [118.35, 66.6],
+    [127.6, 69.63],
+    [127.3, 65.71],
     [150, 63.45],
     [186, 59.85],
     [186, 59.2],
