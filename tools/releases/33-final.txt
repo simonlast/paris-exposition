@@ -1,0 +1,14 @@
+// What to look at in release 33, final. See tools/releasePictures.mjs.
+A45691=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45691
+A45526=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45526
+A46182S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A46182S
+A48037S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A48037S
+A45420S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45420S
+A47096S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47096S
+salon=#0,-28,315.2,1.82,45,4,1,-1,explore
+lalique=#0,20.2,470.2,2.07,45,4,1,-1,explore
+stained-glass=#1,121.5079,43.6222,3.6736,257.8528,-11.1215,1,56,explore
+ministry=#0,0,-120,1.62,60,2,1,-1,explore
+bridge=#0,0,-40,1.62,180,0,0,-1,explore
+entrance=#0,0,-215,1.62,180,2,0,-1,explore
+esplanade=#0,0,300,1.62,180,0,0,-1,explore
