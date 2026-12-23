@@ -1,0 +1,27 @@
+# Bridge plaster, edges and pylons
+
+23 December 2026 · Murals and bridge
+
+Six walk views at 16:00 beside the plates. The walls gave the bridge away most: they were streaked like wood.
+
+## Worked
+
+- Measuring streaks as a number: change of tone across the wall over change along it. A47154 gives 0.97 to 1.10, ours gave 1.41. There were no rain lines on these walls in 1925. They were weeks old.
+- Dividing a scan by its own wide average (`textureLod(map, uv, 4.7)`). The grains stay and the scan's clouds go. Those clouds show how a scan repeats.
+- Clamping what is left. Rare dark scars in the scan come back every tile and are easier to see than anything else.
+- Reading the colour from two plates. Beside the dry road the sunlit wall is brown in A45530 (0.66 of its light, a sixth more red) and nearly grey in A47154 (0.73). The finish lies between them.
+- Blunt edges of 13 mm, with a chipped skin where the normal turns fast.
+- The central arch has its own colour for the plain panels. They now share `soffitRed` and the finish of the beams.
+
+## Failed
+
+- Following A45530 alone. In the walk's low sun the whole street turned the colour of caramel.
+- Trusting one comparison about the pylons. In A45499S they look 13% too big. The laser survey has 380 points on each coping and gives 5.8 to 6.0 m, as built. The gilded group is too big by the same share, so the camera is wrong.
+
+## Inferred
+
+- Where the soot lies on the pylons, apart from the face seen in A45499S: cornice, capitals and the wall between the columns.
+
+## Open
+
+- The seated figures at the feet of the pylons and the carved trophies. Rol 753 shows one corner very sharply.
