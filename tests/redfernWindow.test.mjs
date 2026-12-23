@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { redfernWindow } from '../src/redfernWindow.ts'
+import { falls } from '../tools/storefront/stock.mjs'
 
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()
@@ -9,6 +10,7 @@ const m = Object.fromEntries(
   ['stone', 'stucco', 'curtain', 'bronze', 'relief'].map((k) => [k, new T.MeshBasicMaterial()]),
 )
 m.glass = { redfern: { material: new T.MeshBasicMaterial() } }
+m.falls = falls
 const parts = []
 redfernWindow(
   (shape, material, c, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) => {
