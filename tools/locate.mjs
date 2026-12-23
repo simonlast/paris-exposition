@@ -1,12 +1,13 @@
 // Draws trial cameras for a photograph that is not located yet, with the scene
 // position behind every pixel. See critique/README.md, "Locating a photograph".
 //
-//   node tools/locate.mjs <folder>
+//   node tools/locate.mjs <folder> [--once]
 //
 // Watches <folder> for <name>.json files that hold one camera: id, x, z, yaw,
 // pitch, fov, shift, eye, aspect, and long for a picture other than 1200 pixels. For each it writes <name>.jpg and <name>.xyz
 // (three 32-bit floats a pixel, top row first) and <name>.size.json. Loading the
-// scene takes a minute or two, each camera a few seconds. A file named stop ends it.
+// scene takes a minute or two, each camera a few seconds. A file named stop ends it, and with
+// --once it ends when every camera is drawn.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -34,6 +35,8 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: long + 100, height: long + 100 } })
 page.setDefaultTimeout(600000)
 page.on('pageerror', (e) => console.error(e.message))
+// A shader that does not compile hides what it draws without any other sign.
+page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 2000)))
 const url = server.resolvedUrls.local[0] + 'locate.html'
 await page.route(url, (r) =>
   r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
@@ -66,6 +69,7 @@ while (!existsSync(join(folder, 'stop'))) {
       console.error(file, e.message)
     }
   }
+  if (process.argv.includes('--once')) break
   await wait(500)
 }
 await browser.close()

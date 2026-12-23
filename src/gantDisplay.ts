@@ -2,6 +2,7 @@ import * as T from 'three'
 import { both, reliefTemplate } from './kit.ts'
 import { places } from './model.ts'
 import { painted } from './southKit.ts'
+import { arrive } from './arrive.ts'
 
 // What stands in the two shop windows of the Ganterie, and the animals carved
 // above them, modelled and coloured from A47967S by tools/storefront/gant.mjs.
@@ -108,7 +109,7 @@ export function drawnCurtain() {
 }
 
 export async function loadDisplay() {
-  const response = await fetch(new URL('./gantDisplay.bin', import.meta.url))
+  const response = await arrive(new URL('./gantDisplay.bin', import.meta.url))
   if (!response.ok || !response.body) throw Error('Cannot load the Ganterie windows')
   const bytes = await new Response(
     response.body.pipeThrough(new DecompressionStream('gzip')),

@@ -8,11 +8,14 @@ import { bed, benches, inside, lawns, porch, posts, wall, walls } from './rosera
 
 // The rose garden of Luxembourg by Van Werveke, planted by Vacherot: a porch of white tiles over the
 // east way, low tiled walls with roses over them, and a bed of standard roses in the middle. From
-// notices 00159162 and 00159272, both black and white, so every colour is inferred.
+// notices 00159162 and 00159272, both black and white, and from A46206S and A46207S, which show the
+// north side, the west end and a corner of the west panel in colour.
 type P = [number, number]
-const white = 0xe6e2d6
+const white = 0xf0ede3
 const joint = 0x8f8b80
 const dark = 0x262b36
+const blue = 0x2b3160
+const putty = 0xa9a08c
 const rect = (l: number, b: number, r: number, t: number): P[] => [
   [l, b],
   [r, b],
@@ -139,10 +142,14 @@ function arch(f: Form) {
     f.at(back ? wide : 0, 0, back ? -deep : 0, back ? 180 : 0, () => {
       for (const s of [0, 1]) {
         const [l, r] = s ? [wide - frame, wide] : [0, frame]
+        if (back) {
+          coffered(f, [l, plinth, r, 4.12])
+          continue
+        }
         tiled(f, [l, plinth, r, 2.87], 0.004, frame, 0.36)
         tiled(f, [l, 2.87, r, 4.05], 0.004, frame, 0.295)
         tile(f, l + 0.003, 4.053, r - 0.003, 4.12, 0.004)
-        if (!back) for (let k = 0; k < 4; k++) mark(f, (l + r) / 2, 3.018 + 0.295 * k, 1, 0)
+        for (let k = 0; k < 4; k++) mark(f, (l + r) / 2, 3.018 + 0.295 * k, 1, 0)
       }
       const mid = (a: P, b: P): P => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
       const line: P[] = [
@@ -151,7 +158,9 @@ function arch(f: Form) {
         mid(outer[2], under[1]),
         mid(outer[3], under[0]),
       ]
-      for (let i = 1; i < line.length; i++) band(f, line[i - 1], line[i], back ? 0 : i === 3 ? 4 : 3)
+      for (let i = 1; i < line.length; i++)
+        if (back) sunkBand(f, line[i - 1], line[i])
+        else band(f, line[i - 1], line[i], i === 3 ? 4 : 3)
     })
   // The panel with the name of the garden across the way.
   const face: P[] = [[wide - frame, panel.foot], ...under, [frame, panel.foot]]
@@ -172,7 +181,7 @@ function arch(f: Form) {
   }
 }
 function side(f: Form, x: number, s: 1 | -1, deep: number) {
-  const { frame, plinth, slots, head } = porch
+  const { frame, plinth, slots, head, proud } = porch
   // Seen along the garden side: x runs from the east end inwards on one side and back on the other.
   const holes = slots.map(([a, b]): P[] => [
     [a, plinth],
@@ -198,9 +207,10 @@ function side(f: Form, x: number, s: 1 | -1, deep: number) {
           [0, 4.1],
         ],
         -frame / 2,
-        frame / 2,
+        frame / 2 - (out ? proud : 0),
         holes.map((h) => h.map(([u, y]): P => [at(u), y])),
       )
+      if (out) return ribs(f, at, deep)
       tiled(f, [0, plinth, deep, head], 0.004, 0.085, 0.61, (u, y) => free(at(u), y))
       tiled(f, [0, head, deep, 4.06], 0.004, 0.085, 0.5)
       // Narrow tiles beside the openings.
@@ -215,6 +225,52 @@ function side(f: Form, x: number, s: 1 | -1, deep: number) {
       }
     })
   }
+}
+// The side towards the garden: three upright bands stand proud, and between them the openings go up
+// into a sunk field of narrow tiles, three to a row (A46206S).
+function ribs(f: Form, at: (u: number) => number, deep: number) {
+  const { plinth, slots, head, proud } = porch
+  const edges = [0, ...slots.flat(), deep]
+  for (let i = 0; i < edges.length; i += 2) {
+    const [l, r] = [at(edges[i]), at(edges[i + 1])].sort((a, b) => a - b)
+    f.use('plaster', joint)
+    f.slab(rect(l, plinth, r, 4.1), -proud, proud)
+    const n = Math.round((r - l) / 0.09)
+    for (let k = 0; k < n; k++)
+      for (let j = 0; j < 4; j++) {
+        const [a, b] = [l + ((r - l) * k) / n, l + ((r - l) * (k + 1)) / n]
+        const [y0, y1] = [plinth + 0.72 * j, plinth + 0.72 * (j + 1)]
+        f.use('tile', white, 0.97 + 0.04 * f.random())
+        f.box((a + b) / 2, y0 + 0.002, 0.004, b - a - 0.007, y1 - y0 - 0.004, 0.012, 0.003)
+      }
+  }
+  for (const [a, b] of slots) {
+    const [l, r] = [at(a), at(b)].sort((p, q) => p - q)
+    tiled(f, [l, head, r, 4.08], 0.004 - proud, (r - l) / 3, 0.35)
+  }
+}
+// White stone with sunk squares, one above the other, on the west end (A46206S).
+function coffered(f: Form, [l, b, r, t]: readonly number[]) {
+  const m = (l + r) / 2
+  f.use('tile', white, 0.97)
+  f.box(m, b, -0.002, r - l, t - b, 0.004)
+  const holes: P[][] = []
+  for (let y = 1.62; y < t - 0.1; y += 0.307) holes.push(rect(m - 0.075, y - 0.235, m + 0.075, y))
+  f.slab(rect(l, b, r, t), 0, 0.016, holes)
+}
+function sunkBand(f: Form, a: P, b: P) {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const [u, v] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+  const at = (t: number, o: number): P => [a[0] + u * t - v * o, a[1] + v * t + u * o]
+  const plate = (l: number, r: number, h: number) => [at(l, -h), at(r, -h), at(r, h), at(l, h)]
+  const n = Math.round(long / 0.31)
+  const holes = Array.from({ length: n }, (_, i) => {
+    const m = (long * (i + 0.5)) / n
+    return plate(m - 0.115, m + 0.115, 0.06)
+  })
+  f.use('tile', white, 0.97)
+  f.slab(plate(0, long, 0.1), -0.002, 0.004)
+  f.slab(plate(0, long, 0.1), 0, 0.016, holes)
 }
 // Narrow tiles on one slope of the porch, between two distances from its east face.
 function slope(f: Form, a: P, b: P, near: number, far: number) {
@@ -265,12 +321,30 @@ function mosaic(f: Form, face: P[], wide: number, back: boolean) {
     [frame + by, inner.eave - by * 0.4],
     [frame + by, foot + by],
   ]
-  const steps = back ? [0, 0.11, 0.22] : [0, 0.1]
+  if (back) return westPanel(f, face, shrink, m, foot)
+  const steps = [0, 0.1]
   steps.forEach((by, i) => {
-    f.use('tile', [0xd8d3c5, 0xbdb7a8, 0xd2cdbf][i], 0.98)
+    f.use('tile', [0xd8d3c5, 0xbdb7a8][i], 0.98)
     f.slab(i ? shrink(by) : face, 0, 0.05 - 0.018 * i, [shrink(by + 0.1)])
   })
-  const field = shrink(steps[steps.length - 1] + 0.1)
+  tesserae(f, shrink(steps[steps.length - 1] + 0.1), m)
+  f.use('tile', 0x85857f)
+  raised(
+    f,
+    setLine('ROSERAIE', m - 0.84, m + 0.84, 3.42, 0.145, { s: 0.022, t: 0.02 }, 0.35),
+    0.004,
+    0.012,
+  )
+  raised(
+    f,
+    setLine('LUXEMBOURGEOISE', m - 0.82, m + 0.82, 3.29, 0.085, { s: 0.014, t: 0.012 }, 0.3),
+    0.004,
+    0.012,
+  )
+}
+
+// Small square stones over a field, kept clear of its edge.
+function tesserae(f: Form, field: P[], m: number) {
   const size = 0.052
   const [y0, y1] = [field[0][1], field[2][1]]
   for (let y = y0 + size / 2; y < y1; y += size)
@@ -287,20 +361,33 @@ function mosaic(f: Form, face: P[], wide: number, back: boolean) {
       const h = size / 2 - 0.002
       f.quad([x - h, y - h, 0.004], [x + h, y - h, 0.004], [x + h, y + h, 0.004], [x - h, y + h, 0.004])
     }
-  if (back) return
-  f.use('tile', 0x85857f)
-  raised(
-    f,
-    setLine('ROSERAIE', m - 0.84, m + 0.84, 3.42, 0.145, { s: 0.022, t: 0.02 }, 0.35),
-    0.004,
-    0.012,
-  )
-  raised(
-    f,
-    setLine('LUXEMBOURGEOISE', m - 0.82, m + 0.82, 3.29, 0.085, { s: 0.014, t: 0.012 }, 0.3),
-    0.004,
-    0.012,
-  )
+}
+// Towards the garden the panel has a putty-coloured frame with a chequer of blue and white in it, and
+// the name in blue on white (A46206S, A46207S).
+function westPanel(f: Form, face: P[], shrink: (by: number) => P[], m: number, foot: number) {
+  // The frame has no lower side.
+  const open = (by: number) => shrink(by).map(([x, y], i): P => [x, i % 5 ? y : foot])
+  const [a, b, c] = [0.21, 0.33, 0.47]
+  f.use('tile', putty)
+  f.slab(face, 0, 0.03, [open(a)])
+  f.slab(open(b), 0, 0.03, [open(c)])
+  const [outer, inner] = [open(a), open(b)]
+  const size = 0.041
+  for (let j = 0; j < 44; j++)
+    for (let i = -34; i < 34; i++) {
+      const [x, y] = [m + (i + 0.5) * size, foot + (j + 0.5) * size]
+      if (!inside(outer, x, y) || inside(inner, x, y)) continue
+      f.use('tile', (i + j) % 2 ? blue : white, 0.94 + 0.1 * f.random())
+      const h = size / 2 - 0.001
+      f.quad([x - h, y - h, 0.026], [x + h, y - h, 0.026], [x + h, y + h, 0.026], [x - h, y + h, 0.026])
+    }
+  // One dark square on each slope of the frame.
+  for (const s of [-1, 1]) f.at(m + s * 1.03, 4.53, 0.018, 0, () => mark(f, 0, 0, 1, 0))
+  tesserae(f, open(c), m)
+  const cut = { s: 0.026, t: 0.022 }
+  f.use('tile', blue)
+  raised(f, setLine('ROSERAIE', m - 0.76, m + 0.76, foot + 0.26, 0.15, cut, 0.35), 0.004, 0.012)
+  raised(f, setLine('LUXEMBOURGEOISE', m - 0.88, m + 0.88, foot + 0.06, 0.14, cut, 0.3), 0.004, 0.012)
 }
 
 function lowWall(f: Form, long: number) {

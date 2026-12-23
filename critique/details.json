@@ -13843,6 +13843,429 @@
    ]
   }
  ],
+ "A46206S": [
+  {
+   "name": "Gallery and pergola",
+   "box": [
+    0.22,
+    0.28,
+    0.8,
+    0.56
+   ]
+  },
+  {
+   "name": "Side door, lions and windows",
+   "box": [
+    0.18,
+    0.52,
+    0.76,
+    0.84
+   ]
+  },
+  {
+   "name": "Belvedere",
+   "box": [
+    0.42,
+    0.02,
+    0.76,
+    0.4
+   ]
+  },
+  {
+   "name": "Rose trees and hedge",
+   "box": [
+    0,
+    0.68,
+    0.76,
+    1
+   ]
+  }
+ ],
+ "A45638S": [
+  {
+   "name": "Bronze seal and vulture",
+   "box": [
+    0.32,
+    0.66,
+    0.72,
+    0.96
+   ]
+  },
+  {
+   "name": "Lions, columns and leaded windows",
+   "box": [
+    0.45,
+    0.18,
+    0.76,
+    0.74
+   ]
+  },
+  {
+   "name": "Clipped trees, hedge and flowers",
+   "box": [
+    0.24,
+    0.58,
+    0.84,
+    0.94
+   ]
+  },
+  {
+   "name": "Walk, lamp and trees",
+   "box": [
+    0,
+    0.06,
+    0.46,
+    0.86
+   ]
+  }
+ ],
+ "RP-F-2012-96-155": [
+  {
+   "name": "Fountain heads of the near shafts",
+   "box": [
+    0.02,
+    0.5,
+    0.4,
+    1
+   ]
+  },
+  {
+   "name": "Reliefs, screens and slabs of the far side",
+   "box": [
+    0.35,
+    0.44,
+    0.78,
+    0.76
+   ]
+  },
+  {
+   "name": "Italy",
+   "box": [
+    0.18,
+    0.2,
+    0.42,
+    0.62
+   ]
+  },
+  {
+   "name": "Clock tower, Eiffel Tower and quadriga",
+   "box": [
+    0.5,
+    0.03,
+    0.76,
+    0.36
+   ]
+  },
+  {
+   "name": "Grand Palais: colonnade, urns and dome",
+   "box": [
+    0.68,
+    0.06,
+    1,
+    0.56
+   ]
+  }
+ ],
+ "CNAM-II-4": [
+  {
+   "name": "Entrance towers and glass",
+   "box": [
+    0.12,
+    0.38,
+    0.55,
+    0.8
+   ]
+  },
+  {
+   "name": "Lantern, planting and saw of points",
+   "box": [
+    0.2,
+    0.15,
+    0.86,
+    0.45
+   ]
+  },
+  {
+   "name": "Garden room and its window",
+   "box": [
+    0.6,
+    0.38,
+    0.95,
+    0.8
+   ]
+  },
+  {
+   "name": "Hedge and chairs",
+   "box": [
+    0,
+    0.74,
+    0.7,
+    1
+   ]
+  }
+ ],
+ "CNAM-II-8": [
+  {
+   "name": "North gable and bay",
+   "box": [
+    0.06,
+    0.3,
+    0.45,
+    0.95
+   ]
+  },
+  {
+   "name": "Balustrade and corner window",
+   "box": [
+    0.38,
+    0.45,
+    0.68,
+    0.95
+   ]
+  },
+  {
+   "name": "West gable, door and grille",
+   "box": [
+    0.72,
+    0.27,
+    1,
+    0.95
+   ]
+  },
+  {
+   "name": "Slates and dormer",
+   "box": [
+    0.22,
+    0.28,
+    0.82,
+    0.56
+   ]
+  }
+ ],
+ "A45406S": [
+  {
+   "name": "Bank of rhododendrons",
+   "box": [
+    0.05,
+    0.38,
+    0.45,
+    0.7
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Stone jars and bench",
+   "box": [
+    0.3,
+    0.45,
+    0.52,
+    0.73
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Canal and slabs",
+   "box": [
+    0.38,
+    0.5,
+    0.8,
+    0.74
+   ]
+  },
+  {
+   "name": "Leaves in the ring of water",
+   "box": [
+    0.05,
+    0.7,
+    0.95,
+    0.93
+   ]
+  },
+  {
+   "name": "Rim and pebble round",
+   "box": [
+    0.33,
+    0.8,
+    0.75,
+    0.97
+   ]
+  },
+  {
+   "name": "Conifers and lawn",
+   "box": [
+    0.73,
+    0.38,
+    0.96,
+    0.72
+   ]
+  }
+ ],
+ "A45409S": [
+  {
+   "name": "Polygonal end and marble",
+   "box": [
+    0.18,
+    0.15,
+    0.75,
+    0.5
+   ]
+  },
+  {
+   "name": "Door with its grille",
+   "box": [
+    0.41,
+    0.33,
+    0.55,
+    0.76
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Two cages",
+   "box": [
+    0.63,
+    0.57,
+    0.99,
+    0.85
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Beds and gravel",
+   "box": [
+    0.03,
+    0.7,
+    0.8,
+    0.99
+   ]
+  },
+  {
+   "name": "Hedges, tile wall and portico",
+   "box": [
+    0.65,
+    0.28,
+    0.98,
+    0.66
+   ]
+  }
+ ],
+ "A47657S": [
+  {
+   "name": "Marble field and cornice",
+   "box": [
+    0.38,
+    0.1,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "name": "Door frame",
+   "box": [
+    0.42,
+    0.4,
+    0.65,
+    0.78
+   ]
+  },
+  {
+   "name": "Left vase",
+   "box": [
+    0.33,
+    0.48,
+    0.43,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Fountain and its boxes",
+   "box": [
+    0.38,
+    0.5,
+    0.65,
+    0.92
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Left hedge, shrubs and trunk",
+   "box": [
+    0.03,
+    0.58,
+    0.3,
+    0.97
+   ]
+  },
+  {
+   "name": "Right hedge and chairs",
+   "box": [
+    0.7,
+    0.58,
+    0.98,
+    0.99
+   ],
+   "walk": 4
+  }
+ ],
+ "A45711S": [
+  {
+   "name": "Scalloped gable",
+   "box": [
+    0.18,
+    0.08,
+    0.76,
+    0.5
+   ]
+  },
+  {
+   "name": "Large fresco",
+   "box": [
+    0.42,
+    0.18,
+    0.6,
+    0.34
+   ]
+  },
+  {
+   "name": "Arch, rosette and gates",
+   "box": [
+    0.36,
+    0.36,
+    0.66,
+    0.86
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Left window with prints",
+   "box": [
+    0.18,
+    0.6,
+    0.42,
+    0.88
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Right window",
+   "box": [
+    0.62,
+    0.6,
+    0.8,
+    0.88
+   ]
+  },
+  {
+   "name": "Pavement and kerb",
+   "box": [
+    0.05,
+    0.84,
+    0.95,
+    0.99
+   ]
+  }
+ ],
  "A45619S": [
   {
    "name": "Open room and pier",

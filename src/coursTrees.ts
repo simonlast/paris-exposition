@@ -31,14 +31,21 @@ const gate: [number, number, number, number][] = [
 // ends 2 m short of it. Direction and height are measured, the distance is taken
 // from the row that plan VI shows beside it.
 const drive: [number, number, number, number][] = [
-  [36.4, -171, 21.5, 0.8],
-  [41.6, -176, 24, 0.82],
-  [45, -170, 16.5, 0.85],
+  [36.4, -171, 19.8, 0.8],
+  [41.6, -176, 22.4, 0.82],
+  [45, -170, 15.2, 0.85],
+]
+// Three slim ones before Belgium's low gallery, by their trunks in A47136S. The slanted
+// air photograph gives the distance. They are not on plan VII.
+const belgian: [number, number, number, number][] = [
+  [42.4, -122.2, 9.4, 0.7],
+  [47.9, -122.3, 9.9, 0.75],
+  [54.3, -122.4, 11.8, 0.8],
 ]
 export function coursTrees(): Planting[] {
   // The third trunk before Monaco, where the sight lines of A45403 and A46149 cross.
   const trees: Planting[] = [{ x: 132.05, z: -115.2, height: 18.2, width: 0.72, angle: 4.4, exact: true }]
-  for (const [i, [x, z, height, width]] of [...gate, ...drive].entries())
+  for (const [i, [x, z, height, width]] of [...gate, ...drive, ...belgian].entries())
     if (open(x, z)) trees.push({ x, z, height, width, angle: 6.283 * wave(i + 80) })
   // Young chestnuts right before the Provence front, by their feet in A46128S,
   // A46192S and A73815X. They fork at 3 m and let the walls show through.
@@ -62,14 +69,21 @@ export function coursTrees(): Planting[] {
       angle: 6.283 * wave(i + 134),
     })
   // Chestnuts within the garden of the Alpes-Maritimes, by their feet in A45538
-  // and on plan VI.
+  // and on plan VI. The two before the terrace leave its paving in the sun, and the
+  // two behind close the view up to the top of the plate.
+  const seen = [
+    [16.5, 0.36, 3.53],
+    [22, 0.6, 0.39],
+    [18.5, 0.95, 1.2],
+    [18, 0.95, 2.4],
+  ]
   for (const [i, [u, v]] of alpes.trees.entries())
     trees.push({
       x: alpes.site.x + u * Math.cos(lean) + v * Math.sin(lean),
       z: alpes.site.z - u * Math.sin(lean) + v * Math.cos(lean),
-      height: 14.5 + 2.6 * wave(i + 150),
-      width: i < 2 ? 0.62 : 0.85,
-      angle: 6.283 * wave(i + 161),
+      height: seen[i][0],
+      width: seen[i][1],
+      angle: seen[i][2],
       exact: true,
     })
   return trees

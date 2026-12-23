@@ -3,8 +3,9 @@
 // of every slab, the eave cuts them off in a straight dark line above, and the
 // posts cross them as dark bars. A probe cannot hold that, so the shader finds
 // what a reflected ray meets: posts, eave, ground, pavilions or sky.
-import type * as T from 'three'
-import { line, pitch } from './towerSites.ts'
+import * as T from 'three'
+import { scanGLSL } from '../renderer/scans.ts'
+import { east, line, pitch } from './towerSites.ts'
 import { nancy } from './nancySites.ts'
 import { roubaix } from './roubaixSites.ts'
 
@@ -33,10 +34,11 @@ const body = /* glsl */ `
       open *= mix(1., smoothstep(.18 - w, .18 + w, d), smoothstep(${f(pitch)}, 1., w));
     }
     // Under the eave everything above its lip is dark.
-    a = (p.x - line + .97) / -r.x;
+    a = (p.x - line + mix(${f(east.eave.fascia.out)}, .97, west)) / -r.x;
     if (a > 0.) {
       float y = p.y + r.y * a, w = grain * a + .5 * fwidth(y) + .01;
-      open *= 1. - smoothstep(4.9 - w, 4.9 + w, y);
+      float lip = mix(${f(east.eave.fascia.foot)}, 4.9, west);
+      open *= 1. - smoothstep(lip - w, lip + w, y);
     }
     // Fronts across the walk, by their height at the place the ray arrives.
     a = (p.x - 32.1) / -r.x;
@@ -74,25 +76,81 @@ const body = /* glsl */ `
   }
 }`
 
-export function mirrorStreet(material: T.MeshStandardMaterial, deepen = true) {
+// The scan of real stone, set when the pictures are in (streetMaterials.ts).
+export const polishScans: { value: T.Texture } = { value: new T.DataTexture(new Uint8Array([128, 128, 128, 128]), 1, 1) }
+polishScans.value.needsUpdate = true
+
+// What a photograph of a marble cannot give. It holds 3 mm to a pixel, taken
+// through haze: this puts back the depth of a waxed slab, crisp grains between the
+// blurred ones, a faint wave in the polish, dull crystals and dust at the foot.
+const stone = /* glsl */ `
+  vec3 polishAt = cameraPosition - (vec4(vViewPosition, 0.) * viewMatrix).xyz;
+  vec3 polishOut = normalize((vec4(normalize(vNormal), 0.) * viewMatrix).xyz);
+  vec3 polishAlong = abs(polishOut.x) > abs(polishOut.z) ? vec3(0., 0., 1.) : vec3(1., 0., 0.);
+  vec2 polishUv = vec2(dot(polishAt, polishAlong) + floor(polishAt.x) * .37, polishAt.y);
+  vec3 polishX = dFdx(polishAt), polishY = dFdy(polishAt);
+  vec2 polishDx = vec2(dot(polishX, polishAlong), polishX.y), polishDy = vec2(dot(polishY, polishAlong), polishY.y);
+  float polishPx = max(length(polishX), length(polishY));
+  float polishNear = 1. - smoothstep(.003, .012, polishPx);
+  vec4 grain = vec4(.5);
+  if (polishNear > 0.) grain = scanStone(stoneScans, polishUv * 1.7, polishDx * 1.7, polishDy * 1.7);
+  float fleck = (grain.r * 2. - 1.) * polishNear;
+  float smear = textureGrad(stoneScans, polishUv * vec2(.31, .17) + .4, polishDx * .31, polishDy * .17).a * 2. - 1.;
+  float dust = (1. - smoothstep(.0, .22 + .16 * smear, polishAt.y - .1)) * .6;
+  vec3 c = diffuseColor.rgb;
+  float grey = dot(c, vec3(.3, .59, .11));
+`
+export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'red post' | 'grey post') {
   material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <lights_fragment_end>',
-      '#include <lights_fragment_end>\n' + body,
-    )
-    if (!deepen) return
-    // The plates were taken through haze and glare off the stone itself, so the
-    // eastern marbles get back the depth which a wet or waxed slab shows.
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <map_fragment>',
-      `#include <map_fragment>
-      if (cameraPosition.x - (vec4(vViewPosition, 0.) * viewMatrix).x > 0.) {
-        vec3 c = diffuseColor.rgb;
-        float grey = dot(c, vec3(.3, .59, .11));
-        diffuseColor.rgb = max(vec3(.004), c * vec3(1.03, 1., .97) * smoothstep(-.2, .45, grey));
-      }`,
-    )
+    s.uniforms.stoneScans = polishScans
+    s.fragmentShader =
+      'uniform sampler2D stoneScans;\n' +
+      scanGLSL +
+      '\n' +
+      s.fragmentShader
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + body)
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          ${stone}
+          ${
+            kind === 'red post'
+              ? // A breccia: dark red ground, pale broken pieces with crisp edges
+                // (A46158S, A45594S), much darker in the shade of A45557S.
+                `float piece = smoothstep(.13, .42, grey + .13 * fleck);
+          c = mix(vec3(.030, .012, .010), vec3(.120, .054, .042), smoothstep(.04, .17, grey + .07 * fleck));
+          c = mix(c, vec3(.34, .25, .205), piece) * (1. + .22 * fleck);`
+              : kind === 'wall'
+                ? // The eastern marbles get back the depth of a waxed slab. The plinth
+                  // is a quiet grey red beside the wall (A46158S), not orange.
+                  `if (polishAt.x > 0.) {
+            c = max(vec3(.004), c * vec3(1.03, 1., .97) * smoothstep(-.2, .45, grey));
+            float low = 1. - smoothstep(.98, 1.0, polishAt.y);
+            c = mix(c, mix(vec3(.105, .078, .066), mix(vec3(dot(c, vec3(.3, .59, .11))) * vec3(1.1, .98, .92), c, .4) * .7, .62), low);
+          }
+          c *= 1. + .20 * fleck;`
+                : 'c *= 1. + .20 * fleck;'
+          }
+          c *= 1. + .10 * smear;
+          diffuseColor.rgb = mix(c, vec3(.27, .24, .20), .30 * dust);`,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          roughnessFactor = clamp(roughnessFactor + .07 * smear + .10 * abs(fleck) + .28 * dust, .08, 1.);`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          {
+            // A slab rubbed by hand is never a mirror: a slope of a few in a thousand.
+            vec2 q = polishUv * .21, gx = polishDx * .21, gy = polishDy * .21;
+            float h = textureGrad(stoneScans, q, gx, gy).a;
+            vec2 rise = vec2(textureGrad(stoneScans, q + vec2(.008, 0.), gx, gy).a, textureGrad(stoneScans, q + vec2(0., .008), gx, gy).a) - h;
+            normal = normalize(normal - mat3(viewMatrix) * (polishAlong * rise.x + vec3(0., rise.y, 0.)) * .10);
+          }`,
+        )
   }
-  material.customProgramCacheKey = () => 'gallery-polish' + deepen
+  material.customProgramCacheKey = () => 'gallery-polish ' + kind
   return material
 }

@@ -1,3 +1,4 @@
+import { mirroredTrees, poolLayer } from './cours/pool.ts'
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
@@ -208,8 +209,8 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     // Daylight shows between them: joined, they would make a maple leaf (A48013).
     // No two hang alike, and none is quite as long as the next.
     const [many, wide, open] = {
-      star: [7, 1.04, 1.05],
-      fan: [7, 1.14, 1.05],
+      star: [7, 1, 1.14],
+      fan: [7, 1.1, 1.14],
       hand: [5, 1.35, 1.2],
       chip: [3, 1.6, 1.3],
     }[kind]
@@ -226,8 +227,8 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       const own = 0.5 + 0.5 * Math.sin(5.1 * a + 1)
       const at = (t: number, w: number) => {
         // The rib leaves the stalk almost level and bends down to its tip.
-        const from = 0.15 + 0.45 * own,
-          turned = 1 + 0.35 * own
+        const from = 0.15 + 0.4 * own,
+          turned = 0.7 + 0.35 * own
         const pitch = from + turned * t
         const out = length * ((Math.sin(pitch) - Math.sin(from)) / turned),
           down = length * ((Math.cos(from) - Math.cos(pitch)) / turned)
@@ -244,7 +245,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
           fold * Math.cos(pitch) - down,
           nx / nz,
           ny / nz,
-          side,
+          w,
           t,
         )
       }
@@ -254,13 +255,11 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
         if (whole) s.index.push(hub, tip, at(0.68, -0.82))
         continue
       }
+      // Rounded off at its end. With a point there, which bends down out of
+      // sight, the leaflet looks cut off square and the leaf a paper fan.
       const root = at(0, 0),
-        tip = at(1, 0)
-      for (const side of [1, -1]) {
-        const edge = at(0.77, side)
-        if (side > 0) s.index.push(root, edge, tip)
-        else s.index.push(root, tip, edge)
-      }
+        [a0, a1, b1, b0] = [at(0.7, 1), at(0.95, 0.5), at(0.95, -0.5), at(0.7, -1)]
+      s.index.push(root, a0, a1, root, a1, b1, root, b1, b0)
     }
   } else if (
     species > 1 &&
@@ -533,6 +532,12 @@ function leafTexture({ leaves, count }: Tree) {
   return map
 }
 
+// Windows large enough to show single leaves of the trees that stand opposite, and how far
+// from them that matters.
+const greatWindows = [{ x: -162.3, z: -199.7, reach: 40 }]
+const beforeGlass = ({ x, z }: T.Vector3) =>
+  greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
+
 // The first leaves of a crown as one plain mesh, for mirrors and the sun.
 export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
   const n = shape.rib.length
@@ -638,7 +643,11 @@ const startNormal = `
     vec4 beam=vec4(w1>>16,w2&63,(w2>>6)&63,w2>>12)/63.;
     vec4 leaf=vec4(float(w1&255)/255.,(seat.y-64.)/60.,rank,float((w1>>8)&255)/255.);
     mat3 frame=mat3(cross(along,sky),along,sky);
-    vec3 objectNormal=frame*normal;
+    // A slender tree has the same leaves as a broad one. Undo its proportions for
+    // each blade, or the leaves of a narrow crown hang like those of a willow.
+    vec3 girths=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+    vec3 even=pow(girths.x*girths.y*girths.z,1./3.)/girths;
+    vec3 objectNormal=frame*normal/even;
   #else
     vec3 objectNormal=normal;
   #endif
@@ -676,7 +685,7 @@ const begin = `
     // A leaf that swells for its neighbours grows from the foot of its stalk,
     // which stays on the twig.
     blade3+=stalkFoot*clamp(b0.w-size,-b0.w,b0.w);
-    vec3 transformed=bent(bud)+frame*blade3;
+    vec3 transformed=bent(bud)+even*(frame*blade3);
     vLeaf.z=seat.z/255.;
   #else
     vec3 transformed=bent(position);
@@ -922,7 +931,7 @@ export const crownShare = (distance: number) => {
 
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar and the club's forked chestnut.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3, 1, 0][form]
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 3, 3, 1, 0, 0][form]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1]
 const crownOf = (tree: Tree, form: number) =>
@@ -1084,13 +1093,23 @@ export function plantCrowns(
   const closed = (t: Planting) => {
     const sides = new Set<number>()
     for (const o of all) {
-      if (o === t || o.height < t.height - 0.3 || Math.abs(o.x - t.x) > 13 || Math.hypot(o.x - t.x, o.z - t.z) > 13) continue
+      if (
+        o === t ||
+        o.height < t.height - 0.3 ||
+        Math.abs(o.x - t.x) > 13 ||
+        Math.hypot(o.x - t.x, o.z - t.z) > 13
+      )
+        continue
       const a = Math.atan2(o.z - t.z, o.x - t.x)
       for (const spread of [-0.45, 0, 0.45]) sides.add(Math.floor((a + spread + 7) / (Math.PI / 3)) % 6)
     }
     return sides.size === 6
   }
-  const deep = (t: Planting) => all.reduce((n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10), 0) > 7 && closed(t)
+  const deep = (t: Planting) =>
+    all.reduce(
+      (n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10),
+      0,
+    ) > 7 && closed(t)
   const forms = grown.flatMap((tree, form) => {
     if (!rows[form].length) return []
     const { count } = tree
@@ -1108,7 +1127,7 @@ export function plantCrowns(
         centre: new T.Vector3(t.x, t.height * 0.55, t.z),
         reach: tree.radius * matrix.getMaxScaleOnAxis(),
         low: tree.base * matrix.elements[5],
-        hidden: deep(t) ? 5 : t.within ? 2.6 : 1,
+        hidden: deep(t) ? 5 : t.within === true ? 2.6 : t.within || 1,
         habit: habitOf(t),
         // The same leaves on a small plant are small, so judge it as if near.
         size: t.clipped || t.fir ? matrix.elements[5] : 1,
@@ -1227,8 +1246,13 @@ export function plantCrowns(
         [limbs.get(airy ? 0.25 * 0.055 : 0.055)!, bark, [reflectedCity, lampShadow]],
         [mirrored, plain, [reflectedCity]],
         [flecks, plain, [lampShadow]],
+        [flecks, plain, [reflectedCity]],
       ] as const) {
-        const shown = g === mirrored ? group.filter((site) => site.hidden < 5) : group
+        // Trees that stand before a great window are mirrored leaf by leaf, all others as masses.
+        const close = m === plain && layers[0] === reflectedCity
+        const shown = close
+          ? group.filter((site) => site.hidden < 5 && beforeGlass(site.centre) === (g === flecks))
+          : group
         if (!shown.length) continue
         const mesh = new T.InstancedMesh(shell(g), m, shown.length)
         mesh.geometry.setAttribute(
@@ -1244,6 +1268,30 @@ export function plantCrowns(
         mesh.receiveShadow = true
         mesh.renderOrder = 1
         mesh.name = 'Trees · mirror and shadow'
+        bounds(mesh)
+        scene.add(mesh)
+      }
+    // What stands over the still water is seen in it upside down, near enough to show leaves.
+    const over = sites.filter(
+      ({ centre: c, hidden }) =>
+        hidden < 5 && Math.hypot(c.x - mirroredTrees.x, c.z - mirroredTrees.z) < mirroredTrees.reach,
+    )
+    if (over.length)
+      for (const [g, m] of [
+        [limbs.get(airy ? 0.25 * 0.055 : 0.055)!, bark],
+        [crownGeometry(tree, 2800, shape('plate'), 0.92), plain],
+      ] as const) {
+        const mesh = new T.InstancedMesh(shell(g), m, over.length)
+        mesh.geometry.setAttribute(
+          'habit',
+          new T.InstancedBufferAttribute(new Float32Array(over.map((site) => site.habit)), 1),
+        )
+        over.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
+        mesh.layers.set(poolLayer)
+        mesh.userData.customFinish = true
+        mesh.receiveShadow = true
+        mesh.renderOrder = 1
+        mesh.name = 'Trees · still water'
         bounds(mesh)
         scene.add(mesh)
       }

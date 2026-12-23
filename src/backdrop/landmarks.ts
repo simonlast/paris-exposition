@@ -24,26 +24,7 @@ function colonnade(m: Mass, count: number, pitch: number, r: number, y: number, 
   for (let i = 0; i < count; i++) m.column((i - (count - 1) / 2) * pitch, y, z, r, h, pale, 10)
 }
 
-// The left bank between the esplanade and the bridge at Concorde.
 export function leftBank(m: Mass) {
-  // Palais Bourbon turns its portico to the bridge. Its courts and wings, and
-  // the foreign ministry beside it, belong to the surveyed city.
-  const bourbon = settle(387.5, 144.2)
-  m.at(bourbon.x, 0, bourbon.z, 180 + 21.1, () => {
-    m.box(0, 0, 0, 42, 18.6, 16, stone)
-    for (let i = 0; i < 12; i++) m.box(0, i * 0.36, 14.4 - i * 0.52, 36, 0.36, 1.2, pale)
-    colonnade(m, 12, 2.75, 0.62, 4.3, 10.6, 7.6)
-    m.box(0, 0, 4, 32.4, 4.3, 8.6, pale)
-    m.box(0, 4.3, 3.2, 32, 10.6, 0.3, 0x51483b)
-    m.box(0, 14.9, 4.2, 33.6, 2, 9, pale)
-    m.at(0, 0, 4.2, 90, () => m.roof(0, 16.9, 0, 9, 4.8, 34.4, 0, grey, Finish.lead))
-    const front = new Shape()
-    front.moveTo(-17, 16.9)
-    front.lineTo(17, 16.9)
-    front.lineTo(0, 21.7)
-    m.slab(front, 8.4, 0.9, pale)
-    for (const x of [-15.5, 15.5]) m.figure(x, 1.2, 15.5, 4.4, pale)
-  })
   // Sainte-Clotilde and its twin openwork spires.
   const clotilde = locate(48.8585, 2.3193)
   const { x, z } = settle(clotilde.x, clotilde.z)
@@ -95,30 +76,6 @@ export function leftBank(m: Mass) {
         sooty,
       )
     }
-  })
-}
-
-// Gabriel's two fronts, either side of the rue Royale.
-export function rueRoyale(m: Mass) {
-  const north = locate(48.8673, 2.3225)
-  m.at(north.x, 0, north.z, 22, () => {
-    for (const s of [-1, 1])
-      m.at(s * 63, 0, 0, 0, () => {
-        m.box(0, 0, -12, 96, 22, 22, stone)
-        m.box(0, 0, 0.3, 74, 8.2, 3, stone, Finish.arcade)
-        m.box(0, 8.2, -1, 75, 0.6, 5.6, pale)
-        m.box(0, 8.8, -3.2, 74, 11, 0.5, 0x6f6352, Finish.facade)
-        colonnade(m, 12, 5.9, 0.75, 8.8, 11, 0.6)
-        m.box(0, 19.8, -0.8, 75, 2, 5, pale)
-        m.box(0, 21.8, -8, 97, 1.1, 21, pale)
-        for (const e of [-1, 1]) {
-          m.box(e * 42.6, 0, -1, 11.4, 21.8, 7.4, stone, Finish.facade)
-          for (const c of [-4.2, -1.5, 1.5, 4.2]) m.column(e * 42.6 + c, 8.8, 3.2, 0.7, 11, pale, 10)
-          m.box(e * 42.6, 19.8, 1.4, 11.8, 2, 4.8, pale)
-          m.at(e * 42.6, 0, 1.4, 90, () => m.roof(0, 21.8, 0, 5, 3.6, 12.2, 0, pale, Finish.lead))
-        }
-        m.roof(0, 22.9, -12, 94, 3.6, 19, 6, 0x8f979b, Finish.lead)
-      })
   })
 }
 
@@ -287,10 +244,10 @@ function montmartre(m: Mass) {
       a += (wide / 2 + (roll() < 0.22 ? 5 + 9 * roll() : 0)) / r
       if (y < 2 || (aside < (r < top - 40 ? 38 : 48) && r < top + 60)) continue
       const tone = [0xd8ccb4, 0xcabfa8, 0xe2d8c3, 0xb3a68e, 0xc3b69d][Math.floor(5 * roll())]
-      // Fronts look down the slope.
-      m.at(x, y - 9, z, (a * 180) / Math.PI + 180 + 10 * (roll() - 0.5), () => {
-        m.box(0, 0, 0, wide, high + 9, deep, tone, Finish.facade)
-        m.roof(0, high + 9, 0, wide, 2.6 + 1.6 * roll(), deep, 1, roll() < 0.12 ? 0x7d5a48 : 0x747b82)
+      // Fronts look down the slope. A box that starts above 3 m has an underside.
+      m.at(x, y - 12.1, z, (a * 180) / Math.PI + 180 + 10 * (roll() - 0.5), () => {
+        m.box(0, 3.1, 0, wide, high + 9, deep, tone, Finish.facade)
+        m.roof(0, high + 12.1, 0, wide, 2.6 + 1.6 * roll(), deep, 1, roll() < 0.12 ? 0x7d5a48 : 0x747b82)
       })
     }
   }
@@ -412,51 +369,6 @@ export function horizon(m: Mass) {
       0x59645f,
       Finish.lead,
     )
-  })
-  // The old Palais du Trocadéro on its hill, with two slim towers.
-  far(48.8622, 2.2882, 24, 90, () => {
-    m.turned(
-      0,
-      0,
-      [
-        [29, 0],
-        [29, 24],
-        [30, 25],
-        [27, 26],
-        [27, 31],
-        [24, 36],
-        [16, 42],
-        [6, 45],
-        [5, 49],
-        [0, 52],
-      ],
-      28,
-      stone,
-    )
-    for (const s of [-1, 1]) {
-      m.box(s * 33, 0, -4, 8.4, 66, 8.4, stone)
-      m.box(s * 33, 62, -4, 10, 6, 10, pale)
-      m.turned(
-        s * 33,
-        -4,
-        [
-          [4.4, 68],
-          [4, 73],
-          [1.6, 77],
-          [0, 82],
-        ],
-        8,
-        0x8a7a52,
-        Finish.lead,
-      )
-      for (let i = 0; i < 9; i++) {
-        const a = 0.35 + i * 0.11
-        m.at(s * (42 + i * 17), -i * 0.6, 8 + i * i * 1.35, s * a * 30, () => {
-          m.box(0, 0, 0, 18.4, 13.4, 10, stone, Finish.facade)
-          m.roof(0, 13.4, 0, 18.4, 3.6, 10.6, 0, slate)
-        })
-      }
-    }
   })
   far(48.8738, 2.295, 26, 60, () => {
     const front = new Shape()

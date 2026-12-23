@@ -12,12 +12,16 @@ import type { Move, Solid } from './solid.ts'
 // into metres on the ground. The two rows of urns stand 23.2 m apart, which
 // A45520S and the air photograph both give; the old frame had them too close.
 export const axis = 0.3
-export const fit = { x: -0.8, z: 266.1, scale: 1.19 }
+// Garden, urns, halls and pool then moved together, 0.28 m west and 1.23 m south, to
+// where the air photograph has them. A45501S, A46215S, A46334S and A47208 fix the pool
+// to the garden, A45494 and A47981S fix it to the ground, and now both hold.
+export const fit = { x: -1.08, z: 267.33, scale: 1.19 }
 export const garden = { z: 265.1, reach: 9.79, pitch: 8.8, plinth: 1.1, foot: 1.13, floor: 0.52 }
 export const urns = [-1.5, -0.5, 0.5, 1.5].flatMap((i) =>
   [-1, 1].map((s) => ({ x: i * garden.pitch, z: s * garden.reach, s })),
 )
 export const basin = {
+  aside: 0,
   z: 288.57,
   // Middle of the wall and arches, then the pool and the outside kerb.
   ring: 6.1,
@@ -167,8 +171,16 @@ export const solids: Record<string, Solid[]> = {
   '37W': [...bowed, ...steps(-1)],
   '37b': grown([{ x: 0, z: 0, r: basin.pool + 0.25 }, ...wall]),
   '18': [
-    { x: 0, z: -1.12, w: 14.2, d: 16.1 },
-    { x: 0, z: -1.65, w: 16.7, d: 4.1 },
+    { x: 0.06, z: -1.12, w: 13, d: 16.1 },
+    { x: 0.25, z: -1.06, w: 16.1, d: 8.82 },
+    { x: 0.27, z: -0.87, w: 16.7, d: 4.1 },
+    { x: 7.35, z: -4.4, w: 1.9, d: 7.6 },
+    { x: 0, z: -9.7, w: 2.9, d: 1.1 },
+    { x: -2.43, z: -10.89, w: 7.2, d: 0.6 },
+    { x: -7.2, z: -10.5, w: 1.4, d: 0.6 },
+    { x: -7.7, z: -9.5, w: 0.6, d: 1.5 },
+    { x: -7.4, z: -5.9, w: 1.7, d: 0.6 },
+    { x: -8.3, z: -4.5, w: 0.6, d: 2.9 },
     { x: 5.94, z: 6.48, r: 1.05 },
     { x: 0, z: 7.3, w: 4, d: 1.7 },
     { x: 0, z: 15, w: 14, d: 0.6 },
@@ -183,7 +195,7 @@ export const moves: Record<string, Move> = {
     h: 8.4,
   },
   '37b': {
-    x: fit.x,
+    x: fit.x + basin.aside,
     z: lilies.z,
     w: 14.3 * fit.scale,
     d: 14.3 * fit.scale,
@@ -192,5 +204,6 @@ export const moves: Record<string, Move> = {
   // The halls stand behind the outer urns. Their roofs in the air photograph.
   '37E': { x: fit.x + hall.out, z: fit.z + hall.z, w: hall.long, d: hall.deep, h: 6.1 },
   '37W': { x: fit.x - hall.out, z: fit.z + hall.z, w: hall.long, d: hall.deep, h: 6.1 },
-  '18': { w: 16.8, d: 18.4 },
+  // CNAM-II-8 and the air photograph, solved together to 0.3 m.
+  '18': { x: 23.73, z: 317.15, w: 16.8, d: 18.4 },
 }

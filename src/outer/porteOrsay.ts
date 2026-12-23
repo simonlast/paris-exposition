@@ -207,9 +207,9 @@ function roof(f: Form) {
     f.box(s * 0.42, 4.46, 3.4, 0.56, 0.22, 0.4, 0.04)
     f.box(s * 0.42, 4.68, 3.38, 0.46, 0.07, 0.3, 0.03)
   }
-  // Pale gilt letters follow the curve. Edges in metres from the middle (A45693S):
+  // Pale gilt letters follow the curve. Edges in metres from the middle (A45692S, A45693S):
   // wide capitals, one stroke broad and the rest thin.
-  f.use('metal', 0x9c998b)
+  f.use('metal', 0xada998)
   for (const [c, l, r] of name) {
     const middle = Math.asin((l + r) / 2 / canopy),
       half = (r - l) / 2
@@ -235,7 +235,7 @@ const name: [string, number, number][] = [
 const letter = (c: string, half: number) =>
   c === "'"
     ? [poly([-half, 4.24], [half, 4.24], [half * 0.2, 4.18], [-half * 0.4, 4.18])]
-    : roman(c, -half, half, 4.07, 4.242, { broad: 0.044, thin: 0.016, left: true })
+    : roman(c, -half, half, 4.07, 4.242, { broad: 0.056, thin: 0.014, left: true })
 
 function gates(f: Form) {
   // Dark posts under the rim of the canopy.

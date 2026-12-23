@@ -122,3 +122,5 @@ export const solids: Record<string, Solid[]> = {
 export const moves: Record<string, Move> = {
   '39': { x: site.x, z: site.z, w: 22.9, d: 22.9, h: 14.5 },
 }
+// Top of the hanging signs of the terrace. Their boards and their letters both use it.
+export const bannerTop = 7.33

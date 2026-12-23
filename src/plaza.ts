@@ -1,7 +1,23 @@
 import { bush, conifer, cone, grassPlot, hedge, petals, soil, sow } from './gardens.ts'
 import { group } from './kit.ts'
 import { avenueLamp, tallLamp } from './honour/street.ts'
-import { across, lamps, northLawn, ribbonLawn, ribbons, shrubbery, smallLamps, wingBed, type Spot } from './plazaPlan.ts'
+import {
+  across,
+  cornerLawn,
+  farLamps,
+  farMasts,
+  lamps,
+  northLawn,
+  ribbonLawn,
+  ribbons,
+  rings,
+  shrubbery,
+  sideLawn,
+  smallLamps,
+  westLawn,
+  wingBed,
+  type Spot,
+} from './plazaPlan.ts'
 
 // Planting and lamps of the avenue behind the Porte d'honneur. The outlines and
 // where they come from are in plazaPlan.ts.
@@ -18,7 +34,9 @@ function edging(line: Spot[], closed = true) {
     const [a, b] = line[i],
       [c, d] = line[(i + 1) % n]
     const long = Math.hypot(c - a, d - b)
-    group((a + c) / 2, 0, (b + d) / 2, (-Math.atan2(c - a, d - b) * 180) / Math.PI, () => hedge(0, 0, 0.34, long + 0.3, 0.36, 0))
+    group((a + c) / 2, 0, (b + d) / 2, (-Math.atan2(c - a, d - b) * 180) / Math.PI, () =>
+      hedge(0, 0, 0.34, long + 0.3, 0.36, 0),
+    )
   }
 }
 // White bedding plants, close enough to read as a band from the avenue.
@@ -35,7 +53,13 @@ function ribbon(line: Spot[], seed: number) {
         const q = seed + i * 53 + k * 7.3 + side * 11
         const t = ((k + 0.5 + 0.5 * (wave(q) - 0.5)) / n) * long,
           o = side + 0.12 * (wave(q + 3) - 0.5)
-        at.push([a + u * t - v * o, turf, b + v * t + u * o, 0.62 + 0.25 * wave(q + 5), petals.white[Math.floor(4 * wave(q + 8))]])
+        at.push([
+          a + u * t - v * o,
+          turf,
+          b + v * t + u * o,
+          0.62 + 0.25 * wave(q + 5),
+          petals.white[Math.floor(4 * wave(q + 8))],
+        ])
       }
   }
   sow('daisy', at)
@@ -62,7 +86,8 @@ function bank(line: Spot[], seed: number) {
       if (!inside(x, pz) || !inside(x - 0.4, pz)) continue
       plants.push({ x, z: pz })
       const deep = x - front(z)
-      if (deep > 2 && wave(q + 2) > 0.52) conifer(x, pz, 0.8 + 0.5 * wave(q + 3), 2.6 + 2.6 * wave(q + 4))
+      if (deep > 2 && wave(q + 2) > 0.52)
+        conifer(x, pz, 0.8 + 0.5 * wave(q + 3), 2.6 + 2.6 * wave(q + 4))
       else bush(x, pz, 0.85 + 0.35 * wave(q + 5), (deep < 1.6 ? 0.95 : 1.5) + 0.7 * wave(q + 6))
     }
   soil(plants, 0.9)
@@ -76,7 +101,56 @@ export function ribbonPlot(west = false) {
   for (const [i, line] of ribbons.entries()) ribbon(turn(line), 31 * i + (west ? 100 : 0))
 }
 
+// Lawns, beds and lamps from the palaces to the Champs-Élysées.
+function endOfAvenue() {
+  grassPlot('avenue-corner-lawn', cornerLawn, flat)
+  grassPlot('avenue-side-lawn', sideLawn, flat)
+  grassPlot('avenue-west-lawn', westLawn, flat)
+  for (const [i, { at, r }] of rings.entries()) {
+    const [x, z] = at
+    const line = Array.from({ length: 41 }, (_, k): Spot => {
+      const a = (k * Math.PI) / 20
+      return [x + r * Math.cos(a), z + r * Math.sin(a)]
+    })
+    ribbon(line, 211 + 97 * i)
+  }
+  // One small plant marks the middle of the eastern ring.
+  bush(rings[0].at[0] + 0.6, rings[0].at[1] - 0.4, 0.35, 0.6)
+  const low: [number, number, number, number, number][] = []
+  const [wx, wz] = rings[1].at
+  for (let u = -3.5; u <= 3.5; u += 0.34)
+    for (let v = -3.5; v <= 3.5; v += 0.34) {
+      const q = 5 * u + 31 * v
+      if (Math.hypot(u, v) < 3.5)
+        low.push([
+          wx + u + 0.2 * (wave(q) - 0.5),
+          turf,
+          wz + v + 0.2 * (wave(q + 1) - 0.5),
+          0.5 + 0.2 * wave(q + 2),
+          petals.white[Math.floor(4 * wave(q + 3))],
+        ])
+    }
+  sow('daisy', low)
+  const shrubs: { x: number; z: number }[] = []
+  for (let x = 14.9; x < 27.6; x += 1.35)
+    for (let k = 0; k < 3; k++) {
+      const q = 7 * x + 17 * k
+      const at = { x: x + 0.7 * (wave(q) - 0.5), z: -342.5 - 1.5 * k + 0.7 * (wave(q + 1) - 0.5) }
+      shrubs.push(at)
+      bush(at.x, at.z, 0.9 + 0.35 * wave(q + 2), 1.3 + 0.9 * wave(q + 3))
+    }
+  for (let k = 0; k < 7; k++) {
+    const at = { x: 26 + 2.4 * (wave(k + 61) - 0.5), z: -360.6 + 2.4 * (wave(k + 71) - 0.5) }
+    shrubs.push(at)
+    bush(at.x, at.z, 0.9 + 0.3 * wave(k), 1.4 + 0.8 * wave(k + 81))
+  }
+  soil(shrubs, 0.9)
+  for (const [i, [x, z]] of farMasts.entries()) tallLamp(x, z, 0, 90 + 4 * (i - 1))
+  for (const [x, z] of farLamps) avenueLamp(x, z)
+}
+
 export function plaza() {
+  endOfAvenue()
   ribbonPlot()
   grassPlot('petit-north-lawn', northLawn, flat)
   grassPlot('petit-wing-bed', wingBed, flat)
@@ -92,7 +166,8 @@ export function plaza() {
   // Dark firs before the northern wing, one to every second bay, over low shrubs.
   for (const z of [-314.6, -305.8, -297.9, -288.9]) {
     conifer(42, z, 1.15, 4.4)
-    for (let i = 0; i < 5; i++) bush(42.2 - 0.9 * wave(z + i), z + 1.6 + i * 1.35, 0.9, 0.9 + 0.5 * wave(z - i))
+    for (let i = 0; i < 5; i++)
+      bush(42.2 - 0.9 * wave(z + i), z + 1.6 + i * 1.35, 0.9, 0.9 + 0.5 * wave(z - i))
   }
   bank(shrubbery, 5)
   for (const [i, [x, z]] of lamps.entries()) tallLamp(x, z, 0, 90 + 4 * (i - 1))

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { arrive } from '../arrive.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
 
 // Directional indirect light for the whole site, traced offline by
@@ -12,7 +13,7 @@ const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
 const count = nx * ny * nz
 
 export async function loadBounce(url: string) {
-  const response = await fetch(url)
+  const response = await arrive(url)
   if (!response.ok || !response.body) throw Error('Cannot load bounced light')
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const planes = new Uint8Array(await new Response(stream).arrayBuffer())
@@ -48,18 +49,23 @@ const halls: Record<string, { from: number; to: number; neck: number; end: numbe
 // Rooms without a front wall. Between these two depths their own light gives way
 // to that of the street, and a wall further out belongs to the street alone.
 const fronts: Record<string, [number, number]> = {
+  'Eastern covered walk': [1.8, 2.5],
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
+  // The pavement in front of the bridge's shops, up to 7 m from the middle of the road.
+  'Eastern shops of the bridge': [2.9, 3.4],
+  'Western shops of the bridge': [2.9, 3.4],
 }
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
-  'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.87,4.06),d.xz/vec2(3.87,4.06))<1.',
+  // Between the silk on its walls and the curtains seen from the street, 4 cm apart in the north window.
+  'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.92,4.107),d.xz/vec2(3.92,4.107))<1.',
   // Up to the inner face of the avenue wall, and not into the boudoir beside it.
-  'Gallery of the Collectionneur': 'd.x<7.42&&d.z<2.3&&(d.x<4.8||d.z<-.4)',
+  'Gallery of the Collectionneur': 'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)',
   // High only in the middle. The outside of the high walls stands over the low sides.
   Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
 }
@@ -119,7 +125,10 @@ const boxes = grid.rooms.map((r) => {
   return {
     x: r.at[0],
     z: r.at[2],
-    reach,
+    half: {
+      x: (Math.abs(Math.cos(a)) * r.size[0] + Math.abs(Math.sin(a)) * r.size[2]) / 2,
+      z: (Math.abs(Math.sin(a)) * r.size[0] + Math.abs(Math.cos(a)) * r.size[2]) / 2,
+    },
     test: `
   {
     vec3 d=p-${vec(r.at)};
@@ -147,10 +156,10 @@ function choose(list: Box[]): string {
   let best: { axis: 'x' | 'z'; cut: number; low: Box[]; high: Box[] } | undefined
   if (list.length > 1)
     for (const axis of ['x', 'z'] as const)
-      for (const { [axis]: at, reach } of list) {
-        const cut = at + reach + 0.01
-        const low = list.filter((b) => b[axis] + b.reach < cut),
-          high = list.filter((b) => b[axis] - b.reach > cut)
+      for (const { [axis]: at, half } of list) {
+        const cut = at + half[axis] + 0.01
+        const low = list.filter((b) => b[axis] + b.half[axis] < cut),
+          high = list.filter((b) => b[axis] - b.half[axis] > cut)
         if (!high.length || low.length + high.length < list.length) continue
         const uneven = Math.abs(low.length - high.length)
         if (!best || uneven < Math.abs(best.low.length - best.high.length))
@@ -236,7 +245,9 @@ vec3 plainSky(vec3 c){
 }
 vec3 plainBounce(vec3 c){
   float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
-  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),.75*tinge);
+  // Out of doors half of its warmth goes as well. As traced, its red is 1.65 times its
+  // blue, and pale walls in shade came out browner than the same walls in the sun.
+  return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),max(.75*tinge,.5*(1.-roomAir)));
 }
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
@@ -249,7 +260,9 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   float along=min(q.z,wing>0. ? rest : ${grid.extent[2].toFixed(4)}-q.z);
   float lantern=-1.;
   vec2 above=vec2(0.);
-  edge=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,min(q.y,${(grid.extent[1] + 1).toFixed(4)}-q.y));
+  edge=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,q.y)
+    // Over the top of the grid the traced light gives way slowly, or a line crosses the towers.
+    *smoothstep(0.,7.,${(grid.extent[1] + 1).toFixed(4)}-q.y);
   vec3 cellAt=q/${vec(cell)};
   cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
   cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});

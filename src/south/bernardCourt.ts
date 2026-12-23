@@ -8,12 +8,13 @@ import { grow } from '../bedding.ts'
 import { both, box, group, relief } from '../kit.ts'
 import { painting, paintedForm } from '../paintings.ts'
 import { dice, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
-import { clayPot, dutchDoor, dutchGlass, gatePier, potSoil } from './dutchFront.ts'
+import { clayPot, gatePier, potSoil } from './dutchFront.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { downpipe } from './galleryWall.ts'
-import { bernard } from './towerSites.ts'
+import { bernard, bernardPanels } from './towerSites.ts'
 
-const { middle, north, south, axis, rows } = bernard
+const { middle, north, south, axis, rows } = bernard,
+  { foot, top, sunk } = bernardPanels
 const plaster = 0xf4ede0,
   white = 0xffffff
 
@@ -24,21 +25,11 @@ const door = -0.13,
   head = 4.56,
   edge = 8.97,
   corner = 7.55,
-  foot = 5.46,
-  top = 7.56,
-  sunk = 0.1,
   soffit = 8.2,
   lip = 8.38,
   reach = 1.2,
   fillet = 8.9,
   apex = 11.46
-// Middle and width of the three sunk panels.
-const dancers = [
-  ['bernard-left', -5.215, 4.57],
-  ['bernard-middle', 0, 4.8],
-  ['bernard-right', 5.215, 4.57],
-] as const
-
 // Trowelled lime, faintly stained by rain.
 const stucco = (x: number, y: number) =>
   mix(
@@ -201,7 +192,79 @@ function front() {
   add(slab(door, head, -0.32, 2 * gap, soffit - head, 0.02, 0x9d9384))
   for (const i of both) add(slab(door + i * (gap + 0.01), 0, -0.15, 0.02, head, 0.3, plaster))
   add(slab(door, head, -0.15, 2 * gap, 0.02, 0.3, shade(plaster, 0.9)))
+  // The section of the eave at both ends.
+  const cheek = [
+    [-0.02, 8.1],
+    [0.46, 8.17],
+    [0.46, 8.3],
+    [1.14, 8.32],
+    [1.18, 8.4],
+    [0.28, 8.76],
+    [-0.02, 8.86],
+  ].map(([z, y]) => new T.Vector2(-z, y))
+  for (const i of both)
+    add(
+      painted(
+        new T.ExtrudeGeometry(new T.Shape(cheek), { depth: 0.03, bevelEnabled: false })
+          .rotateY(Math.PI / 2)
+          .translate(i * (edge - 0.015) - 0.015, 0, 0),
+        stucco,
+      ),
+    )
   return fuse(...parts)
+}
+
+// The door: three dark lights between thin pale bars, and below them three
+// leaves of small panes with a short curtain behind the topmost. The leaves are
+// seen only through the fence, so their lower half continues the upper.
+const transom = 2.43,
+  bay = (2 * gap) / 3
+function doorway() {
+  const parts: T.BufferGeometry[] = [],
+    frame = 0xcfccc2,
+    bars = 0xc6c9c9
+  const add = (...q: T.BufferGeometry[]) => parts.push(...q)
+  for (const k of [-1.5, -0.5, 0.5, 1.5]) add(slab(door + k * bay * (Math.abs(k) > 1 ? 0.99 : 1), 0, -0.16, 0.035, head, 0.07, frame))
+  add(slab(door, transom - 0.05, -0.15, 2 * gap, 0.1, 0.1, frame), slab(door, head - 0.035, -0.16, 2 * gap, 0.035, 0.07, frame))
+  for (const k of [-1, 0, 1]) {
+    const x = door + k * bay,
+      w = bay - 0.05
+    // Each upper light is made of narrow strips of glass in fine lead.
+    for (const i of [-1, 1]) add(slab(x + (i * w) / 4, transom + 0.05, -0.172, 0.009, head - transom - 0.08, 0.012, 0x57534c))
+    for (const i of both) add(slab(x + i * (w / 2 - 0.035), 0.03, -0.165, 0.07, transom - 0.08, 0.045, bars))
+    for (const [y, h] of [
+      [0.03, 0.24],
+      [0.62, 0.022],
+      [0.97, 0.022],
+      [1.32, 0.022],
+      [1.67, 0.022],
+      [2.12, 0.03],
+      [2.31, 0.07],
+    ])
+      add(slab(x, y, -0.165, w, h, 0.04, bars))
+    for (const i of [-1, 0, 1]) add(slab(x + (i * (w - 0.14)) / 4, 0.25, -0.165, 0.02, 2.08, 0.03, bars))
+    add(slab(x + w / 2 - 0.045, 1.02, -0.128, 0.02, 0.14, 0.03, 0x8b7446))
+  }
+  return fuse(...parts)
+}
+function doorGlass() {
+  const parts: T.BufferGeometry[] = []
+  for (const k of [-1, 0, 1]) {
+    const x = door + k * bay
+    parts.push(slab(x, transom + 0.05, -0.185, bay - 0.03, head - transom - 0.08, 0.008, 0x2e2a28))
+    // Pleats of the short curtain against dark panes.
+    parts.push(
+      sheet(
+        56,
+        30,
+        (u, v): V3 => [x + (u - 0.5) * (bay - 0.05), 0.2 + 2.18 * v, -0.185],
+        (X, y) => (y > 1.7 ? mix(0x9ea3a8, 0xe6e6e2, 0.5 + 0.5 * Math.sin(X * 92 + 2 * cloud(X * 5, 1))) : mix(0x37383a, 0x4b4e52, cloud(X * 3, y * 2))),
+      ),
+    )
+  }
+  const g = fuse(...parts)
+  g.name = 'glazed door of the dancers'
+  return g
 }
 
 // Seat of cast stone with a high curved back. Bands of small tiles follow the
@@ -345,12 +408,13 @@ function hedgeRow(from: number, to: number, s: number, seed: number) {
   relief('bernard-trough', () => trough(3.62), mid, 0.05, z(3.84), long / 3.62, 1, 1, white)
   grow(
     'privet',
-    Array.from({ length: 44 }, (_, k) => ({
-      x: mid + ((k + 0.5) / 44 - 0.5) * (long - 0.2) + 0.05 * (roll() - 0.5),
+    // Clipped level, and so close that no light comes through.
+    Array.from({ length: 84 }, (_, k) => ({
+      x: mid + ((k + 0.5) / 84 - 0.5) * (long - 0.2) + 0.05 * (roll() - 0.5),
       y: 0.44,
-      z: z(3.72) + 0.1 * (roll() - 0.5),
-      size: 0.42 + 0.1 * roll(),
-      height: 1.02 * (0.95 + 0.1 * roll()),
+      z: z(k % 2 ? 3.68 : 3.8) + 0.05 * (roll() - 0.5),
+      size: 0.42 + 0.06 * roll(),
+      height: 1.02 * (0.98 + 0.03 * roll()),
       turn: 6.3 * roll(),
     })),
   )
@@ -393,8 +457,6 @@ export function brecciaPost(z: number, i: number) {
 }
 
 export function bernardCourt() {
-  const w = gap / 1.615,
-    h = head / 5.32
   const plaque: [number, number][] = [
     [-0.42, 0],
     [0.42, 0],
@@ -402,30 +464,17 @@ export function bernardCourt() {
     [-0.42, 0.44],
   ]
   // No plate shows the southern front. The air photograph has the same bright
-  // eave there, so it is drawn alike, with empty panels.
+  // eave there and the State's record has the dance in two parts, so it is drawn alike.
+  // The dancers themselves are casts: bernardPanels, sculptureSites.ts.
   for (const [z, turn] of [
     [north, 0],
     [south, 180],
   ])
     group(middle, 0, z, turn, () => {
       relief('bernard-front', front, 0, 0, 0, 1, 1, 1, white)
-      relief('gallery-dutch-door', dutchDoor, door - 0.09 * w, 0, 0, w, h, w, white)
-      relief('gallery-dutch-glass', dutchGlass, door - 0.09 * w, 0, 0, w, h, w, white)
+      relief('bernard-door', doorway, 0, 0, 0, 1, 1, 1, white)
+      relief('bernard-door-glass', doorGlass, 0, 0, 0, 1, 1, 1, white)
       if (turn) return
-      for (const [name, x, wide] of dancers)
-        painting(
-          name,
-          [
-            [-wide / 2, 0],
-            [wide / 2, 0],
-            [wide / 2, top - foot],
-            [-wide / 2, top - foot],
-          ],
-          x,
-          foot,
-          0.012 - sunk,
-          { tone: 0xcfc8bb },
-        )
       for (const [name, x] of [
         ['bernard-plaque-west', -4.83],
         ['bernard-plaque-east', 4.39],
@@ -436,6 +485,27 @@ export function bernardCourt() {
         relief('bernard-seat', seat, x, 0.05, 0.12, 1.05, 1.12, 1, white)
       }
     })
+  // The hall's roof runs out past the front above the porch. This closes its end.
+  for (const z of [north - 1.1, south + 0.05])
+    relief(
+      'bernard-cheek',
+      () => {
+        const end = new T.Shape([
+          new T.Vector2(-46, 5.8),
+          new T.Vector2(-44.32, 5.8),
+          new T.Vector2(-44.32, 7.98),
+          new T.Vector2(-46, 8.57),
+        ])
+        return painted(new T.ExtrudeGeometry(end, { depth: 0.3, bevelEnabled: false }), stucco)
+      },
+      0,
+      0,
+      z,
+      1,
+      1,
+      1,
+      white,
+    )
   box(-55.05, 0.01, axis, 17.7, 0.05, south - north, 0xd2c9b8)
 
   for (const s of both) {
@@ -449,7 +519,7 @@ export function bernardCourt() {
     for (const x of rows.slice(1)) pier(x, 3.83)
     // Low lattice from the corner pier to the bench.
     relief('bernard-link', () => paling(0.36, 1, false), -47.64 + out, 0.05, z(3.42), 1, 1, 1, white, 90)
-    relief('bernard-screen', () => paling(0.6, 2, false), -47.2 + out / 2, 0.05, z(3.12), (0.56 - out) / 0.6, 1, 1, white)
+    relief('bernard-screen', () => paling(0.6, 2, false), -47.2 + out / 2, 0.05, z(2.98), (0.58 - out) / 0.6, 1, 1, white)
     hedgeRow(-47.84 + out, rows[1], s, 460 + s)
     hedgeRow(rows[2], rows[3], s, 470 + s)
     group(-47.5, 0.04, z(2), 90, () => {
@@ -475,13 +545,24 @@ export function bernardCourt() {
   for (const s of both) {
     const z = s < 0 ? north + 1 : south - 1
     relief('bernard-tub', boardTub, -46.95, 0.04, z, 1, 1, 1, white)
-    grow('spruce', [{ x: -47.08, y: 0.85, z: z + s * 0.12, size: 0.42, height: 0.39, turn: 2 + s }])
+    // A close cone: three young firs grown into one.
+    grow(
+      'spruce',
+      [0, 1, 2].map((k) => ({
+        x: -47.08 + 0.05 * Math.sin(k * 2.1),
+        y: 0.85,
+        z: z + s * 0.12 + 0.05 * Math.cos(k * 2.1),
+        size: 0.42,
+        height: 0.39 - 0.025 * k,
+        turn: 2 + s + 2.5 * k,
+      })),
+    )
     grow(
       'privet',
-      Array.from({ length: 9 }, (_, k) => ({
-        x: -46.76 + 0.2 * Math.sin(k * 2.4) * Math.sqrt(k / 9),
+      Array.from({ length: 16 }, (_, k) => ({
+        x: -46.76 + 0.24 * Math.sin(k * 2.4) * Math.sqrt(k / 16),
         y: 0.8,
-        z: z - s * 0.12 + 0.2 * Math.cos(k * 2.4) * Math.sqrt(k / 9),
+        z: z - s * 0.12 + 0.24 * Math.cos(k * 2.4) * Math.sqrt(k / 16),
         size: 0.55,
         height: 1.12 - 0.03 * k,
         turn: 2.2 * k,

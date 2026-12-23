@@ -3,14 +3,19 @@ import type { FoliageTextures } from '../foliage.ts'
 import { closeCity } from '../kit.ts'
 import { city } from './city.ts'
 import { greenery } from './greenery.ts'
-import { grandPalais, grandPalaisCarving } from './grandPalais.ts'
+import { grandPalais, antinCarving, grandPalaisCarving } from './grandPalais.ts'
 import { invalides } from './invalides.ts'
 import { eiffel } from './eiffel.ts'
+import { trocadero } from './trocadero.ts'
 import { concordeSquare } from './concordeSquare.ts'
-import { horizon, leftBank, rightBank, rueRoyale, westBridges } from './landmarks.ts'
+import { horizon, leftBank, rightBank, westBridges } from './landmarks.ts'
 import { Mass, massMaterial } from './mass.ts'
 import { plainRoofs } from './plainRoofs.ts'
+import { bourbon } from './bourbon.ts'
+import { gabriel } from './gabriel.ts'
+import { passerelle } from '../river/passerelle.ts'
 import { station } from './station.ts'
+import { antinColumns } from './antin.ts'
 import { columnPlaces, columnShape } from './palaisColumns.ts'
 import { petitPalais } from './petitPalais.ts'
 
@@ -22,15 +27,18 @@ export const monuments = {
   Invalides: [invalides],
   'Grand Palais': [grandPalais],
   'Grand Palais carving': [grandPalaisCarving],
+  "Palais d'Antin carving": [antinCarving],
   'Petit Palais': [petitPalais],
   'Invalides station': [station],
   'Pavilion roofs': [plainRoofs],
   'Left bank monuments': [leftBank],
-  'Right bank monuments': [rueRoyale, rightBank],
+  'Palais Bourbon': [bourbon, passerelle],
+  'Right bank monuments': [gabriel, rightBank],
   'Place de la Concorde': [concordeSquare],
   'West bridges': [westBridges],
   'Eiffel Tower': [eiffel],
   Horizon: [horizon],
+  Trocadéro: [trocadero],
 } satisfies Record<string, ((m: Mass) => void)[]>
 export type Monument = keyof typeof monuments
 export function raiseMonument(name: Monument) {
@@ -51,15 +59,21 @@ export const keepMonument = (name: Monument, shape: T.BufferGeometry) => raised.
 
 // The columns of the Grand Palais, and its small carving, which only shows
 // within a couple of hundred metres.
-const carved = 'Grand Palais carving' satisfies Monument
-function palaisFront(material: T.Material) {
+const carvings: Monument[] = ['Grand Palais carving', "Palais d'Antin carving"]
+function palaisFront(
+  material: T.Material,
+  name: string,
+  at: T.Vector3,
+  places: T.Matrix4[],
+  reach: number,
+  carved: Monument,
+) {
   const lod = new T.LOD()
-  lod.name = 'Grand Palais front'
-  lod.position.set(-45, 10, -270.3)
-  const places = columnPlaces()
+  lod.name = name
+  lod.position.copy(at)
   for (const close of [true, false]) {
     const level = new T.Group(),
-      shape = columnShape(close)
+      shape = columnShape(close, carved === carvings[0])
     for (const at of places) {
       const column = new T.Mesh(shape, material)
       column.name = 'Grand Palais column'
@@ -74,7 +88,7 @@ function palaisFront(material: T.Material) {
       level.add(mesh)
     }
     level.position.copy(lod.position).negate()
-    lod.addLevel(level, close ? 0 : 180)
+    lod.addLevel(level, close ? 0 : reach)
   }
   return lod
 }
@@ -87,10 +101,27 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
   greenery(scene, foliage)
   const near = massMaterial(),
     far = massMaterial('horizon', 0.00042, true)
-  scene.add(palaisFront(near))
+  scene.add(
+    palaisFront(
+      near,
+      'Grand Palais front',
+      new T.Vector3(-45, 10, -270.3),
+      columnPlaces(),
+      180,
+      carvings[0],
+    ),
+    palaisFront(
+      near,
+      "Palais d'Antin columns",
+      new T.Vector3(-200, 10, -198),
+      columnPlaces(antinColumns()),
+      120,
+      carvings[1],
+    ),
+  )
   for (const name of Object.keys(monuments) as Monument[]) {
-    if (name === carved) continue
-    const distant = name === 'Eiffel Tower' || name === 'Horizon'
+    if (carvings.includes(name)) continue
+    const distant = ['Eiffel Tower', 'Horizon', 'Trocadéro'].includes(name)
     const mesh = new T.Mesh(raised.get(name) ?? raiseMonument(name), distant ? far : near)
     mesh.name = name
     mesh.receiveShadow = true

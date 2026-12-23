@@ -33,6 +33,9 @@ Comments on statues, paintings, shop goods and planting are kept in full on the 
 | R21 | Tree shadows on walls are too sharp. | Compare the edge of a leaf shadow with a plate at the same distance. | Open |
 | R22 | No people in the scene yet. | Furniture, signs, plants and statues only. | Standing rule |
 | R23 | Lettering looks consistently bad all around. | [Signs and lettering](crafts/lettering.md) has the method and a ranked list of every sign. Eleven are redrawn from their plates and wait for a release. The bridge shops and Pomone are next. | In progress |
+| R24 | Joseph Bernard's dancers are partly cut off and not drawn. When working on comparisons, check other perspectives as well, so that no obvious gaps are left. | The dancers round the Collectionneur's salon (A45579S, A46723S) are now carved from Bernard's own plaster ([log](log/2026-12-23-bernards-frieze.md)). Those of the small court (A46160) are being mended. The check: [from every side](docs/README.md#from-every-side), `closeups.mjs --around`, for every comparison. | In progress, then a standing rule |
+| R25 | The new reliefs on the bridge's columns and arches look flat and fake. All carved reliefs everywhere must be real 3D. The one above the shops looks good. | Now a rule in [CLAUDE.md](CLAUDE.md), [Statues and carvings](crafts/statues.md) and the critic's brief. Every relief of the scene is being listed by how it is made, then mended by its owner. | In progress |
+| R26 | The ground before Belgium looks wet. Nothing may be wet except fountains and the river. | Now a rule in [CLAUDE.md](CLAUDE.md), [Ground](docs/places/ground.md) and the critic's brief. The ground's owner mends the place. | In progress |
 
 ## Redfern scale · 21 December 2026
 

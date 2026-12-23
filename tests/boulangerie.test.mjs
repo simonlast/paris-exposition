@@ -7,9 +7,11 @@ import { hall } from '../src/albert/boulangeriePlan.ts'
 
 const site = ([x, z]) => toSite('IX', x, z)
 test('Bakery · from the street between the pillars into the hall', () => {
+  // Round the tables and chairs of the terrace, which are solid.
   const way = [
-    [-37.3, -2.4],
-    [-37.4, 1.6],
+    [-33.8, -2.4],
+    [-33.8, 1.6],
+    [-34.3, 2.5],
     [-35.5, 3.3],
     [-35.2, 9.2],
   ]

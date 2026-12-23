@@ -99,6 +99,13 @@ glasslit.onBeforeCompile = (s) => {
       totalEmissiveRadiance += diffuseColor.rgb*(1.-vColor.a)*vec3(${(0.5 * loftLight).toFixed(4)},${(0.44 * loftLight).toFixed(4)},${(0.33 * loftLight).toFixed(4)});
       diffuseColor.a = 1.;`,
     )
+    // Ground glass scatters the day, so no ray of the sun comes whole to the plaster
+    // under it. The shadow map cannot tell: the panes lie a hand's breadth behind.
+    .replace(
+      '#include <lights_fragment_end>',
+      `#include <lights_fragment_end>
+      reflectedLight.directDiffuse=vec3(0.);reflectedLight.directSpecular=vec3(0.);`,
+    )
 }
 glasslit.customProgramCacheKey = () => 'glasslit'
 const pressed = pressedGlass()
@@ -124,6 +131,17 @@ paintedLight.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
 const paintedLoft = paintedLight.clone()
 paintedLoft.color.setScalar(loftLight)
 paintedLoft.userData = paintedLight.userData
+// Net before a window in the shade: no brighter than the shaded garden and the lower
+// sky make it, or the eye closes and the room turns black.
+const paintedNet = paintedLight.clone()
+paintedNet.color.setScalar(0.4)
+paintedNet.userData = paintedLight.userData
+// Lamps that burn in the photographs. The trace takes them for lights, as bright as drawn.
+const paintedLamp = new T.MeshBasicMaterial({ vertexColors: true })
+paintedLamp.userData.lamp = true
+const paintedLustre = paintedLamp.clone()
+paintedLustre.color.setScalar(0.4)
+paintedLustre.userData = paintedLamp.userData
 // The sun's stand-in layer, shared with the bridge lamps.
 const lampShadow = 11
 type Bin = {
@@ -148,6 +166,7 @@ export function within(frame: T.Matrix4, fn: () => void) {
 }
 // Name the material of everything placed inside, where its colour alone
 // would suggest another. For example a cream timber screen.
+export const chosenFinish = () => chosen
 export function finish(kind: Finish, fn: () => void) {
   const prev = chosen
   chosen = kind
@@ -470,21 +489,27 @@ export function flush(scene: T.Scene, ground: T.Material) {
                 ? pressed
                 : shape.name === 'satin'
                   ? satin
-                : shape.name.startsWith('glazed')
-                  ? paintedGlass
-                  : shape.name.startsWith('cast')
-                    ? paintedMetal
-                    : shape.name.startsWith('jointed')
-                      ? paintedJoints
-                      : shape.name === 'lit ceiling'
-                        ? paintedLoft
-                        : shape.name.startsWith('lit')
-                          ? paintedLight
-                          : shape.name.startsWith('indoors glasslit')
-                            ? glasslit
-                            : shape.name.startsWith('indoors')
-                              ? paintedRoom
-                              : paint
+                  : shape.name.startsWith('glazed')
+                    ? paintedGlass
+                    : shape.name.startsWith('cast')
+                      ? paintedMetal
+                      : shape.name.startsWith('jointed')
+                        ? paintedJoints
+                        : shape.name === 'lit ceiling'
+                          ? paintedLoft
+                          : ['lit net', 'lit high net'].includes(shape.name)
+                            ? paintedNet
+                            : shape.name === 'lit crystal'
+                              ? paintedLustre
+                              : ['lit shades', 'lit pleats'].includes(shape.name)
+                                ? paintedLamp
+                                : shape.name.startsWith('lit')
+                                  ? paintedLight
+                                  : shape.name.startsWith('indoors glasslit')
+                                    ? glasslit
+                                    : shape.name.startsWith('indoors')
+                                      ? paintedRoom
+                                      : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

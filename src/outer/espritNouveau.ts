@@ -2,6 +2,7 @@ import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from '../cours/form.ts'
 import { arching, garden, greens } from './espritGarden.ts'
 import { cloth, livingRoom } from './espritRoom.ts'
+import { hall, swell } from './plan.ts'
 
 // Le Corbusier and Pierre Jeanneret, read from four photographs of 1925 in the
 // Fondation Le Corbusier and Cnum plate II-65, solved together. The longest
@@ -22,8 +23,8 @@ export const cell = {
   loggia: 7.63,
   room: 7.92,
 }
-// The diorama hall is an oval. The front of the cell cuts into it.
-export const diorama = { x: -6.5, z: -7.4, rx: 8.2, rz: 7.7, top: 7.32, band: 4.19 }
+// Heights of the diorama hall, whose plan is `hall` in plan.ts.
+const diorama = { top: 7.32, band: 4.06 }
 export const hole = { x: 2.64, z: -4.11, r: 1.88 }
 const column = { x: 5.16, z: -6.2 }
 const back = -9.3
@@ -407,10 +408,10 @@ function front(f: Form) {
   f.use('metal', 0x8b8880)
   f.box((0.22 + loggia) / 2, sill, -0.12, loggia - 0.22, 0.02, 0.09)
   ;[
-    [0.22, 1.63, 0xaeb2b0, -0.1],
-    [3.07, 4.3, 0xe3d6a6, -0.13],
-    [5.98, 7.22, 0xaeb2b0, -0.1],
-    [7.22, 7.63, 0xe3d6a6, -0.13],
+    [0.22, 1.36, 0xaeb2b0, -0.1],
+    [3, 4.2, 0xece2bd, -0.13],
+    [5.27, 6.47, 0xc4c7c3, -0.1],
+    [6.45, 7.63, 0xc4c7c3, -0.13],
   ].forEach(([l, r, tint, z]) => {
     const h = rail - sill - 0.07
     f.use('plaster', tint)
@@ -438,11 +439,17 @@ function front(f: Form) {
       const fine = b > 4 && x > l + 0.1 && x < r - 0.1
       f.box(x, b, -0.14, fine ? 0.026 : 0.045, t - b, fine ? 0.05 : 0.075)
     }
-  f.use('pane', 0x6fae8c)
-  f.slab(rect(l, 4.13, r, ceiling), -0.15, 0)
-  f.slab(rect(l, sill, 9.65, 3.97), -0.15, 0)
-  f.slab(rect(10.8, sill, r, 3.97), -0.15, 0)
-  f.slab(rect(9.65, 2.98, 10.8, 3.97), -0.15, 0)
+  // One plain rectangle a sheet, which src/renderer/panes.ts turns into a true mirror.
+  f.use('pane', 0x93a5a3)
+  for (const outline of [
+    rect(l, 4.13, r, ceiling),
+    rect(l, sill, 9.65, 3.97),
+    rect(10.8, sill, r, 3.97),
+    rect(9.65, 2.98, 10.8, 3.97),
+  ]) {
+    const [p, q, s, t] = outline.map(([x, y]): XYZ => [x, y, -0.15])
+    f.quad(p, q, s, t)
+  }
   // Two leaves stand open into the room.
   for (const s of [-1, 1])
     f.at(s < 0 ? 9.68 : 10.77, 0, -0.17, s * 78, () => {
@@ -450,7 +457,7 @@ function front(f: Form) {
       f.use('metal', iron)
       for (const i of [-1, 1]) f.box(x + i * 0.26, sill + 0.07, 0, 0.04, 0.86, 0.04)
       for (const y of [sill + 0.07, 2.88]) f.box(x, y, 0, 0.54, 0.04, 0.04)
-      f.use('pane', 0x6fae8c)
+      f.use('pane', 0x93a5a3)
       f.slab(rect(x - 0.26, sill + 0.1, x + 0.26, 2.9), 0, 0)
     })
   // Dark curtain track, and the edge of the roof slab behind the glass.
@@ -532,8 +539,8 @@ function loggiaRoom(f: Form) {
     column.x,
     column.z,
     [
-      [floor, 0.16],
-      [ceiling, 0.16],
+      [floor, 0.12],
+      [ceiling, 0.12],
     ],
     24,
   )
@@ -604,6 +611,10 @@ function loggiaRoom(f: Form) {
   f.use('plaster', 0xe2e0d8)
   f.box((0.22 + column.x) / 2, floor, -7.1, column.x - 0.22, 2.7, 0.12)
   f.box(column.x - 0.06, floor, -8.2, 0.12, 2.7, 2.2)
+  // White beam from the column to the west wall, just under the roof. It closes the court
+  // above the dark wall in plate II-65.
+  f.use('plaster', bright)
+  f.box((0.22 + column.x + 0.12) / 2, 6.72, column.z, column.x - 0.1, ceiling + 0.36 - 6.72, 0.2)
   // Bench against the wall below the gallery.
   f.use('plaster', 0xd8d6ce)
   f.box(3, floor + 0.38, -6.86, 4, 0.06, 0.36)
@@ -784,56 +795,90 @@ function gardenChair(f: Form, x: number, z: number, bearing: number) {
   })
 }
 
+const lift = ([x, z]: P): XYZ => [x, 0, z]
 function dioramaHall(f: Form) {
-  const { x, z, rx, rz, top, band } = diorama
-  const n = 72
-  const at = (i: number, out = 0): P => {
-    const a = (i * 2 * Math.PI) / n
-    return [x + (rx + out) * Math.sin(a), z + (rz + out) * Math.cos(a)]
-  }
-  // The cell hides the slice east of its wall.
-  const seen = (i: number) => at(i + 0.5)[0] < 0.1
-  let run = 0
-  for (let i = 0; i < n; i++) {
-    if (!seen(i)) continue
-    const strip = (b: number, t: number, out: number, colour: number) => {
-      const [a, c] = [at(i, out), at(i + 1, out)]
-      f.use('plaster', colour)
-      f.quad([a[0], b, a[1]], [c[0], b, c[1]], [c[0], t, c[1]], [a[0], t, a[1]])
-    }
-    const ledge = (y: number, out: number, up: boolean) => {
-      const [a, c, A, C] = [at(i), at(i + 1), at(i, out), at(i + 1, out)]
-      const q: XYZ[] = [
-        [A[0], y, A[1]],
-        [C[0], y, C[1]],
-        [c[0], y, c[1]],
-        [a[0], y, a[1]],
-      ]
-      if (up) f.quad(q[0], q[1], q[2], q[3])
-      else f.quad(q[3], q[2], q[1], q[0])
-    }
-    strip(0.5, top, 0, 0xc9c8c1)
-    strip(0, 0.5, 0.05, 0xa9a69c)
-    ledge(0.5, 0.05, true)
-    strip(band - 0.13, band + 0.13, 0.06, 0xd3d2cb)
-    ledge(band + 0.13, 0.06, true)
-    ledge(band - 0.13, 0.06, false)
-    strip(top - 0.26, top + 0.12, 0.06, 0xd3d2cb)
-    ledge(top - 0.26, 0.06, false)
-    f.use('plaster', 0xd3d2cb)
-    ledge(top + 0.12, -0.3, true)
-    // Flat roof, felted grey.
-    f.use('stone', 0x8d877c)
-    const [a, c] = [at(i, -0.3), at(i + 1, -0.3)]
-    f.tri([a[0], top, a[1]], [c[0], top, c[1]], [x, top + 0.12, z])
-    if (run++ % 5 === 2) {
-      const [px, pz] = at(i + 0.5, 0.02)
-      f.at(px, 0, pz, (-(i + 0.5) * 360) / n, () => {
-        f.use('plaster', 0xd3d2cb)
-        f.box(0, 0.5, 0, 0.2, top - 0.6, 0.07)
-      })
+  const { top, band } = diorama
+  const { west, shoulder, back: far, swell: bow } = hall
+  // From the corner by the steps along the front, up the west side and round the back. Each
+  // point keeps the way its wall looks, so that a curved wall shades without facets.
+  type Station = { x: number; z: number; nx: number; nz: number; rib?: boolean }
+  const n = 32,
+    half = -west / 2,
+    centre = shoulder - ((half * half + bow * bow) / (2 * bow) - bow)
+  const arc = (i: number, front: boolean): Station => {
+    const x = (west * i) / n,
+      z = shoulder + swell(x)
+    const long = Math.hypot(x + half, z - centre)
+    const nz = (z - centre) / long
+    return {
+      x,
+      z: front ? z : far - swell(x),
+      nx: (x + half) / long,
+      nz: front ? nz : -nz,
+      // Ribs at the quarters: plate II-65 has the first of them at x -2.7.
+      rib: i % (n / 4) === 0 && i > 0 && i < n,
     }
   }
+  const sideWall = Array.from({ length: 9 }, (_, i): Station => ({
+    x: west,
+    z: shoulder + ((far - shoulder) * i) / 8,
+    nx: -1,
+    nz: 0,
+    rib: i % 2 === 0 && i > 0 && i < 8,
+  }))
+  const walls = [
+    Array.from({ length: n + 1 }, (_, i) => arc(i, true)),
+    sideWall,
+    Array.from({ length: n + 1 }, (_, i) => arc(n - i, false)),
+  ]
+  const out = (s: Station, by: number): P => [s.x + s.nx * by, s.z + s.nz * by]
+  for (const wall of walls)
+    for (let i = 1; i < wall.length; i++) {
+      const [l, r] = [wall[i], wall[i - 1]]
+      const [nl, nr] = [new Vector3(l.nx, 0, l.nz), new Vector3(r.nx, 0, r.nz)]
+      const strip = (b: number, t: number, by: number, colour: number) => {
+        const [a, c] = [out(l, by), out(r, by)]
+        f.use('plaster', colour)
+        f.tri([a[0], b, a[1]], [c[0], b, c[1]], [c[0], t, c[1]], [nl, nr, nr])
+        f.tri([a[0], b, a[1]], [c[0], t, c[1]], [a[0], t, a[1]], [nl, nr, nl])
+      }
+      const ledge = (y: number, by: number, up: boolean) => {
+        const [a, c, A, C] = [out(l, 0), out(r, 0), out(l, by), out(r, by)]
+        const q: XYZ[] = [
+          [A[0], y, A[1]],
+          [C[0], y, C[1]],
+          [c[0], y, c[1]],
+          [a[0], y, a[1]],
+        ]
+        if (up) f.quad(q[0], q[1], q[2], q[3])
+        else f.quad(q[3], q[2], q[1], q[0])
+      }
+      strip(0.5, top, 0, 0xc9c8c1)
+      strip(0, 0.5, 0.05, 0xa9a69c)
+      ledge(0.5, 0.05, true)
+      strip(band - 0.13, band + 0.13, 0.06, 0xd3d2cb)
+      ledge(band + 0.13, 0.06, true)
+      ledge(band - 0.13, 0.06, false)
+      strip(top - 0.26, top + 0.12, 0.06, 0xd3d2cb)
+      ledge(top - 0.26, 0.06, false)
+      f.use('plaster', 0xd3d2cb)
+      ledge(top + 0.12, -0.3, true)
+      // Flat roof, felted grey.
+      f.use('stone', 0x8d877c)
+      const [a, c] = [out(l, -0.3), out(r, -0.3)]
+      f.tri([a[0], top, a[1]], [c[0], top, c[1]], [-half, top + 0.12, (shoulder + far) / 2])
+      if (l.rib)
+        f.at(...lift(out(l, 0.02)), (-Math.atan2(l.nx, l.nz) * 180) / Math.PI, () => {
+          f.use('plaster', 0xd3d2cb)
+          f.box(0, 0.5, 0, 0.2, top - 0.6, 0.07)
+        })
+    }
+  // The roof as far as the wall of the cell.
+  f.use('stone', 0x8d877c)
+  f.tri([0, top, shoulder], [0, top, far], [-half, top + 0.12, (shoulder + far) / 2])
+  // Posts where the straight side meets the arcs.
+  f.use('plaster', 0xd3d2cb)
+  for (const z of [shoulder, far]) f.box(west + 0.02, 0.5, z, 0.2, top - 0.38, 0.2)
   // Landing and steps in the corner, up to the hanging garden. The view
   // from the south-west shows five risers of plain cement between shrubs.
   f.use('stone', 0xc8c0b0)
@@ -874,31 +919,34 @@ export function espritCurtains() {
   cloth(
     f,
     (y) => 10.24 + 0.56 * part(y) ** 0.8,
-    (y) => 12.58 - 1.5 * Math.min(1, Math.max(0, (3.93 - y) / 1.9)) ** 0.62,
+    (y) => 12.66 - 1.5 * Math.min(1, Math.max(0, (3.93 - y) / 1.96)) ** 1.3,
     lower,
     -0.36,
     14,
     0.05,
     (t) => 0.16 * t * t,
   )
+  // Two narrow lengths above, drawn quite aside. The right one hangs aslant, as if caught
+  // behind the cases on the gallery.
   const upper: P = [4.17, ceiling - 0.03]
+  const fall = (y: number) => (ceiling - y) / (ceiling - 4.17)
   cloth(
     f,
-    () => 12.02,
-    () => r - 0.03,
+    (y) => 12.42 - 0.2 * fall(y),
+    (y) => r - 0.04 - 0.24 * fall(y),
     upper,
     -0.34,
-    7,
+    4,
     0.05,
   )
   cloth(
     f,
     () => l + 0.03,
-    () => 8.24,
+    (y) => 8.05 + 0.1 * fall(y),
     upper,
     -0.34,
-    4,
-    0.05,
+    3,
+    0.04,
   )
   return f
 }

@@ -75,10 +75,10 @@
     },
     {
       "name": "Boudoir of the Collectionneur",
-      "at": [-18.107, 0.38, 319.12],
+      "at": [-18.436, 0.389, 321.283],
       "turn": 0,
       "lift": 6,
-      "size": [2.6, 3.5, 3.7],
+      "size": [2.704, 3.587, 3.848],
       "slices": 18
     },
     {
@@ -235,18 +235,18 @@
     },
     {
       "name": "Grand salon of the Collectionneur",
-      "at": [-25.626, 0.2, 312.84],
+      "at": [-26.256, 0.205, 314.752],
       "turn": 0,
       "lift": 6,
-      "size": [8, 7.7, 8.2],
+      "size": [8.32, 7.892, 8.528],
       "slices": 24
     },
     {
       "name": "Gallery of the Collectionneur",
-      "at": [-24.25, 0.2, 317.62],
+      "at": [-24.825, 0.205, 319.723],
       "turn": 0,
       "lift": 6,
-      "size": [15, 5.1, 4.7],
+      "size": [15.6, 5.227, 4.888],
       "slices": 14
     },
     {
@@ -343,6 +343,22 @@
       }
     },
     {
+      "name": "Hall of Monaco",
+      "at": [122.043, 0.45, -106.768],
+      "turn": 5.71,
+      "size": [10.72, 7.4, 7.1],
+      "slices": 18,
+      "lift": 3
+    },
+    {
+      "name": "Low room of Monaco",
+      "at": [122.504, 0.45, -102.161],
+      "turn": 5.71,
+      "size": [11.46, 2.95, 2.2],
+      "slices": 18,
+      "lift": 3
+    },
+    {
       "name": "Grand salon of the Commissariat",
       "at": [-181.61, 0.48, -164.45],
       "turn": 45.7,
@@ -399,6 +415,30 @@
           [-4.955, 5.399]
         ]
       }
+    },
+    {
+      "name": "Eastern covered walk",
+      "at": [40.75, 0, 373],
+      "turn": 270,
+      "size": [136, 5.9, 5.3],
+      "slices": 18,
+      "lift": 1
+    },
+    {
+      "name": "Eastern shops of the bridge",
+      "at": [10.45, 0.1, 0],
+      "turn": 270,
+      "size": [128, 5.9, 6.9],
+      "slices": 14,
+      "lift": 1
+    },
+    {
+      "name": "Western shops of the bridge",
+      "at": [-10.45, 0.1, 0],
+      "turn": 90,
+      "size": [128, 5.9, 6.9],
+      "slices": 14,
+      "lift": 1
     }
   ],
   "bounceScale": 6,

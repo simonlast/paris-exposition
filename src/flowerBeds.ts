@@ -81,6 +81,8 @@ export function kerbBorder(
   lawn(front / 2, middle, -front, long, 0.035)
   box((front + back) / 2, -0.1, middle, front - back, 0.15, long - 1.25, 0x33291c)
   if (!pale) boxEdge([front, ends[0]], [front, ends[1]], 0, r)
+  // Its south end runs out in grass, which hides the soil. A45522S and A45582.
+  if (pale) lawn((front + back) / 2, long - 0.05, front - back, 1.2, 0.06)
   // The paths across are a step lower than the bed.
   for (const z of pale ? ends.slice(0, 1) : ends) boxEdge([front - 0.1, z], [back, z], -0.1, r)
   const plants = {
@@ -297,7 +299,7 @@ const avenue = {
 const tallYews = [
   // Without a height it only keeps the place clear, here for the laurel.
   [358.64, 0, 0.5],
-  [371.6, 3.5, 0.58],
+  [370.6, 3.55, 0.56],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
   [428.8, 3.8, 0.55],
@@ -742,20 +744,29 @@ export function looseRow(long: number, deep: number, y: number) {
 // A clump of young roses in its own square of soil, `long` along x. Each is tied
 // to a thin stick, three rows of them, set by hand at every angle. Some have
 // grown past their stick and some have hardly started. A45492.
-export function roseClump(seed: number, y: number, z: number, long = 0.52, deep = 0.4) {
+// `flower` puts a clump in full bloom, in the colours given.
+// `strong` is how well the whole clump has grown, where a plate shows it.
+export function roseClump(
+  seed: number,
+  y: number,
+  z: number,
+  flower?: { colours: number[]; share: number },
+  strong?: number,
+) {
+  const long = 0.52,
+    deep = 0.4
   const r = dice(seed, z)
   // No two clumps are alike: some full, some thin enough to see through, some
   // with a gap where plants failed and only their sticks stand.
-  const vigour = 0.88 + 0.28 * r(),
-    across = 5 + Math.floor(3 * r()),
-    gap = r() < 0.5 ? 1.2 * (r() - 0.5) : 9
+  const chance = 0.88 + 0.28 * r(),
+    vigour = strong ?? chance,
+    across = strong ? 7 : 5 + Math.floor(3 * r()),
+    gap = !strong && r() < 0.5 ? 1.2 * (r() - 0.5) : 9
   const rows = 3
   // Mostly one colour to a clump, as each was planted. A45492.
-  const kinds = [0xeee6d0, 0xe6d58c, 0xdfc870, 0xe3bfae]
-  const own = Math.floor(3 * r())
-  grow(
-    'tiedRose',
-    Array.from({ length: across * rows }, (_, i) => {
+  const kinds = flower?.colours ?? [0xeee6d0, 0xe6d58c, 0xdfc870, 0xe3bfae]
+  const own = Math.floor((kinds.length - 1) * r())
+  const plants = Array.from({ length: across * rows }, (_, i) => {
       const u = ((i % across) + 0.5 + 0.7 * (r() - 0.5)) / across - 0.5,
         v = (Math.floor(i / across) + 0.5 + 0.6 * (r() - 0.5)) / rows - 0.5
       const weak = r() < 0.12 || Math.abs(u - gap) < 0.16
@@ -768,10 +779,12 @@ export function roseClump(seed: number, y: number, z: number, long = 0.52, deep 
         height: vigour * tall,
         turn: 6.3 * r(),
         tilt: new T.Vector3(0.14 * u + 0.3 * (r() - 0.5), 1, 0.14 * v + 0.2 * (r() - 0.5)).normalize(),
-        colour: kinds[r() < 0.25 ? Math.floor(4 * r()) : own],
+        colour: kinds[r() < 0.25 ? Math.floor(kinds.length * r()) : own],
       }
-    }),
-  )
+    })
+  const full = plants.map(() => r() < (flower?.share ?? 0))
+  grow('tiedRose', plants.filter((_, i) => !full[i]))
+  grow('trussRose', plants.filter((_, i) => full[i]))
   // Crumbs and dry bits on the soil.
   grow(
     'crumbs',
@@ -883,6 +896,73 @@ export function mixedBorder(outline: readonly Corner[], { y = 0.04, front = () =
 }
 const buffs = [0xe0c8a0, 0xdcb888, 0xe2d0b0, 0xd8ae7c, 0xdec096, 0xd29c68]
 const shells = [0xf0e9e2, 0xe2cfd2, 0xd2c4d6, 0xdcb4b6, 0xf2ede4]
+
+// Cinerarias in a band `wide` along the open side of a bed, which has no kerb,
+// so that the outer ones lean over the paving. White ones and dark ones stand
+// in groups, with a leafy one between. `keep` holds plants off the far side.
+// CNAM-II-74.
+export function cinerariaBand(edge: readonly Corner[], wide: number, { y = 0, gaps = 0.06, keep = (() => true) as (x: number, z: number) => boolean } = {}) {
+  const r = dice(edge[0][0] + wide, edge[0][1])
+  const lots = { cineraria: [] as Seedling[], cinerariaLeaf: [] as Seedling[] }
+  const step = 0.235
+  // The plants stand on the right of the line, or on its left.
+  edge.slice(1).forEach(([bx, bz], i) => {
+    const [ax, az] = edge[i]
+    const long = Math.hypot(bx - ax, bz - az)
+    const [ux, uz] = [(bx - ax) / long, (bz - az) / long]
+    const n = Math.round(long / step)
+    for (let j = 0; j < n; j++)
+      for (let k = 0; k * 0.21 < wide - 0.1; k++) {
+        const along = ((j + (k % 2) / 2 + 0.55 * (r() - 0.5)) / n) * long,
+          back = 0.07 + 0.21 * k + 0.09 * (r() - 0.5)
+        const x = ax + ux * along + uz * back,
+          z = az + uz * along - ux * back
+        if (!keep(x, z)) continue
+        const thin = r() < gaps * (1 - drift(3.4 * z, 3.1 * x + 2))
+        const group = drift(2.3 * x + 5, 2.3 * z) + 0.5 * (r() - 0.5),
+          mass = drift(3.4 * z, 3.1 * x + 2)
+        if (thin) continue
+        const lean = (k ? 0.1 : 0.42 + 0.2 * r()) * (back < 0.35 ? 1 : 0)
+        const size = (0.86 + 0.34 * r()) * (1 + 0.1 * mass)
+        const set = group > 0.12 ? whites : group > -0.5 ? violets : crimsons
+        lots[r() < 0.42 - 0.3 * mass ? 'cinerariaLeaf' : 'cineraria'].push({
+          x,
+          y: y - 0.012,
+          z,
+          size,
+          height: size * (0.74 + 0.5 * r() ** 1.5 + 0.14 * mass),
+          turn: 6.3 * r(),
+          tilt: new T.Vector3(-uz * lean + 0.24 * (r() - 0.5), 1, ux * lean + 0.24 * (r() - 0.5)).normalize(),
+          colour: set[Math.floor(set.length * r())],
+          shade: 0.1 * r(),
+        })
+      }
+  })
+  for (const [kind, lot] of Object.entries(lots)) grow(kind as Species, lot)
+}
+const whites = [0xebe8df, 0xe6e0d6, 0xe8d8dc, 0xd8cfe0]
+const violets = [0x3b3568, 0x51467e, 0x5c3f70, 0x8f82ae]
+const crimsons = [0x6c2a44, 0x8c4a64, 0x642f56, 0xc08fa4]
+// The same in flowerpots, one to a pot: mostly white, crowded together.
+export function pottedCinerarias(pots: readonly { x: number; y: number; z: number; size: number }[]) {
+  const r = dice(pots[0].x + pots.length, pots[0].z)
+  grow(
+    'cineraria',
+    pots.map(({ x, y, z, size }) => {
+      const set = r() < 0.8 ? whites : r() < 0.5 ? violets : crimsons
+      return {
+        x,
+        y: y - 0.01,
+        z,
+        size,
+        height: size * (0.9 + 0.2 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.2 * (r() - 0.5)).normalize(),
+        colour: set[Math.floor(set.length * r())],
+      }
+    }),
+  )
+}
 
 // Petunias that fill a wide tub from edge to edge and stand up out of it, with
 // a few shoots over the rim. By September they are mostly leaves. A45591S has the

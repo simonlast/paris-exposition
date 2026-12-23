@@ -120,7 +120,7 @@ function plain(
       return [up((w - s) / 2)]
     case 'J':
       return [
-        rect(w - s, h * 0.3, w, h),
+        rect(w - s, h * 0.29, w, h),
         poly(
           ...arc(w / 2, h * 0.3, w / 2, h * 0.3, 0, -170),
           ...arc(w / 2, h * 0.3, w / 2 - s, h * 0.3 - t, -170, 0),
@@ -170,12 +170,12 @@ function plain(
       return [
         up(),
         bowl(h * mid * 0.76, h, w * 0.94),
-        poly([w * 0.42, h * mid * 0.9], [w * 0.42 + s * 1.2, h * mid * 0.9], [w, 0], [w - s * 1.2, 0]),
+        poly([w * 0.42, h * mid * 0.9], [Math.min(w * 0.42 + s * 1.2, w * 0.74), h * mid * 0.9], [w, 0], [w - s * 1.2, 0]),
       ]
     case 'S': {
       const path: Pt[] = [
-        ...arc(w / 2, h * 0.74, w / 2 - s / 2, h * 0.26 - t / 2, 25, 250, 18),
-        ...arc(w / 2, h * 0.27, w / 2 - s / 2, h * 0.27 - t / 2, 70, -155, 18),
+        ...arc(w / 2, h * 0.74, w / 2 - s / 2, h * 0.26 - t / 2, 25, 250, 26),
+        ...arc(w / 2, h * 0.27, w / 2 - s / 2, h * 0.27 - t / 2, 70, -155, 26),
       ]
       return [line(path, (s + t) / 2)]
     }
@@ -183,8 +183,9 @@ function plain(
       return [up((w - s) / 2), bar(h - t)]
     case 'U':
       return [
-        rect(0, h * 0.34, s, h),
-        rect(w - s, h * 0.34, w, h),
+        // The stems run a little into the bowl, or a light seam shows between them.
+        rect(0, h * 0.33, s, h),
+        rect(w - s, h * 0.33, w, h),
         poly(
           ...arc(w / 2, h * 0.34, w / 2, h * 0.34, 180, 360, 20),
           ...arc(w / 2, h * 0.34, w / 2 - s, h * 0.34 - t, 360, 180, 20),
@@ -264,6 +265,29 @@ function plain(
       const path: Pt[] = [...arc(w / 2, h * 0.7, w / 2 - s / 2, h * 0.3 - t / 2, 165, -38, 18), [s * 0.6, t * 0.7]]
       return [line(path, (s + t) / 2), bar(0)]
     }
+    case '3':
+      return [
+        line(arc(w / 2 - s * 0.2, h * 0.73, w / 2 - s * 0.4, h * 0.27 - t / 2, 150, -90, 18), (s + t) / 2),
+        line(arc(w / 2 - s * 0.1, h * 0.29, w / 2 - s * 0.3, h * 0.29 - t / 2, 90, -150, 18), (s + t) / 2),
+      ]
+    case '8':
+      return [
+        line(arc(w / 2, h * 0.74, w / 2 - s * 0.7, h * 0.26 - t / 2, 0, 360, 24), (s + t) / 2),
+        line(arc(w / 2, h * 0.27, w / 2 - s / 2, h * 0.27 - t / 2, 0, 360, 24), (s + t) / 2),
+      ]
+    case '&':
+      return [
+        line(
+          [
+            [w - s / 2, t / 2],
+            [w * 0.3, h * 0.62],
+            ...arc(w * 0.46, h * 0.77, w * 0.2, h * 0.23 - t / 2, 205, -40, 14),
+            ...arc(w * 0.4, h * 0.27, w * 0.4 - s / 2, h * 0.27 - t / 2, 110, 330, 16),
+            [w - s / 2, h * 0.46],
+          ],
+          (s + t) / 2,
+        ),
+      ]
     case '5':
       return [
         bar(h - t, w * 0.92, w * 0.14),

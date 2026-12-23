@@ -19,7 +19,7 @@ const emit = (sim, region, uv, o) =>
   kit.emit(sim, region, uv, { finish: sheen.has(region) ? 'silk' : 'cloth', ...o })
 const { opening, floor, head: top, near, post, turn, jamb, end, back } = becker
 const low = becker.ground
-const { solid, head, legs, hand } = mannequins(kit, { floor: floor + 0.001 })
+const { solid, bust, legs, hand } = mannequins(kit, { floor: floor + 0.001 })
 const tau = 2 * Math.PI
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
 const mix = (a, b, t) => a + (b - a) * t
@@ -165,15 +165,18 @@ box(pose(opening.left + 0.24, floor, -0.5, -0.16, 0.35), 0.2, 0.32, 0.002, 'shee
       }
     }
   flat([[opening.left, 0.12], [opening.right, 0.12], [opening.right, back], [opening.left, back]], low, 'plinth', 1.5, 0.6) // prettier-ignore
-  // The side wall takes the daylight. A47154 shows the back in deep shade.
-  const wall = (a, b, tint = 1) => {
+  // The side wall takes the daylight and stands nearly white behind the queen in
+  // A47154, which shows the back in deep shade.
+  const wall = (a, b, tint = 1, fill = 0) => {
+    const from = kit.parts.length
     run(a, b, low, 3.62, 0.03, 'wall', { out: 0, print: [1, 1], tint })
+    for (const g of kit.parts.slice(from)) g.fill = fill
     run(a, b, floor, floor + 0.085, 0.012, 'skirt', { out: 0.012, finish: 'gloss' })
   }
   // Daylight falls off along the side wall. Behind the name it is already dark.
   const fall = [0.12, 0.42, 0.48, 0.54, 0.6, 0.66, 0.72, 0.78, 0.84, back]
-  for (let i = 1; i < fall.length; i++) wall([opening.left, fall[i]], [opening.left, fall[i - 1]], 1.12 - 0.085 * (i - 1)) // prettier-ignore
-  wall([opening.left, back], [opening.right, back], 0.36)
+  for (let i = 1; i < fall.length; i++) wall([opening.left, fall[i]], [opening.left, fall[i - 1]], 1.2 - 0.035 * (i - 1), 0.9 - 0.06 * (i - 1)) // prettier-ignore
+  wall([opening.left, back], [opening.right, back], 0.42)
   wall([opening.right, 0.76], [opening.right, back], 0.62)
   // Ceiling, facing down.
   const o = part('goods', 'wall', { tint: 0.4 })
@@ -325,15 +328,12 @@ const step = (f, toe, heel) => {
   // One foot behind the other, both read off the boards.
   legs(f, [step(f, foot(221, 1051), foot(249, 974, 0.07)), step(f, foot(380, 1092), foot(312, 1064))], { top: 0.5, region: 'hose', cell: 0.0078, shod }) // prettier-ignore
   const look = on(f, 0.084, 1.64, 0.035, 0.24, 1.15, 0.02)
-  head(look, { hair: 'hair', painted: true, bob: false, knot: true, crop: -0.135, cell: 0.0045 })
-  const nape = V(0, -0.135, -0.077).applyMatrix4(look).applyMatrix4(f.clone().invert())
-  const bust = blend(
-    0.04,
+  const chest = [
     egg(V(0, 1.31, 0), V(0.165, 0.13, 0.1)),
     capsule(V(-0.1, 1.372, -0.012), V(0.1, 1.372, -0.012), 0.04),
-    capsule(V(0.004, 1.36, -0.01), nape, 0.056, 0.05),
-  )
-  solid(bust, V(-0.21, 1.2, -0.15), V(0.21, 1.62, 0.15), 'wax', { frame: f, cell: 0.0095, tint: 1.04 })
+  ]
+  const [low, high] = [V(-0.21, 1.2, -0.15), V(0.21, 1.62, 0.15)]
+  bust(look, f, chest, { base: V(0.004, 1.36, -0.01), low, high, hair: 'hair', knot: true })
 
   // Her left arm, bent across, with the fingers laid on the lamé.
   const shoulder = V(0.152, 1.362, -0.012),
@@ -595,10 +595,9 @@ const step = (f, toe, heel) => {
   const p = collas(872, 892, 4.3)
   const f = pose(p.x, floor, p.z, 0, -2.0)
   legs(f, [[-0.075, 0.03, 0.5], [0.05, -0.02, 1.15]], { top: 0.5, region: 'hose', cell: 0.0078, shod }) // prettier-ignore
-  const look = on(f, 0.03, 1.655, 0.05, 0.27, 0.85)
-  head(look, { hair: 'dark', painted: true, bob: true, sleek: true, crop: -0.19, cell: 0.0048 })
-  const nape = V(0, -0.15, -0.077).applyMatrix4(look).applyMatrix4(f.clone().invert())
-  solid(blend(0.04, egg(V(0, 1.32, 0), V(0.165, 0.13, 0.1)), capsule(V(-0.1, 1.385, -0.012), V(0.1, 1.385, -0.012), 0.04), capsule(V(0, 1.36, -0.01), nape, 0.058, 0.05)), V(-0.21, 1.2, -0.15), V(0.21, 1.62, 0.15), 'wax', { frame: f, cell: 0.0095, tint: 1.04 }) // prettier-ignore
+  const look = on(f, 0.03, 1.655, 0.074, 0.24, 0.85)
+  const chest = [egg(V(0, 1.32, 0), V(0.165, 0.13, 0.1)), capsule(V(-0.1, 1.385, -0.012), V(0.1, 1.385, -0.012), 0.04)] // prettier-ignore
+  bust(look, f, chest, { base: V(0, 1.36, 0.022), thick: 0.046, low: V(-0.21, 1.2, -0.15), high: V(0.21, 1.62, 0.15), hair: 'dark', build: [0.965, 0.99, 1] }) // prettier-ignore
   const dress = sheath({ neck: (a) => 1.425 + 0.02 * Math.abs(Math.sin(a)), hem: 0.43, girth: (v) => 0.6 + 0.44 * Math.min(1, v * 6) ** 0.7 + 0.1 * v, folds: 9, fold: 0.05 }) // prettier-ignore
   dress.p.forEach((q) => q.applyMatrix4(f))
   emit(dress, 'scroll', (u, v) => [u * 2 + 0.3, v * 1.15], { tint: 1.25, fill: 0.15 })

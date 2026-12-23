@@ -185,7 +185,7 @@ Each picture comes from one autochrome by Auguste Léon, Musée départemental A
 | `nus.webp`, the two reclining figures over its doors | A47249S | Squared and cleaned lightly. The grille's bars were filled from the paint beside them |
 | `mosaic-rim.webp`, `mosaic-column.webp`, `mosaic-bowl.webp` | A45673S | Cut from the two pools of the Porte Saint-Dominique-Constantine and mirrored round the parts that face away |
 | `affiche-nicolas.webp`, `affiche-heidsieck.webp` | A48046S | Squared and cleaned lightly |
-| `affiche-bouteilles.webp` | A48046S | A winter banner covers the top half. Only the line "fines bouteilles" can be read, so only that line is shown |
+| `affiche-bouteilles.webp` | A48046S | A winter notice covers the top half. Below it the feet of DEPUIS NICOLAS and the line "fines bouteilles" can be read. The heads of the letters follow the same words on the bottle posters beside it. Drawn by `tools/signs/nicolas.py` |
 
 ## The flowers of the barge Délices · Paul Poiret
 
