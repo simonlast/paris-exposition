@@ -2,7 +2,15 @@
 // stay until anything changes that went into them.
 import { fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  existsSync,
+  linkSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readyShapes } from './shapes.mjs'
@@ -121,6 +129,16 @@ export function library() {
         if (!existsSync(join(apart, name))) linkSync(join(folder, file), join(apart, name))
         return JSON.stringify(`${home}/${name}`)
       })
+      // So that the next machine need not cut them again (cutBefore.mjs).
+      const cuts = join(folder, 'cuts.json')
+      if (home && existsSync(cuts)) {
+        const told = JSON.parse(readFileSync(cuts))
+        const names = new Map(files.map((file, i) => [file, JSON.parse(away[i]).split('/').at(-1)]))
+        writeFileSync(
+          apart + '.json',
+          JSON.stringify({ ...told, files: told.files.map((file) => names.get(file)) }),
+        )
+      }
       return (
         (shaders
           ? `import shaders from ${JSON.stringify(join(folder, 'shade', shaders) + '?url&no-inline')}\n`

@@ -13,6 +13,7 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { readPieces } from '../src/marquetry/file.ts'
 import { layOut } from '../src/marquetry/library.ts'
+import { cutBefore, fetcher, listOf } from './cutBefore.mjs'
 import { digest, digestOf, folder, list, root } from './library.mjs'
 import { bench, markOf } from './pieces.mjs'
 import { parts, whole as joinedUp } from './light.mjs'
@@ -45,7 +46,14 @@ const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
 // The page and what cuts beside it have to fit in the memory of the machine.
 const hands = Math.min(availableParallelism() - 1, Math.floor((totalmem() - 10e9) / 3e9))
-const cutters = bench({ hands: Math.max(1, hands) })
+const home = readFileSync(join(root, 'src/shapesHome.txt'), 'utf8').trim()
+const before =
+  home &&
+  (await cutBefore(fetcher(home), join(root, 'node_modules/.cache/before')).catch(({ message }) =>
+    say(`Nothing cut before was found: ${message}`),
+  ))
+if (before) say(`${before.many} shapes were cut before, somewhere`)
+const cutters = bench({ hands: Math.max(1, hands), before: before || undefined })
 const known = new Map()
 const fetched = new Set()
 let shapes = 0,
@@ -155,6 +163,7 @@ try {
   await browser.close()
 }
 await cutters.end()
+if (before) before.end()
 say(
   `${shapes} shapes, ${known.size} of them different, ${(triangles / 1e6).toFixed(1)} million triangles, ${kept} known from before`,
 )
@@ -194,6 +203,15 @@ const zip = async () => {
 }
 await Promise.all(Array.from({ length: 4 }, zip))
 say(`${files.length} files, ${megabytes(bytes)}`)
+writeFileSync(
+  join(folder, 'cuts.json'),
+  JSON.stringify(
+    listOf(
+      names,
+      [...known.values()].map(({ mark, cut }) => [cut, where(mark)]),
+    ),
+  ),
+)
 // Now it is known where the pieces are.
 mkdirSync(join(folder, 'lean'))
 const bundles = []
@@ -244,7 +262,7 @@ const used = [
     ...['cut', 'measure', 'file', 'shape', 'library'].map((name) => `src/marquetry/${name}.ts`),
     'src/fair.ts',
     'src/matches.ts',
-    ...['library', 'libraryPage', 'light', 'makeLibrary', 'pieces', 'shapes'].map(
+    ...['cutBefore', 'library', 'libraryPage', 'light', 'makeLibrary', 'pieces', 'shapes'].map(
       (name) => `tools/${name}.mjs`,
     ),
     'package-lock.json',

@@ -10,7 +10,8 @@ export async function handOver() {
   const { world } = await import('/src/world.ts')
   const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
   const { over } = probe
-  console.info(`ways: ${over.makes.told.unknown} at the entrance`)
+  const many = () => over.makes.told.taken + over.makes.told.late + over.makes.told.unknown
+  console.info(`ways: ${many()} at the entrance`)
   for (const { view } of places) {
     // What is only mirrored or shaded comes a picture later.
     for (let i = 0; i < 3; i++) {
@@ -18,6 +19,6 @@ export async function handOver() {
       await Promise.all([over.idle(), new Promise((done) => setTimeout(done))])
     }
   }
-  console.info(`ways: ${over.makes.told.unknown} in all`)
+  console.info(`ways: ${many()} in all`)
   return JSON.stringify(over.keep())
 }
