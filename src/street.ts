@@ -891,9 +891,9 @@ function block(
         foot(0xf4ebdd, 0.035, 0.442, -0.222, 0.018, 0.674)
         foot(0xcfc4b4, 0.055, 0.145, -0.202, 0.09, 0.74)
       } else if (lina) {
-        foot(0xc4baaa, -0.009, 0.32, -0.145, 0.306, 0.568)
-        foot(0xe1dacc, -0.002, 0.479, -0.144, 0.024, 0.607)
-        foot(0xb8b0a2, 0, 0.171, -0.135, 0.075, 0.633)
+        foot(0xe5ddc8, -0.009, 0.32, -0.145, 0.306, 0.568)
+        foot(0xe9e2d3, -0.002, 0.479, -0.144, 0.024, 0.607)
+        foot(0xd6cebc, 0, 0.171, -0.135, 0.075, 0.633)
       } else {
         // Here the side plinth makes the corner. Its end lay 1 mm behind this block,
         // and seen edge-on it came through as a white dashed line.
