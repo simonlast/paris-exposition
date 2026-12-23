@@ -72,6 +72,9 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
 
 type Shader = { vertexShader: string; fragmentShader: string }
 
+// One where the eye stands in the painted hall of Poland, under the tower.
+const underTower = 'step(length(cameraPosition.xz-vec2(192.7,-112.8)),5.)*step(cameraPosition.y,5.)'
+
 // Small lozenges in leads. The map holds the leads in blue, one lozenge a unit
 // along each diagonal. The vertex colour is not a colour. Red and blue count the
 // iron ribs in either direction, one at each third. Green falls to 0 where a
@@ -108,7 +111,12 @@ export function leadedGlass(s: Shader) {
          float inner=step(1.4,vColor.r+vColor.b);
          float hall=(1.-smoothstep(8.2,9.4,length(sight)))*smoothstep(1.5,2.5,climb);
          #ifndef FLIP_SIDED
-           hall*=inner;
+           // From the hall one also looks out through a fold onto the sunny outside of
+           // the next. These sheets are drawn last, over the dome, so they stay faint.
+           float beyond=${underTower}*(1.-inner)*hall;
+           hall*=max(inner,${underTower});
+         #else
+           const float beyond=0.;
          #endif
          float clear=smoothstep(.82,.96,abs(dot(normalize(flat3),normalize(sight))));
          // A rib 48 mm wide. Below a pixel it keeps its width and turns paler.
@@ -149,10 +157,11 @@ export function leadedGlass(s: Shader) {
          // were open. Each sheet holds back most of it, as plate 154 of La
          // Construction moderne shows the dome: grey, with every pane drawn.
          diffuseColor.a=mix(diffuseColor.a,.53+.14*chance.x+.05*dust,hall);
+         diffuseColor.a*=1.-.6*beyond;
          // From outside, the dome is a second, paler skin behind the first.
          diffuseColor.a*=1.-.6*inner*(1.-hall);
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.021,.021),lead);
-         diffuseColor.a=mix(diffuseColor.a,.97,lead);`,
+         diffuseColor.a=mix(diffuseColor.a,.97-.6*beyond,lead);`,
       )
       .replace('#include <color_fragment>', '')
       .replace(
@@ -171,7 +180,7 @@ export function leadedGlass(s: Shader) {
         `// Bevels and dust throw sunlight about, so a facet turned to the sun
          // goes white while its neighbours only dim what stands behind them.
          float struck=dot(reflectedLight.directDiffuse,vec3(.3,.5,.2))/max(.02,dot(diffuseColor.rgb,vec3(.3,.5,.2)));
-         float white=.7*clear*(1.-lead)*smoothstep(.04,.13,struck*(.8+.4*chance.z));
+         float white=.7*clear*(1.-lead)*(1.-beyond)*smoothstep(.04,.13,struck*(.8+.4*chance.z));
          diffuseColor.a=mix(diffuseColor.a,.93,white);
          totalDiffuse=reflectedLight.directDiffuse*(1.+2.9*white)+reflectedLight.indirectDiffuse*mix(.45,1.,white);
          totalDiffuse*=1.-.76*hall;

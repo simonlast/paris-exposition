@@ -483,6 +483,8 @@ export const coursWalls = [
   solid([limoges.site.x, limoges.site.z], -7.05, 0, 8.3, 11.2, 6.4),
   solid([limoges.site.x, limoges.site.z], -16.3, 0, 10.2, 10.7, 4.5),
   solid([limoges.site.x, limoges.site.z], -0.3, 0.1, 0.8, 3.6, 4.2),
+  // The tiled kiosk north of it.
+  solid([limoges.site.x, limoges.site.z], limoges.kiosk.x, limoges.kiosk.z, 3.6, 3.6, 2.7),
   // Franche-Comté, open through the hall.
   ...[-1, 1].map((s) => solid([franche.site.x, franche.site.z], s * 10.4, 0, 9, 9.2, 5)),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),

@@ -54,6 +54,9 @@ export const limoges = {
     [3.75, -2.75],
   ] as P[],
   peacock: { x: 11.4, z: -0.1 },
+  // Kiosk R 42b, an octagon: half its width, half of each long side, and the eave.
+  // It stands midway between two trunks, where the sight line of A45563S crosses their row.
+  kiosk: { x: -2.92, z: -9.5, half: 2.09, flat: 1.23, eave: 2.6 },
 }
 const turn = (limoges.turn * Math.PI) / 180
 export const limogesFrame = (x: number, z: number) => {
@@ -61,7 +64,7 @@ export const limogesFrame = (x: number, z: number) => {
     dz = z - limoges.site.z
   return [dx * Math.cos(turn) - dz * Math.sin(turn), dx * Math.sin(turn) + dz * Math.cos(turn)]
 }
-const { hall, rear, pier, porch, stair, basin, bays, peacock, floor } = limoges
+const { hall, rear, pier, porch, stair, basin, bays, peacock, floor, kiosk } = limoges
 export function limogesHeight(x: number, z: number) {
   const v = Math.abs(z)
   if (x > porch.x0 && x < porch.x1 && v <= porch.half) return floor
@@ -78,6 +81,8 @@ export function limogesHit(x: number, z: number, pad: number) {
   if (x < hall.x1 + pad && x > hall.x0 && v < hall.half + pad) return true
   if (x <= hall.x0 && x > rear.x0 - pad && v < rear.half + pad)
     return v + (rear.x0 + rear.cut - x) < rear.half + 1.41 * pad
+  const [ku, kv] = [Math.abs(x - kiosk.x), Math.abs(z - kiosk.z)]
+  if (Math.max(ku, kv) < kiosk.half + pad && ku + kv < kiosk.half + kiosk.flat + 1.41 * pad) return true
   // The pier with the relief, its two shoulders, and the pillars at the ends.
   if (inside(-0.78, 0, -2.1, 2.2)) return true
   if (x > -porch.post - pad && x < pad && v > porch.half - porch.post - pad && v < porch.half + pad)

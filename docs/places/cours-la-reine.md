@@ -33,6 +33,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - The five pavilions north of the avenue (plots 72, 73, 74, 101, 103) replaced invented halls on 22 December. Their measures are in `limogesPlan.ts`, `alpesPlan.ts`, `elegancePlan.ts` and `northPlan.ts`. [How, and what is inferred](../../log/2026-12-22-five-invented-halls.md).
 - Élégance: the west side follows the ministry's photograph 00159555. Its camera was solved from the round kiosk in front and plan VII. The kiosk hides the southern half, which repeats the northern as the plan does. The east side and the back are inferred.
 - Limoges: A45563S and A47895S were solved together and agree within 5 cm. The Alpes-Maritimes: A45538 and A45539 were solved together from their sixteen pillars, the kerb and the fountain, and A46198 on plan VI.
+- The tiled kiosk north of Limoges is R 42b on plan VI. A45563S puts it 7.8 m east and 4 m south of the plan, between the trunks at (93.2, -143.1) and (100.3, -143.8).
 
 ## Traps
 
@@ -50,7 +51,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 The order to take these in is in [the record](../../critique/views/cours-la-reine.md).
 
 - Élégance: the winged figures on the patterned walls are missing. Only a 340 px picture of them is known (00159571).
-- Le Clos-Normand: no photograph from the ground has been found, so the walls are plain, the doors are shut and there is no name on them. Ringuet is the cream café behind Sweden in A45691; A73813X, taken during the demolition through bare trees, shows both windows of the south front, the oval over the veranda and the name E. RINGUET ET Cie on the south and east parapets. The west and north fronts are inferred. Two chestnuts before it stand where the lines of sight of A45691 and A73813X cross, up to 1.7 m from their circles on the plan.
+- Le Clos-Normand: no photograph from the ground has been found, so the walls are plain, the doors are shut and there is no name on them. Its high roof is measured from A-144_0025 and D-117_0024 together (`src/cours/closRoof.ts`): eave at 3.75 m, ridge at 10.9 m, dormers with flat tops. The covering is inferred. Ringuet is the cream café behind Sweden in A45691; A73813X, taken during the demolition through bare trees, shows both windows of the south front, the oval over the veranda and the name E. RINGUET ET Cie on the south and east parapets. The west and north fronts are inferred. Two chestnuts before it stand where the lines of sight of A45691 and A73813X cross, up to 1.7 m from their circles on the plan.
 - Sweden's basin has no hole in the ground. The water is a window: `sunk` in `src/cours/pool.ts` finds the stained walls along the line of sight. It is 13 cm since 23 December 2026, between what the plates show: A45677 and A45691 show a thin rim, A45526 one of about 15 cm. How the water mirrors: [pools](../water.md).
 - Sweden's green triton rests until it passes from every side, and its block is gone with it: a bare block read as a mistake. It stood where A45526, A45691 and A46147S cross, at (7.75, 1.83) in the pavilion's frame, turned -10 degrees: 0.6 by 0.44 units and 0.92 high, stone 0xd3c9b6. Bring both back together.
 - A stall with a green name board stood behind Limoges in A47895S, by the north wall of Austria. One view does not place it, so it is left out.
@@ -68,7 +69,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - How the side leaves of the Polish garden gate branch is inferred. A45411S shows only the stem, ears, scrolls and squares.
 - The painted panels in the Polish hall, by Zofia Stryjeńska (A73293, A45684S).
 - Polish hall: A45684S shows a painted garland beside the doors.
-- Belgium is too wide: 21.8 m across the steps, against 14.9 m on plan VII and about 16 m from the air. When it is rebuilt, refit A47136S and set `visitStand` in `src/model.ts` to its true place, (39.7, -114.6), and to scale 1.
+- Belgium has its true size in metres (`inMetres` in `belgium.ts`). Three air photographs from three sides agree with it to about a metre, and show its north side. The visits stand has its true place and size too; its mast top falls on the mast of A-144_0025.
 - The second stand on plan VII, 2 m east of the visits stand, has no photograph and is left out.
 - Belgium: the statue that stood at the entrance, and the carving in the small openings below the frieze, which A48040S and A48041S show about 100 pixels wide.
 - Kuna’s marble in the Polish court is cast from A45678S since 22 December 2026; her back is inferred ([log](../../log/2026-12-22-kuna-rytm.md)). The triton by the Swedish basin is cast from three plates since 22 December 2026; his back is inferred ([log](../../log/2026-12-22-sweden-triton.md)). The figures over the Swedish door are stand-ins.

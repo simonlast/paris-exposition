@@ -415,14 +415,12 @@ export const belgianSteps = {
   ] as [number, number][],
 }
 // The stand for visits of Paris, in Belgium's frame: x to the south, z towards the
-// avenue, from the middle of the pier under its mast. Belgium stands wider here than on
-// the plan, 21.8 m against about 16, and A47136S was fitted to that width. `x`, `z` and
-// `scale` put the stand where that photograph shows it. On the plan and from the air it
-// is at (39.7, -114.6) with a scale of 1. See docs/places/cours-la-reine.md.
+// avenue, from the middle of the pier under its mast. That is (39.7, -114.6) in the
+// fair's metres, where plan VII and the air photograph A-144_0025 put it.
 export const visitStand = {
-  x: 19.2,
-  z: -18.5,
-  scale: 1.19,
+  x: 15.74,
+  z: -15.96,
+  scale: 1,
   room: { from: 1, to: 3.5, half: 1.15 },
   // Outline of the roof, blunt towards the avenue.
   roof: [
