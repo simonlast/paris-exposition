@@ -26,7 +26,9 @@ Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in 
 - The sides, the round corners and the back are in `src/petit/sides.ts`, from the same album. `src/backdrop/petitPalais.ts` keeps the roofs, the chimney stacks and the garden court.
 - The entrance steps have no side walls. They run into the foot of the porch.
 - `src/backdrop/city.ts` leaves out the city's own streets here, so the fair's ground shows.
-- Open: the two winged groups beside the arch, the two groups by the steps.
+- The avenue goes on to the Champs-Élysées as two photographs from the air show it. Kerbs, islands and trees there are in `tools/parisCity.py` (`BEHIND_PALACES`, `GROWN`): change them there and run `--streets`, which takes 20 seconds. The survey's own trees are not used between x -100 and 110, z -512 and -343.
+- The ground floor of the front has seven channels, in `channels` of `src/petit/basement.ts`. Every wall that touches it takes them from there.
+- Open: the two winged groups beside the arch, the two groups by the steps. A small round kiosk near (46, -393) that no picture shows well enough.
 
 ## Porte d'Orsay
 
