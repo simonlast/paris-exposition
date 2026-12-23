@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { size } from '../src/cours/plan.ts'
 import { groundHeight, walkable, walkStep } from '../src/model.ts'
 
@@ -37,4 +38,15 @@ test('Sweden · the steps rise to the portico and the basin stays closed', () =>
   assert.ok(!walkable(...site(0, 18)))
   assert.ok(groundHeight(...site(-0.2, 28)) > 0.43)
   assert.equal(groundHeight(...site(-3.6, 20)), 0)
+})
+
+test('a finish finds its place in the world when it is drawn in copies', () => {
+  // The amusement park drew copies of the plaster, and every wall lost its place.
+  for (const file of ['cours/materials.ts', 'cours/glazing.ts', 'italy/materials.ts'])
+    assert.ok(
+      !readFileSync(new URL('../src/' + file, import.meta.url), 'utf8').includes(
+        '(modelMatrix*vec4(position',
+      ),
+      file + ' should use siteOf',
+    )
 })

@@ -49,6 +49,7 @@ await page.evaluate(
     scene.background = new T.Color(0x9fb4cc)
     fly(kind, design, [0, 0, 0], { bearing: 0 })
     const advance = hoistFlags(scene)
+    const [flag] = scene.children
     const pole = new T.Mesh(
       new T.CylinderGeometry(0.05, 0.075, 15, 20),
       new T.MeshStandardMaterial({ color: 0xe9e6de, roughness: 0.6 }),
@@ -73,7 +74,11 @@ await page.evaluate(
         camera.position.set(mid[0] + Math.sin(a) * distance, height + mid[1], Math.cos(a) * distance)
         camera.lookAt(mid[0], distance < 9 ? height + mid[1] : mid[1], 0)
         sun.position.set(1 + 20 * Math.sin(b), 14, 20 * Math.cos(b))
-        advance(seconds, camera.position)
+        advance(0, camera.position)
+        // Straight from the recording, without the waits of the scene.
+        const { beat } = flag.geometry.attributes
+        beat.setX(0, (seconds * 10) % 288)
+        beat.needsUpdate = true
         r.shadowMap.needsUpdate = true
         r.setViewport(k * size, 0, size, size)
         r.setScissor(k * size, 0, size, size)
