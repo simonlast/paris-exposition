@@ -3627,7 +3627,7 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2 · light 1.5 · be
 6. The marble of the pillars is blurred and blotchy, and the panels of the domed piers look like printed crazy paving
 7. Two folding chairs and strong black lace on the door glass are not in the photograph
 
-**Next:** The reliefs of fired clay are swirls. The photograph has standing nudes in strong orange-brown.
+**Next:** The fine threads of the marble read as scratches close by, and its pattern mirrors at the corner of a pillar.
 
 ## A45583S
 
