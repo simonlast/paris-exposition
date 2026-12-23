@@ -13,6 +13,7 @@
 - Hedges and shrubs off the lawns stop a visitor. `shrubs` in `tools/solidMap.mjs` takes every sown plant that stands higher than a hip and closes the inner half of its spread. Heights come from the drawn patterns, so a new species needs no entry. About 1,370 m² closed, most of it on the low quays, where one stood inside the bushes.
   - A walk over the whole fair on squares of 25 cm shows one part cut off: the yard behind the screen of shrubs at the far western end.
   - A click on the low quay walks round what stands there. `lowerWay` had not asked about solid things.
+- Looked at: about 70 frames along the routes, and a rise from the entrance and a landing, every tenth of a second. The light follows the view, and nothing comes in late.
 
 ## Did not work
 
