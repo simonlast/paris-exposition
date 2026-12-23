@@ -187,9 +187,12 @@ const frame = (
   const q = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
   q.holes.push(new T.Path(hole.map(([x, y]) => new T.Vector2(x, y)).reverse()))
   // Cast cement has no razor edges: 7 mm are taken off each arris in front.
-  const r = 0.007
+  // An opening that runs down to the floor meets the outline, which a bevel would fill.
+  const low = (line: [number, number][]) => Math.min(...line.map(([, y]) => y))
+  const r = low(hole) > low(points) + 0.02 ? 0.007 : 0
   const g = new T.ExtrudeGeometry(q, {
     depth: depth - r,
+    bevelEnabled: r > 0,
     bevelThickness: r,
     bevelSize: r,
     bevelOffset: -r,
