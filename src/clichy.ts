@@ -24,7 +24,8 @@ const plaster = 0xf5f2ec,
   edge = 0xf8f5ef,
   base = 0xcbc6ba,
   lead = 0x55504b,
-  ink = 0x555966,
+  // Slate blue paint. The film deepens dark tones, so this is lighter than the plate shows it.
+  ink = 0x666a7c,
   bronze = 0x5d5450,
   lip = 0x85868a,
   sill = 0.816,
@@ -629,7 +630,14 @@ function arcade() {
   ]) {
     const lo = g.porch - 0.18,
       hi = g.east + 0.18
-    box((lo + hi) / 2, h - 0.03, (a + b) / 2, hi - lo, 1.01, b - a, plaster)
+    // Beams hang round a ceiling as high as the gallery's. Under them the name over
+    // the door can be read, as in A45590.
+    const rim = 0.36,
+      inner = a === g.north ? b - rim / 2 : a + rim / 2
+    box((lo + hi) / 2, h + 0.2, (a + b) / 2, hi - lo, 0.78, b - a, plaster)
+    box((lo + hi) / 2, h - 0.03, inner, hi - lo, 0.23, rim, plaster)
+    for (const x of [lo + rim / 2, hi - rim / 2])
+      box(x, h - 0.03, (a + b) / 2, rim, 0.23, b - a, plaster)
     box((lo + hi) / 2, h + 0.98, (a + b) / 2, hi - lo + 0.06, 0.03, b - a + 0.06, lip)
     const pier = a === g.north ? g.porches[0] : g.porches[1]
     box(g.porch, 0, pier, 0.346, h, 0.346, plaster)
@@ -637,7 +645,7 @@ function arcade() {
   }
   for (const x of [g.west, g.east]) {
     const west = x === g.west,
-      face = x + (west ? -0.181 : 0.181)
+      face = x + (west ? -0.183 : 0.183)
     const lo = g.porches[0] + 0.18,
       hi = g.porches[1] - 0.18
     // Beam and raised part are one coat, with no seam between them.
@@ -685,7 +693,7 @@ function arcade() {
       box(at + u, level + 0.06, v + s * 0.075, 0.8, 2.38, 0.035, 0x40383a)
       box(at + u, level + 0.4, v + s * 0.1, 0.6, 1.9, 0.02, 0x4f5358)
     }
-    lettering('door', at + 0.2 * s, level + 2.64, v + s * 0.005, s > 0 ? 0 : 180)
+    lettering('door', at + 0.2 * s, level + 2.55, v + s * 0.005, s > 0 ? 0 : 180)
   }
   // A strip of turf lies level between the flowers and the head of the slope.
   const lawn = beds[0].from - g.edge
