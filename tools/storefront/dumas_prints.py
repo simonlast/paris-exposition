@@ -260,14 +260,22 @@ place('card', im * (1 + 0.012 * noise(h, w, 1.2))[..., None], 948, 1040)
 # ---- Small things ----------------------------------------------------------------------
 # Beaten metal strip of the letters: each blow turns a facet to or from the sky.
 w, h = 1000, 24
-t = np.zeros(w, np.float32)
+t = np.zeros((h, w), np.float32)
 x = 0
 while x < w:
-    d = int(rng.uniform(9, 26))
-    t[x : x + d] = rng.choice([0.3, 0.42, 0.7, 0.9, 1.0])
+    d = int(rng.uniform(8, 24))
+    # A blow rarely falls square across the strip, or covers all of it.
+    near, far = rng.uniform(-1.5, 1.5, 2)
+    tone, rest = rng.choice([0.05, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0], size=2)
+    edge = h * rng.uniform(0.3, 1.4)
+    for k in range(h):
+        a = int(x + near + (far - near) * k / h)
+        t[k, max(0, a) : max(0, a + d + 4)] = tone if k < edge else rest
     x += d
-t = cv2.GaussianBlur(t[None], (0, 0), 2.4)[0]
-im = rgb(238, 229, 206) * (0.34 + 0.6 * t)[None, :, None] * (1 + 0.05 * noise(h, w, 2.2))[..., None]
+t = cv2.GaussianBlur(t, (0, 0), 3, sigmaY=2.5)
+# Blotches of tarnish break the bands up.
+t = np.clip(0.4 * t + 0.42 + 0.15 * noise(h, w, 4, 3) + 0.08 * noise(h, w, 1.6), 0.05, 1)
+im = rgb(222, 222, 212) * (0.4 + 0.56 * t)[..., None] * (1 + 0.05 * noise(h, w, 3))[..., None]
 place('strip', im, 600, 1480)
 
 im = rgb(148, 132, 110) * (1 + 0.05 * noise(60, 400, 40, 0.8) + 0.02 * noise(60, 400, 3, 0.5))[..., None]
