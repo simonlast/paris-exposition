@@ -40,6 +40,11 @@ const streets = `
   }
   float square=concorde(vGround);
   road=max(min(road,-gateFloor(vGround)),square);
+  // Courts and the garden behind the houses of the rue Fabert. The survey takes any gap between
+  // fronts for a street. From the air they are as pale as gravel where the sun gets in.
+  float inner=step(-210.,vGround.x)*step(vGround.x,-138.7)*step(165.,vGround.y)*step(vGround.y,560.)
+    *step(8.,abs(vGround.y-306.+.05*(vGround.x+139.)))*step(8.5,abs(vGround.y-437.+.12*(vGround.x+139.)));
+  road=mix(road,-6.,inner);
   plate.g*=1.-step(0.,square);
   // The floor of the moat before the Invalides is grass from wall to wall.
   if(vDown>1.) { plate=vec2(.78,1.); road=-6.; }
@@ -92,6 +97,7 @@ const streets = `
     step(574.,vGround.y)*step(-126.6,vGround.x)*step(vGround.x,121.5));
   float slabbed=flank;
   flank=max(flank,yard);
+  flank*=1.-inner;
   if(flank>0.) {
     vec3 smoothed=vec3(.107,.107,.11)*(.84+.2*grain)*(.84+.32*patches);
     #ifdef SCANS
@@ -170,8 +176,9 @@ const streets = `
     // along its terrace and on both sides of the parterre on its axis. See docs/places/club.md.
 ${walks('vGround')}
     float raked=clubWalk;
-    damp*=1.-raked;
+    damp*=(1.-raked)*(1.-.8*inner);
     gravel=mix(gravel,vec3(.455,.4,.32)*(.8+.4*patches),raked);
+    gravel=mix(gravel,vec3(.4,.36,.295)*(.8+.4*patches),inner);
     soil=mix(soil,gravel*.8,raked);
     tread=mix(gravel,soil,damp)*(.86+.28*grain);
     #ifdef SCANS
