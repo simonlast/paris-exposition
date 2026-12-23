@@ -79,7 +79,7 @@ const wider: Record<string, number> = {
 // left black or brown in full day (Austria and the materials gallery, live in 36 and 37). How
 // deep that face lies in the box, in metres, on its sides west, east, north and south as the
 // box is turned. Measured by rays from outside.
-const skins: Record<string, [number, number, number, number]> = {
+export const skins: Record<string, [number, number, number, number]> = {
   'Polish painted hall': [0.08, 1, 0, 0],
   'Pomone side rooms': [0.21, 0, 0, 0],
   'Pomone salon': [0, 0, 0.3, 0],
