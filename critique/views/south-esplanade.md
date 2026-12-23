@@ -2793,7 +2793,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 2. The frieze and the statue group: the photograph has shallow, delicate, crowded carving and crisp figures. The scene has fat, widely spaced cut-out figures on the frieze and smooth, faceless statues.
 3. Walls and light: the photograph's walls glow creamy white and almost merge with the bright, wet ground. The scene's walls are dull blue-grey with blotches and stray light streaks, and the ground is dry with a conspicuous kerb that the photograph does not show. *Does not count: the wet ground.*
 
-**Next:** The frieze has flat cut-out figures. The photograph has shallow, delicate, crowded carving.
+**Next:** The frieze's faces are softer than in the photograph, because the picture of the plaster it is carved from is small.
 
 ## CNAM-II-33
 
@@ -3000,7 +3000,7 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 4. Brown streaks down the shaded sides of the statues; light on them is harder than in the plate
 5. Curtain folds too blue and bold; thick black window frames
 
-**Next:** The frieze has flat silhouettes. The photograph has large, overlapping figures in shallow, fine carving.
+**Next:** The frieze's faces are softer than in the photograph, and its middle group stands a little clearer of the ground.
 
 ## A47175S
 

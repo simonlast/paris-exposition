@@ -73,6 +73,8 @@ Check for these before you hand anything over.
 
 - Blur, or a sanded-down look. Outlines that should be sharp. Separate things melting together.
 - Flat, even surfaces: grass without texture, paving as one grey mass, plain grey concrete.
+- Reliefs that are flat: cut-outs, or shade painted on a wall. Every carving is real 3D shape.
+- Ground that looks wet. Only fountains, basins and the river are.
 - Glass without believable reflections. Lettering that looks solid and casts no shadow.
 - Shadows sharper than real ones.
 - Paintings that look dirty or lack fine detail.

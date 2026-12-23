@@ -1,6 +1,6 @@
 """Joseph Bernard's dancers round the salon of the Collectionneur, from his own plaster.
 
-  python tools/rotunda_frieze.py work [nantes.jpg]
+  python tools/rotunda_frieze.py work [nantes.jpg [panels of the patio]]
 
 The frieze went with the house. The State's plaster of the same dance survives in Nantes
 (CNAP, FNAC 3245, photograph nav-4D28255, 1000 pixels wide, public domain). A46723S and
@@ -8,12 +8,11 @@ A45579S, unrolled from the wall with their solved cameras, show which of its fig
 where: every row of `panels` says so, with how sure it is. Four steps:
 
 1. the plaster's photograph is sharpened (sculpture/sharpen.py's network),
-2. Marigold reads which way each point faces, on whole stretches of the plaster, because a
-   figure cut out and laid on an empty ground mostly comes out flat,
+2. Marigold reads which way each point faces, on stretches of the plaster (see `patio`),
 3. the figures are laid on the three panels,
 4. sculpture/relief.py finds the heights and sculpture/panel.py packs them, bent to the wall.
 
-About eight minutes on four cores. Needs what sculpture/README.md lists.
+About eight minutes on four cores, one when the facing is there. Needs what sculpture/README.md lists.
 """
 import subprocess
 import sys
@@ -48,50 +47,31 @@ def plaster(photo, a, b):
 # fickle: the same figure comes out round from one crop or seed and flat as paper from the
 # next. These are the crops that worked, found by looking. What it read is kept in the
 # project's files (sculpture/bernard/round), and a stretch that is there is not read again.
-stretches = {'A': [(8, 190)], 'D': [(286, 340)], 'E': [(334, 400)], 'W': [(408, 460)], 'C': [(617, 692), (848, 978)]}
+stretches = {'A': [(8, 190)], 'D': [(286, 340)], 'E': [(334, 400)], 'W': [(392, 462)], 'C': [(617, 692), (848, 978)]}
 
-# Marigold leaves the group in A flat from every crop and seed tried (log/2026-12-23-bernards-frieze.md),
-# so its bodies are traced from the plaster instead, back to front: how far the part comes
-# forward and how round it is, both in cells, then its outline as column, row in A-flat.png.
-traced = [
-    (2, 14, [(168, 85), (180, 66), (205, 61), (224, 74), (227, 100), (218, 140), (204, 136), (200, 104), (185, 100)]),
-    (2, 16, [(230, 80), (250, 61), (278, 60), (297, 78), (300, 120), (284, 150), (258, 146), (250, 120), (234, 110)]),
-    (3, 13, [(100, 175), (142, 150), (188, 158), (212, 172), (212, 262), (172, 290), (166, 335), (128, 318), (98, 350), (93, 330), (97, 200)]),
-    (6, 16, [(113, 104), (130, 84), (160, 79), (182, 96), (186, 122), (172, 146), (142, 147), (118, 138)]),
-    (9, 10, [(120, 190), (134, 181), (152, 190), (163, 243), (196, 212), (208, 176), (228, 170), (220, 218), (196, 262), (172, 279), (152, 268)]),
-    (3, 15, [(284, 165), (308, 144), (346, 138), (378, 182), (402, 182), (440, 190), (454, 230), (446, 310), (408, 384), (374, 400), (352, 330), (340, 262), (302, 250), (287, 210)]),
-    (7, 17, [(324, 108), (346, 74), (372, 63), (400, 76), (414, 108), (396, 134), (366, 142), (342, 124), (324, 134)]),
-    (9, 9, [(334, 250), (346, 226), (364, 221), (374, 200), (392, 196), (398, 216), (384, 246), (346, 261)]),
-    (8, 9, [(406, 182), (430, 180), (440, 196), (438, 208), (420, 207)]),
-    (8, 15, [(178, 300), (206, 283), (250, 272), (254, 368), (240, 404), (182, 422), (170, 345)]),
-    (9, 20, [(174, 424), (232, 402), (300, 414), (345, 424), (369, 446), (357, 555), (340, 640), (238, 640), (226, 500), (204, 482), (176, 470)]),
-    (13, 17, [(208, 258), (236, 226), (264, 217), (290, 230), (299, 256), (286, 290), (268, 294), (254, 274), (212, 280)]),
-    (15, 11, [(184, 316), (206, 306), (224, 318), (240, 364), (286, 362), (304, 334), (332, 314), (344, 338), (330, 356), (268, 394), (236, 398), (214, 376)]),
-    (14, 8, [(266, 400), (338, 396), (360, 372), (371, 380), (366, 400), (338, 410), (292, 416)]),
-    (5, 13, [(92, 372), (104, 352), (164, 362), (165, 440), (160, 460), (124, 468), (134, 506), (120, 522), (106, 502), (76, 436), (76, 406), (94, 402)]),
-    (9, 10, [(118, 334), (134, 324), (150, 336), (150, 362), (134, 376), (120, 362)]),
-    (9, 8, [(94, 356), (106, 352), (116, 372), (116, 400), (102, 406), (92, 390)]),
-    (10, 11, [(116, 430), (134, 412), (162, 420), (163, 456), (126, 466)]),
-]
+# The thread that rebuilt the same dance in the patio of A46160 found how to read the plaster
+# crisply: one group at a time, at its raw tones and 704 pixels (tools/bernard). Its panels
+# hold every group but W, so their facing is laid over these stretches when it is at hand:
+# stretch, first column in it, panel, then size and place found by matching edges.
+patio = {
+    'A': [(8, 97, 'left', .645, -9, 5)],
+    'D': [(286, 340, 'left', .655, 694, 16)],
+    'E': [(334, 400, 'left', .65, 959, 13)],
+    'C': [(617, 692, 'right', .66, 19, 6), (848, 978, 'right', .66, 432, 7)],
+}
 
 
-def trace(view):
-    shape = view.shape
-    height = np.zeros(shape, 'f4')
-    for forward, round_, outline in traced:
-        inside = np.zeros((shape[0] + 60, shape[1]), 'u1')
-        cv2.fillPoly(inside, [np.int32(outline)], 1)
-        inside = np.uint8(cv2.GaussianBlur(inside.astype('f4'), (0, 0), 6) > .47)
-        away = np.minimum(cv2.distanceTransform(inside, cv2.DIST_L2, 5)[:shape[0]], round_)
-        body = forward * .5 + .8 * np.sqrt(np.maximum(round_ ** 2 - (round_ - away) ** 2, 0))
-        height = np.where(away > 0, np.maximum(body, height * .5), height)
-    height = cv2.GaussianBlur(height, (0, 0), 3)
-    down, along = np.gradient(height)
-    # Faces, hair and folds from the shading: the plaster was lit from the lower right.
-    fine = cv2.GaussianBlur(view, (0, 0), 1.2) - cv2.GaussianBlur(view, (0, 0), 14)
-    fine = np.clip(fine / 45, -1, 1) * cv2.GaussianBlur(np.float32(height > 0), (0, 0), 3)
-    way = np.dstack([-along + .55 * fine, down - .3 * fine, np.ones(shape, 'f4')])
-    return (way / np.linalg.norm(way, axis=2, keepdims=True)).astype('f4')
+def borrow(folder):
+    for key, spans in patio.items():
+        way, at = np.load(work / f'{key}-facing.npy'), 0
+        for a, b, panel, size, x, y in spans:
+            n = np.load(Path(folder) / f'{panel}-panel.npz')['n'].astype('f4')
+            wide = int((b - a) * cell)
+            move = np.float32([[1 / size, 0, x / size], [0, 1 / size, (y - 45) / size]])
+            way[:, at:at + wide] = cv2.warpAffine(n, move, (wide, tall), borderMode=cv2.BORDER_REPLICATE,
+                                                  flags=cv2.INTER_AREA | cv2.WARP_INVERSE_MAP)
+            at += wide
+        np.save(work / f'{key}-facing.npy', way)
 
 
 # From, to (degrees round the salon, east to west), then for each group: its stretch, its first
@@ -99,22 +79,26 @@ def trace(view):
 # neighbour has to be left out.
 panels = {
     'left': (-71, -25.2, [
-        # Inferred. Both plates hide or blur this end. The plaster begins with this group.
+        # Two women standing here in A46723S. These two come nearest, but may not be the same. Half
+        # heads behind them, which can't be read, are left out.
+        ('W', 400, 452, 434, -47.6,
+         [(409, 45), (420.5, 45), (420.5, 140), (427, 155), (428.5, 45), (451, 45), (452, 608), (405.6, 608),
+          (404.7, 540), (403.8, 350), (401, 230), (403.3, 165), (407.4, 140), (406.5, 100)]),
+        # Inferred. Both plates hide or blur this end. The plaster begins with this group. The
+        # women stand before its last figure.
         ('A', 11, 95, 10.5, -70.6, [(8, 0), (97, 0), (97, 385), (83, 385), (75, 400), (73, 608), (8, 608)]),
-        # Two women standing here in A46723S. These two come nearest, but may not be the same.
-        ('W', 410, 457, 434, -47.6, None),
         # A crouching child: head, bent back and foot in A46723S.
         ('C', 902, 944, 940, -37.0,
          [(903, 470), (910, 420), (938, 420), (947, 500), (947, 608), (900, 608)]),
         # Sure in both plates.
-        ('C', 850, 898, 872, -32.0, [(852, 0), (890, 0), (889, 200), (893, 608), (849, 608), (847, 250)]),
+        ('C', 850, 898, 872, -32.0, [(874, 40), (890, 40), (889, 200), (893, 608), (849, 608), (846, 250), (864, 130)]),
     ]),
     'middle': (-23.2, 23.2, [
         # The child with raised arms: head, arm and side in A46723S.
         ('A', 74, 98, 79, -21.3, [(76, 372), (95, 372), (97, 470), (96, 608), (72, 608), (73, 480)]),
         # Sure in both plates.
-        ('E', 336, 399, 335, -3.0, None),
-        ('D', 287, 338, 335, -3.0, None),
+        ('E', 336, 399, 335, -3.0, [(336, 0), (396, 0), (396, 608), (336, 608)]),
+        ('D', 287, 338, 335, -3.0, [(290, 0), (338, 0), (338, 608), (290, 608)]),
         # Children on the ground: bent back, head and foot in A46723S. A veil over them can't be read.
         ('C', 900, 945, 906, 13.1, [(904, 480), (911, 415), (938, 415), (945, 490), (945, 608), (902, 608)]),
     ]),
@@ -127,6 +111,10 @@ panels = {
 }
 
 
+# Size and seed that worked for a stretch, where they are not 1024 and 1.
+tried = {'W': (704, 2)}
+
+
 def facing(names):
     import torch
     from diffusers import MarigoldNormalsPipeline
@@ -136,8 +124,8 @@ def facing(names):
     for name in names:
         im = cv2.imread(str(work / f'{name}-flat.png'))
         with torch.no_grad():
-            n = pipe(Image.fromarray(im[..., ::-1].copy()), num_inference_steps=4, processing_resolution=1024,
-                     generator=torch.Generator().manual_seed(1)).prediction[0]
+            n = pipe(Image.fromarray(im[..., ::-1].copy()), num_inference_steps=4, processing_resolution=tried.get(name, (1024, 1))[0],
+                     generator=torch.Generator().manual_seed(tried.get(name, (1024, 1))[1])).prediction[0]
         np.save(work / f'{name}-facing.npy', cv2.resize(np.asarray(n).astype('f4'), im.shape[1::-1]))
 
 
@@ -152,14 +140,22 @@ def lay(name, a0, a1, groups):
                 break
             at += int((b - a) * cell)
         view = cv2.imread(str(work / f'{key}-flat.png'), 0).astype('f4')
-        way = trace(view) if outline and key == 'A' and x0 == 11 else np.load(work / f'{key}-facing.npy')
+        way = np.load(work / f'{key}-facing.npy')
         put = lambda x: (x - a) * cell + at
         move = np.float32([[1, 0, np.radians(angle - a0) * radius * scale - put(column)], [0, 1, 0]])
         shift = lambda q: cv2.warpAffine(q, move, (wide, tall))
         keep = np.zeros(view.shape, 'u1')
         corners = outline or [(x0, 0), (x1, 0), (x1, tall), (x0, tall)]
         cv2.fillPoly(keep, [np.int32([(put(x), y) for x, y in corners])], 255)
-        keep = shift(cv2.GaussianBlur(keep.astype('f4') / 255, (0, 0), 6))
+        # A stretch laid whole fades into the plain ground at both ends, so no square edge shows.
+        soft = 6 if outline else 14
+        if not outline:
+            keep[:, :int(put(x0)) + 20] = keep[:, int(put(x1)) - 20:] = 0
+        keep = shift(cv2.GaussianBlur(keep.astype('f4') / 255, (0, 0), soft))
+        # The rough ground of the plaster fades over 12 cm where a group ends on bare wall.
+        if key in 'DE' and x0 in (287, 336):
+            ramp = np.clip((np.arange(wide) - np.radians(angle - a0) * radius * scale) / cell * (1 if key == 'E' else -1), 0, None)
+            keep *= np.clip((62 - ramp) / 7 if key == 'E' else (46.5 - ramp) / 7, 0, 1)
         # The plaster's own frame at the top.
         keep[:28] = 0
         keep[28:42] *= np.linspace(0, 1, 14, dtype='f4')[:, None]
@@ -179,6 +175,8 @@ if __name__ == '__main__':
             cv2.imwrite(str(work / f'{key}-flat.png'), cv2.cvtColor(
                 np.uint8(np.hstack([plaster(photo, a, b) for a, b in spans])), cv2.COLOR_GRAY2BGR))
         facing([key for key in stretches if not (work / f'{key}-facing.npy').exists()])
+    if len(sys.argv) > 3:
+        borrow(sys.argv[3])
     for name, (a0, a1, groups) in panels.items():
         wide = lay(name, a0, a1, groups)
         run = lambda *a: subprocess.run([sys.executable, *map(str, a)], check=True, cwd=tools / 'sculpture')

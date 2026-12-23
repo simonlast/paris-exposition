@@ -28,6 +28,8 @@ Read these before you start. They are short.
 - Look at your own render before you hand it over, close up and from more than one side.
 - **A comparison is a place, not a picture.** Whenever you work on one, look at the same things from the left, from the right, from behind, close up, and just beyond the frame of the photograph: `node tools/closeups.mjs .test/around A46160 --around`. Nothing may be cut off, open, missing or floating there. Name the places you looked from when you hand over. [Why and how](docs/README.md#from-every-side).
 - No invented art. Paintings, patterns and figures come from the photographs or from surviving pieces. No AI upscaling that invents detail.
+- Every carved relief is real 3D shape: figures that rise from the stone, turn, and cast their own shadows. Never a flat cut-out, a shaded picture or a bump map. Look along the wall, steeply from the side, before you hand one over (Simon, 23 December 2026).
+- Nothing looks wet except fountains, basins and the river. Ground, paving and stone are dry: no sheen, no mirror, no dark damp patches (Simon, 23 December 2026).
 - No people in the scene. Statues, furniture and plants are fine.
 - Keep the interface minimal. Do not add buttons, labels, captions or instructions.
 - When you change a scene or a comparison, reread the [note](notes/README.md) of every photograph that shows it. Correct it, or confirm it with `npm run notes -- seen A45501S`. A photograph without one gets one when you work on it.
