@@ -635,6 +635,10 @@ export function courtFront() {
     for (const s of sides)
       for (const z of [-1.1, -2.6]) shaft(f, s * 2.55, z, gravel + 1.5, spring, 0.4, granite)
     for (const s of sides) f.box(s * 2.55, gravel + 0.6, -1.85, 1.1, 0.9, 2.6)
+    // Side walls of the porch and its ceiling.
+    f.use('stone', tone.low)
+    for (const s of sides) f.box(s * 3.55, gravel, -2.1, 0.5, spring + half - gravel, 2.7)
+    f.box(0, spring + half, -2.1, 7.6, 0.3, 2.7)
     f.use('glass', tone.dark)
     f.slab(rect(-3.3, gravel + 0.6, 3.3, spring + half), -3.4, 0.02)
     f.use('stone', tone.step)
@@ -663,6 +667,14 @@ export function courtFront() {
       -0.5,
       0.55,
     )
+    // Its roof runs back to the drum of the dome.
+    f.use('metal', tone.lead)
+    for (const s of sides) {
+      const eave = (z: number): XYZ => [s * wide, foot + 0.3, z],
+        crest = (z: number): XYZ => [0, peak + 0.3, z]
+      if (s > 0) f.quad(eave(0.2), eave(-9), crest(-9), crest(0.2))
+      else f.quad(eave(-9), eave(0.2), crest(0.2), crest(-9))
+    }
     f.use('stone', tone.pale)
     const lean = Math.atan2(peak - foot, wide)
     for (const s of sides) {

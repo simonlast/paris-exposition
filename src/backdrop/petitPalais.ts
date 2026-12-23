@@ -222,9 +222,14 @@ export function petitPalais(m: Mass) {
   // Ceiling and back wall of the front wing, so no light comes through behind
   // the windows and the gate of src/petit.
   flat(m, deck, cornice + 0.1, stone, Finish.stone, true)
+  // The wall passes behind the court side of the wing.
   const inner = [
     [66.9, -328.2],
     [65.6, -324],
+    [65.6, -294],
+    [62.5, -294],
+    [62.5, -242],
+    [65.6, -242],
     [65.6, -212],
     [66.4, -207.6],
   ]
