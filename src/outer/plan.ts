@@ -898,7 +898,7 @@ export const outerTrees: {
   // By Ti Breiz: the young chestnut of A45610S and A45611S beside the walk. Foot, height and
   // crown were read on the first, whose camera stands on the bakery. Those behind the house in A45689S and plate II-60 are in the rows of the
   // avenue, src/gates/albertTrees.ts.
-  ...([[21.44, -18.16, 6.8, 1.2, 0.76]] as [number, number, number, number, number][]).map(
+  ...([[21.82, -20.7, 8.4, 1.2, 0.5]] as [number, number, number, number, number][]).map(
     ([u, v, height, angle, width]) => {
       const { x, z, bearing } = outer.Bretagne
       const a = (bearing * Math.PI) / 180,

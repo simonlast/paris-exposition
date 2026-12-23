@@ -14,7 +14,7 @@ const white = [0xd2cec3, 0xd8d4ca, 0xccc7bb, 0xd4d0c5, 0xdad6cc]
 const rust = 0x502821
 const clay = 0x986349
 const line = 16.88
-const foot = 0.3
+const foot = 0.2
 const piers = [-23.62, -25.55, -27.3, -29.05, -30.85]
 const pots: [number, number, number, number][] = [
   // Along the beam, then on the steps of the low wall.

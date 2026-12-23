@@ -13,7 +13,7 @@ import { slates } from './slates.ts'
 // z comes out of it towards the west, y is up. The cameras of A45689S, A47993 and plate
 // II-60 were solved together. The rooms were not photographed, so they stay dim behind
 // their glass. See research/atlas/bretagne.md.
-const cream = 0xccc4b1
+const cream = 0xbfb6a0
 const pale = 0xd8d1c1
 const blue = 0x8d9fbe
 const granite = [0x9d988a, 0x928d80, 0xa49e8f, 0x969082, 0x9e998b]

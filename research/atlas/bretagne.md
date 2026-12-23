@@ -21,6 +21,8 @@ On 23 December the house moved 0.85 m west and 0.95 m north. The bakery beside i
 
 A48000 was solved on the board and the front pillar of the bakery and on the front of the house. It moved the gable, its window and the door by up to 0.9 units, and showed that the front ends beside the door, as plan IX draws it.
 
+A45440, solved on the bakery and the inn, shows the same porch corner from close by. With A45610S it puts that corner 2 m further east than plate IX draws it, and the bricks of the tea terrace some 20 cm above the walk on a tarred foot. The first camera of A45689S stood in the shrubs of the Horticulture hall. It was solved again 1.6 m in front of them.
+
 | Part | Units |
 |---|---|
 | North side, length | 21.7 |
@@ -40,5 +42,6 @@ A48000 was solved on the board and the front pillar of the bakery and on the fro
 - The sign of the inn, a jug in a triangle over AUBERGE and a bowl below, is traced from A48000. ENTREE stands on the wall across the landing.
 - The plate under the loggia begins MA and B in A48000. The rest is cut off or too small, so it is left blank.
 - A low wire fence stood round the turf in September (A48000), but not in the plate of the report or in July. It is left out.
+- Seen in A45440: rafters under the eaves of the low rooms, and on the low wall a large pot, a bush of white daisies and two small pots.
 - Inferred: the wall where the house steps back beside the door, seen only in the plan; the glazed doors in the porch to the road; the blank east wall in its lower part; five trees of the garden side by eye.
 - Not built: the rooms, which nobody photographed. They are dark behind their glass.
