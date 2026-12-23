@@ -14,6 +14,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
+- Read the gate from Edgar Brandt's prints first, `cca-porte` and `cca-porte-2` in `research/sources/articles.json` (link only, copies to measure in the project files, `outline/gate-prints`). They are far sharper than the colour plates. They gave the ribs and foam of the crowns, the flat bands of the shafts, the stacks of cups beside the doorways, the fields under the hoods, the dark panels of the last gateway and the carved craftsmen.
 - The gate is a matt, neutral pale grey: on A46137S and A47920 it has the colour of the sky, beside a brown palace. No source names its paint, and the plates show no metal shine. Do not warm it. Floors of slots and grooves are drawn apart, darker (`floors` in `src/honour/shape.ts`), because the traced light is too coarse for them. What still gives the entrance away: `finds/entrance-realism.md` in the project files.
 - The carvings are by Navarre: craftsmen, then men hauling and women with bundles, then seven figures. How they were read from the plates is in `tools/honour/panels.sh`.
 - Open: the subject over the third gateways, the statue groups behind, and the Grand Palais lantern, which is a dark ribbed dome in A47920.

@@ -134,9 +134,9 @@ export const stuffs = {
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
-    colour: 0xb6babc,
+    colour: 0xaeb1b2,
     bloom: 0xb8bcbf,
-    hollow: 0x6a6c70,
+    hollow: 0x64666a,
     ground: [0.008, 0.045],
     roughness: 0.62,
     metalness: 0.15,

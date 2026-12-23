@@ -17,16 +17,24 @@ export const door = {
 // The last gateway of each side is wider, with seven figures. CNAM-III-5.
 export const lastDoor = { ...door, half: 3.4, relief: 2.5, open: 2.08 }
 
+// Plan of a block, anticlockwise from above.
+const slab = (x: number, z: number, w: number, d: number) => [
+  [x - w / 2, z + d / 2],
+  [x + w / 2, z + d / 2],
+  [x + w / 2, z - d / 2],
+  [x - w / 2, z - d / 2],
+]
+
 export function doorway(size = door, floors = false) {
   const g = new Shape(floors)
   const { half, relief, open, lintel, sill, head } = size
   for (const turn of [0, 180])
     g.at(0, 0, door.middle, turn, () => {
       for (const s of [-1, 1]) {
-        // Strip of folded leaves against the shaft.
+        // Strip of stacked cups against the shaft.
         const a = s > 0 ? half - 0.005 : -half - 0.19,
           b = s > 0 ? half + 0.19 : -half + 0.005
-        g.at(0, 0, 0.42, 0, () => g.zigzag(a, b, 0.24, 7, 38, 0.04))
+        g.at(0, 0, 0.42, 0, () => g.stack(a, b, 0.24, 6.93, 19, 0.045))
         g.block((a + b) / 2, 0, 0.22, b - a, 7.36, 0.4)
         const n = 6,
           w = (half - relief) / n
@@ -85,6 +93,13 @@ export function doorway(size = door, floors = false) {
   ]
   g.at(0, 0, door.middle, 0, () => {
     g.prism(plan(-0.03), 6.93, 7, true)
+    // Slabs under the hood, with four sunk fields between them, and a small box on each wing
+    // (print PH1985:0163).
+    const long = 2 * cut - 0.1
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 5; i++) g.prism(slab(((i - 2) * long) / 5, side * 0.62, long / 5 - 0.24, 0.36), 6.895, 6.935, true)
+      for (const e of [-1, 1]) g.prism(slab(e * (relief + 0.62), side * 0.33, 0.09, 0.1), 6.66, 6.77, true)
+    }
     g.prism(plan(-0.035), 7, 7.12)
     g.prism(plan(0), 7.12, 7.3, true)
     g.prism(plan(-0.03), 7.3, 7.35)
@@ -122,7 +137,7 @@ export function niche() {
   for (let i = 1; i < recess.length; i++) {
     const [a, b] = [recess[i - 1], recess[i]]
     const long = Math.hypot(b[0] - a[0], b[1] - a[1])
-    const turn = (-Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
+    const turn = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
     g.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, turn, () => {
       g.block(0, 0, 0, long + 0.2, top, 0.14)
       // Boards with thin cover strips, on a low plinth. The joints are inferred.
@@ -135,15 +150,64 @@ export function niche() {
   g.prism([...recess].reverse(), top - 0.12, top + 0.05, true)
   return g.geometry()
 }
-export function board() {
+// The wall of dark panels that closes the last gateway to the north, from print PH1985:0166:
+// six staggered courses round a hatch with a counter. A figure is pressed into each panel, too
+// faint to read, so only their raised borders are here.
+const hatch = { half: 1.17, high: 2.2 }
+export function panels() {
   const g = new Shape()
-  g.block(0, 1.1, 4.29, 2.6, 2, 0.06)
+  const wide = lastDoor.open - 0.02,
+    high = lastDoor.lintel - 0.12
+  const rows = 6,
+    h = high / rows,
+    w = (2 * wide) / 5
+  g.at(0, 0, door.middle + 0.1, 180, () => {
+    const panel = (a: number, b: number, y: number, top: number) => {
+      if (b - a < 0.05) return
+      const e = 0.007
+      g.quad([a + e, y + e, 0], [b - e, y + e, 0], [b - e, top - e, 0], [a + e, top - e, 0])
+      for (const [p, q] of [[a + e, a + 0.035], [b - 0.035, b - e]]) g.block((p + q) / 2, y + e, 0.006, q - p, top - y - 2 * e, 0.012)
+      for (const v of [y + e, top - 0.035]) g.block((a + b) / 2, v, 0.006, b - a - 0.07, 0.028, 0.012)
+    }
+    for (let row = 0; row < rows; row++) {
+      const y = 0.12 + row * h
+      const low = row * h < hatch.high - 0.1
+      for (let i = -1; i < 5; i++) {
+        const a = Math.max(-wide, -wide + (i + (row % 2 ? 0.5 : 0)) * w),
+          b = Math.min(wide, -wide + (i + 1 + (row % 2 ? 0.5 : 0)) * w)
+        if (b <= a) continue
+        if (!low) panel(a, b, y, y + h)
+        else {
+          if (a < -hatch.half) panel(a, Math.min(b, -hatch.half), y, y + h)
+          if (b > hatch.half) panel(Math.max(a, hatch.half), b, y, y + h)
+        }
+      }
+    }
+  })
   return g.geometry()
 }
-export function boardFrame() {
+// Dark joints between the panels, and the counter in the hatch.
+export function panelGround() {
   const g = new Shape()
-  for (const y of [1.04, 3.07]) g.block(0, y, 4.27, 2.76, 0.09, 0.1)
-  for (const x of [-1.34, 1.34]) g.block(x, 1.04, 4.27, 0.09, 2.12, 0.1)
+  const { half, high } = hatch
+  const wide = lastDoor.open
+  g.at(0, 0, door.middle + 0.13, 0, () => {
+    const top = 0.12 + (lastDoor.lintel - 0.12) / 2
+    for (const s of [-1, 1]) g.block((s * (half + wide)) / 2, 0, 0, wide - half, top, 0.04)
+    g.block(0, top, 0, 2 * wide, lastDoor.lintel - top, 0.04)
+    g.block(0, high + 0.12, 0, 2 * half, top - high - 0.12, 0.04)
+    g.block(0, 0, 0.12, 2 * half, 1.08, 0.05)
+  })
+  return g.geometry()
+}
+export function hatchFrame() {
+  const g = new Shape()
+  const { half } = hatch
+  const top = 0.12 + (lastDoor.lintel - 0.12) / 2
+  g.at(0, 0, door.middle + 0.07, 0, () => {
+    g.block(0, top - 0.03, 0, 2 * half + 0.08, 0.05, 0.1)
+    for (const s of [-1, 1]) g.block(s * half, 0, 0, 0.05, top, 0.1)
+  })
   return g.geometry()
 }
 
@@ -154,7 +218,9 @@ export function booth(mirror = false) {
   const w = 0.96,
     d = 0.92,
     h = 1.93
-  g.block(0, 0, 0, w - 0.06, 0.05, d - 0.06)
+  // It stands on two bearers, dark underneath (A47920).
+  for (const s of [-1, 1]) g.block(s * (w / 2 - 0.07), 0, 0, 0.1, 0.06, d - 0.03)
+  g.block(0, 0.045, 0, w - 0.02, 0.01, d - 0.02)
   g.block(0, 0.05, d / 2 - 0.02, w, h, 0.04)
   g.block(0, 0.05, -d / 2 + 0.02, w, h, 0.04)
   g.block(m * (-w / 2 + 0.02), 0.05, 0, 0.04, h, d - 0.08)

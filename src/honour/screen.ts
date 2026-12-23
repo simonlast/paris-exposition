@@ -263,7 +263,7 @@ export function frame(floors = false) {
         g.at(0, 0, 0.3, 0, () => {
           const a = s > 0 ? half + 0.1 : -l / 2 + 0.02,
             b = s > 0 ? l / 2 - 0.02 : -half - 0.1
-          g.zigzag(a, b, 1.5, head, 30, 0.035)
+          g.stack(a, b, 1.5, head, 15, 0.035)
         })
       }
       g.at(0, 0, 0.38, 0, () => g.slots(-l / 2, l / 2, head + 0.05, head + 0.14, 118, 0.34, 0.03))

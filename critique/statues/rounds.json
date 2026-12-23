@@ -784,28 +784,17 @@
     "before": "62d2e697b63dd424"
   },
   "honour-trades": {
-    "shape": "b29e2a30dd95379a",
+    "shape": "989260ef2764dddf",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: the fourth man's arm ends in a blunt club, as in the plate",
-    "date": "2026-12-22",
+    "worst": "15: close up the faces are mashed and the hands are lumps, the print is no sharper",
+    "date": "2026-12-23",
     "human": true,
-    "ratios": {
-      "plate": "A46338S",
-      "head": [
-        12.2,
-        12.2
-      ],
-      "headWidth": [
-        11,
-        11.2
-      ]
-    },
     "instead": {
-      "shape": "7f04fc0ce9a3039a",
-      "bad": 3.5
+      "shape": "b29e2a30dd95379a",
+      "bad": 3
     },
-    "before": "b29e2a30dd95379a"
+    "relief": true
   },
   "italy-niche-left": {
     "shape": "60060022803218e2",

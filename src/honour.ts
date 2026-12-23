@@ -1,9 +1,9 @@
 import { Color } from 'three'
 import { honourGate, honourWidth } from './model.ts'
 import { both, finish, group, relief } from './kit.ts'
-import { core, finial, head, pylon, reeded, shaft } from './honour/pylon.ts'
+import { core, finial, head, plinth, pylon, reeded, shaft } from './honour/pylon.ts'
 import { fountains, frame, sidesLight } from './honour/screen.ts'
-import { board, boardFrame, booth, door, doorway, lastDoor, niche } from './honour/door.ts'
+import { booth, door, doorway, hatchFrame, lastDoor, niche, panelGround, panels } from './honour/door.ts'
 import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './honour/gates.ts'
 
 // Favier and Ventre, Porte d’honneur, with ironwork by Brandt. Four staggered
@@ -15,6 +15,9 @@ const staff = 0xe2e5e7,
   silver = 0xdee2e4,
   // Floors of slots and grooves, which see about a third of the sky.
   deep = 0x94989b,
+  // Hairlines and gaps under the scrolls of the heads, nearly black in A47920.
+  black = 0x56595b,
+  foot = 0xb9bab8,
   // The folds of the door walls are shallow and show as soft lines in A46338S.
   fold = 0xa6aaac,
   iron = 0x4d473c,
@@ -45,8 +48,10 @@ function gate() {
       for (const end of [0, 1]) {
         const x = s * (inner + k * pitch + end * honourWidth(k))
         put('shaft', () => shaft(), x, 0, z, staff)
-        put('shaft-slots', () => shaft(true), x, 0, z, deep)
-        put('head', head, x, 0, z, silver)
+        put('plinth', plinth, x, 0, z, foot)
+        put('shaft-slots', () => shaft(true), x, 0, z, black)
+        put('head', () => head(), x, 0, z, silver)
+        put('head-gaps', () => head(true), x, 0, z, black)
         put('core', core, x, 0, z, 0x55564f)
         // Reeds only where no wall meets the shaft.
         reeds(x, z, (end ? -s : s) * 90, pylon.east, 8)
@@ -70,8 +75,9 @@ function gate() {
       if (k === 0 && s < 0) finish('paint', () => put('barrier', barrier, x + 0.95, 0, z - 0.2, iron))
       if (k === 3) {
         put('niche', niche, x, 0, z, 0x9b9a92)
-        put('board', board, x, 0, z, 0x474743)
-        put('board-frame', boardFrame, x, 0, z, 0x6a6962)
+        put('panels', panels, x, 0, z, 0x5c554b)
+        put('panel-ground', panelGround, x, 0, z, 0x2f2b26)
+        put('hatch-frame', hatchFrame, x, 0, z, 0x8a8272)
         continue
       }
       group(x, 0, z - 0.3, 0, () => {

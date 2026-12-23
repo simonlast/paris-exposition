@@ -774,7 +774,7 @@ function exposure(id: string): {
       return { sun: paris(111, 15), haze: 0.8, strength: 2.4, sky: 0.95, environment: 0.81 }
     // The trees are still bare, and only the flutes facing east are a little lighter.
     case 'CNAM-III-5':
-      return { sun: paris(110, 9), haze: 0.8, strength: 2.4, sky: 0.95, environment: 0.81 }
+      return { sun: paris(110, 9), haze: 0.85, strength: 1.35, sky: 1, environment: 0.81 }
     // Both sides of the corner are lit, the door front at a slant.
     case 'CNAM-II-80':
       return { sun: paris(200, 10.3), haze: 0.35, strength: 4, sky: 0.88, environment: 0.74 }
