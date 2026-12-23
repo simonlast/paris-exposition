@@ -52,7 +52,7 @@ The [east](east.md) and [west](west.md) registers cover all visible faces includ
 | [Austria and the Japanese restaurant](austria.md) | [Plate II-69](../../public/photos/cnum/CNAM-II-69.jpg) | [From the air · A-144_0025](../../public/photos/full/A-144_0025.jpg) |
 | [House of Swiss tourism](switzerland.md) | [Ministry of Culture 00159149](https://pop.culture.gouv.fr/notice/memoire/00159149), link only | [A45553](../../public/photos/full/A45553.jpg) |
 | [Turkish pavilion](turkey.md) | [Postcard by A. Noyer](https://lemog3d.blogspot.com/2014/10/la-turquie-lexposition-des-arts.html), link only | [A45418](../../public/photos/A45418.jpg) |
-| [Guévrékian's garden of water and light](guevrekian.md) | [A47133S](../../public/photos/full/A47133S.jpg) | Two photographs solved together, sized by plan II of the official report |
+| [Guévrékian's garden of water and light](guevrekian.md) | [A47133S](../../public/photos/A47133S.jpg) | Two photographs solved together, sized by plan II of the official report |
 | [Greece](greece.md) | [18 June · A45553](../../public/photos/A45553.jpg) | [26 September · A47119S](../../public/photos/A47119S.jpg) |
 | [Denmark](denmark.md) | [26 September · A47119S](../../public/photos/A47119S.jpg), one corner | [Plate II-73](../../public/photos/cnum/CNAM-II-73.jpg) |
 | [Yugoslavia](yugoslavia.md) | [5 November · A47916S](../../public/photos/A47916S.jpg) | [Hribar's drawings](https://repozitorij.muo.hr/?pr=i&id=80842) |
