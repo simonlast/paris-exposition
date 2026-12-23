@@ -373,6 +373,7 @@
   },
   "bernard-left": {
     "shape": "7952ff219cd1f47b",
+    "excepted": "7952ff219cd1f47b",
     "verdict": "fail",
     "bad": 2.5,
     "worst": "6: smooth blank heads in the seated group beside sharply carved dancers. 3.5 on its sheet",
@@ -396,6 +397,7 @@
   },
   "bernard-middle": {
     "shape": "fb014098dfd32946",
+    "excepted": "fb014098dfd32946",
     "verdict": "pass",
     "bad": 1,
     "worst": "15: the hand on the partner's back is a fingerless mitten",
@@ -415,6 +417,7 @@
   },
   "bernard-right": {
     "shape": "7636547971db5a29",
+    "excepted": "7636547971db5a29",
     "verdict": "fail",
     "bad": 2,
     "worst": "15: the pair behind the middle dancer have slab skirts and hollow faces, the right end is bare. 2.5 on its sheet",
@@ -438,6 +441,7 @@
   },
   "bernard-round-left": {
     "shape": "f9b3121f75eb5499",
+    "excepted": "f9b3121f75eb5499",
     "verdict": "fail",
     "bad": 3,
     "worst": "14: the musicians' heads are blank and their bodies run together",
@@ -461,6 +465,7 @@
   },
   "bernard-round-middle": {
     "shape": "075e6a912638639e",
+    "excepted": "075e6a912638639e",
     "verdict": "fail",
     "bad": 2,
     "worst": "15: faces and hands are smeared",
@@ -484,6 +489,7 @@
   },
   "bernard-round-right": {
     "shape": "a80023b4d17b93ec",
+    "excepted": "a80023b4d17b93ec",
     "verdict": "fail",
     "bad": 2.5,
     "worst": "15: the two women at the right have no eyes",

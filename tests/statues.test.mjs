@@ -58,7 +58,7 @@ test('every figure is on the list, ornament is not', async () => {
   assert.ok(!all.includes('arcade-fruit') && !all.includes('asie-fret'))
 })
 
-test('a failing carving may give way to a less bad one, a human figure may not', () => {
+test('a failing carving may give way to a less bad one, a free-standing human figure may not', () => {
   const said = (row) =>
     faults(['a'], { a: { shape: 'now', verdict: 'fail', bad: 3, ...row } }, now, yes).length
   assert.equal(said({ instead: { shape: 'old', bad: 4 } }), 0)
@@ -66,4 +66,12 @@ test('a failing carving may give way to a less bad one, a human figure may not',
   const human = { human: true, instead: { shape: 'old', bad: 4 } }
   assert.equal(said(human), 1)
   assert.equal(said({ ...human, ratios: { plate: 'A1', head: [14, 14], headWidth: [11, 11] } }), 1)
+  // A figure carved on a wall may, when its row says so. The name has to be a wall's.
+  const carved = (cast, row) =>
+    faults([cast], { [cast]: { shape: 'now', verdict: 'fail', bad: 3, ...human, ...row } }, now, yes)
+      .length
+  assert.equal(carved('club-x', { relief: true }), 0)
+  assert.equal(carved('club-x', {}), 1)
+  assert.equal(carved('club-x', { relief: true, instead: { shape: 'old', bad: 3 } }), 1)
+  assert.equal(carved('lambert-x', { relief: true }), 1)
 })

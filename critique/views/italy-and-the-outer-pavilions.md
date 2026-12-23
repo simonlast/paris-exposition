@@ -1609,7 +1609,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 05 barrier post and flag | fail | fail | Fat plastic orange posts |
 | 06 road and small things | fail | fail | No setts, no rails, chairs missing |
 
-**Next:** The screens are thin, curled ribbons. The photograph has flat, broad-stemmed arcs.
+**Next:** The plaster is still a little creamier than the bluish plate, and the shade darker.
 
 ## A47993
 
