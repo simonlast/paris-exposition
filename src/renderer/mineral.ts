@@ -101,6 +101,16 @@ ${flags}
                 earth.tilt*=1.-.45*on_;
               }
               groundSun=laid.sun;
+              // Fine dust banks up against the kerbs of the galleries in an uneven strip, over a
+              // thin dark joint. No plate is sharp enough there: inferred.
+              float gap_=min(abs(p.x-38.697),abs(p.x+41.187));
+              if(gap_<.5&&gallery_>.9&&p.y>300.&&p.y<490.){
+                vec4 bank_=texture2D(wearMap,p.yy*vec2(.27,.11)+.2);
+                float drift_=1.-smoothstep(.02,.07+.3*smoothstep(.3,.75,bank_.b),gap_+.05*(midWear.g-.5)+.03*(laid.loose-.5));
+                earth.colour=mix(earth.colour,dustTone*(.86+.25*laid.colour.g/.4)*.62,.6*drift_);
+                earth.tilt.x+=(p.x>0.?-1.:1.)*.16*drift_; earth.tilt*=1.-.35*drift_;
+                earth.colour*=1.-.5*(1.-smoothstep(.004,.018,gap_));
+              }
             }
             // Raked gravel, and the sand of the Dutch court.
             if(raked||patio>0.){
