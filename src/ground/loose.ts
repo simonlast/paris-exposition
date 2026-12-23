@@ -4,6 +4,7 @@ import type { GroundTextures } from './textures.ts'
 import { kerbWidth, verge } from './layout.ts'
 import { groundPicture } from '../backdrop/groundPicture.ts'
 import { inGardens } from '../meadow.ts'
+import { moserFloor } from '../outer/moserPlan.ts'
 import { court } from '../south/gardenSites.ts'
 import { axis, frames, yard } from '../south/courtSites.ts'
 import { corner, leg } from '../south/guevrekianPlan.ts'
@@ -85,7 +86,7 @@ const gardenPlace = `
       lying=plate.g;
       float keep=(1.-smoothstep(.5,.9,plate.r))*(.2+.8*drift)*mix(1.,.6,smoothstep(.4,.7,plate.g));
       float metres=mix(.03,.075,pow(fract(seat.w*31.),1.6));
-      if(pick<keep) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
+      if(pick<keep&&!moserFloor(at)) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
       float dry=fract(seat.w*57.);
       looseColour=mix(vec3(.17,.115,.055),vec3(.36,.25,.115),dry)*mix(.5,1.,plate.r);
       if(dry>.86) looseColour=vec3(.12,.15,.055)*mix(.5,1.,plate.r);`
@@ -110,7 +111,8 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2) {
     })
     s.vertexShader =
       common +
-      'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
+      moserFloor +
+      '\nuniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
           '#include <beginnormal_vertex>',

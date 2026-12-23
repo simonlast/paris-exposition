@@ -41,13 +41,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45406S",
-   "score": 70,
-   "guess": "About x 138, z -185, on the garden axis; direction not known. Rough: a white column closes the view, trees hide everything else",
-   "why": "The Moser garden on the Cours-la-Reine, a place with no located photograph. Clear picture",
-   "owner": "Gardens by the bridge"
-  },
-  {
    "id": "A46208",
    "score": 70,
    "guess": "x -32, z -215, yaw -68, looking west. Rough: plain Grand Palais wing on the left and its columns and statue on the right, which fits the south end of the avenue front",
@@ -88,14 +81,6 @@
    "guess": "x 210, z -123, looking along the side gallery of the court. Rough: the title says side of the Polish court; direction not known",
    "why": "Close, sharp view of the patterned walls of the Polish gallery",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A45711S",
-   "score": 12,
-   "guess": "x 140, z -176, looking north (yaw 0). Fair: gable end of a long narrow building facing the road",
-   "why": "Curved brick front of the Morancé and Corcelet pavilion; nothing located on this side",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
   },
   {
    "id": "A45410S",

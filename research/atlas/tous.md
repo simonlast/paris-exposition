@@ -28,6 +28,8 @@ The street side was solved from A47987S, A47995 and a postcard together, in the 
 | Tall windows | 1.23 to 1.31 wide, 4.46 to 5.87 |
 | Slits | 0.47 wide, 1.85 high, each 0.36 above the last |
 
+The glazed figures are flat layers. Laid flat, A47987S and A47995 show level surfaces that meet the wall in a crisp edge, a dark line where a blouse ends, and heads without eyes, nose or mouth. So the panels have none. The wall is a sandy grey, near 0.35 in linear light.
+
 ## Makers
 
 Société L'Art de France, architect Agache, sculptor Temporal, as named with the plate of the official report.
@@ -41,5 +43,6 @@ Société L'Art de France, architect Agache, sculptor Temporal, as named with th
 
 ## Left out
 
+- Faces on the glazed figures. The photographs show blank heads.
 - Two papers in the shop, which cannot be read.
 - The flag and the blind on the bay window in A45617.

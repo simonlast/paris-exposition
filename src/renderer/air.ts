@@ -3,6 +3,7 @@ import { waterLevel, skew, drift, railOffset } from '../bridgeSurvey.ts'
 import { halfSpan } from '../bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
+import { floorGLSL, floorUniforms } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
 // represents forward scattering by dust. Work in linear light.
@@ -10,11 +11,13 @@ export const horizonGLSL = `
 uniform vec3 solarDirection;
 uniform float cloudCover;
 vec3 horizonLight(vec3 ray){
+  // Away from the sun the air over a city is a neutral grey, not beige, and
+  // on a hazy day the horizon is the palest part of the sky.
   float mu=max(dot(ray,solarDirection),0.);
   vec3 cool=vec3(.69,.758,.838);
   vec3 warm=vec3(1.,.789,.548);
-  vec3 tone=mix(cool,warm,.32+.67*mu*mu);
-  return mix(tone+vec3(.32,.243,.16)*pow(mu,12.),vec3(.80,.83,.90),cloudCover);
+  vec3 tone=mix(cool,warm,.2+.79*mu*mu);
+  return mix(tone+vec3(.32,.243,.16)*pow(mu,12.),vec3(.76,.775,.81),cloudCover);
 }
 `
 
@@ -86,9 +89,10 @@ vec3 blueing(float metres){
 // Walkers keep the tuned air of the street. The layer takes over in the climb.
 // The veil over ground seen from above is mostly skylight: bluer and dimmer
 // than the bank of haze along the horizon.
+uniform float skyHeld;
 vec3 veilLight(vec3 d){
   float down=smoothstep(.02,.45,-d.y)*smoothstep(12.,130.,cameraPosition.y);
-  return horizonLight(d)*mix(vec3(1.),vec3(.66,.74,.86),down);
+  return skyHeld*horizonLight(d)*mix(vec3(1.),vec3(.66,.74,.86),down);
 }
 // The bright haze is outdoors. Air inside a room is as dim as the room, so a
 // surface that takes its light from a room's own probes has no veil before it.
@@ -137,8 +141,9 @@ vec3 throughAir(vec3 radiance,vec3 offset){
 
 export function airLight() {
   const solarDirection = { value: new T.Vector3() },
-    cloudCover = { value: 0 }
-  const uniforms = { solarDirection, cloudCover }
+    cloudCover = { value: 0 },
+    skyHeld = { value: 1 }
+  const uniforms = { solarDirection, cloudCover, skyHeld }
   // Open sky and bounce strength relative to the baked walk, a spare
   // channel, then the share of the traced field.
   const indirectScale = { value: new T.Vector4(1, 1, 0, 1) }
@@ -186,10 +191,11 @@ export function airLight() {
             s.uniforms.skyAxis = { value: bounce[2] }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
+            Object.assign(s.uniforms, floorUniforms)
           }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
-            (traced ? '#define BOUNCE\n' + bounceUniforms + bounceLight : '') +
+            (traced ? '#define BOUNCE\n' + bounceUniforms + bounceLight + floorGLSL : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }
         s.vertexShader =

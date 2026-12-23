@@ -277,6 +277,9 @@ export class Tiers extends T.LOD {
       const mesh = make(g, true)
       mesh.castShadow = cast
       mesh.layers.set(layer)
+      // The light is traced from the copy that casts the shadows. A second one, coarser,
+      // closed the windows of the round salon again.
+      mesh.userData.mirrorOnly = !cast
       this.bounds(mesh)
       scene.add(mesh)
     }

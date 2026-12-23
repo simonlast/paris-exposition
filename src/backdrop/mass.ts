@@ -31,6 +31,8 @@ export class Mass {
   private tint = new T.Color()
   // Small carving can go to a shape of its own, drawn only from close by.
   fine?: Mass
+  // The same for the garden end of the Grand Palais, 200 m from its front.
+  garden?: Mass
   // How much of the sky a place sees, for deep porches out of reach of the
   // baked sky light. Takes the finished coordinates.
   open?: (x: number, y: number, z: number) => number
@@ -383,12 +385,13 @@ const paint = `
   } else if(kind==4.) {
     // Patent glazing. Weathered panes in a fine grid of green-grey bars.
     // A73765X shows dark brown-grey sheets in overlapping courses about 2 m deep.
-    float bars=.45*train(u/.52,0.,.13,du/.52);
+    float bars=.75*train(u/.52,0.,.13,du/.52);
     float lap=train(y/2.05,0.,.1,dy/2.05);
     float pane=hash2(floor(vec2(u/1.56,y/2.05)));
     float dirt=noise2(vec2(u*.23,y*.6))*.6+noise2(vec2(u*1.3,y*.21))*.4;
     vec3 sheet=mix(vec3(.050,.048,.047),vec3(.150,.146,.140),.8*dirt)*(.72+.56*pane);
-    tint=mix(sheet,vec3(.16,.158,.15),bars)*(1.-.5*lap);
+    // The bars catch the light as fine pale lines (A47920).
+    tint=mix(sheet,vec3(.3,.296,.28),bars)*(1.-.5*lap);
     gloss=mix(.62-.32*dirt,.1,bars);
   } else if(kind==5.) {
     tint*=.85+.25*grime;

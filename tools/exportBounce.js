@@ -79,6 +79,8 @@ export async function exportScene() {
     if (!mat?.color || mat.transparent) return
     // The lining of a room with its own light has no shadows, but closes it.
     if (!m.castShadow && !m.receiveShadow && !m.userData.lining) return
+    // Coarse copies for the river and the window mirrors.
+    if (m.userData.mirrorOnly) return
     // Copies of the city that only the sun sees.
     if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.
