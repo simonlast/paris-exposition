@@ -1472,6 +1472,14 @@
         "shape": 3.5,
         "air": 3.0,
         "first": "the blank asphalt road, then the staring face"
+      },
+      "753": {
+        "light": 2.0,
+        "exposure": 1.5,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.0,
+        "first": "the missing seated statue, then the one-tone towers"
       }
     }
   }
