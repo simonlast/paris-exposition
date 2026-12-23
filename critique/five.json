@@ -1540,6 +1540,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "The kneeling woman on her marble block is missing"
+      },
+      "A47960S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "The bust and every statue of the court are missing"
       }
     }
   }

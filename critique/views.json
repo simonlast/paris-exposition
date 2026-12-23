@@ -28311,6 +28311,30 @@
       "worst": "A clipped dome of equal, small leaves"
      }
     ]
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 4,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The bust at the left and all the statues of the court are missing",
+     "A dense wall of repeated trees fills the opening of the gallery, where the photograph has a deep dark space and a bright forecourt",
+     "The bush in front is a clipped ball of equal pale leaves; the photograph's is loose, with glints of light",
+     "Climbers are thin with bare rails, where the photograph has dense leafy columns",
+     "The sunlit wall and the paving run close to blank white, and the paving is a stretched, streaky grain",
+     "A dark chair and a large planter at the left edge that the photograph does not show"
+    ],
+    "holds": "Tower, piers, beam and bench in their places, and shade under the gallery filled with light from sky and ground"
    }
   ],
   "pictures": []

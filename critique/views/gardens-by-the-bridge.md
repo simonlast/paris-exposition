@@ -755,6 +755,17 @@ layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 2.5 · light 2.5 · 
 | Bust, chair and planter | fail | fail | No bust, and streaked gravel |
 | Bush and flower bed in front | fail | fail | A clipped dome of equal, small leaves |
 
+**release 41, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2 · art 4 · materials 2.5 · planting 2 · light 2 · beauty 1.5
+
+1. The bust at the left and all the statues of the court are missing
+2. A dense wall of repeated trees fills the opening of the gallery, where the photograph has a deep dark space and a bright forecourt
+3. The bush in front is a clipped ball of equal pale leaves; the photograph's is loose, with glints of light
+4. Climbers are thin with bare rails, where the photograph has dense leafy columns
+5. The sunlit wall and the paving run close to blank white, and the paving is a stretched, streaky grain
+6. A dark chair and a large planter at the left edge that the photograph does not show
+
 **Next:** The bust at the left is missing until ours is good enough.
 
 ## CNAM-II-4
