@@ -3,7 +3,7 @@ import { bush } from '../gardens.ts'
 import { flagstone, box, group, groundSheet, quayBox, stone } from '../kit.ts'
 import { bank, deck, flights, joint, landings, lineAt, lipWidth, notch, reach } from './quayPlan.ts'
 import { frames, toPlate, type Plate } from './plan.ts'
-import { souks } from './souksPlan.ts'
+import { footing, souks } from './souksPlan.ts'
 
 // The low quay of the Cours Albert Ier, cut out of the bank. The lines come from
 // plates IX and XI, the heights from an air photograph; see quayPlan.ts. The
@@ -129,6 +129,14 @@ export function albertQuay() {
           }
         }
       }
+      // Nobody photographed what carries the deck of the souks. The wall of the bank goes on
+      // round it, with the same coping. The coping lies 5 cm below the floor of the deck.
+      if (plate === 'XI')
+        for (const [x0, x1, z1] of footing) {
+          const [x, z0] = [(x0 + x1) / 2, souks.north]
+          quayBox(x, -9, (z0 + z1) / 2, x1 - x0 + 0.1, 9 + souks.coping - 0.13, z1 - z0 + 0.1, pale)
+          box(x, souks.coping - 0.14, (z0 + z1) / 2, x1 - x0 + 0.24, 0.14, z1 - z0 + 0.24, stone)
+        }
       // The hedge that plate IX draws along the strip below Horticulture.
       if (plate === 'IX')
         for (let x = -134; x < -60; x += 0.62) {
