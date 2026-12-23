@@ -301,9 +301,22 @@ const leaf = 0.55,
 // of a long bar goes far. Where half of all leaves go, the others grow by the root of
 // two, which is taken for the same error.
 const growth = (long: number, by: number) => (long * (by - 1)) / (apart * (Math.SQRT2 - 1))
-type Bit = { from: number[]; lo: number[]; hi: number[]; area: number; stays: boolean }
+type Bit = {
+  from: number[]
+  lo: number[]
+  hi: number[]
+  area: number
+  stays: boolean
+  /** Leaf, petal or stem, if the maker says so. */
+  sort: number
+}
 // The parts of a shape that do not touch, and which one a corner belongs to.
-function bitsOf(index: Uint32Array, held: Uint8Array, { place, position: p }: Vertices) {
+function bitsOf(
+  index: Uint32Array,
+  held: Uint8Array,
+  { place, position: p, like }: Vertices,
+  sorts?: ArrayLike<number>,
+) {
   const parent = new Map<number, number>()
   const find = (i: number) => {
     let at = i
@@ -328,7 +341,9 @@ function bitsOf(index: Uint32Array, held: Uint8Array, { place, position: p }: Ve
     if (!bit) {
       const lo = [Infinity, Infinity, Infinity],
         hi = [-Infinity, -Infinity, -Infinity]
-      bits.set(at, (bit = { from: [], lo, hi, area: 0, stays: false }))
+      const v = index[t]
+      const sort = sorts?.[v < sorts.length ? v : like[v - sorts.length]] ?? 0
+      bits.set(at, (bit = { from: [], lo, hi, area: 0, stays: false, sort }))
     }
     bit.from.push(t)
     bit.area += areaOf(index, t, p)
@@ -377,19 +392,56 @@ function areas({ of }: Bits, index: Uint32Array, p: Float32Array) {
 // it covers as much as before.
 const swells = ({ stays, from, area }: Bit, now: number) =>
   !stays && from.length <= 32 && now >= 0.3 * area && now < 0.98 * area
-function swell(all: Bits, index: Uint32Array, vertices: Vertices) {
+/**
+ * By how much each part grows, and how far off a mass of leaves is then. Petals that went
+ * are made up for by other petals, never by leaves, or a bed in flower turns green far off.
+ */
+function balance(all: Bits, now: Map<Bit, number>, massed: boolean) {
+  const by = new Map<Bit, number>()
+  // Anything larger is a branch, which would not stay where it is.
+  const most = 256
+  let error = 0
+  for (const [bit, area] of now) if (swells(bit, area)) by.set(bit, Math.sqrt(bit.area / area))
+  if (!massed) return { by, error }
+  const sorts = new Map<number, { all: number; fixed: number; free: number }>()
+  for (const bit of all.bits.values()) {
+    let sum = sorts.get(bit.sort)
+    if (!sum) sorts.set(bit.sort, (sum = { all: 0, fixed: 0, free: 0 }))
+    const area = now.get(bit) ?? 0
+    sum.all += bit.area
+    if (!area) error = Math.max(error, leaf * Math.sqrt(bit.area))
+    else if (bit.stays || bit.from.length > most) sum.fixed += area
+    else sum.free += area * (by.get(bit) ?? 1) ** 2
+  }
+  const more = new Map<number, number>()
+  for (const [sort, { all, fixed, free }] of sorts) {
+    const lost = all - fixed - free
+    if (lost < 0.01 * all) continue
+    const wide = free ? Math.min(2, Math.sqrt(1 + lost / free)) : 1
+    more.set(sort, wide)
+    const left = lost - free * (wide ** 2 - 1)
+    if (left > 0.02 * all) error = Math.max(error, Math.sqrt(left))
+  }
+  for (const bit of now.keys())
+    if (!bit.stays && bit.from.length <= most && more.has(bit.sort))
+      by.set(bit, (by.get(bit) ?? 1) * more.get(bit.sort)!)
+  for (const [bit, wide] of by) error = Math.max(error, grown * long(bit) * (wide - 1))
+  return { by, error }
+}
+function swell(all: Bits, index: Uint32Array, vertices: Vertices, massed: boolean) {
   const now = areas(all, index, vertices.position)
+  const { by } = balance(all, now, massed)
   const made = new Map<number, number>()
   const places = new Map<Bit, Map<number, number>>()
   return index.map((v) => {
     const bit = all.of(v)
-    const area = now.get(bit)!
-    if (!swells(bit, area)) return v
+    const wide = by.get(bit)
+    if (!wide) return v
     let to = made.get(v)
     if (to === undefined) {
       if (!places.has(bit)) places.set(bit, new Map())
       const middle = bit.lo.map((n, k) => (n + bit.hi[k]) / 2)
-      made.set(v, (to = vertices.add(v, middle, Math.sqrt(bit.area / area), places.get(bit)!)))
+      made.set(v, (to = vertices.add(v, middle, wide, places.get(bit)!)))
     }
     return to
   })
@@ -400,6 +452,7 @@ function swell(all: Bits, index: Uint32Array, vertices: Vertices) {
 function lost(all: Bits, less: Uint32Array, p: Float32Array, grow: boolean, massed: boolean) {
   const { bits } = all
   const left = areas(all, less, p)
+  if (massed && grow) return balance(all, left, true).error
   let sum = 0,
     whole = 0,
     thinner = 0,
@@ -408,8 +461,7 @@ function lost(all: Bits, less: Uint32Array, p: Float32Array, grow: boolean, mass
     const now = left.get(bit) ?? 0
     whole += bit.area
     if (grow && swells(bit, now)) {
-      const by = Math.sqrt(bit.area / now)
-      wider = Math.max(wider, massed ? grown * long(bit) * (by - 1) : growth(long(bit), by))
+      wider = Math.max(wider, growth(long(bit), Math.sqrt(bit.area / now)))
       continue
     }
     if (now < 0.25 * bit.area || (now < 0.6 * bit.area && bit.from.length <= few)) sum += bit.area - now
@@ -442,14 +494,25 @@ function thin(
 ) {
   // Parts of about one size stand in for each other, the smallest first.
   const loose = [...bits.values()].filter(({ stays }) => !stays).sort((a, b) => long(a) - long(b))
+  // Eight at a time, of which every other one goes. Petals only stand in for petals.
+  const eights: Bit[][] = []
+  const open = new Map<number, Bit[]>()
+  for (const bit of loose) {
+    let some = open.get(bit.sort)
+    if (!some || some.length === 8) {
+      open.set(bit.sort, (some = []))
+      eights.push(some)
+    }
+    some.push(bit)
+  }
   const out: number[] = []
   let left = index.length,
     error = 0
   const gone = new Set<Bit>(),
     larger = new Map<Bit, number>()
-  // Eight at a time, of which every other one goes.
-  for (let i = 0; i + 1 < loose.length && left > goal; i += 8) {
-    const some = loose.slice(i, i + 8)
+  for (const [i, some] of eights.entries()) {
+    if (left <= goal) break
+    if (some.length < 2) continue
     const most = long(some[some.length - 1])
     // Leaves should not wait for the stem they stand on. It can go in a later step.
     // Of anything but leaves each part counts, like a letter of a sign. One that
@@ -459,7 +522,7 @@ function thin(
     if (left < 0.75 * index.length && hole > 1.5 * error) break
     some.sort((a, b) => a.from[0] - b.from[0])
     const all = some.reduce((sum, bit) => sum + bit.area, 0)
-    const stay = some.filter((_, k) => (k + i / 8) % 2)
+    const stay = some.filter((_, k) => (k + i) % 2)
     const kept = stay.reduce((sum, bit) => sum + bit.area, 0)
     if (!kept) continue
     const by = Math.sqrt(all / kept)
@@ -501,7 +564,8 @@ function thin(
  * vertex, such as normal and colour. `weights` says what a change of one is
  * worth in metres, and `shades` what it is worth in lengths of the triangles it
  * spreads over: a wrong tone shows only where it covers a pixel. In a shape that is
- * `massed`, all leaves, nobody can tell which one has grown.
+ * `massed`, all leaves, nobody can tell which one has grown. `sorts` then tells leaves from
+ * petals, by a number for each vertex.
  */
 export function clusters(
   position: Float32Array,
@@ -511,6 +575,7 @@ export function clusters(
   shades: number[] = weights.map(() => 0),
   mayThin = true,
   massed = false,
+  sorts?: ArrayLike<number>,
 ): Clusters {
   const vertices = new Vertices(position, extra, weights.length)
   let { place } = vertices
@@ -553,7 +618,7 @@ export function clusters(
         at += index.length
       }
       const goal = 3 * Math.floor(whole.length / 6)
-      const bits = bitsOf(whole, shared, vertices)
+      const bits = bitsOf(whole, shared, vertices, sorts)
       const simplify = (some: Uint32Array, bits: Bits, goal: number): Simpler => {
         const across = Math.min(side(some, position), width(bits))
         // Only its own vertices, since all that is handed over gets copied.
@@ -613,7 +678,7 @@ export function clusters(
             thin(small.index, half(small.index.length), small.bits, vertices, limit(), massed)
           if (b) {
             const index = new Uint32Array(a.index.length + b.index.length)
-            index.set(swell(rest.bits, a.index, vertices))
+            index.set(swell(rest.bits, a.index, vertices, massed))
             index.set(b.index, a.index.length)
             const both = { index, error: Math.max(a.error, b.error) }
             if (enough(both)) best = both
@@ -642,7 +707,8 @@ export function clusters(
             const less = simplify(own, alone, 3 * Math.ceil(own.length / 6))
             error = Math.max(error, less.error)
             if (error >= limit) break
-            for (const v of less.index.length ? swell(alone, less.index, vertices) : own) out.push(v)
+            for (const v of less.index.length ? swell(alone, less.index, vertices, massed) : own)
+              out.push(v)
           }
           if (error < limit) {
             const index = new Uint32Array(out.length + rest.index.length)
@@ -652,7 +718,7 @@ export function clusters(
           }
         }
       }
-      if (mayThin && best.of && enough(best)) best.index = swell(best.of, best.index, vertices)
+      if (mayThin && best.of && enough(best)) best.index = swell(best.of, best.index, vertices, massed)
       ;({ position, extra, place } = vertices)
       const { index: less } = best
       const error = massed ? best.error : Math.max(best.error, vertices.drift(less))

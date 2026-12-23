@@ -258,8 +258,23 @@ export async function glOver(
     size: questions * 8,
     usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
   })
-  let asked: Any[] = [],
-    asking: Any
+  // A question can be open while its pass has to end, for a picture that loads meanwhile.
+  // It then goes on in the next pass, and the answer is yes if any part says yes.
+  type Question = { ready: boolean; result: boolean; ended: boolean; parts: number }
+  let asked: Question[] = [],
+    asking: Question | undefined,
+    // Whether the open pass is counting for it.
+    counting = false
+  const ask = (pass: GPURenderPassEncoder) => {
+    if (!asking || counting) return
+    pass.beginOcclusionQuery(asked.length)
+    asked.push(asking)
+    asking.parts++
+    counting = true
+  }
+  const settle = (q: Question) => {
+    if (q.ended && !q.parts) q.ready = true
+  }
 
   const begin = () => {
     if (!encoder) {
@@ -270,6 +285,8 @@ export async function glOver(
   }
   const endPass = () => {
     if (!pass) return
+    if (counting) pass.endOcclusionQuery()
+    counting = false
     pass.end()
     pass = passOf = undefined
   }
@@ -290,8 +307,9 @@ export async function glOver(
         back.mapAsync(GPUMapMode.READ).then(() => {
           const got = new BigUint64Array(back.getMappedRange())
           list.forEach((q, i) => {
-            q.result = got[i] > 0n
-            q.ready = true
+            if (got[i] > 0n) q.result = true
+            q.parts--
+            settle(q)
           })
           back.destroy()
         }),
@@ -1345,8 +1363,9 @@ export async function glOver(
       return
     }
     // Numbers. When the room for them is full, what is there goes to the card first.
-    if (ringAt + p.need > ringSize) submit()
+    if (ringAt + p.need > ringSize || (asking && asked.length >= questions)) submit()
     const pass = openPass(f)
+    ask(pass)
     let moved = false
     for (let i = 0; i < p.data.length; i++) {
       const d = p.data[i]
@@ -2117,6 +2136,7 @@ export async function glOver(
           list.clear()
           return
         }
+        ask(pass)
         const [w, h] = sizeOf(s.draw)
         const [x, y, wide, high] = s.viewport
         pass.setViewport(x, y, wide, high, 0, 1)
@@ -2667,21 +2687,21 @@ export async function glOver(
     deleteSync: none,
     flush: submit,
     finish: submit,
-    createQuery: () => ({ ready: false, result: false }),
+    createQuery: (): Question => ({ ready: false, result: false, ended: false, parts: 0 }),
     deleteQuery: none,
-    beginQuery(_t: number, q: Any) {
-      if (asked.length >= questions) submit()
-      q.ready = false
-      q.result = false
+    beginQuery(_t: number, q: Question) {
+      Object.assign(q, { ready: false, result: false, ended: false })
       asking = q
-      openPass(s.draw).beginOcclusionQuery(asked.length)
-      asked.push(q)
     },
     endQuery() {
-      if (pass && asking) pass.endOcclusionQuery()
+      if (!asking) return
+      if (counting) pass!.endOcclusionQuery()
+      counting = false
+      asking.ended = true
+      settle(asking)
       asking = undefined
     },
-    getQueryParameter: (q: Any, k: number) => (k === C.QUERY_RESULT_AVAILABLE ? q.ready : q.result),
+    getQueryParameter: (q: Question, k: number) => (k === C.QUERY_RESULT_AVAILABLE ? q.ready : q.result),
 
     drawArrays(mode: number, first: number, n: number) {
       if (n) ready(mode)?.draw(n, 1, first)
