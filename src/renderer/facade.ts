@@ -508,6 +508,16 @@ if(kind!=PLAIN){
     }else{ // glass too small for a sash
       layer=4.;relief=.2;tint=.1;finishRough=.12;
     }
+    if(WORN>0.&&(skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE)){
+      wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,along,across,diffuseColor.rgb,bump);
+      if(box){
+        // Corners are knocked first: a pale rubbed line, and here and there a bite out of it.
+        vec2 rim=reach-abs(spot);float e=min(rim.x,rim.y);
+        vec4 bite=textureGrad(stoneScans,uv*1.9+vPart.w,dx*1.9,dy*1.9);
+        float gone=1.-smoothstep(.0,max(.004,px),e-.03*min(WORN,3.)*max(0.,bite.b-.62)-.02*min(WORN,3.)*max(0.,bite.a-.6));
+        diffuseColor.rgb*=1.+min(WORN,3.)*(.05*(1.-smoothstep(.0,.012+px,e))-.10*gone);
+      }
+    }
     if(skin==CAST||skin==PLASTER||skin==COAT){
       // Pores and grit up close, slow stains farther off, both from a scan.
       float much=skin==CAST?1.:skin==COAT?.45:.7;
