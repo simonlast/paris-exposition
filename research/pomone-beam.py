@@ -55,7 +55,7 @@ print(
 photos = []
 paths = [
     (Path("public/photos/full/A47152S.jpg"), 0, 0),
-    (Path("public/photos/full/A47153S.jpg"), -8, 4),
+    (Path("research/photographs/full/A47153S.jpg"), -8, 4),
 ]
 for f, u0, v0 in paths + [(Path(f), -380, -505) for f in sys.argv[1:]]:
     with Image.open(f) as pic:

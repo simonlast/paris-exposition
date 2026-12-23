@@ -37,23 +37,26 @@ for (const m of [cast, lime]) {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.pores = { value: pores }
     shader.vertexShader =
-      'varying vec3 vCasting;\n' +
+      'varying vec3 vCasting, vCastingUp;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvCasting=position;',
+        '#include <begin_vertex>\nvCasting=position; vCastingUp=normal;',
       )
     shader.fragmentShader =
-      'varying vec3 vCasting; uniform sampler2D pores;\n' +
+      'varying vec3 vCasting, vCastingUp; uniform sampler2D pores;\n' +
+      'vec3 pored(vec3 p,vec3 s){return texture2D(pores,p.zy).rgb*s.x+texture2D(pores,p.xz).rgb*s.y+texture2D(pores,p.xy).rgb*s.z;}\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
           `
       #include <color_fragment>
-      vec2 st=vCasting.xy+vCasting.z*vec2(.716,-.669);
-      vec2 alt=vCasting.zy+vCasting.x*vec2(-.59,.73);
-      vec3 pits=(texture2D(pores,st*1.85).rgb+texture2D(pores,alt*1.15).rgb-1.)*.66;
-      vec3 stain=texture2D(pores,(st+alt*.45)*.307).rgb-.5;
-      float age=texture2D(pores,st*.071).g-.5+stain.g*.53+pits.b*.51;
+      // Laid on from three sides. One slanting projection drew the pits out into
+      // stripes, like the grain of wood.
+      vec3 side=pow(abs(normalize(vCastingUp)),vec3(4.));
+      side/=side.x+side.y+side.z;
+      vec3 pits=(pored(vCasting*1.85,side)+pored(vCasting.yzx*1.15,side.yzx)-1.)*.66;
+      vec3 stain=pored(vCasting*.307,side)-.5;
+      float age=pored(vCasting*.071,side).g-.5+stain.g*.53+pits.b*.51;
       vec3 oxide=mix(diffuseColor.rgb,vec3(.056,.085,.071),smoothstep(.05,.57,age)*.85);
       diffuseColor.rgb=mix(diffuseColor.rgb,oxide,metalness);
       diffuseColor.rgb*=1.+(pits.r*.42+stain.b*.34+age*.47)*(.49+metalness);

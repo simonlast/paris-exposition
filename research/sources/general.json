@@ -414,7 +414,7 @@
  },
  "ign-D-117_0024": {
   "type": "photograph",
-  "title": "From the air · Bridge and north bank, October",
+  "title": "From the air · Bridge and right bank, October",
   "maker": "Compagnie Aérienne Française",
   "date": "9 October 1925",
   "archive": "IGN, Prises de vue aériennes",
@@ -423,11 +423,12 @@
   "supports": [
    "*"
   ],
-  "image": "photos/aerial/D-117_0024.jpg"
+  "image": "photos/ign-D-117_0024.jpg",
+  "shows": "Every roof between the Grand Palais, the Pont des Invalides and the bridge, with the terraces and boats along the river."
  },
  "ign-D-117_0035": {
   "type": "photograph",
-  "title": "From the air · Axis from the north, October",
+  "title": "From the air · Whole fair from the north, October",
   "maker": "Compagnie Aérienne Française",
   "date": "9 October 1925",
   "archive": "IGN, Prises de vue aériennes",
@@ -436,7 +437,8 @@
   "supports": [
    "*"
   ],
-  "image": "photos/aerial/D-117_0035.jpg"
+  "image": "photos/ign-D-117_0035.jpg",
+  "shows": "The bridge, the whole esplanade, the wine towers and the amusement park, with the houses on both sides of them."
  },
  "lalique-dossier": {
   "type": "article",
@@ -449,6 +451,19 @@
   "shows": "Credits the Porte d’honneur to Favier and Ventre, with Edgar Brandt.",
   "supports": [
    "H"
+  ]
+ },
+ "lalique-night": {
+  "type": "photograph",
+  "title": "Fontaine lumineuse de René Lalique, la nuit",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Roger-Viollet",
+  "link": "https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112",
+  "licence": "Link only",
+  "shows": "The fountain running at night: a thin jet from every corner of every tier, falling into the pool.",
+  "supports": [
+   "9"
   ]
  },
  "lalique-sources": {

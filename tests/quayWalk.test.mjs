@@ -11,7 +11,10 @@ const stairs = {
     [-25, 77.5],
     [-29, 78.6],
     [-44, 80],
-    [-50, 77],
+    // Round the shrubs at the foot, which plan V draws.
+    [-47.6, 79.6],
+    [-48, 76],
+    [-50, 72.5],
   ],
   'south-east': [
     [17, 71],

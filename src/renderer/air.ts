@@ -11,6 +11,7 @@ import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 export const horizonGLSL = `
 uniform vec3 solarDirection;
 uniform float cloudCover;
+uniform float fairness;
 vec3 horizonLight(vec3 ray){
   // Away from the sun the air over a city is a neutral grey, not beige, and
   // on a hazy day the horizon is the palest part of the sky.
@@ -91,6 +92,8 @@ vec3 blueing(float metres){
 // The veil over ground seen from above is mostly skylight: bluer and dimmer
 // than the bank of haze along the horizon.
 uniform float skyHeld;
+// How many times thicker the air of a photograph is than that of the walk.
+uniform float smoke;
 vec3 veilLight(vec3 d){
   float down=smoothstep(.02,.45,-d.y)*smoothstep(12.,130.,cameraPosition.y);
   return skyHeld*horizonLight(d)*mix(vec3(1.),vec3(.66,.74,.86),down);
@@ -100,6 +103,19 @@ vec3 veilLight(vec3 d){
 float roomAir=0.;
 // The share of a room's lantern that a surface reflects.
 float roomSky=0.;
+// Morning mist under trees, as a share of the light lost in a metre. It hangs low and takes
+// its light from the shaded wood round it, not from the open horizon. Only a photograph
+// that shows it asks for it.
+uniform float mist;
+vec3 inMist(vec3 radiance,vec3 offset,float metres){
+  if(mist<=0.) return radiance;
+  float height=max(0.,cameraPosition.y+.6*offset.y);
+  // Near things stay clear: the veil grows with the square of the first thirty metres.
+  float lost=1.-exp(-mist*metres*metres/(metres+30.)*exp(-height/24.));
+  vec3 d=offset/max(metres,.001);
+  float ahead=max(dot(d,solarDirection),0.);
+  return mix(radiance,vec3(.80,.86,.90)*(.30+.30*ahead*ahead*ahead),lost);
+}
 float aloft(){ return smoothstep(12.,130.,cameraPosition.y); }
 vec3 throughAir(vec3 radiance,vec3 offset){
   float metres=length(offset);
@@ -116,13 +132,13 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float hazy=metres-90.*(1.-exp(-metres/90.));
   float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float risen=aloft();
-  depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen);
+  depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen)*smoke;
   vec3 transmission=exp(-depth*blueing(metres))*(1.-.6*smoothstep(760.,1510.,metres)*low*(1.-risen));
   // Attenuation through air is unchanged. Only the light scattered into
   // the eye falls in the shadow. The diffuse share rises in cloud.
   vec3 horizon=veilLight(d);
   float bottom=cameraPosition.y+min(0.,offset.y);
-  if(bottom>=deckY) return mix(horizon,radiance,transmission);
+  if(bottom>=deckY) return inMist(mix(horizon,radiance,transmission),offset,metres);
   float shade=shadeFraction(cameraPosition,offset);
   float source=1.-(.8-.24*cloudCover)*shade;
   // Confine the extra calculation to rays entering the basin. Estimate
@@ -136,22 +152,26 @@ vec3 throughAir(vec3 radiance,vec3 offset){
     float direct=(1.-smoothstep(.0,.85,cloudCover))*(1.-smoothstep(.12,.3,depth));
     source*=1.-.70*layer*(1.-phase)*direct;
   }
-  return mix(horizon*source,radiance,transmission);
+  return inMist(mix(horizon*source,radiance,transmission),offset,metres);
 }
 `
 
 export function airLight() {
   const solarDirection = { value: new T.Vector3() },
     cloudCover = { value: 0 },
-    skyHeld = { value: 1 }
-  const uniforms = { solarDirection, cloudCover, skyHeld }
+    // How far the sun breaks through the haze of a photograph, from 0 to 1.
+    fairness = { value: 0 },
+    skyHeld = { value: 1 },
+    mist = { value: 0 },
+    smoke = { value: 1 }
+  const uniforms = { solarDirection, cloudCover, fairness, skyHeld, mist, smoke }
   // Open sky and bounce strength relative to the baked walk, a spare
   // channel, then the share of the traced field.
   const indirectScale = { value: new T.Vector4(1, 1, 0, 1) }
   // The bounce was traced under a warm evening sun. A photograph taken at
   // another hour takes that colour out again.
   const bounceTint = { value: new T.Color(1, 1, 1) }
-  function bind(scene: T.Scene, shelter: T.Data3DTexture, bounce?: T.Data3DTexture[]) {
+  function bind(scene: T.Scene, shelter: T.Data3DTexture, bounce?: T.Data3DTexture) {
     const processed = new Set<T.Material>()
     scene.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return
@@ -188,9 +208,7 @@ export function airLight() {
           s.uniforms.skyVolume = { value: shelter }
           const floor = traced && hasRoom(mat, s.fragmentShader)
           if (traced) {
-            s.uniforms.bounceColour = { value: bounce[0] }
-            s.uniforms.bounceAxis = { value: bounce[1] }
-            s.uniforms.skyAxis = { value: bounce[2] }
+            s.uniforms.bounceVolume = { value: bounce }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
             if (floor) Object.assign(s.uniforms, floorUniforms)

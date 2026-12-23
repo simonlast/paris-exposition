@@ -37,6 +37,8 @@ import cecilPrintsURL from './cecil.webp?url'
 import jourdainURL from './jourdain.bin?url'
 import jourdainPrintsURL from './jourdain.webp?url'
 import beckerURL from './becker.bin?url'
+import gimelURL from './gimel.bin?url'
+import gimelPrintsURL from './gimel.webp?url'
 import linaURL from './lina.bin?url'
 import linaPrintsURL from './lina.webp?url'
 import beckerPrintsURL from './becker.webp?url'
@@ -67,6 +69,7 @@ import {
   cecilFinishes,
   jourdainFinishes,
   beckerFinishes,
+  gimelFinishes,
   linaFinishes,
   pleyelFinishes,
   reineFinishes,
@@ -89,7 +92,9 @@ import { reflectedGround, front } from './ground'
 import { scans } from './ground/masonry.ts'
 import { mineral } from './renderer/mineral'
 import { groundTextures } from './ground/textures'
+import { brickMaterial, inPanel } from './renderer/brick.ts'
 import { loadFacade } from './renderer/facade.ts'
+import liftAtlas from './south/liftAtlas.json' with { type: 'json' }
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
 import { sevresMarble } from './south/sevresMarble.ts'
@@ -127,6 +132,7 @@ export async function streetMaterials(
       | 'cecil'
       | 'jourdain'
       | 'becker'
+      | 'gimel'
       | 'lina'
       | 'pleyel'
       | 'reine'
@@ -203,6 +209,7 @@ export async function streetMaterials(
     cecil,
     jourdain,
     becker,
+    gimel,
     pleyel,
     siegel,
     dumas,
@@ -260,6 +267,7 @@ export async function streetMaterials(
     displays.cecil ?? loadStock(loader, cecilURL, cecilPrintsURL, 'Cécil', cecilFinishes),
     displays.jourdain ?? loadStock(loader, jourdainURL, jourdainPrintsURL, 'Jourdain', jourdainFinishes),
     displays.becker ?? loadStock(loader, beckerURL, beckerPrintsURL, 'Becker', beckerFinishes),
+    displays.gimel ?? loadStock(loader, gimelURL, gimelPrintsURL, 'Gimel', gimelFinishes),
     displays.pleyel ?? loadStock(loader, pleyelURL, pleyelPrintsURL, 'Pleyel', pleyelFinishes),
     displays.siegel ?? loadStock(loader, siegelURL, siegelPrintsURL, 'Siégel', siegelFinishes),
     displays.dumas ?? loadStock(loader, dumasURL, dumasPrintsURL, 'Dumas', dumasFinishes),
@@ -331,7 +339,7 @@ export async function streetMaterials(
     s.uniforms.charted = { value: false }
     s.uniforms.render = { value: render }
     s.vertexShader =
-      'uniform bool charted;varying vec3 onWall;\n' +
+      'uniform bool charted;varying vec3 onWall;varying vec2 underTop;\n' +
       s.vertexShader.replace(
         '#include <uv_vertex>',
         `
@@ -341,6 +349,8 @@ export async function streetMaterials(
    // Only the relief carries vertex colours. Its fixed casting chart
    // keeps steep adjacent faces on one axis across the entire triangle.
    vec2 sheet=uv*span.xy;
+   // Metres under the top of a block, and whether it is as low as a plinth.
+   underTop=vec2((.5-position.y)*span.y,span.y>.15&&span.y<.62?1.:0.);
    if(!charted) {
      vec3 local=position*span,n=abs(normal);
      sheet=n.x>.8?local.zy:(n.y>.8?local.xz:local.xy);
@@ -350,7 +360,7 @@ export async function streetMaterials(
       )
     s.uniforms.wear = { value: facade.wear }
     s.fragmentShader =
-      'uniform sampler2D wear;uniform float render;varying vec3 onWall;\n' +
+      'uniform sampler2D wear;uniform float render;varying vec3 onWall;varying vec2 underTop;\n' +
       s.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -373,13 +383,26 @@ export async function streetMaterials(
        // Metres along the wall and above the crown of the pavement.
        vec2 run=vec2(onWall.x+onWall.z,onWall.y);
        float up=run.y-max(0.,.981-.0085*abs(onWall.z)-.00016*onWall.z*onWall.z);
-       float broad=2.*texture2D(wear,run*vec2(.071,.093)).g-1.;
-       float patchy=2.*texture2D(wear,run*.29+.37).g-1.;
+       // The clouds of the coat lie between .47 and .53, so stretch them to about one either way.
+       #define cloud(at) clamp((texture2D(wear,at).g-.5)*50.,-2.,2.)
+       float broad=cloud(run*vec2(.071,.093));
+       float patchy=cloud(run*.29+.37);
        diffuseColor.rgb*=.70*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
-       diffuseColor.rgb*=1.+(.24*broad+.10*patchy)*vec3(.92,1.,1.1);
-       // Dust and mud of the street on the lowest hand's breadth.
-       float splash=exp(-max(0.,up)*(9.-14.*patchy));
-       diffuseColor.rgb*=1.-.20*splash*vec3(.8,1.,1.25);
+       // Handfuls of the float, a few to the metre, still show from across the street.
+       float float_=cloud(run*1.63+.61);
+       diffuseColor.rgb*=1.+(.035*broad+.022*patchy+.012*float_)*vec3(.92,1.,1.1);
+       // The pale dust of the pavement lies on the lowest hand's breadth. In A45530 and
+       // A47154 the feet of the piers and the plinths are lighter than the wall above.
+       float dusty=exp(-max(0.,up)*(6.-2.*patchy));
+       diffuseColor.rgb*=1.+.26*dusty*vec3(.92,1.,1.08);
+       // Shoes and brooms have broken the top edge of every plinth down to the white
+       // plaster: a thin uneven line with wider chips, plain in both plates.
+       if(underTop.y>.9&&up<.8) {
+         float knock=cloud(run*vec2(1.9,.4)+.13);
+         float wide=.014+.05*smoothstep(.5,1.6,knock);
+         float bare=(1.-smoothstep(wide*.6,wide+max(.002,fwidth(underTop.x)),underTop.x))*smoothstep(-1.3,-.4,knock);
+         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.64,.63,.6),.85*bare);
+       }
        // The float leaves slow waves that low sun picks out.
        vec3 out_=normalize(vNormal)*mat3(viewMatrix);
        vec3 along=abs(out_.x)>abs(out_.z)?vec3(0.,0.,1.):vec3(1.,0.,0.);
@@ -390,7 +413,7 @@ export async function streetMaterials(
        vec3 wx=dFdx(onWall),wy=dFdy(onWall),nx=dFdx(out_),ny=dFdy(out_);
        float bend=sqrt((dot(nx,nx)+dot(ny,ny))/max(dot(wx,wx)+dot(wy,wy),1e-10));
        float edge=smoothstep(30.,90.,bend);
-       float chip=edge*smoothstep(.10,.30,2.*texture2D(wear,run*2.3+onWall.x*.7).g-1.+.5*patchy);
+       float chip=edge*smoothstep(1.,1.9,cloud(run*2.3+onWall.x*.7)+.3*patchy);
        diffuseColor.rgb*=1.+.10*edge-.30*chip;
        floatBump.y-=.5*chip;
      }
@@ -406,7 +429,9 @@ export async function streetMaterials(
   limestone.onBeforeCompile = limewash(0)
   // Two plates disagree: beside the dry road the sunlit wall is brown in A45530
   // (0.66 of its light) and nearly grey in A47154 (0.73). This lies between them.
-  stucco.color.setRGB(0.475, 0.454, 0.432)
+  // All three plates of it, A47195 too, are a sixth redder than the road against
+  // green, never a fifth. More red than this looks pink on the walk.
+  stucco.color.setRGB(0.446, 0.44, 0.427)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
@@ -498,10 +523,11 @@ export async function streetMaterials(
     tone: T.Texture,
     chart: string,
     cover = false,
+    lean = 1,
   ) => {
     const cast = from.clone()
     const finish = from.onBeforeCompile
-    cast.customProgramCacheKey = () => 'carved-cast' + chart
+    cast.customProgramCacheKey = () => 'carved-cast' + chart + lean
     cast.onBeforeCompile = (s, r) => {
       finish(s, r)
       s.uniforms.carved = { value: normals }
@@ -527,15 +553,20 @@ export async function streetMaterials(
           .replace(
             '#include <normal_fragment_begin>',
             `#include <normal_fragment_begin>
-        vec3 tool=texture2D(carved,castChart).xyz*2.-1.;
-        normal=normalize(mix(normal,normalize(castX*tool.x+castY*tool.y+castZ*tool.z),castCover));`,
+        vec3 tool=texture2D(carved,castChart,-.7).xyz*2.-1.;
+        tool.xy*=${lean.toFixed(2)};
+        normal=normalize(mix(normal,normalize(castX*tool.x+castY*tool.y+castZ*tool.z),castCover));
+        // The grain of the plaster is laid on this frame next. Built before the line
+        // above, it would put the slopes of the mesh back.
+        tbn[2]=normal;`,
           )
           .replace(
             '#include <color_fragment>',
             `#include <color_fragment>
         // Local tone from the plate: creases, chips and stains. The scene's
         // own light already gives part of the shading, so use a share of it.
-        diffuseColor.rgb*=mix(1.,texture2D(creases,castChart).r*1.25,castCover);`,
+        // In A47154 the casts are nine tenths as light as the wall, shade included.
+        diffuseColor.rgb*=mix(1.,texture2D(creases,castChart).r*1.4,castCover);`,
           )
     }
     return cast
@@ -579,6 +610,8 @@ export async function streetMaterials(
     archTone,
     `vec2((position.x+${left.toFixed(4)})/${archTile.x},(${foot.toFixed(4)}-position.y)/${archTile.y})`,
     true,
+    // From across the street each petal is a few pixels wide and its slopes average out.
+    1.25,
   )
   // Petals 4 cm deep are finer than the street's shadow map, which smeared each one's
   // shade over the next. Their shade is in the map above, and the wall behind them casts.
@@ -591,7 +624,12 @@ export async function streetMaterials(
       'vColor=vec4(instanceColor*color.x,1.);',
     )
   }
-  const pier = carved(plain, pierNormals, pierTone, unit)
+  // In raking light the full slopes went black in every furrow. In A47154 the furrows
+  // stay a quarter darker than the ridges, no more.
+  const pier = carved(plain, pierNormals, pierTone, unit, false, 0.55)
+  // The same smear left these at half the light of the shaft, where A47154 has seven
+  // eighths. The shaft behind casts for them.
+  pier.userData.fine = true
   // What a polished piece mirrors: the pane and the street behind the visitor,
   // plaster on the other sides, planks, and the floor. The shop
   // is a box in the frame of the stock.
@@ -731,6 +769,13 @@ export async function streetMaterials(
     bumpMap: liftwork,
     bumpScale: 0.6,
   })
+  brickMaterial(
+    lifts,
+    facade.stone,
+    `${inPanel(liftAtlas.field)}||${inPanel(liftAtlas.soldier)}`,
+    inPanel(liftAtlas.soldier),
+    'lifts',
+  )
   const marble = new T.MeshStandardMaterial({ map: veins, roughnessMap: polish, roughness: 0.74 })
   const valance = new T.MeshStandardMaterial({
     roughness: 0.68,
@@ -914,6 +959,7 @@ export async function streetMaterials(
     cecil,
     jourdain,
     becker,
+    gimel,
     pleyel,
     siegel,
     dumas,

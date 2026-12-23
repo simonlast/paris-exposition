@@ -37,6 +37,23 @@ export const northSources: Target[] = [
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
   },
   {
+    id: 'A46208',
+    title: 'L’Intransigeant · A tower of newspapers',
+    kind: 'Period photograph',
+    credit: 'Auguste Léon, 7 September 1925 · Musée départemental Albert-Kahn',
+    source:
+      'https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_journal_L%27Intransigeant%2C_pr%C3%A8s_du_Grand_Palais_-_A46208.jpg',
+    locator: 'A46208 · The tower against the Grand Palais, from the drive',
+    question:
+      'How does the crown of sails stand on its fluted neck, and where does the sun reach the door?',
+    related: 'A46137S',
+    preview: 'photos/A46208.jpg',
+    full: 'photos/A46208.jpg',
+    size: '568 × 678',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
     id: 'A46338S',
     title: 'Porte d’honneur · From the river',
     kind: 'Period photograph',

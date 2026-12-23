@@ -283,7 +283,8 @@ export class Tiers extends T.LOD {
       this.bounds(mesh)
       scene.add(mesh)
     }
-    stand(full > 400 ? shapes[2] : shape, sunLayer, true)
+    // A shape thinner than the sun's map can hold casts none, or it leaves loose squares.
+    if (!shape.name.endsWith(' fine')) stand(full > 400 ? shapes[2] : shape, sunLayer, true)
     // River and window mirrors only need the masses.
     if (shape.boundingSphere!.radius * Math.max(size.x, size.y, size.z) > 1.2)
       stand(shapes[4], mirrorLayer, false)

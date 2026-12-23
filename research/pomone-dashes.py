@@ -68,7 +68,7 @@ def east(path, upper):
         return band if upper else np.clip(band, -18, 18)
 
     a = sample("public/photos/full/A47152S.jpg", 0, 0)
-    b = sample("public/photos/full/A47153S.jpg", *second)
+    b = sample("research/photographs/full/A47153S.jpg", *second)
     if upper:
         b = shift(b, (-0.25, 0))
     band = np.stack([a, b, sample(path, -380, -505)])

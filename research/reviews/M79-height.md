@@ -1,6 +1,6 @@
 # Pomone · upper garden return
 
-[Original turn survey](M77-turns.md) · [Roger Dumas, 22 June 1925, A45587S](../../public/photos/full/A45587S.jpg) · [A45588S](../../public/photos/full/A45588S.jpg)
+[Original turn survey](M77-turns.md) · [Roger Dumas, 22 June 1925, A45587S](../../public/photos/full/A45587S.jpg) · [A45588S](../../research/photographs/full/A45588S.jpg)
 
 ## What the two exposures support
 

@@ -58,6 +58,8 @@ function growing() {
 export function meadow(scene: T.Scene, levels: T.InstancedMesh[], choose: (distance: number) => number) {
   const cells = growing()
   if (!cells.size) return () => {}
+  // Cells join the scene when a visitor comes near, so what they are made of must outlast joining.
+  ;(scene.userData.later ??= []).push(...levels.map((level) => level.geometry))
   const pool = levels.map((): T.InstancedMesh[] => [])
   const used = levels.map(() => 0)
   const box = new T.Box3()

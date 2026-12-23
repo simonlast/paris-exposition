@@ -16,7 +16,7 @@ type Paint = Parameters<typeof slab>[6]
 const ivory = 0xd9cfb6,
   silver = 0xa9a69c
 // Macassar ebony: near black with long brown stripes.
-const ebony = (x: number, y: number, z: number) =>
+export const ebony = (x: number, y: number, z: number) =>
   mix(
     0x070504,
     0x150d09,
@@ -34,16 +34,25 @@ const burr = (x: number, y: number, z: number) =>
 const damask = (x: number, y: number, z: number) =>
   shade(0x7d797a, 0.93 + 0.1 * cloud((x + z) * 60, (y + z) * 60))
 // A board fine enough across its grain to carry the figure of the wood.
-function plank(x: number, y: number, z: number, w: number, h: number, d: number, paint: Paint) {
+export function plank(
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  paint: Paint,
+  speckled = paint === burr,
+) {
   const cut = (l: number, step: number) => Math.min(90, Math.max(1, Math.round(l / step)))
-  const across = paint === burr ? 0.016 : 0.011,
-    along = paint === burr ? 0.016 : 0.12
+  const across = speckled ? 0.016 : 0.011,
+    along = speckled ? 0.016 : 0.12
   return painted(
     new T.BoxGeometry(w, h, d, cut(w, across), cut(h, along), cut(d, across)).translate(x, y + h / 2, z),
     paint,
   )
 }
-const polished = (...parts: T.BufferGeometry[]) => named('glazed wood', fuse(...parts))
+export const polished = (...parts: T.BufferGeometry[]) => named('glazed wood', fuse(...parts))
 // Black lacquer and varnish, brushed downwards, which mirror the room.
 const gloss = (x: number, y: number, z: number) =>
   shade(0x24221f, 0.75 + 0.3 * cloud((x + z) * 30, y * 1.4) + 0.12 * Math.sin((x + z) * 60))
@@ -53,9 +62,9 @@ const pool = (x: number, y: number, z: number) => shade(gloss(x, y, z), 0.42)
 const flute = (x: number, y: number, z: number) =>
   shade(0x3a3732, 0.7 + 0.6 * cloud((x + z) * 40, y * 0.8))
 const mirrored = (...parts: T.BufferGeometry[]) => named('glazed lacquer', fuse(...parts))
-const cloth = (...parts: T.BufferGeometry[]) => named('indoors', fuse(...parts))
+export const cloth = (...parts: T.BufferGeometry[]) => named('indoors', fuse(...parts))
 // Tapering leg from its head down to a thin silvered foot.
-function leg(
+export function leg(
   x: number,
   z: number,
   h: number,
@@ -468,7 +477,7 @@ function tapestrySeat(seats: number) {
   }
 }
 // A strip of wood along a line, w wide towards `side` and t thick, its arrises softened.
-function strip(line: V3[], side: V3, w: number, t: number, paint: Paint) {
+export function strip(line: V3[], side: V3, w: number, t: number, paint: Paint) {
   const across = new T.Vector3(...side)
   const rings = line.map((p, i) => {
     const way = new T.Vector3(...line[Math.min(i + 1, line.length - 1)]).sub(
@@ -493,7 +502,7 @@ function strip(line: V3[], side: V3, w: number, t: number, paint: Paint) {
   )
 }
 // Corners of a line in a side view (depth, height), rounded with radius r and cut fine.
-function bent(corners: [number, number][], r: number, step = 0.02) {
+export function bent(corners: [number, number][], r: number, step = 0.02) {
   const path = new T.Path().moveTo(...corners[0])
   const v = (i: number) => new T.Vector2(...corners[i])
   for (let i = 1; i < corners.length - 1; i++) {
@@ -515,15 +524,17 @@ function bent(corners: [number, number][], r: number, step = 0.02) {
   return path.getSpacedPoints(Math.ceil(path.getLength() / step))
 }
 // A stuffed pad: a rounded box that swells by `puff` in the middle of its faces.
-function pad(
+export function pad(
   [x, y, z]: V3,
   [w, h, d]: V3,
   r: number,
   puff: V3,
   shape: (p: T.Vector3) => void = () => {},
+  paint: Paint = damask,
+  [nx, ny, nz]: V3 = [14, 8, 14],
 ) {
   const g = mergeVertices(
-    new T.BoxGeometry(2, 2, 2, 14, 8, 14).deleteAttribute('uv').deleteAttribute('normal'),
+    new T.BoxGeometry(2, 2, 2, nx, ny, nz).deleteAttribute('uv').deleteAttribute('normal'),
   )
   const at = g.getAttribute('position')
   const p = new T.Vector3(),
@@ -546,7 +557,7 @@ function pad(
     at.setXYZ(i, p.x + x, p.y + y, p.z + z)
   }
   g.computeVertexNormals()
-  return painted(g, damask)
+  return painted(g, paint)
 }
 // The two chairs of ar-ruhl-01 and maciet-309-20-50: thick seats, and a back that
 // rolls over backwards at the top between two black posts.
@@ -1257,7 +1268,7 @@ function bookcase() {
   })
 }
 // Lamp under a pleated shade.
-function pleatedLamp(r: number, h: number) {
+export function pleatedLamp(r: number, h: number) {
   const key = 'pleated ' + Math.round(r * 100)
   // The small one has a silver tube on a stepped round foot and a straighter shade.
   const small = r < 0.1

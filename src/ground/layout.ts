@@ -1,3 +1,4 @@
+import { nearLine, stretchGLSL } from './nearLine.ts'
 import { fountain } from '../south/courtSites.ts'
 // Carriageways, kerbs and paving on the two banks, in survey metres.
 // Distances are negative on the roadway. The centre avenue continues the
@@ -165,9 +166,10 @@ const square: [number, number][] = [
   [14.3, -152],
   [-14.5, -150],
 ]
-// Paved islands with tall lamps and masts.
+// Paved islands with tall lamps and masts. The first reaches 3.4 m south of its lamp in
+// A45523S, and its south end is in A47919S.
 const islands = [
-  { x: -14.1, z: -134.7, r: 1.75 },
+  { x: -13.9, z: -132.4, r: 2.8 },
   { x: 13.8, z: -134.4, r: 1.75 },
   { x: -17, z: -99, r: 2 },
   { x: 13.5, z: -93.5, r: 1.05 },
@@ -429,7 +431,14 @@ export function roadway(x: number, z: number) {
   const neck = box(x, z, -kerbLine, kerbLine, -60, 130)
   const mall = mallEdge(x, z)
   const avenue = Math.min(neck, mall)
-  const quay = Math.abs(z + 0.1 * x - 89.5) / slope - 7.4
+  // East of the avenue the air photograph has the garden side of the quay about
+  // two metres nearer the river, with the row of trees behind that kerb.
+  const ease = (from: number, to: number) => {
+    const t = Math.min(1, Math.max(0, (x - from) / (to - from)))
+    return t * t * (3 - 2 * t)
+  }
+  const across = (z + 0.1 * x - 89.5) / slope
+  const quay = Math.max(-across, across + 2.2 * ease(12, 26) * (1 - ease(104, 122))) - 7.4
   // The carriageway opens round the Sèvres garden. The step of the Nymphéas
   // basin stands on the road itself, without a kerb round it (A45520S).
   // The aerial and A45582 agree on both kerbs of the avenue south of it.
@@ -468,8 +477,8 @@ export function roadway(x: number, z: number) {
     ],
     [
       [-35, 505],
-      [-46, 516],
-      [-56.2, 526],
+      [-46.4, 515.6],
+      [-56.6, 525.8],
       [-60.6, 530],
       [-61.6, 536],
       [-61.6, 590],
@@ -522,30 +531,71 @@ const tramway = [
   [-10.1, -129.55],
   [-23.3, -128],
 ] as const
+// Two more tracks bend round before the gate, as middle lines. A47920 laid on the ground
+// shows three of their rails from x 8 to 19, A46338S the bend from x -8 to 3. The two
+// agree to about a metre. The fourth rail, and how they run on to both sides, is inferred.
+const gateTracks = [
+  [
+    [40, -150.6],
+    [19, -150.55],
+    [12, -150.75],
+    [7.5, -151.3],
+    [3, -152.35],
+    [0, -152.85],
+    [-4, -152.5],
+    [-8, -151.2],
+    [-14, -148.6],
+    [-28, -141.6],
+  ],
+  [
+    [40, -148.45],
+    [19, -148.4],
+    [10, -148.35],
+    [4, -148.5],
+    [0, -148.55],
+    [-4, -148],
+    [-8, -146.9],
+    [-14, -144.6],
+    [-28, -138],
+  ],
+] as const
 const relaid = [
   [-11.8, -144, -3.4, -137.2],
   [-14, -136.6, -3.2, -120.4],
   [4.7, -130.4, 13, -123],
 ] as const
-export const crossingGLSL = `
+export const crossingGLSL = `${stretchGLSL('toStretch')}
 vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
-  vec2 line[${tramway.length}]=vec2[](${tramway.map(([x, z]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`).join()});
   float d=99.;
-  if(p.x<line[0].x&&abs(p.y+130.)<5.)
-    for(int i=1;i<${tramway.length};i++){
-      vec2 along=line[i]-line[i-1],q=p-line[i-1];
-      d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
-    }
-  float rail=min(abs(d-.75),abs(d-.05)),groove=min(min(abs(d-.718),abs(d-.779)),d);
+  if(p.x<${tramway[0][0].toFixed(2)}&&abs(p.y+130.)<5.) d=${nearLine('toStretch', 'p', tramway)};
+  float bend=9., slot=9.;
+  if(abs(p.y+147.)<10.){
+${gateTracks
+  .map(
+    (line) =>
+      `    { float off=min(9.,${nearLine('toStretch', 'p', line)}); bend=min(bend,abs(off-.72)); slot=min(slot,abs(off-.677)); }`,
+  )
+  .join('\n')}
+  }
+  // Dirt packs along each rail, so from afar it is a dark line.
+  // The rails of the bend are grooved: a worn head 6 cm wide, with the slot for the flange on
+  // the inner side.
+  float rail=min(max(bend-.01,0.),min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,max(slot-.006,0.)));
   // Dust lies in patches, drawn out along the rows (A45523S).
   float tone=smoothstep(.12,.82,.52*wear.b+.06*fine.g+.42*textureLod(wearMap,p*vec2(.17,.62)+.4,2.5).b);
-  vec4 square[${relaid.length}]=vec4[](${relaid.map((r) => `vec4(${r.map((v) => v.toFixed(1)).join()})`).join()});
-  for(int i=0;i<${relaid.length};i++){
-    vec2 at=vec2(floor(p.x/.215+.5*floor(p.y/.145))*.215,floor(p.y/.145)*.145)+.5*(wear.gb-.5);
-    vec2 inside=min(at-square[i].xy,square[i].zw-at);
-    tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));
-  }
-  return vec3(clamp((.02-rail)/px+.5,0.,1.)*min(1.,.04/px),clamp((.009-groove)/px+.5,0.,1.)*min(1.,.018/px),tone);
+  vec2 at=vec2(floor(p.x/.215+.5*floor(p.y/.145))*.215,floor(p.y/.145)*.145)+.5*(wear.gb-.5), inside;
+${relaid
+  .map(
+    ([
+      x,
+      z,
+      u,
+      v,
+    ]) => `  inside=min(at-vec2(${x.toFixed(1)},${z.toFixed(1)}),vec2(${u.toFixed(1)},${v.toFixed(1)})-at);
+  tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));`,
+  )
+  .join('\n')}
+  return vec3(clamp((.02-rail)/px+.5,0.,1.)*min(1.,.04/px),clamp((.009-groove)/px+.5,0.,1.)*min(1.,.018/px)+.4*clamp((.05-min(bend,abs(d-.75)))/px+.5,0.,1.)*min(1.,.1/px),tone);
 }`
 
 // Tram tracks of the place at the Pont des Invalides, as middle lines. First the line of
@@ -611,7 +661,6 @@ const squareTracks = [
     return i ? [at(0.25), at(0.75)] : [[x, z], at(0.75)]
   }),
 )
-const vec2 = ([x, z]: number[]) => `vec2(${x.toFixed(2)},${z.toFixed(2)})`
 // GLSL. x rail, y groove beside it.
 export const squareRailsGLSL = `
 vec2 squareRails(vec2 p,float px){
@@ -619,13 +668,7 @@ vec2 squareRails(vec2 p,float px){
   float d=99.;
 ${squareTracks
   .map(
-    (line, k) => `  vec2 t${k}[${line.length}]=vec2[](${line.map(vec2).join()});
-  m=99.;
-  for(int i=1;i<${line.length};i++){
-    vec2 along=t${k}[i]-t${k}[i-1],q=p-t${k}[i-1];
-    float e=length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.));
-    m=min(m,e);
-  }
+    (line) => `  m=min(99.,${nearLine('toStretch', 'p', line)});
   if(abs(m-.75)<abs(d)) d=m-.75;`,
   )
   .join('\n')}
@@ -715,7 +758,7 @@ float verge(vec2 p,float kerbside,float noise){
 
 // Scored slabs in the Clichy court, between the lawn and the terrace steps
 // (A45590, A45570, A45499S). West, east, north and south edges.
-export const slabCourt = [29, 52, 143, 209.6] as const
+export const slabCourt = [29, 52, 143, 211.6] as const
 
 // Flagstones between the glove pavilion and the lawn (A47096S). West, east,
 // north and south edges.

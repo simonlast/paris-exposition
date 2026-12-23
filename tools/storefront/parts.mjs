@@ -215,7 +215,15 @@ export function stock(atlas) {
   // "relief" can shade a finish by the way its surface turns.
   function bake(
     file,
-    { finishes = ['cloth', 'goods', 'gloss'], cell = 0.022, low, dims, below, relief = () => 1 },
+    {
+      finishes = ['cloth', 'goods', 'gloss'],
+      cell = 0.022,
+      low,
+      dims,
+      below,
+      relief = () => 1,
+      scale = 6,
+    },
   ) {
     const grid3 = new Uint8Array(dims[0] * dims[1] * dims[2])
     const key = (p) => {
@@ -273,6 +281,11 @@ export function stock(atlas) {
       return sum / rays.length
     }
 
+    // Positions are packed as fractions of `scale`, the number the shop is drawn at.
+    for (const g of parts)
+      for (const p of g.p)
+        if (Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) > scale)
+          throw Error('Outside the stock')
     const packs = {}
     for (const finish of finishes) {
       const list = parts.filter((g) => g.finish === finish)
@@ -320,7 +333,7 @@ export function stock(atlas) {
             .normalize()
           const k = v + i
           position.set(
-            [p.x, p.y, p.z].map((x) => Math.round((x / 6) * 32767)),
+            [p.x, p.y, p.z].map((x) => Math.round((x / scale) * 32767)),
             k * 4,
           )
           normal.set(

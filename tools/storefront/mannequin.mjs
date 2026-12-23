@@ -204,13 +204,14 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     }
     return o.done()
   }
-  // A carved head in metres from the bridge of the nose, facing +z: the face of
-  // Hiram Powers's Greek Slave, from the Smithsonian's open scan (heads/README.md).
+  // A carved head in metres from the bridge of the nose, facing +z, with one of
+  // four faces after Siegel's figures of about 1925 (heads/README.md).
   // hat presses the hair flat under a close hat.
   // build makes a face rounder or longer, as each firm had its own girls.
   // sheen is the finish of the hair, 'goods' where the glossy things of a shop are full.
   // small thins out a head that is seen from afar, or only its skin with 'skin'.
   // Its hair is waved and short, drawn to a knot, or slick as on Siegel's figure.
+  // other gives the second face for that hair: narrow with waves, long with a knot.
   function head(
     at,
     {
@@ -221,6 +222,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       crop = -0.19,
       small = false,
       hat = false,
+      other = false,
       sheen = 'gloss',
       build = [0.95, 1.02, 1],
       onto,
@@ -228,7 +230,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
   ) {
     const stretch = V(...build)
     const frame = at.clone().multiply(new Matrix4().makeScale(stretch.x, stretch.y, stretch.z))
-    const style = slick ? 'slick' : knot ? 'knot' : 'waved'
+    const style = slick ? 'slick' : (knot ? 'knot' : 'waved') + (other ? (knot ? '-suzy' : '-madrid') : '')
     const { skin } = carved(style + (small ? '-small' : '')),
       { hair: locks } = carved(style + (small === true ? '-small' : ''))
     const gap = (q) => onto(q.clone().multiply(stretch))
@@ -548,20 +550,23 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       0.002 * Math.sin(p.x * 90 + p.y * 13)
     // Open at the neck and hollow at the cuffs.
     const throat = capsule(V(0, 1.5, 0.012), V(0, 1.7, 0.02), 0.058, 0.09)
-    solid(
-      (p) => Math.max(creased(p), -throat(p), p.y - collar + 0.3 * Math.max(0, p.z)),
-      V(-0.34, 0.99, -0.2),
-      V(0.34, 1.68, 0.27),
-      'black',
-      {
+    // The edge is rolled over, not cut, and finer than the rest or it tears.
+    const both = (a, b, k = 0.016) => Math.max(a, b) + Math.max(k - Math.abs(a - b), 0) ** 2 / k / 4
+    const coat = (p) => both(both(creased(p), -throat(p)), p.y - collar + 0.3 * Math.max(0, p.z))
+    const seam = 1.455
+    // The coarse part runs on under the fine one, so that no crack shows.
+    for (const [low, high, fine, cut] of [
+      [0.99, seam + 0.035, 0.0125 * cell, (p) => coat(p) + 0.004 * Math.min(1, Math.max(0, (p.y - seam + 0.012) / 0.014))], // prettier-ignore
+      [seam, 1.68, 0.0086, coat],
+    ])
+      solid(cut, V(-0.34, low, -0.2), V(0.34, high, 0.27), 'black', {
         frame: f,
-        cell: 0.0125 * cell,
+        cell: fine,
         finish: 'cloth',
         tint: 1.25,
         fill: 0.12,
         uv: (p) => [p.x * 2.4 + p.z, p.y * 2],
-      },
-    )
+      })
   }
   return { solid, head, bust, legs, hand, lay, normals, shells, outward: OUT, yoke }
 }

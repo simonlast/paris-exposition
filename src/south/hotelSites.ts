@@ -69,6 +69,92 @@ export const grand = {
   },
 } as const
 
+// The dining room in the north-west corner, solved from its own photograph and the
+// plan of 1926, which agree on its size. Local to the salon like the numbers above:
+// x and z give its corner by the tapestry; the rest is measured inside the room.
+export const dining = {
+  x: -8.66,
+  z: -2.58,
+  w: 3.95,
+  d: 7,
+  high: 3.75,
+  // Broad window toward the west, read from an outside view of Ruhlmann's album.
+  window: { from: 0.7, to: 5.2, sill: 0.3, top: 2.82, transom: 1.66, deep: 0.24 },
+  piers: [
+    [0, 0.26],
+    [1.09, 1.56],
+    [2.49, 2.92],
+    [3.86, 3.95],
+  ],
+  head: 2.55,
+  // West end of the gallery before it: how far south it runs, and its own window.
+  bay: { south: 6.75, from: 4.98, to: 6.4, sill: 0.25, top: 2.12 },
+} as const
+
+// The study south of the gallery, solved from two photographs. x and z give the corner
+// between the wall with the bookcase and the slit windows; inside the room x runs
+// west and z north. The slits are the ones outside, seen from A47058S.
+export const study = {
+  x: -3.235,
+  z: 10.7,
+  wide: 4.1,
+  deep: 3.65,
+  high: 3.1,
+  frieze: 2.53,
+  alcove: { wide: 2.7, deep: 1.424, high: 2.355, beam: 2.19 },
+  // How far north the wall with the west window runs.
+  west: 2.73,
+  // Seen from outside (A47058S) the slits stand 12 cm higher than the plate of the room
+  // has them; the wall is thick enough for both, so each side keeps its own height.
+  slits: { at: [0.565, 1.065, 1.555, 2.055], half: 0.137, sill: 0.66, top: 1.78, outer: 1.89 },
+  window: { south: [3.175, 3.875], west: [1.6, 2.3], sill: 0.75, top: 3.0 },
+} as const
+
+// The bedroom in the north-east corner, solved from its photograph. x and z give the
+// corner beside the bed; the window is the one the front shows on the avenue side.
+export const bedroom = {
+  x: 4.58,
+  z: -2.53,
+  w: 4.17,
+  d: 4.76,
+  high: 3.42,
+  frieze: 3.23,
+  dado: 0.36,
+  // The broad opening to the passage.
+  mouth: { at: [0.85, 3.45], high: 2.62 },
+  window: { at: 3.83, half: 0.53, sill: 0.12, top: 3.02 },
+  carpet: { x: 0.383, z: 2.16, w: 3.29, d: 2.317 },
+} as const
+
+// The bathroom south of the gallery, solved from four photographs. x and z give the
+// corner by the curtain and the slit windows; inside, x runs west and z north. The bath
+// is measured from the front of its marble wall: d toward the window, e to either side.
+export const bathroom = {
+  x: 5.94,
+  z: 10.7,
+  w: 2.68,
+  marble: 2.42,
+  soffit: 2.38,
+  ceiling: 2.85,
+  cove: { x: 0.17, z: 0.78, Z: 3.15, hollow: { x: 0.825, X: 1.925, z: 1.18, Z: 2.75, up: 0.15 } },
+  window: { x: 0.48, X: 2.21, sill: 0.74, top: 1.92 },
+  curtain: { z: 1.43, Z: 2.65 },
+  bath: {
+    wall: 4.4,
+    pier: 4.13,
+    back: 4.57,
+    open: 1.236,
+    half: 0.834,
+    top: 0.337,
+    thick: 0.17,
+    panel: 0.478,
+    kerb: { in: 0.88, top: 0.19, d: 0.261 },
+    rim: { in: 0.766, out: 0.877, y: 0.043, back: 0.071, from: 0.753, to: 0.852 },
+    mouth: { half: 0.48, d: 1.111 },
+    water: -0.17,
+  },
+} as const
+
 const at = (x: number, near: number, far: number, w: number): Solid => ({
   x,
   z: (near + far) / 2 - salon.z,
@@ -125,16 +211,57 @@ function rooms(): Solid[] {
     top = front[2] - grand.z,
     foot = back - grand.z
   // The body of the house round the rooms.
-  block(a + 0.3, wide, top, p.north)
+  {
+    const r = bedroom
+    const box = (x: number, X: number, z: number, Z: number) => block(r.x + x, r.x + X, r.z + z, r.z + Z)
+    block(a + 0.3, r.x, top, p.north)
+    block(r.x, wide, top, r.z)
+    block(r.x + r.w, wide, r.z, p.north)
+    box(-0.01, r.mouth.at[0], r.d, r.d + 0.24)
+    box(r.mouth.at[1], r.w, r.d, r.d + 0.24)
+    // Bed with its tables, commode, corner table, armchair, stool, dressing table.
+    box(0.67, 3.55, 0, 0.5)
+    box(1.2, 3.05, 0, 1.9)
+    box(0, 0.36, 2.45, 4.05)
+    box(0, 0.6, 0.8, 1.2)
+    box(1.15, 1.7, 1.95, 2.5)
+    box(1.95, 2.3, 2.45, 2.8)
+    box(3.6, r.w, 3.35, 4.3)
+  }
   // The jambs stand back a little, or a visitor would have to thread the door.
   block(p.x, wide, p.north, p.door.near - 0.14)
   block(p.x, wide, p.door.far + 0.14, foot)
   block(g.end, wide, p.south, foot)
+  // Visitors looked into the bathroom over its kerb.
+  block(g.side, wide, g.low, foot)
   block(g.side, wide, g.low, foot)
   block(-g.side, g.side, g.back, foot)
-  block(-wide, -g.side, g.low, foot)
-  block(-wide, -g.end, top, foot)
-  block(-wide, -a - 0.3, top, 2.45)
+  // The study: the walls round it, then its furniture.
+  {
+    const s = study
+    const box = (x: number, X: number, z: number, Z: number) => block(s.x - X, s.x - x, s.z - Z, s.z - z)
+    const mouth = s.z - s.deep - 0.34
+    block(s.x - 0.13, -g.side, mouth, mouth + 0.34)
+    block(-wide, s.x - s.wide + 0.27, mouth, mouth + 0.34)
+    block(-wide, s.x - s.wide, mouth, foot)
+    box(0, 0.35, 1.88, 3.34)
+    box(0.52, 1.98, 0, 1.18)
+    box(0.85, 1.42, 2.5, 3.05)
+    box(2.15, 2.72, 1.85, 2.35)
+    box(0.64, 1.1, 1.45, 1.9)
+  }
+  const d = dining
+  const [east, south] = [d.x + d.w, d.z + d.d]
+  block(-wide, d.x, top, foot)
+  block(-wide, east, top, d.z)
+  block(east, -a - 0.3, top, 3.2)
+  block(east, east + 0.2, 3.2, south + 0.34)
+  // The piers stand a little slimmer than they are, so that a visitor need not thread them.
+  for (const [from, to] of d.piers) block(d.x + from + 0.1, d.x + to - 0.1, south, south + 0.34)
+  // Table with its chairs, sideboard and mantel.
+  block(d.x + 1.05, d.x + 2.85, d.z + 2.7, d.z + 4.45)
+  block(d.x + 0.9, d.x + 3.05, d.z, d.z + 0.5)
+  block(d.x + 3.6, east, d.z + 2.3, d.z + 4.0)
   // The oval wall, in short straight pieces.
   const n = 20
   for (let i = 0; i < n; i++) {
@@ -162,8 +289,8 @@ function rooms(): Solid[] {
   block(p.x - 0.95, p.x + 0.1, p.door.near - 0.2, p.door.near - 0.14)
   block(p.boudoir.from, p.boudoir.to, p.south, p.south + 0.3)
   // The two cases of pots in the gallery.
-  block(-g.end, -g.end + 0.3, 3.6, 5.1)
-  block(-5.2, -3.7, g.low - 0.3, g.low)
+  block(-4.55, -3.4, 3.2, 3.5)
+  block(-8.4, -7.1, dining.bay.south - 0.35, dining.bay.south)
   for (const [px, pz, w, d, turn] of furnished) {
     const c = (turn * Math.PI) / 180
     list.push({
@@ -192,10 +319,32 @@ const furnished: [x: number, z: number, w: number, d: number, turn: number][] = 
   [0.42, -0.98, 0.45, 0.5, 38],
   [-3.35, -0.03, 0.6, 2.4, 0],
 ]
+function studyWalls(): Solid[] {
+  const s = study
+  const [[w2, z2], [w1, z1]] = garden
+  const wall = (x: number, X: number, z: number, Z: number): Solid => ({
+    x: (x + X) / 2,
+    z: (z + Z) / 2 - salon.z,
+    w: X - x,
+    d: Z - z,
+  })
+  const line = grand.z + s.z - s.alcove.deep
+  return [
+    wall(-w1, s.x, grand.z + s.z, z1),
+    wall(-w1, s.x - s.alcove.wide, line, z1),
+    wall(-w2, s.x - s.alcove.wide, line, z2),
+    wall(-w2, s.x - s.wide, back, z2),
+  ]
+}
 export const solids: Record<string, Solid[]> = {
   '19': [
     ...rooms(),
-    ...garden.map(([w, z]) => at(0, back, z, 2 * w)),
+    // The garden bays, with the study left open inside the western ones.
+    ...garden.map(([w, z]) => {
+      const inner = grand.x + study.x + 0.02
+      return { x: (w + inner) / 2, z: (back + z) / 2 - salon.z, w: w - inner, d: z - back }
+    }),
+    ...studyWalls(),
     at(0, 305.75, grand.z - grand.b, 2 * porch),
     ...[-1, 1].map((s) => at(s * 4.7, 306.8, front[2], 2 * (porch - 4.7))),
     ...[-1, 1].map((s) => at((s * (porch + half[3])) / 2, 304.3, front[2], half[3] - porch + 0.5)),
@@ -236,7 +385,9 @@ export function hotelFloor(x: number, z: number) {
     const out = Math.max(u - half[3] - 1.1, Math.abs(v - (p.door.near + p.door.far) / 2) - 1)
     return high * Math.max(0, Math.min(1, 1 - out / 0.72))
   }
-  if (u < -g.end - 0.3 || v > g.back + 0.3 || v < -b - 0.3) return 0
+  if (u > study.x - study.wide - 0.1 && u < study.x + 0.1 && v > g.back && v < study.z + 0.1) return high
+  if (u < dining.x - 0.3 || v > g.back + 0.3 || v < -b - 0.3) return 0
+  if (u < dining.x + dining.w + 0.2) return v > dining.z - 0.2 ? high : 0
   const inset = 0.52
   if (Math.hypot(u / (a - inset), v / (b - inset)) < 1) return y
   // Under the windows the salon's floor runs to the wall.

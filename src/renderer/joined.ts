@@ -697,8 +697,12 @@ function join(members: Part[], fine: boolean) {
     const size = type.BYTES_PER_ELEMENT < 4 && a.itemSize === 3 ? 4 : a.itemSize
     const data = new type(vertices * size)
     for (const [g, { base, vertices: n }] of known) {
-      const { array } = g.attributes[name]
-      if (size === a.itemSize) data.set(array.subarray(0, n * size), base * size)
+      const own = g.attributes[name] as T.BufferAttribute
+      const { array } = own
+      // A coarser version can hold its paint in bytes where the full one has fractions.
+      if (kind(own) !== kind(a))
+        data.set(inFormat(g, name, { ...formatOf(first, name), size }, 0, n), base * size)
+      else if (size === a.itemSize) data.set(array.subarray(0, n * size), base * size)
       else
         for (let i = 0; i < n; i++)
           for (let k = 0; k < 3; k++) data[(base + i) * 4 + k] = array[i * 3 + k]
@@ -885,14 +889,15 @@ function parcelOf(gl: WebGL2RenderingContext, groups: Group[]) {
 }
 
 // The shapes as they were built are not needed again once they are joined, unless
-// something that is drawn by itself uses them too.
+// something that is drawn by itself uses them too, or will (`scene.userData.later`).
 function forget(scene: T.Scene, shapes: Iterable<T.BufferGeometry>) {
   const kept = new Set<unknown>()
-  scene.traverse((o) => {
-    const { geometry } = o as T.Mesh
-    if (!geometry) return
-    for (const a of [geometry.index, ...Object.values(geometry.attributes)]) if (a) kept.add(a.array)
-  })
+  const keep = (geometry?: T.BufferGeometry) => {
+    if (geometry)
+      for (const a of [geometry.index, ...Object.values(geometry.attributes)]) if (a) kept.add(a.array)
+  }
+  scene.traverse((o) => keep((o as T.Mesh).geometry))
+  ;((scene.userData.later ?? []) as T.BufferGeometry[]).forEach(keep)
   for (const { index, attributes } of shapes)
     for (const a of [index, ...Object.values(attributes)])
       if (
@@ -1004,6 +1009,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   const swaps = new Set<T.LOD>()
   // The groups in the scene. Those of a place that is still on its way are not.
   const shown = new Set<Group>()
+  const joint = new WeakSet<T.Mesh>()
   // Finishes by what they need to know, so that a later place has nothing to compile.
   const finishes = new Map<string, T.Material>()
   const finishOf = (key: string, make: () => T.Material) => {
@@ -1225,6 +1231,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         shadow: choice(),
       }
       groups.push(group)
+      joint.add(group.mesh)
       added.push(group)
       const draw = (choice: Choice, used: T.Material) => {
         const { counts, starts, copies, triangles, used: pieces, many } = choice
@@ -1850,6 +1857,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         joined.done()
       }
     },
+    // Whether this mesh stands for many joined ones.
+    draws: (mesh: T.Mesh) => joint.has(mesh),
     done() {
       chosen = undefined
       for (const { mesh } of groups) mesh.visible = true

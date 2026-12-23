@@ -43,7 +43,7 @@ export function stagger() {
       const rim = Math.min(u, 1 - u, v, 1 - v) < 0.04
       return [u - 0.5, v, rim ? 0.05 : raised ? 0.045 - 0.02 * b : 0]
     },
-    (_x, _y, z) => (z < 0.01 ? 0xe3dac8 : z > 0.045 ? 0xfaf4e8 : 0xf8f1e4),
+    (_x, _y, z) => (z < 0.01 ? 0xdfdad3 : z > 0.045 ? 0xf7f4ef : 0xf5f1ec),
   )
 }
 // A braided band below it, 1 wide and 1 high.
@@ -56,7 +56,7 @@ export function braid() {
         b = Math.abs(v - 0.5) * 2
       return [u - 0.5, v, b > 0.92 ? 0 : 0.026 * (Math.abs(a - b) < 0.3 ? 1 : 0.25)]
     },
-    (_x, y, z) => (z > 0.02 || Math.abs(y - 0.5) > 0.44 ? 0xfaf4e8 : 0xe6ddcb),
+    (_x, y, z) => (z > 0.02 || Math.abs(y - 0.5) > 0.44 ? 0xf7f4ef : 0xe2ddd6),
   )
 }
 // Bird bath and big stoneware jar beside the hedges.

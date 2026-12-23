@@ -11,6 +11,7 @@ import { fuse, hedge, painted, planting, slab, turned } from '../southKit.ts'
 import { mix } from './plumet.ts'
 import { words } from './gardenPavilions.ts'
 import { faience, shops, walk } from './brickSites.ts'
+import { sheeted } from './sheeted.ts'
 import atlas from './brickAtlas.json' with { type: 'json' }
 
 export const surface = 'patterned brick'
@@ -18,7 +19,7 @@ const { floor, bank } = walk
 const timber = 0x9c7048,
   stone = 0xd2c9b6,
   black = 0x34302c,
-  white = 0xf2eee4
+  white = 0xf0eeea
 // Each drawing in metres: width, foot and head.
 const sheets = { pavilion: [4.6, 2.15, 9.12], bay: [7, 1, 7.1] } as const
 
@@ -157,6 +158,18 @@ function gallery() {
   box(0, 0, at((end + north) / 2), 2 * half - 0.8, 7.1, end - north - 0.1, 0x4d463c)
   whole('cornice', () => cornice(half, (south - end) / 2, 9.1, 1), 0, 0, at(mid))
   whole('long-cornice', () => cornice(half, (end - north) / 2, 7.08, 0.7), 0, 0, at((end + north) / 2))
+  // Grey sheets behind a pale rim. An air photograph of 9 October 1925 (IGN D-117_0035)
+  // shows no brown.
+  const flat = (w: number, d: number, y: number, m: number, n: number) =>
+    sheeted([-w, y, d], [w, y, d], [w, y, -d], [-w, y, -d], m, n, 0xa3a29d, 41 + n)
+  whole('roof', () => flat(half + 0.3, (south - end) / 2 + 0.3, 9.905, 5, 5), 0, 0, at(mid))
+  whole(
+    'long-roof',
+    () => flat(half + 0.15, (end - north) / 2 + 0.1, 7.645, 5, 40),
+    0,
+    0,
+    at((end + north) / 2),
+  )
   for (const [x, dz, bearing] of [
     [0, (south - end) / 2, 0],
     [half, 0, 270],
@@ -212,11 +225,23 @@ function gallery() {
 const pier = -59.5
 function terrace() {
   const { half, x, z, south, north } = shops
-  const { west, wall, edge, east, top, tread, rise, count, garden, last } = walk
+  const { west, wall, edge, east, top, tread, rise, count, garden, last, wide } = walk
   const at = (q: number) => q - z,
     lx = (q: number) => q - x
   const outline = (points: [number, number][]) =>
     new T.Shape(points.map(([u, v]) => new T.Vector2(lx(u), -at(v))))
+  // Up to the backs of the Danish rooms, and past the northern one out to the wide edge.
+  const behindDanes: [number, number][] = [
+    [edge, 196.6],
+    [-52.05, 196.6],
+    [-52.05, 182.2],
+    [-52.9, 182.2],
+    [-52.9, 163],
+    [-52.05, 163],
+    [-52.05, wide.end],
+    [wide.edge, wide.end],
+    [wide.edge, north],
+  ]
   // No photograph looks down on the walk. The gravel at its foot goes on over it,
   // up to a stone edge at the head of the steps.
   const strew = (name: string, points: [number, number][]) =>
@@ -232,7 +257,7 @@ function terrace() {
     [-52.9, 233.7],
     [-52.9, 218],
     [edge, 218],
-    [edge, north],
+    ...behindDanes,
   ])
   strew('south', [
     [x - half, south],
@@ -250,7 +275,7 @@ function terrace() {
           bevelEnabled: false,
         }).rotateX(-Math.PI / 2),
         (u, _y, v) =>
-          mix(0xc9c0ac, 0xddd5c3, 0.5 + 0.25 * Math.sin(1.7 * u + 0.6 * v) + 0.25 * Math.sin(2.3 * v)),
+          mix(0xc9c0ac, 0xd9d5cd, 0.5 + 0.25 * Math.sin(1.7 * u + 0.6 * v) + 0.25 * Math.sin(2.3 * v)),
       )
     const parts = [
       deck([
@@ -260,7 +285,7 @@ function terrace() {
         [-52.9, 233.5],
         [-52.9, 218],
         [edge, 218],
-        [edge, north],
+        ...behindDanes,
       ]),
       deck([
         [x - half, south - 0.1],
@@ -278,7 +303,7 @@ function terrace() {
           east - west,
           floor - rise * i,
           tread,
-          0xd8d0be,
+          0xd4d0c8,
         ),
       )
     // The cheek at the foot of the Studium Louvre.
@@ -296,7 +321,7 @@ function terrace() {
         new T.ExtrudeGeometry(side, { depth: 0.36, bevelEnabled: false })
           .rotateY(Math.PI / 2)
           .translate(lx(east - 0.1), 0, at(top - 0.1)),
-        0xe2dbca,
+        0xdedbd4,
       ),
     )
     return fuse(...parts)
@@ -313,7 +338,7 @@ function terrace() {
     const tone = (s: number) => (u: number, h: number, w: number) =>
       mix(
         0xc9c0ac,
-        0xe6dfcf,
+        0xe2dfd8,
         0.5 + 0.25 * Math.sin(2.1 * u + s + 3 * h) + 0.25 * Math.sin(6.3 * h + 1.3 * u + w),
       )
     // Coursed base with open joints, a string course, then the plinth of the rail.
@@ -360,21 +385,35 @@ function terrace() {
     const t = Math.min(1, Math.max(0, (u - lx(edge)) / bank))
     return floor * (1 - t) + 0.05 * Math.sin(Math.PI * t) * (1 + Math.sin(2.1 * q)) + 0.01
   }
-  for (const [a, b] of [
-    [north, 148.4],
-    [199.8, 218],
-  ])
+  const wideFall = (u: number, q: number) => fall(lx(edge) + ((u - lx(wide.edge)) * bank) / wide.bank, q)
+  for (const [a, b, from, deep, height] of [
+    [north, wide.way[0], wide.edge, wide.bank, wideFall],
+    [wide.way[1], wide.end, wide.edge, wide.bank, wideFall],
+    [199.8, 218, edge, bank, fall],
+  ] as const)
     grassPlot(
       'brick-bank-' + a,
       [
-        [lx(edge), at(a)],
-        [lx(edge + bank), at(a)],
-        [lx(edge + bank), at(b)],
-        [lx(edge), at(b)],
+        [lx(from), at(a)],
+        [lx(from + deep), at(a)],
+        [lx(from + deep), at(b)],
+        [lx(from), at(b)],
       ],
-      fall,
+      height,
       { fine: 0.3 },
     )
+  // The way down between the two beds.
+  groundForm(
+    'brick-walk-way',
+    () => {
+      const [a, b] = wide.way
+      const run = new T.PlaneGeometry(Math.hypot(wide.bank, floor) + 0.02, b - a)
+        .rotateX(-Math.PI / 2)
+        .rotateZ(-Math.atan2(floor, wide.bank))
+      return run.translate(lx(wide.edge + wide.bank / 2), floor / 2 + 0.006, at((a + b) / 2))
+    },
+    0xcdc8c1,
+  )
 }
 
 export function brickShops(_p: Place) {
@@ -390,7 +429,7 @@ const jar = () => {
     profile.push([0.24 + 0.33 * Math.sin(Math.PI * Math.pow(t, 0.8)) ** 0.85 + 0.03 * t, 1.42 * t])
   }
   profile.push([0.35, 1.47], [0.35, 1.52], [0.27, 1.5], [0, 1.44])
-  return turned(profile, 30, 0xe9e3d5)
+  return turned(profile, 30, 0xe6e3dd)
 }
 function bench() {
   const red = 0x8a4a38,
@@ -408,7 +447,7 @@ function bench() {
 export function danishLedge() {
   const front = faience.d / 2
   // Ledge with two jars and a bench between them.
-  box(-1.9, 0, front + 0.8, 8.6, floor, 1.6, 0xe6dfd0)
+  box(-1.9, 0, front + 0.8, 8.6, floor, 1.6, 0xe2dfd9)
   for (const x of [-5.6, -1.3]) {
     whole('jar', jar, x, floor, front + 0.85)
     planting('ball', x, floor + 1.4, front + 0.85, 0.6, 0.5, 0.6)
@@ -417,6 +456,6 @@ export function danishLedge() {
   hedge(-2.6, 0, front + 1.95, 5.6, 0.62, 0.7)
   hedge(1.9, 0, front + 1.5, 2.6, 1.6, 1.5)
   // Steps from the walk down to the garden, along the ledge.
-  for (let i = 0; i < 5; i++) box(-7.1 + i * 0.34, 0, front + 2.5, 0.34, floor - i * 0.15, 1.8, 0xe2dbcb)
-  box(-6.5, 0, front + 3.5, 1.9, 0.5, 0.25, 0xe6dfd0)
+  for (let i = 0; i < 5; i++) box(-7.1 + i * 0.34, 0, front + 2.5, 0.34, floor - i * 0.15, 1.8, 0xdedbd4)
+  box(-6.5, 0, front + 3.5, 1.9, 0.5, 0.25, 0xe2dfd9)
 }

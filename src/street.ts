@@ -65,6 +65,8 @@ import { both } from './kit'
 // Keep the deepest part of the last cut 5 mm clear of the end wall.
 const linaCheek = { scale: 0.52 / 0.58, first: 0.425, lift: 0.011 }
 const ivory = 0xfff7ec,
+  // The unlit bulbs are dull glass, hardly paler than the plaster in A47154 and A47195.
+  bulb = 0xd0ccc3,
   iron = 0x282626
 const cube = new T.BoxGeometry()
 const bead = new T.SphereGeometry(1, 8, 6)
@@ -72,6 +74,19 @@ const bead = new T.SphereGeometry(1, 8, 6)
 const socket = new T.CylinderGeometry(1, 1, 1, 7, 1, true)
 const column = new T.CylinderGeometry(1, 1, 1, 12)
 const plane = new T.PlaneGeometry()
+// Where two blocks run into each other, the end of one is buried in the next with its
+// front edge exactly in the shared face. From the street that edge flickered as a thin
+// dark seam. Pull the edge back into the wall; `ends` picks the left, the right or both.
+function buryEnds(geo: T.BufferGeometry, ends: readonly number[]) {
+  const { position, normal } = geo.attributes
+  for (let i = 0; i < position.count; i++)
+    if (ends.some((end) => normal.getX(i) * end > 0.9) && position.getZ(i) > 0.49) position.setZ(i, 0.46)
+  return geo
+}
+const jambs: Record<number, T.BufferGeometry> = {
+  [-1]: buryEnds(new T.BoxGeometry(), [-1]),
+  [1]: buryEnds(new T.BoxGeometry(), [1]),
+}
 // A receiver needs its own attribute table for the baked light offset.
 // Keep immutable geometry shared. Primitive subclasses carry dimensions
 // used for culling and grid reduction, so preserve their existing copies.
@@ -223,17 +238,47 @@ const ceilingRail = casting(
     ...ribSection.map(([x, d]) => new T.Vector2(x, -d)),
   ],
 ).rotateY(Math.PI / 2)
-const ceilingTie = casting(
-  [new T.Vector2(-0.175, 0.006), new T.Vector2(0.175, 0.006)],
-  [
-    [-0.175, -0.035],
-    [-0.165, -0.048],
-    [-0.145, -0.052],
-    [0.145, -0.052],
-    [0.165, -0.048],
-    [0.175, -0.035],
-  ].map(([x, y]) => new T.Vector2(x, y)),
-)
+// A45530. A cross piece is straight along a painted panel and swells out over
+// the plain red one, about 4 cm at its middle. `sides` are the edges that swell.
+function tie(half: number, top: number, bottom: number, sides: readonly (-1 | 1)[]) {
+  const shape = new T.Shape(
+    [
+      [-half, top],
+      [half, top],
+      [half, bottom + 0.017],
+      [half - 0.01, bottom + 0.004],
+      [half - 0.03, bottom],
+      [0.03 - half, bottom],
+      [0.01 - half, bottom + 0.004],
+      [-half, bottom + 0.017],
+    ].map(([x, y]) => new T.Vector2(x, y)),
+  )
+  const geo = new T.ExtrudeGeometry(shape, {
+    depth: 1,
+    steps: sides.length ? 14 : 1,
+    bevelEnabled: false,
+  })
+  geo.translate(0, 0, -0.5)
+  const p = geo.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      side = Math.sign(x) as -1 | 1
+    if (sides.includes(side)) p.setX(i, x + side * 0.038 * (1 - 4 * p.getZ(i) ** 2))
+  }
+  geo.computeVertexNormals()
+  return geo
+}
+const tieSet = (half: number, top: number, bottom: number) => ({
+  [-1]: tie(half, top, bottom, [-1]),
+  0: tie(half, top, bottom, []),
+  1: tie(half, top, bottom, [1]),
+})
+const ceilingTies = tieSet(0.175, 0.006, -0.052),
+  portalTies = tieSet(0.098, 0.018, -0.08)
+// Which edge of the cross piece before row `i` borders a red panel.
+function redSide(row: number, col: number, first: boolean, last: boolean): -1 | 0 | 1 {
+  return (row + col) % 2 ? (last ? 0 : 1) : first ? 0 : -1
+}
 // The lamp channels meet narrow side returns. A45530 shows a step on
 // both sides and a very narrow bright outside edge in raking light.
 const ceilingMargin = casting(
@@ -258,8 +303,8 @@ function arc(w: number, y: number, rise: number) {
 // All instances share its full depth grid, normals and horizon shading.
 const panel = folding(carving()),
   pierPanel = hanging()
-// A47195. The cast is only a shade lighter than the limewashed wall.
-const castStone = 0xf5e8cf,
+// The casts have the colour of the wall around them in A47154.
+const castStone = 0xf3e9d8,
   pierStone = 0xf3e9da // no yellower than the shaft in A47154
 const castSize = new T.Vector3(2.754, 1.73, 0.52)
 const westCuts = [
@@ -305,7 +350,7 @@ const crown = (y: number) => arc(2.875, y, 0.708)
 // lower against the lintel, and A47154 up to 15 cm higher.
 const fields = [0, 0.34, 1, 1.34, 0.9].map((fall) => ({
   fall,
-  shape: casting(crown(6.11), line(2.875, 3.766 + fall), true),
+  shape: buryEnds(casting(crown(6.11), line(2.875, 3.766 + fall), true), both),
 }))
 const cornice = casting(crown(6.29), arc(2.875, 5.946, 0.767))
 const lip = casting(arc(2.875, 5.874, 0.773), arc(2.875, 5.569, 0.85))
@@ -425,7 +470,7 @@ function block(
       const x = (width * j) / n,
         h = y + rise * (j / n) ** 2
       put(socket, bronze, 0x706050, x, h - 0.046, 0.067, 0.014, 0.148, 0.014, Math.PI / 2)
-      put(bead, stone, ivory, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
+      put(bead, stone, bulb, x, h - 0.05, 0.13, 0.023, 0.032, 0.023)
     }
   }
   // A47154 and A45530, each through its own fitted camera, agree to 3 cm: one
@@ -543,7 +588,7 @@ function block(
           const u = 0.075 + 0.2305 * j,
             h = 4.783 + 0.1111 * (u - 2.322) ** 2
           put(socket, bronze, 0x706050, i * u, h + 0.046, 0.137, 0.012, 0.036, 0.012)
-          put(bead, stone, ivory, i * u, h, 0.137, 0.024, 0.034, 0.024)
+          put(bead, stone, bulb, i * u, h, 0.137, 0.024, 0.034, 0.024)
         }
       }
       reinePair(put, m, cube, plane, wall)
@@ -562,13 +607,14 @@ function block(
           const h = 6.48 + 0.126 * (u - westCentre) ** 2
           for (const k of both) {
             put(socket, bronze, 0x706050, k * u, h + 0.004, 0.067, 0.014, 0.148, 0.014, Math.PI / 2)
-            put(bead, stone, ivory, k * u, h, 0.13, 0.023, 0.032, 0.023)
+            put(bead, stone, bulb, k * u, h, 0.13, 0.023, 0.032, 0.023)
           }
         }
       }
     } else {
       place(-fall)
-      put(shape, stucco, wall, 0, 0, -depth / 2, 1, 1, depth)
+      // Two millimetres into each neighbour, so no slit opens between them.
+      put(shape, stucco, wall, 0, 0, -depth / 2, 1.0014, 1, depth)
       put(cornice, stucco, ivory, 0, 0, -0.355, 1, 1, 0.976)
       put(lip, stucco, 0xe5dcca, 0, 0, -0.075, 1, 1, 0.324)
       lights(2.74, 5.916, 0.691, 13)
@@ -637,8 +683,8 @@ function block(
       const shared = i * dir * sign === (index % 2 ? 1 : -1)
       const jamb = extra + (shared ? 0.0055 : 0)
       const foot = extra + (shared ? 0.004 : 0)
-      put(cube, stucco, wall, i * (2.414 + jamb / 2), 1.877, -0.38, 0.911 + jamb, 3.788, 0.762)
-      put(cube, stucco, 0xd6ccb9, i * (2.414 + foot / 2), 0.237, -0.367, 0.914 + foot, 0.222, 0.833)
+      put(jambs[i], stucco, wall, i * (2.414 + jamb / 2), 1.877, -0.38, 0.911 + jamb, 3.788, 0.762)
+      put(jambs[i], stucco, 0xd6ccb9, i * (2.414 + foot / 2), 0.237, -0.367, 0.914 + foot, 0.222, 0.833)
       if (piano || gloves) continue
       put(cube, stucco, 0xd5cab8, i * 1.9, 1.98, -0.128, 0.132, 3.5, 0.192)
       // Return into the lining at 1.834 and meet the ceiling at 3.685.
@@ -680,9 +726,11 @@ function block(
       quayWindow(put, m, cube, plane, index, m.secondaryGlass)
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
     else if (westAvenue && index === 3) insetShop(put, m, cube, plane, glass)
-    else if (!herbst)
+    // The river front of À la Reine d'Angleterre stands back, behind an open porch.
+    else if (!herbst && !furrierBack)
       put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
-    if (!herbst || outer) put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
+    if ((!herbst || outer) && !furrierBack)
+      put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
     put(cube, bronze, 0x2e2621, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
     if (herbst && !outer) {
       at(x, deck(0, z), decorator.z, -Math.PI / 2)
@@ -825,9 +873,17 @@ function block(
       )
       // Each course of the plinth turns the corner. It runs on to the face of the
       // side plinth, 12 cm out, and 2 mm past it, or a notch or a seam stays between the two blocks.
-      const foot = (paint: number, inner: number, y: number, z: number, h: number, d: number) => {
+      const foot = (
+        paint: number,
+        inner: number,
+        y: number,
+        z: number,
+        h: number,
+        d: number,
+        reach = 0.122,
+      ) => {
         const from = half - inner,
-          to = 2.75 + projection / 2 + 0.122
+          to = 2.75 + projection / 2 + reach
         put(cube, stucco, paint, (i * (from + to)) / 2, y, z, to - from, h, d)
       }
       if (delza) {
@@ -835,10 +891,14 @@ function block(
         foot(0xf4ebdd, 0.035, 0.442, -0.222, 0.018, 0.674)
         foot(0xcfc4b4, 0.055, 0.145, -0.202, 0.09, 0.74)
       } else if (lina) {
-        foot(0xc4baaa, -0.009, 0.32, -0.145, 0.306, 0.568)
-        foot(0xe1dacc, -0.002, 0.479, -0.144, 0.024, 0.607)
-        foot(0xb8b0a2, 0, 0.171, -0.135, 0.075, 0.633)
-      } else foot(0xd8cfbe, 0.02, 0.303, -0.223, 0.442, 0.669)
+        foot(0xe5ddc8, -0.009, 0.32, -0.145, 0.306, 0.568)
+        foot(0xe9e2d3, -0.002, 0.479, -0.144, 0.024, 0.607)
+        foot(0xd6cebc, 0, 0.171, -0.135, 0.075, 0.633)
+      } else {
+        // Here the side plinth makes the corner. Its end lay 1 mm behind this block,
+        // and seen edge-on it came through as a white dashed line.
+        foot(0xe5ddc8, 0.02, 0.32, -0.223, 0.398, 0.669, 0.06)
+      }
       // In A47154 the sharp ridges have the same pitch as on DELZA.
       if (carved) {
         put(carvedJamb(i, 2, delza), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
@@ -912,13 +972,15 @@ function block(
     // the same fall round to the river. Step the whole roof down.
     const stepAt = side > 0 && s < 0 && long ? -piers[2] - p.z : undefined
     const scale = side < 0 || s > 0 || terminal ? 0.82 : 1
-    const cuts: [axis: number, radius: number, head?: number][] =
+    const cuts: [axis: number, radius: number, head?: number, keep?: number][] =
       lastSouth && side > 0 ? [[dimRoom.z, dimRoom.half, 3.5 / scale]] : []
     if (long && side > 0)
       cuts.push(
         ...((s < 0
           ? [[-(piers[2] + 3 * piers[3]) / 4, 1.94]]
           : [
+              // The room of Gants Alexandre ends in a wall of its own.
+              [(piers[0] + 3 * piers[1]) / 4 - twinShift, 1.83, 3.95, 0.96],
               [decorator.z, 1.74],
               [dumasZ, 1.6],
             ]) as typeof cuts),
@@ -930,6 +992,15 @@ function block(
         // Both photographs of the Boutique Simultané look through it.
         [-(piers[0] + 3 * piers[1]) / 4, 2.03, 4.32],
       )
+    if (long && side < 0 && s > 0) {
+      // The rooms of Siégel, Becker and Pleyel run deeper than the avenue side of the wall.
+      cuts.push(
+        [(piers[0] + 3 * piers[1]) / 4 - 0.24, 1.07, 5.03, 1.36],
+        [(3 * piers[0] + piers[1]) / 4 + 0.84, 1.43, 4.75, 0.31],
+        // Pleyel, with the piano and the papered wall behind it.
+        [(3 * piers[1] + piers[2]) / 4 + shopShift(2) + 0.26, 1.95, 4.4, 0.42],
+      )
+    }
     core(
       p,
       wall,
@@ -1103,7 +1174,10 @@ function block(
             )
         const reaches = lastSouth || (eastCentre && central)
         const base = reaches ? run + 0.02 : 2.714
-        put(cube, stucco, 0xe5ddc8, step * (base / 2 - 0.009), 0.32, -0.078, base, 0.398, 0.398)
+        // Out to the front of the plinth round the corner, and 1 mm past it.
+        const early = delzaReturn || linaEnd ? 0.009 : 0.1125,
+          end = base - 0.009
+        put(cube, stucco, 0xe5ddc8, step * ((end - early) / 2), 0.32, -0.078, end + early, 0.398, 0.398)
         // Cross the end seam under the southern return up to the pier.
         const moulding = reaches ? run + 0.04 : terminal && k < 0 ? 3.12 : 2.802
         put(cube, stucco, ivory, step * (moulding / 2 - 0.011), 4.174, -0.037, moulding, 0.132, 0.32)
@@ -1218,7 +1292,7 @@ function block(
           turn * width,
           0.034,
           turn * depth,
-          paint ? 0xffffff : soffitRed,
+          paint ? 0xffffff : central ? 0x695e5d : soffitRed,
           paint ? artFinish : fieldFinish,
           paint ? face : cube,
         )
@@ -1255,12 +1329,12 @@ function block(
             length - start,
             1,
             1,
-            0xaea89e,
+            0xaeadad,
             overhead,
             ceilingRail,
           )
           for (let i = 0; i < joints.length - (slope ? 1 : 0); i++) {
-            board(u(joints[i]), 0.08, k * pitch, 0.032, 0.033, 0.032, ivory, stone, bead)
+            board(u(joints[i]), 0.08, k * pitch, 0.032, 0.033, 0.032, bulb, stone, bead)
           }
         }
         for (let v = -1; v <= 1; v++) {
@@ -1274,9 +1348,11 @@ function block(
               trim ? (front - start) / 0.35 : 1,
               1,
               pitch - 0.4,
-              0xbab7ac,
+              0xbabdbc,
               overhead,
-              ceilingTie,
+              ceilingTies[
+                (redSide(i, v, i === 0, i === joints.length - 1) * (j === 2 ? -1 : 1)) as -1 | 0 | 1
+              ],
             )
             if (i === joints.length - 1) break
             const first = joints[i] + (trim ? 0.089 : 0.166)
@@ -1291,12 +1367,22 @@ function block(
         board(0.5, 0.036, k * 1.412, length, 0.112, 0.209, 0xbbb099)
         // At the two changes of slope only the flat board carries the joint bulb.
         for (let l = j === 2 ? 1 : 0; l <= rows - (j === 0 ? 1 : 0); l++)
-          board(l / rows, 0.101, k * 1.412, 0.049, 0.04, 0.049, ivory, stone, bead)
+          board(l / rows, 0.101, k * 1.412, 0.049, 0.04, 0.049, bulb, stone, bead)
       }
       for (let v = -1; v <= 1; v++) {
         for (let l = 0; l < rows; l++) {
           field(l, v, (l + 0.5) / rows, 1.412, length / rows - 0.12, 1.216)
-          board(l / rows, 0.031, v * 1.412, 0.196, 0.098, 1.257, 0xb8a991)
+          board(
+            l / rows,
+            0,
+            v * 1.412,
+            1,
+            1,
+            1.257,
+            0xb8a991,
+            stucco,
+            portalTies[redSide(l, v, l === 0, false)],
+          )
         }
       }
     }
@@ -1306,7 +1392,7 @@ function block(
       for (const { x, y } of lampStations(rim)) {
         if (center - k * x > stop) continue
         put(socket, bronze, 0x66544a, x, y, 0.064, 0.017, 0.145, 0.017, Math.PI / 2)
-        put(bead, stone, ivory, x, y, 0.134, 0.026, 0.029, 0.026)
+        put(bead, stone, bulb, x, y, 0.134, 0.026, 0.029, 0.026)
       }
       for (let j = 0; j < 7; j++) {
         const face = grid('rim:' + half + ':' + j, () => folding(archRelief(opening, rim, j), 'xy'))

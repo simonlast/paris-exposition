@@ -65,8 +65,8 @@ test('every picture that a statement names is counted', () => {
 test('the light of the ground keeps out of a finish that is full', () => {
   const own = (n) => Array.from({ length: n }, (_, i) => `uniform float a${i}; uniform sampler2D b${i};`)
   const material = new T.MeshStandardMaterial({ map: new T.Texture() })
-  assert.ok(hasRoom(material, own(7).join(' ')))
-  assert.ok(!hasRoom(material, own(8).join(' ')))
+  assert.ok(hasRoom(material, own(8).join(' ')))
+  assert.ok(!hasRoom(material, own(9).join(' ')))
 })
 
 test('a name with two meanings, or too much that differs, keeps finishes apart', () => {

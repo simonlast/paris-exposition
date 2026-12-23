@@ -18,7 +18,7 @@ def crop(file, dx=0, dy=0):
 
 
 p = crop(root / "public/photos/full/A47152S.jpg")
-q = crop(root / "public/photos/full/A47153S.jpg", -7, 4)
+q = crop(root / "research/photographs/full/A47153S.jpg", -7, 4)
 
 
 def find(p, lo):
