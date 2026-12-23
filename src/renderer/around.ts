@@ -24,6 +24,8 @@ const lowest = -0.35,
   bend = 1.5
 // Metres above the water from which the pictures are taken.
 const lift = 0.3
+// Steps along a mirrored ray.
+const paces = 40
 const near = 0.04,
   far = 3000,
   side = 1536
@@ -148,8 +150,12 @@ export const aroundGLSL = `
     vec3 from=at-aroundFrom[slot].xyz;
     // Some basins are drawn as a window at the rim, with the water lower down.
     float floorAt=max(from.y,${f(-lift)})+.03;
-    float before=0.,t=.05; vec3 look=ray; int layer=0;
-    for(int i=0;i<30;i++){
+    // Even steps as seen from where the picture was taken, so that nothing narrow is
+    // stepped over, near or far.
+    float off=length(from),sweep=acos(clamp(dot(from,ray)/off,-1.,1.)),before=0.;
+    vec3 look=ray; int layer=0;
+    for(int i=1;i<${paces};i++){
+      float turned=sweep*float(i)/${paces}.,t=off*sin(turned)/max(1e-4,sin(sweep-turned));
       vec3 q=from+ray*t; float l=length(q),s=aroundFar(q/l,slot,layer);
       if(!aroundClear(q,l,s,floorAt)){
         float lo=before,hi=t;
@@ -160,9 +166,9 @@ export const aroundGLSL = `
         q=from+ray*hi; l=length(q); s=aroundFar(q/l,slot,layer);
         // Passing behind something is not meeting it.
         if(l-s<.02+.012*l||layer==1){ look=q/l; break; }
-        layer=1; t=hi; continue;
+        layer=1; before=hi; continue;
       }
-      before=t; t*=1.3;
+      before=t;
     }
     seen=aroundLight(look,slot,layer);
     return aroundFrom[slot].w;

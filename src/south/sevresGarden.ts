@@ -349,7 +349,7 @@ function lilies(u: number, v: number) {
     parts: T.BufferGeometry[] = []
   for (const [x, z] of trays) {
     const half = 0.215,
-      wood = 0x5c5a48
+      wood = 0x474638
     for (const s of both) {
       parts.push(slab(x + s * half, 0.001, z, 0.024, 0.002, 2 * half, wood))
       parts.push(slab(x, 0.001, z + s * half, 2 * half, 0.002, 0.024, wood))

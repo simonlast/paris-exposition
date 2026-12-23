@@ -72,6 +72,9 @@ const bend = `
   vec3 ray=reflect(sight,normalize(n-side*tilt.x-rise*tilt.y));`
 const pane = `
   mirrored=mix(daylight,min(mirrored,vec3(24.)),shown);
+  // The sky of the scene is dimmer beside a shaded white wall than a real one. In the
+  // plates its reflection lies as a pale veil over the upper half of a window.
+  mirrored*=1.+1.1*smoothstep(.03,.16,ray.y)*smoothstep(.1,.32,dot(mirrored,vec3(.2126,.7152,.0722)));
   // Both faces of the sheet reflect, and again inside it.
   float face=.043+.957*pow(1.-min(1.,abs(dot(sight,n))),5.);
   float sheet=mix(2.*face/(1.+face),.84,coat);

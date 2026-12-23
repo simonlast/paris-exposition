@@ -32,13 +32,15 @@ export const waterGLSL = `${aroundGLSL}
   // and \`murk\` the color of deep water here.
   vec3 waterSeen(vec3 at,vec3 look,vec3 up,vec3 mirror,vec3 lit,vec3 murk){
     float down=clamp(-dot(look,up),0.,1.);
-    float back=.02+.98*pow(1.-down,5.);
+    // A little more than the law gives, because film shows less of a dark bottom than of
+    // what lies on it. The plates have almost black water.
+    float back=min(1.,1.3*(.02+.98*pow(1.-down,5.)));
     vec3 under=refract(look,up,.75);
     float path=.42/max(.3,-under.y);
     vec2 spot=at.xz+under.xz*path;
     // Silt lies in soft drifts over the stone.
     float drift=waterNoise(spot*2.3)*.55+waterNoise(spot*6.1+4.)*.3+waterNoise(spot*17.)*.15;
-    vec3 ground=mix(vec3(.12,.107,.072),vec3(.045,.043,.025),smoothstep(.3,.68,drift));
+    vec3 ground=mix(vec3(.075,.067,.045),vec3(.028,.027,.016),smoothstep(.3,.68,drift));
     ground*=.86+.28*waterNoise(spot*43.);
     vec3 body=mix(murk,ground,exp(-path*vec3(2.6,2.4,3.2)))*lit;
     vec3 c=mix(body,mirror,back);

@@ -30,7 +30,7 @@ export function pondWater() {
          {
            // Lily leaves lie on the water. Their wax throws back the sky, nearly white
            // from low down in A45501S.
-           if(vColor.g>.09){
+           if(vColor.g>.045){
              float low=1.-clamp(normalize(cameraPosition-pondAt).y,0.,1.);
              outgoingLight=totalDiffuse+getIBLIrradiance(normal)*RECIPROCAL_PI*(.04+.75*low*low*low*low);
            }else{
