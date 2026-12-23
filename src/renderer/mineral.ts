@@ -527,7 +527,7 @@ ${slabs}
             // Tar behind the main gate kept no drifts of dust: an even, fine surface with
             // a few long wheel lines (A46137S).
             float tar_=${bank ? '(1.-smoothstep(-170.,-162.,surfacePoint.z))*step(-60.,surfacePoint.x)*step(surfacePoint.x,60.)' : '0.'};
-            Dusty road=dusty(p,lane*vec2(1.,tar_>0.?7.:1.),dx,dy,sunLean,.3*verge_-.2*tar_,.5-.2*tar_);
+            Dusty road=dusty(p,lane*vec2(1.,tar_>0.?7.:1.),dx,dy,sunLean,.3*verge_-.2*tar_${deck ? '-.1' : ''},${deck ? '.25' : '.5-.2*tar_'});
             // Roads lay a shade darker than the walks beside them: 0.92 of
             // their tone in the vertical air photograph of 24 May 1925. North of the river the
             // square is as pale as its walks (A45534).
@@ -574,10 +574,13 @@ ${slabs}
               deck
                 ? `// Dark, dusty streaks along the traffic on the bridge: close together beside
             // the gutter, single ones farther out (A47154).
-            vec2 run_=vec2(surfacePoint.x*.41,surfacePoint.z*.053);
+            vec2 run_=vec2(surfacePoint.x*.41,surfacePoint.z*.034);
             float streak=.62*texture2D(wearMap,run_+.11).b+.38*texture2D(wearMap,run_*vec2(.37,.61)+.47).b;
             float beside=(1.-smoothstep(.15,1.7,${gutterX.toFixed(4)}-abs(surfacePoint.x)));
-            g.colour*=1.05-.12*beside*smoothstep(.42,.72,streak)-.05*smoothstep(.55,.85,streak);`
+            g.colour*=1.05-.17*beside*smoothstep(.4,.72,streak)-.1*smoothstep(.5,.8,streak)+.05*(1.-smoothstep(.25,.5,streak));
+            // Wheels ground the stones to dust in the lanes. In the air photograph of 24 May 1925 the
+            // road here is less than half as bright as the southern avenue. We go part of the way.
+            g.colour*=vec3(.86,.865,.87);`
                 : ''
             }
             groundRough=.94;
@@ -597,10 +600,10 @@ ${soil}
           if(channel>0.){
             vec4 swept=texture2D(wearMap,surfacePoint.xz*.43+.31), grit=texture2D(wearMap,surfacePoint.xz*3.7);
             // Along the southern avenue the strip is broader (A45504S, A46213S).
-            float wide=.08+.26*swept.b${bank ? '+smoothstep(205.,225.,surfacePoint.z)*(.1+.42*swept.g)' : ''};
+            float wide=${deck ? '.14+.34*swept.b' : '.08+.26*swept.b'}${bank ? '+smoothstep(205.,225.,surfacePoint.z)*(.1+.42*swept.g)' : ''};
             float dirt=1.-smoothstep(.3*wide,wide,-kerbside+.12*(grit.b-.5));
             g.colour*=1.-.12*channel;
-            g.colour=mix(g.colour,vec3(.25,.225,.185)*(.7+.6*grit.g),dirt*(.35+.4*swept.g${bank ? '+.15*smoothstep(205.,225.,surfacePoint.z)' : ''})*paved);
+            g.colour=mix(g.colour,vec3(.25,.225,.185)*(.7+.6*grit.g),dirt*(.35+.4*swept.g${bank ? '+.15*smoothstep(205.,225.,surfacePoint.z)' : '+.12'})*paved);
           }`
             : ''
         }
