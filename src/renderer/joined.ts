@@ -1775,7 +1775,12 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     bits = new Uint32Array(roll.bits.length)
     for (const group of cards) group[pass].triangles = 0
     const list = all.boxes()
-    for (const n of roll.list) {
+    for (let n = 0; n < all.things.length; n++) {
+      if (!(roll.bits[n >> 5] & (1 << (n & 31)))) {
+        // Most of 32 at a time, if none of them shows.
+        if (!roll.bits[n >> 5]) n |= 31
+        continue
+      }
       if (outside(list, 6 * n)) continue
       const { box, mesh } = all.things[n]
       if (hidden?.(box, mesh)) continue
@@ -1961,6 +1966,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     if (probe?.plain !== undefined) group.all ??= group.items
     group.items = group.items.filter(({ whole }) => !laid.has(whole))
     group.bounds = undefined
+    // Most are left with nothing. They would still be asked in every frame.
+    if (made.number !== undefined && !group.items.length && !group.all) {
+      shown.delete(group)
+      group.mesh.removeFromParent()
+    }
     shown.add(made)
     scene.add(mesh)
   }

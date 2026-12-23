@@ -208,7 +208,7 @@ for (const name of list) {
       let i = 0
       for (; i < 60; i++) {
         window.cleared = i > 2
-        window.chosen = i > 8
+        window.chosen = i > 4
         const a = performance.now()
         draw(v, i * 33)
         const b = performance.now()

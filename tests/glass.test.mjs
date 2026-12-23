@@ -120,6 +120,27 @@ test('An eye that only turns keeps what a window shows, until it rests', () => {
   assert.deepEqual(frame(1.5), [1, false], 'and after each step')
 })
 
+test('A window at the edge of the screen is not drawn in every frame of a turn', () => {
+  // A row that runs out of the picture on both sides.
+  const row = Array.from({ length: 9 }, (_, i) => [4 * i - 16, 1.7, 4, 3.6, 3, Math.PI])
+  const { scene, sheets } = street(...row)
+  assert.equal(sheets.length, 1)
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(0, 1.7, -3)
+  const renderer = recorder()
+  const update = windowMirrors(sheets)
+  let drawn = 0
+  for (let i = 0; i < 60; i++) {
+    renderer.drawn.length = 0
+    const a = 0.5 * Math.min(1, i / 40)
+    const frustum = look(eye, [7 * Math.tan(a), 1.7, 4])
+    const more = update({ renderer, scene, eye, frustum, light: 'walk', still: false })
+    if (i <= 40) drawn += renderer.drawn.length
+    else assert.deepEqual([renderer.drawn.length, more], [i === 41 ? 1 : 0, false], `at rest, ${i}`)
+  }
+  assert.ok(drawn <= 9, `${drawn} times in 41 frames`)
+})
+
 test('Small windows wait while the scene opens', () => {
   const far = Array.from({ length: 3 }, (_, i) => [8.5 + i, 2, 30 + 6 * i, 1, 1, Math.PI])
   const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI], ...far)
