@@ -4,6 +4,7 @@ import * as T from 'three'
 import { boxOf } from '../geometry/numbers.ts'
 import { shopOccluders } from './occluders.ts'
 import { hasVersions } from './joined.ts'
+import { cutting } from './cutting.ts'
 import { cornersOf } from './later.ts'
 
 // The main view uses the city (0), both rows (1,2) and glass (3).
@@ -167,6 +168,30 @@ export function reduceGrid(grid: T.PlaneGeometry, step: number) {
 }
 
 const bulb = new T.OctahedronGeometry()
+// A carved grid without what it needs to fold into a simpler one, and the rows of it
+// that are drawn.
+const flats = new WeakMap<T.BufferGeometry, T.BufferGeometry>()
+function unfolded(full: T.PlaneGeometry, rows?: readonly [number, number]) {
+  let flat = flats.get(full)
+  if (!flat) {
+    flat = new T.BufferGeometry()
+    flat.index = full.index
+    const { collapse: _by, target: _to, handoff: _when, ...rest } = full.attributes
+    flat.attributes = rest
+    flat.boundingBox = full.boundingBox
+    flat.boundingSphere = full.boundingSphere
+    flats.set(full, flat)
+  }
+  if (!rows) return flat
+  const cut = new T.BufferGeometry()
+  cut.index = flat.index
+  cut.boundingBox = flat.boundingBox
+  cut.boundingSphere = flat.boundingSphere
+  cut.attributes = flat.attributes
+  const { widthSegments: w } = full.parameters
+  cut.setDrawRange(6 * w * rows[0], 6 * w * (rows[1] - rows[0]))
+  return cut
+}
 const levels = new WeakMap<T.BufferGeometry, ReturnType<typeof reduceGrid>>()
 function lower(g: T.BufferGeometry, tiny: boolean) {
   if (tiny) return { coarse: bulb, delta: new T.Vector3(0.45, 0.45, 0.45), step: 1 }
@@ -212,6 +237,12 @@ export function detailSet(scene: T.Scene) {
     walls.register(mesh)
     const layer = reflectedRow(row)
     let full = mesh.geometry
+    if (cutting && !tiny) {
+      if (full.attributes.collapse) mesh.geometry = unfolded(full as T.PlaneGeometry, rows)
+      bounds(mesh)
+      mesh.layers.enable(layer)
+      return
+    }
     const level = lower(full, tiny)
     bounds(mesh, level?.coarse)
     if (!level) {

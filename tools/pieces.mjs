@@ -1,4 +1,4 @@
-// Cut shapes into pieces (src/renderer/refine.ts) ahead of time, on all cores but
+// Cut shapes into pieces (src/marquetry/shape.ts) ahead of time, on all cores but
 // one. Cutting the whole fair takes many minutes, so every result is kept in
 // node_modules/.cache/pieces under a mark of what went in: the numbers of the shape
 // and the code that cuts. Only what changed is cut again.
@@ -25,7 +25,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const bytes = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength)
 
 if (!isMainThread && parentPort) {
-  const { cutShape } = await import('../src/renderer/refine.ts')
+  const { cutShape } = await import('../src/marquetry/shape.ts')
   parentPort.on('message', async (job) => {
     try {
       parentPort.postMessage({ cut: await cutShape(job) })
@@ -37,17 +37,19 @@ if (!isMainThread && parentPort) {
 
 const code = () => {
   const hash = createHash('sha256')
-  for (const file of ['src/renderer/refine.ts', 'src/renderer/clusters.ts'])
+  for (const file of ['src/marquetry/shape.ts', 'src/marquetry/cut.ts', 'src/marquetry/file.ts'])
     hash.update(readFileSync(join(root, file)))
   // The version that cuts, as installed.
-  const folder = import.meta.resolve('meshoptimizer').replace(/(\/node_modules\/meshoptimizer\/).*/, '$1')
+  const folder = import.meta
+    .resolve('meshoptimizer')
+    .replace(/(\/node_modules\/meshoptimizer\/).*/, '$1')
   const { version } = JSON.parse(readFileSync(new URL('package.json', folder)))
   return hash.update(version).digest('hex')
 }
 /** What a job is known by. `made` stands for the code that cuts. */
 export function markOf(job, made) {
   const hash = createHash('sha256').update(made)
-  hash.update(JSON.stringify([job.from, job.count, job.scale, !!job.index]))
+  hash.update(JSON.stringify([job.from, job.count, job.scale, !!job.index, job.massed, job.layout]))
   if (job.index) hash.update(job.index.constructor.name).update(bytes(job.index))
   for (const { name, array, size, most, half } of job.numbers)
     hash.update(JSON.stringify([name, array.constructor.name, size, most, !!half])).update(bytes(array))

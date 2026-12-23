@@ -1,5 +1,7 @@
 # Proving that one version is better
 
+Marquetry is the name of the new renderer core, switched on with `?core=new`. Its scores are kept in the [benchmark](bench.md).
+
 Simon, 22 December 2026, about the new renderer: "You should be able to prove it's superior with basically no perceptual" trade-offs. This is how. It compares any two versions of the scene and knows nothing about how they draw.
 
     node tools/proof.mjs speed --old=36675529 --new=911b34e1
@@ -31,7 +33,7 @@ The slow reference is the mean of 64 pictures of a view, each moved by a part of
 
 - **Difference** is [FLIP](https://research.nvidia.com/publication/2020-07_flip-difference-evaluator-alternating-images), for a 13-inch screen at half a metre. Ours gives the same numbers as NVIDIA's program to within 0.001. Look at the worst patch first. A mean hides one broken window.
 - **Flicker** is change from frame to frame that the reference does not make. Read it from the movements named "slowly", less than a pixel a frame. At full speed a wrong shape that moves across the screen counts too.
-- `zoom-<view>.png` holds the place where the versions differ most, five times enlarged: old, new, reference.
+- `zoom-<view>.png` holds the place where the versions differ most, five times enlarged: old, new, reference. The sheets in `blind/` have the reference in the middle and a version on each side. Tell the judge that, or cut the middle out: a judge who took the middle for a version spoiled two judgings.
 
 The reference is not perfect. It keeps the texture sharpness of an ordinary frame, and grass on lawns only follows its own distance rule. The report lists any rule that no longer found its line in the source ([patch.mjs](../tools/proof/patch.mjs)).
 
@@ -45,3 +47,13 @@ Cuts every triangle into 4, 9 or 25 before the renderer sees it and moves each n
 - The line `drawAlike(scene)` after everything is in the scene. Finer shapes go in just before it.
 - If the picture goes on improving after it opens, a promise from `draw.settled()`. Looks and speed are measured after it, and the wait is reported.
 - A drawn picture that can be read from the canvas in the same task as `draw`.
+
+## Where a frame goes
+
+`node tools/proof.mjs cost --old=2afa05e1 --new='2afa05e1?core=new' --bench --only=map,river --gpu` takes one kind of work away at a time and times what is left: hardly any pixels, no draws. The differences are the parts of the frame and add up to the whole of it. Data is sent twice instead of not at all, because leaving it out would spoil the scene. On top of that it leaves out one pass at a time, and swaps the large pictures for a dot, which shows whether they fit in the card's memory.
+
+Draws and their triangles stay one part. Cutting every draw down to one triangle was tried and took longer than drawing all of them, because the driver prepares a list of corners anew when its length changes.
+
+All of it is measured in turn on one page, in a new order every round, so this is far steadier than two visits. Where a version can draw both ways (`renderProbe.plain`), `--together` lets both take turns on that page every few seconds, and says how much longer the new one takes. A movement in `--only`, such as `rise`, lists its longest frame and what our own code did in it. It works on the calls to WebGL and needs nothing from the renderer. `node tools/bench.mjs --add=<folder>` puts the bars on the benchmark page.
+
+`--at='fabert:-127,438,1.62,-166;constantine:108,236,1.62,15'` takes places of your own instead: name, then x, z, height and yaw as in the site's address, and pitch if needed.

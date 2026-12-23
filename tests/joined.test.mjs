@@ -1,15 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { comesLater } from '../src/renderer/later.ts'
-import {
-  hasVersions,
-  inFormat,
-  joinParts,
-  movesAlone,
-  thinsBy,
-  trimsOnly,
-} from '../src/renderer/joined.ts'
+import { hasVersions, joinParts, movesAlone, thinsBy, trimsOnly } from '../src/renderer/joined.ts'
 
 // Stands in for the card and keeps what it is asked to draw.
 function card() {
@@ -28,6 +20,7 @@ function card() {
     drawn,
     shifts,
     getContext: () => gl,
+    getRenderTarget: () => null,
     initTexture() {},
     state: { enable() {}, disable() {} },
     info: { render: { calls: 0, triangles: 0 } },
@@ -42,11 +35,10 @@ function eye(z = 10) {
 }
 const finish = () => new T.MeshStandardMaterial()
 // Every copy that a group draws for the eye, as the shader would find it.
-function copies({ mesh, colour }) {
+function copies({ mesh, first, colour }) {
   const shader = { vertexShader: 'void main() {}', fragmentShader: '', uniforms: {} }
   mesh.material.onBeforeCompile(shader)
   const { data } = shader.uniforms.joinedTable.value.image
-  const first = mesh.geometry.attributes.joinedFirst.getX(0)
   const list = []
   colour.counts.forEach((count, piece) => {
     if (!count) return
@@ -320,8 +312,7 @@ test('only the pieces that hold something go to the card', () => {
   const shader = { vertexShader: 'void main() {}', fragmentShader: '', uniforms: {} }
   mesh.material.onBeforeCompile(shader)
   const { joinedOrder, joinedTable } = shader.uniforms
-  const first = mesh.geometry.attributes.joinedFirst.getX(0)
-  const [{ colour }] = joined.groups
+  const [{ colour, first }] = joined.groups
   const chosen = [...colour.counts.keys()].filter((i) => colour.counts[i])
   chosen.forEach((i, k) => {
     assert.deepEqual(
@@ -333,7 +324,7 @@ test('only the pieces that hold something go to the card', () => {
   // Whoever chooses while it draws sends stretches of the full lists.
   joined.done()
   draw()
-  assert.deepEqual(shifts, [-1, 0, 2996])
+  assert.deepEqual(shifts, [-1, first, first + 2996])
   assert.deepEqual(
     drawn.map((a) => a[8]),
     [7, 3, 4],
@@ -500,69 +491,4 @@ test('the normal map of a statue also turns with its own piece in a shared shade
     assert.match(shader.fragmentShader, /normalize\( joinedTurn \* normal \)/)
     assert.doesNotMatch(shader.fragmentShader, /normalMatrix \*/)
   }
-})
-
-test('a light version is drawn whole in every place until the full shape takes over', async () => {
-  // Large enough for several pieces, so that they are left out one by one.
-  const full = new T.SphereGeometry(1, 120, 60)
-  const light = new T.SphereGeometry(1, 8, 6)
-  const corners = full.index.count
-  comesLater(light, {
-    file: 0,
-    at: 0,
-    vertices: full.attributes.position.count,
-    corners,
-    error: 0.05,
-    far: 0,
-  })
-  const scene = new T.Scene(),
-    set = new T.InstancedMesh(light, finish(), 3)
-  for (let i = 0; i < 3; i++) set.setMatrixAt(i, new T.Matrix4().makeTranslation(3 * i - 3, 0, 0))
-  scene.add(set, new T.Mesh(new T.BoxGeometry(), finish()))
-  scene.updateMatrixWorld()
-  const sent = []
-  const renderer = card()
-  Object.assign(renderer.getContext(), {
-    createBuffer: () => ({}),
-    getParameter: () => null,
-    bindVertexArray() {},
-    bindBuffer() {},
-    bufferData() {},
-    bufferSubData: (_, at, list) => sent.push([at, list]),
-  })
-  const joined = joinParts(renderer, scene)
-  const group = joined.groups.find(({ items }) => items[0].mesh === set)
-  const [wait] = joined.waits
-  joined.prepare(eye(), undefined, false)
-  const drawn = () => copies(group).map(({ place, count }) => [place.elements[12], count])
-  assert.deepEqual(
-    drawn(),
-    [-3, 0, 3].map((x) => [x, light.index.count]),
-  )
-  const show = await joined.fill(wait, full, async () => {})
-  // The corners go behind the ones that are there, and count from their own vertices.
-  const [at, list] = sent.at(-1)
-  assert.equal(at, 4 * wait.start)
-  assert.deepEqual(
-    Array.from(list, (v) => v - wait.base),
-    Array.from(full.index.array),
-  )
-  joined.prepare(eye(), undefined, false)
-  assert.equal(drawn().length, 3)
-  show()
-  joined.prepare(eye(), undefined, false)
-  const total = new Map()
-  for (const [x, count] of drawn()) total.set(x, (total.get(x) ?? 0) + count)
-  assert.deepEqual([...total.values()], [corners, corners, corners])
-})
-test('numbers of a late shape take the format that lies on the card', () => {
-  const g = new T.SphereGeometry(1, 8, 6)
-  const format = { type: Int16Array, size: 4, normalized: true, half: false, plain: [0, 0, 0] }
-  const list = inFormat(g, 'normal', format, 2, 9)
-  for (let i = 0; i < 7; i++)
-    for (let k = 0; k < 3; k++)
-      assert.ok(Math.abs(list[i * 4 + k] / 32767 - g.attributes.normal.getComponent(i + 2, k)) < 1e-4)
-  // What it lacks is as its light version had it.
-  const white = { type: Float32Array, size: 3, normalized: false, half: false, plain: [1, 0.5, 1] }
-  assert.deepEqual([...inFormat(g, 'color', white, 0, 2)], [1, 0.5, 1, 1, 0.5, 1])
 })

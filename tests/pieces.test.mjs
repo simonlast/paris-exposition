@@ -4,14 +4,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 import * as T from 'three'
-import { cutShape, jobOf } from '../src/renderer/refine.ts'
+import { cutShape, jobOf } from '../src/marquetry/shape.ts'
+import { sheetOf } from '../src/marquetry/sheet.ts'
 import { cutAll } from '../tools/pieces.mjs'
 
 const store = mkdtempSync(join(tmpdir(), 'pieces-'))
 after(() => rmSync(store, { recursive: true }))
 const job = (radius, scale = 1) => {
   const g = new T.TorusKnotGeometry(radius, 0.3, 200, 16)
-  return jobOf(g, 0, g.index.count, scale)
+  return jobOf(g, 0, g.index.count, scale, sheetOf(g).layout)
 }
 
 test('Shapes are cut as in the browser, each once, and kept until they change', async () => {

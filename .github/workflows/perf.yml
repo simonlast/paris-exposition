@@ -20,7 +20,7 @@ on:
       proof:
         description: Compare two versions instead (docs/proof.md), by their speed, their looks against a slow reference, or with finer and finer shapes
         type: choice
-        options: ['no', speed, looks, scale, load]
+        options: ['no', speed, looks, scale, load, cost, twins, bench]
         default: 'no'
       old:
         description: For a comparison, a commit, with switches such as 36675529 or main?core=old
@@ -36,7 +36,7 @@ on:
         description: For a comparison, more options, such as --only=garden --minutes=30. For frame, one option, such as --kinds=whole frame,out of view
         type: string
       measure:
-        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, what flickers on a walk, ways to draw the same triangles, joined drawing against separate parts, what the planting costs, how long opening takes, whether shaders compiled from the first second help a first visit, or ways to draw many times today's triangles
+        description: Everything, or only the setup cost of the shaders, the passes of a frame, what kind of work a frame waits for, the steps of the first view, each photo comparison in turn, what flickers on a walk, ways to draw the same triangles, joined drawing against separate parts, what the planting costs, how long opening takes, whether shaders compiled from the first second help a first visit, ways to draw many times today's triangles, a pool of pieces that stays on the card, or pieces that the card chooses itself
         type: choice
         options:
           [
@@ -53,6 +53,8 @@ on:
             early,
             green,
             core,
+            pool,
+            card,
           ]
         default: all
       views:
@@ -109,6 +111,14 @@ jobs:
           VIEWS: ${{ inputs.views }}
         run: |
           { echo '```'; node tools/coreTrial.mjs --gpu --views="$VIEWS"; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: A pool of pieces
+        if: inputs.measure == 'pool'
+        run: |
+          { echo '```'; node tools/poolCost.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Pieces that the card chooses
+        if: inputs.measure == 'card'
+        run: |
+          { echo '```'; node tools/cardTrial.mjs --gpu; echo '```'; } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: What a frame waits for
         if: inputs.measure == 'frame'
         env:
@@ -184,7 +194,7 @@ jobs:
   proof:
     if: inputs.proof && inputs.proof != 'no'
     runs-on: ${{ inputs.mac || 'macos-26' }}
-    timeout-minutes: 75
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
         with:
@@ -202,14 +212,130 @@ jobs:
           NEW: ${{ inputs.new }}
           EXTRA: ${{ inputs.extra }}
         # Extra options are split at spaces on purpose, and never run as code.
+        # It goes on in the background, so that results can be handed out meanwhile.
         run: |
+          mkdir -p .test/proof
+          cat > "$RUNNER_TEMP/compare.sh" <<'END'
           set -f
-          node tools/proof.mjs "$MODE" "--old=$OLD" "--new=$NEW" --gpu --name=result $EXTRA
-      - run: cat .test/proof/result/report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$MODE" = bench ]; then node tools/bench.mjs "$NEW" --gpu --name=../proof/result $EXTRA
+          else node tools/proof.mjs "$MODE" "--old=$OLD" "--new=$NEW" --gpu --name=result $EXTRA; fi
+          echo $? > .test/proof/done
+          END
+          nohup bash "$RUNNER_TEMP/compare.sh" > .test/proof/log.txt 2>&1 &
+          cat > "$RUNNER_TEMP/wait.sh" <<'END'
+          for i in $(seq $(($1 * 6))); do [ -f .test/proof/done ] && break; sleep 10; done
+          tail -n 40 .test/proof/log.txt
+          [ -f .test/proof/done ] || echo more=1 >> "$GITHUB_OUTPUT"
+          END
+      - id: w1
+        run: bash "$RUNNER_TEMP/wait.sh" 6
+      - uses: actions/upload-artifact@v7
+        if: steps.w1.outputs.more
+        with:
+          name: so-far-1
+          include-hidden-files: true
+          path: |
+            .test/proof/log.txt
+            .test/proof/*/report.*
+      - id: w2
+        if: steps.w1.outputs.more
+        run: bash "$RUNNER_TEMP/wait.sh" 3
+      - uses: actions/upload-artifact@v7
+        if: steps.w2.outputs.more
+        with:
+          name: so-far-2
+          include-hidden-files: true
+          path: |
+            .test/proof/log.txt
+            .test/proof/*/report.*
+      - id: w3
+        if: steps.w2.outputs.more
+        run: bash "$RUNNER_TEMP/wait.sh" 3
+      - uses: actions/upload-artifact@v7
+        if: steps.w3.outputs.more
+        with:
+          name: so-far-3
+          include-hidden-files: true
+          path: |
+            .test/proof/log.txt
+            .test/proof/*/report.*
+      - id: w4
+        if: steps.w3.outputs.more
+        run: bash "$RUNNER_TEMP/wait.sh" 4
+      - uses: actions/upload-artifact@v7
+        if: steps.w4.outputs.more
+        with:
+          name: so-far-4
+          include-hidden-files: true
+          path: |
+            .test/proof/log.txt
+            .test/proof/*/report.*
+      - id: w5
+        if: steps.w4.outputs.more
+        run: bash "$RUNNER_TEMP/wait.sh" 5
+      - uses: actions/upload-artifact@v7
+        if: steps.w5.outputs.more
+        with:
+          name: so-far-5
+          include-hidden-files: true
+          path: |
+            .test/proof/log.txt
+            .test/proof/*/report.*
+      - id: w6
+        if: steps.w5.outputs.more
+        run: bash "$RUNNER_TEMP/wait.sh" 8
+      - uses: actions/upload-artifact@v7
+        if: steps.w6.outputs.more
+        with:
+          name: so-far-6
+          include-hidden-files: true
+          path: |
+            .test/proof/log.txt
+            .test/proof/*/report.*
+      - id: w7
+        if: steps.w6.outputs.more
+        run: bash "$RUNNER_TEMP/wait.sh" 10
+      - uses: actions/upload-artifact@v7
+        if: steps.w7.outputs.more
+        with:
+          name: so-far-7
+          include-hidden-files: true
+          path: |
+            .test/proof/log.txt
+            .test/proof/*/report.*
+      - id: w8
+        if: steps.w7.outputs.more
+        run: bash "$RUNNER_TEMP/wait.sh" 15
+      - uses: actions/upload-artifact@v7
+        if: steps.w8.outputs.more
+        with:
+          name: so-far-8
+          include-hidden-files: true
+          path: |
+            .test/proof/log.txt
+            .test/proof/*/report.*
+      - id: w9
+        if: steps.w8.outputs.more
+        run: bash "$RUNNER_TEMP/wait.sh" 20
+      - uses: actions/upload-artifact@v7
+        if: steps.w9.outputs.more
+        with:
+          name: so-far-9
+          include-hidden-files: true
+          path: |
+            .test/proof/log.txt
+            .test/proof/*/report.*
+      - name: The end
+        run: |
+          bash "$RUNNER_TEMP/wait.sh" 60
+          exit "$(cat .test/proof/done)"
+      - run: cat .test/proof/*/report.md >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: proof
           include-hidden-files: true
-          path: .test/proof/result
+          path: |
+            .test/proof
+            !.test/proof/bench-*/*-true-*

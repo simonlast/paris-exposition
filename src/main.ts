@@ -2,6 +2,7 @@ import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { archive } from './archive'
+import { noWebGPU } from './marquetry/support.ts'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
@@ -521,9 +522,13 @@ function displayError(text: string) {
   el('load').hidden = false
   el('load').textContent = text
 }
-canvas.addEventListener('webglcontextlost', () =>
-  displayError('3D connection lost. Reload to restart the exhibition.'),
-)
+// Start again where the visitor stands, unless it was lost right after a start.
+canvas.addEventListener('webglcontextlost', () => {
+  if (performance.now() < 60_000)
+    return displayError('3D connection lost. Reload to restart the exhibition.')
+  save()
+  location.reload()
+})
 import('./world')
   .then(async ({ world }) => {
     draw = await world(canvas, photoOrbs(align), undefined, view)
@@ -535,5 +540,9 @@ import('./world')
   })
   .catch((e) => {
     console.error(e)
-    displayError('Unable to start 3D. Check that WebGL 2 is enabled, then reload.')
+    displayError(
+      e instanceof Error && e.message === noWebGPU
+        ? 'This exhibition needs a browser with WebGPU.'
+        : 'Unable to start 3D. Check that WebGL 2 is enabled, then reload.',
+    )
   })

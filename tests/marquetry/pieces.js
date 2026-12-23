@@ -1,0 +1,86 @@
+// A scene of fine shapes in pieces for tests/marquetry/webgpu.mjs. With WebGL the
+// processor chooses the pieces, with WebGPU the card does, and hides what is behind.
+import * as T from 'three'
+import { joinParts } from '/src/renderer/joined.ts'
+import { cutShape } from '/src/marquetry/shape.ts'
+
+const wide = 640,
+  high = 400
+// Where the eye stands and how far it is turned: before, far off and beside the wall.
+const places = [
+  ['pieces near by', 0, 3, 8, 0],
+  ['pieces far off', 0, 4, 40, 0],
+  ['pieces behind a wall', -14, 2, -8, -1.2],
+]
+
+export async function drawPieces(canvas, context, read, wait) {
+  const renderer = new T.WebGLRenderer({ canvas, context })
+  renderer.setSize(wide, high, false)
+  const scene = new T.Scene()
+  scene.background = new T.Color(0x88aacc)
+  const camera = new T.PerspectiveCamera(50, wide / high, 0.1, 300)
+  const sun = new T.DirectionalLight(0xffffff, 2)
+  sun.position.set(3, 5, 2)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(1024, 1024)
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: -40, far: 60 })
+  scene.add(camera, sun, new T.HemisphereLight(0xffffff, 0x445533, 1))
+  Object.assign(renderer.shadowMap, { enabled: true, autoUpdate: false, needsUpdate: true })
+
+  const stone = new T.MeshStandardMaterial({ color: 0xc08040 }),
+    slate = new T.MeshStandardMaterial({ color: 0x4080c0, flatShading: true })
+  const add = (geometry, material, x, y, z) => {
+    const mesh = new T.Mesh(geometry, material)
+    mesh.position.set(x, y, z)
+    mesh.castShadow = mesh.receiveShadow = true
+    scene.add(mesh)
+    return mesh
+  }
+  add(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial(), 0, -1.6, 0).rotation.x = -Math.PI / 2
+  add(new T.BoxGeometry(14, 5, 0.3), stone, -6, 0.9, -10)
+  const knot = new T.TorusKnotGeometry(1, 0.35, 700, 60),
+    ball = new T.IcosahedronGeometry(1.2, 40)
+  ball.setIndex(Array.from({ length: ball.attributes.position.count }, (_, i) => i))
+  for (let i = 0; i < 60; i++) {
+    const mesh = add(
+      i % 3 ? knot : ball,
+      i % 2 ? slate : stone,
+      (i % 8) * 4 - 14,
+      0,
+      -4 * Math.floor(i / 8),
+    )
+    mesh.rotation.set(i, 2 * i, 0)
+    mesh.scale.setScalar(0.7 + (i % 5) / 8)
+  }
+  scene.updateMatrixWorld(true)
+  scene.matrixWorldAutoUpdate = false
+
+  const joined = joinParts(renderer, scene, true)
+  while (joined.send(48e6));
+  await joined.refine((job) => cutShape(job))
+  const draw = () => {
+    joined.prepare(camera, undefined, renderer.shadowMap.needsUpdate)
+    renderer.render(scene, camera)
+    joined.done()
+  }
+  const pictures = {}
+  for (const [name, x, y, z, yaw] of places) {
+    camera.position.set(x, y, z)
+    camera.rotation.set(-0.15, yaw, 0)
+    camera.updateMatrixWorld()
+    // Finer pieces come a few frames after they are missed, and the shadow follows.
+    for (let still = 0, k = 0; still < 3; k++) {
+      if (k > 200) throw Error('The pieces never settle')
+      const from = joined.store().sent
+      draw()
+      await wait()
+      const recast = joined.recast()
+      if (recast) renderer.shadowMap.needsUpdate = true
+      const short = k < 32 || recast || joined.store().waits() || joined.store().sent > from
+      still = short ? 0 : still + 1
+    }
+    draw()
+    pictures[name] = Array.from(await read(wide, high))
+  }
+  return pictures
+}

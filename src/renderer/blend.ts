@@ -325,6 +325,12 @@ export function write({ tops }: Blend): string | undefined {
 }
 function switched(lines: Line[], all: number) {
   const out: string[] = []
+  // A function that only answers behind switches is refused by WebGPU.
+  if (
+    lines.at(-1)?.who !== all &&
+    lines.some(({ text }) => /^return\b./.test(text) && !/^return ?;/.test(text))
+  )
+    return
   // Variables that are declared ahead of a switch, for what follows it.
   const ahead = new Map<string, string>()
   for (let i = 0; i < lines.length;) {
