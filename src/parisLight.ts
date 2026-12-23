@@ -362,6 +362,9 @@ function exposure(id: string): {
     // Low morning sun along the street of the village, its fronts to the north in shade.
     case 'A47996S':
       return { sun: paris(262, 9.2), haze: 0.7, strength: 1.5, sky: 1.05, environment: 0.95 }
+    // A July morning on the river side, the sun low enough to cross the walls.
+    case 'A45613S':
+      return { sun: paris(182, 10.2), haze: 0.5, strength: 1.9, sky: 1, environment: 0.95 }
     // High sun over the river in June, the north front in soft shade.
     case 'A45441':
       return { sun: paris(167, 11), haze: 0.4, strength: 2, sky: 0.9, environment: 0.8 }
@@ -417,6 +420,18 @@ function exposure(id: string): {
       return { sun: paris(262, 9.9), haze: 0.35, strength: 4.8, sky: 0.95, environment: 0.85 }
     case 'A46723S':
       return { sun: paris(258, 14.5), haze: 0.7, strength: 3, sky: 0.86, environment: 0.7 }
+    // The ring of the Alpes-Maritimes. The faces of the pier and pillars towards the
+    // right are lit, and the right jamb of the niche throws its shadow to the left.
+    case 'A45538':
+    case 'A45539':
+      return { sun: paris(180, 10.5), haze: 0.1, strength: 4.9, sky: 0.6, environment: 0.62 }
+    case 'A46198':
+      return { sun: paris(180, 11), haze: 0.05, strength: 4.9, sky: 0.45, environment: 0.5 }
+    // Limoges under a bright, even sky, without a shadow anywhere.
+    case 'A45563S':
+      return { sun: paris(180, 11.5), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
+    case 'A47895S':
+      return { sun: paris(290, 11.5), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     case 'A45551':
       return { sun: paris(169, 10.8), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'A45506':
@@ -697,10 +712,9 @@ function exposure(id: string): {
     case 'A-144_0025':
       return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
     default:
-      // 28 August, ten in the morning by the clocks of 1925, sun 37 degrees up.
-      // Of the hours tried it puts the most walls in sight into the sun: 31 percent
-      // from the photo places, against 17 at six in the evening in June. Change
+      // 15 July, a quarter past four in the afternoon by the clocks of 1925, sun 43 degrees
+      // up in the west. Simon chose it on 23 December 2026 from six lights. Change
       // bounceGrid.json with the strengths, and trace all light again.
-      return { sun: paris(240, 9), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+      return { sun: paris(196, 15.2), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }

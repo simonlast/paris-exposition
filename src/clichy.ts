@@ -10,11 +10,11 @@ import {
   Color,
   SplineCurve,
 } from 'three'
-import { beam, both, box, drum, group, relief } from './kit.ts'
+import { beam, both, box, drum, flagstone, group, relief } from './kit.ts'
 import { hangPane } from './shopPanes.ts'
 import { dice, ease, fuse, painted, sheet, type V3 } from './southKit.ts'
-import { bows, depth, figure, gallery, jar, level, pylon, terrace, turn, width } from './clichySites.ts'
-import { grow, thicket } from './bedding.ts'
+import { beds, bows, depth, figure, gallery, jar, level, pylons, terrace, turn, width } from './clichySites.ts'
+import { grow, thicket, type Species } from './bedding.ts'
 import { mound, sward } from './gardens.ts'
 import { clichySign, type ClichyFace } from './signs/clichy.ts'
 import { inscribe } from './signs/relief.ts'
@@ -103,12 +103,7 @@ function rosetteCloth() {
       v = 0.05 + 0.84 * roll(),
       r = 0.026 + 0.075 * roll() ** 1.5
     // They crowd each other, and smaller ones ride over the rims of larger ones.
-    if (
-      placed.some(
-        ([a, b, q]) => Math.hypot((a - u) * 1.7, (b - v) * 1.5) < Math.max(q, r) + 0.35 * Math.min(q, r),
-      )
-    )
-      continue
+    if (placed.some(([a, b, q]) => Math.hypot((a - u) * 1.7, (b - v) * 1.5) < Math.max(q, r) + 0.35 * Math.min(q, r))) continue
     placed.push([u, v, r])
     const tone = [0x4b4e59, 0x3c3f4a, 0x575048][placed.length % 3]
     for (const k of r > 0.055 ? [1, 0.78, 0.54, 0.3] : [1, 0.6]) ring(u, v, r * k, 0.0065, tone)
@@ -124,9 +119,7 @@ function rosetteCloth() {
 }
 // Gathers of uneven depth and spacing.
 const fold = (u: number) =>
-  0.034 *
-  (0.55 + 0.45 * Math.sin(u * 13 + 2)) *
-  Math.sin(u * 92 + 3.1 * Math.sin(u * 9) + 1.4 * Math.sin(u * 23))
+  0.034 * (0.55 + 0.45 * Math.sin(u * 13 + 2)) * Math.sin(u * 92 + 3.1 * Math.sin(u * 9) + 1.4 * Math.sin(u * 23))
 function pleated() {
   return sheet(
     112,
@@ -150,23 +143,11 @@ function lozenge(x: number, y: number, z: number) {
     'clichy-lozenge',
     () => {
       const g = new BufferGeometry()
-      g.setAttribute(
-        'position',
-        new Float32BufferAttribute(
-          at.flatMap(([a, b]) => [a, b, 0]),
-          3,
-        ),
-      )
+      g.setAttribute('position', new Float32BufferAttribute(at.flatMap(([a, b]) => [a, b, 0]), 3))
       g.setIndex([0, 3, 2, 0, 2, 1])
       return painted(g, 0x8b929a)
     },
-    x,
-    y,
-    z,
-    1,
-    1,
-    1,
-    0xffffff,
+    x, y, z, 1, 1, 1, 0xffffff,
   )
   at.forEach(([a, b], i) => {
     const [c, d] = at[(i + 1) % 4]
@@ -261,29 +242,29 @@ function drift(x: number, y: number) {
   return low * (1 - b) + top * b
 }
 // Leaf over a dark ground, rubbed through in short upright strokes. They are
-// thickest above a seam at 45% of the height, and the shaft below is browner
-// and smoother. Read from A45499S.
-function gilded(high: number) {
+// thickest above a seam at 45% of the height, and the shaft below is a warmer
+// ochre, almost whole. Read from A45499S.
+function gilded(high: number, wear: number) {
   const { wide, deep } = fins
-  const gold = new Color(0x9a8763),
-    pale = new Color(0xb5a681),
-    worn = new Color(0x3b342d),
-    earth = new Color(0x7d6a4c),
+  const gold = new Color(0xc2a66f),
+    pale = new Color(0xd0bd92),
+    worn = new Color(0x4d4238),
+    earth = new Color(0xb98f4b),
     tone = new Color()
   const seam = 0.45 * high
   const paint = (x: number, y: number, z: number) => {
     const s = x + 1.31 * z + (Math.abs(z) > deep / 2 - 0.001 ? 0 : 7)
     const upper = ease(seam - 0.04, seam + 0.04, y + 0.05 * Math.sin(s * 9))
-    tone.copy(gold).lerp(pale, 0.8 * ease(0.4, 0.85, drift(s * 7, y * 2.6)))
-    tone.lerp(earth, (1 - upper) * (0.35 + 0.4 * drift(s * 3, y * 0.6)))
+    tone.copy(gold).lerp(pale, (0.35 + 0.45 * wear) * ease(0.4, 0.85, drift(s * 7, y * 2.6)))
+    tone.lerp(earth, (0.4 + 0.6 * wear) * (1 - upper) * (0.35 + 0.4 * drift(s * 3, y * 0.6)))
     // Three sizes of stroke, each broken along its length.
     const strokes = Math.max(
-      ease(0.54, 0.74, drift(s * 62, y * 5.5)),
+      ease(0.54, 0.74, drift(s * 74, y * 4.2)),
       ease(0.6, 0.78, drift(s * 44 + 40, y * 2.3)),
       0.8 * ease(0.55, 0.78, drift(s * 90 + 9, y * 11)),
     )
     const rubbed = 0.6 + 0.4 * drift(s * 1.9 + 5, y * 0.9)
-    tone.lerp(worn, strokes * rubbed * (0.25 + 0.55 * upper))
+    tone.lerp(worn, wear * strokes * rubbed * (0.1 + 0.55 * upper))
     // Rain and hands have dulled the foot, and the seam shows as a dark line.
     tone.lerp(worn, 0.35 * ease(0.5, 0, y) + 0.4 * ease(0.025, 0, Math.abs(y - seam)))
     return tone.getHex()
@@ -291,15 +272,10 @@ function gilded(high: number) {
   const face = (turn: number, w: number, d: number) => {
     const c = Math.cos(turn),
       n = Math.sin(turn)
-    return sheet(
-      84,
-      Math.round(high * 14),
-      (u, v) => {
-        const a = (u - 0.5) * w
-        return [a * c + (d / 2) * n, v * high, -a * n + (d / 2) * c]
-      },
-      paint,
-    )
+    return sheet(84, Math.round(high * 14), (u, v) => {
+      const a = (u - 0.5) * w
+      return [a * c + (d / 2) * n, v * high, -a * n + (d / 2) * c]
+    }, paint)
   }
   return fuse(
     face(0, wide, deep),
@@ -308,9 +284,9 @@ function gilded(high: number) {
     face(-Math.PI / 2, deep, wide),
   )
 }
-function fin(z: number, high: number) {
+function fin(z: number, high: number, wear: number) {
   const { x, wide, deep } = fins
-  relief('clichy-fin-' + high, () => gilded(high), x, 0, z, 1, 1, 1, 0xffffff)
+  relief('clichy-fin-' + high + wear, () => gilded(high, wear), x, 0, z, 1, 1, 1, 0xffffff)
   box(x, high, z, wide + 0.03, 0.04, deep + 0.03, 0x6f5f48)
   crystal(x - 0.1, high + 0.04, z)
 }
@@ -328,11 +304,7 @@ function crystal(x: number, y: number, z: number) {
   }
   const low = (k: number) => at(k, k % 2 ? 0.29 : 0.225),
     high = (k: number) => at(k, k % 2 ? 0.945 : 0.855)
-  const hub = (k: number): V3 => [
-    0.045 * Math.cos((k * Math.PI) / 6),
-    top,
-    0.045 * Math.sin((k * Math.PI) / 6),
-  ]
+  const hub = (k: number): V3 => [0.045 * Math.cos((k * Math.PI) / 6), top, 0.045 * Math.sin((k * Math.PI) / 6)]
   relief(
     'clichy-crystal',
     () => {
@@ -355,13 +327,7 @@ function crystal(x: number, y: number, z: number) {
       glass.name = 'glazed crystal'
       return glass
     },
-    x,
-    y,
-    z,
-    1,
-    1,
-    1,
-    0xffffff,
+    x, y, z, 1, 1, 1, 0xffffff,
   )
   const came = (a: V3, b: V3, t = 0.012) =>
     beam(x + a[0], y + a[1], z + a[2], x + b[0], y + b[1], z + b[2], t, t, lead)
@@ -376,82 +342,76 @@ function crystal(x: number, y: number, z: number) {
     }
   }
 }
-function mast(turn: number) {
+function mast(turn: number, pylon: number, wear: number) {
   const { x, tall, low, gap } = fins
   group(0, 0, pylon, 0, () => {
-    fin(0, tall)
-    fin(-gap, low)
+    fin(0, tall, wear)
+    fin(-gap, low, wear)
     // The blade wall, and the wire that steadies the finial.
     box(2.1, head, 0, 3.4, tall - head - 0.06, 0.42, plaster)
     box(2.1, tall - 0.06, 0, 3.46, 0.05, 0.5, edge)
     box(-0.55, 0, -gap / 2 + 0.05, 1.3, sill - 0.05, 4.1, plaster)
     box(-0.55, sill - 0.05, -gap / 2 + 0.05, 1.36, 0.05, 4.16, edge)
-    const foot = tall + 1,
-      top = 0.86,
-      w = 0.46
-    // The two finials stand a few degrees apart: edge on in A45568S and
-    // showing some of their width in A45499S.
-    group(x - 0.1, foot, 0, turn, () => {
-      for (const s of both) {
-        beam(0, 0, s * w * 0.8, 0, top, s * w, 0.034, 0.034, bronze)
-        beam(0, top, s * w, 0, top + 0.36, s * 0.05, 0.028, 0.028, bronze)
-        for (const v of [0.08, 0.2, 0.33]) {
-          beam(0, 0.05, s * v * 0.8, 0, top, s * v, 0.01, 0.01, bronze)
-          beam(0, top, s * v, 0, top + 0.36 * (1 - v / 0.6), s * v * 0.45, 0.01, 0.01, bronze)
-        }
+    // Beside the crystal stands an open screen of two bent tubes with clipped
+    // upper corners, 2 m each way. Thin rods in it draw arches over a rail.
+    // Seen from its side in A45590 and A45568S, and nearly full in A45571X.
+    const rod = (line: [number, number][], t: number, tone = 0xa9a493) => {
+      for (let i = 1; i < line.length; i++) {
+        const [a, b] = [line[i - 1], line[i]]
+        beam(0, a[1], a[0], 0, b[1], b[0], t, t, tone)
       }
-      for (const [v, half] of [
-        [0, w * 0.8],
-        [0.42, w * 0.9],
-        [top, w],
-      ])
-        beam(0, v, -half, 0, v, half, 0.012, 0.012, bronze)
-      // Short uprights of broken length between the long ones.
-      for (let i = 0; i < 11; i++) {
-        const v = -0.36 + 0.072 * i,
-          from = 0.06 + 0.5 * Math.abs(Math.sin(i * 2.3))
-        beam(
-          0,
-          from,
-          v * 0.9,
-          0,
-          from + 0.2 + 0.16 * Math.abs(Math.sin(i * 4.1)),
-          v * 0.95,
-          0.013,
-          0.013,
-          bronze,
-        )
-      }
+    }
+    const outline = (r: number): [number, number][] => {
+      const w = 1 - r,
+        top = 2.1 - r,
+        cut = 0.41 * r
+      return [
+        [-w, 0],
+        [-w, 1.55 - cut],
+        [-w + 0.5 - cut, top],
+        [w - 0.5 + cut, top],
+        [w, 1.55 - cut],
+        [w, 0],
+      ]
+    }
+    const arch = (v: number, half: number, foot: number, top: number, lean = 0): [number, number][] =>
+      Array.from({ length: 13 }, (_, i) => {
+        const a = (Math.PI * i) / 12
+        const y = i === 0 || i === 12 ? foot : top - half * 1.6 * (1 - Math.sin(a))
+        return [v - half * Math.cos(a) + (lean * (y - foot)) / (top - foot), y]
+      })
+    group(x - 0.24, tall, 0, turn, () => {
+      rod(outline(0), 0.034)
+      rod(outline(0.15), 0.028)
+      rod([[-0.85, 0.57], [0.85, 0.57]], 0.018)
+      rod(arch(-0.14, 0.4, 0.57, 1.86), 0.014, bronze)
+      rod(arch(-0.42, 0.13, 0.57, 1.3), 0.012, bronze)
+      rod(arch(0.12, 0.17, 0.4, 1.6, -0.12), 0.012, bronze)
+      rod(arch(0.55, 0.11, 0.5, 1.2), 0.012, bronze)
+      for (const v of [-0.62, -0.3, 0.02, 0.3, 0.62]) rod(arch(v, 0.1, 0.02, 0.48), 0.012, bronze)
+      rod([[-0.8, 1.05], [-0.62, 0.95], [-0.5, 1.5]], 0.011, bronze)
+      rod([[0.8, 1.0], [0.62, 1.12], [0.44, 1.58]], 0.011, bronze)
     })
-    beam(x + 0.1, foot + 0.05, 0, 3.7, tall, 0, 0.02, 0.02, lead)
+    beam(x + 0.1, tall + 0.95, 0, 3.7, tall, 0, 0.02, 0.02, lead)
   })
 }
 // Small clips hold the lips down, 1.3 m apart.
 function clips(y: number, out: number) {
-  const ring = perimeter.map(([x, z]) => [
-    cx + (x - cx) * (1 + out / cx),
-    cz + (z - cz) * (1 + out / (depth / 2)),
-  ])
+  const ring = perimeter.map(([x, z]) => [cx + (x - cx) * (1 + out / cx), cz + (z - cz) * (1 + out / (depth / 2))])
   ring.forEach(([ax, az], i) => {
     const [bx, bz] = ring[(i + 1) % ring.length]
     const long = Math.hypot(bx - ax, bz - az),
       n = Math.max(1, Math.round(long / 1.3))
     for (let k = 0; k < n; k++) {
       const t = (k + 0.08) / n
-      group(
-        ax + (bx - ax) * t,
-        y,
-        az + (bz - az) * t,
-        (Math.atan2(bz - az, bx - ax) * 180) / Math.PI,
-        () => {
-          box(0, 0, -0.03, 0.05, 0.035, 0.09, 0xb9b5ab)
-          box(0.03, 0.025, -0.05, 0.09, 0.012, 0.03, 0xb9b5ab)
-        },
-      )
+      group(ax + (bx - ax) * t, y, az + (bz - az) * t, (Math.atan2(bz - az, bx - ax) * 180) / Math.PI, () => {
+        box(0, 0, -0.03, 0.05, 0.035, 0.09, 0xb9b5ab)
+        box(0.03, 0.025, -0.05, 0.09, 0.012, 0.03, 0xb9b5ab)
+      })
     }
   })
 }
-function pavilion(turn: number) {
+function pavilion(turn: number, pylon: number, wear: number) {
   course(0, 0.126, 0.184, base)
   course(0.124, 0.057, 0.196, edge)
   course(0.181, sill - 0.181, 0, plaster)
@@ -475,7 +435,7 @@ function pavilion(turn: number) {
     [6.083, -1.325],
   ])
     clips(y, out)
-  mast(turn)
+  mast(turn, pylon, wear)
   // The glazed roof light, dark from above in the aerial plan.
   box(7.35, 6.06, -6, 6.3, 0.3, 6.7, plaster)
   box(7.35, 6.36, -6, 6, 0.1, 6.4, 0x6d7378)
@@ -502,28 +462,70 @@ function pavilion(turn: number) {
   }
 }
 
-function border(x: number, a: number, b: number, wide: number, level = gallery.count * gallery.rise) {
-  const z = 0.5 * (a + b),
-    d = b - a
-  box(x, level, z, wide, 0.132, d, base)
-  box(x, level + 0.132, z, wide - 0.094, 0.018, d - 0.094, 0x594333)
-  // Pelargoniums of every red and pink, uneven and spilling over the edge,
-  // with leafier plants among them. A45571X and A47098.
-  const mixed = [0x9c2f24, 0xb8462f, 0xd9a090, 0xe6d3c4, 0xa83a3a, 0xc9776c]
-  const lie = { y: level + 0.13, shade: 0.1 }
-  thicket('pelargonium', [x, a + 0.05], [x, b - 0.05], Math.ceil(d / 0.2), {
-    ...lie,
-    size: 0.7,
-    depth: wide * 0.75,
-    uneven: 0.35,
-    colours: mixed,
-  })
-  thicket('foliage', [x, a + 0.1], [x, b - 0.1], Math.ceil(d / 0.6), {
-    ...lie,
-    size: 0.6,
-    depth: wide * 0.6,
-    uneven: 0.4,
-  })
+// A stone edge filled with earth, from one corner to the other.
+function trough(x: number, X: number, z: number, Z: number) {
+  const u = (x + X) / 2,
+    v = (z + Z) / 2
+  for (const s of both) {
+    box(u + s * ((X - x) / 2 - 0.045), level, v, 0.09, 0.17, Z - z, base)
+    box(u, level, v + s * ((Z - z) / 2 - 0.045), X - x - 0.18, 0.17, 0.09, base)
+  }
+  box(u, level, v, X - x - 0.18, 0.12, Z - z - 0.18, 0x463528)
+}
+const reds = [0x7d2420, 0x8f2f27, 0x6f1f20, 0xa03a30, 0x842722]
+const mixed = [0xa32d22, 0xc24a2c, 0xd9a0a6, 0xeee3da, 0xc56f80, 0xb5311f]
+// A strip of plants along z. Rows stagger, so no line of heads can be seen.
+function strip(
+  kind: Species,
+  x: number,
+  X: number,
+  z: number,
+  Z: number,
+  each: number,
+  size: number,
+  colours: number[],
+  { lift = 0.11, uneven = 0.35, shade = 0.06 } = {},
+) {
+  const rows = Math.max(1, Math.round((X - x) / (each * 1.1)))
+  for (let i = 0; i < rows; i++) {
+    const u = x + ((i + 0.5) * (X - x)) / rows
+    thicket(kind, [u, z + 0.02 * i], [u, Z - 0.015 * i], Math.max(1, Math.round((Z - z) / each)), {
+      y: level + lift,
+      size,
+      depth: (0.8 * (X - x)) / rows,
+      uneven,
+      shade,
+      colours,
+    })
+  }
+}
+// Toward the avenue a dark mass of red pelargoniums behind a blue ribbon of
+// ageratum (A45590). Toward the shops every colour, thrown together, with
+// cannas over them, and stems that hang over the stone (A45571X).
+function inner(z: number, Z: number, cannas: number[]) {
+  const { from, to } = beds[0]
+  trough(from, to, z, Z)
+  strip('ageratum', from + 0.05, from + 0.5, z + 0.1, Z - 0.1, 0.2, 0.95, [0x55576c, 0x63637a, 0x4b4d64])
+  // Dark as wine from the court. A45590.
+  strip('pelargonium', from + 0.5, to - 0.75, z + 0.12, Z - 0.12, 0.31, 1.02, [0x5a1a1c, 0x6b2020, 0x4c1719, 0x7a2824])
+  strip('pelargonium', to - 0.75, to - 0.1, z + 0.12, Z - 0.12, 0.27, 1.05, [...reds, ...mixed, 0xeee3da])
+  strip('foliage', to - 0.6, to - 0.02, z + 0.12, Z - 0.12, 0.42, 0.95, [0xffffff])
+  strip('ageratum', to - 0.4, to - 0.08, z + 0.12, Z - 0.12, 0.55, 1.15, [0x7d79ae, 0x9d8fc0, 0xd9d4e2])
+  strip('phlox', to - 0.3, to + 0.02, z + 0.12, Z - 0.12, 0.5, 1.1, [0xe9e2ea, 0xb58fc0, 0xc56f80])
+  for (const [i, v] of cannas.entries())
+    grow('canna', [
+      { x: to - 0.62 + 0.12 * Math.sin(i * 5), y: level + 0.1, z: v, size: 0.95, height: 0.86 - 0.12 * (i % 2), turn: i * 2.1, colour: i % 3 ? 0xd4622a : 0xb83a22 },
+    ])
+}
+function outer(z: number, Z: number) {
+  const { from, to } = beds[1]
+  trough(from, to, z, Z)
+  strip('pelargonium', from + 0.08, to - 0.12, z + 0.1, Z - 0.1, 0.35, 0.92, mixed, { uneven: 0.5 })
+  strip('foliage', from + 0.08, to - 0.05, z + 0.1, Z - 0.1, 0.38, 0.9, [0xffffff], { uneven: 0.5 })
+  strip('marigold', from + 0.15, to - 0.05, z + 0.1, Z - 0.1, 0.48, 1.25, [0xe3c33c, 0xeedb6a, 0xd9a02e], { uneven: 0.5 })
+  strip('ageratum', from + 0.2, to - 0.1, z + 0.1, Z - 0.1, 0.9, 1, [0x8375b4, 0xb9aed0], { uneven: 0.5 })
+  strip('foliage', to - 0.25, to + 0.02, z + 0.1, Z - 0.1, 0.5, 0.75, [0xffffff], { uneven: 0.5 })
+  strip('phlox', to - 0.3, to - 0.02, z + 0.1, Z - 0.1, 0.42, 1.2, [0xeddfe8, 0xd68aa8, 0xc4412f], { uneven: 0.5 })
 }
 function grass() {
   const g = new BoxGeometry(1, 1, 1),
@@ -594,15 +596,32 @@ function arcade() {
     z = (g.north + g.south) * 0.5,
     center = (g.west + g.east) * 0.5,
     w = g.east - g.west,
-    h = 3.238
-  box((g.edge + g.back) * 0.5, 0, z, g.back - g.edge, level, d, 0xd4cbb9)
+    h = g.soffit,
+    deep = g.roof - h,
+    // The raised part runs from the outer side of one pier to that of the next.
+    [near, far] = [g.piers[1] - 0.2, g.piers[2] + 0.17],
+    middle = (near + far) / 2,
+    long = far - near,
+    cap = 0.31
+  // Cast in large slabs, like the walk before the shops, which it joins without
+  // a kerb. A45571X.
+  box((g.edge + g.back) * 0.5, 0, z, g.back - g.edge, level - 0.05, d, 0xb5aa97)
+  const slabs = 13,
+    each = d / slabs,
+    joints = [g.edge, beds[0].to - 0.05, 49.4, beds[1].from + 0.1, beds[1].to - 0.05, g.back + 0.36]
+  for (let i = 0; i < slabs; i++)
+    for (let j = 1; j < joints.length; j++) {
+      const u = joints[j - 1],
+        X = joints[j]
+      flagstone((u + X) / 2, level - 0.05, g.north + (i + 0.5) * each, X - u - 0.006, 0.05, each - 0.006, [0xdcd5c7, 0xd6cfc1, 0xe0d9cb][(i * 5 + j * 2) % 3])
+    }
   steps()
   // Continuous roof. Over the way through it is a foot higher from side to side,
   // with the name to the east (A45571X) and the device to the west (A45590).
-  box(center, h + 0.194, z, w + 0.35, 0.361, d, plaster)
-  box(center, h + 0.555, z, w - 0.346, 0.043, d, edge)
-  box(center, h + 0.598, g.exit, w - 0.36, 0.33, 2.6, plaster)
-  box(center, h + 0.928, g.exit, w - 0.4, 0.043, 2.652, edge)
+  box(center, h + 0.2, z, w, deep - 0.2, d, plaster)
+  box(center, g.roof, z, w - 0.3, 0.03, d, edge)
+  box(center, g.roof, middle, w, cap, long, plaster)
+  box(center, g.roof + cap, middle, w + 0.42, 0.035, long + 0.06, lip)
   // Where it meets each pavilion a taller, broader bay carries the fascia out
   // to the west. A45590 shows its corner pier, the aerial both of them.
   for (const [a, b] of [
@@ -611,75 +630,64 @@ function arcade() {
   ]) {
     const lo = g.porch - 0.18,
       hi = g.east + 0.18
-    box((lo + hi) / 2, h, (a + b) / 2, hi - lo, 0.94, b - a, plaster)
-    box((lo + hi) / 2, h + 0.94, (a + b) / 2, hi - lo + 0.07, 0.04, b - a + 0.07, edge)
-    border(g.porch - 0.456, a + 0.1, b - 0.1, 0.528)
+    box((lo + hi) / 2, h - 0.03, (a + b) / 2, hi - lo, 1.01, b - a, plaster)
+    box((lo + hi) / 2, h + 0.98, (a + b) / 2, hi - lo + 0.06, 0.03, b - a + 0.06, lip)
     const pier = a === g.north ? g.porches[0] : g.porches[1]
     box(g.porch, 0, pier, 0.346, h, 0.346, plaster)
     box(g.porch, 0, pier, 0.36, level + 0.188, 0.362, base)
   }
   for (const x of [g.west, g.east]) {
     const west = x === g.west,
-      cap = 0.33,
-      face = x + (west ? -0.182 : 0.182)
+      face = x + (west ? -0.181 : 0.181)
     const lo = g.porches[0] + 0.18,
       hi = g.porches[1] - 0.18
-    box(x, h, (lo + hi) / 2, 0.36, 0.598, hi - lo, plaster)
+    box(x, h, (lo + hi) / 2, 0.36, deep, hi - lo, plaster)
+    // Sheet zinc covers the edge, in lengths with a raised seam. A45590.
     for (const [a, b] of [
-      [lo, g.exit - 1.3],
-      [g.exit + 1.3, hi],
-    ])
-      box(x, h + 0.574, (a + b) / 2, 0.407, 0.043, b - a, edge)
-    // One smooth face from the beam to the coping, without a seam behind the name.
-    box(x, h, g.exit, 0.364, 0.598 + cap, 2.6, plaster)
-    box(x, h + 0.598 + cap, g.exit, 0.402, 0.043, 2.652, edge)
-    if (west) lettering('west', face, h + 0.46, g.exit, 90)
-    else lettering('east', face, h, g.exit, -90)
+      [lo, near],
+      [far, hi],
+    ]) {
+      box(x, g.roof, (a + b) / 2, 0.42, 0.028, b - a, lip)
+      const n = Math.round((b - a) / 0.95)
+      for (let i = 1; i < n; i++) box(x, g.roof + 0.02, a + ((b - a) * i) / n, 0.42, 0.022, 0.05, lip)
+    }
+    box(x, g.roof, middle, 0.36, cap, long, plaster)
+    if (west) lettering('west', face, 3.885, 170.95, 90)
+    else lettering('east', face, h, 170.97, -90)
     for (const a of west ? g.piers : g.eastPiers) {
       box(x, level, a, 0.346, h - level, 0.346, plaster)
       box(x, level, a, 0.359, 0.188, 0.362, base)
-      box(x, h - 0.052, a, 0.353, 0.052, 0.354, edge)
     }
-    // The tiny repeats line the underside of the inner ledge.
-    box(x + (west ? 0.181 : -0.181), h + 0.071, (lo + hi) * 0.5, 0.069, 0.119, hi - lo, 0xcac1b0)
-    for (let i = 0; i < 61; i++)
-      drum(
-        x + (west ? 0.241 : -0.241),
-        h + 0.137,
-        lo + ((i + 0.5) * (hi - lo)) / 61,
-        0.039,
-        0.063,
-        0xb4a990,
-        6,
-      )
-    const step = west ? g.entry : g.exit
-    const [first, last] = west ? g.porches : [g.north, g.south]
-    for (const [a, b] of [
-      [first, step - g.half],
-      [step + g.half, last],
-    ])
-      border(x + (west ? -0.456 : 0.455), a + 0.1, b - 0.1, 0.528)
+    // A ledge inside either beam carries a row of small bulbs. A45571X.
+    const inside = x + (west ? 0.205 : -0.205)
+    box(inside, h + 0.03, (lo + hi) * 0.5, 0.05, 0.07, hi - lo, 0xcac1b0)
+    const n = Math.round((hi - lo) / 0.42)
+    for (let i = 0; i < n; i++) {
+      const at = lo + ((i + 0.5) * (hi - lo)) / n
+      drum(inside + (west ? 0.035 : -0.035), h + 0.045, at, 0.022, 0.04, 0x8f8672, 8)
+      drum(inside + (west ? 0.035 : -0.035), h + 0.012, at, 0.03, 0.04, 0xd8d0bd, 8)
+    }
   }
-  for (let i = 0; i < 5; i++) {
-    const a = g.north + 1.74 + ((d - 3.48) * i) / 4
-    drum(center, h + 0.169, a, 0.183, 0.027, lead)
-    drum(center, h + 0.155, a, 0.134, 0.023, edge)
-  }
-  // The doors of both pavilions open under the gallery.
+  inner(g.north + 0.1, beds[0].gap[0], [167.6, 163.4])
+  inner(beds[0].gap[1], g.south - 0.1, [173.75, 174.15, 174.5, 176.9])
+  outer(g.north + 0.1, beds[1].gap[0])
+  outer(beds[1].gap[1], g.south - 0.1)
+  // The doors of both pavilions open under the gallery, with the name again
+  // over them. A45590.
   for (const [v, s] of [
     [g.north, 1],
     [g.south, -1],
   ]) {
-    const at = 48.3
-    box(at, level, v + s * 0.02, 2.02, 2.36, 0.09, 0x2c2a2b)
-    box(at, level + 2.34, v + s * 0.05, 2.2, 0.09, 0.16, edge)
-    for (const u of [-0.5, 0.5]) {
-      box(at + u, level + 0.1, v + s * 0.075, 0.86, 2.12, 0.035, 0x40383a)
-      box(at + u, level + 0.55, v + s * 0.1, 0.62, 1.55, 0.02, 0x4f5358)
+    const at = 49.35
+    box(at, level, v + s * 0.02, 1.73, 2.5, 0.09, 0x2c2a2b)
+    for (const u of [-0.43, 0.43]) {
+      box(at + u, level + 0.06, v + s * 0.075, 0.8, 2.38, 0.035, 0x40383a)
+      box(at + u, level + 0.4, v + s * 0.1, 0.6, 1.9, 0.02, 0x4f5358)
     }
+    lettering('door', at + 0.2 * s, level + 2.64, v + s * 0.005, s > 0 ? 0 : 180)
   }
   // A strip of turf lies level between the flowers and the head of the slope.
-  const lawn = g.porch - 0.72 - g.edge
+  const lawn = beds[0].from - g.edge
   for (const [a, b] of [
     [g.north, g.entry - g.half],
     [g.entry + g.half, g.south],
@@ -688,7 +696,7 @@ function arcade() {
 }
 // Two ends replace both generic towers. The open arcade is emitted once.
 export function clichy() {
-  bows.forEach((b, i) => group(b.x, 0, b.z, 0, () => pavilion(i ? 13 : 0)))
+  bows.forEach((b, i) => group(b.x, 0, b.z, 0, () => pavilion(i ? 13 : 0, pylons[i], i ? 1 : 0.12)))
   arcade()
   court()
   seated(figure.x, figure.z)
@@ -696,11 +704,5 @@ export function clichy() {
   // flowering stems over its lip.
   relief('clichy-vase', vase, jar.x, terrace.high, jar.z, 1.04, 1.26, 1.04, plaster)
   drum(jar.x, terrace.high + 1.15, jar.z, 0.27, 0.067, 0x544433)
-  mound(jar.x, jar.z, 0.25, {
-    y: terrace.high + 1.18,
-    rim: terrace.high + 1.25,
-    rise: 0.42,
-    drop: 0.24,
-    flowers: 'pale',
-  })
+  mound(jar.x, jar.z, 0.25, { y: terrace.high + 1.18, rim: terrace.high + 1.25, rise: 0.42, drop: 0.24, flowers: 'pale' })
 }
