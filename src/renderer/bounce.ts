@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { arrive } from '../arrive.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
+import { galleryAt } from '../model.ts'
 
 // Directional indirect light for the whole site, traced offline by
 // tools/bounce.py. One texture each for bounced colour with sky visibility,
@@ -54,10 +55,6 @@ const fronts: Record<string, [number, number]> = {
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
 }
-// Traced but not read yet. Their boxes take in the fronts on the road and the open arches,
-// which came out dark brown below a level line where the box ends (A47154). Light only
-// what stands behind the glass before these are used.
-const resting = ['Eastern shops of the bridge', 'Western shops of the bridge']
 // Pomone's crown has cut corners. Outside the slanting walls it is day, 5.6 m
 // from the middle, though still inside the square block of probes.
 const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
@@ -65,10 +62,30 @@ const corners: Record<string, number> = { 'Pomone lantern': 5.6 }
 const shapes: Record<string, string> = {
   // Between the silk on its walls and the curtains seen from the street, 4 cm apart in the north window.
   'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.92,4.107),d.xz/vec2(3.92,4.107))<1.',
-  // Up to the inner face of the avenue wall, and not into the boudoir beside it.
-  'Gallery of the Collectionneur': 'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)',
+  // Up to the inner face of the avenue wall, and not into the boudoir, the dining room or the bath.
+  'Gallery of the Collectionneur':
+    'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)&&(d.x>-6.32||d.z>-.37)&&!(d.x>1.95&&d.x<4.75&&d.z>1.4)',
   // High only in the middle. The outside of the high walls stands over the low sides.
   Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
+}
+// The two rows of shops on the bridge hold only what stands behind the glass and under the
+// ceilings. The fronts and the open arches between the shops belong to the street.
+for (const [name, side] of [
+  ['Eastern shops of the bridge', 1],
+  ['Western shops of the bridge', -1],
+] as const) {
+  const shops = [-1, 1].flatMap((end) => {
+    const [a, b, c, d] = galleryAt(end, side).edges
+    return [
+      [a, b],
+      [c, d],
+    ].map((row) => {
+      const [from, to] = row.map((v) => end * v).sort((p, q) => p - q)
+      return `(p.z>${(from + 0.06).toFixed(2)}&&p.z<${(to - 0.06).toFixed(2)})`
+    })
+  })
+  // The roadway falls by a metre from midspan to the banks, and the ceilings with it.
+  shapes[name] = `p.y<4.96-abs(p.z)*(.0078+.00016*abs(p.z))&&(${shops.join('||')})`
 }
 const within = (name: string) => {
   if (shapes[name]) return shapes[name] + '&&'
@@ -171,7 +188,7 @@ function choose(list: Box[]): string {
   return `
   if(p.${axis}<${cut.toFixed(2)}){${choose(low)}}else{${choose(high)}}`
 }
-const rooms = choose(boxes.filter((_, i) => !resting.includes(grid.rooms[i].name)))
+const rooms = choose(boxes)
 
 // A room under a glass lantern. Two harmonics only know that the sky is up there
 // somewhere, so every cut face would take nearly the same light. Take the opening
