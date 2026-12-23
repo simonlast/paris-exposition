@@ -141,7 +141,7 @@ export function survey(scene, beds) {
 
 // `clear` is the fair without this map, `floor` its height underfoot, and `lower`
 // the quays, which have a map of their own.
-export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower }) {
+export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, ways = [] }) {
   // Steps and floors laid over grass keep their own rules, up to the last corner
   // of a square.
   const corners = [0, -0.45, 0.45].flatMap((a) => [0, -0.45, 0.45].map((b) => [a * cell, b * cell]))
@@ -250,6 +250,15 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower }
       map.delete(k)
       shut.delete(k)
     }
+  // Lawns with a fence all round, which Simon wants to walk on too.
+  for (const { from, to } of ways)
+    for (const k of [...shut]) {
+      const [x, z] = place(k).map((v) => (v + 0.5) * cell)
+      const [dx, dz] = [to[0] - from[0], to[1] - from[1]]
+      const t = ((x - from[0]) * dx + (z - from[1]) * dz) / (dx * dx + dz * dz)
+      if (t >= 0 && t <= 1 && Math.hypot(x - from[0] - t * dx, z - from[1] - t * dz) < 0.5)
+        shut.delete(k)
+    }
   // A gap under 40 cm is no way through.
   const free = (k) => map.has(k) && !shut.has(k)
   const tight = [...map.keys()].filter((k) => {
@@ -280,7 +289,7 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower }
     }
     return known.get(k)
   }
-  const ways = (k, open) => {
+  const steps = (k, open) => {
     const [i, j] = place(k),
       y = level(k)
     return around
@@ -297,7 +306,7 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower }
       next = [start]
     for (let k = next.pop(); k !== undefined; k = next.pop()) {
       if (away(k) * cell > 45) return true
-      for (const q of ways(k, (q) => !seen.has(q) && level(q) !== undefined).sort(
+      for (const q of steps(k, (q) => !seen.has(q) && level(q) !== undefined).sort(
         (a, b) => away(a) - away(b),
       )) {
         seen.add(q)
@@ -315,7 +324,7 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower }
     tried.add(k)
     for (let k = next.pop(); k !== undefined; k = next.pop()) {
       if (good) reached.add(k)
-      for (const q of ways(k, (q) => free(q) && !tried.has(q))) {
+      for (const q of steps(k, (q) => free(q) && !tried.has(q))) {
         tried.add(q)
         next.push(q)
       }
@@ -361,9 +370,11 @@ export async function lawnRules(mod) {
   const { clearGround, pavedHeight } = await mod('model')
   const { inFair } = await mod('fair')
   const { quayHeight } = await mod('quayFloor')
+  const { lawnGates } = await mod('lambertSites')
   return {
     clear: clearGround,
     floor: pavedHeight,
+    ways: lawnGates,
     inFair,
     lower: (x, z) => quayHeight(x, z) < -1 && !clearGround(x, z),
   }
