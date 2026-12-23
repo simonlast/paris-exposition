@@ -915,7 +915,19 @@ layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · 
 6. The paving burns to white cards with wide joints
 7. The climbers stand off the pillars like wires
 
-**Next:** The seated woman carved on the pier is left out until she can be copied well.
+**release 38, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The seated woman carved on the pier is missing: her niche is empty
+2. The carving round the spout is a comb of equal ridges. The photograph has irregular, rippling stone
+3. A tall hedge closes the view. The photograph opens into deep darkness under the trees, with white chairs, lanterns and a pale, bare shrub
+4. The crowns lie under a milky veil and never grow dark inside
+5. The slabs are flat white, cleanly cut, with even joints
+6. The ivy of the bowl is a tidy curtain of equal leaves
+7. The beam is one smooth ribbon, where the photograph has short boards that each catch the sun
+
+**Next:** The seated woman carved on the pier is left out until she can be copied well, so her niche is empty.
 
 ## A45540S
 

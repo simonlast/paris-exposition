@@ -25747,6 +25747,31 @@
      "The climbers stand off the pillars like wires"
     ],
     "holds": "Sunlit fountain and paving make it a summer garden now, and the beams, flowers and pillar heads can be read"
+   },
+   {
+    "release": "release-38",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The seated woman carved on the pier is missing: her niche is empty",
+     "The carving round the spout is a comb of equal ridges. The photograph has irregular, rippling stone",
+     "A tall hedge closes the view. The photograph opens into deep darkness under the trees, with white chairs, lanterns and a pale, bare shrub",
+     "The crowns lie under a milky veil and never grow dark inside",
+     "The slabs are flat white, cleanly cut, with even joints",
+     "The ivy of the bowl is a tidy curtain of equal leaves",
+     "The beam is one smooth ribbon, where the photograph has short boards that each catch the sun"
+    ],
+    "holds": "The tall, fluted, overflowing bowl, the ring in its true curve, and the sun on fountain, flowers and paving"
    }
   ],
   "pictures": []

@@ -1184,6 +1184,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "faceless clay figures and the torn mirror of the pool"
+      },
+      "A45539": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "white, evenly cut slabs and an empty niche"
       }
     }
   }
