@@ -1,6 +1,7 @@
 // Draws the large shadow map when the site is built (src/renderer/shadow.ts, siteSun): once,
 // from the finest shapes that it can show. A visitor then fetches a picture of it and no
-// longer the shapes of the whole fair. Needs the shapes of tools/makeLibrary.mjs.
+// longer the shapes of the whole fair. The page has all finishes then, so their shaders are
+// kept as well. Needs the shapes of tools/makeLibrary.mjs.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -8,7 +9,7 @@ import { gzip } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { packDepth } from '../src/marquetry/depth.ts'
-import { digest, folder, list, root } from './library.mjs'
+import { digest, folder, list, root, translators } from './library.mjs'
 
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_SHADE = '1'
@@ -78,13 +79,18 @@ try {
   rmSync(join(folder, 'shade'), { recursive: true, force: true })
   mkdirSync(join(folder, 'shade'))
   await page.goto(server.resolvedUrls.local[0] + 'shade.html?gpu&core=new')
-  await Promise.race([
+  const shaders = await Promise.race([
     page.evaluate(() => import('/tools/shadePage.js').then((m) => m.handOver())),
     crash,
   ])
+  const file = `shaders-${digest(shaders).slice(0, 12)}.json`
+  writeFileSync(join(folder, 'shade', file), shaders)
+  writeFileSync(
+    join(folder, 'shade/made.json'),
+    JSON.stringify({ from, files, shaders: file, by: translators() }),
+  )
 } finally {
   await browser.close()
 }
-writeFileSync(join(folder, 'shade/made.json'), JSON.stringify({ from, files }))
 say(`${files.length} squares of the large shadow map, ${(bytes / 1e6).toFixed(1)} MB`)
 process.exit()

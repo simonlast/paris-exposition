@@ -217,7 +217,9 @@ export async function glOver(
   } = {},
 ) {
   const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
-  if (!adapter) throw Error(noWebGPU)
+  // Lists of numbers lie in a block as src/marquetry/glsl.ts counts on.
+  if (!adapter || !navigator.gpu.wgslLanguageFeatures.has('uniform_buffer_standard_layout'))
+    throw Error(noWebGPU)
   const features = (
     [
       'float32-filterable',
@@ -2394,6 +2396,8 @@ export async function glOver(
     getParameter(k: number) {
       if (parameters.has(k)) return parameters.get(k)!()
       if (k in s.store) return s.store[k]
+      // How a list of numbers is read when a part of it is sent. Nothing special at first.
+      if ([C.UNPACK_ROW_LENGTH, C.UNPACK_SKIP_ROWS, C.UNPACK_SKIP_PIXELS].includes(k)) return 0
       once('Nothing known about parameter 0x' + k.toString(16))
       return null
     },

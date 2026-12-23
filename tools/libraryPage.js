@@ -4,6 +4,7 @@ import { markOf } from '/src/marquetry/library.ts'
 import { gistOf, wayOf } from '/src/marquetry/apart.ts'
 import { jobs } from '/src/workshop/jobs.ts'
 import { Packer } from '/src/workshop/pack.ts'
+import { stretches, toNumbers } from '/src/renderer/keep.ts'
 
 // A description, and behind it the lists.
 function pack(what) {
@@ -132,7 +133,14 @@ export async function handOver() {
           const { name, groups, drawRange, boundingBox, boundingSphere } = g
           packer.add(Object.assign(twin, { name, groups, drawRange, boundingBox, boundingSphere }))
         })
-        results.push({ result, packer, job: Math.min(job ?? 1e9, 1e9) })
+        // How pictures lie on them, which the page can't find out without the numbers.
+        const laid = shapes.map((g) =>
+          Object.keys(g.attributes).flatMap((name) => {
+            const list = /^uv\d?$/.test(name) && stretches(g, name)
+            return list ? [[name, toNumbers(list)]] : []
+          }),
+        )
+        results.push({ result, packer, laid, job: Math.min(job ?? 1e9, 1e9) })
         new Set(shapes.flatMap(listsOf)).forEach(watch)
         building = true
       },
@@ -203,7 +211,7 @@ export async function handOver() {
   const spare = (array, kind) =>
     watched.has(array) && !needed.has(array) && (cutFrom.has(array) || kind === 'plants')
   while (results.length) {
-    const { result, packer, job } = results.pop()
+    const { result, packer, laid, job } = results.pop()
     const { arrays } = packer.pack
     // Two lists of the same numbers become one, so that it is clear which one was cut.
     const id = new Map()
@@ -254,7 +262,18 @@ export async function handOver() {
     const wanted = own.filter(
       ({ lists, index }) => empty.has(index) || lists.some(([, i]) => empty.has(i)),
     )
-    await send('/lean', { result: { ...result, pack: { ...packer.pack, pieces: wanted, ways } }, job })
+    const known = new Set()
+    const lies = packer.pack.shapes.flatMap(({ attributes, index }, i) => {
+      const id = Object.fromEntries(attributes)
+      return laid[i].flatMap(([name, told]) => {
+        const lists = [id.position, index, id[name]]
+        if (!lists.some((i) => empty.has(i)) || known.has(lists.join())) return []
+        known.add(lists.join())
+        return [[...lists, told]]
+      })
+    })
+    const pack = { ...packer.pack, pieces: wanted, ways, laid: lies }
+    await send('/lean', { result: { ...result, pack }, job })
   }
   return failed
 }

@@ -41,7 +41,7 @@ void main(){color=texture(map,turn[0].xy)*lit(dark,turn[1]);}`,
       ['data', 2],
     ],
   )
-  // As std140 has it: a list starts on 16 bytes and so does each entry.
+  // Each entry of a list of threes starts on 16 bytes.
   const { list, size } = reflection.loose[0]
   assert.deepEqual(
     list.map((l) => [l.name, l.offset, l.stride]),
@@ -62,6 +62,29 @@ void main(){color=texture(map,turn[0].xy)*lit(dark,turn[1]);}`,
   // A matrix passes between the stages as columns, at the same places in both.
   for (const stage of stages) assert.match(stage, /layout\(location=2\) (in|out) vec3 turn_0_2;/)
   assert.match(stages[1], /lit_dark\(vec3 p\)/)
+})
+
+test('lists of small numbers lie close, as in WGSL', () => {
+  const { reflection } = toVulkan(
+    '#version 300 es\nin vec4 at;void main(){gl_Position=at;}',
+    `#version 300 es
+struct Lamp{float near;float far;};
+uniform float four[4];uniform float after;uniform vec2 pairs[3];uniform Lamp lamps[2];uniform float last;
+out vec4 c;void main(){c=vec4(four[1],after,pairs[1].x,lamps[1].far+last);}`,
+  )
+  assert.deepEqual(
+    reflection.loose[1].list.map((l) => [l.name, l.offset, l.stride]),
+    [
+      ['four[0]', 0, 4],
+      ['after', 16, 4],
+      ['pairs[0]', 24, 8],
+      ['lamps[0].near', 48, 4],
+      ['lamps[0].far', 52, 4],
+      ['lamps[1].near', 56, 4],
+      ['lamps[1].far', 60, 4],
+      ['last', 64, 4],
+    ],
+  )
 })
 
 test('an attribute that comes as whole numbers is made into fractions', () => {
