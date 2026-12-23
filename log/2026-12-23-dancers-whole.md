@@ -32,3 +32,11 @@
 - The southern front carries the same three panels in the same order. The State's record has the dance in two parts, and only the northern one was photographed.
 - The rock and the second child of the left panel, only 30 plate pixels high in A46160, are plain traced forms.
 - The bare stone at the right end of the middle and right panels, and the depth of the carving (about 11 cm).
+
+## Judged
+Three rounds by fresh critics. The middle panel ranks above the mother and child that Simon approved. The outer two still have faults on their sheets (smooth heads in the seated group, slab skirts behind the middle dancer), but shown beside the old pictures without a word on which was which, they were preferred: 2.5 against 3.5 and 2 against 4. They go in as a step up. Each round mended what the last one named: straight cut edges (every group is now cut along its own outline), ripples of plate grain on the ground (only real slopes stay), a doll-like second child (traced again from the photograph, evened).
+
+The groups are laid on by one scale across and one up, so the plate's proportions carry over: heights within 2 percent, widths within 6 for the left dancers and 2 to 4 for the rest.
+
+## Looked at from
+A46160's place, both ends of the court, straight on from near and far, the porch, turned left and right past the photograph's edges, and the southern front.

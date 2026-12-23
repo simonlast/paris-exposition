@@ -366,16 +366,69 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-left": {
-    "shape": "7a4293d50276d53f",
-    "verdict": "waiting"
+    "shape": "7952ff219cd1f47b",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "6: smooth blank heads in the seated group beside sharply carved dancers. 3.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "BERNARD-DANSE-NANTES",
+      "head": [
+        15.2,
+        15.2
+      ],
+      "headWidth": [
+        13.0,
+        13.7
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A46160, public/paintings/bernard-left.webp until release 31",
+      "bad": 3.5
+    }
   },
   "bernard-middle": {
     "shape": "fb014098dfd32946",
-    "verdict": "waiting"
+    "verdict": "pass",
+    "bad": 1,
+    "worst": "15: the hand on the partner's back is a fingerless mitten",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "BERNARD-DANSE-MAM",
+      "head": [
+        12.8,
+        12.8
+      ],
+      "headWidth": [
+        12.9,
+        12.8
+      ]
+    }
   },
   "bernard-right": {
-    "shape": "50979c67cf0e06e5",
-    "verdict": "waiting"
+    "shape": "7636547971db5a29",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "15: the pair behind the middle dancer have slab skirts and hollow faces, the right end is bare. 2.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "BERNARD-DANSE-NANTES",
+      "head": [
+        11.8,
+        12.0
+      ],
+      "headWidth": [
+        12.9,
+        13.4
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
+      "bad": 4
+    }
   },
   "clichy-marble": {
     "shape": "0afbdbd3f7ed6921",
@@ -567,7 +620,7 @@
     "ratios": {
       "plate": "A47113",
       "head": [
-        16.0,
+        16,
         16.4
       ],
       "headWidth": [
@@ -578,6 +631,13 @@
     "bad": 1.5,
     "worst": "10: right hand and flowers melt into one clump",
     "date": "2026-12-22"
+  },
+  "hanak": {
+    "shape": "1a5623e43adf6b07",
+    "verdict": "waiting",
+    "bad": 2,
+    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child; proportions not corrected yet, so it rests",
+    "date": "2026-12-23"
   },
   "honour-dance": {
     "shape": "432ed4da08393d66",
@@ -726,7 +786,7 @@
       "plate": "Guérinet 1900, plate 18, laid flat",
       "head": [
         18.5,
-        19.0
+        19
       ],
       "headWidth": [
         19.5,
@@ -810,12 +870,5 @@
     "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
     "date": "2026-12-22",
     "before": "c8e36f2a7d45e28e"
-  },
-  "hanak": {
-    "shape": "1a5623e43adf6b07",
-    "verdict": "waiting",
-    "bad": 2,
-    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child; proportions not corrected yet, so it rests",
-    "date": "2026-12-23"
   }
 }
