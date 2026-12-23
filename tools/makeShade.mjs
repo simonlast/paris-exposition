@@ -83,6 +83,8 @@ try {
     page.evaluate(() => import('/tools/shadePage.js').then((m) => m.handOver())),
     crash,
   ])
+  // A page without this map draws it itself, at a high price, and nothing else would tell.
+  if (!files.length) throw Error('Not one square of the large shadow map was drawn')
   const file = `shaders-${digest(shaders).slice(0, 12)}.json`
   writeFileSync(join(folder, 'shade', file), shaders)
   writeFileSync(

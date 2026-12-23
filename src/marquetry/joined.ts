@@ -2476,8 +2476,10 @@ export function joinParts(
      * the card does not choose, as there every part is whole at once.
      */
     partOf(camera: T.Camera) {
-      const seen = views?.parts.get(camera)
-      if (!seen) return
+      if (!views) return
+      const seen = views.parts.get(camera)
+      // It comes with the first part that is drawn.
+      if (!seen) return { known: false, whole: false, came: true }
       const { told } = seen
       const known = told.frame === told.chosen
       return { known, whole: known && !told.missed && !told.rough && !told.short, came: !seen.lacks() }

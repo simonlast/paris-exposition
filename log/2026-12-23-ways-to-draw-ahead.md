@@ -8,7 +8,7 @@ The new renderer opened in 102 s the first time on the Mac mini and in 33 s the 
 
 ## Worked
 
-- `src/marquetry/ahead.ts` writes down every way that was drawn with. `over.keep()` gives them with the translated shaders for `src/shaders.json`. When the page opens, the card is asked for all of them at once, while the files of the scene are still coming. What is not in the file is made when it is drawn, as before.
+- `src/marquetry/ahead.ts` writes down every way that was drawn with. `over.keep()` gives them with the translated shaders for the file that `tools/makeShade.mjs` makes with the site. When the page opens, the card is asked for all of them at once, while the files of the scene are still coming. What is not in the file is made when it is drawn, as before.
 - Two programs with the same text now share one way of drawing.
 - `tests/marquetry/webgpu.mjs` draws all small scenes again with such a file: the same pictures, and every way was asked for before the first draw.
 

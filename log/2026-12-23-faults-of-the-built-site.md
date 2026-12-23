@@ -25,6 +25,11 @@ gets its shapes from files and without their numbers, and a development page mak
 - That way to lay out numbers needs `uniform_buffer_standard_layout`. A browser with WebGPU but without it
   gets the old renderer while that is there, and the plain message afterwards.
 
+- **The large shadow map was missing in every site built anew.** Since it asks for nothing while its
+  files come (6ac246614), the step that draws it at build found no view for it and ended at once, with
+  "0 squares". Older sites had kept theirs. So each visitor drew the map from the shapes of the whole
+  fair. Now `partOf` tells that a view is still to come, and a build without a square fails.
+
 ## Did not work
 
 - The late shader of the sky's light (log/2026-12-23-light-of-the-sky.md) was a real fault, but not the

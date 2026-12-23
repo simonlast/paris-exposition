@@ -20,7 +20,10 @@ const fits = () =>
 // What makes the shaders of the card from those of the page.
 export const translators = () =>
   digest(
-    ['src/marquetry/webgpu.ts', 'src/marquetry/glsl.ts', 'src/marquetry/kept.ts', 'package-lock.json']
+    [
+      ...['ahead', 'gl', 'glsl', 'kept', 'webgpu'].map((name) => `src/marquetry/${name}.ts`),
+      'package-lock.json',
+    ]
       .map(digestOf)
       .join(),
   )

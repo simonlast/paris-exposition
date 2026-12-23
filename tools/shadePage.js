@@ -11,8 +11,7 @@ export async function handOver() {
     if (!answer.ok) throw Error(await answer.text())
   })
   // Every shader of the fair was translated on the way, so no visitor has to do it again.
-  const { keep } = await import('/src/marquetry/kept.ts')
-  const { shaders } = window.renderProbe.over
-  console.info(`shade: ${shaders.size} shaders`)
-  return JSON.stringify(keep(shaders))
+  const { over } = window.renderProbe
+  console.info(`shade: ${over.shaders.size} shaders`)
+  return JSON.stringify(over.keep())
 }
