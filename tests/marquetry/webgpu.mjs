@@ -77,7 +77,13 @@ try {
           for (const other of [again, behind])
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
       }
-      return { ...all, ...(await draw(drawPieces)) }
+      const pieces = await draw(drawPieces)
+      if (gpu) {
+        const { drawSlits } = await import('/tests/marquetry/slits.js')
+        const off = await draw(drawSlits)
+        if (off) console.error(`Left out behind slits: ${off} dots`)
+      }
+      return { ...all, ...pieces }
     }, gpu)
     await page.close()
     return pictures

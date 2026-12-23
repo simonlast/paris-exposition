@@ -92,11 +92,45 @@ const naming = (counts: boolean) => /* wgsl */ `${counts ? 'enable primitive_ind
   return vec4u(name&65535u,name>>16u,0u,0u);
 }`
 
+// How far away the farthest thing is that shows in four dots, in all their samples, and then
+// in four of those again and again. Distances and no depths, as they need no camera to read.
+const farthest = (samples: number, turned: boolean) => /* wgsl */ `
+@group(0) @binding(0) var before:${samples > 1 ? 'texture_depth_multisampled_2d' : 'texture_depth_2d'};
+@group(0) @binding(1) var after:texture_storage_2d<r32float,write>;
+@group(0) @binding(2) var<uniform> lens:vec4f;
+@compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) at:vec3u){
+  let size=textureDimensions(before);
+  if(any(2u*at.xy>=size)){return;}
+  var far=0.;
+  for(var i=0u;i<4u;i++){
+    let p=min(2u*at.xy+vec2u(i&1u,i>>1u),size-1u);
+    for(var s=0u;s<${samples}u;s++){
+      let d=textureLoad(before,p,${samples > 1 ? 's' : '0'});
+      far=max(far,${turned ? 'select(lens.y/(1.+lens.x-2.*d),1e9,d<=0.)' : 'select(lens.y/(2.*d-1.+lens.x),1e9,d>=1.)'});
+    }
+  }
+  textureStore(after,at.xy,vec4f(far,0.,0.,0.));
+}`
+const farther = /* wgsl */ `
+@group(0) @binding(0) var before:texture_2d<f32>;
+@group(0) @binding(1) var after:texture_storage_2d<r32float,write>;
+@compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) at:vec3u){
+  if(any(at.xy>=textureDimensions(after))){return;}
+  var far=0.;
+  for(var i=0u;i<4u;i++){
+    far=max(far,textureLoad(before,min(2u*at.xy+vec2u(i&1u,i>>1u),textureDimensions(before)-1u),0).x);
+  }
+  textureStore(after,at.xy,vec4f(far,0.,0.,0.));
+}`
+
+type Eye = { view: ArrayLike<number>; projection: ArrayLike<number> }
 export type List = { index: GPUBuffer; draws: GPUBuffer }
 /** What the draws with names need, the same for all lists on a card. */
 export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench['group']) {
-  // Without it every corner is drawn by itself, which is slower.
-  const counts = device.features.has('primitive-index' as GPUFeatureName)
+  // The card could tell which triangle it draws (`primitive-index`), and corners that are
+  // shared would be worked out once. But an M4 tells the wrong one for some, and what shows was
+  // left out. So every corner is drawn by itself, and brings the number with it.
+  const counts = false as boolean
   const { VERTEX, FRAGMENT } = GPUShaderStage
   const layout = group({
     entries: [
@@ -134,6 +168,9 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
     plan: () => jobOf('plan', () => planning),
     mark: (samples: number) => jobOf('mark ' + samples, () => marking(samples)),
     gather: () => jobOf('gather', () => gathering),
+    farthest: (samples: number, turned: boolean) =>
+      jobOf(`farthest ${samples} ${turned}`, () => farthest(samples, turned)),
+    farther: () => jobOf('farther', () => farther),
   }
 }
 export type Names = ReturnType<typeof namesOn>
@@ -151,6 +188,13 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     group: GPUBindGroup | undefined
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
   let binds: GPUBindGroup[] = []
+  // How far the farthest thing is that showed in the last picture, and whose picture it was.
+  const lens = make(16, GPUBufferUsage.UNIFORM | COPY_DST)
+  let far: { picture: GPUTexture; all: GPUTextureView; steps: GPUTextureView[] } | undefined,
+    looks: GPUBindGroup[] = [],
+    look: Eye | undefined,
+    last: { view: Float32Array; projection: Float32Array; size: number[] } | undefined,
+    around = false
   const drop = (...all: (GPUBuffer | GPUTexture | undefined)[]) =>
     after(() => all.forEach((x) => x?.destroy()))
   const bind = (pipeline: GPUComputePipeline, list: (GPUBuffer | GPUTextureView)[]) =>
@@ -181,6 +225,14 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         // Corners one by one: how many, one copy, the first, as the list has them too.
       } else pass.drawIndirect(from!.draws, offset)
     },
+    /** Who looks in the next picture, if later ones want to know how far one saw in it. */
+    by(eye: Eye | undefined) {
+      look = eye && { view: Array.from(eye.view), projection: Array.from(eye.projection) }
+    },
+    /** What showed last, and for whom. Its steps hold the farthest of four, again and again. */
+    get last() {
+      return last && { ...last, far: far!.all, id: far!.picture.label }
+    },
     /** Take a list of corners, as large as it is now. Tells whether it is another one. */
     take(list: List) {
       if (from?.index === list.index && from.draws === list.draws) return false
@@ -210,9 +262,16 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           format: names.format,
           usage: RENDER_ATTACHMENT | TEXTURE_BINDING,
         })
-        depth = device.createTexture({ ...size, format: names.depth, usage: RENDER_ATTACHMENT })
+        depth = device.createTexture({
+          ...size,
+          format: names.depth,
+          usage: RENDER_ATTACHMENT | TEXTURE_BINDING,
+        })
         binds = []
+        looks = []
+        last = undefined
       }
+      around = turned
       return encoder.beginRenderPass({
         label: 'shows: bare',
         colorAttachments: [
@@ -222,7 +281,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           view: depth!.createView(),
           depthClearValue: turned ? 0 : 1,
           depthLoadOp: 'clear',
-          depthStoreOp: 'discard',
+          depthStoreOp: look ? 'store' : 'discard',
         },
       })
     },
@@ -247,9 +306,51 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       run(0, 'plan', (pass) => pass.dispatchWorkgroups(1))
       run(1, 'mark', (pass) => pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8)))
       run(2, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
+      if (!look) return void (last = undefined)
+      const { projection: p, view } = look
+      const half = [Math.ceil(width / 2), Math.ceil(height / 2)]
+      if (!looks.length) {
+        // Powers of two, so that a step holds all of the one before.
+        const size = half.map((n) => 2 ** Math.ceil(Math.log2(n)))
+        const label = 'farthest ' + size
+        if (far?.picture.label !== label) {
+          drop(far?.picture)
+          const mipLevelCount = 1 + Math.log2(Math.max(...size))
+          const picture = device.createTexture({
+            label,
+            size,
+            mipLevelCount,
+            format: 'r32float',
+            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+          })
+          far = {
+            picture,
+            all: picture.createView(),
+            steps: Array.from({ length: mipLevelCount }, (_, i) =>
+              picture.createView({ baseMipLevel: i, mipLevelCount: 1 }),
+            ),
+          }
+        }
+        const { steps } = far!
+        looks = steps.map((to, i) =>
+          i
+            ? bind(names.farther(), [steps[i - 1], to])
+            : bind(names.farthest(sampleCount, around), [depth!.createView(), to, lens]),
+        )
+      }
+      device.queue.writeBuffer(lens, 0, new Float32Array([p[10], p[14], 0, 0]))
+      const pass = encoder.beginComputePass({ label: 'shows: farthest' })
+      looks.forEach((group, i) => {
+        pass.setPipeline(i ? names.farther() : names.farthest(sampleCount, around))
+        pass.setBindGroup(0, group)
+        const [w, h] = half.map((n) => Math.ceil(n / 2 ** i / 8))
+        pass.dispatchWorkgroups(w, h)
+      })
+      pass.end()
+      last = { view: new Float32Array(view), projection: new Float32Array(p), size: half }
     },
     close() {
-      drop(sums, args, draws, index, bits, picture, depth)
+      drop(sums, args, draws, index, bits, picture, depth, lens, far?.picture)
     },
   }
 }
