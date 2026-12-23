@@ -1150,6 +1150,36 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 
 **Next:** A blank cream building stands across the right side and hides the rounded door, half of the balcony and the ornamented downpipe.
 
+## A47999
+
+**The bakery and the street of the village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47999.webp" width="300" alt="Photograph A47999"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 1.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The porch has no darkness: a lit brick wall stands between the pillars, where the photograph has a deep, nearly black opening with joinery
+2. The tower of the town hall leans like a curved horn. The photograph has an upright shaft on a broad, square-shouldered block
+3. The leaves are bright green and too large, a trunk stands before the kiosk, and a cluster hangs in the open sky
+4. Pillar, pier and hip look made up: blotches, bevelled blocks and a smooth strip, where the photograph has roughcast, stained stones and pitted cement
+5. The dark window of many panes in the gable is missing, and a red-roofed house closes the street
+6. The chairs are identical orange planks, with bare floor between the tables
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Hanging board and slab | fail | fail | clean, evenly lit boards |
+| Red tiles and cement hip | fail | fail | the hip is a smooth blue-grey strip |
+| Pillars, cards and plant stand | fail | fail | a lit brick wall where the opening is black |
+| Tables with white cloths | fail | fail | identical orange chair backs |
+| Inn and street beyond | fail | fail | the tower leans like a horn |
+
+**Next:** The porch has no darkness. A lit brick wall stands between the pillars, where the photograph has a deep, nearly black opening with joinery.
+
 ## A48001S
 
 **Blue jar and Colonial Art** · matters 3 of 5

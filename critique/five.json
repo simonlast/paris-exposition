@@ -964,6 +964,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "the yellow printed wood"
+      },
+      "A47999": {
+        "light": 3.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "a porch without darkness"
       }
     }
   },

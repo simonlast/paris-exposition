@@ -26419,5 +26419,69 @@
    }
   ],
   "pictures": []
+ },
+ "A47999": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The porch has no darkness: a lit brick wall stands between the pillars, where the photograph has a deep, nearly black opening with joinery",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The porch has no darkness: a lit brick wall stands between the pillars, where the photograph has a deep, nearly black opening with joinery",
+     "The tower of the town hall leans like a curved horn. The photograph has an upright shaft on a broad, square-shouldered block",
+     "The leaves are bright green and too large, a trunk stands before the kiosk, and a cluster hangs in the open sky",
+     "Pillar, pier and hip look made up: blotches, bevelled blocks and a smooth strip, where the photograph has roughcast, stained stones and pitted cement",
+     "The dark window of many panes in the gable is missing, and a red-roofed house closes the street",
+     "The chairs are identical orange planks, with bare floor between the tables"
+    ],
+    "holds": "The hanging board with its letters, the inn, the terrace and the open view to the tower",
+    "close": [
+     {
+      "name": "Hanging board and slab",
+      "real": false,
+      "true": false,
+      "worst": "clean, evenly lit boards"
+     },
+     {
+      "name": "Red tiles and cement hip",
+      "real": false,
+      "true": false,
+      "worst": "the hip is a smooth blue-grey strip"
+     },
+     {
+      "name": "Pillars, cards and plant stand",
+      "real": false,
+      "true": false,
+      "worst": "a lit brick wall where the opening is black"
+     },
+     {
+      "name": "Tables with white cloths",
+      "real": false,
+      "true": false,
+      "worst": "identical orange chair backs"
+     },
+     {
+      "name": "Inn and street beyond",
+      "real": false,
+      "true": false,
+      "worst": "the tower leans like a horn"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
