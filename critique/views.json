@@ -18734,6 +18734,29 @@
      "The beam has a bleached, striped grain"
     ],
     "holds": "The burnt disc on the right wall is gone, the bench falls off into shade from left to right, and the right side stays dark"
+   },
+   {
+    "release": "release-37",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The great beam is chalky and its grain too large",
+     "The pennants under the ceiling show black, torn blotches of shadow, and the photograph shows no pennants at all",
+     "The whites of the painting are burnt flat: hat, shirt and sheaf lose their folds",
+     "The left wall is bare red brown, where the photograph has garlands of leaves",
+     "The posts are clean, even facets. The photograph has scratched wood that sparkles",
+     "The pale shapes in the floor stand out too strongly, and its streaks are blurred"
+    ],
+    "holds": "The pool of warm light on bench and painting that dies to the right, and the dark right post"
    }
   ],
   "pictures": [

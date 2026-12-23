@@ -459,69 +459,6 @@ layout 2 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · be
 
 **Next:** The crowns are olive but far too light inside. The photograph has them nearly black, heavier at both sides, and shows the fork of both trunks.
 
-## A45684S
-
-**Poland · Painted hall, July and August** · matters 3 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45684S.webp" width="300" alt="Photograph A45684S"> | <img src="../../critique/pictures/A45684S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45684S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45684S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45684S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45684S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 36 | 36 | 42 | 41 | 42 |
-
-**release 20, round 1: 2.5 of 4 off**
-
-layout 2.5 · shape 2 · art 2 · materials 3 · light 3 · beauty 2.5
-
-1. The left side is a blank maroon wall; the photograph has a glazed door with diagonal bars and painted leaf bands. Build both.
-2. The light is an even gloom. The photograph has broken, leaf-dappled sun on the left panels, the bench and the floor.
-3. The beam is smooth blue-grey boards and the beams meet in a bare mitre. The photograph has near-black rough timber with one bright fillet, a square block above the right post, a lamp and a small hanging fitting.
-4. The foreground floor is a blurred blue-grey sheet where the inlay stops dead. It needs a real surface and sharp shadows.
-5. The right post stands too far right of the painting and opens a bright blue bay with a second bench; in 1925 it was in deep shade.
-6. The painting is smeared close up: the rider's face, the straw and the reclining nudes, with specks of the plate and a grey film copied in as paint.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 harvest painting | fail | fail | Rider and wreath in flat grey-white and lemon patches; plate specks painted in |
-| 02 hat and sheaf | fail | fail | The face is a brown smear |
-| 03 flower panels | fail | fail | Blank maroon wall where the glazed door and leaf bands stood |
-| 04 carved bench | fail | fail | One drab khaki with printed-looking grain |
-| 05 notched posts | fail | fail | Lower two thirds sink into flat brown-black |
-| 06 beam and ceiling | fail | fail | Smooth grey boards instead of rough dark timber |
-| 07 floor | fail | fail | Blurred sheet in the foreground, no sharp shadows |
-
-**hall 29d9e519, blind judge against release 18: 2 of 4 off, new version kept**
-
-layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 2
-
-1. The live hall got a 2.5.
-2. The runner is one flat tone with blurred streaks.
-3. Whites in the middle of the mural are clipped.
-4. The right-hand beam is pale raw timber in the sun; the plate has it dark.
-5. The room is brighter than the plate, without its deep shade behind the right pillar.
-
-**release 26, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
-
-1. A jagged sawtooth of light leaks along the top of the wall under the ceiling
-2. A blown white spot of sun lies on the right-hand panel; the photograph has dappled sun on bench and wall
-3. The reclining nudes in the flower panels are brown smudges, and the wall at the far left is plain brown where the photograph has a painted leaf border
-4. The threshold is pale and smooth like concrete, and the cream inlay in the parquet too bright
-5. Whites in the harvest painting are clipped, so the folds of the rider's blouse are gone
-6. The beam changes tone abruptly; the posts have no wear
-
-**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2 · shape 2 · art 2 · materials 2.5 · light 2.5 · beauty 2.5
-
-1. The picture is too dark all over: the sunlit floor in front is a dead grey slab, the facets of the posts have one dull tone, and the white figures of the painting sink to grey
-2. The panel of leaves in chevrons at the left edge is missing, and the wall there is bare brown
-3. Soft patches of light lie on the frieze under the ceiling
-4. The flower panels are smudged
-5. The beam has a bleached, striped grain
-
-**Next:** The sunlit floor in front is dull grey. In the photograph it glares with dappled sun.
-
 ## A46150S
 
 **Japan · Entrance and Belgian tower** · matters 3 of 5
@@ -1217,6 +1154,80 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2.5 · 
 7. The water is a blank white sheet
 
 **Next:** The right tree cuts the urn in half and hides the end of the building.
+
+## A45684S
+
+**Poland · Painted hall, July and August** · matters 3 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45684S.webp" width="300" alt="Photograph A45684S"> | <img src="../../critique/pictures/A45684S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45684S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45684S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45684S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45684S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 36 | 36 | 42 | 41 | 42 |
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2 · art 2 · materials 3 · light 3 · beauty 2.5
+
+1. The left side is a blank maroon wall; the photograph has a glazed door with diagonal bars and painted leaf bands. Build both.
+2. The light is an even gloom. The photograph has broken, leaf-dappled sun on the left panels, the bench and the floor.
+3. The beam is smooth blue-grey boards and the beams meet in a bare mitre. The photograph has near-black rough timber with one bright fillet, a square block above the right post, a lamp and a small hanging fitting.
+4. The foreground floor is a blurred blue-grey sheet where the inlay stops dead. It needs a real surface and sharp shadows.
+5. The right post stands too far right of the painting and opens a bright blue bay with a second bench; in 1925 it was in deep shade.
+6. The painting is smeared close up: the rider's face, the straw and the reclining nudes, with specks of the plate and a grey film copied in as paint.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 harvest painting | fail | fail | Rider and wreath in flat grey-white and lemon patches; plate specks painted in |
+| 02 hat and sheaf | fail | fail | The face is a brown smear |
+| 03 flower panels | fail | fail | Blank maroon wall where the glazed door and leaf bands stood |
+| 04 carved bench | fail | fail | One drab khaki with printed-looking grain |
+| 05 notched posts | fail | fail | Lower two thirds sink into flat brown-black |
+| 06 beam and ceiling | fail | fail | Smooth grey boards instead of rough dark timber |
+| 07 floor | fail | fail | Blurred sheet in the foreground, no sharp shadows |
+
+**hall 29d9e519, blind judge against release 18: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 2
+
+1. The live hall got a 2.5.
+2. The runner is one flat tone with blurred streaks.
+3. Whites in the middle of the mural are clipped.
+4. The right-hand beam is pale raw timber in the sun; the plate has it dark.
+5. The room is brighter than the plate, without its deep shade behind the right pillar.
+
+**release 26, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
+
+1. A jagged sawtooth of light leaks along the top of the wall under the ceiling
+2. A blown white spot of sun lies on the right-hand panel; the photograph has dappled sun on bench and wall
+3. The reclining nudes in the flower panels are brown smudges, and the wall at the far left is plain brown where the photograph has a painted leaf border
+4. The threshold is pale and smooth like concrete, and the cream inlay in the parquet too bright
+5. Whites in the harvest painting are clipped, so the folds of the rider's blouse are gone
+6. The beam changes tone abruptly; the posts have no wear
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 2 · materials 2.5 · light 2.5 · beauty 2.5
+
+1. The picture is too dark all over: the sunlit floor in front is a dead grey slab, the facets of the posts have one dull tone, and the white figures of the painting sink to grey
+2. The panel of leaves in chevrons at the left edge is missing, and the wall there is bare brown
+3. Soft patches of light lie on the frieze under the ceiling
+4. The flower panels are smudged
+5. The beam has a bleached, striped grain
+
+**release 37, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 2.5 · light 2 · beauty 1.5
+
+1. The great beam is chalky and its grain too large
+2. The pennants under the ceiling show black, torn blotches of shadow, and the photograph shows no pennants at all
+3. The whites of the painting are burnt flat: hat, shirt and sheaf lose their folds
+4. The left wall is bare red brown, where the photograph has garlands of leaves
+5. The posts are clean, even facets. The photograph has scratched wood that sparkles
+6. The pale shapes in the floor stand out too strongly, and its streaks are blurred
+
+**Next:** The great beam is chalky, and its grain is too large.
 
 ## A45712S
 

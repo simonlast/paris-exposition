@@ -1100,6 +1100,14 @@
         "shape": 2.0,
         "air": 2.0,
         "first": "smeared marble panels"
+      },
+      "A45684S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "chalky beam and torn shadows in the pennants"
       }
     }
   }
