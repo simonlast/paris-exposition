@@ -232,7 +232,18 @@ export const stuffs = {
     metalness: 0.45,
     weather: 0.6,
   },
-  // Painted plaster on the piers of the arcade: cream, with old gold left in the hollows (A47099).
+  // Painted plaster on the piers of the arcade: cream fruit over a niche of pale gold (A47099, A45572S).
+  arcadePlaster: {
+    colour: 0xb7b09c,
+    bloom: 0xc3bdac,
+    hollow: 0x968a6e,
+    roughness: 0.84,
+    metalness: 0,
+    weather: 0.45,
+    // The panel below the bunch is yellower than the bunch and about as light (A45572S).
+    low: { under: 2, colour: 0xbda671 },
+  },
+  // Cream paint with old gold left in the hollows.
   gilt: {
     colour: 0xb7b09c,
     bloom: 0xc3bdac,
@@ -476,7 +487,7 @@ const placed: Site[] = [
     return {
       name: 'Galerie des boutiques · pier ' + (i + 1),
       cast: 'arcade-fruit',
-      stuff: back ? 'giltRed' : 'gilt',
+      stuff: back ? 'giltRed' : 'arcadePlaster',
       x: back ? galerie.heel : galerie.x,
       y: floorAt(z) + 1.273,
       z,

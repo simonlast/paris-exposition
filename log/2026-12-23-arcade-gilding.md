@@ -8,6 +8,7 @@
 - Beads and stems stand in a dark groove. The plates show that groove as a black line on either side, even from 40 m.
 - The trellis is duller than the scrolls, and the plain band and flat faces of the piers are slate, because they hold the sky.
 - The shafts have one broad soft gleam on the shoulder, strongest at the head, over nearly smooth lacquer. Many fine bright lines had looked like fluting.
+- The flowers in the niches of the piers were brown. An enlargement of A45572S shows pale gold, about as light as the fruit above and yellower, and the grille has the same tone. A47099 has bleached it to cream.
 
 ## Did not work
 - Varying the leaves only in the raised shapes. Beyond 17 m the frieze is a drawing on a flat face, so the variation has to be in the picture: `node tools/galerieChart.mjs`.

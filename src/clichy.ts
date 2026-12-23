@@ -241,14 +241,14 @@ function drift(x: number, y: number) {
   return low * (1 - b) + top * b
 }
 // Leaf over a dark ground, rubbed through in short upright strokes. They are
-// thickest above a seam at 45% of the height, and the shaft below is browner
-// and smoother. Read from A45499S.
+// thickest above a seam at 45% of the height, and the shaft below is a warmer
+// ochre, almost whole. Read from A45499S.
 function gilded(high: number, wear: number) {
   const { wide, deep } = fins
-  const gold = new Color(0x9a8763),
-    pale = new Color(0xb5a681),
-    worn = new Color(0x3b342d),
-    earth = new Color(0x7d6a4c),
+  const gold = new Color(0xc2a66f),
+    pale = new Color(0xd0bd92),
+    worn = new Color(0x4d4238),
+    earth = new Color(0xb98f4b),
     tone = new Color()
   const seam = 0.45 * high
   const paint = (x: number, y: number, z: number) => {
@@ -258,12 +258,12 @@ function gilded(high: number, wear: number) {
     tone.lerp(earth, (0.4 + 0.6 * wear) * (1 - upper) * (0.35 + 0.4 * drift(s * 3, y * 0.6)))
     // Three sizes of stroke, each broken along its length.
     const strokes = Math.max(
-      ease(0.54, 0.74, drift(s * 62, y * 5.5)),
+      ease(0.54, 0.74, drift(s * 74, y * 4.2)),
       ease(0.6, 0.78, drift(s * 44 + 40, y * 2.3)),
       0.8 * ease(0.55, 0.78, drift(s * 90 + 9, y * 11)),
     )
     const rubbed = 0.6 + 0.4 * drift(s * 1.9 + 5, y * 0.9)
-    tone.lerp(worn, wear * strokes * rubbed * (0.25 + 0.55 * upper))
+    tone.lerp(worn, wear * strokes * rubbed * (0.1 + 0.55 * upper))
     // Rain and hands have dulled the foot, and the seam shows as a dark line.
     tone.lerp(worn, 0.35 * ease(0.5, 0, y) + 0.4 * ease(0.025, 0, Math.abs(y - seam)))
     return tone.getHex()
