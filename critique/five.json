@@ -428,6 +428,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "a pale front in dead charcoal shade under a blue sky"
+      },
+      "A73796X": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "the dead grey front, like an unlit model"
       }
     }
   }

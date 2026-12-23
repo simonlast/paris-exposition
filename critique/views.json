@@ -24097,5 +24097,77 @@
    }
   ],
   "pictures": []
+ },
+ "A73796X": {
+  "owner": "River and city",
+  "matters": 3,
+  "next": "The pale front stands in dead grey shade under a bright sky, about two and a half stops too dark, like an unlit model",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-32",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The pale front stands in dead grey shade under a bright sky, about two and a half stops too dark, like an unlit model",
+     "The Trocadéro is a plain dome between two smooth, cone-capped posts; the photograph has a broad palace with two ornate, open-topped towers",
+     "The quay wall is dark and smeared with faint joints; the photograph has pale, chipped courses and a worn lip",
+     "Solid boxes of planks stand behind every slender tower; the photograph shows open frames behind some and nothing behind others",
+     "A second large vault stands left of the great one, where the photograph has low roofs",
+     "The pierced fans are shallow relief with ragged slots and the scrolls small tubes; the photograph has deep, crisp openwork and large open volutes",
+     "The screen at the head of the stairs ends in the air over crossed posts; the photograph has a tall slatted screen down to the quay",
+     "A tree of separate, pasted sprays hides the roofs beside the Eiffel Tower"
+    ],
+    "holds": "The long line of bays, the stairs, the lattice and the Eiffel Tower stand where the photograph has them",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "melted fans, tube scrolls"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "thick X lattice, thin even struts"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "landing panel ends in the air"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "plank boxes, second vault"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "pasted leaf sprays"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "tall dark smeared wall"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

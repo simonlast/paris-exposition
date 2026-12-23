@@ -255,6 +255,39 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 3 · be
 
 **Next:** The front stands in dull grey shade under a bright sky. In the photograph the pale plaster glows.
 
+## A73796X
+
+**Amusement park · the front and the stairs** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A73796X.webp" width="300" alt="Photograph A73796X"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 3 · beauty 2.5
+
+1. The pale front stands in dead grey shade under a bright sky, about two and a half stops too dark, like an unlit model
+2. The Trocadéro is a plain dome between two smooth, cone-capped posts; the photograph has a broad palace with two ornate, open-topped towers
+3. The quay wall is dark and smeared with faint joints; the photograph has pale, chipped courses and a worn lip
+4. Solid boxes of planks stand behind every slender tower; the photograph shows open frames behind some and nothing behind others
+5. A second large vault stands left of the great one, where the photograph has low roofs
+6. The pierced fans are shallow relief with ragged slots and the scrolls small tubes; the photograph has deep, crisp openwork and large open volutes
+7. The screen at the head of the stairs ends in the air over crossed posts; the photograph has a tall slatted screen down to the quay
+8. A tree of separate, pasted sprays hides the roofs beside the Eiffel Tower
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | melted fans, tube scrolls |
+| 02 | fail | fail | thick X lattice, thin even struts |
+| 03 | fail | fail | landing panel ends in the air |
+| 04 | fail | fail | plank boxes, second vault |
+| 05 | fail | fail | pasted leaf sprays |
+| 06 | fail | fail | tall dark smeared wall |
+
+**Next:** The front stands in dull grey shade under a bright sky. In the photograph it is pale and luminous.
+
 ## A47104S
 
 **Amours** · matters 3 of 5
