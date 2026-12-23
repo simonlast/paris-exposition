@@ -6,6 +6,8 @@ import { cityShade, closeCity, reflectedCity } from '../kit.ts'
 import { Crowd } from '../renderer/crowd.ts'
 import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
+import { chaillot } from './trocadero.ts'
+import avenueTrees from './avenueTrees.json' with { type: 'json' }
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
 
 // Trees far beyond the paths. A lumpy crown with a shaded core stands in for a
@@ -110,6 +112,11 @@ function cityTrees() {
     if (x > -665 && x < -278 && z > Math.min(-95, -146 - 0.1 * x) && z < -8) continue
     if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
+    if (endOfAvenue(x, z)) {
+      // Keep the heights of all the others.
+      ;(random(), random())
+      continue
+    }
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
   // Two crowns over the garden wall of the rue Fabert, from A-144_0046.
@@ -118,25 +125,26 @@ function cityTrees() {
   sites.push([-145, 290.5, 11, 0.3], [-153, 289, 12, 0.55], [-161.5, 290, 11, 0.8])
   // One behind the porter's lodge at the quay end of the rue Fabert, from the plan.
   sites.push([-143, 200, 9, 0.6])
-  return sites.concat(vista)
+  return sites.concat(vista, atAvenue)
 }
+// Round the end of the avenue behind the main gate the trees follow the air
+// photographs A-144_0024 and A-144_0029. tools/parisCity.py picks them.
+const endOfAvenue = (x: number, z: number) =>
+  (x > -100 && x < 110 && z > -512 && z < -343) || (x > 46 && x < 66 && z > -343.1 && z < -330)
+const atAvenue = avenueTrees.map(([x, z, h], i): [number, number, number, number] => {
+  const r = (i * 0.618) % 1
+  return [x, z, h * (0.85 + 0.3 * ((i * 0.7549) % 1)), r]
+})
 // In A46338S trees close the avenue behind the Porte d'Honneur from side to
 // side, 17 to 20 m tall. Today a gap in the gardens beyond the Champs-Élysées
 // opens on houses there. Places between today's trees are inferred.
 const vista = [
-  [-27, -497, 18.4],
-  [-20, -505, 19.0],
-  [-14, -512, 17.6],
+  [-14, -513.5, 17.6],
   [-17, -524, 19.6],
-  [-7, -508, 17.0],
   [-3, -520, 18.2],
-  [1, -506, 16.6],
-  [4, -516, 17.8],
-  [8, -525, 19.0],
-  [11, -512, 17.4],
+  [1.5, -515, 17.8],
   [-10, -536, 19.8],
   [2, -538, 19.4],
-  [15, -536, 19.6],
   [20, -520, 18.0],
 ].map(([x, z, h], i): [number, number, number, number] => [x, z, h, (i * 0.618) % 1])
 // Trees in courts carry a height below nought and show only from the air.
@@ -147,7 +155,7 @@ const nearby = (t: number[]) => !inCourt(t) && away(t[0], t[1]) <= 120
 // looks down on it in 1925 and shows open road and lawn. A tree dropped here
 // must be dropped in tools/treeShade.py too, or its shade stays on the ground.
 // Beyond the Champs-Élysées trees do close the view (A46338S).
-const clearedAvenue = ([x, z]: number[]) => z < -205 && z > -455 && Math.abs(x) < 20
+const clearedAvenue = ([x, z]: number[]) => z < -205 && z > -343 && Math.abs(x) < 20
 // Nor did any stand between the kerbs of the Quai d'Orsay before the gate
 // (A45692S, A45693S). The road is `quaySetts` in ground/layout.ts.
 const clearedQuay = ([x, z]: number[]) => x > 104 && x < 170 && Math.abs(z + 0.1 * x - 89.5) < 8.6
@@ -207,7 +215,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   const place = ([x, z, height, r]: (typeof sites)[number]) => {
     const h = Math.abs(height),
       w = h * (0.62 + 0.25 * r)
-    return m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
+    return m.compose(new T.Vector3(x, chaillot(x, z), z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
   }
   const open = sites.filter((t) => !inCourt(t))
   const near = (t: (typeof sites)[number]) => away(t[0], t[1]) < 260

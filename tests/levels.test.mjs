@@ -4,7 +4,7 @@ import * as T from 'three'
 
 test('A set shows the level that three shows, and touches only what changes', async () => {
   const three = T.LOD.prototype.update
-  await import('../src/renderer/levels.ts')
+  await import('../src/marquetry/levels.ts')
   assert.notEqual(T.LOD.prototype.update, three)
   let touched = 0
   const make = () => {

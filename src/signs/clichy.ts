@@ -7,7 +7,7 @@ import type { Sign } from './relief.ts'
 // at 300 pixels per metre, and written down here as those pixels.
 type Mark = [letter: string, left: number, right?: number]
 const cap = 0.362,
-  thick = 0.0215
+  thick = 0.019
 const metres = (px: number) => px / 300 - 2
 function row(foot: number, marks: Mark[]): Form[] {
   return marks.flatMap(([c, l, r]) => {
@@ -48,7 +48,9 @@ const lines = (rows: Mark[][]) => rows.flatMap((marks, i) => row(feet[i], marks)
 export type ClichyFace = 'corner' | 'front' | 'east' | 'west' | 'door'
 export function clichySign(face: ClichyFace): () => Sign {
   return () => {
-    const raised = { depth: 0.012, gap: 0.004 }
+    // Flat strips held just off the plaster: thin from the side, with a shadow about two
+    // thirds of a stroke away, as on the sunlit front in A45499S.
+    const raised = { depth: 0.01, gap: 0.0065 }
     if (face === 'corner') return { ...raised, forms: lines(corner) }
     if (face === 'front') return { ...raised, forms: lines(front) }
     if (face === 'east') {
@@ -61,8 +63,7 @@ export function clichySign(face: ClichyFace): () => Sign {
       ]
       const x = (px: number) => (px - 682) / 82
       return {
-        depth: 0.01,
-        gap: 0.004,
+        ...raised,
         forms: name.flatMap((marks, i) =>
           marks.flatMap(([c, l, r]) => letter(c, x(l), x(r!), [0.485, 0.06][i], 0.36, 0.021, 0.46)),
         ),

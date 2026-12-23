@@ -9,7 +9,10 @@ import { across } from './sheet.ts'
 // leave, so there is always something to draw.
 
 /** Gives the bytes of a body from one place to another, now or later. */
-export type Source = (from: number, to: number) => Uint8Array | Promise<Uint8Array>
+export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
+  /** Reads whole steps somewhere else, such as in a worker. */
+  steps?: (s: number) => Promise<Piece[]>
+}
 export type Shape = Pieces & {
   source: Source
   /** The pieces that a step replaces, or with -1 the simplest of all. */
@@ -35,10 +38,15 @@ type Inner = Shape & {
   number: number
   // How many of the finer steps that are there stand on each one.
   above: Uint32Array
+  gone?: boolean
 }
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
-const atOnce = 64
+const atOnce = 512
+// Something this many times rougher than it should be is easy to see, so it may take more
+// of a frame until it is gone.
+const urgent = 4
+const hurry = 4
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
 // Once everything has been made coarser, the card needs so many answers until it no longer
@@ -55,13 +63,16 @@ export function readied(pieces: Pieces, source: Source, readerOf = reader()): Sh
   step.forEach(
     (s, i) => s >= 0 && taker[i] >= 0 && !under[s].includes(taker[i]) && under[s].push(taker[i]),
   )
+  const near = readerOf(pieces, source),
+    { steps: apart } = source
   const shape: Inner = {
     ...pieces,
     source,
     taker,
     under,
     number: 0,
-    read: readerOf(pieces, source),
+    // The simplest are at hand from the start.
+    read: apart ? (s) => (s < 0 ? near(s) : apart(s)) : near,
     here: new Uint8Array(steps),
     state: new Uint8Array(steps),
     above: new Uint32Array(steps),
@@ -150,6 +161,7 @@ export function storeOf(
     sent: 0,
     add,
     ask,
+    remove,
     use,
     leave,
     load,
@@ -214,6 +226,12 @@ export function storeOf(
     close(shape, s)
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
+    // What it stood on may have been passed over for its sake, and can go now.
+    const { reader } = store
+    if (!reader) return
+    for (const u of shape.under[s])
+      if (!shape.above[u] && idle.has(nameOf(shape, u)) && !reader.uses(shape, u))
+        going.push(nameOf(shape, u))
   }
   // The step that has been of no use the longest. What the card has in use is only known
   // every few frames, so what can go is gathered once for each time it tells.
@@ -275,9 +293,8 @@ export function storeOf(
       at = room.take(texels)
     }
     while (room.rows() > rows) resize(Math.min(limit, 2 * rows))
-    const data = new Uint32Array(corners ? 4 * texels : list.length / 4)
-    data.set(new Uint32Array(list.buffer))
-    if (corners) new Uint16Array(data.buffer).set(corner, list.length / 2)
+    // Its corners lie behind its vertices already.
+    const data = new Uint32Array(list.buffer, 0, corners ? 4 * texels : list.length / 4)
     const { state } = renderer
     bind()
     state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
@@ -342,10 +359,34 @@ export function storeOf(
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape
   }
+  /** Give back all that a shape has. It must not be drawn any more. */
+  function remove(shape: Shape) {
+    const mine = shape as Inner
+    if (mine.gone) return
+    mine.gone = true
+    asked = asked.filter((one) => one.shape !== mine)
+    came = came.filter((one) => one.shape !== mine)
+    for (let s = 0; s < mine.state.length; s++) {
+      idle.delete(nameOf(mine, s))
+      early.delete(nameOf(mine, s))
+      if (mine.users[s]) needed -= mine.bytes[s]
+      mine.users[s] = 0
+      mine.state[s] = mine.here[s] = 0
+      store.reader?.turned(mine, s)
+    }
+    for (let i = 0; i < mine.place.length; i++) {
+      if (mine.place[i] < 0) continue
+      if (mine.taker[i] < 0) needed -= 16 * room.size(texelsOf(mine, i))
+      give(mine, i)
+    }
+    // There is room again for what had to wait.
+    starved = false
+    store.version++
+  }
   /** Ask for what a step replaces. `by` says how much it is missed. */
   function ask(shape: Shape, step: number, by: number) {
-    const { state } = shape as Inner
-    if (state[step]) return
+    const { state, gone } = shape as Inner
+    if (gone || state[step]) return
     // Nothing can go before the card tells anew what it uses. Asking until then is in vain.
     if (starved && store.reader) {
       if (store.reader.heard() === fullAt) return
@@ -372,9 +413,13 @@ export function storeOf(
   }
   /**
    * Send up to so many bytes of what was asked for, what is missed most first, and take no
-   * longer than so many milliseconds.
+   * longer than so many milliseconds. Both may be more while something is far too rough.
    */
   function load(bytes: number, long = Infinity) {
+    if ([...asked, ...came].some(({ by }) => by > urgent)) {
+      bytes *= hurry
+      long *= hurry
+    }
     const until = performance.now() + long
     const before = store.sent
     let full = false

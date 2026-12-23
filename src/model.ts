@@ -74,6 +74,8 @@ import { courtHeight } from './south/courtSites.ts'
 import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
+import { lawnHeight, lawnRoom } from './lawnGround.ts'
+import { floorHeight, solidAt } from './solidGround.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -358,6 +360,28 @@ export const belgianSteps = {
   lantern: { x: 15, z: -9.2 },
   gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
 }
+// The stand for visits of Paris, in Belgium's frame: x to the south, z towards the
+// avenue, from the middle of the pier under its mast. Belgium stands wider here than on
+// the plan, 21.8 m against about 16, and A47136S was fitted to that width. `x`, `z` and
+// `scale` put the stand where that photograph shows it. On the plan and from the air it
+// is at (39.7, -114.6) with a scale of 1. See docs/places/cours-la-reine.md.
+export const visitStand = {
+  x: 19.2,
+  z: -18.5,
+  scale: 1.19,
+  room: { from: 1, to: 3.5, half: 1.15 },
+  // Outline of the roof, blunt towards the avenue.
+  roof: [
+    [-1.45, -3.85],
+    [-1.5, 0],
+    [-1.3, 0.5],
+    [-0.65, 0.75],
+    [0.65, 0.75],
+    [1.3, 0.5],
+    [1.5, 0],
+    [1.45, -3.85],
+  ],
+}
 const italy = places.find((p) => p.ref === '83')!
 const italyCos = Math.cos(italy.rot * rad),
   italySin = Math.sin(italy.rot * rad)
@@ -475,8 +499,8 @@ export function groundHeight(x: number, z: number) {
   if (x < -58 && x > -63 && z > 244 && z < 272) return deckHeight(x, z)
   if (Math.abs(z - sunkenCourt.z) < sunkenCourt.half && Math.abs(x - sunkenCourt.x) < sunkenCourt.half)
     return courtFloor(x, z)
-  if (z > 250 && z < 280) return terraceHeight(x, z)
-  if (z > 286 && z < 302 && x > -9 && x < 7.4) return liliesHeight(x, z)
+  if (z > 250 && z < 282) return terraceHeight(x, z)
+  if (z > 286 && z < 304 && x > -10 && x < 7.4) return liliesHeight(x, z)
   if (x < -14 && x > -27 && z > 347 && z < 359) return terraceFloor(x, z)
   if (x > -60.5 && x < -23.5 && z > -98.9 && z < -75.9) {
     const c = Math.cos(british.rot * rad),
@@ -739,6 +763,13 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       return true
     if (Math.hypot(across - lamp.x, depth + lamp.z) < 0.42 + pad) return true
     if (Math.hypot(across - lantern.x, depth + lantern.z) < 0.2 + pad) return true
+    // The visits stand: its pier, then its room.
+    const { scale, room } = visitStand
+    const away = (depth + visitStand.z) / scale,
+      aside = Math.abs(across - visitStand.x) / scale,
+      near = pad / scale
+    if (Math.abs(away) < 0.48 + near && aside < 0.37 + near) return true
+    if (away > room.from - near && away < room.to + near && aside < room.half + 0.12 + near) return true
     const half =
       depth < -sideWing.front - pad
         ? 4.75
@@ -858,7 +889,8 @@ export const galleryHedges = [
   { x: 32.72, w: 0.72, from: 370.9, to: 384.2 },
   { x: 32.6, w: 1.05, from: 387.4, to: 393.8 },
 ] as const
-// Ground with nothing standing on it, in the fair or beyond.
+// Ground with nothing standing on it, in the fair or beyond. Trees are planted by
+// this too, so whole gardens count as taken. Visitors go by `walkable`.
 export function clearGround(x: number, z: number) {
   const hall = inVitrail(x, z)
   if (hall !== undefined) return hall
@@ -1028,23 +1060,31 @@ function near(x: number, z: number) {
   }
   return found
 }
-// Where a visitor can stand. Beyond the fence the city is only scenery.
-export const walkable = (x: number, z: number) => inFair(x, z) && (clearGround(x, z) || quayRoom(x, z))
+// Where a visitor can stand. Beyond the fence the city is only scenery. On a lawn
+// only what grows or stands there is in the way, never the outline of its plot.
+// Elsewhere the outlines decide, and what they forget stands in solids.json.
+export const pavedGround = (x: number, z: number) => clearGround(x, z) || quayRoom(x, z)
+const room = (x: number, z: number) => lawnRoom(x, z) ?? (!solidAt(x, z) && pavedGround(x, z))
+export const walkable = (x: number, z: number) => inFair(x, z) && room(x, z)
 // Height of what a visitor stands on. Where a street runs over the quay, as at
 // the bridge, it is the street. Photographs count from groundHeight instead.
-export function standHeight(x: number, z: number) {
+export const standHeight = (x: number, z: number) =>
+  lawnHeight(x, z) ?? floorHeight(x, z) ?? pavedHeight(x, z)
+// The same without the turf and the floors that were read off the finished scene.
+export function pavedHeight(x: number, z: number) {
   const quay = quayHeight(x, z)
   return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay
 }
 // Under both ends of the bridge a passage joins the quays, so one place has two
 // floors there. `low` is on a visitor who is on the lower one.
 export type Spot = { x: number; z: number; low?: boolean }
-export const floorAt = ({ x, z, low }: Spot) => (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
+export const floorAt = ({ x, z, low }: Spot) =>
+  (low ? underHeight(x, z) : undefined) ?? standHeight(x, z)
 // The floor that a stride leads to. Steps are at most 32 cm, higher edges are walls.
 export function foothold(from: Spot, x: number, z: number): Spot | undefined {
   if (!inFair(x, z)) return
   const here = floorAt(from)
-  if ((clearGround(x, z) || quayRoom(x, z)) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
+  if (room(x, z) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
   if (underRoom(x, z) && Math.abs(underHeight(x, z)! - here) < 0.45) return { x, z, low: true }
 }
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
@@ -1144,7 +1184,14 @@ const bowCos = Math.cos(bow.local.angle * rad),
 // fixed lattice and fade to nothing at the rim, so none of them comes in with a jolt.
 const stride = 0.6,
   lattice = 0.12
+// One spot is often asked about several times over, so the last answer is kept.
+const last = { x: NaN, z: NaN, low: false, height: 0 }
 export function footing(x: number, z: number, low = false) {
+  if (last.x !== x || last.z !== z || last.low !== low)
+    Object.assign(last, { x, z, low, height: underfoot(x, z, low) })
+  return last.height
+}
+function underfoot(x: number, z: number, low: boolean) {
   let sum = 0,
     total = 0
   // A wall within reach is another level, not a step.
@@ -1166,22 +1213,49 @@ export function footing(x: number, z: number, low = false) {
 // From the air they no longer do, or the view would jolt while passing over.
 // The ground as it matters to low flight. Terraces and platforms round off with
 // height, or every edge would jolt the eye while passing over.
+const around = Array.from({ length: 96 }, (_, i) => {
+  // A sunflower, so that a straight wall is crossed by one point at a time.
+  const r = Math.sqrt((i + 0.5) / 96),
+    a = i * 2.39996
+  return { x: r * Math.sin(a), z: r * Math.cos(a), weight: 1.15 - r }
+})
+const aroundTotal = around.reduce((sum, p) => sum + p.weight, 0)
+// The mean height of each square of 2 m, blended from one to the next. Read from the
+// ground itself, a wall would let the points go over it one by one, and the eye shook.
+const patch = 2
+const patches = new Map<number, number>()
+function patchHeight(i: number, j: number) {
+  const key = (i + 32768) * 65536 + j + 32768
+  let height = patches.get(key)
+  if (height === undefined) {
+    height = 0
+    for (let k = 0; k < 16; k++)
+      height += groundHeight((i + ((k % 4) + 0.5) / 4) * patch, (j + ((k >> 2) + 0.5) / 4) * patch) / 16
+    patches.set(key, height)
+  }
+  return height
+}
+function softGround(x: number, z: number) {
+  const u = x / patch - 0.5,
+    v = z / patch - 0.5
+  const i = Math.floor(u),
+    j = Math.floor(v)
+  const a = u - i,
+    b = v - j
+  return (
+    (patchHeight(i, j) * (1 - a) + patchHeight(i + 1, j) * a) * (1 - b) +
+    (patchHeight(i, j + 1) * (1 - a) + patchHeight(i + 1, j + 1) * a) * b
+  )
+}
 function rolling(x: number, z: number, reach: number) {
-  let sum = groundHeight(x, z) * 2,
-    total = 2
-  for (const [r, n] of [
-    [0.25, 6],
-    [0.5, 10],
-    [0.75, 14],
-    [1, 18],
-  ])
-    for (let i = 0; i < n; i++) {
-      const a = (i * 2 * Math.PI) / n + r
-      const weight = 1.15 - r
-      sum += weight * groundHeight(x + r * reach * Math.sin(a), z + r * reach * Math.cos(a))
-      total += weight
-    }
-  return sum / total
+  let sum = 0
+  for (const p of around) sum += p.weight * softGround(x + p.x * reach, z + p.z * reach)
+  return sum / aroundTotal
+}
+// How far an eye has let go of the ground right under it: 0 on foot, 1 from 3 m up.
+export const aloft = (y: number) => {
+  const t = Math.max(0, Math.min(1, (y - walkingEye - 0.05) / 3))
+  return t * t * (3 - 2 * t)
 }
 export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
   if (low) return y + footing(x, z, true)
@@ -1190,8 +1264,7 @@ export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
   // Below eye level a height is a flight over the river, counted from the street.
   if (y < 1) return y + groundHeight(x, z)
   // Leaving the ground, the edge of the quay softens from a wall to a slope.
-  const t = Math.max(0, Math.min(1, (y - walkingEye - 0.05) / 3)),
-    soar = t * t * (3 - 2 * t)
+  const soar = aloft(y)
   const ground =
     (soar < 1 ? footing(x, z) * (1 - soar) : 0) +
     (soar > 0 ? (rolling(x, z, Math.min(8, y - walkingEye)) + quayDepth(x, z)) * soar : 0)

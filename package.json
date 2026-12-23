@@ -29,6 +29,7 @@
     "check:own": "node tools/checkAssets.mjs --own",
     "shaders": "node tools/shaders.mjs",
     "check:webgpu": "node tests/marquetry/webgpu.mjs",
+    "check:hard": "node tests/marquetry/hard.mjs",
     "check:quick": "npm run build && node tests/browser.mjs --quick",
     "join": "node tools/publish/join.mjs",
     "check:ready": "node tests/readyShapes.mjs",

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { roster } from '../src/renderer/roster.ts'
+import { roster } from '../src/marquetry/roster.ts'
 
 const box = new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(1, 1, 1))
 function street(count) {

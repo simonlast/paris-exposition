@@ -22,7 +22,8 @@ const site = (x, z) => {
   return [195.86 + u * Math.cos(a) - v * Math.sin(a), -113.09 + v * Math.cos(a) + u * Math.sin(a)]
 }
 test('Poland · the open gate leads round the marble into the court', () => {
-  walk([site(-0.26, -37.1), site(-0.26, -27.1), site(-1.6, -25), site(-1.6, -22.2)])
+  // Past the end of the leaf that stands open.
+  walk([site(-0.26, -37.1), site(-0.68, -31), site(-0.68, -28), site(-1.6, -25), site(-1.6, -22.2)])
   assert.ok(!walkable(...site(0.61, -22.74)))
   assert.ok(!walkable(...site(2.5, -29.6)))
   assert.ok(groundHeight(...site(-0.26, -29.6)) > 0.5)

@@ -9,7 +9,13 @@
 3. **Name the real objects.** Straighten each flat thing and compare it with museum and library collections. The white “card” in the Simultané window was Sonia Delaunay's own 1925 album.
 4. **Read all photographs of a shop together.** Two views showed the same cloths in opposite order, which proved that the shop was open from front to back.
 5. **Recover patterns by stacking repeats.** `repeats.py` averages every copy of a motif. Then redraw the clean motif as sharp shapes at the cloth's real size.
-6. **Drape cloth, do not model it.** `cloth.mjs` cuts the piece flat, pins it where the photograph shows it held and lets it fall.
+6. **Drape cloth, do not model it.** Use `drape.mjs`: `fall` takes panels cut flat, their seams, the stuff, the solids beneath and what holds them, and returns the garment at rest. Worked examples are `skirt` and `gown` in `dumas.mjs`, and `day_dress.mjs` on a figure.
+   - Read the hollows off the plate and give them as `push`. It works only while the cloth falls.
+   - Print from the flat pattern (`skin` keeps it), never from the finished shape.
+   - Take the shade inside folds from `openness`. Give open edges a turned hem (`turned` in `gown`).
+   - Cloth on the floor needs its hem held or tied under, or it spreads flat. Cut long pieces 3 to 4 per cent short, because they give under their weight.
+   - `cloth.mjs` is the older, coarser solver.
+   - A printed flower or figure too small to trace: read its kind, place and size off the plate, then draw it properly in numbered inks (`dumas_roses.py`). Traced blots look like camouflage.
 7. **Keep the mess.** Copy the crowded, uneven arrangement in the photograph. Do not tidy it.
 8. **Say what is known.** List each object as surviving, documented, partly documented or inferred.
 

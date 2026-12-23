@@ -28,7 +28,9 @@ Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in 
 - The garden court is `src/petit/court.ts`, read off Girault's plan (page 17) and pages 48 to 63 of his album ([measures](../../research/petit-palais.md#garden-court)). It is seen from the air only. Left out: the winged figures on the porch, the boys over the arches, the busts on the piers and the mosaics and painted vaults of the ring.
 - The entrance steps have no side walls. They run into the foot of the porch.
 - `src/backdrop/city.ts` leaves out the city's own streets here, so the fair's ground shows.
-- Open: the two winged groups beside the arch, the two groups by the steps.
+- The avenue goes on to the Champs-Élysées as two photographs from the air show it. Kerbs, islands and trees there are in `tools/parisCity.py` (`BEHIND_PALACES`, `GROWN`): change them there and run `--streets`, which takes 20 seconds. The survey's own trees are not used between x -100 and 110, z -512 and -343.
+- The ground floor of the front has seven channels, in `channels` of `src/petit/basement.ts`. Every wall that touches it takes them from there.
+- Open: the two winged groups beside the arch, the two groups by the steps. A small round kiosk near (46, -393) that no picture shows well enough.
 
 ## Porte d'Orsay
 
@@ -258,5 +260,5 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - The west end of the diorama hall touches the palace wing and overlaps it by about a metre. Its real gap is hidden in every picture.
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
 - The Porte d'Orsay stands about x 107, z 79.5, across the Quai d'Orsay (A45692S, A45693S, CNAM-II-49).
-- The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51).
+- The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51). It stands on plate VII, origin (-158.83, -171). Chairs are in `src/life/sites.ts`, plants in `src/outer/haltePlants.ts`, and the white octagon G.74 behind it in `src/outer/ronde.ts`. No tree stands at (-147.5, -145.1), though the plan rings one: three colour plates look through that spot.
 - Its signs are drawn letter by letter in `src/signs/relais.ts`. A surface that ends in the plane of a wall flickers there, so roof floors and side walls stop 2 to 5 cm short.

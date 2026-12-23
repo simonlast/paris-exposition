@@ -4,6 +4,7 @@ import { belgianCrown } from './belgianCrown.ts'
 import { belgianGround } from './belgianGround.ts'
 import { both, box, backedPane, drum, group, relief } from './kit.ts'
 import { belgianSteps } from './model.ts'
+import { visitStand } from './cours/visitStand.ts'
 
 // A47136S, A47137S, A45555. Local z = 0 is the face of the three
 // portals. Depth increases into the plot along -z. See research/belgium.py.
@@ -452,5 +453,6 @@ export function belgium() {
     galleries()
     belfry()
     belgianGround()
+    visitStand()
   })
 }

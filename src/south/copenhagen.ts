@@ -31,13 +31,13 @@ import {
   type Paint,
   type V3,
 } from '../southKit.ts'
-import { pottedPelargoniums } from '../bedding.ts'
-import { mixedBorder } from '../flowerBeds.ts'
+import { cinerariaBand, earth, pottedCinerarias } from '../flowerBeds.ts'
+import { grassGround, turfed } from '../gardens.ts'
 import { bar, clear } from './diamantaires.ts'
 import { mix, noise } from './faience.ts'
 import { letter } from '../signs/sticks.ts'
 import { solid } from '../signs/solid.ts'
-import { beds, bow, danes, deck, jars, pane, seats, stand, table } from './copenhagenSites.ts'
+import { beds, bow, danes, deck, jars, outline, pane, seats, stand, table } from './copenhagenSites.ts'
 
 const { back, half, corner, floor, rise, glass, wall, side, tread, top, stair, platform } = danes
 const pearl = 0xdcdbd4,
@@ -1577,15 +1577,18 @@ const pedestal = () => {
   return fuse(...parts)
 }
 
-// Low stone kerbs of the beds, and their soil.
+// A line `by` metres to the side on which the beds lie.
+const inwards = (line: [number, number][], by: number) =>
+  line.map(([x, z], i): [number, number] => {
+    const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]]
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    return [x + ((b[1] - a[1]) / l) * by, z - ((b[0] - a[0]) / l) * by]
+  })
+// Low stone kerbs of the beds, along the path only.
 function borders() {
   const parts: T.BufferGeometry[] = []
   const roll = dice(74)
-  for (const { edge, lawn } of beds) {
-    const soil = new T.Shape([...edge, ...lawn].map(([x, z]) => new T.Vector2(x, -z)))
-    const g = new T.ShapeGeometry(soil).rotateX(-Math.PI / 2).translate(0, 0.07, 0)
-    if (g.attributes.normal.getY(0) < 0) flip(g)
-    parts.push(painted(g, 0x3d3124))
+  for (const { kerb: edge } of beds) {
     for (let i = 1; i < edge.length; i++) {
       const [a, b] = [edge[i - 1], edge[i]]
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -1637,18 +1640,22 @@ function pavilion(z: number, s: number, twin: number) {
       { kind: 'swallow', design: 'denmark', drop: 0.1 },
     )
     // Pots of flowers at the stairs and by the piers.
-    const pots: { x: number; y: number; z: number; radius: number }[] = []
+    // A crowd of cinerarias against the stairs and one or two by each pier.
+    const pots: { x: number; z: number; radius: number }[] = []
     const roll = dice(97 + twin)
     for (const e of both) {
-      for (const i of range(6)) {
-        const v = e * (1.5 + 0.19 * i + 0.06 * roll())
-        pots.push({ x: pane(v) + 0.28 + (i % 2) * 0.2, y: 0.33, z: v, radius: 0.1 })
+      const n = e * s < 0 ? 15 : 8
+      for (const i of range(n)) {
+        const v = e * (platform.half + 0.12 + 0.145 * i + 0.05 * roll())
+        pots.push({ x: pane(v) + 0.2 + (i % 2) * 0.2 + 0.05 * roll(), z: v, radius: 0.078 + 0.018 * roll() })
       }
-      for (const i of range(2))
-        pots.push({ x: pane(5.4) + 0.3 + 0.24 * i, y: 0.33, z: e * (5.45 - 0.14 * i), radius: 0.11 })
+      for (const i of range(2)) {
+        const v = e * (5.5 - 0.17 * i)
+        pots.push({ x: pane(v) + 0.22 + 0.2 * i, z: v, radius: 0.09 })
+      }
     }
     for (const p of pots) whole('flowerpot', flowerpot, p.x, 0.16, p.z, 0, p.radius / 0.1)
-    pottedPelargoniums(pots, [0xe7a9b4, 0xf0d9d8, 0xd2708a, 0xeeeae0])
+    pottedCinerarias(pots.map(({ x, z, radius }) => ({ x, z, y: 0.16 + 1.6 * radius, size: 0.86 + 3.4 * (radius - 0.078) + 0.22 * roll() })))
     goods(twin, s)
   })
 }
@@ -1673,7 +1680,23 @@ export function copenhague(p: Place) {
     ])
       hedge(deck.hedge.x, floor + 0.08, (a + b) / 2, deck.hedge.d - 0.12, 0.72, b - a - 0.1)
     whole('borders', borders)
-    for (const { edge, lawn } of beds) mixedBorder([...edge, ...lawn], { y: 0.07, front: () => 0.35 })
+    for (const [i, bed] of beds.entries()) {
+      const line = outline(bed),
+        { edge, lawn } = bed
+      // Turned inwards, the band of flowers takes the outer metre.
+      const strip = [...edge, ...inwards(edge, 1.05).reverse()]
+      const level = () => 0.1
+      grassGround('danish-lawn-' + i, line, level)
+      turfed(line, level, { trim: true, bare: [strip] })
+      earth(strip, 0.08)
+      const [[ax, az], [bx, bz]] = i ? lawn : [lawn[1], lawn[0]]
+      const far = Math.hypot(bx - ax, bz - az)
+      const clear = (x: number, z: number) => Math.abs((bx - ax) * (z - az) - (bz - az) * (x - ax)) / far > 0.24
+      cinerariaBand(edge, 1.05, { y: 0.11, keep: clear, gaps: i ? 0.2 : 0.06 })
+      // More of them stand behind the kerb of the southern bed, across a strip of
+      // grass. Both plates.
+      if (i) cinerariaBand([[-34.5, 193.65], [-32.4, 193.45]].reverse() as [number, number][], 0.5, { y: 0.1 })
+    }
     whole('pedestal', pedestal, stand.x, 0, stand.z)
     whole('flowerpot', flowerpot, stand.x, 1.46, stand.z, 0, 1.6)
     planting('ball', stand.x, 1.72, stand.z, 0.55, 0.5, 0.55)

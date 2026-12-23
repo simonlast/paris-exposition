@@ -37,7 +37,10 @@ export type Row = {
   top?: 'arch' | 'lintel' | 'pediment' | 'hood'
   // How far an arch rises. Without it, a half circle.
   rise?: number
-  rail?: boolean
+  // An iron rail on the sill, or how high it is where it is low.
+  rail?: boolean | number
+  // Short stone balusters below the sill, in line with the wall.
+  balusters?: boolean
   frame?: number
   depth?: number
   // A stone wedged into the head and standing out from it. Its carving is left out.
@@ -68,6 +71,8 @@ export type Front = {
   rustic?: number
   // Channelled stone elsewhere, such as strips up the corners.
   grooves?: readonly (readonly [from: number, to: number, low: number, high: number])[]
+  // Fields of brick between the windows, toothed into the stone beside them.
+  brick?: readonly (readonly [from: number, to: number, low: number, high: number])[]
   // Flat fields between the windows, edged with a thin moulding.
   panels?: readonly (readonly [from: number, to: number, low: number, high: number])[]
   // A band may carry blocks like the main cornice.
@@ -267,6 +272,9 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
   const grooves = (front.grooves ?? []).map(
     ([a, b, low, high]) => [a, b, course(low), course(high)] as const,
   )
+  const brick = (front.brick ?? []).map(
+    ([a, b, low, high]) => [a, b, course(low), course(high)] as const,
+  )
   // A balcony follows the breaks of the front behind it.
   const balconies = (front.balconies ?? []).flatMap((b) =>
     (b.bow ? [[b.from, b.to]] : stretches(long, breaks(b.y)))
@@ -452,7 +460,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       ...holes.flatMap((h) => [h.u0, h.u1]),
       ...lids.flatMap((l) => (l.from > 0 ? [l.from, l.to] : [])),
       ...(front.forward ?? []).flatMap(([a, b]) => [a, b]),
-      ...grooves.flatMap(([a, b]) => [a, b]),
+      ...[...grooves, ...brick].flatMap(([a, b]) => [a, b]),
     ],
     long,
   )
@@ -461,7 +469,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       ...holes.flatMap((h) => [h.y0, h.y1]),
       ...lids.map((l) => l.y),
       ...(front.forward ?? []).map(([, , , low]) => low ?? 0),
-      ...grooves.flatMap(([, , low, high]) => [low, high]),
+      ...[...grooves, ...brick].flatMap(([, , low, high]) => [low, high]),
       rustic,
     ],
     eaves,
@@ -478,6 +486,8 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       const u = (u0 + u1) / 2,
         y = (y0 + y1) / 2
       if (holes.some((h) => u > h.u0 && u < h.u1 && y > h.y0 && y < h.y1)) continue
+      const inside = ([a, b, low, high]: readonly [number, number, number, number]) =>
+        u > a && u < b && y > low && y < high
       const out = forward(u, y)
       const l = under(u, y)
       const lid = (v: number): readonly [number, number] => (l ? [l.y - v, l.out] : [spread, 0])
@@ -492,11 +502,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
         ],
         {
           lid: [lid(y0), lid(y0), lid(y1), lid(y1)],
-          flag:
-            y1 <= rustic + 0.006 ||
-            grooves.some(([a, b, low, high]) => u > a && u < b && y > low && y < high)
-              ? 1
-              : 0,
+          flag: brick.some(inside) ? 2 : y1 <= rustic + 0.006 || grooves.some(inside) ? 1 : 0,
         },
       )
     }
@@ -786,13 +792,14 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       block(Skin.trim, u0 - 0.1, u1 + 0.1, y0 - 0.14, y0, base - 0.02, base + (row.rail ? 0.24 : 0.12))
       const own = balconies.some((b) => Math.abs(b.y - y0) < 0.45 && b.from < u0 && b.to > u1)
       if (row.rail && !own) {
-        const o = base + 0.18
+        const o = base + 0.18,
+          high = row.rail === true ? 0.92 : row.rail
         rail(
           [
             [u0 - 0.04, y0, o],
             [u1 + 0.04, y0, o],
           ],
-          0.92,
+          high,
           0,
         )
         rail(
@@ -800,7 +807,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
             [u1 + 0.04, y0, o],
             [u1 + 0.04, y0, base],
           ],
-          0.92,
+          high,
           2,
         )
         rail(
@@ -808,9 +815,34 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
             [u0 - 0.04, y0, base],
             [u0 - 0.04, y0, o],
           ],
-          0.92,
+          high,
           2,
         )
+      }
+      if (row.balusters) {
+        const foot = y0 - 0.72,
+          n = Math.max(3, Math.round(wide / 0.24))
+        block(Skin.trim, u0, u1, foot - 0.1, foot, base - 0.02, base + 0.1)
+        block(Skin.dark, u0, u1, foot, y0 - 0.14, base, base + 0.005)
+        for (let i = 0; i < n; i++) {
+          const u = u0 + ((i + 0.5) * wide) / n
+          // Slim at the neck, round below it.
+          for (const [half, low, high] of [
+            [0.07, 0, 0.08],
+            [0.085, 0.08, 0.3],
+            [0.045, 0.3, 0.5],
+            [0.07, 0.5, 0.58],
+          ])
+            block(
+              Skin.trim,
+              u - half,
+              u + half,
+              foot + low,
+              foot + high,
+              base + 0.005,
+              base + 0.03 + half,
+            )
+        }
       }
     }
     // White cloth let down against the afternoon sun, as nearly every house
