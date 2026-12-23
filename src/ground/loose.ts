@@ -4,8 +4,10 @@ import type { GroundTextures } from './textures.ts'
 import { kerbWidth, verge } from './layout.ts'
 import { groundPicture } from '../backdrop/groundPicture.ts'
 import { inGardens } from '../meadow.ts'
+import { moserFloor } from '../outer/moserPlan.ts'
 import { court } from '../south/gardenSites.ts'
 import { axis, frames, yard } from '../south/courtSites.ts'
+import { corner, leg } from '../south/guevrekianPlan.ts'
 import { lilies } from '../south/sevresSites.ts'
 
 // Loose stones and fallen leaves as real geometry. Each instance owns a fixed
@@ -40,12 +42,14 @@ float vergeY(float d){
 }
 // The deck and the river lie between the two banks.
 // Vacherot's sunken garden and the lily garden are swept, and their floors lie below this
-// ground. So does the water in the court of the metalworkers.
+// ground. So does the water in the court of the metalworkers and in Guévrékian's garden.
 bool onBank(vec2 p){
   vec2 sunk=abs(p-vec2(${court.x.toFixed(2)},${court.z.toFixed(2)}));
   vec2 pool=abs(p-vec2(${axis.toFixed(2)},${frames.yard.z.toFixed(2)}));
   if(max(pool.x,pool.y)<${yard.well.toFixed(2)}) return false;
   if(length(p-vec2(${lilies.x.toFixed(2)},${lilies.z.toFixed(2)}))<8.1) return false;
+  vec2 corner=p-vec2(${corner.x.toFixed(2)},${corner.z.toFixed(2)});
+  if(min(corner.x,corner.y)>0.&&corner.x+corner.y<${leg.toFixed(2)}) return false;
   return abs(p.y+.1*p.x)>(abs(p.x)<24.?71.:79.)&&max(sunk.x,sunk.y)>${(court.half + 0.3).toFixed(2)};
 }
 `
@@ -82,7 +86,7 @@ const gardenPlace = `
       lying=plate.g;
       float keep=(1.-smoothstep(.5,.9,plate.r))*(.2+.8*drift)*mix(1.,.6,smoothstep(.4,.7,plate.g));
       float metres=mix(.03,.075,pow(fract(seat.w*31.),1.6));
-      if(pick<keep) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
+      if(pick<keep&&!moserFloor(at)) size=metres*vec3(1.,.55+.7*fract(seat.w*13.),1.15);
       float dry=fract(seat.w*57.);
       looseColour=mix(vec3(.17,.115,.055),vec3(.36,.25,.115),dry)*mix(.5,1.,plate.r);
       if(dry>.86) looseColour=vec3(.12,.15,.055)*mix(.5,1.,plate.r);`
@@ -107,7 +111,8 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2) {
     })
     s.vertexShader =
       common +
-      'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
+      moserFloor +
+      '\nuniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
           '#include <beginnormal_vertex>',

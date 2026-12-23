@@ -63,7 +63,8 @@ def painted(h, w, colour):
 
 
 place('pale', painted(1100, 240, (232, 229, 217)), 0, 0)
-place('stripe', painted(1100, 240, (158, 150, 137)), 250, 0)
+# Brown in the autochrome. The film of the black and white plate made it darker.
+place('stripe', painted(1100, 240, (166, 145, 117)), 250, 0)
 place('grey', painted(1100, 160, (172, 171, 164)), 500, 0)
 place('wall', painted(400, 300, (206, 200, 186)), 670, 0)
 
@@ -82,6 +83,8 @@ def cloth(h, w, dark, light, sharp=1.6, wide=7):
 # Dark cloth on the back wall, in widths with a pale selvedge between them.
 place('dark', rgb(46, 40, 43) * (1 + 0.05 * noise(400, 300, 1.1, 5) + 0.08 * noise(400, 300, 24, 90))[..., None], 980, 0)
 ground('selvedge', (150, 138, 126), 980, 410, 120, 120, (0.06, 1, 8))
+# The roll beside the boards is rust brown in A47154.
+ground('rust', (146, 114, 95), 1602, 2, 116, 116, (0.03, 1, 6), 0.04)
 ground('floor', (150, 138, 122), 670, 410, 300, 240, (0.03, 20, 1.2), 0.05)
 ground('black', (30, 27, 27), 1110, 410)
 ground('morocco', (44, 32, 32), 1240, 410, 160, 120, (0.12, 1.3, 1.3))

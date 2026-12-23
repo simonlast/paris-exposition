@@ -41,13 +41,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "A45406S",
-   "score": 70,
-   "guess": "About x 138, z -185, on the garden axis; direction not known. Rough: a white column closes the view, trees hide everything else",
-   "why": "The Moser garden on the Cours-la-Reine, a place with no located photograph. Clear picture",
-   "owner": "Gardens by the bridge"
-  },
-  {
    "id": "A46208",
    "score": 70,
    "guess": "x -32, z -215, yaw -68, looking west. Rough: plain Grand Palais wing on the left and its columns and statue on the right, which fits the south end of the avenue front",
@@ -57,16 +50,9 @@
   {
    "id": "A46130S",
    "score": 68,
-   "guess": "x 80, z -142, yaw -100, looking west. Rough: the tower stands right above this wall, so probably the east end of Belgium",
+   "guess": "The garden end of Belgium. The tower stands above a low hall with three leaded windows, a kneeling statue, a well with an iron cage and beds. The scene has a bare wall with trees there, so build that end first, then solve the camera. Looked from x 80, z -142 on 23 December 2026",
    "why": "The other end of Belgium, with its garden, well and flower beds",
    "owner": "Cours-la-Reine"
-  },
-  {
-   "id": "A47098",
-   "score": 66,
-   "guess": "x 54, z 154, looking south-west (yaw 212). Rough: the south shop at left, buildings seen through the posts",
-   "why": "Place Clichy gallery looking the other way, with the seated statue",
-   "owner": "Gardens by the bridge"
   },
   {
    "id": "A45674S",
@@ -90,26 +76,11 @@
    "owner": "Italy and the outer pavilions"
   },
   {
-   "id": "A47133S",
-   "score": 57,
-   "guess": "On the esplanade, spot unknown. Rough: from memory of the garden, nothing in the picture gives the place",
-   "why": "Guevrekian's garden of water and light in clear colour, one of the best-known gardens of the exposition",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "A45681S",
    "score": 55,
    "guess": "x 210, z -123, looking along the side gallery of the court. Rough: the title says side of the Polish court; direction not known",
    "why": "Close, sharp view of the patterned walls of the Polish gallery",
    "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A45711S",
-   "score": 12,
-   "guess": "x 140, z -176, looking north (yaw 0). Fair: gable end of a long narrow building facing the road",
-   "why": "Curved brick front of the Morancé and Corcelet pavilion; nothing located on this side",
-   "owner": "Italy and the outer pavilions",
-   "outside": true
   },
   {
    "id": "A45410S",

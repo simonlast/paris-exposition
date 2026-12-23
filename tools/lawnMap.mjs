@@ -250,7 +250,7 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, 
       map.delete(k)
       shut.delete(k)
     }
-  // Lawns with a fence all round, which Simon wants to walk on too.
+  // Lawns with a fence all round, which Simon wants to walk on too, and ways in 1925.
   for (const { from, to } of ways)
     for (const k of [...shut]) {
       const [x, z] = place(k).map((v) => (v + 0.5) * cell)
@@ -371,10 +371,12 @@ export async function lawnRules(mod) {
   const { inFair } = await mod('fair')
   const { quayHeight } = await mod('quayFloor')
   const { lawnGates } = await mod('lambertSites')
+  const { passages } = await mod('outer/plan')
   return {
     clear: clearGround,
     floor: pavedHeight,
-    ways: lawnGates,
+    // And the steps of L'Esprit Nouveau, between shrubs that brush a visitor's coat.
+    ways: [...lawnGates, { from: [passages[0][0].x, passages[0][0].z], to: [passages[0][1].x, passages[0][1].z] }],
     inFair,
     lower: (x, z) => quayHeight(x, z) < -1 && !clearGround(x, z),
   }
@@ -383,12 +385,15 @@ export async function lawnRules(mod) {
 // The file src/lawns.json for a finished scene.
 export async function bakeLawns(scene, beds, mod) {
   const map = lawnMap(survey(scene, beds), await lawnRules(mod))
+  // Where a photographer stood in 1925 there was room, even close up to a bed.
+  for (const { x, z, flight } of (await mod('survey')).survey)
+    if (!flight) map.shut.delete(at(Math.floor(x / cell), Math.floor(z / cell)))
   const tiles = Object.entries(packLawns(map)).map(([k, v]) => `    "${k}": ${JSON.stringify(v)}`)
   const text = `{\n  "cell": ${cell},\n  "rise": ${rise},\n  "tiles": {\n${tiles.join(',\n')}\n  }\n}\n`
   return { ...map, text }
 }
-// Ground in square metres where two such files disagree on what is open.
-export function lawnsApart(a, b) {
+// Ground in square metres where two such files disagree on what is open, or shut.
+export function lawnsApart(a, b, shut = 0) {
   const open = (text) => {
     const cells = new Set()
     for (const [name, [, runs]] of Object.entries(JSON.parse(text).tiles)) {
@@ -397,7 +402,8 @@ export function lawnsApart(a, b) {
       let at = 0
       for (let k = 0; k < codes.length; k += 2)
         for (let n = codes[k + 1]; n; n--, at++)
-          if (codes[k] && codes[k] % 2 === 0) cells.add([i * 32 + (at & 31), j * 32 + (at >> 5)].join())
+          if (codes[k] && codes[k] % 2 === shut)
+            cells.add([i * 32 + (at & 31), j * 32 + (at >> 5)].join())
     }
     return cells
   }

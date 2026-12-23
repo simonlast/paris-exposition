@@ -10,6 +10,7 @@ import * as T from 'three'
 import { clamp, ease, fuse, painted, sheet, slab, turned as lathe, type V3 } from '../southKit.ts'
 import { laliqueInside } from './gardenPavilionSites.ts'
 import { cloud, mix, shade } from './plumet.ts'
+import { arrive } from '../arrive.ts'
 
 export const half: number = laliqueInside.hall
 const top = 5.96
@@ -72,7 +73,7 @@ export function carveCeiling(data: ArrayBuffer) {
   }
 }
 export async function loadCeiling() {
-  const response = await fetch(new URL('./laliqueCeiling.bin', import.meta.url))
+  const response = await arrive(new URL('./laliqueCeiling.bin', import.meta.url))
   if (!response.ok || !response.body) throw Error('Cannot load the Lalique ceiling')
   carveCeiling(
     await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
@@ -270,13 +271,23 @@ function flatPanes() {
       40,
       (u, v) => {
         const a = (u - 0.5) * 90 * turn,
-          // It runs on above the start of the vault, which hangs a little lower, so
-          // that no slit is left between them for the sun.
-          r = 0.55 * (Math.max(rim(a), Math.min(rim(a) + 0.07, edge(a) - 0.004)) / 0.55) ** v
+          r = 0.55 * (rim(a) / 0.55) ** v
         return [r * Math.sin(a), roll(r), r * Math.cos(a)]
       },
       // Over the middle of a wall it ends in a rolled sill, lit by the glass above.
       (x, _y, z) => shade(milk(x, z), 1 - 0.42 * ease(0.24, 0.02, half - z)),
+    ),
+    // It runs on behind the start of the vault, so that no slit is left between them
+    // for the sun, and climbs, so that nothing of it shows below the plaster.
+    sheet(
+      96,
+      1,
+      (u, v) => {
+        const a = (u - 0.5) * 90 * turn,
+          r = rim(a) + Math.min(0.07, Math.max(0, edge(a) - 0.004 - rim(a))) * v
+        return [r * Math.sin(a), roll(rim(a)) + 0.04 * v, r * Math.cos(a)]
+      },
+      milk(0, half),
     ),
   ]
   parts.push(foliage(carving!.leaves))
