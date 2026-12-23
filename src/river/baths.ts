@@ -65,7 +65,23 @@ function roof(m: Mass, x: Spot, z: Spot, y: [number, number], alongX: boolean) {
     m.quad(corners[0], corners[1], corners[2], corners[3], tone, Finish.lead)
   }
   // The edge board under the sheets.
-  m.box((a + b) / 2, Math.min(p, q) - 0.22, (c + d) / 2, b - a, 0.2, d - c, shade(boards, 0.8))
+  const high = Math.min(p, q) - 0.02
+  const edge: Spot[] = [
+    [a, c],
+    [a, d],
+    [b, d],
+    [b, c],
+  ]
+  edge.forEach((from, i) => {
+    const to = edge[(i + 1) % 4]
+    m.quad(
+      [from[0], high - 0.2, from[1]],
+      [to[0], high - 0.2, to[1]],
+      [to[0], high, to[1]],
+      [from[0], high, from[1]],
+      shade(boards, 0.8),
+    )
+  })
 }
 
 export function baths(m: Mass) {
@@ -104,7 +120,7 @@ function deligny(m: Mass) {
     [pool.x[0], eaves, z - 2.6],
     dark,
   )
-  m.box((pool.x[0] + pool.x[1]) / 2, 0.55, z - 0.2, pool.x[1] - pool.x[0], 0.22, 4.8, deck)
+  m.box((pool.x[0] + pool.x[1]) / 2 - 1.2, 0.55, z - 0.2, pool.x[1] - pool.x[0] - 2.4, 0.28, 4.8, deck)
   for (let i = 0; i < n; i++) {
     const a = pool.x[0] + i * step,
       mid = a + step / 2,
@@ -135,7 +151,7 @@ function deligny(m: Mass) {
   wall(m, [pool.x[0], pool.z[1]], [pool.x[0], pool.z[0]], 0.6, eaves + 0.3, inner, 2.9)
   wall(m, [pool.x[1], pool.z[0]], [pool.x[1], pool.z[1]], 0.6, eaves + 0.3, inner, 2.9)
   wall(m, [pool.x[1], pool.z[1]], [pool.x[0], pool.z[1]], 0.6, eaves + 0.3, inner, 2.9)
-  m.box(pool.x[1] - 1.2, 0.55, 12.3, 2.4, 0.22, 15, deck)
+  m.box(pool.x[1] - 1.2, 0.55, 12.3, 2.4, 0.28, 15, deck)
   // Two footways hang across the water from end to end.
   for (const [at, wave] of [
     [9.2, 0.35],
