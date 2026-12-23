@@ -16170,6 +16170,32 @@
      "The ground is smeared"
     ],
     "holds": "A blue sky with modelled clouds, neutral stone and pale ground, and white flowers in the beds"
+   },
+   {
+    "release": "release-39",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The walls behind carry a false grid of tiles with stray ticks, where the photograph has flutes. Release 35 had them",
+     "The ground is a coarse, blotchy noise like carpet. The photograph has it pale and smooth",
+     "The veins of the marble are repeating squiggles, where the photograph has fine, level streaks",
+     "The flowers are too large, with gaps between the bushes, where the photograph has one nearly unbroken hedge",
+     "The planter in the middle is a bare drum with a low tuft. The photograph has a tall, loose bouquet",
+     "Sky and ground lie under a greyish cast",
+     "The bronze children are waxy and upright",
+     "The fluting of the urns is knife clean, where the bowls are almost smooth"
+    ],
+    "holds": "Finer veins in the low wall"
    }
   ],
   "pictures": [

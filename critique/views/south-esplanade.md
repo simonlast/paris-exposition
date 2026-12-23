@@ -977,7 +977,20 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 4. The white blooms are too large and look pasted on, and there are bare gaps between the bushes
 5. The ground is smeared
 
-**Next:** The children on the arches sit upright and look like wax. In the photograph the left one leans on an arm.
+**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The walls behind carry a false grid of tiles with stray ticks, where the photograph has flutes. Release 35 had them
+2. The ground is a coarse, blotchy noise like carpet. The photograph has it pale and smooth
+3. The veins of the marble are repeating squiggles, where the photograph has fine, level streaks
+4. The flowers are too large, with gaps between the bushes, where the photograph has one nearly unbroken hedge
+5. The planter in the middle is a bare drum with a low tuft. The photograph has a tall, loose bouquet
+6. Sky and ground lie under a greyish cast
+7. The bronze children are waxy and upright
+8. The fluting of the urns is knife clean, where the bowls are almost smooth
+
+**Next:** The walls behind carry a false grid of tiles with stray ticks. The photograph has flutes, and release 35 had them.
 
 ## A45522S
 

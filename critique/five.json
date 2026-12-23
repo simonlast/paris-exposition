@@ -1396,6 +1396,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "dead charcoal gallery, then the shrub's floating stems"
+      },
+      "A45520S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "repeating marble veins"
       }
     }
   }
