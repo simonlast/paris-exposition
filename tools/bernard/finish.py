@@ -15,8 +15,8 @@ def ground(shape, patch, rng):
     return (q / q.std()).astype('f4')
 
 
-def finish(h, n, flat, blank, patch, level, W, H, out, metres, soft=1):
-    """blank: 1 where only bare ground belongs"""
+def finish(h, n, flat, blank, patch, level, W, H, out, metres, soft=1, rough=0.0002):
+    """blank: 1 where only bare ground belongs; rough: how far its tool marks may rise, in metres"""
     rng = np.random.default_rng(5)
     H_ = (H, W)
     g = cv2.cvtColor(flat, cv2.COLOR_BGR2GRAY).astype('f4') / 255
@@ -31,7 +31,7 @@ def finish(h, n, flat, blank, patch, level, W, H, out, metres, soft=1):
     q = ground(H_, h[y0:y1, x0:x1], rng)
     T = ground(H_, t[y0:y1, x0:x1], np.random.default_rng(5))
     amp = np.std(h[y0:y1, x0:x1] - cv2.GaussianBlur(h[y0:y1, x0:x1], (0, 0), 14))
-    q *= min(amp, 0.0002)
+    q *= min(amp, rough)
     k = cv2.GaussianBlur(blank.astype('f4'), (0, 0), 5)
     h = h * (1 - k) + (level + q) * k
     t = t * (1 - k) + (1 + T * 0.004) * k

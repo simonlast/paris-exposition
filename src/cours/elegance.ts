@@ -3,7 +3,7 @@ import { thicket } from '../bedding.ts'
 import { paper } from '../paintings.ts'
 import { spread } from '../signs/block.ts'
 import { elegance } from './elegancePlan.ts'
-import { Form, raised } from './form.ts'
+import { Form, raised, type XYZ } from './form.ts'
 
 // The Pavillon de l'Élégance: a pale block on two fluted columns over a deep porch,
 // with patterned walls to either side. The front follows the ministry's photograph
@@ -156,6 +156,9 @@ function porch(f: Form) {
     [half, block.ceiling, block.front - 0.3],
     [-half, block.ceiling, block.front - 0.3],
   )
+  // Out of sight over the ceiling, and let into the walls all round. Without this thickness
+  // the sun found the seam and drew a row of teeth along it.
+  f.box(0, block.ceiling + 0.004, (block.front - 0.5) / 2, 2 * block.half - 0.1, 0.4, block.front + 0.4)
   // Six-sided cases on the wall.
   for (const s of sides) {
     f.use('metal', iron)
@@ -328,6 +331,50 @@ function balcony(f: Form) {
   )
 }
 
+// The walls beside the porch are covered with small leaves, laid in rows like the scales of
+// a fish: 00159571. Each is a round-headed shield that stands off the wall at its point.
+function scales(f: Form, x0: number, y0: number, x1: number, y1: number, z: number) {
+  const [across, down] = [0.31 / 4, 0.31 / 6]
+  // Place on the wall and height over it, round the edge from the point.
+  const edge: [number, number, number][] = [
+    [0, -0.041, 0.017],
+    [0.026, -0.011, 0.012],
+    [0.031, 0.008, 0.006],
+    [0.021, 0.027, 0.002],
+    [0, 0.034, 0.001],
+    [-0.021, 0.027, 0.002],
+    [-0.031, 0.008, 0.006],
+    [-0.026, -0.011, 0.012],
+  ]
+  const facing = edge.map(([u, v]) =>
+    new T.Vector3(0.32 * Math.sign(u) * (Math.abs(u) / 0.031), 0.3 + 6 * v, 1).normalize(),
+  )
+  const front = new T.Vector3(0, 0.12, 1).normalize()
+  // The same places as in the picture that stands behind them: src/paintings.ts.
+  for (let j = Math.ceil((y0 - 0.031) / down); ; j++) {
+    const y = j * down + 0.0308
+    if (y + 0.036 > y1) break
+    const lag = j % 2 ? 0.5 : 0
+    for (let i = Math.ceil((x0 + 0.032) / across - lag); (i + lag) * across < x1 - 0.032; i++) {
+      const x = (i + lag) * across
+      if (y - 0.043 < y0) continue
+      f.use('stone', 0xc9bfae, f.vary(0.05))
+      const at = ([u, v, up]: [number, number, number]): XYZ => [x + u, y + v, z + up]
+      const middle = at([0, 0.002, 0.0155])
+      edge.forEach((a, k) => {
+        const n = (k + 1) % edge.length
+        f.tri(middle, at(a), at(edge[n]), [front, facing[k], facing[n]])
+      })
+      // The two lower sides are cut back to the wall.
+      for (const [a, b] of [
+        [edge[7], edge[0]],
+        [edge[0], edge[1]],
+      ])
+        f.quad(at([a[0], a[1], 0]), at([b[0], b[1], 0]), at(b), at(a))
+    }
+  }
+}
+
 const panel = { x0: 4.72, x1: 7.17, y0: 0.74, y1: 7.7 }
 function wings(f: Form) {
   for (const s of sides) {
@@ -360,6 +407,15 @@ function wings(f: Form) {
   })
 }
 
+export function eleganceLeaves() {
+  const f = new Form(59)
+  for (const s of sides) {
+    const [a, b] = s < 0 ? [-panel.x1, -panel.x0] : [panel.x0, panel.x1]
+    scales(f, a, panel.y0, b, panel.y1, hall.front + 0.012)
+  }
+  return f
+}
+
 export function elegancePavilion() {
   const f = new Form(58)
   walls(f)
@@ -370,7 +426,8 @@ export function elegancePavilion() {
 }
 
 export function eleganceGarden() {
-  // Small leaves in rows cover both walls. One tile of the paper is 0.31 m.
+  // Small leaves in rows cover both walls. One tile of the paper is 0.31 m. From near by
+  // eleganceLeaves stands before it.
   const points: number[] = [],
     uv: number[] = [],
     index: number[] = []

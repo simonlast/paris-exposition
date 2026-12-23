@@ -79,7 +79,7 @@ layout 2 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty
 5. The steps are ruler-sharp and unworn, the pots identical
 6. The tall spiky palm at the left is missing, the chairs are too thin
 
-**Next:** The iron of the doors is made of angular hooks, where the photograph has round spirals in groups of three.
+**Next:** The crowns are pale green against the sky. The photograph has them nearly black, and heavier at both sides.
 
 ## A45677
 
@@ -484,7 +484,7 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 | 05 | fail | fail | bevelled cushions over black gaps |
 | 06 | fail | fail | small chopped leaves, no chestnut fans |
 
-**Next:** The niche of the fountain is empty. The photograph shows a seated nude against carved roses.
+**Next:** The seated woman carved on the pier is left out until she can be copied well.
 
 ## A45563S
 
@@ -551,7 +551,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 3 · beauty 3
 | 05 | fail | fail | black leaf cut-outs |
 | 06 | fail | fail | bare slabs, dotted box plants |
 
-**Next:** A bough hangs across roof, wall and painting. The photograph is open there.
+**Next:** A bough of chestnut hangs across the top of the wall. The plate has none there.
 
 ## A47895S
 

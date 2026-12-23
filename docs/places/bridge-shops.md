@@ -59,7 +59,7 @@ Plot 37, the smaller of D.I.M.'s two, is closed too: the photographs show 39.
 |  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                       | front only    |
 |        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                              | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December            | **done**      |
-|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Third round 23 December                  | **done**      |
+|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Gowns of real cloth, 23 December         | **done**      |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                      | closed        |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December                 | **done**      |
 |  31 river | Mannati                                       | None     | Herbst 10                                                      | closed        |
@@ -79,6 +79,8 @@ So 23 shops have a usable photo, 10 are partly seen and 17 have none.
 "Herbst" with a number is a plate of René Herbst's album _Devantures, vitrines, installations de magasins à l'Exposition internationale des arts décoratifs_, 1925. We know the list of plates and hold only 18, 32 and 37. **A scan of that album is the most useful thing to find.** It would add pictures of at least five shops that have none or only a partial one.
 
 L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des Boutiques or elsewhere. They are not bridge shops.
+
+Mannequins in Siégel, MAX, Reine d'Angleterre, Lina Mouton, Becker and Batik share one carved head, `tools/storefront/heads`. No photograph shows a wax face clearly, Siégel's comes closest. How to use it: [shop goods](../../crafts/shop-goods.md), step 20.
 
 Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
 

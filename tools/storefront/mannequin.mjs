@@ -3,13 +3,174 @@
 // shells. First made for Fourrures MAX. See crafts/shop-goods.md.
 //   const { head, legs, hand } = mannequins(kit)
 // The atlas of the shop needs the regions face, wax, hose, shoe and the hair.
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { gunzipSync } from 'node:zlib'
 import { Matrix4 } from 'three'
 import { V } from './cloth.mjs'
 import { blend, capsule, egg, mesh } from './figure.mjs'
 import { on } from './parts.mjs'
 import { curve } from './shoes.mjs'
 
+const { PNG } = createRequire(import.meta.url)('pngjs')
 const tau = 2 * Math.PI
+// The direction in which a distance grows fastest.
+const slope = (d, p) => {
+  const e = 0.0015
+  const at = (x, y, z) => d(V(p.x + x, p.y + y, p.z + z))
+  return V(
+    at(e, 0, 0) - at(-e, 0, 0),
+    at(0, e, 0) - at(0, -e, 0),
+    at(0, 0, e) - at(0, 0, -e),
+  ).normalize()
+}
+
+// heads/*.bin: counts, then skin and hair, each as points in 1/100 mm, normals and faces.
+const heads = {}
+export function carved(name) {
+  if (heads[name]) return heads[name]
+  const raw = gunzipSync(readFileSync(new URL(`./heads/${name}.bin`, import.meta.url)))
+  const { buffer } = new Uint8Array(raw)
+  const [sv, sf, hv, hf] = new Uint32Array(buffer, 0, 4)
+  let at = 16
+  const read = (kind, count) => {
+    const a = new kind(buffer, at, count)
+    at += a.byteLength
+    return a
+  }
+  const three = (a, k) => Array.from({ length: a.length / 3 }, (_, i) => V(a[3 * i], a[3 * i + 1], a[3 * i + 2]).multiplyScalar(k)) // prettier-ignore
+  const piece = (points, faces) => ({
+    p: three(read(Int16Array, 3 * points), 1e-5),
+    n: three(read(Int16Array, 3 * points), 1 / 32000),
+    index: read(Uint16Array, 3 * faces),
+  })
+  return (heads[name] = { skin: piece(sv, sf), hair: piece(hv, hf) })
+}
+
+// Light on the crests of waved hair and shade between them, by how far the
+// neighbours of a point stand above it.
+function hollows(piece) {
+  if (piece.depth) return piece.depth
+  const { p, n, index } = piece
+  let near = p.map(() => new Set())
+  for (let i = 0; i < index.length; i += 3)
+    for (let k = 0; k < 3; k++) {
+      near[index[i + k]].add(index[i + ((k + 1) % 3)])
+      near[index[i + k]].add(index[i + ((k + 2) % 3)])
+    }
+  near = near.map((s) => [...s])
+  // Twice averaged, so that no single point speckles.
+  let bend = p.map((q, i) => {
+    let rise = 0,
+      far = 1e-9
+    for (const k of near[i]) {
+      const d = p[k].clone().sub(q)
+      rise += d.dot(n[i])
+      far += d.lengthSq()
+    }
+    return rise / far
+  })
+  for (let r = 0; r < 4; r++)
+    bend = bend.map((b, i) => near[i].reduce((a, k) => a + bend[k], b) / (near[i].length + 1))
+  // The skull itself bends by about -6 per metre.
+  return (piece.depth = bend.map((b) => Math.min(1.3, Math.max(0.42, 1 - 0.01 * (b + 6)))))
+}
+
+// Where a point of the head lies on its paint, 240 by 330 pixels at 0.75 mm.
+// The sides and back run off it.
+const onPaint = (p) => {
+  const away = Math.max(0, -0.03 - p.z) * 0.9
+  const u = Math.max(0.01, Math.min(0.99, 0.5 + (p.x + Math.sign(p.x) * away) / 0.18)),
+    v = Math.max(0.01, Math.min(0.99, 0.5 - p.y / 0.2475))
+  // Both sides meet at the nape on plain skin, below the chin of the paint.
+  const back = Math.max(0, Math.min(1, (-0.055 - p.z) / 0.03))
+  return [u + (0.5 - u) * back, v + (0.96 - v) * back]
+}
+// The paint itself, for displays that are coloured point by point.
+let paint
+export function facePaint(p) {
+  paint ??= PNG.sync.read(readFileSync(new URL('./heads/face.png', import.meta.url)))
+  const [u, v] = onPaint(p),
+    x = u * paint.width - 0.5,
+    y = v * paint.height - 0.5,
+    [i, j] = [Math.floor(x), Math.floor(y)]
+  return [0, 1, 2].map((k) => {
+    const at = (a, b) => paint.data[4 * ((j + b) * paint.width + i + a) + k]
+    const row = (b) => at(0, b) + (at(1, b) - at(0, b)) * (x - i)
+    return row(0) + (row(1) - row(0)) * (y - j)
+  })
+}
+
+// The body under the clothes, 1.68 m tall to the crown, slim as the figures of
+// 1925: distance to the skin in metres, negative inside, for a point in the
+// frame of the figure (floor between the feet, facing +z). It is closed, with no
+// head. Arms are given as [elbow, wrist], left of the picture first, feet as in
+// legs(). grow makes room for underclothes.
+export function body({
+  arms = [
+    [V(-0.215, 1.13, -0.015), V(-0.205, 0.89, 0.05)],
+    [V(0.215, 1.13, -0.015), V(0.205, 0.89, 0.05)],
+  ],
+  feet = [
+    [-0.065, 0, -0.1],
+    [0.065, 0.03, 0.1],
+  ],
+  heel = 0.055,
+  neck = V(0, 1.5, -0.012),
+  grow = 0,
+} = {}) {
+  const both = (f) => [-1, 1].map(f)
+  const trunk = blend(
+    0.05,
+    egg(V(0, 0.905, -0.012), V(0.162, 0.115, 0.103)),
+    egg(V(0, 1.06, 0.002), V(0.118, 0.13, 0.084)),
+    egg(V(0, 1.235, -0.008), V(0.138, 0.15, 0.092)),
+    ...both((i) => egg(V(i * 0.062, 0.885, -0.058), V(0.078, 0.082, 0.072))),
+    capsule(V(-0.12, 1.372, -0.022), V(0.12, 1.372, -0.022), 0.042),
+    capsule(V(0, 1.38, -0.02), neck, 0.06, 0.044),
+  )
+  const chest = blend(
+    0.028,
+    trunk,
+    ...both((i) => egg(V(i * 0.066, 1.238, 0.062), V(0.05, 0.054, 0.034))),
+  )
+  const limbs = [
+    ...arms.map(([elbow, wrist], i) =>
+      blend(
+        0.006,
+        egg(V(i ? 0.158 : -0.158, 1.358, -0.02), V(0.047, 0.05, 0.047)),
+        capsule(V(i ? 0.164 : -0.164, 1.35, -0.02), elbow, 0.041, 0.034),
+        capsule(elbow, elbow.clone().lerp(wrist, 0.3), 0.034, 0.035),
+        capsule(elbow.clone().lerp(wrist, 0.3), wrist, 0.035, 0.0225),
+      ),
+    ),
+    ...feet.map(([x, z, turn], i) => {
+      const s = i ? 1 : -1,
+        to = (l) => V(x + l * Math.sin(turn), 0, z + l * Math.cos(turn))
+      const ankle = to(-0.02).setY(heel + 0.045),
+        ball = to(0.085).setY(0.03),
+        knee = V((x + s * 0.068) / 2, 0.475, z * 0.5 + 0.012),
+        calf = ankle
+          .clone()
+          .lerp(knee, 0.62)
+          .add(V(s * 0.004, 0, -0.018))
+      return blend(
+        0.006,
+        capsule(V(s * 0.082, 0.84, -0.01), knee, 0.083, 0.047),
+        capsule(knee, calf, 0.047, 0.047),
+        capsule(calf, ankle, 0.048, 0.029),
+        capsule(ankle, ball, 0.029, 0.026),
+      )
+    }),
+  ]
+  // Legs and arms stay apart from each other, and each flows into the trunk.
+  return (p) => {
+    const t = chest(p)
+    let d = t
+    for (const limb of limbs) d = Math.min(d, blend(0.045, () => t, limb)(p))
+    return d - grow
+  }
+}
 
 // Hairs stay above the floor and behind the front glass.
 export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity } = {}) {
@@ -37,169 +198,121 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     }
     return o.done()
   }
-  // Head in metres from the bridge of the nose, facing +z.
+  // A carved head in metres from the bridge of the nose, facing +z: the face of
+  // Hiram Powers's Greek Slave, from the Smithsonian's open scan (heads/README.md).
+  // hat presses the hair flat under a close hat.
+  // small thins out a head that is seen from afar, or only its skin with 'skin'.
+  // Its hair is waved and short, drawn to a knot, or slick as on Siegel's figure.
   function head(
     at,
     {
       painted = true,
       hair = 'blond',
-      bob = true,
       knot = false,
-      sleek = false,
-      flat = false,
       slick = false,
-      slender = 1,
-      ripple = 1,
       crop = -0.19,
-      cell = 0.0048,
+      small = false,
+      hat = false,
+      onto,
     } = {},
   ) {
-    // A long narrow face, as the fashion was.
-    const frame = at.clone().multiply(new Matrix4().makeScale(0.93, 1.035, 1))
-    const E = (x, y, z, a, b, c) => egg(V(x, y, z), V(a, b, c))
-    const C = (a, b, r, s) => capsule(V(...a), V(...b), r, s)
-    const mirrored = (f) => (p) => f(V(Math.abs(p.x), p.y, p.z))
-    const skull = blend(
-      0.022,
-      E(0, 0.026, -0.076, 0.07, 0.092, 0.092),
-      E(0, -0.012, -0.05, 0.062, 0.082, 0.066),
-      E(0, -0.066, -0.034, 0.041, 0.042, 0.05),
-      E(0, -0.088, -0.012, 0.0165, 0.014, 0.016),
-      mirrored(E(0.033, -0.026, -0.02, 0.02, 0.018, 0.018)),
-      mirrored(C([0.012, 0.02, 0.006], [0.043, 0.015, -0.013], 0.0075, 0.0065)),
+    const stretch = V(0.95, 1.02, 1)
+    const frame = at.clone().multiply(new Matrix4().makeScale(stretch.x, stretch.y, stretch.z))
+    const style = slick ? 'slick' : knot ? 'knot' : 'waved'
+    const { skin } = carved(style + (small ? '-small' : '')),
+      { hair: locks } = carved(style + (small === true ? '-small' : ''))
+    const gap = (q) => onto(q.clone().multiply(stretch))
+    // From the throat down the skin settles onto the neck of the bust, a distance
+    // in the head's own frame, so that both are one surface.
+    const settled = ({ p, n, index }) => {
+      const low = p.map((q) => {
+          const t = Math.min(1, Math.max(0, (-0.118 - q.y) / 0.034))
+          return t * t * (3 - 2 * t)
+        }),
+        out = p.map((q) => slope(gap, q))
+      return {
+        index,
+        p: p.map((q, i) => {
+          if (!low[i]) return q
+          const r = q.clone()
+          for (let k = 0; k < 4; k++) r.addScaledVector(slope(gap, r), -gap(r))
+          return r.lerp(q, 1 - low[i])
+        }),
+        n: n.map((v, i) => v.clone().lerp(out[i], low[i]).normalize()),
+      }
+    }
+    const lay = ({ p, n, index }, o, uv, hidden = () => false, shade = () => 1) => {
+      const kept = new Map()
+      const v = (i) => {
+        // The neck ends in a clean cut.
+        if (!kept.has(i))
+          kept.set(i, o.v(p[i].x, Math.max(p[i].y, crop), p[i].z, ...uv(p[i]), shade(i), n[i]))
+        return kept.get(i)
+      }
+      for (let i = 0; i < index.length; i += 3) {
+        const t = [index[i], index[i + 1], index[i + 2]]
+        if (!t.every((k) => hidden(p[k]))) o.f(...t.map(v))
+      }
+      o.done()
+    }
+    lay(
+      onto ? settled(skin) : skin,
+      part('wax', painted ? 'face' : 'wax', { frame, tint: 1.06 }),
+      painted ? onPaint : (p) => [p.x * 5 + p.z * 4, p.y * 4],
+      (p) => p.y < crop,
     )
-    // Slick heads have a long straight nose with the mouth close under it.
-    const long = slick ? 0.0065 : 0
-    const nose = blend(
-      0.007,
-      C(
-        [0, slick ? 0.03 : 0.013, slick ? 0.009 : 0.006],
-        [0, -0.024 - long, slick ? 0.0275 : 0.024],
-        0.0048,
-        0.0058,
-      ),
-      E(0, -0.0272 - long, slick ? 0.026 : 0.0225, 0.0066, 0.0062, 0.0082),
-      mirrored(E(0.0088, -0.0285 - long, 0.0095, 0.0052, 0.0052, 0.0062)),
+    if (!hair) return
+    // A close hat presses the hair to the skull.
+    const pressed = ({ p, n, index }) => ({
+      n,
+      index,
+      p: p.map((q) => {
+        const t = Math.min(1, Math.max(0, (q.y + 0.03) / 0.05))
+        return V(q.x * (1 - 0.16 * t), q.y - 0.004 * t, -0.075 + (q.z + 0.075) * (1 - 0.2 * t))
+      }),
+    })
+    const depth = hollows(locks)
+    lay(
+      hat ? pressed(locks) : locks,
+      part(slick ? 'gloss' : 'goods', hair, { frame }),
+      (p) => [(p.y + 0.57 * p.z) * (slick ? 7 : 4.5) + 0.5, p.z * 0.8],
+      () => false,
+      (i) => depth[i],
     )
-    const mouth = blend(
-      0.0035,
-      mirrored(C([0.002, -0.0482 - long, 0.0118], [0.0165, -0.0512 - long, 0.0035], 0.0036, 0.0018)),
-      C([-0.007, -0.0562 - long, 0.0098], [0.007, -0.0562 - long, 0.0098], 0.0045),
-    )
-    const lids = mirrored(
-      painted
-        ? E(0.031, 0.0022, -0.0078, 0.0142, 0.0102, 0.0112)
-        : E(0.031, 0, -0.0068, 0.0152, 0.0108, 0.0122),
-    )
-    // Without paint a deep socket reads as a hole, so the eyes stay half shut.
-    const sockets = mirrored(
-      painted
-        ? E(0.031, 0.003, 0.016, 0.0185, 0.0125, 0.0165)
-        : E(0.031, 0.007, 0.0195, 0.0185, 0.0085, 0.0165),
-    )
-    const neck = blend(
-      0.03,
-      C([0, -0.06, -0.066], [0, -0.17, -0.078], 0.043 * slender, 0.047 * slender),
-      ...(crop < -0.15 ? [C([0, -0.17, -0.078], [0, -0.24, -0.07], 0.05, 0.09)] : []),
-    )
-    // An ear shows only when the hair is drawn back.
-    const [ey, ez] = slick ? [-0.016, -0.026] : [0, 0]
-    const shellOfEar = blend(
-      0.004,
-      mirrored(E(0.0685, ey - 0.004, ez - 0.0735, 0.0125, 0.0245, 0.0165)),
-      mirrored(E(0.0665, ey - 0.0285, ez - 0.0665, 0.007, 0.0085, 0.0075)),
-    )
-    const conch = mirrored(E(0.0815, ey - 0.0035, ez - 0.0705, 0.0095, 0.0165, 0.0098))
-    const ear = (p) => Math.max(shellOfEar(p), -conch(p))
-    const flesh = (p) => {
-      const a = blend(0.009, skull, nose)(p)
-      const carved = -blend(0.001, sockets)(p)
-      const k = 0.008,
-        h = Math.max(k - Math.abs(a - carved), 0) / k
-      const hollow = Math.max(a, carved) + (h * h * k) / 4
-      return blend(
+  }
+  // A head on its bare neck and bust. chest is a list of distances in the frame
+  // of the figure, base the pit of the neck and thick its radius there.
+  function bust(
+    look,
+    frame,
+    chest,
+    { base = V(0, 1.36, -0.01), thick = 0.052, low, high, cell = 0.0105, ...o } = {},
+  ) {
+    const into = frame.clone().invert().multiply(look),
+      back = into.clone().invert(),
+      size = look.getMaxScaleOnAxis() / frame.getMaxScaleOnAxis()
+    const at = (y, z) => V(0, y, z).applyMatrix4(into)
+    const throat = at(-0.136, -0.078)
+    const d = blend(
+      0.035,
+      ...chest,
+      // The neck first follows the head, then bends to the chest.
+      blend(
         0.012,
-        blend(
-          0.0035,
-          blend(
-            0.004,
-            () => hollow,
-            () => lids(p),
-          ),
-          () => mouth(p),
-        ),
-        () => neck(p),
-        ...(knot || slick ? [ear] : []),
-      )(p)
-    }
-    // Waved hair, close to the skull, with a roll at the nape.
-    // Or combed flat and drawn back to a knot, or flat with curls at the nape.
-    // Slick, it is pressed close with one long wave from the crown to the temple.
-    const wave = slick
-      ? (p) => {
-          const d = p.y - 0.024 - 0.57 * (-p.z - 0.054)
-          const back = Math.min(1, Math.max(0, (-0.022 - p.z) / 0.03))
-          return back * 0.0055 * Math.exp(-((d / 0.009) ** 2)) - back * 0.002 * Math.exp(-(((d - 0.017) / 0.012) ** 2)) + 0.0004 * Math.sin((p.y - 0.57 * p.z) * 700) // prettier-ignore
-        }
-      : knot
-        ? (p) => 0.0007 * ripple * Math.sin((p.y - 0.55 * p.z) * 420 + 40 * p.x)
-        : (p) =>
-            (sleek || flat ? 0.1 : 1) *
-            0.0022 *
-            Math.sin(p.y * 160 + 26 * Math.atan2(p.x, p.z + 0.07) * 0.16)
-    const shell = blend(
-      sleek ? 0.006 : 0.014,
-      E(0, 0.028, -0.079, 0.0765, 0.098, 0.0965),
-      mirrored(E(0.064, slick ? 0.01 : -0.02, -0.056, 0.0155, bob ? 0.044 : 0.03, 0.034)),
-      ...(sleek && !slick
-        ? [-0.05, -0.03, -0.01, 0.012, 0.034, 0.053].flatMap((x, i) => [
-            E(x, -0.052 - 0.006 * (i % 2), -0.158 + 5 * x * x, 0.0125, 0.0135, 0.0125),
-            E(x + 0.008, -0.073 + 0.007 * (i % 2), -0.15 + 5 * x * x, 0.0115, 0.0125, 0.0115),
-          ])
-        : flat || slick
-          ? []
-          : [C([-0.034, -0.066, -0.142], [0.034, -0.066, -0.142], 0.02)]),
-      E(0, -0.03, -0.12, 0.066, 0.058, 0.05),
-      ...(knot ? [E(0, -0.035, -0.187, 0.044, 0.04, 0.034)] : []),
+        capsule(at(-0.1, -0.082), throat, 0.0385, 0.0375),
+        capsule(base, throat, thick, 0.0385),
+      ),
     )
-    // The hairline, as how far forward the hair reaches at each height. Drawn
-    // back, it leaves the lobe of the ear free. A bob falls over the cheek in a
-    // wave that ends in a point.
-    const edge = slick
-      ? curve([[-0.12, -0.13], [-0.05, -0.124], [-0.022, -0.121], [-0.012, -0.108], [-0.005, -0.086], [0.004, -0.064], [0.018, -0.046], [0.036, -0.024], [0.054, 0], [0.07, 0.026], [0.084, 0.055]]) // prettier-ignore
-      : knot
-      ? curve([[-0.12, -0.112], [-0.05, -0.1], [-0.018, -0.092], [0.004, -0.084], [0.017, -0.06], [0.045, -0.037], [0.062, -0.018], [0.073, 0.004], [0.084, 0.05]]) // prettier-ignore
-      : curve([[-0.12, -0.11], [-0.075, -0.082], [-0.052, -0.052], [-0.034, -0.028], [-0.014, -0.03], [0.008, -0.037], [0.024, -0.03], [0.036, -0.012], [0.045, 0.006], [0.056, 0.05]]) // prettier-ignore
-    const covered = (p) => {
-      let line = 0.8 * (p.z - edge(p.y) + (knot ? 0.1 : 0.2) * Math.abs(p.x))
-      // Shingled hair ends in a clean line above the nape.
-      if (flat) line = Math.max(line, 0.8 * (-0.024 - 0.25 * Math.max(0, p.z + 0.07) - p.y))
-      return Math.max(shell(p) + 0.008 * Math.exp(line / 0.011), line)
-    }
-    solid(flesh, V(-0.1, -0.235, -0.18), V(0.1, 0.13, 0.034), painted ? 'face' : 'wax', {
+    head(look, { ...o, onto: (q) => d(q.clone().applyMatrix4(into)) / size })
+    solid(d, low, high, 'wax', {
       frame,
       cell,
       tint: 1.06,
-      hidden: (p) => p.y < crop || (hair && covered(p) < -0.008),
-      // 240 by 330 pixels at 0.75 mm. The sides and back run off the paint.
-      uv: painted
-        ? (p) => {
-            const away = Math.max(0, -0.03 - p.z) * 0.9
-            return [
-              Math.max(0.01, Math.min(0.99, 0.5 + (p.x + Math.sign(p.x) * away) / 0.18)),
-              Math.max(0.01, Math.min(0.99, 0.5 - p.y / 0.2475)),
-            ]
-          }
-        : undefined,
-    })
-    if (!hair) return
-    solid((p) => covered(p) + wave(p), V(-0.1, -0.1, knot ? -0.235 : -0.2), V(0.1, 0.15, 0.03), hair, {
-      frame,
-      cell: cell * 1.15,
-      finish: slick ? 'gloss' : 'wax',
-      uv: slick
-        ? (p) => [(p.y + 0.57 * p.z) * 7 + 0.5, p.z * 0.8]
-        : (p) => [(Math.atan2(p.x, -(p.z + 0.07)) / tau) * 3 + 0.5, p.y * (sleek || flat ? 0.7 : 5.2)],
+      // Only the neck gives way to that of the head, and no shoulder that rises beside it.
+      hidden: (q) => {
+        const h = q.clone().applyMatrix4(back)
+        return h.y > -0.16 && Math.hypot(h.x, h.z + 0.08) < 0.06
+      },
     })
   }
   // Legs in silk and strapped shoes. Feet are given as [x, z, turn].
@@ -437,5 +550,5 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       },
     )
   }
-  return { solid, head, legs, hand, lay, normals, shells, outward: OUT, yoke }
+  return { solid, head, bust, legs, hand, lay, normals, shells, outward: OUT, yoke }
 }

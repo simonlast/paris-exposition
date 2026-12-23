@@ -779,7 +779,7 @@ layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty
 | Sign tower | fail | fail | broken parasol |
 | Building behind the trees | fail | fail | plain wall |
 
-**Next:** The ornate white building that closes the path, with its oval cartouche, is missing.
+**Next:** The ground rose towards the octagon by about 1.2 m. Ours is level, so the shrubs hide more of its door.
 
 ## CNAM-II-65
 
@@ -836,7 +836,7 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 | Path, lawn and bushes | fail | fail | shrub missing, folded polygon beds |
 | Window box and flowers | fail | fail | leaves like confetti |
 
-**Next:** The huge shrub of the left foreground is missing, and a hanging tree hides part of the front instead.
+**Next:** The shrub of the left foreground had larger, rounder leaves.
 
 ## A46338S
 
