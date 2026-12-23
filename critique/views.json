@@ -27557,6 +27557,30 @@
       "worst": "two gilt plaques overlap at the corner"
      }
     ]
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The stone of the pavilion is smooth beige plaster without joints, pits or stains",
+     "The gravel is a blank, nearly flat cream, and the inner kerbs of the beds are lost",
+     "The marble panels are blurred, with hard seams, and the door shows empty glass behind a grille of the wrong design",
+     "The trees are khaki and see-through with bare twigs; the photograph has a dense, dark mass of leaves",
+     "The tiled wall is brown where the photograph has a pale one",
+     "The branch that hangs in at the upper left is missing, and the portico's steps are hard to read"
+    ],
+    "holds": "Warm sunlit stone against dark openings, sun that models the facets and flutes, and mixed red, white and green beds"
    }
   ],
   "pictures": []

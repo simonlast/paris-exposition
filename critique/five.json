@@ -1556,6 +1556,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "The paving burns to blank white, and the figure is a lump"
+      },
+      "A45409S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Smooth stone without joints or pits, and blank gravel"
       }
     }
   }

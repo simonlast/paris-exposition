@@ -1947,37 +1947,6 @@ layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 3 · light 2.5 · be
 
 **Next:** The gilded child.
 
-## A45409S
-
-**Garden of the birds · Ville de Paris** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45409S.webp" width="300" alt="Photograph A45409S"> |  |
-| Outline score |  |
-
-**release 35, round 1: 3 of 4 off**
-
-layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 3
-
-1. The pavilion stands in one dead, dark grey, without blocks, grain or light thrown up from the bright path. The plate has pale, warm, mottled stone
-2. The leafy bough that veils the front at the upper left is missing
-3. The trees behind are bright and open, with a big bare trunk. The plate has a dense, nearly black wall of leaves
-4. The parapet is a tall blank band with box-like blocks. The plate has a low one in steps
-5. The grille of the doors follows another design, and the glass is a flat brown black without depth
-6. The tiled wall is dark brown brick with a plank fence beside it. The plate has pale cream tile with broad grey-blue bands
-7. The gilt cages look like mustard plastic, and their mesh is stretched into slats
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Tall openings with their grilles | fail | fail | flat dead grey walls and blurred marble |
-| Pillars and door | fail | fail | a grille of another design before flat dark glass |
-| Gilt cages | fail | fail | mustard plastic with razor edges |
-| Beds, brick edges and path | fail | fail | one even speckle of gravel, equal clean blocks |
-| Yellow marble, tiles and roof edge | fail | fail | two gilt plaques overlap at the corner |
-
-**Next:** White chairs stood in the open door.
-
 ## A45711S
 
 **Morancé and Corcellet · the front** · matters 3 of 5
@@ -3244,6 +3213,48 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2.5 · be
 8. The basin of the table is like white plastic
 
 **Next:** Pillar, kerbs, eave and pedestals are burnt to a flat white.
+
+## A45409S
+
+**Garden of the birds · Ville de Paris** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45409S.webp" width="300" alt="Photograph A45409S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 3
+
+1. The pavilion stands in one dead, dark grey, without blocks, grain or light thrown up from the bright path. The plate has pale, warm, mottled stone
+2. The leafy bough that veils the front at the upper left is missing
+3. The trees behind are bright and open, with a big bare trunk. The plate has a dense, nearly black wall of leaves
+4. The parapet is a tall blank band with box-like blocks. The plate has a low one in steps
+5. The grille of the doors follows another design, and the glass is a flat brown black without depth
+6. The tiled wall is dark brown brick with a plank fence beside it. The plate has pale cream tile with broad grey-blue bands
+7. The gilt cages look like mustard plastic, and their mesh is stretched into slats
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tall openings with their grilles | fail | fail | flat dead grey walls and blurred marble |
+| Pillars and door | fail | fail | a grille of another design before flat dark glass |
+| Gilt cages | fail | fail | mustard plastic with razor edges |
+| Beds, brick edges and path | fail | fail | one even speckle of gravel, equal clean blocks |
+| Yellow marble, tiles and roof edge | fail | fail | two gilt plaques overlap at the corner |
+
+**release 41, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The stone of the pavilion is smooth beige plaster without joints, pits or stains
+2. The gravel is a blank, nearly flat cream, and the inner kerbs of the beds are lost
+3. The marble panels are blurred, with hard seams, and the door shows empty glass behind a grille of the wrong design
+4. The trees are khaki and see-through with bare twigs; the photograph has a dense, dark mass of leaves
+5. The tiled wall is brown where the photograph has a pale one
+6. The branch that hangs in at the upper left is missing, and the portico's steps are hard to read
+
+**Next:** The stone is smooth, without joints, pits or stains.
 
 ## A46160
 
