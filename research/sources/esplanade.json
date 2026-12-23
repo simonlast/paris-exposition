@@ -1302,6 +1302,45 @@
    "mural-transports"
   ]
  },
+ "bernard-danse-nantes": {
+  "type": "photograph",
+  "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
+  "maker": "Joseph Bernard, sculptor",
+  "date": "Undated photograph",
+  "archive": "Centre national des arts plastiques, FNAC 3245, in Nantes",
+  "link": "https://collection.cnap.fr/artwork/joseph-bernard-la-danse-140000000049737",
+  "licence": "Public domain",
+  "colour": false,
+  "shows": "The whole dance in one strip: musicians and children at both ends, standing women, dancers. The State ordered it for the fair.",
+  "supports": [
+   "19"
+  ],
+  "files": [
+   "sculpture/bernard-round-left.bin",
+   "sculpture/bernard-round-left-normal.webp",
+   "sculpture/bernard-round-left-shade.webp",
+   "sculpture/bernard-round-middle.bin",
+   "sculpture/bernard-round-middle-normal.webp",
+   "sculpture/bernard-round-middle-shade.webp",
+   "sculpture/bernard-round-right.bin",
+   "sculpture/bernard-round-right-normal.webp",
+   "sculpture/bernard-round-right-shade.webp"
+  ]
+ },
+ "bernard-danse-paris": {
+  "type": "photograph",
+  "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
+  "maker": "Joseph Bernard, sculptor",
+  "date": "Undated photograph",
+  "archive": "Musée d'Art moderne de Paris, AMS 20",
+  "link": "https://www.navigart.fr/mamparis/artwork/joseph-bernard-la-danse-180000000003036",
+  "licence": "Public domain",
+  "colour": true,
+  "shows": "The middle panel of the small court of the foreign sections, 207 by 451 cm: standing women, an embracing pair and dancers.",
+  "supports": [
+   "8"
+  ]
+ },
  "CNAM-II-33": {
   "supports": [
    "10"
