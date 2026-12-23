@@ -274,11 +274,11 @@ export function stock(atlas) {
       const list = parts.filter((g) => g.finish === finish)
       const count = list.reduce((n, g) => n + g.p.length, 0),
         tris = list.reduce((n, g) => n + g.index.length, 0)
-      if (count > 65535) throw Error(finish + ' has ' + count + ' vertices')
       const position = new Int16Array(count * 4),
         normal = new Int8Array(count * 4),
         uv = new Uint16Array(count * 2),
-        index = new Uint16Array(tris)
+        // A finish with more corners than 16 bits can name gets a wider index.
+        index = new (count > 65535 ? Uint32Array : Uint16Array)(tris)
       let v = 0,
         f = 0
       for (const g of list) {
