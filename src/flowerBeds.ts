@@ -427,9 +427,10 @@ export function heartBed(outline: readonly Corner[], { grass = 0.42, band = 0.42
     const size = 0.95 + 0.25 * r()
     // Heaped towards the middle.
     const height = low * ((pale ? 0.75 : 1.35) + 0.3 * Math.min(1, 1.6 * (depth - grass - band))) * (0.86 + 0.28 * r())
-    return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean(), shade }
+    return { x, y, z, size, height, turn: 6.3 * r(), tilt: lean(), shade: Math.min(0.95, 1.55 * shade) }
   }
-  grow('bloodleaf', [...row(0.15, edge, red), ...fill(0.175, edge + 0.08, Infinity, red)])
+  // In the shade of the trades' court the leaves look plum, nearly black. A47125S.
+  grow(shade ? 'plumleaf' : 'bloodleaf', [...row(0.15, edge, red), ...fill(0.175, edge + 0.08, Infinity, red)])
 }
 
 // What the eight-sided planters of the shop arcade hold: broad soft leaves in
