@@ -20,3 +20,24 @@
 
 - Code that sends a large picture itself should await `sendTurn()` first, and send no more than 4 MB in a frame.
 - WebGL refuses a picture that does not fit its room without a word in the console. Ask `gl.getError()` in tests.
+
+## Few pictures are unpacked at a time
+
+In the first minutes of the new renderer the Mac mini ran out of memory for a while ("Array
+buffer allocation failed", "Failed to fetch"). The messages named no file, and it did not
+happen in a container, so the cause is not proven. What could pile up now has a limit, and what
+fails is asked for again and named.
+
+- Full pictures were all fetched and unpacked at once and then waited for their turn. One of
+  2048 pixels takes 16 MB unpacked and a few hundred KB in its file. From the gate they came to
+  327 MB at most, so this alone was not the cause.
+- The worker that reads shapes, asked for 512 steps at a time, holds about 700 MB with or
+  without a limit. The whole process came to 1.5 GB without it and 1.2 GB with it, once each.
+- The squares of the sun's map are about 2 MB each and come four at a time: too little.
+- **Worked:** a picture waits as its file and is unpacked when its turn is near: two at a time
+  when visitors look, eight behind the poster (`few` in `src/arrive.ts`).
+- **Worked:** unpacking is tried again as fetching is, for pictures and for ready-made shapes.
+- **Worked:** no more than 32 files are under way at a time for the whole page (`arrive` in
+  `src/arrive.ts`), in the order they are asked for. The built page had 95 at once. Chrome
+  refuses more once too much waits (`ERR_INSUFFICIENT_RESOURCES`), whatever the machine has.
+  That was seen on the development server only.
