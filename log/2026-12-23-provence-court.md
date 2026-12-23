@@ -9,6 +9,8 @@
 - The thickness of the three arches has a whiter wash. In the shade of the trees, lit from the court, it is the brightest wall of the picture.
 - The street side of the arcade is darkened by dust at the foot and below the plant boxes. It is one face with shades in it, not a second skin, so nothing can flicker.
 - White bases with a chain, a low iron stand by the gate, dark troughs on the sills. The column beside the arcade stands on the low wall. Columns have a greyer wash than the walls.
+- Flower boxes: `leggy` geraniums over a low layer of `pelargonium`, with a few `trailer` sprays down the wall. The first version was one closed hedge of large leaves with ivy, a plant that grows up a wall. The same fault stood on the jars and pots here and in the boxes of Franche-Comté.
+- Roof tiles are bleached nearly grey, as in A46192S and A46145S. Only A46128S has them pink.
 
 ## Did not work
 
