@@ -452,6 +452,14 @@
         "shape": 3.5,
         "air": 2.5,
         "first": "limp, willow-like leaves on pole-straight trunks"
+      },
+      "A45526": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "faceless goddess and the empty plinth"
       }
     }
   }
