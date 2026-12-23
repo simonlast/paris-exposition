@@ -91,7 +91,8 @@ const street: Record<StreetFinish, Patch> = {
   // 36 cm, one stretcher and one header, and a single tone runs 22 cm. Cream,
   // straw and rose, they stand proud of raked joints, with some set back. A45523S has the sun raking this relief, A47919S has it frontal.
   // The sun's angle to the wall decides where the joints and set-back bricks
-  // lie in the shadow of their neighbours.
+  // lie in the shadow of their neighbours. In the shade, where light comes from
+  // the open side only, they are twice as dark as the bricks before them (A47919S).
   brick: {
     pars: `
 const vec2 brickSize=vec2(.36,.0445);
@@ -119,10 +120,10 @@ float proud(vec2 p,vec2 soft){
     vec3 cell=laid(vPlan,part);
     float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
     float far=smoothstep(.4,1.3,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
-    vec3 straw=vec3(.5,.435,.365),cream=vec3(.58,.52,.45),rose=vec3(.43,.355,.305),umber=vec3(.32,.265,.23);
-    vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.86+.28*tone);
+    vec3 straw=vec3(.49,.43,.352),cream=vec3(.55,.495,.42),rose=vec3(.43,.36,.302),umber=vec3(.31,.26,.222);
+    vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.91+.18*tone);
     // From the square front the bricks run together, warm and greyish.
-    fired=mix(fired,vec3(.43,.375,.325),.45);
+    fired=mix(fired,vec3(.43,.377,.315),.6);
     // Far off, courses finer than a pixel leave a mottled grey-rose.
     // Laid flat along the courses, it is filtered with distance and cannot crawl.
     float mottle=texture2D(weather,vPlan*vec2(.55,2.6)).r+texture2D(weather,vPlan*vec2(1.3,6.1)+.4).r-.7;
@@ -133,7 +134,8 @@ float proud(vec2 p,vec2 soft){
     float raised=proud(vPlan,fw);
     float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.35,.315,.28)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    vec3 c=mix(vec3(.39,.348,.3)*(1.+.8*fine),fired*(1.+.9*fine),body);
+    sunk=mix(.56*cell.z+.5*(1.-cut.x*cut.y)*(1.-cell.z)-.14*step(.82,tone)*(1.-cell.z),.2,far);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
       vec2 ux=dFdx(vPlan),uy=dFdy(vPlan);
@@ -147,10 +149,10 @@ float proud(vec2 p,vec2 soft){
         float hidden=max(proud(vPlan+lean*.5,fw),proud(vPlan+lean,fw));
         float shade=(1.-raised)*hidden;
         shade=mix(shade,.38*min(1.,length(lean)/.03),far);
-        c*=1.-.34*shade;
+        c*=1.-.6*shade;
       }
     #endif
-    c*=diffuseColor.rgb*(1.-.15*broad)*mix(.8+.2*raised,.93,far);
+    c*=diffuseColor.rgb*(1.-.15*broad)*mix(.92+.08*raised,.96,far);
     diffuseColor.rgb=aged(c,.7);`,
     rough: 'roughnessFactor=mix(.96,.86,body);',
   },
@@ -261,7 +263,7 @@ export function italianMaterials(finishes: Finishes) {
         s.fragmentShader
           .replace(
             '#include <color_fragment>',
-            '#include <color_fragment>\nfloat body=1.,raise=0.;gloss=.6;metal=0.;emitted=vec3(0.);\n' +
+            '#include <color_fragment>\nfloat body=1.,raise=0.,sunk=0.;gloss=.6;metal=0.;emitted=vec3(0.);\n' +
               branch('map'),
           )
           .replace(
@@ -271,6 +273,11 @@ export function italianMaterials(finishes: Finishes) {
           .replace(
             '#include <roughnessmap_fragment>',
             '#include <roughnessmap_fragment>\n' + branch('rough'),
+          )
+          // Light from the open side reaches little of a joint or a set-back brick.
+          .replace(
+            '#include <aomap_fragment>',
+            '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=1.-sunk;',
           )
           .replace(
             '#include <opaque_fragment>',

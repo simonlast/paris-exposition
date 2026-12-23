@@ -147,10 +147,11 @@ const square: [number, number][] = [
   [-30.7, -113],
   [-29, -97],
   [-27.4, -87],
-  [-24, -85],
-  [-19, -84.1],
-  [-14.5, -81.6],
-  [-11.6, -77.5],
+  // A45534 shows this kerb pass behind the lamp's island before Britain, across a strip of road.
+  [-25, -83.9],
+  [-18.8, -82.6],
+  [-14.6, -80.4],
+  [-11.6, -77],
   [-10.1, -72],
   [-9.6, -65],
   [-6.31, -61],
@@ -506,7 +507,8 @@ export function roadway(x: number, z: number) {
 export function setts(x: number, z: number) {
   return Math.min(
     z > 470 && Math.abs(x) < 90 ? Math.max(roadway(x, z), 13 - Math.abs(x)) : 1e3,
-    box(x, z, -26, 36, -162, -112),
+    // One paved square from the main gate to the bridge. Its far end lies under dust.
+    box(x, z, -62, 62, -162, -84),
     (z < 0 && x < -200) || onBridge(x, z) ? polygon(x, z, victorAvenue) : 1e3,
     z > 90 ? sideStreets(x, z) : 1e3,
   )

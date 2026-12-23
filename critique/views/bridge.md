@@ -76,7 +76,20 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · be
 4. The pierced tower panels are thick and rubbery and the frieze is an evenly stamped strip
 5. The tower sides are glaring white with razor edges, and the flutes start abruptly
 
-**Next:** The great seated stone woman on the base of the pylon is missing, and plain shapes stand in for the carved trophies.
+**release 40, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2.5 · shape 3 · art 3 · materials 2.5 · planting 1.5 · light 2 · beauty 2.5
+
+1. The day is drab and overcast. Release 22 had sun, long shadows and depth, and won on beauty for it
+2. The great seated woman on the base of the pylon is missing
+3. The figures round the lamp post are faceted dummies without faces
+4. The trophies on the pylon are ragged lumps
+5. The towers of the shops are one tone of mud, with clean edges
+6. The shade under the cornices of the towers has teeth like a saw
+7. The road is streaky, repeating noise and lacks the long rails
+8. A pink pavilion and parasols stand behind the lamp, where the photograph has trees only
+
+**Next:** The day is drab and overcast. In 22 sun and long shadows gave the bridge depth.
 
 ## A45530
 

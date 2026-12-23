@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:34Z
+seen: 2026-12-23T19:04Z
 expect: 5
 why: The statue has been worked on since. The climber behind her and the inscription are the next steps.
 ---
@@ -16,11 +16,13 @@ The camera was fitted again after the gate was given its true size. The larger g
 
 ## What still differs
 
-- The statue lacks a finished face, fingers and feet, and her dress is too regular.
-- A dense, dark climber with pale flowers behind her is missing.
-- The road is blank. The photograph shows small worn setts crossed by curving rails.
-- The inscription is ten rows of blank marks. The photograph has dense lines of small letters.
-- The clipped trees are identical balls.
+- The road is blank asphalt. The photograph has coarse setts crossed by curving tram rails.
+- The statue stares from ringed, bulging eyes. The photograph has a small, calm head with the eyes in the shadow of the brow.
+- Her gown is one smooth skin with streaks. The photograph has a lit leg against a deep, dark fold and a thin, free hem.
+- The relief is loose, puffy pods on a blank ground. The photograph has shallow, angular carving that fills the whole corner.
+- Behind her stands an open tree. The photograph has a closed, dark wall of leaves down to the block.
+- The kerb lies too far back, so the pavement is too shallow.
+- The clipped trees are matching balls on straight stems in pale boxes. The photograph's heads are ragged, the stems thin and crooked, the boxes dark.
 
 ## Must not be lost
 
@@ -30,3 +32,4 @@ The camera was fitted again after the gate was given its true size. The larger g
 
 - 8: First judging.
 - 21: Judged more strictly after the new fit.
+- 40: Judged by a new critic, still 3: she stands and holds her arms as in the photograph, but her face stares and the road has no setts or rails.

@@ -4,8 +4,8 @@ import { Form, letters, type XYZ } from '../cours/form.ts'
 import { bush, cone, dice, grassPlot, hedge, shorn } from '../gardens.ts'
 import { earth, heap } from '../flowerBeds.ts'
 import { group } from '../kit.ts'
-import { random } from '../weave.ts'
 import { addJet } from '../renderer/jets.ts'
+import { random } from '../weave.ts'
 import {
   bank, benches, canal, cones, dark as evergreens, edge, hedges, inside, jar, jars, lawn, marigolds, origin, paved, pool, poolTubs, ring, rise, round, tubs, verge, type Point,
 } from './moserPlan.ts'

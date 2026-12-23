@@ -35,6 +35,24 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 - Judging recuts of the arch flowers by eye in the scene before the slopes were drawn. Three of them looked level or worse, but nobody saw their fine part.
 - Trusting one comparison about the pylons. In A45499S they look 13% too big. The laser survey has 380 points on each coping and gives 5.8 to 6.0 m, as built. The gilded group is too big by the same share, so the camera is wrong.
 
+## Pale sandstone, not brown (Simon, 23 December, 19:01 UTC)
+
+Simon on the walk: "a little bit too brown. Shouldn't it be more like a lighter sandstone-y type thing?" Measured against the dry road in the same picture, sunlit wall, red, green, blue:
+
+|                                 | red | green | blue | red over blue |
+| ------------------------------- | --- | ----- | ---- | ------------- |
+| A45530                          | .77 | .70   | .63  | 1.22          |
+| A47154                          | .82 | .78   | .73  | 1.11          |
+| Walk, release 40                | .70 | .62   | .51  | 1.38          |
+| Walk, paint 1.28 times as light | .89 | .80   | .66  | 1.35          |
+| Walk, less yellow too           | .93 | .85   | .75  | 1.23          |
+
+- The paint (`stucco.color`) returns 1.28 times as much light. The yellow came from the scanned dust, so it is taken out in the shader and the paint itself stays neutral.
+- Both views were set for the darker paint. A45530 has a calmer sun (4.4, was 5.25) and A47154 less exposure (0.6, was 0.95).
+- The row in the shade is still darker than in either plate. That is light, not paint: don't lighten the paint for it.
+- Open: A45530's own light. Its sunlit wall is now as bright as the road (1.10 against the plate's .70) and has no warmth (red over blue 1.0 against 1.22). The calmer sun was not enough.
+- Drawing A45530 in a 16 GB container needs a swap file. Without one the picture comes out black.
+
 ## Inferred
 
 - Where the soot lies on the pylons, apart from the face seen in A45499S: cornice, capitals and the wall between the columns.
