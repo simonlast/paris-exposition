@@ -6,7 +6,7 @@ import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
-import { finishFinePlants, openWithoutFinePlants, showFinePlants } from './bedding.ts'
+import { finishFinePlants, lateBeds, openWithoutFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
 import { pavilions, promenade } from './district'
 import { passageLight } from './quay'
@@ -14,6 +14,7 @@ import { masonryLayer } from './renderer/sunlight'
 import { loadGilding } from './gilding'
 import { loadReliefs } from './italy/reliefs'
 import lightStatues from 'virtual:statues'
+import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
 import bounceURL from './bounce.bin?url'
@@ -47,6 +48,8 @@ import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
 import { cutters } from './renderer/refine'
 import { keepPictures } from './renderer/keep'
+import { lateShapes } from './renderer/late'
+import { openSmall } from './renderer/pictures'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -65,7 +68,10 @@ export async function world(
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
   const workshop = openWorkshop(!!opening)
-  if (opening) openWithoutFinePlants()
+  if (opening) {
+    openWithoutFinePlants()
+    openSmall(smallPictures.url, smallPictures.places)
+  }
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
@@ -180,6 +186,8 @@ export async function world(
   probe?.begin('pictures')
   kept?.look(scene)
   probe?.end()
+  // The sharpest that the first view can be, whatever the screen.
+  const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
   probe?.begin('joining')
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
@@ -197,6 +205,8 @@ export async function world(
       if (core === 'ready') await refined
     }
   }
+  // By now every finish has been looked at.
+  const sharp = opening && kept?.open(new T.Vector3(opening.x, eyeLevel(opening), opening.z), sharpest)
   probe?.end()
   // A turn can expose a shop or tree material that was outside the initial
   // frustum. Compile all variants while loading, with the same linear output
@@ -209,10 +219,6 @@ export async function world(
     prepareSurfaces(renderer, scene, camera, opening),
     prepareCasterPrograms(renderer, scene, camera),
   ])
-  // The first garden reflection sees the shops even from a blank plaza.
-  // Transfer their display maps while the driver compiles the shaders.
-  for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
-    if (map) renderer.initTexture(map)
   // The driver compiles on threads of its own. Send the shapes meanwhile, a part
   // at a time so that the poster keeps moving.
   if (joined) {
@@ -220,13 +226,19 @@ export async function world(
     while (joined.send(48e6)) await new Promise((resolve) => setTimeout(resolve))
     probe?.end()
   }
-  let [prepareRest]: [(() => void) | undefined, unknown] = await ready
+  await sharp
+  // The first garden reflection sees the shops even from a blank plaza.
+  // Transfer their display maps while the driver compiles the shaders.
+  for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
+    if (map) renderer.initTexture(map)
+  let [prepareRest]: [(() => Promise<void>) | undefined, unknown] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
   finishReady(renderer)
   renderer.setRenderTarget(null)
   // What the first view does without.
+  const late = lateShapes(camera)
   let sendRest =
     opening &&
     (async () => {
@@ -234,13 +246,17 @@ export async function world(
       const plants = async () => {
         await workshop.grow()
         await finishFinePlants()
-        await showFinePlants(prepare)
+        late.add(...lateBeds(prepare))
+        await late.start()
       }
-      await Promise.all([plants(), lateStatues(statues, renderer, camera, prepare)])
+      late.add(...lateStatues(statues, renderer, prepare, kept || undefined))
+      await Promise.all([late.start(), plants()])
     })
   probe?.end()
   let mirrorTime = -Infinity
   let unsharp = false
+  // Whether shaders and pictures of the rest of the fair are still on their way.
+  let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
@@ -309,6 +325,7 @@ export async function world(
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     kept?.step(camera, canvas.height)
+    late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
@@ -391,6 +408,7 @@ export async function world(
         frustum,
         light,
         still: !!lens,
+        opening: arriving,
         hidden: (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box),
       }
       unsharp = reflectWindows(update)
@@ -457,7 +475,14 @@ export async function world(
     riverGlimpse.stop()
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
-    prepareRest?.()
+    if (prepareRest)
+      void prepareRest()
+        .catch((e) => console.warn(e))
+        .finally(() => {
+          arriving = false
+          // A still view is drawn once, so ask for its small mirrors.
+          window.dispatchEvent(new Event('picture'))
+        })
     prepareRest = undefined
     if (sendRest) void sendRest()
     sendRest = undefined
