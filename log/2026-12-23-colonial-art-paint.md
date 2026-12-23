@@ -13,7 +13,7 @@ Ours was 1.37 to 1.42 in all four, from a paint of 1.51.
 
 ## Worked
 
-- A paint of 1.17, from the wall against the sky in A46139S, where the light is even. It keeps its brightness. Colonial Art is whiter than Indochina, which stays cream.
+- A paint of 1.21, from the wall against the sky in A46139S, where the light is even. It keeps its brightness. Colonial Art is whiter than Indochina, which stays cream.
 - The gable's trim follows the wall. The verge tiles are blue grey (A45449). The terracotta beam is paler, and its ten bosses stand 7 cm out, where they had been flat discs.
 
 ## Open

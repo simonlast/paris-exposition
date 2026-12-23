@@ -11,9 +11,9 @@ import { colonial } from './colonialPlan.ts'
 //
 // Everything stands in the frame of the front: u to the right as the court sees
 // it, z out towards the court.
-// Nearly neutral: red over blue 1.17, green between. Under the even sky of A46139S the walls are 1.12 of the
+// Nearly neutral: red over blue 1.21, green between. Under the even sky of A46139S the walls are 1.12 of the
 // sky, and in shade 1.0 to 1.2 (A45449, A46203S, A48001S). The cream they had, 1.5, was that of Indochina.
-const cream = 0xcecac0
+const cream = 0xcfcabe
 // Painted timber, near black in A45449 and A46203S and only faintly brown in the sun.
 const brown = 0x292420
 const dark = 0x27221d
