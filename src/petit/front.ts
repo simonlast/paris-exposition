@@ -5,6 +5,7 @@ import { along, arc, curve, lobe, run, type Point } from '../italy/mould.ts'
 import { crowns } from './crowns.ts'
 import { endPediment } from './ends.ts'
 import { porchGate } from './gate.ts'
+import { archLine, archStones, coursed, joints, keyPattern, pedestal, wingBasement } from './basement.ts'
 import {
   arch,
   bowCentre,
@@ -115,7 +116,8 @@ export function sash(
       )
   }
   const frame = 0.05
-  for (const x of [l + frame / 2, r - frame / 2]) f.box(x, b, z + 0.03, frame, head(Math.abs(x)) - b, 0.07)
+  for (const x of [l + frame / 2, r - frame / 2])
+    f.box(x, b, z + 0.03, frame, head(Math.abs(x)) - b, 0.07)
 }
 // Voussoirs and a console that carries the belt over a basement light.
 export function keystone(f: Mason, y: number, z: number, w = 0.42) {
@@ -152,45 +154,22 @@ function wingFront(f: Mason, s: 1 | -1) {
   const mid = (k: number) => s * (first + bay * (k + 0.5))
   f.use('stone', tone.low)
   wall(f, l, r, foot, plinth)
-  // Basement lights, 1.36 m wide.
-  const half = 0.68,
-    [lo, hi] = [1.55, 3.3]
   const cuts = Array.from({ length: bays }, (_, k) => mid(k)).sort((a, b) => a - b)
-  f.use('stone', tone.wall)
-  const pitch = (level.string - level.plinth) / 6
-  const low = level.plinth + pitch,
-    high = level.plinth + 4 * pitch
-  wall(f, l, r, foot, courses(level.plinth, low, pitch))
-  const edges = [l, ...cuts.flatMap((x) => [x - half, x + half]), r]
-  for (let i = 0; i < edges.length; i += 2) wall(f, edges[i], edges[i + 1], foot, courses(low, high, pitch))
-  wall(f, l, r, foot, [
-    [0, high],
-    [0, level.string],
-  ])
-  for (const x of cuts)
-    f.at(x, 0, 0, 0, () => {
-      // Splayed joints of the flat arch.
-      f.use('stone', tone.deep)
-      for (const q of [-0.62, -0.38, 0.38, 0.62])
-        f.quad(
-          [q * 1.0 - 0.012, high + 0.02, foot + 0.004],
-          [q * 1.0 + 0.012, high + 0.02, foot + 0.004],
-          [q * 1.42 + 0.012, high + 0.72, foot + 0.004],
-          [q * 1.42 - 0.012, high + 0.72, foot + 0.004],
-        )
-      f.use('stone', tone.wall)
-      f.slab(rect(-half, low, half, high), foot - 0.5, 0.5, [
-        rect(-half + 0.001, low + 0.001, half - 0.001, high - 0.001),
-      ])
-      f.use('stone', tone.pale)
-      f.box(0, low - 0.02, foot - 0.2, half * 2 + 0.04, 0.09, 0.5)
-      sash(f, rect(-half, low, half, high), foot - 0.45, { up: [0], across: [low + (hi - lo) * 0.62] })
-      keystone(f, high - 0.12, foot)
-    })
-  belt(f, [
-    [l, foot],
-    [r, foot],
-  ])
+  joints(
+    f,
+    [
+      [l, foot],
+      [r, foot],
+    ],
+    0.02,
+    level.plinth - 0.07,
+    0.16,
+    bay / 2,
+  )
+  wingBasement(f, l, r, cuts, foot, (outline, z) => sash(f, outline, z, { up: [0], across: [] }))
+  f.use('stone', tone.pale)
+  wall(f, l, r, foot, string)
+  keyPattern(f, cuts, l, r, foot + 0.13)
   // Terrace behind the balconies.
   f.use('stone', tone.pale)
   f.quad([l, level.sill, foot], [r, level.sill, foot], [r, level.sill, glass], [l, level.sill, glass])
@@ -203,7 +182,12 @@ function wingFront(f: Mason, s: 1 | -1) {
       b = i < bays ? cuts[i] - open.half : r
     f.box((a + b) / 2, level.sill, pier - 0.5, b - a, open.head - level.sill, 1)
   }
-  f.quad([l, open.head, pier], [r, open.head, pier], [r, level.architrave, pier], [l, level.architrave, pier])
+  f.quad(
+    [l, open.head, pier],
+    [r, open.head, pier],
+    [r, level.architrave, pier],
+    [l, level.architrave, pier],
+  )
   for (const [i, x] of cuts.entries()) {
     f.use('stone', tone.wall)
     f.quad(
@@ -298,6 +282,7 @@ function wingFront(f: Mason, s: 1 | -1) {
     [0.06, level.parapet - 0.1],
     [0, level.parapet],
     [-0.3, level.parapet + 0.001],
+    [-0.3, level.cornice + 0.02],
   ])
   f.use('stone', tone.pale)
   wall(f, l, r, face, [
@@ -317,7 +302,14 @@ function wingFront(f: Mason, s: 1 | -1) {
 }
 
 // A round-headed window between piers, with archivolt, imposts and keystone.
-export function archedBay(f: Mason, half: number, impost: number, halfWide: number, top: number, z: number) {
+export function archedBay(
+  f: Mason,
+  half: number,
+  impost: number,
+  halfWide: number,
+  top: number,
+  z: number,
+) {
   const hole = [[-half, level.sill], [half, level.sill], ...arc(0, impost, half, 0, Math.PI, 20)]
   f.use('stone', tone.wall)
   f.slab(rect(-halfWide, level.sill - 0.001, halfWide, top), z - 0.6, 0.6, [
@@ -372,62 +364,16 @@ export function archedBay(f: Mason, half: number, impost: number, halfWide: numb
 }
 // The wide low window beneath, under splayed voussoirs.
 export function lowArch(f: Mason, half: number, halfWide: number, z: number) {
-  const spring = 3.0,
-    rise = 0.62
   const bow = (w: number, y: number, up: number, n = 14) =>
     Array.from({ length: n + 1 }, (_, i) => {
       const t = 1 - (2 * i) / n
       return [t * w, y + up * (1 - t * t)]
     })
   const sill = 1.35
-  const out = half + 0.42
-  const outer = [[-out, level.plinth], [out, level.plinth], ...bow(out, spring + 0.1, rise + 0.2)]
-  const pitch = (level.string - level.plinth) / 6
-  // Courses stop at the opening, step by step.
-  f.use('stone', tone.wall)
-  for (let i = 0; i < 6; i++) {
-    const y0 = level.plinth + pitch * i,
-      y1 = y0 + pitch
-    const t = (y1 - spring - 0.1) / (rise + 0.2)
-    const w = t < 0 ? out : t < 1 ? out * Math.sqrt(1 - t) : 0
-    const w0 = (() => {
-      const u = (y0 - spring - 0.1) / (rise + 0.2)
-      return u < 0 ? out : u < 1 ? out * Math.sqrt(1 - u) : 0
-    })()
-    for (const [a, b] of w0 ? [[-halfWide, -w0], [w0, halfWide]] : [[-halfWide, halfWide]])
-      wall(f, a, b, z, courses(y0, y1, pitch))
-    if (w0 > w) {
-      // Fill between the step and the curve.
-      const n = 5
-      for (const q of sides)
-        for (let k = 0; k < n; k++) {
-          const a = w + ((w0 - w) * k) / n,
-            b = w + ((w0 - w) * (k + 1)) / n
-          const at = (x: number) => Math.min(y1, spring + 0.1 + (rise + 0.2) * (1 - (x / out) ** 2))
-          const c: XYZ[] = [
-            [q * a, at(a), z],
-            [q * b, at(b), z],
-            [q * b, y1, z],
-            [q * a, y1, z],
-          ]
-          if (q > 0) f.quad(c[0], c[1], c[2], c[3])
-          else f.quad(c[1], c[0], c[3], c[2])
-        }
-    }
-  }
-  f.use('stone', tone.deep)
-  for (let k = -4; k <= 4; k++) {
-    if (!k) continue
-    const x = (k * out) / 4.6
-    const y = spring + 0.12 + (rise + 0.2) * (1 - (x / out) ** 2)
-    const d = 0.42
-    f.quad(
-      [x - 0.012, y, z + 0.004],
-      [x + 0.012, y, z + 0.004],
-      [x * (1 + d * 0.5) + 0.012, y + d, z + 0.004],
-      [x * (1 + d * 0.5) - 0.012, y + d, z + 0.004],
-    )
-  }
+  const out = half + archLine.wide
+  const outer = [[-out, level.plinth], [out, level.plinth], ...bow(out, archLine.spring, archLine.rise)]
+  const [spring, rise] = [archLine.spring - 0.12, archLine.rise - 0.16]
+  archStones(f, out, halfWide, z)
   // Splayed reveal down to the light.
   const inner = [[-half, sill], [half, sill], ...bow(half, spring, rise)]
   f.use('stone', tone.pale)
@@ -440,7 +386,10 @@ export function lowArch(f: Mason, half: number, halfWide: number, z: number) {
       [inner[i][0], inner[i][1], z - 0.55],
     )
   }
-  sash(f, inner, z - 0.55, { up: [-half * 0.66, -half * 0.33, 0, half * 0.33, half * 0.66], across: [2.1, 2.85] })
+  sash(f, inner, z - 0.55, {
+    up: [-half * 0.66, -half * 0.33, 0, half * 0.33, half * 0.66],
+    across: [2.1],
+  })
 }
 
 // Balcony on two scrolled consoles.
@@ -450,7 +399,10 @@ export function balcony(f: Mason, step: number) {
   const plate: Point[] = [
     [-wide, step + 0.3],
     [-wide, deep - 0.45],
-    ...arc(-wide + 0.9, deep - 0.45, 0.45, Math.PI, Math.PI / 2, 5).map(([x, y]): Point => [x - 0.45, y]),
+    ...arc(-wide + 0.9, deep - 0.45, 0.45, Math.PI, Math.PI / 2, 5).map(([x, y]): Point => [
+      x - 0.45,
+      y,
+    ]),
     ...arc(wide - 0.9, deep - 0.45, 0.45, Math.PI / 2, 0, 5).map(([x, y]): Point => [x + 0.45, y]),
     [wide, deep - 0.45],
     [wide, step + 0.3],
@@ -487,15 +439,15 @@ function pavilionFront(f: Mason, s: 1 | -1) {
     const right = mirror(foot)
     const window = 2.12
     f.use('stone', tone.low)
-    run(f, [...foot, [-window, step + 0.3]], plinth)
-    run(f, [[window, step + 0.3], ...right], plinth)
-    const pitch = (level.string - level.plinth) / 6
+    run(f, [...foot, ...right], plinth)
+    joints(f, [foot[2], right[0]], 0.02, level.plinth - 0.07, 0.16, 1.85)
     f.use('stone', tone.wall)
-    for (const path of [[...foot, [-window - 0.55, step + 0.3] as Point], [[window + 0.55, step + 0.3] as Point, ...right]])
-      run(f, path, courses(level.plinth, level.string, pitch))
+    for (const path of [
+      [...foot, [-window - 0.55, step + 0.3] as Point],
+      [[window + 0.55, step + 0.3] as Point, ...right],
+    ])
+      run(f, path, coursed)
     lowArch(f, 1.67, window + 0.55, step + 0.3)
-    f.use('stone', tone.low)
-    f.quad([-window, 0, step + 0.42], [window, 0, step + 0.42], [window, 1.2, step + 0.42], [-window, 1.2, step + 0.42])
     belt(f, [...foot, ...right])
     balcony(f, step)
     // Blocks under the pairs, then the paired columns.
@@ -645,7 +597,13 @@ export function bracket(f: Mason) {
     f.quad([-w, p[1], p[0]], [w, p[1], p[0]], [w, q[1], q[0]], [-w, q[1], q[0]])
   }
   f.at(0, 0, 0, 90, () => {
-    f.slab(profile.map(([o, y]) => [-o, y]), -w, 2 * w, [], true)
+    f.slab(
+      profile.map(([o, y]) => [-o, y]),
+      -w,
+      2 * w,
+      [],
+      true,
+    )
   })
   for (const s of sides)
     f.at(s * w, 0, 0, s * 90, () => {
@@ -654,7 +612,8 @@ export function bracket(f: Mason) {
       curl(f, d(0.12), 2.72, 0.13, 1.4, Math.PI / 2, s, 0.025, 14)
     })
   // Leaf down its face, and husks below.
-  for (let i = 0; i < 6; i++) lobe(f, 0, 4.45 - i * 0.14, 0.98 - i * 0.12, 0.2 - i * 0.02, 0.13, 0.07, 8, 2)
+  for (let i = 0; i < 6; i++)
+    lobe(f, 0, 4.45 - i * 0.14, 0.98 - i * 0.12, 0.2 - i * 0.02, 0.13, 0.07, 8, 2)
   for (let i = 0; i < 4; i++) lobe(f, 0, 2.42 - i * 0.1, 0.05, 0.13 - i * 0.03, 0.08, 0.1, 7, 2)
 }
 
@@ -689,7 +648,6 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
   run(f, low, plinth)
   belt(f, low)
   // Channelled basement between the three lights.
-  const pitch = (level.string - level.plinth) / 6
   const gap = 5.55
   const pieces: [number, number][] = [
     [-limit, bays[0] - gap],
@@ -699,7 +657,7 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
   ]
   for (const [a, b] of pieces) {
     f.use('stone', tone.wall)
-    run(f, order2(bend(a, b, 0.3, 4)), courses(level.plinth, level.string, pitch))
+    run(f, order2(bend(a, b, 0.3, 4)), coursed)
   }
   for (const [z0, z1] of [
     [back, -turn],
@@ -711,7 +669,7 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
         [s * (axis + half + 0.3), z0],
         [s * (axis + half + 0.3), z1],
       ]),
-      courses(level.plinth, level.string, pitch),
+      coursed,
     )
   for (const a of bays) {
     const r = bowRadius + 0.3
@@ -724,7 +682,14 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
     })
     const R = bowRadius - 1
     f.at(x, 0, z, s > 0 ? 90 - a - 180 : -90 + a + 180, () => {
-      archedBay(f, 1.45, 11.95, R * Math.sin(7.1 / deg), level.architrave + 0.05, R * Math.cos(7.1 / deg) + 0.12)
+      archedBay(
+        f,
+        1.45,
+        11.95,
+        R * Math.sin(7.1 / deg),
+        level.architrave + 0.05,
+        R * Math.cos(7.1 / deg) + 0.12,
+      )
       f.at(0, level.sill + 0.02, bowRadius - 0.12, 0, () => grille(f, 3.55, 1.1))
     })
   }
@@ -773,7 +738,7 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
     // Return of the pier into the window wall.
     const q = a < 0 ? b : a
     const [c, d] = [bend(q, q, 0, 1)[0], bend(q, q, -1.1, 1)[0]]
-    const ends = (a < 0) === s < 0 ? [c, d] : [d, c]
+    const ends = a < 0 === s < 0 ? [c, d] : [d, c]
     run(f, ends, [
       [0, level.sill],
       [0, level.architrave],
@@ -811,6 +776,7 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
       [0.05, level.coping - 0.12],
       [0.05, level.coping - 0.03],
       [-0.36, level.coping],
+      [-0.36, level.cornice + 0.02],
     ])
   }
   for (const a of [-limit + 0.4, -edge + 2, edge - 2, limit - 0.4])
@@ -824,28 +790,36 @@ function porchFront(f: Mason) {
   const { side, block, front, shoulder } = porch
   const { y, cornice, soffit, plain, band, wall: inner } = arch
   const e = entablature()
-  // Heavy foot with three rolls.
+  // Heavy foot: a smooth die, a cyma and three rolls (plate 6).
+  const roll = (o: number, y0: number, y1: number) => curve([o, y0], [o, y1], -0.55, 10)
   const base: Point[] = [
     [0.42, 0],
-    [0.42, 0.85],
-    [0.36, 0.9],
-    [0.36, 1.5],
-    ...curve([0.44, 1.55], [0.44, 2.1], 0.34, 7),
-    [0.34, 2.13],
-    [0.34, 2.32],
-    ...curve([0.4, 2.36], [0.4, 2.8], 0.34, 7),
-    [0.28, 2.84],
-    [0.24, 2.92],
-    ...curve([0.3, 2.96], [0.3, 3.3], 0.34, 6),
-    [0.18, 3.34],
-    ...curve([0.16, 3.4], [0.06, 3.7], 0.25, 5),
-    [0.06, 4.1],
-    [0.12, 4.16],
-    [0.3, 4.3],
-    [0.34, 4.42],
-    [0.34, 4.6],
-    [0.1, 4.7],
-    [0.08, level.sill],
+    [0.42, 0.83],
+    [0.4, 0.84],
+    ...curve([0.41, 0.85], [0.41, 0.96], -0.5, 6),
+    [0.37, 0.98],
+    ...curve([0.37, 0.985], [0.31, 1.9], 0.03, 6),
+    [0.34, 1.92],
+    [0.34, 1.99],
+    [0.29, 2.02],
+    [0.29, 2.33],
+    ...curve([0.29, 2.34], [0.15, 2.55], 0.2, 6),
+    ...curve([0.14, 2.58], [0.09, 2.83], 0.2, 5),
+    ...roll(0.08, 2.86, 3.25),
+    ...roll(0.08, 3.27, 3.69),
+    ...roll(0.08, 3.71, 4.12),
+    [0.1, 4.14],
+    [0.1, 4.19],
+    [0.13, 4.2],
+    ...curve([0.13, 4.22], [0.21, 4.36], -0.2, 4),
+    [0.23, 4.38],
+    [0.23, 4.4],
+    [0.19, 4.42],
+    [0.19, 4.65],
+    [0.24, 4.68],
+    [0.25, 4.76],
+    [0.21, 4.79],
+    [0.1, level.sill],
     [0.03, level.sill + 0.02],
     [0.03, level.block],
     [-0.5, level.block + 0.002],
@@ -931,7 +905,7 @@ function porchFront(f: Mason) {
     f.use('stone', tone.low)
     run(f, bow, plinth)
     f.use('stone', tone.wall)
-    run(f, bow, courses(level.plinth, level.string, (level.string - level.plinth) / 6))
+    run(f, bow, coursed)
     belt(f, bow)
     f.use('stone', tone.wall)
     run(f, curveTo(wing.face - 0.75), courses(level.sill, level.architrave, 0.39))
@@ -945,6 +919,7 @@ function porchFront(f: Mason) {
       [0.05, level.coping - 0.12],
       [0.05, level.coping - 0.03],
       [-0.36, level.coping],
+      [-0.36, level.cornice + 0.02],
     ])
     // Sunk strip between the paired columns, ready for its hanging flowers.
     f.use('stone', tone.pale)
@@ -1100,8 +1075,7 @@ function porchFront(f: Mason) {
         [0, gate.impost],
       ],
     )
-    for (let i = -3; i <= 3; i++)
-      lobe(f, x + i * 0.15, gate.impost - 0.5, 12.47, 0.06, 0.13, 0.05, 7, 2)
+    for (let i = -3; i <= 3; i++) lobe(f, x + i * 0.15, gate.impost - 0.5, 12.47, 0.06, 0.13, 0.05, 7, 2)
   }
   // Tablet that carries the seated City, and its keystone.
   f.use('stone', tone.pale)
@@ -1164,7 +1138,12 @@ function stairs(f: Mason) {
   }
   f.use('stone', tone.step)
   for (let i = 0; i < apron; i++) nosing(low(i), rise * (i + 1), i === apron - 1 ? 6.5 : 0.4)
-  f.quad([-10, rise * apron, 18.5], [10, rise * apron, 18.5], [10, rise * apron, 12], [-10, rise * apron, 12])
+  f.quad(
+    [-10, rise * apron, 18.5],
+    [10, rise * apron, 18.5],
+    [10, rise * apron, 12],
+    [-10, rise * apron, 12],
+  )
   const flight = Math.round((level.gate - rise * apron) / rise)
   const up = (level.gate - rise * apron) / flight
   for (let i = 0; i < flight; i++) {
@@ -1193,40 +1172,7 @@ function stairs(f: Mason) {
   // porch, as the square-on album view shows.
   for (const s of sides) {
     // Pedestal of the group beside the flight.
-    f.at(s * 8.05, 0, 17.5, 0, () => {
-      const box = (w: number, d: number): Point[] => [
-        [-w, -d],
-        [-w, d],
-        [w, d],
-        [w, -d],
-      ]
-      const y = rise * apron
-      f.use('stone', tone.pale)
-      run(
-        f,
-        box(1.45, 1.1),
-        [
-          [0.22, y - 0.3],
-          [0.22, y + 0.42],
-          [0.1, y + 0.47],
-          ...curve([0.1, y + 0.5], [-0.02, y + 0.68], -0.25, 5),
-          [-0.05, y + 1.22],
-          ...curve([-0.02, y + 1.26], [0.12, y + 1.4], 0.25, 4),
-          [0.12, y + 1.5],
-          [-0.02, y + 1.54],
-          [-1.1, y + 1.56],
-        ],
-        true,
-      )
-      f.box(0, y + 1.5, 0, 2.4, 0.16, 1.8, 0.03)
-      for (const q of sides)
-        for (const w of sides) {
-          f.at(q * 1.42, y + 0.95, w * 1.05, q * 45 * (w > 0 ? 1 : 3), () => {
-            curl(f, 0, 0.12, 0.2, 1.4, -Math.PI / 2, 1, 0.035, 14)
-            for (let i = 0; i < 4; i++) lobe(f, 0, 0.05 - i * 0.12, 0.02, 0.12 - i * 0.02, 0.1, 0.07, 7, 2)
-          })
-        }
-    })
+    f.at(s * 8.05, 0, 17.5, 0, () => pedestal(f, rise * apron))
   }
 }
 // Hall seen through the gate: a pale vault that darkens inwards.
@@ -1286,7 +1232,7 @@ export function petitFront() {
     f.use('stone', tone.low)
     run(f, back, plinth)
     f.use('stone', tone.wall)
-    run(f, back, courses(level.plinth, level.string, (level.string - level.plinth) / 6))
+    run(f, back, coursed)
     belt(f, back)
     f.use('stone', tone.wall)
     run(f, back, courses(level.sill, level.architrave, 0.373))

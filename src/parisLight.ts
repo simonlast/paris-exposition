@@ -104,6 +104,10 @@ function exposure(id: string): {
       return { sun: paris(278, 13.75), haze: 0.91, strength: 0.66 }
     // The east-facing carving catches a brighter sky than the sheltered
     // opening. A morning exposure is inferred, the precise hour is unknown.
+    // The amusement park in a mist that swallows the Eiffel Tower. The plate is of 16 November, the hour is a guess.
+    case 'A48037S':
+    case 'A73796X':
+      return { sun: paris(320, 11), haze: 0.95, strength: 1.1, sky: 1, environment: 0.84 }
     case 'A47154':
       return { sun: paris(278, 9.5), haze: 0.91, strength: 1.15, sky: 0.9, environment: 0.74 }
     case 'A47195':
@@ -114,6 +118,21 @@ function exposure(id: string): {
       return { sun: paris(june18, 7), haze: 0.9, strength: 1.9, sky: 0.62, environment: 0.5 }
     case 'A45525':
       return { sun: paris(june18, 9.2), haze: 0.5, strength: 3.4, sky: 0.8, environment: 0.7 }
+    // June, under chestnuts. In A45538 the urn and the jar are lit from the left and
+    // the front, after noon. In A45539 the faces to the right are lit, in the morning.
+    case 'A45538':
+      return { sun: paris(169, 13), haze: 0.1, strength: 4.4, sky: 1.15, environment: 1 }
+    case 'A45539':
+      return { sun: paris(169, 9.7), haze: 0.1, strength: 4.4, sky: 1.15, environment: 1 }
+    // The niche throws its shadow down to the left: a high sun in the south-east.
+    case 'A46198':
+      return { sun: paris(200, 10.4), haze: 0.1, strength: 4.6, sky: 1, environment: 0.9 }
+    // A white June sky over Limoges, and no shadow anywhere.
+    case 'A45563S':
+      return { sun: paris(172, 10), haze: 0.96, strength: 1, sky: 1.1, environment: 0.95 }
+    // The same garden on a grey day in November.
+    case 'A47895S':
+      return { sun: paris(309, 12), haze: 0.92, strength: 1.2, sky: 1, environment: 0.85 }
     // A veiled July sky over the quay. The front has no cast shadow.
     case 'A45693S':
       return { sun: paris(198, 9.5), haze: 0.88, strength: 1.3, sky: 0.92, environment: 0.76 }
@@ -402,8 +421,16 @@ function exposure(id: string): {
     case 'A45634S':
       return { sun: paris(172, 15.2), haze: 0.55, strength: 2.9, sky: 1.05, environment: 1.0 }
     // Morning sun rakes the garden side from the south-east.
+    case 'A45638S':
+      return { sun: paris(182, 9.4), haze: 0.45, strength: 4.6, sky: 1.25, environment: 1.1 }
     case 'A45645S':
       return { sun: paris(172, 10.2), haze: 0.4, strength: 3.4, sky: 0.95, environment: 0.85 }
+    // An early September afternoon: the pergola's shadow falls to the left.
+    case 'A46206S':
+      return { sun: paris(250, 14.8), haze: 0.55, strength: 3.2, sky: 1.05, environment: 1.0 }
+    // A summer morning: the shadows of the people by the gate fall to the north-west.
+    case 'RP-F-2012-96-155':
+      return { sun: paris(180, 9.8), haze: 0.8, strength: 2.8, sky: 1, environment: 0.95 }
     // Hours read from the shadows. The report plates carry no date, so theirs
     // is a guess at late June.
     case 'A45494':
@@ -420,6 +447,18 @@ function exposure(id: string): {
       return { sun: paris(262, 9.9), haze: 0.35, strength: 4.8, sky: 0.95, environment: 0.85 }
     case 'A46723S':
       return { sun: paris(258, 14.5), haze: 0.7, strength: 3, sky: 0.86, environment: 0.7 }
+    // The ring of the Alpes-Maritimes. The faces of the pier and pillars towards the
+    // right are lit, and the right jamb of the niche throws its shadow to the left.
+    case 'A45538':
+    case 'A45539':
+      return { sun: paris(180, 10.5), haze: 0.1, strength: 4.9, sky: 0.6, environment: 0.62 }
+    case 'A46198':
+      return { sun: paris(180, 11), haze: 0.05, strength: 4.9, sky: 0.45, environment: 0.5 }
+    // Limoges under a bright, even sky, without a shadow anywhere.
+    case 'A45563S':
+      return { sun: paris(180, 11.5), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
+    case 'A47895S':
+      return { sun: paris(290, 11.5), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     case 'A45551':
       return { sun: paris(169, 10.8), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'A45506':
@@ -527,6 +566,13 @@ function exposure(id: string): {
       }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
+    // The shadow of the garden room on the hall gives a high sun, just past
+    // noon in June. The entrance is in shade.
+    case 'CNAM-II-4':
+      return { sun: paris(172, 12.2), haze: 0.3, strength: 3.6, sky: 0.9, environment: 0.75 }
+    // The west side is in full light and the north front in even shade.
+    case 'CNAM-II-8':
+      return { sun: paris(186, 15), haze: 0.5, strength: 3.2, sky: 1.1, environment: 0.95 }
     case 'CNAM-II-65':
       return { sun: paris(200, 12.5), haze: 0.8, strength: 2.9, sky: 0.98, environment: 0.95 }
     case 'A45626S':
@@ -704,10 +750,9 @@ function exposure(id: string): {
     case 'A-144_0025':
       return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
     default:
-      // 28 August, ten in the morning by the clocks of 1925, sun 37 degrees up.
-      // Of the hours tried it puts the most walls in sight into the sun: 31 percent
-      // from the photo places, against 17 at six in the evening in June. Change
+      // 15 July, a quarter past four in the afternoon by the clocks of 1925, sun 43 degrees
+      // up in the west. Simon chose it on 23 December 2026 from six lights. Change
       // bounceGrid.json with the strengths, and trace all light again.
-      return { sun: paris(240, 9), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+      return { sun: paris(196, 15.2), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }

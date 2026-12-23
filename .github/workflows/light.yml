@@ -39,6 +39,9 @@ jobs:
   first:
     needs: scene
     strategy:
+      # One lost machine must not stop the others: "Re-run failed jobs" then traces
+      # only its share.
+      fail-fast: false
       matrix:
         part: &parts [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     runs-on: ubuntu-latest
@@ -75,6 +78,9 @@ jobs:
   second:
     needs: first
     strategy:
+      # One lost machine must not stop the others: "Re-run failed jobs" then traces
+      # only its share.
+      fail-fast: false
       matrix:
         part: *parts
     runs-on: ubuntu-latest

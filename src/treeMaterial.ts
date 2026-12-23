@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // Bark of the grown trees, and the way each of them bends.
 //
-// leaf: sky access, order, swing, tone.
+// leaf: sky access, root of the radius in metres, swing, tone.
 const plantVertex = `
 attribute vec4 leaf;
 varying vec4 vLeaf;
@@ -28,6 +28,15 @@ vec3 bent(vec3 p){
   q.xz+=p.xz*lobe*reach+up*.4*vec2(sin(.5*p.y+a.z),sin(.43*p.y+a.w));
   q.y+=smoothstep(.8,4.5,r)*(.6*dot(out2,vec2(cos(a.z),sin(a.z)))+.4*dot(two,vec2(cos(a.w),sin(a.w))));
   return q;
+}
+`
+// A slender tree is a grown one with its sides drawn in, but its wood is as round
+// as any and little thinner. Undo the scale across each limb.
+export const roundWood = `
+vec3 girths(){ return vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)); }
+vec3 rounded(vec3 p,float root){
+  vec3 g=girths();
+  return p+normal*root*root*(sqrt(g.x*sqrt(g.x*g.y))/g-1.);
 }
 `
 // Leaves throw shadows on each other that are finer than the shadow map. Along
@@ -56,7 +65,7 @@ float dapple(vec3 view, vec3 sun, float open, float wide){
 }
 `
 const plantBegin = `
-  vec3 transformed=bent(position);
+  vec3 transformed=bent(rounded(position,leaf.y));
   // A crown set on a stem of its own has no roots: its foot closes inside the stem.
   if(instanceMatrix[3].y>1.) transformed.xz*=smoothstep(.3,.75,position.y);
   vLeaf=leaf;
@@ -81,7 +90,12 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.vertexShader =
-      plantVertex + treeHabit + shader.vertexShader.replace('#include <begin_vertex>', plantBegin)
+      plantVertex +
+      treeHabit +
+      shader.vertexShader
+        .replace('void main() {', roundWood + 'void main() {')
+        .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=leaf.y>0.?normal*girths():normal;')
+        .replace('#include <begin_vertex>', plantBegin)
     shader.fragmentShader =
       `varying vec4 vLeaf; varying vec4 vBark;
       vec4 four(vec4 n){ n=fract(n*.1031); n*=n+33.33; n*=n+n; return fract(n); }
@@ -106,7 +120,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         float barkTone=dot(diffuseColor.rgb,vec3(.3,.6,.1));
         diffuseColor.rgb=mix(diffuseColor.rgb,barkTone*vec3(1.05,1.,.88),.4);
         // In June the trunks are dark, darkest in the furrows (A46137S).
-        diffuseColor.rgb*=.5+.5*smoothstep(.04,.42,barkTone);
+        diffuseColor.rgb*=.75+.25*smoothstep(.04,.42,barkTone);
         // Limbs keep a smoother, paler and greyer skin than the old trunk.
         float aged=smoothstep(.9,1.,vLeaf.w);
         diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.16,.15,.128)*(.7+.9*barkTone),.4),diffuseColor.rgb,aged);
@@ -142,7 +156,8 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
           '#include <lights_fragment_end>',
           `
         #include <lights_fragment_end>
-        float open=mix(.14,1.,smoothstep(.05,.9,vLeaf.x));
+        // The traced light already knows the crown overhead, so only the crease is dimmed here.
+        float open=mix(.45,1.,smoothstep(.05,.6,vLeaf.x));
         reflectedLight.indirectDiffuse*=open*mix(1.,.7,splash);
         reflectedLight.indirectSpecular*=open*.6;`,
         )

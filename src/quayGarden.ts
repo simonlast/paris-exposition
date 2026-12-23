@@ -129,7 +129,8 @@ const masses: Outline[] = [
 const ground = -5.91
 export function quayGarden() {
   // Trodden sand over the paving, as in A45420S.
-  box(-46.25, floor - 0.1, 12.35, 37.5, ground - floor + 0.1, 17.9, 0xcbbca3)
+  groundBox(-46.25, floor - 0.1, 12.35, 37.5, ground - floor + 0.1, 17.9, 0xd2c19f)
+  groundBox(-54.35, floor - 0.1, 1.65, 21.3, ground - floor + 0.1, 3.6, 0xd2c19f)
   lawns.forEach((line, i) => {
     sward('quay-lawn' + i, () =>
       new T.ShapeGeometry(new T.Shape(line.map(([a, d]) => new T.Vector2(a, -d))))
@@ -233,12 +234,22 @@ export const quayGrove: Planting[] = [
     return {
       x,
       z: 56 + inland * Math.sqrt(1.01) - 0.1 * x,
-      // Every crown on the quay has its own height, the tallest 25 m.
-      height: lift ? 16.5 + 9 * q * q : 11 + 3 * q,
+      // Every crown on the quay has its own height, the tallest 25 m. The one
+      // nearest the bridge is young: A73764X sees no branch of it past the house.
+      height: a > -84 && lift ? 11.5 : lift ? 16.5 + 9 * q * q : 11 + 3 * q,
       angle: i * 2.4 + row * 1.1,
-      width: 0.78 + 0.2 * r,
+      width: a > -84 && lift ? 0.6 : 0.78 + 0.2 * r,
       lift,
       elm: lift < 0,
     }
   }),
 )
+
+// The high clump by the Pont des Invalides, 20 m across in the straight-down
+// photograph. A45420S has its round crown behind the carousel, 22 m above the street.
+export const pontGrove: Planting[] = [
+  { x: -214, z: 91.5, height: 22, width: 0.95, angle: 0.6, elm: true },
+  { x: -220, z: 98, height: 19.5, width: 0.9, angle: 2.7, elm: true },
+  { x: -208.5, z: 97.5, height: 20.5, width: 0.9, angle: 4.4, elm: true },
+  { x: -214.5, z: 105, height: 19, width: 0.85, angle: 5.5, elm: true },
+]

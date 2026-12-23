@@ -517,7 +517,7 @@ function hide(points, { pile = 0.02, flat = 1, tint = 1.1, sides = 28, seed = 0 
     { top: 0.325, region: 'wax', shoe: 'satin' },
   )
   const look = on(f, 0.012, 1.65, 0.082, 0.27, 0.42, -0.19)
-  head(look, { cell: 0.0054 })
+  head(look, { hat: true })
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   // Coat. Hung from the neck, a little eased at the hem.
   const nx = 112,
@@ -748,7 +748,7 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
     { cell: 0.011 * cell },
   )
   const look = on(f, 0.0, 1.625, 0.068, 0.12, -0.22)
-  head(look, { hair: 'blond', bob: false, sleek: true, cell: 0.005 * cell })
+  head(look, { small: cell > 1 && 'skin' })
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   const nx = 120,
     ny = 44
@@ -779,7 +779,7 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
   coat.p.forEach((p) => p.applyMatrix4(f))
   emit(coat, 'black', (u, v) => [u * 3, v * 2], { tint: 0.8, fill: 0.12 })
   const arms = [-1, 1].map((s) => [V(s * 0.222, 1.17, -0.03), V(s * 0.135, 1.08, 0.16)])
-  yoke(f, arms, 1.598, cell)
+  yoke(f, arms, 1.532, 0.8 * cell)
   for (const s of [-1, 1])
     hand(f, V(s * 0.116, 1.062, 0.202), V(s * 0.068, 1.012, 0.305), { cell: 0.0066 * cell })
   // Long fur at the hem: one full flounce that swells and turns in below, and
@@ -916,7 +916,7 @@ hide(
     ],
     { cell: 0.013 },
   )
-  head(on(f, 0, 1.645, 0.07, 0.1, 0.3), { hair: 'hair', painted: true, cell: 0.0065 })
+  head(on(f, 0, 1.645, 0.07, 0.1, 0.3), { hair: 'hair', small: 'skin' })
   const at = (r, a, h, k = 0.68) => V(r * Math.sin(a), h, k * r * Math.cos(a)).applyMatrix4(f)
   // A point on the outside of the jacket.
   const cape = (a, h) => {

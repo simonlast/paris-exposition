@@ -16,6 +16,8 @@ const places = {
   court: '#0,0,528,1.62,180,0,0,-1,explore',
   cours: '#0,150,-95,1.62,90,0,0,-1,explore',
   photograph: '#0,70,94,29,-37,-11,1,-1,comparisons&match=A47096S',
+  // Straight down on the sunlit crossing at the end of the bridge.
+  above: '#0,0,85,100,0,-88,1,-1,explore',
   map: '#0,0,590,620,0,-62,1,-1,explore',
 }
 const part = Number(process.argv[2]) || 0
@@ -24,7 +26,7 @@ const share = [
   [],
   ['bridge'],
   ['cours', 'photograph'],
-  ['map'],
+  ['map', 'above'],
   ['esplanade', 'court'],
 ][part]
 const out = '.test/walk'
@@ -80,10 +82,27 @@ try {
   }
   for (const name of share) {
     if (part < 2 || name !== share[0]) {
+      // Off the photo marks: the preview of one was counted as burnt out ground.
+      await page.mouse.move(1, 1)
       await page.evaluate((h) => (location.hash = h), places[name])
       await page.waitForTimeout(4000)
     }
     await see(name)
+    if (name !== 'above') continue
+    // Sunlit roads keep their colour. In release 31 a tenth of this view was burnt out.
+    const picture = (await page.screenshot({ timeout: 600000 })).toString('base64')
+    const burnt = await page.evaluate(async (data) => {
+      const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob())
+      const paper = new OffscreenCanvas(image.width, image.height).getContext('2d')
+      paper.drawImage(image, 0, 0)
+      const { data: dots } = paper.getImageData(0, 0, image.width, image.height)
+      let white = 0
+      for (let i = 0; i < dots.length; i += 4)
+        white += Math.min(dots[i], dots[i + 1], dots[i + 2]) > 225 ? 1 : 0
+      return (4 * white) / dots.length
+    }, picture)
+    console.log('burnt out from above:', (100 * burnt).toFixed(1) + ' %')
+    assert.ok(burnt < 0.02, 'sunlit ground is burnt out from above')
   }
   assert.deepEqual(errors, [])
   assert.ok(!/Unable to start/.test(await page.evaluate(() => document.body.innerText)))

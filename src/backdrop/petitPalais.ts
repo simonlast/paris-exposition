@@ -4,8 +4,8 @@ import { courtEdge } from '../petit/court.ts'
 import { dome, drum } from '../petit/sides.ts'
 import { fill, inset, type Ring } from './paris.ts'
 
-const stone = 0x968f83,
-  pale = 0xa09a8d,
+const stone = 0xafaca0,
+  pale = 0xbab6aa,
   slate = 0x4b4e52,
   lead = 0x686963,
   glazing = 0x8f938f
@@ -214,8 +214,8 @@ export function petitPalais(m: Mass) {
     return sum + x * b - a * z
   }, 0)
   const O = ring(area > 0 ? outline : reversed(outline))
-  // The roof steps back only from the parapet of the front.
-  const edge = inset(O, (i) => (fronted(O.x[i], O.x[(i + 1) % O.x.length]) ? 1.6 : 0.3))
+  // The roof steps back only to the parapet of the front.
+  const edge = inset(O, (i) => (fronted(O.x[i], O.x[(i + 1) % O.x.length]) ? 1 : 0.3))
   // The garden court is built in src/petit/court.ts.
   const deck = [edge, ring(courtEdge())]
   flat(m, deck, cornice + 0.1, lead, Finish.lead)

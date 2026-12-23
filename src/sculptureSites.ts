@@ -14,8 +14,8 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { bernard, bernardPanels, decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
-import { honourGate, honourPlace, honourWidth } from './model.ts'
+import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
 import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
@@ -34,7 +34,7 @@ type Look = {
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
   // Painted another colour below this height, in metres.
-  low?: { under: number; colour: number }
+  low?: { under: number; colour: number; hollow?: number }
 }
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
@@ -89,6 +89,15 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.8,
+  },
+  // The clay of the Dutch panels, between its sunlit face in A46154 and its shaded one in A45489.
+  terracotta: {
+    colour: 0xbfa287,
+    bloom: 0xc9ae95,
+    hollow: 0x8a6c55,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0,
   },
   // Limestone of the Petit Palais after 25 years of coal smoke.
   sooty: {
@@ -223,14 +232,15 @@ export const stuffs = {
     metalness: 0.6,
     weather: 0.6,
   },
-  // Stone washed with gold that has dulled to olive in the hollows (A47125S, A47122S).
+  // Stone washed with gold (A47122S, A47125S). The relief is .7 as bright as the stone
+  // round it and only a little yellower; its hollows still show more than a third of that.
   courtGilt: {
-    colour: 0x9c8d62,
-    bloom: 0xbbae86,
-    hollow: 0x352e1c,
-    roughness: 0.52,
-    metalness: 0.3,
-    weather: 0.85,
+    colour: 0xdcc793,
+    bloom: 0xe2d6b0,
+    hollow: 0xa08450,
+    roughness: 0.6,
+    metalness: 0.18,
+    weather: 0.75,
   },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
   pondBronze: {
@@ -245,12 +255,12 @@ export const stuffs = {
   arcadePlaster: {
     colour: 0xb7b09c,
     bloom: 0xc3bdac,
-    hollow: 0x968a6e,
+    hollow: 0x665a40,
     roughness: 0.84,
     metalness: 0,
     weather: 0.45,
-    // The panel below the bunch is yellower than the bunch and about as light (A45572S).
-    low: { under: 2, colour: 0xbda671 },
+    // Cream over gold in the panel below: the gold shows in every hollow (A47099 enlarged, A45572S).
+    low: { under: 2, colour: 0xc6bb97, hollow: 0x7d5f2e },
   },
   // Cream paint with old gold left in the hollows.
   gilt: {
@@ -302,12 +312,15 @@ export const stuffs = {
   },
   // Indochina: cream render, and three glazes (A45449, A46141S).
   limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
+  frieze: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.2, painted: true },
   moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
   // The same glaze where the plate gives the colours.
   mossPlate: { colour: 0x99977a, bloom: 0xacaa90, hollow: 0x6d6b52, roughness: 0.5, metalness: 0, weather: 0.12, painted: true },
-  olive: { colour: 0x8f8d72, bloom: 0xa8a48c, hollow: 0x4a493a, roughness: 0.45, metalness: 0, weather: 0.15, painted: true },
-  celadon: { colour: 0x2f4742, bloom: 0x6d8680, hollow: 0x0f1a19, roughness: 0.38, metalness: 0, weather: 0.15, painted: true },
+  olive: { colour: 0x605c4a, bloom: 0x8f8b74, hollow: 0x2c2a20, roughness: 0.52, metalness: 0, weather: 0.1, painted: true },
+  celadon: { colour: 0x55625d, bloom: 0x8a9d97, hollow: 0x1a2927, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
   // Colonial Art: green glaze and the dark timber (A46139S).
+  // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
+  glazed: { colour: 0x656552, bloom: 0x85866f, hollow: 0x24281f, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
   jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
   // The door tablet of Colonial Art: worn gilding on a dark field (A46139S, A46203S).
   wornGilt: { colour: 0x6e6238, bloom: 0x94864f, hollow: 0x211f14, roughness: 0.42, metalness: 0.25, weather: 0.5 },
@@ -648,6 +661,7 @@ const placed: Site[] = [
   ...hallCasts(),
   ...nicheStatues(),
   ...courtFigures(),
+  ...dutchPanels(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAfrica(u, v)
     return {
@@ -676,7 +690,7 @@ const placed: Site[] = [
   }),
   ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
     const [x, z] = fromAsie(u, v)
-    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'limePlate' : 'limewash'
+    const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'frieze' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
   // Silvestre's three panels over the doors of the architects' club.
@@ -895,6 +909,22 @@ function courtFigures(): Site[] {
   }))
 }
 
+// The terracottas either side of « Le Poète », A46154 and A47175S.
+function dutchPanels(): Site[] {
+  const { x, scale, face, panels, foot } = dutchEnd
+  return ['west', 'east'].map((side, i) => ({
+    name: 'Pays-Bas · ' + side + ' panel',
+    cast: 'dutch-' + side,
+    stuff: 'terracotta',
+    x: line.west.post + x + panels[i] * scale,
+    y: foot * scale,
+    z: line.west.start + 3 * pitch + face + 0.009 * scale,
+    facing: 0,
+    scale,
+    reach: 40,
+  }))
+}
+
 // Over the doors of the Horticulture hall.
 function hallCasts(): Site[] {
   return casts.map(({ cast, out, side, y }) => {
@@ -1022,18 +1052,27 @@ function belgianFrieze(): Site[] {
 // plate: draped figures close together. Only their mass, height and place are
 // known, so they carry no face, hand or fold (tools/sculpture/mass.py).
 function towerGroups(): Site[] {
+  const { tower } = belgianSteps
   const turn = -84.29 * (Math.PI / 180)
-  const at = (cast: string, x: number, y: number, z: number, yaw: number, scale: number): Site => ({
-    name: 'Belgique · tower group',
-    cast: 'belgian-' + cast,
-    stuff: 'bronze',
-    x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
-    y,
-    z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
-    facing: -84.29 + yaw,
-    scale,
-    reach: 30,
-  })
+  const at = (cast: string, across: number, up: number, deep: number, yaw: number, scale: number): Site => {
+    // Set on the tower where `belgium` puts it.
+    const [x, y, z] = [
+      tower.x + tower.scale * across,
+      tower.y + tower.scale * up,
+      tower.z + tower.scale * deep,
+    ]
+    return {
+      name: 'Belgique · tower group',
+      cast: 'belgian-' + cast,
+      stuff: 'bronze',
+      x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
+      y,
+      z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
+      facing: -84.29 + yaw,
+      scale: tower.scale * scale,
+      reach: 30,
+    }
+  }
   const [front, back] = [-34.45, -38.93]
   return [
     at('mass-one', -4.3, 24.65, front, -8, 2.05),

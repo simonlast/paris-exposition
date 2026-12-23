@@ -771,7 +771,7 @@ layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty
 | Sign tower | fail | fail | broken parasol |
 | Building behind the trees | fail | fail | plain wall |
 
-**Next:** The ornate white building that closes the path, with its oval cartouche, is missing.
+**Next:** The ground rose towards the octagon by about 1.2 m. Ours is level, so the shrubs hide more of its door.
 
 ## CNAM-II-65
 
@@ -828,7 +828,7 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 | Path, lawn and bushes | fail | fail | shrub missing, folded polygon beds |
 | Window box and flowers | fail | fail | leaves like confetti |
 
-**Next:** The huge shrub of the left foreground is missing, and a hanging tree hides part of the front instead.
+**Next:** The shrub of the left foreground had larger, rounder leaves.
 
 ## A46338S
 
@@ -959,7 +959,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 | 04 left elephant | fail | fail | glaze like wood |
 | 05 right elephant and bench | fail | fail | zebra streaks |
 
-**Next:** The panels and the frieze look melted.
+**Next:** The carved panels follow the averaged plates now, but no plate is sharp enough for heads and limbs close up.
 
 ## A45611S
 
@@ -1609,7 +1609,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 | 05 barrier post and flag | fail | fail | Fat plastic orange posts |
 | 06 road and small things | fail | fail | No setts, no rails, chairs missing |
 
-**Next:** The screens are thin, curled ribbons. The photograph has flat, broad-stemmed arcs.
+**Next:** The plaster is still a little creamier than the bluish plate, and the shade darker.
 
 ## A47993
 
