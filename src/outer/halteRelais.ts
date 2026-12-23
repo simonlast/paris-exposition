@@ -10,7 +10,10 @@ import { onTile, prices, towerBoard } from '../signs/relais.ts'
 // Local x runs north-east along the long front, y up, z out over the terrace.
 export const relais = {
   length: 18.7,
-  depth: 8.5,
+  // The back wall ends 4 m short of the front, and the far wing is one room deep: plan VII.
+  depth: 10.06,
+  back: 14.65,
+  wing: 2.3,
   floor: 3.5,
   soffit: 3.24,
   roof: 9.15,
@@ -22,7 +25,7 @@ export const relais = {
   terrace: 3.5,
   balcony: 3.35,
 }
-const { length: L, depth: D, floor, soffit, roof, parapet, tall, top, beam, terrace, balcony } = relais
+const { length: L, depth: D, back: B, wing: W, floor, soffit, roof, parapet, tall, top, beam, terrace, balcony } = relais
 
 const white = 0xe1dcd0,
   cream = 0xe3dccb,
@@ -496,25 +499,29 @@ function groundFloor(f: Form) {
       )
   }
   f.use('stone', 0xb8ae9b)
-  f.box(L / 2, 0, -D / 2, L, 0.06, D)
+  f.box(B / 2, 0, -D / 2, B, 0.06, D)
+  f.box((B + L) / 2, 0, -W / 2, L - B, 0.06, W)
   f.use('plaster', white)
   // Behind the tiles at the corner, and a hair before their edge.
-  f.box(L - 0.148, 0, -D / 2 + 1.44, 0.304, soffit, D - 2.92)
+  f.box(L - 0.148, 0, -W / 2 - 0.02, 0.304, soffit, W - 0.04)
+  f.box((B + L) / 2 - 0.1, 0, -W + 0.148, L - B - 0.2, soffit, 0.296)
+  f.box(B - 0.148, 0, (-D + 2.9 - W) / 2, 0.304, soffit, D - 2.9 - W)
   // Towards the garden the ground floor stands back under the overhang, as
   // the photograph from the terrace of L'Esprit Nouveau shows it: a dark wall
   // with one row of lights, and room for tables in its shade.
   const recess = -D + 2.9
   f.use('stone', 0x4a332b)
-  f.box(L / 2, 0, recess + 0.15, L, soffit, 0.3)
-  f.at(L / 2, 0, recess, 180, () => {
-    for (let i = 0; i < 6; i++) glazed(f, [-7.6 + i * 2.5, 2.05, -5.7 + i * 2.5, 2.8], 2, 1, 0.03)
+  f.box(B / 2, 0, recess + 0.15, B, soffit, 0.3)
+  f.at(B / 2, 0, recess, 180, () => {
+    for (let i = 0; i < 5; i++) glazed(f, [-6.2 + i * 2.5, 2.05, -4.3 + i * 2.5, 2.8], 2, 1, 0.03)
     f.use('wood', 0x3b2a22)
-    for (let i = 0; i < 7; i++) f.box(-8.9 + i * 2.5, 0, 0.03, 0.1, soffit, 0.05)
+    for (let i = 0; i < 6; i++) f.box(-6.5 + i * 2.5, 0, 0.03, 0.1, soffit, 0.05)
   })
-  for (const x of [0.4, 6.4, 12.4, L - 0.25]) f.box(x, 0, -D + 0.3, 0.2, soffit, 0.2)
+  for (const x of [0.4, 5, 9.7, B - 0.25]) f.box(x, 0, -D + 0.3, 0.2, soffit, 0.2)
   f.use('plaster', white)
   f.use('plaster', 0xcfc6b3)
-  f.quad([0, soffit, -D], [L, soffit, -D], [L, soffit, 0], [0, soffit, 0])
+  f.quad([0, soffit, -D], [B, soffit, -D], [B, soffit, 0], [0, soffit, 0])
+  f.quad([B, soffit, -W], [L, soffit, -W], [L, soffit, 0], [B, soffit, 0])
 }
 
 function shortFront(f: Form) {
@@ -956,14 +963,14 @@ function roofGarden(f: Form) {
   }
   f.use('wood', white)
   const xs = [4.32, 6.0, 7.7, 9.4, r],
-    zs = [-4.5, -6.2, -7.75]
+    zs = [-4.5, -6.2, -7.75, -9.3]
   for (const x of xs) for (const z of [s, -2.75]) f.box(x, 9.2, z, 0.18, beam - 9.2, 0.18, 0.01)
   for (const z of zs) for (const x of [l, 2.6]) f.box(x, 9.2, z, 0.18, beam - 9.2, 0.18, 0.01)
   for (const z of [s, -2.75]) f.box((2.6 + r) / 2, beam, z, r - 2.4, 0.24, 0.1, 0.008)
   for (const x of [l, 2.6]) f.box(x, beam, (-2.4 + n) / 2, 0.1, 0.24, -n - 2.2, 0.008)
   // Slats across the beams, their ends clear of them.
   for (let i = 0; i < 20; i++) f.box(3.12 + i * 0.42, beam + 0.24, -1.45, 0.065, 0.13, 3.5)
-  for (let i = 0; i < 14; i++) f.box(1.25, beam + 0.24, -2.75 - i * 0.42, 3.5, 0.13, 0.065)
+  for (let i = 0; i < 17; i++) f.box(1.25, beam + 0.24, -2.75 - i * 0.42, 3.5, 0.13, 0.065)
 
   // Sign tower: three white posts and the red one, a deck, four boards, a cap.
   f.use('plaster', white)
@@ -1009,13 +1016,16 @@ function tallPart(f: Form) {
       f.slab(rect(-w / 2, roof - 0.06, w / 2, top - 0.2), -0.3, 0.3)
     })
   side(90, tall, -D / 2, D)
-  side(-90, L, -D / 2, D)
-  side(180, (tall + L) / 2, -D, L - tall)
-  f.at((tall + L) / 2, 0, -D - 0.02, 180, () =>
-    f.slab(rect(-(L - tall) / 2 + 0.5, 7.9, (L - tall) / 2, top - 0.2), 0, 0.02),
+  side(-90, L, -W / 2, W)
+  side(-90, B, -(D + W) / 2, D - W)
+  side(180, (B + L) / 2, -W, L - B)
+  side(180, (tall + B) / 2, -D, B - tall)
+  f.at((tall + B) / 2, 0, -D - 0.02, 180, () =>
+    f.slab(rect(-(B - tall) / 2 + 0.5, 7.9, (B - tall) / 2, top - 0.2), 0, 0.02),
   )
   f.use('plaster', white)
-  f.box((tall + L) / 2, top - 0.2, -D / 2, L - tall + 0.2, 0.22, D + 0.2, 0.012)
+  f.box((tall + B) / 2, top - 0.2, -D / 2, B - tall + 0.2, 0.22, D + 0.2, 0.012)
+  f.box((B + L) / 2 + 0.1, top - 0.2, -W / 2, L - B, 0.22, W + 0.2, 0.012)
   f.use('wood', white)
   const cell = 0.36
   const lattice = (w: number, y0: number, y1: number, hole?: number[]) => {
@@ -1039,25 +1049,27 @@ function tallPart(f: Form) {
     lattice(L - tall, 7.96, 11.7, [window[0] - tall, window[1], window[2] - tall, window[3]]),
   )
   f.at(tall, 0, -D, 90, () => lattice(D, 9.5, 11.7))
-  f.at(L - 0.7, 0, -D, 180, () => lattice(L - tall - 0.7, 7.96, 11.7))
+  f.at(B - 0.7, 0, -D, 180, () => lattice(B - tall - 0.7, 7.96, 11.7))
   for (let k = 0; k < 5; k++)
     climber(f, tall + 0.5 + k * 1.75 + (k % 2) * 0.4, 0.14, 7.5, 8.6 + 1.7 * f.random(), 170)
   // Shell of the two storeys below, seen from the back and the aerial view.
   f.use('plaster', white)
-  f.at(L, 0, -D / 2, -90, () =>
-    f.slab(rect(-D / 2, soffit, D / 2, roof), -0.3, 0.3, [
+  f.at(L, 0, -W / 2, -90, () => f.slab(rect(-W / 2, soffit, W / 2, roof), -0.3, 0.3))
+  f.at((B + L) / 2, 0, -W, 180, () => f.slab(rect((B - L) / 2, soffit, (L - B) / 2, roof), -0.3, 0.3))
+  f.at(B, 0, -(D + W) / 2, -90, () =>
+    f.slab(rect((W - D) / 2, soffit, (D - W) / 2, roof), -0.3, 0.3, [
       rect(-2.6, 5, -1.2, 6.6),
       rect(1.2, 5, 2.6, 6.6),
     ]),
   )
   // The side towards L'Esprit Nouveau, by rays through the photograph taken
   // from its hanging garden. The lattice stops 0.7 m short of the corner.
-  f.at(L / 2, 0, -D, 180, () => {
-    const at = (t: number) => t - L / 2
-    const lights = [1.1, 4.85, 8.6, 12.35].map((t) => [at(t), 5.42, at(t + 2.3), 6.56])
+  f.at(B / 2, 0, -D, 180, () => {
+    const at = (t: number) => t - B / 2
+    const lights = [1.1, 4.85, 8.6].map((t) => [at(t), 5.42, at(t + 2.3), 6.56])
     f.use('plaster', white)
     f.slab(
-      rect(at(0), 3.36, at(L), roof),
+      rect(at(0), 3.36, at(B), roof),
       -0.3,
       0.3,
       lights.map(([l, b, r, t]) => rect(l, b, r, t)),
@@ -1081,17 +1093,19 @@ function tallPart(f: Form) {
     }
     // Dark string along the edge of the overhang, and the ledge of the lattice.
     f.use('plaster', 0x3f2d27)
-    f.box(0, 3.22, 0.06, L + 0.5, 0.3, 0.44, 0.012)
+    f.box(0, 3.22, 0.06, B + 0.5, 0.3, 0.44, 0.012)
     f.use('plaster', cream)
-    f.box(at(3.9), 7.8, 0.05, 7.4, 0.12, 0.18, 0.01)
+    f.box(at(1.9), 7.8, 0.05, 3.4, 0.12, 0.18, 0.01)
   })
-  f.at(L, 0, -D / 2, -90, () => {
+  f.at(B, 0, -(D + W) / 2, -90, () => {
     for (const x of [-1.9, 1.9]) glazed(f, [x - 0.7, 5, x + 0.7, 6.6], 2, 2, -0.12)
   })
   f.use('wood', 0x5c4c3c)
-  f.box(L / 2, floor - 0.02, -D / 2, L - 0.6, 0.04, D - 0.6)
+  f.box(B / 2, floor - 0.02, -D / 2, B - 0.6, 0.04, D - 0.6)
+  f.box((B + L) / 2 - 0.3, floor - 0.02, -W / 2, L - B, 0.04, W - 0.6)
   f.use('plaster', 0xd9d2c2)
-  f.box(L / 2, roof - 0.3, -D / 2, L - 0.6, 0.05, D - 0.6)
+  f.box(B / 2, roof - 0.3, -D / 2, B - 0.6, 0.05, D - 0.6)
+  f.box((B + L) / 2 - 0.3, roof - 0.3, -W / 2, L - B, 0.05, W - 0.6)
 }
 
 // Triangular lawn before the terrace, by floor rays through plate II-51. Low

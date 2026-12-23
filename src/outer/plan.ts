@@ -39,7 +39,7 @@ import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 export const outer = {
   "L'Esprit Nouveau": { x: -172.6, z: -199.6, bearing: 0 },
   Tourisme: { x: -33.9, z: -162, bearing: 0 },
-  'Halte-relais': { x: -162.78, z: -169.2, bearing: -45.6 },
+  'Halte-relais': { x: -158.83, z: -171, bearing: -45.6 },
   // Across the Quai d'Orsay. Its front looks east, up the quay.
   "Porte d'Orsay": { x: 107, z: 79.5, bearing: -96.5 },
   // By the Cours-la-Reine, west of the bridge. Its front looks east.
@@ -391,7 +391,8 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   }
   if (ref === '110')
     return (
-      on(-0.86, 18.7, -8.5, 0.35) ||
+      on(-0.86, 14.65, -10.06, 0.35) ||
+      on(14.6, 18.7, -2.3, 0.35) ||
       on(-1.1, 5.2, 2.15, 3.45) ||
       on(-3.4, -3.1, -7.3, -3.3) ||
       Math.hypot(u - 5.6, v - 11.4) < 1 + pad
@@ -620,7 +621,7 @@ export function outerClearing(x: number, z: number) {
   const a = (bearing * Math.PI) / 180,
     u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
     v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
-  return u > -17 && u < 22 && v > -13 && v < 27 && (v > 0 || u > -8)
+  return u > -17 && u < 22 && v > -14 && v < 27 && (v > 0 || u > -8)
 }
 
 // Old trees of the Grand Palais garden that L'Esprit Nouveau was built among.
