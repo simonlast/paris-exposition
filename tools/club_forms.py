@@ -1,4 +1,4 @@
-"""Two reliefs of the Club des architectes, built one form at a time.
+"""The three reliefs of the Club des architectes, built one form at a time.
 
 club_reliefs.py turns the plate's dark lines into cuts. Square on that looks right, but from
 the path it looks like a pressed photograph, because nothing lies over anything else. Here
@@ -9,9 +9,9 @@ each leaf, cloud and wave is its own piece of stone with its own height:
 3. The forms are laid over each other, each with a swelling face and a rounded edge.
 4. The plate's finer lines and the small waves of its surface are cut into every form.
 
-python3 tools/club_forms.py FOLDER      writes left-forms.npz and right-forms.npz
-panel.py FOLDER/left-forms.npz public/sculpture/club-elements --faces 80000 --map 2048
-  --back 0.004 --ground 0.35 --fine     right is club-flora
+python3 tools/club_forms.py FOLDER      writes left-, mid- and right-forms.npz
+panel.py FOLDER/left-forms.npz public/sculpture/club-elements --faces 80000 --far 9000
+  --map 2048 --back 0.004 --ground 0.35 --fine     mid is club-centre, right club-flora
 
 FOLDER holds the straightened plates and broad heights that relief.py makes.
 """
@@ -107,6 +107,19 @@ def stroke(h, points, wide, deep):
     return h - deep / 100 * np.clip(1 - (d / wide) ** 2, 0, 1)
 
 
+def strands(tone):
+    """The plate's hair and fur as smooth strands: how far each spot lies on a light or dark streak, -1 to 1."""
+    v, u = np.mgrid[-14:15, -14:15].astype(np.float32)
+    best = np.zeros((H, W), np.float32)
+    for turn in np.arange(0, np.pi, np.pi / 16):
+        along, over = u * np.cos(turn) + v * np.sin(turn), v * np.cos(turn) - u * np.sin(turn)
+        streak = (1 - (over / 2.8) ** 2) * np.exp(-((over / 2.8) ** 2) / 2 - (along / 6) ** 2 / 2)
+        streak -= streak.mean()
+        found = cv2.filter2D(tone, -1, streak / np.abs(streak).sum(), borderType=cv2.BORDER_REFLECT)
+        best = np.where(np.abs(found) > np.abs(best), found, best)
+    return np.tanh(blur(best, 0.8) / 0.03)
+
+
 def roll(points):
     """A thick and thin roll of cloud, in cm: rings that each rise to a lip and tuck under the next."""
     p = np.float64(points)
@@ -126,7 +139,7 @@ def roll(points):
     return blur(np.where(rim < 1, body, 0).reshape(H, W), 0.7)
 
 
-def lay(h, form, m, k, high, swell, extra=0, fold=0, edge=12, join=False):
+def lay(h, form, m, k, high, swell, extra=0, fold=0, edge=12, join=False, side=1.2):
     """Lay form k over the heights h, in cm."""
     d = cv2.resize(cv2.distanceTransform(m, cv2.DIST_L2, 5), (W, H), interpolation=cv2.INTER_AREA) / 2
     # Folds bite into the edge as well, which scallops it.
@@ -135,13 +148,14 @@ def lay(h, form, m, k, high, swell, extra=0, fold=0, edge=12, join=False):
     dome = np.sqrt(np.clip(1 - (1 - d / max(d.max(), 1)) ** 2, 0, 1)) - 1
     # A joined part sinks well into the body at its rim.
     dome = dome * (1.6 if join else 1)
-    a = np.clip(d / 1.2, 0, 1)
+    a = np.clip(d / side, 0, 1)
+    a = a * a * (3 - 2 * a)
     form[d > 0.6] = k
     # An edge may sink, but never below what it lies on.
     f = high - round_off + 0.9 * swell * dome + extra - 0.9 * fold
     if join:
         # Two parts of one body: the higher surface wins, with a soft fillet between them.
-        f = np.maximum(f, h) + 0.35 * np.clip(1 - np.abs(f - h) / 1.4, 0, 1) ** 2 * np.clip(d / 8, 0, 1)
+        f = np.maximum(f, h) + 0.8 * np.clip(1 - np.abs(f - h) / 3.2, 0, 1) ** 2 * np.clip(d / 8, 0, 1)
         return h * (1 - a) + f * a
     return h * (1 - a) + np.maximum(f, h + 0.25) * a
 
@@ -162,6 +176,7 @@ def carve(folder, name, forms, flowers, figure=False):
     for k, m in enumerate(masks, 1):
         top[m > 0] = k
 
+    joined = [k for k, (*_, last) in enumerate(forms, 1) if isinstance(last, dict) and 'join' in last]
     h = np.zeros((H, W), np.float32)
     if flowers or figure:
         # The bed rises gently out of the wall, without a ledge.
@@ -169,16 +184,16 @@ def carve(folder, name, forms, flowers, figure=False):
         bed = cv2.resize(blur(ground, 40), (W, H), interpolation=cv2.INTER_AREA)
         bed = np.clip((bed - 0.45) / 0.5, 0, 1)
         bed = np.maximum(bed * bed * (3 - 2 * bed), np.clip((y - 560) / 60, 0, 1))
-        h = bed * (3.4 - 3 * blur(np.clip((0.4 - blur(tone, 2.4)) / 0.2, 0, 1), 1.2))
+        h = bed * (3.4 - 3 * blur(np.clip((0.4 - blur(tone, 14 if figure else 5)) / 0.2, 0, 1), 1.2))
     form = np.zeros((H, W), np.int32)
-    plain, crisp = np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)
+    plain, crisp, locks = (np.zeros((H, W), np.float32) for _ in range(3))
     for k, (_, high, swell, *more) in enumerate(forms, 1):
         more = more[0] if more else {}
         # A form runs on under those that lie over it and is rounded only at its open edge.
         m = np.uint8(top == k)
         m |= np.uint8(top > k) & cv2.dilate(m, np.ones((31, 31), np.uint8))
         # It dips where another lies on it.
-        above = np.uint8(cv2.resize(np.uint8(top > k), (W, H), interpolation=cv2.INTER_AREA) == 0)
+        above = np.uint8(cv2.resize(np.uint8((top > k) & ~np.isin(top, joined)), (W, H), interpolation=cv2.INTER_AREA) == 0)
         extra = 0 if 'lip' in more else -0.9 * np.exp(-cv2.distanceTransform(above, cv2.DIST_L2, 5) / 16)
         fold = 0
         if 'lip' in more:
@@ -195,12 +210,20 @@ def carve(folder, name, forms, flowers, figure=False):
             plain = np.maximum(plain, cv2.resize(np.float32(top == k), (W, H), interpolation=cv2.INTER_AREA))
         if 'crisp' in more:
             crisp = np.maximum(crisp, np.float32(cv2.resize(np.uint8(top == k), (W, H), interpolation=cv2.INTER_AREA)))
-        h = lay(h, form, m, k, high, swell, extra, fold, join='join' in more, edge=more.get('edge', 12))
+        if 'locks' in more:
+            locks = np.maximum(locks, cv2.resize(np.float32(top == k), (W, H), interpolation=cv2.INTER_AREA))
+        h = lay(h, form, m, k, high, swell, extra, fold, join='join' in more, edge=more.get('edge', 12), side=5 if figure else 1.5)
 
     # The finer drawing: lines darker than the lit stone round them, and the surface itself.
     disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))
     lit = blur(cv2.morphologyEx(tone, cv2.MORPH_CLOSE, disc), 5)
     line = np.clip((0.9 - tone / np.maximum(lit, 0.05)) / 0.35, 0, 1) * np.clip((lit - 0.25) / 0.15, 0, 1)
+    if flowers:
+        for cx, cy, r, _ in ROSES:
+            crisp = np.maximum(crisp, np.clip((1.5 * r - np.hypot(x - cx, y - cy)) / 6, 0, 1))
+    # Specks are dirt or grain. A cut is long.
+    _, spot, size, _ = cv2.connectedComponentsWithStats(np.uint8(line > 0.25), connectivity=8)
+    line = line * blur(np.float32(size[:, cv2.CC_STAT_AREA][spot] > (90 if flowers or figure else 25)), 0.8)
     # In the ribbons of the waves each dark line is one clean cut.
     knife = np.clip((blur(line, 1.6) - 0.42) / 0.16, 0, 1)
     line = line * (1 - crisp) + 1.6 * knife * crisp
@@ -212,25 +235,29 @@ def carve(folder, name, forms, flowers, figure=False):
             cv2.fillPoly(bare, [np.int32(p)], 1)
         clear = clear * (1 - 0.97 * blur(bare, 4))
     clear = clear * (1 - plain)
+    if locks.any():
+        h = h + 0.75 * strands(tone) * blur(locks, 1.5) * clear
+        clear = clear * (1 - locks)
     if flowers:
         for cx, cy, r, _ in ROSES:
-            clear = clear * np.clip((np.hypot(x - cx, y - cy) - r) / 6, 0, 1)
+            clear = clear * np.clip((np.hypot(x - cx, y - cy) - 0.42 * r) / 6, 0, 1)
         for x0, y0, x1, y1 in QUIET:
             still = np.zeros((H, W), np.float32)
             still[y0:y1, x0:x1] = 1
             clear = clear * (1 - blur(still, 6))
     broad = np.float32(np.load(folder / f'{name}.npz')['h'])
-    fine = blur(broad, 0.8) - blur(broad, 22)
-    h = h / 100 - 0.013 * blur(line * clear, 0.8) + 0.012 * np.tanh(fine / 0.012) * clear * (1 - crisp)
+    fine = blur(broad, 0.8) - blur(broad, 45 if figure else 22)
+    deep = 0.02 if figure else 0.012
+    h = h / 100 - 0.013 * blur(line * clear, 0.8) + deep * np.tanh(fine / deep) * clear * (1 - crisp)
     if flowers:
         for cx, cy, r, turn in ROSES:
-            # One petal wound round a deep eye, as the plate shows it: each turn rises to a sharp lip
-            # and drops to the next. It is pinched in three places.
+            # The heart of the rose is one petal wound round a deep eye: each turn rises to a sharp lip and
+            # drops to the next, pinched in three places. The plate's own folds lie round it.
             a = np.arctan2((y - cy) / 0.84, x - cx)
             u = np.hypot(x - cx, (y - cy) / 0.84) / r
             ring = u * 3 + 0.3 - a / (2 * np.pi) + 0.22 * np.clip(u * 3, 0, 1) * np.abs(np.cos(1.5 * a + np.radians(turn)))
             petal = np.where(u < 0.1, -1.0, 1.2 * (ring % 1) ** 1.5 - 0.6)
-            h = h + blur(petal * np.clip((1 - u) / 0.12, 0, 1), 0.9) / 100
+            h = h + blur(petal * np.clip((0.5 - u) / 0.12, 0, 1), 0.9) / 100
         for points, wide, deep in FLORE_STROKES:
             h = stroke(h, points, wide, deep)
     elif not figure:
@@ -239,6 +266,10 @@ def carve(folder, name, forms, flowers, figure=False):
         for points, wide, deep in STROKES:
             h = stroke(h, points, wide, deep)
     h = cv2.bilateralFilter(np.float32(h), 7, 0.004, 1.6)
+    # The steep sides are smoothed on their own, or the pixels of the outline show as ribs down them.
+    steep = np.hypot(*np.gradient(blur(h, 1))) * 1000
+    steep = blur(np.clip((steep - 4) / 4, 0, 1), 1.5)
+    h = h * (1 - steep) + blur(h, 2.6 if figure else 1.6) * steep
     if figure:
         for points, wide, deep in FIGURE_STROKES:
             h = stroke(h, points, wide, deep)

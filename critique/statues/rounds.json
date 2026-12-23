@@ -242,16 +242,27 @@
     "before": "03a6a23c34ebbe42"
   },
   "club-centre": {
-    "shape": "3e9bafb29ebc46e2",
-    "verdict": "waiting"
+    "shape": "8dd9238580e5fe54",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "6: the animals on the left are melted, the limbs look inflated",
+    "date": "2026-12-22"
   },
   "club-elements": {
-    "shape": "11eaa8aec1490b15",
-    "verdict": "waiting"
+    "shape": "f36a2c52ef2d3124",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "16: seen at a slant the zigzags of the lightning break into dark bars",
+    "date": "2026-12-22",
+    "ornament": true
   },
   "club-flora": {
-    "shape": "c06319513ee4b473",
-    "verdict": "waiting"
+    "shape": "5479fce6277fcac8",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "6: the leaves and roses below the wheat run together",
+    "date": "2026-12-22",
+    "ornament": true
   },
   "colonial-gable": {
     "shape": "d6da8d2c852040c2",

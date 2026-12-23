@@ -116,6 +116,8 @@ await page.evaluate(async () => {
     const foot = new T.Box3()
     const at = new T.Vector3()
     whole.levels[0].object.traverse((o) => {
+      // A panel is an open sheet. Lit through its back, the lamp's shadow drew a step across it.
+      if (flat && o.material) o.material.shadowSide = T.DoubleSide
       const p = o.geometry?.getAttribute('position')
       for (let i = 0; p && i < p.count; i++) {
         at.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)

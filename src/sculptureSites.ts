@@ -312,9 +312,6 @@ export const toned = new Set<string>([
   'clichy-sword',
   'lawn-nude',
   'clichy-marble',
-  'club-centre',
-  'club-flora',
-  'club-elements',
 ])
 // Figure, metres right of the axis and metres up. Made by tools/sculpture/frieze.py.
 const FRONT: [string, number, number][] = [
@@ -599,6 +596,7 @@ const resting = new Set([
   'sweden-triton',
   'kuna-rytm',
   'clichy-marble',
+  'club-centre',
   'court-builder',
   'petit-lance',
   'court-garland',
