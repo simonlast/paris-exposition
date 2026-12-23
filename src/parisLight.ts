@@ -11,7 +11,16 @@ const june18 = 169,
   october12 = 285
 // `held` keeps the soft light of a plate that was judged with an `ev` of its own.
 export function parisLight(id: string, held = false) {
-  const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1, mist = 0, smoke = 1 } = exposure(id)
+  const {
+    sun,
+    haze,
+    strength,
+    sky = 1.04,
+    environment = 0.83,
+    bounce = 1,
+    mist = 0,
+    smoke = 1,
+  } = exposure(id)
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
   const lift = id === 'walk' ? 1 : 1.25
@@ -143,8 +152,9 @@ function exposure(id: string): {
     case 'A47088S':
       return { sun: paris(264, 11), haze: 0.95, strength: 1.4, sky: 0.86, environment: 0.7 }
     // Its west side in September, under high white clouds.
+    // Read from the tip of the diamond pavilion's shade on the road.
     case 'A47976':
-      return { sun: paris(258, 13.5), haze: 0.25, strength: 4.2, sky: 0.95, environment: 0.8 }
+      return { sun: paris(258, 15.1), haze: 0.25, strength: 4.2, sky: 0.95, environment: 0.8 }
     // 14 October: a low sun on the faces towards us, with long shade in front.
     case 'A47208':
       return { sun: paris(287, 10.5), haze: 0.35, strength: 3.8, sky: 0.8, environment: 0.7 }

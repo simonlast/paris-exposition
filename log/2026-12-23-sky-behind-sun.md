@@ -10,3 +10,9 @@
 ## Did not work
 
 - A sky brighter by 15 percent: in A46206S it still looked like dusk.
+
+## Afterwards
+
+- A sky towards the sun is bright enough by itself. In A45514 the extra brightness burnt the clouds out, so it now fades as the camera turns to the sun.
+- A47976 was taken at about 15:06, not 13:30. Shade was drawn by rays from the photograph's own camera for eight hours: only between 15:00 and 15:15 does the tip of the diamond pavilion's shade lie where the plate has it, with the hall's street wall in the sun. The day itself is assumed.
+- A47154 is a third of a stop brighter. The judge had its stone, windows and road too dark.
