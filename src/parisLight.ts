@@ -151,8 +151,10 @@ function exposure(id: string): {
     case 'A48037S':
     case 'A73796X':
       return { sun: paris(320, 11), haze: 0.95, strength: 1.1, sky: 1, environment: 0.84 }
+    // Veiled sun on the fronts: beside the road they have .78 of its light and the sides
+    // of the piers .39. Under a grey sky the same plaster looked like brown mud.
     case 'A47154':
-      return { sun: paris(278, 9.5), haze: 0.91, strength: 0.9, sky: 1.2, environment: 1 }
+      return { sun: paris(278, 9), haze: 0.5, strength: 3.2, sky: 0.85, environment: 0.7 }
     case 'A47195':
       return { sun: paris(october12, 14.5), haze: 0.87, strength: 1.19 }
     // 7 September, a clear morning. The sun is high on the left: the wall of newspapers has it

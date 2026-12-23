@@ -128,9 +128,9 @@ export const stuffs = {
   },
   // The pylons of the bridge after twenty-five years of coal smoke (Rol 753, A45499S).
   pylonStone: {
-    colour: 0xbcb3a4,
-    bloom: 0xcbc3b4,
-    hollow: 0x5d574d,
+    colour: 0xc3bcb0,
+    bloom: 0xd0cabe,
+    hollow: 0x68625a,
     roughness: 0.88,
     metalness: 0,
     weather: 0.8,
@@ -538,7 +538,7 @@ export const toned = new Set<string>([
   'gallery-basket-girl',
 ])
 // Where the lowest points of the pylons' carvings stand, as panel.py gives them.
-const [trophyFoot, prowFoot] = [9.982, 1.531]
+const [trophyFoot, prowFoot] = [9.982, 1.681]
 // The front as one carving in five pieces: metres right of the axis and metres up.
 // Made by tools/belgium from A48040S and A48041S.
 const FRONT: [string, number, number][] = [
