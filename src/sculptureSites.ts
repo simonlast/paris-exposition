@@ -672,6 +672,8 @@ const resting = new Set([
   'club-centre',
   'court-garland',
   'petit-venus',
+  'concorde-bordeaux',
+  'concorde-nantes',
   'limoges-peacock',
   'alpes-roses',
   'colonial-lion',
