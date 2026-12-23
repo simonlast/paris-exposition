@@ -313,7 +313,9 @@ export class Weave {
     if (this.steady) this.discs.push({ c: at.clone().addScaledVector(along, 0.45 * l), n, r2: (0.75 * l * w * 2) / Math.PI, swing, first: this.position.length / 3 })
     if (this.fine && this.needled && swing) return this.sprig(at, along, side, n, l, w, c, access, swing)
     // What never sways only darkens the gaps behind the leaves.
-    if (this.fine && this.steady && swing) return this.curved(at, along, side, n, l, (broad ? 1.035 : 0.975) * w, c, access, swing)
+    // A blade as narrow as an oleander's loses more to its pointed ends.
+    if (this.fine && this.steady && swing)
+      return this.curved(at, along, side, n, l, (broad ? 1.035 : width < 0.18 * length ? 1.05 : 0.975) * w, c, access, swing)
     if (round && this.coarse === 1) {
       if (!broad) {
         const ring = [this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])]

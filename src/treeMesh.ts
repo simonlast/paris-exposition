@@ -192,7 +192,7 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
         out.normal.push(point.x, point.y, point.z, 0)
         out.uv.push((k / sides) * repeats, (first * 0.37 + bark) * scale)
         const light = rings[j].light * (p.y < 0.35 ? 0.55 + 1.3 * Math.max(0, p.y) : 1)
-        out.leaf.push(light, 0, T.MathUtils.clamp((0.05 - r) * 8, 0, 0.3), T.MathUtils.lerp(Math.max(toneOf(r), toneOf(wide)), toneOf(r), foot ? T.MathUtils.smoothstep(gone, wide, 5 * wide) : 1))
+        out.leaf.push(light, Math.sqrt(r), T.MathUtils.clamp((0.05 - r) * 8, 0, 0.3), T.MathUtils.lerp(Math.max(toneOf(r), toneOf(wide)), toneOf(r), foot ? T.MathUtils.smoothstep(gone, wide, 5 * wide) : 1))
         if (j && k) {
           const q = row + j * (sides + 1) + k
           out.index.push(q - sides - 2, q - sides - 1, q - 1, q - sides - 1, q, q - 1)
@@ -231,7 +231,7 @@ export function woodGeometry({ nodes }: Pick<Tree, 'nodes'>, least: number, coar
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(out.position), 3))
   g.setAttribute('normal', new T.BufferAttribute(Int8Array.from(out.normal, (v) => Math.round(127 * v)), 4, true))
   g.setAttribute('uv', new T.BufferAttribute(new Float32Array(out.uv), 2))
-  // Sky access, place in a crossfade, swing and tone.
+  // Sky access, root of the radius, swing and tone.
   g.setAttribute('leaf', new T.BufferAttribute(bytes, 4, true))
   const Index = out.position.length / 3 > 65535 ? Uint32Array : Uint16Array
   g.setIndex(new T.BufferAttribute(new Index(out.index), 1))

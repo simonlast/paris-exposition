@@ -1,7 +1,7 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import * as T from 'three'
 import { castShadows } from './cast.ts'
-import { trimsOnly } from './joined.ts'
+import { leavesOut, trimsOnly } from './joined.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
 import type { Match } from '../matches'
 import { outline } from '../fair.ts'
@@ -190,6 +190,33 @@ function siteSun(light: T.DirectionalLight) {
     },
   ]
   const corner = new T.Vector3()
+  // Where the map of the fair decides alone, as the sun sees it. The city around it
+  // needs nothing that stands wholly in there: its shadow falls in there too.
+  // siteLight hands over within 20 m of the rim.
+  const alone = new T.Box3(),
+    middle = new T.Vector3(),
+    half = new T.Vector3(),
+    turned = new T.Quaternion(),
+    // Some metres more than that, as a receiver looks a little to the side.
+    inset = new T.Vector3(-25, -25, 0)
+  let cityPart = false
+  leavesOut(shadow.camera, (box) => {
+    if (!cityPart) return false
+    const m = shadow.camera.matrixWorldInverse.elements
+    box.getCenter(middle).applyMatrix4(shadow.camera.matrixWorldInverse)
+    box.getSize(half).multiplyScalar(0.5)
+    const reach = (i: number) =>
+      Math.abs(m[i]) * half.x + Math.abs(m[i + 4]) * half.y + Math.abs(m[i + 8]) * half.z
+    const x = reach(0),
+      y = reach(1)
+    return (
+      middle.x - x > alone.min.x &&
+      middle.x + x < alone.max.x &&
+      middle.y - y > alone.min.y &&
+      middle.y + y < alone.max.y &&
+      middle.z + reach(2) < alone.max.z
+    )
+  })
   function render(renderer: T.WebGLRenderer, scene: T.Scene, direction: T.Vector3, layers: T.Layers) {
     const { camera } = shadow
     const near = light.shadow
@@ -216,6 +243,25 @@ function siteSun(light: T.DirectionalLight) {
         far: -box.min.z + 5,
       })
       camera.updateProjectionMatrix()
+      cityPart = from > 0
+      // Both parts look the same way, from places of their own.
+      if (!cityPart)
+        alone
+          .copy(box)
+          .translate(
+            corner
+              .setFromMatrixPosition(camera.matrixWorld)
+              .applyQuaternion(turned.copy(camera.quaternion).invert()),
+          )
+      else
+        alone
+          .translate(
+            corner
+              .setFromMatrixPosition(camera.matrixWorld)
+              .applyQuaternion(turned.copy(camera.quaternion).invert())
+              .negate(),
+          )
+          .expandByVector(inset)
       texel.value.set(
         1 / (box.max.x - box.min.x),
         1 / (box.max.y - box.min.y),

@@ -14,7 +14,7 @@ import { candelabraSeats } from './bridgeCandelabrum.ts'
 import { bridgePoint, quayPlan, railOffset, railWalk, northBollard } from './bridgeSurvey.ts'
 import { railLimit } from './bridgeIron.ts'
 import { northeast } from './northeast.ts'
-import { northwest } from './northQuay.ts'
+import { northwest, southwestGate } from './northQuay.ts'
 import * as T from 'three'
 import { localSun } from './renderer/sunlight.ts'
 import { pylons, rad } from './model.ts'
@@ -392,6 +392,7 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
   const floor = pavement.finish(mouth.parent!, mat)
   floor.name = 'Western paving'
   northwest(scene, mouth, mat)
+  southwestGate(scene, mat)
   eastFloats(scene)
   northeast(scene, mat)
   returns(scene, mouth, mat)
@@ -419,7 +420,7 @@ export function passageLight(
   return localSun(
     [[passage], capitals, [fence], [seat], [floor]],
     new T.Vector3(-23.65, -2.4, 63.6),
-    7.7,
+    8.3,
     256,
   )
 }
@@ -679,7 +680,9 @@ function retainingPier(scene: T.Scene, mat: T.MeshStandardMaterial) {
   const { x, z, rot } = pylons.find((p) => p.z > 0 && p.x < 0)!
   const pier = new Masonry()
   pier.block(0, -8.87, 0, 6.06, 3.94, 5.85, 0.034, 0.7)
-  pier.block(0, -5.06, 0, 5.72, 4.65, 5.4, 0, 0.38)
+  // The core stays behind the grooves on all four sides. A73764X shows the courses
+  // on the face towards the west.
+  pier.block(0, -5.06, 0, 5.4, 4.65, 5.4, 0, 0.38)
   for (let i = 0; i < 11; i++) {
     const y = -5.05 + 0.4 * i
     const corners = [
