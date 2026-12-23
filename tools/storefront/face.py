@@ -139,3 +139,16 @@ def face(
 if __name__ == '__main__':  # heads/face.png, for displays coloured point by point (gant.mjs)
     im = cv2.cvtColor(np.clip(face(), 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
     cv2.imwrite(str(Path(__file__).with_name('heads') / 'face.png'), im)
+
+
+def strands(size=240, seed=4):
+    """Tone of combed hair, 1 on average. Each column is one strand from the parting down."""
+    rng = np.random.default_rng(seed)
+
+    def soft(noise, across, down=0):
+        out = cv2.GaussianBlur(noise.astype(np.float32), (0, 0), across, sigmaY=down or across)
+        return out / out.std()
+
+    whole = soft(np.repeat(rng.normal(size=(1, size)), 5, 0), 0.6, 0.6)[:1]
+    broken = soft(rng.normal(size=(size, size)), 0.6, 16)
+    return 1 + 0.1 * whole + 0.08 * broken

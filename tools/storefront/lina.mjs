@@ -168,7 +168,7 @@ const white = plate(2141, 1400, -0.4)
   const f = frame(white, -0.5, 0.93)
   const inside = f.clone().invert()
   legs(f, [[-0.07, 0.03, -0.12], [0.062, -0.02, 0.16]], { top: 0.24, region: 'hose', cell: 0.0105, shod: shod(0.056) }) // prettier-ignore
-  const look = face(f, [0, 1.608, 0.045, 0.12, 0.1], 0.98, 'fair', { small: true, hat: true })
+  const look = face(f, [0, 1.608, 0.045, 0.12, 0.1], 0.98, 'fair', { small: true, hat: true, build: [0.975, 1, 1] })
   limb(f, V(-0.15, 1.355, -0.01), V(-0.24, 1.1, 0.02), V(-0.31, 0.885, 0.075), V(-0.345, 0.73, 0.1), 'goods') // prettier-ignore
   limb(f, V(0.15, 1.355, -0.01), V(0.215, 1.105, 0.0), V(0.225, 0.895, 0.075), V(0.215, 0.735, 0.11), 'goods') // prettier-ignore
   const neck = (a) => 1.415 - 0.05 * Math.max(0, Math.cos(a)) + 0.015 * Math.abs(Math.sin(a))
@@ -388,7 +388,7 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
 function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, edge, feet, bare }) {
   const f = frame(at, yaw, size)
   legs(f, feet, { top: 0.4, region: 'hose', shoe: 'dark', cell: 0.0155 })
-  face(f, look, 1.02, hair, { small: 'skin' })
+  face(f, look, 1.02, hair, { small: 'skin', build: [0.93, 1.035, 1] })
   for (const a of arms) limb(f, ...a.map((q) => V(...q)), 'goods')
   const neck = (a) => 1.42 - 0.075 * Math.max(0, Math.cos(a)) + 0.01 * Math.abs(Math.sin(a))
   const bodice = dress({ neck, hem: waist, nx: 112, ny: 36, girth: (v) => 0.62 + 0.34 * Math.min(1, v * 5) ** 0.7 - 0.05 * v, folds: 9, fold: 0.03 }) // prettier-ignore

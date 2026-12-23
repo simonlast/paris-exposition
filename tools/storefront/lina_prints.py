@@ -112,7 +112,7 @@ tints = {
     # name: source, column, row, colour
     'face': ('face', 1700, 0, None),
     'wax': ('wax', 1700, 334, None),
-    'auburn': ('hair', 1700, 458, (112, 68, 48)),
+    'auburn': ('hair', 1700, 458, (98, 62, 44)),
     'brown': ('hair', 1700, 702, (70, 48, 38)),
     'fair': ('hair', 1700, 946, (156, 122, 84)),
     'hose': ('hose', 1700, 1190, (232, 224, 208)),

@@ -517,7 +517,7 @@ function hide(points, { pile = 0.02, flat = 1, tint = 1.1, sides = 28, seed = 0 
     { top: 0.325, region: 'wax', shoe: 'satin' },
   )
   const look = on(f, 0.012, 1.65, 0.082, 0.27, 0.42, -0.19)
-  head(look, { hat: true })
+  head(look, { hat: true, sheen: 'goods' })
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   // Coat. Hung from the neck, a little eased at the hem.
   const nx = 112,
@@ -748,7 +748,7 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
     { cell: 0.011 * cell },
   )
   const look = on(f, 0.0, 1.625, 0.068, 0.12, -0.22)
-  head(look, { small: cell > 1 && 'skin' })
+  head(look, { small: cell > 1 && 'skin', sheen: 'goods', build: cell > 1 ? [0.98, 0.99, 1] : undefined })
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   const nx = 120,
     ny = 44
@@ -916,7 +916,7 @@ hide(
     ],
     { cell: 0.013 },
   )
-  head(on(f, 0, 1.645, 0.07, 0.1, 0.3), { hair: 'hair', small: 'skin' })
+  head(on(f, 0, 1.645, 0.07, 0.1, 0.3), { hair: 'hair', small: 'skin', sheen: 'goods' })
   const at = (r, a, h, k = 0.68) => V(r * Math.sin(a), h, k * r * Math.cos(a)).applyMatrix4(f)
   // A point on the outside of the jacket.
   const cape = (a, h) => {

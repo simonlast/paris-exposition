@@ -25,7 +25,8 @@ const slope = (d, p) => {
   ).normalize()
 }
 
-// heads/*.bin: counts, then skin and hair, each as points in 1/100 mm, normals and faces.
+// heads/*.bin: counts, then skin and hair, each as points in 1/100 mm, normals and faces,
+// and for the hair its comb.
 const heads = {}
 export function carved(name) {
   if (heads[name]) return heads[name]
@@ -44,7 +45,12 @@ export function carved(name) {
     n: three(read(Int16Array, 3 * points), 1 / 32000),
     index: read(Uint16Array, 3 * faces),
   })
-  return (heads[name] = { skin: piece(sv, sf), hair: piece(hv, hf) })
+  const skin = piece(sv, sf),
+    hair = piece(hv, hf)
+  // How each point of the hair is combed: how far from the parting, and by which strand.
+  const comb = read(Int16Array, 2 * hv)
+  hair.uv = hair.p.map((_, i) => [0.32 + comb[2 * i + 1] / 31000, comb[2 * i] / 20000])
+  return (heads[name] = { skin, hair })
 }
 
 // Light on the crests of waved hair and shade between them, by how far the
@@ -201,6 +207,8 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
   // A carved head in metres from the bridge of the nose, facing +z: the face of
   // Hiram Powers's Greek Slave, from the Smithsonian's open scan (heads/README.md).
   // hat presses the hair flat under a close hat.
+  // build makes a face rounder or longer, as each firm had its own girls.
+  // sheen is the finish of the hair, 'goods' where the glossy things of a shop are full.
   // small thins out a head that is seen from afar, or only its skin with 'skin'.
   // Its hair is waved and short, drawn to a knot, or slick as on Siegel's figure.
   function head(
@@ -213,10 +221,12 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       crop = -0.19,
       small = false,
       hat = false,
+      sheen = 'gloss',
+      build = [0.95, 1.02, 1],
       onto,
     } = {},
   ) {
-    const stretch = V(0.95, 1.02, 1)
+    const stretch = V(...build)
     const frame = at.clone().multiply(new Matrix4().makeScale(stretch.x, stretch.y, stretch.z))
     const style = slick ? 'slick' : knot ? 'knot' : 'waved'
     const { skin } = carved(style + (small ? '-small' : '')),
@@ -246,7 +256,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       const v = (i) => {
         // The neck ends in a clean cut.
         if (!kept.has(i))
-          kept.set(i, o.v(p[i].x, Math.max(p[i].y, crop), p[i].z, ...uv(p[i]), shade(i), n[i]))
+          kept.set(i, o.v(p[i].x, Math.max(p[i].y, crop), p[i].z, ...uv(p[i], i), shade(i), n[i]))
         return kept.get(i)
       }
       for (let i = 0; i < index.length; i += 3) {
@@ -274,8 +284,8 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     const depth = hollows(locks)
     lay(
       hat ? pressed(locks) : locks,
-      part(slick ? 'gloss' : 'goods', hair, { frame }),
-      (p) => [(p.y + 0.57 * p.z) * (slick ? 7 : 4.5) + 0.5, p.z * 0.8],
+      part(sheen, hair, { frame }),
+      (p, i) => locks.uv[i],
       () => false,
       (i) => depth[i],
     )
