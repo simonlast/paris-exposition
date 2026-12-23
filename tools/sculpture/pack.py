@@ -210,7 +210,14 @@ def bake(low, uv, idx, high, size, under=None):
     n = (hn[i] * w[..., None]).sum(1)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     q = (hv[i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
-    log('texels', len(p))
+    # A flat base has a few points far apart. There the nearest point is a corner somewhere else,
+    # so take the plain face itself.
+    flat = d[:, 0] > 0.006
+    a, b, c = (low[idx[own[at][flat], k]] for k in range(3))
+    side = np.cross(b - a, c - a)
+    n[flat] = side / np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-12)
+    q[flat] = p[flat]
+    log('texels', len(p), 'on flat faces', int(flat.sum()))
     ao = shade([caster(hv, hf)], q, n, reach=np.ptp(hv[:, 1]))
     N, A = np.zeros((S, S, 3), np.float32), np.ones((S, S), np.float32)
     N[at], A[at] = n, ao
