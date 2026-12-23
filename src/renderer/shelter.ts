@@ -78,6 +78,14 @@ export const skyExposure = `
       #ifdef USE_AOMAP
         indirect*=ambientOcclusion;
       #endif
+      // West of the traced light, in the French village, on the Cours Albert and in the toy
+      // village, the shade has the same colour, and the ground its own traced sky.
+      if(covered<1.){
+        vec3 paint=max(diffuseColor.rgb,vec3(.004));
+        float beyond=mix(diffuseSky,min(diffuseSky,.3+.7*ground.x),ground.z);
+        // The warm half of that light is the street's, so a clear day needs more blue.
+        legacyDiffuse=plainSky(reflectedLight.indirectDiffuse/paint)*paint*beyond*mix(vec3(.975,1.02,1.11),vec3(1.),indirectScale.z);
+      }
       reflectedLight.indirectDiffuse=mix(legacyDiffuse,indirect,covered*indirectScale.w);
       // A ceiling or a porch reflects the lit walls and paving around it.
       reflectedLight.indirectSpecular*=mix(vec3(mix(exposureSky,1.,.16-.12*basin)),mirrored*min(1.,tracedDetail),covered*indirectScale.w);
@@ -101,6 +109,11 @@ export const skyExposure = `
         // send back is the sky on their wax.
         vec3 shadedLeaf=mix(material.diffuseColor,vec3(dot(material.diffuseColor,vec3(.2126,.7152,.0722))),.4);
         reflectedLight.indirectDiffuse=mix(legacyDiffuse*.6,around*BRDF_Lambert(shadedLeaf),covered*indirectScale.w);
+        // On foot a crown seen from below glows with the day that its leaves let through,
+        // each by its place, tilt and depth. The traced light knows only what they send back,
+        // and left them half as bright and grey-brown in 38. A photograph has at least twice
+        // the sky of the walk and keeps its dark leaves.
+        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,legacyDiffuse*vec3(.94,1.04,.8),.85*(1.-smoothstep(1.2,1.9,indirectScale.x)));
       #endif
       reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
     #endif
