@@ -39,3 +39,7 @@ fails is asked for again and named.
 - **Worked:** unpacking is tried again as fetching is, for pictures and for ready-made shapes.
 - **Worked:** the workers of Marquetry fetch at most twelve files of shapes and four squares of
   the sun's map at a time, ask again for one that failed, and name it (`src/marquetry/files.ts`).
+- **Worked:** no more than 32 files are under way at a time for the whole page (`arrive` in
+  `src/arrive.ts`), in the order they are asked for. The built page had 95 at once. Chrome
+  refuses more once too much waits (`ERR_INSUFFICIENT_RESOURCES`), whatever the machine has.
+  That was seen on the development server only.
