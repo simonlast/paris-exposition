@@ -58,7 +58,7 @@ class right:
     ends = -60, 1114
     hooks = [(146, 182), (976, 1014)]
     chips = [(346, 250, 15), (596, 129, 5)]
-    ground = 420, 500, 60, 130
+    ground = 370, 530, 14, 84
 
 
 # Heads the flat museum light leaves without roundness, traced on the photograph, lowest first. Each swells by the
@@ -236,8 +236,11 @@ def carve(name, im, parts):
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     x0, x1, y0, y1 = k.ground
     sky = (Y > y0) & (Y < y1) & (X > x0) & (X < x1)
+    # Bare ends lie level with the ground beside them, so that no edge shows where the marble stops.
+    beside = [np.median(h[(Y > 15) & (Y < 330) & (abs(X - x) < 8)]) for x in (max(k.ends[0], 0) + 20, k.ends[1] - 12)]
+    beside = np.interp(X[:1], (max(k.ends[0], 0), k.ends[1]), beside).astype('f4')
     plain = np.full((H, W, 3), 180, 'u1')
-    finish(h, n, plain, ends, (int(y0 * S), int(y1 * S), int(x0 * S), int(x1 * S)), float(np.median(h[sky])), W, H, name, 4.57)
+    finish(h, n, plain, ends, (int(y0 * S), int(y1 * S), int(x0 * S), int(x1 * S)), beside, W, H, name, 4.57, rough=0.0006)
     z = np.load(name + '-panel.npz')['h']
     look = (n @ np.float32([-0.5, 0.5, 0.7]) * 200).clip(0, 255)
     deep = (z - z.min()) / np.ptp(z) * 255

@@ -366,8 +366,27 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-left": {
-    "shape": "a03eecaae1421f48",
-    "verdict": "waiting"
+    "shape": "8f744319e21f13e3",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "15: cloth of the flying dancer breaks into ripples, far-left child a jumble, kneeling child's head merges with the arms, grooves across the faces. Blind pair beside the marble: 2 against 4.5",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-nantes",
+      "head": [
+        15.3,
+        15.2
+      ],
+      "headWidth": [
+        11.0,
+        10.8
+      ]
+    },
+    "instead": {
+      "shape": "7952ff219cd1f47b",
+      "bad": 3
+    }
   },
   "bernard-middle": {
     "shape": "fb014098dfd32946",
@@ -389,8 +408,27 @@
     }
   },
   "bernard-right": {
-    "shape": "076b2b0389bf1415",
-    "verdict": "waiting"
+    "shape": "e1de0e93d61a1879",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "15: the children are a knot of lumps, the seated man's head merges with the arm behind, faces of the standing pair vague. Blind pair beside the marble: 2 against 3.5",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-marble",
+      "head": [
+        13.0,
+        13.1
+      ],
+      "headWidth": [
+        10.5,
+        10.3
+      ]
+    },
+    "instead": {
+      "shape": "7636547971db5a29",
+      "bad": 2.5
+    }
   },
   "bernard-round-left": {
     "shape": "32e80bbfdc5cb49b",
