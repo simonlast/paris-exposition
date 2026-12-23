@@ -107,15 +107,24 @@ g = np.log(np.maximum(g, .01))
 rows = np.median(g, 1)
 wide = np.array([np.median(rows[max(0, i - 60):i + 60]) for i in range(H)])
 dark = cv2.dilate((rows < wide - .45).astype(np.uint8).reshape(-1, 1), np.ones((9, 1))).ravel() > 0
-for i in np.flatnonzero(dark):
-    start = i
-    while start and dark[start]:
-        start -= 1
-    g[i] = g[max(0, 2 * start - i)]
+for i in np.flatnonzero(dark & ~np.r_[False, dark[:-1]]):
+    end = i
+    while end < H and dark[end]:
+        end += 1
+    # The stone above, turned over, passes into the stone below, so that no line shows beside the band.
+    for k in range(i, end):
+        f = (k - i + 1) / (end - i + 1)
+        f = np.clip((f - .5) * 2.2 + .5 + .5 * np.sin(np.arange(W) / 5.3) * np.sin(np.arange(W) / 11.7 + 1), 0, 1)
+        g[k] = g[max(0, 2 * i - 1 - k)] * (1 - f) + g[min(H - 1, 2 * end - k)] * f
 g -= cv2.GaussianBlur(g, (0, 0), sigmaX=60, sigmaY=22, borderType=cv2.BORDER_REFLECT)
 lo, hi = np.percentile(g, (2, 90))
 t = np.clip((g - lo) / (hi - lo), 0, 1.1)[..., None]
-save('bernard-post', np.float32([.17, .17, .19]) * (1 - t) + np.float32([.63, .70, .74]) * t, 92)
+# Threads laid over it, as on the posts of the gallery, lost to the plate's own islands twice.
+# Three times larger with firm edges, so that it stays crisp close by.
+t = cv2.resize(t[..., 0], (W * 3, H * 3), interpolation=cv2.INTER_CUBIC)
+firm = np.clip((t - .5) * 1.7 + .5, 0, 1.1)
+t = (.35 * t + .65 * firm)[..., None]
+save('bernard-post', np.float32([.170, .176, .180]) * (1 - t) + np.float32([.64, .69, .715]) * t, 88)
 
 W, H = 336, 176
 calm = cv2.fastNlMeansDenoisingColored(plate, None, 4, 16, 3, 15)
