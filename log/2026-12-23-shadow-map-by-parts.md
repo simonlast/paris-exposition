@@ -44,8 +44,17 @@ The mini drew nothing where somebody stood right by a crown: "a draw of 1,444 co
 
 ## The store was full, because a map that nobody drew still asked
 
-At the Ville de Paris the mini came to rest 2.59 times coarser than wanted, and 1.61 times in the next version, where 6dec7600 had 1.00. A picture that is kept goes on asking for the shapes it was last chosen with, so that it can be drawn again.
+At the Ville de Paris the mini came to rest 2.59 times coarser than wanted, and 1.61 times in the next version, where 6dec7600 had 1.00. A picture that is kept goes on needing the shapes it was last chosen with, so that it can be drawn again.
 
-- The large map was chosen once for the whole fair, first to draw it roughly and later only to lay it out, and from then on its squares came from files. Nothing ever chose it again, so the shapes of the whole fair stayed asked for. It is now laid out without choosing anything.
-- Cameras of pools and windows that had drawn nothing for 200 frames were only let go when a new camera came. At rest none does, so their last pictures kept their shapes too. They now go by themselves ([joined.ts](../src/marquetry/joined.ts)).
+- Cameras of pools and windows that had drawn nothing for 200 frames were only let go when a new camera came. At rest none does, so their last pictures kept their shapes. They now go by themselves ([joined.ts](../src/marquetry/joined.ts)).
+- The large map was chosen once for the whole fair, only to lay it out, and so every shape of the fair was asked for and read, though its squares come from files. It is now laid out without choosing anything. 961 MB read became 332.
+- With both, the mini has 1.00 again.
 - `joined.chooser().askers()` counts for each view (eye, sun, map in parts, mirrors) the bytes it needs and those that nobody else needs. The mini reads it, as the whole fair does not fit in a container at eye height.
+
+## It came to rest late, and not for long
+
+With all of that mended the mini still needed 90 s, and then something was missing again and again. Two causes were found by reading the code. Neither has been measured by itself.
+
+- The maps of the sun are drawn in parts over several frames, and what all parts of a round need was added up. A round counted as over after 16 choices. Every window and pool chooses too, so with some of them in view a round was over in the middle, and shapes of the other parts were thrown out and asked for again. A round now lasts until a part comes again, and what the round before needed counts until the new one is through (`gathers` in [chooser.ts](../src/marquetry/chooser.ts)).
+- Shapes round the visitor are fetched ahead. If they were more than fit, it began again for ever, each time pushing out what had come before. It now stops at what can lie beside the shapes in use (`spare` in [store.ts](../src/marquetry/store.ts)).
+- A store that was full of shapes nobody needs just now also counted as crowded, for ever, so nothing was fetched ahead any more and shadows waited longer and longer for their finer shapes. Now only what is needed counts. A full store is as it should be.

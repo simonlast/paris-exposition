@@ -2389,7 +2389,7 @@ export function joinParts(
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
           eye: chooser.view(1, false, true, 'eye'),
-          sun: chooser.view(1, true, false, 'sun'),
+          sun: chooser.view(1, true, false, 'sun', true),
           parts: new Map(),
           others: new Map(),
         }

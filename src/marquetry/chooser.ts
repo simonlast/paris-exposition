@@ -17,9 +17,9 @@ import { notches, notchOf, type Shape, type Store, type Wants } from './store.ts
 const chunk = 64
 const slotsWide = 1024
 /** What can be missed in one look. The rest is asked for next time. */
-// Choices so close to each other belong to one drawing of a kept picture.
-const atOnce = 16
 const asks = 4096
+/** So many parts of a kept picture are remembered before a new round begins in any case. */
+const mostParts = 64
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
 // With too little room, the main view also tells of what is finer than drawn by this much, or
@@ -995,8 +995,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
    * `kept` once it is drawn is told in `came` how much of what it missed is there now.
    * With `bare`, draws that repeat first find out which triangles show, and draw those.
    */
-  /** `called` is its name where the views are told apart, see `askers`. */
-  function view(share = 1, kept = false, bare = false, called = '') {
+  /**
+   * `called` is its name where the views are told apart, see `askers`. With `gathers`, what it
+   * is chosen for one after the other all stays in use.
+   */
+  function view(share = 1, kept = false, bare = false, called = '', gathers = false) {
     const missing = new Set<number>()
     const follow = (step: number) => void (missing.delete(step) && told.came++)
     if (kept) waiting.add(follow)
@@ -1010,11 +1013,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     const lists = listsOf(share, bare)
     const mine: Needs = { from: () => undefined, many: 0, floor: 1, called }
-    // The parts of a kept picture that have told what they need, by the size of their dots, and
-    // when each did.
-    const parts = new Map<number, number>()
+    // What it needed in the round before, and the parts that were chosen in this one.
+    const earlier: Needs = { ...mine, called: called + ', before' }
+    let past = make(16, STORAGE)
+    const round = new Set<string>()
     let written: GPUBuffer | undefined
     views.add(mine)
+    if (gathers) views.add(earlier)
     // A coarser choice of the solid groups, to see what they hide.
     let before: ReturnType<typeof listsOf> | undefined
     let last: { numbers: number[]; shown: Uint32Array } | undefined
@@ -1141,16 +1146,27 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const near = kept ? store.strain : Math.min(spare, store.strain)
         if (tells) {
           const needs = lists.needs()
-          // A map of the sun is drawn in parts and tiles, one after the other. It needs what
-          // all of them do, until one is drawn anew.
-          const size = to.flat || to.slope
-          if (!kept || needs !== written || frame - (parts.get(size) ?? frame) > atOnce) {
+          // Shadows are drawn in parts and tiles, one after the other and in any number of
+          // frames, and stay. So they need what all of those do. Once a part comes again a new
+          // round begins. Until that is through, what the last one needed counts as well.
+          const part = kept && gathers ? [...Array.from(to.sides), to.flat ?? to.slope].join() : ''
+          if (!part || needs !== written || round.has(part) || round.size >= mostParts) {
+            if (part && needs === written) {
+              if (past.size < needs.size) {
+                const small = past
+                card.after(() => small.destroy())
+                past = make(needs.size, STORAGE | COPY_SRC | COPY_DST)
+              }
+              encoder.copyBufferToBuffer(needs, 0, past, 0, needs.size)
+              Object.assign(earlier, { from: () => past, many: mine.many })
+            }
             encoder.clearBuffer(needs)
-            parts.clear()
+            round.clear()
           }
-          parts.set(size, frame)
+          round.add(part)
           written = needs
           Object.assign(mine, { from: () => needs, many: steps.count, floor: store.strain / near })
+          earlier.floor = mine.floor
         }
         told.strain = store.strain
         lists.choose(encoder, to, to.slope, { hide, near: tells ? near : undefined })
@@ -1181,6 +1197,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       /** Give back what it takes on the card. */
       end() {
         views.delete(mine)
+        views.delete(earlier)
+        past.destroy()
         lists.end()
         before?.end()
         waiting.delete(follow)
@@ -1199,6 +1217,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let beyond: ReturnType<typeof listsOf> | undefined
   let next = 0,
     found = 0,
+    // What had come when the eye was last somewhere new.
+    sentBefore = 0,
+    // Whether not all of it could be asked for.
+    again = false,
     rested: { eye: number[]; version: number } | undefined
   /**
    * Fetch what the eye would need if it turned, or stepped out from behind something. Goes
@@ -1207,9 +1229,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   function ahead(to: Look, far = 1) {
     const eye = Array.from(to.eye).slice(0, 3)
     if (next === 0) {
-      if (rested?.version === pairs.count && Math.hypot(...eye.map((n, i) => n - rested!.eye[i])) < far)
+      if (
+        !again &&
+        rested?.version === pairs.count &&
+        Math.hypot(...eye.map((n, i) => n - rested!.eye[i])) < far
+      )
         return
-      rested = { eye, version: pairs.count }
+      const moved = !rested || Math.hypot(...eye.map((n, i) => n - rested!.eye[i])) >= far
+      if (moved) sentBefore = store.sent
+      // More than there is room for would only push out what came just before, for ever.
+      else if (store.sent - sentBefore > store.spare()) return
+      rested = { eye: moved ? eye : rested!.eye, version: pairs.count }
+      again = false
       found = 0
     }
     if (!pairs.count) return
@@ -1232,7 +1263,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           found = Math.max(found, got[2])
           back.destroy()
           // Not all of it could be asked for at once.
-          if (last && found > asks) rested = undefined
+          if (last && found > asks) again = true
         },
         () => {},
       ),
