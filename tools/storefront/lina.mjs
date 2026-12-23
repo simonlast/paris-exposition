@@ -109,12 +109,12 @@ function bust(f, nape, finish = 'wax') {
     egg(V(0, 1.31, 0), V(0.155, 0.13, 0.094)),
     capsule(V(-0.1, 1.365, -0.012), V(0.1, 1.365, -0.012), 0.038),
     // The neck first follows the head, then bends to the chest.
-    capsule(nape[0], nape[1], 0.0395, 0.041),
-    capsule(V(0, 1.36, -0.01), nape[1], 0.054, 0.042),
+    capsule(nape[0], nape[1], 0.041, 0.042),
+    capsule(V(0, 1.36, -0.01), nape[1], 0.056, 0.043),
   )
   solid(d, V(-0.2, 1.24, -0.15), V(0.2, 1.62, 0.15), 'wax', {
     frame: f,
-    cell: 0.0105,
+    cell: 0.0112,
     tint: 1.04,
     finish,
   })
@@ -181,10 +181,10 @@ const white = plate(2141, 1400, -0.4)
   const f = frame(white, -0.5, 0.93)
   const inside = f.clone().invert()
   legs(f, [[-0.07, 0.03, -0.12], [0.062, -0.02, 0.16]], { top: 0.24, region: 'hose', cell: 0.0105, shod: shod(0.056) }) // prettier-ignore
-  const [look, nape] = face(f, [0, 1.625, 0.045, 0.12, 0.1], 0.98, 'fair', { small: true, hat: true })
+  const [look, nape] = face(f, [0, 1.608, 0.045, 0.12, 0.1], 0.98, 'fair', { small: true, hat: true })
   bust(f, nape)
-  limb(f, V(-0.15, 1.355, -0.01), V(-0.24, 1.1, 0.02), V(-0.31, 0.885, 0.075), V(-0.345, 0.73, 0.1), 'wax') // prettier-ignore
-  limb(f, V(0.15, 1.355, -0.01), V(0.215, 1.105, 0.0), V(0.225, 0.895, 0.075), V(0.215, 0.735, 0.11), 'wax') // prettier-ignore
+  limb(f, V(-0.15, 1.355, -0.01), V(-0.24, 1.1, 0.02), V(-0.31, 0.885, 0.075), V(-0.345, 0.73, 0.1), 'goods') // prettier-ignore
+  limb(f, V(0.15, 1.355, -0.01), V(0.215, 1.105, 0.0), V(0.225, 0.895, 0.075), V(0.215, 0.735, 0.11), 'goods') // prettier-ignore
   const neck = (a) => 1.415 - 0.05 * Math.max(0, Math.cos(a)) + 0.015 * Math.abs(Math.sin(a))
   const gown = dress({ neck, hem: 0.17, ny: 76, girth: (v) => 0.66 + 0.33 * Math.min(1, v * 6) ** 0.7 + 0.24 * ease((v - 0.36) * 1.8), folds: 11, fold: 0.06, solids: [...trunk, ellipsoid(V(0, 0.5, 0), V(0.15, 0.3, 0.105))] }) // prettier-ignore
   pleat(gown, 0.011, 12, 0.42, 0.6)
@@ -404,7 +404,7 @@ function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, ed
   const f = frame(at, yaw, size)
   legs(f, feet, { top: 0.4, region: 'hose', shoe: 'dark', cell: 0.0155 })
   const [, nape] = face(f, look, 1.02, hair, { small: true })
-  bust(f, nape, 'goods')
+  bust(f, nape)
   for (const a of arms) limb(f, ...a.map((q) => V(...q)), 'goods')
   const neck = (a) => 1.42 - 0.075 * Math.max(0, Math.cos(a)) + 0.01 * Math.abs(Math.sin(a))
   const bodice = dress({ neck, hem: waist, nx: 112, ny: 36, girth: (v) => 0.62 + 0.34 * Math.min(1, v * 5) ** 0.7 - 0.05 * v, folds: 9, fold: 0.03 }) // prettier-ignore
@@ -437,7 +437,7 @@ function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, ed
     region: 'mauve',
     edge: 'ribbon',
     hair: 'brown',
-    look: [0, 1.625, 0.045, 0.1, 0.06],
+    look: [0, 1.603, 0.045, 0.1, 0.06],
     waist: 0.965,
     hem: 0.42,
     skirt: 0.285,
@@ -483,7 +483,7 @@ function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, ed
     region: 'grey',
     edge: 'band',
     hair: 'brown',
-    look: [0, 1.625, 0.045, 0.5, 0.08],
+    look: [0, 1.603, 0.045, 0.5, 0.08],
     waist: 0.9,
     hem: 0.37,
     skirt: 0.25,
