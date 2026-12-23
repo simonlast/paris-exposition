@@ -806,7 +806,9 @@ function lowTower(f: Form, x: number, z: number, h: number) {
 function gallery(f: Form, half: number, ware: number[]) {
   const pitch = 0.805,
     top = 9.52
-  const outline: P[] = [[0.3, 7.12], [0.3, 7.98], [0.262, 7.98], ...arched(0.262, 8.02, 8.36, 8.62, 16).slice(1, -1), [-0.262, 7.98], [-0.3, 7.98], [-0.3, 7.12]]
+  // Lower half of an opening, narrower half under the arch, shoulder and crown (A46206S).
+  const [wide, slim, crook, crown] = [0.247, 0.197, 8.2, 8.7]
+  const outline: P[] = [[wide, 7.12], [wide, crook], [slim, crook], ...arched(slim, crook + 0.02, crown - 0.2, crown, 16).slice(1, -1), [-slim, crook], [-wide, crook], [-wide, 7.12]]
   const at = [-2, -1, 0, 1, 2].map((i) => i * pitch)
   const lateral = ware !== blues
   cut(f, [-half, deck, half, top], at.map((x) => move(outline, x)), 0.2, worn(100 + half, deck, [[-half, half, 7.0, 1.6]]))
@@ -815,20 +817,20 @@ function gallery(f: Form, half: number, ware: number[]) {
       // Stepped frame of painted wood filled with crossed laths, over white balusters.
       // Towards the sides the glass behind is deep blue and the laths are green (A46207S, A45645S).
       f.use('plaster', lateral ? 0x34427c : 0x2a2a2c)
-      f.quad([-0.3, 7.1, -0.05], [0.3, 7.1, -0.05], [0.3, 8.62, -0.05], [-0.3, 8.62, -0.05])
-      const wood = lateral ? 0x5b7f70 : 0x35506f
-      const inner: P[] = stepped([[0.235, 7.4], [0.235, 7.92], [0.18, 7.92], [0.18, 8.08], [0.11, 8.08], [0.11, 8.3]])
-      const rim_: P[] = stepped([[0.285, 7.34], [0.285, 7.97], [0.235, 7.97], [0.235, 8.14], [0.16, 8.14], [0.16, 8.37]])
+      f.quad([-0.3, 7.1, -0.05], [0.3, 7.1, -0.05], [0.3, 8.72, -0.05], [-0.3, 8.72, -0.05])
+      const wood = lateral ? 0x4c6263 : 0x35506f
+      const inner: P[] = stepped([[0.218, 7.33], [0.218, 8.06], [0.165, 8.06], [0.165, 8.19], [0.105, 8.19], [0.105, 8.33]])
+      const rim_: P[] = stepped([[0.24, 7.31], [0.24, 8.083], [0.187, 8.083], [0.187, 8.213], [0.127, 8.213], [0.127, 8.353]])
       f.use('plaster', wood)
       plate(f, rim_, 0.02, 0.04, [inner])
       if (lateral) {
-        f.use('plaster', 0x3f5f59)
+        f.use('plaster', 0x2e3f4c)
         f.slab(inner.map(([x, y]) => [x, y]), 0, 0.012)
       }
-      f.use('plaster', lateral ? 0x7d9f90 : 0x4a6888)
-      const inside = (u: number, v: number) => Math.abs(u) < 0.235 && (v < 7.92 || Math.abs(u) < 0.18) && (v < 8.08 || Math.abs(u) < 0.11) && v > 7.4 && v < 8.3
+      f.use('plaster', lateral ? 0x92aa9c : 0x4a6888)
+      const inside = (u: number, v: number) => Math.abs(u) < 0.218 && (v < 8.06 || Math.abs(u) < 0.165) && (v < 8.19 || Math.abs(u) < 0.105) && v > 7.33 && v < 8.33
       for (const turn of [-1, 1])
-        for (let c = -0.62; c < 0.7; c += 0.062) {
+        for (let c = -0.72; c < 0.72; c += 0.05) {
           // Each lath is cut where the frame ends.
           let from: number | undefined
           const line = (t: number): [number, number] => [turn * t, 7.85 + c + t]
@@ -837,28 +839,28 @@ function gallery(f: Form, half: number, ware: number[]) {
             if (on && from === undefined) from = t
             if (!on && from !== undefined) {
               const [a, b] = [line(from), line(t)]
-              f.bar([a[0], a[1], 0.03 + 0.004 * turn], [b[0], b[1], 0.03 + 0.004 * turn], 0.011, 0.006)
+              f.bar([a[0], a[1], 0.03 + 0.004 * turn], [b[0], b[1], 0.03 + 0.004 * turn], lateral ? 0.0085 : 0.011, 0.006)
               from = undefined
             }
           }
         }
       f.use('plaster', 0xd8d3c5)
-      f.box(0, 7.33, 0.05, 0.58, 0.035, 0.06, 0.006)
-      for (let i = 0; i < 7; i++) f.box(-0.24 + i * 0.08, 7.12, 0.05, 0.03, 0.21, 0.03, 0.004)
+      f.box(0, 7.28, 0.05, 0.48, 0.03, 0.06, 0.006)
+      for (let i = 0; i < 8; i++) f.box(-0.21 + i * 0.06, 7.12, 0.05, 0.036, 0.16, 0.03, 0.005)
     })
   // The columns stand on a white parapet that comes out of the wall. A sunk panel over a ledge lies
   // between each two, and a low plinth runs below them all (A46206S).
   const feet = [-3, -2, -1, 0, 1, 2].map((i) => (i + 0.5) * pitch).filter((x) => Math.abs(x) <= half + 0.05)
-  const [l, r] = [feet[0] - 0.13, feet[feet.length - 1] + 0.13]
+  const [l, r] = [feet[0] - 0.115, feet[feet.length - 1] + 0.115]
   f.use('stucco', white, 0.98)
-  f.box((l + r) / 2, 6.34, 0.05, r - l, 0.5, 0.12, 0.012)
-  f.box((l + r) / 2, 6.25, 0.08, r - l, 0.1, 0.18, 0.012)
-  for (let i = 0; i + 1 < feet.length; i++) f.box((feet[i] + feet[i + 1]) / 2, 6.44, 0.1, pitch - 0.24, 0.07, 0.24, 0.012)
+  f.box((l + r) / 2, 6.6, 0.05, r - l, 0.5, 0.12, 0.012)
+  f.box((l + r) / 2, 6.48, 0.08, r - l, 0.13, 0.18, 0.012)
+  for (let i = 0; i + 1 < feet.length; i++) f.box((feet[i] + feet[i + 1]) / 2, 6.74, 0.1, pitch - 0.2, 0.06, 0.24, 0.012)
   for (const x of feet) {
     f.use('stucco', white, 0.98)
-    f.box(x, 6.35, 0.1, 0.26, 0.71, 0.24, 0.012)
-    shaft(f, x, 0.1, 7.06, 8.66, 0.083, ware, 4, 8)
-    lion(f, x, 8.66, 0.1, 0.33, 0xb5ad98, 14)
+    f.box(x, 6.6, 0.1, 0.23, 0.72, 0.24, 0.012)
+    shaft(f, x, 0.1, 7.32, 8.84, 0.062, ware, 4, 8)
+    lion(f, x, 8.84, 0.1, 0.32, 0xb5ad98, 14)
   }
   for (let i = 0; i < 9; i++) {
     f.use('plaster', paint, f.vary(0.08))

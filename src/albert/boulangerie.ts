@@ -71,13 +71,13 @@ function floorOf(f: Form) {
     f.box(west + (i + 0.5) * w, -0.05, kerb - 0.03, w - 0.008, floor + 0.055, 0.22, 0.014)
   }
 }
-// A round pillar under plaster thrown on in clots as large as a coin.
+// A round pillar under plaster thrown on in small clots with dark pits between them (A47999).
 // Splashes from the street have browned its foot.
 function thrown(f: Form, x: number, z: number, r: number, y0: number, y1: number) {
-  const pitch = 0.042
+  const pitch = 0.03
   const n = Math.round((2 * Math.PI * r) / pitch)
   const m = Math.round((y1 - y0) / pitch)
-  const clot = Array.from({ length: (m + 1) * n }, () => 0.034 * f.random() ** 1.6)
+  const clot = Array.from({ length: (m + 1) * n }, () => 0.017 * f.random() ** 1.4)
   const lift = (i: number, j: number) => clot[Math.min(m, Math.max(0, j)) * n + ((i + n) % n)]
   const at = (i: number, j: number): XYZ => {
     const t = ((i + (j % 2) / 2) / n) * 2 * Math.PI
@@ -92,14 +92,14 @@ function thrown(f: Form, x: number, z: number, r: number, y0: number, y1: number
     ]
     return new Vector3(Math.cos(t) + u * Math.sin(t), -v, -Math.sin(t) + u * Math.cos(t)).normalize()
   }
-  const chalky = new Color(chalk)
+  const chalky = new Color(0xaca69a)
   const worn = new Color(0x7d7361)
   const tone = new Color()
   for (let j = 0; j < m; j++)
     for (let i = 0; i < n; i++) {
       const h = y0 + ((y1 - y0) * j) / m
       tone.copy(worn).lerp(chalky, Math.min(1, 0.6 + h * 0.9))
-      f.use('roughcast', tone.getHex())
+      f.use('spatter', tone.getHex())
       const [a, b, c, d]: [number, number][] = [
         [i, j],
         [i + 1, j],
