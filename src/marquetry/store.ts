@@ -214,6 +214,12 @@ export function storeOf(
     close(shape, s)
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
+    // What it stood on may have been passed over for its sake, and can go now.
+    const { reader } = store
+    if (!reader) return
+    for (const u of shape.under[s])
+      if (!shape.above[u] && idle.has(nameOf(shape, u)) && !reader.uses(shape, u))
+        going.push(nameOf(shape, u))
   }
   // The step that has been of no use the longest. What the card has in use is only known
   // every few frames, so what can go is gathered once for each time it tells.
