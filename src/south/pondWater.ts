@@ -193,16 +193,47 @@ export function pondWater() {
                  if(p.y<${yd(6.8)}){
                    e=(${yd(yard.half)}-off)*far; t=min(e.x,e.y); p=o+t*ray; along=e.x<e.y?p.z:p.x;
                    float bay=abs(abs(along)-${yd(4.4)});
-                   tone=p.y>${yd(5.7)}?vec3(.27,.25,.21):bay<${yd(0.75)}||p.y<${yd(2.1)}?vec3(.30,.28,.23):mix(vec3(.07,.055,.05),vec3(.25,.19,.14),pondNoise(vec2(along*1.6,p.y*2.1))*pondNoise(vec2(along*5.+9.,p.y*6.))*1.6);
+// Pillars, sill and murals. Paint this far off mirrors as soft, dark colour.
+                   vec2 q=vec2(along,p.y);
+                   float dabs=.6*pondNoise(q*vec2(1.1,1.7))+.4*pondNoise(q*vec2(3.7,4.9)+9.);
+                   vec3 mural=mix(vec3(.075,.062,.062),vec3(.17,.14,.115),smoothstep(.2,.8,dabs));
+                   float stone=max(max(1.-smoothstep(${yd(0.7)},${yd(0.8)},bay),1.-smoothstep(${yd(2.05)},${yd(2.15)},p.y)),smoothstep(${yd(5.65)},${yd(5.75)},p.y));
+                   tone=mix(mural,vec3(.27,.25,.21),stone);
                  }
                }
              }
-           }else if(abs(pondAt.x-(${f(fit.x)}))<9.6&&abs(pondAt.z-(${f(fit.z)}))<7.){
+           }else if(abs(pondAt.x-(${f(fit.x)}))<9.6&&abs(pondAt.z-(${f(fit.z)}))<8.2){
              // The four pools of Sèvres: the two halls, with their ledge, over them.
              for(int k=0;k<2;k++){
                vec3 c=vec3(${f(fit.x)}+(k==0?1.:-1.)*${f(hall.out)},3.05,${f(fit.z + hall.z)});
                float t=pondBox(pondAt,ray,c,vec3(${[hall.long / 2, 3.05, hall.deep / 2].map(f).join()}));
-               if(t<near){near=t;float y=pondAt.y+t*ray.y;tone=vec3(.42,.40,.35)*(1.-.45*smoothstep(4.2,4.8,y)*step(y,4.86));}
+               if(t<near){
+                 near=t; vec3 p=pondAt+t*ray-c; float y=p.y+3.05,a=abs(p.z);
+                 tone=vec3(.62,.59,.53)*(1.-.45*smoothstep(4.2,4.8,y)*step(y,4.86));
+                 // The door and the swelling fields of tile on either side of it (A47088S).
+                 if(y<4.4){
+                   float swell=fract((3.34-a)/.61);
+                   tone*=1.-smoothstep(1.55,1.65,a)*(1.-smoothstep(3.3,3.36,a))*(.12+.16*swell+.08*smoothstep(.55,.95,sin(a*75.7)));
+                   tone=mix(vec3(.03,.028,.027),tone,smoothstep(1.46,1.56,a));
+                 }
+               }
+               // The loose hedge along the wall, and the post with its blue vase before it.
+               c=vec3(${f(fit.x)}+(k==0?1.:-1.)*${f(hall.out - hall.long / 2 - 0.45)},0.,${f(fit.z + hall.z)});
+               t=(c.x-pondAt.x)/ray.x;
+               vec3 p=pondAt+t*ray-c; float a=abs(p.z);
+               if(t>0.&&t<near&&a>2.07&&a<6.35&&p.y<1.14+.5*(pondNoise(vec2(p.z*5.,3.))-.5)+.3*(pondNoise(vec2(p.z*17.,7.))-.5)){
+                 near=t; tone=vec3(.05,.062,.032)*(.6+.9*pondNoise(p.zy*16.));
+               }
+               for(int e=0;e<2;e++){
+                 vec3 g=c+vec3((k==0?-1.:1.)*.15,0.,e==0?-4.22:4.22);
+                 t=pondBox(pondAt,ray,g+vec3(0.,1.16,0.),vec3(.2,.54,.2));
+                 if(t<near){near=t;tone=vec3(.66,.64,.59);}
+                 // The vase, an egg.
+                 vec3 r=vec3(1.,.74,1.),m=(pondAt-g-vec3(0.,1.98,0.))*r,n=ray*r;
+                 float b=dot(m,n)/dot(n,n),w=b*b-(dot(m,m)-.0467)/dot(n,n);
+                 t=-b-sqrt(max(w,0.));
+                 if(w>0.&&t>0.&&t<near){near=t;tone=mix(vec3(.05,.08,.17),vec3(.20,.28,.37),smoothstep(1.8,2.2,pondAt.y+t*ray.y));}
+               }
              }
              // Nearer: the walks with their pots of box, the seats, the piers and hedges
              // and the great urns.
@@ -233,8 +264,9 @@ export function pondWater() {
              }`,
                )
                .join('\n')}
-             // Seen from below, the shaded sides are what the water shows.
-             tone*=.45;
+             // The water gives back about a third of what stands over it (A47088S).
+             // It is a little brown, and takes the blue out of what it mirrors.
+             tone*=vec3(1.5,1.36,1.1);
            }else if(!garden){
              // The pool before the Maison de Mulhouse: its fountain, then the house.
              float t=pondBox(pondAt,ray,vec3(-16.1,.5,351.82),vec3(.2,.5,1.5));
@@ -269,6 +301,8 @@ export function pondWater() {
            if(garden&&edge<near&&p.y<1.25+.1*sin(along*5.)+.05*sin(along*17.)) tone=vec3(.055,.075,.032)*(1.+.4*sin(along*31.+p.y*40.)),near=edge;
            vec3 flat3=normalize((viewMatrix*vec4(up,0.)).xyz);
            vec3 mirror=near<9e4?tone*getIBLIrradiance(flat3)*.55:getIBLRadiance(normalize(vViewPosition),flat3,.04);
+           // Nearly black in the court (A47125S): its walls stand in the shade of their canopy.
+           if(metiers&&!jets&&!lilies) mirror*=.6;
            if(lilies&&near<9e4){
              mirror=tone*getIBLIrradiance(normalize((viewMatrix*vec4(way+vec3(0.,.3,0.),0.)).xyz))*RECIPROCAL_PI;
              #if NUM_DIR_LIGHTS > 0

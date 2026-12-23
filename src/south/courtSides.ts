@@ -24,9 +24,9 @@ import { guevrekian } from './guevrekian.ts'
 import { post } from './longGallery.ts'
 import { pitch } from './towerSites.ts'
 
-const plaster = 0xf6efe1,
-  cream = 0xece3d2,
-  pale = 0xfffaf0,
+const plaster = 0xf2efe9,
+  cream = 0xe8e3dc,
+  pale = 0xfcfaf6,
   plinth = 0xc4baa8,
   gravel = 0xb5aea0,
   glass = 0x35424a,
@@ -493,7 +493,7 @@ function books() {
   for (const dir of both)
     for (let k = -30; k <= 30; k++) {
       const [a, b] = cross(k * 1.35 - 40 - dir * 526, dir as 1 | -1)
-      if (a && b) beam(a[0], 5.05 + 0.1 * dir, a[1], b[0], 5.05 + 0.1 * dir, b[1], 0.09, 0.13, 0xd9cdb8)
+      if (a && b) beam(a[0], 5.05 + 0.1 * dir, a[1], b[0], 5.05 + 0.1 * dir, b[1], 0.09, 0.13, 0xd3cec5)
     }
 }
 
@@ -640,7 +640,7 @@ function pool(key: string, ring: [number, number][]) {
   )
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length]
-    beam(a[0], 0.17, a[1], b[0], 0.17, b[1], 0.46, 0.34, 0xd3ccbd)
+    beam(a[0], 0.17, a[1], b[0], 0.17, b[1], 0.46, 0.34, 0xcfccc6)
   })
 }
 // La Douce France. The pillars carried carved figures, which no plate we hold
@@ -763,7 +763,7 @@ function walk(side: number) {
       }
       const middle = (inner + outer) / 2
       for (const [y, tone] of [
-        [5.5, 0xf3ecdf],
+        [5.5, 0xf0ece7],
         [5.86, 0x8b857a],
       ]) {
         box(side * (x + middle), y, z - 1.9, wide - 0.4, 0.06, 3.8, tone)
@@ -786,7 +786,7 @@ function walk(side: number) {
               true,
             )
           return fuse(
-            arc(5.52, inner - 0.1, outer + 0.1, 0xf3ecdf, false),
+            arc(5.52, inner - 0.1, outer + 0.1, 0xf0ece7, false),
             arc(5.92, inner + 0.6, outer - 0.6, 0x8b857a, true),
           )
         },
@@ -814,10 +814,10 @@ function walk(side: number) {
       top = 5.78,
       parts = 13
     for (const p of walkPosts(r))
-      at(p.x, p.z, p.angle, way, () => box(0, 5, 0, 0.34, foot - 5, 0.3, 0xe6decf))
+      at(p.x, p.z, p.angle, way, () => box(0, 5, 0, 0.34, foot - 5, 0.3, 0xe2ded8))
     const length = (long: number) => {
-      box(0, foot, 0, long - 0.012, top - foot - 0.07, 0.46, 0xd9d0c0)
-      box(0, top - 0.07, 0, long - 0.004, 0.07, 0.54, 0xe6decf)
+      box(0, foot, 0, long - 0.012, top - foot - 0.07, 0.46, 0xd5d0ca)
+      box(0, top - 0.07, 0, long - 0.004, 0.07, 0.54, 0xe2ded8)
       const plants = (n: number, size: number) =>
         Array.from({ length: Math.round(n * long) }, () => {
           const s = size * (0.6 + 0.8 * roll())

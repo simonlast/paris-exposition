@@ -1017,5 +1017,101 @@
       ]
     },
     "relief": true
+  },
+  "nancy-mill": {
+    "shape": "1c75cf33f9b13386",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "15: small head on the kneeling man's round back, which is the plate's own; faces are blank wedges. 3 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47973",
+      "head": [
+        14.6,
+        15.2
+      ],
+      "headWidth": [
+        12.3,
+        12.0
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A47973 until release 33",
+      "bad": 3
+    }
+  },
+  "nancy-pylon-left": {
+    "shape": "ea2d4c7c66c5d2fa",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat blurred picture lifted from A46213S until release 33",
+      "bad": 4
+    }
+  },
+  "nancy-pylon-right": {
+    "shape": "34ea2f1a065392d1",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. The blind judge (2.5 against 4) also found the border heavier than the plate's; its fine work has been halved since and looked at close up, not judged again. 1.5 on its sheet",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat blurred picture lifted from A46213S until release 33",
+      "bad": 4
+    }
+  },
+  "nancy-workers": {
+    "shape": "6dbaa77a68868c4b",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "walk: trousers and backs look inflated, faces are blank wedges under their caps. 3 on its sheet, for the round back of the kneeling man, which is the plate's own",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47973",
+      "head": [
+        14.6,
+        15.2
+      ],
+      "headWidth": [
+        12.3,
+        12.0
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A47973 until release 33",
+      "bad": 3
+    }
+  },
+  "sevres-air": {
+    "shape": "fb013dbab4661f61",
+    "verdict": "fail",
+    "bad": 3.5,
+    "worst": "round 16 and steep: the raised hand and arm stand straight out of the ground with blocky fingers; legs end without feet, wings are too neat",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47088S",
+      "head": [
+        25.4,
+        25.3
+      ],
+      "headWidth": [
+        20.3,
+        20.4
+      ]
+    },
+    "instead": {
+      "shape": "drawn in code from capsules until release 34",
+      "bad": 4.5
+    }
   }
 }

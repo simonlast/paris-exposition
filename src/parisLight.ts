@@ -609,7 +609,6 @@ function exposure(id: string): {
     case 'A47165S':
     case 'A47169S':
     case 'A47170':
-    case 'A46179S':
     case 'A47171':
     case 'A47172':
     case 'A47125S':
@@ -625,6 +624,23 @@ function exposure(id: string): {
     // Clearing after rain at the end of September: no shadows, and an even, bright east side.
     case 'A47098':
       return { sun: paris(267, 11), haze: 0.9, strength: 2, sky: 1.05, environment: 0.95 }
+    // The same grey day under the canopy, lit from the bright court at its side.
+    case 'A46179S':
+      return {
+        sun: paris(272, 13),
+        haze: 0.97,
+        strength: 0.6,
+        sky: 1.1,
+        environment: 0.95,
+        bounce: 3,
+      }
+    // The same grey day of September. Both reliefs and the tiles are lit evenly.
+    case 'A47066':
+      return { sun: paris(268, 13.5), haze: 0.95, strength: 1.3, sky: 1.1, environment: 1.05 }
+    // Late September, a white sky, brightest in the south-east. Nothing throws a shadow, and
+    // the wall towards the garden is as light as the ground.
+    case 'A47088S':
+      return { sun: paris(268, 9.8), haze: 0.92, strength: 2.1, sky: 1.1, environment: 1.05 }
     case 'A47122S':
       return { sun: paris(272, 14), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     // The shadow of the garden room on the hall gives a high sun, just past
@@ -679,6 +695,9 @@ function exposure(id: string): {
       return { sun: paris(172, 14.7), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.7 }
     case 'CNAM-II-51':
       return { sun: paris(200, 10.5), haze: 0.3, strength: 3.8, sky: 0.86, environment: 0.7 }
+    // Even light on the avenue front, with hardly a shadow beside the pylons: hazy sun from behind.
+    case 'CNAM-II-57':
+      return { sun: paris(205, 16), haze: 0.7, strength: 3, sky: 1, environment: 0.85 }
     case 'CNAM-II-33':
       return { sun: paris(180, 11), haze: 0.8, strength: 2.4, sky: 0.86, environment: 0.7 }
     case 'CNAM-II-40':

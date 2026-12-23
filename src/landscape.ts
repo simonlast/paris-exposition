@@ -749,7 +749,7 @@ export function landscape(
   avenueBeds({ west: -11.26, east: 9.56 })
   // The lawn north of the station hall (A-145_0002).
   lawn(90.5, 108, 35, 18)
-  for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.3)
+  for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.5)
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
   // Over the roof of the arcade by La Maîtrise only two crowns showed. The rest

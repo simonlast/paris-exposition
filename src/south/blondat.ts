@@ -1,7 +1,8 @@
 // The four round reliefs by Max Blondat on the halls of Sèvres: fire and water in
 // the east, air and earth in the west. The wall opens like torn paper on a gold
 // ground, and a child stands in the hole. Every opening is traced on A47066,
-// A47087S and A47088S, turned upright. How far the bodies stand out is inferred.
+// A47087S and A47088S, turned upright. The air is a cast of its own (tools/blondat_reliefs.py).
+// How far the bodies stand out is inferred.
 import * as T from 'three'
 import { ease, fuse, painted, sheet } from '../southKit.ts'
 import { mix, noise } from './faience.ts'
@@ -19,48 +20,6 @@ interface Tracing {
   lines: string[]
 }
 const tracings: Record<string, Tracing> = {
-  air: {
-    mid: [200, 282],
-    holes: [
-      '100,178 103,160 118,146 135,135 150,128 153,147 165,153 178,160 186,180 183,205 172,215 165,203 158,206 150,192 141,197 133,186 120,190 106,200',
-      '157,118 165,110 175,112 185,102 200,100 212,105 225,104 238,113 250,118 268,136 262,150 245,168 243,155 236,144 222,138 207,143 199,156 196,175 186,150 177,136 167,133 171,124 162,126',
-      '85,306 110,300 140,290 158,288 140,315 121,343 122,355 132,359 144,353 165,336 152,368 153,380 160,385 143,392 135,403 122,421 106,402 95,380 98,355 88,328',
-      '176,374 185,352 199,320 205,336 215,331 225,333 234,323 245,320 252,309 266,304 272,292 286,285 287,268 300,258 312,238 307,275 300,310 299,345 286,375 270,400 262,428 240,432 200,441 160,440 135,434 150,427 160,424 163,413 175,409 178,397 186,390 184,378',
-      '228,268 262,266 279,263 277,270 250,273 226,276 206,301 212,284',
-      '272,143 285,158 300,178 309,196 298,190 287,176 276,166',
-    ],
-    bodies: [
-      [222, 163, 224, 172, 21],
-      [226, 205, 205, 265, 27],
-      [200, 275, 186, 300, 25],
-      [184, 300, 131, 349, 14],
-      [194, 306, 163, 372, 14],
-      [207, 200, 180, 158, 10],
-      [180, 158, 164, 138, 7],
-      [240, 196, 272, 148, 11],
-      [110, 225, 160, 240, 26],
-      [85, 262, 175, 268, 18],
-      [262, 225, 300, 215, 24],
-      [215, 325, 275, 292, 11],
-      [132, 420, 178, 384, 12],
-    ],
-    lines: [
-      '208,160 211,152 219,149 230,152 237,160',
-      '215,170 218,171',
-      '227,170 230,171',
-      '221,176 224,177',
-      '192,292 194,303 190,314',
-      '213,215 219,222 230,220 238,212',
-      '150,232 141,222 129,224 122,235 110,232',
-      '116,252 104,246 92,255',
-      '160,250 150,244 142,252',
-      '262,205 273,198 284,206 296,200',
-      '270,232 280,226 292,232',
-      '164,136 159,126',
-      '166,135 165,123',
-      '169,137 172,127',
-    ],
-  },
   fire: {
     mid: [180, 279],
     holes: [
@@ -333,7 +292,6 @@ export function blondat(name: string) {
     const rim = edge(x, y)
     return (
       0.012 -
-      0.014 * ease(0.014, 0.004, Math.abs(rim - 0.052)) -
       0.03 * ease(0.09, 0, hole) * (body > 0.004 ? 0.35 : 1) -
       0.016 * ease(0.02, 0, hole) +
       0.62 * body -
@@ -348,11 +306,9 @@ export function blondat(name: string) {
     (x, y) => [x, y, height(x, y)],
     (x, y) =>
       mix(
-        mix(0xefe9dd, 0xd9d0bf, 0.55 * noise(x * 5, y * 5)),
+        mix(0xece9e4, 0xd5d0c9, 0.55 * noise(x * 5, y * 5)),
         0x9d9382,
-        0.55 * groove(x, y) +
-          0.3 * ease(0.05, 0, -open(x, y)) +
-          0.5 * ease(0.012, 0.003, Math.abs(edge(x, y) - 0.052)),
+        0.55 * groove(x, y) + 0.3 * ease(0.05, 0, -open(x, y)),
       ),
     { place: (x, y) => [x, y, -deep], paint: 0xb09a6c },
   )
@@ -368,8 +324,8 @@ export function blondat(name: string) {
       return [x, y, -deep + 0.004 + reed + 0.008 * noise(x * 6, y * 6)]
     },
     (x, y) =>
-      name === 'air' || name === 'earth'
-        ? mix(0xb9a98c, 0x8f7f63, noise(x * 5 + 2, y * 5))
+      name === 'earth'
+        ? mix(0xd8c9ac, 0xb8a78a, noise(x * 5 + 2, y * 5))
         : mix(0xbf9f68, 0x94754a, noise(x * 5 + 2, y * 5)),
   )
   return fuse(front, gold)

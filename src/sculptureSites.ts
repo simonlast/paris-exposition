@@ -18,6 +18,8 @@ import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pit
 import { upperHall } from './belgianCrown.ts'
 import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
+import { nancyCasts, nancyPylons } from './south/nancySites.ts'
+import { airRelief } from './south/sevresSites.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
 import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
@@ -35,6 +37,8 @@ type Look = {
   // the colour of its figures. For panels whose ground is dark between figures.
   ground?: [number, number]
   runs?: number
+  // Height in metres of the coarse grain of plaster, which also takes its shine away.
+  tooth?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
   // Painted another colour below this height, in metres.
@@ -370,6 +374,8 @@ export const stuffs = {
   },
   // The same lime where the plate gives the tones.
   limePlate: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.12, painted: true },
+  // Pale plaster of Nancy's ironworkers, with the tones of the plate.
+  nancyPlaster: { colour: 0xe0ddd7, bloom: 0xe7e5e0, hollow: 0xb7b2a9, roughness: 1, metalness: 0, weather: 0.12, painted: true, tooth: 0.0022 },
 } as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -720,6 +726,11 @@ const placed: Site[] = [
     const stuff = cast.startsWith('ridge') ? 'moss' : cast === 'dragon' ? 'celadon' : cast.startsWith('porch') ? 'olive' : cast.startsWith('beast') ? 'frieze' : 'limewash'
     return { name: 'Indochina · ' + cast, cast: 'asie-' + cast, stuff, x, y, z, facing: -bearing - asie.bearing, reach: 60, mirrored }
   }),
+  // The ironworkers of Nancy: over both portals, seen from outside and from the ring, and the
+  // middle of the same frieze on the two sides of the ring that lead to the wings.
+  ...nancyCasts.map((cast): Site => ({ name: 'Nancy · Ironworkers', stuff: 'nancyPlaster', reach: 60, ...cast })),
+  ...nancyPylons.map((cast): Site => ({ name: 'Nancy · Pylons', stuff: 'nancyPlaster', reach: 45, ...cast })),
+  { name: 'Sèvres · The boy of the air', stuff: 'nancyPlaster', reach: 40, ...airRelief },
   // Silvestre's three panels over the doors of the architects' club.
   ...clubCasts.map(({ cast, name, u, v, y, bearing }): Site => {
     const { x, z, bearing: turn } = outer.Club

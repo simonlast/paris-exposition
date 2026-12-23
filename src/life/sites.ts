@@ -251,6 +251,18 @@ export const seats: Seat[] = [
   [140.31, -130.6, 160, 'arm'],
   [141.2, -130.9, 188, 'arm'],
   [143.5, -130.4, 175, 'arm'],
+  // The south-west corner of Roubaix, from A46200. Six look out over the path from the edge
+  // of the lawn and three look back at them. One stands by the wall.
+  [9.95, 363.05, 158],
+  [10.6, 362.75, 168],
+  [11.35, 362.5, 176],
+  [11.95, 362.45, 184],
+  [12.85, 362.1, 171],
+  [13.65, 361.95, 190],
+  [12.35, 363.75, 12],
+  [13.3, 363.7, 352],
+  [13.95, 363.6, 5],
+  [15.5, 360.6, 214],
 ]
 
 // A45691. The café terrace beyond the avenue. The plate shows two files of

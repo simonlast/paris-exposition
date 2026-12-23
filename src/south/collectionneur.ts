@@ -19,8 +19,8 @@ import plate from './embrace.json' with { type: 'json' }
 import { painting } from '../paintings.ts'
 import { mix, noise } from './plumet.ts'
 
-const white = 0xf6f1e4,
-  pale = 0xfbf7ec,
+const white = 0xf3f1eb,
+  pale = 0xf9f7f2,
   zinc = 0x8f9292,
   iron = 0x25272a
 const { half, front, top, back, round, wing, porch, garden } = salon
@@ -383,7 +383,7 @@ function sign() {
 const notice = () => {
   const roll = dice(77)
   const parts = [
-    slab(0, 1.12, 0, 0.62, 0.74, 0.03, 0xf0ead9),
+    slab(0, 1.12, 0, 0.62, 0.74, 0.03, 0xedeae3),
     slab(-0.3, 0, 0, 0.03, 1.86, 0.03, 0x6d6d62),
     slab(0.3, 0, 0, 0.03, 1.86, 0.03, 0x6d6d62),
     slab(0, 1.74, 0.017, 0.42, 0.045, 0.004, 0x55514a),
@@ -651,8 +651,8 @@ const entrance = { x: -0.055, w: 1.37, top: 2.43 }
 // Alabaster lamp with a gilt comb above and a gilt tassel below.
 const bracket = () =>
   fuse(
-    slab(0, 0.1, 0.1, 0.27, 0.5, 0.2, 0xf4efe2),
-    slab(0, 0.6, 0.1, 0.21, 0.025, 0.15, 0xe6dcc4),
+    slab(0, 0.1, 0.1, 0.27, 0.5, 0.2, 0xf1efe9),
+    slab(0, 0.6, 0.1, 0.21, 0.025, 0.15, 0xe1dcd2),
     ...[-2, -1, 0, 1, 2].map((i) =>
       slab(i * 0.032, 0.6, 0.12, 0.022, 0.085 - 0.01 * Math.abs(i), 0.08, 0xb99a5c),
     ),
@@ -712,7 +712,7 @@ const net = () => {
     40,
     2,
     (u, v) => [(u - 0.5) * 1.02, v * 2.82, 0],
-    (x) => mix(0x7d7a70, 0xd3cebf, clamp(0.55 + 0.4 * Math.sin(x * 41 + 1.7 * Math.sin(x * 9)))),
+    (x) => mix(0x7d7a70, 0xd0cec7, clamp(0.55 + 0.4 * Math.sin(x * 41 + 1.7 * Math.sin(x * 9)))),
   )
   g.name = 'glazed-side net'
   return g
@@ -869,7 +869,7 @@ const entree = () => {
     letter(c, -0.215 + i * 0.073, -0.157 + i * 0.073, 0.03, 0.1, 0.013),
   )
   return fuse(
-    slab(0, 0, 0.005, 0.56, 0.13, 0.01, 0xe4dfd2),
+    slab(0, 0, 0.005, 0.56, 0.13, 0.01, 0xe1dfd9),
     painted(solid(forms, 0.01, 0.016), 0x77756c),
   )
 }
