@@ -1018,7 +1018,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · beau
 | 02 side door | fail | fail | stencilled brown doors |
 | 03 terrace and pergola | fail | fail | mustard tubes |
 
-**Next:** The heavy roof of chestnut leaves over the upper half is missing.
+**Next:** The boughs at the upper left are nearly black in the photograph, with larger leaves close to the eye. Ours are greyer.
 
 ## A46203S
 

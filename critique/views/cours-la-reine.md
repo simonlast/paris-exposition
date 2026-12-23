@@ -570,7 +570,7 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 | 04 steps and handrail | fail | fail | left rail missing |
 | 05 racks | fail | fail | plain, sparse vases |
 
-**Next:** Dark leaves cover the sign at the right edge. Here there is pale sky.
+**Next:** The leaves at the right edge are nearly black in the photograph and greyer here.
 
 ## CNAM-II-42
 
