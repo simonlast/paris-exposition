@@ -29,12 +29,14 @@ vec3 birdGravel(vec2 q,vec2 bed,vec3 look,float dot_,out vec3 tilt){
   earth=max(earth,.34*smoothstep(.56,.82,broad+.5*rag));
   float fine_=1.-smoothstep(.008,.016,dot_),mid_=1.-smoothstep(.013,.028,dot_),big_=1.-smoothstep(.03,.06,dot_);
   Stones s_=Stones(1e3,0.,vec3(0.,1.,0.),.5);
+  // Each layer lies turned against the others, and the line of sight turns with it.
+  vec3 look2=vec3(aside*look.xz,look.y).xzy,look3=vec3(aside*aside*look.xz,look.y).xzy;
   int sort_=0;float far_=1e3;
-  if(fine_>0.) standing(q,look,.0185,mix(.93,.72,earth),s_);
+  if(fine_>0.) standing(q,look,.0135,mix(.95,.78,earth),s_);
   if(s_.far<far_){far_=s_.far;sort_=1;}
-  if(mid_>0.) standing(aside*q+3.7,look,.036,mix(.42,.34,earth),s_);
+  if(mid_>0.) standing(aside*q+3.7,look2,.024,mix(.40,.36,earth),s_);
   if(s_.far<far_){far_=s_.far;sort_=2;s_.normal.xz=s_.normal.xz*aside;}
-  if(big_>0.) standing(aside*aside*q+9.1,look,.125,mix(.05,.12,earth),s_);
+  if(big_>0.) standing(aside*aside*q+9.1,look3,.050,mix(.02,.13,earth)+.05*broad,s_);
   if(s_.far<far_){far_=s_.far;sort_=3;s_.normal.xz=s_.normal.xz*aside*aside;}
   float shown_=sort_==3?big_:sort_==2?mid_:fine_;
   vec3 mean=mix(vec3(.345,.311,.265),vec3(.185,.16,.132),earth);
@@ -45,7 +47,7 @@ vec3 birdGravel(vec2 q,vec2 bed,vec3 look,float dot_,out vec3 tilt){
     rock=t<.08?vec3(.17,.154,.134):t<.30?vec3(.29,.265,.232):t<.70?vec3(.375,.342,.296):t<.93?vec3(.475,.44,.388):vec3(.38,.295,.215);
     if(sort_==1) rock=mix(rock,vec3(.365,.33,.282),.5);
     // Crumbs of earth and curled leaves among the largest pieces.
-    if(sort_==3&&t<.6+.3*earth) rock=mix(vec3(.075,.06,.046),vec3(.16,.125,.09),fract(t*37.));
+    if(sort_==3&&t<.6) rock=mix(vec3(.075,.06,.046),vec3(.16,.125,.09),fract(t*37.));
     else rock=mix(rock,rock*vec3(.62,.575,.52),earth*(sort_==1?1.:.45));
     // Light from the open sky: full on top, less on the sides, little at the foot.
     rock*=mix(.62,1.08,smoothstep(.0,.75,s_.height))*(.80+.26*s_.normal.y+.12*dot(s_.normal.xz,vec2(.6,.8)));

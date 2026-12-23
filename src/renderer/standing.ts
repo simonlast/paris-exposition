@@ -9,6 +9,7 @@ vec4 stoneRoll(vec2 id){
   vec3 p=fract(vec3(id.xyx)*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);
   vec4 q=vec4(p,fract(p.x+p.y*p.z));return fract((q.xxyz+q.yzzw)*q.zywx*vec4(17.3,23.1,31.7,41.9));
 }
+// far: along the line of sight, from where it meets the ground, so that layers of unlike stones can be told apart.
 struct Stones{ float far; float height; vec3 normal; float tone; };
 // at: metres on the ground. look: unit line of sight in the same frame, y down. cell: metres.
 void standing(vec2 at,vec3 look,float cell,float share,inout Stones best){
@@ -31,12 +32,12 @@ void standing(vec2 at,vec3 look,float cell,float share,inout Stones best){
       float A=dot(d,d),B=dot(o,d),C=dot(o,o)-1.,root=B*B-A*C;
       if(root>0.){
         float t=(-B-sqrt(root))/A;
-        if(t>0.&&t<last&&t*cell<best.far){
+        if(t>0.&&t<last&&(t-last)*cell<best.far){
           vec3 n=(o+d*t);
           // Broken stone has faces, not a round back.
-          n=normalize(mix(n,floor(n*1.7+.5+.35*(roll.xyz-.5)),.45)/size);
+          n=normalize(mix(n,floor(n*1.7+.5+.35*(roll.xyz-.5)),.72)/size);
           n.xz=n.xz*spin;
-          best.far=t*cell;best.height=(from.y+ray.y*t)/top;best.normal=n;best.tone=fract(roll.w*91.7+roll.x*13.);
+          best.far=(t-last)*cell;best.height=(from.y+ray.y*t)/top;best.normal=n;best.tone=fract(roll.w*91.7+roll.x*13.);
           break;
         }
       }
