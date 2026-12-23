@@ -1,4 +1,4 @@
-import { grassPlot, soil } from './gardens.ts'
+import { bush, conifer, grassPlot, soil } from './gardens.ts'
 import * as T from 'three'
 import { grow, type Seedling } from './bedding.ts'
 import { coursFrames } from './cours/index.ts'
@@ -124,7 +124,20 @@ export function coursBeds() {
     const spruces = [
       { x: 0.35, y: 0, z: 1.95, size: 1.06, height: 1.04, turn: 0.6 },
       { x: 10.8, y: 0, z: 1.5, size: 0.72, height: 0.92, turn: 2.9 },
+      // North of the gravel, with spreading conifers at its foot. That plate, solved on the
+      // veranda and a pylon of the bridge, gives their sight lines and about half a metre in depth.
+      { x: 22.4, y: 0, z: -7.9, size: 0.95, height: 0.75, turn: 4.1 },
     ]
+    for (const [x, z, r, h] of [
+      [24.1, -6.9, 0.95, 1.35],
+      [24.2, -8.8, 1, 1.5],
+      [23.1, -6.9, 0.8, 1.1],
+      [21.2, -7.6, 0.9, 1.6],
+    ])
+      conifer(x, z, r, h)
+    bush(22.2, -4.5, 0.55, 0.55, 0, true)
+    bush(22.9, -5.1, 0.6, 0.6, 0, true)
+    bush(18.5, -3.3, 0.4, 0.45, 0, true)
     grow('spruce', spruces)
     soil(spruces, 1.7)
     const canes: Seedling[] = []
@@ -132,7 +145,6 @@ export function coursBeds() {
     for (const [from, to, z0, z1] of [
       [2.4, 9.4, 3.35, 2.15],
       [2.7, 5.0, 2.75, 2.5],
-      [20.4, 22.2, -4.6, -1.8],
     ]) {
       const n = Math.round(Math.hypot(to - from, z1 - z0) / 0.72)
       for (let i = 0; i <= n; i++) {
@@ -147,6 +159,16 @@ export function coursBeds() {
         })
       }
     }
+    // One clump in the gravel before the east end, over low shrubs (tome XI, plate XCIII).
+    for (let i = 0; i < 5; i++)
+      canes.push({
+        x: 22.4 + 0.3 * Math.sin(2.4 * i),
+        y: 0,
+        z: -4.8 + 0.3 * Math.cos(2.4 * i),
+        size: 0.8,
+        height: 0.3 + 0.06 * mixed(i + 90),
+        turn: 2.1 * i,
+      })
     // A47063S was taken from a gap in the bamboo.
     const gap = canes.filter(({ x, z }) => Math.hypot(x - 5.83, z - 1.93) > 1.55)
     gap.push({ x: -0.8, y: 0, z: -4.5, size: 0.45, height: 0.42 })
