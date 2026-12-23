@@ -702,7 +702,7 @@ export function shrubRow(long: number, deep: number, y: number, { rise = 0.8, fl
       height: rise * tall * (0.92 + 0.16 * r()),
       turn: 6.3 * r(),
       tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.25 * r() * Math.sign(z)).normalize(),
-      shade: 0.15,
+      shade: 0.3,
     }))
   grow('bay', [...row(-0.24 * deep, 1.04), ...row((flowers ? 0.02 : 0.24) * deep, 0.94)])
   if (!flowers) return

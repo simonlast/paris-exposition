@@ -89,7 +89,11 @@ export const pomoneCorner = {
   front: plot(7.49, 9.99, 4.36, 6.43),
   gap: plot(9.63, 9.99, 6.43, 7.39),
 }
-const borders = [pomoneHedge, pomoneReturn, pomoneBorder, pomoneCorner.end, pomoneCorner.front, pomoneCorner.gap]
+// Beyond the tubs, along the paving: a hedge as high as the chest, of broad dark leaves, in June
+// (CNAM-II-4). A47152S, in October, looks past its end. Its foot is read through the chairs, to
+// about half a metre. Another arm towards the avenue is left out: October has loose flowers there.
+export const pomoneScreen = { rim: 0.12, ...plot(9.9, 10.85, 12.6, 20.2) }
+const borders = [pomoneScreen, pomoneHedge, pomoneReturn, pomoneBorder, pomoneCorner.end, pomoneCorner.front, pomoneCorner.gap]
 export function hitsPomoneGarden(x: number, z: number) {
   if (x < 19.2 || x > 66.2 || z < 100.5 || z > 144.5) return false
   if (z < 108.5 && wireSeats.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.6 ** 2)) return true

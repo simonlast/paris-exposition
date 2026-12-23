@@ -272,11 +272,17 @@ function planting() {
   ])
     cone(x, z, r, h, lawnTop)
   for (const [x, z, r] of [
-    [-3.7, -47.9, 0.42],
-    [-6.35, -49, 0.37],
     [4.75, -49.3, 0.38],
     [5.9, -47.7, 0.34],
-    [-7.9, -44.3, 0.3],
+    // Round the well, where a plate from the lawn (tome XI, XCI) crosses with both others.
+    [-3.6, -47.85, 0.39],
+    [-6.21, -47.9, 0.39],
+    [-6.96, -46.92, 0.4],
+    [-6.8, -43.9, 0.36],
+    [-7.88, -43.4, 0.37],
+    [-8.1, -40.8, 0.34],
+    [-7.95, -39.2, 0.34],
+    [-7.8, -37.5, 0.31],
   ])
     globe(x, z, 2 * r, 1.9 * r, lawnTop - 0.02)
   // Pale pink and white pelargoniums in one broad drift.
