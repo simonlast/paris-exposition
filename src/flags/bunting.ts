@@ -9,9 +9,9 @@ export type Design = {
   cuts?: [number, number]
   across?: boolean
   // Drawn on the first cloth in the second dye: the cross of Denmark, the crescent
-  // and star of Turkey, the small hammer, sickle and star of the Soviet Union, or the
-  // sun of Japan.
-  badge?: 'cross' | 'crescent' | 'sickle' | 'sun'
+  // and star of Turkey, the small hammer, sickle and star of the Soviet Union, the sun of
+  // Japan, or the upright cross of Greece.
+  badge?: 'cross' | 'crescent' | 'sickle' | 'sun' | 'middle'
   // A badge from badges.webp, for cloth that hangs from a bar: which one, how far below
   // the bar it begins and how large its square is, in metres.
   seal?: [which: number, from: number, size: number]
@@ -23,6 +23,7 @@ export const designs = {
   denmark: { dyes: [0xad3c37, 0xe9e4d6, 0xad3c37], badge: 'cross' },
   turkey: { dyes: [0xad4238, 0xe9e4d6, 0xad4238], badge: 'crescent' },
   japan: { dyes: [0xe6e0d2, 0x9a3a33, 0xe6e0d2], badge: 'sun' },
+  greece: { dyes: [0x46618f, 0xe6e2d6, 0x46618f], badge: 'middle' },
   soviet: { dyes: [0x8c2b24, 0xd2a544, 0x8c2b24], badge: 'sickle' },
   poiret: { dyes: [0xad4437, 0xe9e4d6, 0xad4437], cuts: [1 / 3, 2 / 3], across: true },
   // The banners of Britain: A45534 and A45525. The badges come from engravings of
@@ -58,7 +59,11 @@ export function buntingMaterial(kind: Kind) {
       : new T.Vector4(
           ...cuts,
           Number(!!across),
-          badge === 'sun' ? -1 : 1 + ['cross', 'crescent', 'sickle'].indexOf(badge ?? ''),
+          badge === 'middle'
+            ? -2
+            : badge === 'sun'
+              ? -1
+              : 1 + ['cross', 'crescent', 'sickle'].indexOf(badge ?? ''),
         ),
   )
   material.userData.albedo = [0.3, 0.26, 0.25]
@@ -170,6 +175,10 @@ export function buntingMaterial(kind: Kind) {
               sign=max(max(hammer,sickle),star(to-vec2(0.,.155),.04));
             }
             dye=mix(dye,dyes[3*made+1],clamp(sign/fine+.5,0.,1.));
+          }else if(cut.w<-1.5){
+            // Greece on land: arms a fifth of the hoist wide, crossed in the middle.
+            vec2 to=at-.5*size;
+            dye=mix(dye,dyes[3*made+1],max(strip(to.x,.1*size.y,px.x),strip(to.y,.1*size.y,px.y)));
           }else if(cut.w<-.5){
             float fine=max(px.x,px.y);
             dye=mix(dye,dyes[3*made+1],clamp((.3*size.y-length(at-.5*size))/fine+.5,0.,1.));

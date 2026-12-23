@@ -1,6 +1,7 @@
 import { japanMast } from '../cours/plan.ts'
 import { relief, within } from '../kit.ts'
 import { outerFrames } from '../outer/frames.ts'
+import { post as leaning } from '../outer/grecePlan.ts'
 import { posts } from '../outer/ussrPlan.ts'
 import { turned } from '../southKit.ts'
 import { mast, raise } from './mast.ts'
@@ -10,6 +11,7 @@ import { mast, raise } from './mast.ts'
 export function strayFlags() {
   soviet()
   japan()
+  greece()
 }
 
 // A45530 shows it over the bridge shops, red with gold by the head of the staff.
@@ -58,6 +60,14 @@ function japan() {
       s * 40,
     )
 }
+// On the staff of the leaning pier. The air photograph D-117_0024 of 9 October shows a pale cloth
+// a metre below its head, about 1.4 by 2 m. That film renders blue as pale and shows no pattern,
+// so the flag of the republic on land, a white cross on blue, is inferred.
+function greece() {
+  within(outerFrames.Grèce(), () =>
+    raise('limp', 'greece', leaning.x, 12.65, leaning.z, 0.036, { size: 0.54, bearing: 120, begin: 33 }),
+  )
+}
 // A length of trunk, hewn by eye and grey from the weather.
 const post = () =>
   turned(
@@ -71,5 +81,5 @@ const post = () =>
       [0, 2.11],
     ],
     9,
-    0x877a66,
+    0xa3988a,
   )

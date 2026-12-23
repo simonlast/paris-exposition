@@ -12,11 +12,24 @@ import { backedPane, beam, both, box, drum, finish, glass, group, relief } from 
 import { spread } from '../signs/block.ts'
 import * as signs from '../signs/report.ts'
 import { solid } from '../signs/solid.ts'
-import { dice, fuse, hedge, blooms, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
+import {
+  blooms,
+  clamp,
+  fuse,
+  hedge,
+  painted,
+  planting,
+  sheet,
+  slab,
+  vase,
+  type Paint,
+  type V3,
+} from '../southKit.ts'
+import { hangPane } from '../shopPanes.ts'
 import { leafyMound } from '../flowerBeds.ts'
 import { greberGarden } from './greberGarden.ts'
 import { museumGarden } from './jardins.ts'
-import { mix, noise } from './plumet.ts'
+import { mix, noise, shade } from './plumet.ts'
 import { laliqueDining } from './laliqueDining.ts'
 import { clear, laliqueHall, leaf } from './laliqueHall.ts'
 import {
@@ -370,8 +383,17 @@ function pavilionLalique() {
 const chalk = 0xebe8e2,
   ebony = 0x232021,
   pale = 0xf0eee9
-// Shop front of a wall: dark piers edged white, blinds, and pots on show.
-function shopWall(length: number, bays: number, from = -length / 2, to = length / 2) {
+// What the report's plate XL shows behind the panes of four windows. The other
+// walls appear in no photograph and get the blind and a side curtain alone.
+type Show = 'pots' | 'charger' | 'pair' | 'cloth' | 'plain'
+// Shop front of a wall: dark piers edged white, with a deep window between them.
+function shopWall(
+  length: number,
+  bays: number,
+  from = -length / 2,
+  to = length / 2,
+  shows: readonly Show[] = [],
+) {
   const { base, shop } = revue
   const mid = (from + to) / 2,
     w = to - from,
@@ -392,53 +414,175 @@ function shopWall(length: number, bays: number, from = -length / 2, to = length 
     }
   })
   for (let i = 0; i < bays; i++) {
-    const x = from + (i + 0.5) * p,
-      g = p - 0.6
-    backedPane(x, base + 0.2, -0.12, g, shop - base - 0.3, 0.04, dusk)
-    whole('blind' + g.toFixed(2), () => display(g), x, base + 0.24, -0.09)
+    // The end piers stand a little inside the corners of the building.
+    const l = from + i * p + (i ? 0.24 : 0.37),
+      r = from + (i + 1) * p - (i < bays - 1 ? 0.24 : 0.37),
+      g = r - l,
+      show = shows[i] ?? 'plain'
+    whole(`shop-${show}-${g.toFixed(2)}`, () => shopWindow(g, show), (l + r) / 2, base + 0.21, 0)
+    // The broad windows of Rouard are glazed in two panes.
+    if (show === 'pots' || show === 'charger')
+      finish('paint', () => box((l + r) / 2, base + 0.21, -0.01, 0.025, shop - base - 0.31, 0.03, ebony))
+    hangPane((l + r) / 2, (base + 0.21 + shop - 0.11) / 2, -0.01, g, shop - base - 0.32)
   }
 }
-// Drawn blind, side curtains and glazed pots seen behind the pane.
-function display(w: number) {
-  const roll = dice(Math.round(w * 97))
+// How deep a window is. The corners of the building leave no room for more.
+const alcove = 0.72
+// A gathered white blind over the upper part, curtains, and goods on a dark floor.
+// Sizes are measured on the plate against the height of the window. Its colours are
+// inferred, because the plate is black and white.
+function shopWindow(w: number, show: Show) {
+  const h = revue.shop - revue.base - 0.31,
+    d = alcove,
+    e = w / 2
+  const dim = (_x: number, y: number, z: number) =>
+    mix(0x4a4038, 0x231f1c, clamp(0.35 - z / d + 0.15 * (y / h)))
+  const wall = (a: V3, along: V3, up: V3) =>
+    sheet(3, 4, (u, v) => [0, 1, 2].map((i) => a[i] + along[i] * u + up[i] * v) as V3, dim)
+  // Cotton hangs in soft folds of uneven width, from 6 to 25 cm.
+  const folds = (x: number, y: number, k: number) => {
+    const at = x * k + 0.35 * Math.sin(y * 2.1 + x * 3)
+    return noise(at, 0.4 * y + w * 7) * 1.3 + 0.5 * noise(at * 2.7 + 9, y * 0.7) - 0.9
+  }
+  const cloth = (tone: number, k: number) => (x: number, y: number) =>
+    mix(shade(tone, 0.84), tone, clamp(0.5 + 0.9 * folds(x, y, k)))
   const parts = [
+    wall([-e, 0, -d], [w, 0, 0], [0, h, 0]),
+    wall([-e, 0, 0], [0, 0, -d], [0, h, 0]),
+    wall([e, 0, -d], [0, 0, d], [0, h, 0]),
+    wall([-e, 0, 0], [w, 0, 0], [0, 0, -d]),
+    wall([-e, h, -d], [w, 0, 0], [0, 0, d]),
+    // Blind, in soft uneven folds, its foot not quite level.
     sheet(
-      30,
-      1,
-      (u, v) => [(u - 0.5) * w, 1.66 + v * 1.12, 0.012 * Math.sin(u * 40)],
-      (x) => mix(0xe8e5dd, 0xcfc6b2, 0.5 + 0.5 * Math.sin((x / w) * 40)),
+      64,
+      8,
+      (u, v) => {
+        const x = (u - 0.5) * (w - 0.04)
+        const foot = 0.59 * h + 0.015 * Math.sin(x * 4 + w) + 0.012 * folds(x, 0, 9)
+        // Gathered at the rail, it opens out towards its foot.
+        const y = foot + v * (h - foot)
+        return [x, y, -0.1 + 0.045 * folds(x, y, 7) * (1 - 0.35 * v)]
+      },
+      cloth(0xf1eee7, 7),
     ),
   ]
-  for (const s of both)
+  // A curtain from u to v of the width, hung `z` behind the pane and drawn in at the top.
+  const curtain = (from: number, to: number, foot: number, top: number, z: number, lean = 0) =>
     parts.push(
       sheet(
+        40,
         8,
-        1,
-        (u, v) => [s * (w / 2 - 0.02 - (s > 0 ? 1 - u : u) * 0.26), v * 1.7, 0.02 * Math.sin(u * 19)],
-        (x) => mix(0xe2dfd7, 0xb9b09d, 0.5 + 0.5 * Math.sin(x * 60)),
+        (u, v) => {
+          const width = (to - from) * w * (1 - lean * v)
+          const x = from * w + u * width
+          const y = foot + v * (top - foot)
+          return [x - e, y, z + 0.06 * folds(x - e, y, 12)]
+        },
+        cloth(0xeeeae0, 12),
       ),
     )
-  const tones = [0x3f5b66, 0x9a5b34, 0x2f3230, 0xcfc7ae, 0x6f7f56]
-  for (let i = 0; i < 4; i++) {
-    const h = 0.24 + 0.3 * roll(),
-      r = 0.1 + 0.08 * roll()
+  const pot = (u: number, y: number, z: number, tone: Paint, line: [number, number][]) =>
+    parts.push(vase(line, 28, tone).translate(u * w - e, y, z))
+  // A block for a piece to stand on.
+  const block = (u: number, z: number, wide: number, tall: number, tone: number) =>
+    parts.push(slab(u * w - e, 0, z, wide, tall, wide * 0.8, tone))
+  const coal = 0x24211f,
+    cream = 0xd9d2c0,
+    ash = 0x9d978a
+  // A round vase with a small lip, a little lower than it is wide.
+  const globe = (r: number): [number, number][] => [
+    ...Array.from({ length: 13 }, (_, i): [number, number] => {
+      const a = 0.45 + (i / 12) * 2.25
+      return [r * Math.sin(a), 0.86 * r * (Math.cos(0.45) - Math.cos(a))]
+    }),
+    [r * 0.42, r * 1.63],
+    [r * 0.5, r * 1.72],
+  ]
+  const tall = (r: number, y: number): [number, number][] => [
+    [r * 0.55, 0],
+    [r * 0.62, 0.03 * y],
+    [r * 0.92, 0.3 * y],
+    [r, 0.55 * y],
+    [r * 0.86, 0.75 * y],
+    [r * 0.45, 0.9 * y],
+    [r * 0.42, 0.96 * y],
+    [r * 0.5, y],
+  ]
+  // A dish on edge, its hollow towards the street.
+  const dish = (u: number, y: number, z: number, r: number, rim: number, well: number, share: number) =>
     parts.push(
       vase(
         [
-          [r * 0.5, 0],
-          [r, h * 0.55],
-          [r * 0.8, h * 0.85],
-          [r * 0.4, h],
+          [r * 0.5, -0.02],
+          [r * 0.97, 0.044],
+          [r, 0.056],
+          [r * 0.94, 0.05],
+          [r * (share + 0.06), 0.016],
+          [r * share, 0.004],
+          [0.001, 0],
         ],
-        10,
-        tones[Math.floor(roll() * 5)],
-      ).translate((-0.3 + 0.2 * i) * w, 0.1 + (i % 2) * 0.18, -0.005),
+        40,
+        (x, _y, q) => (Math.hypot(x, q) < r * (share + 0.03) ? well : rim),
+      )
+        .rotateX(Math.PI / 2 - 0.16)
+        .translate(u * w - e, y, z),
     )
-  }
-  const g = fuse(...parts)
-  // Squeeze the shelf into the shallow case behind the glass line.
-  g.scale(1, 1, 0.35)
-  return g
+  if (show === 'pots') {
+    curtain(0, 0.17, 0, 0.6 * h, -0.2, 0.25)
+    pot(0.25, 0, -0.42, coal, tall(0.15, 0.84))
+    block(0.42, -0.34, 0.24, 0.09, cream)
+    pot(0.42, 0.09, -0.34, ash, [
+      [0.09, 0],
+      [0.1, 0.02],
+      [0.1, 0.24],
+      [0.13, 0.32],
+      [0.12, 0.33],
+    ])
+    block(0.6, -0.48, 0.26, 0.44, coal)
+    pot(0.6, 0.44, -0.48, cream, globe(0.12))
+    block(0.8, -0.34, 0.22, 0.08, cream)
+    pot(0.8, 0.08, -0.34, ash, tall(0.085, 0.36))
+  } else if (show === 'charger') {
+    curtain(0, 0.17, 0, 0.6 * h, -0.2, 0.2)
+    pot(0.3, 0, -0.4, coal, tall(0.17, 0.66))
+    // Its pale upper part, read as a cup that opens out of the dark neck.
+    pot(0.3, 0.65, -0.4, cream, [
+      [0.06, 0],
+      [0.066, 0.05],
+      [0.088, 0.13],
+      [0.118, 0.2],
+      [0.112, 0.202],
+    ])
+    for (const [u, r, z] of [
+      [0.48, 0.1, -0.3],
+      [0.59, 0.12, -0.36],
+      [0.69, 0.085, -0.26],
+    ])
+      pot(u, 0, z, u > 0.55 && u < 0.6 ? cream : ash, [
+        [r * 0.5, 0],
+        [r * 0.55, 0.02],
+        [r, 0.17],
+        [r * 0.96, 0.21],
+        [r * 0.9, 0.2],
+      ])
+    block(0.8, -0.52, 0.3, 0.36, coal)
+    dish(0.8, 0.54, -0.5, 0.19, cream, 0x3b3530, 0.36)
+  } else if (show === 'pair') {
+    curtain(0, 0.25, 0.42, 1.0, -0.3)
+    curtain(0.52, 0.8, 0.42, 1.0, -0.3)
+    for (const [u, r] of [
+      [0.12, 0.1],
+      [0.72, 0.09],
+    ]) {
+      block(u, -0.22, 0.2, 0.34, coal)
+      pot(u, 0.34, -0.22, cream, globe(r))
+    }
+    dish(0.44, 0.2, -0.24, 0.2, ash, 0x8b8579, 0.55)
+  } else if (show === 'cloth') {
+    curtain(0, 0.72, 0, 0.56 * h, -0.34, 0.08)
+    block(0.28, -0.16, 0.5, 0.36, coal)
+  } else curtain(0, 0.17, 0, 0.6 * h, -0.2, 0.2)
+  return fuse(...parts)
 }
 // The square hall of the review: middle and depth behind the entrance wall.
 const square = { z: -8.55, w: 9.94, d: 8.4, ledge: 6.85, top: 8.75 }
@@ -449,11 +593,12 @@ function review() {
     if (front) return
     finish('plaster', () => box(0, shop, -0.15, length + 0.02, wing - shop, 0.3, chalk))
     finish('paint', () => box(0, wing - 0.06, -0.13, length + 0.12, 0.1, 0.42, ebony))
-    finish('plaster', () => box(0, 0, -0.33, length - 0.1, shop, 0.2, 0x6c6358))
+    finish('plaster', () => box(0, 0, -0.12 - alcove, length - 0.7, shop, 0.2, 0x6c6358))
     // Shop windows on the streets and, by pc-esplanade-night, on the garden side.
     // Only the wall toward the gallery is plain, which is a guess.
     if (i === 2) finish('plaster', () => box(0, 0, -0.12, length, shop, 0.24, chalk))
-    else shopWall(length, i === 4 ? 3 : i % 2 ? 1 : 2)
+    else
+      shopWall(length, i === 4 ? 3 : i % 2 ? 1 : 2, undefined, undefined, i ? [] : ['pots', 'charger'])
     if (i === 0 || i === 6) {
       const left = i === 0
       whole(
@@ -477,7 +622,7 @@ function review() {
     finish('plaster', () => {
       for (const s of both) {
         box((s * (half + door.half)) / 2, shop, -0.15, half - door.half, door.top - shop, 0.3, chalk)
-        box((s * (half + door.half)) / 2, 0, -0.33, half - door.half, shop, 0.2, 0x6c6358)
+        box((s * (half + door.half)) / 2, 0, -0.12 - alcove, half - door.half, shop, 0.2, 0x6c6358)
       }
       box(0, door.top, -0.15, 2 * half, shoulder - door.top, 0.3, chalk)
       box(0, shoulder, -0.15, 2 * hall, soffit - shoulder, 0.3, chalk)
@@ -497,7 +642,8 @@ function review() {
       box(-0.5, square.ledge, square.z + 0.02, square.w + 1.12, 0.26, square.d + 0.12, ebony)
       box(0, square.top, square.z, square.w - 0.56, 0.03, square.d - 0.56, 0x5f5c55)
     })
-    for (const s of both) shopWall(0, 1, s > 0 ? door.half : -half, s > 0 ? half : -door.half)
+    for (const s of both)
+      shopWall(0, 1, s > 0 ? door.half : -half, s > 0 ? half : -door.half, [s > 0 ? 'cloth' : 'pair'])
     // Doorway: a black band laid with staggered white bricks.
     const w = 0.44
     finish('paint', () => {
@@ -561,6 +707,7 @@ function hallway() {
   return fuse(
     wall([-w, 0, 0.1], [-w, 0, -d], [0, h, 0]),
     wall([w, 0, -d], [w, 0, 0.1], [0, h, 0]),
+    wall([-w, 0, -d], [w, 0, -d], [0, h, 0]),
     wall([-w, h, -d], [w, h, -d], [0, 0, d + 0.1]),
     wall([-w, 0, 0.1], [w, 0, 0.1], [0, 0, -d - 0.1]),
     // Patterned hanging over a pair of dark panelled doors.

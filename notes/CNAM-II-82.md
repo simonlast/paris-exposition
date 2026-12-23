@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:34Z
+seen: 2026-12-23T12:23Z
 expect: 6.5
 why: Fewer blinds would open the upper floor as in the plate.
 ---
@@ -15,6 +15,8 @@ The garden side of the Japanese house with its annexe, stacked tiled roofs, long
 The house itself is described best by its three colour photographs, [[A45712S]], [[A46150S]] and [[A47063S]].
 
 The banded mast before the gate carries the flag of Japan, which [[A45712S]] and the air photograph D-117_0024 show. It stands between two rough posts, as here.
+
+Pale paper stands behind some of the glazed screens to the avenue and the west, and a dim room behind others, leaf by leaf as here.
 
 ## What still differs
 

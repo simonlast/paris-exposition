@@ -832,7 +832,8 @@ function flags(f: Form) {
 }
 
 // The round pier that leans out at the south-east corner, with the flagstaff in its head. Plate
-// II-79 shows it whole. The height of the staff is inferred, it leaves the plate.
+// II-79 shows it whole. The staff leaves that plate, but the air photograph D-117_0024 shows its
+// head, 13.2 m up to within a metre, and the flag of `greece()` in src/flags/stray.ts.
 function mast(f: Form) {
   const { x, z } = post
   f.use('plaster', foot)

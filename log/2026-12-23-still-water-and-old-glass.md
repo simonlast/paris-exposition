@@ -19,9 +19,12 @@
 - The Japanese house has its flag, on a tall mast banded in black and white. An air photograph of October shows both, and a corner of them stands in A45712S.
 - Shop windows mirror the trees behind you. They were left out unless they also stood in view.
 - The workshop windows of the diamond pavilion have a true mirror, as in A47092S.
+- The Greek house flies its flag. The air photograph of 9 October shows a pale cloth on its staff, and puts the head of the staff 13.2 m up, to within a metre.
+- Behind the screens of the Japanese house stands pale paper or a dim room, leaf by leaf after CNAM-II-82. All were nearly black.
+- Rouard and Puiforcat have deep shop windows with the blinds, curtains and pots that plate XL of the report shows (CNAM-II-40), behind a true mirror. The guessed vases are gone.
 - White lines along mirrored roof edges are gone: only taps near the distance that was met are averaged.
 - The end windows of Nancy have two bars across, as in A46211S.
-- One tall jet runs in Moser's garden, after plate LVI of volume XI.
+- One tall jet runs in Moser's garden, after plate LVI of volume XI. Its drops are fine streaks that let the light through. White dashes looked like confetti.
 - The windows of Place Clichy are folded panes, as their mirror images in A45499S prove, and mirror the nude and the fence.
 - La Maîtrise's long windows and Pomone's salon have clear glass before their drawn curtains. The crowns that were painted on the cloth are gone.
 
