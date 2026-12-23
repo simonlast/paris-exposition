@@ -1408,6 +1408,8 @@ export async function glOver(
     const p = s.program!
     const f = s.draw
     if (p.failed || !p.about || p.waits) return
+    // Whoever only asks what a picture needs draws it into nothing, and that is no work.
+    if (on.has(C.SCISSOR_TEST) && !(s.scissor[2] && s.scissor[3])) return
     // Pictures first, as what they are decides the layout.
     const { about } = p
     const bound = boundOf(p)
