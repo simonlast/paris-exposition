@@ -677,6 +677,7 @@ const resting = new Set([
   'alpes-roses',
   'colonial-lion',
   'colonial-lion-right',
+  'hanak',
   'petit-tympanum-low',
   'petit-tympanum-high',
 ])
