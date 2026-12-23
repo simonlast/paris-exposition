@@ -1423,7 +1423,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 
 layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
 
-1. The tall conifer beside the pergola is gone. Only thin twigs stand there, and a dark window shows that the photograph does not have
+1. The tall conifer beside the pergola has thinned to bare twigs, and a dark window shows through that the photograph does not have
 2. Shaded plaster is covered in repeating blotches like fish scales, on the tower, the stepped house and the wall behind the seat
 3. Ivy buries the chequered pillars of the pergola. The photograph has them clear, with light climbers
 4. The light is grey and chilly on the sunlit stone, where the older picture had warm sun against cool shade
@@ -1431,7 +1431,7 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 6. The brown panel looks like melted plastic, where the photograph has a dark opening
 7. The doors in the arcade are like pasted boards
 
-**Next:** The tall conifer beside the pergola is gone. It stood there in release 19, and a dark window shows in its place.
+**Next:** The tall conifer beside the pergola has thinned to bare twigs, and a dark window shows through it. In release 19 it had its mass.
 
 ## A45494
 
