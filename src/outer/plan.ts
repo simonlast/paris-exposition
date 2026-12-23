@@ -215,7 +215,8 @@ export const bretagne = {
     [0, 0],
     [11.86, 0],
     [16.5, -4.8],
-    [16.5, -17.5],
+    // Seen from both sides in A45440 and A45610S, two metres further along than on plate IX.
+    [17.1, -19.9],
     [12, -21.7],
     [0.8, -21.7],
     [0, -20.25],
@@ -490,7 +491,7 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
       on(-post.z1, parapet.deep - post.z1, parapet.end, post.l) ||
       on(-post.z1, 0.8, parapet.end - 0.1, parapet.end + 0.28) ||
       on(16.6, 17.2, -31.1, -25.35) ||
-      on(16.7, 17.4, -23.8, -20.7)
+      on(17, 17.4, -23.8, -19.8)
     )
   }
   if (ref === '119') {
@@ -894,10 +895,10 @@ export const outerTrees: {
       width: [0.33, 0.33][i],
     }
   }),
-  // By Ti Breiz: the chestnut of A45611S beside the road, whose foot was read on the
-  // plate. Those behind the house in A45689S and plate II-60 are in the rows of the
+  // By Ti Breiz: the young chestnut of A45610S and A45611S beside the walk. Foot, height and
+  // crown were read on the first, whose camera stands on the bakery. Those behind the house in A45689S and plate II-60 are in the rows of the
   // avenue, src/gates/albertTrees.ts.
-  ...([[21.13, -19.4, 13.6, 1.2, 0.8]] as [number, number, number, number, number][]).map(
+  ...([[21.44, -18.16, 6.8, 1.2, 0.76]] as [number, number, number, number, number][]).map(
     ([u, v, height, angle, width]) => {
       const { x, z, bearing } = outer.Bretagne
       const a = (bearing * Math.PI) / 180,

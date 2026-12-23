@@ -36,12 +36,12 @@ const low = {
   crest: 5.82,
   a: [12, 0.7],
   b: [17.22, -4.33],
-  c: [17.22, -17.8],
+  c: [17.78, -20.22],
   d: [12.27, -22.4],
   A: [11.83, -2.51],
   B: [13.77, -4.38],
-  C: [13.77, -17.55],
-  D: [11.87, -19.32],
+  C: [14.3, -18.87],
+  D: [11.87, -19.84],
 }
 export const outline: P[] = bretagne.walls as unknown as P[]
 
@@ -766,7 +766,7 @@ function lowRooms(f: Form) {
     block(f, length - 0.33, 0.2, 0.0, 0.7, 0.3, 0.1)
   }
   face(a, b, (length) => bay(length, 1.24, 4.94))
-  face(c, d, (length) => bay(length, 1.4, 4.35))
+  face(c, d, (length) => bay(length, 0.95, 4.3))
   // The front to the road, with a porch cut back between two granite piers.
   const { near, far, deep, floor } = bretagne.porch
   face(b, c, (length) => {
@@ -850,7 +850,8 @@ function lowRooms(f: Form) {
         -deep / 2 + 0.12,
         steps.top - x,
         (floor * (i + 1)) / steps.count,
-        deep + 0.24,
+        // Each a hair shorter than the one above, or their ends flicker in one another.
+        deep + 0.24 - 0.012 * (steps.count - 1 - i),
         0.015,
       )
     }
@@ -881,6 +882,27 @@ function lowRooms(f: Form) {
   band(p(low.C, y + 0.03), p(low.D, y + 0.03))
   band(p(low.A, y + 0.03), [11.87, 3.5, 0.14])
   band(p(low.D, y + 0.03), [12.02, 3.5, -21.95])
+  // Rafters show under the eaves (A45440).
+  const wide = 0.62
+  for (const [i, q, r] of [
+    [1, low.a, low.b],
+    [2, low.b, low.c],
+    [3, low.c, low.d],
+  ] as [number, number[], number[]][]) {
+    const [m, n] = [outline[i], outline[(i + 1) % outline.length]]
+    const l = Math.hypot(n[0] - m[0], n[1] - m[1])
+    const count = Math.round(l / wide)
+    const [tx, tz] = [(n[0] - m[0]) / l, (n[1] - m[1]) / l]
+    for (let k = 0; k <= count; k++) {
+      const t = 0.08 + ((l - 0.16) * k) / count
+      const at = (e: number, y: number): XYZ => [m[0] + tx * t - tz * e, y, m[1] + tz * t + tx * e]
+      // Out to the eave, square to the wall.
+      const long = Math.abs((q[0] - m[0]) * -tz + (q[1] - m[1]) * tx + (r[0] - n[0]) * -tz + (r[1] - n[1]) * tx) / 2
+      const rise = (low.crest - low.eave) / 3.45
+      f.use('wood', 0x6b5b4e, f.vary(0.08))
+      f.bar(at(-0.06, low.eave + (long + 0.06) * rise - 0.13), at(long - 0.04, low.eave - 0.1), 0.075, 0.11)
+    }
+  }
   const out = 0.07
   gutter(f, [low.a[0] + out, eave, low.a[1] + out], [low.b[0] + out, eave, low.b[1] + out], 0.065)
   gutter(f, [low.b[0] + out, eave, low.b[1]], [low.c[0] + out, eave, low.c[1]], 0.065)

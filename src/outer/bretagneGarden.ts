@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 import { raised } from '../cours/form.ts'
-import { grassPlot } from '../gardens.ts'
+import { grassPlot, sow } from '../gardens.ts'
 import { card, teaCard } from '../signs/teaCard.ts'
 import { globes } from '../albert/boulangerieRoof.ts'
 import { chair } from './alsace.ts'
@@ -14,6 +14,7 @@ const white = [0xd2cec3, 0xd8d4ca, 0xccc7bb, 0xd4d0c5, 0xdad6cc]
 const rust = 0x502821
 const clay = 0x986349
 const line = 16.88
+const foot = 0.3
 const piers = [-23.62, -25.55, -27.3, -29.05, -30.85]
 const pots: [number, number, number, number][] = [
   // Along the beam, then on the steps of the low wall.
@@ -22,11 +23,12 @@ const pots: [number, number, number, number][] = [
   [line, 2.33, -26.35, 0.18],
   [line, 2.34, -28.4, 0.2],
   [line, 2.36, -30.1, 0.2],
-  [17.25, 0.6, -21.05, 0.2],
-  [17.2, 0.6, -21.7, 0.2],
-  [17.3, 0.33, -22.05, 0.11],
-  [17.25, 0.33, -22.9, 0.12],
+  [17.22, 0.52, -20.22, 0.2],
+  [17.22, 0.52, -21.98, 0.14],
+  [17.22, 0.36, -22.85, 0.09],
 ]
+// The pot of white daisies between them, in full flower in A45440.
+const daisies = { x: 17.22, y: 0.26, z: -21.1, r: 0.12 }
 
 // Whitewashed brick: every course laid stone by stone, none quite true.
 function brick(f: Form, x: number, z: number, w: number, d: number, from: number, to: number) {
@@ -220,17 +222,16 @@ function table(f: Form, x: number, z: number) {
   }
 }
 
-export function teaTerrace(f: Form) {
+function bricks(f: Form) {
   // Low stepped wall from the grass to the first pier, on a tarred foot.
   const low: [number, number, number][] = [
-    [-20.76, -21.4, 0.6],
-    [-21.4, -21.9, 0.6],
-    [-21.9, -23.38, 0.33],
+    [-19.9, -20.7, 0.52],
+    [-20.7, -21.75, 0.26],
+    [-21.75, -22.4, 0.52],
+    [-22.4, -23.38, 0.36],
   ]
   for (const [a, b, h] of low) brick(f, 17.2, (a + b) / 2, 0.3, a - b, 0.02, h)
-  brick(f, 17.2, -21.12, 0.3, 0.26, 0.6, 0.67)
-  f.use('stone', 0x3a3a3a)
-  f.box(17.2, 0, -22.07, 0.38, 0.1, 2.6, 0.01)
+  brick(f, 17.27, -21.62, 0.17, 0.17, 0.26, 0.5)
   piers.forEach((z) => {
     brick(f, line, z, 0.44, 0.44, 0.42, 2.14)
     brick(f, line, z, 0.56, 0.56, 0, 0.42)
@@ -270,14 +271,13 @@ export function teaTerrace(f: Form) {
       )
     }
   }
-  f.use('stone', 0x343434)
-  f.box(line + 0.03, 0, -28.3, 0.74, 0.08, 5.9, 0.01)
   // Beam of painted boards with a row of round tile ends.
   f.use('plaster', rust)
-  f.box(line, 2.14, -26.95, 0.34, 0.14, 8, 0.008)
-  f.box(line + 0.18, 2.12, -26.95, 0.025, 0.18, 8, 0.005)
+  f.box(line, 2.14, -26.7, 0.34, 0.14, 8.5, 0.008)
+  f.box(line + 0.18, 2.12, -26.7, 0.025, 0.18, 8.5, 0.005)
   // Clear round bulbs along its edge: bright against the shade in A45440, dark rings in A45611S.
-  globes(f, [line + 0.215, 2.27, -23.05], [line + 0.215, 2.27, -30.9], 0.038, 0.2, 'pane')
+  globes(f, [line + 0.215, 2.27, -22.55], [line + 0.215, 2.27, -30.9], 0.038, 0.2, 'pane')
+  pot(f, daisies.x, daisies.y - 0.01, daisies.z, daisies.r)
   for (const [x, y, z, r] of pots) {
     pot(f, x, y - 0.03, z, r)
     pelargonium(f, x, y + r * 1.5, z, r)
@@ -327,6 +327,15 @@ export function teaTerrace(f: Form) {
         )
     })
   })
+}
+export function teaTerrace(f: Form) {
+  // Walls and piers stand on a tarred foot. A45440 and A45610S both put the bricks this far
+  // above the walk.
+  f.use('stone', 0x363636)
+  f.box(17.2, 0, -21.6, 0.38, foot, 3.5, 0.012)
+  f.box(line, 0, piers[0], 0.64, foot, 0.64, 0.012)
+  f.box(line + 0.03, 0, -28.2, 0.74, foot, 6.1, 0.012)
+  f.at(0, foot, 0, 0, () => bricks(f))
   // Granite kerb of the little lawn, with an upright stone at its end.
   for (const [x, w] of [
     [17.62, 0.5],
@@ -400,6 +409,16 @@ export function teaTerrace(f: Form) {
 
 export function bretonGarden() {
   const turf = () => 0.06
+  const { x, y, z, r } = daisies
+  sow(
+    'daisy',
+    Array.from({ length: 34 }, (_, i) => {
+      const a = i * 2.4,
+        out = 0.27 * Math.sqrt((i + 0.5) / 34)
+      // A round bush: the stems at the rim are shorter.
+      return [x + out * Math.cos(a), foot + y + r * 1.5, z + out * Math.sin(a), 1.25 - 1.2 * out]
+    }),
+  )
   grassPlot(
     'breiz-south',
     [
@@ -421,10 +440,9 @@ export function bretonGarden() {
   grassPlot(
     'breiz-road',
     [
-      [16.62, -13.9],
-      [16.62, -17.5],
-      [14.5, -19.5],
-      [17, -20.7],
+      [16.98, -13.9],
+      [17.22, -19.9],
+      [17.45, -20.75],
       [18.6, -21.1],
       [19, -18],
       [18.8, -14.2],
