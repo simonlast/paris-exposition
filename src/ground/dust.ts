@@ -20,16 +20,18 @@ float hollows(vec2 p){
 // How the ground lies between shape and grain, 5 cm to 3 m: raked thin here and thick
 // there, pressed by heels, settled. Two turned samples whose repeats never meet. The
 // picture is as rough at every size as the path in A45557S. Mean 0, about -1 to 1.
-float lies(vec2 p,float blur){
+// 'own' is the level of a picture, laid at one metre, whose texel covers the pixel.
+float lies(vec2 p,float own){
   vec2 a=mat2(.8,.6,-.6,.8)*p, b=mat2(.342,-.94,.94,.342)*p;
-  return 1.1*texture(wearMap,a*.287+.13,blur).b+.9*texture(wearMap,b*.0817+.41,blur).b-1.;
+  return 1.1*textureLod(wearMap,a*.287+.13,max(0.,own-1.8)).b+.9*textureLod(wearMap,b*.0817+.41,max(0.,own-3.6)).b-1.;
 }
 // The same without what is wider than a hand's breadth or two, for clods and heel marks.
-float clods(vec2 p,float px){
+float clods(vec2 p,float own){
   vec2 a=mat2(.8,.6,-.6,.8)*p*.71, b=mat2(.342,-.94,.94,.342)*p*.43;
-  float own=log2(max(px*512.,1.));
-  return 1.9*(texture(wearMap,a).b-textureLod(wearMap,a,max(own,6.)).b+texture(wearMap,b).b-textureLod(wearMap,b,max(own,5.5)).b);
+  return 1.9*(textureLod(wearMap,a,max(0.,own-.5)).b-textureLod(wearMap,a,max(own,6.)).b+textureLod(wearMap,b,max(0.,own-1.2)).b-textureLod(wearMap,b,max(own,5.5)).b);
 }
+// Call this once in a program and choose what goes in beforehand. Written out five times,
+// the ground's shader took 146 ms of a frame on a Mac at the avenue's end instead of 29.
 // 'lane' is metres across and along the traffic, 'more' extra loose stone, 'uneven' how roughly it lies.
 Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven){
   Dusty d; float px=max(length(dx),length(dy));
@@ -48,8 +50,7 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   // Up close dark patches look damp. There the stones and their shade tell the shape.
   // On loose gravel they stay weak: seen flat, a dark patch a hand wide turns into a dash.
   float calm=mix(.12,mix(1.,.3,crisp),smoothstep(.005,.022,px));
-  // Held at rest: read as below it took 117 ms of a frame on a Mac at the avenue's end.
-  float slow=0., small=0., bed=(mix(.38,.16,crisp)*slow+small)*calm;
+  float own=log2(max(px*360.,1.)), slow=lies(p,own), small=clods(p,own), bed=(mix(.38,.16,crisp)*slow+small)*calm;
   // Small hollows, a few to a pace, where the stones were kicked out.
   float pock=smoothstep(.42,.8,-small-.12*slow);
   // Loose stone lies in the thick places, and the hollows are trodden bare.
@@ -82,6 +83,10 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   // Hollows and ruts turn towards the sun and away from it.
   float e=.05+px, h=hollows(p);
   d.tilt-=.9*vec2(hollows(p+vec2(e,0.))-h,hollows(p+vec2(0.,e))-h)/e;
+  if(uneven>0.&&px<.06){
+    float w=.02+px;
+    d.tilt-=.024*uneven*(1.-.7*far*crisp)*(1.-smoothstep(.03,.06,px))*vec2(lies(p+vec2(w,0.),own)-slow,lies(p+vec2(0.,w),own)-slow)/w;
+  }
   return d;
 }
 `

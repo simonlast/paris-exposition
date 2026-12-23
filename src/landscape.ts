@@ -507,9 +507,7 @@ export function landscape(
       groundBox(4, -9, (s * (depth + 12.65)) / 2, 46, 9, depth - 12.65, bankTones)
       if (s > 0) {
         southeastLanding()
-        for (const [a, b] of [
-          [-landWest, westApron.start],
-        ])
+        for (const [a, b] of [[-landWest, westApron.start]])
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
         carrousel()
@@ -846,7 +844,8 @@ export function landscape(
   // and L'Illustration, and a photograph from the west shows no tree in front (00159555).
   // From Moser's garden to the fountain by Roux-Spitz plan VI, A45406S and plate LVI know them all.
   const surveyed = (t: Planting) =>
-    (t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160) || (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152) ||
+    (t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160) ||
+    (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152) ||
     (t.x > 150 && t.x < 216 && t.z > -194 && t.z < -177.5)
   const kept = trees
     .concat(quayRoadTrees)
@@ -881,7 +880,10 @@ export function landscape(
     const river = t.z + 0.1 * t.x - 56,
       along = stationOf([t.x, t.z])
     if (t.lift) return false
-    return inFormerRiver(t.x, t.z) || (river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1)
+    return (
+      inFormerRiver(t.x, t.z) ||
+      (river > 0 && river < 21.7 && along > 130 && along < eastApron.underHall + 1)
+    )
   }
   // The rows from the station to the river road. A47096S has open sky over the
   // gallery roof in front of them, and one low crown at its left end.

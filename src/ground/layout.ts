@@ -557,18 +557,30 @@ export const crossingGLSL = `${stretchGLSL('toStretch')}
 vec3 crossing(vec2 p,float px,vec4 wear,vec4 fine){
   float d=99.;
   if(p.x<${tramway[0][0].toFixed(2)}&&abs(p.y+130.)<5.) d=${nearLine('toStretch', 'p', tramway)};
-  float bend=9.;
-  if(abs(p.y+147.)<10.)
-    bend=min(${gateTracks.map((line) => `abs(min(9.,${nearLine('toStretch', 'p', line)})-.72)`).join()});
+  float bend=9., slot=9.;
+  if(abs(p.y+147.)<10.){
+${gateTracks
+  .map(
+    (line) =>
+      `    { float off=min(9.,${nearLine('toStretch', 'p', line)}); bend=min(bend,abs(off-.72)); slot=min(slot,abs(off-.677)); }`,
+  )
+  .join('\n')}
+  }
   // Dirt packs along each rail, so from afar it is a dark line.
-  // The grooves of the bend lie on both sides of its rails.
-  float rail=min(bend,min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,abs(bend-.03)));
+  // The rails of the bend are grooved: a worn head 6 cm wide, with the slot for the flange on
+  // the inner side.
+  float rail=min(max(bend-.01,0.),min(abs(d-.75),abs(d-.05))),groove=min(min(abs(d-.718),abs(d-.779)),min(d,max(slot-.006,0.)));
   // Dust lies in patches, drawn out along the rows (A45523S).
   float tone=smoothstep(.12,.82,.52*wear.b+.06*fine.g+.42*textureLod(wearMap,p*vec2(.17,.62)+.4,2.5).b);
   vec2 at=vec2(floor(p.x/.215+.5*floor(p.y/.145))*.215,floor(p.y/.145)*.145)+.5*(wear.gb-.5), inside;
 ${relaid
   .map(
-    ([x, z, u, v]) => `  inside=min(at-vec2(${x.toFixed(1)},${z.toFixed(1)}),vec2(${u.toFixed(1)},${v.toFixed(1)})-at);
+    ([
+      x,
+      z,
+      u,
+      v,
+    ]) => `  inside=min(at-vec2(${x.toFixed(1)},${z.toFixed(1)}),vec2(${u.toFixed(1)},${v.toFixed(1)})-at);
   tone*=1.-.55*smoothstep(-.1,.2+px,min(inside.x,inside.y));`,
   )
   .join('\n')}

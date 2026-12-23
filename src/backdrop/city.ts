@@ -250,6 +250,9 @@ ${walks('vGround')}
     groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
+  // By the Pont des Invalides the fair's own ground lies below, with its gravel and street
+  // stones. The city's asphalt met both in straight lines. Now it ends across the avenue.
+  if(vGround.x>-286.&&vGround.x<-239.&&vGround.y<-60.&&vGround.y>(road<0.?-200.:-150.+.5*(noise2(other*1.7)-.5))&&(road>=0.||vGround.x>-250.)) discard;
   #ifdef OVER_SITE
   if(officeCourt(vGround)||moserFloor(vGround)) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and

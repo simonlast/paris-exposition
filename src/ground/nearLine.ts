@@ -1,5 +1,6 @@
-// GLSL for the distance to a line of points on the ground, written out stretch by stretch,
-// so that all that can be worked out beforehand is.
+// GLSL for the distance to a line of points on the ground, written out stretch by stretch.
+// It saves no time that can be measured: on a Mac the avenue's end took 144.6 ms with it and
+// 145.6 with arrays. What was slow there is told in dust.ts.
 const n = (v: number) => (v < 0 ? `(${v.toFixed(5)})` : v.toFixed(5))
 export const stretchGLSL = (name: string) => `
 float ${name}(vec2 p,vec2 from,vec2 along,float over){
