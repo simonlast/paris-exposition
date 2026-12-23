@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { keepPictures } from '../src/renderer/keep.ts'
-import { cameFrom, nameOf, originOf, starting } from '../src/renderer/pictures.ts'
+import { cameFrom, nameOf, originOf, starting, takeOver } from '../src/renderer/pictures.ts'
 import { halved } from '../tools/smallPictures.mjs'
 
 // Where a colour picture is made of its numbers.
@@ -160,4 +160,29 @@ test('Pictures that come after the opening go to the card a part a frame, before
   assert.deepEqual(copied[0].slice(-2), [2048, 2048])
   assert.deepEqual(closed.sort(), ['large', 'little', 'numbers'])
   assert.ok(maps.every((map) => map.image !== small && cards.has(map) && map.source.dataReady))
+})
+
+test('A full picture goes to the texture that took over its small one, not beside it', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => ({ ok: true, blob: async () => url }))
+  globalThis.createImageBitmap = async () => ({ width: 512, height: 512, close() {} })
+  t.after(() => delete globalThis.createImageBitmap)
+  const sent = []
+  const renderer = {
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
+    state: {},
+    properties: { get: () => ({}) },
+    initTexture: (map) => sent.push(map),
+    ...targets,
+  }
+  const brought = new T.Texture({ width: 64, height: 64, close() {} }),
+    used = new T.Texture()
+  cameFrom(brought, 'statue', true, { width: 512, height: 512, level: 3 })
+  starting.set(brought.source, { map: brought, since: performance.now() })
+  takeOver(used, brought, true)
+  const camera = new T.PerspectiveCamera()
+  // Nothing hangs it anywhere, as with a statue that was joined with others.
+  keepPictures(renderer).step(camera, 900)
+  while (!sent.length) await new Promise((resolve) => setTimeout(resolve, 5))
+  assert.deepEqual(sent, [used])
+  assert.equal(used.image.width, 512)
 })
