@@ -6233,6 +6233,32 @@
      "Two orange balls hang on the mast"
     ],
     "holds": "Shops have the photograph's brown rough walls under pale caps, and the barges have their square end, railing, painted panels and moored boat"
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The same striped curtain hangs in nearly every shop; the photograph shows dark glass and displays",
+     "A large chestnut at the right hides half of the front of the house on the quay, with flat leaf cards; the photograph has no tree there",
+     "The sky is almost a flat white patch, with less cloud than before",
+     "A pale slab lies under the great arch",
+     "The winged horses are waxy, and the trophies on the shafts thin as stencils",
+     "Bright hedge on the quay that the photograph does not show, and parasols all alike",
+     "Ripples far off are stippled, as if combed",
+     "An arched blue window on the bridge, where the photograph has a small dark opening"
+    ],
+    "holds": "The banded pier with its second arch is there, the gold looks like metal, and sky against bridge reads as in the photograph"
    }
   ],
   "pictures": [

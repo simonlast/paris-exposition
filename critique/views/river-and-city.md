@@ -96,6 +96,19 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 8. The water repeats its ripples and shimmers in dots far off
 9. Two orange balls hang on the mast
 
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 1.5
+
+1. The same striped curtain hangs in nearly every shop; the photograph shows dark glass and displays
+2. A large chestnut at the right hides half of the front of the house on the quay, with flat leaf cards; the photograph has no tree there
+3. The sky is almost a flat white patch, with less cloud than before
+4. A pale slab lies under the great arch
+5. The winged horses are waxy, and the trophies on the shafts thin as stencils
+6. Bright hedge on the quay that the photograph does not show, and parasols all alike
+7. Ripples far off are stippled, as if combed
+8. An arched blue window on the bridge, where the photograph has a small dark opening
+
 **Next:** The columns are smooth cream. The photograph shows dark, rough stone all over.
 
 ## A73765X

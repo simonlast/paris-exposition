@@ -492,6 +492,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "brown cast over all stone, blank steps"
+      },
+      "A73764X": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "the same curtain in every shop, flat leaf cards"
       }
     }
   }
