@@ -876,6 +876,14 @@
         "shape": 2.5,
         "air": 2.5,
         "first": "the printed rubble and the crisp tower"
+      },
+      "A73796X": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "waxy carving and new-looking masonry"
       }
     }
   }

@@ -25460,6 +25460,30 @@
       "worst": "tall dark smeared wall"
      }
     ]
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The plaster is over-smooth, and the fan carving waxy with a bluish sheen",
+     "The dark space under the deck is a milky brown wall with thin, even struts",
+     "The boards at the stairs end in a ragged comb, and the masonry of the quay looks new, without the stains of the plate",
+     "The Eiffel Tower is too crisp and dark for the haze",
+     "The slats of the balustrade are clean, with gaps. The plate has weathered, nearly closed boarding",
+     "The sky is nearly blank"
+    ],
+    "holds": "The Trocadéro with its true towers, pale with distance, the coursed quay wall and the staging at the stairs"
    }
   ],
   "pictures": []
