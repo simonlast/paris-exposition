@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { catalogue, files, licences, subjects, thumb } from '../src/sources/catalogue.ts'
-import { comparisonViews } from '../src/matches.ts'
+import { comparisonViews, photoPath, thumbPath } from '../src/matches.ts'
 import { places as plots } from '../src/model.ts'
 import { noteMark } from './notes.mjs'
 
@@ -127,6 +127,24 @@ for (const s of all) {
 }
 for (const [id, s] of known)
   if (s.place && !known.has(s.place)) faults.push('Subject ' + id + ' · unknown place ' + s.place)
+// A copy that was cut short shows nothing, or half a picture.
+const whole = (path) => {
+  if (!existsSync(at(path))) return false
+  const b = readFileSync(at(path))
+  return path.endsWith('.webp')
+    ? b.toString('latin1', 0, 4) === 'RIFF' &&
+        b.toString('latin1', 8, 12) === 'WEBP' &&
+        b.readUInt32LE(4) + 8 <= b.length
+    : b.readUInt16BE(0) === 0xffd8 && b.subarray(-4096).includes(Buffer.from([0xff, 0xd9]))
+}
+for (const s of all)
+  if (s.title && thumb(s) && !whole('public/' + thumb(s)))
+    faults.push(s.id + ' · broken thumbnail. Delete it and run npm run sources')
+// The orbs and the archive show the thumbnail, the open comparison the photograph.
+for (const m of comparisonViews)
+  for (const path of [thumbPath(m), photoPath(m)])
+    if (!whole('public' + path.slice(1)))
+      faults.push(`Comparison ${m.id} · no picture at public${path.slice(1)}`)
 for (const m of comparisonViews)
   if (!byId.has(m.id)) faults.push('Comparison ' + m.id + ' · not in the catalogue')
 
