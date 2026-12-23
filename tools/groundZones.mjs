@@ -4,18 +4,59 @@
 // to compare without writing.
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { availableParallelism } from 'node:os'
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { PNG } from 'pngjs'
 import { chart, kerbPaths, roadway, setts, southEnd } from '../src/ground/layout.ts'
 import { clearGround } from '../src/model.ts'
 
 const { x: x0, z: z0, width: w, height: h, cell, range } = chart
-const far = new Float32Array(w * h).fill(1e3)
 const at = (i, j) => {
   const x = x0 + (i + 0.5) * cell,
     z = z0 + (j + 0.5) * cell
   return [z > 0 ? Math.min(x, southEnd) : x, z]
 }
-for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!clearGround(...at(i, j))) far[j * w + i] = 0
+// Every worker measures each nth row: whether it is built on, and the metres to
+// the road edge and into the setts.
+if (!isMainThread) {
+  const { first, every } = workerData
+  for (let j = first; j < h; j += every) {
+    const row = new Float32Array(3 * w)
+    for (let i = 0; i < w; i++) {
+      const p = at(i, j)
+      row.set([clearGround(...p) ? 1e3 : 0, roadway(...p), setts(...p)], 3 * i)
+    }
+    parentPort.postMessage({ j, row })
+  }
+  parentPort.close()
+  process.exit()
+}
+const far = new Float32Array(w * h),
+  edges = new Float32Array(2 * w * h)
+const every = Math.min(4, availableParallelism())
+let measured = 0
+const measuring = Promise.all(
+  Array.from(
+    { length: every },
+    (_, first) =>
+      new Promise((done, fail) => {
+        const worker = new Worker(new URL(import.meta.url), { workerData: { first, every } })
+        worker.on('message', ({ j, row }) => {
+          measured++
+          for (let i = 0; i < w; i++) {
+            far[j * w + i] = row[3 * i]
+            edges.set(row.subarray(3 * i + 1, 3 * i + 3), 2 * (j * w + i))
+          }
+        })
+        worker.on('error', fail)
+        worker.on('exit', done)
+      }),
+  ),
+)
+// This takes a while too, so trace the kerbs while the workers measure.
+const paths = kerbPaths()
+await measuring
+assert.equal(measured, h, 'A row of the ground was not measured.')
 // Two chamfer sweeps. Errors stay under 9 % of the distance.
 for (const [from, to, by] of [
   [0, w * h, 1],
@@ -38,8 +79,8 @@ const signed = (d) => Math.max(0, Math.min(255, Math.round(127.5 + (d / range) *
 for (let j = 0; j < h; j++)
   for (let i = 0; i < w; i++) {
     const k = 4 * (j * w + i)
-    png.data[k] = signed(roadway(...at(i, j)))
-    png.data[k + 1] = signed(setts(...at(i, j)))
+    png.data[k] = signed(edges[k / 2])
+    png.data[k + 1] = signed(edges[k / 2 + 1])
     png.data[k + 2] = Math.min(255, Math.round((far[j * w + i] / range) * 255))
     png.data[k + 3] = 255
   }
@@ -58,7 +99,7 @@ function thin(points) {
 }
 // Resample every kerb at close to one metre, the length of a stone. Store
 // x, z and the number of stones from the start.
-const kerbs = kerbPaths().map(({ points, closed }) => {
+const kerbs = paths.map(({ points, closed }) => {
   if (closed) points.push(points[0])
   const run = [0]
   for (let i = 1; i < points.length; i++)

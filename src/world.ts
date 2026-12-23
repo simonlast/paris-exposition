@@ -6,6 +6,7 @@ import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
+import { laterShapes, type Around } from './workshop/later.ts'
 import { finishFinePlants, lateBeds, openWithoutFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
 import { pavilions, promenade } from './district'
@@ -59,6 +60,17 @@ import { skyline } from './backdrop/index'
 import { loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
+// What the first view can show, whatever way it is drawn. `focal` is in pixels.
+function around(view: View, canvas: HTMLCanvasElement, focal: number): Around {
+  const { clientWidth: w, clientHeight: h } = canvas
+  const eye = new T.PerspectiveCamera(w < h ? 70 : 55, w / h, 0.1, 5000)
+  eye.position.set(view.x, eyeLevel(view), view.z)
+  eye.rotation.set(view.pitch * rad, -view.yaw * rad, 0, 'YXZ')
+  eye.updateMatrixWorld()
+  const all = eye.projectionMatrix.clone().multiply(eye.matrixWorldInverse)
+  return { eye: eye.position, view: new T.Frustum().setFromProjectionMatrix(all), focal }
+}
+
 export async function world(
   canvas: HTMLCanvasElement,
   markers?: (camera: T.PerspectiveCamera) => void,
@@ -68,7 +80,11 @@ export async function world(
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
-  const workshop = openWorkshop(!!opening)
+  // The sharpest that the first view can be, whatever the screen.
+  const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
+  // The new core cuts whole shapes, so it needs them all.
+  const core = new URLSearchParams(location.search).get('core')
+  const workshop = openWorkshop(opening && core === null ? around(opening, canvas, sharpest) : undefined)
   if (opening) {
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
@@ -189,17 +205,12 @@ export async function world(
   probe?.begin('pictures')
   kept?.look(scene)
   probe?.end()
-  // The sharpest that the first view can be, whatever the screen.
-  const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
   probe?.begin('joining')
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
-  const joined = probe?.apart
-    ? undefined
-    : joinParts(renderer, scene, new URLSearchParams(location.search).has('core'))
+  const joined = probe?.apart ? undefined : joinParts(renderer, scene, core !== null)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
-    const core = new URLSearchParams(location.search).get('core')
     for (const { items } of joined.groups)
       for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
     if (core) {
@@ -242,6 +253,9 @@ export async function world(
   renderer.setRenderTarget(null)
   // What the first view does without.
   const late = lateShapes(camera)
+  // Shadows that were drawn from light versions: those around the visitor, and all.
+  let recast = false,
+    complete = false
   let sendRest =
     opening &&
     (async () => {
@@ -253,7 +267,15 @@ export async function world(
         await late.start()
       }
       late.add(...lateStatues(statues, renderer, prepare, kept || undefined))
+      if (joined)
+        late.add(
+          ...laterShapes(scene, joined, sharpest, (balls) => {
+            recast ||= balls.some((ball) => ball.distanceToPoint(camera.position) < 70)
+          }),
+        )
       await Promise.all([late.start(), plants()])
+      complete = true
+      window.dispatchEvent(new Event('picture'))
     })
   probe?.end()
   let mirrorTime = -Infinity
@@ -395,7 +417,19 @@ export async function world(
       drawSite(renderer)
       probe?.end()
     }
-    if (updateShadow(v, lens)) {
+    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    const moved = !projection.equals(previous) || previousHeight !== canvas.height
+    // Once everything is there, the shadows that are drawn once are drawn again,
+    // while nobody moves.
+    if (complete && !late.left() && !moved) {
+      complete = false
+      detailSun.update(renderer, scene, sun)
+      passageSun.update(renderer, scene, sun)
+      drawSite(renderer)
+      recast = true
+    }
+    if (updateShadow(v, lens) || recast) {
+      recast = false
       sun.updateMatrixWorld()
       sun.target.updateMatrixWorld()
       renderer.shadowMap.needsUpdate = true
@@ -405,8 +439,6 @@ export async function world(
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
-    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    const moved = !projection.equals(previous) || previousHeight !== canvas.height
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)

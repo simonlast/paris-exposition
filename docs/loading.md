@@ -12,7 +12,13 @@ New detail should not make anyone wait at the main gate. For pictures this happe
 4. What joins the scene after opening must be shown to `kept.look()` once it has its shape.
 5. Give two pictures different file names in `src`. Two of one name always come in full.
 
-For shapes there is one queue, `lateShapes` in `src/renderer/late.ts`. It knows nothing about statues or plants, which both use it. Give it, for each shape, where it stands (`ball`), from how far away its lighter form is drawn anyway (`reach`), how to fetch it (`ready`) and how to put it in place (`show`). It fetches what a visitor would miss most first, by distance, size and view, and changes a shape only where nobody sees it. The lighter form must be in the scene from the start. A new statue needs nothing for this.
+Large shapes that the build makes ahead also do this by themselves. The build looks at the whole fair once it stands, and gives every shape of more than 2,000 triangles a light version (`tools/light.mjs`): the same corners, fewer of them, up to 5 cm off, or 11 cm for what is further than 150 m from the main gate. The site opens with those. What the opening view would show too coarsely comes in full before the first picture, and the rest follows by view. Three things to know:
+
+1. A builder that only places a shape needs nothing. One that changes the numbers of a ready-made shape, or draws it in changing places, simply gets it in full.
+2. If you make one geometry from another after unpacking, say so with `followsFrom` in `src/renderer/later.ts`, so that the full shape goes the same way.
+3. If you decide something by the number of triangles, ask `cornersOf` there. The list itself may be that of the light version.
+
+For everything that comes later there is one queue, `lateShapes` in `src/renderer/late.ts`. It knows nothing about statues or plants, which both use it. Give it, for each shape, where it stands (`balls`, one or more), from how far away its lighter form is drawn anyway (`reach`), how to fetch it (`ready`) and how to put it in place (`show`). It fetches what a visitor would miss most first, by distance, size and view, and changes a shape only where nobody sees it. The lighter form must be in the scene from the start. A new statue needs nothing for this.
 
 ## Where the wait comes from
 
@@ -51,7 +57,7 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.
 - 600 MB of geometry. That is a guard and not a limit of the device, so do not thin visible detail to fit under it.
 - Loading no more than four times as long as M95.
-- The first visit downloads about 200 MB before the first picture, more than half of it ready-made shapes. Shapes far from the main gate still add to that wait. Pictures no longer do, apart from about 3 MB for all small versions together.
+- Before the first picture a visit downloads small versions of all pictures (3 MB) and light versions of all large shapes (81 MB with the small shapes, which come whole wherever they stand), plus in full what the opening view shows: 115 MB in all from the main gate.
 
 ## Judging it
 

@@ -544,6 +544,20 @@
    "*"
   ]
  },
+ "panoramax-rue-de-constantine": {
+  "type": "photograph",
+  "title": "Rue de Constantine today, a picture every few metres",
+  "maker": "Immergis for the City of Paris",
+  "date": "9 July 2024",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=0138bdd7-6b9e-4e2f-9b0e-ebd062fadc40",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "The east side of the rue de Constantine house by house: doors, window grilles, carved brackets, channelled stone and balconies of the fronts that still stand.",
+  "supports": [
+   "view-esplanade"
+  ]
+ },
  "panoramax-rue-fabert": {
   "type": "photograph",
   "title": "Rue Fabert today, a picture every few metres",

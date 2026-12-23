@@ -105,8 +105,9 @@ function cityTrees() {
   const random = lcg(7919)
   for (let i = 0; i < plan.trees.length; i += 3) {
     const [x, z, h] = plan.trees.subarray(i, i + 3)
-    // The rows of the Cours Albert Ier stand where the plans of 1925 put them.
-    if (x > -665 && x < -278 && z > -95 && z < -8) continue
+    // The rows of the Cours Albert Ier stand where the plans and the air photograph of
+    // 1925 put them, also on the strip before the houses.
+    if (x > -665 && x < -278 && z > Math.min(-95, -146 - 0.1 * x) && z < -8) continue
     if (palaceGarden(x, z)) continue
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
@@ -115,6 +116,8 @@ function cityTrees() {
   sites.push([-151, 235, 11, 0.4], [-146.5, 242, 9.5, 0.7])
   // Three more in the garden at the corner of the rue de l'Université.
   sites.push([-145, 290.5, 11, 0.3], [-153, 289, 12, 0.55], [-161.5, 290, 11, 0.8])
+  // One behind the porter's lodge at the quay end of the rue Fabert, from the plan.
+  sites.push([-143, 200, 9, 0.6])
   return sites.concat(vista)
 }
 // In A46338S trees close the avenue behind the Porte d'Honneur from side to

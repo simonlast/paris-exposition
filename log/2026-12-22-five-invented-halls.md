@@ -24,9 +24,9 @@ Plots 72, 73, 74, 101 and 103 were tall made-up halls. The report's plans VI and
 ## Inferred
 - Élégance: all colours, both sides, the back. Its winged figures are left out.
 - Le Clos-Normand: colours, the glass between the posts, plain shut doors. No name.
-- Ringuet: the west half of its south front and the north front repeat the window A45691 shows. The dark board at the corner carries words nobody can read, so it is left out.
+- Ringuet: the north front repeats the windows of the south. The line of small letters under the name is left out. The dark board at the corner carries words nobody can read, so it is left out.
 - Limoges: the room of show windows behind, with shut doors. Alpes-Maritimes: the house behind the wall.
 
 ## Open
 - The winged figures of the Élégance, if a sharper picture is found.
-- Statues that have not passed the check from all sides rest and are not drawn. `resting` in `src/sculptureSites.ts` names them. From these plots: the peacock of Limoges (holes behind, stick for a leg, no eye) and the panel of roses.
+- Statues that have not passed the check from all sides rest and are not drawn. `resting` in `src/sculptureSites.ts` names them. From here: the seated towns of the Concorde (open seams behind), the peacock of Limoges (holes behind, stick for a leg, no eye) and the panel of roses.
