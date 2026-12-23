@@ -51,7 +51,7 @@ const forms = [
   // The one whose rim hangs before the Greek house (A45553).
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
   // A chestnut of the closed avenue behind the garden of the birds (A45409S).
-  { seed: 63, fine: 0.95, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 92 } },
+  { seed: 63, fine: 0.84, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 92 } },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -980,7 +980,7 @@ function heads(live, rnd, { wide, middle, base, candles = 0 }) {
   for (let i = 0; i < want; i++) {
     const y = 1 - (2 * i + 1) / want, a = i * 2.39996 + 0.5 * (rnd() - 0.5)
     if (y < -0.86) continue
-    const r = candles ? 0.6 + 0.42 * rnd() : 1.05 + 0.95 * rnd()
+    const r = candles ? 0.62 + 0.42 * rnd() : 1.05 + 0.95 * rnd()
     // Some reach well past their neighbours, or the crown is a ball on a stick.
     const s = Math.sqrt(1 - y * y), out = (wide - r) * (candles ? (i % 4 === 1 ? 0.5 : 0.72 + 0.6 * rnd()) : 0.78 + 0.42 * rnd())
     // A dome above, drawn in more slowly below, where the boughs hang.
@@ -992,7 +992,7 @@ function heads(live, rnd, { wide, middle, base, candles = 0 }) {
   const kept = [], index = new Map([[-1, -1]])
   live.forEach((n, i) => {
     if (!index.has(n.parent)) return
-    if (i > 9 && (n.r < 0.018 || Math.hypot(n.at[0], n.at[2]) > wide - (candles ? 1.9 : 1.1) || n.at[1] > top - 1)) return
+    if (i > 9 && (n.r < 0.018 || Math.hypot(n.at[0], n.at[2]) > wide - (candles ? 2.2 : 1.1) || n.at[1] > top - 1)) return
     index.set(i, kept.length)
     kept.push({ ...n, parent: index.get(n.parent), tip: 0 })
   })
@@ -1130,7 +1130,7 @@ export function grow(form) {
       let p = add(node, out, stalk)
       // The hands of a shoot lie nearly level and only the outer tiers hang, so that a
       // bough is a lit roof over a dark room (A73770X).
-      const blade = unit([out[0], out[1] - (n.shoot ? 0.06 + 0.36 * tier + 0.26 * rnd() : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
+      const blade = unit([out[0], out[1] - (n.shoot ? (form.heads?.candles ? 0.04 + 0.2 * tier + 0.16 * rnd() : 0.06 + 0.36 * tier + 0.26 * rnd()) : chestnut ? 0.25 + 0.55 * tier + 0.5 * rnd() : 0.18 + 0.4 * rnd()), out[2]])
       // The hands of one shoot lie over each other like tiles and face out, so whole
       // boughs catch the light together (A45538).
       const loose = n.shoot ? 0.34 : 0.75, open = n.shoot ? 0.32 : 0.3
