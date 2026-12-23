@@ -416,11 +416,11 @@
     "excepted": "fb014098dfd32946"
   },
   "bernard-right": {
-    "shape": "18b4dcf6369b12f8",
+    "shape": "2991d2a4c7184309",
     "verdict": "fail",
     "relief": true,
-    "bad": 3.5,
-    "worst": "in the court: the three children run together, the paired heads are a little like masks, regular ripples at the far right. Blind pair there, new against the last one: 3.5 against 3.8",
+    "bad": 2.5,
+    "worst": "in the court: the seated man's arms and the hands at the chest are hard to read, the standing pair's faces a little like masks. Three cuts side by side with A46160: this one has the knees and the three separate children of the plate",
     "date": "2026-12-23",
     "human": true,
     "ratios": {
@@ -435,8 +435,8 @@
       ]
     },
     "instead": {
-      "shape": "2991d2a4c7184309",
-      "bad": 3.8
+      "shape": "18b4dcf6369b12f8",
+      "bad": 3.5
     }
   },
   "bernard-round-left": {
@@ -729,6 +729,18 @@
     "worst": "10: right hand and flowers melt into one clump",
     "date": "2026-12-22",
     "before": "0cf969c9d87ec3f2"
+  },
+  "greber-herm": {
+    "shape": "c4f287b7b9c46aaa",
+    "verdict": "fail",
+    "human": true,
+    "bad": 2,
+    "worst": "The throat: a ragged lip under the chin, and a neck like a tube that sits unevenly on the shaft. The face, the ears and the knot are believed.",
+    "date": "2026-12-23",
+    "parts": {
+      "face-neck": "no",
+      "whole": "no"
+    }
   },
   "hanak": {
     "shape": "1a5623e43adf6b07",
@@ -1154,29 +1166,6 @@
     "instead": {
       "shape": "drawn in code from capsules until release 34",
       "bad": 4.5
-    }
-  },
-  "greber-herm": {
-    "shape": "44be68dab546d99d",
-    "verdict": "fail",
-    "human": true,
-    "bad": 2,
-    "worst": "7: a smooth lump under the hair at the back; hair ends ragged, the neck is a plain cone. Face and head size accepted",
-    "date": "2026-12-23",
-    "ratios": {
-      "plate": "A47177",
-      "head": [
-        14.9,
-        14.2
-      ],
-      "headWidth": [
-        14.2,
-        14.4
-      ]
-    },
-    "parts": {
-      "face-neck": "no",
-      "whole": "no"
     }
   },
   "pylon-prow": {

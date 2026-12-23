@@ -2,13 +2,13 @@
 // Süe et Mare's Musée d'Art contemporain and the Maison Fontaine.
 // The first three follow plates XXXIII, XL and XLVIII of the 1925 report, seen
 // from one side each. Backs repeat the seen fronts. The colours are guesses from
-// grey plates. The Maison Fontaine has no picture and is kept plain.
+// grey plates. The Maison Fontaine follows 00158892 and A47177.
 import { avenueLamp } from '../honour/street.ts'
 import { chair } from '../life/index.ts'
 import * as T from 'three'
 import type { Place } from '../model.ts'
 import { lawn } from '../gardens.ts'
-import { backedPane, beam, both, box, drum, finish, glass, group, relief } from '../kit.ts'
+import { backedPane, beam, both, box, drum, finish, glass, group, groundForm, relief } from '../kit.ts'
 import { spread } from '../signs/block.ts'
 import * as signs from '../signs/report.ts'
 import { solid } from '../signs/solid.ts'
@@ -597,16 +597,106 @@ const corners = (half: number, cut: number): [number, number][] => {
   ]
 }
 // Cut-cornered block: two crossed boxes and four corner slabs.
-// `back` sets the corners behind the line between the walls.
-function block(half: number, cut: number, y: number, h: number, tone: number, back = 0) {
-  const k = half - cut
+function block(half: number, cut: number, y: number, h: number, tone: number, hollow = false) {
+  const k = half - cut - (hollow ? 0.16 : 0)
   box(0, y, 0, 2 * half, h, 2 * k, tone)
   box(0, y, 0, 2 * k, h, 2 * half, tone)
+  if (hollow) return
   for (const a of [45, 135, 225, 315])
     group(0, 0, 0, a, () => {
-      const reach = (2 * half - cut) / Math.SQRT2 - back
-      box(0, y, reach - 0.8, Math.SQRT2 * cut + 2 * back, h, 1.6, tone)
+      box(0, y, (2 * half - cut) / Math.SQRT2 - 0.8, Math.SQRT2 * cut, h, 1.6, tone)
     })
+}
+// The museum's corners are hollow: a short return at the end of each wall, then a
+// quarter circle that curves in toward the dome, and the cornice with it. Its middle
+// lies `mid` from the centre of the house. 00158873, plate XLVIII, 00158872.
+const hollow = (() => {
+  const { half, cut, ear } = musee,
+    r = cut - ear
+  return { r, mid: Math.SQRT2 * (half - ear) - r }
+})()
+// Height over the middle of the curve at x, `out` from the wall, in the frame of a corner.
+const curve = (x: number, out = 0) => hollow.r - Math.sqrt((hollow.r - out) ** 2 - x * x)
+// The museum's outline, `out` from its walls, with its middle first for a fan of triangles.
+const hollowed = (out: number): [number, number][] => {
+  const { half, ear, cut } = musee,
+    c = half - ear,
+    r = cut - ear - out
+  const ring: [number, number][] = []
+  for (const turn of [0, 1, 2, 3])
+    for (let i = -1; i <= 13; i++) {
+      const a = (Math.PI / 2) * (i / 12)
+      let x = i < 0 ? half - cut + out : i > 12 ? half + out : c - r * Math.cos(a),
+        z = i < 0 ? half + out : i > 12 ? half - cut + out : c - r * Math.sin(a)
+      for (let t = 0; t < turn; t++) [x, z] = [z, -x]
+      ring.push([x, z])
+    }
+  return [[0, 0], ...ring, ring[0]]
+}
+function corner() {
+  const { string: line, soffit, top } = musee,
+    { r } = hollow
+  const render = (x: number, y: number) => mix(0xeae6df, 0xdfdad1, noise(x * 1.9 + 5, y * 1.3))
+  const crest = () => 0xefece5
+  const open = 1.15,
+    head = 3.54
+  // A piece of the hollow wall between two places along it, by angle, so facets stay even.
+  const face = (from: number, to: number, y: number, Y: number, out: number, tone: typeof render) => {
+    const a = Math.asin(from / (r - out)),
+      b = Math.asin(to / (r - out))
+    return sheet(
+      Math.max(4, Math.round((b - a) * 24)),
+      4,
+      (u, v): V3 => {
+        const x = (r - out) * Math.sin(a + (b - a) * u)
+        return [x, y + (Y - y) * v, curve(x, out)]
+      },
+      tone,
+    )
+  }
+  const end = (out: number) => (r - out) * Math.SQRT1_2
+  // From one line to another, both along the curve.
+  const between = (from: (x: number) => V3, to: (x: number) => V3, tone: number) =>
+    sheet(28, 1, (u, v): V3 => {
+      const a = from(2 * u - 1),
+        b = to(2 * u - 1)
+      return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * v) as V3
+    }, tone)
+  const over = end(-0.03),
+    lip = end(0.14)
+  const along = (w: number, y: number, out: number) => (t: number): V3 => {
+    const x = (r - out) * Math.sin(t * Math.asin(w / (r - out)))
+    return [x, y, curve(x, out)]
+  }
+  const peak = Math.SQRT2 * (musee.half - musee.cut + 0.14) - hollow.mid
+  return fuse(
+    ...both.map((s) => face(s < 0 ? -over : open, s < 0 ? -open : over, 0, soffit, -0.03, render)),
+    face(-open, open, head, soffit, -0.03, render),
+    // The reveal of the door narrows inward.
+    ...both.map((s) => {
+      const front: [number, number] = [s * open, curve(open, -0.03)],
+        back: [number, number] = [s * 1.03, -0.09]
+      const [p, q] = s < 0 ? [front, back] : [back, front]
+      return sheet(1, 4, (u, v): V3 => {
+        const x = p[0] + (q[0] - p[0]) * u,
+          deep = s < 0 ? u : 1 - u
+        return [x, v * (head - 0.1 * deep), p[1] + (q[1] - p[1]) * u]
+      }, s < 0 ? 0xd6d0c5 : 0xe4dfd7)
+    }),
+    between((t) => [t * 1.03, head - 0.1, -0.09], along(open, head, -0.03), 0xbdb5a7),
+    // Cornice: underside, face and top.
+    between(along(over, soffit, -0.06), along(lip, soffit, 0.14), 0xcfc9be),
+    face(-lip, lip, soffit, top, 0.14, crest),
+    between(along(lip, top, 0.14), () => [0, top, peak], 0xd9d4ca),
+    ...Array.from({ length: 34 }, (_, i) => {
+      const a = ((i - 16.5) / 34) * (Math.PI / 2),
+        q = r - 0.02
+      return painted(
+        new T.BoxGeometry(0.055, 0.055, 0.08).rotateY(-a).translate(q * Math.sin(a), soffit - 0.028, r - q * Math.cos(a)),
+        lime,
+      )
+    }),
+  )
 }
 function dome() {
   const { dome: r, top, crown } = musee
@@ -751,12 +841,12 @@ function shell() {
   }
   return fuse(...parts)
 }
-// Dark panel in a frame on either side of the museum's name. The plate shows the
-// frame, the size and the tone of a carving, but not what was carved.
+// Panel in a frame on either side of the museum's name, pale like the wall and the letters
+// (A45504S). Its carving can't be read at 23 pixels, so it is left plain.
 const panel = () =>
   fuse(
-    slab(0, -0.53, 0, 1.06, 1.06, 0.02, 0x7d725f),
-    slab(0, -0.49, 0.004, 0.98, 0.98, 0.02, (x, y) => mix(0x5a5142, 0x6d6352, noise(x * 5, y * 5))),
+    slab(0, -0.53, 0, 1.06, 1.06, 0.02, 0xc2b9a9),
+    slab(0, -0.49, 0.004, 0.98, 0.98, 0.02, (x, y) => mix(0xc6bdae, 0xddd6ca, noise(x * 5, y * 5))),
   )
 function contemporary() {
   domed(true)
@@ -774,21 +864,31 @@ function contemporary() {
     for (let z = from + 0.7; z < to - 0.3; z += 1.45)
       blooms(out + 1, 0.02, z, 1.0, 0.34, 1.35, [0xedeae3, 0xe0dacf])
     // One yew. The sight lines of A45504S and plate XLVIII cross there.
-    planting('cone', out + 0.75, 0, -5.4, 1.05, 4.25, 1.05)
+    planting('cone', out + 1.03, 0, -3.1, 1.05, 4.25, 1.05)
   })
 }
 // The eight-sided walls, cornice and lead dome that both houses share.
+const plain = 0xeeece7
 function domed(museum: boolean) {
   const { half, cut, string: line, soffit, top } = musee
-  // The museum's doors stand back in its corners, under a straight cornice.
-  const back = museum ? 0.5 : 0
   finish('plaster', () => {
-    block(half - 0.02, cut, 0, 1.1, 0xdcd7cc, back)
-    block(half, cut - 0.02, 1.1, line - 1.1, lime, back)
-    block(half + 0.02, cut, line, soffit - line, lime, back)
-    block(half + 0.14, cut + 0.05, soffit, top - soffit, 0xefece5)
+    if (museum) {
+      block(half - 0.02, cut, 0, 1.1, 0xdcd7cc, true)
+      block(half, cut - 0.02, 1.1, line - 1.1, lime, true)
+      block(half + 0.02, cut, line, soffit - line, lime, true)
+      // Up here the cornice covers the wall, so its sides may reach the curve.
+      block(half + 0.14, cut - 0.16, soffit, top - soffit, 0xefece5, true)
+    } else {
+      // The wall lies back between plain uprights. Over it a flat band, then a fascia
+      // on a small fillet (A47177 and the front).
+      block(half - 0.05, cut - 0.05, 0, line, 0xe4dfd4)
+      block(half, cut, line, soffit - line, plain)
+      block(half + 0.06, cut + 0.025, soffit - 0.16, 0.16, plain)
+      block(half + 0.14, cut + 0.05, soffit, top - soffit, plain)
+    }
   })
-  whole('musee-roof', () => cap(corners(7.3, 3.1), 0x6d685e), 0, top + 0.09, 0)
+  if (museum) whole('musee-roof-hollow', () => cap(hollowed(-0.3), 0x6d685e), 0, top + 0.03, 0)
+  else whole('musee-roof', () => cap(corners(7.3, 3.1), 0x6d685e), 0, top + 0.09, 0)
   if (museum) {
     finish('zinc', () => drum(0, top, 0, musee.dome + 0.28, 0.13, 0x6d685e, 40))
     whole('musee-dome', dome, 0, top + 0.1, 0)
@@ -799,98 +899,140 @@ function domed(museum: boolean) {
   for (const [i, bearing] of [0, 90, 180, 270].entries())
     group(0, 0, 0, bearing, () => {
       const long = 2 * (half - cut)
+      if (!museum) return plainSide(i === 1, i < 2)
       group(0, 0, half, 0, () => {
         finish('stone', () => {
           box(0, line - 0.02, 0.01, long, 0.035, 0.03, shadeline)
           box(0, 1.08, 0, long, 0.03, 0.02, shadeline)
-          if (museum)
-            for (const s of both)
-              box(s * (long / 2 - 0.62), 1.1, 0, 0.025, line - 1.12, 0.012, shadeline)
-          if (!museum) box(0, soffit - 0.16, 0.035, long, 0.16, 0.07, lime)
-          for (let k = 0; museum && k < 90; k++)
+          for (const s of both) box(s * (long / 2 - 0.62), 1.1, 0, 0.025, line - 1.12, 0.012, shadeline)
+          for (let k = 0; k < 90; k++)
             box((k - 44.5) * (long / 90), soffit - 0.055, 0.04, 0.06, 0.055, 0.08, lime)
         })
-        // The Fontaine house has bare walls (A47177).
-        if (!museum) return
         for (const s of both) whole('panel', panel, s * 2.78, 2.31, 0.03)
-        whole('sue-et-mare', () => painted(solid(signs.museum(), -0.03, 0), 0x3a3329), 0, 0, 0.004)
+        whole('sue-et-mare', () => painted(solid(signs.museum(), -0.03, 0), 0xb3aa9a), 0, 0, 0.004)
+      })
+      // The return at either end of the wall stands a little proud of the hollow.
+      finish('plaster', () => {
+        const { ear } = musee
+        for (const s of both) {
+          for (const [y, Y, out, tone] of [
+            [0, 1.1, -0.02, 0xdcd7cc],
+            [1.1, line, 0, lime],
+            [line, soffit, 0.02, lime],
+          ])
+            box(s * (long / 2 - 0.0575), y, half + (out - ear) / 2, 0.205 + 2 * out, Y - y, ear + out, tone)
+          box(s * (long / 2 + 0.05), line - 0.02, half - ear / 2, 0.02, 0.035, ear + 0.02, shadeline)
+          for (let k = 0; k < 7; k++) box(s * (long / 2 + 0.07), soffit - 0.055, half - 0.05 - k * 0.11, 0.08, 0.055, 0.06, lime)
+        }
       })
       // The corner to the right of this wall. Both toward the avenue have doors
       // (plate XLVIII, A45504S). The two behind are assumed to match.
       group(0, 0, 0, 45, () => {
-        const reach = (2 * half - cut) / Math.SQRT2 - back,
-          w = Math.SQRT2 * cut
-        group(0, 0, reach, 0, () => {
-          finish('stone', () => {
-            for (const s of both) {
-              box(s * (w / 2 - 0.02), 0, 0.02, 0.05, line, 0.05, lime)
-              box(s * (w / 2 - 0.6), 0, 0.02, 0.04, soffit, 0.04, shadeline)
-            }
-            if (!museum) box(0, soffit - 0.16, 0.035, w, 0.16, 0.07, lime)
-            for (let k = 0; museum && k < 42; k++)
-              box((k - 20.5) * (w / 42), soffit - 0.055, 0.04, 0.06, 0.055, 0.08, lime)
-          })
-          if (!museum && i % 2) blank(w)
-          else whole('musee-door', doorway, 0, 0, 0.03)
+        group(0, 0, hollow.mid, 0, () => {
+          finish('plaster', () => whole('musee-corner', corner))
+          whole('musee-door', doorway)
         })
       })
     })
 }
-const blank = (w: number) =>
-  finish('stone', () => {
-    box(0, 0.5, 0.03, w - 1.7, 2.9, 0.03, 0xe1dcd2)
-    box(0, 0.42, 0.04, w - 1.6, 0.06, 0.07, shadeline)
-  })
-// Splayed marble opening standing before the corner, with bronze doors in it.
+// Bronze doors in the hollow wall, over two steps that stand before it.
 function doorway() {
-  const d = 0.66,
-    w = 1.03,
+  const w = 1.03,
     h = 3.44,
-    th = 0.27,
-    outer = 1.62,
-    H = 4.0
-  const stone = (x: number, y: number) => mix(0xeae6df, 0xdad5ca, noise(x * 2.3 + 5, y * 1.7))
-  const quad = (a: V3, b: V3, c: V3, e: V3, tone: number | typeof stone) =>
-    sheet(
-      3,
-      3,
-      (u, v) =>
-        [0, 1, 2].map(
-          (i) => (a[i] * (1 - u) + b[i] * u) * (1 - v) + (e[i] * (1 - u) + c[i] * u) * v,
-        ) as V3,
-      tone,
-    )
+    th = 0.27
   const bronze = 0x7f6c48
   return fuse(
-    quad([-outer, 0, d], [-w - 0.12, 0, d], [-w - 0.12, H, d], [-outer, H, d], stone),
-    quad([w + 0.12, 0, d], [outer, 0, d], [outer, H, d], [w + 0.12, H, d], stone),
-    quad([-w - 0.12, h + 0.1, d], [w + 0.12, h + 0.1, d], [w + 0.12, H, d], [-w - 0.12, H, d], stone),
-    quad([-w - 0.12, 0, d], [-w, 0, 0.1], [-w, h, 0.1], [-w - 0.12, h + 0.1, d], 0xcfc2a9),
-    quad([w, 0, 0.1], [w + 0.12, 0, d], [w + 0.12, h + 0.1, d], [w, h, 0.1], 0xe4dfd7),
-    quad([-w, h, 0.1], [w, h, 0.1], [w + 0.12, h + 0.1, d], [-w - 0.12, h + 0.1, d], 0xb9ad96),
-    quad([-outer, 0, 0], [-outer, 0, d], [-outer, H, d], [-outer, H, 0], stone),
-    quad([outer, 0, d], [outer, 0, 0], [outer, H, 0], [outer, H, d], stone),
-    slab(0, 0, 0.7, 2 * outer + 0.3, 0.13, 1.5, 0xdfdad2),
-    slab(0, 0.13, 0.5, 2 * w + 0.2, th - 0.13, 1.0, 0xe6e1da),
-    slab(0, th, 0.02, 2 * w, h - th, 0.04, 0x15191a),
+    slab(0, 0, 0.7, 3.54, 0.13, 1.9, 0xdfdad2),
+    slab(0, 0.13, 0.5, 2 * w + 0.2, th - 0.13, 1.5, 0xe6e1da),
+    slab(0, th, -0.16, 2 * w, h - th, 0.04, 0x15191a),
     // Both leaves are pale ribbed glass under a dark head. A45504S.
-    ...both.map((s) => slab((s * w) / 2, th + 0.1, 0.05, w - 0.16, h - th - 0.5, 0.03, 0x7f8c93)),
-    ...[-w + 0.05, -0.05, 0.05, w - 0.05].map((x) => slab(x, th, 0.08, 0.07, h - th, 0.07, bronze)),
-    ...[th, h - 0.36, h - 0.07].map((y) => slab(0, y, 0.08, 2 * w, 0.07, 0.06, bronze)),
-    slab(0.17, 1.2, 0.13, 0.03, 0.5, 0.05, 0xb0904f),
+    ...both.map((s) => slab((s * w) / 2, th + 0.1, -0.13, w - 0.16, h - th - 0.5, 0.03, 0x7f8c93)),
+    ...[-w + 0.05, -0.05, 0.05, w - 0.05].map((x) => slab(x, th, -0.1, 0.07, h - th, 0.07, bronze)),
+    ...[th, h - 0.36, h - 0.07].map((y) => slab(0, y, -0.1, 2 * w, 0.07, 0.06, bronze)),
+    slab(0.17, 1.2, -0.05, 0.03, 0.5, 0.05, 0xb0904f),
   )
 }
 
 // ------------------------------------------------------------ Maison Fontaine
-// pc-esplanade-night looks down on it and A-144_0047 shows it by day: the same
-// eight sides and size as the museum across the avenue, with plain walls. A47177 shows
-// its lower dome and plain mouldings.
-// The door is in the corner on the right as you face it. That the far corner
-// matches it is inferred.
+// The same eight sides and size as the museum across the avenue, under a lower dome. The ministry's
+// photograph 00158892 (340 pixels, link only) shows the front to the avenue: a plain
+// raised middle with dark doors, a sunk panel left and right of it, a round lamp on each
+// cut corner, clipped hedges with flowers before them and a slender cypress. Lines of
+// black letters stood on both panels. They can't be read, so the panels are bare.
+// A47177 shows the garden side. The other two sides are inferred to match that.
+const front = { middle: 1.93, panel: 3.88, door: 1.115, head: 3.24, sill: 0.27, frame: 0.19, gap: 1.5 }
+// In the frame of a side that faces +z.
+function plainSide(entrance: boolean, lit: boolean) {
+  const { half, cut, string: line, soffit } = musee
+  const k = half - cut
+  const pier = (from: number, to: number, top: number) => box((from + to) / 2, 0, half - 0.03, to - from, top, 0.06, plain)
+  finish('plaster', () => {
+    for (const s of both) pier(Math.min(s * front.panel, s * k), Math.max(s * front.panel, s * k), line)
+    if (entrance) {
+      const { middle, door, head } = front
+      for (const s of both) box((s * (middle + door)) / 2, 0, half + 0.01, middle - door, soffit - 0.05, 0.14, plain)
+      box(0, head, half + 0.01, 2 * door, soffit - 0.05 - head, 0.14, plain)
+    } else pier(-front.middle, front.middle, line)
+    // The cut corner to the right, flush with the uprights.
+    group(0, 0, 0, 45, () => box(0, 0, (2 * half - cut) / Math.SQRT2 - 0.04, Math.SQRT2 * cut, line, 0.08, plain))
+  })
+  if (entrance) whole('fontaine-door', fontaineDoor, 0, 0, half)
+  if (lit) group(0, 0, 0, 45, () => whole('fontaine-lamp', cornerLamp, 0, 2.95, (2 * half - cut) / Math.SQRT2))
+}
+// Two glazed leaves under a fixed light with the name in it, in a moulded frame.
+function fontaineDoor() {
+  const { door: w, head: h, sill, frame } = front
+  const metal = 0x34302a,
+    glassy = (x: number, y: number) => mix(0x14171a, 0x23282b, noise(x * 1.7, y * 1.3 + 4))
+  const light = 2.42
+  return fuse(
+    slab(0, 0, 0.02, 2 * w, sill, 0.3, 0xd9d2c4),
+    ...both.map((s) => slab(s * (w + frame / 2), sill, 0.1, frame, h - sill, 0.05, 0xf4f0e6)),
+    slab(0, h, 0.1, 2 * (w + frame), 0.16, 0.05, 0xf4f0e6),
+    slab(0, h + 0.16, 0.12, 2 * (w + frame) + 0.12, 0.06, 0.1, 0xe9e4d8),
+    slab(0, sill, -0.02, 2 * w, h - sill, 0.02, glassy),
+    ...[-w + 0.035, -0.04, 0.04, w - 0.035].map((x) => slab(x, sill, 0.01, 0.06, light - sill, 0.05, metal)),
+    ...[sill, light, h - 0.05].map((y) => slab(0, y, 0.012, 2 * w, 0.05, 0.05, metal)),
+    ...both.map((s) => slab(s * 0.13, 1.1, 0.05, 0.03, 0.5, 0.04, 0x8d7a4c)),
+    ...words('FONTAINE', 0, light + 0.24, 1.84, 0.35, 0.04, 0x8f9290).map((g) => g.translate(0, 0, 0.006)),
+  )
+}
+// A shallow round lamp of dark metal. Its rim and pale middle are all that can be seen.
+function cornerLamp() {
+  const g = new T.LatheGeometry(
+    [
+      [0, 0.17],
+      [0.09, 0.165],
+      [0.15, 0.13],
+      [0.17, 0.115],
+      [0.21, 0.13],
+      [0.24, 0.1],
+      [0.24, 0.05],
+      [0.17, 0],
+    ].map(([x, y]) => new T.Vector2(x, y)).reverse(),
+    32,
+  ).rotateX(Math.PI / 2)
+  return fuse(painted(g, (x, y) => (Math.hypot(x, y) < 0.14 ? 0x6f6c63 : 0x2e2b27)))
+}
 function house() {
   domed(false)
+  const { half } = musee
+  // Hedges left and right of the way in. The flowers before them belong to the avenue (flowerBeds.ts).
+  group(0, 0, 0, 90, () => {
+    const { gap } = front,
+      out = half + 1.15,
+      kerb = half + 2.75
+    for (const s of both) {
+      const from = gap,
+        to = 6.9,
+        mid = (s * (from + to)) / 2
+      hedge(mid, 0, out, to - from, 1.28, 0.75)
+    }
+    planting('cone', -4.65, 0, out + 0.35, 0.8, 4.2, 0.8)
+    groundForm('fontaine-path', () => new T.PlaneGeometry(2.6, kerb - half).rotateX(-Math.PI / 2).translate(0, 0.045, (half + kerb) / 2), 0xcbc4b8)
+  })
   // A hedge on the side of the gallery, as plan III draws it.
-  hedge(musee.half + 0.95, 0, 0, 0.75, 1.15, 7.4)
+  hedge(half + 0.95, 0, 0, 0.75, 1.15, 7.4)
 }
 
 export function gardenPavilions(p: Place): boolean {

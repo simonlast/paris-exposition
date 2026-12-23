@@ -1,32 +1,19 @@
 """The herms of Gréber's garden: a tapering shaft and a bowed head in a wreath.
-Shaft, shoulders, height, tilt of the head, the bunches of hair beside the cheeks and
-the locks on the shoulders are measured in A47177 and A47960S, whose head is 40 pixels
-wide. The face is Hiram Powers's Greek Slave (tools/storefront/heads/README.md), CC0.
+Shaft, shoulders, height, tilt of the head, the wreath and
+the roll at the nape are measured in A47177 and A47960S, whose head is 40 pixels wide.
+Head, hair and neck are one real carving, Hiram Powers's Greek Slave (CC0), see hair.py.
     python tools/greber/make.py herm.npz
     python tools/sculpture/pack.py herm.npz public/sculpture/greber-herm --height 1.83 --faces 26000 --far 2500 --cells 1300
 """
 import sys,numpy as np
 from scipy import ndimage
-from head import load
+from pathlib import Path
+import trimesh
+from trimesh.ray.ray_pyembree import RayMeshIntersector
 from one_skin import one_skin
 rng=np.random.default_rng(1925)
 parts=[]
 def add(v,f):parts.append((np.asarray(v,float),np.asarray(f,int)))
-def tube(path,rad,sides=10,flat=1.0):
-    path=np.asarray(path,float);n=len(path);T=np.gradient(path,axis=0);T/=np.linalg.norm(T,axis=1)[:,None]
-    ref=np.array([0,0,1.]);V=[];F=[]
-    for i in range(n):
-        a=np.cross(T[i],ref);a/=np.linalg.norm(a)+1e-9;b=np.cross(T[i],a)
-        for k in range(sides):
-            t=2*np.pi*k/sides;V.append(path[i]+rad[i]*(np.cos(t)*a+np.sin(t)*b*flat))
-    for i in range(n-1):
-        for k in range(sides):
-            p,q=i*sides+k,i*sides+(k+1)%sides;F+=[(p,q,q+sides),(p,q+sides,p+sides)]
-    c0,c1=len(V),len(V)+1;V+=[path[0],path[-1]]
-    for k in range(sides):F+=[(c0,(k+1)%sides,k),(c1,(n-1)*sides+k,(n-1)*sides+(k+1)%sides)]
-    v=np.array(V);f=np.array(F)
-    if np.einsum('ij,ij->i',v[f[:,0]],np.cross(v[f[:,1]],v[f[:,2]])).sum()<0:f=f[:,::-1]
-    add(v,f)
 def loft(rings):
     V=[];F=[];r=len(rings[0])
     for q in rings:V+=q
@@ -50,82 +37,74 @@ def rect(w,d,y,z=0,c=.006):
 def rise(a,b,m):return [rect(*(np.array(a)+(np.array(b)-a)*t)) for t in np.linspace(0,1,m)]
 # Widths in A47177: 22 cm at the foot, 17 cm above it, 27 cm at the shoulders.
 loft(rise((.222,.2,0),(.222,.2,.148),9)+[rect(.212,.19,.155)])
-loft(rise((.165,.155,.14),(.17,.16,.2),4)+rise((.171,.161,.22),(.266,.226,1.43),60)
-    # The shoulders round into the neck without a rule between, as in both plates.
-    +[rect(.266-.12*t**2.6,.226-.085*t**1.8,1.43+.125*t,-.003*t**1.8) for t in np.linspace(.04,1,26)])
+loft(rise((.165,.155,.14),(.17,.16,.2),4)+rise((.171,.161,.22),(.2605,.2222,1.36),58)
+    # Round shoulders that slope up under the hair and hollow into the neck, whose foot is a
+    # softened square. They leave the shaft in its own line, so no rule shows, as in both plates.
+    # The flare of the shaft eases into them over 10 cm. A quicker turn shows as a seam.
+    +[rect(.2605-.1195*t**3.4-.041*t**12+.0173*t*(1-t)**3,.2222-.0862*t**3.4-.04*t**12+.0118*t*(1-t)**3,1.36+.19*t,.003*t**5,.006+.028*t**5)
+      for t in np.linspace(.03,1,56)])
 S=1.13;bow=np.radians(24);R=np.array([[1,0,0],[0,np.cos(bow),-np.sin(bow)],[0,np.sin(bow),np.cos(bow)]])
 piv=np.array([0,-.12,-.1])
+NECK=np.linspace(-.25,-.05,201);WIDE=ndimage.gaussian_filter1d(np.interp(NECK,[-.2,-.17,-.145,-.115,-.085],[.1,.094,.084,.078,.1]),11,mode='nearest')
 def place(v):
     v=np.asarray(v,float);t=np.clip((v[:,1]+.17)/.075,0,1);t=t*t*(3-2*t)
     d=(v-piv);o=np.empty_like(v)
     for i in range(3):o[:,i]=(1-t)*d[:,i]+t*(d@R.T)[:,i]
-    o=o*S+np.array([0,1.6,-.012]);low=o[:,1]<1.553   # the neck ends inside the collar
-    o[low,0]=np.clip(o[low,0],-.05,.05);o[low,2]=np.clip(o[low,2],-.06,.035);return o
+    # The scan's neck widens to chest and shoulders. They keep within a slope that runs out
+    # into the shaft's own shoulders, which are wider than deep.
+    o=o*S+np.array([0,1.6,-.012]);g=np.clip((-.1-v[:,1])/.1,0,1);z0=-.018*(1-g);deep=1+.25*g
+    x,z=o[:,0].copy(),(o[:,2]-z0)*deep;r=np.hypot(x,z)+1e-9
+    m=np.interp(v[:,1],NECK,WIDE);n=.85*m;k=np.where(r>n,n+(m-n)*(1-np.exp(-(r-n)/(m-n))),r)/r
+    w=np.clip((-.08-v[:,1])/.03,0,1)*np.clip(np.maximum((.045-v[:,2])/.03,(-.1-v[:,1])/.02),0,1);w=w*w*(3-2*w);k=1-w+w*k
+    o[:,0]=x*k;o[:,2]=z0+z*k/deep;return o
 shaft=parts[:];del parts[:]
-for v,f in load('waved'):add(place(v),f)
-# The neck widens a little where it meets the block it is cut from.
-neck=np.vstack([v for v,_ in parts]);neck=neck[abs(neck[:,1]-1.572)<.004];cx,cz=(neck.min(0)+neck.max(0))[[0,2]]/2;rx,rz=(neck.max(0)-neck.min(0))[[0,2]]/2
-print('neck',cx,cz,rx,rz)
-# Nape and collar run out over the shoulders in one line (A47960S).
-loft([[(cx+a*np.cos(t),y,cz+(front if np.sin(t)>0 else back)*np.sin(t)) for t in np.linspace(0,2*np.pi,64,endpoint=False)]
-    for y,a,front,back in((1.495,.112,.088,.105),(1.52,.108,.08,.106),(1.54,.095,.072,.1),(1.556,.082,.065,.092),(1.575,.07,.058,.083),(1.6,.058,.05,.07),(1.625,.052,.045,.055))])
-def hang(v):
-    # Hair falls on the shoulders: below the chin it keeps to their slope and ends in them.
-    v=np.asarray(v,float);d=(v-piv);t=np.clip((v[:,1]+.2)/.13,0,1)[:,None];t=t*t*(3-2*t)
-    o=((1-t)*d+t*(d@R.T))*S+np.array([0,1.6,-.012]);y=o[:,1];L=[1.5,1.53,1.56,1.6,1.66]
-    wide=np.interp(y,L,[.122,.112,.103,.108,.2]);back=np.interp(y,L,[.116,.112,.108,.13,.3])
-    o[:,0]=np.clip(o[:,0],-wide,wide);o[:,2]=np.maximum(o[:,2],-back);return o
-def on(a,y,out):   # round the skull, a from the brow to either side
-    return np.array([ (.088+out)*np.sin(a), y, -.095+(.1+out)*np.cos(a)])
-# wreath: two rows of pointed leaves that stand off the temples
-def leaf(a,y,l,w,lift,side):
-    c=on(a,y,-.003);t=np.array([np.cos(a),0,-np.sin(a)])*side;o=np.array([np.sin(a),0,np.cos(a)])
-    d=t*.72+o*lift+np.array([0,.22,0]);d/=np.linalg.norm(d);s=np.cross(d,o);s/=np.linalg.norm(s);n=np.cross(s,d)
-    if n@o<0:n=-n
-    V=[];F=[];N=9
-    for i in range(N):
-        u=i/(N-1);h=w*np.sin(np.pi*min(1,u**.75*.97+.03))**.8+.0008
-        p=c+d*l*u+n*(.006*np.sin(np.pi*u))
-        V+=[p-s*h,p+n*.0045*(1-u)+n*.0025,p+s*h,p-n*.006]
-    for i in range(N-1):
-        for k in range(4):p,q=4*i+k,4*i+(k+1)%4;F+=[(p,q,q+4),(p,q+4,p+4)]
-    F+=[(0,2,1),(0,3,2),(4*N-4,4*N-3,4*N-2),(4*N-4,4*N-2,4*N-1)]
-    v=np.array(V);f=np.array(F);m=v.mean(0)
-    if np.einsum('ij,ij->i',v[f[:,0]]-m,np.cross(v[f[:,1]]-m,v[f[:,2]]-m)).sum()<0:f=f[:,::-1]
+head=np.load(Path(__file__).with_name('head.npz'));hv,hf=head['v']/1e5,head['f']
+add(place(hv),hf)
+# The wreath is laid on the carved head itself, so it hugs brow and hair all the way round.
+ray=RayMeshIntersector(trimesh.Trimesh(hv,hf,process=False));AN=np.radians(np.arange(-180,180,1.5));YY=np.arange(-.03,.1101,.002)
+g=np.stack(np.meshgrid(AN,YY,indexing='ij'),-1).reshape(-1,2);d=np.c_[np.sin(g[:,0]),0*g[:,0],np.cos(g[:,0])];o=np.c_[0*g[:,0],g[:,1],0*g[:,0]-.085]+d*.2
+hit,i,_=ray.intersects_location(o,-d,multiple_hits=False)
+skin=np.full(len(o),.085);skin[i]=np.linalg.norm(hit[:,[0,2]]-[0,-.085],axis=1);skin=ndimage.gaussian_filter(skin.reshape(len(AN),-1),(2,2),mode=('wrap','nearest'))
+def on(a,y,out):   # a from the brow to either side, out from the skin
+    a,y=np.broadcast_arrays(np.asarray(a,float),np.asarray(y,float));k=((a+np.pi)%(2*np.pi))/np.radians(1.5)
+    r=ndimage.map_coordinates(np.vstack([skin,skin[:1]]),[k,(y+.03)/.002],order=1,mode='nearest')+out
+    return np.stack([r*np.sin(a),y,-.085+r*np.cos(a)],-1)
+def line(a):return .064-.0115*np.abs(a)**1.15   # high on the brow, low above the knot
+def leaf(a,up,l,w,lift,side):
+    # A laurel leaf points to the brow and up or down from the stem. Its rib stands proud.
+    N,M=15,9;u=np.linspace(0,1,N);turn=np.radians(30)*up;V=[]
+    for t in u:
+        half=w*np.sin(np.pi*t**.8)**.75*(1-.12*t)+.0004;along=l*t;c=np.linspace(-1,1,M)
+        s=along*np.cos(turn)-c*half*np.sin(turn);h=along*np.sin(turn)+c*half*np.cos(turn)
+        A=a-side*s/.092;y=line(a)+np.sign(up)*.002+h
+        out=.0046+.0026*np.sin(np.pi*min(1,t*1.25))+lift*t**2
+        V.append(on(A,y,out+.0013*np.exp(-(c/.16)**2)-.0014*np.abs(c)**1.5+.0012*c*np.sign(up)));V.append(on(A[::-1],y[::-1],out-.0066))
+    V=np.array(V).reshape(N,2*M,3)
+    F=[(i*2*M+k,i*2*M+(k+1)%(2*M),(i+1)*2*M+(k+1)%(2*M)) for i in range(N-1) for k in range(2*M)]+[(i*2*M+k,(i+1)*2*M+(k+1)%(2*M),(i+1)*2*M+k) for i in range(N-1) for k in range(2*M)]
+    F+=[(0,k+1,k) for k in range(1,2*M-1)]+[((N-1)*2*M,(N-1)*2*M+k,(N-1)*2*M+k+1) for k in range(1,2*M-1)]
+    v=V.reshape(-1,3);f=np.array(F)
+    if trimesh.Trimesh(v,f,process=False).volume<0:f=f[:,::-1]
     add(place(v),f)
 for s in(-1,1):
-    for i in range(9):
-        a=s*(.12+.27*i);leaf(a,.062-.006*i+.004*rng.normal(),.042+.005*rng.random(),.011,.03+.3*np.exp(-((abs(a)-1.35)/.5)**2),s)
-        if i<8:leaf(a+.13*s,.047-.006*i+.004*rng.normal(),.036,.0095,.05+.3*np.exp(-((abs(a)-1.35)/.5)**2),s)
-band=[on(t,.052-.006*abs(t)/.27*1.0,.002) for t in np.linspace(-3.14,3.14,60)];
-b0=len(parts);tube(band,np.full(60,.0045));v,f=parts[b0];parts[b0]=(place(v),f)
-# The hair is gathered in a broad loose bunch behind the neck, from ear to ear and down to
-# the collar: A47960S has it in profile, A47177 shows its two sides beside the jaw.
-n=40
-core=[]
-for y,wide,deep,back in((-.012,.05,.03,-.13),(-.045,.081,.046,-.133),(-.085,.09,.05,-.13),(-.12,.092,.046,-.115),(-.155,.088,.04,-.1)):
-    core.append([(wide*np.cos(t),y,back-deep*np.sin(t)*(1 if np.sin(t)>0 else 1.35)) for t in np.linspace(0,2*np.pi,40,endpoint=False)])
-b0=len(parts);loft(core);v,f=parts[b0];parts[b0]=(hang(v),f)
-# It fills the hollow behind each ear.
-for s in(-1,1):
-    b0=len(parts);loft([[(s*.069+.022*np.sin(p)*np.cos(t),-.06-.058*np.cos(p),-.125+.034*np.sin(p)*np.sin(t)) for t in np.linspace(0,2*np.pi,24,endpoint=False)] for p in np.linspace(.08,3.06,14)]);v,f=parts[b0];parts[b0]=(hang(v),f)
-for layer,count in((0,34),(1,23)):
-    for k in range(count):
-        # -1 beside the left ear, 1 beside the right, 0 at the middle of the nape
-        q=2*(k+.5+.5*(rng.random()-.5))/count-1;s=np.sign(q);u=abs(q);t=np.linspace(0,1,n)
-        side=np.sin(np.pi/2*u);rear=np.cos(np.pi/2*u)
-        x=q*0+s*(.074*side);z0=-.115-.066*rear
-        y=.012-.1*t**1.05-(.062+.016*rng.random()+.012*layer)*t**2
-        swell=np.sin(np.pi*np.minimum(1,t*1.08))**.8
-        out=.004+.022*swell+.006*layer-.016*t**3
-        px=x+s*side*out*1.05+s*.012*side*t**2;pz=z0-rear*out*1.15+.03*t**2
-        w=.005*np.sin(np.pi*t)**.6;ph=rng.random()*6.3;wave=13+5*rng.random()
-        px=px+w*rear*np.sin(wave*t+ph)+.35*w*side*np.cos(wave*t+ph);pz=pz+w*side*np.sin(wave*t+ph)
-        rad=(.0115-.002*layer)*np.minimum(1,.35+3.5*t)*(1-.45*t**5)
-        b0=len(parts);tube(np.c_[px,y,pz],rad,flat=.8);v,f=parts[b0];parts[b0]=(hang(v),f)
-# The upper shaft goes into that solid. The lower one ends inside it, a hair narrower.
-v,f=shaft[-1];low=v.copy();in_=1-.18*np.clip(low[:,1]-1.395,0,.045);low[:,0]*=in_;low[:,2]*=in_;low[:,1]=np.minimum(low[:,1],1.44)
-parts=shaft[:-1]+[(low,f),one_skin(parts,(v,f),1.4)]
+    for i in range(13):
+        a=.38+.21*i+.05*rng.normal();temple=np.exp(-((a-1.3)/.3)**2);r=rng.random
+        leaf(s*a,.75+.6*r(),.040+.012*r(),.0092+.002*r(),.002+.0015*r()+.007*temple,s)
+        if i%4!=2:leaf(s*(a+.1),-.45-.6*r(),.034+.01*r(),.008+.002*r(),.001+.0015*r(),s)
+# Its stem, one ring round the head.
+t=np.linspace(-np.pi,np.pi,181)[:-1];n=len(t)
+V=np.stack([on(t,line(t)+.0052*np.sin(x),.0012+.0039*np.cos(x)) for x in np.linspace(0,2*np.pi,12,endpoint=False)],1).reshape(-1,3);F=[]
+for i in range(n):
+    for j in range(12):p,q=i*12+j,i*12+(j+1)%12;P,Q=((i+1)%n)*12+j,((i+1)%n)*12+(j+1)%12;F+=[(p,q,Q),(p,Q,P)]
+F=np.array(F);F=F if trimesh.Trimesh(V,F,process=False).volume>0 else F[:,::-1];add(place(V),F)
+# The nape: the neck runs down under the hair into the shoulders in one slope, as in A47960S.
+loft([[((.046+.05*u**1.8)*np.cos(t),1.585-.105*u,-.028+.008*u+(.044+.036*u**1.8)*np.sin(t)*(1 if np.sin(t)<0 else .78)) for t in np.linspace(0,2*np.pi,48,endpoint=False)] for u in np.linspace(0,1,24)])
+# The shaft below is its own mesh. Both are cut open at one height, where they are the same, so
+# no second skin lies under the first: that showed as a line across the shaft.
+CUT=1.4
+def side(v,f,up):
+    m=trimesh.Trimesh(v,f,process=False).slice_plane([0,CUT,0],[0,up,0]);return np.asarray(m.vertices),np.asarray(m.faces)
+v,f=shaft[-1];top=one_skin(parts,(v,f),CUT-.045,1.554)
+parts=shaft[:-1]+[side(v,f,-1),side(*top,1)]
 V=[];F=[];o=0
 for v,f in parts:V.append(v);F.append(f+o);o+=len(v)
 V=np.vstack(V);F=np.vstack(F);
