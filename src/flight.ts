@@ -234,16 +234,26 @@ function within(x: number, z: number, y: number) {
 // Whether a visitor put down here could walk away. A spot shut in between walls
 // or tables is open ground too, but a trap. Outward ways are tried first, so in
 // the open this takes a few dozen looks.
-// Strides of 25 cm can miss a slot between two houses, so a no is asked again in short ones.
-export const leads = (x: number, z: number, far = 25) =>
-  leaves(x, z, far, 0.25) || leaves(x, z, far, 0.1)
-function leaves(x: number, z: number, far: number, cell: number) {
+// Strides of 25 cm can miss a slot between two houses, so a no is asked again in short
+// ones. That takes a third of a second in a large court, so it is asked once for each.
+const courts = new Set<number>()
+const square = (x: number, z: number) => Math.round(x * 10) * 16384 + Math.round(z * 10)
+export function leads(x: number, z: number, far = 25) {
+  if (courts.has(square(x, z))) return false
+  if (!shutIn(x, z, far, 0.25)) return true
+  const court = shutIn(x, z, far, 0.1)
+  court?.forEach((at) => courts.add(square(at.x, at.z)))
+  return !court
+}
+// The ground that can be reached from here, if none of it lies further off.
+function shutIn(x: number, z: number, far: number, cell: number) {
   const start: Spot = { x, z }
   const seen = new Set([0])
+  const court = [start]
   const next = [{ i: 0, j: 0, at: start }]
   for (let spot = next.pop(); spot; spot = next.pop()) {
     const { i, j, at } = spot
-    if (Math.hypot(i, j) * cell > far) return true
+    if (Math.hypot(i, j) * cell > far) return
     const ways = [
       { i: i + 1, j },
       { i: i - 1, j },
@@ -255,10 +265,12 @@ function leaves(x: number, z: number, far: number, cell: number) {
       if (seen.has(key)) continue
       seen.add(key)
       const step = foothold(at, x + way.i * cell, z + way.j * cell)
-      if (step) next.push({ ...way, at: step })
+      if (!step) continue
+      court.push(step)
+      next.push({ ...way, at: step })
     }
   }
-  return false
+  return court
 }
 // Nearest open ground, searching outwards.
 export function openGround(x: number, z: number): Ground | undefined {
