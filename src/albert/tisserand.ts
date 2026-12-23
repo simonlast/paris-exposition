@@ -752,9 +752,10 @@ function river(f: Form) {
     reveal(f, door, 0.11, false)
     leaf(f, door.l, door.r, h.floor, door.y1, -0.11, false)
     f.use('oak', oak, 0.85)
-    f.board([1, 0, 0], () =>
-      f.box((door.l + door.r) / 2, door.y1 - 0.045, -0.05, door.r - door.l, 0.06, 0.1, 0.004),
-    )
+    f.board([1, 0, 0], () => {
+      f.box((door.l + door.r) / 2, door.y1 - 0.045, -0.05, door.r - door.l, 0.06, 0.1, 0.004)
+      f.box((door.l + door.r) / 2, door.y1 - 0.045, -0.13, door.r - door.l + 0.1, 0.2, 0.08)
+    })
     for (const o of [...stairs, ...tops]) {
       reveal(f, o)
       f.use('oak', oak)

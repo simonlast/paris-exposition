@@ -4,6 +4,7 @@ import { casement, dim, render, wood } from './bourgeois.ts'
 import { behind as b, roof, wall } from './bourgeoisPlan.ts'
 import { crest, downpipe, gutter, lining, main, plainTiles, plank, slates } from './bourgeoisRoof.ts'
 import { gap } from './mairieSkin.ts'
+import { bulb } from './pharmacieFront.ts'
 import { deck, facing, straight } from './tousShell.ts'
 
 // The river side of the bourgeois house, from the colour plates A45613S and A47989S. Both cameras
@@ -55,20 +56,20 @@ function blocks(f: Form, long: number) {
       const [p, q] = [cuts[c - 1], cuts[c]]
       let free: P[] = [[0, long]]
       for (const o of holes)
-        if (q > o.y[0] + 1e-3 && p < o.y[1] - 1e-3)
+        if (q > o.y[0] + 0.012 && p < o.y[1] - 0.012)
           free = free.flatMap(([l, r]): P[] => [
             ...(l < u(o.x[0]) ? [[l, Math.min(r, u(o.x[0]))] as P] : []),
             ...(r > u(o.x[1]) ? [[Math.max(l, u(o.x[1])), r] as P] : []),
           ])
       for (const [l, r] of free) {
-        f.use('stucco', 0x9a9d9c)
+        f.use('stucco', 0xa3a39b)
         f.quad([l, p, 0.006], [r, p, 0.006], [r, q, 0.006], [l, q, 0.006])
         const shift = (j % 2) * 0.5 * w
         for (let i = Math.floor((l - shift) / w); i * w + shift < r; i++) {
           const [x, X] = [Math.max(l, i * w + shift), Math.min(r, (i + 1) * w + shift)]
           if (X - x < 0.012) continue
           f.use('stucco', pale[Math.floor(f.random() * pale.length)], f.vary(0.03))
-          const [k, z] = [0.0018, 0.011 + 0.0015 * f.random()]
+          const [k, z] = [0.0014, 0.0085 + 0.0008 * f.random()]
           f.quad([x + k, p + k, z], [X - k, p + k, z], [X - k, q - k, z], [x + k, q - k, z])
         }
       }
@@ -300,7 +301,7 @@ function trough(f: Form) {
   const z = wall.back
   f.use('stucco', 0xaaa294)
   f.box((from + to) / 2, y[0], z + deep / 2, to - from, y[1] - y[0], deep, 0.015)
-  f.use('oak', 0x7a4f36)
+  f.use('oak', 0x6f5a43)
   const low = y[0] - 0.3
   const [p, q, r, s]: XYZ[] = [
     [from + 0.03, low, z + 0.01],
@@ -314,34 +315,10 @@ function trough(f: Form) {
   f.use('mud', 0x3b2f24)
   f.box((from + to) / 2, y[1], z + deep / 2, to - from - 0.08, 0.006, deep - 0.08)
 }
-// White shades of glass that hung in a row under every eave.
+// Round electric bulbs that hung in a row under every eave.
 function lamps(f: Form, l: number, r: number, y: number, z: number, n: number) {
-  for (let i = 0; i < n; i++) {
-    const x = l + ((i + 0.5) * (r - l)) / n
-    f.use('metal', 0x4a463f)
-    f.lathe(
-      x,
-      z,
-      [
-        [y - 0.045, 0.02],
-        [y, 0.014],
-        [y + 0.05, 0.012],
-      ],
-      8,
-    )
-    f.use('glass', 0xd3d0c6)
-    f.lathe(
-      x,
-      z,
-      [
-        [y - 0.15, 0.064],
-        [y - 0.12, 0.058],
-        [y - 0.075, 0.036],
-        [y - 0.045, 0.022],
-      ],
-      14,
-    )
-  }
+  for (let i = 0; i < n; i++)
+    bulb(f, l + ((i + 0.5) * (r - l)) / n, y, z, 0.12 * (f.random() - 0.5), 360 * f.random())
 }
 // A short roof of tiles over the ground floor, on each side of the upper room.
 function skirt(f: Form, l: number, r: number) {
@@ -378,7 +355,7 @@ function pipe(f: Form) {
       [b.pipe, 2.5, w],
       [b.pipe, 0.02, w],
     ],
-    0.043,
+    0.038,
     0x7d766b,
   )
   f.use('metal', 0x7d766b)
@@ -388,7 +365,7 @@ function pipe(f: Form) {
         [b.pipe, t, w],
         [b.pipe, t + 0.07, w],
       ] as XYZ[],
-      0.052,
+      0.046,
       14,
     )
 }

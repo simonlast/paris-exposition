@@ -1,4 +1,4 @@
-import { grow, thicket } from '../bedding.ts'
+import { grow } from '../bedding.ts'
 import { globe, ledge } from '../gardens.ts'
 import { behind as bourgeois, wall } from './bourgeoisPlan.ts'
 import { behind as weaver } from './tisserandPlan.ts'
@@ -13,9 +13,9 @@ export function riverGarden() {
   ledge(mid, trough.y[1], z, long - 0.1, {
     depth: 0.24,
     rise: 0.34,
-    drop: 0.22,
+    drop: 0.42,
     flowers: 'white',
-    bloom: 0.25,
+    bloom: 0.6,
   })
   globe(-13.95, wall.back - 0.42, 0.78, 0.72, parapet - 0.02)
   ledge(-13.02, parapet, wall.back - 0.06, 0.75, {
@@ -27,15 +27,15 @@ export function riverGarden() {
   })
   const { beds, kerb } = weaver
   beds.forEach(([l, r], i) => {
-    const row = kerb.z - 0.52
-    thicket('box', [l + 0.45, row], [r - 0.4, row], Math.round((r - l) * 13), {
-      y: 0.08,
-      size: 0.42,
-      depth: 0.38,
-      uneven: 0.45,
-    })
-    const n = Math.round((r - l) * 60)
     const at = (k: number) => Math.abs(Math.sin(k * 12.9898 + i * 78.2) * 43758.5) % 1
+    const row = kerb.z - 0.52
+    // Low round bushes, grown into one another in twos and threes.
+    for (let x = l + 0.75, k = 0; x < r - 0.6; k++) {
+      const wide = 0.62 + 0.34 * at(k + 40)
+      globe(x, row + 0.12 * (at(k + 60) - 0.5), wide, 0.4 + 0.2 * at(k + 80), 0.05)
+      x += wide * (k % 3 === 2 ? 1.25 : 0.72)
+    }
+    const n = Math.round((r - l) * 60)
     grow(
       'rough',
       Array.from({ length: n }, (_, k) => ({
