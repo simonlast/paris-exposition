@@ -178,7 +178,10 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
                 ? // The eastern marbles get back the depth of a waxed slab. The plinth
                   // is a quiet grey red beside the wall (A46158S), not orange.
                   `if (polishAt.x > 0.) {
-            c = max(vec3(.004), c * vec3(1.03, 1., .97) * smoothstep(-.2, .45, grey));
+            // Grey green and grey, not brown: A45557S has as much blue as red in this wall. The
+            // plate it was lifted from lay in warm evening shade.
+            c = mix(vec3(1.02, 1., .90) * grey, c, .42);
+            c = max(vec3(.004), c * smoothstep(-.2, .45, grey));
             // The plinth and the frieze are the stone of the posts (A46158S): the panel
             // named rose in galleryAtlas.json. Its specks are thresholds, crisp from close by.
             float low = plinth = step(.8755, vMapUv.x) * step(vMapUv.x, .9252) * step(.33464, vMapUv.y) * step(vMapUv.y, .6472);
