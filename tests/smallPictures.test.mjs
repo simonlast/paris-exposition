@@ -86,7 +86,13 @@ test('Pictures that come after the opening go to the card a part a frame, before
   globalThis.createImageBitmap = async (file) => {
     const url = await file.text()
     const side = url === 'little' ? 512 : 2048
-    return { width: side, height: side, close: () => closed.push(url) }
+    const image = { width: side, height: side }
+    // A closed one has no size any more.
+    image.close = () => {
+      closed.push(url)
+      image.width = image.height = 0
+    }
+    return image
   }
   const frames = []
   globalThis.requestAnimationFrame = (step) => frames.push(step)
@@ -130,6 +136,7 @@ test('Pictures that come after the opening go to the card a part a frame, before
   await keepPictures(renderer).open(new T.Vector3(), 900)
   const settled = () => new Promise((resolve) => setTimeout(resolve, 5))
   let sent = 0
+  const copied = []
   while (closed.length < maps.length) {
     await settled()
     if (!frames.length) continue
@@ -142,11 +149,15 @@ test('Pictures that come after the opening go to the card a part a frame, before
     const whole = calls.filter(([name, , ready]) => name === 'init' && ready)
     assert.ok(parts.length + whole.length <= 1)
     for (const part of parts) assert.ok(part[5] * part[6] <= 1 << 20)
+    copied.push(...calls.filter(([name]) => name === 'copyTexSubImage2D'))
     sent += parts.reduce((sum, part) => sum + part[6], 0)
     for (const [name, which, ready] of calls)
       if (name === 'init') assert.equal(ready, which === 'little')
   }
   assert.equal(sent, 2 * 2048)
+  // Within the card all twelve sizes of both go to the room that three.js made.
+  assert.equal(copied.length, 2 * 12)
+  assert.deepEqual(copied[0].slice(-2), [2048, 2048])
   assert.deepEqual(closed.sort(), ['large', 'little', 'numbers'])
   assert.ok(maps.every((map) => map.image !== small && cards.has(map) && map.source.dataReady))
 })
