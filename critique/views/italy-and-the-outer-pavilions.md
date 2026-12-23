@@ -1711,6 +1711,36 @@ layout 2 · shape 2 · art 4 · materials 2.5 · planting 2 · light 1.5 · beau
 
 **Next:** The carved reliefs over the arches and the draped, gilded statue are missing.
 
+## A45619S
+
+**The inn on the village square** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45619S.webp" width="300" alt="Photograph A45619S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2 · art 1.5 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade
+2. The chestnut above is large single leaves like folded cards on bare branches. The photograph has a dense, dark, fine-leaved mass
+3. The tall trees behind the roofs at the left are missing
+4. The low pavilion at the right is a pale, clean box. In the photograph it sinks into deep shade
+5. The tiled gable of the bakery has large, wavy, mauve tiles. The photograph has small, flat, ochre ones
+6. The terrace has a high, sharp stone edge. The photograph has a thin one, almost level with the gravel
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Open room and pier | fail | fail | a flat brown box instead of black depth |
+| Shutters and orange boards | fail | fail | one embossed bump on grey plaster |
+| Chimney, dormer and wheel sign | fail | fail | large mauve tiles |
+| Terrace, chairs and kerb | fail | fail | a high, sharp kerb |
+| Half-hip and chimney of the roof | fail | fail | a smooth pipe for the ridge |
+
+**Next:** The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade.
+
 ## A45629
 
 **Berry-Nivernais · Farm court** · matters 3 of 5

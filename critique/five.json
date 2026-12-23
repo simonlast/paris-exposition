@@ -996,6 +996,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "flat grey light, then trunks with collars"
+      },
+      "A45619S": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.5,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "grey embossed plaster, then giant leaves"
       }
     }
   },

@@ -26674,5 +26674,69 @@
    }
   ],
   "pictures": []
+ },
+ "A45619S": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade",
+     "The chestnut above is large single leaves like folded cards on bare branches. The photograph has a dense, dark, fine-leaved mass",
+     "The tall trees behind the roofs at the left are missing",
+     "The low pavilion at the right is a pale, clean box. In the photograph it sinks into deep shade",
+     "The tiled gable of the bakery has large, wavy, mauve tiles. The photograph has small, flat, ochre ones",
+     "The terrace has a high, sharp stone edge. The photograph has a thin one, almost level with the gravel"
+    ],
+    "holds": "The gable with its half hip, the shutters, the open room, the round pier with its lamps and the wheel sign",
+    "close": [
+     {
+      "name": "Open room and pier",
+      "real": false,
+      "true": false,
+      "worst": "a flat brown box instead of black depth"
+     },
+     {
+      "name": "Shutters and orange boards",
+      "real": false,
+      "true": false,
+      "worst": "one embossed bump on grey plaster"
+     },
+     {
+      "name": "Chimney, dormer and wheel sign",
+      "real": false,
+      "true": false,
+      "worst": "large mauve tiles"
+     },
+     {
+      "name": "Terrace, chairs and kerb",
+      "real": false,
+      "true": false,
+      "worst": "a high, sharp kerb"
+     },
+     {
+      "name": "Half-hip and chimney of the roof",
+      "real": false,
+      "true": false,
+      "worst": "a smooth pipe for the ridge"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
