@@ -232,14 +232,22 @@ export function tramway() {
 // great trunks part at the foot beside the pole. In the view from the air only
 // small crowns show over the parapet further west, so those trees were young.
 // Between the trunks beside Sweden A45526 looks over them to the bridge.
+// The street above was a public footway, so its side of the great crowns is cut to walk under.
 export const ledgeTrees: Planting[] = (trunks as [number, number, number][])
   .filter(([x, , row]) => row === 0 && x > start)
-  .map(([x, z], i) => ({
-    x,
-    z,
-    height: x < 168 ? 7.6 + 0.5 * (i % 3) : 16.5 + ((i * 1.7) % 4.4),
-    width: x < 168 ? 0.8 : 0.8 + 0.03 * (i % 4),
-    angle: 2.4 * i + 0.6,
-    lift: ledge,
-    elm: true,
-  }))
+  .map(([x, z], i) =>
+    x < 168
+      ? { x, z, height: 7.6 + 0.5 * (i % 3), width: 0.8, angle: 2.4 * i + 0.6, lift: ledge, elm: true }
+      : {
+          x,
+          z,
+          height: 17 + ((i * 1.3) % 2.8),
+          width: 0.8 + 0.03 * (i % 4),
+          // Across the ledge, which runs 6 degrees off the parallel.
+          angle: (i % 2 ? -1.46 : 1.68) + 0.14 * Math.sin(5 * i),
+          lift: ledge,
+          street: i % 2 ? 1 : 0,
+          elm: true,
+          exact: true,
+        },
+  )

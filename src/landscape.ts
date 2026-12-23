@@ -54,7 +54,7 @@ import { britishPots } from './britainGarden.ts'
 import { pomonePots, pomoneTree, soilDepth } from './pomoneSeats.ts'
 import * as T from 'three'
 import { britishPlanting, britishTrees } from './britain'
-import { grove, type Planting } from './foliage.ts'
+import { grove, treeForm, type Planting } from './foliage.ts'
 import {
   groundBox,
   groundForm,
@@ -951,7 +951,29 @@ export function landscape(
     !barring(t) &&
     !inStation(t.x, t.z, 3) &&
     !(t.x > 71 && t.x < 110 && t.z > 96 && t.z < 121)
-  trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
+  // The quays by the water lie 4 to 6 m below the walks. The row by the wall hung its boughs
+  // over the parapet at the height of a face.
+  const overWalk = (t: Planting, i: number): Planting => {
+    if (t.exact || (t.lift ?? 0) > -3) return t
+    const north = t.x < -150 && t.z < 0 && (t.x < -215 || t.z < -50)
+    const south = (t.x > 130 && t.z > 0 && t.z + 0.1 * t.x > 73.5) || (t.z > 82 && t.x > -92 && t.x < -83)
+    if (!north && !south) return t
+    const street = i % 2 ? 1 : 0
+    return {
+      ...t,
+      elm: south,
+      street,
+      exact: true,
+      height: Math.max(t.height, north ? 16.5 : 14.5),
+      angle: (north ? 1.68 : -1.47) + street * Math.PI + 0.15 * Math.sin(5 * t.x),
+    }
+  }
+  // Young street trees have a clear stem that a grown one on their scale has not.
+  const clearStem = (t: Planting): Planting =>
+    t.height < 10.5 && Math.abs((t.lift ?? 0) + 0.7) < 0.8 && !t.exact && treeForm(t) < 2
+      ? { ...t, high: true }
+      : t
+  trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof).map(overWalk).map(clearStem))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trimmed(trees.concat(gardens))
   treeLight(bank, border, allTrees, [...britishPots, ...pomonePots])

@@ -894,6 +894,7 @@ export const outerTrees: {
     }
   }),
   // Round the farm of Berry: the young chestnuts in iron guards on the avenue, the two behind the court in A73816X, and the wood behind the roofs by eye.
+  // Those beside the open cart sheds are limbed up, or their boughs hung in under the tiles.
   ...(
     [
       ...berryTrees.map(([u, v], i) => [u, v, 12 + 0.5 * (i % 2), 1.4 + 2.2 * i, 0.46]),
@@ -915,12 +916,14 @@ export const outerTrees: {
       height,
       angle,
       width,
+      ...(v > -14.3 && v < -13 && { high: true }),
     }
   }),
-  // By the rose garden of Luxembourg, outside its walls.
+  // By the rose garden of Luxembourg, outside its walls. Plate XCIV of the report
+  // shows the first one sheared to a flat face along the avenue.
   ...(
     [
-      [3.3, -8.7, 13.6, 0.9, 0.8],
+      [3.3, -8.7, 13.6, 0.1, 1],
       [3.35, 8.4, 13.1, 3.9, 0.5],
     ] as [number, number, number, number, number][]
   ).map(([u, v, height, angle, width]) => {
@@ -932,17 +935,19 @@ export const outerTrees: {
       height,
       angle,
       width,
+      ...(v < 0 && { wall: true }),
     }
   }),
   // Round the Spanish pavilion: the young tree in its iron guard and the one on the axis
   // of the porch, both fixed on plates, then the crowns that hang into three of the views.
+  // The last but one stands where plan VI draws it, a step beside the camera of A45634S.
   ...(
     [
-      [-6.35, 1.85, 5.9, 1.1, 0.8, 1.7],
-      [-0.1, 3.4, 9.6, 4.2, 0.84, 3.2],
+      [-6.35, 1.85, 5.9, 1.83, 0.4, 1.7],
+      [-0.1, 3.4, 11, 5.76, 0.6, 3.2],
       [-15.6, 3.6, 12.6, 5.1, 0.74],
       [-17.5, 9.1, 13.4, 2.3, 0.85],
-      [-18.2, -14.8, 13, 0.6, 0.85],
+      [-15.24, -14.39, 9.5, 5.5, 1.2],
       [13.4, -16.6, 16.41, 0, 1, undefined, 3],
     ] as [number, number, number, number, number, number?, 3?][]
   ).map(([u, v, height, angle, width, lift, traced]) => {
