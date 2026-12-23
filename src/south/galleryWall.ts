@@ -79,8 +79,8 @@ export function eastPicture(kind: Bay) {
   for (let k = -1; k <= 1; k++) {
     const turn: [number, number] = k ? flip : [0, 1]
     parts.push(
-      // The slabs of the plinth are not matched: turned over, never mirrored.
-      tile('rouge', (k * L) / 3, y0, L / 3, y1 - y0, 0.02, turn, turn),
+      // The slabs of the plinth are not matched: one of three is turned round, none mirrored.
+      tile('rouge', (k * L) / 3, y0, L / 3, y1 - y0, 0.02, k < 0 ? flip : [0, 1], k < 0 ? flip : [0, 1]),
       tile('frieze', (k * L) / 3, y3, L / 3, y4 - y3, 0.02, turn),
     )
   }

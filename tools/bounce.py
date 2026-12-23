@@ -514,7 +514,11 @@ if __name__ == '__main__':
             share(k, previous)
             sys.exit()
         field = np.empty((total, 11), 'f4')
-        if kept:
+        if kept and '--new' in sys.argv:
+            # A quick look at rooms that were just added, with all else as it was.
+            field[:] = kept[1][k]
+            trace(field, k, previous, everything[kept[2]])
+        elif kept:
             seeds = seeds | spread(field, kept[1][k], k, previous, groups, seeds)
         elif '--rooms' in sys.argv:
             field[:inner] = np.load('.test/bounce/raw%d.npy' % k, mmap_mode='r')[:inner]
@@ -543,6 +547,6 @@ if __name__ == '__main__':
     packed = gzip.compress(data, 9, mtime=0)
     open('src/bounce.bin', 'wb').write(packed)
     print(len(data), len(packed), round(time.time() - start), 's')
-    if '--rooms' not in sys.argv and '--pack' not in sys.argv:
+    if not {'--rooms', '--pack', '--new'} & set(sys.argv):
         parts.save(RAYS, marks, raw)
     sys.exit(subprocess.call(['node', 'tools/roomLight.mjs', '--since=HEAD']))
