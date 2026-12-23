@@ -332,7 +332,7 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
   const p = plate(2342, 1400, -0.3)
   const f = frame(p, -0.42, 0.785)
   legs(f, [[-0.068, 0.02, -0.18], [0.066, 0.0, 0.14]], { top: 0.52, region: 'hose', cell: 0.0108, shod: shod(0.036) }) // prettier-ignore
-  face(f, [-0.025, 1.6, 0.045, -0.85, -0.24], 1.13, 'auburn', { small: 'hair' })
+  face(f, [-0.025, 1.6, 0.045, -0.85, -0.24], 1.13, 'auburn')
   limb(f, V(-0.152, 1.35, -0.01), V(-0.215, 1.09, 0.035), V(-0.15, 0.875, 0.225), V(-0.06, 0.785, 0.305), 'wax') // prettier-ignore
   limb(f, V(0.152, 1.35, -0.01), V(0.235, 1.09, 0.025), V(0.05, 0.87, 0.25), V(-0.055, 0.768, 0.318), 'wax') // prettier-ignore
   const neck = (a) => 1.445 - 0.075 * Math.max(0, Math.cos(a))
@@ -388,7 +388,7 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
 function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, edge, feet, bare }) {
   const f = frame(at, yaw, size)
   legs(f, feet, { top: 0.4, region: 'hose', shoe: 'dark', cell: 0.0155 })
-  face(f, look, 1.02, hair, { small: true })
+  face(f, look, 1.02, hair, { small: 'skin' })
   for (const a of arms) limb(f, ...a.map((q) => V(...q)), 'goods')
   const neck = (a) => 1.42 - 0.075 * Math.max(0, Math.cos(a)) + 0.01 * Math.abs(Math.sin(a))
   const bodice = dress({ neck, hem: waist, nx: 112, ny: 36, girth: (v) => 0.62 + 0.34 * Math.min(1, v * 5) ** 0.7 - 0.05 * v, folds: 9, fold: 0.03 }) // prettier-ignore
@@ -421,7 +421,7 @@ function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, ed
     region: 'mauve',
     edge: 'ribbon',
     hair: 'brown',
-    look: [0, 1.603, 0.045, 0.1, 0.06],
+    look: [0, 1.587, 0.045, 0.1, 0.06],
     waist: 0.965,
     hem: 0.42,
     skirt: 0.285,
@@ -467,7 +467,7 @@ function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, ed
     region: 'grey',
     edge: 'band',
     hair: 'brown',
-    look: [0, 1.603, 0.045, 0.5, 0.08],
+    look: [0, 1.587, 0.045, 0.5, 0.08],
     waist: 0.9,
     hem: 0.37,
     skirt: 0.25,

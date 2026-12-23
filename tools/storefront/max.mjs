@@ -748,7 +748,7 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
     { cell: 0.011 * cell },
   )
   const look = on(f, 0.0, 1.625, 0.068, 0.12, -0.22)
-  head(look, { small: cell > 1 })
+  head(look, { small: cell > 1 && 'skin' })
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   const nx = 120,
     ny = 44
@@ -916,7 +916,7 @@ hide(
     ],
     { cell: 0.013 },
   )
-  head(on(f, 0, 1.645, 0.07, 0.1, 0.3), { hair: 'hair', small: true })
+  head(on(f, 0, 1.645, 0.07, 0.1, 0.3), { hair: 'hair', small: 'skin' })
   const at = (r, a, h, k = 0.68) => V(r * Math.sin(a), h, k * r * Math.cos(a)).applyMatrix4(f)
   // A point on the outside of the jacket.
   const cape = (a, h) => {

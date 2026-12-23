@@ -47,14 +47,44 @@ export function carved(name) {
   return (heads[name] = { skin: piece(sv, sf), hair: piece(hv, hf) })
 }
 
+// Light on the crests of waved hair and shade between them, by how far the
+// neighbours of a point stand above it.
+function hollows(piece) {
+  if (piece.depth) return piece.depth
+  const { p, n, index } = piece
+  let near = p.map(() => new Set())
+  for (let i = 0; i < index.length; i += 3)
+    for (let k = 0; k < 3; k++) {
+      near[index[i + k]].add(index[i + ((k + 1) % 3)])
+      near[index[i + k]].add(index[i + ((k + 2) % 3)])
+    }
+  near = near.map((s) => [...s])
+  // Twice averaged, so that no single point speckles.
+  let bend = p.map((q, i) => {
+    let rise = 0,
+      far = 1e-9
+    for (const k of near[i]) {
+      const d = p[k].clone().sub(q)
+      rise += d.dot(n[i])
+      far += d.lengthSq()
+    }
+    return rise / far
+  })
+  for (let r = 0; r < 2; r++)
+    bend = bend.map((b, i) => near[i].reduce((a, k) => a + bend[k], b) / (near[i].length + 1))
+  // The skull itself bends by about -6 per metre.
+  return (piece.depth = bend.map((b) => Math.min(1.3, Math.max(0.42, 1 - 0.012 * (b + 6)))))
+}
+
 // Where a point of the head lies on its paint, 240 by 330 pixels at 0.75 mm.
 // The sides and back run off it.
 const onPaint = (p) => {
   const away = Math.max(0, -0.03 - p.z) * 0.9
-  return [
-    Math.max(0.01, Math.min(0.99, 0.5 + (p.x + Math.sign(p.x) * away) / 0.18)),
-    Math.max(0.01, Math.min(0.99, 0.5 - p.y / 0.2475)),
-  ]
+  const u = Math.max(0.01, Math.min(0.99, 0.5 + (p.x + Math.sign(p.x) * away) / 0.18)),
+    v = Math.max(0.01, Math.min(0.99, 0.5 - p.y / 0.2475))
+  // Both sides meet at the nape on plain skin, below the chin of the paint.
+  const back = Math.max(0, Math.min(1, (-0.055 - p.z) / 0.03))
+  return [u + (0.5 - u) * back, v + (0.96 - v) * back]
 }
 // The paint itself, for displays that are coloured point by point.
 let paint
@@ -171,7 +201,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
   // A carved head in metres from the bridge of the nose, facing +z: the face of
   // Hiram Powers's Greek Slave, from the Smithsonian's open scan (heads/README.md).
   // hat presses the hair flat under a close hat.
-  // small thins out a head that is seen from afar, or only its hair with 'hair'.
+  // small thins out a head that is seen from afar, or only its skin with 'skin'.
   // Its hair is waved and short, drawn to a knot, or slick as on Siegel's figure.
   function head(
     at,
@@ -189,8 +219,8 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     const stretch = V(0.95, 1.02, 1)
     const frame = at.clone().multiply(new Matrix4().makeScale(stretch.x, stretch.y, stretch.z))
     const style = slick ? 'slick' : knot ? 'knot' : 'waved'
-    const { skin } = carved(style + (small === true ? '-small' : '')),
-      { hair: locks } = carved(style + (small ? '-small' : ''))
+    const { skin } = carved(style + (small ? '-small' : '')),
+      { hair: locks } = carved(style + (small === true ? '-small' : ''))
     const gap = (q) => onto(q.clone().multiply(stretch))
     // From the throat down the skin settles onto the neck of the bust, a distance
     // in the head's own frame, so that both are one surface.
@@ -211,11 +241,12 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
         n: n.map((v, i) => v.clone().lerp(out[i], low[i]).normalize()),
       }
     }
-    const lay = ({ p, n, index }, o, uv, hidden = () => false) => {
+    const lay = ({ p, n, index }, o, uv, hidden = () => false, shade = () => 1) => {
       const kept = new Map()
       const v = (i) => {
         // The neck ends in a clean cut.
-        if (!kept.has(i)) kept.set(i, o.v(p[i].x, Math.max(p[i].y, crop), p[i].z, ...uv(p[i]), 1, n[i]))
+        if (!kept.has(i))
+          kept.set(i, o.v(p[i].x, Math.max(p[i].y, crop), p[i].z, ...uv(p[i]), shade(i), n[i]))
         return kept.get(i)
       }
       for (let i = 0; i < index.length; i += 3) {
@@ -240,10 +271,14 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
         return V(q.x * (1 - 0.16 * t), q.y - 0.004 * t, -0.075 + (q.z + 0.075) * (1 - 0.2 * t))
       }),
     })
-    lay(hat ? pressed(locks) : locks, part(slick ? 'gloss' : 'wax', hair, { frame }), (p) => [
-      (p.y + 0.57 * p.z) * (slick ? 7 : 4.5) + 0.5,
-      p.z * 0.8,
-    ])
+    const depth = hollows(locks)
+    lay(
+      hat ? pressed(locks) : locks,
+      part(slick ? 'gloss' : 'goods', hair, { frame }),
+      (p) => [(p.y + 0.57 * p.z) * (slick ? 7 : 4.5) + 0.5, p.z * 0.8],
+      () => false,
+      (i) => depth[i],
+    )
   }
   // A head on its bare neck and bust. chest is a list of distances in the frame
   // of the figure, base the pit of the neck and thick its radius there.

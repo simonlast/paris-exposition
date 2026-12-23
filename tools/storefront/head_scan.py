@@ -100,7 +100,10 @@ def straighten():
     w = (v - o) @ M.T
     # Then the head is tipped until the face stands upright.
     a = np.radians(-15)
-    v = w.astype(np.float32).astype(float) @ np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]).T
+    v = (
+        w.astype(np.float32).astype(float)
+        @ np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]).T
+    )
     n = normals(v, f)
     v = v.astype(np.float32).astype(float) + [0, 0.012, -0.094]
     np.savez(work / 'c2.npz', v=v.astype(np.float32), f=f, n=n)
@@ -279,13 +282,13 @@ def compose():
             (-140, -3.9),
             (-128, -3),
             (-121, -2.0),
-            (-120, -0.1),
-            (-113, 0.45),
-            (-103, 0.35),
-            (-93, 0.3),
-            (-86, 0.6),
-            (-75, 1.6),
-            (-62, 3.2),
+            (-113, -1.4),
+            (-103, -1.5),
+            (-93, -1.4),
+            (-86, -0.9),
+            (-78, 0.1),
+            (-70, 1.5),
+            (-62, 2.9),
             (-50, 4.2),
             (-35, 5.3),
             (-20, 6.0),
@@ -293,22 +296,21 @@ def compose():
             (15, 6.1),
             (30, 5.6),
             (40, 4.8),
-            (52, 3.8),
-            (62, 2.9),
-            (70, 1.6),
-            (80, 0.6),
-            (88, 0.3),
-            (96, 0.25),
-            (104, 0.45),
-            (113, 0.35),
-            (118, -1.0),
+            (52, 3.9),
+            (62, 2.8),
+            (70, 1.5),
+            (78, 0.1),
+            (86, -0.9),
+            (93, -1.4),
+            (103, -1.5),
+            (113, -1.4),
             (121, -2.2),
             (128, -3.2),
             (138, -4.2),
             (142, -5.0),
             (155, -6),
             (180, -6.2),
-        ]
+        ]  # fmt: skip
     )
 
     def hairline(t):
@@ -463,6 +465,12 @@ def compose():
         cut(name, skull, 11000, nhair, 1.5, 2.6)
         cut(name + '-small', skull, 4200, 2800, 3, 4)
 
+    # A wave of hair lies over the top of each ear, as it was worn in 1925.
+    def over_ear(x, y, z):
+        q = ((np.abs(x) - 0.066) / 0.0165, (y - 0.006 - 0.12 * (z + 0.09)) / 0.021, (z + 0.092) / 0.037)
+        d = (np.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2) - 1) * 0.0165
+        return d + 0.0008 * np.sin(y * 620 - 190 * z) + 0.0004 * np.sin((y - 0.3 * z) * 1700)
+
     def cut(name, skull, nskin, nhair, ga1, ga2, lift=0.0004):
         F = body(skull)
         V, Fc = nets(F)
@@ -470,7 +478,7 @@ def compose():
         over = V[:, 1] - hairline(t)
         ear = (
             (np.abs(V[:, 0]) > 0.066)
-            & (V[:, 1] < 0.006)
+            & (V[:, 1] < -0.013)
             & (V[:, 1] > -0.05)
             & (V[:, 2] > -0.115)
             & (np.abs(t) < 124)
@@ -479,7 +487,8 @@ def compose():
             (np.abs(t) > 119) & (np.abs(t) < 126) & (V[:, 1] > -0.02), np.maximum(over, 0.003), over
         )
         ear &= np.abs(t) < 119.5
-        over = np.where(ear & (over > -0.01), np.minimum(over, -0.001), over)
+        over = np.where(ear & (over > -0.004), np.minimum(over, -0.001), over)
+        over = np.where(over_ear(*V.T) < 0.0022, np.maximum(over, 0.003), over)
         n = normals(V, Fc)
         A = V + n * lift
         hair = over[Fc].min(1) > 0
@@ -527,11 +536,12 @@ def compose():
         (heads / f'{name}.bin').write_bytes(gzip.compress(raw, 9, mtime=0))
 
     waved = head * (1 - w0) + back(bare) * w0
+    waved = smin(waved, over_ear(X, Y, Z), 0.012)
     make('waved', waved)
     # combed flat with oil
     over = np.clip((Y - hairline(TH)) / 0.006, 0, 1) * np.clip((np.abs(Z + 0.2) > 0) * 1.0, 0, 1)
     calm = gaussian_filter(gaussian_filter(waved, 7), 4)
-    ear = (np.abs(X) > 0.064) & (Y < 0.008) & (np.abs(TH) < 121)
+    ear = (np.abs(X) > 0.064) & (Y < -0.012) & (np.abs(TH) < 121)
     over = gaussian_filter(np.where(ear, 0, over).astype(np.float32), 2)
     # one long wave from the parting to the temple, as on Siegel's figure
     d = Y - 0.045 - 0.5 * (-Z - 0.03)

@@ -1,7 +1,8 @@
 """The paint of a wax shop figure, for the carved head in heads/. Seen from the
 front, 240 by 330 points of 0.75 mm. The carving gives the shape, so the paint
-stays thin: a warm cheek, a soft mouth, a shadowed lid, a plucked brow. The eyes
-are lowered under shaded lids, as on Siegel's figure of 1925."""
+stays thin: a warm cheek, a soft mouth, a shadowed lid, a plucked brow. The gaze
+is lowered under shaded lids, as on Siegel's figure of 1925."""
+
 import gzip
 from collections import Counter
 from pathlib import Path
@@ -23,7 +24,14 @@ def hairline():
             yield line
 
 
-def face(skin=(236, 206, 180), lips=(178, 84, 74), brow=(104, 72, 56), lid=(150, 112, 104), strength=1.0):
+def face(
+    skin=(236, 206, 180),
+    lips=(178, 84, 74),
+    brow=(104, 72, 56),
+    lid=(150, 112, 104),
+    iris=(92, 74, 58),
+    strength=1.0,
+):
     k = 4 / 0.75
     im = np.full((1320, 960, 3), skin, np.float32)
 
@@ -56,18 +64,66 @@ def face(skin=(236, 206, 180), lips=(178, 84, 74), brow=(104, 72, 56), lid=(150,
     for s in (-1, 1):
         X = lambda pts: [(s * x, y) for x, y in pts]
         patch(X([(34, -22), (52, -16), (56, -34), (40, -44), (30, -34)]), (222, 150, 128), 0.42, 7)
-        # Shadow on the upper lid, deepest at the crease.
-        patch(X([(16, -3), (22, 4), (31, 7), (41, 5), (47, 0), (41, -5), (32, -7), (23, -5)]), lid, 0.38, 1.8)
-        line(X([(17, -1.5), (23, 1.4), (31, 2.4), (39, 1.4), (45, -0.4)]), [0.5, 0.8, 0.9, 0.8, 0.5], lid, 0.7, 0.6)
-        patch(X([(17, -4.6), (22, 1), (31, 3), (40, 1), (46, -1.8), (40, -6.8), (29, -8), (22, -6)]), lid, 0.34, 1.0)
-        # Lashes on the lower rim, so that the blank eye reads as a closed lid.
-        line(X([(16.5, -4.6), (22, -6), (29, -8), (35, -8.4), (40, -6.8), (46, -1.8), (49, -0.6)]), [0.5, 1.2, 1.8, 2.1, 2.0, 1.6, 0.5], (66, 42, 37), 0.9, 0.5)
+        # A lowered gaze. The painted lid comes down over the upper half of the
+        # carved eye, and the iris shows below it, looking down.
+        upper = [(16.5, -4.4), (21, -2.6), (26, -1.7), (31, -1.6), (36, -2.0), (41, -2.8), (47, -3.6)]
+        lower = [(47, -3.6), (42, -6.4), (36, -8.4), (30, -8.8), (24, -7.8), (19, -5.8)]
+        patch(
+            X([(15, -3), (21, 5), (31, 8), (42, 5.5), (49, -1), (41, -3), (31, -2), (22, -3)]), lid, 0.5, 1.7
+        )
+        patch(X(upper + lower), (226, 212, 198), 0.85, 0.35)
+        eye = np.zeros(im.shape[:2], np.uint8)
+        cv2.fillPoly(eye, [at(X(upper + lower))], 255, cv2.LINE_AA)
+        for radius, colour, much in ((5.4, iris, 0.95), (2.5, (30, 22, 20), 0.95)):
+            disc = np.zeros(im.shape[:2], np.uint8)
+            cv2.circle(
+                disc, [int(q) for q in at(X([(31.2, -4.6)]))[0]], round(radius * k), 255, -1, cv2.LINE_AA
+            )
+            lay(cv2.min(disc, eye), colour, much, 0.3)
+        # The lid throws a shade on the eye.
+        line(X([(x, y - 0.9) for x, y in upper]), [0.8] * 7, (90, 66, 58), 0.45, 0.5)
+        line(X([(x, y + 6.2) for x, y in upper[1:-1]]), [0.5, 0.8, 0.9, 0.8, 0.5], lid, 0.7, 0.6)
+        line(X([*upper, (50.5, -2.6)]), [0.5, 1.2, 1.6, 1.8, 1.9, 1.9, 1.5, 0.4], (58, 38, 34), 0.95, 0.35)
+        line(X(lower), [0.8, 0.8, 0.7, 0.6, 0.5, 0.4], (128, 88, 76), 0.55, 0.4)
         # The brow lies on the carved edge above the socket.
-        line(X([(12, 14.5), (22, 18.5), (34, 19), (46, 15.5), (56, 9)]), [1.4, 2.0, 1.8, 1.4, 0.5], brow, 0.6, 0.7)
+        line(
+            X([(12, 14.5), (22, 18.5), (34, 19), (46, 15.5), (56, 9)]),
+            [1.4, 2.0, 1.8, 1.4, 0.5],
+            brow,
+            0.6,
+            0.7,
+        )
         patch(X([(5, -43), (11, -42), (12, -45), (6, -46)]), (150, 92, 78), 0.4, 1.2)
-    patch([(-20, -63.6), (-12, -60), (-4, -57.4), (0, -58.6), (4, -57.4), (12, -60), (20, -63.6), (10, -63), (0, -64), (-10, -63)], lips, 0.8, 0.8)
-    patch([(-19, -64), (-10, -63.4), (0, -64.4), (10, -63.4), (19, -64), (11, -70.5), (0, -72.8), (-11, -70.5)], [min(255, 1.08 * c) for c in lips], 0.78, 0.9)
-    line([(-21, -64.3), (-10, -63.3), (0, -64.4), (10, -63.3), (21, -64.3)], [0.5, 0.9, 1.1, 0.9, 0.5], [0.55 * c for c in lips], 0.6, 0.45)
+    patch(
+        [
+            (-20, -63.6),
+            (-12, -60),
+            (-4, -57.4),
+            (0, -58.6),
+            (4, -57.4),
+            (12, -60),
+            (20, -63.6),
+            (10, -63),
+            (0, -64),
+            (-10, -63),
+        ],
+        lips,
+        0.8,
+        0.8,
+    )
+    patch(
+        [(-19, -64), (-10, -63.4), (0, -64.4), (10, -63.4), (19, -64), (11, -70.5), (0, -72.8), (-11, -70.5)],
+        [min(255, 1.08 * c) for c in lips],
+        0.78,
+        0.9,
+    )
+    line(
+        [(-21, -64.3), (-10, -63.3), (0, -64.4), (10, -63.3), (21, -64.3)],
+        [0.5, 0.9, 1.1, 0.9, 0.5],
+        [0.55 * c for c in lips],
+        0.6,
+        0.45,
+    )
     return cv2.resize(im, (240, 330), interpolation=cv2.INTER_AREA)
 
 
