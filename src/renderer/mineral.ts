@@ -423,7 +423,10 @@ ${village}
         // Along the galleries lay loose gravel (A45557S, A45594S, A45595S).
         float gallery_=smoothstep(24.,29.,abs(p.x))*smoothstep(244.,256.,p.y);
         // Walks and open ground first: the same dust and stones as the road, sieved finer.
-        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed+.2*gallery_-.1*village, uneven_=.7+.6*gallery_;
+        // Under the chestnuts by the Alpes-Maritimes lay brown pebbly gravel (A45538).
+        vec2 grove_=abs(p-vec2(88.,-164.))-vec2(22.,14.)+8.*(slowWear.rb-.5)+3.*(midWear.rb-.5);
+        float brown_=(1.-smoothstep(-5.,3.,max(grove_.x,grove_.y)))*${border ? 'smoothstep(.27,.33,course.y)' : 'smoothstep(0.,.1,zone.x)'}*step(p.y,-154.6-.08*(p.x-67.));
+        float size_=1.3+.6*village, more_=.12*(drift-.5)-.06-.13*packed*(1.-brown_)+.2*gallery_-.1*village+.16*brown_, uneven_=.7+.6*gallery_;
         vec2 along_=p.yx*1.3;
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
@@ -653,6 +656,7 @@ ${soil}
         // The street of the village was packed fine grit, paler than its walls and a cool grey,
         // with broad soft stains (A47996S, A48000).
         diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,1.15,1.25)*(1.08-.3*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
+        ${edge ? '' : 'diffuseColor.rgb*=mix(vec3(1.),vec3(.8,.715,.59)*(.88+.24*midWear.g),brown_);'}
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
         // Soil under the trees on the low quay west of the bridge, browner than gravel and
         // worn paler where feet and carts went (westPlatform in landscape.ts).
