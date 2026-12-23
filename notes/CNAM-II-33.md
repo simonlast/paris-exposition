@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T03:15Z
+seen: 2026-12-23T02:51Z
 expect: 6.5
 why: Setts, the lamp and rounder trees are plain, certain gains.
 ---
@@ -13,6 +13,8 @@ The front of the Pavillon Lalique on the avenue, low and pale, with shallow step
 ## Why it looks this way
 
 The outline follows the plate of the fair's official report.
+
+A slim clipped cone stands alone in each corner beside the hall. Only the left one has a round bush next to it.
 
 ## Inferred
 

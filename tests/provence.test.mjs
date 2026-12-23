@@ -50,10 +50,9 @@ test('Provence · into the porch of the house', () => {
   ])
 })
 
-test('Provence · walls, jars, statue place and well stop a visitor', () => {
+test('Provence · walls, jars and well stop a visitor', () => {
   for (const p of [
     [-15.7, -0.2],
-    [-17.4, -3.9],
     [5, 0.7],
     [2.5, -8],
     [45, -2.5],

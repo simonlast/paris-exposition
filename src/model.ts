@@ -74,6 +74,7 @@ import { courtHeight } from './south/courtSites.ts'
 import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
+import { lawnHeight, lawnRoom } from './lawnGround.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -858,7 +859,8 @@ export const galleryHedges = [
   { x: 32.72, w: 0.72, from: 370.9, to: 384.2 },
   { x: 32.6, w: 1.05, from: 387.4, to: 393.8 },
 ] as const
-// Ground with nothing standing on it, in the fair or beyond.
+// Ground with nothing standing on it, in the fair or beyond. Trees are planted by
+// this too, so whole gardens count as taken. Visitors go by `walkable`.
 export function clearGround(x: number, z: number) {
   const hall = inVitrail(x, z)
   if (hall !== undefined) return hall
@@ -1028,11 +1030,15 @@ function near(x: number, z: number) {
   }
   return found
 }
-// Where a visitor can stand. Beyond the fence the city is only scenery.
-export const walkable = (x: number, z: number) => inFair(x, z) && (clearGround(x, z) || quayRoom(x, z))
+// Where a visitor can stand. Beyond the fence the city is only scenery. On a lawn
+// only what grows or stands there is in the way, never the outline of its plot.
+const room = (x: number, z: number) => lawnRoom(x, z) ?? (clearGround(x, z) || quayRoom(x, z))
+export const walkable = (x: number, z: number) => inFair(x, z) && room(x, z)
 // Height of what a visitor stands on. Where a street runs over the quay, as at
 // the bridge, it is the street. Photographs count from groundHeight instead.
-export function standHeight(x: number, z: number) {
+export const standHeight = (x: number, z: number) => lawnHeight(x, z) ?? pavedHeight(x, z)
+// The same without the turf.
+export function pavedHeight(x: number, z: number) {
   const quay = quayHeight(x, z)
   return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay
 }
@@ -1044,7 +1050,7 @@ export const floorAt = ({ x, z, low }: Spot) => (low ? underHeight(x, z) : undef
 export function foothold(from: Spot, x: number, z: number): Spot | undefined {
   if (!inFair(x, z)) return
   const here = floorAt(from)
-  if ((clearGround(x, z) || quayRoom(x, z)) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
+  if (room(x, z) && Math.abs(standHeight(x, z) - here) < 0.45) return { x, z }
   if (underRoom(x, z) && Math.abs(underHeight(x, z)! - here) < 0.45) return { x, z, low: true }
 }
 // Resolve oblique contact in rail coordinates. A world-axis slide can get
