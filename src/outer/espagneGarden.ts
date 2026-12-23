@@ -45,7 +45,7 @@ export function furniture(f: Form) {
     for (let i = 0; i < n; i++) {
       const a = i * 2.39996 + x,
         q = 0.62 * r * Math.sqrt((i + 0.3) / n)
-      bloom(f, [x + q * Math.cos(a), 0.05 + h * (1 - 0.25 * (q / r) ** 2) + 0.07 * f.random(), z + q * Math.sin(a)], 0.055 + 0.035 * f.random(), whites)
+      bloom(f, [x + q * Math.cos(a), 0.06 + h * (1 - 0.45 * (q / r) ** 2) + 0.07 * f.random(), z + q * Math.sin(a)], 0.055 + 0.035 * f.random(), whites)
     }
   }
 }
@@ -200,7 +200,7 @@ function strip(f: Form, w: number, b: number, t: number) {
 export function espagneGarden() {
   // Hydrangeas before the walls: glossy dark leaves. Their heads are in furniture().
   for (const [x, z, r, h] of hydrangeas)
-    leafyMound('bigleaf', [x, 0.04, z], [2 * r, h, 2 * r], 3 * x + z, { step: 0.12, long: 0.22 })
+    leafyMound('bigleaf', [x, 0.04, z], [1.8 * r, 0.72 * h, 1.8 * r], 3 * x + z, { step: 0.12, long: 0.22 })
   for (const [x, z, r, h] of [[-6.2, 0.75, 0.55, 0.42], [-5.1, 0.8, 0.45, 0.36], [6.0, 0.85, 0.5, 0.45], [9.0, 0.4, 0.5, 0.6]]) bush(x, z, r, h)
   // A bed in the grass to the east, between the two animals: low plants with pale leaves close
   // together, and rounded dull pink heads, most of them towards the far end (A45638S).
