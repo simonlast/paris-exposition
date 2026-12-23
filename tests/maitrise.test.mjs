@@ -82,9 +82,9 @@ test('Each side porch leads up into its lobby', () => {
       }
 })
 test('Three northern lights and a lozenge, one broad southern light', () => {
-  // The painted panes are pooled apart, so look for the frames round them.
+  // The painted panes are pooled apart, so look for the thin dark edge round them.
   const face = (x, z, y) => Math.abs(hit(x, y, z, 0, 0, -Math.sign(z)).z)
-  for (const x of [-1.478, -1.062, -0.85, 0.85, 1.062, 1.478, 2.57, 3.43])
+  for (const x of [-1.493, -1.047, -0.864, 0.864, 1.047, 1.493, 2.556, 3.444])
     assert.ok(face(x, -11, 2.443) > 10.03, x)
   for (const x of [-1.28, 1.62, 3]) near(face(x, 11, 2.443), 10)
   for (const x of [-0.68, 1.28]) assert.ok(face(x, 11, 2.443) > 10.03, x)

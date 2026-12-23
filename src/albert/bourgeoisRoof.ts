@@ -137,16 +137,6 @@ export function roofs(f: Form) {
     plainTiles(f, line)
     lining(f, line)
   }
-  // The far slope carries the same tiles down to a plain eave.
-  const far: XYZ[] = [
-    [E, ridge.y, ridge.z],
-    [E, roof.back.y, roof.back.z],
-    [W, roof.back.y, roof.back.z],
-    [W, ridge.y, ridge.z],
-  ]
-  plainTiles(f, far, slates, { wide: 0.33, show: 0.1 })
-  lining(f, far)
-  crest(f, [E, ridge.y - 0.01, ridge.z], [W, ridge.y - 0.01, ridge.z])
   crest(f, [box.axis, bay.y - 0.01, bay.front], [box.axis, ridge.y - 0.01, ridge.z])
   // Lead in the valleys.
   f.use('zinc', 0x6f716f)

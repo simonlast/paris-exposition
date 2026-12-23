@@ -11,6 +11,9 @@ import { inPresse } from './outer/pressePlan.ts'
 // covered in that photograph. Where it is nearly nothing, no tree stood any more.
 // The plans leave out four behind the diamond pavilion that the photograph and
 // A45560S both show, added here on the lines of their rows.
+// So does the last row of the grove by the Sèvres court, along the back of the
+// wine hall: the photograph has closed canopy to z 284, and A46334S shows its
+// first tree right of the arch.
 // The two short rows by the south-east gallery, between two plates, are filled in.
 const wave = (n: number) => {
   const v = Math.sin(n * 91.7) * 43758.5453
@@ -18,9 +21,17 @@ const wave = (n: number) => {
 }
 export const inGrove = (x: number, z: number) =>
   Math.abs(x) > 62 && Math.abs(x) < 128 && z > 229 && z < 582
+const wineRow = [
+  [67.4, 280.8, 1],
+  [72.6, 278.9, 0.95],
+  [77.9, 279.1, 1],
+  [83.2, 278.9, 0.95],
+  [88.6, 279.2, 1],
+  [94, 279, 0.9],
+]
 export function esplanadeTrees(): Planting[] {
   const trees: Planting[] = []
-  trunks.forEach(([x, z, cover], i) => {
+  trunks.concat(wineRow).forEach(([x, z, cover], i) => {
     if (cover < 0.2) return
     if (!inPresse(x, z) && !inEcureuil(x, z) && ![-1, 1].every((k) => clearGround(x + k, z + 1) && clearGround(x + k, z - 1))) return
     const r = wave(i + x)

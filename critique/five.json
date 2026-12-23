@@ -444,6 +444,14 @@
         "shape": 2.5,
         "air": 2.0,
         "first": "waxy relief, smeared road with a sawtooth shadow"
+      },
+      "A45403": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.5,
+        "air": 2.5,
+        "first": "limp, willow-like leaves on pole-straight trunks"
       }
     }
   }

@@ -68,6 +68,17 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · 
 5. The door posts carry a plain white bar where the photograph has chevrons
 6. The tall spiky palm at the left, the full group of chairs and the gravel are missing
 
+**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The chestnuts are limp curtains of hanging strips on thin, straight poles; the photograph has stout, dark, forked trunks with rising limbs
+2. A curtain of leaves hides the upper third of the right painting, with the standing figure's face
+3. The crowns are lit evenly and never grow dark inside
+4. The ironwork of the doors has angular hooks for spirals, and a dark red room stands behind where the photograph sees through to daylight
+5. The steps are ruler-sharp and unworn, the pots identical
+6. The tall spiky palm at the left is missing, the chairs are too thin
+
 **Next:** A curtain of leaves hangs before the left and middle paintings and hides the lettering. The photograph is open there.
 
 ## A45677

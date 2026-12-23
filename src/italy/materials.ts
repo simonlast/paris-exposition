@@ -234,7 +234,7 @@ export function italianMaterials(finishes: Finishes) {
           .replace('#include <uv_vertex>', '#include <uv_vertex>\nvNormalMapUv=uv*1.35;')
           .replace(
             '#include <begin_vertex>',
-            '#include <begin_vertex>\nvPlan=uv;' + siteOf('vSite') + 'vUp=normal.y;',
+            `#include <begin_vertex>\nvPlan=uv;${siteOf('vSite')}vUp=normal.y;`,
           )
       s.fragmentShader =
         'uniform int finish;\n' +

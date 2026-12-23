@@ -43,9 +43,8 @@ import { refine } from './renderer/surfaces'
 import { shopField } from './shopField'
 import { carving, hanging } from './carving'
 import { delzaFrame } from './drapery'
-import { boards, displayCase, shopCases } from './displayCases'
 import { friezeField, landingFrieze, rolledHead, rolledPierHead } from './landingFrieze.ts'
-import { emptyRoom, emptyBays, emptyTones, plainFrame } from './emptyShop.ts'
+import { closedBays, closedEnds, curtains, plainFrame } from './closedShops.ts'
 import { workshop, acropoleZ, twinShift } from './boutiques'
 import * as T from 'three'
 import {
@@ -462,7 +461,7 @@ function block(
   }
   const bayName = (index: number, sign: number, outer: boolean) =>
     (side < 0 ? 'W' : 'E') + (sign < 0 ? 'N' : 'S') + (outer ? 'River' : 'Street') + (index + 1)
-  // Where the glass of an empty shop stands, in metres along the row from the
+  // Where the glass of a closed shop stands, in metres along the row from the
   // middle of its bay. The fronts seen in photographs are not all centred.
   function lightOf(index: number, sign: number, outer: boolean, width: number) {
     const fit = width / 5.75
@@ -477,70 +476,21 @@ function block(
     // The boarded front of the cotton mills leaves a lower light.
     return index === 3 ? { ...plain, along, bottom: 0.4, top: 2.15 } : { ...plain, along }
   }
-  // An empty shop: its room in metres, from the middle of the bay.
-  function bareRoom(index: number, sign: number, outer: boolean, width: number) {
-    const depth = emptyBays[bayName(index, sign, outer)]
-    if (!depth) return
-    const near = lightOf(index, sign, outer, width)
-    const far = depth === 'through' ? lightOf(index, sign, !outer, width) : undefined
-    const edges = [near, ...(far ? [far] : [])]
-    const low = Math.min(-2.3, ...edges.map((o) => o.along - o.half - 0.02))
-    const high = Math.max(2.3, ...edges.map((o) => o.along + o.half + 0.02))
-    return { near, far, low, high, depth: depth === 'through' ? 2.75 : depth }
-  }
-  function furnishBare(index: number, sign: number, outer: boolean, width: number) {
-    const room = bareRoom(index, sign, outer, width)
-    if (!room) return false
+  // Curtains behind the glass of a shop whose inside no photograph shows.
+  function closeBay(index: number, sign: number, outer: boolean, width: number) {
+    const name = bayName(index, sign, outer)
+    const colour = closedBays[name]
+    if (!colour) return false
+    const { along, half, bottom, top, pane } = lightOf(index, sign, outer, width)
     // The street runs to the viewer's left on one face and to the right on the other.
-    const way = outer === side > 0 ? -1 : 1
-    const across = (a: number, b: number) => (way > 0 ? [a, b] : [-b, -a])
-    const opening = (o: typeof room.near) => {
-      const [left, right] = across(o.along - o.half, o.along + o.half)
-      return { left, right, bottom: o.bottom, top: o.top }
-    }
-    const [left, right] = across(room.low, room.high)
-    const lit = emptyRoom(
-      put,
-      m,
-      {
-        left,
-        right,
-        floor: boards,
-        ceiling: 3.7,
-        depth: room.depth,
-        opening: opening(room.near),
-        far: room.far && opening(room.far),
-        pier: 0.762,
-        pane: room.near.pane,
-      },
-      emptyTones[bayName(index, sign, outer)],
-    )
-    // Two shops back to back: a solid wall between them, which stops the sun.
-    if (!room.far && emptyBays[bayName(index, sign, !outer)])
-      put(cube, m.stone, 0x8a8072, (left + right) / 2, 1.85, -room.depth - 0.03, right - left, 3.7, 0.04)
-    const stand = shopCases[bayName(index, sign, outer)]
-    if (stand) {
-      const [a, b] = across(room.near.along, room.near.along)
-      displayCase(put, m, cube, { ...stand, x: stand.x + (a + b) / 2 }, lit.key, lit.light)
-    }
+    const middle = outer === side > 0 ? -along : along
+    // Two river fronts have a cloth of their own, seen on the postcard. Hang behind it.
+    const at = name === 'WSRiver2' || name === 'WSRiver5' ? -0.31 : pane - 0.2
+    curtains(put, m, cube, { left: middle - half, right: middle + half, bottom, top }, colour, {
+      at,
+      pane,
+    })
     return true
-  }
-  // Cuts through the solid middle of the row, sorted along it.
-  function bareCuts(p: Place, s: number, piers: readonly number[], scale: number) {
-    const cuts: [axis: number, radius: number, head: number][] = []
-    for (let index = 0; index < 6; index++) {
-      const j = index >> 1,
-        width = (piers[j + 1] - piers[j]) / 2
-      const z = s * (piers[j] + width * ((index % 2) + 0.5))
-      const room = bareRoom(index, s, false, width) ?? bareRoom(index, s, true, width)
-      if (!room || room.depth < 1.8) continue
-      cuts.push([
-        z + (room.low + room.high) / 2,
-        (room.high - room.low) / 2 + 0.03,
-        (3.78 + deck(0, z) - deck(0, p.z)) / scale,
-      ])
-    }
-    return cuts
   }
   function bay(z: number, dir: number, index: number, sign: number, width: number) {
     const outer = dir === side
@@ -678,7 +628,7 @@ function block(
     }
     put(cube, stucco, wall, 0, 3.763, -0.24, (paired && sign < 0) || shift ? 5.75 : 4.16, 0.12, 0.462)
     at(x, deck(0, z), z, (dir * Math.PI) / 2)
-    const bare = furnishBare(index, sign, outer, width)
+    const closed = closeBay(index, sign, outer, width)
     if (!full) place()
     if (east) {
       at(x, deck(0, z), z, Math.PI / 2)
@@ -733,7 +683,7 @@ function block(
       return
     }
     const herbst = southEast && index === 2
-    if (!herbst && !furrierBack && !bare) room(3.72, 3.72, 0x443d36)
+    if (!herbst && !furrierBack && !closed) room(3.72, 3.72, 0x443d36)
     if (southEast && outer && index === 5) return jourdain(put, m, plane)
     if (river && index === 1) paulRene(put, m, cube)
     if (river && index === 4) devambez(put, m, cube)
@@ -838,17 +788,18 @@ function block(
     redfernWindow(put, m, cube, plane)
     redfern(put, m, cube, socket)
   }
-  // The shops without a photograph that fill the end of a row.
+  // The colour of the curtains in the shops that fill the end of a row.
   function endOf(z: number) {
-    const all: [string, number, number][] = [
-      ['hebrard', 1, -64.1],
-      ['blondell', 1, -54.1],
-      ['lalique', -1, -61.5],
-      ['WNEnd3', -1, -49.12],
-      ['vergne', -1, -4.48],
-      ['salf', -1, 54.075],
+    const { linen, sand, olive, slate, plum, ash, moss } = closedEnds
+    const all: [colour: number, side: number, z: number][] = [
+      [olive, 1, -64.1],
+      [plum, 1, -54.1],
+      [slate, -1, -61.5],
+      [sand, -1, -49.12],
+      [moss, -1, -4.48],
+      [linen, -1, 54.075],
     ]
-    return all.find(([, s, at]) => s === side && Math.abs(z - at) < 1.2)?.[0] ?? ''
+    return all.find(([, s, at]) => s === side && Math.abs(z - at) < 1.2)?.[0] ?? ash
   }
   function end(z: number, dir: number, detail: boolean) {
     const y = deck(0, z),
@@ -929,14 +880,7 @@ function block(
       const opening = { left: -1.47, right: 1.47, bottom: 0.21, top: 4.09 }
       // Rol 753 looks straight into this one: pale joinery round dark glass.
       const porch = side > 0 && z > 30 && dir > 0
-      const lit = emptyRoom(
-        put,
-        m,
-        { left: -1.5, right: 1.5, floor: 0.2, ceiling: 4.1, depth: 2.1, opening },
-        porch ? 0x5b5148 : undefined,
-      )
-      const stand = shopCases[endOf(z)]
-      if (stand) displayCase(put, m, cube, stand, lit.key, lit.light)
+      curtains(put, m, cube, opening, porch ? closedEnds.umber : endOf(z))
       if (porch) {
         const paint = 0xe9e1d0
         for (const x of both) {
@@ -974,13 +918,8 @@ function block(
     // the same fall round to the river. Step the whole roof down.
     const stepAt = side > 0 && s < 0 && long ? -piers[2] - p.z : undefined
     const scale = side < 0 || s > 0 || terminal ? 0.82 : 1
-    const cuts: [axis: number, radius: number, head?: number][] = long
-      ? bareCuts(p, s, piers, scale)
-      : lastSouth
-        ? side > 0
-          ? [[dimRoom.z, dimRoom.half, 3.5 / scale]]
-          : [[(site.sideStart + site.sideEnd) / 2, 2.43, 3.4 / scale]]
-        : [[p.z, p.d / 2 - returnLength + 0.03, 3.82 / scale]]
+    const cuts: [axis: number, radius: number, head?: number][] =
+      lastSouth && side > 0 ? [[dimRoom.z, dimRoom.half, 3.5 / scale]] : []
     if (long && side > 0)
       cuts.push(
         ...((s < 0
@@ -1054,8 +993,7 @@ function block(
           } else {
             put(cube, stucco, 0xc4b9a7, 0, 0.072, -0.76, width, 0.271, 1.618)
             const opening = { left: -2.09, right: 2.09, bottom: 0.55, top: 2.94 }
-            const size = { left: -2.4, right: 2.4, floor: 0.23, ceiling: 3.3, depth: 2.75 }
-            emptyRoom(put, m, { ...size, opening, far: opening })
+            curtains(put, m, cube, opening, closedEnds.linen)
             redfernSide(put, m, cube)
             put(plane, dir === 1 ? glass : m.secondaryGlass, 0xffffff, 0, 1.747, -0.024, width, 3.101, 1)
             // Close the heel of the taller east cheek behind the display.
@@ -1070,8 +1008,15 @@ function block(
           if (opening > 1.48) {
             const edge = opening / 2
             const light = { left: -edge, right: edge, bottom: 0.2, top: 3.8 }
-            const size = { left: -edge, right: edge, floor: 0.2, ceiling: 3.775, depth: 2.75 }
-            emptyRoom(put, m, { ...size, opening: light, far: light })
+            const { sand, slate, ash, olive } = closedEnds
+            curtains(
+              put,
+              m,
+              cube,
+              light,
+              dir === side ? (side > 0 ? sand : slate) : side > 0 ? ash : olive,
+              { pane: -0.024 },
+            )
             plainFrame(put, m, cube, light)
             put(
               plane,
