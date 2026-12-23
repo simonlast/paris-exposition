@@ -1,3 +1,4 @@
+import { courtFloor } from '../src/clichySites.ts'
 import * as T from 'three'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -83,8 +84,10 @@ test('Six risers toward the avenue, grade follows the visible treads and exclude
         const v = z + side * 0.306
         assert.ok(walkable(x, v))
         assert.ok(!walkable(x, z + side * (g.half + 0.352)))
-        near(first(x, 1.8, v, 0, -1, 0).point.y, (j + 1) * 0.125)
-        near(groundHeight(x, v), (j + 1) * 0.125)
+        // From the lower court up to the floor of the gallery.
+        const tread = courtFloor + ((j + 1) * (0.75 - courtFloor)) / 6
+        near(first(x, 1.8, v, 0, -1, 0).point.y, tread)
+        near(groundHeight(x, v), tread)
       }
     }
   }

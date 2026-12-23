@@ -646,7 +646,7 @@ export function groundHeight(x: number, z: number) {
   const gallery = galerieHeight(x, z)
   if (gallery > 0) return gallery
   const terrace = clichyHeight(x, z)
-  if (terrace > 0) return terrace
+  if (terrace) return terrace
   if (x > 15.3 && x < 25.3 && z > -143.7 && z < -118.7) {
     const { front, foot, tread, rise, count, stepWidth } = belgianSteps
     const a = belgianSite.rot * rad,
