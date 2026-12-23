@@ -346,7 +346,7 @@
     "ratios": {
       "plate": "bernard-danse-nantes",
       "head": [15.2, 15.2],
-      "headWidth": [13.0, 13.7]
+      "headWidth": [13, 13.7]
     },
     "instead": {
       "shape": "flat picture lifted from A46160, public/paintings/bernard-left.webp until release 31",
@@ -377,7 +377,7 @@
     "human": true,
     "ratios": {
       "plate": "bernard-danse-nantes",
-      "head": [11.8, 12.0],
+      "head": [11.8, 12],
       "headWidth": [12.9, 13.4]
     },
     "instead": {
@@ -656,22 +656,17 @@
     "before": "62d2e697b63dd424"
   },
   "honour-trades": {
-    "shape": "b29e2a30dd95379a",
+    "shape": "989260ef2764dddf",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: the fourth man's arm ends in a blunt club, as in the plate",
-    "date": "2026-12-22",
+    "worst": "15: close up the faces are mashed and the hands are lumps, the print is no sharper",
+    "date": "2026-12-23",
     "human": true,
-    "ratios": {
-      "plate": "A46338S",
-      "head": [12.2, 12.2],
-      "headWidth": [11, 11.2]
-    },
+    "relief": true,
     "instead": {
-      "shape": "7f04fc0ce9a3039a",
-      "bad": 3.5
-    },
-    "before": "b29e2a30dd95379a"
+      "shape": "b29e2a30dd95379a",
+      "bad": 3
+    }
   },
   "italy-niche-left": {
     "shape": "60060022803218e2",
