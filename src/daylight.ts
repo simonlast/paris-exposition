@@ -14,5 +14,5 @@ export const daylight = {
   // Stops by which the eye opens out of doors, and how many more towards deep shade.
   // A room that is darker still keeps its own.
   open: 0.4,
-  glance: 0.9,
+  glance: 1.4,
 }

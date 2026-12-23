@@ -18,10 +18,15 @@ gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,
 export const look = {
   // Exposure against the plain light of the scene.
   exposure: 2 ** -0.18,
-  // The camera is balanced half way to the colour of the sun.
-  balance: [0.93, 1, 1.115],
+  // Neutral film. Balanced towards blue, sunlit roads and stone looked like snow
+  // (A45551), and Simon found the walk cold.
+  balance: [1, 1, 1.01],
   // How far light and shade part. One is what the light itself gives.
   depth: 1.5,
+  // In the darkest tones the film flattens out again, below `toe` of that pale stone.
+  // Fitted to seven plates, whose deep shade was 1.6 stops lighter than ours.
+  toe: 0.25,
+  slope: 0.7,
   // The tone that stays put: pale stone in the sun.
   turn: 0.42,
   // Lighter than this, tones slowly close up towards white.
@@ -202,7 +207,10 @@ export function contactPass() {
     const float turn=${look.turn.toFixed(3)},knee=${look.knee.toFixed(3)};
     float deep=tone.w;
     c=max(c*tone.rgb,vec3(1e-5));
-    c=.5*c*pow(dot(c,grey)/turn,deep-1.)+.5*turn*pow(c/turn,vec3(deep));
+    float dim=dot(c,grey)/turn, foot=${look.toe.toFixed(3)}/dim;
+    float lift=pow(1.+foot*foot,.5*(deep-${look.slope.toFixed(3)}));
+    c=.5*c*pow(dim,deep-1.)+.5*turn*pow(c/turn,vec3(deep));
+    c*=lift;
     c=mix(c,knee+(1.-knee)*(1.-exp((knee-c)/(1.-knee))),step(knee,c));
     return mix(vec3(dot(c,grey)),c,${look.colour.toFixed(3)});
    }

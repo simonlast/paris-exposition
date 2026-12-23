@@ -805,6 +805,9 @@ const light = `
   // A leaf lets through nearly as much of the sky behind it as it sends back.
   reflectedLight.indirectDiffuse*=1.9*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
+    // The light of a photograph is filled up for its stone in the shade. Leaves need
+    // no more of it: before Monaco (A45403) they are the darkest thing in the plate.
+    reflectedLight.indirectDiffuse*=mix(1.,.2,smoothstep(.6,2.4,envMapIntensity));
     // From below, a leaf shows the sky it lets through.
     // Single leaves glow yellow against it, and layers of them close up dark.
     // Across a street no single leaf stands out from its cluster.
