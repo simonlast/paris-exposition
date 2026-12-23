@@ -1,7 +1,7 @@
 import { daylight } from '../daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
-import { squeezing, steadyPass } from './steady.ts'
+import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
@@ -18,10 +18,15 @@ gl_FragColor.rgb=dot(gl_FragColor.rgb,vec3(1.))>=0. ? clamp(gl_FragColor.rgb,0.,
 export const look = {
   // Exposure against the plain light of the scene.
   exposure: 2 ** -0.18,
-  // The camera is balanced half way to the colour of the sun.
-  balance: [0.93, 1, 1.115],
+  // Neutral film. Balanced towards blue, sunlit roads and stone looked like snow
+  // (A45551), and Simon found the walk cold.
+  balance: [1, 1, 1.01],
   // How far light and shade part. One is what the light itself gives.
   depth: 1.5,
+  // In the darkest tones the film flattens out again, below `toe` of that pale stone.
+  // Fitted to seven plates, whose deep shade was 1.6 stops lighter than ours.
+  toe: 0.25,
+  slope: 0.7,
   // The tone that stays put: pale stone in the sun.
   turn: 0.42,
   // Lighter than this, tones slowly close up towards white.
@@ -149,6 +154,7 @@ export function contactPass() {
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
+   ${freshness}
    // About three percent of the light spreads widely around bright sky and
    // sunlit stone. Four taps hide the blocks of each small level.
    vec3 veil(){
@@ -202,7 +208,10 @@ export function contactPass() {
     const float turn=${look.turn.toFixed(3)},knee=${look.knee.toFixed(3)};
     float deep=tone.w;
     c=max(c*tone.rgb,vec3(1e-5));
-    c=.5*c*pow(dot(c,grey)/turn,deep-1.)+.5*turn*pow(c/turn,vec3(deep));
+    float dim=dot(c,grey)/turn, foot=${look.toe.toFixed(3)}/dim;
+    float lift=pow(1.+foot*foot,.5*(deep-${look.slope.toFixed(3)}));
+    c=.5*c*pow(dim,deep-1.)+.5*turn*pow(c/turn,vec3(deep));
+    c*=lift;
     c=mix(c,knee+(1.-knee)*(1.-exp((knee-c)/(1.-knee))),step(knee,c));
     return mix(vec3(dot(c,grey)),c,${look.colour.toFixed(3)});
    }
@@ -221,7 +230,10 @@ export function contactPass() {
      // Paintings, letters and carving take more than grass, which would sparkle.
      float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
      vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));
-     source=expand(clamp(c+crisp*fine*(c-side),low,min(high,vec3(.975))));
+     // Only as much as earlier frames have softened it.
+     vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
+     float kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     source=expand(clamp(c+crisp*kept*fine*(c-side),low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
     if(strength>0.){
@@ -415,6 +427,9 @@ export function contactPass() {
     wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),40.);
     // Out of doors it follows where one looks: a little wider towards deep shade.
     if(walk>0.)wanted=max(wanted,outside.x*clamp(sqrt(.16/exp(sum.x/sum.y)),1.,outside.y));
+    // Where sunlit paving fills the view, as from the air, the eye closes until the
+    // road keeps its colour.
+    if(walk>0.)wanted*=clamp(pow(.3/exp(sum.x/sum.y),.8),.5,1.);
     // Facing the sun, the eye narrows until the sky around it has colour.
     if(walk>0.)wanted*=1.-.42*texelFetch(meter,ivec2(0),0).x;
     float before=texelFetch(opened,ivec2(0),0).x;
@@ -458,6 +473,7 @@ export function contactPass() {
     uniforms.lapse.value = jumped ? -1 : dt
   }
   const steady = steadyPass(uniforms, contactShade)
+  Object.assign(uniforms, steady.uniforms)
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
   return (
@@ -481,15 +497,14 @@ export function contactPass() {
     uniforms.recession.value = walk ? risen(camera.position.y) : 0
     uniforms.turned.value.setFromMatrix4(camera.matrixWorld)
     uniforms.eye.value.copy(camera.position)
-    // From the air the subject is crowns and shaded roofs, no longer pale stone and
-    // sky, and a photographer would open up for them.
-    // Higher still the haze lightens the picture by itself.
+    // From the air crowns and shaded roofs fill most of the view, and a photographer
+    // opens up a little for them. The iris takes it back over sunlit paving.
     const { y } = camera.position
     const above = walk
-      ? 0.9 * T.MathUtils.smoothstep(y, 20, 120) - 0.5 * T.MathUtils.smoothstep(y, 130, 330)
+      ? 0.2 * T.MathUtils.smoothstep(y, 20, 120) - 0.1 * T.MathUtils.smoothstep(y, 130, 330)
       : 0
     uniforms.gain.value = 2 ** (ev + above)
-    const { balance, depth, open, glance } = walk ? daylight() : { ...look, open: 0, glance: 0 }
+    const { balance, depth, open, glance } = walk ? daylight : { ...look, open: 0, glance: 0 }
     iris.material.uniforms.outside.value.set(2 ** open, 2 ** glance)
     uniforms.tone.value.set(
       ...(balance.map((v) => v * look.exposure) as [number, number, number]),

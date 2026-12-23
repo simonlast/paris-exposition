@@ -11,7 +11,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 here = Path(__file__).resolve().parent
 S = 2048
@@ -75,27 +75,29 @@ def brush(d, points, wide):
         d.ellipse((x - r, y - r, x + r, y + r), fill=255)
 
 
-# Wall paper: short sickle strokes that lean both ways, in loose rows. In the
-# plate they stand 55 mm apart and measure 40 to 60 mm. 1.6 mm to the texel.
+# Wall paper: thin sprigs of three to five reed-like blades that spring from one
+# foot, bend over and lie at all angles, wide apart. Maciet 309-20-39 shows them
+# clearly at x480-560: 60 to 110 mm long. 1.6 mm to the texel.
 def paper(w=512, h=1024):
     im = ground(w, h, (164, 156, 141), (0.02, 9, 40), (0.025, 0.8, None))
     dark, d = canvas(w, h)
     pale, l = canvas(w, h)
-    step = 37
+    step = 85
     for j in range(h // step + 1):
-        for i in range(w // step + 1):
-            x = (i + 0.5 * (j % 2)) * step + rng.normal(0, 5)
-            y = j * step + rng.normal(0, 5)
-            a = (0.55 if (i + j) % 3 else -0.8) + rng.normal(0, 0.35)
-            n = rng.uniform(12, 18)
-            c, s = np.cos(a), np.sin(a)
-            bow = n * rng.uniform(0.28, 0.5) * (1 if (i * 7 + j) % 4 else -1)
-            pts = [(-n, bow), (-0.3 * n, -0.35 * bow), (0.45 * n, -0.4 * bow), (n, 0.6 * bow)]
-            pts = [(x + c * p - s * q, y + s * p + c * q) for p, q in pts]
-            for dx in (-w, 0, w):
-                brush(d, [(p + dx, q) for p, q in pts], rng.uniform(3, 4.6))
-                brush(l, [(p + dx + 3, q + 3) for p, q in pts[1:]], 1.8)
-    return ink(ink(im, pale, (190, 182, 165), 0.6), dark, (96, 88, 80), 0.75)
+        for i in range(w // step):
+            x = (i + 0.5 * (j % 2)) * step + rng.normal(0, 13)
+            y = j * step + rng.normal(0, 13)
+            lean = rng.choice((-1, 1)) * rng.uniform(0.25, 1.15)
+            for k in range(rng.integers(3, 6)):
+                n = rng.uniform(24, 52)
+                a = lean + rng.normal(0, 0.38)
+                bend = np.sign(lean) * rng.uniform(0.3, 0.95)
+                pts = [(x + n * t * np.sin(a + bend * t), y - n * t * np.cos(a + bend * t)) for t in (0, 0.35, 0.7, 1)]
+                for dx in (-w, 0, w):
+                    brush(d, [(p + dx, q) for p, q in pts], rng.uniform(1.7, 2.7))
+                    if k == 0:
+                        brush(l, [(p + dx + 2.5, q + 2) for p, q in pts[1:]], 1.6)
+    return ink(ink(im, pale, (190, 182, 165), 0.45), dark, (92, 86, 76), 0.72)
 
 
 def flower(d, x, y, r, petals=5, turn=0.0):
@@ -105,80 +107,93 @@ def flower(d, x, y, r, petals=5, turn=0.0):
         d.ellipse([q * Q for q in (u - 0.5 * r, v - 0.5 * r, u + 0.5 * r, v + 0.5 * r)], fill=255)
 
 
-# Slate-blue jar: a white collar of large blossoms runs down over the shoulder.
+# Slate-blue jar. Maciet x565-598: a pale collar of large blossoms with darker
+# hearts hangs in two or three lobes over the shoulder, each half melted into the
+# glaze. A47195 gives the colours: off-white and a little ochre over slate blue.
 def jar(w=512, h=512):
-    im = ground(w, h, (84, 88, 120), (0.05, 14, None), (0.03, 1.2, None))
-    im *= np.linspace(1.12, 0.86, h)[:, None, None]
-    white, d = canvas(w, h)
-    grey, g = canvas(w, h)
-    # Print height runs from the lip (0) to the foot. The collar ends in tongues.
-    edge = [0.44, 0.36, 0.47, 0.33, 0.42, 0.52, 0.37, 0.44]
-    x = np.linspace(0, w, 200)
-    y = np.interp(x / w * 8, range(9), [*edge, edge[0]]) * h
-    d.polygon([(0, 0), (w * Q, 0), *[(a * Q, b * Q) for a, b in zip(x[::-1], y[::-1])]], fill=255)
-    for x, y, r in [(62, 150, 40), (150, 118, 34), (214, 190, 38), (290, 128, 36), (352, 196, 44), (440, 132, 38), (120, 214, 26), (478, 214, 30)]:
-        flower(d, x, y, r, 5, x)
-        for k in range(5):
-            a = x + 2 * np.pi * k / 5
-            brush(g, [(x + 0.2 * r * np.cos(a), y + 0.2 * r * np.sin(a)), (x + 0.9 * r * np.cos(a + 0.2), y + 0.9 * r * np.sin(a + 0.2))], 3)
-        g.ellipse([q * Q for q in (x - 0.2 * r, y - 0.2 * r, x + 0.2 * r, y + 0.2 * r)], fill=255)
-        g.arc([q * Q for q in (x - r, y - r, x + r, y + r)], 20, 210, fill=220, width=2 * Q)
-    for x in range(30, w, 58):
-        brush(g, [(x, 40), (x + 14, 70), (x + 4, 104)], 4)
-    return ink(ink(im, white, (226, 226, 220)), grey, (104, 108, 132), 0.85)
+    im = ground(w, h, (80, 86, 116), (0.08, 26, None), (0.05, 1.2, None))
+    y = np.arange(h)[:, None] / h
+    x = np.arange(w)[None, :] / w
+    # The lobes reach furthest at the front, twice round the jar.
+    edge = 0.36 + 0.07 * np.cos(4 * np.pi * x) + 0.035 * np.cos(12 * np.pi * x + 0.8)
+    edge = edge + 0.03 * noise(h, w, 9)
+    m = np.clip((edge - y) / 0.035 + 0.5, 0, 1) * np.clip((y - 0.1) / 0.03, 0, 1)
+    pale = np.float32((206, 206, 194)) * (1 + 0.07 * noise(h, w, 6)[..., None])
+    im = im * (1 - 0.9 * m[..., None]) + pale * 0.9 * m[..., None]
+    heart, g = canvas(w, h)
+    petal, d = canvas(w, h)
+    for x0 in range(0, w, 85):
+        cx, cy = x0 + rng.normal(30, 7), h * rng.uniform(0.2, 0.31)
+        r = rng.uniform(26, 36)
+        flower(d, cx, cy, r, 6, rng.uniform(0, 1))
+        for q in range(9):
+            a = rng.uniform(0, 6.28)
+            brush(g, [(cx + 5 * np.cos(a), cy + 5 * np.sin(a)), (cx + 15 * np.cos(a), cy + 15 * np.sin(a))], 4)
+    im = ink(im, petal.filter(ImageFilter.GaussianBlur(3 * Q)), (226, 222, 206), 0.6)
+    return ink(im, heart.filter(ImageFilter.GaussianBlur(2 * Q)), (158, 122, 84), 0.75)
 
 
-# Round stoneware bottle: a dark band with two pale blossoms and leaf clusters.
+# Round stoneware bottle. Maciet x378-411: olive glaze, a darker broken band and
+# two pale blossoms with dark hearts, soft at the edges, leaves lost beside them.
 def bottle(w=512, h=256):
-    im = ground(w, h, (122, 112, 98), (0.05, 10, None), (0.04, 1, None))
-    y = np.arange(h) / h
-    band = np.clip((y - 0.36) / 0.03, 0, 1) * np.clip((0.78 - y) / 0.03, 0, 1)
-    im *= 1 - 0.55 * band[:, None, None]
-    im[int(0.8 * h) :] *= 0.6
+    im = ground(w, h, (104, 96, 80), (0.1, 12, None), (0.06, 1.2, None))
+    y = np.arange(h)[:, None] / h
+    band = np.clip((y - 0.38 + 0.03 * noise(h, w, 12)) / 0.08, 0, 1) * np.clip((0.8 - y) / 0.08, 0, 1)
+    im = im * (1 - (0.42 + 0.14 * noise(h, w, 7).clip(-1.5, 1.5)) * band)[..., None]
     pale, d = canvas(w, h)
     dark, g = canvas(w, h)
+    leaf, l = canvas(w, h)
     for x0 in (0, 256):
-        flower(d, x0 + 118, 124, 34, 6)
-        flower(d, x0 + 66, 154, 24, 5, 0.6)
-        for x, y, r in [(118, 124, 12), (66, 154, 10)]:
-            g.ellipse([q * Q for q in (x0 + x - r, y - r, x0 + x + r, y + r)], fill=230)
-        for k in range(13):
-            x, y = x0 + 170 + 22 * (k % 4) + rng.normal(0, 3), 104 + 24 * (k // 4) + rng.normal(0, 3)
-            d.ellipse([q * Q for q in (x - 7, y - 5, x + 7, y + 5)], outline=170, width=Q * 2)
-    return ink(ink(im, pale, (206, 196, 172), 0.9), dark, (74, 64, 56), 0.9)
+        flower(d, x0 + 116, 132, 25, 7)
+        flower(d, x0 + 82, 156, 17, 6, 0.6)
+        for x, v, r in [(118, 130, 8), (82, 156, 7)]:
+            g.ellipse([q * Q for q in (x0 + x - r, v - r, x0 + x + r, v + r)], fill=230)
+        for k in range(16):
+            x, v, a = x0 + rng.uniform(146, 246), rng.uniform(106, 186), rng.uniform(0, 3.1)
+            brush(l, [(x, v), (x + 6 * np.cos(a), v + 6 * np.sin(a)), (x + 13 * np.cos(a + 0.5), v + 13 * np.sin(a + 0.5))], 5)
+    soft = lambda pic, r: pic.filter(ImageFilter.GaussianBlur(r * Q))
+    im = ink(im, soft(leaf, 1.4), (132, 124, 102), 0.55)
+    return ink(ink(im, soft(pale, 1.6), (186, 176, 150), 0.8), soft(dark, 1.3), (70, 62, 50), 0.9)
 
 
-# Tall dark vase: one gilt stem of leaves climbs the front.
+# Tall dark vase. The plate shows only a broken streak of gilt down the front,
+# brightest in the upper half, and no leaf in it can be told from another.
 def climber(w=256, h=512):
     im = ground(w, h, (44, 36, 26), (0.12, 12, 30), (0.05, 1, None))
     gilt, d = canvas(w, h)
     for x0 in (64, 192):
-        brush(d, [(x0, 470), (x0 - 7, 380), (x0 + 6, 280), (x0 - 5, 180), (x0 + 3, 60)], 5)
-        for k in range(17):
-            y, s = 455 - 24 * k, (-1) ** k
-            n = 24 - 0.7 * k
-            brush(d, [(x0, y), (x0 + s * 0.6 * n, y - 10), (x0 + s * n, y - 24)], 10 - 0.25 * k)
-            d.ellipse([q * Q for q in (x0 - s * 9 - 4, y - 16, x0 - s * 9 + 4, y - 8)], fill=255)
-    return ink(im, gilt, (214, 186, 128), 0.95)
+        for k in range(80):
+            t = rng.beta(1.3, 1.7)
+            y, r = 60 + 400 * t, rng.uniform(2.5, 7) * (1.1 - 0.6 * t)
+            x = x0 + 9 * np.sin(5 * t + 1) + rng.normal(0, 6)
+            a = rng.uniform(0.9, 2.2)
+            c, s = np.cos(a) * r * 1.5, np.sin(a) * r * 1.5
+            brush(d, [(x - c, y - s), (x + rng.normal(0, 2), y), (x + c, y + s)], r * 0.8)
+    return ink(im, gilt.filter(ImageFilter.GaussianBlur(1.6 * Q)), (190, 164, 114), 0.8)
 
 
-# Ribbons and small flowers scattered over the wide porcelain skirt.
+# The wide porcelain skirt. In A47195 yellow, orange and violet flowers fall in a
+# thick, uneven cascade down the front, and the sides are nearly bare.
 def dress(w=512, h=256):
     im = ground(w, h, (232, 236, 228), (0.012, 14, None))
-    leaf, d = canvas(w, h)
-    rose, r_ = canvas(w, h)
-    blue, b = canvas(w, h)
-    for x0 in range(0, w, 128):
-        brush(d, [(x0 + 18, 18), (x0 + 34, 80), (x0 + 22, 140), (x0 + 40, 206)], 5)
-        brush(b, [(x0 + 74, 10), (x0 + 62, 70), (x0 + 84, 130), (x0 + 76, 214)], 4)
-        for k in range(7):
-            x, y = x0 + 26 + 12 * (-1) ** k, 34 + 27 * k
-            flower(r_ if k % 2 else b, x, y, 9, 5, k)
-            d.ellipse([q * Q for q in (x + 9, y + 6, x + 20, y + 12)], fill=235)
-            flower(b if k % 2 else r_, x0 + 92 + 10 * (-1) ** k, 26 + 29 * k, 6, 5, k)
-    im = ink(im, leaf, (112, 124, 100), 0.85)
-    im = ink(im, rose, (176, 112, 78), 0.85)
-    im = ink(im, blue, (118, 128, 146), 0.85)
+    layers = [((112, 124, 100), *canvas(w, h)), ((190, 122, 72), *canvas(w, h)), ((206, 172, 92), *canvas(w, h)), ((134, 118, 150), *canvas(w, h))]
+    # The front of the skirt is a quarter and three quarters of the way round.
+    for x0 in (0, 256):
+        for k in range(120):
+            t = rng.uniform(0, 1)
+            y = 14 + 222 * t
+            x = x0 + 128 + 26 * np.sin(4.4 * t + 0.6) + rng.normal(0, 13 + 13 * t)
+            r = rng.uniform(3.5, 8.5)
+            layer = layers[int(rng.choice(4, p=(0.3, 0.26, 0.24, 0.2)))][2]
+            if layer is layers[0][2]:
+                a = rng.uniform(0, 3)
+                brush(layer, [(x, y), (x + r * np.cos(a), y + r * np.sin(a)), (x + 2 * r * np.cos(a + 0.4), y + 2 * r * np.sin(a + 0.4))], 4)
+            else:
+                flower(layer, x, y, r, 5, k)
+        for k in range(10):
+            flower(layers[1 + k % 3][2], x0 + rng.uniform(0, 256), rng.uniform(30, 230), 4, 5, k)
+    for colour, pic, _ in layers:
+        im = ink(im, pic, colour, 0.85)
     im[-10:] *= (0.8, 0.8, 0.86)
     return im
 
@@ -241,6 +256,10 @@ plain = {
     "stoneware": ((150, 138, 118), (0.07, 9, None), (0.05, 1.2, None)),
     "tin": ((196, 198, 188), (0.04, 10, None)),
     "bronze": ((92, 76, 52), (0.14, 6, None), (0.08, 1.2, None)),
+    # Pale green lights on the seated nude in A47195.
+    "patina": ((134, 132, 112), (0.05, 14, None), (0.04, 1.2, None)),
+    "velvet": ((104, 90, 78), (0.07, 14, None), (0.05, 0.8, None)),
+    "maroon": ((62, 34, 32), (0.1, 16, None), (0.04, 1, None)),
     "gilt": ((196, 160, 98), (0.09, 6, None), (0.05, 1.2, None)),
     "iron": ((50, 47, 45), (0.1, 3, None), (0.1, 1, None)),
     "lacquer": ((34, 26, 22), (0.05, 12, None)),
