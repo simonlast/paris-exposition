@@ -8,12 +8,13 @@ import { casts as colonialCasts, colonial, fromColonial } from './albert/colonia
 import { piers, pierSpots, strays } from './albert/courtPlan.ts'
 import { frames, toSite } from './albert/plan.ts'
 import { tousCasts } from './albert/tousCasts.ts'
+import { front as austriaFront, hanak } from './outer/autrichePlan.ts'
 import { clubCasts } from './outer/clubPlan.ts'
 import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { decorators } from './south/towerSites.ts'
+import { decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
@@ -108,7 +109,7 @@ export const stuffs = {
     weather: 0.45,
   },
   // The same coat as the front of the architects' club, warm grey in A45607S.
-  clubRender: { colour: 0xd8ceb9, bloom: 0xe2d9c6, hollow: 0x968b76, roughness: 0.92, metalness: 0, weather: 0.45 },
+  clubRender: { colour: 0xe4dac5, bloom: 0xeae1cf, hollow: 0xaba089, roughness: 0.95, metalness: 0, weather: 0.6 },
   // The panels over the gateways are much darker than the plaster round them, with
   // the figures in mid grey on a nearly black ground (A46137S, A46338S).
   gatePanel: {
@@ -166,6 +167,15 @@ export const stuffs = {
     metalness: 0,
     weather: 0.3,
     painted: true,
+  },
+  // New white marble under the awning of the French gallery, matt and never rained on (A47113).
+  galleryMarble: {
+    colour: 0xf0ece3,
+    bloom: 0xf6f3ec,
+    hollow: 0xc2b8a6,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.3,
   },
   // Glazed tiles of the Maison de Tous, with the figures in ochre render.
   tousTile: {
@@ -252,6 +262,15 @@ export const stuffs = {
     metalness: 0.45,
     weather: 1.05,
   },
+  // Bronze kept indoors, nearly black and waxed (photograph 258867).
+  gallery: {
+    colour: 0x46382b,
+    bloom: 0x675947,
+    hollow: 0x120e0b,
+    roughness: 0.42,
+    metalness: 0.6,
+    weather: 0.25,
+  },
   // Cream plaster of the Horticulture hall (A46205).
   buff: {
     colour: 0xcbbf98,
@@ -336,18 +355,16 @@ export const toned = new Set<string>([
   'clichy-marble',
   'court-elephant',
   'court-elephant-tusks',
+  'gallery-basket-girl',
 ])
-// Figure, metres right of the axis, metres up and scale. Made by tools/sculpture/frieze.py.
-const FRONT: [string, number, number, number?][] = [
-  ['rock', 0.0, 0.05],
-  ['labourer', -3.127, -0.013],
-  ['craftsman', -2.16, 0.09],
-  ['hooded', -1.8, 0.93],
-  ['leaning', -1.223, 0.049],
-  ['seated', -0.025, 0.042],
-  ['greeting', 1.177, 0.07],
-  ['old-woman', 2.502, 0.153],
-  ['mother', 3.3, 0.153],
+// The front as one carving in five pieces: metres right of the axis and metres up.
+// Made by tools/belgium from A48040S and A48041S.
+const FRONT: [string, number, number][] = [
+  ['front-labourers', -2.734, -0.021],
+  ['front-reclining', -1.211, -0.021],
+  ['front-seated', 0.164, -0.021],
+  ['front-greeting', 1.266, -0.021],
+  ['front-elders', 2.839, -0.021],
 ]
 // Figure, depth behind the front, metres up and scale. The small ones stand in
 // the low openings, where A47136S shows about two robed heads and
@@ -412,10 +429,10 @@ const placed: Site[] = [
     cast: 'court-builder',
     stuff: 'courtGilt',
     x: axis + pylonFace * Math.sin((facing * Math.PI) / 180),
-    y: 1.16 * courtFrames.yard.k,
+    y: 0.98 * courtFrames.yard.k,
     z: courtFrames.yard.z + pylonFace * Math.cos((facing * Math.PI) / 180),
     facing,
-    scale: 1.015,
+    scale: 1.05,
     reach: 30,
   })),
   // The church of the French village. Its frame is outer.Eglise in src/outer/plan.ts.
@@ -540,6 +557,18 @@ const placed: Site[] = [
     scale: size.poland,
     facing: 91.2,
   },
+  {
+    // White marble before the wall of the French gallery (A47113, and from her side in
+    // A45594S and A45595S, which place her). Sculptor not known.
+    name: 'French gallery · Girl with a flower basket',
+    cast: 'gallery-basket-girl',
+    stuff: 'galleryMarble',
+    x: line.east.wall - galleryStatues.out,
+    y: galleryStatues.height,
+    z: line.east.start + 14 * pitch + galleryStatues.along,
+    facing: -90,
+    reach: 30,
+  },
   ...pondGirls,
   welcome,
   ...gatePanels(),
@@ -593,6 +622,22 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
+  // Anton Hanak's bronze in the reception room of Austria, seen from the side in photograph 258867
+  // and from the front in another of the museum in Vienna. He looks at the door on the avenue.
+  ((): Site => {
+    const { x, z, bearing } = outer.Autriche
+    const a = (bearing * Math.PI) / 180
+    return {
+      name: 'Austria · bronze by Anton Hanak',
+      cast: 'hanak',
+      stuff: 'gallery',
+      x: x + hanak.x * Math.cos(a) - hanak.z * Math.sin(a),
+      y: austriaFront.sill + hanak.block,
+      z: z + hanak.x * Math.sin(a) + hanak.z * Math.cos(a),
+      facing: 180 - bearing,
+      reach: 24,
+    }
+  })(),
   // Four round the bed look outwards (A46203S), the larger two east along the
   // walk (A45446S).
   ...pierSpots.map((p): Site => elephant('court-elephant', 'drip', p.x, p.z, 0.45, p.turn, 1)),
@@ -625,10 +670,6 @@ const resting = new Set([
   'kuna-rytm',
   'clichy-marble',
   'club-centre',
-  'club-flora',
-  'court-builder',
-  'petit-lance',
-  'club-elements',
   'court-garland',
   'petit-venus',
   'concorde-bordeaux',
@@ -637,6 +678,7 @@ const resting = new Set([
   'alpes-roses',
   'colonial-lion',
   'colonial-lion-right',
+  'hanak',
   'petit-tympanum-low',
   'petit-tympanum-high',
 ])
@@ -894,7 +936,7 @@ function belgianFrieze(): Site[] {
       reach: side ? 45 : 90,
     }
   }
-  const front = FRONT.map(([cast, across, up, scale]) => ({ ...site(cast, across, up, 0, 0), ...(scale && { scale }) }))
+  const front = FRONT.map(([cast, across, up]) => site(cast, across, up, 0, 0))
   const sides = [-90, 90].flatMap((side) =>
     SIDE.map(([cast, depth, up, scale]) => ({
       ...site(cast, Math.sign(side) * (depth - 7.14), up, 0, side),

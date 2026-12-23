@@ -755,7 +755,11 @@
    "mosaic-classe-7"
   ],
   "files": [
-   "south/gallery.webp"
+   "south/gallery.webp",
+   "sculpture/gallery-basket-girl.bin",
+   "sculpture/gallery-basket-girl-normal.webp",
+   "sculpture/gallery-basket-girl-shade.webp",
+   "sculpture/gallery-basket-girl-tone.webp"
   ]
  },
  "A47114": {

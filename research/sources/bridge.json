@@ -871,6 +871,10 @@
   "supports": [
    "61"
   ],
+  "files": [
+   "src/tetard.bin",
+   "src/tetard.webp"
+  ],
   "licence": "Link only · MAD Paris"
  },
  "Maumejean-54": {

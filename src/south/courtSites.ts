@@ -52,17 +52,36 @@ export const yard = {
   gate: 0.9,
   // How far the garden's floor runs out under the gates.
   sill: 0.55,
-  jar: 10.46,
+  jar: 10.5,
   tray: 10.5,
-  // Three steps from the walk down to a strip round the hedges, as distances
-  // from the middle, and the level of that strip. A46172S.
-  steps: [11.0, 12, 12.9],
+  // Foot of a tray, a little below the strip it stands on.
+  tread: 0.08,
+  // Level of the walk. Posts and piers in A46172S, A46173S, A46179S and A47171 put it
+  // 1.17 below the tops of the rails.
+  floor: 0.79,
+  // Four steps from there down to a strip round the hedges, as distances from the
+  // middle. The strip and the garden inside the hedges lie on one level. A46172S,
+  // A46166S, A47122S, A47125S and A47172, solved together on paintings, jars and pylon.
+  steps: [10.77, 11.18, 11.59, 12],
+  // On the north side they lie this much further back. A46172S looks over that edge and
+  // sees only the strip and the basins.
+  back: 1.1,
   strip: 0.1,
-  // Middle and length of each half hedge.
-  row: [4.2, 6.2],
+  ground: 0.09,
+  // The pool: size against the first drawing of its rim, level of the water, and half
+  // the square left open for it in the esplanade, in metres.
+  pool: 1.045,
+  water: -0.2,
+  well: 3.4,
+  // Each half hedge: its end at the gate, and its slanted end at the corner on the inner
+  // and the outer face.
+  row: { from: 1.1, inner: 7.1, outer: 7.95 },
   // Middle piers of the open north side. A46172S looks past them freely.
-  pier: 4.4,
+  pier: 4.08,
 }
+// From the hall up to the walk, in metres: where each tread starts and its level.
+const rise = (yard.floor * frames.yard.k - 0.36) / 3
+export const landing = [523.4, 523.75, 524.1].map((z, i): [number, number] => [z, 0.36 + (i + 1) * rise])
 // The vertical photograph shows the pool 15 m across its flats inside a thin pale
 // rim, a band of grass round it to `edge` (to `north` on the side of the avenue),
 // and a pavement in front whose kerb runs round at `kerb`.
@@ -117,14 +136,14 @@ export const solids: Record<string, Solid[]> = {
       ...[4.9, 15.3].map((x) => F.at(s * x, 523, 3.1, 7.7)),
       ...both.flatMap((t) => [
         Y.at(s * 16.35, yard.centre + t * 16.5, 4.2, 2.4, (s * t * Math.PI) / 4),
-        Y.at(s * yard.row[0], yard.centre + t * yard.hedge, yard.row[1], 0.85),
+        Y.at(s * 4.3, yard.centre + t * yard.hedge, 6.4, 0.85),
         // Shorter than the hedge, so the gateways leave room for A47122S and A47125S.
         Y.at(s * yard.hedge, yard.centre + t * 4.74, 0.85, 5.76),
         Y.disc(s * yard.tray, yard.centre + t * yard.tray, 0.7),
       ]),
     ]),
     { x: 0, z: 566.7 - centre.z, w: 2 * range.outer, d: 11.6 },
-    Y.disc(0, yard.centre, 3.45),
+    Y.disc(0, yard.centre, 3.6),
     ...[-13.5, -yard.pier, yard.pier, 13.5].map((x) => Y.at(x, yard.north + 0.1, 1.6, 1.2)),
   ],
   '4E': [{ x: 0, z: 0, w: range.outer - range.inner, d: range.south - range.from }],
@@ -242,27 +261,28 @@ for (const [ref, s, set] of [
   ]
 }
 
-// Raised paving. For groundHeight in model.ts: 0.36 m above grade, with steps.
+// Raised paving. For groundHeight in model.ts: 0.36 m above grade in the hall,
+// and as much again round the cloister, with steps.
 export function courtHeight(x: number, z: number) {
   const u = Math.abs(x - axis),
     edge = via(frames.front, 508.2)
   if (u > 23.2 || z < edge || z > via(frames.yard, yard.south)) return 0
   if (u > range.inner && z > via(frames.front, front.wall)) return 0
-  // Inside the cloister the strip round the hedges lies three steps down.
+  // Inside the cloister the strip round the hedges lies four steps down.
   const { k } = frames.yard,
-    out = Math.max(u, Math.abs(z - frames.yard.z)) / k,
-    across = Math.min(u, Math.abs(z - frames.yard.z)) / k,
-    { steps, strip, hedge } = yard
-  if (z > via(frames.yard, yard.north) + 0.5 && out < steps[2])
+    south = (z - frames.yard.z) / k,
+    deep = south < -yard.steps[0] ? Math.max(yard.steps[0] - 0.01, -south - yard.back) : Math.abs(south),
+    out = Math.max(u / k, deep),
+    across = Math.min(u / k, deep),
+    { steps, strip, hedge, floor } = yard
+  if (z > via(frames.yard, yard.north) + 0.5 && out < steps[3])
     return (
       k *
       (out < hedge + (across < yard.gate + 0.2 ? yard.sill : -0.3)
-        ? 0.28
-        : out < steps[0]
-          ? strip
-          : out < steps[1]
-            ? 0.2
-            : 0.3)
+        ? yard.ground
+        : strip + (steps.filter((d) => out >= d).length * (floor - strip)) / 4)
     )
+  const tread = landing.filter(([at]) => z >= at).at(-1)
+  if (tread) return tread[1]
   return 0.36 * Math.max(0, Math.min(1, (z - edge) / 1.7))
 }

@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { turfPicture } from './groundPicture.ts'
-import { concordeGLSL } from '../ground/layout.ts'
+import { concordeGLSL, officeCourtGLSL } from '../ground/layout.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { frontMaterial, railMaterial } from './frontMaterial.ts'
@@ -81,6 +81,13 @@ const streets = `
   float flank=step(158.5,vGround.y)*step(vGround.y,588.)*step(-160.,vGround.x)*step(vGround.x,-124.)
     +step(97.,vGround.y)*step(vGround.y,588.)*step(119.,vGround.x)*step(vGround.x,160.)
     +step(284.,vGround.y)*step(vGround.y,301.)*step(111.,vGround.x)*step(vGround.x,119.);
+  // The square before the Invalides, down to the foot of the wall round the moat.
+  float axis=abs(vGround.x+1.8);
+  float foot=axis<50.2?607.2:axis<111.5?616.3+.168*(axis-50.2):636.;
+  float yard=step(vGround.y,foot)*max(step(588.,vGround.y)*step(-160.,vGround.x)*step(vGround.x,168.),
+    step(574.,vGround.y)*step(-126.6,vGround.x)*step(vGround.x,121.5));
+  float slabbed=flank;
+  flank=max(flank,yard);
   if(flank>0.) {
     vec3 smoothed=vec3(.107,.107,.11)*(.84+.2*grain)*(.84+.32*patches);
     #ifdef SCANS
@@ -98,14 +105,16 @@ const streets = `
     float cast_=fract(sin(dot(lot,vec2(12.99,78.23)))*43758.5), other_=fract(cast_*91.7);
     float fine_=1.-smoothstep(.02,.13,px);
     float crack=(1.-smoothstep(.002,.007+.45*px,min(rim.x*1.6,rim.y)))*mix(.25,1.,other_);
-    float mended=smoothstep(.6,.64,noise2(floor(vGround*vec2(.55,.3)+noise2(askew*.2)*2.)*3.7+.5));
+    // The square is even from the air, with one broad dark band where the traffic runs.
+    float busy=1.-.75*yard, mended=busy*smoothstep(.6,.64,noise2(floor(vGround*vec2(.55,.3)+noise2(askew*.2)*2.)*3.7+.5));
     smoothed*=mix(1.,(.88+.24*cast_)*(1.-.42*crack),fine_*(1.-.75*mended));
     smoothed*=mix(1.,.84+.36*noise2(askew*.6),.6)*mix(1.,.8,mended);
     float bands=noise2(vec2(road*1.35+.5*noise2(vGround.yx*.09),vGround.y*.022));
-    smoothed*=.78+.5*smoothstep(.25,.75,bands);
+    smoothed*=mix(1.03,.78+.5*smoothstep(.25,.75,bands),busy);
+    smoothed*=1.+yard*(.26-.42*smoothstep(1.,9.,road+3.*noise2(vGround*vec2(.03,.12))));
     // Black stains of oil, pale scabs and droppings of lime.
-    smoothed*=1.-.42*smoothstep(.68,.86,noise2(other*.83)*.75+.25*noise2(askew*5.));
-    smoothed=mix(smoothed,vec3(.24,.23,.21),.5*smoothstep(.8,.86,noise2(askew*vec2(.5,1.4))*.7+.3*noise2(other*7.))*(1.-smoothstep(.03,.1,px)));
+    smoothed*=1.-.42*busy*smoothstep(.68,.86,noise2(other*.83)*.75+.25*noise2(askew*5.));
+    smoothed=mix(smoothed,vec3(.24,.23,.21),.5*busy*smoothstep(.8,.86,noise2(askew*vec2(.5,1.4))*.7+.3*noise2(other*7.))*(1.-smoothstep(.03,.1,px)));
     smoothed=mix(smoothed,vec3(.23,.215,.185),(.5*(1.-smoothstep(.05,.7,road+.5*noise2(other*1.1)-.2))+.12)*(.5+.7*grain));
     groundTilt+=fine_*close*.05*vec2(cast_-.5,other_-.5);
     setts=smoothed;
@@ -115,7 +124,7 @@ const streets = `
     vec2 cell=fract(slab), inset=min(cell,1.-cell)*vec2(.9,.86);
     float own=fract(sin(dot(vec2(course,floor(slab.y)),vec2(12.99,78.23)))*43758.5);
     float joint=clamp((.007+.5*px-min(inset.x,inset.y))/px,0.,1.)*min(1.,.014/px);
-    pale*=(1.-.62*joint*step(road,-.3))*mix(1.,.86+.26*own,1.-smoothstep(.12,.5,px));
+    pale*=mix(1.,(1.-.62*joint*step(road,-.3))*mix(1.,.86+.26*own,1.-smoothstep(.12,.5,px)),slabbed);
   }
   // The avenue between the palaces was tarred and dusty (A-144_0025). Its
   // surface runs on from the fair's own ground and fades towards the setts.
@@ -195,6 +204,7 @@ ${walks('vGround')}
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
   #ifdef OVER_SITE
+  if(officeCourt(vGround)) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
   // the pavement by the river wears away into the gravel of the fair.
   // The edge frays into single stones up close.
@@ -318,6 +328,7 @@ export function city(scene: T.Scene) {
         pulseGLSL +
         tramRails +
         concordeGLSL +
+        officeCourtGLSL +
         '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)
@@ -383,6 +394,13 @@ export function city(scene: T.Scene) {
       [128, 97],
       [128, 588],
       [121.4, 588],
+    ]),
+    // The end of the esplanade, before the square of the Invalides.
+    strip([
+      [-126.6, 574],
+      [121.5, 574],
+      [121.5, 588.1],
+      [-126.6, 588.1],
     ]),
     strip([
       [111.4, 284],

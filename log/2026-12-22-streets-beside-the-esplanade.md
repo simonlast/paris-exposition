@@ -18,7 +18,7 @@
 
 ## Inferred, for want of a photograph
 - Lamps beyond the four in the photographs, and those on the house sides altogether.
-- Both kerbs of the rue de l'Université west of the rue Fabert, which lies in shade from the air.
+- The footways of the rue de l'Université west of the rue Fabert, about 1.7 m. The street lies in shade from the air, but the garden wall on its north side (z 297.2) and the houses opposite can be placed, so its kerbs moved about 7 m and 3 m south on 23 December. The first guess ran through the garden.
 
 ## Open
 - The lamps of A48046S solve to 3.4 m against a fence of 2.4 m. If they are the same model as those of A47114, the board fence is nearer 3 m high.

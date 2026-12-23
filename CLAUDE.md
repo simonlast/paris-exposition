@@ -41,11 +41,12 @@ Read these before you start. They are short.
 |---|---|
 | `npm run dev` | The scene on a local server |
 | `npm test`, `npx tsc --noEmit` | Unit tests and types |
-| `npm run check:assets` | Baked files, sources, expert areas and the log |
+| `npm run check:own` | Before you hand over: baked files of your own, sources, expert areas and the log |
+| `npm run check:assets` | The same with sky light, ground zones and the record, which only the join makes again |
 | `npm run check:quick` | Every control of the interface, without drawing the scene |
 | `npm run perf:check` | Estimated frame time against main, no GPU needed ([guide](PERF.md)) |
 | `npm run join -- <branch>` | Merge main and finished branches, check, and remake only the baked files that no longer fit ([publishing](docs/publishing.md)) |
-| `npm run shelter` | Rebake sky light after changing static geometry |
+| `npm run shelter` | Sky light. The join does this; bake it yourself only to look at your own pictures |
 | `npm run record` | Rebuild the record of every photo comparison |
 | `npm run notes` | Rebuild the photo notes for the site. `-- seen <ids>` confirms them, `-- due` lists what to reread |
 | `npm run sources` | Rebuild the source list and thumbnails |

@@ -149,21 +149,25 @@ export const seats: Seat[] = [
   // A45572S. At the edge of the turf before the figure, turned towards the steps.
   [36.05, 198.05, 72],
   [35.58, 197.95, 66],
-  // A47095 and A47094X. The row on the grass before the shrubs, and the knot of
-  // chairs at its end. Depths come from the height of a chair, since the
-  // ground there lay lower than the scene has it.
-  [30.35, 245.6, 172],
-  [30.95, 245.75, 181],
-  [31.5, 245.85, 176],
-  [32.1, 245.9, 184],
-  [32.65, 245.95, 178],
-  [33.25, 245.9, 186],
-  [33.95, 246.5, 118],
-  [34.55, 245.8, 128],
-  [35.05, 245.4, 205],
-  [35.65, 245.3, 150, 'iron'],
-  [35.95, 244.7, 164, 'arm'],
-  [36.3, 245.35, 72],
+  // A47095 and A47094X. The row on the edge of the grass, turned a little to the
+  // west, and the knot of chairs past its end. Each is set by the feet and the
+  // back in the plate. They look a sixth smaller there, as the ground fell
+  // towards the road and the scene's is level.
+  [30.75, 245.6, 196, 'iron'],
+  [31.15, 246.05, 209],
+  [31.6, 246.2, 206],
+  [31.98, 246.25, 211],
+  [32.42, 246.45, 203],
+  [32.84, 246.6, 208],
+  [33.72, 245.7, 139],
+  [34.4, 244.65, 134],
+  [34.92, 243.85, 178, 'arm'],
+  [35.08, 244.5, 163],
+  [35.52, 243.9, 168, 'arm'],
+  [36.6, 240.6, 172, 'arm'],
+  [36.05, 243.6, 137],
+  [35.55, 239.2, 12],
+  [36.3, 239.1, 5],
   // A45525. Along the foot of the Italian front.
   [-19.76, -130.02, 86],
   [-20.37, -129.22, 98],
@@ -330,8 +334,6 @@ export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 export const kiosks = [
   { x: -33.43, z: -135.95, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
   { x: -44.1, z: -104.8, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
-  // Under the trees left of Belgium (A47136S). Its distance is a guess from its height.
-  { x: 26.4, z: -149.9, facing: 205, w: 3.4, d: 2, h: 3.3, dark: true },
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.

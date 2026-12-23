@@ -113,6 +113,10 @@ function cityTrees() {
   }
   // Two crowns over the garden wall of the rue Fabert, from A-144_0046.
   sites.push([-151, 235, 11, 0.4], [-146.5, 242, 9.5, 0.7])
+  // Three more in the garden at the corner of the rue de l'Université.
+  sites.push([-145, 290.5, 11, 0.3], [-153, 289, 12, 0.55], [-161.5, 290, 11, 0.8])
+  // One behind the porter's lodge at the quay end of the rue Fabert, from the plan.
+  sites.push([-143, 200, 9, 0.6])
   return sites.concat(vista)
 }
 // In A46338S trees close the avenue behind the Porte d'Honneur from side to
@@ -179,7 +183,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
           `float px=length(fwidth(vLeaf));
           float a=noise2(vLeaf.xy*1.1+vLeaf.z*.9), b=noise2(vLeaf.zy*2.9+vLeaf.x*2.3), c=noise2(vLeaf.xz*6.1+vLeaf.y*5.);
           float leaf=mix(a*.45+b*.33+c*.22,.5,smoothstep(.5,3.,px)*.55);
-          vec3 green=mix(vec3(.036,.066,.022),vec3(.064,.094,.031),vHue);
+          vec3 green=mix(vec3(.024,.037,.017),vec3(.041,.052,.023),vHue);
           diffuseColor.rgb=green*(.28+1.45*leaf)*smoothstep(-.1,.75,vUp);
           if(vUp<.36) diffuseColor.rgb=vec3(.055,.046,.038);`,
         )

@@ -12,7 +12,10 @@ import {
   mixedBorder,
   paleBed,
   petuniaPot,
+  leafyMound,
+  roseLeaves,
   rosePier,
+  type RoseMass,
 } from '../flowerBeds.ts'
 import { cone, fringe, grassGround, hedge, lawn as verge, turfed } from '../gardens.ts'
 import { leaves } from './leaves.ts'
@@ -1315,12 +1318,14 @@ function planted(n: number) {
   const avenue = n === 0 || n === 3
   if (avenue)
     for (const [x, z, k] of [
-      [2.95, 4.35, 1],
-      [3.3, 4.62, 0.85],
-      [4.35, 2.95, 1],
-      [4.62, 3.3, 0.85],
+      [2.98, 4.06, 0.75],
+      [3.28, 3.72, 1],
+      [3.6, 3.42, 0.9],
+      [3.98, 3.02, 0.7],
     ])
-      leaves('sage', x, turf(x, z) - 0.02, z, k, 360 * roll())
+      // One loose drift of pointed leaves along the kerb, at the tip of the lawn
+      // between the two yews. A45514.
+      leafyMound('bigleaf', [x, turf(x, z) - 0.03, z], [0.42 * k, 0.24 * k, 0.42 * k], 5 * x + n, { step: 0.13, long: 0.21, ground: (x, z) => turf(x, z) - 0.03 })
   else
     for (const [x, z] of [
       [2.95, 4.35],
@@ -1343,9 +1348,7 @@ function planted(n: number) {
   if (avenue)
     for (const [x, z] of [
       [2.35, 4.0],
-      [2.62, 4.75],
       [4.0, 2.35],
-      [4.75, 2.62],
     ])
       heap('caneRose', x, z, 0.5, 0.46, {
         y: turf(x, z) - 0.01,
@@ -1357,8 +1360,8 @@ function planted(n: number) {
       })
   // A bank of big leaves closes the border against the hedge. A46722S.
   const leafy = [
-    ...run(2.7, 7.7, 0.34, 7.72, 0.2, 1.5, 1.45),
-    ...run(2.9, 7.4, 0.36, 7.4, 0.2, 1.25, 1.15),
+    ...run(2.7, 7.7, 0.27, 7.72, 0.2, 1.12, 1.2),
+    ...run(2.9, 7.4, 0.28, 7.4, 0.2, 0.95, 0.95),
   ]
   beds('broadleaf', leafy)
   beds(
@@ -1373,6 +1376,12 @@ function planted(n: number) {
     ].map(([x, z]) => ({ x, y: turf(x, z) - 0.05, z, size: 0.27, height: 0.24, turn: x + n })),
   )
 }
+const roses = (u: number, v: number): [number, number, RoseMass[]][] => [
+  [u, -v, [{ toward: -42, half: 60, from: 0.45, to: 2.6, thick: 0.3, thin: -0.05 }, { toward: 150, half: 35, from: 2.0, to: 2.8, thick: 0.1, thin: 0.15 }]],
+  [-u, -v, [{ toward: -58, half: 34, from: 0.9, to: 2.2, thick: 0.08, thin: 0.25 }, { toward: 166, half: 34, from: 1.0, to: 2.0, thick: 0.13, thin: 0 }]],
+  [u, v, [{ toward: -110, half: 70, from: 1.0, to: 2.7, thick: 0.13, thin: 0.06 }, { toward: 165, half: 40, from: 1.6, to: 2.6, thick: 0.14, thin: 0.08 }]],
+  [-u, v, [{ toward: -58, half: 38, from: 0.5, to: 2.6, thick: 0.08, thin: 0.12 }, { toward: 165, half: 30, from: 1.9, to: 2.5, thick: 0.1, thin: 0.1 }]],
+]
 function pergola() {
   const { at, deep, span } = court.pergola
   // The shapes below were drawn for a floor 0.1 m above their zero.
@@ -1380,7 +1389,9 @@ function pergola() {
     // Climbing roses, thick at the foot of each pier. A45514.
     for (const u of [-deep, deep])
       for (const v of [-span, span])
-        rosePier(u, 0.06, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0), 1.32)
+        rosePier(u, 0.06, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0), 1.32, v > 0 ? 2 : 0)
+    // Each pier in A45514 has its own mass of leaves. The other pergolas are inferred.
+    for (const [u, v, masses] of roses(deep, span)) roseLeaves(u, v, 0.42, masses, 3 * u + v + at)
     const whole = () =>
       fuse(
         frame().translate(0, 0.17, 0),
@@ -1415,18 +1426,19 @@ function pergola() {
       })),
     )
     // Yellow climbers hang in clusters over the sides and ends. A45578S, A45549S.
-    const gold = [0xf2c638, 0xeeb02e, 0xf4d664, 0xe99a2c]
+    const gold = [0xdcc472, 0xd9bd62, 0xe0cd8a, 0xd3ae58]
     grow(
       'spray',
-      Array.from({ length: 30 }, (_, i) => {
-        const v = -2 + 4.1 * ((i * 0.618) % 1),
-          u = i % 2 ? 0.72 : -0.72
-        const bunch = Math.sin(3.4 * v + (i % 2 ? 0 : 2)) > -0.25
+      Array.from({ length: 9 }, (_, i) => {
+        // One soft clump above a front pier and a few wisps beyond it. A45514.
+        const bunch = i < 4
+        const v = bunch ? -1.5 + 0.7 * ((i * 0.618) % 1) : -0.5 + 2.4 * ((i * 0.618) % 1),
+          u = bunch || i % 2 ? -0.72 : 0.72
         return {
           x: u + 0.08 * Math.sin(i * 5.3),
           y: 3.32 - 0.28 * ((i * 0.37) % 1),
           z: v,
-          size: bunch ? 0.6 : 0.36,
+          size: bunch ? 0.52 : 0.36,
           height: bunch ? 0.55 : 0.35,
           turn: 2.4 * i,
           tilt: new T.Vector3(
@@ -1457,7 +1469,8 @@ function pot(x: number, y: number, z: number, arm: number) {
     return
   }
   relief('vacherot-pot', potShape, x, y, z, 1, 1, 1, 0xffffff, turn)
-  petuniaPot(x, z, 0.28, { y: y + 0.42, rim: y + 0.49, soil: 0.264, lush: 1.1 })
+  // White flowers stand well above a clear rim. A45514.
+  petuniaPot(x, z, 0.28, { y: y + 0.42, rim: y + 0.49, soil: 0.264, lush: 1.1, colours: [0xeeeae6, 0xe4dde4, 0xf1ede6, 0xd4cad8], trail: false })
 }
 // Wall fountain in one corner, facing the centre, with its channel and pool.
 function corner() {
@@ -1724,13 +1737,15 @@ const ring = () => {
 }
 function avenueBeds() {
   // A clipped yew just north of the lamp. A45578S and A45549S.
-  cone(-13.85, 346.6, 0.5, 3.15, 0.03)
+  // The laurel hides it in A45582, so it stands close beside the lamp.
+  cone(-13.1, 346.6, 0.5, 3.15, 0.03)
   // Avenue border, measured in A45549S: a strip of grass along the kerb, box
   // edging, pale geraniums with lobelia between, and behind them a clipped
   // hedge that shows its bare stems. Their ends are read from the aerial of 24 May.
   for (const [from, to] of [
     [322.9, 334.2],
-    [338.3, 350.6],
+    // Grass rounds off its south end (A45582, A47222).
+    [338.3, 348.9],
   ]) {
     const middle = (from + to) / 2,
       long = to - from
@@ -1772,6 +1787,7 @@ function avenueBeds() {
     boxEdge([-12.1, from], [-12.1, to], 0, undefined, 0.76)
     for (const end of [from + 0.07, to - 0.07]) boxEdge([-12.3, end], [-15.43, end], 0, undefined, 0.76)
     verge(-11.63, middle - 0.9, 0.8, long + 3.5, 0.19)
+    if (middle > court.z) verge(-13.8, to + 1, 4.4, 2)
     verge(-13.8, from - (middle < court.z ? 1.3 : 0.5), 4.4, middle < court.z ? 2.5 : 0.9)
     // The bed before Mulhouse is far redder than its neighbour. A45578S.
     paleBed([-15.53, -12.38], [from + 0.3, to - 0.3], middle > court.z)

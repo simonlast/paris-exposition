@@ -22,9 +22,17 @@ export const basin = {
   // Middle of the wall and arches, then the pool and the outside kerb.
   ring: 6.1,
   pool: 2.9,
-  kerb: 7.15,
-  // Half disc before each arch, round the middle of the wall.
-  disc: 1.95,
+  // The kerb and what lies before the arches were measured on the ground of A45501S:
+  // a round step in the road, 1.53 m from the middle of the arch, and in it a landing
+  // that is sunk to the level of the road. A45492 shows the landing go on as a full
+  // circle inside, with a last step and the garden's floor a quarter of a metre below
+  // the road. The kerb agrees with the air photograph.
+  kerb: 6.76,
+  disc: 1.285,
+  landing: { r: 0.85, y: 0.012 },
+  top: 0.16,
+  tread: -0.1,
+  floor: -0.21,
   arch: 45,
   open: 1.035,
   leg: 1.673,
@@ -60,6 +68,20 @@ export function terraceHeight(x: number, z: number) {
     v = Math.abs(z - fit.z) / fit.scale
   if (u > 1.5 * garden.pitch || v > back + 1.33) return 0
   return fit.scale * garden.floor * Math.max(0, Math.min(1, (back + 1.33 - v) / 1.52))
+}
+// Middle of the lily garden on the ground, and the eight-sided hole in the bank under it.
+export const lilies = { x: fit.x, z: fit.z + fit.scale * (basin.z - garden.z), hole: 7.25 }
+// Walking height in the lily garden: down over the landing of an arch.
+export function liliesHeight(x: number, z: number) {
+  const u = Math.abs(x - lilies.x) / fit.scale,
+    v = Math.abs(z - lilies.z) / fit.scale
+  if (Math.hypot(u, v) > basin.ring) return 0
+  const from = Math.hypot(u - basin.ring * Math.SQRT1_2, v - basin.ring * Math.SQRT1_2)
+  return (
+    fit.scale *
+    basin.floor *
+    Math.max(0, Math.min(1, (from - basin.landing.r) / (basin.disc - basin.landing.r)))
+  )
 }
 const rad = Math.PI / 180
 const arches = [0, 1, 2, 3].map((i) => (i < 2 ? 1 : -1) * basin.arch + (i % 2) * 180)
@@ -162,7 +184,7 @@ export const moves: Record<string, Move> = {
   },
   '37b': {
     x: fit.x,
-    z: fit.z + fit.scale * (basin.z - garden.z),
+    z: lilies.z,
     w: 14.3 * fit.scale,
     d: 14.3 * fit.scale,
     h: 3.8,

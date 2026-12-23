@@ -612,12 +612,13 @@ if(kind!=PLAIN){
       vec2 group=vec2(.55,.031);
       float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
       float under=box?exp(-(reach.y-spot.y)*1.1)*step(.35,2.*reach.y):.25;
-      diffuseColor.rgb*=1.-upright*(skin==CAST?1.:.6)*(rainThreads(uv,px,.15+.85*many)+.30*many)*(.26+.28*under)*vec3(.92,1.,1.1);
+      diffuseColor.rgb*=1.-upright*(skin==CAST?1.:.6)*(many*rainThreads(uv,px,.25+.75*many)+.30*many)*(.26+.28*under)*vec3(.92,1.,1.1);
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
-      // line where the wall stands on the paving.
+      // line where the wall stands on the paving. Boats and the low quay lie below it.
       float up=max(0.,world.y),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
-      diffuseColor.rgb*=1.-upright*(.24*splash+.55*exp(-up*45.))*vec3(.82,1.,1.2);
+      // Boats and quays below the street take none.
+      diffuseColor.rgb*=1.-step(-.3,world.y)*upright*(.24*splash+.55*exp(-up*45.))*vec3(.82,1.,1.2);
     }
     if(axis!=1&&box&&skin==STONE&&reach.y-spot.y<3.5){
       float drop=reach.y-spot.y;

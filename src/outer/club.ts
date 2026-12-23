@@ -141,14 +141,14 @@ function leaves(f: Form, i: number) {
   if (i !== 1) curtain(f, z - 0.09, top)
 }
 function curtain(f: Form, z: number, top: (x: number) => number) {
-  for (const [l, r] of [[-1.5, -0.05], [0.05, 1.5]]) {
-    // Each breadth is cut to the arch, so the net is gathered in narrow falls.
+  for (const [l, r] of [[-1.52, 0.015], [-0.015, 1.52]]) {
+    // Each breadth is cut to the arch, its hem behind the iron frame, and the net is gathered in narrow falls.
     const n = 24
     f.use('cloth', 0x262a2d)
     for (let k = 0; k < n; k++) {
       const at = (i: number): [number, number] => [l + ((r - l) * i) / n, z - 0.018 - 0.018 * Math.sin(i * 2.3 + l)]
       const [a, b] = [at(k), at(k + 1)]
-      f.quad([a[0], floor + 0.04, a[1]], [b[0], floor + 0.04, b[1]], [b[0], top(Math.abs(b[0])) - 0.03, b[1]], [a[0], top(Math.abs(a[0])) - 0.03, a[1]])
+      f.quad([a[0], floor + 0.04, a[1]], [b[0], floor + 0.04, b[1]], [b[0], top(Math.abs(b[0])) + 0.04, b[1]], [a[0], top(Math.abs(a[0])) + 0.04, a[1]])
     }
   }
 }

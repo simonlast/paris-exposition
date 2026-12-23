@@ -29,10 +29,10 @@ export const lampLine = {
   ],
 }
 // Two more in line with the Sèvres garden. The air photograph shows them with
-// their shadows, and A46215S the eastern one.
+// their shadows, and A46215S the eastern one, whose arms are turned a little.
 const crossing = [
-  [27.3, 287.5],
-  [-30.2, 288.2],
+  [27.3, 287.5, -19],
+  [-30.2, 288.2, 0],
 ] as const
 const concrete = 0xb7b2a3
 const iron = 0x6d756c,
@@ -311,9 +311,9 @@ export function avenueLamps() {
   relief('door-lantern', doorLantern, doorLamp.x, 0, doorLamp.z, 1, 1, 1, 0xffffff)
   relief('door-post', doorPost, ...foot(gardenLamp), 0xffffff)
   relief('door-lantern', doorLantern, ...foot(gardenLamp), 0xffffff)
-  for (const [x, z] of crossing) {
-    relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff)
-    relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff)
+  for (const [x, z, turn] of crossing) {
+    relief('avenue-post', post, x, 0, z, 1, 1, 1, 0xffffff, turn)
+    relief('avenue-bowls', bowls, x, 0, z, 1, 1, 1, 0xffffff, turn)
   }
   for (const row of [lampLine.west, lampLine.east])
     for (const [x, z] of row) {

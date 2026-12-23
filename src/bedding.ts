@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
+import { officeCourtGLSL } from './ground/layout.ts'
 import { cell, meadow } from './meadow.ts'
 import type { Late } from './renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
@@ -384,6 +385,78 @@ function spruce(w: Weave, free = false) {
     }
     y += free ? 0.2 + 0.2 * w.rnd() : 0.3 + 0.14 * w.rnd()
     k++
+  }
+}
+
+// A young thuja left to grow, 4 m high and 1.7 m across. Short boughs leave the
+// stem all the way up, arch over and hang flat fans of scale leaves from their
+// ends, so the outline is a ragged stack of tassels with light between them and
+// the tip is thin. The two before the south wall of La Maîtrise, A47095.
+function thuja(w: Weave) {
+  const deep: Rgb = [0.034, 0.046, 0.026],
+    fresh: Rgb = [0.2, 0.21, 0.115]
+  const bark: Rgb = [0.1, 0.075, 0.052]
+  const H = 4
+  const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.02, 0)
+  w.stem(trunk, 0.045, 0.005, bark, 0.5, 0.15)
+  const boughs = 88
+  for (let k = 0; k < boughs; k++) {
+    const t = 0.03 + 0.95 * ((k + 0.7 * w.rnd()) / boughs)
+    const a = k * 2.39996 + w.jit(0.5)
+    // Whole boughs stand out or fall short of their neighbours.
+    const reach = (0.74 * Math.pow(1 - t, 0.8) + 0.06) * (0.42 + 0.85 * w.rnd())
+    const root = along(trunk, t).p
+    const out = V(Math.cos(a), 0, Math.sin(a)),
+      side = V(-out.z, 0, out.x)
+    const lift = 0.36 + 0.5 * t + w.jit(0.3),
+      bend = w.jit(0.2) * reach
+    const bough = (u: number) =>
+      root
+        .clone()
+        .addScaledVector(out, reach * u)
+        .addScaledVector(side, bend * u * u)
+        .add(V(0, reach * (lift * u - (0.16 + 0.16 * (1 - t)) * u ** 2.6), 0))
+    w.stem([0, 0.35, 0.7, 1].map(bough), 0.004 + 0.006 * reach, 0.0018, bark, 0.42, 0.35)
+    const fans = Math.round(6 + 15 * reach)
+    for (let j = 0; j < fans; j++) {
+      const u = 0.16 + (0.84 * (j + w.rnd())) / fans
+      const hand = j % 2 ? 1 : -1
+      const l = (0.12 + 0.17 * Math.sin(Math.PI * Math.min(0.95, 0.2 + 0.65 * u))) * (0.7 + 0.6 * w.rnd())
+      const dir = out
+        .clone()
+        .multiplyScalar(0.5 + 0.5 * u)
+        .addScaledVector(side, hand * (0.95 - 0.6 * u))
+        .add(V(0, 0.12 - 0.35 * u * w.rnd(), 0))
+        .normalize()
+      const at = bough(u),
+        flat = V(-dir.z, w.jit(0.5), dir.x).normalize()
+      const droop = 0.2 + 0.7 * w.rnd()
+      const n = Math.round(12 + 46 * l)
+      for (let q = 0; q < n; q++) {
+        if (!w.keep()) continue
+        const s = (q + 0.6 * w.rnd()) / n
+        const p = at
+          .clone()
+          .addScaledVector(dir, l * s)
+          .add(V(0, -droop * l * s * s, 0))
+        const point = dir
+          .clone()
+          .addScaledVector(flat, (q % 2 ? 1 : -1) * (0.85 - 0.5 * s))
+          .add(V(0, -1.1 * droop * s + w.jit(0.15), 0))
+          .normalize()
+        const access = 0.14 + 0.86 * smooth(0.95 * u * (0.6 + 0.4 * s) + 0.3 * t - 0.1)
+        w.oval(
+          p,
+          point,
+          V(w.jit(0.6), 1, w.jit(0.6)).normalize(),
+          (0.046 + 0.026 * w.rnd()) * (1.1 - 0.35 * s),
+          0.017,
+          mix(deep, fresh, 0.55 * w.rnd() * u + 0.45 * s * u),
+          access,
+          0.2 + 0.5 * u,
+        )
+      }
+    }
   }
 }
 
@@ -871,16 +944,17 @@ const species = {
         spread: 0.24,
         leaders: 2,
         shoots: 4,
-        leaves: 6,
-        length: 0.098,
-        width: 0.033,
-        dark: [0.034, 0.05, 0.03],
-        fresh: [0.12, 0.15, 0.08],
+        leaves: 8,
+        length: 0.082,
+        width: 0.029,
+        dark: [0.034, 0.048, 0.033],
+        fresh: [0.115, 0.145, 0.092],
         bare: 0,
         upright: 1,
         depth: 0.4,
       }),
-    fine: 2.6, near: 11,
+    // Blunt leaves as far as their outline can be told.
+    fine: 2.6, near: 3, plain: 12,
     coarse: 2.4,
     forms: 5,
   },
@@ -972,8 +1046,31 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
-  // The row on Pomone's terraces: upright shoots with narrow leaves. A45588S.
-  willowleaf: { grow: (w: Weave) => spindle(w, { dark: [0.042, 0.066, 0.03], fresh: [0.27, 0.315, 0.165], long: 0.29, leaf: 0.046, wide: 0.34, spread: 0.12, shoots: 10, nodes: 13 }), fine: 2, near: 7, coarse: 2.6, forms: 5 },
+  // The close bushy row on Pomone's terraces: blunt leaves to the foot, upright,
+  // and here and there a dull pink flower. A45587S and A47152S.
+  garland: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.56,
+        spread: 0.4,
+        leaders: 13,
+        shoots: 12,
+        leaves: 13,
+        length: 0.056,
+        width: 0.034,
+        dark: [0.05, 0.07, 0.032],
+        fresh: [0.15, 0.185, 0.08],
+        tip: [0.2, 0.225, 0.1],
+        bare: 0.04,
+        upright: 0.85,
+        sag: 0.02,
+        bloom: 0.11,
+        flower: 0.02,
+      }),
+    near: 22,
+    coarse: 3.4,
+    forms: 3,
+  },
   // Knee to waist high, with long pointed leaves in loose whorls, before the
   // plinth of Pomone's salon. A45587S.
   bay: {
@@ -1073,6 +1170,8 @@ const species = {
     forms: 2,
   },
   petunia: { grow: petunia, fine: 1.5, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
+  // Late in summer, nearly all leaves.
+  petuniaLate: { grow: (w: Weave) => petunia(w, 0.055), fine: 1.5, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
   // Shoots with broad leaves that break from old wood. CNAM-II-65.
   shoot: {
     grow: (w: Weave) =>
@@ -1112,7 +1211,9 @@ const species = {
   woodbineTip: { grow: (w: Weave) => woodbine(w, true), fine: 1.9, near: 9, coarse: 2, forms: 4 },
   spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
   // The loose shrubs before it: branching, with a skin of small drooping leaves.
-  bigleaf: { grow: (w: Weave) => spindle(w, { dark: [0.05, 0.08, 0.035], fresh: [0.23, 0.275, 0.14], long: 0.2, leaf: 0.041, wide: 0.6, spread: 0.17, shoots: 13, nodes: 9, droop: 0.75 }), fine: 1.6, near: 5.5, coarse: 2.4, forms: 6 },
+  bigleaf: { grow: (w: Weave) => spindle(w, { dark: [0.06, 0.082, 0.046], fresh: [0.205, 0.24, 0.145], long: 0.2, leaf: 0.034, wide: 0.55, spread: 0.17, shoots: 12, nodes: 10, droop: 0.75 }), fine: 1.6, near: 7, coarse: 1.6, forms: 6 },
+  // The end of a climbing rose: a few arching shoots with hanging leaves.
+  roseSprig: { grow: (w: Weave) => spindle(w, { dark: [0.046, 0.07, 0.034], fresh: [0.23, 0.275, 0.14], long: 0.19, leaf: 0.037, wide: 0.6, spread: 0.13, shoots: 7, nodes: 8, droop: 0.8 }), fine: 1.6, near: 7, coarse: 1.6, forms: 6 },
   // Dark shrubs in shade, at the foot of the Lambert stand.
   darkSprig: { grow: (w: Weave) => spindle(w, { dark: [0.036, 0.054, 0.026], fresh: [0.125, 0.16, 0.07], long: 0.23, leaf: 0.036, wide: 0.52, spread: 0.15, shoots: 10, nodes: 11, droop: 0.2 }), fine: 1.4, near: 5, coarse: 2.6, forms: 6 },
   // The young shoots of privet, small and dull.
@@ -1133,6 +1234,7 @@ const species = {
   quickset: { grow: quickset, reach: 2.4, near: 15, whole: 10, coarse: 3, forms: 4 },
   ball: { grow: ball, reach: 2.2, near: 9, whole: 6, coarse: 3, forms: 2 },
   spruce: { grow: spruce, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
+  thuja: { grow: thuja, reach: 4, near: 27, whole: 14, coarse: 2.4, forms: 2 },
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
@@ -1170,6 +1272,7 @@ const singles = new Set<Species>([
   'bigleaf',
   'privetSprig',
   'darkSprig',
+  'roseSprig',
   'bankleaf',
   'fringe',
   'greyleaf',
@@ -1182,7 +1285,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'willowleaf', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1213,6 +1316,7 @@ const small = new Set<Species>([
   'dahlia',
   'bushDahlia',
   'petunia',
+  'petuniaLate',
   'potTrail',
   'marigold',
   'phlox',
@@ -1537,6 +1641,7 @@ function beddingMaterial(clock: { value: number }) {
        varying vec3 vTone; varying vec4 vPlant; varying vec2 vStrand;\n` +
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
+      officeCourtGLSL +
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -1561,6 +1666,7 @@ function beddingMaterial(clock: { value: number }) {
             cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
             // Below the trees it grows thin and long in turn (A47191S).
             cover*=mix(1.,mix(.45,1.,smoothstep(.3,.55,tuft.w)),smoothstep(.85,.5,grove.r));
+            if(officeCourt(root.xz)) cover=0.;
           }
           stand=cover>0. ? 1.-smoothstep(.78*cover,cover,rank) : 0.;
           // At the far end they sink in no order, into the turf.
@@ -1765,7 +1871,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.26,1.62,open*open)*mix(vec3(.92,1.,.8),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : 1.6),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
@@ -1879,7 +1985,7 @@ export function lateBeds(prepare: (mesh: T.Mesh) => Promise<unknown>): Late[] {
   return beds.splice(0).map(({ bed, ball, build }) => {
     let mesh: T.InstancedMesh
     return {
-      ball,
+      balls: [ball],
       reach: 1.12 * bed.until[0],
       async ready() {
         await new Promise((resolve) => setTimeout(resolve))

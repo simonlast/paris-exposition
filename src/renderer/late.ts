@@ -4,8 +4,8 @@
 import * as T from 'three'
 
 export type Late = {
-  /** Where it stands. */
-  ball: T.Sphere
+  /** Where it stands, in one place or several. */
+  balls: T.Sphere[]
   /** From how far away the lighter shape is drawn anyway. */
   reach: number
   /** Fetch it and make it ready to draw. Shapes that share this function wait for one call. */
@@ -16,9 +16,9 @@ export type Late = {
   patience?: number
 }
 
-/** Whether a visitor would not notice the change. */
-export function unseen(away: number, late: Late, inView: boolean, moved: number, waited: number) {
-  return away > late.reach || !inView || moved > 1 || waited > (late.patience ?? Infinity)
+/** Whether a visitor would not notice the change. `near` tells if one in view is within reach. */
+export function unseen(late: Late, near: boolean, moved: number, waited: number) {
+  return !near || moved > 1 || waited > (late.patience ?? Infinity)
 }
 
 export function lateShapes(camera: T.Camera & { zoom: number }, hands = 4) {
@@ -34,13 +34,18 @@ export function lateShapes(camera: T.Camera & { zoom: number }, hands = 4) {
       all.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
   }
-  const away = ({ ball }: Late) => Math.max(0, ball.distanceToPoint(eye)) / camera.zoom
+  const away = (ball: T.Sphere) => Math.max(0, ball.distanceToPoint(eye)) / camera.zoom
+  const within = ({ balls, reach }: Late) => balls.some((ball) => away(ball) <= reach)
   // A still view is drawn once, so ask for another frame.
   const redraw = () => void globalThis.dispatchEvent?.(new Event('picture'))
 
   // How much nearer it would have to be to show, those behind the visitor later.
-  const rank = (late: Late) =>
-    (away(late) / late.reach + 0.01) * (view.intersectsSphere(late.ball) ? 1 : 2)
+  const rank = ({ balls, reach }: Late) =>
+    balls.reduce(
+      (least, ball) =>
+        Math.min(least, (away(ball) / reach + 0.01) * (view.intersectsSphere(ball) ? 1 : 2)),
+      Infinity,
+    )
   function next() {
     look()
     let best: Late['ready'] | undefined,
@@ -65,7 +70,7 @@ export function lateShapes(camera: T.Camera & { zoom: number }, hands = 4) {
       for (const late of list) arrived.push({ late, since: performance.now() })
       // The others wait for the visitor's next step.
       look()
-      if (list.some((late) => away(late) <= late.reach)) redraw()
+      if (list.some(within)) redraw()
     }
   }
   return {
@@ -86,8 +91,8 @@ export function lateShapes(camera: T.Camera & { zoom: number }, hands = 4) {
       for (let i = arrived.length - 1; i >= 0; i--) {
         const one = arrived[i]
         const { late, since } = one
-        const inView = view.intersectsSphere(late.ball)
-        if (!unseen(away(late), late, inView, moved, (now - since) / 1000)) {
+        const near = late.balls.some((ball) => away(ball) <= late.reach && view.intersectsSphere(ball))
+        if (!unseen(late, near, moved, (now - since) / 1000)) {
           if (late.patience !== undefined && !one.asked) setTimeout(redraw, late.patience * 1000)
           one.asked = true
           continue
