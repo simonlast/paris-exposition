@@ -956,6 +956,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "the sheared wall of trees and the plastic urn"
+      },
+      "A46150S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "the yellow printed wood"
       }
     }
   }

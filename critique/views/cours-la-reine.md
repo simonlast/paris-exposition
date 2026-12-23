@@ -522,6 +522,44 @@ layout 2 · shape 2 · art 2 · materials 2.5 · light 2.5 · beauty 2.5
 
 **Next:** The sunlit floor in front is dull grey. In the photograph it glares with dappled sun.
 
+## A46150S
+
+**Japan · Entrance and Belgian tower** · matters 3 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
+|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A46150S.webp" width="300" alt="Photograph A46150S"> | <img src="../../critique/pictures/A46150S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46150S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46150S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46150S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46150S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46150S/release-16.webp" width="300" alt="Scene, release-16"> |
+| Outline score | 47 | 47 | 44 | 43 | 43 | 43 |
+
+**release 8, first look: 2 of 4 off**
+
+1. Tower behind at left: in the photograph it is narrower, with a stepped, broken top carrying standing figures. In the scene it is wider and nearer the house, with a flat parapet, plain posts and brown blocks, and the low pierced white building beside it is mostly missing.
+2. Right side: the photograph has a full, dark fir against the house, a tall pale lamp mast in front of it and a deep bank of trees and bamboo behind. The scene has thin, stiff firs with bare gaps, no mast, and an open view to a pale building with a grey roof.
+3. Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels.
+
+**release 35, round 1: 2.5 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The timber gives it away: the fence is one sheet of yellow printed grain. The plate has separate, weathered planks with gaps, knots and stains
+2. The broad, pale roof above the blinds is missing: a thin brown pole stands in its place
+3. The gateposts are smooth cylinders. The plate has rough trunks with their bark
+4. The bamboo is one low mass of paper blades, the fir hangs in sheets, and the chestnut is open and bright. The plate has tall feathers and dense crowns
+5. The tall mast with its lamp is missing, and a pinkish drum stands where the plate has a tiled roof
+6. The tower's roof is nearly black. The plate has it pale tan
+7. A raised kerb runs across the foreground to the edge of the picture
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Roof tiles and ridge | fail | fail | a brown pole where a broad pale roof should be |
+| Upper gallery | fail | fail | a flat star instead of a pierced, scrolled carving |
+| Entrance roof and gate | fail | fail | smooth brown cylinders for gateposts |
+| Bamboo fence | fail | fail | one sheet of yellow printed grain |
+| Belgian tower | fail | fail | a nearly black roof gable |
+| Trees and shrubs | fail | fail | bamboo of large, pale paper blades |
+
+**Next:** The fence is one sheet of yellow grain. The photograph has separate, weathered planks with gaps and knots, and gateposts with their bark.
+
 ## A46201
 
 **Czechoslovakia · Garden in September** · matters 3 of 5
@@ -1179,23 +1217,6 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2.5 · 
 7. The water is a blank white sheet
 
 **Next:** The right tree cuts the urn in half and hides the end of the building.
-
-## A46150S
-
-**Japan · Entrance and Belgian tower** · matters 3 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
-|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A46150S.webp" width="300" alt="Photograph A46150S"> | <img src="../../critique/pictures/A46150S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A46150S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A46150S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A46150S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A46150S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A46150S/release-16.webp" width="300" alt="Scene, release-16"> |
-| Outline score | 47 | 47 | 44 | 43 | 43 | 43 |
-
-**release 8, first look: 2 of 4 off**
-
-1. Tower behind at left: in the photograph it is narrower, with a stepped, broken top carrying standing figures. In the scene it is wider and nearer the house, with a flat parapet, plain posts and brown blocks, and the low pierced white building beside it is mostly missing.
-2. Right side: the photograph has a full, dark fir against the house, a tall pale lamp mast in front of it and a deep bank of trees and bamboo behind. The scene has thin, stiff firs with bare gaps, no mast, and an open view to a pale building with a grey roof.
-3. Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels.
-
-**Next:** The tower still shows about 40 pixels of 900 too far left and a sixth too wide. Its own place is certain, so the house and this camera are next to be checked against the plan.
 
 ## A45712S
 

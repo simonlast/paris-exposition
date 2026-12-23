@@ -13922,7 +13922,7 @@
  "A46150S": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "",
+  "next": "The timber gives it away: the fence is one sheet of yellow printed grain. The plate has separate, weathered planks with gaps, knots and stains",
   "simon": [],
   "verdicts": [
    {
@@ -13935,6 +13935,68 @@
      "Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels."
     ],
     "holds": "The Japanese house's roofs, porch gable, blinds, railing and fence line up well and are detailed."
+   },
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2
+    },
+    "finds": [
+     "The timber gives it away: the fence is one sheet of yellow printed grain. The plate has separate, weathered planks with gaps, knots and stains",
+     "The broad, pale roof above the blinds is missing: a thin brown pole stands in its place",
+     "The gateposts are smooth cylinders. The plate has rough trunks with their bark",
+     "The bamboo is one low mass of paper blades, the fir hangs in sheets, and the chestnut is open and bright. The plate has tall feathers and dense crowns",
+     "The tall mast with its lamp is missing, and a pinkish drum stands where the plate has a tiled roof",
+     "The tower's roof is nearly black. The plate has it pale tan",
+     "A raised kerb runs across the foreground to the edge of the picture"
+    ],
+    "holds": "The roofs, the porch, the blinds, the railing and the fence stand in line",
+    "close": [
+     {
+      "name": "Roof tiles and ridge",
+      "real": false,
+      "true": false,
+      "worst": "a brown pole where a broad pale roof should be"
+     },
+     {
+      "name": "Upper gallery",
+      "real": false,
+      "true": false,
+      "worst": "a flat star instead of a pierced, scrolled carving"
+     },
+     {
+      "name": "Entrance roof and gate",
+      "real": false,
+      "true": false,
+      "worst": "smooth brown cylinders for gateposts"
+     },
+     {
+      "name": "Bamboo fence",
+      "real": false,
+      "true": false,
+      "worst": "one sheet of yellow printed grain"
+     },
+     {
+      "name": "Belgian tower",
+      "real": false,
+      "true": false,
+      "worst": "a nearly black roof gable"
+     },
+     {
+      "name": "Trees and shrubs",
+      "real": false,
+      "true": false,
+      "worst": "bamboo of large, pale paper blades"
+     }
+    ]
    }
   ],
   "pictures": [
