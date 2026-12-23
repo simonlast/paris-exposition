@@ -9,8 +9,10 @@ import { Form, raised, type XYZ } from './form.ts'
 // with patterned walls to either side. The front follows the ministry's photograph
 // 159174 and the patterned wall its neighbour 159571. Both are black and white, so
 // the colours are inferred. The air photograph A-144_0025 shows the flat roof and its
-// skylight. Nobody photographed the sides and the back: they carry on the plain wall
-// and the cornice, and the way out to the west, open on the plan, has shut doors.
+// skylight. The west side follows the ministry's photograph 159555, whose camera was
+// solved from the kiosk before it and the plan. The kiosk hides its southern half, which
+// repeats the northern one, as the plan does. Nobody photographed the east side and the
+// back: they carry on the plain wall and the cornice.
 // Plumet's winged figures on the patterned walls are missing until they can be carved.
 const { top, block, columns, step, hall, apse, annex, barrier, pots, potsAt } = elegance
 const lime = 0xeee6d6
@@ -42,6 +44,27 @@ const box = (x0: number, y0: number, x1: number, y1: number) => [
   [x0, y1],
 ]
 
+// The west side, seen from the avenue's kiosk, in metres north (-) and south (+) of its door.
+const west = {
+  door: -10.75,
+  half: 1.96,
+  head: 3.94,
+  // Beside the door, on both sides: from, to, foot and head of every opening.
+  loggia: [2.04, 4.55, 5.45, 7.95],
+  high: [5, 6, 6.95, 7.8],
+  low: [
+    [4.95, 6.5, 0.9, 4.17],
+    [6.85, 9.3, 0.9, 4.17],
+  ],
+  // The bay that carries the loggia: how far it stands out, its foot, and its pier.
+  bay: { out: 0.42, from: 2.0, to: 4.6, foot: 4.24, top: 5.45, pier: 3.68 },
+}
+const westHoles = sides.flatMap((s) =>
+  [west.loggia, west.high, ...west.low].map(([a, b, y0, y1]) =>
+    box(west.door + Math.min(s * a, s * b), y0, west.door + Math.max(s * a, s * b), y1),
+  ),
+)
+
 function walls(f: Form) {
   outline.forEach(([x, z], i) => {
     const [X, Z] = outline[(i + 1) % outline.length]
@@ -50,9 +73,18 @@ function walls(f: Form) {
     const hung = i === 0 || i === 1 || i === outline.length - 1
     f.at(x, 0, z, (Math.atan2(Z - z, X - x) * 180) / Math.PI, () => {
       f.use('limewash', lime)
-      const holes = i
-        ? []
-        : [box(long / 2 - window.half, window.sill, long / 2 + window.half, window.head)]
+      const wide = (at: number) => box(at - window.half, window.sill, at + window.half, window.head)
+      const along = (u: number) => u - hall.back
+      const holes =
+        i === 0
+          ? [wide(long / 2)]
+          : i === outline.length - 3
+            ? [
+                wide(along(west.door)),
+                box(along(west.door - west.half), 0.02, along(west.door + west.half), west.head),
+                ...westHoles.map((hole) => hole.map(([u, y]) => [along(u), y])),
+              ]
+            : []
       f.slab(box(0, hung ? block.under : 0, long, frieze), -0.3, 0.3, holes)
       if (hung) f.box(long / 2, block.under, -0.24, long, 0.55, 0.48)
     })
@@ -390,20 +422,105 @@ function wings(f: Form) {
       f.box(mid, 0, 0.16, wide, panel.y0, 0.38, 0.015)
     })
   }
-  // The way out to the west, shut.
-  f.at(-hall.half, 0, -11.2, 90, () => {
+}
+
+// The side towards the kiosk: a wide door under a bowed balcony like the one in front,
+// a loggia over a pier to either side, and dark windows between flat pilasters.
+function westSide(f: Form) {
+  f.at(-hall.half, 0, west.door, 90, () => {
+    const { bay, half, head } = west
+    // A lining inside the wall. The sun stands behind this side in the morning, and without
+    // it the light creeps along every edge that turns a little upwards.
     f.use('limewash', lime)
-    f.box(0, 3.35, 0.02, 3.2, 0.14, 0.1, 0.008)
-    for (const s of sides) f.box(s * 1.53, 0, 0.02, 0.14, 3.35, 0.1, 0.008)
-    f.use('wood', 0x3c3a35)
-    for (const s of sides) {
-      f.box(s * 0.73, 0.02, 0.01, 1.44, 3.32, 0.04, 0.006)
-      for (const y of [0.18, 1.2, 2.28]) {
-        f.use('wood', 0x35332f)
-        f.box(s * 0.73, y, 0.034, 1.12, 0.92, 0.014, 0.006)
-      }
-      f.use('wood', 0x3c3a35)
+    f.slab(box(-10.3, 0, 10.3, frieze), -0.75, 0.04)
+    f.at(0, 0, -block.front, 0, () => balcony(f))
+    // Three leaves of pale iron before the dark, shut.
+    f.use('metal', 0x15171a)
+    f.slab(box(-half, 0, half, head), -0.28, 0.01)
+    const leaf = (2 * half) / 3
+    for (let k = 0; k < 3; k++) {
+      const x0 = -half + k * leaf
+      f.use('metal', 0xbdb8ab)
+      for (const x of [x0 + 0.025, x0 + leaf - 0.025]) f.box(x, 0.04, -0.17, 0.045, head - 0.06, 0.045)
+      for (const y of [0.04, 0.32, head - 0.62, head - 0.07])
+        f.box(x0 + leaf / 2, y, -0.17, leaf - 0.05, 0.04, 0.04)
+      // Upright bars that swing out and in again, so that long drops stand between them.
+      const bars = 6,
+        gap = (leaf - 0.05) / bars,
+        rows = 6,
+        [y0, y1] = [0.36, head - 0.62]
+      for (let i = 0; i < bars; i++)
+        for (const t of sides)
+          f.tube(
+            Array.from({ length: rows * 6 + 1 }, (_, j): XYZ => {
+              const v = j / (rows * 6)
+              const swing = 0.5 - 0.5 * Math.cos(2 * Math.PI * (v * rows + (i % 2) / 2))
+              return [
+                x0 + 0.025 + (i + 0.5) * gap + t * gap * (0.08 + 0.4 * swing),
+                y0 + (y1 - y0) * v,
+                -0.17,
+              ]
+            }),
+            0.009,
+            5,
+          )
     }
+    f.use('stone', 0xcfc6b4)
+    f.box(0, 0, 0.2, 2 * half + 0.5, 0.15, 0.7, 0.012)
+    for (const s of sides) {
+      const span = (a: number, b: number, y0: number, y1: number, z: number, d: number, e = 0.008) =>
+        f.box((s * (a + b)) / 2, y0, z, b - a, y1 - y0, d, e)
+      f.use('limewash', lime)
+      span(bay.from, bay.to, bay.foot, bay.top, bay.out / 2, bay.out)
+      span(bay.pier, bay.to, 0, bay.foot, bay.out / 2, bay.out)
+      // Broad pilasters with shallow flutes at the corner and between the windows.
+      span(6.5, 6.85, 0, 5.2, 0.03, 0.06)
+      const corner = [9.3, 10.35]
+      span(corner[0], corner[1], 0, frieze, 0.03, 0.08)
+      for (let i = 0; i < 4; i++)
+        span(
+          corner[0] + 0.09 + i * 0.25,
+          corner[0] + 0.25 + i * 0.25,
+          0.5,
+          frieze - 0.3,
+          0.07,
+          0.05,
+          0.02,
+        )
+      // Band of long stones over the lower windows.
+      for (const [y0, y1] of [
+        [4.17, 4.64],
+        [4.65, 5.2],
+      ])
+        for (const [a, b] of [
+          [4.95, 6.1],
+          [6.11, 7.9],
+          [7.91, 9.3],
+        ]) {
+          f.use('limewash', lime, f.vary(0.03))
+          span(a, b, y0, y1, 0.015, 0.05, 0.006)
+        }
+      // Dark glass, with thin bars, and the pale post in the loggia.
+      for (const [a, b, y0, y1] of [west.loggia, west.high, ...west.low]) {
+        f.use('metal', 0x1d1f21)
+        f.slab(box(Math.min(s * a, s * b), y0, Math.max(s * a, s * b), y1), -0.27, 0.01)
+        f.use('pane', 0xaab4b4)
+        f.slab(box(Math.min(s * a, s * b), y0, Math.max(s * a, s * b), y1), -0.2, 0.006)
+        f.use('metal', 0x3a3b3c)
+        for (const x of b - a > 1.2 ? [a + 0.02, (a + b) / 2, b - 0.02] : [a + 0.02, b - 0.02])
+          span(x - 0.025, x + 0.025, y0, y1, -0.18, 0.05, 0)
+        for (const y of [y0, y0 + 0.66 * (y1 - y0), y1 - 0.045])
+          span(a, b, y, y + 0.045, -0.178, 0.05, 0)
+      }
+      f.use('limewash', lime)
+      f.lathe(s * 3.32, -0.05, [
+        [bay.top, 0.14],
+        [west.loggia[3], 0.14],
+      ])
+    }
+    // A dark board on the wall by the door. Its words cannot be read.
+    f.use('wood', 0x35332f)
+    f.box(-2.42, 3, 0.03, 0.78, 0.84, 0.05, 0.006)
   })
 }
 
@@ -422,6 +539,7 @@ export function elegancePavilion() {
   porch(f)
   balcony(f)
   wings(f)
+  westSide(f)
   return f
 }
 
@@ -450,7 +568,7 @@ export function eleganceGarden() {
   // Beds along both sides and behind, as the plan draws them.
   thicket('laurel', [9.5, -20.5], [9.5, -1], 26, { size: 0.95, depth: 1.1, uneven: 0.4 })
   thicket('foliage', [10.2, -20.5], [10.2, -1], 34, { size: 0.5, depth: 0.7 })
-  thicket('foliage', [-8.95, -8.4], [-8.95, -0.8], 13, { size: 0.55, depth: 0.4 })
-  thicket('foliage', [-8.95, -20.6], [-8.95, -13.9], 11, { size: 0.55, depth: 0.4 })
+  thicket('foliage', [-9.15, -5.6], [-9.15, -0.8], 22, { size: 0.75, depth: 0.5, uneven: 0.4 })
+  thicket('foliage', [-9.15, -20.6], [-9.15, -15.4], 24, { size: 0.75, depth: 0.5, uneven: 0.4 })
   thicket('laurel', [9, -24.5], [6, -25.5], 7, { size: 1.3, depth: 1.2, uneven: 0.4 })
 }

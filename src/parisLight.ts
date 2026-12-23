@@ -11,7 +11,17 @@ const june18 = 169,
   october12 = 285
 // `held` keeps the soft light of a plate that was judged with an `ev` of its own.
 export function parisLight(id: string, held = false) {
-  const { sun, haze, strength, sky = 1.04, environment = 0.83, bounce = 1, smoke = 1 } = exposure(id)
+  const {
+    sun,
+    haze,
+    strength,
+    sky = 1.04,
+    environment = 0.83,
+    bounce = 1,
+    mist = 0,
+    smoke = 1,
+    warm,
+  } = exposure(id)
   // The plates show brilliant walls even under thin cloud. The strengths
   // below were judged under a flatter sky light, and all rise together.
   const lift = id === 'walk' ? 1 : 1.25
@@ -37,7 +47,9 @@ export function parisLight(id: string, held = false) {
     sky: open * fill,
     environment: around * fill,
     bounce,
+    mist,
     smoke,
+    warm,
   }
 }
 // Stops that a photographer opens up under a thin or grey sky, so that a pale wall
@@ -63,7 +75,11 @@ function exposure(id: string): {
   sky?: number
   environment?: number
   bounce?: number
+  // Morning mist on the ground, see inMist in renderer/air.ts.
+  mist?: number
   smoke?: number
+  // How far a veiled sky leans from blue to cream, 0 to 1.6. Left out, `haze` decides.
+  warm?: number
 } {
   switch (id) {
     // Terrace of the architects' club. The tree throws its leaves on the pier right
@@ -73,12 +89,29 @@ function exposure(id: string): {
     // An October noon: the front takes the sun square on, through thinning leaves.
     case 'A47657S':
       return { sun: paris(297, 12.4), haze: 0.35, strength: 4.4, sky: 0.8, environment: 0.66 }
-    // The same pavilion from the east in the afternoon, all its end in one even, pale shade.
+    // The same pavilion from the east under a pale grey sky: nothing throws a shadow, and what
+    // faces north-east is a little brighter. The light is cream on everything, gravel and
+    // marble as much as walls, which stand at four fifths of the gravel.
     case 'A45409S':
-      return { sun: paris(157, 15.2), haze: 0.75, strength: 1.8, sky: 0.95, environment: 0.8 }
-    // A misty morning with the sun in the trees ahead.
+      return {
+        sun: paris(157, 8.5),
+        haze: 0.97,
+        strength: 0.9,
+        sky: 1.35,
+        environment: 1.1,
+        warm: 1.6,
+      }
+    // Mist under the trees early in the afternoon, with a high sun in the south-west: the jars, the
+    // tubs and the white fountain are lit on the side that faces the camera.
     case 'A45406S':
-      return { sun: paris(150, 8.4), haze: 0.75, strength: 2.6, sky: 0.82, environment: 0.68 }
+      return {
+        sun: paris(157, 13.8),
+        haze: 0.6,
+        strength: 3.4,
+        sky: 0.82,
+        environment: 0.68,
+        mist: 0.016,
+      }
     // The front is still in its own shade and the sun lies in patches on the pavement.
     case 'A45711S':
       return { sun: paris(198, 8.4), haze: 0.6, strength: 3, sky: 0.95, environment: 0.8 }
@@ -185,7 +218,7 @@ function exposure(id: string): {
       return { sun: paris(200, 10.4), haze: 0.1, strength: 4.6, sky: 1, environment: 0.9 }
     // A white June sky over Limoges, and no shadow anywhere.
     case 'A45563S':
-      return { sun: paris(172, 10), haze: 0.96, strength: 1, sky: 1.1, environment: 0.95 }
+      return { sun: paris(172, 10), haze: 0.9, strength: 1.6, sky: 0.98, environment: 0.85 }
     // The same garden on a grey day in November.
     case 'A47895S':
       return { sun: paris(309, 12), haze: 0.92, strength: 1.2, sky: 1, environment: 0.85 }
@@ -220,9 +253,10 @@ function exposure(id: string): {
     case 'A46130S':
     case 'A73770X':
       return { sun: paris(233, 10.2), haze: 0.85, strength: 2, sky: 1.05, environment: 0.95 }
-    // Belgium: the south side is lit and the west porch is in half shade.
+    // Belgium: the south side is lit and the west porch is in half shade, half as bright
+    // as the side, under a white sky.
     case 'A47136S':
-      return { sun: paris(267, 10.6), haze: 0.62, strength: 3, sky: 0.8, environment: 0.66 }
+      return { sun: paris(267, 10.6), haze: 0.8, strength: 2.9, sky: 1.2, environment: 1.1, bounce: 0.6 }
     // Both street and garden walls are lit under broken cloud.
     case 'A47967S':
       return { sun: paris(october12, 13.6), haze: 0.5, strength: 3.4, sky: 0.84, environment: 0.7 }
@@ -234,9 +268,10 @@ function exposure(id: string): {
     // The eastern faces of the shafts are lit under a thin veil of cloud.
     case 'A46194S':
       return { sun: paris(248, 10.4), haze: 0.7, strength: 2.8, sky: 0.9, environment: 0.74 }
-    // The gallery on the right throws its shadow across the path.
+    // The shadows of the fountain and the fence on the lawn point 38 degrees west
+    // of north, so the sun stood in the south-east, late in the morning.
     case 'A45590':
-      return { sun: paris(173, 8.88), haze: 0.7, strength: 3.4, sky: 0.8, environment: 0.66 }
+      return { sun: paris(173, 10.7), haze: 0.45, strength: 3, sky: 0.8, environment: 0.68 }
     case 'A45572S':
       return { sun: paris(173, 7.6), haze: 0.7, strength: 3.8, sky: 0.8, environment: 0.66 }
     case 'A47104S':
@@ -261,11 +296,14 @@ function exposure(id: string): {
     // The same court, along its walk, in the same clear sun.
     case 'A45681S':
       return { sun: paris(189, 8.3), haze: 0.6, strength: 3.4, sky: 0.95, environment: 0.8, bounce: 1.3 }
+    // Sweden's porch glows with light from the pale paving: its shaded wall has a sixth of the
+    // light of the sunlit columns.
+    case 'A45691':
+      return { sun: paris(189, 8.6), haze: 0.8, strength: 1.7, sky: 1.2, environment: 1.1, bounce: 1.7 }
     case 'A45411S':
     case 'A45526':
-    case 'A45691':
       return {
-        sun: paris(id === 'A45411S' ? 157 : id === 'A45526' ? 165 : 189, 8.6),
+        sun: paris(id === 'A45411S' ? 157 : 165, 8.6),
         haze: 0.8,
         strength: 1.7,
         sky: 0.95,

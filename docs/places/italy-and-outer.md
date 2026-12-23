@@ -11,6 +11,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - Position and sizes were solved from three plates together. Do not move it to suit 696 or the air view.
 - The pair of banded masts stands beside the gate, on the detailed plan too. Tall double-armed street lamps, 7.8 m high, stand on the paved island and by the west kerb (A45523S, A45525, 696). One photograph alone put the first 5 m too far west; always sight from two.
 - Postcard RP-F-2012-96-155, from the roof of the Petit Palais, solves on eighteen points of the gate to about 3 pixels of 1800: x 41.4, y 19.3, z -212.2, looking to the south-west (bearing 231.4), focal length 1621 pixels. The horses of the Grand Palais and the Eiffel Tower fall within 12 and 5 pixels. The clock tower falls 25 pixels, 1.5 m, too far right and so hides the Eiffel Tower. A46137S asks for the same.
+- The trees behind the western screen (`clockGrove` in `src/model.ts`) are five upright, dense heads, each on its line of sight on that postcard and as high as it shows. A46137S and 696 agree. Flat, layered chestnuts are wrong here: one hid the quadriga and the columns.
 - That postcard shows a tall flagpole with a draped flag on a carved foot at about x -17, z -141, before Italy. A45523S and A45525 of June look at that spot and show none, and A47919S of November neither. It is left out.
 - Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [crafts/flags.md](../../crafts/flags.md).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
@@ -249,7 +250,7 @@ By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yo
 
 By C. Skyrianos. Code in `src/outer/grece.ts`, measures in `src/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md).
 
-- Three photographs (A45553, A47119S, II-79) show all but the west side. The creepers, the irises and the clematis are traced from A45553.
+- Three photographs (A45553, A47119S, II-79) show all but the west side, which D-117_0024 shows from the air. The roof is of red pan tiles, as A45553 shows in colour, though it looks like slate in that plate. The creepers, the irises and the clematis are traced from A45553.
 - The photographer of A45553 stood close to the corner of Denmark. Moving either house puts a wall in that view.
 - Open: the figure of the fountain by Caracos and the carving of its block. They need the method of the statues.
 
@@ -291,6 +292,8 @@ By Josef Hoffmann, with Oskar Strnad's organ tower and Peter Behrens's glass hou
 - Anton Hanak's bronze, the Burning Man, is measured and cast but rests, with its block left out, until statues meet the new standard (`hanak` in `autrichePlan.ts`, [how it was made](../../research/sculpture.md)).
 - The white ceilings of the long hall and the room of papers shine with the daylight that falls on them (`dayCloth` in `src/cours/index.ts`). There is no lamp in these rooms.
 - The roof over the long hall and the white velum under it are marked `sheer`, so the baked light treats them as open sky. The flat roof has a hole there. Without either the hall goes black.
+- Ten of the café's tables and the striped mast by the river come from D-117_0024, an air photograph of 9 October 1925. It shows about 36 table tops. Those that would stand in the bed, the porch or the glass wall of the ground photographs, or on the bare court of plate II-69, are left out, and the parasols stay as in May. The red of the mast is inferred, the plate shows only dark and pale bands.
+- East of the terrace lies the low quay, six metres down, not a raised terrace. See [river and city](river-and-city.md).
 - Open: the rooms by the river, from the organ tower and the tapestry room to the café, which the museum has photographed one by one; the small figures in the cases; the standing figure in a tub (plate 69 of the report shows her pose but no face or hands, so the place stays empty until a better picture turns up), the bronze and the reclining figure over the court; the name below the flutes.
 
 ## The Japanese restaurant (plot 62b)

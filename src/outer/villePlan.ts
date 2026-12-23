@@ -33,7 +33,7 @@ export const near: readonly (readonly [number, number, number, number])[] = [[-7
 // The garden at the east end and the portico of Saint-Pons marble behind it (R36 and R36bis),
 // from the plan and the cameras of A45409S and A45410S.
 export const portico = {
-  left: 43.3, right: 62.9, front: -12.0, back: -14.75, floor: 0.7, head: 2.72, top: 4.5,
+  left: 43.3, right: 62.9, front: -12.0, back: -14.75, edge: -11.5, floor: 0.92, ledge: 1.42, head: 2.76, top: 5.1,
   piers: [43.65, 45.55, 60.65, 62.55], columns: [0, 1, 2, 3, 4, 5].map((k) => 47.7 + 2.16 * k), eave: 1.5,
 }
 export const brick = { z: -14.6, high: 2.3, runs: [[33.7, 43.3], [62.9, 69.8]] as readonly Point[] }
@@ -41,14 +41,55 @@ export const parterre = { left: 43.3, right: 63.6, back: -8.8, front: -3.2, z: -
 export const pot = { x: 39.5, z: 0.6 }
 // Trunks on plan VI, then height, turn and breadth of the crown.
 export const trees: readonly (readonly [number, number, number, number, number])[] = [
-  [-22.3, 9.2, 14.2, 0.4, 0.8], [-17.8, 9.2, 13.4, 2.6, 0.75], [-12.5, 9.2, 14.8, 4.9, 0.78], [-7.1, 9.0, 13.8, 1.5, 0.8],
-  [8.0, 9.4, 14.5, 3.4, 0.8], [12.9, 9.6, 13.6, 5.6, 0.76], [17.8, 9.6, 14.4, 0.9, 0.78], [33.3, 9.4, 13.8, 2.2, 0.8], [39.0, 9.1, 12.6, 4.1, 0.9],
-  // Seen in A47657S alone, bare to well over a man's reach.
-  [-3.3, 20.9, 17.4, 0.9, 0.55], [3.75, 18.9, 17.8, 0.1, 0.56],
+  [-22.3, 9.2, 14.2, 0.4, 0.8], [-17.8, 9.2, 13.4, 2.6, 0.75], [-12.5, 9.2, 14.8, 4.9, 0.78], [-7.1, 9.0, 14.6, 1.5, 0.62],
+  [8.0, 9.4, 15.0, 3.4, 0.62], [12.9, 9.6, 13.6, 5.6, 0.76], [17.8, 9.6, 14.4, 0.9, 0.78], [33.3, 9.4, 13.8, 2.2, 0.8], [39.0, 9.1, 12.6, 4.1, 0.9],
+  // Seen in A47657S alone: narrow crowns that begin 5 to 6 m up and leave the front free.
+  [-3.3, 20.9, 21.5, 0.9, 0.4], [3.75, 18.9, 22, 0.1, 0.4],
 ]
-export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.12, end: 0.75 }
+// The two rows of the avenue behind the pavilion, every trunk a small circle on plan VI, in metres of
+// the site. A45409S and A45410S show them as one dark wall, 14 to 17 m high by the solved camera,
+// with leaves down to the brick wall. The far row is read less well and keeps an even step.
+const kerbside: readonly Point[] = [
+  [156.4, -253.7], [160.5, -252.1], [165.3, -250.3], [170.2, -248.5], [174.5, -246.6], [179.3, -244.7], [184.2, -242.8],
+  [189.0, -241.0], [193.9, -239.1], [198.8, -237.2], [203.5, -235.1], [209.1, -232.6], [221.5, -227.6], [226.9, -225.6],
+  [231.6, -223.6], [236.4, -221.7], [241.0, -219.8], [246.0, -217.7], [250.6, -215.8], [255.6, -213.8], [260.5, -211.8],
+  [265.5, -209.9], [270.2, -208.0], [274.9, -206.1], [279.9, -204.1], [284.3, -202.3], [289.1, -200.4], [293.3, -198.8],
+  [298.5, -196.7], [303.3, -194.7],
+]
+const across: readonly Point[] = [
+  [170.5, -258.4], [175.1, -256.7], [179.7, -254.8], [184.3, -253.0], [188.9, -251.2], [193.5, -249.4], [198.1, -247.6],
+  [202.6, -245.7], [207.2, -243.7], [211.5, -241.6], [215.9, -240.0], [220.9, -238.2], [225.4, -236.3], [229.9, -234.5],
+  [234.4, -232.4], [239.1, -230.6], [243.5, -228.7], [248.3, -226.8], [252.8, -224.9], [257.4, -222.9], [261.9, -221.1],
+  [266.5, -219.2], [271.1, -217.3], [275.7, -215.4], [280.3, -213.6], [285.0, -211.8], [289.6, -210.1], [294.2, -208.1],
+  [298.7, -206.5], [303.1, -204.6], [307.6, -202.8], [312.0, -200.9], [316.6, -199.1], [321.6, -197.0], [326.2, -195.0],
+]
+export const avenue = [...kerbside, ...across].map(([x, z], i) => {
+  const r = (i * 0.618) % 1
+  return { x, z, height: 14.4 + 2.8 * r, angle: (i * 2.4) % 6.283, width: 0.72 + 0.16 * ((i * 0.37) % 1), within: true }
+})
+// Edging, grass and hedge between the garden and the gravel square by the river, across the feet
+// of A45409S.
+export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }
 export const kerb = { x: 41.2, runs: [[-11.7, -7.25], [-4.55, -0.3]] as readonly Point[] }
 
+// The kiosks of the wine office, R34 bis on plan VI, in the same frame. `z` counts from the middle of
+// their row. Heights from plate LXXX of the report's volume XI.
+const octagon = { x: 70.95, z: 6.1, r: 1.5 }
+export const vin = {
+  middle: -5.87, floor: 0.42, rail: 3.43, eave: 3.98, top: { side: 5.56, hall: 6.1 },
+  hall: { left: 68.05, right: 71.75, half: 2.5 }, gallery: { left: 70.4, right: 71.65 }, octagon,
+  // Corners of an eight-sided pavilion, its flat sides to the garden, the gallery and the paving.
+  eight: (k: number, e: number) =>
+    Array.from({ length: 8 }, (_, i): Point => {
+      const a = ((i + 0.5) / 8) * 2 * Math.PI
+      const r = (k * octagon.r) / Math.cos(Math.PI / 8)
+      return [octagon.x + r * Math.cos(a), e * octagon.z + r * Math.sin(a)]
+    }),
+  // Sides by number, from the one that runs from the first corner to the second.
+  inward: 1, steps: 3, outward: 5,
+  names: { 3: 'VOUVRAY', 2: 'SAUMUR' } as Record<number, string>,
+  chairs: [[68.7, -1.5, 150], [68.75, -0.7, 205], [68.6, 1.15, 165], [68.8, 1.9, 215], [69.6, 0.4, 20]] as readonly (readonly [number, number, number])[],
+}
 export function villeHit(x: number, z: number, pad: number) {
   const [u, v] = [Math.abs(x), z]
   if (u < 8 + pad && v < portal.front + pad && v > portal.back - pad) return true
@@ -56,6 +97,7 @@ export function villeHit(x: number, z: number, pad: number) {
   if (v < 0.5 + pad && v > -12.3 - pad && u > 34 && u - 38.7 < pad && u + Math.abs(v + 5.9) * 1.0 < 40.7 + 1.4 * pad) return true
   if (urns.some(([a, b]) => Math.abs(x - a) < 1.1 + pad && Math.abs(z - b) < 0.75 + pad)) return true
   if (x > portico.left - 1.7 - pad && x < portico.right + 1.7 + pad && z < portico.front + 1.5 + pad && z > portico.back - 0.3 - pad) return true
+  if (x > vin.hall.left - pad && x < vin.hall.right + 0.4 + pad && Math.abs(z - vin.middle) < octagon.z + octagon.r + pad) return x > 69.3 - pad || Math.abs(z - vin.middle) < vin.hall.half + pad
   if (brick.runs.some(([a, b]) => x > a - pad && x < b + pad && Math.abs(z - brick.z) < 0.9 + pad)) return true
   if (x > parterre.left - pad && x < parterre.right + pad && z > parterre.back - pad && z < parterre.front + pad) return true
   if (x > strip.left - pad && x < strip.right + pad && z > strip.hedge - pad && z < strip.end + pad) return true
@@ -72,4 +114,4 @@ export const villeCourt = (place: string) => `
     vec2 ville=mat2(${c},-${t},${t},${c})*(${place}-vec2(${origin.x},${origin.z}));
     vec2 trod=ville+.3*sin(ville.yx*1.7)+.12*sin(ville.yx*5.3+1.);
     float villeWalk=smoothstep(-44.,-43.,trod.x)*(1.-smoothstep(41.,41.6,trod.x))*smoothstep(-1.5,-1.,ville.y)*(1.-smoothstep(38.,40.,trod.y));
-    villeWalk=max(villeWalk,step(41.2,ville.x)*(1.-smoothstep(68.,69.,trod.x))*step(-11.,ville.y)*step(ville.y,-1.1));`
+    villeWalk=max(villeWalk,step(41.2,ville.x)*(1.-smoothstep(68.,69.,trod.x))*step(-11.,ville.y)*(1.-smoothstep(9.,9.6,trod.y)));`

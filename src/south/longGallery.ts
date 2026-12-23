@@ -63,7 +63,7 @@ import {
 import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
 import { firstCourt } from './firstCourt.ts'
-import { eastEave, eastPlanting } from './eastEave.ts'
+import { eastEave, eastLamps, eastPlanting } from './eastEave.ts'
 import { porchEdge, porchFloorLift } from '../ground/porch.ts'
 import { courtAt, dutchEnd, east as french, galleryStatues, line, pitch, runs, tower } from './towerSites.ts'
 
@@ -104,6 +104,15 @@ function porchFloor(back: number, long = L) {
   )
 }
 
+// The kerb's stones, a quarter of a bay long. Their joints go through to the top, where
+// ground/porch.ts draws them, and miss those of the slabs.
+const kerbStones = () =>
+  [-0.4375, -0.25, 0, 0.25, 0.4375].map((x, i) => {
+    const end = i % 4 === 0
+    const tone = [0xcac2b3, 0xd6cfc1, 0xc6beae, 0xd2cabb, 0xcac2b3][i]
+    return slab(x * L, 0, 0.32 - 0.003 * (i % 2), L / (end ? 8 : 4) - (end ? 0.004 : 0.008), 0.105, 0.25, tone)
+  })
+
 // Structure of one bay over the porch, common to halls and courts.
 function porch(open = false, wide = false) {
   const more = wide ? wallAt.west - courtAt : 0
@@ -126,7 +135,7 @@ function porch(open = false, wide = false) {
           paving(x + i * 7, z),
         ),
       )
-  parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
+  parts.push(...kerbStones())
   parts.push(
     slab(0, ceiling, -1.9 - more / 2, L, 0.1, 3.9 + more, 0xffffff),
     open
@@ -164,7 +173,7 @@ function eastPorch(open: boolean) {
           paving(x + i * 7, z + k * 3),
         ),
       )
-  parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
+  parts.push(...kerbStones())
   const inner = open ? french.court + eave.beam.half : french.wall
   parts.push(slab(0, ceiling, (inner - eave.beam.half) / 2, L, 0.1, -inner - eave.beam.half + 0.1, 0xffffff))
   const roof = eave.roof
@@ -630,6 +639,7 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     open = kind === 'court'
   if (east) {
     relief('gallery-eave-east', () => eastEave(), 0, 0, 0, 1, 1, 1, 0xffffff)
+    relief('gallery-lamps-east', () => eastLamps(), 0, 0, 0, 1, 1, 1, 0xffffff)
     relief('gallery-porch-east' + (open ? '-open' : ''), () => eastPorch(open), 0, 0, 0, 1, 1, 1, 0xffffff)
     porchFloor(open ? french.court - 0.3 : french.wall)
     eastPlanting(i)
@@ -683,6 +693,7 @@ function bay(side: Side, kind: 'hall' | 'court', i: number) {
     // is taken to run along the court.
     group(0, 0, french.court, 180, () => {
       relief('gallery-eave-east', () => eastEave(), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-lamps-east', () => eastLamps(), 0, 0, 0, 1, 1, 1, 0xffffff)
       eastPlanting(i + 60)
     })
   } else {
@@ -978,6 +989,7 @@ export function longGallery(side: Side) {
       porchFloor(wallAt.west, L * rest)
     } else {
       relief('gallery-eave-stub', () => eastEave(rest), 0, 0, 0, 1, 1, 1, 0xffffff)
+      relief('gallery-lamps-stub', () => eastLamps(rest), 0, 0, 0, 1, 1, 1, 0xffffff)
       relief('gallery-porch-east', () => eastPorch(false), 0, 0, 0, rest, 1, 1, 0xffffff)
       porchFloor(french.wall, L * rest)
       eastPlanting(40, L * rest)

@@ -32,14 +32,24 @@ export const poolTubs: Point[] = [-1, 1].flatMap((e): Point[] => [[22.7, e * 1.6
 export const paved = { left: 4.75, right: 28.5, north: -2.0, south: 2.12 }
 export const lawn: Point[] = [[8.9, 2.2], [20.3, 2.2], [24.5, 2.9], [27.2, 3.2], [27.0, 9.7], [5.2, 12.3], [4.1, 9.7], [8.9, 8.2]]
 export const verge: Point[] = [[7.4, -2.0], [20.6, -2.0], [20.6, -4.0], [9.2, -4.0], [7.2, -3.2]]
-export const bank: Point[] = [[4.2, -11.9], [3.8, -10.1], [8.9, -8.2], [8.9, -4.0], [21.4, -4.0], [27.6, -3.6], [27.6, -5.4], [12.3, -9.3]]
+// It ends behind the arbours of Ploquin's garden, which plate L shows open over gravel.
+export const bank: Point[] = [[3.9, -11.15], [3.8, -10.1], [8.9, -8.2], [8.9, -4.0], [19.8, -4.0], [21, -3.45], [22.9, -3.45]]
 export const marigolds: Point[][] = [
   [[2.7, -4.0], [4.4, -2.6], [6.9, -3.4], [8.6, -4.4], [8.6, -7.6], [5.2, -7.0]],
   [[2.7, 4.0], [4.4, 2.6], [8.7, 2.5], [8.7, 5.4], [4.6, 6.4]],
 ]
 // Clipped cones in the hedge that closes the garden. A gap leaves the walk open.
 export const hedges = [{ x: 30.1, from: -6.2, to: -1.45 }, { x: 30.1, from: 1.45, to: 6.4 }]
-export const cones: readonly (readonly [number, number, number])[] = [[29.7, -4.15, 2.95], [29.7, -1.42, 3.0], [29.7, 1.42, 3.0], [25.6, 3.45, 2.75]]
+export const cones: readonly (readonly [number, number, number])[] = [[29.6, -4.45, 3.25], [33.2, -3.8, 3.05], [29.7, -1.46, 3.32], [29.8, 1.6, 3.32], [26.0, 3.9, 3.1], [29.9, 4.75, 3.2]]
+// Dark conifers left to grow on the lawn: place, radius and height, from their feet on the plate.
+export const dark: readonly (readonly [number, number, number, number])[] = [[12.0, 3.4, 0.5, 1.6], [16.7, 3.5, 0.48, 1.76], [21.4, 3.6, 0.46, 1.68], [25.9, 7.2, 0.45, 1.3]]
+// Trunks that the plate shows and the plan leaves out: place, height, turn, breadth and lean. The
+// first forks low over the bank. The feet of the first two and the last are hidden by flowers, so
+// their distance is judged by their thickness. The second stands nearer than its thickness says,
+// because further out it would stand before an arbour of Ploquin's.
+export const trunks: readonly (readonly [number, number, number, number, number, number])[] = [
+  [11.9, -5.8, 13.4, 3.5, 1.7, 0], [19.5, -4.93, 13.9, 0.8, 0.72, 0], [14.2, 5.5, 17.5, 3.3, 0.8, 0.03], [27.4, 6.4, 21, 5.1, 0.5, 0],
+]
 
 export function inside(line: readonly Point[], x: number, z: number) {
   let odd = false
@@ -73,6 +83,7 @@ export function moserHit(x: number, z: number, pad: number) {
   if (inside(pool, x, z) || edge(pool, x, z) < 0.24 + pad) return true
   if (x > 7.9 - pad && x < 19.9 + pad && z < -1.9 + pad && z > -3 - pad) return true
   if (poolTubs.some(([a, b]) => Math.hypot(x - a, z - b) < 0.2 + pad)) return true
+  if (trunks.some(([a, b]) => Math.hypot(x - a, z - b) < 0.35 + pad)) return true
   if (hedges.some((h) => Math.abs(x - h.x) < 0.4 + pad && z > h.from - pad && z < h.to + pad)) return true
   return [bank, ...marigolds].some((line) => inside(line, x, z) || edge(line, x, z) < pad)
 }

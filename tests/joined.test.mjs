@@ -566,3 +566,20 @@ test('numbers of a late shape take the format that lies on the card', () => {
   const white = { type: Float32Array, size: 3, normalized: false, half: false, plain: [1, 0.5, 1] }
   assert.deepEqual([...inFormat(g, 'color', white, 0, 2)], [1, 0.5, 1, 1, 0.5, 1])
 })
+
+test('a coarser version that keeps its colours in bytes is not drawn white', () => {
+  const scene = new T.Scene()
+  const shapes = [new T.SphereGeometry(1, 16, 12), new T.SphereGeometry(1, 5, 4)]
+  const [fine, coarse] = shapes.map((g) => g.attributes.position.count)
+  shapes[0].setAttribute('color', new T.Float32BufferAttribute(new Float32Array(fine * 3).fill(0.2), 3))
+  const bytes = Array.from({ length: coarse }, () => [51, 51, 51, 255]).flat()
+  shapes[1].setAttribute('color', new T.BufferAttribute(new Uint8Array(bytes), 4, true))
+  const mesh = new T.InstancedMesh(shapes[0], finish(), 1)
+  mesh.setMatrixAt(0, new T.Matrix4())
+  hasVersions(mesh, { shapes, cells: [0, 0.1] })
+  scene.add(mesh)
+  scene.updateMatrixWorld()
+  const { color } = joinParts(card(), scene).groups[0].mesh.geometry.attributes
+  assert.equal(color.count, fine + coarse)
+  for (let i = 0; i < color.count; i++) assert.ok(Math.abs(color.getX(i) - 0.2) < 1e-6)
+})

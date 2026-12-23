@@ -59,16 +59,19 @@ import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
 import { espagne, espagneFlag } from '../outer/espagne.ts'
-import { autriche, autricheRoof } from '../outer/autriche.ts'
+import { autriche, autricheFlag, autricheRoof } from '../outer/autriche.ts'
 import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autricheShow.ts'
 import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { morance, moranceGarden } from '../outer/morance.ts'
 import { moser, moserGarden, moserWater } from '../outer/moser.ts'
+import { ploquin, ploquinGarden } from '../outer/ploquin.ts'
+import { poolLevel, rouxSpitz, rouxSpitzGarden } from '../outer/rouxSpitz.ts'
 import { bernheim, maisonArtistes } from '../outer/bernheim.ts'
 import { quayLine } from '../outer/quayLine.ts'
 import { ville, villeGarden } from '../outer/ville.ts'
+import { wineKiosks } from '../outer/vin.ts'
 import { villeMarble, villeMarbleGarden } from '../outer/villeMarble.ts'
 import { suisse } from '../outer/suisse.ts'
 import { turquie, turquieFlag } from '../outer/turquie.ts'
@@ -407,8 +410,11 @@ export const coursForms = {
   Danemark: () => danemark(),
   Morancé: () => morance(),
   Moser: () => moser(),
+  Ploquin: () => ploquin(),
+  'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
   'Ville de Paris garden': () => villeMarble(),
+  'Ville de Paris wine': () => wineKiosks(),
   Suisse: () => suisse(),
   Turquie: () => turquie(),
   Grèce: () => grece(),
@@ -673,12 +679,16 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Postes hall', outerFrames.Postes())
   within(outerFrames.Espagne(), espagneFlag)
   within(outerFrames.Turquie(), turquieFlag)
+  within(outerFrames.Autriche(), autricheFlag)
   within(outerFrames.Club(), clubGarden)
   within(outerFrames.Morancé(), moranceGarden)
   within(outerFrames.Moser(), moserGarden)
+  within(outerFrames.Ploquin(), ploquinGarden)
+  within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)
   within(outerFrames['Ville de Paris'](), villeMarbleGarden)
   add('Ville de Paris garden', outerFrames['Ville de Paris']())
+  add('Ville de Paris wine', outerFrames['Ville de Paris']())
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
   add('Pharmacie inside', outerFrames.Pharmacie())
@@ -762,6 +772,14 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     new T.Matrix4().makeTranslation(0.16, 0.218, 23.28).premultiply(outerFrames.Commissariat()),
   )
   scene.add(round)
+  // The eight-sided basin of the fountain by Roux-Spitz.
+  const eight = stillWater(1, 1)
+  eight.geometry.dispose()
+  eight.geometry = new T.CircleGeometry(2.06, 8).rotateX(-Math.PI / 2)
+  eight.applyMatrix4(
+    new T.Matrix4().makeTranslation(0, poolLevel, 0).premultiply(outerFrames['Roux-Spitz']()),
+  )
+  scene.add(eight)
   // The ring of water in Moser's garden, and its canal with the second pool.
   for (const { level, shape, tiles } of moserWater()) {
     const still = stillWater(1, 1, { tiles })

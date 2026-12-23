@@ -142,7 +142,10 @@ export function survey(scene, beds) {
 
 // `clear` is the fair without this map, `floor` its height underfoot, and `lower`
 // the quays, which have a map of their own.
-export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, ways = [], closed = new Set() }) {
+export function lawnMap(
+  { turf, plants, solid },
+  { clear, inFair, floor, lower, ways = [], closed = new Set() },
+) {
   // Steps and floors laid over grass keep their own rules, up to the last corner
   // of a square.
   const corners = [0, -0.45, 0.45].flatMap((a) => [0, -0.45, 0.45].map((b) => [a * cell, b * cell]))
@@ -373,11 +376,20 @@ export async function lawnRules(mod) {
   const { quayHeight } = await mod('quayFloor')
   const { lawnGates } = await mod('lambertSites')
   const { passages } = await mod('outer/plan')
+  const { gallery } = await mod('clichySites')
   return {
     clear: clearGround,
     floor: pavedHeight,
-    // And the steps of L'Esprit Nouveau, between shrubs that brush a visitor's coat.
-    ways: [...lawnGates, { from: [passages[0][0].x, passages[0][0].z], to: [passages[0][1].x, passages[0][1].z] }],
+    // And the steps of L'Esprit Nouveau, between shrubs that brush a visitor's coat, and
+    // those of Place Clichy, between grass banks that stand higher than the lower steps.
+    ways: [
+      ...lawnGates,
+      { from: [passages[0][0].x, passages[0][0].z], to: [passages[0][1].x, passages[0][1].z] },
+      {
+        from: [gallery.edge - gallery.count * gallery.tread - 0.3, gallery.entry],
+        to: [gallery.edge + 0.3, gallery.entry],
+      },
+    ],
     inFair,
     lower: (x, z) => quayHeight(x, z) < -1 && !clearGround(x, z),
   }

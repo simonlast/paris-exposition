@@ -1328,6 +1328,19 @@
  {
   "ref": "95",
   "name": "Fontaine Roux-Spitz",
+  "x": 207.5,
+  "z": -183.3,
+  "w": 16,
+  "d": 13,
+  "h": 6.2,
+  "kind": "hall",
+  "rot": 0,
+  "photo": "A45406S",
+  "evidence": "plan"
+ },
+ {
+  "ref": "95b",
+  "name": "Round basin",
   "x": 159.05,
   "z": -238.89,
   "w": 10.5,
@@ -1349,6 +1362,19 @@
   "kind": "hall",
   "rot": 0,
   "photo": "A45406S",
+  "evidence": "plan"
+ },
+ {
+  "ref": "97b",
+  "name": "Jardin de Ploquin",
+  "x": 171.65,
+  "z": -197.8,
+  "w": 24,
+  "d": 20,
+  "h": 4,
+  "kind": "hall",
+  "rot": 21.5,
+  "photo": "",
   "evidence": "plan"
  },
  {

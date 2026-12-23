@@ -46,9 +46,13 @@ export const east = {
   eave: {
     beam: { foot: 5.37, top: 5.72, half: 0.165 },
     soffit: { y: 5.735, out: 0.59 },
-    fascia: { foot: 5.72, top: 5.955, out: 0.81, balls: 0.905 },
+    // Where the orange ends and the brown board begins.
+    board: 0.47,
+    fascia: { foot: 5.72, top: 5.925, out: 0.81, crown: { out: 0.884, back: 0.84, top: 6.055 } },
+    // A lamp's socket leaves the cornice here. The glass is 0.1 m further out.
+    lamp: { y: 5.965, foot: 0.865 },
     // Two plates look at it from steeply below and from far off (A46158S, A47960S). Where
-    // their lines cross, it stands on blocks over the beam, clear of the tiles.
+    // their lines cross, it stands on blocks over the beam, clear of the edge.
     trough: { foot: 6.49, top: 6.93, out: 0.03, deep: 0.5 },
     roof: 6.14,
   },

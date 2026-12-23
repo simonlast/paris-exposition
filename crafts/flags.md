@@ -38,6 +38,7 @@ A design is shown only where a photograph shows it, or where a country is docume
 | Denmark | Two swallow tails, 2.7 by 1.35 m | CNAM-II-74 | — |
 | Soviet Union | Red with gold at the head, on the staff of the tower | A45530, A73765X, both sight lines meet the staff | Drawing of the emblem |
 | Turkey | Red with white, on the wound mast of the pavilion | A45418 | Crescent and star |
+| Austria | Red, white and red, at the head of the striped mast by the river | D-117_0024, from the air | A bright middle stripe between darker cloth, 2.5 to 3 m long. The reds are inferred |
 | La Corne d’Or | Yellow and navy strips on the quay | A45418, A45566S, A45687 | The red badge on the yellow one is too small to read and is left out |
 | Poiret’s boat | Small red and white flag over two orange lanterns | A45420S, A47104S cross | Stripes |
 | Goldscheider | Two plain pale flags | A47970 | — |
