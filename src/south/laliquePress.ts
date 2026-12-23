@@ -51,16 +51,15 @@ const body = smooth([
 ])
 const parts = {
   head: smooth([
-    [0.3, -0.03],
-    [0.47, -0.03],
-    [0.515, 0.05],
-    [0.49, 0.115],
-    [0.41, 0.165],
-    [0.375, 0.225],
-    [0.345, 0.262],
-    [0.28, 0.262],
-    [0.258, 0.215],
-    [0.275, 0.1],
+    [0.29, -0.03],
+    [0.5, -0.03],
+    [0.505, 0.08],
+    [0.45, 0.155],
+    [0.395, 0.212],
+    [0.358, 0.236],
+    [0.33, 0.222],
+    [0.292, 0.14],
+    [0.28, 0.05],
   ]),
   shin: smooth([
     [0.065, 0.32],
@@ -98,8 +97,8 @@ const hair: { line: Point[]; wide: number[]; strands: number }[] = [
       [0.72, 0.837],
       [0.86, 0.835],
     ],
-    wide: [0.012, 0.05, 0.05, 0.05, 0.035],
-    strands: 6,
+    wide: [0.02, 0.062, 0.072, 0.066, 0.04],
+    strands: 9,
   },
   {
     line: [
@@ -108,8 +107,8 @@ const hair: { line: Point[]; wide: number[]; strands: number }[] = [
       [0.785, 0.24],
       [0.85, 0.38],
     ],
-    wide: [0.05, 0.062, 0.062, 0.03],
-    strands: 6,
+    wide: [0.055, 0.07, 0.066, 0.03],
+    strands: 8,
   },
   {
     line: [
@@ -138,19 +137,28 @@ function box(line: Point[]) {
   }
   return b
 }
+// The way out from the nearest point of the outline asked for last.
+const toward = [0, 0]
 // Distance to an outline, positive inside.
 function within(line: Point[], u: number, v: number) {
   const [x0, x1, y0, y1] = box(line)
   if (u < x0 - 0.04 || u > x1 + 0.04 || v < y0 - 0.02 || v > y1 + 0.02) return -9
   let odd = false,
     near = 9
+  toward[0] = toward[1] = 0
   for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
     const [ax, ay] = line[i],
       [bx, by] = line[j]
     if (ay > v !== by > v && u < ((bx - ax) * (v - ay)) / (by - ay) + ax) odd = !odd
     const [dx, dy] = [(bx - ax) * wide, by - ay]
     const t = clamp(((u - ax) * wide * dx + (v - ay) * dy) / (dx * dx + dy * dy || 1))
-    near = Math.min(near, Math.hypot((u - ax) * wide - t * dx, v - ay - t * dy))
+    const [px, py] = [(u - ax) * wide - t * dx, v - ay - t * dy]
+    const d = Math.hypot(px, py)
+    if (d < near) {
+      near = d
+      toward[0] = px / (d || 1)
+      toward[1] = py / (d || 1)
+    }
   }
   return odd ? near : -near
 }
@@ -163,12 +171,13 @@ const tresses = hair.map(({ line, wide: w, strands }) => ({
     return w[i] + (w[i + 1] - w[i]) * (k - i)
   },
 }))
-const ground = 0.3
-// Lay a raised shape on what is there, with a groove round it.
+const ground = 0.34
+// Lay a raised shape on what is there. In the plate a deep groove runs under it, on
+// the side of the seam; above and behind, it sinks into the ground without a line.
 const lay = (h: number, d: number, high: number, round: number) =>
   d > 0
-    ? ground + 0.06 + (high - ground - 0.06) * Math.sqrt(1 - (1 - clamp(d / round)) ** 2)
-    : h - (h - 0.1) * ease(0.014, 0.003, -d)
+    ? ground + (high - ground) * Math.sqrt(1 - (1 - clamp(d / round)) ** 2)
+    : h - (h - 0.05) * ease(0.0085, 0.001, -d) * ease(-0.1, 0.75, 0.8 * toward[1] - 0.6 * toward[0])
 
 // A leafy stem: bright and round, with lobed leaves that rise from it by turns
 // and a round pip in the crook of each. x and y in units of the row height.
@@ -268,6 +277,19 @@ function rearing(u: number, up: number) {
     const petal = Math.abs(Math.cos(Math.atan2(dy, dx) * 2.5))
     h = d < r * 0.24 ? 0.08 : 0.3 + 0.38 * petal ** 0.5 * ease(r, r * 0.8, d)
   }
+  for (const [line, high, round] of [
+    [parts.hind, 0.42, 0.03],
+    [parts.fore, 0.62, 0.05],
+    [parts.shin, 0.66, 0.04],
+    [body, 0.78, 0.15],
+    [parts.head, 0.74, 0.07],
+  ] as const) {
+    const d = within(line, u, v)
+    if (d > -0.018) h = lay(h, d, high, round)
+  }
+  // A fine line runs on from the muzzle down the chest.
+  if (v > 0.23 && v < 0.33)
+    h -= 0.2 * Math.exp(-((((u - 0.36) * wide) / 0.0035) ** 2)) * ease(0.33, 0.29, v)
   for (const { line, at, strands } of tresses) {
     let near = 9,
       side = 0,
@@ -284,24 +306,17 @@ function rearing(u: number, up: number) {
     const w = at(t)
     if (near > w) continue
     const across = (side * near) / w + 0.16 * Math.sin(t * 17)
-    h = 0.3 + 0.34 * (0.5 + 0.5 * Math.cos(across * strands * Math.PI)) * ease(1, 0.85, near / w)
+    h = 0.14 + 0.56 * (0.5 + 0.5 * Math.cos(across * strands * Math.PI)) * ease(1, 0.85, near / w)
   }
-  for (const [line, high, round] of [
-    [parts.hind, 0.52, 0.03],
-    [parts.fore, 0.6, 0.03],
-    [parts.shin, 0.68, 0.025],
-    [body, 0.8, 0.085],
-    [parts.head, 0.72, 0.05],
-  ] as const) {
-    const d = within(line, u, v)
-    if (d > -0.018) h = lay(h, d, high, round)
-  }
-  // Inferred, no more than a dent each: eye and nostril.
-  for (const [a, b, r] of [
-    [0.345, 0.075, 0.011],
-    [0.285, 0.232, 0.007],
-  ])
-    h -= 0.4 * ease(r, r * 0.3, Math.hypot((u - a) * wide, v - b))
   return clamp(h)
 }
-export const horse = press(rearing, 170, 270)
+export const horse = press(rearing, 200, 330)
+// The tier above the horses: three slight stems to a panel, hardly raised.
+export const spray = press(
+  (u, v) => {
+    const x = u * 3
+    return 0.24 + 0.75 * (stem(x - Math.floor(x), v, 6) - 0.24)
+  },
+  90,
+  150,
+)

@@ -646,6 +646,15 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     forceSinglePass: false,
   })
   lattice.onBeforeCompile = leadedGlass
+  // The bake lets the day through this glass, and it is drawn as bright as that day makes it.
+  const milk = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.95,
+    emissive: 0xfff6e8,
+    emissiveIntensity: 0.3,
+    side: T.DoubleSide,
+  })
+  milk.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
   glass.onBeforeCompile = windowGlass
   // Old window glass, almost clear, faintly rippled.
   const pane = new T.MeshStandardMaterial({
@@ -694,6 +703,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
     zinc,
     glass,
     lattice,
+    milk,
     pane,
     leaf,
     cloth,

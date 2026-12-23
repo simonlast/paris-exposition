@@ -614,7 +614,7 @@ if(kind!=PLAIN){
       float under=box?exp(-(reach.y-spot.y)*1.1)*step(.35,2.*reach.y):.25;
       diffuseColor.rgb*=1.-upright*(skin==CAST?1.:.6)*(many*rainThreads(uv,px,.25+.75*many)+.30*many)*(.26+.28*under)*vec3(.92,1.,1.1);
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
-      // line where the wall stands on the paving.
+      // line where the wall stands on the paving. Boats and the low quay lie below it.
       float up=max(0.,world.y),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
       // Boats and quays below the street take none.

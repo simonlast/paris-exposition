@@ -769,12 +769,14 @@ function bay(f: Form, s: number, k: number) {
   // Partition behind the pier, with a rail and hung cloths towards the door.
   const back = to + 0.02
   f.use('plaster', pale)
-  f.box((s * (g.aisle + 0.22 + g.half)) / 2, F, to - 0.04, g.half - g.aisle - 0.22, g.beam, 0.1)
+  // It runs into the outer wall, or a line of sun shows down the corner.
+  const end = g.half + 0.08
+  f.box((s * (g.aisle + 0.22 + end)) / 2, F, to - 0.04, end - g.aisle - 0.22, g.beam, 0.1)
   f.box(
-    (s * (g.aisle + 0.12 + g.half)) / 2,
+    (s * (g.aisle + 0.12 + end)) / 2,
     F + g.beam,
     to - 0.04,
-    g.half - g.aisle - 0.12,
+    end - g.aisle - 0.12,
     g.bay - g.beam,
     0.1,
   )

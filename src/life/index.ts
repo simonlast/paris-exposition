@@ -126,7 +126,7 @@ export function life() {
       0xffffff,
       k.facing - 180,
     )
-  // On the terrace beside the porch of Belgium, A47136S.
-  relief('life-bench', whiteBench, 22.7, 0.02, -140, 1, 1, 1, 0xffffff, 90)
+  // At both ends of the terrace of Belgium, turned to each other, A47136S.
+  relief('life-bench', whiteBench, 20.9, 0.7, -138.2, 1, 1, 1, 0xffffff, -6)
   relief('life-bench', whiteBench, 21.75, 0.7, -119.7, 1, 1, 1, 0xffffff, 174)
 }

@@ -4,6 +4,7 @@ import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { shapes } from './tools/shapes.mjs'
+import { small } from './tools/smallPictures.mjs'
 import { statues } from './tools/statues.mjs'
 
 // The site's host caches every file for four hours, whatever its contents.
@@ -18,7 +19,8 @@ function contents(root) {
     const path = join(entry.parentPath, entry.name)
     const name = relative(base, path).replaceAll(sep, '/')
     // The archive's photographs keep their contents, and there are thousands.
-    if (name.startsWith('photos/')) continue
+    // Notes are marked in the list of sources, which spares every visit their names.
+    if (/^(photos|data\/notes)\//.test(name)) continue
     marks[name] = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 10)
   }
   return marks
@@ -38,6 +40,7 @@ export default defineConfig(({ command, isPreview }) => {
     plugins: [
       shapes(),
       statues(),
+      small(),
       {
         name: 'release',
         apply: 'build',

@@ -62,8 +62,8 @@ const shapes: Record<string, string> = {
   'Gallery of the Collectionneur': 'd.x<7.42&&d.z<2.3&&(d.x<4.8||d.z<-.4)',
 }
 const within = (name: string) => {
-  if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}&&`
   if (shapes[name]) return shapes[name] + '&&'
+  if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}&&`
   const hall = halls[name]
   if (!hall) return ''
   const { from, to, neck, end } = hall
@@ -107,16 +107,21 @@ const parts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
   const a = (i * Math.PI) / 3
   return i ? [0.72 * Math.cos(a), 0.72 * Math.sin(a)] : [0, 0]
 })
-const rooms = grid.rooms
-  .map((r) => {
-    const a = (r.turn * Math.PI) / 180,
-      from = first
-    first += r.slices
-    const box = `abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}`
-    const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
-    return `
+const boxes = grid.rooms.map((r) => {
+  const a = (r.turn * Math.PI) / 180,
+    from = first
+  first += r.slices
+  const each = [r.size[0] / nx, r.size[1] / ny, r.size[2] / r.slices]
+  const reach = Math.hypot(r.size[0], r.size[2]) / 2
+  const box = `abs(d.x)<${(r.size[0] / 2).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2).toFixed(4)}&&d.y>-.3&&d.y<${r.size[1].toFixed(4)}`
+  return {
+    x: r.at[0],
+    z: r.at[2],
+    reach,
+    test: `
   {
     vec3 d=p-${vec(r.at)};
+    if(dot(d.xz,d.xz)<${(reach * reach).toFixed(2)}){
     mat2 turn=mat2(${Math.cos(a).toFixed(6)},${Math.sin(a).toFixed(6)},${(-Math.sin(a)).toFixed(6)},${Math.cos(a).toFixed(6)});
     d.xz=turn*d.xz;
     bool inside=true;${enclosed((r as { inside?: Inside }).inside, box)}
@@ -129,10 +134,32 @@ const rooms = grid.rooms
       edge=mix(1.,edge,street);
       roomAir=1.-street;
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
-    }
-  }`
-  })
-  .join('')
+    }}
+  }`,
+  }
+})
+// Rooms lie far apart. Halving the site again and again leaves only one or two
+// to try at any place, however many there are.
+type Box = (typeof boxes)[number]
+function choose(list: Box[]): string {
+  let best: { axis: 'x' | 'z'; cut: number; low: Box[]; high: Box[] } | undefined
+  if (list.length > 1)
+    for (const axis of ['x', 'z'] as const)
+      for (const { [axis]: at, reach } of list) {
+        const cut = at + reach + 0.01
+        const low = list.filter((b) => b[axis] + b.reach < cut),
+          high = list.filter((b) => b[axis] - b.reach > cut)
+        if (!high.length || low.length + high.length < list.length) continue
+        const uneven = Math.abs(low.length - high.length)
+        if (!best || uneven < Math.abs(best.low.length - best.high.length))
+          best = { axis, cut, low, high }
+      }
+  if (!best) return list.map((b) => b.test).join('')
+  const { axis, cut, low, high } = best
+  return `
+  if(p.${axis}<${cut.toFixed(2)}){${choose(low)}}else{${choose(high)}}`
+}
+const rooms = choose(boxes)
 
 // A room under a glass lantern. Two harmonics only know that the sky is up there
 // somewhere, so every cut face would take nearly the same light. Take the opening
@@ -199,7 +226,12 @@ export const bounceLight = `
 // The colour plates show shade on white walls as almost neutral, close to trees
 // and lawns too: the eye and the plate take part of the colour of the light for
 // granted. Some of the blue of the sky goes, and most of the green.
-vec3 plainSky(vec3 c){return mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),.4);}
+// Haze scatters the light of the sun itself, so a veiled sky is nearly as warm as the
+// sun and not blue. indirectScale.z says how veiled it is.
+vec3 plainSky(vec3 c){
+  float grey=dot(c,vec3(.2126,.7152,.0722));
+  return mix(mix(c,vec3(grey),.4),grey*vec3(1.07,1.,.9),indirectScale.z);
+}
 vec3 plainBounce(vec3 c){
   float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
   return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),.75*tinge);
@@ -229,17 +261,36 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   vec3 open=(texture(skyAxis,uvw).xyz-.50196)*2.;
   // Keep some light on faces turned away from a strongly directional
   // bounce, where two harmonics would ring below zero.
-  float facing=mix(max(.12,1.+dot(toward,n)),above.x,above.y);
+  float side=max(.12,1.+dot(toward,n));
+  if(roomAir>0.){
+    // In a room nearly all light comes from one side. A curve through the same
+    // two harmonics lets the far side go dark, where the straight sum cannot
+    // (Geomerics, "Reconstructing diffuse lighting from spherical harmonic data").
+    float lean=length(toward), r=min(.5*lean,.98), rest=(1.-r)/(1.+r);
+    float q=.5+.5*dot(toward,n)/max(lean,1e-4);
+    side=rest+(1.-rest)*(2.+2.*r)*pow(max(q,0.),1.+2.*r);
+  }
+  float facing=mix(side,above.x,above.y);
   // What a reflection meets. Walls and paving stand in for the sky that the
   // ray cannot reach, as a share of the open sky's own light.
   float clear=clamp(a.a+dot(open,gaze),0.,1.);
+  // Two harmonics spread the few gaps of a grove over half the sky, and windows under
+  // the trees shone as if they faced open country.
+  clear*=mix(smoothstep(0.,.35,a.a),1.,roomAir);
+  // They are too smooth for a skyline as well. Out of doors a level ray meets trees and
+  // fronts about 9 m high, some 40 m off, unless the place is wide open.
+  #ifndef OWN_SKYLINE
+  float skyline=smoothstep(-.06,.06,gaze.y-(9.-p.y)/40.);
+  clear*=mix(skyline,1.,max(max(roomAir,rough),smoothstep(.6,.95,a.a)));
+  #endif
   if(lantern>=0.) clear=0.;
   roomSky=max(0.,lantern);
   vec3 walls=a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,-gaze));
   // A room keeps its sky in the same probes. That part is not on the walls.
   walls*=1.-.75*above.y;
-  // Lacquer in the darkest corner still shows a glint.
-  mirrored=.06+.94*clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
+  // Outdoors, lacquer in the darkest corner still shows a glint. A room mirrors
+  // nothing but itself.
+  mirrored=mix(.06,0.,roomAir)*(1.-clear)+clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
   vec4 light=vec4(a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*facing,clamp(a.a+dot(open,n),0.,1.));
   if(street>0.){
     uvw=streetAt/${vec([nx, ny, nz])};

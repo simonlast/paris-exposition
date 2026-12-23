@@ -1,10 +1,10 @@
 import * as T from 'three'
 import { uvSpan } from '../cours/form.ts'
+import { siteOf } from '../renderer/site.ts'
 import type { Finishes } from '../streetMaterials.ts'
 import { front, vestibule } from './plan.ts'
 import { hallPars, hallPatches } from './hallLight.ts'
 import type { HallFinish, ItalianFinish, StreetFinish } from './mould.ts'
-import { siteOf } from '../renderer/site.ts'
 
 // Marks shared by every wall. vPlan is metres on the face, vSite the world.
 const common = `

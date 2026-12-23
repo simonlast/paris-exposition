@@ -373,7 +373,7 @@ const paint = `
     gloss=.2;
   } else if(kind==2.) {
     tint*=.80+.35*grime;
-    metal=.92; gloss=.62;
+    metal=.4; gloss=.3;
   } else if(kind==3.) {
     float bars=train(u/.62,0.,.12,du/.62)+train(y/.9,0.,.08,dy/.9);
     tint=mix(vec3(.020,.025,.028),vec3(.17,.18,.165),min(bars,1.));

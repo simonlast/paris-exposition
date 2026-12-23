@@ -1,0 +1,33 @@
+---
+seen: 2026-12-22T22:32Z
+expect: 6.5
+why: Setts, the lamp and rounder trees are plain, certain gains.
+---
+
+# The pavilion of René Lalique
+
+## The scene now
+
+The front of the Pavillon Lalique on the avenue, low and pale, with shallow steps, a fine cornice and doors of pressed glass between dark round-topped trees.
+
+## Why it looks this way
+
+The outline follows the plate of the fair's official report.
+
+## Inferred
+
+- The size of the whole, which rests on the height of the photographer's eye.
+
+## What still differs
+
+- The glass of the doors is simpler. The photograph has bright bars that close each pane and patterned blocks round every edge.
+- The lamp post before the right wing is missing.
+- The trees should be dense, dark cones with round tops, and the ground rough setts.
+
+## Must not be lost
+
+- The shape, cornice, steps and doors, which match very closely.
+
+## History
+
+- 8: First look, one of the closest matches of all.

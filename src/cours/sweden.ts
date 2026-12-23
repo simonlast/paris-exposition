@@ -27,12 +27,16 @@ export const lawns: [number, number, number, number][] = [
   [verge, 8.5, -2, 1.3],
   [-verge, verge, sweden.paving.far + 0.02, 20.9],
   [verge, 11, 19.2, 20.9],
+  // Outside the box edging, down to the path between the two pavilions. A45526.
+  [-10.5, 6.3, 21.2, 22.9],
 ]
 const white = 0xf3f0e8,
   blue = 0xbccadf,
   band = 0x8b8e92,
   stone = 0xcfc8b9,
-  iron = 0x2b2826
+  iron = 0x2b2826,
+  // The urn, weathered to a dull brown.
+  weathered = 0x5a4f46
 
 // Sixteen shallow flutes meeting in sharp arrises.
 function fluted(f: Form, x: number, z: number, section: number[][]) {
@@ -422,26 +426,28 @@ function portico(f: Form) {
     }
     f.box(x, 6.5, z, 0.66, 0.1, 0.5, 0.02)
   }
-  // Doorway, its white surround, dark hall and one leaf folded inwards.
+  // Doorway in its white surround with both leaves shut, three panes to a leaf
+  // (A45526). A45691 has it open on a dark hall that no photograph shows.
   f.use('plaster', white)
   for (const s of [-1, 1]) f.box(s * (door + 0.1), 0, back + 0.02, 0.2, high + 0.2, 0.1, 0.01)
   f.box(0, high, back + 0.02, 2 * door, 0.2, 0.1, 0.01)
-  f.use('plaster', 0x3f3c38)
-  const far = back - 3.9
-  f.quad([-1.29, 0, far], [1.29, 0, far], [1.29, high, far], [-1.29, high, far])
-  f.quad([-door, 0, back], [-1.29, 0, far], [-1.29, high, far], [-door, high, back])
-  f.quad([1.29, 0, far], [door, 0, back], [door, high, back], [1.29, high, far])
-  f.use('stone', 0x6d6963)
-  f.quad([-door, 0.012, back + 0.1], [door, 0.012, back + 0.1], [1.29, 0.012, far], [-1.29, 0.012, far])
-  f.at(door, 0, back - 0.05, 98, () =>
-    f.at(0, 0, 0, 0, () => {
-      f.use('metal', 0x5b554b)
-      for (const x of [-0.6, -0.03]) f.box(x, 0.02, 0, 0.06, high - 0.06, 0.05)
-      for (let i = 0; i < 4; i++) f.box(-0.315, 0.02 + (i * (high - 0.12)) / 3, 0, 0.6, 0.06, 0.05)
-      f.use('glass', 0x23282a)
-      f.box(-0.315, 0.05, 0, 0.55, high - 0.1, 0.012)
-    }),
-  )
+  const leaf = back - 0.13
+  f.use('stone', band)
+  f.box(0, 0, back - 0.08, 2 * door, 0.05, 0.3)
+  f.use('wood', 0x8d857a)
+  for (const s of [-1, 1]) {
+    f.box(s * (door - 0.035), 0.05, leaf, 0.07, high - 0.05, 0.07, 0.006)
+    f.box(s * 0.038, 0.05, leaf, 0.07, high - 0.05, 0.06, 0.006)
+    for (const [y, h] of [
+      [0.05, 0.16],
+      [1.31, 0.07],
+      [2.57, 0.07],
+      [high - 0.07, 0.07],
+    ])
+      f.box((s * door) / 2, y, leaf, door - 0.1, h, 0.055, 0.005)
+  }
+  f.use('glass', 0x171a1b)
+  f.box(0, 0.06, leaf - 0.01, 2 * door - 0.06, high - 0.08, 0.012)
 }
 
 const bronze = 0x9a8573
@@ -681,39 +687,70 @@ export function ironPot(f: Form, x: number, y: number, z: number) {
     16,
   )
 }
-// Clipped box in a moulded terracotta tub.
+// Clipped box in a moulded terracotta tub, with a rolled lip, a scalloped cord and a
+// small scrolled tree on each side. A45526 shows it 5 m from the camera.
 export function tub(f: Form, x: number, y: number, z: number) {
-  f.use('stone', 0x6a4d3c)
+  f.use('stone', 0x4c3c33)
   f.lathe(
     x,
     z,
     [
-      [0, 0.33],
-      [0.05, 0.35],
-      [0.4, 0.42],
-      [0.44, 0.45],
-      [0.5, 0.47],
-      [0.55, 0.45],
-      [0.55, 0.4],
-      [0.46, 0.38],
-      [0.46, 0],
+      [0, 0.25],
+      [0.03, 0.262],
+      [0.06, 0.258],
+      [0.3, 0.29],
+      [0.52, 0.316],
+      [0.59, 0.324],
+      [0.615, 0.336],
+      [0.64, 0.355],
+      [0.67, 0.361],
+      [0.695, 0.351],
+      [0.705, 0.332],
+      [0.69, 0.312],
+      [0.63, 0.3],
+      [0.63, 0],
     ].map(([h, r]) => [y + h, r]),
-    32,
+    48,
   )
+  const on = (a: number, h: number): XYZ => {
+    const r = 0.252 + h * 0.123
+    return [x + r * Math.sin(a), y + h, z + r * Math.cos(a)]
+  }
+  const scallops = 28,
+    cord: XYZ[] = []
+  for (let i = 0; i <= scallops * 5; i++)
+    cord.push(
+      on((i * 2 * Math.PI) / (scallops * 5), 0.545 - 0.024 * Math.abs(Math.sin((i * Math.PI) / 5))),
+    )
+  f.tube(cord, 0.011, 6)
   for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2 + 0.3
-    for (const s of [-1, 1]) {
+    const a = (i * Math.PI) / 2 + 0.15
+    const stem: XYZ[] = []
+    for (let k = 0; k <= 8; k++) stem.push(on(a + 0.03 * Math.sin(k * 0.8), 0.12 + k * 0.043))
+    f.tube(stem, (t) => 0.017 - 0.006 * t, 6)
+    for (const [h, s, wide] of [
+      [0.17, 1, 0.3],
+      [0.21, -1, 0.29],
+      [0.29, 1, 0.27],
+      [0.33, -1, 0.25],
+      [0.41, 1, 0.2],
+      [0.43, -1, 0.18],
+    ]) {
+      // Each branch leaves the stem, rises and rolls in at its tip.
       const curl: XYZ[] = []
-      for (let k = 0; k <= 8; k++) {
-        const b = a + s * 0.24 * Math.sin((k / 8) * 2.6),
-          h = 0.1 + k * 0.032,
-          r = 0.355 + h * 0.17
-        curl.push([x + r * Math.sin(b), y + h, z + r * Math.cos(b)])
+      for (let k = 0; k <= 12; k++) {
+        const t = k / 12,
+          turn = Math.max(0, t - 0.55) * 8.5,
+          u = t < 0.55 ? t / 0.55 : 1 + 0.18 * Math.sin(turn),
+          v = t < 0.55 ? 0.045 * (t / 0.55) ** 2 : 0.045 + 0.022 * (1 - Math.cos(turn))
+        curl.push(on(a + s * wide * u, h + v))
       }
-      f.tube(curl, 0.014, 5)
+      f.tube(curl, (t) => 0.018 - 0.007 * t, 6)
     }
   }
-  f.ball(x, y + 0.86, z, 0.47, 4200, [0x5c6c2e, 0x6b7a35, 0x4f5e29, 0x7a8740], 0.032)
+  // Thousands of small leaves, clipped close and a little uneven.
+  const greens = [0x2c3a18, 0x5d7030, 0x4d5f26, 0x425322, 0x6c7f3a, 0x5a6a32]
+  f.ball(x, y + 0.94, z, 0.365, 9000, greens, 0.021)
 }
 // Ankle-high clipped box, leaf by leaf over a dark core.
 // Edging of the lawn along the avenue, turning the corner to the door (A46147S).
@@ -728,18 +765,18 @@ export const edging: [number, number][] = [
   [6.85, -2.45],
   [5.6, -2.6],
 ]
-function hedge(f: Form, x0: number, x1: number, z: number, y: number) {
+function hedge(f: Form, x0: number, x1: number, z: number, y: number, tall = 1) {
   f.use('wood', 0x2f3d20)
-  f.box((x0 + x1) / 2, y, z, x1 - x0 - 0.06, 0.13, 0.1, 0.04)
-  const count = Math.round((x1 - x0) * 900)
+  f.box((x0 + x1) / 2, y, z, x1 - x0 - 0.06, 0.13 * tall, 0.1 * tall, 0.04)
+  const count = Math.round((x1 - x0) * 900 * tall ** 1.5)
   for (let i = 0; i < count; i++) {
     const a = f.random() * Math.PI
     const out = new Vector3((f.random() - 0.5) * 0.5, Math.sin(a), Math.cos(a))
     f.leaf(
       [
         x0 + f.random() * (x1 - x0),
-        y + 0.02 + (0.13 + 0.07 * f.random()) * Math.sin(a) + 0.015 * f.random(),
-        z + (0.07 + 0.06 * f.random()) * Math.cos(a),
+        y + 0.02 + (0.13 + 0.07 * f.random()) * tall * Math.sin(a) + 0.015 * f.random(),
+        z + (0.07 + 0.06 * f.random()) * tall * Math.cos(a),
       ],
       out,
       0.034,
@@ -791,99 +828,106 @@ function forecourt(f: Form) {
   f.use('stone', stone)
   f.box(ux, top - 0.02, uz, 1.42, 0.2, 2.2, 0.018)
   f.at(ux, top + 0.18, uz, 0, () => {
-    f.use('metal', iron)
-    f.box(0, 0, 0, 0.9, 0.1, 0.9, 0.02)
-    f.box(0, 0.1, 0, 0.84, 0.06, 0.84, 0.02)
-    f.box(0, 0.16, 0, 0.76, 0.55, 0.76, 0.012)
-    f.box(0, 0.71, 0, 0.82, 0.05, 0.82, 0.015)
-    f.box(0, 0.76, 0, 0.87, 0.045, 0.87, 0.015)
+    f.use('metal', weathered)
+    f.box(0, 0, 0, 0.72, 0.11, 0.72, 0.012)
+    f.box(0, 0.115, 0, 0.71, 0.02, 0.71, 0.008)
+    f.box(0, 0.14, 0, 0.67, 0.71, 0.67, 0.01)
+    f.box(0, 0.85, 0, 0.7, 0.04, 0.7, 0.012)
     for (let k = 0; k < 4; k++)
       f.at(0, 0, 0, k * 90, () => {
         const swag: XYZ[] = []
         for (let i = 0; i <= 12; i++)
-          swag.push([-0.3 + i * 0.05, 0.64 - 0.13 * Math.sin((i * Math.PI) / 12), 0.388])
-        f.tube(swag, (t) => 0.012 + 0.016 * Math.sin(t * Math.PI), 6)
-        for (const s of [-1, 1]) f.box(s * 0.33, 0.2, 0.38, 0.03, 0.46, 0.02)
+          swag.push([-0.27 + i * 0.045, 0.78 - 0.1 * Math.sin((i * Math.PI) / 12), 0.338])
+        f.tube(swag, (t) => 0.007 + 0.009 * Math.sin(t * Math.PI), 6)
+        for (const s of [-1, 1]) f.box(s * 0.3, 0.2, 0.335, 0.012, 0.58, 0.012)
       })
-    const y = 0.805
+    // A tall body that tapers to a low domed foot, read off A45526 at 2000 pixels.
+    const y = 0.89,
+      tall = 1.09
+    const body = [
+      [0, 0.24],
+      [0.025, 0.245],
+      [0.045, 0.21],
+      [0.07, 0.15],
+      [0.1, 0.118],
+      [0.125, 0.115],
+      [0.14, 0.135],
+      [0.155, 0.13],
+      [0.2, 0.158],
+      [0.28, 0.21],
+      [0.38, 0.262],
+      [0.5, 0.31],
+      [0.62, 0.343],
+      [0.72, 0.355],
+      [0.8, 0.354],
+      [0.84, 0.342],
+      [0.855, 0.36],
+      [0.885, 0.36],
+      [0.9, 0.33],
+      [0.9, 0.3],
+      [0.93, 0.305],
+      [0.955, 0.235],
+      [0.98, 0.13],
+      [0.995, 0.06],
+      [1.015, 0.048],
+      [1.04, 0.066],
+      [1.075, 0.06],
+      [1.105, 0.02],
+      [1.11, 0],
+    ].map(([h, r]) => [h * tall, r * 0.97])
     f.lathe(
       0,
       0,
-      [
-        [0, 0.25],
-        [0.04, 0.25],
-        [0.07, 0.17],
-        [0.12, 0.12],
-        [0.17, 0.14],
-        [0.22, 0.24],
-        [0.36, 0.35],
-        [0.55, 0.41],
-        [0.74, 0.42],
-        [0.8, 0.41],
-        [0.84, 0.36],
-        [0.9, 0.3],
-        [0.95, 0.31],
-        [0.98, 0.36],
-        [1.01, 0.36],
-        [1.01, 0.31],
-        [1.04, 0.2],
-        [1.08, 0.07],
-        [1.12, 0.05],
-        [1.16, 0.08],
-        [1.22, 0.075],
-        [1.28, 0],
-      ].map(([h, r]) => [h + y, r]),
-      40,
+      body.map(([h, r]) => [h + y, r]),
+      48,
     )
-    // Figures circle the drum between two raised cords.
-    for (const h of [0.42, 0.79]) {
-      const cord: XYZ[] = []
-      const r = h > 0.5 ? 0.415 : 0.378
-      for (let i = 0; i <= 28; i++)
-        cord.push([r * Math.sin((i * Math.PI) / 14), y + h, r * Math.cos((i * Math.PI) / 14)])
-      f.tube(cord, 0.012, 5)
+    const skin = (h: number) => {
+      const i = Math.max(
+        1,
+        body.findIndex(([q]) => q >= h),
+      )
+      const [[p, q], [r, t]] = [body[i - 1], body[i]]
+      return q + ((h - p) / (r - p)) * (t - q)
     }
-    for (let i = 0; i < 14; i++)
-      f.at(0, y, 0, (i * 360) / 14, () => {
-        const z = 0.415
-        const s = i % 2 ? 1 : -1
-        f.tube(
-          [
-            [0, 0.47, z],
-            [0.015 * s, 0.58, z + 0.004],
-            [0, 0.68, z + 0.006],
-          ],
-          0.022,
-          6,
-        )
-        f.tube(
-          [
-            [0, 0.66, z],
-            [0.06 * s, 0.7, z - 0.004],
-            [0.075 * s, 0.75, z - 0.006],
-          ],
-          0.01,
-          5,
-        )
-        f.tube(
-          [
-            [0, 0.72, z + 0.004],
-            [0, 0.745, z + 0.004],
-          ],
-          0.02,
-          6,
-        )
-      })
+    for (const h of [0.49, 0.87]) {
+      const cord: XYZ[] = []
+      const r = skin(h) + 0.003
+      for (let i = 0; i <= 40; i++)
+        cord.push([r * Math.sin((i * Math.PI) / 20), y + h, r * Math.cos((i * Math.PI) / 20)])
+      f.tube(cord, 0.009, 5)
+    }
+    // The band between the cords is packed with low relief too worn to name in any
+    // photograph, so it is only the broken surface that is copied, not a subject.
+    for (let i = 0; i < 90; i++) {
+      const a = i * 2.399963,
+        h = 0.54 + 0.28 * f.random(),
+        lean = 0.9 * (f.random() - 0.5),
+        long = 0.05 + 0.05 * f.random()
+      const worn: XYZ[] = []
+      for (let k = 0; k <= 4; k++) {
+        const t = k / 4 - 0.5,
+          q = Math.min(0.85, Math.max(0.51, h + t * long)),
+          b = a + (lean * t * long + 0.012 * Math.sin(k * 1.7 + i)) / 0.33,
+          r = skin(q) - 0.004
+        worn.push([r * Math.sin(b), y + q, r * Math.cos(b)])
+      }
+      f.tube(worn, (t) => 0.004 + 0.011 * Math.sin(t * Math.PI), 5)
+    }
+    // Thick ears stand upright at either side.
     for (const s of [-1, 1])
       f.tube(
         [
-          [s * 0.4, y + 0.62, 0],
-          [s * 0.52, y + 0.68, 0],
-          [s * 0.54, y + 0.8, 0],
-          [s * 0.45, y + 0.87, 0],
-          [s * 0.35, y + 0.82, 0],
-        ],
-        0.026,
+          [0.3, 0.55],
+          [0.36, 0.585],
+          [0.392, 0.65],
+          [0.402, 0.74],
+          [0.402, 0.83],
+          [0.39, 0.885],
+          [0.365, 0.89],
+          [0.352, 0.85],
+          [0.345, 0.79],
+        ].map(([x, h]): XYZ => [s * x * 0.97, y + h * tall, 0]),
+        0.03,
         8,
       )
   })
@@ -938,8 +982,9 @@ function forecourt(f: Form) {
   for (const x of [5.24, -5]) tub(f, x, g, 21.65)
   // The low box edging of the long grass and the path that crosses it. The
   // grass is in swedenGrounds.ts.
-  hedge(f, -10.5, 4.5, 21.05, g)
-  hedge(f, 5.9, 11, 21.05, g)
+  // It stops just past the tub, where the gravel of the path comes in. A45526.
+  hedge(f, -10.5, 4.86, 21.05, g, 1.6)
+  hedge(f, 5.62, 6.4, 21.05, g, 1.6)
   for (const [i, [x1, z1]] of edging.slice(1).entries()) {
     const [x0, z0] = edging[i]
     const long = Math.hypot(x1 - x0, z1 - z0)

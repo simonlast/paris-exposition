@@ -8,7 +8,16 @@ export const wall = 0.3
 // The domed block to the west, then the lower hall.
 export const block = { r: 8.2, top: 7.75 }
 export const eave = 5.6
-export const dome = { x: 3.95, z: 6.2, half: 3.75, side: 1.95, line: 10.73, eave: 11.75, foot: 12.35, top: 15.7 }
+export const dome = {
+  x: 3.95,
+  z: 6.2,
+  half: 3.75,
+  side: 1.95,
+  line: 10.73,
+  eave: 11.75,
+  foot: 12.35,
+  top: 15.7,
+}
 // Heights shared by all fronts: a plinth line, a band and the foot of the arches.
 export const plinth = 0.65
 export const band = { y: 2.61, h: 0.14 }
@@ -28,12 +37,14 @@ export const tents: readonly Spot[] = [
 ]
 export const tent = { r: 2.45, legs: 1.45 }
 export const mast: Spot = [22.9, 5.5]
+export const mastHigh = 18.2
 export const boxes: readonly Spot[] = [
   [long + 0.65, 8.65],
   [long + 0.65, 3],
 ]
 export function turquieHit(x: number, z: number, pad: number) {
-  const box = (l: number, r: number, n: number, s: number) => x > l - pad && x < r + pad && z > n - pad && z < s + pad
+  const box = (l: number, r: number, n: number, s: number) =>
+    x > l - pad && x < r + pad && z > n - pad && z < s + pad
   // Its three doors are shut.
   if (box(0, long, 0, deep)) return true
   for (const [a, b] of boxes) if (box(a - 0.35, a + 0.35, b - 0.95, b + 0.95)) return true

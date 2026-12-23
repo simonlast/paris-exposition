@@ -31,12 +31,14 @@ The plan of a shaft comes from 24 folds and outlines in the three plates (3 pixe
 
 ### The carvings
 
-`tools/honour/panels.py` makes the heights and `tools/sculpture/panel.py` packs them.
+By the sculptor Navarre, cast by Auberlet and Laurent, as the official plate III-5 names them. `tools/honour/panels.sh` has every step, and `tools/sculpture/panel.py` packs the heights.
 
-- First gateways, craftsmen: four straightened views from A46338S and A46339S, averaged and sharpened. The normal estimate reads this plate well at 696 pixels across and sees a flat picture at 880 and above.
-- Second, dancers and players: A46138S averaged with A46137S. The estimate fails at every size. The outlines are traced over the plate, which then sets every edge itself. Heads and hands are only as clear as in the plates.
-- Third: another subject, too small in every photograph. It repeats the dancers.
-- Last, seven figures: one half-tone plate. Heads are inferred.
+- First gateways, craftsmen: four straightened views from A46338S and A46339S, averaged, then drawn clear on their own outlines.
+- Second: A46138S averaged with A46137S. Three men haul at a bar, two women carry bundles on the shoulder, and a figure sits over a great sack among pots and tools. Older notes called them dancers and players.
+- Third: another subject, too small in every photograph. It repeats the second.
+- Last, seven figures: one half-tone plate, CNAM-III-5. Two men at benches, three women with one arm held forward, a man in a smock, a woman reaching out. What the women hold can't be read, so their hands are empty.
+- Inferred everywhere: faces, fingers, and the depth, about 10 cm.
+- Heads against the whole figure, one figure per panel: 12.2 percent of the height (craftsmen), 13.2 (second), 15.3 (last). The plates are blurred, so each is good to about 5 percent.
 - North faces repeat the south ones. A46138S shows carvings there.
 
 `node --test tests/honour.test.mjs` checks the ways through, the openwork and the tips against 696 and A46137S.

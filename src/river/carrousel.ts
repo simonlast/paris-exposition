@@ -633,7 +633,7 @@ function hut() {
 }
 
 // The east end of the roller coaster: a green station on a plastered base, and
-// the false rock with its lookout beside the bridge.
+// the end of the coaster beside the bridge, which is in outer/coaster.ts.
 const truss = 4.6
 function station() {
   const [from, to] = [-181.4, -201.6],
@@ -694,63 +694,6 @@ function station() {
     )
   }
 }
-function rock() {
-  // Seen from the river: a sheer face to the east, then a long curve down.
-  const p = new T.Shape()
-  const outline = [
-    [0, 0], [0, 12.9], [-0.9, 13.1], [-1.8, 12.5], [-2.9, 13], [-4, 12.8], [-6, 12.6], [-8, 11.9],
-    [-10, 10.7], [-12, 9.1], [-14, 7.3], [-16, 5.6], [-18, 4.6], [-18, 0],
-  ] // prettier-ignore
-  outline.forEach(([a, y], i) => (i ? p.lineTo(a, y) : p.moveTo(a, y)))
-  p.closePath()
-  return new T.ExtrudeGeometry(p, {
-    depth: 4.2,
-    bevelEnabled: true,
-    bevelSize: 0.12,
-    bevelThickness: 0.12,
-    bevelSegments: 1,
-  })
-}
-function lookout() {
-  // Past the bridge, behind the white front (backdrop/attractions.ts).
-  group(-245.9, -0.17, 2.6, 0, () => sized(1.16, rockwork))
-}
-function rockwork() {
-  const a = 0
-  relief('coaster-rock', rock, a, 0, 3.4, 1, 1, 1, plaster)
-  finish('paint', () => {
-    for (const [d, top] of [
-      [5.9, 13.95],
-      [3.0, 12.95],
-    ]) {
-      box(a + 0.2, 6.9, d, 0.34, top - 6.9, 0.3, 0xcfc8ba)
-      drum(a + 0.2, top, d, 0.28, 0.4, 0xd8d2c4, 10, 0.55)
-    }
-    box(a + 0.1, 7.7, 4.6, 0.1, 2.1, 1.5, deep)
-    box(a + 0.16, 2.6, 4.6, 0.1, 2.4, 1.1, deep)
-    beam(a + 0.14, 7.8, 3.9, a + 0.14, 8.7, 4.6, 0.12, 0.12, 0xcfc8ba)
-    beam(a + 0.14, 7.8, 5.3, a + 0.14, 8.7, 4.6, 0.12, 0.12, 0xcfc8ba)
-    // The timber frame on top.
-    for (const d of [2.9, 6.3]) {
-      box(a - 0.5, 12.6, d, 0.18, 3.5, 0.18, 0x7d776b)
-      beam(
-        a - 0.5,
-        14.1,
-        d + (d < 4 ? -0.1 : 0.1),
-        a - 0.5,
-        14.95,
-        d + (d < 4 ? -0.75 : 0.75),
-        0.1,
-        0.1,
-        0x7d776b,
-      )
-    }
-    box(a - 0.5, 15.9, 4.6, 0.18, 0.16, 3.6, 0x7d776b)
-    box(a - 0.5, 14.95, 4.6, 0.18, 0.16, 5, 0x7d776b)
-    box(a - 0.5, 15.2, 4.6, 0.05, 0.6, 3.2, 0x8f8a7e)
-  })
-}
-
 export function carrousel() {
   // The caller stands in the frame of the bank.
   platform()
@@ -758,7 +701,6 @@ export function carrousel() {
   sign()
   hut()
   station()
-  lookout()
 }
 export function carrouselDrum() {
   group(middle.x, 0, middle.z, 0, () => {

@@ -51,8 +51,10 @@ export class Facets {
 }
 
 // Sheer curtains in loose folds seen through a polished pane: one flat sheet
-// with the folds in its paint. `parted` leaves dark gaps between the lengths.
-function sheer(folds: number, seed: number, parted: number, mirror: boolean) {
+// with the folds in its paint. `parted` leaves dark gaps between the lengths,
+// `clear` one gap at a given place, as shares of the width.
+type Gap = readonly [from: number, to: number]
+function sheer(folds: number, seed: number, parted: number, mirror: boolean, clear: Gap = [0, 0]) {
   const r = dice(seed)
   const tones = [0.98, 1, 0.84, 0.58, 0.36, 0.56, 0.82]
   const edges: number[] = [0]
@@ -63,11 +65,11 @@ function sheer(folds: number, seed: number, parted: number, mirror: boolean) {
     const depth = 0.25 + 0.75 * r()
     if (gap <= 0 && r() < parted) gap = 1 + Math.floor(3 * r())
     gap--
-    for (let k = 0; k < tones.length; k++)
-      stops.push([
-        (edges[i] + ((edges[i + 1] - edges[i]) * k) / tones.length) / edges[folds],
-        gap >= 0 ? 0.09 + 0.05 * (k % 3) : 1 - (1 - tones[k]) * depth,
-      ])
+    for (let k = 0; k < tones.length; k++) {
+      const u = (edges[i] + ((edges[i + 1] - edges[i]) * k) / tones.length) / edges[folds]
+      const open = u > clear[0] && u < clear[1]
+      stops.push([u, open ? 0.1 : gap >= 0 ? 0.09 + 0.05 * (k % 3) : 1 - (1 - tones[k]) * depth])
+    }
   }
   stops.push([1, 0.9])
   const rows = mirror ? 26 : 5,
@@ -83,12 +85,12 @@ function sheer(folds: number, seed: number, parted: number, mirror: boolean) {
       const u = clamp(stops[i][0] + (1 - v) * 0.006 * Math.sin(i * 0.9 + seed))
       position.set([u - 0.5, v, 0], k * 3)
       let light = stops[i][1] * (0.86 + 0.14 * v) * (0.9 + 0.1 * Math.sin(stops[i][0] * 9 + seed))
-      // Trees across the garden stand in the glass, as in A47095.
+      // Trees across the garden stand in the glass, faintly, as in A47095 and A45572S.
       const crowns =
         0.36 + 0.3 * u + 0.1 * Math.sin(u * 14 + 1) + 0.05 * Math.sin(u * 41) + 0.03 * Math.sin(u * 97)
-      if (mirror) light *= 0.5 + 0.5 * clamp((v - crowns) / 0.05 + 0.5)
+      if (mirror) light *= 0.8 + 0.2 * clamp((v - crowns) / 0.3 + 0.5)
       // The glass before it takes about a third of the light.
-      color.set([172 * light, 166 * light, 148 * light, 255], k * 4)
+      color.set([170 * light, 167 * light, 156 * light, 255], k * 4)
       normal.set([0, 0, 127, 0], k * 4)
       if (i && j) index.push(k - n - 1, k - n, k, k - n - 1, k, k - 1)
     }
@@ -112,12 +114,12 @@ export function curtained(
   y: number,
   h: number,
   seed: number,
-  { tint = 0xffffff, parted = 0.05, mirror = false } = {},
+  { tint = 0xffffff, parted = 0.05, mirror = false, clear = undefined as Gap | undefined } = {},
 ) {
   const folds = Math.max(4, Math.round(w * 15))
   relief(
     `maitrise-sheer-${folds}-${seed}-${mirror}`,
-    () => sheer(folds, seed, parted, mirror),
+    () => sheer(folds, seed, parted, mirror, clear),
     0,
     y,
     0.012,
@@ -632,16 +634,16 @@ function canopy(deep: boolean) {
     const hole = (row === 2 || row === 3) && column % 3 === 1
     if (hole) c.setXYZ(i, 0.6, 0.54, 0.43)
   }
+  // Thin white cotton in the sun is nearly as bright from below, as over the end
+  // terrace in A47095. So the underside keeps the light of the upper side.
   const back = (g: T.BufferGeometry) => {
     const b = g.clone(),
-      ix = b.index!.array,
-      n = b.attributes.normal.array
+      ix = b.index!.array
     for (let i = 0; i < ix.length; i += 3) {
       const t = ix[i]
       ix[i] = ix[i + 1]
       ix[i + 1] = t
     }
-    for (let i = 0; i < n.length; i++) n[i] = -n[i]
     return b
   }
   return fuse(top, border, back(top), back(border))
@@ -778,20 +780,22 @@ export function post(x: number, y: number, z: number, h: number, radius = 0.17, 
   grow('box', tiles)
 }
 // A light creeper of small leaves up a post, thin in places, with loose ends.
+// Thick under the pergola and thin at the foot, where the wires show through.
+// A47095 and A45572S.
 export function creeper(x: number, y: number, z: number, w: number, h: number, seed: number) {
   const r = dice(seed)
   const tiles: Seedling[] = []
   const lean = 0.5 * (r() - 0.5)
   for (let t = 0; t < 1; t += 0.045 / h) {
     const wide = w * (0.55 + 0.35 * Math.sin(t * 9 + seed) + 0.35 * t)
-    if (r() < 0.16) continue
+    if (r() < 0.05 + 0.62 * (1 - t) ** 1.3) continue
     const u = r() - 0.5
     tiles.push({
       x: x + u * wide + lean * 0.12 * Math.sin(t * 7),
       y: y + t * h,
       z: z + 0.05 * r(),
-      size: 0.34 + 0.3 * r(),
-      height: 0.5 + 0.6 * r(),
+      size: 0.3 + 0.26 * r(),
+      height: 0.45 + 0.5 * r(),
       turn: r() * 6.3,
       tilt: new T.Vector3(1.3 * u + 0.5 * (r() - 0.5), 0.5 * (r() - 0.6), 0.75).normalize(),
       shade: 0.3 * r(),

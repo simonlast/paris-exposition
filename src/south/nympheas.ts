@@ -1,6 +1,5 @@
 // Laprade's Jardin des Nymphéas. Sizes from A45494 (fixed camera), A45492,
-// A46215S and A46334S. The photographed garden sits a step or two below the
-// court. The court stays level here, so its inner floor meets grade instead.
+// A46215S and A46334S. The garden lies a quarter of a metre below the road.
 import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
 import {
@@ -30,7 +29,7 @@ import {
   thresholdChain,
 } from './sevresMarble.ts'
 
-const { leg, ring, pool, kerb, disc, arch } = basin
+const { leg, ring, pool, kerb, disc, arch, landing, top, tread, floor } = basin
 
 // Black water with floating leaves. The edge shades toward the sunk wall.
 function water() {
@@ -145,8 +144,10 @@ function pads() {
   g.name = 'glazed-water leaves'
   return g
 }
+const rad = Math.PI / 180
 export function nympheas() {
-  const pale = 0xe4dbc8
+  const pale = 0xe4dbc8,
+    cast = 0xd8d0c0
   // Paved garden floor, then the low kerb round the outside.
   relief(
     'nym-floor',
@@ -155,8 +156,8 @@ export function nympheas() {
       const g = jointed(
         turned(
           [
-            [ring, 0.03],
-            [pool, 0.03],
+            [ring, floor],
+            [pool, floor],
           ],
           72,
           0xccc0aa,
@@ -190,14 +191,17 @@ export function nympheas() {
     [r - 0.022, h],
     [0, h],
   ]
-  relief(
-    'nym-kerb',
-    () => castStep([...rounded(kerb, 0.16).slice(0, 4), [ring, 0.17]], 120),
-    ...([0, 0, 0, 1, 1, 1, 0xffffff] as const),
-  )
-  relief('nym-water', water, 0, 0.045, 0, 1, 1, 1, 0xffffff)
-  relief('nym-pads', pads, 0, 0.05, 0, 1, 1, 1, 0xffffff)
-  relief('nym-coping', () => poolRim(pool), 0, 0, 0, 1, 1, 1, 0xffffff)
+  // Four runs, each hidden at its ends under the round steps before the arches.
+  for (const b of [0, 90, 180, 270])
+    relief(
+      'nym-kerb',
+      () => castStep([...rounded(kerb, top - 0.004).slice(0, 4), [ring, top - 0.002]], 40, -35.5 * rad, 71 * rad),
+      ...([0, 0, 0, 1, 1, 1, 0xffffff, b] as const),
+    )
+  const down = floor - 0.03
+  relief('nym-water', water, 0, down + 0.045, 0, 1, 1, 1, 0xffffff)
+  relief('nym-pads', pads, 0, down + 0.05, 0, 1, 1, 1, 0xffffff)
+  relief('nym-coping', () => poolRim(pool), 0, down, 0, 1, 1, 1, 0xffffff)
   // Four dotted floats in a square, and two white tablets leaning back. Both
   // are placed where A45501S and A45492 agree.
   for (const [x, z] of [
@@ -206,12 +210,12 @@ export function nympheas() {
     [-1.07, -1.07],
     [1.07, -1.07],
   ])
-    relief('nym-float', dottedFloat, x, 0.07, z, 1, 1, 1, 0xffffff, 3 * x + 45 * z)
+    relief('nym-float', dottedFloat, x, down + 0.07, z, 1, 1, 1, 0xffffff, 3 * x + 45 * z)
   for (const [x, z, turn] of [
     [0.95, -1.4, 180],
     [-0.6, 2.15, 40],
   ])
-    group(x, 0, z, turn, () => box(0, -0.02, 0, 0.2, 0.22, 0.012, 0xe9e5da, 0, -0.35))
+    group(x, down, z, turn, () => box(0, -0.02, 0, 0.2, 0.22, 0.012, 0xe9e5da, 0, -0.35))
   const gap = Math.atan2(leg - 0.03, ring) * (180 / Math.PI)
   for (const [i, b] of [0, 90, 180, 270].entries())
     relief(
@@ -230,12 +234,35 @@ export function nympheas() {
   for (const [i, bearing] of [arch, 180 - arch, 180 + arch, -arch].entries())
     group(0, 0, 0, bearing, () => {
       relief('nym-arch' + i, () => marbleArch(i), 0, 0, ring, 1, 1, 1, 0xffffff)
-      // A half disc outside and two crescent steps within.
-      const half = (key: string, r: number, h: number, from: number) =>
-        relief(key, () => castStep(rounded(r, h), 48, from, Math.PI), 0, 0, ring, 1, 1, 1, 0xffffff)
-      half('nym-step', disc, 0.2, -Math.PI / 2)
-      half('nym-stair-low', 1.42, 0.1, Math.PI / 2)
-      half('nym-stair-high', 1.08, 0.2, Math.PI / 2)
+      // The round step in the road with the landing sunk in it, then the landing's
+      // other half and one more step down inside.
+      const half = (key: string, line: [number, number][], from: number) =>
+        relief(key, () => castStep(line, 48, from, Math.PI), 0, 0, ring, 1, 1, 1, 0xffffff)
+      half(
+        'nym-step',
+        [
+          [disc, -0.02],
+          [disc, top - 0.022],
+          [disc - 0.007, top - 0.007],
+          [disc - 0.022, top],
+          [landing.r + 0.012, top],
+          [landing.r, top - 0.012],
+          [landing.r, landing.y],
+          [0, landing.y],
+        ],
+        -Math.PI / 2,
+      )
+      const inside = (r: number, y: number, to: number): [number, number][] => [
+        [r, to],
+        [r, y - 0.022],
+        [r - 0.007, y - 0.007],
+        [r - 0.022, y],
+        [0, y],
+      ]
+      half('nym-stair-high', inside(landing.r, landing.y, tread), Math.PI / 2)
+      half('nym-stair-low', inside(disc, tread, floor), Math.PI / 2)
+      // The step ends in a block on each side, just inside the marble.
+      for (const s of both) box(s * 0.97, tread, ring - 0.105, 0.24, top - tread, 0.21, cast)
       // A slack chain closes the threshold.
       relief('nym-chain', () => painted(thresholdChain(), 0x8a7c60), 0, 0, ring, 1, 1, 1, 0xffffff)
     })
@@ -243,7 +270,7 @@ export function nympheas() {
   for (let q = 0; q < 4; q++)
     for (let i = -2; i <= 2; i++) {
       const b = q * 90 + i * 11.6 + (i % 2) * 1.2
-      group(0, 0, 0, b, () => {
+      group(0, down, 0, b, () => {
         const r = ring - 0.6
         for (const s of both) {
           box(s * 0.425, 0.03, r, 0.03, 0.034, 0.64, pale)

@@ -1,7 +1,7 @@
 import { pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, soilDepth } from './pomoneSeats.ts'
 import * as T from 'three'
 import { grow } from './bedding.ts'
-import { bankBand, jarSpray, looseRow, looseTub, shrubRow } from './flowerBeds.ts'
+import { bankBand, jarSpray, looseRow, looseTub, shrubRow, terraceRow } from './flowerBeds.ts'
 import { turfed } from './gardens.ts'
 import { group } from './kit.ts'
 import { pomoneSteps } from './model.ts'
@@ -42,9 +42,12 @@ export function gardenFinish(scene: T.Scene, stucco: T.MeshStandardMaterial) {
     // The bed turns a corner at its far end.
     group(-1.278, 0, 1.062, 90, () => shrubRow(1.18, 0.4, 0.34, { rise: 0.7, flowers: true }))
   })
-  group(pomoneHedge.x, 0, pomoneHedge.z, 135, () =>
-    shrubRow(pomoneHedge.length - 0.2, pomoneHedge.width, pomoneHedge.rim - soilDepth, { rise: 0.75 }),
-  )
+  // A dense hedge about 1.15 m high before the black plinth. A47152S.
+  group(pomoneHedge.x, 0, pomoneHedge.z, 135, () => {
+    const { length, width, rim } = pomoneHedge
+    shrubRow(length - 0.2, width, rim - soilDepth, { rise: 0.75 })
+    for (const at of [-0.24, 0.02, 0.26]) terraceRow(0, rim - soilDepth + 0.02, at, length - 0.2, { depth: 0.2, rise: 0.8 })
+  })
   // Low rough planting to the left of the apron in the June plate.
   const thorn = Array.from({ length: 26 }, (_, i) => ({
     x: 35.95 + 0.42 * Math.sin(2.4 * i),

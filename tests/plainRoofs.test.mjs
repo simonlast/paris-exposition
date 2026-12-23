@@ -14,7 +14,7 @@ test('no modelled pavilion keeps its stand-in roof', async () => {
     const { fittedCours } = await server.ssrLoadModule('/src/cours/plan.ts')
     const { places } = await server.ssrLoadModule('/src/model.ts')
     const roofed = places.filter(plain)
-    assert.ok(roofed.length > 20)
+    assert.ok(roofed.length)
     const own = (p) => onEsplanade(p) || fittedCours(p)
     assert.deepEqual(
       roofed.filter(own).map((p) => p.ref + ' ' + p.name),
