@@ -25,3 +25,12 @@
 - The lion's outline, tail, two hind legs and the ground are now traced from A48004S. Cut out by the broken fret alone, the legs were torn and the ground had holes.
 - Release 31 had brought in another version of the same seven panels meanwhile. In blind pairs against that one, all seven of these were preferred: the lions at 92 percent, the porch panels, dragon and gable at 60 to 75. The middle porch panel tied at first, until a pale band left over from the eave's shadow was taken out.
 - None passes `critique/round.md` yet, at 2.5 to 3. Heads and limbs are a few pixels wide in every plate. A sharper plate of the porch would be needed to go further.
+
+## Second round, on what the critic found
+
+- The key pattern of the frieze ran the wrong way: each T stood off its edge on a short stub. In A48003S and A48004S it stands on the edge and reaches almost across, arms bent back, between two frame lines. The band is 0.35 m tall, not 0.30, and as wide as the lion's panel.
+- The pilasters between the windows are 0.38 m wide with round upper corners. The small carvings above and below them are too soft in every plate to copy, so they are left out.
+- The ears beside the porch are solid carved plates over a small stepped foot (A45449). They had been drawn as a bent wire.
+- Colonial Art's porch roof: half-round tiles in rows with dark channels between, olive worn to ochre (A45449, A46139S). It had looked like fish scales.
+- The green strips of the door have no repeat that can be averaged (best match 0.15), so they stay as the plates give them.
+- `tools/asie.py` has `seen` and `calm` back from release 31, because `tools/colonial.py` uses them.

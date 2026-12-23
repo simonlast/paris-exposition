@@ -141,13 +141,15 @@ def crisp(a, soft, rounds=14):
     return np.clip(a * (g / seen)[..., None], 0, 255)
 
 
-def save(name, h, metres, tone, mask=None, house='asie'):
+def save(name, h, metres, tone, mask=None, house='asie', colour=None):
     ppm = h.shape[1] / metres
     gy, gx = np.gradient(h * ppm)
     n = np.dstack([-gx, gy, np.ones_like(h)])
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     local = np.float32(tone / np.maximum(blur(tone, 0.12 * ppm), 0.02))
     extra = {} if mask is None else {'mask': np.uint8(mask)}
+    if colour is not None:
+        extra['colour'] = colour
     # A cast with the plate's colour has its shade in there already.
     if (shapes / f'{house}-{name}-colour.webp').exists():
         local = np.ones_like(local)
@@ -169,6 +171,27 @@ def colour(name, light, bright, bold=1.15, rich=1.0, house='asie'):
     c = tone[..., None] * np.maximum(1 + rich * (wide / wide.mean(2, keepdims=True) - 1), 0)
     image = np.clip(c * bright / tone.mean(), 0, 1) ** (1 / 2.2) * 255
     cv2.imwrite(str(shapes / f'{house}-{name}-colour.webp'), image.astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+
+def seen(a, reach, tone=122):
+    """The plates' own colours without their grain and without the broad shade of the eave."""
+    q = a / np.maximum(blur(a.mean(2), reach), 8)[..., None] * tone
+    return cv2.fastNlMeansDenoisingColored(np.clip(q, 0, 255).astype(np.uint8), None, 4, 14, 5, 17)
+
+
+def calm(colour, ppm, deep=0.026):
+    """Heights for a relief whose finest forms are smaller than a grain of the plate.
+
+    Steep heights guessed from tone turned them into crumpled foil from every
+    side, and bodies drawn by hand looked like sausages. So the surface only
+    leans with the light, and the plate's own colours tell the rest, as a
+    painting does.
+    """
+    tone = np.float32(colour).mean(2)
+    tone *= 110 / tone.mean()
+    broad, small = blur(tone, 0.02 * ppm), blur(tone, 0.008 * ppm)
+    rise = np.clip((broad - blur(tone, 0.16 * ppm)) / 40, -1, 1)
+    return deep / 2 * (1 + rise) + 0.004 * np.clip((small - broad) / 25, -1, 1)
 
 
 def sunlit(a):
@@ -269,7 +292,7 @@ def beast():
     ink = (1 - right) * (one(a[0]) * 0.4 + one(a[1]) * 0.4 + one(a[2]) * 0.2) + right * one(a[2])
     drawn = np.clip(ink[y0:y1, x0:x1], 0.4, 1.3)[..., None] ** 2.4
     for side in ('beast', 'beast-south'):
-        colour(side, (drawn if side == 'beast' else drawn[:, ::-1]) * cream, float(cream.mean()), 1)
+        colour(side, (drawn if side == 'beast' else drawn[:, ::-1]) * cream, 0.78 * float(cream.mean()), 1)
     h = blur(np.where(body, np.maximum(figure, lines), lines), 1.0)
     save('beast', h, (x1 - x0) / 400, tone)
     # Every plate shows the southern beast as the mirror of this one.
