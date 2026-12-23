@@ -28137,6 +28137,30 @@
       "worst": "a square block for the tall round pier"
      }
     ]
+   },
+   {
+    "release": "release-41",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 1.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": true,
+    "finds": [
+     "The ground is bleached and cold, almost like snow, under a sky darker than it",
+     "The distant houses are as crisp as the near ones, without the mist of the photograph",
+     "The stucco is one even tone and smeared, without runs, cracks and patches of sun",
+     "There are many close trunks of equal size, where the photograph has one dominant leaning trunk with a heavy limb",
+     "A red board and chairs stand at the left wall, and the pots flower richly; the photograph has bare wall and sparse, dark pots",
+     "The crowns are heavy, with little light through the leaves"
+    ],
+    "holds": "Whole dark trunks, long shadows of trees across the walk, warm walls and the white shaft above the stepped gable"
    }
   ],
   "pictures": []

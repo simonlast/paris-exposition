@@ -1604,6 +1604,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "Blue-white ground, like snow"
+      },
+      "A47989S": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.5,
+        "first": "Distant houses as crisp as near ones, and ground like snow"
       }
     }
   }

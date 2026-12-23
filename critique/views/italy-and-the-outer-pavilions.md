@@ -1192,36 +1192,6 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 
 **Next:** A blank cream building stands across the right side and hides the rounded door, half of the balcony and the ornamented downpipe.
 
-## A47989S
-
-**The inn on the river walk** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47989S.webp" width="300" alt="Photograph A47989S"> |  |
-| Outline score |  |
-
-**release 35, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 2
-
-1. The trunks have thick collars half way up, like sleeves pulled over poles, and stand pale in a row. The photograph has one massive dark trunk with a heavy slanting limb, then slim trees
-2. The light is an even grey. The photograph has low sun through the leaves, bright patches and black eaves
-3. The crowns close to a solid green ceiling. The photograph has open, backlit sprays
-4. A red board hangs over the niche and chairs stand under the shutters, where the photograph has bare wall
-5. The walls are one embossed bump. The photograph has plaster with long runs and cracks
-6. The brick house has lost its tall pier with the round top and the feet that flare to the ground
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Iron sign | fail | fail | one of its two straps ends in mid-air |
-| Door, sills and pots | fail | fail | evenly lit orange wood and clean pots |
-| Gutter and rafter ends | fail | fail | embossed stucco without runs |
-| Wall, card and pipe | fail | fail | a red board the photograph lacks |
-| Houses along the walk | fail | fail | a square block for the tall round pier |
-
-**Next:** The trunks at the right have thick collars half way up, like sleeves over poles. The photograph has one massive dark trunk with a heavy slanting limb, then slim trees.
-
 ## A48001S
 
 **Blue jar and Colonial Art** · matters 3 of 5
@@ -1889,6 +1859,47 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 | 04 mat and step | fail | fail | basketweave for cord |
 
 **Next:** The bronze is less mottled than in the photograph.
+
+## A47989S
+
+**The inn on the river walk** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47989S.webp" width="300" alt="Photograph A47989S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 2
+
+1. The trunks have thick collars half way up, like sleeves pulled over poles, and stand pale in a row. The photograph has one massive dark trunk with a heavy slanting limb, then slim trees
+2. The light is an even grey. The photograph has low sun through the leaves, bright patches and black eaves
+3. The crowns close to a solid green ceiling. The photograph has open, backlit sprays
+4. A red board hangs over the niche and chairs stand under the shutters, where the photograph has bare wall
+5. The walls are one embossed bump. The photograph has plaster with long runs and cracks
+6. The brick house has lost its tall pier with the round top and the feet that flare to the ground
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Iron sign | fail | fail | one of its two straps ends in mid-air |
+| Door, sills and pots | fail | fail | evenly lit orange wood and clean pots |
+| Gutter and rafter ends | fail | fail | embossed stucco without runs |
+| Wall, card and pipe | fail | fail | a red board the photograph lacks |
+| Houses along the walk | fail | fail | a square block for the tall round pier |
+
+**release 41, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The ground is bleached and cold, almost like snow, under a sky darker than it
+2. The distant houses are as crisp as the near ones, without the mist of the photograph
+3. The stucco is one even tone and smeared, without runs, cracks and patches of sun
+4. There are many close trunks of equal size, where the photograph has one dominant leaning trunk with a heavy limb
+5. A red board and chairs stand at the left wall, and the pots flower richly; the photograph has bare wall and sparse, dark pots
+6. The crowns are heavy, with little light through the leaves
+
+**Next:** The ground is bleached and cold, almost like snow, and brighter than the sky.
 
 ## A47993
 
