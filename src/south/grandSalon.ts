@@ -11,7 +11,11 @@ import { paintedForm, painting, paper } from '../paintings.ts'
 import { solid } from '../signs/solid.ts'
 import { letter } from '../signs/sticks.ts'
 import { clamp, ease, fuse, painted, sheet, slab, sown, turned, type V3 } from '../southKit.ts'
-import { grand } from './hotelSites.ts'
+import { diningRoom } from './diningRoom.ts'
+import { bathRoom } from './bathroom.ts'
+import { bathroom, bedroom, dining, grand, study } from './hotelSites.ts'
+import { bedroomRoom } from './bedroom.ts'
+import { studyRoom } from './study.ts'
 import { clear } from './laliqueHall.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { salonFurniture } from './salonFurniture.ts'
@@ -484,7 +488,15 @@ function galleryShell() {
     wall(...q(inner, w), step, low, back, back + 0.1)
     wall(...q(w, side), step, ceiling, back, back + 0.1)
     // The low bays beside, closed at the foot of the bath and the study.
-    wall(...q(side, grand.gallery.end), step, top + 0.3, grand.gallery.low, grand.gallery.low + 0.1)
+    // The west one opens into the study, the east one over a kerb into the bathroom.
+    if (s > 0) {
+      const { low, end } = grand.gallery
+      const middle = bathroom.x - bathroom.w / 2
+      const [m0, m1] = [middle - bathroom.bath.open, middle + bathroom.bath.open]
+      wall(side, m0, step, top + 0.3, low, low + 0.08)
+      wall(m1, end, step, top + 0.3, low, low + 0.08)
+      wall(m0, m1, step + bathroom.soffit, top + 0.3, low, low + 0.08)
+    }
   }
   wall(-w, w, head, ceiling, back, back + 0.1)
   // Its ceiling stops at the round wall, so that none of it shows in the dome.
@@ -501,16 +513,33 @@ function galleryShell() {
     .translate(0, ceiling, 0)
     .deleteAttribute('uv')
   parts.push(painted(lid, white))
-  // West end of the gallery.
-  wall(-grand.gallery.end - 0.1, -grand.gallery.end, step, top + 0.3, 2.3, grand.gallery.low)
+  // West end of the gallery, open toward the dining room between its piers.
+  const { bay } = dining
+  const [corner, line, out] = [dining.x + dining.w, dining.z + dining.d, dining.x]
+  wall(out - 0.05, study.x - study.wide + 0.02, step, top + 0.3, bay.south, bay.south + 0.1)
+  wall(out - 0.05, -side, top + 0.2, top + 0.25, line + 0.3, back)
+  wall(corner, -side, top + 0.2, top + 0.25, 2.3, line + 0.3)
+  wall(out - 0.06, out, step, top + 0.3, line, bay.from)
+  wall(out - 0.06, out, step, top + 0.3, bay.to, bay.south)
+  wall(out - 0.06, out, step, step + bay.sill, bay.from, bay.to)
+  wall(out - 0.06, out, step + bay.top, top + 0.3, bay.from, bay.to)
+  // Its side of the piers and of the beam is white like the rest.
+  for (const [a, b] of dining.piers)
+    wall(out + a + 0.002, out + b - 0.002, step, top + 0.3, line + 0.296, line + 0.34)
+  wall(out, corner, step + dining.head, top + 0.3, line + 0.003, line + 0.34)
+  wall(corner, corner + 0.12, step, top + 0.3, 3.2, line + 0.34)
   for (const s of both) {
     const q = (m: number, M: number) => (s > 0 ? [m, M] : [-M, -m]) as [number, number]
-    wall(...q(side, grand.gallery.end + 0.05), top + 0.2, top + 0.25, 2.3, back)
+    if (s > 0) wall(...q(side, grand.gallery.end + 0.05), top + 0.2, top + 0.25, 2.3, back)
   }
-  wall(-grand.gallery.end, -3.3, step, top + 0.3, 2.35, 2.45)
+  wall(corner, -3.3, step, top + 0.3, 3.1, 3.2)
   // Passage from the avenue door.
   const { x, north, south, high } = grand.passage
-  wall(3.3, x, step, high, north - 0.06, north)
+  // Its north wall opens into the bedroom.
+  const [m0, m1] = bedroom.mouth.at.map((v) => bedroom.x + v)
+  wall(3.3, m0, step, high, north - 0.06, north)
+  wall(m1, x, step, high, north - 0.06, north)
+  wall(m0, m1, step + bedroom.mouth.high, high, north - 0.06, north)
   wall(side + 0.1, x, high, high + 0.05, north, south + 0.02)
   // Its south wall leaves the boudoir's doorway open.
   const { from, to, head: lintel } = grand.passage.boudoir
@@ -561,11 +590,13 @@ function galleryFloor() {
     ),
     curve(from, to, 0, step, inner, 0xaaa394, 48),
     flatOn(2.45, x + 0.4, north, south + 0.3, step - 0.002, stone, 60, 20),
-    flatOn(2.45, end, south - 0.2, back, step - 0.002, stone, 30, 24),
+    flatOn(2.45, side, south - 0.2, back, step - 0.002, stone, 8, 24),
+    flatOn(side, end, south - 0.2, bathroom.z - bathroom.bath.back + 0.01, step - 0.002, stone, 26, 18),
     flatOn(-end, -2.4, 2.4, back, step - 0.002, stone, 24, 30),
+    flatOn(dining.x - 0.05, -end, dining.z + dining.d + 0.3, back, step - 0.002, stone, 20, 24),
     // Long coarse runners of dark wool lie over the stone (ruhlmann-1925-51).
     flatOn(2.7, x - 0.35, north + 0.42, south - 0.3, step + 0.012, tuft, 90, 90),
-    flatOn(-end + 0.5, end - 0.4, 4.5, low - 0.35, step + 0.014, tuft, 120, 110),
+    flatOn(dining.x + 0.6, end - 0.4, 4.95, low - 0.3, step + 0.014, tuft, 140, 110),
   )
 }
 function column() {
@@ -691,8 +722,8 @@ const widths: Record<string, number> = {
 // and vases on glass shelves. The pots are too small in it to be named: these
 // are plain stoneware shapes of the time.
 const showcase = { w: 1.7, d: 0.42, foot: 0.24, head: 1.98 }
-function caseFrame() {
-  const { w, d, foot, head } = showcase
+function caseFrame(w: number = showcase.w) {
+  const { d, foot, head } = showcase
   const dark = 0x1c1a18
   const parts = [
     slab(0, 0, 0, w + 0.05, 0.1, d + 0.05, dark),
@@ -755,7 +786,7 @@ function casePots() {
       const n = i * 4 + k,
         kind = (n * 5 + i) % 3
       pot(
-        -0.6 + k * 0.4 + 0.05 * Math.sin(n * 2.7),
+        -0.57 + k * 0.38 + 0.05 * Math.sin(n * 2.7),
         y,
         kind === 0 ? 0.105 : 0.075,
         kind === 0 ? 0.085 : 0.17 + 0.04 * Math.sin(n),
@@ -765,24 +796,51 @@ function casePots() {
     }
   return named('glazed pots', fuse(...parts))
 }
+// Bindings stood up behind the glass, as ruhlmann-1925-50 shows them. Their covers are
+// too coarse there to copy, so they stay plain.
+function caseBooks() {
+  const parts: T.BufferGeometry[] = []
+  const covers = [0x2c2a2d, 0x57322a, 0xb7ad97, 0x3a4149, 0x7d6a4c, 0x8f8b80]
+  for (const [i, y] of [0.25, 0.71, 1.15, 1.56].entries())
+    for (let k = 0; k < 3; k++) {
+      const n = i * 3 + k,
+        h = 0.2 + 0.05 * Math.abs(Math.sin(n * 2.3)),
+        w = h * (0.72 + 0.08 * Math.sin(n * 5.1))
+      const book = fuse(
+        slab(0, 0, 0.012, w, h, 0.004, covers[(n * 5 + i) % 6]),
+        slab(0.004, 0.004, 0, w - 0.01, h - 0.008, 0.02, 0xcfc6b0),
+        slab(0, 0, -0.012, w, h, 0.004, covers[(n * 5 + i) % 6]),
+        slab(-w / 2, 0, 0, 0.004, h, 0.028, covers[(n * 5 + i) % 6]),
+      )
+      parts.push(
+        book
+          .rotateX(-0.2)
+          .rotateY(0.5 * Math.sin(n * 1.9))
+          .translate(-0.33 + k * 0.33, y + 0.006, -0.02),
+      )
+    }
+  return named('glazed books', fuse(...parts))
+}
 function cases() {
   const { gallery } = grand
-  const { w, d, foot, head } = showcase
-  for (const [x, z, turn] of [
-    [-gallery.end + 0.26, 4.35, 90],
-    [-4.45, gallery.low - 0.25, 180],
+  const { d, foot, head } = showcase
+  for (const [x, z, turn, w] of [
+    [-4.0, 3.43, 0, 1.12],
+    [-7.82, dining.bay.south - 0.24, 180, 1.45],
   ])
     group(x, step, z, turn, () => {
-      put('case', caseFrame)
-      put('case pots', casePots)
-      put('case glass', () =>
+      const books = w < 1.2
+      const kind = books ? 'book case' : 'case'
+      put(kind, () => caseFrame(w))
+      put(kind + ' goods', books ? caseBooks : casePots)
+      put(kind + ' glass', () =>
         clear([
           [0, foot, d / 2 - 0.004, w - 0.03, head - foot],
           [-w / 2 + 0.004, foot, 0, d - 0.03, head - foot, -Math.PI / 2],
           [w / 2 - 0.004, foot, 0, d - 0.03, head - foot, Math.PI / 2],
         ]),
       )
-      put('case shelves', () =>
+      put(kind + ' shelves', () =>
         named(
           'glazed shelves',
           fuse(
@@ -1437,4 +1495,8 @@ export function grandSalon() {
   cases()
   hearth()
   salonFurniture()
+  group(dining.x, step, dining.z, 0, diningRoom)
+  group(bedroom.x, step, bedroom.z, 0, bedroomRoom)
+  group(study.x, step, study.z, 180, studyRoom)
+  group(bathroom.x, step, bathroom.z, 180, bathRoom)
 }

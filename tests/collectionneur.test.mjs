@@ -41,7 +41,9 @@ test('A visitor walks from the avenue through the gallery into the round salon',
     ['passage', 7.2, 3.7],
     ['gallery', 4.6, 4.8],
     ['behind the iron doors', 0, 5],
-    ['west end of the gallery', -4.6, 4.8],
+    ['west end of the gallery', -7.4, 5.6],
+    ['dining room by the window', -8.1, 1],
+    ['dining room before the hearth', -5.4, 2.6],
     ['between column and pier', 2.1, 3.3],
     ['middle of the carpet', 0, 0.3],
     ['before the hearth', 2.1, -0.3],
@@ -58,6 +60,8 @@ test('Walls, doors and furniture stand in the way, and the salon lies a step low
     [0, -4],
     [0.05, 2.82],
     [7.4, 5.5],
+    [-6.72, 1],
+    [-6.72, -2.4],
   ])
     assert.ok(!near(x, z), `${x}, ${z} is solid`)
   assert.equal(groundHeight(middle.x, middle.z), grand.y)
