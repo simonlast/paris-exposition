@@ -1313,6 +1313,7 @@ export function joinParts(
   const swaps = new Set<T.LOD>()
   // The groups in the scene. Those of a place that is still on its way are not.
   const shown = new Set<Group>()
+  const joint = new WeakSet<T.Object3D>()
   // Finishes by what they need to know, so that a later place has nothing to compile.
   const finishes = new Map<string, T.Material>()
   const finishOf = (key: string, make: () => T.Material) => {
@@ -1410,6 +1411,7 @@ export function joinParts(
   // Have a group choose and draw its pieces whenever three.js comes to its mesh.
   function hook(group: Group) {
     groups.push(group)
+    joint.add(group.mesh)
     const { mesh } = group
     const draw = (
       choice: Choice,
@@ -2543,6 +2545,8 @@ export function joinParts(
         joined.done()
       }
     },
+    /** Whether this mesh stands for many joined ones. */
+    draws: (mesh: T.Object3D) => joint.has(mesh) || mesh === player,
     done() {
       if (chosen) ongoing.delete(chosen)
       chosen = undefined

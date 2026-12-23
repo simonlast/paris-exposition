@@ -248,3 +248,21 @@ test('Windows too far away to mirror anything are drawn together, and each windo
   renderer.drawn.length = 0
   assert.equal(frame(-1500, 60, { still: true }).renders, 40, 'a still picture mirrors in all')
 })
+
+test('A window asks for what stands behind the visitor, and not for the rest', () => {
+  const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI])
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(0, 1.7, 0)
+  const frustum = look(eye, [0, 1.7, 10])
+  const shows = windowMirrors(scene, sheets).aim({
+    renderer: recorder(),
+    scene,
+    eye,
+    frustum,
+    light: 'walk',
+  })
+  const box = (x, z) => new T.Box3().setFromCenterAndSize(new T.Vector3(x, 2, z), new T.Vector3(2, 4, 2))
+  assert.ok(shows(box(0, -20)))
+  assert.ok(!shows(box(40, -5)))
+  assert.ok(!shows(box(0, 20)))
+})

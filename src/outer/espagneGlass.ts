@@ -136,65 +136,68 @@ export function eastLight(f: Form, x: number, pane: { l: number; r: number; b: n
   sheet(f, area, -0.15)
   leads(f, [...scaled(slim, 420, 800, area, side < 0).map(soft), ...swell(area.l, area.r, area.b, area.t - 1.24)], -0.142, 0.007, lead)
 }
-// The side door to the west: a pierced panel over two leaves with figures of beasts in round
-// and tall fields (A46206S and the plate of this side). It stands open for visitors.
+// The side door to the west, from the sharp corner of A45634S: one broad leaf painted dark blue, studded
+// along its free edge and foot, with a tall grooved field over an oval moulding. Above it boards in
+// chevrons, paler, with a stud at every end. The knot in the oval is too small to read and stays plain.
 export function westDoor(f: Form) {
-  const [l, r, b, t] = [-0.68, 0.68, floor, 3.3]
-  f.use('plaster', 0x4b4338)
+  const [l, r, b, t, head] = [-0.68, 0.68, floor, 3.3, 2.6]
+  const [frame, boards, leaf, line] = [0x7b838c, 0x868d95, 0x434a5a, 0x596173]
+  f.use('plaster', frame)
   for (const x of [l + 0.03, r - 0.03]) f.box(x, b, -0.2, 0.06, t - b, 0.1, 0.006)
-  f.box(0, 2.6, -0.2, r - l, 0.07, 0.1, 0.006)
+  f.box(0, head, -0.2, r - l, 0.07, 0.1, 0.006)
   f.box(0, t - 0.05, -0.2, r - l, 0.05, 0.1, 0.006)
-  // Crossed laths in two shades over the head.
-  f.use('plaster', 0x6d7680)
-  for (let i = -7; i <= 14; i++)
-    for (const s of [-1, 1]) {
-      const x0 = l + 0.06 + i * 0.09
-      const cut = (x: number, y: number): [number, number] => [x, y]
-      let a = cut(x0, 2.67),
-        c = cut(x0 + 0.58, 3.25)
-      const lo = l + 0.06,
-        hi = r - 0.06
-      if (a[0] < lo) a = [lo, a[1] + (lo - a[0])]
-      if (c[0] > hi) c = [hi, c[1] - (c[0] - hi)]
-      if (c[1] - a[1] < 0.03) continue
-      f.bar([s * a[0], a[1], -0.2 + 0.006 * s], [s * c[0], c[1], -0.2 + 0.006 * s], 0.022, 0.01)
-    }
+  const stud = (x: number, y: number, z: number) => f.lathe(x, z, [[y - 0.009, 0.001], [y - 0.006, 0.008], [y, 0.011], [y + 0.006, 0.008], [y + 0.009, 0.001]], 8)
+  for (let y = b + 0.06; y < t; y += 0.115) stud(r - 0.03, y, -0.149)
+  // Chevrons that point down: each board runs from the middle up to the side.
+  const [low, high, half] = [head + 0.07, t - 0.05, r - 0.06]
+  f.use('plaster', boards, 0.8)
+  f.box(0, low, -0.225, 2 * half, high - low, 0.02)
+  const wide = 0.118,
+    rise = 0.95
   for (const s of [-1, 1])
-    f.at(s * 0.312, 0, -0.22, 0, () =>
-      f.at(0, 0, 0, 0, () => {
-        f.use('metal', 0x3d352b)
-        f.box(0, b + 0.015, 0, 0.61, 2.13, 0.05, 0.006)
-        for (const side of [1, -1])
-          f.at(0, 0, 0.025 * side, side > 0 ? 0 : 180, () => {
-            f.use('metal', 0x5a4c3a)
-            for (const [y, h] of [[b + 0.08, 0.62], [b + 0.78, 0.62], [b + 1.48, 0.6]]) {
-              for (const e of [-1, 1]) f.box(e * 0.255, y, 0.004, 0.025, h, 0.016, 0.004)
-              for (const e of [y, y + h - 0.025]) f.box(0, e, 0.004, 0.535, 0.025, 0.016, 0.004)
-            }
-            const ring = (y: number, q: number) => {
-              const points: XYZ[] = Array.from({ length: 25 }, (_, i) => [q * Math.cos((i * Math.PI) / 12), y + q * Math.sin((i * Math.PI) / 12), 0.008])
-              f.tube(points, 0.012, 6)
-            }
-            ring(b + 0.39, 0.21)
-            ring(b + 1.09, 0.21)
-            for (const y of [b + 0.39, b + 1.09]) star(f, y)
-            // A tall vase with two branches in the upper field.
-            f.use('metal', 0x6a5a44)
-            plate(f, move(stepped([[0.07, 0], [0.04, 0.05], [0.1, 0.14], [0.11, 0.2], [0.05, 0.27], [0.08, 0.3]]), 0, b + 1.54), 0, 0.014)
-            for (const e of [-1, 1])
-              for (const k of [0, 1, 2])
-                f.tube([[0, b + 1.84, 0.006], [e * 0.05 * (k + 0.4), b + 1.95, 0.012], [e * (0.05 + 0.065 * k), b + 2.03 - 0.045 * k, 0.012]], 0.009, 5)
-          })
-      }),
-    )
+    for (let k = -6; k < 6; k++) {
+      const y0 = low + k * wide * 1.38
+      const board: P[] = [[0.004, y0 + 0.006], [half, y0 + half * rise + 0.006], [half, y0 + half * rise + wide * 1.38 - 0.006], [0.004, y0 + wide * 1.38 - 0.006]]
+      const inside: P[] = within(within(board, 1, low, 1), 1, high, -1)
+      if (inside.length < 3) continue
+      f.use('plaster', boards, f.vary(0.07))
+      const side = inside.map(([x, y]) => [s * x, y])
+      f.slab(s > 0 ? side : side.reverse(), -0.215, 0.022, [], true)
+      f.use('plaster', 0x9aa0a5)
+      const ends: P[] = [[0.03, y0 + wide * 0.69 + 0.03], [half - 0.03, y0 + (half - 0.03) * rise + wide * 0.69]]
+      for (const [x, y] of ends) if (y > low + 0.02 && y < high - 0.02) stud(s * x, y, -0.191)
+    }
+  // The leaf.
+  const [z, free, tall] = [-0.225, half - 0.045, head - b]
+  f.use('plaster', 0x1f232b)
+  f.box(0, b, z - 0.03, 2 * half, tall, 0.02)
+  f.use('plaster', leaf)
+  f.box((free - half) / 2, b + 0.012, z, free + half, tall - 0.016, 0.045, 0.006)
+  const face = z + 0.023
+  for (let i = 0; i < 6; i++) f.box(-0.34 + i * 0.132, b + 0.47 * tall, face + 0.004, 0.092, 0.47 * tall, 0.014, 0.005)
+  f.use('plaster', line)
+  const [mid, ow, oh] = [b + 0.335 * tall, 0.33, 0.2]
+  for (const k of [1, 0.82])
+    f.tube(Array.from({ length: 41 }, (_, i): XYZ => [k * ow * Math.cos((i * Math.PI) / 20), mid + k * oh * Math.sin((i * Math.PI) / 20), face + 0.002]), 0.011, 6)
+  f.use('plaster', 0x8d929a)
+  for (let y = b + 0.06; y < head - 0.03; y += 0.115) stud(free - 0.03, y, face)
+  for (let x = -half + 0.12; x < free - 0.1; x += 0.16) stud(x, b + 0.06, face)
+  f.use('metal', 0x8b8b86)
+  f.box(-0.49, b + 0.47 * tall - 0.03, face + 0.03, 0.13, 0.022, 0.022, 0.006)
 }
-function star(f: Form, y: number) {
-  f.use('metal', 0x6a5a44)
-  const p: P[] = Array.from({ length: 16 }, (_, i) => {
-    const r = i % 2 ? 0.07 : 0.165
-    return [r * Math.cos((i * Math.PI) / 8), y + r * Math.sin((i * Math.PI) / 8)]
+// Keeps the part of a shape above (or below) a level.
+function within(shape: P[], axis: 0 | 1, level: number, sign: number) {
+  const out: P[] = []
+  shape.forEach((a, i) => {
+    const c = shape[(i + 1) % shape.length]
+    const [da, dc] = [sign * (a[axis] - level), sign * (c[axis] - level)]
+    if (da >= 0) out.push(a)
+    if (da >= 0 !== dc >= 0) {
+      const k = da / (da - dc)
+      out.push([a[0] + k * (c[0] - a[0]), a[1] + k * (c[1] - a[1])])
+    }
   })
-  plate(f, p, 0, 0.012)
+  return out
 }
 // From inside the patio: broad panes with bent leads round a dark bird-like mass, by upright bars.
 export function northGlass(f: Form) {

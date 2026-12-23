@@ -104,7 +104,15 @@ const fittings = {
   linaFar: { cover: screened, top: 3.948, reach: 1.695, drop: 1.565, pivot: 2.32, linen: 0xd9cfba },
   railNear: { cover: taut, top: 3.705, reach: 1.412, drop: 1.404, pivot: 2.204, linen: 0xd3c2a0 },
   railFar: { cover: loose, top: 3.705, reach: 1.63, drop: 1.262, pivot: 2.286, linen: 0xcbb084 },
-  opposite: { cover: taut, top: 3.705, reach: 0.95, drop: 1.17, pivot: 2.48, linen: 0xc9b478, wide: 0.955 },
+  opposite: {
+    cover: taut,
+    top: 3.705,
+    reach: 0.95,
+    drop: 1.17,
+    pivot: 2.48,
+    linen: 0xc9b478,
+    wide: 0.955,
+  },
 }
 export function shade(
   put: Put,
@@ -120,7 +128,19 @@ export function shade(
   put(cover, m.awning, linen, 0, top, depth, 3.654 * wide, drop, reach)
   put(cube, m.bronze, iron, 0, top + 0.031, 0.024, 3.7 * wide, 0.072, 0.068)
   put(rod, m.bronze, iron, 0, top, depth, 0.019 * drop, 3.64 * wide, 0.019 * drop, 0, Math.PI / 2)
-  put(rod, m.bronze, iron, 0, foot, depth + reach, 0.0125 * drop, 3.64 * wide, 0.0118 * reach, 0, Math.PI / 2)
+  put(
+    rod,
+    m.bronze,
+    iron,
+    0,
+    foot,
+    depth + reach,
+    0.0125 * drop,
+    3.64 * wide,
+    0.0118 * reach,
+    0,
+    Math.PI / 2,
+  )
   const span = Math.hypot(reach, foot - pivot)
   for (const i of [-1, 1]) {
     const x = i * 1.806 * wide

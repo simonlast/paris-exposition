@@ -3,7 +3,7 @@ import { bush } from '../gardens.ts'
 import { flagstone, box, group, groundSheet, quayBox, stone } from '../kit.ts'
 import { bank, deck, flights, joint, landings, lineAt, lipWidth, notch, reach } from './quayPlan.ts'
 import { frames, toPlate, type Plate } from './plan.ts'
-import { souks } from './souksPlan.ts'
+import { footing, souks } from './souksPlan.ts'
 
 // The low quay of the Cours Albert Ier, cut out of the bank. The lines come from
 // plates IX and XI, the heights from an air photograph; see quayPlan.ts. The
@@ -129,6 +129,14 @@ export function albertQuay() {
           }
         }
       }
+      // Nobody photographed what carries the deck of the souks. The wall of the bank goes on
+      // round it, with the same coping. The coping lies 5 cm below the floor of the deck.
+      if (plate === 'XI')
+        for (const [x0, x1, z1] of footing) {
+          const [x, z0] = [(x0 + x1) / 2, souks.north]
+          quayBox(x, -9, (z0 + z1) / 2, x1 - x0 + 0.1, 9 + souks.coping - 0.13, z1 - z0 + 0.1, pale)
+          box(x, souks.coping - 0.14, (z0 + z1) / 2, x1 - x0 + 0.24, 0.14, z1 - z0 + 0.24, stone)
+        }
       // The hedge that plate IX draws along the strip below Horticulture.
       if (plate === 'IX')
         for (let x = -134; x < -60; x += 0.62) {
@@ -143,7 +151,7 @@ export function albertQuay() {
     const plate = x === reach.west ? 'XI' : 'IX'
     const u = toPlate(plate, x, x === reach.west ? 5 : -45)[0]
     const part = bank.find((b) => b.plate === plate)!
-    const [p, q] = [lineAt(part.parapet, u), lineAt(part.lip, u) + 12]
+    const [p, q] = [lineAt(part.parapet, u), lineAt(part.lip, u) + (x === reach.west ? 12 : lipWidth)]
     inFrame(plate, () => {
       quayBox(u, -9, (p + q) / 2, q - p, 8.99, 0.8, pale, 90)
       box(u, 0, (p + q) / 2, 0.47, 0.66, q - p, stone)

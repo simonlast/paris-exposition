@@ -16,6 +16,7 @@ import {
   planting,
   sheet,
   slab,
+  softSlab,
   turned,
   vase,
 } from '../southKit.ts'
@@ -24,6 +25,7 @@ import { dado, pier as carvedPier, rail as handrail } from './courtPier.ts'
 import { painting } from '../paintings.ts'
 import { axis as middle, frames, front, landing, range, yard } from './courtSites.ts'
 import { gateLeaf } from './courtGate.ts'
+import { courtPaving } from './courtPaving.ts'
 import { courtSides } from './courtSides.ts'
 import { lalique } from './lalique.ts'
 
@@ -277,7 +279,10 @@ function doorway(x: number) {
 }
 const bench = () => {
   const c = 0xffffff,
-    parts = [slab(0, 0, 0.42, 1.72, 0.42, 0.75, 0xdcd8d1), slab(0, 0.42, 0.45, 1.7, 0.07, 0.8, c)]
+    parts = [
+      softSlab(0, 0, 0.42, 1.72, 0.42, 0.75, 0xdcd8d1),
+      softSlab(0, 0.42, 0.45, 1.7, 0.07, 0.8, c),
+    ]
   for (const s of both) {
     const p = new Shape()
     p.moveTo(-0.42, 0)
@@ -599,9 +604,9 @@ function cloister(run: number, murals: string[], key: string) {
         r = run / 2 + yard.cut - canopy,
         mid = (r - l) / 2
       return fuse(
-        slab(mid, 6.5, canopy, l + r, 0.12, 0.16, 0xe3ded6),
-        slab(mid, 6.62, canopy + 0.03, l + r, 0.2, 0.24, 0xffffff),
-        slab(mid, 6.82, canopy + 0.08, l + r, 0.07, 0.36, 0xffffff),
+        softSlab(mid, 6.5, canopy, l + r, 0.12, 0.16, 0xe3ded6),
+        softSlab(mid, 6.62, canopy + 0.03, l + r, 0.2, 0.24, 0xffffff),
+        softSlab(mid, 6.82, canopy + 0.08, l + r, 0.07, 0.36, 0xffffff),
       )
     },
     0,
@@ -738,14 +743,14 @@ function laurel(at: (along: number, out: number) => [number, number], seed: numb
   grow('laurelSprig', tufts)
 }
 // One side of the pool's rim, laid in small stones: rows of blue drops in white
-// outlines on ochre, grey and pale green, then a gilt line and a white zigzag a
-// step lower. Drawn from A47125S and A47122S at full size.
+// outlines on pale ochre, grey and green, then a gilt line and a white band with a thin
+// zigzag a step lower. Drawn from A47125S and A47122S, laid flat at full size.
 function mosaic(seed: number) {
   const roll = dice(seed * 77 + 41),
     t = Math.tan(oct),
     [inner, step, outer] = [2.73, 2.81, 3.16],
-    ground = [0xb7ab82, 0xc9c19e, 0xa9b4a8, 0xd4d2c9, 0x9aa9ad, 0xbfae7c, 0xc4c3b0]
-  const lift = (r: number) => (r < step ? -0.1 : -0.062 + ((r - step) / (outer - step)) * 0.115)
+    ground = [0xcdc7ae, 0xd6d2c0, 0xc4cbc4, 0xdcdad2, 0xb9c4c8, 0xcdc097, 0xd2d0c2]
+  const lift = (r: number) => (r < step ? -0.086 : -0.062 + ((r - step) / (outer - step)) * 0.115)
   // [distance from the middle, half length, half width, shift] of every row.
   const rows = [
     [3.135, 0.045, 0.055, 0.5],
@@ -768,21 +773,22 @@ function mosaic(seed: number) {
     return near
   }
   const paint = (x: number, r: number) => {
-    if (r < inner + 0.008) return 0x73839a
-    if (r < step - 0.012) {
-      const k = Math.abs(((((x / 0.052) % 1) + 1) % 1) - 0.5) * 2
-      return k > (r - inner - 0.008) / (step - inner - 0.02) ? 0x71819b : 0xe2e1da
+    if (r < step - 0.008) {
+      // One thin blue line runs in points along a white band.
+      const k = Math.abs(((((x / 0.052) % 1) + 1) % 1) - 0.5) * 2,
+        v = (r - inner) / (step - 0.008 - inner)
+      return Math.abs(0.12 + 0.76 * k - v) < 0.14 ? 0x8f9cb2 : 0xe2e2dd
     }
-    if (r < step + 0.012) return 0xa39268
-    if (r > outer - 0.014) return 0x3e4658
+    if (r < step + 0.006) return 0xb7a572
+    if (r > outer - 0.008) return 0x6d7688
     const d = drops(x, r)
-    if (d < 0.78) return roll() < 0.5 ? 0x64748f : 0x7383a0
-    if (d < 1.2) return 0xe7e6e0
+    if (d < 0.78) return roll() < 0.5 ? 0x858ea2 : 0x949db0
+    if (d < 1.2) return 0xeceae4
     // Loose arcs of one colour run round the drops.
     return ground[Math.floor(d * 5 + 1.6 * roll()) % ground.length]
   }
-  const n = 210,
-    m = 34
+  const n = 280,
+    m = 46
   const level = (v: number) => inner + v * (outer - inner)
   return sheet(
     n,
@@ -794,64 +800,6 @@ function mosaic(seed: number) {
     (x, _, z) => paint(x, z),
     true,
   )
-}
-// Narrow brown stones laid in rows inside the hedges, with a broad pale band
-// round the pool. A47125S.
-function paving() {
-  const roll = dice(471),
-    parts: T.BufferGeometry[] = [],
-    reach = yard.hedge - 0.32,
-    long = 0.62,
-    deep = 0.24
-  for (let j = 0; j < (2 * reach) / deep; j++) {
-    const v = -reach + (j + 0.5) * deep,
-      push = roll()
-    for (let i = -1; i < (2 * reach) / long; i++) {
-      const u = -reach + (i + 0.5 + push) * long
-      if (Math.abs(u) > reach - long / 2) continue
-      // A stone that would run in under the rim of the pool is cut short of it.
-      const near = Math.max(0, Math.abs(v) - deep / 2),
-        rim = near > 3.3 ? 0 : Math.min(3.3, 3.3 * Math.SQRT2 - near),
-        from = Math.max(Math.abs(u) - long / 2, rim),
-        to = Math.abs(u) + long / 2
-      if (rim && to - from < 0.05) continue
-      const cut = rim && from === rim
-      const g = slab(
-        cut ? (Math.sign(u) * (from + to)) / 2 : u,
-        0,
-        v,
-        (cut ? to - from : long) - 0.008,
-        0.016 + 0.004 * roll(),
-        deep - 0.008,
-        [0xa08d74, 0x94826b, 0xab987d, 0x9a866a, 0x8d7c67][Math.floor(roll() * 5)],
-      )
-      parts.push(g)
-    }
-  }
-  // Four pale slabs join that band to the heads of the channels.
-  for (let i = 0; i < 4; i++)
-    parts.push(slab(0, 0, 4.18, 1.2, 0.028, 1.3, 0xe2ded7).rotateY(((2 * i + 1) * Math.PI) / 4))
-  parts.push(
-    turned(
-      [
-        [3.6 / Math.cos(oct), 0.03],
-        [(3.1 * yard.pool) / Math.cos(oct), 0.03],
-      ],
-      8,
-      0xe2ded7,
-      oct,
-    ),
-    turned(
-      [
-        [3.6 / Math.cos(oct), 0],
-        [3.6 / Math.cos(oct), 0.03],
-      ],
-      8,
-      0xe2ded7,
-      oct,
-    ),
-  )
-  return fuse(...parts)
 }
 // Read from A46172S, where one stands 8 m from the camera: a hexagonal pillar
 // with a carved band, a capital of dark glazed heads, a broad hexagonal tray cut
@@ -1041,9 +989,9 @@ function pool() {
 }
 const poolWater = () => {
   const g = fuse(
-    slab(-1.98, 0, -0.3, 1, 0.09, 0.75, 0xffffff),
-    slab(-0.3, 0, -1.98, 0.75, 0.09, 1, 0xffffff),
-    slab(0, 0, 0, 1.7, 0.09, 1.7, 0xffffff),
+    softSlab(-1.98, 0, -0.3, 1, 0.09, 0.75, 0xffffff),
+    softSlab(-0.3, 0, -1.98, 0.75, 0.09, 1, 0xffffff),
+    softSlab(0, 0, 0, 1.7, 0.09, 1.7, 0xffffff),
   )
   g.name = 'glazed-water court'
   return g
@@ -1167,7 +1115,7 @@ function garden() {
   for (const i of [2, 1, 0]) ring(steps[i], steps[i + 1] + 0.02, strip + (i + 1) * rise, 0.55, 1.9)
   ring(yard.hedge - 0.32, steps[0] + 0.02, strip, 0.7, 1.1)
   const edge = yard.hedge
-  relief('court-paving', paving, axis, level, z, 1, 1, 1, 0xffffff)
+  relief('court-paving', courtPaving, axis, level, z, 1, 1, 1, 0xffffff)
   // The garden's floor runs on under the gates to a pale sill. A47172.
   const sill = [inside, yard.hedge + yard.sill]
   for (const s of both)
@@ -1207,14 +1155,17 @@ function garden() {
         for (const f of [kite, twin])
           turfed(
             f(0.25).map(([x, y]) => [x, -y] as const),
-            () => 0.105,
+            () => 0.045,
             { tile: 0.3, trim: true, mown: 0.7 },
           )
         relief(
           'court-bed',
           () => {
             return fuse(
-              ...[kite, twin].flatMap((f) => [flat(f(0), 0.07, 0xe1dcd4), flat(f(0.25), 0.1, 0x62753a)]),
+              ...[kite, twin].flatMap((f) => [
+                flat(f(0), 0.03, 0xe1dcd4),
+                flat(f(0.25), 0.042, 0x4c5a2c),
+              ]),
             )
           },
           0,
@@ -1226,14 +1177,17 @@ function garden() {
           0xffffff,
         )
         const lawn = kite(0.25).map(([x, z]) => [x, -z] as const)
-        heartBed(lawn, { y: 0.1, low: 0.7, grass: 0.32, band: 0.5 })
+        heartBed(lawn, { y: 0.042, low: 0.7, grass: 0.38, band: 0.44, shade: 0.6 })
         heartBed(
           lawn.map(([x, z]) => [-z, -x] as const),
-          { y: 0.1, low: 0.7, grass: 0.32, band: 0.5 },
+          { y: 0.042, low: 0.7, grass: 0.38, band: 0.44, shade: 0.6 },
         )
         group(0, 0, 0, 45, () => {
-          for (const q of both) box(q * 0.27, 0, -7.15, 0.26, 0.1, 4.7, 0xe1dcd4)
-          box(0, 0.01, -7.15, 0.28, 0.03, 4.7, 0x4d5a5a)
+          // The channel is a hand wide, with a ledge a finger lower along one side (A47172).
+          box(-0.25, 0, -7.15, 0.3, 0.045, 4.7, 0xe1dcd4)
+          box(0.28, 0, -7.15, 0.24, 0.045, 4.7, 0xe1dcd4)
+          box(0.11, 0, -7.15, 0.1, 0.024, 4.7, 0xd3cec4)
+          box(-0.02, 0, -7.15, 0.16, 0.005, 4.7, 0x55534b)
           relief('court-jar-foot', jarFoot, 0, 0, -yard.jar, 1, 1, 1, 0xffffff)
           const corner = s < 0 ? (t < 0 ? 'SE' : 'NE') : t < 0 ? 'SW' : 'NW'
           relief(
@@ -1297,9 +1251,9 @@ function garden() {
           sheet(
             110,
             6,
-            (u, v) => [(u - 0.5) * 2 * 2.735 * Math.tan(oct), -0.1 - 0.1 * v, 2.735],
+            (u, v) => [(u - 0.5) * 2 * 2.735 * Math.tan(oct), -0.086 - 0.114 * v, 2.735],
             (x, y) => {
-              const v = (-0.1 - y) / 0.1
+              const v = (-0.086 - y) / 0.114
               if (v < 0.17 || v > 0.83) return 0xa8986f
               return Math.abs((x / 0.19) % 1) > 0.16 && v > 0.32 && v < 0.68 ? 0x7d8a99 : 0xcecdc6
             },
@@ -1316,11 +1270,11 @@ function garden() {
         ),
         turned(
           [
-            [3.41, 0],
-            [3.41, 0.07],
+            [3.16 / Math.cos(oct), 0],
+            [3.16 / Math.cos(oct), 0.053],
           ],
           8,
-          0xe1dcd5,
+          0xd3d3cf,
           oct,
         ),
       )
@@ -1360,6 +1314,8 @@ function garden() {
   // Pylon, widths and levels from A47125S and A47172 solved together. The four faces
   // stand 2 cm proud of the core.
   const [foot, head] = [0.855, 2.66]
+  // A fifth darker than the white walls, and a warm grey (A47125S).
+  const grey = 0xdcd7ca
   for (const [y, w, h] of [
     [yard.water - 0.1, 1.08, 0.265 - yard.water],
     [0.165, 1.02, 0.125],
@@ -1369,18 +1325,18 @@ function garden() {
     [head, 0.61, 0.09],
     [head + 0.09, 0.51, 0.05],
   ] as const)
-    box(axis, y, z, w, h, w, pale)
-  drum(axis, head + 0.14, z, 0.35, 0.07, pale, 4, 0.05)
+    box(axis, y, z, w, h, w, grey)
+  drum(axis, head + 0.14, z, 0.35, 0.07, grey, 4, 0.05)
   for (let i = 0; i < 4; i++)
     group(axis, 0, z, i * 90, () => {
       // The frame of the carving, which itself stands in src/sculptureSites.ts.
-      for (const q of both) box(q * 0.283, foot, 0.33, 0.09, head - foot, 0.11, pale)
+      for (const q of both) box(q * 0.283, foot, 0.33, 0.09, head - foot, 0.11, grey)
       for (const [y, h] of [
         [foot, 0.125],
         [head - 0.125, 0.125],
       ])
-        box(0, y, 0.33, 0.48, h, 0.11, pale)
-      box(0.325, foot, 0.325, 0.07, head - foot, 0.07, pale)
+        box(0, y, 0.33, 0.48, h, 0.11, grey)
+      box(0.325, foot, 0.325, 0.07, head - foot, 0.07, grey)
     })
 }
 function corners() {

@@ -345,7 +345,7 @@ function stall(f: Form, s: Stall, i: number) {
       else f.quad(q, p, t, r)
     }
     sheets(f, e, ex, z0, z1, i)
-    f.use('plaster', paint.deep)
+    f.use('plaster', paint.soffit)
     quad(0, false, z0, g - 0.03)
     for (let z = z0 - 0.17; z > g; z -= 0.17)
       f.bar([0, peak - 0.004, z], [e * ex, ey - 0.004, z], 0.006, 0.004)
@@ -373,7 +373,7 @@ function stall(f: Form, s: Stall, i: number) {
   }
   // Rail that keeps visitors off the glass. The shop by the arch has none.
   if (i === 7) return
-  f.use('plaster', 0x4c5a6c)
+  f.use('plaster', 0x58616e)
   // It ends a hand's breadth past its last post. Two joined shops share the one between them.
   const [l, r] = [-w / 2 + (inside < 0 ? -0.05 : 0.05), w / 2 + (inside > 0 ? 0.05 : 0.27)]
   f.box((l + r) / 2, 0.75, 0.7, r - l, 0.07, 0.05, 0.006)

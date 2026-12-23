@@ -18,10 +18,11 @@ import {
   bows,
   courtFloor,
   depth,
+  fall,
   figure,
+  floorAt,
   gallery,
   jar,
-  level,
   pylons,
   terrace,
   turn,
@@ -43,6 +44,7 @@ const plaster = 0xf5f2ec,
   lip = 0x85868a,
   // Feet go down past the lower court.
   deep = -0.4,
+  tread = 0xdcd9d1,
   sill = 0.816,
   head = 3.4,
   // Under side of the lowest metal lip.
@@ -131,7 +133,9 @@ function rosetteCloth() {
         (t, k) => {
           const a = -t * Math.PI * 2,
             // Hand-sewn cord: no ring is quite round.
-            q = r * (1 + 0.07 * Math.sin(2 * a + 40 * u) + 0.05 * Math.sin(3 * a + 70 * v)) - (1 - k) * wide
+            q =
+              r * (1 + 0.07 * Math.sin(2 * a + 40 * u) + 0.05 * Math.sin(3 * a + 70 * v)) -
+              (1 - k) * wide
           return spread(u + (Math.cos(a) * q) / 1.7, v + (Math.sin(a) * q) / 1.5, 0.004)
         },
         colour,
@@ -151,7 +155,8 @@ function rosetteCloth() {
       continue
     placed.push([u, v, r])
     const tone = [0x82858f, 0x62656f, 0x8c8478][placed.length % 3]
-    for (const k of r > 0.055 ? [1, 0.78, 0.54, 0.3] : [1, 0.6]) ring(u, v, r * k, k === 1 ? 0.013 : 0.009, tone)
+    for (const k of r > 0.055 ? [1, 0.78, 0.54, 0.3] : [1, 0.6])
+      ring(u, v, r * k, k === 1 ? 0.013 : 0.009, tone)
     ring(u, v, r * 0.14, r * 0.14, tone)
   }
   // The broad pale border. At the lower right corner it is turned in, and cuts
@@ -161,7 +166,8 @@ function rosetteCloth() {
     [0.95, 0.994],
   ])
     parts.push(sheet(2, 26, (u, v) => spread(a + (b - a) * u, v, 0.006), 0x6e717c))
-  const turnedIn = (u: number, v: number, w: number) => spread(0.72 + 0.23 * v + 0.05 * u * w, 0.02 + 0.2 * v - 0.03 * u * w, 0.012)
+  const turnedIn = (u: number, v: number, w: number) =>
+    spread(0.72 + 0.23 * v + 0.05 * u * w, 0.02 + 0.2 * v - 0.03 * u * w, 0.012)
   parts.push(sheet(2, 8, (u, v) => turnedIn(1 - u, v, 1), 0x767983))
   return fuse(...parts)
 }
@@ -218,54 +224,95 @@ function lozenge(x: number, y: number, z: number) {
   beam(x, y, z + 0.008, x, y + 0.6, z + 0.008, 0.01, 0.01, lead)
   beam(x - 0.2, y + 0.38, z + 0.008, x + 0.2, y + 0.38, z + 0.008, 0.01, 0.01, lead)
 }
-const glassy = -0.13
+// Each window is two panes that meet in a flat point towards the court. In A45499S the pane
+// to the right of the bar in the cut corner mirrors the nude on the lawn, 36.22, 205.27. So it
+// turns 24 degrees from the wall, and a degree less loses her behind the reveal. The sunlit
+// ledge before the glass in the same plate, and the bent sill, show the point as well.
+const point = -0.07,
+  ends = -0.64,
+  behind = -1.2
+// Dull dark linings that close in behind the glass, as the windows meet at the cut corners.
+function showroom(half: number, bar: number) {
+  const narrow = half - 0.29,
+    dark = 0x0a0a0e
+  const front = (u: number) =>
+    [
+      [-half, ends],
+      [bar, point],
+      [half, ends],
+    ][Math.round(u * 2)]
+  const wall = (x: number, z: number, X: number, Z: number) =>
+    sheet(1, 1, (u, v) => [x + (X - x) * u, v * (head - sill), z + (Z - z) * u], dark)
+  const level = (y: number, up: boolean, colour: number) =>
+    sheet(
+      2,
+      1,
+      (u, v) => {
+        const [x, z] = front(u),
+          far = -narrow + 2 * narrow * u
+        return [x + (far - x) * v, y, z + (behind - z) * v]
+      },
+      colour,
+      !up,
+    )
+  return fuse(
+    wall(-half, ends, -narrow, behind),
+    wall(-narrow, behind, narrow, behind),
+    wall(narrow, behind, half, ends),
+    level(0.012, true, 0x2b2826),
+    level(head - sill - 0.002, false, dark),
+  )
+}
 function showcase(w: number, i: number) {
   const open = w - 0.47,
-    high = head - sill
-  // A dull dark board. As a plain box it took the grain of the plastered walls, which
-  // showed through the glass as fine scratches.
+    half = open / 2,
+    high = head - sill,
+    bar = i === 1 ? -0.02 : 0.13
   relief(
-    'clichy-back',
-    () => sheet(1, 1, (u, v) => [u - 0.5, v, 0], 0x0a0a0e),
+    `clichy-showroom ${w.toFixed(2)} ${bar}`,
+    () => showroom(half, bar),
     0,
     sill,
-    -0.435,
-    w - 0.1,
-    high,
+    0,
+    1,
+    1,
     1,
     0xffffff,
   )
-  box(0, sill, -0.29, open + 0.1, 0.012, 0.3, 0x2b2826)
   for (const s of both) {
-    // Deep white reveals, and dark linings behind the glass.
-    flush(s * (w / 2 - 0.118), -0.215, 0.242, 0.43)
-    box(s * (open / 2 - 0.004), sill, glassy - 0.16, 0.012, high, 0.3, 0x0d0d11)
-    box(s * (open / 2 - 0.014), sill, glassy, 0.028, high, 0.045, lead)
+    // Deep white reveals.
+    flush(s * (w / 2 - 0.118), -0.34, 0.242, 0.68)
+    box(s * (half - 0.014), sill, ends, 0.028, high, 0.045, lead)
     // The arms of the rolled awning hang down either side.
-    const x = s * (open / 2 + 0.07)
+    const x = s * (half + 0.07)
     beam(x, head - 0.02, 0.035, x + 0.02 * s, head - 1.04, 0.05, 0.012, 0.012, ink)
     // A cord with a wooden toggle hangs from the left one. A45499S.
     if (s < 0) {
       beam(x - 0.02, head - 1.04, 0.05, x - 0.045, sill + 0.14, 0.02, 0.004, 0.004, ink)
       drum(x - 0.037, sill + 0.34, 0.03, 0.017, 0.055, ink, 8)
     }
+    // One pane, from the bar to the reveal, in its own frame.
+    const long = s * half - bar,
+      wide = Math.hypot(long, ends - point),
+      turned = (Math.atan2(point - ends, Math.abs(long)) * 180) / Math.PI
+    group(bar + long / 2, 0, (point + ends) / 2, -s * turned, () => {
+      for (const y of [sill, head - 0.032]) box(0, y, 0, wide, 0.032, 0.04, lead)
+      hangPane(0, (sill + head) / 2, 0.012, wide - 0.05, high - 0.06)
+    })
   }
   box(0, head - 0.045, 0.03, open + 0.24, 0.03, 0.035, 0x4b4640)
-  for (const y of [sill, head - 0.032]) box(0, y, glassy, open, 0.032, 0.05, lead)
-  const bar = i === 1 ? -0.14 : 0.11
-  box(bar, sill, glassy + 0.004, 0.024, high, 0.034, 0x6d665c)
-  hangPane(0, (sill + head) / 2, glassy + 0.012, open - 0.05, high - 0.06)
+  box(bar, sill, point, 0.028, high, 0.03, 0x6d665c)
   if (i === 1) {
-    relief('clichy-cloth', rosetteCloth, 0.33, sill, -0.3, 1, 1, 1, 0xffffff)
-    lozenge(0.36, sill + 1.72, -0.29)
+    relief('clichy-cloth', rosetteCloth, 0.13, sill + 0.012, -0.62, 1.02, 1.02, 1, 0xa09ea2)
+    lozenge(0.19, sill + 1.75, -0.55)
     return
   }
-  const at = i === 2 ? 0.3 : i === 0 ? -0.35 : 0.2
-  relief('clichy-pleats', pleated, at, sill + 0.012, -0.33, 1.07, 1.8, 1, 0xffffff)
-  box(at, sill + 1.8, -0.33, 1.12, 0.02, 0.05, 0x6b6156)
+  const at = i === 2 ? 0.42 : i === 0 ? -0.35 : 0.2
+  relief('clichy-pleats', pleated, at, sill + 0.012, -0.76, 1.09, 1.83, 1, 0xffffff)
+  box(at, sill + 1.83, -0.76, 1.14, 0.02, 0.05, 0x6b6156)
   // The long window holds a second, lower length to the left. A45499S.
-  if (i === 2) relief('clichy-pleats', pleated, -0.8, sill + 0.012, -0.31, 0.76, 1.1, 0.8, 0xffffff)
-  if (i === 2) box(at + 0.42, sill + 1.6, -0.27, 0.18, 0.08, 0.006, 0x8f8d86)
+  if (i === 2) relief('clichy-pleats', pleated, -0.67, sill + 0.012, -0.76, 0.78, 1.12, 0.8, 0xffffff)
+  if (i === 2) box(at + 0.43, sill + 1.63, -0.68, 0.18, 0.08, 0.006, 0x8f8d86)
 }
 // Only a stand-in until the shop windows' own mirrors take the panes over.
 function vase() {
@@ -364,7 +411,12 @@ function gilded(high: number, wear: number) {
     ...plan.map(([ax, az], i) => {
       const [bx, bz] = plan[(i + 1) % plan.length]
       const across = Math.round(96 * Math.hypot(bx - ax, bz - az))
-      return sheet(across, Math.round(high * 19), (u, v) => [ax + (bx - ax) * u, v * high, az + (bz - az) * u], paint)
+      return sheet(
+        across,
+        Math.round(high * 19),
+        (u, v) => [ax + (bx - ax) * u, v * high, az + (bz - az) * u],
+        paint,
+      )
     }),
   )
 }
@@ -653,7 +705,13 @@ function mast(turn: number, pylon: number, wear: number) {
     group(x - 0.03, tall, 0, turn, () => {
       rod(outline(0), 0.028)
       rod(outline(0.15), 0.022)
-      rod([[-0.85, 0.52], [0.85, 0.52]], 0.018)
+      rod(
+        [
+          [-0.85, 0.52],
+          [0.85, 0.52],
+        ],
+        0.018,
+      )
       for (const line of screenRods) rod(line, 0.012, bronze)
     })
     beam(x + 0.1, tall + 0.95, 0, 3.7, tall, 0, 0.02, 0.02, lead)
@@ -697,6 +755,9 @@ function step(y: number, high: number, by: number, thin: number) {
     )
   slabOf('clichy-step', inset(by), y, high, plaster)
   slabOf('clichy-step-lip', inset(by - 0.065), y + high, thin, lip)
+  // White again behind the lip. An air photograph of 9 October 1925 (IGN D-117_0035)
+  // shows every tread white, and only the flat top grey.
+  slabOf('clichy-tread', inset(by + 0.03), y + high + thin - 0.003, 0.006, tread)
   clips(y + high + thin, inset(by - 0.04))
 }
 // Small clips hold the lips down, 1.3 m apart.
@@ -723,18 +784,40 @@ function clips(y: number, ring: number[][]) {
 // Wall between sill and window head. A plain box would round its edges and show a
 // joint, but this wall is one coat. A45499S.
 const flush = (x: number, z: number, w: number, d: number) =>
-  relief('clichy-wall', () => new ExtrudeGeometry(new Shape([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([a, b]) => new Vector2(a, b))), { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2), x, sill, z, w, head - sill, d, plaster)
+  relief(
+    'clichy-wall',
+    () =>
+      new ExtrudeGeometry(
+        new Shape(
+          [
+            [-0.5, -0.5],
+            [0.5, -0.5],
+            [0.5, 0.5],
+            [-0.5, 0.5],
+          ].map(([a, b]) => new Vector2(a, b)),
+        ),
+        { depth: 1, bevelEnabled: false },
+      ).rotateX(-Math.PI / 2),
+    x,
+    sill,
+    z,
+    w,
+    head - sill,
+    d,
+    plaster,
+  )
 function pavilion(turn: number, pylon: number, wear: number) {
   course(deep, courtFloor + 0.126 - deep, 0.184, base)
   course(courtFloor + 0.124, 0.057, 0.196, edge)
   course(courtFloor + 0.181, sill - courtFloor - 0.181, 0, plaster)
   course(sill - 0.036, 0.036, 0.024, edge)
-  course(sill, head - sill, -0.497, 0x141317)
+  course(sill, head - sill, -1.45, 0x141317)
   course(head, rim - 0.116 - head, 0, plaster)
   // A shallow cove, then on every step a sheet-metal lip that stands clear of
   // the wall and throws a thin shadow on it. A45499S.
   relief('clichy-cove', cove, cx, rim - 0.12, cz, 1, 1, 1, edge)
   course(rim, 0.013, 0.138, lip)
+  course(rim + 0.01, 0.006, 0.03, tread)
   // The upper steps stand well back, so their cut corners grow shorter. A45499S
   // shows 285 and 135 pixels of them over the 478 of the front.
   step(4.932, 0.685, 1.45, 0.013)
@@ -746,7 +829,7 @@ function pavilion(turn: number, pylon: number, wear: number) {
   mast(turn, pylon, wear)
   // The glazed roof light, dark from above in the aerial plan.
   box(7.35, 6.27, -6, 5.6, 0.3, 6.7, plaster)
-  box(7.35, 6.57, -6, 5.3, 0.1, 6.4, 0x6d7378)
+  box(7.35, 6.57, -6, 5.3, 0.1, 6.4, 0xb0b2b0)
   for (let i = -3; i <= 3; i++) box(7.35 + i * 0.84, 6.61, -6, 0.05, 0.09, 6.4, lead)
   for (let i = 0; i < perimeter.length; i++) {
     const [x, z] = perimeter[i],
@@ -769,6 +852,22 @@ function pavilion(turn: number, pylon: number, wear: number) {
         wall(0, from)
         wall(w - 0.075, w)
         lettering('north', w / 2 - 1.56, head, 0)
+      } else if (i === 4) {
+        // The northern one has a window by the corner and a doorway toward the road by the
+        // river. IGN D-117_0035. The leaves of the door are inferred.
+        const wide = 3.2,
+          from = w - 0.075 - wide,
+          [a, b] = [2.5, 4.15]
+        group(from + (wide - w) / 2, 0, 0, 0, () => showcase(wide, 4))
+        wall(0, from)
+        wall(w - 0.075, w)
+        const mid = (a + b - w) / 2
+        box(mid, 0, 0.03, b - a + 0.2, head, 0.1, edge)
+        for (const k of both) {
+          box(mid + (k * (b - a)) / 4, 0.03, 0.055, (b - a) / 2 - 0.02, head - 0.13, 0.07, 0x2b2927)
+          box(mid + (k * (b - a)) / 4, 0.9, 0.06, (b - a) / 2 - 0.22, head - 1.2, 0.07, 0x1c1f22)
+          box(mid + k * 0.07, 1.25, 0.11, 0.025, 0.35, 0.03, lip)
+        }
       } else if (i < 2 || i === 5) showcase(w, i === 5 ? 6 : i)
       else wall(0, w)
       // The west face carries three lines too. Too oblique to read, so they repeat.
@@ -782,7 +881,8 @@ function pavilion(turn: number, pylon: number, wear: number) {
 // A stone edge filled with earth, from one corner to the other.
 function trough(x: number, X: number, z: number, Z: number) {
   const u = (x + X) / 2,
-    v = (z + Z) / 2
+    v = (z + Z) / 2,
+    level = floorAt(u) - 0.02
   for (const s of both) {
     box(u + s * ((X - x) / 2 - 0.045), level, v, 0.09, 0.17, Z - z, base)
     box(u, level, v + s * ((Z - z) / 2 - 0.045), X - x - 0.18, 0.17, 0.09, base)
@@ -807,7 +907,7 @@ function strip(
   for (let i = 0; i < rows; i++) {
     const u = x + ((i + 0.5) * (X - x)) / rows
     thicket(kind, [u, z + 0.02 * i], [u, Z - 0.015 * i], Math.max(1, Math.round((Z - z) / each)), {
-      y: level + lift,
+      y: floorAt(u) + lift,
       size,
       depth: (0.8 * (X - x)) / rows,
       uneven,
@@ -846,7 +946,7 @@ function inner(z: number, Z: number, cannas: number[]) {
     grow('canna', [
       {
         x: to - 0.62 + 0.12 * Math.sin(i * 5),
-        y: level + 0.1,
+        y: floorAt(to) + 0.1,
         z: v,
         size: 0.95,
         height: 0.86 - 0.12 * (i % 2),
@@ -925,6 +1025,7 @@ function steps() {
     center = g.entry,
     span = g.tread * g.count,
     x = g.edge - span,
+    level = floorAt(g.edge),
     w = g.half * 2
   for (let i = 0; i < g.count; i++) {
     box(x + (i + 0.5) * g.tread, deep, center, g.tread, courtFloor + (i + 1) * g.rise - deep, w, plaster)
@@ -932,12 +1033,24 @@ function steps() {
   }
   for (const l of both) {
     const z = center + l * (g.half + 0.1)
-    relief('clichy-grade', grass, (x + g.edge) / 2, courtFloor, z, span, level - courtFloor, 0.2, plaster)
+    relief(
+      'clichy-grade',
+      grass,
+      (x + g.edge) / 2,
+      courtFloor,
+      z,
+      span,
+      level - courtFloor,
+      0.2,
+      plaster,
+    )
     const a = l < 0 ? g.north : center + g.half + 0.2,
       b = l < 0 ? center - g.half - 0.2 : g.south
     const side = (a + b) * 0.5
-    slope('clichy-slope' + l, x, g.edge, side, b - a, courtFloor + 0.13, level + 0.03)
-    box(x - 0.05, deep, side, 0.13, courtFloor + 0.153 - deep, b - a, base)
+    slope('clichy-slope' + l, g.bank + 0.12, g.edge, side, b - a, courtFloor + 0.19, level + 0.03)
+    // The kerb is a little higher than the plinth it meets, under a thin coping.
+    box(g.bank + 0.075, deep, side, 0.13, courtFloor + 0.165 - deep, b - a, base)
+    box(g.bank + 0.075, courtFloor + 0.163, side, 0.15, 0.057, b - a, edge)
     box(g.edge + 0.069, level - 0.04, z, 0.139, 0.202, 0.2, edge)
     box(x - 0.05, deep, z + l * 0.07, 0.34, courtFloor + 0.26 - deep, 0.34, edge)
   }
@@ -957,22 +1070,27 @@ function arcade() {
     cap = 0.31
   // Cast in large slabs, like the walk before the shops, which it joins without
   // a kerb. A45571X.
-  box((g.edge + g.back) * 0.5, 0, z, g.back - g.edge, level - 0.05, d, 0xb5aa97)
   const slabs = 13,
     each = d / slabs,
     joints = [g.edge, beds[0].to - 0.05, 49.4, beds[1].from + 0.1, beds[1].to - 0.05, g.back + 0.36]
+  for (let j = 1; j < joints.length; j++) {
+    const X = Math.min(g.back, joints[j])
+    box((joints[j - 1] + X) / 2 - 0.01, 0, z, X - joints[j - 1] + 0.02, floorAt(joints[j - 1]) - 0.06, d, 0xb5aa97)
+  }
   for (let i = 0; i < slabs; i++)
     for (let j = 1; j < joints.length; j++) {
       const u = joints[j - 1],
         X = joints[j]
       flagstone(
         (u + X) / 2,
-        level - 0.05,
+        floorAt((u + X) / 2) - 0.05,
         g.north + (i + 0.5) * each,
         X - u - 0.006,
         0.05,
         each - 0.006,
         [0xdad7cf, 0xd3d0c7, 0xdfdcd4][(i * 5 + j * 2) % 3],
+          0,
+          Math.atan(fall),
       )
     }
   steps()
@@ -983,6 +1101,7 @@ function arcade() {
   box(center, g.roof, z, w - 0.3, 0.03, d, edge)
   box(center, g.roof, middle, w, cap, long, plaster)
   box(center, g.roof + cap, middle, w + 0.4, 0.018, long + 0.05, lip)
+  box(center, g.roof + cap + 0.012, middle, w + 0.3, 0.01, long - 0.05, tread)
   // Where it meets each pavilion a taller, broader bay carries the fascia out
   // to the west. A45590 shows its corner pier, the aerial both of them.
   for (const [a, b] of [
@@ -1001,9 +1120,10 @@ function arcade() {
     for (const x of [lo + rim / 2, hi - rim / 2])
       box(x, h - 0.03, (a + b) / 2, rim, up + 0.03, b - a, plaster)
     box((lo + hi) / 2, h + 0.98, (a + b) / 2, hi - lo + 0.06, 0.03, b - a + 0.06, lip)
+    box((lo + hi) / 2, h + 1.005, (a + b) / 2, hi - lo - 0.02, 0.01, b - a - 0.02, tread)
     const pier = a === g.north ? g.porches[0] : g.porches[1]
     box(g.porch, 0, pier, 0.346, h, 0.346, plaster)
-    box(g.porch, 0, pier, 0.36, level + 0.188, 0.362, base)
+    box(g.porch, 0, pier, 0.36, floorAt(g.porch) + 0.188, 0.362, base)
   }
   for (const x of [g.west, g.east]) {
     const west = x === g.west,
@@ -1019,15 +1139,15 @@ function arcade() {
       [lo, near],
       [far, hi],
     ]) {
-      box(x, g.roof, (a + b) / 2, 0.39, 0.016, b - a, lip)
+      box(x, g.roof, (a + b) / 2, 0.39, 0.016, b - a, tread)
       const n = Math.round((b - a) / 0.95)
       for (let i = 1; i < n; i++) box(x, g.roof + 0.012, a + ((b - a) * i) / n, 0.394, 0.012, 0.022, lip)
     }
     if (west) lettering('west', face, 3.885, 170.95, 90)
     else lettering('east', face, h, 170.97, -90)
     for (const a of west ? g.piers : g.eastPiers) {
-      box(x, level, a, 0.346, h - level, 0.346, plaster)
-      box(x, level, a, 0.359, 0.188, 0.362, base)
+      box(x, 0, a, 0.346, h, 0.346, plaster)
+      box(x, 0, a, 0.359, floorAt(x) + 0.188, 0.362, base)
     }
     // A ledge inside either beam carries small dark lamp holders, with the wire
     // hanging a little from one to the next. A45571X.
@@ -1072,6 +1192,7 @@ function arcade() {
     // The southern door is as high as the windows, with the name on the same
     // line as their lettering. A47098.
     const at = s > 0 ? 49.35 : 48.95,
+      level = floorAt(at) - 0.01,
       high = s > 0 ? 2.5 : head - level
     box(at, level, v + s * 0.02, 1.73, high, 0.09, 0x2c2a2b)
     for (const u of [-0.43, 0.43]) {
@@ -1087,7 +1208,7 @@ function arcade() {
     [g.north, g.entry - g.half],
     [g.entry + g.half, g.south],
   ])
-    slope('clichy-strip' + a, g.edge, g.edge + lawn, (a + b) / 2, b - a, level + 0.03, level + 0.03)
+    slope('clichy-strip' + a, g.edge, g.edge + lawn, (a + b) / 2, b - a, floorAt(g.edge) + 0.03, floorAt(g.edge + lawn) + 0.03)
 }
 // Two ends replace both generic towers. The open arcade is emitted once.
 export function clichy() {
