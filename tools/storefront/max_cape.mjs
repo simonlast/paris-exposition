@@ -4,37 +4,8 @@
 // collar and falls over her raised left forearm.
 import { capsule, egg } from './figure.mjs'
 import { V } from './cloth.mjs'
-import { fall, flatten, openness, sampled, skin, solid, stuffs, tangles } from './drape.mjs'
-
-const tau = 2 * Math.PI
-const mix = (a, b, t) => a + (b - a) * t
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
-const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
-const at = (r, a, h, k) => [r * Math.sin(a), h, k * r * Math.cos(a)]
-const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-function table(t, s, w) {
-  const [m, k] = [t.length - 1, t[0].length - 1]
-  const [a, b] = [Math.min(m - 1, Math.floor(s * m)), Math.min(k - 1, Math.floor(w * k))]
-  const [u, v] = [s * m - a, w * k - b]
-  return t[0][0].map((_, c) => mix(mix(t[a][b][c], t[a][b + 1][c], v), mix(t[a + 1][b][c], t[a + 1][b + 1][c], v), u)) // prettier-ignore
-}
-// A sheet from its shape in space, and how much wider it is cut than that.
-function cut(shape, [m, k], full, log) {
-  const net = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: k + 1 }, (_, j) => shape(j / k, i / m))) // prettier-ignore
-  const run = net.map((row, i) => {
-    const sum = [0]
-    for (let j = 1; j <= k; j++) sum.push(sum[j - 1] + far(row[j], row[j - 1]) * full(i / m))
-    return sum
-  })
-  const down = net.map((row) => row.map(() => 0))
-  for (let j = 0; j <= k; j++)
-    for (let i = 1; i <= m; i++) down[i][j] = down[i - 1][j] + far(net[i][j], net[i - 1][j])
-  const flat = flatten(net, run, down, log)
-  const across = Math.max(...run.map((r) => r[k])),
-    long = Math.max(...down[m])
-  return { net, flat, across, long }
-}
-const count = (l, cell) => 2 * Math.round(l / cell / 2)
+import { fall, sampled, solid, stuffs, tangles } from './drape.mjs'
+import { at, clamp, count, cut, ease, finish, mix, table, tau } from './tailor.mjs'
 
 export function whiteCape({ stages = 2, seed = 1, log } = {}) {
   // ---- Coat
@@ -57,38 +28,36 @@ export function whiteCape({ stages = 2, seed = 1, log } = {}) {
     { seconds: 1.6, sub: 14 },
     { seconds: 0.8, sub: 20 },
   ].slice(0, stages)
-  const coat = skin(
-    fall(
-      {
-        stuff: stuffs.wool,
-        panels: [
-          {
-            nx: count(wool.across, 0.036),
-            ny: count(wool.long, 0.04),
-            cut: (u, v) => table(wool.flat, v, u),
-            start: (u, v) => {
-              const a = tau * u - Math.PI,
-                p = table(wool.net, v, u)
-              const wave = 1 + 0.02 * v * Math.cos(6 * a + 0.5)
-              return [p[0] * wave, p[1], p[2] * wave]
-            },
+  const coatFall = fall(
+    {
+      stuff: stuffs.wool,
+      panels: [
+        {
+          nx: count(wool.across, 0.036),
+          ny: count(wool.long, 0.04),
+          cut: (u, v) => table(wool.flat, v, u),
+          start: (u, v) => {
+            const a = tau * u - Math.PI,
+              p = table(wool.net, v, u)
+            const wave = 1 + 0.02 * v * Math.cos(6 * a + 0.5)
+            return [p[0] * wave, p[1], p[2] * wave]
           },
+        },
+      ],
+      seams: [
+        [
+          [0, 'left'],
+          [0, 'right'],
         ],
-        seams: [
-          [
-            [0, 'left'],
-            [0, 'right'],
-          ],
-        ],
-      },
-      {
-        solids: [solid(trunk)],
-        hold: (_k, u, v) => (v === 0 ? straight(u, 0) : null),
-        stages: times,
-        seed: 17 + seed,
-        log,
-      },
-    ),
+      ],
+    },
+    {
+      solids: [solid(trunk)],
+      hold: (_k, u, v) => (v === 0 ? straight(u, 0) : null),
+      stages: times,
+      seed: 17 + seed,
+      log,
+    },
   )
 
   // ---- Cape
@@ -135,39 +104,43 @@ export function whiteCape({ stages = 2, seed = 1, log } = {}) {
   }
   const circle = cut(shape, [30, 72], (v) => 1.02 + 0.55 * v, log)
   const plies = 9
-  const cape = skin(
-    fall(
-      {
-        stuff: stuffs.velvet,
-        panels: [
-          {
-            nx: count(circle.across, 0.036),
-            ny: count(circle.long, 0.036),
-            cut: (u, v) => table(circle.flat, v, u),
-            start: (u, v) => {
-              const a = angle(u),
-                p = table(circle.net, v, u)
-              const deep =
-                0.05 * v ** 1.3 * (1 - Math.cos(tau * plies * u + 0.7 * Math.sin(5 * u + seed)))
-              return [p[0] + deep * Math.sin(a), p[1], p[2] + deep * Math.cos(a)]
-            },
+  const capeFall = fall(
+    {
+      stuff: stuffs.velvet,
+      panels: [
+        {
+          nx: count(circle.across, 0.036),
+          ny: count(circle.long, 0.036),
+          cut: (u, v) => table(circle.flat, v, u),
+          start: (u, v) => {
+            const a = angle(u),
+              p = table(circle.net, v, u)
+            const deep = 0.05 * v ** 1.3 * (1 - Math.cos(tau * plies * u + 0.7 * Math.sin(5 * u + seed)))
+            return [p[0] + deep * Math.sin(a), p[1], p[2] + deep * Math.cos(a)]
           },
-        ],
-      },
-      {
-        solids: [solid(under)],
-        hold: (_k, u, v) =>
-          v === 0 || (u < 0.012 && Math.abs(v - held) < 0.02) ? table(circle.net, v, u) : null,
-        stages: times.map((t) => ({ ...t, seconds: 1.5 * t.seconds })),
-        seed: 31 + seed,
-        log,
-      },
-    ),
+        },
+      ],
+    },
+    {
+      solids: [solid(under)],
+      hold: (_k, u, v) =>
+        v === 0 || (u < 0.012 && Math.abs(v - held) < 0.02) ? table(circle.net, v, u) : null,
+      stages: times.map((t) => ({ ...t, seconds: 1.5 * t.seconds })),
+      seed: 31 + seed,
+      log,
+    },
   )
-  if (log) console.log(tangles(coat).length, tangles(cape).length, 'points caught')
-  return {
-    coat: { ...coat, light: openness(coat) },
-    cape: { ...cape, light: openness(cape) },
-    under,
-  }
+  // Where the cape covers it, the coat lies a finger deeper.
+  const coat = finish(coatFall, 14000, (P) => {
+    for (let i = 0; i < P.length; i += 3) {
+      const a = Math.atan2(P[i], P[i + 2]),
+        l = Math.hypot(P[i], P[i + 2])
+      const deep = 0.02 * clamp((Math.max(a - open[1] + 0.1, -a - open[0] + 0.1) + 0.02) / 0.12)
+      P[i] *= 1 - deep / l
+      P[i + 2] *= 1 - deep / l
+    }
+  })
+  const cape = finish(capeFall, 26000)
+  if (log) console.log(tangles(coat.fine).length, tangles(cape.fine).length, 'points caught')
+  return { coat, cape, under }
 }

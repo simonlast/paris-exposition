@@ -17,6 +17,7 @@ export const stuffs = {
   cretonne: { weight: 0.22, bend: 2.6e-5, shear: 45, thick: 0.0009, grip: 0.45 },
   velvet: { weight: 0.3, bend: 2.2e-5, shear: 18, thick: 0.002, grip: 0.5 },
   wool: { weight: 0.3, bend: 3.5e-5, shear: 25, thick: 0.002, grip: 0.5 },
+  canvas: { weight: 0.45, bend: 2.5e-4, shear: 220, thick: 0.0012, grip: 0.5 },
 }
 
 // A panel is a sheet of nx by ny threads. cut(u, v) gives the place of a point in

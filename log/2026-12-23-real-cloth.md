@@ -19,6 +19,7 @@ After Simon, 02:55 UTC: the clothes in the shops "look very stiff and fake".
 
 - Siégel's reclining figure: `siegel_skirt.mjs` cuts the skirt as a tube round both thighs, smooth over the knees and gathered at the hip, with the satin gore and its petals. `flatten` lays the shape on her out flat, which took away hard creases across the slant.
 - Fourrures MAX: `max_cape.mjs` cuts the white coat and the circular cape, which falls over her raised forearm.
+- Batik français: `batik_dress.mjs` cuts the lattice dress and the long waistcoat over it. The waistcoat falls over the dress as it came to rest.
 
 ## Did not work
 - A skirt cut as one open sheet, held at its edges: it hangs like a hammock, with folds across.

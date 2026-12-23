@@ -16,6 +16,8 @@
    - Cloth on the floor needs its hem held or tied under, or it spreads flat. Cut long pieces 3 to 4 per cent short, because they give under their weight.
    - Start a garment clear of the arms, its side seams in the hollow of a fold and each fold at least six cells wide. Check `tangles`; if many points are caught away from a gather, change the start.
    - Cloth stretched over a shape that bends two ways, such as knees or a couch, needs its pattern from `flatten`. Rows and columns measured alone leave hard creases across the slant. Example: `siegel_skirt.mjs`.
+   - `tailor.mjs` holds what every garment shares: `cut` a shape in space into a flat pattern, `finish` it with its edges, its outer side turned to the street and only as many faces as show (`thin.mjs`). A coat, a cape or a dress is then about 60 lines: `max_cape.mjs`, `batik_dress.mjs`. Fell the inner garment first and give its girth to the outer one as a solid.
+   - An awning is cloth too: `awnings.mjs` hangs the canvas between roller and bar. Threads give about 2 parts in 100 under their weight, so cut a tight one short.
    - A full skirt is a tube, also where nobody sees its back. The hidden half is what makes the front sag and fold as in the plate.
    - To hang a curtain, start it half open and let `hold` draw it shut (`curtains.mjs`).
    - `thin` keeps a few thousand faces with the normals and shade of the fine cloth.

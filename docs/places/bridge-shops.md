@@ -63,7 +63,7 @@ Plot 37, the smaller of D.I.M.'s two, is closed too: the photographs show 39.
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                      | closed        |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December                 | **done**      |
 |  31 river | Mannati                                       | None     | Herbst 10                                                      | closed        |
-| 32 avenue | Studio Manuel Frères                          | Partly   | At an angle in MAD-Avenue. The studio's portraits survive      | closed        |
+| 32 avenue | Studio Manuel Frères                          | Partly   | A47154: a framed panel over a pale band. Lettering unreadable  | closed        |
 |  32 river | Devambez, prints                              | Partly   | Postcard CAR-2023.0.1486: front and name, a curtain            | front only    |
 | 33 avenue | Albert Cheuret, lamps                         | None     | Surviving lamps                                                | closed        |
 |  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8. Second round 22 December              | **done**      |
