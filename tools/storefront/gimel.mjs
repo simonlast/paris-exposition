@@ -111,7 +111,7 @@ const rect = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] // pre
   tube([V(X(659) + 0.03, Y(585), face - 0.035), V(X(659) + 0.03, Y(585), face + 0.01), V(X(659) + 0.03, Y(612), face + 0.01)], 0.008, 'white', { finish: 'gloss', sides: 7 }) // prettier-ignore
 
   // White cut-outs, each traced. They lie on the boards or on the panes.
-  const sheets = { bill: face, post: face, hour: face, scroll: face, moon: face - 0.045, label: face - 0.05, glass: face - 0.075, pane: -0.012, ticket: -0.012, bud: 0.052, drop: 0.052 } // prettier-ignore
+  const sheets = { bill: face, post: face, hour: face, scroll: face, moon: face - 0.045, label: face - 0.045, glass: face - 0.075, pane: -0.012, ticket: -0.012, bud: 0.052, drop: 0.052 } // prettier-ignore
   // The two on the sign cast a shadow. They are carved things, not paper.
   const solid = (name) => name === 'bud' || name === 'drop'
   const cards = ['bill', 'post', 'scroll', 'moon', 'hour', 'bud', 'drop']
