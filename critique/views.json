@@ -5845,7 +5845,7 @@
  "A45712S": {
   "owner": "Cours-la-Reine",
   "matters": 2,
-  "next": "",
+  "next": "The conifer in the middle is bare brown wire with drooping fringes. The photograph has a slender spire over full, layered, grey-green boughs",
   "simon": [],
   "verdicts": [
    {
@@ -5858,6 +5858,67 @@
      "Fence and building surfaces: the photograph has a tall, uneven fence of thick pale canes in mixed heights, and weathered wood, matting and grey shingles. The scene has a low, thin, regular wire-like grid, clean even patterns and a pale planked porch roof. The view is also shifted, with the porch lower and further right."
     ],
     "holds": "Roof shapes, tiles, upper floor, the herringbone panels and the blinds are convincingly built."
+   },
+   {
+    "release": "release-38",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The conifer in the middle is bare brown wire with drooping fringes. The photograph has a slender spire over full, layered, grey-green boughs",
+     "The roof of the veranda is clean cream planks with ruled joints and a fat red-brown gutter. The photograph has a thin, grey, streaked covering",
+     "The planting at both sides is thin and bares nearly black windows. The photograph has a dense, mixed screen of fine leaves",
+     "The low gate with dark ties and its long slanting pole, the squared posts and the folding chairs are missing at the fence",
+     "The woven panels are a small printed maze. The photograph has broad, uneven plaiting in light and dark",
+     "The rafter ends are large white cubes hung like teeth. In the photograph they are small and lie in shadow",
+     "The window hoods are a few bare sticks, where the photograph has solid, dark, propped shades"
+    ],
+    "holds": "The shapes of the roofs, the ornate tiles, the upper floor with its slanting boards and the raised blinds",
+    "close": [
+     {
+      "name": "01 roof tiles and gables",
+      "real": false,
+      "true": false,
+      "worst": "white cubes like teeth under the eaves"
+     },
+     {
+      "name": "02 timber boarding",
+      "real": false,
+      "true": false,
+      "worst": "a printed maze for woven cane"
+     },
+     {
+      "name": "03 screens and window",
+      "real": false,
+      "true": false,
+      "worst": "a drooping mop for the tip of the conifer"
+     },
+     {
+      "name": "04 lower roof and veranda",
+      "real": false,
+      "true": false,
+      "worst": "new cream planks for a weathered grey roof"
+     },
+     {
+      "name": "05 conifer and garden",
+      "real": false,
+      "true": false,
+      "worst": "bare wires with fringes"
+     },
+     {
+      "name": "06 bamboo fence",
+      "real": false,
+      "true": false,
+      "worst": "ordinary fence runs through the low gate"
+     }
+    ]
    }
   ],
   "pictures": [

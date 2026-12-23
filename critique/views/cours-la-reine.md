@@ -1279,7 +1279,28 @@ layout 2 · shape 2 · art 2 · materials 2.5 · light 2 · beauty 1.5
 2. Conifer in the middle: the photograph has a slim, drooping, blue-green tree with fine, soft foliage. The scene has a broad, dark tree of large jagged spikes that dominates the picture and blocks the porch.
 3. Fence and building surfaces: the photograph has a tall, uneven fence of thick pale canes in mixed heights, and weathered wood, matting and grey shingles. The scene has a low, thin, regular wire-like grid, clean even patterns and a pale planked porch roof. The view is also shifted, with the porch lower and further right.
 
-**Next:** The planting should hide more of the ground floor. The leaves are greener and the bamboo paler than in the plate.
+**release 38, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. The conifer in the middle is bare brown wire with drooping fringes. The photograph has a slender spire over full, layered, grey-green boughs
+2. The roof of the veranda is clean cream planks with ruled joints and a fat red-brown gutter. The photograph has a thin, grey, streaked covering
+3. The planting at both sides is thin and bares nearly black windows. The photograph has a dense, mixed screen of fine leaves
+4. The low gate with dark ties and its long slanting pole, the squared posts and the folding chairs are missing at the fence
+5. The woven panels are a small printed maze. The photograph has broad, uneven plaiting in light and dark
+6. The rafter ends are large white cubes hung like teeth. In the photograph they are small and lie in shadow
+7. The window hoods are a few bare sticks, where the photograph has solid, dark, propped shades
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 roof tiles and gables | fail | fail | white cubes like teeth under the eaves |
+| 02 timber boarding | fail | fail | a printed maze for woven cane |
+| 03 screens and window | fail | fail | a drooping mop for the tip of the conifer |
+| 04 lower roof and veranda | fail | fail | new cream planks for a weathered grey roof |
+| 05 conifer and garden | fail | fail | bare wires with fringes |
+| 06 bamboo fence | fail | fail | ordinary fence runs through the low gate |
+
+**Next:** The conifer in the middle is bare wire with drooping fringes. The photograph has a slender spire over full, layered, grey-green boughs.
 
 ## A47212S
 
