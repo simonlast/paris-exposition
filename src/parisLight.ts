@@ -178,7 +178,7 @@ function exposure(id: string): {
       return { sun: paris(200, 10.4), haze: 0.1, strength: 4.6, sky: 1, environment: 0.9 }
     // A white June sky over Limoges, and no shadow anywhere.
     case 'A45563S':
-      return { sun: paris(172, 10), haze: 0.96, strength: 1, sky: 1.1, environment: 0.95 }
+      return { sun: paris(172, 10), haze: 0.9, strength: 1.6, sky: 0.98, environment: 0.85 }
     // The same garden on a grey day in November.
     case 'A47895S':
       return { sun: paris(309, 12), haze: 0.92, strength: 1.2, sky: 1, environment: 0.85 }
@@ -213,9 +213,10 @@ function exposure(id: string): {
     case 'A46130S':
     case 'A73770X':
       return { sun: paris(233, 10.2), haze: 0.85, strength: 2, sky: 1.05, environment: 0.95 }
-    // Belgium: the south side is lit and the west porch is in half shade.
+    // Belgium: the south side is lit and the west porch is in half shade, half as bright
+    // as the side, under a white sky.
     case 'A47136S':
-      return { sun: paris(267, 10.6), haze: 0.62, strength: 3, sky: 0.8, environment: 0.66 }
+      return { sun: paris(267, 10.6), haze: 0.8, strength: 2.9, sky: 1.2, environment: 1.1, bounce: 0.6 }
     // Both street and garden walls are lit under broken cloud.
     case 'A47967S':
       return { sun: paris(october12, 13.6), haze: 0.5, strength: 3.4, sky: 0.84, environment: 0.7 }
@@ -255,11 +256,14 @@ function exposure(id: string): {
     // The same court, along its walk, in the same clear sun.
     case 'A45681S':
       return { sun: paris(189, 8.3), haze: 0.6, strength: 3.4, sky: 0.95, environment: 0.8, bounce: 1.3 }
+    // Sweden's porch glows with light from the pale paving: its shaded wall has a sixth of the
+    // light of the sunlit columns.
+    case 'A45691':
+      return { sun: paris(189, 8.6), haze: 0.8, strength: 1.7, sky: 1.2, environment: 1.1, bounce: 1.7 }
     case 'A45411S':
     case 'A45526':
-    case 'A45691':
       return {
-        sun: paris(id === 'A45411S' ? 157 : id === 'A45526' ? 165 : 189, 8.6),
+        sun: paris(id === 'A45411S' ? 157 : 165, 8.6),
         haze: 0.8,
         strength: 1.7,
         sky: 0.95,
