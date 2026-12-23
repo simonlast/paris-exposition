@@ -1,0 +1,11 @@
+// The chosen daylight with less yellow, 23 December 2026. See tools/releasePictures.mjs.
+entrance-G=?day=G#0,0.4,-220,1.62,180,6,0,-1,explore
+entrance-H=?day=H#0,0.4,-220,1.62,180,6,0,-1,explore
+garden-G=?day=G#0,7.2,171.2,1.62,31,0,0,-1,explore
+garden-H=?day=H#0,7.2,171.2,1.62,31,0,0,-1,explore
+bridge-G=?day=G#0,1.5,-74,1.62,180,2,0,-1,explore
+bridge-H=?day=H#0,1.5,-74,1.62,180,2,0,-1,explore
+trees-G=?day=G#0,-80,285,1.62,-45,3,0,-1,explore
+trees-H=?day=H#0,-80,285,1.62,-45,3,0,-1,explore
+cours-G=?day=G#0,157.6,-117.3,1.62,84.4,4,0,-1,explore
+cours-H=?day=H#0,157.6,-117.3,1.62,84.4,4,0,-1,explore
