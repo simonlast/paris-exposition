@@ -81,6 +81,8 @@ export function kerbBorder(
   lawn(front / 2, middle, -front, long, 0.035)
   box((front + back) / 2, -0.1, middle, front - back, 0.15, long - 1.25, 0x33291c)
   if (!pale) boxEdge([front, ends[0]], [front, ends[1]], 0, r)
+  // Its south end runs out in grass, which hides the soil. A45522S and A45582.
+  if (pale) lawn((front + back) / 2, long - 0.05, front - back, 1.2, 0.06)
   // The paths across are a step lower than the bed.
   for (const z of pale ? ends.slice(0, 1) : ends) boxEdge([front - 0.1, z], [back, z], -0.1, r)
   const plants = {
@@ -297,7 +299,7 @@ const avenue = {
 const tallYews = [
   // Without a height it only keeps the place clear, here for the laurel.
   [358.64, 0, 0.5],
-  [371.6, 3.5, 0.58],
+  [370.6, 3.55, 0.56],
   // South of Lyon's door and beyond it, from A45503S.
   [415.4, 3.6, 0.55],
   [428.8, 3.8, 0.55],

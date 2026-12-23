@@ -19,9 +19,10 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Foreign gallery (8) | Posts on x -41.63, every 6.36 m from z 307.2. Wall on -45.47. The middle of its sculpture court lies on the axis of Vacherot's garden. The wine tower north of it stands at (-54.47, 295.3) |
 | Nancy (14) | 23.49, 392. The round hall is open from front to back |
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
-| Collectionneur (19) | Centre line x -25.13, garden front z 324.2. A45494 and A47981S fix it to the basin and the wine tower; the air photograph has it 2 m farther south. `hotelSites.ts` keeps the fitted numbers and moves the whole by (-0.87, 1.79) |
+| Collectionneur (19) | Centre line x -26.26, garden front z 326.6, 18.5 m wide, tiers at 5.13, 6.87, 8.6 and 10.36 m. A45522S, A45494 and A45579S solved together with the lamps, Mulhouse, the wine tower and the air photograph. `hotelSites.ts` keeps the fitted numbers; `ground()` turns them into metres (1.04 in plan, 1.025 in height). See [the log](../../log/2026-12-23-collectionneur-in-place.md) |
 | Domed pavilion (38) | (47.6, 266.1), octagon of 8.2 m, 11.1 m high. A45501S and A47981S |
-| Vacherot's garden | Centre (-25.4, 336.3), from A45549S and A45578S solved together and the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
+| Lily basin | Middle (-1.08, 295.33), from the air photograph. A45494 and A47981S agree |
+| Vacherot's garden | Centre (-26.15, 336.15), on the axis of the house, from the air photograph; paving at -0.458, square 16.4 across. All in `gardenSites.ts` |
 | Two flag masts of the Sèvres garden | (29.2, 296.3), 15 m, and (10, 259.4), 10.45 m. No flag stands on the roof by the Martel trees, see [flags](../../crafts/flags.md) |
 | Avenue lamps | Two rows that are not mirrored. West: x -12.6 to -12.3, z 316.7 to 440.8, about 31.1 m apart. East: x 11, z 314.3 to 438.4 (A45504S, A45582, air photograph). 8.7 to 8.9 m high, lanterns 1.3 m north and south of the post. `lampLine` in `avenueLamps.ts` |
 | Cour des Métiers | Walk 0.70 m, strip round the hedges 0.17 m, four steps between them at 9.9 to 11.3 m from the middle. Hall 0.36 m. Turret centres at x ±16.5 and ±24.4, z 509.4. Garden centre (0, 545.3), walls 15.3 from it. Street wall z 572.3 |
@@ -69,7 +70,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 ## Sèvres and its two gardens
 
 - Everything is 1.19 times the size of the first fit. The wine tower in A46215S and the vertical air photograph agree on it within half a metre. `fit` in `src/south/sevresSites.ts` turns the first fit's numbers into metres.
-- Middle of the court (-0.8, 266.1). Rows of urns 23.2 m apart, urns 10.47 m apart. Middle of the round basin (-0.8, 294.0).
+- Middle of the court (-0.8, 266.1). Rows of urns 23.2 m apart, urns 10.47 m apart. Middle of the round basin (-1.08, 295.33).
 - Basin roses: `roseClump`, three rows of young roses, each tied to its own stick, in stone frames with real soil. A45492.
 - The halls are eight-sided, 19.9 by 15.8 m, their short ends bowed, middles 19.9 m either side of the garden's middle. The fascia with its ledge runs from 4.4 to 5.6 m, no windows. Each has a mouth 3 m wide between reeded walls, an oval relief 4.2 m either side and a blue vase before it. `src/south/sevresHalls.ts`.
 - Inside (`src/south/sevresGarden.ts`, sizes in `sevresSites.ts`), from A45505, A47065X, A47066, A47087S and A47088S: floor 0.62 m up; rows of ribbed piers 9.14 m either side of the middle, 2.09 m apart, with stud-link chains; four L-shaped pools with blue tiled rims, each round a cone of box; low seats with stepped ends, each end with a small pointed head; raised walks beside them. The whole garden is the same on both sides of one middle, 0.17 m south of that of the urns. The vertical air photograph shows this to about 10 cm, and four cameras (A45505, A47066, A47087S, A47088S) agree with it. The sign in the middle gap reads "Manufacture nationale de Sèvres, entrée par le pavillon de droite".
@@ -95,7 +96,6 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - The carved panels beside the Musée d'Art contemporain's name are inferred. Only their size, frame and tone can be read on plate XLVIII.
 - Wine towers: A45522S, A45504S and A47957S each want them 1.5 to 4 % taller, more toward the top. Ours are still 29.7 m to the top of a cap.
 - Nancy's low wing toward the avenue stands about 1 m too far west in A45504S.
-- A45522S: chairs, urn and kerb all lie 1.4 times too near for an eye at 1.54 m, though lamps, tower and Mulhouse fit. The camera may have stood on something.
 - The domed pavilion (38): its name, the north and east fronts and the room behind the glass. The hut with a flat roof at (47.6, 277) in A47981S and A45501S.
 - Garden of Sèvres (A45505): the statue in the porch of the west hall; the near seat in A47065X is longer than ours. The south-west corner is mirrored.
 - Sèvres, from the three plates of September: not built: water lilies, the brown border round each cone, the sign in its place.

@@ -11,7 +11,7 @@ import { basin, fit, garden as sevres, hall, middle, piers, pools, urns, walk } 
 
 const f = (x: number) => x.toFixed(4)
 // Middle of the lily pool on the ground.
-const lily = [fit.x, fit.z + fit.scale * (basin.z - sevres.z)].map(f)
+const lily = [fit.x + basin.aside, fit.z + fit.scale * (basin.z - sevres.z)].map(f)
 // The Cour des Métiers in metres: its middle, and lengths turned from the solved units.
 const metiers = { x: axis, z: frames.yard.z }
 const yd = (v: number) => f(v * frames.yard.k)

@@ -18,7 +18,10 @@ export const urns = [-1.5, -0.5, 0.5, 1.5].flatMap((i) =>
   [-1, 1].map((s) => ({ x: i * garden.pitch, z: s * garden.reach, s })),
 )
 export const basin = {
-  z: 288.57,
+  // Where the air photograph has it, (-1.08, 295.33) on the ground. A45494 and
+  // A47981S solve with it there, now that the Collectionneur stands right too.
+  aside: -0.28,
+  z: 289.663,
   // Middle of the wall and arches, then the pool and the outside kerb.
   ring: 6.1,
   pool: 2.9,
@@ -144,7 +147,7 @@ export const moves: Record<string, Move> = {
     h: 8.4,
   },
   '37b': {
-    x: fit.x,
+    x: fit.x + basin.aside,
     z: fit.z + fit.scale * (basin.z - garden.z),
     w: 14.3 * fit.scale,
     d: 14.3 * fit.scale,

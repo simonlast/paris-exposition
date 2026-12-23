@@ -14,7 +14,7 @@ import { decorators } from './south/towerSites.ts'
 import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
-import { moved, salon } from './south/hotelSites.ts'
+import { janniot, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
 
 // Where each statue stands, in world metres. Sources, methods and what is
@@ -367,9 +367,9 @@ export const pondGirls = [45, 135, 225, 315].map((a): Site => ({
   name: `Nymphéas · Seated girl ${a}`,
   cast: 'nympheas-girl',
   stuff: 'pondBronze',
-  x: -0.8 + 7.275 * Math.sin((a * Math.PI) / 180),
+  x: -1.08 + 7.275 * Math.sin((a * Math.PI) / 180),
   y: 2.949,
-  z: 294.03 + 7.275 * Math.cos((a * Math.PI) / 180),
+  z: 295.33 + 7.275 * Math.cos((a * Math.PI) / 180),
   facing: a,
   scale: 1.08,
   reach: 30,
@@ -473,9 +473,9 @@ const placed: Site[] = [
     name: 'Collectionneur · Hommage à Jean Goujon',
     cast: 'janniot-goujon',
     stuff: 'limestone',
-    x: salon.x + moved.x + salon.group.x,
+    x: janniot.x,
     y: salon.group.h,
-    z: moved.z + salon.group.z + salon.group.d / 2,
+    z: janniot.z + salon.group.d / 2,
     facing: 180,
   },
   {

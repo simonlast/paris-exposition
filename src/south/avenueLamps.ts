@@ -10,8 +10,9 @@ import { prism } from './courtArt.ts'
 
 // The second lamp is a middle way: A45514 and A46722S put it at 348, A47222 and
 // A45578S nearer 347.
-// The eastern row is nearer the axis of the avenue and stands some three metres
-// farther north: A45582, A45504S and the feet on the air photograph.
+// The eastern row is nearer the axis of the avenue. The shadow of its first lamp on
+// the air photograph ends at its foot; A45492, A45582 and A46722S agree on that
+// one and the next two, A45504S gives the rest.
 export const lampLine = {
   west: [
     [-12.6, 316.7],
@@ -21,9 +22,9 @@ export const lampLine = {
     [-12.3, 440.8],
   ],
   east: [
-    [11, 314.3],
-    [11, 345.2],
-    [11, 376.2],
+    [10.2, 316.1],
+    [10.3, 347.2],
+    [10.5, 377.7],
     [11, 407.2],
     [11, 438.4],
   ],
