@@ -34,8 +34,10 @@ export function cement(u: number, y: number, dark = 0): Tint {
   const broad = cloud(u * 1.5 + 3, y * 1.2 + 6),
     small = cloud(u * 5.2, y * 4.3 + 2),
     run = cloud(u * 7 + 4, y * 2.2 + 1)
+  // Close to, the surface is speckled all over, not clouded.
+  const fine = 0.6 * noise(u * 17 + 2, y * 15) + 0.4 * noise(u * 31, y * 29 + 6)
   const low = smooth(1.35, 0.1, y + 0.55 * (broad - 0.5))
-  const k = (1.08 - 0.27 * smooth(0.36, 0.7, broad) - 0.2 * smooth(0.42, 0.64, small) - 0.1 * smooth(0.5, 0.7, run)) * (1 - 0.24 * low) * (1 - 0.3 * dark)
+  const k = (1.13 - 0.17 * smooth(0.36, 0.7, broad) - 0.15 * smooth(0.42, 0.64, small) - 0.2 * fine - 0.05 * smooth(0.5, 0.7, run)) * (1 - 0.24 * low) * (1 - 0.3 * dark)
   const earth = low * (0.5 + 0.5 * smooth(0.35, 0.6, small)) + 0.5 * dark
   return [k, k * (1 - 0.09 * earth), k * (1 - 0.19 * earth)]
 }
@@ -43,8 +45,8 @@ export function cement(u: number, y: number, dark = 0): Tint {
 export function trodden(u: number, y: number, riser: boolean): Tint {
   const broad = cloud(u * 2.2 + 8, y * 2.2 + 4),
     small = cloud(u * 8, y * 8 + 3)
-  const bare = smooth(0.53, 0.565, 0.75 * broad + 0.25 * small)
-  const k = riser ? 0.56 + 0.66 * bare - 0.3 * smooth(0.45, 0.65, small) * (1 - bare) : 1.22 - 0.3 * smooth(0.4, 0.7, broad) - 0.12 * small
+  const bare = smooth(0.5, 0.53, 0.7 * broad + 0.3 * small)
+  const k = riser ? 0.8 + 0.5 * bare - 0.3 * smooth(0.45, 0.65, small) * (1 - bare) : 1.22 - 0.3 * smooth(0.4, 0.7, broad) - 0.12 * small
   return [k, k * 0.985, k * (riser ? 0.95 : 0.97)]
 }
 

@@ -34,7 +34,9 @@ const limb = (joints: readonly Joint[], tall: number, from = 0) => (x: number, y
 // A flat piece with straight sides and a narrow arris.
 const block = (l: number, b: number, r: number, t: number, tall: number) => (x: number, y: number) => {
   const edge = Math.min(x - l, r - x, y - b, t - y)
-  return Math.min(tall, tall - 0.006 + edge * 1.2, edge * 7)
+  // Cut by hand: the faces are not quite true and the edges rubbed round.
+  const wave = 0.0006 * Math.sin(17 * x + 9 * y) + 0.0005 * Math.sin(23 * y - 11 * x)
+  return Math.min(tall + wave - 0.012 * Math.max(0, 1 - edge / 0.02) ** 2, (edge + wave) * 6)
 }
 const area = (line: Line, tall: number) => (x: number, y: number) => {
   let within = false,
@@ -52,22 +54,22 @@ const blend = (a: number, b: number, soft: number) => {
   return Math.max(a, b) + (h * h * soft) / 4
 }
 
-const mantle = limb([[-0.17, 0.33, 0.105], [-0.225, 0.45, 0.14], [-0.255, 0.6, 0.118], [-0.25, 0.71, 0.1], [-0.218, 0.785, 0.094], [-0.19, 0.815, 0.066]], 0.068, 0.012)
-const face = limb([[-0.165, 0.795, 0.056], [-0.13, 0.75, 0.046], [-0.108, 0.712, 0.028]], 0.026, 0.012)
+const mantle = limb([[-0.17, 0.33, 0.1], [-0.238, 0.45, 0.13], [-0.268, 0.6, 0.106], [-0.266, 0.71, 0.1], [-0.25, 0.785, 0.096], [-0.215, 0.81, 0.07]], 0.068, 0.012)
+const face = limb([[-0.185, 0.79, 0.056], [-0.15, 0.745, 0.046], [-0.128, 0.707, 0.028]], 0.026, 0.012)
 const breast = area([[-0.17, 0.78], [-0.1, 0.72], [0.02, 0.655], [0.13, 0.58], [0.19, 0.55], [0.165, 0.49], [0.04, 0.46], [-0.2, 0.42]], 0.032)
-const near = limb([[-0.215, 0.63, 0.062], [-0.12, 0.51, 0.05], [-0.06, 0.492, 0.043], [0.045, 0.57, 0.03], [0.06, 0.588, 0.022], [0.098, 0.602, 0.024], [0.135, 0.592, 0.012]], 0.034, 0.045)
+const near = limb([[-0.215, 0.64, 0.052], [-0.125, 0.51, 0.043], [-0.06, 0.492, 0.043], [0.045, 0.57, 0.03], [0.06, 0.588, 0.022], [0.098, 0.602, 0.024], [0.135, 0.592, 0.012]], 0.034, 0.045)
 const far = limb([[-0.06, 0.6, 0.04], [0.09, 0.555, 0.034], [0.2, 0.555, 0.027], [0.225, 0.572, 0.02], [0.265, 0.582, 0.022], [0.302, 0.57, 0.011]], 0.028, 0.012)
 const thigh = limb([[-0.17, 0.35, 0.1], [-0.03, 0.365, 0.098], [0.12, 0.405, 0.078], [0.19, 0.418, 0.062]], 0.062, 0.028)
 const shin = limb([[0.185, 0.405, 0.062], [0.175, 0.25, 0.052], [0.15, 0.08, 0.05]], 0.042, 0.022)
-const skirt = area([[-0.17, 0.3], [0.2, 0.4], [0.236, 0.36], [0.232, 0.03], [-0.03, 0.025], [-0.1, 0.12]], 0.036)
+const skirt = area([[-0.2, 0.33], [0.2, 0.4], [0.236, 0.36], [0.232, 0.03], [-0.04, 0.025], [-0.12, 0.12]], 0.046)
 const foot = limb([[0.13, 0.03, 0.03], [0.24, 0.022, 0.028], [0.325, 0.012, 0.017]], 0.044, 0.008)
 const seat = block(-0.42, -0.02, -0.06, 0.332, 0.044)
-const ledge = block(-0.42, -0.052, 0.365, 0.002, 0.066)
+const ledge = block(-0.42, -0.045, 0.365, 0.002, 0.056)
 
 // Folds: a sharp valley with the cloth swelling on one side of it. Width and depth in metres.
 const folds: readonly (readonly [Line, number, number])[] = [
   // The edge of the mantle about the face and down the breast.
-  [[[-0.118, 0.842], [-0.138, 0.79], [-0.146, 0.735], [-0.172, 0.68]], 0.014, 0.018],
+  [[[-0.142, 0.84], [-0.16, 0.785], [-0.166, 0.73], [-0.185, 0.68]], 0.014, 0.018],
   // Long folds from the shoulder round the back into the lap.
   [[[-0.27, 0.7], [-0.312, 0.58], [-0.3, 0.45], [-0.22, 0.33]], 0.016, 0.01],
   [[[-0.225, 0.68], [-0.262, 0.57], [-0.25, 0.46], [-0.16, 0.37]], 0.015, 0.011],
@@ -134,7 +136,7 @@ export function height(x: number, y: number) {
   const skin = blend(face(x, y), far(x, y), 0.006)
   let whole = blend(cloth, skin, 0.006)
   if (whole > 0) whole += folded(x, y)
-  return Math.max(whole, foot(x, y), seat(x, y), ledge(x, y))
+  return Math.max(blend(whole, seat(x, y), 0.016), foot(x, y), ledge(x, y))
 }
 export function seated(f: Form, colour: number) {
   const step = 0.0065

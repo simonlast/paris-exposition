@@ -19,5 +19,7 @@
 
 ## Open
 
-- The climber, the bed and the light of the photograph, which others have in hand.
-- The arms over the porch and the fountain's figure.
+- Paused on 23 December after the first fresh critic (gap 3.5 of 5, door and shutters passed). Its faults are mended here: arches that run into their piers, rolled beam ends, lighter tile undersides, finer stains, a slimmer relief, the ledge that turns the corner, thinner window frames. These mends were seen only in the viewer of the house alone, not yet in the whole scene, and no second critic has judged them.
+- Next: draw A45553 in the whole scene, look at the thin seams beside the porch pier and in the balcony wall, then a second critic. The house has 498,000 triangles against 357,000 before, and its cost per frame is not measured.
+- In the photograph the arms over the porch stand bright before a dark niche. Ours are grey.
+- The climber, the bed and the light of the photograph, which others have in hand, and the fountain's figure.
