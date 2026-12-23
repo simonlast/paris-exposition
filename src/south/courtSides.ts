@@ -9,6 +9,7 @@ import { backedPane, beam, both, box, group, relief, sized } from '../kit.ts'
 import { grow } from '../bedding.ts'
 import { dice, fuse, hedge, painted, sheet, slab } from '../southKit.ts'
 import {
+  axis,
   curve,
   library,
   pergola,
@@ -16,10 +17,10 @@ import {
   range,
   theatre,
   walkPosts,
-  westPool,
   type Block,
 } from './courtSites.ts'
 import { awning } from './galleryEave.ts'
+import { guevrekian } from './guevrekian.ts'
 import { post } from './longGallery.ts'
 import { pitch } from './towerSites.ts'
 
@@ -871,11 +872,6 @@ export function courtSides() {
   books()
   ranges()
   douceFrance()
-  pool('west', westPool)
-  for (const [x, z, w, d] of [
-    [-58, 515.5, 0.7, 10],
-    [-52.4, 509.9, 10, 0.7],
-  ])
-    hedge(x, 0, z, w, 0.75, d)
+  group(-axis, 0, 0, 0, guevrekian)
   for (const s of both) walk(s)
 }

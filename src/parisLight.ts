@@ -301,6 +301,9 @@ function exposure(id: string): {
     // Morning light on the east side of the court.
     case 'A45561S':
       return { sun: paris(172, 8.5), haze: 0.82, strength: 2.8, sky: 0.86, environment: 0.7 }
+    // Thick haze at the end of September. Nothing throws a shadow.
+    case 'A47133S':
+      return { sun: paris(215, 26), haze: 0.95, strength: 1.4, sky: 1, environment: 0.95 }
     // The sun is due east: the tower's south face is in shade, its chamfer is
     // lit, and the gallery wall is lit to 1.4 m below an eave 5 m high.
     case 'A45489':

@@ -14079,5 +14079,52 @@
     0.95
    ]
   }
+ ],
+ "A47133S": [
+  {
+   "name": "Ball of leaded glass on its red block",
+   "box": [
+    0.17,
+    0.35,
+    0.4,
+    0.72
+   ]
+  },
+  {
+   "name": "Four pools, their walls, colors and pipes",
+   "box": [
+    0,
+    0.55,
+    1,
+    0.93
+   ]
+  },
+  {
+   "name": "Folded beds of blue, yellow and white",
+   "box": [
+    0.52,
+    0.46,
+    1,
+    0.8
+   ]
+  },
+  {
+   "name": "Toothed wall from white to red and its openings",
+   "box": [
+    0,
+    0.24,
+    1,
+    0.5
+   ]
+  },
+  {
+   "name": "Lamp among the flowers",
+   "box": [
+    0.53,
+    0.34,
+    0.64,
+    0.54
+   ]
+  }
  ]
 }
