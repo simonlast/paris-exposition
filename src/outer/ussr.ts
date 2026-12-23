@@ -93,11 +93,11 @@ function ground(f: Form) {
     f.use('stone', colour)
     for (let i = 1; i < points.length - 1; i++) {
       const at = (k: number): XYZ => [points[k][0], top, points[k][1]]
-      f.tri(at(0), at(i + 1), at(i))
+      f.tri(at(0), at(i), at(i + 1))
     }
     points.forEach(([x, z], i) => {
       const [X, Z] = points[(i + 1) % points.length]
-      f.quad([X, 0, Z], [x, 0, z], [x, top, z], [X, top, Z])
+      f.quad([x, 0, z], [X, 0, Z], [X, top, Z], [x, top, z])
     })
   }
   for (const end of [0, 1])
