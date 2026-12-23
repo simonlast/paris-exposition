@@ -4,6 +4,7 @@ import { clamp, dice, ease, fuse, painted, sheet, slab, type V3 } from '../south
 import { spot } from './atlas.ts'
 import { Carver, chestRing, chest, drawn, niche, panel, raised, type P } from './carving.ts'
 import { field } from './scrolls.ts'
+import { gallery as clichy } from '../clichySites.ts'
 import { floorAt, galerie, walk } from './layout.ts'
 import { cases, fronts, panes, threads } from './shops.ts'
 
@@ -623,6 +624,8 @@ function promenade() {
   box((west + face) / 2 + 0.05, 0, mid, face - west - 0.1, floorAt(north) - 0.12, l, 0xb5aa97)
   for (let z = north; z < south - 0.1; z += 1.372) {
     const c = z + 0.686
+    // The gallery of Place Clichy runs on into the walk. A45571X.
+    if (c > clichy.north && c < clichy.south) continue
     flagstone(west + 0.17, 0, c, 0.3, floorAt(c) - 0.09, 1.366, 0xc2b7a3)
     flagstone(west + 0.17, floorAt(c) - 0.09, c, 0.38, 0.095, 1.366, 0xd9cfbc)
   }

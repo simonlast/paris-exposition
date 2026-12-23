@@ -114,7 +114,7 @@ export function curtained(
   y: number,
   h: number,
   seed: number,
-  { tint = 0xffffff, parted = 0.05, mirror = false, clear = undefined as Gap | undefined } = {},
+  { tint = 0xffffff, parted = 0.05, mirror = false, bare = false, clear = undefined as Gap | undefined } = {},
 ) {
   const folds = Math.max(4, Math.round(w * 15))
   relief(
@@ -128,7 +128,9 @@ export function curtained(
     1,
     tint,
   )
-  frame(w, y, h)
+  // Where no frame shows, only the shadow along the edge of the wall. A45532S.
+  if (bare) frame(w, y, h, 0.011, 0x6a655c, 0.02)
+  else frame(w, y, h)
 }
 
 // The four lights that climb the curved stair, traced from A47095 enlarged five
@@ -355,7 +357,7 @@ function starWindow(w: number, h: number) {
 }
 export function featherLight(w: number, y: number, h: number) {
   relief('maitrise-star-window', () => starWindow(w, h), 0, y, 0.014, 1, 1, 1, 0xffffff)
-  frame(w, y, h, 0.05)
+  frame(w, y, h, 0.018)
 }
 
 // Pots and dishes packed along the glass shelves in A47095 and plate 193.
@@ -818,6 +820,68 @@ export function rambler(x: number, y: number, z: number, h: number, seed: number
         colour: [0xf2e6dc, 0xe9c4bd][(seed + i) % 2],
       },
     ])
+}
+const blush = [0xf2e4da, 0xe9c6bf, 0xf3ece2, 0xe2b2ac]
+// The same rose grown full: hanks from the sill to the beam, thickest at the
+// top, where they lean out and hang. A45532S.
+export function roseColumn(x: number, y: number, z: number, h: number, seed: number) {
+  const r = dice(seed)
+  const n = Math.round(h * 5)
+  grow(
+    'wallRose',
+    Array.from({ length: n }, (_, i) => {
+      const t = i / n
+      return {
+        x: x + (0.12 + 0.2 * t) * (r() - 0.5) * 2,
+        y: y + t * (h - 0.55),
+        z: z + 0.06 + 0.1 * t * r(),
+        size: 0.62 + 0.35 * t + 0.15 * r(),
+        height: 0.62 + 0.25 * r(),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.7 * (r() - 0.5), 1, 0.25 + 0.35 * r() * t).normalize(),
+        colour: blush[Math.floor(4 * r())],
+        shade: 0.15 * r(),
+      }
+    }),
+  )
+}
+// Shoots lying over the beams, and ends that hang down between them.
+export function roseOver(x: number, y: number, z: number, w: number, seed: number) {
+  const r = dice(seed)
+  grow(
+    'wallRose',
+    Array.from({ length: Math.round(w * 7) }, (_, i) => {
+      const hangs = i % 4 === 3
+      return {
+        x: x + w * (r() - 0.5),
+        y: y - (hangs ? 0.08 : 0),
+        z: z + 0.7 * (r() - 0.5),
+        size: 0.6 + 0.3 * r(),
+        height: hangs ? 0.42 : 0.34 + 0.24 * r(),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(r() - 0.5, hangs ? -0.9 : 0.75, 0.8 * (r() - 0.4)).normalize(),
+        colour: blush[Math.floor(4 * r())],
+      }
+    }),
+  )
+}
+// Pale bush roses in a row before a window. A45532S.
+export function roseRow(x: number, y: number, z: number, w: number, seed: number) {
+  const r = dice(seed)
+  const n = Math.round(w * 5)
+  grow(
+    'troughRose',
+    Array.from({ length: n }, (_, i) => ({
+      x: x + w * ((i + 0.5 + 0.7 * (r() - 0.5)) / n - 0.5),
+      y,
+      z: z + 0.12 * (r() - 0.5),
+      size: 0.8 + 0.3 * r(),
+      height: 0.65 + 0.4 * r(),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.4 * (r() - 0.5), 1, 0.35 * r()).normalize(),
+      colour: blush[Math.floor(4 * r())],
+    })),
+  )
 }
 // Low mixed plants along a trough: leafy sprigs with a few small flowers.
 export function windowRow(x: number, y: number, z: number, w: number, tall: number, seed: number, flowering = 0.12) {

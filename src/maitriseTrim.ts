@@ -20,6 +20,7 @@ import {
   terrace,
   terraceEdge,
   thirdJar,
+  turfFront,
 } from './maitriseGarden.ts'
 import { maitriseFigure } from './maitriseFigure.ts'
 import {
@@ -36,7 +37,7 @@ import {
 import { box, drum, group, both, relief } from './kit.ts'
 import { turned } from './turned.ts'
 import { dice, sheet } from './southKit.ts'
-import { post } from './maitriseGoods.ts'
+import { band, post } from './maitriseGoods.ts'
 
 // Grey cast stone, a shade lighter where it is dressed. A45572S.
 const stone = 0xbcb7ab,
@@ -508,27 +509,27 @@ function swell(rise: (x: number) => number, span: number) {
 const lawnRise = (x: number, z: number) => {
   const roll = Math.max(0, 1 + (x - head) / run),
     even = (x - west) / (head - west),
-    k = Math.min(1, (z - turf) / 1.7)
+    k = Math.max(0, Math.min(1, (z - turfFront(x)) / 1.7))
   return 0.785 * (0.09 + 0.91 * (roll + (even - roll) * k))
 }
 // Finely cut, as the blades follow the same curve. On a sheet of four quads they
 // stood below the surface over half the slope.
 function lawn() {
-  const long = wall - turf
   return sheet(
     26,
     18,
     (u, v) => {
       const x = (head - west) * u,
-        z = long * (1 - v)
-      return [x, lawnRise(west + x, turf + z) - 0.012, z]
+        from = turfFront(west + x),
+        z = from + (wall - from) * (1 - v)
+      return [x, lawnRise(west + x, z) - 0.012, z - turf]
     },
     0xffffff,
   )
 }
 // A square marble box at the foot of each column, with clipped box in it.
 // A47206S and plate 194.
-function planter(x: number, z: number, bearing: number) {
+function planter(x: number, z: number, bearing: number, clipped = false) {
   group(x, 0, z, bearing, () => {
     const w = 1.12,
       h = 0.86
@@ -537,6 +538,11 @@ function planter(x: number, z: number, bearing: number) {
       box(0, 0, (s * (w - 0.1)) / 2, w - 0.2, h, 0.1, white)
     }
     box(0, 0, 0, w - 0.2, h - 0.08, w - 0.2, 0x3a2f20)
+    // One square block of box in the north-western one. A45572S and A45532S.
+    if (clipped) {
+      band(0, h - 0.1, 0, w - 0.26, w - 0.26, 0.44)
+      return
+    }
     // Loose plants, not a clipped hedge. A47095 and A47206S.
     const tufts: Seedling[] = []
     for (let i = 0; i < 25; i++) {
@@ -568,16 +574,22 @@ function planting() {
   relief('maitrise-lawn', lawn, west, 0, turf, 1, 1, 1, grass)
   turfed(
     [
-      [west, turf],
+      [west, turfFront(west)],
+      [head - run, turf],
       [head, turf],
       [head, wall],
       [west, wall],
     ],
     lawnRise,
   )
-  box(west - 0.037, 0, (wall + turf) / 2, 0.074, 0.1, wall - turf, stone)
+  const tip = turfFront(west)
+  box(west - 0.037, 0, (wall + tip) / 2, 0.074, 0.1, wall - tip, stone)
   southLawn()
-  box((head - run + west) / 2, 0, turf - 0.048, head - run - west, 0.117, 0.096, stone)
+  const across = head - run - west,
+    along = tip - turf
+  group(west + across / 2, 0, turf + along / 2, (-Math.atan2(along, across) * 180) / Math.PI, () =>
+    box(0, 0, -0.048, Math.hypot(across, along) + 0.06, 0.117, 0.096, stone),
+  )
   for (const [z, span] of [
     [north, axis - half - 0.234 - north],
     [axis + half + 0.234, turf - axis - half - 0.234],
@@ -930,7 +942,7 @@ export function maitriseTrim() {
   for (const s of both) {
     planter(-9.72, 3.72 * s, 0)
     // Its west face stands 0.3 m from the corner of the porch in A47095.
-    planter(-3.22, 9.72 * s, 0)
+    planter(-3.22, 9.72 * s, 0, s < 0)
   }
   group(-maitriseAt.x, 0, -maitriseAt.z, 0, () => {
     terraceWorks()

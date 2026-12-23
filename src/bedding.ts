@@ -11,6 +11,7 @@ import {
   begonia,
   bloodleaf,
   broadleaf,
+  canna,
   dahlia,
   daisy,
   edging,
@@ -864,6 +865,7 @@ const species = {
   // The same tufts in cream and grey-green. A47965S, A47983.
   creamleaf: { grow: (w: Weave) => feather(w, [0.24, 0.28, 0.14], [0.64, 0.62, 0.42]), near: 6, coarse: 2.2, forms: 4 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
+  canna: { grow: canna, fine: 3, near: 10, coarse: 2.4, forms: 4 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
   standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
@@ -1095,6 +1097,55 @@ const species = {
     coarse: 2.6,
     forms: 3,
   },
+  // A loose hank of a climbing rose, a metre long, for posts and beams: small
+  // dark leaves and many pale double flowers that nod. A45532S.
+  wallRose: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.95,
+        spread: 0.27,
+        leaders: 6,
+        shoots: 14,
+        leaves: 10,
+        length: 0.04,
+        width: 0.025,
+        dark: [0.05, 0.075, 0.035],
+        fresh: [0.15, 0.19, 0.085],
+        tip: [0.2, 0.19, 0.1],
+        bare: 0.03,
+        sag: 0.14,
+        upright: 0.5,
+        bloom: 0.13,
+        flower: 0.034,
+      }),
+    near: 10,
+    coarse: 2.2,
+    forms: 4,
+  },
+  // Bush roses in a trough, half a metre high. A45532S.
+  troughRose: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.48,
+        spread: 0.3,
+        leaders: 5,
+        shoots: 9,
+        leaves: 9,
+        length: 0.046,
+        width: 0.03,
+        dark: [0.045, 0.075, 0.035],
+        fresh: [0.14, 0.185, 0.08],
+        tip: [0.2, 0.17, 0.09],
+        bare: 0.05,
+        sag: 0.06,
+        upright: 0.55,
+        bloom: 0.2,
+        flower: 0.042,
+      }),
+    near: 9,
+    coarse: 2.3,
+    forms: 4,
+  },
   // Roses trained on canes round the lily pool: upright, leafy to the ground
   // and as high as the wall behind. A45492.
   caneRose: {
@@ -1249,7 +1300,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'canna', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'wallRose', 'troughRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1286,6 +1337,8 @@ const small = new Set<Species>([
   'crumbs',
   'lowLeaves',
   'caneRose',
+  'wallRose',
+  'troughRose',
   'spray',
   'perilla',
   'sprig',

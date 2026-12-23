@@ -103,6 +103,11 @@ export function lawnEdge(x: number) {
 }
 const { north, south, head, axis, half, height, rear, tread, count, wall, turf, west } = terrace
 const run = (count - 1) * tread
+// The grass before the north wall runs in a straight slant from the stair to the
+// marble box at the foot of the column. A45572S and A45532S agree to 0.3 m.
+const slant = { x: 43.42, far: 214.5 }
+export const turfFront = (x: number) =>
+  turf + ((slant.far - turf) * Math.max(0, slant.x - x)) / (slant.x - west)
 // A flight closes the south end. To the north the terrace runs on, level, into
 // the walk before the arcade.
 export const gardenEnds = [{ z: south, sign: 1, left: 45.3, right: 55.6 }]
@@ -159,7 +164,7 @@ export function inMaitriseGarden(x: number, z: number, pad = 0.32) {
   )
     return false
   // A45499S was taken from right beside the end of the bank.
-  if (z > turf - pad && z < wall + pad && x > west - Math.min(pad, 0.1) && x < head + 0.18 + pad)
+  if (z > turfFront(x) - pad && z < wall + pad && x > west - Math.min(pad, 0.1) && x < head + 0.18 + pad)
     return true
   if (z > terrace.aisleEnd - 0.16 - pad && z < terrace.aisleEnd + pad && x > gardenEnds[0].right - pad)
     return true

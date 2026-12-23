@@ -120,8 +120,11 @@ export const seats: Seat[] = [
   [38.45, 191.2, 268],
   [38.6, 192.0, 236],
   // A45571X. Seven along the flower bed on the far side of the gallery.
-  ...row([51.25, 173.6], [51.25, 178.3], 7, 90),
-  ...row([51.25, 165.9], [51.25, 168.9], 4, 90),
+  ...row([51.58, 172.75], [51.66, 175.95], 7, 90),
+  ...row([51.6, 167.5], [51.6, 169.75], 4, 90),
+  // A45532S. Two by the marble box at the foot of La Maîtrise's north column.
+  [38.5, 213.45, 315],
+  [37.75, 213.2, 280],
   // A47206S. Along the path to La Maîtrise's great stair, on both sides.
   // They stand in loose groups on the gravel, turned as people left them.
   [15.4, 224.75, 158],

@@ -14,6 +14,9 @@ import {
   frame,
   parasol,
   rambler,
+  roseColumn,
+  roseOver,
+  roseRow,
   post,
   rim,
   showcase,
@@ -318,7 +321,7 @@ function returns() {
           : [[0.3, 2]]
       for (const [i, [x, w]] of lights.entries())
         group(s * x, 0, 0, 0, () =>
-          curtained(w, 1.507, 2.379, 30 + i + 4 * s, { parted: 0, tint: 0xd8d2c6, mirror: true }),
+          curtained(w, 1.507, 2.379, 30 + i + 4 * s, { parted: 0, tint: 0xd8d2c6, mirror: true, bare: s < 0 }),
         )
       if (s < 0) group(s * 3, 0, 0, 0, () => featherLight(0.902, 1.48, 2.411))
       // Soil, and a loose low row of plants along the front of the terrace.
@@ -372,8 +375,9 @@ function slit(w: number) {
 // The tea room windows. Posts carry climbers up to a white pergola, with a
 // low row of plants before them. Post positions from A47095 and A45572S.
 // Behind the glass the curtains are drawn on the south side, but for a gap in
-// two of them (A47095), and open on the north (A45572S). East is inferred.
-const drawn = { south: [[0.62, 1], [0.4, 0.58], [0, 0]], open: [[0.24, 1], [0.13, 0.88], [0.34, 1]] } as const
+// two of them (A47095). On the north a flowered pink one is half drawn on 18 June
+// (A45532S); on 22 June it is open (A45572S). East is inferred.
+const drawn = { south: [[0.62, 1], [0.4, 0.58], [0, 0]], open: [[0.24, 1], [0.13, 0.88], [0.34, 1]], north: [[0.2, 1], [0.05, 0.39], [0.62, 1]] } as const
 function pergola(w: number, seed: number, way: keyof typeof drawn = 'open', roofed = true) {
   const k = w / 4.2
   const posts = [-2.02, -0.92, 1.2, 2.02].map((x) => x * k)
@@ -386,11 +390,16 @@ function pergola(w: number, seed: number, way: keyof typeof drawn = 'open', roof
       b = posts[i + 1] - 0.09
     group((a + b) / 2, 0, 0.004, 0, () => {
       curtained(b - a, sill, tall, seed + i, {
-        tint: way === 'south' && i === 0 ? 0xffeeb4 : 0xffffff,
+        tint: way === 'south' && i === 0 ? 0xffeeb4 : way === 'north' ? 0xffdccb : 0xffffff,
         parted: 0,
         clear: drawn[way][i],
       })
       if (i === 1) box(0, sill + tall * 0.5, 0.03, b - a, 0.025, 0.03, 0xb9b4a6)
+      // A pale crock on the sill, by the parted curtain. A45532S.
+      if (i === 1 && way === 'north') {
+        drum(-0.3 * (b - a), sill + 0.03, 0.03, 0.1, 0.24, 0x8e9196, 18, 1.18)
+        drum(-0.3 * (b - a), sill + 0.27, 0.03, 0.125, 0.03, 0x9da0a4, 18, 1)
+      }
     })
   }
   for (const [i, x] of posts.entries()) {
@@ -400,17 +409,19 @@ function pergola(w: number, seed: number, way: keyof typeof drawn = 'open', roof
     creeper(x + 0.03, sill, 0.14, 0.42, tall + 0.1, seed * 7 + i + 50)
     creeper(x - 0.04, sill + tall * 0.5, 0.16, 0.56, tall * 0.55, seed * 7 + i + 90)
     rambler(x, sill - 0.05, 0.16, tall + 0.35, seed * 7 + i)
+    roseColumn(x + 0.04 * Math.sign(x), sill, 0.14, tall + 0.25, seed * 7 + i + 130)
     if (roofed) box(x, 7.36, 0.6, 0.14, 0.15, 1.24, white)
   }
-  windowRow(0, 5.32, 0.24, w, 0.26, seed + 400, 0.4)
+  windowRow(0, 5.32, 0.24, w, 0.2, seed + 400, 0)
+  roseRow(0, 5.32, 0.26, w, seed + 410)
   if (!roofed) return
   const reach = w + 0.62
   for (let i = 0; i <= 10; i++) box(reach * (i / 10 - 0.5), 7.52, 0.62, 0.095, 0.14, 1.32, white)
   box(0, 7.4, 1.0, reach, 0.12, 0.1, white)
   box(0, 7.5, 1.27, reach + 0.12, 0.2, 0.09, white)
-  // A few shoots have found their way on top.
-  for (const x of [posts[0] + 0.1, posts[1], posts[2] - 0.7, posts[2] + 0.2, posts[3]])
-    windowRow(x, 7.6, 1.1, 0.55, 0.26, seed + 420 + x, 0.2)
+  // The roses have come up through the beams in bunches. A45532S.
+  for (const [i, [at, wide]] of ([[-0.42, 0.35], [-0.2, 0.5], [0.1, 0.7], [0.27, 0.35], [0.42, 0.5]] as const).entries())
+    roseOver(at * w, 7.56, 0.75, wide, seed + 440 + i)
 }
 
 // Bearings of the four lights round the staircase lobby, solved from A47095.
@@ -516,7 +527,7 @@ function upper() {
       box(0, 0, -2.402, 5.48, 8.42, 4.804, white)
       rim(0, 8.4, -2.402, 5.48, 4.8, 0.42)
       for (const j of both) for (const z of [-0.18, -3.62]) post(j * 2.56, 8.4, z, 1.12)
-      pergola(4.082, 40 + 3 * s, s > 0 ? 'south' : 'open')
+      pergola(4.082, 40 + 3 * s, s > 0 ? 'south' : 'north')
       group(2.806 * s, 0, -2.298, -90 * s, () => pergola(3.521, 50 + 3 * s, 'open', false))
     })
     // The floor of that terrace, between the two rooms and the hall.
