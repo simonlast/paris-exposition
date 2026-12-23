@@ -15,7 +15,9 @@
 - Drawing the bare shapes through the solved camera under the plate, before any planting: arbours, urns and slab fell into place at the first look.
 - A white line of light along the foot of the Grand Palais: the wall is a hollow shell and the sun lit the ground inside it. Pixels on the edge read that ground. An unseen shelf inside the foot (`lid` in `palaisWalls.ts`) shades it.
 - The leaf chains on the stands of the Grand Palais were rounded lumps. Three pointed leaves with a ridge cost no more triangles.
+- The kiosks of the wine office from a corner of plate LXXX. The camera was already solved for the cages, so every post of the plan could be read for its height without a new fit.
 
 ## Did not work
 - The plan for the narrow ends of Ploquin's garden: the plate shows the paths 40 cm nearer to each other than plan VI does. The camera was solved without them.
 - A different tone for every rib of the shells and strong blue and brown blocks: a patchwork that the plate does not have.
+- More than five pictures in one run of `tools/locate.mjs` in a 15 GB container: the graphics process grew until it was killed, and every later picture was black.
