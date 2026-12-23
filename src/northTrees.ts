@@ -20,8 +20,8 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Before Monaco (A45403, A46149). Turned so that the drawn panels show between
   // the two trunks, as they do in the plate. Both stand on its sight lines, the
   // western one 1.5 m from its circle on the plan. Their crowns start higher too.
-  { x: 117.2, z: -113.6, as: { height: 19.4, width: 0.68, angle: 3.2, exact: true } },
-  { x: 125.6, z: -114.9, as: { height: 19.4, width: 0.68, angle: 1.31, exact: true } },
+  { x: 117.2, z: -113.6, as: { x: 116.97, z: -113.58, height: 19.4, width: 0.68, angle: 3.2, exact: true } },
+  { x: 125.6, z: -114.9, as: { x: 125.19, z: -114.95, height: 19.4, width: 0.68, angle: 1.31, exact: true } },
   // Before the Élégance. The ministry's photograph 00159174 sees the front round it.
   { x: 55.3, z: -159.4, as: { height: 17, width: 0.42, exact: true } },
   // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
@@ -30,6 +30,10 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // The next one stands 25 m from A47895S, a little left of the street lamp.
   { x: 102.2, z: -128.3, as: { x: 103.8, z: -127.5, height: 19, width: 0.6, exact: true } },
   { x: 116.8, z: -129.9, as: { x: 117.02, z: -130.47, height: 19, width: 0.5, exact: true } },
+  // Before the café Ringuet, by lines of sight from A45691 and A73813X. In both the
+  // nearest of its round-headed windows stands clear of their trunks.
+  { x: 139.1, z: -124.6, as: { x: 138.6, z: -123.8, height: 19, width: 0.66, exact: true } },
+  { x: 131.1, z: -131.5, as: { x: 130.5, z: -129.9, height: 19, width: 0.6, exact: true } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4 } },
   { x: 159, z: -118, as: { height: 23, width: 0.72 } },
@@ -46,7 +50,7 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 270.5, z: -130.9, as: { height: 18, width: 0.42 } },
   { x: 266, z: -130.3, as: { height: 17, width: 0.5 } },
   { x: 175.3, z: -102.7, as: { height: 17, width: 0.36 } },
-  { x: 170.6, z: -101.6, as: { height: 17, width: 0.36, angle: 2.47 } },
+  { x: 170.6, z: -101.6, as: { height: 21, width: 0.36, angle: 2.47 } },
   { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },
   // In the court of Austria. Plate II-69 looks past the trunk of a chestnut on the left, and lets much
   // light through the others.

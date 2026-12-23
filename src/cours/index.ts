@@ -20,7 +20,14 @@ import { coursMaterials } from './materials.ts'
 import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
-import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
+import {
+  monaco,
+  monacoChairs,
+  monacoCurtains,
+  monacoPavilion,
+  monacoRoofGlass,
+  sgraffiti,
+} from './monaco.ts'
 import { monacoGarden } from './monacoGarden.ts'
 import { monacoPool } from './monacoPlan.ts'
 import { hallPaintings, polandFlag, polandPavilion } from './poland.ts'
@@ -247,6 +254,9 @@ export const coursForms = {
   'Clos-Normand': () => closNormand(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
+  'Monaco curtains': () => monacoCurtains(),
+  'Monaco roof glass': () => monacoRoofGlass(),
+  'Monaco roof light': () => monacoRoofGlass(true),
   'Monaco garden': () => monacoGarden(),
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
@@ -405,11 +415,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     emissiveIntensity: 0.55,
     side: T.DoubleSide,
   })
+  const dayLit = new Set<CoursForm>(['Autriche velum', 'Autriche paper sky', 'Monaco roof light'])
   const add = (name: CoursForm, frame: T.Matrix4, mirrored = false) => {
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name)) {
       const mesh = new T.Mesh(
         geometry,
-        name === 'Autriche velum' || name === 'Autriche paper sky' ? dayCloth : materials[finish],
+        dayLit.has(name) ? dayCloth : materials[finish],
       )
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
@@ -423,13 +434,16 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
         name === 'Britain tent' ||
         name === 'Autriche velum' ||
         name === 'Autriche paper sky' ||
+        name === 'Monaco roof light' ||
+        name === 'Monaco curtains' ||
         name === "L'Esprit Nouveau curtains"
       ) {
         mesh.castShadow = false
         mesh.userData.sheer = true
       }
       // Roofs of ribbed glass keep the sun off the floor but let the day in.
-      if (name === 'Britain ridge' || name === 'Autriche roof') mesh.userData.sheer = true
+      if (name === 'Britain ridge' || name === 'Autriche roof' || name === 'Monaco roof glass')
+        mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
       if (mirrored) mesh.layers.enable(poolLayer)
@@ -470,7 +484,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.limoges, limogesGarden)
   add('Élégance', frames.elegance)
   within(frames.elegance, eleganceGarden)
-  add('Ringuet', frames.ringuet)
+  add('Ringuet', frames.ringuet, true)
   within(frames.ringuet, ringuetGarden)
   add('Clos-Normand', frames.clos)
   within(frames.clos, closGarden)
@@ -478,6 +492,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco, true)
+  add('Monaco curtains', frames.monaco, true)
+  add('Monaco roof glass', frames.monaco)
+  add('Monaco roof light', frames.monaco)
   add('Monaco garden', frames.monaco, true)
   within(frames.monaco, sgraffiti)
   within(frames.monaco, monacoChairs)

@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import { sculpt, standing, type Limb } from './figure.ts'
-import type { Form, XYZ } from './form.ts'
+import { Form, type XYZ } from './form.ts'
 import { flashing, ribbedRoof } from './roof.ts'
 
 // Pavillon de la Suède, Carl Bergsten. Fitted jointly to A45526 and A45691.
