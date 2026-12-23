@@ -57,10 +57,10 @@ const streets = `
   // Open courts and squares farther out are gravel and beaten earth.
   float walk=1.-smoothstep(-.5*px-.02,.5*px+.02,road);
   float kerb=clamp((.17+.5*px-abs(road+.15))/px,0.,1.)*min(1.,.34/px);
-  // The gutter holds damp and dust.
+  // The gutter holds dirt and dust.
   float gutter=smoothstep(-.02,.02+px,road)*(1.-smoothstep(.15,.6+px,road));
   vec3 pale=vec3(.285,.268,.238)*(.78+.4*grain);
-  vec3 setts=vec3(.128,.128,.127)*(.72+.5*grain)*(.86+.28*patches);
+  vec3 setts=vec3(.154,.153,.15)*(.72+.5*grain)*(.9+.2*patches);
   float away=length(vViewPosition);
   vec2 gx=dFdx(vGround), gy=dFdy(vGround);
   float close=1.-smoothstep(18.,45.,away);
@@ -75,7 +75,7 @@ const streets = `
       // The stones of the fair's own streets, in the darker tone of the town.
       float drift=texture2D(wearMap,vGround*.0171+.37).b*.6+texture2D(wearMap,vGround.yx*.083).b*.4;
       Ground stones=settBed(vGround,gx,gy,.1+.45*drift,vec3(.215,0.,0.));
-      setts=mix(setts,stones.colour*.5,close);
+      setts=mix(setts,stones.colour*.6,close);
       groundTilt=stones.tilt*close;
     }
   }

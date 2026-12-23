@@ -169,24 +169,38 @@ const slabs = `
             vec4 near_=texture2D(wearMap,p*.31+.17), far_=texture2D(wearMap,p.yx*.093+.53), fleck=texture2D(wearMap,p*1.7);
             float dust=smoothstep(.42,.68,far_.b*.6+near_.g*.3+fleck.b*.12);
             // The first row is not quite straight: cement was smeared over it.
-            float tiled=smoothstep(-.012,.012,p.x-38.58-.05*(near_.r-.5)-.02*(fleck.r-.5));
+            float first=p.x-38.58-.05*(near_.r-.5)-.02*(fleck.r-.5);
+            // Between the two lawns the tiles run on to the west (A45499S laid flat).
+            float pass=min(p.y-187.4,196.5-p.y)-.16*(near_.b-.5)-.03*(fleck.r-.5);
+            float tiled=smoothstep(-.012,.012,max(first,pass));
             vec2 cell=(p-vec2(38.58,0.))/.21,part=fract(cell),fw=max(fwidth(cell),vec2(1e-4));
             vec2 gap=min(part,1.-part), row=floor(cell);
-            // Joints of 5 to 9 mm, so that rows still show ten metres off (A45568S, A45499S).
-            vec2 wide=vec2(.013)+.012*vec2(near_.r,near_.b);
+            // Hair joints of 3 to 6 mm. Laid flat, A45499S shows them a sixth darker
+            // than the tiles at most, coming and going along each row.
+            vec2 wide=vec2(.007)+.007*vec2(near_.r,near_.b);
             vec2 open=(1.-smoothstep(wide,wide*1.7+.8*fw,gap))*min(vec2(1.),3.2*wide/fw);
             vec4 lot=textureLod(wearMap,floor(cell+.5)*.21*.27+.4,1.);
             float grime=smoothstep(.58,.7,lot.b*.7+lot.g*.3);
-            float joint=max(open.x*mix(.66,1.,lot.r)*(1.-.25*dust),open.y*mix(.62,1.,grime)*(1.-.3*dust))*tiled;
+            float joint=max(open.x*mix(.4,1.,smoothstep(.35,.65,.6*lot.r+.4*fleck.g))*(1.-.25*dust),open.y*mix(.4,1.,grime)*(1.-.3*dust))*tiled;
             float tint=fract(sin(dot(row,vec2(12.99,78.23)))*437.58), seen=1.-smoothstep(.2,.8,max(fw.x,fw.y));
-            vec3 cement=mix(vec3(.55,.52,.455),g.colour,.2)*(.93+.12*near_.g);
+            // Rough cement: the grain of the stone, dust in the hollows, feet over it.
+            float trod=smoothstep(.4,.62,.5*far_.g+.35*near_.b+.15*fleck.g);
+            vec3 cement=mix(vec3(.55,.52,.455),g.colour*1.22,.5)*(.8+.2*trod+.12*near_.g)*(.94+.12*fleck.r);
             vec3 tile=mix(vec3(.475,.455,.41),g.colour,.33)*(.86+.22*tint*seen+.05*(1.-seen));
             // Dirt lies along the joints it has filled, in soft halos.
             tile*=1.-.16*grime*seen*(1.-smoothstep(.02,.32,min(gap.x,gap.y)));
             tile=mix(tile,vec3(.56,.525,.455)*(.95+.1*fleck.g),.42*dust);
             g.colour=mix(cement,tile,tiled)*(1.-.66*joint);
-            g.tilt*=mix(.22,.35,tiled);
+            g.tilt*=mix(.7,.42,tiled);
             g.height=mix(g.height,0.,joint);
+            // Grit from the garden walks gathers on the cement.
+            float grit_=(1.-tiled)*smoothstep(.5,.72,.55*near_.r+.45*far_.r);
+            if(grit_>.02){
+              Ground loose_=hexGround(p,dx,dy,STONES);
+              float lies_=smoothstep(-.1,.12,loose_.height-1.+.62*grit_);
+              g.colour=mix(g.colour,vec3(.5,.468,.405)*(.5+.5*loose_.colour/.4),.8*lies_);
+              g.tilt=mix(g.tilt,loose_.tilt*.8,lies_);
+            }
             groundRough=.84;`
 
 // Footway slabs of the streets beside the esplanade, a little under a metre
@@ -431,7 +445,7 @@ ${slabs}
             if(court) g.colour*=mix(1.,1.45,smoothstep(.25,.6,g.height));
             // The avenue by the Pont des Invalides was a dark town street, trodden
             // paler beside the kerbs (air photographs of 24 May 1925).
-            if(p.x<-200.&&p.y<0.) g.colour*=vec3(.5,.53,.57)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
+            if(p.x<-200.&&p.y<0.) g.colour*=vec3(.66,.67,.68)*(.92+.14*midWear.g+.2*smoothstep(-2.5,-.2,zone.x));
             // The tracks of the place at the Pont des Invalides, in the same worn steel.
             if(surfacePoint.x<-228.&&surfacePoint.z<-25.) way.xy=squareRails(surfacePoint.xz,length(fwidth(surfacePoint.xz)));
             // Gravel dust creeps in over the last stones, low places first.
