@@ -13,13 +13,6 @@
    "owner": "South esplanade"
   },
   {
-   "id": "ign-D-117_0024",
-   "score": 80,
-   "guess": "High in the air, about x -450, z -200, looking east and a little south (yaw 105). Rough: Pont des Invalides at lower right, Grand Palais at lower left",
-   "why": "Sharp enough to check every pavilion by the river on the right bank, the bridge and the quays. A layout check, not a walking view",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "pc-primavera",
    "score": 79,
    "guess": "x -21.92, z 83.03, eye 1.80, yaw 211.83, pitch 0.89, roll -0.48, fov 23.26, shift 0.239 (1.6%, from both pillars and the name on the side wall). Only a copy of 480 pixels is at hand. Fetch the large scan before opening it beside the scene",
@@ -39,27 +32,6 @@
    "guess": "x -150, z 590, about 25 m up, looking east-north-east (yaw 66). Fair: two wine towers and the Sainte-Clotilde spires at right",
    "why": "South-west corner from above. The long building in front looks like the library (3), not the theatre as titled",
    "owner": "South esplanade"
-  },
-  {
-   "id": "A45674S",
-   "score": 62,
-   "guess": "x 115, z 365, direction unknown. Rough: the title puts it in front of the Saint-Dominique-Constantine gate",
-   "why": "Garden court with a pool on the east side of the esplanade, where we have nothing located",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47960S",
-   "score": 60,
-   "guess": "Near x -80, z 500, direction unknown. Rough: the title says by the court of the Artistes décorateurs; a sign reads Classe 7, Ensembles mobiliers",
-   "why": "Greber's garden and the gallery wall behind it",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
-   "id": "A47177",
-   "score": 58,
-   "guess": "Near x -80, z 500, facing another way than A47960S. Rough: same garden; the large dome behind is not identified and would fix the direction",
-   "why": "The other side of Greber's garden. The dome is a good test of the layout",
-   "owner": "Italy and the outer pavilions"
   },
   {
    "id": "A45410S",

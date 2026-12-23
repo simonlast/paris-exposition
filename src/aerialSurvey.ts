@@ -67,6 +67,27 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 3600 / 2634,
   },
   {
+    // The frame of the scan without its border. The same lens as the plates of May. Solved
+    // on the caps of the four pylons and two corners of the Invalides station (4 px of 6,700).
+    id: 'ign-D-117_0024',
+    flight: true,
+    name: 'Right bank · From the air in October',
+    stop: 1,
+    ref: '76',
+    scope: 'Solved on the bridge pylons and the station · thin leaves of October, roofs of the Cours-la-Reine',
+    near: 100,
+    x: -665.614,
+    y: 662.057,
+    z: -357.315,
+    eye: 662.057,
+    yaw: 116.7378,
+    pitch: -43.9887,
+    roll: 5.0695,
+    fov: 19.0298,
+    shift: 0,
+    aspect: 3600 / 2576,
+  },
+  {
     id: 'pc-esplanade-day',
     preview: true,
     flight: true,

@@ -14736,5 +14736,70 @@
     0.54
    ]
   }
+ ],
+ "ign-D-117_0024": [
+  {
+   "name": "Clos-Normand, Sweden and Monaco",
+   "box": [
+    0.1,
+    0.08,
+    0.3,
+    0.38
+   ]
+  },
+  {
+   "name": "Belgium and the main gate",
+   "box": [
+    0.1,
+    0.28,
+    0.33,
+    0.48
+   ]
+  },
+  {
+   "name": "Terraces by the river",
+   "box": [
+    0.25,
+    0.15,
+    0.43,
+    0.36
+   ]
+  },
+  {
+   "name": "Britain and La Corne d'Or",
+   "box": [
+    0.37,
+    0.43,
+    0.62,
+    0.72
+   ]
+  },
+  {
+   "name": "Spain to Greece",
+   "box": [
+    0.36,
+    0.64,
+    0.6,
+    0.9
+   ]
+  },
+  {
+   "name": "Italy and the Soviet pavilion",
+   "box": [
+    0.28,
+    0.43,
+    0.45,
+    0.68
+   ]
+  },
+  {
+   "name": "Boats on the left bank",
+   "box": [
+    0.66,
+    0.37,
+    0.9,
+    0.68
+   ]
+  }
  ]
 }

@@ -414,7 +414,7 @@
  },
  "ign-D-117_0024": {
   "type": "photograph",
-  "title": "From the air · Bridge and north bank, October",
+  "title": "From the air · Bridge and right bank, October",
   "maker": "Compagnie Aérienne Française",
   "date": "9 October 1925",
   "archive": "IGN, Prises de vue aériennes",
@@ -423,7 +423,8 @@
   "supports": [
    "*"
   ],
-  "image": "photos/aerial/D-117_0024.jpg"
+  "image": "photos/ign-D-117_0024.jpg",
+  "shows": "Every roof between the Grand Palais, the Pont des Invalides and the bridge, with the terraces and boats along the river."
  },
  "ign-D-117_0035": {
   "type": "photograph",
