@@ -91,8 +91,11 @@ ${flags}
               // So did the verge of the southern avenue, as pale as its kerb.
               float sandy=max(packed,verge(p,zone.x,midWear.b));
               earth.colour*=mix(vec3(1.),vec3(1.12,1.08,1.02),sandy);
-              // The walk before the French gallery lay darkest.
-              earth.colour*=1.-.18*(1.-sandy)*smoothstep(24.,29.,p.x)*smoothstep(244.,256.,p.y);
+              // Before the French gallery feet wore the middle dark and pushed the loose
+              // stones, which are paler, to both sides.
+              float pathway_=p.x-35.7-.5*sin(p.y*.21)-.9*(slowWear.b-.5);
+              float worn_=exp(-pathway_*pathway_/1.9)*(.6+.7*midWear.b);
+              earth.colour*=mix(1.,1.06-.24*worn_,(1.-sandy)*gallery_*step(0.,p.x));
               groundSun=walk_.sun;
             }
             // Raked gravel, and the sand of the Dutch court.
