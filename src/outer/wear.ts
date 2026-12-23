@@ -2,8 +2,9 @@ import type { Finish, Form } from '../cours/form.ts'
 import { noise } from './coaster.ts'
 
 // Weather on a finished form: its large faces are cut into pieces of about `size` metres, and
-// every corner takes its own tone from `tone`, 1 for the colour it had.
-export function wear(f: Form, finish: Finish, size: number, tone: (x: number, y: number, z: number, up: number) => number) {
+// every corner takes its own tone from `tone`, 1 for the colour it had, or one for each of
+// red, green and blue.
+export function wear(f: Form, finish: Finish, size: number, tone: (x: number, y: number, z: number, up: number) => number | readonly number[]) {
   const part = f.parts.get(finish)
   if (!part) return
   const out = { p: [] as number[], n: [] as number[], uv: [] as number[], c: [] as number[] }
@@ -15,6 +16,7 @@ export function wear(f: Form, finish: Finish, size: number, tone: (x: number, y:
     out.p.push(q[0], q[1], q[2])
     out.n.push(q[3], q[4], q[5])
     out.uv.push(q[6], q[7])
+    if (typeof k !== 'number') return void out.c.push(q[8] * k[0], q[9] * k[1], q[10] * k[2])
     // Dirt is a little warm.
     out.c.push(q[8] * k ** 0.94, q[9] * k, q[10] * k ** 1.1)
   }

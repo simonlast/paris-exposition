@@ -1,24 +1,29 @@
-import { Vector3 } from 'three'
+import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { bush, grassPlot } from '../gardens.ts'
 import { chair } from '../life/index.ts'
 import type { P } from './alsace.ts'
-import { box, cut, muslin, worn } from './espagneTile.ts'
+import { arched, box, cut, move } from './espagneTile.ts'
 import { back, corner, east, eave, entry, first, gallery, north, notch, partition, pier, pool, porch, post, second, stair, storey } from './grecePlan.ts'
 import { creeperGarden, creeperStems, hangingThreads, potGarden } from './greceCreeper.ts'
+import { cement as stain, flake, sheet, trodden, washed } from './greceStain.ts'
+import { noise } from './coaster.ts'
+import { seated } from './greceRelief.ts'
 import { shrub } from './shrub.ts'
+import { wear } from './wear.ts'
 
 // The Greek pavilion by Costas Skyrianos: a plastered island house with horseshoe arches on
 // moulded beams, an outer stair and eaves of pointed tiles. The east and north sides follow the
 // plate A45553, the south and west sides A47119S, both laid flat by their solved cameras.
 const lime = 0xefe6d3
-const foot = 0x959189
-// The wall ends by the steps are bare cement, browned by the weather in A45553.
-const cement = 0xb9ab92
-const green = 0x34513f
-const faded = 0x5f776e
-const frame = 0xe6e0d0
-const tan = 0xb99f8b
+const foot = 0xb1b0ab
+// The wall ends by the steps are bare cement, stained by the weather in A45553.
+const cement = 0xd2cbbf
+const green = 0x46554d
+const faded = 0x7e8883
+const frame = 0xefe8d8
+const tan = 0xb5a793
+const tread = 0xa3a09a
 const plinth = 0.92
 
 // Each wall is drawn from outside, with its face on z = 0. x runs along the wall: to the
@@ -29,15 +34,32 @@ const toWest = (f: Form, x: number, fn: () => void) => f.at(x, 0, 0, 90, fn)
 const toSouth = (f: Form, z: number, fn: () => void) => f.at(0, 0, z, 0, fn)
 const toNorth = (f: Form, z: number, fn: () => void) => f.at(0, 0, z, 180, fn)
 
-let seed = 11
-const plaster = (f: Form, l: number, b: number, r: number, t: number, holes: P[][] = [], deep = 0.24, colour = lime) =>
-  cut(f, [l, b, r, t], holes, deep, worn(seed++, 0, [[l, r, t - 0.2, 0.5]]), colour, undefined, 'plaster')
+// The walls are drawn in one tone and stained as a whole at the end, so that no seam shows.
+const even = () => 1
+function plaster(f: Form, l: number, b: number, r: number, t: number, holes: P[][] = [], deep = 0.24, colour = lime) {
+  cut(f, [l, b, r, t], holes, deep, even, colour, undefined, 'plaster')
+  if (!holes.length) return
+  // The face is laid in pieces, and daylight would show as bright dots along the lines between
+  // them. A second skin in one piece closes them from behind.
+  const span = (h: P[]) => [Math.min(...h.map((p) => p[0])), Math.max(...h.map((p) => p[0])), Math.min(...h.map((p) => p[1])), Math.max(...h.map((p) => p[1]))]
+  f.use('limewash', colour, 0.86)
+  const strip = (x: number, y: number, X: number, Y: number) => {
+    if (X - x > 0.001 && Y - y > 0.001) f.quad([x, y, -0.003], [X, y, -0.003], [X, Y, -0.003], [x, Y, -0.003])
+  }
+  for (const [L, R, B, T] of holes.map(span)) {
+    const [far, high] = [0.12, Math.min(t, T + 0.12)]
+    strip(Math.max(l, L - far), Math.max(b, B - far), L, high)
+    strip(R, Math.max(b, B - far), Math.min(r, R + far), high)
+    strip(L, T, R, high)
+    strip(L, Math.max(b, B - far), R, B)
+  }
+}
 // The grey foot of the wall, painted, with the line of the brush along its top.
 function skirting(f: Form, l: number, r: number, from = 0) {
-  cut(f, [l, from, r, plinth], [], 0.2, worn(seed++, 0), foot, undefined, 'plaster')
+  cut(f, [l, from, r, plinth], [], 0.2, even, foot, undefined, 'plaster')
 }
 // An arch that closes in again below its middle, like a horseshoe.
-function horseshoe(x: number, half: number, foot: number, top: number, n = 26): P[] {
+function horseshoe(x: number, half: number, foot: number, top: number, n = 60): P[] {
   const c = top - half
   const dip = Math.min(0.75, Math.asin(Math.min(1, Math.max(0, (c - foot) / half))))
   const line: P[] = []
@@ -53,51 +75,109 @@ function horseshoe(x: number, half: number, foot: number, top: number, n = 26): 
 function knob(f: Form, x: number, y: number, z: number, r: number) {
   f.lathe(x, z, Array.from({ length: 9 }, (_, i) => [y - r * Math.cos((Math.PI * i) / 8), Math.max(0.0005, r * Math.sin((Math.PI * i) / 8))]), 12)
 }
+// White muslin gathered on a rod. It fills the pane from side to side, and its folds wander
+// and open towards the hem. `lean` draws the hem aside by that much.
+function gathered(f: Form, l: number, b: number, r: number, t: number, z: number, lean: number) {
+  const folds: number[] = [0]
+  while (folds[folds.length - 1] < r - l) folds.push(folds[folds.length - 1] + 0.02 + 0.12 * f.random() ** 1.8)
+  const n = folds.length - 1,
+    fine = 6,
+    rows = 9
+  const drift = folds.map(() => [0.25 + 1.2 * f.random(), 0.045 * (f.random() - 0.5), f.random()])
+  const base = new Color(0xfffdf6)
+  const at = (i: number, j: number) => {
+    const k = Math.min(n - 1, Math.floor(i / fine)),
+      u = i / fine - k,
+      down = j / rows
+    const [deep, side, frill] = drift[k].map((v, m) => v + (drift[k + 1][m] - v) * u)
+    const x = l + ((folds[k] + (folds[k + 1] - folds[k]) * u) / folds[n]) * (r - l)
+    const wave = Math.cos(2 * Math.PI * u)
+    const y = j ? t - 0.05 - (t - 0.05 - b) * ((j - 1) / (rows - 1)) : t - 0.035 * frill
+    const amount = (0.007 + 0.015 * down) * deep
+    const p: XYZ = [x + side * down * 1.5 + (lean > 0 ? lean * down * (r - x) : lean * down * (x - l)) / (r - l), y, z + amount * wave]
+    // Light goes through one layer and is lost in the folds.
+    const shade = (0.91 + 0.09 * wave) * (j === 1 ? 0.88 : 1)
+    return { p, c: [base.r * shade, base.g * shade, base.b * (shade + 0.02 * (1 - wave))] as XYZ, wave: (amount * 2 * Math.PI * Math.sin(2 * Math.PI * u)) / 0.05 }
+  }
+  f.use('limewash', 0xf7f5ef)
+  for (let i = 0; i < n * fine; i++)
+    for (let j = 0; j < rows; j++) {
+      const [p, q, s, o] = [at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j)]
+      const way = (c: { wave: number }) => new Vector3(c.wave, 0, 1).normalize()
+      f.tri(p.p, q.p, s.p, [way(p), way(q), way(s)], undefined, [p.c, q.c, s.c])
+      f.tri(p.p, s.p, o.p, [way(p), way(s), way(o)], undefined, [p.c, s.c, o.c])
+    }
+}
 // Casement with a transom, white muslin behind the panes and the dark room beyond.
 function casement(f: Form, l: number, b: number, r: number, t: number, z: number, curtain = true) {
   const m = (l + r) / 2,
     bar = b + (t - b) * 0.76
   f.use('plaster', frame)
   const post = (x: number, w: number, from = b, to = t) => f.box(x, from, z, w, to - from, 0.055, 0.006)
-  for (const [x, w] of [[l + 0.035, 0.07], [r - 0.035, 0.07], [m, 0.09]]) post(x, w)
-  for (const [y, h] of [[b, 0.1], [bar, 0.075], [t - 0.06, 0.06]]) f.box(m, y, z + 0.004, r - l - 0.02, h, 0.06, 0.006)
+  for (const [x, w] of [[l + 0.03, 0.06], [r - 0.03, 0.06], [m, 0.075]]) post(x, w)
+  for (const [y, h] of [[b, 0.05], [bar, 0.05], [t - 0.045, 0.045]]) f.box(m, y, z + 0.004, r - l - 0.02, h, 0.06, 0.006)
+  // Rails of each leaf and of each light above it.
+  for (const [p, q] of [[l + 0.05, m - 0.025], [m + 0.025, r - 0.05]])
+    for (const [y, Y, low] of [[b + 0.05, bar, 0.075], [bar + 0.05, t - 0.045, 0.03]]) {
+      f.box((p + q) / 2, y, z + 0.004, q - p - 0.04, low, 0.05, 0.004)
+      f.box((p + q) / 2, Y - 0.022, z + 0.004, q - p - 0.04, 0.022, 0.05, 0.004)
+    }
   f.use('pane', 0xffffff)
   f.quad([l, b, z - 0.01], [r, b, z - 0.01], [r, t, z - 0.01], [l, t, z - 0.01])
   if (curtain) {
-    muslin(f, l + 0.05, b + 0.05, m - 0.09 - 0.05 * f.random(), t - 0.12, z - 0.09, 0xd9dfe2)
-    muslin(f, m + 0.05 + 0.05 * f.random(), b + 0.05, r - 0.05, t - 0.12, z - 0.09, 0xd9dfe2)
+    f.use('metal', 0x9a8f78)
+    f.tube([[l, t - 0.05, z - 0.062], [r, t - 0.05, z - 0.062]], 0.006, 6)
+    gathered(f, l + 0.03, b + 0.02, m + 0.005, t - 0.022, z - 0.062, 0.09 + 0.08 * f.random())
+    gathered(f, m - 0.005, b + 0.02, r - 0.03, t - 0.022, z - 0.062, -0.02 - 0.04 * f.random())
   }
   f.use('plaster', 0x2d2b28)
-  f.box(m, b - 0.02, z - 0.4, r - l + 0.1, t - b + 0.04, 0.02)
+  f.box(m, b - 0.02, z - 0.4, r - l + 0.1, t - b + 0.3, 0.02)
+  f.box(m, t + 0.02, z - 0.22, r - l + 0.1, 0.02, 0.36)
+  for (const x of [l - 0.03, r + 0.03]) f.box(x, b, z - 0.22, 0.02, t - b, 0.36)
 }
-// One leaf of boards with its two ledges, hung at `x` and lying open against the wall.
+// One leaf, painted so flat that its boards don't show. Lying open it turns its three ledges
+// outward, each thin and deep enough to throw a line of shade.
 function shutter(f: Form, l: number, r: number, b: number, t: number, colour = faded, ledges = true) {
-  const n = Math.max(3, Math.round((r - l) / 0.13)),
-    w = (r - l) / n
-  f.board([0, 1, 0], () => {
-    for (let i = 0; i < n; i++) {
-      f.use('wood', colour, f.vary(0.07))
-      f.box(l + (i + 0.5) * w, b + 0.004 * f.random(), 0.035, w - 0.004, t - b, 0.028, 0.004)
-    }
-    if (!ledges) return
-    for (const y of [b + 0.16, b + (t - b) * 0.5, t - 0.2]) {
-      f.use('wood', colour, 1.1)
-      f.box((l + r) / 2, y, 0.062, r - l - 0.02, 0.09, 0.03, 0.006)
-    }
-  })
-  f.use('metal', 0x2b2c2a)
-  for (const y of [b + 0.2, t - 0.16]) for (const x of [l, r]) f.box(x, y - 0.05, 0.04, 0.025, 0.1, 0.05, 0.004)
+  f.use('plaster', colour, f.vary(0.03))
+  f.box((l + r) / 2, b, 0.034, r - l - 0.002, t - b, 0.03, 0.003)
+  for (const k of ledges ? [0.125, 0.49, 0.865] : []) {
+    f.use('plaster', colour, 1.06)
+    f.box((l + r) / 2, b + k * (t - b) - 0.024, 0.062, r - l - 0.012, 0.048, 0.034, 0.005)
+    f.use('metal', 0x59625c)
+    for (const x of [l + 0.07, (l + r) / 2, r - 0.07]) f.box(x, b + k * (t - b) - 0.006, 0.08, 0.012, 0.012, 0.004)
+  }
+  f.use('metal', 0x3a403c)
+  // Pins at the hung side.
+  for (const k of [0.12, 0.88]) for (const x of [l, r]) f.box(x, b + k * (t - b) - 0.035, 0.036, 0.016, 0.07, 0.03, 0.004)
+}
+// An iron stay hooked across the outer edge of an open leaf, and the catch under it.
+function stay(f: Form, x: number, side: number, b: number, t: number) {
+  const y = b + 0.36 * (t - b)
+  f.use('metal', 0x33332f)
+  f.tube([[x + side * 0.07, y + 0.035, 0.012], [x + side * 0.06, y + 0.03, 0.05], [x - side * 0.08, y - 0.01, 0.058], [x - side * 0.17, y - 0.03, 0.058], [x - side * 0.18, y - 0.012, 0.058]], 0.0055, 6)
+  f.tube([[x - side * 0.09, b - 0.035, 0], [x - side * 0.09, b - 0.03, 0.055], [x - side * 0.09, b + 0.02, 0.06]], 0.006, 6)
 }
 const slate = (f: Form, l: number, r: number, y: number, out = 0.05, deep = 0.2, colour = 0xd8d2c4) => {
   f.use('stone', colour)
   f.box((l + r) / 2, y - 0.06, out - deep / 2, r - l, 0.06, deep, 0.008)
 }
 
-// The moulded end of a beam, seen from the side: a round, a hollow and a fillet, twice.
+// The moulded end of a beam, seen from the side: two rolls, each hollowed above, upright in the
+// middle and rounded under, with a sharp step between them.
+const roll = (points: P[]) => {
+  const at = (i: number) => points[Math.min(points.length - 1, Math.max(0, i))]
+  return points.slice(1).flatMap((_, i) => {
+    const [p, a, b, q] = [at(i - 1), at(i), at(i + 1), at(i + 2)]
+    return Array.from({ length: 5 }, (_, k): P => {
+      const t = k / 5
+      const mix = (m: 0 | 1) => 0.5 * (2 * a[m] + (b[m] - p[m]) * t + (2 * p[m] - 5 * a[m] + 4 * b[m] - q[m]) * t * t + (3 * a[m] - p[m] - 3 * b[m] + q[m]) * t ** 3)
+      return [gallery.out - mix(0), mix(1)]
+    })
+  })
+}
 const swell: P[] = [
-  [gallery.out, 3.02], [gallery.out, 2.975], [gallery.out - 0.012, 2.93], [gallery.out - 0.04, 2.895], [gallery.out - 0.075, 2.87],
-  [gallery.out - 0.105, 2.84], [gallery.out - 0.12, 2.8], [gallery.out - 0.095, 2.8], [gallery.out - 0.1, 2.765], [gallery.out - 0.125, 2.735],
-  [gallery.out - 0.16, 2.715], [gallery.out - 0.2, 2.69], [gallery.out - 0.215, 2.66], [gallery.out - 0.19, 2.66], [gallery.out - 0.195, 2.62],
+  ...roll([[0, 3.02], [0.004, 3.0], [0.035, 2.98], [0.062, 2.945], [0.072, 2.9], [0.076, 2.85], [0.084, 2.805], [0.108, 2.772], [0.142, 2.76], [0.146, 2.76]]),
+  ...roll([[0.146, 2.752], [0.15, 2.715], [0.158, 2.675], [0.178, 2.642], [0.21, 2.628], [0.225, 2.626]]),
 ]
 function beam(f: Form, l: number, r: number, deep: number) {
   f.use('plaster', lime, 0.97)
@@ -109,7 +189,7 @@ function beam(f: Form, l: number, r: number, deep: number) {
 function arcade(f: Form, l: number, r: number, arches: [number, number][]) {
   const top = 5.25
   const holes = arches.map(([x, half]) => horseshoe(x, half, gallery.spring, gallery.spring + 0.97 + (half - 0.7) * 0.4))
-  cut(f, [l, gallery.spring, r, top], holes, 0.22, worn(seed++, 0, arches.map(([x]) => [x - 0.9, x - 0.4, top, 0.7] as const)), lime, undefined, 'plaster')
+  plaster(f, l, gallery.spring, r, top, holes, 0.22)
   f.use('plaster', lime, 0.9)
   f.at(0, 0, -0.22, 180, () => f.slab([[-r + 0.2, 3], [-l - 0.02, 3], [-l - 0.02, top], [-r + 0.2, top]], 0, 0, holes.map((h) => h.map(([x, y]) => [-x, y]))))
   // The slab that closes the parapet.
@@ -184,6 +264,7 @@ function eastSide(f: Form) {
     slate(f, 5.46, 6.6, 5.6, 0.07)
     shutter(f, 4.96, 5.5, 5.62, 7.3)
     shutter(f, 6.55, 7.09, 5.62, 7.3)
+    stay(f, 4.96, -1, 5.62, 7.3)
     // The parapet of the porch window, with its box of pelargoniums.
     plaster(f, -porch.mid[0], plinth, s, 1.3)
     skirting(f, -porch.mid[0], s)
@@ -199,7 +280,7 @@ function eastSide(f: Form) {
   toNorth(f, -4.2, () => plaster(f, -east - out, 3, -east + 0.02, 5.25))
   toWest(f, corner - 0.16, () => plaster(f, -0.02, 3, out, 5.25))
   // Piers between the openings.
-  const square = (x0: number, x1: number, z0: number, z1: number, top = 3.02) => {
+  const square = (x0: number, x1: number, z0: number, z1: number, top = 4.2) => {
     f.at((x0 + x1) / 2, 0, (z0 + z1) / 2, 0, () => {
       const [w, d] = [(x1 - x0) / 2, (z1 - z0) / 2]
       for (let k = 0; k < 4; k++) {
@@ -216,6 +297,13 @@ function eastSide(f: Form) {
   square(partition.l, partition.r, porch.z - 0.2, partition.z, 4.2)
   // The end of the gallery is closed: A45553 looks through the porch on two solid walls.
   square(partition.l, 9.6, partition.z - 0.04, -0.06, 4.2)
+  // Where a low wall runs into a pier or a corner, a strip behind keeps the joint shut.
+  for (const z of [porch.mid[0], porch.z]) {
+    f.use('limewash', lime, 0.86)
+    f.box(east - 0.053, plinth, z, 0.1, z === porch.z ? 2 : 0.35, 0.1)
+    f.use('limewash', foot, 0.86)
+    f.box(east - 0.053, 0, z, 0.1, plinth, 0.1)
+  }
   // Porch: floor, north wall and the door of the hall.
   f.use('stone', 0xbab2a2)
   f.box((partition.r + east) / 2, 0, porch.z / 2 + 0.03, east - partition.r + 0.06, porch.floor, -porch.z + 0.1, 0.012)
@@ -238,9 +326,9 @@ function doorLeaves(f: Form, l: number, r: number, b: number, t: number) {
   f.board([0, 1, 0], () => {
     for (const [p, q] of [[l, m - 0.004], [m + 0.004, r]]) {
       const [w, c] = [q - p, (p + q) / 2]
-      f.use('oak', 0x5b4030)
+      f.use('oak', 0x4b362a)
       f.box(c, b, 0.02, w, t - b, 0.04, 0.005)
-      f.use('oak', 0x6d4d39)
+      f.use('oak', 0x553d30)
       for (const y of [b, b + (t - b) * 0.46, t - 0.12]) f.box(c, y, 0.05, w - 0.01, 0.12, 0.022, 0.005)
       for (const x of [p + 0.05, q - 0.05]) f.box(x, b, 0.048, 0.1, t - b, 0.02, 0.005)
       for (const y of [b + (t - b) * 0.27, b + (t - b) * 0.74]) {
@@ -302,11 +390,13 @@ function northSide(f: Form) {
   toNorth(f, entry.z, () => {
     const [l, r] = [-notch.x, -entry.l]
     const arch = horseshoe((l + r) / 2, 0.93, 2.95, 3.95)
-    cut(f, [l, 2.95, r, 5.25], [arch], 0.24, worn(seed++, 0), lime, undefined, 'plaster')
+    plaster(f, l, 2.95, r, 5.25, [arch])
     f.use('plaster', lime, 0.8)
     f.at(0, 0, -0.24, 180, () => f.slab([[-r, 2.95], [-l, 2.95], [-l, 5.25], [-r, 5.25]], 0, 0, [arch.map(([x, y]) => [-x, y])]))
     f.use('stone', 0xcfc7b6)
     f.box((l + r) / 2, 5.25, -0.1, r - l + 0.12, 0.06, 0.36, 0.012)
+    // It turns the corner and runs back to the wall. The far side is taken to match.
+    for (const [x, out] of [[l, -1], [r, 1]]) f.box(x + out * -0.12, 5.25, (entry.z - north) / 2 - 0.14, 0.36, 0.06, north - entry.z - 0.28, 0.012)
     sign(f, (l + r) / 2)
   })
   const deep = entry.z - north
@@ -326,24 +416,24 @@ function northSide(f: Form) {
   for (let i = 0; i < 3; i++) f.box((entry.l + notch.x) / 2, 0, north + 0.1 - (north + 0.1 - entry.z + 0.05 + 0.35 * i) / 2, notch.x - entry.l - 0.5 + 0.2 * i, entry.floor - 0.15 * i, north + 0.1 - entry.z + 0.05 + 0.35 * i, 0.012)
   // Loggia at the head of the stair: arch to the east, and its inner walls.
   toEast(f, notch.x, () => {
-    plaster(f, -notch.z, storey, -north, eave, [horseshoe(7.83, 0.53, storey, 7.12)], 0.22)
+    plaster(f, -notch.z, storey, -north, eave, [move(arched(0.58, storey, 6.5, 7.06, 60), 7.8205)], 0.22)
     plaster(f, -notch.z, plinth, -north, storey)
     skirting(f, -notch.z, -north)
   })
   f.use('stone', 0xb0a897)
   f.quad([corner, storey, notch.z], [notch.x, storey, notch.z], [notch.x, storey, north], [corner, storey, north])
-  f.use('plaster', lime, 0.75)
-  f.box((corner + notch.x) / 2 - 0.1, 7.44, (north + notch.z) / 2 + 0.12, notch.x - corner, 0.3, notch.z - north - 0.04)
+  f.use('plaster', lime, 0.9)
+  f.box((corner + notch.x) / 2 - 0.1, 8.06, (north + notch.z) / 2 + 0.12, notch.x - corner, 0.3, notch.z - north - 0.04)
   toNorth(f, notch.z, () => {
-    plaster(f, -notch.x, storey, -corner, 7.5)
-    doorLeaves(f, -6.1, -5.0, storey, 6.6)
+    plaster(f, -notch.x, storey, -corner, 8.1)
+    doorLeaves(f, -4.46, -3.56, storey, 7.1)
   })
-  toEast(f, corner, () => plaster(f, -notch.z, storey, -north - 0.3, 7.5))
-  toSouth(f, north + 0.3, () => plaster(f, corner, storey, notch.x, 7.5, [box(3.75, storey, 5.45, 7.2)], 0.02))
+  toEast(f, corner, () => plaster(f, -notch.z, storey, -north - 0.3, 8.1))
+  toSouth(f, north + 0.3, () => plaster(f, corner, storey, notch.x, 8.1, [box(3.75, storey, 5.45, 7.2)], 0.02))
   // The long wall beside the stair.
   toNorth(f, notch.z, () => {
     plaster(f, -east, 0, -notch.x, eave)
-    f.at(-9.66, 6.2, 0, 0, () => seated(f))
+    f.at(-9.66, 6.2, 0, 0, () => seated(f, 0xe9e2d3))
   })
 }
 // The arms of Greece. The plate shows five upright strokes on either side and a crowned shield.
@@ -368,66 +458,9 @@ function sign(f: Form, x: number) {
     f.box(0, 0.585, 0.05, 0.07, 0.02, 0.02)
   })
 }
-// Relief of a woman on a stool, bent over her work. The outline is traced from A45553 laid flat.
-// x runs to her back. She is modelled as rounded limbs on a flat ground.
-function seated(f: Form) {
-  f.use('stone', 0xf4eee0)
-  const limb = (a: P, b: P, r: number, s = r, z = 0.03) => {
-    const n = 7
-    const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
-    const line: XYZ[] = Array.from({ length: n + 1 }, (_, i) => [a[0] + (dx * i) / n, a[1] + (dy * i) / n, z])
-    f.tube(line, (t) => (r + (s - r) * t) * Math.min(1, 0.45 + 3 * Math.min(t, 1 - t)), 9)
-  }
-  // The block on which she sits, and the ground under her feet.
-  f.box(-0.24, 0.03, 0.035, 0.2, 0.34, 0.07, 0.01)
-  f.box(0.02, 0, 0.03, 0.74, 0.06, 0.07, 0.014)
-  // Back, neck and bowed head.
-  limb([-0.21, 0.36], [-0.25, 0.58], 0.1, 0.095)
-  limb([-0.25, 0.56], [-0.17, 0.78], 0.095, 0.07)
-  limb([-0.18, 0.76], [-0.1, 0.86], 0.05, 0.045)
-  knob(f, -0.07, 0.87, 0.045, 0.075)
-  knob(f, -0.125, 0.905, 0.045, 0.05)
-  // Upper arm, forearm and the work in her hands.
-  limb([-0.17, 0.72], [-0.03, 0.55], 0.048, 0.04, 0.055)
-  limb([-0.03, 0.55], [0.2, 0.66], 0.036, 0.028, 0.06)
-  limb([0.17, 0.62], [0.3, 0.7], 0.03, 0.018, 0.05)
-  // Thigh, shin and foot, with the folds of the skirt across them.
-  limb([-0.2, 0.37], [0.16, 0.45], 0.1, 0.075, 0.045)
-  limb([0.15, 0.44], [0.08, 0.1], 0.065, 0.05, 0.045)
-  limb([-0.08, 0.36], [-0.02, 0.09], 0.07, 0.06, 0.03)
-  limb([0.05, 0.08], [0.24, 0.07], 0.032, 0.02, 0.05)
-  for (const [a, b] of [[[-0.12, 0.3], [0.04, 0.12]], [[-0.1, 0.38], [0.09, 0.2]], [[-0.02, 0.4], [0.12, 0.28]]] as [P, P][]) limb(a, b, 0.016, 0.01, 0.1)
-}
-
-// The outer stair with its stepped parapets.
-function steps(f: Form) {
-  const { l, r, outer, foot: z0, turn, top, round } = stair
-  f.use('stone', 0xb7af9f)
-  round.r.forEach((q, i) => {
-    f.use('stone', 0xb7af9f, f.vary(0.05))
-    const y = (i + 1) * round.rise
-    // Half rounds with a rubbed nosing, closed at the back by the first straight step.
-    const n = 30
-    const at = (k: number, rad: number, h: number): XYZ => [round.x - rad * Math.cos((Math.PI * k) / n), h, round.z - rad * Math.sin((Math.PI * k) / n)]
-    for (let k = 0; k < n; k++) {
-      f.quad(at(k + 1, q, 0), at(k, q, 0), at(k, q, y - 0.02), at(k + 1, q, y - 0.02))
-      f.quad(at(k + 1, q, y - 0.02), at(k, q, y - 0.02), at(k, q - 0.02, y), at(k + 1, q - 0.02, y))
-      f.tri(at(k + 1, q - 0.02, y), at(k, q - 0.02, y), [round.x, y, round.z])
-    }
-  })
-  const from = 3 * round.rise
-  for (let i = 0; i < first; i++) {
-    const [a, b] = [z0 + ((turn - z0) * i) / (first - 1), turn]
-    f.use('stone', 0xc4bcab, f.vary(0.05))
-    f.box((l + r) / 2, 0, (a + Math.max(b, a + 0.05)) / 2 + (i === first - 1 ? 0.3 : 0), r - l, from + ((top - from) * (i + 1)) / first, Math.max(b - a, 0.05) + (i === first - 1 ? 0.6 : 0), 0.008)
-  }
-  f.box((l + r) / 2, 0, (turn + notch.z) / 2, r - l, top, notch.z - turn, 0.008)
-  const run = (l - notch.x) / (second - 1)
-  for (let i = 0; i < second; i++) {
-    f.use('stone', 0xd2cab9, f.vary(0.04))
-    const x = l - run * i
-    f.box((x + notch.x - 0.1) / 2, 0, (turn + 0.1 + notch.z) / 2, x - notch.x + 0.1, top + ((storey - top) * (i + 1)) / second, notch.z - turn - 0.1, 0.008)
-  }
+// The stepped parapets of the outer stair.
+function parapets(f: Form) {
+  const { l, r, outer, turn } = stair
   // Parapets as plastered blocks, each with a soft edge and a grey foot.
   const wall = (x0: number, x1: number, n: number, s: number, h: number, grey = false) => {
     f.use('plaster', lime, f.vary(0.035))
@@ -438,56 +471,165 @@ function steps(f: Form) {
   }
   wall(r, outer, -9.86, -8.94, 2.45, true)
   wall(r, outer, -8.94, notch.z, 2.85, true)
-  f.use('plaster', cement, 0.9)
-  f.box(l - 0.225, 0, -9.945, 0.45, 2.15, 0.41, 0.02)
-  wall(l - 0.35, l, -9.74, -9.02, 2.2)
-  // The small thuya in its square cement pot at the turn of the stair.
-  f.use('plaster', cement, 0.94)
-  f.box(l - 0.19, 2.2, -9.42, 0.4, 0.42, 0.4, 0.015)
-  shrub(f, { x: l - 0.19, z: -9.42, y: 2.6, rx: 0.27, rz: 0.27, h: 1.5, square: 2, crown: 0.85, foot: 0.8, leaf: 0.045, density: 1500, colours: [0x31482a, 0x415d33, 0x55733d, 0x6f8c4e] })
   wall(l - 0.35, l, -9.02, turn + 0.1, 3)
   wall(8.5, l - 0.35, -8.66, turn + 0.1, 3)
   wall(7.45, 8.5, -8.66, turn + 0.1, 3.62)
   wall(notch.x + 0.02, 7.45, -8.66, turn + 0.1, 5.05)
+}
+// The outer stair and its cheeks of bare cement.
+function steps(f: Form) {
+  const { l, r, outer, foot: z0, turn, top, round } = stair
+  round.r.forEach((q, i) => {
+    const y = (i + 1) * round.rise
+    // Half rounds with a rubbed nosing, closed at the back by the first straight step.
+    const at = (u: number, rad: number, h: number): XYZ => [round.x - rad * Math.cos(Math.PI * (1 - u)), h, round.z - rad * Math.sin(Math.PI * (1 - u))]
+    const around = Math.round((Math.PI * q) / 0.022)
+    // Rubbed deeper in some places than in others.
+    const rub = (u: number) => 0.012 + 0.016 * noise(u * q * 14 + 9 * i, 4)
+    sheet(f, 'stone', tread, (u, v) => at(u, q, (y - rub(u)) * v), around, 9, (_, u, v) => trodden(u * q * 3.14 + 5 * i, y * v, true))
+    sheet(f, 'stone', tread, (u, v) => at(u, q - rub(u) * v, y - rub(u) * (1 - v)), around, 1, (_, u) => trodden(u * q * 3.14 + 5 * i, 1, false).map((k) => 1.06 * k) as [number, number, number])
+    const inner = i < 2 ? round.r[i + 1] - 0.03 : 0
+    sheet(f, 'stone', tread, (u, v) => at(u, (q - rub(u)) * (1 - v) + inner * v, y), around, i < 2 ? 9 : 20, ([a, , b]) => trodden(a * 1.3, b * 1.3, false))
+  })
+  const from = 3 * round.rise
+  for (let i = 0; i < first; i++) {
+    const [a, b] = [z0 + ((turn - z0) * i) / (first - 1), turn]
+    f.use('stone', 0xaaa59b, f.vary(0.05))
+    f.box((l + r) / 2, 0, (a + Math.max(b, a + 0.05)) / 2 + (i === first - 1 ? 0.3 : 0), r - l, from + ((top - from) * (i + 1)) / first, Math.max(b - a, 0.05) + (i === first - 1 ? 0.6 : 0), 0.008)
+  }
+  f.box((l + r) / 2, 0, (turn + notch.z) / 2, r - l, top, notch.z - turn, 0.008)
+  const run = (l - notch.x) / (second - 1)
+  for (let i = 0; i < second; i++) {
+    f.use('stone', 0xd2cab9, f.vary(0.04))
+    const x = l - run * i
+    f.box((x + notch.x - 0.1) / 2, 0, (turn + 0.1 + notch.z) / 2, x - notch.x + 0.1, top + ((storey - top) * (i + 1)) / second, notch.z - turn - 0.1, 0.008)
+  }
+  // The other cheek of the stair, bare cement like the curved wall.
+  bare(f, l - 0.62, l, -10.15, -9.02, 0, 2.15)
+  // The square cement pot at the turn of the stair.
+  bare(f, l - 0.42, l + 0.03, -9.64, -9.2, 2.15, 2.62)
   buttress(f)
+}
+// A block of bare cement, stained on every side.
+function bare(f: Form, l: number, r: number, n: number, s: number, b: number, t: number) {
+  const up = Math.max(2, Math.round((t - b) / 0.05))
+  const side = (x0: number, z0: number, x1: number, z1: number, dark: number) =>
+    sheet(f, 'plaster', cement, (u, v) => [x0 + (x1 - x0) * u, b + (t - b) * v, z0 + (z1 - z0) * u], Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.05)), up, ([x, y, z]) => stain(x * 1.1 - z + 200, y, dark))
+  side(r, s, r, n, 0.1)
+  side(r, n, l, n, 0.4)
+  side(l, n, l, s, 0.3)
+  side(l, s, r, s, 0.3)
+  sheet(f, 'plaster', cement, (u, v) => [l + (r - l) * u, t, s + (n - s) * v], 8, 8, ([x, , z]) => stain(x - z + 230, 2))
 }
 // The wall end by the first step: it leans back at the top and sweeps down to a low kerb.
 function buttress(f: Form) {
   const rows = [
     [0, 11.95, -8.2], [0.36, 11.95, -8.2], [0.385, 11.94, -8.22], [0.39, 11.94, -8.95], [0.42, 11.94, -9.1], [0.5, 11.94, -9.21], [0.64, 11.94, -9.29],
-    [0.85, 11.94, -9.35], [1.15, 11.93, -9.4], [1.45, 11.91, -9.43], [1.66, 11.8, -9.45], [1.88, 11.65, -9.47], [2.06, 11.52, -9.49], [2.12, 11.45, -9.54],
+    [0.85, 11.94, -9.35], [1.15, 11.93, -9.4], [1.5, 11.91, -9.43], [1.66, 11.8, -9.45], [1.88, 11.65, -9.47], [2.06, 11.525, -9.49], [2.1, 11.49, -9.505], [2.117, 11.467, -9.53], [2.122, 11.435, -9.56],
   ]
   const n = -10.02,
     w = 10.9
-  // The sweep in short steps, darker to the foot where the rain splashes, with paler runs.
   const at = (t: number) => {
     const i = Math.min(rows.length - 2, Math.floor(t))
     const [p, a, b, q] = [rows[Math.max(0, i - 1)], rows[i], rows[i + 1], rows[Math.min(rows.length - 1, i + 2)]]
     const u = t - i
-    // Straight below the sweep, a smooth curve above.
-    return a.map((v, k) => (i < 4 ? v + (b[k] - v) * u : 0.5 * (2 * v + (b[k] - p[k]) * u + (2 * p[k] - 5 * v + 4 * b[k] - q[k]) * u * u + (3 * v - p[k] - 3 * b[k] + q[k]) * u ** 3)))
+    // Straight below the sweep, then a smooth curve, and straight again above the crease where
+    // the wall starts to lean.
+    return a.map((v, k) => (i < 4 || i > 9 ? v + (b[k] - v) * u : 0.5 * (2 * v + (b[k] - p[k]) * u + (2 * p[k] - 5 * v + 4 * b[k] - q[k]) * u * u + (3 * v - p[k] - 3 * b[k] + q[k]) * u ** 3)))
   }
-  const parts = 4 * (rows.length - 1)
-  for (let i = 1; i <= parts; i++) {
-    const [[y, x, s], [Y, X, S]] = [at((i - 1) / 4), at(i / 4)]
-    f.use('plaster', cement, 0.86 + 0.1 * Math.min(1, y / 1.6) + 0.02 * Math.sin(i * 1.7))
-    f.quad([x, y, s], [x, y, n], [X, Y, n], [X, Y, S])
-    f.quad([x, y, n], [w, y, n], [w, Y, n], [X, Y, n])
-    f.quad([w, y, s], [x, y, s], [X, Y, S], [w, Y, S])
-    f.quad([w, y, n], [w, y, s], [w, Y, S], [w, Y, n])
+  const last = rows.length - 1
+  const kerb = 0.2
+  // A band of the wall between two heights, each side stained for itself. The foot is painted grey.
+  const band = (from: number, to: number, steps: number, colour: number) => {
+    const y = (v: number) => from + (to - from) * v
+    const painted = colour === foot
+    const tint = (u: number, h: number, dark: number): [number, number, number] => {
+      const [r, g, b] = stain(u, painted ? h + 0.9 : h, dark)
+      return painted ? [r, r, r] : [r, g, b]
+    }
+    // Damp under the pale lip of the kerb.
+    const under = (z: number, h: number) => (h < 0.4 && z > -9.15 ? 1 - 0.4 * Math.max(0, 1 - (0.4 - h) / 0.12) * noise(z * 6 + 80, 3) : 1)
+    sheet(f, 'plaster', colour, (u, v) => {
+      const [h, x, s] = at(y(v))
+      return [x, h, s + (n - s) * u]
+    }, 66, steps, ([, h, z]) => tint(z + 30, h, 0).map((k) => k * under(z, h)) as [number, number, number])
+    sheet(f, 'plaster', colour, (u, v) => {
+      const [h, x] = at(y(v))
+      return [x + (w - x) * u, h, n]
+    }, 34, steps, ([x, h]) => tint(x + 60, h, 0.45))
+    sheet(f, 'plaster', colour, (u, v) => {
+      const [h, , s] = at(y(v))
+      return [w, h, n + (s - n) * u]
+    }, 8, steps, ([, h, z]) => tint(z + 90, h, 0.3))
+    sheet(f, 'plaster', colour, (u, v) => {
+      const [h, x, s] = at(y(v))
+      return [w + (x - w) * u, h, s]
+    }, 8, steps, ([x, h, z]) => tint(x + z + 120, h, 0.3))
   }
-  const [y, x, s] = rows[rows.length - 1]
-  f.quad([w, y, s], [x, y, s], [x, y, n], [w, y, n])
-  f.use('plaster', foot, 0.95)
-  f.box((11.955 + w) / 2, 0, (n - 8.2) / 2, 11.965 - w, 0.16, -8.185 - n, 0.004)
+  band(0, kerb / 0.36, 7, foot)
+  band(kerb / 0.36, 1, 6, cement)
+  for (let i = 1; i < last; i++) band(i, i + 1, Math.max(2, Math.ceil(Math.hypot(rows[i + 1][0] - rows[i][0], rows[i + 1][2] - rows[i][2]) / 0.035)), cement)
+  const [y, x, s] = rows[last]
+  sheet(f, 'plaster', cement, (u, v) => [w + (x - w) * u, y, s + (n - s) * v], 16, 16, ([p, , q]) => stain(p + q + 150, 2))
+  // The lip of the kerb has lost its skin and shows white: a torn band over the edge.
+  const skin = (h: number) => {
+    const i = Math.max(1, rows.findIndex(([q]) => q >= h))
+    const [[a, p], [c, q]] = [rows[i - 1], rows[i]]
+    return p + ((q - p) * (h - a)) / (c - a)
+  }
+  const face = (z: number, h: number, out: number): XYZ => [skin(h) + out, h, z]
+  // Seen from outside, z runs to the left.
+  const near = (u: number, v: number, out: number) => face(-u, v, out)
+  sheet(f, 'plaster', 0xf3eee3, (u, v) => {
+    const z = -8.215 - 0.93 * u
+    const end = Math.min(1, 14 * u, 5 * (1 - u))
+    const gap = noise(u * 17, 21) < 0.3 ? 0.15 : 1
+    const torn = end * gap * (0.45 + 1.1 * noise(u * 26, 3) * noise(u * 9, 8) + 0.5 * noise(u * 90, 5) - 0.5 * noise(u * 47, 1))
+    const top = at(3)[0] + (u > 0.9 ? (u - 0.9) * 0.1 : 0)
+    const down = 0.034 * Math.max(0.02, torn),
+      in_ = 0.05 * Math.max(0.02, end * (0.5 + 0.8 * noise(u * 31, 12)))
+    return ([[11.9415, top - 0.006 - down], [11.943, top - 0.005], [11.938, top + 0.0025], [11.938 - in_, top + 0.0022]] as const).map(([x, y]): XYZ => [x, y, z])[Math.round(v * 3)]
+  }, 200, 3, ([, h, z]) => {
+    const k = 0.96 + 0.1 * noise(z * 50, h * 90)
+    return [k, k, k * 0.98]
+  })
+  // Lichen and pits by the corner, read from the plate laid flat: along the wall, height, radius.
+  for (const [p, q, r] of lichen) {
+    flake(f, near, p, q, r * 1.35, r * (1 + 0.5 * f.random()), 0xd0c8b3)
+    if (r > 0.014) flake(f, near, p - r * 0.7, q - r * 0.8, r * 0.5, r * 0.45, 0xcfc6b0)
+  }
+  // Around the largest spots the lichen has spread into one another.
+  for (let i = 0; i < 26; i++) {
+    const [p, q, r] = lichen[i % 6]
+    flake(f, near, p + 0.07 * (f.random() - 0.5), q + 0.07 * (f.random() - 0.5), r * (0.35 + 0.5 * f.random()), r * (0.3 + 0.45 * f.random()), i % 3 ? 0xc6bda7 : 0xd6cdb8)
+  }
+  // The corner itself is rubbed and nicked.
+  for (let h = 0.1; h < 1.5; h += 0.05 + 0.12 * f.random()) flake(f, near, -n - 0.014, h, 0.005 + 0.004 * f.random(), 0.008 + 0.014 * f.random(), 0xc9bfaa)
 }
+const lichen: [number, number, number][] = [
+  [9.77, 0.335, 0.018], [9.805, 0.31, 0.02], [9.685, 0.282, 0.017], [9.822, 0.282, 0.02], [9.655, 0.268, 0.013], [9.75, 0.142, 0.014],
+  [9.725, 0.108, 0.009], [9.47, 0.1, 0.008], [9.9, 0.43, 0.012], [9.905, 0.36, 0.013], [9.86, 0.315, 0.01], [9.71, 0.32, 0.01],
+  [9.915, 0.225, 0.013], [9.83, 0.45, 0.009], [9.895, 0.15, 0.01], [9.92, 0.29, 0.009], [9.61, 0.33, 0.007], [9.35, 0.13, 0.006],
+]
 
 // Outline of the walls under the eaves, clockwise from the north-west corner as seen from above.
 const plan: P[] = [[0, north], [notch.x, north], [notch.x, notch.z], [east, notch.z], [east, back], [corner, back], [corner, 0], [0, 0]]
+// A post just inside each corner. Two walls cut into pieces of their own meet there, and daylight
+// would show between them as a row of bright dots.
+function corners(f: Form) {
+  f.use('limewash', lime, 0.86)
+  const inset = 0.103
+  plan.forEach(([x, z], i) => {
+    const [[a, b], [c, d]] = [plan[(i + plan.length - 1) % plan.length], plan[(i + 1) % plan.length]]
+    // In the corner of the stair the walls already lie over one another.
+    if ((x - a) * (d - z) - (z - b) * (c - x) < 0) return
+    f.box(x + inset * Math.sign(a - x + (c - x)), plinth, z + inset * Math.sign(b - z + (d - z)), 0.2, eave - plinth, 0.2)
+  })
+}
 // Eaves of three courses of tiles set cornerwise, so that points and hollows change places.
 function eaves(f: Form) {
-  const step = 0.2,
-    high = 0.125
+  const step = 0.17,
+    high = 0.066
   plan.forEach((a, i) => {
     const b = plan[(i + 1) % plan.length]
     const next = plan[(i + 2) % plan.length],
@@ -510,7 +652,7 @@ function eaves(f: Form) {
         const [L, R] = [l - (end > 0 ? out : -out), r + (start > 0 ? out : -out)]
         const n = Math.round((R - L) / step),
           w = (R - L) / n
-        f.use('tile', 0x5d4c42)
+        f.use('tile', k ? 0x9a8a78 : 0xcfc5b4)
         f.quad([L, y, -0.05], [R, y, -0.05], [R, y, out + 0.02], [L, y, out + 0.02])
         f.quad([L, y, out], [R, y, out], [R, y + high, out], [L, y + high, out])
         for (let j = k % 2 ? 0 : -0.5; j < n; j++) {
@@ -519,11 +661,11 @@ function eaves(f: Form) {
           const [p, q] = [Math.max(L, x - w / 2), Math.min(R, x + w / 2)]
           f.use('tile', tan, f.vary(0.16))
           const t = tip + 0.01 * (f.random() - 0.5)
-          f.quad([p, y, out], [x, y, t], [x, y + high - 0.012, t], [p, y + high - 0.012, out])
-          f.quad([x, y, t], [q, y, out], [q, y + high - 0.012, out], [x, y + high - 0.012, t])
-          f.use('tile', 0x6d584b, f.vary(0.1))
+          f.quad([p, y, out], [x, y, t], [x, y + high - 0.006, t], [p, y + high - 0.006, out])
+          f.quad([x, y, t], [q, y, out], [q, y + high - 0.006, out], [x, y + high - 0.006, t])
+          f.use('tile', 0x9a8a78, f.vary(0.1))
           f.tri([p, y, out], [q, y, out], [x, y, t])
-          f.tri([p, y + high - 0.012, out], [x, y + high - 0.012, t], [q, y + high - 0.012, out])
+          f.tri([p, y + high - 0.006, out], [x, y + high - 0.006, t], [q, y + high - 0.006, out])
         }
       }
       // White board and the first tiles of the roof.
@@ -556,9 +698,9 @@ function nearest(x: number, z: number) {
   return within ? least : 0
 }
 const slant = Math.tan((19 * Math.PI) / 180)
-const terracotta = [0xa27a62, 0xae8a74, 0x946e58, 0xb79a86, 0x9d8171, 0x8a6b5a]
+const terracotta = [0x957868, 0xa08877, 0x876a5b, 0xaa9789, 0x907b6e, 0x7d6558]
 function roof(f: Form) {
-  const y0 = eave + 0.43
+  const y0 = eave + 0.31
   const clay = () => f.use('tile', terracotta[Math.floor(f.random() * terracotta.length)], f.vary(0.12))
   eavesLine.forEach(([a, b], i) => {
     const [c, d] = eavesLine[(i + 1) % eavesLine.length]
@@ -600,6 +742,13 @@ function roof(f: Form) {
           const on = (w: number, l: number, u: number, o: number) => at(o * Math.cos(w), l, u + o * Math.sin(w))
           f.quad(on(p, q, lift, rad), on(r, q, lift, rad), on(r, e, 0, rad * 0.86), on(p, e, 0, rad * 0.86))
           f.quad(on(p, q, lift, rad - 0.016), on(r, q, lift, rad - 0.016), on(r, q, lift, rad), on(p, q, lift, rad))
+          // At the eave one looks up into the tile, and at the hollow one that lies beside it.
+          if (q > 0) continue
+          f.quad(on(p, q, lift, rad - 0.016), on(p, e, 0, rad * 0.86 - 0.016), on(r, e, 0, rad * 0.86 - 0.016), on(r, q, lift, rad - 0.016))
+          const pan = (w: number, l: number, o: number) => at(wide / 2 + o * Math.cos(w), l, 0.012 - 0.5 * o * Math.sin(w))
+          f.quad(pan(r, q - 0.02, rad), pan(p, q - 0.02, rad), pan(p, e, rad), pan(r, e, rad))
+          f.quad(pan(p, q - 0.02, rad - 0.018), pan(r, q - 0.02, rad - 0.018), pan(r, e, rad - 0.018), pan(p, e, rad - 0.018))
+          f.quad(pan(r, q - 0.02, rad - 0.018), pan(p, q - 0.02, rad - 0.018), pan(p, q - 0.02, rad), pan(r, q - 0.02, rad))
         }
       }
       // Tiles in mortar along the ridge, where neighbours end at one height.
@@ -610,12 +759,16 @@ function roof(f: Form) {
       before = to
     }
     // And down the hip from the corner.
-    if (nearest(a + ux * 0.3 + vx * 0.3, b + uz * 0.3 + vz * 0.3) > 0.29)
+    if (nearest(a + ux * 0.3 + vx * 0.3, b + uz * 0.3 + vz * 0.3) > 0.29) {
+      // Mortar closes the lowest one.
+      f.use('plaster', 0xcfc5b4)
+      knob(f, a + (ux + vx) * 0.05, y0 + 0.055, b + (uz + vz) * 0.05, 0.097)
       for (let q = 0.06; q < 6 && nearest(a + (ux + vx) * q, b + (uz + vz) * q) > q - 0.01; q += 0.24) {
         const p = (r: number, up: number): XYZ => [a + (ux + vx) * r, y0 + r * slant + 0.03 + up, b + (uz + vz) * r]
         clay()
         f.tube([p(q - 0.04, 0.02), p(q + 0.24, 0)], 0.1, 8)
       }
+    }
   })
 }
 
@@ -676,12 +829,15 @@ const bedCorner: P[] = [[-0.02, -1.0], [-1.2, -1.0], [-1.75, -0.6], [-1.75, 0.95
 const bedWest: P[] = [[-0.02, -3.32], [-1.6, -3.32], [-1.75, -3.6], [-1.6, -9.2], [-1.3, -9.75], [3.3, -9.75], [3.3, -9.0], [-0.02, -9.0]]
 
 export function grece() {
-  seed = 11
   const f = new Form(80)
   south(f)
   eastSide(f)
   westSide(f)
   northSide(f)
+  corners(f)
+  parapets(f)
+  // Curtains and frames stand further in and stay clean.
+  wear(f, 'plaster', 0.34, (x, y, z) => (nearest(x, z) > over + 0.21 && y > storey ? 1 : washed(x, y, z, plinth)))
   steps(f)
   eaves(f)
   roof(f)
