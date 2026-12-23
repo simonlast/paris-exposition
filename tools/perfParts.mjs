@@ -6,7 +6,10 @@ import { existsSync } from 'node:fs'
 import { installMeter, openWalk, drawView } from './perfPage.mjs'
 import { views } from './perfModel.mjs'
 const hardware = process.argv.includes('--gpu')
-const chosen = process.argv.find((a) => a.startsWith('--views='))?.slice(8).split(',')
+const chosen = process.argv
+  .find((a) => a.startsWith('--views='))
+  ?.slice(8)
+  .split(',')
 const local = '/opt/pw-browsers/chromium'
 const browser = await chromium.launch({
   ...(hardware ? { channel: 'chromium' } : {}),
@@ -42,9 +45,15 @@ try {
     await time(pose)
     const whole = await time(pose)
     const rows = {
-      everything: { ms: +whole.wall.toFixed(1), calls: whole.calls, 'M triangles': +(whole.triangles / 1e6).toFixed(2) },
+      everything: {
+        ms: +whole.wall.toFixed(1),
+        calls: whole.calls,
+        'M triangles': +(whole.triangles / 1e6).toFixed(2),
+      },
     }
-    const names = await page.evaluate(async () => Object.keys((await import('/tools/perfScene.js')).parts()))
+    const names = await page.evaluate(async () =>
+      Object.keys((await import('/tools/perfScene.js')).parts()),
+    )
     for (const part of names) {
       // The masks stay set across the two calls so drawView can run unchanged.
       await page.evaluate(async (part) => {

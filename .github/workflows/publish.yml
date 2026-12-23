@@ -23,7 +23,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A stored build takes two minutes, one that has to be made again up to an hour.
+    timeout-minutes: 75
     permissions:
       contents: read
       actions: read

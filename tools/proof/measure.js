@@ -18,6 +18,18 @@ const t99 = [
   2.947, 2.921, 2.898, 2.878, 2.861, 2.845, 2.831, 2.819, 2.807, 2.797, 2.787, 2.779, 2.771, 2.763,
   2.756, 2.75,
 ]
+
+// Whether finer shapes have stopped coming in. Shadows and window reflections are
+// drawn every few frames, so the count of triangles never stays the same: compare
+// the range and the middle of the last frames with those before them.
+export function atRest(counts, frames) {
+  if (counts.length < frames) return false
+  const middle = counts.length - frames / 2
+  const [before, after] = [counts.slice(-frames, middle), counts.slice(middle)]
+  const near = (of) => Math.abs(of(after) - of(before)) <= 0.001 * of(before)
+  return near(median) && near((c) => Math.min(...c)) && near((c) => Math.max(...c))
+}
+
 // `runs` is the order in which the versions were opened: old, new, new, old, and
 // so on, each { side, value }. Neighbours of different versions form the pairs.
 // Neighbours of the same version show how far the machine drifts by itself.
@@ -57,6 +69,55 @@ export function compare(runs) {
           ? 'the same within 5%'
           : 'not shown'
   return { ...row, ratio, low, high, verdict }
+}
+
+// ---- Where a frame goes ----
+
+// The bar of one place: parts that add up to the whole frame. Each round has the
+// whole frame, then hardly any pixels, then no draws. What is left is our own code and
+// the rest of the browser and card. Draws and their triangles stay together: a draw cut
+// down to one triangle takes longer than a whole one, because the driver prepares its
+// list of corners anew.
+export function ledger(rounds) {
+  const of = (kind, what, list) => median(list.map((r) => r[kind][what]))
+  const split = (list) => {
+    const whole = of('', 'all', list),
+      few = of('pixels', 'all', list),
+      none = of('draws', 'all', list),
+      own = of('draws', 'own', list)
+    // Sending comes out of what remains, because it is there in every frame.
+    const send = Math.min(Math.max(0, of('nothing, sent twice', 'all', list) - whole), none - own)
+    return {
+      own,
+      sending: send,
+      browser: none - own - send,
+      geometry: few - none,
+      pixels: whole - few,
+      whole,
+    }
+  }
+  const passes = Object.keys(rounds[0]).filter((k) => k === 'pictures' || k.startsWith('pass '))
+  const each = (list) => ({
+    parts: split(list),
+    passes: Object.fromEntries(
+      passes.map((k) => [k.replace(/^pass /, ''), of('', 'all', list) - of(k, 'all', list)]),
+    ),
+  })
+  // Draw the rounds again and again with repeats, to see how far each part may be off.
+  let seed = 1
+  const chance = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+  const again = Array.from({ length: 400 }, () =>
+    each(rounds.map(() => rounds[Math.floor(chance() * rounds.length)])),
+  )
+  const found = each(rounds)
+  const off = (group) =>
+    Object.fromEntries(
+      Object.keys(found[group]).map((k) => {
+        const v = again.map((a) => a[group][k]).sort((a, b) => a - b)
+        return [k, (v[389] - v[10]) / 2]
+      }),
+    )
+  return { ...found, off: { parts: off('parts'), passes: off('passes') } }
 }
 
 // ---- Looks ----

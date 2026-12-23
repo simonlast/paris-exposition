@@ -1,0 +1,593 @@
+import type * as T from 'three'
+import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
+import { roomIn } from './room.ts'
+import { across } from './sheet.ts'
+
+// The room on the card for the vertices of pieces. It has a fixed size however much
+// detail there is. A piece comes when a view asks for it and stays until its room is
+// needed and nothing has used it for a while. The simplest pieces of a shape never
+// leave, so there is always something to draw.
+
+/** Gives the bytes of a body from one place to another, now or later. */
+export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
+  /** Reads whole steps somewhere else, such as in a worker. */
+  steps?: (s: number) => Promise<Piece[]>
+}
+export type Shape = Pieces & {
+  source: Source
+  /** The pieces that a step replaces, or with -1 the simplest of all. */
+  read: ReturnType<ReturnType<typeof reader>>
+  /** Whether the pieces that a step replaces may be drawn. */
+  here: Uint8Array
+  /** Where the vertices of each piece begin, in fours of texels. */
+  place: Int32Array
+  /** The corners of each piece, by its own vertices. */
+  corner: (Uint16Array | undefined)[]
+  /** The step that takes each piece in, or -1 for the simplest. */
+  taker: Int32Array
+  /** How many cuts and finer steps in use need each step. */
+  users: Uint32Array
+  /** The room that each step takes. */
+  bytes: Float64Array
+  /** The simpler steps that have to be there before each one. */
+  under: number[][]
+  /** 0 for a step that is away, 1 on its way, 2 on the card. */
+  state: Uint8Array
+}
+type Inner = Shape & {
+  number: number
+  // How many of the finer steps that are there stand on each one.
+  above: Uint32Array
+  gone?: boolean
+}
+const most = 1 << 20
+// How many steps may be on their way, so that what is missed most is never behind the rest.
+const atOnce = 512
+// Something this many times rougher than it should be is easy to see, so it may take more
+// of a frame until it is gone.
+const urgent = 4
+const hurry = 2
+// After so many frames, what still waits is asked for anew, by whoever still misses it.
+const patience = 30
+// When a view does not fit, everything gets coarser by whole notches of so much.
+const notch = 1.1
+export const notches = 36
+/** The first notch at which nobody needs a step that is missed by so much. */
+export const notchOf = (by: number) =>
+  Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(notch) - 1e-6)))
+// The share of the room that views may fill. The rest is for what they needed a moment ago.
+const share = 0.94
+// After so many answers without room, though all should fit, it is taken for smaller.
+const settle = 8
+
+/** Which steps are there, whatever the order they come in. */
+export function readied(pieces: Pieces, source: Source, readerOf = reader()): Shape {
+  const { count, begin, step } = pieces
+  const steps = begin.length - 1
+  const taker = new Int32Array(count.length).fill(-1)
+  for (let s = 0; s < steps; s++) taker.fill(s, begin[s], begin[s + 1])
+  const under: number[][] = Array.from({ length: steps }, () => [])
+  step.forEach(
+    (s, i) => s >= 0 && taker[i] >= 0 && !under[s].includes(taker[i]) && under[s].push(taker[i]),
+  )
+  const near = readerOf(pieces, source),
+    { steps: apart } = source
+  const shape: Inner = {
+    ...pieces,
+    source,
+    taker,
+    under,
+    number: 0,
+    // The simplest are at hand from the start.
+    read: apart ? (s) => (s < 0 ? near(s) : apart(s)) : near,
+    here: new Uint8Array(steps),
+    state: new Uint8Array(steps),
+    above: new Uint32Array(steps),
+    bytes: new Float64Array(steps),
+    users: new Uint32Array(steps),
+    place: new Int32Array(count.length).fill(-1),
+    corner: new Array(count.length),
+  }
+  return shape
+}
+/**
+ * A step has come. It is only taken once the simpler steps beside it can be taken
+ * too, or pieces would overlap. Then those that waited for it may follow.
+ */
+export function open(shape: Shape, s: number, came = true, tell?: Reader['turned']) {
+  const { here, state, under, above, begin, step } = shape as Inner
+  if (came) state[s] = 2
+  if (here[s] || state[s] !== 2 || !under[s].every((u) => here[u])) return
+  here[s] = 1
+  tell?.(shape, s)
+  for (const u of under[s]) above[u]++
+  for (let i = begin[s]; i < begin[s + 1]; i++) if (step[i] >= 0) open(shape, step[i], false, tell)
+}
+/** A step goes. Nothing finer may stand on it. */
+export function close(shape: Shape, s: number) {
+  const { here, state, under, above } = shape as Inner
+  state[s] = 0
+  if (!here[s]) return
+  here[s] = 0
+  for (const u of under[s]) above[u]--
+}
+
+/** Someone on the card who takes pieces from the store by itself. */
+export type Reader = {
+  /** Where a piece is, or that it left. */
+  moved(shape: Shape, piece: number): void
+  /** Whether what a step replaces may be drawn, is on its way or is away. */
+  turned(shape: Shape, step: number): void
+  /** Whether a view needs a step, or it has only just come. */
+  uses(shape: Shape, step: number): boolean
+  /** Goes up whenever it knows anew what is needed. */
+  heard(): number
+  wants(): Wants
+}
+/** What all views together need, whatever is there. */
+export type Wants = {
+  /** The bytes of the steps that nobody needs any more from each notch on. */
+  above: Float64Array
+  /** What is needed only when everything is finer than this many times coarser is not counted. */
+  floor: number
+}
+/**
+ * `bytes` is the most room it takes on the card. With `corners`, those of a piece
+ * follow its vertices, two in every word, for a card that makes its own lists.
+ */
+export function storeOf(
+  renderer: T.WebGLRenderer,
+  unit: number,
+  bytes = 512 * 2 ** 20,
+  corners = false,
+) {
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  const line = 16 * across
+  const limit = Math.max(16, Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), Math.floor(bytes / line)))
+  let texture: WebGLTexture | undefined
+  const bind = (which = texture!) => {
+    // Three only goes to the unit if something else is bound there.
+    renderer.state.activeTexture(gl.TEXTURE0 + unit)
+    renderer.state.bindTexture(gl.TEXTURE_2D, which, gl.TEXTURE0 + unit)
+  }
+  let rows = 0
+  const room = roomIn(limit)
+  const shapes: Inner[] = []
+  const readerOf = reader()
+  // Steps that nothing uses, the longest unused first.
+  const idle = new Set<number>()
+  // Steps that came before what stands beside them.
+  const early = new Set<number>()
+  const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
+    (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
+  let asked: { shape: Inner; step: number; by: number; call: number }[] = []
+  let came: { shape: Inner; step: number; by: number; pieces: Piece[] }[] = []
+  const store = {
+    unit,
+    bind: () => bind(),
+    texture: () => texture!,
+    reader: undefined as Reader | undefined,
+    /** Bytes of what the reader needs. */
+    read: 0,
+    /** Goes up whenever something comes, so that cuts which missed it look again. */
+    version: 0,
+    /** Bytes in use, and bytes sent so far. */
+    used: 0,
+    sent: 0,
+    add,
+    ask,
+    remove,
+    use,
+    leave,
+    load,
+    /**
+     * How many times coarser everything has to be, as what is in view does not fit.
+     * That is better than a view where some of it is far too coarse.
+     */
+    strain: 1,
+    /** Whether something had to wait for room. */
+    full: () => starved,
+    /** Whether there is little room left, so that only what is in view should come. */
+    crowded: () => needed + store.read > 0.6 * line * limit,
+    /** Bytes of what nobody needs just now that can stay beside what is needed. */
+    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read),
+    /** Whether anything asked for has not come. */
+    waits: () => asked.length + came.length + away > 0,
+  }
+  let calls = 0,
+    strained = 0,
+    // How many times coarser, in notches, and what was known when that was looked at last.
+    at = 0,
+    judged = -1,
+    // The notch that did not fit when everything was last made coarser.
+    tooFine = -1,
+    // The one that was tried again all the same, and the one for which that was in vain.
+    tried = -1,
+    failed = -1,
+    lastNeeds = -1,
+    // How often in a row there was no room, and what then counts as all of it.
+    short = 0,
+    fits = share * line * limit
+  // Bytes of all steps of all shapes.
+  let whole = 0
+  let away = 0,
+    starved = false,
+    // What the reader had told when there was no room.
+    fullAt = -1,
+    // Bytes of what cuts use now, and of the simplest pieces.
+    needed = 0
+
+  function resize(to: number) {
+    const next = gl.createTexture()!
+    bind(next)
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, across, to)
+    for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
+    const old = texture
+    if (old) {
+      const frame = gl.createFramebuffer()
+      const last = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame)
+      gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, old, 0)
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, across, rows)
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, last)
+      gl.deleteFramebuffer(frame)
+    }
+    if (old) gl.deleteTexture(old)
+    texture = next
+    rows = to
+  }
+  function give(shape: Inner, i: number) {
+    const texels = texelsOf(shape, i)
+    room.give(4 * shape.place[i], texels)
+    store.used -= 16 * room.size(texels)
+    shape.place[i] = -1
+    shape.corner[i] = undefined
+    store.reader?.moved(shape, i)
+  }
+  const nameOf = (shape: Inner, s: number) => shape.number * most + s
+  function drop(name: number) {
+    const shape = shapes[Math.floor(name / most)],
+      s = name % most
+    idle.delete(name)
+    early.delete(name)
+    close(shape, s)
+    store.reader?.turned(shape, s)
+    for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
+    // What it stood on may have been passed over for its sake, and can go now.
+    const { reader } = store
+    if (!reader) return
+    for (const u of shape.under[s])
+      if (!shape.above[u] && idle.has(nameOf(shape, u)) && !reader.uses(shape, u))
+        going.push(nameOf(shape, u))
+  }
+  // The step that has been of no use the longest. What the card has in use is only known
+  // every few frames, so the line is walked once for each time it tells, and only as far as
+  // room is needed: with a hundred thousand steps in it, all at once is a frame of its own.
+  let going: number[] = [],
+    heard = -1,
+    queue = idle.values(),
+    left = 0
+  function oldest() {
+    const { reader } = store
+    if (!reader) {
+      for (const name of idle) if (!shapes[Math.floor(name / most)].above[name % most]) return name
+      return
+    }
+    if (reader.heard() !== heard) {
+      heard = reader.heard()
+      going = []
+      queue = idle.values()
+      left = idle.size
+    }
+    const stands = (name: number) => !!shapes[Math.floor(name / most)].above[name % most]
+    while (going.length) {
+      const name = going.pop()!
+      if (idle.has(name) && !stands(name)) return name
+    }
+    while (left-- > 0) {
+      const { value: name, done } = queue.next()
+      if (done) break
+      if (reader.uses(shapes[Math.floor(name / most)], name % most)) {
+        // It goes to the end.
+        idle.delete(name)
+        idle.add(name)
+      } else if (!stands(name)) return name
+    }
+  }
+  // Nothing uses a step any more. What stands on it is idle already, so it also goes
+  // before it.
+  function rest(shape: Inner, s: number) {
+    idle.add(nameOf(shape, s))
+    // There is room again for what had to wait.
+    if (starved) store.version++
+    starved = false
+  }
+  function hold(shape: Inner, s: number) {
+    if (shape.users[s]++) return
+    idle.delete(nameOf(shape, s))
+    needed += shape.bytes[s]
+    for (const u of shape.under[s]) hold(shape, u)
+  }
+  function letGo(shape: Inner, s: number) {
+    if (--shape.users[s]) return
+    needed -= shape.bytes[s]
+    rest(shape, s)
+    for (const u of shape.under[s]) letGo(shape, u)
+  }
+  // Whether there was room for it.
+  function put(shape: Inner, i: number, { corner, rows: list }: Piece) {
+    const texels = texelsOf(shape, i)
+    let at = room.take(texels)
+    while (at === undefined) {
+      const name = oldest()
+      if (name === undefined) return false
+      drop(name)
+      at = room.take(texels)
+    }
+    while (room.rows() > rows) resize(Math.min(limit, 2 * rows))
+    // Its corners lie behind its vertices already.
+    const data = new Uint32Array(list.buffer, 0, corners ? 4 * texels : list.length / 4)
+    const { state } = renderer
+    bind()
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
+    const send = (from: number, width: number, height: number) =>
+      gl.texSubImage2D(
+        gl.TEXTURE_2D,
+        0,
+        (at + from) % across,
+        Math.floor((at + from) / across),
+        width,
+        height,
+        gl.RGBA_INTEGER,
+        gl.UNSIGNED_INT,
+        data,
+        4 * from,
+      )
+    const full = texels > across ? Math.floor(texels / across) : 0
+    if (full) send(0, across, full)
+    if (texels > full * across) send(full * across, texels - full * across, 1)
+    shape.place[i] = at / 4
+    // A reader finds them on the card.
+    if (!store.reader) shape.corner[i] = corner
+    store.reader?.moved(shape, i)
+    store.used += 16 * room.size(texels)
+    store.sent += data.byteLength
+    return true
+  }
+  function land(shape: Inner, s: number, pieces: Piece[]) {
+    const [from, to] = [shape.begin[s], shape.begin[s + 1]]
+    for (let i = from; i < to; i++)
+      if (!put(shape, i, pieces[i - from])) {
+        // No room. Give back what went before, and let it be asked for again.
+        for (let k = from; k < i; k++) give(shape, k)
+        shape.state[s] = 0
+        store.reader?.turned(shape, s)
+        return false
+      }
+    open(shape, s, true, store.reader?.turned)
+    if (!shape.users[s]) idle.add(nameOf(shape, s))
+    if (!shape.here[s]) early.add(nameOf(shape, s))
+    store.version++
+    return true
+  }
+
+  /** Take a shape in. Its simplest pieces are sent at once. */
+  async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
+    const shape = readied(readPieces(head), source, readerOf) as Inner
+    shape.number = shapes.push(shape) - 1
+    const { begin, bytes } = shape
+    const sizeOf = (from: number, to: number) => {
+      let sum = 0
+      for (let i = from; i < to; i++) sum += 16 * room.size(texelsOf(shape, i))
+      return sum
+    }
+    for (let s = 0; s < bytes.length; s++) bytes[s] = sizeOf(begin[s], begin[s + 1])
+    const many = shape.top.length,
+      before = needed
+    needed += sizeOf(0, many)
+    // As large at once as all of it may need. To grow later would mean to copy it in the
+    // middle of a walk.
+    whole += needed - before + bytes.reduce((a, b) => a + b, 0)
+    let high = rows
+    while (high < limit && high * line < whole) high *= 2
+    if (high > rows) resize(Math.min(limit, high))
+    await ready
+    const simplest = await shape.read(-1)
+    for (let i = 0; i < many; i++)
+      if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
+    return shape as Shape
+  }
+  /** Give back all that a shape has. It must not be drawn any more. */
+  function remove(shape: Shape) {
+    const mine = shape as Inner
+    if (mine.gone) return
+    mine.gone = true
+    whole -= mine.bytes.reduce((a, b) => a + b, 0)
+    asked = asked.filter((one) => one.shape !== mine)
+    came = came.filter((one) => one.shape !== mine)
+    for (let s = 0; s < mine.state.length; s++) {
+      idle.delete(nameOf(mine, s))
+      early.delete(nameOf(mine, s))
+      if (mine.users[s]) needed -= mine.bytes[s]
+      mine.users[s] = 0
+      mine.state[s] = mine.here[s] = 0
+      store.reader?.turned(mine, s)
+    }
+    for (let i = 0; i < mine.place.length; i++) {
+      if (mine.place[i] < 0) continue
+      if (mine.taker[i] < 0) {
+        const size = 16 * room.size(texelsOf(mine, i))
+        needed -= size
+        whole -= size
+      }
+      give(mine, i)
+    }
+    // There is room again for what had to wait.
+    starved = false
+    store.version++
+  }
+  /** Ask for what a step replaces. `by` says how much it is missed. */
+  function ask(shape: Shape, step: number, by: number) {
+    const { state, gone } = shape as Inner
+    if (gone || state[step]) return
+    // Nothing can go before the card tells anew what it uses. Asking until then is in vain.
+    if (starved && store.reader) {
+      if (store.reader.heard() === fullAt) return
+      starved = false
+    }
+    state[step] = 1
+    store.reader?.turned(shape, step)
+    asked.push({ shape: shape as Inner, step, by, call: calls })
+    askUnder(shape as Inner, step, by)
+  }
+  // What stands beside it has to come first. Nobody else may ask for that: it can be
+  // behind something, or out of view.
+  function askUnder(shape: Inner, step: number, by: number) {
+    for (const u of shape.under[step]) if (!shape.state[u]) ask(shape, u, 1.01 * by)
+  }
+  /** A cut uses a piece, or no longer does. */
+  function use(shape: Shape, i: number) {
+    const s = shape.taker[i]
+    if (s >= 0) hold(shape as Inner, s)
+  }
+  function leave(shape: Shape, i: number) {
+    const s = shape.taker[i]
+    if (s >= 0) letGo(shape as Inner, s)
+  }
+  /**
+   * How much coarser everything has to be follows from what the views need, and not from
+   * what is there or came first. So a view ends the same whichever way it was come to.
+   */
+  function judge(reader: Reader) {
+    if (reader.heard() === judged) return
+    judged = reader.heard()
+    if (fullAt < judged - 1) short = 0
+    const { above, floor } = reader.wants()
+    const needs = (from: number) => {
+      let sum = needed
+      for (let k = from + 1; k <= notches; k++) sum += above[k]
+      return sum
+    }
+    // Whether all has come and the eye rests, so that no answer is about something passing.
+    const calm = needs(at) === lastNeeds
+    // Another view may fit better into the parts that are free.
+    if (Math.abs(needs(at) - lastNeeds) > 0.03 * lastNeeds) fits = share * line * limit
+    let to = at
+    while (to < notches && needs(to) > fits) to++
+    if (to > at) {
+      tooFine = to - 1
+      if (at === tried) failed = tooFine
+    } else {
+      // Finer again as far as is known, which is a notch or two at a time. What was too much a
+      // moment ago has to fit with some to spare, since other pieces do not hide quite the
+      // same. Once all is calm it is tried without, but only once.
+      const again = calm && tooFine !== failed
+      const may = (k: number) => needs(k) <= (tooFine === k && !again ? 0.97 : 1) * fits
+      while (to && notch ** (to - 1) >= floor && may(to - 1)) to--
+      if (to < at) {
+        tried = tried === at || (again && tooFine === at - 1) ? to : -1
+        tooFine = -1
+      }
+    }
+    lastNeeds = needs(to)
+    store.read = lastNeeds - needed
+    if (to === at) return
+    const by = notch ** (to - at)
+    at = to
+    store.strain = notch ** at
+    // What was asked for may not be needed any more.
+    for (const list of [asked, came])
+      for (const one of list.splice(0)) {
+        one.by /= by
+        if (one.by > 1) (list as (typeof one)[]).push(one)
+        else forget(one)
+      }
+  }
+  function forget({ shape, step }: { shape: Inner; step: number }) {
+    shape.state[step] = 0
+    store.reader?.turned(shape, step)
+  }
+  /**
+   * Send up to so many bytes of what was asked for, what is missed most first, and take no
+   * longer than so many milliseconds. Both may be more while something is far too rough.
+   */
+  function load(bytes: number, long = Infinity) {
+    if ([...asked, ...came].some(({ by }) => by > urgent)) {
+      bytes *= hurry
+      long *= hurry
+    }
+    const until = performance.now() + long
+    const before = store.sent
+    let full = false
+    calls++
+    if (store.reader) judge(store.reader)
+    // Finer again, but only if that will fit, or it would go back and forth for ever. A
+    // tenth finer takes a fifth more room at the most.
+    else if (store.strain > 1 && ++strained % 10 === 0 && 1.25 * needed < 0.8 * line * limit)
+      store.strain = Math.max(1, store.strain / 1.1)
+    const old = asked.filter(({ call }) => calls - call > patience)
+    if (old.length) {
+      asked = asked.filter(({ call }) => calls - call <= patience)
+      for (const one of old) forget(one)
+      store.version++
+    }
+    // They would wait for ever if what they need was given up.
+    if (early.size && calls % patience === 0)
+      for (const name of [...early]) {
+        const shape = shapes[Math.floor(name / most)],
+          s = name % most
+        if (shape.here[s]) early.delete(name)
+        else askUnder(shape, s, 1)
+      }
+    asked.sort((a, b) => a.by - b.by)
+    came.sort((a, b) => a.by - b.by)
+    while ((came.length || (asked.length && away < atOnce)) && store.sent - before < bytes && !full) {
+      if (long < Infinity && performance.now() > until) break
+      const next = came.pop()
+      if (next) {
+        full = !land(next.shape, next.step, next.pieces)
+        continue
+      }
+      const { shape, step, by } = asked.pop()!
+      const part = shape.read(step)
+      if (!(part instanceof Promise)) full = !land(shape, step, part)
+      else {
+        away++
+        part
+          .then(
+            (pieces) => void came.push({ shape, step, by, pieces }),
+            () =>
+              void setTimeout(() => {
+                shape.state[step] = 0
+                store.reader?.turned(shape, step)
+                store.version++
+              }, 1000),
+          )
+          .finally(() => away--)
+      }
+    }
+    // What is still wanted will be asked for again.
+    if (full) {
+      starved = true
+      if (store.reader) {
+        // Room may be in parts too small to use.
+        if (fullAt < judged && ++short > settle) {
+          fits = Math.max(0.5 * line * limit, 0.95 * fits)
+          short = 0
+        }
+        fullAt = judged
+        // Unless what is out of view will do.
+      } else if (needed > 0.8 * line * limit) store.strain = Math.min(32, 1.1 * store.strain)
+      for (const one of [...asked, ...came]) forget(one)
+      asked = []
+      came = []
+    }
+    return store.sent - before
+  }
+  resize(Math.min(limit, 1024))
+  return store
+}
+export type Store = ReturnType<typeof storeOf>
