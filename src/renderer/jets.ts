@@ -154,6 +154,11 @@ export function jetMesh(jets: Jet[]) {
         q.x+=.5*(jetDice(own+5.)-.5);
         float reach=max(size,.5*pixel);
         float body=(1.-smoothstep(reach*.6,reach*1.3,abs(q.x)*wide))*(1.-smoothstep(.2,.48,abs(q.y)));
+        // A fast drop is a streak that lets most of the light through. Each glints as it turns.
+        float glint=jetDice(own+9.);
+        body*=mix(1.,.12+.55*glint*glint,smoothstep(1.2,2.6,vThread.w));
+        // The drops that leap up from the stone are small.
+        if(vJet.y>=2.) body*=.3+.5*glint;
         // From afar only their mean is left.
         return mix(there*body*size/reach,share*size/wide*1.3,smoothstep(.25,.6,pixel/wide));
       }\n` +
@@ -172,9 +177,13 @@ export function jetMesh(jets: Jet[]) {
             float mass=exp(-2.2*x*x/(wide*wide))*bunch;
             // A tall jet goes white on its way up, and comes down as scattered drops.
             mass*=1.+1.4*(vThread.w-1.)*(1.-smoothstep(.45,1.1,age));
-            float rain=jetDrops(x,left*vThread.w,.013,.052,.0038,.4*mass,pixel)
-              +jetDrops(x+.004,left*vThread.w+.7,.023,.083,.0056,.3*mass,pixel);
-            float veil=mass*.10*smoothstep(.5,1.4,age)*(age<2.?1.:.3);
+            float fine=mix(1.,.55,smoothstep(1.2,2.6,vThread.w));
+            float rain=jetDrops(x,left*vThread.w,.013*fine,.052,.0038*fine,.4*mass,pixel)
+              +jetDrops(x+.004,left*vThread.w+.7,.023*fine,.083,.0056*fine,.3*mass,pixel);
+            float veil=mass*mix(.10,.12,smoothstep(1.2,2.6,vThread.w))*smoothstep(.5,1.4,age)*(age<2.?1.:.3);
+            // Under pressure the thread is ribbed and glassy, not a white cord.
+            float ribs=.45+.55*jetDice(vec2(floor(x/.0022)+vThread.y*7.,floor(left*vThread.w*9.)));
+            thread*=mix(1.,ribs,smoothstep(1.2,2.6,vThread.w));
             diffuseColor.a*=clamp(mix(rain+veil,thread,whole),0.,1.)*.86;
             // Water passes on what stands behind it, and is brightest against the light.
             #if NUM_DIR_LIGHTS>0

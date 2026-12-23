@@ -11,8 +11,9 @@ export type Mast = {
   foot: number
   tip: number
   colour: number
-  // Painted in turn from the foot up: the height of a band, and its other colour.
-  bands?: { high: number; colour: number }
+  // Painted in turn from the foot up: the height of the lowest band, of the others, and
+  // the colour of the second.
+  bands?: { first: number; high: number; colour: number }
   // What closes the top: a square cap, a turned ball or a truck as flat as a coin.
   end?: 'cap' | 'ball' | 'truck'
   endColour?: number
@@ -37,15 +38,16 @@ export function pole(
 ) {
   const at = (y: number) => foot + ((tip - foot) * y) / h
   const parts = bands
-    ? Array.from({ length: Math.ceil(h / bands.high) }, (_, i) => {
-        const [low, up] = [i * bands.high, Math.min(h, (i + 1) * bands.high)]
+    ? Array.from({ length: 1 + Math.ceil((h - bands.first) / bands.high) }, (_, i) => {
+        const low = i && bands.first + (i - 1) * bands.high,
+          up = Math.min(h, bands.first + i * bands.high)
         return turned(
           [
             [at(low), low],
             [at(up), up],
           ],
           14,
-          i % 2 ? colour : bands.colour,
+          i % 2 ? bands.colour : colour,
         )
       })
     : [

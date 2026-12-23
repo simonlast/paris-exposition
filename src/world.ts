@@ -465,6 +465,9 @@ export async function world(
     if (complete && !late.left() && !moved) {
       complete = false
       aroundPools.renew()
+      // A mirror drawn before the trees were there would keep shining with open sky.
+      reflectWindows.renew()
+      unsharp = true
       poolsLeft = true
       detailSun.update(renderer, scene, sun)
       passageSun.update(renderer, scene, sun)

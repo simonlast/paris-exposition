@@ -222,32 +222,48 @@ export const aroundGLSL = `
       // Even strides as seen from where the picture was taken.
       float turns=clamp(ceil(sweep/${f(stride)}),8.,${strides}.);
       look=ray; layer=pass; met=false;
-      bool hidden=false;
+      // \`hidden\`: behind something in this picture, \`was\` away. \`deep\`: in the other one too.
+      bool hidden=false,seek=false,deep=false,born=true; float was=0.;
       for(int i=1;i<${strides}&&!met;i++){
         if(float(i)>=turns) break;
         float last=sweep*(float(i)-1.)/turns,turned=sweep*float(i)/turns;
         float mid=.5*(last+turned),end=off*sin(turned)/max(1e-4,sin(sweep-turned)),reach=length(from+ray*end);
         vec3 aim=normalize(from+ray*(off*sin(mid)/max(1e-4,sin(sweep-mid))));
-        if(max(gone,reach)<aroundNear(aim,slot,layer)){ hidden=false; before=end; gone=reach; continue; }
-        for(int j=1;j<=${short}&&!met;j++){
-          float a=mix(last,turned,float(j)/${short}.),t=off*sin(a)/max(1e-4,sin(sweep-a));
-          vec3 q=from+ray*t; float l=length(q);
-          // At most twice: in the whole picture, then in the one without the rim.
-          for(int k=0;k<2;k++){
-            // Above the second picture nothing is known.
-            if(pass==1&&q.y/l>${f(Math.sin(brow - 0.03))}){ hidden=true; break; }
-            if(aroundClear(q,l,aroundFar(q/l,slot,layer),floorAt,slot,layer)){ hidden=false; break; }
-            if(hidden) break;
-            vec3 h=from+ray*aroundCross(from,ray,before,t,slot,layer,floorAt);
-            float far=length(h),s=aroundFar(h/far,slot,layer);
-            if(far-s<.02+.012*far){ met=true; look=h/far; break; }
-            if(pair&&pass==0&&s<9.&&aroundMiddle(h/far*s,slot,layer)) blocked=true;
-            // It passes behind something. Close to the rim the second picture knows what is
-            // there. Farther off the ray goes on, unseen, until it comes out again.
-            if(pair||layer==1||s>9.||h.y/far>${f(Math.sin(brow - 0.03))}){ hidden=true; break; }
-            layer=1;
-          }
+        if(max(gone,reach)<aroundNear(aim,slot,layer)){ hidden=born=false; before=end; gone=reach; continue; }
+        for(int j=1;j<=${short};j++){
+          float a=mix(last,turned,float(j)/${short}.),t=off*sin(a)/max(1e-4,sin(sweep-a)),since=before;
+          vec3 q=from+ray*t; float l=length(q); bool low=q.y/l<${f(Math.sin(brow - 0.03))};
           before=t;
+          // Above the second picture nothing is known.
+          if(pass==1&&!low){ hidden=true; was=1e5; continue; }
+          float s=aroundFar(q/l,slot,layer);
+          if(aroundClear(q,l,s,floorAt,slot,layer)){ hidden=born=false; continue; }
+          // Water that the rim hides from the seat: the ray begins behind it.
+          if(born&&!hidden){ hidden=seek=deep=true; was=1e5; }
+          if(!hidden){
+            vec3 h=from+ray*aroundCross(from,ray,since,t,slot,layer,floorAt);
+            float far=length(h); was=aroundFar(h/far,slot,layer);
+            if(far-was<.02+.012*far){ met=true; look=h/far; break; }
+            // It went in under the lip of the rim, so it met the wall below, just over
+            // the water. A blade of grass or a chipped edge has no such wall.
+            vec2 rim=abs(h.xz+aroundFrom[slot].xz-aroundOver[slot].xy)-aroundOver[slot].zw;
+            vec3 beside=.006*vec3(h.z,0.,-h.x);
+            if(!pair&&h.y<floorAt+.12&&max(rim.x,rim.y)<.8&&max(aroundFar((h+beside)/far,slot,layer),aroundFar((h-beside)/far,slot,layer))<far){ met=true; look=normalize(vec3(h.x,min(from.y,0.)+.05,h.z)); break; }
+            if(pair&&pass==0&&was<9.&&aroundMiddle(h/far*was,slot,layer)) blocked=true;
+            // It passes behind something. Close to the rim the second picture knows what is
+            // there.
+            hidden=true; deep=false; seek=!pair&&was<9.;
+          }
+          // It comes out from behind that thing, and is behind the next: it went in unseen.
+          if(low&&s>1.05*was+.15){ met=true; look=q/l; break; }
+          if(!born) was=s;
+          if(!seek||!low) continue;
+          if(aroundClear(q,l,aroundFar(q/l,slot,1),floorAt,slot,1)){ deep=false; continue; }
+          if(deep) continue;
+          vec3 h=from+ray*aroundCross(from,ray,since,t,slot,1,floorAt);
+          float far=length(h);
+          if(far-aroundFar(h/far,slot,1)<.02+.012*far){ met=true; look=h/far; layer=1; break; }
+          deep=true;
         }
         gone=reach;
       }
@@ -434,12 +450,6 @@ export function poolPictures(scene: T.Scene) {
       depthTexture: new T.DepthTexture(side, side, T.FloatType),
       resolveDepthBuffer: true,
     })
-    store ??= new T.WebGLRenderTarget(wide, tall * slots, {
-      type: T.HalfFloatType,
-      depthBuffer: false,
-      wrapS: T.RepeatWrapping,
-      generateMipmaps: false,
-    })
     const lens = cameras[k]
     lens.position.copy(seat)
     lens.rotation.set(k === 4 ? Math.PI / 2 : 0, k === 4 ? 0 : (-k * Math.PI) / 2, 0)
@@ -472,6 +482,8 @@ export function poolPictures(scene: T.Scene) {
     uniforms.start.value = start
     uniforms.outer.value = outer ? 1 : 0
     lens.getWorldDirection(uniforms.ahead.value)
+    // Made when the pool took its place.
+    if (!store) return
     // Directions only, so the eye's own place drops out.
     uniforms.clip.value
       .copy(lens.matrixWorldInverse)
@@ -491,7 +503,12 @@ export function poolPictures(scene: T.Scene) {
   }
   // Sides that nobody needs hold plain sky, not what another pool left there.
   function clear(renderer: T.WebGLRenderer, slot: number) {
-    if (!store) return
+    store ??= new T.WebGLRenderTarget(wide, tall * slots, {
+      type: T.HalfFloatType,
+      depthBuffer: false,
+      wrapS: T.RepeatWrapping,
+      generateMipmaps: false,
+    })
     const gl = renderer.getContext() as WebGL2RenderingContext
     store.viewport.set(0, slot * tall, wide, tall)
     store.scissor.copy(store.viewport)
@@ -533,6 +550,10 @@ export function poolPictures(scene: T.Scene) {
           const k = turn % 5,
             facing = x * Math.sin((k * Math.PI) / 2) - z * Math.cos((k * Math.PI) / 2)
           if (k === 4 ? high > 0.25 * flat : facing > 0.15 * flat) wanted |= 1 << turn
+          // The ray starts at the water, which the seat may see on another side.
+          const [ox, oz] = [spot.x - pool.spot.x, spot.z - pool.spot.z],
+            over = ox * Math.sin((k * Math.PI) / 2) - oz * Math.cos((k * Math.PI) / 2)
+          if (k < 4 && over > 0.7 * Math.hypot(ox, oz)) wanted |= 1 << turn
         }
       }
     // A pool may show between the points.
