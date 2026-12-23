@@ -50,7 +50,7 @@ await p.addInitScript(() => {
   Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 })
   const f = () => {}
   // Software cannot show the canvas of a card.
-  window.renderProbe = { begin: f, end: f, frame: f, present: f, unseen: true }
+  window.renderProbe = { begin: f, end: f, frame: f, present: f, unseen: true, room: 200 * 2 ** 20 }
   for (const P of [GPURenderPassEncoder, GPURenderBundleEncoder])
     for (const n of ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect']) P.prototype[n] = f
   // Pictures stay empty, or the fair does not fit in 16 GB.
@@ -125,7 +125,7 @@ await p.evaluate(async () => {
   let busy = 0
   const line = []
   renderProbe.cut = async (job) => {
-    if (busy >= 5) await new Promise((r) => line.push(r))
+    if (busy >= 2) await new Promise((r) => line.push(r))
     busy++
     try {
       return await one(job)

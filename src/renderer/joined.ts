@@ -12,6 +12,7 @@ import { jobOf, smallest, type Cutter, type Packed } from '../marquetry/shape.ts
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from '../marquetry/sheet.ts'
 import { storeOf, type Shape } from '../marquetry/store.ts'
 import { share, useShared, type Shared } from './blend.ts'
+import { roster } from './roster.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -73,8 +74,6 @@ type Item = {
   fixed: boolean
   // Of a shape in pieces that each follow the distance.
   steps?: Placed[]
-  // Its number where the card chooses the pieces.
-  number?: number
   versions?: {
     starts: number[]
     counts: number[]
@@ -1032,8 +1031,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     one.used = frames
     return one.seen
   }
-  let numbered = 0,
-    bits = new Uint32Array(0)
+  // The groups whose pieces the card chooses, in the order in which it knows them, and what
+  // is in them.
+  const cards: Group[] = []
+  const all = roster()
+  let bits = new Uint32Array(0)
   // The camera of the last choice for the sun or another camera, and what it has drawn.
   const passing = { camera: undefined as T.Camera | undefined, drawn: new Set<Group>() }
   const none = new T.DataTexture(new Uint32Array(4), 1, 1, T.RGBAIntegerFormat, T.UnsignedIntType)
@@ -1641,7 +1643,6 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     eye = camera,
   ) {
     const to = group[pass]
-    const view = look(camera)
     if (group.views && probe?.plain) {
       to.triangles = 0
       return
@@ -1651,21 +1652,19 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       group.whole = !group.whole
       group.bounds = undefined
     }
-    if (!group.views) return choose(group, to, eye, view, hidden, texel)
+    if (!group.views) return choose(group, to, eye, look(camera), hidden, texel)
     if (group.number !== undefined) {
-      if (camera === chosen) return choose(group, to, eye, view, hidden, texel)
       // Three comes to one group after the other. The card chooses for all at once.
       const { drawn } = passing
       if (passing.camera === camera && !drawn.has(group)) return void drawn.add(group)
       passing.camera = camera
       drawn.clear()
       drawn.add(group)
-      bits = new Uint32Array(Math.ceil(numbered / 32))
-      for (const other of shown)
-        if (other.number !== undefined) choose(other, other[pass], eye, view, hidden)
+      mark(pass, eye, look(camera), hidden)
       ask(seenBy(camera, eye, pass), eye, texel, camera)
       return
     }
+    const view = look(camera)
     let one = group.views.get(camera)
     if (!one) group.views.set(camera, (one = { lists: piecesOf(gl, held, store!), used: 0 }))
     const { lists } = one
@@ -1743,26 +1742,47 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     })
   }
   // What stands around the eye comes too, once it has all that is in view.
-  let everything = new Uint32Array(0)
   function lookAhead(eye: T.Camera) {
     const { told } = views!.eye
     if (!(eye instanceof T.PerspectiveCamera) || told.missed || store!.waits() || store!.crowded())
       return
-    if (everything.length !== bits.length || frames % 60 === 0) {
-      everything = new Uint32Array(bits.length)
-      for (const { number, items } of shown)
-        if (number !== undefined)
-          for (const { mesh, chain, number: n } of items)
-            if (mesh.visible && mesh.layers.test(eye.layers) && chain.every((o) => o.visible))
-              everything[n! >> 5] |= 1 << (n! & 31)
-    }
     const { elements: at } = eye.matrixWorld
     chooser!.ahead({
       sides: planes,
       eye: [at[12], at[13], at[14]],
       slope: slopeFor(eye),
-      shown: everything,
+      shown: all.showing(eye.layers).bits,
     })
+  }
+  function sidesOf(view: T.Frustum) {
+    view.planes.forEach(({ normal, constant }, i) => {
+      planes[4 * i] = normal.x
+      planes[4 * i + 1] = normal.y
+      planes[4 * i + 2] = normal.z
+      planes[4 * i + 3] = constant
+    })
+  }
+  // Mark what the card may choose from.
+  function mark(pass: 'colour' | 'shadow', eye: T.Camera, view: T.Frustum, hidden?: Hidden) {
+    sidesOf(view)
+    const roll = all.showing(eye.layers, pass === 'colour' ? eye : undefined)
+    // The card finds out by itself what the eye cannot see, piece by piece.
+    if (eye.layers.isEnabled(3) && !probe?.sorted) {
+      bits = roll.bits
+      cards.forEach((group, k) => (group[pass].triangles = roll.many[k]))
+      return
+    }
+    bits = new Uint32Array(roll.bits.length)
+    for (const group of cards) group[pass].triangles = 0
+    const list = all.boxes()
+    for (const n of roll.list) {
+      if (outside(list, 6 * n)) continue
+      const { box, mesh } = all.things[n]
+      if (hidden?.(box, mesh)) continue
+      bits[n >> 5] |= 1 << (n & 31)
+      // How many there will be only the card knows.
+      cards[all.lots[n]][pass].triangles++
+    }
   }
   function choose(
     group: Group,
@@ -1784,27 +1804,14 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       follow(items[n], boxes)
       writeBox(list, 6 * n, items[n].box)
     }
-    view.planes.forEach(({ normal, constant }, i) => {
-      planes[4 * i] = normal.x
-      planes[4 * i + 1] = normal.y
-      planes[4 * i + 2] = normal.z
-      planes[4 * i + 3] = constant
-    })
-    // The card finds out by itself what the eye cannot see, piece by piece.
-    const trusts = group.number !== undefined && eye.layers.isEnabled(3) && !probe?.sorted
+    sidesOf(view)
     for (let n = 0; n < items.length; n++) {
       const item = items[n]
       if (item.tell && to === group.colour && item.mesh.layers.test(eye.layers)) item.tell(eye)
-      if (!trusts && outside(list, 6 * n)) continue
+      if (outside(list, 6 * n)) continue
       const { mesh, chain, box, from, to: end, versions, share } = item
       if (!mesh.visible || !mesh.layers.test(eye.layers)) continue
-      if (!chain.every((o) => o.visible) || (!trusts && hidden?.(box, mesh))) continue
-      if (item.steps && !lists) {
-        bits[item.number! >> 5] |= 1 << (item.number! & 31)
-        // How many there will be only the card knows.
-        to.triangles++
-        continue
-      }
+      if (!chain.every((o) => o.visible) || hidden?.(box, mesh)) continue
       if (item.steps) {
         const { steps } = item
         const from: View = {
@@ -1941,9 +1948,10 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     }
     hook(made)
     if (chooser) {
-      for (const item of items) item.number = numbered++
+      const first = all.add(items)
+      cards.push(made)
       made.number = chooser.add(
-        items.flatMap(({ steps, number }) => steps!.map((copy) => ({ copy, item: number! }))),
+        items.flatMap(({ steps }, n) => steps!.map((copy) => ({ copy, item: first + n }))),
         group.solid && group.sheet!.layout.fields[0].type === 'float',
         stillIn(group),
       )
@@ -1989,7 +1997,6 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       frames++
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       chosen = camera
-      bits = new Uint32Array(Math.ceil(numbered / 32))
       const list =
         views && !casting && !probe?.plain && !probe?.anew && hidden
           ? seenBy(camera).again(withCamera)
@@ -2001,7 +2008,10 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       player.visible = !!list
       if (list && !player.parent) scene.add(player)
       const dot = dotOf(camera)
+      const byCard = views && !probe?.plain
+      if (byCard) mark('colour', camera, look(camera), hidden)
       for (const group of shown) {
+        if (byCard && group.number !== undefined) continue
         regard(group, 'colour', camera, hidden, dot)
         // A camera that has not looked for a while leaves its room to others.
         for (const [other, { lists, used }] of group.views ?? [])
@@ -2013,7 +2023,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       held.send()
       store?.load(4e6, 2)
       pack()
-      if (views && !probe?.plain) {
+      if (byCard) {
         ask(seenBy(camera), camera, dot, camera, !!hidden)
         if (camera.layers.isEnabled(3)) lookAhead(camera)
       }
