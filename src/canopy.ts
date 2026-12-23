@@ -10,7 +10,8 @@ import { onPlan } from './northTrees.ts'
 export const canopy: { at: number; runs: [number, number][]; low?: boolean }[] = [
   // The rows of the right bank are known trunk by trunk, see northTrees.ts.
   // On the low platform beside the water.
-  { at: -73.6, runs: [[-211, -157]], low: true },
+  // Between the tram and the wall.
+  { at: -76, runs: [[-211, -157]], low: true },
   { at: -62.5, runs: [[-211, -157]], low: true },
   // Quai d'Orsay, upstream of the Pavillon du Vitrail and across the road.
   { at: 60, runs: [[168, 285]] },

@@ -64,8 +64,6 @@ import {
   drum,
   beam,
   both,
-  cream,
-  stone,
   dark,
   trim,
   rnd,
@@ -95,6 +93,10 @@ import { arm, middle, toSite } from './vitrail/plan.ts'
 import { well as moserWell } from './outer/moserPlan.ts'
 import { mallKerbs, roadway } from './ground/layout.ts'
 import { avenueLamps } from './south/avenueLamps.ts'
+
+// The parapets of the quays, weathered grey with the walls below them (A45420S).
+const stone = 0xc9bfac,
+  cream = 0xd2cab8
 
 // Trees over the station are dropped at the end. Until then they must still
 // draw their numbers, or every later tree would change.
@@ -370,6 +372,8 @@ export function landscape(
   }
 
   albertQuay()
+  // The road over the Pont des Invalides, in the setts and rails of its square.
+  group(-228.1, 0, 27.4, 83.87, () => groundSheet(-4.35, 0, 0, 112.7, 10.74, 0xcdc8c1))
   mooredBoats()
   carrouselDrum()
   for (const s of both) {

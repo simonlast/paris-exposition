@@ -95,8 +95,7 @@ function arches(
   // Where the middle of the footways lies, and where a quay cuts the masonry off.
   middle = 0,
   end = length / 2 + 6,
-  // Tram rails in the road, from one side to the other.
-  rails: number[] = [],
+  paved = true,
 ) {
   const span = (length - pier * (count - 1)) / count
   const face = new Shape()
@@ -123,12 +122,7 @@ function arches(
   face.lineTo(a - 6, top - 0.3)
   m.slab(face, 0, deck, tint)
   // Stone setts between two paved footways.
-  const road = deck * 0.31,
-    edges = [-road, ...rails.flatMap((z) => [z - 0.033, z + 0.033]), road]
-  for (let i = 1; i < edges.length; i++) {
-    const [p, q] = [edges[i - 1], edges[i]]
-    m.box(middle, top - 0.1, (p + q) / 2, run, 0.14, q - p, i % 2 ? 0x8d8a84 : 0x6b6966)
-  }
+  if (paved) m.box(middle, top - 0.1, 0, run, 0.14, deck * 0.62, 0x8d8a84)
   for (const s of [-1, 1]) m.box(middle, top - 0.1, s * deck * 0.405, run, 0.28, deck * 0.19, 0xb3aa9a)
   for (const s of [-1, 1]) {
     // Voussoirs drawn as a slightly proud ring.
@@ -179,8 +173,8 @@ export function westBridges(m: Mass) {
   // agrees once its scale, 2 % too large, is taken off. The last arch runs in under the
   // deck of the left bank.
   m.at(-228.1, 0, 27.4, 83.87, () => {
-    // Two tram tracks (A-144_0024). They meet those of the square, see ground/layout.ts.
-    arches(m, 141.6, 4, 3.6, 17.2, -0.14, -2, 0xc6b699, 127.8, -9, 62, [-1.6, -0.1, 1.45, 2.95])
+    // Its road with two tram tracks (A-144_0024) is ground, see landscape.ts.
+    arches(m, 141.6, 4, 3.6, 17.2, -0.14, -2, 0xc6b699, 127.8, -9, 62, false)
     for (const s of [-1, 1]) m.figure(0, -3, s * 10.4, 3.6, pale)
   })
   // Pont de l'Alma, 1856: three wide arches with the soldiers at the piers.
