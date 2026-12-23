@@ -1288,6 +1288,14 @@ since('The lady in the')
       { frame: f, finish: 'cloth', sides: 6 },
     )
   }
+  // The blouse goes on under the dress, and shows where the armholes are open.
+  solid(
+    (p) => Math.max(Math.min(...chest.map((e) => e(p))) - 0.003, 0.108 - Math.abs(p.x), p.y - 1.405),
+    V(-0.2, 1.17, -0.14),
+    V(0.2, 1.42, 0.14),
+    'gauze',
+    { frame: g, cell: 0.0085, finish: 'goods', tint: 0.92, uv: (p) => [p.z * 4, p.y * 4] },
+  )
   arm(V(-0.124, 1.35, -0.008), V(-0.262, 1.08, 0.075), V(-0.318, 1.31, 0.145), V(-0.272, 1.44, 0.185))
   arm(V(0.124, 1.35, -0.008), V(0.186, 1.09, -0.02), V(0.205, 0.87, 0.07), V(0.2, 0.7, 0.12))
 }

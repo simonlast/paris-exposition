@@ -168,6 +168,17 @@ function dressings(f: Front) {
   )
   return fuse(...parts)
 }
+// A summer of rain and street dust on a course of white stone: slow greyer
+// stretches, most under its upper edge and least on the course that shelters.
+function weathered(x: number, y: number, w: number, tall: number, deep: number, course: number) {
+  const g = new T.BoxGeometry(w, tall, deep, Math.ceil(w / 0.22), 2, 1).translate(x, y + tall / 2, 0)
+  return painted(g, (px, py) => {
+    const slow = noise(px * 0.9 + course * 3.7, course * 1.9),
+      quick = noise(px * 3.1 + course * 5.3, course * 7.1 + 40),
+      low = 1 - (py - y) / tall
+    return mix(stone, 0xaaa293, 0.55 * slow * slow + 0.3 * quick * quick * (0.4 + low) + 0.06 * course)
+  })
+}
 // Five lapped courses of white stone. Near the door their ends step back.
 function boards(parts: T.BufferGeometry[], half: number, clear: number) {
   const tall = (b1 - b0) / 5
@@ -178,7 +189,7 @@ function boards(parts: T.BufferGeometry[], half: number, clear: number) {
       const w = clear ? half - inner : 2 * half
       const x = clear ? s * (inner + w / 2) : 0
       parts.push(
-        softSlab(x, b0 + i * tall + 0.022, 0, w + 0.03, tall - 0.022, 2 * out, stone),
+        weathered(x, b0 + i * tall + 0.022, w + 0.03, tall - 0.022, 2 * out, i),
         slab(x, b0 + i * tall, 0, w, 0.03, 2 * out - 0.05, 0x8b8478),
       )
     }

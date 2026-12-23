@@ -664,7 +664,9 @@ const treeStart = `
     int at=int(texelFetch(trees,ivec2((gl_InstanceID>>2)%6,picked+gl_InstanceID/24),0)[gl_InstanceID&3]);
     tree=at>>15;blade=at&32767;
   } else {
-    int at=int(bunchAt+.5);
+    // Whole numbers up to 2 to the 24th. Adding a half would round the odd ones above 2 to the
+    // 23rd, from tree 2048 on, to the next bunch and past the last leaf.
+    int at=int(bunchAt);
     tree=at>>12;
     blade=((at>>1)&2047)*16+int(seat.x+.5);
     if((at&1)==1) blade=int(texelFetch(blades,ivec2((blade>>2)%768,orderFrom+(blade>>2)/768),0)[blade&3]);

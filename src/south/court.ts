@@ -1300,7 +1300,7 @@ function garden() {
         0xffffff,
         oct,
       )
-      g.name = 'glazed-water court'
+      g.name = 'glazed-water round a pillar'
       return g
     },
     axis,

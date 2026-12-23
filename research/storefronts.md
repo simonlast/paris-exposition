@@ -164,7 +164,8 @@ One photograph, [Maciet 309-19-15](https://dr.madparis.fr/IMG/jpg/maciet-309-19-
 
 - Documented: every measure of the two fronts, the leopard skin round the window, three stepped flutes with white tubes at each side, both signs letter by letter, the painted panel with a couple of the 1850s, the four figures, the oval warrant, the SIEGEL card, the white pelt over the step, the zigzag with horns and seven-rayed flowers, the ironwork of the perfumer's door, and the place, size and kind of each sprayer, flacon and dressed box.
 - Partly documented: the first figure's dark coat, whose pattern hardly shows; the text of the warrant, which is kept as unreadable lines; the river grille, which shows only in part.
-- Inferred: every colour, the side walls, the screen behind the figures, the back of the perfumer's room and the cut of the smallest bottles.
+- Documented by measure: the river window stands 3.93 m behind the avenue front. Its reversed letters, rail and floor line all agree ([how](../log/2026-12-23-river-window-of-the-furrier.md)).
+- Inferred: every colour, the side walls, the right half of the river front and the porch before it, the screen behind the figures, the back of the perfumer's room and the cut of the smallest bottles.
 
 Run `reine_prints.py` for the atlas and `reine.mjs` for the shops. `reine_trace.json` and `reine_panel.json` hold the outlines read from the plate.
 
