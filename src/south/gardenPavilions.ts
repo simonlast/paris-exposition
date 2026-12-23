@@ -14,7 +14,8 @@ import * as signs from '../signs/report.ts'
 import { solid } from '../signs/solid.ts'
 import { dice, fuse, hedge, blooms, painted, planting, sheet, slab, vase, type V3 } from '../southKit.ts'
 import { leafyMound } from '../flowerBeds.ts'
-import { fontaineGarden, museumGarden } from './jardins.ts'
+import { greberGarden } from './greberGarden.ts'
+import { museumGarden } from './jardins.ts'
 import { mix, noise } from './plumet.ts'
 import { laliqueDining } from './laliqueDining.ts'
 import { clear, laliqueHall, leaf } from './laliqueHall.ts'
@@ -733,10 +734,12 @@ function domed(museum: boolean) {
         finish('stone', () => {
           box(0, line - 0.02, 0.01, long, 0.035, 0.03, shadeline)
           box(0, 1.08, 0, long, 0.03, 0.02, shadeline)
-          for (const s of both) box(s * (long / 2 - 0.62), 1.1, 0, 0.025, line - 1.12, 0.012, shadeline)
+          if (museum) for (const s of both) box(s * (long / 2 - 0.62), 1.1, 0, 0.025, line - 1.12, 0.012, shadeline)
           for (let k = 0; k < 90; k++)
             box((k - 44.5) * (long / 90), soffit - 0.055, 0.04, 0.06, 0.055, 0.08, lime)
         })
+        // The Fontaine house has bare walls (A47177).
+        if (!museum) return
         for (const s of both) whole('panel', panel, s * 2.78, 2.31, 0.03)
         whole('sue-et-mare', () => painted(solid(signs.museum(), -0.03, 0), 0x3a3329), 0, 0, 0.004)
       })
@@ -825,7 +828,7 @@ export function gardenPavilions(p: Place): boolean {
     group(-p.x, 0, -p.z, 0, review)
   } else if (p.ref === '12') {
     house()
-    group(-p.x, 0, -p.z, 0, fontaineGarden)
+    group(-p.x, 0, -p.z, 0, greberGarden)
   } else if (p.ref === '13') {
     contemporary()
     group(-p.x, 0, -p.z, 0, museumGarden)

@@ -496,6 +496,12 @@ function exposure(id: string): {
     // the museum's own date, 31 August.
     case 'A46160':
       return { sun: paris(243, 8.4), haze: 0.5, strength: 5.6, sky: 0.92, environment: 0.8, bounce: 1.7 }
+    // October, thin cloud: hardly a shadow on the paving.
+    case 'A47177':
+      return { sun: paris(280, 11), haze: 0.85, strength: 3, sky: 1.05, environment: 0.9 }
+    // Against the light: the kerb's shadow falls towards us and to the left.
+    case 'A47960S':
+      return { sun: paris(270, 9.6), haze: 0.7, strength: 4.4, sky: 0.95, environment: 0.8 }
     // The hood's shadow gives the same sun in both plates: 124 degrees round and
     // 28 up, a morning late in September.
     case 'A47983':

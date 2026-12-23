@@ -141,5 +141,8 @@
   "cineraria · far": [1.28,1.21],
   "cinerariaLeaf · middle": [1.18,1.09],
   "cinerariaLeaf · distant": [1.89,1.1],
-  "cinerariaLeaf · far": [1.29,1]
+  "cinerariaLeaf · far": [1.29,1],
+  "capucine · middle": [1,1.14],
+  "capucine · distant": [1,1.5],
+  "capucine · far": [1,1.35]
 }

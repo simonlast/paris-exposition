@@ -47,7 +47,10 @@ export const east = {
     beam: { foot: 5.37, top: 5.72, half: 0.165 },
     soffit: { y: 5.735, out: 0.59 },
     fascia: { foot: 5.72, top: 5.955, out: 0.81, balls: 0.905 },
-    trough: { top: 6.59, out: 0.61, deep: 0.5 },
+    // Two plates look at it from steeply below and from far off (A46158S, A47960S). Where
+    // their lines cross, it stands on blocks over the beam, clear of the tiles.
+    trough: { foot: 6.49, top: 6.93, out: 0.03, deep: 0.5 },
+    roof: 6.14,
   },
 } as const
 // Pedestals before the wall of the eastern hall on 22 June (A45594S, A45595S): the posts

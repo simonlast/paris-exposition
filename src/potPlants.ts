@@ -269,3 +269,37 @@ export function potTrail(w: Weave) {
     if (w.coarse < 9) shield(w, path[path.length - 1], end.d, end.d.clone().add(V(w.jit(0.5), 0.8, w.jit(0.5))).normalize(), 0.009 + 0.005 * w.rnd(), fresh, 1)
   }
 }
+// Nasturtium climbing a frame: the stem runs up +y and the big shields stand off it
+// towards +z on long stalks, one over the next like slates. A few small flowers, in the
+// colour of the plant, hide among them. About 0.6 m tall. A47177, A47960S.
+export function capucine(w: Weave) {
+  const dark: Rgb = [0.045, 0.085, 0.034],
+    fresh: Rgb = [0.18, 0.245, 0.1]
+  for (let k = 0; k < 3; k++) {
+    w.part(1, k)
+    const path = shoot(w, V((k - 1) * 0.11 + w.jit(0.06), 0, 0.01), V(w.jit(0.4), 1, 0.05), 0.6, 6, 0.3, 0.02)
+    for (const p of path) p.z = 0.01 + 0.2 * Math.abs(p.z)
+    if (w.coarse < 9) w.stem(path, 0.0032, 0.0018, [0.2, 0.24, 0.1], 0.35, 0.1)
+    for (let i = 0; i < 12; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const { p } = along(path, (i + 0.8 * w.rnd()) / 12)
+      const out = 0.03 + 0.12 * w.rnd()
+      const at = p.clone().add(V(w.jit(0.24), 0.02 + w.jit(0.07), out))
+      const access = 0.2 + 0.8 * smooth((out - 0.03) / 0.08)
+      const stem = [p, p.clone().lerp(at, 0.55).add(V(0, -0.012, 0.012)), at]
+      if (w.coarse < 3) w.stem(stem, 0.0017, 0.0013, [0.22, 0.26, 0.11], access * 0.8, 0.4)
+      // The blade looks out and up to the light.
+      const face = V(w.jit(1), 0.3 + 0.75 * w.rnd(), 1).normalize()
+      const size = 0.026 + 0.028 * w.rnd()
+      shield(w, at, V(w.jit(0.6), -1, w.jit(0.3)), face, size, mix(dark, fresh, w.rnd() ** 1.4), access)
+    }
+    for (let i = 0; i < 2; i++) {
+      if (w.part(3, k, i) >= 1 || w.rnd() < 0.62) continue
+      const { p } = along(path, 0.15 + 0.8 * w.rnd())
+      const at = p.clone().add(V(w.jit(0.24), w.jit(0.06), 0.13 + 0.05 * w.rnd()))
+      if (w.coarse < 3) w.stem([p, at], 0.0014, 0.0011, [0.24, 0.27, 0.12], 0.7, 0.4)
+      const c = 0.75 + 0.25 * w.rnd()
+      w.floret(at, V(w.jit(0.9), 0.2 + w.jit(0.6), 1).normalize(), 0.015 + 0.006 * w.rnd(), [c, c, c], 0.9, 0.5, { wide: 0.95, curl: 0.7 })
+    }
+  }
+}
