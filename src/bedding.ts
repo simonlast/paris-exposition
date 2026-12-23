@@ -2013,10 +2013,11 @@ export const tussockGLSL = `
     vec4 t=mix(a,b,smoothstep(.25,.75,wide));
     return vec4(t.x,t.yz-128./255.,.5*wide+.5*broad);
   }
-  // The colour plates show greyer, quieter grass than one expects, with blue at
-  // 0.8 to 0.9 of green (A47096S, A45691). Go part of the way, since the plates
-  // veil colour.
-  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.72,.72,.66))*vec3(1.04,1.03,1.18); }
+  // The colour plates show darker, greyer, quieter grass than one expects, with blue at
+  // 0.8 to 0.9 of green (A47096S, A45691). Over 12 plates lawns have lightness 48, green -5
+  // and yellow 10, while pale walls and paintings keep their colour, so it is not the plates'
+  // veil (tones of release 35). We stay a little lighter and fresher than that.
+  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.62,.62,.55))*vec3(.69,.67,.69); }
   // Thin places burnt pale and yellow by the summer, fresh ones, and shaded
   // hollows. Lambert's lawn is patched like this at every size from a hand to
   // a few steps (A47096S).
