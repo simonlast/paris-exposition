@@ -128,13 +128,16 @@ def step(a, soft=0.35):
     return np.clip(a / soft * 0.5 + 0.5, 0, 1)
 
 
-def save(name, h, metres, tone, mask=None):
+def save(name, h, metres, tone, mask=None, house='asie'):
     ppm = h.shape[1] / metres
     gy, gx = np.gradient(h * ppm)
     n = np.dstack([-gx, gy, np.ones_like(h)])
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     local = np.float32(tone / np.maximum(blur(tone, 0.12 * ppm), 0.02))
     extra = {} if mask is None else {'mask': np.uint8(mask)}
+    # A cast with the plate's colour has its shade in there already.
+    if (shapes / f'{house}-{name}-colour.webp').exists():
+        local = np.ones_like(local)
     np.savez(out / f'{name}.npz', h=np.float32(h), n=np.float32(n), metres=metres, tone=local, **extra)
     light = np.clip(n @ np.array([0.38, 0.62, 0.68]), 0, 1) ** (1 / 2.2) * 230
     if mask is not None:
@@ -258,7 +261,7 @@ def panels():
         t = t[36:-30, e:-e]
         # The eave shades the upper half; the light within it still tells the form.
         t = t / np.maximum(blur(t, 60), 0.03)
-        save(name, 0.012 + 0.03 * blur(heights(blur(t, 3), 300, 0.3), 3), t.shape[1] / 300, t)
+        save(name, 0.012 + 0.013 * blur(heights(blur(t, 4), 300, 0.3), 5), t.shape[1] / 300, t)
 
 
 def dragon():
@@ -281,7 +284,7 @@ def dragon():
     field = a[y0:y1, x0:x1]
     h = np.full_like(a, 0.03)
     form = heights(blur(field, 2.4), ppm, 0.3)
-    h[y0:y1, x0:x1] = 0.012 + 0.03 * blur(form, 3)
+    h[y0:y1, x0:x1] = 0.014 + 0.018 * blur(form, 4)
     # Two rows of studs all round, 0.16 m apart, broken by six square bosses.
     ys, xs = np.mgrid[0 : b - t, 0 : r - l]
     pitch = 40.6
@@ -294,10 +297,10 @@ def dragon():
             if any(abs(cx - u) < 44 and abs(cy - v) < 40 for u, v in bosses):
                 continue
             d = np.hypot(xs - cx, ys - cy) / 15.5
-            h = np.maximum(h, 0.03 + 0.022 * np.sqrt(np.maximum(0, 1 - d**2)))
+            h = np.maximum(h, 0.03 + 0.013 * np.sqrt(np.maximum(0, 1 - d**2)))
     for u, v in bosses:
         square = np.maximum(abs(xs - u), abs(ys - v))
-        h = np.maximum(h, 0.03 + 0.015 * step(31 - square, 2))
+        h = np.maximum(h, 0.03 + 0.009 * step(31 - square, 2))
     # The studs shine pale on a dark ground in every plate. Their own shadows,
     # which differ from plate to plate, are left out.
     rim = np.ones(a.shape, bool)

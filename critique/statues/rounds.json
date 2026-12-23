@@ -56,52 +56,28 @@
     "animal": true
   },
   "asie-beast": {
-    "shape": "f7508b62433d19b0",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "6: legs vanish into the ground mass",
-    "date": "2026-12-22",
-    "before": "f7508b62433d19b0"
+    "shape": "c15ec4455afefbe1",
+    "verdict": "waiting"
   },
   "asie-beast-south": {
-    "shape": "50ad922aa522aeb7",
-    "verdict": "fail",
-    "bad": 3,
-    "worst": "6: legs melt into the ground, a straight mirror of the other",
-    "date": "2026-12-22",
-    "before": "50ad922aa522aeb7"
+    "shape": "00cc6147d6bb27a5",
+    "verdict": "waiting"
   },
   "asie-dragon": {
-    "shape": "cd14ad36ed0ed867",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "15: crumpled foil, no dragon to read",
-    "date": "2026-12-22",
-    "before": "cd14ad36ed0ed867"
+    "shape": "f0faf2f1612498b4",
+    "verdict": "waiting"
   },
   "asie-porch-middle": {
-    "shape": "108e7cbcf83445f0",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "6: lumps and holes, no animals to read",
-    "date": "2026-12-22",
-    "before": "108e7cbcf83445f0"
+    "shape": "f2ad697e2dcf6bb3",
+    "verdict": "waiting"
   },
   "asie-porch-north": {
-    "shape": "7a1de04aa2fd0457",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "6: only noise",
-    "date": "2026-12-22",
-    "before": "7a1de04aa2fd0457"
+    "shape": "645bda60d37eb1b6",
+    "verdict": "waiting"
   },
   "asie-porch-south": {
-    "shape": "bae986cb5c59ce6d",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "6: no body or limb to read",
-    "date": "2026-12-22",
-    "before": "bae986cb5c59ce6d"
+    "shape": "9ad8794b98c7e38e",
+    "verdict": "waiting"
   },
   "asie-ridge-beast": {
     "shape": "5b77eb48567e2e00",
@@ -245,12 +221,8 @@
     "date": "2026-12-22"
   },
   "colonial-gable": {
-    "shape": "6df0522197bbcef4",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "15: two vague shapes in a pitted sponge",
-    "date": "2026-12-22",
-    "before": "6df0522197bbcef4"
+    "shape": "bf40df32ace4d2a0",
+    "verdict": "waiting"
   },
   "colonial-lion": {
     "shape": "eafddaf956440bf0",

@@ -270,11 +270,11 @@ export const stuffs = {
   limewash: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.35 },
   frieze: { colour: 0xcbc1a7, bloom: 0xd8cfb7, hollow: 0x9c8f74, roughness: 0.92, metalness: 0, weather: 0.2, painted: true },
   moss: { colour: 0x8a8868, bloom: 0xa7a489, hollow: 0x47462f, roughness: 0.42, metalness: 0, weather: 0.4 },
-  olive: { colour: 0x605c4a, bloom: 0x8f8b74, hollow: 0x2c2a20, roughness: 0.34, metalness: 0, weather: 0.15, painted: true },
-  celadon: { colour: 0x55625d, bloom: 0x8a9d97, hollow: 0x1a2927, roughness: 0.36, metalness: 0, weather: 0.15, painted: true },
+  olive: { colour: 0x605c4a, bloom: 0x8f8b74, hollow: 0x2c2a20, roughness: 0.52, metalness: 0, weather: 0.1, painted: true },
+  celadon: { colour: 0x55625d, bloom: 0x8a9d97, hollow: 0x1a2927, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
-  glazed: { colour: 0x656552, bloom: 0x85866f, hollow: 0x24281f, roughness: 0.38, metalness: 0, weather: 0.15, painted: true },
+  glazed: { colour: 0x656552, bloom: 0x85866f, hollow: 0x24281f, roughness: 0.5, metalness: 0, weather: 0.1, painted: true },
   jade: { colour: 0x646c55, bloom: 0x8a9078, hollow: 0x2b3125, roughness: 0.36, metalness: 0, weather: 0.4 },
   // Runs of pale glaze over a dark body: the elephants of the court (A46203S).
   drip: { colour: 0x5d6869, bloom: 0xafb6b1, hollow: 0x1a2022, roughness: 0.25, metalness: 0, weather: 1, runs: 0.8 },

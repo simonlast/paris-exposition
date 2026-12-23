@@ -51,7 +51,7 @@ def paint(name, a, bright, bold=1.1, rich=1.6, green=False):
 def carve(name, a, ppm, low, high, reach, soft=1.3, mask=None, grain=1.2):
     t = a.mean(2) / 255
     h = low + (high - low) * blur(heights(blur(t, grain), ppm, reach), soft)
-    save(name, np.where(mask, h, low) if mask is not None else h, a.shape[1] / ppm, t, mask)
+    save(name, np.where(mask, h, low) if mask is not None else h, a.shape[1] / ppm, t, mask, 'colonial')
 
 
 def gable():
@@ -66,7 +66,7 @@ def gable():
     a = cv2.inpaint(np.uint8(a), 1 - inside, 7, cv2.INPAINT_TELEA)
     paint('gable', a, 0.17, 1.3)
     big = lambda q, k=cv2.INTER_CUBIC: cv2.resize(q, None, fx=2, fy=2, interpolation=k)
-    carve('gable', np.float32(big(a)), 2 * ppm, 0.015, 0.07, 0.24, 2.6, big(mask, cv2.INTER_NEAREST), 4.2)
+    carve('gable', np.float32(big(a)), 2 * ppm, 0.015, 0.034, 0.24, 6, big(mask, cv2.INTER_NEAREST), 4.2)
 
 
 def band():
@@ -118,7 +118,7 @@ def door():
     # The canopy shades the upper half.
     a = a / np.maximum(blur(a.mean(2), 70), 5)[..., None] * 110
     paint('tablet', a, 0.075, 1.35, 1.1)
-    carve('tablet', more(a, 2), 480, 0.012, 0.045, 0.25, 2.4, grain=4)
+    carve('tablet', more(a, 2), 480, 0.012, 0.03, 0.25, 4, grain=4)
     a = flat(pair, 6.62, 4.97, 3.07, 3.35, ppm)
     paint('fret', a, 0.085, 1.2, green=True)
     carve('fret', more(a, 2), 480, 0.004, 0.04, 0.09, 1.8, grain=2.6)
