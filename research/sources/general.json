@@ -428,7 +428,7 @@
  },
  "ign-D-117_0035": {
   "type": "photograph",
-  "title": "From the air · Axis from the north, October",
+  "title": "From the air · Whole fair from the north, October",
   "maker": "Compagnie Aérienne Française",
   "date": "9 October 1925",
   "archive": "IGN, Prises de vue aériennes",
@@ -437,7 +437,8 @@
   "supports": [
    "*"
   ],
-  "image": "photos/aerial/D-117_0035.jpg"
+  "image": "photos/ign-D-117_0035.jpg",
+  "shows": "The bridge, the whole esplanade, the wine towers and the amusement park, with the houses on both sides of them."
  },
  "lalique-dossier": {
   "type": "article",

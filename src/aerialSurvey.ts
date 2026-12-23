@@ -88,6 +88,27 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 3600 / 2576,
   },
   {
+    // The frame of the scan without its border. The same lens as the plates of May. Solved
+    // on the caps of the four pylons and two corners of the Invalides station (5 px of 6,700).
+    id: 'ign-D-117_0035',
+    flight: true,
+    name: 'Whole fair · From the air in October',
+    stop: 1,
+    ref: 'H',
+    scope: 'Solved on the bridge pylons and the station · the esplanade and the left bank from the north',
+    near: 100,
+    x: -420.698,
+    y: 664.378,
+    z: -831.674,
+    eye: 664.378,
+    yaw: 159.1842,
+    pitch: -30.989,
+    roll: -2.2186,
+    fov: 18.8701,
+    shift: 0,
+    aspect: 3600 / 2578,
+  },
+  {
     id: 'pc-esplanade-day',
     preview: true,
     flight: true,
