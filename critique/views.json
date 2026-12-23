@@ -20056,6 +20056,30 @@
      "Large trees at the left where the photograph has low, distant ones; two tall windows at the right that it doesn't show"
     ],
     "holds": "The chestnut frames the top and right with light coming through its leaves, the porch and stairs darken toward the back"
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The back wall of the porch sinks to dull brown, where the photograph has a pale panel, and the stair behind the arch is murky",
+     "The bough is an evenly lit mass at the upper right, its near leaves big, flat, folded paper; it hides more of the roof than the photograph's",
+     "The ground in front burns to flat cream white",
+     "The ornate metal lamp and the striped awning at the right are missing",
+     "The climbers are thin, the grass edge like a comb",
+     "Roof tiles are identical with black crescents; plaster is coarse and looks embossed",
+     "The window panes are blank, without a reflection"
+    ],
+    "holds": "The chestnut spans the whole top and frames the house, leaves cross gable and ridge as in the photograph; sun and shade are believable"
    }
   ],
   "pictures": [

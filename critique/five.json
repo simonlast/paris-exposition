@@ -468,6 +468,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "blank pavement and flat panels"
+      },
+      "A48013": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "flat, folded-paper leaves"
       }
     }
   }

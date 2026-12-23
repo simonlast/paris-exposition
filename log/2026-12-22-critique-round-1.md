@@ -443,3 +443,4 @@ Eighteen photographs of the live release (9bb5d5d3) were judged blind against th
 | A45403                                                   | Release 32 with its new light, blind against 29                  | Loses narrowly, 2 to 2.5: light right, chestnuts limp on thin trunks                         |
 | A45526                                                   | Release 32 (its light), blind against 21                         | Wins clearly, 3 to 2.5: trees, pool, tub, door                                               |
 | A45530                                                   | Release 32, blind against 29                                     | Wins in accuracy and beauty, 2.5 to 2                                                        |
+| A48013                                                   | Release 32, blind against 30                                     | Wins in accuracy, beauty narrowly; gap stays 2. The porch wall is darker than in 30          |

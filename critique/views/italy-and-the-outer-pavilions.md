@@ -1815,6 +1815,18 @@ layout 2 · shape 2 · art 2 · materials 2.5 · planting 2 · light 1.5 · beau
 5. The brass lamp and the striped awning at the right are missing
 6. Large trees at the left where the photograph has low, distant ones; two tall windows at the right that it doesn't show
 
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · materials 2.5 · planting 2 · light 2 · beauty 1.5
+
+1. The back wall of the porch sinks to dull brown, where the photograph has a pale panel, and the stair behind the arch is murky
+2. The bough is an evenly lit mass at the upper right, its near leaves big, flat, folded paper; it hides more of the roof than the photograph's
+3. The ground in front burns to flat cream white
+4. The ornate metal lamp and the striped awning at the right are missing
+5. The climbers are thin, the grass edge like a comb
+6. Roof tiles are identical with black crescents; plaster is coarse and looks embossed
+7. The window panes are blank, without a reflection
+
 **Next:** The arched window of the porch is black. The photograph shows its panes.
 
 ## A45693S
