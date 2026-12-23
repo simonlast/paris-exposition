@@ -1,8 +1,9 @@
 // The skirt of Siégel's reclining figure (Maciet 309-20-39) as real cloth. It is
 // gathered on her low waist, lies over both thighs and falls over the edge of the couch
 // to the floor. place(px, py, z) is the plate's camera in siegel.mjs.
-import { fall, flatten, ground, openness, sampled, skin, solid, stuffs, tangles } from './drape.mjs'
+import { fall, flatten, ground, sampled, skin, solid, stuffs, tangles } from './drape.mjs'
 import { V } from './cloth.mjs'
+import { dress } from './thin.mjs'
 import { blend, capsule } from './figure.mjs'
 
 const mix = (a, b, t) => a + (b - a) * t
@@ -191,7 +192,7 @@ export function siegelSkirt({
   const mesh = skin(state)
   const panel = satin({ place, seen, mesh, flesh, pane, stages, seed, log })
   if (log) console.log(`${tangles(mesh).length} points caught, ${across.toFixed(2)} by ${long.toFixed(2)} m`) // prettier-ignore
-  return { ...mesh, light: openness(mesh), legs, satin: panel }
+  return { ...dress(mesh, 42000), legs, satin: panel }
 }
 
 // A gore of satin is let into the skirt from her lap to the hem. It opens like a fan, so
@@ -356,5 +357,5 @@ function satin({ place, seen, mesh, flesh, pane, stages, seed, log }) {
       return [...p.toArray(), 1 - 0.5 * Math.exp(-((q / 0.35) ** 2)) * (1 - a) - 0.25 * (1 - a) ** 2]
     }
   })
-  return { ...out, light: openness(out), petals }
+  return { ...dress(out, 14000), petals }
 }
