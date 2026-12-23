@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import { clusters, loose, ofTheirOwn, ready as cutter } from './cut.ts'
+import { measured } from './measure.ts'
 import { writePieces } from './file.ts'
 import type { Layout } from './sheet.ts'
 
@@ -20,7 +21,7 @@ export type Job = {
    * makes a shape can know, and says so in `userData.massed`: curved roofs of loose tiles
    * look the same to a rule, and get holes.
    */
-  massed?: boolean
+  massed?: Massed
   /** How the numbers of a vertex lie together on the card. */
   layout: Layout
 }
@@ -33,6 +34,12 @@ export type Packed = {
   source?: Source
 }
 export type Cutter = (job: Job) => Promise<Packed | undefined>
+
+/**
+ * A mass of leaves. Number `at` of the list `by` may tell leaves from petals. `stirred` says
+ * that the shader leaves out or moves some by itself, so that steps cannot be measured here.
+ */
+export type Massed = boolean | { by?: string; at?: number; stirred?: boolean }
 
 export const smallest = 256
 // What a change of one is worth, in lengths of the triangles it spreads over.
@@ -116,10 +123,13 @@ export async function cutShape({
       shades.push(shade[a.name] ?? 0)
     }
   }
-  const shape = clusters(position, index, extra, weights, shades, mayThin, massed)
-  // In a mass of leaves one that is a little off is hard to find. At one dot instead of
-  // half a dot it is still about as close to the whole plant as four samples a dot allow.
-  if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
+  const told = typeof massed === 'object' ? massed : undefined
+  const sort = numbers.find(({ name }) => name === told?.by)
+  const sorts = sort && Array.from({ length: n }, (_, i) => sort.array[i * sort.size + (told!.at ?? 0)])
+  const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts)
+  if (massed && !told?.stirred) measured(shape, position, extra, size, shades)
+  // In a mass of leaves one that is a little off is hard to find.
+  else if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= 2
   const own = ofTheirOwn(shape)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))

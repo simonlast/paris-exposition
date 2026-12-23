@@ -49,7 +49,7 @@ const code = () => {
 /** What a job is known by. `made` stands for the code that cuts. */
 export function markOf(job, made) {
   const hash = createHash('sha256').update(made)
-  hash.update(JSON.stringify([job.from, job.count, job.scale, !!job.index, !!job.massed, job.layout]))
+  hash.update(JSON.stringify([job.from, job.count, job.scale, !!job.index, job.massed, job.layout]))
   if (job.index) hash.update(job.index.constructor.name).update(bytes(job.index))
   for (const { name, array, size, most, half } of job.numbers)
     hash.update(JSON.stringify([name, array.constructor.name, size, most, !!half])).update(bytes(array))

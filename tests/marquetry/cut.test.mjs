@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { clusters, cut, ready } from '../../src/marquetry/cut.ts'
+import { chosen, measured } from '../../src/marquetry/measure.ts'
 
 await ready
 // A bumpy closed ring, so that every edge must have a triangle on both sides.
@@ -224,4 +225,66 @@ test('A sign keeps every letter that can be read', () => {
     }
   })
   assert.equal(letters.size, 40)
+})
+
+test('Petals only make room for petals, and steps are as far off as they look', () => {
+  // A ball of leaves with one small petal to four of them.
+  const position = [],
+    index = [],
+    colour = [],
+    sorts = []
+  let seed = 1
+  const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let n = 0; n < 6000; n++) {
+    const petal = n % 5 === 0,
+      size = petal ? 0.006 : 0.015
+    const middle = [0, 1, 2].map(() => chance() - 0.5)
+    const [a, b] = [0, 1].map(() => [0, 1, 2].map(() => size * (chance() - 0.5)))
+    const from = position.length / 3
+    for (const [s, t] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ])
+      position.push(...middle.map((v, k) => v + s * a[k] + t * b[k]))
+    index.push(from, from + 1, from + 2, from, from + 2, from + 3)
+    for (let k = 0; k < 4; k++) {
+      colour.push(petal ? 1 : 0)
+      sorts.push(petal ? 3 : 0)
+    }
+  }
+  const p = new Float32Array(position),
+    c = new Float32Array(colour)
+  const bed = clusters(p, new Uint32Array(index), c, [0], [8], true, true, sorts)
+  const surface = (pieces) => {
+    const sum = [0, 0]
+    const at = (v) =>
+      3 * v < p.length
+        ? p.slice(3 * v, 3 * v + 3)
+        : bed.stand.slice(3 * v - p.length, 3 * v - p.length + 3)
+    for (const i of pieces)
+      for (let k = bed.first[i]; k < bed.first[i] + bed.count[i]; k += 3) {
+        const [a, b, d] = [0, 1, 2].map((j) => at(bed.index[k + j]))
+        const [u, w] = [b.map((n, j) => n - a[j]), d.map((n, j) => n - a[j])]
+        const v = bed.index[k]
+        const petal = sorts[v < sorts.length ? v : bed.like[v - sorts.length]] ? 1 : 0
+        sum[petal] +=
+          Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2
+      }
+    return sum
+  }
+  const before = Float32Array.from(bed.steps)
+  measured(bed, p, c, 1, [8])
+  // What was simpler before still is, so no part is drawn twice.
+  const order = [...bed.steps.keys()].filter((i) => i % 5 === 4).sort((a, b) => before[a] - before[b])
+  for (let i = 1; i < order.length; i++) assert.ok(bed.steps[order[i]] >= bed.steps[order[i - 1]])
+  const [leaves, petals] = surface(chosen(bed, 0))
+  const errors = order.map((i) => bed.steps[i])
+  for (const share of [0.3, 0.6, 0.85]) {
+    const pieces = chosen(bed, errors[Math.floor(share * errors.length)])
+    const [l, q] = surface(pieces)
+    assert.ok(Math.abs(l / leaves - 1) < 0.1, `${l / leaves} of the leaves`)
+    assert.ok(Math.abs(q / petals - 1) < 0.1, `${q / petals} of the petals`)
+  }
 })
