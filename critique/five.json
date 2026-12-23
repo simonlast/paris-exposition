@@ -1276,6 +1276,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "climbers of single, hanging leaves; the bust is missing"
+      },
+      "A47960S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "disc leaves and a clipped, domed bush; the statues are missing"
       }
     }
   }

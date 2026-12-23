@@ -658,6 +658,40 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2.5 · be
 
 **Next:** The two busts are missing. Ours is carved, but its nape and neck are not good enough yet. The bust is the centre of the photograph.
 
+## A47960S
+
+**Gréber’s garden · Towards the decorators’ court** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47960S.webp" width="300" alt="Photograph A47960S"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2
+
+1. Every statue before the gallery is missing. The photograph has a large arched group, a broad nude and several smaller figures
+2. The bust on its tapering pillar at the left is missing, and a planter stands where flowering shrubs grow
+3. Behind the sign is a flat screen of even trees. The photograph has a deep, dark, hazy space with a white board and a bright forecourt
+4. The climbers are single, large discs with the rails showing. The photograph has nearly solid walls of small round leaves with light in them
+5. The bush in front is a clipped dome of equal leaves. The photograph's is open and ragged, with larger, glinting leaves
+6. The lower bed holds separate, pale clumps with gaps. The photograph has one dark, trailing mass
+7. The benches have wide boards for narrow slats
+8. The panels of the gallery's wall are hard black and white, where the photograph has faint, pale reliefs
+9. The gravel is streaked like a stretched picture
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tower with nasturtiums at the right | fail | fail | Large, separate, matt discs like scales |
+| Gallery front with pierced beam and sign | fail | fail | A flat screen of repeated foliage behind the sign |
+| Statues before the gallery | fail | fail | Every statue is missing |
+| Row of towers and bench | fail | fail | Thin, separate strands with the rails showing |
+| Bust, chair and planter | fail | fail | No bust, and streaked gravel |
+| Bush and flower bed in front | fail | fail | A clipped dome of equal, small leaves |
+
+**Next:** The bust at the left is missing until ours is good enough.
+
 ## CNAM-II-4
 
 **Pomone from the corner** · matters 3 of 5

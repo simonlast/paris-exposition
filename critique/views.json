@@ -27558,5 +27558,78 @@
    }
   ],
   "pictures": []
+ },
+ "A47960S": {
+  "owner": "Gardens by the bridge",
+  "matters": 3,
+  "next": "Every statue before the gallery is missing. The photograph has a large arched group, a broad nude and several smaller figures",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-39",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "Every statue before the gallery is missing. The photograph has a large arched group, a broad nude and several smaller figures",
+     "The bust on its tapering pillar at the left is missing, and a planter stands where flowering shrubs grow",
+     "Behind the sign is a flat screen of even trees. The photograph has a deep, dark, hazy space with a white board and a bright forecourt",
+     "The climbers are single, large discs with the rails showing. The photograph has nearly solid walls of small round leaves with light in them",
+     "The bush in front is a clipped dome of equal leaves. The photograph's is open and ragged, with larger, glinting leaves",
+     "The lower bed holds separate, pale clumps with gaps. The photograph has one dark, trailing mass",
+     "The benches have wide boards for narrow slats",
+     "The panels of the gallery's wall are hard black and white, where the photograph has faint, pale reliefs",
+     "The gravel is streaked like a stretched picture"
+    ],
+    "holds": "The near tower with its bowl, the pierced beam with the sign, the bench and the stepped planters stand in their places",
+    "close": [
+     {
+      "name": "Tower with nasturtiums at the right",
+      "real": false,
+      "true": false,
+      "worst": "Large, separate, matt discs like scales"
+     },
+     {
+      "name": "Gallery front with pierced beam and sign",
+      "real": false,
+      "true": false,
+      "worst": "A flat screen of repeated foliage behind the sign"
+     },
+     {
+      "name": "Statues before the gallery",
+      "real": false,
+      "true": false,
+      "worst": "Every statue is missing"
+     },
+     {
+      "name": "Row of towers and bench",
+      "real": false,
+      "true": false,
+      "worst": "Thin, separate strands with the rails showing"
+     },
+     {
+      "name": "Bust, chair and planter",
+      "real": false,
+      "true": false,
+      "worst": "No bust, and streaked gravel"
+     },
+     {
+      "name": "Bush and flower bed in front",
+      "real": false,
+      "true": false,
+      "worst": "A clipped dome of equal, small leaves"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
