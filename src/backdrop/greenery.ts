@@ -6,6 +6,7 @@ import { cityShade, closeCity, reflectedCity } from '../kit.ts'
 import { Crowd } from '../renderer/crowd.ts'
 import { banks } from '../model.ts'
 import { away, surveyed } from './paris.ts'
+import { chaillot } from './trocadero.ts'
 import avenueTrees from './avenueTrees.json' with { type: 'json' }
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
 
@@ -214,7 +215,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   const place = ([x, z, height, r]: (typeof sites)[number]) => {
     const h = Math.abs(height),
       w = h * (0.62 + 0.25 * r)
-    return m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
+    return m.compose(new T.Vector3(x, chaillot(x, z), z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
   }
   const open = sites.filter((t) => !inCourt(t))
   const near = (t: (typeof sites)[number]) => away(t[0], t[1]) < 260

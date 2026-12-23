@@ -693,5 +693,53 @@
    "106",
    "*"
   ]
+ },
+ "trocadero-1889": {
+  "type": "drawing",
+  "title": "The Palais du Trocadéro",
+  "date": "1889",
+  "archive": "Brown University Library",
+  "link": "https://repository.library.brown.edu/studio/item/bdr:87005/",
+  "licence": "Link only",
+  "shows": "Towers, roof and pavilions as built",
+  "supports": [
+   "*"
+  ]
+ },
+ "trocadero-elevation": {
+  "type": "drawing",
+  "title": "Front of the Palais du Trocadéro",
+  "date": "1878",
+  "archive": "Brown University Library",
+  "link": "https://repository.library.brown.edu/studio/item/bdr:87057/",
+  "licence": "Link only",
+  "shows": "The whole front with both wings, before the palace was finished",
+  "supports": [
+   "*"
+  ]
+ },
+ "trocadero-place": {
+  "type": "drawing",
+  "title": "The Palais du Trocadéro from the place",
+  "date": "1878",
+  "archive": "Brown University Library",
+  "link": "https://repository.library.brown.edu/studio/item/bdr:87061/",
+  "licence": "Link only",
+  "shows": "Stepped gable and towers from behind",
+  "supports": [
+   "*"
+  ]
+ },
+ "trocadero-plan-1900": {
+  "type": "plan",
+  "title": "Plan of the Trocadéro at the fair of 1900",
+  "date": "1900",
+  "archive": "Brown University Library",
+  "link": "https://repository.library.brown.edu/studio/item/bdr:87132/",
+  "licence": "Link only",
+  "shows": "Hall, towers, wings and gardens",
+  "supports": [
+   "*"
+  ]
  }
 }
