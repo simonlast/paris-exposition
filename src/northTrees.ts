@@ -76,7 +76,8 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
     as: { x: 78.9, z: -142.3, height: 11.5, width: 0.55, round: true, exact: true },
   },
   { x: 85.3, z: -149.4, as: { height: 14.5, round: true } },
-  { x: 64.1, z: -141.1, as: { height: 14, round: true } },
+  // Behind the box balls of Belgium's garden, by plate XCI of the garden report and A73770X.
+  { x: 64.1, z: -141.1, as: { x: 61.8, z: -140.95, height: 14, round: true, exact: true } },
   { x: 62.5, z: -148.4, as: { height: 14, round: true } },
   // Round the ring of Alpes-Maritimes. Its paving lies in the sun, and the morning sun
   // comes over the last three (A45538).

@@ -653,3 +653,44 @@ export function shieldShoot(w: Weave) {
     })
   }
 }
+
+// A bronze-leaved bedding begonia, 0.3 m: a cushion of upright shoots with glossy copper leaves
+// that overlap, and small pale pink flowers here and there. Before Belgium's garden hall (A46130S).
+export function copperleaf(w: Weave) {
+  const dark: Rgb = [0.046, 0.026, 0.014],
+    fresh: Rgb = [0.165, 0.075, 0.04],
+    young: Rgb = [0.26, 0.14, 0.082],
+    green: Rgb = [0.085, 0.098, 0.036],
+    stalk: Rgb = [0.15, 0.055, 0.035]
+  for (let k = 0; k < 6; k++) {
+    w.part(1, k)
+    const a = 2.39996 * k + w.jit(0.6)
+    const out = 0.25 + 0.75 * w.rnd()
+    const path = shoot(w, bearing(a, 0).multiplyScalar(0.02 * out), V(0.55 * out * Math.cos(a), 1, 0.55 * out * Math.sin(a)), 0.18 + 0.08 * w.rnd(), 4, 0.15, 0)
+    w.stem(path, 0.0045, 0.0028, stalk, 0.7, 0.3)
+    for (let i = 0; i < 9; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = 0.2 + 0.095 * i,
+        b = i * 2.39996 + a
+      const { p } = along(path, Math.min(1, t))
+      const at = p.clone().add(bearing(b, 0.55).multiplyScalar(0.036 * (1.15 - 0.6 * t)))
+      if (w.coarse < 2) w.stem([p, at], 0.0018, 0.0014, stalk, 0.6, 0.3)
+      // Shaded leaves keep some green.
+      const c = mix(mix(mix(dark, green, 0.8 * w.rnd() * (1 - t)), fresh, w.rnd() * (0.35 + 0.65 * t)), young, 0.8 * smooth(3 * t - 2) * w.rnd())
+      w.disc(at, bearing(b, -0.15).normalize(), bearing(b, 1.1 + t).add(V(w.jit(0.5), 0, w.jit(0.5))).normalize(), 0.031 * (1.1 - 0.4 * t) * (0.85 + 0.3 * w.rnd()), c, 0.3 + 0.7 * t, 0.3, {
+        kind: Kind.palmate,
+        cup: 0.12,
+        cut: 0.03,
+      })
+    }
+    if (k !== w.seed % 6) continue
+    const top = path[path.length - 1]
+    for (let i = 0; i < 4; i++) {
+      w.part(3, k, i)
+      const b = i * 1.7 + a
+      const at = top.clone().add(V(0.02 * Math.cos(b), 0.022 + w.jit(0.01), 0.02 * Math.sin(b)))
+      if (w.coarse < 2) w.stem([top, at], 0.0012, 0.0009, stalk, 0.9, 0.5)
+      w.floret(at, bearing(b, 0.8).normalize(), 0.0115 / w.grown ** 0.8, pale(w, 0.2), 1, 0.6, { petals: 4, wide: 0.95, curl: 0.25 })
+    }
+  }
+}
