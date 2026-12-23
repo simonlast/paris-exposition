@@ -198,7 +198,7 @@ export function raised(k: Carver, from: number, to: number) {
   for (const shift of [-bay, 0, bay])
     for (const p of all) {
       const q = 0.5 + 0.5 * Math.sin(++index * 12.9898) * Math.cos(index * 4.1)
-      tone = new T.Color(weathered).multiplyScalar(p.kind === 'stem' ? 1 : 0.68 + 0.42 * q).lerp(new T.Color(0x9a8f7c), 0.25 * (1 - q)).getHex()
+      tone = new T.Color(weathered).multiplyScalar(p.kind === 'stem' ? 1 : 0.88 + 0.17 * q).getHex()
       const u = p.u + shift
       if (u < from || u > to) {
         last = undefined

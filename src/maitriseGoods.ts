@@ -54,7 +54,7 @@ export class Facets {
 // with the folds in its paint. `parted` leaves dark gaps between the lengths,
 // `clear` one gap at a given place, as shares of the width.
 type Gap = readonly [from: number, to: number]
-function sheer(folds: number, seed: number, parted: number, mirror: boolean, clear: Gap = [0, 0]) {
+function sheer(folds: number, seed: number, parted: number, mirror: boolean, clear: Gap = [0, 0], white = 170) {
   const r = dice(seed)
   const tones = [0.98, 1, 0.84, 0.58, 0.36, 0.56, 0.82]
   const edges: number[] = [0]
@@ -90,7 +90,7 @@ function sheer(folds: number, seed: number, parted: number, mirror: boolean, cle
         0.36 + 0.3 * u + 0.1 * Math.sin(u * 14 + 1) + 0.05 * Math.sin(u * 41) + 0.03 * Math.sin(u * 97)
       if (mirror) light *= 0.8 + 0.2 * clamp((v - crowns) / 0.3 + 0.5)
       // The glass before it takes about a third of the light.
-      color.set([170 * light, 167 * light, 156 * light, 255], k * 4)
+      color.set([white * light, 0.982 * white * light, 0.918 * white * light, 255], k * 4)
       normal.set([0, 0, 127, 0], k * 4)
       if (i && j) index.push(k - n - 1, k - n, k, k - n - 1, k, k - 1)
     }
@@ -114,12 +114,12 @@ export function curtained(
   y: number,
   h: number,
   seed: number,
-  { tint = 0xffffff, parted = 0.05, mirror = false, bare = false, clear = undefined as Gap | undefined } = {},
+  { tint = 0xffffff, parted = 0.05, mirror = false, bare = false, white = 170, clear = undefined as Gap | undefined } = {},
 ) {
   const folds = Math.max(4, Math.round(w * 15))
   relief(
     `maitrise-sheer-${folds}-${seed}-${mirror}`,
-    () => sheer(folds, seed, parted, mirror, clear),
+    () => sheer(folds, seed, parted, mirror, clear, white),
     0,
     y,
     0.012,

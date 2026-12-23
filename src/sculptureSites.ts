@@ -393,7 +393,7 @@ export const lawnNude = { x: 36.22, z: 205.27, block: 0.42 }
 const pylonFace = 0.302
 // Where the woman with the sword stands, solved from A45571X and A45590 together
 // with the gallery and Lambert's fence.
-export const swordBearer = { x: 36.48, y: 0.341, z: 170.75 }
+export const swordBearer = { x: 36.47, y: 0.341, z: 170.5 }
 // Dejean's Welcome on her block before the Porte de la Concorde: `gateRing.statue` in
 // cours/plan.ts, enlarged and turned with the gate.
 export const welcome: Site = {

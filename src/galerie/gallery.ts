@@ -11,6 +11,8 @@ import { cases, fronts, panes, threads } from './shops.ts'
 // Local axes: u south, y up from the floor, d out from the face of the piers.
 const { bays, pitch, first, x: face, wall, half, ceiling, lip, top, back, end } = galerie
 const lacquer = 0x343537,
+  // Its flat faces toward the garden are matter, and hold the sky. A47099, A45572S.
+  slate = 0x474a52,
   // Barely lighter than the lacquer in A45572S and A47095.
   red = 0x4a2f28,
   aisle = face - wall,
@@ -31,24 +33,27 @@ function outline(inset = 0): [number, number][] {
   // Slight reeds down the shaft break the reflections into streaks. A47099.
   for (let i = 1; i <= 42; i++) {
     const a = (i * Math.PI) / 84,
-      reed = inset - 0.006 * (1 - Math.abs(Math.cos(a * 7))) * Math.sin(2 * a) ** 0.5
+      reed = inset - 0.0028 * (1 - Math.abs(Math.cos(a * 5))) * Math.sin(2 * a) ** 0.5
     o.push([0.5 + (half - 0.5 + reed) * Math.sin(a), -0.345 + (0.3 + reed) * Math.cos(a)])
   }
   return o
 }
-// Lacquer brushed downwards in long pulls, thicker in some than in others, with
-// the pale stripe down the shoulder that every shaft in A47099 shows.
+// Lacquer brushed downwards in long pulls. The sky lies on the shoulder in one
+// broad band and a narrower one, strongest at the head and gone below the knee.
+// Dust and scuffs have dulled the foot. A47099.
 function brushed(x: number, y: number, z: number) {
   const front = z > -heel / 2
-  const a = Math.atan2(Math.abs(x) - 0.5, (front ? z : -heel - z) + 0.345) + (x < 0 ? 3 : 0) + (front ? 0 : 7)
-  const pull =
-    0.5 * Math.sin(37 * a + 0.5 * Math.sin(1.1 * y)) + 0.35 * Math.sin(83 * a + 2 + 0.7 * Math.sin(0.8 * y + 1)) + 0.25 * Math.sin(171 * a + 0.3 * y)
-  const dull = 0.5 + 0.5 * Math.sin(1.7 * y + 5 * a) * Math.sin(0.9 * y + 2)
   const b = Math.atan2(Math.abs(x) - 0.5, (front ? z : -heel - z) + 0.345)
-  const gleam = Math.exp(-(((b - 0.62) / 0.055) ** 2)) + 0.6 * Math.exp(-(((b - 0.95) / 0.03) ** 2)) + 0.5 * Math.exp(-(((b - 0.25) / 0.025) ** 2))
-  const k = clamp(0.3 + 0.17 * pull + 0.12 * dull + 0.55 * gleam)
+  const a = b + (x < 0 ? 3 : 0) + (front ? 0 : 7)
+  const pull =
+    0.5 * Math.sin(23 * a + 0.5 * Math.sin(1.1 * y)) + 0.3 * Math.sin(51 * a + 2 + 0.7 * Math.sin(0.8 * y + 1)) + 0.12 * Math.sin(97 * a + 0.3 * y)
+  const drift = 0.03 * Math.sin(1.3 * y + 2 * (x > 0 ? 1 : 0))
+  const high = 0.35 + 0.65 * ease(1.1, 3.4, y)
+  const gleam = front ? high * (Math.exp(-(((b - 0.62 - drift) / 0.13) ** 2)) + 0.45 * Math.exp(-(((b - 0.27 + drift) / 0.05) ** 2))) : 0.2
+  const dust = ease(0.42, 0.02, y) * (0.28 + 0.2 * Math.sin(61 * a + 9 * y) * Math.sin(17 * y + 5 * a))
+  const k = clamp(0.2 + 0.1 * pull + 0.62 * gleam + dust)
   const mix = (lo: number, hi: number) => Math.round(lo + (hi - lo) * k)
-  return (mix(0x1c, 0x78) << 16) | (mix(0x1d, 0x79) << 8) | mix(0x1e, 0x7c)
+  return (mix(0x1c, 0x86) << 16) | (mix(0x1d, 0x89) << 8) | mix(0x20, 0x90)
 }
 const flutes = [4.44, 4.16, 3.89, 3.61, 3.33]
 function pier() {
@@ -68,7 +73,7 @@ function pier() {
         parts.push(
           sheet(
             o.length - 1,
-            typeof color === 'number' ? 1 : Math.max(1, Math.round((to - from) / 0.5)),
+            typeof color === 'number' ? 1 : Math.max(1, Math.round((to - from) / (to < 1.3 ? 0.12 : 0.3))),
             (u, v) => {
               const [a, d] = o[Math.round(u * (o.length - 1))]
               return at(a, from + (to - from) * v, d)
@@ -78,7 +83,7 @@ function pier() {
           ),
         )
       }
-      const q = (a: V3, b: V3, c: V3, d: V3) => (turned ? flat(b, a, d, c) : flat(a, b, c, d))
+      const q = (a: V3, b: V3, c: V3, d: V3, color = lacquer) => (turned ? flat(b, a, d, c, color) : flat(a, b, c, d, color))
       for (let j = 1; j < levels.length; j++) {
         const lo = levels[j - 1],
           hi = levels[j]
@@ -86,7 +91,7 @@ function pier() {
         strip(run.slice(1), lo, hi, brushed)
         // The niche leaves only a narrow face either side.
         const inner = lo >= 1.2 && hi <= niche.high ? niche.half : 0
-        q(at(inner, lo, 0), at(0.5, lo, 0), at(0.5, hi, 0), at(inner, hi, 0))
+        q(at(inner, lo, 0), at(0.5, lo, 0), at(0.5, hi, 0), at(inner, hi, 0), f > 0 ? slate : lacquer)
         if (f > 0) q(at(half, lo, -0.345), at(half, lo, 0.345 - heel), at(half, hi, 0.345 - heel), at(half, hi, -0.345))
       }
       const h = -niche.depth
@@ -456,7 +461,7 @@ function finish({ map, relief: slope }: Chart) {
         float leafed=smoothstep(.72,.5,diffuseColor.b/max(.02,diffuseColor.r))*smoothstep(.36,.56,diffuseColor.g/max(.02,diffuseColor.r));
         float dark=1.-smoothstep(.045,.09,diffuseColor.r);
         metalnessFactor=.42*leafed*(1.-dark);
-        roughnessFactor=mix(mix(.62,.4,leafed),.1,dark);`,
+        roughnessFactor=mix(mix(.62,.4,leafed),.24,dark);`,
       )
   }
   return gold

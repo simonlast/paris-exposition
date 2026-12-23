@@ -46,7 +46,7 @@ export const gallery = {
 // through, with a stone edge toward the walk. A45571X.
 export const beds = [
   { from: 45.25, to: 48.42, gap: [169.72, 172.72] },
-  { from: 50.36, to: 51.2, gap: [169.74, 172.26] },
+  { from: 50.36, to: 50.94, gap: [169.74, 172.26] },
 ] as const
 export const level = gallery.count * gallery.rise
 // The planted terrace south of the second pavilion. A45499S.

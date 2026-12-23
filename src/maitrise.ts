@@ -392,6 +392,7 @@ function pergola(w: number, seed: number, way: keyof typeof drawn = 'open', roof
       curtained(b - a, sill, tall, seed + i, {
         tint: way === 'south' && i === 0 ? 0xffeeb4 : way === 'north' ? 0xffdccb : 0xffffff,
         parted: 0,
+        white: way === 'north' ? 232 : 170,
         clear: drawn[way][i],
       })
       if (i === 1) box(0, sill + tall * 0.5, 0.03, b - a, 0.025, 0.03, 0xb9b4a6)
