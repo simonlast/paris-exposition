@@ -88,12 +88,18 @@ export function roofs(f: Form) {
     [W, S],
     [E, S],
   ])
-    // Its foot runs out over the corner of the slab and covers the last tiles.
-    band(
-      f,
-      [x + 0.018 * (x - top.x), eave - 0.055, z + 0.018 * (z - top.z)],
-      [top.x, top.y + 0.035, top.z],
-    )
+    // Its foot stops on the corner of the slab, bedded in mortar.
+    f.use('roughcast', 0xb3ada0)
+  f.box(
+    x - 0.045 * Math.sign(x - top.x),
+    eave - 0.02,
+    z - 0.045 * Math.sign(z - top.z),
+    0.16,
+    0.09,
+    0.16,
+    0.02,
+  )
+  band(f, [x - 0.02 * (x - top.x), eave + 0.04, z - 0.02 * (z - top.z)], [top.x, top.y + 0.035, top.z])
   f.use('stucco', cement)
   f.lathe(
     top.x,
