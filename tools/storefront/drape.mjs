@@ -113,7 +113,16 @@ function finer(last, k, x, y) {
 // push(panel, u, v): a steady force in N/kg that works during `coax` of each stage.
 export function fall(
   piece,
-  { solids = [], hold = () => null, push, crowd = () => 1, stages = [], seed = 1925, log = false },
+  {
+    solids = [],
+    hold = () => null,
+    push,
+    crowd = () => 1,
+    stages = [],
+    seed = 1925,
+    untie = true,
+    log = false,
+  },
 ) {
   const { stuff } = piece
   let random = seed
@@ -267,9 +276,74 @@ export function fall(
     const out = [0, 0, 0],
       dt2 = dt * dt
     const from = level ? null : P.slice()
+    // Folds that have got through each other are drawn back the way they came: each
+    // crossing thread moves so that the line where the two sheets meet grows shorter
+    // (Volino and Magnenat-Thalmann 2006).
+    const tri = Int32Array.from(grids.flatMap((g) => {
+      const out = []
+      for (let j = 0; j < g.ny; j++)
+        for (let i = 0; i < g.nx; i++) {
+          const [a, b, c, d] = [g.ids[g.at(i, j)], g.ids[g.at(i, j + 1)], g.ids[g.at(i + 1, j + 1)], g.ids[g.at(i + 1, j)]]
+          out.push(a, b, c, a, c, d)
+        }
+      return out
+    })) // prettier-ignore
+    const cross = crossings(P, tri),
+      shift = new Float64Array(3 * n),
+      times = new Float64Array(n)
+    let caught = 0
+    const untangle = () => {
+      shift.fill(0)
+      times.fill(0)
+      caught = 0
+      const v = (i, j) => [P[3 * i] - P[3 * j], P[3 * i + 1] - P[3 * j + 1], P[3 * i + 2] - P[3 * j + 2]]
+      const x = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+      ]
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+      const unit = (a) => {
+        const l = Math.hypot(...a) || 1
+        return a.map((q) => q / l)
+      }
+      cross((a, b, t, sides, w0) => {
+        caught++
+        const [i, j, k] = [tri[3 * t], tri[3 * t + 1], tri[3 * t + 2]]
+        const N = unit(x(v(j, i), v(k, i))),
+          E = unit(v(b, a)),
+          en = dot(E, N)
+        const G = [0, 0, 0]
+        for (const c of sides) {
+          let r = unit(x(N, x(E, v(c, a))))
+          const inward = x(x(E, v(c, a)), E)
+          if (dot(r, inward) < 0) r = r.map((q) => -q)
+          const m = (2 * dot(E, r) * Math.sign(en)) / Math.max(0.15, Math.abs(en))
+          for (let q = 0; q < 3; q++) G[q] += r[q] - m * N[q]
+        }
+        const g = unit(G)
+        for (const [p, s, f] of [
+          [a, 1, 1 - w0],
+          [b, 1, w0],
+          [i, -1, 0.33],
+          [j, -1, 0.33],
+          [k, -1, 0.33],
+        ]) {
+          // prettier-ignore
+          if (!w[p]) continue
+          for (let q = 0; q < 3; q++) shift[3 * p + q] += s * g[q] * f
+          times[p] += f
+        }
+      })
+      for (let i = 0; i < n; i++)
+        if (times[i])
+          for (let q = 0; q < 3; q++)
+            P[3 * i + q] += (0.35 * h * shift[3 * i + q]) / Math.max(1, times[i])
+    }
     for (let t = 0; t < frames; t++) {
       const on = push && t < frames * coax ? 1 : 0
       const ramp = level ? 1 : Math.min(1, t / (frames * 0.25))
+      if (untie && t > frames * (level ? 0 : 0.2)) untangle()
       search()
       const slow = Math.exp(-dt * (t > frames * 0.75 ? 8 : drag))
       for (let s = 0; s < sub; s++) {
@@ -332,7 +406,8 @@ export function fall(
             z = P[j + 2] - P[i + 2]
           const d2 = x * x + y * y + z * z
           const gap = apart * Math.min(room[a], room[b])
-          if (d2 >= gap * gap || !sum) continue
+          // Caught threads are let through, or they would be held on the wrong side.
+          if (d2 >= gap * gap || !sum || (times[a] && times[b])) continue
           const d = Math.sqrt(d2) || 1e-6,
             k = ((d - gap) / d / sum) * 0.3
           // The way back is moved as well, so that contact gives no speed, and the two
@@ -386,7 +461,7 @@ export function fall(
           const l = Math.hypot(P[i] - P[j], P[i + 1] - P[j + 1], P[i + 2] - P[j + 2]) / rest[c]
           if (l > worst) [worst, where] = [l, [...P.slice(i, i + 3), rest[c]].map((x) => +x.toFixed(3))]
         }
-      console.log(`${n} points, ${(h * 1e3).toFixed(1)} mm, still moving ${(v * 1e3).toFixed(1)} mm/s, stretch ${worst.toFixed(3)} at ${where}, contacts ${np}, ${((Date.now() - t0) / 1e3).toFixed(1)} s`) // prettier-ignore
+      console.log(`${n} points, ${(h * 1e3).toFixed(1)} mm, still moving ${(v * 1e3).toFixed(1)} mm/s, stretch ${worst.toFixed(3)} at ${where}, contacts ${np}, crossings ${caught}, ${((Date.now() - t0) / 1e3).toFixed(1)} s`) // prettier-ignore
     }
   })
   return state
@@ -478,6 +553,106 @@ export function skin(state, turn = []) {
     for (let a = 0; a < 3; a++) N[i + a] /= l
   }
   return { P, N, faces, flat }
+}
+// Where the cloth runs through itself: the points of every thread that crosses a face it
+// is not part of. An honest garment has none.
+export function tangles({ P, faces, flat }) {
+  const found = new Set()
+  crossings(
+    P,
+    Int32Array.from(faces.flatMap((f) => f.map((q) => flat[q].id))),
+  )((a, b) => found.add(a).add(b))
+  return [...found]
+}
+// Every thread of the mesh that goes through a face, as told to hit(a, b, face, sides,
+// share): its ends, the face, the far corners of its own faces, and how far along it
+// lies. The threads are listed once and may be asked again when P has moved.
+function crossings(P, tri) {
+  const nt = tri.length / 3,
+    edges = new Map()
+  let long = 0
+  for (let t = 0; t < nt; t++)
+    for (let k = 0; k < 3; k++) {
+      const [a, b, c] = [tri[3 * t + k], tri[3 * t + ((k + 1) % 3)], tri[3 * t + ((k + 2) % 3)]]
+      if (a === b || b === c || a === c) continue
+      const key = Math.min(a, b) * 1e7 + Math.max(a, b)
+      if (edges.has(key)) edges.get(key)[2].push(c)
+      else edges.set(key, [a, b, [c]])
+      long += Math.hypot(P[3 * a] - P[3 * b], P[3 * a + 1] - P[3 * b + 1], P[3 * a + 2] - P[3 * b + 2]) / (3 * nt) // prettier-ignore
+    }
+  const list = [...edges.values()],
+    size = 1 << 17,
+    head = new Int32Array(size),
+    lo = [0, 0, 0],
+    hi = [0, 0, 0]
+  let next = new Int32Array(1 << 18),
+    face = new Int32Array(1 << 18)
+  const seen = new Int32Array(nt)
+  const hash = (i, j, k) => ((i * 73856093) ^ (j * 19349663) ^ (k * 83492791)) & (size - 1)
+  return (hit) => {
+    const cell = 1.6 * long
+    const span = (q) => {
+      for (let i = 0; i < 3; i++) {
+        lo[i] = Infinity
+        hi[i] = -Infinity
+        for (const p of q) {
+          lo[i] = Math.min(lo[i], P[3 * p + i])
+          hi[i] = Math.max(hi[i], P[3 * p + i])
+        }
+        lo[i] = Math.floor(lo[i] / cell)
+        hi[i] = Math.floor(hi[i] / cell)
+      }
+    }
+    head.fill(-1)
+    let n = 0
+    for (let t = 0; t < nt; t++) {
+      span([tri[3 * t], tri[3 * t + 1], tri[3 * t + 2]])
+      for (let x = lo[0]; x <= hi[0]; x++)
+        for (let y = lo[1]; y <= hi[1]; y++)
+          for (let z = lo[2]; z <= hi[2]; z++) {
+            if (n === next.length) {
+              const more = [new Int32Array(2 * n), new Int32Array(2 * n)]
+              more[0].set(next)
+              more[1].set(face)
+              ;[next, face] = more
+            }
+            const h = hash(x, y, z)
+            face[n] = t
+            next[n] = head[h]
+            head[h] = n++
+          }
+    }
+    seen.fill(-1)
+    list.forEach(([a, b, sides], turn) => {
+      span([a, b])
+      const [px, py, pz] = [P[3 * a], P[3 * a + 1], P[3 * a + 2]]
+      const [dx, dy, dz] = [P[3 * b] - px, P[3 * b + 1] - py, P[3 * b + 2] - pz]
+      for (let x = lo[0]; x <= hi[0]; x++)
+        for (let y = lo[1]; y <= hi[1]; y++)
+          for (let z = lo[2]; z <= hi[2]; z++)
+            for (let e = head[hash(x, y, z)]; e >= 0; e = next[e]) {
+              const t = face[e]
+              if (seen[t] === turn) continue
+              seen[t] = turn
+              const [i, j, k] = [tri[3 * t], tri[3 * t + 1], tri[3 * t + 2]]
+              if (i === a || j === a || k === a || i === b || j === b || k === b) continue
+              const [ox, oy, oz] = [P[3 * i], P[3 * i + 1], P[3 * i + 2]]
+              const [ux, uy, uz] = [P[3 * j] - ox, P[3 * j + 1] - oy, P[3 * j + 2] - oz]
+              const [vx, vy, vz] = [P[3 * k] - ox, P[3 * k + 1] - oy, P[3 * k + 2] - oz]
+              const [hx, hy, hz] = [dy * vz - dz * vy, dz * vx - dx * vz, dx * vy - dy * vx]
+              const det = ux * hx + uy * hy + uz * hz
+              if (Math.abs(det) < 1e-14) continue
+              const [sx, sy, sz] = [px - ox, py - oy, pz - oz]
+              const p = (sx * hx + sy * hy + sz * hz) / det
+              if (p < 0 || p > 1) continue
+              const [gx, gy, gz] = [sy * uz - sz * uy, sz * ux - sx * uz, sx * uy - sy * ux]
+              const q = (dx * gx + dy * gy + dz * gz) / det
+              if (q < 0 || p + q > 1) continue
+              const w = (vx * gx + vy * gy + vz * gz) / det
+              if (w > 0 && w < 1) hit(a, b, t, sides, w)
+            }
+    })
+  }
 }
 // How open each point is to the room, from 0 to 1: pictures of the piece alone, taken
 // from many sides, tell which of its points each side can see. This keeps the narrow

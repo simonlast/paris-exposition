@@ -14,6 +14,7 @@
    - Print from the flat pattern (`skin` keeps it), never from the finished shape.
    - Take the shade inside folds from `openness`. Give open edges a turned hem (`turned` in `gown`).
    - Cloth on the floor needs its hem held or tied under, or it spreads flat. Cut long pieces 3 to 4 per cent short, because they give under their weight.
+   - Start a garment clear of the arms, its side seams in the hollow of a fold and each fold at least six cells wide. Check `tangles`; if many points are caught away from a gather, change the start.
    - `cloth.mjs` is the older, coarser solver.
    - A printed flower or figure too small to trace: read its kind, place and size off the plate, then draw it properly in numbered inks (`dumas_roses.py`). Traced blots look like camouflage.
 7. **Keep the mess.** Copy the crowded, uneven arrangement in the photograph. Do not tidy it.

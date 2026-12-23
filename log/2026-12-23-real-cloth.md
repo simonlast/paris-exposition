@@ -15,8 +15,10 @@ After Simon, 02:55 UTC: the clothes in the shops "look very stiff and fake".
 - The flowered print is drawn flower by flower (`dumas_roses.py`): the plate gives the kind, place and size of each rose, bud, hydrangea and tassel; petals, small leaves and stalks are drawn as such chintzes have them. One drawing prints in three colourings.
 - A gown tied under its foot, with 30 cm to spare, balloons at the hem as in the plate.
 - `day_dress.mjs`: a first dress on a figure, over the closed bodies of `mannequin.mjs`. It hangs from the shoulders by its own weight and lies still in 45 seconds. Lina Mouton gets it next.
+- `tangles` counts the threads that run through the cloth. Each frame the solver draws caught folds back out. In the day dress this and a better start took it from 350 points to 28, all under the arm at the waist.
 
 ## Did not work
+- Starting a dress wound round the shoulders, with a side seam on the crest of a fold, or with folds under six cells wide: it comes to rest caught in itself.
 - Links solved row by row drag every fold to one side. Links that share no point are now solved as one group.
 - Turning the order round at each step feeds the cloth with speed until it bursts.
 - A contact gap under 0.88 of the grid lets folds pass through each other.
