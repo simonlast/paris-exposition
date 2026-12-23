@@ -314,7 +314,8 @@ export function nympheas() {
         )
         // The five nearest the camera of A45492 stand well over the wall before
         // them, the middle ones as high as those by the arches.
-        roseClump(11 * q + i + 3, 0.05, r, inFlower[`${q} ${i}`], q === 2 ? 1.13 - 0.03 * Math.abs(i) : undefined)
+        const strong = q === 2 ? 1.13 - 0.03 * Math.abs(i) : undefined
+        roseClump(11 * q + i + 3, 0.05, r, inFlower[`${q} ${i}`], strong)
       })
     }
 }

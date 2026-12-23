@@ -1070,7 +1070,7 @@ function turfMaterial(map: T.Texture) {
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
         // Blades stand in each other's sun, and hide the sky from what is below.
-        reflectedLight.directDiffuse*=.95;`,
+        reflectedLight.directDiffuse*=.8;`,
         )
         // After the bounced light, which replaces the ambient light above.
         .replace(
