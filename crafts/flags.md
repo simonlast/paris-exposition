@@ -54,10 +54,11 @@ A design is shown only where a photograph shows it, or where a country is docume
 
 ### French colours by the wine tower
 
-| Photograph | 3 · best | 2 · beaten | 1 · beaten |
-| --- | --- | --- | --- |
-| ![French colours by the wine tower, photograph](pictures/wine-tower-flag/photo.jpg) | ![French colours by the wine tower, version 3](pictures/wine-tower-flag/3.jpg) | ![French colours by the wine tower, version 2](pictures/wine-tower-flag/2.jpg) | ![French colours by the wine tower, version 1](pictures/wine-tower-flag/1.jpg) |
+| Photograph | 4 · best | 3 · beaten | 2 · beaten | 1 · beaten |
+| --- | --- | --- | --- | --- |
+| ![French colours by the wine tower, photograph](pictures/wine-tower-flag/photo.jpg) | ![French colours by the wine tower, version 4](pictures/wine-tower-flag/4.jpg) | ![French colours by the wine tower, version 3](pictures/wine-tower-flag/3.jpg) | ![French colours by the wine tower, version 2](pictures/wine-tower-flag/2.jpg) | ![French colours by the wine tower, version 1](pictures/wine-tower-flag/1.jpg) |
 
+- **4, 2026-12-23.** At rest until a light breeze comes, an error in the solver removed. The folds are softer and the cloth hangs without moving between breezes. The red is still less open than in the photograph.
 - **3, 2026-12-22.** Cloth a thousand times softer, every moment recorded, folds that keep apart, almost still air. Long upright folds, widest where white meets red, and a foot that comes back to the pole, as in the photograph. In the film a fold still nicks another for half a second.
 - **2, 2026-12-22.** Softer wool that gathers in long folds, small gusts, visible ropes and seams. It gathers, but into thick lobes, and the foot curls away from the pole.
 - **1, 2026-12-22.** Simulated wool, stiff, steady light wind. The cloth opens like a board. Its lobes are thick and puffy, and too little of it falls along the pole.
@@ -105,5 +106,6 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45530](https://c
 
 ## Next
 
-- Four fresh critics have seen strips of the film. Movement went from 1.5 to 3 of 5, cloth from under 2 to 2.5. Left over: the large tricolour, where the lower corner of the hoist stands out like card and layers touch as it crosses the pole; finer folds in the red; still less swing.
+- Two rests in every recording means two still poses for each kind. More would make a string of small flags more varied.
+- Threads still pass through each other in the hidden first fold of `calm` (about 80) and in `swallow` (about 24).
 - The staff and flags of A45592S, once its camera is solved.

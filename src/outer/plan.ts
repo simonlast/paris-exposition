@@ -566,6 +566,8 @@ export function outerClearing(x: number, z: number) {
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
   }
+  // The round basin before the Commissariat général and the bed that rings it.
+  if (Math.hypot(x + 164.83, z + 148.3) < 4.6) return true
   // The terrace and court of the architects' club, whose trees are listed below too.
   {
     const { x: X, z: Z, bearing } = outer.Club
