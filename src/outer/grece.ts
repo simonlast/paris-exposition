@@ -5,7 +5,7 @@ import { chair } from '../life/index.ts'
 import type { P } from './alsace.ts'
 import { arched, box, cut, move } from './espagneTile.ts'
 import { back, corner, east, eave, entry, first, gallery, north, notch, partition, pier, pool, porch, post, second, stair, storey } from './grecePlan.ts'
-import { creeperGarden, creeperStems, hangingThreads, potGarden } from './greceCreeper.ts'
+import { creeperGarden, creeperStems, hangingThreads, potGarden, thuyaWood } from './greceCreeper.ts'
 import { cement as stain, flake, sheet, trodden, washed } from './greceStain.ts'
 import { noise } from './coaster.ts'
 import { seated } from './greceRelief.ts'
@@ -826,7 +826,7 @@ function hoops(f: Form, line: P[]) {
 }
 const bedSouth: P[] = [[3.0, 0.02], [2.5, 0.5], [2.75, 1.1], [3.4, 1.35], [8.9, 1.35], [9.3, 1.1], [9.35, 0.02]]
 const bedCorner: P[] = [[-0.02, -1.0], [-1.2, -1.0], [-1.75, -0.6], [-1.75, 0.95], [-1.35, 1.35], [0.3, 1.35], [0.95, 1.05], [1.15, 0.5], [0.95, 0.02], [-0.02, 0.02]]
-const bedWest: P[] = [[-0.02, -3.32], [-1.6, -3.32], [-1.75, -3.6], [-1.6, -9.2], [-1.3, -9.75], [3.3, -9.75], [3.3, -9.0], [-0.02, -9.0]]
+const bedWest: P[] = [[-0.02, -3.32], [-1.6, -3.32], [-1.75, -3.6], [-1.7, -7.9], [-3.6, -8.2], [-4.3, -8.7], [-3.9, -9.5], [-2.6, -10.0], [-0.8, -10.05], [1.4, -9.85], [3.3, -9.75], [3.3, -9.0], [-0.02, -9.0]]
 
 export function grece() {
   const f = new Form(80)
@@ -869,6 +869,7 @@ function evergreens(f: Form) {
   shrub(f, { x: 3.72, z: 0.4, rx: 0.37, rz: 0.34, h: 1.6, square: 2.2, crown: 0.5, foot: 0.85, leaf: 0.05, density: 1300, colours: dark })
   // A small conifer either side of the round pier.
   for (const [x, z] of [[10.75, 0.62], [12.4, -0.52]]) shrub(f, { x, z, rx: 0.3, rz: 0.3, h: 2.0, square: 2, crown: 0.9, foot: 0.8, leaf: 0.05, density: 1200, colours: dark })
+  thuyaWood(f)
   mast(f)
   weeping(f)
   creepers(f)

@@ -27,6 +27,16 @@
 - White dots in the clematis, perhaps small roses, are left out.
 - The conifer in its tub on the Greek stair is too smooth. In the plate it is ragged, with pale tips.
 
-## Where this stopped
+## Second round, the same evening
 
-Paused on 23 December when the work was narrowed to the renderer and the light studies. After the last pictures the creeper was thinned a little, two irises made smaller, and the troughs of Provence thinned at their fallen end. Those small changes have not been drawn. Next: draw A45553 and A46192S once more, look at the gate climbers of Provence from inside the court, run the plant tests, and measure frame time at the Greek house.
+- The conifer stands on the ground beside the porch, behind the pot at the turn of the stair, and not in the pot: the photograph shows its right side going on down behind the pot to the wall. It is 3.7 m high. Its outline is read off the plate as far down as the stair wall. The lower part, and the kind (an oriental thuja, from its upright flat sprays), are inferred.
+- `thuyaSpray` in `src/wallGarden.ts`: flat fans of narrow scale leaves that fork twice. With leaves that spread wide it read as bamboo; at a small angle to their twig they read as thuja.
+- West of the porch: a standard rose, a second young one on its stake, low roses, a tongue of grass on the walk, and a dark climber on the corner of the house. The kind of the climber is inferred.
+- The first pictures of the light study still had the old climbers, because this branch had not been joined. Check which commit a picture was drawn from before mending what it shows.
+
+## Open
+
+- The leaves in the middle of the big creeper are a little paler and more even than in the plate, and the pelargoniums redder.
+- The low plants between the irises and the stair are thinner than in the plate.
+- A46192S has not been drawn since its flower boxes were thinned.
+- Frame time at the Greek house is not measured.

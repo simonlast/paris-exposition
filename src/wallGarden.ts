@@ -9,7 +9,7 @@ const bearing = (a: number, rise: number) => V(Math.cos(a), rise, Math.sin(a))
 // off a wall at its back. The stem itself is traced from the plate and drawn with the house.
 export function vineTuft(w: Weave) {
   const dark: Rgb = [0.027, 0.043, 0.022],
-    fresh: Rgb = [0.13, 0.168, 0.075],
+    fresh: Rgb = [0.105, 0.138, 0.06],
     red: Rgb = [0.17, 0.1, 0.06]
   for (let i = 0; i < 4; i++) {
     if (w.part(1, i) >= 1) continue
@@ -102,8 +102,8 @@ export function clematis(w: Weave, bloom = 1) {
 // Bearded iris some weeks after its flowers: broad grey-green swords, half a metre and more. The
 // young ones stand, and the old ones have folded over and lie on what grows below. 0.55 m tall.
 export function flagIris(w: Weave) {
-  const deep: Rgb = [0.085, 0.125, 0.065],
-    pale: Rgb = [0.34, 0.375, 0.235],
+  const deep: Rgb = [0.1, 0.135, 0.075],
+    pale: Rgb = [0.25, 0.275, 0.175],
     dry: Rgb = [0.42, 0.36, 0.2]
   for (let i = 0; i < 30; i++) {
     if (w.part(1, i) >= 1) continue
@@ -115,10 +115,10 @@ export function flagIris(w: Weave) {
     const long = (0.46 + 0.34 * w.rnd()) * (1 - 0.18 * (age < 0.2 ? 1 : 0)),
       wide = 0.024 + 0.011 * w.rnd()
     const stands = age < 0.2 || w.rnd() < 0.12
-    const lean = stands ? 0.06 + 0.2 * w.rnd() : 0.28 + 0.6 * age + 0.35 * w.rnd()
+    const lean = stands ? 0.06 + 0.2 * w.rnd() : 0.2 + 0.38 * age + 0.3 * w.rnd()
     const out = bearing(a, 1 / lean).normalize()
     const bend = stands ? 0.2 + 0.7 * w.rnd() : 1.15 + 0.85 * w.rnd(),
-      fold = 0.38 + 0.3 * w.rnd(),
+      fold = 0.42 + 0.26 * w.rnd(),
       // A few have snapped, the others hang in a bow.
       crease = w.rnd() < 0.25 ? 0.12 : 0.5
     const c = mix(deep, pale, 0.45 + 0.55 * w.rnd()),
@@ -196,5 +196,41 @@ export function fern(w: Weave) {
         const way = side.clone().addScaledVector(d, 0.35 + 0.4 * t).addScaledVector(face, -0.12 + w.jit(0.1)).normalize()
         leaf(w, p, way, face.addScaledVector(d, w.jit(0.2)).normalize(), l, 0.24 * l + 0.002, 0.3, mix(tone, light, 0.4 * t), 0.4 + 0.6 * smooth(1.6 * t))
       }
+  }
+}
+
+// Shoots of an oriental thuja, 18 cm: flat fans of scale leaves that all stand upright, edge
+// against edge, dark inside and yellow-green at their tips.
+export function thuyaSpray(w: Weave) {
+  w.limp = true
+  const deep: Rgb = [0.035, 0.055, 0.022],
+    green: Rgb = [0.07, 0.105, 0.034],
+    tip: Rgb = [0.165, 0.2, 0.05]
+  for (let k = 0; k < 5; k++) {
+    w.part(1, k)
+    const a = k * 2.39996 + w.jit(0.6)
+    const foot = bearing(a, 0).multiplyScalar(0.02 + 0.045 * w.rnd()).setY(-0.05 + 0.05 * w.rnd())
+    const path = shoot(w, foot, bearing(a, 2.6 + 2 * w.rnd()), 0.13 + 0.08 * w.rnd(), 6, 0.1, 0.02)
+    if (w.coarse < 2) w.stem(path, 0.0022, 0.001, deep, 0.4, 0.2)
+    // The plane of the fan runs outward and up.
+    const plane = bearing(a + 1.571 + w.jit(0.7), w.jit(0.4)).normalize()
+    const light = 0.5 + 0.5 * w.rnd()
+    const twigs = 15
+    for (let i = 0; i <= twigs; i++) {
+      const t = 0.12 + (0.88 * i) / twigs
+      const { p, d } = along(path, t)
+      const side = V(0, 0, 0).crossVectors(plane, d).normalize().multiplyScalar(i % 2 ? 1 : -1)
+      const long = i === twigs ? 0.034 : 0.07 * (1.12 - 0.75 * t)
+      const way = i === twigs ? d.clone() : d.clone().addScaledVector(side, 0.62 - 0.2 * t).normalize()
+      for (let j = 0; j < 5; j++) {
+        if (w.part(2, k, 5 * i + j) >= 1) continue
+        // Each twig forks again, in the same plane.
+        const from = p.clone().addScaledVector(way, long * 0.19 * j)
+        const out = way.clone().addScaledVector(side, j === 4 ? 0 : (j % 2 ? 0.42 : -0.42)).normalize()
+        const far = t * 0.55 + 0.12 * j
+        const c = mix(mix(deep, green, smooth(1.6 * far)), tip, light * smooth(2.4 * far - 1.15))
+        w.oval(from, out, plane.clone().addScaledVector(side, w.jit(0.4)).normalize(), 0.02 + 0.01 * w.rnd(), 0.0062, c, 0.12 + 0.88 * smooth(1.2 * far), 0.3)
+      }
+    }
   }
 }

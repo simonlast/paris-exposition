@@ -37,7 +37,7 @@ import {
 import swell from './plantSwell.json' with { type: 'json' }
 import { marguerite, snapdragon, boxShoot, bushDahlia, copperleaf, gladiolus, ivyGeranium, lowRose, pillarRose, shieldShoot, standardRose, tiedRose, youngStandard } from './borderFlowers.ts'
 import { fringe, spindle, woodbine } from './wallPlants.ts'
-import { clematis, fern, flagIris, flagStalk, vineTuft } from './wallGarden.ts'
+import { clematis, fern, flagIris, flagStalk, thuyaSpray, vineTuft } from './wallGarden.ts'
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'
@@ -1621,6 +1621,7 @@ const species = {
   clematisLeaf: { grow: (w: Weave) => clematis(w, 0), fine: 1.7, near: 5, plain: 17, coarse: 1.7, forms: 5 },
   flagIris: { grow: flagIris, fine: 2.4, near: 8, plain: 20, coarse: 1.5, forms: 6 },
   flagStalk: { grow: flagStalk, fine: 2, near: 8, plain: 20, coarse: 1.5, forms: 4 },
+  thuyaSpray: { grow: thuyaSpray, fine: 1.5, near: 6, plain: 17, coarse: 1.8, forms: 5 },
   fern: { grow: fern, fine: 1.6, near: 5, plain: 15, coarse: 1.7, forms: 4 },
   spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
   // The loose shrubs before it: branching, with a skin of small drooping leaves.
@@ -1794,6 +1795,7 @@ const singles = new Set<Species>([
   'flagIris',
   'flagStalk',
   'fern',
+  'thuyaSpray',
   'rhododendron',
   'rhododendronGreen',
   'roundleaf',
@@ -1832,7 +1834,7 @@ const singles = new Set<Species>([
   'sapling',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'foxleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'jointGrass', 'waterSwords', 'snapdragon', 'marguerite', 'roundleaf', 'plumleaf', 'leafyRose', 'capucine', 'gladiolus', 'shieldShoot', 'copperleaf', 'vineTuft', 'clematis', 'clematisLeaf', 'flagIris', 'flagStalk', 'fern'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'foxleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'jointGrass', 'waterSwords', 'snapdragon', 'marguerite', 'roundleaf', 'plumleaf', 'leafyRose', 'capucine', 'gladiolus', 'shieldShoot', 'copperleaf', 'vineTuft', 'clematis', 'clematisLeaf', 'flagIris', 'flagStalk', 'fern', 'thuyaSpray'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'vineTuft',
@@ -1841,6 +1843,7 @@ const small = new Set<Species>([
   'flagIris',
   'flagStalk',
   'fern',
+  'thuyaSpray',
   'edging',
   'feather',
   'creamleaf',

@@ -5,7 +5,7 @@ import { earth, heap } from '../flowerBeds.ts'
 import { placement, within } from '../kit.ts'
 import { random } from '../weave.ts'
 import type { P } from './alsace.ts'
-import { east, gallery, notch, stair } from './grecePlan.ts'
+import { east, gallery, notch, stair, thuya } from './grecePlan.ts'
 import { clematisFlowers, clematisLeaves, clematisStems, houseStems, stairStems, terraceStems } from './greceTraced.ts'
 
 // The climbers and the bed on the east side of the Greek house, from A45553. Two Virginia
@@ -64,7 +64,7 @@ export function creeperStems(f: Form) {
         // Below what the plate shows the stem goes on to its root in the bed.
         if (first.y < 0.6) line.unshift(put(foot + 0.5 * (first.s - foot) + 0.012 * k, -0.02, 0.11 + 0.01 * k), put(first.s + 0.25 * (foot - first.s), 0.25, 0.06))
         f.use('wood', bark[(i + k) % 4], f.vary(0.14))
-        const r = traced[0] / 1600
+        const r = traced[0] / (traced[2] > 4 ? 1050 : 1450)
         f.tube(line, (t) => r * (k ? 0.72 : 1) * (1 - 0.72 * t), r > 0.0035 ? 6 : 5)
       }),
     ),
@@ -90,7 +90,7 @@ function leaves({ lines, frame }: Wall, w: number) {
       for (let k = 1; k < path.length; k++) {
         const [a, b] = [path[k - 1], path[k]]
         const long = Math.hypot(b.s - a.s, b.y - a.y)
-        due += (7.4 / (1 + 0.45 * (count - 1))) * long * (a.leaf + 0.35 * a.leaf ** 2)
+        due += (7.4 / (1 + 0.45 * (count - 1))) * long * (0.62 * a.leaf + 0.85 * a.leaf ** 2.2)
         for (; due > 1; due--) {
           const u = r()
           const lean = (a.s - b.s) / long
@@ -102,7 +102,7 @@ function leaves({ lines, frame }: Wall, w: number) {
             size: 0.8 + 0.32 * r(),
             turn: 0.5 * (r() - 0.5),
             tilt: new Vector3(0.45 * lean + 0.3 * (r() - 0.5), 1, 0.12 * r()).normalize(),
-            shade: 0.12 + 0.35 * thick * r(),
+            shade: 0.1 + 0.55 * thick * r(),
           })
         }
       }
@@ -154,7 +154,7 @@ const flags: readonly [x: number, z: number, size: number, turn: number][] = [
 function eastBed() {
   const r = random(125)
   earth(bed, 0.03)
-  grow('flagIris', flags.map(([x, z, size, turn]) => ({ x, y: 0.03, z, size, height: size * (0.76 + 0.1 * r()), turn })))
+  grow('flagIris', flags.map(([x, z, size, turn]) => ({ x: x - 0.12, y: 0.03, z, size, height: size * (0.92 + 0.12 * r()), turn })))
   grow('flagStalk', ([[11.95, -5.62, 1.05], [11.9, -5.8, 0.82], [12.0, -6.06, 1.06], [11.85, -4.6, 0.6]] as const).map(([x, z, size], i) => ({ x, y: 0.04, z, size, turn: 2.4 * i })))
   grow('fern', ([[11.62, -5.12, 1.15], [11.7, -5.42, 0.8], [11.95, -7.62, 0.8], [11.66, -4.05, 0.7]] as const).map(([x, z, size], i) => ({ x, y: 0.03, z, size, turn: 1.9 * i })))
   // Shrubs along the foot of the wall, dark, and none as high as its grey.
@@ -189,6 +189,12 @@ function eastBed() {
       tilt: new Vector3(0.75 * r() * (1 - 1.5 * back), 1, 0.4 * (r() - 0.5)).normalize(),
     })
   }
+  // Outside the edge single tufts have seeded into the gravel, fewer the farther out.
+  for (let i = 0; i < 170; i++) {
+    const z = -8.0 + 5.6 * r()
+    const loose = 0.5 + 0.5 * Math.sin(2.9 * z + 1.7 * Math.sin(1.3 * z))
+    grass.push({ x: edge(z) + 0.24 * loose * r() ** 1.7, y: 0.005, z, size: 0.45 + 0.45 * r(), height: 0.2 + 0.3 * r(), shade: 0.2 * r(), turn: 6.3 * r(), tilt: new Vector3(0.5 * r(), 1, 0.6 * (r() - 0.5)).normalize() })
+  }
   grow('fringe', grass)
 }
 
@@ -214,7 +220,7 @@ export function hangingThreads(f: Form) {
 // with pale leaves and heads of salmon red.
 export function potGarden(pots: readonly (readonly [x: number, y: number, z: number])[]) {
   const r = random(511)
-  const salmon = [0xdf8a72, 0xd6775f, 0xe6a088, 0xcf6a55],
+  const salmon = [0xe59c84, 0xda8269, 0xeab09a, 0xd47560],
     red = [0xa83226, 0x96291f]
   const tall: Seedling[] = [],
     hang: Seedling[] = [],
@@ -243,7 +249,62 @@ export function potGarden(pots: readonly (readonly [x: number, y: number, z: num
   grow('vineTuft', fine)
 }
 
+// The oriental thuja beside the porch: it rises behind the pot at the turn of the stair, higher than
+// the door. Its outline is read off the plate down to the wall that hides the rest, and goes on
+// below that to the ground as such trees do (inferred).
+const flame: P[] = [[0, 0.1], [0.35, 0.2], [0.9, 0.27], [1.6, 0.31], [2.15, 0.31], [2.7, 0.27], [3.05, 0.2], [3.35, 0.11], [3.55, 0.03], [3.62, 0.01]]
+const girth = (h: number) => {
+  const i = Math.max(1, flame.findIndex(([y]) => y >= h))
+  const [[y, r], [Y, R]] = [flame[i - 1], flame[i]]
+  return r + ((R - r) * (h - y)) / (Y - y)
+}
+export function thuyaWood(f: Form) {
+  f.use('leaf', 0x141b0e, 0.6)
+  f.lathe(thuya.x, thuya.z, flame.map(([y, r]) => [y + 0.02, Math.max(0.005, 0.62 * r)]), 12)
+}
+function thuyaTree() {
+  const r = random(77)
+  const sprays: Seedling[] = []
+  for (let i = 0; i < 1150; i++) {
+    const h = 3.54 * r() ** 0.9,
+      a = 6.283 * r()
+    // It grows in flames: upright bodies side by side, with dark clefts between them.
+    const body = Math.sin(3 * a + 2.1 * Math.sin(1.7 * h) + 1) * 0.5 + Math.sin(5 * a - 4.3 * h) * 0.3 + Math.sin(7 * h + 2 * a) * 0.35
+    const stray = r() < 0.07 ? 0.05 * r() : 0
+    const deep = r() ** 2
+    const reach = girth(h) * (0.93 + 0.14 * body) * (1 - 0.28 * deep) + stray - 0.03
+    const [c, s] = [Math.cos(a), Math.sin(a)]
+    sprays.push({
+      x: thuya.x + Math.max(0, reach) * c + 0.05 * (h / 3.6) ** 3,
+      y: h + 0.04,
+      z: thuya.z + Math.max(0, reach) * s,
+      size: 0.58 + 0.3 * r(),
+      height: 0.62 + 0.45 * r(),
+      turn: 6.3 * r(),
+      tilt: new Vector3((0.42 + 0.25 * r()) * c, 1, (0.42 + 0.25 * r()) * s).normalize(),
+      shade: Math.min(0.9, 0.12 + 0.5 * deep + 0.3 * Math.max(0, -body)),
+    })
+  }
+  grow('thuyaSpray', sprays)
+}
+
+// West of the porch the bed runs round the corner of the house: two young standard roses on
+// stakes, a low thicket of roses and a tongue of grass on the walk. A dark climber covers the
+// corner itself. Read off the right edge of the plate.
+function westCorner() {
+  const r = random(302)
+  grow('standardRose', [{ x: -3.7, y: 0.02, z: -9.05, size: 1.05, height: 1.13, turn: 0.6, colour: 0xfae4da }])
+  grow('youngStandard', [{ x: -3.5, y: 0.02, z: -8.75, size: 1, height: 1.05, turn: 2, colour: 0xf0cfc6 }])
+  heap('roseSprig', -1.9, -8.95, 3.4, 1.0, { tall: 1.35, size: 1.15, step: 0.2, power: 3, dome: 0.4, lean: 0.7 })
+  heap('lowRose', -2.4, -9.05, 2.6, 0.8, { tall: 1.1, step: 0.42, power: 3, colours: [0xf0cfc6, 0xe7b9ae] })
+  const dark: Seedling[] = []
+  for (let i = 0; i < 46; i++) dark.push({ x: -0.12 - 0.12 * r(), y: 0.1 + 2.3 * r(), z: -8.72 + 0.8 * (r() - 0.35), size: 1.1 + 0.4 * r(), height: 1.2, turn: 6.3 * r(), tilt: new Vector3(-0.5, 0.5, 1.2 * (r() - 0.6)).normalize(), shade: 0.35 * r() })
+  grow('roseSprig', dark)
+}
+
 export function creeperGarden() {
+  thuyaTree()
+  westCorner()
   walls.forEach(leaves)
   clematisMass()
   eastBed()

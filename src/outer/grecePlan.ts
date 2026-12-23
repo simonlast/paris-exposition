@@ -15,6 +15,8 @@ export const partition = { l: 8.42, r: 8.77, z: -0.3 }
 export const pier = { l: 10.74, z: -0.47 }
 // The round pier of the flagstaff, 0.66 at its foot.
 export const post = { x: 11.83, z: 0.3 }
+// The oriental thuja beside the porch, A45553.
+export const thuya = { x: 8.65, z: -9.25 }
 export const porch = { floor: 0.16, z: -3.92, mid: [-2.33, -1.97] as const }
 export const entry = { l: 3.61, z: -9.7, floor: 0.45 }
 export const stair = {
@@ -56,6 +58,8 @@ export function greceHit(x: number, z: number, pad: number) {
   const on = (l: number, r: number, n: number, s: number) => x > l - pad && x < r + pad && z > n - pad && z < s + pad
   return (
     Math.hypot(x - post.x, z - post.z) < 0.64 + pad ||
+    // The thuja by the porch.
+    Math.hypot(x - thuya.x, z - thuya.z) < 0.36 + pad ||
     // The house without the loggia, the stair and the open porch.
     on(0, corner, north, 0) ||
     on(corner, notch.x, -7.3, 0) ||
