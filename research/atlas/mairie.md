@@ -16,13 +16,13 @@ Hector Guimard, 1925, on the Cours Albert I<sup>er</sup>. Code in `src/albert/ma
 
 ## How it was measured
 
-The plan gives 11.30 by 12 m. The square view of the street front and A47996S were solved together, A47117S on its own. Points fall within a few pixels, heights are good to about 0.15 m. A47996S and A47106S, solved with the Maison de Tous next door, put the two fronts 12.75 m apart.
+The plan gives 11.30 by 12 m. The square view of the street front and A47996S were solved together, A47117S on its own. Points fall within a few pixels, heights are good to about 0.15 m. Solved again on 23 December 2026 with the heights left free: the hood is 0.85 m lower than first built, the dial 0.5 m, MAIRIE 0.3 m, and the brick round the dial stands out 0.16 m over the canopy. A47996S and A47106S, solved with the Maison de Tous next door, put the two fronts 12.75 m apart.
 
 | Part | Metres |
 |---|---|
 | Front, depth | 11.3, 12.75 |
 | Eaves, ridge | 6.9, 13.05 |
-| Top of the hood, top of the tower | 13.27, 19.8 |
+| Top of the hood, middle of the dial, top of the tower | 12.42, 11.68, 19.8 |
 | Street door | 2 by 3.3 to 3.66 |
 | Floor of the entry and of the wedding hall | 0.36, 2.71 |
 | Great lights on the river, five | 0.7 wide, 3.6 to 6.48 |

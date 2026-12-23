@@ -3,13 +3,14 @@ import { letters } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
 import { worn } from '../outer/espagneTile.ts'
 import { bow, door, eave, entry, half, hood, slot, tower, towerAt, windows as w } from './mairiePlan.ts'
-import { archedGap, border, gap, on, skin, type Gap, type Skin } from './mairieSkin.ts'
+import { archedGap, border, bricks, gap, on, skin, type Gap, type Skin } from './mairieSkin.ts'
 
 // The street front of the town hall: pale asbestos-cement brick between bands of smooth
 // white cladding, the swelling middle with its hood and clock, and the bell tower.
 // From A47996S, A45617 and the plate of the front.
 export const white = 0xc9c5bb
 export const brick = 0xbdbab3
+const mortar = 0x9b978d
 export const render = 0xa5a29a
 export const ink = 0x24272a
 const both = [-1, 1]
@@ -43,7 +44,7 @@ export function front(f: Form) {
   }
   const open = [...holes, ...niches, ...panes.map((p) => p.g)]
   // Smooth cladding stands a finger proud of the brick. Its outline steps with the panels.
-  const under = (x: number) => Math.min(13.0, crown(x) - 0.06)
+  const under = (x: number) => crown(x) - 0.06
   const bands: Gap[] = [
     // The shoulders and the foot of the wings.
     ...both.flatMap((s) => [
@@ -55,16 +56,18 @@ export function front(f: Form) {
       gap(s * 1.4, s * 2.25, 0, 3.42),
     ]),
     gap(-1.4, 1.4, 0, 5.5),
-    { from: -2.32, to: 2.32, foot: () => 9.27, head: under },
+    { from: -2.32, to: 2.32, foot: () => 9.05, head: under },
   ]
   const facing: Gap = { from: -half, to: half, foot: () => 0, head: (x) => Math.max(eave.y, under(x)) }
-  skin(wall, 'cladding', brick, facing, [...open, ...bands])
+  skin(wall, 'plaster', mortar, facing, [...open, ...bands])
+  bricks(wall, brick, facing, [...open, ...bands])
   for (const band of bands) skin(wall, 'plaster', white, band, open, 0.014)
   for (const band of bands) border(wall, band, -0.002, 0.014, false)
   for (const g of niches) {
     f.use('plaster', white, 0.94)
     border(wall, g, -0.075, 0.014)
-    skin(wall, 'cladding', brick, g, [], -0.075)
+    skin(wall, 'plaster', mortar, g, [], -0.075)
+    bricks(wall, brick, g, [], -0.075)
   }
   f.use('plaster', white, 0.96)
   border(wall, holes[0], -0.3, 0.014, true, true)
@@ -211,17 +214,17 @@ function names(wall: Skin) {
   }
   const face = bow(0)
   // MAIRIE, between two ledges that curl round its ends.
-  slab(0, 7.3, face + 0.14, 2.18, 0.5, 0.5)
+  slab(0, 6.98, face + 0.14, 2.18, 0.5, 0.5)
   f.use('plaster', white, 1.05)
-  for (const y of [7.53, 7.07]) f.box(0, y - 0.03, face + 0.115, 2.26, 0.06, 0.13, 0.02)
-  for (const s of both) f.box(s * 1.09, 7.09, face + 0.115, 0.07, 0.42, 0.13, 0.02)
-  letters(f, 'MAIRIE', 0, 7.15, face + 0.155, 1.72, 0.3, 0.052, 0.05)
-  f.use('plaster', 0x7e7a71)
+  for (const y of [7.21, 6.75]) f.box(0, y - 0.03, face + 0.115, 2.26, 0.06, 0.13, 0.02)
+  for (const s of both) f.box(s * 1.09, 6.77, face + 0.115, 0.07, 0.42, 0.13, 0.02)
+  letters(f, 'MAIRIE', 0, 6.83, face + 0.155, 1.72, 0.3, 0.052, 0.05)
+  f.use('plaster', 0xa39f94)
   f.quad(
-    [-1.05, 7.1, face + 0.1405],
-    [1.05, 7.1, face + 0.1405],
-    [1.05, 7.5, face + 0.1405],
-    [-1.05, 7.5, face + 0.1405],
+    [-1.05, 6.78, face + 0.1405],
+    [1.05, 6.78, face + 0.1405],
+    [1.05, 7.18, face + 0.1405],
+    [-1.05, 7.18, face + 0.1405],
   )
   const word = (text: string, x: number, y: number, z: number, wide: number, bearing: number) =>
     f.at(x, y, z, bearing, () => {
@@ -231,11 +234,11 @@ function names(wall: Skin) {
         f.box(0, s * 0.112 - 0.0125, 0.05, wide + 0.04, 0.025, 0.05, 0.006)
         f.box(s * (wide / 2 - 0.05), -0.1, 0.05, 0.08, 0.2, 0.05, 0.006)
       }
-      f.use('metal', ink)
+      f.use('plaster', 0x65615a)
       letters(f, text, 0, -0.066, 0.056, wide - 0.34, 0.132, 0.024, 0.014)
     })
   word('LIBERTÉ', -2.17, 6.02, 0.56, 1.8, 15)
-  word('ÉGALITÉ', 0, 6.27, face + 0.05, 1.42, 0)
+  word('ÉGALITÉ', 0, 6.1, face + 0.05, 1.42, 0)
   word('FRATERNITÉ', 2.17, 6.02, 0.56, 1.8, -15)
   // Slim pipes run down behind the outer plaques from the ends of the gutters.
   f.use('metal', 0x6e6c66)
@@ -415,22 +418,23 @@ export function knob(f: Form, r: number) {
 // The clock, its small cement canopy on two scrolls, and the pattern in the brick round it.
 export function clock(f: Form) {
   const wall: Skin = { f, curve: bow, tone: worn(12, 11) }
-  // Brick again round the dial, up to the hood.
+  // Brick again round the dial, up to the hood. The canopy carries it out over the wall.
   const area: Gap = {
     from: -1.42,
     to: 1.42,
-    foot: () => 11.4,
-    head: (x) => Math.max(11.4, crown(x) - 0.12),
+    foot: () => 10.7,
+    head: (x) => Math.max(10.7, crown(x) - 0.12),
   }
-  skin(wall, 'cladding', brick, area, [], 0.02)
-  const y = 12.17,
-    z = bow(0) + 0.05
+  skin(wall, 'plaster', mortar, area, [], proud)
+  bricks(wall, brick, area, [], proud)
+  const y = 11.68,
+    z = bow(0) + proud + 0.03
   f.use('plaster', white, 1.05)
   const disc = (r: number, d: number, hex: number, k = 1) => {
     f.use('plaster', hex, k)
     f.slab(ring(0, y, r), z + d, 0.02)
   }
-  disc(0.6, 0.0, white, 1.02)
+  disc(0.55, 0.0, white, 0.97)
   // Twelve dark blocks on the rim, and rays that lead in to the hub.
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI) / 6
@@ -438,7 +442,7 @@ export function clock(f: Form) {
       const [c, s] = [Math.cos(a), Math.sin(a)]
       const turn = (u: number, v: number): number[] => [u * c + v * s, v * c - u * s]
       f.use('metal', ink)
-      f.slab([turn(-0.075, 0.45), turn(0.075, 0.45), turn(0.075, 0.57), turn(-0.075, 0.57)], 0.02, 0.022)
+      f.slab([turn(-0.055, 0.43), turn(0.055, 0.43), turn(0.055, 0.52), turn(-0.055, 0.52)], 0.02, 0.022)
       f.use('metal', 0x6b665c)
       f.slab([turn(-0.012, 0.17), turn(0.012, 0.17), turn(0.02, 0.4), turn(-0.02, 0.4)], 0.02, 0.012)
     })
@@ -464,18 +468,20 @@ export function clock(f: Form) {
     for (let r = 0; r < 5; r++)
       for (let k = 0; k < 2; k++) {
         const x = s * 0.79 + (k - 0.5) * 0.12 + ((r % 2) - 0.5) * 0.06
-        const h = 11.5 + r * 0.075
+        const h = 11.02 + r * 0.075
         skin(
           { ...wall, tone: () => 1 },
           'plaster',
           0x4c4a48,
           gap(x - 0.028, x + 0.028, h, h + 0.055),
           [],
-          0.026,
+          proud + 0.011,
         )
       }
   canopy(f)
 }
+// How far the brick with the dial stands out over the wall below.
+const proud = 0.16
 const ring = (x: number, y: number, r: number, n = 36) =>
   Array.from({ length: n }, (_, i) => [
     x + r * Math.cos((2 * Math.PI * i) / n),
@@ -484,7 +490,7 @@ const ring = (x: number, y: number, r: number, n = 36) =>
 // A thin shell of cement whose edge rises in the middle to a point, like a bat's wing.
 function canopy(f: Form) {
   const n = 24
-  const edge = (t: number) => 10.86 + 0.32 * Math.pow(1 - Math.abs(t), 0.85)
+  const edge = (t: number) => 10.47 + 0.24 * Math.pow(1 - Math.abs(t), 0.85)
   const reach = (t: number) => 0.56 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.6)), 0.5)
   const wide = 1.42
   const at = (i: number, k: number): XYZ => {
@@ -514,10 +520,10 @@ function canopy(f: Form) {
       const t = i / 22
       const a = -0.4 + t * 5.4
       const r = 0.2 * (1 - 0.72 * t)
-      line.push(on(bow, x + s * 0.02, 10.78 + r * Math.sin(a) * 1.05 - 0.04, 0.25 + r * Math.cos(a)))
+      line.push(on(bow, x + s * 0.02, 10.4 + r * Math.sin(a) * 1.05 - 0.04, 0.25 + r * Math.cos(a)))
     }
     f.tube(line, (t) => 0.095 * (1 - 0.6 * t), 9)
-    f.box(x, 10.1, bow(x) + 0.03, 0.16, 0.66, 0.09, 0.03)
+    f.box(x, 9.82, bow(x) + 0.03, 0.16, 0.56, 0.09, 0.03)
   }
 }
 
@@ -640,7 +646,7 @@ function crownOfRibs(f: Form) {
 function carillon(f: Form) {
   const n = 8
   for (let i = 0; i < n; i++) {
-    const y = 13.55 + i * 0.47
+    const y = 12.95 + i * 0.5
     const [, near] = towerAt(y)
     const z = near + 0.06
     const r = 0.17 - i * 0.012

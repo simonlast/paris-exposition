@@ -4,7 +4,7 @@ import type { P } from '../outer/alsace.ts'
 // middle of its front, x to the right of someone facing it from the street, z out to the
 // street. The plan has its dimensions written on it (11.30 by 12.00 m). A47996S and
 // A47106S, solved with the Maison de Tous beside it, need 0.75 m more depth outside. Heights were solved
-// from two views of the front and one of the back, good to about 0.15 m.
+// from two views of the front together and one of the back, good to about 0.15 m.
 export const half = 5.65
 export const back = -12.75
 // Floor of the entry two steps above the road, and the hall twelve steps higher.
@@ -24,7 +24,7 @@ export const windows = {
   row: { sill: 4.25, head: 5.1, at: [0.11, 0.47, 0.79, 1.17] },
   side: { from: 1.6, to: 2.02, sill: 2.1, head: 3.06 },
   niche: { from: 1.52, to: 2.2, foot: 0.14, spring: 1.52, top: 1.7 },
-  loft: { sill: 9.38, head: 10.03, at: [0.21, 0.56, 0.81, 1.2] },
+  loft: { sill: 9.16, head: 9.78, at: [0.21, 0.56, 0.81, 1.2] },
   cellar: { from: 3.75, to: 4.53, foot: 0.06, head: 0.52 },
 }
 // Half the width of the hood over the clock, and how far its lip stands out, at a height.
@@ -47,23 +47,22 @@ export const hood = {
     [2.32, 8.42],
     [1.98, 9.32],
     [1.65, 10.24],
-    [1.35, 11.2],
-    [1.12, 12.1],
-    [0.98, 12.72],
-    [0.9, 12.98],
-    [0.77, 13.15],
-    [0.55, 13.23],
-    [0, 13.27],
+    [1.36, 11.0],
+    [1.1, 11.62],
+    [0.97, 11.95],
+    [0.85, 12.18],
+    [0.7, 12.32],
+    [0.48, 12.39],
+    [0, 12.42],
   ] as P[],
   lip: table([
     [7.1, -0.1],
     [7.62, 0.12],
     [8.42, 0.62],
     [9.6, 1.08],
-    [10.7, 1.36],
-    [11.9, 1.53],
-    [13.0, 1.42],
-    [13.3, 1.36],
+    [10.6, 1.38],
+    [11.6, 1.6],
+    [12.42, 1.62],
   ]),
   back: table([
     [7.1, -1.0],
@@ -72,7 +71,7 @@ export const hood = {
     [10, -0.42],
     [11, -0.2],
     [12, 0],
-    [13.3, 0.1],
+    [12.42, 0.06],
   ]),
   thick: 0.15,
 }
@@ -103,7 +102,7 @@ export const towerAt = (y: number) => {
   return tower[tower.length - 1].slice(1) as [number, number, number]
 }
 // Slot in the front of the tower for the carillon.
-export const slot = { half: 0.27, foot: 13.05, top: 17.35, deep: 0.42 }
+export const slot = { half: 0.27, foot: 12.42, top: 17.35, deep: 0.42 }
 
 // The back, seen from the river, x to the right there.
 export const rear = {
