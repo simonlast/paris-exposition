@@ -463,7 +463,7 @@ function basin(f: Form) {
       })
     })
   // Four fluted feet carry the slab under the vase.
-  const gilt = 0xcdbd95
+  const gilt = 0xb9a679
   f.use('stone', gilt)
   for (const x of [-0.58, 0.58]) for (const z of [-0.58, 0.58]) f.lathe(x, z, [[top, 0.19], [top + 0.2, 0.18]], 28, 0.07, 9)
   f.box(0, top, 0, 0.9, 0.2, 0.9)
@@ -502,6 +502,8 @@ export function villeGarden() {
     for (const x of [14, 21.3, 28.6]) hedge(e * x, 1.05, 6.2, 0.45, 0.62, attic - 0.3)
     group(e * 37.7, 0, -5.9, 90, () => hedge(0, 0, 2.2, 0.45, 0.6, attic - 0.3))
   }
+  // Two pointed yews at the corners of the east end, from A45409S and A45410S.
+  for (const [x, z] of [[36.1, 0.45], [38.7, -10.1]]) shorn(x, 0, z, [[0.5, 0], [0.52, 0.4], [0.36, 1.3], [0.16, 2.1], [0, 2.4]])
   hedge(0, portal.front - 0.72, 2 * portal.half - 5, 0.4, 0.55, portal.attic - 0.5)
   // The vase, and the boxes round its foot.
   for (const [a, b] of [[0, 0], [0.45, 0.3], [-0.4, 0.4], [0.1, -0.5]]) bush(fountain.x + a, fountain.z + b, 0.78, 0.84, 3.6)

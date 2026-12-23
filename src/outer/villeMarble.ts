@@ -187,12 +187,12 @@ function bed(f: Form) {
 }
 
 // Height of the cap at `r`, 0 in the middle and 1 at the rim: a full round that flares at its foot.
-const swell = (r: number) => 0.355 * (1 - Math.min(1, r) ** 2.5) ** 1.7
+const swell = (r: number) => 0.285 * (1 - Math.min(1, r) ** 2.5) ** 1.7
 // Square cage on four short legs: gilt bars, fine wire, a moulded rim with discs at the corners and
 // four ribs that swing up to an egg.
 function cage(f: Form) {
   const h = 0.53
-  const [low, rim] = [0.42, 1.5]
+  const [low, rim] = [0.43, 1.44]
   f.use('metal', 0x4c4233)
   for (const x of [-0.27, 0.27]) for (const z of [-0.27, 0.27]) f.box(x, 0, z, 0.07, low - 0.03, 0.07, 0.006)
   f.box(0, low - 0.05, 0, 0.8, 0.05, 0.8)
@@ -229,7 +229,7 @@ function cage(f: Form) {
       dome(f, h, rim)
     })
   f.use('metal', gold, 1.08)
-f.lathe(0, 0, [[rim + 0.41, 0.045], [rim + 0.45, 0.04], [rim + 0.465, 0.022], [rim + 0.485, 0.04], [rim + 0.52, 0.052], [rim + 0.56, 0.05], [rim + 0.6, 0.034], [rim + 0.622, 0]], 20)
+f.lathe(0, 0, [[rim + 0.34, 0.045], [rim + 0.38, 0.04], [rim + 0.395, 0.022], [rim + 0.415, 0.04], [rim + 0.45, 0.052], [rim + 0.49, 0.05], [rim + 0.53, 0.034], [rim + 0.552, 0]], 20)
 }
 // Woven wire: slanting threads both ways, thin flat strips so that they stay light to draw.
 function mesh(f: Form, half: number, low: number, high: number, z: number) {
