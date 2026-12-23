@@ -238,6 +238,8 @@ function exposure(id: string): {
       return { sun: paris(189, 15), haze: 0.85, strength: 1.5, sky: 0.95, environment: 0.8 }
     // The court wall faces this sun squarely and is the whitest thing in the plate.
     case 'A45678S':
+    // The same court, along its walk, in the same clear sun.
+    case 'A45681S':
       return { sun: paris(189, 8.3), haze: 0.6, strength: 3.4, sky: 0.95, environment: 0.8, bounce: 1.3 }
     case 'A45411S':
     case 'A45526':
