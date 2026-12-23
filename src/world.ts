@@ -1,4 +1,4 @@
-import { loadCloth } from './flags/cloth.ts'
+import { leaveCloth, loadCloth } from './flags/cloth.ts'
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
 import { drawAlike } from './renderer/alike.ts'
 import { eyeCover } from './renderer/cover.ts'
@@ -68,7 +68,7 @@ import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
 import { cutting } from './renderer/cutting'
-import { loadCity } from './backdrop/paris'
+import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
 // Draws with WebGPU. The file has the shaders that were translated when the site was built.
@@ -230,6 +230,8 @@ export async function world(
   // Geometry is static. Wind and water use uniforms, and lamp selection
   // updates instance buffers. Mirrors share the same world transforms.
   // A moving scene node must update its own branch before the first pass.
+  leaveCity()
+  leaveCloth()
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)

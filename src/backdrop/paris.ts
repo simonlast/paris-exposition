@@ -52,6 +52,8 @@ type City = Built & { picture: T.Texture; kerbs: T.Texture; outskirts: T.Texture
 let loaded: City | undefined
 // The offline sky and geometry tools run without the city.
 export const surveyed = () => loaded
+/** The scene has the shapes now. It lets go of them itself once they are on the card. */
+export const leaveCity = () => void (loaded = undefined)
 
 // Without its city the fair still stands, so a failure here is only reported.
 export const loadCity = () => again(readSurvey).catch((e) => console.error('No city:', e))
