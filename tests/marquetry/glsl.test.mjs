@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
+import { alike, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
 
 test('macros and conditions are settled before anything else', () => {
   const text = preprocess(`#define TWO 2
@@ -117,4 +117,10 @@ test('a name that is given another meaning is refused, as WebGL does', () => {
   assert.throws(twice('#define OFF .05'), /OFF is defined twice/)
   assert.doesNotThrow(twice('#define OFF  0.'))
   assert.match(twice('#undef OFF\n#define OFF .05')(), /b=\.05/)
+})
+
+test('a corner stands at the very same spot in every program', () => {
+  const out = 'struct VertexOutput {\n    @builtin(position) gl_Position: vec4<f32>,\n}'
+  assert.match(alike(out), /@invariant @builtin\(position\) gl_Position/)
+  assert.equal(alike(alike(out)), alike(out))
 })
