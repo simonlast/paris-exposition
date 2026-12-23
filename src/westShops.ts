@@ -27,7 +27,7 @@ export function pairedShop(
   const inner = index === 0 ? -1 : 1
   const width = south ? (index === 1 ? 4.15 : 3.46) : index === 1 ? 4.3 : 3.91
   const offset = pairOffset(side, index)
-  // Behind the white grid is an empty room, see emptyShop.ts.
+  // Behind the white grid is an curtain, see closedShops.ts.
   const bare = !south && index === 0
   const dark = 0x2a2422,
     trim = 0x817361,

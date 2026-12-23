@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Shapes that a build makes in advance. Wrap a builder that takes more than a few
-// milliseconds: `made('empty shop 12', () => ({ shapes: [walls, boards] }))`. The
+// milliseconds: `made('garden 12', () => ({ shapes: [leaves, stems] }))`. The
 // build puts the whole fair together once, keeps whatever passed through here and
 // ships it (tools/shapes.mjs), so the visitor's browser only unpacks it. Without
 // the file, or while developing, the builder runs in place.
