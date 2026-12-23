@@ -528,9 +528,9 @@ function exposure(id: string): {
     case 'A45551':
       return { sun: paris(169, 10.8), haze: 0.92, strength: 1.8, sky: 0.86, environment: 0.7 }
     case 'A45506':
-      return { sun: paris(169, 10.7), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+      return { sun: paris(169, 9.5), haze: 0.2, strength: 4.6, sky: 0.8, environment: 0.6 }
     case 'A46181X':
-      return { sun: paris(245, 10), haze: 0.45, strength: 3.8, sky: 0.86, environment: 0.7 }
+      return { sun: paris(245, 10), haze: 0.15, strength: 4.6, sky: 0.8, environment: 0.6 }
     // The left reveals of the shop windows are lit and the wall towards the
     // avenue is in shade, so the sun stands a little east of south.
     // The flower tubs throw short shadows due west, one and a half times as
@@ -579,7 +579,7 @@ function exposure(id: string): {
     case 'A46213S':
       return { sun: paris(249, 13.3), haze: 0.6, strength: 3.6, sky: 0.95, environment: 0.8 }
     case 'A47973':
-      return { sun: paris(262, 9.1), haze: 0.6, strength: 3.8, sky: 1.35, environment: 1.2 }
+      return { sun: paris(262, 13.6), haze: 0.7, strength: 2.4, sky: 1.35, environment: 1.2, bounce: 9 }
     case 'A47970':
       return { sun: paris(262, 9), haze: 0.6, strength: 4.2, sky: 0.86, environment: 0.7 }
     case 'A45517S':
@@ -628,6 +628,9 @@ function exposure(id: string): {
         strength: 0.6,
         sky: 1.1,
         environment: 0.95,
+        // Two plates show the whole court: the walls under the canopy are three quarters as
+        // light as the pillar in the open. Lit as traced they came out at a third.
+        bounce: id === 'A47125S' ? 8 : id === 'A73775XS' ? 4.5 : 1,
       }
     // Clearing after rain at the end of September: no shadows, and an even, bright east side.
     case 'A47098':
