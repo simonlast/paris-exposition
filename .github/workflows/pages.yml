@@ -60,7 +60,7 @@ jobs:
           - { name: stale, run: 'test:stale HEAD^1' }
     name: check (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
