@@ -84,7 +84,7 @@ ${flags}
               float packed=1.-smoothstep(-72.,-62.,p.y);
               // Along the galleries lay loose gravel (A45557S, A45594S, A45595S).
               float gallery_=smoothstep(24.,29.,abs(p.x))*smoothstep(244.,256.,p.y);
-              Dusty walk_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06-.13*packed+.2*gallery_,.7+.6*gallery_);
+              Dusty walk_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06-.13*packed+.2*gallery_+.1*village,.7+.6*gallery_+.5*village);
               earth.colour=walk_.colour*vec3(.885,.862,.832)*(.93+.14*drift); earth.tilt=walk_.tilt; earth.height=.4+.6*walk_.loose;
               float scuff=smoothstep(.56,.76,.7*texture2D(wearMap,p*vec2(.19,.43)+.37).g+.3*midWear.b);
               earth.colour*=1.-packed*(.17*scuff+.07*smoothstep(.45,.75,slowWear.b));
@@ -332,7 +332,7 @@ export function mineral(maps: GroundTextures, gutterX: number, kind: Kind) {
         vec3 facing=normalize((vec4(vNormal,0.)*viewMatrix).xyz);
         vec2 p=surfacePoint.xz;
         // Kerbs unfold their profile, so the face and the top share a grain.
-        ${edge ? 'p=vec2(surfacePoint.z,surfacePoint.x+surfacePoint.y);' : ''}
+        ${edge ? 'p=vec2(surfacePoint.z,abs(surfacePoint.x)+surfacePoint.y);' : ''}
         bool upright=${bank ? 'facing.y<.5' : 'false'};
         if(upright) p=vec2(surfacePoint.x+surfacePoint.z,surfacePoint.y);
         vec2 dx=dFdx(p),dy=dFdy(p);
@@ -371,8 +371,16 @@ ${village}
           edge
             ? `
           g=hexGround(p,dx,dy,GRANITE);
-          float foot=smoothstep(.0,.13,surfacePoint.y);
-          g.colour*=mix(vec3(.46,.43,.39),vec3(1.),foot)*(.9+.2*midWear.b);
+          // A47154: the top is darker than the pavement, the edge a thin dark line, and
+          // dirt creeps up the face from the gutter with a ragged rim.
+          float inward_=abs(surfacePoint.x)-${gutterX.toFixed(4)}, face_=1.-smoothstep(.0,.03,inward_);
+          vec4 creep=texture2D(wearMap,vec2(surfacePoint.z*.37,.3)), nibble=texture2D(wearMap,vec2(surfacePoint.z*.71,.6));
+          float to_=.025+.1*smoothstep(.25,.75,creep.b)+.05*(nibble.b-.5);
+          float grime=face_*(1.-smoothstep(to_-.03,to_+.03,surfacePoint.y));
+          g.colour=mix(g.colour,vec3(.36,.337,.292),.5);
+          g.colour*=mix(.86,1.04,face_)*(.9+.2*midWear.b);
+          g.colour=mix(g.colour,vec3(.2,.182,.15)*(.8+.4*nibble.g),.72*grime);
+          g.colour*=1.-.3*(1.-smoothstep(.0,.012,abs(surfacePoint.y-.168)))*face_;
           groundRough=.8;`
             : border
               ? `
@@ -544,6 +552,16 @@ ${slabs}
             g.colour*=mix(vec3(1.),vec3(.61,.625,.65),tar_);`
                 : ''
             }
+            ${
+              deck
+                ? `// Dark, dusty streaks along the traffic on the bridge: close together beside
+            // the gutter, single ones farther out (A47154).
+            vec2 run_=vec2(surfacePoint.x*.41,surfacePoint.z*.053);
+            float streak=.62*texture2D(wearMap,run_+.11).b+.38*texture2D(wearMap,run_*vec2(.37,.61)+.47).b;
+            float beside=(1.-smoothstep(.15,1.7,${gutterX.toFixed(4)}-abs(surfacePoint.x)));
+            g.colour*=1.-.2*smoothstep(.6-.16*beside,.86-.16*beside,streak);`
+                : ''
+            }
             groundRough=.94;
             }
           } else {
@@ -575,8 +593,8 @@ ${soil}
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
-        // No light is baked this far west, so the warmth that the pale walls throw back is in the paint.
-        diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.98,.8),village);
+        // The street of the village was nearly grey, like its walls (A47999, A48000).
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.97,1.,1.05),village);
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
         // Soil under the trees on the low quay west of the bridge, browner than gravel and
         // worn paler where feet and carts went (westPlatform in landscape.ts).
