@@ -9,6 +9,7 @@ import { outerHit, outerPlots } from '../outer/plan.ts'
 import { monacoHit } from './monacoPlan.ts'
 import { holland, hollandHeight, hollandHit } from './netherlandsPlan.ts'
 import { provence, provenceHeight, provenceHit } from './provencePlan.ts'
+import { alpes, alpesFrame, alpesHeight, alpesHit } from './alpesPlan.ts'
 import { franche, francheFrame, francheHit } from './franchePlan.ts'
 
 // Walking limits for the Cours-la-Reine pavilions, in the frames their models
@@ -240,7 +241,7 @@ function gate(x: number, z: number, pad: number) {
 export const fittedCours = (p: Place) =>
   p.kind === 'gate' ||
   p.ref in outerPlots ||
-  ['123', '124', '125', '126', '127', '64', '65', '66', '67', '68', '69', '70'].includes(p.ref) ||
+  ['123', '124', '125', '126', '127', '64', '65', '66', '67', '68', '69', '70', '101'].includes(p.ref) ||
   (p.ref === '62' && p.w > 35)
 
 function local(x: number, z: number, cx: number, cz: number) {
@@ -284,6 +285,10 @@ export function coursHeight(x: number, z: number) {
     const [u, v] = provencal(x, z)
     return provenceHeight(u, v)
   }
+  if (x > 69 && x < 97 && z < -165 && z > -205) {
+    const [u, v] = alpesFrame(x, z)
+    return alpesHeight(u, v)
+  }
   if (x < 148 || x > 230 || z < -128 || z > -98) return 0
   const p = polish(x, z)
   const ramp = (v: number, high: number, low: number) =>
@@ -324,6 +329,10 @@ export function coursHit(p: Place, x: number, z: number, pad: number) {
   if (p.ref === '69') {
     const [u, v] = provencal(x, z)
     return provenceHit(u, v, pad)
+  }
+  if (p.ref === '101') {
+    const [u, v] = alpesFrame(x, z)
+    return alpesHit(u, v, pad)
   }
   if (p.ref === '70') {
     const [u, v] = francheFrame(x, z)
@@ -385,6 +394,10 @@ export const coursWalls = [
     [40.6, -13, 4.2, 4.8, 10],
     [48.5, -34.3, 8.6, 7, 7.9],
   ].map(([u, v, w, d, h]) => solid([provence.site.x, provence.site.z], u, v, w, d, h)),
+  // Alpes-Maritimes.
+  ...alpes.rooms.map(([u0, v0, u1, v1, h]) =>
+    solid([alpes.site.x, alpes.site.z], (u0 + u1) / 2, (v0 + v1) / 2, u1 - u0, v1 - v0, h),
+  ),
   // Franche-Comté, open through the hall.
   ...[-1, 1].map((s) => solid([franche.site.x, franche.site.z], s * 10.4, 0, 9, 9.2, 5)),
   solid(japan0, 4.5, -4.1, 9, 8.3, 8),

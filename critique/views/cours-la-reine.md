@@ -57,7 +57,7 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beau
 6. Steps, plinths and pots are smooth and clean, without joints, stains or bloom
 7. The tall spiky palm and the planting round it are missing at the left
 
-**Next:** Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
+**Next:** Leaves hang across the whole top and hide the lettering of the middle painting. The photograph is open there.
 
 ## A45677
 
@@ -97,7 +97,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · be
 | 05 basin | fail | fail | blank water |
 | 06 shrubs and trees | fail | fail | leaves all alike |
 
-**Next:** The spire is cream and black card; the photograph has one continuous dark lattice with the sky glittering through every facet, dark uprights and streaked metal roofs
+**Next:** The spire is cream and black. The photograph has one dark lattice with the sky glittering through every facet.
 
 ## A47136S
 
@@ -248,7 +248,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 7. The side frieze is sparse and lacks its wreath group
 8. The lawn is flat green with a knife edge, the hedge a box, the windows nearly black
 
-**Next:** Give the stone real texture, recarve the door surround and the figures of the frieze. Simon named all three on release 12.
+**Next:** The side frieze is a few smooth figures. The photograph has one crowded, interlocked relief with a wreath.
 
 ## CNAM-II-23
 
@@ -284,7 +284,7 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beau
 | 04 clipped trees in boxes | fail | fail | Identical balls on dowels |
 | 05 paving and setts | fail | fail | Blank asphalt, no rails |
 
-**Next:** The dense, dark climber with pale flowers behind the figure is missing; the scene has open sky, one floating sprig and two bare towers. In the photograph the leaves reach the figure's forearms and half hide the one tower at the right.
+**Next:** The statue lacks a finished face, fingers and feet, and her dress is too regular.
 
 ## GARVEST-1925
 
@@ -327,7 +327,7 @@ layout 3.5 · shape 2.5 · art 3 · materials 2.5 · light 2.5 · beauty 2.5
 5. Both paintings are smeared like an enlarged print, the left one under a dark veil
 6. The bold pale triangles of the ceiling are almost invisible, and the posts look like blue-grey metal
 
-**Next:** The doorway is a plain rectangular hole. The photograph has a glazed, pointed hood with radiating bars and open lattice doors.
+**Next:** The door lacks its glazed, pointed hood with radiating bars over open lattice doors.
 
 ## A45526
 
@@ -365,7 +365,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 statue and garden | fail | fail | Faceless balloon figure, floating legs |
 | 07 trees at left | fail | fail | Empty sky for a tall mass of chestnuts |
 
-**Next:** The tall, dense chestnuts on the left, with bare trunks and a crown that fills the sky, are missing. The scene has empty white sky, small round trees and a large grey roof where the photograph has an ornate pale gateway.
+**Next:** The relief figures are waxy, with egg-shaped heads.
 
 ## A47908
 
@@ -394,7 +394,7 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 | Painted ceiling | fail | fail | flat vector diamonds |
 | Tub tree | fail | fail | square cards |
 
-**Next:** Floor is matt grey stripes; the plate has dark polished boards that mirror the pillars and cases
+**Next:** The floor is matt. The photograph has dark polished boards that mirror the pillars.
 
 ## A46201
 
@@ -441,7 +441,7 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 6. The near tree is too large and cut by the frame, with too many bare pale branches
 7. The kiosk is an empty black opening where the photograph shows a display, and the lawn ends in a hard slab edge
 
-**Next:** The right half is empty sky, a sapling and a tan roof; the plate has a dense chestnut wall rising out of the frame
+**Next:** The white figure on the fountain stands straight. The photograph has a bent knee and a turn of the body.
 
 ## A45401S
 
@@ -457,6 +457,8 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 1. Fountain statue at left: the photograph shows a carved woman with a face, thick curly hair, modelled belly and legs, on a rough rock base. The scene has a smooth, faceless, waxy figure with holes between arms and head and a plain post behind her.
 2. Lion panel at the foot of the tower: the photograph shows a crisp heraldic lion with curling mane, split tail and a shield, filling the panel. The scene has a thin, rubbery animal with stick limbs that does not read as the same emblem.
 3. Fountain and its base: the photograph shows weathered buff stone, a compact cluster of columns, a moulded basin edge and dark low urns. The scene is clean near-white, with a wider open pedestal, a plain blocky kerb and pale urns full of pink flowers.
+
+**Next:** The fountain's woman is simplified. The photograph shows a face, thick curls and a modelled body.
 
 ## A45678S
 
@@ -563,7 +565,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beauty
 5. The gilt pockets of the crown are saw-toothed with black slits along its base
 6. The marble woman is a little waxy, with a hard double ridge between the thighs and soft fingers
 
-**Next:** The statue: a finished marble nude with a bowed face, headband, separate fingers, bare thighs, a shoulder strip with a zigzag hem, a few deep swags below the knees and a bare foot. The scene has a blank egg for a head, stumps for hands and a skirt like a screw thread with square steps in it.
+**Next:** The marble woman is missing.
 
 ## A45540S
 
@@ -593,7 +595,7 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 | 04 steps and handrail | fail | fail | left rail missing |
 | 05 racks | fail | fail | plain, sparse vases |
 
-**Next:** At the right edge the photograph has dense, dark leaves over the sign down to mid-height; we show blank white sky and a pale building
+**Next:** Dark leaves cover the sign at the right edge. Here there is pale sky.
 
 ## CNAM-II-42
 
@@ -623,7 +625,7 @@ layout 2 · shape 2 · art 1 · materials 3 · planting 2.5 · light 1.5 · beau
 | 04 steps, posts and rails | fail | fail | clean slabs |
 | 05 gas lamp and parapet | fail | fail | pasted ivy leaves |
 
-**Next:** The tower walls and fins are one smooth beige skin; the photograph has blotched, stained render with drips and chipped edges
+**Next:** The walls are one smooth skin. The photograph has blotched, stained render with drips and chipped edges.
 
 ## A73293
 
@@ -672,7 +674,7 @@ layout 1.5 · shape 2 · art 1 · materials 2 · light 2.5 · beauty 1.5
 4. The bench is even in grain with no wear and hardly a shadow under it
 5. The posts have ruler-sharp facets, the lamp is a glossy dark ball
 
-**Next:** The main painting is cut in two along a straight line, exactly where the post hid it in 1925, with a flower column set between; the plate has one continuous painting running behind the post
+**Next:** The ceiling is almost black. The photograph has a mid grey with readable beams.
 
 ## A46147S
 
@@ -758,7 +760,7 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2.5 · 
 6. The columns are thin slats with broken white slivers, not round fluted shafts
 7. The water is a blank white sheet
 
-**Next:** The bronze is a faceless green dummy sitting upright on sausage coils that hover over a wide cube. The plate has a dark, muscular figure leaning back, with hair and features, hands that hold an object near the face, and a thick tail that curls up at the left, on a narrow, taller post.
+**Next:** The right tree cuts the urn in half and hides the end of the building.
 
 ## A45684S
 
@@ -811,7 +813,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 5. Whites in the harvest painting are clipped, so the folds of the rider's blouse are gone
 6. The beam changes tone abruptly; the posts have no wear
 
-**Next:** The left side is a blank maroon wall; the photograph has a glazed door with diagonal bars and painted leaf bands. Build both.
+**Next:** A jagged line of light leaks along the top of the wall.
 
 ## A46150S
 
@@ -828,6 +830,8 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Right side: the photograph has a full, dark fir against the house, a tall pale lamp mast in front of it and a deep bank of trees and bamboo behind. The scene has thin, stiff firs with bare gaps, no mast, and an open view to a pale building with a grey roof.
 3. Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels.
 
+**Next:** A full, dark fir stands against the house in the photograph, with a tall pale lamp mast before it.
+
 ## A45691
 
 **Sweden · Along the basin** · matters 3 of 5
@@ -843,6 +847,8 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
 3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
 
+**Next:** The water is pale. The photograph's is dark, with a sharp reflection.
+
 ## A45712S
 
 **Japan · House and garden wing** · matters 2 of 5
@@ -857,6 +863,8 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 1. Garden in front: the photograph is full of soft shrubs, feathery bamboo and leafy trees hiding much of the ground floor, with a dense dark tree at right. The scene has sparse stalks with a few large, flat leaf blades and bare ground.
 2. Conifer in the middle: the photograph has a slim, drooping, blue-green tree with fine, soft foliage. The scene has a broad, dark tree of large jagged spikes that dominates the picture and blocks the porch.
 3. Fence and building surfaces: the photograph has a tall, uneven fence of thick pale canes in mixed heights, and weathered wood, matting and grey shingles. The scene has a low, thin, regular wire-like grid, clean even patterns and a pale planked porch roof. The view is also shifted, with the porch lower and further right.
+
+**Next:** The garden should hide much of the ground floor.
 
 ## A47212S
 
@@ -920,7 +928,7 @@ layout 2 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · beau
 6. The kiosks are plain stepped boxes without the dark domed top
 7. The building behind the right pier is missing, and the barrier blocks are smooth and moulded
 
-**Next:** The statue of welcome is a tan mannequin: a blank ball for a head, mitten hands, wide hips and a rippled skirt. The plate has a slim pale figure with a modelled face, a hem at the hips and open palms.
+**Next:** The statue lacks a finished face and fingers, seen close.
 
 ## A45411S
 
@@ -958,7 +966,7 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | 05 flower boxes and steps | fail | fail | extruded steps |
 | 06 trees and wall | fail | fail | twin columns |
 
-**Next:** The walls of the whole front are even beige with faint streaks; the photograph has bright plaster with patches, repairs and shifts of tone
+**Next:** The walls are an even beige. The photograph has bright plaster with patches and repairs.
 
 ## A47063S
 
@@ -975,6 +983,8 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 2. The wall panels are bright white and the woodwork is pale and weathered. In the scene the panels are dark grey under patchy shade, and the wood is orange-brown with a coarse, stretched grain, so the house looks gloomy.
 3. The lower eave is a thin, gently curved edge with a slim gutter. The scene has a fat straight red-brown pipe with heavy joints cutting across the front, and the upper roof tiles look like flat jagged cut-outs with oversized end ornaments.
 
+**Next:** Tall, dense trees should rise behind the roof, with a small Japanese building and gate at the right.
+
 ## CNAM-II-82
 
 **Japan · Garden side and annexe** · matters 2 of 5
@@ -990,6 +1000,8 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 2. The surroundings are wrong. The photograph has dark trees at left, a statue and conifer at right, and a thick black and white banded mast at the corner; the scene has a large plain gabled building at left, open street at right and no mast.
 3. The wall and fence patterns are too coarse and uniform. The photograph has dark boards in separate upright panels below the windows and a gridded bamboo gate; the scene has a loud continuous orange-brown herringbone, basket weave and a plain plank gate.
 
+**Next:** A long row of bamboo blinds hides the upper windows. The photograph shows tall, glazed, open ones.
+
 ## A45414S
 
 **Netherlands · The back and its lion** · matters 3 of 5
@@ -998,6 +1010,8 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 |---|---|
 | <img src="../../public/photos/thumbs/A45414S.webp" width="300" alt="Photograph A45414S"> | <img src="../../critique/pictures/A45414S/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
+
+**Next:** Nobody has judged this view yet.
 
 ## A45545
 
@@ -1008,6 +1022,8 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | <img src="../../public/photos/thumbs/A45545.webp" width="300" alt="Photograph A45545"> | <img src="../../critique/pictures/A45545/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
+**Next:** The figures on the piers are blurred in every photograph, so they are still rough.
+
 ## A45546
 
 **Netherlands · Porch, letters and lilies** · matters 3 of 5
@@ -1017,6 +1033,8 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | <img src="../../public/photos/thumbs/A45546.webp" width="300" alt="Photograph A45546"> | <img src="../../critique/pictures/A45546/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
+**Next:** Nobody has judged this view yet.
+
 ## A45631S
 
 **Netherlands · Across the pools** · matters 3 of 5
@@ -1025,3 +1043,5 @@ layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 |---|---|
 | <img src="../../public/photos/thumbs/A45631S.webp" width="300" alt="Photograph A45631S"> | <img src="../../critique/pictures/A45631S/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
+
+**Next:** Nobody has judged this view yet.

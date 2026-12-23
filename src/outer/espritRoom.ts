@@ -506,8 +506,12 @@ function shell(f: Form) {
     f.tube([[6.6, 2.93, 0.13], [9.2, 2.93, 0.13]], 0.009, 6)
     f.use('cloth', 0xe9e6dc)
     cloth(f, () => 6.68, (y) => 7.92 - 0.1 * (y - 1.95), [1.97, 2.925], 0.13, 8, 0.03)
-    f.use('plaster', 0x2c2b28)
-    f.quad([6.96, 2, -0.25], [9.05, 2, -0.25], [9.05, 2.95, -0.25], [6.96, 2.95, -0.25])
+    // It is a window on the hanging garden: the plate shows the curtain bright with
+    // day and a pool of light under it. The sides run through to the outer wall.
+    f.use('plaster', white)
+    f.box(8.005, 1.98, -0.145, 2.17, 0.04, 0.25)
+    f.box(8.005, 2.93, -0.145, 2.17, 0.04, 0.25)
+    for (const u of [6.94, 9.07]) f.box(u, 1.98, -0.145, 0.04, 0.99, 0.25)
   })
   // Ceilings, and the deck of the gallery.
   f.use('plaster', 0xe4e2da)

@@ -34,6 +34,29 @@ export const reineFinishes: Finish[] = ['wood', 'gloss', 'goods', 'wax', 'cloth'
 export const linaFinishes: Finish[] = ['gloss', 'goods', 'wax', 'cloth', 'silk', 'tulle']
 export const pleyelFinishes: Finish[] = ['gloss', 'lustre', 'goods', 'steel', 'cloth']
 export const jourdainFinishes: Finish[] = ['glaze', 'lustre', 'gloss', 'goods', 'wood', 'cloth']
+export const alexandreFinishes: Finish[] = [
+  'steel',
+  'iron',
+  'forge',
+  'gloss',
+  'goods',
+  'wax',
+  'cloth',
+  'silk',
+  'glaze',
+  'lustre',
+]
+
+export const acropoleFinishes: Finish[] = [
+  'steel',
+  'iron',
+  'forge',
+  'wax',
+  'glaze',
+  'gloss',
+  'goods',
+  'lustre',
+]
 
 // Three shares of one hammered metal, because an index reaches 65,535 corners.
 export const kissFinishes: Finish[] = [
@@ -83,8 +106,9 @@ export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = s
 export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
-  // Shaded lamps behind the window head light the goods evenly, day and night.
-  const lit = { map, vertexColors: true, emissive: 0xffe9c8, emissiveMap: map, emissiveIntensity: 0.17 }
+  // No lamp is known behind these windows, so the goods have daylight only. A lamp
+  // of zero strength keeps them in the program that other finishes share.
+  const lit = { map, vertexColors: true, emissive: 0xffe9c8, emissiveMap: map, emissiveIntensity: 0 }
   // Forged iron, waxed: a soft metal sheen that follows every hammer mark.
   const forged = () =>
     new T.MeshStandardMaterial({ ...lit, metalness: 0.8, roughness: 0.34, envMapIntensity: 1.4 })
@@ -109,7 +133,6 @@ export function stockMaterials(map: T.Texture, finishes = simultaneFinishes) {
     fur: () =>
       new T.MeshStandardMaterial({
         ...lit,
-        emissiveIntensity: 0.3,
         roughness: 0.95,
         side: T.DoubleSide,
         // Each hair covers a share of the samples, so its edge stays soft.

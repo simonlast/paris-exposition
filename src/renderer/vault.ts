@@ -92,7 +92,7 @@ export function withBounce(s: T.WebGLProgramParametersWithUniforms, floor: boole
       }
       vec4 response=texture2D(vaultTransfer,vec2(arc/48.,runM/16.));
       response*=response;
-      // Walk, Rol and Léon sun elevations, in ascending order. Blend
+      // Evening, Rol and Léon sun elevations, in ascending order. Blend
       // between the three estimates for any intermediate direction.
       vec3 direction=directionalLights[0].direction*mat3(viewMatrix);
       float westSun=smoothstep(.05,.5,-direction.x);

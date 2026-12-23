@@ -145,8 +145,13 @@ function apron(p, strips = 256, strata = 32) {
   return [pavingAlbedo * diffuse, pavingAlbedo * direct]
 }
 
+// The lowest of the three suns that reach in here, at six on a June evening. The
+// walk had it once. Its morning sun stands behind the bridge and sends nothing in.
+const evening = { x: -0.8999891072740318, y: 0.4336093767129977, z: -0.04474947166902481 }
+const sunOf = (id) => (id === 'evening' ? evening : parisLight(id).sun)
+
 function sunlight(patches, id) {
-  const { x, y, z } = parisLight(id).sun
+  const { x, y, z } = sunOf(id)
   // For these three suns every entering ray strikes the lining or paving
   // before the far end. Total direct flux must match the projected opening.
   assert.ok(x < 0 && -x * (spring + radius) < y * length, 'Sun outside the supported western range')
@@ -194,9 +199,9 @@ function bake(check) {
   const map = Buffer.alloc(count * 4)
   // RGBA stores square-root encoded incident irradiance per unit source.
   // Red includes the sky itself. GBA exclude direct sun, rendered at runtime.
-  for (const [k, id] of ['sky', 'walk', '751', 'A73764X'].entries()) {
+  for (const [k, id] of ['sky', 'evening', '751', 'A73764X'].entries()) {
     const direct = k === 0 ? skylight : sunlight(patches, id)
-    const sun = k === 0 ? 0 : parisLight(id).sun.y
+    const sun = k === 0 ? 0 : sunOf(id).y
     const source = direct.map((v, i) => v + (k === 0 ? ground[i][0] : sun * ground[i][1]))
     const total = solve(matrix, source)
     const reference = check && solve(matrix, source, total)

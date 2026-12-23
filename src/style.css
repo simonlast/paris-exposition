@@ -205,7 +205,7 @@ body.paired {
   inset: 0;
   pointer-events: none;
 }
-#pair :is(#frame, button, a) {
+#pair :is(#frame, #notes, button, a) {
   pointer-events: auto;
 }
 #frame {
@@ -230,6 +230,7 @@ body.paired {
 #pair footer {
   position: fixed;
   inset: auto 20px calc(12px + env(safe-area-inset-bottom));
+  margin-right: var(--beside, 0);
   display: grid;
   justify-items: center;
   gap: 2px;
@@ -252,12 +253,13 @@ small {
   min-height: 17px;
   text-align: center;
 }
-#pair #fromHere,
+#pair :is(#fromHere, #openNotes),
 #goPhoto {
   padding: 8px;
   opacity: 0.85;
 }
-:is(#fromHere, #goPhoto):hover {
+:is(#fromHere, #goPhoto, #openNotes):hover,
+#openNotes[aria-expanded='true'] {
   opacity: 1 !important;
   text-decoration: underline;
   text-underline-offset: 5px;
@@ -266,6 +268,11 @@ small {
   #pair #fromHere {
     position: absolute;
     right: 0;
+    bottom: 0;
+  }
+  #pair #openNotes {
+    position: absolute;
+    left: 0;
     bottom: 0;
   }
 }
@@ -277,8 +284,81 @@ small {
     gap: 14px;
     bottom: 6px;
   }
-  #pair #fromHere {
+  /* Beside open notes the credit gets a line of its own. */
+  #pair:has(#notes:not([hidden])) footer {
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+  #pair:has(#notes:not([hidden])) #pairCredit {
+    order: 1;
+    width: 100%;
+  }
+  #pair :is(#fromHere, #openNotes) {
+    white-space: nowrap;
     position: static;
+  }
+}
+
+#pair #closePair {
+  margin-right: var(--beside, 0);
+}
+#notes {
+  position: fixed;
+  right: 0;
+  width: var(--beside);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 22px 28px 40px;
+  background: #1f1d1b;
+  outline: none;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+#notes h3 {
+  margin: 26px 0 6px;
+  font: 600 19px/1.25 var(--serif);
+}
+#notes h3:first-child {
+  margin-top: 0;
+}
+#notes :is(p, ul) {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  white-space: pre-line;
+  opacity: 0.88;
+}
+#notes li + li {
+  margin-top: 6px;
+}
+#notes .dots {
+  list-style: disc;
+  padding-left: 16px;
+}
+#backNotes {
+  margin: -12px 0 4px -14px;
+}
+.mention {
+  text-decoration: underline;
+  text-decoration-color: #f4efe666;
+  text-underline-offset: 3px;
+}
+.mention span {
+  white-space: nowrap;
+}
+.mention img {
+  width: auto;
+  height: 28px;
+  margin-right: 7px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+@media (orientation: portrait) {
+  #notes {
+    width: 100%;
+    padding: 20px 20px 28px;
+    font-size: 15px;
   }
 }
 

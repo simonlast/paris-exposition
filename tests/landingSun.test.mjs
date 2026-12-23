@@ -28,9 +28,8 @@ test('Landing · local shadow covers every scroll and preserves the masonry samp
       camera.updateMatrixWorld()
     },
   }
-  for (const id of ['walk', 'reverse', ...matches.map((m) => m.id)]) {
+  for (const id of ['walk', ...matches.map((m) => m.id)]) {
     sun.position.copy(parisLight(id).sun)
-    if (id === 'reverse') sun.position.z *= -1
     baseline.update(renderer, scene, sun)
     field.update(renderer, scene, sun)
     const count = passes

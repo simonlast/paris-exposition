@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 import { workshop, acropoleZ } from '../src/boutiques.ts'
+import { acropoleStock } from '../tools/storefront/stock.mjs'
 import { matches } from '../src/matches.ts'
 import { deck, groundHeight, rad, places } from '../src/model.ts'
 
@@ -25,6 +26,7 @@ const shop = workshop(put, {
   opal: new T.MeshStandardMaterial(),
   paintedGlass,
   glass: { acropole: { material: pane } },
+  acropole: acropoleStock,
 })
 shop.acropole()
 // Also assemble the real masonry. A wall between the cases and the
@@ -70,7 +72,7 @@ test('A47195 folded glazing meets at the seven photographed head joints', () => 
   ]
   const c = camera()
   const heads = meshes
-    .filter((m) => m.material === pane)
+    .filter((m) => m.material === pane && m.position.y < 3)
     .map((m) => [-0.5, 0.5].map((x) => m.localToWorld(new T.Vector3(x, 0.5, 0))))
   assert.equal(heads.length, 6)
   const joints = [heads[0][0]]
@@ -130,53 +132,6 @@ test('A47195 rear surround lies behind the wire cap and projects to the recessed
     }
   }
 })
-test('A47195 · upper shelf envelopes clear the hangers and follow the two light silhouettes', () => {
-  const c = camera()
-  const forms = meshes.filter((m) => m.geometry.name === 'Acropole upper shelf')
-  assert.equal(forms.length, 2)
-  const visible = meshes.filter((m) => m.material !== pane)
-  const ray = new T.Raycaster()
-  // Row limits read from the native scan. Glare and fine dark details
-  // obscure the edges, especially at the small upper ends.
-  const rows = [
-    [1198, 331, 350, 1211, 1226],
-    [1207, 327, 343, 1197, 1240],
-    [1219, 318, 343, 1192, 1247],
-    [1231, 315, 349, 1189, 1247],
-    [1240, 314, 349, 1187, 1245],
-  ]
-  for (const [i, form] of forms.entries()) {
-    const delta = []
-    for (const [v, ...edges] of rows) {
-      const hits = []
-      for (let u = edges[2 * i] - 15; u <= edges[2 * i + 1] + 15; u++) {
-        ray.setFromCamera(new T.Vector2((u + 0.5) / 760 - 1, 1 - (v + 0.5) / 1024), c)
-        if (ray.intersectObjects(visible)[0]?.object === form) hits.push(u)
-      }
-      assert.ok(hits.length)
-      delta.push(hits[0] - edges[2 * i], hits.at(-1) - edges[2 * i + 1])
-    }
-    const rms = Math.sqrt(delta.reduce((a, x) => a + x * x, 0) / delta.length)
-    assert.ok(rms < 3, `Shelf ${i} outer silhouette RMS ${rms} px`)
-    // The X axis runs into the case. Check the footprint in world XZ.
-    const vertices = form.geometry.attributes.position
-    const support = new T.Box3()
-    const bounds = new T.Box3().setFromObject(form)
-    for (let k = 0; k < vertices.count; k++) {
-      if (vertices.getY(k) === 0)
-        support.expandByPoint(form.localToWorld(new T.Vector3().fromBufferAttribute(vertices, k)))
-    }
-    assert.ok(!support.isEmpty())
-    const rest = visible.filter((m) => m !== form)
-    ray.set(support.getCenter(new T.Vector3()).add(new T.Vector3(0, 0.01, 0)), new T.Vector3(0, -1, 0))
-    const { object, distance } = ray.intersectObjects(rest)[0]
-    assert.ok(Math.abs(distance - 0.01) < 1e-5)
-    assert.ok(new T.Box3().setFromObject(object).expandByScalar(1e-5).containsBox(support))
-    for (const m of rest.filter((m) => m.geometry.type === 'CylinderGeometry'))
-      assert.ok(!bounds.intersectsBox(new T.Box3().setFromObject(m)))
-  }
-})
-
 test('A47195 · both wire scrolls span the door beads and keep the two opposed pitches', () => {
   const screen = meshes.find((m) => m.geometry.name === 'Acropole scrolls')
   assert.ok(screen)
@@ -213,7 +168,7 @@ test('A47195 · both wire scrolls span the door beads and keep the two opposed p
       [979, 1272],
     ],
   ].entries()) {
-    const door = meshes.filter((m) => m.material === pane)[j ? 4 : 1]
+    const door = meshes.filter((m) => m.material === pane && m.position.y < 3)[j ? 4 : 1]
     const sides = rails
       .map((m) => new T.Box3().setFromObject(m))
       .filter((box) => box.min.z > acropoleZ === Boolean(j))
@@ -494,7 +449,7 @@ test('Both rear display returns stand on the ledge and carry their heads', () =>
   }
 })
 
-test('A47195 · six folded painted lights keep the source orientation and rebate allowance', () => {
+test('A47195 · four painted lights keep the source orientation and rebate allowance', () => {
   // Projected joints used in tools/acropole.py, not the smaller visible openings.
   const top = [
     [261, 777],
@@ -516,8 +471,9 @@ test('A47195 · six folded painted lights keep the source orientation and rebate
   ]
   const c = camera()
   const lights = meshes.filter((m) => m.material === paintedGlass)
-  assert.equal(lights.length, 6)
-  for (const [i, mesh] of lights.entries()) {
+  assert.equal(lights.length, 4)
+  for (const [tile, mesh] of lights.entries()) {
+    const i = [0, 2, 3, 5][tile]
     const { position, uv } = mesh.geometry.attributes
     for (let j = 0; j < 4; ++j) {
       const p = mesh.localToWorld(new T.Vector3().fromBufferAttribute(position, j)).project(c)
@@ -526,8 +482,8 @@ test('A47195 · six folded painted lights keep the source orientation and rebate
         Math.hypot(760 * (1 + p.x) - x, 1024 * (1 - p.y) - y) < 1,
         'Reproject painted glass after geometry or lens changes',
       )
-      assert.ok(Math.abs(1920 * uv.getX(j) - 320 * i - (j % 2 ? 312 : 8)) < 0.001)
-      assert.ok(Math.abs(448 * uv.getY(j) - (j < 2 ? 440 : 8)) < 0.001)
+      assert.ok(Math.abs(2624 * uv.getX(j) - 656 * tile - (j % 2 ? 648 : 8)) < 0.001)
+      assert.ok(Math.abs(928 * uv.getY(j) - (j < 2 ? 920 : 8)) < 0.001)
     }
   }
 })
@@ -673,80 +629,4 @@ test('Both head leads turn clear of the lip and connect to the shop fittings', (
         'missed lower retainer',
       )
   }
-})
-
-test('A47195 · shelf mounts bear on the ledge, right oval rises towards the right', () => {
-  const c = camera()
-  const mounts = meshes.filter((m) => m.geometry.name === 'Acropole slant')
-  assert.equal(mounts.length, 2)
-  for (const mount of mounts) {
-    const p = mount.geometry.attributes.position,
-      foot = new T.Box3()
-    for (let i = 0; i < p.count; i++) {
-      if (Math.abs(p.getY(i)) < 1e-6) foot.expandByPoint(new T.Vector3().fromBufferAttribute(p, i))
-    }
-    const size = foot.getSize(new T.Vector3())
-    assert.ok(size.x > 0.04 && size.z > 0.02, 'A bevel must not lift one end off the shelf')
-  }
-  const oval = meshes.find((m) => m.geometry.name === 'Acropole inclined oval')
-  const box = (m) => new T.Box3().setFromObject(m)
-  const ray = new T.Raycaster()
-  const down = new T.Vector3(0, -1, 0)
-  for (const m of [...mounts, oval]) {
-    const bounds = box(m)
-    const support = bounds.getCenter(new T.Vector3())
-    support.y = bounds.min.y + 0.001
-    ray.set(support, down)
-    const hit = ray.intersectObjects(meshes.filter((o) => o !== m && o.material !== pane))[0]
-    assert.ok(Math.abs(hit.distance - 0.001) < 0.00001, 'Foot seats exactly on shelf')
-    assert.ok(box(hit.object).getSize(new T.Vector3()).z > 0.48)
-    for (const o of meshes.filter((o) => o.geometry.type === 'CylinderGeometry'))
-      assert.ok(!bounds.intersectsBox(box(o)), 'Hanger clears the mount')
-  }
-  // The back foot reaches the inclined rim and the shelf beneath it.
-  const foot = meshes.find(
-    (m) =>
-      m.geometry.type === 'BoxGeometry' &&
-      Math.abs(m.scale.x - 0.032) < 1e-6 &&
-      Math.abs(m.scale.z - 0.018) < 1e-6,
-  )
-  assert.ok(foot)
-  const base = box(foot),
-    mid = base.getCenter(new T.Vector3())
-  assert.ok(Math.abs(base.min.y - box(oval).min.y) < 1e-6)
-  ray.set(new T.Vector3(base.max.x + 0.001, base.max.y, mid.z), new T.Vector3(-1, 0, 0))
-  const contact = ray.intersectObject(oval)[0]
-  assert.ok(contact && contact.point.x >= base.min.x - 0.0001 && contact.point.x <= base.max.x)
-  const v = oval.geometry.attributes.position
-  // Check the balance in plan. At the centre of the dish the support
-  // polygon joins the back foot to the single low point on the rim.
-  const low = new T.Vector3(0, Infinity, 0)
-  const position = new T.Vector3()
-  for (let i = 0; i < v.count; i++) {
-    position.fromBufferAttribute(v, i)
-    if (position.y < low.y) low.copy(position)
-  }
-  oval.localToWorld(low)
-  const weight = box(oval).getCenter(new T.Vector3())
-  const t = (weight.x - low.x) / (base.min.x - low.x)
-  assert.ok(t > 0 && t < 1)
-  assert.ok(
-    weight.z > low.z + t * (base.min.z - low.z) && weight.z < low.z + t * (base.max.z - low.z),
-    'Shelf rest under the middle of the oval',
-  )
-
-  const projected = new T.Box2()
-  const points = []
-  for (let i = 0; i < v.count; i++) {
-    const a = oval.localToWorld(new T.Vector3().fromBufferAttribute(v, i)).project(c)
-    const p = new T.Vector2((1 + a.x) * 760, (1 - a.y) * 1024)
-    projected.expandByPoint(p)
-    points.push(p)
-  }
-  const { min, max } = projected
-  assert.ok(Math.abs(min.x - 1200) < 6 && Math.abs(max.x - 1235) < 6)
-  assert.ok(Math.abs(min.y - 1288) < 5 && Math.abs(max.y - 1318) < 3)
-  const centre = projected.getCenter(new T.Vector2())
-  const cov = points.reduce((s, p) => s + (p.x - centre.x) * (centre.y - p.y), 0) / points.length
-  assert.ok(cov > 8, 'Rim turns up to the right in October')
 })

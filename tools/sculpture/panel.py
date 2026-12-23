@@ -13,6 +13,7 @@ and --mask takes one from a picture (white is kept).
 its left springing. --hollow r wraps it round the inside of an upright cylinder.
 cut keeps the heights as they are and leaves out all that lies behind the wall, for
 carving whose outline is not a rectangle.
+A `colour` in relief.npz, 8 bit BGR, goes to name-colour.webp for a stuff that is `painted`.
 round bends the panel about an upright column of that radius, whose axis is x 0, z 0.
 bend lays the panel round a drum of that radius, in metres. Its origin is then on
 the axis of the drum, and the wall of the drum is where z was 0.
@@ -110,6 +111,10 @@ def turn(n, x, y):
 
 v, f = sheet(h)
 lv, lf = fast_simplification.simplify(v, f, target_count=a.faces, agg=3)
+# One run can stop short of the target on rough carving.
+for agg in (3, 5, 7, 9):
+    if len(lf) > a.faces:
+        lv, lf = fast_simplification.simplify(lv, lf, target_count=a.faces, agg=agg)
 small = max(1, round((2 * R * C / a.far / 12) ** 0.5))
 fv, ff = fast_simplification.simplify(*sheet(cv2.resize(h, (C // small, R // small), interpolation=cv2.INTER_AREA)), target_count=a.far, agg=7)
 log('reduced', len(f), len(lf), len(ff), 'depth', round(float(h.max() - a.back), 3), 'm')
@@ -153,11 +158,20 @@ s = ndimage.gaussian_filter(s, 0.6)
 if 'tone' in d:
     s = s * np.clip((fit(d['tone'], mw // 2, mh // 2) - 0.62) / 0.36, 0.1, 1)
 Image.fromarray(np.round(s * 255).astype(np.uint8)).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)
+if 'colour' in d:
+    paint = cv2.resize(d['colour'], (mw, mh), interpolation=cv2.INTER_CUBIC)
+    Image.fromarray(paint[..., ::-1]).save(a.out + '-colour.webp', quality=88, method=6)
 ln = normals(lv, lf)
 edge = flat[:, 2] < a.back * 0.5
 g = n[np.clip((uv[:, 1] * R).astype(int), 0, R - 1), np.clip((uv[:, 0] * C).astype(int), 0, C - 1)]
 write.normals = turn(np.where(edge[:, None], ln, g), lv[:, 0], lv[:, 1])
 lv, fv = bend(lv), bend(fv)
+# A cut outline can start above the panel's foot. Stand it on its lowest point.
+foot = float(lv[:, 1].min())
+lv[:, 1] -= foot
+fv[:, 1] -= fv[:, 1].min()
+if foot > 0.005:
+    log('raise it by', round(foot, 3), 'm')
 if a.mirror and a.arch:
     lf, ff = lf[:, ::-1], ff[:, ::-1]
 if a.round:

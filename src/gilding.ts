@@ -56,10 +56,15 @@ export function loadGilding() {
   }))
 }
 
+export const tarnished = new T.Color(0xb0a27f)
+
 // All but the southwest casting are in bridge axes at the seat origin.
 // The unit below is the range of the signed positions in each packed mesh.
 export function gildedGroup(scene: T.Scene, x: number, y: number, z: number, geometry: Gilding) {
-  const material = new T.MeshStandardMaterial({ color: 0xe9af55, metalness: 0.89, roughness: 0.31 })
+  // The leaf of 1900 was dull in 1925: khaki in the sun (A73764X, blue over red
+  // 0.78 against the sky), brown in shade (A73765X, A47957S, A45522S). The bright
+  // gold of today is a later gilding.
+  const material = new T.MeshStandardMaterial({ color: tarnished, metalness: 0.28, roughness: 0.46 })
   // The survey volume cannot resolve the gaps between feathers. Local
   // visibility attenuates the environment, leaving direct sunlight live.
   material.onBeforeCompile = (shader) => {
@@ -95,6 +100,8 @@ export function gildedGroup(scene: T.Scene, x: number, y: number, z: number, geo
         float polish=giltNoise(6.*(giltSite.xy+.63*giltSite.z))*(1.-smoothstep(.03,.12,footprint));
         float grain=giltNoise(19.*(giltSite.yz-.77*giltSite.x))*(1.-smoothstep(.009,.037,footprint));
         float leaf=giltNoise(57.*(giltSite.zx+.41*giltSite.y))*(1.-smoothstep(.003,.013,footprint));
+        // Soot of twenty-five years stays wherever rain does not reach.
+        diffuseColor.rgb*=mix(vec3(.42,.39,.36),vec3(1.08),smoothstep(.25,.8,giltAccess+.5*polish));
         roughnessFactor+=.12*polish+.12*grain+.09*(1.-giltAccess);
       `,
         )

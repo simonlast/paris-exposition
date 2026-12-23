@@ -1,8 +1,18 @@
 # L’Acropole · six painted lights
 
-The only source pixels in the atlas are from [Auguste Léon’s 12 October 1925 Autochrome, A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-une-boutique-d-art-moderne/617a7a42cf8b8968b337a6c3), Musée départemental Albert-Kahn, CC0. The [1520 × 2048 public scan](../public/photos/full/A47195.jpg) supplies the clearest verified colour record here. [CNAM, Rue et jardin, plate XXVI](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/117/100/314/67/289#ill-27) credits Gerda Wegener and Leune. The oblique print corroborates disposition only. Rights reserved. Its pixels are excluded.
+Gerda Wegener painted them, with Leune, by [CNAM, Rue et jardin, plate XXVI](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/117/100/314/67/289#ill-27).
 
-Read from the street, the outer left group almost vanishes under glare. The first dark bird and scrollwork sit above the left door. A pair of figures meets the central fold. The second bird over the right door is much fainter, with the fruit group beyond it. The six openings have roughly 95–160 native pixels of colour across each. Enlarging the atlas cannot resolve what lies beneath white reflections. The left group remains provisional.
+## How they are drawn now
+
+22 December 2026. Only four lights are painted. The two over the doors hold an iron bird on clear glass, which A47195 alone had made look like paint.
+
+1. [Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-acropole.jpg) is sharp but grey and a link only. Each light is laid over the [Autochrome A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-une-boutique-d-art-moderne/617a7a42cf8b8968b337a6c3) (Auguste Léon, 12 October 1925, CC0) by a plane-to-plane fit.
+2. `tools/storefront/acropole_trace.py` follows the ridge of every pen line in both and stores it with its width in `acropole_glass.json`. No pixel of the link-only plate is kept.
+3. `tools/acropole.py` takes the colour from A47195 with the grain removed, and draws the lines over it. Append `--check` to compare bytes.
+
+Glare hides most of the outer left light in A47195. Its paint areas follow the Maciet plate, and its tints are inferred from the other three.
+
+The rest of this page is the study behind the first version, a mapping of A47195 alone. It has been replaced.
 
 ## Registration
 
@@ -22,6 +32,5 @@ Each row averages the six interiors equally. Use signed Pearson correlation betw
 
 ## Repeat
 
-- Use `python tools/acropole.py` to bake or append `--check` for byte comparison. The study used NumPy 2.5.5, SciPy 1.18.1, Pillow 13.0.0 and libwebp 1.6.0. Different encoders may change bytes. The 120,594-byte 1920 × 448 atlas replaces the scene’s request for a 929,855-byte scan. The archive remains unchanged.
 - Run `node --test tests/acropole.test.mjs` to check projected vertices and atlas orientation. Reproject the corners if the lens or glazing changes.
 - Run `python research/acropole-panels.py frame.png` on the native A47195 render or a 1100 × 370 crop at (225,735) from its upper left. Check the margins separately at 3× on (255,774,360,290) and (913,774,360,290). At 1260 × 810, eye 1.62 m, check x,z,yaw,pitch (5.68,−24.125,90,21), (7.1,−25.55,120,35), (7.6,−24.125,90,47) and (7.78,−23.221,90,49).

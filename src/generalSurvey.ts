@@ -74,6 +74,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47908',
+    ev: 1,
     name: 'Britain · Hall of honour',
     scope: 'Opening A, pottery columns and the gallery · sculpture waits',
     preview: true,

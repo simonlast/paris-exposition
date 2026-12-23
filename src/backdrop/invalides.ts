@@ -3,12 +3,12 @@ import { forecourt } from './invalidesCourt.ts'
 import { northFront } from './invalidesFront.ts'
 
 // A45492 has the whole Hôtel far darker than the pavilions in front of it.
-const stone = 0x685d4c,
+const stone = 0x5e5547,
   pale = 0x786d59,
   slate = 0x3a3f47,
   // Last regilded in 1869. Postcard 696 shows a dome darker than the sky in
   // every part, so the leaf is dull and the lead has weathered.
-  gilt = 0x8f6f3a,
+  gilt = 0x6b5c3d,
   lead = 0x4c4e4c
 
 // Hôtel des Invalides from the esplanade. The north front, court ranges and

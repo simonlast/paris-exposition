@@ -16,6 +16,7 @@ const checks = [
   'npm run check:statues',
   'npm run check:log',
   'npm run check:record',
+  'npm run check:notes',
   'node tools/fascia.mjs --check',
   'node tools/amours.mjs --check',
   'node tools/landingSky.mjs --check',

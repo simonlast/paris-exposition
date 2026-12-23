@@ -950,31 +950,8 @@ const species = {
     coarse: 2.6,
     forms: 2,
   },
-  // The close bushy row on Pomone's terraces: small leaves on every shoot and
-  // single warm flowers among them. A45587S.
-  garland: {
-    grow: (w: Weave) =>
-      shrub(w, {
-        height: 0.6,
-        spread: 0.52,
-        leaders: 9,
-        shoots: 12,
-        leaves: 14,
-        length: 0.046,
-        width: 0.021,
-        dark: [0.07, 0.1, 0.035],
-        fresh: [0.18, 0.225, 0.085],
-        tip: [0.23, 0.26, 0.11],
-        bare: 0.04,
-        upright: 0.6,
-        sag: 0.05,
-        bloom: 0.15,
-        flower: 0.017,
-      }),
-    near: 10,
-    coarse: 3.4,
-    forms: 3,
-  },
+  // The row on Pomone's terraces: upright shoots with narrow leaves. A45588S.
+  willowleaf: { grow: (w: Weave) => spindle(w, { dark: [0.042, 0.066, 0.03], fresh: [0.27, 0.315, 0.165], long: 0.29, leaf: 0.046, wide: 0.34, spread: 0.12, shoots: 10, nodes: 13 }), fine: 2, near: 7, coarse: 2.6, forms: 5 },
   // Knee to waist high, with long pointed leaves in loose whorls, before the
   // plinth of Pomone's salon. A45587S.
   bay: {
@@ -1114,6 +1091,10 @@ const species = {
   spindle: { grow: (w: Weave) => spindle(w), fine: 1.4, near: 5, coarse: 2.6, forms: 5 },
   // The loose shrubs before it: branching, with a skin of small drooping leaves.
   bigleaf: { grow: (w: Weave) => spindle(w, { dark: [0.05, 0.08, 0.035], fresh: [0.23, 0.275, 0.14], long: 0.2, leaf: 0.041, wide: 0.6, spread: 0.17, shoots: 13, nodes: 9, droop: 0.75 }), fine: 1.6, near: 5.5, coarse: 2.4, forms: 6 },
+  // Dark shrubs in shade, at the foot of the Lambert stand.
+  darkSprig: { grow: (w: Weave) => spindle(w, { dark: [0.036, 0.054, 0.026], fresh: [0.125, 0.16, 0.07], long: 0.23, leaf: 0.036, wide: 0.52, spread: 0.15, shoots: 10, nodes: 11, droop: 0.2 }), fine: 1.4, near: 5, coarse: 2.6, forms: 6 },
+  // The young shoots of privet, small and dull.
+  privetSprig: { grow: (w: Weave) => spindle(w, { dark: [0.064, 0.084, 0.038], fresh: [0.3, 0.33, 0.175], long: 0.19, leaf: 0.028, wide: 0.5, spread: 0.15, shoots: 13, nodes: 12, droop: 0.3 }), fine: 1.4, near: 5, coarse: 2.5, forms: 6 },
   // Large soft leaves that hang, for the deep bank under a window.
   bankleaf: { grow: (w: Weave) => spindle(w, { dark: [0.055, 0.088, 0.038], fresh: [0.22, 0.275, 0.125], long: 0.3, leaf: 0.074, wide: 0.66, spread: 0.15, shoots: 7, nodes: 9, droop: 1.15 }), fine: 2, near: 7, coarse: 2.2, forms: 5 },
   fringe: { grow: fringe, fine: 1.6, near: 9, coarse: 2.4, forms: 6 },
@@ -1122,7 +1103,7 @@ const species = {
   // A low edging with small silver leaves.
   silver: { grow: (w: Weave) => spindle(w, { dark: [0.2, 0.235, 0.17], fresh: [0.6, 0.62, 0.5], long: 0.1, leaf: 0.024, spread: 0.12, wide: 0.6 }), fine: 1.4, near: 4, coarse: 2.6, forms: 4 },
   tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
-  hollyhock: { grow: hollyhock, fine: 4, near: 15, coarse: 2, forms: 4 },
+  hollyhock: { grow: hollyhock, fine: 3, near: 7, coarse: 1.7, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
   rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
@@ -1165,6 +1146,8 @@ const singles = new Set<Species>([
   'spindle',
   'silver',
   'bigleaf',
+  'privetSprig',
+  'darkSprig',
   'bankleaf',
   'fringe',
   'greyleaf',
@@ -1177,7 +1160,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'willowleaf', 'bay', 'spray', 'caneRose', 'petunia', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1612,10 +1595,10 @@ function beddingMaterial(clock: { value: number }) {
         }
         if(summerTime>0.){
           vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
-          float phase=dot(world.xz,vec2(.16,-.07))+.74*summerTime;
+          float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;
           float gust=.16+.84*smoothstep(.35,1.45,sin(phase)+.52*sin(phase*1.43+world.z*.08));
           float own=world.x*9.+world.z*7.;
-          vec3 drift=smoothstep(0.,.7,summerTime)*data.y*gust*(vec3(-.93,.12,.36)*(.02+.01*sin(phase*2.7+own))
+          vec3 drift=.4*smoothstep(0.,.7,summerTime)*data.y*gust*(vec3(.93,.12,-.36)*(.02+.01*sin(phase*2.7+own))
             +.004*vec3(sin(5.1*summerTime+own),cos(4.3*summerTime+own*1.7),sin(4.7*summerTime+own*1.3)));
           mat3 place=mat3(instanceMatrix);
           transformed+=(drift*place)/vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
@@ -1695,6 +1678,10 @@ function beddingMaterial(clock: { value: number }) {
           }
           // Undersides are paler and duller.
           if(!gl_FrontFacing) tissue=mix(tissue,vPlant.y>.5 ? tissue*vec3(1.2,1.15,1.35)+.012 : tissue*vec3(1.1,1.1,1.2)+.006,blade);
+          // Real leaves in the sun return some red and blue with their green: about 3 parts
+          // of red and 1.5 of blue to 4 of green for box and chestnut.
+          float grey=dot(tissue,vec3(.35,.6,.05));
+          tissue=mix(tissue,vec3(grey),.2*blade*(1.-petal)*step(tissue.r,tissue.g));
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
@@ -1740,6 +1727,9 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk);
+            // Wax and hairs scatter some of the sun before it meets any green, so lit
+            // leaves are pale beside the shade between them (as in treeCrown.ts).
+            reflectedLight.directDiffuse+=blade*(1.-petal)*(gl_FrontFacing?.06:.03)*vec3(1.,1.,.88)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
             reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.66+.12+glow);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
@@ -1753,7 +1743,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <aomap_fragment>',
           `#include <aomap_fragment>
-          reflectedLight.indirectDiffuse*=mix(mix(.34,1.62,open*open)*mix(vec3(.86,1.04,.74),vec3(1.),open)*(.35>blade ? .8 : 1.),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
+          reflectedLight.indirectDiffuse*=mix(mix(.4,1.62,open*open)*mix(vec3(.89,1.02,.77),vec3(1.),open)*(.35>blade ? .8 : 1.6),vec3(1.6,1.5,1.2)*mix(.3,1.,open*open),turf);`,
         )
   }
   m.customProgramCacheKey = () => 'bedding'
@@ -2004,7 +1994,21 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   const within = new NearLeaves(scene, material)
   const asked = V(Infinity, 0, 0)
   beds = []
-  const drawn: { near: Close[]; sketches: T.InstancedMesh[]; ball: T.Sphere; end: number }[] = []
+  const drawn: { near: Close[]; sketches: T.InstancedMesh[]; ball: T.Sphere; away: Away }[] = []
+  // From the air a bed is a few pixels deep. There every third plant stands for
+  // its neighbours too, and all plots of one kind in a wide cell are one mesh.
+  type Away = { kind: Species; plants: Required<Seedling>[]; end: number; mesh?: T.InstancedMesh; ball: T.Sphere }
+  const wideCell = 48
+  const aways = new Map<string, Away>()
+  const away = (kind: Species, plants: Required<Seedling>[]) => {
+    const [{ x, z }] = plants
+    const key = [kind, Math.floor(x / wideCell), Math.floor(z / wideCell)].join()
+    if (!aways.has(key))
+      aways.set(key, { kind, plants: [], end: small.has(kind) ? 120 : 180, ball: new T.Sphere() })
+    const group = aways.get(key)!
+    group.plants.push(...plants.filter((_, i) => i % 3 === 0))
+    return group
+  }
   const matrix = new T.Matrix4(),
     turn = new T.Quaternion(),
     lean = new T.Quaternion(),
@@ -2108,7 +2112,16 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       if (late) beds.push({ bed, ball, build: () => build(nearby[0]) })
       return bed
     }).filter(({ own }) => own.length)
-    drawn.push({ near, sketches, ball, end: small.has(kind) ? 120 : 180 })
+    drawn.push({ near, sketches, ball, away: away(kind, plants) })
+  }
+  for (const group of aways.values()) {
+    const wider = group.plants.map((p) => ({ ...p, size: 1.7 * p.size, height: 1.1 * p.height }))
+    const { meshes } = raise(group.kind, 0, wider, ladder(group.kind).slice(-1))
+    group.mesh = meshes[0]
+    group.mesh.name += ' from the air'
+    group.mesh.visible = false
+    group.ball = group.mesh.boundingSphere!
+    scene.add(group.mesh)
   }
   // By these distances the shader has let down the blades a level lacks.
   const grassLevel = (distance: number) => (distance < 4 ? 0 : distance < 23 ? 1 : distance < 40 ? 2 : 3)
@@ -2141,7 +2154,9 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       const level = grassLevel(eye.distanceTo(center) - radius)
       for (const [i, mesh] of levels.entries()) mesh.visible = i === level
     }
-    for (const { near, sketches, ball, end } of drawn) {
+    for (const { mesh, ball, end } of aways.values())
+      mesh!.visible = zoom * (eye.distanceTo(ball.center) - ball.radius) >= end
+    for (const { near, sketches, ball, away } of drawn) {
       const distance = zoom * (eye.distanceTo(ball.center) - ball.radius)
       const nearby = distance < close
       for (const plants of near) {
@@ -2150,7 +2165,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       }
       // The sketches also serve the sun and the mirrors.
       for (const [i, mesh] of sketches.entries()) {
-        mesh.visible = distance < end
+        mesh.visible = !away.mesh!.visible
         if (!nearby && distance < remote === !i) mesh.layers.enable(closeCity)
         else mesh.layers.disable(closeCity)
       }
