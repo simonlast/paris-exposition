@@ -19765,6 +19765,30 @@
      "The striped awning and the metal lamp stand at the lower right are missing"
     ],
     "holds": "The building is open to view again without false trunks, sun and leaf shadow model its plaster, and climbers, shrubs and flower boxes are lush"
+   },
+   {
+    "release": "release-30",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 1.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "Just outside the frame, at the foot of the steps on the left, the ground is open: you look down through it onto a stone wall and water",
+     "The chestnut branch is right in place, but its twigs are black and angular, its leaves few and stiff, and it is thinner at the left than in the photograph",
+     "The arched window is a dead black hole",
+     "The gateway's left jamb glows orange",
+     "The brass lamp and the striped awning at the right are missing",
+     "Large trees at the left where the photograph has low, distant ones; two tall windows at the right that it doesn't show"
+    ],
+    "holds": "The chestnut frames the top and right with light coming through its leaves, the porch and stairs darken toward the back"
    }
   ],
   "pictures": [
