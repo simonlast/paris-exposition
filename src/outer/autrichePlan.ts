@@ -45,7 +45,8 @@ export const hallRoom = {
 // The reception room, its lining and doors. Heights count from the same sill.
 export const receptionRoom = { w: 19.65, e: 26.74, n: 0.36, s: 5.49, h: 4.14, door: 23.15, half: 0.75, top: 2.22, niche: 2.4, window: [2.03, 3.82] } as const
 // Anton Hanak's bronze on its block, from photograph 258867: the camera solved on the walls of the
-// room gives the block to a centimetre or two and 2.40 m for the bronze with its base.
+// room gives the block to a centimetre or two and 2.38 m for the bronze with its base. He rests
+// (src/sculptureSites.ts), and the block is not drawn without him.
 export const hanak = { x: 23.31, z: 4.1, half: 0.244, block: 0.528 } as const
 // The two show halls south of it, with the way out to the covered passage and the little room of
 // papers at the east end (photographs 259252, 259253, 260036 and a coloured picture). Heights
@@ -203,7 +204,6 @@ function roomsHit(box: Box) {
     // The long hall, then the wall between the two rooms with its door.
     box(hall.l, a, hall.n, hallRoom.n) || box(hall.l, hallRoom.south[0], hallRoom.s, out) || box(hallRoom.south[1], a, hallRoom.s, out) || box(hall.l, hallRoom.w, hall.n, out) ||
     box(a, w, hall.n, b[0]) || box(a, w, b[1], out) ||
-    box(hanak.x - hanak.half, hanak.x + hanak.half, hanak.z - hanak.half, hanak.z + hanak.half) ||
     hallRoom.desks.some((d) => box(d - hallRoom.desk.long, d, hallRoom.middle - hallRoom.desk.w / 2, hallRoom.middle + hallRoom.desk.w / 2)) ||
     [-1, 1].some((k) => box(door + k * niche - 0.5, door + k * niche + 0.5, hall.n, n + 0.43) || box(door + k * niche - 0.5, door + k * niche + 0.5, s - 0.43, out))
   )

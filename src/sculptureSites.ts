@@ -625,6 +625,7 @@ const resting = new Set([
   'club-elements',
   'court-garland',
   'petit-venus',
+  'hanak',
 ])
 export const sites = placed.filter((s) => !resting.has(s.cast) || 'drawResting' in globalThis)
 
