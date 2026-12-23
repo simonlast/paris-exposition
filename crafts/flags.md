@@ -5,8 +5,9 @@
 ## Best method
 
 - **Record soft cloth, keep every moment.** `tools/flags/cloth.mjs` hangs a sheet of wool bunting from its rope: 170 g to the square metre, 25 N/m of shear and 1.5e-4 N·m of bending, folds that touch, slide and never pass through each other, and air that pushes on each face. `node tools/flags/bake.mjs` closes 28.8 seconds of it into a loop and packs all 288 moments, to within 3 mm, in `src/flags/cloth.bin`. The scene plays them back on the graphics card, on a smooth curve through four moments.
-- **Close the loop with the cloth itself.** Every kind runs for two minutes or more. `bake.mjs` picks the stretch of 28.8 seconds with the fewest tangles whose ends hang most alike, and then leads the cloth, more and more over its last twelve seconds, back to how it hung at the start, with its folds still kept apart. `tools/flags/tangle.mjs` counts the threads that pass through a face. A tidy flag has fewer than ten. `CLOSE=1` closes a loop again without running the cloth.
-- **A relatively still summer day.** Simon asks for very subtle movement. The air is almost still, with small eddies from half a metre to four metres, and two soft breaths in half a minute (`summer` in `tools/flags/kinds.mjs`). The cloth stirs, a breath lifts part of it, and it falls back into other folds. Nothing swings far from its pole.
+- **Close the loop with the cloth itself.** Every kind runs for more than two minutes. `bake.mjs` tries the stretches of 28.8 seconds that begin at rest, leads the cloth over the last twelve seconds back to how it hung at the start, with its folds still kept apart, and keeps the cleanest. `tools/flags/tangle.mjs` counts the threads that pass through a face. A tidy flag has fewer than ten. `CLOSE=1` closes a loop again without running the cloth.
+- **Quite still, then a light breeze.** Simon wants flags that are totally still at times and move a bit every so often. A recording holds two light breezes with no air at all between them (`summer` in `tools/flags/kinds.mjs`), so the cloth is at rest at its start and halfway. `src/flags/breeze.ts` keeps each flag waiting at a rest, without any movement, until the next breeze reaches it. One crosses the fair about every 42 seconds, at 3 m a second, so neighbours catch it a moment apart. All of it follows from the clock.
+- **Still must mean still.** A net that never comes to rest without wind has an error in its solver, and swings too much in wind as well. Check it in still air before anything else. Smaller nets need softer cloth and finer steps.
 - **Soft means soft.** Cloth in a simulation is almost always far too stiff. Ours was 3,000 times too hard to bend, and looked like oilcloth until that was found. Check a new cloth in a stronger breeze against film of a real flag.
 - **Pick a kind** from `tools/flags/kinds.mjs`: `streamer` (8.4 by 1.9 m), `calm` (a pointed pennant, 6 by 1.1), `limp` (a large flag in still air), `square` (an ordinary flag), `swallow`, `pennon`, `bunt` (a string of small ones), `strip` (narrow, gathered on a short arm) and `gonfalon` (a tapered banner on a bar, tied in at the foot). The two pleats at the foot of a `gonfalon` come from `pleats` in its cut. Any kind can be drawn larger or smaller. Add a kind only when a photograph shows a cloth that hangs in another way.
 - **Hang it** with `mast(pole, x, y, z, { kind, design, drop, size })` from `src/flags/mast.ts`, inside the frame of the building. It builds the pole with its taper, cap, ropes, cleat and toggles. For a pole that stands already use `raise(…)`. A building whose shape is made by a worker (Poland, Spain, the Soviet Union) must call these outside that shape, see `src/cours/index.ts`.
@@ -81,6 +82,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45530](https://c
 - 22 December 2026: “flags need work everywhere, we should have an expert entry for flags, which need to subtly move and be more realistic”.
 - 22 December 2026, on the first film: “The flag is a bit better, but it still feels quite stiff, to be honest. It doesn't look real.”
 - 22 December 2026: “maybe we just need to spend a lot more effort on the recording”, and “the waving should be subtle … like the leaves and the foliage and the flags can like very subtly move, but it should be like sort of a relatively still summer day”.
+- 23 December 2026: “i think the flags should sometimes be totally still, and then move every so often a bit”.
 
 ## Tried and dropped
 
@@ -99,6 +101,7 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A45530](https://c
 | Every small pennant alike | Reads as a pattern at once. Size, spacing, dye and turn now vary along the string |
 | A flat strip on an arm | Looked like a painted board. It is gathered at the arm and hangs in folds |
 | A flag placed from one photograph | Two stood twice: the line of sight met another mast further away. Look for the mast behind first |
+| Going through the threads forwards and backwards by turns | Meant to even out errors. It drove the small flags round their pole for ever |
 
 ## Next
 

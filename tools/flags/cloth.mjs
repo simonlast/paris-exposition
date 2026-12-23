@@ -37,7 +37,7 @@ function air({ still = 0.3, breaths = [], turn = 0, rough = 0.4, seed }, loop) {
       // It comes a little faster than it dies away.
       if (x > -0.4 && x < 0.6) v += strong * sin((PI * (x + 0.4) ** 0.8) / 1) ** 2
     }
-    return max(0.05, v)
+    return max(0, v)
   }
   let whole = 0
   const ticks = Math.round(loop * 60)
@@ -87,8 +87,11 @@ function air({ still = 0.3, breaths = [], turn = 0, rough = 0.4, seed }, loop) {
     drift = 0,
     now = 0
   return {
-    at(t) {
-      speed = speedAt(t)
+    get speed() {
+      return speed
+    },
+    at(t, gust = 1) {
+      speed = gust * speedAt(t)
       veer =
         turn +
         0.3 * sin((2 * PI * 2 * t) / loop + phase[2]) +
@@ -113,7 +116,8 @@ function air({ still = 0.3, breaths = [], turn = 0, rough = 0.4, seed }, loop) {
         v += s * eddies[k + 4]
         w += s * eddies[k + 5]
       }
-      const stir = rough * (0.2 + speed) * even
+      // No wind, no eddies.
+      const stir = rough * (min(0.2, speed) + speed) * even
       out[0] = speed * cos(veer) + stir * u
       out[1] = stir * v
       out[2] = speed * sin(veer) + stir * w
@@ -124,7 +128,19 @@ function air({ still = 0.3, breaths = [], turn = 0, rough = 0.4, seed }, loop) {
 // spec.rest(u, v) lays the cloth out flat, in metres. spec.start(u, v) hangs it.
 // spec.held(i, j) says which points the rope or the bar keeps in place.
 export function hang(spec) {
-  const { nx, ny, rest, start, held, weight = 0.17, pole, seconds, settle = 8, fps = 10 } = spec
+  const {
+    nx,
+    ny,
+    rest,
+    start,
+    held,
+    weight = 0.17,
+    pole,
+    seconds,
+    settle = 8,
+    shake = 0,
+    fps = 10,
+  } = spec
   const n = (nx + 1) * (ny + 1)
   const id = (i, j) => j * (nx + 1) + i
   const p = new Float64Array(3 * n),
@@ -227,7 +243,8 @@ export function hang(spec) {
   const speeds = new Float64Array(3 * n)
   // The air's push, from how fast it meets each face.
   function blow(t) {
-    wind.at(t)
+    // The first minute blows harder, to shake out the folds it was hung with.
+    wind.at(t, t < settle + shake ? 2 : 1)
     push.fill(0)
     for (let k = 0, f = 0; k < faces.length; k += 3, f++) {
       const a = 3 * faces[k],
@@ -320,9 +337,11 @@ export function hang(spec) {
   function step(t, k) {
     if (k % 4 === 0) blow(t)
     q.set(p)
+    // Wool rubs on wool. In still air this brings a cloth to rest within seconds.
+    const lost = 0.25 + 4 * max(0, 1 - wind.speed / 0.1)
     for (let i = 0; i < n; i++) {
       if (!inverse[i]) continue
-      const slow = 1 - 0.25 * dt
+      const slow = 1 - lost * dt
       for (let e = 0; e < 3; e++) {
         speeds[3 * i + e] =
           (speeds[3 * i + e] + dt * (push[3 * i + e] * inverse[i] - (e === 1 ? 9.81 : 0))) * slow

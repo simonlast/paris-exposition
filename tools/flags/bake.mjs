@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { squeeze, unsqueeze } from '../../src/flags/squeeze.ts'
 import { hang } from './cloth.mjs'
-import { kinds, look } from './kinds.mjs'
+import { kinds, look, shake } from './kinds.mjs'
 import { tangles } from './tangle.mjs'
 
 const root = new URL('../../', import.meta.url)
@@ -49,8 +49,9 @@ function run(name) {
   if (fresh) {
     const { frames, nx, ny, fps } = hang({
       ...spec,
+      shake,
       loop: spec.seconds,
-      seconds: spec.seconds + (spec.look ?? look),
+      seconds: spec.seconds + look,
     })
     keep(name + '.f32', frames)
     writeFileSync(at, JSON.stringify({ nx, ny, fps, count: frames.length }))
@@ -88,7 +89,9 @@ function close(frames, spec, length, { nx, ny, fps }) {
     return 100 * Math.sqrt(sum / (back / 6 + 1)) + threads / count / 10
   }
   const starts = []
-  for (let from = back; from + length < frames.length; from += 3) starts.push([cost(from), from])
+  // A loop begins at rest, so it is a whole number of breezes that lie past the shaking.
+  for (let from = Math.round(shake * fps); from + length < frames.length; from += length)
+    starts.push([cost(from), from])
   starts.sort((a, b) => a[0] - b[0])
   // The best three that lie apart are tried.
   const tries = []
