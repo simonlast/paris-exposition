@@ -24,6 +24,12 @@ float lies(vec2 p,float blur){
   vec2 a=mat2(.8,.6,-.6,.8)*p, b=mat2(.342,-.94,.94,.342)*p;
   return 1.1*texture(wearMap,a*.287+.13,blur).b+.9*texture(wearMap,b*.0817+.41,blur).b-1.;
 }
+// The same without what is wider than a hand's breadth or two, for clods and heel marks.
+float clods(vec2 p,float px){
+  vec2 a=mat2(.8,.6,-.6,.8)*p*.71, b=mat2(.342,-.94,.94,.342)*p*.43;
+  float own=log2(max(px*512.,1.));
+  return 1.9*(texture(wearMap,a).b-textureLod(wearMap,a,max(own,6.)).b+texture(wearMap,b).b-textureLod(wearMap,b,max(own,5.5)).b);
+}
 // 'lane' is metres across and along the traffic, 'more' extra loose stone, 'uneven' how roughly it lies.
 Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven){
   Dusty d; float px=max(length(dx),length(dy));
@@ -36,7 +42,9 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   float far=smoothstep(.014,.075,px);
   ribs=mix(ribs,.45,.8*far); pale*=1.-.6*far;
   float amount=clamp(mix(.25,.74,ribs)*(1.-.5*pale)+.1*(broad-.5)+more,0.,.95);
-  float bed=lies(p,0.);
+  float slow=lies(p,0.), small=clods(p,px), bed=.38*slow+small;
+  // Small hollows, a few to a pace, where the stones were kicked out.
+  float pock=smoothstep(.42,.8,-small-.12*slow);
   // Loose stone lies in the thick places, and the hollows are trodden bare.
   amount=clamp(amount+.42*uneven*bed,0.,.97);
   d.loose=amount;
@@ -49,7 +57,7 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   ks=mix(vec3(1.),ks,.78); ks=max(ks,.55+.3*(ks-.55));
   float tone=(.94+.12*broad)*(.97+.06*texture(wearMap,p*.53+.2).b)*(.97+.06*texture(wearMap,p*1.9).b)*(1.+.17*pale)*(1.-.08*ribs);
   d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*(.74+.5*st.height),s);
-  d.colour*=max(.5,1.+.36*uneven*bed);
+  d.colour*=max(.5,1.+.3*uneven*bed)*(1.-.18*uneven*pock);
   d.tilt=mix(dust.tilt*1.1,st.tilt*1.15,s);
   // Each stone throws its own short shadow.
   float near=1.-smoothstep(.004,.014,px); d.sun=1.;
