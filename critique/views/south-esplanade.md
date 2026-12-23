@@ -869,7 +869,20 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 5. The chairs stand like a tidy fence
 6. The lettering is bold and dark, where the plate has it faint, and the white trellis is missing
 
-**Next:** The stepped gallery behind the dome is grey. The photograph has it brilliant white.
+**release 40, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The east side of the avenue is flat, pale grey. In the photograph it lies nearly black in the shade
+2. The dome is as smooth as a balloon, with ribs like pipes
+3. The walls are even planes without wear, and sunlit stone is hardly brighter than shade
+4. The middle cone of the left row is missing and lays bare a lumpy relief beside the lamp
+5. A row of small blocks runs under the cornice of the pavilion, where the photograph has none
+6. The stacked chairs are one chair repeated at even distances
+7. The wheel marks and the gravel are stretched and blurred
+8. At the right edge stands a tower that the photograph does not show
+
+**Next:** The east side of the avenue is a flat, pale grey. In the photograph it lies nearly black in the shade.
 
 ## A45520S
 

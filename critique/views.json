@@ -18004,6 +18004,32 @@
      "The lettering is bold and dark, where the plate has it faint, and the white trellis is missing"
     ],
     "holds": "A blue sky with modelled clouds over neutral stone and road, and firm darks in the evergreens"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The east side of the avenue is flat, pale grey. In the photograph it lies nearly black in the shade",
+     "The dome is as smooth as a balloon, with ribs like pipes",
+     "The walls are even planes without wear, and sunlit stone is hardly brighter than shade",
+     "The middle cone of the left row is missing and lays bare a lumpy relief beside the lamp",
+     "A row of small blocks runs under the cornice of the pavilion, where the photograph has none",
+     "The stacked chairs are one chair repeated at even distances",
+     "The wheel marks and the gravel are stretched and blurred",
+     "At the right edge stands a tower that the photograph does not show"
+    ],
+    "holds": "The plain, recessed door, the pale lettering on pale stone, the dark, ragged cones and the soiled gutter"
    }
   ],
   "pictures": [

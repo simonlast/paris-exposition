@@ -1448,6 +1448,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "the clay figures, then blank white paving and milky trees"
+      },
+      "A45504S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "surfaces: the balloon dome and even walls"
       }
     }
   }
