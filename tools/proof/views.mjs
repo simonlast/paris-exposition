@@ -16,6 +16,10 @@ export const close = [
   // Under the old elms (A45415) and close to the shrubs of the Gant garden.
   ['elms', [-68.13, 355.05, 1.61, 11.4, 8]],
   ['shrubs', [21.2, 150.2, 1.7, 40, 0]],
+  // Plaster and stone of the Form pavilions: Spain, the Alsace house, Algeria.
+  ['spain-wall', [-187.47, -114.49, 1.62, 133, 0]],
+  ['alsace-steps', [-301.63, -72.87, 1.62, 118, 1]],
+  ['algeria-porch', [-572.69, -19.54, 1.62, 58, -1]],
 ].map(([name, pose]) => ({ name, view: view(pose) }))
 
 const between = (from, to, count) =>

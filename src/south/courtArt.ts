@@ -1,24 +1,8 @@
-// Bronzes and carved panels for the Cour des Métiers.
+// Carved panels and jars for the Cour des Métiers.
 import * as T from 'three'
 import atlas from './liftAtlas.json' with { type: 'json' }
 import { lifted } from './lifts.ts'
-import { Path, Shape, ExtrudeGeometry } from 'three'
-import {
-  ball,
-  blend,
-  block,
-  clamp,
-  dice,
-  ease,
-  figure,
-  frieze,
-  fuse,
-  limb,
-  model,
-  painted,
-  sheet,
-  slab,
-} from '../southKit.ts'
+import { clamp, frieze, fuse, sheet } from '../southKit.ts'
 
 const mix = (a: number, b: number, t: number) => {
   t = clamp(t)
@@ -93,69 +77,6 @@ export function crafts(seed: number) {
       return [x, y, edge < 0.03 ? 0.06 : 0.055 * f(x, y)]
     },
     (_x, _y, z) => mix(0xdbd1bd, 0xfffaf0, clamp(z / 0.03)),
-  )
-}
-export const bronzes = [
-  () =>
-    model(
-      blend(
-        0.05,
-        figure(1.28, 0.1, [0.35, 0.9]),
-        limb([0.27, 0.95, 0.2], [0.34, 0.08, 0.3], 0.02),
-        block([0, -0.03, 0.02], [0.3, 0.05, 0.2]),
-      ),
-      [-0.5, -0.1, -0.3],
-      [0.55, 1.4, 0.45],
-      38,
-      0xffffff,
-    ),
-  () =>
-    model(
-      blend(
-        0.05,
-        figure(1.22, -0.12, [0.8, 0.2], true),
-        block([-0.1, 0.72, 0.25], [0.14, 0.1, 0.06], 0.02),
-        block([0, -0.03, 0.02], [0.3, 0.05, 0.2]),
-      ),
-      [-0.5, -0.1, -0.3],
-      [0.5, 1.35, 0.45],
-      38,
-      0xffffff,
-    ),
-]
-// Pier face with a niche under a cut-cornered head: 1.9 wide, 5 high.
-export function niche() {
-  const p = new Shape()
-  p.moveTo(-0.95, 0).lineTo(0.95, 0).lineTo(0.95, 5).lineTo(-0.95, 5).closePath()
-  const q = new Path()
-  q.moveTo(-0.42, 0.02)
-    .lineTo(0.42, 0.02)
-    .lineTo(0.42, 3.95)
-    .lineTo(0.24, 4.25)
-    .lineTo(-0.24, 4.25)
-    .lineTo(-0.42, 3.95)
-    .closePath()
-  p.holes.push(q)
-  const face = painted(new ExtrudeGeometry(p, { depth: 0.36, bevelEnabled: false }), 0xf0e9da)
-  // Fine spiral ground around the head of the niche, kept to low relief.
-  const lace = sheet(
-    46,
-    34,
-    (u, v) => {
-      const x = (u - 0.5) * 1.7,
-        y = 2.6 + v * 2.3
-      const hollow =
-        Math.abs(x) < 0.5 && y < 4.12 && y > 0 ? 1 : Math.abs(x) + (y - 4.12) < 0.56 && y < 4.36 ? 1 : 0
-      const r = Math.sin(x * 17) * Math.sin(y * 17)
-      return [x, y, hollow ? 0.1 : 0.362 + 0.018 * (Math.abs(r) > 0.4 ? 1 : 0)]
-    },
-    0xe9e0cd,
-  )
-  return fuse(
-    face,
-    lace,
-    slab(0, 0, 0.02, 0.9, 4.3, 0.04, 0xb9ad98),
-    slab(0, 0, 0.4, 1.94, 0.5, 0.06, 0xb7aa96),
   )
 }
 // Bird bath and big stoneware jar beside the hedges.

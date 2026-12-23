@@ -10,8 +10,9 @@ import { distantAir, lcg, pulseGLSL } from './haze.ts'
 
 // Trees far beyond the paths. A lumpy crown with a shaded core stands in for a
 // whole tree. Those within about 120 m of the grounds are `parkTrees`. Loose
-// sprays break the outline of the ones that still show one from the paths.
-function crown(seed: number, detail: number, sprays = 0) {
+// sprays break the outline of the ones that still show one from the paths. Nearer
+// still, over an open square, a spray is a tuft of many small leaves.
+function crown(seed: number, detail: number, sprays = 0, leaves = 1) {
   const random = lcg(seed)
   const lobes = Array.from({ length: 11 }, () => {
     const a = random() * Math.PI * 2,
@@ -43,10 +44,16 @@ function crown(seed: number, detail: number, sprays = 0) {
     const y = 1 - (2 * (i + 0.5)) / sprays,
       a = i * 2.39996 + random()
     swell(v.set(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y)))
-    const size = 0.06 + 0.065 * random()
-    for (let k = 0; k < 3; k++) {
-      corner.set(random() - 0.5, random() - 0.5, random() - 0.5).normalize()
-      points.push(...corner.multiplyScalar(size).add(v))
+    const size = (0.06 + 0.065 * random()) / Math.cbrt(leaves)
+    for (let n = 0; n < leaves; n++) {
+      const leaf =
+        leaves > 1
+          ? new T.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).multiplyScalar(0.13).add(v)
+          : v
+      for (let k = 0; k < 3; k++) {
+        corner.set(random() - 0.5, random() - 0.5, random() - 0.5).normalize()
+        points.push(...corner.multiplyScalar(size).add(leaf))
+      }
     }
   }
   const p = new T.Float32BufferAttribute(points, 3)
@@ -104,6 +111,12 @@ function cityTrees() {
     if (inCanopy(x, z)) continue
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
+  // Two crowns over the garden wall of the rue Fabert, from A-144_0046.
+  sites.push([-151, 235, 11, 0.4], [-146.5, 242, 9.5, 0.7])
+  // Three more in the garden at the corner of the rue de l'Université.
+  sites.push([-145, 290.5, 11, 0.3], [-153, 289, 12, 0.55], [-161.5, 290, 11, 0.8])
+  // One behind the porter's lodge at the quay end of the rue Fabert, from the plan.
+  sites.push([-143, 200, 9, 0.6])
   return sites.concat(vista)
 }
 // In A46338S trees close the avenue behind the Porte d'Honneur from side to
@@ -183,6 +196,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   }
   const stand = crown(5, 1)
   const ragged = [crown(5, 1, 90), crown(11, 1, 90), crown(23, 1, 90)]
+  const leafy = [crown(5, 2, 170, 13), crown(11, 2, 170, 13), crown(23, 2, 170, 13)]
   // The river's mirror takes whole blocks. The eye chooses among small clusters.
   const cell = ([x, z]: (typeof sites)[number], size: number) =>
     [Math.floor(x / size), Math.floor(z / size)].join()
@@ -195,7 +209,8 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     return m.compose(new T.Vector3(x, 0, z), q.setFromAxisAngle(up, r * 40), new T.Vector3(w, h, w))
   }
   const open = sites.filter((t) => !inCourt(t))
-  const middle = (t: (typeof sites)[number]) => away(t[0], t[1]) < 420
+  const near = (t: (typeof sites)[number]) => away(t[0], t[1]) < 260
+  const middle = (t: (typeof sites)[number]) => !near(t) && away(t[0], t[1]) < 420
   const plant = (list: typeof sites, shape: T.BufferGeometry, size: number) => {
     if (!list.length) return
     const crowd = new Crowd(
@@ -205,15 +220,19 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
     crowd.part(shape, material, (i) => place(list[i]), 'Paris trees')
     scene.add(crowd)
   }
-  ragged.forEach((shape, k) =>
-    plant(
-      open.filter((t) => middle(t) && Math.floor(t[3] * 97) % ragged.length === k),
-      shape,
-      60,
-    ),
-  )
+  for (const [shapes, within] of [
+    [leafy, near],
+    [ragged, middle],
+  ] as const)
+    shapes.forEach((shape, k) =>
+      plant(
+        open.filter((t) => within(t) && Math.floor(t[3] * 97) % shapes.length === k),
+        shape,
+        60,
+      ),
+    )
   plant(
-    open.filter((t) => !middle(t)),
+    open.filter((t) => !near(t) && !middle(t)),
     stand,
     120,
   )

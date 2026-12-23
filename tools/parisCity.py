@@ -331,7 +331,9 @@ FLANK_ROADS = [
     # Its first corner is that of the chart of the fair.
     Polygon([(-126.7, 158.5), (-140.06, 158.54), (-139.09, 158.8), (-138.23, 159.3), (-137.5, 159.98), (-136.97, 160.83), (-136.67, 161.78),
              (-136.5, 162.8), (-136.3, 170), (-135.9, 285), (-135.9, 340), (-135.8, 430), (-135.6, 470), (-135.6, 600), (-126.7, 600)]),
-    Polygon([(-133, 290), (-141, 290.2), (-165, 292), (-165, 304), (-141, 301.6), (-133, 301.2)]),
+    # The rue de l'Université lies in shade. The garden wall on its north side stands on z 297.2, the
+    # houses opposite on 305.9 to 308.3 (A-145_0002). Footways of about 1.7 m are inferred.
+    Polygon([(-133, 298.9), (-141, 298.9), (-165, 298.9), (-165, 306.6), (-141, 304.4), (-133, 304)]),
     Polygon([(-133, 430.6), (-141, 430.9), (-165, 433.2), (-165, 440.2), (-141, 437.9), (-133, 437.6)]),
 ]
 
@@ -399,6 +401,9 @@ def main():
         if r > REACH or q['construction_legere'] or p.area < 24 or (h and h < 3):
             continue
         if OWN.contains(c) or any(math.hypot(c.x - x, c.y - z) < R for x, z, R in LANDMARKS):
+            continue
+        # A house of today where the hall of the amusement park stood.
+        if -312 < c.x < -292 and 105 < c.y < 117:
             continue
         # The square has only its statues and fountains, modelled in landmarks.ts.
         if water.contains(c) or SQUARE.contains(c):

@@ -422,6 +422,11 @@ ${slabs}
             if(surfacePoint.x<-200.&&surfacePoint.z<0.)
               g.colour*=vec3(.35,.375,.41)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
             groundRough=.78; paved=1.;
+            if(surfacePoint.x<-228.&&surfacePoint.z<-25.){
+              vec2 rail=squareRails(surfacePoint.xz,length(fwidth(surfacePoint.xz)));
+              g.colour=mix(mix(g.colour,vec3(.3,.292,.28),rail.x),vec3(.02),rail.y);
+              g.tilt*=1.-rail.x; groundRough=mix(groundRough,.38,rail.x);
+            }
             ${
               bank
                 ? `// Before the main gate and the Porte d'Orsay the stones were mid grey with

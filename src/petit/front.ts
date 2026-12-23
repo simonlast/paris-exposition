@@ -794,23 +794,30 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
     else f.quad(c[3], c[2], c[1], c[0])
   }
   crown(f, whole(0))
-  // Parapet with a post over each outer column.
+  // Parapet with a post over each outer column. It stops behind the posts of the
+  // pediment, whose carved field runs down between them (plates 17 and 18).
   const line = whole(-0.42)
+  const stop = 2.6
+  const post = Math.asin(stop / (bowRadius - 0.42)) * deg
   f.use('stone', tone.wall)
-  run(f, line, [
-    [0.1, level.cornice + 0.02],
-    [0.1, level.parapet - 0.1],
-    [0, level.parapet],
-    [0, level.coping - 0.17],
-    [0.05, level.coping - 0.12],
-    [0.05, level.coping - 0.03],
-    [-0.36, level.coping],
-  ])
+  for (const q of sides) {
+    const at = bend(q * post, q * post, -0.42, 1)[0]
+    const half = line.filter(([, z]) => z * q > stop)
+    run(f, half[0][1] * half[0][1] > half.at(-1)![1] ** 2 ? [...half, at] : [at, ...half], [
+      [0.1, level.cornice + 0.02],
+      [0.1, level.parapet - 0.1],
+      [0, level.parapet],
+      [0, level.coping - 0.17],
+      [0.05, level.coping - 0.12],
+      [0.05, level.coping - 0.03],
+      [-0.36, level.coping],
+    ])
+  }
   for (const a of [-limit + 0.4, -edge + 2, edge - 2, limit - 0.4])
     f.at(s * (axis + bowCentre), 0, 0, s > 0 ? 90 - a - 180 : -90 + a + 180, () =>
       urn(f, 0, bowRadius - 0.95),
     )
-  f.at(s * (axis + bowCentre), 0, 0, s * 90, () => endPediment(f, bowRadius - 0.36))
+  f.at(s * (axis + bowCentre), 0, 0, -s * 90, () => endPediment(f, bowRadius - 0.36))
 }
 
 function porchFront(f: Mason) {
