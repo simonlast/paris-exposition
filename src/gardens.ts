@@ -437,7 +437,7 @@ export function bankFoot(line: Ring, height: (x: number, z: number) => number, w
 // Clipped box: tiles of small leaves on a dark core. A visitor can bend over it.
 // `old` from 0 to 1 is how many years of shears it has had: closer, flatter, sharper and
 // darker, like the hedge of the main gate in A46137S, a sixth as bright as the wall behind.
-export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0, old = 0) {
+export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0, old = 0, kind: 'box' | 'dwarfBox' = 'box') {
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
   const loose = 0.5 - 0.2 * old
@@ -491,7 +491,7 @@ export function hedge(x: number, z: number, w: number, d: number, h: number, y =
     face(w, h, (u, v) => [x + u * w, y + v * h, z + (s * d) / 2], new T.Vector3(0, 0, s))
   }
   face(w, d, (u, v) => [x + u * w, y + h, z + (v - 0.5) * d], new T.Vector3(0, 1, 0))
-  grow('box', tiles)
+  grow(kind, tiles)
 }
 
 // A hedge nobody has clipped since spring: a dense heart, then whips of uneven

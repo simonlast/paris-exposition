@@ -1388,58 +1388,80 @@ export function shaggyRim(line: readonly Corner[], y: number) {
   grow('fringe', sod)
 }
 
-// One square of the garden of the birds, `half` wide to each side of a cage: dark purple leaves close
-// the ground, green rises over them towards the middle, and a ragged ring of tall white daisies
-// hides the feet of the cage (A45409S). By summer all of it stood in one round mound (plate LXXX of
-// the report's volume on gardens).
-export function cageSquare(x: number, z: number, half: number, y = 0.09) {
+// The garden of the birds, as A45409S and A45410S show it in June: every plant still stands by
+// itself on dark earth, in loose rows, so that the pale kerbs draw the pattern.
+//
+// One square, `half` wide to each side of a cage: low purple leaves along the kerb, then a ragged
+// ring of white daisies on thin stalks, whose flat heads reach just under the floor of the cage.
+export function cageSquare(x: number, z: number, half: number, y = 0.08) {
   const r = dice(x, 3)
   const purple: Seedling[] = [],
-    green: Seedling[] = [],
     daisies: Seedling[] = []
-  const step = 0.13,
+  const step = 0.165,
     n = Math.floor(half / step)
   for (let i = -n; i <= n; i++)
     for (let j = -n; j <= n; j++) {
-      const [u, v] = [step * i + 0.09 * (r() - 0.5), step * j + 0.09 * (r() - 0.5)]
-      const q = Math.max(Math.abs(u), Math.abs(v)),
-        inner = 1 - q / half
-      const spot = { x: x + u, y, z: z + v, turn: 6.3 * r() }
-      const edge = q > 0.62 * half + 0.16 * (r() - 0.5)
-      if (edge && r() < 0.7) purple.push({ ...spot, size: 0.6 + 0.25 * r(), height: 0.55 + 0.6 * inner + 0.25 * r(), shade: 0.3 + 0.25 * r() })
-      else if (r() < (edge ? 0.6 : 0.42)) green.push({ ...spot, size: 0.6 + 0.3 * r(), height: (edge ? 0.5 : 0.75 + 0.3 * inner) + 0.25 * r(), shade: 0.12 * r() })
+      const [u, v] = [step * i + 0.06 * (r() - 0.5), step * j + 0.06 * (r() - 0.5)]
+      const q = Math.max(Math.abs(u), Math.abs(v)) / half
+      if (q < 0.55 + 0.12 * r() || r() < 0.1) continue
+      purple.push({ x: x + u, y, z: z + v, turn: 6.3 * r(), size: 0.36 + 0.12 * r(), height: 0.3 + 0.16 * r(), shade: 0.15 * r() })
     }
-  for (let i = 0; i < 62; i++) {
-    const a = (i / 62) * 2 * Math.PI + 0.1 * r()
-    const q = (0.52 + 0.26 * r()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.7
-    daisies.push({ x: x + q * Math.cos(a), y, z: z + q * Math.sin(a), size: 0.8 + 0.25 * r(), height: 0.85 + 0.35 * r(), turn: 6.3 * r() })
+  for (let i = 0; i < 64; i++) {
+    const a = (i / 64) * 2 * Math.PI + 0.1 * r()
+    // Bunched here and thin there.
+    const q = (0.6 + 0.2 * r()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.8
+    if (Math.sin(5 * a + 2 * x) + 1.4 * r() < -0.25) continue
+    daisies.push({ x: x + q * Math.cos(a), y, z: z + q * Math.sin(a), size: 0.85 + 0.25 * r(), height: 0.85 + 0.16 * r(), turn: 6.3 * r() })
   }
-  grow('claret', purple)
-  grow('foliage', green)
-  grow('daisy', daisies)
+  grow('plumleaf', purple)
+  grow('marguerite', daisies)
 }
-// A field between two of those squares: bronze leaves with a few spikes of orange salvia, or green
-// ones with small yellow flowers. A45409S.
-export function cageField(x: number, z: number, w: number, d: number, bronze: boolean, y = 0.09) {
-  const r = dice(x, z)
+// What one field between two cages holds, by its share of the way from west to east.
+export type CageField = 'russet' | 'gold' | 'end'
+// `parts` are the rectangles of the field: before the squares, and in the gap between them, where
+// everything grows tallest.
+export function cageField(kind: CageField, from: number, to: number, parts: readonly (readonly [x0: number, x1: number, z0: number, z1: number, gap: boolean])[], y = 0.08) {
+  const r = dice(from, parts[0][2])
   const plants: Partial<Record<Species, Seedling[]>> = {}
-  const [m, n] = [Math.max(1, Math.round(w / 0.12)), Math.max(1, Math.round(d / 0.12))]
-  for (let i = 0; i < m; i++)
-    for (let j = 0; j < n; j++) {
-      const t = r()
-      const kind: Species = bronze ? (t < 0.66 ? 'bloodleaf' : t < 0.97 ? 'foliage' : 'salvia') : t < 0.68 ? 'foliage' : t < 0.93 ? 'bloodleaf' : 'marigold'
-      ;(plants[kind] ??= []).push({
-        x: x + ((i + 0.15 + 0.7 * r()) / m - 0.5) * w,
-        y,
-        z: z + ((j + 0.15 + 0.7 * r()) / n - 0.5) * d,
-        size: (0.6 + 0.25 * r()) * (kind === 'foliage' ? 0.6 : 1),
-        height: (0.34 + 0.2 * r()) * (kind === 'salvia' ? 1.7 : 1),
-        shade: 0.2 * r(),
-        turn: 6.3 * r(),
-        ...(kind === 'marigold' ? { colour: [0xe0c766, 0xe6d58c, 0xd9b04a][Math.floor(3 * r())] } : kind === 'salvia' ? { colour: [0xc9764f, 0xbd6446][Math.floor(2 * r())] } : {}),
-      })
-    }
-  for (const [kind, list] of Object.entries(plants)) grow(kind as Species, list)
+  const set = (species: Species, x: number, z: number, size: number, height: number, colour?: number) =>
+    (plants[species] ??= []).push({
+      x, y, z,
+      size: size * (0.8 + 0.4 * r()),
+      height: height * (0.8 + 0.4 * r()),
+      shade: 0.12 * r(),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.24 * (r() - 0.5), 1, 0.24 * (r() - 0.5)).normalize(),
+      ...(colour === undefined ? {} : { colour }),
+    })
+  const pick = (list: readonly number[]) => list[Math.floor(list.length * r())]
+  for (const [x0, x1, z0, z1, gap] of parts) {
+    const step = gap ? 0.2 : 0.155
+    const [m, n] = [Math.max(1, Math.round((x1 - x0) / step)), Math.max(1, Math.round((z1 - z0) / step))]
+    for (let i = 0; i < m; i++)
+      for (let j = 0; j < n; j++) {
+        const x = x0 + ((i + 0.5 + 0.45 * (r() - 0.5) + (j % 2 ? 0.2 : -0.2)) / m) * (x1 - x0),
+          z = z0 + ((j + 0.5 + 0.4 * (r() - 0.5)) / n) * (z1 - z0),
+          t = (x - from) / (to - from) + 0.08 * (r() - 0.5)
+        if (r() < 0.05) continue
+        if (kind === 'end') {
+          if (gap) set('goldleaf', x, z, 0.7, 0.95)
+          else set('bloodleaf', x, z, 0.4, 0.4)
+        } else if (kind === 'russet') {
+          if (t < 0.27) set('begonia', x, z, 0.72, 0.48, pick([0xf3ecd2, 0xeae3c4, 0xf6f2e2]))
+          else {
+            // Bronze and olive between the red.
+            const t = r()
+            if (t < 0.24) set('copperleaf', x, z, gap ? 0.7 : 0.62, gap ? 0.8 : 0.6)
+            else if (t < 0.34) set('sprig', x, z, 0.4, gap ? 0.42 : 0.28)
+            else set('foxleaf', x, z, gap ? 0.4 : 0.44, gap ? 0.85 : 0.56)
+          }
+        } else if (t < 0.42 || (gap && t < 0.5)) {
+          if (r() < 0.34) set('marigold', x, z, 0.45, 0.48, pick([0xe6c25e, 0xe9d07a, 0xdba85a]))
+          else set('sprig', x, z, 0.42, 0.3)
+        } else set('bloodleaf', x, z, 0.46, gap ? 0.72 : 0.46)
+      }
+  }
+  for (const [species, list] of Object.entries(plants)) grow(species as Species, list)
 }
 
 // A round bush clothed in palm-sized leaves to the ground. Plate L of the report's volume on gardens.

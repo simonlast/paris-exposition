@@ -181,5 +181,7 @@
   "waterSwords · far": [1,1.5],
   "snapdragon · middle": [1.05,1],
   "snapdragon · distant": [2.16,1.22],
-  "snapdragon · far": [2.6,1.24]
+  "snapdragon · far": [2.6,1.24],
+  "marguerite · distant": [1,1.2],
+  "marguerite · far": [1,1.11]
 }

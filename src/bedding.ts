@@ -35,7 +35,7 @@ import {
 // By how much each lighter level enlarges what it keeps, so that a bed has as
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
-import { snapdragon, boxShoot, bushDahlia, copperleaf, gladiolus, ivyGeranium, lowRose, pillarRose, shieldShoot, standardRose, tiedRose, youngStandard } from './borderFlowers.ts'
+import { marguerite, snapdragon, boxShoot, bushDahlia, copperleaf, gladiolus, ivyGeranium, lowRose, pillarRose, shieldShoot, standardRose, tiedRose, youngStandard } from './borderFlowers.ts'
 import { fringe, spindle, woodbine } from './wallPlants.ts'
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
@@ -694,7 +694,7 @@ function sapling(w: Weave) {
 // A tile of clipped box, 34 cm across, lying in the plane of the cut. Tiles
 // are turned to face out from the hedge. Shoots have grown out unevenly since
 // the shears passed.
-function box(w: Weave) {
+function box(w: Weave, tiny = false) {
   const dark: Rgb = [0.045, 0.075, 0.025],
     fresh: Rgb = [0.23, 0.29, 0.1]
   // Old leaves inside the hedge close the gaps between the shoots.
@@ -705,17 +705,17 @@ function box(w: Weave) {
     const turn = w.jit(3.1)
     const along = V(Math.cos(turn), w.jit(0.35), Math.sin(turn)).normalize()
     w.oval(
-      V(Math.cos(a) * r, -0.048 + w.jit(0.012), Math.sin(a) * r).addScaledVector(along, -0.05),
+      V(Math.cos(a) * r, (tiny ? -0.07 : -0.048) + w.jit(0.012), Math.sin(a) * r).addScaledVector(along, -0.05),
       along,
       V(w.jit(0.4), 1, w.jit(0.4)).normalize(),
-      0.1,
-      0.072,
+      tiny ? 0.075 : 0.1,
+      tiny ? 0.054 : 0.072,
       mix(dark, fresh, 0.08 + 0.12 * w.rnd()),
       0.14,
       0,
     )
   }
-  const shoots = 34
+  const shoots = tiny ? 62 : 34
   for (let i = 0; i < shoots; i++) {
     const a = i * 2.39996,
       r = 0.18 * Math.sqrt((i + 0.5) / shoots)
@@ -735,8 +735,8 @@ function box(w: Weave) {
         at,
         out,
         V(w.jit(0.5) - 0.4 * Math.cos(b), 1, w.jit(0.5) - 0.4 * Math.sin(b)).normalize(),
-        0.0235 + 0.008 * w.rnd(),
-        0.014,
+        (tiny ? 0.68 : 1) * (0.0235 + 0.008 * w.rnd()),
+        tiny ? 0.0098 : 0.014,
         mix(dark, fresh, 0.55 * t * young + 0.45 * w.rnd() * t),
         0.2 + 0.8 * t,
         0.12 * t,
@@ -1121,6 +1121,8 @@ const species = {
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
   bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
   plumleaf: { grow: (w: Weave) => bloodleaf(w, true), fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
+  // Taller, broader and foxy, with olive leaves among the red. A45409S.
+  foxleaf: { grow: (w: Weave) => bloodleaf(w, false, true), fine: 2.6, near: 8, coarse: 2.6, forms: 5 },
   perilla: { grow: perilla, fine: 3, near: 9, coarse: 2, forms: 5 },
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
@@ -1134,6 +1136,7 @@ const species = {
   },
   // Golden feverfew, clipped low along a lawn. A47055S.
   goldleaf: { grow: (w: Weave) => feather(w, [0.23, 0.27, 0.07], [0.66, 0.66, 0.27]), near: 6, coarse: 2.2, forms: 4 },
+  marguerite: { grow: marguerite, fine: 2, near: 5, plain: 10, coarse: 2.4, forms: 6 },
   snapdragon: { grow: snapdragon, fine: 2, near: 5, plain: 10, coarse: 2.6, forms: 6 },
   broadleaf: { grow: broadleaf, fine: 3, near: 9, coarse: 2, forms: 5 },
   canna: { grow: canna, fine: 3, near: 10, coarse: 2.4, forms: 4 },
@@ -1144,7 +1147,9 @@ const species = {
   youngStandard: { grow: youngStandard, fine: 1.8, near: 3.4, plain: 9, coarse: 2.6, forms: 6 },
   lowRose: { grow: lowRose, fine: 1.6, near: 3, plain: 7, coarse: 2.4, forms: 6 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
-  box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
+  // The dwarf kind, with leaves of a centimetre and a half. A45409S.
+  dwarfBox: { grow: (w: Weave) => box(w, true), reach: 1.5, near: 4.5, whole: 6, coarse: 2.2, forms: 3 },
+  box: { grow: (w: Weave) => box(w), reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 6 },
   yew: { grow: yew, reach: 2, near: 8, whole: 5.5, coarse: 3, forms: 3 },
   ivy: { grow: ivy, fine: 2.4, near: 8, coarse: 3.4, forms: 4 },
@@ -1813,7 +1818,7 @@ const singles = new Set<Species>([
   'sapling',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'jointGrass', 'waterSwords', 'snapdragon', 'roundleaf', 'plumleaf', 'leafyRose', 'capucine', 'gladiolus', 'shieldShoot', 'copperleaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'foxleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'jointGrass', 'waterSwords', 'snapdragon', 'marguerite', 'roundleaf', 'plumleaf', 'leafyRose', 'capucine', 'gladiolus', 'shieldShoot', 'copperleaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1821,10 +1826,12 @@ const small = new Set<Species>([
   'creamleaf',
   'goldleaf',
   'snapdragon',
+  'marguerite',
   'broadleaf',
   'begonia',
   'copperleaf',
   'box',
+  'dwarfBox',
   'yew',
   'ivy',
   'foliage',
@@ -1844,6 +1851,7 @@ const small = new Set<Species>([
   'lobelia',
   'ageratum',
   'bloodleaf',
+  'foxleaf',
   'plumleaf',
   'dahlia',
   'bushDahlia',
@@ -2723,7 +2731,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   for (const { species: kind, plants } of sown)
     for (const p of plants) {
       // Turf comes and goes with the visitor, so its plots are smaller.
-      const wide = kind === 'box' ? 8 : grasses.has(kind) ? 6 : 16
+      const wide = kind === 'box' || kind === 'dwarfBox' ? 8 : grasses.has(kind) ? 6 : 16
       const form =
         (singles.has(kind) ? count++ : Math.abs(Math.floor(p.x / wide) + 2 * Math.floor(p.z / wide))) %
         species[kind].forms
@@ -2822,7 +2830,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     scene.add(...sketches)
     // The sun and the mirrors only need the lightest plant. Clipped tiles lie
     // on a core that already casts.
-    sketches[0].castShadow = kind !== 'box' && kind !== 'yew'
+    sketches[0].castShadow = kind !== 'box' && kind !== 'dwarfBox' && kind !== 'yew'
     if (!small.has(kind)) sketches[1].layers.enable(reflectedCity)
     sketches[0].layers.enable(lampShadow)
     const ball = sketches[0].boundingSphere!
