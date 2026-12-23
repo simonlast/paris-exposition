@@ -9,7 +9,7 @@
 ## Worked
 
 - `tools/shade` holds the squares, shaders and ways of drawing that the Mac mini made. A build takes them if they were
-  made from the same shapes and by the same code, told by marks that are the same on every machine (`shapesMark` in
+  made from the same shapes and by the same code, told by the digest of every file that went into them (`takeShade` in
   `tools/library.mjs`). A hosted build stops if they don't fit, rather than publish a wrong map.
 - After a change to shapes or shaders, on a Mac: `MARQUETRY=1 npm run build`, then `node tools/keepShade.mjs`, and commit.
 

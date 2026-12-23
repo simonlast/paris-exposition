@@ -2,7 +2,16 @@
 // stay until anything changes that went into them.
 import { fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  linkSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readyShapes } from './shapes.mjs'
@@ -22,12 +31,13 @@ const others = new Set([
   'tools/library.mjs',
   'tools/makeLibrary.mjs',
 ])
-const cutFrom = () =>
+export const cutFrom = () =>
   Object.entries(JSON.parse(readFileSync(list)))
     .filter(([file]) => !others.has(file))
     .sort(([a], [b]) => (a < b ? -1 : 1))
-const fits = () => existsSync(list) && cutFrom().every(([file, mark]) => digestOf(file) === mark)
-/** One mark for all that went into the shapes, the same on every machine. */
+const unchanged = (files) => files.every(([file, mark]) => digestOf(file) === mark)
+const fits = () => existsSync(list) && unchanged(cutFrom())
+/** One mark for all that went into the shapes of this machine. */
 export const shapesMark = () => digest(JSON.stringify(cutFrom()))
 
 // What makes the shaders of the card from those of the page.
@@ -59,23 +69,31 @@ export const drawers = () =>
 // The squares of the large shadow map, if they were drawn from the shapes that are there, and
 // the shaders of the whole fair.
 const shade = join(folder, 'shade')
-function shadeOf(where = shade) {
-  const file = join(where, 'made.json')
-  if (!existsSync(file)) return
-  const made = JSON.parse(readFileSync(file))
+const shadeList = join(shade, 'made.json')
+function shadeOf() {
+  if (!existsSync(shadeList)) return
+  const made = JSON.parse(readFileSync(shadeList))
   if (made.from === shapesMark() && made.by === translators()) return made
 }
 /**
- * The same from a Mac, kept in the repository. Without a graphics card the squares in the
- * middle of the fair come out wrong, so a hosted machine takes these or none.
+ * The same from a Mac, kept in the repository (tools/keepShade.mjs). Without a graphics card the
+ * squares in the middle of the fair come out wrong, so a hosted machine takes these or none.
  */
 export const drawnBefore = join(root, 'tools/shade')
 function takeShade() {
   if (shadeOf()) return
-  if (shadeOf(drawnBefore)) {
-    rmSync(shade, { recursive: true, force: true })
-    cpSync(drawnBefore, shade, { recursive: true })
-  } else if (process.env.CI)
+  const file = join(drawnBefore, 'made.json')
+  if (existsSync(file)) {
+    const { cut, ...made } = JSON.parse(readFileSync(file))
+    // Two machines may name what went into the shapes in other ways, so each file is looked at.
+    if (unchanged(cut) && made.by === translators()) {
+      rmSync(shade, { recursive: true, force: true })
+      cpSync(drawnBefore, shade, { recursive: true })
+      writeFileSync(shadeList, JSON.stringify({ ...made, from: shapesMark() }))
+      return
+    }
+  }
+  if (process.env.CI)
     throw Error(
       'tools/shade was drawn from other shapes or shaders. On a Mac: MARQUETRY=1 npm run build, ' +
         'then node tools/keepShade.mjs, and commit tools/shade',
