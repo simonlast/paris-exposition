@@ -274,6 +274,12 @@ async function open(browser, base, side, { query = '', finer, plain } = {}) {
       await page.waitForTimeout(250)
       calm = loading.size ? 0 : calm + 1
     }
+    const came = await page.evaluate((o) => window.proof.complete(o), {
+      view,
+      most: gpu ? 600 : 12,
+      more: gpu ? 60 : 3,
+    })
+    if (came) (report.pieces ??= []).push({ side: side.side, ...view, ...came })
   }
   await page.addInitScript(installMeter)
   await page.addInitScript(prepare, { flags: plain ? [] : side.flags, finer, soft: !gpu })
@@ -1104,5 +1110,16 @@ try {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))
     for (const e of list) write('', `Error in ${side}: ${e}`)
+  // Places whose pieces were not all there, or coarser because the room was too small.
+  const short = (report.pieces ?? []).filter((p) => p.missed || p.ms === undefined || p.strain > 1)
+  if (report.pieces)
+    write(
+      '',
+      `Pieces: at ${report.pieces.length - short.length} of ${report.pieces.length} arrivals everything was there at its fineness.`,
+      ...short.map(
+        (p) =>
+          `- x ${p.x.toFixed(0)}, z ${p.z.toFixed(0)}, y ${p.y.toFixed(0)}: ${p.missed ?? 0} missed after ${p.frames} frames, strain ${p.strain?.toFixed(2)}`,
+      ),
+    )
   save()
 }

@@ -369,6 +369,33 @@ window.proof = {
       await next()
     }
   },
+  // Fine pieces are cut in the background and come over many frames. Waits until none is
+  // missed, and a little more, as shadows are not drawn again in every frame. Says how
+  // long that took and whether the room on the card was enough (a strain of 1).
+  async complete({ view, most, more }) {
+    const joined = window.renderProbe.joined
+    if (!joined?.store?.()) return
+    const began = performance.now()
+    let frames = 0,
+      calm = 0,
+      there
+    while (calm < more && frames < most) {
+      draw(view, (window.proofClock += 33))
+      await finished()
+      await next()
+      frames++
+      const store = joined.store()
+      const missing = store?.waits?.() || (joined.told?.()?.missed ?? 0) > 0
+      calm = missing ? 0 : calm + 1
+      if (!missing) there ??= performance.now() - began
+    }
+    return {
+      frames,
+      ms: there,
+      missed: joined.told?.()?.missed,
+      strain: joined.store()?.strain,
+    }
+  },
   async slowly({ view, time, samples }) {
     let sum, last
     for (let i = 0; i < samples; i++) {
