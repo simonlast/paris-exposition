@@ -7,6 +7,7 @@ import {
   antinEnd,
   arc,
   curved,
+  front as frontX,
   cx,
   middle,
   outline,
@@ -752,6 +753,8 @@ export function walls(m: Mass) {
   // the hollow walls, and that light showed as a white line along their foot.
   sweep(m, outline, lid, stone, Finish.stone)
   sweep(m, outline, wall, stone, Finish.stone, solid)
+  // Two walls miss each other by a centimetre in the inner corner beside the river end. The sky showed through.
+  m.box(frontX, 3.1, -175.82, 0.24, 11.3, 0.12, stone)
   crown(m, outline, (i) => !atPorch(i))
   const corner = (i: number) => {
     const [x, z] = outline[i],
