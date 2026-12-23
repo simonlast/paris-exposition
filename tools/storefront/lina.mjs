@@ -268,7 +268,7 @@ const white = plate(2141, 1400, -0.4)
         0.03 * Math.sin(h) ** 3 * (Math.sin(21 * a + 1.7 * Math.sin(4 * a)) + 0.4 * Math.sin(37 * a))
       cap.p.push(crown(a, 0.034 + 0.106 * Math.cos(h), Math.max(0.02, Math.sin(h)) * (0.965 + gather)))
     }
-  emit(cap, 'tulle', (u, v) => [u * 3, v], { tint: 1.1, fill: 0.3, finish: 'tulle' })
+  emit(cap, 'tulle', (u, v) => [u * 6, v * 2], { tint: 1.1, fill: 0.3, finish: 'tulle' })
   for (let i = 0; i < 74; i++) {
     const a = tau * (i * 0.61803 + 0.04 * random()),
       low = 0.2 * (0.5 + 0.5 * Math.cos(a))
@@ -310,7 +310,7 @@ const white = plate(2141, 1400, -0.4)
       ],
       { nx: 96, ny: 60, folds: n, seed: s },
     )
-    emit(band, 'tulle', (u, v) => [u * 2, v * 3], { tint: 1.12, fill: 0.4, finish: 'tulle' })
+    emit(band, 'tulle', (u, v) => [u * 4, v * 6], { tint: 1.12, fill: 0.4, finish: 'tulle' })
   }
   tube([mid(-0.06), mid(0.5), mid(1.03)], 0.0035, 'satin', { finish: 'silk', sides: 6 })
   tube([mid(1.0), far.clone().setY(3.3)], 0.0012, 'hatfelt', { sides: 4 })
@@ -332,7 +332,7 @@ const white = plate(2141, 1400, -0.4)
       ],
       { nx: 84, ny: 84, folds: 8, seed: s },
     )
-    emit(veil, 'tulle', (u, v) => [u * 2, v * 6], { tint: 1.12, fill: 0.4, finish: 'tulle' })
+    emit(veil, 'tulle', (u, v) => [u * 4, v * 12], { tint: 1.12, fill: 0.4, finish: 'tulle' })
   }
 }
 
@@ -367,7 +367,8 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
   // Only the bodice falls over her. The skirt of petals is stiff and has a cut of its own.
   const cloth = fallen(dayDress, stance, { waist: 0.9, hem: 0.62, skirt: 1.1, blouse: 0.02 })
   wear(kit, cloth, f, 'rose', { tint: 1.06, fill: 0.16, finish: 'silk', only: [0, 1, 2, 3] })
-  // Cap sleeves stand out in a small frill.
+  // Cap sleeves stand out in a small frill. Its first row lies under the bodice, so
+  // that sleeve and dress meet in a seam and not in a slit.
   for (const s of [-1, 1]) {
     const frill = lay([], 40, 7)
     for (let j = 0; j <= 7; j++)
@@ -375,8 +376,9 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
         const t = i / 40,
           v = j / 7,
           a = mix(-1.9, 1.9, t)
-        const wave = 0.009 * v * Math.sin(t * 34 + s)
-        frill.p.push(V(s * (0.13 + 0.095 * v * Math.cos(a * 0.8) + wave), 1.425 - 0.035 * (1 - Math.cos(a)) - 0.075 * (1 - Math.cos(a)) * 0.6 - 0.05 * v * v, -0.018 + 0.074 * Math.sin(a) * (1 + 0.28 * v))) // prettier-ignore
+        const wave = 0.009 * v * Math.sin(t * 34 + s),
+          tuck = j ? 0 : 1
+        frill.p.push(V(s * (0.13 + 0.095 * v * Math.cos(a * 0.8) + wave - 0.04 * tuck), 1.431 - 0.012 * tuck - 0.035 * (1 - Math.cos(a)) - 0.075 * (1 - Math.cos(a)) * 0.6 - 0.05 * v * v, -0.018 + 0.074 * Math.sin(a) * (1 + 0.28 * v - 0.06 * tuck))) // prettier-ignore
       }
     emit(place(frill, f), 'petal', (u, v) => [u * 3, 0.5 + v * 0.5], {
       tint: 1.08,
