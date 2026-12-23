@@ -3,8 +3,8 @@
 //
 //   CHROME=/opt/pw-browsers/chromium node tools/tones/draw.mjs [ID …] [--part=0/12] [--size=900] [--out=.test/tones]
 //
-// In a cloud container the first view takes some six minutes, the next ones one to two. .github/workflows/tones.yml draws all
-// of them on twelve machines.
+// In a cloud container the first view takes some six minutes and the next ones one to
+// two. .github/workflows/tones.yml draws all of them on twelve machines.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
