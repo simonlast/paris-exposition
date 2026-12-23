@@ -63,8 +63,14 @@
     "worst": "12: the left forearm comes in from the edge, as in A46198, where the frame covers it",
     "ratios": {
       "plate": "A46198",
-      "head": [11.3, 11.3],
-      "headWidth": [17.9, 18]
+      "head": [
+        11.3,
+        11.3
+      ],
+      "headWidth": [
+        17.9,
+        18
+      ]
     },
     "date": "2026-12-23"
   },
@@ -179,8 +185,14 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [18.7, 19.1],
-      "headWidth": [31.1, 30.4]
+      "head": [
+        18.7,
+        19.1
+      ],
+      "headWidth": [
+        31.1,
+        30.4
+      ]
     },
     "bad": 2,
     "worst": "12: his side is a plain mass",
@@ -197,8 +209,14 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [32, 32.9],
-      "headWidth": [28.6, 30]
+      "head": [
+        32,
+        32.9
+      ],
+      "headWidth": [
+        28.6,
+        30
+      ]
     },
     "bad": 2,
     "worst": "2: the lower arm drops, in the plate it is pushed out at the elbow",
@@ -215,8 +233,14 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [32, 30.3],
-      "headWidth": [22.9, 23.7]
+      "head": [
+        32,
+        30.3
+      ],
+      "headWidth": [
+        22.9,
+        23.7
+      ]
     },
     "bad": 2,
     "worst": "below, 60 degrees off: neighbouring bodies pile into each other",
@@ -233,8 +257,14 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [34.5, 35],
-      "headWidth": [29, 29.2]
+      "head": [
+        34.5,
+        35
+      ],
+      "headWidth": [
+        29,
+        29.2
+      ]
     },
     "bad": 2,
     "worst": "from 60 degrees: hair and shoulder are plain at the side",
@@ -251,8 +281,14 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [45.9, 46.6],
-      "headWidth": [36.9, 37.3]
+      "head": [
+        45.9,
+        46.6
+      ],
+      "headWidth": [
+        36.9,
+        37.3
+      ]
     },
     "bad": 2,
     "worst": "from below: the raised knee reads as a club",
@@ -345,8 +381,14 @@
     "human": true,
     "ratios": {
       "plate": "bernard-danse-nantes",
-      "head": [15.2, 15.2],
-      "headWidth": [13.0, 13.7]
+      "head": [
+        15.2,
+        15.2
+      ],
+      "headWidth": [
+        13,
+        13.7
+      ]
     },
     "instead": {
       "shape": "flat picture lifted from A46160, public/paintings/bernard-left.webp until release 31",
@@ -363,8 +405,14 @@
     "human": true,
     "ratios": {
       "plate": "bernard-danse-paris",
-      "head": [12.8, 12.8],
-      "headWidth": [12.9, 12.8]
+      "head": [
+        12.8,
+        12.8
+      ],
+      "headWidth": [
+        12.9,
+        12.8
+      ]
     }
   },
   "bernard-right": {
@@ -377,8 +425,14 @@
     "human": true,
     "ratios": {
       "plate": "bernard-danse-nantes",
-      "head": [11.8, 12.0],
-      "headWidth": [12.9, 13.4]
+      "head": [
+        11.8,
+        12
+      ],
+      "headWidth": [
+        12.9,
+        13.4
+      ]
     },
     "instead": {
       "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
@@ -395,8 +449,14 @@
     "human": true,
     "ratios": {
       "plate": "nav-4D28255",
-      "head": [13.7, 13.95],
-      "headWidth": [13.7, 14.4]
+      "head": [
+        13.7,
+        13.95
+      ],
+      "headWidth": [
+        13.7,
+        14.4
+      ]
     },
     "instead": {
       "shape": "flat figures drawn in code",
@@ -413,8 +473,14 @@
     "human": true,
     "ratios": {
       "plate": "nav-4D28255",
-      "head": [13.7, 13.95],
-      "headWidth": [13.7, 14.4]
+      "head": [
+        13.7,
+        13.95
+      ],
+      "headWidth": [
+        13.7,
+        14.4
+      ]
     },
     "instead": {
       "shape": "flat figures drawn in code",
@@ -431,8 +497,14 @@
     "human": true,
     "ratios": {
       "plate": "nav-4D28255",
-      "head": [13.7, 13.95],
-      "headWidth": [13.7, 14.4]
+      "head": [
+        13.7,
+        13.95
+      ],
+      "headWidth": [
+        13.7,
+        14.4
+      ]
     },
     "instead": {
       "shape": "flat figures drawn in code",
@@ -510,8 +582,14 @@
     "worst": "7: open seam along the shoulders",
     "ratios": {
       "plate": "PH73550",
-      "head": [23, 23],
-      "headWidth": [20.5, 21.3]
+      "head": [
+        23,
+        23
+      ],
+      "headWidth": [
+        20.5,
+        21.3
+      ]
     },
     "date": "2026-12-23"
   },
@@ -530,8 +608,14 @@
     "worst": "7: hollow and plain behind, the neck a post",
     "ratios": {
       "plate": "PH73563",
-      "head": [21.7, 21.3],
-      "headWidth": [17.5, 16.6]
+      "head": [
+        21.7,
+        21.3
+      ],
+      "headWidth": [
+        17.5,
+        16.6
+      ]
     },
     "date": "2026-12-23"
   },
@@ -541,8 +625,14 @@
     "human": true,
     "ratios": {
       "plate": "A47122S and A47125S",
-      "head": [12.6, 12.9],
-      "headWidth": [12.6, 13.1]
+      "head": [
+        12.6,
+        12.9
+      ],
+      "headWidth": [
+        12.6,
+        13.1
+      ]
     },
     "bad": 1.5,
     "worst": "at 60 degrees: hair and cloth end in square steps at the left edge; the nose is too sharp close up",
@@ -571,8 +661,14 @@
     "human": true,
     "ratios": {
       "plate": "A47965S",
-      "head": [14.4, 14.3],
-      "headWidth": [12.9, 13.3]
+      "head": [
+        14.4,
+        14.3
+      ],
+      "headWidth": [
+        12.9,
+        13.3
+      ]
     },
     "bad": 3.5,
     "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
@@ -608,8 +704,14 @@
     "human": true,
     "ratios": {
       "plate": "A47113",
-      "head": [16, 16.4],
-      "headWidth": [17.8, 18.1]
+      "head": [
+        16,
+        16.4
+      ],
+      "headWidth": [
+        17.8,
+        18.1
+      ]
     },
     "bad": 1.5,
     "worst": "10: right hand and flowers melt into one clump",
@@ -632,8 +734,14 @@
     "human": true,
     "ratios": {
       "plate": "A46138S",
-      "head": [13.2, 13.5],
-      "headWidth": [11.4, 10.8]
+      "head": [
+        13.2,
+        13.5
+      ],
+      "headWidth": [
+        11.4,
+        10.8
+      ]
     },
     "before": "432ed4da08393d66"
   },
@@ -646,8 +754,14 @@
     "human": true,
     "ratios": {
       "plate": "CNAM-III-5",
-      "head": [15.3, 15.8],
-      "headWidth": [12.5, 12.5]
+      "head": [
+        15.3,
+        15.8
+      ],
+      "headWidth": [
+        12.5,
+        12.5
+      ]
     },
     "instead": {
       "shape": "d99cf49d485a2861",
@@ -664,8 +778,14 @@
     "human": true,
     "ratios": {
       "plate": "A46338S",
-      "head": [12.2, 12.2],
-      "headWidth": [11, 11.2]
+      "head": [
+        12.2,
+        12.2
+      ],
+      "headWidth": [
+        11,
+        11.2
+      ]
     },
     "instead": {
       "shape": "7f04fc0ce9a3039a",
@@ -737,6 +857,22 @@
     "ornament": true,
     "date": "2026-12-23"
   },
+  "nancy-mill": {
+    "shape": "1c75cf33f9b13386",
+    "verdict": "waiting"
+  },
+  "nancy-pylon-left": {
+    "shape": "42bd513f903641e1",
+    "verdict": "waiting"
+  },
+  "nancy-pylon-right": {
+    "shape": "a8fd3dd29ec3b1f0",
+    "verdict": "waiting"
+  },
+  "nancy-workers": {
+    "shape": "6dbaa77a68868c4b",
+    "verdict": "waiting"
+  },
   "nympheas-girl": {
     "shape": "f1d5e32c2a0a1358",
     "verdict": "fail",
@@ -754,8 +890,14 @@
     "date": "2026-12-22",
     "ratios": {
       "plate": "Guérinet 1900, plate 18, laid flat",
-      "head": [18.5, 19],
-      "headWidth": [19.5, 19.6]
+      "head": [
+        18.5,
+        19
+      ],
+      "headWidth": [
+        19.5,
+        19.6
+      ]
     }
   },
   "petit-tympanum-high": {
