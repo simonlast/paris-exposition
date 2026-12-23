@@ -7,7 +7,14 @@ import { deck } from './tousShell.ts'
 // The roofs of the bakery: red interlocking tiles between broad hips of white cement (A47999,
 // notice 00159582), and the same tiles low over the oven (A45440).
 const reds = [0x86604f, 0x8f6857, 0x7b584b, 0x966f5e, 0x826251, 0x745346]
-const tiling = { wide: 0.215, long: 0.34, colours: reds, finish: 'tile' as const, shade: 0.6 }
+const tiling = {
+  wide: 0.215,
+  long: 0.34,
+  colours: reds,
+  finish: 'tile' as const,
+  shade: 0.5,
+  wave: true,
+}
 export const cement = 0xc9c4b6
 
 // A slope over a level eave from a to b, left to right for someone who looks at it. The edges
@@ -81,7 +88,12 @@ export function roofs(f: Form) {
     [W, S],
     [E, S],
   ])
-    band(f, [x, eave + 0.035, z], [top.x, top.y + 0.035, top.z])
+    // Its foot runs out over the corner of the slab and covers the last tiles.
+    band(
+      f,
+      [x + 0.018 * (x - top.x), eave - 0.055, z + 0.018 * (z - top.z)],
+      [top.x, top.y + 0.035, top.z],
+    )
   f.use('stucco', cement)
   f.lathe(
     top.x,

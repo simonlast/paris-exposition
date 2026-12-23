@@ -16,9 +16,24 @@ type Tiling = {
   colours: readonly number[]
   finish?: 'glaze' | 'tile'
   shade?: number
+  wave?: boolean
 }
 const flat: Tiling = { wide: 0.182, long: 0.262, colours: silver, shade: 0.42 }
 
+// Across an interlocking tile, from its left edge: part of its width, height over the pan.
+const profile: readonly P[] = [
+  [0, 0.004],
+  [0.07, 0.022],
+  [0.17, 0.035],
+  [0.29, 0.035],
+  [0.4, 0.02],
+  [0.5, 0.004],
+  [0.68, 0],
+  [0.76, 0.011],
+  [0.84, 0.011],
+  [0.92, 0],
+  [1, 0.004],
+]
 // Tiles between two limits, cut where they meet a hip or a valley.
 export function tiles(
   f: Form,
@@ -26,7 +41,7 @@ export function tiles(
   left: Limit,
   right: Limit,
   top: number,
-  { wide, long, colours, finish = 'glaze', shade = 0 }: Tiling = flat,
+  { wide, long, colours, finish = 'glaze', shade = 0, wave = false }: Tiling = flat,
 ) {
   const rows = Math.ceil(top / long - 0.05)
   for (let j = 0; j < rows; j++) {
@@ -47,6 +62,37 @@ export function tiles(
       ]
       if (b - a < 0.004 && c - d < 0.004) continue
       f.use(finish, colours[Math.floor(f.random() * colours.length)], f.vary(0.05))
+      if (wave) {
+        // One piece from side to side: a round roll, a hollow and a low rib. Its foot casts
+        // the scalloped shadow that runs along every course.
+        const lift = 0.03 + 0.004 * f.random()
+        const n = profile.length - 1
+        for (let k = 0; k < n; k++) {
+          const [[t0, h0], [t1, h1]] = [profile[k], profile[k + 1]]
+          const [u0, u1] = [(i + t0) * wide, (i + t1) * wide]
+          const [p, q, r, t] = [cut(u0, s), cut(u1, s), cut(u1, e), cut(u0, e)]
+          if (q - p < 1e-4 && r - t < 1e-4) continue
+          f.quad(at(p, s, lift + h0), at(q, s, lift + h1), at(r, e, h1 - 0.004), at(t, e, h0 - 0.004))
+          f.quad(at(p, s, -0.005), at(q, s, -0.005), at(q, s, lift + h1), at(p, s, lift + h0))
+        }
+        if (e < top) {
+          f.paint(colours[0], shade || 0.5)
+          const h = e - 0.03
+          for (let k = 0; k < n; k++) {
+            const [[t0, h0], [t1, h1]] = [profile[k], profile[k + 1]]
+            const [p, q] = [cut((i + t0) * wide, h), cut((i + t1) * wide, h)]
+            const up = (0.07 / (e - s)) * lift + 0.004
+            if (q - p > 1e-4)
+              f.quad(
+                at(p, h - 0.04, h0 + up),
+                at(q, h - 0.04, h1 + up),
+                at(q, h, h1 + 0.006),
+                at(p, h, h0 + 0.006),
+              )
+          }
+        }
+        continue
+      }
       const [low, high] = [0.042 + 0.005 * f.random(), 0.008]
       f.quad(at(a, s, low), at(b, s, low), at(c, e, high), at(d, e, high))
       f.quad(at(a, s, 0), at(b, s, 0), at(b, s, low), at(a, s, low))
