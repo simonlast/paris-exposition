@@ -27,7 +27,8 @@ E3 = np.ones((3, 3), 'u1')
 
 # Marks in panel pixels; `eye` is the point between the eyes. Turns in degrees: yaw to the picture's right, roll in the
 # picture. `size` is the length from eyes to chin, `top` and `far` say how much of the forehead and temple is taken,
-# `side` the part of the width, `wide` and `jaw` make one head differ from the next.
+# `side` the part of the width, `deep` flattens and `soft` blurs it (in pixels), `step` lowers its edge, `wide` and `jaw`
+# make one head differ from the next.
 child = dict(who='child', deep=0.9)
 FACES = {
     'left': [
@@ -43,8 +44,10 @@ FACES = {
         dict(eye=(92, 96), nose=(110, 120), mouth=(104, 134), chin=(96, 155), yaw=38, size=56, wide=0.95,
              side=(-0.62, 0.62)),
         dict(eye=(519, 72), nose=(499, 94), chin=(515, 129), yaw=-78, far=0.42, top=0.12),
-        dict(eye=(1160, 88), nose=(1149, 108), chin=(1168, 139), yaw=-65, size=54, wide=1.05, jaw=0.14),
-        dict(eye=(1243, 93), nose=(1232, 117), chin=(1243, 148), yaw=-42, size=56, wide=0.97, jaw=0.06),
+        dict(eye=(1160, 88), nose=(1149, 108), chin=(1168, 139), yaw=-65, size=52, wide=1.05, jaw=0.14, deep=0.75, soft=1.5,
+             step=0.3),
+        dict(eye=(1243, 93), nose=(1232, 117), chin=(1243, 148), yaw=-42, size=53, wide=0.97, jaw=0.06, deep=0.75, soft=1.5,
+             step=0.3),
         dict(eye=(1501, 89), nose=(1513, 110), mouth=(1508, 127), chin=(1500, 146), yaw=40, size=56, wide=0.95,
              side=(-0.62, 9)),
         dict(eye=(1558, 82), nose=(1546, 106), chin=(1562, 137), yaw=-55, size=56, wide=1.06, jaw=0.12),
@@ -107,7 +110,7 @@ def lay(h, face, heads):
     z = np.where(hit, z, np.nanmin(z)).astype('f4')
     if who == 'child':
         z = cv2.morphologyEx(z, cv2.MORPH_CLOSE, np.ones((9, 15)))
-    z = cv2.GaussianBlur(z, (0, 0), max((0.75 if who == 'child' else 1.15) / k, 0.4))
+    z = cv2.GaussianBlur(z, (0, 0), max(face.get('soft', 0.75 if who == 'child' else 1.15) / k, 0.4))
     mask = warp(cv2.morphologyEx(take.astype('u1'), cv2.MORPH_OPEN, np.ones((5, 5)))) > 0.5
     beyond = warp(cv2.erode(hit.astype('u1'), E3)) + warp(hit & (up > -0.45))
     z = warp(z) * size * MM * DEPTH * face.get('deep', 1)
@@ -127,7 +130,7 @@ def soften(u, where, wide):
     return u * (1 - where) + cv2.GaussianBlur(u, (0, 0), wide) * where
 
 
-def join(h, mask, z, beyond):
+def join(h, mask, z, beyond, step):
     """One surface with the head's slopes inside, the panel's outside, a clean step at the outline and none at the hair."""
     ys, xs = np.where(mask)
     y0, y1, x0, x1 = max(ys.min() - 26, 0), ys.max() + 26, max(xs.min() - 26, 0), xs.max() + 26
@@ -148,8 +151,8 @@ def join(h, mask, z, beyond):
         inside = np.clip(e * rise(new) + (1 - e) * rise(calm), -STEP, STEP)
         d = np.where(a1 & a2, inside, rise(old) * (1 - clear[one] * (~a1 & ~a2)))
         out = np.where(a1, -1.0, 1.0)
-        edge = out * np.clip(out * rise(both), 0.004, 0.012)
-        run = np.where(hair[one], 0.0, out * 0.0016)
+        edge = out * np.clip(out * rise(both), 0.004 * step, 0.012 * step)
+        run = np.where(hair[one], 0.0, out * 0.0016 * step)
         cut, goes = a1 != a2, on[one] & on[two]
         d = np.where(cut, np.where(goes, run, edge), d)
         weight = np.where(cut, np.where(goes, 1.0, 0.5), give[one]).ravel()
@@ -183,7 +186,7 @@ def main(name, heads, source, target):
     h, n, touched = d['h'].astype('f4'), d['n'].astype('f4'), np.zeros((H, W), 'f4')
     for face in FACES[name]:
         mask, z, beyond = lay(h, face, heads)
-        h = join(h, mask, z, beyond)
+        h = join(h, mask, z, beyond, face.get('step', 1))
         touched = np.maximum(touched, cv2.GaussianBlur(cv2.dilate(mask.astype('f4'), np.ones((9, 9))), (0, 0), 1.5))
     gy, gx = np.gradient(cv2.GaussianBlur(h, (0, 0), 0.5), MM)
     own = np.dstack([-gx, gy, np.ones_like(gx)])

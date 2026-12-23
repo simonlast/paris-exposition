@@ -21,3 +21,5 @@
 
 Fresh blind judges, new faces against the same panels without them: right won, left lost; left won, right lost; then, after the last change to the edges, both won (75 and 60 per cent sure). They still see: faces a little crisper than the hair, short necks, the kneeling child's hard outline, two flying dancers too alike.
 The tall dancer's head was changed once more after that, and all faces made a tenth flatter. No judge has seen that version.
+
+In the court, a fourth blind judge chose the panels with faces over the live ones in three views (left 2.5 against 4.5, right 2.5 against 3.5, side 2 against 3), and called only the standing pair at the right masks. That pair is now smaller, flatter and softer, with a lower edge at the jaw. Not judged again.
