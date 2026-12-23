@@ -47,6 +47,7 @@ import tetardURL from './tetard.bin?url'
 import tetardPrintsURL from './tetard.webp?url'
 import alexandreURL from './alexandre.bin?url'
 import alexandrePrintsURL from './alexandre.webp?url'
+import fallsURL from './curtains.bin?url'
 import dumasURL from './dumas.bin?url'
 import dumasPrintsURL from './dumas.webp?url'
 import siegelURL from './siegel.bin?url'
@@ -109,6 +110,7 @@ import {
 } from './model'
 import { delzaFrame } from './drapery'
 import { acropoleZ } from './boutiques'
+import { loadFalls, type Fall } from './closedShops.ts'
 import { archChart, archTile } from './galleryOrnament.ts'
 import { pomoneReceiver } from './walkProbes.ts'
 
@@ -136,7 +138,7 @@ export async function streetMaterials(
       | 'kiss',
       ReturnType<typeof loadStock>
     >
-  > = {},
+  > & { falls?: Fall[] } = {},
 ) {
   const loader = new Pictures()
   async function image(name: string, color = true, whole = false) {
@@ -217,6 +219,7 @@ export async function streetMaterials(
     pierTone,
     mosaicFloor,
     roomCloth,
+    falls,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -275,6 +278,7 @@ export async function streetMaterials(
     loader.loadAsync('./sculpture/pier-shade.webp', undefined, false),
     loader.loadAsync(pomoneFloorURL),
     loader.loadAsync(pomoneRoomsURL),
+    displays.falls ?? loadFalls(fallsURL),
   ])
   for (const t of [castNormals, castTone, archNormals, archTone, pierNormals, pierTone]) t.anisotropy = 8
   for (const t of [archNormals, archTone]) t.wrapS = t.wrapT = T.RepeatWrapping
@@ -893,6 +897,7 @@ export async function streetMaterials(
     stucco,
     limestone,
     curtain,
+    falls,
     paving,
     street,
     kerb,

@@ -91,6 +91,7 @@ Look in books on the craft as well as in books on shops. Kiss's display was in a
 ## The curtains
 
 - To open a shop, take its line out of `closedBays`, build what the photograph shows, and give it its own text in `src/shopDisplays.ts`.
+- The cloth is real: `tools/storefront/curtains.mjs` hangs eight curtains and packs them in `src/curtains.bin`. To change one, edit its line in `leaves`, delete its file in `.test/cloth` and run the script.
 - `curtains()` takes the opening, the colour and where the cloth hangs. Two curtains meet near the middle, or one hangs behind each light of a divided front.
 - Where a plate shows the glass almost black (10 and 32 on the avenue, 37 from the south), the cloth is dark.
 - The cloth has no light of its own. The depth of a fold is in the vertex colours, everything else is the light of the street.
