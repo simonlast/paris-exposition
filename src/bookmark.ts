@@ -21,6 +21,8 @@ export function bookmark({ view, index, site, screen }: State, options: URLSearc
 export function parseBookmark(hash: string) {
   const [pose, ...options] = hash.slice(1).split('&')
   const parts = pose.split(',')
+  // Many shared links stop after the camera.
+  if (parts.length === 7) parts.push('-1', 'explore')
   const [index, x, z, y, yaw, pitch, f, p] = parts.slice(0, 8).map(Number)
   if (
     parts.length !== 9 ||
