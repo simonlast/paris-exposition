@@ -24090,6 +24090,30 @@
      "The two slim posts with their chain are missing in the road, and a bicycle stands where the plate has none"
     ],
     "holds": "The faceted blue lantern and the tall column of spirals stand in the foreground as in the photograph"
+   },
+   {
+    "release": "release-37",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "A large blank window fills the pavilion at the right, which stands too far into the picture and hides the door and steps of the hall",
+     "The road lies in a wide, hard-edged shade, three times too dark. The photograph has pale, sunlit ground and a pointed shadow",
+     "The medallion is an empty disc, and the flutes are tiles of brick",
+     "The spirals of the column are closed rings, and the shell wall looks like discs of clay",
+     "The panels of the lantern's dome are blank grey",
+     "The two slim posts with their chain are missing, and the terrace opposite has no parasols"
+    ],
+    "holds": "The lantern, both edges of the glass canopy, the beaded column and the sunlit clouds"
    }
   ],
   "pictures": []

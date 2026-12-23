@@ -1108,6 +1108,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "chalky beam and torn shadows in the pennants"
+      },
+      "A47976": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "a blank grey window in the foreground"
       }
     }
   }

@@ -602,7 +602,18 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 5. Ribs and scrolls of the urns are regular as if turned by machine
 6. The two slim posts with their chain are missing in the road, and a bicycle stands where the plate has none
 
-**Next:** The light is grey. In the photograph the white walls stand in the sun under great clouds.
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2.5 · beauty 2.5
+
+1. A large blank window fills the pavilion at the right, which stands too far into the picture and hides the door and steps of the hall
+2. The road lies in a wide, hard-edged shade, three times too dark. The photograph has pale, sunlit ground and a pointed shadow
+3. The medallion is an empty disc, and the flutes are tiles of brick
+4. The spirals of the column are closed rings, and the shell wall looks like discs of clay
+5. The panels of the lantern's dome are blank grey
+6. The two slim posts with their chain are missing, and the terrace opposite has no parasols
+
+**Next:** A large blank window fills the pavilion at the right. It stands too far into the picture and hides the door and steps of the hall.
 
 ## A45415
 
