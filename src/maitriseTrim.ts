@@ -15,7 +15,6 @@ import {
   maitriseAt,
   pointLawn,
   pointTurf,
-  mast,
   roseBeds,
   terrace,
   terraceEdge,
@@ -363,97 +362,6 @@ function jarAt(x: number, z: number, low = false) {
   relief('maitrise-urn', vase, x, height + foot + 0.092, z, 1, 1, 1, 0xd3ccbd)
   jarPlants(x, z, height + foot + 0.092 + 1.34)
 }
-// The mast on the walk behind La Maîtrise. A45532S has the corner of its foot
-// a few metres away: a square pyramid with cut corners over a round moulding,
-// and an arm of stone running out from each corner to a block. Both air
-// photographs of May 1925 show the four arms and the tall white shaft. Its
-// height comes from its shadow, and its plain round head is inferred.
-function mastWorks() {
-  group(mast.x, height, mast.z, 0, () => {
-    relief('maitrise-mast-foot', mastFoot, 0, 0, 0, 1, 1, 1, stone)
-    relief('maitrise-mast', mastShaft, 0, 1.2, 0, 1, 1, 1, 0xe9e4d6)
-  })
-  for (const turn of [45, 135, 225, 315])
-    group(mast.x, height, mast.z, turn, () => {
-      relief('maitrise-mast-arm', mastArm, 0, 0, 0, 1, 1, 1, stone)
-    })
-}
-function mastArm() {
-  // One outline for arm and block, so the stone runs through.
-  const side = new Shape(
-    [
-      [0.9, 0],
-      [2.3, 0],
-      [2.3, 0.36],
-      [1.83, 0.36],
-      [1.83, 0.24],
-      [1.24, 0.345],
-      [0.9, 0.345],
-    ].map(([x, y]) => new Vector2(x, y)),
-  )
-  return new ExtrudeGeometry(side, { depth: 0.2, bevelEnabled: false }).translate(0, 0, -0.1)
-}
-function mastFoot() {
-  // Rings of the foot from the ground up: half the square, half the cut
-  // corner's width, height.
-  const rings: [number, number][] = [
-    [0.9, 0],
-    [0.9, 0.35],
-  ]
-  for (let i = 0; i <= 8; i++) {
-    const a = -Math.PI / 2 + (Math.PI * i) / 8
-    rings.push([0.985 + 0.06 * Math.cos(a), 0.415 + 0.06 * Math.sin(a)])
-  }
-  rings.push([0.985, 0.475], [0.985, 0.58], [0.2, 1.255], [0, 1.255])
-  const flat: number[] = []
-  const ring = ([s, y]: [number, number]) => {
-    const c = Math.max(0, s - 0.142 * Math.min(1, s / 0.6))
-    return [
-      [s, -c],
-      [s, c],
-      [c, s],
-      [-c, s],
-      [-s, c],
-      [-s, -c],
-      [-c, -s],
-      [c, -s],
-    ].map(([x, z]) => new Vector3(x, y, z))
-  }
-  for (let i = 1; i < rings.length; i++) {
-    const a = ring(rings[i - 1]),
-      b = ring(rings[i])
-    for (let j = 0; j < 8; j++) {
-      const k = (j + 1) % 8
-      for (const v of [a[j], b[j], b[k], a[j], b[k], a[k]]) flat.push(v.x, v.y, v.z)
-    }
-  }
-  const g = new BufferGeometry()
-  g.setAttribute('position', new Float32BufferAttribute(flat, 3))
-  g.computeVertexNormals()
-  return g
-}
-function mastShaft() {
-  return turned(
-    'Terrace mast',
-    [
-      [0, 0],
-      [0.15, 0],
-      [0.15, 0.1],
-      [0.115, 0.16],
-      [0.105, 1.5],
-      [0.075, 5.4],
-      [0.06, 6.85],
-      [0.085, 6.88],
-      [0.085, 6.93],
-      [0.05, 6.96],
-      [0.075, 7.02],
-      [0.085, 7.08],
-      [0.07, 7.15],
-      [0, 7.18],
-    ],
-    16,
-  )
-}
 function terraceWorks() {
   relief('flag-maitrise-terrace', landing, head, 0, north, 1, 1, 1, 0xf0e8d6)
   flight(head, axis, half * 2, 0)
@@ -480,7 +388,6 @@ function terraceWorks() {
       jarAt(thirdJar.x, thirdJar.z, true)
     }
   }
-  mastWorks()
 }
 // A sloping turf bed has three closed sides and joins the terrace on
 // the fourth. Top normals are independent of the vertical retaining edge.

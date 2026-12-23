@@ -678,7 +678,7 @@ function promenade() {
     const b = Math.min(south, z + long),
       c = (z + b) / 2
     for (let r = 0; r < 2; r++)
-      flagstone(from + (r + 0.5) * w, floorAt(c) - 0.12, c, w - 0.005, 0.12, b - z - 0.005, [0xf0e8d6, 0xece4d2, 0xf3ebda][Math.floor(roll() * 3)])
+      flagstone(from + (r + 0.5) * w, floorAt(c) - 0.12, c, w - 0.005, 0.12, b - z - 0.005, [0xe8e5dd, 0xe3e0d7, 0xece9e1][Math.floor(roll() * 3)])
   }
   const mid = (north + south) / 2,
     l = south - north

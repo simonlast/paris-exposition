@@ -41,6 +41,7 @@ const named = new Map<number, Finish>([
   // beams of its gallery to the pavilions (A45571X, A45499S).
   [0xf5f2ec, 'coat'],
   [0xf8f5ef, 'coat'],
+  [0xcfcbc0, 'coat'],
   // La Maîtrise: stairs, columns and parapets, then the backs of the porches.
   [0xf0ece2, 'marble'],
   [0xcfc6b4, 'marble'],
