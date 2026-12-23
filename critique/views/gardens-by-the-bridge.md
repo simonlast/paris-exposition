@@ -622,6 +622,35 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · be
 
 **Next:** The open screen on the roof sits about half a metre lower and further left in the photograph.
 
+## CNAM-II-4
+
+**Pomone from the corner** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/CNAM-II-4.webp" width="300" alt="Photograph CNAM-II-4"> |  |
+| Outline score |  |
+
+**release 34, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. The plate has a chest-high hedge of broad leaves right across the front, with long rows of folding chairs before it. The scene has bare paving, tubs and a low box
+2. Two clipped ball trees in square tubs hide the entrance. The plate shows one loose, dark crown there
+3. The marble is thin brown squiggles and stamped fans on smooth beige. The plate has dense, mottled veining
+4. The points under the cornice are a thin line on a flat wall. In the plate they are bold and light over a deep dark band
+5. The white wall ends in a ruler edge that drops lower beside the window, over a blank black base
+6. Not a fault: cornices, posts and grilles look dark in this plate because its film turned ochre dark. A45587S, A45588S and A47152S show them pale
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | two ball trees over the entrance, stamped marble |
+| 02 | fail | fail | a thin zigzag for the saw of points, pale lantern |
+| 03 | fail | fail | cut-sheet edge of the wall, blank black base |
+| 04 | fail | fail | bare paving for hedge and chairs |
+
+**Next:** The kerb is paler there than here.
+
 ## A45499S
 
 **Place Clichy · Both pavilions** · matters 4 of 5

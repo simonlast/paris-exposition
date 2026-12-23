@@ -1316,23 +1316,21 @@ export function alsace(f = new Form(119)) {
     ),
   )
   f.at(9.32, 0, porch, 90, () => wall(f, cut, 0.15, 0.3))
-  // Nothing bakes the shade of the porch this far west, so its paint carries it.
-  const dusk = 0.38
-  f.use('roughcast', ochre, dusk)
+  f.use('roughcast', ochre)
   f.box(4.7, 0, (porch - 0.4) / 2, 0.03, 3.5, -porch - 0.4)
-  f.use('wood', boards, dusk)
+  f.use('wood', boards)
   for (let x = 4.75; x < 9.1; x += 0.2) f.box(x + 0.095, 3.52, porch / 2 - 0.2, 0.19, 0.03, -porch - 0.4)
-  f.use('plaster', 0xe9e5d8, 0.62)
+  f.use('plaster', 0xe9e5d8)
   f.box(4.72, 0.62, porch / 2 - 0.1, 0.03, 2.4, 3.6)
-  f.use('stone', 0xc9c1ad, 0.6)
+  f.use('stone', 0xc9c1ad)
   f.box(7.1, 0, porch / 2, 4.85, 0.03, -porch)
   // Its end shows on the north side, in daylight.
   f.use('roughcast', ochre)
   f.box(9.495, 0, porch - 0.2, 0.05, cornice.foot, 0.4)
   f.at(7.3, 0, porch, 0, () => {
-    f.use('roughcast', ochre, dusk)
+    f.use('roughcast', ochre)
     wall(f, rect(-2.6, 0, 2.17, 3.75), 0, thick, [arch(0, 1.62, 0.73, 1.97, 3.24)])
-    greatWindow(f, 0, thick, dusk)
+    greatWindow(f, 0, thick)
   })
 
   sides(f)

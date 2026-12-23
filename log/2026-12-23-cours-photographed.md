@@ -23,8 +23,15 @@
 - Sweden's hall was 1.6 m too short and stepped out 1.2 m towards the river. Laid over two air photographs, the eaves, the caps of the bites and both roof lights fit within a pixel with a straight wall and the longer hall. A73813X, taken during the demolition, had shown that straight wall all along. The lesson: a second air photograph from another side finds in minutes what one leaves open.
 - The long hall of the Alpes-Maritimes had only its front wall. From the garden one saw under its roof and out the other side. It has four walls now. A flood fill of the ground plan at 1.5 m found no other pavilion of ours like that.
 - `tools/airCast.mjs` draws the pavilions from the place of an air photograph without a browser. Monaco, Limoges, Ringuet, Japan and the Élégance agree with D-117_0024 this way.
+- Sweden's porch again, from the 2000 pixel scans. The camera of A45691 turned points of the plate into places, and its left edge gave a landing, a lamp and a row of hoops that we had as bare ground. The capitals are open scrolls with a thin lip, narrower in the middle, where they had a square notch. The ceiling is blue. The rolls on the clay tub were round cords lying on the wall; they are low now and follow the plate one by one. Grass no longer grows through the treads, and the steps are solid seen from the side.
+- The edge of the shade on Sweden's back wall is a sundial. The eave and the inner corner of the pier throw it, so one corner in the plate gives the height and the bearing of the sun. A45691: 50.9 and 115.5 degrees, which is 9:30 on 8 July within 0.3 degrees. We had 8:36. A45526: 33.0 and 88.3 degrees, 7:30 in the middle of June, where we had 8:36. Any plate that shows such a corner can be dated the same way.
+- The side walls of that porch stand 20 cm further out than the inner faces of the piers. The two cameras could not agree on the place of the funnel lamps until the walls moved; then the lamps, both corners and the hidden left lamp of A45691 all fell into place.
+- The bright dotted line on the walls is no fault of the scene. It showed again on Sweden's blue wall. Taking pieces of the scene away by halves, then writing the number of the vertex into the picture, named the triangle: a strut of the Porte de Latour-Maubourg, hundreds of metres behind the wall and seen exactly edge on. SwiftShader, which draws without a graphics card, works out the depth of so thin a triangle far outside its own range and so paints it over what stands before it. The line in the Polish hall looks the same but was not traced. We have not looked for it on a real card.
+- Test pictures came out black after release 38: the picture process ran out of 16 GB. Letting the page clear its memory (`--js-flags=--expose-gc`, then `gc()` after loading and after each picture) keeps 4 GB free.
 
 ## Inferred
+
+- How far Sweden's landing and hoops reach towards the river, and the three sides of the tub that face away from A45526.
 
 - Le Clos-Normand: flat tiles as the covering, the lights of the north dormer, the plain gables to the east. The dark row in the south dormer is counted as six lights; the shafts of the chimneys may be round.
 - The other walls of the kiosk repeat the one panel. Its openings stay shut. What it sold is not known.
@@ -37,8 +44,10 @@
 
 ## Open
 
+- An iron seat with a stepped openwork back on Sweden's landing. A45691 shows only its right half, through haze.
+- Low figures round the Swedish urn. A45526 shows that they are there, not what they do.
+
 - D-117_0024 shows two dark round shapes, 1.3 m wide and 2.4 m apart, before the west side of the Alpes-Maritimes' hall. They are clipped trees or round windows; nothing was built.
-- A bright dotted line, less than a pixel wide, by the front door of the Polish hall, seen from (186.6, -111.9) towards the hall. It crosses the casing, the wall and the door leaf, so it is drawn over all of them. Running the rails 2 cm into the wall did not remove it, and no edge of an unpacked shape lies under it. Next: hide parts of the scene by halves and draw again.
 - Shadows of far trees on the piers of the Concorde gate are squares 30 cm wide in A47212S.
 - The row of folding chairs before the paling in A45712S. They stand where our fence and the plan put the garden, so the end of the fence there needs another look.
 - A47212S: a far spire over the trees and the piers of the ring do not fit one camera. The piers alone fit; with the spire the gate would have to turn by 5 degrees, and plan VI allows one.

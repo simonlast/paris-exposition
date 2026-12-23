@@ -571,7 +571,7 @@ function stencil(f: Form, a: P, b: P, z: number, w = 0.13) {
 
 // Under the gallery: piers, the stencilled posts and the shop fronts of the two halves.
 function passage(f: Form) {
-  // The bake of the sky does not reach this far west, so the paint carries the shade.
+  // Grey as it looks in A45702S.
   const shade = 0x6d6c68
   f.use('stone', 0x8d887b)
   f.box(0, 0, back / 2, 2 * inner, 0.03, -back + 0.2)

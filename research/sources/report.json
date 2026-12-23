@@ -666,5 +666,18 @@
   "maker": "Rapport général, vol. IV, pl. XXXI",
   "link": "https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.4/0143",
   "shows": "The dining room with its table, wall mirror and stepped ceiling."
+ },
+ "CNAM-XI-89": {
+  "type": "plate",
+  "title": "Jardin de roses et fontaine, by Pacon",
+  "maker": "Rapport général, vol. XI, pl. LXXXIX",
+  "date": "1925",
+  "archive": "Cnum - Conservatoire numérique des Arts et Métiers - https://cnum.cnam.fr",
+  "link": "https://cnum.cnam.fr/pgi/fpage.php?4XAE94.11/273/100/314/67/289",
+  "licence": "Link only",
+  "shows": "The rose garden south of the Musée d'Art contemporain from its western end: the mosaic fountain by Billard and Tétard, terrace, seats, tubs and roses by Nonin.",
+  "supports": [
+   "13"
+  ]
  }
 }
