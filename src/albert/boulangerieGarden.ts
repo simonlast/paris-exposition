@@ -1,7 +1,6 @@
 import { grow } from '../bedding.ts'
 import type { Form } from '../cours/form.ts'
 import { chair } from '../life/index.ts'
-import { card } from './auberge.ts'
 import { folding } from './aubergeGarden.ts'
 import { hall, pillar, pillars, tables } from './boulangeriePlan.ts'
 
@@ -24,26 +23,67 @@ export function furniture(f: Form) {
     for (const s of [-1, 1]) f.box(-38.8 + 0.4 * s, 1.63, 2.62, 0.05, 0.13, 0.2, 0.005)
   })
   // Cards with prices on the pillars. A47999 is too small to read more than the figures.
-  const pin = (i: number, bearing: number, y: number, w: number, h: number) => {
+  const pin = (i: number, bearing: number, y: number, w: number, h: number, figure = '') => {
     const [x, z] = pillars[i]
     const a = (bearing * Math.PI) / 180
     const r = pillar.r + 0.008 + (w * w) / (8 * pillar.r)
-    f.at(x + r * Math.sin(a), 0, z + r * Math.cos(a), -bearing, () => card(f, 0, y, w, h))
+    f.at(x + r * Math.sin(a), 0, z + r * Math.cos(a), -bearing, () => price(f, y, w, h, figure))
   }
   pin(1, 196, 1.66, 0.2, 0.56)
-  pin(1, 218, 1.6, 0.3, 0.2)
-  pin(1, 246, 1.8, 0.36, 0.22)
-  pin(0, 226, 1.96, 0.38, 0.4)
+  pin(1, 218, 1.6, 0.3, 0.2, '4')
+  pin(1, 246, 1.8, 0.36, 0.22, '4')
+  pin(0, 226, 1.96, 0.38, 0.4, '10')
+}
+// A price card tacked to the plaster. Lines of print too small to read are thin bars.
+function price(f: Form, y: number, w: number, h: number, figure: string) {
+  f.use('stucco', 0xe2d9c4)
+  f.box(0, y, 0.01, w, h, 0.012, 0.002)
+  f.use('oak', 0x54382c)
+  const lines = figure ? (h > 0.3 ? 3 : 1) : 9
+  const top = y + h - 0.045
+  const step = figure ? 0.055 : (h - 0.08) / lines
+  for (let i = 0; i < lines; i++) {
+    const long = w * (0.62 + 0.2 * f.random())
+    f.box(0, top - i * step - 0.008, 0.0165, long, figure ? 0.022 : 0.013, 0.002)
+  }
+  // The figures 1, 0 and 4 as brush strokes.
+  const tall = h > 0.3 ? 0.13 : 0.09
+  const strokes: Record<string, number[][]> = {
+    '1': [[0.5, 0, 0.5, 1]],
+    '4': [
+      [0.62, 0, 0.62, 1],
+      [0.62, 1, 0.08, 0.32],
+      [0.08, 0.32, 0.95, 0.32],
+    ],
+    '0': Array.from({ length: 12 }, (_, i) => {
+      const at = (k: number) => [
+        0.5 + 0.36 * Math.cos((k * Math.PI) / 6),
+        0.5 + 0.44 * Math.sin((k * Math.PI) / 6),
+      ]
+      return [...at(i), ...at(i + 1)]
+    }),
+  }
+  const wide = tall * 0.62
+  ;[...figure].forEach((c, i) => {
+    const x = (i - figure.length / 2) * wide
+    for (const [a, b, u, v] of strokes[c])
+      f.bar(
+        [x + a * wide, y + 0.03 + b * tall, 0.017],
+        [x + u * wide, y + 0.03 + v * tall, 0.017],
+        0.014,
+        0.003,
+      )
+  })
 }
 // A stepped stand of boards.
 function stand(f: Form) {
   const [x, z] = [-32.38, 2.5]
   const tiers = [
-    [0.44, 0.74],
-    [0.8, 0.66],
-    [1.12, 0.56],
-    [1.44, 0.5],
-    [1.7, 0.42],
+    [0.44, 1.3],
+    [0.8, 1.05],
+    [1.12, 0.84],
+    [1.44, 0.7],
+    [1.7, 0.5],
   ]
   f.use('oak', 0x54483a)
   for (const [i, [y, w]] of tiers.entries()) {

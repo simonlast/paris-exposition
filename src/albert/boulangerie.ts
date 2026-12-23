@@ -76,7 +76,7 @@ function thrown(f: Form, x: number, z: number, r: number, y0: number, y1: number
   const pitch = 0.042
   const n = Math.round((2 * Math.PI * r) / pitch)
   const m = Math.round((y1 - y0) / pitch)
-  const clot = Array.from({ length: (m + 1) * n }, () => 0.02 * f.random() ** 1.8)
+  const clot = Array.from({ length: (m + 1) * n }, () => 0.034 * f.random() ** 1.6)
   const lift = (i: number, j: number) => clot[Math.min(m, Math.max(0, j)) * n + ((i + n) % n)]
   const at = (i: number, j: number): XYZ => {
     const t = ((i + (j % 2) / 2) / n) * 2 * Math.PI

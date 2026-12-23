@@ -65,6 +65,24 @@ export function surrounds(f: Form) {
   stone(f, l - 0.48, r + 0.12, b - 0.2, b, 0.13, 0.2)
 }
 
+// Cement blocks in courses, as A47999 shows them from the street. x runs along the wall.
+function coursed(f: Form, l: number, r: number, z: number, deep: number, top: number) {
+  const [low, high] = [-0.2, 0.42]
+  f.use('stucco', 0x6f6a60)
+  f.box((l + r) / 2, low, z, r - l - 0.02, top - low, deep - 0.024)
+  const n = Math.max(2, Math.round((top - low) / high))
+  for (let j = 0; j < n; j++) {
+    const h = (top - low) / n
+    for (let a = l, k = 0; a < r - 0.01; k++) {
+      let b = a + (k || j % 2 ? 0.78 : 0.42) * f.vary(0.12)
+      if (r - b < 0.25) b = r
+      f.use('stucco', 0x9b968a, 0.92 * f.vary(0.08))
+      f.box((a + b) / 2, low + j * h, z, b - a - 0.009, h - 0.009, deep + 0.012 * f.random(), 0.018)
+      a = b
+    }
+  }
+  f.use('stucco', 0x9b968a, 0.95)
+}
 // Stairs along the wall, a post on their outer side and a parapet that turns back to the house.
 export function stoop(f: Form) {
   const { nosing, tread, rise, count, out, inner, parapet, post } = bretagne.stoop
@@ -110,7 +128,7 @@ export function stoop(f: Form) {
   )
   f.use('stucco', cement, 0.95)
   const mid = (post.z1 + post.z1 - parapet.deep) / 2
-  f.box((back + post.l) / 2, -0.2, mid, post.l - back, parapet.top + 0.02, parapet.deep, 0.012)
+  coursed(f, back, post.l, mid, parapet.deep, parapet.top - 0.18)
   f.box(
     (back + post.l) / 2,
     parapet.top - 0.18,
@@ -122,7 +140,8 @@ export function stoop(f: Form) {
   )
   // The wall across the end of the landing.
   const [a, z] = [-0.8, post.z1 - parapet.deep]
-  f.box(back + 0.14, -0.2, (a + z) / 2, 0.28, parapet.cross + 0.02, z - a, 0.012)
+  f.at(back + 0.14, 0, z, 90, () => coursed(f, a - z, 0, 0, 0.28, parapet.cross - 0.18))
+  f.use('stucco', cement, 0.95)
   f.box(back + 0.14, parapet.cross - 0.18, (a + z) / 2, 0.33, 0.18, z - a, 0.018)
   f.at(back + 0.282, 0, 0.26, -90, () => {
     f.use('plaster', 0x35332f)
