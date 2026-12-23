@@ -40,3 +40,9 @@ So 70 to 80 % is geometry. At the garden and esplanade a whole pixel saves 6 to 
 
 - Coming to rest at the Cours keeps our own code busy for 6 seconds.
 - Pictures of `?gpu&core=new` against today's on the Mac.
+
+## The first true times, 07:12 UTC
+
+ef4790a6 with every shape in its picture, beside 39b41ab4, two runs: garden 43 to 36 ms, esplanade 53 to 50, Cours 68 to 61, map 104 to 53. The scene pass alone takes 17 to 29 ms of the card. At the esplanade 10.1 of its 16.4 million triangles are flower beds. At the Cours pieces load in every frame and it never comes to rest.
+
+On the way four faults were found only by looking at pictures before timing: missing copies of small shapes, a joined function with two returns, a pass closed while the river still asked the card a question, and walls missing from the sun's shadow. The third blackened every far surface with two lines in the console and nothing else.

@@ -137,9 +137,9 @@ if (last) {
       lost = known.filter((p) => best[p][0] > 1.05 * today[p][0])
     const names = (list) => list.map((n) => (n === 'cours' ? 'the Cours-la-Reine' : 'the ' + n)).join(' and ').replace(/ and (?=.* and )/g, ', ')
     $('title').textContent = mini.note ? 'Marquetry against today’s renderer: to be timed again' : !lost.length ? 'Marquetry is faster or level everywhere we time it' : won.length ? 'Marquetry is faster on ' + names(won) + ', slower on ' + names(lost) : 'Marquetry is still slower on ' + names(lost)
-    $('lead').textContent = 'Newest version timed on the Mac mini: ' + best.sha + '. The full comparison further down is older and ran on a slower hosted Mac.'
+    $('lead').textContent = (places.every((p) => best[p][0] > 17) ? 'No place reaches the goal of 17 milliseconds yet. ' : '') + 'Newest version timed on the Mac mini: ' + best.sha + '. The full comparison further down is older and ran on a slower hosted Mac.'
     $('climb').hidden = false
-    $('climbed').textContent = 'Milliseconds for a usual frame on the Mac mini (M4 Pro). 33 is 30 frames a second, 17 is 60. Under it, how much of that is our own code. One visit each, so small differences mean nothing.' + (mini.note ? ' ' + mini.note : '')
+    $('climbed').textContent = 'Milliseconds for a usual frame on the Mac mini (M4 Pro). 33 is 30 frames a second, 17 is 60. Under it, how much of that is our own code. Mean of two runs. Differences of a few per cent mean nothing.' + (mini.note ? ' ' + mini.note : '')
     const cell = (v, than) => {
       if (!v) return '<td><small>not timed</small></td>'
       const change = than ? Math.round(100 * (v[0] / than[0] - 1)) : 0
