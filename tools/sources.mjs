@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { catalogue, files, licences, subjects, thumb } from '../src/sources/catalogue.ts'
 import { comparisonViews } from '../src/matches.ts'
 import { places as plots } from '../src/model.ts'
+import { noteMark } from './notes.mjs'
 
 const check = process.argv.includes('--check')
 // The archive's own name already stands beside its terms.
@@ -37,6 +38,8 @@ const line = (s, place, w, h) =>
     image: thumb(s) ? (s.image ?? s.large) : null,
     supports: s.supports,
     shows: s.shows ?? '',
+    // The version of its note in public/data/notes, where it has one.
+    notes: noteMark(s.id),
   })
 function build(looks) {
   const seen = new Map()

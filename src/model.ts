@@ -29,6 +29,7 @@ import {
 import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
+import { bourgeoisLevel } from './albert/bourgeoisPlan.ts'
 import { pharmacieLevel } from './albert/pharmaciePlan.ts'
 import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
 import { sabotierLevel } from './albert/sabotierPlan.ts'
@@ -441,8 +442,8 @@ function onFrontStair(r: number, d: number, pad: number) {
 }
 // Two folding seats projected onto the raised landing from A45572S.
 export const southSeats = [
-  [46.54, 208.89, -120],
-  [45.97, 208.57, 93],
+  [49.6, 213.8, -78],
+  [49.02, 214.15, 88],
 ]
 // A reclining board and a striped post stood in front of the last bays.
 export const endFixtures = {
@@ -566,6 +567,13 @@ export function groundHeight(x: number, z: number) {
     const level = sabotierLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (x > -412 && x < -400 && z > -57 && z < -43) {
+    const { x: X, z: Z, bearing } = outer.Bourgeois
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = bourgeoisLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
   if (x > -384 && x < -365 && z > -63 && z < -45) {
     const { x: X, z: Z, bearing } = outer.Tous
     const c = Math.cos(bearing * rad),
@@ -661,6 +669,8 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad
   if (!('kind' in p)) return inBounds
+  // The French village as a whole. Its houses have plots of their own.
+  if (p.ref === '120') return false
   if (fittedCours(p)) return coursHit(p, x, z, pad)
   const hit = southHit(p, x, z, pad)
   if (hit !== undefined) return hit
@@ -859,7 +869,7 @@ export function clearGround(x: number, z: number) {
     (z < -280 && x > 185)
   )
     return false
-  if (x > 45 && x < 47.5 && z > 207.6 && z < 209.7)
+  if (x > 48.4 && x < 50.2 && z > 213.2 && z < 214.8)
     for (const [u, v] of southSeats) if (Math.hypot(x - u, z - v) < 0.46) return false
   // The striped post beyond the arcade.
   if (Math.hypot(x - endFixtures.post.x, z - endFixtures.post.z) < 0.55) return false

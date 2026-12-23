@@ -110,6 +110,8 @@ function cityTrees() {
     }
     sites.push([x, z, h * (0.85 + 0.3 * random()), random()])
   }
+  // Two crowns over the garden wall of the rue Fabert, from A-144_0046.
+  sites.push([-151, 235, 11, 0.4], [-146.5, 242, 9.5, 0.7])
   return sites.concat(vista, atAvenue)
 }
 // Round the end of the avenue behind the main gate the trees follow the air

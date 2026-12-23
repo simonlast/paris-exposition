@@ -33,6 +33,8 @@ import { provenceGarden } from './provenceGarden.ts'
 import { provencePictures } from './provenceHearth.ts'
 import { provence } from './provencePlan.ts'
 import { reimsLibrary } from './reims.ts'
+import { alpesGarden, alpesPavilion } from './alpes.ts'
+import { alpes } from './alpesPlan.ts'
 import { francheHouse } from './franche.ts'
 import { francheGarden } from './francheGarden.ts'
 import { franche } from './franchePlan.ts'
@@ -56,11 +58,17 @@ import { espagneGarden } from '../outer/espagneGarden.ts'
 import { club } from '../outer/club.ts'
 import { clubGarden } from '../outer/clubGarden.ts'
 import { cardeHouse } from '../albert/carde.ts'
+import { cres } from '../outer/cres.ts'
+import { offices } from '../outer/offices.ts'
+import { presse } from '../outer/presse.ts'
 import { mairie, mairieInside } from '../albert/mairie.ts'
 import { pharmacie } from '../albert/pharmacie.ts'
 import { pharmacieGarden } from '../albert/pharmacieHouse.ts'
 import { pharmacieInside } from '../albert/pharmacieRooms.ts'
 import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
+import { bourgeois } from '../albert/bourgeois.ts'
+import { bourgeoisGarden } from '../albert/bourgeoisGarden.ts'
+import { bourgeoisInside } from '../albert/bourgeoisHall.ts'
 import { bazar } from '../albert/bazar.ts'
 import { bazarGarden } from '../albert/bazarGarden.ts'
 import { sabotier } from '../albert/sabotier.ts'
@@ -168,6 +176,7 @@ export function coursFrames() {
     franche: new T.Matrix4()
       .makeRotationY(franche.turn * rad)
       .setPosition(franche.site.x, 0, franche.site.z),
+    alpes: new T.Matrix4().makeRotationY(alpes.turn * rad).setPosition(alpes.site.x, 0, alpes.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
@@ -198,6 +207,7 @@ export const coursForms = {
   Provence: () => provencePavilion(),
   'Library of Reims': () => reimsLibrary(),
   'Franche-Comté': () => francheHouse(),
+  'Alpes-Maritimes': () => alpesPavilion(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
   'Monaco garden': () => monacoGarden(),
@@ -256,6 +266,8 @@ export const coursForms = {
   'Poissonnerie inside': () => poissonnerieInside(),
   Sabotier: () => sabotier(),
   Bazar: () => bazar(),
+  Bourgeois: () => bourgeois(),
+  'Bourgeois inside': () => bourgeoisInside(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Club: () => club(),
@@ -283,6 +295,9 @@ export const coursForms = {
   'Low quay by the souks': () => quayParapet('XI'),
   'Maison Carde': () => cardeHouse(),
   'Restaurant du village': () => villageRestaurant(),
+  Crès: () => cres(),
+  'Restaurant de la Presse': () => presse(),
+  'Station offices': () => offices(),
   Britain: () => britishBody(),
   'Britain inside': () => britishRooms(),
   'Britain tent': () => britishTent(),
@@ -355,6 +370,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Library of Reims', frames.reims)
   add('Franche-Comté', frames.franche)
   within(frames.franche, francheGarden)
+  add('Alpes-Maritimes', frames.alpes)
+  within(frames.alpes, alpesGarden)
   within(frames.provence, provencePictures)
   within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
@@ -454,6 +471,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Sabotier(), sabotierPrints)
   within(outerFrames.Sabotier(), sabotierGarden)
   within(outerFrames.Bazar(), bazarGarden)
+  add('Bourgeois inside', outerFrames.Bourgeois())
+  within(outerFrames.Bourgeois(), bourgeoisGarden)
   add('Tous inside', outerFrames.Tous())
   within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)
@@ -478,6 +497,15 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
         .makeTranslation((s * (x0 + x1)) / 2, holland.lift + level, (z0 + z1) / 2)
         .premultiply(frames.netherlands),
     )
+    scene.add(still)
+  }
+  // The two waters of the Alpes-Maritimes lie inside round copings, which hide their corners.
+  for (const [x, y, z, r] of [
+    [alpes.pool.x, 0.22, alpes.pool.z, alpes.pool.r],
+    [0, 0.33, 0, 0.92],
+  ]) {
+    const still = stillWater(2 * r, 2 * r, { corner: 0.3 * r, reach: 9 })
+    still.applyMatrix4(new T.Matrix4().makeTranslation(x, y, z).premultiply(frames.alpes))
     scene.add(still)
   }
   const { x0, x1, z0, z1, notch, y } = monacoPool

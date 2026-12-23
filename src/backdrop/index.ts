@@ -7,7 +7,8 @@ import { grandPalais, grandPalaisCarving } from './grandPalais.ts'
 import { invalides } from './invalides.ts'
 import { attractions } from './attractions.ts'
 import { eiffel } from './eiffel.ts'
-import { concordeSquare, horizon, leftBank, rightBank, westBridges } from './landmarks.ts'
+import { concordeSquare } from './concordeSquare.ts'
+import { horizon, leftBank, rightBank, rueRoyale, westBridges } from './landmarks.ts'
 import { Mass, massMaterial } from './mass.ts'
 import { plainRoofs } from './plainRoofs.ts'
 import { station } from './station.ts'
@@ -26,7 +27,8 @@ export const monuments = {
   'Invalides station': [station],
   'Pavilion roofs': [plainRoofs],
   'Left bank monuments': [leftBank],
-  'Right bank monuments': [concordeSquare, rightBank],
+  'Right bank monuments': [rueRoyale, rightBank],
+  'Place de la Concorde': [concordeSquare],
   'West bridges': [westBridges, attractions],
   'Eiffel Tower': [eiffel],
   Horizon: [horizon],
@@ -43,6 +45,7 @@ const casting = new Set<Monument>([
   'Petit Palais',
   'Invalides station',
   'Pavilion roofs',
+  'Place de la Concorde',
 ])
 const raised = new Map<Monument, T.BufferGeometry>()
 export const keepMonument = (name: Monument, shape: T.BufferGeometry) => raised.set(name, shape)

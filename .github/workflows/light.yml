@@ -1,0 +1,117 @@
+name: Trace the light
+# A full trace of the bounced light, shared by eighteen free Linux machines:
+# about 25 minutes where one machine needs 75. Every probe sends the same rays
+# wherever it is traced, so the result is the one a single machine would find.
+# Start it from any branch with a commit that has [trace light] in its message
+# and changes a file named below, or by hand once this file is on main.
+# The artifact "light" then holds src/bounce.bin and the kept bake (docs/light.md).
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['src/**', 'tools/**', '.github/workflows/light.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PARTS: 18
+  RAYS: 160
+jobs:
+  scene:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace light]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: CHROME_PATH=$(which google-chrome) node tools/bounce.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: light-scene
+          include-hidden-files: true
+          path: .test/bounce
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+  first:
+    needs: scene
+    strategy:
+      matrix:
+        part: &parts [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps: &trace
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            tools
+            src/bounceGrid.json
+          sparse-checkout-cone-mode: false
+      - run: pip install --break-system-packages numpy embreex==4.4.0.post1
+      - uses: actions/download-artifact@v8
+        with:
+          name: light-scene
+          path: .test/bounce
+      - uses: actions/download-artifact@v8
+        if: github.job == 'second'
+        with:
+          pattern: light-part-0-*
+          merge-multiple: true
+          path: .test/bounce/parts
+      - run: python3 tools/bounce.py $RAYS --pass=$PASS --part=${{ matrix.part }}/$PARTS
+        env:
+          PASS: ${{ github.job == 'second' && 1 || 0 }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: light-part-${{ github.job == 'second' && 1 || 0 }}-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/bounce/parts/${{ github.job == 'second' && 1 || 0 }}-${{ matrix.part }}.npy
+          compression-level: 1
+          retention-days: 1
+          overwrite: true
+  second:
+    needs: first
+    strategy:
+      matrix:
+        part: *parts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps: *trace
+  light:
+    needs: second
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: pip install --break-system-packages numpy embreex==4.4.0.post1
+      - uses: actions/download-artifact@v8
+        with:
+          name: light-scene
+          path: .test/bounce
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: light-part-*
+          merge-multiple: true
+          path: .test/bounce/parts
+      # The last step of the bake reports rooms whose light moved far, which a
+      # full trace is often meant to do. Its answer is in the log.
+      - run: |
+          rm src/bounce.bin
+          BOUNCE_STORE=$PWD/.test/store python3 tools/bounce.py $RAYS --join=$PARTS || test -s src/bounce.bin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: light
+          include-hidden-files: true
+          path: |
+            src/bounce.bin
+            .test/store
+            .test/bounce/scene.json
+          compression-level: 1
+          retention-days: 7
+          overwrite: true
