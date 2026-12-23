@@ -22,7 +22,7 @@ import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
 import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
 import { upperHall } from './belgianCrown.ts'
-import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
+import { belgianSteps, honourGate, honourPlace, honourWidth, pylons } from './model.ts'
 import { carvings, intransigeant } from './intransigeant/plan.ts'
 import { body as weekly, illustration, medallion } from './illustration/plan.ts'
 import { rhythm, size } from './cours/plan.ts'
@@ -124,6 +124,15 @@ export const stuffs = {
     roughness: 0.88,
     metalness: 0,
     weather: 0.7,
+  },
+  // The pylons of the bridge after twenty-five years of coal smoke (Rol 753, A45499S).
+  pylonStone: {
+    colour: 0xbcb3a4,
+    bloom: 0xcbc3b4,
+    hollow: 0x5d574d,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.8,
   },
   // Plaster washed with silver, pale and cool in A47920.
   staff: {
@@ -527,6 +536,8 @@ export const toned = new Set<string>([
   'court-elephant-tusks',
   'gallery-basket-girl',
 ])
+// Where the lowest points of the pylons' carvings stand, as panel.py gives them.
+const [trophyFoot, prowFoot] = [9.982, 1.531]
 // The front as one carving in five pieces: metres right of the axis and metres up.
 // Made by tools/belgium from A48040S and A48041S.
 const FRONT: [string, number, number][] = [
@@ -818,6 +829,7 @@ const placed: Site[] = [
   ...gatePanels(),
   ...newspaperTower(),
   ...readers(),
+  ...pylonTrophies(),
   ...petitCasts(),
   ...hallCasts(),
   ...nicheStatues(),
@@ -1099,6 +1111,32 @@ function courtFigures(): Site[] {
     scale,
     reach: 45,
   }))
+}
+
+// The stone still stands and was copied from a street photograph of today, checked against Rol 753
+// (tools/sculpture/pylon_trophies.py). A seated figure hides the pedestal on the side towards the land,
+// so that one has no prow. Only the river side of the north-east pylon was read. The others have the
+// same parts in the photographs, with other heads and crews, and repeat it, every second one turned over.
+function pylonTrophies(): Site[] {
+  return pylons.flatMap((p, tower) =>
+    [0, 1, 2, 3].flatMap((side) => {
+      const facing = 90 * side - p.rot
+      const at = (cast: string, y: number, out: number): Site => ({
+        name: 'Pont Alexandre III · ' + cast,
+        cast,
+        // Up between the columns the wall keeps its soot, and the carving with it.
+        stuff: cast === 'pylon-prow' ? 'pylonStone' : 'sooty',
+        x: p.x + out * Math.sin((facing * Math.PI) / 180),
+        y,
+        z: p.z + out * Math.cos((facing * Math.PI) / 180),
+        facing,
+        mirrored: (side + tower) % 2 === 1,
+        reach: 45,
+      })
+      const high = at('pylon-trophy', trophyFoot, 1.355)
+      return side ? [high, at('pylon-prow', prowFoot, 2.148)] : [high]
+    }),
+  )
 }
 
 // The terracottas either side of « Le Poète », A46154 and A47175S.

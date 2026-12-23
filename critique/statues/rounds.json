@@ -1178,5 +1178,31 @@
       "face-neck": "no",
       "whole": "no"
     }
+  },
+  "pylon-prow": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "b555619766f907c3",
+    "bad": 3.5,
+    "worst": "5: the woman is faceted chunks without a face; the scroll is a blank loaf and the hull a melted sack without keel or planks. Blind in the scene, new against present: 3 against 4"
+  },
+  "pylon-trophy": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "2b9851f31d18352a",
+    "bad": 3,
+    "worst": "17: from below the face is a pitted lump and the parts hang as scraps; hair a dented helmet, ribbons thin as wire. Blind in the scene, new against present: 3 against 4"
   }
 }
