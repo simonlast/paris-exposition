@@ -32,9 +32,21 @@ const door = -0.17,
   step = 1.02,
   field = 1.28,
   top = 4.12,
-  shelf = 1.44,
-  base = 1.1,
   edge = 8.83
+
+// The same front closes both courts of the French gallery (A47983, A46158S). It differs
+// in the dado, in the foot of its two pictures and in where the wall ends on each side.
+type Front = {
+  // Top of the dado, and foot of the pictures.
+  base: number
+  shelf: number
+  // Ends of the wall, west and east of the middle.
+  ends: readonly [number, number]
+  // A pier under each picture, or a recess down to the seat.
+  pier: boolean
+  dado: (x: number, y: number, z: number) => number
+}
+const ours: Front = { base: 1.1, shelf: 1.44, ends: [-edge, edge], pier: true, dado: (x, y, z) => footing(x, y, z) }
 
 // Rain runs down the plaster in fine streaks from the coping (A47983).
 const streaked = (x: number, y: number) =>
@@ -80,13 +92,14 @@ function hood(x: number, half: number, y: number, reach: number) {
   return parts
 }
 
-function front() {
+function front({ base, shelf, ends, pier, dado }: Front = ours) {
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
   // The wall stands in columns, so that the doorway and both recesses are open.
   const roof = (x: number) => (Math.abs(x) > 7.4 ? 9.4 : 11.75 - (Math.abs(x) / 7.4) * 2.25)
+  const [west, east] = ends
   const cuts = [
-    -edge,
+    west,
     -7.4,
     door - panelAt - field,
     door - panelAt + field,
@@ -96,7 +109,7 @@ function front() {
     door + panelAt - field,
     door + panelAt + field,
     7.4,
-    edge,
+    east,
   ]
   for (let k = 1; k < cuts.length; k++) {
     const [a, b] = [cuts[k - 1], cuts[k]],
@@ -126,10 +139,10 @@ function front() {
       ),
     )
   }
-  for (const i of both) add(slab(i * (edge - 0.01), 0, -0.18, 0.02, 9.4, 0.36, plaster))
+  for (const x of [west + 0.01, east - 0.01]) add(slab(x, 0, -0.18, 0.02, 9.4, 0.36, plaster))
   // Back of the wall, open behind the door.
   for (const i of both) {
-    const a = i * edge,
+    const a = i < 0 ? west : east,
       b = door + i * gap
     add(slab((a + b) / 2, 0, -0.35, Math.abs(a - b), 9.4, 0.02, 0x9d9384))
   }
@@ -140,9 +153,10 @@ function front() {
     const X = door + i * panelAt
     // Rough footing, a little proud of the wall, up to the frames.
     const band = (a: number, b: number) =>
-      add(slab((a + b) / 2, 0, 0.045, Math.abs(b - a), base, 0.09, footing))
-    band(door + i * jamb, X - i * step)
-    band(X + i * step, i * edge)
+      add(slab((a + b) / 2, 0, 0.045, Math.abs(b - a), base, 0.09, dado))
+    const reach = pier ? step : carving
+    band(door + i * jamb, X - i * reach)
+    band(X + i * reach, i < 0 ? west : east)
     // The frame falls back to the carving in two steps.
     for (const e of both) {
       add(slab(X + e * ((field + step) / 2), base, -0.13, field - step, top - base, 0.14, streaked))
@@ -150,13 +164,15 @@ function front() {
     }
     add(slab(X, top - 0.02, -0.12, 2 * field, 0.03, 0.26, shade(plaster, 0.93)))
     // The carved slab rests on a pier that stands out as far as the footing.
-    add(slab(X, 0, -0.03, 2 * carving + 0.06, shelf - 0.05, 0.26, footing))
-    add(slab(X, shelf - 0.05, -0.02, 2 * carving + 0.12, 0.05, 0.32, plaster))
+    if (pier) {
+      add(slab(X, 0, -0.03, 2 * carving + 0.06, shelf - 0.05, 0.26, footing))
+      add(slab(X, shelf - 0.05, -0.02, 2 * carving + 0.12, 0.05, 0.32, plaster))
+    } else add(slab(X, 0, -0.08, 2 * carving, shelf, 0.106, dado))
     add(slab(X, shelf, -0.08, 2 * carving, top - shelf, 0.1, 0xd9d0c0))
     // Flat pilaster and small plate beside the door.
     const w = jamb - gap
     add(slab(door + i * (gap + w / 2), 0, 0.035, w, 5.43, 0.07, streaked))
-    add(slab(door + i * (gap + w / 2), 0, 0.06, w + 0.02, base, 0.12, footing))
+    add(slab(door + i * (gap + w / 2), 0, 0.06, w + 0.02, base, 0.12, dado))
     add(slab(door + i * 1.8, 1.72, 0.085, 0.4, 0.22, 0.03, 0xe5ddce))
     add(slab(door + i * gap, 0.2, -0.17, 0.03, head - 0.2, 0.34, shade(plaster, 0.92)))
   }
@@ -279,10 +295,10 @@ function leaf(w: number, tone: number, notice = false) {
   for (const y of [0.36, 1.32, 2.3]) add(w - 0.012, w + 0.03, y, y + 0.17, 0.02, 0.05, 0x4a4238)
   return parts
 }
-function classDoor() {
+function classDoor(paint = oak, dark = worn) {
   const parts: T.BufferGeometry[] = [],
     z = -0.07,
-    wood = grain(oak)
+    wood = grain(paint)
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
   add(slab(door, rail - 0.03, z, 2 * gap, 0.12, 0.12, wood))
   for (const [k, x] of posts.entries())
@@ -290,13 +306,13 @@ function classDoor() {
       slab(door + x + (k ? (k > 2 ? -0.035 : 0) : 0.035), sill, z - 0.02, 0.07, rail - sill, 0.11, wood),
     )
   add(
-    ...leaf(posts[2] - posts[1] - 0.07, oak, true).map((g) =>
+    ...leaf(posts[2] - posts[1] - 0.07, paint, true).map((g) =>
       g.translate(door + posts[1] + 0.035, 0, z + 0.02),
     ),
   )
   // The outer leaves, hinged on the jambs and pushed back into the room.
   add(
-    ...leaf(0.86, worn)
+    ...leaf(0.86, dark)
       .map((g) =>
         g
           .scale(-1, 1, 1)
@@ -306,7 +322,7 @@ function classDoor() {
       .map(turnedOver),
   )
   add(
-    ...leaf(0.86, worn).map((g) =>
+    ...leaf(0.86, dark).map((g) =>
       g
         .translate(-0.86, 0, 0)
         .rotateY(-1.36)
@@ -340,7 +356,7 @@ function turnedOver(g: T.BufferGeometry) {
 }
 
 // The plaster of the front, lifted off A47983 and repeated by turning it over.
-function trowelled() {
+function trowelled({ base, ends }: Front = ours) {
   const points: number[] = [],
     uv: number[] = [],
     index: number[] = []
@@ -370,7 +386,7 @@ function trowelled() {
       const [a, b] = [Math.min(p, q), Math.max(p, q)]
       sheetOf(a, b, from, roof(a), roof(b), z)
     }
-    sheetOf(Math.min(i * 7.4, i * edge), Math.max(i * 7.4, i * edge), y, 9.4, 9.4, z)
+    sheetOf(Math.min(i * 7.4, i < 0 ? ends[0] : 7.4), Math.max(i * 7.4, i < 0 ? -7.4 : ends[1]), y, 9.4, 9.4, z)
     const w = door + i * gap,
       o = door + i * jamb
     sheetOf(Math.min(w, o), Math.max(w, o), y, 5.43, 5.43, 0.076)
@@ -385,9 +401,9 @@ function trowelled() {
 }
 
 // Two rows of thin pale gilt letters, flat on the plaster.
-const title = () => {
-  const g = solid(classe(), 0.069, 0.075)
-  return painted(g.translate(door - gap, head, 0), 0xeadfbd)
+const title = (tone = 0xeadfbd) => {
+  const g = solid(classe(), 0.069, 0.082)
+  return painted(g.translate(door - gap, head, 0), tone)
 }
 
 function paving() {
@@ -595,27 +611,74 @@ function garden() {
   relief('decorators-hut', slatHut, 0, 0, 0, 1, 1, 1, white)
 }
 
-function doorway() {
-  trowelled()
-  relief('decorators-door', classDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
+const dullLights = () =>
+  fuse(
+    slab(0, 0, 0, 1, 1, 0.01, (x, y) =>
+      mix(shade(0x5d6260, 0.75 + 0.35 * cloud(x * 5, y * 4)), 0x7d827e, 0.5 * cloud(x * 40, y * 26)),
+    ),
+  )
+function doorway(kind: Front = ours, red = false) {
+  trowelled(kind)
+  relief(red ? 'first-court-door' : 'decorators-door', () => (red ? classDoor(0x8a4632, 0x6d3a2b) : classDoor()), 0, 0, 0, 1, 1, 1, 0xffffff)
   // The grille and its glass are those of the Dutch front, a size smaller.
   const w = gap / 1.615,
     foot = rail + 0.09,
     h = (head - foot) / (5.32 - 3)
   const seat = [door - 0.09 * w, head - 5.32 * h, 0.075, w, h, w, 0xffffff] as const
   relief('decorators-grille', dutchGrille, ...seat)
-  relief('decorators-glass', plainLights, ...seat)
+  // Behind the bars of the first court stands dull grey glass, dark under the head.
+  if (red)
+    relief('first-court-lights', dullLights, door, foot, -0.2, 2 * gap, head - foot, 1, 0xffffff)
+  else relief('decorators-glass', plainLights, ...seat)
+}
+// The front of the first eastern court (A46158S). Its heights are those of the other
+// one times 1.107, as on the whole porch. A high cement dado runs under both pictures,
+// each picture stands in a recess down to the seat, the letters are red-brown and the
+// woodwork is painted red. Zero is the middle of the wall. The right-hand picture is
+// hidden but for a strip, so its place stays plain.
+export const firstFront = { rise: 1.107, middle: 51.65, panels: [door - panelAt, door + panelAt] }
+const cement = (x: number, y: number, z: number) =>
+  mix(0xd3cec3, 0xb3ada0, 0.6 * cloud(x * 2.2 + z, y * 1.7) + 0.3 * cloud(x * 15, y * 13) * cloud(x, 7))
+const first: Front = {
+  base: 1.62 / firstFront.rise,
+  shelf: 1.88 / firstFront.rise,
+  // From the porch's wall to the back of the hall.
+  ends: [43.4 - firstFront.middle, 60.8 - firstFront.middle],
+  pier: false,
+  dado: cement,
+}
+export function classFront(signed: boolean) {
+  // Seen from the other hall the two ends change places.
+  const kind = signed ? first : { ...first, ends: [-first.ends[1], -first.ends[0]] as const }
+  const name = signed ? 'first-court-front' : 'first-court-facing'
+  relief(name, () => front(kind), 0, 0, 0, 1, 1, 1, 0xffffff)
+  doorway(kind, true)
+  if (!signed) return
+  relief('first-court-title', () => title(0x8a4a34), 0, 0, 0, 1, 1, 1, 0xffffff)
+  painting(
+    'first-court',
+    [
+      [-carving, first.shelf],
+      [carving, first.shelf],
+      [carving, top - 0.03],
+      [-carving, top - 0.03],
+    ],
+    door - panelAt,
+    0,
+    -0.022,
+    { tone: 0xb5a28b },
+  )
 }
 export function decoratorsCourt(middle: number) {
   const outline: [number, number][] = [
-    [-carving, shelf],
-    [carving, shelf],
+    [-carving, ours.shelf],
+    [carving, ours.shelf],
     [carving, top - 0.03],
     [-carving, top - 0.03],
   ]
   group(middle, 0, north, 0, () => {
-    relief('decorators-front', front, 0, 0, 0, 1, 1, 1, 0xffffff)
-    relief('decorators-title', title, 0, 0, 0, 1, 1, 1, 0xffffff)
+    relief('decorators-front', () => front(), 0, 0, 0, 1, 1, 1, 0xffffff)
+    relief('decorators-title', () => title(), 0, 0, 0, 1, 1, 1, 0xffffff)
     painting('classe-7-left', outline, door - panelAt, 0, -0.026, { tone: 0xd9d2c4 })
     painting('classe-7-right', outline, door + panelAt, 0, -0.026, { tone: 0xd9d2c4 })
     doorway()
@@ -623,7 +686,7 @@ export function decoratorsCourt(middle: number) {
   })
   // No plate shows the opposite wall, which must have matched this one.
   group(middle, 0, north + south, 180, () => {
-    relief('decorators-front', front, 0, 0, 0, 1, 1, 1, 0xffffff)
+    relief('decorators-front', () => front(), 0, 0, 0, 1, 1, 1, 0xffffff)
     doorway()
   })
 }

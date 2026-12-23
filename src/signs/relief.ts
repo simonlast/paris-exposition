@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { placement, relief } from '../kit.ts'
+import { classify } from '../finishes.ts'
+import { chosenFinish, finish as madeOf, placement, relief } from '../kit.ts'
 import { extent, type Form } from './pen.ts'
 import { solid } from './solid.ts'
 import { settle } from '../renderer/settle.ts'
@@ -46,7 +47,12 @@ export function inscribe(
   signs.push({ key, sign, frame })
   if (sign.depth > 0) {
     const { forms, depth, gap = 0 } = sign
-    relief('sign-' + key, () => solid(forms, gap, depth), x, y, z, 1, 1, 1, color, bearing)
+    // A dark blue letter is painted, not zinc, and a brown one has no grain of wood.
+    const guess = chosenFinish() ?? classify(color)
+    const made = !chosenFinish() && ['zinc', 'slate', 'timber'].includes(guess) ? 'paint' : guess
+    madeOf(made, () =>
+      relief('sign-' + key, () => solid(forms, gap, depth), x, y, z, 1, 1, 1, color, bearing),
+    )
   }
 }
 
@@ -137,18 +143,18 @@ function finish(map: T.Texture) {
   mat.onBeforeCompile = (s) => {
     s.uniforms.ink = { value: map }
     s.vertexShader =
-      `attribute vec4 chart,tone;attribute float cutting;
-      varying vec4 inkChart,inkTone;varying float inkDepth;\n` +
+      `attribute vec4 chart,tone;attribute vec2 cutting;
+      varying vec4 inkChart,inkTone;varying float inkDepth,inkGap;\n` +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-        inkChart=chart;inkTone=tone;inkDepth=cutting;`,
+        inkChart=chart;inkTone=tone;inkDepth=cutting.x;inkGap=cutting.y;`,
       )
     s.fragmentShader = s.fragmentShader
       .replace(
         'void main() {',
         `uniform sampler2D ink;
-      varying vec4 inkChart,inkTone;varying float inkDepth;
+      varying vec4 inkChart,inkTone;varying float inkDepth,inkGap;
       // Direction in the wall per metre of depth.
       vec2 slopeOf(vec3 ray,vec3 face,float limit){
         vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);
@@ -216,16 +222,26 @@ function finish(map: T.Texture) {
           float shade=0.;
           if(deep>.0005){
             for(int i=0;i<18;i++)
-              shade=max(shade,textureLod(ink,inkChart.xy+sunward*deep*(float(i)+.5)/18.,lod).r);
+              shade=max(shade,textureLod(ink,inkChart.xy+sunward*deep*mix(inkGap,1.,(float(i)+.5)/18.),lod).r);
             shade=height<.02?0.:smoothstep(.12,.62,shade);
             float wide=log2(max(1.,deep*perMetre.y*size.y));
-            open=exp(-1.1*textureLod(ink,inkChart.xy,wide+1.).r);
+            // Light comes in behind a letter that stands clear of the wall.
+            open=exp(-1.1*(1.-.6*inkGap)*textureLod(ink,inkChart.xy,wide+1.).r);
           }
           vec3 light=direct*(1.-shade)+indirect*open;
           alpha=1.-min(1.,dot(light,vec3(.3,.5,.2))/whole);
           if(cover>0.){
             body=(direct+indirect)*tint*cover*letter;
             alpha=mix(alpha,1.,cover*letter);
+          }
+          if(deep>.0005){
+            // From afar this sheet wins over letters a centimetre in front of it, and laid their own
+            // shadow on their faces. Leave out what stands behind a letter as the eye sees it.
+            vec2 eyeward=slopeOf(normalize(vViewPosition),normal,4.)*perMetre*deep;
+            float hidden=0.;
+            for(int i=0;i<3;i++)
+              hidden=max(hidden,INK(inkChart.xy+eyeward*mix(inkGap,1.,float(i)*.5)));
+            alpha*=1.-smoothstep(.45,.85,hidden);
           }
         }
         if(alpha<.004)discard;
@@ -275,7 +291,7 @@ export function hangSigns(scene: T.Scene, layer: number) {
         data.chart.push((r.x + u * r.w) / sheet, (r.y + v * r.h) / height)
         data.chart.push(r.scale / sheet / grow.x, r.scale / height / grow.y)
         data.tone.push(white.r, white.g, white.b, sign.paint === undefined ? 0 : (sign.cover ?? 1))
-        data.cutting.push(sign.depth)
+        data.cutting.push(sign.depth, sign.depth > 0 ? (sign.gap ?? 0) / sign.depth : 0)
       }
       index.push(4 * i, 4 * i + 1, 4 * i + 2, 4 * i, 4 * i + 2, 4 * i + 3)
     }
@@ -285,7 +301,7 @@ export function hangSigns(scene: T.Scene, layer: number) {
       ['normal', 3],
       ['chart', 4],
       ['tone', 4],
-      ['cutting', 1],
+      ['cutting', 2],
     ] as const)
       g.setAttribute(name, new T.Float32BufferAttribute(data[name], n))
     g.setIndex(index)

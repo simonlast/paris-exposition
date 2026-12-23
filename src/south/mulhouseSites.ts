@@ -78,6 +78,7 @@ for (const s of [-1, 1]) {
     hall.push({ x: t * 5.17, z: s * 2.08, r: 0.38 }, { x: t * 5.17, z: s * 4.29, r: 0.38 })
   }
 }
+const bevel = (2 * roubaix.half - roubaix.cut) / 2 - Math.SQRT1_2
 const cut = 2 * (roubaix.half - roubaix.cut),
   full = 2 * roubaix.half
 export const solids: Record<string, Solid[]> = {
@@ -87,7 +88,17 @@ export const solids: Record<string, Solid[]> = {
     ...trees.map(([x, z]) => ({ x: x - roubaix.x, z: z - roubaix.z, w: 1.1, d: 1.1 })),
     { x: 0, z: 0, w: cut, d: full },
     { x: 0, z: 0, w: full, d: cut },
-    { x: 0, z: 0, w: 13.4, d: 13.4 },
+    // The four cut corners, each a block behind its slanted wall. A46158S was taken with
+    // the back to the north-eastern one.
+    ...[-1, 1].flatMap((i) =>
+      [-1, 1].map((k) => ({
+        x: i * bevel,
+        z: k * bevel,
+        w: roubaix.cut * Math.SQRT2,
+        d: 2,
+        turn: (-i * k * Math.PI) / 4,
+      })),
+    ),
   ],
   '17': [
     // Closed back and wing, then the walls of the room, which opens on the terrace

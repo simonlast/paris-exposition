@@ -76,11 +76,35 @@ const at = (x: number, near: number, far: number, w: number): Solid => ({
   d: far - near,
 })
 const { front, back, half, porch, group, garden } = salon
-// The fits above keep their own coordinates. The air photograph and plan III of the
-// official report draw this part of the esplanade about 2 m south of our Sèvres
-// garden and wine tower. A45494 shows the house behind the arches of the basin,
-// A47981S its statue before the urns and the tower: together they fix it to them.
-export const moved = { x: -0.87, z: 1.79 }
+// The fits above keep their own coordinates, in which the arches of the basin set
+// the size. Those arches have since been made larger, so the house grows by `scale`
+// about z 317.5 and moves by `moved`. A45522S, A45494 and A45579S were solved
+// together with the lamps, Mulhouse, the wine tower and the air photograph, whose
+// stepped south faces lie at z 323.4, 324.9 and 326.2. All agree to 5 of 2000 pixels.
+export const moved = { x: -1.5, z: 3.96 }
+export const scale = 1.04
+// Heights grow less. The kerb in A45522S fixes how high its lens stood.
+export const rise = 1.025
+// From the fit to the ground, and back.
+export const ground = (x: number, z: number) => ({
+  x: salon.x + moved.x + x * scale,
+  z: salon.z + moved.z + (z - salon.z) * scale,
+})
+const fitted = (x: number, z: number) => ({
+  x: (x - salon.x - moved.x) / scale,
+  z: salon.z + (z - salon.z - moved.z) / scale,
+})
+// Janniot's group keeps the size of the scan. The air photograph shows its block
+// between z 305 and 306.3, off the end of the lawns.
+// Joseph Bernard's frieze round the salon: angles from the middle of each panel
+// between its strips, foot and top in the numbers of the fit. A46723S gives the foot,
+// A45579S the height, 1.9 m.
+export const frieze = {
+  foot: 5.855,
+  top: 7.71,
+  panels: { left: -48.1, middle: 0, right: 48.1 },
+} as const
+export const janniot = { x: salon.x + moved.x + salon.group.x, z: 305.09 }
 // The way in from the avenue as points, for whoever is sent there by a click.
 export const salonWay = [
   [12, 3.8],
@@ -90,7 +114,7 @@ export const salonWay = [
   [2.25, 4.7],
   [2.25, 3.2],
   [1.5, 2.2],
-].map(([x, z]) => ({ x: salon.x + moved.x + grand.x + x, z: grand.z + moved.z + z }))
+].map(([x, z]) => ground(grand.x + x, grand.z + z))
 // Everything a visitor cannot walk through, room by room.
 function rooms(): Solid[] {
   const list: Solid[] = []
@@ -175,19 +199,38 @@ export const solids: Record<string, Solid[]> = {
     at(0, 305.75, grand.z - grand.b, 2 * porch),
     ...[-1, 1].map((s) => at(s * 4.7, 306.8, front[2], 2 * (porch - 4.7))),
     ...[-1, 1].map((s) => at((s * (porch + half[3])) / 2, 304.3, front[2], half[3] - porch + 0.5)),
-    at(group.x, group.z, group.z + group.d, group.w),
-  ],
+  ]
+    .map((q) => ({
+      ...q,
+      x: q.x * scale,
+      z: q.z * scale,
+      ...('r' in q ? { r: q.r! * scale } : { w: q.w! * scale, d: q.d! * scale }),
+    }))
+    .concat({
+      x: janniot.x - salon.x - moved.x,
+      z: janniot.z + group.d / 2 - salon.z - moved.z,
+      w: group.w,
+      d: group.d,
+    }),
 }
 export const moves: Record<string, Move> = {
-  '19': { x: salon.x + moved.x, z: salon.z + moved.z, w: 17.9, d: 15.6, h: 10.2 },
+  '19': {
+    x: salon.x + moved.x,
+    z: salon.z + moved.z,
+    w: 17.9 * scale,
+    d: 15.6 * scale,
+    h: 10.2 * rise,
+  },
 }
 
 // Floor of the hotel's rooms and of the steps toward the avenue, 0 outside.
 export function hotelFloor(x: number, z: number) {
-  const u = x - salon.x - moved.x,
-    v = z - moved.z - grand.z
-  const { a, b, y, step, passage: p, gallery: g } = grand
-  const high = y + step
+  const at = fitted(x, z),
+    u = at.x,
+    v = at.z - grand.z
+  const { a, b, passage: p, gallery: g } = grand
+  const y = grand.y * rise,
+    high = y + grand.step * rise
   if (u > half[3]) {
     // Three broad steps, crossed as a slope from every side.
     const out = Math.max(u - half[3] - 1.1, Math.abs(v - (p.door.near + p.door.far) / 2) - 1)
