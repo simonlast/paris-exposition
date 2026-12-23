@@ -71,7 +71,7 @@ The carving itself is no longer drawn by hand. `tools/sculpture/bridge_casts.py`
 
 Open: two rows above the lowest rosettes, the plate shows the tile moved half a width sideways. We keep a straight repeat. The depths, 20 to 24 mm at the deepest, are estimates from the width of the shadows.
 
-The painted panels in the ceiling are one casting. `tools/soffit.py` averages the four that A45530 shows (they agree at 0.81 to 0.95) and sets their greys by the ribs beside them. A47154 shows the same panel in relief from the side, so the flowers are raised a little and the ground lies back.
+The painted panels in the ceiling are one casting. `tools/soffit.py` averages the four that A45530 shows (they agree at 0.81 to 0.95) and sets their greys by the ribs beside them. A47154 shows the same panel in relief from the side. The leaves stand about 1.7 cm out of the ground and the flowers and the pale branch about 3.4 cm, as solid shape (`src/soffitBoard.ts`). Both depths are inferred from that view.
 
 ## The short block beyond the last opening
 

@@ -843,6 +843,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A48037S',
+    ev: 0.65,
     name: 'Amusement park · the front from the bridge',
     scope: 'Front, deck, stairs and roller coaster · awnings as in November, shops shut',
     stop: 0,
@@ -861,6 +862,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A73796X',
+    ev: 0.65,
     name: 'Amusement park · the front and the stairs',
     scope: 'Front and stairs · the plate shows the front still being built, without its boarding',
     stop: 0,

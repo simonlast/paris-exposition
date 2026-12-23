@@ -8,9 +8,10 @@ import * as T from 'three'
 import { spread } from '../signs/block.ts'
 import { solid } from '../signs/solid.ts'
 import type { Place } from '../model.ts'
+import { grow, type Seedling } from '../bedding.ts'
 import { heap } from '../flowerBeds.ts'
 import { grassPlot } from '../gardens.ts'
-import { box, drum, finish, group, relief, both, sized } from '../kit.ts'
+import { backedPane, box, drum, finish, group, relief, both, sized } from '../kit.ts'
 import {
   blooms,
   clamp,
@@ -28,14 +29,14 @@ import {
   type V3,
 } from '../southKit.ts'
 import { ragged } from '../ground/bank.ts'
-import { balls, bedLength, beds, form, lawns, site, turfHeight } from './louvreSites.ts'
+import { balls, bannerTop, bedLength, beds, form, lawns, site, turfHeight } from './louvreSites.ts'
 import { mix, noise } from './plumet.ts'
 
 const white = 0xf4eee0,
   cream = 0xebe3d1,
   gilt = 0xd8c084,
   iron = 0x2b3338,
-  teal = 0xa3b9b6
+  teal = 0x8a9e9f
 const { wall, eave, sill, post, capital, edge } = form
 const slope = Math.tan(Math.PI / 8)
 const middle = (post[0] + post[1]) / 2
@@ -451,8 +452,8 @@ function blinds() {
 }
 
 // White vase, its foot at the origin, heaped with cream and gold flowers. The
-// heap is wider than the bowl, open enough for deep shade between the heads, and
-// spills over the rim on one side (A45560S, A46181X).
+// heap is one tight dome, wider than the bowl, its heads overlapping, and it hangs
+// lower over the rim on one side (A45551, A45560S, A46181X).
 function urn() {
   const roll = dice(1925),
     parts: T.BufferGeometry[] = [
@@ -481,91 +482,80 @@ function urn() {
         [
           [0.3, 0.9],
           [0.4, 1.1],
-          [0.38, 1.4],
-          [0.25, 1.62],
-          [0, 1.68],
+          [0.37, 1.4],
+          [0.23, 1.62],
+          [0, 1.7],
         ],
         14,
-        0x7a6640,
+        0x5e4b2b,
       ),
     ]
   const q = new T.Quaternion(),
     up = new T.Vector3(0, 0, 1),
     out = new T.Vector3()
-  // Gilded stucco, so every flower is one tight solid head: a rose with turned
-  // petals, a ribbed melon or a daisy with a raised heart.
+  // Gilded stucco, so every flower is one tight solid head: a disc wound like a shell, a
+  // rose with turned petals, a ribbed melon or a daisy with a raised heart. A46181X.
   const head = (size: number, tone: number, heart: number) => {
     const kind = roll(),
-      n = kind < 0.5 ? 5 : kind < 0.75 ? 9 : 11,
-      twist = kind < 0.5 ? 5.2 : 0,
-      phase = roll() * 6.28
+      shell = kind < 0.4,
+      rose = !shell && kind < 0.65,
+      n = rose ? 5 : kind < 0.85 ? 9 : 12,
+      phase = roll() * 6.28,
+      turns = roll() < 0.5 ? 1 : -1
     const cut = (t: number, a: number) =>
-      Math.abs(Math.sin(((a + phase) * n + twist * t * 2) / 2)) ** 0.6
-    const deep = kind < 0.5 ? 0.3 : 0.2
+      shell
+        ? Math.abs(Math.sin(2.7 * Math.PI * t + (turns * (a + phase)) / 2)) ** 0.7
+        : Math.abs(Math.sin(((a + phase) * n + (rose ? 10.4 * t : 0)) / 2)) ** 0.6
+    const deep = shell ? 0.2 : rose ? 0.3 : 0.2
     return sheet(
-      kind < 0.5 ? 22 : 24,
-      5,
+      22,
+      shell ? 13 : 7,
       (u, v): V3 => {
         const a = u * Math.PI * 2,
-          ring = kind < 0.5 ? 0.12 * Math.sin(v * 13) : kind > 0.75 && v < 0.3 ? 0.14 : 0,
-          lobe = 1 - deep * (1 - cut(v, a)) * ease(0.05, 0.4, v)
-        const far = size * Math.sin((v * Math.PI) / 2) ** 0.9 * (0.86 + 0.14 * lobe)
+          lobe = 1 - deep * (1 - cut(v, a)) * ease(0.05, 0.3, v) * (shell ? 1 - ease(0.85, 1, v) : 1),
+          far = size * Math.sin((v * Math.PI) / 2) ** 0.9 * (shell ? 1 : 0.86 + 0.14 * lobe),
+          heartUp = kind > 0.85 && v < 0.3 ? 0.14 * (1 - v) : 0
         return [
           far * Math.cos(a),
           far * Math.sin(a),
-          size * (0.95 * Math.cos((v * Math.PI) / 2) * lobe + ring * (1 - v)),
+          size * (0.85 * Math.cos((v * Math.PI) / 2) ** 0.8 * lobe + heartUp),
         ]
       },
       (x, y) => {
         const t = Math.min(1, Math.hypot(x, y) / size)
-        return mix(heart, tone, clamp(0.25 + 0.95 * cut(t, Math.atan2(y, x)) - 0.25 * t ** 4))
+        return mix(heart, tone, clamp(0.2 + 0.95 * cut(t, Math.atan2(y, x)) - 0.3 * t ** 4))
       },
       true,
     )
   }
-  const count = 215
+  const count = 104
   for (let i = 0; i < count; i++) {
     const v = (i + 0.5) / count,
-      a = i * 2.39996 + roll() * 0.35
-    // They arch over the front of the bowl and hang down beside it. A45506.
-    const droop = (0.4 * Math.abs(Math.sin(a)) ** 1.6 - 0.1) * (1 - v) ** 2.4
-    const lump = 1 + 0.09 * Math.sin(a * 3 + 1) * Math.sin(v * 7 + 2) + 0.12 * (roll() - 0.5)
-    const y = 0.96 + 0.86 * v ** 0.92 - droop,
-      r = 0.53 * lump * Math.sqrt(1 - (0.985 * v) ** 2.3)
-    out.set(Math.sin(a), 0.05 + 1.5 * v * v + 0.5 * (roll() - 0.5), Math.cos(a)).normalize()
+      a = i * 2.39996 + roll() * 0.3
+    // On one side the heap hangs lower over the bowl. A45551, A46181X.
+    const droop = (0.26 * Math.max(0, Math.sin(a + 0.6)) ** 1.6 - 0.02) * (1 - v) ** 2.4
+    const y = 0.97 + 0.76 * v ** 0.92 - droop,
+      r = 0.425 * (1 + 0.05 * (roll() - 0.5)) * Math.sqrt(1 - (0.985 * v) ** 2.3)
+    out.set(Math.sin(a), 0.1 + 1.5 * v * v + 0.3 * (roll() - 0.5), Math.cos(a)).normalize()
     q.setFromUnitVectors(up, out)
-    const gold = roll()
-    const tone = mix(gold < 0.3 ? 0xdcc48a : 0xeadcb0, 0xf8f1da, roll())
+    const tone = mix(roll() < 0.35 ? 0xd9c085 : 0xe8d9aa, 0xf6eed4, roll())
     parts.push(
-      head(0.062 + 0.068 * roll() ** 1.6, tone, mix(0x86683a, tone, 0.2))
+      head(0.088 + 0.058 * roll() ** 1.3, tone, mix(0x7a5f34, tone, 0.12))
+        .scale(1, 1, 0.8)
         .applyQuaternion(q)
         .translate(Math.sin(a) * r, y, Math.cos(a) * r),
     )
-    // Round fruit sits deep between the open heads.
+    // Round fruit fills the gaps between the heads.
     if (i % 2) {
-      const size = 0.035 + 0.035 * roll(),
-        b = a + 0.12
+      const b = a + 0.22
       parts.push(
         painted(
-          new T.SphereGeometry(size, 8, 6).translate(
-            Math.sin(b) * r * 0.97,
-            y + 0.05,
-            Math.cos(b) * r * 0.97,
+          new T.SphereGeometry(0.035 + 0.025 * roll(), 9, 7).translate(
+            Math.sin(b) * r * 1.08,
+            y + 0.06,
+            Math.cos(b) * r * 1.08,
           ),
-          mix(0xd9bd80, 0xf5ead0, roll()),
-        ),
-      )
-    }
-    // A leaf shows in every third gap.
-    if (i % 3 === 0) {
-      const b = a + 0.2
-      parts.push(
-        painted(
-          new T.SphereGeometry(0.085, 5, 3)
-            .scale(0.42, 1, 0.12)
-            .applyQuaternion(q)
-            .translate(Math.sin(b) * r * 0.96, y - 0.05, Math.cos(b) * r * 0.96),
-          mix(0x9a875a, 0xcdb988, roll()),
+          mix(0xd2b574, 0xf0e4bf, roll()),
         ),
       )
     }
@@ -660,17 +650,17 @@ function canopy() {
     lean = 0.3
   parts.push(
     painted(
-      new T.BoxGeometry(2 * half, 0.25, 0.02).rotateX(lean).translate(0, edge - 0.08, eave - 0.05),
+      new T.BoxGeometry(2 * half, 0.13, 0.02).rotateX(lean).translate(0, edge - 0.02, eave - 0.05),
       0xf2f7f2,
     ),
-    slab(0, edge - 0.215, eave - 0.11, 2 * half, 0.024, 0.04, 0x7f9c98),
+    slab(0, edge - 0.1, eave - 0.075, 2 * half, 0.024, 0.04, 0x7f9c98),
     slab(0, edge + 0.035, eave - 0.02, 2 * half, 0.022, 0.06, 0xf2ecdc),
   )
   for (let i = 0; i < n; i++) {
     const x = ((i + 0.5) / n - 0.5) * 2 * half
     parts.push(
       painted(
-        new T.BoxGeometry(0.03, 0.25, 0.035).rotateX(lean).translate(x, edge - 0.08, eave - 0.042),
+        new T.BoxGeometry(0.03, 0.13, 0.035).rotateX(lean).translate(x, edge - 0.02, eave - 0.042),
         0x8aa5a1,
       ),
       painted(
@@ -719,8 +709,8 @@ function canopy() {
   parts.push(slab(0, 7.93, 5.7, 2 * 5.7 * slope, 0.2, 0.14, teal))
   for (const s of both)
     parts.push(
-      bar3([s * middle, capital - 0.05, wall - 0.25], [s * 0.9, 7.98, 5.7], 0.07, teal),
-      bar3([s * middle, capital - 0.05, wall - 0.25], [s * 2.36, 7.98, 5.7], 0.09, teal),
+      bar3([s * middle, capital - 0.05, wall - 0.25], [s * 0.9, 7.6, 5.7], 0.07, teal),
+      bar3([s * middle, capital - 0.05, wall - 0.25], [s * 2.36, 7.6, 5.7], 0.09, teal),
     )
   return fuse(...parts)
 }
@@ -893,53 +883,65 @@ function border(x: number, y: number, z: number, w: number, h: number, d: number
   })
 }
 function terrace(k: number) {
-  whole('sign', sign, 0, 7.15, wall - 0.12)
+  whole('sign', sign, 0, bannerTop, wall - 0.12)
   const y = sill[1]
   // Dark red leaves along the edge, then pink and white pelargoniums in loose
   // clumps with evergreens of different heights between. A45506, A45551.
   const roll = dice(k * 13 + 5)
   heap('claret', 0, wall - 0.17, 4.22, 0.36, {
-    y: y - 0.06,
-    tall: 1.05,
-    size: 0.95,
-    step: 0.14,
+    y: y - 0.05,
+    tall: 1.5,
+    size: 1.15,
+    step: 0.13,
     power: 12,
     lean: 0.55,
     dome: 0.15,
   })
-  for (let i = 0; i < 6; i++) {
-    const x = -1.75 + i * 0.7 + 0.16 * (roll() - 0.5),
-      tall = 1.5 + 0.7 * roll()
-    heap('pelargonium', x, wall - 0.4, 0.62, 0.42, {
+  // Tall clumps stand between the evergreens, low growth fills the rest. A45551.
+  const flowers = [0xb5596a, 0xc98a96, 0xa84a58, 0xd9b0b4]
+  for (const [x, w, tall] of [
+    [-1.4, 0.8, 2.3],
+    [-0.04, 0.9, 2.5],
+    [1.34, 0.84, 2.25],
+    [-0.72, 0.6, 1.6],
+    [0.66, 0.6, 1.7],
+    [-1.95, 0.4, 1.6],
+    [1.9, 0.4, 1.5],
+  ]) {
+    heap('foliage', x, wall - 0.4, w + 0.1, 0.44, {
       y,
-      tall,
-      size: 1.05,
-      step: 0.17,
+      tall: 0.8 * tall,
+      size: 1.4,
+      step: 0.15,
       power: 3,
-      lean: 0.5,
-      dome: 0.35,
-      colours: i % 3 === 1 ? [...pale, ...pink] : [...pink, 0xc4567c, 0xd98a9c, ...pale],
+      lean: 0.6,
+      dome: 0.45,
+      shade: 0.5,
+    })
+    heap('pelargonium', x + 0.14 * (roll() - 0.5), wall - 0.42, w, 0.42, {
+      y,
+      tall: 0.8 * tall + 0.25 * (roll() - 0.5),
+      size: 1.45,
+      step: 0.19,
+      power: 3,
+      lean: 0.55,
+      dome: 0.45,
+      shade: 0.4,
+      colours: flowers,
     })
   }
-  for (let i = 0; i < 5; i++) {
-    const end = i === 0 || i === 4
-    planting(
-      'cone',
-      -1.93 + i * 0.965 + (end ? 0 : 0.16 * (roll() - 0.5)),
+  for (const [i, x] of [-2, -0.75, 0.62, 1.98].entries())
+    evergreen(
+      x + 0.1 * (roll() - 0.5),
       y,
-      wall - 0.42,
-      0.46 + 0.1 * roll(),
-      (end ? 0.95 : 0.72) + 0.22 * roll(),
-      0.44,
+      wall - 0.44,
+      0.26,
+      (i % 3 ? 0.95 : 1.12) + 0.16 * roll(),
+      roll,
     )
-  }
-  // Iron rail with crossed bars.
-  finish('paint', () => {
-    box(0, 5.68, wall - 0.62, 4.3, 0.035, 0.035, 0x4b5b6f)
-    for (let i = 0; i < 4; i++)
-      for (const s of both)
-        box(-1.61 + i * 1.07, 5.4, wall - 0.62, 1.16, 0.022, 0.022, 0x4b5b6f, 0, 0, s * 0.42)
-  })
+  // Iron rail that rises to a peak twice in each bay, with a small arc under it and a
+  // curl at the end. A45551, A46181X.
+  whole('rail', railing, 0, y, wall - 0.62)
   // Tables laid with white cloths (A46181X) among pale bentwood chairs (A45506).
   for (const x of [-1.35, 0.1, 1.45]) {
     whole('table', table, x, y, 7.0)
@@ -952,14 +954,161 @@ function terrace(k: number) {
         sized(1 / site.scale, () => whole('cane', cane)),
       )
   }
-  // Glazed dining room behind the tables.
-  const d = 5.6,
-    w = 2 * d * slope
-  box(0, y, d - 0.2, w, 3.2, 0.1, 0x25282a)
+  dining(k)
+}
+// Loose narrow evergreen in the trough, its shoots all pointing up and out.
+function evergreen(x: number, y: number, z: number, r: number, tall: number, roll: () => number) {
+  const n = Math.round(78 * tall)
+  grow(
+    'darkSprig',
+    Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.5) / n,
+        a = i * 2.39996,
+        out = r * Math.min(1, 5 * t + 0.4) * (1 - 0.86 * t) * (0.75 + 0.5 * roll())
+      return {
+        x: x + 0.8 * out * Math.cos(a),
+        y: y + 0.9 * tall * t,
+        z: z + 0.8 * out * Math.sin(a),
+        size: 0.42 + 0.26 * roll(),
+        turn: 6.3 * roll(),
+        tilt: new T.Vector3(
+          0.75 * Math.cos(a) * (1 - t) + 0.3 * (roll() - 0.5),
+          1,
+          0.75 * Math.sin(a) * (1 - t),
+        ).normalize(),
+        shade: 0.25 * roll() * (1 - t),
+      } satisfies Seedling
+    }),
+  )
+}
+function railing() {
+  const paint = 0x5d6c7c,
+    top = 0.88,
+    low = 0.12,
+    run = 2.12,
+    peak = run / 3,
+    parts = [
+      bar3([-run, top, 0], [run, top, 0], 0.034, paint),
+      bar3([-run, low, 0], [run, low, 0], 0.024, paint),
+    ]
+  for (const s of both) {
+    parts.push(bar3([s * run, 0, 0], [s * run, top, 0], 0.034, paint))
+    const curl = (i: number): V3 => {
+      const a = (i / 8) * 4.7,
+        r = 0.06 - 0.004 * i
+      return [s * (run + r * Math.sin(a)), top - 0.06 + r * Math.cos(a), 0]
+    }
+    for (let i = 0; i < 8; i++) parts.push(bar3(curl(i), curl(i + 1), 0.02, paint))
+    for (const t of both)
+      parts.push(bar3([s * peak, top, 0], [s * peak + t * peak, low, 0], 0.024, paint))
+    const arc = (i: number): V3 => {
+      const a = Math.PI * (0.12 + (0.76 * i) / 10)
+      return [s * peak + 0.4 * Math.cos(a), 0.36 + 0.3 * Math.sin(a), 0]
+    }
+    for (let i = 0; i < 10; i++) parts.push(bar3(arc(i), arc(i + 1), 0.02, paint))
+  }
+  return fuse(...parts)
+}
+// The dining room behind the tables, an octagon of glazed fronts round eight piers under
+// the lantern. Three photographs taken together put the glazing 5.65 from the middle, its
+// broad posts at 1.46 and its corner posts at 2.3, and the piers at 3.3 where two sides
+// meet, with arches between. The bay between the broad posts stands open in A45551 and
+// A45506. On the south A46181X shows it shut, in four leaves; the other sides follow that.
+const room = { glass: 5.65, piers: 3.3, head: 7.47, broad: 1.46, corner: 2.28, curtain: 6.88 }
+// An arch between two piers, and the wall over it up to the roof.
+function arcade() {
+  const half = room.piers * slope,
+    open = half - 0.44,
+    spring = 6.72,
+    deep = 0.36,
+    q = new T.Shape()
+  q.moveTo(-half, sill[1])
+  q.lineTo(-open, sill[1])
+  q.lineTo(-open, spring)
+  q.absarc(0, spring, open, Math.PI, 0, true)
+  q.lineTo(open, sill[1])
+  q.lineTo(half, sill[1])
+  q.lineTo(half, height(room.piers) - 0.1)
+  q.lineTo(-half, height(room.piers) - 0.1)
+  q.closePath()
+  return painted(
+    new T.ExtrudeGeometry(q, { depth: deep, curveSegments: 14, bevelEnabled: false }).translate(
+      0,
+      0,
+      room.piers - deep,
+    ),
+    (x, y) => mix(0xb7a488, 0xcdbb9e, noise(x * 1.7, y * 1.3)),
+  )
+}
+// Pale cloth on a rod across the lower half of a window, in soft folds.
+const cloth = () =>
+  sheet(
+    40,
+    3,
+    (u, v): V3 => [u - 0.5, v, 0.03 * Math.sin(u * 47) + 0.012 * Math.sin(u * 19 + 2 * v)],
+    (x) => mix(0xd9d4c6, 0xf4f0e4, 0.5 + 0.5 * Math.sin((x + 0.5) * 47)),
+    true,
+  )
+function dining(k: number) {
+  const { glass: d, head, broad, corner } = room,
+    y = sill[1],
+    tall = head - y,
+    open = k === 2 || k === 3
+  whole('arcade', arcade)
   finish('paint', () => {
-    for (const x of [-0.5, -0.27, 0, 0.27, 0.5]) box(x * w * 0.98, y, d - 0.1, 0.1, 3.1, 0.1, 0x4d5a5e)
-    box(0, 7.45, d - 0.1, w, 0.09, 0.1, 0x4d5a5e)
+    box(0, head, d, 2 * d * slope + 0.04, 0.5, 0.12, teal)
+    box(0, y, d, 2 * d * slope, 0.1, 0.1, teal)
+    for (const s of both) {
+      box(s * broad, y, d, 0.17, tall, 0.13, 0x8b9b97)
+      box(s * corner, y, d, 0.08, tall, 0.09, 0xb3b7aa)
+    }
+    if (open) return
+    for (const x of [-0.7, 0, 0.7]) box(x, y, d - 0.05, 0.1, tall, 0.06, 0x8b9b97)
+    for (const [low, h] of [
+      [y + 0.1, 0.12],
+      [head - 0.1, 0.1],
+    ])
+      box(0, low, d - 0.05, 2 * broad, h, 0.05, 0x8b9b97)
   })
+  if (!open)
+    for (const x of [-1.05, -0.35, 0.35, 1.05])
+      backedPane(x, y + 0.2, d - 0.06, 0.6, tall - 0.3, 0.02, 0x23282a)
+  // Half curtains in the windows beside the opening, one drawn and one parted.
+  for (const [from, to] of [
+    [1.56, 2.24],
+    [-2.24, -1.92],
+    [-1.74, -1.55],
+  ])
+    whole(
+      'cloth' + (to - from).toFixed(2),
+      () => cloth().scale(to - from, room.curtain - y, 1),
+      (from + to) / 2,
+      y,
+      d - 0.12,
+    )
+  // A hooded lamp stands behind the parted one.
+  if (k === 3)
+    whole(
+      'hood',
+      () =>
+        fuse(
+          painted(new T.CylinderGeometry(0.015, 0.015, 0.6, 8).translate(0, 0.3, 0), 0xc9c2ae),
+          turned(
+            [
+              [0.2, 0.56],
+              [0.17, 0.64],
+              [0.08, 0.73],
+              [0, 0.75],
+            ],
+            18,
+            0x4a4038,
+          ),
+        ),
+      -1.84,
+      6.0,
+      d - 0.6,
+    )
+  if (k === 3) whole('stand', () => slab(0, 0, 0, 0.44, 0.9, 0.44, 0x5b4634), -1.84, y, d - 0.6)
 }
 function front(k: number) {
   const { trough } = form
@@ -1201,6 +1350,7 @@ function vitrine() {
   return fuse(...parts)
 }
 function corner(k: number) {
+  const roll = dice(k * 7 + 2)
   whole('case', vitrine)
   const mid = (form.grille[0] + form.grille[1]) / 2
   whole('swag', swag, 0, mid, form.bay - 0.01)
@@ -1219,7 +1369,7 @@ function corner(k: number) {
   blooms(0, y - 0.04, 8.95, 1.7, 0.2, 0.3, [...pale, ...pink])
   for (const s of both) {
     blooms(s * 0.72, y - 0.05, 8.72, 0.5, 0.2, 0.36, [...pale, ...pink])
-    planting('cone', s * 0.72, y, 8.5, 0.46, 0.86, 0.46)
+    evergreen(s * 0.72, y, 8.5, 0.25, 0.95 + 0.2 * roll(), roll)
   }
 }
 
@@ -1325,6 +1475,8 @@ export function louvre(p: Place): boolean {
     sized(site.scale, () => {
       // Core up to the terrace, then its paved floor.
       drum(0, 0, 0, 6.0 / Math.cos(Math.PI / 8), 4.7, 0xd8d0bf, 8)
+      // A ceiling over the round middle of the dining room, below the lantern.
+      drum(0, 7.98, 0, (room.piers + 0.05) / Math.cos(Math.PI / 8), 0.12, 0xb7a488, 8)
       drum(0, sill[0] - 0.13, 0, (wall - 0.4) / Math.cos(Math.PI / 8), 0.38, 0xcdc4b1, 8)
       for (let k = 0; k < 8; k++) {
         const face = k * 45

@@ -65,7 +65,7 @@ function plate(p) {
 const baked = (finish) => vertices(parts.find((mesh) => mesh.geometry.name === 'Dumas · ' + finish))
 
 test('The letters of IMPRESSIONS PAUL DUMAS fill the plate from edge to edge', () => {
-  const sign = baked('gloss').filter((p) => p.y > 2.8)
+  const sign = baked('goods').filter((p) => p.y > 2.8 && p.y < 3.25 && p.z < -0.02)
   assert.ok(sign.length > 5000)
   const bounds = new T.Box2().setFromPoints(sign.map(plate))
   assert.ok(bounds.min.distanceTo(new T.Vector2(310, 228)) < 14)
