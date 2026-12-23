@@ -25110,6 +25110,30 @@
      "The flagpole is missing"
     ],
     "holds": "The visible fountain bowl under a compact mound of flowers, the flat-topped yew, grey green grass and the quiet, distant trees"
+   },
+   {
+    "release": "release-42",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The front of the hall is now a flat wall of thin ribs like corrugated sheet. The photograph has broad, swelling shafts beside the door with fine flutes cut into them: it needs both",
+     "The paving and the wall with the medallion burn to flat white",
+     "The bouquet on the fountain stands too tall, with one flower floating above it; in the photograph it is a low, wide mass",
+     "The medallion has a heavy black outline and a faceless, soapy figure, and the animal is smooth clay",
+     "The urns carry a strong fluted band and scales, and the pots a zigzag, that the photograph does not show",
+     "The flagpole and the vase in the dark doorway are missing"
+    ],
+    "holds": "The pale stone, the tiled pool and all places"
    }
   ],
   "pictures": []

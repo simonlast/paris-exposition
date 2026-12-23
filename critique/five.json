@@ -1648,6 +1648,14 @@
         "shape": 2.0,
         "air": 2.0,
         "first": "White stone bleached against a pale sky"
+      },
+      "A47065X": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "A hall front like corrugated sheet, and burnt paving"
       }
     }
   }

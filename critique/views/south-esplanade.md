@@ -448,6 +448,74 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty
 
 **Next:** The laurel's leaves are too large and spiky. The photograph's are small, blunt and dense.
 
+## A47065X
+
+**Sèvres · The garden and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
+| Outline score |  |
+
+**release 29, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Smooth, cloudy grey stone; the photograph's is bright, grainy and jointed
+2. The pool rim is smeared violet-blue without joints; the photograph has small separate blue-green glazed tiles and a pale stone strip inside
+3. A leafy bush, a blue jar and a third urn fill the left edge where the photograph is open
+4. The urns' crown is a squat stepped pyramid of scrolls; the photograph has a tall central stem, two high upright lobes and small low outer ones. The ribs below shimmer
+5. The hall front: a puffy figure on a brown hole in a heavy frame instead of shallow crisp relief on the wall's own stone; the round fluted columns beside the door are a flat striped wall; the vase in the doorway is missing
+6. The ground is marble crazy paving with patches; the photograph has pale even gravel
+7. The fountain's basin is a small bowl under flowers; the photograph has a broad straight-sided green trough
+8. At the right a stepped pier with a sagging roll stands for a low curved jointed bench; the flagpole is missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tower with belvederes | fail | fail | the cornices break into dotted white lines |
+| Great urns on their piers | fail | fail | the crown is a squat stepped pyramid |
+| Clipped balls and yew cones | fail | fail | comb-like brown bars on the kerb, flat leaves in the corner |
+| Pool rim of blue tiles | fail | fail | smeared streaks without joints |
+| Fountain and red flowers | fail | fail | small round bowl; thick wire outlines for faint incised figures |
+| Hall front, medallion and vase | fail | fail | a soap-like figure in a heavy oval frame |
+
+**release 35, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
+
+1. The medallion is a melted figure on brown ground, and the stone beast like soap
+2. The urns are embossed evenly all over, and their scrolls are heavy. The plate shows them nearly plain
+3. The figures on the fountain are drawn like wire
+4. Brown stains like the teeth of a comb run down the kerb, and the piers have saw-toothed edges
+5. The paving is a crazy pattern where the plate shows plain pale ground
+6. A bush and a large blue jar stand near at the left, and the flagpole is missing
+
+**release 39, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. Stone and sky are nearly without colour, so the day is overcast, where the photograph is warm
+2. The front of the hall has broad columns with joints like bricks. The photograph has fine, upright flutes, which release 35 had
+3. The medallion is harsh and black-edged, and the ram like soap
+4. The urns are densely carved, where the photograph shows them nearly plain
+5. The paving is strongly patterned and near burnt white. The photograph has pale, even ground
+6. The rim of the pool is too regular, and dark comb marks sit on its wall
+7. The plaster of the tower is smooth and its windows blank
+8. The flagpole is missing
+
+**release 42, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The front of the hall is now a flat wall of thin ribs like corrugated sheet. The photograph has broad, swelling shafts beside the door with fine flutes cut into them: it needs both
+2. The paving and the wall with the medallion burn to flat white
+3. The bouquet on the fountain stands too tall, with one flower floating above it; in the photograph it is a low, wide mass
+4. The medallion has a heavy black outline and a faceless, soapy figure, and the animal is smooth clay
+5. The urns carry a strong fluted band and scales, and the pots a zigzag, that the photograph does not show
+6. The flagpole and the vase in the dark doorway are missing
+
+**Next:** The front of the hall needs two things at once: broad, swelling shafts, and fine, upright flutes cut into them. 39 has the shafts but joints like bricks. 42 has fine ribs, but on a flat wall, like corrugated sheet.
+
 ## A47066
 
 **Sèvres · The fountain and the east hall** · matters 5 of 5
@@ -1485,63 +1553,6 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 8. Gate posts by the steps and the oval plant labels are missing
 
 **Next:** The child is a clay doll with a mitten hand. In the photograph it is slimmer and leans more.
-
-## A47065X
-
-**Sèvres · The garden and the wine tower** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
-| Outline score |  |
-
-**release 29, round 1: 2.5 of 4 off**
-
-layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. Smooth, cloudy grey stone; the photograph's is bright, grainy and jointed
-2. The pool rim is smeared violet-blue without joints; the photograph has small separate blue-green glazed tiles and a pale stone strip inside
-3. A leafy bush, a blue jar and a third urn fill the left edge where the photograph is open
-4. The urns' crown is a squat stepped pyramid of scrolls; the photograph has a tall central stem, two high upright lobes and small low outer ones. The ribs below shimmer
-5. The hall front: a puffy figure on a brown hole in a heavy frame instead of shallow crisp relief on the wall's own stone; the round fluted columns beside the door are a flat striped wall; the vase in the doorway is missing
-6. The ground is marble crazy paving with patches; the photograph has pale even gravel
-7. The fountain's basin is a small bowl under flowers; the photograph has a broad straight-sided green trough
-8. At the right a stepped pier with a sagging roll stands for a low curved jointed bench; the flagpole is missing
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Tower with belvederes | fail | fail | the cornices break into dotted white lines |
-| Great urns on their piers | fail | fail | the crown is a squat stepped pyramid |
-| Clipped balls and yew cones | fail | fail | comb-like brown bars on the kerb, flat leaves in the corner |
-| Pool rim of blue tiles | fail | fail | smeared streaks without joints |
-| Fountain and red flowers | fail | fail | small round bowl; thick wire outlines for faint incised figures |
-| Hall front, medallion and vase | fail | fail | a soap-like figure in a heavy oval frame |
-
-**release 35, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 2 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
-
-1. The medallion is a melted figure on brown ground, and the stone beast like soap
-2. The urns are embossed evenly all over, and their scrolls are heavy. The plate shows them nearly plain
-3. The figures on the fountain are drawn like wire
-4. Brown stains like the teeth of a comb run down the kerb, and the piers have saw-toothed edges
-5. The paving is a crazy pattern where the plate shows plain pale ground
-6. A bush and a large blue jar stand near at the left, and the flagpole is missing
-
-**release 39, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 1.5
-
-1. Stone and sky are nearly without colour, so the day is overcast, where the photograph is warm
-2. The front of the hall has broad columns with joints like bricks. The photograph has fine, upright flutes, which release 35 had
-3. The medallion is harsh and black-edged, and the ram like soap
-4. The urns are densely carved, where the photograph shows them nearly plain
-5. The paving is strongly patterned and near burnt white. The photograph has pale, even ground
-6. The rim of the pool is too regular, and dark comb marks sit on its wall
-7. The plaster of the tower is smooth and its windows blank
-8. The flagpole is missing
-
-**Next:** Stone and sky are nearly without colour. The photograph is warm.
 
 ## A47087S
 
