@@ -638,7 +638,6 @@ const placed: Site[] = [
 // Not good enough from every side yet (critique/round.md), so their places stay
 // empty. tools/sculpture/round.mjs still draws them.
 const resting = new Set([
-  'gallery-basket-girl',
   'sweden-triton',
   'kuna-rytm',
   'clichy-marble',
