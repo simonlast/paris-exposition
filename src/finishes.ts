@@ -37,6 +37,10 @@ const named = new Map<number, Finish>([
   [0xf3efe5, 'coat'],
   [0xf7f3ea, 'coat'],
   [0xd8d2c5, 'coat'],
+  // Place Clichy, one smooth pale coat with no joints and no blotches, from the
+  // beams of its gallery to the pavilions (A45571X, A45499S).
+  [0xf5f2ec, 'coat'],
+  [0xf8f5ef, 'coat'],
   // La Maîtrise: stairs, columns and parapets, then the backs of the porches.
   [0xf0ece2, 'marble'],
   [0xcfc6b4, 'marble'],

@@ -27,7 +27,7 @@ const plaster = 0xf5f2ec,
   // Slate blue paint. The film deepens dark tones, so this is lighter than the plate shows it.
   ink = 0x666a7c,
   bronze = 0x5d5450,
-  lip = 0x6b6c6d,
+  lip = 0x85868a,
   sill = 0.816,
   head = 3.27
 // The three oblique views share the same chamfer. Preserve it on the
@@ -621,7 +621,7 @@ function arcade() {
   box(center, h + 0.2, z, w, deep - 0.2, d, plaster)
   box(center, g.roof, z, w - 0.3, 0.03, d, edge)
   box(center, g.roof, middle, w, cap, long, plaster)
-  box(center, g.roof + cap, middle, w + 0.42, 0.035, long + 0.06, lip)
+  box(center, g.roof + cap, middle, w + 0.4, 0.018, long + 0.05, lip)
   // Where it meets each pavilion a taller, broader bay carries the fascia out
   // to the west. A45590 shows its corner pier, the aerial both of them.
   for (const [a, b] of [
@@ -641,17 +641,19 @@ function arcade() {
       face = x + (west ? -0.181 : 0.181)
     const lo = g.porches[0] + 0.18,
       hi = g.porches[1] - 0.18
-    box(x, h, (lo + hi) / 2, 0.36, deep, hi - lo, plaster)
+    // Beam and raised part are one coat, with no seam between them.
+    box(x, h, (lo + near) / 2, 0.36, deep, near - lo, plaster)
+    box(x, h, middle, 0.36, deep + cap, long, plaster)
+    box(x, h, (far + hi) / 2, 0.36, deep, hi - far, plaster)
     // Sheet zinc covers the edge, in lengths with a raised seam. A45590.
     for (const [a, b] of [
       [lo, near],
       [far, hi],
     ]) {
-      box(x, g.roof, (a + b) / 2, 0.42, 0.028, b - a, lip)
+      box(x, g.roof, (a + b) / 2, 0.39, 0.016, b - a, lip)
       const n = Math.round((b - a) / 0.95)
-      for (let i = 1; i < n; i++) box(x, g.roof + 0.02, a + ((b - a) * i) / n, 0.42, 0.022, 0.05, lip)
+      for (let i = 1; i < n; i++) box(x, g.roof + 0.012, a + ((b - a) * i) / n, 0.394, 0.012, 0.022, lip)
     }
-    box(x, g.roof, middle, 0.36, cap, long, plaster)
     if (west) lettering('west', face, 3.885, 170.95, 90)
     else lettering('east', face, h, 170.97, -90)
     for (const a of west ? g.piers : g.eastPiers) {
