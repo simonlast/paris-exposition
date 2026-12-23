@@ -298,7 +298,8 @@ function porch(f: Form) {
   const { l, r, y, eave, out, flare } = canopy
   const bend = (t: number) => 1.55 * t - 0.55 * t * t // steep above, easing out
   const height = (t: number, edge: number) => y - (y - eave) * bend(t) + 0.1 * t * edge ** 6
-  const lit = [0x656a5c, 0x747a69, 0x5b6154, 0x7f8270, 0x646a5c]
+  // Olive glaze, worn to ochre where the rolls catch the sun (A45449, A46139S).
+  const lit = [0x7d7a56, 0x89835b, 0x726f50, 0x928a60, 0x7a7859]
   const point = (s: number, t: number, up = 0): XYZ => {
     // s runs from -1 to 1 along each course, wider at the eave.
     const c = (l + r) / 2,
@@ -311,18 +312,24 @@ function porch(f: Form) {
   for (let j = 0; j < rows; j++) {
     const [t, e] = [j / rows, (j + 1) / rows]
     for (let i = 0; i < n; i++) {
-      const s0 = -1 + pitch * i
-      f.use('tile', lit[Math.floor(f.random() * 5)], f.vary(0.13))
+      const mid = -1 + pitch * (i + 0.5)
+      // A half-round cover tile. Its lower end is wider and lies over the next one.
       const m = 8
-      // Each tile rolls once: a trough, then a ridge.
-      const wave = (k: number) => 0.052 * Math.sin((k / m) * 2 * Math.PI - 0.5 * Math.PI)
-      const step = 0.022
-      for (let k = 0; k < m; k++) {
-        const [a, b] = [s0 + (pitch * k) / m, s0 + (pitch * (k + 1)) / m]
-        f.quad(point(a, e, wave(k) + step), point(b, e, wave(k + 1) + step), point(b, t, wave(k + 1)), point(a, t, wave(k)))
-        // Worn pale lip of the course.
-        f.quad(point(a, e, wave(k) - 0.004), point(b, e, wave(k + 1) - 0.004), point(b, e, wave(k + 1) + step), point(a, e, wave(k) + step))
+      const rib = (k: number, down: number, wide: number, up: number) => {
+        const c = Math.PI * (1 - k / m)
+        return point(mid + pitch * wide * Math.cos(c), down, up + 0.07 * Math.sin(c))
       }
+      f.use('tile', lit[Math.floor(f.random() * 5)], f.vary(0.13))
+      for (let k = 0; k < m; k++) {
+        f.quad(rib(k, e, 0.36, 0.018), rib(k + 1, e, 0.36, 0.018), rib(k + 1, t, 0.31, 0.002), rib(k, t, 0.31, 0.002))
+        // The end of the tile, open to the dark below.
+        f.quad(rib(k, e, 0.31, 0), rib(k + 1, e, 0.31, 0), rib(k + 1, e, 0.36, 0.018), rib(k, e, 0.36, 0.018))
+      }
+      // The channel beside it lies in shade, greener and steeped in dirt.
+      const from = mid + pitch * 0.3
+      if (i === n - 1) continue
+      f.use('tile', 0x474d3e, f.vary(0.15))
+      for (const [q, r, h, g] of [[0, 0.2, 0.004, -0.018], [0.2, 0.4, -0.018, 0.004]]) f.quad(point(from + pitch * q, e, h + 0.012), point(from + pitch * r, e, g + 0.012), point(from + pitch * r, t, g), point(from + pitch * q, t, h))
     }
   }
   // Hanging tongues along the eave, blue grey.
@@ -377,6 +384,9 @@ function doorCase(f: Form) {
   f.slab(rect(L, R, 2.94, 4.5), -0.1, 0.18, [rect(-1.14, 1.18, 3.47, 4.41), rect(-0.8, 0.85, 3.07, 3.35)])
   f.use('wood', 0x2b201b)
   f.quad([L, 2.9, 0.0], [R, 2.9, 0.0], [R, 4.5, 0.0], [L, 4.5, 0.0])
+  // Dark up to the boards of the roof (A46139S).
+  wood(f, dark, 0.9)
+  f.slab(rect(L, R, 4.49, 4.76), 0, 0.08)
   for (const [y, h, o] of [[3.4, 0.05, 0.11], [2.94, 0.06, 0.13], [4.44, 0.06, 0.11]]) {
     wood(f, dark, 1.15)
     f.box((L + R) / 2, y, o / 2 + 0.04, R - L, h, o, 0.012)
@@ -397,7 +407,7 @@ function doorCase(f: Form) {
       w = b - a + 0.16
     wood(f, dark, 1.05)
     f.slab(rect(m - w / 2, m + w / 2, 0.17, 0.77), 0, 0.27, [rect(m - 0.27, m + 0.27, 0.42, 0.64)])
-    f.use('tile', 0x6f7f66)
+    f.use('tile', 0x333d30)
     f.quad([m - 0.28, 0.41, 0.245], [m + 0.28, 0.41, 0.245], [m + 0.28, 0.65, 0.245], [m - 0.28, 0.65, 0.245])
     fretwork(f, m, 0.53, 0.25, 0.5, 0.19)
     for (const [y, h, o] of [[0.72, 0.05, 0.31], [0.78, 0.045, 0.29], [0.14, 0.07, 0.31]]) {
@@ -429,7 +439,7 @@ function doorCase(f: Form) {
     s < 0
       ? f.quad([u, 0, 0], [u, 0, deep], [u, 4, deep], [u, 4, 0])
       : f.quad([u, 0, deep], [u, 0, 0], [u, 4, 0], [u, 4, deep])
-    wood(f, 0x35291f)
+    wood(f, 0x211812)
     f.box(s < 0 ? open[0] + 0.0 : open[1] - 0.0, 0.03, -0.75, 0.05, 2.85, 0.95, 0.008)
   }
   f.use('plaster', 0x1e1a16)
@@ -445,7 +455,7 @@ function doorCase(f: Form) {
 // Small interlaced fret, for the plinths.
 function fretwork(f: Form, u: number, y: number, z: number, w: number, h: number) {
   const n = Math.round(w / 0.085)
-  f.use('tile', 0x93a080)
+  f.use('tile', 0x66755a)
   for (let i = 0; i <= n; i++)
     for (const s of both) {
       const x = u - w / 2 + (w * i) / n

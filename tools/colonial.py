@@ -153,7 +153,7 @@ def free(name, a, ppm, roof=None, deep=0.1, wide=0.05, plain=False):
     if plain:
         h = blur(h, 0.02 * ppm * k)
     for side, turn in ((name, 1), (name + '-right', -1)):
-        save(side, np.where(mask, h, 0.02)[:, ::turn], solid.shape[1] / ppm, (np.ones(mask.shape) if plain else up(t))[:, ::turn], mask[:, ::turn], colour[:, ::turn] if plain else None)
+        save(side, np.where(mask, h, 0.02)[:, ::turn], solid.shape[1] / ppm, (np.ones(mask.shape) if plain else up(t))[:, ::turn], mask[:, ::turn], 'colonial', colour[:, ::turn] if plain else None)
     print('  offset right', x0 / ppm, 'from the top', y0 / ppm, 'to', y1 / ppm)
 
 
