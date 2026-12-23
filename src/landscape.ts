@@ -22,8 +22,16 @@ import { avenueBeds } from './flowerBeds.ts'
 import { flowerBed, lawn, looseHedge } from './gardens.ts'
 import { houseBridge } from './quayHall.ts'
 import { eastGrove, eastQuay, lowQuay } from './eastQuay.ts'
-import { gradeRow, gradeRuns, quayGarden, quayGrove, steps, westTerrace } from './quayGarden.ts'
-import { quayBeds, quayShrubs } from './quayBeds.ts'
+import {
+  gradeRow,
+  gradeRuns,
+  pontGrove,
+  quayGarden,
+  quayGrove,
+  steps,
+  westTerrace,
+} from './quayGarden.ts'
+import { posterBorder } from './river/posterFence.ts'
 import { canopyTrees } from './canopy.ts'
 import { upstreamCrown, upstreamRow } from './quayTrees.ts'
 import { coursTrees } from './coursTrees.ts'
@@ -45,6 +53,7 @@ import { britishPlanting, britishTrees } from './britain'
 import { grove, type Planting } from './foliage.ts'
 import {
   groundBox,
+  groundForm,
   groundSheet,
   quayBox,
   oval,
@@ -94,7 +103,7 @@ const outerClearing = (x: number, z: number) =>
   victorClearing(x, z) ||
   // Nothing grew on the place at the Pont des Invalides but the rows of the Cours
   // (A-144_0024).
-  (x > -300 && x < -244 && z > -150 && z < -92) ||
+  (x > -300 && x < -244 && z > -152 && z < -92) ||
   onPlan(x, z) ||
   // Nor on its roadway.
   (x < -228 && z < -60 && roadway(x, z) < 0.6) ||
@@ -259,7 +268,7 @@ function southwestLanding() {
   // The backing overlaps neighbouring solids. On the survey seam the
   // rounded instance transforms can otherwise leave a hairline gap.
   box(middle, -9, back / 2, width + 0.04, 2.55, back + 0.04, 0xcbbca3)
-  relief(
+  groundForm(
     'west-grade',
     () => {
       const p: number[] = [],
@@ -290,17 +299,10 @@ function southwestLanding() {
       g.computeVertexNormals()
       return g
     },
-    0,
-    0,
-    0,
-    1,
-    1,
-    1,
-    0xcbbca3,
+    0xd2c19f,
   )
-  box(middle, -6.5, back + 0.02, width, 6.5, 0.12, stone)
-  // A45420S, courses beneath the tree line and a projecting cap.
-  for (let i = 1; i < 8; i++) box(middle, -0.81 * i, back - 0.05, width, 0.045, 0.08, 0x998774)
+  // Cut courses in the shade of the trees, below a projecting cap (A45420S).
+  quayBox(middle, -6.5, back - 0.02, width, 6.5, 0.2, 0xa9a294)
   box(middle, -0.29, back - 0.12, width, 0.29, 0.4, stone)
   box(middle, 0, back, width, 1, 0.53, stone)
   box(start, 0, back / 2, 0.53, 1, back, stone)
@@ -348,7 +350,12 @@ function westPlatform() {
     }
 }
 
-export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshStandardMaterial) {
+export function landscape(
+  scene: T.Scene,
+  leaves: FoliageTextures,
+  bank: T.MeshStandardMaterial,
+  border: T.MeshStandardMaterial,
+) {
   const trees: Planting[] = []
   function tree(x: number, z: number, height: number) {
     const angle = rnd() * Math.PI * 2,
@@ -444,10 +451,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
         carrousel()
-        westTerrace(depth, bankTones, parapet)
+        westTerrace(depth, bankTones)
         steps(-1)
         quayGarden()
-        quayBeds()
+        posterBorder()
         // The road side of the southwest curb falls below the backing
         // slab between 0.72 and 2.98 m from the bank. Recess this strip.
         quayBox(-47.25, -9, 0.25, 35.5, 3.015, 0.5, 0xa99880)
@@ -719,8 +726,10 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const low = (t: Planting): Planting => {
     const far = Math.hypot(t.x - 34.4, t.z - 188.6)
     const shown = Math.hypot(t.x - 87.3, t.z - 247.9) < 1 || Math.hypot(t.x - 65.7, t.z - 257.9) < 1
-    if (t.x < 62 || t.x > 128 || t.z > 330 || shown) return t
-    return { ...t, height: Math.min(t.height, 1.5 + 0.16 * far) }
+    if (t.x < 62 || t.x > 128 || t.z > 330) return t
+    // Its broad head stands over the last urn in A46334S.
+    if (shown) return t.z > 250 ? { ...t, height: 21, width: 1.05 } : t
+    return { ...t, height: Math.min(t.height, 1.7 + 0.18 * far) }
   }
   // Beside the decorators' court stood lower, open trees of small leaves. A47983
   // has sky over them towards the south, and the front of the court in clean
@@ -743,7 +752,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
+    // Two heads with a dip between them, behind the diamond pavilion in A45560S.
+    if (Math.hypot(t.x + 70.7, t.z - 282.7) < 1) return { ...t, height: 20.9, width: 1, elm: true }
+    if (Math.hypot(t.x + 76.2, t.z - 282.7) < 1) return { ...t, height: 16.8, width: 0.78, elm: true }
     const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
+    // Close behind the Studium Louvre none stands over its roof (A45560S).
+    if (t.x < -62 && t.z < 262) return { ...t, height: 12.4 + 1.6 * vigour, width: 0.62, elm: true }
     return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
   }
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
@@ -765,10 +779,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
     ...measured,
     ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
   ]
+  // Plan VI draws every tree in the garden of the Alpes-Maritimes. Two estimated ones
+  // hung over its painted niche (A46198) and its ring of pillars (A45538).
+  const surveyed = (t: Planting) => t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160
   const kept = trees
     .concat(quayRoadTrees)
-    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !near(cours, t))
+    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t) && !near(cours, t))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
+  trees.splice(0, trees.length, ...trees.filter((t) => !near(pontGrove, t)), ...pontGrove)
   trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
   trees.push(...eastGrove.filter((t) => !inGrove(t.x, t.z)))
   trees.push(...ledgeTrees)
@@ -816,13 +834,12 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
   trees.splice(0, trees.length, ...trees.filter(spare).map(underRoof))
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trimmed(trees.concat(gardens))
-  treeLight(bank, allTrees, [...britishPots, ...pomonePots])
+  treeLight(bank, border, allTrees, [...britishPots, ...pomonePots])
   return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)
     oldTree(scene, bark)
     clearStems(scene, bole)
     britishPlanting(plant)
-    quayShrubs(scene, material)
     plant(
       'Pomone',
       pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: p.rim - soilDepth - 0.014 })),

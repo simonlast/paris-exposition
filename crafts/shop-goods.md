@@ -9,7 +9,20 @@
 3. **Name the real objects.** Straighten each flat thing and compare it with museum and library collections. The white “card” in the Simultané window was Sonia Delaunay's own 1925 album.
 4. **Read all photographs of a shop together.** Two views showed the same cloths in opposite order, which proved that the shop was open from front to back.
 5. **Recover patterns by stacking repeats.** `repeats.py` averages every copy of a motif. Then redraw the clean motif as sharp shapes at the cloth's real size.
-6. **Drape cloth, do not model it.** `cloth.mjs` cuts the piece flat, pins it where the photograph shows it held and lets it fall.
+6. **Drape cloth, do not model it.** Use `drape.mjs`: `fall` takes panels cut flat, their seams, the stuff, the solids beneath and what holds them, and returns the garment at rest. Worked examples are `skirt` and `gown` in `dumas.mjs`, and `day_dress.mjs` on a figure.
+   - Read the hollows off the plate and give them as `push`. It works only while the cloth falls.
+   - Print from the flat pattern (`skin` keeps it), never from the finished shape.
+   - Take the shade inside folds from `openness`. Give open edges a turned hem (`turned` in `gown`).
+   - Cloth on the floor needs its hem held or tied under, or it spreads flat. Cut long pieces 3 to 4 per cent short, because they give under their weight.
+   - Start a garment clear of the arms, its side seams in the hollow of a fold and each fold at least six cells wide. Check `tangles`; if many points are caught away from a gather, change the start.
+   - Cloth stretched over a shape that bends two ways, such as knees or a couch, needs its pattern from `flatten`. Rows and columns measured alone leave hard creases across the slant. Example: `siegel_skirt.mjs`.
+   - `tailor.mjs` holds what every garment shares: `cut` a shape in space into a flat pattern, `finish` it with its edges, its outer side turned to the street and only as many faces as show (`thin.mjs`). A coat, a cape or a dress is then about 60 lines: `max_cape.mjs`, `batik_dress.mjs`. Fell the inner garment first and give its girth to the outer one as a solid.
+   - An awning is cloth too: `awnings.mjs` hangs the canvas between roller and bar. Threads give about 2 parts in 100 under their weight, so cut a tight one short.
+   - A full skirt is a tube, also where nobody sees its back. The hidden half is what makes the front sag and fold as in the plate.
+   - To hang a curtain, start it half open and let `hold` draw it shut (`curtains.mjs`).
+   - `thin` keeps a few thousand faces with the normals and shade of the fine cloth.
+   - `cloth.mjs` is the older, coarser solver.
+   - A printed flower or figure too small to trace: read its kind, place and size off the plate, then draw it properly in numbered inks (`dumas_roses.py`). Traced blots look like camouflage.
 7. **Keep the mess.** Copy the crowded, uneven arrangement in the photograph. Do not tidy it.
 8. **Say what is known.** List each object as surviving, documented, partly documented or inferred.
 

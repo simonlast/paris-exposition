@@ -31,7 +31,9 @@ export function groundLevel(x: number, z: number, footway: boolean) {
   const relief = wave * T.MathUtils.smoothstep(70 - b, 0, 2)
   if (footway) return 0.174 + relief - 0.004 * (1 - T.MathUtils.smoothstep(a, 6.55, 8.2))
   const channel = 1 - T.MathUtils.smoothstep(Math.abs(a - front), 0.02, 0.32)
-  return 0.044 + 0.025 * (1 - (a / front) ** 2) - 0.011 * channel + relief
+  // The crown runs out to the ground of the banks, 3 cm high, without a step.
+  const ramp = T.MathUtils.smoothstep(70 - b, 0, 1.75)
+  return 0.032 + ramp * (0.012 + 0.025 * (1 - (a / front) ** 2) - 0.011 * channel) + relief
 }
 
 // The carriageway and both footways share a regular topology, including
@@ -89,7 +91,14 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
     const apron = T.MathUtils.smoothstep(Math.abs(b), 55.6, 57.9)
     const railX = u + drift * b + Math.sign(u) * 0.36
     const edgeX = T.MathUtils.lerp(u, T.MathUtils.lerp(railX, u + Math.sign(u) * 3.53, apron), blend)
-    position.setXYZ(i, edgeX, deck(edgeX, z) + groundLevel(u, z, footway), z)
+    // Tuck both ends under the ground of the banks, or a dark hair shows at the seam.
+    const tuck = reflected || Math.abs(z) < 69.999 ? 0 : 1
+    position.setXYZ(
+      i,
+      edgeX,
+      deck(edgeX, z) + groundLevel(u, z, footway) - 0.004 * tuck,
+      z + 0.12 * Math.sign(z) * tuck,
+    )
     const ax = Math.abs(u),
       az = Math.abs(z)
     const { opening, axis } = centralAt(u)

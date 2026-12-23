@@ -2,16 +2,19 @@ import * as T from 'three'
 import { box, flagstone, group, relief } from '../kit.ts'
 import { clamp, dice, ease, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { spot } from './atlas.ts'
-import { Carver, chestRing, chest, drawn, niche, panel, raised, type P } from './carving.ts'
+import { Carver, chestRing, chest, drawn, lattice, niche, panel, raised, type P } from './carving.ts'
 import { field } from './scrolls.ts'
+import { gallery as clichy } from '../clichySites.ts'
 import { floorAt, galerie, walk } from './layout.ts'
 import { cases, fronts, panes, threads } from './shops.ts'
 
 // Local axes: u south, y up from the floor, d out from the face of the piers.
 const { bays, pitch, first, x: face, wall, half, ceiling, lip, top, back, end } = galerie
 const lacquer = 0x343537,
-  // Barely lighter than the lacquer in A45572S and A47095.
-  red = 0x4a2f28,
+  // Its flat faces toward the garden are matter, and hold the sky. A47099, A45572S.
+  slate = 0x666a74,
+  // Dull copper red: plain in A47099, and still seen in the shade in A45572S.
+  red = 0x84503a,
   aisle = face - wall,
   heel = galerie.heel - face
 export type Chart = { map: T.Texture; relief: T.Texture }
@@ -30,24 +33,27 @@ function outline(inset = 0): [number, number][] {
   // Slight reeds down the shaft break the reflections into streaks. A47099.
   for (let i = 1; i <= 42; i++) {
     const a = (i * Math.PI) / 84,
-      reed = inset - 0.006 * (1 - Math.abs(Math.cos(a * 7))) * Math.sin(2 * a) ** 0.5
+      reed = inset - 0.0028 * (1 - Math.abs(Math.cos(a * 5))) * Math.sin(2 * a) ** 0.5
     o.push([0.5 + (half - 0.5 + reed) * Math.sin(a), -0.345 + (0.3 + reed) * Math.cos(a)])
   }
   return o
 }
-// Lacquer brushed downwards in long pulls, thicker in some than in others, with
-// the pale stripe down the shoulder that every shaft in A47099 shows.
+// Lacquer brushed downwards in long pulls. The sky lies on the shoulder in one
+// broad band and a narrower one, strongest at the head and gone below the knee.
+// Dust and scuffs have dulled the foot. A47099.
 function brushed(x: number, y: number, z: number) {
   const front = z > -heel / 2
-  const a = Math.atan2(Math.abs(x) - 0.5, (front ? z : -heel - z) + 0.345) + (x < 0 ? 3 : 0) + (front ? 0 : 7)
-  const pull =
-    0.5 * Math.sin(37 * a + 0.5 * Math.sin(1.1 * y)) + 0.35 * Math.sin(83 * a + 2 + 0.7 * Math.sin(0.8 * y + 1)) + 0.25 * Math.sin(171 * a + 0.3 * y)
-  const dull = 0.5 + 0.5 * Math.sin(1.7 * y + 5 * a) * Math.sin(0.9 * y + 2)
   const b = Math.atan2(Math.abs(x) - 0.5, (front ? z : -heel - z) + 0.345)
-  const gleam = Math.exp(-(((b - 0.62) / 0.055) ** 2)) + 0.6 * Math.exp(-(((b - 0.95) / 0.03) ** 2)) + 0.5 * Math.exp(-(((b - 0.25) / 0.025) ** 2))
-  const k = clamp(0.3 + 0.17 * pull + 0.12 * dull + 0.55 * gleam)
+  const a = b + (x < 0 ? 3 : 0) + (front ? 0 : 7)
+  const pull =
+    0.5 * Math.sin(23 * a + 0.5 * Math.sin(1.1 * y)) + 0.3 * Math.sin(51 * a + 2 + 0.7 * Math.sin(0.8 * y + 1)) + 0.12 * Math.sin(97 * a + 0.3 * y)
+  const drift = 0.03 * Math.sin(1.3 * y + 2 * (x > 0 ? 1 : 0))
+  const high = 0.35 + 0.65 * ease(1.1, 3.4, y)
+  const gleam = front ? high * (Math.exp(-(((b - 0.62 - drift) / 0.13) ** 2)) + 0.45 * Math.exp(-(((b - 0.27 + drift) / 0.05) ** 2))) : 0.2
+  const dust = ease(0.42, 0.02, y) * (0.28 + 0.2 * Math.sin(61 * a + 9 * y) * Math.sin(17 * y + 5 * a))
+  const k = clamp(0.2 + 0.1 * pull + 0.62 * gleam + dust)
   const mix = (lo: number, hi: number) => Math.round(lo + (hi - lo) * k)
-  return (mix(0x1c, 0x78) << 16) | (mix(0x1d, 0x79) << 8) | mix(0x1e, 0x7c)
+  return (mix(0x26, 0x98) << 16) | (mix(0x28, 0x9c) << 8) | mix(0x2d, 0xa6)
 }
 const flutes = [4.44, 4.16, 3.89, 3.61, 3.33]
 function pier() {
@@ -67,7 +73,7 @@ function pier() {
         parts.push(
           sheet(
             o.length - 1,
-            typeof color === 'number' ? 1 : Math.max(1, Math.round((to - from) / 0.5)),
+            typeof color === 'number' ? 1 : Math.max(1, Math.round((to - from) / (to < 1.3 ? 0.12 : 0.3))),
             (u, v) => {
               const [a, d] = o[Math.round(u * (o.length - 1))]
               return at(a, from + (to - from) * v, d)
@@ -77,7 +83,7 @@ function pier() {
           ),
         )
       }
-      const q = (a: V3, b: V3, c: V3, d: V3) => (turned ? flat(b, a, d, c) : flat(a, b, c, d))
+      const q = (a: V3, b: V3, c: V3, d: V3, color = lacquer) => (turned ? flat(b, a, d, c, color) : flat(a, b, c, d, color))
       for (let j = 1; j < levels.length; j++) {
         const lo = levels[j - 1],
           hi = levels[j]
@@ -85,7 +91,7 @@ function pier() {
         strip(run.slice(1), lo, hi, brushed)
         // The niche leaves only a narrow face either side.
         const inner = lo >= 1.2 && hi <= niche.high ? niche.half : 0
-        q(at(inner, lo, 0), at(0.5, lo, 0), at(0.5, hi, 0), at(inner, hi, 0))
+        q(at(inner, lo, 0), at(0.5, lo, 0), at(0.5, hi, 0), at(inner, hi, 0), f > 0 ? slate : lacquer)
         if (f > 0) q(at(half, lo, -0.345), at(half, lo, 0.345 - heel), at(half, hi, 0.345 - heel), at(half, hi, -0.345))
       }
       const h = -niche.depth
@@ -389,19 +395,22 @@ function leafy(seed: number) {
   return fuse(...parts)
 }
 
-function carved(fine: boolean) {
-  const k = new Carver()
-  if (fine) raised(k, 0, pitch)
-  else drawn(k, 0, pitch)
-  return k
+// One stretch of the front: carved, carved with fewer facets, and drawn.
+function stretch(name: string, from: number, to: number) {
+  const [near, mid, far] = [new Carver(), new Carver(), new Carver()]
+  for (const k of [near, mid]) lattice(k, from, to)
+  raised(near, from, to)
+  raised(mid, from, to, true)
+  drawn(far, from, to)
+  return [near.build(name), mid.build(name + ', simpler'), far.build(name + ', drawn')]
 }
 function crown() {
   const k = new Carver()
   // The fruit and flowers are a casting, in src/sculptureSites.ts.
   panel(k)
   // Trellis between the spray and the fascia.
-  k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip', 0x9d9b96)
-  k.board([-0.36, 3.63, 0.004], [0.36, 3.63, 0.004], [0.36, 4.12, 0.004], [-0.36, 4.12, 0.004], 'strip', 0x9d9b96, [0, 0.5])
+  k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip', 0xbdb9b0)
+  k.board([-0.36, 3.63, 0.004], [0.36, 3.63, 0.004], [0.36, 4.12, 0.004], [-0.36, 4.12, 0.004], 'strip', 0xbdb9b0, [0, 0.5])
   // The face toward the shops repeats it in red. "D'un rouge éclatant."
   const from = k.size
   panel(k, 0xa8351f)
@@ -455,7 +464,15 @@ function finish({ map, relief: slope }: Chart) {
         float leafed=smoothstep(.72,.5,diffuseColor.b/max(.02,diffuseColor.r))*smoothstep(.36,.56,diffuseColor.g/max(.02,diffuseColor.r));
         float dark=1.-smoothstep(.045,.09,diffuseColor.r);
         metalnessFactor=.42*leafed*(1.-dark);
-        roughnessFactor=mix(mix(.62,.4,leafed),.1,dark);`,
+        roughnessFactor=mix(mix(.62,.4,leafed),.24,dark);`,
+      )
+      // Carved pieces have their own slopes. The drawn ones are for the trellis,
+      // the mosaic and the front seen from afar.
+      .replace(
+        '#include <normal_fragment_maps>',
+        `vec3 carved=normal;
+        #include <normal_fragment_maps>
+        normal=normalize(mix(carved,normal,vColor.a));`,
       )
   }
   return gold
@@ -473,17 +490,17 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   const rise = (i: number) => (floorAt(first + (i + 1) * pitch) - floorAt(first + i * pitch)) / pitch
   const levels = [...Array(bays + 1)].map((_, i) => floorAt(first + i * pitch))
   const floor = new T.InstancedMesh(mosaic(), material, bays)
-  // Two densities. Near bays carry real relief; the drawing on it is the same.
-  const near = carved(true).build('gallery fascia'),
-    far = carved(false).build('gallery fascia, drawn'),
+  const bay = stretch('gallery fascia', 0, pitch),
     crowns = new T.InstancedMesh(crown().build('gallery crown'), material, bays + 1)
-  const add = (a: T.BufferGeometry, b: T.BufferGeometry, m: T.Matrix4, reach: number, cast: boolean) => {
+  // Each bead and leaf keeps its own shape until it stands out by less than half
+  // a pixel. Only beyond that is the front a drawing.
+  const add = (shapes: T.BufferGeometry[], m: T.Matrix4) => {
     const lod = new T.LOD()
     m.decompose(lod.position, lod.quaternion, lod.scale)
-    for (const [g, d] of [[a, 0], [b, reach]] as const) {
-      const mesh = new T.Mesh(g, material)
+    for (const [i, d] of [0, 17, 75].entries()) {
+      const mesh = new T.Mesh(shapes[i], material)
       mesh.receiveShadow = true
-      mesh.castShadow = cast
+      mesh.castShadow = false
       // A shear of one in six hundred, too fine for the LOD's own frame.
       mesh.userData.customFinish = true
       lod.addLevel(mesh, d, 0.06)
@@ -495,7 +512,7 @@ export function boutiques(scene: T.Scene, charts: Chart) {
     m.makeTranslation(i * pitch, levels[i], 0)
     m.elements[1] = rise(i)
     floor.setMatrixAt(i, m)
-    add(near, far, new T.Matrix4().makeTranslation(i * pitch, levels[i], 0), 17, false)
+    add(bay, new T.Matrix4().makeTranslation(i * pitch, levels[i], 0))
   }
   for (let i = 0; i <= bays; i++) crowns.setMatrixAt(i, m.makeTranslation(i * pitch, levels[i], 0))
   crowns.receiveShadow = crowns.castShadow = true
@@ -512,23 +529,14 @@ export function boutiques(scene: T.Scene, charts: Chart) {
     ['north', -end, -Math.PI / 2, levels[0]],
     ['south', bays * pitch + end, Math.PI / 2, levels[bays]],
   ] as const) {
-    const k = new Carver(),
-      flat = new Carver()
     const from = name === 'north' ? 0.9 - returned : -0.9,
       to = name === 'north' ? 0.9 : returned - 0.9
-    raised(k, from, to)
-    drawn(flat, from, to)
     const at = new T.Matrix4().makeRotationY(turn).setPosition(x, level, name === 'north' ? -0.9 : -0.9)
-    add(k.build('gallery end ' + name), flat.build('gallery end, drawn'), at, 17, false)
+    add(stretch('gallery end ' + name, from, to), at)
   }
   // Short stretches over the end piers.
-  for (const [from, to, i] of [[-end, 0, 0], [0, end, bays]] as const) {
-    const k = new Carver(),
-      flat = new Carver()
-    raised(k, from, to)
-    drawn(flat, from, to)
-    add(k.build('gallery corner'), flat.build('gallery corner, drawn'), new T.Matrix4().makeTranslation(i * pitch, levels[i], 0), 17, false)
-  }
+  for (const [from, to, i] of [[-end, 0, 0], [0, end, bays]] as const)
+    add(stretch('gallery corner', from, to), new T.Matrix4().makeTranslation(i * pitch, levels[i], 0))
   scene.add(frame)
 
   for (let i = 0; i <= bays; i++)
@@ -623,6 +631,8 @@ function promenade() {
   box((west + face) / 2 + 0.05, 0, mid, face - west - 0.1, floorAt(north) - 0.12, l, 0xb5aa97)
   for (let z = north; z < south - 0.1; z += 1.372) {
     const c = z + 0.686
+    // The gallery of Place Clichy runs on into the walk. A45571X.
+    if (c > clichy.north && c < clichy.south) continue
     flagstone(west + 0.17, 0, c, 0.3, floorAt(c) - 0.09, 1.366, 0xc2b7a3)
     flagstone(west + 0.17, floorAt(c) - 0.09, c, 0.38, 0.095, 1.366, 0xd9cfbc)
   }

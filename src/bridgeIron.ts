@@ -2555,13 +2555,16 @@ export function attachIron(scene: T.Scene, layers: T.BufferGeometry[]) {
     // The gold-leaf colour has a distinct red to blue ratio even
     // in the recesses. Keep one material and draw for both finishes.
     float gold=step(vColor.b*2.2,vColor.r);
-    roughnessFactor+=.11*stain+.14*grit+.093*pit-.288*gold;
+    roughnessFactor+=.11*stain+.14*grit+.093*pit-.19*gold;
+    // Dull khaki since the leaf of 1900, brown where the rain does not reach (A73764X, A73765X).
+    float leaf=smoothstep(.15,.75,exposureCast+.7*stain+.5*pit);
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.23,.165,.08),vec3(.57,.43,.21),leaf)*(1.+.4*grit),gold);
     `,
         )
         .replace(
           '#include <metalnessmap_fragment>',
           `#include <metalnessmap_fragment>
-          metalnessFactor=mix(.046,.925,gold);`,
+          metalnessFactor=mix(.046,.4+.38*leaf,gold);`,
         )
   }
   for (let i = 0; i < castingLayers.length; i++) {

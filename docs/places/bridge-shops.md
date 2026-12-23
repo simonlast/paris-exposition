@@ -59,11 +59,11 @@ Plot 37, the smaller of D.I.M.'s two, is closed too: the photographs show 39.
 |  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                       | front only    |
 |        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                              | **done**      |
 |        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December            | **done**      |
-|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Third round 23 December                  | **done**      |
+|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Gowns of real cloth, 23 December         | **done**      |
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                      | closed        |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December                 | **done**      |
 |  31 river | Mannati                                       | None     | Herbst 10                                                      | closed        |
-| 32 avenue | Studio Manuel Frères                          | Partly   | At an angle in MAD-Avenue. The studio's portraits survive      | closed        |
+| 32 avenue | Studio Manuel Frères                          | Partly   | A47154: a framed panel over a pale band. Lettering unreadable  | closed        |
 |  32 river | Devambez, prints                              | Partly   | Postcard CAR-2023.0.1486: front and name, a curtain            | front only    |
 | 33 avenue | Albert Cheuret, lamps                         | None     | Surviving lamps                                                | closed        |
 |  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8. Second round 22 December              | **done**      |
@@ -91,6 +91,7 @@ Look in books on the craft as well as in books on shops. Kiss's display was in a
 ## The curtains
 
 - To open a shop, take its line out of `closedBays`, build what the photograph shows, and give it its own text in `src/shopDisplays.ts`.
+- The cloth is real: `tools/storefront/curtains.mjs` hangs eight curtains and packs them in `src/curtains.bin`. To change one, edit its line in `leaves`, delete its file in `.test/cloth` and run the script.
 - `curtains()` takes the opening, the colour and where the cloth hangs. Two curtains meet near the middle, or one hangs behind each light of a divided front.
 - Where a plate shows the glass almost black (10 and 32 on the avenue, 37 from the south), the cloth is dark.
 - The cloth has no light of its own. The depth of a fold is in the vertex colours, everything else is the light of the street.

@@ -2,10 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { clearGround, foothold, groundHeight } from '../src/model.ts'
-import { grand, moved, salon } from '../src/south/hotelSites.ts'
+import { grand, ground, rise, scale } from '../src/south/hotelSites.ts'
 const grid = JSON.parse(readFileSync(new URL('../src/bounceGrid.json', import.meta.url), 'utf8'))
 
-const middle = { x: salon.x + moved.x + grand.x, z: grand.z + moved.z }
+const middle = ground(grand.x, grand.z)
 // Everywhere a visitor can go from the avenue without leaving the plot.
 const step = 0.12
 const reached = new Map()
@@ -33,8 +33,11 @@ const reached = new Map()
     }
   }
 }
-const near = (x, z) =>
-  [...reached.values()].some((q) => Math.hypot(q.x - middle.x - x, q.z - middle.z - z) < 0.25)
+// Points are given in the measure of the fit.
+const near = (x, z) => {
+  const at = ground(grand.x + x, grand.z + z)
+  return [...reached.values()].some((q) => Math.hypot(q.x - at.x, q.z - at.z) < 0.25 * scale)
+}
 
 test('A visitor walks from the avenue through the gallery into the round salon', () => {
   for (const [name, x, z] of [
@@ -64,8 +67,10 @@ test('Walls, doors and furniture stand in the way, and the salon lies a step low
     [-6.72, -2.4],
   ])
     assert.ok(!near(x, z), `${x}, ${z} is solid`)
-  assert.equal(groundHeight(middle.x, middle.z), grand.y)
-  assert.equal(groundHeight(middle.x + 4.6, middle.z + 4.8), grand.y + grand.step)
+  const gallery = ground(grand.x + 4.6, grand.z + 4.8)
+  const off = (at, y) => Math.abs(groundHeight(at.x, at.z) - y * rise)
+  assert.ok(off(middle, grand.y) < 1e-9)
+  assert.ok(off(gallery, grand.y + grand.step) < 1e-9)
   const room = grid.rooms.find((r) => r.name.startsWith('Grand salon'))
   assert.ok(Math.hypot(room.at[0] - middle.x, room.at[2] - middle.z) < 0.01)
 })

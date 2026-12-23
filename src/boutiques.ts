@@ -496,128 +496,29 @@ export function workshop(put: Put, m: Finishes) {
   // Two rounded backs below the door wires (October x605, x975).
   // Their shoulders flatten into arms. Plate XXVI supports a small table
   // between them, but does not establish identical positions or finishes.
-  function seating() {
-    // Half of the crest through the return, in millimetres. The depth
-    // and the rolled section are estimates. Sweep one continuous shell.
-    const half = [
-      [0, 1092, -302],
-      [48, 1087, -299],
-      [90, 1074, -291],
-      [125, 1055, -278],
-      [156, 1024, -260],
-      [182, 957, -238],
-      [203, 925, -215],
-      [228, 899, -188],
-      [263, 889, -132],
-      [291, 882, -66],
-      [310, 878, 24],
-      [314, 877, 170],
-      [308, 858, 254],
-    ]
-    const line = [
-      ...half
-        .slice(1)
-        .reverse()
-        .map(([x, y, z]) => [-x, y, z]),
-      ...half,
-    ]
-    const pos: number[] = [],
-      idx: number[] = []
-    for (const [i, [x, y, z]] of line.entries()) {
-      const prev = line[Math.max(0, i - 1)],
-        next = line[Math.min(i + 1, line.length - 1)]
-      const n = new T.Vector2(next[2] - prev[2], prev[0] - next[0]).normalize()
-      const section = [
-        [-48, 562],
-        [23, 562],
-        [38, y - 44],
-        [22, y - 10],
-        [0, y],
-        [-35, y - 8],
-        [-60, y - 36],
-        [-60, 656],
-      ]
-      const k = section.length,
-        offset = i * k
-      for (const [j, [r, h]] of section.entries()) {
-        pos.push((x + r * n.x) / 1000, h / 1000, (z + r * n.y) / 1000)
-        const a = offset + j,
-          b = offset + ((j + 1) % k)
-        if (i) idx.push(a - k, b - k, a, b - k, b, a)
-        if (j > 0 && j < k - 1) {
-          if (i === 0) idx.push(offset, b, a)
-          if (i === line.length - 1) idx.push(offset, a, b)
-        }
-      }
-    }
-    // A tapered seat nested inside the arms, on the same timber frame.
-    const side = [
-      [0, -234],
-      [111, -214],
-      [171, -164],
-      [216, -86],
-      [243, 34],
-      [245, 205],
-      [232, 262],
-      [205, 281],
-    ]
-    const rim = [
-      ...side
-        .slice(1)
-        .reverse()
-        .map(([x, z]) => [-x, z]),
-      ...side,
-    ]
-    const k = rim.length,
-      base = pos.length / 3
-    const rings = [
-      [0.91, 570],
-      [0.98, 600],
-      [0.98, 662],
-      [0.9, 688],
-    ]
-    for (const [i, [scale, y]] of rings.entries()) {
-      const offset = base + i * k
-      for (const [j, [x, z]] of rim.entries()) {
-        pos.push((scale * x) / 1000, y / 1000, (scale * z) / 1000)
-        const a = offset + j,
-          b = offset + ((j + 1) % k)
-        if (i) idx.push(a - k, a, b - k, b - k, a, b)
-        if (j > 0 && j < k - 1) {
-          if (i === 0) idx.push(offset, a, b)
-          if (i === rings.length - 1) idx.push(offset, b, a)
-        }
-      }
-    }
-    const arms = new T.BufferGeometry()
-    arms.name = 'Acropole chair'
-    arms.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-    arms.setIndex(idx)
-    arms.computeVertexNormals()
+  // The desk at the back stands on two closed pedestals with a gap for the knees:
+  // A47195 x709–889 and Maciet 309-20-39 x585–708. The chairs are in acropole.mjs.
+  function desk() {
     const wood = 0x47372d
-    function feet(x: number, z: number, dx: number, dz: number, top: number, width: number) {
-      for (const i of both)
-        for (const j of both)
-          put(cube, bronze, wood, x + i * dx, (top + 0.227) / 2, z + j * dz, width, top - 0.227, width)
+    put(cube, bronze, wood, 0.148, 0.968, -1.773, 0.78, 0.03, 0.37)
+    put(cube, bronze, 0x3a2c24, 0.148, 0.93, -1.783, 0.74, 0.046, 0.36)
+    for (const x of [-0.128, 0.424]) {
+      put(cube, bronze, wood, x, 0.58, -1.773, 0.188, 0.654, 0.36)
+      put(cube, bronze, 0x2c211b, x, 0.24, -1.783, 0.176, 0.026, 0.33)
     }
-    for (const x of [-0.7, 0.923]) {
-      const z = -1.497
-      put(arms, stone, 0x5b4a41, x, 0, z, 1, 1, 1)
-      put(cube, bronze, wood, x, 0.55, z, 0.584, 0.04, 0.558)
-      feet(x, z, 0.251, 0.231, 0.53, 0.041)
-    }
-    put(cube, bronze, wood, 0.148, 0.965, -1.773, 0.76, 0.036, 0.342)
-    put(cube, bronze, wood, 0.148, 0.925, -1.773, 0.71, 0.044, 0.292)
-    feet(0.148, -1.773, 0.327, 0.119, 0.903, 0.046)
   }
-
   function display() {
-    seating()
-    // Dark shelf edges at y=1250 and 1318 in the scan. The hangers pass
-    // through the shelf corners and meet the underside of the transom.
+    desk()
+    // Glass shelves with a pale cut edge, held by clips on four thin hangers that
+    // meet the underside of the transom. Both plates show them end at the hangers.
     for (const i of both) {
       const x = i * 1.527
-      for (const y of [1.384, 1.636]) put(cube, bronze, 0x645548, x, y, -0.478, 0.495, 0.012, 0.315)
+      for (const y of [1.3865, 1.6385]) {
+        put(cube, stone, 0x9ea79f, x, y, -0.478, 0.47, 0.007, 0.3)
+        put(cube, stone, 0xd8ded2, x, y, -0.327, 0.47, 0.006, 0.002)
+        for (const dx of [-0.212, 0.212])
+          put(cube, bronze, 0x6d6457, x + dx, y - 0.006, -0.461, 0.017, 0.013, 0.017)
+      }
       for (const dx of [-0.212, 0.212])
         put(rod, bronze, black, x + dx, 1.5765, -0.461, 0.0035, 1.483, 0.0035)
       put(cube, bronze, black, x, 2.321, -0.404, 0.554, 0.025, 0.166)

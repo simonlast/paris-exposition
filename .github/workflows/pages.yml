@@ -33,9 +33,8 @@ jobs:
           echo "passed=${found:+true}" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
-  # Each job makes its own copy of the build and notes its checksum. "passed"
-  # compares them with the copy that will be published. A job that passed keeps that
-  # checksum under the files it covers, and a later run takes it from there.
+  # These read the sources, so none of them waits for a build. A job that passed keeps
+  # its pass under the files it covers, and a later run takes it from there.
   # Nothing here draws the scene: that needs a graphics card, and is checked on the
   # Mac mini before the merge (npm run check:drawn, see docs/publishing.md).
   check:
@@ -63,7 +62,6 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           run=$(bash tools/publish/artifacts.sh "$name" | awk 'NR == 1 { print $2 }') || run=
           if [ -n "$run" ] && bash tools/publish/fetch.sh "$name" "$run" "$RUNNER_TEMP/before"; then
-            cp "$RUNNER_TEMP/before/digest-${{ matrix.name }}" "$RUNNER_TEMP/"
             echo "Passed in run $run with the same files"
             echo "passed=true" >> "$GITHUB_OUTPUT"
           fi
@@ -76,25 +74,14 @@ jobs:
           cache: npm
       - run: npm ci
         if: steps.before.outputs.passed != 'true'
-      - if: steps.before.outputs.passed != 'true'
-        run: |
-          export VITE_BUILD=$(bash tools/publish/key.sh)
-          npm run build
-          bash tools/publish/digest.sh | tee "$RUNNER_TEMP/digest-${{ matrix.name }}"
-      - run: npm run ${{ matrix.run }}
+      - run: npm run ${{ matrix.run }} && git rev-parse HEAD > "$RUNNER_TEMP/passed"
         if: steps.before.outputs.passed != 'true'
       - uses: actions/upload-artifact@v7
         if: steps.before.outputs.passed != 'true'
         with:
           name: ${{ steps.before.outputs.name }}
-          path: ${{ runner.temp }}/digest-${{ matrix.name }}
+          path: ${{ runner.temp }}/passed
           retention-days: 14
-          overwrite: true
-      - uses: actions/upload-artifact@v7
-        with:
-          name: digest-${{ matrix.name }}
-          path: ${{ runner.temp }}/digest-${{ matrix.name }}
-          retention-days: 1
           overwrite: true
   # The build that will be published. Kept for two weeks, so that an earlier
   # release can come back without being built again.
@@ -102,7 +89,7 @@ jobs:
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -138,18 +125,11 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v7
         with:
-          pattern: digest-*
-          path: ${{ runner.temp }}/digests
-          merge-multiple: true
-      - name: Every check looked at the same build
-        run: |
-          cd "$RUNNER_TEMP/digests"
-          grep . *
-          # Five checks and the site.
-          [ "$(ls | wc -l)" = 6 ]
-          [ "$(cat * | sort -u | wc -l)" = 1 ]
-          cp digest-site "$RUNNER_TEMP/digest"
-          cd "$GITHUB_WORKSPACE" && echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
+          name: digest-site
+          path: ${{ runner.temp }}
+      - run: |
+          mv "$RUNNER_TEMP/digest-site" "$RUNNER_TEMP/digest"
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v7
         with:
           name: passed-${{ env.tree }}

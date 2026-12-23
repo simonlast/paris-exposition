@@ -10,6 +10,7 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 - Build the inside of each shop as far as one sees through the glass. Visitors do not walk in.
 - The walls are grey cement render, darker than the road and the white awnings (A47154). `stucco` is that render; use `limestone` for the pylons and the quay. [Log](../../log/2026-12-22-bridge-render.md).
 - The panel over the shops is solved from A47195, and its narrow cuts are measured on Maciet 309-20-39 (link only), the sharpest view of it. After `tools/sculpture/acropole.py`, run `tools/sculpture/acropole_lines.py` once.
+- Awnings are unbleached canvas, an albedo of about 0.6, sewn from breadths of 61 cm. Pure white burnt out in the sun. In A47154 the cloth lies over the bar, so the bar does not show from the street.
 
 ## Traps
 

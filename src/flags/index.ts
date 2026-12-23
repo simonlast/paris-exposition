@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { movesAlone } from '../renderer/joined.ts'
+import { moment, windBearing } from './breeze.ts'
 import { buntingMaterial, designNames, type DesignName } from './bunting.ts'
 import { clothKind, net, type Kind } from './cloth.ts'
 
@@ -27,9 +28,7 @@ export type Flag = {
 }
 const flags: Flag[] = []
 
-// The air of the whole fair moves along the line of the trees and the river. It
-// comes from the west, as the flags in A45530 and A73765X show.
-export const windBearing = (Math.atan2(-0.36, 0.93) * 180) / Math.PI
+export { windBearing }
 
 // Length and hoist of each kind, and how far from the middle of the pole it was
 // hung. These repeat tools/flags/kinds.mjs, and a test compares them.
@@ -127,8 +126,7 @@ export function hoistFlags(scene: T.Scene) {
     for (const { kind, mesh, mine, beat, ranges } of sets) {
       let closest = Infinity
       mine.forEach((f, i) => {
-        // Small cloths swing faster than large ones, like short pendulums.
-        const t = f.begin + seconds / Math.sqrt(f.size)
+        const t = moment(seconds, f.begin, f.size, f.at.x, f.at.z, i)
         beat.setXY(i, T.MathUtils.euclideanModulo(t * kind.fps, kind.count), f.size)
         if (eye) closest = Math.min(closest, near.copy(f.at).distanceTo(eye) / f.size)
       })

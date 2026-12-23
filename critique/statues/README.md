@@ -10,16 +10,33 @@ A statue goes into the scene only when it holds from all round. [The brief](../r
 >
 > Simon, 22 December 2026, on a figure that critics had passed
 
+> the form of the body does not look attractive. … you made it all wrong and incorrectly proportioned and blurred.
+>
+> Simon, 23 December 2026, on two figures that critics had ranked above the mother and child
+
+## Human figures: part by part, and as beautiful as the original
+
+Since 23 December 2026 a human figure passes only when a fresh critic says yes to every part beside the photograph. Ranking our figures against each other only showed which was less bad.
+
+1. Draw each part at the same crop, size and light as the photograph, side by side: face and neck, chest, waist and hips, knees, ankles and feet, hands, then the whole. Use the largest scan of the photograph there is.
+2. Look at every pair yourself first, enlarged. Send nothing on that you would not show as finished.
+3. Give a fresh critic the pairs and [the part by part brief](../parts.md). **One clear no fails.**
+4. Write the answers as `parts` in `rounds.json`: `"parts": {"face-neck": "yes", "chest": "yes", "waist-hips": "yes", "knees": "hidden", "ankles-feet": "yes", "hands": "yes", "whole": "yes"}`. `hidden` is for what this piece does not have or cloth covers.
+
+The all-round sheet and the measured proportions below are still needed. `instead` no longer counts for a human figure. The human figures that were live or handed over by then have `before` with their present shape and wait for this check, so nothing disappears from the site.
+
 ## For every new or changed statue
 
 0. **Measure it against its plate first.** `python tools/sculpture/plate/ratios.py out.jpg plate.jpg x0,x1,crown,sole shape.bin CROWN SOLE yaw,rise` puts both at one height, crown to sole, on a ruler. Read head length, head width, shoulders, hands and any level you can see, in percent. Give at least `head` and `headWidth` as `ratios` in `rounds.json`, plate first: `"ratios": {"plate": "A45678S", "head": [16.0, 15.8], "headWidth": [14.0, 13.9]}`. More than 6 percent apart fails the check. The ruler draws without perspective, so solve the camera first when the plate looks steeply up. An animal has `"animal": true` instead, and a mask or pattern without a body `"ornament": true`.
 1. Draw its sheet, 20 views, about six seconds: `node tools/sculpture/round.mjs CAST --keep`. The large sheet lands in `.test/statues`, a small one here.
 2. Look at view 1 and view 17 alone first. The photograph's side always looks best, so distrust it.
 3. Put the large sheet in an empty folder with the sheet of `lambert-mother`, the piece Simon approved, and two or three others. Name them only by number. Give a fresh critic that folder and [the brief](../round.md).
-4. **It passes when it has no joint fault and the critic ranks it level with the mother and child or better.** Critics who see only the shape don't notice wrong proportions. Critics never call any piece flawless, so a bare pass or fail would say nothing.
+4. **An animal or ornament passes when it has no joint fault and the critic ranks it level with the mother and child or better.** Critics who see only the shape don't notice wrong proportions. Critics never call any piece flawless, so a bare pass or fail would say nothing.
 5. Write the result in `rounds.json`: `verdict`, `bad`, `worst`, `date`. `npm run check:statues` fails when a statue has no sheet, when its shape is newer than its sheet, or when it has not passed.
 
-If it fails, rebuild it or leave its place empty. Add it to `resting` in `src/sculptureSites.ts`, and the sheet can still be drawn. The statues that stood here before 22 December 2026 may wait their turn (`before` in the list), but only in their present shape. Never add `before` to a new one. One exception, since Simon said on 22 December 2026 to "feel free to ship anything that's a step up": a failing piece that was already there may give way to one that still fails, when a fresh critic who sees both without knowing which is new finds the new one less bad. Write it as `"instead": {"shape": "old shape", "bad": 4}` beside its own `bad`. A human figure also gets `"human": true` and must have its plate's proportions (`ratios`). An empty place is not a worse statue, so nothing failing goes into one. Tiny people in a relief far above the eye, with no limb to measure in the plate, count as ornament.
+If it fails, rebuild it or leave its place empty. Add it to `resting` in `src/sculptureSites.ts`, and the sheet can still be drawn. The statues that stood here before 22 December 2026 may wait their turn (`before` in the list), but only in their present shape. Never add `before` to a new one. One exception, since Simon said on 22 December 2026 to "feel free to ship anything that's a step up": a failing piece that was already there (no free-standing human figure) may give way to one that still fails, when a fresh critic who sees both without knowing which is new finds the new one less bad. Write it as `"instead": {"shape": "old shape", "bad": 4}` beside its own `bad`. A human figure gets `"human": true`. An empty place is not a worse statue, so nothing failing goes into one.
+
+**A figure carved on a wall ships when it is clearly better than what is live** (Simon, 23 December 2026: "if something's clearly better than what's already there, you should just ship it"). Clearly better means that a blind judge prefers it and someone has looked at it close up. Write `"relief": true` and `instead` in its row, keep its real verdict and `worst`, and mend what is listed next. A free-standing human figure still has to pass. Bernard's six panels came first and have an exception of their own, `excepted`, for their present shapes.  Tiny people in a relief far above the eye, with no limb to measure in the plate, count as ornament.
 
 ## Measured, 22 December 2026
 
@@ -36,7 +53,7 @@ Picture and shaping models pull every body toward an average one. Two more figur
 
 ## Known limits
 
-- The towns and fountains of the Place de la Concorde stand 100 m beyond the last ground a visitor can reach. They have plain, partly open backs. They are judged from the front quarters at that distance only, and `worst` says so. If the square ever opens to visitors, they must pass from all sides first.
+- The bronze fountains of the Place de la Concorde stand 100 m beyond the last ground a visitor can reach, and were judged with that in mind.
 - A relief or a roof ornament is judged on its own sheet first, then in its place: open edges that the frame, the wall or the roof covers don't count. Say so in `worst`, as for the animals of French Africa and Indochina's roof.
 - The plain flat figures of the Maison de Tous (`tous-three`, `tous-pair`) are flat and blank in A47987S too. They are measured against that photograph, not against a figure in the round.
 - Critics are mild about faults in the front view when the back is good: two of three ranked the woman with the garland above the mother and child although her shoulder was missing. The brief asks for single views first since then.
