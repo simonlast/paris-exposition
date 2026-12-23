@@ -14,7 +14,8 @@ const views = [
 // How many times finer or coarser than the rule a step may turn out to be.
 const tries = [0.35, 0.5, 0.7, 1, 1.4, 2, 2.8, 4]
 
-type Soup = { places: Float32Array; looks: Float32Array; size: number }
+// `seen` holds the corners as each view has them: across, up and near, in metres.
+type Soup = { seen: Float32Array[]; looks: Float32Array; size: number }
 
 /** Which pieces stand for the shape where an error of `most` cannot be seen. */
 export function chosen({ step, steps, begin, from }: Clusters, most: number) {
@@ -38,6 +39,15 @@ export function measured(
 ) {
   const looks = counts.flatMap((weight, i) => (weight ? [i] : []))
   const given = position.length / 3
+  const middle = [0, 1, 2].map((k) => {
+    let lo = Infinity,
+      hi = -Infinity
+    for (let i = k; i < position.length; i += 3) {
+      lo = Math.min(lo, position[i])
+      hi = Math.max(hi, position[i])
+    }
+    return (lo + hi) / 2
+  })
   const soupOf = (pieces: number[]): Soup => {
     const corners = pieces.reduce((n, i) => n + shape.count[i], 0)
     const places = new Float32Array(3 * corners),
@@ -48,22 +58,14 @@ export function measured(
         const v = shape.index[k]
         const like = v < given ? v : shape.like[v - given]
         for (let j = 0; j < 3; j++)
-          places[3 * c + j] = v < given ? position[3 * v + j] : shape.stand[3 * (v - given) + j]
+          places[3 * c + j] =
+            (v < given ? position[3 * v + j] : shape.stand[3 * (v - given) + j]) - middle[j]
         const t = Math.floor(c / 3) * looks.length
         looks.forEach((from, j) => (own[t + j] += extra[size * like + from] / 3))
       }
-    return { places, looks: own, size: looks.length }
+    return { seen: views.map((view) => turned(places, view)), looks: own, size: looks.length }
   }
   const whole = soupOf([...shape.step.keys()].filter((i) => shape.step[i] < 0))
-  const middle = [0, 1, 2].map((k) => {
-    let lo = Infinity,
-      hi = -Infinity
-    for (let i = k; i < position.length; i += 3) {
-      lo = Math.min(lo, position[i])
-      hi = Math.max(hi, position[i])
-    }
-    return (lo + hi) / 2
-  })
   const errors = [...new Set(shape.steps.filter((_, i) => i % 5 === 4))].filter((e) => e > 0)
   if (!errors.length) return
   errors.sort((a, b) => a - b)
@@ -74,17 +76,14 @@ export function measured(
   let most = 0
   for (let seen = errors[0]; most < last && rule.length < 40; seen *= Math.SQRT2) {
     const dot = 2 * seen
-    const truths = views.map((view) => draw(whole, middle, view, dot, fine))
-    const limit = truths.reduce(
-      (sum, truth, i) => sum + apart(truth, draw(whole, middle, views[i], dot, 2)),
-      0,
-    )
+    const truths = views.map((_, i) => draw(whole, i, dot, fine))
+    const limit = truths.reduce((sum, truth, i) => sum + apart(truth, draw(whole, i, dot, 2)), 0)
     for (const by of tries) {
       const at = errors.reduce((best, e) => (e <= seen * by ? e : best), 0)
       if (at <= most) continue
       if (!soups.has(at)) soups.set(at, soupOf(chosen(shape, at)))
       const off = truths.reduce(
-        (sum, truth, i) => sum + apart(truth, draw(soups.get(at)!, middle, views[i], dot, fine)),
+        (sum, truth, i) => sum + apart(truth, draw(soups.get(at)!, i, dot, fine)),
         0,
       )
       if (off > limit) break
@@ -100,40 +99,37 @@ export function measured(
   }
 }
 
+function turned(places: Float32Array, [x, y, z]: number[]) {
+  const flat = Math.hypot(x, z)
+  const out = new Float32Array(places.length)
+  for (let i = 0; i < places.length; i += 3) {
+    const a = places[i],
+      b = places[i + 1],
+      c = places[i + 2]
+    out[i] = (a * z - c * x) / flat
+    out[i + 1] = b * flat - (y * (a * x + c * z)) / flat
+    out[i + 2] = a * x + b * y + c * z
+  }
+  return out
+}
 // The mean look of every dot: how much of it is covered, and by what.
-function draw(
-  { places, looks, size }: Soup,
-  middle: number[],
-  view: number[],
-  dot: number,
-  points: number,
-) {
+function draw({ seen, looks, size }: Soup, view: number, dot: number, points: number) {
   const across = wide * points
   const depth = new Float32Array(across * across).fill(-Infinity),
     front = new Int32Array(across * across).fill(-1)
-  const [x, y, z] = view
-  const flat = Math.hypot(x, z)
-  const right = [z / flat, 0, -x / flat],
-    up = [(-x * y) / flat, flat, (-z * y) / flat]
+  const list = seen[view]
   const scale = points / dot
   const p = new Float64Array(9)
-  for (let t = 0; t < places.length; t += 9) {
-    let left = Infinity,
-      most = -Infinity,
-      low = Infinity,
-      high = -Infinity
+  for (let t = 0; t < list.length; t += 9) {
     for (let k = 0; k < 9; k += 3) {
-      const a = places[t + k] - middle[0],
-        b = places[t + k + 1] - middle[1],
-        c = places[t + k + 2] - middle[2]
-      const u = (p[k] = (a * right[0] + c * right[2]) * scale + across / 2)
-      const v = (p[k + 1] = (a * up[0] + b * up[1] + c * up[2]) * scale + across / 2)
-      p[k + 2] = a * x + b * y + c * z
-      left = Math.min(left, u)
-      most = Math.max(most, u)
-      low = Math.min(low, v)
-      high = Math.max(high, v)
+      p[k] = list[t + k] * scale + across / 2
+      p[k + 1] = list[t + k + 1] * scale + across / 2
+      p[k + 2] = list[t + k + 2]
     }
+    const left = Math.min(p[0], p[3], p[6]),
+      most = Math.max(p[0], p[3], p[6]),
+      low = Math.min(p[1], p[4], p[7]),
+      high = Math.max(p[1], p[4], p[7])
     const x0 = Math.max(0, Math.ceil(left - 0.5)),
       x1 = Math.min(across - 1, Math.floor(most - 0.5)),
       y0 = Math.max(0, Math.ceil(low - 0.5)),
