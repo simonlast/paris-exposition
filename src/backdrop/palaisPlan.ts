@@ -8,7 +8,7 @@ export const middle = -270.3
 // The eastern corner is cut back in a hollow below the bronze horses.
 export const cx = -92.5
 export const arc = (dx: number, inset = 0) => -(151.9 + inset + (dx * dx) / 133)
-const arcs = [28.5, 24.2, 19.9, 15.6, 11.3, 7]
+export const arcs = [28.5, 24.2, 19.9, 15.6, 11.3, 7]
 export const river = [
   [-43.4, -175.9],
   [-43.4, -167.4],
@@ -67,6 +67,17 @@ export const outline: Point[] = [
   [back, -175.5],
   ...[...river].reverse(),
 ]
+
+// The curved front towards the river: columns stand where its bays meet, in a wall set back by
+// `recess` under the beam. Whether a stretch of the outline is one of those bays.
+export const recess = 0.6
+const onCurve = ([x, z]: Point) =>
+  arcs.some((d) => Math.abs(Math.abs(x - cx) - d) < 0.01) && Math.abs(z - middle) > 100
+export const curved = (i: number) => {
+  const [a, b] = [outline[i], outline[(i + 1) % outline.length]]
+  const along = Math.abs(a[0] - b[0])
+  return onCurve(a) && onCurve(b) && along > 1 && along < 5
+}
 
 const sides = outline.map((a, i) => [a, outline[(i + 1) % outline.length]])
 
