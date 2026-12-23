@@ -38,8 +38,11 @@ export type Cutter = (job: Job) => Promise<Packed | undefined>
 /**
  * A mass of leaves. Number `at` of the list `by` may tell leaves from petals. `stirred` says
  * that the shader leaves out or moves some by itself, so that steps cannot be measured here.
+ * `mixes` names the lists, and how many numbers of each, that are a look which a leaf can
+ * take over from others, such as its tone.
  */
-export type Massed = boolean | { by?: string; at?: number; stirred?: boolean }
+export type Massed =
+  boolean | { by?: string; at?: number; stirred?: boolean; mixes?: Record<string, number> }
 
 export const smallest = 256
 // What a change of one is worth, in lengths of the triangles it spreads over.
@@ -103,6 +106,7 @@ export async function cutShape({
   if (!mayThin && loose(position, index) > 0.3) return
   const size = others.reduce((sum, { size }) => sum + size, 0)
   if (size > 32) return
+  const across = size
   const extra = new Float32Array(n * size)
   const weights: number[] = [],
     shades: number[] = []
@@ -127,7 +131,12 @@ export async function cutShape({
   const told = typeof massed === 'object' ? massed : undefined
   const sort = numbers.find(({ name }) => name === told?.by)
   const sorts = sort && Array.from({ length: n }, (_, i) => sort.array[i * sort.size + (told!.at ?? 0)])
-  const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts)
+  const mixes =
+    told?.mixes &&
+    others.flatMap(({ name, size }) =>
+      Array.from({ length: size }, (_, k) => k < (told.mixes![name] ?? 0)),
+    )
+  const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts, mixes)
   if (massed && !told?.stirred) measured(shape, position, extra, size, shades)
   // In a mass of leaves one that is a little off is hard to find.
   else if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= lenient
@@ -150,11 +159,20 @@ export async function cutShape({
     if (step) grains.push({ at: 4 * word, size: Math.min(size, a.size), step, real: type === 'float' })
     const list = plain(a)
     const [write, wide] = writers[type]
+    const least = type[0] === 'u' ? 0 : -one
     const view = new DataView(rows.buffer)
     like.forEach((v, i) => {
       for (let k = 0; k < Math.min(size, a.size); k++) {
-        const value = list[v * a.size + k] * one
-        write(view, i * stride + 4 * word + k * wide, one > 1 ? Math.round(value) : value)
+        const added = own.from[i] - n
+        const value =
+          (added >= 0 && k < (told?.mixes?.[name] ?? 0)
+            ? shape.looks[across * added + at[name] + k]
+            : list[v * a.size + k]) * one
+        write(
+          view,
+          i * stride + 4 * word + k * wide,
+          one > 1 ? Math.round(Math.max(least, value)) : value,
+        )
       }
     })
     if (name !== 'position') continue

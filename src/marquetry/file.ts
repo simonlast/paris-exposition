@@ -15,7 +15,7 @@ import type { Clusters, ofTheirOwn } from './cut.ts'
 export type Grain = { at: number; size: number; step: number; real: boolean }
 
 /** What a head tells. */
-export type Pieces = Omit<Clusters, 'index' | 'first' | 'like' | 'stand'> & {
+export type Pieces = Omit<Clusters, 'index' | 'first' | 'like' | 'stand' | 'looks'> & {
   /** Bytes for one vertex. */
   stride: number
   grains: Grain[]
