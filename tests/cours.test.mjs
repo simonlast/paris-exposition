@@ -1,8 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { size } from '../src/cours/plan.ts'
-import { groundHeight, walkable, walkStep } from '../src/model.ts'
+import { gateGrowth, gateRing, size } from '../src/cours/plan.ts'
+import { groundHeight, places, walkable, walkStep } from '../src/model.ts'
+import { welcome } from '../src/sculptureSites.ts'
 
 function walk(points) {
   const v = { x: points[0][0], z: points[0][1] }
@@ -50,4 +51,15 @@ test('a finish finds its place in the world when it is drawn in copies', () => {
       ),
       file + ' should use siteOf',
     )
+})
+test('Porte de la Concorde · the statue of welcome stands on her block', () => {
+  const gate = places.find((p) => p.kind === 'gate')
+  const [side, out] = gateRing.statue.map((v) => v * gateRing.scale * gateGrowth)
+  const a = (-gate.rot * Math.PI) / 180
+  const [x, z] = [
+    gate.x + out * Math.cos(a) - side * Math.sin(a),
+    gate.z - out * Math.sin(a) - side * Math.cos(a),
+  ]
+  assert.ok(Math.hypot(welcome.x - x, welcome.z - z) < 0.05)
+  assert.ok(Math.abs(welcome.y - 4.28 * gateRing.scale * gateGrowth) < 0.02)
 })

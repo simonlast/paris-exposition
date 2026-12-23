@@ -7,6 +7,7 @@
 - Japanese house, beside A45712S at the same crop. The bark on the end wall runs on from bay to bay in sheets of uneven height; it was a grid of red-brown squares with white gaps. Narrower boards in the herringbone, from pale to nearly black. Wicker that stands in upright zigzags. Canes as thick as in the plate, in ones and twos, with rails of the same cane, on a taller fence. Young thin-stemmed trees (`sapling` in `bedding.ts`), a looser spruce and lower bamboo.
 - The west side of the Pavillon de l'Élégance, from the ministry's photograph 00159555: iron grille of swinging bars in the door, bowed balcony, open upper bays, dark windows, fluted corners. The camera came from the round kiosk before it, whose place and size are on plan VII.
 - Sweden's porch from three metres. The bowls carried an invented net of beads; the 2000 pixel scan of A45691 shows a smooth egg on an open foot, thin climbing vines and flower heads at the rim. The steps are separate long blocks with rubbed edges and dull risers. The columns have twelve broad flutes, not sixteen deep ones, and the capital is one plain slab rolled under at both ends.
+- Dejean's Welcome hung in the air 8 m from her block. The gate had been moved and enlarged, her place is written in `sculptureSites.ts` and stayed. A test in `tests/cours.test.mjs` now ties the two.
 - Bright hairlines on every bevelled edge of that wall in the morning. They were sunlight: the shadow is cast by the faces turned away from the sun, here the outer face itself, so an edge that stands 4 cm out and tilts up is lit. A lining inside the wall casts the shadow from further back.
 - The photograph of Belgium (A47136S) was taken with more light from the sky than ours had. Measured on front and side of the wall, then set in `parisLight.ts`.
 
@@ -18,4 +19,5 @@
 
 ## Open
 
+- Shadows of far trees on the piers of the Concorde gate are squares 30 cm wide in A47212S.
 - The row of folding chairs before the paling in A45712S. They stand where our fence and the plan put the garden, so the end of the fence there needs another look.
