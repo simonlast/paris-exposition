@@ -405,6 +405,90 @@ function spruce(w: Weave, free = false) {
   }
 }
 
+// The two young false cypresses beside the door of the glove pavilion, A47096S. The
+// stem is slim and shows all the way up. Few boughs leave it, each with a handful of
+// flat sprays that hang over at the tip, so the outline is separate dark tufts with
+// daylight between them. Six metres high like `spruce`, to be planted small.
+function falseCypress(w: Weave) {
+  const deep: Rgb = [0.03, 0.042, 0.023],
+    fresh: Rgb = [0.105, 0.125, 0.058],
+    dry: Rgb = [0.13, 0.095, 0.05]
+  const bark: Rgb = [0.12, 0.092, 0.066]
+  const H = 6
+  const trunk = shoot(w, V(0, 0, 0), up, H, 9, 0.03, 0)
+  w.stem(trunk, 0.062, 0.01, bark, 0.6, 0.2)
+  const boughs = 46
+  for (let k = 0; k < boughs; k++) {
+    const t = 0.13 + 0.84 * ((k + 0.7 * w.rnd()) / boughs) ** 0.94
+    const a = k * 2.39996 + w.jit(0.5)
+    // Widest a third of the way up, and no two boughs of one length.
+    const wide = 1.75 * Math.min(1, 0.62 + 1.5 * t) * (1 - t) ** 1.05 + 0.13
+    const reach = wide * (0.52 + 0.6 * w.rnd())
+    const out = V(Math.cos(a), 0, Math.sin(a)),
+      side = V(-out.z, 0, out.x)
+    const root = along(trunk, t).p
+    const rise = 0.25 + 0.6 * t + w.jit(0.2),
+      bend = w.jit(0.2) * reach
+    const bough = (u: number) =>
+      root
+        .clone()
+        .addScaledVector(out, reach * u)
+        .addScaledVector(side, bend * u * u)
+        .add(V(0, reach * (rise * u - 0.32 * u ** 3), 0))
+    w.stem([0, 0.25, 0.5, 0.75, 1].map(bough), 0.008 + 0.007 * reach, 0.003, bark, 0.5, 0.35)
+    const sprays = Math.round(5 + 6 * reach)
+    for (let j = 0; j < sprays; j++) {
+      const u = j === sprays - 1 ? 0.98 : 0.3 + (0.68 * (j + w.rnd())) / sprays
+      const hand = j % 2 ? 1 : -1
+      const length = (0.34 + 0.2 * reach) * (0.7 + 0.6 * w.rnd())
+      const dir = out
+        .clone()
+        .addScaledVector(side, j === sprays - 1 ? w.jit(0.3) : hand * (0.5 + 0.7 * w.rnd()))
+        .add(V(0, 0.15 + w.jit(0.35), 0))
+        .normalize()
+      const axis = shoot(w, bough(u), dir, length, 5, 0.12, 0.1 + 0.16 * w.rnd())
+      if (w.coarse < 3) w.stem(axis, 0.007, 0.002, bark, 0.5, 0.4)
+      // The blades of a spray lie in one plane, tipped to one side.
+      const tip = w.jit(0.8)
+      const flat = V(-dir.z, 0, dir.x)
+        .normalize()
+        .multiplyScalar(Math.cos(tip))
+        .add(V(0, Math.sin(tip), 0))
+      const young = w.rnd(),
+        brown = w.rnd() < 0.12 ? 0.6 : 0
+      const n = 22
+      for (let q = 0; q < n; q++) {
+        if (!w.keep()) continue
+        const s = (q + 0.6 * w.rnd()) / n
+        const { p, d } = along(axis, s)
+        const point = d
+          .clone()
+          .addScaledVector(flat, q > n - 2 ? 0 : (q % 2 ? 1 : -1) * (1.05 - 0.55 * s))
+          .add(V(w.jit(0.14), -0.12 - 0.2 * s + w.jit(0.14), w.jit(0.14)))
+          .normalize()
+        const face = V(0, 0, 0)
+          .crossVectors(point, flat)
+          .cross(point)
+          .cross(point)
+          .add(V(w.jit(0.4), 0.3 + w.jit(0.3), w.jit(0.4)))
+          .normalize()
+        const access = 0.12 + 0.88 * smooth(0.95 * u * (0.5 + 0.5 * s) + 0.35 * t - 0.1)
+        const blade = (0.15 + 0.07 * w.rnd()) * (1.2 - 0.55 * s)
+        w.oval(
+          p,
+          point,
+          face,
+          blade,
+          Math.max(0.032, 0.25 * blade),
+          mix(mix(deep, fresh, 0.15 + 0.45 * young * s + 0.3 * u * w.rnd()), dry, brown * s),
+          access,
+          0.25 + 0.5 * u,
+        )
+      }
+    }
+  }
+}
+
 // A young thuja left to grow, 4 m high and 1.7 m across. Short boughs leave the
 // stem all the way up, arch over and hang flat fans of scale leaves from their
 // ends, so the outline is a ragged stack of tassels with light between them and
@@ -818,11 +902,11 @@ function rough(w: Weave) {
 const olive: Habit = {
   height: 3.7,
   spread: 1.5,
-  leaders: 15,
-  shoots: 42,
+  leaders: 19,
+  shoots: 46,
   leaves: 21,
-  length: 0.088,
-  width: 0.034,
+  length: 0.062,
+  width: 0.025,
   dark: [0.045, 0.078, 0.027],
   fresh: [0.12, 0.175, 0.05],
   bare: 0.1,
@@ -970,8 +1054,9 @@ const species = {
       shrub(w, {
         ...olive,
         height: 3.9,
-        length: 0.09,
-        width: 0.037,
+        length: 0.06,
+        width: 0.023,
+        upright: 1.05,
         dark: [0.042, 0.07, 0.024],
         fresh: [0.125, 0.16, 0.05],
         tip: [0.17, 0.115, 0.05],
@@ -1036,10 +1121,10 @@ const species = {
         height: 2.4,
         spread: 0.8,
         leaders: 15,
-        shoots: 24,
-        leaves: 17,
-        length: 0.052,
-        width: 0.022,
+        shoots: 28,
+        leaves: 19,
+        length: 0.042,
+        width: 0.018,
         dark: [0.05, 0.075, 0.034],
         fresh: [0.12, 0.17, 0.055],
         tip: [0.21, 0.19, 0.1],
@@ -1480,6 +1565,7 @@ const species = {
   spruce: { grow: spruce, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   thuja: { grow: thuja, reach: 4, near: 27, whole: 14, coarse: 2.4, forms: 2 },
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
+  falseCypress: { grow: falseCypress, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
 }
 export type Species = keyof typeof species
@@ -1526,6 +1612,8 @@ const singles = new Set<Species>([
   'standardRose',
   'spruce',
   'plume',
+  'thuja',
+  'falseCypress',
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
