@@ -1,6 +1,8 @@
+import type { Ways } from './ahead.ts'
+
 // Shaders that were translated when the site was built. They have most of their lines
 // in common, so each line is written down once and a shader is a list of lines.
-export type Kept = { lines: string[]; shaders: Record<string, number[]> }
+export type Kept = { lines: string[]; shaders: Record<string, number[]>; ahead?: Ways }
 
 /** A short name for a text: 64 bits of it, which is plenty for some thousands. */
 export function nameOf(text: string, stage: string) {
@@ -16,7 +18,7 @@ export function nameOf(text: string, stage: string) {
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
   return (b >>> 0).toString(36) + '-' + (a >>> 0).toString(36)
 }
-export function keep(shaders: Iterable<[name: string, wgsl: string]>): Kept {
+export function keep(shaders: Iterable<[name: string, wgsl: string]>, ahead?: Ways): Kept {
   const known = new Map<string, number>()
   const numberOf = (line: string) => {
     if (!known.has(line)) known.set(line, known.size)
@@ -25,7 +27,7 @@ export function keep(shaders: Iterable<[name: string, wgsl: string]>): Kept {
   const made = [...shaders]
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([name, wgsl]) => [name, wgsl.split('\n').map(numberOf)])
-  return { lines: [...known.keys()], shaders: Object.fromEntries(made) }
+  return { lines: [...known.keys()], shaders: Object.fromEntries(made), ahead }
 }
 export function reader({ lines, shaders }: Kept) {
   return (name: string) =>

@@ -6,6 +6,8 @@
 // others, are then drawn as always, by the same programs. If the two ever disagree about
 // which of two is nearer, both are at most a hair apart, and one of them is there.
 
+import type { Bench } from './ahead.ts'
+
 const most = 1024
 const block = 512
 
@@ -92,11 +94,11 @@ const naming = (counts: boolean) => /* wgsl */ `${counts ? 'enable primitive_ind
 
 export type List = { index: GPUBuffer; draws: GPUBuffer }
 /** What the draws with names need, the same for all lists on a card. */
-export function namesOn(device: GPUDevice) {
+export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench['group']) {
   // Without it every corner is drawn by itself, which is slower.
   const counts = device.features.has('primitive-index' as GPUFeatureName)
   const { VERTEX, FRAGMENT } = GPUShaderStage
-  const layout = device.createBindGroupLayout({
+  const layout = group({
     entries: [
       { binding: 0, visibility: FRAGMENT, buffer: { hasDynamicOffset: true, minBindingSize: 16 } },
       { binding: 1, visibility: FRAGMENT, buffer: { type: 'read-only-storage' } },
@@ -126,7 +128,7 @@ export function namesOn(device: GPUDevice) {
     counts,
     layout,
     numbers,
-    fragment: device.createShaderModule({ code: naming(counts) }),
+    fragment: shader(naming(counts)),
     format: 'rg16uint' as const,
     depth: 'depth32float' as const,
     plan: () => jobOf('plan', () => planning),
