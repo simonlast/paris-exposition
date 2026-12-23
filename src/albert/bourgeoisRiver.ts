@@ -62,14 +62,14 @@ function blocks(f: Form, long: number) {
             ...(r > u(o.x[1]) ? [[Math.max(l, u(o.x[1])), r] as P] : []),
           ])
       for (const [l, r] of free) {
-        f.use('stucco', 0xa3a39b)
-        f.quad([l, p, 0.006], [r, p, 0.006], [r, q, 0.006], [l, q, 0.006])
+        f.use('stucco', 0xb0b0a8)
+        f.quad([l, p, 0.0078], [r, p, 0.0078], [r, q, 0.0078], [l, q, 0.0078])
         const shift = (j % 2) * 0.5 * w
         for (let i = Math.floor((l - shift) / w); i * w + shift < r; i++) {
           const [x, X] = [Math.max(l, i * w + shift), Math.min(r, (i + 1) * w + shift)]
           if (X - x < 0.012) continue
           f.use('stucco', pale[Math.floor(f.random() * pale.length)], f.vary(0.03))
-          const [k, z] = [0.0014, 0.0085 + 0.0008 * f.random()]
+          const [k, z] = [0.001, 0.0085 + 0.0008 * f.random()]
           f.quad([x + k, p + k, z], [X - k, p + k, z], [X - k, q - k, z], [x + k, q - k, z])
         }
       }
@@ -437,19 +437,18 @@ function hipped(f: Form) {
     ]
     for (const side of [high, low]) plainTiles(f, side, slates)
     lining(f, low, 0x5a4334)
+    lining(f, high, 0x5a4334)
     crest(f, [m, ridge - 0.02, end], [m + s * half, waist.y - 0.02, z], 0.07)
     crest(f, [m + s * half, waist.y - 0.02, z], [edge, hip.eave - 0.02, foot], 0.07)
     plank(f, [edge, hip.eave, foot], [edge, hip.eave, 14.6], 0.12, 0.03, 0x5b4535, 0.08)
   }
-  plainTiles(
-    f,
-    [
-      [m - half, waist.y, z],
-      [m + half, waist.y, z],
-      [m, ridge, end],
-    ],
-    slates,
-  )
+  const peak: XYZ[] = [
+    [m - half, waist.y, z],
+    [m + half, waist.y, z],
+    [m, ridge, end],
+  ]
+  plainTiles(f, peak, slates)
+  lining(f, peak, 0x5a4334)
   const front: XYZ[] = [
     [W, hip.eave, foot],
     [E, hip.eave, foot],

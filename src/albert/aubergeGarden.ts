@@ -105,6 +105,11 @@ export function aubergeGarden() {
     [-23.3, 0.95, 20],
     [-25.6, 1.45, 185],
     [-27.5, 0.7, 350],
+    // On the river walk, three by the wall of the next house and one at a tree (A45613S).
+    [-20.8, 17.5, 262],
+    [-21.85, 17.8, 248],
+    [-21.3, 18.12, 352],
+    [-22.45, 21.5, 172],
   ])
     chair('slat', x, z, facing, level)
   for (const [i, [x, y, z, r, kind]] of pots.entries())
