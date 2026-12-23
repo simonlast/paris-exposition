@@ -8,7 +8,7 @@ A45526 was the weakest comparison here. The museum's own site has it at 2000 pix
 - The basin looks 15 cm deep without a hole in the ground. The water shader follows the line of sight down to the lower level and draws the stained wall, or its reflection, where the line meets it (`sunk` in `src/cours/pool.ts`). No new shader program.
 - Broad pale slabs with hardly a joint. The bold grid was ours, not theirs.
 - The urn is taller and slimmer than we had it, with upright ears. Tub, bush and box hedge follow the same scan. Grass also lies outside the hedge.
-- A73813X shows Sweden being taken down in winter. Through the bare trees the café Ringuet is clear: two bell windows on the south, an oval over the veranda, the name on two parapets. Pictures of the demolition are worth a look for whatever stood behind.
+- A73813X shows Sweden being taken down in winter. Through the bare trees the café Ringuet is clear: two bell windows on the south, an oval over the veranda, the name on two parapets. Its trunks also placed two chestnuts that hid the café's window in A45691. Pictures of the demolition are worth a look for whatever stood behind.
 - Limoges: the street lamp behind the garden, one chestnut moved to where A47895S has it.
 - Alpes-Maritimes: paler tiles, pinker wall and an oleander in front, from A46198.
 

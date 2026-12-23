@@ -39,22 +39,33 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 95.1, z: -127.7, as: { height: 23, width: 0.36, angle: 5.34 } },
   { x: 88.1, z: -126.9, as: { height: 20, width: 0.36, angle: 2.09 } },
   { x: 80.8, z: -126.2, as: { height: 14, width: 0.36, angle: 3.4 } },
-  // The row behind it, by the tops of its crowns against that sky.
-  { x: 93.2, z: -143.1, as: { height: 11.8 } },
-  { x: 86.2, z: -142.3, as: { height: 11.5 } },
-  { x: 78.9, z: -141.5, as: { height: 11.5 } },
-  { x: 85.3, z: -149.4, as: { height: 14.5 } },
-  { x: 64.1, z: -141.1, as: { height: 14 } },
-  { x: 62.5, z: -148.4, as: { height: 14 } },
+  // The row behind it, by the tops of its round crowns against that sky.
+  { x: 93.2, z: -143.1, as: { height: 11.8, round: true } },
+  { x: 86.2, z: -142.3, as: { height: 11.5, round: true } },
+  { x: 78.9, z: -141.5, as: { height: 11.5, round: true } },
+  { x: 85.3, z: -149.4, as: { height: 14.5, round: true } },
+  { x: 64.1, z: -141.1, as: { height: 14, round: true } },
+  { x: 62.5, z: -148.4, as: { height: 14, round: true } },
   // Round the ring of Alpes-Maritimes. Its paving lies in the sun, and the morning sun
   // comes over the last three (A45538).
   { x: 77, z: -160.7, as: { height: 18, width: 0.5 } },
   { x: 85.4, z: -161.8, as: { height: 11, width: 0.45, angle: 5.11 } },
   { x: 92.6, z: -162.8, as: { height: 11, width: 0.45, angle: 5.11 } },
   { x: 99.4, z: -163.3, as: { height: 11, width: 0.45, angle: 5.11 } },
+  // Before the café Ringuet, by lines of sight from A45691 and A73813X. In both the
+  // nearest of its round-headed windows stands clear of their trunks.
+  { x: 139.1, z: -124.6, as: { x: 138.6, z: -123.8, height: 19, width: 0.66, exact: true } },
+  { x: 131.1, z: -131.5, as: { x: 130.5, z: -129.9, height: 19, width: 0.6, exact: true } },
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4, width: 0.7 } },
   { x: 159, z: -118, as: { height: 23, width: 0.6 } },
+  // On the river side of Sweden. A45526 has them as dark round heads on bare trunks,
+  // and A45691, taken from beside the first, only a few leaves in its corner.
+  { x: 166.1, z: -101.4, as: { height: 8, width: 0.55, angle: 4.19 } },
+  { x: 161.3, z: -101, as: { height: 10, width: 0.72, angle: 1.05, round: true } },
+  { x: 156.1, z: -100.8, as: { height: 12.5, width: 0.6, angle: 2.09, round: true } },
+  { x: 149.3, z: -99.7, as: { height: 11, width: 0.6, angle: 5.24, round: true } },
+  { x: 141.9, z: -98.7, as: { height: 9, width: 0.6, angle: 5.76, round: true } },
   // Beside Belgium. A47136S sees the whole tower over them, from 50 m away.
   { x: 44.5, z: -114.9, as: { height: 10.8, width: 0.88 } },
   { x: 51.2, z: -115.6, as: { height: 12.2, width: 0.9 } },
@@ -68,7 +79,7 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 270.5, z: -130.9, as: { height: 18, width: 0.42 } },
   { x: 266, z: -130.3, as: { height: 17, width: 0.5 } },
   { x: 175.3, z: -102.7, as: { height: 17, width: 0.36 } },
-  { x: 170.6, z: -101.6, as: { height: 17, width: 0.36, angle: 2.47 } },
+  { x: 170.6, z: -101.6, as: { height: 21, width: 0.36, angle: 2.47 } },
   { x: -171.2, z: -99.2, as: { height: 20.5, width: 0.6 } },
   // In the court of Austria. Plate II-69 looks past the trunk of a chestnut on the left, and lets much
   // light through the others.
@@ -108,13 +119,23 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: -154.6, z: -84.8, as: { height: 21, width: 0.42 } },
   { x: -159.7, z: -66.3, as: { height: 21, width: 0.4 } },
   { x: -166.7, z: -65.7, as: { height: 21, width: 0.4 } },
+  // Before the Halte-relais. A45626S has no trunk where the plan's ring stands, so it
+  // is just past the right edge; the young one is thin, and plate II-51 sees the lattice clear.
+  { x: -146.5, z: -137.6, as: { x: -147.2, z: -137.4, height: 21, width: 0.42, exact: true } },
+  { x: -143.4, z: -167.7, as: { height: 19, width: 0.38 } },
   // By the ministry's photograph of the Swiss house.
   { x: -182.5, z: -63.8, as: { x: -182.7, z: -62.8, height: 21, width: 0.42 } },
   { x: -174.7, z: -64.5, as: { height: 21, width: 0.45 } },
 ]
 // Drawn on the plans, but a photograph was taken from the spot or looks straight
-// through it: the Spanish porch (A45542S) and the steps of Provence (A46128S).
-const gone = (x: number, z: number) => Math.hypot(x + 177.7, z + 90.7) < 1 || Math.hypot(x - 274, z + 140.1) < 1
+// through it: the Spanish porch (A45542S), the steps of Provence (A46128S) and the walk to
+// the Halte-relais (A45625S to A45627S, all three without this trunk).
+const gone = (x: number, z: number) =>
+  [
+    [-177.7, -90.7],
+    [274, -140.1],
+    [-147.5, -145.1],
+  ].some(([a, b]) => Math.hypot(x - a, z - b) < 1)
 const wave = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453
   return v - Math.floor(v)
@@ -164,13 +185,14 @@ export function northTrees(): Planting[] {
         ...known,
       })
     // Its twin on the river side. A45677 looks down between the two: crowns 14 m
-    // high that reach 3 m towards the pavilions.
+    // high that reach 3 m towards the pavilions. Any wider, and a bough grew
+    // through the wall into the painted hall of Poland.
     else if (row === 1 && x > 140)
       trees.push({
         x,
         z,
         height: (x > 303 ? 11.6 : 13.6) + 1.2 * r,
-        width: 0.5 + 0.06 * wave(i + 3),
+        width: 0.41 + 0.05 * wave(i + 3),
         angle: 6.283 * wave(i + 7),
         ...known,
       })

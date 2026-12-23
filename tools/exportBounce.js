@@ -79,6 +79,8 @@ export async function exportScene() {
     if (!mat?.color || mat.transparent) return
     // The lining of a room with its own light has no shadows, but closes it.
     if (!m.castShadow && !m.receiveShadow && !m.userData.lining) return
+    // Coarse copies for the river and the window mirrors.
+    if (m.userData.mirrorOnly) return
     // Copies of the city that only the sun sees.
     if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.
@@ -174,9 +176,12 @@ export async function exportScene() {
         const [r, g, b] = colours.subarray(k * 3, k * 3 + 3)
         // Blinds and sheer curtains do the same.
         // Leaded glass passes it in the colours of the picture.
-        leaves[k] = mat.userData.glass
-          ? 2
-          : Number(!!mat.userData.sheer || (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2))
+        // A lamp that burns shines with the colour it is drawn in.
+        leaves[k] = mat.userData.lamp
+          ? 3
+          : mat.userData.glass
+            ? 2
+            : Number(!!mat.userData.sheer || (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2))
         // White means a material whose colour the bake could not read.
         if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) {
           white++

@@ -7,6 +7,7 @@ import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL, officeCourtGLSL } from '../ground/layout.ts'
+import { moserFloor } from '../outer/moserPlan.ts'
 import { scans } from '../ground/masonry.ts'
 import { dustRoad } from '../ground/dust.ts'
 import { settStones } from '../ground/settStones.ts'
@@ -209,6 +210,7 @@ const streets = `
     // along its terrace and on both sides of the parterre on its axis. See docs/places/club.md.
 ${walks('vGround')}
     float raked=max(clubWalk,.8*island);
+    plate.g*=1.-raked;
     damp*=(1.-raked)*(1.-.8*inner);
     gravel=mix(gravel,vec3(.455,.4,.32)*(.8+.4*patches),raked);
     gravel=mix(gravel,vec3(.4,.36,.295)*(.8+.4*patches),inner);
@@ -241,14 +243,14 @@ ${walks('vGround')}
     vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),sod.x)*vec3(.85,.88,.8);
     vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
     vec3 grass=mix(thatch,crown,smoothstep(1.5,mix(11.,17.,steep),away))*grassTone(sod,1.);
-    grass=dried(grass,mown.y)*mown.x;
+    grass=dried(grass,mown)*mown.x;
     grass=mix(grass,tread*mix(.7,1.,fallen),.5*under*garden*(1.-smoothstep(.3,.55,sod.w)));
     lawn=smoothstep(.56,.62,plate.g+.16*(sod.x-.5)+.1*(tuft-.5)+.3*(fallen-.72));
     groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
   #ifdef OVER_SITE
-  if(officeCourt(vGround)) discard;
+  if(officeCourt(vGround)||moserFloor(vGround)) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
   // the pavement by the river wears away into the gravel of the fair.
   // The edge frays into single stones up close.
@@ -374,6 +376,7 @@ export function city(scene: T.Scene) {
         tramRails +
         concordeGLSL +
         officeCourtGLSL +
+        moserFloor +
         '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { file } from '../files.ts'
 import { finishes, steps } from '../finishes.ts'
 import { loadScans, scanGLSL } from './scans.ts'
+import { arrive } from '../arrive.ts'
 
 // Building surfaces for every part placed by the kit. One program covers
 // plaster, stone, timber, zinc, slate, paint, gilding and glazing, so adding
@@ -10,7 +11,7 @@ const size = 1024
 const layers = 5
 
 async function strip(name: string) {
-  const response = await fetch(file('./bridge/' + name + '.webp'))
+  const response = await arrive(file('./bridge/' + name + '.webp'))
   if (!response.ok) throw Error('Cannot load ' + name)
   return createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
@@ -341,7 +342,8 @@ if(kind!=PLAIN){
       }
       scale=.62;relief=.9;finishRough=.93;
     }else if(skin==COAT){
-      scale=.9;relief=.7;tint=.35;finishRough=.93;
+      // Staff leaves its mould smooth. Low sun turned more relief into roughcast.
+      scale=.9;relief=.2;tint=.35;finishRough=.93;
       // A shade off white, or it burns out in full sun.
       diffuseColor.rgb*=.92;
     }else if(skin==MARBLE){
@@ -515,7 +517,7 @@ if(kind!=PLAIN){
         vec4 grit=scanStone(stoneScans,p,dx*.8,dy*.8)*2.;
         float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
         vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
-        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep;
+        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep*(skin==COAT?.3:1.);
         tone+=keep*(.42*(grit.g-1.)+.10*(h*2.-1.));
       }
       vec3 hand=floated(stoneScans,uv+shift*3.,dx,dy,px);
@@ -607,12 +609,15 @@ if(kind!=PLAIN){
       diffuseColor.rgb*=1.-upright*splash*.24*vec3(.85,1.,1.18);
     }
     if((skin==CAST||skin==PLASTER)&&upright>0.){
-      // Rain leaves thin dark threads, close together under a ledge and here
-      // and there in groups (the plinths in A45501S and A46215S).
-      vec2 group=vec2(.55,.031);
-      float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
-      float under=box?exp(-(reach.y-spot.y)*1.1)*step(.35,2.*reach.y):.25;
-      diffuseColor.rgb*=1.-upright*(skin==CAST?1.:.6)*(many*rainThreads(uv,px,.25+.75*many)+.30*many)*(.26+.28*under)*vec3(.92,1.,1.1);
+      if(skin==CAST){
+        // Rain leaves thin dark threads on cast plinths, close together under a
+        // ledge and here and there in groups (A45501S and A46215S). Plaster walls
+        // show none in A47154 and A47195.
+        vec2 group=vec2(.55,.031);
+        float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
+        float under=box?exp(-(reach.y-spot.y)*1.1)*step(.35,2.*reach.y):.25;
+        diffuseColor.rgb*=1.-upright*(many*rainThreads(uv,px,.25+.75*many)+.30*many)*(.26+.28*under)*vec3(.92,1.,1.1);
+      }
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
       // line where the wall stands on the paving. Boats and the low quay lie below it.
       float up=max(0.,world.y),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;

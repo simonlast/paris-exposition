@@ -291,6 +291,12 @@ export function lambert() {
       kerb('lambert-kerb-court-end', ring.slice(at(openKerb[1])))
       // One row more, over the seam between the two lawns.
       mow(courtFar, annexFar + 0.57, courtEdge)
+      // Where there is no kerb the blades run on to the very edge, over the
+      // seam with the bank that falls to the paving. A45587S.
+      const last: [number, number][] = []
+      for (let v = openKerb[0] + 0.25; v < openKerb[1]; v += 0.5)
+        for (const back of [0.62, 0.2]) last.push([Math.min(courtEdge(v - 0.28)[1], courtEdge(v + 0.28)[1]) - back, v])
+      blades(last, turf)
       relief('lambert-corner', () => ground(cornerRows, cornerEdge, 0.012), 0, 0, 0, 1, 1, 1, 0x4a452c)
       sward('lambert-corner', () => ground(cornerRows, cornerEdge))
       kerb('lambert-kerb-corner', kerbRun(cornerRows, cornerEdge))

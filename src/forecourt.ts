@@ -161,18 +161,19 @@ export function forecourtGarden() {
         if (k === 2 && s < 0 && side < 0) continue
         const h = 0.92 + 0.07 * wave(k + 9 * side + s)
         if (side === s) {
-          hedge(x + side * 0.8, middle, 0.62, length, h, 0)
-          lawn(x + side * 1.5, middle, 0.8, length, 0.03)
+          hedge(x + side * 0.8, middle, 0.62, length, h, 0, 1)
+          lawn(x + side * 1.5, middle, 0.8, length, 0.07)
           continue
         }
+        // The street lies at 0.03, and turf at the same height vanished in it.
         // Along the avenue it is one clipped hedge from door to door, which
         // turns round the foot of the pillar. A46137S, CNAM-III-5.
         const south = front - 1.1,
           turn = front - run - 1.08
-        hedge(x - s, (south + turn - 0.62) / 2, 0.62, south - turn + 0.62, h, 0)
-        hedge(x + s * 0.53, turn - 0.31, 2.44, 0.62, h, 0)
-        lawn(x - s * 1.55, (south + turn - 1) / 2, 0.5, south - turn + 1, 0.03)
-        lawn(x + s * 0.2, turn - 0.86, 3.1, 0.5, 0.03)
+        hedge(x - s, (south + turn - 0.62) / 2, 0.62, south - turn + 0.62, h, 0, 1)
+        hedge(x + s * 0.53, turn - 0.31, 2.44, 0.62, h, 0, 1)
+        lawn(x - s * 1.55, (south + turn - 1) / 2, 0.5, south - turn + 1, 0.07)
+        lawn(x + s * 0.2, turn - 0.86, 3.1, 0.5, 0.07)
       }
       // The chain guards the grass on the side of the avenue.
       chain(x - s * 1.95, front - 1.6, front - run + 1.6)
@@ -212,7 +213,7 @@ export function forecourtGarden() {
   postcards(-16.3, -199.1, 60)
   // CNAM-III-5: a clipped box at the far foot of the last gateway and a low iron
   // fence before it. The fence ends short of the next gateway, to leave a way in.
-  hedge(35.1, -197.85, 1.7, 1.25, 1, 0)
+  hedge(35.1, -197.85, 1.7, 1.25, 1, 0, 1)
   const line = [
     [40.3, -200.3],
     [27.5, -200.25],
@@ -243,6 +244,6 @@ export function forecourtTrees(): Planting[] {
     [40.5, -175, 18.8, 2.3],
     [39.6, -186.2, 16.8, 5.2],
   ])
-    trees.push({ x, z, height, angle, width: 0.92 })
+    trees.push({ x, z, height, angle, width: 0.92, round: true })
   return trees
 }

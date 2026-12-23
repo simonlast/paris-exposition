@@ -8,7 +8,7 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 2. **Find the evidence.** The [source catalogue](../research/sources/README.md) lists every photograph, plan and plate, and what each shows.
 3. **Make it with the current best method.** If you have a better idea, try it on the craft's test pieces first.
 4. **Look.** Put the render beside the photograph, then look [from every side](#from-every-side). Go through the list below.
-5. **Check.** Types, the unit tests of what you changed, `check:own` and `perf:check`, with main merged in. The join runs every test and makes sky light, ground zones and tree trimming again, so don't bake or check those.
+5. **Check.** Types, the unit tests of what you changed, `check:own` and `perf:check`, with main merged in. The join runs every test and makes sky light, ground zones and tree trimming again, so don't bake or check those. `check:own` names the files with which a branch may change the sky light, and `node tools/shapesTouched.mjs <branch>` tells the joiner the same.
 6. **Write.** Bring the [notes](../notes/README.md) of the photographs you touched up to date, or confirm them. Add an entry in `log/`, and whatever you learned on the craft or place page, in the same branch.
 7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit and the places you looked from. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
 
@@ -144,6 +144,7 @@ Large, obvious jobs come first, such as a missing pavilion or a method that ever
 | [Cours-la-Reine](places/cours-la-reine.md) | Poland, Sweden, Monaco, Japan, Czechoslovakia, Belgium, the Concorde gate |
 | [Pavillon du Vitrail](places/vitrail.md) | The dark hall of stained glass on the south quay, and which windows may be shown |
 | [Italy and the outer pavilions](places/italy-and-outer.md) | Italy, L'Esprit Nouveau, the Halte-relais, the regions |
+| [Ville de Paris](places/ville-de-paris.md) | The city's own pavilion, its fountain, the garden of the birds and the marble works of Saint-Pons |
 | [River and city](places/river-and-city.md) | The Seine, Paris around the site, the sky, the view from above |
 
 ## How things run

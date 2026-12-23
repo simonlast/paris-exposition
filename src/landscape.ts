@@ -1,3 +1,4 @@
+import { lineCutting } from './outer/quayLinePlan.ts'
 import { gates } from './fair.ts'
 import { lambert, lambertPlanting } from './lambert.ts'
 import type { FoliageTextures } from './foliage.ts'
@@ -91,6 +92,7 @@ import { lamp } from './bridge'
 import { carrousel, carrouselDrum } from './river/carrousel.ts'
 import { ledgeTrees, tramway } from './river/tramway.ts'
 import { arm, middle, toSite } from './vitrail/plan.ts'
+import { well as moserWell } from './outer/moserPlan.ts'
 import { mallKerbs, roadway } from './ground/layout.ts'
 import { avenueLamps } from './south/avenueLamps.ts'
 
@@ -387,6 +389,17 @@ export function landscape(
         // Half a millimetre over the wall, so that rounding opens no crack at its edge.
         let from = depth - 0.0005
         const lily = { x: lilies.x, z: lilies.z, half: lilies.hole }
+        // The railway runs in its cutting beside the amusement park. The city's ground covers the
+        // slivers that its slight turn leaves along the sides.
+        const line = lineCutting()
+          .flat()
+          .map(([x, z]) => new T.Vector3(x, 0, z).applyMatrix4(placement().invert()))
+        const ends = [Math.min(...line.map((p) => p.x)), Math.max(...line.map((p) => p.x))],
+          sides = [Math.min(...line.map((p) => p.z)), Math.max(...line.map((p) => p.z))]
+        slab(-landWest, southTurn, from, sides[0])
+        slab(-landWest, ends[0], sides[0], sides[1])
+        slab(ends[1], southTurn, sides[0], sides[1])
+        from = sides[1]
         for (const { x, z, half } of [lily, court, { x: axis, z: frames.yard.z, half: yard.well }]) {
           const garden = new T.Vector3(x, 0, z).applyMatrix4(placement().invert()),
             cut = half * (Math.cos(turn) + Math.sin(turn))
@@ -431,11 +444,32 @@ export function landscape(
           [reach.west, reach.east, 55],
           [reach.east, start - 10, depth],
           [start - 10, start, 23.5],
-          [start, end, street + 0.3],
           [end, end + 10, 23.5],
           [end + 10, landEast, depth],
         ])
           groundBox((a + b) / 2, -10, -(1202 + d) / 2, b - a, 10, 1202 - d, bankTones)
+        // Between those ends the slab leaves a hole under Moser's canal and pool, whose water
+        // lies below the paving. The hole is square to the river, like those of the south bank.
+        const c = Math.cos(5.71059 * (Math.PI / 180)),
+          t = Math.sin(5.71059 * (Math.PI / 180))
+        const { long, wide } = moserWell
+        const hole = new T.Vector3(moserWell.x, 0, moserWell.z).applyMatrix4(placement().invert())
+        const [across, along] = [long * c + wide * t, long * t + wide * c]
+        const back = -(street + 0.3)
+        for (const [x0, x1, z0, z1] of [
+          [start, end, -1202, hole.z - along],
+          [start, end, hole.z + along, back],
+          [start, hole.x - across, hole.z - along, hole.z + along],
+          [hole.x + across, end, hole.z - along, hole.z + along],
+        ])
+          groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
+        group(hole.x, 0, hole.z, 5.71059, () => {
+          const w = along * c + across * t - wide + 0.1
+          for (const e of both) {
+            groundBox(0, -1.004, e * (wide + w / 2), 2 * long + 2.4, 1, w, bankTones)
+            groundBox(e * (long + 0.6), -1.004, 0, 1.2, 1, 2 * wide, bankTones)
+          }
+        })
       }
       bend(s, scene, bank, bankTones)
       // Upper walks behind the portal studies, at the edge of the cutting.
