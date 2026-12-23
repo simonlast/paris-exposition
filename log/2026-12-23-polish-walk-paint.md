@@ -11,6 +11,8 @@
 - Floor: the slabs meet closely and differ a little more in tone, so the joints are faint lines.
 - Ceilings have the same white as the beams.
 
+- In the painted hall a visitor can now walk into the corners beside the benches and tables. A strip along six walls had been closed over its whole length, so the camera of A73293, 36 cm from a wall, stood where nobody could walk. Only the furniture itself is closed now.
+
 ## Tried and dropped
 
 - Telling the paints apart by the difference of red and blue. The cream is yellower than the brick red. The share of red over green tells them apart, and thin stripes need the paint named by hand.
