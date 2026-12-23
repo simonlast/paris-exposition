@@ -94,14 +94,20 @@ const streets = `
     +step(284.,vGround.y)*step(vGround.y,301.)*step(111.,vGround.x)*step(vGround.x,119.);
   // The square before the Invalides, down to the foot of the wall round the moat.
   float axis=abs(vGround.x+1.8);
-  float foot=axis<50.2?607.2:axis<111.5?616.3+.168*(axis-50.2):636.;
+  // It runs on over the bridge to the gate.
+  float foot=axis<10.?624.:axis<50.2?607.2:axis<111.5?616.3+.168*(axis-50.2):636.;
   float yard=step(vGround.y,foot)*max(step(588.,vGround.y)*step(-160.,vGround.x)*step(vGround.x,168.),
     step(574.,vGround.y)*step(-126.6,vGround.x)*step(vGround.x,121.5));
   float slabbed=flank;
   flank=max(flank,yard);
   flank*=1.-inner;
   if(flank>0.) {
-    vec3 smoothed=vec3(.107,.107,.11)*(.84+.2*grain)*(.84+.32*patches);
+    // The square was smooth asphalt, dry and pale from the roof of the Invalides (Rol 101069) and
+    // a third darker than its pavements in the air photograph of 24 May 1925. Rough stones lay
+    // only before the two gates, round their islands.
+    float apron=yard*(1.-smoothstep(11.,16.,abs(abs(vGround.x+1.8)-65.)+3.*(noise2(other*.5)-.5)))*(1.-smoothstep(588.,590.5,vGround.y+2.*(noise2(askew*.7)-.5)));
+    float even=yard*(1.-apron);
+    vec3 smoothed=mix(vec3(.107,.107,.11),vec3(.196,.19,.178),yard)*(.84+.2*grain)*(.84+.32*patches);
     #ifdef SCANS
     if(close>0. && road>0.) {
       Ground laid=hexGround(vGround,gx,gy,ASPHALT);
@@ -119,7 +125,7 @@ const streets = `
     float crack=(1.-smoothstep(.002,.007+.45*px,min(rim.x*1.6,rim.y)))*mix(.25,1.,other_);
     // The square is even from the air, with one broad dark band where the traffic runs.
     float busy=1.-.75*yard, mended=busy*smoothstep(.6,.64,noise2(floor(vGround*vec2(.55,.3)+noise2(askew*.2)*2.)*3.7+.5));
-    smoothed*=mix(1.,(.88+.24*cast_)*(1.-.42*crack),fine_*(1.-.75*mended));
+    smoothed*=mix(1.,(.88+.24*cast_)*(1.-.42*crack),fine_*(1.-.75*mended)*(1.-even));
     smoothed*=mix(1.,.84+.36*noise2(askew*.6),.6)*mix(1.,.8,mended);
     float bands=noise2(vec2(road*1.35+.5*noise2(vGround.yx*.09),vGround.y*.022));
     smoothed*=mix(1.03,.78+.5*smoothstep(.25,.75,bands),busy);
@@ -128,15 +134,13 @@ const streets = `
     smoothed*=1.-.42*busy*smoothstep(.68,.86,noise2(other*.83)*.75+.25*noise2(askew*5.));
     smoothed=mix(smoothed,vec3(.24,.23,.21),.5*busy*smoothstep(.8,.86,noise2(askew*vec2(.5,1.4))*.7+.3*noise2(other*7.))*(1.-smoothstep(.03,.1,px)));
     smoothed=mix(smoothed,vec3(.23,.215,.185),(.5*(1.-smoothstep(.05,.7,road+.5*noise2(other*1.1)-.2))+.12)*(.5+.7*grain));
-    groundTilt+=fine_*close*.05*vec2(cast_-.5,other_-.5);
+    groundTilt+=(1.-even)*fine_*close*.05*vec2(cast_-.5,other_-.5);
     #ifdef SCANS
-    // Under a walker's feet the square is laid with the worn stones of the other streets.
-    // Nobody photographed it close up.
-    if(yard>0. && close>0. && road>0.) {
+    if(apron>.02 && close>0. && road>0.) {
       float drift=texture2D(wearMap,vGround*.0171+.37).b*.6+texture2D(wearMap,vGround.yx*.083).b*.4;
       Ground stones=settBed(vGround,gx,gy,.1+.45*drift,vec3(.215,0.,0.));
-      smoothed=mix(smoothed,stones.colour*(.18+2.2*dot(smoothed,vec3(.33))),close);
-      groundTilt=stones.tilt*close;
+      smoothed=mix(smoothed,stones.colour*.85,close*apron);
+      groundTilt=mix(groundTilt,stones.tilt*close,apron);
     }
     #endif
     setts=smoothed;
@@ -184,7 +188,7 @@ const streets = `
   // Wheels keep to lines beside the kerb.
   float line=road+.9*noise2(other*.07)+.25*grain;
   float worn=smoothstep(.9,1.6,road)*(1.-smoothstep(4.4,5.8,road))*smoothstep(.3,.65,noise2(vGround.yx*vec2(.021,.09)));
-  setts*=1.-.22*(1.-.7*max(place,avenue))*(1.-.55*flank)*worn*(.6*train(line/.97,.1,.38,px/.97)+.6*train(line/.41+.3*sin(line*2.),.2,.45,px/.41));
+  setts*=1.-.22*(1.-.7*max(place,avenue))*(1.-.55*flank)*(1.-.75*yard)*worn*(.6*train(line/.97,.1,.38,px/.97)+.6*train(line/.41+.3*sin(line*2.),.2,.45,px/.41));
   // Trams run along the quai past the Place de la Concorde.
   if(road>0. && vGround.x>338. && vGround.x<640. && vGround.y>-132. && vGround.y<-20.)
     setts=mix(setts,vec3(.21,.205,.195),tramRails(vGround,px));

@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:32Z
+seen: 2026-12-23T12:02Z
 ---
 
 # The esplanade from the roof of the Invalides
@@ -14,6 +14,8 @@ This press photograph shows every south face of the court, which we had first wr
 
 Twenty corners give the camera to 0.2 % of the picture.
 
+The road before the houses is smooth, dry asphalt, paler than the streets of the town. Rough stones lie only before the two gates.
+
 ## Inferred
 
 - The doors, hoods and mouldings on the other sides of theatre and library.
@@ -21,6 +23,7 @@ Twenty corners give the camera to 0.2 % of the picture.
 ## What still differs
 
 - A tall round arch beside the library is missing.
+- The kerb before the hall swings out in a point. It should be a flat round bulge between two recesses.
 - Nobody has judged this view yet.
 
 ## Must not be lost
