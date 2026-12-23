@@ -12,6 +12,7 @@ import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.mo
 import { ShapeUtils, Vector2 } from 'three'
 import { V, drape, ellipsoid, floor } from './cloth.mjs'
 import { blend, capsule, egg, mesh } from './figure.mjs'
+import { carved, facePaint } from './mannequin.mjs'
 import { animals, loops, merged, outline } from '../gant/animals.mjs'
 
 // The plate that carries the animals, from the middle of the name.
@@ -29,6 +30,13 @@ const mix = (a, b, t) =>
     const [u, v] = [(a >> k) & 255, (b >> k) & 255]
     return n | (Math.round(u + (v - u) * Math.max(0, Math.min(1, t))) << k)
   }, 0)
+// The face paint is made for one tone of wax, and here it takes another.
+const WAX = [236, 206, 180]
+const tinted = (c, hue) =>
+  [16, 8, 0].reduce(
+    (n, k, i) => n | (Math.min(255, Math.round((c[i] * ((hue >> k) & 255)) / WAX[i])) << k),
+    0,
+  )
 const noise = (x, y, s = 0) =>
   Math.sin(x * 12.7 + 3.1 * Math.sin(y * 7.3 + s) + s) * 0.5 +
   Math.sin(y * 15.1 + 2.3 * Math.sin(x * 9.7 - s) + 2 * s) * 0.32 +
@@ -158,12 +166,10 @@ function display(side) {
       { error: 0.001 },
     )
   }
-  // Head of a wax figure: the long narrow face of 1925, built as in max.mjs.
-  // `c` is the middle of the skull, `turn` the yaw. Only what shows is kept.
+  // Head of a wax figure, the carved one of mannequin.mjs, painted point by
+  // point. `c` is the middle of the skull, `turn` the yaw. Its hair is pressed
+  // under the hat, and nothing is kept that the hat covers.
   function head(c, turn, nod, hue) {
-    const E = (x, y, z, a, b, d) => egg(V(x, y, z), V(a, b, d)),
-      C = (a, b, r, t) => capsule(V(...a), V(...b), r, t),
-      mirrored = (f) => (p) => f(V(Math.abs(p.x), p.y, p.z))
     const place = (x, y, z) =>
       V(x * 0.93, y * 1.035, z + 0.07)
         .applyAxisAngle(V(1, 0, 0), nod)
@@ -177,174 +183,42 @@ function display(side) {
         .applyAxisAngle(V(1, 0, 0), -nod)
       return V(q.x / 0.93, q.y / 1.035, q.z - 0.07)
     }
-    const skull = blend(
-      0.022,
-      E(0, 0.026, -0.076, 0.07, 0.092, 0.092),
-      E(0, -0.012, -0.05, 0.062, 0.082, 0.066),
-      E(0, -0.066, -0.034, 0.041, 0.042, 0.05),
-      E(0, -0.088, -0.012, 0.0165, 0.014, 0.016),
-      mirrored(E(0.033, -0.026, -0.02, 0.02, 0.018, 0.018)),
-      mirrored(C([0.012, 0.02, 0.006], [0.043, 0.015, -0.013], 0.0075, 0.0065)),
-    )
-    const nose = blend(
-      0.007,
-      C([0, 0.013, 0.006], [0, -0.024, 0.024], 0.0048, 0.0058),
-      E(0, -0.0272, 0.0225, 0.0066, 0.0062, 0.0082),
-      mirrored(E(0.0088, -0.0285, 0.0095, 0.0052, 0.0052, 0.0062)),
-    )
-    const mouth = blend(
-      0.0035,
-      mirrored(C([0.002, -0.0482, 0.0118], [0.0165, -0.0512, 0.0035], 0.0036, 0.0018)),
-      C([-0.007, -0.0562, 0.0098], [0.007, -0.0562, 0.0098], 0.0045),
-    )
-    const lids = mirrored(E(0.031, 0.0022, -0.0078, 0.0142, 0.0102, 0.0112)),
-      sockets = mirrored(E(0.031, 0.003, 0.016, 0.0165, 0.0106, 0.0146))
-    const base = blend(0.009, skull, nose)
-    const flesh = (q) => {
-      const hollow = Math.max(base(q), -sockets(q))
-      return blend(
-        0.007,
-        () => hollow,
-        () => lids(q),
-        () => mouth(q),
-      )(q)
-    }
-    // Rouge on the cheeks and a warm shade round the eyes, as wax was tinted.
-    const bloom = (p) => {
-      const q = inv(p),
-        x = Math.abs(q.x)
-      const cheek = Math.exp(-(((x - 0.041) / 0.017) ** 2) - ((q.y + 0.028) / 0.015) ** 2),
-        lid = Math.exp(-(((x - 0.031) / 0.018) ** 2) - ((q.y - 0.007) / 0.009) ** 2)
-      const front = Math.max(0, Math.min(1, (q.z + 0.05) / 0.03))
-      return mix(mix(hue, 0xc97565, 0.62 * cheek * front), 0x9a6a58, 0.12 * lid * front)
-    }
-    solid((p) => flesh(inv(p)), [c.clone()], 0.135, 0.005, bloom, { print: false, error: 0.0005 })
-    // The face is one finer sheet, so that eyes and lips are paint on the skin
-    // and not pieces laid over it. It takes the place of the coarse front.
-    const half = 0.047,
-      chin = -0.09,
-      brow = 0.036
-    const front = parts.at(-1),
-      hidden = front.p.map((p) => {
-        const q = inv(p)
-        return q.z > -0.03 && Math.abs(q.x) < half - 0.007 && q.y > chin + 0.007 && q.y < brow - 0.007
+    const { skin, hair } = carved('waved')
+    const lay = ({ p, index }, hue, move, fine) => {
+      const covered = p.map((q) => q.y < -0.125 || q.y > 0.05 + 0.24 * (q.z + 0.076) - 4.5 * q.x * q.x)
+      const parts = [[], []]
+      for (let i = 0; i < index.length; i += 3) {
+        const t = [index[i], index[i + 1], index[i + 2]]
+        if (!t.every((k) => covered[k])) parts[t.some((k) => fine(p[k])) ? 0 : 1].push(...t)
+      }
+      const at = p.map((q) => place(...move(q))),
+        tones = new Map(at.map((q, i) => [q, hue(p[i])]))
+      add(at, parts.flat(), (q) => tones.get(q), {
+        print: false,
+        limits: [
+          [parts[0].length, 0.0002],
+          [parts[1].length, 0.0006],
+        ],
       })
-    front.index = front.index.filter((_, i) => {
-      const t = i - (i % 3)
-      return ![0, 1, 2].every((k) => hidden[front.index[t + k]])
-    })
-    front.limits = [[front.index.length, 0.0005]]
-    const skin = (x, y) => {
-      let a = 0.05,
-        b = -0.09
-      for (let i = 0; i < 18; i++) {
-        const m = (a + b) / 2
-        if (flesh(V(x, y, m)) > 0) a = m
-        else b = m
-      }
-      return b + 0.0008
     }
-    // How much of a point lies inside, over a soft edge of a millimetre.
-    const cover = (d, soft = 0.001) => Math.max(0, Math.min(1, 0.5 - d / soft))
-    const stroke = (d, w, soft) => cover(Math.abs(d) - w, soft)
-    const paint = (sx, y, p) => {
-      const x = Math.abs(sx)
-      let tone = bloom(p)
-      // An almond a little higher at its outer corner, under a painted lid.
-      const u = (x - 0.0165) / 0.029,
-        inside = u > 0 && u < 1,
-        bulge = inside ? Math.sin(Math.PI * u) : 0
-      const upper = 0.0005 + 0.0018 * u + 0.0064 * bulge ** 0.8,
-        lower = 0.0005 + 0.0018 * u - 0.0046 * bulge
-      if (u > -0.1 && u < 1.2) {
-        const rim = Math.min(1, Math.max(0, u + 0.05) * 6, Math.max(0, 1.18 - u) * 6)
-        tone = mix(tone, 0x9a6d5b, 0.75 * rim * stroke(y - upper - 0.0042, 0.0004, 0.001))
-        if (inside) {
-          const eye = cover(Math.max(y - upper, lower - y))
-          const iris = Math.hypot(x - 0.0312, y - 0.0016)
-          const ball = mix(0xe6dcd0, 0xb7a79c, cover(Math.abs(y - upper) - 0.0012, 0.0016))
-          const deep = mix(ball, 0x54483c, cover(iris - 0.0054))
-          tone = mix(tone, mix(deep, 0x0f0c0c, cover(iris - 0.0025)), eye)
-          tone = mix(tone, 0x7a5447, 0.6 * stroke(y - lower, 0.0003, 0.0008))
-        }
-        const lash = 0.0006 + 0.0007 * Math.max(0, Math.min(1, u))
-        tone = mix(tone, 0x1b1313, rim * stroke(y - upper, lash, 0.0006))
-      }
-      // Brows were plucked to a thin arch.
-      const w = (x - 0.011) / 0.041
-      if (w > 0 && w < 1)
-        tone = mix(
-          tone,
-          0x3b281e,
-          0.9 *
-            stroke(
-              y - 0.0188 - 0.0052 * Math.sin(Math.PI * (0.22 + 0.68 * w)) + 0.0018 * w,
-              0.0013 * (1.15 - 0.6 * w),
-            ),
-        )
-      // A small mouth in deep red, with a bow.
-      const k = x / 0.0185,
-        part = -0.0522 - 0.0012 * k * k
-      if (k < 1) {
-        const bow = part + 0.0074 * (1 - k ** 1.7) * (1 - 0.32 * Math.exp(-((k / 0.16) ** 2))),
-          full = part - 0.0078 * Math.sqrt(1 - Math.min(1, k / 0.9) ** 2)
-        tone = mix(tone, y > part ? 0x932c2e : 0xaa4240, cover(Math.max(y - bow, full - y)))
-        tone = mix(tone, 0x4a181a, 0.9 * stroke(y - part, 0.0004, 0.0007))
-      }
-      const nostril = Math.hypot((x - 0.0062) / 1.5, y + 0.0322)
-      return mix(tone, 0x5a3228, 0.8 * cover(nostril - 0.0015, 0.001))
-    }
-    const nx = 144,
-      ny = 192,
-      spots = []
-    for (let j = 0; j <= ny; j++)
-      for (let i = 0; i <= nx; i++)
-        spots.push([half * ((2 * i) / nx - 1), brow + ((chin - brow) * j) / ny])
-    const sheet = new Map(),
-      deep = spots.map(([x, y]) => skin(x, y))
-    const at3 = spots.map(([x, y], i) => {
-      const p = place(x, y, deep[i])
-      sheet.set(p, paint(x, y, p))
-      return p
-    })
     // Paint needs small triangles, and plain cheek does not.
-    const fine = [],
-      plain = []
-    for (let j = 0; j < ny; j++)
-      for (let i = 0; i < nx; i++) {
-        const a = j * (nx + 1) + i,
-          b = a + nx + 1,
-          [x, y] = spots[a]
-        // It ends before the skin turns away under the jaw.
-        if ([a, a + 1, b, b + 1].some((k) => deep[k] < -0.042)) continue
-        const eyes = Math.abs(Math.abs(x) - 0.031) < 0.022 && y > -0.008 && y < 0.03,
-          mouth = Math.abs(x) < 0.022 && y > -0.064 && y < -0.042
-        ;(eyes || mouth ? fine : plain).push(a, b, b + 1, a, b + 1, a + 1)
-      }
-    add(at3, [...fine, ...plain], (p) => sheet.get(p), {
-      print: false,
-      limits: [
-        [fine.length, 0.00022],
-        [plain.length, 0.0007],
-      ],
-    })
-    // Shingled hair shows at the cheeks and the nape.
-    const hair = blend(
-      0.012,
-      mirrored(E(0.0575, 0.006, -0.062, 0.0145, 0.046, 0.036)),
-      C([-0.034, -0.05, -0.142], [0.034, -0.05, -0.142], 0.022),
-      E(0, -0.01, -0.12, 0.066, 0.058, 0.05),
+    lay(
+      skin,
+      (q) => tinted(facePaint(q), hue),
+      (q) => [q.x, q.y, q.z],
+      (q) =>
+        q.z > -0.035 &&
+        ((Math.abs(Math.abs(q.x) - 0.031) < 0.022 && Math.abs(q.y - 0.005) < 0.018) ||
+          (Math.abs(q.x) < 0.024 && Math.abs(q.y + 0.065) < 0.011)),
     )
-    solid(
-      (p) => {
-        const q = inv(p)
-        return hair(q) + 0.0016 * Math.sin(q.y * 170 + 5 * Math.atan2(q.x, q.z + 0.07))
+    lay(
+      hair,
+      (q) => mix(0x6b3a22, 0x8d5533, 0.5 + 0.5 * noise(q.y * 6 + q.z * 3, q.z * 0.8)),
+      (q) => {
+        const t = Math.min(1, Math.max(0, (q.y + 0.03) / 0.05))
+        return [q.x * (1 - 0.16 * t), q.y - 0.004 * t, -0.075 + (q.z + 0.075) * (1 - 0.2 * t)]
       },
-      [c.clone()],
-      0.14,
-      0.0068,
-      0x7d4628,
-      { print: false, error: 0.0007 },
+      () => false,
     )
     return { place, inv }
   }
@@ -468,8 +342,7 @@ function display(side) {
           sleeve(p) -
             0.005 * near(p) -
             0.008 *
-              (1 -
-                Math.abs(Math.sin(p.y * 43 + p.x * 35 + 30 * p.z + 2.6 * noise(p.x * 2, p.y * 2)))) **
+              (1 - Math.abs(Math.sin(p.y * 43 + p.x * 35 + 30 * p.z + 2.6 * noise(p.x * 2, p.y * 2)))) **
                 1.5 -
             0.009 * near(p) * (1 - Math.abs(Math.sin(p.y * 88 - p.x * 60 + 45 * p.z))) ** 1.4,
           p.distanceTo(wrist) < p.distanceTo(shoulder) ? beyond(p, cuff) : -1,

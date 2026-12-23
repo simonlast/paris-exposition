@@ -24,11 +24,11 @@ const place = ({ leaves }, i) => [0, 2, 4].map((k) => leaves.getInt16(20 * i + k
 const sky = ({ leaves }, i) => leaves.getUint8(20 * i + 11) / 255
 
 test('Grown trees · connected wood tapers towards leaves that all have a branch', () => {
-  assert.equal(grown.length, 10)
+  assert.equal(grown.length, 11)
   for (const [form, tree] of grown.entries()) {
     // A visitor walks beneath a crown without touching it. The cedar hangs over
     // its lawn and the small evergreens start near the ground.
-    const lowest = [2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4][form]
+    const lowest = [2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2][form]
     const { nodes, count, top } = tree
     const n = nodes.length / 6
     const at = Array.from({ length: n }, (_, i) => new T.Vector3().fromArray(nodes, 6 * i))
@@ -100,7 +100,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // A leaf far off is two slivers. Many small leaves cost more than a few
       // large ones, which looked like a heap of plates.
       // Feathers and sprigs have twice the leaflets, and few trees carry them.
-      // A leaflet of a chestnut takes two triangles near by, or its end looks
+      // A leaflet of a chestnut takes three triangles near by, or its end looks
       // cut off, and the leaf has a stalk. From 12 to 20 m each leaflet still has
       // both its halves, for the few trees that stand so near.
       assert.ok(
@@ -114,7 +114,9 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
                   ? 1.5
                   : whole
                     ? 4
-                    : 2),
+                    : blade === 'star'
+                      ? 3
+                      : 2),
         form + ' at ' + from + ' m ' + triangles,
       )
       from = to

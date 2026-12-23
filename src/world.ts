@@ -28,6 +28,7 @@ import { sunOnly } from './renderer/cast'
 import { housed, prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
+import { again } from './arrive.ts'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { riverSurface } from './renderer/river'
@@ -95,13 +96,14 @@ export async function world(
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   // Three counts the pictures of both stages together but warns by the limit of one. That
   // is a message for every draw with much light on it. Each stage has its own check.
-  renderer.capabilities.maxTextures = renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
+  renderer.capabilities.maxTextures =
+    renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
   const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
     await Promise.all([
       streetMaterials(),
-      new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+      again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
       foliageTexture(renderer),
       loadShelter(shelterURL),
       loadBounce(bounceURL),
@@ -111,7 +113,7 @@ export async function world(
       loadCity(),
       loadReliefs(),
       loadSculpture(opening, lightStatues),
-      loadCloth(),
+      again(loadCloth),
       loadFloor(),
     ])
   probe?.end()
@@ -375,9 +377,12 @@ export async function world(
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
-      // A grey sky is far brighter than what stands under it, but on the plates it is
-      // hardly lighter than pale stone.
-      sky.held.value = lens ? 0.74 * (1 - 0.4 * T.MathUtils.smoothstep(lighting.haze, 0.6, 0.9)) : 1
+      // Under haze a photograph's sky is printed to the tone of the plates, hardly
+      // lighter than pale stone, whatever the exposure of the ground. On a clear day
+      // its clouds are as white as the walls.
+      const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
+      const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
+      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * 2 ** -stops, hazy) : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.

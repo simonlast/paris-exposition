@@ -8,6 +8,8 @@ export const flank = {
   // The low wing at the rear, as wide as the hall.
   wing: { face: 5.98, front: -7.5, back: -9.72, top: 3.9 },
 }
+// The opening of the roof under its three gabled lights.
+export const roofLight = { half: 5.2, near: -0.7, far: -6.2 }
 export const basin = { x0: -14, x1: -11.15, z0: 0.72, z1: 3.77, notch: 0.42 }
 export const lamp = { x: -6.44, z: 3.53 }
 export const monacoPool = { ...basin, y: 0.03 }

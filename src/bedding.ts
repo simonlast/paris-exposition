@@ -3,6 +3,8 @@ import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { cineraria } from './cineraria.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
 import { officeCourtGLSL } from './ground/layout.ts'
+import { walks } from './outer/clubPlan.ts'
+import { moserFloor } from './outer/moserPlan.ts'
 import { cell, meadow } from './meadow.ts'
 import type { Late } from './renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
@@ -38,6 +40,7 @@ import { boxShoot, bushDahlia, ivyGeranium, pillarRose, tiedRose } from './borde
 import { fringe, spindle, woodbine } from './wallPlants.ts'
 import { petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
+import { flowerTrail, rhododendron, roundleaf } from './moserPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -1179,6 +1182,31 @@ const species = {
     coarse: 2.4,
     forms: 5,
   },
+  // The same of a bay grown as a ball on a stem, its new leaves light. A45563S.
+  baySprig: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.17,
+        spread: 0.24,
+        leaders: 2,
+        shoots: 4,
+        leaves: 8,
+        length: 0.08,
+        width: 0.027,
+        dark: [0.05, 0.072, 0.033],
+        fresh: [0.13, 0.165, 0.068],
+        tip: [0.21, 0.25, 0.1],
+        bare: 0,
+        upright: 1,
+        depth: 0.4,
+      }),
+    // Blunt leaves as far as their outline can be told.
+    fine: 2.6,
+    near: 3,
+    plain: 12,
+    coarse: 2.4,
+    forms: 5,
+  },
   // A tall, airy screen of small leaves behind a trellis. A47096S, A45568S.
   screen: {
     grow: (w: Weave) =>
@@ -1487,6 +1515,11 @@ const species = {
   boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
   lowLeaves: { grow: lowLeaves, fine: 1.1, near: 1.8, plain: 2.8, coarse: 2.2, forms: 4 },
   crumbs: { grow: crumbs, near: 2.2, coarse: 5, forms: 4 },
+  rhododendron: { grow: (w: Weave) => rhododendron(w), fine: 1.8, near: 5, plain: 14, coarse: 1.9, forms: 5 },
+  flowerTrail: { grow: flowerTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 5 },
+  roundleaf: { grow: roundleaf, fine: 1.8, near: 8, plain: 12, coarse: 1.6, forms: 5 },
+  // The same with few flowers, for the top of a bank that is over or in shade.
+  rhododendronGreen: { grow: (w: Weave) => rhododendron(w, 0), fine: 1.8, near: 4, plain: 9, coarse: 2.6, forms: 4 },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
   ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 2.2, forms: 5 },
@@ -1657,6 +1690,9 @@ export type Seedling = {
 }
 // Seen one by one, so neighbours must differ. Elsewhere a plot repeats one form.
 const singles = new Set<Species>([
+  'rhododendron',
+  'rhododendronGreen',
+  'roundleaf',
   'ball',
   'olive',
   'bronze',
@@ -1687,7 +1723,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -2070,6 +2106,7 @@ function beddingMaterial(clock: { value: number }) {
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
       officeCourtGLSL +
+      moserFloor +
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -2094,7 +2131,9 @@ function beddingMaterial(clock: { value: number }) {
             cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
             // Below the trees it grows thin and long in turn (A47191S).
             cover*=mix(1.,mix(.45,1.,smoothstep(.3,.55,tuft.w)),smoothstep(.85,.5,grove.r));
-            if(officeCourt(root.xz)) cover=0.;
+            if(officeCourt(root.xz)||moserFloor(root.xz)) cover=0.;
+            ${walks('root.xz')}
+            cover*=1.-smoothstep(.3,.7,clubWalk);
           }
           stand=cover>0. ? 1.-smoothstep(.78*cover,cover,rank) : 0.;
           // At the far end they sink in no order, into the turf.

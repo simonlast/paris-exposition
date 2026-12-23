@@ -13,7 +13,7 @@ import { inside, type Corner } from './ground/bank.ts'
 const petals = {
   // Brick, rose and dark red side by side.
   scarlet: [0xbc4630, 0x9c3429, 0xc9604a, 0xb9402c, 0xc25a52, 0xa83a2c],
-  orange: [0xd28a64, 0xc4784f, 0xdc9a74, 0xcc8058],
+  orange: [0xb5664a, 0xa3563f, 0xc0755a, 0xad5c40],
   white: [0xeee9de, 0xe6dfd2, 0xf1ece4],
   gold: [0xdf9a2e, 0xe6ad3c, 0xd9832a, 0xe9bd58],
   rose: [0xc9667a, 0xd57f8c, 0xb95468],
@@ -218,11 +218,11 @@ export function paleBed([x0, x1]: [number, number], [z0, z1]: [number, number], 
           size: 1.15 + 0.2 * r(),
           height: (full ? 1.75 : 1.4) + 0.7 * r(),
           turn: 6 * r(),
-          colour: r() < 0.6 ? 0x8791d0 : 0xa3acdf,
+          colour: r() < 0.75 ? 0x434c9c : 0x6069b4,
         })
       grit.push({ x: x + 0.3 * at(), y: 0.05, z: z + 0.3 * at(), size: 0.8 + 0.6 * r(), height: 0.8 + 0.6 * r(), turn: 6.3 * r() })
       if (clump && r() < 0.15) continue
-      const flowering = r() < (full ? 0.56 - 0.42 * front : 0.98 - 0.78 * front + 0.14 * here)
+      const flowering = r() < (full ? 0.74 - 0.46 * front : 0.98 - 0.78 * front + 0.14 * here)
       const set = r() < (full ? 0.27 : 0.24) ? petals.white : petals.orange
       ;(flowering ? heads : leafy).push({
         x,
@@ -744,8 +744,8 @@ export function looseRow(long: number, deep: number, y: number) {
 // A clump of young roses in its own square of soil, `long` along x. Each is tied
 // to a thin stick, three rows of them, set by hand at every angle. Some have
 // grown past their stick and some have hardly started. A45492.
-// `flower` puts a clump in full bloom, in the colours given. `strong` is how well
-// the whole clump has grown, where a plate shows it.
+// `flower` puts a clump in full bloom, in the colours given.
+// `strong` is how well the whole clump has grown, where a plate shows it.
 export function roseClump(
   seed: number,
   y: number,

@@ -55,7 +55,7 @@ function beaten() {
     const x = (spots[i] / 1e4) * fine,
       y = (spots[i + 1] / 1e4) * fine
     // No two blows were alike in weight, length or direction.
-    const force = 0.23 * Math.sin(i * 12.9898),
+    const force = 0.34 * Math.sin(i * 12.9898),
       turn = i * 7.233,
       long = 1 + 0.13 * Math.sin(i * 4.1414)
     const [c, s] = [Math.cos(turn), Math.sin(turn)]
@@ -75,8 +75,8 @@ function beaten() {
   const data = new Uint8Array(w * h * 4)
   const at = (u: number, v: number) =>
     relief[Math.max(0, Math.min(h - 1, v)) * w + Math.max(0, Math.min(w - 1, u))]
-  // Rises 1.6 mm from the crease to the crown.
-  const slope = (0.0016 * fine) / 8
+  // Rises 1.1 mm from the crease to the crown.
+  const slope = (0.0011 * fine) / 8
   for (let v = 0; v < h; v++)
     for (let u = 0; u < w; u++) {
       // Sobel. It rounds the crease as the thickness of the metal does.
@@ -278,20 +278,20 @@ export function dumas(put: Put, m: Finishes, cube: T.BufferGeometry, plane: T.Bu
   // lower course. The rolled shade overlaps the highest row.
   box(0, 3.0995, -0.103, 3.245, 0.925, 0.122, 0x796d5f, m.valance)
   const bumps = beaten()
-  put(sheet(wide, 0.925, 3.0995 - 3.079), metal(bumps, true), 0x86847e, 0, 3.0995, -0.041, 1, 1, 1)
+  put(sheet(wide, 0.925, 3.0995 - 3.079), metal(bumps, true), 0x5f5a50, 0, 3.0995, -0.041, 1, 1, 1)
   const under = metal(bumps, false)
   bumps.wrapT = T.MirroredRepeatWrapping
-  put(sheet(3.24, 1.16), under, 0x86847e, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
+  put(sheet(3.24, 1.16), under, 0x5f5a50, 0, 2.7, -0.62, 1, 1, 1, Math.PI / 2)
   // Flat bars of blackened metal, darker than the sheet.
   const black = new T.MeshStandardMaterial({ metalness: 0.75, roughness: 0.7 })
   for (const y of mouldings) {
-    box(0, y, -0.032, 3.218, 0.0175, 0.018, 0x6a6862, black)
-    box(0, y - 0.0008, -0.0315, 3.216, 0.0135, 0.021, 0x5e5c56, black)
+    box(0, y, -0.032, 3.218, 0.0175, 0.018, 0x494742, black)
+    box(0, y - 0.0008, -0.0315, 3.216, 0.0135, 0.021, 0x403e39, black)
   }
   for (const [a, b] of chevrons) {
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
     const turn = Math.atan2(dy, dx)
-    put(cube, black, 0x504e48, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -0.0345, Math.hypot(dx, dy) + 0.004, 0.0112, 0.013, 0, turn) // prettier-ignore
+    put(cube, black, 0x3a3833, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -0.0345, Math.hypot(dx, dy) + 0.004, 0.0112, 0.013, 0, turn) // prettier-ignore
   }
   // Broad marble strip and a checked pavement at the recessed leaf.
   box(0, 0.228, -0.197, 3.234, 0.012, 0.85, 0xb4aca0, stone)

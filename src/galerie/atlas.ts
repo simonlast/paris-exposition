@@ -11,10 +11,12 @@ export const atlas = {
   // White, for parts coloured by their vertices: flat, and fluted like a petal.
   plain: [576, 656, 32, 32, 1],
   petal: [640, 656, 128, 256, 1],
+  // One leaf, laid out flat from root to tip.
+  leaf: [1200, 656, 144, 288, 1],
   mosaic: [800, 656, 368, 368, 368 / (bay / 4)],
 }
 const { width, height } = atlas
-export type Tile = 'strip' | 'square' | 'plain' | 'petal' | 'mosaic'
+export type Tile = 'strip' | 'square' | 'plain' | 'petal' | 'leaf' | 'mosaic'
 // Texture coordinates of a point given as shares of a tile, up from its foot.
 export function spot(tile: Tile, a: number, b: number): [number, number] {
   const [x, y, w, h] = atlas[tile]

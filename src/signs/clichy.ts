@@ -55,7 +55,7 @@ export function clichySign(face: ClichyFace): () => Sign {
     if (face === 'front') return { ...raised, forms: lines(front) }
     if (face === 'east') {
       // Edges in pixels of A45571X, 81 to the metre along the wall. The name sits
-      // near the middle of the raised part, with clear wall above, below and between.
+      // a little north of the middle of the raised part.
       // prettier-ignore
       const name: Mark[][] = [
         [['P', 650, 661], ['L', 664, 674], ['A', 678, 688], ['C', 691.5, 701], ['E', 705, 714]],
@@ -95,7 +95,7 @@ export function clichySign(face: ClichyFace): () => Sign {
         ...strip(at(-0.012, -0.008, 0.088, 0.135, 62, 298, 26), t),
         ...strip(
           [
-            [0.012, -0.2 * k],
+            [0.012, -0.185 * k],
             [0.012, 0.19 * k],
           ],
           t,

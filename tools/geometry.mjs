@@ -5,6 +5,7 @@ import { assemble } from './assemble.mjs'
 import { measure, trackGeometry } from './geometryMemory.mjs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { bakeLawns, lawnsApart } from './lawnMap.mjs'
+import { bakeSolids } from './solidMap.mjs'
 import { gunzipSync } from 'node:zlib'
 import { checkGardenRoots } from '../tests/gardenRoots.mjs'
 import { checkStandardSeats } from '../tests/standardSeats.mjs'
@@ -18,7 +19,7 @@ import { checkAbutmentSightlines } from '../tests/abutmentSightlines.mjs'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 const server = await createServer({
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true },
 })
 const mod = (file) => server.ssrLoadModule('/src/' + file + '.ts')
@@ -52,10 +53,16 @@ try {
   // Where visitors walk on grass. With --write the map is made again,
   // at the very end: Vite would load the changed parts of the scene afresh.
   const lawns = new URL('../src/lawns.json', import.meta.url)
-  const { text } = await bakeLawns(full, beds, mod)
+  const solid = await bakeSolids(full, mod)
+  const { text } = await bakeLawns(full, beds, mod, solid.map)
   const write = process.argv.includes('--write')
   const apart = write ? 0 : lawnsApart(text, await readFile(lawns, 'utf8'))
   assert.ok(apart < 10, `${apart.toFixed()} m² of lawn changed. Run node tools/lawns.mjs`)
+  // The same for solid things off the grass.
+  const solids = new URL('../src/solids.json', import.meta.url)
+  const known = write ? solid.text : await readFile(solids, 'utf8')
+  const moved = lawnsApart(solid.text, known) + lawnsApart(solid.text, known, 1)
+  assert.ok(moved < 10, `${moved.toFixed()} m² beside solid things changed. Run node tools/lawns.mjs`)
   checkAbutmentSightlines(full, updateLamps, plants)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   checkPalais(full)
@@ -168,7 +175,10 @@ try {
     'Check for duplicate portal grids or instance data',
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')
-  if (write) await writeFile(lawns, text)
+  if (write) {
+    await writeFile(lawns, text)
+    await writeFile(solids, solid.text)
+  }
 } finally {
   tracker.stop()
   await server.close()

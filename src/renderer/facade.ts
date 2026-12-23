@@ -2,6 +2,7 @@ import * as T from 'three'
 import { file } from '../files.ts'
 import { finishes, steps } from '../finishes.ts'
 import { loadScans, scanGLSL } from './scans.ts'
+import { arrive } from '../arrive.ts'
 
 // Building surfaces for every part placed by the kit. One program covers
 // plaster, stone, timber, zinc, slate, paint, gilding and glazing, so adding
@@ -10,7 +11,7 @@ const size = 1024
 const layers = 5
 
 async function strip(name: string) {
-  const response = await fetch(file('./bridge/' + name + '.webp'))
+  const response = await arrive(file('./bridge/' + name + '.webp'))
   if (!response.ok) throw Error('Cannot load ' + name)
   return createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',

@@ -1,6 +1,33 @@
 {
+ "A45406S": {
+  "supports": [
+   "43m"
+  ],
+  "shows": "The garden of Moser et fils: ring of water, canal, jars and rhododendrons."
+ },
+ "A45409S": {
+  "supports": [
+   "94",
+   "94b"
+  ],
+  "shows": "The east end of the Ville de Paris, two bird cages and the marble works.",
+  "files": [
+   "paintings/ville-marble.webp"
+  ]
+ },
+ "A45410S": {
+  "supports": [
+   "94",
+   "94b"
+  ],
+  "shows": "The same garden from further left.",
+  "files": [
+   "paintings/ville-marble.webp"
+  ]
+ },
  "A45436X": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120"
@@ -13,8 +40,18 @@
   ],
   "shows": "The same house in June before its glazed figures were hung, with two roofs over the porch, tubs and folding chairs."
  },
+ "A45440": {
+  "supports": [
+   "120j",
+   "120i",
+   "120h",
+   "120"
+  ],
+  "shows": "The river walk with the oven stack of the bakery, the terrace of brick piers and flower pots, and the inn and the bourgeois house behind."
+ },
  "A45441": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120"
@@ -56,18 +93,34 @@
  },
  "A45611S": {
   "supports": [
-   "128"
+   "128",
+   "120j"
   ],
   "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
  },
  "A45613S": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120f",
    "120"
   ],
   "shows": "The river side of the village row: the inn, the bourgeois house with tiles, shutters, stable door and terrace, the weaver's house with its curved window, and the west gable of the town hall."
+ },
+ "A45615S": {
+  "supports": [
+   "120q",
+   "120"
+  ],
+  "shows": "The alley of the graveyard: tombs in two rows, the Robin tomb with its iron scrolls, the gable with the pall and the open arch at the end."
+ },
+ "A45616S": {
+  "supports": [
+   "120q",
+   "120"
+  ],
+  "shows": "The same alley of the graveyard."
  },
  "A45617": {
   "supports": [
@@ -78,6 +131,9 @@
  },
  "A45619S": {
   "supports": [
+   "120l",
+   "120i",
+   "120j",
    "120h",
    "120g",
    "120"
@@ -86,6 +142,7 @@
  },
  "A45620S": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120"
@@ -178,6 +235,32 @@
   ],
   "shows": "The front of the Maison d’Alsace, gateway, great window and beds."
  },
+ "A45710S": {
+  "supports": [
+   "96"
+  ],
+  "shows": "The same front, a moment apart.",
+  "files": [
+   "paintings/morance-fresque.webp",
+   "paintings/morance-editions.webp",
+   "paintings/morance-fondeurs.webp"
+  ]
+ },
+ "A45711S": {
+  "supports": [
+   "96"
+  ],
+  "shows": "The front of Morancé and Corcellet with its three frescoes, gates and windows.",
+  "files": [
+   "paintings/morance-fresque.webp",
+   "paintings/morance-editions.webp",
+   "paintings/morance-fondeurs.webp",
+   "paintings/morance-print-1.webp",
+   "paintings/morance-print-2.webp",
+   "paintings/morance-print-3.webp",
+   "paintings/morance-print-4.webp"
+  ]
+ },
  "A46137S": {
   "supports": [
    "H"
@@ -217,6 +300,20 @@
    "sculpture/honour-trades-normal.webp",
    "sculpture/honour-trades-shade.webp"
   ]
+ },
+ "A47053S": {
+  "supports": [
+   "132",
+   "120"
+  ],
+  "shows": "The same view of the school a moment earlier, in flatter light."
+ },
+ "A47054S": {
+  "supports": [
+   "132",
+   "120"
+  ],
+  "shows": "The school of the village from the west: porch on two round columns, eaves with pear bulbs, the octagon with its tiled panels, terrace, steps and flower boxes."
  },
  "A47106S": {
   "supports": [
@@ -273,6 +370,15 @@
   "shows": "Gruber's window in the round salon.",
   "files": [
    "paintings/club-gruber.webp"
+  ]
+ },
+ "A47657S": {
+  "supports": [
+   "94"
+  ],
+  "shows": "The portal with its marble, the two stoneware vases and the fountain between chestnuts.",
+  "files": [
+   "paintings/ville-marble-portal.webp"
   ]
  },
  "A47901SX": {
@@ -373,6 +479,7 @@
  },
  "A47989S": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120f",
@@ -424,6 +531,23 @@
    "120n"
   ],
   "shows": "The town hall along the village street: hood, clock, bell tower with its bells, brick front and steps, beside the bay window of the Maison de Tous."
+ },
+ "A47999": {
+  "supports": [
+   "120l",
+   "120j",
+   "120i",
+   "120"
+  ],
+  "shows": "The village street with the bakery: hanging board, thick pillars, red tiles and tables with white cloths; the inn, the town hall and the church tower beyond."
+ },
+ "A48000": {
+  "supports": [
+   "128",
+   "120j",
+   "120"
+  ],
+  "shows": "The street side of Ti Breiz: granite door with its stairs and parapet, the iron sign of the inn, the blue arched window and the gable; the bakery and the village street beyond."
  },
  "A48012": {
   "supports": [
@@ -586,6 +710,42 @@
   ],
   "licence": "Link only"
  },
+ "pop-00159085": {
+  "type": "photograph",
+  "title": "Ville de Paris · portal and right wing",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159085",
+  "licence": "Link only",
+  "shows": "The portal with the whole right wing and its reliefs. It gives the division of the wings.",
+  "supports": [
+   "94"
+  ]
+ },
+ "pop-00159086": {
+  "type": "photograph",
+  "title": "Ville de Paris · west end",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159086",
+  "licence": "Link only",
+  "shows": "The three doors of the west end, alike to those of the east end.",
+  "supports": [
+   "94"
+  ]
+ },
+ "pop-00159137": {
+  "type": "photograph",
+  "title": "Un Casin, Morancé and Corcellet · front and west side",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159137",
+  "licence": "Link only",
+  "shows": "The front from the avenue. Its camera checks the two of the Albert-Kahn plates.",
+  "supports": [
+   "96"
+  ]
+ },
  "pop-00159149": {
   "type": "photograph",
   "title": "Pavillon Suisse du Tourisme",
@@ -622,6 +782,18 @@
   "supports": [
    "88",
    "89"
+  ]
+ },
+ "pop-00159163": {
+  "type": "photograph",
+  "title": "Bernheim-Jeune · front",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159163",
+  "licence": "Link only",
+  "shows": "The front with its sign, the rounded niche and the steps. It proves which of the two houses this is.",
+  "supports": [
+   "85b"
   ]
  },
  "pop-00159171": {
@@ -760,6 +932,30 @@
   ],
   "licence": "Link only"
  },
+ "pop-00159518": {
+  "type": "photograph",
+  "title": "Ville de Paris · door",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159518",
+  "licence": "Link only",
+  "shows": "The great door by Baguès.",
+  "supports": [
+   "94"
+  ]
+ },
+ "pop-00159537": {
+  "type": "photograph",
+  "title": "Morancé and Corcellet · gates by Raymond Subes",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159537",
+  "licence": "Link only",
+  "shows": "Both leaves shut and square on. The pattern of the gates is drawn from it.",
+  "supports": [
+   "96"
+  ]
+ },
  "pop-00159542": {
   "type": "photograph",
   "title": "Pavillon des Postes et Télégraphes",
@@ -794,6 +990,18 @@
   "shows": "A door square on, with its ironwork.",
   "supports": [
    "89"
+  ]
+ },
+ "pop-00159568": {
+  "type": "photograph",
+  "title": "Bernheim-Jeune · niche",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159568",
+  "licence": "Link only",
+  "shows": "The niche with its bronze.",
+  "supports": [
+   "85b"
   ]
  },
  "pop-00159574": {
