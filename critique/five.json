@@ -1514,5 +1514,121 @@
         "first": "the missing deep shade of the terrace"
       }
     }
+  },
+  "release-41": {
+    "photo": {
+      "A47973": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "The front frieze burns white, as if lit from within"
+      },
+      "A46130S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "The kneeling woman on her marble block is missing"
+      },
+      "A73770X": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "The kneeling woman on her marble block is missing"
+      },
+      "A47960S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "The bust and every statue of the court are missing"
+      },
+      "A47098": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "The paving burns to blank white, and the figure is a lump"
+      },
+      "A45409S": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Smooth stone without joints or pits, and blank gravel"
+      },
+      "A47657S": {
+        "light": 1.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "The great vessel is a smooth, uncarved drum"
+      },
+      "A46149": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.5,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "Large flat leaves in even light, and an empty plinth"
+      },
+      "A45403": {
+        "light": 2.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "Leaves like black paper, and a burnt white forecourt"
+      },
+      "A45712S": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "Veranda roof and fence burn near white"
+      },
+      "A45619S": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "Blue-white ground, like snow"
+      },
+      "A47989S": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.5,
+        "first": "Distant houses as crisp as near ones, and ground like snow"
+      },
+      "A45489": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "The tall conifer is scraps, and ivy buries the pillars"
+      },
+      "A47212S": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "The piers burn to one blank white sheet"
+      }
+    }
   }
 }

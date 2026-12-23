@@ -622,38 +622,6 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · be
 
 **Next:** The open screen on the roof sits about half a metre lower and further left in the photograph.
 
-## A47098
-
-**Place Clichy · Gallery from the shops** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47098.webp" width="300" alt="Photograph A47098"> |  |
-| Outline score |  |
-
-**release 39, round 1: 3 of 4 off**
-
-layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
-
-1. The building is a dull middle grey beside glaring paving. The photograph's plaster is near white
-2. A row of about eleven equal chairs lines the bed. The photograph has one or two pieces at the left
-3. The near pillar comes forward to the paving in the photograph and divides the bed. Ours stands behind one unbroken kerb
-4. The seated figure is a clay dummy, upright, with a ball for a head. The photograph has pale stone, bowed over its knee on a tall white block
-5. Through the bays stand other buildings. The photograph has dark trees, a low white house and a large round shrub
-6. The kerb is a thin, clean, grey strip. The photograph has a thick, pale, stained one with plants spilling over it
-7. The flowers are large and in strong red and yellow, for small, dense, pale ones
-8. The letters are thick and dark, where the photograph has thin, pale strokes
-9. The soffit is blank, with an evenly spaced string of bulbs
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Lettering and roof line | fail | fail | One even, grey skin with soft blotches |
-| Pillars and beam | fail | fail | Ruler-sharp, uniform grey pillars |
-| Seated figure and chairs | fail | fail | A smooth clay dummy, and a row of equal chairs |
-| Flower bed | fail | fail | One unbroken, thin kerb before the pillar |
-
-**Next:** The building is a dull middle grey beside bright paving. The photograph's plaster is near white.
-
 ## A47133S
 
 **Guévrékian · Garden of water and light** · matters 3 of 5
@@ -754,6 +722,17 @@ layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 2.5 · light 2.5 · 
 | Row of towers and bench | fail | fail | Thin, separate strands with the rails showing |
 | Bust, chair and planter | fail | fail | No bust, and streaked gravel |
 | Bush and flower bed in front | fail | fail | A clipped dome of equal, small leaves |
+
+**release 41, round 1 blind judge: 3 of 4 off, new version kept**
+
+layout 3 · shape 2 · art 4 · materials 2.5 · planting 2 · light 2 · beauty 1.5
+
+1. The bust at the left and all the statues of the court are missing
+2. A dense wall of repeated trees fills the opening of the gallery, where the photograph has a deep dark space and a bright forecourt
+3. The bush in front is a clipped ball of equal pale leaves; the photograph's is loose, with glints of light
+4. Climbers are thin with bare rails, where the photograph has dense leafy columns
+5. The sunlit wall and the paving run close to blank white, and the paving is a stretched, streaky grain
+6. A dark chair and a large planter at the left edge that the photograph does not show
 
 **Next:** The bust at the left is missing until ours is good enough.
 
@@ -1046,6 +1025,49 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 6. Striped wall panels like stretched texture on the shop front, and a kite-shaped ornament in the window
 
 **Next:** The steps of the roof stand 15 to 40 cm higher in the photograph.
+
+## A47098
+
+**Place Clichy · Gallery from the shops** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47098.webp" width="300" alt="Photograph A47098"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The building is a dull middle grey beside glaring paving. The photograph's plaster is near white
+2. A row of about eleven equal chairs lines the bed. The photograph has one or two pieces at the left
+3. The near pillar comes forward to the paving in the photograph and divides the bed. Ours stands behind one unbroken kerb
+4. The seated figure is a clay dummy, upright, with a ball for a head. The photograph has pale stone, bowed over its knee on a tall white block
+5. Through the bays stand other buildings. The photograph has dark trees, a low white house and a large round shrub
+6. The kerb is a thin, clean, grey strip. The photograph has a thick, pale, stained one with plants spilling over it
+7. The flowers are large and in strong red and yellow, for small, dense, pale ones
+8. The letters are thick and dark, where the photograph has thin, pale strokes
+9. The soffit is blank, with an evenly spaced string of bulbs
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Lettering and roof line | fail | fail | One even, grey skin with soft blotches |
+| Pillars and beam | fail | fail | Ruler-sharp, uniform grey pillars |
+| Seated figure and chairs | fail | fail | A smooth clay dummy, and a row of equal chairs |
+| Flower bed | fail | fail | One unbroken, thin kerb before the pillar |
+
+**release 41, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The paving burns to near-blank white, without grain or stains
+2. The seated figure is a faceless lump, too low behind chairs, without its tall white plinth and in the wrong pose
+3. About ten equal chairs stand in rows; the photograph shows one or two
+4. The kerb is a clean grey strip, where the photograph has thick, chipped, stained pale masonry
+5. The flowers are too saturated and large, and the trees behind thin and yellow-green; the large shrub before the white building is missing
+6. Plaster and pillars are smooth, with edges like a ruler
+
+**Next:** The paving burns to near-blank white. The photograph's holds grain and stains.
 
 ## A47099
 
