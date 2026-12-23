@@ -627,6 +627,7 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
   )
   const look = on(f, 0.0, 1.625, 0.068, 0.12, -0.22)
   head(look, {
+    other: true,
     small: cell > 1 && 'skin',
     sheen: 'goods',
     build: cell > 1 ? [0.98, 0.99, 1] : undefined,

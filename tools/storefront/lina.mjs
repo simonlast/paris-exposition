@@ -414,7 +414,7 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
 function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, edge, feet }) {
   const f = frame(at, yaw, size)
   legs(f, feet, { top: 0.46, region: 'hose', shoe: 'dark', cell: 0.0155 })
-  const stance = bare(f, look, 1.02, arms, feet, { hair, small: 'skin', build: [0.93, 1.035, 1] })
+  const stance = bare(f, look, 1.02, arms, feet, { hair, small: 'skin', other: hair === 'brown' })
   const cloth = fallen(dayDress, stance, { waist, hem, skirt })
   wear(kit, cloth, f, region, { tint: 1.08, fill: 0.16 })
   // A band on the skirt, from one share of its length to another.

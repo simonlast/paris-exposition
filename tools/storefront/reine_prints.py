@@ -326,7 +326,7 @@ place('embroidery', over(im, cv2.resize(s, (w, h), interpolation=cv2.INTER_AREA)
 # Face, skin, hair and shoes of Fourrures MAX.
 old = np.asarray(Image.open(root / 'src/max.webp').convert('RGB'))
 regions = json.loads((root / 'tools/storefront/max.json').read_text())
-for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1352, 1356, None), ('hose', 1476, 1356, None), ('shoe', 1600, 1356, (70, 58, 54)), ('kid', 1724, 1356, (214, 206, 192)), ('hair', 1108, 1690, (96, 66, 46)), ('dark', 1352, 1690, (40, 32, 30))):
+for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1352, 1356, None), ('hose', 1476, 1356, None), ('shoe', 1600, 1356, (70, 58, 54)), ('kid', 1724, 1356, (214, 206, 192)), ('hair', 1108, 1690, (96, 66, 46)), ('dark', 1352, 1690, (60, 43, 35))):
     a, b, c, d = (round(q * S) for q in regions[{'kid': 'shoe', 'dark': 'hair'}.get(name, name)])
     im = old[b : b + d, a : a + c].astype(np.float32)
     if colour:

@@ -20,6 +20,9 @@ from scipy.ndimage import gaussian_filter, label, map_coordinates
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 
+from face_shape import face as shape
+from face_shape import step
+
 heads = Path(__file__).with_name('heads')
 scan, work = sys.argv[1], Path(sys.argv[2])
 work.mkdir(parents=True, exist_ok=True)
@@ -223,8 +226,8 @@ def sample():
     np.save(work / 'S.npy', S.astype(np.float32))
 
 
-def compose():
-    """Skin, neck and three ways to wear the hair."""
+def compose(kinds, face):
+    """Skin, neck and the ways to wear the hair, with one of the faces of face_shape.py."""
     h = 0.0008
     # Hair stands wider than the scan was sampled.
     wide = 15
@@ -259,6 +262,15 @@ def compose():
         ) * min(r)
 
     TH = np.degrees(np.arctan2(X, Z + 0.075))
+    # The marble's own face gives way to a shop figure's, joined before the ears.
+    ray = np.stack(np.meshgrid(np.radians([-66, 66]), lo[1] + h * np.arange(N[1]), np.arange(0.03, 0.1, 0.0005), indexing='ij'))
+    look = [(ray[2] * np.sin(ray[0]) - lo[0]) / h, (ray[1] - lo[1]) / h, (ray[2] * np.cos(ray[0]) - 0.075 - lo[2]) / h]
+    beside = np.where(map_coordinates(S0, look, order=1) < 0, ray[2], 0).max(2).mean(0)
+    beside = gaussian_filter(np.maximum(beside, 0.035), 9)
+    angle, high = np.radians(np.arange(-90, 90.1, 0.4)), lo[1] + h * np.arange(N[1])
+    made = shape(*np.meshgrid(angle, high, indexing='ij'), beside[None].repeat(len(angle), 0), face)
+    made = gaussian_filter(made, (0.5, 0.45)).astype(np.float32)
+    mask = (step(80, 62, np.abs(TH)) * step(-0.106, -0.094, Y) * step(0.085, 0.07, Y)).astype(np.float32)
     # The plain of cheek, brow and neck is evened out. Lids, nostrils, lips and ears keep every line.
     fine = (
         np.maximum.reduce(
@@ -275,6 +287,8 @@ def compose():
     S = S0 + (S - S0) * np.where(
         (Y * 100 > 7) | (np.abs(TH) > 60) & (Y > -0.02) & (np.abs(X) > 0.05), 1, fine
     )
+    radius = map_coordinates(made, [(TH + 90) / 0.4, (Y - lo[1]) / h], order=1, mode='nearest')
+    S = S * (1 - mask) + np.clip(0.9 * (np.hypot(X, Z + 0.075) - radius), -0.012, 0.012) * mask
     # hairline: lowest height of the hair for each direction
     HL = np.array(
         [
@@ -495,7 +509,10 @@ def compose():
             fs_.append(np.vstack([r[:, [0, 1, 2]], r[:, [0, 2, 3]]]))
         return V.astype(np.float32), np.vstack(fs_).astype(np.int32)
 
-    def make(name, skull, nhair=8000, wave=(0.029, 0.026, 0.0065)):
+    def make(kind, skull, nhair=8000, wave=(0.029, 0.026, 0.0065)):
+        name = kinds.get(kind)
+        if not name:
+            return
         cut(name, skull, 11000, nhair, 1.5, 2.6, wave)
         cut(name + '-small', skull, 4200, 2800, 3, 4, wave)
 
@@ -527,13 +544,6 @@ def compose():
         )
         ear &= np.abs(t) < 119.5
         over = np.where(ear & (over > -0.004), np.minimum(over, -0.001), over)
-        # Noses and faces of wax were daintier than the marble's: a tip 3 mm
-        # shorter and higher, and corners of the mouth that lift a little.
-        x, y, z = V.T.copy()
-        tip = np.exp(-((x / 0.015) ** 2) - ((y + 0.035) / 0.017) ** 2) * (z > -0.02)
-        corner = np.exp(-(((np.abs(x) - 0.021) / 0.008) ** 2) - ((y + 0.0655) / 0.007) ** 2) * (z > -0.03)
-        V[:, 1] += 0.0035 * tip + 0.0018 * corner
-        V[:, 2] -= 0.0032 * tip
         n = normals(V, Fc)
         A = V + n * lift
         hair = over[Fc].min(1) > 0
@@ -629,6 +639,15 @@ def compose():
     make('knot', knot)
 
 
-for step, made in ((read, 'raw'), (straighten, 'c2'), (clean, 'c3'), (sample, 'S'), (compose, None)):
-    if not made or not list(work.glob(made + '.np*')):
-        step()
+for stage, made in ((read, 'raw'), (straighten, 'c2'), (clean, 'c3'), (sample, 'S')):
+    if not list(work.glob(made + '.np*')):
+        stage()
+# One face for each run, by its place in this list, or all of them.
+faces = (
+    ('worth', {'waved': 'waved'}),
+    ('madrid', {'waved': 'waved-madrid'}),
+    ('suzy', {'slick': 'slick', 'knot': 'knot-suzy'}),
+    ('peche', {'knot': 'knot'}),
+)
+for face, kinds in [faces[int(k)] for k in sys.argv[3:]] or faces:
+    compose(kinds, face)

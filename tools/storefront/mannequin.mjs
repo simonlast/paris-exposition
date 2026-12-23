@@ -204,13 +204,14 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
     }
     return o.done()
   }
-  // A carved head in metres from the bridge of the nose, facing +z: the face of
-  // Hiram Powers's Greek Slave, from the Smithsonian's open scan (heads/README.md).
+  // A carved head in metres from the bridge of the nose, facing +z, with one of
+  // four faces after Siegel's figures of about 1925 (heads/README.md).
   // hat presses the hair flat under a close hat.
   // build makes a face rounder or longer, as each firm had its own girls.
   // sheen is the finish of the hair, 'goods' where the glossy things of a shop are full.
   // small thins out a head that is seen from afar, or only its skin with 'skin'.
   // Its hair is waved and short, drawn to a knot, or slick as on Siegel's figure.
+  // other gives the second face for that hair: narrow with waves, long with a knot.
   function head(
     at,
     {
@@ -221,6 +222,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       crop = -0.19,
       small = false,
       hat = false,
+      other = false,
       sheen = 'gloss',
       build = [0.95, 1.02, 1],
       onto,
@@ -228,7 +230,7 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
   ) {
     const stretch = V(...build)
     const frame = at.clone().multiply(new Matrix4().makeScale(stretch.x, stretch.y, stretch.z))
-    const style = slick ? 'slick' : knot ? 'knot' : 'waved'
+    const style = slick ? 'slick' : (knot ? 'knot' : 'waved') + (other ? (knot ? '-suzy' : '-madrid') : '')
     const { skin } = carved(style + (small ? '-small' : '')),
       { hair: locks } = carved(style + (small === true ? '-small' : ''))
     const gap = (q) => onto(q.clone().multiply(stretch))
