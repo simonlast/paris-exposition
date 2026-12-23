@@ -311,9 +311,9 @@
   },
   "concorde-bordeaux": {
     "shape": "d6d68947b7c4879d",
-    "verdict": "pass",
+    "verdict": "fail",
     "bad": 3,
-    "worst": "7: open seam along the shoulders. In place she is 100 m beyond the last ground a visitor reaches; from the front quarters the critic found nothing wrong",
+    "worst": "7: open seam along the shoulders",
     "ratios": {
       "plate": "PH73550",
       "head": [
@@ -337,9 +337,9 @@
   },
   "concorde-nantes": {
     "shape": "2328066fcbc62ebf",
-    "verdict": "pass",
+    "verdict": "fail",
     "bad": 3.5,
-    "worst": "7: hollow and plain behind. In place she is 100 m beyond the last ground a visitor reaches, who sees the front quarters 1.3 degrees tall; from there the critic found nothing wrong",
+    "worst": "7: hollow and plain behind, the neck a post",
     "ratios": {
       "plate": "PH73563",
       "head": [

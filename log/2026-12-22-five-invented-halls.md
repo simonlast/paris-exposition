@@ -29,4 +29,4 @@ Plots 72, 73, 74, 101 and 103 were tall made-up halls. The report's plans VI and
 
 ## Open
 - The winged figures of the Élégance, if a sharper picture is found.
-- Statues that have not passed the check from all sides rest and are not drawn. `resting` in `src/sculptureSites.ts` names them. From these plots: the peacock of Limoges (holes behind, stick for a leg, no eye) and the panel of roses.
+- Statues that have not passed the check from all sides rest and are not drawn. `resting` in `src/sculptureSites.ts` names them. From here: the seated towns of the Concorde (open seams behind), the peacock of Limoges (holes behind, stick for a leg, no eye) and the panel of roses.
