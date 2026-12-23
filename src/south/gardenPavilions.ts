@@ -925,7 +925,7 @@ function contemporary() {
   })
 }
 // The eight-sided walls, cornice and lead dome that both houses share.
-const plain = 0xf1ede3
+const plain = 0xeeece7
 function domed(museum: boolean) {
   const { half, cut, string: line, soffit, top } = musee
   // The museum's doors stand back in its corners, under a straight cornice.
