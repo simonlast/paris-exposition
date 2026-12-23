@@ -28,8 +28,9 @@ Between the club, Moser and the Ville de Paris lies a garden of two eight-sided 
 - **Camera.** Solved on the lawns of the plan, the paths, the terrace and the club's front: eight points within 15 pixels of a picture 968 wide. The eye stood 1.4 m above the gravel, 15 m east of the middle.
 - **From the plate.** The southern pair of arbours (3.1 m wide, 2.75 m to the eave), the benches with lattice backs, the urns, picket baskets, rose hoops, slab, wire hoops and the cut edge of the turf.
 - **From plan VI.** All outlines, the northern benches, the flags. The northern arbours repeat the southern ones: the plate shows the edge of one.
+- **Behind Moser's bank.** The "glazed kiosk" that A45406S shows over the rhododendrons is the southern arbour: posts with lattice, eave and bent rafters, 26 m from the camera. It gives the paint, a dull blue-green, and proves that the bank ended before the arbour. The photograph has the eave about half a metre higher than plate L, because the ground rose there and ours is level.
 - **Plants.** The plate shows their shapes and tones: round broad-leaved bushes, low dark beds with a pale edging, tall pale spikes in the strips. The kinds and colours are chosen to match and are inferred. The turf stands 4 cm above the gravel. At 7.5 cm its cut edge read as a black kerb.
-- **Inferred.** Every colour, since the plate is black and white. Lattice and urns have the tone they have beside the club's wall. The cells at the ends are drawn 1.24 m wide, between the plan (1.9) and the plate (1.1).
+- **Inferred.** Every other colour, since the plate is black and white. Lattice and urns have the tone they have beside the club's wall, and only the lattice has a colour photograph. The cells at the ends are drawn 1.24 m wide, between the plan (1.9) and the plate (1.1).
 
 ## Neighbours
 
@@ -47,4 +48,4 @@ Between the club, Moser and the Ville de Paris lies a garden of two eight-sided 
 - The colours of the hall. No colour plate shows more of it than the wall round Gruber's window.
 - Checked on 22 December against the rule on made-up things: every carved, painted and glazed work here is on a plate. Nothing had to go.
 - The commemorative plaque by Expert and Sarrabezolles at the back of the gallery.
-- Ploquin's garden: the west slab and hoops were not on the plate, so only the east end has them. The four square things in the bites of the northern flags (plan VI) are not known and left out, and so are the gardener's barrow and the lamp post wound with leaves near the club's right porch, whose foot is hidden. The southern flags of the plan lie where A45406S shows Moser's bank, which wins.
+- Ploquin's garden: two thin hoops and a low lattice stand east of the southern arbour in A45406S and are not built. The west slab and hoops were not on the plate, so only the east end has them. The four square things in the bites of the northern flags (plan VI) are not known and left out, and so are the gardener's barrow and the lamp post wound with leaves near the club's right porch, whose foot is hidden. The southern flags of the plan lie where A45406S shows Moser's bank, which wins.

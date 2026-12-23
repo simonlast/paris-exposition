@@ -525,7 +525,7 @@ function banks() {
   grow('rhododendron', open)
   grow('rhododendronGreen', green)
   // Evergreens close the bank behind.
-  for (const [x, z, q, h] of [[6.2, -11, 1.2, 2.2], [8.6, -9.4, 1.2, 2.4], [11.4, -9.2, 1.1, 2.2], [14.2, -8.6, 1.2, 2.2], [17.6, -7.8, 1.1, 2.0], [20.8, -7.0, 1.0, 1.9], [24, -6.3, 1, 2.0]]) bush(x, z, q, h, rise(x, z))
+  for (const [x, z, q, h] of [[6, -9.7, 0.9, 2.2], [8.4, -8.6, 1, 2.4], [10.9, -7.6, 1, 2.2], [13.5, -6.6, 1, 2.2], [15.8, -5.7, 0.8, 2.0]]) bush(x, z, q, h, rise(x, z))
 }
 function border() {
   marigolds.forEach((line, k) => {
