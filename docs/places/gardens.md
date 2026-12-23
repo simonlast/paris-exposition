@@ -68,6 +68,7 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
 - Place Clichy's gallery is settled from A45571X, A45590 and A45568S, solved together. Two rows of pillars at x 47.8 and 50.55, and z 165.4, 169.95, 172.05 and 177.4; beam 3.34 m above the floor, roof 4.02. There is no third row: what looked like one is the eastern row. The lawn pavilion's red and gold posts stand 5.4 and 6.4 m from its middle. Don't fit any one of these cameras alone.
 - Place Clichy is one smooth pale coat, with no joints or blotches (A45571X, A45499S): its two plaster colours are named `coat` in `src/finishes.ts`. The arcade's planters are 44 cm high and 1.46 m wide, read from A47099.
+- Place Clichy's roof steps are its outline moved in by 1.45 and 2.75 m (`inset` in `src/clichy.ts`), measured on the cut corners in A45499S. Don't scale the outline: that makes the cut corners too long.
 - The drawing in the open screen on Place Clichy's roofs, a fountain between saplings, is traced in `screenRods` in `src/clichy.ts` from A45571X laid flat on its four clipped corners.
 - The beds of Place Clichy's gallery (`beds` in `src/clichySites.ts`) stop for the way through. From the front: red pelargoniums, a grey-blue ribbon, then cannas and mixed flowers. A45571X.
 - The woman with the sword stands at (36.47, 170.5). A45568S and A45590 agree on it. In A45571X she then stands about 2% of the width too far right.
