@@ -42,7 +42,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · be
 | 05 basin | fail | fail | blank water |
 | 06 shrubs and trees | fail | fail | leaves all alike |
 
-**Next:** The spire is cream and black. The photograph has one dark lattice with the sky glittering through every facet.
+**Next:** The scales of the roof are brown on their undersides, and the photograph has them pale.
 
 ## A47136S
 
@@ -312,7 +312,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 2.5 · planting 2.5 · light 2.5 �
 | 05 | fail | fail | empty plinth, extra jar |
 | 06 | fail | fail | pale blue sheet |
 
-**Next:** The light was opened by most of a stop after release 32, where the porch looked like slate. Nobody has judged it since.
+**Next:** The water is pale and shows the sky. The photograph's is dark: the crowns above it stand in it.
 
 ## A47908
 
@@ -657,7 +657,7 @@ layout 2 · shape 2.5 · art 3.5 · materials 2.5 · planting 2 · light 2 · be
 7. The bush in the tub has square leaves
 8. A row of benches stands at the right where the photograph shows one
 
-**Next:** The light was opened by most of a stop after release 32. Nobody has judged it since.
+**Next:** The four winged youths and kneeling girls now follow this plate limb by limb, but their faces and hands are plain.
 
 ## A45678S
 
@@ -1119,7 +1119,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Right side: the photograph has a full, dark fir against the house, a tall pale lamp mast in front of it and a deep bank of trees and bamboo behind. The scene has thin, stiff firs with bare gaps, no mast, and an open view to a pale building with a grey roof.
 3. Wood and surfaces: the photograph shows greyed, uneven fence boards, rough bark gateposts and pale worn shingle roofs. The scene has clean yellow boards, smooth brown posts and evenly orange, sharply patterned wall panels.
 
-**Next:** A full, dark fir stands against the house in the photograph, with a tall pale lamp mast before it.
+**Next:** The tower still shows about 40 pixels of 900 too far left and a sixth too wide. Its own place is certain, so the house and this camera are next to be checked against the plan.
 
 ## A45712S
 

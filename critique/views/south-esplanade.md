@@ -2874,7 +2874,7 @@ layout 1 · shape 2 · art 2 · materials 3 · light 2.5 · beauty 2
 6. The band on the floor is raised blocks with a raised inner panel; the photograph has flush bands
 7. The seat at the right is a crude stool without its patterned back
 
-**Next:** In release 32 the hall seemed to glow and the floor burnt out. The light is lower now, the floor paler and the vase warmer. Nobody has judged it since.
+**Next:** The floor by the door is brighter than on the plate, because our sun comes through the front doors.
 
 ## A46334S
 
@@ -3594,7 +3594,7 @@ layout 1 · shape 2 · art 2.5 · materials 2 · planting 2.5 · light 1.5 · be
 7. From the garden at the right, sky shows through a gap under the thatched gable, and a dark bar hangs between two roofs
 8. The marble of the first pillar at the right is a blurred print from two metres
 
-**Next:** The two leading dancers of the left panel wear long skirts. In the photograph their robes end at the knee, and bare legs stride below.
+**Next:** The three children at the right run together, and the second dancer's raised foot has no toes.
 
 ## A46723S
 

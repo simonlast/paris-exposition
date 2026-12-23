@@ -34,7 +34,11 @@ test('Porte d’honneur keeps eight openings and a broad central route through s
         continue
       }
       // One side of each iron pier is free.
-      for (let i = -2; i <= 2; i += 0.25) assert(walkable(x + 0.85, z + i), `gateway ${j} at ${i}`)
+      // The first one west has a barrier on both, as in CNAM-II-10.
+      const barred = sign < 0 && j === 0
+      let free = true
+      for (let i = -2; i <= 2; i += 0.25) free &&= walkable(x + 0.85, z + i)
+      assert(free !== barred, `gateway ${j}`)
       assert(!hit([x + 0.85, 1.62, z - 2], [0, 0, 1], 4))
       assert(!walkable(x + sign * 3.37, z - 5.5))
       assert(hit([x, 1, z - 5.5], [sign, 0, 0], 4))

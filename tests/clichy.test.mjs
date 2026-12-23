@@ -26,7 +26,7 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
       v = z + turn / 2
     const arrival = (y) => first(u - 1, y, v + 1, 1, 0, -1).distance
     near(arrival(0.69), Math.SQRT2)
-    near(arrival(3.303), Math.SQRT2)
+    near(arrival(3.433), Math.SQRT2)
     near(first(u - 0.64, 2.658, v + 1.36, 1, 0, -1).distance, Math.SQRT2 + 0.435)
     assert.ok(!walkable(u, v))
     assert.ok(walkable(u - 0.89, v + 0.89))

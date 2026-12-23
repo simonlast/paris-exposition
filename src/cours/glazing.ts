@@ -28,9 +28,7 @@ export const thinGlass = `float gleam=min(1.,dot(totalSpecular,vec3(.3,.5,.2)));
   diffuseColor.a=cover;
   #include <opaque_fragment>`
 
-// A clear sheet. One tinted green, by more than a tenth, is a great window
-// among trees: from outside it mirrors their crowns and trunks against the
-// sky, on a plane 9 m before the glass, and dims the room behind.
+// A clear sheet.
 export function plateGlass(s: Shader) {
   s.vertexShader =
     'varying vec3 vSheet;\n' +
@@ -66,43 +64,10 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
         `#include <lights_fragment_end>
         #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
           // An upright sheet mirrors trees, fronts and gravel. See houseGlass.ts.
-          if(upright>.5&&vColor.g-vColor.r<=.1) reflectedLight.indirectSpecular=houseShine(vSheet,normal,vViewPosition);
+          if(upright>.5) reflectedLight.indirectSpecular=houseShine(vSheet,normal,vViewPosition);
         #endif`,
       )
-      .replace(
-        '#include <opaque_fragment>',
-        `if(vColor.g-vColor.r>.1){
-         diffuseColor.rgb=vec3(.002);
-         vec3 ray=normalize(vSheet-cameraPosition);
-         if(ray.z<0.){
-           vec2 pane=floor(vSheet.xy*vec2(1.1,1.)),lean=vec2(speck(pane),speck(pane+9.))-.5;
-           ray.xy+=lean*.03+.006*sin(vSheet.yx*vec2(5.1,4.3));
-           vec2 at=vSheet.xy+ray.xy/max(.12,-ray.z)*9.;
-           float far=length(fwidth(at));
-           float mass=drift(at*.42)*.6+drift(at*1.1+3.)*.4;
-           float fine=mix(drift(at*vec2(5.,6.5))*.6+drift(at*13.+5.)*.4,.5,smoothstep(.06,.3,far));
-           float crown=smoothstep(2.,6.,at.y)*.5+mass*.62+(fine-.5)*.42;
-           float leaf=smoothstep(.4,.62,crown);
-           float bole=0.;
-           for(int i=0;i<4;i++){
-             float x=-175.+7.3*float(i)+1.7*sin(float(i)*2.6)+.05*at.y+.12*sin(at.y*1.3+float(i));
-             bole=max(bole,1.-smoothstep(.16,.24,abs(at.x-x-floor((at.x+175.)/29.2)*29.2)));
-           }
-           bole*=1.-smoothstep(6.,10.,at.y);
-           float hedge=1.-smoothstep(.4,.8,at.y-1.3*drift(vec2(at.x*.5,2.)));
-           float lit=leaf*smoothstep(.42,.95,mix(mass,fine,.45))*drift(at*.5+11.);
-           float open=(1.-leaf)*(1.-bole)*(1.-hedge)*smoothstep(1.,5.,at.y+2.*mass);
-           // Crowns give back a small part of the light the open sky does, so
-           // they stay dark whatever the exposure is.
-           vec3 above=dot(totalSpecular,vec3(.3,.5,.2))*vec3(2.5,2.6,2.65);
-           vec3 green=above*(vec3(.11,.125,.1)+vec3(.26,.3,.17)*lit);
-           totalSpecular=mix(green,min(above,vec3(.75)),open);
-           diffuseColor.a=mix(.12,.9,smoothstep(3.7,4.3,vSheet.y));
-         }else diffuseColor.a=.05;
-         totalDiffuse=diffuseColor.rgb;
-       }
-       ${thinGlass}`,
-      )
+      .replace('#include <opaque_fragment>', thinGlass)
 }
 
 type Shader = { vertexShader: string; fragmentShader: string }
@@ -172,10 +137,13 @@ export function leadedGlass(s: Shader) {
          clear=max(clear,max(hall,inner));
          // On dark facets some panes catch a little more light than others.
          float fleck=paneChance(pane+31.).x;
-         diffuseColor.rgb*=mix(vec3(.095,.103,.106),vec3(.402,.451,.407),clear);
+         diffuseColor.rgb*=mix(vec3(.19,.207,.215),vec3(.35,.385,.375),clear);
          diffuseColor.rgb*=1.+4.*(1.-clear)*near*fleck*fleck*fleck;
          diffuseColor.rgb*=mix(vec3(.62,.68,.7),vec3(1.12,1.1,1.07),chance.z);
-         diffuseColor.a=mix(mix(.66,.9,chance.x*.85+field.x*.15)+.12*dust,mix(.22,.5,chance.x),clear);
+         // Where two sheets happen to stand in line, the sky glitters through a handful
+         // of panes together, more towards the foot of a facet. A45677.
+         float open=smoothstep(.5,.75,.55*field.y+.45*fleck)*near;
+         diffuseColor.a=mix(mix(.42,.7,chance.x*.6+field.x*.4)*(1.-.75*open)+.1*dust,mix(.2,.5,chance.x),clear);
          // Looking up from the hall, the sky fills the panes. An eye used to the
          // dim hall would see it plain white and lose the leads, as if the roof
          // were open. Each sheet holds back most of it, as plate 154 of La
@@ -203,7 +171,7 @@ export function leadedGlass(s: Shader) {
         `// Bevels and dust throw sunlight about, so a facet turned to the sun
          // goes white while its neighbours only dim what stands behind them.
          float struck=dot(reflectedLight.directDiffuse,vec3(.3,.5,.2))/max(.02,dot(diffuseColor.rgb,vec3(.3,.5,.2)));
-         float white=clear*(1.-lead)*smoothstep(.04,.13,struck*(.8+.4*chance.z));
+         float white=.7*clear*(1.-lead)*smoothstep(.04,.13,struck*(.8+.4*chance.z));
          diffuseColor.a=mix(diffuseColor.a,.93,white);
          totalDiffuse=reflectedLight.directDiffuse*(1.+2.9*white)+reflectedLight.indirectDiffuse*mix(.45,1.,white);
          totalDiffuse*=1.-.76*hall;
