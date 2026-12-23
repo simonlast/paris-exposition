@@ -197,7 +197,14 @@ const zip = async () => {
 }
 await Promise.all(Array.from({ length: 4 }, zip))
 say(`${files.length} files, ${megabytes(bytes)}`)
-// Everything that the page read, whatever it is.
+// Everything that the page read, whatever it is. Only the part of Marquetry that draws may
+// change without new files: it makes no shape. If it ever did, the page would miss that shape
+// by its mark and cut it itself.
+const draws = new Set(
+  'again blend chooser gl glsl kept lists reading ready room sheet store support switches webgpu'
+    .split(' ')
+    .map((name) => `src/marquetry/${name}.ts`),
+)
 const used = [
   ...new Set([
     ...[...server.environments.client.moduleGraph.idToModuleMap.values()]
@@ -211,6 +218,6 @@ const used = [
     ...['library', 'makeLibrary', 'pieces', 'reach'].map((name) => `tools/${name}.mjs`),
     'package-lock.json',
   ]),
-]
+].filter((file) => !draws.has(file))
 writeFileSync(list, JSON.stringify(Object.fromEntries(used.map((file) => [file, digestOf(file)]))))
 process.exit()
