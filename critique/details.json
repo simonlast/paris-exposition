@@ -13795,5 +13795,229 @@
     0.8
    ]
   }
+ ],
+ "A45406S": [
+  {
+   "name": "Bank of rhododendrons",
+   "box": [
+    0.05,
+    0.38,
+    0.45,
+    0.7
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Stone jars and bench",
+   "box": [
+    0.3,
+    0.45,
+    0.52,
+    0.73
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Canal and slabs",
+   "box": [
+    0.38,
+    0.5,
+    0.8,
+    0.74
+   ]
+  },
+  {
+   "name": "Leaves in the ring of water",
+   "box": [
+    0.05,
+    0.7,
+    0.95,
+    0.93
+   ]
+  },
+  {
+   "name": "Rim and pebble round",
+   "box": [
+    0.33,
+    0.8,
+    0.75,
+    0.97
+   ]
+  },
+  {
+   "name": "Conifers and lawn",
+   "box": [
+    0.73,
+    0.38,
+    0.96,
+    0.72
+   ]
+  }
+ ],
+ "A45409S": [
+  {
+   "name": "Polygonal end and marble",
+   "box": [
+    0.18,
+    0.15,
+    0.75,
+    0.5
+   ]
+  },
+  {
+   "name": "Door with its grille",
+   "box": [
+    0.41,
+    0.33,
+    0.55,
+    0.76
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Two cages",
+   "box": [
+    0.63,
+    0.57,
+    0.99,
+    0.85
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Beds and gravel",
+   "box": [
+    0.03,
+    0.7,
+    0.8,
+    0.99
+   ]
+  },
+  {
+   "name": "Hedges, tile wall and portico",
+   "box": [
+    0.65,
+    0.28,
+    0.98,
+    0.66
+   ]
+  }
+ ],
+ "A47657S": [
+  {
+   "name": "Marble field and cornice",
+   "box": [
+    0.38,
+    0.1,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "name": "Door frame",
+   "box": [
+    0.42,
+    0.4,
+    0.65,
+    0.78
+   ]
+  },
+  {
+   "name": "Left vase",
+   "box": [
+    0.33,
+    0.48,
+    0.43,
+    0.8
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Fountain and its boxes",
+   "box": [
+    0.38,
+    0.5,
+    0.65,
+    0.92
+   ],
+   "walk": 4
+  },
+  {
+   "name": "Left hedge, shrubs and trunk",
+   "box": [
+    0.03,
+    0.58,
+    0.3,
+    0.97
+   ]
+  },
+  {
+   "name": "Right hedge and chairs",
+   "box": [
+    0.7,
+    0.58,
+    0.98,
+    0.99
+   ],
+   "walk": 4
+  }
+ ],
+ "A45711S": [
+  {
+   "name": "Scalloped gable",
+   "box": [
+    0.18,
+    0.08,
+    0.76,
+    0.5
+   ]
+  },
+  {
+   "name": "Large fresco",
+   "box": [
+    0.42,
+    0.18,
+    0.6,
+    0.34
+   ]
+  },
+  {
+   "name": "Arch, rosette and gates",
+   "box": [
+    0.36,
+    0.36,
+    0.66,
+    0.86
+   ],
+   "walk": 5
+  },
+  {
+   "name": "Left window with prints",
+   "box": [
+    0.18,
+    0.6,
+    0.42,
+    0.88
+   ],
+   "walk": 3
+  },
+  {
+   "name": "Right window",
+   "box": [
+    0.62,
+    0.6,
+    0.8,
+    0.88
+   ]
+  },
+  {
+   "name": "Pavement and kerb",
+   "box": [
+    0.05,
+    0.84,
+    0.95,
+    0.99
+   ]
+  }
  ]
 }

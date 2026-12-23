@@ -5,6 +5,7 @@ import { inscribe } from '../signs/relief.ts'
 import { group, groundForm } from '../kit.ts'
 import { paper, painting } from '../paintings.ts'
 import { edge, gate, level, lining, planters, slopes, stairs, statue, terrace } from './clubPlan.ts'
+import { floorOf, fromClub, moranceHit } from './morancePlan.ts'
 import { porchPictures, waysOut } from './clubPorch.ts'
 import { drumPanels, windowLine } from './clubHall.ts'
 
@@ -84,7 +85,7 @@ export function clubGarden() {
     [-20.4, -16.6, 1.7, 3.8],
     [-23.2, -16.8, 2.0, 4.8],
   ])
-    bush(x, z, r, h, level(x, z, false))
+    if (!moranceHit(...fromClub(x, z), 0.6 * r)) bush(x, z, r, h, level(x, z, false))
   // Low clumps hug the jambs of both ways through (A45586).
   for (const { x, z, out, half } of waysOut)
     for (const side of [-1, 1])
@@ -97,7 +98,7 @@ function ground() {
   // Gravel over the whole terrace and down the slope to the court.
   const { left, right, z } = edge
   const run = slopes.run
-  const cell = 0.5
+  const cell = 0.36
   groundForm(
     'club',
     () => {
@@ -107,6 +108,15 @@ function ground() {
       const p = g.attributes.position
       for (let i = 0; i < p.count; i++) p.setY(i, level(p.getX(i), Math.min(z, p.getZ(i)), false) - 0.004)
       g.computeVertexNormals()
+      // The house of Morancé has floors of its own.
+      const index = [...g.index!.array]
+      const kept: number[] = []
+      for (let i = 0; i < index.length; i += 3) {
+        const three = index.slice(i, i + 3)
+        const mid = [p.getX, p.getZ].map((get) => three.reduce((sum, k) => sum + get.call(p, k), 0) / 3)
+        if (floorOf(...fromClub(mid[0], mid[1])) === undefined) kept.push(...three)
+      }
+      g.setIndex(kept)
       return g
     },
     0xd8cdb8,

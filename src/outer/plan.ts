@@ -28,10 +28,15 @@ import { tousHit } from '../albert/tousPlan.ts'
 import { crowns } from '../albert/egliseTrees.ts'
 import { ussrHit } from './ussrPlan.ts'
 import { autricheHit, trees as autricheTrees } from './autrichePlan.ts'
+import { bernheim, bernheimHit, maison, maisonHit } from './bernheimPlan.ts'
 import { danemarkHit } from './danemarkPlan.ts'
 import { greceHit } from './grecePlan.ts'
 import { japonHit } from './japonPlan.ts'
+import { moranceHit, origin as morance } from './morancePlan.ts'
+import { moserHit, origin as moser } from './moserPlan.ts'
 import { suisseHit } from './suissePlan.ts'
+import { origin as line, overLine } from './quayLinePlan.ts'
+import { origin as ville, trees as villeTrees, villeHit } from './villePlan.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
@@ -65,6 +70,17 @@ export const outer = {
   // The club of the architects beside the Petit Palais, from the middle of its six-sided hall.
   // R44 on plan VI of the official report. Its terrace looks down the Cours-la-Reine.
   Club: { x: 135.98, z: -211.7, bearing: -68.5 },
+  // The publisher Morancé and the coffee of Corcellet, R48A on plan VI, from the middle of its front.
+  Morancé: morance,
+  // The garden of the nurserymen Moser beside it, number 43 of the same plan.
+  Moser: moser,
+  // The railway in its cutting on the quay d'Orsay, west of the Pont des Invalides.
+  'Quay line': line,
+  // The art publishers Bernheim-Jeune and the Maison des Artistes, G94 and G94 bis on plan VII.
+  'Bernheim-Jeune': bernheim,
+  'Maison des Artistes': maison,
+  // The Ville de Paris, R38 on plan VI, from the middle of its portal. It faces the river.
+  'Ville de Paris': ville,
   // From the south-west corner of the house on plan VII. Its south side looks at the river.
   Grèce: { x: -157.8, z: -70.37, bearing: -5.96 },
   // Josef Hoffmann's pavilion of Austria, from the north-west corner of its long hall.
@@ -130,9 +146,15 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '79': 'Danemark',
   '80': 'Grèce',
   '81': 'Suisse',
+  '85': 'Maison des Artistes',
+  '85b': 'Bernheim-Jeune',
   '86': 'Yougoslavie',
   '87': 'Espagne',
   '88': 'Roseraie',
+  '94': 'Ville de Paris',
+  '94b': 'Ville de Paris',
+  '96': 'Morancé',
+  '43m': 'Moser',
   '97': 'Club',
   '106': 'Tourisme',
   '110': 'Halte-relais',
@@ -356,6 +378,13 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   // Two plots: the house on the avenue with its court, and the terrace by the river.
   if (ref === '63') return v < 19 && autricheHit(u, v, pad)
   if (ref === '63b') return v >= 19 && autricheHit(u, v, pad)
+  // Two plots: the building with its forecourt, and the garden with the marble portico.
+  if (ref === '94') return u < 41.2 && villeHit(u, v, pad)
+  if (ref === '94b') return u >= 41.2 && villeHit(u, v, pad)
+  if (ref === '85') return maisonHit(u, v, pad)
+  if (ref === '85b') return bernheimHit(u, v, pad)
+  if (ref === '96') return moranceHit(u, v, pad)
+  if (ref === '43m') return moserHit(u, v, pad)
   if (ref === '97') return clubHit(u, v, pad)
   if (ref === '79') return danemarkHit(u, v, pad)
   if (ref === '78b') return turquieHit(u, v, pad)
@@ -555,6 +584,8 @@ export function outerClearing(x: number, z: number) {
   if (x > -169 && x < -160 && z > -62 && z < -52) return true
   // The estimated rows stood where the lower quay is.
   if (belowAvenue(x, z)) return true
+  // The cutting of the railway beside the amusement park.
+  if (overLine(x, z)) return true
   // The avenue before the farm of Berry, where both of its cameras stood.
   if (x > 173.2 && x < 207.2 && z > -141 && z < -127) return true
   // The avenue before the Soviet pavilion, open in all of its photographs.
@@ -573,6 +604,14 @@ export function outerClearing(x: number, z: number) {
       u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -24 && u < 24 && v > -15 && v < 27) return true
+  }
+  // The Ville de Paris, its forecourt and the garden with the marble portico.
+  {
+    const { x: X, z: Z, bearing } = outer['Ville de Paris']
+    const a = (bearing * Math.PI) / 180,
+      u = (x - X) * Math.cos(a) + (z - Z) * Math.sin(a),
+      v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
+    if (u > -42 && u < 70 && v > -15 && v < (Math.abs(u) < 14 ? 37 : 18)) return true
   }
   // The garden of the Spanish pavilion, whose own trees are listed below.
   {
@@ -703,6 +742,12 @@ export const outerTrees: {
       angle: (i * 2.1 + 5.2) % 6.28,
       width: young ? 0.74 : 0.86,
     }
+  }),
+  // Chestnuts before the Ville de Paris, from plan VI. A47657S shows the inner four.
+  ...villeTrees.map(([u, v, height, angle, width]) => {
+    const { x, z, bearing } = outer['Ville de Paris']
+    const a = (bearing * Math.PI) / 180
+    return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a), height, angle, width }
   }),
   // The five in the court and on the terrace of Austria, from plan VI. The avenue's own rows are
   // in src/northTrees.ts.

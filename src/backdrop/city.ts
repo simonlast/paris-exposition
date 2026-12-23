@@ -7,6 +7,7 @@ import { northCorner } from '../concorde.ts'
 import { tuftLOD, tussockGLSL, tussocks, turfGLSL } from '../bedding.ts'
 import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL, officeCourtGLSL } from '../ground/layout.ts'
+import { moserFloor } from '../outer/moserPlan.ts'
 import { scans } from '../ground/masonry.ts'
 import { hexTiling, layer, scanPars } from '../ground/tiling.ts'
 import { frontMaterial, railMaterial } from './frontMaterial.ts'
@@ -166,6 +167,7 @@ const streets = `
     // along its terrace and on both sides of the parterre on its axis. See docs/places/club.md.
 ${walks('vGround')}
     float raked=clubWalk;
+    plate.g*=1.-raked;
     damp*=1.-raked;
     gravel=mix(gravel,vec3(.455,.4,.32)*(.8+.4*patches),raked);
     soil=mix(soil,gravel*.8,raked);
@@ -204,7 +206,7 @@ ${walks('vGround')}
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
   #ifdef OVER_SITE
-  if(officeCourt(vGround)) discard;
+  if(officeCourt(vGround)||moserFloor(vGround)) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
   // the pavement by the river wears away into the gravel of the fair.
   // The edge frays into single stones up close.
@@ -329,6 +331,7 @@ export function city(scene: T.Scene) {
         tramRails +
         concordeGLSL +
         officeCourtGLSL +
+        moserFloor +
         '\n' +
         s.fragmentShader
           .replace('#include <color_fragment>', streets)

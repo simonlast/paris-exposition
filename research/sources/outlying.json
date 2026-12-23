@@ -1,4 +1,30 @@
 {
+ "A45406S": {
+  "supports": [
+   "43m"
+  ],
+  "shows": "The garden of Moser et fils: ring of water, canal, jars and rhododendrons."
+ },
+ "A45409S": {
+  "supports": [
+   "94",
+   "94b"
+  ],
+  "shows": "The east end of the Ville de Paris, two bird cages and the marble works.",
+  "files": [
+   "paintings/ville-marble.webp"
+  ]
+ },
+ "A45410S": {
+  "supports": [
+   "94",
+   "94b"
+  ],
+  "shows": "The same garden from further left.",
+  "files": [
+   "paintings/ville-marble.webp"
+  ]
+ },
  "A45436X": {
   "supports": [
    "120h",
@@ -165,6 +191,32 @@
   ],
   "shows": "The front of the Maison d’Alsace, gateway, great window and beds."
  },
+ "A45710S": {
+  "supports": [
+   "96"
+  ],
+  "shows": "The same front, a moment apart.",
+  "files": [
+   "paintings/morance-fresque.webp",
+   "paintings/morance-editions.webp",
+   "paintings/morance-fondeurs.webp"
+  ]
+ },
+ "A45711S": {
+  "supports": [
+   "96"
+  ],
+  "shows": "The front of Morancé and Corcellet with its three frescoes, gates and windows.",
+  "files": [
+   "paintings/morance-fresque.webp",
+   "paintings/morance-editions.webp",
+   "paintings/morance-fondeurs.webp",
+   "paintings/morance-print-1.webp",
+   "paintings/morance-print-2.webp",
+   "paintings/morance-print-3.webp",
+   "paintings/morance-print-4.webp"
+  ]
+ },
  "A46137S": {
   "supports": [
    "H"
@@ -260,6 +312,15 @@
   "shows": "Gruber's window in the round salon.",
   "files": [
    "paintings/club-gruber.webp"
+  ]
+ },
+ "A47657S": {
+  "supports": [
+   "94"
+  ],
+  "shows": "The portal with its marble, the two stoneware vases and the fountain between chestnuts.",
+  "files": [
+   "paintings/ville-marble-portal.webp"
   ]
  },
  "A47901SX": {
@@ -564,6 +625,42 @@
   ],
   "licence": "Link only"
  },
+ "pop-00159085": {
+  "type": "photograph",
+  "title": "Ville de Paris · portal and right wing",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159085",
+  "licence": "Link only",
+  "shows": "The portal with the whole right wing and its reliefs. It gives the division of the wings.",
+  "supports": [
+   "94"
+  ]
+ },
+ "pop-00159086": {
+  "type": "photograph",
+  "title": "Ville de Paris · west end",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159086",
+  "licence": "Link only",
+  "shows": "The three doors of the west end, alike to those of the east end.",
+  "supports": [
+   "94"
+  ]
+ },
+ "pop-00159137": {
+  "type": "photograph",
+  "title": "Un Casin, Morancé and Corcellet · front and west side",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159137",
+  "licence": "Link only",
+  "shows": "The front from the avenue. Its camera checks the two of the Albert-Kahn plates.",
+  "supports": [
+   "96"
+  ]
+ },
  "pop-00159149": {
   "type": "photograph",
   "title": "Pavillon Suisse du Tourisme",
@@ -600,6 +697,18 @@
   "supports": [
    "88",
    "89"
+  ]
+ },
+ "pop-00159163": {
+  "type": "photograph",
+  "title": "Bernheim-Jeune · front",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159163",
+  "licence": "Link only",
+  "shows": "The front with its sign, the rounded niche and the steps. It proves which of the two houses this is.",
+  "supports": [
+   "85b"
   ]
  },
  "pop-00159171": {
@@ -726,6 +835,30 @@
   ],
   "licence": "Link only"
  },
+ "pop-00159518": {
+  "type": "photograph",
+  "title": "Ville de Paris · door",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159518",
+  "licence": "Link only",
+  "shows": "The great door by Baguès.",
+  "supports": [
+   "94"
+  ]
+ },
+ "pop-00159537": {
+  "type": "photograph",
+  "title": "Morancé and Corcellet · gates by Raymond Subes",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159537",
+  "licence": "Link only",
+  "shows": "Both leaves shut and square on. The pattern of the gates is drawn from it.",
+  "supports": [
+   "96"
+  ]
+ },
  "pop-00159542": {
   "type": "photograph",
   "title": "Pavillon des Postes et Télégraphes",
@@ -760,6 +893,18 @@
   "shows": "A door square on, with its ironwork.",
   "supports": [
    "89"
+  ]
+ },
+ "pop-00159568": {
+  "type": "photograph",
+  "title": "Bernheim-Jeune · niche",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159568",
+  "licence": "Link only",
+  "shows": "The niche with its bronze.",
+  "supports": [
+   "85b"
   ]
  },
  "pop-00159574": {

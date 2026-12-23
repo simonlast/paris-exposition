@@ -120,5 +120,16 @@
   "petuniaLate · far": [1,1.16],
   "garland · middle": [2.16,1],
   "garland · distant": [1.42,1],
-  "garland · far": [2.5,1]
+  "garland · far": [2.5,1],
+  "rhododendron · distant": [1.03,1.05],
+  "rhododendron · far": [1.05,1.05],
+  "rhododendronGreen · distant": [1,1.18],
+  "rhododendronGreen · far": [1,1.1],
+  "rhododendron · middle": [1.01,1],
+  "flowerTrail · middle": [1.19,1.1],
+  "flowerTrail · distant": [1.37,1.31],
+  "flowerTrail · far": [1,1.19],
+  "roundleaf · middle": [1.03,1],
+  "roundleaf · distant": [1.01,1.1],
+  "roundleaf · far": [1,1.46]
 }

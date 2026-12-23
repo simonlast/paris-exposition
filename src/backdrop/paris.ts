@@ -4,6 +4,7 @@ import { Pictures } from '../renderer/pictures.ts'
 import { groundPicture } from './groundPicture.ts'
 import { nominalEaves, Part } from './blockShape.ts'
 import { cutting } from '../albert/quayPlan.ts'
+import { lineCutting } from '../outer/quayLinePlan.ts'
 import { FrontPack, raiseFront, type Front, type Turn } from './streetFront.ts'
 import { aside, changed, gone, ordinary, streets } from './streetRow.ts'
 
@@ -820,5 +821,5 @@ function terrain(grounds: Ring[][]) {
         wall(i, j, 0, 1)
       }
   }
-  return { ground: cutAway(level(grounds), cutting()), walls: walls.shape() }
+  return { ground: cutAway(level(grounds), [...cutting(), ...lineCutting()]), walls: walls.shape() }
 }
