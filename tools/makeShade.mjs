@@ -51,14 +51,20 @@ const server = await createServer({
 })
 await server.listen()
 const path = process.env.CHROME ?? '/opt/pw-browsers/chromium'
+// On a Mac its own graphics card draws it. Software there runs out of memory.
+const mac = process.platform === 'darwin'
 const browser = await chromium.launch({
-  ...(existsSync(path) ? { executablePath: path } : {}),
+  ...(existsSync(path) ? { executablePath: path } : mac ? { channel: 'chromium' } : {}),
   args: [
     '--enable-unsafe-webgpu',
-    '--enable-features=Vulkan',
-    ...(process.platform === 'darwin'
-      ? []
-      : ['--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
+    ...(mac
+      ? ['--use-angle=metal', '--ignore-gpu-blocklist']
+      : [
+          '--enable-features=Vulkan',
+          '--use-webgpu-adapter=swiftshader',
+          '--use-angle=swiftshader',
+          '--enable-unsafe-swiftshader',
+        ]),
     '--disable-gpu-watchdog',
   ],
 })
@@ -83,6 +89,8 @@ try {
     page.evaluate(() => import('/tools/shadePage.js').then((m) => m.handOver())),
     crash,
   ])
+  // A page without this map draws it itself, at a high price, and nothing else would tell.
+  if (!files.length) throw Error('Not one square of the large shadow map was drawn')
   const file = `shaders-${digest(shaders).slice(0, 12)}.json`
   writeFileSync(join(folder, 'shade', file), shaders)
   writeFileSync(

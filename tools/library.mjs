@@ -20,7 +20,12 @@ const fits = () =>
 // What makes the shaders of the card from those of the page.
 export const translators = () =>
   digest(
-    ['src/marquetry/webgpu.ts', 'src/marquetry/glsl.ts', 'src/marquetry/kept.ts', 'package-lock.json']
+    [
+      ...['again', 'ahead', 'chooser', 'gl', 'glsl', 'kept', 'store', 'webgpu'].map(
+        (name) => `src/marquetry/${name}.ts`,
+      ),
+      'package-lock.json',
+    ]
       .map(digestOf)
       .join(),
   )
@@ -89,7 +94,7 @@ export function library() {
             env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
           })
           child.on('exit', (code) =>
-            code ? reject(Error('Could not list the ways to draw')) : resolve(),
+            code !== 0 ? reject(Error('Could not list the ways to draw')) : resolve(),
           )
         })
       const { files: squares, shaders } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()

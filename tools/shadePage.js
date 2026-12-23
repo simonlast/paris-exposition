@@ -11,8 +11,11 @@ export async function handOver() {
     if (!answer.ok) throw Error(await answer.text())
   })
   // Every shader of the fair was translated on the way, so no visitor has to do it again.
-  const { keep } = await import('/src/marquetry/kept.ts')
-  const { shaders } = window.renderProbe.over
-  console.info(`shade: ${shaders.size} shaders`)
-  return JSON.stringify(keep(shaders))
+  const { over } = window.renderProbe
+  // A map that lacks what the card refused looks whole, so nobody would find out.
+  await over.idle()
+  if (over.wrong.size)
+    throw Error('The card refused something: ' + [...over.wrong].slice(0, 3).join('\n'))
+  console.info(`shade: ${over.shaders.size} shaders`)
+  return JSON.stringify(over.keep())
 }

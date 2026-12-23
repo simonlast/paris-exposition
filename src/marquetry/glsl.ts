@@ -304,6 +304,13 @@ function turning(text: string, source: string) {
   }
 }
 
+/** A corner stands at the very same spot in every program that places it by the same words.
+ *  Otherwise a card is free to round differently in each. What shows is found with a bare
+ *  program (shows.ts), and where that is off by a millionth, a triangle smaller than a dot
+ *  is missing and the sky shines through. Takes the WGSL of a first stage. */
+export const alike = (wgsl: string) =>
+  wgsl.replace(/(?<!@invariant )@builtin\(position\)/g, '@invariant @builtin(position)')
+
 /** Both stages of a program as Vulkan would have them, and what they ask for. The
  *  attributes in `whole` arrive as whole numbers and become fractions here. A plus
  *  behind the name means that they have no sign. `covers`: the opacity of the first

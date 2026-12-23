@@ -3,6 +3,7 @@
 // there before the first program: what is drawn once and kept, such as the light of the
 // sky, would stay empty if its shader were still on its way.
 import { glOver, type Compile } from './gl.ts'
+import { alike } from './glsl.ts'
 import { keep, nameOf, reader, type Kept } from './kept.ts'
 
 type Glslang = { compileGLSL(text: string, stage: 'vertex' | 'fragment'): Uint32Array }
@@ -40,7 +41,7 @@ async function translators() {
       const made = naga.writeWgsl(module, info)
       info.free()
       module.free()
-      return made
+      return stage === 'vertex' ? alike(made) : made
     } catch (e) {
       const { message, formatted } = e as Error & { formatted?: string }
       const line = said.join(' ').match(/0:(\d+)/)

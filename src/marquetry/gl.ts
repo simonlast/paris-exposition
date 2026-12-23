@@ -2952,6 +2952,8 @@ export async function glOver(
     makes,
     /** Ends when the card has made what it was asked for in advance. */
     prepared,
+    /** What the card refused, or what was asked of it in vain. Empty where all is well. */
+    wrong: told as ReadonlySet<string>,
     read,
     idle: () => queue.onSubmittedWorkDone(),
   }
