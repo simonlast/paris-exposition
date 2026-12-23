@@ -17,3 +17,7 @@
 
 - The red leaves round the fountain should be tall separate sprigs.
 - Three of the four carved pairs of children (fire, water, earth) wait for a sharper photograph.
+
+## Drawing it in a cloud container
+
+- From release 36 on the scene first came out black on a machine with 16 GB: the drawing process was killed at the first picture. Three more passes of the browser's memory cleaner after loading give back 2.6 GB, and it fits again. `tools/closeups.mjs` and `tools/matchScore.mjs` do this now. A black picture is about 8 KB, so look at the size of the file.
