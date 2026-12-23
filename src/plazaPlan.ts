@@ -6,32 +6,32 @@ export type Spot = [x: number, z: number]
 export const axis = 0.35
 export const across = (line: Spot[]): Spot[] => line.map(([x, z]): Spot => [2 * axis - x, z]).reverse()
 
-// Lawn beside the avenue with a ribbon of white bedding in it.
-export const ribbonLawn: Spot[] = [
+// The rose bed beside the avenue: a mown rim, a broad band of roses and a small lawn in the
+// middle. The air photograph gives the outline and the edge of the middle, where a white line ran
+// in May. The standards are read from the photograph from the steps of the Petit Palais
+// (pc-esplanade-gate) and from print 361426 of the Canadian Centre for Architecture: two rows
+// at the southern end, a few more along the south, and a group at the western tip.
+export const roseLawn: Spot[] = [
   [14.5, -231.7],
   [31.2, -231.7],
   [31.2, -212.7],
   [24.7, -212.7],
   [14.5, -222.2],
 ]
-export const ribbons: Spot[][] = [
-  [
-    [17.6, -228.9],
-    [28.2, -228.9],
-    [28.2, -215.7],
-    [26.6, -216.2],
-    [21.2, -222],
-    [17.6, -224.3],
-    [17.6, -228.9],
-  ],
-  [
-    [21.2, -228.9],
-    [21.2, -222],
-  ],
-  [
-    [21.2, -222],
-    [28.2, -222],
-  ],
+export const roseMiddle: Spot[] = [
+  [17.6, -228.9],
+  [28.2, -228.9],
+  [28.2, -215.7],
+  [26.6, -216.2],
+  [21.2, -222],
+  [17.6, -224.3],
+]
+export const standards: Spot[] = [
+  [29.75, -221.4], [29.75, -220.6], [29.7, -219.9], [29.75, -219.1], [29.8, -218.3], [29.8, -217.5], [29.9, -216.7], [29.75, -215.6], [29.8, -214.8], [29.7, -213.9],
+  [28.8, -219.8], [28.7, -218.5], [28.7, -217.4], [28.7, -216.3], [28.6, -215], [28.5, -213.8],
+  [27.6, -213.9], [27, -214], [26.3, -213.9], [25.8, -214.2], [25.4, -213.6], [25.1, -214.6], [24.5, -215.1],
+  [21, -218.2],
+  [18.9, -219.9], [18.5, -220.6], [18.4, -221.4], [18.1, -220.5], [17.8, -221.6], [17.4, -221.2],
 ]
 export const northLawn: Spot[] = [
   [14.2, -335.7],
@@ -129,6 +129,13 @@ export const shrubbery: Spot[] = [
   [34.8, -232.7],
   [37.7, -232.7],
 ]
+// The low wooden fence before the shrubbery, post by post (CCA 361426): seven bays of 1.34 m,
+// read on the ground. It goes on to the shrubs at both ends.
+export const boxFence: Spot[] = [
+  [35.2, -208.45],
+  [33.9, -208.62],
+  ...Array.from({ length: 13 }, (_, i): Spot => [32.61 + 0.18 * i, -208.8 - 1.328 * i]),
+]
 // Mouths of the paved forecourts, where taxis wait, and the lamps at their ends.
 export const lamps: Spot[] = [
   [11.6, -243.8],
@@ -144,6 +151,7 @@ export const smallLamps: Spot[] = [
 // The visitor cannot push through the shrubbery or a lamp.
 export function plazaHit(x: number, z: number, r: number) {
   if (x > (z > -232.7 ? 34.8 : 37.7) - r + 0.3 && x < 45.2 && z > -254.7 - r && z < -206) return true
+  if (z > -225 - r && z < -208.8 + r && x > 32.62 - 0.135 * (z + 208.9) - r && x < 45.2) return true
   return (
     [...lamps, ...farMasts].some(([a, b]) => Math.hypot(x - a, z - b) < 0.3 + r) ||
     [...smallLamps, ...farLamps].some(([a, b]) => Math.hypot(x - a, z - b) < 0.12 + r)

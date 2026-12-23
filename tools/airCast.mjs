@@ -7,13 +7,31 @@
 // The four numbers are the corners of the piece in pixels of the full photograph, then the
 // scale. D-117_0024 looks from the west, D-117_0035 from the north, both 9 October 1925.
 // A piece may sit up to 30 pixels off (2 m) while its own shape is right.
+//
+// The number of a photo comparison works too, in pixels of a plate 2000 wide: A45691
+// shows a capital or an urn close up long before the whole scene has loaded.
 import * as T from 'three'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { castForm, coursFrames } from '../src/cours/index.ts'
+import { coursHeight } from '../src/cours/plan.ts'
+import { comparisonViews } from '../src/matches.ts'
 
 const [photo, ...rest] = process.argv.slice(2)
 const [u0, v0, u1, v1, scale] = rest.map(Number)
-const camera = JSON.parse(readFileSync(new URL('airCameras.json', import.meta.url)))[photo]
+const air = JSON.parse(readFileSync(new URL('airCameras.json', import.meta.url)))
+const camera = air[photo] ?? plate(comparisonViews.find((view) => view.id === photo))
+function plate(view) {
+  const high = 2000 / view.aspect
+  return {
+    ...view,
+    // The eye counts from the floor or step under it.
+    y: view.eye + coursHeight(view.x, view.z),
+    f: high / 2 / Math.tan((view.fov * Math.PI) / 360),
+    cx: 1000,
+    cy: high * (0.5 + view.shift),
+    sun: [-0.3, 0.7, 0.6],
+  }
+}
 const rad = Math.PI / 180
 const [yaw, pitch, roll] = [camera.yaw * rad, camera.pitch * rad, camera.roll * rad]
 const ahead = new T.Vector3(
@@ -65,7 +83,9 @@ function draw({ geometry, matrix }) {
       .applyMatrix4(matrix)
       .toArray(world, i * 3)
     p.sub(camera)
-    const z = p.dot(ahead)
+    // Whatever touches the lens would fill the picture, so nearer things are left out.
+    const near = p.dot(ahead),
+      z = near > 1.5 ? near : NaN
     seen[i * 3] = (camera.cx + (camera.f * p.dot(right)) / z - u0) * scale
     seen[i * 3 + 1] = (camera.cy + (camera.f * p.dot(down)) / z - v0) * scale
     seen[i * 3 + 2] = z
@@ -82,7 +102,7 @@ function draw({ geometry, matrix }) {
     const top = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)),
       foot = Math.min(height - 1, Math.floor(Math.max(ay, by, cy) - 0.5))
     const area = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
-    if (left > last || top > foot || !area) continue
+    if (!(left <= last && top <= foot && area)) continue
     const [a, b, c] = at.map((i) => new T.Vector3().fromArray(world, i * 3))
     const normal = ab.subVectors(b, a).cross(ac.subVectors(c, a)).normalize()
     if (normal.dot(ahead) > 0) normal.negate()
@@ -96,7 +116,9 @@ function draw({ geometry, matrix }) {
         const s = ((by - cy) * dx + (cx - bx) * dy) / area,
           r = ((cy - ay) * dx + (ax - cx) * dy) / area
         if (s < 0 || r < 0 || s + r > 1) continue
-        const z = s * seen[at[0] * 3 + 2] + r * seen[at[1] * 3 + 2] + (1 - s - r) * seen[at[2] * 3 + 2]
+        // Across a long face only the inverse of the distance runs evenly over the picture.
+        const z =
+          1 / (s / seen[at[0] * 3 + 2] + r / seen[at[1] * 3 + 2] + (1 - s - r) / seen[at[2] * 3 + 2])
         const pixel = y * width + x
         if (z >= depth[pixel]) continue
         depth[pixel] = z

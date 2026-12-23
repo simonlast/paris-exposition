@@ -5,6 +5,7 @@ import { grassPlot, sow } from '../gardens.ts'
 import { card, teaCard } from '../signs/teaCard.ts'
 import { globes } from '../albert/boulangerieRoof.ts'
 import { chair } from './alsace.ts'
+import { bretagne } from './plan.ts'
 
 // The ground round Ti Breiz: kerb and turf of A45689S, the row of chairs of A47993, and
 // the tea terrace of A45610S, A45611S and A45612S, whose camera was solved on the house.
@@ -328,7 +329,40 @@ function bricks(f: Form) {
     })
   })
 }
+// Netting on thin posts, as A47993 shows it before the turf in September and A48000 on the
+// village street: diamonds as wide as a finger is long, a stouter wire along the top.
+function netting(f: Form, path: readonly (readonly [number, number])[]) {
+  const [low, high, mesh] = [0.03, 0.33, 0.062]
+  const spots: P[] = []
+  for (let i = 1; i < path.length; i++) {
+    const [[ax, az], [bx, bz]] = [path[i - 1], path[i]]
+    const long = Math.hypot(bx - ax, bz - az)
+    const n = Math.max(1, Math.round(long / 1.45))
+    for (let k = i > 1 ? 1 : 0; k <= n; k++) spots.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n])
+    const at = (d: number, y: number): XYZ => [ax + ((bx - ax) * d) / long, y, az + ((bz - az) * d) / long]
+    f.use('metal', 0xa3a8aa)
+    const rise = high - low
+    // Each wire runs up at 45 degrees, cut where the side ends.
+    for (let d = -rise + mesh / 2; d < long; d += mesh)
+      for (const way of [1, -1]) {
+        const [from, to] = [Math.max(0, d), Math.min(long, d + rise)]
+        if (to - from < 0.01) continue
+        const y = (e: number) => (way > 0 ? low + e - d : high - e + d)
+        f.tube([at(from, y(from)), at(to, y(to))], 0.0014, 3)
+      }
+    f.use('metal', 0x4b4d4d)
+    for (const y of [low, high]) f.tube([at(0, y), at(long, y)], y > low ? 0.0028 : 0.0016, 4)
+  }
+  for (const [x, z] of spots) {
+    const [lean, tip] = [0.012 * (f.random() - 0.5), 0.37 + 0.03 * f.random()]
+    f.use('wood', 0x57514c, f.vary(0.06))
+    f.bar([x, -0.05, z], [x + lean, tip, z - lean], 0.026, 0.026)
+  }
+}
+
 export function teaTerrace(f: Form) {
+  netting(f, bretagne.fences.road)
+  netting(f, bretagne.fences.street)
   // Walls and piers stand on a tarred foot. A45440 and A45610S both put the bricks this far
   // above the walk.
   f.use('stone', 0x363636)
@@ -404,7 +438,35 @@ export function teaTerrace(f: Form) {
     [18.7, 1.5, 310],
     [-1.4, 1.95, 200],
     [-0.7, 1.75, 150],
-  ].forEach(([x, z, turn]) => chair(f, x, z, turn))
+  ].forEach(([x, z, turn]) => chair(f, x, z, turn, 0x9d8b7e))
+}
+
+// The turf inside the fences. In the report's plate the strip on the village street ends short
+// of the steps and at the corner of the front, where a chair stands on the gravel.
+const turfs: Record<'road' | 'street', P[]> = {
+  road: [
+    [8.5, 0.12],
+    [11.86, 0.12],
+    [14.2, -2.25],
+    [16.62, -4.75],
+    [16.62, -7.4],
+    [19.1, -7.4],
+    [19.15, -2],
+    [18.2, 0.9],
+    [16.4, 2.5],
+    [13.8, 2.6],
+    [10.8, 2.6],
+    [8.5, 2.4],
+  ],
+  street: [
+    [-0.12, -0.35],
+    [-0.95, 0.12],
+    [-1.5, 0.05],
+    [-1.76, -0.5],
+    [-1.74, -8],
+    [-1.68, -14.5],
+    [-0.12, -14.62],
+  ],
 }
 
 export function bretonGarden() {
@@ -419,24 +481,8 @@ export function bretonGarden() {
       return [x + out * Math.cos(a), foot + y + r * 1.5, z + out * Math.sin(a), 1.25 - 1.2 * out]
     }),
   )
-  grassPlot(
-    'breiz-south',
-    [
-      [8.5, 0.12],
-      [11.86, 0.12],
-      [14.2, -2.25],
-      [16.62, -4.75],
-      [16.62, -7.4],
-      [19.1, -7.4],
-      [19.15, -2],
-      [18.2, 0.9],
-      [16.4, 2.5],
-      [13.8, 2.6],
-      [10.8, 2.6],
-      [8.5, 2.4],
-    ],
-    turf,
-  )
+  // Uncut on both sides: in September it stands nearly as high as the netting (A47993).
+  grassPlot('breiz-south', turfs.road, turf, { wild: true })
   grassPlot(
     'breiz-road',
     [
@@ -449,18 +495,5 @@ export function bretonGarden() {
     ],
     turf,
   )
-  grassPlot(
-    'breiz-north',
-    [
-      [-0.12, -0.5],
-      [-0.7, 0.9],
-      [-1.7, 1.55],
-      [-2.7, 1.2],
-      [-2.75, -9],
-      [-2.7, -14.9],
-      [-1.2, -16.1],
-      [-0.12, -16.4],
-    ],
-    turf,
-  )
+  grassPlot('breiz-north', turfs.street, turf, { wild: true })
 }

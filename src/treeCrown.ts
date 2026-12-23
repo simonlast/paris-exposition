@@ -47,6 +47,17 @@ const needles: Leaflet[] = Array.from({ length: 15 }, (_, i) => {
   return [0, i ? 0.78 - 0.1 * pair : 0.72, i ? (i % 2 ? 0.85 : -0.85) : 0, 0.24 + 0.016 * pair, 0.13]
 })
 const leaflets = [chestnut, elm, locust, needles]
+// Up close the same sprig is a flat spray of twigs, each set with tufts of short
+// stiff needles: foot, direction and length of each twig.
+const spray: [number, number, number][] = [
+  [0, 0, 0.98],
+  [0.12, 0.92, 0.36],
+  [0.2, -0.88, 0.35],
+  [0.36, 0.84, 0.32],
+  [0.45, -0.8, 0.3],
+  [0.6, 0.76, 0.24],
+  [0.68, -0.72, 0.21],
+]
 // Up close: half width along the leaflet, steps along each edge, pitch at the
 // root, how far it bends down and how sharply it folds.
 type Outline = [number, number][]
@@ -140,7 +151,46 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     s.along.push(along)
     return s.rib.length - 1
   }
-  if (kind === 'fine') {
+  if (species === 3 && (kind === 'fine' || kind === 'star')) {
+    const near = kind === 'fine'
+    const [pitch, each, long, wide] = near ? [0.052, 7, 0.085, 0.0125] : [0.125, 1, 0.19, 0.075]
+    let n = 0
+    for (const [foot, a, length] of spray) {
+      const [x, y] = [Math.sin(a), Math.cos(a)]
+      // Twigs hang a little at their ends.
+      const at = (t: number) => [x * length * t, foot + y * length * t, -0.16 * (foot + length * t) ** 2]
+      const tufts = Math.round(length / pitch)
+      for (let i = 0; i <= tufts; i++) {
+        const [px, py, pz] = at((i + 0.3) / (tufts + 0.6))
+        for (let k = 0; k < each; k++, n++) {
+          const roll = Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1
+          // Needles stand round the twig, all leaning forward, the last ones most.
+          const hand = near ? Math.sin(2.4 * k + 1.9 * i) : i === tufts ? 0 : i % 2 ? 1 : -1
+          const turn = a + hand * (1.25 - 0.6 * (i / tufts)) + 0.3 * (roll - 0.5)
+          const lift = near ? 0.75 * Math.cos(2.4 * k + 1.9 * i) + 0.25 : 0.1 * (roll - 0.5)
+          const l = long * (0.8 + 0.4 * roll),
+            flat = Math.cos(lift)
+          const [dx, dy, dz] = [Math.sin(turn) * flat, Math.cos(turn) * flat, Math.sin(lift)]
+          const [sx, sy] = [(wide / 2) * Math.cos(turn), (-wide / 2) * Math.sin(turn)]
+          // Lit as part of the plate, and a little by its own side of the twig.
+          const [nx, ny] = [-1.1 * dz * Math.sin(turn) + 0.35 * dx, -1.1 * dz * Math.cos(turn) + 0.35 * dy]
+          s.index.push(
+            put(px + sx, py + sy, pz, nx, ny, 0.5, 0.2),
+            put(px + l * dx, py + l * dy, pz + l * dz, nx, ny, 0.8, 1),
+            put(px - sx, py - sy, pz, nx, ny, 0.5, 0.2),
+          )
+        }
+      }
+      if (!near) continue
+      const w = 0.007
+      const [q, e] = [at(0), at(1)]
+      s.index.push(
+        put(q[0] + w * y, q[1] - w * x, q[2], 0, 0, 2),
+        put(e[0], e[1], e[2], 0, 0, 2),
+        put(q[0] - w * y, q[1] + w * x, q[2], 0, 0, 2),
+      )
+    }
+  } else if (kind === 'fine') {
     // A leaf at arm's length: every leaflet curves down from its root, folds up
     // from its midrib and has the outline and teeth of its kind.
     const [outline, teeth, from, turned, fold] = finery[species]
@@ -572,7 +622,11 @@ function leafTexture({ leaves, count }: Tree, order: Uint16Array) {
 
 // Windows large enough to show single leaves of the trees that stand opposite, and how far
 // from them that matters.
-const greatWindows = [{ x: -162.3, z: -199.7, reach: 40 }]
+const greatWindows = [
+  { x: -162.3, z: -199.7, reach: 40 },
+  // The great window of the Maison d'Alsace, with a chestnut 4 m before it.
+  { x: -298.1, z: -53.2, reach: 14 },
+]
 const beforeGlass = ({ x, z }: T.Vector3) =>
   greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
 
@@ -975,7 +1029,7 @@ export const crownShare = (distance: number) => {
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
 // chestnut and the four that were traced from plates.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0][form]
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1]
 const clippedCone = 6

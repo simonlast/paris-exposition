@@ -193,7 +193,7 @@ const wrapped = (v: number) => (v < 0 ? `(${v.toFixed(5)})` : v.toFixed(5))
 // `beam` is the inner edge and the underside of the beams that carry it, which keep
 // the light off the top of the walls.
 const opening: Record<string, { radius: number; beam: [number, number] }> = {
-  'Polish painted hall': { radius: 2.99, beam: [3.02, 4.52] },
+  'Polish painted hall': { radius: 2.99, beam: [3.02, 4.8] },
 }
 const parts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
   const a = (i * Math.PI) / 3

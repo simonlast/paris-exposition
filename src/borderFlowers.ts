@@ -276,6 +276,79 @@ export function standardRose(w: Weave) {
   }
 }
 
+// A standard rose in its first summer, 1.05 m: a thin stem on a stake that is hardly thicker, the
+// knob of the graft, and a small open head of upright shoots. No two heads are alike, and some
+// have grown far more than others. The bed behind the Porte d'honneur (pc-esplanade-gate).
+export function youngStandard(w: Weave) {
+  w.limp = true
+  const dark: Rgb = [0.05, 0.085, 0.036],
+    fresh: Rgb = [0.165, 0.215, 0.09],
+    young: Rgb = [0.18, 0.13, 0.07],
+    bark: Rgb = [0.12, 0.14, 0.065]
+  const vigour = 0.55 + 0.15 * (w.seed % 4)
+  w.part(0)
+  const crown = V(w.jit(0.02), 0.77, w.jit(0.02))
+  w.stem([V(0, -0.04, 0), V(0.012, 0.25, -0.008), V(-0.008, 0.55, 0.01), crown], 0.0085, 0.0075, [0.15, 0.125, 0.075], 0.9, 0.05)
+  w.stem([V(0.02, -0.04, 0.012), V(0.018, 0.4, 0.014), V(0.016, 0.8, 0.008)], 0.008, 0.007, [0.21, 0.17, 0.115], 0.9, 0.04)
+  // Raffia round stem and stake.
+  if (w.coarse < 2) for (const h of [0.36, 0.72]) w.stem([V(-0.004, h, 0.018), V(0.024, h + 0.008, 0.022), V(0.028, h + 0.012, -0.004)], 0.004, 0.004, [0.3, 0.25, 0.15], 0.9, 0.05)
+  w.stem([crown.clone().add(V(0, -0.02, 0)), crown.clone().add(V(0, 0.018, 0))], 0.014, 0.012, bark, 0.9, 0.05)
+  const shoots = 6 + (w.seed % 3) * 2
+  for (let k = 0; k < shoots; k++) {
+    w.part(1, k)
+    const a = k * 2.39996 + w.jit(0.6)
+    const path = shoot(w, crown, bearing(a, 0.9 + 1.7 * w.rnd()), (0.17 + 0.17 * w.rnd()) * (0.6 + 0.6 * vigour), 5, 0.2, 0.05)
+    w.stem(path, 0.0036, 0.0012, bark, 0.8, 0.4)
+    const leaves = Math.round(5 + 5 * vigour)
+    for (let i = 0; i < leaves; i++) {
+      w.part(2, k, i)
+      const t = Math.min(1, 0.22 + (0.8 * (i + 0.6 * w.rnd())) / leaves),
+        b = i * 2.39996 + k + w.jit(0.6)
+      const { p } = along(path, t)
+      const c = mix(mix(dark, fresh, 0.75 * w.rnd() * t + 0.12), young, 0.6 * smooth(5 * t - 4) * w.rnd())
+      roseLeaf(w, [5, k, i], p, b, (0.085 + 0.03 * w.rnd()) * (1.1 - 0.35 * t), c, 0.5 + 0.5 * t)
+    }
+    if (w.rnd() > 0.3 + 0.35 * vigour) continue
+    w.part(3, k)
+    const face = bearing(a, 0.9 + 0.6 * w.rnd()).normalize()
+    const end = path[path.length - 1].clone().addScaledVector(face, 0.012)
+    if (w.coarse < 2) w.stem([path[path.length - 1], end], 0.0017, 0.0024, fresh, 0.8, 0.5)
+    rose(w, end, face, 0.4 + 0.6 * w.rnd(), 1.3)
+  }
+}
+
+// A bush rose of the same planting, cut back in spring: 0.36 m, a handful of canes from one foot,
+// leaves to the ground and a few flowers.
+export function lowRose(w: Weave) {
+  w.limp = true
+  const dark: Rgb = [0.05, 0.084, 0.036],
+    fresh: Rgb = [0.17, 0.22, 0.092],
+    young: Rgb = [0.19, 0.13, 0.07],
+    bark: Rgb = [0.12, 0.14, 0.065]
+  const canes = 5 + (w.seed % 3)
+  for (let k = 0; k < canes; k++) {
+    w.part(1, k)
+    const a = k * 2.39996 + w.jit(0.6)
+    const foot = V(0.02 * Math.cos(a), -0.01, 0.02 * Math.sin(a))
+    const path = shoot(w, foot, bearing(a, 0.9 + 1.1 * w.rnd()), 0.2 + 0.18 * w.rnd(), 5, 0.22, 0.04)
+    w.stem(path, 0.0042, 0.0013, bark, 0.7, 0.3)
+    for (let i = 0; i < 8; i++) {
+      w.part(2, k, i)
+      const t = Math.min(1, 0.18 + (0.84 * (i + 0.6 * w.rnd())) / 8),
+        b = i * 2.39996 + k + w.jit(0.6)
+      const { p } = along(path, t)
+      const c = mix(mix(dark, fresh, 0.75 * w.rnd() * t + 0.12), young, 0.55 * smooth(5 * t - 4) * w.rnd())
+      roseLeaf(w, [5, k, i], p, b, (0.09 + 0.03 * w.rnd()) * (1.1 - 0.3 * t), c, 0.3 + 0.7 * smooth(p.y / 0.2))
+    }
+    if (w.rnd() > 0.32) continue
+    w.part(3, k)
+    const face = bearing(a, 1 + 0.6 * w.rnd()).normalize()
+    const end = path[path.length - 1].clone().addScaledVector(face, 0.012)
+    if (w.coarse < 2) w.stem([path[path.length - 1], end], 0.0017, 0.0024, fresh, 0.8, 0.5)
+    rose(w, end, face, 0.35 + 0.65 * w.rnd(), 1.35)
+  }
+}
+
 // A young rose tied up a thin stick, 1.05 m: one or two wiry canes that wind
 // round it, leaves from the ankle to the tip, and a flower or two. A45492.
 // `trusses` is how many heads each cane carries near its tip instead, for the
@@ -433,6 +506,191 @@ export function ivyGeranium(w: Weave, heads = 0.42) {
         .add(V(w.jit(0.7) + 0.35 * Math.cos(a), 0.25 + w.jit(0.4), w.jit(0.7) + 0.35 * Math.sin(a)))
         .normalize()
       w.floret(at, face, ((0.0152 + 0.004 * w.rnd()) * (w.coarse > 9 ? 1.45 : w.coarse > 1 ? 1.2 : 1)) / w.grown, pale(w, 0.34), 0.42 + 0.58 * smooth(0.5 + 0.6 * y), 0.7, { wide: 0.8, curl: 0.15 + 0.4 * w.rnd(), cleft: 0.45 })
+    }
+  }
+}
+
+// A gladiolus of 1925, 1.15 m: a flat fan of ribbed swords, and a spike whose flowers all look
+// one way. The lowest are wide open, the next half open, and green buds close the tip. Plate L of
+// the report's volume on gardens shows them in clumps before Ploquin's hedge.
+export function gladiolus(w: Weave) {
+  const dark: Rgb = [0.075, 0.115, 0.055],
+    fresh: Rgb = [0.2, 0.27, 0.125]
+  w.part(1)
+  // The fan stands along x. The flowers look to +z.
+  const lean = w.jit(0.1)
+  const path = shoot(w, V(0, -0.02, 0), V(lean, 1, 0.05 + w.jit(0.05)), 1.12 + 0.12 * w.rnd(), 12, 0.022, -0.004)
+  w.stem(path, 0.0058, 0.0024, [0.17, 0.23, 0.1], 0.75, 0.35)
+  const swords = 8
+  for (let i = 0; i < swords; i++) {
+    w.part(2, i)
+    const hand = i % 2 ? 1 : -1,
+      high = Math.floor(i / 2)
+    // The outer ones are short and lean out, the inner ones wrap the stem.
+    const long = [0.42, 0.6, 0.66, 0.5][high] * (0.88 + 0.24 * w.rnd()),
+      slope = [0.42, 0.24, 0.13, 0.08][high] + w.jit(0.05)
+    const foot = V(hand * (0.018 - 0.004 * high), 0.02 + 0.07 * high, w.jit(0.006))
+    const out = V(hand * slope, 1, w.jit(0.1)).normalize()
+    const c = mix(dark, fresh, 0.2 + 0.2 * high + 0.3 * w.rnd()),
+      tired = w.rnd() < 0.3
+    sheet(w, foot, out, V(w.jit(0.25), 0, 1).normalize(), long, 0.03 + 0.008 * w.rnd(), {
+      outline: (t) => 0.5 * Math.min(1, 0.6 + 1.6 * t) * Math.sqrt(Math.max(0.002, 1 - t ** 3.2)),
+      turn: (t) => (0.08 + 0.35 * (w.seed % 3 === i % 3 ? 1 : 0)) * t * t,
+      // Ribs run its whole length.
+      hollow: (u) => (w.fine ? 0.045 * Math.cos(9.4 * u) : 0.07 * (1 - Math.abs(u))),
+      tint: (_, t) => (tired && t > 0.86 ? mix(c, [0.36, 0.27, 0.13], smooth(9 * (t - 0.86))) : c),
+      kind: Kind.stem,
+      access: (t) => 0.3 + 0.7 * smooth(1.2 * t + 0.25 * high),
+      swing: 0.25,
+      rows: w.fine ? 9 : w.coarse > 1 ? 2 : w.plain ? 3 : 5,
+      across: w.fine ? 6 : w.coarse > 1 ? 1 : 2,
+    })
+  }
+  // Some spikes have only begun, others are nearly over.
+  const flowers = 15,
+    out = 5 + (w.seed % 5)
+  for (let i = 0; i < flowers; i++) {
+    w.part(3, i)
+    const s = i / (flowers - 1),
+      t = 0.55 + 0.44 * s ** 0.88
+    const { p, d } = along(path, t)
+    const hand = i % 2 ? 1 : -1
+    // They stand in two ranks, a little apart.
+    const way = V(hand * (0.42 + w.jit(0.14)), 0.3 + 0.75 * s, 1).normalize()
+    const open = i < out ? 1 : i < out + 3 ? 0.55 - 0.13 * (i - out) : 0
+    const size = (1 - 0.35 * s) * (0.92 + 0.16 * w.rnd())
+    if (w.coarse < 9) {
+      // Two green bracts hold each flower.
+      sheet(w, p, d.clone().addScaledVector(way, 0.55).normalize(), way, 0.05 * size, 0.017 * size, {
+        outline: (u) => 0.5 * (1 - u ** 2.2) * (0.8 + 0.5 * u),
+        turn: () => 0.1,
+        hollow: (u) => 0.3 * u * u,
+        tint: () => mix(fresh, [0.3, 0.36, 0.19], 0.6),
+        kind: Kind.stem,
+        access: () => 0.85,
+        swing: 0.45,
+        rows: w.fine ? 4 : 2,
+        across: w.fine ? 2 : 1,
+      })
+    }
+    if (!open) {
+      if (w.coarse > 9) continue
+      const tip = p.clone().addScaledVector(d, 0.03 * size).addScaledVector(way, 0.022 * size)
+      if (i < 13) w.stem([p, tip, tip.clone().addScaledVector(d, 0.012).addScaledVector(way, 0.006)], 0.0052 * size, 0.0016, [0.52, 0.56, 0.38], 0.95, 0.5)
+      continue
+    }
+    const u = V(0, 0, 0).crossVectors(up, way).normalize(),
+      v = V(0, 0, 0).crossVectors(way, u)
+    const throat = p.clone().addScaledVector(way, 0.02 * size)
+    const tone = 0.93 + 0.07 * w.rnd()
+    if (w.coarse > 1) {
+      const c: Rgb = [tone, tone, 0.95 * tone]
+      w.floret(throat.clone().addScaledVector(way, 0.028 * size), way, (0.043 * size * (0.45 + 0.55 * open)) / w.grown, c, 1, 0.55, { petals: 6, wide: 1.15, curl: -0.25 })
+      continue
+    }
+    for (let j = 0; j < 6; j++) {
+      w.part(4, i, j)
+      // Three broad petals within three narrower ones. The uppermost bends over like a hood.
+      const inner = j % 2 === 0,
+        a = (j / 6) * 2 * Math.PI + Math.PI / 2 + w.jit(0.07)
+      const side = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a))
+      const hood = j === 0
+      const long = (inner ? 0.062 : 0.058) * size,
+        wide = (inner ? 0.046 : 0.036) * size
+      const flare = (hood ? 0.75 : 1.25) * open + w.jit(0.08),
+        wave = 6.3 * w.rnd()
+      sheet(w, throat.clone().addScaledVector(side, 0.003), way.clone().addScaledVector(side, 0.18).normalize(), side.clone().negate(), long, wide, {
+        outline: (t) => 0.5 * Math.sin(Math.PI * Math.min(1, 0.1 + 0.82 * t) ** 1.25) ** 0.7,
+        // It leaves the tube straight and then turns outward.
+        turn: (t) => -flare * smooth(1.35 * t),
+        hollow: (x, t) => 0.13 * x * x * (1 - t) + (w.fine ? 0.045 * t * Math.abs(x) * Math.sin(8 * t + 3 * x + wave) : 0),
+        tint: (x, t) => {
+          // Greenish cream deep in the throat, a faint line along the middle.
+          const deep = 1 - smooth(2.4 * t),
+            line = w.fine && Math.abs(x) < 0.2 ? 0.96 : 1
+          return [tone * line * (1 - 0.14 * deep), tone * line * (1 - 0.06 * deep), tone * line * (0.97 - 0.42 * deep)]
+        },
+        kind: Kind.petal,
+        access: (t) => 0.5 + 0.5 * smooth(1.6 * t),
+        swing: 0.55,
+        rows: w.fine ? 6 : w.plain ? 2 : 4,
+        across: w.fine ? 4 : 2,
+      })
+    }
+    if (w.fine)
+      for (const j of [-1, 0, 1]) {
+        const e = throat.clone().addScaledVector(way, 0.036 * size).addScaledVector(u, 0.004 * j).addScaledVector(v, 0.007)
+        w.stem([throat, e], 0.0009, 0.0007, [0.75, 0.74, 0.6], 0.9, 0.55)
+        w.stem([e, e.clone().addScaledVector(way, 0.008).addScaledVector(v, 0.002)], 0.0016, 0.0012, [0.46, 0.36, 0.42], 0.9, 0.55)
+      }
+  }
+}
+
+// A short leafy shoot with leaves as broad as a palm, 22 cm: the skin of a round bush whose leaves
+// lie over each other like shields. Plate L of the report's volume on gardens, by Ploquin's slab.
+export function shieldShoot(w: Weave) {
+  const dark: Rgb = [0.036, 0.058, 0.026],
+    fresh: Rgb = [0.16, 0.21, 0.095]
+  w.part(1)
+  const path = shoot(w, V(0, 0, 0), V(w.jit(0.2), 1, w.jit(0.2)), 0.18, 5, 0.09, 0)
+  w.stem(path, 0.0036, 0.002, [0.2, 0.19, 0.1], 0.45, 0.3)
+  for (let i = 0; i < 8; i++) {
+    if (w.part(2, i) >= 1) continue
+    const t = 0.25 + (0.75 * i) / 7,
+      a = i * 2.39996 + w.jit(0.4)
+    const { p } = along(path, t)
+    const reach = 0.075 - 0.045 * t
+    const at = p.clone().add(bearing(a, 0.55 + 0.5 * t).multiplyScalar(reach))
+    if (w.coarse === 1) w.stem([p, at], 0.0017, 0.0012, [0.25, 0.28, 0.13], 0.6, 0.35)
+    const face = bearing(a, 0.75 + 1.3 * t).add(V(w.jit(0.45), w.jit(0.2), w.jit(0.45))).normalize()
+    const c = mix(dark, fresh, 0.15 + 0.5 * t + 0.35 * w.rnd())
+    w.disc(at, bearing(a, -0.3).normalize(), face, (0.047 - 0.017 * t) * (0.8 + 0.4 * w.rnd()), c, 0.25 + 0.75 * smooth(1.3 * t), 0.4, {
+      rim: 17,
+      lobes: 3,
+      cup: -0.16 + w.jit(0.22),
+      kind: Kind.palmate,
+      cut: 0.035,
+    })
+  }
+}
+
+// A bronze-leaved bedding begonia, 0.3 m: a cushion of upright shoots with glossy copper leaves
+// that overlap, and small pale pink flowers here and there. Before Belgium's garden hall (A46130S).
+export function copperleaf(w: Weave) {
+  const dark: Rgb = [0.046, 0.026, 0.014],
+    fresh: Rgb = [0.165, 0.075, 0.04],
+    young: Rgb = [0.26, 0.14, 0.082],
+    green: Rgb = [0.085, 0.098, 0.036],
+    stalk: Rgb = [0.15, 0.055, 0.035]
+  for (let k = 0; k < 6; k++) {
+    w.part(1, k)
+    const a = 2.39996 * k + w.jit(0.6)
+    const out = 0.25 + 0.75 * w.rnd()
+    const path = shoot(w, bearing(a, 0).multiplyScalar(0.02 * out), V(0.55 * out * Math.cos(a), 1, 0.55 * out * Math.sin(a)), 0.18 + 0.08 * w.rnd(), 4, 0.15, 0)
+    w.stem(path, 0.0045, 0.0028, stalk, 0.7, 0.3)
+    for (let i = 0; i < 9; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = 0.2 + 0.095 * i,
+        b = i * 2.39996 + a
+      const { p } = along(path, Math.min(1, t))
+      const at = p.clone().add(bearing(b, 0.55).multiplyScalar(0.036 * (1.15 - 0.6 * t)))
+      if (w.coarse < 2) w.stem([p, at], 0.0018, 0.0014, stalk, 0.6, 0.3)
+      // Shaded leaves keep some green.
+      const c = mix(mix(mix(dark, green, 0.8 * w.rnd() * (1 - t)), fresh, w.rnd() * (0.35 + 0.65 * t)), young, 0.8 * smooth(3 * t - 2) * w.rnd())
+      w.disc(at, bearing(b, -0.15).normalize(), bearing(b, 1.1 + t).add(V(w.jit(0.5), 0, w.jit(0.5))).normalize(), 0.031 * (1.1 - 0.4 * t) * (0.85 + 0.3 * w.rnd()), c, 0.3 + 0.7 * t, 0.3, {
+        kind: Kind.palmate,
+        cup: 0.12,
+        cut: 0.03,
+      })
+    }
+    if (k !== w.seed % 6) continue
+    const top = path[path.length - 1]
+    for (let i = 0; i < 4; i++) {
+      w.part(3, k, i)
+      const b = i * 1.7 + a
+      const at = top.clone().add(V(0.02 * Math.cos(b), 0.022 + w.jit(0.01), 0.02 * Math.sin(b)))
+      if (w.coarse < 2) w.stem([top, at], 0.0012, 0.0009, stalk, 0.9, 0.5)
+      w.floret(at, bearing(b, 0.8).normalize(), 0.0115 / w.grown ** 0.8, pale(w, 0.2), 1, 0.6, { petals: 4, wide: 0.95, curl: 0.25 })
     }
   }
 }
