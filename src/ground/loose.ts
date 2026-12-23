@@ -7,6 +7,7 @@ import { inGardens } from '../meadow.ts'
 import { moserFloor } from '../outer/moserPlan.ts'
 import { court } from '../south/gardenSites.ts'
 import { clichyFloorGLSL } from './clichyFloor.ts'
+import { gravelBank } from './porch.ts'
 import { axis, frames, yard } from '../south/courtSites.ts'
 import { corner, leg } from '../south/guevrekianPlan.ts'
 import { lilies } from '../south/sevresSites.ts'
@@ -90,6 +91,9 @@ const gravelPlace = `
       // Feet and brooms push some of it up against the kerb, more here and less there.
       float kerb_=1.-smoothstep(.03,.3,min(abs(at.x-${gravelPaths.east[1].toFixed(2)}),abs(at.x-(${gravelPaths.west[0].toFixed(2)}))));
       if(path_&&pick<.3+1.1*smoothstep(.25,.7,lies_)+.8*kerb_*smoothstep(.3,.6,textureLod(wearMap,at.yy*vec2(.21,.13),0.).b)) size=metres*vec3(1.,.4+.3*fract(seat.w*23.),.6+.6*fract(seat.w*17.));
+      // The gravel rises to the kerb.
+      float bank_=max(0.,1.-min(abs(at.x-${gravelPaths.east[1].toFixed(2)}),abs(at.x-(${gravelPaths.west[0].toFixed(2)})))/${gravelBank.width.toFixed(2)});
+      if(path_) raised=${gravelBank.height.toFixed(3)}*bank_*bank_;
       float tone=.34+.3*fract(seat.w*57.);
       // The underside sits in its own shade.
       looseColour=tone*mix(vec3(1.,.955,.88),vec3(.95,.98,1.),fract(seat.w*91.)*.7)*mix(.8,1.06,smoothstep(-.7,.3,position.y));`
@@ -155,6 +159,7 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3) {
         float turn=6.2831853*fract(seat.w*7.+pick*3.);
         mat2 spin=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
         vec3 size=vec3(0.);
+        float raised=0.;
         float lying=0.;
         looseColour=vec3(0.);
         if(kind==3){
@@ -181,7 +186,7 @@ ${stonePlace}
           `
         vec3 transformed=position*size;
         transformed.xz=spin*transformed.xz+at;
-        transformed.y+=(kind!=2?vergeY(zone.x)+clichyFloor(at):.034+.028*step(.55,lying))+size.y*.35;`,
+        transformed.y+=(kind!=2?vergeY(zone.x)+clichyFloor(at):.034+.028*step(.55,lying))+raised+size.y*.35;`,
         )
     s.fragmentShader =
       'varying vec3 looseColour;\n' +

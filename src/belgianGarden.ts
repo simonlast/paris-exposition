@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { grow, thicket } from './bedding.ts'
-import { cone, globe, grassPlot, hedge } from './gardens.ts'
+import { grow, type Seedling } from './bedding.ts'
+import { earth, inside } from './flowerBeds.ts'
+import { cone, dice, globe, grassPlot, hedge } from './gardens.ts'
 import { backedPane, both, box, drum, finish, group, relief } from './kit.ts'
 import { belgianSteps } from './model.ts'
 
@@ -244,11 +245,68 @@ const seeded = (n: number) => {
   return v - Math.floor(v)
 }
 
+// A46130S, A73770X and plate XCI of the report's volume on gardens, all three solved, give
+// every ball, column and edge. The plate looks along the northern side and shows its row of balls.
+type Corner = [number, number]
+const pink: Corner[] = [
+  [3.45, -44.2],
+  [-2.1, -43.7],
+  [-2.75, -44.2],
+  [-2.7, -45.4],
+  [-2.2, -46.9],
+  [0.4, -48],
+  [2.5, -48.2],
+  [3.6, -47.4],
+]
+// It runs along the front as far as the balls at the corner. A second strip follows the
+// northern side behind them, where A73770X shows it and the plate does not.
+const copper: Corner[][] = [
+  [
+    [6.5, -49.7],
+    [6.5, -48.6],
+    [1.6, -48.35],
+    [-3, -47.9],
+    [-6.2, -47.9],
+    [-6.85, -48.5],
+    [-6.6, -49.3],
+    [-3, -49.4],
+    [1.8, -49.6],
+  ],
+  [
+    [-7.5, -46.8],
+    [-6.95, -46.6],
+    [-7.35, -44],
+    [-7.55, -41],
+    [-7.5, -36],
+    [-8.15, -36],
+    [-8.2, -41],
+    [-7.95, -44],
+  ],
+]
+const balls: [number, number, number][] = [
+  [-3.45, -47.7, 0.44],
+  [-6.28, -48.2, 0.43],
+  [-7.07, -47.1, 0.41],
+  [-6.9, -43, 0.41],
+  [-8, -42.4, 0.41],
+  [-7.75, -41.2, 0.39],
+  [-7.53, -39.6, 0.39],
+  [-7.27, -38, 0.39],
+  [4.75, -49.3, 0.38],
+  [5.9, -47.7, 0.34],
+]
+const columns: [number, number, number, number][] = [
+  [3.25, -42.35, 0.24, 2.45],
+  [-3.4, -41.5, 0.33, 2.6],
+  [-6.12, -42.07, 0.24, 2.65],
+  // Seen in the plate at the end of the hedge. How far back it stood is inferred.
+  [-6.25, -35.25, 0.22, 2.3],
+]
+
 function planting() {
   const edge = belgianSteps.garden
-  grassPlot('belgian-garden', edge, (_, z) => lawnTop * Math.min(1, 0.6 + (z + 51.6) / 1.6), {
-    fine: 0.8,
-  })
+  const rise = (_: number, z: number) => lawnTop * Math.min(1, 0.6 + (z + 51.6) / 1.6)
+  grassPlot('belgian-garden', edge, rise, { fine: 0.8, bare: [pink, ...copper] })
   // A kerb of pale stone closes the lawn towards the road.
   const outer = [edge[1], edge[0], edge[13], edge[12], edge[11], edge[10]]
   for (let i = 1; i < outer.length; i++) {
@@ -264,57 +322,40 @@ function planting() {
       (Math.atan2(d - b, c - a) * 180) / Math.PI,
     )
   }
-  hedge(-0.75, -42.95, 14.9, 0.7, 0.78, lawnTop)
-  for (const [x, z, r, h] of [
-    [3.25, -42.35, 0.24, 2.45],
-    [-3.75, -41.75, 0.2, 2.3],
-    [-6.4, -42, 0.26, 2.75],
-  ])
-    cone(x, z, r, h, lawnTop)
-  for (const [x, z, r] of [
-    [4.75, -49.3, 0.38],
-    [5.9, -47.7, 0.34],
-    // Round the well, where a plate from the lawn (tome XI, XCI) crosses with both others.
-    [-3.6, -47.85, 0.39],
-    [-6.21, -47.9, 0.39],
-    [-6.96, -46.92, 0.4],
-    [-6.8, -43.9, 0.36],
-    [-7.88, -43.4, 0.37],
-    [-8.1, -40.8, 0.34],
-    [-7.95, -39.2, 0.34],
-    [-7.8, -37.5, 0.31],
-  ])
-    globe(x, z, 2 * r, 1.9 * r, lawnTop - 0.02)
-  // Pale pink and white pelargoniums in one broad drift.
-  const soil = 0x40372a
-  box(0.1, lawnTop - 0.04, -46.1, 6.9, 0.05, 3, soil)
-  for (let i = 0; i < 9; i++)
-    thicket('pelargonium', [-3.2, -44.75 - i * 0.34], [3.4, -44.75 - i * 0.34], 21, {
-      y: lawnTop,
-      size: 0.72,
-      depth: 0.3,
-      uneven: 0.3,
-      colours: [0xe9b9bd, 0xf1dcd8, 0xf4ece6, 0xdf9fa8, 0xefe4dc],
-    })
-  // A border of low red-leaved plants runs before it and the box balls.
-  box(-0.7, lawnTop - 0.04, -49, 14.2, 0.05, 1.2, soil)
-  const red = []
-  for (let i = 0; i < 300; i++)
-    red.push({
-      x: -7.7 + (14 * (i + seeded(i))) / 300,
-      y: lawnTop,
-      z: -48.5 - ((i * 0.618) % 1) * 1.05,
-      size: 0.55 + 0.2 * seeded(i + 400),
-      turn: 6.3 * seeded(i + 900),
-    })
-  grow(
-    'bloodleaf',
-    red.filter((_, i) => i % 3),
+  // The hedge follows the walls: across the front, over the corner behind the well and back
+  // along the northern side, where the columns stand clear of it.
+  hedge(1.27, -42.95, 10.86, 0.7, 0.78, lawnTop)
+  group(-5.15, 0, -41.9, 45, () => hedge(0, 0, 3.1, 0.7, 0.78, lawnTop))
+  hedge(-6.2, -38.3, 0.7, 5.4, 0.78, lawnTop)
+  for (const [x, z, r, h] of columns) cone(x, z, r, h, lawnTop)
+  for (const [x, z, r] of balls) globe(x, z, 2 * r, 1.9 * r, lawnTop - 0.02)
+
+  const r = dice(75, 91)
+  const sown = (line: Corner[], step: number, plant: (at: { x: number; y: number; z: number; turn: number }) => void) => {
+    earth(line, lawnTop - 0.01)
+    const [xs, zs] = [line.map((p) => p[0]), line.map((p) => p[1])]
+    for (let a = Math.min(...xs); a < Math.max(...xs); a += step)
+      for (let b = Math.min(...zs); b < Math.max(...zs); b += step) {
+        const x = a + step * r(),
+          z = b + step * r()
+        if (inside(line, x, z) > 0.05) plant({ x, y: lawnTop + 0.01, z, turn: 6.3 * r() })
+      }
+  }
+  // Pale pink and white pelargoniums, so full of flower that the bed reads white from afar.
+  const pale: Seedling[] = []
+  sown(pink, 0.17, (at) =>
+    pale.push({
+      ...at,
+      size: 0.7 + 0.25 * r(),
+      height: 0.62 + 0.3 * r(),
+      colour: [0xf1dcd8, 0xf4ece6, 0xf6f1ea, 0xe9b9bd, 0xefe4dc][Math.floor(5 * r())],
+    }),
   )
-  grow(
-    'begonia',
-    red.filter((_, i) => i % 3 === 0).map((p) => ({ ...p, colour: 0xb98a7e })),
-  )
+  grow('pelargonium', pale)
+  const red: Seedling[] = []
+  for (const line of copper)
+    sown(line, 0.16, (at) => red.push({ ...at, size: 0.95 + 0.35 * r(), height: 0.85 + 0.45 * r(), colour: 0xecc3bd }))
+  grow('copperleaf', red)
 }
 
 // Dark marble with pale veins and the lime that runs down from the coping. The plates

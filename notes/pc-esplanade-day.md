@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-23T13:42Z
+seen: 2026-12-23T16:26Z
 ---
 
 # The esplanade from the roof of the Invalides
@@ -32,6 +32,13 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 
 ## What still differs
 
+- The trees beside the esplanade are one even, dull olive mass, without dark depth in the crowns.
+- The streaks on the long wall are evenly spaced, like a printed pattern.
+- The shafts of the wine towers are blank and over-smooth.
+- The edges of the lawns look torn, and the borders of the paving are cut with a ruler.
+- The guns are simplified and too large, and the cone shrubs identical.
+- The parapet of the court is chalk white and bare.
+- The dome on the skyline is a pale, blue cut-out.
 - A tall arch with a half dome, west of the library, is missing.
 - A pale sheet hangs behind the glass of the three middle windows. Ours are dark.
 - Cars along the kerb and the signs on the two lamp posts are left out.
@@ -40,6 +47,7 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 
 - Towers, court and houses in one line of sight. Move one of them and it shows here first.
 - White fronts, bright against the dark trees.
+- The paved road and the cobbled diagonals of the forecourt, and the jointed roofs with their skylights.
 
 ## History
 
@@ -47,3 +55,4 @@ The road before the houses is smooth, dry asphalt, paler than the streets of the
 - 35: The fronts are white in the sun again, but without air in the distance and shadows along the axis it loses narrowly against 29.
 - 36: Cages, pierced band, sills and blocks on the south walls, read from a larger print.
 - 37: Judged narrowly behind release 29: one clean beige wall, untextured roofs, dark road. Walls and roofs are new.
+- 39: Won against 29 at last: the forecourt is paved, the fronts are white and the roofs have joints. The older trees were greener.

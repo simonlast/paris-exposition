@@ -112,7 +112,7 @@ export const skyExposure = `
         // Where nothing was traced the old light is as much too strong (A47999).
         // Shaded leaves are grey rather than green in the plates (A45691): much of what they
         // send back is the sky on their wax.
-        vec3 shadedLeaf=mix(material.diffuseColor,dot(material.diffuseColor,vec3(.2126,.7152,.0722))*vec3(1.08,1.,.84),.35);
+        vec3 shadedLeaf=mix(material.diffuseColor,dot(material.diffuseColor,vec3(.2126,.7152,.0722))*vec3(1.08,1.,.84),.22);
         reflectedLight.indirectDiffuse=mix(legacyDiffuse*.6,around*BRDF_Lambert(shadedLeaf)+3.*filled*leafGlow*(.12+.88*smoothstep(.05,.6,crownSky)),covered*indirectScale.w);
         // On foot a crown seen from below glows with the day that its leaves let through,
         // each by its place, tilt and depth. The traced light knows only what they send back,

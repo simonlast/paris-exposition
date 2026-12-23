@@ -8,6 +8,7 @@ its middle at x 0 and its lowest hollow at z = back, so z 0 is the wall.
 depth stretches the carving when another photograph shows its true projection.
 --focus x,y,r,k spends faces where they are looked at, such as a head: the shape is
 kept k times closer there. x, y and r are in metres on the panel, may be repeated.
+--halo k keeps that share of the shade in the hollows, for low carving in open light.
 ground below 1 darkens what faces down, fine doubles the map of shade.
 A `mask` in relief.npz leaves out the parts where it is 0, for an open frame,
 and --mask takes one from a picture (white is kept).
@@ -43,6 +44,7 @@ p.add_argument('--whole', action='store_true', help='keep the highest points, wh
 p.add_argument('--focus', action='append', default=[])
 # For carving that stands in the shade: light from above, and its map as fine as the normals.
 p.add_argument('--ground', type=float, default=1), p.add_argument('--fine', action='store_true')
+p.add_argument('--halo', type=float, default=1)
 a = p.parse_args()
 d = dict(np.load(a.relief))
 if a.mask:
@@ -201,7 +203,7 @@ if behind is not None:
 if a.ground < 1:
     # A bare upright wall comes out at 0.85, so that ledges can be lighter than it.
     s = np.clip(s * 1.7 / (1 + a.ground), 0, 1)
-s = ndimage.gaussian_filter(s, 0.6)
+s = 1 - (1 - ndimage.gaussian_filter(s, 0.6)) * a.halo
 if 'tone' in d:
     s = s * np.clip((fit(d['tone'], sw, sh) - 0.62) / 0.36, 0.1, 1)
 Image.fromarray(np.round(s * 255).astype(np.uint8)).convert('RGB').save(a.out + '-shade.webp', quality=80, method=6)

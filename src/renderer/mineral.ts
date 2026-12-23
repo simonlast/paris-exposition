@@ -100,11 +100,30 @@ ${flags}
                 earth.colour=mix(earth.colour*(1.-.14*shown_*smoothstep(-.14,-.02,across_)),mix(earth.colour,vec3(.43,.41,.37),.45)*1.12,on_);
                 earth.tilt*=1.-.45*on_;
               }
+              // Heels and chair legs kicked short dark hollows in it, a hand wide, thick in some
+              // places and rare in others, and two wheels left thin lines (A45557S).
+              if(gallery_>.9&&p.y>300.&&p.y<490.){
+                float kicked=0., thin=max(length(dx),length(dy)); vec2 push_=vec2(0.);
+                float often=.04+.8*smoothstep(.42,.68,.4*slowWear.r+.6*midWear.b);
+                for(int k=0;k<2;k++){
+                  vec2 q=(k==0?mat2(.94,.34,-.34,.94):mat2(.81,-.59,.59,.81))*p/(k==0?.31:.19), c=floor(q);
+                  vec3 d=fract(sin(vec3(dot(c,vec2(12.99,78.23)),dot(c,vec2(39.35,11.14)),dot(c,vec2(73.16,52.24))))*43758.5+float(k)*.37);
+                  vec2 e=(q-c-.5-.36*(d.xy-.5))/vec2(.3,.13+.08*d.z)+.9*(texture2D(wearMap,p*1.7+d.xy).rb-.5);
+                  float pit=(1.-smoothstep(.35,1.05,length(e)))*step(fract(d.z*7.3+d.x),often);
+                  kicked=max(kicked,pit*(.55+.45*d.y)); push_+=e*pit;
+                }
+                float side_=abs(p.x-36.9-.012*(p.y-368.)-.06*sin(p.y*.31));
+                float lines_=(1.-smoothstep(.008,.03+thin,abs(side_-.29)))*min(1.,.03/max(thin,.03))*smoothstep(.42,.62,texture2D(wearMap,p.yy*vec2(.37,.11)+.4).b)*(1.-smoothstep(374.,378.,p.y))*smoothstep(365.,368.,p.y);
+                float show_=(1.-smoothstep(.03,.09,thin))*(1.-.8*sandy)*(1.-shown_*smoothstep(-.05,.05,across_));
+                // Close up the slope shows them, and a dark patch would look damp.
+                earth.colour*=1.-show_*(mix(.2,.42,smoothstep(.002,.008,thin))*kicked+.2*lines_);
+                earth.tilt+=.22*show_*push_;
+              }
               groundSun=laid.sun;
               // Fine dust banks up against the kerbs of the galleries in an uneven strip, over a
               // thin dark joint. No plate is sharp enough there: inferred.
               float gap_=min(abs(p.x-38.697),abs(p.x+41.187));
-              if(gap_<.5&&gallery_>.9&&p.y>300.&&p.y<490.){
+              if(gap_<.5&&gallery_>.9&&p.y>306.&&p.y<490.){
                 vec4 bank_=texture2D(wearMap,p.yy*vec2(.27,.11)+.2);
                 float drift_=1.-smoothstep(.02,.07+.3*smoothstep(.3,.75,bank_.b),gap_+.05*(midWear.g-.5)+.03*(laid.loose-.5));
                 earth.colour=mix(earth.colour,dustTone*(.86+.25*laid.colour.g/.4)*.62,.6*drift_);
@@ -655,7 +674,7 @@ ${soil}
         if(upright) groundTilt=vec3(g.tilt.x*.7,g.tilt.y,g.tilt.x*.7);
         diffuseColor.rgb=g.colour;
         // The street of the village was nearly grey, like its walls, and a third lighter
-        // as the gravel elsewhere, in sun and in shade, with broad soft stains (A47996S, A47999, A48000).
+        // than the gravel elsewhere, in sun and in shade, with broad soft stains (A47996S, A47999, A48000).
         diffuseColor.rgb*=mix(vec3(1.),vec3(1.27,1.36,1.49)*(1.06-.24*smoothstep(.42,.72,.6*slowWear.g+.4*midWear.b)),village);
         // The walks round the court were paler than its stones, and greyer than the paths (A45561S).
         ${bank ? 'if(!upright&&sett<=.5&&paved<.5&&surfacePoint.z>470.&&abs(surfacePoint.x)<90.) diffuseColor.rgb*=vec3(1.04,1.07,1.12);' : ''}

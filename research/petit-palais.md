@@ -44,7 +44,7 @@ Inferred:
 
 ## The plaza on 24 May 1925
 
-[A-144_0025](../public/photos/full/A-144_0025.jpg) laid flat with [`tools/airCamera.py`](../tools/airCamera.py) gives a true plan of the avenue between the palaces, good to about half a metre once moved 1.2 m east and 0.3 m south to fit the steps of the Petit Palais. Read from it, in [`src/plazaPlan.ts`](../src/plazaPlan.ts): kerbs, a bay for taxis before each palace, two lawns with ribbons of white bedding in clipped edging, the shrubbery under the southern wing, four firs before the northern one, and tall lamps whose lean gives 8.7 m. The plants' kinds are inferred from the album's view of 1900, which shows rhododendrons and firs.
+[A-144_0025](../public/photos/full/A-144_0025.jpg) laid flat with [`tools/airCamera.py`](../tools/airCamera.py) gives a true plan of the avenue between the palaces, good to about half a metre once moved 1.2 m east and 0.3 m south to fit the steps of the Petit Palais. Read from it, in [`src/plazaPlan.ts`](../src/plazaPlan.ts): kerbs, a bay for taxis before each palace, two lawns, each with a white line inside its edge (photographs from the ground show a rose bed there, so the line is not drawn), the shrubbery under the southern wing, four firs before the northern one, and tall lamps whose lean gives 8.7 m. The plants' kinds are inferred from the album's view of 1900, which shows rhododendrons and firs.
 
 ## The end of the avenue on 24 May 1925
 
