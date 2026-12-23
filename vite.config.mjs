@@ -37,6 +37,21 @@ export default defineConfig(({ command, isPreview }) => {
     },
     // Workers load the builders only when a ready-made shape is missing.
     worker: { format: 'es' },
+    optimizeDeps: {
+      // The server only finds what the page itself imports. What a worker asks for first
+      // had everything bundled again, and code already on its way then failed to load.
+      include: [
+        'three',
+        'three/addons/geometries/RoundedBoxGeometry.js',
+        'three/addons/libs/meshopt_decoder.module.js',
+        'three/addons/loaders/KTX2Loader.js',
+        'three/addons/utils/BufferGeometryUtils.js',
+        'meshoptimizer',
+        'meshoptimizer/decoder',
+        'meshoptimizer/encoder',
+        'lucide',
+      ],
+    },
     plugins: [
       shapes(),
       statues(),
