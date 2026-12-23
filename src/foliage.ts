@@ -1,7 +1,7 @@
 import { Pictures } from './renderer/pictures.ts'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as T from 'three'
-import { again } from './arrive'
+import { again } from './arrive.ts'
 import { file } from './files.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
