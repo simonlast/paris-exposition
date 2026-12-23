@@ -1877,6 +1877,37 @@ layout 2.5 · shape 2.5 · art 3 · materials 3.5 · planting 2.5 · light 3 · 
 
 **Next:** A creeper in flower covers the edge of the roof. The photograph has a bare edge with its row of balls.
 
+## A45406S
+
+**Garden of Moser et fils** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45406S.webp" width="300" alt="Photograph A45406S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 3 · light 2.5 · beauty 2
+
+1. The gilded child on its plinth, the first thing one sees in the plate, is missing
+2. The air is missing: the plate has a misty, backlit depth with great dark trunks, ours an even green ceiling with white holes
+3. The far axis ends in an empty court. The plate has a pale, stepped pillar there
+4. The water plants in front are flat, folded polygons, and the pebble picture is a blocky scatter
+5. The bank is made of even round pompoms in strong red and purple. The plate has merged drifts, mostly pale lilac and white
+6. The conifers are sparse turquoise tiers on bare stems. The plate has dense, nearly black ones
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Rhododendrons on the bank | fail | fail | even round pompoms with dark leaf between them |
+| Great jars and stone slabs | fail | fail | big flat round leaves in a loose cloud above the jars |
+| Pool, its plants and the rim | fail | fail | leaves like folded paper |
+| Pebble round | fail | fail | a blocky, pixelated scatter with oversized studs |
+| Trees in the mist and the far axis | fail | fail | no mist, no pillar, an even green ceiling |
+| Firs, grass and trunks on the right | fail | fail | sparse turquoise tiers on bare stems |
+
+**Next:** The gilded child.
+
 ## A46172S
 
 **Cour des Métiers · South-west corner** · matters 3 of 5

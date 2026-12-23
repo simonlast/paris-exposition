@@ -25940,5 +25940,75 @@
    }
   ],
   "pictures": []
+ },
+ "A45406S": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "The gilded child on its plinth, the first thing one sees in the plate, is missing",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 2.5,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The gilded child on its plinth, the first thing one sees in the plate, is missing",
+     "The air is missing: the plate has a misty, backlit depth with great dark trunks, ours an even green ceiling with white holes",
+     "The far axis ends in an empty court. The plate has a pale, stepped pillar there",
+     "The water plants in front are flat, folded polygons, and the pebble picture is a blocky scatter",
+     "The bank is made of even round pompoms in strong red and purple. The plate has merged drifts, mostly pale lilac and white",
+     "The conifers are sparse turquoise tiers on bare stems. The plate has dense, nearly black ones"
+    ],
+    "holds": "The ring, the canal, the slabs, the jars and the bank stand in their places",
+    "close": [
+     {
+      "name": "Rhododendrons on the bank",
+      "real": false,
+      "true": false,
+      "worst": "even round pompoms with dark leaf between them"
+     },
+     {
+      "name": "Great jars and stone slabs",
+      "real": false,
+      "true": false,
+      "worst": "big flat round leaves in a loose cloud above the jars"
+     },
+     {
+      "name": "Pool, its plants and the rim",
+      "real": false,
+      "true": false,
+      "worst": "leaves like folded paper"
+     },
+     {
+      "name": "Pebble round",
+      "real": false,
+      "true": false,
+      "worst": "a blocky, pixelated scatter with oversized studs"
+     },
+     {
+      "name": "Trees in the mist and the far axis",
+      "real": false,
+      "true": false,
+      "worst": "no mist, no pillar, an even green ceiling"
+     },
+     {
+      "name": "Firs, grass and trunks on the right",
+      "real": false,
+      "true": false,
+      "worst": "sparse turquoise tiers on bare stems"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

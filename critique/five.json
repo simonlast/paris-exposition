@@ -916,6 +916,14 @@
         "shape": 2.0,
         "air": 2.5,
         "first": "even plaster and flat red paint"
+      },
+      "A45406S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.5,
+        "air": 3.5,
+        "first": "paper leaves in the foreground"
       }
     }
   }
