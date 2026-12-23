@@ -1,0 +1,56 @@
+name: Draw the photos for their tones
+# Draws every sunny colour comparison with the material and the distance of each
+# pixel, on twelve free Linux machines, for tools/tones/compare.py (docs/light.md).
+# Start it from any branch with a commit that has [draw tones] in its message, or
+# [draw tones <full commit>] to draw another state of the scene with the tools of this one.
+# Not while a release is being checked: that needs the same machines.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/tones/**', '.github/workflows/tones.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  draw:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[draw tones')
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Take the scene of the commit that was named
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          state=$(printf '%s' "$MESSAGE" | sed -nE 's/.*\[draw tones ([0-9a-f]{40})\].*/\1/p' | head -1)
+          if [ -n "$state" ]; then
+            cp -r tools/tones /tmp/tones-tools
+            cp tools/locatePage.js /tmp/locatePage.js
+            git fetch --no-tags --depth=1 origin "$state"
+            git checkout --force "$state"
+            rm -rf tools/tones
+            cp -r /tmp/tones-tools tools/tones
+            cp /tmp/locatePage.js tools/locatePage.js
+          fi
+          git log -1 --oneline
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node tools/tones/draw.mjs --part=${{ matrix.part }}/12
+        env:
+          CHROME: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: tones-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/tones
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
