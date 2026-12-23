@@ -84,3 +84,7 @@ Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the wh
 ## Slates and other fine courses
 
 A roof of slates laid one by one breaks into rings from afar. Give the shape a name that begins `coursed` and it melts into the mean of its paint where a course is finer than a pixel (`paintedCourses` in `src/kit.ts`). Give the narrow side of each piece the normal of its face.
+
+## A reflection worked out in a shader
+
+Add it after `#include <aomap_fragment>`. The traced light of a room or porch multiplies everything specular there, which dims and tints a mirror picture that is already complete (`streetSeen` in `src/south/galleryPolish.ts`).

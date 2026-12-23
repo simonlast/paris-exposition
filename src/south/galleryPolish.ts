@@ -14,7 +14,10 @@ const body = /* glsl */ `
 vec3 streetSeen = vec3(0.);
 {
   vec3 toEye = (vec4(normalize(vViewPosition), 0.) * viewMatrix).xyz;
-  vec3 n = (vec4(normal, 0.) * viewMatrix).xyz;
+  // At a glance a far picture swings with every wave of the polish and tears. A long look
+  // along the stone averages them.
+  vec3 flat_ = normalize(vNormal);
+  vec3 n = (vec4(normalize(mix(flat_, normal, .55 * abs(dot(flat_, normalize(vViewPosition))))), 0.) * viewMatrix).xyz;
   vec3 p = cameraPosition - (vec4(vViewPosition, 0.) * viewMatrix).xyz;
   float side = sign(p.x);
   // No two slabs were laid quite flat, so the picture breaks at the joints.
@@ -65,16 +68,16 @@ vec3 streetSeen = vec3(0.);
       // The plates show fronts in the shade shining almost as white as the sky. In the
       // sun they need no such help, and A45557S has only a dull sheen.
       vec3 side_ = getHemisphereLightIrradiance(hemisphereLights[0], front);
-      lit += side_ * mix(3.4, 1., clamp(.5 * lit.g / max(side_.g, .01), 0., 1.));
+      lit += side_ * mix(4.6, 1., clamp(.5 * lit.g / max(side_.g, .01), 0., 1.));
       floorLight += getHemisphereLightIrradiance(hemisphereLights[0], up);
       aloft = getHemisphereLightIrradiance(hemisphereLights[0], up);
       // Low over the roofs the sky is pale.
-      aloft = 1.2 * mix(aloft, vec3(dot(aloft, vec3(.3, .59, .11))), .7);
+      aloft = 1.7 * mix(aloft, vec3(dot(aloft, vec3(.3, .59, .11))) * vec3(1.02, 1., .97), .95);
     #endif
     // White walls all along but for the brick octagon, with hedges at their foot.
     vec3 stone = q < 8.2 ? vec3(.34, .30, .25) : z < 343. ? vec3(.3) : vec3(.8, .8, .8);
     // They are white in the plates, whatever colour the ground throws on them.
-    lit = dot(lit, vec3(.3, .59, .11)) * vec3(1., 1., 1.02);
+    lit = dot(lit, vec3(.3, .59, .11)) * vec3(1.02, 1., .97);
     // The line of shade under a cornice.
     stone *= 1. - .3 * smoothstep(-w, w, y - top + .95) * smoothstep(-w, w, top - .7 - y);
     float hedge = (1. - smoothstep(1.4 - w, 1.4 + w, y)) * step(1.9, o) * step(o, 20.);
@@ -82,7 +85,7 @@ vec3 streetSeen = vec3(0.);
     // Without this the pillars turned green under a strong morning sun.
     hedge = mix(hedge, .2 * step(1.9, o) * step(o, 20.), smoothstep(.25, 1., w));
     stone = mix(stone, vec3(.036, .037, .027), hedge);
-    vec3 seen = mix(stone * lit, vec3(.32, .32, .31) * floorLight, ground) * RECIPROCAL_PI;
+    vec3 seen = mix(stone * lit, vec3(.34, .32, .29) * floorLight, ground) * RECIPROCAL_PI;
     float facing = clamp(dot(n, toEye), 0., 1.);
     // As much as wax gives back. Twice that much hid the specks of the pillars.
     // A45594S and A45595S show a clear mirror at a glance, with the eave as a sharp line.
@@ -91,7 +94,7 @@ vec3 streetSeen = vec3(0.);
     float shine = POLISH + GLANCE * glance;
     // The foot of the wall carries the pale court as a soft lustre, in A46158S
     // plainly more than its bare Fresnel share: light that the slabs throw on it too.
-    shine += .085 * plinth * (1. - smoothstep(.0, .16, glance));
+    shine += .05 * plinth * (1. - smoothstep(.0, .16, glance));
     // A round arris turns away within a pixel and would draw a white thread.
     float bent = smoothstep(.12, .5, length(fwidth(n)));
     shine = mix(shine, .1, bent);
@@ -157,7 +160,7 @@ vec3 breccia(vec2 at, vec2 dx, vec2 dy, float bias, float fleck, float smear, fl
   vec3 pale = mix(vec3(.205, .125, .100), vec3(.47, .39, .33), tone) * (1. + .16 * fleck);
   vec3 c = mix(ground, pale, piece * (.72 + .28 * heart));
   // Specks as white as the threads lie in the dark ground, a centimetre or two long.
-  c = mix(c, mix(vec3(.088, .044, .035), vec3(.43, .36, .32), smoothstep(.44, .72, v)), white * off);
+  c = mix(c, mix(vec3(.115, .062, .050), vec3(.43, .36, .32), smoothstep(.44, .72, v)), white * off);
   float thread = smoothstep(.66, .80, a.r) * (1. - piece * .6);
   return mix(c, vec3(.46, .40, .345), .55 * thread);
 }`
@@ -165,7 +168,7 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
   material.onBeforeCompile = (s) => {
     s.uniforms.stoneScans = polishScans
     s.fragmentShader =
-      `#define POLISH ${kind === 'red post' ? '.075' : '.045'}\n#define GLANCE ${kind === 'wall' ? '.75' : '.955'}\n#define DUST ${kind === 'wall' ? '.003' : '0.'}\nuniform sampler2D stoneScans;\n` +
+      `#define POLISH ${kind === 'red post' ? '.042' : '.034'}\n#define GLANCE ${kind === 'wall' ? '.75' : '.955'}\n#define DUST ${kind === 'wall' ? '.003' : '0.'}\nuniform sampler2D stoneScans;\n` +
       scanGLSL +
       '\n' +
       breccia +
@@ -186,14 +189,14 @@ export function mirrorStreet(material: T.MeshStandardMaterial, kind: 'wall' | 'r
             kind === 'red post'
               ? // A breccia: dark red ground, pale broken pieces with crisp edges
                 // (A46158S, A45594S), much darker in the shade of A45557S.
-                `c = breccia(polishUv, polishDx, polishDy, .55 * (grey - .27) - .025, fleck, smear, .5);`
+                `c = breccia(polishUv, polishDx, polishDy, .55 * (grey - .27) + .012, fleck, smear, .5);`
               : kind === 'wall'
                 ? // The eastern marbles get back the depth of a waxed slab. The plinth
                   // is a quiet grey red beside the wall (A46158S), not orange.
                   `if (polishAt.x > 0.) {
             // Grey green and grey, not brown: A45557S has as much blue as red in this wall. The
             // plate it was lifted from lay in warm evening shade.
-            c = mix(vec3(1.02, 1., .90) * grey, c, .55);
+            c = mix(vec3(1.02, 1., .90) * grey, c, .75);
             c = max(vec3(.004), c * smoothstep(-.2, .45, grey));
             // The plinth and the frieze are the stone of the posts (A46158S): the panel
             // named rose in galleryAtlas.json. Its specks are thresholds, crisp from close by.
