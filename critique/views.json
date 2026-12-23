@@ -5599,6 +5599,30 @@
       "worst": "leaves all alike"
      }
     ]
+   },
+   {
+    "release": "release-35",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": false,
+    "finds": [
+     "The trees at the left are one smooth, sheared wall of fine leaf noise. The plate has dark crowns in clumps",
+     "The day is flat and overcast, and no shade of leaves falls on the front",
+     "Black slots stand between the pleats beside the door. The plate has them pale",
+     "The urn is a featureless egg without its wide rim and neck",
+     "Through the door one sees a bright place with an orange awning. The plate is dark there, with a pale statue",
+     "The facets of the spire are smoky and opaque, and the scales of the roof look printed"
+    ],
+    "holds": "The sunken water with its rim, the dark glass with curtains and zigzags, and the blue-grey roofs of the spire"
    }
   ],
   "pictures": [

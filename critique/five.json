@@ -948,6 +948,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "the blank vessel in the centre"
+      },
+      "A45677": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the sheared wall of trees and the plastic urn"
       }
     }
   }

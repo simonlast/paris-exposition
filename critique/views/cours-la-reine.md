@@ -204,7 +204,18 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · be
 | 05 basin | fail | fail | blank water |
 | 06 shrubs and trees | fail | fail | leaves all alike |
 
-**Next:** The scales of the roof are brown on their undersides, and the photograph has them pale.
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2
+
+1. The trees at the left are one smooth, sheared wall of fine leaf noise. The plate has dark crowns in clumps
+2. The day is flat and overcast, and no shade of leaves falls on the front
+3. Black slots stand between the pleats beside the door. The plate has them pale
+4. The urn is a featureless egg without its wide rim and neck
+5. Through the door one sees a bright place with an orange awning. The plate is dark there, with a pale statue
+6. The facets of the spire are smoky and opaque, and the scales of the roof look printed
+
+**Next:** The trees at the left are a smooth, sheared wall. The photograph has dark crowns in clumps.
 
 ## CNAM-II-23
 
