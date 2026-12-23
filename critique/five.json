@@ -516,6 +516,14 @@
         "shape": 3.0,
         "air": 2.5,
         "first": "even grey light instead of sun and deep shade"
+      },
+      "A45586": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "rod hedge and the wrong court through the arch"
       }
     }
   }

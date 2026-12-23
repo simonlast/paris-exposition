@@ -23870,6 +23870,31 @@
       "worst": "a few oversized balls, two hanging over the front"
      }
     ]
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "Through the arch stands one upright, forked tree before a wall of shrubs; the photograph has a pale statue on its base, leaning dark trunks and a building at the left",
+     "Walls and niches sit in flat brown shade, about one and a half stops too dark; the photograph's are pale and luminous",
+     "The mosaic is dull and even, without the blue glow of the photograph",
+     "The palm pattern is one stamped, repeating soft groove on smooth plaster",
+     "The hedge beside the way is bare parallel rods with tiny leaves",
+     "A thin dotted seam runs across the ground beyond the arch",
+     "The leaves in the niches are waxy and the hibiscus sparse"
+    ],
+    "holds": "Dappled sun crosses the path and catches the rim of the basin; the trees stand dark behind the arch and the court no longer glares"
    }
   ],
   "pictures": []
