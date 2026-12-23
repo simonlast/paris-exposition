@@ -161,16 +161,14 @@ export function solids(scene, { clear, floor, inFair }) {
   }
   return { stands: [...stands.values()], floors: { west, north, wide, deep, rule, top, wet } }
 }
-// The squares of the map that they fill. One stays open where a photographer stood
-// in 1925, close up to a wall.
-export function closed(stands, stations = []) {
+// The squares of the map that they fill.
+export function closed(stands) {
   const square = (x, z) => at(Math.floor(x / cell), Math.floor(z / cell))
   const map = new Map()
   for (const [low, high, i, j] of stands) {
     if (low > brow || high < hip) continue
     map.set(square((i + 0.5) / fine, (j + 0.5) / fine), 0)
   }
-  for (const { x, z, flight } of stations) if (!flight) map.delete(square(x, z))
   return map
 }
 
@@ -212,17 +210,55 @@ export function drawnFloors({ west, north, wide, deep, rule, top, wet }, map, he
   return heights
 }
 
+// How high and wide each plant grows, read off its drawn pattern.
+function habits(scene) {
+  const found = {}
+  scene.traverse(({ geometry: g }) => {
+    const [, species] = /^Bedding · (\w+) ·/.exec(g?.name ?? '') ?? []
+    if (!species || found[species] || !g.attributes.position?.count) return
+    g.computeBoundingBox()
+    found[species] = { top: g.boundingBox.max.y, reach: g.boundingBox.max.x }
+  })
+  return found
+}
+// Hedges and shrubs that stand beside the paving, taller than a hip. The outer
+// half of their leaves gives way.
+export function shrubs(scene, beds) {
+  const kinds = habits(scene)
+  return beds.flatMap(({ species, plants }) => {
+    const kind = kinds[species]
+    if (!kind) return []
+    return plants
+      .filter((p) => kind.top * p.height > hip)
+      .map((p) => [p.x, p.y, p.z, (kind.reach * p.size) / 2, p.y + kind.top * p.height])
+  })
+}
+function closeShrubs(map, plants, floor) {
+  for (const [x, y, z, r, top] of plants) {
+    const ground = floor(x, z)
+    if (y > ground + knee || top < ground + hip) continue
+    for (let i = Math.floor((x - r) / cell); i <= (x + r) / cell; i++)
+      for (let j = Math.floor((z - r) / cell); j <= (z + r) / cell; j++)
+        if (Math.hypot((i + 0.5) * cell - x, (j + 0.5) * cell - z) < Math.max(r, 0.15))
+          map.set(at(i, j), 0)
+  }
+}
+
 // The file src/solids.json for a finished scene.
-export async function bakeSolids(scene, mod) {
+export async function bakeSolids(scene, beds, mod) {
   const { pavedGround, pavedHeight } = await mod('model')
   const { inFair } = await mod('fair')
   const { survey } = await mod('survey')
   const read = solids(scene, { clear: pavedGround, floor: pavedHeight, inFair })
-  return packSolids(read, survey)
+  return packSolids(read, survey, shrubs(scene, beds), pavedHeight)
 }
-export function packSolids({ stands, floors }, survey) {
-  const map = closed(stands, survey),
-    heights = drawnFloors(floors, map),
+export function packSolids({ stands, floors }, survey, plants, floor) {
+  const map = closed(stands)
+  closeShrubs(map, plants, floor)
+  // One stays open where a photographer stood in 1925, close up to a wall or a bed.
+  for (const { x, z, flight } of survey)
+    if (!flight) map.delete(at(Math.floor(x / cell), Math.floor(z / cell)))
+  const heights = drawnFloors(floors, map),
     shut = new Set(map.keys())
   for (const [k, y] of heights) if (!shut.has(k)) map.set(k, y)
   const tiles = Object.entries(packLawns({ map, shut }))
