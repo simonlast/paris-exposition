@@ -830,12 +830,33 @@ export function landscape(
   // against the sky (A46334S from the east side, A45560S from the west).
   // Over the roof of the arcade by La Maîtrise only two crowns showed. The rest
   // of the grove stayed below its edge (A45572S, and the open sky in A47096S).
+  // The edge of the grove behind the urns of Sèvres, read tree by tree from A46334S: where each
+  // trunk forks or stands, and how high its head reaches. `at` is the place in the regular rows.
+  const urnGrove: { at: [number, number]; tree: Partial<Planting> }[] = [
+    // The broad head over the last urn, and a lower one hidden behind the lid.
+    { at: [65.7, 263.4], tree: { height: 19.4, width: 0.98 } },
+    { at: [65.7, 257.9], tree: { height: 15.8, width: 0.8 } },
+    // A pale young tree with a fork at half its height.
+    { at: [65.7, 268.1], tree: { z: 270, height: 12.6, width: 0.8, elm: false, airy: true } },
+    { at: [71.1, 268.2], tree: { height: 17.4, width: 0.7 } },
+    // Thin at the top, so the sky shows through its limbs.
+    { at: [71.1, 273.1], tree: { height: 17.6, width: 0.85, elm: false, airy: true } },
+    { at: [76.5, 273.2], tree: { height: 14, width: 0.8 } },
+    { at: [72.6, 278.9], tree: { height: 13.2, width: 0.8 } },
+    // Forked above the arch, with one limb leaning out to the right.
+    { at: [67.4, 280.8], tree: { z: 282.2, height: 17.6, width: 0.72 } },
+  ]
+  // Two low ones stood before the rows.
+  const urnEdge: Planting[] = [
+    { x: 65.6, z: 274.6, height: 8.4, width: 1.05, angle: 1.3, airy: true },
+    { x: 66.4, z: 277.6, height: 10.8, width: 0.95, angle: 4.4, elm: true },
+  ]
   const low = (t: Planting): Planting => {
     const far = Math.hypot(t.x - 34.4, t.z - 188.6)
-    const shown = Math.hypot(t.x - 87.3, t.z - 247.9) < 1 || Math.hypot(t.x - 65.7, t.z - 257.9) < 1
     if (t.x < 62 || t.x > 128 || t.z > 330) return t
-    // Its broad head stands over the last urn in A46334S.
-    if (shown) return t.z > 250 ? { ...t, height: 21, width: 1.05 } : t
+    const seen = urnGrove.find(({ at: [x, z] }) => Math.hypot(t.x - x, t.z - z) < 1)
+    if (seen) return { ...t, ...seen.tree }
+    if (Math.hypot(t.x - 87.3, t.z - 247.9) < 1) return t
     return { ...t, height: Math.min(t.height, 1.7 + 0.18 * far) }
   }
   // Beside the decorators' court stood lower, open trees of small leaves. A47983
@@ -876,6 +897,7 @@ export function landscape(
     ...forecourtTrees(),
     ...palaisTrees(),
     ...esplanadeTrees().map(oldElm).map(low).map(courtGrove),
+    ...urnEdge,
     ...outerTrees,
     ...albertTrees,
     ...jouetTrees,

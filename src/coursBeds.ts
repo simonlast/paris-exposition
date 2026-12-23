@@ -124,20 +124,20 @@ export function coursBeds() {
     const spruces = [
       { x: 0.35, y: 0, z: 1.95, size: 1.06, height: 1.04, turn: 0.6 },
       { x: 10.8, y: 0, z: 1.5, size: 0.72, height: 0.92, turn: 2.9 },
-      // North of the gravel, with spreading conifers at its foot. That plate, solved on the
-      // veranda and a pylon of the bridge, gives their sight lines and about half a metre in depth.
-      { x: 22.4, y: 0, z: -7.9, size: 0.95, height: 0.75, turn: 4.1 },
+      // North of the gravel, with spreading conifers at its foot. That plate, solved on
+      // the walls and roofs of the house, gives their sight lines and about half a metre in depth.
+      { x: 20.2, y: 0, z: -7.6, size: 0.9, height: 0.8, turn: 4.1 },
     ]
     for (const [x, z, r, h] of [
-      [24.1, -6.9, 0.95, 1.35],
-      [24.2, -8.8, 1, 1.5],
-      [23.1, -6.9, 0.8, 1.1],
-      [21.2, -7.6, 0.9, 1.6],
+      [22, -6.7, 0.85, 1.05],
+      [22.8, -7.3, 0.9, 1.2],
+      [21, -6.5, 0.75, 1],
+      [19, -7.5, 0.8, 1.5],
     ])
       conifer(x, z, r, h)
-    bush(22.2, -4.5, 0.55, 0.55, 0, true)
-    bush(22.9, -5.1, 0.6, 0.6, 0, true)
-    bush(18.5, -3.3, 0.4, 0.45, 0, true)
+    bush(20.5, -3.9, 0.45, 0.5, 0, true)
+    bush(20.8, -4.6, 0.45, 0.45, 0, true)
+    bush(19.4, -3.2, 0.35, 0.4, 0, true)
     grow('spruce', spruces)
     soil(spruces, 1.7)
     const canes: Seedling[] = []
@@ -162,10 +162,10 @@ export function coursBeds() {
     // One clump in the gravel before the east end, over low shrubs (tome XI, plate XCIII).
     for (let i = 0; i < 5; i++)
       canes.push({
-        x: 22.4 + 0.3 * Math.sin(2.4 * i),
+        x: 20.3 + 0.22 * Math.sin(2.4 * i),
         y: 0,
-        z: -4.8 + 0.3 * Math.cos(2.4 * i),
-        size: 0.8,
+        z: -4.2 + 0.22 * Math.cos(2.4 * i),
+        size: 0.62,
         height: 0.3 + 0.06 * mixed(i + 90),
         turn: 2.1 * i,
       })
@@ -190,7 +190,6 @@ export function coursBeds() {
       { x: 15.4, y: 0, z: -0.3, size: 0.9, height: 1.15, turn: 4 },
       { x: 19.4, y: 0, z: -1.2, size: 0.95, height: 1.35, turn: 1 },
       { x: 20.3, y: 0, z: -2.2, size: 0.85, height: 1.0, turn: 3 },
-      { x: 18.7, y: 0, z: -6.4, size: 0.9, height: 0.95, turn: 5 },
     ]
     grow('laurel', aucubas)
     soil(aucubas, 1.15)
