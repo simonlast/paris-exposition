@@ -365,23 +365,36 @@ function screen(a: number, b: number, holes: [number, number, number][], ends: [
   const shift = 0
   const parts: T.BufferGeometry[] = []
   const t = 0.55
-  let x = a
+  // One piece with its openings cut out. Laid side by side, slabs showed their seams as
+  // light lines from the windows up to the eaves.
+  const tall = W.head - 0.2
+  const outline = [new T.Vector2(a, 0)],
+    openings: T.Path[] = []
   for (const [m, w, foot] of [...holes].sort((p, q) => p[0] - q[0])) {
     const l = m + shift - w / 2,
       r = m + shift + w / 2
-    if (l > x + 1e-3) parts.push(slab((x + l) / 2, 0, -t / 2, l - x, W.head - 0.2, t, plaster))
-    if (foot)
-      parts.push(
-        slab((l + r) / 2, 0, -t / 2, w, foot, t, plaster),
-        softSlab((l + r) / 2, foot, -0.24, w, 0.05, 0.56, rim),
-      )
-    parts.push(slab((l + r) / 2, head, -t / 2, w, W.head - 0.2 - head, t, plaster))
+    const corners = (
+      [
+        [l, foot],
+        [l, head],
+        [r, head],
+        [r, foot],
+      ] as const
+    ).map(([x, y]) => new T.Vector2(x, y))
+    if (foot) {
+      openings.push(new T.Path(corners))
+      parts.push(softSlab((l + r) / 2, foot, -0.24, w, 0.05, 0.56, rim))
+    } else outline.push(...corners)
     // Fluted lintel. The tall windows have a string of scales instead.
     for (let i = 0; foot && i < Math.round(w / 0.09); i++)
       parts.push(slab(l + 0.045 + i * 0.09, head, 0.008, 0.05, 0.16, 0.016, rim))
-    x = r
   }
-  if (b > x + 1e-3) parts.push(slab((x + b) / 2, 0, -t / 2, b - x, W.head - 0.2, t, plaster))
+  outline.push(new T.Vector2(b, 0), new T.Vector2(b, tall), new T.Vector2(a, tall))
+  const wall = new T.Shape(outline)
+  wall.holes = openings
+  parts.push(
+    painted(new T.ExtrudeGeometry(wall, { depth: t, bevelEnabled: false }).translate(0, 0, -t), plaster),
+  )
   const m = (a + b) / 2,
     w = b - a
   parts.push(
