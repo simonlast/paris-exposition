@@ -23918,9 +23918,72 @@
  "A46158S": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "Raise the porch by 12 % and bring its planted trough, the hanging board and the painted panels.",
+  "next": "The wall round the eight-sided window is a crowded pattern of flowers, scales and zigzags. The plate shows pale panels with fine lines fanning out from the corners, and one mottled panel above and one below the window",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-34",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The wall round the eight-sided window is a crowded pattern of flowers, scales and zigzags. The plate shows pale panels with fine lines fanning out from the corners, and one mottled panel above and one below the window",
+     "The plain pale slabs beside it are dark marble mirrored down the middle, with diamond eyes, and black and white strips stand where the plate has none",
+     "The veins of the posts are mirrored down the middle too, coarse and white on flat brown. The plate has dense, fine red and grey mottling, paler in the lowest block",
+     "The floor under the roof lies in even brown shade. In the plate the sun falls on it with a clear edge",
+     "A solid green wall of trees hides the open sky and the two tall shafts behind the hanging board",
+     "The bench is one olive tone with ruler edges, and the lamp domes are bullets. The plate has stained grey stone and round white domes",
+     "The painting beside the door is smeared"
+    ],
+    "holds": "Posts, roof, pierced beam, hanging board, door, painted panel, bench and wine tower all stand where the photograph has them",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "a stub of cornice at the corner of the wall, trees for sky"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "coarse mirrored veins"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "fat green clumps, one tall window for two"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "smeared painting, no end block on the low bench"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "flat olive bench, bullet domes"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "invented-looking pattern round the window, mirrored slabs"
+     }
+    ]
+   }
+  ],
   "pictures": []
  },
  "A46182S": {

@@ -118,6 +118,38 @@ layout 2.5 · shape 3 · art 4 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** The statue in the porch of the west hall is missing.
 
+## A46158S
+
+**French gallery · First court and class 7** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46158S.webp" width="300" alt="Photograph A46158S"> |  |
+| Outline score |  |
+
+**release 34, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2 · art 3.5 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The wall round the eight-sided window is a crowded pattern of flowers, scales and zigzags. The plate shows pale panels with fine lines fanning out from the corners, and one mottled panel above and one below the window
+2. The plain pale slabs beside it are dark marble mirrored down the middle, with diamond eyes, and black and white strips stand where the plate has none
+3. The veins of the posts are mirrored down the middle too, coarse and white on flat brown. The plate has dense, fine red and grey mottling, paler in the lowest block
+4. The floor under the roof lies in even brown shade. In the plate the sun falls on it with a clear edge
+5. A solid green wall of trees hides the open sky and the two tall shafts behind the hanging board
+6. The bench is one olive tone with ruler edges, and the lamp domes are bullets. The plate has stained grey stone and round white domes
+7. The painting beside the door is smeared
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | a stub of cornice at the corner of the wall, trees for sky |
+| 02 | fail | fail | coarse mirrored veins |
+| 03 | fail | fail | fat green clumps, one tall window for two |
+| 04 | fail | fail | smeared painting, no end block on the low bench |
+| 05 | fail | fail | flat olive bench, bullet domes |
+| 06 | fail | fail | invented-looking pattern round the window, mirrored slabs |
+
+**Next:** The wall round the eight-sided window has a crowded pattern. The photograph shows pale panels with fine lines fanning out, and a mottled panel above and below.
+
 ## A47066
 
 **Sèvres · The fountain and the east hall** · matters 5 of 5
@@ -3734,17 +3766,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | Outline score | 79 | 78 | 78 | 78 | 78 |
 
 **Next:** A low carved scroll band runs between the painting and the ceiling, as in A47127S and A47169S. Ours is a line of beads.
-
-## A46158S
-
-**French gallery · First court and class 7** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46158S.webp" width="300" alt="Photograph A46158S"> |  |
-| Outline score |  |
-
-**Next:** The painted panel at the right edge shows only as a strip in the photograph. Its place is plain here.
 
 ## A47127S
 
