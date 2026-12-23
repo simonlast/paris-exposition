@@ -337,7 +337,8 @@ for name, x, y, to in (('face', 644, 1622, None), ('wax', 888, 1700, None), ('ha
     if name in ('face', 'wax', 'hose'):
         # Collas has paler wax, with lids and lips only lightly tinted.
         base = np.median(im, (0, 1), keepdims=True)
-        im = (base + (im - base) * (0.62 if name == 'face' else 1)) * 0.6 + rgb(236, 214, 192) * 0.4
+        # The paint itself keeps most of its strength, or the lids look blank.
+        im = base * 0.6 + rgb(236, 214, 192) * 0.4 + (im - base) * (0.9 if name == 'face' else 0.6)
     place(name, im, x, y)
     if name == 'hair':
         place('dark', im * 0.32, x, y + d + 4)

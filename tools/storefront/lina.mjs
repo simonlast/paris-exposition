@@ -108,7 +108,9 @@ function bust(f, nape, finish = 'wax') {
     0.04,
     egg(V(0, 1.31, 0), V(0.155, 0.13, 0.094)),
     capsule(V(-0.1, 1.365, -0.012), V(0.1, 1.365, -0.012), 0.038),
-    capsule(V(0, 1.36, -0.01), nape, 0.054, 0.05),
+    // The neck first follows the head, then bends to the chest.
+    capsule(nape[0], nape[1], 0.0395, 0.041),
+    capsule(V(0, 1.36, -0.01), nape[1], 0.054, 0.042),
   )
   solid(d, V(-0.2, 1.24, -0.15), V(0.2, 1.62, 0.15), 'wax', {
     frame: f,
@@ -120,8 +122,9 @@ function bust(f, nape, finish = 'wax') {
 // Head and neck, in the frame of the figure.
 function face(f, [x, y, z, yaw, tilt], size, hair, o = {}) {
   const look = on(f, x, y, z, tilt, yaw, 0).multiply(new Matrix4().makeScale(size, size, size))
-  head(look, { hair, painted: true, bob: true, crop: -0.15, cell: 0.0054, ...o })
-  return [look, V(0, -0.135, -0.077).applyMatrix4(look).applyMatrix4(f.clone().invert())]
+  head(look, { hair, crop: -0.128, ...o })
+  const inward = (y, z) => V(0, y, z).applyMatrix4(look).applyMatrix4(f.clone().invert())
+  return [look, [inward(-0.112, -0.079), inward(-0.132, -0.076)]]
 }
 const frame = (p, yaw, size) => pose(p.x, floor, p.z, 0, yaw).multiply(new Matrix4().makeScale(size, size, size)) // prettier-ignore
 
@@ -178,7 +181,7 @@ const white = plate(2141, 1400, -0.4)
   const f = frame(white, -0.5, 0.93)
   const inside = f.clone().invert()
   legs(f, [[-0.07, 0.03, -0.12], [0.062, -0.02, 0.16]], { top: 0.24, region: 'hose', cell: 0.0105, shod: shod(0.056) }) // prettier-ignore
-  const [look, nape] = face(f, [0, 1.625, 0.045, 0.12, 0.1], 0.98, 'fair')
+  const [look, nape] = face(f, [0, 1.625, 0.045, 0.12, 0.1], 0.98, 'fair', { small: true, hat: true })
   bust(f, nape)
   limb(f, V(-0.15, 1.355, -0.01), V(-0.24, 1.1, 0.02), V(-0.31, 0.885, 0.075), V(-0.345, 0.73, 0.1), 'wax') // prettier-ignore
   limb(f, V(0.15, 1.355, -0.01), V(0.215, 1.105, 0.0), V(0.225, 0.895, 0.075), V(0.215, 0.735, 0.11), 'wax') // prettier-ignore
@@ -272,9 +275,7 @@ const white = plate(2141, 1400, -0.4)
       .lerp(far, t)
       .add(V(0, -0.02 * Math.sin(Math.PI * t), 0))
   const wide = far.clone().sub(top)
-  for (const [t, w, to, s, n] of [
-    [0.5, 1.02, 0.02, 1.2, 9],
-  ]) {
+  for (const [t, w, to, s, n] of [[0.5, 1.02, 0.02, 1.2, 9]]) {
     const a = mid(t),
       b = breast.clone().add(V(to, 0, 0.004))
     const drop = V(-0.03 + to, 0.92, 0.125).applyMatrix4(f)
@@ -345,7 +346,7 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
   const p = plate(2342, 1400, -0.3)
   const f = frame(p, -0.42, 0.785)
   legs(f, [[-0.068, 0.02, -0.18], [0.066, 0.0, 0.14]], { top: 0.52, region: 'hose', cell: 0.0108, shod: shod(0.036) }) // prettier-ignore
-  const [, nape] = face(f, [-0.025, 1.6, 0.045, -0.85, -0.24], 1.13, 'auburn', { sleek: false })
+  const [, nape] = face(f, [-0.025, 1.6, 0.045, -0.85, -0.24], 1.13, 'auburn', { small: 'hair' })
   bust(f, nape)
   limb(f, V(-0.152, 1.35, -0.01), V(-0.215, 1.09, 0.035), V(-0.15, 0.875, 0.225), V(-0.06, 0.785, 0.305), 'wax') // prettier-ignore
   limb(f, V(0.152, 1.35, -0.01), V(0.235, 1.09, 0.025), V(0.05, 0.87, 0.25), V(-0.055, 0.768, 0.318), 'wax') // prettier-ignore
@@ -402,7 +403,7 @@ function flower(at, r, region, finish = 'cloth', petals = 9) {
 function second({ at, yaw, size, region, arms, hem, skirt, waist, hair, look, edge, feet, bare }) {
   const f = frame(at, yaw, size)
   legs(f, feet, { top: 0.4, region: 'hose', shoe: 'dark', cell: 0.0155 })
-  const [, nape] = face(f, look, 1.02, hair, { cell: 0.0068 })
+  const [, nape] = face(f, look, 1.02, hair, { small: true })
   bust(f, nape, 'goods')
   for (const a of arms) limb(f, ...a.map((q) => V(...q)), 'goods')
   const neck = (a) => 1.42 - 0.075 * Math.max(0, Math.cos(a)) + 0.01 * Math.abs(Math.sin(a))
