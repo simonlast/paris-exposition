@@ -1,5 +1,7 @@
 // Opens a canvas with WebGPU for programs written in GLSL. Shaders translated when the
-// site was built are read from a file. For any other, two translators are fetched.
+// site was built are read from a file. Two translators make any other. They are always
+// there before the first program: what is drawn once and kept, such as the light of the
+// sky, would stay empty if its shader were still on its way.
 import { glOver, type Compile } from './gl.ts'
 import { nameOf, reader, type Kept } from './kept.ts'
 
@@ -50,16 +52,13 @@ async function translators() {
   }
 }
 
-/** `kept` holds what was translated before. Without any, the translators come first. */
+/** `kept` holds what was translated before, which saves the time to do it again. */
 export async function translator(kept?: Kept) {
   const known = new Map<string, string>()
   const read = kept && reader(kept)
   // What it cost here, and which shaders were in the file.
   const told = { made: 0, read: 0, ms: 0 }
-  let now: Awaited<ReturnType<typeof translators>> | undefined
-  let coming: Promise<unknown> | undefined
-  const bring = () => (coming ??= translators().then((it) => (now = it)))
-  if (!kept || !Object.keys(kept.shaders).length) await bring()
+  const translate = await translators()
   const compile: Compile = (text, stage) => {
     const name = nameOf(text, stage)
     const found = known.get(name) ?? read?.(name)
@@ -68,9 +67,8 @@ export async function translator(kept?: Kept) {
       known.set(name, found)
       return found
     }
-    if (!now) return bring().then(() => compile(text, stage))
     const start = performance.now()
-    const made = now(text, stage)
+    const made = translate(text, stage)
     told.ms += performance.now() - start
     told.made++
     known.set(name, made)
