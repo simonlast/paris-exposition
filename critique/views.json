@@ -23822,9 +23822,72 @@
  "A46149": {
   "owner": "Italy and the outer pavilions",
   "matters": 3,
-  "next": "",
+  "next": "The seated dark figure on the fountain is missing. A bare box stands in its place, with smooth balls stuck on the block below",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-41",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The seated dark figure on the fountain is missing. A bare box stands in its place, with smooth balls stuck on the block below",
+     "The crowns are large, flat, grey-green leaves in even light, and the left tree is thin and twiggy. The photograph has small leaves massed into near-black depth with warm edges",
+     "The street lamp is a fat smooth tube with a plain foot, and a bare branch runs into its lantern. The photograph has a slim, ribbed shaft with stacked mouldings and a clear lantern",
+     "The garden front lies in even grey and its right doorway glows white. In the photograph the porch is deep brown shade and the doorway nearly black",
+     "The border stones look like melted clay, the cacti are ruler-straight and bare soil shows. The photograph has rough, pitted, ochre blocks and tangled growth",
+     "Window reveals and flutes are heavy dark grey, where the photograph has them nearly as white as the wall",
+     "The gravel is smeared, and the water in the bowl flat and opaque"
+    ],
+    "holds": "Windows, wing, eave and lamp stand where the photograph has them",
+    "close": [
+     {
+      "name": "Statue on the fountain",
+      "real": false,
+      "true": false,
+      "worst": "An empty box in place of the figure"
+     },
+     {
+      "name": "White wall and windows",
+      "real": false,
+      "true": false,
+      "worst": "Heavy dark reveals"
+     },
+     {
+      "name": "Garden front in shade",
+      "real": false,
+      "true": false,
+      "worst": "A fat smooth lamp shaft"
+     },
+     {
+      "name": "Street lamp and trunk",
+      "real": false,
+      "true": false,
+      "worst": "A branch through the lantern"
+     },
+     {
+      "name": "Yuccas and agaves",
+      "real": false,
+      "true": false,
+      "worst": "Border stones like melted clay"
+     },
+     {
+      "name": "Trees overhead",
+      "real": false,
+      "true": false,
+      "worst": "Large flat leaves in even light"
+     }
+    ]
+   }
+  ],
   "pictures": [
    {
     "release": "release-25",

@@ -809,6 +809,38 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3.5 · light 2 · beau
 
 **Next:** The shrub of the left foreground had larger, rounder leaves.
 
+## A46149
+
+**Monaco · Garden and east windows** · matters 3 of 5
+
+| Photograph | release 25 |
+|---|---|
+| <img src="../../public/photos/thumbs/A46149.webp" width="300" alt="Photograph A46149"> | <img src="../../critique/pictures/A46149/release-25.webp" width="300" alt="Scene, release-25"> |
+| Outline score | 50 |
+
+**release 41, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The seated dark figure on the fountain is missing. A bare box stands in its place, with smooth balls stuck on the block below
+2. The crowns are large, flat, grey-green leaves in even light, and the left tree is thin and twiggy. The photograph has small leaves massed into near-black depth with warm edges
+3. The street lamp is a fat smooth tube with a plain foot, and a bare branch runs into its lantern. The photograph has a slim, ribbed shaft with stacked mouldings and a clear lantern
+4. The garden front lies in even grey and its right doorway glows white. In the photograph the porch is deep brown shade and the doorway nearly black
+5. The border stones look like melted clay, the cacti are ruler-straight and bare soil shows. The photograph has rough, pitted, ochre blocks and tangled growth
+6. Window reveals and flutes are heavy dark grey, where the photograph has them nearly as white as the wall
+7. The gravel is smeared, and the water in the bowl flat and opaque
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Statue on the fountain | fail | fail | An empty box in place of the figure |
+| White wall and windows | fail | fail | Heavy dark reveals |
+| Garden front in shade | fail | fail | A fat smooth lamp shaft |
+| Street lamp and trunk | fail | fail | A branch through the lantern |
+| Yuccas and agaves | fail | fail | Border stones like melted clay |
+| Trees overhead | fail | fail | Large flat leaves in even light |
+
+**Next:** The crouching figure on the fountain is missing, and the block under it carries smooth balls.
+
 ## A46338S
 
 **Porte d’honneur · From the river** · matters 3 of 5
@@ -2250,17 +2282,6 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 | Outline score | 2 |
 
 **Next:** Nobody has judged this view yet. On the front, smooth walls and soft reliefs were the weak points.
-
-## A46149
-
-**Monaco · Garden and east windows** · matters 3 of 5
-
-| Photograph | release 25 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46149.webp" width="300" alt="Photograph A46149"> | <img src="../../critique/pictures/A46149/release-25.webp" width="300" alt="Scene, release-25"> |
-| Outline score | 50 |
-
-**Next:** Nobody has judged this view yet.
 
 ## pc-gate-above
 
