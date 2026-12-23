@@ -46,7 +46,7 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   g.colour*=mix(1.+.2*(texture(wearMap,turned*.173).g+texture(wearMap,turned.yx*.0619+.37).b-1.),1.,seen);
   Ground fill=hexGround(at,dx,dy,FILL);
   // Joints hold packed dirt, higher and paler where dust lies.
-  vec3 dirt=dustTone*mix(.2,.62,dusted)*(.5+.5*fill.colour/.4);
+  vec3 dirt=dustTone*mix(.3,.62,dusted)*(.5+.5*fill.colour/.4);
   // Hooves and hubs polish the crown. Dirt stays on the shoulders.
   float crown=1.-smoothstep(-.05,-.004,rim);
   g.colour*=mix(1.,.84+.2*crown,seen);

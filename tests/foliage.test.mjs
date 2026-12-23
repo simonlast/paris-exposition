@@ -100,7 +100,7 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // A leaf far off is two slivers. Many small leaves cost more than a few
       // large ones, which looked like a heap of plates.
       // Feathers and sprigs have twice the leaflets, and few trees carry them.
-      // A leaflet of a chestnut takes two triangles near by, or its end looks
+      // A leaflet of a chestnut takes three triangles near by, or its end looks
       // cut off, and the leaf has a stalk. From 12 to 20 m each leaflet still has
       // both its halves, for the few trees that stand so near.
       assert.ok(
@@ -114,7 +114,9 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
                   ? 1.5
                   : whole
                     ? 4
-                    : 2),
+                    : blade === 'star'
+                      ? 3
+                      : 2),
         form + ' at ' + from + ' m ' + triangles,
       )
       from = to

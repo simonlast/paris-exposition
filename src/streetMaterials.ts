@@ -650,12 +650,8 @@ export async function streetMaterials(
     emissiveIntensity: 0.08,
   })
   const ceramic = new T.MeshStandardMaterial({ roughness: 0.19, metalness: 0.18, envMapIntensity: 1.6 })
-  const opal = new T.MeshStandardMaterial({
-    color: 0xfff9e5,
-    emissive: 0xffd897,
-    emissiveIntensity: 0.19,
-    roughness: 0.48,
-  })
+  // White enamel. The signs are not lit by day, so it gives no light of its own.
+  const opal = new T.MeshStandardMaterial({ color: 0xfff9e5, roughness: 0.48 })
   const herbstVeil = new T.MeshStandardMaterial({
     transparent: true,
     // Daylight fills the cloth, so little shows through it.

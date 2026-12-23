@@ -11,7 +11,9 @@ Pascual Bravo, 1925. Code: `src/outer/espagne.ts`, measures in `src/outer/espagn
 | [A45542S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27_Espagne_-_A45542S.jpg), 18 June 1925 | The porch in colour |
 | [A47917S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne%2C_Pascolo_Bravo_-_A47917S.jpg), 5 November 1925 | The front and west side in colour, clear of leaves: straw yellow columns to the west, blue on the front, one red-brown rib on the corner of the east front tower, chairs on the walk |
 | A45634S, A45645S, 1 July 1925 | The north-west corner with its side door, and the east side with its leaded windows |
-| A45637, A46206S, A47116S | Blind arch, bench, details |
+| A46206S and A46207S, 7 September 1925 | The west side from the rose garden: gallery with blue glass and green laths, pale straw columns, the side door open under a board "Sortie" |
+| A45638S, 1 July 1925 | The walk to the east with the lamp, the pink bed, the hydrangeas, a seal and a great bird of polished stone |
+| A45637, A47116S | Blind arch, bench, details |
 | [La Construction moderne, 14 February 1926](https://www.citedelarchitecture.fr/sites/default/files/documents/2025-03/pagesdefrapn02_com_1925-1926_020192607pavillond_espagneetmaisondusabotier_compressed.pdf), link only | Dimensioned plan, elevation, patio |
 
 ## How it was measured
@@ -27,13 +29,15 @@ Heights and lengths come from the dimensioned plan and elevation. The five camer
 | Terrace walls | 8.18 |
 | Street lamp | 5.7 |
 
+The two sides differ. The columns stand 1.30 m from the middle to the west and 1.08 m to the east, and the stepped band between them is 0.79 m to each side there. The avenue lamp to the east stands at 11.8 and 1.9 and is about 4.5 m high, where the lines of sight of A45638S and A47916S cross.
+
 ## Colours
 
-White roughcast. Glazed columns: blue on the front, straw yellow to the west, sea green to the east. Near-black green roof tiles, green beams, brown lustre on the porch lions, the arms and their bands. The bands of the sides are greyer and their lions pale.
+White roughcast. Glazed columns: blue on the front, straw yellow to the west, sea green to the east. Near-black green roof tiles, green beams, brown lustre on the porch lions, the arms and their bands. The bands of the sides are greyer and their lions pale. The side columns and window frames are nearly as white as the wall.
 
 ## Which version
 
-The side door is shut in all of its photographs, so it is shut here. Visitors enter by the porch.
+The side door is shut in the photographs of June and July and open in those of September. Nothing behind it can be seen, so it is shut here. Visitors enter by the porch.
 
 ## Inferred
 
@@ -45,4 +49,4 @@ The side door is shut in all of its photographs, so it is shut here. Visitors en
 
 ## Left out for now
 
-The animals of polished stone on the lawns: a panther, a seal and an eagle. They wait for a statue maker.
+The animals of polished stone on the lawns: a panther, a seal and a great bird. In A45638S the seal lies on a block of brick about 75 by 50 cm at 8.5 m east and 9.9 m north in the frame of `espagnePlan.ts`, and the bird on another at 9.7 and 6.2. They wait for a statue maker.
