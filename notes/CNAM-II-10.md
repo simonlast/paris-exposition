@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:40Z
+seen: 2026-12-23T05:19Z
 expect: 6
 why: The booth, small stand and low fence are back since this judging. Carved reliefs come next.
 ---

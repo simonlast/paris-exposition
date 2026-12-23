@@ -180,15 +180,18 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     const seat = low?.hollow ? new T.Color(low.hollow) : new T.Color(low?.colour).multiplyScalar(0.22)
     shader.uniforms.lowHollow = { value: seat }
     shader.uniforms.lowEdge = { value: low ? low.under / unit : -9 }
+    // A relief can stand on a darker ground: all that rises less than this from its back.
+    const ground = 'ground' in s && s.ground ? s.ground.map((rise) => rise / unit) : [-9, -8]
+    shader.uniforms.groundRise = { value: ground }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
-      'varying vec3 castSite; varying float castLow; uniform float lowEdge;\n' +
+      'varying vec3 castSite; varying float castLow, castRise; uniform float lowEdge; uniform vec2 groundRise;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);`,
+        `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);castRise=smoothstep(groundRise.x,groundRise.y,position.z);`,
       )
     shader.fragmentShader =
-      `varying vec3 castSite; varying float castLow;
+      `varying vec3 castSite; varying float castLow, castRise;
       uniform vec3 hollowTone, bloomTone, lowPaint, lowHollow;
       uniform float castWeather, glazeRuns;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
@@ -241,7 +244,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(diffuseColor.rgb,lowPaint*(.9+.25*castBloom),castLow);
-          diffuseColor.rgb=mix(mix(hollowTone,lowHollow,castLow),diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
+          diffuseColor.rgb=mix(mix(hollowTone,lowHollow,castLow),diffuseColor.rgb,castRise*smoothstep(.12,.72,open+.12*(fine-.5)));
           diffuseColor.rgb*=(.82+.36*mix(mix(.5,mix(grit,dust,.4),.3+.7*stone),fine,.18))*(1.-.24*pores)*(1.-.10*min(1.,castWeather*20.+glazeRuns*2000.)*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )

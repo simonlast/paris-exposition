@@ -210,7 +210,7 @@ const streets = `
     // along its terrace and on both sides of the parterre on its axis. See docs/places/club.md.
 ${walks('vGround')}
     float raked=max(clubWalk,.8*island);
-    plate.g*=1.-clubWalk;
+    plate.g*=1.-raked;
     damp*=(1.-raked)*(1.-.8*inner);
     gravel=mix(gravel,vec3(.455,.4,.32)*(.8+.4*patches),raked);
     gravel=mix(gravel,vec3(.4,.36,.295)*(.8+.4*patches),inner);

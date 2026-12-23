@@ -241,8 +241,8 @@ export function fountains(sides: boolean) {
 // Reeded plinth, sloping sill, coping and the ornamented uprights.
 // Both faces are the same. The length runs between two shafts.
 export const length = 9.5
-export function frame() {
-  const g = new Shape()
+export function frame(floors = false) {
+  const g = new Shape(floors)
   const l = length,
     { half, foot, head } = opening
   g.block(0, 0, 0, l, 1.36, 0.7)
