@@ -12,7 +12,7 @@ type Shader = { vertexShader: string; fragmentShader: string }
 // Metres from the glass to what it mirrors.
 const away = 42
 
-const skyline = `
+export const skyline = `
 float houseDice(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float houseNoise(vec2 p){
   vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -49,6 +49,24 @@ vec3 houseMirror(vec3 at,vec3 ray,vec3 sky,vec3 day,vec3 sun,vec3 toSun){
   return mix(land,sky,open);
 }
 `
+// What a closed pane throws back to the eye. Goes after the light functions.
+export const houseShine = `
+#if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
+vec3 houseShine(vec3 at,vec3 out_,vec3 eye){
+  vec3 look=normalize(eye);
+  vec3 ray=inverseTransformDirection(reflect(-look,out_),viewMatrix);
+  // Two faces of the sheet throw back about 8% when seen square on.
+  float sent=.08+.92*pow(1.-clamp(dot(look,out_),0.,1.),5.);
+  vec3 day=getIBLIrradiance(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))*RECIPROCAL_PI;
+  #if NUM_DIR_LIGHTS>0
+    vec3 sun=directionalLights[0].color*RECIPROCAL_PI,toSun=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
+  #else
+    vec3 sun=vec3(0.),toSun=vec3(0.,1.,0.);
+  #endif
+  return sent*houseMirror(at,ray,getIBLRadiance(look,out_,.05),day,sun,toSun);
+}
+#endif
+`
 
 function houseGlass(s: Shader) {
   s.vertexShader =
@@ -71,6 +89,10 @@ function houseGlass(s: Shader) {
     skyline +
     s.fragmentShader
       .replace(
+        '#include <lights_physical_pars_fragment>',
+        '#include <lights_physical_pars_fragment>' + houseShine,
+      )
+      .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
         {
@@ -87,17 +109,7 @@ function houseGlass(s: Shader) {
         `#include <lights_fragment_end>
         #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
         {
-          vec3 look=normalize(vViewPosition);
-          vec3 ray=inverseTransformDirection(reflect(-look,normal),viewMatrix);
-          // Two faces of the sheet throw back about 8% when seen square on.
-          float sent=.08+.92*pow(1.-clamp(dot(look,normal),0.,1.),5.);
-          vec3 day=getIBLIrradiance(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))*RECIPROCAL_PI;
-          #if NUM_DIR_LIGHTS>0
-            vec3 sun=directionalLights[0].color*RECIPROCAL_PI,toSun=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
-          #else
-            vec3 sun=vec3(0.),toSun=vec3(0.,1.,0.);
-          #endif
-          reflectedLight.indirectSpecular=sent*houseMirror(vHouse,ray,getIBLRadiance(look,normal,.05),day,sun,toSun);
+          reflectedLight.indirectSpecular=houseShine(vHouse,normal,vViewPosition);
         }
         #endif`,
       )
