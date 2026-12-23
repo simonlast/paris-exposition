@@ -18,7 +18,7 @@ export const ring = { x: 23.79, z: 448.62, kerb: 1.7, lawn: 1.55, stone: 0.34 } 
 export type Corner = [number, number]
 // Low boxes at the foot, planters at the height of the benches' backs, and the high bed of
 // the climbing towers.
-export const beds: Record<'low' | 'middle' | 'high', { top: number; line: Corner[] }> = {
+export const beds: Record<'low' | 'middle' | 'end' | 'high', { top: number; line: Corner[] }> = {
   low: {
     top: 0.38,
     line: [
@@ -41,14 +41,22 @@ export const beds: Record<'low' | 'middle' | 'high', { top: number; line: Corner
       [5.09, -2.83],
       [4.77, -2.51],
       [5.41, -1.87],
-      [7.42, -1.87],
-      [7.42, -4.25],
-      [6.75, -4.25],
+      [6.75, -1.87],
       [6.75, -2.5],
       [5.73, -2.5],
       [5.73, -3.23],
       [2.06, -6.45],
       [0, -6.45],
+    ],
+  },
+  // A lower step before the high bed, at the outer ends. A47960S.
+  end: {
+    top: 0.78,
+    line: [
+      [6.75, -1.87],
+      [7.42, -1.87],
+      [7.42, -4.25],
+      [6.75, -4.25],
     ],
   },
   high: {
