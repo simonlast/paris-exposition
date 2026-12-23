@@ -2997,6 +2997,64 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2.5 · be
 
 **Next:** A large lamp post stands across the wing and the tower. The photograph has none there.
 
+## A46160
+
+**Foreign gallery · Joseph Bernard’s dancers** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46160.webp" width="300" alt="Photograph A46160"> |  |
+| Outline score |  |
+
+**galleries 60e7e5e8, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The row of shop fronts repeats one bay of streaky white boards with black-barred lights above; the photograph has veined marble surrounds and pale lights, and one glazed door standing open
+2. The gallery ends in a blank wall; the photograph opens to a bright view
+3. The dancers are soft as soap: legs and cloth melt into the ground and the faces are blank swellings, where the photograph has crisp cut folds and deep shadows
+4. The lamps on the fence are flared bells with a dome; the photograph has a globe on a straight drum. The rails stop at different heights with loose ends, and the panels on the posts are bold cobbles instead of fine shallow veins
+5. The hedge is loose spiky sprigs with a few dots of flowers; the photograph has a dense clipped dark block with a full pale mass of flowers, and a tall dense cone behind the second post
+6. The door has pale milky panes and heavy black crosses; in the photograph it is dark with thin glinting bars, above a white grille that is missing
+7. The floor has large diagonal slabs with smeared streaks, the near post blurs below its second band with a visible seam, and a sawtooth of light runs along the beams at the right
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | legs and cloth melt into the ground |
+| 02 | fail | fail | faint, soapy relief |
+| 03 | fail | fail | bell-shaped lamps, loose rail ends |
+| 04 | fail | fail | smooth cream plaster |
+| 05 | fail | fail | smeared veins with a seam |
+| 06 | fail | fail | milky panes, heavy crosses |
+| 07 | fail | fail | one bay repeated, blank end wall |
+| 08 | fail | fail | spiky sprigs instead of a clipped hedge |
+
+**release 34, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 2 · planting 2.5 · light 1.5 · beauty 1.5
+
+1. The two leading dancers of the left panel need robes to the knee and bare striding legs, as in the plate
+2. The door has pale glass above and a black void below, where the plate has dark panes and a glazed lower half
+3. The shrub by the wall is loose, where the plate has a dense clipped cone, and the hedge is nearly black
+4. A rail of the gate ends in mid-air
+5. The posts of the fence carry large cartoon pebbles, and the lamps are too dark
+6. The shop fronts repeat one bay
+7. From the garden at the right, sky shows through a gap under the thatched gable, and a dark bar hangs between two roofs
+8. The marble of the first pillar at the right is a blurred print from two metres
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. The door is three blank dark boards. The plate has patterned iron bands, slanting bars and dark glass
+2. The ceiling and the shaded wall are a dead grey, without the light that the sunlit floor should throw up
+3. The dancer's legs on the right panel are smooth tubes that kink at the hip, and the three children are one soft body
+4. The hedge is a pale, even green haze. The plate has a dark, dense block
+5. The caps of the lamps flare like bells. The plate has a globe on a straight drum
+6. The panels in the fence posts look like cobbles, and the shop fronts repeat one bay
+
+**Next:** The door is three blank dark boards. The photograph has patterned iron bands and slanting bars on dark glass.
+
 ## A46166S
 
 **Cour des Métiers · South walk** · matters 3 of 5
@@ -3645,53 +3703,6 @@ layout 2 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 1.5 · 
 6. The gravel is smeared into streaks in the middle distance
 
 **Next:** A thick creeper runs along the roof. The trough is nearly bare in this photograph, and full in the one of the last day of August.
-
-## A46160
-
-**Foreign gallery · Joseph Bernard’s dancers** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46160.webp" width="300" alt="Photograph A46160"> |  |
-| Outline score |  |
-
-**galleries 60e7e5e8, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. The row of shop fronts repeats one bay of streaky white boards with black-barred lights above; the photograph has veined marble surrounds and pale lights, and one glazed door standing open
-2. The gallery ends in a blank wall; the photograph opens to a bright view
-3. The dancers are soft as soap: legs and cloth melt into the ground and the faces are blank swellings, where the photograph has crisp cut folds and deep shadows
-4. The lamps on the fence are flared bells with a dome; the photograph has a globe on a straight drum. The rails stop at different heights with loose ends, and the panels on the posts are bold cobbles instead of fine shallow veins
-5. The hedge is loose spiky sprigs with a few dots of flowers; the photograph has a dense clipped dark block with a full pale mass of flowers, and a tall dense cone behind the second post
-6. The door has pale milky panes and heavy black crosses; in the photograph it is dark with thin glinting bars, above a white grille that is missing
-7. The floor has large diagonal slabs with smeared streaks, the near post blurs below its second band with a visible seam, and a sawtooth of light runs along the beams at the right
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 | fail | fail | legs and cloth melt into the ground |
-| 02 | fail | fail | faint, soapy relief |
-| 03 | fail | fail | bell-shaped lamps, loose rail ends |
-| 04 | fail | fail | smooth cream plaster |
-| 05 | fail | fail | smeared veins with a seam |
-| 06 | fail | fail | milky panes, heavy crosses |
-| 07 | fail | fail | one bay repeated, blank end wall |
-| 08 | fail | fail | spiky sprigs instead of a clipped hedge |
-
-**release 34, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1 · shape 2 · art 2.5 · materials 2 · planting 2.5 · light 1.5 · beauty 1.5
-
-1. The two leading dancers of the left panel need robes to the knee and bare striding legs, as in the plate
-2. The door has pale glass above and a black void below, where the plate has dark panes and a glazed lower half
-3. The shrub by the wall is loose, where the plate has a dense clipped cone, and the hedge is nearly black
-4. A rail of the gate ends in mid-air
-5. The posts of the fence carry large cartoon pebbles, and the lamps are too dark
-6. The shop fronts repeat one bay
-7. From the garden at the right, sky shows through a gap under the thatched gable, and a dark bar hangs between two roofs
-8. The marble of the first pillar at the right is a blurred print from two metres
-
-**Next:** The three children at the right run together, and the second dancer's raised foot has no toes.
 
 ## A46723S
 
