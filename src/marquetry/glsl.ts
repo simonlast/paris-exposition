@@ -106,6 +106,11 @@ export function preprocess(text: string, given: Record<string, string> = {}) {
     else if (what === 'define') {
       flush()
       const [, name, args, body] = rest.match(/^(\w+)(\([^)]*\))?\s*(.*)$/)!
+      // WebGL refuses this too. What came before has used the first one already.
+      const { body: before } = macros.get(name) ?? {}
+      const tidy = (text: string) => text.trim().replace(/\s+/g, ' ')
+      if (before !== undefined && tidy(before) !== tidy(body))
+        throw Error(`${name} is defined twice, as ${before} and as ${body}`)
       macros.set(name, {
         body: body.trim(),
         args: args

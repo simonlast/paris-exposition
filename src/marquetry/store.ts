@@ -260,9 +260,12 @@ export function storeOf(
         going.push(nameOf(shape, u))
   }
   // The step that has been of no use the longest. What the card has in use is only known
-  // every few frames, so what can go is gathered once for each time it tells.
+  // every few frames, so the line is walked once for each time it tells, and only as far as
+  // room is needed: with a hundred thousand steps in it, all at once is a frame of its own.
   let going: number[] = [],
-    heard = -1
+    heard = -1,
+    queue = idle.values(),
+    left = 0
   function oldest() {
     const { reader } = store
     if (!reader) {
@@ -272,20 +275,22 @@ export function storeOf(
     if (reader.heard() !== heard) {
       heard = reader.heard()
       going = []
-      for (const name of [...idle]) {
-        const shape = shapes[Math.floor(name / most)],
-          s = name % most
-        if (reader.uses(shape, s)) {
-          // It goes to the end.
-          idle.delete(name)
-          idle.add(name)
-        } else going.push(name)
-      }
-      going.reverse()
+      queue = idle.values()
+      left = idle.size
     }
+    const stands = (name: number) => !!shapes[Math.floor(name / most)].above[name % most]
     while (going.length) {
       const name = going.pop()!
-      if (idle.has(name) && !shapes[Math.floor(name / most)].above[name % most]) return name
+      if (idle.has(name) && !stands(name)) return name
+    }
+    while (left-- > 0) {
+      const { value: name, done } = queue.next()
+      if (done) break
+      if (reader.uses(shapes[Math.floor(name / most)], name % most)) {
+        // It goes to the end.
+        idle.delete(name)
+        idle.add(name)
+      } else if (!stands(name)) return name
     }
   }
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
