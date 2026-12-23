@@ -443,7 +443,10 @@ export function lateStatues(
     ready: once.get(site.cast)!,
     show() {
       lod.levels.find(({ object }) => object === far)!.distance = reachOf(site)
-      lod.addLevel(near, 0, 0.08)
+      // The set only has to choose it. One that was joined left the scene, as others draw it,
+      // and `addLevel` would put it back.
+      if (near.parent) lod.addLevel(near, 0, 0.08)
+      else lod.levels.unshift({ object: near, distance: 0, hysteresis: 0.08 })
     },
   }))
 }
