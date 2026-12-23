@@ -37,7 +37,10 @@ export type Row = {
   top?: 'arch' | 'lintel' | 'pediment' | 'hood'
   // How far an arch rises. Without it, a half circle.
   rise?: number
-  rail?: boolean
+  // An iron rail on the sill, or how high it is where it is low.
+  rail?: boolean | number
+  // Short stone balusters below the sill, in line with the wall.
+  balusters?: boolean
   frame?: number
   depth?: number
   // A stone wedged into the head and standing out from it. Its carving is left out.
@@ -786,13 +789,14 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
       block(Skin.trim, u0 - 0.1, u1 + 0.1, y0 - 0.14, y0, base - 0.02, base + (row.rail ? 0.24 : 0.12))
       const own = balconies.some((b) => Math.abs(b.y - y0) < 0.45 && b.from < u0 && b.to > u1)
       if (row.rail && !own) {
-        const o = base + 0.18
+        const o = base + 0.18,
+          high = row.rail === true ? 0.92 : row.rail
         rail(
           [
             [u0 - 0.04, y0, o],
             [u1 + 0.04, y0, o],
           ],
-          0.92,
+          high,
           0,
         )
         rail(
@@ -800,7 +804,7 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
             [u1 + 0.04, y0, o],
             [u1 + 0.04, y0, base],
           ],
-          0.92,
+          high,
           2,
         )
         rail(
@@ -808,9 +812,34 @@ export function raiseFront(pack: FrontPack, iron: FrontPack, front: Front) {
             [u0 - 0.04, y0, base],
             [u0 - 0.04, y0, o],
           ],
-          0.92,
+          high,
           2,
         )
+      }
+      if (row.balusters) {
+        const foot = y0 - 0.72,
+          n = Math.max(3, Math.round(wide / 0.24))
+        block(Skin.trim, u0, u1, foot - 0.1, foot, base - 0.02, base + 0.1)
+        block(Skin.dark, u0, u1, foot, y0 - 0.14, base, base + 0.005)
+        for (let i = 0; i < n; i++) {
+          const u = u0 + ((i + 0.5) * wide) / n
+          // Slim at the neck, round below it.
+          for (const [half, low, high] of [
+            [0.07, 0, 0.08],
+            [0.085, 0.08, 0.3],
+            [0.045, 0.3, 0.5],
+            [0.07, 0.5, 0.58],
+          ])
+            block(
+              Skin.trim,
+              u - half,
+              u + half,
+              foot + low,
+              foot + high,
+              base + 0.005,
+              base + 0.03 + half,
+            )
+        }
       }
     }
     // White cloth let down against the afternoon sun, as nearly every house

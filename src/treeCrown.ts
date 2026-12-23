@@ -3,7 +3,7 @@ import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
-import { dapple, treeHabit } from './treeMaterial.ts'
+import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
 import { woodGeometry, type Tree } from './treeMesh.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
@@ -28,7 +28,7 @@ const chestnut: Leaflet[] = [
   [-1.16, 0.46],
   [1.95, 0.3],
   [-1.95, 0.3],
-].map(([a, l]) => [0, 0, a, l, 0.18])
+].map(([a, l]) => [0, 0, a, l, 0.165])
 const elm: Leaflet[] = [0.1, 1, -1, 0.95, -0.95, 0.9, -0.9].map((a, i) => [
   0,
   0.62 - 0.21 * Math.ceil(i / 2),
@@ -204,10 +204,12 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
   } else if (!species && kind !== 'plate' && kind !== 'pair') {
     // Leaflets of a horse chestnut hang from the end of the stalk like the ribs
     // of a half-closed umbrella. Each is narrow at its root, broad past the
-    // middle, then runs into a short point, and is folded up from its midrib.
+    // middle and blunt, with a short point, and is folded up from its midrib.
+    // Daylight shows between them: joined, they would make a maple leaf (A48013).
+    // No two hang alike, and none is quite as long as the next.
     const [many, wide, open] = {
       star: [7, 1.04, 1.05],
-      fan: [7, 1.06, 1.05],
+      fan: [7, 1.14, 1.05],
       hand: [5, 1.35, 1.2],
       chip: [3, 1.6, 1.3],
     }[kind]
@@ -215,15 +217,17 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     // broad at its end, so the gaps between leaflets still show.
     const plain = kind === 'fan' || kind === 'hand' || kind === 'chip',
       hub = plain ? put(0, 0, 0, 0, 0.3, 0, 0.3) : 0
-    for (const [, , a, length, slim] of chestnut.slice(0, many)) {
-      const x = Math.sin(a * open),
-        y = Math.cos(a * open)
+    for (const [, , a, full, slim] of chestnut.slice(0, many)) {
+      const uneven = Math.sin(9.7 * a + 2)
+      const length = full * (1 + 0.09 * uneven)
+      const x = Math.sin(a * open + 0.07 * uneven),
+        y = Math.cos(a * open + 0.07 * uneven)
       const half = length * slim * wide
       const own = 0.5 + 0.5 * Math.sin(5.1 * a + 1)
       const at = (t: number, w: number) => {
         // The rib leaves the stalk almost level and bends down to its tip.
-        const from = 0.12 + 0.2 * own,
-          turned = 0.95 + 0.3 * own
+        const from = 0.15 + 0.45 * own,
+          turned = 1 + 0.35 * own
         const pitch = from + turned * t
         const out = length * ((Math.sin(pitch) - Math.sin(from)) / turned),
           down = length * ((Math.cos(from) - Math.cos(pitch)) / turned)
@@ -253,7 +257,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       const root = at(0, 0),
         tip = at(1, 0)
       for (const side of [1, -1]) {
-        const edge = at(0.68, side)
+        const edge = at(0.77, side)
         if (side > 0) s.index.push(root, edge, tip)
         else s.index.push(root, tip, edge)
       }
@@ -634,7 +638,11 @@ const startNormal = `
     vec4 beam=vec4(w1>>16,w2&63,(w2>>6)&63,w2>>12)/63.;
     vec4 leaf=vec4(float(w1&255)/255.,(seat.y-64.)/60.,rank,float((w1>>8)&255)/255.);
     mat3 frame=mat3(cross(along,sky),along,sky);
-    vec3 objectNormal=frame*normal;
+    // A slender tree has the same leaves as a broad one. Undo its proportions for
+    // each blade, or the leaves of a narrow crown hang like those of a willow.
+    vec3 girths=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+    vec3 even=pow(girths.x*girths.y*girths.z,1./3.)/girths;
+    vec3 objectNormal=frame*normal/even;
   #else
     vec3 objectNormal=normal;
   #endif
@@ -672,7 +680,7 @@ const begin = `
     // A leaf that swells for its neighbours grows from the foot of its stalk,
     // which stays on the twig.
     blade3+=stalkFoot*clamp(b0.w-size,-b0.w,b0.w);
-    vec3 transformed=bent(bud)+frame*blade3;
+    vec3 transformed=bent(bud)+even*(frame*blade3);
     vLeaf.z=seat.z/255.;
   #else
     vec3 transformed=bent(position);
@@ -789,7 +797,7 @@ const light = `
     reflectedLight.directDiffuse+=sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
     // Only a leaf the sun strikes directly passes light on.
     vec3 passing=diffuseColor.rgb*vec3(1.17,1.36,.5)*(.55+.6*fract(sin(vLeaf.w*577.3)*311.7));
-    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*1.1+.06+.45*glow*behind);
+    reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight*beamed*(behind*.5+.05+.2*glow*behind);
   #endif
   vec3 green=mix(vec3(.87,1.,.7),vec3(1.),smoothstep(0.,.7,open));
   // In the shade a leaf takes its light from the gap it faces, and its foot
@@ -805,13 +813,16 @@ const light = `
   // A leaf lets through nearly as much of the sky behind it as it sends back.
   reflectedLight.indirectDiffuse*=1.9*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
+    // The light of a photograph is filled up for its stone in the shade. Leaves need
+    // no more of it: before Monaco (A45403) they are the darkest thing in the plate.
+    reflectedLight.indirectDiffuse*=mix(1.,.2,smoothstep(.6,2.4,envMapIntensity));
     // From below, a leaf shows the sky it lets through.
     // Single leaves glow yellow against it, and layers of them close up dark.
     // Across a street no single leaf stands out from its cluster.
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
     vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
-    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*envMapIntensity*smoothstep(.1,1.,beneath)*through*(.25+.75*clearing);
+    reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*(.25+.75*clearing);
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
   reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);
@@ -959,6 +970,16 @@ crownDepth.onBeforeCompile = (shader) => {
     shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed=bent(position);')
 }
 crownDepth.customProgramCacheKey = () => 'tree-depth'
+const woodDepth = new T.MeshDepthMaterial({ side: T.DoubleSide })
+woodDepth.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    treeHabit +
+    'attribute vec4 leaf;\n' +
+    shader.vertexShader
+      .replace('void main() {', roundWood + 'void main() {')
+      .replace('#include <begin_vertex>', 'vec3 transformed=bent(rounded(position,leaf.y));')
+}
+woodDepth.customProgramCacheKey = () => 'wood-depth'
 
 // The way treeHabit bends a tree, for a single point.
 function bentPoint(p: T.Vector3, habit: number) {
@@ -1062,11 +1083,18 @@ export function plantCrowns(
   matrixOf: (site: Planting) => T.Matrix4,
 ) {
   const all = rows.flat().filter((t) => !t.clipped && !t.fir)
-  const deep = (t: Planting) =>
-    all.reduce(
-      (n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10),
-      0,
-    ) > 7
+  // Only a tree with others as tall on every side is out of sight. One that
+  // stands over them shows its head above the grove (A46334S).
+  const closed = (t: Planting) => {
+    const sides = new Set<number>()
+    for (const o of all) {
+      if (o === t || o.height < t.height - 0.3 || Math.abs(o.x - t.x) > 13 || Math.hypot(o.x - t.x, o.z - t.z) > 13) continue
+      const a = Math.atan2(o.z - t.z, o.x - t.x)
+      for (const spread of [-0.45, 0, 0.45]) sides.add(Math.floor((a + spread + 7) / (Math.PI / 3)) % 6)
+    }
+    return sides.size === 6
+  }
+  const deep = (t: Planting) => all.reduce((n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10), 0) > 7 && closed(t)
   const forms = grown.flatMap((tree, form) => {
     if (!rows[form].length) return []
     const { count } = tree
@@ -1211,7 +1239,7 @@ export function plantCrowns(
           'habit',
           new T.InstancedBufferAttribute(new Float32Array(shown.map((site) => site.habit)), 1),
         )
-        mesh.customDepthMaterial = crownDepth
+        mesh.customDepthMaterial = m === bark ? woodDepth : crownDepth
         shown.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
         mesh.layers.disableAll()
         for (const layer of layers) mesh.layers.enable(layer)

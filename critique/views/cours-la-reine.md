@@ -45,7 +45,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · be
 | Middle door and its iron | fail | fail | angular hooks instead of spirals |
 | Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
 
-**Next:** Leaves hang across the whole top and hide the lettering of the middle painting. The photograph is open there.
+**Next:** The iron of the doors is made of angular hooks, where the photograph has round spirals in groups of three.
 
 ## A45677
 
@@ -340,7 +340,7 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 06 statue and garden | fail | fail | Faceless balloon figure, floating legs |
 | 07 trees at left | fail | fail | Empty sky for a tall mass of chestnuts |
 
-**Next:** The relief figures are waxy, with egg-shaped heads. Statues wait until one has the quality we want.
+**Next:** The light was opened by most of a stop after release 32. Nobody has judged it since.
 
 ## A47908
 
@@ -822,7 +822,7 @@ layout 1.5 · shape 1.5 · art 1.5 · materials 2 · light 2.5 · beauty 1.5
 2. Figures: the photograph shows finely cut reliefs with folds, faces and wings, and a full, twisting bronze on a tall narrow block. The scene has smooth clay-like dolls in orange-brown, a thin, simple bronze and a wide, low block.
 3. Behind the garden at right: the photograph has a white cafe with a big arched window, a columned terrace and chairs, and a heavy bench by the pool. The scene shows leaves and a dull tan building with plain windows. The near potted plants are also a few flat, bright, angular leaves.
 
-**Next:** The water is pale. The photograph's is dark, with a sharp reflection.
+**Next:** The light was opened by most of a stop after release 32, where the porch looked like slate. Nobody has judged it since.
 
 ## A45712S
 

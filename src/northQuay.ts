@@ -42,6 +42,41 @@ function shoeGuard(inside: Masonry, origin: T.Vector3) {
   slab(-21.843, -5.552, -52.993, 0.41, 0.645, 0.21, 0.73)
 }
 
+// Eleven rolled courses between plinth and cornice, facing the left of its run.
+function face(s: Masonry, x0: number, z0: number, x1: number, z1: number) {
+  const dx = x1 - x0,
+    dz = z1 - z0,
+    len = Math.hypot(dx, dz),
+    nx = -dz / len,
+    nz = dx / len
+  for (let i = 0; i < 11; i++)
+    s.patch(1, 9, (u, t) => {
+      const d = roll(t)
+      return [x0 + dx * u + nx * d, footing + (i + t) * pitch, z0 + dz * u + nz * d, shade(t, i)]
+    })
+  for (const [y, h, d] of [
+    [-6.21, 1.398, 0.026],
+    [-0.44, 0.202, 0.08],
+    [-0.25, 0.092, 0.29],
+    [-0.166, 0.28, 0.42],
+    [0.102, 0.103, 0.3],
+  ]) {
+    s.patch(1, 1, (u, t) => [x0 + dx * u + nx * d, y + t * h, z0 + dz * u + nz * d, 0.92])
+    for (const top of [false, true])
+      s.patch(
+        1,
+        1,
+        (u, t) => [
+          x0 + dx * u + nx * (d - 1.23 * t),
+          top ? y + h : y,
+          z0 + dz * u + nz * (d - 1.23 * t),
+          0.85,
+        ],
+        !top,
+      )
+  }
+}
+
 export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMaterial) {
   const root = new T.Group()
   scene.add(root)
@@ -143,43 +178,10 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   s.block(3.7, 1.08, 5.41, 1.92, 0.17, 0.82, 0.02)
   s.block(6.24, 0.05, 8.16, 3.88, 0.24, 2.19, 0.02)
   // Turn twice beneath the pylon, from the splay to the west mouth.
-  function face(x0: number, z0: number, x1: number, z1: number) {
-    const dx = x1 - x0,
-      dz = z1 - z0,
-      len = Math.hypot(dx, dz),
-      nx = -dz / len,
-      nz = dx / len
-    for (let i = 0; i < 11; i++)
-      s.patch(1, 9, (u, t) => {
-        const d = roll(t)
-        return [x0 + dx * u + nx * d, footing + (i + t) * pitch, z0 + dz * u + nz * d, shade(t, i)]
-      })
-    for (const [y, h, d] of [
-      [-6.21, 1.398, 0.026],
-      [-0.44, 0.202, 0.08],
-      [-0.25, 0.092, 0.29],
-      [-0.166, 0.28, 0.42],
-      [0.102, 0.103, 0.3],
-    ]) {
-      s.patch(1, 1, (u, t) => [x0 + dx * u + nx * d, y + t * h, z0 + dz * u + nz * d, 0.92])
-      for (const top of [false, true])
-        s.patch(
-          1,
-          1,
-          (u, t) => [
-            x0 + dx * u + nx * (d - 1.23 * t),
-            top ? y + h : y,
-            z0 + dz * u + nz * (d - 1.23 * t),
-            0.85,
-          ],
-          !top,
-        )
-    }
-  }
-  face(-1.27, 0.166, -0.3, 0.166)
-  face(2.7, 5.39, 4.47, 5.39)
-  face(4.42, 5.23, 4.42, 9.35)
-  face(4.16, 9.3, 8.45, 9.3)
+  face(s, -1.27, 0.166, -0.3, 0.166)
+  face(s, 2.7, 5.39, 4.47, 5.39)
+  face(s, 4.42, 5.23, 4.42, 9.35)
+  face(s, 4.16, 9.3, 8.45, 9.3)
   // The lower landing runs to b≈−54.5. Trim the east side on the
   // constant world X plane of the arch to avoid a second overlapping floor.
   const end = 19.7
@@ -199,7 +201,7 @@ export function northwest(scene: T.Scene, mouth: T.Mesh, mat: T.MeshStandardMate
   flight(s)
   northUrn(s)
   s.finish(root, mat).name = 'Steps to the north quay'
-  gateReveal(scene, mat)
+  gateReveal(scene, mat, { x: -30.94, z: -68.15, turn: -50, deep: 8.2 }, 'North gate')
 }
 // Rol 751 x1074–1168, y2835–2976. One lidded urn on the stair-end
 // pier. The scroll and vase depths are estimated from a later oblique.
@@ -418,10 +420,16 @@ function flight(s: Masonry) {
 // different centres in projection. The splay turns through the corner on
 // the diagonal between the surveyed stair and pylon rather than sliding
 // the grille horizontally. Counts behind the cart remain uncertain.
-function gateReveal(scene: T.Scene, mat: T.MeshStandardMaterial) {
+type Gate = { x: number; z: number; turn: number; deep: number }
+function gateReveal(
+  scene: T.Scene,
+  mat: T.MeshStandardMaterial,
+  { x, z, turn, deep }: Gate,
+  name: string,
+) {
   const frame = new T.Group()
-  frame.position.set(-30.94, 0, -68.15)
-  frame.rotation.y = (-50 * pi) / 180
+  frame.position.set(x, 0, z)
+  frame.rotation.y = (turn * pi) / 180
   scene.add(frame)
   const s = new Masonry()
   const door = new T.Group()
@@ -434,7 +442,7 @@ function gateReveal(scene: T.Scene, mat: T.MeshStandardMaterial) {
   northGate(door, radius, spring, vault, depth)
   const jamb = 2.17
   const widths = [2.58, 2.58, 2.58, 2.58, 2.56, 2.48, 2.39, 2.24, 2.06, 1.85, 1.58, 1.24, 0.83, 0.42, 0]
-  const run = [0, 0.12, 0.28, 0.45, 0.56, 0.62, 0.67, 0.95, 1.6, 3.1, 5.9, 8.2]
+  const run = [0, 0.12, 0.28, 0.45, 0.56, 0.62, 0.67, 0.95, 1.6, 3.1, 5.9, 8.2].filter((d) => d <= deep)
   for (const sign of [-1, 1]) {
     const right = sign > 0
     for (let i = 0; i < 14; i++) {
@@ -506,9 +514,10 @@ function gateReveal(scene: T.Scene, mat: T.MeshStandardMaterial) {
     [-0.26, 0.125, 0.28],
     [-0.145, 0.26, 0.35],
     [0.11, 0.19, 0.208],
-    [1.05, 0.177, 0.245],
   ])
     s.block(0, y, d - 0.53, 6.52, h, 1.06, 0.018)
+  // The hand rail is no deeper than its posts, or it reaches into the head of the stairs.
+  s.block(0, 1.05, 0, 6.52, 0.177, 0.55, 0.018)
   s.block(0, 0.22, 0, 0.76, 0.859, 0.44, 0.019)
   for (const sign of [-1, 1]) {
     s.block(sign * 2.97, 0.22, 0, 0.53, 0.862, 0.49, 0.023)
@@ -524,7 +533,42 @@ function gateReveal(scene: T.Scene, mat: T.MeshStandardMaterial) {
         [0.77, 0.12],
       ])
   }
-  s.patch(12, 1, (u, t) => [(t - 0.5) * 3.23, floor - 0.002, -8.2 * u, 0.64 / (1 + 36 * u * u)], true)
-  s.block(0, floor, -8.29, 3.34, 4.4, 0.19, 0, 0.04)
-  s.finish(frame, mat).name = 'North gate'
+  s.patch(12, 1, (u, t) => [(t - 0.5) * 3.23, floor - 0.002, -deep * u, 0.64 / (1 + 36 * u * u)], true)
+  s.block(0, floor, -deep - 0.09, 3.34, 4.4, 0.19, 0, 0.04)
+  s.finish(frame, mat).name = name
+}
+
+// The twin of that gate beside the southwestern pylon. A73764X looks at it from
+// the west: jambs, crown and the end of its wall fall within 30 cm of where
+// the north gate comes to stand when it is carried over in the frame of the bank.
+// The grille is taken over from the north side, where Rol 751 shows it.
+export function southwestGate(scene: T.Scene, mat: T.MeshStandardMaterial) {
+  gateReveal(scene, mat, { x: -30.26, z: 74.64, turn: -118.24, deep: 0.95 }, 'Southwest gate')
+  const root = new T.Group()
+  root.position.set(0, 0, 56)
+  root.rotation.y = Math.atan(0.1)
+  scene.add(root)
+  const s = new Masonry()
+  // Short returns to the pylon and to the wall of the stairs.
+  face(s, -28.4, 12.87, -30.2, 12.87)
+  face(s, -32.9, 17.05, -33.92, 17.05)
+  // The walk behind the balustrade.
+  const plan = new T.Shape()
+  plan.moveTo(-26.98, -12.6)
+  for (const [a, d] of [
+    [-30.25, 12.8],
+    [-33.05, 17],
+    [-33.92, 17.05],
+    [-33.92, 17.42],
+    [-26.98, 17.42],
+  ])
+    plan.lineTo(a, -d)
+  const walk = new T.ExtrudeGeometry(plan, { depth: 0.437, bevelEnabled: false })
+  s.add(walk.rotateX(-pi / 2).translate(0, -0.434, 0), 0.82)
+  s.block(-29.3, 0.08, 12.95, 1.75, 1.04, 0.6, 0.022)
+  s.block(-29.3, 1.08, 12.95, 1.8, 0.17, 0.7, 0.02)
+  // This pier stops short of the stairs, whose head lies just behind it.
+  s.block(-33.6, 0.08, 17.42, 0.8, 1.08, 0.79, 0.022)
+  s.block(-33.6, 1.12, 17.42, 0.9, 0.17, 0.89, 0.02)
+  s.finish(root, mat).name = 'Southwest gate walls'
 }

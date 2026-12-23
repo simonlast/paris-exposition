@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:32Z
+seen: 2026-12-23T03:15Z
 expect: 6.5
 why: Setts, the lamp and rounder trees are plain, certain gains.
 ---
@@ -21,7 +21,7 @@ The outline follows the plate of the fair's official report.
 ## What still differs
 
 - The glass of the doors is simpler. The photograph has bright bars that close each pane and patterned blocks round every edge.
-- The lamp post before the right wing is missing.
+- A thin rail runs along the pavement by the right wing. Ours is thicker.
 - The trees should be dense, dark cones with round tops, and the ground rough setts.
 
 ## Must not be lost
@@ -31,3 +31,4 @@ The outline follows the plate of the fair's official report.
 ## History
 
 - 8: First look, one of the closest matches of all.
+- 33: The camera stands before the columns of the Cour des Métiers. It stood behind one.

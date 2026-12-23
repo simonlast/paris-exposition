@@ -11,12 +11,12 @@ import { ball, blend, fuse, limb, model, painted, sheet, slab, type Field, type 
 
 // The paint of June, terracotta and cream: A45499S, A45568S, A45547 and A45591S.
 // By September, in A47096S, it had bleached to salmon and pink.
-const orange = 0xb3755b,
+const orange = 0xb47c5d,
   cream = 0xe8dfc8,
   blue = 0xa9b6d2
 const terracotta = 0xb87c58,
   burnt = 0xa8694a
-const rope = 0xb9ad92,
+const rope = 0xcbc0a4,
   umber = 0x6d5a47,
   gilt = 0xbcae90
 const turn = Math.PI * 2
@@ -42,23 +42,24 @@ function octagon(y0: number, y1: number, a0: number, a1: number, colour: number)
   return painted(g.rotateY(Math.PI / 8).translate(0, (y0 + y1) / 2, 0), colour)
 }
 
-// A46336S and A45591S, from half as far as any other plate. Orange below and
-// cream above, with a pale blue line on each arris. A first rope falls almost
-// to the seam. The next is caught up lower down and ends in tassels, and the
-// four tall shafts are tied round again beneath them. The bud is a pale core in
-// a cage of twelve dark gilt ribs that part at the head, on a heavy ring of lobes.
+// A46336S and A45591S, from half as far as any other plate. Orange below, with a pale
+// blue line on each arris. Above, every face has a cream panel with round lower corners,
+// and a grey gutter between. Loops of thin rope hang from the collar, a second row
+// ends in tassels, and the four tall shafts are tied round again beneath it. The bud is a pale core in a cage of six broad leaves and six narrow pale ones, on a heavy ring of paired lobes over a sloping shoulder.
 export function beaconForm(h: number, tall: boolean) {
   const base = 0.82,
     top = 0.47,
-    budWidth = 0.49
+    budWidth = tall ? 0.49 : 0.52
   const budHeight = tall ? 1.5 : 1.33
   const foot = 0.15,
     neck = h - budHeight,
-    seam = neck - (tall ? 1.7 : 1.4)
+    seam = neck - (tall ? 1.72 : 1.52)
   const across = (y: number) => base + ((top - base) * (y - foot)) / (neck - foot)
+  const shoulder = neck - 0.13
   const parts = [
-    octagon(foot, seam, across(foot), across(seam), orange),
-    octagon(seam, neck, across(seam), across(neck), cream),
+    octagon(foot, seam + 0.12, across(foot), across(seam + 0.12), orange),
+    octagon(seam + 0.12, shoulder, across(seam + 0.12), across(shoulder), 0x9c9aa0),
+    octagon(shoulder, neck, across(shoulder), 0.4, 0xb9b09d),
   ]
   const spoke = (a: number, y: number, out = 0): V3 => {
     // Distance to the flat side at this angle.
@@ -68,52 +69,66 @@ export function beaconForm(h: number, tall: boolean) {
   }
   for (let i = 0; i < 8; i++) {
     const a = ((i + 0.5) * turn) / 8
-    parts.push(bar([spoke(a, foot, -0.004), spoke(a, neck, -0.004)], 0.011, blue, 0, 4))
+    parts.push(bar([spoke(a, foot, -0.004), spoke(a, neck, -0.004)], 0.021, blue, 0, 4))
   }
-  // Orange points climb into the cream on alternate sides.
-  for (let i = 0; i < 4; i++) {
-    const a = (i * turn) / 4 + Math.PI / 4
-    const g = new T.PlaneGeometry(across(seam) * 0.36, 0.2).translate(
-      0,
-      0.1,
-      across(seam + 0.1) / 2 + 0.004,
-    )
-    parts.push(painted(g.rotateY(a).translate(0, seam, 0), orange))
+  for (let i = 0; i < 8; i++) {
+    const a = (i * turn) / 8
+    // Up a narrowing face, with its lower corners rounded off.
+    const g = sheet(6, 7, (u, v) => {
+      const y = seam + (shoulder - 0.015 - seam) * v ** 1.6
+      const half = 0.5 * across(y) * Math.tan(Math.PI / 8) - 0.022,
+        round = 0.05,
+        low = Math.max(0, 1 - (y - seam) / round)
+      const x = (2 * u - 1) * (half - round * (1 - Math.sqrt(1 - low * low)))
+      const out = across(y) / 2 + 0.006
+      return [Math.cos(a) * x + Math.sin(a) * out, y, -Math.sin(a) * x + Math.cos(a) * out]
+    }, cream)
+    parts.push(g)
   }
-  const tiers: [number, number, number][] = [
-    [neck - 0.06, 1, 0],
-    [neck - (tall ? 1.05 : 0.8), 1.25, 0.5],
-  ]
-  if (tall) tiers.push([neck - 2.6, 0.04, 0], [neck - 2.66, 0.85, 0.5])
-  for (const [y, dip, phase] of tiers)
-    for (let q = 0; q < 4; q++) {
+  // Height, drop, where it starts, how far round it goes in quarters of a turn, and
+  // every how many of them has one. On the low shafts the loops hang side by side. On the
+  // tall ones they cross, and the rows below hang from two opposite sides alone.
+  const tiers: [number, number, number, number, number][] = tall
+    ? [
+        [neck - 0.06, 1.14, 0, 1.5, 1],
+        [neck - 1.2, 1.3, 0, 1.5, 2],
+        [neck - 2.6, 0.09, 1, 2, 2],
+        [neck - 2.68, 0.95, 0, 1.5, 2],
+      ]
+    : [
+        [neck - 0.06, 1.02, 0, 1, 1],
+        [neck - 1.08, 0.86, 0.5, 1, 1],
+      ]
+  for (const [y, dip, phase, span, every] of tiers)
+    for (let q = 0; q < 4; q += every) {
       const path: V3[] = []
-      for (let i = 0; i <= 10; i++) {
-        const t = i / 10,
+      for (let i = 0; i <= 12; i++) {
+        const t = i / 12,
           sink = Math.sqrt(4 * t * (1 - t))
-        path.push(spoke(((q + phase + t) * turn) / 4, y - dip * sink, 0.018 + 0.02 * sink))
+        path.push(spoke(((q + phase + 0.5 + span * (t - 0.5)) * turn) / 4, y - dip * sink, 0.014 + 0.016 * sink))
       }
       // A moulding of two beads, the lower one darker.
-      parts.push(bar(path, 0.019, rope, 0, 6))
+      parts.push(bar(path, 0.014, rope, 0, 5))
       parts.push(
         bar(
-          path.map(([x, v, z]): V3 => [x, v - 0.029, z]),
-          0.013,
+          path.map(([x, v, z]): V3 => [x, v - 0.019, z]),
+          0.009,
           umber,
           0,
           3,
         ),
       )
-      if (dip < 0.2 || phase === 0) continue
+      if (y > neck - 0.1 || dip < 0.2) continue
       const a = ((q + phase + 0.5) * turn) / 4
-      parts.push(bar([spoke(a, y - dip, 0.035), spoke(a, y - dip - 0.3, 0.03)], 0.036, rope, 0, 6))
+      parts.push(bar([spoke(a, y - dip, 0.035), spoke(a, y - dip - 0.3, 0.03)], 0.026, rope, 0, 6))
     }
   // Collar of eight pairs of lobes that roll out over a round moulding.
   parts.push(painted(new T.TorusGeometry(0.235, 0.05, 7, 24).rotateX(Math.PI / 2).translate(0, neck - 0.035, 0), umber))
   for (let i = 0; i < 16; i++) {
-    const a = ((i + 0.5) * turn) / 16
-    const lobe = new T.SphereGeometry(1, 9, 6).scale(0.062, 0.085, 0.075).translate(0, neck + 0.03, 0.272)
-    parts.push(painted(lobe.rotateY(a), (_x, y) => (y > neck + 0.06 ? gilt : i % 2 ? umber : 0x83705a)))
+    // Two and two, with a dark gap after each pair.
+    const a = ((i + 0.5 + (i % 2 ? -0.11 : 0.11)) * turn) / 16
+    const lobe = new T.SphereGeometry(1, 9, 6).scale(0.056, 0.088, 0.075).translate(0, neck + 0.03, 0.272)
+    parts.push(painted(lobe.rotateY(a), (_x, y) => (y > neck + 0.085 ? gilt : y > neck - 0.01 ? 0x6b5b49 : 0x4a3f34)))
   }
   const profile = [
     [0, 0.6],
@@ -148,29 +163,34 @@ export function beaconForm(h: number, tall: boolean) {
       0xe9e1cf,
     ),
   )
-  // Ribs: dark at the edges, worn bright along the ridge. Their points stand free.
+  // Six broad leaves in the paint of the shaft, pointed at the head. Between them stand
+  // six narrow pale ones with fine dark lines. A45593S shows them in June, A47096S from 15 m.
   for (let i = 0; i < 12; i++) {
     const a = (i * turn) / 12,
-      high = i % 2 ? 0.9 : 0.86
+      broad = i % 2 === 0,
+      high = broad ? 0.92 : 0.85
     const at = (u: number, v: number): V3 => {
       const y = v * high,
         side = 2 * u - 1
-      const free = Math.max(0, v - 0.82) / 0.18
-      const wide = 0.052 * (0.72 + 0.4 * Math.sin(Math.PI * Math.min(1, v * 1.15))) * (1 - free ** 1.7)
-      const out = reach(y) + 0.012 + 0.032 * (1 - side * side) + 0.035 * free ** 2
+      const free = Math.max(0, v - 0.62) / 0.38
+      const wide = (broad ? 0.4 : 0.2) * reach(Math.min(y, 0.72)) * (1 - (broad ? 0.9 : 0.4) * free ** 1.8)
+      // The heads lean in over the core, a little proud of it.
+      const out = (y < 0.62 ? reach(y) : reach(0.62) * (1 - 0.34 * ((y - 0.62) / 0.3) ** 1.7)) + (broad ? 0.018 + 0.03 * (1 - side * side) : 0.012)
       return [Math.sin(a) * out + Math.cos(a) * side * wide, lift(y), Math.cos(a) * out - Math.sin(a) * side * wide]
     }
-    const colour = (x: number, _y: number, z: number) => {
-      const off = Math.abs(x * Math.cos(a) - z * Math.sin(a))
-      return off < 0.012 ? gilt : off < 0.034 ? 0x83705a : 0x574a3c
+    // Columns of points across the leaf, by their share of its half width.
+    const colour = (x: number, y: number, z: number) => {
+      const off = Math.abs(x * Math.cos(a) - z * Math.sin(a)) / ((broad ? 0.4 : 0.2) * reach(Math.min(0.72, (y - lift(0)) / (lift(1) - lift(0)))))
+      if (broad) return off > 0.8 ? 0x5a4436 : off > 0.45 ? 0x85543f : 0x94614a
+      return off < 0.15 || (off > 0.5 && off < 0.8) ? 0xd9d0b9 : 0x7d7264
     }
-    parts.push(sheet(4, 16, at, colour), sheet(4, 5, (u, v) => at(u, 0.7 + 0.3 * v), 0x574a3c, true))
+    parts.push(sheet(6, 13, at, colour), sheet(4, 4, (u, v) => at(u, 0.72 + 0.28 * v), 0x574a3c, true))
   }
   const tip = new T.LatheGeometry(
     [
-      [0.32, 0.78],
-      [0.36, 0.86],
-      [0.2, 0.96],
+      [0.46, 0.78],
+      [0.44, 0.87],
+      [0.24, 0.97],
       [0.001, 1.05],
     ].map(([r, y]) => new T.Vector2((budWidth / 2) * r * 1.25, neck + (y * budHeight) / 1.05)),
     10,
@@ -179,9 +199,11 @@ export function beaconForm(h: number, tall: boolean) {
   return fuse(...parts)
 }
 
-// Plaster medallions of overlapping domed scales in a warm grey, each with a white raised lip:
-// a boss, two rings of eight, and a scalloped rim of sixteen.
-// Read from the full scan of A47096S.
+// Plaster medallions in a warm grey under raised white cords. Eight great
+// loops cross each other like the petals drawn with a pair of compasses, eight
+// more show their tips between them at the rim, and a ringed boss sits in the
+// middle. The ground swells in every space between the cords. Read from the
+// full scans of A47096S, A45499S and A45568S.
 export function rosetteForm() {
   const full = medallion(1.5),
     size = new T.Vector3(0.98, 1, 1)
@@ -189,85 +211,94 @@ export function rosetteForm() {
   keepTiers(full, size, [full, ...far])
   return full
 }
-// `fine` scales the number of sides of each scale.
+// `fine` scales the number of sides of each loop.
 function medallion(fine: number) {
-  const at: number[] = [],
-    lip: boolean[] = [],
-    index: number[] = [],
-    covers: { x: number; y: number; z: number; r: number; before: number }[] = []
-  const reach = 0.405
-  const scale = (ring: number, angle: number, size: number, z: number, sides: number, dome: number, lean = 0) => {
-    const n = Math.max(6, Math.round(sides * fine))
-    const x = Math.sin(angle) * ring * reach,
-      y = Math.cos(angle) * ring * reach,
-      r = size * reach
-    const first = at.length / 3
-    covers.push({ x, y, z, r: r * 0.9 * Math.cos(Math.PI / n), before: index.length })
-    // A round white bead of about 1.5 cm stands proud all round, and the olive
-    // ground swells only a little inside it. Seen along the fence the beads are
-    // all that shows, like loops of cord (A45590, A45568S).
-    const rim = 0.0075 / r
-    const section = [
-      [1, -0.012],
-      [1, 0.012],
-      [1 - 0.6 * rim, 0.0185],
-      [1 - 1.5 * rim, 0.0185],
-      [1 - 2.1 * rim, 0.012],
-      [1 - 2.2 * rim, 0.001],
-      [0.6, dome * 0.62],
-      [0.3, dome * 0.93],
-    ]
-    for (const [k, h] of section)
-      for (let i = 0; i < n; i++) {
-        const a = angle + (i * turn) / n
-        lip.push(k > 1 - 2.15 * rim)
-        at.push(x + Math.sin(a) * r * k, y + Math.cos(a) * r * k, z + h + lean * r * k * Math.sin(a - angle))
-      }
-    const crown = at.length / 3
-    at.push(x, y, z + dome)
-    lip.push(false)
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n
-      for (let k = 0; k < section.length - 1; k++) {
-        const a = first + k * n,
-          b = a + n
-        index.push(a + i, b + i, a + j, a + j, b + i, b + j)
-      }
-      const a = first + (section.length - 1) * n
-      index.push(a + i, crown, a + j)
+  const R = 0.405,
+    away = 0.525 * R,
+    r = 0.475 * R,
+    boss = 0.21 * R,
+    cord = 0.0085
+  type Loop = { x: number; y: number; a: number }
+  const loops = (offset: number): Loop[] =>
+    Array.from({ length: 8 }, (_, i) => {
+      const a = ((i + offset) * turn) / 8
+      return { x: Math.sin(a) * away, y: Math.cos(a) * away, a }
+    })
+  const front = loops(0),
+    behind = loops(0.5)
+  const within = (x: number, y: number) => front.some((c) => Math.hypot(x - c.x, y - c.y) < r)
+  // Distance to the nearest cord that shows.
+  const gap = (x: number, y: number) => {
+    const d = Math.abs(Math.hypot(x, y) - boss)
+    if (Math.hypot(x, y) < boss) return d
+    let least = d
+    for (const c of front) least = Math.min(least, Math.abs(Math.hypot(x - c.x, y - c.y) - r))
+    if (!within(x, y)) for (const c of behind) least = Math.min(least, Math.abs(Math.hypot(x - c.x, y - c.y) - r))
+    return least
+  }
+  const ground = (x: number, y: number) => {
+    const out = Math.hypot(x, y)
+    const high = out < boss ? 0.05 : 0.034 * (1 - out / R)
+    return high + (out < boss ? 0.032 : 0.029) * Math.sqrt(Math.min(1, Math.max(0, gap(x, y) - 0.4 * cord) / 0.055))
+  }
+  const rings = Math.round(17 * fine),
+    sides = 8 * Math.round(7 * fine)
+  // The rim follows the outermost cords.
+  const rim = (a: number) => {
+    let far = 0
+    for (const c of [...front, ...behind]) {
+      const along = Math.cos(a - c.a) * away,
+        off = Math.sin(a - c.a) * away
+      if (Math.abs(off) < r) far = Math.max(far, along + Math.sqrt(r * r - off * off))
+    }
+    return far
+  }
+  const plate = sheet(
+    sides,
+    rings,
+    (u, v) => {
+      const a = -u * turn,
+        k = Math.max(0.0001, 1 - v) * rim(a)
+      const x = Math.sin(a) * k,
+        y = Math.cos(a) * k
+      return [x, y, v === 0 ? -0.012 : ground(x, y)]
+    },
+    0x8e8871,
+  )
+  // Each loop leans, so that it passes over one neighbour and under the other.
+  const cords: T.BufferGeometry[] = []
+  const steps = Math.round(34 * fine)
+  const wind = (cx: number, cy: number, radius: number, start: number, lift: number, shown: (x: number, y: number) => boolean) => {
+    const at = (i: number) => start + (i * turn) / steps
+    const point = (a: number, k: number, h: number): V3 => {
+      const x = cx + Math.sin(a) * (radius + k),
+        y = cy + Math.cos(a) * (radius + k)
+      return [x, y, 0.034 * Math.max(0, 1 - Math.hypot(x, y) / R) + lift + h + 0.009 * Math.sin(a - start)]
+    }
+    let from = -1
+    for (let i = 0; i <= steps; i++) {
+      const a = at(i + 0.5)
+      const on = i < steps && shown(cx + Math.sin(a) * radius, cy + Math.cos(a) * radius)
+      if (on && from < 0) from = i
+      if (on || from < 0) continue
+      const [first, last] = [from, i]
+      const section: [number, number][] = [
+        [-cord, -0.012],
+        [-0.7 * cord, 0.009],
+        [0.7 * cord, 0.009],
+        [cord, -0.012],
+      ]
+      cords.push(
+        sheet(3, last - first, (u, v) => point(at(first + v * (last - first)), ...section[Math.round(u * 3)]), 0xfdfaf2, true),
+      )
+      from = -1
     }
   }
-  // Each scale leans on its neighbour, so all of them overlap the same way
-  // round, like the petals of a dahlia. A45499S.
-  for (let i = 0; i < 16; i++) scale(0.79, ((i + 0.5) * turn) / 16, 0.2, 0, 11, 0.022, 0.14)
-  for (let i = 0; i < 8; i++) {
-    scale(0.555, (i * turn) / 8, 0.255, 0.024, 14, 0.028, 0.14)
-    scale(0.305, ((i + 0.5) * turn) / 8, 0.185, 0.046, 12, 0.022, 0.16)
-  }
-  scale(0, 0, 0.2, 0.066, 16, 0.045)
-  // Leave out what lies under a higher scale.
-  const seen: number[] = []
-  let own = 0
-  for (let i = 0; i < index.length; i += 3) {
-    if (covers[own + 1]?.before === i) own++
-    const corners = index.slice(i, i + 3)
-    const hidden = covers.some(
-      (c) =>
-        c.z > covers[own].z &&
-        corners.every((k) => Math.hypot(at[k * 3] - c.x, at[k * 3 + 1] - c.y) < c.r),
-    )
-    if (!hidden) seen.push(...corners)
-  }
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(at, 3))
-  g.setIndex(index)
-  g.computeVertexNormals()
-  g.setIndex(seen)
+  for (const c of front) wind(c.x, c.y, r, c.a, 0.012, (x, y) => Math.hypot(x, y) > boss)
+  for (const c of behind) wind(c.x, c.y, r, c.a, 0.002, (x, y) => !within(x, y))
+  wind(0, 0, boss, 0, 0.03, () => true)
   // The back closes on one plain disc.
-  return fuse(
-    toned(g, (i) => (lip[i] ? 0xfdfaf2 : 0x8d8263)),
-    painted(new T.CircleGeometry(0.33, 16).translate(0, 0, -0.004), 0x877c5e),
-  )
+  return fuse(plate, ...cords, painted(new T.CircleGeometry(0.33, 16).translate(0, 0, -0.012), 0x877c5e))
 }
 
 // One run of open lattice, front +z. The openings are square. Darker posts carry a ball.
@@ -578,6 +609,8 @@ export function lambertStand(garden: Garden) {
   for (const { a, b, blooms } of trellis) {
     // In the west no fence turns the corner: CNAM-II-74 looks across it.
     if (garden.side < 0 && b[0] > 29.3 && b[1] < -24.5) continue
+    // Nor does it run on along the shop: A45591S and A46194S show bare wall there.
+    if (garden.side < 0 && b[1] < -25 && b[0] < 20.9) continue
     trellisRun(a, b, blooms, turf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) - 0.03)
   }
   relief('lambert-carcass', carcass, 0, 0, 0, 1, 1, 1, 0xffffff)

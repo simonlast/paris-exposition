@@ -78,7 +78,17 @@ import { offices } from '../outer/offices.ts'
 import { coaster } from '../outer/coaster.ts'
 import { amusementPark } from '../outer/park.ts'
 import { parkDeck, parkStrut } from '../outer/parkDeck.ts'
-import { parkBay, parkCarving, parkGate, parkLace, parkNiche, parkPost, parkShops, parkTower, parkTowerCarving } from '../outer/parkFront.ts'
+import {
+  parkBay,
+  parkCarving,
+  parkGate,
+  parkLace,
+  parkNiche,
+  parkPost,
+  parkShops,
+  parkTower,
+  parkTowerCarving,
+} from '../outer/parkFront.ts'
 import { quaiWall } from '../outer/quaiWall.ts'
 import { parkHall } from '../outer/parkHall.ts'
 import { presse } from '../outer/presse.ts'
@@ -90,6 +100,9 @@ import { poissonnerie, poissonnerieInside } from '../albert/poissonnerie.ts'
 import { bourgeois } from '../albert/bourgeois.ts'
 import { bourgeoisGarden } from '../albert/bourgeoisGarden.ts'
 import { bourgeoisInside } from '../albert/bourgeoisHall.ts'
+import { riverGarden } from '../albert/riverGarden.ts'
+import { tisserand } from '../albert/tisserand.ts'
+import { tisserandInside } from '../albert/tisserandHall.ts'
 import { bazar } from '../albert/bazar.ts'
 import { bazarGarden } from '../albert/bazarGarden.ts'
 import { sabotier } from '../albert/sabotier.ts'
@@ -107,7 +120,19 @@ import { bretonHouse } from '../outer/bretagne.ts'
 import { bretonGarden } from '../outer/bretagneGarden.ts'
 import { artAlsace, artAlsaceGarden } from '../outer/artAlsace.ts'
 import { espritGrounds } from '../outer/espritGarden.ts'
+import {
+  courtArch,
+  petitCourtFrame,
+  courtFront,
+  courtGarden,
+  courtLawns,
+  courtPair,
+  courtRing,
+  petitCourt,
+} from '../petit/court.ts'
 import { petitFront } from '../petit/front.ts'
+import { bargeQuay } from '../river/bargeQuay.ts'
+import { bankFrame, posterFence, posterFrame, posterPaper } from '../river/posterFence.ts'
 import { site as petitSite } from '../petit/plan.ts'
 import { petitBack, petitCorner, petitRound, petitSide } from '../petit/sides.ts'
 import { espritCurtains, espritNouveau } from '../outer/espritNouveau.ts'
@@ -204,11 +229,15 @@ export function coursFrames() {
       .makeRotationY(franche.turn * rad)
       .setPosition(franche.site.x, 0, franche.site.z),
     alpes: new T.Matrix4().makeRotationY(alpes.turn * rad).setPosition(alpes.site.x, 0, alpes.site.z),
-    limoges: new T.Matrix4().makeRotationY(limoges.turn * rad).setPosition(limoges.site.x, 0, limoges.site.z),
+    limoges: new T.Matrix4()
+      .makeRotationY(limoges.turn * rad)
+      .setPosition(limoges.site.x, 0, limoges.site.z),
     elegance: new T.Matrix4()
       .makeRotationY(elegance.turn * rad)
       .setPosition(elegance.site.x, 0, elegance.site.z),
-    ringuet: new T.Matrix4().makeRotationY(ringuet.turn * rad).setPosition(ringuet.site.x, 0, ringuet.site.z),
+    ringuet: new T.Matrix4()
+      .makeRotationY(ringuet.turn * rad)
+      .setPosition(ringuet.site.x, 0, ringuet.site.z),
     clos: new T.Matrix4().makeRotationY(clos.turn * rad).setPosition(clos.site.x, 0, clos.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
@@ -253,11 +282,18 @@ export const coursForms = {
   "L'Esprit Nouveau curtains": () => espritCurtains(),
   'Halte-relais': () => halteRelais(),
   "Porte d'Orsay": () => porteOrsay(),
+  'Poiret fence': posterFence,
+  'Barge quay': bargeQuay,
   // Beyond the main gate, see src/petit.
   'Petit Palais front': petitFront,
   'Petit Palais side': petitSide,
   'Petit Palais drum': petitCorner,
   'Petit Palais back': petitBack,
+  'Petit Palais ring': courtRing,
+  'Petit Palais columns': courtPair,
+  'Petit Palais entrance': courtArch,
+  'Petit Palais court front': courtFront,
+  'Petit Palais garden': courtGarden,
   // The street gates of the esplanade, see src/gates.
   'Porte Université-Constantine': () => porteConstantine(),
   'Porte Université-Fabert': () => porteFabert(),
@@ -314,6 +350,8 @@ export const coursForms = {
   Bazar: () => bazar(),
   Bourgeois: () => bourgeois(),
   'Bourgeois inside': () => bourgeoisInside(),
+  Tisserand: () => tisserand(),
+  'Tisserand inside': () => tisserandInside(),
   Tous: () => tous(),
   'Tous inside': () => tousInside(),
   Club: () => club(),
@@ -495,6 +533,11 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     'Petit Palais front',
     new T.Matrix4().makeRotationY(-petitSite.bearing * rad).setPosition(petitSite.x, 0, petitSite.z),
   )
+  add('Poiret fence', posterFrame())
+  add('Barge quay', bankFrame())
+  within(posterFrame(), posterPaper)
+  for (const place of petitCourt) add(place.name, petitCourtFrame(place))
+  within(petitCourtFrame(petitCourt[0]), courtLawns)
   for (const { name, x, z, turn } of petitRound)
     add(name, new T.Matrix4().makeRotationY(turn * rad).setPosition(x, 0, z))
   for (const name of [
@@ -592,7 +635,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Sabotier(), sabotierGarden)
   within(outerFrames.Bazar(), bazarGarden)
   add('Bourgeois inside', outerFrames.Bourgeois())
+  add('Tisserand inside', outerFrames.Tisserand())
   within(outerFrames.Bourgeois(), bourgeoisGarden)
+  within(outerFrames.Bourgeois(), riverGarden)
   add('Tous inside', outerFrames.Tous())
   within(outerFrames.Tous(), tousGarden)
   within(outerFrames.Eglise(), egliseArt)

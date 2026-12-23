@@ -1,6 +1,7 @@
 import type { Form, XYZ } from '../cours/form.ts'
 import type { P } from '../outer/alsace.ts'
 import { pantiles, worn } from '../outer/espagneTile.ts'
+import { dim } from './bourgeois.ts'
 import { back, eave, half, ridge } from './mairiePlan.ts'
 import { brick, ink, knob, pinnacle, refine, white } from './mairieShell.ts'
 
@@ -181,32 +182,49 @@ function canopyRoof(f: Form) {
   }
 }
 // Gable walls that rise above the tiles in small steps, with a post at each end.
+// The west gable is in notice 00159580: steps along the tiles up to a raised middle with a rounded
+// crest, two tall finials beside it, pale strips down the wall and a barred window under a
+// lintel. The east gable is taken to be the same, but no picture shows a window there.
+const crest = { half: 1.45, y: 12.72, top: 13.24, arc: 0.72, post: 13.72 }
+const attic = { half: 0.76, foot: 8.96, head: 11.1 }
 function gables(f: Form) {
-  const steps = 15
+  const steps = 12
   // Just over the tiles: A47996S sees the pointed roofs beyond them.
   const above = 0.08
+  const stop = -ridge.z - crest.half - 0.2
   for (const s of both) {
-    const line: number[][] = [[back, 0]]
-    const side: number[][] = []
-    for (let i = 0; i <= steps; i++) {
-      const z = (i / steps) * ridge.z
-      const y = roofAt(Math.max(ridge.z, z - ridge.z / steps / 2 + ridge.z / steps)) + above
-      side.push([z, y])
-    }
+    // One half, from the corner to the foot of the raised middle. The other mirrors it.
     const near: number[][] = [[0, 0]]
+    // The first metre is level, as A45613S and A47989S show it from the river side.
+    const level = 1
+    near.push([0, roofAt(-level) + above], [-level, roofAt(-level) + above])
     for (let i = 0; i < steps; i++) {
-      const [z] = side[i],
-        [zz] = side[i + 1]
-      near.push([z, side[i][1]], [zz, side[i][1]])
+      const [z, zz] = [i, i + 1].map((k) => -level + (k / steps) * (level - stop))
+      const y = roofAt(zz) + above
+      near.push([z, y], [zz, y])
     }
-    const far = near.map(([z, y]) => [back - z, y]).reverse()
-    line.length = 0
-    line.push(...near, ...far)
+    near.push([-stop, crest.y], [ridge.z + crest.arc, crest.y])
+    const flat = near.length
+    for (let i = 1; i < 12; i++) {
+      const a = (i / 24) * Math.PI
+      near.push([ridge.z + crest.arc * Math.cos(a), crest.y + (crest.top - crest.y) * Math.sin(a)])
+    }
+    const line = [...near, [ridge.z, crest.top], ...near.map(([z, y]) => [back - z, y]).reverse()]
     f.at(s * half, 0, 0, s > 0 ? -90 : 90, () => {
       // In this frame x runs along the wall: back to front for the left one.
       const turned = line.map(([z, y]) => [s > 0 ? -z : z, y])
+      const m = (s * -back) / 2
+      const hole =
+        s > 0
+          ? [
+              [m - attic.half, attic.foot],
+              [m + attic.half, attic.foot],
+              [m + attic.half, attic.head],
+              [m - attic.half, attic.head],
+            ]
+          : undefined
       f.use('cladding', brick)
-      f.slab(turned, -0.22, 0.22, [], true)
+      f.slab(turned, -0.22, 0.22, hole ? [hole] : [], true)
       f.use('plaster', white, 1.02)
       for (let i = 1; i < line.length; i++) {
         const [[z0, y0], [z1, y1]] = [line[i - 1], line[i]]
@@ -214,9 +232,22 @@ function gables(f: Form) {
         const mid = (z0 + z1) / 2
         f.box(s > 0 ? -mid : mid, y0 - 0.005, -0.11, Math.abs(z1 - z0) + 0.05, 0.06, 0.3, 0.012)
       }
+      // The rounded crest has a border of its own.
+      const bend = turned.slice(flat - 1, line.length - flat + 1)
+      const rim = bend.map(([x, y]) => [m + (x - m) * 1.05, y + 0.055])
+      f.slab([...bend, ...rim.reverse()], -0.25, 0.29, [], true)
+      // Strips down the wall, the middle one only over the window.
+      const strip = (x: number, low: number, top: number, w = 0.3) =>
+        f.box(m + x, low, 0.012, w, top - low, 0.05, 0.01)
+      for (const j of both) {
+        strip(j * 3.3, 1.36, roofAt(ridge.z + 3.5) + 0.02)
+        strip(j * crest.half, 1.36, crest.y)
+      }
+      strip(0, attic.head + 0.42, crest.y + 0.3, 0.24)
+      if (hole) attics(f, m)
       // Cladding round the foot of the wall.
       f.use('plaster', 0xa5a29a)
-      f.box((s * -back) / 2, 0, 0, -back, 1.36, 0.03)
+      f.box(m, 0, 0, -back, 1.36, 0.03)
     })
     for (const z of [-0.12, back + 0.12]) {
       f.at(s * (half - 0.12), 0, z, 0, () => {
@@ -225,15 +256,39 @@ function gables(f: Form) {
         pinnacle(f, 7.68, z > -1 ? 9.5 : 9.15, 0.165)
       })
     }
-    f.at(s * (half - 0.12), 0, ridge.z, 0, () => {
-      f.use('plaster', white, 1.03)
-      f.box(0, ridge.y - 0.4, 0, 0.4, 0.95, 0.46, 0.05)
-      pinnacle(f, ridge.y + 0.5, 14.75, 0.15)
-    })
+    // Square posts with a small rounded cap, on both sides of the crest.
+    for (const j of both)
+      f.at(s * (half - 0.12), 0, ridge.z + j * crest.half, 0, () => {
+        f.use('plaster', white, 1.03)
+        f.box(0, crest.y - 0.7, 0, 0.4, crest.post - 0.24 - crest.y + 0.7, 0.4, 0.04)
+        f.box(0, crest.post - 0.24, 0, 0.5, 0.07, 0.5, 0.02)
+        f.lathe(
+          0,
+          0,
+          [
+            [crest.post - 0.17, 0.23],
+            [crest.post - 0.1, 0.215],
+            [crest.post - 0.03, 0.13],
+            [crest.post, 0.002],
+          ],
+          20,
+        )
+      })
   }
 }
-// Cast gutters with leaves on their rim, over a white band with glazed studs. A pipe with
-// raised ornament goes down at every corner.
+// Three upright lights in two rows, set back in the wall, dark behind. No picture shows a loft.
+function attics(f: Form, m: number) {
+  const { half: w, foot, head } = attic
+  f.use('plaster', white, 1.02)
+  f.box(m, head, 0.015, 2 * w + 0.36, 0.4, 0.07, 0.012)
+  f.box(m, foot - 0.1, 0.03, 2 * w + 0.2, 0.1, 0.12, 0.015)
+  f.at(m, 0, 0, 0, () => dim(f, -w, w, foot, head, 0.6))
+  f.use('plaster', white, 0.95)
+  for (const x of [-w / 3, w / 3]) f.box(m + x, foot, -0.14, 0.1, head - foot, 0.09, 0.008)
+  f.box(m, (foot + head) / 2 - 0.035, -0.14, 2 * w, 0.07, 0.08, 0.008)
+  f.use('pane', 0x7d898c)
+  f.quad([m - w, foot, -0.16], [m + w, foot, -0.16], [m + w, head, -0.16], [m - w, head, -0.16])
+}
 function gutters(f: Form) {
   const reach = (a: number, b: number) => {
     const z = eave.out + 0.02,
