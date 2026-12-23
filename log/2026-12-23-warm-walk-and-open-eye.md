@@ -3,7 +3,7 @@
 23 December 2026 · Light everywhere · release 31
 
 ## Worked
-- Simon found release 30 too dark outside and its morning light cold. The picture had been balanced towards blue on top of a pale sun. `src/daylight.ts` now holds the daylight of the walk: sun, sky, balance, depth of the film. `?day=A` is release 30, `?day=G` and `?day=H` the light of four in the afternoon, which Simon chose with less yellow.
+- Simon found release 30 too dark outside and its morning light cold. The picture had been balanced towards blue on top of a pale sun. `src/daylight.ts` now holds the daylight of the walk: sun, sky, balance, depth of the film. Simon then chose the light of four in the afternoon, with less yellow; release 32 moves the sun there.
 - Out of doors the eye opens up to 0.9 of a stop more towards deep shade and closes again in the sun, as Simon asked. A room that is darker still keeps its own rule.
 - Inside the traced rooms (`housed` in `src/renderer/shadow.ts`) sky and bounce stay as they were traced. The softer film counts there too, or the corners of the Polish hall go black.
 - Thin strips of sun in room corners are gone. The map of the sun reads 9 cm to each side, past the next wall. A face in a room is now read from 12 cm inside and 10 cm back along the ray.

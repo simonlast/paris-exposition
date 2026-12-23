@@ -8,8 +8,8 @@ import { pale, stone } from './palaisWalls.ts'
 
 // Joints are drawn from the metric coordinates of a face. Here is none.
 const plain = 0.26
-const deep = 0x5b564c,
-  groove = 0x6e695f
+const deep = 0x75736a,
+  groove = 0x8f8b82
 const parts = new Map<string, Mass>()
 export function stamp(m: Mass, key: string, make: (m: Mass) => void) {
   let part = parts.get(key)

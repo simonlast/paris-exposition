@@ -120,6 +120,16 @@ import { bretonHouse } from '../outer/bretagne.ts'
 import { bretonGarden } from '../outer/bretagneGarden.ts'
 import { artAlsace, artAlsaceGarden } from '../outer/artAlsace.ts'
 import { espritGrounds } from '../outer/espritGarden.ts'
+import {
+  courtArch,
+  petitCourtFrame,
+  courtFront,
+  courtGarden,
+  courtLawns,
+  courtPair,
+  courtRing,
+  petitCourt,
+} from '../petit/court.ts'
 import { petitFront } from '../petit/front.ts'
 import { site as petitSite } from '../petit/plan.ts'
 import { petitBack, petitCorner, petitRound, petitSide } from '../petit/sides.ts'
@@ -271,6 +281,11 @@ export const coursForms = {
   'Petit Palais side': petitSide,
   'Petit Palais drum': petitCorner,
   'Petit Palais back': petitBack,
+  'Petit Palais ring': courtRing,
+  'Petit Palais columns': courtPair,
+  'Petit Palais entrance': courtArch,
+  'Petit Palais court front': courtFront,
+  'Petit Palais garden': courtGarden,
   // The street gates of the esplanade, see src/gates.
   'Porte Université-Constantine': () => porteConstantine(),
   'Porte Université-Fabert': () => porteFabert(),
@@ -518,6 +533,8 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     'Petit Palais front',
     new T.Matrix4().makeRotationY(-petitSite.bearing * rad).setPosition(petitSite.x, 0, petitSite.z),
   )
+  for (const place of petitCourt) add(place.name, petitCourtFrame(place))
+  within(petitCourtFrame(petitCourt[0]), courtLawns)
   for (const { name, x, z, turn } of petitRound)
     add(name, new T.Matrix4().makeRotationY(turn * rad).setPosition(x, 0, z))
   for (const name of [
