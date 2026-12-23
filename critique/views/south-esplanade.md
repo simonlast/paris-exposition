@@ -3259,7 +3259,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | <img src="../../public/photos/thumbs/A47125S.webp" width="300" alt="Photograph A47125S"> | <img src="../../critique/pictures/A47125S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47125S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47125S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47125S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47125S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 43 | 42 | 40 | 42 |  |
 
-**Next:** Nobody has judged this view yet.
+**Next:** Nobody has judged the whole view yet.
 
 ## A47127S
 
