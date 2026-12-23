@@ -623,6 +623,9 @@ const error = 0.5
 // Cameras whose picture is not looked at as closely as the view itself, and how many times
 // larger an error may be there.
 export const softer = new WeakMap<T.Camera, number>()
+// Cameras of the sun whose map is drawn a part at a time. Each part is drawn until it has all
+// that it lacks, and then lets go of its shapes. See `partOf`.
+export const byParts = new WeakSet<T.Camera>()
 const corner = new T.Vector3()
 // Three reads one number at a time, which takes seconds for a large scene.
 function bounds(
@@ -1151,10 +1154,22 @@ export function joinParts(
   let chooser: Chooser | undefined
   // For the eye and what renderStatic draws, for the sun, and for any other camera.
   type Seen = ReturnType<Chooser['view']>
-  let views: { eye: Seen; sun: Seen; others: Map<T.Camera, { seen: Seen; used: number }> } | undefined
+  let views:
+    | {
+        eye: Seen
+        sun: Seen
+        parts: Map<T.Camera, Seen>
+        others: Map<T.Camera, { seen: Seen; used: number }>
+      }
+    | undefined
   // Which of them a camera has. What a mirror shows is kept while it stands still.
   function seenBy(camera: T.Camera, eye = camera, pass = 'colour') {
-    if (pass === 'shadow') return views!.sun
+    if (pass === 'shadow') {
+      if (!byParts.has(camera)) return views!.sun
+      const { parts } = views!
+      if (!parts.has(camera)) parts.set(camera, chooser!.view(0.25, true))
+      return parts.get(camera)!
+    }
     if (isEye(eye)) return views!.eye
     const { others } = views!
     let one = others.get(camera)
@@ -1488,8 +1503,8 @@ export function joinParts(
         2 / (sun.projectionMatrix.elements[5] * (gl.getParameter(gl.VIEWPORT) as Int32Array)[3])
       regard(group, 'shadow', sun, elsewhere.get(sun), texel, sun.layers.mask & ~1 ? sun : eye)
     }
-    mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
-      draw(group.shadow, used, group.seen?.shadow, views?.sun)
+    mesh.onAfterShadow = (_renderer, _object, _eye, sun, _geometry, used) => {
+      draw(group.shadow, used, group.seen?.shadow, views && seenBy(sun, sun, 'shadow'))
     }
   }
 
@@ -1930,6 +1945,7 @@ export function joinParts(
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
+      passing: !!texel && byParts.has(camera),
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2362,6 +2378,7 @@ export function joinParts(
         views ??= {
           eye: chooser.view(1, false, true),
           sun: chooser.view(1, true),
+          parts: new Map(),
           others: new Map(),
         }
       }
@@ -2441,6 +2458,18 @@ export function joinParts(
     told: () => views?.eye.told,
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
+    /**
+     * How the last part of a map in `byParts` is doing: whether the card has told what it
+     * lacks, whether all of that has come since, and whether it lacked nothing. Nothing where
+     * the card does not choose, as there every part is whole at once.
+     */
+    partOf(camera: T.Camera) {
+      const seen = views?.parts.get(camera)
+      if (!seen) return
+      const { told } = seen
+      const known = told.frame === told.chosen
+      return { known, whole: known && !told.missed && !told.rough && !told.short, came: !seen.lacks() }
+    },
     /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
     sunBehind: () => !!views && behindOf(views.sun.told),
     chooser: () => chooser,

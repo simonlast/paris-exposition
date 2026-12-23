@@ -2317,6 +2317,8 @@ export function tussocks() {
 
 function beddingMaterial(clock: { value: number }) {
   const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
+  // Planting stays when small things go, seen from the air: see `aerialDetail`.
+  m.name = 'Garden'
   m.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.uniforms.reached = reached
@@ -3134,7 +3136,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       }
       // The sketches also serve the sun and the mirrors.
       for (const [i, mesh] of sketches.entries()) {
-        mesh.visible = away ? !away.mesh!.visible : distance < end
+        mesh.visible = !away?.mesh!.visible
         if (!pieces && !nearby && distance < remote === !i) mesh.layers.enable(closeCity)
         else mesh.layers.disable(closeCity)
       }
