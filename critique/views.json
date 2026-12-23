@@ -27971,5 +27971,84 @@
    }
   ],
   "pictures": []
+ },
+ "A46208": {
+  "owner": "Gates and toy village",
+  "matters": 3,
+  "next": "The great column of the palace stands at the edge of the picture, with bare wall and a carved oval where the photograph has it close beside the pavilion",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-39",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The great column of the palace stands at the edge of the picture, with bare wall and a carved oval where the photograph has it close beside the pavilion",
+     "The carved oval is ringed by smooth, loose eggs, and the brackets of the cornice are plain boxes. The photograph has dense, deeply cut foliage and a near-black soffit",
+     "The crown has one narrow slit through swollen balls. The photograph has three wide, black openings between thin, ribbed shells",
+     "The newspapers are thin piping on a flat white sheet, with one sheet repeated. The photograph has overlapping planes, each of its own tone",
+     "The seated statue, its pedestal and the board are missing",
+     "The door is a flat black void behind a closed gate. In the photograph it stands open under a blind",
+     "The figures over the door are smooth, with blocks for heads",
+     "The kiosk and the balustrade behind the tree are missing",
+     "The shadow under the ledge is a saw, and the stone of the pier is smeared"
+    ],
+    "holds": "The tower with its three bands of letters, its porch and steps, the tree and the shade on the wall",
+    "close": [
+     {
+      "name": "Sprays and mast",
+      "real": false,
+      "true": false,
+      "worst": "One slit through balls like pumpkins"
+     },
+     {
+      "name": "Bands of letters",
+      "real": false,
+      "true": false,
+      "worst": "Worm-like ridges between the letters"
+     },
+     {
+      "name": "Folded papers",
+      "real": false,
+      "true": false,
+      "worst": "Thin piping on a flat sheet"
+     },
+     {
+      "name": "Door",
+      "real": false,
+      "true": false,
+      "worst": "Blocks for heads, and a flat black void"
+     },
+     {
+      "name": "Statue",
+      "real": false,
+      "true": false,
+      "worst": "The statue is missing"
+     },
+     {
+      "name": "Tree and kiosk",
+      "real": false,
+      "true": false,
+      "worst": "The kiosk is missing"
+     },
+     {
+      "name": "Cornice and column",
+      "real": false,
+      "true": false,
+      "worst": "Smooth, loose eggs for foliage"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
