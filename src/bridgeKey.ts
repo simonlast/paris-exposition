@@ -4,6 +4,7 @@ import type { Gilding } from './gilding.ts'
 import { seineFrame } from './bridgeSurvey.ts'
 import { keyCasting } from './keyCasting.ts'
 import access from './keyAccess.json' with { type: 'json' }
+import { siteOf } from './renderer/site.ts'
 
 export function bridgeKey(scene: T.Scene, includeShip = true) {
   const g = keyCasting(includeShip)
@@ -22,7 +23,7 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
       'attribute float exposure;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\ncastingSite=(modelMatrix*vec4(position,1.)).xyz;keySky=exposure;',
+        `#include <begin_vertex>${siteOf('castingSite')}keySky=exposure;`,
       )
     shader.fragmentShader =
       common +

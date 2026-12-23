@@ -81,7 +81,7 @@ export function steps(side: number) {
 }
 
 // The upper landing behind the western pylon mirrors the eastern one.
-export function westTerrace(depth: number, tone: number, parapet: (...p: number[]) => void) {
+export function westTerrace(depth: number, tone: number) {
   const { start, turn, lip, ledge } = eastApron
   groundBox(-(head + 19) / 2, -9, (depth + ledge) / 2, head - 19, 9, depth - ledge, tone)
   groundBox(-(start + 19) / 2, -9, (ledge + lip) / 2, start - 19, 9, ledge - lip, tone)
@@ -90,9 +90,7 @@ export function westTerrace(depth: number, tone: number, parapet: (...p: number[
     quayBox(-length / 2, -9, 2, length, 8.99, 4, 0xc9bda7)
   })
   quayBox(-23.1, -6.08, (9.1 + lip + 0.05) / 2, 5.6, 6.06, lip + 0.05 - 9.1, 0xc9bda7)
-  box(0.72 - start, -0.11, lip, 1.46, 1.11, 0.53, stone)
-  parapet(-start, lip, -turn, ledge)
-  parapet(-turn, ledge, -head, ledge)
+  // The gate of northQuay.ts stands before the diagonal and carries the balustrade.
 }
 
 type Outline = readonly (readonly [number, number])[]
@@ -117,12 +115,10 @@ const lawns: Outline[] = [
 ]
 const masses: Outline[] = [
   [
-    [-28.2, 8.9],
-    [-31.4, 9.4],
-    [-35.2, 14.9],
-    [-40.8, 16.3],
-    [-32.4, 16.4],
-    [-28.4, 12.6],
+    // None before the gate: A73764X shows it open.
+    [-35.9, 14.5],
+    [-41.4, 16.1],
+    [-36.2, 16.6],
   ],
   [
     [-50.2, 20.7],

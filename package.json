@@ -76,6 +76,7 @@
     "test:scorecard": "node tests/scorecard.mjs",
     "test:visibility": "node tests/visibility.mjs",
     "test:contact": "node tests/contact.mjs",
+    "check:pictures": "node tools/pictures.mjs",
     "test:geometry": "node tools/geometry.mjs",
     "reconstruct": "node tools/reconstruct.mjs",
     "snapshots": "node tests/snapshots.mjs",

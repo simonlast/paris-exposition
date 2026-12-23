@@ -421,10 +421,10 @@ ${slabs}
             vec2 at=turn*p, atX=turn*dx, atY=turn*dy;
             vec3 way=vec3(0.);
             if(gate||orsay) way=crossing(at,length(fwidth(p)),texture2D(wearMap,at*vec2(.061,.083)+.3),texture2D(wearMap,at*vec2(.31,.43)));
-            // Dust lay thick before the main gate, with swept stones dark between (A46338S,
-            // A45523S). On the lanes of the court the
+            // Dust lay thick before the main gate, thinner on the swept stones (A46338S,
+            // A45523S). It is dry, so the two differ little in tone. On the lanes of the court the
             // stones are nearly square, with wide dark joints between rows (A45561S). Streets in use were swept darker (A48046S, A45693S).
-            float dusted=gate?.12+.78*way.z:orsay?.3*way.z:court?.12+.2*drift:.1+.45*drift;
+            float dusted=gate?.56+.34*way.z:orsay?.3*way.z:court?.12+.2*drift:.1+.45*drift;
             float rim=gate?max(smoothstep(-3.2,-.1,zone.y+1.6*(midWear.b-.5)),smoothstep(-.9,-.3,zone.y)):court?1.-smoothstep(13.3,17.,abs(surfacePoint.x)+2.*(midWear.b-.5)):0.;
             g=settBed(at,atX,atY,clamp(dusted+.7*rim,0.,1.),court?vec3(.155,.022,0.):vec3(.215,0.,gate?1.:0.));
             g.tilt=g.tilt*turn;
@@ -443,7 +443,7 @@ ${slabs}
             // Rails worn bright on top, and the dark slot beside them.
             g.colour=mix(g.colour,vec3(.128,.129,.13)*(.7+.6*midWear.g),way.x);
             g.colour=mix(g.colour,vec3(.07,.065,.058),way.y);
-            g.tilt*=1.-way.x; groundRough=mix(.88,.72,way.x); paved=1.;
+            g.tilt*=1.-way.x; groundRough=mix(.96,.72,way.x); paved=1.;
           } else if(paved>.5){
             ${deck ? 'if(walk) g=hexGround(p,dx,dy,ASPHALT);' : ''}
             ${
@@ -452,6 +452,14 @@ ${slabs}
             g.colour=mix(vec3(.335,.316,.284),g.colour,.55)*1.12; g.tilt*=.6;
             g.colour=mix(g.colour,vec3(.36,.327,.276),.34*smoothstep(.45,.95,drift));
             groundRough=.86;
+            // Shoes bring dust and grit from the roads at both ends. It lies in
+            // patches, thickest along the edges (A45530).
+            float strewn_=.75*smoothstep(.46,.74,.55*drift+.45*midWear.b);
+            if(strewn_>.02){
+              Dusty grit_=dusty(p,p.yx,dx,dy,sunLean,-.22);
+              float lies_=strewn_*smoothstep(.1,.75,grit_.loose+.5*midWear.r);
+              g.colour=mix(g.colour,grit_.colour*vec3(1.04,1.01,.97),lies_); g.tilt=mix(g.tilt,grit_.tilt,lies_); groundSun=mix(1.,grit_.sun,lies_);
+            }
             } else {`
                 : '{'
             }
