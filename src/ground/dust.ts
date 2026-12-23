@@ -1,3 +1,4 @@
+import { standingStones } from './standing.ts'
 import { layer } from './tiling.ts'
 
 // A dry road of 1925: packed dust with stones half sunk in it. Plate 753 shows
@@ -10,7 +11,7 @@ import { layer } from './tiling.ts'
 // the scans with a flat colour, or the ground turns into a painted sheet.
 // Needs scanPars, hexTiling and wearMap. The caller applies `tilt` and `sun`.
 export const dustRoad = `
-struct Dusty{vec3 colour;vec2 tilt;float sun,loose;};
+${standingStones}struct Dusty{vec3 colour;vec2 tilt;float sun,loose,open;};
 const int DUST=${layer('dust')}, STONES=${layer('stones')};
 const vec3 dustTone=vec3(.45,.428,.386);
 // Slow hollows of a rolled road, in metres.
@@ -32,8 +33,9 @@ float clods(vec2 p,float own){
 }
 // Call this once in a program and choose what goes in beforehand. Written out five times,
 // the ground's shader took 146 ms of a frame on a Mac at the avenue's end instead of 29.
+// 'look' is the line of sight, y down, in the frame of 'p'.
 // 'lane' is metres across and along the traffic, 'more' extra loose stone, 'uneven' how roughly it lies.
-Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven){
+Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,vec3 look,float more,float uneven){
   Dusty d; float px=max(length(dx),length(dy));
   vec2 l=vec2(lane.x+.5*sin(lane.y*.13)+.22*sin(lane.y*.31+2.),lane.y);
   vec4 a=texture(wearMap,l*vec2(.31,.034)+.13), b=texture(wearMap,l*vec2(.093,.021)+.57), c=texture(wearMap,p*.23+.31);
@@ -70,8 +72,27 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*gaps,s);
   d.colour*=max(.5,1.+.3*uneven*bed)*(1.-.18*uneven*calm*calm*pock);
   d.tilt=mix(dust.tilt*1.1,st.tilt*1.15,s);
+  float near=1.-smoothstep(.004,.014,px);
+  // Skylight does not reach between two stones, nor under the edge of one. Without this,
+  // shaded ground is lit evenly from all round and turns into a smooth grey sheet.
+  // Its mean stays about the same from near and far, so nothing darkens on approach.
+  float deep=mix(.9+.2*(dust.height-.5),mix(.5,1.24,smoothstep(.12,.75,st.height)),mix(s,1.,.35*amount));
+  // Dust banked against a stone lies in its shade too.
+  deep*=1.-.3*smoothstep(-.12,0.,up)*(1.-smoothstep(0.,.1,up))*amount;
+  d.open=mix(1.,deep,near);
+  // A pace away the scan has no detail left. Gravel looks much the same at a quarter of
+  // its size, so a second reading of it gives the grit and the grain of each stone.
+  float fine=1.-smoothstep(.0009,.0026,px);
+  if(fine>0.){
+    Ground grit=plainGround(p.yx*4.3+.37,dx.yx*4.3,dy.yx*4.3,STONES);
+    float g_=dot(grit.colour,light)/.4;
+    float much=fine*mix(1.,.45,s);
+    d.colour*=mix(1.,clamp(.45+.55*g_,.5,1.6),.75*much);
+    d.tilt+=.5*much*grit.tilt.yx;
+    d.open*=mix(1.,.66+.62*grit.height,.8*much);
+  }
   // Each stone throws its own short shadow.
-  float near=1.-smoothstep(.004,.014,px); d.sun=1.;
+  d.sun=1.;
   if(near>0.){
     float mine=max(0.,up), shade=0.;
     for(int i=1;i<=3;i++){
@@ -79,6 +100,44 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
       shade=max(shade,.03*(max(0.,hexHeight(p+toSun_*at,dx,dy,STONES)-1.+amount)-mine)-.55*at);
     }
     d.sun=1.-.72*near*smoothstep(0.,.0045,shade);
+  }
+  // Near by, the loose stones stand up out of the bed: a fine sort nearly everywhere, and
+  // a coarser one here and there. Where feet and wheels go they are pressed into the dust.
+  float fineSort=1.-smoothstep(.0045,.0105,px), coarseSort=1.-smoothstep(.013,.028,px);
+  if(coarseSort>0.){
+    float sunk=mix(.8,.12,smoothstep(.2,.8,amount)), many=.3+.68*smoothstep(.1,.7,amount), few=.04+.3*smoothstep(.35,.9,amount);
+    const float small_=.0145, big_=.047;
+    const mat2 turned=mat2(.8,.6,-.6,.8);
+    vec2 pb=turned*p+3.7; vec3 lookb=vec3(0.,look.y,0.); lookb.xz=turned*look.xz;
+    Stone m=Stone(-1.,0.,.5,vec3(0.,1.,0.)), b=standing(pb/big_,lookb,few,sunk);
+    if(fineSort>0.) m=standing(p/small_,look,many,sunk);
+    // The nearer of the two hides the other.
+    bool big=b.far*big_>m.far*small_;
+    Stone it=m; if(big) it=b;
+    if(big) it.normal.xz=it.normal.xz*turned;
+    float shown=big?coarseSort*mix(1.,.6,1.-fineSort):fineSort;
+    float lit=1.;
+    if(near>0.){
+      vec3 spot=vec3(p.x,0.,p.y);
+      if(it.far>0.){ float up_=it.far*(big?big_:small_); spot=vec3(p.x,0.,p.y)-vec3(look.x,-max(.09,-look.y),look.z)*up_; }
+      if(fineSort>0.) lit=stoneShade(spot/small_,toSun_,many,sunk);
+      vec3 spotb=vec3(0.,spot.y,0.); spotb.xz=turned*spot.xz+3.7;
+      lit*=stoneShade(spotb/big_,turned*toSun_,few,sunk);
+    }
+    if(it.far>0.){
+      // Pale limestone, grey flint and a few brown ones, all under the same dust.
+      float t=it.tone;
+      vec3 rock=t<.16?vec3(.62,.63,.65):t<.52?vec3(.92,.92,.91):t<.9?vec3(1.24,1.235,1.22):vec3(1.02,.93,.82);
+      rock=mix(rock,vec3(1.04),.3+.3*smoothstep(.3,.95,it.normal.y));
+      d.colour=mix(d.colour,dustTone*tone*rock,shown);
+      // Sunlit dust throws light up at the shaded side, so no side goes black.
+      vec2 side=it.normal.xz/max(.3,it.normal.y);
+      d.tilt=mix(d.tilt,side/(1.+1.3*length(side)),shown);
+      // The foot of a stone and the gap beside it lie in shade.
+      d.open=mix(d.open,mix(.62,1.14,smoothstep(0.,.6,it.height)),shown);
+    } else d.open*=mix(1.,.86,shown*many);
+    // Pale dust all round throws light back into so small a shadow.
+    d.sun=mix(d.sun,.42+.58*lit,shown*near);
   }
   // Hollows and ruts turn towards the sun and away from it.
   float e=.05+px, h=hollows(p);

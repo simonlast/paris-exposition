@@ -119,7 +119,7 @@ ${flags}
                 earth.colour*=1.-show_*(mix(.2,.42,smoothstep(.002,.008,thin))*kicked+.2*lines_);
                 earth.tilt+=.22*show_*push_;
               }
-              groundSun=laid.sun;
+              groundSun=laid.sun; open_sky=laid.open;
               // Fine dust banks up against the kerbs of the galleries in an uneven strip, over a
               // thin dark joint. No plate is sharp enough there: inferred.
               float gap_=min(abs(p.x-38.697),abs(p.x+41.187));
@@ -249,7 +249,7 @@ const slabs = `
             float covered_=smoothstep(-.55,.55,1.-ends_/1.3+.7*(near_.b-.5)+.3*(fleck.b-.5)-.3*tiled*joint);
             if(covered_>0.){
               g.colour=mix(g.colour,laid.colour*vec3(.885,.862,.832)*(.93+.14*drift),covered_);
-              g.tilt=mix(g.tilt,laid.tilt,covered_); groundSun=mix(1.,laid.sun,covered_);
+              g.tilt=mix(g.tilt,laid.tilt,covered_); groundSun=mix(1.,laid.sun,covered_); open_sky=mix(1.,laid.open,covered_);
             }
             groundRough=.84;`
 
@@ -436,7 +436,7 @@ ${village}
         float paved=0.;
         // One reading of the dust serves every kind of ground, and what kind it is gets chosen
         // here: see dust.ts for the cost of reading it in each branch.
-        Dusty laid=Dusty(vec3(0.),vec2(0.),1.,0.);
+        Dusty laid=Dusty(vec3(0.),vec2(0.),1.,0.,1.); float open_sky=1.;
         ${
           edge
             ? ''
@@ -454,7 +454,7 @@ ${village}
         vec2 along_=p.yx*1.3;
         bool strewn=${border ? 'course.y>=.3&&course.y<=10.' : 'true'};
         ${bank ? bankDust : deck ? deckDust : ''}
-        if(strewn) laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,more_,uneven_);`
+        if(strewn) laid=dusty(p*size_,along_,dx*size_,dy*size_,sunLean,-normalize(toEye),more_,uneven_);`
         }
 
         ${
@@ -574,7 +574,7 @@ ${slabs}
               // From the air no joint can be told apart, and the shade would draw a band.
               float open_=mix(gate?.5:.72,1.,max(smoothstep(.45,1.15,deep_),gate?smoothstep(.012,.045,length(fwidth(p))):0.));
               // A little dust lies low in the joints, in their own shade. Only a sheet of it is pale.
-              g.colour=mix(g.colour,laid.colour*open_*vec3(1.1,1.045,.955)*(gate?mix(vec3(.5,.52,.55),vec3(.94+.12*slowWear.g),smoothstep(0.,.95,veil)):vec3(1.)),buried); g.tilt=mix(g.tilt,laid.tilt,buried); groundSun=mix(1.,laid.sun,buried);
+              g.colour=mix(g.colour,laid.colour*open_*vec3(1.1,1.045,.955)*(gate?mix(vec3(.5,.52,.55),vec3(.94+.12*slowWear.g),smoothstep(0.,.95,veil)):vec3(1.)),buried); g.tilt=mix(g.tilt,laid.tilt,buried); groundSun=mix(1.,laid.sun,buried); open_sky=mix(1.,laid.open,buried);
             }
             // Rails worn bright on top, and the dark slot beside them.
             g.colour=mix(g.colour,vec3(.128,.129,.13)*(gate?2.1:1.)*(.7+.6*midWear.g),way.x);
@@ -593,7 +593,7 @@ ${slabs}
             float strewn_=.75*smoothstep(.46,.74,.55*drift+.45*midWear.b);
             if(strewn_>.02){
               float lies_=strewn_*smoothstep(.1,.75,laid.loose+.5*midWear.r);
-              g.colour=mix(g.colour,laid.colour*vec3(1.04,1.01,.97),lies_); g.tilt=mix(g.tilt,laid.tilt,lies_); groundSun=mix(1.,laid.sun,lies_);
+              g.colour=mix(g.colour,laid.colour*vec3(1.04,1.01,.97),lies_); g.tilt=mix(g.tilt,laid.tilt,lies_); groundSun=mix(1.,laid.sun,lies_); open_sky=mix(1.,laid.open,lies_);
             }
             } else {`
                 : '{'
@@ -601,7 +601,7 @@ ${slabs}
             // Roads lay a shade darker than the walks beside them: 0.92 of
             // their tone in the vertical air photograph of 24 May 1925. North of the river the
             // square is as pale as its walks (A45534).
-            g.colour=laid.colour*(1.-.07*smoothstep(70.,110.,surfacePoint.z))*(.94+.12*slowWear.g); g.tilt=laid.tilt; g.height=1.; groundSun=laid.sun;
+            g.colour=laid.colour*(1.-.07*smoothstep(70.,110.,surfacePoint.z))*(.94+.12*slowWear.g); g.tilt=laid.tilt; g.height=1.; groundSun=laid.sun; open_sky=laid.open;
             // The north square was rolled gravel, pale and speckled (A45534).
             ${
               bank
@@ -680,6 +680,7 @@ ${soil}
         // It has not rained for days (Simon, 22 December), so nothing is damp.
         // Fine relief fades with the filtered normal. Retain its mean shade.
         groundCavity=mix(1.,.62+.38*smoothstep(0.,.5,g.height),${edge || border ? '.4' : 'close'});
+        groundCavity*=open_sky;
         // Tyre-width variation is lost far away. Broad tone holds the ground together.
         g.colour*=.9+.2*slowWear.b;
         groundTilt=vec3(g.tilt.x,0.,g.tilt.y);
