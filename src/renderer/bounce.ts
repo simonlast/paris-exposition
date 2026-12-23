@@ -226,7 +226,10 @@ export const bounceLight = `
 // The colour plates show shade on white walls as almost neutral, close to trees
 // and lawns too: the eye and the plate take part of the colour of the light for
 // granted. Some of the blue of the sky goes, and most of the green.
-vec3 plainSky(vec3 c){return mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),.4);}
+vec3 plainSky(vec3 c){
+  float grey=dot(c,vec3(.2126,.7152,.0722));
+  return mix(mix(c,vec3(grey),.4),grey*vec3(1.07,1.,.9),indirectScale.z);
+}
 vec3 plainBounce(vec3 c){
   float tinge=smoothstep(0.,.3,c.g/max(1e-5,.5*(c.r+c.b))-1.);
   return mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.09,.99,.84),.75*tinge);
