@@ -24568,6 +24568,31 @@
       "worst": "bare slabs, dotted box plants"
      }
     ]
+   },
+   {
+    "release": "release-34",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The carved figure is smooth as wax and burns to cream. The plate has a tooled ground and sharp fruit in the basket",
+     "The shade under the eave is too light, and its scallops repeat evenly",
+     "The painting's sun rays are almost lost and its roses blurred",
+     "The basin is lined with large plain tiles. The plate shows a thin studded band and broken pale stone, with a mosaic rim",
+     "The paving is too large, with little grass",
+     "The pillar at the right is bare orange. The plate has it dark with climbers",
+     "Shadows on the frame of the niche are saw-toothed"
+    ],
+    "holds": "Roof, eave, wall and painting stand open to view in warm sun, as in the photograph"
    }
   ],
   "pictures": []

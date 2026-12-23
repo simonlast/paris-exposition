@@ -410,39 +410,6 @@ layout 3 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · be
 
 **Next:** The plate is lit evenly by a bright sky, and the front of ours still catches some flecks of shade.
 
-## A46198
-
-**Alpes-Maritimes · Wall with the painted niche** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46198.webp" width="300" alt="Photograph A46198"> |  |
-| Outline score |  |
-
-**release 32, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 3 · beauty 3
-
-1. A bare black bough with cut-out leaves hangs across roof, wall and painting; the photograph is wholly open there
-2. The carved figure is polished wax with a smeared fruit dish and a bar closing the foot; the photograph has matt, tooled stone, round fruits and a pecked ground, and feet and basin run down onto the sill
-3. The painting in the niche is a blur; the photograph has crisp roses, leaves and fine rays, and side bands of small gold mosaic, not brown planks
-4. The basin is lined with a bold dark checkerboard; the photograph has a thin studded band over irregular pale pieces, and a rounded rim edged with mosaic
-5. The paving is large bare slabs; the photograph has small rough stones deep in grass
-6. The scallops under the eaves are large and spaced with a flat board; in the photograph they are small, dense and overlapping under a wavy edge of tiles
-7. The shrub at the left stands on bare stems over paving, its leaves combed one way
-8. Red posts and an open porch stand bare at the right; the photograph has one dark support covered in creepers with pale railings behind
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 | fail | fail | waxy body, smeared fruit dish |
-| 02 | fail | fail | blurred painting, saw-toothed shadows |
-| 03 | fail | fail | bough over the eaves |
-| 04 | fail | fail | dark checkerboard |
-| 05 | fail | fail | black leaf cut-outs |
-| 06 | fail | fail | bare slabs, dotted box plants |
-
-**Next:** A bough of chestnut hangs across the top of the wall. The plate has none there.
-
 ## A47895S
 
 **Limoges · Garden by Nivet** · matters 3 of 5
@@ -860,6 +827,51 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 | 05 racks | fail | fail | plain, sparse vases |
 
 **Next:** Dark leaves cover the sign at the right edge. Here there is pale sky.
+
+## A46198
+
+**Alpes-Maritimes · Wall with the painted niche** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46198.webp" width="300" alt="Photograph A46198"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 3 · light 3 · beauty 3
+
+1. A bare black bough with cut-out leaves hangs across roof, wall and painting; the photograph is wholly open there
+2. The carved figure is polished wax with a smeared fruit dish and a bar closing the foot; the photograph has matt, tooled stone, round fruits and a pecked ground, and feet and basin run down onto the sill
+3. The painting in the niche is a blur; the photograph has crisp roses, leaves and fine rays, and side bands of small gold mosaic, not brown planks
+4. The basin is lined with a bold dark checkerboard; the photograph has a thin studded band over irregular pale pieces, and a rounded rim edged with mosaic
+5. The paving is large bare slabs; the photograph has small rough stones deep in grass
+6. The scallops under the eaves are large and spaced with a flat board; in the photograph they are small, dense and overlapping under a wavy edge of tiles
+7. The shrub at the left stands on bare stems over paving, its leaves combed one way
+8. Red posts and an open porch stand bare at the right; the photograph has one dark support covered in creepers with pale railings behind
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | waxy body, smeared fruit dish |
+| 02 | fail | fail | blurred painting, saw-toothed shadows |
+| 03 | fail | fail | bough over the eaves |
+| 04 | fail | fail | dark checkerboard |
+| 05 | fail | fail | black leaf cut-outs |
+| 06 | fail | fail | bare slabs, dotted box plants |
+
+**release 34, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The carved figure is smooth as wax and burns to cream. The plate has a tooled ground and sharp fruit in the basket
+2. The shade under the eave is too light, and its scallops repeat evenly
+3. The painting's sun rays are almost lost and its roses blurred
+4. The basin is lined with large plain tiles. The plate shows a thin studded band and broken pale stone, with a mosaic rim
+5. The paving is too large, with little grass
+6. The pillar at the right is bare orange. The plate has it dark with climbers
+7. Shadows on the frame of the niche are saw-toothed
+
+**Next:** The figure is smooth as wax and too bright. The photograph has a tooled ground and sharp fruit.
 
 ## CNAM-II-42
 
