@@ -884,6 +884,73 @@ export function mixedBorder(outline: readonly Corner[], { y = 0.04, front = () =
 const buffs = [0xe0c8a0, 0xdcb888, 0xe2d0b0, 0xd8ae7c, 0xdec096, 0xd29c68]
 const shells = [0xf0e9e2, 0xe2cfd2, 0xd2c4d6, 0xdcb4b6, 0xf2ede4]
 
+// Cinerarias in a band `wide` along the open side of a bed, which has no kerb,
+// so that the outer ones lean over the paving. White ones and dark ones stand
+// in groups, with a leafy one between. `keep` holds plants off the far side.
+// CNAM-II-74.
+export function cinerariaBand(edge: readonly Corner[], wide: number, { y = 0, gaps = 0.06, keep = (() => true) as (x: number, z: number) => boolean } = {}) {
+  const r = dice(edge[0][0] + wide, edge[0][1])
+  const lots = { cineraria: [] as Seedling[], cinerariaLeaf: [] as Seedling[] }
+  const step = 0.235
+  // The plants stand on the right of the line, or on its left.
+  edge.slice(1).forEach(([bx, bz], i) => {
+    const [ax, az] = edge[i]
+    const long = Math.hypot(bx - ax, bz - az)
+    const [ux, uz] = [(bx - ax) / long, (bz - az) / long]
+    const n = Math.round(long / step)
+    for (let j = 0; j < n; j++)
+      for (let k = 0; k * 0.21 < wide - 0.1; k++) {
+        const along = ((j + (k % 2) / 2 + 0.55 * (r() - 0.5)) / n) * long,
+          back = 0.07 + 0.21 * k + 0.09 * (r() - 0.5)
+        const x = ax + ux * along + uz * back,
+          z = az + uz * along - ux * back
+        if (!keep(x, z)) continue
+        const thin = r() < gaps * (1 - drift(3.4 * z, 3.1 * x + 2))
+        const group = drift(2.3 * x + 5, 2.3 * z) + 0.5 * (r() - 0.5),
+          mass = drift(3.4 * z, 3.1 * x + 2)
+        if (thin) continue
+        const lean = (k ? 0.1 : 0.42 + 0.2 * r()) * (back < 0.35 ? 1 : 0)
+        const size = (0.86 + 0.34 * r()) * (1 + 0.1 * mass)
+        const set = group > 0.12 ? whites : group > -0.5 ? violets : crimsons
+        lots[r() < 0.42 - 0.3 * mass ? 'cinerariaLeaf' : 'cineraria'].push({
+          x,
+          y: y - 0.012,
+          z,
+          size,
+          height: size * (0.74 + 0.5 * r() ** 1.5 + 0.14 * mass),
+          turn: 6.3 * r(),
+          tilt: new T.Vector3(-uz * lean + 0.24 * (r() - 0.5), 1, ux * lean + 0.24 * (r() - 0.5)).normalize(),
+          colour: set[Math.floor(set.length * r())],
+          shade: 0.1 * r(),
+        })
+      }
+  })
+  for (const [kind, lot] of Object.entries(lots)) grow(kind as Species, lot)
+}
+const whites = [0xebe8df, 0xe6e0d6, 0xe8d8dc, 0xd8cfe0]
+const violets = [0x3b3568, 0x51467e, 0x5c3f70, 0x8f82ae]
+const crimsons = [0x6c2a44, 0x8c4a64, 0x642f56, 0xc08fa4]
+// The same in flowerpots, one to a pot: mostly white, crowded together.
+export function pottedCinerarias(pots: readonly { x: number; y: number; z: number; size: number }[]) {
+  const r = dice(pots[0].x + pots.length, pots[0].z)
+  grow(
+    'cineraria',
+    pots.map(({ x, y, z, size }) => {
+      const set = r() < 0.8 ? whites : r() < 0.5 ? violets : crimsons
+      return {
+        x,
+        y: y - 0.01,
+        z,
+        size,
+        height: size * (0.9 + 0.2 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.2 * (r() - 0.5)).normalize(),
+        colour: set[Math.floor(set.length * r())],
+      }
+    }),
+  )
+}
+
 // Petunias that fill a wide tub from edge to edge and stand up out of it, with
 // a few shoots over the rim. By September they are mostly leaves. A45591S has the
 // flowers, A46194S the leaves.

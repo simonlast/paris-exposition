@@ -350,7 +350,7 @@ export function fringe(
 
 // Small tufts on the foot of a bank, which curves too tightly for whole tiles.
 // Two loose rows, uneven in size and height. Some hang over the gravel.
-function bankFoot(line: Ring, height: (x: number, z: number) => number, wild = false) {
+export function bankFoot(line: Ring, height: (x: number, z: number) => number, wild = false) {
   const sod: Seedling[] = []
   const next = (i: number) => line[(i + 1) % line.length]
   const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * next(i)[1] - next(i)[0] * z, 0))
