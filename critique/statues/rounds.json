@@ -114,21 +114,21 @@
     }
   },
   "asie-porch-middle": {
-    "shape": "ec28853ac38c2ae0",
+    "shape": "6ebdc20519c1a1f5",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "15: heads and bodies dissolve into blurred shapes close up",
-    "date": "2026-12-22",
+    "bad": 3,
+    "worst": "15: the body in the centre is a lump without limbs or head",
+    "date": "2026-12-23",
     "instead": {
-      "shape": "108e7cbcf83445f0",
+      "shape": "ec28853ac38c2ae0",
       "bad": 3.5
     }
   },
   "asie-porch-north": {
-    "shape": "84c0384a1fd82362",
+    "shape": "85d2ed39aadec7ac",
     "verdict": "fail",
     "bad": 3,
-    "worst": "15: pale oval patches at the top, crumpled ground",
+    "worst": "6: a smooth ball at the left belongs to no body",
     "date": "2026-12-23",
     "instead": {
       "shape": "cf7ef3bc63988b43",
@@ -136,10 +136,10 @@
     }
   },
   "asie-porch-south": {
-    "shape": "9ca4fe0dd351d432",
+    "shape": "481e8b69825fd94e",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "15: a faceted lump for a head, limbs cannot be followed",
+    "bad": 3,
+    "worst": "15: a faceted chip for a head, no face",
     "date": "2026-12-23",
     "instead": {
       "shape": "3940834a601b004b",
@@ -558,7 +558,7 @@
     "ratios": {
       "plate": "A47113",
       "head": [
-        16.0,
+        16,
         16.4
       ],
       "headWidth": [
@@ -569,6 +569,13 @@
     "bad": 1.5,
     "worst": "10: right hand and flowers melt into one clump",
     "date": "2026-12-22"
+  },
+  "hanak": {
+    "shape": "1a5623e43adf6b07",
+    "verdict": "waiting",
+    "bad": 2,
+    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child; proportions not corrected yet, so it rests",
+    "date": "2026-12-23"
   },
   "honour-dance": {
     "shape": "432ed4da08393d66",
@@ -717,7 +724,7 @@
       "plate": "Guérinet 1900, plate 18, laid flat",
       "head": [
         18.5,
-        19.0
+        19
       ],
       "headWidth": [
         19.5,
@@ -801,12 +808,5 @@
     "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
     "date": "2026-12-22",
     "before": "c8e36f2a7d45e28e"
-  },
-  "hanak": {
-    "shape": "1a5623e43adf6b07",
-    "verdict": "waiting",
-    "bad": 2,
-    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child; proportions not corrected yet, so it rests",
-    "date": "2026-12-23"
   }
 }

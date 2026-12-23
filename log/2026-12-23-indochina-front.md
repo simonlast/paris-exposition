@@ -23,5 +23,5 @@
 - `crisp` in `tools/asie.py` undoes the lens blur of the averaged plates (Richardson and Lucy, 14 rounds, 3 to 4 pixels). It draws the porch panels and the dragon panel noticeably sharper and adds no line that the plates lack. More rounds ring.
 - The dragon's field had been flat by mistake: the border's height was laid over all of it. It is sunk and carved again.
 - The lion's outline, tail, two hind legs and the ground are now traced from A48004S. Cut out by the broken fret alone, the legs were torn and the ground had holes.
-- Blind pairs against the live versions: the new one won all six (80 to 95 percent sure). The southern lion mirrors the northern one and was not paired by itself.
+- Release 31 had brought in another version of the same seven panels meanwhile. In blind pairs against that one, all seven of these were preferred: the lions at 92 percent, the porch panels, dragon and gable at 60 to 75. The middle porch panel tied at first, until a pale band left over from the eave's shadow was taken out.
 - None passes `critique/round.md` yet, at 2.5 to 3. Heads and limbs are a few pixels wide in every plate. A sharper plate of the porch would be needed to go further.
