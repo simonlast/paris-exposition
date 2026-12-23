@@ -132,6 +132,7 @@ export async function world(
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
   const hazySun = new T.Color(0xfffaf2)
+  const ahead = new T.Vector3()
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -407,7 +408,10 @@ export async function world(
           T.MathUtils.smoothstep(lighting.haze, 0.3, 0.5)
         : 0
       air.uniforms.fairness.value = fair
-      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * (1 + 0.35 * fair) * 2 ** -stops, hazy) : 1
+      // Towards the sun the sky is bright enough (A45514).
+      camera.getWorldDirection(ahead)
+      const lift = 0.35 * fair * (1 - T.MathUtils.smoothstep(ahead.dot(lighting.sun), 0, 0.6))
+      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * (1 + lift) * 2 ** -stops, hazy) : 1
       air.uniforms.mist.value = lighting.mist
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
