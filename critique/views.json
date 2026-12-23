@@ -26010,5 +26010,70 @@
    }
   ],
   "pictures": []
+ },
+ "A45409S": {
+  "owner": "South esplanade",
+  "matters": 3,
+  "next": "The pavilion stands in one dead, dark grey, without blocks, grain or light thrown up from the bright path. The plate has pale, warm, mottled stone",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The pavilion stands in one dead, dark grey, without blocks, grain or light thrown up from the bright path. The plate has pale, warm, mottled stone",
+     "The leafy bough that veils the front at the upper left is missing",
+     "The trees behind are bright and open, with a big bare trunk. The plate has a dense, nearly black wall of leaves",
+     "The parapet is a tall blank band with box-like blocks. The plate has a low one in steps",
+     "The grille of the doors follows another design, and the glass is a flat brown black without depth",
+     "The tiled wall is dark brown brick with a plank fence beside it. The plate has pale cream tile with broad grey-blue bands",
+     "The gilt cages look like mustard plastic, and their mesh is stretched into slats"
+    ],
+    "holds": "The tall openings with their cut heads, the beds, the path and both cages stand in their places",
+    "close": [
+     {
+      "name": "Tall openings with their grilles",
+      "real": false,
+      "true": false,
+      "worst": "flat dead grey walls and blurred marble"
+     },
+     {
+      "name": "Pillars and door",
+      "real": false,
+      "true": false,
+      "worst": "a grille of another design before flat dark glass"
+     },
+     {
+      "name": "Gilt cages",
+      "real": false,
+      "true": false,
+      "worst": "mustard plastic with razor edges"
+     },
+     {
+      "name": "Beds, brick edges and path",
+      "real": false,
+      "true": false,
+      "worst": "one even speckle of gravel, equal clean blocks"
+     },
+     {
+      "name": "Yellow marble, tiles and roof edge",
+      "real": false,
+      "true": false,
+      "worst": "two gilt plaques overlap at the corner"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

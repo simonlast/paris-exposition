@@ -1908,6 +1908,37 @@ layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 3 · light 2.5 · be
 
 **Next:** The gilded child.
 
+## A45409S
+
+**Garden of the birds · Ville de Paris** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45409S.webp" width="300" alt="Photograph A45409S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 3
+
+1. The pavilion stands in one dead, dark grey, without blocks, grain or light thrown up from the bright path. The plate has pale, warm, mottled stone
+2. The leafy bough that veils the front at the upper left is missing
+3. The trees behind are bright and open, with a big bare trunk. The plate has a dense, nearly black wall of leaves
+4. The parapet is a tall blank band with box-like blocks. The plate has a low one in steps
+5. The grille of the doors follows another design, and the glass is a flat brown black without depth
+6. The tiled wall is dark brown brick with a plank fence beside it. The plate has pale cream tile with broad grey-blue bands
+7. The gilt cages look like mustard plastic, and their mesh is stretched into slats
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tall openings with their grilles | fail | fail | flat dead grey walls and blurred marble |
+| Pillars and door | fail | fail | a grille of another design before flat dark glass |
+| Gilt cages | fail | fail | mustard plastic with razor edges |
+| Beds, brick edges and path | fail | fail | one even speckle of gravel, equal clean blocks |
+| Yellow marble, tiles and roof edge | fail | fail | two gilt plaques overlap at the corner |
+
+**Next:** The pavilion stands in a dead, dark grey. The photograph has pale, warm stone.
+
 ## A46172S
 
 **Cour des Métiers · South-west corner** · matters 3 of 5
