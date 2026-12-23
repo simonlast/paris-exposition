@@ -220,22 +220,22 @@ for (const name of list) {
       return i
     }, v),
   )
-  for (const way of ['turning', 'walking']) {
-    const walks = way === 'walking'
+  for (const way of ['turning', 'walking', 'at rest']) {
     await cdp.send('Profiler.start')
     const ms = await p.evaluate(
-      async ([v, walks]) => {
+      async ([v, way]) => {
         const t = []
         for (let i = 0; i < 60; i++) {
           const a = performance.now()
-          const step = walks ? { z: v.z + 0.04 * i } : { yaw: v.yaw + 0.8 * i }
+          const step =
+            way === 'walking' ? { z: v.z + 0.04 * i } : way === 'turning' ? { yaw: v.yaw + 0.8 * i } : {}
           draw({ ...v, ...step }, 5000 + i * 33)
           t.push(performance.now() - a)
           await queue.onSubmittedWorkDone()
         }
         return t.sort((a, b) => a - b)[30]
       },
-      [v, walks],
+      [v, way],
     )
     const { profile } = await cdp.send('Profiler.stop')
     writeFileSync(`/tmp/own-${name}-${way}.json`, JSON.stringify(profile))
