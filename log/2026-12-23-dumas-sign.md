@@ -11,10 +11,12 @@ He is right. The plate at full size shows low round bumps, edge to edge, uneven,
 ## Worked
 
 - **The places of the bumps come from the plate.** `tools/storefront/dumas_sheet.py` brings Maciet 309-20-34 square to the sign with the plate's own camera, hides letters, bars and shadows, and keeps the middle of every bump it can tell apart: 4,448 of them, about 18 mm across. Where something covers the sheet, they go on at the same spacing. Only the middles are stored.
-- **Relief from caps that meet.** Every middle gets a round cap, and the highest cap wins at each point (`beaten` in `src/dumas.ts`). That alone gives domes that touch and creases between them, 1.7 mm deep. No tone is drawn. The sun does the shading, and a point deep between two crowns sees less of the sky.
+- **Relief from caps that meet.** Every middle gets a round cap, and the highest cap wins at each point (`beaten` in `src/dumas.ts`). That alone gives domes that touch and creases between them, 1.6 mm deep. No tone is drawn. The sun does the shading, and a point deep between two crowns sees less of the sky.
 - **Shadows of thin strips.** Letters and bars are 12 to 16 mm wide, less than one point of the sun's shadow map. The picture that holds the slopes also holds how far each strip stands out, and each point of the sheet looks through it towards the sun. The letters now stand 15 mm off the sheet, not 30.
 - **Every line slid onto the plate.** A script moves each stroke until it lies on the brightest pixels, and each zigzag until it lies on the darkest. Letters had been up to 14 mm off and the lower zigzag 25 mm too low. The E has a full foot, half lost in a dark patch, where we had a short one and a square stop.
 - **Letters as flat strips**, 14 mm wide as in the plate, square at the ends, with soft uneven patches of tone. Bars are flat too, not round cords.
+
+- **Shade.** From release 31 the front stands in shade on the walk, and the bumps vanished. `src/renderer/shelter.ts` writes the light of the shade anew after `aomap_fragment`, so a finish that changes it there is overwritten. The sheet now does it just before `totalDiffuse`: the upper side of a bump gets more of the sky, the lower side and the crease less. Keep it weak (1.1 times the tilt); at 3 it looks like pebbles.
 
 ## Did not work
 

@@ -828,7 +828,7 @@ for (const [order, { width, points }] of strips.entries()) {
   })
   const o = part('goods', 'strip', {
     frame: pose(0, 2.906, -0.0385 + 0.00005 * (order % 7)),
-    tint: 0.36,
+    tint: 0.95,
     fill: 0.1,
   })
   const total = at.at(-1),

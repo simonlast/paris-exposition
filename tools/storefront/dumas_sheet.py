@@ -107,7 +107,7 @@ def fill(points, shape):
     out, n = np.array(out, float), len(points)
     y, x = np.mgrid[2 : shape[0] : 4, 2 : shape[1] : 4]
     at = np.c_[x.ravel(), y.ravel()]
-    for _ in range(3):
+    for _ in range(1):
         near = cKDTree(out).query(at)[1]
         count = np.bincount(near, minlength=len(out))
         middle = np.c_[[np.bincount(near, at[:, k], len(out)) for k in (0, 1)]].T / np.maximum(count, 1)[:, None]
