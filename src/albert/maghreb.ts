@@ -3,11 +3,12 @@ import { Form, letters, raised, type XYZ } from '../cours/form.ts'
 import { block } from '../signs/block.ts'
 import { painting, paper } from '../paintings.ts'
 import { algeriaHall, algeriaPictures, skylights } from './algeriaHall.ts'
+import { strip } from './earth.ts'
 import { capital } from './capital.ts'
 import { pantiles } from './pantiles.ts'
 import { creeper } from './creeper.ts'
 import { climb, tunisCourt, tunisTiles } from './tunisCourt.ts'
-import { arcade, columns, crown, dome, doorway, hall, lampPost, lancets, maghreb, patio, porch, porchEnds, terrace } from './maghrebPlan.ts'
+import { arcade, columns, crown, dome, doorway, hall, lampPost, lancets, maghreb, palmBeds, patio, porch, porchEnds, terrace } from './maghrebPlan.ts'
 import { candelabrum } from './court.ts'
 import { morocDoor, morocSheets } from './marocDoor.ts'
 
@@ -841,6 +842,7 @@ export function maghrebPavilion() {
   roofs(f)
   tunisia(f)
   barriers(f)
+  for (const bed of palmBeds) strip(f, bed)
   algeria(f)
   algeriaHall(f)
   hallWindows(f)

@@ -11,6 +11,7 @@
 
 - Reading a wall that is seen almost edge on. The openings of West Africa's tower looked like upright slits, which is how we had built them. Sent through the camera onto their wall they are three wide triangles with points hanging between them.
 - The mud render in rounder dabs. The longer ones read as fur from 20 m.
+- Reading the ground of A45444S as closely as the walls: the palms and the statue's block stand in heaped earth, not on the paving. Two months apart, two plates give the shape (June) and the grass on it (September).
 
 ## Did not work
 

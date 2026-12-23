@@ -133,3 +133,5 @@ export function maghrebHeight(px: number, pz: number) {
   const deep = Math.min(u - x0, x1 - u, v - z0, z1 - v)
   return hall.floor - (hall.floor - hall.low) * Math.min(1, Math.max(0, (deep + tread / 2) / (2 * tread)))
 }
+// Earth beds under Tunisia's palms, on both sides of the door (A45444S, A47100).
+export const palmBeds = [[maghreb.west - 0.02, maghreb.tunisia - 1.62], [maghreb.tunisia + 1.62, maghreb.tunisia + 7.2]].map(([from, to]) => ({ from, to, wall: maghreb.south, deep: 0.98 }))

@@ -1,6 +1,7 @@
 import { Matrix4, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
-import { africa, beasts, centre, egg, frieze, masks, porch, radius } from './africaPlan.ts'
+import { africa, beasts, centre, egg, frieze, masks, porch, radius, statueMound } from './africaPlan.ts'
+import { round as heap } from './earth.ts'
 import { label } from './court.ts'
 import marks from './africaDome.json' with { type: 'json' }
 
@@ -792,7 +793,8 @@ function timbers(f: Form) {
 // White granite base of a statue between the pavilions, on a round of turf.
 // The marble man on it is not made yet.
 function statueBase(f: Form) {
-  f.at(53.3, 0, 4.95, 0, () => {
+  heap(f, statueMound, statueMound.high, 0x615b45)
+  f.at(statueMound.x, 0, statueMound.z, 0, () => {
     // Its shape beside the bear's panel: 1.3 m wide below, 0.8 m above.
     const at = (y: number) => 0.66 - 0.14 * y
     let y = 0.06
