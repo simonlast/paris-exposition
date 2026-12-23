@@ -721,6 +721,18 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 7. The road is a blurred, streaky surface without the photograph's dark shine
 8. Plaster and base mouldings are over-smooth, and lion masks are all the same
 
+**release 30, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. A hard black upright line runs down the curved wall of the British pavilion
+2. Shadow edges under Italy's mouldings are toothed
+3. The left statue is a bare-chested man where the photograph has a draped figure
+4. The trees at the right are nearly black, the ones by the wall thin and tiered, so bare wall shows
+5. The niche at the pavilion's side is missing
+6. The paving is a smear without joints
+7. The medallion's relief is melted
+
 **Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours splits into brown strips.
 
 ## CNAM-II-80
@@ -987,38 +999,6 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 3 · beauty 3
 | Niche with the cut-off gable | fail | fail | a few oversized balls, two hanging over the front |
 
 **Next:** The buildings across the court are not drawn yet.
-
-## A45607S
-
-**Club des architectes · Terrace** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45607S.webp" width="300" alt="Photograph A45607S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 3 · shape 2 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2
-
-1. The carved figures and foliage above the three doors are missing: blank plaster
-2. The tall draped statue on its pedestal in the right porch is missing
-3. The porches are evenly lit to the back; the photograph's are nearly black inside
-4. The leaves that hang over the upper right and the dark trunk behind the wall are missing, so a white sky and a bare gable show
-5. The forked tree's crown is a tight ball of large leaves; the photograph's is wide, feathery and open, with the wall showing through
-6. The doors are milky grey panes, not dark glass, and a bright rectangle stands in the middle one
-7. The leaf pattern in the porch repeats like wallpaper, and the niches are grey speckle
-8. A broad blank pier stands at the right of the steps where the hedge should begin
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Carved panels and doors | fail | fail | Blank plaster above the arches |
-| Fountain porch | fail | fail | The statue is missing, the inside is evenly lit |
-| Forked tree and hall | fail | fail | A tight ball of large cut-out leaves |
-| Tiled tub, chairs and flowers | fail | fail | Narrow clean tiles |
-| Steps, hedge and gravel | fail | fail | Moulded edges, a blank pier |
-
-**Next:** The gilded statue is missing.
 
 ## A45611S
 
@@ -1557,6 +1537,49 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 6. A large blank parapet stands above the beams of the loggia, and the flag is a stiff folded strip.
 
 **Next:** The coat of arms is loose shards. The photograph has a tall, narrow, stepped mass.
+
+## A45607S
+
+**Club des architectes · Terrace** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45607S.webp" width="300" alt="Photograph A45607S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The carved figures and foliage above the three doors are missing: blank plaster
+2. The tall draped statue on its pedestal in the right porch is missing
+3. The porches are evenly lit to the back; the photograph's are nearly black inside
+4. The leaves that hang over the upper right and the dark trunk behind the wall are missing, so a white sky and a bare gable show
+5. The forked tree's crown is a tight ball of large leaves; the photograph's is wide, feathery and open, with the wall showing through
+6. The doors are milky grey panes, not dark glass, and a bright rectangle stands in the middle one
+7. The leaf pattern in the porch repeats like wallpaper, and the niches are grey speckle
+8. A broad blank pier stands at the right of the steps where the hedge should begin
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Carved panels and doors | fail | fail | Blank plaster above the arches |
+| Fountain porch | fail | fail | The statue is missing, the inside is evenly lit |
+| Forked tree and hall | fail | fail | A tight ball of large cut-out leaves |
+| Tiled tub, chairs and flowers | fail | fail | Narrow clean tiles |
+| Steps, hedge and gravel | fail | fail | Moulded edges, a blank pier |
+
+**release 30, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 4 · materials 2.5 · planting 2 · light 1.5 · beauty 1.5
+
+1. The carved reliefs over the arches and the draped statue on its pedestal are missing
+2. Trees, hedges and chairs are nearly black; the photograph's hedge is 0.20 of the sunlit wall, ours 0.08
+3. The porch's leaf pattern stays readable where the photograph is almost black
+4. The tree's crown is a dense mass of large equal leaves; the photograph's is feathery and see-through
+5. An orange tiled roof shows through the middle door
+6. The plaster's bumps are coarse and uniform, the steps ruler-straight
+
+**Next:** The gilded statue is missing.
 
 ## A45629
 

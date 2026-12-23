@@ -74,6 +74,17 @@ layout 1.5 · shape 2 · art 2 · materials 3 · light 2 · beauty 2
 6. Far towers are as sharp as the near one; in the photograph they pale down the row
 7. Flutes and plinth are razor-sharp and unchipped
 
+**release 30, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 1.5
+
+1. The stone has lost its warm brown and looks like grey cement
+2. Shop glass is nearly black and the blue door is bleached white
+3. An orange glow on the far piers has no visible cause
+4. The gable's carving is a soft swelling with no cut edges
+5. The pavement is a blank sheet, the arch's brown fields one flat tone
+6. Across the bridge: a white awning where the photograph's is yellow, an empty Gimel window where goods stood
+
 **Next:** The glass of the shops is brownish and mirrors too much.
 
 ## 753
