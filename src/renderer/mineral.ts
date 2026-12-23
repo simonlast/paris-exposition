@@ -97,7 +97,7 @@ ${flags}
               earth.colour*=mix(1.,1.08-.2*worn_,(1.-sandy)*gallery_*step(0.,p.x));
               // A strip of paler, finer ground crossed the path there, 2.4 m wide with
               // straight edges that stood a little proud.
-              vec2 strip_=vec2(p.y-362.25,364.65-p.y)-.02*(p.x-36.)*vec2(1.,-1.)+.12*(midWear.g-.5)+.22*(texture2D(wearMap,p*.9).b-.5)+.12*(texture2D(wearMap,p.yx*4.1).b-.5);
+              vec2 strip_=vec2(p.y-362.25,364.65-p.y)-.02*(p.x-36.)*vec2(1.,-1.)+.08*(midWear.g-.5)+.1*(texture2D(wearMap,p*.9).b-.5)+.07*(texture2D(wearMap,p.yx*4.1).b-.5);
               float across_=min(strip_.x,strip_.y), soften_=.05+max(length(dx),length(dy));
               // The plate shows it from x 33 on. Before that it runs out, walked into the gravel.
               float shown_=smoothstep(30.5,35.5,p.x+2.4*(midWear.b-.5)+1.2*(slowWear.g-.5));
@@ -223,7 +223,7 @@ const slabs = `
             // At the garden walks the paving goes under their gravel, without a line (the air
             // photograph of 24 May 1925 shows none).
             float ends_=min(${slabCourt[3].toFixed(2)}-p.y,p.y<161.?9.:p.x-${slabCourt[0].toFixed(2)});
-            float covered_=smoothstep(-.12,.12,1.-ends_/1.5+1.3*(near_.b-.5)+.5*(fleck.b-.5)-.35*tiled*joint);
+            float covered_=smoothstep(-.55,.55,1.-ends_/1.3+.7*(near_.b-.5)+.3*(fleck.b-.5)-.3*tiled*joint);
             if(covered_>0.){
               Dusty over_=dusty(p*1.3,p.yx*1.3,dx*1.3,dy*1.3,sunLean,.12*(drift-.5)-.06,.7);
               g.colour=mix(g.colour,over_.colour*vec3(.885,.862,.832)*(.93+.14*drift),covered_);
@@ -386,12 +386,12 @@ ${village}
           // A47154: the top is darker than the pavement, the edge a thin dark line, and
           // dirt creeps up the face from the gutter with a ragged rim.
           float inward_=abs(surfacePoint.x)-${gutterX.toFixed(4)}, face_=1.-smoothstep(.0,.03,inward_);
-          vec4 creep=texture2D(wearMap,vec2(surfacePoint.z*.37,.3)), nibble=texture2D(wearMap,vec2(surfacePoint.z*.71,.6));
-          float to_=.025+.1*smoothstep(.25,.75,creep.b)+.05*(nibble.b-.5);
+          vec4 creep=texture2D(wearMap,vec2(surfacePoint.z*.083,.3)), nibble=texture2D(wearMap,vec2(surfacePoint.z*.53,.6+surfacePoint.y*.8));
+          float to_=.012+.105*smoothstep(.38,.8,creep.b)+.03*(nibble.b-.5);
           float grime=face_*(1.-smoothstep(to_-.03,to_+.03,surfacePoint.y));
           g.colour=mix(g.colour,vec3(.36,.337,.292),.5);
           g.colour*=mix(.86,1.04,face_)*(.9+.2*midWear.b);
-          g.colour=mix(g.colour,vec3(.2,.182,.15)*(.8+.4*nibble.g),.72*grime);
+          g.colour=mix(g.colour,vec3(.2,.182,.15)*(.8+.4*nibble.g),(.35+.4*creep.g)*grime);
           g.colour*=1.-.3*(1.-smoothstep(.0,.012,abs(surfacePoint.y-.168)))*face_;
           groundRough=.8;`
             : border
@@ -499,7 +499,7 @@ ${slabs}
               g.colour=mix(g.colour,over_.colour*vec3(1.1,1.045,.955),buried); g.tilt=mix(g.tilt,over_.tilt,buried); groundSun=mix(1.,over_.sun,buried);
             }
             // Rails worn bright on top, and the dark slot beside them.
-            g.colour=mix(g.colour,vec3(.128,.129,.13)*(.7+.6*midWear.g),way.x);
+            g.colour=mix(g.colour,vec3(.128,.129,.13)*(gate?1.45:1.)*(.7+.6*midWear.g),way.x);
             g.colour=mix(g.colour,vec3(.07,.065,.058),way.y);
             g.tilt*=1.-way.x; groundRough=mix(.96,.72,way.x); paved=1.;
           } else if(paved>.5){

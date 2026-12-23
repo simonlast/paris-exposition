@@ -105,6 +105,15 @@ function porchFloor(back: number, long = L) {
   )
 }
 
+// The kerb's stones, a quarter of a bay long. Their joints go through to the top, where
+// ground/porch.ts draws them, and miss those of the slabs.
+const kerbStones = () =>
+  [-0.4375, -0.25, 0, 0.25, 0.4375].map((x, i) => {
+    const end = i % 4 === 0
+    const tone = [0xcac2b3, 0xd6cfc1, 0xc6beae, 0xd2cabb, 0xcac2b3][i]
+    return slab(x * L, 0, 0.32 - 0.003 * (i % 2), L / (end ? 8 : 4) - (end ? 0.004 : 0.008), 0.105, 0.25, tone)
+  })
+
 // Structure of one bay over the porch, common to halls and courts.
 function porch(open = false, wide = false) {
   const more = wide ? wallAt.west - courtAt : 0
@@ -127,7 +136,7 @@ function porch(open = false, wide = false) {
           paving(x + i * 7, z),
         ),
       )
-  parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
+  parts.push(...kerbStones())
   parts.push(
     slab(0, ceiling, -1.9 - more / 2, L, 0.1, 3.9 + more, 0xffffff),
     open
@@ -165,7 +174,7 @@ function eastPorch(open: boolean) {
           paving(x + i * 7, z + k * 3),
         ),
       )
-  parts.push(slab(0, 0, 0.32, L - 0.008, 0.105, 0.25, 0xd2cabb))
+  parts.push(...kerbStones())
   const inner = open ? french.court + eave.beam.half : french.wall
   parts.push(slab(0, ceiling, (inner - eave.beam.half) / 2, L, 0.1, -inner - eave.beam.half + 0.1, 0xffffff))
   const roof = eave.trough.top - 0.22
