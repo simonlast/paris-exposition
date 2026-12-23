@@ -420,6 +420,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "the black left half, and no peacock"
+      },
+      "A48037S": {
+        "light": 3.5,
+        "exposure": 3.5,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "a pale front in dead charcoal shade under a blue sky"
       }
     }
   }

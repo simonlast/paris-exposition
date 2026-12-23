@@ -24025,5 +24025,77 @@
    }
   ],
   "pictures": []
+ },
+ "A48037S": {
+  "owner": "River and city",
+  "matters": 3,
+  "next": "The whole pale front stands in dead charcoal shade under a bright blue sky, two to three stops too dark; the photograph's plaster is luminous cream",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-32",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 3,
+     "beauty": 3
+    },
+    "finds": [
+     "The whole pale front stands in dead charcoal shade under a bright blue sky, two to three stops too dark; the photograph's plaster is luminous cream",
+     "The plastered hill at the left is one smooth brown-black sheet with flat black openings; the photograph has pale patched cement with cracks, seams and trowel marks, and deep recesses",
+     "The pierced panels are shallow and melt together below; the photograph has separate roses and stalks over dark voids",
+     "The rubble bank is round pebbles on a flat face and the squared quay smeared with blurred stains; the photograph has a broken, irregular bank and pale, chipped courses",
+     "Two ribbed vaults stand side by side and tall crowns rise above the roofs; the photograph has one large vault and only low, faint trees",
+     "Balusters are thin flat strips; the photograph has stout posts with depth",
+     "The river mirrors neither wall nor fence",
+     "A pale block intrudes at the bottom left"
+    ],
+    "holds": "The rhythm of sixty bays, the towers, the lattice, the awnings and the stairs are the photograph's; the wall stands taller only because the river is lower in summer",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "shallow, melted panels"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "pebbles on a flat wall, strip balusters"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "smeared quay wall"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "two vaults, tall crowns"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "smooth dark sheet with black openings"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "tall wall, no reflection"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

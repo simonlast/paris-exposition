@@ -222,6 +222,39 @@ layout 3 · shape 3 · art 2 · materials 3.5 · planting 2 · light 2.5 · beau
 
 **Next:** The gravel is sparse and black on flat sand. The photograph has dense, pale ballast.
 
+## A48037S
+
+**Amusement park · the front from the bridge** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A48037S.webp" width="300" alt="Photograph A48037S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2 · light 3 · beauty 3
+
+1. The whole pale front stands in dead charcoal shade under a bright blue sky, two to three stops too dark; the photograph's plaster is luminous cream
+2. The plastered hill at the left is one smooth brown-black sheet with flat black openings; the photograph has pale patched cement with cracks, seams and trowel marks, and deep recesses
+3. The pierced panels are shallow and melt together below; the photograph has separate roses and stalks over dark voids
+4. The rubble bank is round pebbles on a flat face and the squared quay smeared with blurred stains; the photograph has a broken, irregular bank and pale, chipped courses
+5. Two ribbed vaults stand side by side and tall crowns rise above the roofs; the photograph has one large vault and only low, faint trees
+6. Balusters are thin flat strips; the photograph has stout posts with depth
+7. The river mirrors neither wall nor fence
+8. A pale block intrudes at the bottom left
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | shallow, melted panels |
+| 02 | fail | fail | pebbles on a flat wall, strip balusters |
+| 03 | fail | fail | smeared quay wall |
+| 04 | fail | fail | two vaults, tall crowns |
+| 05 | fail | fail | smooth dark sheet with black openings |
+| 06 | fail | fail | tall wall, no reflection |
+
+**Next:** The front stands in dull grey shade under a bright sky. In the photograph the pale plaster glows.
+
 ## A47104S
 
 **Amours** · matters 3 of 5
