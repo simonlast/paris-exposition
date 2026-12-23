@@ -362,6 +362,11 @@ window.proof = {
       triangles: window.meter.triangles,
     }
   },
+  /** What each camera draws, by object. Only for a version that joins its parts. */
+  async census({ view, most }) {
+    const { census } = await import('./census.js')
+    return census(draw, view, { most, time: (window.proofClock += 33) })
+  },
   // What the card spends on each kind of pass in a usual frame, where it can tell.
   async passes({ frames }) {
     if (!window.proofPasses) return

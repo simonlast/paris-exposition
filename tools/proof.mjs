@@ -871,6 +871,13 @@ async function profile() {
         const passes = await page.evaluate((o) => window.proof.passes(o), {
           frames: frames.slice(0, 15),
         })
+        // Last of all, as it draws everything anew.
+        const census =
+          args.includes('--census') && side.query.includes('core=new')
+            ? await page.evaluate((o) => window.proof.census(o), { view, most: 15 })
+            : undefined
+        if (census)
+          writeFileSync(join(out, `census-${side.side}-${name}.json`), JSON.stringify(census, null, 1))
         await page.evaluate((q) => (window.proofQuiet = q), quiet)
         // `time` draws the frames once each, and up to fourteen again in a row.
         const drawn = 1 + n + Math.min(14, n)

@@ -58,6 +58,6 @@ All of it is measured in turn on one page, in a new order every round, so this i
 
 `--at='fabert:-127,438,1.62,-166;constantine:108,236,1.62,15'` takes places of your own instead: name, then x, z, height and yaw as in the site's address, and pitch if needed.
 
-`node tools/proof.mjs profile --old=<commit> --new='<commit>?gpu&core=new' --sides=new --gpu` names our slowest functions, while arriving at a place and per frame, and times every pass on the card. Behind a plus stand switches of `renderProbe`, such as `+anew`, or `+error:1` with a number. To split the main view into corners, tiny triangles and pixels, compare it with `?gpu&share=0.1` (hardly any pixels, the same pieces) and `?gpu&samples=1`.
+`node tools/proof.mjs profile --old=<commit> --new='<commit>?gpu&core=new' --sides=new --gpu` names our slowest functions, while arriving at a place and per frame, and times every pass on the card. Behind a plus stand switches of `renderProbe`, such as `+anew`, or `+error:1` with a number. `--census` also writes what each camera draws, by object, to `census-new-<place>.json`. To split the main view into corners, tiny triangles and pixels, compare it with `?gpu&share=0.1` (hardly any pixels, the same pieces) and `?gpu&samples=1`.
 
 `node tools/releasePictures.mjs <commit> <list> --gpu` draws a list of views as a visitor sees them, 18 seconds each on a Mac.
