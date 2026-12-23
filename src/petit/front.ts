@@ -282,6 +282,7 @@ function wingFront(f: Mason, s: 1 | -1) {
     [0.06, level.parapet - 0.1],
     [0, level.parapet],
     [-0.3, level.parapet + 0.001],
+    [-0.3, level.cornice + 0.02],
   ])
   f.use('stone', tone.pale)
   wall(f, l, r, face, [
@@ -775,6 +776,7 @@ function pavilionEnd(f: Mason, s: 1 | -1) {
       [0.05, level.coping - 0.12],
       [0.05, level.coping - 0.03],
       [-0.36, level.coping],
+      [-0.36, level.cornice + 0.02],
     ])
   }
   for (const a of [-limit + 0.4, -edge + 2, edge - 2, limit - 0.4])
@@ -917,6 +919,7 @@ function porchFront(f: Mason) {
       [0.05, level.coping - 0.12],
       [0.05, level.coping - 0.03],
       [-0.36, level.coping],
+      [-0.36, level.cornice + 0.02],
     ])
     // Sunk strip between the paired columns, ready for its hanging flowers.
     f.use('stone', tone.pale)

@@ -110,6 +110,49 @@ export function backs(shape, roofs = false, rays = 6000) {
   return { hits, wrong }
 }
 
+async function petitWalls(server) {
+  const load = (file) => server.ssrLoadModule('/src/petit/' + file + '.ts')
+  const { petitFront } = await load('front')
+  const { petitSide, petitCorner, petitBack, petitRound } = await load('sides')
+  const { site } = await load('plan')
+  const forms = {
+    'Petit Palais front': petitFront(),
+    'Petit Palais side': petitSide(),
+    'Petit Palais drum': petitCorner(),
+    'Petit Palais back': petitBack(),
+  }
+  const position = []
+  const at = new T.Vector3(),
+    turned = new T.Matrix4()
+  const place = (name, x, z, angle) => {
+    turned.makeRotationY((angle * Math.PI) / 180).setPosition(x, 0, z)
+    for (const part of forms[name].parts.values())
+      for (let i = 0; i < part.count; i++)
+        position.push(
+          ...at
+            .fromArray(part.p, 3 * i)
+            .applyMatrix4(turned)
+            .toArray(),
+        )
+  }
+  place('Petit Palais front', site.x, site.z, -site.bearing)
+  for (const { name, x, z, turn } of petitRound) place(name, x, z, turn)
+  // The dome over the porch has a file of its own.
+  const over = await server.ssrLoadModule('/src/petitDome.ts')
+  const { x, z, width, height } = over.petitRoof
+  turned.makeScale(width, height, width).setPosition(x, 0, z)
+  for (const part of [over.petitDrum(), over.petitSlate(), over.petitZinc()]) {
+    const flat = part.index ? part.toNonIndexed() : part
+    const p = flat.getAttribute('position')
+    for (let i = 0; i < p.count; i++)
+      position.push(...at.fromBufferAttribute(p, i).applyMatrix4(turned).toArray())
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.BufferAttribute(new Float32Array(position), 3))
+  g.setIndex(Array.from({ length: position.length / 3 }, (_, i) => i))
+  return g
+}
+
 function joined(a, b) {
   const g = a.clone()
   const first = a.attributes.position.count
@@ -135,7 +178,9 @@ test('no monument shows the back of a wall or roof', async () => {
     for (const name of Object.keys(monuments)) {
       // Small carving has no back, so look at it on the wall that carries it.
       const wall = name.endsWith(' carving') ? raiseMonument(name.replace(' carving', '')) : undefined
-      const shape = wall ? joined(wall, raiseMonument(name)) : raiseMonument(name)
+      let shape = wall ? joined(wall, raiseMonument(name)) : raiseMonument(name)
+      // Its walls are built stone by stone in src/petit. The roofs stand on them.
+      if (name === 'Petit Palais') shape = joined(shape, await petitWalls(server))
       const { hits, wrong } = backs(shape, name === 'Pavilion roofs')
       if (process.env.HOLES)
         console.log(name, hits, wrong.length, wrong.slice(0, +process.env.HOLES).join(' | '))

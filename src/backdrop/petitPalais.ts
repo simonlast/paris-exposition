@@ -200,7 +200,12 @@ function longDome(m: Mass, x: number, z: number) {
           Finish.slate,
         )
       }
-      m.face(corner(p, i - 1, -1, up), corner(p, i - 1, 1, up), corner(q, i, 1, up + step), corner(q, i, -1, up + step))
+      m.face(
+        corner(p, i - 1, -1, up),
+        corner(p, i - 1, 1, up),
+        corner(q, i, 1, up + step),
+        corner(q, i, -1, up + step),
+      )
     }
     up += step
   }
@@ -221,14 +226,19 @@ export function petitPalais(m: Mass) {
   const front = arc(reach - 6),
     back = arc(reach)
   const chord = (from: [number, number][]) => ring(from)
-  // The roof steps back only from the parapet of the front.
-  const edge = inset(O, (i) => (fronted(O.x[i], O.x[(i + 1) % O.x.length]) ? 1.6 : 0.3))
+  // The roof steps back only to the parapet of the front.
+  const edge = inset(O, (i) => (fronted(O.x[i], O.x[(i + 1) % O.x.length]) ? 1 : 0.3))
   const deck = [edge, chord(back)]
   flat(m, deck, cornice + 0.1, lead, Finish.lead)
   // Ceiling and back wall of the front wing, so no light comes through behind
   // the windows and the gate of src/petit.
   flat(m, deck, cornice + 0.1, stone, Finish.stone, true)
-const inner = [[66.9, -328.2], [65.6, -324], [65.6, -212], [66.4, -207.6]]
+  const inner = [
+    [66.9, -328.2],
+    [65.6, -324],
+    [65.6, -212],
+    [66.4, -207.6],
+  ]
   for (let i = 1; i < inner.length; i++) {
     const [[x0, z0], [x1, z1]] = [inner[i - 1], inner[i]]
     m.quad([x0, 0, z0], [x1, 0, z1], [x1, cornice + 0.1, z1], [x0, cornice + 0.1, z0], stone)
@@ -259,6 +269,15 @@ const inner = [[66.9, -328.2], [65.6, -324], [65.6, -212], [66.4, -207.6]]
     // Facing the centre of the court.
     face(P, Q, 0, 9.6, 0x8b7f6c)
     face(P, Q, 9.6, cornice + 1.1, stone)
+    // Coping and back of the parapet, seen over the roofs from the air.
+    const thick = (v: number[]) => [
+      centre[0] + ((v[0] - centre[0]) * (reach + 0.4)) / reach,
+      centre[1] + ((v[1] - centre[1]) * (reach + 0.4)) / reach,
+    ]
+    const [R, S] = [thick(P), thick(Q)]
+    const top = cornice + 1.1
+    m.quad([P[0], top, P[1]], [Q[0], top, Q[1]], [S[0], top, S[1]], [R[0], top, R[1]], pale)
+    face(S, R, cornice + 0.1, top, stone)
     face(p, q, 7.4, 9.2, pale)
     face(p, q, 0, 0.7, pale)
     m.quad([p[0], 0.7, p[1]], [q[0], 0.7, q[1]], [Q[0], 0.7, Q[1]], [P[0], 0.7, P[1]], pale)
