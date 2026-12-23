@@ -10,6 +10,7 @@ The two rows of shops on the Pont Alexandre III. Goods in the windows follow the
 - Build the inside of each shop as far as one sees through the glass. Visitors do not walk in.
 - The walls are grey cement render, darker than the road and the white awnings (A47154). `stucco` is that render; use `limestone` for the pylons and the quay. [Log](../../log/2026-12-22-bridge-render.md).
 - The panel over the shops is solved from A47195, and its narrow cuts are measured on Maciet 309-20-39 (link only), the sharpest view of it. After `tools/sculpture/acropole.py`, run `tools/sculpture/acropole_lines.py` once.
+- No gold behind the panels over the shops. [*La Science et la Vie*, May 1925, p. 364](https://cnum.cnam.fr/pgi/fpage.php?SCVIE.095/13/100/102/0/0) gives them a gold ground and the bridge gold parts, but it was written before the painting was finished. The colour plate A47195 shows a pale stone panel, a grey-brown wall and green columns, and we follow the plate.
 
 ## Traps
 
