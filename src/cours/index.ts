@@ -766,7 +766,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   )
   scene.add(round)
   // The eight-sided basin of the fountain by Roux-Spitz.
-  const eight = stillWater(1, 1, { reach: 16, trees: true })
+  const eight = stillWater(1, 1)
   eight.geometry.dispose()
   eight.geometry = new T.CircleGeometry(2.06, 8).rotateX(-Math.PI / 2)
   eight.applyMatrix4(
