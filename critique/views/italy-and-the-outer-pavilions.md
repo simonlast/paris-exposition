@@ -548,7 +548,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 | Trees and spire behind | fail | fail | Thin separate trees where a dark mass stands |
 | Paving | fail | fail | A stone block in the corner, one even tone |
 
-**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours splits into brown strips.
+**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours is greyer now, but its shade is still too dark.
 
 ## A45534
 

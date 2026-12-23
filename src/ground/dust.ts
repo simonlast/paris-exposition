@@ -40,12 +40,16 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   float pale=smoothstep(.62,.8,.7*a.g+.35*b.g-.12+.16*(c.g-.5));
   // Far off, streaks a pixel deep smear into brush strokes, so they fade.
   float far=smoothstep(.014,.075,px);
+  // Nor do they belong on a walk of loose gravel, where nothing drove.
+  float crisp=smoothstep(.9,1.25,uneven);
+  ribs=mix(ribs,.5,.85*crisp); pale*=1.-.8*crisp;
   ribs=mix(ribs,.45,.8*far); pale*=1.-.6*far;
   float amount=clamp(mix(.25,.74,ribs)*(1.-.5*pale)+.1*(broad-.5)+more,0.,.95);
   // Up close dark patches look damp. There the stones and their shade tell the shape.
-  float calm=mix(.12,1.,smoothstep(.005,.022,px));
+  // On loose gravel they stay weak: seen flat, a dark patch a hand wide turns into a dash.
+  float calm=mix(.12,mix(1.,.3,crisp),smoothstep(.005,.022,px));
   // Held at rest: read as below it took 117 ms of a frame on a Mac at the avenue's end.
-  float slow=0., small=0., bed=(.38*slow+small)*calm;
+  float slow=0., small=0., bed=(mix(.38,.16,crisp)*slow+small)*calm;
   // Small hollows, a few to a pace, where the stones were kicked out.
   float pock=smoothstep(.42,.8,-small-.12*slow);
   // Loose stone lies in the thick places, and the hollows are trodden bare.
@@ -59,7 +63,10 @@ Dusty dusty(vec2 p,vec2 lane,vec2 dx,vec2 dy,vec2 toSun_,float more,float uneven
   // Dust has settled on the stones too, so none stays slate dark or chalk white.
   ks=mix(vec3(1.),ks,.78); ks=max(ks,.55+.3*(ks-.55));
   float tone=(.94+.12*broad)*(.97+.06*texture(wearMap,p*.53+.2).b)*(.97+.06*texture(wearMap,p*1.9).b)*(1.+.17*pale)*(1.-.08*ribs);
-  d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*(.74+.5*st.height),s);
+  // Loose gravel keeps the full contrast of its scan: each stone lit on top and dark between.
+  ks=mix(ks,max(vec3(.25),1.+mix(1.55,1.2,far)*(ks-1.)),crisp);
+  float gaps=mix(.74+.5*st.height,.42+.92*st.height,crisp*(1.-.6*far));
+  d.colour=dustTone*mix(max(vec3(.2),1.+1.25*(kd-1.))*tone*(.82+.3*dust.height),ks*mix(1.,tone,.7)*gaps,s);
   d.colour*=max(.5,1.+.3*uneven*bed)*(1.-.18*uneven*calm*calm*pock);
   d.tilt=mix(dust.tilt*1.1,st.tilt*1.15,s);
   // Each stone throws its own short shadow.

@@ -133,7 +133,7 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
   for (const mesh of scene.children) if (mesh.name === 'Italy · travertine') whenSeen(mesh, watch)
   // Medallions on the piers, the Victories, their gilded parts and a lion head.
   keptReliefs()?.forEach(({ geometry, matrix }, k) => {
-    const material = materials[k === 3 ? 'gilt' : 'marble']
+    const material = materials.marble
     const sites = k === 4 ? lionSites() : [[0, 0, k > 1 ? panel : 0, 0]]
     const placed = sites.map(([x, y, z, turn]) => {
       const g = geometry.clone()

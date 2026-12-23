@@ -234,7 +234,7 @@ def crown(s):
         s.pit(x, y, r, 0.17 * r)
 
 
-LOW = 0.38  # The panel is only scratched beside the garland.
+LOW = 0.22  # The panel is only scratched beside the garland.
 
 
 def rosette(s, x, y, r):
@@ -244,7 +244,7 @@ def rosette(s, x, y, r):
     q = np.hypot(X - x, Y - y)
     s.h -= LOW * 1.5 * np.exp(-(((q - r) / 4.5) ** 2))
     s.h += np.where(q < r, LOW * 1.1 * np.sqrt(np.clip(1 - ((q - r * 0.86) / (ring * 1.6)) ** 2, 0, 1)), 0)
-    s.h -= np.where(q < r * 0.7, 0.5 * smooth((r * 0.7 - q) / 10), 0)
+    s.h -= np.where(q < r * 0.7, 0.28 * smooth((r * 0.7 - q) / 10), 0)
     s.pad(circle(x, y, r * 0.66, 0.16, 7, 0.2), LOW * 1.6, r * 0.2, True)
     for k in range(7):
         t = 2 * np.pi * k / 7 + np.pi - 0.4 / 3.5
@@ -348,7 +348,7 @@ def border():
     # In the plate the garland is hardly darker in its hollows than the plain face: worn, shallow work.
     more = s.h - base
     broad = blur(more, 16)
-    s.h = base + 0.8 * broad + 0.5 * (more - broad)
+    s.h = base + 0.55 * broad + 0.38 * (more - broad)
     s.h -= 0.8 * np.exp(-(((d - BAND) / 4) ** 2))
     # Fine lines on the plain face: one beside the garland, and a second up both sides.
     aside = np.minimum(X, W - 1 - X) - BAND
@@ -364,7 +364,7 @@ def carve(side, plain, d):
     x0, y0, x1, y1 = PANEL
     for top_, foot in ((y0, BAR[0]), (BAR[1], y1)):
         inner = np.minimum(np.minimum(X - x0, x1 - X), np.minimum(Y - top_, foot - Y))
-        s.h -= 1.0 * smooth(inner / 4)
+        s.h -= 0.6 * smooth(inner / 4)
     # The faint plait of the upper panel, in three fields.
     for lo, hi in ((200, 415), (430, 660), (675, 895)):
         run = (X + 0.62 * Y) / 23

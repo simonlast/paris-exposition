@@ -31,14 +31,13 @@ import {
   nasturtium,
   pelargonium,
   salvia,
-  standardRose,
 } from './flowers.ts'
 // By how much each lighter level enlarges what it keeps, so that a bed has as
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
-import { boxShoot, bushDahlia, ivyGeranium, pillarRose, tiedRose } from './borderFlowers.ts'
+import { boxShoot, bushDahlia, ivyGeranium, pillarRose, standardRose, tiedRose } from './borderFlowers.ts'
 import { fringe, spindle, woodbine } from './wallPlants.ts'
-import { petunia, potTrail } from './potPlants.ts'
+import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { flowerTrail, rhododendron, roundleaf } from './moserPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
@@ -1087,7 +1086,7 @@ const species = {
   canna: { grow: canna, fine: 3, near: 10, coarse: 2.4, forms: 4 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
-  standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
+  standardRose: { grow: standardRose, fine: 1.9, near: 3.2, plain: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 6 },
@@ -1449,6 +1448,28 @@ const species = {
     coarse: 2.2,
     forms: 3,
   },
+  // Out of flower in September, with broad leaves that hide the canes. A46206S.
+  leafyRose: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 1.1,
+        spread: 0.3,
+        leaders: 7,
+        shoots: 18,
+        leaves: 9,
+        length: 0.048,
+        width: 0.034,
+        dark: [0.055, 0.08, 0.035],
+        fresh: [0.165, 0.205, 0.1],
+        tip: [0.25, 0.27, 0.16],
+        bare: 0.05,
+        sag: 0.02,
+        upright: 0.75,
+      }),
+    near: 10,
+    coarse: 2.2,
+    forms: 3,
+  },
   // Looser, with smaller flowers: the jars on Pomone's steps. A45587S.
   spray: {
     grow: (w: Weave) =>
@@ -1512,6 +1533,8 @@ const species = {
     forms: 3,
   },
   potTrail: { grow: potTrail, fine: 1.5, near: 2.7, plain: 10, coarse: 2.4, forms: 3 },
+  // Climbing nasturtium in large round leaves. A47177, A47960S.
+  capucine: { grow: capucine, fine: 1.5, near: 3, plain: 10, coarse: 2.4, forms: 4 },
   marigold: { grow: calendula, fine: 1.3, near: 1.9, plain: 4.4, coarse: 3, forms: 4 },
   boxShoot: { grow: boxShoot, fine: 2.6, near: 7, coarse: 3, forms: 4 },
   lowLeaves: { grow: lowLeaves, fine: 1.1, near: 1.8, plain: 2.8, coarse: 2.2, forms: 4 },
@@ -1724,7 +1747,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf', 'plumleaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'capucine', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'leafyRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf', 'plumleaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1760,11 +1783,13 @@ const small = new Set<Species>([
   'cineraria',
   'cinerariaLeaf',
   'potTrail',
+  'capucine',
   'marigold',
   'phlox',
   'crumbs',
   'lowLeaves',
   'caneRose',
+  'leafyRose',
   'wallRose',
   'troughRose',
   'spray',
