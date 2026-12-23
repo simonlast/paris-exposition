@@ -1138,7 +1138,7 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beau
 5. Roof is pale and shows no slates; saw-toothed shadows under eave and sill
 6. The tricolour is not in the plate
 
-**Next:** The coping of the gable is a smooth tube, without its deep hood and shadow.
+**Next:** The flag on the house is not in the photograph.
 
 ## A46200
 

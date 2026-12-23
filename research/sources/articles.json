@@ -701,6 +701,19 @@
   ],
   "licence": "Link only"
  },
+ "worldfairs-1925": {
+  "type": "article",
+  "title": "Paris 1925, the list of pavilions",
+  "maker": "",
+  "date": "2001",
+  "archive": "Worldfairs",
+  "link": "https://www.worldfairs.info/expolistepavillons.php?expo_id=33",
+  "licence": "Link only",
+  "shows": "A page for almost every pavilion, kiosk, gate and garden of the fair. The site may close. research/worldfairs.md lists the pages.",
+  "supports": [
+   "*"
+  ]
+ },
  "worldfairs-shops": {
   "type": "article",
   "title": "Les boutiques du pont Alexandre III",

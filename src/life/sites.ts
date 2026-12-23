@@ -30,6 +30,12 @@ export const seats: Seat[] = [
   // A45514. Two by the kerb of Vacherot's garden.
   [-24.17, 333.55, 237, 'folded'],
   [-24.7, 333.05, 228, 'folded'],
+  // CNAM-II-8. Before the west side of the pavilion of applied arts.
+  [16.5, 309.0, 300, 'iron'],
+  [15.64, 310.08, 285, 'iron'],
+  [14.6, 311.25, 222],
+  [14.85, 313.5, 224],
+  [14.4, 314.2, 46],
   // A45626S. Left about on both sides of the walk to the Halte-relais, by their feet.
   [-147.62, -151.95, 222, 'ochre'],
   [-146.95, -151.9, 231, 'ochre'],
