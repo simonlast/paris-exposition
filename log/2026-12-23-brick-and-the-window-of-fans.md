@@ -58,3 +58,13 @@ Three fresh blind judges against da73d8a3b. First: brick worse than before, plin
 - The roof edge has its string of lamps (galleries thread), and the roof behind it is lower.
 - The uneven lie of the gravel is held at rest, because it took 117 ms a frame at the avenue's end.
 - Sixth blind judge: the new version ahead in all five views (photograph 80 %, pillar 80, wall 75, chair 70, out 60), gap 2 against 2.5. Still a render at a second look. Named first: stone without a clear polish, stamped carving on the gable, a blank kiosk with a ragged edge, white pavilions like plaster models, a road smoother than the gravel of the plate.
+
+## A true polish
+
+- The street worked out for the polished stone (`galleryPolish.ts`) was never seen clearly, because the traced light of the porch multiplied it afterwards: dim, and the colour of sand. It is now added last (`streetSeen`). The pavilions stand silvery in the wall and along the pillars, under the dark line of the eave, as in A45594S and A45595S.
+- A strip of pale sky stands between the fronts and the eave. The fronts help themselves to less skylight when the sun is on them, so A45557S keeps a dull sheen.
+- The mirror follows the flat face more than the waves of the polish. At a glance the waves tore the far picture into black specks.
+- The seventh judge found a cool film over the pillars of A46158S: too much polish where one looks straight at the stone. Base shine is now that of real stone (about 4 %).
+- Eighth blind judge, against 641225a05: ahead in A45594S (95 %) and A45557S (75 %, gap 2 against 2.5), level at the pillar and the wall on foot, just behind in A46158S (60 %, both 2.5), where wall and ceiling are now a little cold.
+- Still named: the reflection is an even veil without the statue or anything one can recognise, the marble pictures are soft, bench and fence of A46158S are dark where the plate has them pale.
+- Not faults: the "ragged kiosk" beside the chairs is Nancy's corner cut by the frame, and the steps of Roubaix do alternate between two carvings (A46211S).
