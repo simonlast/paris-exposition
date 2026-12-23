@@ -6,6 +6,7 @@ does not offer that, so this calls the library it already loaded. Anything
 unexpected falls back to the slow copy, which gives the same rays.
 """
 import ctypes as C
+import tempfile
 import numpy as np
 import embreex
 from embreex import rtcore_scene as rtcs
@@ -46,7 +47,13 @@ def shared(tris):
     device = call('rtcGetSceneDevice', P, P)(handle)
     geometry = call('rtcNewGeometry', P, P, C.c_int)(device, TRIANGLES)
     share = call('rtcSetSharedGeometryBuffer', None, P, C.c_int, C.c_uint, C.c_int, P, N, N, N)
-    order = np.arange(len(tris) * 3, dtype='u4')
+    # Only the build reads the order of the corners. In a file the machine can drop it
+    # again when memory runs short: 2.4 GB for 200 million triangles.
+    held = tempfile.TemporaryFile(dir='.')
+    order = np.memmap(held, 'u4', 'w+', shape=(len(tris) * 3,))
+    for at in range(0, len(order), 1 << 24):
+        order[at:at + (1 << 24)] = np.arange(at, min(len(order), at + (1 << 24)), dtype='u4')
+    order.flush()
     share(geometry, VERTICES, 0, FLOAT3, tris.ctypes.data, 0, 12, len(tris) * 3)
     share(geometry, INDICES, 0, UINT3, order.ctypes.data, 0, 12, len(tris))
     call('rtcCommitGeometry', None, P)(geometry)
