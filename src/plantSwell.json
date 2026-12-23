@@ -141,5 +141,16 @@
   "cineraria · far": [1.28,1.21],
   "cinerariaLeaf · middle": [1.18,1.09],
   "cinerariaLeaf · distant": [1.89,1.1],
-  "cinerariaLeaf · far": [1.29,1]
+  "cinerariaLeaf · far": [1.29,1],
+  "rhododendron · distant": [1.03,1.05],
+  "rhododendron · far": [1.05,1.05],
+  "rhododendronGreen · distant": [1,1.18],
+  "rhododendronGreen · far": [1,1.1],
+  "rhododendron · middle": [1.01,1],
+  "flowerTrail · middle": [1.19,1.1],
+  "flowerTrail · distant": [1.37,1.31],
+  "flowerTrail · far": [1,1.19],
+  "roundleaf · middle": [1.03,1],
+  "roundleaf · distant": [1,1.12],
+  "roundleaf · far": [1,1.49]
 }

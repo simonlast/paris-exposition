@@ -1,6 +1,7 @@
 import { Pictures } from './renderer/pictures.ts'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as T from 'three'
+import { again } from './arrive.ts'
 import { file } from './files.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
@@ -20,7 +21,7 @@ async function loadBark(renderer: T.WebGLRenderer) {
   try {
     const [init, scan] = await Promise.allSettled([
       loader.init(),
-      loader.loadAsync(file('./bridge/bark.ktx2')),
+      again(() => loader.loadAsync(file('./bridge/bark.ktx2'))),
     ])
     if (init.status === 'rejected') throw init.reason
     if (scan.status === 'rejected') throw scan.reason
@@ -71,6 +72,8 @@ export type Planting = {
   poplar?: boolean
   // The forked chestnut of the architects' club, grown limb by limb from A45607S.
   forked?: boolean
+  // A chestnut with room around it: a closed dome of round heads (A46137S).
+  round?: boolean
   // A photograph shows its boughs over the house beside it, so nobody cuts it back.
   seen?: boolean
   // Height of the crown's foot over a trunk modelled elsewhere.
@@ -92,11 +95,13 @@ export const treeForm = ({
   elm,
   poplar,
   forked,
+  round,
 }: Pick<
   Planting,
-  'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar' | 'forked'
+  'x' | 'z' | 'angle' | 'wall' | 'airy' | 'cedar' | 'clipped' | 'fir' | 'elm' | 'poplar' | 'forked' | 'round'
 >) => {
   if (forked) return 9
+  if (round) return 10
   if (poplar) return 8
   if (fir) return 7
   if (clipped) return 6

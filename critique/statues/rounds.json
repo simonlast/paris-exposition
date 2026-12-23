@@ -372,13 +372,13 @@
     "before": "7f23b496aa6190f8"
   },
   "bernard-left": {
-    "shape": "cc3bf12e823117c2",
+    "shape": "1c063348d54d2c54",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "in the court: the reclining child's head is a cap and its limb ends in a paddle, the far-left heads fuse, soft ripples in hill and cloth. Blind pair there, new against present: 2.5 against 4.5",
+    "relief": true,
+    "bad": 3.5,
+    "worst": "in the court: the second dancer's raised foot is a stump, the winged dancer's skirt looks mottled, the reclining child's face and arms are soft, heads shallow above strong legs. Blind pair there, new against the last one: 3.5 against 4.5",
     "date": "2026-12-23",
     "human": true,
-    "relief": true,
     "ratios": {
       "plate": "bernard-danse-nantes",
       "head": [
@@ -386,15 +386,14 @@
         15.2
       ],
       "headWidth": [
-        11,
+        11.0,
         10.8
       ]
     },
     "instead": {
-      "shape": "7952ff219cd1f47b",
+      "shape": "cc3bf12e823117c2",
       "bad": 4.5
-    },
-    "excepted": "7952ff219cd1f47b"
+    }
   },
   "bernard-middle": {
     "shape": "fb014098dfd32946",
@@ -417,17 +416,17 @@
     "excepted": "fb014098dfd32946"
   },
   "bernard-right": {
-    "shape": "2991d2a4c7184309",
+    "shape": "18b4dcf6369b12f8",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "in the court: the seated man's arms and the hands at the chest are hard to read, the standing pair's faces a little like masks, three children knotted. Blind pair there, new against present: 2.5 against 3.5",
+    "relief": true,
+    "bad": 3.5,
+    "worst": "in the court: the three children run together, the paired heads are a little like masks, regular ripples at the far right. Blind pair there, new against the last one: 3.5 against 3.8",
     "date": "2026-12-23",
     "human": true,
-    "relief": true,
     "ratios": {
       "plate": "bernard-danse-marble",
       "head": [
-        13,
+        13.0,
         13.1
       ],
       "headWidth": [
@@ -436,10 +435,9 @@
       ]
     },
     "instead": {
-      "shape": "7636547971db5a29",
-      "bad": 3.5
-    },
-    "excepted": "7636547971db5a29"
+      "shape": "2991d2a4c7184309",
+      "bad": 3.8
+    }
   },
   "bernard-round-left": {
     "shape": "38f3e25fa138f922",
@@ -687,54 +685,6 @@
     "date": "2026-12-22",
     "before": "a4287313c9cec331"
   },
-  "dutch-east": {
-    "shape": "45123829db67a9cb",
-    "verdict": "fail",
-    "human": true,
-    "bad": 3.5,
-    "worst": "1: the long arm sinks into lumpy ground",
-    "date": "2026-12-23",
-    "instead": {
-      "shape": "pays-bas-east.webp, a flat picture",
-      "bad": 4.5
-    },
-    "ratios": {
-      "plate": "A47175S, left head in percent of the panel, read by eye",
-      "head": [
-        9.9,
-        10.1
-      ],
-      "headWidth": [
-        10.7,
-        11.3
-      ]
-    },
-    "relief": true
-  },
-  "dutch-west": {
-    "shape": "bea64a0710a519a9",
-    "verdict": "fail",
-    "human": true,
-    "bad": 3,
-    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
-    "date": "2026-12-23",
-    "instead": {
-      "shape": "pays-bas-west.webp, a flat picture",
-      "bad": 3.5
-    },
-    "ratios": {
-      "plate": "A46154, percent of crown to hem, read by eye",
-      "head": [
-        18.5,
-        19.1
-      ],
-      "headWidth": [
-        27.1,
-        27.9
-      ]
-    },
-    "relief": true
-  },
   "eglise-east": {
     "shape": "b660fb1ea9b8a7ce",
     "verdict": "fail",
@@ -750,6 +700,15 @@
     "worst": "16: eyes stretch into a band across the face",
     "date": "2026-12-22",
     "before": "fdd4440cdbf77fd8"
+  },
+  "elizabeth-arms": {
+    "shape": "a0c727793632283c",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "15: from a steep angle the dragon's wing stretches into streaks; ranked better than the mother and child; hangs flat on its board, so the open back is hidden",
+    "date": "2026-12-23",
+    "relief": true,
+    "ornament": true
   },
   "gallery-basket-girl": {
     "shape": "0cf969c9d87ec3f2",
@@ -823,28 +782,17 @@
     "before": "62d2e697b63dd424"
   },
   "honour-trades": {
-    "shape": "b29e2a30dd95379a",
+    "shape": "989260ef2764dddf",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: the fourth man's arm ends in a blunt club, as in the plate",
-    "date": "2026-12-22",
+    "worst": "15: close up the faces are mashed and the hands are lumps, the print is no sharper",
+    "date": "2026-12-23",
     "human": true,
-    "ratios": {
-      "plate": "A46338S",
-      "head": [
-        12.2,
-        12.2
-      ],
-      "headWidth": [
-        11,
-        11.2
-      ]
-    },
     "instead": {
-      "shape": "7f04fc0ce9a3039a",
-      "bad": 3.5
+      "shape": "b29e2a30dd95379a",
+      "bad": 3
     },
-    "before": "b29e2a30dd95379a"
+    "relief": true
   },
   "italy-niche-left": {
     "shape": "60060022803218e2",
@@ -958,32 +906,6 @@
     "worst": "6: belly, hips and near thigh melt into the wall, the hand at left is a loose lump",
     "date": "2026-12-22"
   },
-  "pylon-prow": {
-    "verdict": "fail",
-    "date": "2026-12-23",
-    "human": true,
-    "relief": true,
-    "instead": {
-      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
-      "bad": 4
-    },
-    "shape": "b555619766f907c3",
-    "bad": 3.5,
-    "worst": "5: the woman is faceted chunks without a face; the scroll is a blank loaf and the hull a melted sack without keel or planks. Blind in the scene, new against present: 3 against 4"
-  },
-  "pylon-trophy": {
-    "verdict": "fail",
-    "date": "2026-12-23",
-    "human": true,
-    "relief": true,
-    "instead": {
-      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
-      "bad": 4
-    },
-    "shape": "2b9851f31d18352a",
-    "bad": 3,
-    "worst": "17: from below the face is a pitted lump and the parts hang as scraps; hair a dented helmet, ribbons thin as wire. Blind in the scene, new against present: 3 against 4"
-  },
   "tous-frieze": {
     "shape": "d79de08c9c2bbef6",
     "verdict": "pass",
@@ -1009,12 +931,16 @@
     "ornament": true
   },
   "tous-pair": {
-    "shape": "92065e586c9454ca",
-    "verdict": "waiting",
+    "shape": "c6ae9672d24f844f",
+    "verdict": "fail",
     "bad": 2.5,
-    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
-    "date": "2026-12-22",
-    "before": "92065e586c9454ca"
+    "worst": "15: blank slab heads, though A47995 hints at a face and hair; leaf lines broken where the plate has whole petals; no sign of glaze",
+    "date": "2026-12-23",
+    "relief": true,
+    "instead": {
+      "shape": "54654a9d092ecfbe",
+      "bad": 3.5
+    }
   },
   "tous-ring": {
     "shape": "d52f8023eb4b7f7c",
@@ -1033,11 +959,89 @@
     "ornament": true
   },
   "tous-three": {
-    "shape": "c8e36f2a7d45e28e",
-    "verdict": "waiting",
+    "shape": "65b1de4b23c09107",
+    "verdict": "fail",
     "bad": 2.5,
-    "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
-    "date": "2026-12-22",
-    "before": "c8e36f2a7d45e28e"
+    "worst": "15: petals break into squiggles between the figures, outline nibbled; no sign of glaze",
+    "date": "2026-12-23",
+    "relief": true,
+    "instead": {
+      "shape": "9145f2e3db37d6be",
+      "bad": 3.5
+    }
+  },
+  "dutch-west": {
+    "shape": "bea64a0710a519a9",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3,
+    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-west.webp, a flat picture",
+      "bad": 3.5
+    },
+    "ratios": {
+      "plate": "A46154, percent of crown to hem, read by eye",
+      "head": [
+        18.5,
+        19.1
+      ],
+      "headWidth": [
+        27.1,
+        27.9
+      ]
+    },
+    "relief": true
+  },
+  "dutch-east": {
+    "shape": "45123829db67a9cb",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3.5,
+    "worst": "1: the long arm sinks into lumpy ground",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-east.webp, a flat picture",
+      "bad": 4.5
+    },
+    "ratios": {
+      "plate": "A47175S, left head in percent of the panel, read by eye",
+      "head": [
+        9.9,
+        10.1
+      ],
+      "headWidth": [
+        10.7,
+        11.3
+      ]
+    },
+    "relief": true
+  },
+  "pylon-prow": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "b555619766f907c3",
+    "bad": 3.5,
+    "worst": "5: the woman is faceted chunks without a face; the scroll is a blank loaf and the hull a melted sack without keel or planks. Blind in the scene, new against present: 3 against 4"
+  },
+  "pylon-trophy": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "2b9851f31d18352a",
+    "bad": 3,
+    "worst": "17: from below the face is a pitted lump and the parts hang as scraps; hair a dented helmet, ribbons thin as wire. Blind in the scene, new against present: 3 against 4"
   }
 }

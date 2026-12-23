@@ -47,6 +47,7 @@ import tetardURL from './tetard.bin?url'
 import tetardPrintsURL from './tetard.webp?url'
 import alexandreURL from './alexandre.bin?url'
 import alexandrePrintsURL from './alexandre.webp?url'
+import fallsURL from './curtains.bin?url'
 import dumasURL from './dumas.bin?url'
 import dumasPrintsURL from './dumas.webp?url'
 import siegelURL from './siegel.bin?url'
@@ -92,7 +93,7 @@ import { loadFacade } from './renderer/facade.ts'
 import * as T from 'three'
 import { cathedralGlass } from './south/cathedralGlass.ts'
 import { sevresMarble } from './south/sevresMarble.ts'
-import { mirrorStreet } from './south/galleryPolish.ts'
+import { mirrorStreet, polishScans } from './south/galleryPolish.ts'
 import { viewTarget } from './renderer/viewTarget.ts'
 import { bentGlass } from './renderer/glass.ts'
 import { reflectedRow } from './renderer/detail'
@@ -109,6 +110,7 @@ import {
 } from './model'
 import { delzaFrame } from './drapery'
 import { acropoleZ } from './boutiques'
+import { loadFalls, type Fall } from './closedShops.ts'
 import { archChart, archTile } from './galleryOrnament.ts'
 import { pomoneReceiver } from './walkProbes.ts'
 
@@ -136,7 +138,7 @@ export async function streetMaterials(
       | 'kiss',
       ReturnType<typeof loadStock>
     >
-  > = {},
+  > & { falls?: Fall[] } = {},
 ) {
   const loader = new Pictures()
   async function image(name: string, color = true, whole = false) {
@@ -217,6 +219,7 @@ export async function streetMaterials(
     pierTone,
     mosaicFloor,
     roomCloth,
+    falls,
   ] = await Promise.all([
     createSoffitPaint(),
     scan('stucco', 0.45),
@@ -275,6 +278,7 @@ export async function streetMaterials(
     loader.loadAsync('./sculpture/pier-shade.webp', undefined, false),
     loader.loadAsync(pomoneFloorURL),
     loader.loadAsync(pomoneRoomsURL),
+    displays.falls ?? loadFalls(fallsURL),
   ])
   for (const t of [castNormals, castTone, archNormals, archTone, pierNormals, pierTone]) t.anisotropy = 8
   for (const t of [archNormals, archTone]) t.wrapS = t.wrapT = T.RepeatWrapping
@@ -705,7 +709,9 @@ export async function streetMaterials(
   galleryStone.anisotropy = 8
   const gallery = mirrorStreet(
     new T.MeshStandardMaterial({ map: galleryStone, roughness: 0.2, envMapIntensity: 0.6 }),
+    'wall',
   )
+  polishScans.value = facade.stone
   brickwork.colorSpace = T.SRGBColorSpace
   brickwork.anisotropy = 8
   const brick = new T.MeshStandardMaterial({
@@ -779,28 +785,61 @@ export async function streetMaterials(
   const gold = new T.MeshStandardMaterial({ metalness: 0.78, roughness: 0.29, envMapIntensity: 1.4 })
   const bronze = new T.MeshStandardMaterial({ metalness: 0.66, roughness: 0.28 })
   const light = new T.MeshBasicMaterial({ color: 0xffefc6 })
-  const awning = new T.MeshStandardMaterial({
-    side: T.DoubleSide,
-    roughness: 0.95,
-    normalMap: stucco.normalMap,
-    normalScale: new T.Vector2(0.32, 0.32),
-  })
+  // Unbleached cotton canvas: breadths of 61 cm sewn into flat seams, a plain weave for
+  // whoever comes close, and a season of rain and dust. uv runs over the whole shade.
+  const awning = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 0.95 })
   awning.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace(
-      '#include <uv_vertex>',
-      `
-   #include <uv_vertex>
-   vNormalMapUv=uv*vec2(.28,2.5);
-  `,
-    )
-    // Sun soaks through the canvas, so its underside glows for whoever stands below.
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      `
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vCanvas;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvCanvas=uv*vec2(3.654,2.1);')
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+   varying vec2 vCanvas;
+   float canvasHash(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+   float canvasNoise(vec2 p){
+     vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
+     return mix(mix(canvasHash(i),canvasHash(i+vec2(1,0)),f.x),mix(canvasHash(i+vec2(0,1)),canvasHash(i+1.),f.x),f.y);
+   }
+   float canvasThick=1.;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+   {
+     vec2 p=vCanvas,w=fwidth(p)+1e-5;
+     // Each breadth took the dye and the sun a little differently.
+     float breadth=floor(p.x/.609);
+     float tone=1.-.05*canvasHash(vec2(breadth,3.));
+     // Rain draws the dust down the slope and leaves it above the bar.
+     tone*=1.-.13*smoothstep(.45,.85,canvasNoise(p*vec2(7.,.9))*.65+canvasNoise(p*vec2(23.,2.1)+9.)*.35);
+     tone*=1.-.1*canvasNoise(p*3.1+4.);
+     tone*=1.-.12*smoothstep(.3,0.,p.y)*canvasNoise(vec2(p.x*9.,p.y*4.));
+     // The seams are four layers thick, 14 mm wide, with a row of stitches at each side.
+     float off=abs(fract(p.x/.609+.5)-.5)*.609;
+     float seam=1.-smoothstep(.007,.007+max(w.x,.0012),off);
+     float edge=1.-smoothstep(0.,max(w.x,.0016),abs(off-.0075));
+     canvasThick=1.-.55*seam*min(1.,.014/w.x);
+     tone*=1.-.05*seam-.24*edge*min(1.,.0032/w.x);
+     // The threads of the weave, 1 mm apart.
+     vec2 t=p*6283.2/1.1;
+     float weave=sin(t.x)*sin(t.y);
+     tone*=1.+.09*weave*(1.-smoothstep(.2,.5,max(w.x,w.y)*1000.));
+     // Slubs, thick places in the yarn, both ways.
+     float slub=canvasNoise(p*vec2(700.,18.))+canvasNoise(p*vec2(18.,700.)+7.)-1.;
+     tone*=1.+.12*slub*(1.-smoothstep(.0007,.0022,max(w.x,w.y)));
+     diffuseColor.rgb*=tone;
+   }`,
+      )
+      // Sun soaks through the canvas, so its underside glows for whoever stands below.
+      .replace(
+        '#include <emissivemap_fragment>',
+        `
    #include <emissivemap_fragment>
-   totalEmissiveRadiance+=diffuseColor.rgb*.42*smoothstep(0.,.5,-inverseTransformDirection(normal,viewMatrix).y);
+   totalEmissiveRadiance+=diffuseColor.rgb*.42*canvasThick*smoothstep(0.,.5,-inverseTransformDirection(normal,viewMatrix).y);
   `,
-    )
+      )
   }
   scans.maps = groundMaps
   const kerb = mineral(groundMaps, front, 'edge')
@@ -921,6 +960,7 @@ export async function streetMaterials(
     stucco,
     limestone,
     curtain,
+    falls,
     paving,
     street,
     kerb,

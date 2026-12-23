@@ -63,7 +63,7 @@ Plot 37, the smaller of D.I.M.'s two, is closed too: the photographs show 39.
 |        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                      | closed        |
 | 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December                 | **done**      |
 |  31 river | Mannati                                       | None     | Herbst 10                                                      | closed        |
-| 32 avenue | Studio Manuel Frères                          | Partly   | At an angle in MAD-Avenue. The studio's portraits survive      | closed        |
+| 32 avenue | Studio Manuel Frères                          | Partly   | A47154: a framed panel over a pale band. Lettering unreadable  | closed        |
 |  32 river | Devambez, prints                              | Partly   | Postcard CAR-2023.0.1486: front and name, a curtain            | front only    |
 | 33 avenue | Albert Cheuret, lamps                         | None     | Surviving lamps                                                | closed        |
 |  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8. Second round 22 December              | **done**      |
@@ -82,6 +82,8 @@ L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des
 
 Mannequins in Siégel, MAX, Reine d'Angleterre, Lina Mouton, Becker and Batik share one carved head, `tools/storefront/heads`. No photograph shows a wax face clearly, Siégel's comes closest. How to use it: [shop goods](../../crafts/shop-goods.md), step 20.
 
+Clothes on the figures at Dumas, Lina Mouton (mauve, grey, rose), Siégel, MAX (white coat and cape) and Batik are cut flat and fall over the body. `tools/storefront/worn.mjs` lets a cut fall, keeps the result in `.test/cloth` and puts it in the shop. The first fall of a garment takes minutes, later bakes seconds.
+
 Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
 
 The river side of the western row is on a postcard at the Musée Carnavalet ([CAR-2023.0.1486](https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/vue-panoramique-du-pont-alexandre-iii), 3000 pixels wide). It shows more than has been used: Becker's river window (24), the pale front of 30, and what stands in Devambez's middle light behind the visitors. `src/quayFronts.ts` holds the fronts read from it.
@@ -93,6 +95,7 @@ Look in books on the craft as well as in books on shops. Kiss's display was in a
 ## The curtains
 
 - To open a shop, take its line out of `closedBays`, build what the photograph shows, and give it its own text in `src/shopDisplays.ts`.
+- The cloth is real: `tools/storefront/curtains.mjs` hangs eight curtains and packs them in `src/curtains.bin`. To change one, edit its line in `leaves`, delete its file in `.test/cloth` and run the script.
 - `curtains()` takes the opening, the colour and where the cloth hangs. Two curtains meet near the middle, or one hangs behind each light of a divided front.
 - Where a plate shows the glass almost black (10 and 32 on the avenue, 37 from the south), the cloth is dark.
 - The cloth has no light of its own. The depth of a fold is in the vertex colours, everything else is the light of the street.

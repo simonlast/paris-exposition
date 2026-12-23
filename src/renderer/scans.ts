@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { file } from '../files.ts'
+import { arrive } from '../arrive.ts'
 
 // Scans of real stone, four in one texture: the flecks of a red marble, the
 // grit of cast stone with its height, and the stains of an old cement wall.
@@ -7,7 +8,7 @@ import { file } from '../files.ts'
 // paint keeps the colour that a plate shows. See tools/stone_scans.py.
 const size = 1024
 export async function loadScans(url: string) {
-  const response = await fetch(file(url))
+  const response = await arrive(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   const strip = await createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
@@ -119,8 +120,10 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
     dull-=keep*.22*(h*2.-1.);
   }
   vec3 hand=floated(scans,uv,dx,dy,px);
-  bump+=(along*hand.x+across*hand.y)*much*upright;
-  tone+=hand.z*upright;
+  // A ceiling was floated by hand as well, and light from the side shows it.
+  float floats=max(upright,.8*smoothstep(.75,.95,-out_.y));
+  bump+=(along*hand.x+across*hand.y)*much*floats;
+  tone+=hand.z*floats;
   dull-=1.6*hand.z;
   paint*=1.+much*tone*vec3(.95,1.,1.06);
   if(upright>0.){

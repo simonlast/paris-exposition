@@ -1270,7 +1270,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | 07 | fail | fail | one bay repeated, blank end wall |
 | 08 | fail | fail | spiky sprigs instead of a clipped hedge |
 
-**Next:** The three children at the right are still hard to tell apart, and the cloth of the flying dancer breaks into ripples.
+**Next:** The three children at the right run together, and the second dancer's raised foot has no toes.
 
 ## A46172S
 

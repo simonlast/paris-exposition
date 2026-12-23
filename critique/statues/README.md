@@ -55,7 +55,7 @@ Picture and shaping models pull every body toward an average one. Two more figur
 
 - The bronze fountains of the Place de la Concorde stand 100 m beyond the last ground a visitor can reach, and were judged with that in mind.
 - A relief or a roof ornament is judged on its own sheet first, then in its place: open edges that the frame, the wall or the roof covers don't count. Say so in `worst`, as for the animals of French Africa and Indochina's roof.
-- The plain flat figures of the Maison de Tous (`tous-three`, `tous-pair`) are flat and blank in A47987S too. They are measured against that photograph, not against a figure in the round.
+- The plain flat figures of the Maison de Tous (`tous-three`, `tous-pair`) are flat and blank in A47987S and A47995 too, so they get no faces. They are measured against that photograph, not against a figure in the round.
 - Critics are mild about faults in the front view when the back is good: two of three ranked the woman with the garland above the mother and child although her shoulder was missing. The brief asks for single views first since then.
 - Pieces built in code from limbs and balls (`src/cours`, `src/south/galleryWall.ts`, `lambertStand.ts`) and flat pictures of reliefs have no cast, so this check doesn't see them. They are in [the list of all statues](../../research/statues.md).
 

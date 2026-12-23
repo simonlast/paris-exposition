@@ -119,7 +119,10 @@
   "shows": "The hall of honour, the painted arms over the opening and the gallery behind it.",
   "files": [
    "paintings/britain-cloth.webp",
-   "paintings/elizabeth-arms.webp"
+   "sculpture/elizabeth-arms.bin",
+   "sculpture/elizabeth-arms-colour.webp",
+   "sculpture/elizabeth-arms-normal.webp",
+   "sculpture/elizabeth-arms-shade.webp"
   ]
  },
  "A47910": {

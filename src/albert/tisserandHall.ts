@@ -10,6 +10,8 @@ import { deck, facing } from './tousShell.ts'
 const y0 = h.floor
 const oak = 0x5a3f2b
 const deep = 0x3a2a1f
+// The river side of the curved window is painted pale (A45613S).
+const cream = 0xa39a87
 const chalk = 0xb9b09f
 const pale = [0xb3a997, 0xaca28f, 0xbab09d, 0xa89e8c]
 const both = [-1, 1] as const
@@ -60,6 +62,7 @@ function floorOf(f: Form) {
   const [n, wide] = [5, 0.072]
   const k = Math.SQRT1_2 * wide
   const at = (u: number, v: number): P => [W + k * (u - v), N + k * (u + v)]
+  const sweep = arc(0.03, 8)
   const put = (u: number, v: number, lying: boolean) => {
     const g = 0.017
     const [l, d] = lying ? [n, 1] : [1, n]
@@ -72,8 +75,17 @@ function floorOf(f: Form) {
     line = clip(clip(clip(clip(line, 1, 0, W), -1, 0, -E), 0, 1, N - 0.1), 0, -1, -S - 0.36)
     if (line.length < 3) return
     const m = line.reduce((s, p) => s + p[0] / line.length, 0)
-    const far = line.reduce((s, p) => s + p[1] / line.length, 0)
-    if (far > S && (m > bow.from || m < bow.to)) return
+    // Beside the bow they stop at the straight wall.
+    if (m > bow.from || m < bow.to) line = clip(line, 0, -1, -S)
+    if (line.length < 3) return
+    // In the bow the blocks stop along the curve of its wall.
+    if (line.some((p) => p[1] > S))
+      for (let i = 1; i < sweep.length; i++) {
+        const [[x, z], [X, Z]] = [sweep[i - 1], sweep[i]]
+        const s = Math.sign(X - x)
+        line = clip(line, (Z - z) * s, (x - X) * s, ((Z - z) * x + (x - X) * z) * s)
+        if (line.length < 3) return
+      }
     const area = line.reduce((s, p, i) => {
       const q = line[(i + 1) % line.length]
       return s + p[0] * q[1] - q[0] * p[1]
@@ -230,6 +242,9 @@ function bowWindow(f: Form) {
       from(f, line[i - 1], line[i], (long) => {
         f.use('oak', hex)
         f.board([1, 0, 0], () => f.box(long / 2, y, out, long + 0.004, tall, thick, 0.004))
+        if (y < sill) return
+        f.use('stucco', cream)
+        f.box(long / 2, y - 0.003, out - thick / 2 - 0.004, long + 0.006, tall + 0.006, 0.014, 0.003)
       })
   }
   // Below the sill: skirting, a striped band and a broad rail. The outside is of brick.
@@ -258,9 +273,12 @@ function bowWindow(f: Form) {
   posts.forEach(([x, w], i) => {
     const [a, b] = [at(x + 0.05), at(x - 0.05)]
     f.use('oak', oak)
-    f.at(at(x)[0], 0, at(x)[1], (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, () =>
-      f.board([0, 1, 0], () => f.box(0, sill, 0, w, (i === 2 ? bar : head) - sill, 0.095, 0.01)),
-    )
+    f.at(at(x)[0], 0, at(x)[1], (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, () => {
+      const tall = (i === 2 ? bar : head) - sill
+      f.board([0, 1, 0], () => f.box(0, sill, 0, w, tall, 0.095, 0.01))
+      f.use('stucco', cream)
+      f.box(0, sill, -0.052, w + 0.006, tall, 0.014, 0.003)
+    })
   })
   // Glass between two places on the bow, flat from post to post.
   const light = (l: number, r: number, low: number, high: number, plain: boolean) =>
@@ -296,9 +314,11 @@ function bowWindow(f: Form) {
     const x = (l + r) / 2
     const [c, d] = [at(x + 0.05), at(x - 0.05)]
     f.use('oak', oak, 1.1)
-    f.at(at(x)[0], 0, at(x)[1], (Math.atan2(d[1] - c[1], d[0] - c[0]) * 180) / Math.PI, () =>
-      f.board([0, 1, 0], () => f.box(0, sill, 0, 0.07, head - sill, 0.06, 0.008)),
-    )
+    f.at(at(x)[0], 0, at(x)[1], (Math.atan2(d[1] - c[1], d[0] - c[0]) * 180) / Math.PI, () => {
+      f.board([0, 1, 0], () => f.box(0, sill, 0, 0.07, head - sill, 0.06, 0.008))
+      f.use('stucco', cream)
+      f.box(0, sill, -0.034, 0.076, head - sill, 0.012, 0.003)
+    })
   }
   // The underside of the lintel.
   f.use('plaster', 0x8d7d68)
