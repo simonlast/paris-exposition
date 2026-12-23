@@ -81,8 +81,9 @@ vec3 floated(sampler2D scans,vec2 at,vec2 dx,vec2 dy,float px){
   return vec3(-rise*.9*(1.-smoothstep(.05,.15,px)),.085*patch_);
 }
 // What a scan and the weather give to a painted face: pores and grit with their
-// relief, slow stains, waves of the float, threads of rain, mud and a dark line at
-// the foot. 'moved' shifts the scan from piece to piece, 'much' is how far the paint
+// relief, slow stains, waves of the float, mud and a dark line at
+// the foot. No rain: walls of 1925 are one season old and stained as wide as high
+// (A47154, A47195). 'moved' shifts the scan from piece to piece, 'much' is how far the paint
 // takes it. 'dull' says how much rougher or smoother the face is than its finish.
 void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float much,inout vec3 paint,out vec3 bump,out float dull){
   // Lay the scan on the nearest of three planes. A little chance in the
@@ -121,11 +122,6 @@ void stoneSkin(sampler2D scans,sampler2D wear,vec3 at,vec3 out_,vec2 moved,float
   dull-=1.6*hand.z;
   paint*=1.+much*tone*vec3(.95,1.,1.06);
   if(upright>0.){
-    vec2 group=vec2(.55,.031);
-    float many=smoothstep(.0,.2,textureGrad(wear,uv*group+.23,dx*group,dy*group).g*2.-1.);
-    float drops=many*rainThreads(uv,px,.25+.75*many)+.30*many;
-    paint*=1.-much*upright*drops*.32*vec3(.92,1.,1.1);
-    dull-=.12*drops*upright;
     float up=at.y;
     // Nothing below the street takes mud: basins, boats, quays.
     if(up<.9&&up>-.12){

@@ -51,8 +51,14 @@ const body = /* glsl */ `
     vec3 front = (viewMatrix * vec4(side, 0., 0., 0.)).xyz, up = (viewMatrix * vec4(0., 1., 0., 0.)).xyz;
     vec3 lit = vec3(0.), floorLight = vec3(0.);
     #if NUM_DIR_LIGHTS > 0
-      lit += directionalLights[0].color * max(0., dot(front, directionalLights[0].direction));
-      floorLight += .6 * directionalLights[0].color * max(0., dot(up, directionalLights[0].direction));
+      // In the morning the gallery's own roof keeps the sun off the walk and off the
+      // foot of the fronts across it (A45557S).
+      vec3 d = (vec4(directionalLights[0].direction, 0.) * viewMatrix).xyz;
+      float climb = d.x * side > .02 ? d.y / (d.x * side) : 99.;
+      float road = p.x + r.x * min(a, -p.y / min(r.y, -.001));
+      lit += directionalLights[0].color * max(0., dot(front, directionalLights[0].direction))
+        * smoothstep(-.3 - w, .3 + w, y + 6.1 * climb - 6.9);
+      floorLight += .6 * directionalLights[0].color * max(0., d.y) * smoothstep(-.4, .4, (38.2 - road) * climb - 6.9);
     #endif
     #if NUM_HEMI_LIGHTS > 0
       // The plates show fronts in the shade shining almost as white as the sky.
@@ -79,13 +85,11 @@ const body = /* glsl */ `
     shine = mix(shine, .1, bent);
     reflectedLight.indirectSpecular *= 1. - .7 * bent;
     reflectedLight.indirectSpecular *= mix(.12, 1. - built, open);
-    // Above the fronts stand trees. The sky picture holds the lawns and crowns of the
-    // whole fair in one, which gave the dark pillars a green skin in the morning.
-    float crowns = 1. - smoothstep(.25, .6, r.y);
-    vec3 glow = reflectedLight.indirectSpecular;
-    reflectedLight.indirectSpecular = mix(glow, .4 * vec3(dot(glow, vec3(.3, .59, .11))), crowns);
     reflectedLight.indirectSpecular += seen * shine * built * open;
   }
+  // A ray that turns inward meets the ceiling and the back wall, not the open sky.
+  // Without this the pillars had a green skin, the trees seen through the wall.
+  else reflectedLight.indirectSpecular *= .15;
 }`
 
 // The scan of real stone, set when the pictures are in (streetMaterials.ts).
