@@ -880,6 +880,10 @@ function exposure(id: string): {
       return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
     case 'A-144_0025':
       return { sun: paris(144, 11.9), haze: 0.1, strength: 4.8, sky: 0.8, environment: 0.66 }
+    // 9 October 1925. The long shadows on the bridge square run to the north-east.
+    case 'ign-D-117_0024':
+    case 'ign-D-117_0035':
+      return { sun: paris(282, 15.1), haze: 0.1, strength: 5.4, sky: 0.8, environment: 0.66 }
     default:
       // 15 July, a quarter past four in the afternoon by the clocks of 1925, sun 43 degrees
       // up in the west. Simon chose it on 23 December 2026 from six lights. Change
