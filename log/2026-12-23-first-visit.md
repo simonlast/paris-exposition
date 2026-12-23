@@ -11,6 +11,7 @@
 - What the opening fetches in full goes to the card behind the poster, each as it comes. Three large pictures of the bridge used to wait for the first visit there.
 
 ## Did not work
+
 - Sending only one whole picture a frame. One alone still makes a frame of 30 to 40 ms.
 - The first version read the size of a picture after the browser had closed it. The size is 0 then, and every late picture stayed black. The unit test missed it because its pictures kept their size. They lose it now, as real ones do.
 
