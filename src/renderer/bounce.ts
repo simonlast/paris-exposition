@@ -94,7 +94,8 @@ const skins: Record<string, [number, number, number, number]> = {
   'Hall of Austria': [0.24, 0.22, 0.16, 0.14],
   'Austrian reception room': [0, 0, 0, 0.26],
   'Austrian show halls': [0, 0.28, 0.12, 0],
-  'Austrian paper room': [0, 0.27, 0, 0],
+  'Austrian paper room': [0, 0.27, 0.42, 0],
+  'Porch of West Africa': [0.65, 0.65, 0, 0],
 }
 // Whatever faces outwards in that skin belongs to the street, and in its first hand's breadth
 // also what lies level, as the tops of mouldings.

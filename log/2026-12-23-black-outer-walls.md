@@ -11,3 +11,5 @@
 ## Open
 
 - A room measured to the outer face of its walls will do this again. Measure to the inner face, or add its skin.
+
+Later the same day: the sides of the porch of West Africa and the show front beside Austria's paper room were the last real ones, 13 m² together. `tools/roomWalls.mjs` still names Lalique's hall and dining room, but their roofs, which it does not load, cover those faces. Nancy has 6 m² above three metres.
