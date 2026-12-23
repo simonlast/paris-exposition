@@ -80,13 +80,14 @@ export const lamps = [
   [-1.58, 5.37],
   [20.08, -3.4],
 ] as const
-export const platform = { left: 4.7, right: 18.75, far: -2.5, near: 4.1, y: 0.29 }
+// The columns stand 4.4 m apart across it: both A47186S and A47224S fit only so (tools/toyCase.py).
+export const platform = { left: 4.7, right: 18.75, far: -2.13, near: 3.73, y: 0.29 }
 export const mill = { x: -9.05, z: 0.9, left: -14.8, right: -4.4, far: -2.4, near: 4.3, y: 0.62 }
 export const columns = [
-  [5.42, -1.75],
-  [18.28, -1.8],
-  [5.45, 3.4],
-  [18.28, 3.35],
+  [5.42, -1.41],
+  [18.28, -1.41],
+  [5.45, 3.01],
+  [18.28, 3.01],
 ] as const
 // Wire basket by the pavilion (A47247).
 export const basket = [6.1, 5.35] as const
@@ -98,7 +99,8 @@ export const pickets = [
 
 type Box = readonly [l: number, r: number, far: number, near: number]
 const boxes: readonly Box[] = [
-  [9.6, 15.4, -1.7, 3.35],
+  [8.9, 14.45, -0.78, 2.38],
+  [14.3, 14.75, -0.37, 1.97],
   [mill.left - 4.2, mill.right, mill.far, mill.near],
   [-13, -7, -11, -7.3],
   [-13, -7, 9.4, 13],

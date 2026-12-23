@@ -10,7 +10,7 @@
 - The body is one TRELLIS run from a cleaned cut-out of the plate. The clean face of that run stayed. Its stepped hat went, and the bob was carved into the distance field of the figure: half widths read from the plate, depth from A45594S.
 - Two fresh critics saw her numbered sheet among others, without knowing which was new. Neither found a joint fault. The first gave 2.5 and named the blank back of the robe and the torn sleeve tips. With both mended the second gave 1.5, the best of four sheets.
 
-- Small white dashes ran along her creases, in the shade of the awning. The shortcut that skips the sun's shadow on faces turned from the sun asked a block of four pixels to agree. A card that takes one difference for the whole block sees only two of them, so lit pixels beside two dark ones lost their shadow. Now only lit pixels have a say (`sharedLight` in `src/renderer/shadow.ts`). It helps every curved thing in shade.
+- Small white dashes ran along her creases, in the shade of the awning. The shortcut that skips the sun's shadow on faces turned from the sun asked a block of four pixels to agree. A card that takes one difference for the whole block sees only two of them, so lit pixels beside two dark ones lost their shadow. Now only lit pixels have a say (`litMean` in `src/renderer/shadow.ts`, which main had reached separately). It helps every curved thing in shade.
 
 ## Did not work
 - Four wrong guesses at the dashes: polish, the reading of the surface map, the stored sky light, and `pow` of a negative number. Six copies side by side, each with one part of the material taken away, found the cause in one load. A camera that stays put reuses the last picture, so look away between two tries.

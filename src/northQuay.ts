@@ -514,9 +514,10 @@ function gateReveal(
     [-0.26, 0.125, 0.28],
     [-0.145, 0.26, 0.35],
     [0.11, 0.19, 0.208],
-    [1.05, 0.177, 0.245],
   ])
     s.block(0, y, d - 0.53, 6.52, h, 1.06, 0.018)
+  // The hand rail is no deeper than its posts, or it reaches into the head of the stairs.
+  s.block(0, 1.05, 0, 6.52, 0.177, 0.55, 0.018)
   s.block(0, 0.22, 0, 0.76, 0.859, 0.44, 0.019)
   for (const sign of [-1, 1]) {
     s.block(sign * 2.97, 0.22, 0, 0.53, 0.862, 0.49, 0.023)
@@ -566,7 +567,8 @@ export function southwestGate(scene: T.Scene, mat: T.MeshStandardMaterial) {
   s.add(walk.rotateX(-pi / 2).translate(0, -0.434, 0), 0.82)
   s.block(-29.3, 0.08, 12.95, 1.75, 1.04, 0.6, 0.022)
   s.block(-29.3, 1.08, 12.95, 1.8, 0.17, 0.7, 0.02)
-  s.block(-33.6, 0.08, 17.55, 0.8, 1.08, 1.05, 0.022)
-  s.block(-33.6, 1.12, 17.55, 0.92, 0.17, 1.17, 0.02)
+  // This pier stops short of the stairs, whose head lies just behind it.
+  s.block(-33.6, 0.08, 17.42, 0.8, 1.08, 0.79, 0.022)
+  s.block(-33.6, 1.12, 17.42, 0.9, 0.17, 0.89, 0.02)
   s.finish(root, mat).name = 'Southwest gate walls'
 }

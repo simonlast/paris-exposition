@@ -130,7 +130,8 @@ export function pressedGlass() {
            totalEmissiveRadiance+=(.5*behind(p,back+1e-4)+.25*behind(p,normalize(back+vec3(.4,.35,-.4)))
              +.25*behind(p,normalize(back+vec3(-.4,-.25,.4))))*mix(.3,.075,up*up)*(.15+1.2*body);
            diffuseColor.rgb*=.2;
-           totalEmissiveRadiance*=${loftLight}*(1.+near*(.22*speck(stand*420.)+.16*speck(stand*170.)));
+           // In A46182S the vase is nearly as light as the wall and as warm as the room.
+           totalEmissiveRadiance*=vec3(1.95,1.8,1.5)*${loftLight}*(1.+near*(.22*speck(stand*420.)+.16*speck(stand*170.)));
          }`,
       )
   }

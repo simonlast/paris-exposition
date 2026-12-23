@@ -6,13 +6,6 @@
  },
  "photos": [
   {
-   "id": "A47917S",
-   "score": 88,
-   "guess": "x -195, z -89, yaw 38, looking north-east. Fair: the ESPAÑA front faces the avenue (see A47915S and A45638S) and the west end is on the left",
-   "why": "Spain whole from the corner, with bare trees so the towers and both sides are clear",
-   "owner": "Italy and the outer pavilions"
-  },
-  {
    "id": "CNAM-II-26",
    "score": 83,
    "guess": "Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first",
@@ -1178,6 +1171,10 @@
   {
    "id": "A45402",
    "why": "near-copy of A45647S, three weeks earlier"
+  },
+  {
+   "id": "A47917S",
+   "why": "same corner as RP-F-2012-96-156, which is located; used for its colours"
   }
  ]
 }
