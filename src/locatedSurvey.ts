@@ -331,6 +331,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45591S',
+    ev: 0.6,
     preview: true,
     name: 'Lambert garden · Towards the south',
     stop: 3,
