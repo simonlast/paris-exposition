@@ -433,8 +433,9 @@ export function arcadePlanter(x: number, z: number, { y = 0, radius = 0.36 } = {
   grow('begonia', rim)
 }
 
-// A close row of bushes on a ledge along x, bulging over the edge at +z. It
-// rises and falls slowly along the wall but never opens. A45587S.
+// A close row of bushes on a ledge along x. It keeps an almost level top, stands
+// back from the coping and never hangs over it, in June (A45587S) as in
+// September (A47152S).
 export function terraceRow(
   x: number,
   y: number,
@@ -443,22 +444,21 @@ export function terraceRow(
   { depth = 0.38, rise = 0.54 } = {},
 ) {
   const r = dice(x + long, y + 3 * z)
-  const n = Math.max(2, Math.round(long / 0.25))
+  const n = Math.max(2, Math.round(long / 0.19))
   const lot = (back: boolean): Seedling[] =>
     Array.from({ length: n }, (_, i) => {
       const px = x + ((i + 0.5 + 0.6 * (r() - 0.5)) / n - 0.5) * long
       const size = (rise / 0.6) * (0.92 + 0.22 * r())
-      const swell = 0.12 * drift(1.4 * px + 5 * y, z)
+      const swell = 0.06 * drift(1.4 * px + 5 * y, z)
       return {
         x: px,
         y: y - 0.03,
-        z: z + (back ? -0.22 : 0.3) * depth + 0.06 * (r() - 0.5),
+        z: z + (back ? -0.28 : 0.12) * depth + 0.06 * (r() - 0.5),
         size,
-        height: size * (0.98 + swell + 0.2 * (r() - 0.5)) * (back ? 1.08 : 0.86),
+        height: size * (0.98 + swell + 0.12 * (r() - 0.5)) * (back ? 1.04 : 0.92),
         turn: 6.3 * r(),
-        // The front plants lie out over the coping.
-        tilt: new T.Vector3(0.3 * (r() - 0.5), 1, back ? 0.05 : 0.45 + 0.35 * r()).normalize(),
-        colour: [0xc25a45, 0xcf7a62, 0xb84a3a, 0xd99a84][Math.floor(4 * r())],
+        tilt: new T.Vector3(0.2 * (r() - 0.5), 1, back ? 0 : 0.1 + 0.12 * r()).normalize(),
+        colour: [0xb9776c, 0xc48d80, 0xad6a60, 0xcfa294][Math.floor(4 * r())],
         shade: back ? 0.15 : 0,
       }
     })
