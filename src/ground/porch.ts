@@ -43,16 +43,16 @@ Ground porchSlabs(vec2 p,vec2 dx,vec2 dy,vec2 in_,vec4 wear){
   vec2 round_=1.-smoothstep(wide,wide+.014,edge);
   Ground g=hexGround(p*.9+vec2(own,other)*5.,dx*.9,dy*.9,FACE);
   float grain=dot(g.colour,vec3(.33))/.43;
-  vec3 face=vec3(.52,.492,.44)*(.85+.25*own)*mix(vec3(1.),vec3(1.015,1.,.965),third)*(.72+.28*grain);
+  vec3 face=vec3(.505,.487,.45)*(.85+.25*own)*mix(vec3(1.),vec3(1.015,1.,.965),third)*(.72+.28*grain);
   // Clouds in the cast, and stains that stop at the joint.
   face*=.93+.14*broad.b;
   // Feet keep a band along the middle clean. Dust stays by the wall, in the lee of
-  // the posts and in the joints. The broom drew it out along the walk.
+  // the posts and in the joints. No streaks: they made planks of the slabs.
   float deep=p.x>0.?${f(0.19 - east.wall)}:${f(0.19 - (line.west.wall - line.west.post))};
   vec2 post=vec2(in_.x-.19,(fract(bay+.5)-.5)*${f(pitch)});
   float foot=1.-smoothstep(.2,.62,length(max(abs(post)-.12,0.))+.3*(broad.g-.5));
   float wall=1.-smoothstep(.02,.42,deep-in_.x+.25*(broad.b-.5));
-  float swept=texture(wearMap,p*vec2(1.7,.11)+.2).b, trod=smoothstep(.5,1.5,in_.x)*(1.-smoothstep(deep-1.5,deep-.6,in_.x));
+  float swept=texture(wearMap,p*.39+vec2(own,third)).b, trod=smoothstep(.5,1.5,in_.x)*(1.-smoothstep(deep-1.5,deep-.6,in_.x));
   float dust=clamp(.95*foot+1.05*wall+.34*(1.-trod)*smoothstep(.35,.8,swept)+.16*smoothstep(.5,.85,swept),0.,.9);
   dust*=.55+.6*fine.b;
   g.colour=mix(face,dustTone*(.72+.2*fine.g),.88*dust);
@@ -61,7 +61,7 @@ Ground porchSlabs(vec2 p,vec2 dx,vec2 dy,vec2 in_,vec4 wear){
   Ground grit=hexGround(p,dx,dy,GRIT);
   float lies_=smoothstep(-.04,.05,grit.height-1.+strewn*(.35+.75*broad.r));
   g.colour*=1.+.07*max(round_.x,round_.y)*(1.-joint);
-  float fill=mix(.42,.86,smoothstep(.3,.75,texture(wearMap,p*.63+.4).b+.5*dust));
+  float fill=mix(.6,.9,smoothstep(.3,.75,texture(wearMap,p*.63+.4).b+.5*dust));
   g.colour=mix(g.colour,dustTone*fill,joint);
   g.colour=mix(g.colour,dustTone*(.45+.55*grit.colour/.4),.85*lies_);
   // Each slab leans its own way by up to 4 mm in a metre, and dips where it settled.

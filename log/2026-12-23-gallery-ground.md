@@ -15,6 +15,9 @@ Photographs: A45557S, with A45594S and A45595S for the same gallery.
 - Slow patches alone. The numbers matched, but the path looked like smeared cloud. What the eye reads in the plate is clods and kicked-out hollows of 5 to 15 cm, so what is wider now counts for a third (`clods()`).
 - A joint between slab and kerb along the old edge. It ran under the lip of the casting and was hidden. The sheet now covers the kerb too.
 
+- Dust swept out in long streaks along the arcade. It ran on over the joints and made planks of the slabs.
+- Dark hollows seen from arm's length. They look like damp or mould, so up close they fade and the stones' own shade is left.
+
 ## Inferred
 
 - How far each slab is off, and where the dust lies on them. The plate shows the size of the slabs, their tone and their thin joints.
