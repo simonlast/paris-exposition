@@ -19,5 +19,5 @@ Photographs: A47096S (tubs in sun), A46158S, A45557S, A45594S, A45595S (roof edg
 
 ## Open
 
-- The leaves near by are still about 1.5 times lighter in their shadows than the plate without its haze.
+- The last step, leaves 15% and lawns 15% darker for the brighter walking light, was judged at Lambert's lawn from standing height, not measured against A47096S again.
 - A45557S itself did not finish drawing in the container. It was judged from the same spot with a wider lens.

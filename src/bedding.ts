@@ -2241,7 +2241,7 @@ function beddingMaterial(clock: { value: number }) {
           tissue=mix(tissue,vec3(grey),.2*leafy);
           // In the sun of A47096S leaves come out olive: as much red as green, and
           // half the blue, once the haze of the plate is taken off.
-          tissue*=mix(vec3(1.),vec3(1.1,1.,.8),leafy);
+          tissue*=mix(vec3(1.),vec3(.92,.86,.7),leafy);
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
@@ -2295,7 +2295,7 @@ function beddingMaterial(clock: { value: number }) {
           float turf=1.-step(.5,abs(vPlant.y-4.));
           // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
           // and more in A47096S).
-          reflectedLight.directDiffuse*=mix(1.,1.2,turf);
+          reflectedLight.directDiffuse*=mix(1.,1.02,turf);
           #if NUM_DIR_LIGHTS > 0
             // Against the sun its light comes through the blades.
             reflectedLight.directDiffuse+=turf*open*glow*.8*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
