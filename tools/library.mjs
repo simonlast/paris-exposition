@@ -27,6 +27,19 @@ export const translators = () =>
       .map(digestOf)
       .join(),
   )
+// What decides on the ways of drawing, besides the scene.
+export const drawers = () =>
+  digest(
+    [
+      'src/marquetry/ahead.ts',
+      'src/marquetry/gl.ts',
+      'src/marquetry/shows.ts',
+      'tools/pretend.js',
+      'tools/waysPage.js',
+    ]
+      .map(digestOf)
+      .join(),
+  )
 // The squares of the large shadow map, if they were drawn from the shapes that are there, and
 // the shaders of the whole fair.
 const shadeList = join(folder, 'shade/made.json')
@@ -52,21 +65,35 @@ export function library() {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
         return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""'
-      // One after the other, as each takes much memory. The pieces are cut from the first.
+      // One after the other, as each takes much memory. One that was stopped for lack of it has
+      // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
       if (!fits())
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeLibrary.mjs'), {
             execArgv: ['--max-old-space-size=10000'],
           })
-          child.on('exit', (code) => (code ? reject(Error('Could not cut the shapes')) : resolve()))
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not cut the shapes')) : resolve(),
+          )
         })
       if (!shadeOf() && !process.env.WITHOUT_SHADE)
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeShade.mjs'), {
             env: { ...process.env, SHAPES: '', WITHOUT_SHADE: '1' },
           })
-          child.on('exit', (code) => (code ? reject(Error('Could not draw the shade')) : resolve()))
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not draw the shade')) : resolve(),
+          )
+        })
+      if (!process.env.WITHOUT_SHADE && !process.env.WITHOUT_WAYS && shadeOf().ways !== drawers())
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeWays.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not list the ways to draw')) : resolve(),
+          )
         })
       const { files: squares, shaders } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
       const shade = squares.map((file) => 'shade/' + file)
