@@ -118,6 +118,7 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Japan | A46150S | Board with a rising sun, dark letters | Done. Shapes of the letters inferred |
 | Porte d'Orsay | A45693S | Pale gilt on the dark rim | Done, every letter measured |
 | SOUVENIRS, hut by Italy | A47918S, A47919S | Dark paint on a white board | Done |
+| Visits stand: VISITE DE PARIS, S.I.P., T C R P | A47136S | Dark paint on pale boxes. The far sides repeat the near ones | Done |
 | Nicolas, rue Fabert | A48046S | Printed banner, drawn by `tools/signs/nicolas.py` | Done. A winter notice hides the upper half of the first line, which is drawn on from the lower half |
 | Class 7 door | A47983 | Pale gilt, one broad stroke, tall L | Done. Middle of the second word inferred |
 | Nancy, Roubaix | A46213S, A46200 | Cut in plaster, and painted with dots on the I | Done, every letter measured |
