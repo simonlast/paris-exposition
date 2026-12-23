@@ -39,8 +39,8 @@ import { deck, facing, straight } from './tousShell.ts'
 // The school of the French village, in rough cement of one warm grey: a porch on
 // two round columns, a flat roof far out over it with a string of bulbs along its edge, and an
 // octagon with panels of tile at the corner.
-export const render = 0xb9ae9c
-const concrete = 0xaca294
+export const render = 0xc3b9a7
+const concrete = 0xb7ae9f
 export const iron = 0x2c3350
 const slate = 0x34406a
 const cream = 0xc9a97a
@@ -74,7 +74,7 @@ function planters(f: Form) {
       return [x + r * Math.cos(t), z - r * Math.sin(t)]
     }
     for (let k = 0; k < 6; k++)
-      facing(f, at(k + 1), at(k), (w) => {
+      facing(f, at(k), at(k + 1), (w) => {
         const [y, h] = [terrace.top + 0.004, 0.22]
         f.use('stucco', 0xddd6c2)
         f.quad(
@@ -142,7 +142,7 @@ function stained(f: Form, a: P, b: P, low: number, top: number, seed: number, de
       const s = 1 - deep * t * (0.45 + 0.4 * wet) + 0.03 * Math.sin(x * 3.3 + heights[k] * 5)
       return [base.r * s, base.g * s, base.b * s * (1 + 0.04 * t)]
     }
-    f.use('roughcast', concrete)
+    f.use('stucco', concrete)
     for (let i = 0; i < n; i++)
       for (let k = 1; k < heights.length; k++) {
         const [l, r] = [(i * long) / n, ((i + 1) * long) / n]
@@ -151,7 +151,7 @@ function stained(f: Form, a: P, b: P, low: number, top: number, seed: number, de
         f.tri([l, y0, 0], [r, y0, 0], [r, y1, 0], undefined, undefined, [A, B, C])
         f.tri([l, y0, 0], [r, y1, 0], [l, y1, 0], undefined, undefined, [A, C, D])
       }
-    f.use('roughcast', concrete)
+    f.use('stucco', concrete)
   })
 }
 function walls(f: Form) {
@@ -255,12 +255,12 @@ function walls(f: Form) {
     shade(f, l, r, slot.y[0], slot.y[1], -0.24, 0.12)
     // The ledge under the window: two slabs, the lower one shorter and set back.
     const m = (l + r) / 2
-    f.use('roughcast', render, 1.03)
+    f.use('stucco', render, 1.03)
     f.box(m + 0.02, 2.79, 0.1, 1.06, 0.1, 0.34, 0.012)
-    f.use('roughcast', render, 0.92)
+    f.use('stucco', render, 0.92)
     f.box(m + 0.02, 2.7, 0.07, 0.86, 0.09, 0.24, 0.012)
     // A shallow sunk panel under it.
-    f.use('roughcast', render, 0.86)
+    f.use('stucco', render, 0.86)
     f.box(m - 0.2, 0.4, 0.004, 0.02, 2.06, 0.02)
     f.box(m + 0.02, 2.44, 0.004, 0.46, 0.02, 0.02)
     f.use('oak', 0x4a2a26)
@@ -343,7 +343,7 @@ function porchBack(f: Form) {
     ...doorways.map(([a, b]) => gap(u(a), u(b), door.light[0], door.light[1])),
     ...porchWindows.map(([a, b]) => gap(u(a), u(b), high.y[0], high.y[1])),
   ]
-  const grey = 0x99968f
+  const grey = 0xaba698
   const paint = (l: number, r: number, gaps: readonly Gap[]) => {
     const plain = { f, curve: () => 0, tone: () => 1 }
     for (const [colour, y0, y1, out] of [
@@ -524,7 +524,7 @@ export function lamp(f: Form, x: number, z: number, y: number) {
 // Round shafts with two rings under a square block, straight on a low square foot.
 function columns(f: Form) {
   for (const [x, z] of portico.columns) {
-    f.use('roughcast', render, 1.02)
+    f.use('stucco', render, 1.02)
     f.box(x, 0, z, 0.44, 0.09, 0.44, 0.01)
     const r = 0.187
     f.lathe(
@@ -570,11 +570,11 @@ function tower(f: Form) {
       const holes: Gap[] = [gap(l, r, mosaic.y[0], mosaic.y[1])]
       if (main) holes.push(gap(line[2][0] - slot.x[1], line[2][0] - slot.x[0], wall.top, slot.y[1]))
       const low = wall.top
-      skin(plain, 'roughcast', render, gap(0, long, low, cornice.foot), holes)
+      skin(plain, 'stucco', render, gap(0, long, low, cornice.foot), holes)
       const m = (l + r) / 2
       panel(f, l, r, long > 1.9 ? [m - 0.55, m + 0.55] : [m])
       if (main) {
-        f.use('roughcast', render, 0.95)
+        f.use('stucco', render, 0.95)
         const [a0, b0] = [line[2][0] - slot.x[1], line[2][0] - slot.x[0]]
         f.quad([a0, slot.y[1], 0], [b0, slot.y[1], 0], [b0, slot.y[1], -0.3], [a0, slot.y[1], -0.3])
         f.quad([a0, wall.top, -0.3], [a0, wall.top, 0], [a0, slot.y[1], 0], [a0, slot.y[1], -0.3])
@@ -599,11 +599,11 @@ function crown(f: Form, line: readonly P[], out: number) {
   for (let i = 1; i < line.length; i++) {
     const [a, b, A, B, p, q] = [line[i - 1], line[i], edge[i - 1], edge[i], inner[i - 1], inner[i]]
     const v = ([x, z]: P, y: number): XYZ => [x, y, z]
-    f.use('roughcast', render, 0.96)
+    f.use('stucco', render, 0.96)
     f.quad(v(p, foot), v(q, foot), v(b, foot - 0.1), v(a, foot - 0.1))
     f.use('stucco', 0x84604a)
     f.quad(v(p, foot), v(q, foot), v(q, band), v(p, band))
-    f.use('roughcast', 0xc7bfb0)
+    f.use('stucco', 0xc7bfb0)
     f.quad(v(A, band), v(B, band), v(B, top), v(A, top))
     f.quad(v(p, band), v(q, band), v(B, band), v(A, band))
     bulbs(f, v(outset(line, out - 0.02)[i - 1], band), v(outset(line, out - 0.02)[i], band))
@@ -648,7 +648,7 @@ function roofs(f: Form) {
   const line = eave.line as readonly P[]
   const { low, top } = eave
   // The slab of the eaves, with a dark course of stains on its edge.
-  f.use('roughcast', concrete, 0.98)
+  f.use('stucco', concrete, 0.98)
   deck(
     f,
     [...line, [wing.west, wing.north], [octagon[0][0], wing.north], octagon[1], [0.2, 28.3]],
@@ -661,7 +661,7 @@ function roofs(f: Form) {
       const n = Math.ceil(long / 0.12)
       for (let k = 0; k < n; k++) {
         const [a, b] = [(k * long) / n, ((k + 1) * long) / n]
-        f.use('roughcast', 0xbdb4a4, 0.62 + 0.42 * Math.min(1, f.random() * 1.7))
+        f.use('stucco', 0xbdb4a4, 0.62 + 0.42 * Math.min(1, f.random() * 1.7))
         f.quad(
           [a, top - 0.035, 0.004],
           [b, top - 0.035, 0.004],
@@ -669,13 +669,13 @@ function roofs(f: Form) {
           [a, top + 0.004, 0.004],
         )
       }
-      f.use('roughcast', 0xc2b9a9)
+      f.use('stucco', 0xc2b9a9)
       f.box(long / 2, low - 0.012, 0.004, long, 0.05, 0.03, 0.006)
       if (i > 0 && i < edge.length) bulbs(f, [0, low - 0.01, 0.002], [long, low - 0.01, 0.002])
     })
   // Ribs under the front eaves, deepest at the wall.
   for (const x of eave.ribs) {
-    f.use('roughcast', concrete, 0.93)
+    f.use('stucco', concrete, 0.93)
     const [z0, z1] = [front, 26.42]
     const w = 0.1
     const s = (z: number, y: number, side: number): XYZ => [x + side * w, y, z]
@@ -726,13 +726,13 @@ function flankOf(f: Form) {
     tone: rain(12),
   })
   facing(f, a, b, () => {
-    f.use('roughcast', render, 0.9)
+    f.use('stucco', render, 0.9)
     f.quad([at(n0), foot, -0.22], [at(n1), foot, -0.22], [at(n1), head, -0.22], [at(n0), head, -0.22])
-    f.use('roughcast', render, 0.96)
+    f.use('stucco', render, 0.96)
     f.quad([at(p0), low, -0.035], [at(p1), low, -0.035], [at(p1), high, -0.035], [at(p0), high, -0.035])
     // The box is a half round trough of cement that tapers to its foot.
     const m = (at(n0) + at(n1)) / 2
-    f.use('roughcast', concrete)
+    f.use('stucco', concrete)
     const w = 0.52
     const rim = 0.24
     const section = [
@@ -760,7 +760,7 @@ function under(f: Form) {
     [wall.southWest, back],
     [wall.west, front],
   ]
-  f.use('roughcast', concrete, 0.8)
+  f.use('stucco', concrete, 0.8)
   deck(f, line, wall.under - 0.02, wall.under + 0.08)
   const ground = -2.05
   const splay = (x: number, z: number, dx: number, dz: number) => {
@@ -779,7 +779,7 @@ function under(f: Form) {
     f.tri(p(0, y - h, -1), p(w, y, -1), p(0, y, -1))
   }
   for (const [x, z] of piers) {
-    f.use('roughcast', concrete, f.vary(0.03))
+    f.use('stucco', concrete, f.vary(0.03))
     f.box(x, ground, z, 0.52, wall.under - ground, 0.52, 0.012)
     for (const [dx, dz] of [
       [1, 0],
@@ -812,7 +812,7 @@ function terraceOf(f: Form) {
     const foot = -0.74
     for (let i = 1; i < line.length; i++) {
       stained(f, line[i - 1], line[i], foot, top, seed + i)
-      f.use('roughcast', concrete, 0.9)
+      f.use('stucco', concrete, 0.9)
       facing(f, line[i - 1], line[i], (w) =>
         f.quad([0, -2.05, 0], [w, -2.05, 0], [w, foot, 0], [0, foot, 0]),
       )
@@ -821,7 +821,7 @@ function terraceOf(f: Form) {
     stained(f, inner[0], line[0], foot, top, seed + 9)
     const n = line.length - 1
     stained(f, line[n], inner[n], foot, top, seed + 10)
-    f.use('roughcast', concrete, 1.05)
+    f.use('stucco', concrete, 1.05)
     deck(f, [...line, ...[...inner].reverse()], top - 0.05, top + 0.004)
   }
   ring(
@@ -840,7 +840,7 @@ function terraceOf(f: Form) {
   ring([[right[1], front], ...bend, [right[0], near]], 4.1)
   // Four worn steps, each wider than the one over it.
   for (const [w, e, z, y] of [...steps].reverse()) {
-    f.use('roughcast', 0xb8b0a2, f.vary(0.03))
+    f.use('stucco', 0xb8b0a2, f.vary(0.03))
     f.box((w + e) / 2, -0.8, (z + near + 0.4) / 2, e - w, y + 0.8, near + 0.4 - z, 0.02)
   }
 }

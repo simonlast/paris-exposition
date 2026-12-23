@@ -8,8 +8,8 @@ import { mosaic } from './ecolePlan.ts'
 type V = [x: number, y: number]
 const repeat = 1.1
 const cream = 0xd0c8b8
-const blues = [0x4a5470, 0x535d78, 0x434c68, 0x5b6580]
-const bricks = [0x8a4a36, 0x94523c, 0x7d4130, 0x9a5a44]
+const blues = [0x626a80, 0x6c7488, 0x5a6278, 0x767d8e]
+const bricks = [0x946050, 0x9c6a57, 0x885444, 0xa4735f]
 const middle = 0.6
 const half = { x: 0.312, y: 0.342 }
 const fan = { y: middle - 0.672, wide: 0.68 }
