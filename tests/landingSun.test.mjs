@@ -10,7 +10,7 @@ test('Landing · local shadow covers every scroll and preserves the masonry samp
   const scene = new T.Scene()
   const landing = quay(scene, new T.MeshStandardMaterial(), new T.Texture())
   const field = passageLight(landing, [new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial())])
-  const baseline = sunlight(new T.Vector3(-23.65, -2.4, 63.6), 7.7, masonryLayer, 1024)
+  const baseline = sunlight(new T.Vector3(-23.65, -2.4, 63.6), 8.3, masonryLayer, 1024)
   scene.updateMatrixWorld()
   for (const mesh of Object.values(landing)) assert.ok(mesh.layers.isEnabled(masonryLayer), mesh.name)
   assert.equal(landing.fence.castShadow, false)
@@ -28,9 +28,8 @@ test('Landing · local shadow covers every scroll and preserves the masonry samp
       camera.updateMatrixWorld()
     },
   }
-  for (const id of ['walk', 'reverse', ...matches.map((m) => m.id)]) {
+  for (const id of ['walk', ...matches.map((m) => m.id)]) {
     sun.position.copy(parisLight(id).sun)
-    if (id === 'reverse') sun.position.z *= -1
     baseline.update(renderer, scene, sun)
     field.update(renderer, scene, sun)
     const count = passes

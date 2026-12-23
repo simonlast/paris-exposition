@@ -1,6 +1,6 @@
 import { setSmoothNormals } from './geometry/mold.ts'
 import * as T from 'three'
-import { gildedGroup, type Gilding } from './gilding.ts'
+import { gildedGroup, tarnished, type Gilding } from './gilding.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { pylons, rad } from './model.ts'
 
@@ -647,9 +647,9 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
           `
       #include <metalnessmap_fragment>
       if(pierHeight>18.15){
-        diffuseColor.rgb=vColor.rgb*vec3(.845,.553,.147);
-        roughnessFactor=.34;
-        metalnessFactor=.84;
+        diffuseColor.rgb=vColor.rgb*vec3(${tarnished.toArray().map((v) => v.toFixed(3))});
+        roughnessFactor=.5;
+        metalnessFactor=.28;
       }`,
         )
   }

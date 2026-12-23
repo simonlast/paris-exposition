@@ -28,16 +28,15 @@ test('Free headroom and measured rises on the three Galeries Lafayette approache
     const roof = hit(x, h + 0.18, z, 0, 1, 0)
     assert.ok(!roof || roof.y > h + 2.16)
   }
-  for (let i = 0; i < 54; i++) {
-    const x = -11.13 + i * 0.1
+  for (let x = -11.13; x < glassX - 0.64; x += 0.1) {
     for (const z of [-1.359, 0, 1.359]) step(x, z)
   }
   // The physical treads extend beyond the collision limit to the portal.
   for (const [x, h] of [
     [-10.166, 1.49 / 9],
-    [-7.752, 1.49],
-    [-7.266, 1.49 + 1.33 / 8],
-    [-5.306, 2.82],
+    [-8.0, 1.49],
+    [-7.8, 1.49 + 1.33 / 8],
+    [-5.86, 2.82],
   ])
     near(hit(x, 3.53, 0, 0, -1, 0).y, h)
   assert.ok(maitriseHit(glassX - 0.11, 0, 0.45))
@@ -83,9 +82,9 @@ test('Each side porch leads up into its lobby', () => {
       }
 })
 test('Three northern lights and a lozenge, one broad southern light', () => {
-  // The painted panes are pooled apart, so look for the frames round them.
+  // The painted panes are pooled apart, so look for the thin dark edge round them.
   const face = (x, z, y) => Math.abs(hit(x, y, z, 0, 0, -Math.sign(z)).z)
-  for (const x of [-1.478, -1.062, -0.85, 0.85, 1.062, 1.478, 2.57, 3.43])
+  for (const x of [-1.493, -1.047, -0.864, 0.864, 1.047, 1.493, 2.556, 3.444])
     assert.ok(face(x, -11, 2.443) > 10.03, x)
   for (const x of [-1.28, 1.62, 3]) near(face(x, 11, 2.443), 10)
   for (const x of [-0.68, 1.28]) assert.ok(face(x, 11, 2.443) > 10.03, x)

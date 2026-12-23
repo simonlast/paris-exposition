@@ -1,0 +1,100 @@
+import { bush, conifer, cone, grassPlot, hedge, petals, soil, sow } from './gardens.ts'
+import { group } from './kit.ts'
+import { avenueLamp, tallLamp } from './honour/street.ts'
+import { across, lamps, northLawn, ribbonLawn, ribbons, shrubbery, smallLamps, wingBed, type Spot } from './plazaPlan.ts'
+
+// Planting and lamps of the avenue behind the Porte d'honneur. The outlines and
+// where they come from are in plazaPlan.ts.
+const wave = (n: number) => {
+  const v = Math.sin(n * 127.1) * 43758.5453
+  return v - Math.floor(v)
+}
+const turf = 0.07
+const flat = () => turf
+// Low clipped edging along an outline.
+function edging(line: Spot[], closed = true) {
+  const n = line.length
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [a, b] = line[i],
+      [c, d] = line[(i + 1) % n]
+    const long = Math.hypot(c - a, d - b)
+    group((a + c) / 2, 0, (b + d) / 2, (-Math.atan2(c - a, d - b) * 180) / Math.PI, () => hedge(0, 0, 0.34, long + 0.3, 0.36, 0))
+  }
+}
+// White bedding plants, close enough to read as a band from the avenue.
+function ribbon(line: Spot[], seed: number) {
+  const at: [number, number, number, number, number][] = []
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = line[i - 1],
+      [c, d] = line[i]
+    const long = Math.hypot(c - a, d - b)
+    const [u, v] = [(c - a) / long, (d - b) / long]
+    const n = Math.round(long / 0.19)
+    for (let k = 0; k < n; k++)
+      for (const side of [-0.13, 0.13]) {
+        const q = seed + i * 53 + k * 7.3 + side * 11
+        const t = ((k + 0.5 + 0.5 * (wave(q) - 0.5)) / n) * long,
+          o = side + 0.12 * (wave(q + 3) - 0.5)
+        at.push([a + u * t - v * o, turf, b + v * t + u * o, 0.62 + 0.25 * wave(q + 5), petals.white[Math.floor(4 * wave(q + 8))]])
+      }
+  }
+  sow('daisy', at)
+}
+// Evergreens and rhododendrons grown into one bank, low at the front and up to
+// the sills behind.
+function bank(line: Spot[], seed: number) {
+  const inside = (x: number, z: number) => {
+    let odd = false
+    line.forEach(([a, b], i) => {
+      const [c, d] = line[(i + 1) % line.length]
+      if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) odd = !odd
+    })
+    return odd
+  }
+  const front = (z: number) => (z > -232.7 ? 34.8 : 37.7)
+  const plants: { x: number; z: number }[] = []
+  let i = 0
+  for (let z = -253.9; z < -206.4; z += 1.32)
+    for (let k = 0; k < 7; k++) {
+      const q = seed + ++i * 3.7
+      const x = front(z) + 0.75 + k * 1.45 + 0.6 * (wave(q) - 0.5),
+        pz = z + 0.7 * (wave(q + 1) - 0.5) + (k % 2) * 0.6
+      if (!inside(x, pz) || !inside(x - 0.4, pz)) continue
+      plants.push({ x, z: pz })
+      const deep = x - front(z)
+      if (deep > 2 && wave(q + 2) > 0.52) conifer(x, pz, 0.8 + 0.5 * wave(q + 3), 2.6 + 2.6 * wave(q + 4))
+      else bush(x, pz, 0.85 + 0.35 * wave(q + 5), (deep < 1.6 ? 0.95 : 1.5) + 0.7 * wave(q + 6))
+    }
+  soil(plants, 0.9)
+}
+
+// The lawn with its white ribbons, or its mirror image across the avenue.
+export function ribbonPlot(west = false) {
+  const turn = west ? across : (line: Spot[]) => line
+  grassPlot('ribbon-lawn-' + west, turn(ribbonLawn), flat)
+  edging(turn(ribbonLawn))
+  for (const [i, line] of ribbons.entries()) ribbon(turn(line), 31 * i + (west ? 100 : 0))
+}
+
+export function plaza() {
+  ribbonPlot()
+  grassPlot('petit-north-lawn', northLawn, flat)
+  grassPlot('petit-wing-bed', wingBed, flat)
+  // Shrubs fill the corner that faces the steps, and one stands at the far end.
+  for (let i = 0; i < 26; i++) {
+    const t = wave(i * 2.3 + 1)
+    const x = 23.4 + 6.6 * t,
+      z = -306 - 8.6 * t - 3.4 * wave(i * 4.1)
+    bush(x, z, 0.9 + 0.4 * wave(i), 1.2 + 1.1 * wave(i + 9))
+  }
+  bush(30, -334.7, 1.3, 2.6)
+  cone(29.2, -333.4, 0.8, 2.8)
+  // Dark firs before the northern wing, one to every second bay, over low shrubs.
+  for (const z of [-314.6, -305.8, -297.9, -288.9]) {
+    conifer(42, z, 1.15, 4.4)
+    for (let i = 0; i < 5; i++) bush(42.2 - 0.9 * wave(z + i), z + 1.6 + i * 1.35, 0.9, 0.9 + 0.5 * wave(z - i))
+  }
+  bank(shrubbery, 5)
+  for (const [i, [x, z]] of lamps.entries()) tallLamp(x, z, 0, 90 + 4 * (i - 1))
+  for (const [x, z] of smallLamps) avenueLamp(x, z)
+}

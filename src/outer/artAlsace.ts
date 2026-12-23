@@ -14,7 +14,7 @@ import { galleryStairs, gallerySteps as steps } from './plan.ts'
 // report, the roof and its tower on the air photographs. See research/atlas/alsace.md.
 const blue = 0xa8adb0
 const pale = 0xdcdad0
-const white = 0xecebe3
+const white = 0xdfded6
 const stone = 0xcdcbc1
 const roofing = 0x8a8c8b
 const gilt = 0xc4b182
@@ -632,46 +632,13 @@ function passage(f: Form) {
             [r - 0.1, 2.4, -0.05],
             [l + 0.1, 2.4, -0.05],
           )
-          f.use('wood', 0x4d4436)
-          f.box((l + r) / 2, 0.6, -0.4, r - l, 0.03, 0.6)
+          // Dark behind the glass, since no picture shows what the shops held.
           f.use('wood', 0x2f2b26)
           f.quad([l, 0.6, -0.72], [r, 0.6, -0.72], [r, 2.45, -0.72], [l, 2.45, -0.72])
-          // Pots and dishes on two shelves, dim behind the glass. Their kind is inferred.
-          f.use('wood', 0x3d362b)
-          f.box((l + r) / 2, 1.42, -0.52, r - l - 0.5, 0.025, 0.28)
-          for (const [y, d] of [
-            [0.63, -0.4],
-            [1.445, -0.52],
-          ])
-            for (let i = 0; i < 5; i++) {
-              const x = l + 0.38 + ((r - l - 0.76) * i) / 4
-              const k = 0.8 + 0.5 * f.random()
-              f.use(
-                'tile',
-                [0x5a4334, 0x3f4c5c, 0x6b6250, 0x4a5a46, 0x6e4a35][(i * 2 + (y > 1 ? 1 : 0)) % 5],
-              )
-              f.lathe(
-                x,
-                d,
-                [
-                  [0, 0.045],
-                  [0.05, 0.075],
-                  [0.11, 0.08],
-                  [0.17, 0.045],
-                  [0.2, 0.04],
-                  [0.22, 0.052],
-                  [0.2, 0],
-                ].map(([h, w]) => [y + h * k * 1.2, w * (2 - k)]),
-                14,
-              )
-            }
-          // Folded curtain at each side.
-          f.use('plaster', 0x6f6455)
-          for (const e of [-1, 1])
-            for (let i = 0; i < 5; i++) {
-              const x = (e > 0 ? r - 0.2 : l + 0.2) - e * i * 0.05
-              f.box(x, 0.64, -0.2 - 0.02 * (i % 2), 0.05, 1.76, 0.03)
-            }
+          f.quad([l, 0.6, -0.06], [l, 0.6, -0.72], [l, 2.45, -0.72], [l, 2.45, -0.06])
+          f.quad([r, 0.6, -0.72], [r, 0.6, -0.06], [r, 2.45, -0.06], [r, 2.45, -0.72])
+          f.quad([l, 0.6, -0.06], [r, 0.6, -0.06], [r, 0.6, -0.72], [l, 0.6, -0.72])
+          f.quad([l, 2.45, -0.72], [r, 2.45, -0.72], [r, 2.45, -0.06], [l, 2.45, -0.06])
         }
         const [l, r] = span(at - 1.62, at - 2.83)
         f.use('plaster', shade)

@@ -70,7 +70,14 @@ await page.evaluate(async () => {
       (o) => o.isLOD && o.name === site.name && o.position.distanceTo(site) < 1e-3,
     )
     // Its own caster stays with it. A second cast set at the same spot does not.
-    for (const o of pieces) o.visible = o === whole || (!o.isLOD && o.position.distanceTo(site) < 1e-3)
+    // One carving in several casts is drawn whole, with this cast in the middle.
+    const carving = /^belgian-front-/.exec(cast)?.[0]
+    const beside = carving ? sites.filter((s) => s.cast.startsWith(carving)) : []
+    for (const o of pieces)
+      o.visible =
+        o === whole ||
+        (!o.isLOD && o.position.distanceTo(site) < 1e-3) ||
+        beside.some((s) => o.position.distanceTo(s) < 1e-3)
     scene.updateMatrixWorld(true)
     const box = new T.Box3().setFromObject(whole.levels[0].object, true)
     const middle = box.getCenter(new T.Vector3())
@@ -85,6 +92,9 @@ await page.evaluate(async () => {
       far: reach * 12,
     })
     sun.shadow.camera.updateProjectionMatrix()
+    // A flat panel needs a margin, or its wall shades itself in broad bands.
+    sun.shadow.normalBias = flat ? 0.02 : 0
+    sun.shadow.bias = flat ? -0.0006 : 0
     sun.target.position.copy(middle)
     const from = (turn, away, y) =>
       new T.Vector3(Math.sin(turn + front) * away, y, Math.cos(turn + front) * away)
@@ -109,7 +119,30 @@ await page.evaluate(async () => {
         eye: floor + 1.65,
         fov: (2.6 * Math.atan(reach / 1.6 / steps)) / rad,
       })
+    // What it stands on, as a plain block: without one a raised piece shows its underside.
+    const foot = new T.Box3()
+    const at = new T.Vector3()
+    whole.levels[0].object.traverse((o) => {
+      // A panel is an open sheet. Lit through its back, the lamp's shadow drew a step across it.
+      if (flat && o.material) o.material.shadowSide = T.DoubleSide
+      const p = o.geometry?.getAttribute('position')
+      for (let i = 0; p && i < p.count; i++) {
+        at.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)
+        if (at.y < box.min.y + size.y * 0.02) foot.expandByPoint(at)
+      }
+    })
+    const [wide, , deep] = foot.getSize(at).toArray()
+    const high = box.min.y - floor
+    const block = new T.Mesh(
+      new T.BoxGeometry(wide * 1.06, Math.max(high, 0.01), deep * 1.06),
+      new T.MeshStandardMaterial({ color: 0x9c988e, roughness: 0.9 }),
+    )
+    foot.getCenter(block.position).setY(box.min.y - Math.max(high, 0.01) / 2 - 0.002)
+    block.receiveShadow = true
+    block.layers.enableAll()
+    scene.add(block)
     views.forEach((v, i) => {
+      block.visible = !flat && high > 0.1 && v.eye !== undefined
       const c = new T.PerspectiveCamera(v.fov, 1, 0.02, 600)
       c.layers.enable(closeCity)
       const turn = v.turn * rad

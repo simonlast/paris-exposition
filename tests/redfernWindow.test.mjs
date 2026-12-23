@@ -5,10 +5,8 @@ import { redfernWindow } from '../src/redfernWindow.ts'
 
 const cube = new T.BoxGeometry(),
   plane = new T.PlaneGeometry()
-const m = Object.fromEntries(['stone', 'bronze', 'relief'].map((k) => [k, new T.MeshBasicMaterial()]))
-m.bareRoom = { plaster: new T.MeshBasicMaterial(), floor: new T.MeshBasicMaterial() }
-m.displayCase = Object.fromEntries(
-  ['wood', 'body', 'print', 'clear'].map((k) => [k, new T.MeshBasicMaterial()]),
+const m = Object.fromEntries(
+  ['stone', 'stucco', 'curtain', 'bronze', 'relief'].map((k) => [k, new T.MeshBasicMaterial()]),
 )
 m.glass = { redfern: { material: new T.MeshBasicMaterial() } }
 const parts = []
@@ -48,12 +46,10 @@ test('Redfern · clear flanks and opening, solid hinge carriers to underside of 
   }
   assert.equal(hits(0.348, 1.18)[0].object.material, m.bronze)
 })
-test('Redfern · the room behind the front is closed and holds nothing', () => {
-  for (let x = -2.65; x < 2.66; x += 0.1)
+test('Redfern · closed curtains behind every light', () => {
+  for (let x = -2.6; x < 2.61; x += 0.1)
     for (const y of [0.4, 1.32, 2.21, 3.3]) {
-      const list = hits(x, y)
-      assert.equal(list.at(-1).object.material, m.bareRoom.plaster)
-      for (const hit of list)
-        assert.ok(hit.point.z > -0.12 || hit.object.material === m.bareRoom.plaster)
+      const behind = hits(x, y).find((hit) => hit.point.z < -0.12)
+      assert.equal(behind.object.material, m.curtain)
     }
 })

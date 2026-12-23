@@ -151,37 +151,14 @@ function pavilion(p: Place) {
     return
   }
   if (kind === 'primavera') return primavera()
-  if (ref === '120') {
-    for (let i = 0; i < 6; i++) {
-      const x = ((i - 2.5) * w) / 6,
-        H = 6 + (i % 3)
-      box(x, 0, 0, w / 6 - 0.1, H, d, cream)
-      for (const j of both) {
-        box(
-          x + (j * w) / 24,
-          H + 0.85,
-          0,
-          w * 0.099,
-          0.28,
-          d + 0.6,
-          i % 2 ? 0x8c4531 : zinc,
-          0,
-          0,
-          -j * 0.47,
-        )
-        for (const y of [1, 4]) box(x + 2 * j, y, 0, 1.41, 1.75, d + 0.12, glass)
-      }
-      box(x, 0, 0, 1.5, 3, d + 0.2, dark)
-      box(x, H, 0, 4, 1.1, d, stone)
-    }
-    return
-  }
+  // The French village as a whole. Its houses stand on plots of their own.
+  if (ref === '120') return
   const low = ['hotel', 'maitrise', 'ussr', 'chalet'].includes(kind)
   // Its walls and roofs stand in backdrop/petitPalais.ts. Raise the dome here.
   if (kind === 'petit') {
     const { x, z, width: across, height: up } = petitRoof
     const axis = x - p.x
-    relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, cream)
+    relief('petit-drum', petitDrum, axis, 0, z - p.z, across, up, across, 0x99948a)
     relief('petit-slate', petitSlate, axis, 0, z - p.z, across, up, across, 0x565656)
     relief('petit-zinc', petitZinc, axis, 0, z - p.z, across, up, across, 0x8f918e)
     return

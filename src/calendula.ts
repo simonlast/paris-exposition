@@ -7,9 +7,9 @@ import { along, Kind, mix, shoot, smooth, V, type Rgb, type Weave } from './weav
 // too small to show is taken from modern photographs of the species: petals with
 // three teeth, a green cup of pointed bracts, broad soft leaves at the foot, and
 // seed heads of curled brown hooks.
-const stalk: Rgb = [0.115, 0.152, 0.06]
-const dark: Rgb = [0.036, 0.066, 0.024],
-  fresh: Rgb = [0.125, 0.165, 0.084]
+const stalk: Rgb = [0.2, 0.235, 0.125]
+const dark: Rgb = [0.055, 0.085, 0.04],
+  fresh: Rgb = [0.2, 0.245, 0.15]
 const bearing = (a: number, rise: number) => V(Math.cos(a), rise, Math.sin(a))
 
 type Sheet = {
@@ -73,11 +73,11 @@ export function sheet(w: Weave, at: T.Vector3, out: T.Vector3, face: T.Vector3, 
     }
 }
 
-const strap = (t: number) => 0.5 * Math.min(1, 0.42 + 1.5 * t) * (t > 0.8 ? 1 - 2.2 * (t - 0.8) ** 1.5 : 1)
+const strap = (t: number) => 0.5 * Math.min(1, 0.42 + 1.5 * t) * (t > 0.7 ? 1 - 2.6 * (t - 0.7) ** 1.5 : 1)
 // One ray: a strap with three teeth, grooved along, paler at the end.
 function ray(w: Weave, at: T.Vector3, out: T.Vector3, face: T.Vector3, long: number, wide: number, rise: number, fall: number, light: number, access: number, row = 0) {
   const twist = w.jit(0.1),
-    tooth = 0.022 + 0.022 * w.rnd()
+    tooth = 0.014 + 0.014 * w.rnd()
   const near = w.fine
   sheet(w, at, out, face, long, wide, {
     outline: strap,
@@ -151,10 +151,10 @@ function head(w: Weave, key: number, at: T.Vector3, axis: T.Vector3, stage: Stag
       young = 0.6 * w.rnd() ** 2
     const rows = [
       [21, 1, 0.12, 0.55 + 0.75 * age, 0.0],
-      [19, 0.96, 0.4, 0.6 + 0.6 * age, 0.0014],
-      [17, 0.88, 0.66, 0.65 + 0.4 * age, 0.003],
-      [15, 0.76, 0.92, 0.45, 0.0045],
-      [15, 0.6, 1.15, 0.05, 0.0058],
+      [21, 0.97, 0.36, 0.6 + 0.6 * age, 0.0014],
+      [19, 0.91, 0.62, 0.65 + 0.4 * age, 0.003],
+      [18, 0.82, 0.88, 0.45, 0.0045],
+      [17, 0.68, 1.12, 0.05, 0.0058],
     ]
     for (const [row, [n, reach, rise, fall, high]] of rows.entries())
       for (let i = 0; i < n; i++) {
@@ -165,7 +165,7 @@ function head(w: Weave, key: number, at: T.Vector3, axis: T.Vector3, stage: Stag
         const a = ((i + 0.37 * row + 0.5 * (w.rnd() - 0.5)) / n) * 2 * Math.PI
         const long = size * reach * (0.9 + 0.16 * w.rnd())
         const root = heart.clone().addScaledVector(way(a), cup * (0.62 - 0.11 * row)).addScaledVector(axis, high)
-        ray(w, root, way(a), axis, long - 0.5 * cup, size * (0.215 + 0.03 * w.rnd()) * (w.plain && row > 1 ? 1.7 : 1), rise + young + w.jit(0.12), fall + w.jit(0.18), 0.88 + 0.12 * w.rnd(), 1 - 0.13 * row, row)
+        ray(w, root, way(a), axis, long - 0.5 * cup, size * (0.25 + 0.04 * w.rnd()) * (w.plain && row > 1 ? 1.7 : 1), rise + young + w.jit(0.12), fall + w.jit(0.18), 0.88 + 0.12 * w.rnd(), 1 - 0.13 * row, row)
       }
     // A small eye of closed florets.
     for (let i = 0; i < (w.fine ? 24 : 0); i++) {
@@ -271,13 +271,13 @@ export function calendula(w: Weave) {
   for (let k = 0; k < 6; k++) {
     w.part(2, k)
     const a = k * 2.39996 + w.jit(0.5)
-    const tall = 0.25 + 0.31 * w.rnd()
+    const tall = 0.24 + 0.2 * w.rnd()
     const path = shoot(w, bearing(a, 0).multiplyScalar(0.02), bearing(a, 2 + 1.6 * w.rnd()), tall, 9, 0.19, -0.05)
     w.stem(path, 0.0031, 0.0019, stalk, 0.75, 0.6)
     for (let i = 0; i < 10; i++) {
       if (w.part(3, k, i) >= 1) continue
-      // The upper part of a stalk is all but bare.
-      const t = 0.06 + 0.82 * ((i + 0.5 * w.rnd()) / 10) ** 1.35,
+      // Leaves climb the stalk, smaller and smaller, almost to the head.
+      const t = 0.06 + 0.82 * ((i + 0.5 * w.rnd()) / 10) ** 1.1,
         b = i * 2.39996 + k
       const { p } = along(path, t)
       const long = (0.088 - 0.056 * t) * (0.8 + 0.4 * w.rnd())

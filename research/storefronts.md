@@ -137,17 +137,17 @@ Two photographs, both link only: [Maciet 309-20-39](https://dr.madparis.fr/IMG/j
 
 ## Impressions Paul Dumas
 
-One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide. `src/dumasPlan.ts` holds its camera, `tools/storefront/dumas.mjs` the display and `tools/storefront/dumas_prints.py` the two prints.
+One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide. `src/dumasPlan.ts` holds its camera, `tools/storefront/dumas.mjs` the display, `tools/storefront/dumas_prints.py` the two prints and `tools/storefront/dumas_trace.py` the outlines of the flowered one.
 
-- Documented: the front, the letters, the zigzags, the notice in the leading (LES ARTICLES EXPOSES SONT LA PROPRIETE DE G. VERNET), two skirts and a gown in each window, both prints and their repeats, the folding card with figures about a parasol, the signature of René Herbst, the fringed awning.
+- Documented: the front, the letters, the zigzags, the notice in the leading (LES ARTICLES EXPOSES SONT LA PROPRIETE DE G. VERNET), two skirts and a gown in each window, both prints and their repeats, the drawing of the flowered print (six parts in seven of it, the rest is hidden in every repeat), the leaded door with its lever, the folding card with figures about a parasol, the signature of René Herbst, the fringed awning, and the metal of the sign with the middle of 4,448 bumps (`tools/storefront/dumas_sheet.py`).
 - Partly: the dark gown at the right, the speckled cloth, the dark skirt and the table inside.
-- Inferred: all colours, everything seen from behind.
+- Inferred: all colours, everything seen from behind, the bumps of the sign where letters, bars or the awning hide them.
 
 ## Siégel
 
 Two photographs by day, taken from nearly the same spot and both link only: Maciet 309-20-39 (MAD-Siegel) and plate 32 of the Herbst album. The display had changed between them. We show the Maciet one. `src/siegelPlan.ts` holds the plan and the lens.
 
-- Documented: eleven folds a side, painted by turns pale and dark; both wall cases, their shelves and what stands on them; dark cloth in widths with pale edges; the couch with its rolled back; the pose of the mannequin, her flat hair, the low back closed by a dark satin band with four hooks, the gathered skirt, the satin panel with a petal hem, the strapped shoes.
+- Documented: nine boards a side, set in folds and painted white, grey and dark, cut round the wall cases; the grey moulded jambs in front of them; the white board under the glass; both wall cases, their shelves and what stands on them; dark cloth in widths with pale edges; the couch with its rolled back; the pose of the mannequin, her flat hair, the low back closed by a dark satin band with four hooks, the gathered skirt, the satin panel with a petal hem, the strapped shoes.
 - Partly documented: the little relief in the left case. Its light and dark patches are traced, but its subject cannot be made out.
 - Inferred: every colour, the side of the figure turned away, the kind of objects in the dark boxes, the writing on the cards.
 
@@ -180,7 +180,6 @@ Three photographs of the same objects, and one of the front. The grille survives
 | Size of the grille                                                  | Inferred          | 3.5 m, to suit the opening                                                                                                                                                                                                                                                                                       |
 | Two stands, round table, mottled vase                               | Documented        | Clouzot, plate 32, captioned "ensemble de la boutique du pont Alexandre III". Fine ornament is simplified                                                                                                                                                                                                        |
 | Bowl and stepped lamp on the stands                                 | Partly documented | The plate cuts them off just above their feet                                                                                                                                                                                                                                                                    |
-| Wall lights and chandelier                                          | Inferred here     | Real works of 1925 from Clouzot, plate 33. Nothing shows that they hung in this shop                                                                                                                                                                                                                             |
 | Arrangement, floor, colours                                         | Inferred          | One pale object at the height of a stand's marble top shows in the left light on A45530                                                                                                                                                                                                                          |
 
 Run `kiss_trace.py` for the rods, `kiss_prints.py` for the atlas and `kiss.mjs` for the display.
@@ -232,19 +231,70 @@ Two views of the front solved together: [report plate XXX](https://cnum.cnam.fr/
 
 Run `herbst_prints.py` with the scan for the atlas and `herbst.mjs` for the shop.
 
-## Paul Kiss
+## Tétard Frères
 
-Three photographs of the same objects, and one of the front. The grille survives: Musée des Arts décoratifs, inv. 994.21.1.
+[EALP 0 221](https://dr.madparis.fr/IMG/jpg/ealp_0_221.jpg), Musée des Arts décoratifs, a link only. Taken square on, and cut off 1.8 m above the floor of the shop.
 
-| Object                                                              | Standing          | Basis                                                                                                                                                                                                                                                                                                            |
-| ------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FERRONNERIE and PAUL KISS, posts, transom, kick panels, pale handle | Documented        | A45530, straightened at the glass. Good to 6 cm across                                                                                                                                                                                                                                                           |
-| Orange-brown clusters at the ends of the upper line                 | Partly documented | Colour and outline on A45530. That they are iron roses is inferred                                                                                                                                                                                                                                               |
-| Grille with bathers, lilies and pheasants                           | Documented        | Clouzot, _La ferronnerie moderne_, 1925, plate 32, in the [museum's PDF, page 25](https://madparis.fr/IMG/pdf/abecedaire_version_pdf_v3.pdf), and [report III, plate LIII](https://cnum.cnam.fr/pgi/fpage.php?4XAE94.3/169/100/318/29/289). Rods traced on both and on the museum's photograph (`kiss_trace.py`) |
-| Size of the grille                                                  | Inferred          | 3.5 m, to suit the opening                                                                                                                                                                                                                                                                                       |
-| Two stands, round table, mottled vase                               | Documented        | Clouzot, plate 32, captioned "ensemble de la boutique du pont Alexandre III". Fine ornament is simplified                                                                                                                                                                                                        |
-| Bowl and stepped lamp on the stands                                 | Partly documented | The plate cuts them off just above their feet                                                                                                                                                                                                                                                                    |
-| Wall lights and chandelier                                          | Inferred here     | Real works of 1925 from Clouzot, plate 33. Nothing shows that they hung in this shop                                                                                                                                                                                                                             |
-| Arrangement, floor, colours                                         | Inferred          | One pale object at the height of a stand's marble top shows in the left light on A45530                                                                                                                                                                                                                          |
+| Object                                                                                      | Standing   | Basis                                                                                           |
+| ------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| Beaten frame, scrolls, 72 star rings, white spirals, octagon, clips, letters                | Documented | Read from the plate. One corner of the star lattice by eye, the other three fitted to the plate |
+| Pale canvas behind the sign                                                                 | Documented | Lit through from the river side: white at the edges, dark where the casing stands behind it     |
+| Yokes, fluted strips, posts, slanting lights, octagon and mirror on the door, trade diamond | Documented | Plate                                                                                           |
+| Silver, crystal and cachepots on two shelves                                                | Documented | Place, height and outline. Spouts, dark handles and everything facing away are partly inferred  |
+| Two lower shelves                                                                           | Inferred   | Below the edge of the plate. They repeat the two above                                          |
+| Plinth, panels under the glass, back wall                                                   | Inferred   | As plain as possible                                                                            |
+| All colours                                                                                 | Inferred   |                                                                                                 |
 
-Run `kiss_trace.py` for the rods, `kiss_prints.py` for the atlas and `kiss.mjs` for the display.
+The mirror hangs behind the door glass on two twisted cords, tied up in a loop below its clips. How the cords are fixed above the pale reflection is not visible; ours run up to the door head.
+
+Run `tetard_prints.py` for the atlas and `tetard.mjs` for the shop.
+
+## Delza
+
+Autochrome [A45530](../public/photos/full/A45530.jpg) for everything. EALP 0 221, a link only, mirrors the shop in Tétard's door.
+
+| Object                                                                    | Standing    | Basis                                                  |
+| ------------------------------------------------------------------------- | ----------- | ------------------------------------------------------ |
+| Festoons, rod, hooks, disc, roll, scallops, tassels, bunched fringe, door | Documented  | A45530, places and sizes                               |
+| Two kinds of tassel, marble base                                          | Documented  | Both photographs                                       |
+| Smooth fluted folds of the festoons, hollow round tips                    | Documented  | A45530 with its grain averaged out                     |
+| Inside of the shop                                                        | Not visible | Left dark and empty, apart from the card in the window |
+
+Run `npm run daylight` after any change to these shapes.
+
+## L'Acropole
+
+Autochrome [A47195](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-rue-des-boutiques-sur-le-pont-alexandre-iii-une-boutique-d-art-moderne/617a7a42cf8b8968b337a6c3), 12 October 1925, for the goods and every colour. [Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-acropole.jpg), a link only, for sharp lines. The goods differ between the two. **We show A47195**.
+
+| Object                                                          | Standing        | Basis                                                                                                         |
+| --------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------- |
+| Four painted lights by Gerda Wegener                            | Documented      | Lines traced from both photographs, colours from A47195. Wegener and Leune are named on CNAM plate XXVI       |
+| Outer left light                                                | Partly inferred | Under glare in A47195, so its paint areas come from the Maciet plate                                          |
+| Iron bird with scrolls and twisted bars over each door          | Documented      | Traced from both photographs                                                                                  |
+| Vases, covered dishes, cups, leather case, white label, notices | Documented      | Place and outline from A47195. Their depth, and whatever faces away, are inferred                             |
+| Six statuettes                                                  | Partly inferred | Pose, height and colours from A47195. Faces, fingers and the flowers of the skirt are too small to read there |
+| Wallpaper behind                                                | Partly inferred | Thin sprigs, wide apart, from Maciet x480 to 560. Which sprig stands where is not read                       |
+| Chairs and the room behind                                      | Partly inferred | Form of the chairs from Maciet, places from A47195. The desk is a dark shape with two supports                 |
+
+Run `acropole_trace.py` with the Maciet plate for the lines, `tools/acropole.py` for the painted lights, `acropole_prints.py` for the atlas and `acropole.mjs` for the goods.
+
+## Gants Alexandre
+
+By L. Charrière-Térechtchenko. Two plates of the Musée des Arts décoratifs, solved together: [EALP 0 222](https://dr.madparis.fr/IMG/jpg/ealp_0_222.jpg), close, and [Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-acropole.jpg), the whole front next to L'Acropole. Links only. The goods were changed between the two. **We show EALP 0 222**.
+
+| Object                                                                                                                             | Standing        | Basis                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------- |
+| Beaten iron front, S and G in the door, handle, dimpled kicking plate                                                              | Documented      | Both plates                                                               |
+| Three names, lit panel over the door, scrolls, cloth shades, rings, white band                                                     | Documented      | Both plates                                                               |
+| 66 gloves, cuffs and bags with their beadwork, embroidery and tooling                                                              | Documented      | Outline and every stitch that can be read from EALP 0 222. Backs inferred |
+| White cuffs on the upper left shelf                                                                                                | Partly inferred | Half lost in a reflection                                                 |
+| Cards: Grand Prix, Vente au détail, Our gloves are sold, Pas de maison de détail                                                   | Documented      | EALP 0 222. Two lines behind the long gloves completed from the twin card |
+| Card of the bag maker, 175 rue St Honoré                                                                                           | Partly inferred | The name is read as Simone Gans, the third line hardly at all             |
+| Stands in the outer third of each case                                                                                             | Partly inferred | Place from Maciet 309-20-39. The pieces repeat others in the window       |
+| Painted boards with dark hands, notice of Marshall Field & Co, marbled paper, eight-sided mirror, lath chairs, table, boxes, stool | Documented      | EALP 0 222, through the glass. What the mirror shows is inferred          |
+| Low counter on the left                                                                                                            | Partly inferred | A pale panel in a moulding                                                |
+| Motto “pour se bien ganter”, blind with DÉTAIL and RETAIL, fluted pilasters                                                        | Documented      | Maciet 309-20-39                                                          |
+| Black and white marble                                                                                                             | Documented      | Veins traced from EALP 0 222                                              |
+| All colours, side walls, ceiling                                                                                                   | Inferred        |                                                                           |
+
+Run `alexandre_trace.py` with the plate for the outlines, `alexandre_prints.py` for the atlas and `alexandre.mjs` for the shop.

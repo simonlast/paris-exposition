@@ -94,8 +94,13 @@ A cast that repeats needs no normal estimator, which reads fine low relief as
 flat paper. Average the copies first, then cut the shadows out with a clean
 edge. `bridge_casts.py` does this for the two casts of the bridge shops.
 
-A frieze with figures in very high relief (arms free of the wall) wants the
-statue route for each figure. The Belgian frieze was made that way:
+A frieze with figures in very high relief (arms free of the wall), seen from the
+front only, is best cut as one field of heights that is closed at the back
+(`behind` in `panel.py`). Outlines stay on the plate and no limb melts. The
+Belgian front was made that way: [tools/belgium](../belgium/README.md).
+
+If it is seen all round, each figure wants the statue route. The first Belgian
+frieze, still in the side openings, was made that way:
 
 - Redraw each figure alone from its piece of the plate, in the sculptor's own
   manner. Name that manner from a work of theirs that survives.
@@ -306,3 +311,7 @@ always inferred on the relief route unless a second view fixes it.
 ## The coarse shape
 
 Every cast file holds two shapes. Beyond the `reach` of its site the coarse one is drawn, so it needs looking at as well. `python far.py --check` compares the outlines of the two for every cast; good ones score 0.95 or more. `python far.py <cast> --faces 6000` makes it again from the full one. Rock or hems folded flat can use up all the triangles and leave shards for the body.
+
+## One photograph hides depth
+
+A part restored on its own (a head, a hand) fits the photograph at any distance from the camera. **Choose that distance from the front view of the clay, not from the photograph:** head over the breastbone, neck between the shoulders, shoulders level. `court/graft.py` slides it along the line of sight. Draw 0°, 30°, 60°, -30°, -60° and 180° in clay after every step, and only then the photograph's side.

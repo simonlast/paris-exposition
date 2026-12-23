@@ -92,4 +92,3 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47127S](https://
 - Find the colours of November to February in the Polish hall, and any view of September and October.
 - Get permission for the Musée des Arts décoratifs photographs of Marret's two frescoes at the Collectionneur.
 - Add one Monaco panel as a test piece once its front is lit properly.
-- Replace the invented carved panels beside the door under Le Poète, using the [statues and carvings](statues.md) method.

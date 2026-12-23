@@ -132,6 +132,10 @@ type Group = {
 }
 export type Hidden = (box: T.Box3, mesh: T.Mesh) => boolean | undefined
 
+// Told by the camera of a shadow map: what falls only where another map decides.
+const elsewhere = new WeakMap<T.Camera, Hidden>()
+export const leavesOut = (sun: T.Camera, test: Hidden) => void elsewhere.set(sun, test)
+
 const several = (mesh: T.Mesh): mesh is Several => !!(mesh as T.InstancedMesh).isInstancedMesh
 const plain = T.Object3D.prototype
 const identity = new T.Matrix4()
@@ -155,6 +159,7 @@ export const hasVersions = (mesh: T.Object3D, versions: Versions) => void swappi
 type Share = (distance: number) => number
 const thinning = new WeakMap<T.Object3D, Share>()
 export const thinsBy = (mesh: T.Object3D, share: Share) => void thinning.set(mesh, share)
+export const shareOf = (mesh: T.Object3D) => thinning.get(mesh)
 // Told which camera looks, whenever one does that could see a mesh, also if the mesh is
 // not in the picture: whoever stands with their back to a door still wants it open.
 const watching = new WeakMap<T.Object3D, (camera: T.Camera) => void>()
@@ -1319,7 +1324,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       // The width of a dot of its map, in metres.
       const texel =
         2 / (sun.projectionMatrix.elements[5] * (gl.getParameter(gl.VIEWPORT) as Int32Array)[3])
-      regard(group, 'shadow', sun, undefined, texel, sun.layers.mask & ~1 ? sun : eye)
+      regard(group, 'shadow', sun, elsewhere.get(sun), texel, sun.layers.mask & ~1 ? sun : eye)
     }
     mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
       draw(group.shadow, used, group.seen?.shadow, views?.sun)
@@ -1656,7 +1661,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       drawn.clear()
       drawn.add(group)
       bits = new Uint32Array(Math.ceil(numbered / 32))
-      for (const other of shown) if (other.number !== undefined) choose(other, other[pass], eye, view)
+      for (const other of shown)
+        if (other.number !== undefined) choose(other, other[pass], eye, view, hidden)
       ask(seenBy(camera, eye, pass), eye, texel, camera)
       return
     }

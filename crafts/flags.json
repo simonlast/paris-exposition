@@ -1,0 +1,64 @@
+{
+  "name": "Flags and banners",
+  "measured": false,
+  "pieces": [
+    {
+      "id": "wine-tower-flag",
+      "name": "French colours by the wine tower",
+      "photo": "A46215S",
+      "size": [400, 742],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "Simulated wool, stiff, steady light wind",
+          "result": "beaten",
+          "why": "The cloth opens like a board. Its lobes are thick and puffy, and too little of it falls along the pole."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Softer wool that gathers in long folds, small gusts, visible ropes and seams",
+          "result": "beaten",
+          "why": "It gathers, but into thick lobes, and the foot curls away from the pole."
+        },
+        {
+          "n": 3,
+          "date": "2026-12-22",
+          "method": "Cloth a thousand times softer, every moment recorded, folds that keep apart, almost still air",
+          "result": "beaten",
+          "why": "Long upright folds, widest where white meets red, and a foot that comes back to the pole, as in the photograph. In the film a fold still nicks another for half a second."
+        },
+        {
+          "n": 4,
+          "date": "2026-12-23",
+          "method": "At rest until a light breeze comes, an error in the solver removed",
+          "result": "best",
+          "why": "The folds are softer and the cloth hangs without moving between breezes. The red is still less open than in the photograph."
+        }
+      ]
+    },
+    {
+      "id": "soviet-flag",
+      "name": "Soviet flag over the bridge shops",
+      "photo": "A45530",
+      "size": [540, 445],
+      "versions": [
+        {
+          "n": 1,
+          "date": "2026-12-22",
+          "method": "No flag",
+          "result": "beaten",
+          "why": "The red flag of the photograph was missing."
+        },
+        {
+          "n": 2,
+          "date": "2026-12-22",
+          "method": "Simulated flag on the staff of Melnikov's tower, found by its sight line",
+          "result": "best",
+          "why": "It appears between the shops at the place and height of the photograph."
+        }
+      ]
+    }
+  ]
+}

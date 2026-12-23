@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Shapes that a build makes in advance. Wrap a builder that takes more than a few
-// milliseconds: `made('empty shop 12', () => ({ shapes: [walls, boards] }))`. The
+// milliseconds: `made('garden 12', () => ({ shapes: [leaves, stems] }))`. The
 // build puts the whole fair together once, keeps whatever passed through here and
 // ships it (tools/shapes.mjs), so the visitor's browser only unpacks it. Without
 // the file, or while developing, the builder runs in place.
@@ -13,7 +13,8 @@ import * as T from 'three'
 export type Made<R = unknown> = { shapes: T.BufferGeometry[]; rest?: R }
 type Tiers = { shape: T.BufferGeometry; size: T.Vector3; shapes: T.BufferGeometry[] }
 export type Recorded = {
-  made: Map<string, Made>
+  // With the shapes as they stand in the scene.
+  made: Map<string, Made & { stand: T.BufferGeometry[] }>
   // Reliefs of kit.ts by name, with the shape as it stands in the scene.
   reliefs: Map<string, { shape: T.BufferGeometry; copy: T.BufferGeometry }>
   tiers: Tiers[]
@@ -34,7 +35,7 @@ export function made<R = undefined>(key: string, build: () => Made<R>) {
   // Whoever asks may change the shapes, so the first one to ask gets them, and
   // another builds its own.
   if (record && !record.made.has(key)) {
-    record.made.set(key, { ...own, shapes: own.shapes.map((g) => g.clone()) })
+    record.made.set(key, { ...own, shapes: own.shapes.map((g) => g.clone()), stand: own.shapes })
   }
   return own
 }

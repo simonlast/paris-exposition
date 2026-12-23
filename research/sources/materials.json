@@ -137,7 +137,23 @@
   ],
   "files": [
    "bridge/facade.webp",
-   "bridge/facade-relief.webp"
+   "bridge/facade-relief.webp",
+   "south/stone-scans.webp"
+  ]
+ },
+ "Concrete040": {
+  "type": "material",
+  "title": "Concrete 040",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Concrete040",
+  "licence": "CC0 1.0",
+  "shows": "Grit and pores of cast steps and plaster walls.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "south/stone-scans.webp"
   ]
  },
  "FlowerSet001": {
@@ -414,6 +430,21 @@
    "bridge/Marble006-roughness.jpg"
   ]
  },
+ "Marble022": {
+  "type": "material",
+  "title": "Marble 022",
+  "maker": "ambientCG",
+  "archive": "ambientCG",
+  "link": "https://ambientcg.com/view?id=Marble022",
+  "licence": "CC0 1.0",
+  "shows": "Flecks in the ground of the red marble at Sèvres. The veins come from A45501S.",
+  "supports": [
+   "surfaces"
+  ],
+  "files": [
+   "south/stone-scans.webp"
+  ]
+ },
  "Metal032": {
   "type": "material",
   "title": "Metal 032",
@@ -552,23 +583,6 @@
    "bridge/stucco-Diffuse.jpg",
    "bridge/stucco-arm.jpg",
    "bridge/stucco-nor_gl.jpg"
-  ]
- },
- "wood_floor": {
-  "type": "material",
-  "title": "Wood Floor",
-  "maker": "Dimitrios Savva, Poly Haven",
-  "archive": "Poly Haven",
-  "link": "https://polyhaven.com/a/wood_floor",
-  "licence": "CC0 1.0",
-  "shows": "The plank floor of the empty bridge shops.",
-  "supports": [
-   "surfaces"
-  ],
-  "files": [
-   "bridge/wood_floor-Diffuse.jpg",
-   "bridge/wood_floor-arm.jpg",
-   "bridge/wood_floor-nor_gl.jpg"
   ]
  },
  "Wood060": {

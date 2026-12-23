@@ -339,6 +339,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       }
       for (const { mesh, bounds, pose, geometry, backing } of candidates(scene)) {
         if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
+        if (isWatched(mesh)) continue
         if (mesh.children.length || !mesh.matrixWorld.equals(pose ?? identity)) continue
         if (pose) {
           if (mesh.geometry !== geometry || view.intersectsBox(bounds)) continue

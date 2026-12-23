@@ -52,28 +52,114 @@ const line = (rows) => {
 }
 
 // ---- Cheeks -------------------------------------------------------------------------
-// Eleven boards a side, painted by turns pale and dark, and set in folds.
+// Nine boards a side, set in folds and painted white, dark and grey. Tones from the
+// plate, from the road inwards. The wall case is let into the fifth to seventh.
+const caseHeights = [recess.cases.y - recess.cases.h / 2, recess.cases.y + recess.cases.h / 2]
 {
   const [low, high] = recess.boards
-  for (const s of [-1, 1])
-    for (let j = 1; j < recess.folds.length; j++) {
-      const [[x0, d0], [x1, d1]] = [recess.folds[j - 1], recess.folds[j]]
-      const [a, b] = [V(s * x0 * scale, 0, -d0), V(s * x1 * scale, 0, -d1)]
-      const wide = a.distanceTo(b)
-      const m = pose((a.x + b.x) / 2, low, (a.z + b.z) / 2, 0, Math.atan2(-(b.z - a.z), b.x - a.x) + (s > 0 ? Math.PI : 0)) // prettier-ignore
-      const region = j % 2 ? (j % 4 === 1 ? 'pale' : 'grey') : 'stripe'
-      const o = part('goods', region, { frame: m, fill: 0.12, tint: j % 2 ? 1.04 : 0.86 })
+  const paint = [
+    ['pale', 1.06],
+    ['stripe', 0.42],
+    ['stripe', 0.72],
+    ['pale', 1.06],
+    ['grey', 0.94],
+    ['pale', 1.02],
+    ['grey', 0.86],
+    ['stripe', 0.46],
+    ['stripe', 0.8],
+  ]
+  for (const s of [-1, 1]) {
+    const corner = ([x, d]) => V(recess.axis + s * x, 0, -d)
+    for (const [j, [region, tint]] of paint.entries()) {
+      const [a, b] = [corner(recess.folds[j]), corner(recess.folds[j + 1])]
+      const out = V(-(b.z - a.z), 0, b.x - a.x).normalize()
+      if (out.z < 0) out.negate()
       const from = random() * 0.4
-      // The boards are canvas over laths and belly a little.
-      const bow = (u, v) => 0.0135 + 0.0022 * Math.sin(Math.PI * u) * Math.sin(5 * v + j) + 0.0012 * Math.sin(11 * v + 3 * j) // prettier-ignore
-      grid(o, 6, 30, (u, v) => [(u - 0.5) * (wide + 0.011), (1 - v) * (high - low), bow(u, v)], (u, v) => [from + u * 0.55, v]) // prettier-ignore
-      o.done()
-      // Worn edges catch the light.
-      for (const e of [-1, 1]) tube([V((e * (wide + 0.01)) / 2, 0.002, 0.0142), V((e * (wide + 0.01)) / 2, high - low, 0.0142)], 0.0048, region, { frame: m, sides: 6, tint: 1.12 }) // prettier-ignore
-      const rear = part('goods', region, { frame: m, tint: 0.5 })
-      grid(rear, 1, 1, (u, v) => [(0.5 - u) * wide, (1 - v) * (high - low), -0.0135])
-      rear.done()
+      const spans = j > 3 && j < 7 ? [[low, caseHeights[0]], [caseHeights[1], high]] : [[low, high]] // prettier-ignore
+      for (const [y0, y1] of spans) {
+        const o = part('goods', region, { fill: 0.14, tint })
+        // The boards are canvas over laths and belly a little between their edges.
+        grid(
+          o,
+          8,
+          Math.max(6, Math.round((y1 - y0) * 12)),
+          (u, v) => {
+            const y = mix(y1, y0, v)
+            const belly = Math.sin(Math.PI * u) * (0.002 + 0.0016 * Math.sin(4.1 * y + j) + 0.001 * Math.sin(9.7 * y + 3 * j)) // prettier-ignore
+            // Creased at the foot, where it was kicked and got wet.
+            const crease = 0.004 * Math.sin(Math.PI * u) * Math.exp((low - y) / 0.05) * Math.sin(17 * u + 31 * y + j) // prettier-ignore
+            const p = (s < 0 ? a : b).clone().lerp(s < 0 ? b : a, u).addScaledVector(out, belly + crease) // prettier-ignore
+            // Dark under the beam, and in the angle of each inward fold.
+            const deep = 0.25 + 0.5 * (j / 8)
+            const shade = 0.12 + 0.88 * ease((high - 0.1 - y) / (deep + 0.25))
+            const inner = s < 0 ? u : 1 - u
+            const fold = [0, 2, 4, 6, 8].includes(j) ? 1 - 0.18 * ease((inner - 0.72) / 0.28) : 1
+            return [p.x, y, p.z, 0, 0, shade * fold]
+          },
+          (u, v) => [from + u * 0.55, (high - mix(y1, y0, v)) / (high - low)],
+        )
+        o.done()
+      }
     }
+    // A thin dark joint where the boards meet the floor.
+    const q = part('gloss', 'black', { tint: 0.6 })
+    const row = recess.folds.map((f) => {
+      const p = corner(f)
+      return [
+        q.v(p.x - 0.006 * s, low - 0.024, p.z + 0.004, 0, 0),
+        q.v(p.x - 0.006 * s, low + 0.004, p.z + 0.004, 0, 1),
+      ]
+    })
+    for (let j = 1; j < row.length; j++)
+      s < 0
+        ? q.f(row[j - 1][0], row[j][0], row[j][1], row[j - 1][1])
+        : q.f(row[j][0], row[j - 1][0], row[j - 1][1], row[j][1])
+    q.done()
+    // The jamb of grey plaster in front: a broad roll, a small one and a hollow.
+    const outline = [
+      [1.93, 0.05],
+      [1.93, 0.2],
+      [1.9, 0.215],
+      [1.872, 0.2],
+      [1.866, 0.165],
+      [1.852, 0.14],
+      [1.832, 0.132],
+      [1.812, 0.14],
+      [1.797, 0.165],
+      [1.792, 0.2],
+      [1.79, 0.235],
+      [1.784, 0.212],
+      [1.772, 0.202],
+      [1.759, 0.21],
+      [1.752, 0.235],
+      [1.75, 0.29],
+      [1.738, 0.32],
+    ]
+    const line = curve(outline.map((p, i) => [i / (outline.length - 1), p[0]]))
+    const back = curve(outline.map((p, i) => [i / (outline.length - 1), p[1]]))
+    const jamb = part('goods', 'grey', { fill: 0.1, tint: 0.8 })
+    grid(
+      jamb,
+      64,
+      24,
+      (u, v) => {
+        const t = s < 0 ? u : 1 - u,
+          y = mix(high, low - 0.02, v)
+        const d = back(t)
+        return [recess.axis + s * line(t), y, -d, 0, 0, (1 - 0.62 * ease((d - 0.14) / 0.1)) * (0.2 + 0.8 * ease((high - 0.1 - y) / 0.3))] // prettier-ignore
+      },
+      (u, v) => [u, v],
+    )
+    jamb.done()
+  }
+  // White board under the glass, and the grey band over it behind the letters.
+  const face = (y0, y1, z, region, o) => {
+    const q = part('goods', region, o)
+    grid(q, 12, 4, (u, v) => [recess.axis + mix(-0.985, 0.985, u), mix(y1, y0, v), z], (u, v) => [v * 0.8, u * 0.5]) // prettier-ignore
+    q.done()
+  }
+  face(0.236, 0.535, -1.4465, 'pale', { fill: 0.7, tint: 1.2 })
+  face(3.662, 3.93, -1.447, 'grey', { fill: 0, tint: 0.3 })
 }
 
 // ---- Wall cases ------------------------------------------------------------------------
@@ -85,7 +171,7 @@ for (const s of [-1, 1]) {
     a = -s * q.turn
   const m = new Matrix4()
     .makeBasis(V(Math.cos(a) * scale, 0, -Math.sin(a)), V(0, 1, 0), V(0, 0, 1))
-    .setPosition(q.x * s * scale, q.y - q.h / 2, q.z)
+    .setPosition(recess.axis + q.x * s * scale, q.y - q.h / 2, q.z)
   const flush = (u, y, v) => m.clone().multiply(pose(u, y, v))
   const at = (u, y, v, ...r) =>
     new Matrix4()
@@ -95,29 +181,66 @@ for (const s of [-1, 1]) {
   const [w, h, deep, rim] = [q.w, q.h, 0.2, 0.046]
   // The end towards the pane is shallow: there the boards come forward. A47154
   // passes it at a sharp angle and shows no side.
-  const depth = (u) => mix(0.045, deep, 0.5 + (s * u) / (w - rim))
+  const depth = (u) => mix(0.02, deep, 0.5 + (s * u) / (w - rim))
   for (const e of [-1, 1]) {
     box(flush((e * (w - rim)) / 2, 0, 0), rim, h, 0.028, 'black', 'black', 0.002, 'gloss', 1.3)
     box(flush(0, e < 0 ? 0 : h - rim, 0), w, rim, 0.028, 'black', 'black', 0.002, 'gloss', 1.3)
   }
-  // Two sides, a back that runs aslant, a floor and a top, seen from inside.
-  const [r, y0, y1] = [(w - rim) / 2, rim * 0.95, h - rim * 0.95]
-  const lining = (at, nx, ny) => {
-    const o = part('cloth', 'wall', { frame: m, tint: 1.15 })
-    grid(o, nx, ny, at)
+  // Outside, narrow black returns close the gap to the boards.
+  {
+    const rail = [4, 5, 6, 7].map((k) => V(recess.axis + s * recess.folds[k][0], 0, -recess.folds[k][1]))
+    const ends = [-1, 1].map((e) =>
+      V(e * (w / 2), 0, 0)
+        .applyMatrix4(m)
+        .setY(0),
+    )
+    const [front, rear] = s < 0 ? ends : ends.reverse()
+    const o = part('gloss', 'black', { tint: 0.9 })
+    const both = (...p) => {
+      const id = p.map(([q, y]) => o.v(q.x, y, q.z, q.x * 4, y * 4))
+      o.f(...id)
+      const other = p.map(([q, y]) => o.v(q.x, y, q.z, q.x * 4, y * 4))
+      o.f(...other.reverse())
+    }
+    const [b0, b1] = caseHeights
+    both([front, b0], [rail[0], b0], [rail[0], b1], [front, b1])
+    both([rear, b0], [rail[3], b0], [rail[3], b1], [rear, b1])
+    for (const y of caseHeights) both([front, y], ...rail.map((q) => [q, y]), [rear, y])
     o.done()
   }
-  lining((u, v) => [mix(-r, r, u), mix(y1, y0, v), -depth(mix(-r, r, u))], 8, 12)
-  for (const e of [-1, 1]) lining((u, v) => [e * r, mix(y1, y0, v), -u * depth(e * r)], 3, 12)
-  for (const y of [y0, y1]) lining((u, v) => [mix(-r, r, u), y, -v * depth(mix(-r, r, u))], 8, 3)
+  // Two sides, a back that runs aslant, a floor and a top, seen from inside.
+  const [r, y0, y1] = [(w - rim) / 2, rim * 0.95, h - rim * 0.95]
   const [first, second] = [0.63, 0.302]
+  const lining = (at, nx, ny, region = 'wall') => {
+    const o = part('cloth', region, { frame: m, tint: 1.25, fill: 0.7 })
+    // Daylight falls in from the left. Under the top and each shelf it is dark.
+    grid(o, nx, ny, (u, v) => {
+      const p = at(u, v)
+      return p
+    })
+    const inverse = m.clone().invert()
+    o.g.p.forEach((q, i) => {
+      const [x, y] = q.clone().applyMatrix4(inverse).toArray()
+      const over = [second, first, y1].find((e) => y <= e + 1e-4) ?? y1
+      const t = (over - y) / 0.3 - 0.32 * (x / r)
+      o.g.shade[i] = 0.09 + 0.91 * ease(0.02 + 0.86 * t)
+    })
+    o.done()
+  }
+  lining((u, v) => [mix(-r, r, u), mix(y1, y0, v), -depth(mix(-r, r, u))], 10, 36)
+  for (const e of [-1, 1])
+    lining((u, v) => [e * r, mix(y1, y0, v), -u * depth(e * r)], 3, 24, e === -s ? 'black' : 'wall')
+  for (const y of [y0, y1]) lining((u, v) => [mix(-r, r, u), y, -v * depth(mix(-r, r, u))], 8, 3)
   for (const y of [first, second]) {
     const o = part('glaze', 'crystal', { frame: m, tint: 0.5 })
     const reach = (u, v) => [mix(-r, r, u), y, mix(-depth(mix(-r, r, u)) + 0.004, -0.014, v)]
     grid(o, 8, 2, reach)
     grid(o, 8, 2, (u, v) => reach(u, 1 - v).map((q, k) => (k === 1 ? q - 0.007 : q)))
-    grid(o, 8, 1, (u, v) => [mix(-r, r, u), y - 0.007 * v, -0.014])
     o.done()
+    // Its ground edge looks nearly black from the road.
+    const e = part('gloss', 'black', { frame: m, tint: 1.2 })
+    grid(e, 8, 1, (u, v) => [mix(-r, r, u), y - 0.007 * v, -0.0135])
+    e.done()
   }
   const dark = (m, w, h, d, r = 0.002, region = 'morocco') =>
     box(m, w, h, d, region, region, r, 'gloss', 1.3)
@@ -139,13 +262,13 @@ for (const s of [-1, 1]) {
       if (v > 0.75) return [x, y, 0.024 - 0.19 * (v - 0.75)]
       // Ribs lie like the lines of a shell, rising from the lower left.
       const q = Math.hypot((x + 0.06) / 0.085, (y - 0.015) / 0.1)
-      const rib = k < 0.86 ? 0.0036 * Math.abs(Math.sin(q * 11)) ** 0.6 : 0.002
+      const rib = k < 0.86 ? 0.0056 * Math.abs(Math.sin(q * 11)) ** 0.6 : 0.002
       return [x, y, 0.024 + rib * ease((0.95 - k) * 12)]
     }
     grid(o, 96, 26, surface, (u, v) => [u * 4, v * 2])
     o.done()
     // A small beaten relief in a deep dark frame.
-    const g = at(-0.086, second, -0.056, -0.1, 0.1)
+    const g = at(-0.08, second, -0.094, -0.1, 0.1)
     dark(g, 0.156, 0.226, 0.045)
     const r = part('goods', 'relief', { frame: on(g, 0, 0.026, 0.0242), tint: 1.2, fill: 0.15 })
     grid(r, 6, 6, (u, v) => [(u - 0.5) * 0.132, (1 - v) * 0.184, 0])
@@ -158,7 +281,7 @@ for (const s of [-1, 1]) {
   } else {
     // A square clear bottle with three beads up its front.
     const bottle = at(0.045, first, -0.07, 0, -0.06)
-    box(bottle, 0.086, 0.105, 0.05, 'crystal', 'crystal', 0.006, 'glaze', 0.5)
+    box(bottle, 0.086, 0.105, 0.05, 'morocco', 'morocco', 0.006, 'glaze', 1.1)
     const bead = [[0, 0], [0.007, 0.004], [0.009, 0.01], [0.007, 0.016], [0, 0.02]] // prettier-ignore
     for (const i of [0, 1, 2])
       lathe(on(bottle, 0, 0.012 + 0.03 * i, 0.025), bead, 'opal', 16, 'glaze', 1.1)
@@ -167,8 +290,23 @@ for (const s of [-1, 1]) {
     dark(block, 0.147, 0.068, 0.08, 0.002, 'black')
     const flask = [[0.028, 0], [0.034, 0.006], [0.037, 0.03], [0.033, 0.056], [0.021, 0.076], [0.012, 0.086], [0.011, 0.098]] // prettier-ignore
     const ball = [[0.01, 0], [0.021, 0.006], [0.026, 0.021], [0.021, 0.036], [0, 0.044]] // prettier-ignore
-    lathe(on(block, -0.004, 0.068, 0), flask, 'crystal', 32, 'glaze', 0.6)
-    lathe(on(block, -0.004, 0.165, 0), ball, 'crystal', 28, 'glaze', 0.95)
+    lathe(on(block, -0.004, 0.068, 0), flask, 'opal', 32, 'glaze', 0.3)
+    lathe(on(block, -0.004, 0.165, 0), ball, 'opal', 28, 'glaze', 0.9)
+    // The scent inside, and the light it gathers.
+    lathe(
+      on(block, -0.004, 0.13, 0.02),
+      [
+        [0, 0],
+        [0.012, 0.004],
+        [0.017, 0.014],
+        [0.011, 0.024],
+        [0, 0.028],
+      ],
+      'opal',
+      20,
+      'glaze',
+      0.75,
+    )
     dark(at(0.125, second, -0.07), 0.08, 0.16, 0.07, 0.002, 'black')
     card(0.142, second + 0.004, -0.02, 'label', 0.5, -0.05)
     dark(at(-0.05, 0.047, -0.07, 0.09, 0.2), 0.16, 0.024, 0.075)
@@ -226,8 +364,17 @@ const [front, rear] = [-1.625, -2.13]
   }
   wrap(loop(p, rear), loop(p, front), (u, k) => [k, u * 2])
   wrap(loop(q, front), loop(q, rear), (u, k) => [k, u * 2])
-  wrap(loop(p, front), loop(q, front), (u, k) => [k * 0.1, u * 2])
-  for (const f of [p, q]) tube(loop(f, front + 0.002), 0.0042, 'piping', { sides: 7, tint: 1.05 })
+  // The edge towards the window is padded: a full round between the two cords.
+  const [near, far] = [loop(p, front), loop(q, front)]
+  const roll = part('silk', 'velvet', { tint: 2, fill: 0.06 })
+  grid(roll, n, 10, (u, v) => {
+    const i = Math.round(u * n)
+    const m = near[i].clone().lerp(far[i], v)
+    m.z += 0.034 * Math.sin(Math.PI * v) ** 0.6
+    return [...m.toArray(), 0, 0, 0.75 + 0.5 * Math.sin(Math.PI * v)]
+  }, (u, v) => [v * 0.3, u * 2]) // prettier-ignore
+  roll.done()
+  for (const f of [p, q]) tube(loop(f, front + 0.002), 0.005, 'piping', { sides: 7, tint: 1.7 })
 }
 {
   // Seat: a long block with a soft top that falls away at the far end.
@@ -273,8 +420,9 @@ const trunk = (() => {
     E(505, 775, -1.795, 0.158, 0.15, 0.125, 0.7),
     // Shoulder blades and the line across the shoulders.
     capsule(P(190, 415, -1.86), P(415, 398, -1.745), 0.052, 0.05),
-    capsule(P(318, 300, -1.805), P(322, 385, -1.8), 0.047, 0.075),
-    capsule(P(352, 262, -1.788), P(326, 335, -1.8), 0.043, 0.05),
+    capsule(P(326, 300, -1.805), P(322, 390, -1.8), 0.038, 0.07),
+    capsule(P(308, 345, -1.81), P(196, 398, -1.86), 0.03, 0.045),
+    capsule(P(352, 262, -1.788), P(326, 335, -1.8), 0.037, 0.048),
     E(250, 462, -1.722, 0.05, 0.075, 0.026),
     E(372, 455, -1.692, 0.05, 0.075, 0.026),
   )
@@ -346,32 +494,70 @@ const cloth = (p) => {
 }
 {
   const at = P(420, 204, -1.79)
-  head(pose(at.x, at.y, at.z, 0.07, Math.PI / 2 - 0.34, 0.03).multiply(new Matrix4().makeScale(1.05, 1.05, 1.05)), { hair: 'hair', crop: -0.15, bob: false, flat: true, cell: 0.0044 }) // prettier-ignore
+  head(pose(at.x, at.y, at.z, 0.07, Math.PI / 2 - 0.44, 0.03).multiply(new Matrix4().makeScale(1.05, 1.05, 1.05)), { hair: 'hair', crop: -0.15, bob: false, slick: true, slender: 0.86, cell: 0.0038 }) // prettier-ignore
 }
 
 // ---- Skirt ------------------------------------------------------------------------------------
 // Gathered on a low waist, it falls over her knees and the edge of the couch to
 // the floor. T is its upper line in the plate and B the lower one.
 const T = line([[0, 640, 694], [0.18, 740, 684], [0.4, 890, 698], [0.6, 1000, 735], [0.78, 1105, 772], [0.9, 1185, 808], [1, 1252, 846]]) // prettier-ignore
-const B = line([[0, 410, 872], [0.14, 466, 962], [0.32, 548, 1100], [0.48, 640, 1220], [0.66, 780, 1248], [0.84, 920, 1255], [1, 1044, 1250]]) // prettier-ignore
-// Folds as the plate draws them, in its pixels: they fan out from the hip,
-// where the skirt is gathered. Then width and depth of the hollow, and the
-// height of the roll beside it.
+const B = line([[0, 440, 868], [0.07, 462, 905], [0.13, 474, 972], [0.2, 510, 1040], [0.32, 556, 1120], [0.46, 642, 1218], [0.62, 750, 1240], [0.8, 890, 1246], [0.93, 996, 1246], [1, 1046, 1232]]) // prettier-ignore
+// Folds as the plate draws them, in its pixels: [way, width, depth, roll beside
+// it, how dark]. Pinched gathers fall straight from the seam. A long double seam
+// runs from the hip to the floor, and cloth lies in small breaks beside it.
 const creases = [
-  [[[634, 690], [618, 790], [634, 910], [694, 1040], [790, 1155], [884, 1238]], 15, 0.03, 0.02],
-  [[[598, 716], [578, 830], [588, 960], [640, 1085], [722, 1190], [790, 1238]], 13, 0.022, 0.016],
-  [[[540, 772], [516, 880], [542, 1010], [604, 1130]], 17, 0.024, 0.018],
-  [[[470, 832], [476, 920], [530, 1040]], 15, 0.018, 0.014],
-  [[[660, 690], [700, 800], [766, 930], [850, 1060], [930, 1160]], 40, 0.008, 0.012],
-  [[[760, 690], [840, 820], [960, 980], [1030, 1130]], 60, 0.006, 0.01],
-  [[[646, 1010], [660, 1080], [700, 1140]], 9, 0.012, 0.01],
-  [[[610, 706], [604, 760], [612, 820]], 7, 0.01, 0.006],
-  [[[566, 744], [552, 800], [556, 860]], 7, 0.009, 0.006],
-  [[[506, 800], [494, 850], [500, 900]], 7, 0.009, 0.006],
+  [[[635, 706], [624, 780], [615, 850], [650, 915], [710, 1000], [770, 1090], [820, 1160], [905, 1236]], 9, 0.022, 0.015, 0.72],
+  [[[642, 760], [670, 840], [690, 930], [722, 1010], [786, 1090], [836, 1160]], 7, 0.011, 0.008, 0.42],
+  [[[655, 940], [685, 1010], [730, 1070], [765, 1115], [820, 1170]], 7, 0.012, 0.01, 0.5],
+  [[[548, 800], [549, 870], [557, 930], [560, 1010]], 11, 0.02, 0.012, 0.66],
+  [[[574, 790], [577, 895], [580, 995], [584, 1100]], 7, 0.016, 0.012, 0.52],
+  [[[519, 836], [522, 880], [540, 920], [541, 990]], 6, 0.013, 0.01, 0.55],
+  [[[490, 850], [492, 935]], 5, 0.011, 0.008, 0.5],
+  [[[507, 846], [508, 920]], 4, 0.009, 0.007, 0.42],
+  [[[533, 826], [535, 880]], 4, 0.009, 0.006, 0.4],
+  [[[596, 756], [592, 815]], 5, 0.01, 0.007, 0.42],
+  [[[610, 740], [606, 800], [604, 880]], 5, 0.008, 0.006, 0.3],
+  [[[478, 940], [488, 962], [482, 985]], 6, 0.013, 0.012, 0.6],
+  [[[690, 1165], [720, 1187], [765, 1193]], 8, 0.012, 0.01, 0.42],
+  [[[642, 1206], [690, 1194]], 5, 0.009, 0.008, 0.45],
+  [[[725, 1100], [740, 1145], [757, 1178]], 6, 0.01, 0.008, 0.42],
+  [[[660, 1010], [680, 1050], [716, 1092]], 6, 0.008, 0.007, 0.32],
+  [[[990, 915], [1035, 975], [1065, 1040], [1100, 1092]], 18, 0.014, 0.01, 0.24],
+  [[[636, 704], [656, 712], [662, 750], [676, 790]], 6, 0.01, 0.007, 0.4],
+  [[[618, 688], [650, 700], [712, 714]], 5, 0.009, 0.006, 0.45],
+  [[[625, 683], [670, 675], [716, 688]], 5, 0.008, 0.006, 0.36],
+  [[[700, 730], [740, 860], [800, 1010], [880, 1150]], 26, 0.012, 0.012, 0.1],
+  [[[760, 760], [800, 900], [860, 1050], [930, 1180]], 30, 0.012, 0.012, 0.1],
+  [[[598, 900], [606, 1010], [640, 1130]], 16, 0.012, 0.012, 0.16],
+  [[[520, 1000], [560, 1080], [640, 1170]], 14, 0.01, 0.01, 0.14],
+  [[[880, 800], [905, 940], [960, 1100]], 30, 0.007, 0.008, 0.06],
 ] // prettier-ignore
-function pleat(x, y) {
-  let sum = 0
-  for (const [way, wide, deep, high] of creases) {
+const sheen = [
+  [[[1005, 812], [1022, 838], [1042, 862]], 8, 0.010, 0.008, 0.31],
+  [[[1066, 852], [1080, 880], [1104, 910]], 15, 0.016, 0.011, 0.41],
+  [[[1124, 868], [1130, 900], [1142, 942]], 14, 0.016, 0.011, 0.38],
+  [[[1120, 798], [1112, 822], [1106, 846]], 9, 0.010, 0.008, 0.31],
+  [[[1144, 818], [1152, 860], [1166, 906]], 8, 0.008, 0.008, 0.26],
+  [[[1190, 870], [1184, 900]], 8, 0.007, 0.006, 0.22],
+  [[[1040, 880], [1080, 920], [1130, 950]], 11, 0.005, 0.010, 0.07],
+] // prettier-ignore
+// Corners cut twice, with the length along the way at each point.
+const smoothed = (list) =>
+  list.map(([way, ...rest]) => {
+    let q = way
+    for (let k = 0; k < 2; k++) {
+      const cut = [q[0]]
+      for (let i = 1; i < q.length; i++)
+        for (const t of [0.25, 0.75]) cut.push([mix(q[i - 1][0], q[i][0], t), mix(q[i - 1][1], q[i][1], t)]) // prettier-ignore
+      q = [...cut, q.at(-1)]
+    }
+    let length = 0
+    const run = q.map((p, i) => (length += i ? Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) : 0)) // prettier-ignore
+    return [q, run, ...rest]
+  })
+function folds(list, x, y) {
+  let [sum, light] = [0, 1]
+  for (const [way, run, wide, deep, high, dark] of list) {
     let [least, side, along] = [Infinity, 0, 0]
     for (let i = 1; i < way.length; i++) {
       const [[ax, ay], [bx, by]] = [way[i - 1], way[i]]
@@ -379,16 +565,20 @@ function pleat(x, y) {
       const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))
       const [ex, ey] = [x - ax - t * dx, y - ay - t * dy]
       const d = Math.hypot(ex, ey)
-      if (d < least) [least, side, along] = [d, Math.sign(dx * ey - dy * ex), (i - 1 + t) / (way.length - 1)] // prettier-ignore
+      if (d < least) [least, side, along] = [d, Math.sign(dx * ey - dy * ex), mix(run[i - 1], run[i], t) / run.at(-1)] // prettier-ignore
     }
-    // Sharp at the hip, wide and shallow towards the hem.
-    const w = wide * (0.5 + 0.8 * along),
+    // A fold runs out to nothing at both ends. One lip is steep and dark, and
+    // the cloth beside it swells in a broad roll.
+    const taper = ease(0.3 + along * 6) * ease((1 - along) * 3.4)
+    const w = 0.88 * wide * (0.4 + 0.6 * taper),
       d = (least * side) / w
-    const fade = 1 - 0.75 * along ** 2
-    sum += fade * (high * Math.exp(-(((d + 1.7) / 1.3) ** 2)) - deep * Math.exp(-(d ** 2)))
+    const roll = Math.exp(-(((d - 2.6) / 1.9) ** 2)) + 0.45 * Math.exp(-(((d + 2) / 1.1) ** 2))
+    sum += taper * (high * roll - deep * Math.exp(-(d ** 2)))
+    light *= 1 - taper * Math.min(0.8, 1.3 * dark) * (0.8 * Math.exp(-((d / 0.7) ** 2)) + 0.4 * Math.exp(-(((d + 0.9) / 1.6) ** 2))) // prettier-ignore
   }
-  return sum
+  return [sum, light]
 }
+const [onCrepe, onSatin] = [smoothed(creases), smoothed(sheen)]
 function skirt(s, v) {
   const [a, b] = [T(s), B(s)]
   const px = mix(a[0], b[0], v) + 26 * Math.sin(Math.PI * v) * s * s,
@@ -397,26 +587,37 @@ function skirt(s, v) {
   const waist = -1.8 + 0.135 * Math.sqrt(Math.max(0, 1 - (2 * clamp(v) - 1) ** 2)),
     lap = mix(-1.9, -1.56, swell) + 0.02 * ease((v - 0.5) * 2)
   let z = mix(waist, lap, ease(s * 3.2 + 0.0))
-  const gather = Math.exp(-s * 5) * 0.004 * Math.sin(v * 62 + 2 * Math.sin(v * 9))
-  let fold = gather + 1.9 * pleat(px, py) * ease(s * 5.5)
-  // Small breaks where the crêpe lies on itself.
+  const [drape, light] = folds(onCrepe, px, py)
+  const loose = ease(s * 9)
+  let fold = 1.6 * drape * loose
+  // Between the folds the crêpe is never quite flat.
   const slack = Math.sin(5.1 * s + 7 * v) * Math.sin(17 * v - 9 * s + 2 * Math.sin(6 * s))
-  fold += 0.006 * slack * Math.sin(Math.PI * clamp(v)) + 0.0025 * Math.sin(31 * v - 7 * s) * (1 - s)
+  fold += 0.005 * slack * Math.sin(Math.PI * clamp(v)) * loose
+  // Close gathers leave the low seam and die out within a hand's breadth. At the
+  // hem the cloth lies crushed on the floor.
+  const seam = Math.exp(-((s / 0.085) ** 2)) * ease(s * 40)
+  const pleat = Math.sin(150 * v + 9 * Math.sin(13 * v))
+  const hem = ease((v - 0.84) / 0.12) * Math.sin(Math.PI * clamp(s * 1.05)) ** 0.5
+  const crush = Math.sin(41 * s + 5 * Math.sin(17 * s) + 22 * v) * Math.sin(24 * s + 3)
+  fold += 0.007 * pleat * seam + 0.011 * crush * hem
   z = Math.min(z + fold, pane.z - 0.02)
   // Below the seat it has to come out over the front of the couch.
   const over = ease((place(320, 880, front).y + 0.035 - P(px, py, z).y) / 0.045)
-  return P(px, py, Math.max(z, mix(z, front + 0.014, over)))
+  const at = P(px, py, Math.max(z, mix(z, front + 0.014, over)))
+  at.shade = mix(1, light ** 1.3, 0.95 * ease(s * 14)) * (1 + 0.17 * pleat * seam + 0.14 * crush * hem)
+  return at
 }
 {
-  const [nx, ny] = [110, 120]
-  const o = part('silk', 'crepe', { tint: 0.9, fill: 0.06 })
+  const [nx, ny] = [170, 190]
+  const o = part('silk', 'crepe', { tint: 0.9, fill: 0.16 })
   grid(o, nx, ny, (u, v) => {
     // Both edges turn back: over the lap to the seat, and in under the hem.
     const w = v * 1.16 - 0.06
     const p = skirt(u, clamp(w))
+    const { shade } = p
     if (w < 0) p.add(V(0, 1.6 * w, 2.6 * w))
     if (w > 1) p.add(V(-0.1 * (w - 1), 0.05 * (w - 1), -1.6 * (w - 1)))
-    return p.toArray()
+    return [...p.toArray(), 0, 0, shade]
   }, (u, v) => [u * 2, v * 2]) // prettier-ignore
   o.done()
   tube(Array.from({ length: 61 }, (_, i) => skirt(1, i / 60)), 0.0035, 'crepe', { finish: 'silk', sides: 6, tint: 1.15 }) // prettier-ignore
@@ -447,45 +648,39 @@ function skirt(s, v) {
     }
     return [s, v]
   }
-  const upper = line([
-    [0, 884, 762],
-    [0.12, 950, 792],
-    [0.4, 1060, 786],
-    [0.7, 1165, 806],
-    [1, 1252, 850],
-  ])
-  const lower = line([
-    [0, 884, 766],
-    [0.2, 945, 832],
-    [0.45, 1030, 915],
-    [0.7, 1110, 980],
-    [1, 1196, 1026],
-  ])
-  const satin = part('silk', 'satin', { tint: 1.7, fill: 0.5 })
-  grid(satin, 54, 34, (u, v) => {
+  const upper = line([[0, 880, 757], [0.17, 945, 778], [0.25, 968, 788], [0.5, 1060, 784], [0.68, 1140, 789], [0.85, 1210, 824], [1, 1254, 842]]) // prettier-ignore
+  const lower = line([[0, 880, 761], [0.2, 932, 826], [0.42, 990, 908], [0.6, 1042, 962], [0.8, 1118, 1002], [1, 1188, 1022]]) // prettier-ignore
+  const satin = part('silk', 'satin', { tint: 2.05, fill: 0.5 })
+  grid(satin, 110, 80, (u, v) => {
     const [a, b] = [upper(u), lower(u)]
-    const [s, w] = find(mix(a[0], b[0], v) + 14 * Math.sin(Math.PI * v) * u, mix(a[1], b[1], v))
-    const p = skirt(s, w)
+    const [x, y] = [mix(a[0], b[0], v) + 10 * Math.sin(Math.PI * v) * u, mix(a[1], b[1], v)]
+    const p = skirt(...find(x, y))
     // Loose, it breaks into short folds that run towards the hem.
-    const f = Math.sin(Math.PI * v) * ease(u * 2.4)
-    p.z += 0.011 + f * (0.024 * Math.sin(17 * v + 6 * u + 2 * Math.sin(5 * u)) + 0.014 * Math.sin(29 * v - 9 * u) + 0.006) // prettier-ignore
+    const [drape, light] = folds(onSatin, x, y)
+    const f = Math.sin(Math.PI * v) ** 0.5 * ease(u * 2.4)
+    p.z += 0.009 + f * (0.8 * drape + 0.006 * Math.sin(9 * v + 5 * u) + 0.01)
     // It covers the farther knee.
-    p.z = Math.max(p.z, mix(p.z, -1.602 + f * 0.012 * Math.sin(23 * v + 4 * u), ease((u - 0.25) * 3)))
+    p.z = Math.max(p.z, mix(p.z, -1.602 + f * drape, ease((u - 0.25) * 3)))
     p.z = Math.min(p.z, pane.z - 0.022)
-    return p.toArray()
+    return [...p.toArray(), 0, 0, light]
   }, (u, v) => [v, u]) // prettier-ignore
   satin.done()
-  // Its hem is a row of pointed petals.
-  for (let i = 0; i < 11; i++) {
-    const t = i / 10
-    const foot = P(mix(1240, 1186, t ** 1.3), mix(884, 1022, t), -1.545 - 0.05 * (1 - t))
-    const [len, wide] = [0.078 + 0.014 * Math.sin(i * 2.3), 0.016]
-    const m = new Matrix4().setPosition(foot).multiply(pose(0, 0, 0, 0.25 * Math.sin(i * 1.9), 0.3 * Math.sin(i * 2.7), 0.42 - 0.75 * t + 0.16 * Math.sin(i * 3.1))) // prettier-ignore
-    const o = part('cloth', 'satin', { frame: m, tint: 1.35, fill: 0.5 })
-    grid(o, 6, 10, (u, v) => {
-      const r = wide * Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * v) ** 0.8)
-      return [len * v - 0.008, -r * (2 * u - 1), 0.005 * (1 - (2 * u - 1) ** 2) + 0.012 * v * v * Math.sin(i * 2.1)] // prettier-ignore
-    }, (u, v) => [u * 0.4, v]) // prettier-ignore
+  // Its hem is cut in long petals that curl and lie over each other.
+  for (let i = 0; i < 13; i++) {
+    const t = i / 12
+    const foot = P(
+      mix(1236, 1176, t ** 1.3),
+      mix(872, 1018, t),
+      -1.55 - 0.045 * (1 - t) + 0.006 * (i % 2),
+    )
+    const [len, wide] = [0.072 + 0.018 * Math.sin(i * 2.3), 0.0165 + 0.003 * Math.sin(i * 1.7)]
+    const m = new Matrix4().setPosition(foot).multiply(pose(0, 0, 0, 0.5 * Math.sin(i * 1.9), 0.4 * Math.sin(i * 2.7), 0.3 - 0.62 * t + 0.24 * Math.sin(i * 3.1))) // prettier-ignore
+    const o = part('silk', 'satin', { frame: m, tint: 1.55, fill: 0.5 })
+    grid(o, 10, 16, (u, v) => {
+      const r = wide * Math.sin(Math.PI * (0.26 + 0.74 * v)) ** 0.7,
+        q = 2 * u - 1
+      return [len * v - 0.012 - 0.006 * v * v, -r * q + 0.007 * v * v * Math.sin(i * 1.3), 0.007 * q * q * (1 - v) + 0.016 * v * v * Math.sin(i * 2.1), 0, 0, 1 - 0.62 * Math.exp(-((q / 0.3) ** 2)) * (1 - v) - 0.3 * (1 - v) ** 2] // prettier-ignore
+    }, (u, v) => [u * 0.4, 0.3 + 0.6 * v]) // prettier-ignore
     o.done()
   }
 }

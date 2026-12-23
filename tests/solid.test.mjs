@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import * as T from 'three'
 import { createServer } from 'vite'
 
 // A single-sided face seen from behind is a hole. Look at every monument
@@ -109,6 +110,42 @@ export function backs(shape, roofs = false, rays = 6000) {
   return { hits, wrong }
 }
 
+async function petitWalls(server) {
+  const { petitSide, petitCorner, petitBack, petitRound } =
+    await server.ssrLoadModule('/src/petit/sides.ts')
+  const make = { side: petitSide, drum: petitCorner, back: petitBack }
+  const inner = await server.ssrLoadModule('/src/petit/court.ts')
+  const walls = petitRound.map(({ name, x, z, turn }) => [
+    make[name.split(' ').at(-1)],
+    new T.Matrix4().makeRotationY((turn * Math.PI) / 180).setPosition(x, 0, z),
+  ])
+  // The garden court, whose walls close the roof around it.
+  const [ring, front, garden] = inner.petitCourt.map((place) => inner.petitCourtFrame(place))
+  walls.push([inner.courtRing, ring], [inner.courtFront, front], [inner.courtGarden, garden])
+  return walls.flatMap(([form, at]) => {
+    return [...form().parts.values()].map(({ p, count }) => {
+      const g = new T.BufferGeometry()
+      g.setAttribute('position', new T.BufferAttribute(new Float32Array(p.slice(0, count * 3)), 3))
+      g.setIndex(Array.from({ length: count }, (_, i) => i))
+      return g.applyMatrix4(at)
+    })
+  })
+}
+
+function joined(a, b) {
+  const g = a.clone()
+  const first = a.attributes.position.count
+  g.setAttribute(
+    'position',
+    new T.BufferAttribute(
+      new Float32Array([...a.attributes.position.array, ...b.attributes.position.array]),
+      3,
+    ),
+  )
+  g.setIndex([...a.index.array, ...Array.from(b.index.array, (i) => i + first)])
+  return g
+}
+
 test('no monument shows the back of a wall or roof', async () => {
   const server = await createServer({
     logLevel: 'error',
@@ -118,7 +155,13 @@ test('no monument shows the back of a wall or roof', async () => {
     const { monuments, raiseMonument } = await server.ssrLoadModule('/src/backdrop/index.ts')
     const faults = []
     for (const name of Object.keys(monuments)) {
-      const { hits, wrong } = backs(raiseMonument(name), name === 'Pavilion roofs')
+      // Small carving has no back, so look at it on the wall that carries it.
+      const wall = name.endsWith(' carving') ? raiseMonument(name.replace(' carving', '')) : undefined
+      let shape = wall ? joined(wall, raiseMonument(name)) : raiseMonument(name)
+      // The walls of the Petit Palais are forms of their own. Stand them round it.
+      if (name === 'Petit Palais')
+        for (const part of await petitWalls(server)) shape = joined(shape, part)
+      const { hits, wrong } = backs(shape, name === 'Pavilion roofs')
       if (process.env.HOLES)
         console.log(name, hits, wrong.length, wrong.slice(0, +process.env.HOLES).join(' | '))
       if (wrong.length > 0.004 * hits)
