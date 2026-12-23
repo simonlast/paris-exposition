@@ -4,6 +4,9 @@
 // The list is a text file with one name=#address on each line. Every picture opens
 // the site anew, waits until it stands still, and is saved as <name>.jpg. What the
 // browser complained about is in console.txt, and how long each took in times.txt.
+// With --first every view is also kept as it looked 1.5 s after opening.
+// units.txt names the programs that read the most pictures in one shader stage: a card
+// has to allow 16, and most Macs allow no more. Counted from the text, so rather too many.
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -60,13 +63,52 @@ const browser = await chromium.launch({
     : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 })
 const said = join(out, 'console.txt'),
-  took = join(out, 'times.txt')
-if (!only) for (const file of [said, took]) writeFileSync(file, '')
+  took = join(out, 'times.txt'),
+  units = join(out, 'units.txt')
+if (!only) for (const file of [said, took, units]) writeFileSync(file, '')
 const note = (file, text) => {
   console.log(text)
   appendFileSync(file, text + '\n')
 }
 let failed = 0
+// Runs in the page before anything else.
+function keepPrograms() {
+  const programs = new Set(),
+    { linkProgram } = WebGL2RenderingContext.prototype
+  WebGL2RenderingContext.prototype.linkProgram = function (program) {
+    programs.add([this, program])
+    return linkProgram.call(this, program)
+  }
+  window.programsByPictures = () =>
+    [...programs]
+      .filter(([gl, program]) => gl.getProgramParameter(program, gl.LINK_STATUS))
+      .map(([gl, program]) => {
+        const text = { vertex: '', fragment: '' }
+        for (const shader of gl.getAttachedShaders(program) ?? [])
+          text[
+            gl.getShaderParameter(shader, gl.SHADER_TYPE) === gl.VERTEX_SHADER ? 'vertex' : 'fragment'
+          ] = gl.getShaderSource(shader)
+        const found = { vertex: 0, fragment: 0, all: 0, names: [] }
+        for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+          const { name, type, size } = gl.getActiveUniform(program, i)
+          // The kinds of sampler of WebGL 2.
+          const samples =
+            (type >= 0x8b5e && type <= 0x8b62) ||
+            [
+              0x8dc1, 0x8dc4, 0x8dc5, 0x8dca, 0x8dcb, 0x8dcc, 0x8dcf, 0x8dd2, 0x8dd3, 0x8dd4, 0x8dd7,
+            ].includes(type)
+          if (!samples) continue
+          const word = RegExp('\\b' + name.replace(/\[.*/, '').split('.').pop() + '\\b', 'g')
+          for (const stage of ['vertex', 'fragment'])
+            if ((text[stage].match(word)?.length ?? 0) > 1) found[stage] += size
+          found.all += size
+          found.names.push(name)
+        }
+        const shader = text.fragment.match(/#define SHADER_NAME (.*)/)?.[1] ?? 'without a name'
+        return { ...found, names: found.names.join(' '), shader }
+      })
+      .sort((a, b) => Math.max(b.vertex, b.fragment) - Math.max(a.vertex, a.fragment) || b.all - a.all)
+}
 try {
   for (const [name, address] of views) {
     const start = Date.now()
@@ -81,15 +123,19 @@ try {
       if (['error', 'warning'].includes(m.type()))
         note(said, `${name}: ${m.type()}: ${m.text().slice(0, 400)}`)
     })
+    await page.addInitScript(keepPrograms)
     try {
       await page.goto(base + address)
       await page.waitForSelector('#load[hidden]', { state: 'attached' })
       // Pictures and finer shapes still arrive. Flags and water never rest, so not for ever.
-      let last, picture
-      for (let i = 0; i < 6; i++) {
+      let last, picture, looks
+      for (looks = 1; looks <= (gpu ? 6 : 1); looks++) {
         await page.waitForTimeout(gpu ? 1500 : 4000)
         last = picture
         picture = await page.screenshot({ type: 'jpeg', quality: 90 })
+        // Beside the last one it shows what came late: --first keeps it.
+        if (looks === 1 && args.includes('--first'))
+          writeFileSync(join(out, name + '-first.jpg'), picture)
         if (last?.equals(picture)) break
       }
       writeFileSync(join(out, name + '.jpg'), picture)
@@ -98,8 +144,14 @@ try {
       if (size < 40) failed++
       note(
         took,
-        `${name}: ${((Date.now() - start) / 1000).toFixed(0)} s, ${size} KB${size < 40 ? ', LOOKS EMPTY' : ''}`,
+        `${name}: ${((Date.now() - start) / 1000).toFixed(0)} s, ${size} KB${size < 40 ? ', LOOKS EMPTY' : ''}, ${looks > 6 ? 'still changing after 9 s' : `at rest after ${looks} looks`}`,
       )
+      const heavy = await page.evaluate(() => window.programsByPictures().slice(0, 4))
+      for (const { shader, vertex, fragment, all, names } of heavy)
+        note(
+          units,
+          `${name}: ${shader}: ${vertex} vertex, ${fragment} fragment, ${all} in all: ${names}`,
+        )
     } catch (error) {
       failed++
       note(
