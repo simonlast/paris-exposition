@@ -1,0 +1,236 @@
+import { readPieces } from './file.ts'
+import type { Job, Packed } from './shape.ts'
+
+// Shapes that were cut when the site was built (tools/library.mjs). A page finds them by
+// what is in them, so nothing that makes shapes has to know about it. The heads and the
+// simplest pieces of all shapes come in one file, enough to draw everything from far
+// away. The rest lies in files of about a megabyte: the simpler steps before the finer
+// ones, and neighbours together, so that a page fetches what is near and in view.
+
+/** One shape as it was cut, or nothing for one that stays whole. */
+export type Entry = {
+  mark: Mark
+  cut?: Pick<Packed, 'head' | 'body'>
+  /** Where it stands and how large, to put neighbours together. */
+  at: number[]
+  scale: number
+}
+/**
+ * What a shape is known by: a word for what is the same on every machine, and a few of its
+ * numbers. A sine can differ in its last bit from one machine to the next, so those only
+ * have to be close.
+ */
+export type Mark = { name: string; numbers: number[] }
+/**
+ * What the first file begins with. For each name the shapes that share it: their numbers,
+ * and where their pieces are. That is where the head begins behind this list and how many
+ * numbers it has, and then for each stretch of the body where it ends, its file and where
+ * it begins there. Nothing for a shape that stays whole.
+ */
+type Index = Record<string, [numbers: number[], where: number[]][]>
+
+const samples = 24
+/** It looks at a few hundred numbers, which takes no time. */
+export function markOf({ index, from, count, numbers, scale, massed, layout }: Job): Mark {
+  let a = 0x811c9dc5,
+    b = 0x1b873593
+  const word = (n: number) => {
+    a = Math.imul(a ^ n, 0x01000193)
+    b = Math.imul((b << 13) | (b >>> 19), 0xcc9e2d51) ^ n
+  }
+  const text = (s: string) => {
+    for (let i = 0; i < s.length; i++) word(s.charCodeAt(i))
+    word(-1)
+  }
+  if (index) {
+    word(index.length)
+    const step = Math.max(1, index.length / 257)
+    for (let i = 0; i < index.length; i += step) word(index[Math.floor(i)])
+  }
+  word(from)
+  word(count)
+  text(JSON.stringify([massed ?? 0, layout]))
+  const some = [scale]
+  for (const { name, array, size, most, half } of numbers) {
+    text(`${name} ${size} ${most} ${+half} ${array.length}`)
+    for (let i = 0; i < samples; i++)
+      some.push(array[Math.floor(((i + 0.5) / samples) * array.length)] ?? 0)
+    // And what a few thousand come to, so that one that differs shows.
+    const step = Math.max(1, array.length / 4096)
+    let sum = 0,
+      turns = 0,
+      many = 0
+    for (let i = 0; i < array.length; i += step) {
+      const v = array[Math.floor(i)]
+      sum += v
+      turns += v * ((many++ % 11) - 5)
+    }
+    some.push(sum / (many || 1), turns / (many || 1))
+  }
+  return {
+    name: [a, b].map((n) => (n >>> 0).toString(36)).join('-'),
+    numbers: some.map((v) => +v.toPrecision(7)),
+  }
+}
+// How far two marks of one name are apart, or Infinity if they cannot be the same shape.
+function apart(a: number[], b: number[]) {
+  let sum = 0
+  for (let i = 0; i < a.length; i++) {
+    const off = Math.abs(a[i] - b[i])
+    // Whole numbers may be rounded the other way.
+    if (
+      off > (Number.isInteger(a[i]) && Number.isInteger(b[i]) ? 1 : 2e-5 * Math.max(1, Math.abs(a[i])))
+    )
+      return Infinity
+    sum += off
+  }
+  return sum
+}
+const closest = (index: Index, { name, numbers }: Mark) => {
+  let best: number[] | undefined,
+    least = Infinity
+  for (const [others, where] of Object.hasOwn(index, name) ? index[name] : []) {
+    const off = apart(numbers, others)
+    if (off < least) [best, least] = [where, off]
+  }
+  return best
+}
+
+// Places on a line that keeps neighbours together.
+const near = (cells: number[]) => {
+  let n = 0
+  for (let bit = 11; bit >= 0; bit--) for (const cell of cells) n = 2 * n + ((cell >> bit) & 1)
+  return n
+}
+
+/** Lay out all shapes in files of about `most` bytes. The first holds what every view needs. */
+export function writeLibrary(entries: Entry[], most = 2 ** 20) {
+  const index: Index = {}
+  const first: Uint8Array[] = []
+  let used = 0
+  const put = (bytes: Uint8Array) => {
+    first.push(bytes)
+    used += bytes.length
+    return used - bytes.length
+  }
+  type Stretch = { bytes: Uint8Array; to: number[]; at: number; band: number; cell: number }
+  const rest: Stretch[] = []
+  for (const { mark, cut, at: place, scale } of entries) {
+    const alike = (index[mark.name] ??= [])
+    if (alike.some(([numbers]) => String(numbers) === String(mark.numbers))) continue
+    const to: number[] = []
+    alike.push([mark.numbers, to])
+    if (!cut) continue
+    const { head, body } = cut
+    to.push(put(new Uint8Array(head.buffer, head.byteOffset, head.byteLength)), head.length)
+    const { at, begin, steps, top } = readPieces(head)
+    to.push(at[top.length], 0, put(body.subarray(0, at[top.length])))
+    const cell = near(place.map((v) => Math.min(4095, Math.max(0, Math.floor(v / 16) + 2048))))
+    // Each band is wanted from four times as far away as the next. Steps only get finer
+    // from one depth to the next, so a finer one among coarse ones comes along with them.
+    const bands: number[] = []
+    let band = Infinity
+    for (let s = begin.length - 2; s >= 0; s--) {
+      const error = steps[5 * s + 4] * scale
+      band = Math.min(band, Math.max(0, Math.floor(-Math.log2(Math.max(1e-9, error) / 4) / 2)))
+      bands[s] = band
+    }
+    for (let s = 0, from = 0; s < bands.length; s++) {
+      const end = at[begin[s + 1]]
+      if (s + 1 < bands.length && bands[s + 1] === bands[from] && end - at[begin[from]] < most / 2)
+        continue
+      const start = at[begin[from]]
+      // Its file and place are filled in below.
+      to.push(end, 0, 0)
+      const bytes = body.subarray(start, end)
+      rest.push({ bytes, to, at: to.length - 2, band: bands[from], cell })
+      from = s + 1
+    }
+  }
+  rest.sort((a, b) => a.band - b.band || a.cell - b.cell)
+  const files: Uint8Array[][] = []
+  let size = Infinity,
+    last = -1
+  for (const { bytes, to, at, band } of rest) {
+    if (size >= most || band !== last) {
+      files.push([])
+      size = 0
+      last = band
+    }
+    to[at] = files.length
+    to[at + 1] = size
+    files.at(-1)!.push(bytes)
+    size += bytes.length
+  }
+  const text = new TextEncoder().encode(JSON.stringify(index))
+  const start = new Uint8Array(4 * Math.ceil((4 + text.length) / 4))
+  new DataView(start.buffer).setUint32(0, text.length, true)
+  start.set(text, 4)
+  return [[start, ...first], ...files]
+}
+
+/** `keep` is how many bytes of files stay in memory for the next piece. */
+export async function openLibrary(
+  fetched: (file: number) => Promise<Uint8Array<ArrayBuffer>>,
+  keep = 96e6,
+) {
+  const files = new Map<number, { bytes: Promise<Uint8Array<ArrayBuffer>>; size: number }>()
+  const file = (i: number) => {
+    let found = files.get(i)
+    if (found) files.delete(i)
+    else {
+      const one = (found = { bytes: fetched(i), size: 0 })
+      one.bytes.then(
+        ({ length }) => {
+          one.size = length
+          let all = 0
+          for (const { size } of files.values()) all += size
+          for (const [k, { size }] of files) {
+            if (all <= keep) break
+            if (!size || k === i) continue
+            files.delete(k)
+            all -= size
+          }
+        },
+        // Whoever asks again gets another try.
+        () => void files.delete(i),
+      )
+    }
+    // The last one used is the last to go.
+    files.set(i, found)
+    return found.bytes
+  }
+  const begin = await fetched(0)
+  const long = new DataView(begin.buffer, begin.byteOffset).getUint32(0, true)
+  const shapes: Index = JSON.parse(new TextDecoder().decode(begin.subarray(4, 4 + long)))
+  const skip = 4 * Math.ceil((4 + long) / 4)
+  const some = async (i: number) => (i ? file(i) : begin.subarray(skip))
+  return {
+    /** Whether it knows this shape, if only that it stays whole. */
+    has: (mark: Mark) => !!closest(shapes, mark),
+    /** The pieces of a shape, unless it is unknown or stays whole. */
+    find(mark: Mark): Pick<Required<Packed>, 'head' | 'source'> | undefined {
+      const [start, long, ...parts] = closest(shapes, mark) ?? []
+      if (!long) return
+      const head = new Uint32Array(begin.slice(skip + start, skip + start + 4 * long).buffer)
+      const source = async (from: number, to: number) => {
+        const out = new Uint8Array(to - from)
+        const wanted: Promise<unknown>[] = []
+        for (let i = 0, at = 0; i < parts.length && at < to; i += 3) {
+          const [end, which, place] = parts.slice(i, i + 3)
+          const a = Math.max(from, at),
+            b = Math.min(to, end),
+            shift = place - at
+          if (a < b)
+            wanted.push(
+              some(which).then((bytes) => out.set(bytes.subarray(a + shift, b + shift), a - from)),
+            )
+          at = end
+        }
+        await Promise.all(wanted)
+        return out
+      }
+      return { head, source }
+    },
+  }
+}

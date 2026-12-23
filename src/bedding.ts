@@ -2504,6 +2504,8 @@ export async function finishFinePlants() {
 }
 
 type Plot = { matrices: Float32Array; colours: Float32Array; shades: Uint8Array }
+// Set when a finer plant has come, so that the beds are looked at again.
+let arrived = false
 // Plants of one plot that a visitor can see singly. Each takes the detail its
 // own distance asks for, so that no bed changes all at once.
 class Close {
@@ -2536,6 +2538,7 @@ class Close {
     for (const mesh of this.levels) if (mesh) mesh.visible = false
   }
   take(mesh: T.InstancedMesh) {
+    arrived = true
     this.levels[0] = mesh
     this.last.setScalar(Infinity)
     this.chosen.fill(-1)
@@ -2636,6 +2639,8 @@ const always = (
   mesh.geometry.setAttribute('dim', new T.InstancedBufferAttribute(dim, 4, true))
   scene.add(mesh)
   return {
+    /** Nothing of it is asked for from farther than this. */
+    reach: full ? level.until : 0,
     show() {},
     hide() {},
     within(out: Plant[], eye: T.Vector3) {
@@ -2678,8 +2683,10 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   beds = []
   const pieces = cutting
   const drawn: {
-    near: Pick<Close, 'show' | 'hide' | 'within'>[]
+    near: (Pick<Close, 'show' | 'hide' | 'within'> & { reach?: number })[]
     sketches: T.InstancedMesh[]
+    /** Nothing of it changes until the visitor has gone this far in all. */
+    due: number
     ball: T.Sphere
     end: number
     away?: Away
@@ -2830,7 +2837,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       return bed
     })
     const end = endOf(kind)
-    drawn.push({ near, sketches, ball, end, away: pieces ? undefined : away(kind, plants) })
+    drawn.push({ near, sketches, ball, end, due: 0, away: pieces ? undefined : away(kind, plants) })
   }
   for (const group of aways.values()) {
     const wider = group.plants.map((p) => ({ ...p, size: 1.7 * p.size, height: 1.1 * p.height }))
@@ -2865,18 +2872,38 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     grassLevel,
   )
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
+  const shownFor = V(Infinity, 0, 0)
+  let shownAt = 0,
+    gone = 0
   const show = (eye: T.Vector3, zoom = 1) => {
+    // All of it only depends on where the visitor stands.
+    if (!arrived && shownFor.equals(eye) && shownAt === zoom) return
+    // Most beds are far from any distance at which they change.
+    const anew = arrived || shownAt !== zoom || shownFor.x === Infinity
+    gone = anew ? 0 : gone + shownFor.distanceTo(eye)
+    arrived = false
+    shownFor.copy(eye)
+    shownAt = zoom
     roam(eye)
     for (const levels of turf) {
       const { center, radius } = levels[0].boundingSphere!
       const level = grassLevel(eye.distanceTo(center) - radius)
       for (const [i, mesh] of levels.entries()) mesh.visible = i === level
     }
-    for (const { mesh, ball, end } of aways.values())
+    let swapped = false
+    for (const { mesh, ball, end } of aways.values()) {
+      const before = mesh!.visible
       mesh!.visible = zoom * (eye.distanceTo(ball.center) - ball.radius) >= end
-    for (const { near, sketches, ball, end, away } of drawn) {
+      if (mesh!.visible !== before) swapped = true
+    }
+    for (const bed of drawn) {
+      if (!anew && !swapped && gone < bed.due) continue
+      const { near, sketches, ball, end, away } = bed
       const distance = zoom * (eye.distanceTo(ball.center) - ball.radius)
       const nearby = distance < close
+      // A plot at hand is asked every time.
+      const room = nearby ? 0 : Math.min(...[close, remote, end].map((d) => Math.abs(distance - d)))
+      bed.due = gone + room / zoom - 0.01
       for (const plants of near) {
         if (nearby) plants.show(eye, zoom)
         else plants.hide()
@@ -2891,7 +2918,10 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     if (eye.distanceToSquared(asked) > 0.01) {
       asked.copy(eye)
       const plants: Plant[] = []
-      for (const { near } of drawn) for (const close of near) close.within(plants, eye)
+      for (const { near, ball } of drawn) {
+        const away = eye.distanceTo(ball.center) - ball.radius
+        for (const plot of near) if (away < (plot.reach ?? Infinity) + 1) plot.within(plants, eye)
+      }
       within.sort(eye, plants)
     }
   }

@@ -1100,9 +1100,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           back.destroy()
           heard++
           let bytes = 0
+          // What stands on a step needs it as well, though it is not drawn any more. Those
+          // come after it.
           for (const { shape, step } of byStep)
-            for (let s = 0; s < shape.here.length; s++)
-              if (shape.here[s] && used[step + s] + lately > frame) bytes += shape.bytes[s]
+            for (let s = shape.here.length; s--;) {
+              if (!shape.here[s] || used[step + s] + lately <= frame) continue
+              bytes += shape.bytes[s]
+              for (const u of shape.under[s]) used[step + u] = Math.max(used[step + u], used[step + s])
+            }
           store.read = bytes
         },
         () => {},

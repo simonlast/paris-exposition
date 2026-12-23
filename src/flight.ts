@@ -20,7 +20,7 @@ import {
 } from './model.ts'
 import { lowerWay, onQuay, wayOut } from './passage.ts'
 import { quayHeight, underHeight, underRoom } from './quayFloor.ts'
-import { beyond, edge, inFair } from './fair.ts'
+import { beyond, edge, inFair, riseBeyond } from './fair.ts'
 import { route } from './route.ts'
 
 // The map is the scene itself. A scroll rises straight from the pavement to
@@ -421,7 +421,7 @@ export function lowest(x: number, z: number) {
   // Beyond the fence the lowest way rises with the distance. The higher the
   // eye, the further out it may go, and coming down leads back to the fair.
   const out = beyond(x, z)
-  if (out) return Math.max(clearance(x, z, 0.5), 5 + out * 0.8)
+  if (out) return Math.max(clearance(x, z, 0.5), riseBeyond(out))
   const low = flightFloor(x, z)
   return low < walkingEye ? low : Math.max(4, clearance(x, z, 0.5))
 }

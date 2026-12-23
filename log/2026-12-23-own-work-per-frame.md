@@ -4,8 +4,20 @@
 
 ## Worked
 
-- Whether a thing is visible was asked for each of thousands of things, with all it hangs from, for every camera in every frame. `src/renderer/roster.ts` now goes through the objects once, only to see whether one changed, and keeps the answer for each set of layers.
+- Whether a thing is visible was asked for each of thousands of things, with all it hangs from, for every camera in every frame. Now `visible` and the mask of the layers tell when they are given another value, and only what hangs on them is looked at again (`src/renderer/roster.ts`).
 - A repeated draw is compared with what it was in some hundred names. The names have numbers now, values are compared where they lie, and only what changed is written down, in one list that is used again. The values that go to the card lie in one list too, so nothing is put together for each frame.
+- At Cours-la-Reine half of our work went to mirrors in shop windows (20 of 38 ms in software), as each large one was drawn again in every frame while the eye turned. What stands behind the glass only depends on where the eye is. A window now keeps its picture while the eye turns by less than 0.12 radians, draws a little past the edge of the screen meanwhile, and is made sharp once the eye rests (`src/renderer/glass.ts`). In a test turn of half a radian it is drawn at most 9 times instead of 41. Small windows, about 60 at Cours-la-Reine and most of them 30 pixels wide, took turns for ever, two in each frame. Now one is drawn only when what stands opposite can have shifted by a quarter of a pixel since, which a turn alone never does, and while walking one has its turn in a frame, the most wrong first.
+- Trees and beds are looked through only when the view has changed. On a walk a bed is asked only once the visitor has gone as far as its nearest limit (`tests/beds.test.mjs` compares 900 steps with beds that are always asked).
+- Three shows the first level of every set and hides it again on the way to the right one: 2,400 changes in each frame that were none. `src/renderer/levels.ts` finds the same level and touches only what changes.
+- Three looks at every child of the scene for every picture. A mirror gets a list without the thousand that are on none of its layers (`src/renderer/onLayers.ts`).
+- Lists of repeated draws were checked again whenever any picture was made or freed, such as the target of a small window. Now only when it is one that a list holds.
+- One in 64 of the repeated draws has its turn in a frame, not one in 32. A number that nobody announced may be old for that many frames.
+
+## Did not work
+
+- Going through all objects once for each picture, only to see whether `visible` had changed: 2.6 ms, slower than what it replaced. Reading a property of ten thousand scattered objects is the cost, not what is done with it.
+- Keeping a window's picture by the size of its panes alone: a pane that runs out of the screen never fitted, so it was drawn every time. The pane is cut at the edges of the screen first.
+- One in 128 draws a frame: what moves alone was drawn wrong for up to two seconds.
 
 ## Open
 
