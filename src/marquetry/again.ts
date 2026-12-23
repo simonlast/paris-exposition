@@ -42,9 +42,9 @@ type Span = {
   columns: number
 }
 
-type Change = { was: Int32Array; is: Int32Array }
 type Kept = {
   drawn: Drawn
+  fields: Field[]
   /** Where its numbers are among all, in words, one place for each stage. */
   at: number[]
   /** How often it was drawn the usual way. */
@@ -58,13 +58,23 @@ type Kept = {
   watched: boolean
   /** In which frame it was last drawn the usual way. */
   noted: number
-  /** What was found changed in this frame. */
-  changed?: Map<string, Change>
-  /** The values it holds together with others, while it is repeated. */
-  holds?: Map<string, Held>
+  /**
+   * What was found changed in this frame: which field, and where in `log` the value stands
+   * that it had, followed by the one it has.
+   */
+  changed: number[]
+  /** The values it holds together with others, by field, while it is repeated. */
+  holds?: (Held | undefined)[]
 }
 /** A value that some draws hold for a name. */
 type Held = { value: Int32Array; many: number; at: number }
+/** One name in a program: its number, and where its value is, in each stage that has it. */
+type Field = { id: number; stage: number; words: Uint32Array; places: Place[] }
+type Place = { stage: number; words: Uint32Array }
+/** What a name does: nobody saw it change, it changes for all alike, or for one alone. */
+const still = 0,
+  shared = 1,
+  single = 2
 
 const parts = 32
 const block = 64
@@ -75,24 +85,6 @@ function* wordsOf({ offset, stride, count, rows, columns }: Span) {
   for (let n = 0; n < count; n++)
     for (let c = 0; c < columns; c++)
       for (let r = 0; r < rows; r++) yield (offset + n * stride) / 4 + 4 * c + r
-}
-type Words = Map<string, { stage: number; words: Uint32Array }[]>
-const known = new WeakMap<Drawn['program'], Words>()
-function wordsIn(program: Drawn['program']) {
-  let words = known.get(program)
-  if (!words) {
-    known.set(program, (words = new Map()))
-    const seen = new Set<object>()
-    for (const [name, at] of program.locations) {
-      if (seen.has(at) || !at.places.length) continue
-      seen.add(at)
-      words.set(
-        name,
-        at.places.map((place) => ({ stage: place.stage, words: Uint32Array.from(wordsOf(place)) })),
-      )
-    }
-  }
-  return words
 }
 const alike = (a: ArrayLike<number>, b: ArrayLike<number>) => {
   if (a.length !== b.length) return false
@@ -111,13 +103,40 @@ const spread = /* wgsl */ `
 
 export function againOn(device: GPUDevice) {
   let pipeline: GPUComputePipeline | undefined
+  // Names get numbers, as there are a hundred in each program and a few draws are compared
+  // whole in every frame.
+  const ids = new Map<string, number>()
+  const idOf = (name: string) => {
+    let id = ids.get(name)
+    if (id === undefined) ids.set(name, (id = ids.size))
+    return id
+  }
+  const known = new WeakMap<Drawn['program'], Field[]>()
+  function fieldsOf(program: Drawn['program']) {
+    let fields = known.get(program)
+    if (!fields) {
+      known.set(program, (fields = []))
+      const seen = new Set<object>()
+      for (const [name, at] of program.locations) {
+        if (seen.has(at) || !at.places.length) continue
+        seen.add(at)
+        const places = at.places.map((place) => ({
+          stage: place.stage,
+          words: Uint32Array.from(wordsOf(place)),
+        }))
+        fields.push({ id: idOf(name), ...places[0], places })
+      }
+    }
+    return fields
+  }
   /** One list, for one camera. `likely` are names of numbers that will change. */
   return function repeats(likely: string[] = []) {
     const kept = new Map<number, Kept>()
-    /** Names of numbers that change for all, and of those that change for one draw alone. */
-    const shared = new Set(likely),
-      single = new Set<string>()
-    let watched = new Map<string, Kept[]>()
+    /** What each name does. One that is not in it yet is still. */
+    const ways: number[] = []
+    for (const name of likely) ways[idOf(name)] = shared
+    /** The draws that are watched for a name. */
+    let watched: (Kept[] | undefined)[] = []
     let numbers = new Int32Array(1 << 16),
       used = 0,
       buffer: GPUBuffer | undefined,
@@ -129,8 +148,14 @@ export function againOn(device: GPUDevice) {
       wholeNext = false,
       /** All numbers have to go to the card. */
       moved = true
-    // What draws hold together, by name, and where the card writes it.
-    let held = new Map<string, Held[]>()
+    // The values that changed in this frame, and in which draws.
+    let log = new Int32Array(1 << 12),
+      logged = 0
+    const found: Kept[] = []
+    // What draws hold together, by name, and where the card writes it. All values lie in one
+    // list, so that they go to the card as they are.
+    let held: (Held[] | undefined)[] = []
+    let pool = new Int32Array(0)
     let joined = false,
       listed = false,
       turned = false
@@ -142,40 +167,43 @@ export function againOn(device: GPUDevice) {
     let bundles: (GPURenderBundle | undefined)[] = []
     const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0 }
     const repeated = (k: Kept) => k.ripe && !k.own && !k.watched
-    const valueOf = (k: Kept, name: string) => {
-      const [{ stage, words }] = wordsIn(k.drawn.program).get(name)!
-      return k.holds?.get(name)?.value ?? Int32Array.from(words, (w) => numbers[k.at[stage] + w])
-    }
     function join(k: Kept) {
-      const holds = new Map<string, Held>()
-      for (const name of wordsIn(k.drawn.program).keys()) {
-        if (!shared.has(name)) continue
-        const value = valueOf(k, name)
-        let all = held.get(name)
-        if (!all) held.set(name, (all = []))
-        let one = all.find((h) => alike(h.value, value))
-        if (!one) all.push((one = { value, many: 0, at: 0 }))
+      k.holds = k.fields.map(({ id, stage, words }) => {
+        if (ways[id] !== shared) return
+        const at = k.at[stage]
+        const all = (held[id] ??= [])
+        let one = all.find(({ value }) => {
+          if (value.length !== words.length) return false
+          for (let i = 0; i < words.length; i++) if (value[i] !== numbers[at + words[i]]) return false
+          return true
+        })
+        if (!one) {
+          one = { value: new Int32Array(words.length), many: 0, at: 0 }
+          for (let i = 0; i < words.length; i++) one.value[i] = numbers[at + words[i]]
+          all.push(one)
+        }
         one.many++
-        holds.set(name, one)
-      }
-      k.holds = holds
+        return one
+      })
       listed = false
       touched.add(k)
     }
     // It takes back what it held together with others.
     function part(k: Kept) {
-      for (const [name, one] of k.holds!) {
-        for (const { stage, words } of wordsIn(k.drawn.program).get(name)!)
+      k.holds!.forEach((one, f) => {
+        if (!one) return
+        const { id, places } = k.fields[f]
+        for (const { stage, words } of places)
           for (let i = 0; i < words.length; i++) numbers[k.at[stage] + words[i]] = one.value[i]
-        const all = held.get(name)
+        const all = held[id]
         if (!--one.many && all?.includes(one)) all.splice(all.indexOf(one), 1)
-      }
+      })
       k.holds = undefined
       listed = false
     }
     function joinAll() {
       for (const k of kept.values()) if (k.holds) part(k)
-      held = new Map()
+      held = []
       for (const k of kept.values()) if (repeated(k)) join(k)
       joined = true
     }
@@ -183,15 +211,24 @@ export function againOn(device: GPUDevice) {
     function lay() {
       const to: number[] = []
       let size = 0
-      for (const all of held.values())
-        for (const one of all) {
+      for (const all of held)
+        for (const one of all ?? []) {
           one.at = size
           size += one.value.length
         }
+      pool = new Int32Array(size)
+      for (const all of held)
+        for (const one of all ?? []) {
+          const { at, value } = one
+          pool.set(value, at)
+          one.value = pool.subarray(at, at + value.length)
+        }
       for (const k of kept.values())
-        for (const [name, { at }] of k.holds ?? [])
-          for (const { stage, words } of wordsIn(k.drawn.program).get(name)!)
-            words.forEach((w, i) => to.push(k.at[stage] + w, at + i))
+        k.holds?.forEach((one, f) => {
+          if (!one) return
+          for (const { stage, words } of k.fields[f].places)
+            for (let i = 0; i < words.length; i++) to.push(k.at[stage] + words[i], one.at + i)
+        })
       targets = to.length / 2
       const room = (old: GPUBuffer | undefined, bytes: number) => {
         if (old && old.size >= bytes && old.size < 4 * bytes) return old
@@ -209,10 +246,7 @@ export function againOn(device: GPUDevice) {
     }
     function write() {
       if (!targets) return
-      const all = [...held.values()].flat()
-      const now = new Int32Array(all.reduce((n, { value }) => n + value.length, 0))
-      for (const { value, at } of all) now.set(value, at)
-      device.queue.writeBuffer(values!, 0, now)
+      device.queue.writeBuffer(values!, 0, pool)
       pipeline ??= device.createComputePipeline({
         layout: 'auto',
         compute: { module: device.createShaderModule({ code: spread }) },
@@ -241,61 +275,86 @@ export function againOn(device: GPUDevice) {
       watching = true
       const before = new Set([...kept.values()].filter((k) => k.watched))
       for (const k of before) k.watched = false
-      watched = new Map([...shared].map((name) => [name, []]))
+      watched = []
+      ways.forEach((way, id) => {
+        if (way === shared) watched[id] = []
+      })
+      const lacks = ({ id }: Field) => !!watched[id] && watched[id].length < 2
       for (;;) {
         let best: Kept | undefined,
           most = 0
         for (const k of kept.values()) {
           if (k.own || k.watched) continue
-          const words = wordsIn(k.drawn.program)
           let has = 0
-          for (const [name, some] of watched) if (some.length < 2 && words.has(name)) has++
+          for (const field of k.fields) if (lacks(field)) has++
           if (has > most) [best, most] = [k, has]
         }
         if (!best) break
         best.watched = true
-        const words = wordsIn(best.drawn.program)
-        for (const [name, some] of watched) if (some.length < 2 && words.has(name)) some.push(best)
+        for (const field of best.fields) if (lacks(field)) watched[field.id]!.push(best)
       }
       for (const [n, k] of kept) if (k.watched !== before.has(k)) bundles[n % parts] = undefined
     }
+    // Whether two values in the log are the same.
+    function agree(a: number, b: number, length: number) {
+      for (let i = 0; i < length; i++) if (log[a + i] !== log[b + i]) return false
+      return true
+    }
+    /** What changed for a name in a draw: where in the log, and how long a value is. */
+    function changeOf(k: Kept, id: number) {
+      for (let c = 0; c < k.changed.length; c += 2) {
+        const { id: one, words } = k.fields[k.changed[c]]
+        if (one === id) return { at: k.changed[c + 1], length: words.length }
+      }
+    }
     // Carry over what changed.
     function carry() {
-      const news = new Map<string, Change>()
-      for (const [name, some] of watched) {
+      const news: ReturnType<typeof changeOf>[] = []
+      watched.forEach((some, id) => {
+        if (!some) return
         const here = some.filter((k) => k.noted === frame)
         if (here.length < some.length) wholeNext = true
-        const [a, b] = here.map((k) => k.changed?.get(name))
-        if (!a && !b) continue
-        if (here.length > 1 && !(a && b && alike(a.is, b.is) && alike(a.was, b.was))) {
-          shared.delete(name)
-          single.add(name)
+        const [a, b] = here.map((k) => changeOf(k, id))
+        if (!a && !b) return
+        // As it was and as it is, in one go.
+        if (here.length > 1 && !(a && b && a.length === b.length && agree(a.at, b.at, 2 * a.length))) {
+          ways[id] = single
           watching = joined = false
-        } else news.set(name, (a ?? b)!)
-      }
-      for (const k of kept.values()) {
-        if (k.changed) {
-          for (const [name, { was, is }] of k.changed) {
-            const change = news.get(name)
-            if (k.watched || (change && alike(change.is, is) && alike(change.was, was))) continue
-            if (shared.has(name) || single.has(name)) k.leaves = true
-            else {
-              shared.add(name)
-              watching = joined = false
-              wholeNext = true
-            }
+        } else news[id] = a ?? b
+      })
+      for (const k of found) {
+        for (let c = 0; c < k.changed.length; c += 2) {
+          if (k.watched) break
+          const { id, words } = k.fields[k.changed[c]],
+            { length } = words
+          const change = news[id]
+          if (change && change.length === length && agree(change.at, k.changed[c + 1], 2 * length))
+            continue
+          if (ways[id]) k.leaves = true
+          else {
+            ways[id] = shared
+            watching = joined = false
+            wholeNext = true
           }
-          k.changed = undefined
         }
+        k.changed.length = 0
       }
-      for (const [name, { was, is }] of news)
-        for (const one of held.get(name) ?? []) {
-          if (alike(one.value, was)) {
-            one.value = is
-            turned = true
-          } else if (!alike(one.value, is))
-            for (const k of kept.values()) if (k.holds?.get(name) === one) k.leaves = true
+      found.length = 0
+      news.forEach((change, id) => {
+        if (!change) return
+        const { at, length } = change
+        const has = ({ value }: Held, at: number) => {
+          if (value.length !== length) return false
+          for (let i = 0; i < length; i++) if (value[i] !== log[at + i]) return false
+          return true
         }
+        for (const one of held[id] ?? [])
+          if (has(one, at)) {
+            one.value.set(log.subarray(at + length, at + 2 * length))
+            turned = true
+          } else if (!has(one, at + length))
+            for (const k of kept.values()) if (k.holds?.includes(one)) k.leaves = true
+      })
     }
     const list = {
       told,
@@ -315,7 +374,7 @@ export function againOn(device: GPUDevice) {
       /** Begin a frame: the next few have their turn. */
       next() {
         turn = ++frame % parts
-        told.usual = 0
+        told.usual = logged = 0
         whole = wholeNext
         wholeNext = false
         for (const [n, k] of kept) {
@@ -350,26 +409,35 @@ export function againOn(device: GPUDevice) {
         if (old?.drawn.program === program) {
           // While everything is drawn anyway there is nothing to find out.
           if (!whole && old.times > 1)
-            for (const [name, [{ stage, words }]] of wordsIn(program)) {
+            for (let f = 0; f < old.fields.length; f++) {
+              const { stage, words } = old.fields[f]
               const now = program.data[stage].i,
                 at = old.at[stage],
-                before = old.holds?.get(name)?.value
+                before = old.holds?.[f]?.value,
+                { length } = words
               let same = true
-              for (let i = 0; same && i < words.length; i++)
+              for (let i = 0; same && i < length; i++)
                 same = now[words[i]] === (before ? before[i] : numbers[at + words[i]])
               if (same) continue
               if (!before) touched.add(old)
-              old.changed ??= new Map()
-              old.changed.set(name, {
-                was: valueOf(old, name),
-                is: Int32Array.from(words, (w) => now[w]),
-              })
+              if (!old.changed.length) found.push(old)
+              old.changed.push(f, logged)
+              if (logged + 2 * length > log.length) {
+                const more = new Int32Array(2 * (logged + 2 * length))
+                more.set(log)
+                log = more
+              }
+              for (let i = 0; i < length; i++) {
+                log[logged + i] = before ? before[i] : numbers[at + words[i]]
+                log[logged + length + i] = now[words[i]]
+              }
+              logged += 2 * length
             }
           program.data.forEach(({ i }, stage) => numbers.set(i, old.at[stage]))
           if (whole) {
             // What it held is of the last frame.
             old.holds = undefined
-            held.clear()
+            held = []
             joined = false
             moved = true
           }
@@ -403,6 +471,7 @@ export function againOn(device: GPUDevice) {
         })
         kept.set(n, {
           drawn,
+          fields: fieldsOf(program),
           at,
           times: 1,
           ripe: false,
@@ -410,6 +479,7 @@ export function againOn(device: GPUDevice) {
           own: 0,
           watched: false,
           noted: frame,
+          changed: [],
         })
         bundles[n % parts] = undefined
         watching = false
@@ -443,19 +513,26 @@ export function againOn(device: GPUDevice) {
           if (turned) write()
           turned = false
         }
-        const all = Array.from({ length: parts }, (): Kept[] => [])
+        // How many are in each part, and which, where it has to be written down again.
+        const many = new Int32Array(parts)
+        const anew = new Map<number, Kept[]>()
         told.repeated = told.own = told.watched = 0
         for (const [n, k] of kept) {
-          told.own += +!!k.own
-          told.watched += +k.watched
+          if (k.own) told.own++
+          if (k.watched) told.watched++
+          const part = n % parts
           if (!repeated(k)) continue
-          if (!whole && n % parts !== turn) told.repeated++
-          all[n % parts].push(k)
+          if (!whole && part !== turn) told.repeated++
+          many[part]++
+          if (bundles[part] || part === turn) continue
+          const some = anew.get(part)
+          if (some) some.push(k)
+          else anew.set(part, [k])
         }
         const play: GPURenderBundle[] = []
         if (whole) return play
         for (let part = 0; part < parts; part++)
-          if (part !== turn && all[part].length) play.push((bundles[part] ??= bundleOf(all[part])))
+          if (part !== turn && many[part]) play.push((bundles[part] ??= bundleOf(anew.get(part)!)))
         return play
       },
       /** Leave out what can no longer be drawn. It is drawn the usual way and kept anew. */
@@ -468,6 +545,7 @@ export function againOn(device: GPUDevice) {
             const k = kept.get(n)!
             if (k.holds) part(k)
             touched.delete(k)
+            if (k.changed.length) found.splice(found.indexOf(k), 1)
             kept.delete(n)
             uses = undefined
             watching = false
@@ -476,7 +554,8 @@ export function againOn(device: GPUDevice) {
       },
       clear() {
         kept.clear()
-        held.clear()
+        held = []
+        found.length = 0
         touched.clear()
         joined = listed = false
         uses = undefined
