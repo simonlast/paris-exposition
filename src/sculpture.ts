@@ -5,7 +5,7 @@ import { lampShadow } from './bridgeLights.ts'
 import { rad } from './model.ts'
 import { movesAlone } from './renderer/joined.ts'
 import type { Late as LateShape } from './renderer/late.ts'
-import { Pictures } from './renderer/pictures.ts'
+import { Pictures, sendTurn } from './renderer/pictures.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 import { siteOf } from './renderer/site.ts'
@@ -392,7 +392,6 @@ export function lateStatues(
   kept?: { look(root: T.Object3D): void },
   pictures = new Pictures(),
 ): LateShape[] {
-  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
   const bring = async (name: string) => {
     const cast = await fetchCast(name, pictures).catch(async () => {
       await new Promise((resolve) => setTimeout(resolve, 5000))
@@ -411,7 +410,7 @@ export function lateStatues(
         ;(to.image as ImageBitmap).close()
       }
       to.needsUpdate = true
-      await frame()
+      await sendTurn()
       renderer.initTexture(to)
     }
     for (const { site, near } of waiting) {

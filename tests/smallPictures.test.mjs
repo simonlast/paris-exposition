@@ -29,10 +29,12 @@ test('The scene opens with full pictures only where they show, or where that can
   })
   globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
   t.after(() => delete globalThis.createImageBitmap)
+  const sent = []
   const renderer = {
     getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
     state: {},
     properties: new WeakMap(),
+    initTexture: (map) => sent.push(map),
   }
   renderer.properties.get = () => ({})
   const scene = new T.Scene()
@@ -64,4 +66,76 @@ test('The scene opens with full pictures only where they show, or where that can
   assert.equal(far.image, small)
   assert.equal(originOf(far).level, 3)
   assert.equal(starting.size, 0)
+  // Sent behind the poster, not by the first thing that draws them.
+  assert.deepEqual(new Set(sent), new Set([near, loose, numbers]))
+})
+
+test('Pictures that come after the opening go to the card a part a frame, before anything draws them', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => ({ ok: true, blob: async () => url }))
+  const closed = []
+  // One with less than a part's worth, and two large ones.
+  globalThis.createImageBitmap = async (file) => {
+    const url = await file.text()
+    const side = url === 'little' ? 512 : 2048
+    return { width: side, height: side, close: () => closed.push(url) }
+  }
+  const frames = []
+  globalThis.requestAnimationFrame = (step) => frames.push(step)
+  t.after(() => {
+    delete globalThis.createImageBitmap
+    delete globalThis.requestAnimationFrame
+  })
+  // What the card is told, by the name of the call.
+  const calls = []
+  const gl = new Proxy(
+    { getExtension: () => null, isTexture: () => true, createTexture: () => ({}) },
+    {
+      get: (own, name) =>
+        own[name] ?? (/^[A-Z]/.test(name) ? name : (...a) => void calls.push([name, ...a])),
+    },
+  )
+  const cards = new Map()
+  const small = { width: 256, height: 256, close() {} }
+  const renderer = {
+    getContext: () => gl,
+    state: { bindTexture() {}, bindFramebuffer() {}, pixelStorei() {} },
+    properties: { get: (map) => ({ __webglTexture: cards.get(map) }) },
+    // three.js makes room, and sends the picture unless it is told not to.
+    initTexture(map) {
+      assert.equal(map.version > 0, true)
+      cards.set(map, {})
+      calls.push(['init', map.name, map.source.dataReady])
+      map.onUpdate?.()
+    },
+  }
+  const maps = ['large', 'little', 'numbers'].map((name) => {
+    const map = new T.Texture(small)
+    map.name = name
+    if (name === 'large') map.colorSpace = T.SRGBColorSpace
+    cameFrom(map, name, true, { width: 2048, height: 2048, level: 3 })
+    starting.set(map.source, { map, since: performance.now(), late: true })
+    return map
+  })
+  await keepPictures(renderer).open(new T.Vector3(), 900)
+  const settled = () => new Promise((resolve) => setTimeout(resolve, 5))
+  let sent = 0
+  while (closed.length < maps.length) {
+    await settled()
+    if (!frames.length) continue
+    assert.equal(frames.length, 1)
+    calls.length = 0
+    frames.pop()()
+    await settled()
+    // No frame sends more than 4 MB, by itself or through three.js.
+    const parts = calls.filter(([name]) => name === 'texSubImage2D')
+    const whole = calls.filter(([name, , ready]) => name === 'init' && ready)
+    assert.ok(parts.length + whole.length <= 1)
+    for (const part of parts) assert.ok(part[5] * part[6] <= 1 << 20)
+    sent += parts.reduce((sum, part) => sum + part[6], 0)
+    for (const [name, which, ready] of calls)
+      if (name === 'init') assert.equal(ready, which === 'little')
+  }
+  assert.equal(sent, 2 * 2048)
+  assert.deepEqual(closed.sort(), ['large', 'little', 'numbers'])
+  assert.ok(maps.every((map) => map.image !== small && cards.has(map) && map.source.dataReady))
 })
