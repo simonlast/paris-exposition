@@ -211,7 +211,7 @@ function ceilingOf(f: Form) {
   const n = 18
   const w = (E - W) / n
   f.use('plaster', 0x2d241d)
-  f.quad([W, top + 0.012, N], [E, top + 0.012, N], [E, top + 0.012, S + 0.4], [W, top + 0.012, S + 0.4])
+  f.quad([W, top + 0.012, N], [E, top + 0.012, N], [E, top + 0.012, S + 0.1], [W, top + 0.012, S + 0.1])
   for (let i = 0; i < n; i++) {
     f.use('oak', 0xa39480, f.vary(0.07))
     f.board([0, 0, 1], () => f.box(W + (i + 0.5) * w, top, (N + S) / 2, w - 0.012, 0.02, S - N, 0.004))

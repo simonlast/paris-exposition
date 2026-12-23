@@ -505,6 +505,9 @@ function porchOf(f: Form) {
 }
 // A boarded oak leaf with two rails, and a handle at one side.
 export function leaf(f: Form, l: number, r: number, y0: number, y1: number, z: number, right: boolean) {
+  // Dark behind the boards, so that no light shows between them.
+  f.use('plaster', 0x1d1916)
+  f.quad([l, y0, z - 0.005], [r, y0, z - 0.005], [r, y1, z - 0.005], [l, y1, z - 0.005])
   f.use('oak', oak, 0.92)
   f.board([0, 1, 0], () => {
     const n = Math.max(3, Math.round((r - l) / 0.12))
@@ -770,7 +773,7 @@ function river(f: Form) {
       deck(f, [...line, [line[24][0], -back], [line[0][0], -back]], low, high)
     f.use('stucco', cast, 0.96)
     cap(arc(way.l - 0.08, way.r + 0.08, bow.sag + 0.1, 0.03), 0.09, 3.04, hood.y[0])
-    cap(arc(at(hood.to), at(hood.from), hood.sag, 0.035), 0.05, hood.y[0], hood.y[1])
+    cap(arc(way.l - 0.2, way.r + 0.2, bow.sag + 0.2, 0.05), 0.05, hood.y[0], hood.y[1])
     // A broad pipe from the gutter to the ground.
     f.use('metal', 0x7f786c)
     const x = at(behind.pipe)

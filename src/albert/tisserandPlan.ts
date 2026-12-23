@@ -78,7 +78,7 @@ export const behind = {
   head: 5.62,
   door: [-9.36, -8.54],
   canopy: { from: -9.6, to: -8.3, y: [3.5, 3.69], z: 16.93 },
-  hood: { from: -4.05, to: -7.62, sag: 0.56, y: [3.31, 3.46] },
+  hood: { y: [3.31, 3.46] },
   eave: { y: 5.52, z: 16.83 },
   // A stretch of the roof beside the town hall is raised.
   raised: { from: -6.62, y: 6.5, z: 16.64 },

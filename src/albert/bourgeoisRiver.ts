@@ -9,8 +9,8 @@ import { deck, facing, straight } from './tousShell.ts'
 // The river side of the bourgeois house, from the colour plates A45613S and A47989S. Both cameras
 // were solved on the furnished plan. A low wing with a dado of pale blue tiles carries a terrace,
 // and one upper room with two windows and a flower box looks out over a skirt of tiles.
-const pale = [0xa3abb3, 0xa9b0b7, 0x9da5ae, 0xafb5ba, 0xa0a8b1, 0xa7adb2]
-const ochre = 0x9a6f42
+const pale = [0x9fa3a1, 0xa7aaa7, 0x989d9c, 0xaeb0ab, 0x9ca2a3, 0xa5a7a2]
+const ochre = 0x87683f
 const u = (x: number) => x - wall.west
 const A: P = [wall.west, wall.back]
 const B: P = [wall.east, wall.back]
@@ -67,7 +67,7 @@ function blocks(f: Form, long: number) {
         for (let i = Math.floor((l - shift) / w); i * w + shift < r; i++) {
           const [x, X] = [Math.max(l, i * w + shift), Math.min(r, (i + 1) * w + shift)]
           if (X - x < 0.012) continue
-          f.use('glaze', pale[Math.floor(f.random() * pale.length)], f.vary(0.03))
+          f.use('stucco', pale[Math.floor(f.random() * pale.length)], f.vary(0.03))
           const [k, z] = [0.0018, 0.011 + 0.0015 * f.random()]
           f.quad([x + k, p + k, z], [X - k, p + k, z], [X - k, q - k, z], [x + k, q - k, z])
         }
@@ -84,7 +84,7 @@ function blocks(f: Form, long: number) {
         const n = Math.max(1, Math.round((top - o.y[0]) / tall))
         for (let j = 0; j < n; j++) {
           const [p, q] = [j, j + 1].map((t) => o.y[0] + ((top - o.y[0]) * t) / n)
-          f.use('glaze', pale[Math.floor(f.random() * pale.length)], f.vary(0.03))
+          f.use('stucco', pale[Math.floor(f.random() * pale.length)], f.vary(0.03))
           const [l, r] = s ? [-deep, 0] : [0, deep]
           f.quad([l, p + 0.002, 0], [r, p + 0.002, 0], [r, q - 0.002, 0], [l, q - 0.002, 0])
         }

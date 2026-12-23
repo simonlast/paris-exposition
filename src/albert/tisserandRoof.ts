@@ -174,7 +174,7 @@ function behind(f: Form) {
   edge(raised.from - 0.12, E, raised.y, raised.z, ridgeY, roof.ridge)
   const x = raised.from - 0.1
   // The upright wedge at its west end.
-  f.use('oak', 0x5c4838)
+  f.use('plaster', 0x857b6e)
   const under = rear.z - 0.05
   f.quad(
     [x, ridgeY - 0.05, roof.ridge],
