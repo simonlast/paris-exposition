@@ -1076,6 +1076,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "white paving under a grey front"
+      },
+      "A47087S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "a dead grey hall beside bright paving"
       }
     }
   }

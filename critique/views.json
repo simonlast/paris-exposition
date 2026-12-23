@@ -23682,6 +23682,30 @@
      "The medallion is soft, with a cartoon face"
     ],
     "holds": "The pale pavilion with its roof hedge and column, the striped tiles of the pool, and evenly lit fountain walls"
+   },
+   {
+    "release": "release-37",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The hall lies in dead, even grey beside bright paving, under a drained sky",
+     "The flutes of the hall are a few broad lobes with the joints of bricks. The photograph has narrow, upright ribs, and release 29 had them",
+     "The bowl is smooth as plastic, and the cascade glints like chrome",
+     "The relief on the great urn reads as speckled print",
+     "The posts of the chain have saw-toothed edges",
+     "The border round the fountain is one dense, solid mass"
+    ],
+    "holds": "The open bowl with its spout and upright geraniums, the pointed yew and the pale building behind"
    }
   ],
   "pictures": []

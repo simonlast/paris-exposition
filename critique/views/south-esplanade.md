@@ -546,7 +546,18 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 5. The hedge stops and leaves a gap to the road, and the slim conical yew by the pole is missing
 6. The medallion is soft, with a cartoon face
 
-**Next:** The groups between the urn and La Maîtrise differ.
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 1.5 · light 3 · beauty 2.5
+
+1. The hall lies in dead, even grey beside bright paving, under a drained sky
+2. The flutes of the hall are a few broad lobes with the joints of bricks. The photograph has narrow, upright ribs, and release 29 had them
+3. The bowl is smooth as plastic, and the cascade glints like chrome
+4. The relief on the great urn reads as speckled print
+5. The posts of the chain have saw-toothed edges
+6. The border round the fountain is one dense, solid mass
+
+**Next:** The hall lies in dead, even grey beside bright paving. In the photograph the wall is nearly as light as the ground.
 
 ## A47976
 
