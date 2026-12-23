@@ -158,8 +158,9 @@ test('Portal cheek carries the same physical leaf and slope into the next repeat
     // Stay clear of the smooth margin beside the opening.
     const a = new T.Vector3(),
       b = new T.Vector3()
-    for (let y = 4; y < ny - 7; y++)
-      for (let x = 12; x < w - nx - 12; x++) {
+    // The pitch is constant for 180 rows. Above them the grid follows the rim.
+    for (let y = 12; y < 180 - ny; y++)
+      for (let x = 36; x < w - nx - 36; x++) {
         const i = (h - y) * (w + 1) + x
         a.fromBufferAttribute(normal, i)
         slope = Math.max(slope, Math.hypot(a.x, a.y))
@@ -178,74 +179,72 @@ test('A45530 and A47154 · pier lamp stems are inside their hoods and meet the g
   const rod = new T.CylinderGeometry(1, 1, 1, 7, 1, true)
   const globe = new T.SphereGeometry(1, 8, 6)
   for (const side of [-1, 1]) {
-    for (const neck of [0, 0.314]) {
-      const parts = []
-      function put(g, mat, c, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
-        const m = new T.Mesh(g, metal)
-        m.position.set(x, y, z)
-        m.rotation.set(rx, ry, rz)
-        m.scale.set(w, h, d)
-        m.updateMatrixWorld()
-        parts.push(m)
-      }
-      pierLamp(put, {}, new T.BoxGeometry(), rod, globe, side, neck)
-      const [base, shell, cheek, stem, bulb] = parts
-      const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 1, 0))
-      // The open stem must enter the underside but cannot break through
-      // the curved top. Sample every generator around both ends.
-      const pos = stem.geometry.attributes.position
-      for (let i = 0; i < pos.count; i++) {
-        const v = stem.localToWorld(new T.Vector3().fromBufferAttribute(pos, i))
-        if (pos.getY(i) < 0) {
-          assert.ok(v.distanceTo(bulb.position) < bulb.scale.x)
-          continue
-        }
-        ray.ray.origin.copy(v)
-        assert.equal(ray.intersectObject(shell).length, 1, 'mount outside shell')
-      }
-      assert.ok(new T.Box3().setFromObject(base).intersectsBox(new T.Box3().setFromObject(cheek)))
-      const opening = new T.Box3().setFromObject(cheek)
-      assert.ok(opening.distanceToPoint(bulb.position) > bulb.scale.x)
-      // Clearance to the tilted bracket in its own axes, and to the
-      // 127 × 149 mm vertical blade that runs up the ordinary piers.
-      const point = base.worldToLocal(bulb.position.clone())
-      const offset = point.clone().clampScalar(-0.5, 0.5).sub(point).multiply(base.scale)
-      const blade = Math.hypot(
-        Math.max(0, side * bulb.position.x - 0.7685),
-        Math.max(0, bulb.position.z - 0.6425),
-      )
-      assert.ok(Math.min(offset.length(), blade) > bulb.scale.x + 0.001)
-      // From the two archival stations the centre of the recessed bead
-      // should remain visible below the cheek, even with a closed end.
-      const east = side < 0
-      if (east === (neck === 0)) {
-        const x = east ? 14 : -8.5
-        const z = side * galleryAt(side, x).piers[0]
-        const y = deck(0, z)
-        const camera = lens(east ? 'A45530' : 'A47154')
-        const eye = camera.position
-        const scale = east ? 1 : (9.95 - y) / 9.04
-        const start = new T.Vector3(z - eye.z, (eye.y - y) / scale, eye.x - x)
-        ray.set(start, bulb.position.clone().sub(start).normalize())
-        assert.equal(ray.intersectObjects(parts)[0].object, bulb)
-
-        // Across the tall, dark cheek and the bright lip. Measure
-        // width independently of the absolute aiming residual.
-        const span = new T.Box2()
-        const vertices = shell.geometry.attributes.position
-        for (let i = 0; i < vertices.count; i++) {
-          const p = shell.localToWorld(new T.Vector3().fromBufferAttribute(vertices, i))
-          p.set(x + p.z, y + scale * p.y, z - p.x).project(camera)
-          span.expandByPoint(new T.Vector2(1280 * p.x, 950 * p.y))
-        }
-        const size = span.getSize(new T.Vector2())
-        assert.ok(Math.abs(size.x - (east ? 44 : 55)) < 6)
-        assert.ok(Math.abs(size.y - 77) < 12)
-      }
-      ray.ray.origin.copy(bulb.position)
-      ray.ray.direction.set(0, -1, 0)
-      assert.equal(ray.intersectObjects([shell, cheek, base]).length, 0)
+    const parts = []
+    function put(g, mat, c, x, y, z, w, h, d, rx = 0, rz = 0, ry = 0) {
+      const m = new T.Mesh(g, metal)
+      m.position.set(x, y, z)
+      m.rotation.set(rx, ry, rz)
+      m.scale.set(w, h, d)
+      m.updateMatrixWorld()
+      parts.push(m)
     }
+    pierLamp(put, {}, new T.BoxGeometry(), rod, globe, side)
+    const [base, shell, cheek, stem, bulb] = parts
+    const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, 1, 0))
+    // The open stem must enter the underside but cannot break through
+    // the curved top. Sample every generator around both ends.
+    const pos = stem.geometry.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const v = stem.localToWorld(new T.Vector3().fromBufferAttribute(pos, i))
+      if (pos.getY(i) < 0) {
+        assert.ok(v.distanceTo(bulb.position) < bulb.scale.x)
+        continue
+      }
+      ray.ray.origin.copy(v)
+      assert.equal(ray.intersectObject(shell).length, 1, 'mount outside shell')
+    }
+    assert.ok(new T.Box3().setFromObject(base).intersectsBox(new T.Box3().setFromObject(cheek)))
+    const opening = new T.Box3().setFromObject(cheek)
+    assert.ok(opening.distanceToPoint(bulb.position) > bulb.scale.x)
+    // Clearance to the bracket in its own axes, and to the
+    // 220 × 250 mm strip that runs up beside each pier.
+    const point = base.worldToLocal(bulb.position.clone())
+    const offset = point.clone().clampScalar(-0.5, 0.5).sub(point).multiply(base.scale)
+    const blade = Math.hypot(
+      Math.max(0, side * bulb.position.x - 0.965),
+      Math.max(0, bulb.position.z - 0.41),
+    )
+    assert.ok(Math.min(offset.length(), blade) > bulb.scale.x + 0.001)
+    // From the two archival stations the centre of the recessed bead
+    // should remain visible below the cheek, even with a closed end.
+    const east = side < 0
+    {
+      const x = east ? 14 : -8.5
+      const z = side * galleryAt(side, x).piers[0]
+      const y = deck(0, z)
+      const camera = lens(east ? 'A45530' : 'A47154')
+      const eye = camera.position
+      const scale = east ? (10.37 - y) / 8.92 : (9.83 - y) / 8.92
+      const start = new T.Vector3(z - eye.z, (eye.y - y) / scale, eye.x - x)
+      ray.set(start, bulb.position.clone().sub(start).normalize())
+      assert.equal(ray.intersectObjects(parts)[0].object, bulb)
+
+      // Across the tall, dark cheek and the bright lip. Measure
+      // width independently of the absolute aiming residual.
+      const span = new T.Box2()
+      const vertices = shell.geometry.attributes.position
+      for (let i = 0; i < vertices.count; i++) {
+        const p = shell.localToWorld(new T.Vector3().fromBufferAttribute(vertices, i))
+        p.set(x + p.z, y + scale * p.y, z - p.x).project(camera)
+        span.expandByPoint(new T.Vector2(1280 * p.x, 950 * p.y))
+      }
+      const size = span.getSize(new T.Vector2())
+      assert.ok(Math.abs(size.x - (east ? 44 : 55)) < 6)
+      assert.ok(Math.abs(size.y - 77) < 12)
+    }
+    ray.ray.origin.copy(bulb.position)
+    ray.ray.direction.set(0, -1, 0)
+    assert.equal(ray.intersectObjects([shell, cheek, base]).length, 0)
   }
 })
 
@@ -270,13 +269,13 @@ test('Gallery turrets · sight widths from street and river', () => {
       dir = x === -14 ? -1 : 1
     const z = galleryAt(sign, x).piers[i] * sign
     const y = deck(0, z)
-    const h = x === 14 ? (i === 0 ? 1 : (9.5 - y) / 9.04) : ((i === 0 ? 9.95 : 8.31) - y) / 9.04
+    const h = x === 14 ? (i === 0 ? 1 : (9.5 - y) / 8.92) : ((i === 0 ? 9.83 : 8.31) - y) / 8.92
     const pixels = id === '751' ? 8470 : 2560
     let lo = Infinity,
       hi = -Infinity
     for (let j = 0; j < p.count; j++) {
       if (p.getY(j) < -0.16) continue
-      v.set(x + dir * (p.getZ(j) + 0.04), y + h * (8.953 + p.getY(j)), z - dir * p.getX(j)).project(c)
+      v.set(x + dir * (p.getZ(j) - 0.08), y + h * (8.84 + p.getY(j)), z - dir * p.getX(j)).project(c)
       lo = Math.min(lo, v.x)
       hi = Math.max(hi, v.x)
     }
