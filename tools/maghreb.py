@@ -418,4 +418,4 @@ def bare(door):
     return out * (1 + 0.035 * grain[..., None] / grain.std())
 
 
-save('maroc-door', bare(maroc) * (1.52, 1.58, 1.74))
+save('maroc-door', bare(maroc) * (1.23, 1.27, 1.355))

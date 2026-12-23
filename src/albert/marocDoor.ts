@@ -19,8 +19,8 @@ const V = (y: number) => H - y / size
 // The frame laps a finger over the plaster. The leaves stand back behind it.
 const face = maghreb.south + 0.007
 const back = -0.03
-const strap = 0xb3a48c
-const rivet = 0xc8c1a8
+const strap = 0x867a69
+const rivet = 0xb4ad97
 
 // Bronze sheet nailed on by hand is never flat.
 function buckle(x: number, y: number) {
@@ -203,7 +203,7 @@ function lattice(f: Form, [l, t, r, b]: Box, z: number, column: number) {
     )
   }
   // A thin beading holds the sheets round the panel.
-  f.use('metal', 0x9a957e, f.vary(0.06))
+  f.use('metal', 0x84806c, f.vary(0.06))
   const lip = 0.005
   for (const y of [t, b])
     f.box(U(x), V(y) - lip / 2, z + 0.0045, (r - l) / size + lip, lip, 0.013, 0.0012)
@@ -402,7 +402,7 @@ export function morocDoor(f: Form) {
       ['C', 1622, 1876],
     ] as const)
       raised(f, roman(c, U(190 + a * s), U(190 + b * s), y0, y1, cut), 0.003, 0.0062)
-    f.use('metal', 0x9a957e)
+    f.use('metal', 0x84806c)
     for (const y of [42, 268]) f.box(0, V(y), 0.006, 865 / size, 0.005, 0.008, 0.001)
     for (const x of [195, 1060]) f.box(U(x), V(268), 0.006, 0.005, 226 / size, 0.008, 0.001)
     // Edges of the frame towards the leaves.
