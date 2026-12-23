@@ -382,25 +382,27 @@
     "before": "03a6a23c34ebbe42"
   },
   "club-centre": {
-    "shape": "1c41a886390d9510",
+    "shape": "8dd9238580e5fe54",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "in place: a small faceless head, the bodies on the left melt together",
+    "worst": "6: the animals on the left are melted, the limbs look inflated",
     "date": "2026-12-22"
   },
   "club-elements": {
-    "shape": "3de3d1e3a2a792f5",
-    "verdict": "fail",
-    "bad": 4,
-    "worst": "in place: pits and ridges, no figure to read",
-    "date": "2026-12-22"
+    "shape": "f36a2c52ef2d3124",
+    "verdict": "pass",
+    "bad": 1.5,
+    "worst": "16: seen at a slant the zigzags of the lightning break into dark bars",
+    "date": "2026-12-22",
+    "ornament": true
   },
   "club-flora": {
-    "shape": "6ec71c9f5e1ebc59",
-    "verdict": "fail",
-    "bad": 3.5,
-    "worst": "in place: shallow blurred squiggles, although its own sheet looks level",
-    "date": "2026-12-22"
+    "shape": "5479fce6277fcac8",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "6: the leaves and roses below the wheat run together",
+    "date": "2026-12-22",
+    "ornament": true
   },
   "colonial-gable": {
     "shape": "d6da8d2c852040c2",
