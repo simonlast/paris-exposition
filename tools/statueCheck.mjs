@@ -55,10 +55,14 @@ export const noParts = (parts) =>
 
 // A carving that was already there and failing may give way to one that still fails, when a
 // critic who doesn't know which is which finds the new one less bad (Simon, 22 December 2026:
-// "feel free to ship anything that's a step up"). Not for a human figure: since 23 December 2026
-// being better than our own older statue is no longer enough.
-export const gains = (row) =>
-  !!row.instead?.shape && !row.human && row.instead.shape !== row.shape && row.bad < row.instead.bad
+// "feel free to ship anything that's a step up"). A figure carved on a wall may too, with `relief`
+// in its row (Simon, 23 December 2026: "if something's clearly better than what's already there,
+// you should just ship it"). Not a free-standing human figure: that has to pass.
+export const gains = (row, cast) =>
+  !!row.instead?.shape &&
+  (!row.human || (!!row.relief && wall(cast))) &&
+  row.instead.shape !== row.shape &&
+  row.bad < row.instead.bad
 
 // Simon let these six panels in with their faults on 23 December 2026: whole dancers carved from
 // Bernard's plaster, in place of flat, cut-off ones. For these only, and only while the row's
@@ -80,7 +84,7 @@ export function faults(casts, all, shapeOf, hasSheet) {
       found.push(
         `${cast}: no verdict yet, show its sheet to a fresh critic as critique/statues/README.md says`,
       )
-    else if (row.verdict === 'fail' && row.before !== row.shape && !gains(row))
+    else if (row.verdict === 'fail' && row.before !== row.shape && !gains(row, cast))
       found.push(`${cast}: fails from some side (${row.worst}), rebuild it or leave its place empty`)
     else if (
       row.verdict === 'pass' &&
@@ -97,6 +101,7 @@ export function faults(casts, all, shapeOf, hasSheet) {
       row.before !== row.shape &&
       !row.animal &&
       !row.ornament &&
+      !gains(row, cast) &&
       noParts(row.parts).length
     )
       found.push(
