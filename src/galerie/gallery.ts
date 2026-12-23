@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { box, flagstone, group, relief } from '../kit.ts'
-import { clamp, dice, ease, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
+import { clamp, dice, ease, fuse, painted, sheet, slab, type Paint, type V3 } from '../southKit.ts'
 import { spot } from './atlas.ts'
-import { Carver, chestRing, chest, drawn, niche, panel, raised, type P } from './carving.ts'
+import { Carver, chestRing, chest, drawn, lattice, niche, panel, raised, type P } from './carving.ts'
 import { field } from './scrolls.ts'
 import { gallery as clichy } from '../clichySites.ts'
 import { floorAt, galerie, walk } from './layout.ts'
@@ -14,7 +14,7 @@ const lacquer = 0x343537,
   // Its flat faces toward the garden are matter, and hold the sky. A47099, A45572S.
   slate = 0x666a74,
   // Dull copper red: plain in A47099, and still seen in the shade in A45572S.
-  red = 0x84503a,
+  red = 0x8a5c47,
   aisle = face - wall,
   heel = galerie.heel - face
 export type Chart = { map: T.Texture; relief: T.Texture }
@@ -105,8 +105,10 @@ function pier() {
         o[0] = [0.5, -0.039]
         if (f > 0) o.push([half + 0.006, -0.4])
         else o.splice(-3)
-        strip(o, y - 0.013, y + 0.013, red)
-        for (const e of [-0.013, 0.013])
+        // The shade of the upper edge lies over each, as in A47099.
+        strip(o, y - 0.02, y + 0.018, red)
+        strip(o, y + 0.018, y + 0.027, groove)
+        for (const e of [-0.02, 0.027])
           parts.push(
             sheet(
               o.length - 1,
@@ -116,7 +118,7 @@ function pier() {
                 const k = v * 0.014
                 return at(a - k * (a - 0.5 > 0.2 ? 1 : 0.3), y + e, d - k)
               },
-              0x4a2f28,
+              groove,
               e > 0 ? turned : !turned,
             ),
           )
@@ -124,6 +126,8 @@ function pier() {
     }
   // Square head that carries the front, and the sill under each niche.
   parts.push(slab(0, ceiling, -heel / 2 - 0.0, 2 * half, field.low + 0.02 - ceiling, heel, lacquer))
+  // Its face toward the garden holds the sky like the faces beside the niche.
+  flat([-half, ceiling, 0.001], [half, ceiling, 0.001], [half, field.low, 0.001], [-half, field.low, 0.001], slate)
   parts.push(slab(0, 1.16, -0.03, 2 * niche.half + 0.03, 0.12, 0.17, lacquer))
   parts.push(slab(0, 1.16, -heel + 0.03, 2 * niche.half + 0.03, 0.12, 0.17, lacquer))
   // Half-octagonal chest under the spray, on both faces.
@@ -136,7 +140,7 @@ function pier() {
         b = out(lower[i], chest.low),
         c = out(upper[i], chest.high),
         d = out(upper[i - 1], chest.high)
-      if (f > 0) flat(a, b, c, d)
+      if (f > 0) flat(a, b, c, d, i === 3 ? slate : lacquer)
       else flat(b, a, d, c)
     }
     for (const [r, y, up] of [[lower, chest.low, 0], [upper, chest.high, 1]] as const) {
@@ -170,10 +174,15 @@ function profile(): [d: number, y: number][] {
   return p
 }
 // Darker than the piers: the sunlit ground glows on it from below.
-const dim = 0x2b2926
+const dim = 0x1f1e1f,
+  copper = 0x7d5644,
+  groove = 0x17110f
+// Copper keeps its colour where the light reaches it, on the beam, and is dull
+// over the walk.
+const tarnish = (_u: number, y: number, d: number) => (d > -0.42 || y < ceiling - 0.03 ? copper : 0x4a3129)
 function soffit() {
   const line = profile()
-  const run = (from: number, to: number, l: [number, number][], color: number, lift = 0) =>
+  const run = (from: number, to: number, l: [number, number][], color: Paint, lift = 0) =>
     sheet(
       l.length - 1,
       1,
@@ -188,21 +197,51 @@ function soffit() {
       },
       color,
     )
-  const parts = [run(half, pitch - half, line, dim)]
+  // Thirteen bands to an opening, 31.8 cm apart: dull copper laid at the bottom
+  // of grooves in the lacquer. A47099 shows the shade under their upper end and
+  // along one side. They run on across the ceiling to the shops.
+  const ribs = line.slice(1),
+    deep = -0.012,
+    wide = 0.024
+  const parts: T.BufferGeometry[] = []
+  const grooves = (from: number, to: number, l: [number, number][], at: number[]) => {
+    let u = from
+    for (const c of at) {
+      parts.push(run(u, c - wide, l, dim), run(c - wide, c + wide, l, tarnish, deep))
+      for (const s of [-1, 1]) parts.push(bevel(c + s * wide, l, s))
+      u = c + wide
+    }
+    parts.push(run(u, to, l, dim))
+  }
+  // One side of a groove.
+  const bevel = (u: number, l: [number, number][], s: number) => {
+    const [a, b] = [run(u, u + 1, l, groove), run(u, u + 1, l, groove, deep)].map((g) => g.attributes.position)
+    return sheet(
+      l.length - 1,
+      1,
+      (t, v) => {
+        const i = Math.round(t * (l.length - 1)),
+          p = (v > 0.5) === s > 0 ? a : b
+        return [u, p.getY(i), p.getZ(i)] as V3
+      },
+      groove,
+    )
+  }
+  const middles = Array.from({ length: 13 }, (_, i) => pitch / 2 + (i - 6) * 0.318)
+  parts.push(run(half, pitch - half, line.slice(0, 2), dim))
+  grooves(half, pitch - half, ribs, middles)
+  for (const c of middles) {
+    const [d, y] = ribs[0]
+    parts.push(sheet(1, 1, (a, b) => [c + (a * 2 - 1) * wide, y, d + deep * (1 - b)], groove))
+  }
   // A lintel behind the quarter round and a sill under the threshold. Daylight
   // came through the joints between the walk and the shops.
   parts.push(slab(pitch / 2, 4.1, aisle - 0.12, pitch, 0.55, 0.2, dim), slab(pitch / 2, -0.25, aisle - 0.1, pitch, 0.246, 0.5, dim))
   // Behind the piers the ceiling runs on unbroken.
   const rear = line.filter(([d]) => d <= -heel)
   rear.unshift([-heel, ceiling])
-  parts.push(run(0, half, rear, dim), run(pitch - half, pitch, rear, dim))
-  // Thirteen red lines to an opening, 31.8 cm apart.
-  const ribs = line.slice(1)
-  for (let i = 0; i < 13; i++) {
-    const u = pitch / 2 + (i - 6) * 0.318
-    parts.push(run(u - 0.013, u + 0.013, ribs, 0x4c302a, 0.007))
-  }
-  for (const u of [0.25, 0.56]) for (const s of [0, 1]) parts.push(run((s ? pitch - u : u) - 0.012, (s ? pitch - u : u) + 0.012, rear, 0x4c302a, 0.006))
+  grooves(0, half, rear, [0.25, 0.56])
+  grooves(pitch - half, pitch, rear, [pitch - 0.56, pitch - 0.25])
   return glazed(fuse(...parts))
 }
 // Rounded dark coping, along any straight stretch one metre long.
@@ -395,11 +434,14 @@ function leafy(seed: number) {
   return fuse(...parts)
 }
 
-function carved(fine: boolean) {
-  const k = new Carver()
-  if (fine) raised(k, 0, pitch)
-  else drawn(k, 0, pitch)
-  return k
+// One stretch of the front: carved, carved with fewer facets, and drawn.
+function stretch(name: string, from: number, to: number) {
+  const [near, mid, far] = [new Carver(), new Carver(), new Carver()]
+  for (const k of [near, mid]) lattice(k, from, to)
+  raised(near, from, to)
+  raised(mid, from, to, true)
+  drawn(far, from, to)
+  return [near.build(name), mid.build(name + ', simpler'), far.build(name + ', drawn')]
 }
 function crown() {
   const k = new Carver()
@@ -463,6 +505,14 @@ function finish({ map, relief: slope }: Chart) {
         metalnessFactor=.42*leafed*(1.-dark);
         roughnessFactor=mix(mix(.62,.4,leafed),.24,dark);`,
       )
+      // Carved pieces have their own slopes. The drawn ones are for the trellis,
+      // the mosaic and the front seen from afar.
+      .replace(
+        '#include <normal_fragment_maps>',
+        `vec3 carved=normal;
+        #include <normal_fragment_maps>
+        normal=normalize(mix(carved,normal,vColor.a));`,
+      )
   }
   return gold
 }
@@ -479,17 +529,17 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   const rise = (i: number) => (floorAt(first + (i + 1) * pitch) - floorAt(first + i * pitch)) / pitch
   const levels = [...Array(bays + 1)].map((_, i) => floorAt(first + i * pitch))
   const floor = new T.InstancedMesh(mosaic(), material, bays)
-  // Two densities. Near bays carry real relief; the drawing on it is the same.
-  const near = carved(true).build('gallery fascia'),
-    far = carved(false).build('gallery fascia, drawn'),
+  const bay = stretch('gallery fascia', 0, pitch),
     crowns = new T.InstancedMesh(crown().build('gallery crown'), material, bays + 1)
-  const add = (a: T.BufferGeometry, b: T.BufferGeometry, m: T.Matrix4, reach: number, cast: boolean) => {
+  // Each bead and leaf keeps its own shape until it stands out by less than half
+  // a pixel. Only beyond that is the front a drawing.
+  const add = (shapes: T.BufferGeometry[], m: T.Matrix4) => {
     const lod = new T.LOD()
     m.decompose(lod.position, lod.quaternion, lod.scale)
-    for (const [g, d] of [[a, 0], [b, reach]] as const) {
-      const mesh = new T.Mesh(g, material)
+    for (const [i, d] of [0, 17, 75].entries()) {
+      const mesh = new T.Mesh(shapes[i], material)
       mesh.receiveShadow = true
-      mesh.castShadow = cast
+      mesh.castShadow = false
       // A shear of one in six hundred, too fine for the LOD's own frame.
       mesh.userData.customFinish = true
       lod.addLevel(mesh, d, 0.06)
@@ -501,7 +551,7 @@ export function boutiques(scene: T.Scene, charts: Chart) {
     m.makeTranslation(i * pitch, levels[i], 0)
     m.elements[1] = rise(i)
     floor.setMatrixAt(i, m)
-    add(near, far, new T.Matrix4().makeTranslation(i * pitch, levels[i], 0), 17, false)
+    add(bay, new T.Matrix4().makeTranslation(i * pitch, levels[i], 0))
   }
   for (let i = 0; i <= bays; i++) crowns.setMatrixAt(i, m.makeTranslation(i * pitch, levels[i], 0))
   crowns.receiveShadow = crowns.castShadow = true
@@ -518,23 +568,14 @@ export function boutiques(scene: T.Scene, charts: Chart) {
     ['north', -end, -Math.PI / 2, levels[0]],
     ['south', bays * pitch + end, Math.PI / 2, levels[bays]],
   ] as const) {
-    const k = new Carver(),
-      flat = new Carver()
     const from = name === 'north' ? 0.9 - returned : -0.9,
       to = name === 'north' ? 0.9 : returned - 0.9
-    raised(k, from, to)
-    drawn(flat, from, to)
     const at = new T.Matrix4().makeRotationY(turn).setPosition(x, level, name === 'north' ? -0.9 : -0.9)
-    add(k.build('gallery end ' + name), flat.build('gallery end, drawn'), at, 17, false)
+    add(stretch('gallery end ' + name, from, to), at)
   }
   // Short stretches over the end piers.
-  for (const [from, to, i] of [[-end, 0, 0], [0, end, bays]] as const) {
-    const k = new Carver(),
-      flat = new Carver()
-    raised(k, from, to)
-    drawn(flat, from, to)
-    add(k.build('gallery corner'), flat.build('gallery corner, drawn'), new T.Matrix4().makeTranslation(i * pitch, levels[i], 0), 17, false)
-  }
+  for (const [from, to, i] of [[-end, 0, 0], [0, end, bays]] as const)
+    add(stretch('gallery corner', from, to), new T.Matrix4().makeTranslation(i * pitch, levels[i], 0))
   scene.add(frame)
 
   for (let i = 0; i <= bays; i++)

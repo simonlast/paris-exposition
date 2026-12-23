@@ -195,6 +195,9 @@ function unfolded(full: T.PlaneGeometry, rows?: readonly [number, number]) {
 const levels = new WeakMap<T.BufferGeometry, ReturnType<typeof reduceGrid>>()
 function lower(g: T.BufferGeometry, tiny: boolean) {
   if (tiny) return { coarse: bulb, delta: new T.Vector3(0.45, 0.45, 0.45), step: 1 }
+  // A casting that brings its own simpler shape.
+  const own = g.userData.coarse as { shape: T.BufferGeometry; off: number } | undefined
+  if (own) return { coarse: own.shape, delta: new T.Vector3(0, own.off, 0), step: 1 }
   if (
     !(g instanceof T.PlaneGeometry) ||
     g.parameters.widthSegments < 64 ||
@@ -205,7 +208,9 @@ function lower(g: T.BufferGeometry, tiny: boolean) {
     // Broad carved grids have millimetre ridges. Skip only alternate
     // vertices there so an oblique view can retain both sides of a lip.
     const width = g.parameters.widthSegments
-    const step = g.hasAttribute('collapse') ? (width >= 256 ? 2 : 3) : Math.max(3, Math.ceil(width / 50))
+    const step =
+      g.userData.step ??
+      (g.hasAttribute('collapse') ? (width >= 256 ? 2 : 3) : Math.max(3, Math.ceil(width / 50)))
     levels.set(g, reduceGrid(g, step))
   }
   return levels.get(g)

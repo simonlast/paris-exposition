@@ -638,7 +638,11 @@ const startNormal = `
     vec4 beam=vec4(w1>>16,w2&63,(w2>>6)&63,w2>>12)/63.;
     vec4 leaf=vec4(float(w1&255)/255.,(seat.y-64.)/60.,rank,float((w1>>8)&255)/255.);
     mat3 frame=mat3(cross(along,sky),along,sky);
-    vec3 objectNormal=frame*normal;
+    // A slender tree has the same leaves as a broad one. Undo its proportions for
+    // each blade, or the leaves of a narrow crown hang like those of a willow.
+    vec3 girths=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+    vec3 even=pow(girths.x*girths.y*girths.z,1./3.)/girths;
+    vec3 objectNormal=frame*normal/even;
   #else
     vec3 objectNormal=normal;
   #endif
@@ -676,7 +680,7 @@ const begin = `
     // A leaf that swells for its neighbours grows from the foot of its stalk,
     // which stays on the twig.
     blade3+=stalkFoot*clamp(b0.w-size,-b0.w,b0.w);
-    vec3 transformed=bent(bud)+frame*blade3;
+    vec3 transformed=bent(bud)+even*(frame*blade3);
     vLeaf.z=seat.z/255.;
   #else
     vec3 transformed=bent(position);

@@ -451,6 +451,10 @@ function exposure(id: string): {
       return { sun: paris(170, 11.3), haze: 0.08, strength: 3, sky: 0.78, environment: 0.7 }
     case 'A45568S':
       return { sun: paris(173, 11.2), haze: 0.1, strength: 3.2, sky: 0.8, environment: 0.7 }
+    // The whole floor of the court and the south wall shine under a white sky, with
+    // hardly a shadow: a high veiled sun on the last day of August.
+    case 'A46158S':
+      return { sun: paris(243, 12.4), haze: 0.85, strength: 1.9, sky: 1.5, environment: 1.25 }
     case 'A46154':
       return { sun: paris(240, 11), haze: 0.6, strength: 3.2, sky: 0.86, environment: 0.7 }
     case 'A47175S':

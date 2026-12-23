@@ -18,7 +18,13 @@ export function endPediment(f: Mason, z: number) {
     top = py(440)
   f.use('stone', tone.wall)
   const crown = arc(0, y, r - 0.1, from, Math.PI - from, 24)
-  f.slab([[-outer, foot], [outer, foot], [outer, impost], ...crown, [-outer, impost]], z - 1, 1 - sunk, [], true)
+  f.slab(
+    [[-outer, foot], [outer, foot], [outer, impost], ...crown, [-outer, impost]],
+    z - 1,
+    1 - sunk,
+    [],
+    true,
+  )
   f.use('stone', tone.pale)
   for (const s of sides) {
     const x = (s * (inner + outer)) / 2,
@@ -28,11 +34,15 @@ export function endPediment(f: Mason, z: number) {
     f.box(x, impost - 1.05, z + 0.01, w - 0.18, 0.95, 0.05, 0.015)
     f.at(s * (outer + 0.02), impost - 0.36, z - 0.12, 0, () => {
       curl(f, s * 0.02, 0, 0.27, 1.7, s > 0 ? Math.PI / 2 : Math.PI / 2, -s, 0.06, 26)
-      for (let i = 0; i < 4; i++) lobe(f, -s * (0.32 + i * 0.05), 0.12 - i * 0.19, 0.16, 0.17 - i * 0.02, 0.12, 0.08, 8, 2)
+      for (let i = 0; i < 4; i++)
+        lobe(f, -s * (0.32 + i * 0.05), 0.12 - i * 0.19, 0.16, 0.17 - i * 0.02, 0.12, 0.08, 8, 2)
     })
     f.use('stone', tone.pale)
     // Block of entablature with its row of eggs.
-    const [a, b] = [Math.min(s * (inner - 0.08), s * (outer + 0.04)), Math.max(s * (inner - 0.08), s * (outer + 0.04))]
+    const [a, b] = [
+      Math.min(s * (inner - 0.08), s * (outer + 0.04)),
+      Math.max(s * (inner - 0.08), s * (outer + 0.04)),
+    ]
     const block: Point[] = [
       [a, z - 1.1],
       [a, z + 0.02],
@@ -53,7 +63,8 @@ export function endPediment(f: Mason, z: number) {
       [-0.6, top + 0.11],
     ])
     const eggs = Math.round((b - a) / 0.11)
-    for (let i = 0; i < eggs; i++) lobe(f, a + ((i + 0.5) * (b - a)) / eggs, impost + 0.08, z + 0.11, 0.045, 0.055, 0.05, 6, 2)
+    for (let i = 0; i < eggs; i++)
+      lobe(f, a + ((i + 0.5) * (b - a)) / eggs, impost + 0.08, z + 0.11, 0.045, 0.055, 0.05, 6, 2)
     // A small volute sits on the outer end of the block.
     f.at(s * 2.86, top + 0.36, z + 0.05, 0, () => curl(f, 0, 0, 0.24, 1.6, -Math.PI / 2, s, 0.055, 24))
     f.box(s * 2.86, top + 0.08, z - 0.12, 0.42, 0.3, 0.3, 0.04)
@@ -91,7 +102,9 @@ export function endPediment(f: Mason, z: number) {
     f.at(vx, vy, z + 0.2, 0, () => {
       f.use('stone', tone.pale)
       f.slab(arc(0, 0, 0.27, 0, 2 * Math.PI, 24).slice(1), -0.5, 0.68, [], true)
-      f.at(0, 0, 0.19, 0, () => curl(f, 0, 0, 0.235, 2.1, s > 0 ? 0.4 : Math.PI - 0.4, s > 0 ? 1 : -1, 0.036, 40))
+      f.at(0, 0, 0.19, 0, () =>
+        curl(f, 0, 0, 0.235, 2.1, s > 0 ? 0.4 : Math.PI - 0.4, s > 0 ? 1 : -1, 0.036, 40),
+      )
     })
   }
   shell(f, py(238), z)
@@ -127,7 +140,11 @@ function shell(f: Mason, y: number, z: number) {
     const a = -0.3 + u * (Math.PI + 0.6)
     const q = (r - 0.12) * t
     const rib = Math.abs(Math.sin(u * n * Math.PI))
-    return [q * Math.cos(a), y - 0.12 * (1 - t) + q * Math.sin(a), z - 0.22 + 0.3 * t * t + 0.075 * rib * t]
+    return [
+      q * Math.cos(a),
+      y - 0.12 * (1 - t) + q * Math.sin(a),
+      z - 0.22 + 0.3 * t * t + 0.075 * rib * t,
+    ]
   }
   for (let i = 0; i < n * fine; i++)
     for (let j = 0; j < rows; j++) f.quad(at(i, j + 1), at(i, j), at(i + 1, j), at(i + 1, j + 1))

@@ -4,20 +4,22 @@ import type { Match } from './matches.ts'
 // plate, so the size of its building rests on the assumed camera height.
 export const survey: (Match & { scope: string })[] = [
   {
+    // Moved 2 m along its line of sight, with the lens to match, so that it stands on
+    // the top step before the columns of the Cour des Métiers and not behind one.
     id: 'CNAM-II-33',
     name: 'Pavillon Lalique · Avenue front',
     scope: 'Outline and doors · scale rests on the camera height',
     plate: 'Cnum',
     stop: 5,
     ref: '10',
-    x: 9.7542,
-    z: 510.8783,
+    x: 10.3164,
+    z: 508.9589,
     y: 1.62,
     eye: 1.65,
     yaw: 16.3245,
     pitch: 0.0944,
     roll: 0.5833,
-    fov: 17.8355,
+    fov: 18.7275,
     shift: 0.1194,
     aspect: 954 / 674,
   },

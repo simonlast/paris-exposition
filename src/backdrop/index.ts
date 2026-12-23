@@ -6,6 +6,7 @@ import { greenery } from './greenery.ts'
 import { grandPalais, grandPalaisCarving } from './grandPalais.ts'
 import { invalides } from './invalides.ts'
 import { eiffel } from './eiffel.ts'
+import { trocadero } from './trocadero.ts'
 import { concordeSquare } from './concordeSquare.ts'
 import { horizon, leftBank, rightBank, rueRoyale, westBridges } from './landmarks.ts'
 import { Mass, massMaterial } from './mass.ts'
@@ -31,6 +32,7 @@ export const monuments = {
   'West bridges': [westBridges],
   'Eiffel Tower': [eiffel],
   Horizon: [horizon],
+  Trocadéro: [trocadero],
 } satisfies Record<string, ((m: Mass) => void)[]>
 export type Monument = keyof typeof monuments
 export function raiseMonument(name: Monument) {
@@ -90,7 +92,7 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
   scene.add(palaisFront(near))
   for (const name of Object.keys(monuments) as Monument[]) {
     if (name === carved) continue
-    const distant = name === 'Eiffel Tower' || name === 'Horizon'
+    const distant = ['Eiffel Tower', 'Horizon', 'Trocadéro'].includes(name)
     const mesh = new T.Mesh(raised.get(name) ?? raiseMonument(name), distant ? far : near)
     mesh.name = name
     mesh.receiveShadow = true

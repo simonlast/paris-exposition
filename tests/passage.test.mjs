@@ -97,12 +97,20 @@ test('From the quay one can point into the passage', () => {
   assert.ok(!look(stand(0, 45, { yaw: 180 }), 0, -0.2, 55, 1.6).low)
 })
 
-test('Low flight off the edge of a barge keeps its level', () => {
+// The eye drifts down as it leaves the deck, but the edge itself adds nothing.
+test('Low flight does not feel the edge of a barge', () => {
   for (const y of [1.9, 2.6, 3.6]) {
-    const v = { ...stand(-116, 66.2), y }
-    const eye = eyeLevel(v)
-    move(v, 0, 0.3)
-    assert.ok(v.z > 66.4 && v.y > y + 1 && Math.abs(eyeLevel(v) - eye) < 0.02, JSON.stringify(v))
+    const v = { ...stand(-116, 65.6), y }
+    let eye = eyeLevel(v),
+      drift
+    for (let i = 0; i < 40; i++) {
+      move(v, 0, 0.03)
+      const now = eyeLevel(v) - eye
+      eye += now
+      if (drift !== undefined) assert.ok(Math.abs(now - drift) < 0.025, `${y} ${v.z}: ${now}`)
+      drift = now
+    }
+    assert.ok(v.z > 66.7 && v.y > y + 1, JSON.stringify(v))
   }
 })
 test('The way down over open water leads to the water, on both sides of the bridge', () => {

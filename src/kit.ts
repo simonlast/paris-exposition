@@ -148,6 +148,7 @@ export function within(frame: T.Matrix4, fn: () => void) {
 }
 // Name the material of everything placed inside, where its colour alone
 // would suggest another. For example a cream timber screen.
+export const chosenFinish = () => chosen
 export function finish(kind: Finish, fn: () => void) {
   const prev = chosen
   chosen = kind
@@ -470,21 +471,21 @@ export function flush(scene: T.Scene, ground: T.Material) {
                 ? pressed
                 : shape.name === 'satin'
                   ? satin
-                : shape.name.startsWith('glazed')
-                  ? paintedGlass
-                  : shape.name.startsWith('cast')
-                    ? paintedMetal
-                    : shape.name.startsWith('jointed')
-                      ? paintedJoints
-                      : shape.name === 'lit ceiling'
-                        ? paintedLoft
-                        : shape.name.startsWith('lit')
-                          ? paintedLight
-                          : shape.name.startsWith('indoors glasslit')
-                            ? glasslit
-                            : shape.name.startsWith('indoors')
-                              ? paintedRoom
-                              : paint
+                  : shape.name.startsWith('glazed')
+                    ? paintedGlass
+                    : shape.name.startsWith('cast')
+                      ? paintedMetal
+                      : shape.name.startsWith('jointed')
+                        ? paintedJoints
+                        : shape.name === 'lit ceiling'
+                          ? paintedLoft
+                          : shape.name.startsWith('lit')
+                            ? paintedLight
+                            : shape.name.startsWith('indoors glasslit')
+                              ? glasslit
+                              : shape.name.startsWith('indoors')
+                                ? paintedRoom
+                                : paint
       tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
     }
     scene.add(tiers)

@@ -18,11 +18,11 @@ One picture in each pair is a photograph taken in 1925. The other is a computer 
    - **Joins.** Does any part float, sink, cut into another, or meet it oddly?
    - **Outlines.** Sharp where they should be, and irregular where the real thing is? Do separate bodies melt together?
    - **Lettering and art.** The same letters and the same picture, line for line, or a simple copy? Compare one letter, one face, one fold.
-   - **Statues and carving.** Eyes, hands, hair, cut folds, weight. Is it cut stone with crisp edges, or wax? Do the figures hold from the side? Carving round doors and in friezes counts as much as a free statue.
+   - **Statues and carving.** Eyes, hands, hair, cut folds, weight. Is it cut stone with crisp edges, or wax? Do the figures hold from the side? Is every relief real shape that rises, turns and throws a shadow, or a flat cut-out or a shaded picture on a wall? A flat one fails. Carving round doors and in friezes counts as much as a free statue.
    - **Glass.** Is it there, does it reflect, can you see depth behind it?
    - **Railings, gratings, patterns.** The same pattern, with the same number of parts? Count them.
    - **Plants.** Single leaves, irregular mass, the right kind, rooted in soil? Any cut-outs, repeats or bare stems?
-   - **Ground.** Texture, wear, edges, contact with what stands on it?
+   - **Ground.** Texture, wear, edges, contact with what stands on it? Is it dry? A sheen, a mirror or a dark damp patch fails, except in a fountain, a basin or the river.
    - **Materials.** What would you say each surface is made of, in each picture? Look at one bare piece of wall for a while. Does stone change from block to block, with grain, joints, worn edges and stains, or is it one smooth tone like a 3D model?
 
 Go through the plain fails in what counts for every view. Each one that applies is a fail.

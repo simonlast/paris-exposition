@@ -860,7 +860,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 04 avenue between the gates | fail | fail | toy houses |
 | 05 road paving | fail | fail | flat dashes |
 
-**Next:** In the frieze of craftsmen the arm of the fourth man ends without a hand. The photograph shows none either.
+**Next:** The friezes are pale. In the photograph the figures stand out against dark hollows and can be read from across the road.
 
 ## A45405
 
@@ -959,7 +959,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 | 04 left elephant | fail | fail | glaze like wood |
 | 05 right elephant and bench | fail | fail | zebra streaks |
 
-**Next:** The panels and the frieze look melted.
+**Next:** The carved panels follow the averaged plates now, but no plate is sharp enough for heads and limbs close up.
 
 ## A45611S
 
