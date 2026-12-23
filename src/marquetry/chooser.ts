@@ -706,6 +706,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     return one
   }
 
+  // How much coarser what hides is drawn. As long as it can, that stays the same with little
+  // room, or what is hidden, and so what is needed, would depend on how coarse all is just now.
+  const hidesBy = () => Math.max(coarser, store.strain)
+
   /** The lists that the card writes for one choice. `share` is how much of the first room they get. */
   function listsOf(share: number) {
     const look = make(352, UNIFORM | COPY_DST)
@@ -795,7 +799,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const whole = new Uint32Array(words.buffer)
         words.set(to.sides)
         words.set(to.eye, 24)
-        words[27] = slope * store.strain
+        words[27] = slope * (how.solid ? hidesBy() : store.strain)
         whole.set([pairs.count, how.solid ? 0 : frame, groups, lists.seen, lists.corners], 28)
         words[33] = (to.flat ?? 0) * lightly(store.strain)
         whole[34] = how.solid ? 1 : 0
@@ -816,7 +820,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         if (to.hide) {
           const { view, projection: p } = to.hide
           // How far off what hides may be, as a share of its distance.
-          words[36] = slope * coarser * store.strain
+          words[36] = slope * hidesBy()
           words.set([p[0], p[5], p[8], p[9]], 40)
           words.set(view, 44)
           words.set([p[10], p[14], p[14] / (p[10] - 1)], 60)
@@ -1055,9 +1059,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           before.ready()
         }
         const encoder = card.encoder()
-        if (hide) before!.choose(encoder, to, to.slope * coarser, { solid: true })
+        if (hide) before!.choose(encoder, to, to.slope, { solid: true })
         // What is kept may not be chosen again for long, so it tells everything at once.
-        const tells = kept || (frame - asked > 20 && !reading)
+        const tells = kept || (!reading && frame - asked > (store.full() ? 0 : 20))
         const near = kept ? store.strain : Math.min(spare, store.strain)
         if (tells) {
           const needs = lists.needs()

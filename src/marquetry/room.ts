@@ -2,13 +2,13 @@ import { across } from './sheet.ts'
 
 // Which parts of a picture are taken. A piece lies within one row, so that it can be
 // sent at once, or takes whole rows. What is given back joins what is free beside it.
-const part = 32
+const part = 8
 const parts = across / part
 
 export function roomIn(rows: number) {
   const taken = new Uint8Array(rows * parts)
   // The longest free run in each row.
-  const longest = new Uint8Array(rows).fill(parts)
+  const longest = new Uint16Array(rows).fill(parts)
   let top = 0
   function measure(row: number) {
     let best = 0,

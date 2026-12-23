@@ -41,7 +41,8 @@ async function open(plain, size = {}, canvas = document.createElement('canvas'),
             joined.store()?.sent > from)
         if (short) renderer.shadowMap.needsUpdate ||= k % 8 === 0
         still = short ? 0 : still + 1
-        if (still > (joined?.store()?.full() ? 60 : 2)) return { frames: k, rested: true }
+        // With little room left the card may still have more to say.
+        if (still > (joined?.store()?.crowded() ? 60 : 2)) return { frames: k, rested: true }
       }
     },
     async picture() {
@@ -164,7 +165,7 @@ export const cases = {
       if (k && k % 160 === 0) {
         const name = `after ${k} frames`
         pictures[name] = await it.picture()
-        told[name] = { strain: it.joined?.store().strain }
+        told[name] = { strain: it.joined?.store().strain, rough: it.joined?.told().rough }
       }
     }
     return pictures
@@ -184,7 +185,8 @@ export const cases = {
       look(camera, ...here)
       await it.rest()
       if (known) it.joined?.expect(x, ground(x, z) + 1.7, z)
-      for (let k = 0; k < (plain ? 0 : 60); k++) {
+      // However long the way is, there is time until nothing is on its way any more.
+      for (let k = 0; !plain && k < 600 && (k < 60 || it.joined.store().waits()); k++) {
         it.draw()
         await it.turn()
       }

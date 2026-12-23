@@ -199,6 +199,10 @@ export function storeOf(
     judged = -1,
     // The notch that did not fit when everything was last made coarser.
     tooFine = -1,
+    // The one that was tried again all the same, and the one for which that was in vain.
+    tried = -1,
+    failed = -1,
+    lastNeeds = -1,
     // How often in a row there was no room, and what then counts as all of it.
     short = 0,
     fits = share * line * limit
@@ -445,20 +449,29 @@ export function storeOf(
       for (let k = from + 1; k <= notches; k++) sum += above[k]
       return sum
     }
+    // Whether all has come and the eye rests, so that no answer is about something passing.
+    const calm = needs(at) === lastNeeds
+    // Another view may fit better into the parts that are free.
+    if (Math.abs(needs(at) - lastNeeds) > 0.03 * lastNeeds) fits = share * line * limit
     let to = at
     while (to < notches && needs(to) > fits) to++
-    // Finer again by one notch at a time, or it would be seen. What was too much a moment ago
-    // has to fit with some to spare, since other pieces do not hide quite the same.
-    if (to > at) tooFine = to - 1
-    else if (
-      at &&
-      notch ** (at - 1) >= floor &&
-      needs(at - 1) <= (tooFine === at - 1 ? 0.97 : 1) * fits
-    ) {
-      to--
-      tooFine = -1
+    if (to > at) {
+      tooFine = to - 1
+      if (at === tried) failed = tooFine
+    } else {
+      // Finer again as far as is known, which is a notch or two at a time. What was too much a
+      // moment ago has to fit with some to spare, since other pieces do not hide quite the
+      // same. Once all is calm it is tried without, but only once.
+      const again = calm && tooFine !== failed
+      const may = (k: number) => needs(k) <= (tooFine === k && !again ? 0.97 : 1) * fits
+      while (to && notch ** (to - 1) >= floor && may(to - 1)) to--
+      if (to < at) {
+        tried = tried === at || (again && tooFine === at - 1) ? to : -1
+        tooFine = -1
+      }
     }
-    store.read = needs(to) - needed
+    lastNeeds = needs(to)
+    store.read = lastNeeds - needed
     if (to === at) return
     const by = notch ** (to - at)
     at = to
