@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { paintedBoard } from '../src/soffitBoard.ts'
 
-test('The pale turn stands off a flat floral field in both directions and at each rail cut', () => {
+test('Leaves, flowers and the pale branch of the ceiling panel stand off its ground, both ways round and at each rail cut', () => {
   for (const [sign, span] of [
     [1, 1],
     [-1, 1],
@@ -24,36 +24,29 @@ test('The pale turn stands off a flat floral field in both directions and at eac
       const h = ray.intersectObject(mesh)[0]
       assert.ok(h)
       assert.ok(h.uv.distanceTo(new T.Vector2(x / 320, 1 - y / 420)) < 1e-5)
-      const n = h.normal.applyMatrix3(new T.Matrix3().getNormalMatrix(mesh.matrixWorld)).normalize()
-      return { mm: -1000 * h.point.y - 17, n }
+      return -1000 * h.point.y - 17
     }
-    for (const [x, y] of [
-      [48, 59],
-      [210, 45],
-      [255, 166],
-      [138, 262],
-      [210, 298],
-      [139, 340],
-    ]) {
-      const h = hit(x, y)
-      assert.ok(Math.abs(h.mm) < 0.001 && h.n.y < -0.9999)
-    }
-    for (const [x, y] of [
+    const heights = (list) => list.map(([x, y]) => hit(x, y))
+    // The dark ground between the forms, then brown leaves, then the paints on top.
+    const ground = heights([
+      [155, 148],
+      [12, 165],
+    ])
+    const leaves = heights([
+      [140, 175],
+      [270, 320],
+    ])
+    const pale = heights([
       [82, 280],
-      [116, 174],
-      [189, 118],
-      [275, 98],
-    ]) {
-      const { mm } = hit(x, y)
-      assert.ok(mm > 4 && mm <= 8.01, [x, y, mm].join(','))
-    }
-    const a = hit(68, 280).n,
-      b = hit(96, 280).n
-    const rake = new T.Vector3(0, -0.4, 0.91 * sign).normalize()
-    const reverse = rake.clone()
-    reverse.z *= -1
-    assert.ok(b.dot(rake) - a.dot(rake) > 0.35)
-    assert.ok(a.dot(reverse) - b.dot(reverse) > 0.35)
+      [116, 160],
+      [189, 112],
+      [24, 90],
+      [165, 340],
+      [187, 58],
+    ])
+    for (const mm of ground) assert.ok(mm < 4, 'ground ' + mm)
+    for (const mm of leaves) assert.ok(mm > 8 && mm < 22, 'leaf ' + mm)
+    for (const mm of pale) assert.ok(mm > 23 && mm < 38, 'flower ' + mm)
     g.computeBoundingBox()
     assert.ok(
       g.boundingBox.min.x >= -0.5 &&
@@ -61,7 +54,19 @@ test('The pale turn stands off a flat floral field in both directions and at eac
         g.boundingBox.min.z >= -0.5 &&
         g.boundingBox.max.z <= 0.5,
     )
-    for (let i = 24; i < g.attributes.normal.count; i++)
-      assert.ok(g.attributes.normal.getY(i) < 0, 'flipped edge')
+    // Every face looks down, and the rail height leaves room for the highest flower.
+    assert.ok(g.boundingBox.min.y * 34 > -56)
+    for (const shape of [g, g.userData.coarse.shape]) {
+      const { position: p, normal: n } = shape.attributes,
+        i = shape.index.array
+      const [a, b, c] = [0, 1, 2].map(() => new T.Vector3())
+      for (let k = 0; k < i.length; k += 3) {
+        a.fromBufferAttribute(p, i[k])
+        b.fromBufferAttribute(p, i[k + 1]).sub(a)
+        c.fromBufferAttribute(p, i[k + 2]).sub(a)
+        assert.ok(b.cross(c).y <= 1e-9, 'flipped face')
+      }
+      for (let k = 0; k < n.count; k++) assert.ok(n.getY(k) < 0, 'flipped edge')
+    }
   }
 })

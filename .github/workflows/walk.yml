@@ -2,11 +2,53 @@ name: Walk without a graphics card
 # For a release while the Mac mini can't be reached: the start of the walk and the
 # esplanade, drawn in software. It takes 10 to 20 minutes.
 #   gh api -X POST repos/simonlast/paris-exposition/actions/workflows/walk.yml/dispatches -f ref=<branch>
-on: workflow_dispatch
+#
+# With a release number it draws the 230 fixed and random views of the walk instead, for
+# critics and for critique/walk.md, on twelve machines in about 15 minutes:
+#   gh api -X POST repos/simonlast/paris-exposition/actions/workflows/walk.yml/dispatches \
+#     -f ref=<branch> -f 'inputs[release]=32'
+# Not while a release is being checked: that needs the same machines.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Draw the walk of this release, such as 32
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
+  route:
+    if: inputs.release != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node tools/walk.mjs jobs .test/route "release-$RELEASE" ${{ matrix.part }}/12
+        env:
+          RELEASE: ${{ inputs.release }}
+      - run: node tools/locate.mjs .test/route --once
+        env:
+          CHROME: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: route-${{ matrix.part }}
+          include-hidden-files: true
+          path: |
+            .test/route/*.jpg
+            .test/route/links.txt
   walk:
+    if: inputs.release == ''
     strategy:
       fail-fast: false
       matrix:

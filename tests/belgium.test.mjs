@@ -39,12 +39,19 @@ test('A47136S · hall, upper cornice and rear tower share one oblique projection
   cam.rotation.set(0, -lens.yaw * rad, 0, 'YXZ')
   cam.position.set(lens.x, lens.eye + groundHeight(lens.x, lens.z), lens.z)
   cam.updateMatrixWorld()
+  // The tower is drawn at the size this one plate gave it, then set nearer and smaller.
+  const { tower } = belgianSteps
+  const onTower = (x, z, h) => [
+    tower.x + tower.scale * x,
+    tower.z + tower.scale * z,
+    tower.y + tower.scale * h,
+  ]
   for (const [x, z, h, u, v] of [
     [-5.21, -1.37, 13.11, 183, 234],
     [5.21, -1.37, 13.11, 358, 200],
-    [-7, -33.43, 22.94, 529, 179],
-    [7, -33.43, 22.94, 724, 147],
-    [7, -39.95, 22.94, 765, 166],
+    [...onTower(-7, -33.43, 22.94), 529, 179],
+    [...onTower(7, -33.43, 22.94), 724, 147],
+    [...onTower(7, -39.95, 22.94), 765, 166],
   ]) {
     const p = point(x, h, z)
     const hit = first(p.clone().add(new T.Vector3(0, 1.3, 0)), p)

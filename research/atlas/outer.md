@@ -6,7 +6,8 @@ Code: `src/outer`. Origins and walking limits: `src/outer/plan.ts`. Cameras: `sr
 
 Sources: Cnum plate II-51 and the autochromes A45625S to A45627S of 1 July 1925. The two cameras and all main
 dimensions were solved together from 28 points of the café seen in both pictures, with a residual of about 2 pixels.
-Scale rests on an eye height near 1.6 m in both. The aerial D-117.24 gives position and bearing, good to about 2 m here.
+Scale rests on an eye height near 1.6 m in both. Plate VII of the official report gives position, bearing and the notch at
+the back, 4 m east of the first reading from the aerial D-117.24. Checked by the seats, trees and stair in both pictures.
 The café must also leave free the spot from which plate II-65 was taken, 0.8 m behind its far end.
 
 - Documented: outline, sign tower and its words (RELAIS, ESSENCE, HUILE, PNEUS), painted sign with spanner, tyre, glass
@@ -14,7 +15,11 @@ The café must also leave free the spot from which plate II-65 was taken, 0.8 m 
   pergola, sunshades with ochre valances, string of lamps, advertising bottle, clipped cone.
 - The two pictures differ in date. The flower bed with hoops and the bay curtains follow the plate. The cone, chairs
   and colours follow the autochromes.
-- Inferred: both hidden sides, the words on the other three faces of the sign, the head of the red post (hidden by
+- Documented from A45625S to A45627S together: cane chairs, crossed tables, wicker armchairs, laid tables, the screen under
+  the terrace with its notices, hydrangeas on each cap of the stair, ivy in single tresses.
+- G.74, the white octagon at the end of the walk: 6.84 m across on plate VII, eaves 4.25 m high, three steps, a bowed canopy.
+  A45626S puts it 2.7 m north-east of the plan's outer end. The bearing of the picture is used. Its use is unknown.
+- Inferred: five plain sides of G.74 and its shut doors; the number of chairs in the back file; both hidden sides, the words on the other three faces of the sign, the head of the red post (hidden by
   leaves), the door below the far end, the maker of the bottle.
 
 ## L'Esprit Nouveau (plot 112), Le Corbusier and Pierre Jeanneret

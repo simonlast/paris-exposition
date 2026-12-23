@@ -59,10 +59,8 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
         float wear=smoothstep(.18,.87,keySky+.52*mottle);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.031,.054,.049),(.24+.2*mottle)*(1.-wear)*(1.-gilt));
         diffuseColor.rgb*=1.+surface*mix(1.14,.82,gilt);
-        // The exposed foil returns more yellow and red than
-        // oxidised edges, especially at the raised edges.
-        diffuseColor.rgb=mix(diffuseColor.rgb,
-          min(vec3(.966,.724,.33),diffuseColor.rgb*mix(vec3(1.01,.91,.86),vec3(1.34,1.35,1.49),wear)),gilt);
+        // The foil of 1900 is a dull pale khaki by now, browner in the cuts (A73764X).
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.24,.17,.08),vec3(.58,.43,.205),wear)*(1.+.6*surface),gilt);
         // Approximate thin oxide in the recesses and bright raised metal.
         // The bronze holds broad polished patches on exposed planes.
         float exposed=smoothstep(.36,.96,keySky+stain*.48+mottle*.32);
@@ -76,14 +74,14 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
           '#include <roughnessmap_fragment>',
           `
         #include <roughnessmap_fragment>
-        roughnessFactor=clamp(mix(.45,.175,gilt)+.44*surface+.22*(1.-wear),.113,.8);
+        roughnessFactor=clamp(mix(.45,.44,gilt)+.44*surface+.22*(1.-wear),.113,.8);
       `,
         )
         .replace(
           '#include <metalnessmap_fragment>',
           `
         #include <metalnessmap_fragment>
-        metalnessFactor=mix(.48+.41*exposed,.957,gilt);
+        metalnessFactor=mix(.48+.41*exposed,.42+.36*wear,gilt);
       `,
         )
         .replace(

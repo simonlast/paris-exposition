@@ -287,10 +287,10 @@ function montmartre(m: Mass) {
       a += (wide / 2 + (roll() < 0.22 ? 5 + 9 * roll() : 0)) / r
       if (y < 2 || (aside < (r < top - 40 ? 38 : 48) && r < top + 60)) continue
       const tone = [0xd8ccb4, 0xcabfa8, 0xe2d8c3, 0xb3a68e, 0xc3b69d][Math.floor(5 * roll())]
-      // Fronts look down the slope.
-      m.at(x, y - 9, z, (a * 180) / Math.PI + 180 + 10 * (roll() - 0.5), () => {
-        m.box(0, 0, 0, wide, high + 9, deep, tone, Finish.facade)
-        m.roof(0, high + 9, 0, wide, 2.6 + 1.6 * roll(), deep, 1, roll() < 0.12 ? 0x7d5a48 : 0x747b82)
+      // Fronts look down the slope. A box that starts above 3 m has an underside.
+      m.at(x, y - 12.1, z, (a * 180) / Math.PI + 180 + 10 * (roll() - 0.5), () => {
+        m.box(0, 3.1, 0, wide, high + 9, deep, tone, Finish.facade)
+        m.roof(0, high + 12.1, 0, wide, 2.6 + 1.6 * roll(), deep, 1, roll() < 0.12 ? 0x7d5a48 : 0x747b82)
       })
     }
   }
@@ -412,51 +412,6 @@ export function horizon(m: Mass) {
       0x59645f,
       Finish.lead,
     )
-  })
-  // The old Palais du Trocadéro on its hill, with two slim towers.
-  far(48.8622, 2.2882, 24, 90, () => {
-    m.turned(
-      0,
-      0,
-      [
-        [29, 0],
-        [29, 24],
-        [30, 25],
-        [27, 26],
-        [27, 31],
-        [24, 36],
-        [16, 42],
-        [6, 45],
-        [5, 49],
-        [0, 52],
-      ],
-      28,
-      stone,
-    )
-    for (const s of [-1, 1]) {
-      m.box(s * 33, 0, -4, 8.4, 66, 8.4, stone)
-      m.box(s * 33, 62, -4, 10, 6, 10, pale)
-      m.turned(
-        s * 33,
-        -4,
-        [
-          [4.4, 68],
-          [4, 73],
-          [1.6, 77],
-          [0, 82],
-        ],
-        8,
-        0x8a7a52,
-        Finish.lead,
-      )
-      for (let i = 0; i < 9; i++) {
-        const a = 0.35 + i * 0.11
-        m.at(s * (42 + i * 17), -i * 0.6, 8 + i * i * 1.35, s * a * 30, () => {
-          m.box(0, 0, 0, 18.4, 13.4, 10, stone, Finish.facade)
-          m.roof(0, 13.4, 0, 18.4, 3.6, 10.6, 0, slate)
-        })
-      }
-    }
   })
   far(48.8738, 2.295, 26, 60, () => {
     const front = new Shape()

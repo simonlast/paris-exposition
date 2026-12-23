@@ -20,7 +20,14 @@ import { coursMaterials } from './materials.ts'
 import { czechChairs, czechLawn, czechPavilion } from './czech.ts'
 import { concordeGate } from './concorde.ts'
 import { japanPavilion } from './japan.ts'
-import { monaco, monacoChairs, monacoPavilion, sgraffiti } from './monaco.ts'
+import {
+  monaco,
+  monacoChairs,
+  monacoCurtains,
+  monacoPavilion,
+  monacoRoofGlass,
+  sgraffiti,
+} from './monaco.ts'
 import { monacoGarden } from './monacoGarden.ts'
 import { monacoPool } from './monacoPlan.ts'
 import { hallPaintings, polandFlag, polandPavilion } from './poland.ts'
@@ -36,7 +43,7 @@ import { provence } from './provencePlan.ts'
 import { reimsLibrary } from './reims.ts'
 import { alpesGarden, alpesPavilion } from './alpes.ts'
 import { alpes } from './alpesPlan.ts'
-import { eleganceGarden, elegancePavilion } from './elegance.ts'
+import { eleganceGarden, eleganceLeaves, elegancePavilion } from './elegance.ts'
 import { elegance } from './elegancePlan.ts'
 import { closGarden, closNormand, ringuetGarden, ringuetPavilion } from './north.ts'
 import { clos, ringuet } from './northPlan.ts'
@@ -78,7 +85,17 @@ import { offices } from '../outer/offices.ts'
 import { coaster } from '../outer/coaster.ts'
 import { amusementPark } from '../outer/park.ts'
 import { parkDeck, parkStrut } from '../outer/parkDeck.ts'
-import { parkBay, parkCarving, parkGate, parkLace, parkNiche, parkPost, parkShops, parkTower, parkTowerCarving } from '../outer/parkFront.ts'
+import {
+  parkBay,
+  parkCarving,
+  parkGate,
+  parkLace,
+  parkNiche,
+  parkPost,
+  parkShops,
+  parkTower,
+  parkTowerCarving,
+} from '../outer/parkFront.ts'
 import { quaiWall } from '../outer/quaiWall.ts'
 import { parkHall } from '../outer/parkHall.ts'
 import { presse } from '../outer/presse.ts'
@@ -121,6 +138,8 @@ import {
   petitCourt,
 } from '../petit/court.ts'
 import { petitFront } from '../petit/front.ts'
+import { bargeQuay } from '../river/bargeQuay.ts'
+import { bankFrame, posterFence, posterFrame, posterPaper } from '../river/posterFence.ts'
 import { site as petitSite } from '../petit/plan.ts'
 import { petitBack, petitCorner, petitRound, petitSide } from '../petit/sides.ts'
 import { espritCurtains, espritNouveau } from '../outer/espritNouveau.ts'
@@ -217,11 +236,15 @@ export function coursFrames() {
       .makeRotationY(franche.turn * rad)
       .setPosition(franche.site.x, 0, franche.site.z),
     alpes: new T.Matrix4().makeRotationY(alpes.turn * rad).setPosition(alpes.site.x, 0, alpes.site.z),
-    limoges: new T.Matrix4().makeRotationY(limoges.turn * rad).setPosition(limoges.site.x, 0, limoges.site.z),
+    limoges: new T.Matrix4()
+      .makeRotationY(limoges.turn * rad)
+      .setPosition(limoges.site.x, 0, limoges.site.z),
     elegance: new T.Matrix4()
       .makeRotationY(elegance.turn * rad)
       .setPosition(elegance.site.x, 0, elegance.site.z),
-    ringuet: new T.Matrix4().makeRotationY(ringuet.turn * rad).setPosition(ringuet.site.x, 0, ringuet.site.z),
+    ringuet: new T.Matrix4()
+      .makeRotationY(ringuet.turn * rad)
+      .setPosition(ringuet.site.x, 0, ringuet.site.z),
     clos: new T.Matrix4().makeRotationY(clos.turn * rad).setPosition(clos.site.x, 0, clos.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
@@ -256,16 +279,22 @@ export const coursForms = {
   'Alpes-Maritimes': () => alpesPavilion(),
   Limoges: () => limogesPavilion(),
   Élégance: () => elegancePavilion(),
+  'Élégance leaves': () => eleganceLeaves(),
   Ringuet: () => ringuetPavilion(),
   'Clos-Normand': () => closNormand(),
   Japan: () => japanPavilion(),
   Monaco: () => monacoPavilion(),
+  'Monaco curtains': () => monacoCurtains(),
+  'Monaco roof glass': () => monacoRoofGlass(),
+  'Monaco roof light': () => monacoRoofGlass(true),
   'Monaco garden': () => monacoGarden(),
   // The outer grounds, see src/outer.
   "L'Esprit Nouveau": () => espritNouveau(),
   "L'Esprit Nouveau curtains": () => espritCurtains(),
   'Halte-relais': () => halteRelais(),
   "Porte d'Orsay": () => porteOrsay(),
+  'Poiret fence': posterFence,
+  'Barge quay': bargeQuay,
   // Beyond the main gate, see src/petit.
   'Petit Palais front': petitFront,
   'Petit Palais side': petitSide,
@@ -425,11 +454,12 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     emissiveIntensity: 0.55,
     side: T.DoubleSide,
   })
+  const dayLit = new Set<CoursForm>(['Autriche velum', 'Autriche paper sky', 'Monaco roof light'])
   const add = (name: CoursForm, frame: T.Matrix4) => {
     for (const { finish, geometry, matrix } of cast.get(name) ?? castForm(name)) {
       const mesh = new T.Mesh(
         geometry,
-        name === 'Autriche velum' || name === 'Autriche paper sky' ? dayCloth : materials[finish],
+        dayLit.has(name) ? dayCloth : materials[finish],
       )
       mesh.name = name + ' · ' + finish
       mesh.applyMatrix4(matrix.clone().premultiply(frame))
@@ -443,17 +473,21 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
         name === 'Britain tent' ||
         name === 'Autriche velum' ||
         name === 'Autriche paper sky' ||
+        name === 'Monaco roof light' ||
+        name === 'Monaco curtains' ||
         name === "L'Esprit Nouveau curtains"
       ) {
         mesh.castShadow = false
         mesh.userData.sheer = true
       }
       // Roofs of ribbed glass keep the sun off the floor but let the day in.
-      if (name === 'Britain ridge' || name === 'Autriche roof') mesh.userData.sheer = true
+      if (name === 'Britain ridge' || name === 'Autriche roof' || name === 'Monaco roof glass')
+        mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
       const reach =
         goodsReach[name] ??
+        (name === 'Élégance leaves' ? 24 : undefined) ??
         (name === 'Autriche wares' || name === 'Autriche show wares' ? 26 : undefined) ??
         (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
@@ -488,6 +522,7 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   add('Limoges', frames.limoges)
   within(frames.limoges, limogesGarden)
   add('Élégance', frames.elegance)
+  add('Élégance leaves', frames.elegance)
   within(frames.elegance, eleganceGarden)
   add('Ringuet', frames.ringuet)
   within(frames.ringuet, ringuetGarden)
@@ -497,6 +532,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.provence, provenceGarden)
   add('Japan', frames.japan)
   add('Monaco', frames.monaco)
+  add('Monaco curtains', frames.monaco)
+  add('Monaco roof glass', frames.monaco)
+  add('Monaco roof light', frames.monaco)
   add('Monaco garden', frames.monaco)
   within(frames.monaco, sgraffiti)
   within(frames.monaco, monacoChairs)
@@ -514,6 +552,9 @@ export function coursLaReine(scene: T.Scene, finishes: Finishes) {
     'Petit Palais front',
     new T.Matrix4().makeRotationY(-petitSite.bearing * rad).setPosition(petitSite.x, 0, petitSite.z),
   )
+  add('Poiret fence', posterFrame())
+  add('Barge quay', bankFrame())
+  within(posterFrame(), posterPaper)
   for (const place of petitCourt) add(place.name, petitCourtFrame(place))
   within(petitCourtFrame(petitCourt[0]), courtLawns)
   for (const { name, x, z, turn } of petitRound)

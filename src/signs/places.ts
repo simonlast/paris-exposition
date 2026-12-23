@@ -6,7 +6,7 @@ import { form as crystal, front as porch } from '../south/christofleSites.ts'
 import { shop } from '../south/goldscheiderSites.ts'
 import { poland as polish } from '../cours/poland.ts'
 import { czechSite } from '../cours/plan.ts'
-import { form, site } from '../south/louvreSites.ts'
+import { bannerTop, form, site } from '../south/louvreSites.ts'
 import { czechKiosk, czechName, evolution, laStele, souvenirs, polandFront, polandGate } from './abroad.ts'
 import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
 import { rise } from '../albert/eglisePlan.ts'
@@ -28,8 +28,8 @@ function louvre() {
   group(site.x, 0, site.z, site.turn, () => {
     for (let side = 0; side < 8; side++)
       group(0, 0, 0, side * 45 + 180, () => {
-        inscribe('louvre-banner', louvreBanner, 0, 7.15 * k, (form.wall - 0.12) * k)
-        inscribe('louvre-banner-name', louvreBannerName, 0, 7.15 * k, (form.wall - 0.12) * k)
+        inscribe('louvre-banner', louvreBanner, 0, bannerTop * k, (form.wall - 0.12) * k)
+        inscribe('louvre-banner-name', louvreBannerName, 0, bannerTop * k, (form.wall - 0.12) * k)
         if (side === 1)
           inscribe('louvre-name', louvreName, 0, 3.32 * k, (form.wall - 0.12) * k, 0xf6dfa6)
       })
@@ -89,12 +89,12 @@ function tourism() {
 function eglise() {
   within(outerFrames.Eglise(), () =>
     group(0, rise, 0, 0, () => {
-    inscribe('eglise-verse-blue', verseBlue, 0, 0, -0.829, 0x33477c)
-    inscribe('eglise-verse-red', verseRed, 0, 0, -0.829, 0x5d3a34)
-    const { z } = panels
-    inscribe('eglise-makers', makers, panels.makers.x, panels.makers.y, z)
-    inscribe('eglise-givers', givers, panels.givers.x, panels.givers.y, z)
-    inscribe('eglise-givers-rule', giversRule, panels.givers.x + 0.5, panels.givers.y - 0.949, z)
+      inscribe('eglise-verse-blue', verseBlue, 0, 0, -0.829, 0x33477c)
+      inscribe('eglise-verse-red', verseRed, 0, 0, -0.829, 0x5d3a34)
+      const { z } = panels
+      inscribe('eglise-makers', makers, panels.makers.x, panels.makers.y, z)
+      inscribe('eglise-givers', givers, panels.givers.x, panels.givers.y, z)
+      inscribe('eglise-givers-rule', giversRule, panels.givers.x + 0.5, panels.givers.y - 0.949, z)
     }),
   )
 }

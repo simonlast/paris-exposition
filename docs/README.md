@@ -7,10 +7,32 @@ This folder, [crafts](../crafts/README.md), [critique](../critique/README.md) an
 1. **Read.** The page for the craft, the page for the place, the [notes](../notes/README.md) of the photographs that show it, and the open rows in [FEEDBACK.md](../FEEDBACK.md).
 2. **Find the evidence.** The [source catalogue](../research/sources/README.md) lists every photograph, plan and plate, and what each shows.
 3. **Make it with the current best method.** If you have a better idea, try it on the craft's test pieces first.
-4. **Look.** Put the render beside the photograph, then walk round it. Go through the list below.
-5. **Check.** Types, the unit tests of what you changed, `check:own` and `perf:check`, with main merged in. The join runs every test and makes sky light, ground zones and tree trimming again, so don't bake or check those.
+4. **Look.** Put the render beside the photograph, then look [from every side](#from-every-side). Go through the list below.
+5. **Check.** Types, the unit tests of what you changed, `check:own` and `perf:check`, with main merged in. The join runs every test and makes sky light, ground zones and tree trimming again, so don't bake or check those. `check:own` names the files with which a branch may change the sky light, and `node tools/shapesTouched.mjs <branch>` tells the joiner the same.
 6. **Write.** Bring the [notes](../notes/README.md) of the photographs you touched up to date, or confirm them. Add an entry in `log/`, and whatever you learned on the craft or place page, in the same branch.
-7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
+7. **Hand over.** Push your branch without opening a pull request, and tell the release thread the commit and the places you looked from. Small finished work in one place you can [publish yourself](publishing.md#who-may-publish). The release thread combines branches, bakes the light once and [publishes](publishing.md). If only documentation changed, say so, so that it can go in without waiting. The release is then added to the [record of every view](../critique/climb.md). Do not wait for any of it.
+
+## From every side
+
+> make sure when you are iterating on comparisons, you also check different perspectives to make sure we're holistically considering the [scene] and not leaving obvious gaps
+>
+> Simon, 23 December 2026, on Joseph Bernard's dancers, which were partly cut off
+
+A visitor opens a photograph, then walks on. What was made for one camera shows its gaps from the next step. So every comparison is looked at from six places before it is handed over:
+
+    node tools/closeups.mjs .test/around A46160 --around
+
+This draws one sheet: the photograph's own view, the same camera with a wider lens, from the left, from the right, from behind, and close up. It prints where each one stands. When a wall or a tree is in the way, or the thing that matters stands off the middle, choose a better spot by hand.
+
+Look for:
+
+- Things that stop at the edge of the photograph, or that are hidden or cut by a wall, a floor or a neighbour.
+- Open backs, missing sides, ends of walls without a corner, holes through which the sky shows.
+- Things that float, sink or stand inside one another.
+- Things that vanish, turn coarse or lose their picture when you come close or step aside.
+- Carvings and figures that look right from the front alone.
+
+Mend what you find by the rule below: with evidence if there is some, in the plainest way if not. Write in the handover which places you looked from.
 
 ## Don't make things up
 
@@ -51,6 +73,8 @@ Check for these before you hand anything over.
 
 - Blur, or a sanded-down look. Outlines that should be sharp. Separate things melting together.
 - Flat, even surfaces: grass without texture, paving as one grey mass, plain grey concrete.
+- Reliefs that are flat: cut-outs, or shade painted on a wall. Every carving is real 3D shape.
+- Ground that looks wet. Only fountains, basins and the river are.
 - Glass without believable reflections. Lettering that looks solid and casts no shadow.
 - Shadows sharper than real ones.
 - Paintings that look dirty or lack fine detail.

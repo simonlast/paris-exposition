@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
+import { cineraria } from './cineraria.ts'
 import { groundPicture } from './backdrop/groundPicture.ts'
 import { officeCourtGLSL } from './ground/layout.ts'
 import { cell, meadow } from './meadow.ts'
@@ -899,6 +900,62 @@ function rough(w: Weave) {
   }
 }
 
+// A shrub pressed down on one side, by the woman with the sword in A45568S. Its stems
+// leave a clump at the origin, run out along +x close over the turf and rise, bare and
+// pale for the first half and in full leaf beyond. A metre high and two metres long.
+function sprawl(w: Weave) {
+  const bark: Rgb = [0.2, 0.165, 0.12],
+    grey: Rgb = [0.3, 0.26, 0.2]
+  const dark: Rgb = [0.045, 0.062, 0.028],
+    fresh: Rgb = [0.15, 0.175, 0.07],
+    tip: Rgb = [0.25, 0.24, 0.13]
+  const stems = 58
+  for (let k = 0; k < stems; k++) {
+    const t = (k + 0.5) / stems,
+      yaw = 0.42 * Math.sin(k * 2.39996) + w.jit(0.18)
+    // The first stems lie on the grass, the last stand highest and are shorter.
+    const rise = -0.08 + 0.42 * t * t + 0.12 * w.rnd()
+    const length = (1.62 - 0.2 * t) * (0.78 + 0.26 * w.rnd())
+    const root = V(0.55 * w.rnd() * w.rnd(), 0.03 + 0.42 * t * (0.4 + 0.6 * w.rnd()), 0.7 * Math.sin(k * 1.7))
+    const path = shoot(w, root, V(Math.cos(yaw), rise + 0.16, Math.sin(yaw) - 0.18 * root.z), length, 9, 0.11, 0.022)
+    path.forEach((q) => (q.y = Math.max(0.025, q.y)))
+    w.stem(path, 0.0065 + 0.005 * w.rnd(), 0.0025, mix(bark, grey, w.rnd()), 0.75, 0.35)
+    // Short dead side twigs on the bare half. From afar they are not drawn, but
+    // still take their numbers, or every leaf after them would move.
+    for (let i = 0; i < 4; i++) {
+      const { p, d } = along(path, 0.12 + 0.4 * w.rnd())
+      const twig = shoot(w, p, d.clone().add(V(w.jit(0.7), 0.35 + w.jit(0.5), w.jit(0.7))), 0.12 + 0.24 * w.rnd(), 3, 0.25, 0)
+      if (w.coarse < 3) w.stem(twig, 0.0035, 0.001, bark, 0.7, 0.5)
+    }
+    const shoots = 20
+    for (let i = 0; i < shoots; i++) {
+      const at = 0.42 + 0.58 * ((i + w.rnd()) / shoots) ** 0.8
+      const { p, d } = along(path, at)
+      if (smooth((p.x - 0.55) / 0.75) < w.rnd()) continue
+      const b = i * 2.39996 + k
+      const twig = shoot(w, p, V(0.25 * Math.cos(b), 0.4 + 0.5 * w.rnd(), Math.sin(b)).addScaledVector(d, 0.6), 0.14 + 0.24 * w.rnd(), 4, 0.2, 0.05)
+      if (w.coarse < 3) w.stem(twig, 0.0025, 0.001, bark, 0.6, 0.4)
+      const flat = V(-Math.sin(b), w.jit(0.5), Math.cos(b)).normalize(),
+        young = w.rnd()
+      const leaves = 12
+      for (let j = 0; j < leaves; j++) {
+        if (!w.keep()) continue
+        const s = j === leaves - 1 ? 1 : (j + 0.4 + 0.5 * w.rnd()) / leaves
+        const spot = along(twig, s)
+        const point = spot.d
+          .clone()
+          .multiplyScalar(0.6 + 0.5 * s + w.jit(0.3))
+          .addScaledVector(flat, j === leaves - 1 ? 0 : j % 2 ? 1 : -1)
+          .add(V(w.jit(0.3), -0.2 + w.jit(0.4), w.jit(0.3)))
+          .normalize()
+        const face = V(w.jit(0.5), 1, w.jit(0.5)).addScaledVector(spot.d, 0.4).normalize()
+        const access = 0.15 + 0.85 * smooth(0.75 * spot.p.y + 0.4 * at + 0.15 * s - 0.05)
+        const size = 0.7 + 0.6 * w.rnd()
+        w.oval(spot.p, point, face, 0.047 * size, 0.024 * size, mix(mix(dark, fresh, 0.55 * young * s + 0.3 * access), tip, 0.7 * smooth(1.6 * young * s - 0.7)), access, 0.4)
+      }
+    }
+  }
+}
 const olive: Habit = {
   height: 3.7,
   spread: 1.5,
@@ -1067,6 +1124,7 @@ const species = {
     coarse: 3.4,
     forms: 2,
   },
+  sprawl: { grow: sprawl, reach: 3, near: 10, whole: 8, coarse: 3, forms: 1 },
   // Dark evergreen thicket, laurel or aucuba by its long glossy leaves.
   laurel: {
     grow: (w: Weave) =>
@@ -1103,6 +1161,31 @@ const species = {
         width: 0.029,
         dark: [0.034, 0.048, 0.033],
         fresh: [0.115, 0.145, 0.092],
+        bare: 0,
+        upright: 1,
+        depth: 0.4,
+      }),
+    // Blunt leaves as far as their outline can be told.
+    fine: 2.6,
+    near: 3,
+    plain: 12,
+    coarse: 2.4,
+    forms: 5,
+  },
+  // The same of a bay grown as a ball on a stem, its new leaves light. A45563S.
+  baySprig: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.17,
+        spread: 0.24,
+        leaders: 2,
+        shoots: 4,
+        leaves: 8,
+        length: 0.08,
+        width: 0.027,
+        dark: [0.05, 0.072, 0.033],
+        fresh: [0.13, 0.165, 0.068],
+        tip: [0.21, 0.25, 0.1],
         bare: 0,
         upright: 1,
         depth: 0.4,
@@ -1380,6 +1463,10 @@ const species = {
     forms: 2,
   },
   petunia: { grow: petunia, fine: 1.5, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
+  // The florist's pot plant of May. CNAM-II-74.
+  cineraria: { grow: (w: Weave) => cineraria(w), fine: 1.4, near: 3, plain: 8, coarse: 2.6, forms: 5 },
+  // The same plant between two flushes, nearly all leaf.
+  cinerariaLeaf: { grow: (w: Weave) => cineraria(w, 0.12), fine: 1.4, near: 3, plain: 8, coarse: 2.6, forms: 3 },
   // Late in summer, nearly all leaves.
   petuniaLate: { grow: (w: Weave) => petunia(w, 0.055), fine: 1.5, near: 3.2, plain: 9, coarse: 2.4, forms: 3 },
   // Shoots with broad leaves that break from old wood. CNAM-II-65.
@@ -1554,7 +1641,8 @@ const species = {
     coarse: 2.6,
     forms: 4,
   },
-  tiedRose: { grow: tiedRose, fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
+  tiedRose: { grow: (w: Weave) => tiedRose(w), fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
+  trussRose: { grow: (w: Weave) => tiedRose(w, 2), fine: 1.7, near: 3, plain: 7.5, coarse: 2.4, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 3, near: 7, coarse: 1.7, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
   sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
@@ -1593,6 +1681,7 @@ const singles = new Set<Species>([
   'hollyhock',
   'pillarRose',
   'tiedRose',
+  'trussRose',
   'ivyGeranium',
   'ivyGreen',
   'woodbine',
@@ -1616,7 +1705,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1648,6 +1737,8 @@ const small = new Set<Species>([
   'bushDahlia',
   'petunia',
   'petuniaLate',
+  'cineraria',
+  'cinerariaLeaf',
   'potTrail',
   'marigold',
   'phlox',

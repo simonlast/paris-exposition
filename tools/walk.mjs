@@ -3,7 +3,8 @@
 //
 //   node tools/walk.mjs route                    chooses the fixed stations, once
 //   node tools/walk.mjs mend                     moves stations that a new building shut
-//   node tools/walk.mjs jobs <folder> release-10 writes a camera for each view
+//   node tools/walk.mjs jobs <folder> release-10 writes a camera for each view, or with 0/12
+//                                                 behind it only for every twelfth
 //   node tools/locate.mjs <folder>               draws them
 //
 // The fixed stations stay the same at every release, so that a fault can be seen to
@@ -15,7 +16,7 @@ import { tilt } from '../src/flight.ts'
 
 const file = new URL('../critique/walk.json', import.meta.url)
 const live = 'https://simonlast.org/paris-exposition/'
-const [mode, folder, release] = process.argv.slice(2)
+const [mode, folder, release, part = '0/1'] = process.argv.slice(2)
 const rad = Math.PI / 180
 
 // Where visitors go: the esplanade, the bridge, the Cours-la-Reine and the Cours Albert Ier.
@@ -116,7 +117,9 @@ if (mode === 'route') {
   })
   mkdirSync(folder, { recursive: true })
   const links = {}
-  for (const { air, ...v } of views) {
+  const [shard, shards] = part.split('/').map(Number)
+  for (const [i, { air, ...v }] of views.entries()) {
+    if (i % shards !== shard) continue
     // Drawn as a visitor sees it, not through a photograph's lens.
     const lens = { walk: true, eye: v.y, aspect: 1.6 }
     writeFileSync(join(folder, `${v.id}.json`), JSON.stringify({ ...v, ...lens }))
@@ -128,7 +131,7 @@ if (mode === 'route') {
       .map((l) => l.join(' '))
       .join('\n') + '\n',
   )
-  console.log(`${views.length} views`)
+  console.log(`${Object.keys(links).length} views`)
 } else {
   console.error('node tools/walk.mjs route | mend | jobs <folder> release-10')
   process.exit(1)
