@@ -1,4 +1,3 @@
-import { mirroredTrees, poolLayer } from './cours/pool.ts'
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
@@ -1273,30 +1272,6 @@ export function plantCrowns(
         mesh.receiveShadow = true
         mesh.renderOrder = 1
         mesh.name = 'Trees · mirror and shadow'
-        bounds(mesh)
-        scene.add(mesh)
-      }
-    // What stands over the still water is seen in it upside down, near enough to show leaves.
-    const over = sites.filter(
-      ({ centre: c, hidden }) =>
-        hidden < 5 && Math.hypot(c.x - mirroredTrees.x, c.z - mirroredTrees.z) < mirroredTrees.reach,
-    )
-    if (over.length)
-      for (const [g, m] of [
-        [limbs.get(airy ? 0.25 * 0.055 : 0.055)!, bark],
-        [crownGeometry(tree, 2800, shape('plate'), 0.92), plain],
-      ] as const) {
-        const mesh = new T.InstancedMesh(shell(g), m, over.length)
-        mesh.geometry.setAttribute(
-          'habit',
-          new T.InstancedBufferAttribute(new Float32Array(over.map((site) => site.habit)), 1),
-        )
-        over.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
-        mesh.layers.set(poolLayer)
-        mesh.userData.customFinish = true
-        mesh.receiveShadow = true
-        mesh.renderOrder = 1
-        mesh.name = 'Trees · still water'
         bounds(mesh)
         scene.add(mesh)
       }

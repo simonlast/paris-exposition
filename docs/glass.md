@@ -23,7 +23,7 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 
 Panes in one plane share a mirror, cut to the part of the picture they fill and drawn at one texel a pixel. Large windows are redrawn every frame, small and far ones in turn. The glass itself is physical: about 8% of the light comes back when you stand in front of it and nearly all at a glancing angle. So bright things show over dark goods and hardly at all over pale ones, as in the 1925 plates.
 
-Each pane hangs up to 0.2° out of true and is faintly wavy. The film of dust is thicker at the edges.
+Each pane hangs up to 0.2° out of true and has shallow hollows, as rolled and polished glass had, so a straight horizon bends a little as you pass. The film of dust is thickest in the corners, and the rim is green. A bright sky comes back a little paler than the physics gives, because the plates show it so.
 
 A house window works out its mirror per pixel, without drawing anything twice. One ray leaves the glass and meets the gravel, a soft line of trees and pale fronts 42 m off, or the real sky above. The line stands in the world, so it slides over the panes as you walk. What stands there is inferred, not what is really opposite.
 

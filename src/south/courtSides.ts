@@ -627,7 +627,7 @@ function pool(key: string, ring: [number, number][]) {
     'side-pool-' + key,
     () => {
       const g = painted(new T.ShapeGeometry(outline(ring)).rotateX(-Math.PI / 2), 0xffffff)
-      g.name = 'glazed water'
+      g.name = 'glazed-water of the side courts'
       return g
     },
     0,
@@ -636,7 +636,7 @@ function pool(key: string, ring: [number, number][]) {
     1,
     1,
     1,
-    0x2c3a38,
+    0x1a211b,
   )
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length]

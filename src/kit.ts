@@ -4,6 +4,7 @@ import { Tiers } from './renderer/tiers.ts'
 import * as T from 'three'
 import { houseWindow } from './renderer/houseGlass.ts'
 import { pondWater } from './south/pondWater.ts'
+import { addWater } from './renderer/around.ts'
 import { rad } from './model.ts'
 import { recordRelief } from './workshop/made.ts'
 import { quayStone } from './backdrop/quayStone.ts'
@@ -482,6 +483,8 @@ export function flush(scene: T.Scene, ground: T.Material) {
   if (pools.size) {
     const tiers = new Tiers(closeCity)
     for (const { shape, matrix, colors } of pools.values()) {
+      if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
+        for (const place of matrix) addWater(shape, place)
       const material =
         shape.name === 'glazed lacquer'
           ? lacquered
