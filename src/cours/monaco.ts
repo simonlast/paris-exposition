@@ -2,7 +2,7 @@ import { chair } from '../life/index.ts'
 import { painting } from '../paintings.ts'
 import { Vector3 } from 'three'
 import { Form, letters, type XYZ } from './form.ts'
-import { curtain, eaves, sideCurtains, sideWall, wing } from './monacoGarden.ts'
+import { curtain, eaves, reed, sideCurtains, sideWall, wing } from './monacoGarden.ts'
 import { flank, roofLight } from './monacoPlan.ts'
 
 // Principauté de Monaco, Julien Médecin. The front is fitted to A45403,
@@ -10,8 +10,8 @@ import { flank, roofLight } from './monacoPlan.ts'
 // y = 0 is the ground and z = 0 the wall between the engaged columns.
 export const monaco = { half: 6.11, floor: 0.45, bay: 3.24, depth: 12.2, steps: 1.95 }
 const { floor } = monaco
-const plaster = 0xd8d7ce,
-  pale = 0xe3e2da,
+const plaster = 0xeaebe8,
+  pale = 0xf0f1ee,
   slate = 0x61666a,
   chalk = 0xcfd2cd,
   iron = 0x1b1c1e,
@@ -189,8 +189,16 @@ function salon(f: Form) {
   f.box(0, floor - 0.06, (back - 0.1) / 2 - 0.05, 2 * side + 0.2, 0.06, -back + 0.1)
   f.box(0, floor - 0.06, (front + rear) / 2, 2 * face - 0.3, 0.06, front - rear - 0.1)
   f.use('plaster', wall)
-  for (const s of [-1, 1]) f.box((s * (gap + face)) / 2, 0, -7.375, face - gap, flank.eave.y, 0.25)
-  f.box(0, 3.02, -7.375, 2 * gap + 0.1, flank.eave.y - 3.02, 0.25)
+  // The river wall in the colour of the room, with the white of the front on its outside.
+  const outer = flank.face - 0.05
+  for (const [tint, z, thick] of [
+    [wall, -7.36, 0.22],
+    [plaster, -7.485, 0.03],
+  ]) {
+    f.use('plaster', tint)
+    for (const s of [-1, 1]) f.box((s * (gap + outer)) / 2, 0, z, outer - gap, flank.eave.y, thick)
+    f.box(0, 3.02, z, 2 * gap + 0.1, flank.eave.y - 3.02, thick)
+  }
   f.use('wood', 0x3d2a1e)
   f.box(0, head, -7.375, 2 * gap, 0.23, 0.29, 0.01)
   // Long table with fruit.
@@ -451,18 +459,16 @@ export function monacoChairs() {
 // reads as bright as the plaster, so it is taken as whitened. The bars are
 // inferred.
 function skylights(f: Form) {
-  const { side, front, back, y: under } = flank.eave
-  const [w, z0, z1] = [side - 0.03, front - 0.38, back + 0.03]
-  const [rim, y] = [1.45, under + 0.34]
-  const [inner, near, far] = [w - rim, z0 - rim + 0.35, z1 + rim]
+  const under = flank.eave.y
+  // A raised rim stands over the walls, inside the eave, as both air photographs show. Its
+  // height is inferred: from the ground it stays hidden.
+  const y = under + 0.34
+  const [inner, near, far] = [flank.face - 0.18, -0.06, flank.back + 0.12]
   f.use('plaster', pale)
-  for (const s of [-1, 1]) f.box(s * (w - rim / 2), y - 0.02, (z0 + z1) / 2, rim, 0.13, z0 - z1, 0.012)
-  f.box(0, y - 0.02, (z0 + near) / 2, 2 * inner, 0.13, z0 - near, 0.012)
-  f.box(0, y - 0.02, (z1 + far) / 2, 2 * inner, 0.13, far - z1, 0.012)
-  // Raised inner lip.
   for (const s of [-1, 1])
-    f.box(s * (inner + 0.09), y, (near + far) / 2, 0.18, 0.24, near - far + 0.36, 0.01)
-  for (const z of [near + 0.09, far - 0.09]) f.box(0, y, z, 2 * inner + 0.02, 0.24, 0.18, 0.01)
+    f.box(s * (inner + 0.09), under + 0.2, (near + far) / 2, 0.18, 0.58, near - far + 0.36, 0.012)
+  for (const z of [near + 0.09, far - 0.09])
+    f.box(0, under + 0.2, z, 2 * inner + 0.02, 0.58, 0.18, 0.012)
   const { half: a, near: b, far: c } = roofLight
   f.use('zinc', 0x4c5254)
   f.box(0, y - 0.03, (near + b) / 2, 2 * inner, 0.042, near - b)
@@ -560,24 +566,23 @@ export function monacoPavilion() {
   f.use('plaster', plaster)
   for (const s of [-1, 1]) {
     sideWall(f, s)
-    f.box(s * (bay + door + (half - bay - door) / 2), 0, -0.1, half - bay - door, at(high), 0.2)
+    f.box((s * (bay + door + 5.9)) / 2, 0, -0.1, 5.9 - bay - door, at(high), 0.2)
     f.box(s * (bay / 2), 0, -0.1, bay - 2 * door, at(high), 0.2)
-    // Rounded angles, half out of the wall.
+    // The angle stands forward as a pier. Three reeds turn round it, thickest at the corner,
+    // as the side (A46149) and the front (A45403) both show.
     f.use('plaster', pale)
-    f.lathe(
-      s * (half - 0.15),
-      -0.12,
-      [
-        [0, 0.27],
-        [0.45, 0.27],
-        [0.45, 0.22],
-        [at(6.98), 0.22],
-      ],
-      26,
-    )
+    f.box(s * 5.815, 0, 0.065, 0.23, flank.eave.y, 0.53, 0.01)
+    for (const [z, r, x] of [
+      [-0.025, 0.04, 5.93],
+      [0.125, 0.076, 5.915],
+      [0.31, 0.088, 5.95],
+    ])
+      reed(f, s * x, z, r, flank.eave.y)
+    // The lower wall beside the door is sunk by a finger, up to the height of the lintel.
+    f.box(s * 5.55, at(2.24), 0.004, 0.3, top - 2.24, 0.02, 0.004)
     f.use('plaster', plaster)
   }
-  f.box(0, at(high), -0.1, 2 * half - 0.3, top - high, 0.2)
+  f.box(0, at(high), -0.1, 11.8, top - high, 0.2)
   salon(f)
   rearFrames(f)
   for (const x of [-1.5 * bay, -0.5 * bay, 0.5 * bay, 1.5 * bay]) shaft(f, x)
@@ -668,7 +673,7 @@ export function monacoPavilion() {
   }
   // A shallow band closes the wall under the eave.
   f.use('plaster', pale)
-  f.box(0, at(6.96), 0.02, 2 * half, top - 6.96, 0.4, 0.012)
+  f.box(0, at(6.96), 0.02, 11.6, top - 6.96, 0.4, 0.012)
   eaves(f, bay)
   skylights(f)
   wing(f)

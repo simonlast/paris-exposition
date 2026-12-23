@@ -702,7 +702,7 @@ export function shrubRow(long: number, deep: number, y: number, { rise = 0.8, fl
       height: rise * tall * (0.92 + 0.16 * r()),
       turn: 6.3 * r(),
       tilt: new T.Vector3(0.2 * (r() - 0.5), 1, 0.25 * r() * Math.sign(z)).normalize(),
-      shade: 0.15,
+      shade: 0.3,
     }))
   grow('bay', [...row(-0.24 * deep, 1.04), ...row((flowers ? 0.02 : 0.24) * deep, 0.94)])
   if (!flowers) return
@@ -787,7 +787,7 @@ export function roseClump(
   // with a gap where plants failed and only their sticks stand.
   const chance = 1.04 + 0.26 * r(),
     vigour = strong ?? chance,
-    across = strong ? 7 : 5 + Math.floor(3 * r()),
+    across = strong ? 9 : 7 + Math.floor(3 * r()),
     gap = !strong && r() < 0.5 ? 1.2 * (r() - 0.5) : 9
   const rows = 3
   // Mostly one colour to a clump, as each was planted. A45492.
@@ -799,7 +799,8 @@ export function roseClump(
       const weak = r() < 0.07 || Math.abs(u - gap) < 0.16
       const tall = weak ? 0.5 + 0.2 * r() : 0.86 + 0.4 * r()
       return {
-        x: u * 1.14 * long,
+        // Leaning out over the frame, so that neighbours nearly meet (A45520S).
+        x: u * 1.5 * long,
         y,
         z: z + v * 1.05 * deep,
         size: (weak ? 0.75 : 0.95) + 0.3 * r(),
@@ -1543,4 +1544,67 @@ export function gladiolusRow([x0, x1]: readonly [number, number], z: number, dee
     })
   grow('gladiolus', spikes)
   grow('foliage', green)
+}
+
+// An outline drawn in on all sides. It has to bulge outwards.
+export function inset(line: readonly Corner[], by: number): Corner[] {
+  const turned = Math.sign(line.reduce((sum, [x, z], i) => sum + x * line[(i + 1) % line.length][1] - line[(i + 1) % line.length][0] * z, 0))
+  const sides = line.map(([a, b], i) => {
+    const [c, d] = line[(i + 1) % line.length]
+    const l = Math.hypot(c - a, d - b)
+    const n = [(-(d - b) / l) * turned, ((c - a) / l) * turned]
+    return { n, d: n[0] * a + n[1] * b + by }
+  })
+  return sides.map((s, i) => {
+    const p = sides[(i + sides.length - 1) % sides.length]
+    const det = p.n[0] * s.n[1] - p.n[1] * s.n[0]
+    return [(p.d * s.n[1] - s.d * p.n[1]) / det, (p.n[0] * s.d - s.n[0] * p.d) / det]
+  })
+}
+
+// Roses planted out for a season: low bushes in wide, uneven rows over dug soil, inside `outline`
+// and outside `middle`, and young standards where `tall` says. The bed behind the Porte d'honneur.
+export function roseField(outline: readonly Corner[], middle: readonly Corner[], tall: readonly Corner[], y: number, seed: number) {
+  const r = dice(seed, outline[0][0])
+  const [xs, zs] = [outline.map((p) => p[0]), outline.map((p) => p[1])]
+  const step = 0.4
+  // Raked nearly flat, so that the lawn in the middle stands over it.
+  earth(outline, y, 0, 0, (x, z) => 0.4 * dug(outline, x, z))
+  const colours = [0xf3dfd8, 0xe7b7b4, 0xf6efe2, 0xdf9fa2]
+  const low: Seedling[] = [],
+    crumbs: Seedling[] = []
+  for (let a = Math.min(...xs); a < Math.max(...xs); a += step)
+    for (let b = Math.min(...zs); b < Math.max(...zs); b += step) {
+      const x = a + step * (0.5 + 0.55 * (r() - 0.5)),
+        z = b + step * (0.5 + 0.55 * (r() - 0.5))
+      const [size, height, turn, tone, missing] = [r(), r(), r(), r(), r()]
+      if (inside(outline, x, z) < 0.07 || inside(middle, x, z) > -0.14) continue
+      for (let i = 0; i < 3; i++) crumbs.push({ x: x + 0.4 * (r() - 0.5), y: y + 0.02, z: z + 0.4 * (r() - 0.5), size: 0.7 + 0.6 * r(), turn: 6.3 * r() })
+      if (missing < 0.05) continue
+      // Where the soil is better a whole patch grows taller.
+      const rich = 0.8 + 0.45 * drift(0.7 * x + seed, 0.7 * z)
+      low.push({
+        x, y, z,
+        size: 0.95 + 0.35 * size,
+        height: rich * (0.68 + 0.42 * height),
+        turn: 6.3 * turn,
+        // Each colour was planted in its own patch.
+        colour: colours[Math.floor(3.99 * Math.min(1, Math.max(0, 0.5 + 0.6 * drift(0.5 * x, 0.5 * z + 7) + 0.3 * (tone - 0.5))))],
+      })
+    }
+  grow('lowRose', low)
+  grow('crumbs', crumbs)
+  grow(
+    'youngStandard',
+    tall.map(([x, z]) => ({
+      x: x + 0.12 * (r() - 0.5),
+      y: y + 0.01,
+      z: z + 0.16 * (r() - 0.5),
+      size: 0.95 + 0.25 * r(),
+      height: 0.9 + 0.22 * r(),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.1 * (r() - 0.5), 1, 0.1 * (r() - 0.5)).normalize(),
+      colour: colours[Math.floor(4 * r())],
+    })),
+  )
 }

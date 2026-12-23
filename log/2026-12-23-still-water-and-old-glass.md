@@ -36,6 +36,8 @@
 - The red restaurant still shone in two of three cold starts of release 39. A window that waits for its picture showed plain daylight, and small windows wait until the whole fair has arrived. Now it shows dim surroundings, and the last window drawn no longer keeps them.
 - Release 39 took 83 ms in the French gallery instead of 60. The trees that windows mirror from behind the visitor were drawn in the main picture too. They are put out for the windows alone now, only in frames that draw one.
 - In a photograph every pool has a true mirror, drawn from the eye's image under the water. The torn bowl in A45526 and the ragged sky in A45406S are gone.
+- The great window of the house of Alsace had grey, tinted glass before a black room. It is one clear pane with a true mirror, which shows the hall across the way and its stair. The rooms behind had paint darkened by hand under traced light, so the shade counted twice; the paint is plain now, and the panelling as pale as in A48012. The ceiling closes against the walls, where a bright line leaked in. The passage of L'Art en Alsace was mended the same way.
+- Whoever stands still gets the same true mirror after ten frames. It is put together in sixteen parts, one a frame, and faded in, so walking costs nothing more and stopping never stutters. In the traced picture the dark hairlines on Moser's canal are gone, and far crowns have soft edges against the sky.
 
 ## Did not work
 
@@ -48,6 +50,8 @@
 
 ## Open
 
+- On the way past Moser's canal its mirror is still grainy at the far end.
+- The room in A45706S and A48012 stays darker than in the plates. They were taken in the morning, when the sun fell in at this window. The light in our rooms is traced for the afternoon.
 - The upper panes of MAX mirror the awning and the roof across the street as in the plate, but the sky in them is a middle grey where the plate is white.
 - The basin of Sweden stands 13 cm below its rim. A45526 looks more like 15 cm, A45691 and A45677 more like 9.
 - Swaying plants stand still in the mirror.

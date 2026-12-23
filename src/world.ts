@@ -45,7 +45,7 @@ import {
 import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
-import { greyDay, parisLight } from './parisLight'
+import { exposed, parisLight } from './parisLight'
 import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
 import shelterURL from './shelter.bin?url'
@@ -188,7 +188,8 @@ export async function world(
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   probe?.begin('workshop wait')
-  await workshop.done
+  // Whoever has lost the line hears it now, not after the pavilions are built as well.
+  await Promise.all([workshop.done, iron.arrived()])
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   const statues = sculpture(scene, casts)
@@ -411,7 +412,7 @@ export async function world(
       // Under haze a photograph's sky is printed to the tone of the plates, hardly
       // lighter than pale stone, whatever the exposure of the ground. On a clear day
       // its clouds are as white as the walls.
-      const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
+      const stops = lens ? T.MathUtils.clamp(exposed(lens.id, lens.ev), -1, 0.6) : 0
       const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
       // A sunny front may not stand before a leaden sky: judges marked that down
       // (A46206S, A47066). Where a strong sun comes through the haze the sky is brighter,
@@ -602,7 +603,7 @@ export async function world(
       scene,
       camera,
       1,
-      lens && (lens.ev ?? greyDay(lens.id)),
+      lens && exposed(lens.id, lens.ev),
       !lens,
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,
