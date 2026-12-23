@@ -2360,7 +2360,7 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2.5 · 
 5. Grass is pale and spiky and grows out of the stone kerbs, whose clean pale line is strong in the plate. The paving is large raised slabs; the plate is flat, dark and small.
 6. Ceiling without mouldings, plain bars for the scrolled gate, a stone lump on the pedestal, and another figure in the right niche.
 
-**Next:** The gilt relief itself is missing. The photograph has a finely cut nude, close in tone to its stone.
+**Next:** The face of the gilt relief is harder than in the photograph, its nose too sharp, close up.
 
 ## A45595S
 
