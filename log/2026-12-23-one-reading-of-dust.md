@@ -14,3 +14,7 @@ Release 36 went out without the uneven lie of the dust (`lies` and `clods` in sr
 - A software timing of one gallery view said the uneven dust cost 1 %. It cannot show what a real card does. Ask for a timing on the Mac before handing over a change to a ground shader.
 
 Timed on the Mac mini: 29.0 and 29.6 ms at the avenue's end looking north, where release 36 without the uneven dust takes 29.7 and 28.7. South there is no difference that can be proven. So the length of the program was the cost, not the picture reads.
+
+## The foot of the gallery kerb
+
+Worked: fine dust banks up in an uneven strip against the kerbs of both long galleries, over a thin dark joint, and loose stones gather there (`gravelPlace` in src/ground/loose.ts, the walk in src/renderer/mineral.ts). No plate is sharp enough to show it, so it is inferred.
