@@ -1,0 +1,6 @@
+// Trees of release 32. See tools/releasePictures.mjs.
+north=#0,92,-152,1.62,-8,4,0,-1,explore
+A45403=#0,70,94,29,-37,-11,1,-1,comparisons&match=A45403
+A48013=#0,70,94,29,-37,-11,1,-1,comparisons&match=A48013
+A47896S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47896S
+A47096S=#0,70,94,29,-37,-11,1,-1,comparisons&match=A47096S
