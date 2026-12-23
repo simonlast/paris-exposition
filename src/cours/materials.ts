@@ -329,6 +329,7 @@ const shades = `
     float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
     // Coloured paint covers the grain more than lime wash does.
     skin*=mix(.35,1.,1.-smoothstep(.35,.7,(hi-lo)/max(hi,.02)));
+    isTrowelled=finish==1&&tone.y<.9?1.:0.;
     stoneSkin(stoneScans,wear,vSite,out_,vec2(0.),skin,diffuseColor.rgb,skinBump,skinDull);
     skinDull*=skin;
     // Edges lose their paint first, and here and there a corner of plaster.
