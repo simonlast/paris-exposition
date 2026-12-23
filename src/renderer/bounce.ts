@@ -277,6 +277,12 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 m
   // Two harmonics spread the few gaps of a grove over half the sky, and windows under
   // the trees shone as if they faced open country.
   clear*=mix(smoothstep(0.,.35,a.a),1.,roomAir);
+  // They are too smooth for a skyline as well. Out of doors a level ray meets trees and
+  // fronts about 9 m high, some 40 m off, unless the place is wide open.
+  #ifndef OWN_SKYLINE
+  float skyline=smoothstep(-.06,.06,gaze.y-(9.-p.y)/40.);
+  clear*=mix(skyline,1.,max(max(roomAir,rough),smoothstep(.6,.95,a.a)));
+  #endif
   if(lantern>=0.) clear=0.;
   roomSky=max(0.,lantern);
   vec3 walls=a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,-gaze));

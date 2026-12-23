@@ -372,8 +372,10 @@ const sunShadow = `
     // Even a crisp edge reads four texels, 9 cm to each side. In a corner of a room
     // those lie outdoors, so there the face is read from a little inside the room.
     float room=1.-smoothstep(.3,1.,shadowSpan.z);
-    float clear=max(.07*grazing(n,sun),.1*room);
-    s+=lift*clear;
+    float clear=.07*grazing(n,sun);
+    // The step into the room must not leave the next wall behind, so it also goes
+    // back along the ray, away from the sun. That slides no shadow along the face.
+    s+=mix(lift*clear,.12*outward(n,sun)+vec3(0.,0.,.1*shadowSpan.y),room);
     vec3 far=1.-vec3(
       texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
