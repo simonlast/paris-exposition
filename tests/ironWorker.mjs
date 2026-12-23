@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { chrome } from './chrome.mjs'
 
 const base = '/paris-exposition/'
 const config = { base, logLevel: 'error' }
@@ -18,7 +19,6 @@ const app = built
       preview: { host: '127.0.0.1', headers: { 'Cache-Control': 'public, max-age=600' } },
     })
   : await createServer({ ...config, server: { host: '127.0.0.1', watch: null, hmr: false } })
-const chrome = { channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] }
 const browser = await chromium.launch(chrome)
 // Opening without a graphics card takes about a minute, and more than two on a
 // slow hosted machine. These checks are not about speed, so wait as the walks do.

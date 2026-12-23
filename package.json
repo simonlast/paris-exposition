@@ -32,6 +32,7 @@
     "check:ready": "node tests/readyShapes.mjs",
     "check:joined": "node tests/joinedScene.mjs",
     "check:walk": "node tests/walk.mjs",
+    "check:drawn": "node tools/checkDrawn.mjs",
     "test:stale": "node tests/stale.mjs",
     "check:tour": "node tests/browser.mjs --tour",
     "check:archive": "node tests/browser.mjs --archive",
