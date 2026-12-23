@@ -1,4 +1,4 @@
-import { loadCloth } from './flags/cloth.ts'
+import { leaveCloth, loadCloth } from './flags/cloth.ts'
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
 import { drawAlike } from './renderer/alike.ts'
 import { eyeCover } from './renderer/cover.ts'
@@ -62,7 +62,7 @@ import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
-import { loadCity } from './backdrop/paris'
+import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
 // What the first view can show, whatever way it is drawn. `focal` is in pixels.
@@ -210,6 +210,8 @@ export async function world(
   // Geometry is static. Wind and water use uniforms, and lamp selection
   // updates instance buffers. Mirrors share the same world transforms.
   // A moving scene node must update its own branch before the first pass.
+  leaveCity()
+  leaveCloth()
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
@@ -513,6 +515,8 @@ export async function world(
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
       poolsLeft = stepPools(light, !!lens, seconds, hidden)
+      // Asked for once this frame is over, or it would be taken as drawn already.
+      if (aroundPools.waiting()) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
       water.material.uniforms.indirect.value = false
       probe?.end()
     }

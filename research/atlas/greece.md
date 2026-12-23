@@ -19,13 +19,15 @@ Both cameras were solved together with the plan and one set of heights, to about
 | Part | Metres |
 |---|---|
 | House | 11.36 by 8.91, with a corner cut out for the stair |
-| Terrace floor, coping, eaves | 4.34, 5.25, 8.16 |
-| Arches of the gallery | spring at 3.0 on moulded beams |
+| Terrace floor, coping, eaves | 4.34, 5.17, 8.16 |
+| Arches of the gallery | spring at 2.88 on moulded beams, tops at 3.8, foot of the wall painted to 0.85 |
 | Outer stair | 9 steps, a turn, 13 steps |
 | Arch at its head | plain and round, 1.10 wide, crown at 7.05, spring at 6.5 |
 | Door behind that arch | its near jamb 4.46 from the west wall, 2.8 high |
 | Tiles under the eaves | three courses, 0.17 wide, 0.066 thick, each 0.10 further out |
 | Relief | 0.79 wide with its ledge, 0.93 high over the ledge |
+
+The ledge, the arches and the foot were read in A45553 and plate II-79, which agree. The round pier leans and runs into the end of the gallery.
 
 A wall of the house can be laid flat with the camera of A45553, about 300 pixels to the metre. Use `public/photos/full/A45553.jpg`: the museum's larger file has a black border, and measures taken from it are off by 0.2 to 0.4 m. The relief, the door, the arch and the tiles were measured this way.
 

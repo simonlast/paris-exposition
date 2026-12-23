@@ -1,14 +1,14 @@
 import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
-import { bush, grassPlot, mound } from '../gardens.ts'
-import { group } from '../kit.ts'
+import { bush, grassPlot } from '../gardens.ts'
 import { chair } from '../life/index.ts'
 import type { P } from './alsace.ts'
 import { arched, box, cut, move } from './espagneTile.ts'
-import { back, corner, east, eave, entry, first, gallery, north, notch, partition, pier, pool, porch, post, second, stair, storey } from './grecePlan.ts'
+import { back, corner, east, eave, entry, first, gallery, lean, north, notch, partition, pier, pool, porch, post, second, stair, storey } from './grecePlan.ts'
 import { cement as stain, flake, sheet, trodden, washed } from './greceStain.ts'
 import { noise } from './coaster.ts'
 import { seated } from './greceRelief.ts'
+import { creeperGarden, creeperStems, hangingThreads, potGarden } from './greceCreeper.ts'
 import { shrub } from './shrub.ts'
 import { wear } from './wear.ts'
 
@@ -19,12 +19,13 @@ const lime = 0xefe6d3
 const foot = 0xb1b0ab
 // The wall ends by the steps are bare cement, stained by the weather in A45553.
 const cement = 0xd2cbbf
-const green = 0x46554d
-const faded = 0x7e8883
-const frame = 0xefe8d8
+// Against the wash beside them, measured in the same shade.
+const green = 0x5b675e
+const faded = 0x949b95
+const frame = 0xf1ebdd
 const tan = 0xb5a793
 const tread = 0xa3a09a
-const plinth = 0.92
+const plinth = 0.85
 
 // Each wall is drawn from outside, with its face on z = 0. x runs along the wall: to the
 // east on the south side, to the north on the east side, to the south on the west side and
@@ -84,7 +85,8 @@ function gathered(f: Form, l: number, b: number, r: number, t: number, z: number
     fine = 6,
     rows = 9
   const drift = folds.map(() => [0.25 + 1.2 * f.random(), 0.045 * (f.random() - 0.5), f.random()])
-  const base = new Color(0xfffdf6)
+  const muslin = 0xe6e2da
+  const base = new Color(muslin)
   const at = (i: number, j: number) => {
     const k = Math.min(n - 1, Math.floor(i / fine)),
       u = i / fine - k,
@@ -92,14 +94,14 @@ function gathered(f: Form, l: number, b: number, r: number, t: number, z: number
     const [deep, side, frill] = drift[k].map((v, m) => v + (drift[k + 1][m] - v) * u)
     const x = l + ((folds[k] + (folds[k + 1] - folds[k]) * u) / folds[n]) * (r - l)
     const wave = Math.cos(2 * Math.PI * u)
-    const y = j ? t - 0.05 - (t - 0.05 - b) * ((j - 1) / (rows - 1)) : t - 0.035 * frill
+    const y = j ? t - 0.05 - (t - 0.05 - b) * ((j - 1) / (rows - 1)) : t - 0.06 * frill
     const amount = (0.007 + 0.015 * down) * deep
     const p: XYZ = [x + side * down * 1.5 + (lean > 0 ? lean * down * (r - x) : lean * down * (x - l)) / (r - l), y, z + amount * wave]
     // Light goes through one layer and is lost in the folds.
     const shade = (0.91 + 0.09 * wave) * (j === 1 ? 0.88 : 1)
     return { p, c: [base.r * shade, base.g * shade, base.b * (shade + 0.02 * (1 - wave))] as XYZ, wave: (amount * 2 * Math.PI * Math.sin(2 * Math.PI * u)) / 0.05 }
   }
-  f.use('limewash', 0xf7f5ef)
+  f.use('limewash', muslin)
   for (let i = 0; i < n * fine; i++)
     for (let j = 0; j < rows; j++) {
       const [p, q, s, o] = [at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j)]
@@ -114,21 +116,21 @@ function casement(f: Form, l: number, b: number, r: number, t: number, z: number
     bar = b + (t - b) * 0.76
   f.use('plaster', frame)
   const post = (x: number, w: number, from = b, to = t) => f.box(x, from, z, w, to - from, 0.055, 0.006)
-  for (const [x, w] of [[l + 0.03, 0.06], [r - 0.03, 0.06], [m, 0.075]]) post(x, w)
-  for (const [y, h] of [[b, 0.05], [bar, 0.05], [t - 0.045, 0.045]]) f.box(m, y, z + 0.004, r - l - 0.02, h, 0.06, 0.006)
+  for (const [x, w] of [[l + 0.02, 0.04], [r - 0.02, 0.04], [m, 0.05]]) post(x, w)
+  for (const [y, h] of [[b, 0.045], [bar, 0.035], [t - 0.035, 0.035]]) f.box(m, y, z + 0.004, r - l - 0.02, h, 0.06, 0.006)
   // Rails of each leaf and of each light above it.
   for (const [p, q] of [[l + 0.05, m - 0.025], [m + 0.025, r - 0.05]])
-    for (const [y, Y, low] of [[b + 0.05, bar, 0.075], [bar + 0.05, t - 0.045, 0.03]]) {
-      f.box((p + q) / 2, y, z + 0.004, q - p - 0.04, low, 0.05, 0.004)
-      f.box((p + q) / 2, Y - 0.022, z + 0.004, q - p - 0.04, 0.022, 0.05, 0.004)
+    for (const [y, Y, low] of [[b + 0.04, bar, 0.045], [bar + 0.03, t - 0.035, 0.02]]) {
+      f.box((p + q) / 2, y, z - 0.008, q - p + 0.02, low, 0.05, 0.004)
+      f.box((p + q) / 2, Y - 0.022, z - 0.008, q - p + 0.02, 0.024, 0.05, 0.004)
     }
   f.use('pane', 0xffffff)
   f.quad([l, b, z - 0.01], [r, b, z - 0.01], [r, t, z - 0.01], [l, t, z - 0.01])
   if (curtain) {
     f.use('metal', 0x9a8f78)
     f.tube([[l, t - 0.05, z - 0.062], [r, t - 0.05, z - 0.062]], 0.006, 6)
-    gathered(f, l + 0.03, b + 0.02, m + 0.005, t - 0.022, z - 0.062, 0.09 + 0.08 * f.random())
-    gathered(f, m - 0.005, b + 0.02, r - 0.03, t - 0.022, z - 0.062, -0.02 - 0.04 * f.random())
+    gathered(f, l + 0.015, b + 0.02, m + 0.005, t - 0.05, z - 0.062, 0.025 + 0.02 * f.random())
+    gathered(f, m - 0.005, b + 0.02, r - 0.015, t - 0.05, z - 0.062, -0.01 - 0.015 * f.random())
   }
   f.use('plaster', 0x2d2b28)
   f.box(m, b - 0.02, z - 0.4, r - l + 0.1, t - b + 0.3, 0.02)
@@ -142,9 +144,7 @@ function shutter(f: Form, l: number, r: number, b: number, t: number, colour = f
   f.box((l + r) / 2, b, 0.034, r - l - 0.002, t - b, 0.03, 0.003)
   for (const k of ledges ? [0.125, 0.49, 0.865] : []) {
     f.use('plaster', colour, 1.06)
-    f.box((l + r) / 2, b + k * (t - b) - 0.024, 0.062, r - l - 0.012, 0.048, 0.034, 0.005)
-    f.use('metal', 0x59625c)
-    for (const x of [l + 0.07, (l + r) / 2, r - 0.07]) f.box(x, b + k * (t - b) - 0.006, 0.08, 0.012, 0.012, 0.004)
+    f.box((l + r) / 2, b + k * (t - b) - 0.035, 0.066, r - l - 0.012, 0.07, 0.042, 0.005)
   }
   f.use('metal', 0x3a403c)
   // Pins at the hung side.
@@ -154,7 +154,7 @@ function shutter(f: Form, l: number, r: number, b: number, t: number, colour = f
 function stay(f: Form, x: number, side: number, b: number, t: number) {
   const y = b + 0.36 * (t - b)
   f.use('metal', 0x33332f)
-  f.tube([[x + side * 0.07, y + 0.035, 0.012], [x + side * 0.06, y + 0.03, 0.05], [x - side * 0.08, y - 0.01, 0.058], [x - side * 0.17, y - 0.03, 0.058], [x - side * 0.18, y - 0.012, 0.058]], 0.0055, 6)
+  f.tube([[x + side * 0.07, y + 0.035, 0.012], [x + side * 0.06, y + 0.03, 0.05], [x - side * 0.08, y - 0.03, 0.058], [x - side * 0.17, y - 0.065, 0.058], [x - side * 0.18, y - 0.05, 0.058]], 0.0055, 6)
   f.tube([[x - side * 0.09, b - 0.035, 0], [x - side * 0.09, b - 0.03, 0.055], [x - side * 0.09, b + 0.02, 0.06]], 0.006, 6)
 }
 const slate = (f: Form, l: number, r: number, y: number, out = 0.05, deep = 0.2, colour = 0xd8d2c4) => {
@@ -181,20 +181,21 @@ const swell: P[] = [
 ]
 function beam(f: Form, l: number, r: number, deep: number) {
   f.use('plaster', lime, 0.97)
-  const line = [...swell, [-deep, 2.62], [-deep, 3.02]].map(([a, b]) => [-a, b])
+  const line = [...swell, [-deep, 2.62], [-deep, 3.02]].map(([a, b]) => [-a, b - 0.125])
   f.at((l + r) / 2, 0, 0, -90, () => f.slab(line, -(r - l) / 2, r - l, [], true))
 }
 
 // The gallery wall with its arches, on z = 0, from `l` to `r`.
 function arcade(f: Form, l: number, r: number, arches: [number, number][]) {
-  const top = 5.25
-  const holes = arches.map(([x, half]) => horseshoe(x, half, gallery.spring, gallery.spring + 0.97 + (half - 0.7) * 0.4))
+  const top = gallery.top
+  // The wide ones on the porch side rise a little higher.
+  const holes = arches.map(([x, half]) => horseshoe(x, half, gallery.spring, half > 0.75 ? 3.83 : 3.78))
   plaster(f, l, gallery.spring, r, top, holes, 0.22)
   f.use('plaster', lime, 0.9)
-  f.at(0, 0, -0.22, 180, () => f.slab([[-r + 0.2, 3], [-l - 0.02, 3], [-l - 0.02, top], [-r + 0.2, top]], 0, 0, holes.map((h) => h.map(([x, y]) => [-x, y]))))
+  f.at(0, 0, -0.22, 180, () => f.slab([[-r + 0.2, gallery.spring], [-l - 0.02, gallery.spring], [-l - 0.02, top], [-r + 0.2, top]], 0, 0, holes.map((h) => h.map(([x, y]) => [-x, y]))))
   // The slab that closes the parapet.
   f.use('stone', 0xc9c1b0)
-  f.box((l + r) / 2, top, -0.11, r - l + 0.1, 0.055, 0.34, 0.012)
+  f.box((l + r) / 2, top, -0.13, r - l + 0.06, 0.05, 0.33, 0.012)
 }
 
 function south(f: Form) {
@@ -220,7 +221,7 @@ function south(f: Form) {
     // The low wall under the gallery with its pale sill.
     plaster(f, corner, plinth, partition.l, base)
     skirting(f, corner, partition.l)
-    slate(f, corner, partition.l + 0.02, base + 0.06, 0.06, 0.34, 0xe5e0d3)
+    slate(f, corner, partition.l + 0.02, base + 0.065, 0.06, 0.34, 0xe5e0d3)
   })
   // Hall windows at the back of the gallery.
   toSouth(f, glass, () => {
@@ -238,47 +239,50 @@ function south(f: Form) {
   f.quad([corner, base, glass], [corner, base, 0], [partition.l, base, 0], [partition.l, base, glass])
   // The gallery wall, its beams and the terrace.
   toSouth(f, out, () => arcade(f, corner - 0.16, east + out, southArches))
-  for (const [l, r] of southBeams) toSouth(f, 0, () => beam(f, l, r, r > 11 ? 0.1 : -glass))
+  for (const [l, r] of southBeams) toSouth(f, 0, () => beam(f, l, r, r > 10 ? 0.1 : -glass))
   toSouth(f, back, () => {
     const doors: P[] = [[4.9, 5.9], [9.1, 10.1]]
     plaster(f, corner, storey, east, eave, doors.map(([l, r]) => box(l, storey, r, 7.2)))
     for (const [l, r] of doors) casement(f, l, storey + 0.02, r, 7.2, -0.16)
   })
 }
-const southArches: [number, number][] = [[4.52, 0.68], [6.08, 0.66], [7.45, 0.6], [8.9, 0.57]]
-const southBeams: P[] = [[3.35, 3.84], [5.2, 5.42], [6.74, 6.85], [8.05, 8.33], [9.47, east + gallery.out]]
-const eastArches: [number, number][] = [[1.08, 0.78], [3.02, 0.78]]
+const southArches: [number, number][] = [[4.57, 0.7], [6.16, 0.66], [7.74, 0.65], [9.5, 0.64]]
+const southBeams: P[] = [[3.35, 3.86], [5.28, 5.5], [6.82, 7.09], [8.36, 8.77], [10.14, 10.9]]
+const eastArches: [number, number][] = [[0.95, 0.82], [3.0, 0.815]]
 
 function eastSide(f: Form) {
   const { out } = gallery
   toEast(f, east, () => {
     const [n, s] = [-notch.z, -porch.z]
-    plaster(f, s, plinth, n, storey, [box(5.07, 1.57, 6.1, 3.15)])
+    plaster(f, s, plinth, n, storey, [box(5.045, 1.535, 6.1, 3.04)])
     skirting(f, s, n)
-    shutter(f, 5.07, 5.58, 1.57, 3.15, green, false)
-    shutter(f, 5.59, 6.1, 1.57, 3.15, green, false)
-    slate(f, 5.03, 6.14, 1.57, 0.07)
-    plaster(f, -back, storey, n, eave, [box(2.6, storey, 3.6, 7.2), box(5.52, 5.6, 6.53, 7.27)], 0.28)
-    casement(f, 2.6, storey + 0.02, 3.6, 7.2, -0.2)
-    casement(f, 5.52, 5.6, 6.53, 7.27, -0.2)
-    slate(f, 5.46, 6.6, 5.6, 0.07)
-    shutter(f, 4.96, 5.5, 5.62, 7.3)
-    shutter(f, 6.55, 7.09, 5.62, 7.3)
-    stay(f, 4.96, -1, 5.62, 7.3)
+    shutter(f, 5.045, 5.57, 1.535, 3.04, green, false)
+    shutter(f, 5.58, 6.1, 1.535, 3.04, green, false)
+    slate(f, 5.05, 6.11, 1.535, 0.07)
+    // No daylight through the crack between the leaves.
+    f.use('plaster', 0x2d2b28)
+    f.box(5.5725, 1.5, -0.04, 1.1, 1.6, 0.02)
+    plaster(f, -back, storey, n, eave, [box(2.49, storey, 3.505, 7.17), box(5.5, 5.485, 6.58, 7.21)], 0.36)
+    casement(f, 2.49, storey + 0.02, 3.505, 7.17, -0.27)
+    casement(f, 5.5, 5.485, 6.58, 7.21, -0.24)
+    slate(f, 5.5, 6.57, 5.485, 0.07)
+    shutter(f, 4.93, 5.475, 5.506, 7.24)
+    shutter(f, 6.56, 7.105, 5.506, 7.24)
+    stay(f, 4.93, -1, 5.506, 7.24)
     // The parapet of the porch window, with its box of pelargoniums.
-    plaster(f, -porch.mid[0], plinth, s, 1.3)
+    plaster(f, -porch.mid[0], plinth, s, 1.1)
     skirting(f, -porch.mid[0], s)
-    slate(f, -porch.mid[0] - 0.02, s + 0.01, 1.36, 0.05, 0.36, 0xe5e0d3)
+    slate(f, -porch.mid[0] - 0.02, s + 0.01, 1.165, 0.05, 0.36, 0xe5e0d3)
   })
-  toEast(f, east + out, () => arcade(f, -out, 4.2, eastArches))
+  toEast(f, east + out, () => arcade(f, -out, -gallery.end, eastArches))
   // Iron spout of the terrace.
   f.use('zinc', 0x6b6a66)
-  f.bar([east + out - 0.02, 4.42, -1.72], [east + out + 0.3, 4.46, -1.72], 0.09, 0.05)
+  f.bar([east + out - 0.02, 4.35, -2.0], [east + out + 0.26, 4.325, -1.98], 0.09, 0.035)
   const face = 0.35
-  for (const [l, r] of [[-out, 0.4], [1.86, 2.33], [3.8, 4.2]]) toEast(f, east, () => beam(f, l, r, face))
+  for (const [l, r] of [[-out, 0.12], [1.765, 2.175], [3.8, -gallery.end]]) toEast(f, east, () => beam(f, l, r, face))
   // Closed ends of the two gallery walls.
-  toNorth(f, -4.2, () => plaster(f, -east - out, 3, -east + 0.02, 5.25))
-  toWest(f, corner - 0.16, () => plaster(f, -0.02, 3, out, 5.25))
+  toNorth(f, gallery.end, () => plaster(f, -east - out, gallery.spring, -east + 0.02, gallery.top))
+  toWest(f, corner - 0.16, () => plaster(f, -0.02, gallery.spring, out, gallery.top))
   // Piers between the openings.
   const square = (x0: number, x1: number, z0: number, z1: number, top = 4.2) => {
     f.at((x0 + x1) / 2, 0, (z0 + z1) / 2, 0, () => {
@@ -292,7 +296,7 @@ function eastSide(f: Form) {
       }
     })
   }
-  square(pier.l, east, pier.z, 0)
+  square(pier.l, east, pier.z, 0.02)
   square(east - 0.36, east, ...porch.mid)
   square(partition.l, partition.r, porch.z - 0.2, partition.z, 4.2)
   // The end of the gallery is closed: A45553 looks through the porch on two solid walls.
@@ -373,14 +377,14 @@ function northSide(f: Form) {
   toNorth(f, north, () => {
     // Loggia over the porch, and a window with green shutters.
     const l = -notch.x
-    plaster(f, l, storey, 0, eave, [box(-5.45, storey, -3.75, 7.2), box(-2, 5.95, -0.95, 7.25)], 0.3)
+    plaster(f, l, storey, 0, eave, [box(-5.47, storey, -3.54, 7.11), box(-1.7, 5.88, -0.78, 7.14)], 0.3)
     plaster(f, l, plinth, 0, storey, [box(-5.95, plinth, -4.1, 2.95)], 0.3)
     skirting(f, l, -5.95, 0)
     skirting(f, -4.1, 0)
-    casement(f, -2, 5.95, -0.95, 7.25, -0.2)
-    slate(f, -2.06, -0.89, 5.95, 0.07)
-    shutter(f, -2.54, -2.02, 5.97, 7.28)
-    shutter(f, -0.93, -0.41, 5.97, 7.28)
+    casement(f, -1.7, 5.88, -0.78, 7.14, -0.2)
+    slate(f, -1.73, -0.75, 5.88, 0.07)
+    shutter(f, -2.44, -1.72, 5.9, 7.19)
+    shutter(f, -0.76, -0.04, 5.9, 7.19)
     // Porch: walls, floor and door.
     f.use('plaster', lime, 0.8)
     for (const x of [-5.95, -4.1]) f.box(x + (x < -5 ? -0.05 : 0.05), 0, -0.3, 0.1, 2.95, 0.6)
@@ -389,31 +393,31 @@ function northSide(f: Form) {
   // The balcony on its two consoles, with the arch between them.
   toNorth(f, entry.z, () => {
     const [l, r] = [-notch.x, -entry.l]
-    const arch = horseshoe((l + r) / 2, 0.93, 2.95, 3.95)
-    plaster(f, l, 2.95, r, 5.25, [arch])
+    const arch = horseshoe(-4.92, 0.87, 2.76, 3.75)
+    plaster(f, l, 2.76, r, 5.12, [arch])
     f.use('plaster', lime, 0.8)
-    f.at(0, 0, -0.24, 180, () => f.slab([[-r, 2.95], [-l, 2.95], [-l, 5.25], [-r, 5.25]], 0, 0, [arch.map(([x, y]) => [-x, y])]))
+    f.at(0, 0, -0.24, 180, () => f.slab([[-r, 2.76], [-l, 2.76], [-l, 5.12], [-r, 5.12]], 0, 0, [arch.map(([x, y]) => [-x, y])]))
     f.use('stone', 0xcfc7b6)
-    f.box((l + r) / 2, 5.25, -0.1, r - l + 0.12, 0.06, 0.36, 0.012)
+    f.box((l + r) / 2, 5.12, -0.1, r - l + 0.12, 0.08, 0.36, 0.012)
     // It turns the corner and runs back to the wall. The far side is taken to match.
-    for (const [x, out] of [[l, -1], [r, 1]]) f.box(x + out * -0.12, 5.25, (entry.z - north) / 2 - 0.14, 0.36, 0.06, north - entry.z - 0.28, 0.012)
+    for (const [x, out] of [[l, -1], [r, 1]]) f.box(x + out * -0.121, 5.121, -0.24, 0.36, 0.08, 0.7, 0.012)
     sign(f, (l + r) / 2)
   })
   const deep = entry.z - north
   const profile: P[] = [
-    [0, 2.95], [-0.02, 2.86], [-0.07, 2.78], [-0.15, 2.72], [-0.24, 2.67], [-0.31, 2.6], [-0.34, 2.52], [-0.31, 2.52], [-0.33, 2.46],
-    [-0.4, 2.4], [-0.5, 2.36], [-0.58, 2.3], [-0.6, 2.24], [deep - 0.05, 2.24], [deep - 0.05, 2.95],
+    [0, 2.76], [0, 2.675], [-0.03, 2.664], [-0.066, 2.646], [-0.104, 2.618], [-0.138, 2.58], [-0.17, 2.53], [-0.198, 2.473], [-0.222, 2.435], [-0.25, 2.406], [-0.3, 2.378], [-0.367, 2.361],
+    [-0.37, 2.33], [-0.381, 2.285], [-0.4, 2.245], [-0.428, 2.217], [-0.47, 2.19], [deep - 0.05, 2.19], [deep - 0.05, 2.76],
   ]
   f.use('plaster', lime)
   // Turned so that the profile's first number runs out from the wall to the north.
-  for (const x of [entry.l + 0.2, notch.x - 0.2]) f.at(x, 0, entry.z, -90, () => f.slab(profile.map(([a, b]) => [a, b]), -0.2, 0.4, [], true))
-  toEast(f, notch.x, () => plaster(f, -north, 2.95, -entry.z, 5.25))
-  toWest(f, entry.l, () => plaster(f, entry.z, 2.95, north, 5.25))
+  for (const x of [entry.l + 0.25, notch.x - 0.25]) f.at(x, 0, entry.z, -90, () => f.slab(profile.map(([a, b]) => [a, b]), -0.25, 0.5, [], true))
+  toEast(f, notch.x, () => plaster(f, -north, 2.76, -entry.z, 5.12))
+  toWest(f, entry.l, () => plaster(f, entry.z, 2.76, north, 5.12))
   f.use('stone', 0xb0a897)
   f.box((entry.l + notch.x) / 2, 4.18, (entry.z + north) / 2, notch.x - entry.l - 0.02, storey - 4.18, north - entry.z - 0.02)
   // Steps to the porch.
   f.use('stone', 0xcdc5b4)
-  for (let i = 0; i < 3; i++) f.box((entry.l + notch.x) / 2, 0, north + 0.1 - (north + 0.1 - entry.z + 0.05 + 0.35 * i) / 2, notch.x - entry.l - 0.5 + 0.2 * i, entry.floor - 0.15 * i, north + 0.1 - entry.z + 0.05 + 0.35 * i, 0.012)
+  entry.steps.forEach((z, i) => f.box((entry.from + entry.to) / 2, 0, (north + 0.1 + z) / 2, entry.to - entry.from + 0.2 * i, entry.floor - 0.15 * i, north + 0.1 - z, 0.012))
   // Loggia at the head of the stair: arch to the east, and its inner walls.
   toEast(f, notch.x, () => {
     plaster(f, -notch.z, storey, -north, eave, [move(arched(0.58, storey, 6.5, 7.06, 60), 7.8205)], 0.22)
@@ -429,7 +433,7 @@ function northSide(f: Form) {
     doorLeaves(f, -4.46, -3.56, storey, 7.1)
   })
   toEast(f, corner, () => plaster(f, -notch.z, storey, -north - 0.3, 8.1))
-  toSouth(f, north + 0.3, () => plaster(f, corner, storey, notch.x, 8.1, [box(3.75, storey, 5.45, 7.2)], 0.02))
+  toSouth(f, north + 0.3, () => plaster(f, corner, storey, notch.x, 8.1, [box(3.54, storey, 5.47, 7.11)], 0.02))
   // The long wall beside the stair.
   toNorth(f, notch.z, () => {
     plaster(f, -east, 0, -notch.x, eave)
@@ -440,22 +444,22 @@ function northSide(f: Form) {
 // What the strokes spell cannot be read, so they stay strokes.
 function sign(f: Form, x: number) {
   f.use('plaster', 0xf2ecdf)
-  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) f.box(x + side * (0.52 + 0.135 * i), 4.45, 0.05, 0.035, 0.2, 0.05, 0.004)
+  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) f.box(x + side * (0.58 + 0.18 * i), 4.28, 0.02, 0.04, 0.17, 0.045, 0.004)
   f.use('plaster', 0xe6dfcf)
-  const shield: P[] = [[-0.24, 0.27], [0.24, 0.27], [0.24, -0.05], [0.19, -0.2], [0, -0.33], [-0.19, -0.2], [-0.24, -0.05]]
-  f.at(x, 4.58, 0, 0, () => {
-    f.slab(shield.map(([p, q]) => [p, q]), 0, 0.11)
-    f.use('plaster', 0x8f8a80)
-    f.slab(shield.map(([p, q]) => [p * 0.84, q * 0.84 + 0.004]), 0.11, 0.004)
+  const shield: P[] = [[-0.4, 0.2], [0.4, 0.2], [0.4, 0.0], [0.31, -0.17], [0, -0.3], [-0.31, -0.17], [-0.4, 0.0]]
+  f.at(x, 4.6, 0, 0, () => {
+    f.slab(shield.map(([p, q]) => [p, q]), 0, 0.07)
+    f.use('plaster', 0x57524a)
+    f.slab(shield.map(([p, q]) => [p * 0.84, q * 0.84 + 0.004]), 0.07, 0.004)
     f.use('plaster', 0xe6dfcf)
-    f.box(0, -0.26, 0.118, 0.1, 0.48, 0.012, 0.004)
-    f.box(0, -0.04, 0.118, 0.4, 0.1, 0.012, 0.004)
+    f.box(0, -0.24, 0.078, 0.12, 0.42, 0.012, 0.004)
+    f.box(0, -0.04, 0.078, 0.66, 0.1, 0.012, 0.004)
     // Crown of five hoops under a cross.
-    f.box(0, 0.3, 0.05, 0.36, 0.05, 0.1, 0.01)
-    for (const s of [-1, -0.45, 0.45, 1]) f.tube([[0.16 * s, 0.34, 0.05], [0.19 * s, 0.42, 0.06], [0.12 * s, 0.49, 0.05], [0, 0.5, 0.05]], 0.014, 5)
-    knob(f, 0, 0.53, 0.05, 0.03)
-    f.box(0, 0.55, 0.05, 0.02, 0.09, 0.02)
-    f.box(0, 0.585, 0.05, 0.07, 0.02, 0.02)
+    f.box(0, 0.22, 0.05, 0.36, 0.05, 0.1, 0.01)
+    for (const s of [-1, -0.45, 0.45, 1]) f.tube([[0.16 * s, 0.26, 0.05], [0.19 * s, 0.33, 0.06], [0.12 * s, 0.38, 0.05], [0, 0.39, 0.05]], 0.014, 5)
+    knob(f, 0, 0.41, 0.05, 0.025)
+    f.box(0, 0.42, 0.05, 0.02, 0.07, 0.02)
+    f.box(0, 0.45, 0.05, 0.07, 0.02, 0.02)
   })
 }
 // The stepped parapets of the outer stair.
@@ -469,26 +473,26 @@ function parapets(f: Form) {
     f.use('plaster', foot, f.vary(0.03))
     f.box((x0 + x1) / 2, 0, (n + s) / 2, x1 - x0 + 0.004, plinth, s - n + 0.004, 0.01)
   }
-  wall(r, outer, -9.86, -8.94, 2.65, true)
-  wall(r, outer, -8.94, notch.z, 3.04, true)
-  wall(l - 0.35, l, -9.02, turn + 0.1, 3)
-  wall(8.5, l - 0.35, -8.66, turn + 0.1, 3)
-  wall(7.45, 8.5, -8.66, turn + 0.1, 3.62)
-  wall(notch.x + 0.02, 7.45, -8.66, turn + 0.1, 5.05)
+  // Heights and ends measured on A45553: a level run, a step up, and three posts up the second flight.
+  wall(r, outer, -9.69, -8.835, 2.465, true)
+  wall(r, outer, -8.835, notch.z, 2.845, true)
+  const flank = -8.81
+  for (const [x0, x1, h] of [[8.98, l, 2.875], [7.65, 8.98, 3.31], [6.9, 7.65, 4.1], [notch.x + 0.02, 6.9, 4.92]]) wall(x0, x1, flank, turn + 0.1, h)
 }
 // The outer stair and its cheeks of bare cement.
 function steps(f: Form) {
   const { l, r, outer, foot: z0, turn, top, round } = stair
-  round.r.forEach((q, i) => {
+  round.at.forEach(([cx, cz, q], i) => {
     const y = (i + 1) * round.rise
     // Half rounds with a rubbed nosing, closed at the back by the first straight step.
-    const at = (u: number, rad: number, h: number): XYZ => [round.x - rad * Math.cos(Math.PI * (1 - u)), h, round.z - rad * Math.sin(Math.PI * (1 - u))]
+    const at = (u: number, rad: number, h: number): XYZ => [cx - rad * Math.cos(Math.PI * (1 - u)), h, cz - rad * Math.sin(Math.PI * (1 - u))]
     const around = Math.round((Math.PI * q) / 0.022)
     // Rubbed deeper in some places than in others.
     const rub = (u: number) => 0.012 + 0.016 * noise(u * q * 14 + 9 * i, 4)
-    sheet(f, 'stone', tread, (u, v) => at(u, q, (y - rub(u)) * v), around, 9, (_, u, v) => trodden(u * q * 3.14 + 5 * i, y * v, true))
+    sheet(f, 'stone', tread, (u, v) => at(u, q, (y - rub(u)) * v), around, 9, (_, u, v) => trodden(u * q * 3.14 + 5 * i, (i + v) * round.rise, true, v))
     sheet(f, 'stone', tread, (u, v) => at(u, q - rub(u) * v, y - rub(u) * (1 - v)), around, 1, (_, u) => trodden(u * q * 3.14 + 5 * i, 1, false).map((k) => 1.06 * k) as [number, number, number])
-    const inner = i < 2 ? round.r[i + 1] - 0.03 : 0
+    // The tread runs in under the next step.
+    const inner = i < 2 ? round.at[i + 1][2] - 0.28 : 0
     sheet(f, 'stone', tread, (u, v) => at(u, (q - rub(u)) * (1 - v) + inner * v, y), around, i < 2 ? 9 : 20, ([a, , b]) => trodden(a * 1.3, b * 1.3, false))
   })
   const from = 3 * round.rise
@@ -505,17 +509,28 @@ function steps(f: Form) {
     f.box((x + notch.x - 0.1) / 2, 0, (turn + 0.1 + notch.z) / 2, x - notch.x + 0.1, top + ((storey - top) * (i + 1)) / second, notch.z - turn - 0.1, 0.008)
   }
   // The other cheek of the stair, bare cement like the curved wall.
-  bare(f, l - 0.62, l, -10.15, -9.02, 0, 2.15)
+  // Its far end leans, wide at the ground.
+  bare(f, l - 0.48, l, -10.044, -9.02, 0, 2.08, 0.82)
   // The small thuya in its square cement pot at the turn of the stair.
-  bare(f, l - 0.42, l + 0.03, -9.64, -9.2, 2.15, 2.62)
-  shrub(f, { x: l - 0.19, z: -9.42, y: 2.6, rx: 0.27, rz: 0.27, h: 1.5, square: 2, crown: 0.85, foot: 0.8, leaf: 0.045, density: 1500, colours: [0x31482a, 0x415d33, 0x55733d, 0x6f8c4e] })
+  bare(f, l - 0.37, l, -9.67, -9.24, 2.08, 2.51)
+  // It is ragged: a loose spire of upright sprays, pale at the tips, that hangs over the far rim.
+  const spray = (x: number, z: number, y: number, h: number, r: number, pale: number) =>
+    shrub(f, { x, z, y, rx: r, rz: r, h, square: 2, crown: 0.94, foot: 0.5, leaf: 0.034, density: 2600, colours: pale ? [0x47592f, 0x66783f, 0x7f9150, 0x94a45f] : [0x26351f, 0x33472a, 0x435a34, 0x566d3e] })
+  const tub: P = [l - 0.2, -9.5]
+  spray(...tub, 2.44, 1.16, 0.22, 0)
+  for (let i = 0; i < 22; i++) {
+    const [a, k] = [i * 2.4, Math.sqrt((i + 0.5) / 22)]
+    const y = 2.5 + 0.62 * (1 - k) + 0.12 * f.random()
+    spray(tub[0] + 0.24 * k * Math.cos(a), tub[1] + 0.25 * k * Math.sin(a), y, 0.5 + 0.34 * (1 - k) + 0.12 * f.random(), 0.075 + 0.035 * f.random(), y > 2.82 ? 1 : 0)
+  }
+  for (const [dx, dz, y, h] of [[-0.24, -0.27, 2.12, 0.85], [-0.1, -0.29, 2.2, 0.7], [-0.27, -0.12, 2.15, 0.8], [0.02, -0.27, 2.34, 0.6]]) spray(tub[0] + dx, tub[1] + dz, y, h, 0.11, 0)
   buttress(f)
 }
 // A block of bare cement, stained on every side.
-function bare(f: Form, l: number, r: number, n: number, s: number, b: number, t: number) {
+function bare(f: Form, l: number, r: number, n: number, s: number, b: number, t: number, lean = 0) {
   const up = Math.max(2, Math.round((t - b) / 0.05))
   const side = (x0: number, z0: number, x1: number, z1: number, dark: number) =>
-    sheet(f, 'plaster', cement, (u, v) => [x0 + (x1 - x0) * u, b + (t - b) * v, z0 + (z1 - z0) * u], Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.05)), up, ([x, y, z]) => stain(x * 1.1 - z + 200, y, dark))
+    sheet(f, 'plaster', cement, (u, v) => [x0 + (x1 - x0) * u - (lean * (1 - v) * (r - x0 - (x1 - x0) * u)) / (r - l), b + (t - b) * v, z0 + (z1 - z0) * u], Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.05)), up, ([x, y, z]) => stain(x * 1.1 - z + 200, y, dark))
   side(r, s, r, n, 0.1)
   side(r, n, l, n, 0.4)
   side(l, n, l, s, 0.3)
@@ -525,10 +540,12 @@ function bare(f: Form, l: number, r: number, n: number, s: number, b: number, t:
 // The wall end by the first step: it leans back at the top and sweeps down to a low kerb.
 function buttress(f: Form) {
   const rows = [
-    [0, 11.95, -8.2], [0.36, 11.95, -8.2], [0.385, 11.94, -8.22], [0.39, 11.94, -8.95], [0.42, 11.94, -9.1], [0.5, 11.94, -9.21], [0.64, 11.94, -9.29],
-    [0.85, 11.94, -9.35], [1.15, 11.93, -9.4], [1.5, 11.91, -9.43], [1.66, 11.8, -9.45], [1.88, 11.65, -9.47], [2.06, 11.525, -9.49], [2.1, 11.49, -9.505], [2.117, 11.467, -9.53], [2.122, 11.435, -9.56],
+    [0, 11.95, -8.31], [0.35, 11.95, -8.37], [0.375, 11.94, -8.385], [0.38, 11.94, -9.12], [0.398, 11.94, -9.28], [0.46, 11.94, -9.39], [0.6, 11.94, -9.475],
+    [0.8, 11.94, -9.533], [1.1, 11.935, -9.575], [1.46, 11.93, -9.614], [1.66, 11.79, -9.612], [1.84, 11.65, -9.606], [1.99, 11.53, -9.6], [2.035, 11.49, -9.6], [2.055, 11.465, -9.615], [2.06, 11.435, -9.64],
   ]
-  const n = -10.02,
+  // The corner by the steps leans out a little too.
+  const end = (h: number) => -9.94 - 0.04 * Math.min(1, h / 1.4)
+  const n = end(0.6),
     w = 10.9
   const at = (t: number) => {
     const i = Math.min(rows.length - 2, Math.floor(t))
@@ -549,29 +566,29 @@ function buttress(f: Form) {
       return painted ? [r, r, r] : [r, g, b]
     }
     // Damp under the pale lip of the kerb.
-    const under = (z: number, h: number) => (h < 0.4 && z > -9.15 ? 1 - 0.4 * Math.max(0, 1 - (0.4 - h) / 0.12) * noise(z * 6 + 80, 3) : 1)
+    const under = (z: number, h: number) => (h < 0.4 && z > -9.3 ? 1 - 0.4 * Math.max(0, 1 - (0.4 - h) / 0.12) * noise(z * 6 + 80, 3) : 1)
     sheet(f, 'plaster', colour, (u, v) => {
       const [h, x, s] = at(y(v))
-      return [x, h, s + (n - s) * u]
+      return [x, h, s + (end(h) - s) * u]
     }, 66, steps, ([, h, z]) => tint(z + 30, h, 0).map((k) => k * under(z, h)) as [number, number, number])
     sheet(f, 'plaster', colour, (u, v) => {
       const [h, x] = at(y(v))
-      return [x + (w - x) * u, h, n]
+      return [x + (w - x) * u, h, end(h)]
     }, 34, steps, ([x, h]) => tint(x + 60, h, 0.45))
     sheet(f, 'plaster', colour, (u, v) => {
       const [h, , s] = at(y(v))
-      return [w, h, n + (s - n) * u]
+      return [w, h, end(h) + (s - end(h)) * u]
     }, 8, steps, ([, h, z]) => tint(z + 90, h, 0.3))
     sheet(f, 'plaster', colour, (u, v) => {
       const [h, x, s] = at(y(v))
       return [w + (x - w) * u, h, s]
     }, 8, steps, ([x, h, z]) => tint(x + z + 120, h, 0.3))
   }
-  band(0, kerb / 0.36, 7, foot)
-  band(kerb / 0.36, 1, 6, cement)
+  band(0, kerb / 0.35, 7, foot)
+  band(kerb / 0.35, 1, 6, cement)
   for (let i = 1; i < last; i++) band(i, i + 1, Math.max(2, Math.ceil(Math.hypot(rows[i + 1][0] - rows[i][0], rows[i + 1][2] - rows[i][2]) / 0.035)), cement)
   const [y, x, s] = rows[last]
-  sheet(f, 'plaster', cement, (u, v) => [w + (x - w) * u, y, s + (n - s) * v], 16, 16, ([p, , q]) => stain(p + q + 150, 2))
+  sheet(f, 'plaster', cement, (u, v) => [w + (x - w) * u, y, s + (end(y) - s) * v], 16, 16, ([p, , q]) => stain(p + q + 150, 2))
   // The lip of the kerb has lost its skin and shows white: a torn band over the edge.
   const skin = (h: number) => {
     const i = Math.max(1, rows.findIndex(([q]) => q >= h))
@@ -582,7 +599,7 @@ function buttress(f: Form) {
   // Seen from outside, z runs to the left.
   const near = (u: number, v: number, out: number) => face(-u, v, out)
   sheet(f, 'plaster', 0xf3eee3, (u, v) => {
-    const z = -8.215 - 0.93 * u
+    const z = -8.39 - 0.93 * u
     const end = Math.min(1, 14 * u, 5 * (1 - u))
     const gap = noise(u * 17, 21) < 0.3 ? 0.15 : 1
     const torn = end * gap * (0.45 + 1.1 * noise(u * 26, 3) * noise(u * 9, 8) + 0.5 * noise(u * 90, 5) - 0.5 * noise(u * 47, 1))
@@ -828,7 +845,24 @@ function hoops(f: Form, line: P[]) {
 const bedSouth: P[] = [[3.0, 0.02], [2.5, 0.5], [2.75, 1.1], [3.4, 1.35], [8.9, 1.35], [9.3, 1.1], [9.35, 0.02]]
 const bedCorner: P[] = [[-0.02, -1.0], [-1.2, -1.0], [-1.75, -0.6], [-1.75, 0.95], [-1.35, 1.35], [0.3, 1.35], [0.95, 1.05], [1.15, 0.5], [0.95, 0.02], [-0.02, 0.02]]
 const bedWest: P[] = [[-0.02, -3.32], [-1.6, -3.32], [-1.75, -3.6], [-1.6, -9.2], [-1.3, -9.75], [3.3, -9.75], [3.3, -9.0], [-0.02, -9.0]]
-const bedEast: P[] = [[east + 0.02, -2.4], [12.4, -2.4], [12.75, -2.8], [12.85, -8.1], [12.0, -8.12], [11.98, -8.18], [11.7, -8.18], [11.44, -9.0], [11.44, -7.2], [east + 0.02, -7.2]]
+
+// Pits in the plaster, read from A45553: along the wall, height, radius.
+const pits: Record<'house' | 'gallery' | 'tower', [number, number, number][]> = {
+  house: [[-4.86, 3.755, 0.013], [-4.8, 3.914, 0.007], [-4.57, 6.448, 0.009], [-8.3, 2.7, 0.008]],
+  gallery: [[-1.47, 3.797, 0.017], [-2.12, 4.467, 0.008]],
+  tower: [[-9.116, 3.491, 0.02], [-9.158, 3.44, 0.014], [-9.124, 3.213, 0.018], [-9.145, 3.087, 0.016], [-9.13, 3.33, 0.009], [-9.687, 4.846, 0.012], [-8.748, 4.255, 0.01]],
+}
+function marks(f: Form) {
+  for (const [x, list] of [[east, pits.house], [east + gallery.out, pits.gallery], [notch.x, pits.tower]] as const)
+    for (const [z, y, r] of list) flake(f, (u, v, out) => [x + out, v, -u], -z, y, r, r * 0.85, 0x5d574c)
+  // What drips from the spout has left a grey tongue on the wall.
+  const x = east + gallery.out + 0.0025
+  const wide = (v: number) => 0.03 + 0.05 * v + 0.008 * noise(v * 7, 2)
+  sheet(f, 'plaster', lime, (u, v) => [x, 3.95 + 0.37 * v, -2 + wide(v) * (1 - 2 * u)], 8, 24, (_, u, v) => {
+    const k = 0.97 - 0.42 * (1 - (2 * u - 1) ** 2) * v ** 0.8 * (0.6 + 0.6 * noise(u * 5, v * 3))
+    return [k, k, k]
+  })
+}
 
 export function grece() {
   const f = new Form(80)
@@ -851,7 +885,7 @@ export function grece() {
   return f
 }
 // Clay pots of pelargoniums up the stair.
-const potted: [number, number, number][] = [[6.75, 5.05, -8.53], [7.1, 5.05, -8.53], [7.7, 3.62, -8.53], [8.2, 3.62, -8.53], [8.75, 3, -8.53]]
+const potted: [number, number, number][] = [[6.72, 4.92, -8.63], [7.4, 4.1, -8.63], [8.1, 3.31, -8.62], [8.77, 3.31, -8.64]]
 function pots(f: Form) {
   for (const [x, y, z] of potted) {
     f.use('tile', 0xb98a6e, f.vary(0.1))
@@ -870,37 +904,13 @@ function evergreens(f: Form) {
   }
   shrub(f, { x: 3.72, z: 0.4, rx: 0.37, rz: 0.34, h: 1.6, square: 2.2, crown: 0.5, foot: 0.85, leaf: 0.05, density: 1300, colours: dark })
   // A small conifer either side of the round pier.
-  for (const [x, z] of [[10.75, 0.62], [12.4, -0.52]]) shrub(f, { x, z, rx: 0.3, rz: 0.3, h: 2.0, square: 2, crown: 0.9, foot: 0.8, leaf: 0.05, density: 1200, colours: dark })
+  for (const [x, z, h] of [[10.75, 0.62, 2], [12.6, -0.69, 1.95]]) shrub(f, { x, z, rx: 0.26, rz: 0.26, h, square: 2, crown: 0.9, foot: 0.8, leaf: 0.05, density: 1200, colours: dark })
   mast(f)
+  marks(f)
   weeping(f)
   creepers(f)
-  flags(f)
 }
 
-// Shoots of the great creeper on the east side and of the clematis on the stair, traced on
-// A45553: distance along the wall and height.
-const shoots: Record<'east' | 'stair' | 'north', [number, number][][]> = {
-  east: [
-    [[-6.57, 0.43], [-6.51, 1.43], [-6.40, 2.53], [-6.05, 3.44], [-5.68, 4.04], [-5.24, 4.42], [-4.69, 4.21]],
-    [[-6.61, 0.43], [-6.56, 1.65], [-6.50, 2.75], [-6.18, 3.88], [-5.61, 4.62], [-5.16, 4.43]],
-    [[-6.68, 0.46], [-6.74, 1.65], [-6.66, 2.96], [-6.46, 4.18], [-5.97, 4.80], [-5.38, 5.23]],
-    [[-6.74, 0.46], [-6.83, 1.87], [-6.82, 3.16], [-6.73, 4.25], [-6.39, 4.85], [-6.32, 5.13]],
-    [[-6.81, 0.49], [-6.93, 1.87], [-6.99, 3.26], [-6.92, 4.34], [-6.72, 5.18]],
-    [[-6.74, 0.57], [-6.13, 0.98], [-5.40, 1.13], [-4.71, 1.23], [-4.33, 1.65]],
-    [[-6.94, 0.58], [-7.12, 1.87], [-7.21, 3.45], [-7.25, 5.03]],
-  ],
-  stair: [
-    [[-7.46, 0.51], [-7.48, 1.65], [-7.59, 2.69]],
-    [[-7.48, 0.51], [-7.72, 1.45], [-8.18, 2.26], [-8.73, 2.63], [-9.25, 2.70]],
-    [[-7.48, 0.56], [-7.96, 1.15], [-8.52, 1.85], [-9.05, 2.33], [-9.65, 2.30]],
-    [[-9.26, 0.71], [-9.05, 1.47], [-9.25, 2.13], [-9.75, 2.21]],
-  ],
-  north: [
-    [[11.09, 2.90], [10.95, 3.73], [10.64, 4.57], [9.95, 5.26]],
-    [[11.13, 2.95], [11.10, 3.92], [10.98, 4.71], [11.11, 5.16]],
-  ],
-}
-const thick = [0x33452a, 0x3d5130, 0x4a5f38, 0x2c3c26, 0x566b40]
 const bine = [0x4a5a36, 0x55653c, 0x627147, 0x6f7d52, 0x415131]
 function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number) {
   const at = (t: number) => {
@@ -934,44 +944,8 @@ function shoot(f: Form, line: XYZ[], out: Vector3, thick: number, leaves: number
   }
 }
 function creepers(f: Form) {
-  const [toE, toN] = [new Vector3(1, 0, 0), new Vector3(0, 0, -1)]
-  for (const line of shoots.east) for (const d of [0, 0.09]) shoot(f, [[east + 0.02, 0, line[0][0] + d], ...line.map(([s, y], i): XYZ => [east + 0.03, y + d * i * 0.4, s + d * (1 - i * 0.7)])], toE, d ? 0.008 : 0.014, 40)
-  for (const line of shoots.stair) for (const d of [0, 0.1]) shoot(f, [[stair.outer + 0.02, 0, line[0][0] - d], ...line.map(([s, y], i): XYZ => [stair.outer + 0.03, y - d * i * 0.6, s - d])], toE, d ? 0.007 : 0.011, 46)
-  for (const line of shoots.north) shoot(f, line.map(([s, y]): XYZ => [s, y, notch.z - 0.03]), toN, 0.008, 40)
-  // Where the growth is thick enough to hide the wall, from A45553 (plate II-79
-  // has it much thicker): distance along the wall
-  // and height of the middle, half sizes, and leaves to the square metre.
-  for (const [x, z, y, w, h, n] of [
-    [east, -6.62, 3.1, 0.42, 0.8, 90], [east, -6.5, 1.4, 0.3, 0.9, 70], [east, -5.7, 1.1, 0.9, 0.18, 120],
-    [stair.outer, -7.65, 1.62, 0.36, 0.62, 330], [stair.outer, -9.42, 1.5, 0.42, 0.86, 420], [stair.outer, -8.6, 2.12, 0.62, 0.3, 240], [stair.outer, -8.5, 0.5, 1.15, 0.5, 260],
-  ] as const) {
-    for (let i = 0; i < Math.PI * w * h * n * 1.5; i++) {
-      // Thickest in the middle and frayed at the edge.
-      const [a, r] = [f.random() * 6.283, f.random() ** 0.62 * (1 + 0.14 * Math.sin(5 * z + 3 * i))]
-      const [u, v] = [r * Math.cos(a), r * Math.sin(a)]
-      if (y + h * v < 0.05) continue
-      const deep = 0.03 + 0.24 * (1 - Math.min(1, r) ** 2) * f.random()
-      f.leaf([x + deep, y + h * v - 0.05 * f.random(), z + w * u], toE, 0.062 * f.vary(0.4), thick)
-    }
-  }
-  for (let i = 0; i < 260; i++) {
-    const [a, r] = [f.random() * 6.283, f.random() ** 0.62]
-    f.leaf([11.12 + 0.26 * r * Math.cos(a), 4.0 + 1.05 * r * Math.sin(a), notch.z - 0.03 - 0.16 * (1 - r * r) * f.random()], toN, 0.058 * f.vary(0.4), thick)
-  }
-  // Clematis in flower over the parapet.
-  for (let i = 0; i < 230; i++) {
-    const [u, v] = [f.random() + f.random() - 1, f.random() + f.random() - 1]
-    const p: XYZ = [stair.outer + 0.09 + 0.05 * f.random(), 2.0 + 0.42 * v - 0.12 * u, -9.2 + 0.72 * u]
-    f.use('leaf', [0x8d76a8, 0x7a6397, 0xa28dba, 0x6c5686][i % 4], f.vary(0.12))
-    // Four petals round a pale eye.
-    const [a0, s] = [f.random() * 1.57, 0.036 * f.vary(0.25)]
-    for (let k = 0; k < 4; k++) {
-      const a = a0 + k * 1.571
-      const q = (b: number, r: number, o: number): XYZ => [p[0] + o, p[1] + r * Math.sin(b), p[2] - r * Math.cos(b)]
-      f.quad(p, q(a - 0.5, s * 0.75, 0.008), q(a, s * 1.25, 0.002), q(a + 0.5, s * 0.75, 0.008))
-    }
-    if (i % 2) f.leaf([p[0] - 0.03, p[1] - 0.05, p[2] + 0.04], toE, 0.055 * f.vary(0.3), bine)
-  }
+  creeperStems(f)
+  hangingThreads(f)
   // Roses by the south door and the corner: a few bare canes with leaves near the top.
   for (const [x, z, n, h] of [[0.75, 0.3, 5, 2.1], [2.55, 0.34, 6, 2.3], [-0.12, 0.25, 4, 2.7], [1.0, 0.45, 3, 1.3]] as const)
     for (let i = 0; i < n; i++) {
@@ -979,38 +953,46 @@ function creepers(f: Form) {
       shoot(f, [[x + a, 0, z], [x + a + 0.2 * b, h * 0.4, z - 0.04], [x + a + 0.6 * b, h * 0.75, z - 0.08], [x + a + b, h * (0.85 + 0.25 * f.random()), z - 0.12]], new Vector3(0.3, 0, 1).normalize(), 0.008, 15)
     }
 }
-// Irises in the east bed, in loose clumps of arching blades.
-function flags(f: Form) {
-  // Low leafy growth between them, up to the foot of the wall.
-  for (let i = 0; i < 2600; i++) {
-    const [x, z] = [east + 0.08 + 1.15 * f.random(), -2.4 - 5.3 * f.random()]
-    f.leaf([x, 0.04 + 0.26 * f.random() * (1 - 0.6 * (x - east)), z], new Vector3(0.5, 0.9, 0.2 * (f.random() - 0.5)).normalize(), 0.07 * f.vary(0.4), i % 3 ? thick : bine)
-  }
-  for (const [x, z] of [[12.0, -5.9], [12.15, -5.2], [11.95, -4.7], [12.2, -4.1], [12.05, -3.4], [11.95, -6.6], [12.25, -2.8], [11.9, -7.2], [12.5, -5.6], [12.45, -4.8], [12.55, -3.9], [12.4, -6.4], [12.5, -3.2], [12.3, -7.0]]) {
-    for (let i = 0; i < 30; i++) {
-      const [a, long, lean] = [f.random() * 6.283, 0.3 + 0.28 * f.random(), 0.25 + 0.75 * f.random()]
-      const [c, s] = [Math.cos(a), Math.sin(a)]
-      const [px, pz] = [x + 0.09 * c * f.random(), z + 0.09 * s * f.random()]
-      const at = (t: number, w: number): XYZ => {
-        const r = long * lean * t * (0.5 + 0.5 * t)
-        const k = w * 0.014 * (1 - t ** 3)
-        return [px + r * c - k * s, 0.03 + long * (t - 0.62 * lean * t * t), pz + r * s + k * c]
-      }
-      f.use('leaf', [0x7d8d72, 0x8b9a7d, 0x6d8062, 0x98a588][i % 4], f.vary(0.1))
-      for (let k = 0; k < 5; k++) f.quad(at(k / 5, 1), at(k / 5, -1), at((k + 1) / 5, -1), at((k + 1) / 5, 1))
-    }
-  }
-}
-
 // The round pier that leans out at the south-east corner, with the flagstaff in its head. Plate
 // II-79 shows it whole. The staff leaves that plate, but the air photograph D-117_0024 shows its
 // head, 13.2 m up to within a metre, and the flag of `greece()` in src/flags/stray.ts.
 function mast(f: Form) {
   const { x, z } = post
-  f.use('plaster', foot)
-  f.lathe(x, z, [[0, 0.66], [0.45, 0.62], [plinth, 0.58]], 40)
+  const at = (y: number) => {
+    const i = Math.max(1, lean.findIndex(([h]) => h >= y))
+    const [a, b] = [lean[i - 1], lean[i]]
+    return a.map((v, k) => v + ((b[k] - v) * (y - a[0])) / (b[0] - a[0]))
+  }
+  // The gallery's end runs into it on both sides, so at each height the outline goes from the
+  // wall straight to the round, about it and straight back.
+  const turn = 26
+  const skin = (from: number, to: number, [n, s]: [P, P], colour: number) => {
+    const tangent = ([px, pz]: readonly number[], [, cx, cz, r]: number[], side: number) => {
+      const long = Math.hypot(px - cx, pz - cz)
+      return Math.atan2(pz - cz, px - cx) + side * Math.acos(r / long)
+    }
+    const line = (u: number, v: number) => {
+      const y = from + (to - from) * v
+      const [, cx, cz, r] = at(y)
+      // Seen from outside, the outline runs from the south side round to the north.
+      const a = tangent(s, [y, cx, cz, r], -1)
+      let b = tangent(n, [y, cx, cz, r], 1)
+      while (b > a) b -= 2 * Math.PI
+      while (b < a - 2 * Math.PI) b += 2 * Math.PI
+      const k = u * 60
+      const t = a + (b - a) * Math.min(1, Math.max(0, (k - 17) / turn))
+      const on: P = [cx + r * Math.cos(t), cz + r * Math.sin(t)]
+      const [to_, share]: [P, number] = k < 17 ? [s, 1 - k / 17] : [n, Math.max(0, (k - 17 - turn) / (43 - turn))]
+      return { place: [on[0] + (to_[0] - on[0]) * share, y, on[1] + (to_[1] - on[1]) * share] as XYZ, out: new Vector3(Math.cos(t), 0, Math.sin(t)) }
+    }
+    sheet(f, 'plaster', colour, (u, v) => line(u, v).place, 60, Math.ceil((to - from) / 0.09), () => [1, 1, 1], (u, v) => line(u, v).out)
+  }
+  const [low, high]: [P, P][] = [[[east - 0.02, pier.z - 0.005], [10.9, 0.02]], [[east + gallery.out - 0.002, 0.2], [11, gallery.out - 0.002]]]
+  skin(0, plinth, low, foot)
+  skin(plinth, gallery.spring, low, lime)
+  skin(gallery.spring, gallery.top + 0.04, high, lime)
   f.use('plaster', lime)
-  f.lathe(x, z, [[plinth, 0.57], [1.5, 0.5], [2.2, 0.43], [3, 0.37], [3.9, 0.33], [4.9, 0.31], [5.62, 0.3], [5.74, 0.285], [5.8, 0.24], [5.83, 0.15], [5.835, 0.01]], 40)
+  f.lathe(x, z, [[gallery.top - 0.1, 0.304], [5.5, 0.303], [5.66, 0.297], [5.76, 0.275], [5.82, 0.235], [5.85, 0.17], [5.86, 0.09], [5.862, 0.01]], 48)
   f.use('wood', 0xe4dfd2)
   f.tube([[x, 5.8, z], [x, 9.5, z], [x, 13.6, z]], (t) => 0.055 - 0.022 * t, 12)
   f.use('metal', 0xb79a5a)
@@ -1049,17 +1031,11 @@ export function greceGarden() {
   grassPlot('grece-south', bedSouth, low)
   grassPlot('grece-corner', bedCorner, low)
   grassPlot('grece-west', bedWest, low)
-  grassPlot('grece-east', bedEast, low)
+  creeperGarden()
   // Leaves in the beds, thinner by the walk.
   for (let i = 0; i < 16; i++) bush(3.4 + i * 0.36, 0.45 + 0.35 * Math.sin(i * 2.7), 0.3, 0.35 + 0.35 * ((i * 0.618) % 1), 0.03)
-  for (let i = 0; i < 9; i++) bush(east + 0.3 + 0.12 * Math.sin(i * 3.1), -2.9 - i * 0.56, 0.28, 0.3 + 0.25 * ((i * 0.618) % 1), 0.03)
   for (let i = 0; i < 7; i++) bush(-0.6 - 0.35 * Math.sin(i * 2.1), 0.7 - i * 0.14, 0.24, 0.3, 0.03)
-  // Pelargoniums along the terrace, at the porch window and in the pots.
-  group(east + 0.03, 0, -0.9, -90, () => {
-    for (let i = 0; i < 9; i++) mound(-1 + i * 0.26, 0, 0.17, { y: 5.3, rim: 5.3, rise: 0.2, drop: i < 3 ? 0.6 : 0.12, flowers: 'salmon' })
-  })
-  for (let i = 0; i < 4; i++) mound(east + 0.02, -3.65 + i * 0.36, 0.16, { y: 1.34, rim: 1.36, rise: 0.2, drop: 0.15, flowers: 'scarlet' })
-  for (const [x, y, z] of potted) mound(x, z, 0.17, { y: y + 0.17, rim: y + 0.2, rise: 0.22, drop: 0.12, flowers: 'salmon' })
+  potGarden(potted)
   // Iron chairs in a loose row before the south bed, as in A47119S.
   for (const [x, z, facing] of [[-0.5, 1.75, 175], [0.45, 1.95, 170], [1.25, 1.85, 185], [2.0, 1.8, 172], [8.25, 1.9, 178], [9.1, 1.85, 170], [10.0, 1.9, 184]]) chair('arm', x, z, facing, 0)
 }

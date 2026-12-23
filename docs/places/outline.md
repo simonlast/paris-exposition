@@ -14,7 +14,7 @@ The fair was a closed ring with gates in it. One file holds the ring, `src/fair.
 | Gate | From | Not seen, so inferred or left out |
 |---|---|---|
 | Université-Constantine (22) | A47114, plan III | The sides and back of the hall |
-| Université-Fabert (23) | A73233X, A48046S, A48047S | The far end of the hall |
+| Université-Fabert (23) | A73233X, A48046S, A48047S | The far end of the hall, where the doors of the street front are repeated |
 | Saint-Dominique-Fabert (21) | A47249S, plan III | The long walls and the garden end |
 | Saint-Dominique-Constantine (20) | A45673S, A45674S, plan III | The screen on the street, and the openings of the two ticket boxes on the kerb (plan III and the air photograph). Janniot's bas-relief over the entrance is left out |
 | Grenelle, both | Plan II, Levard's drawing, pc-esplanade-day for the pedestals | The pattern of the iron gates, and what the slim form on each pedestal shows |
@@ -38,6 +38,7 @@ West of the Pont des Invalides. The front is in `src/outer/parkFront.ts`, the qu
 - Cameras of A48037S and A73796X were solved together on the 60 equal bays, and A-144_0048 gives the depth.
 - The second hill of the coaster was over a metre too high. Its height now fits both photographs.
 - The openings in the plaster hill are niches 2.7 m deep. The letters …HIS in the tall one are left out, because the plate cuts the word.
+- The first hill behind the gateway was bare grey plaster in 1925 too (A48037S). It is not unfinished. The gateway itself is known from the air only: its sheets, seams and stains repeat the hill and the bays, and are inferred.
 - A slatted screen under the platform of the stairs runs down to the quay (A73796X).
 - Boards behind the slender towers are right for the finished park (A48036S and A48037S). A73796X shows the frames before they were boarded.
 - **There was no long gallery on plot 59.** A-144_0048 shows the railway's own cutting there, with low roofs over its platforms. The invented hall is gone.
@@ -46,6 +47,7 @@ West of the Pont des Invalides. The front is in `src/outer/parkFront.ts`, the qu
 ## Settled
 
 - Three autochromes captioned "la porte Grenelle-Fabert ?" (A73233X, A48046S, A48047S) show the Porte Université-Fabert.
+- The red doors of the Porte Université-Fabert are shut, as in A73233X, with daylight from the garden end behind their glass. No photograph shows the hall inside, so nobody can walk in.
 - The title over the Porte Université-Fabert lies level with the wall in three sunk bands. It is not raised.
 - The banner "Passage de piétons" in A48046S was put up after the fair closed. It is missing in A73233X. The bill behind it is shown instead.
 - The porch of the Porte Saint-Dominique-Fabert is a straight tunnel 2.8 m deep with a flat back. It is not splayed.

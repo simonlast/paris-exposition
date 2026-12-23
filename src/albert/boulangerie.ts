@@ -13,9 +13,9 @@ import { deck, facing } from './tousShell.ts'
 // The bakery Au Pain de France by Alfred Levard, run by Kern: a hall on four thick pillars, open to the
 // street under a tall red roof, with the oven behind it in whitewashed brick.
 const white = {
-  bricks: [0xb1afa9, 0xb8b6b0, 0xaba9a3, 0xb4b2ac, 0xbcbab4, 0xa7a59f] as readonly number[],
-  joint: 0x8f897c,
-  filled: 0.6,
+  bricks: [0xb6b3aa] as readonly number[],
+  joint: 0x716c63,
+  washed: 0.7,
 }
 const tar = {
   bricks: [0x2b2926, 0x312e2a, 0x262422, 0x35322e] as readonly number[],
@@ -204,7 +204,7 @@ function ovenOf(f: Form) {
       const deep = h.r - h.l < 0.06 ? 0.035 : 0.13
       f.use('plaster', 0x24211e)
       f.quad([h.l, h.y0, -deep], [h.r, h.y0, -deep], [h.r, h.y1, -deep], [h.l, h.y1, -deep])
-      f.use('stucco', white.bricks[2], 0.8)
+      f.use('stucco', white.bricks[0], 0.75)
       f.quad([h.l, h.y0, 0], [h.l, h.y0, -deep], [h.l, h.y1, -deep], [h.l, h.y1, 0])
       f.quad([h.r, h.y0, -deep], [h.r, h.y0, 0], [h.r, h.y1, 0], [h.r, h.y1, -deep])
       f.quad([h.l, h.y0, 0], [h.r, h.y0, 0], [h.r, h.y0, -deep], [h.l, h.y0, -deep])

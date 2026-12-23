@@ -53,6 +53,17 @@ export function openSmall(url: string, places: Places) {
   )
   small = { file, places }
 }
+/**
+ * For a picture of plain numbers that only the card reads, and that never changes. The page
+ * lets go of them once they are there. A lost card starts the page anew (src/main.ts).
+ */
+export function onlyOnCard<M extends T.DataTexture | T.Data3DTexture | T.DataArrayTexture>(map: M) {
+  map.onUpdate = () => {
+    map.onUpdate = null
+    map.image.data = null
+  }
+  return map
+}
 // A build gives files in src an address of their own that ends in their name.
 export const nameOf = (url: string) =>
   url

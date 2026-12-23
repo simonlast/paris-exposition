@@ -1,8 +1,8 @@
 import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from './form.ts'
-import { provence, provenceHeight } from './provencePlan.ts'
+import { bankHeight, provence, provenceHeight } from './provencePlan.ts'
 import { coping, genoise, ridgeTiles, tileRoof } from './provenceRoofs.ts'
-import { crookedStems, jarAt, ledgePots } from './provenceGarden.ts'
+import { crookedStems, jarAt, ledgePots, vineStems } from './provenceGarden.ts'
 import { provenceHearth } from './provenceHearth.ts'
 
 // The Provence pavilion. The house with its tower follows A45671S and A45647S,
@@ -10,6 +10,8 @@ import { provenceHearth } from './provenceHearth.ts'
 // A73815X. The north side is on no photograph and follows the plan.
 export const wash = 0xebe6dc // the house
 export const rose = 0xddd0c6 // the court, limewashed with a little pink
+const lime = 0xe6e1d9 // inside the arches
+const pillar = 0xcbcac0 // the columns, a greyer wash
 export const straw = 0xdccca4 // the gallery
 const terracotta = 0x8f6150
 export const green = 0x6a837d
@@ -59,6 +61,115 @@ const slab = (
   f.use('plaster', colour, tone)
   f.slab(outline, z, deep, holes, true)
 }
+// Whiter wash on the thickness of a wall, as the arches of A46192S and A46128S have it. It leaves
+// the foot open where `closed` is false.
+function reveal(f: Form, hole: Hole, z: number, deep: number, closed: boolean) {
+  f.use('plaster', lime)
+  const cx = (hole[0][0] + hole[hole.length - 1][0]) / 2
+  const near = hole.map(([x, y], i) => {
+    const a = hole[Math.max(0, i - 1)],
+      b = hole[Math.min(hole.length - 1, i + 1)]
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const n = new Vector3((b[1] - a[1]) / l, -(b[0] - a[0]) / l, 0)
+    // The straight jambs face each other squarely.
+    if (i < 2 || i > hole.length - 3) n.set(Math.sign(cx - x), 0, 0)
+    return { x, y, n }
+  })
+  for (let i = 1; i < near.length; i++) {
+    const [a, b] = [near[i - 1], near[i]]
+    const p = (q: typeof a, w: number): XYZ => [q.x, q.y, w]
+    const [u, v, h] = [a.y + a.x, b.y + b.x, z + deep]
+    f.tri(p(a, h), p(a, z), p(b, z), [a.n, a.n, b.n], [h, u, z, u, z, v])
+    f.tri(p(a, h), p(b, z), p(b, h), [a.n, b.n, b.n], [h, u, z, v, h, v])
+  }
+  if (!closed) return
+  const [l, r, y] = [near[0].x, near[near.length - 1].x, hole[0][1]]
+  f.quad([l, y, z + deep], [r, y, z + deep], [r, y, z], [l, y, z])
+}
+
+// A wall whose street face, at z = 0, was darkened by a summer of dust: most at the
+// foot and under the sills, in patches and not in bands (A46128S, A46192S). The openings stay without
+// their thickness, see `reveal`.
+function streetWall(f: Form, x0: number, x1: number, top: number, deep: number, holes: Hole[]) {
+  const foot = 0
+  f.use('plaster', rose)
+  // The face towards the court, the two ends and the top.
+  const gates = holes.filter((h) => h[0][1] <= foot)
+  f.slab(
+    [
+      [x0, foot],
+      ...gates.flatMap((h) => [[h[0][0], foot], ...h.slice(1, -1), [h[h.length - 1][0], foot]]),
+      [x1, foot],
+      [x1, top],
+      [x0, top],
+    ],
+    -deep,
+    0,
+    holes.filter((h) => h[0][1] > foot),
+    true,
+  )
+  f.quad([x0, foot, -deep], [x0, foot, 0], [x0, top, 0], [x0, top, -deep])
+  f.quad([x1, foot, 0], [x1, foot, -deep], [x1, top, -deep], [x1, top, 0])
+  f.quad([x0, top, 0], [x1, top, 0], [x1, top, -deep], [x0, top, -deep])
+  const base = new Color(rose)
+  const bump = (a: number, b: number, n: number) =>
+    Math.sin(a * 1.7 + n) * Math.cos(b * 2.1 - n * 1.3) + 0.5 * Math.sin(a * 4.3 - b * 3.1 + n * 2.7)
+  const tint = (x: number, y: number): XYZ => {
+    const reach = 0.42 + 0.2 * bump(x, 0, 1)
+    const dust = Math.max(0, 1 - y / Math.max(0.15, reach + 0.25)) ** 1.4
+    let k = 0.8 * (1 + 0.045 * bump(x * 0.8, y, 4)) * (1 - 0.32 * dust)
+    // Water from the plant boxes has run down the wall below them.
+    for (const h of holes)
+      if (h[0][1] > 0.5) {
+        const [l, r] = [h[0][0], h[h.length - 1][0]]
+        const across = Math.max(0, Math.min(1, (x - l + 0.15) / 0.3, (r + 0.15 - x) / 0.3))
+        const down = Math.max(0, h[0][1] - y)
+        if (down > 0) k *= 1 - 0.16 * across * Math.exp(-down / 0.45) * (0.7 + 0.5 * bump(x * 3, 0, 9))
+      }
+    return [base.r * k, base.g * k * (1 - 0.03 * dust), base.b * k * (1 - 0.09 * dust)]
+  }
+  const cuts = new Set<number>([x0, x1])
+  for (const h of holes) for (const [x] of h) if (x > x0 && x < x1) cuts.add(x)
+  for (let x = x0 + 0.2; x < x1; x += 0.2)
+    if (![...cuts].some((c) => Math.abs(c - x) < 0.06)) cuts.add(x)
+  const xs = [...cuts].sort((a, b) => a - b)
+  // Height of the arch over x, from the outline itself.
+  const over = (h: Hole, x: number) => {
+    for (let i = 2; i < h.length - 1; i++)
+      if (x <= h[i][0] + 1e-9) {
+        const [a, b] = [h[i - 1], h[i]]
+        return a[1] + ((b[1] - a[1]) * (x - a[0])) / Math.max(1e-9, b[0] - a[0])
+      }
+    return h[h.length - 2][1]
+  }
+  const z = 0
+  const strip = (a: number, b: number, low: [number, number], high: [number, number]) => {
+    const n = Math.max(1, Math.round(Math.max(high[0] - low[0], high[1] - low[1]) / 0.2))
+    for (let i = 0; i < n; i++) {
+      const at = (x: number, k: 0 | 1, t: number): XYZ => [x, low[k] + (high[k] - low[k]) * t, z]
+      const [p, q, s, t] = [
+        at(a, 0, i / n),
+        at(b, 1, i / n),
+        at(b, 1, (i + 1) / n),
+        at(a, 0, (i + 1) / n),
+      ]
+      const c = [p, q, s, t].map((v) => tint(v[0], v[1]))
+      f.tri(p, q, s, undefined, undefined, [c[0], c[1], c[2]])
+      f.tri(p, s, t, undefined, undefined, [c[0], c[2], c[3]])
+    }
+  }
+  for (let i = 1; i < xs.length; i++) {
+    const [a, b] = [xs[i - 1], xs[i]]
+    if (b - a < 1e-6) continue
+    const h = holes.find((h) => a >= h[0][0] - 1e-6 && b <= h[h.length - 1][0] + 1e-6)
+    if (!h) strip(a, b, [foot, foot], [top, top])
+    else {
+      if (h[0][1] > foot) strip(a, b, [foot, foot], [h[0][1], h[0][1]])
+      strip(a, b, [over(h, a), over(h, b)], [top, top])
+    }
+  }
+}
+
 const beam = (f: Form, a: XYZ, b: XYZ, w: number, d: number, colour = green) => {
   f.use('wood', colour, f.vary(0.06))
   f.bar(a, b, w, d)
@@ -105,7 +216,7 @@ function steps(f: Form, x0: number, x1: number, dir: 1 | -1, front: number) {
 
 function passages(f: Form) {
   for (const [k, [x0, x1]] of [passage.west, passage.east].entries()) {
-    const colour = k ? wash : rose
+    const colour = k ? wash : pillar
     f.use('stone', 0xaba59a)
     f.box((x0 + x1) / 2, 0, -5.6, x1 - x0, floor, 9.7)
     steps(f, x0 + 0.34, x1 - 0.34, 1, passage.steps)
@@ -130,12 +241,32 @@ function passages(f: Form) {
         )
         f.box(x, 0, z - s * 0.45, 0.78, 0.55, 0.9, 0.015)
         column(f, x, z, 0.55, 3.66, 0.185, colour)
-        if (s > 0 && x === x0 + 0.02) column(f, x - 0.2, back, 0, 3.66, 0.2, colour)
+        // The one beside the arcade stands on the low wall.
+        if (s > 0 && !k && x === x0 + 0.02) column(f, x - 0.02, -0.2, court.low, 3.66, 0.2, colour)
         else column(f, x, back, floor, 3.66, 0.2, colour)
       }
     pergola(f, x0 - 0.42, x1 + 0.4, 0.86, -1.8, 3.66)
     pergola(f, x0 - 0.42, x1 + 0.4, -13, -11.9, 3.66)
   }
+}
+
+// Low iron stand for a pot just inside the gate.
+function stand(f: Form, x: number, y: number, z: number) {
+  const [w, d, h] = [0.235, 0.14, 0.34]
+  f.use('metal', 0x2c2b28)
+  for (const s of [-1, 1]) {
+    for (const t of [-1, 1]) f.bar([x + s * w, y, z + t * d], [x + s * w, y + h, z + t * d], 0.014)
+    for (const v of [0.05, 0.24, h]) {
+      f.bar([x - w, y + v, z + s * d], [x + w, y + v, z + s * d], 0.01)
+      f.bar([x + s * w, y + v, z - d], [x + s * w, y + v, z + d], 0.01)
+    }
+    for (let i = 1; i < 6; i++) {
+      const u = x - w + (i * 2 * w) / 6
+      f.bar([u, y + 0.05, z + s * d], [u, y + 0.24, z + s * d], 0.006)
+    }
+  }
+  f.use('mud', 0x5a4a3a)
+  f.box(x, y + 0.05, z, 2 * w - 0.04, 0.08, 2 * d - 0.04, 0.01)
 }
 
 function gardenCourt(f: Form) {
@@ -147,22 +278,9 @@ function gardenCourt(f: Form) {
   ]
   const [g0, g1] = gate
   const head = arch(g0, g1, -0.1, apex)
-  slab(
-    f,
-    rose,
-    [
-      [wall.x0, 0],
-      [g0, 0],
-      ...head.slice(1, -1),
-      [g1, 0],
-      [wall.x1, 0],
-      [wall.x1, wall.top],
-      [wall.x0, wall.top],
-    ],
-    -wall.deep,
-    wall.deep,
-    holes,
-  )
+  streetWall(f, wall.x0, wall.x1, wall.top, wall.deep, [holes[0], head, holes[1]])
+  for (const h of holes) reveal(f, h, -wall.deep, wall.deep, true)
+  reveal(f, head, -wall.deep, wall.deep, false)
   coping(f, wall.x0 - 0.1, wall.x1 + 0.1, wall.top, -wall.deep, 0)
   f.use('stone', 0xd3ccbf)
   f.box(-10.81, 1, 0.01, 0.42, 0.97, 0.05, 0.004)
@@ -171,8 +289,8 @@ function gardenCourt(f: Form) {
   f.box((g0 + g1) / 2, 0, -0.02, g1 - g0 + 0.62, 0.125, 1.2, 0.012)
   f.box((g0 + g1) / 2, 0.125, -0.12, g1 - g0 - 0.01, 0.125, 0.78, 0.012)
   // Low walls either side of the arcade.
-  slab(f, rose, square(wall.x1 - 0.02, passage.west[0] + 0.2, 0, low), -0.4, 0.4)
-  slab(f, rose, square(west - 0.4, wall.x0 + 0.02, 0, low), -0.4, 0.4)
+  streetWall(f, wall.x1, passage.west[0] + 0.2, low, 0.4, [])
+  streetWall(f, west - 0.4, wall.x0, low, 0.4, [])
   column(f, west - 0.05, -0.32, low, pier, 0.17, rose)
   column(f, west - 0.1, 0.02 - 0.3, low, 2.8, 0.1, rose)
   // The west wall behind the statue is open in the middle, with a pier on each side.
@@ -192,13 +310,47 @@ function gardenCourt(f: Form) {
       beam(f, [west + 0.28, pier + 0.3, z], [west - 0.68, pier + 0.3, z], 0.07, 0.1)
   }
   // Gravel in the court.
-  f.use('mud', 0xbcb1a0)
+  f.use('mud', 0xd0c8ba)
   f.quad(
     [west, ground, -0.4],
     [passage.west[0], ground, -0.4],
     [passage.west[0], ground, range.wall],
     [west, ground, range.wall],
   )
+  // White bases on the bank, with a chain from one to the other. The small painted saint on the left one
+  // is left out until it can be carved well.
+  f.use('plaster', lime)
+  const bases = [
+    [-7.88, -5.6, 0.48],
+    [-6.1, -5.14, 0.64],
+  ]
+  const [p, q] = bases.map(([x, z, h]) => [x, bankHeight(x, z) + h, z])
+  // They are turned to the gate.
+  for (const [x, y, z] of [p, q])
+    f.at(x, 0, z, 45, () => f.box(0, ground - 0.02, 0, 0.48, y - ground + 0.02, 0.48, 0.012))
+  f.at(p[0], p[1], p[2], 45, () => f.box(0, 0, 0, 0.29, 0.24, 0.29, 0.01))
+  f.use('metal', 0x57544d)
+  const [from, to]: XYZ[] = [
+    [p[0] + 0.02, p[1] - 0.2, p[2] + 0.33],
+    [q[0] - 0.33, q[1] - 0.06, q[2] - 0.02],
+  ]
+  f.tube(
+    Array.from({ length: 13 }, (_, i): XYZ => {
+      const t = i / 12
+      return [
+        from[0] + (to[0] - from[0]) * t,
+        from[1] + (to[1] - from[1]) * t - 0.5 * t * (1 - t),
+        from[2] + (to[2] - from[2]) * t,
+      ]
+    }),
+    0.011,
+    6,
+  )
+  vineStems(f)
+  stand(f, -10.79, ground, -1.05)
+  // Dark troughs for the geraniums on both sills.
+  f.use('wood', 0x3d3a2f)
+  for (const [l, r] of windows) f.box((l + r) / 2, sill + 0.004, -0.23, r - l - 0.05, 0.17, 0.3, 0.008)
   // Beside the steps up to the gallery.
   facingWest(f, passage.west[0], () => {
     slab(f, rose, square(-2.12, -0.1, 0, low + 0.03), -0.02, 0.36)
@@ -219,14 +371,14 @@ function backRange(f: Form) {
   const { back, wall, eave, ridge, east, rooms, front } = range
   const west = rooms[0][0],
     apex = 3.12,
-    beamed = 4.2
+    beamed = 4.03
   const doors = [-15.95, -8.06].map((x) => [x - 0.7, x + 0.7])
   const outline = [
     [west, 0],
     ...doors.flatMap(([l, r]) => arch(l, r, 0, apex)),
     [east, 0],
-    [east, 5.95],
-    [west, 5.95],
+    [east, ridge.y - 0.15],
+    [west, ridge.y - 0.15],
   ]
   slab(f, rose, outline, wall - 0.3, 0.3)
   for (const [l, r] of doors) greenDoor(f, (l + r) / 2, r - l, court.ground, apex, wall - 0.12)
@@ -237,7 +389,7 @@ function backRange(f: Form) {
     [back, 0],
     [front, 0],
     [front, eave.y + 0.02],
-    [ridge.z, 5.95],
+    [ridge.z, ridge.y - 0.15],
     [back, 4.3],
   ]
   facingWest(f, west + 0.3, () => slab(f, rose, gable, 0, 0.3, [oval(-9, 2.6, 0.42, 0.6)]))
@@ -253,7 +405,8 @@ function backRange(f: Form) {
   )
   // A deep beam carries the eave between two piers, each with a slanting brace.
   for (const [k, [x0, x1]] of rooms.entries()) {
-    slab(f, rose, square(x0, x1, 0, eave.y), front - 0.35, 0.35)
+    // The eastern pier stands a hand's breadth before the end wall (A46192S).
+    slab(f, rose, square(x0, k ? x1 + 0.17 : x1, 0, eave.y), front - 0.35, 0.35)
     const [edge, s] = k ? [x0, -1] : [x1, 1]
     beam(
       f,
@@ -282,25 +435,30 @@ function backRange(f: Form) {
     0.04,
     front - wall,
   )
-  // Low tiled roofs fill the two north corners of the court.
-  for (const [a, b] of [
-    [court.west + 0.02, rooms[0][1] + 0.05],
-    [east - 0.02, passage.west[0] - 0.3],
-  ]) {
-    f.at(0, 2.66, -5.95, 0, () => tileRoof(f, { from: a, to: b, run: 1.12, rise: 0.6, soffit: timber }))
-    slab(f, rose, square(a + 0.03, b - 0.03, 0, 2.62), front, 0.86)
-  }
-  // Rooms with a flat roof reach from the gable to the passage.
-  const [e0, e1] = [east - 0.02, passage.west[0] + 0.02]
-  slab(f, rose, square(e0, e1, 0, 3.5), front - 0.3, 0.3)
-  slab(f, rose, square(e0, e1, 0, 3.5), back, 0.3, [square(-6.7, -5.8, 1.2, 2.6)])
-  f.use('zinc', 0x8d9294)
-  f.quad(
-    [e0, 3.38, front - 0.2],
-    [e1, 3.38, front - 0.2],
-    [e1, 3.38, back + 0.2],
-    [e0, 3.38, back + 0.2],
+  // A low tiled roof fills the north-west corner of the court.
+  const [a, b] = [court.west + 0.02, rooms[0][1] + 0.05]
+  f.at(0, 2.66, -5.95, 0, () => tileRoof(f, { from: a, to: b, run: 1.12, rise: 0.6, soffit: timber }))
+  slab(f, rose, square(a + 0.03, b - 0.03, 0, 2.62), front, 0.86)
+  // The one in the north-east climbs far back between the range and the gallery's wall, and a post
+  // props its eave (A46192S).
+  const [e0, e1] = [east - 0.02, passage.west[0] + 0.02],
+    low = { z: -5.95, y: 2.66, run: 2.95, rise: 0.84 }
+  f.at(0, low.y, low.z, 0, () =>
+    tileRoof(f, { from: e0, to: passage.west[0] - 0.34, run: low.run, rise: low.rise, soffit: timber }),
   )
+  slab(f, rose, square(e0, e1, 0, 2.62), front, 0.72)
+  f.use('wood', timber, 0.9)
+  f.box(-6.12, 0.7, -5.98, 0.1, 1.98, 0.1, 0.008)
+  // Rooms with a flat roof behind it reach from the gable to the passage.
+  const deep = low.z - low.run
+  slab(f, rose, square(e0, e1, 0, 3.5), deep - 0.3, 0.3)
+  slab(f, rose, square(e0, e1, 0, 3.5), back, 0.3, [square(-6.7, -5.8, 1.2, 2.6)])
+  // The gallery's wall runs on beside them, with a pergola over it like the one across the court.
+  facingWest(f, passage.west[0], () => slab(f, rose, square(back + 0.02, -6.15, 0, 3.72), -0.02, 0.36))
+  for (const x of [e1 + 0.02, e1 - 0.3]) beam(f, [x, 3.85, -9.6], [x, 3.85, -5.6], 0.09, 0.24)
+  for (let z = -9.45; z < -5.6; z += 0.42) beam(f, [e1 + 0.36, 4.02, z], [e1 - 0.62, 4.02, z], 0.07, 0.1)
+  f.use('zinc', 0x8d9294)
+  f.quad([e0, 3.38, deep - 0.2], [e1, 3.38, deep - 0.2], [e1, 3.38, back + 0.2], [e0, 3.38, back + 0.2])
   const small = [-16.6, -14.2, -10, -8.6]
   slab(
     f,
@@ -318,11 +476,11 @@ function backRange(f: Form) {
   const run = eave.z - ridge.z,
     rise = ridge.y - eave.y
   f.at(0, eave.y, eave.z, 0, () =>
-    tileRoof(f, { from: west - 0.25, to: east + 0.12, run, rise, soffit: timber, thick: 0.13 }),
+    tileRoof(f, { from: west - 0.25, to: east + 0.32, run, rise, soffit: timber, thick: 0.13 }),
   )
   f.at(0, 4.3, back - 0.35, 180, () =>
     tileRoof(f, {
-      from: -east - 0.12,
+      from: -east - 0.32,
       to: -west + 0.25,
       run: 4.35,
       rise: ridge.y - 4.3,
@@ -330,7 +488,7 @@ function backRange(f: Form) {
       thick: 0.13,
     }),
   )
-  ridgeTiles(f, [west - 0.28, ridge.y + 0.05, ridge.z], [east + 0.15, ridge.y + 0.05, ridge.z])
+  ridgeTiles(f, [west - 0.28, ridge.y + 0.05, ridge.z], [east + 0.35, ridge.y + 0.05, ridge.z])
   // Rafters show under the eave.
   for (let x = west + 0.3; x < east; x += 0.62)
     beam(f, [x, eave.y - 0.17, eave.z - 0.03], [x, ridge.y - 0.17, ridge.z], 0.09, 0.12, timber)
@@ -338,7 +496,7 @@ function backRange(f: Form) {
   f.tube(
     [
       [west - 0.2, eave.y - 0.02, eave.z + 0.07],
-      [east + 0.1, eave.y - 0.02, eave.z + 0.07],
+      [east + 0.3, eave.y - 0.02, eave.z + 0.07],
     ],
     0.055,
     8,

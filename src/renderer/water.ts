@@ -22,11 +22,14 @@ export const waterGLSL = `${aroundGLSL}
     vec2 slope=vec2(waterNoise(k+vec2(e,0.)),waterNoise(k+vec2(0.,e)))-n;
     return normalize(vec3(slope/e*(.00035+.004*breath),1.).xzy);
   }
-  // Beyond the reach of the pictures: dark trees all round, then the sky given.
-  vec3 waterPlain(vec3 ray,vec3 sky){
+  // Beyond the reach of the pictures, and until the first one is there: the sky given, over
+  // trees whose soft crowns reach about as high as \`crowns\`. An even green up to the middle of
+  // the sky looked like paint.
+  vec3 waterPlain(vec3 ray,vec3 sky,float crowns){
     float turn=atan(ray.x,ray.z),rise=ray.y/max(.001,length(ray.xz));
-    float top=.42+.12*sin(turn*3.)+.05*sin(turn*11.+1.);
-    return mix(vec3(.045,.055,.028),sky,smoothstep(-.08,.08,rise-top));
+    vec2 p=vec2(turn*14.,rise*34.);
+    float leaves=.55*waterNoise(p)+.3*waterNoise(p*2.3+3.)+.15*waterNoise(p*6.);
+    return mix(.1*sky+vec3(.022,.028,.014),sky,smoothstep(-.08,.1,rise-2.*crowns*leaves));
   }
   // \`look\` runs from the eye to the water, \`lit\` is what a white floor would send back
   // and \`murk\` the color of deep water here.

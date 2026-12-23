@@ -568,10 +568,10 @@ export function salvia(w: Weave) {
 // leaves in pairs, 30 cm high. The front band in A46194S.
 // `dusty` is the plum-coloured kind round the elephants: broader leaves that hang
 // like scales, dull below and rosy at the tips. A46203S.
-export function bloodleaf(w: Weave, dusty = false) {
-  const dark: Rgb = dusty ? [0.05, 0.028, 0.034] : [0.034, 0.017, 0.017],
-    fresh: Rgb = dusty ? [0.155, 0.084, 0.09] : [0.142, 0.058, 0.043],
-    tip: Rgb = dusty ? [0.27, 0.155, 0.145] : [0.24, 0.115, 0.088]
+export function bloodleaf(w: Weave, dusty = false, russet = false) {
+  const dark: Rgb = russet ? [0.055, 0.03, 0.016] : dusty ? [0.05, 0.028, 0.034] : [0.034, 0.017, 0.017],
+    fresh: Rgb = russet ? [0.2, 0.088, 0.048] : dusty ? [0.155, 0.084, 0.09] : [0.142, 0.058, 0.043],
+    tip: Rgb = russet ? [0.31, 0.155, 0.09] : dusty ? [0.27, 0.155, 0.145] : [0.24, 0.115, 0.088]
   for (let k = 0; k < 13; k++) {
     w.part(1, k)
     const a = k * 2.39996,
@@ -585,7 +585,7 @@ export function bloodleaf(w: Weave, dusty = false) {
         b = Math.floor(i / 2) * 1.5 + (i % 2) * Math.PI + k
       const { p } = along(path, t)
       const at = p.clone().add(bearing(b, 0.5).multiplyScalar(0.013))
-      const size = (dusty ? 0.043 : 0.036) * (0.6 + 0.65 * w.rnd()) * (1.25 - 0.55 * t)
+      const size = (dusty ? 0.043 : russet ? 0.05 : 0.036) * (0.6 + 0.65 * w.rnd()) * (1.25 - 0.55 * t)
       const young = w.rnd()
       // The pair at the tip stands up.
       const out = bearing(b, (dusty ? -0.25 : 0.35) + 0.9 * t ** 3 + w.jit(0.4)).normalize(),
@@ -593,9 +593,9 @@ export function bloodleaf(w: Weave, dusty = false) {
         // The youngest pair at a tip is pink, and one leaf in five has stayed olive,
         // which mottles a bed from afar. A46194S, A46336S.
         c =
-          t > 0.8 && young > (dusty ? 0.3 : 0.82)
+          t > 0.8 && young > (dusty || russet ? 0.3 : 0.82)
             ? mix(fresh, tip, 0.7 * w.rnd())
-            : young < 0.2 && !dusty
+            : young < (russet ? 0.32 : 0.2) && !dusty
               ? mix([0.06, 0.066, 0.026], [0.165, 0.17, 0.066], w.rnd())
               : mix(dark, fresh, young * young * 0.8 + 0.25 * t),
         // Dark hollows part one plant from the next.

@@ -92,3 +92,5 @@ A roof of slates laid one by one breaks into rings from afar. Give the shape a n
 ## A reflection worked out in a shader
 
 Add it after `#include <aomap_fragment>`. The traced light of a room or porch multiplies everything specular there, which dims and tints a mirror picture that is already complete (`streetSeen` in `src/south/galleryPolish.ts`).
+
+**Limewashed brick.** `brickwork` in `src/albert/tisserand.ts` with `washed` lays rough bricks under many coats: one white for all, slow clouds of 3 %, joints closed with wash for about three quarters of their length and dark elsewhere, courses that waver by a few millimetres. Bricks of different greys were what gave the old wall away.

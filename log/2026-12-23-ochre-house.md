@@ -17,9 +17,16 @@
 - The museum's larger file for measuring. Its black border shifts everything by up to 0.4 m.
 - Shutters of painted wood with the grain showing. In the photograph they are flat paint.
 
+## Measured again from two plates
+
+- One house point read in A45553 and in plate II-79 gives its height and its place without guessing. The survey's camera was right, but arches, stair walls, balcony, buttress and rounded steps were 10 to 20 pixels of 2000 from their places. They lie on the plate's lines now.
+- The round pier leans and merges with the end of the gallery. Built as one skin with small radii read by height; the first, thicker one hid the arch behind it.
+- In the sun the upper shutters are pale, almost as light as the wall: grey green paint, bleached. Only the lower pair is dark green. They are single flat leaves with three ledges, without slats.
+- A closed shutter needs something dark behind its crack, or the sky shows through the house.
+
 ## Open
 
-- Paused on 23 December after the first fresh critic (gap 3.5 of 5, door and shutters passed). Its faults are mended here: arches that run into their piers, rolled beam ends, lighter tile undersides, finer stains, a slimmer relief, the ledge that turns the corner, thinner window frames. These mends were seen only in the viewer of the house alone, not yet in the whole scene, and no second critic has judged them.
-- Next: draw A45553 in the whole scene, look at the thin seams beside the porch pier and in the balcony wall, then a second critic. The house has 498,000 triangles against 357,000 before, and its cost per frame is not measured.
-- In the photograph the arms over the porch stand bright before a dark niche. Ours are grey.
-- The climber, the bed and the light of the photograph, which others have in hand, and the fountain's figure.
+- No second critic has judged the house since the first (gap 3.5 of 5).
+- The front of the loggia stands 10 to 20 pixels of 2000 off the plate at both ends, so that front may be slightly turned.
+- The house has about 498,000 triangles against 357,000 before, and its cost per frame is not measured.
+- The light of the photograph, which the light thread has in hand, and the fountain's figure.

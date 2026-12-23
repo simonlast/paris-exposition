@@ -1,4 +1,4 @@
-import { Color } from 'three'
+import { Color, Vector3 } from 'three'
 import type { Finish, Form, XYZ } from '../cours/form.ts'
 import { noise } from './coaster.ts'
 
@@ -25,7 +25,9 @@ export function washed(x: number, y: number, z: number, foot: number): Tint {
   }
   const low = smooth(2.4, foot, y + 0.9 * (broad - 0.5))
   const blot = smooth(0.42, 0.66, small)
-  const k = 1.03 - 0.12 * smooth(0.35, 0.75, broad) - 0.05 * smooth(0.4, 0.7, small) - low * (0.09 + 0.2 * blot)
+  // A hand's breadth across, the wash took unevenly everywhere.
+  const hand = cloud(u * 3.7 + 6, y * 3.1 + 9)
+  const k = 1.05 - 0.13 * smooth(0.35, 0.75, broad) - 0.07 * smooth(0.4, 0.7, small) - 0.09 * smooth(0.38, 0.66, hand) - low * (0.09 + 0.2 * blot)
   const earth = low * (0.35 + 0.65 * smooth(0.36, 0.62, cloud(u * 1.2 + 20, y * 1.4 + 8)))
   return [k, k * (1 - 0.07 * earth), k * (1 - 0.19 * earth)]
 }
@@ -41,18 +43,21 @@ export function cement(u: number, y: number, dark = 0): Tint {
   const earth = low * (0.5 + 0.5 * smooth(0.35, 0.6, small)) + 0.5 * dark
   return [k, k * (1 - 0.09 * earth), k * (1 - 0.19 * earth)]
 }
-// Worn steps: grey, dark on the risers, with crisp pale places where the skin has gone.
-export function trodden(u: number, y: number, riser: boolean): Tint {
+// Worn steps: grey, with crisp pale places on the risers where the skin has gone, and dark
+// tongues that hang from under the nosing. `up` runs from the foot of a riser to its top.
+export function trodden(u: number, y: number, riser: boolean, up = 0.5): Tint {
   const broad = cloud(u * 2.2 + 8, y * 2.2 + 4),
     small = cloud(u * 8, y * 8 + 3)
-  const bare = smooth(0.5, 0.53, 0.7 * broad + 0.3 * small)
-  const k = riser ? 0.8 + 0.5 * bare - 0.3 * smooth(0.45, 0.65, small) * (1 - bare) : 1.22 - 0.3 * smooth(0.4, 0.7, broad) - 0.12 * small
+  const tongue = cloud(u * 9 + 31, y * 1.5)
+  const bare = smooth(0.49, 0.515, 0.62 * broad + 0.28 * small + 0.1 * (1 - up) + 0.06 - 0.5 * smooth(0.5, 0.62, tongue) * smooth(0.25, 1, up))
+  const k = riser ? 0.74 + 0.42 * bare - 0.14 * smooth(0.45, 0.65, small) : 1.22 - 0.3 * smooth(0.4, 0.7, broad) - 0.12 * small
   return [k, k * 0.985, k * (riser ? 0.95 : 0.97)]
 }
 
 // A curved or level face in small pieces, every corner with its own tint. `at` gives the place
-// for u and v from 0 to 1, counter-clockwise as seen from outside.
-export function sheet(f: Form, finish: Finish, colour: number, at: (u: number, v: number) => XYZ, nu: number, nv: number, tint: (p: XYZ, u: number, v: number) => Tint) {
+// for u and v from 0 to 1, counter-clockwise as seen from outside. A round face also says which
+// way it looks with `out`.
+export function sheet(f: Form, finish: Finish, colour: number, at: (u: number, v: number) => XYZ, nu: number, nv: number, tint: (p: XYZ, u: number, v: number) => Tint, out?: (u: number, v: number) => Vector3) {
   const base = new Color(colour)
   f.use(finish, colour)
   const row = (j: number) =>
@@ -60,15 +65,16 @@ export function sheet(f: Form, finish: Finish, colour: number, at: (u: number, v
       const [u, v] = [i / nu, j / nv]
       const p = at(u, v),
         t = tint(p, u, v)
-      return { p, c: [base.r * t[0], base.g * t[1], base.b * t[2]] as XYZ }
+      return { p, n: out?.(u, v), c: [base.r * t[0], base.g * t[1], base.b * t[2]] as XYZ }
     })
   let under = row(0)
   for (let j = 1; j <= nv; j++) {
     const over = row(j)
     for (let i = 0; i < nu; i++) {
       const [a, b, c, d] = [under[i], under[i + 1], over[i + 1], over[i]]
-      f.tri(a.p, b.p, c.p, undefined, undefined, [a.c, b.c, c.c])
-      f.tri(a.p, c.p, d.p, undefined, undefined, [a.c, c.c, d.c])
+      const way = (...q: { n?: Vector3 }[]) => (out ? q.map(({ n }) => n!) : undefined)
+      f.tri(a.p, b.p, c.p, way(a, b, c), undefined, [a.c, b.c, c.c])
+      f.tri(a.p, c.p, d.p, way(a, c, d), undefined, [a.c, c.c, d.c])
     }
     under = over
   }

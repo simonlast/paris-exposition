@@ -9,7 +9,7 @@
 - A45409S stood in grey shade under a closed sky. Its front faces a veiled morning sun.
 - A47657S: at 14:00 the plinth is white with sun, as in the plate, and not at 12:24.
 
-Seven drawn again, pale tones against the plate in stops, before and after: A47098 -.9 and -.1, A45409S -1.8 and +.2, A47657S -1.7 and -.5, A47960S -1.4 and -.9, A47087S +.2 and -.1, A45712S now -.3. A47973 went from -1.3 to +.6 with burnt walls, so it got half of that. After this drawing A45409S lost .4 stop as well, and A47657S .2.
+Seven drawn again, pale tones against the plate in stops, before and after: A47098 -.9 and -.1, A45409S -1.8 and +.2, A47657S -1.7 and -.5, A47960S -1.4 and -.9, A47087S +.2 and -.1, A45712S now -.3. A47973 went from -1.3 to +.6 with burnt walls. Release 41 with half of that was still burnt, so its `ev` is -.6 now. CNAM-II-57 burnt out as well and lost .8. After this drawing A45409S lost .4 stop as well, and A47657S .2.
 
 ## How to tell
 
