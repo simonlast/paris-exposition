@@ -1,9 +1,11 @@
-// The two translators that bring GLSL to WebGPU, fetched only when they are needed.
+// Opens a canvas with WebGPU for programs written in GLSL. Shaders translated when the
+// site was built are read from a file. For any other, two translators are fetched.
 import { glOver, type Compile } from './gl.ts'
+import { nameOf, reader, type Kept } from './kept.ts'
 
 type Glslang = { compileGLSL(text: string, stage: 'vertex' | 'fragment'): Uint32Array }
 
-export async function translator(): Promise<Compile> {
+async function translators() {
   const [naga, glslang] = await Promise.all([
     import('naga-wasm').then(async (naga) => {
       await naga.init()
@@ -20,11 +22,7 @@ export async function translator(): Promise<Compile> {
         }),
     ),
   ])
-  const known = new Map<string, string>()
-  return (text, stage) => {
-    const key = stage + text
-    let made = known.get(key)
-    if (made !== undefined) return made
+  return (text: string, stage: 'vertex' | 'fragment') => {
     // glslang writes what is wrong to the console and throws without saying it.
     const said: string[] = [],
       { log, warn, error } = console
@@ -32,9 +30,10 @@ export async function translator(): Promise<Compile> {
     try {
       const module = naga.parseSpirv(glslang.it.compileGLSL(text, stage))
       const info = naga.validate(module)
-      made = naga.writeWgsl(module, info)
+      const made = naga.writeWgsl(module, info)
       info.free()
       module.free()
+      return made
     } catch (e) {
       const { message, formatted } = e as Error & { formatted?: string }
       const line = said.join(' ').match(/0:(\d+)/)
@@ -45,10 +44,42 @@ export async function translator(): Promise<Compile> {
     } finally {
       Object.assign(console, { log, warn, error })
     }
-    known.set(key, made)
-    return made
   }
 }
 
-export const openWebGPU = async (canvas: HTMLCanvasElement, options?: Parameters<typeof glOver>[2]) =>
-  glOver(canvas, await translator(), options)
+/** `kept` holds what was translated before. Without any, the translators come first. */
+export async function translator(kept?: Kept) {
+  const known = new Map<string, string>()
+  const read = kept && reader(kept)
+  // What it cost here, and which shaders were in the file.
+  const told = { made: 0, read: 0, ms: 0 }
+  let now: Awaited<ReturnType<typeof translators>> | undefined
+  let coming: Promise<unknown> | undefined
+  const bring = () => (coming ??= translators().then((it) => (now = it)))
+  if (!kept || !Object.keys(kept.shaders).length) await bring()
+  const compile: Compile = (text, stage) => {
+    const name = nameOf(text, stage)
+    const found = known.get(name) ?? read?.(name)
+    if (found !== undefined) {
+      if (!known.has(name)) told.read++
+      known.set(name, found)
+      return found
+    }
+    if (!now) return bring().then(() => compile(text, stage))
+    const start = performance.now()
+    const made = now(text, stage)
+    told.ms += performance.now() - start
+    told.made++
+    known.set(name, made)
+    return made
+  }
+  return { compile, known, told }
+}
+
+export async function openWebGPU(
+  canvas: HTMLCanvasElement,
+  { kept, ...options }: Parameters<typeof glOver>[2] & { kept?: Kept } = {},
+) {
+  const { compile, known, told } = await translator(kept)
+  return Object.assign(await glOver(canvas, compile, options), { shaders: known, translating: told })
+}

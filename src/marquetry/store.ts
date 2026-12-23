@@ -22,19 +22,23 @@ export type Shape = Pieces & {
   taker: Int32Array
   /** How many cuts and finer steps in use need each step. */
   users: Uint32Array
+  /** The room that each step takes. */
+  bytes: Float64Array
+  /** 0 for a step that is away, 1 on its way, 2 on the card. */
+  state: Uint8Array
 }
 type Inner = Shape & {
   number: number
-  // 0 for a step that is away, 1 on its way, 2 on the card.
-  state: Uint8Array
   // The simpler steps that have to be there before each one, and how many of the
   // finer ones that are there stand on it.
   under: number[][]
   above: Uint32Array
-  // The room that each step takes.
-  bytes: Float64Array
 }
 const most = 1 << 20
+// How many steps may be on their way, so that what is missed most is never behind the rest.
+const atOnce = 64
+// After so many frames, what still waits is asked for anew, by whoever still misses it.
+const patience = 30
 
 /** Which steps are there, whatever the order they come in. */
 export function readied(pieces: Pieces, source: Source): Shape {
@@ -66,13 +70,14 @@ export function readied(pieces: Pieces, source: Source): Shape {
  * A step has come. It is only taken once the simpler steps beside it can be taken
  * too, or pieces would overlap. Then those that waited for it may follow.
  */
-export function open(shape: Shape, s: number, came = true) {
+export function open(shape: Shape, s: number, came = true, tell?: Reader['turned']) {
   const { here, state, under, above, begin, step } = shape as Inner
   if (came) state[s] = 2
   if (here[s] || state[s] !== 2 || !under[s].every((u) => here[u])) return
   here[s] = 1
+  tell?.(shape, s)
   for (const u of under[s]) above[u]++
-  for (let i = begin[s]; i < begin[s + 1]; i++) if (step[i] >= 0) open(shape, step[i], false)
+  for (let i = begin[s]; i < begin[s + 1]; i++) if (step[i] >= 0) open(shape, step[i], false, tell)
 }
 /** A step goes. Nothing finer may stand on it. */
 export function close(shape: Shape, s: number) {
@@ -83,8 +88,25 @@ export function close(shape: Shape, s: number) {
   for (const u of under[s]) above[u]--
 }
 
-/** `bytes` is the most room it takes on the card. */
-export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2 ** 20) {
+/** Someone on the card who takes pieces from the store by itself. */
+export type Reader = {
+  /** Where a piece is, or that it left. */
+  moved(shape: Shape, piece: number): void
+  /** Whether what a step replaces may be drawn, is on its way or is away. */
+  turned(shape: Shape, step: number): void
+  /** Whether a step was in use a moment ago. */
+  uses(shape: Shape, step: number): boolean
+}
+/**
+ * `bytes` is the most room it takes on the card. With `corners`, those of a piece
+ * follow its vertices, two in every word, for a card that makes its own lists.
+ */
+export function storeOf(
+  renderer: T.WebGLRenderer,
+  unit: number,
+  bytes = 512 * 2 ** 20,
+  corners = false,
+) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const line = 16 * across
   const limit = Math.max(16, Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), Math.floor(bytes / line)))
@@ -99,11 +121,17 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
   const shapes: Inner[] = []
   // Steps that nothing uses, the longest unused first.
   const idle = new Set<number>()
-  let asked: { shape: Inner; step: number; by: number }[] = []
-  let came: { shape: Inner; step: number; bytes: Uint8Array }[] = []
+  const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
+    (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
+  let asked: { shape: Inner; step: number; by: number; call: number }[] = []
+  let came: { shape: Inner; step: number; by: number; bytes: Uint8Array }[] = []
   const store = {
     unit,
     bind: () => bind(),
+    texture: () => texture!,
+    reader: undefined as Reader | undefined,
+    /** Bytes that the reader has in use. */
+    read: 0,
     /** Goes up whenever something comes, so that cuts which missed it look again. */
     version: 0,
     /** Bytes in use, and bytes sent so far. */
@@ -121,9 +149,13 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
     strain: 1,
     /** Whether something had to wait for room. */
     full: () => starved,
+    /** Whether there is little room left, so that only what is in view should come. */
+    crowded: () => needed + store.read > 0.6 * line * limit || store.used > 0.85 * line * limit,
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + away > 0,
   }
+  let calls = 0,
+    strained = 0
   let away = 0,
     starved = false,
     // Bytes of what cuts use now, and of the simplest pieces.
@@ -150,11 +182,12 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
     rows = to
   }
   function give(shape: Inner, i: number) {
-    const texels = (shape.vertices[i] * shape.stride) / 16
+    const texels = texelsOf(shape, i)
     room.give(4 * shape.place[i], texels)
     store.used -= 16 * room.size(texels)
     shape.place[i] = -1
     shape.corner[i] = undefined
+    store.reader?.moved(shape, i)
   }
   const nameOf = (shape: Inner, s: number) => shape.number * most + s
   function drop(name: number) {
@@ -162,7 +195,19 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
       s = name % most
     idle.delete(name)
     close(shape, s)
+    store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
+  }
+  // The step that has been of no use the longest. What the card uses goes to the end.
+  function oldest() {
+    for (let left = idle.size; left--;) {
+      const [name] = idle
+      const shape = shapes[Math.floor(name / most)],
+        s = name % most
+      if (!shape.above[s] && !store.reader?.uses(shape, s)) return name
+      idle.delete(name)
+      idle.add(name)
+    }
   }
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
   // before it.
@@ -187,16 +232,18 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
   // Whether there was room for it.
   function put(shape: Inner, i: number, body: Uint8Array, skip: number) {
     const { corner, rows: list } = readPiece(shape, i, body, skip)
-    const texels = list.length / 16
+    const texels = texelsOf(shape, i)
     let at = room.take(texels)
     while (at === undefined) {
-      const [oldest] = idle
-      if (oldest === undefined) return false
-      drop(oldest)
+      const name = oldest()
+      if (name === undefined) return false
+      drop(name)
       at = room.take(texels)
     }
     while (room.rows() > rows) resize(Math.min(limit, 2 * rows))
-    const data = new Uint32Array(list.buffer)
+    const data = new Uint32Array(corners ? 4 * texels : list.length / 4)
+    data.set(new Uint32Array(list.buffer))
+    if (corners) new Uint16Array(data.buffer).set(corner, list.length / 2)
     const { state } = renderer
     bind()
     state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
@@ -219,9 +266,11 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
     if (full) send(0, across, full)
     if (texels > full * across) send(full * across, texels - full * across, 1)
     shape.place[i] = at / 4
-    shape.corner[i] = corner
+    // A reader finds them on the card.
+    if (!store.reader) shape.corner[i] = corner
+    store.reader?.moved(shape, i)
     store.used += 16 * room.size(texels)
-    store.sent += list.length
+    store.sent += data.byteLength
     return true
   }
   function land(shape: Inner, s: number, body: Uint8Array) {
@@ -231,9 +280,10 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
         // No room. Give back what went before, and let it be asked for again.
         for (let k = from; k < i; k++) give(shape, k)
         shape.state[s] = 0
+        store.reader?.turned(shape, s)
         return false
       }
-    open(shape, s)
+    open(shape, s, true, store.reader?.turned)
     if (!shape.users[s]) idle.add(nameOf(shape, s))
     store.version++
     return true
@@ -243,10 +293,10 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
   async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
     const shape = readied(readPieces(head), source) as Inner
     shape.number = shapes.push(shape) - 1
-    const { begin, vertices, stride, bytes } = shape
+    const { begin, bytes } = shape
     const sizeOf = (from: number, to: number) => {
       let sum = 0
-      for (let i = from; i < to; i++) sum += 16 * room.size((vertices[i] * stride) / 16)
+      for (let i = from; i < to; i++) sum += 16 * room.size(texelsOf(shape, i))
       return sum
     }
     for (let s = 0; s < bytes.length; s++) bytes[s] = sizeOf(begin[s], begin[s + 1])
@@ -263,7 +313,8 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
     const { state } = shape as Inner
     if (state[step]) return
     state[step] = 1
-    asked.push({ shape: shape as Inner, step, by })
+    store.reader?.turned(shape, step)
+    asked.push({ shape: shape as Inner, step, by, call: calls })
   }
   /** A cut uses a piece, or no longer does. */
   function use(shape: Shape, i: number) {
@@ -274,21 +325,36 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
     const s = shape.taker[i]
     if (s >= 0) letGo(shape as Inner, s)
   }
-  let calls = 0
-  /** Send up to so many bytes of what was asked for, what is missed most first. */
-  function load(bytes: number) {
+  /**
+   * Send up to so many bytes of what was asked for, what is missed most first, and take no
+   * longer than so many milliseconds.
+   */
+  function load(bytes: number, long = Infinity) {
+    const until = performance.now() + long
     const before = store.sent
     let full = false
-    if (store.strain > 1 && ++calls % 30 === 0 && needed < 0.7 * line * limit)
+    calls++
+    if (store.strain > 1 && ++strained % 30 === 0 && needed + store.read < 0.7 * line * limit)
       store.strain = Math.max(1, store.strain / 1.1)
+    const old = asked.filter(({ call }) => calls - call > patience)
+    if (old.length) {
+      asked = asked.filter(({ call }) => calls - call <= patience)
+      for (const { shape, step } of old) {
+        shape.state[step] = 0
+        store.reader?.turned(shape, step)
+      }
+      store.version++
+    }
     asked.sort((a, b) => a.by - b.by)
-    while ((came.length || asked.length) && store.sent - before < bytes && !full) {
+    came.sort((a, b) => a.by - b.by)
+    while ((came.length || (asked.length && away < atOnce)) && store.sent - before < bytes && !full) {
+      if (long < Infinity && performance.now() > until) break
       const next = came.pop()
       if (next) {
         full = !land(next.shape, next.step, next.bytes)
         continue
       }
-      const { shape, step } = asked.pop()!
+      const { shape, step, by } = asked.pop()!
       const { at, begin } = shape
       const part = shape.source(at[begin[step]], at[begin[step + 1]])
       if (part instanceof Uint8Array) full = !land(shape, step, part)
@@ -296,10 +362,11 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
         away++
         part
           .then(
-            (bytes) => void came.push({ shape, step, bytes }),
+            (bytes) => void came.push({ shape, step, by, bytes }),
             () =>
               void setTimeout(() => {
                 shape.state[step] = 0
+                store.reader?.turned(shape, step)
                 store.version++
               }, 1000),
           )
@@ -310,8 +377,11 @@ export function storeOf(renderer: T.WebGLRenderer, unit: number, bytes = 512 * 2
     if (full) {
       starved = true
       // Unless what is out of view will do.
-      if (needed > 0.8 * line * limit) store.strain = Math.min(32, 1.1 * store.strain)
-      for (const { shape, step } of [...asked, ...came]) shape.state[step] = 0
+      if (needed + store.read > 0.8 * line * limit) store.strain = Math.min(32, 1.1 * store.strain)
+      for (const { shape, step } of [...asked, ...came]) {
+        shape.state[step] = 0
+        store.reader?.turned(shape, step)
+      }
       asked = []
       came = []
     }

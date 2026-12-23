@@ -2,6 +2,8 @@ import * as T from 'three'
 import { probe } from './profiling.ts'
 import { sunOnly } from './cast.ts'
 import { aim, inView, placedAt, type Placed, type View } from '../marquetry/aim.ts'
+import { chooserOf, type Chooser } from '../marquetry/chooser.ts'
+import type { Card } from '../marquetry/gl.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from '../marquetry/lists.ts'
 import { readyIn, type Ready } from '../marquetry/ready.ts'
 import { jobOf, smallest, type Cutter, type Packed } from '../marquetry/shape.ts'
@@ -58,6 +60,8 @@ type Item = {
   fixed: boolean
   // Of a shape in pieces that each follow the distance.
   steps?: Placed[]
+  // Its number where the card chooses the pieces.
+  number?: number
   versions?: {
     starts: number[]
     counts: number[]
@@ -86,6 +90,8 @@ type Group = {
   // Of a group in pieces: the lists of each camera, and those that were chosen last.
   views?: Map<T.Camera, { lists: Lists; used: number }>
   seen?: { colour?: Lists; shadow?: Lists }
+  // Its number where the card chooses the pieces.
+  number?: number
   // For timing: what it draws while nothing is drawn in pieces.
   all?: Item[]
   whole?: boolean
@@ -93,6 +99,8 @@ type Group = {
   shapes: Map<T.BufferGeometry, Place>
   // Whether the backs of its faces are left out.
   culls: boolean
+  // Whether nothing can be seen through it, and its shader moves no vertex.
+  solid: boolean
   items: Item[]
   boxes: T.Box3[]
   // The full version of each piece.
@@ -342,7 +350,7 @@ function finishFrom(
 
 // Whether a finish places a copy only as part of the whole move to the world, so
 // that a set which has been moved can be taken as copies placed there directly.
-const uses = new Map<T.Material, { movable: boolean; counts: boolean }>()
+const uses = new Map<T.Material, { movable: boolean; counts: boolean; solid: boolean }>()
 function useOf(m: T.Material) {
   let use = uses.get(m)
   if (!use) {
@@ -360,6 +368,10 @@ function useOf(m: T.Material) {
           name in { ...m.defines, ...shader.defines } ? all : '',
         )
         .includes('gl_InstanceID'),
+      // Without holes, and every vertex stands where the shape has it.
+      solid:
+        !/\bdiscard\b/.test(shader.fragmentShader) &&
+        !/\b(transformed|mvPosition|gl_Position)\b[\w.[\]]*\s*[-+*/]?=[^=]/.test(shader.vertexShader),
     }
     uses.set(m, use)
   }
@@ -647,7 +659,9 @@ const layoutOf = (g: T.BufferGeometry) =>
   vertexNames(g)
     .map((k) => k + kind(g.attributes[k]))
     .join()
-function join(members: Part[], fine: boolean) {
+// With `least`, shapes of so many triangles or more may be cut in pieces.
+function join(members: Part[], least?: number) {
+  const fine = !!least
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
   // Several shells may share the same vertices and corners.
@@ -666,7 +680,7 @@ function join(members: Part[], fine: boolean) {
   const cuttable = (g: T.BufferGeometry) => {
     if (readyIn(g)) return true
     const { count } = g.index ?? g.attributes.position
-    return Math.min(count, g.drawRange.count) >= 3 * smallest && !makers.get(g)!.refills
+    return Math.min(count, g.drawRange.count) >= 3 * least! && !makers.get(g)!.refills
   }
   const order = [...makers.keys()]
   if (fine) order.sort((a, b) => +cuttable(a) - +cuttable(b))
@@ -698,7 +712,7 @@ function join(members: Part[], fine: boolean) {
       cuts: cut(g, from, count),
     }
     corners += count
-    if (fine && count >= 3 * smallest && !(count % 3) && g.attributes.position.itemSize === 3)
+    if (least && count >= 3 * least && !(count % 3) && g.attributes.position.itemSize === 3)
       place.source = { g, from, scale: e.fromArray(makers.get(g)!.matrix).getMaxScaleOnAxis() || 1 }
     shapes.set(g, place)
     alike.push([g, place])
@@ -759,7 +773,7 @@ function join(members: Part[], fine: boolean) {
 
 // Houses and their shade differ in how they are drawn, not in shape. A set whose
 // shapes are all in another uses the lists of that one.
-function joinAll(sets: Part[][], fine: boolean) {
+function joinAll(sets: Part[][], least?: number) {
   const made = new Map<Part[], ReturnType<typeof join>>()
   const like = new Map<string, ReturnType<typeof join>[]>()
   const all = sets.map((members) => {
@@ -779,7 +793,7 @@ function joinAll(sets: Part[][], fine: boolean) {
     like.set(key, others)
     const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
     if (!found) {
-      const own = join(members, fine)
+      const own = join(members, least)
       others.push(own)
       made.set(members, own)
       continue
@@ -962,6 +976,18 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   const unit = fine ? Math.min(32, gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS)) - 1 : 0
   const held = slotTable(renderer, unit - 1)
   let store: ReturnType<typeof storeOf> | undefined
+  // With WebGPU the card itself chooses what the eye sees of the shapes in pieces.
+  const card = gl.getExtension('MARQUETRY_card') as Card | null
+  // It looks at a wall of two triangles as quickly as at a piece of a statue, so all
+  // that stands still can go to it. On the processor each small shape costs too much.
+  const least = !fine ? undefined : card && !probe?.lists ? 1 : smallest
+  let chooser: Chooser | undefined
+  // For the eye and what renderStatic draws, for the sun, and for any other camera.
+  let views: Record<'eye' | 'sun' | 'other', ReturnType<Chooser['view']>> | undefined
+  let numbered = 0,
+    bits = new Uint32Array(0)
+  // The camera of the last choice for the sun or another camera, and what it has drawn.
+  const passing = { camera: undefined as T.Camera | undefined, drawn: new Set<Group>() }
   const none = new T.DataTexture(new Uint32Array(4), 1, 1, T.RGBAIntegerFormat, T.UnsignedIntType)
   none.internalFormat = 'RGBA32UI'
   none.needsUpdate = true
@@ -1030,7 +1056,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   }
   type Told = Record<'shift' | 'stride' | 'corners' | 'slots', WebGLUniformLocation | null>
   const told = new WeakMap<WebGLProgram, Told>()
-  function tell(used: T.Material, sheet?: Sheet) {
+  function tell(used: T.Material, sheet?: Sheet, slots?: WebGLTexture) {
     const { program } = (renderer.properties.get(used) as { currentProgram: { program: WebGLProgram } })
       .currentProgram
     let found = told.get(program)
@@ -1054,7 +1080,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         )
       else {
         store!.bind()
-        held.bind()
+        if (slots) renderer.state.bindTexture(gl.TEXTURE_2D, slots, gl.TEXTURE0 + held.unit)
+        else held.bind()
         gl.uniform1i(found.slots, held.unit)
       }
       gl.uniform1i(found.corners, unit)
@@ -1136,9 +1163,22 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
   function hook(group: Group) {
     groups.push(group)
     const { mesh } = group
-    const draw = (choice: Choice, used: T.Material, seen?: Lists) => {
+    const draw = (
+      choice: Choice,
+      used: T.Material,
+      seen: Lists | undefined,
+      by: 'eye' | 'sun' | 'other',
+    ) => {
       const { counts, starts, copies, triangles, used: pieces, many } = choice
       if (!triangles) return
+      if (group.number !== undefined) {
+        const from = views![by]
+        gl.uniform1i(tell(used, group.sheet, from.slots()).shift, kept)
+        from.draw(group.number)
+        renderer.info.render.calls++
+        renderer.info.render.triangles += from.told.counts[group.number] / 3
+        return
+      }
       const { shift } = tell(used, group.sheet)
       if (group.views) {
         if (!seen) return
@@ -1193,11 +1233,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       group.packed = undefined
       regard(group, 'colour', camera)
     }
-    mesh.onAfterRender = (_renderer, _scene, _camera, _geometry, used) => {
+    mesh.onAfterRender = (_renderer, _scene, camera, _geometry, used) => {
       const culls = group.culls && used === mesh.material
       // Through three's own record, or it takes later backs for hidden.
       if (culls) renderer.state.enable(gl.CULL_FACE)
-      draw(group.colour, used, group.seen?.colour)
+      draw(group.colour, used, group.seen?.colour, camera === chosen ? 'eye' : 'other')
     }
     mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
       ;(material as T.MeshDepthMaterial).map = null
@@ -1207,7 +1247,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       regard(group, 'shadow', sun, undefined, texel, sun.layers.mask & ~1 ? sun : eye)
     }
     mesh.onAfterShadow = (_renderer, _object, _eye, _sun, _geometry, used) => {
-      draw(group.shadow, used, group.seen?.shadow)
+      draw(group.shadow, used, group.seen?.shadow, 'sun')
     }
   }
 
@@ -1242,7 +1282,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       })
     const rows: number[] = []
     const pieces: { base: number; wide: boolean }[] = []
-    const made = joinAll([...sets.values()], fine)
+    const made = joinAll([...sets.values()], least)
     // Finishes that differ in a few lines share a shader.
     const shared = share(
       new Map(
@@ -1339,7 +1379,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         })
       }
       const [{ mesh: model }] = members
-      const material = model.material as T.Material
+      const material = model.material as T.MeshStandardMaterial
       const { copied, colour, own } = members[0]
       const finish = finishOf(key, () =>
         finishFrom(material, table, copied, own, shared.get(key), sheet?.layout),
@@ -1371,6 +1411,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
         sheet,
         shapes,
         culls: material.side === T.FrontSide,
+        solid: useOf(material).solid && !material.displacementMap,
         items,
         boxes,
         ...listsOf(counts, starts, copies),
@@ -1525,6 +1566,19 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       group.bounds = undefined
     }
     if (!group.views) return choose(group, to, eye, view, hidden, texel)
+    if (group.number !== undefined) {
+      if (camera === chosen) return choose(group, to, eye, view, hidden)
+      // Three comes to one group after the other. The card chooses for all at once.
+      const { drawn } = passing
+      if (passing.camera === camera && !drawn.has(group)) return void drawn.add(group)
+      passing.camera = camera
+      drawn.clear()
+      drawn.add(group)
+      bits = new Uint32Array(Math.ceil(numbered / 32))
+      for (const other of shown) if (other.number !== undefined) choose(other, other[pass], eye, view)
+      ask(views![pass === 'shadow' ? 'sun' : 'other'], eye, texel)
+      return
+    }
     let one = group.views.get(camera)
     if (!one) group.views.set(camera, (one = { lists: piecesOf(gl, held, store!), used: 0 }))
     const { lists } = one
@@ -1542,6 +1596,58 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     lists.settle(inView(view))
     gl.bindVertexArray(last)
     if (camera !== chosen) held.send()
+  }
+  // Have the card choose, once the items to look at are marked.
+  function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0) {
+    const { elements: at } = eye.matrixWorld
+    const projection = eye.projectionMatrix.elements
+    by.choose({
+      sides: planes,
+      eye: [at[12], at[13], at[14]],
+      slope: (2 * (probe?.error ?? error)) / (eye.projectionMatrix.elements[5] * viewHeight),
+      // Fine enough for the picture that is lit by it: what is drawn there is finer, and
+      // must not stand in its own shade.
+      flat: 0.2 * texel,
+      // Mirrors are small, and the sun sees nearly everything.
+      hide:
+        by === views!.eye &&
+        projection[11] === -1 &&
+        !projection[2] &&
+        !projection[6] &&
+        !eye.reversedDepth &&
+        !probe?.unhidden
+          ? { view: eye.matrixWorldInverse.elements, projection }
+          : undefined,
+      shown: bits,
+    })
+  }
+  // What stands around the eye comes too, once it has all that is in view.
+  let everything = new Uint32Array(0)
+  function lookAhead(eye: T.Camera) {
+    const { told } = views!.eye
+    if (
+      !(eye instanceof T.PerspectiveCamera) ||
+      !eye.layers.isEnabled(3) ||
+      told.missed ||
+      store!.waits() ||
+      store!.crowded()
+    )
+      return
+    if (everything.length !== bits.length || frames % 60 === 0) {
+      everything = new Uint32Array(bits.length)
+      for (const { number, items } of shown)
+        if (number !== undefined)
+          for (const { mesh, chain, number: n } of items)
+            if (mesh.visible && mesh.layers.test(eye.layers) && chain.every((o) => o.visible))
+              everything[n! >> 5] |= 1 << (n! & 31)
+    }
+    const { elements: at } = eye.matrixWorld
+    chooser!.ahead({
+      sides: planes,
+      eye: [at[12], at[13], at[14]],
+      slope: (2 * (probe?.error ?? error)) / (eye.projectionMatrix.elements[5] * viewHeight),
+      shown: everything,
+    })
   }
   function choose(
     group: Group,
@@ -1576,6 +1682,12 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       if (!mesh.visible || !mesh.layers.test(eye.layers)) continue
       if (!chain.every((o) => o.visible) || hidden?.(box, mesh)) continue
       if (to === group.colour) item.tell?.(eye)
+      if (item.steps && !lists) {
+        bits[item.number! >> 5] |= 1 << (item.number! & 31)
+        // How many there will be only the card knows.
+        to.triangles++
+        continue
+      }
       if (item.steps) {
         const { steps } = item
         const from: View = {
@@ -1701,12 +1813,21 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       ...listsOf([], [], []),
     }
     hook(made)
+    if (chooser) {
+      for (const item of items) item.number = numbered++
+      made.number = chooser.add(
+        items.flatMap(({ steps, number }) => steps!.map((copy) => ({ copy, item: number! }))),
+        group.solid && group.sheet!.layout.fields[0].type === 'float',
+      )
+    }
     if (probe?.plain !== undefined) group.all ??= group.items
     group.items = group.items.filter(({ whole }) => !laid.has(whole))
     group.bounds = undefined
     shown.add(made)
     scene.add(mesh)
   }
+  let recastAt = -1
+  let recasts = 0
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
@@ -1736,6 +1857,7 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       frames++
       for (const lod of swaps) if (lod.autoUpdate) lod.update(camera)
       chosen = camera
+      bits = new Uint32Array(Math.ceil(numbered / 32))
       for (const group of shown) {
         regard(group, 'colour', camera, hidden)
         group.mesh.visible = casting || group.colour.triangles > 0
@@ -1747,8 +1869,13 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
           }
       }
       held.send()
-      store?.load(4e6)
+      store?.load(4e6, 2)
       pack()
+      if (views && !probe?.plain) {
+        ask(views.eye, camera)
+        lookAhead(camera)
+      }
+      passing.camera = undefined
     },
     // Cut the shapes into pieces that follow the distance, one group at a time.
     async refine(cut: Cutter, together = false) {
@@ -1756,7 +1883,11 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       const fixed = new Map<Place, boolean>()
       for (const { whole, fixed: still } of groups.flatMap(({ items }) => items))
         if (whole.source || whole.ready) fixed.set(whole, still && fixed.get(whole) !== false)
-      store ??= storeOf(renderer, unit, probe?.room)
+      store ??= storeOf(renderer, unit, probe?.room ?? (card ? 768 : 512) * 2 ** 20, !!card)
+      if (card && !probe?.lists) {
+        chooser ??= chooserOf(card, store, probe?.corners)
+        views ??= { eye: chooser.view(), sun: chooser.view(0.5), other: chooser.view(0.25) }
+      }
       const shapes = new Map<Place, Promise<Packed | undefined>>()
       const alike = new Map<Group['shapes'], Group[]>()
       for (const group of groups) alike.set(group.shapes, [...(alike.get(group.shapes) ?? []), group])
@@ -1781,8 +1912,8 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
             const made = await shapes.get(place)
             shapes.delete(place)
             if (!made) continue
-            const { head, body } = made
-            found.set(place, await store!.add(head, (from, to) => body.subarray(from, to)))
+            const { head, body, source } = made
+            found.set(place, await store!.add(head, source ?? ((from, to) => body.subarray(from, to))))
           }
           const sheet = some[0].sheet!
           const then = () => some.forEach((group) => exchange(group, found))
@@ -1817,6 +1948,20 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
     },
     /** What the shapes in pieces take on the card. */
     store: () => store,
+    /** What the card chose a moment ago, if it does. */
+    told: () => views?.eye.told,
+    chooser: () => chooser,
+    /** Whether shadows lacked something that has come since. */
+    recast() {
+      const { version } = store!
+      if (!views?.sun.told.short || version === recastAt) return false
+      // While more is on its way, only now and then.
+      if (frames - recasts < (store!.waits() ? 120 : 30)) return false
+      recasts = frames
+      recastAt = version
+      views.sun.told.short = false
+      return true
+    },
     // Draw the scene with one finish for everything.
     override(camera: T.Camera, material: T.Material) {
       const { overrideMaterial } = scene

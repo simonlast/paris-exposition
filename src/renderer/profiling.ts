@@ -13,12 +13,20 @@ export interface RenderProbe {
   // Draw the frame as without pieces. Set to true or false before the scene opens,
   // so that whole shapes stay beside them (?core=new).
   plain?: boolean
+  // With ?gpu, still choose the pieces on the processor.
+  lists?: boolean
+  // With ?gpu, also draw what stands behind something else.
+  unhidden?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
+  // With ?gpu, how many corners a view may have at first.
+  corners?: number
   // Cuts shapes somewhere else, such as in a server that keeps what it cut before.
   cut?: import('../marquetry/shape.ts').Cutter
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
+  // The drawing of what stands still, once it is joined.
+  joined?: ReturnType<typeof import('./joined.ts').joinParts>
   // What draws with WebGPU, and reads its picture back.
   over?: Awaited<ReturnType<typeof import('../marquetry/webgpu.ts').openWebGPU>>
   frame(view: { x: number; z: number; yaw: number }): void
