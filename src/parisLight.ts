@@ -874,9 +874,10 @@ function exposure(id: string): {
       return { sun: paris(169, 8.7), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.68 }
     case 'A45547':
       return { sun: paris(169, 9.5), haze: 0.85, strength: 2.2, sky: 0.95, environment: 0.81 }
-    // After a shower, the road still wet.
+    // After a shower, the road still wet. The sun is out: it strikes the inside of the
+    // arch, which faces south-east, and leaves the faces towards the road in shade.
     case 'A45583S':
-      return { sun: paris(173, 11), haze: 0.9, strength: 2, sky: 0.95, environment: 0.81 }
+      return { sun: paris(173, 9.4), haze: 0.5, strength: 3.6, sky: 0.9, environment: 0.76 }
     // No sun reaches the round room, and the path behind it is bright.
     case 'A45586':
       return { sun: paris(173, 13), haze: 0.6, strength: 3.2, sky: 0.88, environment: 0.74 }

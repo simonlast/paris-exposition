@@ -40,6 +40,8 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 
 When a plate shows a wall square on, take its real veins. `tools/sevres_marble.py` turns the wall upright with the camera of the view and stores the distance to the edge of every vein, 2 mm to a pixel, beside a plain picture of the veins for afar. The shader in `src/south/sevresMarble.ts` keeps the edge sharp from any distance and adds grit, rust and hair veins that no plate can show. The same tool sews a sheet that repeats, for walls no plate shows.
 
+**More of the same stone than the plate shows.** Don't sew a sheet from pieces of a traced face and shrink it: every piece returns, and the veins turn into worms. Read the sizes and the lie of the veins from the plates and lay new ones by those rules, as `shells` in `tools/sevres_marble.py` does. Compare the drawn sheet with the tracing at the same scale before looking at the scene. Then measure red over blue, brightness and spread of the stone beside the plate: ours was a third too red and half as bright, and no judge had said so. About half of the veins are solid; an even rim round a hollow middle reads as a sticker.
+
 **Marble that comes from a photograph.** Up close its pixels show. Don't sharpen the picture: move the threshold between its dark and pale parts by the flecks of the scan, as `mirrorStreet` in `src/south/galleryPolish.ts` does for the French gallery. Turn slabs over, never mirror them.
 
 ## Worn edges
