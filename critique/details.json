@@ -7594,5 +7594,61 @@
       "name": "Hedges, chairs and ground",
       "box": [0, 0.76, 0.6, 1]
     }
+  ],
+  "A47177": [
+    {
+      "name": "Dome with its seams",
+      "box": [0.48, 0.05, 1, 0.3]
+    },
+    {
+      "name": "Climbers on the towers",
+      "box": [0.02, 0.22, 0.36, 0.6]
+    },
+    {
+      "name": "Climbers and bushes before the wall",
+      "box": [0.46, 0.24, 0.86, 0.62]
+    },
+    {
+      "name": "Bust, chair and white planters",
+      "box": [0.36, 0.5, 0.84, 0.8],
+      "walk": 3
+    },
+    {
+      "name": "Slatted bench and chairs",
+      "box": [0.02, 0.6, 0.42, 0.8],
+      "walk": 3
+    },
+    {
+      "name": "Rough cube, lawn and broken paving",
+      "box": [0.04, 0.76, 0.9, 1]
+    }
+  ],
+  "A47960S": [
+    {
+      "name": "Tower with nasturtiums at the right",
+      "box": [0.8, 0.06, 0.98, 0.76]
+    },
+    {
+      "name": "Gallery front with pierced beam and sign",
+      "box": [0.38, 0.42, 0.84, 0.64]
+    },
+    {
+      "name": "Statues before the gallery",
+      "box": [0.54, 0.6, 0.86, 0.8],
+      "walk": 4
+    },
+    {
+      "name": "Row of towers and bench",
+      "box": [0.1, 0.48, 0.42, 0.88]
+    },
+    {
+      "name": "Bust, chair and planter",
+      "box": [0.03, 0.66, 0.2, 0.92],
+      "walk": 3
+    },
+    {
+      "name": "Bush and flower bed in front",
+      "box": [0.4, 0.68, 0.98, 0.98]
+    }
   ]
 }
