@@ -386,7 +386,7 @@
         15.2
       ],
       "headWidth": [
-        11.0,
+        11,
         10.8
       ]
     },
@@ -427,7 +427,7 @@
     "ratios": {
       "plate": "bernard-danse-marble",
       "head": [
-        13.0,
+        13,
         13.1
       ],
       "headWidth": [
@@ -687,6 +687,54 @@
     "date": "2026-12-22",
     "before": "a4287313c9cec331"
   },
+  "dutch-east": {
+    "shape": "45123829db67a9cb",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3.5,
+    "worst": "1: the long arm sinks into lumpy ground",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-east.webp, a flat picture",
+      "bad": 4.5
+    },
+    "ratios": {
+      "plate": "A47175S, left head in percent of the panel, read by eye",
+      "head": [
+        9.9,
+        10.1
+      ],
+      "headWidth": [
+        10.7,
+        11.3
+      ]
+    },
+    "relief": true
+  },
+  "dutch-west": {
+    "shape": "bea64a0710a519a9",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3,
+    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-west.webp, a flat picture",
+      "bad": 3.5
+    },
+    "ratios": {
+      "plate": "A46154, percent of crown to hem, read by eye",
+      "head": [
+        18.5,
+        19.1
+      ],
+      "headWidth": [
+        27.1,
+        27.9
+      ]
+    },
+    "relief": true
+  },
   "eglise-east": {
     "shape": "b660fb1ea9b8a7ce",
     "verdict": "fail",
@@ -910,6 +958,32 @@
     "worst": "6: belly, hips and near thigh melt into the wall, the hand at left is a loose lump",
     "date": "2026-12-22"
   },
+  "pylon-prow": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "b555619766f907c3",
+    "bad": 3.5,
+    "worst": "5: the woman is faceted chunks without a face; the scroll is a blank loaf and the hull a melted sack without keel or planks. Blind in the scene, new against present: 3 against 4"
+  },
+  "pylon-trophy": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "2b9851f31d18352a",
+    "bad": 3,
+    "worst": "17: from below the face is a pitted lump and the parts hang as scraps; hair a dented helmet, ribbons thin as wire. Blind in the scene, new against present: 3 against 4"
+  },
   "tous-frieze": {
     "shape": "d79de08c9c2bbef6",
     "verdict": "pass",
@@ -965,53 +1039,5 @@
     "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
     "date": "2026-12-22",
     "before": "c8e36f2a7d45e28e"
-  },
-  "dutch-west": {
-    "shape": "bea64a0710a519a9",
-    "verdict": "fail",
-    "human": true,
-    "bad": 3,
-    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
-    "date": "2026-12-23",
-    "instead": {
-      "shape": "pays-bas-west.webp, a flat picture",
-      "bad": 3.5
-    },
-    "ratios": {
-      "plate": "A46154, percent of crown to hem, read by eye",
-      "head": [
-        18.5,
-        19.1
-      ],
-      "headWidth": [
-        27.1,
-        27.9
-      ]
-    },
-    "relief": true
-  },
-  "dutch-east": {
-    "shape": "45123829db67a9cb",
-    "verdict": "fail",
-    "human": true,
-    "bad": 3.5,
-    "worst": "1: the long arm sinks into lumpy ground",
-    "date": "2026-12-23",
-    "instead": {
-      "shape": "pays-bas-east.webp, a flat picture",
-      "bad": 4.5
-    },
-    "ratios": {
-      "plate": "A47175S, left head in percent of the panel, read by eye",
-      "head": [
-        9.9,
-        10.1
-      ],
-      "headWidth": [
-        10.7,
-        11.3
-      ]
-    },
-    "relief": true
   }
 }
