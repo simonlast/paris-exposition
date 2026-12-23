@@ -470,11 +470,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         for (const [a, b] of [
           [-landWest, quayWest],
           [quayEast, farWest.start],
-          [underTerraces.end, farBank.start],
         ]) {
-          // The tram runs in under the last ten metres. See river/tramway.ts.
-          const to = b === farBank.start ? b - 10 : b
-          groundBox((a + to) / 2, -10, -depth / 2, to - a, 10, depth, bankTones)
+          groundBox((a + b) / 2, -10, -depth / 2, b - a, 10, depth, bankTones)
           // The stone edge lies 1 cm proud of the gravel, or the two would flicker.
           quayBox((a + b) / 2, -9, -0.4, b - a, 9.01, 1.46, 0xb9a482)
         }
@@ -482,10 +479,22 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
           // The low platform under the terraces of Japan and Austria, and the wall behind it.
           const a = northApron.end,
             { end: b, back } = underTerraces
-          groundBox((a + b) / 2, -10, -(depth + back) / 2, b - a, 10, depth - back, bankTones)
+          // The tram runs in under the last ten metres. See river/tramway.ts.
+          groundBox((a + b) / 2 - 5, -10, -(depth + back) / 2, b - a - 10, 10, depth - back, bankTones)
+          groundSheet(b - 5, 0, -(23.6 + back) / 2, 10, 23.6 - back, bankTones)
           quayBox((a + b) / 2, -9, -back / 2, b - a, 3.015, back + 0.02, 0xb9a482)
           quayBox((a + b) / 2, -9, -back - 0.4, b - a, 8.98, 1.46, 0xb9a482)
-          quayBox(b + 0.4, -9, -back / 2, 0.86, 8.98, back, 0xb9a482)
+          // East of the terraces it lies open to the sky, as far as its end.
+          quayBox((b + farBank.quay) / 2, -9, -back / 2, farBank.quay - b, 3.015, back + 0.02, 0xb9a482)
+          // Pale and even from the air: gravel, up to the edge stones.
+          groundSheet(
+            (b + farBank.quay) / 2 - 0.7,
+            -5.974,
+            -(back - 2.8) / 2,
+            farBank.quay - b - 1.4,
+            back + 2,
+            bankTones,
+          )
         }
         {
           const { back, end } = farBank,
@@ -533,7 +542,7 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       const last = s > 0 ? turn : farBank.start
-      box((end + last) / 2, 0, 0, last - end, 1, 0.53, stone)
+      if (last > end) box((end + last) / 2, 0, 0, last - end, 1, 0.53, stone)
       for (let i = -870; i < turn; i += 8) {
         if (s < 0 && i > lowerQuayRun[0] && i < lowerQuayRun[1]) continue
         if (s > 0 && i > park[0] && i < park[1]) continue
@@ -565,14 +574,14 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
             projection(northApron.start),
             (slope * 180) / Math.PI,
             () => {
-              const run = farBank.start - northApron.start
+              const run = farBank.quay - northApron.start
               quayBox(run / 2, -9, -3.46, run, 3.015, 6.93, 0xb9a482)
               quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
             },
           )
         }
         for (let i = -101; i <= 103; i += 5) {
-          if (i < skip - 103 || (northeast && along + i > farBank.start - 1)) continue
+          if (i < skip - 103 || (northeast && along + i > farBank.quay - 1)) continue
           if (northeast) {
             box(i, -6, projection(along + i) - 0.65, 0.37, 0.62, 0.4, dark)
           } else {
@@ -595,6 +604,8 @@ export function landscape(scene: T.Scene, leaves: FoliageTextures, bank: T.MeshS
         // The roller coaster and its long front stand here (A45420S, A48036S).
         if (s > 0 && x < -180) trees.pop()
       }
+      // Two estimated trees made way for the tram behind the low quay.
+      else if (s < 0 && x > farBank.start && x < farBank.quay) for (let i = 0; i < 117; i++) rnd()
       // The terraces of Japan and Austria take the place of four of the lamps by the river.
       else if (open(x, z) && !(s < 0 && x > 50 && x < 110)) lamp(x, z)
     }

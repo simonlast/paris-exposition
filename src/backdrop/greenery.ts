@@ -172,7 +172,7 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
           `float px=length(fwidth(vLeaf));
           float a=noise2(vLeaf.xy*1.1+vLeaf.z*.9), b=noise2(vLeaf.zy*2.9+vLeaf.x*2.3), c=noise2(vLeaf.xz*6.1+vLeaf.y*5.);
           float leaf=mix(a*.45+b*.33+c*.22,.5,smoothstep(.5,3.,px)*.55);
-          vec3 green=mix(vec3(.036,.066,.022),vec3(.064,.094,.031),vHue);
+          vec3 green=mix(vec3(.024,.037,.017),vec3(.041,.052,.023),vHue);
           diffuseColor.rgb=green*(.28+1.45*leaf)*smoothstep(-.1,.75,vUp);
           if(vUp<.36) diffuseColor.rgb=vec3(.055,.046,.038);`,
         )
