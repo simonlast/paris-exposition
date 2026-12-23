@@ -57,19 +57,14 @@
   },
   "alpes-grapes": {
     "shape": "18fb49890365e185",
+    "before": "18fb49890365e185",
     "verdict": "pass",
     "bad": 1.5,
     "worst": "12: the left forearm comes in from the edge, as in A46198, where the frame covers it",
     "ratios": {
       "plate": "A46198",
-      "head": [
-        11.3,
-        11.3
-      ],
-      "headWidth": [
-        17.9,
-        18
-      ]
+      "head": [11.3, 11.3],
+      "headWidth": [17.9, 18]
     },
     "date": "2026-12-23"
   },
@@ -81,68 +76,68 @@
     "date": "2026-12-23"
   },
   "asie-beast": {
-    "shape": "56dcf8e6fddd0c86",
+    "shape": "c7e96ed187c6944f",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "15: smudged muzzle, a smooth body without detail",
-    "date": "2026-12-22",
+    "bad": 1.5,
+    "worst": "15: the body is soft, the tail a plain post",
+    "date": "2026-12-23",
     "instead": {
-      "shape": "f7508b62433d19b0",
-      "bad": 2.5
-    }
-  },
-  "asie-beast-south": {
-    "shape": "fa9e6f6d911aaa91",
-    "verdict": "fail",
-    "bad": 2,
-    "worst": "15: smudged muzzle, a smooth body without detail",
-    "date": "2026-12-22",
-    "instead": {
-      "shape": "50ad922aa522aeb7",
-      "bad": 2.5
-    }
-  },
-  "asie-dragon": {
-    "shape": "e07fbdb02b8025b9",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "15: the upper figures are soft and flat beside the sharp studs",
-    "date": "2026-12-22",
-    "instead": {
-      "shape": "cd14ad36ed0ed867",
+      "shape": "56dcf8e6fddd0c86",
       "bad": 3.5
     }
   },
-  "asie-porch-middle": {
-    "shape": "ec28853ac38c2ae0",
+  "asie-beast-south": {
+    "shape": "0c3c03b0054207f1",
+    "verdict": "fail",
+    "bad": 1.5,
+    "worst": "15: the body is little modelled, the tail a flat strip",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "fa9e6f6d911aaa91",
+      "bad": 3.5
+    }
+  },
+  "asie-dragon": {
+    "shape": "c58efe3c0866d9e8",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: heads and bodies dissolve into blurred shapes close up",
-    "date": "2026-12-22",
+    "worst": "15: soft foliage without a carved edge",
+    "date": "2026-12-23",
     "instead": {
-      "shape": "108e7cbcf83445f0",
+      "shape": "e07fbdb02b8025b9",
+      "bad": 3
+    }
+  },
+  "asie-porch-middle": {
+    "shape": "6ebdc20519c1a1f5",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "15: the body in the centre is a lump without limbs or head",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "ec28853ac38c2ae0",
       "bad": 3.5
     }
   },
   "asie-porch-north": {
-    "shape": "cf7ef3bc63988b43",
+    "shape": "85d2ed39aadec7ac",
     "verdict": "fail",
     "bad": 3,
-    "worst": "15: smooth mounds, nothing to identify",
-    "date": "2026-12-22",
+    "worst": "6: a smooth ball at the left belongs to no body",
+    "date": "2026-12-23",
     "instead": {
-      "shape": "7a1de04aa2fd0457",
-      "bad": 4
+      "shape": "cf7ef3bc63988b43",
+      "bad": 3.5
     }
   },
   "asie-porch-south": {
-    "shape": "3940834a601b004b",
+    "shape": "481e8b69825fd94e",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "15: the figure reads but is blurred",
-    "date": "2026-12-22",
+    "bad": 3,
+    "worst": "15: a faceted chip for a head, no face",
+    "date": "2026-12-23",
     "instead": {
-      "shape": "bae986cb5c59ce6d",
+      "shape": "3940834a601b004b",
       "bad": 3.5
     }
   },
@@ -184,14 +179,8 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [
-        18.7,
-        19.1
-      ],
-      "headWidth": [
-        31.1,
-        30.4
-      ]
+      "head": [18.7, 19.1],
+      "headWidth": [31.1, 30.4]
     },
     "bad": 2,
     "worst": "12: his side is a plain mass",
@@ -199,7 +188,8 @@
     "instead": {
       "shape": "191dc5ec7f9a4573",
       "bad": 3.5
-    }
+    },
+    "before": "379fc8de65451b4b"
   },
   "belgian-front-greeting": {
     "shape": "3f7bfd600e2fc69c",
@@ -207,14 +197,8 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [
-        32,
-        32.9
-      ],
-      "headWidth": [
-        28.6,
-        30
-      ]
+      "head": [32, 32.9],
+      "headWidth": [28.6, 30]
     },
     "bad": 2,
     "worst": "2: the lower arm drops, in the plate it is pushed out at the elbow",
@@ -222,7 +206,8 @@
     "instead": {
       "shape": "0d7099076e55a381",
       "bad": 3.5
-    }
+    },
+    "before": "3f7bfd600e2fc69c"
   },
   "belgian-front-labourers": {
     "shape": "d2553dbc5b5bbf36",
@@ -230,14 +215,8 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [
-        32,
-        30.3
-      ],
-      "headWidth": [
-        22.9,
-        23.7
-      ]
+      "head": [32, 30.3],
+      "headWidth": [22.9, 23.7]
     },
     "bad": 2,
     "worst": "below, 60 degrees off: neighbouring bodies pile into each other",
@@ -245,7 +224,8 @@
     "instead": {
       "shape": "6912597baa4f9cbb",
       "bad": 3.5
-    }
+    },
+    "before": "d2553dbc5b5bbf36"
   },
   "belgian-front-reclining": {
     "shape": "fbff936e892c8f8e",
@@ -253,14 +233,8 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [
-        34.5,
-        35
-      ],
-      "headWidth": [
-        29,
-        29.2
-      ]
+      "head": [34.5, 35],
+      "headWidth": [29, 29.2]
     },
     "bad": 2,
     "worst": "from 60 degrees: hair and shoulder are plain at the side",
@@ -268,7 +242,8 @@
     "instead": {
       "shape": "a15492aad0d828e3",
       "bad": 3.5
-    }
+    },
+    "before": "fbff936e892c8f8e"
   },
   "belgian-front-seated": {
     "shape": "1f3205a502ca373c",
@@ -276,14 +251,8 @@
     "human": true,
     "ratios": {
       "plate": "A48040S and A48041S, centimetres",
-      "head": [
-        45.9,
-        46.6
-      ],
-      "headWidth": [
-        36.9,
-        37.3
-      ]
+      "head": [45.9, 46.6],
+      "headWidth": [36.9, 37.3]
     },
     "bad": 2,
     "worst": "from below: the raised knee reads as a club",
@@ -291,7 +260,8 @@
     "instead": {
       "shape": "a1050ee8af25aca4",
       "bad": 3.5
-    }
+    },
+    "before": "1f3205a502ca373c"
   },
   "belgian-greeting": {
     "shape": "0d7099076e55a381",
@@ -365,8 +335,59 @@
     "date": "2026-12-22",
     "before": "7f23b496aa6190f8"
   },
+  "bernard-left": {
+    "shape": "7952ff219cd1f47b",
+    "excepted": "7952ff219cd1f47b",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "6: smooth blank heads in the seated group beside sharply carved dancers. 3.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-nantes",
+      "head": [15.2, 15.2],
+      "headWidth": [13.0, 13.7]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A46160, public/paintings/bernard-left.webp until release 31",
+      "bad": 3.5
+    }
+  },
+  "bernard-middle": {
+    "shape": "fb014098dfd32946",
+    "excepted": "fb014098dfd32946",
+    "verdict": "pass",
+    "bad": 1,
+    "worst": "15: the hand on the partner's back is a fingerless mitten",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-paris",
+      "head": [12.8, 12.8],
+      "headWidth": [12.9, 12.8]
+    }
+  },
+  "bernard-right": {
+    "shape": "7636547971db5a29",
+    "excepted": "7636547971db5a29",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "15: the pair behind the middle dancer have slab skirts and hollow faces, the right end is bare. 2.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-nantes",
+      "head": [11.8, 12.0],
+      "headWidth": [12.9, 13.4]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
+      "bad": 4
+    }
+  },
   "bernard-round-left": {
     "shape": "f9b3121f75eb5499",
+    "excepted": "f9b3121f75eb5499",
     "verdict": "fail",
     "bad": 3,
     "worst": "14: the musicians' heads are blank and their bodies run together",
@@ -374,14 +395,8 @@
     "human": true,
     "ratios": {
       "plate": "nav-4D28255",
-      "head": [
-        13.7,
-        13.95
-      ],
-      "headWidth": [
-        13.7,
-        14.4
-      ]
+      "head": [13.7, 13.95],
+      "headWidth": [13.7, 14.4]
     },
     "instead": {
       "shape": "flat figures drawn in code",
@@ -390,6 +405,7 @@
   },
   "bernard-round-middle": {
     "shape": "075e6a912638639e",
+    "excepted": "075e6a912638639e",
     "verdict": "fail",
     "bad": 2,
     "worst": "15: faces and hands are smeared",
@@ -397,14 +413,8 @@
     "human": true,
     "ratios": {
       "plate": "nav-4D28255",
-      "head": [
-        13.7,
-        13.95
-      ],
-      "headWidth": [
-        13.7,
-        14.4
-      ]
+      "head": [13.7, 13.95],
+      "headWidth": [13.7, 14.4]
     },
     "instead": {
       "shape": "flat figures drawn in code",
@@ -413,6 +423,7 @@
   },
   "bernard-round-right": {
     "shape": "a80023b4d17b93ec",
+    "excepted": "a80023b4d17b93ec",
     "verdict": "fail",
     "bad": 2.5,
     "worst": "15: the two women at the right have no eyes",
@@ -420,14 +431,8 @@
     "human": true,
     "ratios": {
       "plate": "nav-4D28255",
-      "head": [
-        13.7,
-        13.95
-      ],
-      "headWidth": [
-        13.7,
-        14.4
-      ]
+      "head": [13.7, 13.95],
+      "headWidth": [13.7, 14.4]
     },
     "instead": {
       "shape": "flat figures drawn in code",
@@ -474,12 +479,15 @@
     "ornament": true
   },
   "colonial-gable": {
-    "shape": "d6da8d2c852040c2",
-    "verdict": "pass",
+    "shape": "bf40df32ace4d2a0",
+    "verdict": "fail",
     "bad": 2,
-    "worst": "15: the heads of the two beasts are soft and run into the scrolls",
-    "date": "2026-12-22",
-    "animal": true
+    "worst": "15: the beasts' heads break into dark pits",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "d6da8d2c852040c2",
+      "bad": 2.5
+    }
   },
   "colonial-lion": {
     "shape": "cb20e23ccb27bccf",
@@ -502,14 +510,8 @@
     "worst": "7: open seam along the shoulders",
     "ratios": {
       "plate": "PH73550",
-      "head": [
-        23,
-        23
-      ],
-      "headWidth": [
-        20.5,
-        21.3
-      ]
+      "head": [23, 23],
+      "headWidth": [20.5, 21.3]
     },
     "date": "2026-12-23"
   },
@@ -528,35 +530,24 @@
     "worst": "7: hollow and plain behind, the neck a post",
     "ratios": {
       "plate": "PH73563",
-      "head": [
-        21.7,
-        21.3
-      ],
-      "headWidth": [
-        17.5,
-        16.6
-      ]
+      "head": [21.7, 21.3],
+      "headWidth": [17.5, 16.6]
     },
     "date": "2026-12-23"
   },
   "court-builder": {
     "shape": "6e0994f2691f13ba",
-    "verdict": "pass",
+    "verdict": "waiting",
     "human": true,
     "ratios": {
       "plate": "A47122S and A47125S",
-      "head": [
-        12.6,
-        12.9
-      ],
-      "headWidth": [
-        12.6,
-        13.1
-      ]
+      "head": [12.6, 12.9],
+      "headWidth": [12.6, 13.1]
     },
     "bad": 1.5,
     "worst": "at 60 degrees: hair and cloth end in square steps at the left edge; the nose is too sharp close up",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "before": "6e0994f2691f13ba"
   },
   "court-elephant": {
     "shape": "c836b4aeee6151f6",
@@ -580,14 +571,8 @@
     "human": true,
     "ratios": {
       "plate": "A47965S",
-      "head": [
-        14.4,
-        14.3
-      ],
-      "headWidth": [
-        12.9,
-        13.3
-      ]
+      "head": [14.4, 14.3],
+      "headWidth": [12.9, 13.3]
     },
     "bad": 3.5,
     "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
@@ -619,22 +604,17 @@
   },
   "gallery-basket-girl": {
     "shape": "0cf969c9d87ec3f2",
-    "verdict": "pass",
+    "verdict": "waiting",
     "human": true,
     "ratios": {
       "plate": "A47113",
-      "head": [
-        16,
-        16.4
-      ],
-      "headWidth": [
-        17.8,
-        18.1
-      ]
+      "head": [16, 16.4],
+      "headWidth": [17.8, 18.1]
     },
     "bad": 1.5,
     "worst": "10: right hand and flowers melt into one clump",
-    "date": "2026-12-22"
+    "date": "2026-12-22",
+    "before": "0cf969c9d87ec3f2"
   },
   "hanak": {
     "shape": "1a5623e43adf6b07",
@@ -645,22 +625,17 @@
   },
   "honour-dance": {
     "shape": "432ed4da08393d66",
-    "verdict": "pass",
+    "verdict": "waiting",
     "bad": 1.5,
     "worst": "15: the first bundle covers the crown of its carrier",
     "date": "2026-12-22",
     "human": true,
     "ratios": {
       "plate": "A46138S",
-      "head": [
-        13.2,
-        13.5
-      ],
-      "headWidth": [
-        11.4,
-        10.8
-      ]
-    }
+      "head": [13.2, 13.5],
+      "headWidth": [11.4, 10.8]
+    },
+    "before": "432ed4da08393d66"
   },
   "honour-seven": {
     "shape": "62d2e697b63dd424",
@@ -671,19 +646,14 @@
     "human": true,
     "ratios": {
       "plate": "CNAM-III-5",
-      "head": [
-        15.3,
-        15.8
-      ],
-      "headWidth": [
-        12.5,
-        12.5
-      ]
+      "head": [15.3, 15.8],
+      "headWidth": [12.5, 12.5]
     },
     "instead": {
       "shape": "d99cf49d485a2861",
       "bad": 4
-    }
+    },
+    "before": "62d2e697b63dd424"
   },
   "honour-trades": {
     "shape": "b29e2a30dd95379a",
@@ -694,19 +664,14 @@
     "human": true,
     "ratios": {
       "plate": "A46338S",
-      "head": [
-        12.2,
-        12.2
-      ],
-      "headWidth": [
-        11,
-        11.2
-      ]
+      "head": [12.2, 12.2],
+      "headWidth": [11, 11.2]
     },
     "instead": {
       "shape": "7f04fc0ce9a3039a",
       "bad": 3.5
-    }
+    },
+    "before": "b29e2a30dd95379a"
   },
   "italy-niche-left": {
     "shape": "60060022803218e2",
@@ -718,7 +683,7 @@
   },
   "italy-niche-right": {
     "shape": "ce748304d330a1eb",
-    "verdict": "pass",
+    "verdict": "waiting",
     "bad": 1,
     "worst": "10: the bent leg ends in a point of cloth",
     "date": "2026-12-22",
@@ -742,7 +707,7 @@
   },
   "lambert-mother": {
     "shape": "e415cb0a889e64a7",
-    "verdict": "pass",
+    "verdict": "waiting",
     "bad": 2,
     "worst": "8: the child's raised arm hangs like a bag, heels are round knobs",
     "date": "2026-12-22",
@@ -782,20 +747,15 @@
   },
   "petit-lance": {
     "shape": "83fd45330b914b25",
+    "before": "83fd45330b914b25",
     "verdict": "pass",
     "bad": 2.5,
     "worst": "16: from her right the face is a smeared edge without readable eye or mouth. No joint fault, ranked above the mother and child",
     "date": "2026-12-22",
     "ratios": {
       "plate": "Guérinet 1900, plate 18, laid flat",
-      "head": [
-        18.5,
-        19
-      ],
-      "headWidth": [
-        19.5,
-        19.6
-      ]
+      "head": [18.5, 19],
+      "headWidth": [19.5, 19.6]
     }
   },
   "petit-tympanum-high": {

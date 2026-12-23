@@ -2,7 +2,7 @@ import * as T from 'three'
 import { box, flagstone, group, relief } from '../kit.ts'
 import { clamp, dice, ease, fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
 import { spot } from './atlas.ts'
-import { Carver, chestRing, chest, drawn, niche, panel, raised, type P } from './carving.ts'
+import { Carver, chestRing, chest, drawn, lattice, niche, panel, raised, type P } from './carving.ts'
 import { field } from './scrolls.ts'
 import { gallery as clichy } from '../clichySites.ts'
 import { floorAt, galerie, walk } from './layout.ts'
@@ -395,11 +395,14 @@ function leafy(seed: number) {
   return fuse(...parts)
 }
 
-function carved(fine: boolean) {
-  const k = new Carver()
-  if (fine) raised(k, 0, pitch)
-  else drawn(k, 0, pitch)
-  return k
+// One stretch of the front: carved, carved with fewer facets, and drawn.
+function stretch(name: string, from: number, to: number) {
+  const [near, mid, far] = [new Carver(), new Carver(), new Carver()]
+  for (const k of [near, mid]) lattice(k, from, to)
+  raised(near, from, to)
+  raised(mid, from, to, true)
+  drawn(far, from, to)
+  return [near.build(name), mid.build(name + ', simpler'), far.build(name + ', drawn')]
 }
 function crown() {
   const k = new Carver()
@@ -463,6 +466,14 @@ function finish({ map, relief: slope }: Chart) {
         metalnessFactor=.42*leafed*(1.-dark);
         roughnessFactor=mix(mix(.62,.4,leafed),.24,dark);`,
       )
+      // Carved pieces have their own slopes. The drawn ones are for the trellis,
+      // the mosaic and the front seen from afar.
+      .replace(
+        '#include <normal_fragment_maps>',
+        `vec3 carved=normal;
+        #include <normal_fragment_maps>
+        normal=normalize(mix(carved,normal,vColor.a));`,
+      )
   }
   return gold
 }
@@ -479,17 +490,17 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   const rise = (i: number) => (floorAt(first + (i + 1) * pitch) - floorAt(first + i * pitch)) / pitch
   const levels = [...Array(bays + 1)].map((_, i) => floorAt(first + i * pitch))
   const floor = new T.InstancedMesh(mosaic(), material, bays)
-  // Two densities. Near bays carry real relief; the drawing on it is the same.
-  const near = carved(true).build('gallery fascia'),
-    far = carved(false).build('gallery fascia, drawn'),
+  const bay = stretch('gallery fascia', 0, pitch),
     crowns = new T.InstancedMesh(crown().build('gallery crown'), material, bays + 1)
-  const add = (a: T.BufferGeometry, b: T.BufferGeometry, m: T.Matrix4, reach: number, cast: boolean) => {
+  // Each bead and leaf keeps its own shape until it stands out by less than half
+  // a pixel. Only beyond that is the front a drawing.
+  const add = (shapes: T.BufferGeometry[], m: T.Matrix4) => {
     const lod = new T.LOD()
     m.decompose(lod.position, lod.quaternion, lod.scale)
-    for (const [g, d] of [[a, 0], [b, reach]] as const) {
-      const mesh = new T.Mesh(g, material)
+    for (const [i, d] of [0, 17, 75].entries()) {
+      const mesh = new T.Mesh(shapes[i], material)
       mesh.receiveShadow = true
-      mesh.castShadow = cast
+      mesh.castShadow = false
       // A shear of one in six hundred, too fine for the LOD's own frame.
       mesh.userData.customFinish = true
       lod.addLevel(mesh, d, 0.06)
@@ -501,7 +512,7 @@ export function boutiques(scene: T.Scene, charts: Chart) {
     m.makeTranslation(i * pitch, levels[i], 0)
     m.elements[1] = rise(i)
     floor.setMatrixAt(i, m)
-    add(near, far, new T.Matrix4().makeTranslation(i * pitch, levels[i], 0), 17, false)
+    add(bay, new T.Matrix4().makeTranslation(i * pitch, levels[i], 0))
   }
   for (let i = 0; i <= bays; i++) crowns.setMatrixAt(i, m.makeTranslation(i * pitch, levels[i], 0))
   crowns.receiveShadow = crowns.castShadow = true
@@ -518,23 +529,14 @@ export function boutiques(scene: T.Scene, charts: Chart) {
     ['north', -end, -Math.PI / 2, levels[0]],
     ['south', bays * pitch + end, Math.PI / 2, levels[bays]],
   ] as const) {
-    const k = new Carver(),
-      flat = new Carver()
     const from = name === 'north' ? 0.9 - returned : -0.9,
       to = name === 'north' ? 0.9 : returned - 0.9
-    raised(k, from, to)
-    drawn(flat, from, to)
     const at = new T.Matrix4().makeRotationY(turn).setPosition(x, level, name === 'north' ? -0.9 : -0.9)
-    add(k.build('gallery end ' + name), flat.build('gallery end, drawn'), at, 17, false)
+    add(stretch('gallery end ' + name, from, to), at)
   }
   // Short stretches over the end piers.
-  for (const [from, to, i] of [[-end, 0, 0], [0, end, bays]] as const) {
-    const k = new Carver(),
-      flat = new Carver()
-    raised(k, from, to)
-    drawn(flat, from, to)
-    add(k.build('gallery corner'), flat.build('gallery corner, drawn'), new T.Matrix4().makeTranslation(i * pitch, levels[i], 0), 17, false)
-  }
+  for (const [from, to, i] of [[-end, 0, 0], [0, end, bays]] as const)
+    add(stretch('gallery corner', from, to), new T.Matrix4().makeTranslation(i * pitch, levels[i], 0))
   scene.add(frame)
 
   for (let i = 0; i <= bays; i++)

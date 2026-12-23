@@ -110,6 +110,7 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Shape: TRELLIS from the cut-out of A47113, read into one distance field. Outline within 4% of the plate. The hair is carved into the field from the outline in the plate, the block squared.
 - Size, from the slabs of the wall behind her in A47113: 1.58 m with her block, on a pedestal 0.52 m wide and 1.12 m high.
 - Seen: outline, bob with a straight fringe, long nose, cape to the thigh with its two front edges, basket on an octagonal pillar, robe, block. Inferred: lids, mouth, strands of hair, the kinds of flower, and the whole back, where the pleats of the cape run on.
+- Place: post 14 in June. In September she stood between two mosaics, where is not known.
 
 ## The Burning Man by Anton Hanak, Austria
 

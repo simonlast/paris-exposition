@@ -354,10 +354,11 @@ export const bellLamps = [{ x: 47.65, z: 140.07, turn: 30 }]
 export const signposts = [{ x: 30.3, z: 148.15, facing: 236 }]
 
 // A45525. White timber stand beyond the Italian pavilion, seen across the
-// avenue. A45534 looks past Britain at a darker one under the chestnuts.
+// avenue. A45534 looks past Britain at a darker one under the chestnuts, whose
+// width and SOUVENIRS board are in A47918S and A47919S.
 export const kiosks = [
   { x: -33.43, z: -135.95, facing: 62, w: 2.3, d: 1.5, h: 2.5, dark: false },
-  { x: -44.1, z: -104.8, facing: 92, w: 2.5, d: 2.1, h: 3.2, dark: true },
+  { x: -44.1, z: -103.9, facing: 92, w: 3.5, d: 2.1, h: 3.5, dark: true },
 ]
 
 // A45578S. On the turf before the Mulhouse hedge.

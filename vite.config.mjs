@@ -47,6 +47,14 @@ export default defineConfig(({ command, isPreview }) => {
         configResolved(config) {
           output = resolve(config.root, config.build.outDir)
         },
+        // A new icon in the tab gets a new address too.
+        transformIndexHtml: {
+          order: 'post',
+          handler(html) {
+            const marks = contents(import.meta.dirname)
+            return html.replace(/"(?:\.\/)?(icons\/[^"?]+)"/g, (_, name) => `"./${name}?${marks[name]}"`)
+          },
+        },
         // A page compares itself with this file when it opens. See src/release.ts.
         closeBundle() {
           const build = process.env.VITE_BUILD?.slice(0, 12)

@@ -1270,7 +1270,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | 07 | fail | fail | one bay repeated, blank end wall |
 | 08 | fail | fail | spiky sprigs instead of a clipped hedge |
 
-**Next:** The dancers are soft: legs and cloth melt into the ground, and the faces are blank.
+**Next:** The seated group at the left end of the dance is smoother than the rest: its only clear photograph is small.
 
 ## A46172S
 
@@ -2556,7 +2556,7 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 | 04 buildings beyond | fail | fail | Pedestal, shrub and orange fence in the way |
 | 05 paving and forecourt | fail | fail | Grit without a joint, tall daisies |
 
-**Next:** The foreground is a tall meadow of daisies. The photograph has low, dark clumps with gaps.
+**Next:** The flowers are brighter against their leaves than in the photograph, and the kerb of Lambert's lawn shows behind the northern band.
 
 ## A46163S
 
@@ -3186,14 +3186,14 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 
 ## A46158S
 
-**French gallery · Court of the furniture makers** · matters 5 of 5
+**French gallery · First court and class 7** · matters 5 of 5
 
 | Photograph |  |
 |---||
 | <img src="../../public/photos/thumbs/A46158S.webp" width="300" alt="Photograph A46158S"> |  |
 | Outline score |  |
 
-**Next:** The porch is about 12 % too low. The tower, the window, the gable and the door all fall in line with the photograph, but the posts and the roof do not reach high enough.
+**Next:** The painted panel at the right edge shows only as a strip in the photograph. Its place is plain here.
 
 ## A46179S
 

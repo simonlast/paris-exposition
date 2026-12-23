@@ -7,7 +7,7 @@ import { shop } from '../south/goldscheiderSites.ts'
 import { poland as polish } from '../cours/poland.ts'
 import { czechSite } from '../cours/plan.ts'
 import { bannerTop, form, site } from '../south/louvreSites.ts'
-import { czechKiosk, czechName, evolution, laStele, polandFront, polandGate } from './abroad.ts'
+import { czechKiosk, czechName, evolution, laStele, souvenirs, polandFront, polandGate } from './abroad.ts'
 import { louvreBanner, louvreBannerName, louvreName } from './louvre.ts'
 import { rise } from '../albert/eglisePlan.ts'
 import { outerFrames } from '../outer/frames.ts'
@@ -17,6 +17,7 @@ import { bayLetter } from './britain.ts'
 import { givers, giversRule, makers, panels, verseBlue, verseRed } from './eglise.ts'
 import { tourismBoard, tourismDown } from './tourism.ts'
 import { notice, tourist } from '../outer/tourism.ts'
+import { kiosks } from '../life/sites.ts'
 import { spread } from './block.ts'
 import { inscribe, type Sign } from './relief.ts'
 
@@ -115,7 +116,12 @@ function britain() {
     })
   })
 }
+function souvenir() {
+  const { x, z, facing, d } = kiosks[1]
+  group(x, 0, z, facing - 180, () => inscribe('souvenirs', souvenirs, 0, 2.45, d / 2 + 0.0355))
+}
 export function placeSigns() {
+  souvenir()
   britain()
   tourism()
   eglise()

@@ -10,6 +10,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Place } from '../model.ts'
 import { both, group, relief, sized } from '../kit.ts'
 import { exitPlate, plaque } from '../signs/diamond.ts'
+import { solid } from '../signs/solid.ts'
+import { taillerie } from '../signs/taillerie.ts'
 import { clamp, fuse, painted, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { cloud, mix, shade } from './plumet.ts'
 import { lift, lifted } from './lifts.ts'
@@ -217,6 +219,9 @@ const upperBlind = () =>
   )
 const workshop = (show: 'letters' | 'shown') =>
   lifted([lift(show, 0, sill, 2.28, rail - sill, wall - 0.07)])
+// The painted words stand on the glass itself, a hand in front of the workshop. A47093S has
+// traces of the same lines on the next window.
+const words = () => painted(solid(taillerie(), 0, 0).translate(0, sill, wall - 0.033), 0xf1ecdc)
 const windowPane = () => clear([pane(2.26, rail - sill, 0, sill, wall - 0.035)])
 
 function doorFrame() {
@@ -739,7 +744,10 @@ function pavilion() {
         const show: Show = k < 4 ? 'blind' : k % 2 ? 'shown' : 'letters'
         whole('window', windowFrame)
         whole('window-back' + (show === 'blind'), () => windowBack(show))
-        if (show !== 'blind') whole('workshop-' + show, () => workshop(show))
+        if (show !== 'blind') {
+          whole('workshop-' + show, () => workshop(show))
+          whole('words', words)
+        }
         whole('window-pane', windowPane)
         if (k > 4) whole('rolled-blind', rolledBlind)
       }

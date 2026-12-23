@@ -37,7 +37,7 @@ export function colonialHit(px: number, pz: number, pad: number) {
 
 // Casts of tools/colonial.py: plate metres, foot and the bearing of the wall.
 // `turn` marks the copy that closes the back of a free ornament.
-export type Cast = { cast: string; stuff: 'jade' | 'moss' | 'mossPlate' | 'gilt'; u: number; v: number; y: number; bearing: number }
+export type Cast = { cast: string; stuff: 'jade' | 'moss' | 'mossPlate' | 'glazed' | 'gilt'; u: number; v: number; y: number; bearing: number }
 const north = (cast: string, u: number, y: number, out: number, stuff: Cast['stuff'] = 'jade'): Cast => ({ cast, stuff, u, v: colonial.front - out, y, bearing: 180 })
 // An ornament that is seen from both sides is two casts back to back. Their
 // flat backs meet inside.
@@ -46,19 +46,19 @@ const free = (cast: string, u: number, v: number, y: number, mirrored: boolean, 
   { cast: cast + (mirrored ? '' : '-right'), stuff, u, v, y, bearing: 0 },
 ]
 export const casts: Cast[] = [
-  north('gable', 5.85, 9.61, 0, 'mossPlate'),
-  north('band', 5.8, 5.52, 0.02),
+  north('gable', 5.85, 9.61, 0, 'glazed'),
+  north('band', 5.8, 5.52, 0.02, 'glazed'),
   north('lattice-low', 7.25, 6.07, 0),
   north('lattice-low', 4.39, 6.07, 0),
   north('lattice-side', 7.255, 7.32, 0),
   north('lattice-side', 4.385, 7.32, 0),
   north('lattice-top', 5.82, 7.86, 0),
-  north('tablet', 5.82, 3.46, 0.12, 'gilt'),
-  north('fret', 5.795, 3.07, 0.15),
-  north('strip', 7.245, 0.88, 0.2),
-  north('strip', 4.315, 0.88, 0.2),
-  north('square', 7.24, 3.06, 0.2),
-  north('square', 4.32, 3.06, 0.2),
+  north('tablet', 5.82, 3.46, 0.12, 'glazed'),
+  north('fret', 5.795, 3.07, 0.15, 'glazed'),
+  north('strip', 7.245, 0.88, 0.2, 'glazed'),
+  north('strip', 4.315, 0.88, 0.2, 'glazed'),
+  north('square', 7.24, 3.06, 0.2, 'glazed'),
+  north('square', 4.32, 3.06, 0.2, 'glazed'),
   ...free('scroll', 6.72, 8.85, 10.4, false),
   ...free('scroll', 4.98, 8.85, 10.4, true),
   ...free('ridge', 15.915, colonial.ridge.z, 13.6, false),
@@ -66,5 +66,5 @@ export const casts: Cast[] = [
   ...free('lion', 3.3, 8.2, 4.55, true, 'mossPlate'),
   ...free('lion', 8.34, 8.2, 4.55, false, 'mossPlate'),
   // The belt runs on over the end bays of the wings.
-  ...[-6.47, 18.07].map((u): Cast => ({ cast: 'band-short', stuff: 'jade', u, v: colonial.wing, y: 5.73, bearing: 180 })),
+  ...[-6.47, 18.07].map((u): Cast => ({ cast: 'band-short', stuff: 'glazed', u, v: colonial.wing, y: 5.73, bearing: 180 })),
 ]
