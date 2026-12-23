@@ -57,11 +57,13 @@ export function plinth() {
 }
 
 // Flat bands with a fillet in each groove, on the faces that stand free of a wall.
-export const reeded = (half: number, n: number, floors = false) => () => {
-  const g = new Shape(floors)
-  g.pleats(-half + 0.015, half - 0.015, 0.24, cap, n)
-  return g.geometry()
-}
+export const reeded =
+  (half: number, n: number, floors = false) =>
+  () => {
+    const g = new Shape(floors)
+    g.pleats(-half + 0.015, half - 0.015, 0.24, cap, n)
+    return g.geometry()
+  }
 
 // Three tiers of water. Each side is a sheet of reeds that rolls over at the
 // top. A narrow bundle rises in the hollow at each corner, as in A47920.
@@ -134,7 +136,11 @@ export function head(floors = false) {
       const bulge = (k: number) => 0.8 * r * (Math.sqrt(1 - k * k) - 0.75)
       for (let i = 0; i < n; i++) {
         const x = -half + w * (i + 0.5)
-        g.sheet(rows.map(([o, y]) => [-1, -0.8, 0, 0.8, 1].map((k) => [x + k * (w / 2), t.y + y, o + bulge(k)])))
+        g.sheet(
+          rows.map(([o, y]) =>
+            [-1, -0.8, 0, 0.8, 1].map((k) => [x + k * (w / 2), t.y + y, o + bulge(k)]),
+          ),
+        )
         if (!i) continue
         const line = x - w / 2
         g.sunk(line - w * 0.055, line + w * 0.055, t.y + 0.1, t.y + t.h - roll, bulge(0.88))
@@ -178,23 +184,24 @@ export function head(floors = false) {
         const [from, to] = sx * sz > 0 ? [p, q] : [q, p]
         const long = Math.hypot(to[0] - from[0], to[1] - from[1])
         const angle = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
-        // Reeds that run up in a hollow curve, fan out and fall over at the lip.
+        // Reeds that run up in a hollow curve, fan out and fall over at the lip. They fill the corner
+        // from sheet to sheet, pale between fine dark lines (RP-F-2012-96-155).
         const n = level === 2 ? 4 : 6
         const high = t.h * lip
         const curve = [
-          [-below, -0.075, 0.9],
-          [high * 0.35, -0.085, 0.9],
-          [high * 0.66, -0.095, 0.92],
-          [high * 0.84, -0.075, 0.97],
-          [high * 0.94, -0.03, 1],
-          [high, 0.025, 1],
-          [high + 0.022, 0.034, 1],
-          [high + 0.036, 0.018, 1],
+          [-below, -0.045, 1.02],
+          [high * 0.35, -0.05, 1.02],
+          [high * 0.66, -0.055, 1.02],
+          [high * 0.84, -0.035, 1.02],
+          [high * 0.94, 0.005, 1.03],
+          [high, 0.05, 1.04],
+          [high + 0.022, 0.058, 1.04],
+          [high + 0.036, 0.04, 1.03],
           [high + 0.02, -0.16, 1],
         ]
         const reed = long / n
         const depth = (u: number, row: number) =>
-          0.04 * Math.sin(Math.PI * u) + (row < 8 ? 0.028 * Math.abs(Math.sin(Math.PI * u * n)) : 0)
+          0.04 * Math.sin(Math.PI * u) + (row < 8 ? 0.036 * Math.abs(Math.sin(Math.PI * u * n)) : 0)
         g.at((from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2, angle, () => {
           g.sheet(
             curve.map(([y, o, wide], row) =>
@@ -207,7 +214,7 @@ export function head(floors = false) {
           // The shade between them spreads as it climbs, until it fills the space under the lip.
           for (let i = 1; i < n; i++)
             for (let row = 1; row < 5; row++) {
-              const half = (row: number) => reed * [0.06, 0.07, 0.13, 0.22, 0.3][row]
+              const half = (row: number) => reed * [0.05, 0.05, 0.07, 0.1, 0.14][row]
               const at = (row: number, s: number) => {
                 const [y, o, wide] = curve[row]
                 const x = (i / n - 0.5) * long * wide + s * half(row)
@@ -220,7 +227,7 @@ export function head(floors = false) {
   }
   // The last jet: two thin upright plates of water, side by side with a gap,
   // thin from the front in A46338S and broad from the corner in A47920. Each
-  // has a lower shoulder at both ends.
+  // has a lower shoulder at both ends. The postcard RP-F-2012-96-155 looks down on their round tops.
   const y = 11.9,
     h = pylon.tip - y
   const plate = (x: number, half: number, wide: number, high: number, z0 = 0) => {
@@ -242,40 +249,44 @@ export function head(floors = false) {
     g.sheet(
       [
         [0, 1],
-        [0.3, 0.97],
-        [0.6, 0.93],
-        [0.82, 0.9],
-        [0.91, 0.84],
-        [0.965, 0.7],
-        [0.99, 0.45],
-        [1, 0],
+        [0.5 * (1 - wide / high), 0.98],
+        [1 - wide / high, 0.96],
+        // The top is a half circle.
+        ...[15, 30, 45, 60, 72, 82, 90].map((a) => {
+          const t = (a * Math.PI) / 180
+          return [1 - (wide / high) * (1 - Math.sin(t)), 0.96 * Math.cos(t)]
+        }),
       ].map(([u, k]) => ring(u, k)),
     )
   }
   for (const s of [-1, 1]) {
-    plate(s * 0.058, 0.036, 0.165, s > 0 ? h : h - 0.03)
-    for (const e of [-1, 1]) plate(s * 0.052, 0.048, 0.07, h * 0.66, e * 0.17)
+    plate(s * 0.066, 0.045, 0.205, s > 0 ? h : h - 0.07)
+    for (const e of [-1, 1]) plate(s * 0.06, 0.055, 0.1, h * 0.6, e * 0.2)
   }
   return g.geometry()
 }
 
-// The small three-tiered fountains on the ends of the walls.
+// The small three-tiered fountains on the ends of the walls: stout tiers, each with a thick rolled
+// edge (RP-F-2012-96-155).
 export function finial() {
   const g = new Shape()
   for (const [y, h, r] of [
-    [0, 0.3, 0.13],
-    [0.27, 0.19, 0.105],
-    [0.44, 0.17, 0.075],
+    [0, 0.32, 0.15],
+    [0.31, 0.23, 0.118],
+    [0.53, 0.2, 0.082],
   ]) {
     const n = 40
     g.sheet(
       [
-        [0, 0.8],
-        [h * 0.55, 0.86],
-        [h * 0.85, 1.12],
-        [h, 1.34],
-        [h + 0.012, 1.3],
-        [h + 0.004, 0.4],
+        [0, 0.94],
+        [h * 0.6, 0.96],
+        [h * 0.72, 1.04],
+        [h * 0.78, 1.16],
+        [h * 0.85, 1.22],
+        [h * 0.93, 1.2],
+        [h * 0.99, 1.08],
+        [h, 0.9],
+        [h + 0.004, 0.3],
       ].map(([v, k]) =>
         Array.from({ length: n + 1 }, (_, i) => {
           const p = (-i * Math.PI * 2) / n

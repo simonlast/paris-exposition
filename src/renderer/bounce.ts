@@ -52,11 +52,14 @@ const halls: Record<string, { from: number; to: number; neck: number; end: numbe
 }
 // Rooms without a front wall. Between these two depths their own light gives way
 // to that of the street, and a wall further out belongs to the street alone.
-const fronts: Record<string, [number, number]> = {
+// Depths count along z of the room, or along the way that is named.
+const fronts: Record<string, [from: number, to: number, way?: string]> = {
   'Eastern covered walk': [1.8, 2.5],
   'Passage of Tunisia': [2.4, 3.44],
   'Porch of Algeria': [0.3, 1.16],
   'Porch of West Africa': [2.3, 3.1],
+  // The arch opens to the west. Its box also holds the outer face of the piers.
+  'Porch of the Petit Palais': [-0.6, 0.7, '-d.x'],
   // From the glass to a foot behind it. Reveals and frames belong to the street.
   'Eastern shops of the bridge': [2.2, 2.58],
   'Western shops of the bridge': [2.2, 2.58],
@@ -108,6 +111,8 @@ const skin = (name: string, [w, , d]: number[]) =>
     .join('')
 // Rooms that do not fill their box. Outer walls of the house stand in its corners.
 const shapes: Record<string, string> = {
+  // Between the jambs of the arch, 4.75 m either side of its middle.
+  'Porch of the Petit Palais': 'abs(d.z)<4.9&&d.x>-.75',
   // Between the silk on its walls and the curtains seen from the street, 4 cm apart in the north window.
   'Grand salon of the Collectionneur': 'dot(d.xz/vec2(3.92,4.107),d.xz/vec2(3.92,4.107))<1.',
   // Up to the inner face of the avenue wall, and not into the boudoir, the dining room or the bath.
@@ -181,6 +186,11 @@ const parts = [0, 1, 2, 3, 4, 5, 6].map((i) => {
   const a = (i * Math.PI) / 3
   return i ? [0.72 * Math.cos(a), 0.72 * Math.sin(a)] : [0, 0]
 })
+const opens = (name: string) => {
+  if (!fronts[name]) return ''
+  const [from, to, way = 'd.z'] = fronts[name]
+  return `street=smoothstep(${from.toFixed(2)},${to.toFixed(2)},${way});`
+}
 const boxes = grid.rooms.map((r) => {
   const a = (r.turn * Math.PI) / 180,
     from = first
@@ -208,7 +218,7 @@ const boxes = grid.rooms.map((r) => {
     if(inside&&${within(r.name)}${box}){
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
-      ${fronts[r.name] ? `street=smoothstep(${fronts[r.name].map((v) => v.toFixed(2)).join(',')},d.z);` : ''}
+      ${opens(r.name)}
       edge=mix(1.,edge,street);
       roomAir=1.-street;${airy.includes(r.name) ? '\n      airy=1.;' : ''}
       lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
@@ -328,6 +338,30 @@ vec3 plainBounce(vec3 c){
   vec3 pale=mix(vec3(1.07,.99,.89),vec3(1.02,1.,.96),airy);
   return mix(c,dot(c,vec3(.2126,.7152,.0722))*pale,max(.75*tinge,.75*outside));
 }
+#ifdef CROWN_LIGHT
+// The light round a leaf, from all sides alike, as leaves turn every way.
+// How open the sky is over a crown, for the light that comes through its leaves.
+float crownSky=1.;
+vec4 lightAround(vec3 p,out float edge){
+  vec3 q=p-${vec(grid.lower)};
+  float rest=${(grid.wings * cell[2]).toFixed(4)}-q.z;
+  float wing=step(${(half - cell[0]).toFixed(4)},abs(p.x))*step(0.,rest);
+  float west=step(p.x,0.);
+  float across=wing>0. ? ${(half + shift).toFixed(4)}-abs(p.x) : max(${half.toFixed(4)}-abs(p.x),min(rest,6.));
+  float along=min(q.z,wing>0. ? rest : ${grid.extent[2].toFixed(4)}-q.z);
+  // Above the probes the sky is as open as at their top.
+  edge=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,q.y);
+  float over=clamp((q.y-${(grid.extent[1] - 2).toFixed(4)})/2.,0.,1.);
+  q.y=min(q.y,${(grid.extent[1] - 0.5 * cell[1]).toFixed(4)});
+  if(edge<=0.) return vec4(0.);
+  vec3 cellAt=q/${vec(cell)};
+  cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
+  cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
+  vec4 found=bounced(0.,cellAt);
+  found.a=mix(found.a,1.,over);
+  return found;
+}
+#endif
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};

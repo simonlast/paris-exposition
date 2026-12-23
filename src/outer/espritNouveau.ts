@@ -465,9 +465,10 @@ function front(f: Form) {
   f.box((l + r) / 2, ceiling - 0.04, -0.34, r - l, 0.03, 0.03)
   f.box((l + r) / 2, 3.94, -0.37, r - l, 0.025, 0.025)
   // Balcony box hung under the window, as wide as the pair of lights that opens
-  // and nearly as deep as a step out. Both front views agree.
-  f.use('plaster', bright)
-  f.box(10.2, 0.86, 0.42, 1.4, sill - 0.86, 0.84, 0.01)
+  // and nearly as deep as a step out. In both prints of the front view it has the paint of
+  // the wall, so that it shows only by its lower edge and by the return at its right.
+  f.use('plaster', lime)
+  f.box(10.345, 0.77, 0.42, 1.27, sill - 0.77, 0.84, 0.006)
 }
 
 function loggiaRoom(f: Form) {

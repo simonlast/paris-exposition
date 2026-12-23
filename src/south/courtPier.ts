@@ -4,7 +4,7 @@
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import { both } from '../kit.ts'
-import { fuse, painted, sheet, slab } from '../southKit.ts'
+import { fuse, hewn, painted, sheet, slab } from '../southKit.ts'
 import lace from './courtLace.json' with { type: 'json' }
 import { yard } from './courtSites.ts'
 
@@ -36,10 +36,7 @@ const trace = <S extends Path>(p: S, [w, y, t, top]: Arch, foot = base) => {
 const band = (from: Arch, to: Arch, back: number, z: number, tone: number) => {
   const s = trace(new Shape(), to)
   s.holes.push(trace(new Path(), from, base + 0.001))
-  return painted(
-    new ExtrudeGeometry(s, { depth: z - back, bevelEnabled: false }).translate(0, 0, back),
-    tone,
-  )
+  return painted(hewn(s, z - back, Math.min(0.006, (z - back) / 5)).translate(0, 0, back), tone)
 }
 // How far a point lies outside an arch, below nought inside it.
 const beyond = (x: number, y: number, [w, spring, t, top]: Arch) => {
@@ -133,7 +130,7 @@ export function pier() {
         .lineTo(-0.44, 0.76)
         .lineTo(-0.62, 0.6)
       s.closePath()
-      const g = new ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: false })
+      const g = hewn(s, 0.1)
       return painted(g.rotateX(Math.PI / 2).translate(0, floor + 0.1, 0), low)
     })(),
   )

@@ -15,7 +15,7 @@ vec2 settsAfar(vec2 at,vec2 across,float cut,float share){
     vec2 to=at+across*(float(i)*.25-.375);
     float row=floor(to.y/.145);
     vec2 stone=vec2(floor(to.x/cut+.5*row+.6*dice1(vec2(row,3.7))),row);
-    sum+=vec2(dice1(stone+53.),smoothstep(-.16,.16,share-dice1(stone+87.)));
+    sum+=vec2(dice1(stone+53.),smoothstep(-.38,.3,share-dice1(stone+87.)));
   }
   return .25*sum;
 }
@@ -37,11 +37,11 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   vec2 q=vec2((along-from)*cut.x,bent.y-row*.145)-.5*size;
   // Worn corners, and joints of about a centimetre that differ from stone to stone.
   vec2 half_=.5*size-.0025-.0035*vec2(own,other);
-  half_.y-=.5*cut.y*(.6+.8*own)+.006*cut.z*other;
+  half_.y-=.5*cut.y*(.6+.8*own)+.003*cut.z*other;
   // Corners are knocked off, each by its own amount.
-  float knock=.004+(.022+.016*cut.z)*pow(dice1(stone+sign(q)*.31+7.),2.);
+  float knock=.004+.009*cut.z+(.022+.008*cut.z)*pow(dice1(stone+sign(q)*.31+7.),2.);
   vec2 corner=abs(q)-half_+knock;
-  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+(.003+.007*cut.z)*(texture(wearMap,at*4.7+own*9.).g-.5);
+  float rim=length(max(corner,0.))+min(max(corner.x,corner.y),0.)-knock+(.003+.006*cut.z)*(texture(wearMap,at*4.7+own*9.).g-.5);
   float top=smoothstep(.002+.7*px,-.003-.7*px,rim);
   Ground g=hexGround(at*1.3+vec2(own,other)*7.,dx*1.3,dy*1.3,SMOOTH);
   float grain=dot(g.colour,vec3(.33))/.43;
@@ -60,19 +60,19 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   vec2 afar=vec2(.5);
   if(seen<1.&&still>0.) afar=settsAfar(bent,dot(dx,dx)>dot(dy,dy)?dx:dy,cut.x,share);
   // Inside the gate it was grey granite (A46338S), under a thin, even film of dust.
-  bare=mix(bare,vec3(.19,.195,.199)*mix(1.,.86+.28*other,seen),cut.z);
-  pale=mix(pale,vec3(.216,.22,.221)*mix(1.,.86+.28*other,seen),cut.z);
+  bare=mix(bare,vec3(.19,.195,.199)*mix(1.,.92+.16*other,seen),cut.z);
+  pale=mix(pale,vec3(.216,.22,.224)*mix(1.,.92+.16*other,seen),cut.z);
   g.colour=mix(bare,pale,lies)*mix(1.,.72+.28*grain,.85);
   // Granite came from more than one quarry: some stones are warmer, some bluer.
-  g.colour*=mix(vec3(1.),vec3(.95+.1*own,1.,1.05-.1*own),cut.z*seen);
-  g.colour*=1.+.5*(afar.x-.5)*(1.-seen)*still;
+  g.colour*=mix(vec3(1.),vec3(.98+.04*own,1.,1.02-.04*own),cut.z*seen);
+  g.colour*=1.+(.5-.25*cut.z)*(afar.x-.5)*(1.-seen)*still;
   if(cut.z>0.){
     // Single stones worn nearly white lie among the grey, thick in some places and
     // rare in others. The thick places still show where no stone can be told apart.
     float chance=dice1(stone+87.);
-    float worn=mix(share,smoothstep(-.16,.16,share-chance),seen);
+    float worn=mix(share,smoothstep(-.38,.3,share-chance),seen);
     worn=mix(worn,mix(share,afar.y,.9),(1.-seen)*still)*(.7+.3*grain);
-    g.colour=mix(g.colour,vec3(.322,.324,.32),cut.z*worn);
+    g.colour=mix(g.colour,vec3(.305,.309,.31),cut.z*worn);
   }
   // Too far to tell one stone from the next, a street still looks uneven.
   // Two turned samples whose periods don't meet, or the picture's repeat shows as stripes.
@@ -83,12 +83,15 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   vec3 dirt=dustTone*mix(.3,.62,dusted)*(.5+.5*fill.colour/.4);
   // Hooves and hubs polish the crown. Dirt stays on the shoulders.
   float crown=1.-smoothstep(-.05,-.004,rim);
-  g.colour*=mix(1.,.84+.2*crown,seen);
-  g.colour=mix(g.colour,dirt,(1.-top)*mix(.35,1.,seen));
+  g.colour*=mix(1.,mix(.84+.2*crown,.9+.12*crown,cut.z),seen);
+  // Inside the gate dust has filled many joints level with the stones, whole runs of them.
+  float level=cut.z*smoothstep(.28,.58,.6*texture(wearMap,at*.23+.7).b+.4*texture(wearMap,at.yx*.9+.1).b);
+  dirt=mix(dirt,vec3(.2,.2,.193),.75*level);
+  g.colour=mix(g.colour,dirt,(1.-top)*mix(.35,1.,seen)*(1.-.45*level));
   // The head of each stone is a low dome, and no two sit quite level.
   vec2 lean_=vec2(own-.5,other-.5)*.15+q/size*vec2(.17,.24);
   vec2 slope=normalize(max(corner,0.)*sign(q)+1e-5)*smoothstep(-.022,.0,rim)*.5;
-  g.tilt=(g.tilt*.5+(lean_+slope)*seen)*top+fill.tilt*.6*(1.-top);
+  g.tilt=(g.tilt*.5+(lean_+slope)*seen*(1.-.35*cut.z))*top+fill.tilt*.6*(1.-top);
   g.height=top*(.55+.45*crown*(.6+.4*other));
   return g;
 }

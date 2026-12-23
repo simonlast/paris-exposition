@@ -166,9 +166,10 @@ const square: [number, number][] = [
   [14.3, -152],
   [-14.5, -150],
 ]
-// Paved islands with tall lamps and masts.
+// Paved islands with tall lamps and masts. The first reaches 3.4 m south of its lamp in
+// A45523S, and its south end is in A47919S.
 const islands = [
-  { x: -14.1, z: -134.7, r: 1.75 },
+  { x: -13.9, z: -132.4, r: 2.8 },
   { x: 13.8, z: -134.4, r: 1.75 },
   { x: -17, z: -99, r: 2 },
   { x: 13.5, z: -93.5, r: 1.05 },
@@ -732,7 +733,7 @@ float verge(vec2 p,float kerbside,float noise){
 
 // Scored slabs in the Clichy court, between the lawn and the terrace steps
 // (A45590, A45570, A45499S). West, east, north and south edges.
-export const slabCourt = [29, 52, 143, 209.6] as const
+export const slabCourt = [29, 52, 143, 211.6] as const
 
 // Flagstones between the glove pavilion and the lawn (A47096S). West, east,
 // north and south edges.

@@ -1,4 +1,4 @@
-import { Matrix4 } from 'three'
+import { Matrix4, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { paper } from '../paintings.ts'
 import { bed, benches, borders, lamps, log, piers, pierSpots, strays, wall, type P2 } from './courtPlan.ts'
@@ -11,33 +11,37 @@ const both = [-1, 1]
 export const courtFrame = () =>
   new Matrix4().makeRotationY((-frames.XI.bearing * Math.PI) / 180).setPosition(frames.XI.x, 0, frames.XI.z)
 
-const pink = 0x7f786e
+const pink = 0x86807a
 const ring = (r: number, n: number, from = 0, to = 2 * Math.PI) =>
   Array.from({ length: n + 1 }, (_, i): P2 => {
     const a = from + ((to - from) * i) / n
     return [bed.x + r * Math.sin(a), bed.z + r * Math.cos(a)]
   })
 
-// Pale blocks with open joints below, a course of brick on top.
+// Open brickwork: two courses of grey blocks laid with a gap of a thumb's breadth at
+// every joint, so the light comes through, under a course of pinkish brick (A45449).
 function border(f: Form, line: readonly P2[]) {
   for (let i = 1; i < line.length; i++) {
     const [a, b] = [line[i - 1], line[i]]
     const l = Math.hypot(b[0] - a[0], b[1] - a[1])
     f.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, () => {
-      f.use('stone', 0x4d443c)
-      f.box(0, 0, 0, l, 0.24, 0.1)
-      const n = Math.max(1, Math.round(l / 0.24))
-      const w = l / n
-      for (let k = 0; k < n; k++)
-        for (const row of [0, 1]) {
-          f.use('stone', [0x9a8c7b, 0xa39685, 0x8d8073, 0xa89a86][Math.floor(f.random() * 4)], f.vary(0.16))
-          const jog = 0.006 * (f.random() - 0.5)
-          f.box(-l / 2 + (k + 0.5) * w, 0.01 + row * 0.12, jog, row ? w - 0.01 : w * (0.78 + 0.06 * f.random()), 0.112, 0.155 + 0.01 * f.random(), 0.004)
+      const n = Math.max(1, Math.round(l / 0.27)),
+        w = l / n,
+        gap = 0.034
+      for (const row of [0, 1])
+        for (let k = 0; k < n + row; k++) {
+          // Half blocks close the ends of the upper course.
+          const from = Math.max(0, (k - row / 2) * w),
+            to = Math.min(l, (k + 1 - row / 2) * w)
+          const [p, q] = [from + (from ? gap / 2 : 0), to - (to < l ? gap / 2 : 0)]
+          if (q - p < 0.03) continue
+          f.use('stone', [0x8f8c87, 0x96928b, 0x8a8782, 0x989489][Math.floor(f.random() * 4)], f.vary(0.05))
+          f.box(-l / 2 + (p + q) / 2, row ? 0.127 : -0.03, 0.006 * (f.random() - 0.5), q - p, row ? 0.121 : 0.155, 0.11, 0.004)
         }
       const m = Math.max(1, Math.round(l / 0.22))
       for (let k = 0; k < m; k++) {
-        f.use('stone', 0x8f7f71, f.vary(0.16))
-        f.box(-l / 2 + ((k + 0.5) * l) / m, 0.25 + 0.003 * f.random(), 0.008 * (f.random() - 0.5), l / m - 0.007, wall - 0.25, 0.2, 0.005)
+        f.use('stone', [0x9d8b80, 0xa7958a, 0x938279][Math.floor(f.random() * 3)], f.vary(0.08))
+        f.box(-l / 2 + ((k + 0.5) * l) / m, 0.25 + 0.003 * f.random(), 0.006 * (f.random() - 0.5), l / m - 0.004, wall - 0.25, 0.155, 0.005)
       }
     })
   }
@@ -48,17 +52,27 @@ function pier(f: Form, x: number, z: number, w: number, tile?: number) {
   f.box(x, 0, z, w, pierTop, w, 0.012)
   if (tile === undefined) return
   f.at(x, 0, z, tile, () => {
-    f.use('plaster', 0x33403c)
-    f.box(0, 0.185, w / 2 - 0.01, 0.27, 0.27, 0.028, 0.004)
-    f.use('tile', 0x9fb4b0)
-    // Eight-pointed star of the tile.
-    for (const t of [0, 45]) {
-      const c = [0, 1, 2, 3].map((k) => ((t + 45 + 90 * k) * Math.PI) / 180)
-      const p = c.map((q) => [0.115 * Math.cos(q), 0.32 + 0.115 * Math.sin(q)])
-      const o = c.map((q) => [0.085 * Math.cos(q), 0.32 + 0.085 * Math.sin(q)])
-      f.slab(p, w / 2 + 0.002, 0.006, [o])
+    // An openwork tile sunk in a square opening: a standing square with a ring in it, tied to
+    // the corners by short leaves (A45405).
+    const [half, y] = [0.145, 0.325],
+      face = w / 2 + 0.003
+    f.use('plaster', 0x232c2a)
+    f.quad([-half, y - half, face], [half, y - half, face], [half, y + half, face], [-half, y + half, face])
+    f.use('stone', pink)
+    for (const e of both) {
+      f.box(e * (half + 0.004), y - half, face, 0.012, 2 * half, 0.012, 0.002)
+      f.box(0, y + e * (half + 0.004) - 0.006, face, 2 * half + 0.02, 0.012, 0.012, 0.002)
     }
-    f.slab([[-0.035, 0.32], [0, 0.285], [0.035, 0.32], [0, 0.355]], w / 2 + 0.002, 0.006)
+    f.use('tile', 0x93aaa9)
+    const square = (r: number) => [[0, y - r], [r, y], [0, y + r], [-r, y]]
+    const round = (r: number) => Array.from({ length: 16 }, (_, k) => [r * Math.cos((k * Math.PI) / 8), y + r * Math.sin((k * Math.PI) / 8)])
+    f.slab(square(half - 0.002), face, 0.011, [square(half - 0.04)])
+    f.slab(round(0.05), face, 0.011, [round(0.026)])
+    for (const [e, d] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const at = (u: number, v: number) => [e * u, y + d * v]
+      f.slab([at(0.07, 0.07), at(0.112, 0.082), at(half - 0.002, half - 0.002), at(0.082, 0.112)], face, 0.009)
+      f.slab([at(0.034, 0.024), at(0.056, 0.046), at(0.046, 0.056), at(0.024, 0.034)], face, 0.009)
+    }
   })
 }
 // Outlines of the glazed pieces: height over the foot, radius.
@@ -119,60 +133,79 @@ function tracery(f: Form, x: number, z: number, w: number, y0: number, y1: numbe
       }, 14)
     }
 }
-// Square stone foot of the vase, set corner to corner with the paths, on a
-// planted ledge with the same openwork below.
+// Square stone foot of the vase on a planted ledge, with the same openwork below. A46203S
+// and A48001S see its corner 29 and 20 degrees round, which sets it square with the walks.
+const ledge = 0.4 // half its width
+const ledgeTop = 0.46
 function pedestal(f: Form) {
   f.at(bed.x, 0, bed.z, 0, () => {
-    const [half, low] = [0.345, 0.43]
-    f.use('stone', 0xa3978a)
-    f.box(0, 0.785, 0, 0.56, 0.043, 0.56, 0.006)
-    f.box(0, 0.715, 0, 2 * half, 0.07, 2 * half, 0.006)
-    f.box(0, low - 0.03, 0, 2 * half - 0.03, 0.3, 2 * half - 0.03)
-    const ledge = 0.6
-    f.use('stone', pink)
+    const half = 0.24
+    f.use('stone', 0xb3a99c)
+    f.box(0, 0.79, 0, 0.37, 0.038, 0.37, 0.006)
+    f.box(0, 0.735, 0, 2 * half, 0.055, 2 * half, 0.006)
+    f.box(0, ledgeTop - 0.05, 0, 2 * half - 0.024, 0.345, 2 * half - 0.024)
     for (const b of [0, 90, 180, 270])
       f.at(0, 0, 0, b, () => {
         // Sunk panel in a plain frame.
-        f.use('stone', 0xa3978a)
-        for (const s of both) f.box(s * (half - 0.045), low - 0.03, half - 0.012, 0.09, 0.316, 0.024, 0.004)
-        f.box(0, low - 0.03, half - 0.012, 2 * half - 0.18, 0.06, 0.024, 0.004)
-        f.use('stone', 0x9d8a78)
-        f.box(0, low + 0.03, half - 0.03, 2 * half - 0.18, 0.256, 0.02)
+        f.use('stone', 0xb3a99c)
+        for (const s of both) f.box(s * (half - 0.031), ledgeTop - 0.05, half - 0.012, 0.062, 0.335, 0.024, 0.003)
+        f.box(0, ledgeTop - 0.05, half - 0.012, 2 * half - 0.124, 0.095, 0.024, 0.003)
+        f.use('stone', 0xa39687, f.vary(0.05))
+        f.box(0, ledgeTop, half - 0.017, 2 * half - 0.124, 0.275, 0.012)
         f.use('stone', pink)
-        f.box(0, low - 0.095, ledge - 0.045, 2 * ledge, 0.075, 0.09, 0.006)
-        f.box(0, low - 0.03, ledge - 0.03, 2 * ledge, 0.03, 0.05, 0.005)
-        for (const s of [-1, 0, 1]) f.box(s * (ledge - 0.05), floor, ledge - 0.05, 0.085, low - 0.095 - floor, 0.08, 0.005)
-        for (const s of both) tracery(f, (s * (ledge - 0.05)) / 2, ledge - 0.05, ledge - 0.14, floor + 0.05, low - 0.1)
+        f.box(0, ledgeTop - 0.085, ledge - 0.04, 2 * ledge, 0.085, 0.08, 0.006)
+        f.box(0, ledgeTop - 0.012, ledge - 0.095, 2 * ledge - 0.16, 0.026, 0.03, 0.004)
+        for (const s of [-1, 0, 1]) f.box(s * (ledge - 0.045), floor, ledge - 0.045, 0.075, ledgeTop - 0.085 - floor, 0.07, 0.005)
+        for (const s of both) tracery(f, (s * (ledge - 0.045)) / 2, ledge - 0.045, ledge - 0.13, floor + 0.05, ledgeTop - 0.09)
         f.use('stone', 0x2b2720)
-        f.box(0, floor, ledge - 0.16, 2 * ledge - 0.3, low - 0.1 - floor, 0.02)
+        f.box(0, floor, ledge - 0.14, 2 * ledge - 0.27, ledgeTop - 0.1 - floor, 0.02)
       })
+    // Moist earth with small ferns between the kerb and the foot (courtPlants.ts).
     f.use('stone', 0x3a3126)
-    f.box(0, low - 0.1, 0, 2 * ledge - 0.12, 0.085, 2 * ledge - 0.12)
+    f.box(0, ledgeTop - 0.09, 0, 2 * ledge - 0.12, 0.08, 2 * ledge - 0.12)
   })
 }
 // Blue glazed carp that lies on the ledge and spouts into the basin. It heads
-// along +z. The far two repeat the two that A46203S shows.
-function carp(f: Form, x: number, z: number, bearing: number) {
-  f.at(x, 0.44, z, bearing, () => {
+// along +z. The far two repeat the two that A46203S shows, one grey green, one pale blue.
+function carp(f: Form, x: number, z: number, bearing: number, blue: boolean) {
+  const [skin, wash] = blue ? [0x8f9bb8, 0x76839f] : [0x829193, 0x6c7b80]
+  f.at(x, ledgeTop - 0.004, z, bearing, () => {
     // Along the body: place, height, half width, half height.
     const s = [[-0.27, 0.105, 0.012, 0.016], [-0.22, 0.07, 0.022, 0.024], [-0.16, 0.052, 0.036, 0.036], [-0.09, 0.054, 0.054, 0.05], [-0.01, 0.06, 0.068, 0.06], [0.07, 0.06, 0.074, 0.062], [0.14, 0.058, 0.07, 0.056], [0.2, 0.056, 0.056, 0.044], [0.245, 0.055, 0.044, 0.031], [0.268, 0.055, 0.041, 0.026], [0.262, 0.055, 0.028, 0.015], [0.21, 0.055, 0.004, 0.004]]
-    const n = 18
-    const rings = s.map(([u, y, w, h]) =>
-      Array.from({ length: n }, (_, k): XYZ => {
+    const [n, fine] = [36, 5]
+    // A smooth curve through the measured sections, so the glaze runs unbroken.
+    const at = (t: number) => {
+      const i = Math.min(s.length - 2, Math.floor(t)),
+        d = t - i
+      const q = [-1, 0, 1, 2].map((k) => s[Math.max(0, Math.min(s.length - 1, i + k))])
+      return s[0].map((_, k) => 0.5 * (2 * q[1][k] + (q[2][k] - q[0][k]) * d + (2 * q[0][k] - 5 * q[1][k] + 4 * q[2][k] - q[3][k]) * d * d + (3 * q[1][k] - q[0][k] - 3 * q[2][k] + q[3][k]) * d ** 3))
+    }
+    const rings = Array.from({ length: (s.length - 1) * fine + 1 }, (_, i) => {
+      const [u, y, w, h] = at(i / fine)
+      return Array.from({ length: n }, (_, k): XYZ => {
         const a = (k / n) * 2 * Math.PI
-        // Scales as low bosses.
-        const bump = u > -0.2 && u < 0.12 ? 1 + 0.025 * Math.cos(9 * a) : 1
+        // Scales as low bosses that die out towards head and tail.
+        const scale = Math.max(0, 1 - ((u + 0.04) / 0.16) ** 2) * Math.max(0, Math.cos(a) + 0.4)
+        const bump = 1 + 0.016 * scale * Math.cos(9 * a + (i % 4 < 2 ? 0 : Math.PI))
         return [w * bump * Math.sin(a), y + h * bump * Math.cos(a), u]
-      }),
-    )
+      })
+    })
+    const get = (i: number, k: number) => rings[Math.max(0, Math.min(rings.length - 1, i))][(k + n) % n]
+    const turn = (i: number, k: number) => {
+      const [a, b, c, d] = [get(i - 1, k), get(i + 1, k), get(i, k - 1), get(i, k + 1)]
+      const along = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+      return along.cross(new Vector3(d[0] - c[0], d[1] - c[1], d[2] - c[2])).normalize()
+    }
     for (let i = 1; i < rings.length; i++) {
-      f.use('tile', i > 9 ? 0x2c3140 : 0x66747e, f.vary(0.08))
+      f.use('tile', i > 9 * fine ? 0x2c3140 : i > 6.6 * fine ? wash : skin)
       for (let k = 0; k < n; k++) {
-        const j = (k + 1) % n
-        f.quad(rings[i - 1][k], rings[i][k], rings[i][j], rings[i - 1][j])
+        const [a, b, c, d] = [get(i - 1, k), get(i, k), get(i, k + 1), get(i - 1, k + 1)]
+        const [na, nb, nc, nd] = [turn(i - 1, k), turn(i, k), turn(i, k + 1), turn(i - 1, k + 1)]
+        f.tri(a, b, c, [na, nb, nc])
+        f.tri(a, c, d, [na, nc, nd])
       }
     }
-    f.use('tile', 0x6b7986)
+    f.use('tile', skin)
     // Back fin in waves, tail in two lobes, and side fins.
     const fin = (line: number[][], thick: number, turn: number, px: number, py: number, pz: number, tilt = 0) =>
       f.at(px, py, pz, turn, () => f.slab(line, -thick / 2, thick, [], true), tilt)
@@ -182,12 +215,12 @@ function carp(f: Form, x: number, z: number, bearing: number) {
       fin([[0, 0], [0.03, 0.045], [0.09, 0.05], [0.11, 0.03], [0.05, -0.01]], 0.012, e < 0 ? 180 : 0, e * 0.055, 0.03, 0.12, 0.5)
       f.use('tile', 0x2a2f3a)
       f.at(e * 0.05, 0.082, 0.2, e * 90, () => f.lathe(0, 0, [[-0.012, 0.001], [-0.01, 0.01], [0.004, 0.011], [0.01, 0.002]], 10))
-      f.use('tile', 0x6b7986)
+      f.use('tile', skin)
     }
     // Lead pipe in its mouth.
     f.use('zinc', 0xb9bbb6)
     f.tube([[0, 0.055, 0.22], [0, 0.052, 0.3], [0, 0.03, 0.345]], 0.006, 6)
-  })
+  }, 0, 0.8)
 }
 function elephantPiers(f: Form) {
   for (const { x, z, turn } of pierSpots)
@@ -236,6 +269,7 @@ export function candelabrum(f: Form, x: number, z: number, h: number) {
     f.lathe(0, 0, [[3.66, 0.02], [3.78, 0.028], [3.86, 0.018], [3.9, 0.002]].map(([y, r]) => [y * k, r * k]), 8)
   })
 }
+const rect = (u: number, y: number, w: number, h: number) => [[u - w / 2, y], [u + w / 2, y], [u + w / 2, y + h], [u - w / 2, y + h]]
 // Oak bench with a swept back, its splats pierced by ovals. It faces +z.
 function bench(f: Form, x: number, z: number, bearing: number, tag: boolean, oak: number) {
   const W = 0.93
@@ -262,23 +296,35 @@ function bench(f: Form, x: number, z: number, bearing: number, tag: boolean, oak
     }
     f.at(0, 0.45, -0.29, 0, () => {
       wood()
-      f.box(0, 0.06, 0, 2 * W - 0.05, 0.06, 0.03, 0.004)
-      // Back rail, higher in the middle.
-      const top = (u: number) => 0.55 + 0.1 * Math.cos((u / W) * Math.PI) ** 1
-      const low = 0.4
+      f.box(0, 0.1, 0, 2 * W - 0.05, 0.065, 0.034, 0.004)
+      // Back rail: level at the posts, then up in a bow over the three splats in the middle (A45449).
+      const top = (u: number) => {
+        const t = Math.max(0, 1 - Math.abs(u) / (0.72 * W))
+        return 0.5 + 0.125 * t * t * (3 - 2 * t)
+      }
+      const low = 0.42
       const line: number[][] = [[-W + 0.03, low], [W - 0.03, low]]
-      for (let i = 0; i <= 20; i++) {
-        const u = (W - 0.03) * (1 - i / 10)
+      for (let i = 0; i <= 28; i++) {
+        const u = (W - 0.03) * (1 - i / 14)
         line.push([u, top(u)])
       }
-      f.slab(line, -0.018, 0.036, [], true)
-      for (let i = 0; i < 6; i++) {
-        const u = -W + (2 * W * (i + 1)) / 7
+      f.slab(line, -0.02, 0.04, [], true)
+      for (let i = 0; i < 5; i++) {
+        const u = ((i - 2) * 2 * W) / 5.7,
+          [wide, foot] = i === 2 ? [0.078, 0.07] : [0.07, 0.054]
         wood()
-        const oval = Array.from({ length: 12 }, (_, k) => [u + 0.024 * Math.cos((k * Math.PI) / 6), 0.26 + 0.072 * Math.sin((k * Math.PI) / 6)])
-        f.slab([[u - 0.052, 0.11], [u + 0.052, 0.11], [u + 0.052, low + 0.01], [u - 0.052, low + 0.01]], -0.009, 0.018, [oval], true)
+        // Pointed openings. The middle splat has a round one over a long drop, and a slot below.
+        const eye = (y0: number, y1: number, w: number) =>
+          Array.from({ length: 16 }, (_, k) => {
+            const t = (k % 8) / 8,
+              side = k < 8 ? 1 : -1,
+              v = side > 0 ? t : 1 - t
+            return [u + side * w * Math.sin(Math.PI * v), y0 + (y1 - y0) * v]
+          })
+        const holes = i === 2 ? [eye(0.24, 0.37, 0.021), rect(u, 0.385, 0.013, 0.03), rect(u, 0.195, 0.03, 0.018)] : [eye(0.2, 0.38, 0.024)]
+        f.slab([[u - foot, 0.155], [u + foot, 0.155], [u + wide, low + 0.01], [u - wide, low + 0.01]], -0.01, 0.02, holes, true)
       }
-      if (tag) label(f, 0, 0.55, 0.022, 0.072, 0.06)
+      if (tag) label(f, 0, 0.545, 0.024, 0.088, 0.058)
     }, -0.1)
   })
 }
@@ -331,10 +377,10 @@ export function court() {
   basin(f)
   pedestal(f)
   // One at each corner of the ledge, head out. Two show in the photographs.
-  for (const [x, z, bearing] of [[1, -1, 225], [-1, -1, 135], [-1, 1, 45], [1, 1, 315]]) carp(f, bed.x + 0.44 * x, bed.z + 0.44 * z, bearing)
+  for (const k of [0, 1, 2, 3]) f.at(bed.x, 0, bed.z, -90 * k, () => carp(f, 0.35, -0.3, 210, k % 2 === 1))
   elephantPiers(f)
   standingLog(f)
-  for (const b of benches) bench(f, b.x, b.z, b.bearing, b.tag ?? false, b.pale ? 0x9a7443 : 0x2e2118)
+  for (const b of benches) bench(f, b.x, b.z, b.bearing, b.tag ?? false, b.pale ? 0x9a7443 : 0x2b221b)
   for (const [x, z, h] of lamps) candelabrum(f, x, z, h)
   // Lips and dark insides of the jars.
   for (const p of piers) {

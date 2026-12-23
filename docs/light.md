@@ -33,6 +33,16 @@ How the scene is lit, what is settled, and how to check it. Bakes are run by the
 
 The last command writes the live picture, the same picture under path-traced light and a map of the difference to `.test/light/compare`. Red is too bright and blue too dark. Views are in `tools/light/views.json`. Run the bake and the tracer alone: they share about 2 GB of triangles.
 
+## Checking the tones against the plates
+
+`tools/tones` measures how far the scene is from every sunny colour plate, by material and by distance. Run it on each release and compare the totals.
+
+1. Commit with `[draw tones <full commit>]` in the message and a change in `tools/tones`, or start `.github/workflows/tones.yml` by hand. Twelve machines draw 110 views, with the material, paint, slope and distance of each pixel. Ask the release thread first. For a few views, run `node tools/tones/draw.mjs A45488` yourself.
+   Without a graphics card, a shader takes up to half a minute to translate, once for each layout of the target. So the sheets are drawn on a target like that of the view (`viewTarget`), and each machine takes photos taken near each other.
+2. Fetch the artifacts `tones-*` into `.test/tones` and run `python3 tools/tones/compare.py 36`. It takes a minute, prints the tables and writes `critique/tones/36.json`.
+
+One fit takes the faults of the plates (exposure, contrast, cast, faded edges) apart from ours, because a plate's fault touches everything in one photo and ours comes back on the same material in many. What all plates share is listed by itself. The plates are in `tools/tones/plates.json`: add a new sunny colour photo there, as `wet` if its ground is.
+
 ## The hour of a photograph
 
 `python3 tools/light/hours.py A47100:267` draws a photo's view with the sun at every hour of its day, beside the plate. Pick the tile whose shadows fall as in the plate and set that hour in `src/parisLight.ts`. The number is the day of the year; the museum's list dates its plates. It needs the triangles of `node tools/bounce.mjs`. A wrong hour looks like wrong paint: the Polish court wall was grey, and the Polish hall dull, until the sun stood where it did in July 1925.

@@ -16,6 +16,10 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 - The carved slopes of all three casts (arch, shop panel, pillar) had never been drawn. The shader set `normal`, but three.js had already built the frame for the plaster's grain, and the grain then put the coarse slopes of the mesh back. `tbn[2]=normal` after setting it mends that. Any shader that changes `normal` after `normal_fragment_begin` on a material with a normal map needs the same line. Contrast of the arch in A47154 went from 2.1 times the plate's to about 1.7, and its lines are thin.
 - The white dashes on the corner plinths: the end of a block lay 1 mm behind the face of another. Seen edge-on, its slivers came through. One block now makes the corner.
 
+- Looking for the same fault in the other 102 casts, with a switch in the shader that leaves the fine slopes out. Bernard's middle panel, class 7, the main gate and Belgium all change, so theirs are drawn. Swapping pictures from the page proves nothing here: `keep.ts` puts its own back.
+- Taking the rain threads off every carving made for the fair (`unrained` in `src/sculpture.ts`). Old stone, marble and bronze keep them.
+- A47154 looked brown because it had no sun. Its plaster has the plate's hue (red over blue 1.42 against 1.44), but the fronts had .39 of the road's light where the plate has .78. Fronts and sides differ two to one there, so a veiled sun stands in the east. At nine o'clock with half a haze: fronts .77, sides .35 (plate .39), flutes .62 (.67). Measure walls against the road before touching their paint.
+
 ## Failed
 
 - Following A45530 alone. In the walk's low sun the whole street turned the colour of caramel.

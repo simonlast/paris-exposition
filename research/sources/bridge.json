@@ -489,6 +489,19 @@
   ],
   "licence": "Link only"
  },
+ "loc-yvon-pont-alexandre": {
+  "type": "photograph",
+  "title": "Paris en flânant. Motifs d'architecture décorant l'entrée du Pont Alexandre III",
+  "maker": "Yvon",
+  "date": "about 1920",
+  "archive": "Library of Congress",
+  "link": "https://www.loc.gov/item/2025708692/",
+  "licence": "Link only",
+  "shows": "Both pylons at one end of the bridge against the light, with lions, urns, obelisk and lamps.",
+  "supports": [
+   "view-river"
+  ]
+ },
  "MAD-Acropole": {
   "supports": [
    "61"
@@ -675,6 +688,44 @@
   ],
   "files": [
    "src/simultane.webp"
+  ]
+ },
+ "panoramax-pont-alexandre-prow": {
+  "type": "photograph",
+  "title": "The pylons of the Pont Alexandre III in the sun",
+  "maker": "Immergis for the City of Paris",
+  "date": "21 July 2025",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=dbe90998-494a-4496-9912-6b04f7392041",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "The ship's prow on the north-east pylon in slanting sun. With 9235b081 of the same drive and 0aefc123 of 2024 it gives the depth of the carving.",
+  "supports": [
+   "view-river"
+  ],
+  "files": [
+   "sculpture/pylon-prow.bin",
+   "sculpture/pylon-prow-normal.webp",
+   "sculpture/pylon-prow-shade.webp"
+  ]
+ },
+ "panoramax-pont-alexandre-pylons": {
+  "type": "photograph",
+  "title": "The pylons of the Pont Alexandre III today",
+  "maker": "Immergis for the City of Paris",
+  "date": "7 November 2024",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=0aefc123-8781-499f-a638-2d5396671289",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "Two sides of the north-east pylon, with the carved trophies between the columns and the ship's prow on the pedestal.",
+  "supports": [
+   "view-river"
+  ],
+  "files": [
+   "sculpture/pylon-trophy.bin",
+   "sculpture/pylon-trophy-normal.webp",
+   "sculpture/pylon-trophy-shade.webp"
   ]
  },
  "PC26": {
