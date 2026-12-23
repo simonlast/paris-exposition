@@ -43,7 +43,7 @@ const forms = [
   // bough hangs in beside the Spanish pavilion (A45638S).
   ...tracedTrees.map((traced, i) => ({ seed: 67 + i, habit: 'traced', tall: 14.6, traced })),
   // The old elm at the garden of the birds, whose boughs hang before the pavilion (A45409S).
-  { seed: 71, habit: 'traced', tall: 14.2, cell: 0.42, traced: hangingElm, sprays: { droop: 1.7, low: 2.4, leaf: 0.095, share: 0.62 } },
+  { seed: 71, habit: 'traced', tall: 14.2, cell: 0.42, traced: hangingElm, sprays: { droop: 1.7, low: 2.4, leaf: 0.1, share: 0.75 } },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -1126,7 +1126,7 @@ export function grow(form) {
     const { eye, right, ahead } = form.traced.seen
     for (const l of leaves) {
       const d = add(l.p, eye, -1), z = dot(d, ahead)
-      if (z > 0.5 && Math.abs(dot(d, right) / z) < 0.45 && l.p[1] < 7) l.worth += 0.13
+      if (z > 0.5 && Math.abs(dot(d, right) / z) < 0.45 && l.p[1] < 7) l.worth += 0.17
     }
   }
   leaves.sort((a, b) => b.worth - a.worth)

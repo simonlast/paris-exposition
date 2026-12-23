@@ -103,7 +103,7 @@ export const skyExposure = `
         vec3 around=plainSky(${openSky}*indirectScale.x*traced.a)+plainBounce(traced.rgb*bounceTint)*indirectScale.y;
         // Most photographs have 2 to 4.6 times the sky of the walk. Where one has much more
         // it fills the shade up for the stone, and the leaves stay dark (A45403).
-        float filled=mix(1.,.05,smoothstep(4.6,5.7,indirectScale.x));
+        float filled=mix(1.,.15,smoothstep(4.6,5.7,indirectScale.x));
         around*=mix(1.8,2.6,smoothstep(1.,2.,indirectScale.x))*filled;
         // That is the light round the crown. Each leaf takes its own share, or a crown is
         // one even green and its hollows never close up (A73770X).

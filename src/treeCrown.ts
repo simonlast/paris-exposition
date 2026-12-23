@@ -46,7 +46,18 @@ const needles: Leaflet[] = Array.from({ length: 15 }, (_, i) => {
   const pair = Math.ceil(i / 2)
   return [0, i ? 0.78 - 0.1 * pair : 0.72, i ? (i % 2 ? 0.85 : -0.85) : 0, 0.24 + 0.016 * pair, 0.13]
 })
-const leaflets = [chestnut, elm, locust, needles]
+// The hanging twigs of the old elm at the garden of the birds: leaves half as large, one after
+// the other with daylight between them (A45409S).
+const slender: Leaflet[] = [
+  [0.01, 0.66, 0.2, 0.34, 0.35],
+  [0.01, 0.52, 1.25, 0.31, 0.36],
+  [-0.01, 0.4, -0.8, 0.37, 0.34],
+  [0.02, 0.12, 0.75, 0.38, 0.35],
+  [-0.01, 0.0, -1.3, 0.33, 0.37],
+  [0.01, -0.3, 1.1, 0.3, 0.36],
+  [-0.01, -0.4, -0.65, 0.29, 0.35],
+]
+const leaflets = [chestnut, elm, locust, needles, slender]
 // Up close the same sprig is a flat spray of twigs, each set with tufts of short
 // stiff needles: foot, direction and length of each twig.
 const spray: [number, number, number][] = [
@@ -131,13 +142,14 @@ const widthAt = (outline: Outline, t: number) => {
   return p + ((q - p) * (t - a)) / (b - a)
 }
 // Leaf area as a share of the square of its length.
-const leafArea = [0.44, 0.33, 0.16, 0.16]
+const leafArea = [0.44, 0.33, 0.16, 0.16, 0.27]
 // Centre of that area and its spread, across the stalk and along it.
 const leafReach = [
   [0, 0.19, 0.17, 0.14],
   [0, 0.35, 0.15, 0.22],
   [0, 0.32, 0.1, 0.2],
   [0.01, 0.55, 0.16, 0.25],
+  [0, 0.24, 0.16, 0.3],
 ]
 // `whole` gives a leaflet across the street both its halves. The shadows and the
 // far trees make do with one.
@@ -193,7 +205,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
   } else if (kind === 'fine') {
     // A leaf at arm's length: every leaflet curves down from its root, folds up
     // from its midrib and has the outline and teeth of its kind.
-    const [outline, teeth, from, turned, fold] = finery[species]
+    const [outline, teeth, from, turned, fold] = finery[species === 4 ? 1 : species]
     for (const [px, py, a, length, slim] of leaflets[species]) {
       const x = Math.sin(a),
         y = Math.cos(a)
@@ -311,7 +323,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       s.index.push(root, a0, a1, root, a1, b1, root, b1, b0)
     }
   } else if (
-    species > 1 &&
+    (species === 2 || species === 3) &&
     (kind === 'hand' || kind === 'chip' || kind === 'pair' || kind === 'plate')
   ) {
     // One sliver along the sprig and one across it, for its reach both ways.
@@ -370,8 +382,8 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
   } else {
     // Fewer leaflets spread wider to fill the same outline.
     const [many, wide, open] = {
-      star: species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
-      fan: [[5, 1.5, 1.25], whole ? [5, 1.45, 1] : [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8]][species],
+      star: species === 4 ? [7, 1.1, 1] : species > 1 ? [9, 1.5, 1] : [7, 1.2, 1],
+      fan: [[5, 1.5, 1.25], whole ? [5, 1.45, 1] : [3, 1.64, 1], [7, 1.9, 0.9], [7, 2.2, 0.8], [7, 1.5, 1]][species],
     }[kind]
     // The end leaflet and pairs spaced evenly down the stalk.
     const pairs = (leaflets[species].length - 1) / 2,
@@ -392,7 +404,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
       const half = length * slim * wide
       const drop = 0.24 * length
       const hang = 0.42
-      if (species === 1 && kind === 'star') {
+      if ((species === 1 || species === 4) && kind === 'star') {
         // An elm leaf is oval with a point, folded along its midrib. Leaves
         // within 5 m have a finer mesh of their own, so four corners will do.
         const at = (t: number, w: number) => {
@@ -438,6 +450,9 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     }
   }
   const blades = s.index.length
+  // The twig that its leaves hang from.
+  if (species === 4 && (kind === 'star' || kind === 'fan'))
+    s.index.push(put(0.008, -0.5, 0.05, 0, 0, 2), put(-0.008, -0.5, 0.05, 0, 0, 2), put(0, 0.82, -0.02, 0, 0, 2))
   if (kind === 'fine' || (!species && kind === 'star')) {
     // The stalk, back towards the twig and nearly level while the leaf hangs
     // from its end, round and swollen at its foot up close.
@@ -830,7 +845,7 @@ const paint = `
   // Against white stone ten plates give 0.8 to 1.1, but they mute green.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.078,.088,.034), young=vec3(.131,.149,.054);
+  vec3 old=vec3(.079,.086,.037), young=vec3(.133,.146,.058);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Evergreens are nearly black inside and grey-green outside, never turquoise:
   // in A45522S green is no stronger than red, measured against white stone.
@@ -1034,9 +1049,10 @@ export const crownShare = (distance: number) => {
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
 // chestnut and the five that were traced from plates, the last of them an elm.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0][form]
+export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 1, 0, 0][form]
+const leafy = (form: number) => speciesOf(form) < 2 || speciesOf(form) === 4
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
-const darkness = [0, 0, 0.8, 1]
+const darkness = [0, 0, 0.8, 1, 0]
 const clippedCone = 6
 const crownOf = (tree: Tree, form: number) =>
   new T.Vector4(
@@ -1278,7 +1294,7 @@ export function plantCrowns(
       ...([
         [0, -0.8, -0.33],
         [0, -0.55, 0.13],
-      ][speciesOf(form)] ?? [0, 0, 0]),
+      ][speciesOf(form) === 4 ? 1 : speciesOf(form)] ?? [0, 0, 0]),
     )
     const limbs = new Map<number, T.BufferGeometry>()
     const extent = new T.Box3()
@@ -1299,7 +1315,7 @@ export function plantCrowns(
           trees,
           leaves: count,
           foot,
-          veins: blade === 'star' && speciesOf(form) < 2,
+          veins: blade === 'star' && leafy(form),
         }),
         sites.length,
       )
@@ -1347,7 +1363,7 @@ export function plantCrowns(
         trees: list,
         leaves: count,
         foot,
-        veins: speciesOf(form) < 2,
+        veins: leafy(form),
         picked: armTrees,
       }),
       1,

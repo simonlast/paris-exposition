@@ -1382,7 +1382,8 @@ const roses = (u: number, v: number): [number, number, RoseMass[]][] => [
   [u, v, [{ toward: -110, half: 70, from: 1.0, to: 2.7, thick: 0.13, thin: 0.06 }, { toward: 165, half: 40, from: 1.6, to: 2.6, thick: 0.14, thin: 0.08 }]],
   [-u, v, [{ toward: -58, half: 38, from: 0.5, to: 2.6, thick: 0.08, thin: 0.12 }, { toward: 165, half: 30, from: 1.9, to: 2.5, thick: 0.1, thin: 0.1 }]],
 ]
-function pergola() {
+// The piers by the western gallery stand clear in A45489: a few leaves low down and thin stems.
+function pergola(clear: boolean) {
   const { at, deep, span } = court.pergola
   // The shapes below were drawn for a floor 0.1 m above their zero.
   group(0, -0.1, at, 90, () => {
@@ -1391,7 +1392,12 @@ function pergola() {
       for (const v of [-span, span])
         rosePier(u, 0.06, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0), 1.32, v > 0 ? 2 : 0)
     // Each pier in A45514 has its own mass of leaves. The other pergolas are inferred.
-    for (const [u, v, masses] of roses(deep, span)) roseLeaves(u, v, 0.42, masses, 3 * u + v + at)
+    for (const [u, v, masses] of roses(deep, span)) {
+      const shown = clear
+        ? masses.slice(0, 1).map((m) => ({ ...m, half: 0.7 * m.half, from: 0.25, to: 1.3, thick: 0.06, thin: -0.05 }))
+        : masses
+      roseLeaves(u, v, 0.42, shown, 3 * u + v + at)
+    }
     const whole = () =>
       fuse(
         frame().translate(0, 0.17, 0),
@@ -1617,10 +1623,12 @@ function garden() {
       const house = k === 2
       const gate = k < 2
       relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
-      if (!house) pergola()
+      if (!house) pergola(k === 1)
       if (k === 1)
         grow('plume', [
-          { x: 6.1, y: -0.05, z: 7.6, size: 0.5, height: 0.7, turn: 2.2 },
+          // On its line in A45489, before the last pier: its boughs reach across the pergola.
+          { x: 3.43, y: -0.05, z: 7.61, size: 0.66, height: 0.72, turn: 2.2 },
+          { x: 6.1, y: -0.05, z: 7.6, size: 0.5, height: 0.55, turn: 2.2 },
           { x: 6.9, y: -0.05, z: 8.0, size: 0.5, height: 0.4, turn: 4.4 },
           { x: 4.7, y: -0.05, z: 7.9, size: 0.34, height: 0.24, turn: 0.9 },
         ])
