@@ -570,6 +570,12 @@ function leafTexture({ leaves, count }: Tree, order: Uint16Array) {
   return map
 }
 
+// Windows large enough to show single leaves of the trees that stand opposite, and how far
+// from them that matters.
+const greatWindows = [{ x: -162.3, z: -199.7, reach: 40 }]
+const beforeGlass = ({ x, z }: T.Vector3) =>
+  greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
+
 // The first leaves of a crown as one plain mesh, for mirrors and the sun.
 export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
   const n = shape.rib.length
@@ -1315,8 +1321,13 @@ export function plantCrowns(
         [limbs.get(airy ? 0.25 * 0.055 : 0.055)!, bark, [reflectedCity, lampShadow]],
         [mirrored, plain, [reflectedCity]],
         [flecks, plain, [lampShadow]],
+        [flecks, plain, [reflectedCity]],
       ] as const) {
-        const shown = g === mirrored ? group.filter((site) => site.hidden < 5) : group
+        // Trees that stand before a great window are mirrored leaf by leaf, all others as masses.
+        const close = m === plain && layers[0] === reflectedCity
+        const shown = close
+          ? group.filter((site) => site.hidden < 5 && beforeGlass(site.centre) === (g === flecks))
+          : group
         if (!shown.length) continue
         const mesh = new T.InstancedMesh(shell(g), m, shown.length)
         mesh.geometry.setAttribute(

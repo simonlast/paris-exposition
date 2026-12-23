@@ -45,7 +45,7 @@ export function marble(kind: Stone, x: number, y: number) {
   if (kind === 'blue') return mix(mix(0x88908f, 0xd3d3cb, clamp(vein * 4)), 0x9ba19c, 0.7 * w)
   if (kind === 'portor')
     return mix(
-      0xd6d0c2,
+      0xd3d0ca,
       0x1a1a1a,
       clamp((cloud(x * 4.5 + 2 * w, y * 3.2) - 0.36) * 16) * clamp(fine * 9),
     )
@@ -130,7 +130,7 @@ export function plate(
   return painted(g.translate(0, y, 0), paint)
 }
 // Strings of small lamps along the eaves, visible in every June exposure.
-export function lamps(points: V3[], r: number, paint = 0xfffbef) {
+export function lamps(points: V3[], r: number, paint = 0xfdfbf6) {
   const g = new T.BufferGeometry(),
     p: number[] = [],
     index: number[] = []

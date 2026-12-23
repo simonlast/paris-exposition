@@ -472,10 +472,33 @@ const plain = (m: T.MeshStandardMaterial) =>
   !m.lightMap &&
   m.side !== T.BackSide
 
-// A shader reads 16 pictures at most, and a few belong to the light.
-const pictures = (text: string) =>
-  text.split('\n').filter((line) => /^uniform\b.*sampler/.test(line) && !/spot|point|ltc/i.test(line))
-    .length
+// A shader reads 16 pictures at most, 15 by our own rule, and a few belong to the light. One statement
+// can name several, as the volumes of bounced light do.
+export const pictures = (lines: string[]) =>
+  lines
+    .filter((line) => /^uniform\b.*sampler/.test(line) && !/spot|point|ltc|sunShadow/i.test(line))
+    .reduce((sum, line) => sum + line.split(',').length, 0)
+/** Whether the light of the ground fits beside a finish's own pictures. The sky and the
+ * bounced light read two, and the room, its table and the sun's shadow three. */
+export const hasRoom = (m: T.MeshStandardMaterial, text: string) => {
+  const own = text
+    .split(/[;\n]/)
+    .map((line) => line.trim())
+    // Named in every shader of three.js, and left out by the compiler unless they are set.
+    .filter((line) => {
+      const named = /sampler2D (\w+)$/.exec(line)?.[1]
+      return !named || !seldom.includes(named) || m[named as 'map']
+    })
+  return pictures(own) + maps.filter((slot) => m[slot]).length + 6 <= 15
+}
+const seldom = [
+  'specularColorMap',
+  'specularIntensityMap',
+  'diffuseRoughnessMap',
+  'sheenColorMap',
+  'sheenRoughnessMap',
+  'anisotropyMap',
+]
 const passed = (text: string) =>
   text.split('\n').filter((line) => /^(?:\w+ )*varying /.test(line)).length
 
@@ -506,7 +529,7 @@ export function share<K>(drawn: Map<K, Drawn>, renderer: T.WebGLRenderer, most =
       const vertexShader = write(v),
         fragmentShader = write(f)
       if (!vertexShader || !fragmentShader) return false
-      if (pictures(fragmentShader) > 16 || passed(fragmentShader) > 26) return false
+      if (pictures(fragmentShader.split('\n')) > 16 || passed(fragmentShader) > 26) return false
       Object.assign(family, { v, f, text: { vertexShader, fragmentShader } })
       return family.kinds.push(kind)
     })

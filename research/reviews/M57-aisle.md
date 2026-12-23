@@ -4,7 +4,7 @@ All ten scenes remain under review. These are local feature checks. No scene-lev
 
 ## Pomone
 
-The [two October exposures](../atlas/pomone.md#chairs-seen-through-the-planting) resolve a lower course of planting behind the round chairs. Use the aisle crop of [A47152S](../../public/photos/full/A47152S.jpg), then [A47153S](../../public/photos/full/A47153S.jpg) to check where the metal curves stop. The images show the same arrangement. They constrain little of its depth.
+The [two October exposures](../atlas/pomone.md#chairs-seen-through-the-planting) resolve a lower course of planting behind the round chairs. Use the aisle crop of [A47152S](../../public/photos/full/A47152S.jpg), then [A47153S](../../research/photographs/full/A47153S.jpg) to check where the metal curves stop. The images show the same arrangement. They constrain little of its depth.
 
 * The three fitted centres land within 1.2 native pixels. Five other marks on the upper bows miss by 1.5–7.9 px. The left back blends with the crossed folding chair in the scan. The two slatted backs farther from the lens still project low and wide. Pushing them into alignment at fixed height would put their feet in the planter.
 * The [wire tests](../../tests/pomoneWire.test.mjs) use the actual transformed metal parts. The frames clear one another by at least 26 mm. Floor contact, intersecting supports, joined rim and dished seat all matter at eye height. [Slat checks](../../tests/pomoneSlats.test.mjs) also cast 16 rays through the staggered chairs. A separate inspection of assembled frames measured 117 mm between the front slatted chair and low border.

@@ -1,3 +1,4 @@
+import { palaisHit } from './backdrop/palaisPlan.ts'
 import { petitHeight, petitHit } from './petit/plan.ts'
 import { plazaHit } from './plazaPlan.ts'
 import { boutiqueHeight } from './south/brickSites.ts'
@@ -30,6 +31,9 @@ import { hallOpen } from './italy/plan.ts'
 import { quayHit, towerLevel } from './albert/quay.ts'
 import { mairieLevel } from './albert/mairiePlan.ts'
 import { bourgeoisLevel } from './albert/bourgeoisPlan.ts'
+import { boulangerieLevel } from './albert/boulangeriePlan.ts'
+import { ecoleLevel } from './albert/ecolePlan.ts'
+import { aubergeLevel } from './albert/aubergePlan.ts'
 import { tisserandLevel } from './albert/tisserandPlan.ts'
 import { pharmacieLevel } from './albert/pharmaciePlan.ts'
 import { poissonnerieLevel } from './albert/poissonneriePlan.ts'
@@ -75,6 +79,10 @@ import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
 import portals from './portals.json' with { type: 'json' }
 import { lawnHeight, lawnRoom } from './lawnGround.ts'
+import { floorHeight, solidAt } from './solidGround.ts'
+import { illustration, illustrationHeight, illustrationHit } from './illustration/plan.ts'
+import { intransigeantHit } from './intransigeant/plan.ts'
+import { nacrolaque, nacrolaqueHeight, nacrolaqueHit } from './nacrolaque/plan.ts'
 import { quayDepth, quayHeight, quayRoom, underHeight, underRoom } from './quayFloor.ts'
 export { portals }
 
@@ -194,7 +202,7 @@ export const forecourt = {
     // Tall street lamps. A45523S, A45525 and 696 sight the first from three
     // sides, on the paved island, and the last two the one by the west kerb.
     // The eastern one is on the detailed plan only, just outside A45525.
-    { x: -14.1, z: -134.7, h: 9, r: 0.5, banded: false },
+    { x: -13.8, z: -132.9, h: 9.1, r: 0.5, banded: false },
     { x: -20.7, z: -112.5, h: 7.8, r: 0.5, banded: false },
     { x: 13.8, z: -134.4, h: 7.8, r: 1.75, banded: false },
     { x: 18.3, z: -156.1, h: 21.5, r: 0.95, banded: true },
@@ -243,11 +251,13 @@ export const places = plan.map((p) => {
   if (p.kind === 'pomone') return { ...p, ...pomoneSite }
   if (p.ref === '46') return { ...p, x: 14.9, z: 137.07, w: 8.16, d: 13.9, h: 6.51 }
   // Traced from the official plan, see albert/plan.ts.
-  if (p.ref === '125') return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
+  if (p.ref === '125')
+    return { ...p, ...africa.box, w: 26.6, d: 22.6, h: africa.peak, rot: africa.bearing }
   if (p.ref === '126') return { ...p, ...asie.box, w: 25.8, d: 26, h: 12.56, rot: asie.bearing }
   if (p.ref === '127') return { ...p, ...colonial.box, w: 27.3, d: 21.5, h: 12.3, rot: colonial.bearing }
   if (p.ref === '124') return { ...p, ...maghreb.box, w: 57.1, d: 13.6, h: 8.85, rot: maghreb.bearing }
-  if (p.ref === '123') return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
+  if (p.ref === '123')
+    return { ...p, ...hall.box, w: hall.long, d: 2 * hall.half, h: hall.peak, rot: hall.bearing }
   if (p.kind !== 'shops') return relocate(p)
   const { edges } = galleryAt(p.z, p.x)
   const i = p.d > 20 ? 0 : 2
@@ -271,9 +281,11 @@ export const eastApron = {
   // The parapet stops on the west side of plot 54, whose rear stands on solid
   // quay as far as its east side.
   hall: 85.77,
-  // The low quay runs on under plots 54 and 53 and up to the bulb by the
-  // Concorde (A-144_0025, A-144_0029). See eastQuay.ts.
-  underHall: 355,
+  // The low quay runs on under plots 54 and 53 to a spit of rough land by the
+  // Concorde (A-144_0029, A-145_0002), and the terrace behind it a little farther.
+  // See eastQuay.ts.
+  quayEnd: 288.6,
+  underHall: 340,
   lip: 12.65,
   ledge: 17.4,
   back: 21.4,
@@ -346,23 +358,44 @@ const british = places.find((p) => p.ref === '76' && p.w > 40)!
 const belgianSite = places.find((p) => p.ref === '75')!
 export const belgianSteps = {
   front: belgianSite.w / 2,
-  // The tower was measured on A47136S, and one plate cannot tell its size from its distance.
-  // A45563S, taken from behind, shows its north edge over the roof of Limoges. So it is drawn
-  // 5 percent smaller and as much nearer to that camera, which sees no difference.
-  tower: { x: 1.67, y: 0.1, z: 1.55, scale: 0.95 },
+  // Metres, solved from three photographs, the slanted air photograph and plan VII together.
+  // The pieces in belgium.ts are drawn in the units of one plate and set to these sizes.
   count: 5,
-  tread: 0.46,
-  rise: 0.14,
-  // Steps run the full width of the building and end at low walls (A47136S).
-  foot: 4.2,
-  stepWidth: 20.1,
-  cheek: { width: 0.84, height: 1.45, back: -12.2 },
-  sideWing: { inner: 5.45, half: 10.05, front: -1.7, back: -10.75 },
+  tread: 0.41,
+  rise: 0.113,
+  // Steps run the full width of the building and end at low walls (A47136S, plan VII).
+  foot: 2.65,
+  stepWidth: 14.75,
+  cheek: { width: 0.65, height: 1.13, back: -10.9 },
+  porch: 3.77,
+  sideWing: { half: 7.74, front: -1.52, back: -9.62 },
   // Clipped hedge along the south side, and the lamp before it.
-  hedge: { x: 11.4, half: 0.42, from: 4.4, to: -26 },
-  lamp: { x: 20.5, z: 0.68 },
-  lantern: { x: 15, z: -9.2 },
-  gallery: { half: 8.9, front: -10.75, back: -31.5, height: 5.45 },
+  hedge: { x: 8.75, half: 0.36, from: 2.8, to: -27 },
+  lamp: { x: 15.7, z: -0.17 },
+  lantern: { x: 11.99, z: -7.46 },
+  gallery: { half: 6.67, back: -29.9 },
+  tower: { half: 6.13, front: -29.34, back: -34.75 },
+  // The garden hall behind the tower with its bay, the well and the plot round them.
+  // Solved from A46130S and A73770X (belgianGarden.ts).
+  rear: { half: 4.5, front: -34.75, back: -41 },
+  bay: { half: 3, front: -41.8 },
+  well: { x: -4.65, z: -45.5 },
+  garden: [
+    [-8.4, -51.6],
+    [-8.8, -35.2],
+    [-4.6, -35.2],
+    [-4.6, -41.05],
+    [-3.1, -41.05],
+    [-3.1, -41.9],
+    [3.1, -41.9],
+    [3.1, -41.05],
+    [4.6, -41.05],
+    [4.6, -35.2],
+    [7.2, -35.2],
+    [7.2, -49.6],
+    [1.5, -50.7],
+    [-2.8, -51.5],
+  ] as [number, number][],
 }
 // The stand for visits of Paris, in Belgium's frame: x to the south, z towards the
 // avenue, from the middle of the pier under its mast. Belgium stands wider here than on
@@ -487,8 +520,19 @@ export const endFixtures = {
 // width and the cambered road end at different lines on the plan.
 export function groundHeight(x: number, z: number) {
   if (z < -255 && z > -281 && x > 30 && x < 47) return petitHeight(x, z)
+  if (x > 30 && x < 39 && z > -165 && z < -156) {
+    const c = Math.cos(illustration.bearing * rad),
+      s = Math.sin(illustration.bearing * rad)
+    const [dx, dz] = [x - illustration.x, z - illustration.z]
+    return illustrationHeight(dx * c + dz * s, dz * c - dx * s)
+  }
+  if (x > 32 && x < 42 && z > -178 && z < -169)
+    return nacrolaqueHeight(x - nacrolaque.x, z - nacrolaque.z)
   if (x > 21 && x < 62 && z >= walk.south && z < 250) {
-    const platform = Math.max(maitriseGardenHeight(x, z), maitriseHeight(x - maitriseAt.x, z - maitriseAt.z))
+    const platform = Math.max(
+      maitriseGardenHeight(x, z),
+      maitriseHeight(x - maitriseAt.x, z - maitriseAt.z),
+    )
     if (platform > 0) return platform
   }
   if (z > 508) return courtHeight(x, z)
@@ -634,6 +678,27 @@ export function groundHeight(x: number, z: number) {
     const level = tisserandLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (x > -422 && x < -408 && z > -63 && z < -49) {
+    const { x: X, z: Z, bearing } = outer.Auberge
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = aubergeLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -432 && x < -419 && z > -60 && z < -48) {
+    const { x: X, z: Z, bearing } = outer.Boulangerie
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = boulangerieLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
+  if (x > -402 && x < -382 && z > -40 && z < -24) {
+    const { x: X, z: Z, bearing } = outer.Ecole
+    const c = Math.cos(bearing * rad),
+      s = Math.sin(bearing * rad)
+    const level = ecoleLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
+    if (level > 0) return level
+  }
   if (x > -384 && x < -365 && z > -63 && z < -45) {
     const { x: X, z: Z, bearing } = outer.Tous
     const c = Math.cos(bearing * rad),
@@ -654,13 +719,14 @@ export function groundHeight(x: number, z: number) {
   const terrace = clichyHeight(x, z)
   if (terrace > 0) return terrace
   if (x > 15.3 && x < 25.3 && z > -143.7 && z < -118.7) {
-    const { front, foot, tread, rise, count, stepWidth } = belgianSteps
+    const { front, foot, tread, rise, count, stepWidth, sideWing } = belgianSteps
     const a = belgianSite.rot * rad,
       c = Math.cos(a),
       s = Math.sin(a)
     const u = -(x - belgianSite.x) * c - (z - belgianSite.z) * s - front
     const side = Math.abs((z - belgianSite.z) * c - (x - belgianSite.x) * s)
-    if (u > 0 && side < stepWidth / 2)
+    // The landing runs on beside the porch, up to the walls of the wings.
+    if (u > sideWing.front && side < stepWidth / 2)
       return rise * Math.max(0, Math.min(count, (foot + tread / 2 - u) / tread))
   }
   if (x > -39.3 && x < -21.3 && z > -132.6 && z < -112.6) {
@@ -741,6 +807,9 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
       (x > -244 - pad && x < -186.5 + pad && z > -341.6 - pad && z < -195.4 + pad) ||
       (x > -190 && x < -135 && z > -321.4 - pad && z < -218.7 + pad)
     )
+  // The river front is cut back at its corners, and L'Intransigeant's tower
+  // stands before one of them.
+  if (p.ref === 'GP' && z > -180) return inBounds && palaisHit(x, z, pad)
   if (p.ref === '40') return maitriseHit(x - p.x, z - p.z, pad)
   if (p.ref === '46') {
     const v = z - p.z
@@ -758,7 +827,7 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     const end = Math.abs(dz - stepWidth / 2 - cheek.width / 2) < cheek.width / 2 + pad
     if (end && depth > -foot - pad && depth < -cheek.back + pad) return true
     const across = (z - p.z) * c - (x - p.x) * s
-    const { hedge, lamp, lantern, gallery } = belgianSteps
+    const { hedge, lamp, lantern, gallery, tower, rear, porch } = belgianSteps
     if (
       Math.abs(across - hedge.x) < hedge.half + pad &&
       depth > -hedge.from - pad &&
@@ -776,14 +845,16 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
     if (away > room.from - near && away < room.to + near && aside < room.half + 0.12 + near) return true
     const half =
       depth < -sideWing.front - pad
-        ? 4.75
+        ? porch
         : depth < -sideWing.back + pad
           ? sideWing.half
-          : depth < -gallery.back + pad
+          : depth < -gallery.back
             ? gallery.half
-            : 8.05
-    const tower = depth > 33.4 - pad ? 7.26 : 0
-    return depth > -0.46 - pad && depth < p.w + 0.25 + pad && dz < Math.max(half, tower) + pad
+            : rear.half
+    const beside = depth > -tower.front - pad && depth < -tower.back + pad ? tower.half : 0
+    // The garden behind is planted from kerb to kerb.
+    if (depth > 35.2 - pad && depth < 50.6 + pad && across > -8.7 - pad && across < 7.2 + pad) return true
+    return depth > -0.1 - pad && depth < -rear.back + pad && dz < Math.max(half, beside) + pad
   }
   // La Tamise's projecting west return is just outside the plan line.
   if (p.ref === '76' && p.d > 20 && dz < 8.54 + pad) {
@@ -836,6 +907,11 @@ export function inside(p: Place | (typeof pylons)[number], x: number, z: number,
   if (p.ref === '50') {
     return x > galerie.wall && inGalerie(x, z, pad)
   }
+  if (p.kind === 'intransigeant')
+    return intransigeantHit((x - p.x) * c + (z - p.z) * s, (z - p.z) * c - (x - p.x) * s, pad)
+  if (p.kind === 'illustration')
+    return illustrationHit((x - p.x) * c + (z - p.z) * s, (z - p.z) * c - (x - p.x) * s, pad)
+  if (p.kind === 'nacrolaque') return nacrolaqueHit(x - p.x, z - p.z, pad)
   if (p.kind === 'honour') {
     if (!inBounds) return false
     const { inner, pitch, run } = honourGate
@@ -888,10 +964,11 @@ export const inStation = (x: number, z: number, pad = 0) =>
   (x > -120.7 - pad && x < -68.6 + pad && z > 133 - pad && z < 222.4 + pad) ||
   (x > 69.9 - pad && x < 111.6 + pad && z > 121.6 - pad && z < 220.6 + pad)
 // Two loose hedges along the walk before the French gallery. Middle, width and
-// the two ends, measured in A45594S.
+// the two ends, measured in A45594S. The second starts past Nancy's portal, as A47973 and the
+// air photograph show.
 export const galleryHedges = [
   { x: 32.72, w: 0.72, from: 370.9, to: 384.2 },
-  { x: 32.6, w: 1.05, from: 387.4, to: 393.8 },
+  { x: 32.3, w: 1.05, from: 396.4, to: 415 },
 ] as const
 // Ground with nothing standing on it, in the fair or beyond. Trees are planted by
 // this too, so whole gardens count as taken. Visitors go by `walkable`.
@@ -1066,12 +1143,15 @@ function near(x: number, z: number) {
 }
 // Where a visitor can stand. Beyond the fence the city is only scenery. On a lawn
 // only what grows or stands there is in the way, never the outline of its plot.
-const room = (x: number, z: number) => lawnRoom(x, z) ?? (clearGround(x, z) || quayRoom(x, z))
+// Elsewhere the outlines decide, and what they forget stands in solids.json.
+export const pavedGround = (x: number, z: number) => clearGround(x, z) || quayRoom(x, z)
+const room = (x: number, z: number) => lawnRoom(x, z) ?? (!solidAt(x, z) && pavedGround(x, z))
 export const walkable = (x: number, z: number) => inFair(x, z) && room(x, z)
 // Height of what a visitor stands on. Where a street runs over the quay, as at
 // the bridge, it is the street. Photographs count from groundHeight instead.
-export const standHeight = (x: number, z: number) => lawnHeight(x, z) ?? pavedHeight(x, z)
-// The same without the turf.
+export const standHeight = (x: number, z: number) =>
+  lawnHeight(x, z) ?? floorHeight(x, z) ?? pavedHeight(x, z)
+// The same without the turf and the floors that were read off the finished scene.
 export function pavedHeight(x: number, z: number) {
   const quay = quayHeight(x, z)
   return quay === undefined || clearGround(x, z) ? groundHeight(x, z) : quay
@@ -1185,7 +1265,14 @@ const bowCos = Math.cos(bow.local.angle * rad),
 // fixed lattice and fade to nothing at the rim, so none of them comes in with a jolt.
 const stride = 0.6,
   lattice = 0.12
+// One spot is often asked about several times over, so the last answer is kept.
+const last = { x: NaN, z: NaN, low: false, height: 0 }
 export function footing(x: number, z: number, low = false) {
+  if (last.x !== x || last.z !== z || last.low !== low)
+    Object.assign(last, { x, z, low, height: underfoot(x, z, low) })
+  return last.height
+}
+function underfoot(x: number, z: number, low: boolean) {
   let sum = 0,
     total = 0
   // A wall within reach is another level, not a step.
@@ -1207,22 +1294,49 @@ export function footing(x: number, z: number, low = false) {
 // From the air they no longer do, or the view would jolt while passing over.
 // The ground as it matters to low flight. Terraces and platforms round off with
 // height, or every edge would jolt the eye while passing over.
+const around = Array.from({ length: 96 }, (_, i) => {
+  // A sunflower, so that a straight wall is crossed by one point at a time.
+  const r = Math.sqrt((i + 0.5) / 96),
+    a = i * 2.39996
+  return { x: r * Math.sin(a), z: r * Math.cos(a), weight: 1.15 - r }
+})
+const aroundTotal = around.reduce((sum, p) => sum + p.weight, 0)
+// The mean height of each square of 2 m, blended from one to the next. Read from the
+// ground itself, a wall would let the points go over it one by one, and the eye shook.
+const patch = 2
+const patches = new Map<number, number>()
+function patchHeight(i: number, j: number) {
+  const key = (i + 32768) * 65536 + j + 32768
+  let height = patches.get(key)
+  if (height === undefined) {
+    height = 0
+    for (let k = 0; k < 16; k++)
+      height += groundHeight((i + ((k % 4) + 0.5) / 4) * patch, (j + ((k >> 2) + 0.5) / 4) * patch) / 16
+    patches.set(key, height)
+  }
+  return height
+}
+function softGround(x: number, z: number) {
+  const u = x / patch - 0.5,
+    v = z / patch - 0.5
+  const i = Math.floor(u),
+    j = Math.floor(v)
+  const a = u - i,
+    b = v - j
+  return (
+    (patchHeight(i, j) * (1 - a) + patchHeight(i + 1, j) * a) * (1 - b) +
+    (patchHeight(i, j + 1) * (1 - a) + patchHeight(i + 1, j + 1) * a) * b
+  )
+}
 function rolling(x: number, z: number, reach: number) {
-  let sum = groundHeight(x, z) * 2,
-    total = 2
-  for (const [r, n] of [
-    [0.25, 6],
-    [0.5, 10],
-    [0.75, 14],
-    [1, 18],
-  ])
-    for (let i = 0; i < n; i++) {
-      const a = (i * 2 * Math.PI) / n + r
-      const weight = 1.15 - r
-      sum += weight * groundHeight(x + r * reach * Math.sin(a), z + r * reach * Math.cos(a))
-      total += weight
-    }
-  return sum / total
+  let sum = 0
+  for (const p of around) sum += p.weight * softGround(x + p.x * reach, z + p.z * reach)
+  return sum / aroundTotal
+}
+// How far an eye has let go of the ground right under it: 0 on foot, 1 from 3 m up.
+export const aloft = (y: number) => {
+  const t = Math.max(0, Math.min(1, (y - walkingEye - 0.05) / 3))
+  return t * t * (3 - 2 * t)
 }
 export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
   if (low) return y + footing(x, z, true)
@@ -1231,8 +1345,7 @@ export function eyeLevel({ x, z, y, low }: Spot & { y: number }) {
   // Below eye level a height is a flight over the river, counted from the street.
   if (y < 1) return y + groundHeight(x, z)
   // Leaving the ground, the edge of the quay softens from a wall to a slope.
-  const t = Math.max(0, Math.min(1, (y - walkingEye - 0.05) / 3)),
-    soar = t * t * (3 - 2 * t)
+  const soar = aloft(y)
   const ground =
     (soar < 1 ? footing(x, z) * (1 - soar) : 0) +
     (soar > 0 ? (rolling(x, z, Math.min(8, y - walkingEye)) + quayDepth(x, z)) * soar : 0)
@@ -1269,7 +1382,8 @@ export function flightFloor(x: number, z: number) {
       const along = u * Math.cos(turn) + v * Math.sin(turn)
       // Amours has lower skirts. Keep the near plane clear of the
       // scalloped edge at any bearing, including at the aisle boundary.
-      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5) return floor
+      if (across > (local.white ? -0.09 : -0.3) && across < 0.3 && Math.abs(along - local.middle) < 14.5)
+        return floor
     }
   // Along the open western promenade keep the low aerial route between
   // the coping and planted screen. The shore here is about 6 m below zero.

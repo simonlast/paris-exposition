@@ -156,8 +156,8 @@ export function duranton(put: Put, m: Finishes, cube: T.BufferGeometry) {
     put(cube, m.bronze, c, (x0 + x1) / 2, (y0 + y1) / 2, z, x1 - x0, y1 - y0, d)
   // Two grey panels under the sill, with a joint between them. A45530.
   part(-1.785, 1.785, 0.23, 0.66, dark, -0.024, 0.07)
-  part(-1.74, -0.015, 0.27, 0.645, 0x4c4640, -0.02, 0.07)
-  part(0.015, 1.74, 0.27, 0.645, 0x4c4640, -0.02, 0.07)
+  part(-1.74, -0.015, 0.27, 0.645, 0x625f5e, -0.02, 0.07)
+  part(0.015, 1.74, 0.27, 0.645, 0x625f5e, -0.02, 0.07)
   part(-1.785, 1.785, 0.66, 0.695, pale, -0.022, 0.08)
   part(-0.975, -0.93, 0.695, 3.55, dark)
   part(-0.962, -0.943, 0.695, 3.55, 0x8d8069, 0.03, 0.012)

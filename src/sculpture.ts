@@ -9,6 +9,7 @@ import { Pictures } from './renderer/pictures.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 import { siteOf } from './renderer/site.ts'
+import { arrive } from './arrive.ts'
 
 // Statues rebuilt from photographs or scans by tools/sculpture. Each one is a
 // reduced shape, with the carving it lost held in an object-space normal map.
@@ -81,7 +82,7 @@ async function fetchCast(name: string, pictures: Pictures): Promise<Cast & Maps>
   }
   const path = './sculpture/' + name
   const [data, normals, shade, tone, colour] = await Promise.all([
-    fetch(file(path + '.bin')).then((response) => {
+    arrive(file(path + '.bin')).then((response) => {
       if (!response.ok) throw Error('Cannot load ' + name)
       return response.arrayBuffer()
     }),
@@ -146,6 +147,33 @@ export async function loadSculpture(
 const untouched = new T.DataTexture(new Uint8Array([204, 204, 204, 255]), 1, 1)
 untouched.needsUpdate = true
 
+// Pieces made for the fair stood a season at most. Rain had not yet drawn threads
+// down them (A47154, A47195). Old stone, marble and bronze keep theirs.
+const unrained = new Set<Stuff>([
+  'limestone',
+  'coated',
+  'terracotta',
+  'staff',
+  'render',
+  'clubRender',
+  'gatePanel',
+  'hallStaff',
+  'faience',
+  'carvedLime',
+  'galleryMarble',
+  'tousTile',
+  'white',
+  'courtGilt',
+  'arcadePlaster',
+  'gilt',
+  'giltRed',
+  'buff',
+  'limewash',
+  'frieze',
+  'limePlate',
+  'mud',
+])
+
 // Weather collects in the hollows and runs down from the upper faces. The
 // occlusion map says where the hollows are.
 function weathered(kind: Stuff, unit: number, maps?: Maps) {
@@ -155,6 +183,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     roughness: s.roughness,
     metalness: s.metalness,
   })
+  m.defines = { ...m.defines, SUN_TAPS: 16, SUN_CARVED: '' }
   if (maps) {
     m.normalMap = maps.normals
     m.normalMapType = T.ObjectSpaceNormalMap
@@ -170,26 +199,32 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
   m.onBeforeCompile = (shader) => {
     if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
     shader.uniforms.castWeather = { value: s.weather }
+    shader.uniforms.castRain = { value: unrained.has(kind) ? 0 : 1 }
     shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
+    shader.uniforms.castTooth = { value: 'tooth' in s ? s.tooth : 0 }
     shader.uniforms.hollowTone = { value: hollow }
     // Some castings are painted another colour below a height.
-    const low: { under: number; colour: number; hollow?: number } | undefined = 'low' in s ? s.low : undefined
+    const low: { under: number; colour: number; hollow?: number } | undefined =
+      'low' in s ? s.low : undefined
     shader.uniforms.lowPaint = { value: new T.Color(low?.colour) }
     // Old gold in its hollows, or else a darker shade of itself.
     const seat = low?.hollow ? new T.Color(low.hollow) : new T.Color(low?.colour).multiplyScalar(0.22)
     shader.uniforms.lowHollow = { value: seat }
     shader.uniforms.lowEdge = { value: low ? low.under / unit : -9 }
+    // A relief can stand on a darker ground: all that rises less than this from its back.
+    const ground = 'ground' in s && s.ground ? s.ground.map((rise) => rise / unit) : [-9, -8]
+    shader.uniforms.groundRise = { value: ground }
     shader.uniforms.bloomTone = { value: bloom }
     shader.vertexShader =
-      'varying vec3 castSite; varying float castLow; uniform float lowEdge;\n' +
+      'varying vec3 castSite; varying float castLow, castRise; uniform float lowEdge; uniform vec2 groundRise;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);`,
+        `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);castRise=smoothstep(groundRise.x,groundRise.y,position.z);`,
       )
     shader.fragmentShader =
-      `varying vec3 castSite; varying float castLow;
+      `varying vec3 castSite; varying float castLow, castRise;
       uniform vec3 hollowTone, bloomTone, lowPaint, lowHollow;
-      uniform float castWeather, glazeRuns;
+      uniform float castWeather, castRain, glazeRuns, castTooth;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
@@ -209,7 +244,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
             open=texture2D(aoMap,vAoMapUv).r;
           #endif
           float castWidth=length(fwidth(castSite));
-          float broad=castNoise(castSite*2.7), runs=castNoise(castSite*vec3(17.,2.3,17.));
+          float broad=castNoise(castSite*2.7), runs=mix(.5,castNoise(castSite*vec3(17.,2.3,17.)),castRain);
           // Turned off the axes, and in two sizes, so that flat faces show stains and not squares.
           vec3 askew=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*castSite;
           float fine=mix(.5,castNoise(askew*61.),1.-smoothstep(.004,.016,castWidth));
@@ -226,8 +261,10 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           float pitSize=.30*pow(castHash(pitCell+29.),2.5)*smoothstep(.25,.8,mottle+.2);
           float pores=(1.-smoothstep(pitSize*.55,pitSize+.02,length(fract(pitAt)-pitMid)))*step(.05,pitSize)*(1.-smoothstep(.0008,.0026,castWidth))*stone;
           // Thin tears that rain has drawn down the sides, broken where the form turns away.
-          float tears=smoothstep(.62,.88,castNoise(castSite*vec3(74.,3.1,74.)))*smoothstep(.35,.7,broad)*(1.-smoothstep(.004,.016,castWidth));
+          float tears=castRain*smoothstep(.62,.88,castNoise(castSite*vec3(74.,3.1,74.)))*smoothstep(.35,.7,broad)*(1.-smoothstep(.004,.016,castWidth));
           castRelief=stone*(.0002*grit+.00009*dust)-.00025*pores;
+          // The dry, combed face of plaster: grains of one to two centimetres, seen from some steps away.
+          if(castTooth>0.) castRelief+=castTooth*(mix(.5,castNoise(askew*58.),1.-smoothstep(.006,.014,castWidth))+.5*mix(.5,castNoise(askew.yzx*137.),1.-smoothstep(.0026,.006,castWidth)));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
           castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.12*(mottle-.5)+.2*(fine-.5)-.22*tears*(1.-abs(up))),0.,1.);
           if(glazeRuns>0.){
@@ -240,7 +277,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           }
           diffuseColor.rgb=mix(diffuseColor.rgb,bloomTone,castBloom);
           diffuseColor.rgb=mix(diffuseColor.rgb,lowPaint*(.9+.25*castBloom),castLow);
-          diffuseColor.rgb=mix(mix(hollowTone,lowHollow,castLow),diffuseColor.rgb,smoothstep(.12,.72,open+.12*(fine-.5)));
+          diffuseColor.rgb=mix(mix(hollowTone,lowHollow,castLow),diffuseColor.rgb,castRise*smoothstep(.12,.72,open+.12*(fine-.5)));
           diffuseColor.rgb*=(.82+.36*mix(mix(.5,mix(grit,dust,.4),.3+.7*stone),fine,.18))*(1.-.24*pores)*(1.-.10*min(1.,castWeather*20.+glazeRuns*2000.)*tears*(1.-abs(up)));
           ${maps ? 'diffuseColor.rgb*=texture2D(plateTone,vNormalMapUv).r*1.25;' : ''}`,
         )
@@ -256,7 +293,8 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          roughnessFactor=clamp(roughnessFactor+.25*castBloom+.1*(fine-.5)+.3*(grit-.5),.05,1.);`,
+          roughnessFactor=clamp(roughnessFactor+.25*castBloom+.1*(fine-.5)+.3*(grit-.5),.05,1.);
+          if(castTooth>0.) roughnessFactor=1.;`,
         )
         .replace(
           '#include <metalnessmap_fragment>',
@@ -301,7 +339,7 @@ function place(
   lod.name = site.name
   lod.position.set(site.x, site.y, site.z)
   lod.rotation.y = site.facing * rad
-  lod.scale.set(site.mirrored ? -unit : unit, unit, unit)
+  lod.scale.set((site.mirrored ? -unit : unit) * (site.wide ?? 1), unit, unit)
   lod.layers.set(closeCity)
   const level = (g: T.BufferGeometry, m: T.Material) => {
     const mesh = new T.Mesh(g, m)

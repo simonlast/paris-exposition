@@ -74,7 +74,22 @@ export const pomoneBorder = {
   width: 0.49,
   rim: 0.164,
 }
-const borders = [pomoneHedge, pomoneReturn, pomoneBorder]
+// The planting goes on from that bed to the outer corner of the garden room and back along its
+// end wall. The kerb of plate CNAM-II-4, taken in June, lies on the ground at u = 10.95, with its corner
+// near r = 7.5 and its far end near r = -3.6. A47152S has the dark hedge against the plinth too.
+// Lengths run along u and widths along r.
+const plot = (u0: number, u1: number, r0: number, r1: number) => ({
+  ...hallPoint((u0 + u1) / 2, (r0 + r1) / 2),
+  length: u1 - u0,
+  width: r1 - r0,
+})
+export const pomoneCorner = {
+  rim: 0.34,
+  end: plot(9.99, 10.95, -3.6, 7.39),
+  front: plot(7.49, 9.99, 4.36, 6.43),
+  gap: plot(9.63, 9.99, 6.43, 7.39),
+}
+const borders = [pomoneHedge, pomoneReturn, pomoneBorder, pomoneCorner.end, pomoneCorner.front, pomoneCorner.gap]
 export function hitsPomoneGarden(x: number, z: number) {
   if (x < 19.2 || x > 66.2 || z < 100.5 || z > 144.5) return false
   if (z < 108.5 && wireSeats.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 0.6 ** 2)) return true

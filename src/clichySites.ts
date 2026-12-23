@@ -4,7 +4,7 @@
 // Origins are the break between the west wall and angled display.
 export const bows = [
   { x: 40.65, z: 159.7 },
-  { x: 39.95, z: 194.06 },
+  { x: 40.1, z: 194.36 },
 ]
 export const turn = 2.13,
   depth = 15.7,
@@ -22,7 +22,8 @@ export const gallery = {
   // shops, solved together, and the roof in the air photograph agree on them.
   west: 47.8,
   east: 50.55,
-  // Underside of the beams, and top of the roof over them.
+  // Underside of the beams, and top of the roof over them, both from the level of
+  // the court. A47098 gives the same heights, level with the heads of the windows.
   soffit: 3.34,
   roof: 4.02,
   // Broader bays join it to either pavilion, on a line further west. No plate
@@ -53,7 +54,7 @@ export const level = gallery.count * gallery.rise
 // It is the northern bank of La Maîtrise's terrace. Only the jar by the
 // window and the row of flowers behind the turf belong to this plot.
 export const terrace = { x: 44.92, east: 51, z: 196.62, south: 200.95, high: 0.8 }
-export const jar = { x: 44.62, z: 197.4 }
+export const jar = { x: 44.8, z: 197.36 }
 export function inClichy(x: number, z: number, pad = 0.32) {
   if (x < 38 || x > 56 || z < 143 || z > 203) return false
   for (const [i, bow] of bows.entries()) {
@@ -92,8 +93,8 @@ export function inClichy(x: number, z: number, pad = 0.32) {
   if (Math.hypot(x - figure.x, z - figure.z) < 0.36 + pad) return true
   return false
 }
-// The seated stone figure behind the entrance bay.
-export const figure = { x: 49.3, z: 171.3 }
+// The seated stone figure behind the entrance bay, where the lines of sight of A45571X and A47098 cross.
+export const figure = { x: 49.14, z: 171.16 }
 export function clichyHeight(x: number, z: number) {
   const g = gallery
   if (z < g.north || z > g.south) return 0

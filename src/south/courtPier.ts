@@ -4,12 +4,12 @@
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import { both } from '../kit.ts'
-import { fuse, painted, sheet, slab } from '../southKit.ts'
+import { fuse, hewn, painted, sheet, slab } from '../southKit.ts'
 import lace from './courtLace.json' with { type: 'json' }
 import { yard } from './courtSites.ts'
 
-const stone = 0xfdf8ec,
-  low = 0xf1e8d6,
+const stone = 0xfaf8f3,
+  low = 0xece8e1,
   joint = 0xb5a78f
 const { floor } = yard
 // Half the width of a pier, and the heights of its base and of the slab on its head.
@@ -36,10 +36,7 @@ const trace = <S extends Path>(p: S, [w, y, t, top]: Arch, foot = base) => {
 const band = (from: Arch, to: Arch, back: number, z: number, tone: number) => {
   const s = trace(new Shape(), to)
   s.holes.push(trace(new Path(), from, base + 0.001))
-  return painted(
-    new ExtrudeGeometry(s, { depth: z - back, bevelEnabled: false }).translate(0, 0, back),
-    tone,
-  )
+  return painted(hewn(s, z - back, Math.min(0.006, (z - back) / 5)).translate(0, 0, back), tone)
 }
 // How far a point lies outside an arch, below nought inside it.
 const beyond = (x: number, y: number, [w, spring, t, top]: Arch) => {
@@ -76,7 +73,8 @@ export function pier() {
     if (e < 0.105) return front - 0.014
     if (e < 0.135) return front - 0.002
     if (e < 0.155) return front - 0.018
-    return front - 0.026 + 0.021 * carved(x, y)
+    // Hardly raised: in A46179S the carving shows as a breath of tone, no more.
+    return front - 0.017 + 0.011 * carved(x, y)
   }
   const nx = 2 * Math.round((side / cell[0]) * 17),
     ny = Math.round(((head - base) / cell[1]) * 27)
@@ -90,9 +88,9 @@ export function pier() {
     },
     (x, y) => {
       const e = edge(x, y)
-      if (e < 0.155) return e > 0.085 && (e < 0.105 || e > 0.135) ? 0xd9ccb4 : stone
+      if (e < 0.155) return e > 0.085 && (e < 0.105 || e > 0.135) ? 0xdfd8ca : stone
       const k = carved(x, y)
-      return k < 0.3 ? 0xece2cf : k < 0.6 ? 0xf6eee0 : stone
+      return k < 0.3 ? 0xefeae1 : k < 0.6 ? 0xf5f1eb : stone
     },
   )
   // Leave the niche open. The moulding covers the ragged edge of the cut.
@@ -110,14 +108,14 @@ export function pier() {
     face,
     band(opening, inner, 0.02, front + 0.012, stone),
     band(inner, outer, front - 0.05, front + 0.002, low),
-    slab(0, base, 0, 0.7, 3.2, 0.02, 0xd8cbb4),
+    slab(0, base, 0, 0.7, 3.2, 0.02, 0xd2ccc2),
     slab(0, floor, front / 2, 2 * side + 0.02, base - floor, front + 0.02, low),
     slab(0, head, front / 2, 2 * side + 0.06, 0.13, front + 0.08, stone),
     slab(0, head + 0.13, 0.14, 2 * side, 0.8, 0.28, stone),
     // The body behind the carving, and a fillet up either side of the pier.
     ...both.flatMap((s) => [
       slab(s * 0.63, base, 0.16, 0.65, head - base, 0.31, low),
-      slab(s * 1.005, floor, 0.115, 0.11, 4.95, 0.23, 0xe6dac5),
+      slab(s * 1.005, floor, 0.115, 0.11, 4.95, 0.23, 0xe9e2d6),
       slab(s * 1.02, base, 0.13, 0.055, 4.4, 0.3, stone),
       slab(s * 1.02, floor, 0.13, 0.04, base - floor, 0.28, low),
     ]),
@@ -132,7 +130,7 @@ export function pier() {
         .lineTo(-0.44, 0.76)
         .lineTo(-0.62, 0.6)
       s.closePath()
-      const g = new ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: false })
+      const g = hewn(s, 0.1)
       return painted(g.rotateX(Math.PI / 2).translate(0, floor + 0.1, 0), low)
     })(),
   )

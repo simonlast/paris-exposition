@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from face import face
+from face import face, strands
 
 root = Path(__file__).resolve().parents[2]
 S = 2048
@@ -267,14 +267,13 @@ fur('monkey', (22, 17, 16), (62, 48, 40), 0, 1026, long=22, lock=(3, 44), wave=3
 fur('fox', (234, 228, 214), (248, 244, 234), 300, 1500, long=10, lock=(2.2, 18), wave=2.5)
 
 # A painted wax face, for the carved head.
-wax_face = face(skin=(232, 194, 162))
-place('face', wax_face * (1 + 0.012 * noise(330, 240, 3))[..., None], 1232, 820)
-place('wax', rgb(232, 194, 162) * (1 + 0.016 * noise(120, 120, 14))[..., None], 1476, 820)
+wax_face = face(skin=(236, 207, 182))
+place('face', wax_face, 1232, 820)
+place('wax', rgb(236, 207, 182) * (1 + 0.004 * noise(120, 120, 14))[..., None], 1476, 820)
 
-# Fair hair: fine comb marks only. The waves are carved.
-comb = noise(240, 240, 1.0, 30)
-place('blond', rgb(214, 178, 122) * (0.99 + 0.012 * comb)[..., None], 1600, 820)
-place('hair', rgb(46, 30, 24) * (0.97 + 0.05 * comb)[..., None], 1804, 1064)
+# Fine strands only. The waves are carved.
+place('blond', rgb(206, 172, 122) * (0.6 + 0.4 * strands())[..., None], 1600, 820)
+place('hair', rgb(50, 33, 26) * strands(seed=5)[..., None], 1804, 1064)
 
 # Coat of the far figure: long pale fringe on dark, and a figured skirt.
 x = np.arange(300)

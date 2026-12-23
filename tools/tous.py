@@ -23,7 +23,8 @@ plates = {
     'A47995': (24.500, -4.116, 1.555, -2.716, 2849.506, 1513.375, -0.008),
 }
 blur = lambda a, s: cv2.GaussianBlur(np.float32(a), (0, 0), s)
-OCHRE, GLAZE, LINE = (np.array(c, np.float32) for c in ((200, 173, 130), (74, 85, 134), (206, 197, 174)))
+# The figures are the render of the wall (`ochre` in src/albert/tousShell.ts).
+OCHRE, GLAZE, LINE = (np.array(c, np.float32) for c in ((168, 157, 139), (74, 85, 134), (172, 173, 174)))
 
 
 def flat(plate, start, along, u0, u1, y0, y1, ppm):
@@ -60,6 +61,32 @@ def lines(L, ppm, ground=None, reach=0.03):
     d = (blur(L, 0.8) - even(L, reach * ppm)) * w
     d /= even(d * d, 0.12 * ppm) ** 0.5 + 1.2
     return smooth(np.clip(d * 0.62 + 0.12, 0, 1))
+
+
+def strokes(a, ppm, ground, long=0.05, wide=0.0034):
+    """The same lines where the grain breaks them up: each point takes the best of 16 short
+    strokes laid through it, so a petal stays one line. Nothing is joined that the plate parts by
+    more than half a stroke."""
+    L = np.float32(cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB)[..., 0])
+    B = np.float32(cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_BGR2LAB)[..., 2])
+    # The lines are pale and yellow, the glaze dark and blue.
+    w = np.float32(ground)
+    even = lambda q, s: blur(q * w, s) / (blur(w, s) + 1e-3)
+    q = 0
+    for t in (L, B):
+        d = (t - even(t, 0.03 * ppm)) * w
+        q = q + d / (even(d * d, 0.12 * ppm) ** 0.5 + 1)
+    n = round(long * ppm) | 1
+    v, u = np.mgrid[:n, :n] - n // 2
+    best = np.full(L.shape, -9, np.float32)
+    for k in range(16):
+        c, r = np.cos(k * np.pi / 16), np.sin(k * np.pi / 16)
+        across, along = (-r * u + c * v) / (wide * ppm), (c * u + r * v) / (n / 4)
+        g = np.exp(-(along**2)) * (np.exp(-(across**2) / 2) - 0.5 * np.exp(-(across**2) / 8))
+        g -= g.mean()
+        best = np.maximum(best, cv2.filter2D(q, -1, np.float32(g / np.abs(g).sum())))
+    best /= even(best * best, 0.15 * ppm) ** 0.5 + 1e-3
+    return smooth(np.clip(best * 0.75 - 0.35, 0, 1)) * w
 
 
 def dome(mask, wide):
@@ -112,9 +139,11 @@ def outline(a, traced, ppm):
     return np.uint8(blur(m, 0.007 * ppm) > 0.5)
 
 
-def figures(name, a, ppm, parts, frame=0.012):
-    """Figures in low relief before a glazed ground. parts are outlines traced on the plate laid
-    flat, in its pixels, from the back to the front."""
+def figures(name, a, ppm, parts, frame=0.012, edge=0.012):
+    """Figures cut as flat layers before a glazed ground, with an edge that turns over in `edge`
+    metres. The plates show level faces, dark lines where one layer ends over another, and no
+    features on the heads. parts are outlines traced on the plate laid flat, in its pixels, from
+    the back to the front."""
     k = 2
     a = cv2.resize(a, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
     ppm *= k
@@ -138,15 +167,15 @@ def figures(name, a, ppm, parts, frame=0.012):
     form = np.zeros((H, W), np.float32)
     for i in range(1, len(parts) + 1):
         m = np.uint8(part == i)
-        form += (0.005 * dome(m, 0.022 * ppm) + 0.0016 * ((i - 1) % 3)) * m
-    form = blur(form, 0.0022 * ppm) + 0.015 * dome(body, 0.055 * ppm)
-    line = lines(L, ppm, 1 - cv2.dilate(body, np.ones((9, 9), np.uint8)))
+        form += (0.007 * dome(m, edge * ppm) + 0.003 * ((i - 1) % 3)) * m
+    form = blur(form, 0.0012 * ppm) + 0.012 * dome(body, 0.012 * ppm)
+    line = strokes(a, ppm, 1 - cv2.dilate(body, np.ones((9, 9), np.uint8)))
     # Seams and folds are dark lines on the bodies. The roughcast there is finer than the grain.
     cut = blur(L, 1.6) - blur(L, 0.05 * ppm)
     cut = np.clip(-cut / (np.percentile(-cut[body > 0], 99) + 1) - 0.2, 0, 0.8) * dome(body, 0.02 * ppm)
     rough = np.random.default_rng(5).standard_normal((H, W))
-    rough = blur(rough, 2.2) / blur(rough, 2.2).std()
-    h = 0.012 + 0.003 * line * (1 - body) + (form - 0.006 * cut + 0.00035 * rough) * body
+    rough = blur(rough, 1.6) / blur(rough, 1.6).std()
+    h = 0.012 + 0.003 * line * (1 - body) + (form - 0.003 * cut + 0.00035 * rough) * body
     h[inner == 0] = 0.021
     line[inner == 0] = 0
     save(name, blur(h, 1.1), W / ppm, paint(L, line, blur(1 - body, 0.8), ppm))
@@ -171,7 +200,7 @@ def pair():
         [(300, 200), (302, 165), (305, 110), (305, 85), (315, 65), (335, 55), (380, 57), (395, 80), (402, 115), (406, 153), (347, 160), (342, 200)],
         [(345, 158), (400, 149), (445, 152), (452, 200), (460, 250), (462, 275), (430, 297), (390, 301), (345, 299), (328, 297), (333, 240), (344, 205)],
         [(453, 162), (480, 158), (488, 158), (488, 120), (497, 80), (500, 55), (555, 53), (562, 60), (530, 66), (532, 110), (532, 185), (525, 200), (480, 211), (453, 208)],
-    ])
+    ], edge=0.035)
 
 
 def three():

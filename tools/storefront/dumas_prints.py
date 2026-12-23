@@ -246,7 +246,7 @@ while x < w:
 t = cv2.GaussianBlur(t, (0, 0), 3, sigmaY=2.5)
 # Blotches of tarnish break the bands up.
 t = np.clip(0.4 * t + 0.42 + 0.15 * noise(h, w, 4, 3) + 0.08 * noise(h, w, 1.6), 0.05, 1)
-im = rgb(222, 222, 212) * (0.4 + 0.56 * t)[..., None] * (1 + 0.05 * noise(h, w, 3))[..., None]
+im = rgb(240, 239, 229) * (0.3 + 0.68 * t)[..., None] * (1 + 0.05 * noise(h, w, 3))[..., None]
 place('strip', im, 600, 1480)
 
 im = rgb(148, 132, 110) * (1 + 0.05 * noise(60, 400, 40, 0.8) + 0.02 * noise(60, 400, 3, 0.5))[..., None]

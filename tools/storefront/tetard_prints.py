@@ -35,8 +35,8 @@ def place(name, im, x, y):
 
 
 plain = {
-    "iron": ((100, 98, 95), (0.09, 1.4, 5), (0.08, 0.8, None)),
-    "bark": ((94, 92, 89), (0.24, 1.1, 6), (0.1, 0.8, None)),
+    "iron": ((100, 98, 95), (0.07, 1.6, 2), (0.06, 0.8, None)),
+    "bark": ((94, 92, 89), (0.2, 1.3, 2.4), (0.12, 0.8, None)),
     "silver": ((214, 211, 203), (0.012, 9, None)),
     "white": ((232, 228, 217), (0.03, 5, None), (0.02, 1, 6)),
     "crystal": ((232, 238, 238), (0.01, 9, None)),
@@ -49,8 +49,8 @@ plain = {
 for i, (name, (colour, *grains)) in enumerate(plain.items()):
     place(name, ground(124, 124, colour, *grains), 2 + 128 * (i % 5), 2 + 128 * (i // 5))
 # Canvas stretched behind the ironwork.
-weave = ground(380, 380, (214, 206, 190), (0.02, 40, None), (0.03, 0.7, None))
-weave *= (1 + 0.02 * np.sin(np.arange(380) * np.pi / 1.5))[:, None, None]
+weave = ground(380, 380, (214, 206, 190), (0.02, 40, None), (0.014, 0.8, None))
+weave *= (1 + 0.004 * np.sin(np.arange(380) * np.pi / 1.5))[:, None, None]
 place("canvas", weave, 642, 2)
 
 

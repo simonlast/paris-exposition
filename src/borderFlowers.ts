@@ -201,10 +201,10 @@ function roseLeaf(w: Weave, key: readonly number[], at: T.Vector3, b: number, lo
     leaf(w, along(rib, t).p, bearing(e, w.jit(0.9) - 0.1).normalize(), face, size, (0.48 + 0.16 * w.rnd()) * size, 0.45, c, access)
   }
 }
-// A loose garden rose, 5 cm across: broad petals in three rows that cup and
+// A loose garden rose, 5 cm across when `large` is 1: broad petals in three rows that cup and
 // roll back at the rim, or a bud.
-function rose(w: Weave, at: T.Vector3, face: T.Vector3, open: number) {
-  const size = 0.018 + 0.007 * open
+function rose(w: Weave, at: T.Vector3, face: T.Vector3, open: number, large = 1) {
+  const size = (0.018 + 0.007 * open) * large
   if (w.coarse > 1) return w.floret(at, face, (size * (w.coarse > 9 ? 0.75 : 0.85)) / w.grown, pale(w, 0.15), 0.95, 0.8, { curl: 0.45 })
   if (w.plain) {
     // A cup within a cup, its heart in shade.
@@ -242,6 +242,40 @@ function rose(w: Weave, at: T.Vector3, face: T.Vector3, open: number) {
       })
     }
 }
+// A rose grafted on a stem as tall as a child: a loose head of arching shoots,
+// dark leaves in fives and flowers in every state. 1.5 m. A45549S, A46206S.
+export function standardRose(w: Weave) {
+  w.limp = true
+  const dark: Rgb = [0.045, 0.08, 0.034],
+    fresh: Rgb = [0.17, 0.225, 0.095],
+    young: Rgb = [0.19, 0.15, 0.08],
+    bark: Rgb = [0.13, 0.15, 0.07]
+  const crown = V(0.012, 1.02, -0.01)
+  w.stem([V(0, 0, 0), V(0.026, 0.3, -0.012), V(-0.008, 0.68, 0.016), crown], 0.011, 0.009, [0.17, 0.14, 0.085], 0.9, 0.05)
+  for (let k = 0; k < 26; k++) {
+    w.part(1, k)
+    const a = k * 2.39996 + w.jit(0.5)
+    const path = shoot(w, crown, bearing(a, 3.4 * w.rnd() ** 1.3 - 0.1), 0.17 + 0.27 * w.rnd(), 6, 0.3, 0.09)
+    w.stem(path, 0.0038, 0.0011, bark, 0.8, 0.4)
+    for (let i = 0; i < 10; i++) {
+      w.part(2, k, i)
+      const t = Math.min(1, 0.12 + (0.88 * (i + w.rnd() * 0.6)) / 9.2),
+        b = i * 2.39996 + k + w.jit(0.6)
+      const { p } = along(path, t)
+      // The last leaves of a shoot are smaller, and bronze while they are young.
+      const c = mix(mix(dark, fresh, 0.8 * w.rnd() * t + 0.1), young, 0.6 * smooth(5 * t - 4) * w.rnd())
+      const access = 0.35 + 0.65 * smooth(2.6 * Math.hypot(p.x, p.z) + 0.8 * (p.y - 1))
+      roseLeaf(w, [5, k, i], p, b, (0.098 + 0.035 * w.rnd()) * (1.12 - 0.35 * t), c, access)
+    }
+    if (k % 5 > 1) continue
+    w.part(3, k)
+    const face = bearing(a, 0.8 + w.rnd()).normalize()
+    const end = path[path.length - 1].clone().addScaledVector(face, 0.012)
+    if (w.coarse < 2) w.stem([path[path.length - 1], end], 0.0017, 0.0024, fresh, 0.8, 0.5)
+    rose(w, end, face, 0.55 + 0.45 * w.rnd(), 1.35)
+  }
+}
+
 // A young rose tied up a thin stick, 1.05 m: one or two wiry canes that wind
 // round it, leaves from the ankle to the tip, and a flower or two. A45492.
 // `trusses` is how many heads each cane carries near its tip instead, for the
@@ -392,13 +426,13 @@ export function ivyGeranium(w: Weave, heads = 0.42) {
         r = Math.sqrt(Math.max(0, 1 - y * y)),
         b = i * 2.39996 + k
       const d = V(Math.cos(b) * r, y, Math.sin(b) * r)
-      const at = top.clone().addScaledVector(d, 0.016 + 0.022 * w.rnd())
+      const at = top.clone().addScaledVector(d, 0.017 + 0.011 * w.rnd())
       if (w.fine) w.stem([top, at], 0.0008, 0.0007, wire, 0.7, 0.7)
       const face = d
         .clone()
         .add(V(w.jit(0.7) + 0.35 * Math.cos(a), 0.25 + w.jit(0.4), w.jit(0.7) + 0.35 * Math.sin(a)))
         .normalize()
-      w.floret(at, face, ((0.0175 + 0.004 * w.rnd()) * (w.coarse > 9 ? 1.45 : w.coarse > 1 ? 1.2 : 1)) / w.grown, pale(w, 0.34), 0.42 + 0.58 * smooth(0.5 + 0.6 * y), 0.7, { wide: 0.8, curl: 0.15 + 0.4 * w.rnd(), cleft: 0.45 })
+      w.floret(at, face, ((0.0152 + 0.004 * w.rnd()) * (w.coarse > 9 ? 1.45 : w.coarse > 1 ? 1.2 : 1)) / w.grown, pale(w, 0.34), 0.42 + 0.58 * smooth(0.5 + 0.6 * y), 0.7, { wide: 0.8, curl: 0.15 + 0.4 * w.rnd(), cleft: 0.45 })
     }
   }
 }

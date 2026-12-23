@@ -410,7 +410,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 1.5 · 
 6. Pylons are clean and razor-edged, without stains or chips, and the brick of the hall is too pale and stripy
 7. A flag hangs on the mast in the photograph, ours has strings of bunting; the notice board has dashes instead of writing
 
-**Next:** The feathery tree is a dense dome. In the photograph its crown is open, and one can see the gate through it.
+**Next:** The feathery tree has a rounder top than in the photograph, where single sprays stand up beside the chariot.
 
 ## A47919S
 
@@ -548,7 +548,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2.5 · light 2 · be
 | Trees and spire behind | fail | fail | Thin separate trees where a dark mass stands |
 | Paving | fail | fail | A stone block in the corner, one even tone |
 
-**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours splits into brown strips.
+**Next:** The front of Italy is pale, with brick, stone and marble close in tone. Ours is greyer now, but its shade is still too dark.
 
 ## A45534
 
@@ -620,7 +620,7 @@ layout 3.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · 
 | 02 brick front windows and names | fail | fail | grey plaster |
 | 03 door steps and chairs | fail | fail | hidden door |
 
-**Next:** The curved front is smooth, grey plaster. The photograph has pale brick across nearly all of it.
+**Next:** The door shows as a black sliver. In the photograph the tall, arched door faces us.
 
 ## A45523S
 
@@ -771,7 +771,7 @@ layout 3 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty
 | Sign tower | fail | fail | broken parasol |
 | Building behind the trees | fail | fail | plain wall |
 
-**Next:** The ground rose towards the octagon by about 1.2 m. Ours is level, so the shrubs hide more of its door.
+**Next:** The white building that closes the path is the garden end of the Palais d'Antin, with its oval shield. It is built from the plates of 1900 but has not been judged in this view.
 
 ## CNAM-II-65
 
@@ -860,7 +860,7 @@ layout 3 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 2
 | 04 avenue between the gates | fail | fail | toy houses |
 | 05 road paving | fail | fail | flat dashes |
 
-**Next:** The friezes are pale. In the photograph the figures stand out against dark hollows and can be read from across the road.
+**Next:** The setts are pale and warm, brighter than the gate. In the photograph they are grey, and darker than it.
 
 ## A45405
 

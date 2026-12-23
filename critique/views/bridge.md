@@ -282,7 +282,7 @@ layout 1 · shape 3 · art 2.5 · materials 3 · light 2 · beauty 2
 5. Carpet is stamped with scattered sprigs where the plate has sweeping bands
 6. Upper panes nearly black where the plate has bright sky
 
-**Next:** The figures have doll faces, and hair like a helmet.
+**Next:** The hair still looks modelled close up. The faces follow real shop figures of 1925, but which face stood here is a guess.
 
 ## CNAM-XI-30
 
@@ -446,7 +446,7 @@ layout 1 · shape 2 · art 1.5 · materials 2 · light 1.5 · beauty 1.5
 3. The corner cluster is one part mirrored four times
 4. The striped garment in the middle window is transparent
 
-**Next:** The glass lacks the strong reflections: reversed letters, bright leaves and diagonal stripes.
+**Next:** The glass mirrors the pillar opposite, the street and the sky, more faintly than the plate, and without its reversed letters and diagonal stripes.
 
 ## CNAM-XI-26
 

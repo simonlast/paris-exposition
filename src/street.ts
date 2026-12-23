@@ -680,9 +680,11 @@ function block(
       quayWindow(put, m, cube, plane, index, m.secondaryGlass)
     else if (westInset) quayInset(put, m, cube, plane, m.secondaryGlass)
     else if (westAvenue && index === 3) insetShop(put, m, cube, plane, glass)
-    else if (!herbst)
+    // The river front of À la Reine d'Angleterre stands back, behind an open porch.
+    else if (!herbst && !furrierBack)
       put(plane, outer ? m.secondaryGlass : glass, 0xffffff, 0, 1.918, 0.01, 3.61, 3.354, 1)
-    if (!herbst || outer) put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
+    if ((!herbst || outer) && !furrierBack)
+      put(cube, bronze, 0x2e2621, 0, 0.319, -0.038, 3.64, 0.191, 0.099)
     put(cube, bronze, 0x2e2621, 0, 3.619, -0.038, 3.64, 0.141, 0.099)
     if (herbst && !outer) {
       at(x, deck(0, z), decorator.z, -Math.PI / 2)
@@ -823,16 +825,34 @@ function block(
         4.21,
         0.496,
       )
-      const centre = i * (half + jamb / 2)
+      // Each course of the plinth turns the corner. It runs on to the face of the
+      // side plinth, 12 cm out, and 2 mm past it, or a notch or a seam stays between the two blocks.
+      const foot = (
+        paint: number,
+        inner: number,
+        y: number,
+        z: number,
+        h: number,
+        d: number,
+        reach = 0.122,
+      ) => {
+        const from = half - inner,
+          to = 2.75 + projection / 2 + reach
+        put(cube, stucco, paint, (i * (from + to)) / 2, y, z, to - from, h, d)
+      }
       if (delza) {
-        put(cube, stucco, 0xb1a698, centre, 0.302, -0.224, jamb + 0.065, 0.267, 0.66)
-        put(cube, stucco, 0xd8cdbd, centre, 0.442, -0.222, jamb + 0.07, 0.018, 0.674)
-        put(cube, stucco, 0x9c9385, centre, 0.145, -0.202, jamb + 0.11, 0.09, 0.74)
+        foot(0xe6dccd, 0.033, 0.302, -0.224, 0.267, 0.66)
+        foot(0xf4ebdd, 0.035, 0.442, -0.222, 0.018, 0.674)
+        foot(0xcfc4b4, 0.055, 0.145, -0.202, 0.09, 0.74)
       } else if (lina) {
-        put(cube, stucco, 0xc4baaa, centre + 0.035 * i, 0.32, -0.145, jamb + 0.053, 0.306, 0.568)
-        put(cube, stucco, 0xe1dacc, centre + 0.043 * i, 0.479, -0.144, jamb + 0.081, 0.024, 0.607)
-        put(cube, stucco, 0xb8b0a2, centre + 0.04 * i, 0.171, -0.135, jamb + 0.08, 0.075, 0.633)
-      } else put(cube, stucco, 0xd8cfbe, centre, 0.303, -0.223, jamb + 0.04, 0.442, 0.669)
+        foot(0xc4baaa, -0.009, 0.32, -0.145, 0.306, 0.568)
+        foot(0xe1dacc, -0.002, 0.479, -0.144, 0.024, 0.607)
+        foot(0xb8b0a2, 0, 0.171, -0.135, 0.075, 0.633)
+      } else {
+        // Here the side plinth makes the corner. Its end lay 1 mm behind this block,
+        // and seen edge-on it came through as a white dashed line.
+        foot(0xe5ddc8, 0.02, 0.32, -0.223, 0.398, 0.669, 0.06)
+      }
       // In A47154 the sharp ridges have the same pitch as on DELZA.
       if (carved) {
         put(carvedJamb(i, 2, delza), m.jambStone, plaster, 0, 0, 0, 1, 1, 1)
@@ -906,7 +926,7 @@ function block(
     // the same fall round to the river. Step the whole roof down.
     const stepAt = side > 0 && s < 0 && long ? -piers[2] - p.z : undefined
     const scale = side < 0 || s > 0 || terminal ? 0.82 : 1
-    const cuts: [axis: number, radius: number, head?: number][] =
+    const cuts: [axis: number, radius: number, head?: number, keep?: number][] =
       lastSouth && side > 0 ? [[dimRoom.z, dimRoom.half, 3.5 / scale]] : []
     if (long && side > 0)
       cuts.push(
@@ -924,6 +944,13 @@ function block(
         // Both photographs of the Boutique Simultané look through it.
         [-(piers[0] + 3 * piers[1]) / 4, 2.03, 4.32],
       )
+    if (long && side < 0 && s > 0) {
+      // The rooms of Siégel and Becker run deeper than the avenue side of the wall.
+      cuts.push(
+        [(piers[0] + 3 * piers[1]) / 4 - 0.24, 1.07, 5.03, 1.36],
+        [(3 * piers[0] + piers[1]) / 4 + 0.84, 1.43, 4.75, 0.31],
+      )
+    }
     core(
       p,
       wall,
@@ -1097,7 +1124,10 @@ function block(
             )
         const reaches = lastSouth || (eastCentre && central)
         const base = reaches ? run + 0.02 : 2.714
-        put(cube, stucco, 0xe5ddc8, step * (base / 2 - 0.009), 0.32, -0.078, base, 0.398, 0.398)
+        // Out to the front of the plinth round the corner, and 1 mm past it.
+        const early = delzaReturn || linaEnd ? 0.009 : 0.1125,
+          end = base - 0.009
+        put(cube, stucco, 0xe5ddc8, step * ((end - early) / 2), 0.32, -0.078, end + early, 0.398, 0.398)
         // Cross the end seam under the southern return up to the pier.
         const moulding = reaches ? run + 0.04 : terminal && k < 0 ? 3.12 : 2.802
         put(cube, stucco, ivory, step * (moulding / 2 - 0.011), 4.174, -0.037, moulding, 0.132, 0.32)
@@ -1199,7 +1229,7 @@ function block(
       ) => {
         const central = opening === middle
         const paint = (col + row) % 2 === 0
-        const fieldFinish = stone
+        const fieldFinish = overhead
         const artFinish = central ? floral : m.soffitPaint
         const face = trim ? trimmedArt[j] : ceilingArt
         // The first slope faces the other springing. Reverse both local axes
@@ -1212,7 +1242,7 @@ function block(
           turn * width,
           0.034,
           turn * depth,
-          paint ? 0xffffff : central ? 0x735c50 : soffitRed,
+          paint ? 0xffffff : soffitRed,
           paint ? artFinish : fieldFinish,
           paint ? face : cube,
         )

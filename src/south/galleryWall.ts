@@ -70,21 +70,172 @@ function raised<G extends T.BufferGeometry>(g: G, atPost = false) {
   return g
 }
 
-export type Bay = 'women' | 'flowers' | 'door'
-export type Pier = 'onyx' | 'drapery' | 'breche'
+export type Bay = 'women' | 'flowers' | 'door' | 'fans'
+export type Pier = 'onyx' | 'drapery' | 'breche' | 'plain'
 const flip: [number, number] = [1, 0]
+
+// A slab of the pillars' own stone laid on its side: the plinth and the frieze are the
+// same mottled red grey as the posts (A46158S). `from` picks the length of the scan.
+function rosy(x: number, y: number, w: number, h: number, z: number, from: number, turn = false) {
+  const g = tile('rose', x, y, w, h, z),
+    [u, v, U, V] = atlas.rose,
+    { uv } = g.attributes
+  const long = 0.31,
+    row = Math.min(1, h / 0.85)
+  for (let i = 0; i < 4; i++) {
+    const a = i % 2,
+      b = i < 2 ? 1 : 0
+    uv.setXY(i, u + U * row * (turn ? 1 - b : b), v + V * (from + long * (turn ? 1 - a : a)))
+  }
+  return g
+}
+
+// The window beside the first court (A46158S), a drawing in inlaid lines: two dark bars
+// carry the eight-sided frame between a mottled panel above and one below; fans of fine
+// lines close from the corners on the frame, small arcs sit in their notches, and a
+// chevron points outward on each side. Read as shares of the half width from the middle
+// and of the height from the top; both halves are alike.
+const half = third / 2
+const place = ([s, v]: [number, number]): [number, number] => [s * half, y2 - v * (y2 - y1)]
+type Spot = [number, number]
+const rays: { from: Spot; to: Spot[] }[] = [
+  {
+    from: [0.965, 0.012],
+    to: [
+      [0.5, 0.14],
+      [0.53, 0.25],
+      [0.55, 0.29],
+      [0.57, 0.33],
+      [0.59, 0.365],
+      [0.62, 0.395],
+      [0.67, 0.43],
+    ],
+  },
+  {
+    from: [0.985, 0.225],
+    to: [
+      [0.76, 0.275],
+      [0.68, 0.385],
+      [0.685, 0.41],
+      [0.69, 0.435],
+    ],
+  },
+  {
+    from: [0.965, 0.988],
+    to: [
+      [0.5, 0.92],
+      [0.53, 0.87],
+      [0.55, 0.83],
+      [0.57, 0.79],
+      [0.59, 0.755],
+      [0.62, 0.725],
+      [0.67, 0.69],
+    ],
+  },
+  {
+    from: [0.985, 0.865],
+    to: [
+      [0.76, 0.835],
+      [0.68, 0.735],
+      [0.685, 0.71],
+      [0.69, 0.685],
+    ],
+  },
+]
+const arcs: [number, number, number, number][] = [
+  [0.52, 0.115, 0.1, 0],
+  [0.8, 0.215, 0.085, 0.35],
+  [0.68, 0.468, 0.12, 0],
+  [0.68, 0.652, 0.12, 0],
+  [0.8, 0.885, 0.085, -0.35],
+  [0.52, 0.945, 0.1, 0],
+]
+function fanLines() {
+  const parts: T.BufferGeometry[] = [],
+    ink = 0x64594e
+  const line = (a: [number, number], b: [number, number], w: number, paint = ink) =>
+    parts.push(
+      painted(
+        new T.BoxGeometry(w, Math.hypot(b[0] - a[0], b[1] - a[1]) + w * 0.5, 0.004)
+          .rotateZ(-Math.atan2(b[0] - a[0], b[1] - a[1]))
+          .translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.0165),
+        paint,
+      ),
+    )
+  for (const s of both) {
+    const at = (p: Spot): [number, number] => {
+      const [x, y] = place(p)
+      return [s * x, y]
+    }
+    for (const { from, to } of rays)
+      to.forEach((end, k) => line(at(from), at(end), k && k < to.length - 1 ? 0.007 : 0.012))
+    for (const k of [0, 1, 2])
+      for (const v of [0.505 + 0.018 * k, 0.617 - 0.018 * k])
+        line(at([0.66, v]), at([0.985 - 0.09 * k, 0.561]), k ? 0.009 : 0.014)
+    for (const [u, v, r, lean] of arcs)
+      for (const [k, w] of [
+        [1, 0.022],
+        [0.62, 0.012],
+      ]) {
+        const [x, y] = place([u, v])
+        const spot = (i: number): [number, number] => {
+          const a = (i / 10 - 0.5) * Math.PI + lean
+          return [s * (x + 0.8 * k * r * Math.cos(a)), y + k * r * Math.sin(a)]
+        }
+        for (let i = 0; i < 10; i++) line(spot(i), spot(i + 1), w)
+      }
+    // The double bar, dark with a grey thread, and the line round the whole.
+    parts.push(slab(s * 0.71, y1, 0.012, 0.075, y2 - y1, 0.014, 0x3b3631))
+    parts.push(slab(s * 0.71, y1, 0.014, 0.022, y2 - y1, 0.014, 0x9d978b))
+    parts.push(slab(s * (half - 0.015), y1, 0.012, 0.03, y2 - y1, 0.02, bronze))
+  }
+  parts.push(slab(0, y1, 0.012, third, 0.035, 0.022, bronze))
+  return parts
+}
+// Pale marble under the lines, a little paler within the fans, and the mottled panels.
+function fanGround() {
+  const parts: T.BufferGeometry[] = []
+  for (const s of both) {
+    parts.push(tile('breche', s * 1.1, y1, 0.76, y2 - y1, 0.012, s < 0 ? [0, 1] : flip, [0.1, 0.9]))
+    const [u, v, U, V] = atlas.breche
+    for (const { from, to } of rays)
+      for (let k = 0; k < to.length - 1; k++) {
+        const spots = [from, to[k], to[k + 1]].map(place)
+        const g = new T.PlaneGeometry(1, 1)
+        const p = g.attributes.position,
+          { uv } = g.attributes
+        spots.push(spots[2])
+        spots.forEach(([x, y], i) => {
+          p.setXYZ(i, s * x, y, 0.0132)
+          uv.setXY(i, u + U * (0.05 + 0.6 * (x / half)), v + V * (0.55 + 0.1 * (y - y1)))
+        })
+        const [a, b, c] = spots
+        const up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        g.setIndex(up * s > 0 ? [0, 1, 2] : [0, 2, 1])
+        parts.push(g)
+      }
+  }
+  // Read as patches of a hand's width, dark on pale.
+  for (const [y, h] of [
+    [y2 - 0.29 * (y2 - y1), 0.29 * (y2 - y1)],
+    [y1, 0.17 * (y2 - y1)],
+  ])
+    parts.push(tile('rouge', 0, y, 1.4, h, 0.013, h > 0.7 ? [0.02, 0.48] : [0.5, 0.96], [0.02, 0.98]))
+  return parts
+}
 
 export function eastPicture(kind: Bay) {
   const parts: T.BufferGeometry[] = []
   for (let k = -1; k <= 1; k++) {
-    const turn: [number, number] = k ? flip : [0, 1]
     parts.push(
-      tile('rouge', (k * L) / 3, y0, L / 3, y1 - y0, 0.02, turn),
-      tile('frieze', (k * L) / 3, y3, L / 3, y4 - y3, 0.02, turn),
+      // The slabs of the plinth are not matched: one of three is turned round, none mirrored.
+      rosy((k * L) / 3, y0, L / 3, y1 - y0, 0.02, 0.02 + 0.32 * (k + 1), k < 0),
+      rosy((k * L) / 3, y3, L / 3, y4 - y3, 0.02, 0.18 + 0.24 * (k + 1), k > 0),
     )
   }
   parts.push(tile(kind === 'flowers' ? 'veined' : 'white', 0, y2, third, y3 - y2, 0.02))
-  if (kind !== 'door') parts.push(tile(kind, 0, y1, third, y2 - y1, 0.012))
+  if (kind === 'fans') parts.push(...fanGround())
+  else if (kind !== 'door') parts.push(tile(kind, 0, y1, third, y2 - y1, 0.012))
   else {
     // Breccia opened like a book about the door.
     for (const i of both) {
@@ -126,6 +277,11 @@ export function eastPier(kind: Pier) {
     add('drapery', -0.42, 0.85, flip)
     add('noir', 0.43, 0.85)
     add('noir', side - 0.425, 0.85, flip)
+  } else if (kind === 'plain') {
+    // Beside the first court the slabs are pale and quiet (A46158S).
+    add('breche', -side + 0.57, 1.14, [0, 1], [0.05, 0.95])
+    add('breche', 0, 1.13, flip, [0.95, 0.05])
+    add('breche', side - 0.57, 1.14, flip, [0, 0.9])
   } else {
     // Bold black and white stone on either side of a pale strip, matched top
     // to bottom, as A45595S has it by post 13.
@@ -167,8 +323,8 @@ export function eastCorner(way: 1 | -1) {
   strip('breche', -out, 0.03, y1, y3)
   strip('breche', 0.03, 0.87, y1, y3)
   strip('breche', 0.87, side, y1, y3)
-  strip('rouge', -out, 0, y0, y1, 0.02)
-  strip('frieze', -out, 0, y3, y4, 0.02)
+  parts.push(rosy((-way * out) / 2, y0, out, y1 - y0, 0.02, 0.4))
+  parts.push(rosy((-way * out) / 2, y3, out, y4 - y3, 0.02, 0.6))
   const edge = tile('breche', 0.1, y0, 0.24, y4 - y0).rotateY((-way * Math.PI) / 2)
   parts.push(edge.translate(-way * out, 0, 0))
   return raised(polished(parts), true)
@@ -185,7 +341,19 @@ const frame = (
 ) => {
   const q = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
   q.holes.push(new T.Path(hole.map(([x, y]) => new T.Vector2(x, y)).reverse()))
-  return painted(new T.ExtrudeGeometry(q, { depth, bevelEnabled: false }).translate(0, 0, z), paint)
+  // Cast cement has no razor edges: 7 mm are taken off each arris in front.
+  // An opening that runs down to the floor meets the outline, which a bevel would fill.
+  const low = (line: [number, number][]) => Math.min(...line.map(([, y]) => y))
+  const r = low(hole) > low(points) + 0.02 ? 0.007 : 0
+  const g = new T.ExtrudeGeometry(q, {
+    depth: depth - r,
+    bevelEnabled: r > 0,
+    bevelThickness: r,
+    bevelSize: r,
+    bevelOffset: -r,
+    bevelSegments: 1,
+  })
+  return painted(g.translate(0, 0, z), paint)
 }
 // Eight sides, the upright ones very short.
 const eight = (w: number, h: number, flat: number, y = 0): [number, number][] => [
@@ -199,6 +367,7 @@ const eight = (w: number, h: number, flat: number, y = 0): [number, number][] =>
   [-w, y + 0.08],
 ]
 export const windowHeight = {
+  fans: y2 - 0.561 * (y2 - y1),
   women: y2 - 0.368 * (y2 - y1),
   flowers: y2 - 0.512 * (y2 - y1),
   west: 2.42,
@@ -224,15 +393,18 @@ const sashGlass = (w: number, h: number, flat: number, y: number, z: number) => 
   const g = new T.ShapeGeometry(new T.Shape(eight(w, h, flat, y).map(([x, Y]) => new T.Vector2(x, Y))))
   return painted(g.translate(0, 0, z), (x, Y) => mix(0x14191c, 0x59626a, 0.5 + 0.55 * (Y - y) + 0.2 * x))
 }
-export function eastWindow(kind: 'women' | 'flowers') {
+export function eastWindow(kind: 'women' | 'flowers' | 'fans') {
   const y = windowHeight[kind]
-  return raised(fuse(
-    frame(eight(1, 0.965, 0.79, y), eight(0.8, 0.78, 0.62, y), 0.11, 0.012, concrete),
-    frame(eight(0.82, 0.8, 0.635, y), eight(0.75, 0.72, 0.575, y), 0.06, 0.012, shade(concrete, 0.88)),
-    frame(eight(0.77, 0.74, 0.59, y), eight(0.7, 0.67, 0.535, y), 0.035, 0.012, shade(concrete, 0.95)),
-    ...lattice(y, 0.034, 0xbdb7aa),
-    ...transom(),
-  ))
+  return raised(
+    fuse(
+      frame(eight(1, 0.965, 0.79, y), eight(0.8, 0.78, 0.62, y), 0.11, 0.012, concrete),
+      frame(eight(0.82, 0.8, 0.635, y), eight(0.75, 0.72, 0.575, y), 0.06, 0.012, shade(concrete, 0.88)),
+      frame(eight(0.77, 0.74, 0.59, y), eight(0.7, 0.67, 0.535, y), 0.035, 0.012, shade(concrete, 0.95)),
+      ...lattice(y, 0.034, 0xbdb7aa),
+      ...transom(),
+      ...(kind === 'fans' ? fanLines() : []),
+    ),
+  )
 }
 export const eastPane = (y: number) => {
   const g = raised(fuse(sashGlass(0.72, 0.69, 0.55, y, 0.017)))
@@ -384,9 +556,16 @@ export function plinth() {
   const parts: T.BufferGeometry[] = []
   for (let k = 0; k < 4; k++)
     parts.push(
-      tile('antique', 0, 0.05, w, plinthHigh - 0.05, w / 2, k % 2 ? flip : [0, 1], k % 2 ? [0.93, 0] : [0, 0.93]).rotateY(
-        (k * Math.PI) / 2,
-      ),
+      tile(
+        'antique',
+        0,
+        0.05,
+        w,
+        plinthHigh - 0.05,
+        w / 2,
+        k % 2 ? flip : [0, 1],
+        k % 2 ? [0.93, 0] : [0, 0.93],
+      ).rotateY((k * Math.PI) / 2),
     )
   parts.push(tile('antique', 0, -w / 2, w, w, plinthHigh, [0, 1], [0.4, 0.8]).rotateX(-Math.PI / 2))
   return polished(parts)
@@ -404,7 +583,7 @@ function slabFace(
   up: [number, number],
   h = Math.abs(up[1] - up[0]),
 ) {
-  const g = new T.PlaneGeometry(w, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
+  const g = new T.PlaneGeometry(w - 0.01, h).translate(0, y + h / 2, w / 2).rotateY((k * Math.PI) / 2)
   const uv = g.attributes.uv
   for (let q = 0; q < 4; q++)
     uv.setXY(
@@ -414,6 +593,23 @@ function slabFace(
       (up[0] + (up[1] - up[0]) * (0.004 + 0.992 * uv.getY(q))) / 4.64,
     )
   paintedForm(name, g.translate(0, 0, z), 0xb9b5ad, 'polished')
+  // A worn arris 5 mm across. The normal turns over it, so it catches a line of light.
+  const r = 0.005,
+    a = new T.PlaneGeometry(1, h),
+    at = a.attributes.position,
+    n = a.attributes.normal,
+    t = a.attributes.uv
+  for (let q = 0; q < 4; q++) {
+    const far = at.getX(q) > 0
+    at.setXYZ(q, w / 2 - (far ? 0 : r), y + h / 2 + at.getY(q), w / 2 - (far ? r : 0))
+    n.setXYZ(q, far ? 1 : 0, 0, far ? 0 : 1)
+    t.setXY(
+      q,
+      across[0] + (across[1] - across[0]) * (far ? 1 : 0.98),
+      uv.getY(at.getY(q) > y + h / 2 ? 0 : 2),
+    )
+  }
+  paintedForm(name, a.rotateY((k * Math.PI) / 2).translate(0, 0, z), 0xb9b5ad, 'polished')
 }
 
 // Square posts of the eastern gallery: a slim shaft on a block a little wider,
@@ -707,7 +903,10 @@ export function downpipe(side: 'west' | 'east' = 'west') {
   const { bands, neck } = east.post,
     p = pipe.attributes.position
   for (let i = 0; i < p.count; i++)
-    p.setY(i, along(p.getY(i), [0.1, 1.05, 2, 3.8, 4.72, 5.1], [0.1, ...bands, neck, east.eave.soffit.y]))
+    p.setY(
+      i,
+      along(p.getY(i), [0.1, 1.05, 2, 3.8, 4.72, 5.1], [0.1, ...bands, neck, east.eave.soffit.y]),
+    )
   return pipe
 }
 

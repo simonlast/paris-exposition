@@ -895,6 +895,20 @@
   "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-cour-du-pavillon-de-la-pologne-sur-le-cours-la-reine-statue-en-marbre-d-henrik-kuna/617a7a42cf8b8968b337a4be"
  },
  {
+  "id": "A45681S",
+  "title": "L'Exposition des arts décoratifs, Galerie couverte sur le côté de la cour du Pavillon de la Pologne, sur le Cours-la-Reine - A45681S.jpg",
+  "collection": "Albert-Kahn",
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_couverte_sur_le_c%C3%B4t%C3%A9_de_la_cour_du_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine_-_A45681S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "8 July 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/n-c/617a7a42cf8b8968b337a4c1",
+  "scan": [
+   1520,
+   2048
+  ]
+ },
+ {
   "id": "A46334S",
   "title": "L'exposition des arts décoratifs, grandes urnes devant le pavillon de la Manufacture de Sèvres - A46334S.jpg",
   "collection": "Albert-Kahn",
@@ -1718,12 +1732,6 @@
   "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_couverte_sur_le_c%C3%B4t%C3%A9_de_la_cour_du_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine_-_A45680XS.jpg"
  },
  {
-  "id": "A45681S",
-  "title": "L'Exposition des arts décoratifs, Galerie couverte sur le côté de la cour du Pavillon de la Pologne, sur le Cours-la-Reine - A45681S.jpg",
-  "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Galerie_couverte_sur_le_c%C3%B4t%C3%A9_de_la_cour_du_Pavillon_de_la_Pologne%2C_sur_le_Cours-la-Reine_-_A45681S.jpg"
- },
- {
   "id": "A45558S",
   "title": "L'Exposition des arts décoratifs, Galerie de la section française, entre la Tour de Champagne et la Tour de Paris - A45558S.jpg",
   "collection": "Albert-Kahn",
@@ -1994,19 +2002,37 @@
   "id": "A47133S",
   "title": "L'Exposition des arts décoratifs, Jardin d'Eau et de lumière, Guevrekian - A47133S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_d%27Eau_et_de_lumi%C3%A8re%2C_Guevrekian_-_A47133S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_d%27Eau_et_de_lumi%C3%A8re%2C_Guevrekian_-_A47133S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "29 September 1925"
  },
  {
   "id": "A47960S",
   "title": "L'Exposition des arts décoratifs, Jardin de Jacques Greber, esplanade des Invalides, proche du patio des artistes décorateurs et de la galerie de la section française - A47960S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Greber%2C_esplanade_des_Invalides%2C_proche_du_patio_des_artistes_d%C3%A9corateurs_et_de_la_galerie_de_la_section_fran%C3%A7aise_-_A47960S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Greber%2C_esplanade_des_Invalides%2C_proche_du_patio_des_artistes_d%C3%A9corateurs_et_de_la_galerie_de_la_section_fran%C3%A7aise_-_A47960S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Dumas Roger",
+  "date": "30 November 1925",
+  "museum": "https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-jardin-de-jacques-greber-esplanade-des-invalides-proche-du-patio-des-artistes-decorateurs-et-de-la-galerie-de-la-section-francaise/617a7a42cf8b8968b337acc6",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47177",
   "title": "L'Exposition des arts décoratifs, Jardin de Jacques Greber, proche du patio des artistes décorateurs et le côté du pavillon de la maison Fontaine - A47177.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Greber%2C_proche_du_patio_des_artistes_d%C3%A9corateurs_et_le_c%C3%B4t%C3%A9_du_pavillon_de_la_maison_Fontaine_-_A47177.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Greber%2C_proche_du_patio_des_artistes_d%C3%A9corateurs_et_le_c%C3%B4t%C3%A9_du_pavillon_de_la_maison_Fontaine_-_A47177.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "7 October 1925",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45591S",
@@ -2222,7 +2248,15 @@
   "id": "A45409S",
   "title": "L'Exposition des arts décoratifs, Jardin des Oiseaux, près du pavillon de la Ville de Paris et des Marbreries de St Pons - A45409S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Oiseaux%2C_pr%C3%A8s_du_pavillon_de_la_Ville_de_Paris_et_des_Marbreries_de_St_Pons_-_A45409S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Oiseaux%2C_pr%C3%A8s_du_pavillon_de_la_Ville_de_Paris_et_des_Marbreries_de_St_Pons_-_A45409S.jpg",
+  "license": "CC0 1.0",
+  "date": "6 June 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Oiseaux%2C_pr%C3%A8s_du_pavillon_de_la_Ville_de_Paris_et_des_Marbreries_de_St_Pons_-_A45409S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45410S",
@@ -2294,7 +2328,10 @@
   "id": "A46130S",
   "title": "L'Exposition des arts décoratifs, Jardin et puits du pavillon de la Belgique - A46130S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_et_puits_du_pavillon_de_la_Belgique_-_A46130S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_et_puits_du_pavillon_de_la_Belgique_-_A46130S.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "21 August 1925"
  },
  {
   "id": "A46131S",
@@ -2312,7 +2349,10 @@
   "id": "A73770X",
   "title": "L'Exposition des arts décoratifs, Jardin et puits du pavillon de la Belgique - A73770X.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_et_puits_du_pavillon_de_la_Belgique_-_A73770X.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_et_puits_du_pavillon_de_la_Belgique_-_A73770X.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "21 August 1925"
  },
  {
   "id": "A47086S",
@@ -2886,7 +2926,15 @@
   "id": "A45406S",
   "title": "L'Exposition des arts décoratifs, le jardin Moser, Jardin du pavillon Morancé-Corcellet, Cours-la-Reine - A45406S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_Moser%2C_Jardin_du_pavillon_Moranc%C3%A9-Corcellet%2C_Cours-la-Reine_-_A45406S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_Moser%2C_Jardin_du_pavillon_Moranc%C3%A9-Corcellet%2C_Cours-la-Reine_-_A45406S.jpg",
+  "license": "CC0 1.0",
+  "date": "6 June 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_jardin_Moser%2C_Jardin_du_pavillon_Moranc%C3%A9-Corcellet%2C_Cours-la-Reine_-_A45406S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A73767XS",
@@ -3029,7 +3077,10 @@
   "id": "A45615S",
   "title": "L'Exposition des arts décoratifs, le Village français sous la direction de Charles Genuys, le cimetière - A45615S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_le_cimeti%C3%A8re_-_A45615S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_le_cimeti%C3%A8re_-_A45615S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "1 July 1925"
  },
  {
   "id": "A45616S",
@@ -3041,7 +3092,10 @@
   "id": "A45440",
   "title": "L'Exposition des arts décoratifs, le Village français sous la direction de Charles Genuys, Le four et l'auberge La Potée lorraine - A45440.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Le_four_et_l%27auberge_La_Pot%C3%A9e_lorraine_-_A45440.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Le_four_et_l%27auberge_La_Pot%C3%A9e_lorraine_-_A45440.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "1 July 1925"
  },
  {
   "id": "A45621S",
@@ -3065,7 +3119,10 @@
   "id": "A45619S",
   "title": "L'Exposition des arts décoratifs, le Village français sous la direction de Charles Genuys, Maison bourgeoise - A45619S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_bourgeoise_-_A45619S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais_sous_la_direction_de_Charles_Genuys%2C_Maison_bourgeoise_-_A45619S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "1 July 1925"
  },
  {
   "id": "A45620S",
@@ -3182,7 +3239,10 @@
   "id": "A47989S",
   "title": "L'Exposition des arts décoratifs, Le Village français, Auberge La Potée Lorraine, architecte Pierre Selmersheim, Bruant aubergiste - A47989S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Auberge_La_Pot%C3%A9e_Lorraine%2C_architecte_Pierre_Selmersheim%2C_Bruant_aubergiste_-_A47989S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Auberge_La_Pot%C3%A9e_Lorraine%2C_architecte_Pierre_Selmersheim%2C_Bruant_aubergiste_-_A47989S.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "September 1925"
  },
  {
   "id": "A47991S",
@@ -3194,13 +3254,19 @@
   "id": "A47999",
   "title": "L'Exposition des arts décoratifs, Le Village français, Boulangerie Au Pain de France architecte Alfred Levard, Kern boulanger - A47999.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Boulangerie_Au_Pain_de_France_architecte_Alfred_Levard%2C_Kern_boulanger_-_A47999.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Boulangerie_Au_Pain_de_France_architecte_Alfred_Levard%2C_Kern_boulanger_-_A47999.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "September 1925"
  },
  {
   "id": "A48000",
   "title": "L'Exposition des arts décoratifs, Le Village français, Boulangerie Au Pain de France architecte Alfred Levard, Kern boulanger - A48000.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Boulangerie_Au_Pain_de_France_architecte_Alfred_Levard%2C_Kern_boulanger_-_A48000.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Le_Village_fran%C3%A7ais%2C_Boulangerie_Au_Pain_de_France_architecte_Alfred_Levard%2C_Kern_boulanger_-_A48000.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Roger Dumas",
+  "date": "September 1925"
  },
  {
   "id": "A47904",
@@ -3299,7 +3365,10 @@
   "id": "A47054S",
   "title": "L'Exposition des arts décoratifs, le Village français, sous la direction de Charles Genuys, l'École - A47054S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais%2C_sous_la_direction_de_Charles_Genuys%2C_l%27%C3%89cole_-_A47054S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_le_Village_fran%C3%A7ais%2C_sous_la_direction_de_Charles_Genuys%2C_l%27%C3%89cole_-_A47054S.jpg",
+  "license": "CC0 1.0",
+  "author": "Auguste Léon",
+  "date": "18 September 1925"
  },
  {
   "id": "A45438",
@@ -4241,7 +4310,15 @@
   "id": "A45711S",
   "title": "L'Exposition des arts décoratifs, Pavillon de la maison d'édition Morancé-Corcellet, sur le Cours-la-Reine - A45711S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_maison_d%27%C3%A9dition_Moranc%C3%A9-Corcellet%2C_sur_le_Cours-la-Reine_-_A45711S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_maison_d%27%C3%A9dition_Moranc%C3%A9-Corcellet%2C_sur_le_Cours-la-Reine_-_A45711S.jpg",
+  "license": "CC0 1.0",
+  "date": "17 July 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_la_maison_d%27%C3%A9dition_Moranc%C3%A9-Corcellet%2C_sur_le_Cours-la-Reine_-_A45711S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A45505",
@@ -4656,7 +4733,10 @@
   "id": "A47098",
   "title": "L'Exposition des arts décoratifs, Pavillon des Magasins de la place Clichy, sur l'esplanade des Invalides - A47098.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A47098.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_des_Magasins_de_la_place_Clichy%2C_sur_l%27esplanade_des_Invalides_-_A47098.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "24 September 1925"
  },
  {
   "id": "A45641",
@@ -4780,7 +4860,10 @@
   "id": "A46208",
   "title": "L'exposition des arts décoratifs, Pavillon du journal L'Intransigeant, près du Grand Palais - A46208.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_journal_L%27Intransigeant%2C_pr%C3%A8s_du_Grand_Palais_-_A46208.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_du_journal_L%27Intransigeant%2C_pr%C3%A8s_du_Grand_Palais_-_A46208.jpg",
+  "license": "CC0 1.0",
+  "author": "Léon Auguste",
+  "date": "7 September 1925"
  },
  {
   "id": "A47163S",
@@ -5042,7 +5125,15 @@
   "id": "A47657S",
   "title": "L'Exposition des arts décoratifs, Pavilon de la Ville de Paris - A47657S.jpg",
   "collection": "Albert-Kahn",
-  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavilon_de_la_Ville_de_Paris_-_A47657S.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavilon_de_la_Ville_de_Paris_-_A47657S.jpg",
+  "license": "CC0 1.0",
+  "date": "24 October 1925",
+  "author": "Léon Auguste",
+  "museum": "https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavilon_de_la_Ville_de_Paris_-_A47657S.jpg",
+  "scan": [
+   2000,
+   1484
+  ]
  },
  {
   "id": "A47658S",

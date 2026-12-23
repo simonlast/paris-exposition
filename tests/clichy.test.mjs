@@ -26,8 +26,11 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
       v = z + turn / 2
     const arrival = (y) => first(u - 1, y, v + 1, 1, 0, -1).distance
     near(arrival(0.69), Math.SQRT2)
-    near(arrival(3.303), Math.SQRT2)
+    near(arrival(3.433), Math.SQRT2)
+    // Painted pieces, such as the dark board behind the glass, have a layer of their own.
+    ray.layers.enable(11)
     near(first(u - 0.64, 2.658, v + 1.36, 1, 0, -1).distance, Math.SQRT2 + 0.435)
+    ray.layers.set(0)
     assert.ok(!walkable(u, v))
     assert.ok(walkable(u - 0.89, v + 0.89))
     assert.ok(
@@ -39,7 +42,7 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
 })
 
 test('Every inscription stands clear of the upper cornice on its own face', () => {
-  const target = ['west', 'east', 'corner', 'front']
+  const target = ['west', 'east', 'corner', 'front', 'north']
   for (const face of target) {
     const shape = reliefTemplate('sign-clichy-' + face)
     const { position, normal: facing } = shape.attributes
@@ -69,7 +72,7 @@ test('Every inscription stands clear of the upper cornice on its own face', () =
       }
     }
     // The front's lines repeat on the west face of both displays.
-    assert.equal(count, { west: 1, east: 1, corner: 2, front: 4 }[face])
+    assert.equal(count, { west: 1, east: 1, corner: 2, front: 4, north: 1 }[face])
   }
 })
 test('Six risers toward the avenue, grade follows the visible treads', () => {

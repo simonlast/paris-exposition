@@ -31,16 +31,23 @@ const gate: [number, number, number, number][] = [
 // ends 2 m short of it. Direction and height are measured, the distance is taken
 // from the row that plan VI shows beside it.
 const drive: [number, number, number, number][] = [
-  [36.4, -171, 21.5, 0.8],
-  [41.6, -176, 24, 0.82],
-  [45, -170, 16.5, 0.85],
+  [36.4, -171, 19.8, 0.8],
+  [41.6, -176, 22.4, 0.82],
+  [45, -170, 15.2, 0.85],
+]
+// Three slim ones before Belgium's low gallery, by their trunks in A47136S. The slanted
+// air photograph gives the distance. They are not on plan VII.
+const belgian: [number, number, number, number][] = [
+  [42.4, -122.2, 9.4, 0.7],
+  [47.9, -122.3, 9.9, 0.75],
+  [54.3, -122.4, 11.8, 0.8],
 ]
 export function coursTrees(): Planting[] {
   // The third trunk before Monaco, by the fountain, traced from A46149.
   const trees: Planting[] = [
     { x: 131.87, z: -115.33, height: 16.41, width: 1, angle: 0, exact: true, traced: 2 },
   ]
-  for (const [i, [x, z, height, width]] of [...gate, ...drive].entries())
+  for (const [i, [x, z, height, width]] of [...gate, ...drive, ...belgian].entries())
     if (open(x, z)) trees.push({ x, z, height, width, angle: 6.283 * wave(i + 80) })
   // Young chestnuts right before the Provence front, by their feet in A46128S,
   // A46192S and A73815X. They fork at 3 m and let the walls show through.
