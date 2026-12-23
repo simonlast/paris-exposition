@@ -1202,5 +1202,17 @@
         "first": "the wax figure in the niche"
       }
     }
+  },
+  "release-39": {
+    "photo": {
+      "A47066": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "fat brick ribs beside the door and chalky walls"
+      }
+    }
   }
 }

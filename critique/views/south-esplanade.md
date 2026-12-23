@@ -502,7 +502,18 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 3 · beau
 6. A bold star lies in the paving. The photograph shows a plain pale disc and a faint ring
 7. The bench has a smeared patch and a brown strip before it
 
-**Next:** The paving burns to white under an evenly grey front. In the photograph both are close in tone, in soft light.
+**release 39, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The flutes beside the door are three fat ribs of brick. The photograph has many narrow, upright reeds, which release 29 had
+2. The masonry is chalky and nearly without colour, and walls and paving come close to a burnt white
+3. The medallions are doughy, and their clean outer ring is lost
+4. The bowl and cascade are smooth and metallic. The photograph has a streaked patina and pale flowers hanging over the rim
+5. The star in the paving is drawn too sharply
+6. A brown strip lies on the ground by the chains without reason, and the board over the door is a pale smudge
+
+**Next:** The flutes beside the door are three fat ribs of brick. The photograph has many narrow, upright reeds. Release 29 had them.
 
 ## A47087S
 
