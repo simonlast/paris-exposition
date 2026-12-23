@@ -161,7 +161,7 @@ function exposure(id: string): {
       return { sun: paris(200, 10.4), haze: 0.1, strength: 4.6, sky: 1, environment: 0.9 }
     // A white June sky over Limoges, and no shadow anywhere.
     case 'A45563S':
-      return { sun: paris(172, 10), haze: 0.96, strength: 1, sky: 1.1, environment: 0.95 }
+      return { sun: paris(172, 10), haze: 0.9, strength: 1.6, sky: 0.98, environment: 0.85 }
     // The same garden on a grey day in November.
     case 'A47895S':
       return { sun: paris(309, 12), haze: 0.92, strength: 1.2, sky: 1, environment: 0.85 }

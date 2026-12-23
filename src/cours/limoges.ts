@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { grow, thicket, type Seedling } from '../bedding.ts'
-import { ball, grassPlot, hedge, shorn } from '../gardens.ts'
+import { grassPlot, hedge, shorn } from '../gardens.ts'
 import { paintedForm, painting } from '../paintings.ts'
 import { group } from '../kit.ts'
 import { chair } from '../life/index.ts'
@@ -59,7 +59,7 @@ function walls(f: Form) {
   }
   top.push([half, last])
   east(f, x1, 0, () => {
-    f.use('limewash', lime)
+    f.use('plaster', lime)
     const mirror = (p: number[][]) => p.map(([v, y]) => [-v, y])
     f.slab(mirror([...line, ...top.reverse()]), -0.3, 0.3, [
       mirror([
@@ -92,16 +92,16 @@ function walls(f: Form) {
     ])
       f.box(-(a + b) / 2, 6.37, -0.14, b - a, 0.035, 0.36)
   })
-  f.use('limewash', lime)
+  f.use('plaster', lime)
   const mid = (x0 + x1 - 0.3) / 2,
     long = x1 - 0.3 - x0
   for (const s of sides) {
     f.box(mid, 0, s * (half - 0.15), long, 6.36, 0.3, 0.01)
     f.box(mid, 6.36, s * (half - 0.17), long, 0.1, 0.38, 0.01)
     // Low footing.
-    f.use('limewash', foot)
+    f.use('plaster', foot)
     f.box(mid, 0, s * (half + 0.02), long, 0.55, 0.05, 0.01)
-    f.use('limewash', lime)
+    f.use('plaster', lime)
   }
   f.box(x0 + 0.15, 0, 0, 0.3, 6.36, 2 * half - 0.6)
   // A low roof of zinc round a long skylight, whose edge shows above the crest.
@@ -164,7 +164,7 @@ function backRoom(f: Form) {
     f.at(cx, 0, cz, way, () => {
       const at = place ? (i ? 1 : 1) * (-place - cx) * (i === 4 ? -1 : 1) : 0
       const [y0, y1] = kind === 'door' ? [0.45, 3.1] : [0.95, 3.2]
-      f.use('limewash', lime)
+      f.use('plaster', lime)
       f.slab(
         [
           [-long / 2, 0],
@@ -184,7 +184,7 @@ function backRoom(f: Form) {
         ],
       )
       f.box(0, high - 0.02, -0.12, long + 0.1, 0.12, 0.4, 0.01)
-      f.use('limewash', foot)
+      f.use('plaster', foot)
       f.box(0, 0, 0.02, long - 0.02, 0.5, 0.05, 0.008)
       f.at(at, 0, -0.2, 0, () =>
         kind === 'door' ? doors(f, wide, y0, y1, false) : lights(f, wide, y0, y1),
@@ -357,12 +357,12 @@ function carved(f: Form) {
       [wide / 2, 4.05],
       [-wide / 2, 4.05],
     ]
-    f.use('limewash', lime)
+    f.use('plaster', lime)
     f.slab(outline, -0.05, 0.05, [box(1.12, -1.33, 0.5, 3.86)])
     f.slab(box(1.2, -1.41, 0.45, 3.95), -0.1, 0.05, [box(0.93, -1.07, 0.5, 3.64)])
     f.slab(box(1, -1.14, 0.45, 3.7), -0.15, 0.05, [box(0.74, -0.8, 0.5, 3.41)])
     f.slab(outline, -deep, deep - 0.17)
-    f.use('limewash', foot)
+    f.use('plaster', foot)
     // The foot of the wall stands a finger forward, up to 1.37 m.
     for (const [a, b] of [
       [1.8, 1.12],
@@ -374,14 +374,14 @@ function carved(f: Form) {
     [z1, 1],
     [z0, -1],
   ]) {
-    f.use('limewash', lime)
+    f.use('plaster', lime)
     // A shoulder behind the face, which carries the beams.
     f.box(-0.45, 0, v + s * 0.19, 0.62, 3.9, 0.38, 0.012)
-    f.use('limewash', foot)
+    f.use('plaster', foot)
     f.box(-0.45, 0, v + s * 0.2, 0.67, 1.37, 0.42, 0.01)
   }
   // Cornice along the front and back over the porch to the hall.
-  f.use('limewash', lime)
+  f.use('plaster', lime)
   const curve: P[] = [
     [0.02, 3.97],
     [0.035, 3.97],
@@ -417,9 +417,9 @@ function porches(f: Form) {
   for (const s of sides) {
     const inner = s > 0 ? pier.z1 + 0.2 : -pier.z0 + 0.36
     const c = half - post / 2
-    f.use('limewash', lime)
+    f.use('plaster', lime)
     f.box(-post / 2, 0, s * c, post, 3.9, post, 0.012)
-    f.use('limewash', foot)
+    f.use('plaster', foot)
     f.box(-post / 2, 0, s * c, post + 0.05, 1.37, post + 0.05, 0.01)
     for (const u of [-0.1, -2.66]) {
       const from = u > -1 ? inner : 2.05
@@ -468,7 +468,7 @@ function porches(f: Form) {
     }
     // The wall behind: a pilaster at the corner, and two mouldings round the painting.
     east(f, hall.x1 + 0.04, 0, () => {
-      f.use('limewash', lime)
+      f.use('plaster', lime)
       f.box(-s * 5.28, floor, 0.06, 0.6, 3.3, 0.12, 0.01)
       f.box(-s * 1.95, floor, 0.05, 0.3, 3.3, 0.1, 0.01)
       const [v0, v1] = [2.42, 4.75]
@@ -508,7 +508,7 @@ function porches(f: Form) {
         stair.tread + 0.02,
         0.012,
       )
-    f.use('limewash', foot)
+    f.use('plaster', foot)
     for (const u of [a - 0.15, b + 0.15]) {
       const outline: number[][] = [
         [half - 0.02, 0],
@@ -541,12 +541,12 @@ function porches(f: Form) {
         0.003,
       )
     }
-  f.use('limewash', foot)
+  f.use('plaster', foot)
   for (const s of sides) {
     f.box((hall.x1 - 0.06) / 2, 0, s * (half - 0.1), -0.06 - hall.x1, floor - 0.06, 0.18)
     f.box(-0.16, 0, s * 3.5, 0.2, floor - 0.06, 3.1)
   }
-  f.use('limewash', lime)
+  f.use('plaster', lime)
   east(f, hall.x1 - 0.16, 0, () => doors(f, 2.54, floor, 3.47))
 }
 function rail(f: Form, s: number) {
@@ -716,17 +716,17 @@ function borders(f: Form) {
     ],
     0.014,
   )
-  // Loose stones on it, a thumbnail to a walnut in size.
+  // Loose stones on it, a pea to a cherry in size.
   for (let i = 0; i < 5200; i++) {
     const u = 4.62 + 7.6 * f.random()
     const outer = Math.min(5.4, 2.02 + ((u - 4.62) * 3.5) / 6.58) - 0.12,
       inner = u < 6.5 ? 0 : 1.2 + ((u - 6.62) * 4.3) / 7.63 + 0.12
     if (inner > outer) continue
     const v = (inner + (outer - inner) * f.random()) * (f.random() < 0.5 ? -1 : 1)
-    const r = 0.006 + 0.012 * f.random() ** 2,
+    const r = 0.005 + 0.008 * f.random() ** 2,
       turn = 6.3 * f.random(),
       long = 1 + 0.5 * f.random()
-    f.use('stone', [0xc9c2b4, 0xb3aca0, 0xd8d2c6, 0xa59a8b][i % 4], f.vary(0.08))
+    f.use('stone', [0xc4bdaf, 0xb7b0a3, 0xcdc6b9, 0xaea596][i % 4], f.vary(0.08))
     const ring = [0, 1, 2, 3].map((k): XYZ => {
       const a = turn + (k * Math.PI) / 2,
         w = r * (k % 2 ? 1 : long) * (0.8 + 0.4 * f.random())
@@ -828,53 +828,51 @@ export function limogesGarden() {
   grassPlot('limoges-island', island, () => 0.045)
   const r = dice(74)
   const row: Seedling[] = []
-  // Close rows of a yellow-leaved edging plant, slightly bowed. Both plates.
-  const plantRow = (
-    at: (v: number) => number,
-    v0: number,
-    v1: number,
-    keep: (u: number, v: number) => boolean,
-  ) => {
-    for (let v = v0; v < v1; v += 0.115) {
-      const w = v + 0.05 * (r() - 0.5),
-        u = at(w) + 0.05 * (r() - 0.5)
-      if (!keep(u, w)) continue
+  // Low rows of a yellow-leaved edging plant, a metre apart. Each runs straight across its lawn
+  // and hooks towards the visitor at both kerbs. Traced on the ground from A45563S.
+  const plantRow = (u0: number, v0: number, v1: number, side: number) => {
+    for (let v = v0; v < v1; v += 0.07) {
+      const t = Math.abs((2 * (v - v0)) / (v1 - v0) - 1)
+      const w = side * v + 0.04 * (r() - 0.5),
+        u = u0 + 0.62 * t ** 3.6 + 0.05 * (r() - 0.5)
+      if (r() < 0.04 || !clear(u, w)) continue
       row.push({
         x: u,
-        y: 0.04,
+        y: 0.035,
         z: w,
-        size: 0.8 + 0.3 * r(),
-        height: 0.72 + 0.3 * r(),
+        size: 0.42 + 0.22 * r(),
+        height: 0.4 + 0.22 * r(),
         turn: 6.3 * r(),
         colour: [0xf3f0a8, 0xe6e79a, 0xfaf3b4][Math.floor(3 * r())],
       })
     }
   }
-  const clear = (u: number, v: number) => balls.every(([a, b]) => Math.hypot(a - u, b - v) > 0.3)
+  const clear = (u: number, v: number) => balls.every(([a, b]) => Math.hypot(a - u, b - v) > 0.24)
   for (const s of sides)
-    for (const u0 of [1.35, 2.35, 3.3, 4.25, 5.25, 6.3, 7.4, 8.45, 9.5])
-      plantRow(
-        (v) => u0 + 0.35 - (s > 0 ? 0.075 : 0.03) * (Math.abs(v) - 2) ** 2,
-        s > 0 ? 2.2 : -5.3,
-        s > 0 ? 5.3 : -2.2,
-        (u, v) => {
-          const w = Math.abs(v)
-          return clear(u, v) && (u < 4.5 || w - 2.02 > ((u - 4.62) * 3.5) / 6.58 + 0.24)
-        },
-      )
-  for (const u0 of [7.55, 8.55, 9.6, 10.8, 12.15, 13.45])
-    plantRow(
-      (v) => u0 + 0.028 * v * v,
-      -5.2,
-      5.2,
-      (u, v) =>
-        u < 14 &&
-        clear(u, v) &&
-        Math.hypot(u - peacock.x, v - peacock.z) > 1.15 &&
-        Math.abs(v) < 1.2 + ((u - 6.62) * 4.3) / 7.63 - 0.24,
-    )
+    for (const u0 of [0.98, 1.95, 2.95, 3.82, 4.88, 5.86, 6.9, 8.03, 9.1])
+      plantRow(u0, Math.max(2.12, 2.14 + ((u0 + 0.6 - 4.62) * 3.5) / 6.58), 5.45, s)
+  for (const u0 of [7.4, 8.4, 9.45, 10.65, 12, 13.25]) {
+    const reach = 1.08 + ((u0 + 0.5 - 6.62) * 4.3) / 7.63
+    plantRow(u0, -reach, reach, 1)
+  }
   grow('feather', row)
-  for (const [u, v] of balls) ball(u, v, 0.03, 0.95)
+  // Loose tufts of a small-leaved shrub edged with yellow, not clipped balls.
+  const sprigs: Seedling[] = []
+  for (const [u, v] of balls)
+    for (let i = 0; i < 34; i++) {
+      const a = 2.39996 * i,
+        d = Math.sqrt((i + 0.5) / 34)
+      sprigs.push({
+        x: u + 0.23 * d * Math.cos(a) + 0.03 * (r() - 0.5),
+        y: 0.03 + 0.17 * Math.sqrt(1 - d * d) * (0.8 + 0.4 * r()),
+        z: v + 0.23 * d * Math.sin(a) + 0.03 * (r() - 0.5),
+        size: 0.75 + 0.35 * r(),
+        height: 0.75 + 0.35 * r(),
+        turn: 6.3 * r(),
+        colour: [0xf4f0c0, 0xe2e4b0, 0xc8d2a0][i % 3],
+      })
+    }
+  grow('privetSprig', sprigs)
   for (const [u, v] of bays) {
     const profile: P[] = []
     for (let i = 0; i <= 9; i++) {

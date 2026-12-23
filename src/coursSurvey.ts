@@ -551,7 +551,7 @@ export const survey: (Match & { scope: string })[] = [
     roll: 0.2,
     fov: 33.5179,
     shift: 0,
-    ev: 1.6,
+    ev: 1.35,
     aspect: 2000 / 1484,
     scope: 'Pier, porch, garden and the picture of La Rochelle',
   },
