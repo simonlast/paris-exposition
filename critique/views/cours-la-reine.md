@@ -349,6 +349,41 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 
 **Next:** The floor is matt. The photograph has dark polished boards that mirror the pillars.
 
+## A46130S
+
+**Belgium · Garden and well** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46130S.webp" width="300" alt="Photograph A46130S"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The kneeling woman, her veined blue marble block and the pale pedestal are missing. They are the centre of the photograph
+2. The plaster is a cold, dull grey. The photograph's walls are a warm cream that nearly reaches white
+3. The road is a smeared noise. The photograph has single setts, bands of rail and a drain in the kerb
+4. The drum of the well is grey with blurred, pale streaks. The photograph has crisp carving in black and white
+5. The red border is of separate, dark maroon clumps. The photograph has one unbroken, coppery band
+6. The clipped balls are shaggy bushes, and dark shards of leaf stick out of the hedge
+7. The curtain ends in a stepped edge, and the blue glass is one flat ultramarine
+8. The ironwork of the well is of even, bent tube without its tufts and knots
+9. The cornice and its blocks are razor-edged and spotless
+10. The kerb is too tall, clean and straight
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Woman on the marble block | fail | fail | No statue, only bare wall |
+| Well of wrought iron and carved stone | fail | fail | Blurred, pale worms on smooth grey |
+| Leaded windows and frame | fail | fail | Near-black side panes, and the centre empty |
+| Roof edge with its dentils | fail | fail | Razor-edged, clean boxes |
+| Flower beds, balls and hedge | fail | fail | Separate maroon clumps with bare soil |
+| Grass edge and setts | fail | fail | A smeared noise instead of setts |
+
+**Next:** The kneeling woman, her veined marble block and the pedestal are missing. They are the centre of the photograph.
+
 ## A47895S
 
 **Limoges · Garden by Nivet** · matters 3 of 5

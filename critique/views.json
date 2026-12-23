@@ -27631,5 +27631,79 @@
    }
   ],
   "pictures": []
+ },
+ "A46130S": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "The kneeling woman, her veined blue marble block and the pale pedestal are missing. They are the centre of the photograph",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-39",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The kneeling woman, her veined blue marble block and the pale pedestal are missing. They are the centre of the photograph",
+     "The plaster is a cold, dull grey. The photograph's walls are a warm cream that nearly reaches white",
+     "The road is a smeared noise. The photograph has single setts, bands of rail and a drain in the kerb",
+     "The drum of the well is grey with blurred, pale streaks. The photograph has crisp carving in black and white",
+     "The red border is of separate, dark maroon clumps. The photograph has one unbroken, coppery band",
+     "The clipped balls are shaggy bushes, and dark shards of leaf stick out of the hedge",
+     "The curtain ends in a stepped edge, and the blue glass is one flat ultramarine",
+     "The ironwork of the well is of even, bent tube without its tufts and knots",
+     "The cornice and its blocks are razor-edged and spotless",
+     "The kerb is too tall, clean and straight"
+    ],
+    "holds": "The row of nine blocks under the roof, the bay with its three windows, the well and the beds in their places",
+    "close": [
+     {
+      "name": "Woman on the marble block",
+      "real": false,
+      "true": false,
+      "worst": "No statue, only bare wall"
+     },
+     {
+      "name": "Well of wrought iron and carved stone",
+      "real": false,
+      "true": false,
+      "worst": "Blurred, pale worms on smooth grey"
+     },
+     {
+      "name": "Leaded windows and frame",
+      "real": false,
+      "true": false,
+      "worst": "Near-black side panes, and the centre empty"
+     },
+     {
+      "name": "Roof edge with its dentils",
+      "real": false,
+      "true": false,
+      "worst": "Razor-edged, clean boxes"
+     },
+     {
+      "name": "Flower beds, balls and hedge",
+      "real": false,
+      "true": false,
+      "worst": "Separate maroon clumps with bare soil"
+     },
+     {
+      "name": "Grass edge and setts",
+      "real": false,
+      "true": false,
+      "worst": "A smeared noise instead of setts"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }
