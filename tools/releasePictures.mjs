@@ -86,7 +86,7 @@ try {
       await page.waitForSelector('#load[hidden]', { state: 'attached' })
       // Pictures and finer shapes still arrive. Flags and water never rest, so not for ever.
       let last, picture
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 6; i++) {
         await page.waitForTimeout(gpu ? 1500 : 4000)
         last = picture
         picture = await page.screenshot({ type: 'jpeg', quality: 90 })

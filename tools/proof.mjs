@@ -394,6 +394,8 @@ async function serve(side, purpose) {
       build: {
         outDir,
         emptyOutDir: true,
+        // A profile should name our functions as we do.
+        minify: purpose !== 'profile',
         rollupOptions: { input: join(side.path, 'tools/proof/page.html') },
       },
     })
@@ -826,7 +828,7 @@ async function scale() {
 
 // Which functions of our own code take the time of a frame, once a place has everything.
 async function profile() {
-  const at = await servers('speed')
+  const at = await servers('profile')
   report.profile = {}
   const text = []
   // Today's drawing changes little, so --sides=new saves half of the wait.
@@ -839,26 +841,36 @@ async function profile() {
       await session.send('Profiler.enable')
       await session.send('Profiler.setSamplingInterval', { interval: 200 })
       for (const { name, view } of lowFirst(wanted(stills))) {
+        // Coming to rest by itself first: it may take many more frames than the timing.
+        await session.send('Profiler.start')
         await page.arrive(view)
+        const arriving = [...times((await session.send('Profiler.stop')).profile).values()].filter(
+          (f) => !['(idle)', '(program)'].includes(f.name),
+        )
+        const busy = arriving.reduce((sum, f) => sum + f.self, 0) / 1e6
         const n = gpu ? 30 : 3
         const frames = Array.from({ length: n }, (_, i) => ({
           ...view,
           yaw: view.yaw + (i % 2 ? 0.04 : -0.04),
         }))
+        // It has just come to rest, so no waiting inside the timing.
+        const quiet = await page.evaluate(() => window.proofQuiet)
+        await page.evaluate(() => (window.proofQuiet = 0))
         await session.send('Profiler.start')
         const timed = await page.evaluate((o) => window.proof.time(o), { frames, lead: 1 })
         const { profile } = await session.send('Profiler.stop')
-        const all = times(profile)
+        await page.evaluate((q) => (window.proofQuiet = q), quiet)
         // `time` draws the frames once each, and up to fourteen again in a row.
         const drawn = 1 + n + Math.min(14, n)
-        const list = [...all.values()].map((f) => ({
+        const list = [...times(profile).values()].map((f) => ({
           ...f,
           self: f.self / 1000 / drawn,
           total: f.total / 1000 / drawn,
         }))
         const own = median(timed.own),
           whole = median(timed.all)
-        report.profile[`${side.side} ${name}`] = { own, whole, list: list.filter((f) => f.total > 0.05) }
+        const some = list.filter((f) => f.total > 0.05)
+        report.profile[`${side.side} ${name}`] = { own, whole, busy, list: some }
         say(side.side, name, whole.toFixed(1), 'ms, own code', own.toFixed(1))
         const row = (f) => `| ${f.name} | ${f.where} | ${f.self.toFixed(2)} | ${f.total.toFixed(2)} |`
         const head = ['| Function | Where | Itself | With what it calls |', '|---|---|---:|---:|']
@@ -881,6 +893,15 @@ async function profile() {
             .toSorted((a, b) => b.total - a.total)
             .slice(0, 30)
             .map(row),
+          '',
+          `Until everything was there, our code was busy for ${busy.toFixed(1)} s. The most of it, in s:`,
+          '',
+          '| Function | Where | Itself |',
+          '|---|---|---:|',
+          ...arriving
+            .toSorted((a, b) => b.self - a.self)
+            .slice(0, 8)
+            .map((f) => `| ${f.name} | ${f.where} | ${(f.self / 1e6).toFixed(2)} |`),
         )
         sofar('## Our own code', ...text)
         save()
