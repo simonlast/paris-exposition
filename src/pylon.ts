@@ -22,6 +22,9 @@ class Pier {
   colors: number[] = []
   texels: number[] = []
   triangles: number[] = []
+  soot: number[] = []
+  // How far the part being laid is out of the rain, from 0 to 1.
+  dry = 0
   bearing = 0
   near = true
   patch(n: number, m: number, at: (i: number, j: number) => Point) {
@@ -33,6 +36,7 @@ class Pier {
         const p = this.positions.length / 3
         this.positions.push(x * c + z * s, y, z * c - x * s)
         this.colors.push(v, 0.98 * v, 0.94 * v)
+        this.soot.push(this.dry)
         this.texels.push(0.56 * x + 0.37 * z, 0.55 * y - 0.16 * z)
         if (i && j) this.triangles.push(p - n - 2, p - n - 1, p, p - n - 2, p, p - 1)
       }
@@ -282,6 +286,7 @@ class Pier {
     g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
     g.setAttribute('uv', new T.Float32BufferAttribute(this.texels, 2))
     g.setAttribute('color', new T.Float32BufferAttribute(this.colors, 3))
+    g.setAttribute('soot', new T.Float32BufferAttribute(this.soot, 1))
     g.setIndex(this.triangles)
     setSmoothNormals(g)
     return g
@@ -342,7 +347,9 @@ function pedestal(s: Pier, seat: number) {
     [5.05, 2.12],
     [5.09, 0.01],
   ])
+  s.dry = 1
   s.square([...courses(5.04, 15.12, 1.36, 1.36, 21), [15.31, 1.37]])
+  s.dry = 0
   s.square([
     [15.27, 0.01, 0.55],
     [15.29, 1.94, 0.61],
@@ -608,7 +615,9 @@ function casting(near: boolean, seat: number) {
   for (let i = 0; i < 4; i++) {
     s.bearing = (i * PI) / 2
     corner(s)
+    s.dry = 0.5
     face(s)
+    s.dry = 0
   }
   return s.geometry()
 }
@@ -625,13 +634,13 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
     // Pick out the gilded plinth in the same casting as the stone. Keep
     // this transition on the raised bed, below the separately fitted group.
     shader.vertexShader =
-      'varying float pierHeight; varying vec3 pierSite;\n' +
+      'attribute float soot; varying float vSoot; varying float pierHeight; varying vec3 pierSite;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        `#include <begin_vertex>${siteOf('pierSite')}pierHeight = position.y;`,
+        `#include <begin_vertex>${siteOf('pierSite')}pierHeight = position.y; vSoot = soot;`,
       )
     shader.fragmentShader =
-      'varying float pierHeight; varying vec3 pierSite;\n' +
+      'varying float vSoot; varying float pierHeight; varying vec3 pierSite;\n' +
       agedMetal +
       shader.fragmentShader
         .replace(
@@ -642,6 +651,15 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
         float stone=texture2D(map,vMapUv).g;
         float wash=texture2D(map,vMapUv*vec2(.43,.16)).g;
         diffuseColor.rgb*=clamp(.35+.39*pore+.33*stone+.38*wash,.38,1.04);
+        // Twenty-five years of coal smoke. Rain keeps the columns and the upper
+        // faces pale. Soot stays where it never reaches: under the coping, round
+        // the capitals and on the wall between the columns (A45499S).
+        vec3 pierOut=normalize(vNormal)*mat3(viewMatrix);
+        float smoke=.55*wash+.45*texture2D(map,vMapUv*.11+.37).g;
+        float ledge=smoothstep(14.2,14.9,pierHeight+1.6*(smoke-.5))*(1.-smoothstep(17.40,17.47,pierHeight));
+        float dry=vSoot*smoothstep(4.9,8.5,pierHeight+3.*(smoke-.5));
+        float soot=max(ledge,.72*dry)*(1.-smoothstep(.35,.8,pierOut.y))*(.72+.5*smoke);
+        diffuseColor.rgb*=1.-min(.80,.82*soot)*vec3(.97,1.,1.02);
       #endif
     `,
         )
