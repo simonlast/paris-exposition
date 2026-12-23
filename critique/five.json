@@ -1430,5 +1430,89 @@
         "first": "missing bronzes, then the lawn and the even plaster"
       }
     }
+  },
+  "release-40": {
+    "photo": {
+      "A45526": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the thin crowns, then the mannequin over the door"
+      },
+      "A45691": {
+        "light": 2.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "the clay figures, then blank white paving and milky trees"
+      },
+      "A45504S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "surfaces: the balloon dome and even walls"
+      },
+      "A47088S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "the waxy boy on the relief, then broad lobes for flutes"
+      },
+      "CNAM-II-23": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 4.0,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "the blank asphalt road, then the staring face"
+      },
+      "753": {
+        "light": 2.0,
+        "exposure": 1.5,
+        "surfaces": 2.5,
+        "shape": 3.0,
+        "air": 2.0,
+        "first": "the missing seated statue, then the one-tone towers"
+      },
+      "A46182S": {
+        "light": 2.0,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 2.0,
+        "air": 2.5,
+        "first": "smooth, blank walls and floor"
+      },
+      "A47973": {
+        "light": 3.0,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "the glowing white frieze in a dead black hall"
+      },
+      "A45681S": {
+        "light": 3.5,
+        "exposure": 3.0,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 2.5,
+        "first": "the dark ceiling and the missing sun"
+      },
+      "A47999": {
+        "light": 2.5,
+        "exposure": 2.5,
+        "surfaces": 2.5,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "the missing deep shade of the terrace"
+      }
+    }
   }
 }

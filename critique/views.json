@@ -554,6 +554,32 @@
      "The tower sides are glaring white with razor edges, and the flutes start abruptly"
     ],
     "holds": "D.I.M. corner with its lettering, dark rounded piers, frieze and open lit window; fluting and pierced panels on both tower faces"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 3,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The day is drab and overcast. Release 22 had sun, long shadows and depth, and won on beauty for it",
+     "The great seated woman on the base of the pylon is missing",
+     "The figures round the lamp post are faceted dummies without faces",
+     "The trophies on the pylon are ragged lumps",
+     "The towers of the shops are one tone of mud, with clean edges",
+     "The shade under the cornices of the towers has teeth like a saw",
+     "The road is streaky, repeating noise and lacks the long rails",
+     "A pink pavilion and parasols stand behind the lamp, where the photograph has trees only"
+    ],
+    "holds": "Dark shop glass with a view through it, the crisp name, the carved cartouche low on the pylon and a stony road"
    }
   ],
   "pictures": [
@@ -1017,6 +1043,33 @@
      "Flowers look stuck on the bowls, and the clipped bush is made of square leaves"
     ],
     "holds": "The white shafts with broad, plain heads, and the dark trees that set off the white and blue porch"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The left pier, the paving and the sky run to flat white",
+     "The woman over the door is a mannequin with stick arms",
+     "The four reliefs are like clay, too dark for the pale bronze of the photograph, and each has a dark halo",
+     "The bronze group at the right and its block are missing",
+     "The trees are thin, see-through eggs under a grey veil, and leaves and the clipped bush are square flakes",
+     "The urn has an even, pimpled grain and hardly any garland",
+     "The rim of the mirrored bowl is a saw, and the cut-out grass has white specks",
+     "Tidy sprigs stand in the bowls, where the photograph has deep swags",
+     "The small treetop behind the roof at the left is gone"
+    ],
+    "holds": "The shade high on the wall with narrow bands from the columns, the roof against open sky, and one calm mirror in the pool"
    }
   ],
   "pictures": [
@@ -4524,7 +4577,7 @@
  "CNAM-II-23": {
   "owner": "Cours-la-Reine",
   "matters": 3,
-  "next": "The dense, dark climber with pale flowers behind the figure is missing; the scene has open sky, one floating sprig and two bare towers. In the photograph the leaves reach the figure's forearms and half hide the one tower at the right.",
+  "next": "The road is blank grey asphalt. The photograph has coarse setts crossed by curving tram rails, over a fifth of the picture",
   "simon": [],
   "verdicts": [
    {
@@ -4590,6 +4643,63 @@
       "real": false,
       "true": false,
       "worst": "Blank asphalt, no rails"
+     }
+    ]
+   },
+   {
+    "release": "release-40",
+    "by": "round 2 critic",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 3,
+     "art": 3,
+     "materials": 3.5,
+     "planting": 3,
+     "light": 2,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The road is blank grey asphalt. The photograph has coarse setts crossed by curving tram rails, over a fifth of the picture",
+     "The statue stares from ringed, bulging eyes, with a slab for a nose. The photograph has a small, calm head with the eyes in the shadow of the brow",
+     "Her gown is one waxy skin with streaks. The photograph has a lit leg against a deep, dark fold and a thin, free hem",
+     "The relief on the block is loose, puffy pods on a blank ground. The photograph has shallow, angular carving that fills the whole corner",
+     "Behind her stands an open tree in tiers with bare stems. The photograph has a closed, dark wall of leaves down to the block",
+     "The kerb lies too far back, so the pavement is much too shallow",
+     "The clipped trees are matching balls on straight dowels in pale boxes. The photograph's heads are ragged, their stems thin and crooked and the boxes dark",
+     "The shaded face of the block is mottled like a noise map, and its foot bows"
+    ],
+    "holds": "The figure at the right size and height between the two piers, on her stepped block, with a clipped tree at either side",
+    "close": [
+     {
+      "name": "Figure",
+      "real": false,
+      "true": false,
+      "worst": "A doll's staring eyes and slab nose"
+     },
+     {
+      "name": "Block with its relief and lettering",
+      "real": false,
+      "true": false,
+      "worst": "Puffy pods on a blank ground"
+     },
+     {
+      "name": "Climber behind",
+      "real": false,
+      "true": false,
+      "worst": "An open tree with sky and a building showing through"
+     },
+     {
+      "name": "Clipped trees in boxes",
+      "real": false,
+      "true": false,
+      "worst": "Matching balls on dowels"
+     },
+     {
+      "name": "Paving and setts",
+      "real": false,
+      "true": false,
+      "worst": "Blank asphalt for setts and rails"
      }
     ]
    }
@@ -5884,6 +5994,32 @@
      "A grey veil lies over the trees behind the roof"
     ],
     "holds": "The plain, down-curled heads of the columns, the dark trees that let the blue porch lead, and the deep pool"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The woman over the door is waxy and has no face",
+     "The reliefs are clay figures with balls for heads and a dark halo round each",
+     "The bronze of the garden and its block are missing, a central loss",
+     "The walk and the piers are near-blank white, and the trees milky where the photograph is deep and dark",
+     "The bowls carry stuck-on flowers, and the pots are smooth and all alike",
+     "The door is a closed grid. The photograph has a dark opening with one leaf folded back",
+     "A row of chairs and a second bench stand where the photograph shows none",
+     "The rim of the basin is a blurred brown band"
+    ],
+    "holds": "Open sky over the left of the roof, the lamp close to the pier, the shade across the blue wall and a calm mirror of bowl and trees"
    }
   ],
   "pictures": [
@@ -17951,6 +18087,32 @@
      "The lettering is bold and dark, where the plate has it faint, and the white trellis is missing"
     ],
     "holds": "A blue sky with modelled clouds over neutral stone and road, and firm darks in the evergreens"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 1.5,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The east side of the avenue is flat, pale grey. In the photograph it lies nearly black in the shade",
+     "The dome is as smooth as a balloon, with ribs like pipes",
+     "The walls are even planes without wear, and sunlit stone is hardly brighter than shade",
+     "The middle cone of the left row is missing and lays bare a lumpy relief beside the lamp",
+     "A row of small blocks runs under the cornice of the pavilion, where the photograph has none",
+     "The stacked chairs are one chair repeated at even distances",
+     "The wheel marks and the gravel are stretched and blurred",
+     "At the right edge stands a tower that the photograph does not show"
+    ],
+    "holds": "The plain, recessed door, the pale lettering on pale stone, the dark, ragged cones and the soiled gutter"
    }
   ],
   "pictures": [
@@ -18544,6 +18706,32 @@
      "The letters are flat brown paint, not cut in"
     ],
     "holds": "The fountain with daylight between its upper staves, the wide letters, and the marble wall seen through the hall"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "The front frieze glows white inside a shaded opening. Its bodies are waxy with black outlines, and the folds are lost. Release 20 had soft folds and faces, and won on beauty for it",
+     "The hall is dead black, and no sun falls on its floor. The photograph has a strip of sun and a lit grille at the left",
+     "The white walls are burnt flat",
+     "The fountain is of smooth, dark plastic",
+     "The glass panels are not those of the photograph, which has a sunburst and a peacock",
+     "Hedges stand before the glass, where the photograph has none",
+     "The ground is a smeared, repeating grain",
+     "A black slab stands behind the columns at the right"
+    ],
+    "holds": "The fountain's height, tiers and pointed fins, the wide thin letters, the white and black marble and daylight through the rear frieze"
    }
   ],
   "pictures": [
@@ -24543,6 +24731,33 @@
      "A second shell and a curved stone stand in front, which the plate has not, and the brown band of paving by the pedestal is missing"
     ],
     "holds": "Pale stone in soft light, the wall and hedge mirrored in the pool, and the ragged edge of the relief, as in the photograph"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The boy on the relief is waxy, with stumps for feet and heavy black outlines",
+     "The wall has three broad lobes. The photograph has many narrow flutes",
+     "The walls are a duller grey than before, where release 36 had warm sun",
+     "The yew shows a grey core through its leaves",
+     "The shell on the pier is a smooth lump, and one of its tiers is missing",
+     "The ledge under the pots shimmers like a mesh, and the tiles of the rim are smeared",
+     "The doorway is blank and the lily pads flat",
+     "The paving is too white and its stones too large. The dark band beside the shell is missing",
+     "A second snail at the right and a sprig at the lower left are not in the photograph"
+    ],
+    "holds": "A calm, deep pool that mirrors rim, pier, hedge and flutes, the clear near rim and the low corner pier"
    }
   ],
   "pictures": []
@@ -25595,6 +25810,32 @@
      "The seat at the right is a crude stool without its patterned back"
     ],
     "holds": "The satin curtains hang in soft folds as in the photograph, the glass lamp hangs in the opening, and the vase has its leaf relief"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 2,
+     "art": 2,
+     "materials": 3,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The walls are tan and heavy. The photograph has pale cream plaster in soft light",
+     "The curtains are dull, where the photograph shows satin that glows",
+     "The floor has cloudy smears and no joints or grain",
+     "The branches of the ceiling are evenly round tubes, and the blossoms between them pebbles",
+     "A bold shop front shows through the doors, where the photograph has pale, vague shapes, and the panes burn out",
+     "The borders of the doors are strings of beads. The photograph has squarish, flowered tiles",
+     "The animals on the neck of the vase look like pressed metal",
+     "The plinth is smooth, and the pilaster at the right a smear",
+     "The dark box beside the left curtain and the seat's figured back are missing"
+    ],
+    "holds": "A calm, deep ceiling, thin dark joints on the vase, and a flat, darker inlay in the floor with a quiet band of mosaic"
    }
   ],
   "pictures": []
@@ -27497,6 +27738,32 @@
       "worst": "the tower leans like a horn"
      }
     ]
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 1.5,
+     "materials": 2.5,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The terrace has no deep shade. A lit brick wall stands between the pillars, where the photograph has a dark recess",
+     "The tower of the town hall leans as a smooth horn. The photograph has an upright shaft with a block at its shoulder",
+     "The kiosk at the left is far too wide and bare",
+     "The paving is cold and chalky, and the leaves a drab olive without sunlit clumps",
+     "The chairs are clones and the cloths stiff",
+     "The tiles are too crisp and regular, and the hip ends in an odd, open stub",
+     "The joints of the wall look drawn on",
+     "The near leaves at the top are too large, and the gable of the town hall lacks its window"
+    ],
+    "holds": "Pillars of rough, pitted plaster, a hip of jointed grey cement, white cloths, and dark crowns against a pale sky"
    }
   ],
   "pictures": []
@@ -28446,6 +28713,77 @@
       "real": false,
       "true": false,
       "worst": "A closed purple bottle"
+     }
+    ]
+   }
+  ],
+  "pictures": []
+ },
+ "A45681S": {
+  "owner": "Cours-la-Reine",
+  "matters": 3,
+  "next": "The ceiling is a dark brown grey. In the photograph it is pale plaster that glows with sun thrown up from the floor, brighter than the sides of the beams",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-40",
+    "by": "round 1",
+    "off": 2.5,
+    "parts": {
+     "layout": 1,
+     "shape": 2.5,
+     "art": 1.5,
+     "materials": 3,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The ceiling is a dark brown grey. In the photograph it is pale plaster that glows with sun thrown up from the floor, brighter than the sides of the beams",
+     "The sun at the left is a small, blurred smudge. The photograph has a crisp, near-white patch over floor and wall",
+     "The benches are two orange planks on scrolled legs. The photograph has one thick, dark, polished slab on solid pale blocks",
+     "The floor is ruled by black lines in one direction. The photograph has mottled, worn slabs with faint, broken joints",
+     "The painted shield of Poznań is blotched orange, and the green fields cloudy. The photograph has even, matt colour with a fine grain",
+     "The cream lines are a dull tan and sink into a flat charcoal, for clear paint on a blue black with rubbed places",
+     "Pale and dark dashes run across the right edge of the Wilno panel, and the stripes at the far left of the end panel are doubled",
+     "The collars of the lamps are flat ochre rings, for stepped, glinting brass"
+    ],
+    "holds": "Panels, pillars, beams, lamps and benches lie where the photograph has them, and every painted figure is the real one",
+    "close": [
+     {
+      "name": "Poznań panel",
+      "real": false,
+      "true": false,
+      "worst": "Blotched orange shield"
+     },
+     {
+      "name": "Wilno panel",
+      "real": false,
+      "true": false,
+      "worst": "Broken dashes at the right edge"
+     },
+     {
+      "name": "Lwów panel",
+      "real": false,
+      "true": false,
+      "worst": "Split planks on scrolled legs"
+     },
+     {
+      "name": "End panel",
+      "real": false,
+      "true": false,
+      "worst": "A grey smudge for the sun"
+     },
+     {
+      "name": "Lamps and beams",
+      "real": false,
+      "true": false,
+      "worst": "A dark brown ceiling"
+     },
+     {
+      "name": "Benches and floor",
+      "real": false,
+      "true": false,
+      "worst": "Orange planks and ruled black joints"
      }
     ]
    }

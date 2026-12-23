@@ -582,6 +582,76 @@ layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · be
 
 **Next:** The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ.
 
+## A47088S
+
+**Sèvres · The west hall across a pool** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 3
+
+1. The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
+2. The fluted walls are about fourteen broad plaster ribs; the photograph has narrow flutes of small tiles with pale joints
+3. The medallion is soft dough with a cartoon face and spike hands, on dark brown; the photograph is crisply cut on a pale buff ground in a scalloped opening
+4. The rim is a sharp box with smeared blue stripes; the photograph has rounded separate glazed tiles with ringed flowers, and a pale stone strip
+5. A bud, a pale slab and bright leaves fill the lower edge where the photograph has nothing; the camera may stand too far back
+6. The paving has large clean polygons with even joints; the photograph has small worn stones and a brown border
+7. The yew is smooth and round-topped; the photograph's is a ragged, flat-topped tower
+8. The doorway is a flat black board; the photograph shows a pillar, an arch and lamps inside
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Medallion and blue vase | fail | fail | a dough figure with spike hands |
+| Fluted wall and doorway | fail | fail | broad blurred ribs without tiles |
+| Water, lilies and reflections | fail | fail | an opaque grey sheet, no lilies or reflections |
+| Blue tiled rim | fail | fail | a torn dark patch with a ruler-straight edge |
+| Clipped balls and yew cone | fail | fail | a smooth round-topped mass |
+| Stone snail and carved shell | fail | fail | large clean polygon paving |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The pale hall, its medallion, pots and clipped balls are about two stops too dark and brown; in the photograph the walls are white in soft light
+2. The water is dead and mirrors only one hard-cut dark patch; the photograph mirrors pedestal, hedge and fluted wall
+3. The lilies are flat pads that look pasted on, over thin floating rectangles
+4. The fluted walls are broad, smooth ribs; the photograph has narrow flutes of small tiles
+5. The medallion is a waxy figure with slit marks
+6. The tiles of the rim are glossy, all alike, their pattern stretched and repeated
+7. Panel joints run over the fascia that the photograph does not show, and the pitting of the stone is too coarse
+8. A large finial and a curved stone fill the lower edge, and crazy paving lies where the photograph has a sunken bed with a brown border
+
+**release 36, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
+
+1. The mirror in the pool breaks into hard cut-out steps, and the flutes in it wiggle
+2. The boy of the air is a smooth doll without feet, with outlines too black. The plate has shallow carving
+3. The wall has a few broad lobes where the plate has narrow flutes of small tiles
+4. The tiles of the rim are smeared and stretched
+5. A second shell and a curved stone stand in front, which the plate has not, and the brown band of paving by the pedestal is missing
+
+**release 40, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · beauty 2
+
+1. The boy on the relief is waxy, with stumps for feet and heavy black outlines
+2. The wall has three broad lobes. The photograph has many narrow flutes
+3. The walls are a duller grey than before, where release 36 had warm sun
+4. The yew shows a grey core through its leaves
+5. The shell on the pier is a smooth lump, and one of its tiers is missing
+6. The ledge under the pots shimmers like a mesh, and the tiles of the rim are smeared
+7. The doorway is blank and the lily pads flat
+8. The paving is too white and its stones too large. The dark band beside the shell is missing
+9. A second snail at the right and a sprig at the lower left are not in the photograph
+
+**Next:** The boy on the relief is waxy, has stumps for feet, and his outlines are too black.
+
 ## A47976
 
 **Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
@@ -869,7 +939,20 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty
 5. The chairs stand like a tidy fence
 6. The lettering is bold and dark, where the plate has it faint, and the white trellis is missing
 
-**Next:** The stepped gallery behind the dome is grey. The photograph has it brilliant white.
+**release 40, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. The east side of the avenue is flat, pale grey. In the photograph it lies nearly black in the shade
+2. The dome is as smooth as a balloon, with ribs like pipes
+3. The walls are even planes without wear, and sunlit stone is hardly brighter than shade
+4. The middle cone of the left row is missing and lays bare a lumpy relief beside the lamp
+5. A row of small blocks runs under the cornice of the pavilion, where the photograph has none
+6. The stacked chairs are one chair repeated at even distances
+7. The wheel marks and the gravel are stretched and blurred
+8. At the right edge stands a tower that the photograph does not show
+
+**Next:** The east side of the avenue is a flat, pale grey. In the photograph it lies nearly black in the shade.
 
 ## A45520S
 
@@ -1636,62 +1719,6 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · be
 8. The flagpole is missing
 
 **Next:** Stone and sky are nearly without colour. The photograph is warm.
-
-## A47088S
-
-**Sèvres · The west hall across a pool** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47088S.webp" width="300" alt="Photograph A47088S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 3
-
-1. The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
-2. The fluted walls are about fourteen broad plaster ribs; the photograph has narrow flutes of small tiles with pale joints
-3. The medallion is soft dough with a cartoon face and spike hands, on dark brown; the photograph is crisply cut on a pale buff ground in a scalloped opening
-4. The rim is a sharp box with smeared blue stripes; the photograph has rounded separate glazed tiles with ringed flowers, and a pale stone strip
-5. A bud, a pale slab and bright leaves fill the lower edge where the photograph has nothing; the camera may stand too far back
-6. The paving has large clean polygons with even joints; the photograph has small worn stones and a brown border
-7. The yew is smooth and round-topped; the photograph's is a ragged, flat-topped tower
-8. The doorway is a flat black board; the photograph shows a pillar, an arch and lamps inside
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Medallion and blue vase | fail | fail | a dough figure with spike hands |
-| Fluted wall and doorway | fail | fail | broad blurred ribs without tiles |
-| Water, lilies and reflections | fail | fail | an opaque grey sheet, no lilies or reflections |
-| Blue tiled rim | fail | fail | a torn dark patch with a ruler-straight edge |
-| Clipped balls and yew cone | fail | fail | a smooth round-topped mass |
-| Stone snail and carved shell | fail | fail | large clean polygon paving |
-
-**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
-
-1. The pale hall, its medallion, pots and clipped balls are about two stops too dark and brown; in the photograph the walls are white in soft light
-2. The water is dead and mirrors only one hard-cut dark patch; the photograph mirrors pedestal, hedge and fluted wall
-3. The lilies are flat pads that look pasted on, over thin floating rectangles
-4. The fluted walls are broad, smooth ribs; the photograph has narrow flutes of small tiles
-5. The medallion is a waxy figure with slit marks
-6. The tiles of the rim are glossy, all alike, their pattern stretched and repeated
-7. Panel joints run over the fascia that the photograph does not show, and the pitting of the stone is too coarse
-8. A large finial and a curved stone fill the lower edge, and crazy paving lies where the photograph has a sunken bed with a brown border
-
-**release 36, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
-
-1. The mirror in the pool breaks into hard cut-out steps, and the flutes in it wiggle
-2. The boy of the air is a smooth doll without feet, with outlines too black. The plate has shallow carving
-3. The wall has a few broad lobes where the plate has narrow flutes of small tiles
-4. The tiles of the rim are smeared and stretched
-5. A second shell and a curved stone stand in front, which the plate has not, and the brown band of paving by the pedestal is missing
-
-**Next:** The mirror in the pool breaks into hard steps.
 
 ## A47957S
 
@@ -3272,51 +3299,6 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** Terrace, steps and the rim of the basin are burnt to a flat white beside near-black hedges.
 
-## A46182S
-
-**Pavillon Lalique · The hall with the great vase** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46182S.webp" width="300" alt="Photograph A46182S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · light 2 · beauty 2
-
-1. The glass vase looks like opaque grey clay: in the photograph it lets light through, with sharp relief and flat facets that catch the light one by one
-2. The horses on the vase are swollen outlines with dot eyes; the photograph has fine heads, manes and forelegs in shallow relief
-3. The glass light with petals that hangs in the opening is missing
-4. The borders of the doors are dark oval beads; the photograph has pale square glass flowers
-5. The vase is turned wrongly: a bar stands dead centre, in the photograph off to the side
-6. Curtains are stiff equal tubes, the photograph shows thin satin pinched at the hooks
-7. Walls, floor and plinth are blank and brownish: no speckled polished stone, no sheen, and the upper wall is too dark
-8. The floor band is large blue-grey bricks instead of small pale pieces
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Vase neck and shoulders | fail | fail | Swollen horses with dot eyes |
-| Vase foot and plinth | fail | fail | One blurred sprig in every panel, a blank plinth |
-| Branches of the ceiling | fail | fail | Whole panes filled with an even crushed texture |
-| Glazed doors and left curtain | fail | fail | Dark oval beads instead of flower tiles |
-| Right curtain, corner and seat | fail | fail | Stiff equal folds |
-| Floor and its bands | fail | fail | Raised blue-grey bricks |
-
-**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1 · shape 2 · art 2 · materials 3 · light 2.5 · beauty 2
-
-1. The walls seem to glow by themselves under a yellow veil, and floor and doorway burn to flat white
-2. Jagged, burnt white slivers run along the ribs of the ceiling, and its glass is duller than its frame; in the photograph the glass is bright and the ribs plain
-3. The plinth of the vase is blurry brown blotches, where the photograph has even polished stone
-4. The metal seams of the vase are cream strips; the photograph's are dark metal
-5. The animals on the vase look moulded in plastic, and their heads are hard to read
-6. The band on the floor is raised blocks with a raised inner panel; the photograph has flush bands
-7. The seat at the right is a crude stool without its patterned back
-
-**Next:** The floor by the door is brighter than on the plate, because our sun comes through the front doors.
-
 ## A46334S
 
 **Sèvres · Urns and court** · matters 3 of 5
@@ -3515,7 +3497,20 @@ layout 1.5 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 2.5 �
 4. Shrubs stand behind the hall, which the plate has not
 5. The letters are flat brown paint, not cut in
 
-**Next:** The hall is nearly black, and the front brown grey. In the photograph the shade is luminous, and the front lies pale in the sun.
+**release 40, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The front frieze glows white inside a shaded opening. Its bodies are waxy with black outlines, and the folds are lost. Release 20 had soft folds and faces, and won on beauty for it
+2. The hall is dead black, and no sun falls on its floor. The photograph has a strip of sun and a lit grille at the left
+3. The white walls are burnt flat
+4. The fountain is of smooth, dark plastic
+5. The glass panels are not those of the photograph, which has a sunburst and a peacock
+6. Hedges stand before the glass, where the photograph has none
+7. The ground is a smeared, repeating grain
+8. A black slab stands behind the columns at the right
+
+**Next:** The front frieze glows white inside a shaded opening, with waxy bodies and black outlines. In 20 its folds and faces were soft and readable, as in the photograph.
 
 ## CNAM-II-74
 
@@ -4137,6 +4132,65 @@ layout 2 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 1.5 · 
 6. The gravel is smeared into streaks in the middle distance
 
 **Next:** The statues are plain dolls. The photograph has a modelled head, shoulders and drapery.
+
+## A46182S
+
+**Pavillon Lalique · The hall with the great vase** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46182S.webp" width="300" alt="Photograph A46182S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 3 · materials 3 · light 2 · beauty 2
+
+1. The glass vase looks like opaque grey clay: in the photograph it lets light through, with sharp relief and flat facets that catch the light one by one
+2. The horses on the vase are swollen outlines with dot eyes; the photograph has fine heads, manes and forelegs in shallow relief
+3. The glass light with petals that hangs in the opening is missing
+4. The borders of the doors are dark oval beads; the photograph has pale square glass flowers
+5. The vase is turned wrongly: a bar stands dead centre, in the photograph off to the side
+6. Curtains are stiff equal tubes, the photograph shows thin satin pinched at the hooks
+7. Walls, floor and plinth are blank and brownish: no speckled polished stone, no sheen, and the upper wall is too dark
+8. The floor band is large blue-grey bricks instead of small pale pieces
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Vase neck and shoulders | fail | fail | Swollen horses with dot eyes |
+| Vase foot and plinth | fail | fail | One blurred sprig in every panel, a blank plinth |
+| Branches of the ceiling | fail | fail | Whole panes filled with an even crushed texture |
+| Glazed doors and left curtain | fail | fail | Dark oval beads instead of flower tiles |
+| Right curtain, corner and seat | fail | fail | Stiff equal folds |
+| Floor and its bands | fail | fail | Raised blue-grey bricks |
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · light 2.5 · beauty 2
+
+1. The walls seem to glow by themselves under a yellow veil, and floor and doorway burn to flat white
+2. Jagged, burnt white slivers run along the ribs of the ceiling, and its glass is duller than its frame; in the photograph the glass is bright and the ribs plain
+3. The plinth of the vase is blurry brown blotches, where the photograph has even polished stone
+4. The metal seams of the vase are cream strips; the photograph's are dark metal
+5. The animals on the vase look moulded in plastic, and their heads are hard to read
+6. The band on the floor is raised blocks with a raised inner panel; the photograph has flush bands
+7. The seat at the right is a crude stool without its patterned back
+
+**release 40, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · light 2 · beauty 1.5
+
+1. The walls are tan and heavy. The photograph has pale cream plaster in soft light
+2. The curtains are dull, where the photograph shows satin that glows
+3. The floor has cloudy smears and no joints or grain
+4. The branches of the ceiling are evenly round tubes, and the blossoms between them pebbles
+5. A bold shop front shows through the doors, where the photograph has pale, vague shapes, and the panes burn out
+6. The borders of the doors are strings of beads. The photograph has squarish, flowered tiles
+7. The animals on the neck of the vase look like pressed metal
+8. The plinth is smooth, and the pilaster at the right a smear
+9. The dark box beside the left curtain and the seat's figured back are missing
+
+**Next:** The walls are tan and heavy. The photograph has pale cream plaster in soft light.
 
 ## A46211S
 

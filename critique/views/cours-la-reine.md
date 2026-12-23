@@ -309,7 +309,28 @@ layout 3 · shape 3 · art 3.5 · materials 3 · planting 3.5 · light 2 · beau
 | 04 clipped trees in boxes | fail | fail | Identical balls on dowels |
 | 05 paving and setts | fail | fail | Blank asphalt, no rails |
 
-**Next:** The statue lacks a finished face, fingers and feet, and her dress is too regular.
+**release 40, round 2 critic: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3.5 · planting 3 · light 2 · beauty 2.5
+
+1. The road is blank grey asphalt. The photograph has coarse setts crossed by curving tram rails, over a fifth of the picture
+2. The statue stares from ringed, bulging eyes, with a slab for a nose. The photograph has a small, calm head with the eyes in the shadow of the brow
+3. Her gown is one waxy skin with streaks. The photograph has a lit leg against a deep, dark fold and a thin, free hem
+4. The relief on the block is loose, puffy pods on a blank ground. The photograph has shallow, angular carving that fills the whole corner
+5. Behind her stands an open tree in tiers with bare stems. The photograph has a closed, dark wall of leaves down to the block
+6. The kerb lies too far back, so the pavement is much too shallow
+7. The clipped trees are matching balls on straight dowels in pale boxes. The photograph's heads are ragged, their stems thin and crooked and the boxes dark
+8. The shaded face of the block is mottled like a noise map, and its foot bows
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Figure | fail | fail | A doll's staring eyes and slab nose |
+| Block with its relief and lettering | fail | fail | Puffy pods on a blank ground |
+| Climber behind | fail | fail | An open tree with sky and a building showing through |
+| Clipped trees in boxes | fail | fail | Matching balls on dowels |
+| Paving and setts | fail | fail | Blank asphalt for setts and rails |
+
+**Next:** The road is blank asphalt. The photograph has coarse setts crossed by curving tram rails.
 
 ## GARVEST-1925
 
@@ -726,7 +747,21 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 6. The bronze group and its block at the right are left out
 7. Flowers look stuck on the bowls, and the clipped bush is made of square leaves
 
-**Next:** The mirror in the pool is torn: the bowl stands in it twice, with hard edges and stray red blocks.
+**release 40, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. The left pier, the paving and the sky run to flat white
+2. The woman over the door is a mannequin with stick arms
+3. The four reliefs are like clay, too dark for the pale bronze of the photograph, and each has a dark halo
+4. The bronze group at the right and its block are missing
+5. The trees are thin, see-through eggs under a grey veil, and leaves and the clipped bush are square flakes
+6. The urn has an even, pimpled grain and hardly any garland
+7. The rim of the mirrored bowl is a saw, and the cut-out grass has white specks
+8. Tidy sprigs stand in the bowls, where the photograph has deep swags
+9. The small treetop behind the roof at the left is gone
+
+**Next:** The left pier, the paving and the sky run to flat white.
 
 ## A45678S
 
@@ -895,7 +930,20 @@ layout 2.5 · shape 2.5 · art 3 · materials 2.5 · planting 2 · light 2 · be
 5. The bronze of the garden and its block are both gone, so nothing marks its place
 6. A grey veil lies over the trees behind the roof
 
-**Next:** The crowns and the lawn are far greener than the plate's dark olive.
+**release 40, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The woman over the door is waxy and has no face
+2. The reliefs are clay figures with balls for heads and a dark halo round each
+3. The bronze of the garden and its block are missing, a central loss
+4. The walk and the piers are near-blank white, and the trees milky where the photograph is deep and dark
+5. The bowls carry stuck-on flowers, and the pots are smooth and all alike
+6. The door is a closed grid. The photograph has a dark opening with one leaf folded back
+7. A row of chairs and a second bench stand where the photograph shows none
+8. The rim of the basin is a blurred brown band
+
+**Next:** The woman over the door is waxy and has no face.
 
 ## A45538
 
@@ -1039,6 +1087,39 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 | 05 racks | fail | fail | plain, sparse vases |
 
 **Next:** The leaves at the right edge are nearly black in the photograph and greyer here.
+
+## A45681S
+
+**Poland · Covered walk with cut panels** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45681S.webp" width="300" alt="Photograph A45681S"> |  |
+| Outline score |  |
+
+**release 40, round 1: 2.5 of 4 off**
+
+layout 1 · shape 2.5 · art 1.5 · materials 3 · light 3 · beauty 2.5
+
+1. The ceiling is a dark brown grey. In the photograph it is pale plaster that glows with sun thrown up from the floor, brighter than the sides of the beams
+2. The sun at the left is a small, blurred smudge. The photograph has a crisp, near-white patch over floor and wall
+3. The benches are two orange planks on scrolled legs. The photograph has one thick, dark, polished slab on solid pale blocks
+4. The floor is ruled by black lines in one direction. The photograph has mottled, worn slabs with faint, broken joints
+5. The painted shield of Poznań is blotched orange, and the green fields cloudy. The photograph has even, matt colour with a fine grain
+6. The cream lines are a dull tan and sink into a flat charcoal, for clear paint on a blue black with rubbed places
+7. Pale and dark dashes run across the right edge of the Wilno panel, and the stripes at the far left of the end panel are doubled
+8. The collars of the lamps are flat ochre rings, for stepped, glinting brass
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Poznań panel | fail | fail | Blotched orange shield |
+| Wilno panel | fail | fail | Broken dashes at the right edge |
+| Lwów panel | fail | fail | Split planks on scrolled legs |
+| End panel | fail | fail | A grey smudge for the sun |
+| Lamps and beams | fail | fail | A dark brown ceiling |
+| Benches and floor | fail | fail | Orange planks and ruled black joints |
+
+**Next:** The ceiling is a dark brown grey. In the photograph it is pale plaster that glows with sun thrown up from the floor.
 
 ## A46198
 
