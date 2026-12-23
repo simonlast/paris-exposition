@@ -322,6 +322,13 @@
     "date": "2026-12-22",
     "before": "fdd4440cdbf77fd8"
   },
+  "hanak": {
+    "shape": "1a5623e43adf6b07",
+    "verdict": "pass",
+    "bad": 2,
+    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child",
+    "date": "2026-12-23"
+  },
   "honour-dance": {
     "shape": "46b07d301a095781",
     "verdict": "fail",

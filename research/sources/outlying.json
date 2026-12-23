@@ -416,6 +416,37 @@
   ],
   "licence": "Link only"
  },
+ "mak-hanak-front": {
+  "type": "photograph",
+  "title": "The Burning Man by Anton Hanak in the Austrian pavilion",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Museum of Applied Arts, Vienna",
+  "link": "https://sammlung.mak.at/en/collect/x_259256",
+  "licence": "Link only",
+  "shows": "The bronze from the front, before the south wall of the same room.",
+  "supports": [
+   "63"
+  ]
+ },
+ "mak-hanak-side": {
+  "type": "photograph",
+  "title": "The Burning Man by Anton Hanak in the Austrian pavilion",
+  "maker": "Unknown photographer",
+  "date": "1925",
+  "archive": "Museum of Applied Arts, Vienna",
+  "link": "https://sammlung.mak.at/en/collect/x_258867",
+  "licence": "Link only",
+  "shows": "The bronze from its left on a pale block, before the window of the reception room.",
+  "supports": [
+   "63"
+  ],
+  "files": [
+   "sculpture/hanak-normal.webp",
+   "sculpture/hanak-shade.webp",
+   "sculpture/hanak.bin"
+  ]
+ },
  "mak-hoffmann": {
   "type": "photograph",
   "title": "Austrian pavilion: plan, sketch and rooms",
