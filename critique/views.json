@@ -26547,5 +26547,68 @@
    }
   ],
   "pictures": []
+ },
+ "A45440": {
+  "owner": "Italy and the outer pavilions",
+  "matters": 3,
+  "next": "The chestnut hangs almost to the ground on one short trunk. The photograph has a row of trunks under a high, nearly black crown, with tables beneath",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-35",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "materials": 3,
+     "planting": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The chestnut hangs almost to the ground on one short trunk. The photograph has a row of trunks under a high, nearly black crown, with tables beneath",
+     "The eave at the near left is pale, bright and open, with daylight in its gaps. The photograph has a dark, closed underside",
+     "The white brick is ruled blocks in random greys. The photograph has thick, lumpy limewash over ragged courses, and a much lower black foot",
+     "The terrace is nearly empty. The photograph crowds it with tables and chairs, more before the inn",
+     "Two thin strings of leaves climb the piers, where flowering growth fills both bays, and the daisies are a dome of copies",
+     "The roof of the turret is pinkish brown. The photograph has it blue-grey"
+    ],
+    "holds": "The stack, the row of piers with their shelf of pots, the dormers and the line of roofs",
+    "close": [
+     {
+      "name": "Oven stack",
+      "real": false,
+      "true": false,
+      "worst": "the underside of the eave glows"
+     },
+     {
+      "name": "Low rooms, plaque and door",
+      "real": false,
+      "true": false,
+      "worst": "bricks like clean tiles"
+     },
+     {
+      "name": "Piers, shelf and pots",
+      "real": false,
+      "true": false,
+      "worst": "two thin strings of leaves"
+     },
+     {
+      "name": "Low wall and flower pots",
+      "real": false,
+      "true": false,
+      "worst": "a dome of identical daisies"
+     },
+     {
+      "name": "Inn, gable and roofs beyond",
+      "real": false,
+      "true": false,
+      "worst": "the far gable is two posts and a drum"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

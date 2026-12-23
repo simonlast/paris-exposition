@@ -875,6 +875,36 @@ layout 2 · shape 2.5 · art 2.5 · materials 3.5 · planting 2 · light 2.5 · 
 
 **Next:** The porch is a flat brown blank with stepped shadows.
 
+## A45440
+
+**The bakery from the river walk** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45440.webp" width="300" alt="Photograph A45440"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. The chestnut hangs almost to the ground on one short trunk. The photograph has a row of trunks under a high, nearly black crown, with tables beneath
+2. The eave at the near left is pale, bright and open, with daylight in its gaps. The photograph has a dark, closed underside
+3. The white brick is ruled blocks in random greys. The photograph has thick, lumpy limewash over ragged courses, and a much lower black foot
+4. The terrace is nearly empty. The photograph crowds it with tables and chairs, more before the inn
+5. Two thin strings of leaves climb the piers, where flowering growth fills both bays, and the daisies are a dome of copies
+6. The roof of the turret is pinkish brown. The photograph has it blue-grey
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Oven stack | fail | fail | the underside of the eave glows |
+| Low rooms, plaque and door | fail | fail | bricks like clean tiles |
+| Piers, shelf and pots | fail | fail | two thin strings of leaves |
+| Low wall and flower pots | fail | fail | a dome of identical daisies |
+| Inn, gable and roofs beyond | fail | fail | the far gable is two posts and a drum |
+
+**Next:** The chestnut hangs almost to the ground on one short trunk. The photograph has a row of trunks under a high, nearly black crown, with tables beneath.
+
 ## A45444S
 
 **Tunisia and French West Africa** · matters 3 of 5

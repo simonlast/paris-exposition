@@ -980,6 +980,14 @@
         "shape": 2.5,
         "air": 3.0,
         "first": "flat grey light"
+      },
+      "A45440": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "ruled white bricks"
       }
     }
   },
