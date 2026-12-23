@@ -14848,5 +14848,135 @@
     0.78
    ]
   }
+ ],
+ "ign-D-117_0024": [
+  {
+   "name": "Clos-Normand, Sweden and Monaco",
+   "box": [
+    0.1,
+    0.08,
+    0.3,
+    0.38
+   ]
+  },
+  {
+   "name": "Belgium and the main gate",
+   "box": [
+    0.1,
+    0.28,
+    0.33,
+    0.48
+   ]
+  },
+  {
+   "name": "Terraces by the river",
+   "box": [
+    0.25,
+    0.15,
+    0.43,
+    0.36
+   ]
+  },
+  {
+   "name": "Britain and La Corne d'Or",
+   "box": [
+    0.37,
+    0.43,
+    0.62,
+    0.72
+   ]
+  },
+  {
+   "name": "Spain to Greece",
+   "box": [
+    0.36,
+    0.64,
+    0.6,
+    0.9
+   ]
+  },
+  {
+   "name": "Italy and the Soviet pavilion",
+   "box": [
+    0.28,
+    0.43,
+    0.45,
+    0.68
+   ]
+  },
+  {
+   "name": "Boats on the left bank",
+   "box": [
+    0.66,
+    0.37,
+    0.9,
+    0.68
+   ]
+  }
+ ],
+ "ign-D-117_0035": [
+  {
+   "name": "Gardens by the station",
+   "box": [
+    0.28,
+    0.4,
+    0.56,
+    0.63
+   ]
+  },
+  {
+   "name": "Wine towers and shops",
+   "box": [
+    0.43,
+    0.24,
+    0.68,
+    0.47
+   ]
+  },
+  {
+   "name": "Court of Trades",
+   "box": [
+    0.5,
+    0.1,
+    0.77,
+    0.32
+   ]
+  },
+  {
+   "name": "Amusement park",
+   "box": [
+    0.61,
+    0.57,
+    1,
+    0.82
+   ]
+  },
+  {
+   "name": "Foreign ministry",
+   "box": [
+    0,
+    0.41,
+    0.33,
+    0.72
+   ]
+  },
+  {
+   "name": "Bridge square",
+   "box": [
+    0,
+    0.76,
+    0.37,
+    1
+   ]
+  },
+  {
+   "name": "Houses west of the esplanade",
+   "box": [
+    0.66,
+    0.11,
+    1,
+    0.63
+   ]
+  }
  ]
 }
