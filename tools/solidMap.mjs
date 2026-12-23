@@ -213,9 +213,9 @@ export function drawnFloors({ west, north, wide, deep, rule, top, wet }, map, he
 // How high and wide each plant grows, read off its drawn pattern.
 function habits(scene) {
   const found = {}
-  scene.traverse(({ geometry: g }) => {
-    const [, species] = /^Bedding · (\w+) ·/.exec(g?.name ?? '') ?? []
-    if (!species || found[species] || !g.attributes.position?.count) return
+  scene.traverse(({ name, geometry: g }) => {
+    const [, species] = /^Bedding · (\w+)/.exec(name) ?? []
+    if (!species || found[species] || !g?.attributes.position?.count) return
     g.computeBoundingBox()
     found[species] = { top: g.boundingBox.max.y, reach: g.boundingBox.max.x }
   })
