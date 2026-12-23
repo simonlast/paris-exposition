@@ -90,6 +90,7 @@ Records 00159187 to 00159212 and 00159267 to 00159271 on [pop.culture.gouv.fr](h
 
 ## Traps
 
+- Village walls: every plate has them grey-white, and in the shade darker than the street and half as bright as a tablecloth. Paint them near 0.35 of white and neutral, not cream. Measured in A47999 and A48000 on 23 December 2026.
 - Read ground positions only through a camera that also fits the foot of a wall (see the log of Indochina).
 - Colonial Art, the flower bed and the poplars stand 0.5 to 0.75 m east of the place where plate XI draws them.
 - The village lies west of the ground chart, which used to turn it into dark setts. `villageCourt` in `src/ground/layout.ts` makes it trodden sand.

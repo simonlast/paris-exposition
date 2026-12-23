@@ -13,11 +13,11 @@ import { slates } from './slates.ts'
 // z comes out of it towards the west, y is up. The cameras of A45689S, A47993 and plate
 // II-60 were solved together. The rooms were not photographed, so they stay dim behind
 // their glass. See research/atlas/bretagne.md.
-const cream = 0xbfb6a0
-const pale = 0xd8d1c1
-const blue = 0x8d9fbe
-const granite = [0x9d988a, 0x928d80, 0xa49e8f, 0x969082, 0x9e998b]
-const slate = [0x7c828b, 0x82878f, 0x777d87, 0x888c93, 0x7f838a, 0x7a8089]
+const cream = 0x989590
+const pale = 0xb9b6af
+const blue = 0xa2a7b9
+const granite = [0x8f8e8b, 0x858481, 0x969591, 0x898885, 0x91908c]
+const slate = [0x807f84, 0x858488, 0x7b7a80, 0x8b898c, 0x828084, 0x7d7c82]
 const zinc = 0x8b9196
 const dark = 0x2a2723
 const roofing = { colours: slate }
@@ -643,7 +643,7 @@ function northFront(f: Form) {
     course(f, -17.7, -1.35, 0.5, 0.29)
     arches.forEach(([x, half], i) => {
       const inner = arch(x, half - 0.075, sill + 0.075, spring, crown - 0.075, 24)
-      f.use('plaster', 0x7486b4)
+      f.use('plaster', 0x868fae)
       rim(f, arched[i], inner, -0.2, 0.08)
       const span = (u: number) => spring + (crown - spring - 0.075) * Math.sqrt(Math.max(0, 1 - (u / (half - 0.075)) ** 2))
       for (let k = -2; k <= 2; k++) {
@@ -685,7 +685,7 @@ function northFront(f: Form) {
     // The door, up its stairs: blue boards deep in the granite.
     const d = streetDoor
     room(f, [d.x - d.half, d.foot, d.x + d.half, d.crown], -0.46, 0.8)
-    f.use('plaster', 0x5f74ad)
+    f.use('plaster', 0x7480a4)
     wall(f, streetArch, -0.24, 0.05)
     f.use('plaster', 0x465a8c)
     for (let k = -2; k <= 2; k++) f.box(d.x + k * 0.2, d.foot + 0.02, -0.239, 0.008, 2.25, 0.003)

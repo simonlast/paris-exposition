@@ -12,7 +12,7 @@ export const entry = 0.36
 export const riser = 0.196
 export const hall = entry + 12 * riser
 export const eave = { y: 6.9, out: 0.45 }
-export const ridge = { y: 13.05, z: back / 2 }
+export const ridge = { y: 12.5, z: back / 2 }
 // The middle of the front swells out on a circle.
 const swell = { r: 3.4, z: -2.45, half: 2.357 }
 export const bow = (x: number) =>
@@ -75,21 +75,23 @@ export const hood = {
   ]),
   thick: 0.15,
 }
-// The bell tower: half its width, its front and its back at each height.
+// The bell tower: half its width, its front and its back at each height. Front and back were read
+// off its outline in A47999 and agree with A47996S to 0.1 m.
+// Its top comes out at 19.6 m there and from the river, at 18.6 m in A47996S.
 export const tower = [
-  [7.2, 2.98, -0.36, -2.0],
-  [8, 2.76, -0.3, -1.93],
-  [9, 2.48, -0.2, -1.82],
-  [10, 2.17, -0.08, -1.6],
-  [11, 1.84, 0.06, -1.38],
-  [12, 1.53, 0.2, -1.12],
-  [13, 1.29, 0.3, -0.92],
-  [14, 1.06, 0.3, -0.75],
-  [15, 0.88, 0.26, -0.58],
-  [16, 0.73, 0.23, -0.45],
-  [17, 0.6, 0.2, -0.35],
-  [18, 0.49, 0.2, -0.27],
-  [18.5, 0.46, 0.22, -0.22],
+  [7.2, 2.98, -0.36, -1.6],
+  [8, 2.76, -0.3, -1.5],
+  [9, 2.48, -0.2, -1.3],
+  [10, 2.17, -0.08, -1.1],
+  [11, 1.84, 0.1, -0.98],
+  [12, 1.53, 0.26, -0.81],
+  [13, 1.29, 0.38, -0.65],
+  [14, 1.06, 0.38, -0.54],
+  [15, 0.9, 0.35, -0.48],
+  [16, 0.77, 0.32, -0.44],
+  [17, 0.65, 0.31, -0.4],
+  [18, 0.54, 0.3, -0.31],
+  [18.65, 0.46, 0.28, -0.24],
 ] as const
 // A smooth curve through the rows.
 export const towerAt = (y: number) => {
@@ -113,7 +115,11 @@ export const towerAt = (y: number) => {
   }) as [number, number, number]
 }
 // Slot in the front of the tower for the carillon.
-export const slot = { half: 0.27, foot: 12.42, top: 15.75, deep: 0.42 }
+export const slot = { half: 0.27, foot: 12.42, top: 14.95, deep: 0.42 }
+
+// The roof that runs from the tower back into the main slope, with a window on both sides. Its
+// ridge and eaves come out at the same height in A47996S and in A47999, to 0.15 m.
+export const loft = { ridge: 11.45, eave: 9.8, out: 1.85, wall: 1.55, from: -0.75, head: 9.26 }
 
 // The back, seen from the river, x to the right there.
 export const rear = {

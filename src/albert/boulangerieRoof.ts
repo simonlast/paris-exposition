@@ -6,16 +6,16 @@ import { deck } from './tousShell.ts'
 
 // The roofs of the bakery: red interlocking tiles between broad hips of white cement (A47999,
 // notice 00159582), and the same tiles low over the oven (A45440).
-const reds = [0x8a7062, 0x92786a, 0x7f685d, 0x998072, 0x866f63, 0x7a645a]
+const reds = [0x86736a, 0x8f7b72, 0x7b6a62, 0x968279, 0x827069, 0x776760]
 const tiling = {
   wide: 0.215,
   long: 0.34,
   colours: reds,
   finish: 'tile' as const,
-  shade: 0.72,
+  shade: 0.45,
   wave: true,
 }
-export const cement = 0xc9c4b6
+export const cement = 0xa7a5a0
 
 // A slope over a level eave from a to b, left to right for someone who looks at it. The edges
 // lean from the eave to l and r at its top.
@@ -53,7 +53,7 @@ function band(f: Form, a: XYZ, b: XYZ, wide = 0.25) {
     a[2] + (b[2] - a[2]) * t,
   ]
   // Trowelled nearly flat, with a crooked edge.
-  f.use('stucco', 0xb5a991, 0.94)
+  f.use('stucco', 0xa8a49b, 0.94)
   for (let i = 0; i < n; i++) {
     f.bar(at(i / n), at((i + 1.02) / n), wide * f.vary(0.07), 0.17 * f.vary(0.06))
   }
@@ -89,7 +89,7 @@ export function roofs(f: Form) {
     [E, S],
   ]) {
     // Its foot stops on the corner of the slab, bedded in mortar.
-    f.use('stucco', 0xb5a991, 0.94)
+    f.use('stucco', 0xa8a49b, 0.94)
     f.box(
       x - 0.045 * Math.sign(x - top.x),
       eave - 0.02,
@@ -139,7 +139,7 @@ function behind(f: Form) {
   for (const [a, b, foot] of parts) {
     const y = roofAt(foot)
     slope(f, [a, y, foot], [b, y, foot], [a, r.top.y, r.top.z], [b, r.top.y, r.top.z])
-    f.use('plaster', 0xbab4a6)
+    f.use('plaster', 0xa3a09a)
     f.quad(
       [a, r.top.y - 0.03, r.top.z],
       [b, r.top.y - 0.03, r.top.z],

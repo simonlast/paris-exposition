@@ -8,7 +8,7 @@ import { bretagne } from './plan.ts'
 // The side of Ti Breiz to the village street, from A48000 and ministry notice 00159581: dressed
 // granite round the door and the windows, the stairs with their parapet, and the sign of the inn
 // by Szabo. Drawn on the front itself: x runs along it to the west, z comes out to the street.
-const granite = [0x7d7a71, 0x75726a, 0x84807a, 0x706e68, 0x7a766d]
+const granite = [0x757676, 0x6d6e6e, 0x7b7c7c, 0x68696a, 0x727373]
 const stone = (f: Form, l: number, r: number, b: number, t: number, out = 0.035, back = 0.1) =>
   rubble(f, (l + r) / 2, b, r - l - 0.014, t - b - 0.014, out, back, granite)
 
