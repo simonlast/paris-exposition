@@ -26,6 +26,8 @@ Twenty figures shared one coarse head: soft solids with staring eyes painted on.
 - **MAX's collar in hair, not as a roll.** Smooth white sausages round a neck read as a bone or a bandage. `hide` gives it the fur that already lay on the floor.
 - **An arm that comes out of a garment** needs that garment to fall over it: Becker's robe now passes over her elbow. Before, a forearm floated in front of it.
 
+- **Stuff that is not skin.** Siégel's bodice in the silk finish shone like the arm beside it. As woven crêpe it reads as a dress. A sleeve set on a dress starts under the bodice, or a slit shows. The bride's net has threads half as wide.
+
 ## Did not work
 
 - A marble's face, however well painted: five critics never found it lovely. It is a living woman with blank eyes, not a shop figure.

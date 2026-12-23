@@ -490,7 +490,7 @@ const cloth = (p) => {
     tint: 1.08,
     hidden: (p) => cloth(p) < -0.004 || p.y < 1.0,
   })
-  solid(cloth, low, high, 'crepe', { cell: 0.0046, finish: 'silk', tint: 0.9, fill: 0.06, uv: (p) => [(p.x + 1) * 1.1, (p.y - 0.9) * 1.15] }) // prettier-ignore
+  solid(cloth, low, high, 'crepe', { cell: 0.0046, finish: 'cloth', tint: 0.9, fill: 0.06, uv: (p) => [(p.x + 1) * 1.1, (p.y - 0.9) * 1.15] }) // prettier-ignore
   // Piped edge, a dark satin band across the back and narrow straps.
   const onBack = (px, py, off) => {
     let [a, b] = [-1.5, -1.85]
