@@ -70,10 +70,10 @@ function hollows(piece) {
     }
     return rise / far
   })
-  for (let r = 0; r < 2; r++)
+  for (let r = 0; r < 4; r++)
     bend = bend.map((b, i) => near[i].reduce((a, k) => a + bend[k], b) / (near[i].length + 1))
   // The skull itself bends by about -6 per metre.
-  return (piece.depth = bend.map((b) => Math.min(1.3, Math.max(0.42, 1 - 0.012 * (b + 6)))))
+  return (piece.depth = bend.map((b) => Math.min(1.3, Math.max(0.42, 1 - 0.01 * (b + 6)))))
 }
 
 // Where a point of the head lies on its paint, 240 by 330 pixels at 0.75 mm.
@@ -299,8 +299,8 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       // The neck first follows the head, then bends to the chest.
       blend(
         0.012,
-        capsule(at(-0.1, -0.082), throat, 0.0395, 0.0395),
-        capsule(base, throat, thick, 0.0405),
+        capsule(at(-0.1, -0.082), throat, 0.0385, 0.0375),
+        capsule(base, throat, thick, 0.0385),
       ),
     )
     head(look, { ...o, onto: (q) => d(q.clone().applyMatrix4(into)) / size })
@@ -308,7 +308,11 @@ export function mannequins({ part, grid, tube }, { floor = 0, front = Infinity }
       frame,
       cell,
       tint: 1.06,
-      hidden: (q) => q.clone().applyMatrix4(back).y > -0.16,
+      // Only the neck gives way to that of the head, and no shoulder that rises beside it.
+      hidden: (q) => {
+        const h = q.clone().applyMatrix4(back)
+        return h.y > -0.16 && Math.hypot(h.x, h.z + 0.08) < 0.06
+      },
     })
   }
   // Legs in silk and strapped shoes. Feet are given as [x, z, turn].

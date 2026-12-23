@@ -467,7 +467,7 @@ def compose():
 
     # A wave of hair lies over the top of each ear, as it was worn in 1925.
     def over_ear(x, y, z):
-        q = ((np.abs(x) - 0.066) / 0.0165, (y - 0.006 - 0.12 * (z + 0.09)) / 0.021, (z + 0.092) / 0.037)
+        q = ((np.abs(x) - 0.066) / 0.0165, (y - 0.006 - 0.12 * (z + 0.1)) / 0.021, (z + 0.1) / 0.033)
         d = (np.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2) - 1) * 0.0165
         return d + 0.0008 * np.sin(y * 620 - 190 * z) + 0.0004 * np.sin((y - 0.3 * z) * 1700)
 
@@ -488,18 +488,32 @@ def compose():
         )
         ear &= np.abs(t) < 119.5
         over = np.where(ear & (over > -0.004), np.minimum(over, -0.001), over)
-        over = np.where(over_ear(*V.T) < 0.0022, np.maximum(over, 0.003), over)
+        # Noses and faces of wax were daintier than the marble's: a tip 3 mm
+        # shorter and higher, and corners of the mouth that lift a little.
+        x, y, z = V.T.copy()
+        tip = np.exp(-((x / 0.015) ** 2) - ((y + 0.035) / 0.017) ** 2) * (z > -0.02)
+        corner = np.exp(-(((np.abs(x) - 0.021) / 0.008) ** 2) - ((y + 0.0655) / 0.007) ** 2) * (z > -0.03)
+        V[:, 1] += 0.0035 * tip + 0.0018 * corner
+        V[:, 2] -= 0.0032 * tip
         n = normals(V, Fc)
         A = V + n * lift
         hair = over[Fc].min(1) > 0
         skin = over[Fc].min(1) < 0.004
         out = {}
         for k, m, W, c in (
-            ('skin', skin, V - n * 0.0009 * np.clip(over / 0.002, 0, 1)[:, None], nskin),
+            ('skin', skin, V - n * 0.0016 * np.clip(over / 0.002, 0, 1)[:, None], nskin),
             ('hair', hair, A, nhair),
         ):
             q = Fc[m]
             u, j = np.unique(q, return_inverse=True)
+            if k == 'hair':
+                # The edge follows the hairline, not the steps of the grid.
+                W = W.copy()
+                edges, times = np.unique(
+                    np.sort(np.vstack([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 0]]])), axis=0, return_counts=True
+                )
+                rim = np.unique(edges[times == 1])
+                W[rim, 1] -= np.clip(over[rim], 0, 0.0016)
             a, b = fs.simplify(
                 W[u].astype(np.float32),
                 j.reshape(-1, 3).astype(np.int32),

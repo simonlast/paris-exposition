@@ -779,7 +779,7 @@ function darkCoat(x, z, yaw, { cell = 1 } = {}) {
   coat.p.forEach((p) => p.applyMatrix4(f))
   emit(coat, 'black', (u, v) => [u * 3, v * 2], { tint: 0.8, fill: 0.12 })
   const arms = [-1, 1].map((s) => [V(s * 0.222, 1.17, -0.03), V(s * 0.135, 1.08, 0.16)])
-  yoke(f, arms, 1.562, 0.8 * cell)
+  yoke(f, arms, 1.532, 0.8 * cell)
   for (const s of [-1, 1])
     hand(f, V(s * 0.116, 1.062, 0.202), V(s * 0.068, 1.012, 0.305), { cell: 0.0066 * cell })
   // Long fur at the hem: one full flounce that swells and turns in below, and
