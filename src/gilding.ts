@@ -64,7 +64,7 @@ export function gildedGroup(scene: T.Scene, x: number, y: number, z: number, geo
   // The leaf of 1900 was dull in 1925: khaki in the sun (A73764X, blue over red
   // 0.78 against the sky), brown in shade (A73765X, A47957S, A45522S). The bright
   // gold of today is a later gilding.
-  const material = new T.MeshStandardMaterial({ color: tarnished, metalness: 0.28, roughness: 0.46 })
+  const material = new T.MeshStandardMaterial({ color: tarnished, metalness: 0.5, roughness: 0.38, envMapIntensity: 1.5 })
   // The survey volume cannot resolve the gaps between feathers. Local
   // visibility attenuates the environment, leaving direct sunlight live.
   material.onBeforeCompile = (shader) => {
