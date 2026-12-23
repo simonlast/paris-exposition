@@ -27483,5 +27483,80 @@
    }
   ],
   "pictures": []
+ },
+ "A47177": {
+  "owner": "Gardens by the bridge",
+  "matters": 3,
+  "next": "The pale bust on its tapering pillar is missing. It is the centre of the photograph",
+  "simon": [],
+  "verdicts": [
+   {
+    "release": "release-39",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 4,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The pale bust on its tapering pillar is missing. It is the centre of the photograph",
+     "A thick, raised kerb runs round the lawn. In the photograph lawn and paving meet almost flush",
+     "The climbers are single, hanging discs. The photograph has dense mounds of overlapping, round leaves with dark depth",
+     "The benches are of seven wide, flat boards. The photograph has about twice as many narrow, rounded slats",
+     "The rails cross all the towers. In the photograph they vanish in the leaves",
+     "The seams of the dome are even, hard lines. The photograph has faint, uneven ones and a ragged, lapped joint",
+     "The shadow under the cornice is a saw",
+     "Upright sprigs stand in rows and leave the planters bare. In the photograph one tangled mass spills over them",
+     "The faces of the cube look smeared, and the joints of the paving are wide and even",
+     "The bushes beside the fourth tower are low twigs. The photograph has tall, dark ones",
+     "A street lamp stands at the upper left, against empty sky in the photograph"
+    ],
+    "holds": "The dome, the towers with their bowls, the stepped white planters, the cube and the broken paving are recognisable",
+    "close": [
+     {
+      "name": "Dome with its seams",
+      "real": false,
+      "true": false,
+      "worst": "Even, dark seams like drawn lines"
+     },
+     {
+      "name": "Climbers on the towers",
+      "real": false,
+      "true": false,
+      "worst": "Leaves hang singly, like scattered discs"
+     },
+     {
+      "name": "Climbers and bushes before the wall",
+      "real": false,
+      "true": false,
+      "worst": "Rails across every tower, and sparse twigs instead of tall bushes"
+     },
+     {
+      "name": "Bust, chair and white planters",
+      "real": false,
+      "true": false,
+      "worst": "No bust, and bare fronts of the planters"
+     },
+     {
+      "name": "Slatted bench and chairs",
+      "real": false,
+      "true": false,
+      "worst": "Wide, flat boards like plastic"
+     },
+     {
+      "name": "Rough cube, lawn and broken paving",
+      "real": false,
+      "true": false,
+      "worst": "A thick, mitred kerb round the lawn"
+     }
+    ]
+   }
+  ],
+  "pictures": []
  }
 }

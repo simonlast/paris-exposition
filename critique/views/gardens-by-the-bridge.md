@@ -622,6 +622,42 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · be
 
 **Next:** The open screen on the roof sits about half a metre lower and further left in the photograph.
 
+## A47177
+
+**Gréber’s garden · Climbing nasturtiums** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47177.webp" width="300" alt="Photograph A47177"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2
+
+1. The pale bust on its tapering pillar is missing. It is the centre of the photograph
+2. A thick, raised kerb runs round the lawn. In the photograph lawn and paving meet almost flush
+3. The climbers are single, hanging discs. The photograph has dense mounds of overlapping, round leaves with dark depth
+4. The benches are of seven wide, flat boards. The photograph has about twice as many narrow, rounded slats
+5. The rails cross all the towers. In the photograph they vanish in the leaves
+6. The seams of the dome are even, hard lines. The photograph has faint, uneven ones and a ragged, lapped joint
+7. The shadow under the cornice is a saw
+8. Upright sprigs stand in rows and leave the planters bare. In the photograph one tangled mass spills over them
+9. The faces of the cube look smeared, and the joints of the paving are wide and even
+10. The bushes beside the fourth tower are low twigs. The photograph has tall, dark ones
+11. A street lamp stands at the upper left, against empty sky in the photograph
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Dome with its seams | fail | fail | Even, dark seams like drawn lines |
+| Climbers on the towers | fail | fail | Leaves hang singly, like scattered discs |
+| Climbers and bushes before the wall | fail | fail | Rails across every tower, and sparse twigs instead of tall bushes |
+| Bust, chair and white planters | fail | fail | No bust, and bare fronts of the planters |
+| Slatted bench and chairs | fail | fail | Wide, flat boards like plastic |
+| Rough cube, lawn and broken paving | fail | fail | A thick, mitred kerb round the lawn |
+
+**Next:** The two busts are missing. Ours is carved, but its nape and neck are not good enough yet. The bust is the centre of the photograph.
+
 ## CNAM-II-4
 
 **Pomone from the corner** · matters 3 of 5

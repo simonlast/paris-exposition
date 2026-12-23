@@ -185,7 +185,7 @@ layout 1 · shape 2 · art 2 · materials 3 · light 2.5 · beauty 2
 7. The shafts of the towers are smooth and uniform
 8. The first shop's door is white, where the photograph has blue
 
-**Next:** The sunlit and the shaded face of the corner pier are too close in tone, so it reads as overcast despite the cast shadows.
+**Next:** The sunlit side of the corner pier is too cool: 1.41 times as much red as blue, where the photograph has 1.61. Its contrast with the shaded face is right, 3.4 to 1 against 3.7, though a judge read it as overcast.
 
 ## A47154
 
