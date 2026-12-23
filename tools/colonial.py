@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 
 import asie
-from asie import blur, calm, dome, heights, same, save, see, seen, stack
+from asie import blur, calm, dome, heights, risen, same, save, see, seen, stack
 
 asie.plates |= {
     'A46140S': ([6.429, -17.989, 1.453, 92.189, 1.698, -0.774, 2491.3, 3.006], same),
@@ -59,7 +59,7 @@ def gable():
     a = cv2.resize(cv2.inpaint(np.uint8(np.clip(a, 0, 255)), 1 - inside, 7, cv2.INPAINT_TELEA), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
     mask = cv2.resize(mask, None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST)
     colour = np.uint8(np.clip(seen(np.float32(a), 150, 112) * np.array([0.86, 1.03, 1.0]), 0, 255))
-    save('gable', 0.015 + calm(colour, 2 * ppm, 0.045), w / ppm, np.ones(mask.shape), mask, colour)
+    save('gable', 0.015 + risen(colour, 2 * ppm, (1.7, 5.2), 60, 0.045, 0.02), w / ppm, np.ones(mask.shape), mask, colour)
 
 
 def band():

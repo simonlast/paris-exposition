@@ -455,8 +455,8 @@
   ],
   "shows": "The Dutch front from the side in colour, with its door, seats, pots and carved terracottas.",
   "files": [
-   "paintings/pays-bas-east.webp",
-   "paintings/pays-bas-west.webp"
+   "sculpture/dutch-east.bin",
+   "sculpture/dutch-west.bin"
   ]
  },
  "A46160": {
@@ -943,7 +943,7 @@
   ],
   "shows": "The Dutch front square on, with the gate and fences before it.",
   "files": [
-   "paintings/pays-bas-east.webp"
+   "sculpture/dutch-east.bin"
   ]
  },
  "A47176S": {

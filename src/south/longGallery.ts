@@ -40,7 +40,6 @@ import {
   fresco,
   gatePier,
   niche,
-  panel,
   panelAt,
   potSoil,
   tiledSeat,
@@ -62,7 +61,7 @@ import {
 } from './poeteCourt.ts'
 import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
-import { courtAt, galleryStatues, line, pitch, runs, tower } from './towerSites.ts'
+import { courtAt, galleryStatues, line, pitch, runs, tower, dutchEnd } from './towerSites.ts'
 
 const L = pitch,
   wallAt = -3.84,
@@ -349,8 +348,7 @@ function gable() {
 // gave the shapes, at 0.93 of their first size. The front stands on the line of
 // the third post, where the air photograph has the court's end wall. X is zero
 // on the ridge. The other three court ends keep the plainer gable above.
-const dutchX = -13.35,
-  dutchScale = 0.931,
+const { x: dutchX, scale: dutchScale } = dutchEnd,
   // The hall behind keeps its ridge below the parapet.
   dutchRoof = 0.92
 function rail() {
@@ -830,9 +828,7 @@ function sculptureCourt(width: number) {
   })
   // Hedges stand before and behind the fences.
   const roll = dice(4717)
-  for (const [z, high] of [
-    [7.4, 1.36],
-  ])
+  for (const [z, high] of [[7.4, 1.36]])
     for (const i of both) {
       put(0, z, 90, () =>
         grow(
@@ -967,9 +963,7 @@ export function longGallery(side: Side) {
             sized(dutchScale, () => {
               // "Le Poète", fresco by Jean Adler, copied from four autochromes.
               painting('adler', fresco(), 0, 0, 0.02, { tone: 0xc9c3be })
-              // The carved terracottas, lifted from the same plates.
-              painting('pays-bas-west', panel, panelAt(-1), 0, 0.014, { tone: 0xf0e6dc })
-              painting('pays-bas-east', panel, panelAt(1), 0, 0.014, { tone: 0xf0e6dc })
+              // The carved terracottas beside it are casts: dutchPanels in sculptureSites.ts.
               relief('gallery-dutch', dutchGable, 0, 0, 0, 1, 1, 1, 0xffffff)
               relief('gallery-dutch-door', dutchDoor, 0, 0, 0, 1, 1, 1, 0xffffff)
               relief('gallery-dutch-glass', dutchGlass, 0, 0, 0, 1, 1, 1, 0xffffff)

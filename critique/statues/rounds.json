@@ -114,13 +114,13 @@
     }
   },
   "asie-porch-middle": {
-    "shape": "ec28853ac38c2ae0",
+    "shape": "56223b94934a054d",
     "verdict": "fail",
-    "bad": 2.5,
-    "worst": "15: heads and bodies dissolve into blurred shapes close up",
-    "date": "2026-12-22",
+    "bad": 3,
+    "worst": "14: melted blobs beside the left animal, the lower part is wavy",
+    "date": "2026-12-23",
     "instead": {
-      "shape": "108e7cbcf83445f0",
+      "shape": "ec28853ac38c2ae0",
       "bad": 3.5
     }
   },
@@ -136,14 +136,14 @@
     }
   },
   "asie-porch-south": {
-    "shape": "3940834a601b004b",
+    "shape": "174f488caf974bb1",
     "verdict": "fail",
-    "bad": 2,
-    "worst": "15: the figure reads but is blurred",
-    "date": "2026-12-22",
+    "bad": 3,
+    "worst": "14: soft lumps with torn shadow edges on the chest and arm",
+    "date": "2026-12-23",
     "instead": {
-      "shape": "bae986cb5c59ce6d",
-      "bad": 3.5
+      "shape": "3940834a601b004b",
+      "bad": 4
     }
   },
   "asie-ridge-beast": {
@@ -405,11 +405,11 @@
     "ornament": true
   },
   "colonial-gable": {
-    "shape": "d6da8d2c852040c2",
+    "shape": "2140b2becbc8eb36",
     "verdict": "pass",
     "bad": 2,
-    "worst": "15: the heads of the two beasts are soft and run into the scrolls",
-    "date": "2026-12-22",
+    "worst": "14: the scrolls break into lumpy knobs and the dragons’ heads are muddled",
+    "date": "2026-12-23",
     "animal": true
   },
   "colonial-lion": {
@@ -532,6 +532,14 @@
     "date": "2026-12-22",
     "before": "a4287313c9cec331"
   },
+  "dutch-east": {
+    "shape": "1fe6f33b4ac884a4",
+    "verdict": "waiting"
+  },
+  "dutch-west": {
+    "shape": "10c42499c9ad1964",
+    "verdict": "waiting"
+  },
   "eglise-east": {
     "shape": "b660fb1ea9b8a7ce",
     "verdict": "fail",
@@ -555,7 +563,7 @@
     "ratios": {
       "plate": "A47113",
       "head": [
-        16.0,
+        16,
         16.4
       ],
       "headWidth": [
@@ -566,6 +574,13 @@
     "bad": 1.5,
     "worst": "10: right hand and flowers melt into one clump",
     "date": "2026-12-22"
+  },
+  "hanak": {
+    "shape": "1a5623e43adf6b07",
+    "verdict": "waiting",
+    "bad": 2,
+    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child; proportions not corrected yet, so it rests",
+    "date": "2026-12-23"
   },
   "honour-dance": {
     "shape": "432ed4da08393d66",
@@ -714,7 +729,7 @@
       "plate": "Guérinet 1900, plate 18, laid flat",
       "head": [
         18.5,
-        19.0
+        19
       ],
       "headWidth": [
         19.5,
@@ -798,12 +813,5 @@
     "worst": "6: blank flat figures joined at the arms, as in the tiles of A47987S; live since release 28, proportions not measured yet",
     "date": "2026-12-22",
     "before": "c8e36f2a7d45e28e"
-  },
-  "hanak": {
-    "shape": "1a5623e43adf6b07",
-    "verdict": "waiting",
-    "bad": 2,
-    "worst": "14: the head sits low behind the chest with little neck, as in the front photograph; fingers thin; placed first of four in a blind ranking with the approved mother and child; proportions not corrected yet, so it rests",
-    "date": "2026-12-23"
   }
 }

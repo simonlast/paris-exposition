@@ -41,12 +41,6 @@ export const fresco = (): [number, number][] => {
   ]
 }
 export const panelAt = (i: number) => i * 5.4 - 0.02
-export const panel: [number, number][] = [
-  [-0.87, 1],
-  [0.87, 1],
-  [0.87, 4.27],
-  [-0.87, 4.27],
-]
 
 // Every sculpture court had such an end wall. Without the painting it is plain:
 // a flat hood that stands well out, and panels of dark marble in stepped frames
@@ -440,11 +434,7 @@ export function dutchDoor(only = false) {
   for (const i of both) add(slab(door + i * (gap - 0.03), sill, z, 0.06, bar - sill, 0.1, 0xb9b6ab))
   add(slab(door - 0.52, sill, z, 0.07, bar - sill, 0.1, 0xb9b6ab))
   add(...leaf(0xc4c2b8, 1).map((g) => g.translate(door - 1.555, 0, z)))
-  add(
-    ...leaf(0x3a352d, -1).map((g) =>
-      g.rotateY(-0.42).translate(door + 1.555, 0, z + 0.03),
-    ),
-  )
+  add(...leaf(0x3a352d, -1).map((g) => g.rotateY(-0.42).translate(door + 1.555, 0, z + 0.03)))
   // The room seen through the open bay: a pale wall over a dado, a mat.
   const deep = -2.7
   add(

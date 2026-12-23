@@ -19,6 +19,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'sculpture'))
+from slope import settle, slopes  # noqa: E402
+
 # x, z, eye, yaw, pitch, roll, focal length and rise, in metres of plate XI and
 # pixels of a 2000 x 1484 plate.
 east = [27.803, -18.627, 1.563, 159.51, -1.415, -0.956, 2375.2, 2.704]
@@ -235,13 +238,31 @@ def calm(colour, ppm, deep=0.026):
     return deep / 2 * (1 + rise) + 0.004 * np.clip((small - broad) / 25, -1, 1)
 
 
+def risen(colour, ppm, gain, angle=90, up=0.034, down=0.02):
+    """True heights in metres, from the slopes the light shows. See sculpture/slope.py.
+
+    Under the eave the light falls straight down. The colours keep the plate's own shade."""
+    tone = np.float32(colour).mean(2)
+    tone = 1 + gain[0] * (tone / np.maximum(cv2.GaussianBlur(tone, (0, 0), 0.09 * ppm, borderType=cv2.BORDER_REFLECT), 5) - 1)
+    # Grain that is left would stand up as lumps, so small steps are evened and edges kept.
+    tone = cv2.bilateralFilter(blur(tone, 0.004 * ppm), -1, 0.14, 0.014 * ppm)
+    h = slopes(tone, angle, 0.16 * ppm) / ppm * gain[1]
+    # A plain ground shows hardly any light or shade over a hand's breadth. It stays level.
+    busy = blur(abs(tone - blur(tone, 0.05 * ppm)), 0.05 * ppm)
+    busy = np.clip(busy / np.percentile(busy, 75) - 0.35, 0, 0.5) * 2
+    h = h * blur(busy * busy * (3 - 2 * busy), 0.02 * ppm)
+    return settle(h, up, down)
+
+
 def panels():
     """Three glazed reliefs over the porch."""
     others = ['A45446S', 'A45445S', 'A45447S', 'A46141S']
     for name, u0, u1 in (('porch-south', -3.7, -1.72), ('porch-middle', -0.9, 1.09), ('porch-north', 1.93, 3.9)):
         a = np.mean(stack(['A45449', *others], front, u0 - 0.2, u1 + 0.2, 4.9, 6.1, 300), 0)
         colour = seen(a[36:-30, 60:-60], 70, 84)
-        save(name, 0.012 + calm(colour, 300), colour.shape[1] / 300, np.ones(colour.shape[:2]), colour=colour)
+        # The north plate is mostly rubble to the eye, and depth only made the rubble stand out.
+        h = calm(colour, 300) if name == 'porch-north' else risen(colour, 300, (0.9, 3.7))
+        save(name, 0.012 + h, colour.shape[1] / 300, np.ones(colour.shape[:2]), colour=colour)
 
 
 def dragon():
