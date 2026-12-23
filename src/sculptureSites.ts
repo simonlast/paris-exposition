@@ -214,14 +214,15 @@ export const stuffs = {
     metalness: 0.6,
     weather: 0.6,
   },
-  // Stone washed with gold that has dulled to olive in the hollows (A47125S, A47122S).
+  // Stone washed with gold (A47122S, A47125S). The relief is .7 as bright as the stone
+  // round it and only a little yellower; its hollows still show more than a third of that.
   courtGilt: {
-    colour: 0x9c8d62,
-    bloom: 0xbbae86,
-    hollow: 0x352e1c,
-    roughness: 0.52,
-    metalness: 0.3,
-    weather: 0.85,
+    colour: 0xdcc793,
+    bloom: 0xe2d6b0,
+    hollow: 0xa08450,
+    roughness: 0.6,
+    metalness: 0.18,
+    weather: 0.75,
   },
   // Pale bronze of the girls round the pool, dull gold where it is rubbed (A45501S).
   pondBronze: {
