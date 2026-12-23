@@ -24,6 +24,8 @@ Six walk views at 16:00 beside the plates. The walls gave the bridge away most: 
 - The carvings on the pillars had half the light of the shaft, the plate has seven eighths. The street's shadow map smeared them, as it had the arch flowers. With `userData.fine` and half the slope they have two thirds.
 - The dashed dark seam between neighbouring shop fronts: the buried end of one block had its front edge exactly in the face of the next. `buryEnds` in `street.ts` pulls it back.
 - The return beside the central arch in A47154 has flat boards with one thin step and one slope, and soft waves in the rounds. It had triangular ridges and black cuts.
+- The walls looked like one flat colour because their clouds were ten times too weak. The `wear` picture only runs from .47 to .53, and the shader treated it as if it ran from 0 to 1, so its clouds and chips never showed. `cloud()` stretches it. Look at a picture's range before setting an amount.
+- The foot of the walls and the plinths are lighter than the wall in A47154 and A45530, not darker: pale dust. The plinths' top edges are broken down to white plaster, in an uneven line.
 
 ## Failed
 

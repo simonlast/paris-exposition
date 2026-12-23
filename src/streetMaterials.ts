@@ -337,7 +337,7 @@ export async function streetMaterials(
     s.uniforms.charted = { value: false }
     s.uniforms.render = { value: render }
     s.vertexShader =
-      'uniform bool charted;varying vec3 onWall;\n' +
+      'uniform bool charted;varying vec3 onWall;varying vec2 underTop;\n' +
       s.vertexShader.replace(
         '#include <uv_vertex>',
         `
@@ -347,6 +347,8 @@ export async function streetMaterials(
    // Only the relief carries vertex colours. Its fixed casting chart
    // keeps steep adjacent faces on one axis across the entire triangle.
    vec2 sheet=uv*span.xy;
+   // Metres under the top of a block, and whether it is as low as a plinth.
+   underTop=vec2((.5-position.y)*span.y,span.y>.15&&span.y<.62?1.:0.);
    if(!charted) {
      vec3 local=position*span,n=abs(normal);
      sheet=n.x>.8?local.zy:(n.y>.8?local.xz:local.xy);
@@ -356,7 +358,7 @@ export async function streetMaterials(
       )
     s.uniforms.wear = { value: facade.wear }
     s.fragmentShader =
-      'uniform sampler2D wear;uniform float render;varying vec3 onWall;\n' +
+      'uniform sampler2D wear;uniform float render;varying vec3 onWall;varying vec2 underTop;\n' +
       s.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -379,15 +381,26 @@ export async function streetMaterials(
        // Metres along the wall and above the crown of the pavement.
        vec2 run=vec2(onWall.x+onWall.z,onWall.y);
        float up=run.y-max(0.,.981-.0085*abs(onWall.z)-.00016*onWall.z*onWall.z);
-       float broad=2.*texture2D(wear,run*vec2(.071,.093)).g-1.;
-       float patchy=2.*texture2D(wear,run*.29+.37).g-1.;
+       // The clouds of the coat lie between .47 and .53, so stretch them to about one either way.
+       #define cloud(at) clamp((texture2D(wear,at).g-.5)*50.,-2.,2.)
+       float broad=cloud(run*vec2(.071,.093));
+       float patchy=cloud(run*.29+.37);
        diffuseColor.rgb*=.70*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
        // Handfuls of the float, a few to the metre, still show from across the street.
-       float float_=2.*texture2D(wear,run*1.63+.61).g-1.;
-       diffuseColor.rgb*=1.+(.24*broad+.10*patchy+.08*float_)*vec3(.92,1.,1.1);
-       // Dust and mud of the street on the lowest hand's breadth.
-       float splash=exp(-max(0.,up)*(9.-14.*patchy));
-       diffuseColor.rgb*=1.-.20*splash*vec3(.8,1.,1.25);
+       float float_=cloud(run*1.63+.61);
+       diffuseColor.rgb*=1.+(.035*broad+.022*patchy+.012*float_)*vec3(.92,1.,1.1);
+       // The pale dust of the pavement lies on the lowest hand's breadth. In A45530 and
+       // A47154 the feet of the piers and the plinths are lighter than the wall above.
+       float dusty=exp(-max(0.,up)*(6.-2.*patchy));
+       diffuseColor.rgb*=1.+.26*dusty*vec3(.92,1.,1.08);
+       // Shoes and brooms have broken the top edge of every plinth down to the white
+       // plaster: a thin uneven line with wider chips, plain in both plates.
+       if(underTop.y>.9&&up<.8) {
+         float knock=cloud(run*vec2(1.9,.4)+.13);
+         float wide=.014+.05*smoothstep(.5,1.6,knock);
+         float bare=(1.-smoothstep(wide*.6,wide+max(.002,fwidth(underTop.x)),underTop.x))*smoothstep(-1.3,-.4,knock);
+         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.64,.63,.6),.85*bare);
+       }
        // The float leaves slow waves that low sun picks out.
        vec3 out_=normalize(vNormal)*mat3(viewMatrix);
        vec3 along=abs(out_.x)>abs(out_.z)?vec3(0.,0.,1.):vec3(1.,0.,0.);
@@ -398,7 +411,7 @@ export async function streetMaterials(
        vec3 wx=dFdx(onWall),wy=dFdy(onWall),nx=dFdx(out_),ny=dFdy(out_);
        float bend=sqrt((dot(nx,nx)+dot(ny,ny))/max(dot(wx,wx)+dot(wy,wy),1e-10));
        float edge=smoothstep(30.,90.,bend);
-       float chip=edge*smoothstep(.10,.30,2.*texture2D(wear,run*2.3+onWall.x*.7).g-1.+.5*patchy);
+       float chip=edge*smoothstep(1.,1.9,cloud(run*2.3+onWall.x*.7)+.3*patchy);
        diffuseColor.rgb*=1.+.10*edge-.30*chip;
        floatBump.y-=.5*chip;
      }
