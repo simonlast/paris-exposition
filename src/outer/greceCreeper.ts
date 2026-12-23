@@ -197,9 +197,9 @@ function eastBed() {
 // round its foot with a pale flower here and there.
 export function porchRoses() {
   const r = random(431)
-  grow('standardRose', [{ x: 1.72, y: 0.03, z: -9.98, size: 0.95, height: 1.16, turn: 2.2, colour: 0xf0dcd6 }])
-  heap('roseSprig', 1.75, -9.75, 0.95, 0.5, { tall: 2.4, size: 1.2, step: 0.17, power: 2, dome: 0.35, lean: 0.9 })
-  heap('roseSprig', 0.35, -9.75, 0.6, 0.45, { tall: 2.1, size: 1.1, step: 0.18, power: 2, dome: 0.4, lean: 0.9 })
+  grow('standardRose', [0.4, 2.3].map((turn) => ({ x: 1.72, y: 0.03, z: -9.98, size: 1.2, height: 1.12, turn, colour: 0xf3e2dc })))
+  heap('roseSprig', 1.75, -9.75, 0.95, 0.5, { tall: 1.35, size: 1.1, step: 0.17, power: 2, dome: 0.35, lean: 0.9 })
+  heap('roseSprig', 0.35, -9.75, 0.6, 0.45, { tall: 1.25, size: 1, step: 0.18, power: 2, dome: 0.4, lean: 0.9 })
   // A dark shrub as high as a man stands by the wall behind them.
   bush(-0.35, -9.12, 0.14, 1.5)
   const flowers: Seedling[] = []
