@@ -11528,6 +11528,30 @@
      "The tall spiky palm at the left is missing, the chairs are too thin"
     ],
     "holds": "The light is balanced and warm, the cornice and the inscription over the middle painting are clear again, the stone has grain"
+   },
+   {
+    "release": "release-34",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 2,
+     "shape": 2,
+     "art": 2,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 1.5
+    },
+    "kept": true,
+    "finds": [
+     "The crowns hang as one pale mass and hide where the trunks fork, and the left painting's top. In the plate dark limbs fork at the height of the paintings and the leaves are nearly black",
+     "The right trunk is a straight, too thick post",
+     "The rooms behind the doors glow evenly, and the sills burn to white. The plate's rooms fall off into the dark",
+     "The orange-red cabinet and neat balls of fruit look like toys",
+     "The palm fronds of the left painting break up into scribble",
+     "The jars are too round and the steps too clean"
+    ],
+    "holds": "The doors have the photograph's scrolls, diamonds and clasps, the hall can be seen through them, and jars, chairs and the tall palm stand in place"
    }
   ],
   "pictures": [

@@ -4,83 +4,6 @@
 
 [All views](../climb.md)
 
-## A45403
-
-**Monaco · North front** · matters 4 of 5
-
-| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45403/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45403/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45403/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45403/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45403/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 51 | 59 | 59 | 57 | 58 | 58 | 59 |
-
-**release 8, first look: 3 of 4 off**
-
-1. The whole front is far too dark. The photograph shows pale walls, crisp murals and readable lettering in soft bright shade; in the scene the facade is nearly black and murals and lettering barely show.
-2. Leaves hang across the top of the building and cover the cornice and much of the left and centre murals. In the photograph the branches frame the two sides and leave the middle open to the sky.
-3. The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms.
-
-**release 9, release check: 2 of 4 off**
-
-light 1.5 · art 1.5 · planting 2
-
-1. The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.
-2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
-3. The big agaves and flowers in the pots are missing.
-
-**release 20, round 1: 2.5 of 4 off**
-
-layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
-2. Door ironwork is ladders of angular hooks; the plate has round spirals grouped in triangles, with collared links
-3. Rooms behind the doors are black boxes; the plate has light rooms with yellow curtains, plants and furniture
-4. Paintings read as traced blobs close to: basket weave and hatching melt, worst at the left one
-5. Steps are seamless, ground a smooth grey sheet, piers without their flutes and stains
-6. Pots are clean orange twins with wide mouths; the plate has weathered jars widest in the middle with narrow necks
-7. Palm, agaves, planted jar and the group of armchairs at the left are missing: one agave and two chairs stand there
-8. A large lamp post at the left edge is not in the plate; a trunk ends in a thin skirt on the ground
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Middle door and its iron | fail | fail | angular hooks instead of spirals |
-| Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
-
-**release 29, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 1.5
-
-1. The left tree stands well too far to the left and the right one a little too far inward, so a chair is hidden and leaves cover the painting's title
-2. Chestnut leaves are large, flat, folded paper stars, bright and even in the shade; the photograph's crown is nearly black with a few leaves flaring in the sun
-3. The upper half of the left painting breaks into wormy fragments; the photograph has combed palm fronds
-4. The iron gates have angular hooks in strips; the photograph has round double scrolls packed into the corners of the diamonds
-5. Behind the middle door is a flat red rectangle; the photograph has a furnished room with daylight beyond
-6. Steps, plinths and pots are smooth and clean, without joints, stains or bloom
-7. The tall spiky palm and the planting round it are missing at the left
-
-**release 30, round 1 blind judge: 3 of 4 off, new version dropped**
-
-layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
-
-1. A curtain of leaves on jointed black twigs hangs before the left and middle paintings; the photograph frames them and leaves them clear
-2. The middle door is a black hole and the rooms behind the others fall to black; the photograph shows the ironwork against bright openings
-3. Leaves in the sun are burnt yellow, where the photograph's crowns are dark against the front
-4. The ironwork's scrolls are bent hooks
-5. The door posts carry a plain white bar where the photograph has chevrons
-6. The tall spiky palm at the left, the full group of chairs and the gravel are missing
-
-**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty 2
-
-1. The chestnuts are limp curtains of hanging strips on thin, straight poles; the photograph has stout, dark, forked trunks with rising limbs
-2. A curtain of leaves hides the upper third of the right painting, with the standing figure's face
-3. The crowns are lit evenly and never grow dark inside
-4. The ironwork of the doors has angular hooks for spirals, and a dark red room stands behind where the photograph sees through to daylight
-5. The steps are ruler-sharp and unworn, the pots identical
-6. The tall spiky palm at the left is missing, the chairs are too thin
-
-**Next:** The crowns are pale green against the sky. The photograph has them nearly black, and heavier at both sides.
-
 ## A45677
 
 **Poland · Front across the basin** · matters 4 of 5
@@ -585,6 +508,94 @@ layout 3 · shape 2 · art 3.5 · materials 2.5 · planting 2 · light 3 · beau
 | 06 | fail | fail | black bars for chair frames |
 
 **Next:** The peacock on its shell basin is missing, and it is the heart of this picture.
+
+## A45403
+
+**Monaco · North front** · matters 4 of 5
+
+| Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45403.webp" width="300" alt="Photograph A45403"> | <img src="../../critique/pictures/A45403/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../critique/pictures/A45403/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../critique/pictures/A45403/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A45403/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A45403/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A45403/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A45403/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 51 | 59 | 59 | 57 | 58 | 58 | 59 |
+
+**release 8, first look: 3 of 4 off**
+
+1. The whole front is far too dark. The photograph shows pale walls, crisp murals and readable lettering in soft bright shade; in the scene the facade is nearly black and murals and lettering barely show.
+2. Leaves hang across the top of the building and cover the cornice and much of the left and centre murals. In the photograph the branches frame the two sides and leave the middle open to the sky.
+3. The door grilles are lost. The photograph shows bold black diamond ironwork against a light, furnished interior; the scene shows thin faint lines on dark doors, and the pots hold pale card-like flowers instead of loose red blooms.
+
+**release 9, release check: 2 of 4 off**
+
+light 1.5 · art 1.5 · planting 2
+
+1. The three doors are almost black. The photograph shows warm, lit rooms behind clear glass.
+2. The tree trunks are thin and smooth, with sparse, spiky leaves along the top instead of a soft, dense fringe.
+3. The big agaves and flowers in the pots are missing.
+
+**release 20, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. Leaves hang as a curtain across the whole top and hide the lettering of the middle painting; the plate is open in the middle and dense at the sides
+2. Door ironwork is ladders of angular hooks; the plate has round spirals grouped in triangles, with collared links
+3. Rooms behind the doors are black boxes; the plate has light rooms with yellow curtains, plants and furniture
+4. Paintings read as traced blobs close to: basket weave and hatching melt, worst at the left one
+5. Steps are seamless, ground a smooth grey sheet, piers without their flutes and stains
+6. Pots are clean orange twins with wide mouths; the plate has weathered jars widest in the middle with narrow necks
+7. Palm, agaves, planted jar and the group of armchairs at the left are missing: one agave and two chairs stand there
+8. A large lamp post at the left edge is not in the plate; a trunk ends in a thin skirt on the ground
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Middle door and its iron | fail | fail | angular hooks instead of spirals |
+| Trunks and leaves | fail | fail | paper fans, trunk ends in a skirt |
+
+**release 29, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2.5 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty 1.5
+
+1. The left tree stands well too far to the left and the right one a little too far inward, so a chair is hidden and leaves cover the painting's title
+2. Chestnut leaves are large, flat, folded paper stars, bright and even in the shade; the photograph's crown is nearly black with a few leaves flaring in the sun
+3. The upper half of the left painting breaks into wormy fragments; the photograph has combed palm fronds
+4. The iron gates have angular hooks in strips; the photograph has round double scrolls packed into the corners of the diamonds
+5. Behind the middle door is a flat red rectangle; the photograph has a furnished room with daylight beyond
+6. Steps, plinths and pots are smooth and clean, without joints, stains or bloom
+7. The tall spiky palm and the planting round it are missing at the left
+
+**release 30, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · beauty 2.5
+
+1. A curtain of leaves on jointed black twigs hangs before the left and middle paintings; the photograph frames them and leaves them clear
+2. The middle door is a black hole and the rooms behind the others fall to black; the photograph shows the ironwork against bright openings
+3. Leaves in the sun are burnt yellow, where the photograph's crowns are dark against the front
+4. The ironwork's scrolls are bent hooks
+5. The door posts carry a plain white bar where the photograph has chevrons
+6. The tall spiky palm at the left, the full group of chairs and the gravel are missing
+
+**release 32, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 3 · light 2 · beauty 2
+
+1. The chestnuts are limp curtains of hanging strips on thin, straight poles; the photograph has stout, dark, forked trunks with rising limbs
+2. A curtain of leaves hides the upper third of the right painting, with the standing figure's face
+3. The crowns are lit evenly and never grow dark inside
+4. The ironwork of the doors has angular hooks for spirals, and a dark red room stands behind where the photograph sees through to daylight
+5. The steps are ruler-sharp and unworn, the pots identical
+6. The tall spiky palm at the left is missing, the chairs are too thin
+
+**release 34, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 2.5 · planting 2.5 · light 2.5 · beauty 1.5
+
+1. The crowns hang as one pale mass and hide where the trunks fork, and the left painting's top. In the plate dark limbs fork at the height of the paintings and the leaves are nearly black
+2. The right trunk is a straight, too thick post
+3. The rooms behind the doors glow evenly, and the sills burn to white. The plate's rooms fall off into the dark
+4. The orange-red cabinet and neat balls of fruit look like toys
+5. The palm fronds of the left painting break up into scribble
+6. The jars are too round and the steps too clean
+
+**Next:** The crowns are one pale mass and hide the forks of the trunks. In the photograph dark limbs fork at the height of the paintings, and the leaves are nearly black.
 
 ## A46201
 
