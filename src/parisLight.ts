@@ -239,7 +239,7 @@ function exposure(id: string): {
     // The garden end faces east, under a white August sky.
     case 'A46130S':
     case 'A73770X':
-      return { sun: paris(233, 10.2), haze: 0.85, strength: 2, sky: 1.05, environment: 0.95 }
+      return { sun: paris(233, 9.2), haze: 0.85, strength: 2.1, sky: 1.1, environment: 1.05 }
     // Belgium: the south side is lit and the west porch is in half shade, half as bright
     // as the side, under a white sky.
     case 'A47136S':
@@ -884,8 +884,9 @@ function exposure(id: string): {
     case 'pc-esplanade-day':
       // The sun stands high in the south-east and lights the white south fronts, the
       // brightest thing on the plate. Lower and further east, they stood in brown shade.
-      // The far palace and the city sink back in the smoke, under a sky that stays blue.
-      return { sun: paris(200, 10), haze: 0.12, strength: 4.8, sky: 0.62, environment: 0.52, smoke: 2.2 }
+      // The trees along the esplanade are the darkest thing on the plate. Thicker air turned
+      // them olive and three times too bright.
+      return { sun: paris(200, 10), haze: 0.12, strength: 4.8, sky: 0.62, environment: 0.52, smoke: 1.1 }
     case 'pc-gate-above':
       return { sun: paris(200, 10), haze: 0.85, strength: 2.4, sky: 0.95, environment: 0.81 }
     // 24 May 1925. In the vertical plate the shadows of the four towers fall due north on the plan.
