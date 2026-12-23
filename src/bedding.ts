@@ -31,12 +31,11 @@ import {
   nasturtium,
   pelargonium,
   salvia,
-  standardRose,
 } from './flowers.ts'
 // By how much each lighter level enlarges what it keeps, so that a bed has as
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
-import { boxShoot, bushDahlia, ivyGeranium, pillarRose, tiedRose } from './borderFlowers.ts'
+import { boxShoot, bushDahlia, ivyGeranium, pillarRose, standardRose, tiedRose } from './borderFlowers.ts'
 import { fringe, spindle, woodbine } from './wallPlants.ts'
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
@@ -1087,7 +1086,7 @@ const species = {
   canna: { grow: canna, fine: 3, near: 10, coarse: 2.4, forms: 4 },
   begonia: { grow: begonia, fine: 3, near: 8, coarse: 3, forms: 5 },
   dahlia: { grow: dahlia, fine: 3, near: 8, coarse: 4, forms: 4 },
-  standardRose: { grow: standardRose, fine: 3, near: 9, coarse: 3, forms: 3 },
+  standardRose: { grow: standardRose, fine: 1.9, near: 3.2, plain: 9, coarse: 3, forms: 3 },
   daisy: { grow: daisy, fine: 2.6, near: 9, coarse: 3, forms: 3 },
   box: { grow: box, reach: 1.5, near: 2.5, whole: 3.5, coarse: 2.5, forms: 3 },
   edging: { grow: edging, near: 4.5, coarse: 2.6, forms: 6 },
