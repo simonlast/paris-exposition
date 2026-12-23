@@ -355,5 +355,5 @@ export const ledgeTrees: Planting[] = (trunks as [number, number, number][])
           street: i % 2 ? 1 : 0,
           elm: true,
           exact: true,
-        },
+        }
   })
