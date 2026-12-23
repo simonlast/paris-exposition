@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { comesLater, type Note } from '../renderer/later.ts'
 
 // Geometry on its way between threads. Attributes keep their identity, so two
 // shapes that shared one buffer still share it on arrival.
@@ -12,6 +13,8 @@ export type PackedShape = {
   range: [number, number]
   sphere?: [number, number, number, number]
   box?: number[]
+  // This is only a light version. See src/renderer/later.ts.
+  later?: Note
 }
 export type Pack = { arrays: Plain[]; shapes: PackedShape[] }
 
@@ -32,7 +35,8 @@ export class Packer {
     let id = this.attributes.get(a)
     if (id === undefined) {
       const half = a instanceof T.Float16BufferAttribute || undefined
-      id = this.pack.arrays.push({ array: a.array, size: a.itemSize, normalized: a.normalized, half }) - 1
+      id =
+        this.pack.arrays.push({ array: a.array, size: a.itemSize, normalized: a.normalized, half }) - 1
       this.attributes.set(a, id)
     }
     return id
@@ -64,13 +68,17 @@ export class Packer {
   }
 }
 
-export function unpack({ arrays, shapes }: Pack) {
+/** The full shape, if it is here already. */
+export type Whole = (note: Note) => T.BufferGeometry | undefined
+export function unpack({ arrays, shapes }: Pack, whole?: Whole) {
   const attributes = arrays.map((a) =>
     a.half
       ? new T.Float16BufferAttribute(a.array as Uint16Array, a.size, a.normalized)
       : new T.BufferAttribute(a.array, a.size, a.normalized),
   )
   return shapes.map((s) => {
+    const full = s.later && whole?.(s.later)
+    if (full) return full
     const g = new T.BufferGeometry()
     g.name = s.name
     for (const [key, id] of s.attributes) g.setAttribute(key, attributes[id])
@@ -83,6 +91,7 @@ export function unpack({ arrays, shapes }: Pack) {
     }
     if (s.box)
       g.boundingBox = new T.Box3(new T.Vector3(...s.box.slice(0, 3)), new T.Vector3(...s.box.slice(3)))
+    if (s.later) comesLater(g, s.later)
     return g
   })
 }

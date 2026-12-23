@@ -16,6 +16,8 @@ export type Source = {
   h: number
   thumb: string | null
   image: string | null
+  // A mark of the contents of its notes, if it has any. See src/notes.ts.
+  notes?: string
 }
 let loading: Promise<Source[]> | undefined
 export const sources = () =>

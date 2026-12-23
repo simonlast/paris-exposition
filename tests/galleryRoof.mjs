@@ -648,7 +648,8 @@ function checkEastFrames(scene) {
       count++
     }
   }
-  assert.equal(count, 7)
+  // Gants Alexandre has a bow and set-back cases, read by tests/alexandre.test.mjs.
+  assert.equal(count, 6)
   assert.equal(jourdain, 1)
   assert.equal(cecil, 1)
   assert.equal(herbst, 4)

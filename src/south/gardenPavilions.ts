@@ -146,7 +146,8 @@ function skylight() {
   )
 }
 function frosted() {
-  const g = slab(0, 0, 0, 7.3, 0.03, 7.3, 0xa4aaa4)
+  // One face to the sky. A slab would weaken the day twice in the light bake.
+  const g = painted(new T.PlaneGeometry(7.3, 7.3).rotateX(-Math.PI / 2).translate(0, 0.03, 0), 0xa4aaa4)
   g.name = 'lit frosted'
   return g
 }
@@ -683,87 +684,12 @@ function dome() {
   )
   return fuse(...parts)
 }
-// Carved panel beside the museum's name: roses and leaves that fill a dark
-// framed square. The plate shows the frame, the size and the tone. The flowers
-// themselves are too small to read there, so their drawing is inferred.
-const roses: [number, number, number, number][] = [
-  [-0.06, 0.1, 0.36, 0.4],
-  [0.5, 0.42, 0.29, 2.1],
-  [-0.52, 0.55, 0.27, 4],
-  [0.4, -0.38, 0.32, 5.2],
-  [-0.42, -0.42, 0.3, 1.2],
-  [0.02, -0.74, 0.17, 3],
-  [0.04, 0.74, 0.18, 0],
-  [-0.74, 0.08, 0.16, 2],
-  [0.76, 0.02, 0.15, 5],
-]
-// Foot, direction and length.
-const leaves: [number, number, number, number][] = [
-  [-0.2, 0.48, 1.9, 0.44],
-  [0.2, 0.5, 0.5, 0.6],
-  [0.62, 0.62, 0.8, 0.36],
-  [-0.6, 0.72, 2.5, 0.34],
-  [-0.68, 0.32, 3.5, 0.24],
-  [0.36, 0.08, -0.1, 0.5],
-  [0.62, -0.2, 0.3, 0.32],
-  [0.6, -0.6, -0.7, 0.4],
-  [0.22, -0.66, -0.9, 0.34],
-  [-0.2, -0.62, -2.2, 0.36],
-  [-0.62, -0.64, -2.4, 0.38],
-  [-0.66, -0.18, 2.9, 0.28],
-  [-0.12, -0.24, -1.2, 0.36],
-  [-0.4, 0.2, 2.7, 0.3],
-]
-// Edges slope over about a grid step, so outlines do not turn into stairs.
-const slope = (d: number) => Math.min(1, d / 0.045)
-function carving(x: number, y: number) {
-  let top = 0
-  for (const [a, b, turn, long] of leaves) {
-    const u = ((x - a) * Math.cos(turn) + (y - b) * Math.sin(turn)) / long,
-      v = (-(x - a) * Math.sin(turn) + (y - b) * Math.cos(turn)) / long
-    if (u <= 0 || u >= 1) continue
-    const wide = 0.3 * Math.sin(Math.PI * u ** 0.8),
-      k = Math.abs(v) / wide
-    if (k < 1)
-      top = Math.max(
-        top,
-        slope((1 - k) * wide * long) * (0.62 - 0.22 * k * k - 0.2 * Math.max(0, 1 - Math.abs(v) / 0.06)),
-      )
-  }
-  // Each rose is three rings of round petals, the inner ones standing higher.
-  for (const [a, b, r, turn] of roses) {
-    const q = Math.hypot(x - a, y - b) / r,
-      t = Math.atan2(y - b, x - a) + turn
-    for (const [ring, count, h] of [
-      [1, 5, 0.66],
-      [0.68, 4, 0.84],
-      [0.36, 3, 1],
-    ]) {
-      const p = Math.abs(Math.sin((count / 2) * t + ring * 4)),
-        edge = ring * (0.8 + 0.2 * Math.sqrt(p))
-      if (q < edge)
-        top = Math.max(top, slope((edge - q) * r) * (h - 0.26 * (1 - q / edge) - 0.1 * (1 - p)))
-    }
-  }
-  return top
-}
-const grille = () =>
-  sheet(
-    72,
-    72,
-    (u, v) => {
-      const x = (u - 0.5) * 2,
-        y = (v - 0.5) * 2,
-        e = 1 - Math.max(Math.abs(x), Math.abs(y))
-      const rim = e < 0.03 ? -0.04 : e < 0.07 ? 0.022 : 0
-      return [x * 0.53, y * 0.53, rim || 0.034 * carving(x * 1.05, y * 1.05) - 0.012]
-    },
-    (x, y) => {
-      const e = 0.53 - Math.max(Math.abs(x), Math.abs(y))
-      return e < 0.035
-        ? 0xd8ccb5
-        : mix(0xc4b8a0, 0xeadfca, carving((x / 0.53) * 1.05, (y / 0.53) * 1.05))
-    },
+// Dark panel in a frame on either side of the museum's name. The plate shows the
+// frame, the size and the tone of a carving, but not what was carved.
+const panel = () =>
+  fuse(
+    slab(0, -0.53, 0, 1.06, 1.06, 0.02, 0x7d725f),
+    slab(0, -0.49, 0.004, 0.98, 0.98, 0.02, (x, y) => mix(0x5a5142, 0x6d6352, noise(x * 5, y * 5))),
   )
 function contemporary() {
   domed(true)
@@ -809,9 +735,8 @@ function domed(museum: boolean) {
           for (let k = 0; k < 90; k++)
             box((k - 44.5) * (long / 90), soffit - 0.055, 0.04, 0.06, 0.055, 0.08, lime)
         })
-        if (!museum) return
-        for (const s of both) whole('basket', grille, s * 2.78, 2.31, 0.03)
-        whole('sue-et-mare', () => painted(solid(signs.museum(), -0.03, 0.022), 0xc2b69f), 0, 0, 0.004)
+        for (const s of both) whole('panel', panel, s * 2.78, 2.31, 0.03)
+        whole('sue-et-mare', () => painted(solid(signs.museum(), -0.03, 0), 0x3a3329), 0, 0, 0.004)
       })
       // The corner to the right of this wall. Both toward the avenue have doors
       // (plate XLVIII, A45504S). The two behind are assumed to match.

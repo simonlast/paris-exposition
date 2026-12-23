@@ -6,7 +6,7 @@ import { weathered } from './masonry.ts'
 // Shared parts of the Spanish pavilion: roughcast walls with shaped openings, round roof
 // tiles, the glazed lions, painted tiles, ironwork and leaded glass. The drawing of each is
 // read from RP-F-2012-96-156, A45542S, A45544, A45637, A45645S and A47116S.
-export const white = 0xf7f8f7
+export const white = 0xdddedd
 export const brown = 0xa39b8b
 export const grey = 0xb3b8b9
 export const iron = 0x23272a

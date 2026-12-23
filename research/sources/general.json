@@ -17,7 +17,12 @@
    "C",
    "62",
    "75",
-   "70"
+   "70",
+   "72",
+   "73",
+   "74",
+   "101",
+   "103"
   ],
   "image": "photos/A-144_0025.jpg"
  },
@@ -227,6 +232,12 @@
   "shows": "The architect's own plans and square-on views of the front, the porch, the colonnade and the corner pavilions.",
   "supports": [
    "PP"
+  ],
+  "files": [
+   "sculpture/petit-tympanum-low-normal.webp",
+   "sculpture/petit-tympanum-low-shade.webp",
+   "sculpture/petit-tympanum-high-normal.webp",
+   "sculpture/petit-tympanum-high-shade.webp"
   ]
  },
  "guerinet-1900": {
@@ -242,6 +253,22 @@
    "PP"
   ],
   "files": [
+   "sculpture/petit-crest-normal.webp",
+   "sculpture/petit-crest-shade.webp",
+   "sculpture/petit-arch-left-normal.webp",
+   "sculpture/petit-arch-left-shade.webp",
+   "sculpture/petit-arch-right-normal.webp",
+   "sculpture/petit-arch-right-shade.webp",
+   "sculpture/petit-band-normal.webp",
+   "sculpture/petit-band-shade.webp",
+   "sculpture/petit-band-right-normal.webp",
+   "sculpture/petit-band-right-shade.webp",
+   "sculpture/petit-fruit-normal.webp",
+   "sculpture/petit-fruit-shade.webp",
+   "sculpture/petit-horn-left-normal.webp",
+   "sculpture/petit-horn-left-shade.webp",
+   "sculpture/petit-horn-right-normal.webp",
+   "sculpture/petit-horn-right-shade.webp",
    "sculpture/petit-lance-normal.webp",
    "sculpture/petit-lance-shade.webp",
    "sculpture/petit-venus-normal.webp",
@@ -515,6 +542,48 @@
   "shows": "Present street centres, used only to check the scale of the plan.",
   "supports": [
    "*"
+  ]
+ },
+ "panoramax-rue-de-constantine": {
+  "type": "photograph",
+  "title": "Rue de Constantine today, a picture every few metres",
+  "maker": "Immergis for the City of Paris",
+  "date": "9 July 2024",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=0138bdd7-6b9e-4e2f-9b0e-ebd062fadc40",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "The east side of the rue de Constantine house by house: doors, window grilles, carved brackets, channelled stone and balconies of the fronts that still stand.",
+  "supports": [
+   "view-esplanade"
+  ]
+ },
+ "panoramax-rue-fabert": {
+  "type": "photograph",
+  "title": "Rue Fabert today, a picture every few metres",
+  "maker": "Immergis for the City of Paris",
+  "date": "26 June 2025",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=6ff2ae7e-f4c1-4b60-a5c8-aa0debd5e2fa",
+  "licence": "Etalab 2.0",
+  "colour": true,
+  "shows": "The west side of the rue Fabert house by house: openings, shutters, balconies, mouldings and doors of the old fronts that still stand.",
+  "supports": [
+   "view-esplanade"
+  ]
+ },
+ "panoramax-rue-fabert-embassy": {
+  "type": "photograph",
+  "title": "The private houses at the north end of the rue Fabert today",
+  "maker": "benoitdd",
+  "date": "23 May 2025",
+  "archive": "Panoramax",
+  "link": "https://api.panoramax.xyz/#focus=pic&pic=289eecce-53d0-4288-b81c-fe281e5c5bbd",
+  "licence": "CC BY-SA 4.0",
+  "colour": true,
+  "shows": "The house at the corner of the rue de l’Université with its garden wall, straight on.",
+  "supports": [
+   "view-esplanade"
   ]
  },
  "plan-plumet": {

@@ -1,4 +1,5 @@
 import { stretch } from '../albert/egliseTrees.ts'
+import type { Planting } from '../foliage.ts'
 import { levels } from '../albert/quayLevels.ts'
 
 // Trees of the Cours Albert Ier, x and z in site metres. Plans IX and XI of the
@@ -50,6 +51,12 @@ const river: readonly Point[] = [
   [-445.2, -30.3], [-576.6, -17.3], [-581.7, -16.6], [-586.7, -16.2], [-591.5, -15.7], [-596.4, -15.2],
   [-601.6, -14.7], [-606.6, -14.1],
 ]
+// Below them, on the low quay beside the bridge, plan IX draws seven more against the
+// wall of the strip. Their full crowns reach over the parapet in A-144_0024.
+// prettier-ignore
+const quay: readonly Point[] = [
+  [-296, -36.7], [-289, -37.4], [-281.6, -38.2], [-274.4, -38.9], [-267.2, -39.7], [-260.9, -40.5], [-253.5, -41.3],
+]
 // Plan XI ends at Indochina, but A45446S shows dark trees behind its north wing. The two
 // rows go on at the same step until the road turns off. These sixteen are inferred.
 const beyond = (last: Point) =>
@@ -57,7 +64,13 @@ const beyond = (last: Point) =>
 // Beside the transformer tower stood a young tree, no taller than a bush, and one of
 // middling height (CNAM-II-42). The plate leaves no room for a trunk inside the tower,
 // and plan IX none on the steps beside the house.
-const young: Record<number, { height?: number; width?: number }> = {
+const young: Record<number, { height?: number; width?: number; angle?: number }> = {
+  // The boughs over A48013. Height, width and turn of these four were searched so that
+  // their leaves cover the part of the plate that its leaves cover.
+  [-285.8]: { height: 12.5, width: 0.86, angle: 4.19 },
+  [-290.3]: { height: 11.6, width: 1.2, angle: 5.65 },
+  [-295]: { height: 11.6, width: 1.2, angle: 4.19 },
+  [-299.7]: { height: 11.6, width: 1.2, angle: 3.35 },
   // The nearest tree in A45444S reaches over the avenue, above the lamp.
   [-576.6]: { height: 19, width: 0.42 },
   // The branch over A45446S reaches into its upper right corner only, and the crowns
@@ -71,35 +84,53 @@ const young: Record<number, { height?: number; width?: number }> = {
   [-429.8]: { height: 19.5, width: 0.78 },
   [-445.2]: { height: 8.5, width: 0.85 },
 }
+// Across the carriageway a strip with two more rows runs along the houses. No plan draws
+// them. Their closed crowns in the air photograph A-144_0024, set back by their height,
+// put the trunks here to about 1.5 m. The step is that of the street row.
+const avenue = [15.9, 22.9].map((far) =>
+  [...street, ...beyond(street.at(-1)!)].map(([x, z]): Point => [x + 0.1 * far, z - 0.995 * far]),
+)
 // The river row stands on the strip below the parapet. A-144_0048 shows it as
 // slim young trees about 8 m tall.
 export const albertTrees = [
   [...street, ...beyond(street.at(-1)!)],
   [...walk, ...beyond(walk.at(-1)!)],
   river,
-].flatMap((row, k) =>
-  row.map(([x, z], i) => {
-    const r = (i * 0.618 + k * 0.29) % 1
-    if (k === 2)
-      return {
-        x,
-        z,
-        row: k,
-        height: 7.2 + 2.2 * r,
-        angle: i * 2.4,
-        width: 0.6 + 0.14 * ((i * 0.37) % 1),
-        lift: levels.strip,
-        ...young[x],
-      }
-    // Slim crowns before L'Art en Alsace. A45702S was taken from under them and has only
-    // a few leaves at its left edge.
-    const slim = k === 1 && x > -306 && x < -289
-    // A45446S looks out from under two crowns that leave the front of Indochina free.
-    const aside = k === 1 && x > -640 && x < -622
-    const width = slim ? 0.38 : aside ? 0.5 : 0.82 + 0.2 * ((i * 0.37) % 1)
-    return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
-  }),
-)
+  ...avenue,
+]
+  .flatMap((row, k) =>
+    row.map(([x, z], i) => {
+      const r = (i * 0.618 + k * 0.29) % 1
+      if (k === 2)
+        return {
+          x,
+          z,
+          row: k,
+          height: 7.2 + 2.2 * r,
+          angle: i * 2.4,
+          width: 0.6 + 0.14 * ((i * 0.37) % 1),
+          lift: levels.strip,
+          ...young[x],
+        }
+      // A slim crown before L'Art en Alsace. A45702S was taken from under this row and has
+      // only a few leaves at its left edge.
+      const slim = k === 1 && x > -306 && x < -300
+      // A45446S looks out from under two crowns that leave the front of Indochina free.
+      const aside = k === 1 && x > -640 && x < -622
+      const width = slim ? 0.86 : aside ? 0.5 : 0.82 + 0.2 * ((i * 0.37) % 1)
+      return { x, z, row: k, height: 12.5 + 4.5 * r, angle: i * 2.4 + k, width, ...young[x] }
+    }),
+  )
   // Before the village church stand slim young trees with stems of their own.
   .filter(({ x, row }) => !(row === 2 && x > stretch.from && x < stretch.to))
-  .map(({ row: _, ...tree }) => tree)
+  .map(({ row: _, ...tree }): Planting => tree)
+  .concat(
+    quay.map(([x, z], i) => ({
+      x,
+      z,
+      height: 13.2 + 2.2 * ((i * 0.618) % 1),
+      angle: i * 2.4 + 1,
+      width: 0.78 + 0.16 * ((i * 0.37) % 1),
+      lift: levels.quay,
+    })),
+  )

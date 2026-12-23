@@ -432,6 +432,8 @@ ${slabs}
             // The avenue by the Pont des Invalides was a dark town street, trodden
             // paler beside the kerbs (air photographs of 24 May 1925).
             if(p.x<-200.&&p.y<0.) g.colour*=vec3(.5,.53,.57)*(.86+.3*midWear.g+.25*smoothstep(-2.5,-.2,zone.x));
+            // The tracks of the place at the Pont des Invalides, in the same worn steel.
+            if(surfacePoint.x<-228.&&surfacePoint.z<-25.) way.xy=squareRails(surfacePoint.xz,length(fwidth(surfacePoint.xz)));
             // Gravel dust creeps in over the last stones, low places first.
             if(rim>.02){
               Dusty over_=dusty(p,lane,dx,dy,sunLean,0.);
@@ -528,6 +530,10 @@ ${soil}
         // No light is baked this far west, so the warmth that the pale walls throw back is in the paint.
         diffuseColor.rgb*=mix(vec3(1.),vec3(1.12,.98,.8),village);
         ${bank ? 'if(upright) diffuseColor.rgb*=vec3(1.25,1.2,1.1);' : ''}
+        // Soil under the trees on the low quay west of the bridge, browner than gravel and
+        // worn paler where feet and carts went (westPlatform in landscape.ts).
+        if(!upright&&surfacePoint.y<-5.5&&surfacePoint.x<-66.&&surfacePoint.x>-222.&&surfacePoint.z<0.)
+          diffuseColor.rgb*=mix(vec3(.5,.39,.27),vec3(.74,.62,.47),smoothstep(.3,.7,.6*slowWear.b+.4*midWear.g));
       `,
         )
         .replace('#include <color_fragment>', bank ? '' : '#include <color_fragment>')

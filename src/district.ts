@@ -24,6 +24,7 @@ import { flush } from './kit'
 import { hangPaintings } from './paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from './renderer/profiling'
+import { paintedStone } from './renderer/paintedStone.ts'
 import { facadeFinish } from './renderer/facade.ts'
 import { pylon } from './pylon'
 import { gantPanes } from './gantDisplay'
@@ -96,7 +97,7 @@ export function pavilions(
   probe?.mark?.('architecture')
   britishLantern(scene)
   britishLamp(scene)
-  const breeze = britishBanners(scene, finishes.banner)
+  britishBanners(scene, finishes.banner)
   britishSide(scene)
   britishCrown(scene)
   probe?.mark?.('Britain')
@@ -117,7 +118,6 @@ export function pavilions(
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
   ) {
-    breeze(seconds)
     wave(seconds, eye)
     advanceGrove(seconds, eye, frustum, hidden)
   }
@@ -222,6 +222,10 @@ export function pavilions(
     if (obj.material.userData.smooth) return
     if (obj.material.userData.finishes) {
       facadeFinish(obj.material, finishes.facade)
+      return
+    }
+    if (obj.material.vertexColors && obj.material.roughness > 0.6 && !obj.material.metalness) {
+      paintedStone(obj.material, finishes.facade.stone, finishes.facade.wear)
       return
     }
     obj.material.onBeforeCompile = (s: T.WebGLProgramParametersWithUniforms) => {

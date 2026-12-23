@@ -72,6 +72,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A46182S',
+    ev: 2.6,
     name: 'Pavillon Lalique · The hall with the great vase',
     stop: 0,
     ref: '10',

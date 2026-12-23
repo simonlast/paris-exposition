@@ -596,7 +596,9 @@ export function shorn(
   laurel = false,
 ) {
   const r = dice(x, z)
-  const fine = laurel ? 1 : 0.5
+  const fine = laurel ? 1 : 0.5,
+    // Bunches of laurel reach further out than tufts of box.
+    under = laurel ? 0.1 : 0.03
   const runs = profile.slice(1).map(([b, k], i) => {
     const [a, h] = profile[i]
     return {
@@ -612,7 +614,7 @@ export function shorn(
     'shorn ' + profile.join(),
     () =>
       new T.LatheGeometry(
-        profile.map(([q, h]) => new T.Vector2(Math.max(0, q - 0.05), h - (q ? 0 : 0.05))),
+        profile.map(([q, h]) => new T.Vector2(Math.max(0, q - under - 0.02), h - (q ? 0 : 0.05))),
         16,
       ),
     x,
@@ -636,11 +638,11 @@ export function shorn(
         [cx, cz] = [Math.cos(turn), Math.sin(turn)]
       const level = h + (k - h) * t,
         round = a + (b - a) * t
-      const out = round + 0.03 * swell(x + 3 * cx, 5 * level, z + 3 * cz) - 0.03
+      const out = round + 0.03 * swell(x + 3 * cx, 5 * level, z + 3 * cz) - under
       tufts.push({
-        x: x + cx * out,
+        x: x + cx * Math.max(0, out),
         y: y + level,
-        z: z + cz * out,
+        z: z + cz * Math.max(0, out),
         size: fine * (0.85 + 0.35 * r()),
         height: fine * (0.8 + 0.6 * r() + (r() < 0.05 ? 0.5 : 0)),
         turn: r() * 6.3,
