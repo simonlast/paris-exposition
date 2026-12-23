@@ -1,4 +1,5 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
+import { depthPainter } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
 import { castShadows } from './cast.ts'
 import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
@@ -171,9 +172,15 @@ type Tile = {
   /** How far off its shapes were when it was finished, or 0. */
   done: number
 }
+/** The depths of each part of the large map, as they were found when the site was built. */
+export type MadeShade = {
+  /** Towards the sun. For any other they are of no use. */
+  sun: T.Vector3
+  tile(i: number): Promise<Uint16Array<ArrayBuffer>>
+}
 /** Tells how a map of the sun is doing that is drawn a part at a time. */
 type PartOf = NonNullable<ReturnType<typeof joinParts>>['partOf']
-function siteSun(light: T.DirectionalLight) {
+function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   const { shadow } = new T.DirectionalLight()
   const position = new T.Vector3(),
     centre = new T.Vector3()
@@ -265,6 +272,8 @@ function siteSun(light: T.DirectionalLight) {
     cast(renderer, scene)
     renew()
     whole = true
+    come.length = 0
+    written = made && made.sun.angleTo(towards) < 1e-4 ? tiles.map(() => false) : undefined
     uniforms.siteMap.value = map.depthTexture
   }
   /** Something new casts a shadow. */
@@ -273,6 +282,48 @@ function siteSun(light: T.DirectionalLight) {
     now = undefined
     whole = false
   }
+  // Which tiles have their depths from the files, or nothing where another sun shines.
+  let written: boolean[] | undefined
+  let coming = 0
+  const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
+  const write = depthPainter()
+  const square = ({ part, x, y }: Tile) => ({
+    x: x * siteSize,
+    y: (parts[part].from + y * parts[part].height) * siteSize,
+    size: siteSize / parts[part].wide,
+  })
+  /** Fetch what is nearest, and write one tile a frame. */
+  function fill(renderer: T.WebGLRenderer, eye: T.Vector3, asked: boolean[]) {
+    const next = come.shift()
+    if (next) {
+      write(renderer, map, square(tiles[next.i]), next.depths)
+      asked[next.i] = true
+    }
+    const left = tiles
+      .map((tile, i) => ({ i, away: tile.middle.distanceTo(eye) + 1e4 * tile.part }))
+      .filter(({ i }) => !asked[i])
+    if (!left.length) return false
+    left.sort((a, b) => a.away - b.away)
+    for (const { i } of left) {
+      if (coming >= 4) break
+      if (underWay.has(i)) continue
+      underWay.add(i)
+      coming++
+      made!
+        .tile(i)
+        .then(
+          (depths) => written === asked && void come.push({ i, depths }),
+          // Without its files the map gets its shapes after all.
+          () => (written = undefined),
+        )
+        .finally(() => {
+          underWay.delete(i)
+          coming--
+        })
+    }
+    return true
+  }
+  const underWay = new Set<number>()
   // Whether all was drawn at once since the last news.
   let whole = false
   let now: { tile: Tile; far: number; goes: number; frames: number } | undefined
@@ -283,10 +334,12 @@ function siteSun(light: T.DirectionalLight) {
   function step(
     renderer: T.WebGLRenderer,
     scene: T.Scene,
-    eye: T.Vector3,
+    /** Nothing where every tile should be as it is beside the visitor. */
+    eye: T.Vector3 | undefined,
     partOf: PartOf | undefined,
     free: boolean,
   ) {
+    if (written && eye) return fill(renderer, eye, written)
     const state = partOf?.(shadow.camera)
     if (!state) {
       // Where the card does not choose, every shape is there and all is drawn at once.
@@ -310,13 +363,13 @@ function siteSun(light: T.DirectionalLight) {
       return true
     }
     const farOf = ({ middle }: Tile) =>
-      Math.min(mostAfar, Math.max(1, middle.distanceTo(eye) / fromAfar))
+      eye ? Math.min(mostAfar, Math.max(1, middle.distanceTo(eye) / fromAfar)) : 1
     let next: Tile | undefined,
       away = Infinity
     for (const tile of tiles) {
       if (tile.done && tile.done < 1.4 * farOf(tile)) continue
       // The city comes last.
-      const d = tile.middle.distanceTo(eye) + 1e4 * tile.part
+      const d = (eye ? tile.middle.distanceTo(eye) : 0) + 1e4 * tile.part
       if (d < away) [next, away] = [tile, d]
     }
     if (!next) return false
@@ -416,7 +469,7 @@ function siteSun(light: T.DirectionalLight) {
     light.updateMatrixWorld()
     light.target.updateMatrixWorld()
   }
-  return { uniforms, render, renew, step }
+  return { uniforms, render, renew, step, map, squares: () => tiles.map(square) }
 }
 // The filter spans about 0.2 m, close to the penumbra of a lamp or cornice at
 // this distance. siteTexel converts metres to map units.
@@ -792,7 +845,7 @@ function spread({ x, y, z }: View) {
   return T.MathUtils.lerp(1, indoors, within)
 }
 
-export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
+export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: MadeShade) {
   const focus = new T.Vector3()
   // Map units per metre, across the light and along it, then how wide a shadow spreads,
   // and half a pixel as an angle. On ground seen at a slant a pixel covers more than a
@@ -800,7 +853,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
   const span = new T.Vector4(0, 0, 1, 0)
   // Where the map begins in its picture.
   const shift = new T.Vector2()
-  const site = siteSun(sun)
+  const site = siteSun(sun, made)
   bindFade(scene, focus, span, shift, site)
   const right = new T.Vector3(),
     up = new T.Vector3(),
@@ -1016,5 +1069,5 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight) {
       new T.Vector3().subVectors(sun.position, target.position).normalize(),
       camera.layers,
     )
-  return { update, draw, drawSite, renewSite: site.renew, stepSite: site.step }
+  return { update, draw, drawSite, renewSite: site.renew, stepSite: site.step, site }
 }

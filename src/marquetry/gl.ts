@@ -2741,7 +2741,14 @@ export async function glOver(
       if (mask & C.DEPTH_BUFFER_BIT && read.depth && draw.depth) {
         const from = read.depth,
           to = draw.depth
+        // Never stretched, as WebGL has it.
+        const [ax, ay, w, h] = [Math.min(a0, a1), Math.min(b0, b1), Math.abs(a1 - a0), Math.abs(b1 - b0)]
+        const shift = [Math.min(x0, x1) - ax, Math.min(y0, y1) - ay]
         if (
+          !shift[0] &&
+          !shift[1] &&
+          w >= to.picture.w &&
+          h >= to.picture.h &&
           from.picture.samples === 1 &&
           from.picture.format === to.picture.format &&
           from.picture.w === to.picture.w &&
@@ -2757,13 +2764,21 @@ export async function glOver(
             format = to.picture.format
           const pipeline = helper(
             `depth ${many} ${format}`,
-            `@group(0) @binding(0) var t:texture_depth_${many ? 'multisampled_' : ''}2d;
-            @fragment fn f(i:V)->@builtin(frag_depth) f32{return textureLoad(t,vec2i(i.p.xy),0);}`,
+            `@group(0) @binding(0) var t:texture_depth_${many ? 'multisampled_' : ''}2d;@group(0) @binding(1) var<uniform> r:vec4f;
+            @fragment fn f(i:V)->@builtin(frag_depth) f32{return textureLoad(t,vec2i(i.p.xy+r.xy),0);}`,
             {
               fragment: { targets: [] } as Any,
               depthStencil: { format, depthWriteEnabled: true, depthCompare: 'always' },
             },
           )
+          const uniform = device.createBuffer({
+            size: 16,
+            usage: GPUBufferUsage.UNIFORM,
+            mappedAtCreation: true,
+          })
+          new Float32Array(uniform.getMappedRange()).set(shift)
+          uniform.unmap()
+          doomed.push(uniform)
           const p = begin().beginRenderPass({
             colorAttachments: [],
             depthStencilAttachment: {
@@ -2785,9 +2800,11 @@ export async function glOver(
                   binding: 0,
                   resource: from.picture.gpu!.createView({ aspect: 'depth-only' }),
                 },
+                { binding: 1, resource: { buffer: uniform } },
               ],
             }),
           )
+          p.setScissorRect(ax, ay, Math.min(w, to.picture.w - ax), Math.min(h, to.picture.h - ay))
           p.draw(3)
           p.end()
         }

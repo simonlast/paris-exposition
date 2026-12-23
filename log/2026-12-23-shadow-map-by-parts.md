@@ -1,11 +1,14 @@
 # The large shadow map gets its shapes a part at a time
 
+## Worked
+
 - **Why the room for shapes was always full.** The map of the sun over the whole fair and the city is drawn once and kept. It has dots of about 10 cm, so it asked for every step that is off by more than that, everywhere at once: 2,051 MB, of 1,024 there are. Steps off by over 20 cm still take 1,554 MB, over 1 m 737. So the map took all that was left, made the visitor's own view up to 1.2 times coarser, and never got finished: on the mini up to 6,700 pieces of it were too rough at rest.
 - **Now it is drawn in 64 parts,** nearest first ([shadow.ts](../src/renderer/shadow.ts), `step`). At first all of it is drawn at once from what is there. Then each part asks for the shapes that it lacks, and only when all have come is it drawn, in one go. While it asks, nothing is drawn, so the old shadow stays until the finer one takes its place. After that its shapes may go, as the picture is kept.
 - **The visitor goes first.** A part begins only while the view has all its pieces. What a part asks for takes the room that is left, and never makes the view coarser (`passing` in [chooser.ts](../src/marquetry/chooser.ts)).
 - **Farther than 200 m from the visitor** a shadow may be off by more, up to 2.5 times at 500 m. A part is drawn again once the visitor is so near that it should be 1.4 times finer.
 - Late statues and plants make every part be drawn again, one after the other, instead of the whole map in one frame.
 - A test follows all parts with a card that answers late: each is asked for before it is drawn, drawn once, and together they cover the map.
+- The hard case "a kept shadow in parts" does the same on the card: 16 parts of the valley's shadow map, each asked for with nothing drawn, then drawn once it lacks nothing. The picture is that of three.js but for 0.06 % of its dots.
 
 ## Beds were gone from the air
 

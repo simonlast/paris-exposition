@@ -1,6 +1,7 @@
 // Small scenes for tests/marquetry/webgpu.mjs, each with something else that WebGL
 // and WebGPU do differently. None of them is of the fair.
 import * as T from 'three'
+import { depthPainter, depthReader } from '/src/marquetry/depthPictures.ts'
 
 const wide = 320,
   high = 200
@@ -125,6 +126,28 @@ export async function drawAll(canvas, context, read) {
   }
   scene.add(batch)
   await show('a list of draws')
+
+  // A shadow map as numbers: a square of it read, and written elsewhere in another one.
+  const holds = () => {
+    const depthTexture = new T.DepthTexture(64, 64, T.UnsignedShortType)
+    depthTexture.compareFunction = T.LessEqualCompare
+    return new T.WebGLRenderTarget(64, 64, { format: T.RedFormat, depthTexture })
+  }
+  const [one, two] = [holds(), holds()]
+  renderer.setRenderTarget(one)
+  renderer.render(scene, camera)
+  renderer.setRenderTarget(two)
+  renderer.clear()
+  renderer.setRenderTarget(null)
+  const readDepths = depthReader(renderer, 32)
+  const depths = await readDepths(one, { x: 16, y: 24 })
+  if (new Set(depths).size < 50) throw Error('The depths are all alike')
+  depthPainter()(renderer, two, { x: 32, y: 8, size: 32 }, depths)
+  const again = await readDepths(two, { x: 32, y: 8 })
+  const wrong = again.filter((v, i) => v !== depths[i]).length
+  if (wrong) throw Error(`${wrong} depths came back as others`)
+  const beside = await readDepths(two, { x: 0, y: 8 })
+  if (beside.some((v) => v !== 65535)) throw Error('It wrote beside its square')
 
   // Three layers, below one another in one picture.
   const paper = document.createElement('canvas')

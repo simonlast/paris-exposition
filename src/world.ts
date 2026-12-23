@@ -52,7 +52,8 @@ import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
-import pieces, { shapes as lean } from 'virtual:library'
+import pieces, { shapes as lean, shade as shadeFiles } from 'virtual:library'
+import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
 import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
@@ -235,7 +236,14 @@ export async function world(
     drawSite,
     renewSite,
     stepSite,
-  } = streetShadows(scene, sun)
+    site,
+  } = streetShadows(
+    scene,
+    sun,
+    core && shadeFiles.length
+      ? { sun: parisLight('walk').sun.clone().normalize(), tile: depthFiles(shadeFiles) }
+      : undefined,
+  )
   // The shadows that are drawn once, and those of them that are to be drawn again.
   const keptShadows = [
     () => detailSun.update(renderer, scene, sun, true),
@@ -683,5 +691,16 @@ export async function world(
   }
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
-  return Object.assign(drawn, { settled: () => refined, kept, expect, resting })
+  /** Makes the large shadow map whole and hands it over, a square after the other. */
+  async function shade(keep: (i: number, depths: Uint16Array) => Promise<unknown>) {
+    const turn = () => Promise.all([over?.idle(), new Promise((done) => setTimeout(done))])
+    while (stepSite(renderer, scene, undefined, joined?.partOf, true)) {
+      joined?.store()?.load(Infinity)
+      await turn()
+    }
+    const squares = site.squares()
+    const read = depthReader(renderer, squares[0].size)
+    for (const [i, square] of squares.entries()) await keep(i, await read(site.map, square))
+  }
+  return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shade })
 }

@@ -17,6 +17,14 @@ const fits = () =>
   existsSync(list) &&
   Object.entries(JSON.parse(readFileSync(list))).every(([file, mark]) => digestOf(file) === mark)
 
+// The squares of the large shadow map, if they were drawn from the shapes that are there.
+const shadeList = join(folder, 'shade/made.json')
+function shadeOf() {
+  if (!existsSync(shadeList)) return
+  const { from, files } = JSON.parse(readFileSync(shadeList))
+  if (from === digest(readFileSync(list))) return files
+}
+
 /** Where the shapes are laid out if they have a home of their own, ready to be sent there. */
 export const apart = join(root, 'dist-shapes')
 
@@ -31,7 +39,8 @@ export function library() {
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     async load(id) {
       if (id !== '\0' + name) return
-      if (process.env.MARQUETRY !== '1') return 'export default []\nexport const shapes = []'
+      if (process.env.MARQUETRY !== '1')
+        return 'export default []\nexport const shapes = []\nexport const shade = []'
       // One after the other, as each takes much memory. The pieces are cut from the first.
       await readyShapes(root)
       if (!fits())
@@ -41,6 +50,15 @@ export function library() {
           })
           child.on('exit', (code) => (code ? reject(Error('Could not cut the shapes')) : resolve()))
         })
+      const names = shadeOf()
+      if (!names && !process.env.WITHOUT_SHADE)
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeShade.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_SHADE: '1' },
+          })
+          child.on('exit', (code) => (code ? reject(Error('Could not draw the shade')) : resolve()))
+        })
+      const shade = (process.env.WITHOUT_SHADE ? [] : shadeOf()).map((file) => 'shade/' + file)
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
         .sort()
@@ -48,7 +66,7 @@ export function library() {
         file: 'lean/' + file,
         jobs,
       }))
-      const urls = [...files, ...lean.map(({ file }) => file)].map((file) =>
+      const urls = [...files, ...lean.map(({ file }) => file), ...shade].map((file) =>
         JSON.stringify(join(folder, file) + '?url&no-inline'),
       )
       const home = process.env.SHAPES?.replace(/\/+$/, '')
@@ -66,7 +84,8 @@ export function library() {
       return (
         urls.map((url, i) => (away[i] ? '' : `import u${i} from ${url}\n`)).join('') +
         `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
-        `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]`
+        `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
+        `export const shade = [${shade.map((_, i) => 'u' + (files.length + lean.length + i))}]`
       )
     },
   }
