@@ -2,6 +2,7 @@ import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { again } from './arrive.ts'
+import { keepAsking } from './pictures'
 import { archive } from './archive'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
@@ -500,6 +501,8 @@ window.addEventListener('resize', () => {
   dirty = true
 })
 restore()
+
+keepAsking()
 
 // The poster hangs in front until the scene is ready and someone clicks it. A
 // link to a view opens that view by itself.
