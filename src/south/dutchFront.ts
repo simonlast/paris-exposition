@@ -25,7 +25,7 @@ const rod = ([x, y]: number[], [X, Y]: number[], z: number, w: number, d: number
   return painted(g.translate((x + X) / 2, (y + Y) / 2, z), paint)
 }
 
-// Outlines of the pictures: the fresco, cut out round the door, and each panel.
+// Outlines of the pictures: the fresco, cut out round the door.
 export const fresco = (): [number, number][] => {
   const { mural, foot, side, peak } = dutch
   return [
@@ -41,12 +41,6 @@ export const fresco = (): [number, number][] => {
   ]
 }
 export const panelAt = (i: number) => i * 5.4 - 0.02
-export const panel: [number, number][] = [
-  [-0.87, 1],
-  [0.87, 1],
-  [0.87, 4.27],
-  [-0.87, 4.27],
-]
 
 // Every sculpture court had such an end wall. Without the painting it is plain:
 // a flat hood that stands well out, and panels of dark marble in stepped frames
@@ -440,11 +434,7 @@ export function dutchDoor(only = false) {
   for (const i of both) add(slab(door + i * (gap - 0.03), sill, z, 0.06, bar - sill, 0.1, 0xb9b6ab))
   add(slab(door - 0.52, sill, z, 0.07, bar - sill, 0.1, 0xb9b6ab))
   add(...leaf(0xc4c2b8, 1).map((g) => g.translate(door - 1.555, 0, z)))
-  add(
-    ...leaf(0x3a352d, -1).map((g) =>
-      g.rotateY(-0.42).translate(door + 1.555, 0, z + 0.03),
-    ),
-  )
+  add(...leaf(0x3a352d, -1).map((g) => g.rotateY(-0.42).translate(door + 1.555, 0, z + 0.03)))
   // The room seen through the open bay: a pale wall over a dado, a mat.
   const deep = -2.7
   add(
@@ -596,7 +586,7 @@ export function gatePier() {
         (x, y) => {
           const u = x / 0.28 + 0.5
           const [h, rim] = packed(f % 2 ? 1 - u : u, (y - 1.56) / 0.33)
-          return mix(0xbcb2a1, mix(0xddd4c4, 0xf3ecdf, h), Math.min(1, rim * 4))
+          return mix(0xcdc4b4, mix(0xd9d0c0, 0xe6dece, h), Math.min(1, rim * 4))
         },
       ).rotateY((f * Math.PI) / 2),
     )

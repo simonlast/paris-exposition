@@ -58,9 +58,12 @@ for (const [name, id, x, sign, i, dx, dy] of [
     const front = bars.find((m) => m.scale.y > 3 && m.position.z > 1)
     const tip = points.find((v) => Math.abs(v.z - front.position.z) < 1e-6)
     assert.ok(tip && tip.y > front.position.y && tip.y - front.position.y < 0.03)
-    const middle = points.find((v) => Math.abs(v.z - 0.5 * (points[0].z + tip.z)) < 1e-6)
-    const sag = 0.5 * (points[0].y + tip.y) - middle.y
-    assert.ok(name === 'railFar' ? sag > 0.15 : sag < 0.04)
+    // Real cloth has no point just halfway, so take the nearest.
+    const half = 0.5 * (points[0].z + tip.z)
+    const middle = points.reduce((a, v) => (Math.abs(v.z - half) < Math.abs(a.z - half) ? v : a))
+    const along = (middle.z - points[0].z) / (tip.z - points[0].z)
+    const sag = points[0].y + (tip.y - points[0].y) * along - middle.y
+    assert.ok(name === 'railFar' ? sag > 0.15 : sag < 0.04, `sag ${sag}`)
     const d = project(tip).sub(first)
     if (id === 'A47154') {
       const [u, v] = [508, 1182]

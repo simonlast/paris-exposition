@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { box, flagstone, group, relief } from '../kit.ts'
+import { box, finish, flagstone, group, relief } from '../kit.ts'
 import { clamp, dice, ease, fuse, painted, sheet, slab, type Paint, type V3 } from '../southKit.ts'
 import { spot } from './atlas.ts'
 import { Carver, chestRing, chest, drawn, lattice, niche, panel, raised, type P } from './carving.ts'
@@ -39,7 +39,7 @@ function outline(inset = 0): [number, number][] {
   return o
 }
 // Lacquer brushed downwards in long pulls. The sky lies on the shoulder in one
-// broad band and a narrower one, strongest at the head and gone below the knee.
+// broad band and a narrower one, strongest at the head and still there at the foot.
 // Dust and scuffs have dulled the foot. A47099.
 function brushed(x: number, y: number, z: number) {
   const front = z > -heel / 2
@@ -48,12 +48,12 @@ function brushed(x: number, y: number, z: number) {
   const pull =
     0.5 * Math.sin(23 * a + 0.5 * Math.sin(1.1 * y)) + 0.3 * Math.sin(51 * a + 2 + 0.7 * Math.sin(0.8 * y + 1)) + 0.12 * Math.sin(97 * a + 0.3 * y)
   const drift = 0.03 * Math.sin(1.3 * y + 2 * (x > 0 ? 1 : 0))
-  const high = 0.35 + 0.65 * ease(1.1, 3.4, y)
-  const gleam = front ? high * (Math.exp(-(((b - 0.62 - drift) / 0.13) ** 2)) + 0.45 * Math.exp(-(((b - 0.27 + drift) / 0.05) ** 2))) : 0.2
+  const high = 0.68 + 0.32 * ease(1.1, 3.4, y)
+  const gleam = front ? high * (Math.exp(-(((b - 0.62 - drift) / 0.17) ** 2)) + 0.45 * Math.exp(-(((b - 0.27 + drift) / 0.05) ** 2))) : 0.2
   const dust = ease(0.42, 0.02, y) * (0.28 + 0.2 * Math.sin(61 * a + 9 * y) * Math.sin(17 * y + 5 * a))
   const k = clamp(0.2 + 0.1 * pull + 0.62 * gleam + dust)
   const mix = (lo: number, hi: number) => Math.round(lo + (hi - lo) * k)
-  return (mix(0x26, 0x98) << 16) | (mix(0x28, 0x9c) << 8) | mix(0x2d, 0xa6)
+  return (mix(0x27, 0xb0) << 16) | (mix(0x29, 0xb4) << 8) | mix(0x2e, 0xbc)
 }
 const flutes = [4.44, 4.16, 3.89, 3.61, 3.33]
 function pier() {
@@ -140,7 +140,7 @@ function pier() {
         b = out(lower[i], chest.low),
         c = out(upper[i], chest.high),
         d = out(upper[i - 1], chest.high)
-      if (f > 0) flat(a, b, c, d, i === 3 ? slate : lacquer)
+      if (f > 0) flat(a, b, c, d, slate)
       else flat(b, a, d, c)
     }
     for (const [r, y, up] of [[lower, chest.low, 0], [upper, chest.high, 1]] as const) {
@@ -305,7 +305,7 @@ function planter() {
   return fuse(...parts)
 }
 // Seven or eight plants of different age to a box, as in the four nearest in
-// A47099: short stems, broad crinkled leaves standing up and turning over at the
+// A47099: bare stems over open soil, broad crinkled leaves standing up and turning over at the
 // tip, small round ones at the foot, and pale heads at the sides. The species is
 // not named there.
 function leafy(seed: number) {
@@ -313,7 +313,7 @@ function leafy(seed: number) {
     parts: T.BufferGeometry[] = []
   const { half: w, depth, height } = galerie.planter
   const soil = height - 0.08
-  const greens = [0x5f7348, 0x71845a, 0x54683f, 0x83926a, 0x68794a]
+  const greens = [0x7a8c60, 0x8c9c72, 0x6d8054, 0x9caa82, 0x82925f]
   const stalk = (path: (t: number) => V3, r: number, color: number) =>
     parts.push(
       sheet(4, 4, (p, q) => {
@@ -381,13 +381,13 @@ function leafy(seed: number) {
     const u = ((i + 0.5) / 9 - 0.5) * 2 * (w - 0.14) + (roll() - 0.5) * 0.06,
       z = 0.09 + (room(u) - 0.05) * [0.2, 0.75, 0.4, 0.85, 0.15, 0.6, 0.9, 0.3, 0.7][i]
     const age = 0.62 + 0.38 * Math.sin(i * 2.4 + seed) ** 2,
-      tall = (0.13 + 0.22 * age) * (1.1 - 0.45 * Math.abs(u)),
+      tall = (0.2 + 0.22 * age) * (1.1 - 0.45 * Math.abs(u)),
       lean = (roll() - 0.5) * 0.09
     const stem = (t: number): V3 => [u + lean * t * t, soil + tall * t, z + 0.04 * t * t]
     stalk(stem, 0.0085, 0x6d7350)
     const leaves = 6 + Math.floor(5 * age)
     for (let j = 0; j < leaves; j++) {
-      const t = 0.18 + (0.82 * j) / (leaves - 1),
+      const t = 0.5 + (0.5 * j) / (leaves - 1),
         [x, y, d] = stem(t)
       const a = j * 2.4 + i + roll() * 0.6,
         long = (0.13 + 0.2 * age * Math.sin(Math.PI * (0.25 + 0.6 * t))) * (0.75 + 0.45 * roll())
@@ -407,6 +407,20 @@ function leafy(seed: number) {
     stalk((q) => [u + 0.02 * q * Math.cos(a), soil + (y - soil) * q, z + 0.02 * q * Math.sin(a)], 0.003, 0x7d8758)
     blade([u + 0.02 * Math.cos(a), y, z + 0.02 * Math.sin(a)], a, 0.7 * roll(), 0.6, 0.06 + 0.035 * roll(), 0.036 + 0.014 * roll(), 0x7f9468, 0.95)
   }
+  // Two or three thin plants stand apart, each a bare stalk under a loose bunch
+  // of round pale leaves as broad as a hand.
+  for (let i = 0; i < 3; i++) {
+    const u = [0.82, -0.85, 0.3][i] * (w - 0.12),
+      z = 0.1 + (room(u) - 0.08) * [0.7, 0.8, 0.95][i],
+      tall = 0.26 + 0.08 * roll()
+    const stem = (t: number): V3 => [u + 0.04 * t * t * Math.sign(u), soil + tall * t, z + 0.02 * t]
+    stalk(stem, 0.005, 0xa3a87c)
+    for (let j = 0; j < 7; j++) {
+      const [x, y, d] = stem(0.55 + 0.075 * j),
+        a = j * 2.4 + i
+      blade([x, y, d], a, 0.9 - 0.5 * roll(), 0.7, 0.085 + 0.03 * roll(), 0.043 + 0.012 * roll(), 0xb4bf96, 0.95)
+    }
+  }
   // Loose pale spikes of small five-petalled flowers, mostly at either end.
   for (let i = 0; i < 10; i++) {
     const s = i % 3 ? (i % 2 ? 1 : -1) : 0.2,
@@ -419,7 +433,7 @@ function leafy(seed: number) {
       const a = j * 2.4,
         r = 0.018 + 0.04 * (1 - j / heads) + 0.008 * roll()
       const o: V3 = [u + r * Math.cos(a), y - 0.05 + (0.15 * j) / heads, z + r * Math.sin(a)]
-      const size = 0.016 + 0.008 * roll(),
+      const size = 0.02 + 0.009 * roll(),
         up = 0.25 + 0.5 * roll()
       parts.push(
         sheet(30, 2, (p, q) => {
@@ -446,7 +460,7 @@ function stretch(name: string, from: number, to: number) {
 function crown() {
   const k = new Carver()
   // The fruit and flowers are a casting, in src/sculptureSites.ts.
-  panel(k)
+  panel(k, 0xbca776, 0xcbc3a6)
   // Trellis between the spray and the fascia.
   k.board([-0.36, 4.12, 0.004], [0.36, 4.12, 0.004], [0.36, 5.1, 0.004], [-0.36, 5.1, 0.004], 'strip', 0xbdb9b0)
   k.board([-0.36, 3.63, 0.004], [0.36, 3.63, 0.004], [0.36, 4.12, 0.004], [-0.36, 4.12, 0.004], 'strip', 0xbdb9b0, [0, 0.5])
@@ -484,7 +498,7 @@ function mosaic() {
   return k.build('gallery mosaic')
 }
 
-function finish({ map, relief: slope }: Chart) {
+function chartFinish({ map, relief: slope }: Chart) {
   map.colorSpace = T.SRGBColorSpace
   for (const t of [map, slope]) {
     t.wrapS = T.RepeatWrapping
@@ -525,7 +539,7 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   frame.name = 'Galerie des boutiques'
   frame.position.set(face, 0, first)
   frame.rotation.y = -Math.PI / 2
-  const material = finish(charts)
+  const material = chartFinish(charts)
   const rise = (i: number) => (floorAt(first + (i + 1) * pitch) - floorAt(first + i * pitch)) / pitch
   const levels = [...Array(bays + 1)].map((_, i) => floorAt(first + i * pitch))
   const floor = new T.InstancedMesh(mosaic(), material, bays)
@@ -583,7 +597,8 @@ export function boutiques(scene: T.Scene, charts: Chart) {
       relief('galerie-pier', pier, 0, 0, 0, 1, 1, 1, 0xffffff)
       const z = first + i * pitch
       if (z > 128.05) {
-        relief('galerie-planter', planter, 0, 0, 0.004, 1, 1, 1, 0xffffff)
+        // Smooth cement, stained at the foot. A47099.
+        finish('coat', () => relief('galerie-planter', planter, 0, 0, 0.004, 1, 1, 1, 0xffffff))
         const flip = i % 2 ? -1 : 1
         relief('galerie-leaves-' + (i % 3), () => leafy(47099 + (i % 3)), 0, 0, 0, 1, 1, 1, 0xffffff, flip * 4)
       }
@@ -663,7 +678,7 @@ function promenade() {
     const b = Math.min(south, z + long),
       c = (z + b) / 2
     for (let r = 0; r < 2; r++)
-      flagstone(from + (r + 0.5) * w, floorAt(c) - 0.12, c, w - 0.005, 0.12, b - z - 0.005, [0xf0e8d6, 0xece4d2, 0xf3ebda][Math.floor(roll() * 3)])
+      flagstone(from + (r + 0.5) * w, floorAt(c) - 0.12, c, w - 0.005, 0.12, b - z - 0.005, [0xe8e5dd, 0xe3e0d7, 0xece9e1][Math.floor(roll() * 3)])
   }
   const mid = (north + south) / 2,
     l = south - north

@@ -12,6 +12,45 @@
    "75"
   ]
  },
+ "cca-illustration": {
+  "type": "photograph",
+  "title": "Pavilion of L’Illustration · door",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361424",
+  "shows": "Glazed door by Edgar Brandt between marble columns.",
+  "supports": [
+   "H"
+  ],
+  "licence": "Link only"
+ },
+ "cca-intransigeant": {
+  "type": "photograph",
+  "title": "Tower of L’Intransigeant",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361423",
+  "shows": "The newspaper’s tower beside the Grand Palais, with its walls of folded newspapers and crown of sails.",
+  "supports": [
+   "106"
+  ],
+  "licence": "Link only"
+ },
+ "cca-intransigeant-door": {
+  "type": "photograph",
+  "title": "Tower of L’Intransigeant · door",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361425",
+  "shows": "Relief over the door, iron gate by Edgar Brandt.",
+  "supports": [
+   "106"
+  ],
+  "licence": "Link only"
+ },
  "cca-porte": {
   "type": "photograph",
   "title": "Porte d’honneur",
@@ -19,7 +58,7 @@
   "date": "1925",
   "archive": "Canadian Centre for Architecture",
   "link": "https://www.cca.qc.ca/en/search/details/collection/object/361422",
-  "shows": "Edgar Brandt’s ironwork at the main entrance.",
+  "shows": "The main entrance from the south-east: pillars, carved craftsmen, screens, booths and Edgar Brandt’s iron gates. The sharpest picture of it.",
   "supports": [
    "H"
   ],
@@ -32,7 +71,20 @@
   "date": "1925",
   "archive": "Canadian Centre for Architecture",
   "link": "https://www.cca.qc.ca/en/search/details/collection/object/361426",
-  "shows": "The main entrance.",
+  "shows": "The last gateway of the east side from the north, with seven carved figures, its wall of dark panels, and the rose standards and cedars inside.",
+  "supports": [
+   "H"
+  ],
+  "licence": "Link only"
+ },
+ "cca-porte-iron": {
+  "type": "photograph",
+  "title": "Porte d’honneur · iron gates",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361421",
+  "shows": "Edgar Brandt’s gates and piers square on, seen from inside the fair.",
   "supports": [
    "H"
   ],

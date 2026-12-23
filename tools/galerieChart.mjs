@@ -16,7 +16,7 @@ const soot = new Float32Array(W * H).fill(1)
 // Slate in the plates, where the lacquer has the sky in it.
 const slate = [0.092, 0.118, 0.145],
   lacquer = [0.032, 0.033, 0.04],
-  gilt = [0.8, 0.65, 0.36],
+  gilt = [0.82, 0.72, 0.5],
   pale = [0.84, 0.75, 0.54],
   shade = [0.3, 0.2, 0.1],
   red = [0.36, 0.15, 0.07]
@@ -51,22 +51,22 @@ function patch(tile, u, y, ru, ry, wrap, paint, crevice) {
       tone.set(at[1], q * 3)
     }
 }
-// Thin gilt rods with a round stud in every opening.
+// Gilt rods, a seventh of their spacing wide, with a round stud in every opening.
 function lattice(tile, width, high, wrap) {
   patch(tile, width / 2, high / 2, width / 2, high / 2, wrap, (u, y) => {
     const row = y / trellis.bar,
       r = Math.abs(row - Math.round(row)) * trellis.bar
     const wear = 0.82 + 0.18 * noise(Math.floor(u / 0.04) + 57 * Math.round(row))
-    if (r < 0.0075)
+    if (r < 0.0095)
       return [
-        0.012 * Math.sqrt(1 - (r / 0.0075) ** 2) + 0.006,
-        mix(shade, gilt, 0.46 * wear * ease(0.0075, 0.003, r)),
+        0.012 * Math.sqrt(1 - (r / 0.0095) ** 2) + 0.006,
+        mix(shade, gilt, 0.72 * wear * ease(0.0095, 0.004, r)),
       ]
     const col = u / trellis.peg - 0.5,
       a = (col - Math.round(col)) * trellis.peg,
       b = (row - Math.floor(row) - 0.5) * trellis.bar,
-      d = Math.hypot(a, b) / 0.0135
-    if (d < 1) return [0.016 * Math.sqrt(1 - d * d) + 0.002, mix(shade, gilt, 0.46 * ease(1, 0.45, d))]
+      d = Math.hypot(a, b) / 0.0155
+    if (d < 1) return [0.016 * Math.sqrt(1 - d * d) + 0.002, mix(shade, gilt, 0.72 * ease(1, 0.45, d))]
     // The upright behind the studs.
     if (Math.abs(a) < 0.004) return [0.003, mix(lacquer, gilt, 0.35)]
     return null

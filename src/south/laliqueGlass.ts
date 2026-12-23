@@ -15,10 +15,10 @@ const middle = [
   lalique.z - (Math.cos(turn) * lalique.depth) / 2,
 ]
 const D = laliqueInside.dining
-// The glass over the hall is as bright as the baked daylight in the loft above it
-// makes it: about a seventh of the full white of its paint. The vase and the
-// plaster round the panes take the same share.
-export const loftLight = 0.15
+// The glass over the hall, as a share of the full white of its paint. In A46182S it
+// is the brightest thing in the hall, about half as bright again as the wall. The
+// vase and the plaster round the panes take the same share.
+export const loftLight = 0.3
 const n = (v: number) => v.toFixed(5)
 
 export function pressedGlass() {
@@ -130,7 +130,8 @@ export function pressedGlass() {
            totalEmissiveRadiance+=(.5*behind(p,back+1e-4)+.25*behind(p,normalize(back+vec3(.4,.35,-.4)))
              +.25*behind(p,normalize(back+vec3(-.4,-.25,.4))))*mix(.3,.075,up*up)*(.15+1.2*body);
            diffuseColor.rgb*=.2;
-           totalEmissiveRadiance*=${loftLight}*(1.+near*(.22*speck(stand*420.)+.16*speck(stand*170.)));
+           // In A46182S the vase is nearly as light as the wall and as warm as the room.
+           totalEmissiveRadiance*=vec3(1.95,1.8,1.5)*${loftLight}*(1.+near*(.22*speck(stand*420.)+.16*speck(stand*170.)));
          }`,
       )
   }

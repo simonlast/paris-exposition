@@ -75,7 +75,7 @@ export const displays: Record<string, string> = {
   WSStreet2: 'A recessed walk between small display cases',
   WSStreet3: 'A piano and its placard under the Pleyel sign',
   WSStreet4: 'A cut white front with closed curtains behind it',
-  WSStreet5: 'A pale head with a dark square, above dark closed curtains',
+  WSStreet5: 'A pale head with a framed panel, above dark closed curtains',
   WSStreet6: 'Closed curtains below the projecting shade',
 }
 

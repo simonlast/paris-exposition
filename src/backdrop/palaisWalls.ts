@@ -1,6 +1,7 @@
 import { Shape } from 'three'
 import { Finish, type Mass } from './mass.ts'
 import { balusters, boss, eggs, face, husks, laurel, shield, stamp } from './carved.ts'
+import { antinEnd, antinOpen, antinSide, stack, stairTower } from './antin.ts'
 import { vase } from './orders.ts'
 import { corner as hollowAt, hollows, wingFoot } from './palaisColumns.ts'
 
@@ -357,16 +358,13 @@ export const outline: Point[] = [
   [-243.6, -276.9],
   [-241, -253],
   [-236.8, -250],
-  [-232.1, -204.5],
-  [-229.5, -195.6],
-  [-195, -195.4],
-  [-186, -200.5],
-  [-187.5, -218.7],
+  ...antinEnd,
   [back, -218.7],
   [back, -175.5],
   ...[...river].reverse(),
 ]
 const atPorch = (i: number) => i === 1
+const firstAntin = outline.indexOf(antinEnd[0])
 const atWing = (i: number) => i === 0 || i === 2
 const urns = [90.2, 86.2, 74.1, 70.2, 58.2, 54.2, 42.3, 38.3]
 
@@ -657,9 +655,15 @@ function hollow(m: Mass) {
   }
 }
 
+function garden(m: Mass, draw: () => void) {
+  const front = m.fine
+  m.fine = m.garden ?? front
+  draw()
+  m.fine = front
+}
 export function walls(m: Mass) {
   m.open = underRoof(-45, -48.4, 14.2, floor, porchEdge, 94.4)
-  const solid = (i: number) => !atPorch(i) && !atWing(i)
+  const solid = (i: number) => !atPorch(i) && !atWing(i) && !antinOpen(i - firstAntin)
   sweep(m, outline, plinth, stone, Finish.stone, (i) => !atPorch(i))
   sweep(m, outline, wall, stone, Finish.stone, solid)
   crown(m, outline, (i) => !atPorch(i))
@@ -674,6 +678,8 @@ export function walls(m: Mass) {
     (i) => !atPorch(i),
     (length, i) => {
       if (atWing(i)) wing(m, i)
+      else if (i >= firstAntin && i < firstAntin + antinEnd.length - 1)
+        garden(m, () => antinSide(m, i - firstAntin, length))
       else if (corner(i)) shut(m, 0, length + 0.2, false)
       else side(m, length, false)
     },
@@ -704,4 +710,8 @@ export function walls(m: Mass) {
     })
   }
   m.open = undefined
+  garden(m, () => {
+    stairTower(m)
+    stack(m)
+  })
 }

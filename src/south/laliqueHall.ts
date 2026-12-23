@@ -221,6 +221,8 @@ function ring(
   depth: number,
   tone = (h: number) => h,
   count = sides,
+  // How dark the foot of a steep edge is, as the mould leaves it.
+  etch = 0,
 ) {
   const { y0, y1, r } = along(line)
   const parts: T.BufferGeometry[] = []
@@ -239,7 +241,9 @@ function ring(
           q = r(y)
         // Panels meet under the bars, so their relief ends there.
         const h = rise(u, v, k) * ease(0, 0.02, Math.min(u, 1 - u))
-        deep.push(tone(rise(u, v, k)))
+        const near = (du: number, dv: number) => rise(clamp(u + du / nu), clamp(v + dv / nv), k)
+        const steep = etch && Math.hypot(near(1, 0) - near(-1, 0), near(0, 1) - near(0, -1))
+        deep.push(tone(rise(u, v, k)) - etch * ease(0.06, 0.4, steep))
         const x = q * (Math.sin(a) + (Math.sin(b) - Math.sin(a)) * u) + h * depth * Math.sin(mid),
           z = q * (Math.cos(a) + (Math.cos(b) - Math.cos(a)) * u) + h * depth * Math.cos(mid)
         return [x, y, z]
@@ -272,9 +276,15 @@ function lip(r: number, y: number, n: number, out = 0.028) {
 const gathered = (h: number) => 0.04 + 0.44 * ease(0.14, 0.4, h) + 0.14 * ease(0.5, 0.95, h)
 const pressed = gathered
 export const lowerPanel = () =>
-  named('glazed press', fuse(...ring(R.lower as Point[], 24, 28, 190, lowerSprig, 0.012, pressed, 1)))
+  named(
+    'glazed press',
+    fuse(...ring(R.lower as Point[], 24, 28, 190, lowerSprig, 0.012, pressed, 1, 0.16)),
+  )
 export const upperPanel = () =>
-  named('glazed press', fuse(...ring(R.upper as Point[], 24, 28, 160, upperSprig, 0.013, pressed, 1)))
+  named(
+    'glazed press',
+    fuse(...ring(R.upper as Point[], 24, 28, 160, upperSprig, 0.013, pressed, 1, 0.16)),
+  )
 export function horsePair() {
   // A double moulding frames each panel.
   const frame = (u: number, v: number) => {
@@ -290,9 +300,10 @@ export function horsePair() {
         170,
         270,
         (u, v, k) => Math.max(frame(u, v), horse((k % 2 ? 1 - u : u) * 1.12 - 0.06, v * 1.08 - 0.04)),
-        0.018,
+        0.021,
         gathered,
         2,
+        0.34,
       ),
     ),
   )
@@ -351,9 +362,10 @@ export function vaseGlass() {
   parts.push(painted(new T.SphereGeometry(0.036, 12, 8).translate(0, 2.8, 0), frost(0.9)))
   return named('glazed press', fuse(...parts))
 }
-// Silvered bars that hold the panels, with a small stud at every joint.
+// Thin metal bars that hold the panels, with a small stud at every joint. In the plate
+// they are dark lines with a gleam along them, never pale strips.
 export function vaseMetal() {
-  const silver = 0xd2cfc2
+  const silver = 0x7f7c73
   const parts: T.BufferGeometry[] = []
   const at = (r: number, y: number, a: number): V3 => [r * Math.sin(a), y, r * Math.cos(a)]
   const hold = (line: Point[], sides: number, w: number) => {
@@ -373,14 +385,14 @@ export function vaseMetal() {
   }
   const hoop = (r: number, y: number, w = 0.007) =>
     parts.push(painted(new T.TorusGeometry(r, w, 5, 72).rotateX(Math.PI / 2).translate(0, y, 0), silver))
-  hold(R.foot as Point[], 8, 0.011)
-  hold(R.lower as Point[], 24, 0.007)
-  hold(R.upper as Point[], 24, 0.007)
-  hold(R.horses as Point[], 8, 0.008)
-  hold(R.reeds as Point[], 8, 0.007)
-  hold(R.a as Point[], 8, 0.008)
-  hold(R.b as Point[], 8, 0.007)
-  hold(R.c as Point[], 8, 0.006)
+  hold(R.foot as Point[], 8, 0.008)
+  hold(R.lower as Point[], 24, 0.005)
+  hold(R.upper as Point[], 24, 0.005)
+  hold(R.horses as Point[], 8, 0.0065)
+  hold(R.reeds as Point[], 8, 0.006)
+  hold(R.a as Point[], 8, 0.006)
+  hold(R.b as Point[], 8, 0.005)
+  hold(R.c as Point[], 8, 0.005)
   hoop(0.357, 0.006, 0.009)
   hoop(0.314, 0.146)
   hoop(0.484, 0.627)
@@ -391,33 +403,52 @@ export function vaseMetal() {
 }
 
 // ---------------------------------------------------------- floor and walls
-const stone = 0xd6ceba
+// Paler and less yellow than the walls: in A46182S its red is 1.7 times its blue where
+// the wall beside it has 2.3.
+const stone = 0xdfdacd
 function flags() {
   const tone = (x: number, _y: number, z: number) => {
     return shade(stone, 0.95 + 0.04 * (cloud(x * 5, z * 5) - 0.5))
   }
-  const field = (x0: number, x1: number, z0: number, z1: number) =>
+  const field = (x0: number, x1: number, z0: number, z1: number, tint = tone) =>
     sheet(
-      Math.round((x1 - x0) * 8),
-      Math.round((z1 - z0) * 8),
+      Math.max(1, Math.round((x1 - x0) * 8)),
+      Math.max(1, Math.round((z1 - z0) * 8)),
       (u, v) => [x0 + (x1 - x0) * u, 0.006, z1 + (z0 - z1) * v],
-      tone,
+      tint,
     )
+  const wall = half + 0.02
+  // A square of the floor between two sizes, in four strips.
+  const round = (inner: number, outer: number, tint = tone) => [
+    field(-outer, outer, inner, outer, tint),
+    field(-outer, outer, -outer, -inner, tint),
+    field(-outer, -inner, -inner, inner, tint),
+    field(inner, outer, -inner, inner, tint),
+  ]
+  // A polished slab under the block and a line of pressed tiles round it, both let in
+  // flush: the plate shows no edge that stands up.
+  const [slabHalf, ring, wide] = [0.76, 1.09, 0.0375]
+  const polished = (x: number, _y: number, z: number) =>
+    shade(0xc9bfa8, 0.97 + 0.06 * (cloud(x * 3 + 5, z * 3) - 0.5))
   const parts = [
-    field(-half - 0.02, half + 0.02, -half - 0.02, half - 0.02),
+    ...round(ring + wide, wall),
+    ...round(slabHalf, ring - wide),
+    field(-slabHalf, slabHalf, -slabHalf, slabHalf, polished),
     ...both.map((s) => field(Math.min(s * half, s * end), Math.max(s * half, s * end), -room, room)),
     // Through to the dining room.
     field(-opening.back, opening.back, -5.05, -half),
   ]
-  // A paler square round the block, and a line of pressed tiles round that.
-  parts.push(slab(0, 0.004, 0, 1.52, 0.012, 1.52, 0xc9bfa8))
-  const ring = 1.09
+  const [count, joint] = [28, 0.0022]
+  const pitch = (2 * ring) / count
   for (let k = 0; k < 4; k++)
-    for (let i = 0; i < 27; i++) {
-      const t = -ring + ((i + 0.5) / 27) * 2 * ring
-      const g = slab(t, 0.004, ring, 0.066, 0.008, 0.075, i % 2 ? 0xaeb0a2 : 0x8e9285)
-      parts.push(g.rotateY((k * Math.PI) / 2))
+    for (let i = 0; i < count; i++) {
+      const t = -ring + (i + 0.5) * pitch
+      const tile = (x0: number, x1: number, z0: number, z1: number, paint: number) =>
+        parts.push(field(x0, x1, z0, z1, () => paint).rotateY((k * Math.PI) / 2))
+      tile(t - pitch / 2 + joint, t + pitch / 2 - joint, ring - wide + joint, ring + wide - joint, i % 2 ? 0xbcbbab : 0xa9ab9c) // prettier-ignore
     }
+  // The bed that shows in the joints, a hair lower.
+  parts.push(...round(ring - wide, ring + wide, () => 0xb9b3a2).map((g) => g.translate(0, -0.0015, 0)))
   return named('glazed floor', fuse(...parts))
 }
 // Inner faces of the walls. They stand clear of the shell, so nothing flickers.
@@ -476,9 +507,7 @@ function wingRoom() {
     parts.push(
       sheet(8, 9, (u, v) => [s > 0 ? a + (b - a) * (1 - u) : a + (b - a) * u, low * v, s * room], paint),
     )
-  parts.push(
-    sheet(10, 14, (u, v) => [a + (b - a) * u, low, -room + 2 * room * v], shade(plaster, 0.96)),
-  )
+  parts.push(sheet(10, 14, (u, v) => [a + (b - a) * u, low, -room + 2 * room * v], shade(plaster, 0.96)))
   // Round the opening to the hall, on this side of its wall.
   const o = opening.side
   parts.push(slab(a - 0.005, opening.head, 0, 0.03, low - opening.head, 2 * room, paint))
@@ -614,28 +643,42 @@ function showcase() {
       parts.push(slab(x * (w / 2 - 0.01), foot, z * (d / 2 - 0.01), 0.02, head - foot, 0.02, 0x9f9c90))
   return named('glazed case', fuse(...parts))
 }
-// The chair in the corner: pale wood with a woven back, plain as far as it can be seen.
+// The chair in the corner: pale wood, and a high back covered in a figured stuff between
+// pale stiles. Dark scrolls can be told on it and nothing more, so they stay as faint as there.
 function hallChair() {
   const wood = 0xcfc4a8
+  const [wide, tall] = [0.36, 0.4]
+  const stuff = (x: number, y: number) => {
+    const [u, v] = [x / wide + 0.5, (y - 0.52) / tall]
+    // One S at each side, mirrored, with short curls that leave it.
+    const s = Math.abs(u - 0.5) * 2
+    const stem = Math.abs(s - 0.52 - 0.2 * Math.sin(v * 6.3 + 0.6))
+    const curl = Math.abs(Math.hypot((s - 0.3) * 0.8, ((v * 3) % 1) - 0.5) - 0.24)
+    const line = Math.max(1 - stem / 0.09, 0.8 * (1 - curl / 0.1), 0)
+    return mix(0xb3a582, 0x7d7054, 0.7 * ease(0, 0.7, line) + 0.25 * cloud(x * 60, y * 60))
+  }
+  const face = (z: number, turn: number) =>
+    sheet(36, 40, (u, v) => [(u - 0.5) * wide, 0.52 + tall * v, z], stuff).rotateY(turn)
   return fuse(
-    slab(0, 0.42, 0, 0.45, 0.05, 0.43, wood),
+    slab(0, 0.42, 0, 0.46, 0.055, 0.44, wood),
     ...both.flatMap((s) => [
       slab(s * 0.2, 0, 0.19, 0.036, 0.42, 0.036, wood),
-      slab(s * 0.2, 0, -0.195, 0.036, 0.86, 0.036, wood),
+      slab(s * 0.2, 0, -0.195, 0.04, 0.94, 0.036, wood),
     ]),
-    slab(0, 0.6, -0.195, 0.38, 0.25, 0.026, (x, y) =>
-      Math.sin(x * 90) * Math.sin(y * 90) > 0 ? 0xbdb08e : wood,
-    ),
+    slab(0, 0.51, -0.195, 0.38, 0.42, 0.022, wood),
+    face(-0.1835, 0),
+    face(0.2065, Math.PI),
   )
 }
 
-// The block under the vase: polished stone, clouded and flecked as in A46182S.
+// The block under the vase: even, polished stone, a little warmer than the floor. A46182S
+// shows a fine fleck and no clouds.
 function block() {
   const [b, h] = [base / 2, 0.333]
   const tone = (x: number, y: number, z: number) => {
-    const bed = cloud((x + z) * 5 + 3, y * 11 + (x - z) * 2)
-    const fleck = cloud((x - z) * 41 + 9, y * 47 + (x + z) * 17)
-    return mix(0xa8967a, 0xddd0b2, clamp(0.55 * bed + 0.75 * fleck - 0.12))
+    const bed = cloud((x + z) * 2.2 + 3, y * 3 + (x - z))
+    const fleck = cloud((x - z) * 61 + 9, y * 67 + (x + z) * 27)
+    return shade(0xdccfb4, 0.97 + 0.04 * (bed - 0.5) + 0.07 * (fleck - 0.5))
   }
   const face = (at: (u: number, v: number) => V3) => sheet(56, 24, at, tone)
   return named(

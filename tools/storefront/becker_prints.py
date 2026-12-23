@@ -209,7 +209,7 @@ place('shawl', rgb(40, 36, 40) * (1 + 0.07 * noise(300, 240, 0.8, 3) + 0.1 * noi
 place('gauze', rgb(86, 84, 80) * (1 + 0.1 * noise(200, 120, 0.7, 6))[..., None], 648, 1208)
 
 # Room: plaster, a dark skirting, worn boards and pale paint.
-place('wall', rgb(172, 178, 179) * (1 + 0.014 * noise(512, 512, 1.2) + 0.022 * noise(512, 512, 60))[..., None], 892, 908)
+place('wall', rgb(214, 218, 216) * (1 + 0.014 * noise(512, 512, 1.2) + 0.022 * noise(512, 512, 60))[..., None], 892, 908)
 place('skirt', rgb(44, 40, 38) * (1 + 0.06 * noise(64, 256, 9, 1))[..., None], 1408, 908)
 h, w = 512, 512
 im = np.empty((h, w, 3), np.float32)
@@ -337,7 +337,8 @@ for name, x, y, to in (('face', 644, 1622, None), ('wax', 888, 1700, None), ('ha
     if name in ('face', 'wax', 'hose'):
         # Collas has paler wax, with lids and lips only lightly tinted.
         base = np.median(im, (0, 1), keepdims=True)
-        im = (base + (im - base) * (0.62 if name == 'face' else 1)) * 0.6 + rgb(236, 214, 192) * 0.4
+        # The paint itself keeps most of its strength, or the lids look blank.
+        im = base * 0.6 + rgb(236, 214, 192) * 0.4 + (im - base) * (1.0 if name == 'face' else 0.6)
     place(name, im, x, y)
     if name == 'hair':
         place('dark', im * 0.32, x, y + d + 4)

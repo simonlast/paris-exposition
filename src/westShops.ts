@@ -89,7 +89,8 @@ export function pairedShop(
     }
     metal(-0.018, 0.538, -1.449, 2.18, 0.016, 0.03)
     metal(0, 3.74, -0.205, 2.22, 0.052, 0.066)
-    put(siegel, m.ceramic, 0xe9e3d5, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
+    // A dull rose in the autochrome A47154.
+    put(siegel, m.ceramic, 0xb7998c, offset - 0.054, 3.531, -0.178, 1.923, 0.421, 0.023)
     // Cheeks, wall cases and the figure on her couch, tools/storefront/siegel.mjs
     for (const { geometry, material } of m.siegel)
       put(geometry, material, 0xffffff, 0, 0, 0, stockScale, stockScale, stockScale)

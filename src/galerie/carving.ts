@@ -287,7 +287,8 @@ export function chestRing(y: number): [number, number][] {
 // fluted margins, with carved flowers below and above. The one toward the
 // shops is bright red.
 export const niche = { half: 0.37, low: 1.28, high: 3.25, depth: 0.16 }
-export function panel(k: Carver, color = 0xc1b088) {
+// Broad flat bars in cream, between margins that keep more of the gold. A47099.
+export function panel(k: Carver, color = 0xbca776, bars = color) {
   const back = -niche.depth,
     face = back + 0.085
   const { half } = niche
@@ -295,8 +296,8 @@ export function panel(k: Carver, color = 0xc1b088) {
   const inner = 0.225,
     low = 1.86,
     high = 2.8
-  for (let j = 0; j <= 4; j++) k.block(-inner + (j * 2 * inner) / 4, low, face, 0.026, high - low, 0.04, color, 0.95)
-  for (let j = 0; j <= 5; j++) k.block(0, low + (j * (high - low)) / 5 - 0.012, face + 0.004, 2 * inner, 0.024, 0.04, color)
+  for (let j = 0; j <= 4; j++) k.block(-inner + (j * 2 * inner) / 4, low, face, 0.037, high - low, 0.04, bars, 0.97)
+  for (let j = 0; j <= 5; j++) k.block(0, low + (j * (high - low)) / 5 - 0.02, face + 0.004, 2 * inner, 0.04, 0.04, bars)
   for (const s of [-1, 1]) {
     const u = s * (half + inner + 0.013) * 0.5
     k.block(u, 1.8, face - 0.006, half - inner - 0.013, 1.06, 0.05, color, 0.8)

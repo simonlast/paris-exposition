@@ -59,6 +59,10 @@ async function open(plain, size = {}, canvas = document.createElement('canvas'),
   return all
 }
 
+// Groups that the card chooses from have a number.
+const drawnWhole = ({ groups }, which) =>
+  groups.some(({ number, items }) => number === undefined && items.some(which))
+
 // Looks one way and then the other, with a store that cannot hold all of it.
 async function crowded(plain, told) {
   const it = await open(plain, { trees: 90, grass: 3000, houses: 8 })
@@ -270,7 +274,20 @@ export const cases = {
       await it.turn()
     }
     told['while they walk'] = { ms: +(ms / 40).toFixed(1) }
-    return { 'while they walk': await it.picture() }
+    const pictures = { 'while they walk': await it.picture() }
+    if (it.joined && drawnWhole(it.joined, ({ mesh }) => mesh.isInstancedMesh && mesh.count === 6000))
+      throw Error('The crowd is drawn whole')
+    // Half of them leave, and some come back.
+    for (const [name, count] of [
+      ['half are gone', 3000],
+      ['some are back', 4500],
+    ]) {
+      world.people.set.count = count
+      told[name] = await it.rest()
+      it.renderer.shadowMap.needsUpdate = true
+      pictures[name] = await it.picture()
+    }
+    return pictures
   },
   async 'added, moved and removed in every frame'(plain, told) {
     const it = await open(plain)
@@ -303,6 +320,30 @@ export const cases = {
     it.renderer.shadowMap.needsUpdate = true
     told['all gone'] = await it.rest()
     return { 'forty of them': mid, 'all gone': await it.picture() }
+  },
+  // The card is told where the sails are and has to choose finer steps as they come.
+  async 'moving in pieces'(plain, told) {
+    const it = await open(plain)
+    await it.ready
+    const { world } = it
+    const [sails] = world.moving
+    const home = sails.position.clone()
+    const pictures = {}
+    for (const [name, x, y, z, turn] of [
+      ['at home', 0, 0, 0, 3],
+      ['before the eye', 9.6, -5.2, 6.5, 4.1],
+      ['half gone', 13, -4, 5, 9.7],
+      ['home again', 0, 0, 0, 5.2],
+    ]) {
+      sails.position.set(home.x + x, home.y + y, home.z + z)
+      world.step(turn)
+      told[name] = await it.rest()
+      it.renderer.shadowMap.needsUpdate = true
+      pictures[name] = await it.picture()
+    }
+    if (it.joined && drawnWhole(it.joined, ({ chain }) => chain.includes(sails)))
+      throw Error('The sails are drawn whole')
+    return pictures
   },
   async 'the window changes'(plain, told) {
     const it = await open(plain)
