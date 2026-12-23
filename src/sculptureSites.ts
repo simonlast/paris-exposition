@@ -333,6 +333,7 @@ export const toned = new Set<string>([
   'clichy-sword',
   'lawn-nude',
   'clichy-marble',
+  'grand-palais-music',
   'court-elephant',
   'court-elephant-tusks',
 ])
@@ -502,6 +503,17 @@ const placed: Site[] = [
     y: salon.group.h,
     z: moved.z + salon.group.z + salon.group.d / 2,
     facing: 180,
+  },
+  {
+    // Labatut's Music on the avenue front, 1900. Plate 64 of Guerinet's album, through whose camera she was measured (log/2026-12-22-music.md).
+    name: 'Grand Palais · Music',
+    cast: 'grand-palais-music',
+    stuff: 'limestone',
+    x: -41,
+    y: 5.18,
+    z: -287.77,
+    facing: 90,
+    reach: 60,
   },
   {
     // A woman before a slab hung with leaves. Sculptor not known.
