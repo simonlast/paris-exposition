@@ -15,10 +15,10 @@ Lambert's gardens, the Ganterie, Pomone and the Place Clichy court. Furniture is
 | Raised walk before it | x 52 to 57.55, z 141.62 to 196.5, level with the Clichy platform |
 | La Maîtrise, centre | 40.90, 226.00. Front faces west. Steps, porches and lobbies in `src/maitriseSites.ts`, gardens round it in `src/maitriseGarden.ts` |
 | Steps south of it | top edge starts at 45.3, 236.3 and bows out to 238.6 at x 55.6 |
-| Mast on La Maîtrise's terrace | 51.6, 205.8, about 8 m high by its shadow, four stone arms on the diagonals, 2.3 m long. `mast` in `src/maitriseGarden.ts` |
+| Mast on La Maîtrise's terrace | Left out. It stood at 51.6, 205.8 in May and June (A45532S, the air photographs). A47099 of 24 September looks straight at that spot and shows open ground |
 | Third great jar | 45.5, 215.32, at the corner of the pavilion, behind the end of the fence |
 | White figure and the eight-sided lawn west of the steps | 36.2, 205.45. Outline `figureLawn` in `src/maitriseGarden.ts`, read from the aerial |
-| Clichy displays | 40.2, 159.7 and 39.95, 194.06, each 11.7 by 15.7 m. The southern one must stay out of the right edge of A45532S |
+| Clichy displays | 40.65, 159.7 and 40.1, 194.36, each 11.7 by 15.7 m. The southern one must stay out of the right edge of A45532S, which stops it going further south. A45499S and the spacing of the two roofs in the 1925 plan photograph would put it another 0.1 to 0.4 m south |
 | Lambert gardens | mirrored about -1.05, 172.4 |
 | Archer | 36.42, 170.3 |
 | Small pale woman | 37.1, 172.4 |
@@ -60,16 +60,21 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 ## Open
 
 - The bed between La Maîtrise and the wine tower is orange and knee high, but low and pink with an open path through it in A45532S (18 June). A47206S, from another month, has it high.
-- The mast's round head, and the back door side of number 42, are inferred.
+- The back door side of number 42 is inferred.
 
 The order to take these in is in [the record](../../critique/views/gardens-by-the-bridge.md).
 
 - The panes of Place Clichy carry `userData.shopGlass`, so the shop windows' mirrors take them over once that work is joined. Look at A45499S then: the plate shows the white figure and the fence in the corner window.
 - What the west and north windows of Place Clichy held cannot be made out. They repeat the pleats of the long window. Inferred.
-- Place Clichy's gallery is settled from A45571X, A45590 and A45568S, solved together. Two rows of pillars at x 47.8 and 50.55, and z 165.4, 169.95, 172.05 and 177.4; beam 3.34 m above the floor, roof 4.02. There is no third row: what looked like one is the eastern row. The lawn pavilion's red and gold posts stand 5.4 and 6.4 m from its middle. Don't fit any one of these cameras alone.
+- Place Clichy's gallery is settled from A45571X, A45590 and A45568S, solved together. Two rows of pillars at x 47.8 and 50.55, and z 165.4, 169.95, 172.05 and 177.4; underside of the beam at 3.34 m and roof at 4.02, both above the court and so 2.6 and 3.3 m above the gallery's own floor. There is no third row: what looked like one is the eastern row. The lawn pavilion's red and gold posts stand 5.4 and 6.4 m from its middle. Don't fit any one of these cameras alone.
+- Place Clichy is one smooth pale coat, with no joints or blotches (A45571X, A45499S): its two plaster colours are named `coat` in `src/finishes.ts`. The arcade's planters are 44 cm high and 1.46 m wide, read from A47099.
+- The camera of A45499S is fitted on the bridge's surveyed south-eastern pylon and the stone nude together. Keep the pylon in any new fit: without it the lens came out 6% too long and the pylon 17% too wide. The northern pavilion still lies 1.5% of the width too far right there, so it may stand 0.3 m too far east; the air photograph hints at the same.
+- Place Clichy's roof steps are its outline moved in by 1.45 and 2.75 m (`inset` in `src/clichy.ts`), measured on the cut corners in A45499S. Don't scale the outline: that makes the cut corners too long.
+- The drawing in the open screen on Place Clichy's roofs, a fountain between saplings, is traced in `screenRods` in `src/clichy.ts` from A45571X laid flat on its four clipped corners.
+- A47098, a fourth photograph, agrees with that gallery to a few centimetres once its camera stands on the raised walk. It gives the underside of the beam, the window heads of the southern pavilion, its door and the foot of its lettering, all within 15 cm of 3.4 m above the court. The seated figure stands at (49.14, 171.16), where the sight lines of A47098 and A45571X cross; its true pose, in profile and bent over raised knees, waits for the statues. Behind it in late September the lawn's red fence stands about 3 m further north than in A45571X of June, with a gap and a second piece beyond. We follow June.
 - The beds of Place Clichy's gallery (`beds` in `src/clichySites.ts`) stop for the way through. From the front: red pelargoniums, a grey-blue ribbon, then cannas and mixed flowers. A45571X.
 - The woman with the sword stands at (36.47, 170.5). A45568S and A45590 agree on it. In A45571X she then stands about 2% of the width too far right.
-- The mannequins in the Ganterie windows have painted wax faces now, all from one model. Their clothes are still plain up close. No photograph shows the windows on the garden side. There the grey curtain of the street windows is drawn across, `drawnCurtain` in `src/gantDisplay.ts`.
+- The mannequins in the Ganterie windows wear the carved head of the bridge's mannequins ([how](../../tools/storefront/heads/README.md)). Their clothes are still plain up close. No photograph shows the windows on the garden side. There the grey curtain of the street windows is drawn across, `drawnCurtain` in `src/gantDisplay.ts`.
 - The small stone post beside the woman with the sword is a fountain: a girl with raised arms under a scroll of flowers, on a disc over a round basin (A45568S, A45590). It is the casting `clichy-marble`. It is not a horned mask, although it looks like one at low resolution.
 - Lambert's great lawns and their kerb come down 16.5 cm to the court on the far side (`dip`, from A45568S and A45590). The turf by the small fountain and the woman with the sword is at y 0.14. The western lawn is taken to match.
 - The rosettes of the fence are eight white loops that cross, eight more behind, and a ringed boss, over swelling olive ground (`medallion()` in `src/lambertStand.ts`). A45571X shows them closest.
@@ -77,6 +82,9 @@ The order to take these in is in [the record](../../critique/views/gardens-by-th
 - The arcade's frieze is drawn by `tools/galerieChart.mjs`, one leaf at a time, for near and far alike. The great C is the brightest piece and is laid in small scales. The frontal plate and the text on it are in *La Construction moderne*, 6 September 1925, pages 577 and 578. Measure from them and link them only.
 - La Maîtrise's upper storeys are settled from A47095, A45572S and the air photograph together (`upper()` in `src/maitrise.ts`). The piers of the arcade still lie up to 13 pixels of 1,870 off in A45572S. The jars, the stair and the planting before the north wall were redone from it on 23 December.
 - The bank north of the great stair has two states. A45499S (18 June) shows mown turf with a row of dark red leaves along the top, as built. A45572S (22 June) shows it planted: dark red leaves, a line of pale blue flowers, then loose green plants down to a row of tilted pots along the kerb. Keep the turf, or A45499S loses its corner.
+- **The court is about 16 cm too high** between Lambert's lawns and the terrace. The wall under the windows of Place Clichy measures 0.98 to 1.06 m in A45499S and A45590, where we have 0.82, and both stairs have six risers. Lower the ground and lengthen the walls and stairs down to it; leave everything above the terrace alone.
+- Pomone's shell is cast in overlapping tilted sheets under its drawn fans and dots (A45588S), and its walls end in one line 1.42 m up, except at the stair towers. In CNAM-II-4 everything ochre looks black, so take no tones from it.
+- The kerb before the bank north of the great stair is old stone, with one broken block mended in pale mortar (`oldKerb` in `src/maitriseTrim.ts`). Its joints are placed from A45499S.
 - North of La Maîtrise the ground looks lower than the scene's too: the jars and the foot of the stair in A45572S sit 0.1 to 0.15 m high against its camera.
 - The grass north of La Maîtrise ends in a slant, from the stair to the marble box by the column (`turfFront` in `src/maitriseGarden.ts`). A45572S and A45532S agree to 0.3 m. It had been drawn square.
 - The walk west of La Maîtrise is level. A47206S, solved on the building alone, has the foot of the stair, the chairs halfway and the near chairs at one height within 15 cm. So the fall that A47095 shows is on the south side only, and still has one source.

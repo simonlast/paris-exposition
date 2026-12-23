@@ -21,64 +21,68 @@ They are **closed** now: heavy plain curtains hang just behind the glass, on the
 
 Plot 37, the smaller of D.I.M.'s two, is closed too: the photographs show 39.
 
-|      Plot | Shop                                          | Evidence | What we have                                                   | State         |
-| --------: | --------------------------------------------- | -------- | -------------------------------------------------------------- | ------------- |
-|         1 | A. A. Hébrard, bronzes and silver             | Partly   | Report V-XXXI: a vase and a basket. Marinot's glass            | closed        |
-|         2 | Lalique, glass                                | None     | Surviving pieces of 1925                                       | closed        |
-|         3 | Fourrures Blondell                            | Partly   | L'Illustration: mink cape. Herbst album, plate 35              | closed        |
-|         4 | Charles Bernel                                | None     |                                                                | closed        |
-|         5 | Fourrures Weil                                | Photo    | CNAM-XI-10                                                     | **done**      |
-|         6 | Jungmann and T. Corby                         | Photo    | CNAM-III-9. L'Illustration: interior with mirror. Herbst 12    | first version |
-|         7 | À la Reine d'Angleterre                       | Photo    | MAD-Florina. L'Illustration window. Rebuilt 22 December        | **done**      |
-|         8 | A. Leroy, Fourrures MAX                       | Photo    | CNAM-XI-23. L'Illustration: ermine cape                        | **done**      |
-|  9 avenue | Florina                                       | Photo    | MAD-Florina. Herbst 29. Rebuilt 22 December                    | **done**      |
-|   9 river | Le Bas Erès                                   | None     | Herbst 34                                                      | closed        |
-| 10 avenue | M. E. Duranton Fils                           | Photo    | Postcard Blog-Dufrene: whole front. A45530: shade, dark room   | front only    |
-|  10 river | E. Donion, prints                             | None     |                                                                | closed        |
-|        11 | Révillon, furs                                | Partly   | L'Illustration: papered interior with two figures by Imans     | closed        |
-| 12 avenue | Rustica on the plan, GIMEL on the sign        | Partly   | A45530. Herbst 13                                              | front only    |
-|  12 river | L'Art de l'Installation, lighting             | None     |                                                                | closed        |
-|        13 | Dupeyron, Fers émaillés                       | Photo    | CNAM-XI-17. Herbst 11                                          | **done**      |
-|        14 | Société des périodiques illustrés             | None     | Perhaps Herbst 27, Nos Loisirs                                 | closed        |
-| 15 avenue | Baignol & Farjon, pens                        | None     | The firm's nib cards survive                                   | closed        |
-|  15 river | P. Kiss, ironwork                             | Photo    | A45530: name and front. Clouzot 32: its grille and tables      | **done**      |
-|        16 | Sonia Delaunay and Heim                       | Photo    | CH-Simultane, MAD-Simultane, UB-Simultane                      | **done**      |
-|        17 | Librairie industrielle et des arts décoratifs | None     | Books it published are in libraries                            | closed        |
-| 18 avenue | A. & P. Dony                                  | None     |                                                                | closed        |
-|  18 river | Henri Miault                                  | None     |                                                                | closed        |
-|        19 | Delza                                         | Photo    | A45530. Mirrored in EALP 0 221. Trimmings remade 23 December   | second round  |
-|        20 | H. Vergne, furs                               | Partly   | L'Illustration: one coat                                       | closed        |
-|        21 | Tétard Frères, silver                         | Photo    | EALP 0 221. Herbst 3. Rebuilt 22 December                      | second round  |
-|        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5. Rebuilt 22 December                          | **done**      |
-| 23 avenue | L'Acropole                                    | Photo    | A47195, Maciet 309-20-39, CNAM-XI-26. Second round 22 December | second round  |
-|  23 river | Dentifrices Bi-Oxyne                          | None     |                                                                | closed        |
-|        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December     | **done**      |
-| 25 avenue | Gants Alexandre                               | Photo    | EALP 0 222, Maciet 309-20-39. Herbst 24                        | second round  |
-|  25 river | L. Charrière-Térechtchenko                    | None     |                                                                | closed        |
-| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Third round 23 December                 | **done**      |
-|  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                       | front only    |
-|        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                              | **done**      |
-|        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December            | **done**      |
-|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Third round 23 December                  | **done**      |
-|        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                      | closed        |
-| 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December                 | **done**      |
-|  31 river | Mannati                                       | None     | Herbst 10                                                      | closed        |
-| 32 avenue | Studio Manuel Frères                          | Partly   | At an angle in MAD-Avenue. The studio's portraits survive      | closed        |
-|  32 river | Devambez, prints                              | Partly   | Postcard CAR-2023.0.1486: front and name, a curtain            | front only    |
-| 33 avenue | Albert Cheuret, lamps                         | None     | Surviving lamps                                                | closed        |
-|  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8. Second round 22 December              | **done**      |
-|        34 | Pierre Imans, wax mannequins                  | Partly   | At an angle in MAD-Avenue. A trade card. Herbst 30             | closed        |
-|        35 | Guy Goguel                                    | None     |                                                                | closed        |
-|        36 | Mme Pangon, Le Batik Français                 | Photo    | CNAM-XI-15, MAD-Batik. Herbst 31. Second round 22 December     | **done**      |
-|    37, 39 | D.I.M.                                        | Photo    | 753. Front, piers and frieze from the plate, 22 December       | front done    |
-|        38 | Manteaux Salf                                 | None     |                                                                | closed        |
-|        40 | Redfern                                       | Partly   | A73764X. Herbst 28. Mannequins by Imans                        | closed        |
+|      Plot | Shop                                          | Evidence | What we have                                                           | State                         |
+| --------: | --------------------------------------------- | -------- | ---------------------------------------------------------------------- | ----------------------------- |
+|         1 | A. A. Hébrard, bronzes and silver             | Partly   | Report V-XXXI: a vase and a basket. Marinot's glass                    | closed                        |
+|         2 | Lalique, glass                                | None     | Surviving pieces of 1925                                               | closed                        |
+|         3 | Fourrures Blondell                            | Partly   | L'Illustration: mink cape. Herbst album, plate 35                      | closed                        |
+|         4 | Charles Bernel                                | None     |                                                                        | closed                        |
+|         5 | Fourrures Weil                                | Photo    | CNAM-XI-10                                                             | **done**                      |
+|         6 | Jungmann and T. Corby                         | Photo    | CNAM-III-9. L'Illustration: interior with mirror. Herbst 12            | first version                 |
+|         7 | À la Reine d'Angleterre                       | Photo    | MAD-Florina. L'Illustration window. Rebuilt 22 December                | **done**                      |
+|         8 | A. Leroy, Fourrures MAX                       | Photo    | CNAM-XI-23. L'Illustration: ermine cape                                | **done**                      |
+|  9 avenue | Florina                                       | Photo    | MAD-Florina. Herbst 29. Rebuilt 22 December                            | **done**                      |
+|   9 river | Le Bas Erès                                   | None     | Herbst 34                                                              | closed                        |
+| 10 avenue | M. E. Duranton Fils                           | Photo    | Postcard Blog-Dufrene: whole front. A45530: shade with the name, goods | **done**, goods read as shoes |
+|  10 river | E. Donion, prints                             | None     |                                                                        | closed                        |
+|        11 | Révillon, furs                                | Partly   | L'Illustration: papered interior with two figures by Imans             | closed                        |
+| 12 avenue | Rustica on the plan, GIMEL on the sign        | Photo    | A45530: boards, cards, cape, flowered cloth, door. Herbst 13           | **done**                      |
+|  12 river | L'Art de l'Installation, lighting             | None     |                                                                        | closed                        |
+|        13 | Dupeyron, Fers émaillés                       | Photo    | CNAM-XI-17. Herbst 11                                                  | **done**                      |
+|        14 | Société des périodiques illustrés             | Partly   | A45530: right half of its white front. Perhaps Herbst 27, Nos Loisirs  | front only                    |
+| 15 avenue | Baignol & Farjon, pens                        | None     | The firm's nib cards survive                                           | closed                        |
+|  15 river | P. Kiss, ironwork                             | Photo    | A45530: name and front. Clouzot 32: its grille and tables              | **done**                      |
+|        16 | Sonia Delaunay and Heim                       | Photo    | CH-Simultane, MAD-Simultane, UB-Simultane                              | **done**                      |
+|        17 | Librairie industrielle et des arts décoratifs | None     | Books it published are in libraries                                    | closed                        |
+| 18 avenue | A. & P. Dony                                  | None     |                                                                        | closed                        |
+|  18 river | Henri Miault                                  | None     |                                                                        | closed                        |
+|        19 | Delza                                         | Photo    | A45530. Mirrored in EALP 0 221. Trimmings remade 23 December           | second round                  |
+|        20 | H. Vergne, furs                               | Partly   | L'Illustration: one coat                                               | closed                        |
+|        21 | Tétard Frères, silver                         | Photo    | EALP 0 221. Herbst 3. Rebuilt 22 December                              | second round                  |
+|        22 | Lina Mouton                                   | Photo    | A47154. Herbst 5. Rebuilt 22 December                                  | **done**                      |
+| 23 avenue | L'Acropole                                    | Photo    | A47195, Maciet 309-20-39, CNAM-XI-26. Second round 22 December         | second round                  |
+|  23 river | Dentifrices Bi-Oxyne                          | None     |                                                                        | closed                        |
+|        24 | Becker fils                                   | Photo    | Collas-Becker, A47154. Herbst 19. Second round 22 December             | **done**                      |
+| 25 avenue | Gants Alexandre                               | Photo    | EALP 0 222, Maciet 309-20-39. Herbst 24                                | second round                  |
+|  25 river | L. Charrière-Térechtchenko                    | None     |                                                                        | closed                        |
+| 26 avenue | Siégel and Stockmann, mannequins              | Photo    | MAD-Siegel, Herbst-32. Fourth round 23 December                        | **done**                      |
+|  26 river | Paul-René                                     | Partly   | Postcard CAR-2023.0.1486: front and name                               | front only                    |
+|        27 | René Herbst                                   | Photo    | CNAM-XI-30, six more at MAD Paris                                      | **done**                      |
+|        28 | Pleyel                                        | Photo    | MAD-Pleyel, Esther-Pleyel. Second round 22 December                    | **done**                      |
+|        29 | Paul Dumas, printed cloth                     | Photo    | MAD-Dumas. Herbst 25. Gowns of real cloth, 23 December                 | **done**                      |
+|        30 | Société cotonnière et linière du Nord         | Partly   | At an angle in MAD-Avenue                                              | closed                        |
+| 31 avenue | Chaussures Cécil                              | Photo    | CNAM-XI-21. Herbst 6. Second round 22 December                         | **done**                      |
+|  31 river | Mannati                                       | None     | Herbst 10                                                              | closed                        |
+| 32 avenue | Studio Manuel Frères                          | Partly   | A47154: a framed panel over a pale band. Lettering unreadable          | closed                        |
+|  32 river | Devambez, prints                              | Partly   | Postcard CAR-2023.0.1486: front and name, a curtain                    | front only                    |
+| 33 avenue | Albert Cheuret, lamps                         | None     | Surviving lamps                                                        | closed                        |
+|  33 river | Francis Jourdain                              | Photo    | CNAM-Jourdain. Herbst 8. Second round 22 December                      | **done**                      |
+|        34 | Pierre Imans, wax mannequins                  | Partly   | At an angle in MAD-Avenue. A trade card. Herbst 30                     | closed                        |
+|        35 | Guy Goguel                                    | None     |                                                                        | closed                        |
+|        36 | Mme Pangon, Le Batik Français                 | Photo    | CNAM-XI-15, MAD-Batik. Herbst 31. Second round 22 December             | **done**                      |
+|    37, 39 | D.I.M.                                        | Photo    | 753. Front, piers and frieze from the plate, 22 December               | front done                    |
+|        38 | Manteaux Salf                                 | None     |                                                                        | closed                        |
+|        40 | Redfern                                       | Partly   | A73764X. Herbst 28. Mannequins by Imans                                | closed                        |
 
 So 23 shops have a usable photo, 10 are partly seen and 17 have none.
 
 "Herbst" with a number is a plate of René Herbst's album _Devantures, vitrines, installations de magasins à l'Exposition internationale des arts décoratifs_, 1925. We know the list of plates and hold only 18, 32 and 37. **A scan of that album is the most useful thing to find.** It would add pictures of at least five shops that have none or only a partial one.
 
 L'Art du Bois, Guélis, Élégances, Luce and Outillage stood in the Galerie des Boutiques or elsewhere. They are not bridge shops.
+
+Mannequins in Siégel, MAX, Reine d'Angleterre, Lina Mouton, Becker and Batik share four faces, `tools/storefront/heads`, after figures by Siégel and others that Thérèse Bonney photographed about 1925. No photograph of the bridge shows a face clearly, so which face stood where is inferred. How to use it: [shop goods](../../crafts/shop-goods.md), step 20.
+
+Clothes on the figures at Dumas, Lina Mouton (mauve, grey, rose), Siégel, MAX (white coat and cape), Becker, Batik and Weil are cut flat and fall over the body. `tools/storefront/worn.mjs` lets a cut fall, keeps the result in `.test/cloth` and puts it in the shop. The first fall of a garment takes minutes, later bakes seconds.
 
 Herbst's whole album is at [Gargantua](https://www.gargantuart.com), but full pages need a subscription and its terms forbid automated copying. Link to it only. Its table of plates names: 10 Mannati (B. Elkouken), 13 Gimel (W.-A. Crémier), 27 Nos Loisirs (Fenzy and Carreau, carved by Delabassé), 28 Redfern (Crémier, with Charles Bernel), 30 Imans (ironwork by Burkhalter), 34 Erès (ironwork by Charles-Raymond), 35 Blondell (stucco by Jean-Léon).
 
@@ -91,6 +95,7 @@ Look in books on the craft as well as in books on shops. Kiss's display was in a
 ## The curtains
 
 - To open a shop, take its line out of `closedBays`, build what the photograph shows, and give it its own text in `src/shopDisplays.ts`.
+- The cloth is real: `tools/storefront/curtains.mjs` hangs eight curtains and packs them in `src/curtains.bin`. To change one, edit its line in `leaves`, delete its file in `.test/cloth` and run the script.
 - `curtains()` takes the opening, the colour and where the cloth hangs. Two curtains meet near the middle, or one hangs behind each light of a divided front.
 - Where a plate shows the glass almost black (10 and 32 on the avenue, 37 from the south), the cloth is dark.
 - The cloth has no light of its own. The depth of a fold is in the vertex colours, everything else is the light of the street.

@@ -817,7 +817,7 @@ function sward(w: Weave) {
       : V(inside(tuft.x + reach * Math.cos(way)), -0.004, inside(tuft.z + reach * Math.sin(way)))
     const a = w.rnd() * 6.3,
       h = (0.019 + 0.016 * w.rnd() + 0.02 * w.rnd() ** 5) * (loose ? 0.8 : tuft.tall)
-    const half = 1.1 * (0.0021 + 0.0013 * w.rnd())
+    const half = 0.0018 + 0.0012 * w.rnd()
     const side = V(Math.cos(a), 0, Math.sin(a))
     // Many lie over their neighbours, trodden or cut and fallen, and close the
     // turf. Upright blades alone look like a brush.
@@ -828,9 +828,16 @@ function sward(w: Weave) {
       .add(V(w.jit(0.017), h * (1 - 0.62 * fallen), w.jit(0.017)))
       .addScaledVector(tuft.lean, loose ? 0 : 1)
       .add(V(Math.cos(falls) * 0.045 * fallen, 0, Math.sin(falls) * 0.045 * fallen))
-    const green = mix([0.235, 0.31, 0.135], [0.455, 0.535, 0.265], w.rnd())
+    // Several grasses grow together: a deep blue-green one, a fresh one and a
+    // yellower one. Every blade also turns another side to the light.
+    const sort = w.rnd()
+    const green = mix(
+      sort < 0.3 ? [0.2, 0.3, 0.165] : sort < 0.75 ? [0.27, 0.35, 0.13] : [0.36, 0.38, 0.14],
+      sort < 0.3 ? [0.38, 0.5, 0.27] : sort < 0.75 ? [0.47, 0.56, 0.22] : [0.59, 0.59, 0.27],
+      w.rnd(),
+    )
     const c =
-      w.rnd() < 0.03 + 0.07 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
+      w.rnd() < 0.02 + 0.05 * tuft.dry ? mix([0.44, 0.42, 0.22], [0.6, 0.56, 0.33], w.rnd()) : green
     const low = mix(c, shade, 0.22)
     const root = w.blade(at, side, -half, rank, low, 0.45, 0, 0)
     w.blade(at, side, half, rank, low, 0.45, 0, 0)
@@ -979,10 +986,10 @@ const broad = {
   pale: true,
   lean: 1.3,
   leaves: 20,
-  leaf: 0.04,
+  leaf: 0.037,
   height: 0.21,
-  dark: [0.08, 0.098, 0.064],
-  fresh: [0.31, 0.33, 0.235],
+  dark: [0.075, 0.1, 0.062],
+  fresh: [0.21, 0.255, 0.172],
 } as const
 const silver = {
   shoots: 7,
@@ -1024,7 +1031,7 @@ const species = {
   // The pale broad-leaved kind of A45549S, seen from the kerb. The heads of
   // `carpet` are few, and `pallid` has none.
   carpet: {
-    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 2, loose: true }),
+    grow: (w: Weave) => pelargonium(w, { ...broad, heads: 1 }),
     fine: 1.9,
     near: 5.5,
     coarse: 2,
@@ -1064,6 +1071,7 @@ const species = {
   ageratum: { grow: ageratum, fine: 2.4, near: 8, coarse: 4, forms: 3 },
   salvia: { grow: salvia, fine: 3, near: 10, coarse: 4, forms: 4 },
   bloodleaf: { grow: bloodleaf, fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
+  plumleaf: { grow: (w: Weave) => bloodleaf(w, true), fine: 2.6, near: 8, coarse: 2.6, forms: 3 },
   perilla: { grow: perilla, fine: 3, near: 9, coarse: 2, forms: 5 },
   sprig: { grow: sprig, fine: 2.4, near: 9, coarse: 3, forms: 5 },
   trailer: { grow: trailer, fine: 2.4, near: 9, coarse: 3, forms: 4 },
@@ -1164,6 +1172,31 @@ const species = {
         width: 0.029,
         dark: [0.034, 0.048, 0.033],
         fresh: [0.115, 0.145, 0.092],
+        bare: 0,
+        upright: 1,
+        depth: 0.4,
+      }),
+    // Blunt leaves as far as their outline can be told.
+    fine: 2.6,
+    near: 3,
+    plain: 12,
+    coarse: 2.4,
+    forms: 5,
+  },
+  // The same of a bay grown as a ball on a stem, its new leaves light. A45563S.
+  baySprig: {
+    grow: (w: Weave) =>
+      shrub(w, {
+        height: 0.17,
+        spread: 0.24,
+        leaders: 2,
+        shoots: 4,
+        leaves: 8,
+        length: 0.08,
+        width: 0.027,
+        dark: [0.05, 0.072, 0.033],
+        fresh: [0.13, 0.165, 0.068],
+        tip: [0.21, 0.25, 0.1],
         bare: 0,
         upright: 1,
         depth: 0.4,
@@ -1691,7 +1724,7 @@ const singles = new Set<Species>([
   'bamboo',
 ])
 // Neighbours in a bed differ close up. From afar they share one sketch.
-const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf'])
+const mixed = new Set<Species>(['pelargonium', 'ivyGeranium', 'ivyGreen', 'woodbine', 'woodbineTip', 'spindle', 'silver', 'greyleaf', 'bigleaf', 'privetSprig', 'darkSprig', 'roseSprig', 'bankleaf', 'fringe', 'foliage', 'carpet', 'claret', 'cream', 'pallid', 'salvia', 'dahlia', 'bushDahlia', 'aster', 'potTrail', 'edging', 'feather', 'creamleaf', 'broadleaf', 'begonia', 'bloodleaf', 'garland', 'bay', 'spray', 'caneRose', 'petunia', 'petuniaLate', 'marigold', 'phlox', 'crumbs', 'lowLeaves', 'boxShoot', 'perilla', 'sprig', 'trailer', 'edged', 'edgedLeaf', 'canna', 'wallRose', 'troughRose', 'cineraria', 'cinerariaLeaf', 'rhododendron', 'rhododendronGreen', 'flowerTrail', 'roundleaf', 'plumleaf'])
 // Too small to be missed in a window or beyond a hundred metres.
 const small = new Set<Species>([
   'edging',
@@ -1719,6 +1752,7 @@ const small = new Set<Species>([
   'lobelia',
   'ageratum',
   'bloodleaf',
+  'plumleaf',
   'dahlia',
   'bushDahlia',
   'petunia',
@@ -1803,7 +1837,7 @@ export function pelargoniumTub(
     shade: number,
     bloom = patch(a, out),
   ) =>
-    (r() < 0.42 + 0.75 * bloom ? flowers : green).push({
+    (r() < 0.24 + 1.05 * bloom ? flowers : green).push({
       x: x + Math.cos(a) * radius * out,
       y: at,
       z: z + Math.sin(a) * radius * out,
@@ -1830,11 +1864,11 @@ export function pelargoniumTub(
   const m = Math.round(34 * radius)
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
-    add(a, 0.93, rim - 0.02, 0.8 + 0.2 * r(), 0.75 + 0.25 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
+    add(a, 0.93, rim - 0.01, 0.8 + 0.2 * r(), 0.45 + 0.3 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
   }
   // One heavy cascade, in flower, and a sprig or two elsewhere. The rest of the
   // rim is clear.
-  const fall = Math.round(15 * radius)
+  const fall = Math.round(10 * radius)
   for (let i = 0; i < fall; i++) {
     const a = crest + 0.75 * (r() + r() - 1)
     add(a, 0.97, rim - 0.01, 0.95 + 0.25 * r(), 1.5 + 2.6 * r(), 0.12 * r(), 0.55)
@@ -1982,10 +2016,13 @@ export const tussockGLSL = `
   // The colour plates show greyer, quieter grass than one expects, with blue at
   // 0.8 to 0.9 of green (A47096S, A45691). Go part of the way, since the plates
   // veil colour.
-  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.9,.9,.76)); }
-  // Thin, dry places and fresh ones, and shaded hollows.
+  vec3 muted(vec3 c){ return mix(vec3(dot(c,vec3(.3,.6,.1))),c,vec3(.72,.72,.66))*vec3(1.04,1.03,1.18); }
+  // Thin places burnt pale and yellow by the summer, fresh ones, and shaded
+  // hollows. Lambert's lawn is patched like this at every size from a hand to
+  // a few steps (A47096S).
   vec3 grassTone(vec4 t,float amount){
-    return mix(vec3(1.),mix(vec3(1.27,1.2,1.16),vec3(1.07,1.14,1.13),t.w)*mix(.9,1.07,t.x),amount);
+    float fresh=smoothstep(.3,.68,t.w+.22*(t.x-.5));
+    return mix(vec3(1.),mix(vec3(1.6,1.45,1.06),vec3(1.06,1.12,.88),fresh)*mix(.9,1.07,t.x),amount);
   }
 `
 const tuftPixels = 256
@@ -2000,7 +2037,13 @@ export const turfGLSL = `
     vec2 b=textureGrad(turfMap,turn*p/.93+.21,turn*dx/.93,turn*dy/.93).rg;
     return mix(a,b,smoothstep(.42,.58,pick))*vec2(1./.425,1.);
   }
-  vec3 dried(vec3 c,float dry){ return mix(c,vec3(1.18,1.,1.05)*c,smoothstep(.25,.8,dry)); }
+  // The colour of every painted blade: from blue-green to yellow, some straw,
+  // and in the gaps the brown of old cuttings.
+  vec3 dried(vec3 c,vec2 mown){
+    c*=mix(vec3(.72,.96,.8),vec3(1.12,1.1,.76),smoothstep(.04,.26,mown.y));
+    c*=mix(vec3(1.),vec3(1.3,1.05,1.15),smoothstep(.3,.8,mown.y));
+    return mix(vec3(.16,.15,.075)*(c.g/.14),c,smoothstep(.1,.55,mown.x));
+  }
 `
 let tufts: T.DataTexture | undefined
 export function tussocks() {
@@ -2235,7 +2278,13 @@ function beddingMaterial(clock: { value: number }) {
           // Real leaves in the sun return some red and blue with their green: about 3 parts
           // of red and 1.5 of blue to 4 of green for box and chestnut.
           float grey=dot(tissue,vec3(.35,.6,.05));
-          tissue=mix(tissue,vec3(grey),.2*blade*(1.-petal)*step(tissue.r,tissue.g));
+          float leafy=blade*(1.-petal)*step(tissue.r,tissue.g);
+          // Grey-green and cream-edged leaves stay grey (A45549S).
+          float sage=smoothstep(.56,.68,tissue.b/max(.004,tissue.g));
+          tissue=mix(tissue,vec3(grey),.2*leafy);
+          // In the sun of A47096S leaves come out olive: as much red as green, and
+          // half the blue, once the haze of the plate is taken off.
+          tissue*=mix(vec3(1.),mix(vec3(.92,.86,.7),vec3(.96,.94,.92),sage),leafy);
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
@@ -2243,7 +2292,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.29+.12*net.z+.14*net.x;`,
+          if(blade>.5 && vPlant.y<.5 && gl_FrontFacing) roughnessFactor=.29+.12*net.z+.14*net.x+.32*smoothstep(1.15,1.5,diffuseColor.r/max(.004,diffuseColor.g));`,
         )
         // Blades and stalks are too thin to have a dark side.
         .replace(
@@ -2287,8 +2336,13 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*(max(0.,-facing)*.66+.12+glow);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
-          // Sunlit lawns are a third to a half as bright as the paving (A45499S, A45572S).
-          reflectedLight.directDiffuse*=mix(1.,.72,turf);
+          // Sunlit lawns are about half as bright as the paving (A45499S, A45572S,
+          // and more in A47096S).
+          reflectedLight.directDiffuse*=mix(1.,1.2,turf);
+          #if NUM_DIR_LIGHTS > 0
+            // Against the sun its light comes through the blades.
+            reflectedLight.directDiffuse+=turf*open*glow*.8*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
+          #endif
           float sky=mix(.09,1.,open*open);
           reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? 2.1 : .5),.06,turf);`,
         )

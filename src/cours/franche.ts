@@ -135,15 +135,18 @@ function longSlope(f: Form) {
   // Boarding under the shingles, seen dark from below and warm in the hall.
   // Two skins, so that no sun comes through where they meet the walls.
   const n = 44
-  for (const [h, tone, face] of [
-    [-0.012, 0x6e675c, 1],
-    [-0.09, beam, -1],
-  ] as [number, number, number][])
-    for (let i = 0; i < n; i++) {
-      const a = (roof.eave * i) / n,
-        b = (roof.eave * (i + 1)) / n
-      const p = Math.min(wide(a), roof.verge),
-        q = Math.min(wide(b), roof.verge)
+  // The one between is wider and laid half a board off, for the pinpricks of
+  // daylight that the seams and hips of the lowest let through.
+  for (const [h, tone, face, off] of [
+    [-0.012, 0x6e675c, 1, 0],
+    [-0.05, 0x2a2119, -1, 0.5],
+    [-0.09, beam, -1, 0],
+  ])
+    for (let i = -off; i < n; i++) {
+      const a = (roof.eave * Math.max(0, i)) / n,
+        b = (roof.eave * Math.min(n, i + 1)) / n
+      const p = Math.min(wide(a) + 0.2 * off, roof.verge),
+        q = Math.min(wide(b) + 0.2 * off, roof.verge)
       const cut = (x: number, z: number) => inHood(x, z)
       const zones: P[] = []
       // Cut the boards back where the hood opens the roof.

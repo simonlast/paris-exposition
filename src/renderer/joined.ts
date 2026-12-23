@@ -889,14 +889,15 @@ function parcelOf(gl: WebGL2RenderingContext, groups: Group[]) {
 }
 
 // The shapes as they were built are not needed again once they are joined, unless
-// something that is drawn by itself uses them too.
+// something that is drawn by itself uses them too, or will (`scene.userData.later`).
 function forget(scene: T.Scene, shapes: Iterable<T.BufferGeometry>) {
   const kept = new Set<unknown>()
-  scene.traverse((o) => {
-    const { geometry } = o as T.Mesh
-    if (!geometry) return
-    for (const a of [geometry.index, ...Object.values(geometry.attributes)]) if (a) kept.add(a.array)
-  })
+  const keep = (geometry?: T.BufferGeometry) => {
+    if (geometry)
+      for (const a of [geometry.index, ...Object.values(geometry.attributes)]) if (a) kept.add(a.array)
+  }
+  scene.traverse((o) => keep((o as T.Mesh).geometry))
+  ;((scene.userData.later ?? []) as T.BufferGeometry[]).forEach(keep)
   for (const { index, attributes } of shapes)
     for (const a of [index, ...Object.values(attributes)])
       if (

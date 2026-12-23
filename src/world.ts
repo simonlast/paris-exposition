@@ -18,6 +18,7 @@ import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
+import { loadFloor } from './renderer/floor'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture } from './foliage'
@@ -27,8 +28,11 @@ import { sunOnly } from './renderer/cast'
 import { housed, prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
+import { again } from './arrive.ts'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
+import { poolPictures } from './renderer/around.ts'
+import { waterUniforms } from './renderer/water.ts'
 import { riverSurface } from './renderer/river'
 import {
   riverInView,
@@ -94,13 +98,14 @@ export async function world(
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   // Three counts the pictures of both stages together but warns by the limit of one. That
   // is a message for every draw with much light on it. Each stage has its own check.
-  renderer.capabilities.maxTextures = renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
+  renderer.capabilities.maxTextures =
+    renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
   const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
     await Promise.all([
       streetMaterials(),
-      new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL),
+      again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
       foliageTexture(renderer),
       loadShelter(shelterURL),
       loadBounce(bounceURL),
@@ -110,7 +115,8 @@ export async function world(
       loadCity(),
       loadReliefs(),
       loadSculpture(opening, lightStatues),
-      loadCloth(),
+      again(loadCloth),
+      loadFloor(),
     ])
   probe?.end()
   probe?.begin('setup')
@@ -125,7 +131,7 @@ export async function world(
     plainScale = new T.Vector4(1, 1, 0, 1)
   // The colour that the bounced light was baked with.
   const bakedSun = new T.Color(0xffefd9)
-  const hazySun = new T.Color(0xfff5e6)
+  const hazySun = new T.Color(0xfffaf2)
   const { water, mirror, reflection } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
@@ -189,6 +195,7 @@ export async function world(
   const reflectWindows = windowMirrors(
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
+  const aroundPools = poolPictures(scene)
   drawAlike(scene)
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
@@ -288,6 +295,19 @@ export async function world(
   let arriving = !!opening
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
+  // Whether a pool near the eye still waits for its picture.
+  let poolsLeft = true
+  const stepPools = (light: string, still: boolean, seconds: number) =>
+    aroundPools.step({
+      renderer,
+      scene,
+      eye: camera,
+      frustum,
+      light,
+      still,
+      busy: arriving,
+      plant: (eye, all) => advanceTrees(seconds, eye, all),
+    })
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''
@@ -374,7 +394,12 @@ export async function world(
       scene.environmentIntensity = lighting.environment
       sky.align(lighting.sun, lighting.haze)
       air.uniforms.mist.value = lighting.mist
-      sky.held.value = lens ? 0.74 : 1
+      // Under haze a photograph's sky is printed to the tone of the plates, hardly
+      // lighter than pale stone, whatever the exposure of the ground. On a clear day
+      // its clouds are as white as the walls.
+      const stops = lens ? T.MathUtils.clamp(lens.ev ?? greyDay(lens.id), -1, 0.6) : 0
+      const hazy = T.MathUtils.smoothstep(lighting.haze, 0, 0.1)
+      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * 2 ** -stops, hazy) : 1
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -405,7 +430,7 @@ export async function world(
       sun.intensity = lighting.strength
       // Thin cloud mixes the sun with the white of the sky round it. The roads of A47920
       // and A45492, both under a haze, are an eighth cooler than under a clear sun.
-      sun.color.set(lens?.id ? 0xffefd9 : daylight.colour)
+      sun.color.set(daylight.colour)
       if (lens?.id) sun.color.lerp(hazySun, T.MathUtils.smoothstep(lighting.haze, 0.15, 0.4))
       // Most of the bounce began as sunlight, the rest as skylight.
       const tint = air.bounceTint.value.setRGB(
@@ -428,6 +453,8 @@ export async function world(
     // while nobody moves.
     if (complete && !late.left() && !moved) {
       complete = false
+      aroundPools.renew()
+      poolsLeft = true
       detailSun.update(renderer, scene, sun)
       passageSun.update(renderer, scene, sun)
       drawSite(renderer)
@@ -445,6 +472,16 @@ export async function world(
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
     if (moved || relit) frustum.setFromProjectionMatrix(projection)
+    // Now and then the water stirs. A comparison shows it at rest.
+    waterUniforms.breeze.value = seconds
+    // What stands round the nearest pools, for the water to mirror.
+    if (moved || relit || poolsLeft) {
+      probe?.begin('pools', gl)
+      water.material.uniforms.indirect.value = true
+      poolsLeft = stepPools(light, !!lens, seconds)
+      water.material.uniforms.indirect.value = false
+      probe?.end()
+    }
     const walls = eyeOccluders(scene, camera, frustum),
       cover = eyeCover(scene, camera)
     advanceTrees(seconds, camera.position, frustum, (box) => cover.hidden(box) || !!walls?.hidden(box))

@@ -20,11 +20,14 @@ import { outer } from './outer/plan.ts'
 import { asie, casts as asieCasts, fromAsie } from './albert/asiePlan.ts'
 import { floorAt, galerie } from './galerie/layout.ts'
 import { bearing as italyBearing, front as italyFront, nicheStatue } from './italy/plan.ts'
-import { bernard, bernardPanels, decorators, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { bernard, bernardPanels, decorators, dutchEnd, galleryStatues, line, pitch } from './south/towerSites.ts'
+import { upperHall } from './belgianCrown.ts'
+import { belgianSteps, honourGate, honourPlace, honourWidth } from './model.ts'
 import { carvings, intransigeant } from './intransigeant/plan.ts'
 import { body as weekly, illustration, medallion } from './illustration/plan.ts'
-import { honourGate, honourPlace, honourWidth } from './model.ts'
 import { rhythm, size } from './cours/plan.ts'
+import { nancyCasts, nancyPylons } from './south/nancySites.ts'
+import { airRelief } from './south/sevresSites.ts'
 import { axis, frames as courtFrames } from './south/courtSites.ts'
 import { frieze, ground, janniot, rise, salon } from './south/hotelSites.ts'
 import { bowCentre, bowRadius, pavilion, pediment, site as petit } from './petit/plan.ts'
@@ -42,10 +45,12 @@ type Look = {
   // the colour of its figures. For panels whose ground is dark between figures.
   ground?: [number, number]
   runs?: number
+  // Height in metres of the coarse grain of plaster, which also takes its shine away.
+  tooth?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
   // Painted another colour below this height, in metres.
-  low?: { under: number; colour: number }
+  low?: { under: number; colour: number; hollow?: number }
 }
 export const stuffs = {
   // The Lambert garden bronzes read as pale grey-green in both June plates.
@@ -100,6 +105,15 @@ export const stuffs = {
     roughness: 0.84,
     metalness: 0,
     weather: 0.8,
+  },
+  // The clay of the Dutch panels, between its sunlit face in A46154 and its shaded one in A45489.
+  terracotta: {
+    colour: 0xbfa287,
+    bloom: 0xc9ae95,
+    hollow: 0x8a6c55,
+    roughness: 0.92,
+    metalness: 0,
+    weather: 0,
   },
   // Limestone of the Petit Palais after 25 years of coal smoke.
   sooty: {
@@ -223,6 +237,16 @@ export const stuffs = {
     metalness: 0,
     weather: 0.3,
   },
+  // Carved oak, gilt and painted, a little rubbed.
+  turnerGilt: {
+    colour: 0x8d7a55,
+    bloom: 0xc9b98f,
+    hollow: 0x1c1b1c,
+    roughness: 0.46,
+    metalness: 0.12,
+    weather: 0.05,
+    painted: true,
+  },
   // Glazed tiles of the Maison de Tous, with the figures in ochre render.
   tousTile: {
     colour: 0x6f6d80,
@@ -283,12 +307,12 @@ export const stuffs = {
   arcadePlaster: {
     colour: 0xb7b09c,
     bloom: 0xc3bdac,
-    hollow: 0x968a6e,
+    hollow: 0x665a40,
     roughness: 0.84,
     metalness: 0,
     weather: 0.45,
-    // The panel below the bunch is yellower than the bunch and about as light (A45572S).
-    low: { under: 2, colour: 0xbda671 },
+    // Cream over gold in the panel below: the gold shows in every hollow (A47099 enlarged, A45572S).
+    low: { under: 2, colour: 0xc6bb97, hollow: 0x7d5f2e },
   },
   // Cream paint with old gold left in the hollows.
   gilt: {
@@ -459,15 +483,9 @@ export const stuffs = {
     weather: 0.4,
   },
   // The same lime where the plate gives the tones.
-  limePlate: {
-    colour: 0xd9cfb4,
-    bloom: 0xe0d7bf,
-    hollow: 0xc0b294,
-    roughness: 0.92,
-    metalness: 0,
-    weather: 0.12,
-    painted: true,
-  },
+  limePlate: { colour: 0xd9cfb4, bloom: 0xe0d7bf, hollow: 0xc0b294, roughness: 0.92, metalness: 0, weather: 0.12, painted: true },
+  // Pale plaster of Nancy's ironworkers, with the tones of the plate.
+  nancyPlaster: { colour: 0xe0ddd7, bloom: 0xe7e5e0, hollow: 0xb7b2a9, roughness: 1, metalness: 0, weather: 0.12, painted: true, tooth: 0.0022 },
 } as const satisfies Record<string, Look>
 export type Stuff = keyof typeof stuffs
 export type Site = {
@@ -489,11 +507,13 @@ export type Site = {
   reach?: number
 }
 // Casts with name-tone.webp: Janniot's and Bernard's from the photograph's own light and
-// shade (tools/sculpture/plate.py, tools/bernard), the others from years outdoors (plate/patina.py).
+// shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
 export const toned = new Set<string>([
   'bernard-left',
   'bernard-middle',
   'bernard-right',
+  'classe-seven-left',
+  'classe-seven-right',
   'janniot-goujon',
   'nympheas-girl',
   'dejean-accueil',
@@ -592,8 +612,33 @@ const dancers = (
     }
   }),
 )
+// The two white slabs beside the door of class 7 (tools/class_seven_relief.py). No plate shows
+// the wall across the court, whose slabs stay plain.
+const slabs = (['left', 'right'] as const).map((side): Site => ({
+  name: 'Decorators’ court · Carved slab, ' + side,
+  cast: 'classe-seven-' + side,
+  stuff: 'limestone',
+  x: decorators.middle + decorators.carved[side],
+  y: decorators.carved.foot,
+  z: decorators.north - decorators.carved.sunk,
+  facing: 0,
+  reach: 45,
+}))
 const placed: Site[] = [
   ...dancers,
+  ...slabs,
+  // The arms of Elizabeth I, carved by Laurence Turner, over the way from the British hall of
+  // honour to the gallery (A47908). Its board is in britishRooms.ts.
+  {
+    name: 'Britain · Arms of Elizabeth I',
+    cast: 'elizabeth-arms',
+    stuff: 'turnerGilt',
+    x: -39.413,
+    y: 5.155,
+    z: -88.964,
+    facing: 95.71,
+    reach: 40,
+  },
   ...tousCasts,
   // The nude with mallet and chisel on the pylon of the Cour des Métiers. Two plates show
   // two faces and the same carving on both, so it stands on all four.
@@ -653,7 +698,7 @@ const placed: Site[] = [
       y: floorAt(z) + 1.273,
       z,
       facing: back ? 90 : -90,
-      reach: 26,
+      reach: 45,
     }
   }),
   {
@@ -763,6 +808,7 @@ const placed: Site[] = [
   ...hallCasts(),
   ...nicheStatues(),
   ...courtFigures(),
+  ...dutchPanels(),
   ...africaCasts.map(({ cast, u, v, y, bearing }): Site => {
     const [x, z] = fromAfrica(u, v)
     return {
@@ -812,6 +858,11 @@ const placed: Site[] = [
       mirrored,
     }
   }),
+  // The ironworkers of Nancy: over both portals, seen from outside and from the ring, and the
+  // middle of the same frieze on the two sides of the ring that lead to the wings.
+  ...nancyCasts.map((cast): Site => ({ name: 'Nancy · Ironworkers', stuff: 'nancyPlaster', reach: 60, ...cast })),
+  ...nancyPylons.map((cast): Site => ({ name: 'Nancy · Pylons', stuff: 'nancyPlaster', reach: 45, ...cast })),
+  { name: 'Sèvres · The boy of the air', stuff: 'nancyPlaster', reach: 40, ...airRelief },
   // Silvestre's three panels over the doors of the architects' club.
   ...clubCasts.map(({ cast, name, u, v, y, bearing }): Site => {
     const { x, z, bearing: turn } = outer.Club
@@ -1033,6 +1084,22 @@ function courtFigures(): Site[] {
   }))
 }
 
+// The terracottas either side of « Le Poète », A46154 and A47175S.
+function dutchPanels(): Site[] {
+  const { x, scale, face, panels, foot } = dutchEnd
+  return ['west', 'east'].map((side, i) => ({
+    name: 'Pays-Bas · ' + side + ' panel',
+    cast: 'dutch-' + side,
+    stuff: 'terracotta',
+    x: line.west.post + x + panels[i] * scale,
+    y: foot * scale,
+    z: line.west.start + 3 * pitch + face + 0.009 * scale,
+    facing: 0,
+    scale,
+    reach: 40,
+  }))
+}
+
 // Over the doors of the Horticulture hall.
 function hallCasts(): Site[] {
   return casts.map(({ cast, out, side, y }) => {
@@ -1182,13 +1249,17 @@ function newspaperTower(): Site[] {
 // apart, so which one stands where is inferred there.
 function belgianFrieze(): Site[] {
   // Front of the upper hall, on its axis, in world metres.
-  const x = 23.617,
-    y = 10.676,
-    z = -128.809,
-    turn = -84.29
-  const site = (cast: string, across: number, up: number, out: number, side: number): Site => {
+  const { wide, high, deep } = upperHall
+  const turn = -84.29,
+    way = turn * (Math.PI / 180)
+  const x = 22.254 + deep * upperHall.front * Math.sin(way),
+    y = 10.676 * high,
+    z = -128.673 + deep * upperHall.front * Math.cos(way)
+  const site = (cast: string, right: number, rise: number, out: number, side: number): Site => {
+    const across = right * (side ? deep : wide),
+      up = rise * high
     const a = (turn + side) * (Math.PI / 180),
-      [half, middle] = side ? [5.55, 7.14] : [0, 0]
+      [half, middle] = side ? [5.55 * wide, 7.14 * deep] : [0, 0]
     // Along the front, then round the corner on to one of the long sides.
     const b = turn * (Math.PI / 180),
       s = Math.sign(side)
@@ -1202,6 +1273,7 @@ function belgianFrieze(): Site[] {
       y: y + up,
       z: z - u * Math.sin(b) + v * Math.cos(b) - across * Math.sin(a) + out * Math.cos(a),
       facing: turn + side,
+      scale: high,
       // The camera of A47136S sees the front from 60 m.
       reach: side ? 45 : 90,
     }
@@ -1210,7 +1282,7 @@ function belgianFrieze(): Site[] {
   const sides = [-90, 90].flatMap((side) =>
     SIDE.map(([cast, depth, up, scale]) => ({
       ...site(cast, Math.sign(side) * (depth - 7.14), up, 0, side),
-      ...(scale && { scale }),
+      ...(scale && { scale: scale * high }),
     })),
   )
   return [...front, ...sides, ...towerGroups()]
@@ -1220,18 +1292,23 @@ function belgianFrieze(): Site[] {
 // plate: draped figures close together. Only their mass, height and place are
 // known, so they carry no face, hand or fold (tools/sculpture/mass.py).
 function towerGroups(): Site[] {
+  const { tower } = belgianSteps
   const turn = -84.29 * (Math.PI / 180)
-  const at = (cast: string, x: number, y: number, z: number, yaw: number, scale: number): Site => ({
-    name: 'Belgique · tower group',
-    cast: 'belgian-' + cast,
-    stuff: 'bronze',
-    x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
-    y,
-    z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
-    facing: -84.29 + yaw,
-    scale,
-    reach: 30,
-  })
+  const at = (cast: string, across: number, up: number, deep: number, yaw: number, scale: number): Site => {
+    // Set on the tower where `belgium` puts it.
+    const [x, y, z] = [0.876 * across, 0.865 * up, tower.front + 0.83 * (deep + 33.43)]
+    return {
+      name: 'Belgique · tower group',
+      cast: 'belgian-' + cast,
+      stuff: 'bronze',
+      x: 22.254 + x * Math.cos(turn) + z * Math.sin(turn),
+      y,
+      z: -128.673 - x * Math.sin(turn) + z * Math.cos(turn),
+      facing: -84.29 + yaw,
+      scale: 0.87 * scale,
+      reach: 30,
+    }
+  }
   const [front, back] = [-34.45, -38.93]
   return [
     at('mass-one', -4.3, 24.65, front, -8, 2.05),

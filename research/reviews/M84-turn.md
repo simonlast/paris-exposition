@@ -1,6 +1,6 @@
 # Pomone · marks around the June turn
 
-Roger Dumas’s [A45587S](../../public/photos/full/A45587S.jpg) and [A45588S](../../public/photos/full/A45588S.jpg) from 22 June 1925 record the same pattern around two corners. The [plaster study](M79-plaster.md) discusses the material evidence. These two exposures share a station. They help separate real detail from plate damage but cannot show relief, colour or sheen reliably.
+Roger Dumas’s [A45587S](../../public/photos/full/A45587S.jpg) and [A45588S](../../research/photographs/full/A45588S.jpg) from 22 June 1925 record the same pattern around two corners. The [plaster study](M79-plaster.md) discusses the material evidence. These two exposures share a station. They help separate real detail from plate damage but cannot show relief, colour or sheen reliably.
 
 ## What repeats
 

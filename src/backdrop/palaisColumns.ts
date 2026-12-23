@@ -68,15 +68,15 @@ export function columns(): Column[] {
   }
   return all
 }
-export function columnShape(close: boolean) {
+export function columnShape(close: boolean, banded = true) {
   const m = new Mass()
-  giant(m, 0, 0, 0, 1, tall, close)
+  giant(m, 0, 0, 0, 1, tall, close, banded)
   return m.shape()
 }
-export function columnPlaces() {
+export function columnPlaces(list = columns()) {
   const at = new T.Matrix4(),
     turn = new T.Quaternion()
-  return columns().map(({ x, y, z, r, h }) =>
+  return list.map(({ x, y, z, r, h }) =>
     at.clone().compose(new T.Vector3(x, y, z), turn, new T.Vector3(r, h / tall, r)),
   )
 }

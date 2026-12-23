@@ -463,8 +463,12 @@
   ],
   "shows": "The Dutch front from the side in colour, with its door, seats, pots and carved terracottas.",
   "files": [
-   "paintings/pays-bas-east.webp",
-   "paintings/pays-bas-west.webp"
+   "sculpture/dutch-east.bin",
+   "sculpture/dutch-east-normal.webp",
+   "sculpture/dutch-east-shade.webp",
+   "sculpture/dutch-west.bin",
+   "sculpture/dutch-west-normal.webp",
+   "sculpture/dutch-west-shade.webp"
   ]
  },
  "A46158S": {
@@ -643,7 +647,15 @@
    "14"
   ],
   "files": [
-   "south/lifts.webp"
+   "south/lifts.webp",
+   "sculpture/nancy-pylon-right-colour.webp",
+   "sculpture/nancy-pylon-right-normal.webp",
+   "sculpture/nancy-pylon-right-shade.webp",
+   "sculpture/nancy-pylon-right.bin",
+   "sculpture/nancy-pylon-left-colour.webp",
+   "sculpture/nancy-pylon-left-normal.webp",
+   "sculpture/nancy-pylon-left-shade.webp",
+   "sculpture/nancy-pylon-left.bin"
   ]
  },
  "A47059S": {
@@ -698,7 +710,13 @@
    "37",
    "37a"
   ],
-  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases."
+  "shows": "The west hall across a pool: two reliefs, the ram, a seat end and the vases.",
+  "files": [
+   "sculpture/sevres-air-colour.webp",
+   "sculpture/sevres-air-normal.webp",
+   "sculpture/sevres-air-shade.webp",
+   "sculpture/sevres-air.bin"
+  ]
  },
  "A47092S": {
   "supports": [
@@ -959,7 +977,7 @@
   ],
   "shows": "The Dutch front square on, with the gate and fences before it.",
   "files": [
-   "paintings/pays-bas-east.webp"
+   "sculpture/dutch-east.bin"
   ]
  },
  "A47176S": {
@@ -1147,7 +1165,10 @@
   ],
   "shows": "The same front from the opposite wall, over the marble slabs and the beds.",
   "files": [
-   "paintings/classe-7-right.webp"
+   "sculpture/classe-seven-right-normal.webp",
+   "sculpture/classe-seven-right-shade.webp",
+   "sculpture/classe-seven-right-tone.webp",
+   "sculpture/classe-seven-right.bin"
   ]
  },
  "A47966S": {
@@ -1157,6 +1178,10 @@
   ],
   "shows": "The same view at full size: both figures on the lawn, their plinths and the reliefs.",
   "files": [
+   "sculpture/classe-seven-right-normal.webp",
+   "sculpture/classe-seven-right-shade.webp",
+   "sculpture/classe-seven-right-tone.webp",
+   "sculpture/classe-seven-right.bin",
    "sculpture/court-garland.bin",
    "sculpture/court-garland-normal.webp",
    "sculpture/court-garland-shade.webp"
@@ -1167,7 +1192,15 @@
    "14"
   ],
   "files": [
-   "south/lifts.webp"
+   "south/lifts.webp",
+   "sculpture/nancy-workers-colour.webp",
+   "sculpture/nancy-workers-normal.webp",
+   "sculpture/nancy-workers-shade.webp",
+   "sculpture/nancy-workers.bin",
+   "sculpture/nancy-mill-colour.webp",
+   "sculpture/nancy-mill-normal.webp",
+   "sculpture/nancy-mill-shade.webp",
+   "sculpture/nancy-mill.bin"
   ]
  },
  "A47976": {
@@ -1183,7 +1216,10 @@
   ],
   "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
   "files": [
-   "paintings/classe-7-left.webp",
+   "sculpture/classe-seven-left-normal.webp",
+   "sculpture/classe-seven-left-shade.webp",
+   "sculpture/classe-seven-left-tone.webp",
+   "sculpture/classe-seven-left.bin",
    "paintings/court-plaster.webp"
   ]
  },
@@ -1306,6 +1342,31 @@
    "mural-transports"
   ]
  },
+ "bernard-danse-marble": {
+  "type": "photograph",
+  "title": "La Danse, marble by Joseph Bernard, 1911 to 1913",
+  "maker": "Joseph Bernard, sculptor",
+  "date": "Undated photographs",
+  "archive": "Musée d'Orsay, RF 3514",
+  "link": "https://pop.culture.gouv.fr/notice/joconde/000SC010061",
+  "licence": "Link only",
+  "colour": true,
+  "shows": "The marble of which the fair's plasters are enlargements, one panel to a picture: every figure, both children, the hill and the hair.",
+  "supports": [
+   "19",
+   "8"
+  ],
+  "files": [
+   "sculpture/bernard-left.bin",
+   "sculpture/bernard-left-normal.webp",
+   "sculpture/bernard-left-shade.webp",
+   "sculpture/bernard-left-tone.webp",
+   "sculpture/bernard-right.bin",
+   "sculpture/bernard-right-normal.webp",
+   "sculpture/bernard-right-shade.webp",
+   "sculpture/bernard-right-tone.webp"
+  ]
+ },
  "bernard-danse-nantes": {
   "type": "photograph",
   "title": "La Danse, plaster by Joseph Bernard, 1924 to 1925",
@@ -1351,9 +1412,13 @@
   "colour": true,
   "shows": "The middle panel of the small court of the foreign sections, 207 by 451 cm: standing women, an embracing pair and dancers.",
   "supports": [
+   "19",
    "8"
   ],
   "files": [
+   "sculpture/bernard-round-left.bin",
+   "sculpture/bernard-round-middle.bin",
+   "sculpture/bernard-round-right.bin",
    "sculpture/bernard-middle.bin",
    "sculpture/bernard-middle-normal.webp",
    "sculpture/bernard-middle-shade.webp",
@@ -1403,19 +1468,33 @@
  },
  "collectionneur-salon": {
   "type": "photograph",
-  "title": "Hôtel du Collectionneur, grand salon and gallery",
+  "title": "Hôtel du Collectionneur, grand salon, gallery, dining room, study, bedroom and bathroom",
   "date": "1925",
   "maker": "",
   "archive": "Musée des Arts décoratifs, Paris",
   "link": "https://madparis.fr/pavillon-du-collectionneur-ruhlmann",
   "licence": "Link only · MAD Paris",
   "colour": false,
-  "shows": "The album of the pavilion: the round salon from six places, the gallery, the iron doors and the wall of names. Measured, never shown. The patterns are redrawn from it in a few flat colours.",
+  "shows": "The album of the pavilion: the round salon from six places, the gallery, the iron doors, the wall of names, and one to four plates each of the dining room, the study, the bedroom and the bathroom. Measured, never shown. The patterns are redrawn from it in a few flat colours.",
   "supports": [
    "19",
    "salon-collectionneur"
   ],
   "files": [
+   "paintings/house-bed-carpet.webp",
+   "paintings/house-damask.webp",
+   "paintings/house-dining-carpet.webp",
+   "paintings/house-flowers.webp",
+   "paintings/house-paonazzo-bath.webp",
+   "paintings/house-paonazzo-north.webp",
+   "paintings/house-paonazzo-west.webp",
+   "paintings/house-portor.webp",
+   "paintings/house-relief.webp",
+   "paintings/house-rider.webp",
+   "paintings/house-ship.webp",
+   "paintings/house-silver.webp",
+   "paintings/house-study-carpet.webp",
+   "paintings/house-tapestry.webp",
    "paintings/salon-carpet.webp",
    "paintings/salon-dome.webp",
    "paintings/salon-damask.webp",
@@ -1613,6 +1692,18 @@
   "files": [
    "sculpture/africa-ape-normal.webp",
    "sculpture/africa-ape-shade.webp"
+  ]
+ },
+ "pop-00159320": {
+  "type": "photograph",
+  "title": "Cour des Métiers, porte de l’ambassade française, côté gauche",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159320",
+  "licence": "Link only",
+  "shows": "The eastern front doorway with its turrets and the low relief over the door. Too small to read its figures.",
+  "supports": [
+   "1"
   ]
  },
  "pop-00159407": {

@@ -1,3 +1,4 @@
+import { nearLine, stretchGLSL } from '../ground/nearLine.ts'
 import { courtGround } from './invalidesCourt.ts'
 import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
@@ -128,6 +129,16 @@ const streets = `
     smoothed=mix(smoothed,vec3(.24,.23,.21),.5*busy*smoothstep(.8,.86,noise2(askew*vec2(.5,1.4))*.7+.3*noise2(other*7.))*(1.-smoothstep(.03,.1,px)));
     smoothed=mix(smoothed,vec3(.23,.215,.185),(.5*(1.-smoothstep(.05,.7,road+.5*noise2(other*1.1)-.2))+.12)*(.5+.7*grain));
     groundTilt+=fine_*close*.05*vec2(cast_-.5,other_-.5);
+    #ifdef SCANS
+    // Under a walker's feet the square is laid with the worn stones of the other streets.
+    // Nobody photographed it close up.
+    if(yard>0. && close>0. && road>0.) {
+      float drift=texture2D(wearMap,vGround*.0171+.37).b*.6+texture2D(wearMap,vGround.yx*.083).b*.4;
+      Ground stones=settBed(vGround,gx,gy,.1+.45*drift,vec3(.215,0.,0.));
+      smoothed=mix(smoothed,stones.colour*(.18+2.2*dot(smoothed,vec3(.33))),close);
+      groundTilt=stones.tilt*close;
+    }
+    #endif
     setts=smoothed;
     vec2 slab=vec2(vGround.x/.9,vGround.y/.86);
     float course=floor(slab.x);
@@ -151,12 +162,21 @@ const streets = `
   float tarred=max(place,avenue);
   if(tarred>0. && close>0. && road>0.) {
     Ground laid=hexGround(vGround,gx,gy,ASPHALT);
-    float speck=mix(1.,mix(.7,.35,avenue)+mix(.3,.65,avenue)*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
+    float speck=mix(1.,mix(.5,.35,avenue)+mix(.5,.65,avenue)*min(dot(laid.colour,vec3(.33))*3.4,2.),close);
     tar*=speck;
     groundTilt=mix(groundTilt,laid.tilt*.6*close,tarred);
   }
   #endif
-  setts=mix(setts,tar,place);
+  if(place>0.) {
+    // Where the traffic ran it was dark and polished, and dust lay between. The blue of the
+    // plan holds that wear, read off A-144_0005 by tools/concordeWear.py.
+    float wear=clamp((texture2D(plan,spot).b*255.-128.)/95.+.35*(noise2(askew*.23)-.5)+.25*(noise2(other*.9)-.5),-1.,1.);
+    vec3 trodden=tar*mix(vec3(1.),wear>0.?vec3(1.42,1.39,1.33):vec3(.6,.605,.62),abs(wear));
+    // Drips where cars waited, and streaks along the way they ran.
+    trodden*=1.+.16*(noise2(vec2(dot(vGround,vec2(.93,.37))*1.7,dot(vGround,vec2(-.37,.93))*.12))-.5);
+    trodden*=1.-.3*smoothstep(.7,.88,noise2(other*.83)*.75+.25*noise2(askew*5.))*(.4+.6*smoothstep(.2,-.6,wear));
+    setts=mix(setts,trodden,place);
+  }
   float dusty=exp(-pow((drawn-8.4)/.55,2.))+.7*exp(-pow((drawn-13.6)/.8,2.))+.8*exp(-pow((drawn-18.4)/1.,2.));
   float driven=mix(.52,.8,smoothstep(6.4,8.,drawn))+.3*dusty*smoothstep(.2,.6,noise2(vec2(vGround.x*.03,lane*.12)));
   setts=mix(setts,tar*vec3(.98,.965,.95)*mix(1.,driven,elysee),avenue);
@@ -224,7 +244,7 @@ ${walks('vGround')}
     vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),sod.x)*vec3(.85,.88,.8);
     vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
     vec3 grass=mix(thatch,crown,smoothstep(1.5,mix(11.,17.,steep),away))*grassTone(sod,1.);
-    grass=dried(grass,mown.y)*mown.x;
+    grass=dried(grass,mown)*mown.x;
     grass=mix(grass,tread*mix(.7,1.,fallen),.5*under*garden*(1.-smoothstep(.3,.55,sod.w)));
     lawn=smoothstep(.56,.62,plate.g+.16*(sod.x-.5)+.1*(tuft-.5)+.3*(fallen-.72));
     groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);
@@ -263,14 +283,9 @@ const track = [
   [600, -49],
   [660, -24],
 ]
-const tramRails = `
+const tramRails = `${stretchGLSL('toTrack')}
 float tramRails(vec2 p,float px){
-  vec2 line[${track.length}]=vec2[](${track.map(([x, z]) => `vec2(${x.toFixed(1)},${z.toFixed(1)})`).join()});
-  float d=99.;
-  for(int i=1;i<${track.length};i++){
-    vec2 along=line[i]-line[i-1], q=p-line[i-1];
-    d=min(d,length(q-along*clamp(dot(q,along)/dot(along,along),0.,1.)));
-  }
+  float d=min(99.,${nearLine('toTrack', 'p', track)});
   // Four rails, of two tracks 3 m apart.
   d=abs(abs(d-1.5)-.72);
   return clamp((.035+.5*px-d)/px,0.,1.)*min(1.,.07/px);
@@ -450,17 +465,9 @@ export function city(scene: T.Scene) {
     quay(-840, -272, 108, 101),
     worn([
       [186, 59.4],
-      [378, 40.2],
-      [373, 31],
+      [341, 43.9],
+      [340, 34],
       [186, 49.4],
-    ]),
-    // The survey's water reaches in behind the wall that src/concorde.ts draws.
-    strip([
-      [371, 40.9],
-      [378.5, 40.2],
-      [390.5, 60.5],
-      [388, 66],
-      [371, 52],
     ]),
     worn([
       [-700, -5.8],

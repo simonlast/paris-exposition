@@ -43,9 +43,20 @@ const front: Mark[][] = [
     ['O', 487, 523], ['N', 532, 570], ['D', 614, 650], ['E', 667, 699], ['S', 714, 749], ['T', 803, 836],
     ['A', 837, 866], ['P', 883, 918], ['I', 936], ['S', 952, 986]],
 ]
+// Towards the gallery the last line ends in ÇAIS, and two uprights end the line
+// above it (A47098). The pillars hide the rest: the first word and the two upper
+// lines are taken from the south front. Inferred.
+// prettier-ignore
+const north: Mark[][] = [
+  front[0],
+  front[1],
+  [['I', 203], [':', 226], ['I', 249], ['T', 279, 312], ['A', 318, 351], ['P', 364, 398], ['I', 415], ['S', 433, 467],
+    ['F', 505, 537], ['R', 552, 586], ['A', 598, 632], ['N', 646, 683], ['Ç', 698, 733], ['A', 744, 778], ['I', 794],
+    ['S', 811, 845], ['I', 913], [':', 945], ['I', 978]],
+]
 const lines = (rows: Mark[][]) => rows.flatMap((marks, i) => row(feet[i], marks))
 
-export type ClichyFace = 'corner' | 'front' | 'east' | 'west' | 'door'
+export type ClichyFace = 'corner' | 'front' | 'north' | 'east' | 'west' | 'door'
 export function clichySign(face: ClichyFace): () => Sign {
   return () => {
     // Flat strips held just off the plaster: thin from the side, with a shadow about two
@@ -53,9 +64,10 @@ export function clichySign(face: ClichyFace): () => Sign {
     const raised = { depth: 0.01, gap: 0.0065 }
     if (face === 'corner') return { ...raised, forms: lines(corner) }
     if (face === 'front') return { ...raised, forms: lines(front) }
+    if (face === 'north') return { ...raised, forms: lines(north) }
     if (face === 'east') {
       // Edges in pixels of A45571X, 81 to the metre along the wall. The name sits
-      // near the middle of the raised part, with clear wall above, below and between.
+      // a little north of the middle of the raised part.
       // prettier-ignore
       const name: Mark[][] = [
         [['P', 650, 661], ['L', 664, 674], ['A', 678, 688], ['C', 691.5, 701], ['E', 705, 714]],
@@ -95,7 +107,7 @@ export function clichySign(face: ClichyFace): () => Sign {
         ...strip(at(-0.012, -0.008, 0.088, 0.135, 62, 298, 26), t),
         ...strip(
           [
-            [0.012, -0.2 * k],
+            [0.012, -0.185 * k],
             [0.012, 0.19 * k],
           ],
           t,

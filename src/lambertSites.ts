@@ -245,6 +245,13 @@ export const trellis: Run[] = [
   { a: [18.6, -25.7], b: [20.78, -25.7], blooms: [0.6, 1.58] },
 ]
 
+// Trellis and beds close both great lawns, and no plate shows a way in. So that
+// one can walk on them, a visitor passes the fence at the step of its corner on
+// the far side. That is a choice for walking, not evidence, and the fence looks
+// as before. In the west no camera comes near it, in the east only A45499S, from
+// 36 m. tools/lawnMap.mjs opens these.
+export const lawnGates = gardens.map((g) => ({ from: place(g, 36, 5.9), to: place(g, 34.4, 5.9) }))
+
 export function inLambert(x: number, z: number) {
   if (z < 122 || z > 213 || Math.abs(x) > 39) return false
   // CNAM-II-74 was taken from the grass behind Goldscheider's shop. A strip

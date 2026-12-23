@@ -1,4 +1,17 @@
 {
+ "bonney-guevrekian": {
+  "type": "photograph",
+  "title": "Garden by Gabriel Guévrékian",
+  "maker": "Thérèse Bonney",
+  "date": "1925",
+  "archive": "Smithsonian Libraries",
+  "link": "https://library.si.edu/collection/therese-bonney-photographs",
+  "shows": "The pools, the ball and the toothed wall in black and white. Print GTE058 of the collection.",
+  "supports": [
+   "garden-guevrekian"
+  ],
+  "licence": "Link only"
+ },
  "braecke-art-decoratif": {
   "type": "article",
   "title": "L’Art décoratif, statue for the Belgian entrance",
@@ -11,6 +24,71 @@
   "supports": [
    "75"
   ]
+ },
+ "cca-brandt-bouquets": {
+  "type": "photograph",
+  "title": "Stand of Edgar Brandt · Les Bouquets",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361925",
+  "shows": "Pair of iron gates below a relief, between patterned strips.",
+  "supports": [
+   "*"
+  ],
+  "licence": "Link only"
+ },
+ "cca-brandt-embassy": {
+  "type": "photograph",
+  "title": "Door of the salon of the embassy, by Edgar Brandt",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361926",
+  "shows": "Arched door with a basket of iron roses, between round columns.",
+  "supports": [
+   "*"
+  ],
+  "licence": "Link only"
+ },
+ "cca-brandt-stand": {
+  "type": "photograph",
+  "title": "Stand of Edgar Brandt · folding screen",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361924",
+  "shows": "Folding screen in a niche of patterned metal, vase, wall lamps, tiled floor.",
+  "supports": [
+   "*"
+  ],
+  "licence": "Link only"
+ },
+ "cca-brandt-vase": {
+  "type": "photograph",
+  "title": "Stand of Edgar Brandt · large bronze vase",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/361927",
+  "shows": "Bronze vase with a musician on a fluted iron stand.",
+  "supports": [
+   "*"
+  ],
+  "licence": "Link only"
+ },
+ "cca-embassy-hall": {
+  "type": "photograph",
+  "title": "Hall of a French embassy, by Mallet-Stevens",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/5056",
+  "shows": "Part of the hall in the court of the decorators: flat ceiling lamps, a pleated strip of light, an abstract panel over a curtained door and two bushes in white boxes.",
+  "supports": [
+   "*"
+  ],
+  "licence": "Link only"
  },
  "cca-illustration": {
   "type": "photograph",
@@ -137,6 +215,58 @@
   "archive": "Canadian Centre for Architecture",
   "link": "https://www.cca.qc.ca/en/search/details/collection/object/5055",
   "shows": "The hall, looking towards the main entrance.",
+  "supports": [
+   "106"
+  ],
+  "licence": "Link only"
+ },
+ "cca-tourism-hall-2": {
+  "type": "photograph",
+  "title": "Pavillon du tourisme · booking hall along its axis",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/507089",
+  "shows": "Another print of the view along the hall to the doors.",
+  "supports": [
+   "106"
+  ],
+  "licence": "Link only"
+ },
+ "cca-tourism-hall-side": {
+  "type": "photograph",
+  "title": "Pavillon du tourisme · booking hall",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/507090",
+  "shows": "The hall towards the doors: skylight, relief by the Martels, raised lettering, glass frieze, counters and the angular floor.",
+  "supports": [
+   "106"
+  ],
+  "licence": "Link only"
+ },
+ "cca-tourism-platforms": {
+  "type": "photograph",
+  "title": "Pavillon du tourisme · porch from the side",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/507087",
+  "shows": "The three platforms from below, with the posts and a car beyond.",
+  "supports": [
+   "106"
+  ],
+  "licence": "Link only"
+ },
+ "cca-tourism-porch": {
+  "type": "photograph",
+  "title": "Pavillon du tourisme · porch",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Canadian Centre for Architecture",
+  "link": "https://www.cca.qc.ca/en/search/details/collection/object/507088",
+  "shows": "The porch from its corner: three thin platforms, square posts on dark feet, round lamp, letter box, rough plaster and the paved floor.",
   "supports": [
    "106"
   ],
@@ -335,6 +465,19 @@
    "garden-sevres"
   ]
  },
+ "drawingmatter-guevrekian": {
+  "type": "article",
+  "title": "Garden Earthly Delights · Guévrékian's garden of water and light",
+  "maker": "Drawing Matter",
+  "date": "1925",
+  "archive": "Drawing Matter",
+  "link": "https://drawingmatter.org/garden-earthly-delights/",
+  "shows": "A sharp print of the garden from above, and the design in watercolour.",
+  "supports": [
+   "garden-guevrekian"
+  ],
+  "licence": "Link only"
+ },
  "dutch-schools": {
   "type": "article",
   "title": "Section des Pays-Bas · L’enseignement dans les écoles d’art décoratif",
@@ -449,7 +592,7 @@
   "date": "1925",
   "archive": "Canadian Centre for Architecture",
   "link": "https://www.cca.qc.ca/en/search/details/library/publication/1277154525",
-  "shows": "A set of twenty small views of the pavilions and monuments.",
+  "shows": "A set of twenty small views of the pavilions and monuments. The catalogue shows no pictures.",
   "supports": [
    "*"
   ],
@@ -494,6 +637,19 @@
   "supports": [
    "48"
   ]
+ },
+ "pop-00158992": {
+  "type": "photograph",
+  "title": "Garden of water and light",
+  "maker": "Unknown",
+  "date": "1925",
+  "archive": "Ministère de la Culture, plateforme ouverte du patrimoine",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00158992",
+  "shows": "The garden from the road, small print.",
+  "supports": [
+   "garden-guevrekian"
+  ],
+  "licence": "Link only"
  },
  "POP-00159342": {
   "type": "photograph",
@@ -583,6 +739,19 @@
    "mural-stryjenska"
   ],
   "licence": "Link only"
+ },
+ "worldfairs-1925": {
+  "type": "article",
+  "title": "Paris 1925, the list of pavilions",
+  "maker": "",
+  "date": "2001",
+  "archive": "Worldfairs",
+  "link": "https://www.worldfairs.info/expolistepavillons.php?expo_id=33",
+  "licence": "Link only",
+  "shows": "A page for almost every pavilion, kiosk, gate and garden of the fair. The site may close. research/worldfairs.md lists the pages.",
+  "supports": [
+   "*"
+  ]
  },
  "worldfairs-illustration": {
   "type": "article",

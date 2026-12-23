@@ -13843,6 +13843,205 @@
    ]
   }
  ],
+ "A46206S": [
+  {
+   "name": "Gallery and pergola",
+   "box": [
+    0.22,
+    0.28,
+    0.8,
+    0.56
+   ]
+  },
+  {
+   "name": "Side door, lions and windows",
+   "box": [
+    0.18,
+    0.52,
+    0.76,
+    0.84
+   ]
+  },
+  {
+   "name": "Belvedere",
+   "box": [
+    0.42,
+    0.02,
+    0.76,
+    0.4
+   ]
+  },
+  {
+   "name": "Rose trees and hedge",
+   "box": [
+    0,
+    0.68,
+    0.76,
+    1
+   ]
+  }
+ ],
+ "A45638S": [
+  {
+   "name": "Bronze seal and vulture",
+   "box": [
+    0.32,
+    0.66,
+    0.72,
+    0.96
+   ]
+  },
+  {
+   "name": "Lions, columns and leaded windows",
+   "box": [
+    0.45,
+    0.18,
+    0.76,
+    0.74
+   ]
+  },
+  {
+   "name": "Clipped trees, hedge and flowers",
+   "box": [
+    0.24,
+    0.58,
+    0.84,
+    0.94
+   ]
+  },
+  {
+   "name": "Walk, lamp and trees",
+   "box": [
+    0,
+    0.06,
+    0.46,
+    0.86
+   ]
+  }
+ ],
+ "RP-F-2012-96-155": [
+  {
+   "name": "Fountain heads of the near shafts",
+   "box": [
+    0.02,
+    0.5,
+    0.4,
+    1
+   ]
+  },
+  {
+   "name": "Reliefs, screens and slabs of the far side",
+   "box": [
+    0.35,
+    0.44,
+    0.78,
+    0.76
+   ]
+  },
+  {
+   "name": "Italy",
+   "box": [
+    0.18,
+    0.2,
+    0.42,
+    0.62
+   ]
+  },
+  {
+   "name": "Clock tower, Eiffel Tower and quadriga",
+   "box": [
+    0.5,
+    0.03,
+    0.76,
+    0.36
+   ]
+  },
+  {
+   "name": "Grand Palais: colonnade, urns and dome",
+   "box": [
+    0.68,
+    0.06,
+    1,
+    0.56
+   ]
+  }
+ ],
+ "CNAM-II-4": [
+  {
+   "name": "Entrance towers and glass",
+   "box": [
+    0.12,
+    0.38,
+    0.55,
+    0.8
+   ]
+  },
+  {
+   "name": "Lantern, planting and saw of points",
+   "box": [
+    0.2,
+    0.15,
+    0.86,
+    0.45
+   ]
+  },
+  {
+   "name": "Garden room and its window",
+   "box": [
+    0.6,
+    0.38,
+    0.95,
+    0.8
+   ]
+  },
+  {
+   "name": "Hedge and chairs",
+   "box": [
+    0,
+    0.74,
+    0.7,
+    1
+   ]
+  }
+ ],
+ "CNAM-II-8": [
+  {
+   "name": "North gable and bay",
+   "box": [
+    0.06,
+    0.3,
+    0.45,
+    0.95
+   ]
+  },
+  {
+   "name": "Balustrade and corner window",
+   "box": [
+    0.38,
+    0.45,
+    0.68,
+    0.95
+   ]
+  },
+  {
+   "name": "West gable, door and grille",
+   "box": [
+    0.72,
+    0.27,
+    1,
+    0.95
+   ]
+  },
+  {
+   "name": "Slates and dormer",
+   "box": [
+    0.22,
+    0.28,
+    0.82,
+    0.56
+   ]
+  }
+ ],
  "A45406S": [
   {
    "name": "Bank of rhododendrons",
@@ -14064,6 +14263,411 @@
     0.84,
     0.95,
     0.99
+   ]
+  }
+ ],
+ "A45619S": [
+  {
+   "name": "Open room and pier",
+   "box": [
+    0.26,
+    0.6,
+    0.56,
+    0.8
+   ]
+  },
+  {
+   "name": "Shutters and orange boards",
+   "box": [
+    0.24,
+    0.36,
+    0.5,
+    0.64
+   ]
+  },
+  {
+   "name": "Chimney, dormer and wheel sign",
+   "box": [
+    0.46,
+    0.4,
+    0.64,
+    0.64
+   ]
+  },
+  {
+   "name": "Terrace chairs and kerb",
+   "box": [
+    0.4,
+    0.7,
+    0.66,
+    0.84
+   ]
+  },
+  {
+   "name": "Half hip and chimney of the roof",
+   "box": [
+    0.2,
+    0.34,
+    0.44,
+    0.52
+   ]
+  }
+ ],
+ "A47989S": [
+  {
+   "name": "Iron sign",
+   "box": [
+    0.1,
+    0.17,
+    0.28,
+    0.46
+   ]
+  },
+  {
+   "name": "Door, sills and pots",
+   "box": [
+    0.02,
+    0.34,
+    0.25,
+    0.9
+   ]
+  },
+  {
+   "name": "Gutter and rafter ends",
+   "box": [
+    0.1,
+    0.05,
+    0.45,
+    0.45
+   ]
+  },
+  {
+   "name": "Wall, card and pipe",
+   "box": [
+    0.22,
+    0.42,
+    0.42,
+    0.82
+   ]
+  },
+  {
+   "name": "Houses along the walk",
+   "box": [
+    0.36,
+    0.05,
+    0.62,
+    0.7
+   ]
+  }
+ ],
+ "A47999": [
+  {
+   "name": "Hanging board and slab",
+   "box": [
+    0.44,
+    0.42,
+    0.8,
+    0.72
+   ]
+  },
+  {
+   "name": "Red tiles and cement hip",
+   "box": [
+    0.6,
+    0.02,
+    0.86,
+    0.5
+   ]
+  },
+  {
+   "name": "Pillars, cards and plant stand",
+   "box": [
+    0.58,
+    0.6,
+    0.98,
+    0.95
+   ]
+  },
+  {
+   "name": "Tables with white cloths",
+   "box": [
+    0.4,
+    0.8,
+    0.8,
+    0.96
+   ]
+  },
+  {
+   "name": "Inn and street beyond",
+   "box": [
+    0.36,
+    0.3,
+    0.66,
+    0.9
+   ]
+  }
+ ],
+ "A45440": [
+  {
+   "name": "Oven stack",
+   "box": [
+    0.08,
+    0.05,
+    0.27,
+    0.5
+   ]
+  },
+  {
+   "name": "Low rooms, plaque and door",
+   "box": [
+    0.07,
+    0.38,
+    0.35,
+    0.78
+   ]
+  },
+  {
+   "name": "Piers, shelf and pots",
+   "box": [
+    0.33,
+    0.42,
+    0.58,
+    0.9
+   ]
+  },
+  {
+   "name": "Low wall and flower pots",
+   "box": [
+    0.08,
+    0.7,
+    0.42,
+    0.97
+   ]
+  },
+  {
+   "name": "Inn gable and roofs beyond",
+   "box": [
+    0.25,
+    0.18,
+    0.7,
+    0.6
+   ]
+  }
+ ],
+ "A48000": [
+  {
+   "name": "Granite door, window and stairs",
+   "box": [
+    0.6,
+    0.62,
+    0.8,
+    0.9
+   ]
+  },
+  {
+   "name": "Iron sign of the inn",
+   "box": [
+    0.56,
+    0.56,
+    0.72,
+    0.7
+   ]
+  },
+  {
+   "name": "Blue arched window",
+   "box": [
+    0.78,
+    0.58,
+    0.96,
+    0.8
+   ]
+  },
+  {
+   "name": "Gable, shutters and loggia",
+   "box": [
+    0.64,
+    0.12,
+    0.96,
+    0.56
+   ]
+  },
+  {
+   "name": "Bakery and tables",
+   "box": [
+    0.3,
+    0.62,
+    0.62,
+    0.86
+   ]
+  }
+ ],
+ "A47054S": [
+  {
+   "name": "Octagon with tiled panels",
+   "box": [
+    0.04,
+    0.08,
+    0.32,
+    0.36
+   ]
+  },
+  {
+   "name": "Bulbs, ribs and letters",
+   "box": [
+    0.2,
+    0.12,
+    0.68,
+    0.42
+   ]
+  },
+  {
+   "name": "Porch windows and column",
+   "box": [
+    0.33,
+    0.38,
+    0.68,
+    0.72
+   ]
+  },
+  {
+   "name": "Door, steps and cone",
+   "box": [
+    0.04,
+    0.5,
+    0.38,
+    0.94
+   ]
+  },
+  {
+   "name": "Stained parapet and flower box",
+   "box": [
+    0.36,
+    0.56,
+    0.8,
+    0.92
+   ]
+  }
+ ],
+ "A45615S": [
+  {
+   "name": "Chapel and its roof",
+   "box": [
+    0.36,
+    0.24,
+    0.57,
+    0.82
+   ]
+  },
+  {
+   "name": "Pall and wide stone",
+   "box": [
+    0.03,
+    0.38,
+    0.46,
+    0.75
+   ]
+  },
+  {
+   "name": "Troughs, flowers and kerbs",
+   "box": [
+    0.12,
+    0.66,
+    0.52,
+    0.98
+   ]
+  },
+  {
+   "name": "Alley and tombs on the right",
+   "box": [
+    0.54,
+    0.52,
+    0.95,
+    0.96
+   ]
+  }
+ ],
+ "A47098": [
+  {
+   "name": "Lettering and stepped roof line",
+   "box": [
+    0.18,
+    0.2,
+    0.72,
+    0.46
+   ]
+  },
+  {
+   "name": "Pillars and beam",
+   "box": [
+    0.55,
+    0.2,
+    1,
+    0.75
+   ]
+  },
+  {
+   "name": "Seated figure and chairs",
+   "box": [
+    0.05,
+    0.55,
+    0.5,
+    0.85
+   ]
+  },
+  {
+   "name": "Flower bed",
+   "box": [
+    0.42,
+    0.62,
+    1,
+    0.95
+   ]
+  }
+ ],
+ "A47133S": [
+  {
+   "name": "Ball of leaded glass on its red block",
+   "box": [
+    0.17,
+    0.35,
+    0.4,
+    0.72
+   ]
+  },
+  {
+   "name": "Four pools, their walls, colors and pipes",
+   "box": [
+    0,
+    0.55,
+    1,
+    0.93
+   ]
+  },
+  {
+   "name": "Folded beds of blue, yellow and white",
+   "box": [
+    0.52,
+    0.46,
+    1,
+    0.8
+   ]
+  },
+  {
+   "name": "Toothed wall from white to red and its openings",
+   "box": [
+    0,
+    0.24,
+    1,
+    0.5
+   ]
+  },
+  {
+   "name": "Lamp among the flowers",
+   "box": [
+    0.53,
+    0.34,
+    0.64,
+    0.54
    ]
   }
  ]

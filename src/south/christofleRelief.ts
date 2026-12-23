@@ -10,7 +10,7 @@ import { blend, fuse, limb, model, painted, slab, type Field, type V3 } from '..
 import { cloud, shade } from './plumet.ts'
 
 type P = [number, number]
-const plaster = 0xf7f1e5
+const plaster = 0xf4f1ec
 const at = (x: number, y: number): P => [x / 260 - 2.7, 4.45 - y / 260]
 const tone = (x: number, y: number, z: number) =>
   shade(plaster, 0.93 + 0.05 * cloud(x * 5, y * 5) + 0.05 * Math.min(1, Math.max(0, z / 0.12)))

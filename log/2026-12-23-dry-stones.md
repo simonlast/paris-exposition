@@ -22,3 +22,9 @@ Photographs: A47136S, taken after rain, A46338S and A45523S, both dry, and the v
 
 - Finishes merged into one shape per place (tiles, zinc, polished marble) were not listed.
 - A plain triangle without stones lies in the rue Fabert near (-150, 300).
+
+## Lamp island before Britain
+
+- The stones round it were tan blocks with gaps, on a bare slab. A45534 shows rough grey stones set close, with the gravel of the road level with them. Built so in `src/britain.ts`.
+- The dirt in the joints of street stones is a third paler. In the shade it was black.
+- The south esplanade thread found the stones before the Cour des Métiers missing. A45561S laid flat puts them where they are already, from x 22 at z 496 to x 30 at z 505 outwards.

@@ -19,6 +19,8 @@ export function furniture(f: Form) {
   hedges(f)
   guard(f, ...young[0])
   cityLamp(f, -10.46, 1.78)
+  // A smaller lamp of the same make on the walk to the east, placed by A45638S and A47916S.
+  f.at(11.8, 0, 1.9, 0, () => cityLamp(f, 0, 0), 0, 0.8)
   chair(f, -8.55, -4.5, -80)
   chair(f, 6.2, 5.2, 150)
   for (const [x, z] of bays) bay(f, x, z)
@@ -179,18 +181,18 @@ export function espagneGarden() {
     [-9.2, -10.9, 0.8, 0.5],
     [-8.2, -11.6, 0.8, 0.5],
     [-7.1, -11.7, 0.7, 0.45],
-    [9.2, -11.6, 0.75, 0.45],
+    [7.1, -11.0, 0.95, 0.5],
     [8.2, 0.6, 0.6, 0.4],
     [1.2, -12.0, 0.5, 0.35],
   ])
     mound(x, z, r, { y: 0.04, rim: 0.12, rise: h, drop: 0.1, flowers: 'white' })
   for (const [x, z, r, h] of [[-6.2, 0.75, 0.55, 0.42], [-5.1, 0.8, 0.45, 0.36], [6.0, 0.85, 0.5, 0.45], [9.0, 0.4, 0.5, 0.6]]) bush(x, z, r, h)
-  // Small bedding along the grass to the east (A45645S).
+  // A bed of small pink flowers in the grass to the east, between the two animals (A45638S).
   sow(
     'daisy',
-    Array.from({ length: 90 }, (_, i): [number, number, number, number, number] => {
+    Array.from({ length: 110 }, (_, i): [number, number, number, number, number] => {
       const t = (i * 0.618034) % 1
-      return [10.2 + 0.7 * Math.sin(t * 9) * 0.4 + 0.3 * ((i * 0.37) % 1), 0.05, -10.3 + 7.6 * t, 0.6 + 0.4 * ((i * 0.73) % 1), i % 3 ? 0xc9a5bd : 0xe6dfe2]
+      return [9.65 - 1.2 * t + 0.9 * (((i * 0.37) % 1) - 0.5), 0.05, -5.7 - 2.7 * t, 0.6 + 0.4 * ((i * 0.73) % 1), i % 3 ? 0xc9a5bd : 0xe6dfe2]
     }),
   )
   // Geraniums that hang from the terraces, and thin climbers by the balconies.

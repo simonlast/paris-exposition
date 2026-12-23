@@ -2274,7 +2274,8 @@
   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45638S.jpg/960px-L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne_-_A45638S.jpg",
   "supports": [
    "87"
-  ]
+  ],
+  "shows": "The east side of Spain and the walk beside it: bay trees, hydrangeas, a lamp, and a seal and a great bird of polished stone on the lawn."
  },
  "A45639S": {
   "type": "photograph",
@@ -4040,8 +4041,10 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/9b1039e0eb13bc142b912f9d4f13185f",
   "supports": [
-   "87"
-  ]
+   "87",
+   "88"
+  ],
+  "shows": "The west side of Spain from the rose garden, with the side door open under a board that says Sortie, and the porch of the rose garden in colour at the right."
  },
  "A46207S": {
   "type": "photograph",
@@ -4054,8 +4057,10 @@
   "colour": true,
   "large": "https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/archives-de-la-planete/files/b0f6101bfcf7fb76358c47ea8d4e8440",
   "supports": [
-   "87"
-  ]
+   "87",
+   "88"
+  ],
+  "shows": "The west side of Spain from the rose garden, with the side door open under a board that says Sortie, and the porch of the rose garden in colour at the right."
  },
  "A46208": {
   "type": "photograph",

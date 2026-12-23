@@ -259,13 +259,14 @@ def checks(h, w, nx, ny):
 
 
 # Painted plaster of the front: trowel sweeps, a little grain, faint rain
-# marks. Turned on its side, because the grain of a board runs along the print.
+# marks. In plate XXX the board is paler than the wall over it, half as light again.
+# Turned on its side, because the grain of a board runs along the print.
 def plaster(h, w):
     sweep = noise(h, w, 26, 5) * 0.028 + noise(h, w, 7, 1.6) * 0.016 + noise(h, w, 60) * 0.05
     pits = np.clip(noise(h, w, 1.2) - 2.4, 0, 1) * 0.22
     runs = np.clip(noise(h, w, 2.0, 90) - 0.8, 0, 2) * 0.05
     tone = 1 + sweep - pits - runs + 0.03 * noise(h, w, 0.8)
-    return np.rot90(np.float32((132, 124, 108)) * tone)
+    return np.rot90(np.float32((184, 175, 157)) * tone)
 
 
 def terrazzo(h, w):

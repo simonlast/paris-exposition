@@ -103,10 +103,11 @@ Sizes in `src/italy/plan.ts`, cameras in `src/italy/survey.ts`, [evidence and th
 
 Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 
-- The tower is 29.1 m high at x -33.9, z -162. Do not raise it to the published 35 m: three photographs from three sides rule that out.
+- The tower is 29.1 m high at x -33.9, z -162. Three photographs from three sides rule out the published 35 m, but a sharp print of the porch asks for it. Read [the conflict](../../research/atlas/tourism.md#open-how-tall-is-it) before you touch the height.
 - The words on the board are those of the plate. The architect's drawing has other ones.
 - The booking hall is open: walk in under the tower, between the counters. The walls you meet are in `outerHit` in `src/outer/plan.ts`.
-- Open: the subjects of the glass frieze, the row of curved iron seats before the entrance (CNAM-II-6), the lamp post in front of the coach stand, and the big tree right of the porch: its trunk stands near x -20, z -140.5 in the plate.
+- The hall and porch follow four sharp prints of 1925. Code in `src/outer/tourismHall.ts`. The west doors stay shut.
+- Open: the two Martel reliefs in the hall, left blank until they are real carving, the row of curved iron seats before the entrance (CNAM-II-6), the lamp post in front of the coach stand, and the big tree right of the porch: its trunk stands near x -20, z -140.5 in the plate.
 
 ## Britain (plot 76)
 
@@ -118,6 +119,7 @@ Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/british
 - A47908 stands against the street wall inside the hall. If a wall moves there, its orb can no longer be reached.
 - The cotton ceiling and the blinds are marked `sheer`, so the light bakes treat them as open. Without that the rooms go black.
 - Draw a wall with several windows in bands and piers, not as one outline with holes: the triangulation left a wedge across the fourth window.
+- The arms of Elizabeth I over the way to the gallery are a cast, up to 4.5 cm deep, from A47908 at 2000 pixels (`tools/britain_arms.py`). How far each layer stands out is inferred.
 - Open: the hall of religious art at the end of the gallery (A47909), the wall fountain (A46321S), the bronze on the table.
 
 ## Alsace (plots 118 and 119)
@@ -144,7 +146,7 @@ Ti Breiz, by Lucien Vaugeois. Code in `src/outer/bretagne.ts`, `src/outer/bretag
 - Granite is `rubble()` from `src/outer/masonry.ts`, set almost flush. Pots and climbers of the terrace are drawn leaf by leaf in `bretagneGarden.ts`, thin as in A45611S.
 - The new trace of plan IX (`A124` in `src/albert/plan.ts`) puts the house about 4 m to the north-west of ours. Move house, terrace and cameras together when the village is built.
 - The house is 15% larger than plan IX draws it. Chairs, doors and steps in the photographs agree on that.
-- The block of plain houses (plot 120) was moved 11 m east to free the tea terrace.
+- On 23 December the house, its terrace and its cameras moved 1.3 m to the north-west, onto the places solved with the bakery next door. The terrace belongs to that bakery.
 - Open: rooms, which no photograph shows; the painting by Caribaux; the brick house beyond the terrace; the village post office at the north-west.
 
 ## Berry-Nivernais (plot 71)
@@ -236,6 +238,7 @@ Code in `src/outer/central.ts`, measures in `centralPlan.ts`. [Measurements](../
 By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yougoslaviePlan.ts`. [Measurements](../../research/atlas/yugoslavia.md).
 
 - Built from the architect's own drawings of the door, the front and the sides, which carry sizes. Do not move it to suit a tree.
+- Placed on 23 December from A47916S, which shows Spain's arches and window behind it. Plan VII had it 2 m too far to the north-east. A47915S and the vertical air photograph agree on the distance to the avenue.
 - Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria, Switzerland and Turkey.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
@@ -307,8 +310,8 @@ Code in `src/outer`, positions in `src/outer/plan.ts` and the garden around L'Es
 - Open to visitors on foot. Floor, furniture limits and the way in are `rooms`, `furniture` and `passages` in `src/outer/plan.ts`, checked by `tests/interiors.test.mjs`. The steps by the west door are inferred.
 - No trunk stands before the front. The photographs show it bare from the oval hall to the south-east corner, where two trees flank the walk. Keep new planting out of that view.
 - Photographs of the Fondation Le Corbusier are for study and links only.
-- The west end of the diorama hall touches the palace wing and overlaps it by about a metre. Its real gap is hidden in every picture.
+- The diorama hall has straight sides and shallow curved ends, 10.9 by 18 m (`hall` in `src/outer/plan.ts`), after plate VII. It was an oval of 16.4 m before, which cut into the palace.
 - Kahn's museum serves 2000 pixel scans of most plates. Copies are in the project files under `kahn-full`.
 - The Porte d'Orsay stands about x 107, z 79.5, across the Quai d'Orsay (A45692S, A45693S, CNAM-II-49).
-- The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51).
+- The Halte-relais is plot 110, just south of it and turned about 45 degrees (plate CNAM-II-51). It stands on plate VII, origin (-158.83, -171). Chairs are in `src/life/sites.ts`, plants in `src/outer/haltePlants.ts`, and the white octagon G.74 behind it in `src/outer/ronde.ts`. No tree stands at (-147.5, -145.1), though the plan rings one: three colour plates look through that spot.
 - Its signs are drawn letter by letter in `src/signs/relais.ts`. A surface that ends in the plane of a wall flickers there, so roof floors and side walls stop 2 to 5 cm short.

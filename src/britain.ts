@@ -3,8 +3,7 @@ import { fountainSill } from './britishSide.ts'
 import { lobby, portal } from './britishPortal.ts'
 import type { StandardPlanting } from './clippedCrown.ts'
 import { britishArms } from './britishArms.ts'
-import { painting } from './paintings.ts'
-import { beam, both, box, drum, group, oval, trim, relief } from './kit.ts'
+import { beam, both, box, drum, group, groundForm, oval, trim, relief } from './kit.ts'
 import type { Place } from './model.ts'
 import { britishPots, sites, chairs, lampSite, mastSite, type Vessel } from './britainGarden.ts'
 export { britishTrees } from './britainGarden.ts'
@@ -55,8 +54,10 @@ function nose() {
 // Estimate pavement positions from the verge endpoints in A45534 and A45536.
 function verge() {
   group(lampSite.x, 0, lampSite.z, 0, () => {
-    // Rough stones ring a verge with a rounded nose (A45534).
+    // Rough grey stones ring a verge with a rounded nose, set close, and the road's
+    // gravel lies level with them (A45534).
     relief('verge-island', nose, 0, 0, 0, 1, 1, 1, base)
+    groundForm('verge-gravel', () => nose().scale(0.97, 1, 0.97).translate(0, 0.006, 0), 0xcdc8c1)
     for (let i = 0; i < 46; i++) {
       const [x, z, turn] = rim(i / 46)
       group(x, 0, z, turn, () =>
@@ -64,10 +65,10 @@ function verge() {
           0,
           -0.02,
           0,
-          0.27 + 0.03 * Math.sin(i * 7),
-          0.145 + 0.018 * Math.sin(i * 11),
-          0.17,
-          i % 3 ? 0xcfc4ad : 0xbdb29c,
+          0.287 + 0.004 * Math.sin(i * 7),
+          0.143 + 0.007 * Math.sin(i * 11),
+          0.17 + 0.012 * Math.sin(i * 5),
+          [0xc6c0b4, 0xbab4a9, 0xd0cabe, 0xb3aea4][(i * 7) % 4],
         ),
       )
     }
@@ -172,20 +173,6 @@ function entrance() {
     box(0, 0, (-0.05 - 0.35 * i) / 2, 5.7 - 0.25 * i, (i + 1) * 0.2, 3.55 - 0.35 * i, base)
   // The plaster front stands in britishBody.ts.
   portal()
-  // Carved by Laurence Turner and copied from A47908. Its frame is in britishRooms.ts.
-  painting(
-    'elizabeth-arms',
-    [
-      [-0.67, 0],
-      [0.67, 0],
-      [0.67, 0.93],
-      [-0.67, 0.93],
-    ],
-    0,
-    5.155,
-    -10.126,
-    { tone: 0x6a5c4b, oil: true },
-  )
 }
 
 // One exposed surface at the 1 m datum. The former hall slabs and top

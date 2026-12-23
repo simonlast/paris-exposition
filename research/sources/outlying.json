@@ -27,6 +27,7 @@
  },
  "A45436X": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120"
@@ -39,8 +40,18 @@
   ],
   "shows": "The same house in June before its glazed figures were hung, with two roofs over the porch, tubs and folding chairs."
  },
+ "A45440": {
+  "supports": [
+   "120j",
+   "120i",
+   "120h",
+   "120"
+  ],
+  "shows": "The river walk with the oven stack of the bakery, the terrace of brick piers and flower pots, and the inn and the bourgeois house behind."
+ },
  "A45441": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120"
@@ -82,18 +93,34 @@
  },
  "A45611S": {
   "supports": [
-   "128"
+   "128",
+   "120j"
   ],
   "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
  },
  "A45613S": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120f",
    "120"
   ],
   "shows": "The river side of the village row: the inn, the bourgeois house with tiles, shutters, stable door and terrace, the weaver's house with its curved window, and the west gable of the town hall."
+ },
+ "A45615S": {
+  "supports": [
+   "120q",
+   "120"
+  ],
+  "shows": "The alley of the graveyard: tombs in two rows, the Robin tomb with its iron scrolls, the gable with the pall and the open arch at the end."
+ },
+ "A45616S": {
+  "supports": [
+   "120q",
+   "120"
+  ],
+  "shows": "The same alley of the graveyard."
  },
  "A45617": {
   "supports": [
@@ -104,6 +131,9 @@
  },
  "A45619S": {
   "supports": [
+   "120l",
+   "120i",
+   "120j",
    "120h",
    "120g",
    "120"
@@ -112,6 +142,7 @@
  },
  "A45620S": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120"
@@ -269,6 +300,20 @@
    "sculpture/honour-trades-normal.webp",
    "sculpture/honour-trades-shade.webp"
   ]
+ },
+ "A47053S": {
+  "supports": [
+   "132",
+   "120"
+  ],
+  "shows": "The same view of the school a moment earlier, in flatter light."
+ },
+ "A47054S": {
+  "supports": [
+   "132",
+   "120"
+  ],
+  "shows": "The school of the village from the west: porch on two round columns, eaves with pear bulbs, the octagon with its tiled panels, terrace, steps and flower boxes."
  },
  "A47106S": {
   "supports": [
@@ -434,6 +479,7 @@
  },
  "A47989S": {
   "supports": [
+   "120i",
    "120h",
    "120g",
    "120f",
@@ -485,6 +531,23 @@
    "120n"
   ],
   "shows": "The town hall along the village street: hood, clock, bell tower with its bells, brick front and steps, beside the bay window of the Maison de Tous."
+ },
+ "A47999": {
+  "supports": [
+   "120l",
+   "120j",
+   "120i",
+   "120"
+  ],
+  "shows": "The village street with the bakery: hanging board, thick pillars, red tiles and tables with white cloths; the inn, the town hall and the church tower beyond."
+ },
+ "A48000": {
+  "supports": [
+   "128",
+   "120j",
+   "120"
+  ],
+  "shows": "The street side of Ti Breiz: granite door with its stairs and parapet, the iron sign of the inn, the blue arched window and the gable; the bakery and the village street beyond."
  },
  "A48012": {
   "supports": [

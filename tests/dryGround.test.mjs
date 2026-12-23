@@ -33,4 +33,9 @@ test('Swept street stones are nearly as pale as dusty ones, so none look damp', 
   const pale = Number(setts.match(/pale=dustTone\*mix\(([\d.]+),/)[1])
   assert.doesNotMatch(setts, /bare\*=/)
   bare.forEach((tone, i) => assert.ok(tone / (dust[i] * pale) > 0.7))
+  // Inside the main gate too. Its white stones are worn one by one, never a dark patch.
+  const [grey, film] = ['bare', 'pale'].map((of) =>
+    numbers(setts.match(new RegExp(`${of}=mix\\(${of},vec3\\(([^)]+)\\)`))[1]),
+  )
+  grey.forEach((tone, i) => assert.ok(tone / film[i] > 0.7))
 })

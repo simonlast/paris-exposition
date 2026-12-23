@@ -1,22 +1,24 @@
 // The pavilion of Nancy and the East. A round iron hall opens right through from
 // the avenue to the gallery behind it, between four pylons. The frieze of rolling
-// mill workers, the pylons' carving and the window ironwork are lifted from
-// A47973 and A46213S by tools/esplanade_lifts.py. Plate LVIII shows the hall. The
+// mill workers and the slabs on the pylons are casts, placed by nancySites.ts. The
+// window ironwork is lifted from A46213S by tools/esplanade_lifts.py. Plate LVIII shows the hall. The
 // east front, the south wing and the windows of the short ends repeat what the
 // plates show of the west front, the north wing and its corner.
 import * as T from 'three'
 import { both, box, group, relief } from '../kit.ts'
-import { lawn } from '../gardens.ts'
+import { shaggy } from '../gardens.ts'
 import { privets } from './privets.ts'
 import { fuse, painted, planting, sheet, slab, turned, type V3 } from '../southKit.ts'
 import { nancyName } from '../signs/provinces.ts'
 import { solid } from '../signs/solid.ts'
 import { lift, lifted } from './lifts.ts'
 import { mix, noise } from './plumet.ts'
-import { nancy as N } from './nancySites.ts'
+import { carved, nancy as N } from './nancySites.ts'
+import { nancyFountain } from './nancyFountain.ts'
+import { cove, coveCorner, coveEnd, coveUnit, scale, scaleUnit } from './nancyWing.ts'
 
-const plaster = 0xece7db,
-  rim = 0xd9d3c6,
+const plaster = 0xe9e7e2,
+  rim = 0xd6d3ce,
   iron = 0x5b5a5a,
   strip = 0xb5b2aa,
   dark = 0x37352f
@@ -56,18 +58,10 @@ function front() {
   const parts: T.BufferGeometry[] = []
   const deep = 3.5
   for (const s of both) {
-    // A pylon, with the carved field sunk between a broad frame.
+    // A pylon. The carved slab on it is a cast, placed by nancySites.ts.
     const m = (pa + pb) / 2,
       w = pb - pa
-    parts.push(slab(s * m, 0, -deep / 2 - 0.03, w, ph, deep - 0.06, plaster))
-    const a = 5.62,
-      b = 8
-    parts.push(
-      slab(s * ((pa + a) / 2), 0, -0.03, a - pa, ph, 0.06, plaster),
-      slab(s * ((b + pb) / 2), 0, -0.03, pb - b, ph, 0.06, plaster),
-      slab(s * ((a + b) / 2), 0, -0.03, b - a, 1.45, 0.06, plaster),
-      slab(s * ((a + b) / 2), 6.1, -0.03, b - a, ph - 6.1, 0.06, plaster),
-    )
+    parts.push(slab(s * m, 0, -deep / 2, w, ph, deep, plaster))
     // Trough of geraniums against its foot, on a plinth.
     parts.push(
       slab(s * 6.86, 0, 0.36, 2.9, 0.82, 0.72, plaster),
@@ -96,21 +90,29 @@ function front() {
 }
 const letters = () => painted(solid(nancyName(6.92), 0.002, 0.006), 0xb9b3a7)
 
-const carving = () =>
-  lifted(both.map((s) => lift('pylon', s * 6.81, 1.45, 2.38, 4.65, -0.055, s > 0 ? [0, 1] : [1, 0])))
-
-// The frieze: photographed stone in a moulded frame, seen from both sides.
-const nancyFrieze = () =>
-  lifted([
-    lift('workers', 0, F.foot, 2 * F.half, F.head - F.foot, 0.02),
-    lift('workers', 0, F.foot, 2 * F.half, F.head - F.foot, 0.02, [1, 0])
-      .rotateY(Math.PI)
-      .translate(0, 0, -0.26),
-  ])
+// The moulded frame of the frieze. The ironworkers in it are casts, placed by nancySites.ts,
+// and the frame is open behind them, because daylight shows through the frieze in A47973.
 function friezeFrame() {
-  const parts = [slab(0, F.foot, -0.13, 2 * F.half, F.head - F.foot, 0.26, rim)]
+  const parts: T.BufferGeometry[] = []
+  for (const [y, h] of [
+    [F.foot, carved.foot - F.foot],
+    [carved.head, F.head - carved.head],
+  ])
+    parts.push(slab(0, y, -carved.wall, 2 * F.half, h, 0.3, plaster))
+  for (const s of both)
+    parts.push(
+      slab(
+        (s * (carved.half + F.half)) / 2,
+        F.foot,
+        -carved.wall,
+        F.half - carved.half,
+        F.head - F.foot,
+        0.3,
+        plaster,
+      ),
+    )
   for (const y of [F.foot - 0.06, F.head - 0.06])
-    parts.push(slab(0, y, -0.13, 2 * F.half + 0.1, 0.1, 0.42, plaster))
+    parts.push(slab(0, y, -carved.wall, 2 * F.half + 0.1, 0.1, 0.42, plaster))
   // Iron soffit over it, up to the head of the opening.
   parts.push(slab(0, F.head + 0.04, -0.1, 2 * oa, 0.1, 1.9, 0x5f5c57))
   return fuse(...parts)
@@ -225,7 +227,7 @@ function vault() {
           6,
           (u, v) => at((i + 1 - (0.02 + 0.96 * u)) / n, (j + 0.03 + 0.94 * v) / rows),
           (x, y, z) => {
-            if (plain) return 0xd8d2c0
+            if (plain) return 0xd5d2ca
             const s = Math.sin(Math.atan2(x, z) * 60) * Math.sin(y * 24 + (i % 2))
             return mix(0x4d4a45, 0xb4ae9d, 0.32 + 0.4 * Math.max(0, s))
           },
@@ -260,112 +262,6 @@ function ceiling() {
   o.holes.push(new T.Path().absarc(0, 0, 5.45, 0, 2 * Math.PI, true))
   return fuse(painted(new T.ShapeGeometry(o, 48).rotateX(Math.PI / 2).translate(0, F.head, 0), 0x66615a))
 }
-// Glass fountain, measured on A47973: a lobed foot, two drums and an open
-// stage of round-headed glass uprights. The uprights stand apart and lean in.
-function fountain() {
-  const body = 0x55565a,
-    ledge = 0x4a4b4f
-  const parts: T.BufferGeometry[] = [
-    turned(
-      [
-        [1.68, 0],
-        [1.68, 0.05],
-        [1.58, 0.08],
-      ],
-      48,
-      0x8f8c84,
-    ),
-    // A waisted cushion runs up from the lobes to the first drum.
-    turned(
-      [
-        [1.5, 0.28],
-        [1.4, 0.36],
-        [1.3, 0.42],
-        [1.25, 0.5],
-        [1.24, 0.54],
-        [0.9, 0.55],
-      ],
-      48,
-      0x67666a,
-    ),
-  ]
-  const lobes = 20
-  for (let i = 0; i < lobes; i++) {
-    const a = (i / lobes) * 2 * Math.PI
-    parts.push(
-      painted(
-        new T.SphereGeometry(0.27, 10, 8).scale(1, 0.56, 1.05).translate(0, 0.2, 1.37).rotateY(a),
-        i % 2 ? 0x6b6a6e : 0x626166,
-      ),
-    )
-  }
-  const glass = (_x: number, y: number) => mix(0x93979a, 0xc4c8c6, 0.35 + 0.5 * noise(y * 9, 3))
-  // Foot of each stage, its height, radius at foot and head, uprights and
-  // their height.
-  for (const [y, h, r, R, n, tall] of [
-    [0.54, 0.74, 0.93, 0.93, 14, 0.62],
-    [1.28, 0.8, 0.78, 0.78, 10, 0.61],
-    [2.08, 1.4, 0.6, 0.52, 10, 1.34],
-  ]) {
-    const open = tall > 1
-    if (open) {
-      parts.push(
-        turned(
-          [
-            [0.3, y],
-            [0.3, y + h - 0.35],
-          ],
-          20,
-          body,
-        ),
-      )
-      for (let i = 0; i < 5; i++) {
-        const a = ((i + 0.5) / 5) * 2 * Math.PI
-        parts.push(slab(Math.sin(a) * 0.42, y, Math.cos(a) * 0.42, 0.09, h - 0.3, 0.09, body))
-      }
-      parts.push(
-        turned(
-          [
-            [0.34, y + h - 0.4],
-            [0.5, y + h - 0.38],
-            [0.5, y + h - 0.05],
-            [0.56, y + h - 0.03],
-            [0.56, y + h],
-            [0, y + h + 0.01],
-          ],
-          28,
-          ledge,
-        ),
-      )
-    } else {
-      parts.push(
-        turned(
-          [
-            [r - 0.05, y],
-            [r - 0.05, y + h - 0.18],
-            [r + 0.04, y + h - 0.16],
-            [r + 0.06, y + h],
-            [0, y + h + 0.005],
-          ],
-          40,
-          body,
-        ),
-      )
-    }
-    for (let i = 0; i < n; i++) {
-      const a = ((i + 0.5) / n) * 2 * Math.PI,
-        w = 0.092
-      const tube = new T.CapsuleGeometry(w, tall - w, 4, 10)
-        .translate(0, (tall - w) / 2, 0)
-        .rotateX(-Math.atan2(r - R, h))
-        .translate(0, y, r + 0.02)
-        .rotateY(a)
-      parts.push(painted(tube, glass))
-    }
-  }
-  return fuse(...parts)
-}
-
 // Square block, octagon, drum with its ring of discs, and the low dome.
 function crown() {
   const O = N.octagon,
@@ -402,10 +298,10 @@ function crown() {
           r = (D.r - 0.25) * Math.cos(t)
         return [Math.sin(a) * r, D.head + 0.05 + 0.75 * Math.sin(t), Math.cos(a) * r]
       },
-      (x, y, z) => mix(0xd6d1c5, 0xc2bdb0, noise(x * 1.7 + y, z * 1.7)),
+      (x, y, z) => mix(0xd3d1cc, 0xc2bdb0, noise(x * 1.7 + y, z * 1.7)),
     ),
   )
-  // Fifty-two sunk squares, each with a raised disc.
+  // Fifty-two sunk squares, each with a raised disc that fills it (A46213S).
   const n = 52,
     m = (O.head + 0.16 + D.head - 0.18) / 2,
     tall = D.head - O.head - 0.38
@@ -424,7 +320,9 @@ function crown() {
       painted(move(new T.PlaneGeometry(0.5, tall).translate(0, 0, D.r - 0.095)), 0x8e887c),
       painted(
         move(
-          new T.CylinderGeometry(0.19, 0.21, 0.07, 14).rotateX(Math.PI / 2).translate(0, 0, D.r - 0.07),
+          new T.CylinderGeometry(0.225, 0.235, 0.07, 18)
+            .rotateX(Math.PI / 2)
+            .translate(0, 0, D.r - 0.07),
         ),
         plaster,
       ),
@@ -440,13 +338,16 @@ const pitch = 1.55,
   sill = 0.83,
   head = 3.08,
   row = -14.96
+// The last two metres before the cut corner step back, with one tall window (A46200).
+const bay = { from: 21.82, back: 0.15, foot: 0.14 }
+const tall: [number, number, number][] = [[-22.485, 1.15, 0]]
 // Openings of the long side by their middles and widths.
 const openings: [number, number, number][] = [
-  [-21.98, 0.84, 0],
   ...[-2, -1, 0, 1, 2].map((k) => [row + k * pitch, light, sill] as [number, number, number]),
 ]
-// A wall with openings, its middle at 0 and front on z 0.
-function screen(a: number, b: number, holes: [number, number, number][], shift = 0) {
+// A wall with openings, its front on z 0. The cornice runs on past an end that turns a corner.
+function screen(a: number, b: number, holes: [number, number, number][], ends: [boolean, boolean]) {
+  const shift = 0
   const parts: T.BufferGeometry[] = []
   const t = 0.55
   let x = a
@@ -460,73 +361,123 @@ function screen(a: number, b: number, holes: [number, number, number][], shift =
         slab((l + r) / 2, foot, -0.24, w, 0.05, 0.56, rim),
       )
     parts.push(slab((l + r) / 2, head, -t / 2, w, W.head - 0.2 - head, t, plaster))
-    // Fluted lintel.
-    for (let i = 0; i < Math.round(w / 0.09); i++)
+    // Fluted lintel. The tall windows have a string of scales instead.
+    for (let i = 0; foot && i < Math.round(w / 0.09); i++)
       parts.push(slab(l + 0.045 + i * 0.09, head, 0.008, 0.05, 0.16, 0.016, rim))
     x = r
   }
   if (b > x + 1e-3) parts.push(slab((x + b) / 2, 0, -t / 2, b - x, W.head - 0.2, t, plaster))
   const m = (a + b) / 2,
     w = b - a
+  parts.push(slab(m, 0, 0.02, w + 0.04, 0.16, 0.06, rim), slab(m, 3.84, 0.012, w, 0.035, 0.03, rim))
+  const on = 0.37 * Math.tan(Math.PI / 8)
+  const l = a - (ends[0] ? on : 0),
+    r = b + (ends[1] ? on : 0)
   parts.push(
-    slab(m, 0, 0.02, w + 0.04, 0.16, 0.06, rim),
-    slab(m, 3.84, 0.012, w, 0.035, 0.03, rim),
-    slab(m, 4.44, 0.02, w + 0.04, 0.05, 0.06, rim),
-    slab(m, W.head - 0.22, 0, w + 0.14, 0.2, 0.32, plaster),
-    slab(m, W.head - 0.02, -0.02, w + 0.2, 0.04, 0.42, rim),
+    slab((l + r) / 2, cove.head - 0.02, 0.06, r - l, 0.205, 0.62, plaster),
+    slab((l + r) / 2, cove.head - 0.035, 0.055, r - l, 0.03, 0.57, rim),
+    slab((l + r) / 2, W.head - 0.02, 0.05, r - l, 0.04, 0.66, rim),
   )
-  // Low fans in the frieze under the cornice.
-  const n = Math.max(1, Math.round(w / 1.05))
-  for (let i = 0; i < n; i++) {
-    const c = a + ((i + 0.5) * w) / n
-    for (const [r0, r1] of [
-      [0.4, 0.44],
-      [0.22, 0.25],
-      [0, 0.07],
-    ])
-      parts.push(
-        sheet(
-          12,
-          1,
-          (u, v) => {
-            const q = Math.PI * (1 - u),
-              r = v ? r0 : r1
-            return [c + Math.cos(q) * r, 3.9 + Math.sin(q) * r * 1.12, 0.014]
-          },
-          0xc9c3b5,
-          true,
-        ),
-      )
-  }
   return fuse(...parts)
 }
-// Glass set deep, with a bright bar each way and wrought stems.
-const glazing = (holes: [number, number, number][], shift = 0) =>
-  lifted(
-    holes
-      .filter((q) => q[2])
-      .flatMap(([m, w, foot]) =>
-        both.map((s) =>
-          lift(
-            'stems',
-            m + shift + (s * w) / 4,
-            foot,
-            w / 2,
-            head - foot,
-            -0.2,
-            s > 0 ? [0, 1] : [1, 0],
-          ),
-        ),
-      ),
+// The carved cove over a wall, one pitch after the other.
+function coves(a: number, b: number, ends: [boolean, boolean]) {
+  const n = Math.round((b - a) / cove.pitch),
+    w = (b - a) / n / cove.pitch
+  for (let i = 0; i < n; i++)
+    relief('nancy-cove', coveUnit, a + i * w * cove.pitch, 0, 0, w, 1, 1, 0xffffff)
+  if (ends[0]) put('cove-corner-l', () => coveCorner(-1), a)
+  if (ends[1]) put('cove-corner-r', () => coveCorner(1), b)
+}
+// A tall window in a deep reveal: hammered glass between pale bars, scales round it, and on the
+// avenue the bill of A46200. Local x is the middle of the opening.
+function tallWindow(m: number, w: number, bill = false) {
+  const h = head - bay.foot
+  put(
+    'tall-window',
+    () => {
+      const parts = [
+        slab(0, 0, -0.275, w, bay.foot, 0.55, rim),
+        slab(0, bay.foot, -0.36, w, h, 0.03, 0x23272a),
+        slab(0, bay.foot, -0.31, w, 0.045, 0.06, 0xd6d5d1),
+        slab(0, head - 0.045, -0.31, w, 0.045, 0.06, 0xd6d5d1),
+      ]
+      for (const y of [1.65, 2.39]) parts.push(slab(0, y, -0.31, w, 0.04, 0.05, 0xdcdbd7))
+      for (const x of [-0.36 * w, 0.265 * w])
+        parts.push(slab(x, bay.foot, -0.31, 0.035, h, 0.05, 0xdcdbd7))
+      return fuse(...parts)
+    },
+    m,
   )
+  put('tall-glass', () => lifted([lift('hammered', 0, bay.foot, w, h, -0.34)]), m)
+  if (bill) put('bill', () => lifted([lift('bill', -0.025, 1.7, 0.46, 0.57, -0.33)]), m)
+  const n = Math.round((w + 0.23) / scale),
+    k = (w + 0.23) / n / scale
+  for (let i = 0; i < n; i++)
+    relief(
+      'nancy-scale',
+      scaleUnit,
+      m - w / 2 - 0.115 + i * k * scale,
+      head + 0.0575,
+      0,
+      k,
+      1,
+      1,
+      0xffffff,
+    )
+  const up = Math.round(head / scale)
+  for (const s of both)
+    for (let i = 0; i < up; i++)
+      relief(
+        'nancy-scale-up-' + s,
+        () =>
+          scaleUnit()
+            .rotateZ((s * Math.PI) / 2)
+            .translate(0, s > 0 ? 0 : scale, 0),
+        m + s * (w / 2 + 0.0575),
+        (i * head) / up,
+        0,
+        1,
+        head / up / scale,
+        1,
+        0xffffff,
+      )
+}
+// Clear glass set deep, a sheet to each light, that mirrors the trees over the avenue. The fine
+// leaves behind it in A46213S are too coarse to copy, so the room is dark.
+const glazing = (holes: [number, number, number][]) => {
+  const parts: T.BufferGeometry[] = []
+  for (const [m, w, foot] of holes) {
+    if (!foot) continue
+    const xs = [-0.5, -0.27, 0.27, 0.5].map((q) => m + q * w)
+    for (const [y, top] of [
+      [foot, 2.567],
+      [2.567, head],
+    ])
+      for (let i = 0; i < 3; i++)
+        parts.push(
+          painted(
+            new T.PlaneGeometry(xs[i + 1] - xs[i], top - y).translate(
+              (xs[i] + xs[i + 1]) / 2,
+              (y + top) / 2,
+              -0.2,
+            ),
+            mix(0x15181a, 0x23272a, noise(5 * xs[i], 3 * y)),
+          ),
+        )
+  }
+  const g = fuse(...parts)
+  g.name = 'glazed window'
+  return g
+}
 function mullions(holes: [number, number, number][], shift = 0) {
   const parts: T.BufferGeometry[] = []
   for (const [m, w, foot] of holes) {
     parts.push(slab(m + shift, foot, -0.23, w, head - foot, 0.03, 0x23272a))
     if (!foot) continue
-    parts.push(slab(m + shift, 2.55, -0.165, w, 0.035, 0.05, 0xd8d5cb))
+    parts.push(slab(m + shift, 2.55, -0.165, w, 0.035, 0.05, 0xd6d5d1))
     for (const x of [-0.27, 0.27])
-      parts.push(slab(m + shift + x * w, foot, -0.165, 0.03, head - foot, 0.05, 0xd8d5cb))
+      parts.push(slab(m + shift + x * w, foot, -0.165, 0.03, head - foot, 0.05, 0xd6d5d1))
   }
   return fuse(...parts)
 }
@@ -600,8 +551,8 @@ function hedges() {
     [N.z - 20.5, N.z - 1.9],
     [N.z + 1.9, N.z + 19.5],
   ]) {
-    lawn(33, (a + b) / 2, 1.55, b - a + 1.1)
-    privets(32.6, a, b, 1.5)
+    shaggy([N.x + 8.74, N.x + 10.28, a - 0.55, b + 0.55], 0.06, { east: true })
+    privets(N.x + 9.11, a, b, 1.5)
   }
 }
 
@@ -611,7 +562,7 @@ export function nancy() {
     put('crown', crown)
     put('vault', vault)
     put('ceiling', ceiling)
-    put('fountain', fountain, 0, N.floor)
+    put('fountain', nancyFountain, 0, N.floor)
     // Floor of the hall with a dark ring round the fountain.
     box(0, 0, 0, 2 * (N.front - N.back) + 0.6, N.floor, 2 * oa, 0xc8c2b4)
     put(
@@ -642,16 +593,14 @@ export function nancy() {
       const s = bearing === 90 ? -1 : 1
       group(s * N.front, 0, 0, bearing, () => {
         put('front', front)
-        put('carving', carving)
         put('letters', letters, 0, 0, -N.back)
-        put('frieze', nancyFrieze, 0, 0, -F.back)
         put('frieze-frame', friezeFrame, 0, 0, -F.back)
         for (const i of both) {
           put('jamb', jamb, i * (oa + 0.02), 0, -N.back + (i < 0 ? -1.4 : 0), i < 0 ? 180 : 0)
           for (const u of C.at) put('column', column, i * u, N.floor, -C.back)
           // Seen on the west only. Hedges hide the foot of the east front.
           if (s < 0)
-            planting('flowers', i * 6.86, 0.88, 0.36, 2.7, 0.4, 0.55, [0xc4452f, 0xd8d2c4, 0xb93a2a])
+            planting('flowers', i * 6.86, 0.88, 0.36, 2.7, 0.4, 0.55, [0xc4452f, 0xd5d2cc, 0xb93a2a])
         }
       })
     }
@@ -664,9 +613,6 @@ export function nancy() {
     for (const s of both) {
       // Ring over the way into each wing, and the dark room beyond it.
       group(0, 0, s * apothem, s > 0 ? 180 : 0, () => {
-        put('side-frieze', () =>
-          lifted([lift('workers', 0, F.foot, side, F.head - F.foot, 0.06, [0.28, 0.72])]),
-        )
         put('bars', bars)
         for (const i of both) put('column', column, (i * side) / 2, N.floor, 0)
       })
@@ -683,28 +629,39 @@ export function nancy() {
           const bearing = i > 0 ? 270 : 90
           // On the west front local x runs south, so the wing lies at -x.
           const turned = i > 0
-          const holes = turned
-            ? openings.map(([m, w, f]) => [-m, w, f] as [number, number, number])
-            : openings
-          const [a, b] = turned ? [pb, y] : [-y, -pb]
+          const flip = (q: [number, number, number][]) =>
+            turned ? q.map(([m, w, f]) => [-m, w, f] as [number, number, number]) : q
+          const holes = flip(openings)
+          const key = turned ? 'east' : 'west'
           group(i * W.front, 0, 0, bearing, () => {
-            const key = turned ? 'east' : 'west'
-            put('wing-' + key, () => screen(a, b, holes))
+            const [a, b] = turned ? [pb, bay.from] : [-bay.from, -pb]
+            put('wing-' + key, () => screen(a, b, holes, [false, false]))
+            coves(a, b, [false, false])
+            put('cove-end-' + key, () => coveEnd(0.4, turned ? 1 : -1), turned ? b : a)
             put('glass-' + key, () => glazing(holes))
             put('bars-' + key, () => mullions(holes))
           })
-          const c = W.cut / 2,
-            l = (W.cut * Math.SQRT2) / 2
-          const corner: [number, number, number][] = [[0, 1.24, sill]]
-          group(i * (W.front - c), 0, -(W.end - c), i > 0 ? 225 : 135, () => {
-            put('corner', () => screen(-l, l, corner))
-            put('corner-glass', () => glazing(corner))
-            put('corner-bars', () => mullions(corner))
+          // The bay that steps back, up to where it meets the cut corner.
+          group(i * (W.front - bay.back), 0, 0, bearing, () => {
+            const far = y + bay.back
+            const [a, b] = turned ? [bay.from, far] : [-far, -bay.from]
+            const ends: [boolean, boolean] = [!turned, turned]
+            put('bay-' + key, () => screen(a, b, flip(tall), ends))
+            coves(a, b, ends)
+            for (const [m, w] of flip(tall)) tallWindow(m, w, !turned && s < 0)
+          })
+          const c = W.cut - bay.back,
+            l = (c * Math.SQRT2) / 2
+          group(i * (W.front - bay.back - c / 2), 0, -(W.end - c / 2), i > 0 ? 225 : 135, () => {
+            put('corner', () => screen(-l, l, [[0, 1.15, 0]], [true, true]))
+            coves(-l, l, [true, true])
+            tallWindow(0, 1.15)
           })
         }
         const e = W.front - W.cut
         group(0, 0, -W.end, 180, () => {
-          put('end', () => screen(-e, e, endHoles))
+          put('end', () => screen(-e, e, endHoles, [true, true]))
+          coves(-e, e, [true, true])
           put('end-glass', () => glazing(endHoles))
           put('end-bars', () => mullions(endHoles))
         })

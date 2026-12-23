@@ -15,7 +15,6 @@ import {
   maitriseAt,
   pointLawn,
   pointTurf,
-  mast,
   roseBeds,
   terrace,
   terraceEdge,
@@ -26,6 +25,7 @@ import { axis as shopAxis, terrace as shopBack, tub, wedges } from './outer/cres
 import { outer } from './outer/plan.ts'
 import { maitriseFigure } from './maitriseFigure.ts'
 import {
+  Color,
   ExtrudeGeometry,
   Path,
   Shape,
@@ -363,97 +363,6 @@ function jarAt(x: number, z: number, low = false) {
   relief('maitrise-urn', vase, x, height + foot + 0.092, z, 1, 1, 1, 0xd3ccbd)
   jarPlants(x, z, height + foot + 0.092 + 1.34)
 }
-// The mast on the walk behind La Maîtrise. A45532S has the corner of its foot
-// a few metres away: a square pyramid with cut corners over a round moulding,
-// and an arm of stone running out from each corner to a block. Both air
-// photographs of May 1925 show the four arms and the tall white shaft. Its
-// height comes from its shadow, and its plain round head is inferred.
-function mastWorks() {
-  group(mast.x, height, mast.z, 0, () => {
-    relief('maitrise-mast-foot', mastFoot, 0, 0, 0, 1, 1, 1, stone)
-    relief('maitrise-mast', mastShaft, 0, 1.2, 0, 1, 1, 1, 0xe9e4d6)
-  })
-  for (const turn of [45, 135, 225, 315])
-    group(mast.x, height, mast.z, turn, () => {
-      relief('maitrise-mast-arm', mastArm, 0, 0, 0, 1, 1, 1, stone)
-    })
-}
-function mastArm() {
-  // One outline for arm and block, so the stone runs through.
-  const side = new Shape(
-    [
-      [0.9, 0],
-      [2.3, 0],
-      [2.3, 0.36],
-      [1.83, 0.36],
-      [1.83, 0.24],
-      [1.24, 0.345],
-      [0.9, 0.345],
-    ].map(([x, y]) => new Vector2(x, y)),
-  )
-  return new ExtrudeGeometry(side, { depth: 0.2, bevelEnabled: false }).translate(0, 0, -0.1)
-}
-function mastFoot() {
-  // Rings of the foot from the ground up: half the square, half the cut
-  // corner's width, height.
-  const rings: [number, number][] = [
-    [0.9, 0],
-    [0.9, 0.35],
-  ]
-  for (let i = 0; i <= 8; i++) {
-    const a = -Math.PI / 2 + (Math.PI * i) / 8
-    rings.push([0.985 + 0.06 * Math.cos(a), 0.415 + 0.06 * Math.sin(a)])
-  }
-  rings.push([0.985, 0.475], [0.985, 0.58], [0.2, 1.255], [0, 1.255])
-  const flat: number[] = []
-  const ring = ([s, y]: [number, number]) => {
-    const c = Math.max(0, s - 0.142 * Math.min(1, s / 0.6))
-    return [
-      [s, -c],
-      [s, c],
-      [c, s],
-      [-c, s],
-      [-s, c],
-      [-s, -c],
-      [-c, -s],
-      [c, -s],
-    ].map(([x, z]) => new Vector3(x, y, z))
-  }
-  for (let i = 1; i < rings.length; i++) {
-    const a = ring(rings[i - 1]),
-      b = ring(rings[i])
-    for (let j = 0; j < 8; j++) {
-      const k = (j + 1) % 8
-      for (const v of [a[j], b[j], b[k], a[j], b[k], a[k]]) flat.push(v.x, v.y, v.z)
-    }
-  }
-  const g = new BufferGeometry()
-  g.setAttribute('position', new Float32BufferAttribute(flat, 3))
-  g.computeVertexNormals()
-  return g
-}
-function mastShaft() {
-  return turned(
-    'Terrace mast',
-    [
-      [0, 0],
-      [0.15, 0],
-      [0.15, 0.1],
-      [0.115, 0.16],
-      [0.105, 1.5],
-      [0.075, 5.4],
-      [0.06, 6.85],
-      [0.085, 6.88],
-      [0.085, 6.93],
-      [0.05, 6.96],
-      [0.075, 7.02],
-      [0.085, 7.08],
-      [0.07, 7.15],
-      [0, 7.18],
-    ],
-    16,
-  )
-}
 function terraceWorks() {
   relief('flag-maitrise-terrace', landing, head, 0, north, 1, 1, 1, 0xf0e8d6)
   flight(head, axis, half * 2, 0)
@@ -480,7 +389,65 @@ function terraceWorks() {
       jarAt(thirdJar.x, thirdJar.z, true)
     }
   }
-  mastWorks()
+}
+// The kerb before the northern bank, reused stone. Its outer face steps back under
+// the arris, one block is broken and made good with pale mortar, and the foot has
+// lost two bites. Joints and damage are placed from A45499S, read on the face.
+function oldKerb(span: number) {
+  const face: [number, number][] = [
+    [0, 0], [0, 0.035], [0, 0.07], [0, 0.105], [0, 0.14], [0, 0.18], [0, 0.222], [0.014, 0.23], [0.017, 0.25],
+    [0.017, 0.291], [0.025, 0.3], [0.09, 0.303], [0.18, 0.303], [0.3, 0.3],
+  ]
+  const joints = [0.41, 0.594, 0.885],
+    bites = [0.287, 0.76]
+  const roll = dice(1925)
+  const grit = Array.from({ length: 900 }, () => roll() - 0.5)
+  const rough = (a: number, b: number) => {
+    const at = (i: number, j: number) => grit[(((i * 31 + j * 157) % 900) + 900) % 900],
+      i = Math.floor(a),
+      j = Math.floor(b),
+      p = a - i,
+      q = b - j
+    return (at(i, j) * (1 - p) + at(i + 1, j) * p) * (1 - q) + (at(i, j + 1) * (1 - p) + at(i + 1, j + 1) * p) * q
+  }
+  const near = (f: number, at: number, wide: number) => Math.max(0, 1 - (Math.abs(f - at) * span) / wide)
+  // How far into the broken part a point lies, 0 outside it. Its left edge slants.
+  const broken = (f: number, y: number) => {
+    const from = 0.497 - 0.1 * y + 0.012 * rough(y * 30, 3),
+      to = 0.553 + 0.13 * y + 0.012 * rough(y * 26, 9)
+    return f > from && f < to ? Math.min(1, (Math.min(f - from, to - f) * span) / 0.03) : 0
+  }
+  const steps = Math.round(span / 0.014)
+  const tint = new Color()
+  const paint = (x: number, y: number, z: number) => {
+    const f = z / span,
+      gone = broken(f, y)
+    tint.setHex(f < 0.41 ? 0xb7b3a9 : f < 0.594 ? 0xaeaaa1 : f < 0.885 ? 0xb3aea3 : 0xc6c1b5)
+    if (gone > 0.2) tint.setHex(y > 0.13 + 1.6 * (f - 0.53) ? 0xd6d1c3 : 0x9c978c)
+    // Soil along the foot, and streaks of rain under the arris.
+    const soil = Math.max(0, 1 - y / 0.09) * 0.3 + (x < 0.03 ? 0.14 * Math.max(0, rough(z * 9, y * 5)) : 0)
+    let joint = 0
+    for (const at of joints) joint = Math.max(joint, near(f, at, 0.016))
+    return tint.multiplyScalar(1 + 0.22 * rough(z * 24, (x + y) * 24) - soil - 0.45 * joint).getHex()
+  }
+  return sheet(
+    steps,
+    face.length - 1,
+    (u, v) => {
+      const f = u,
+        [d, y] = face[Math.round(v * (face.length - 1))],
+        z = f * span
+      let back = 0.009 * rough(z * 14, y * 22) + 0.004 * rough(z * 60, y * 60)
+      for (const at of joints) back += 0.014 * near(f, at, 0.012)
+      if (y < 0.075) for (const at of bites) back += 0.055 * near(f, at, 0.05) * (1 - y / 0.09)
+      const gone = broken(f, y)
+      if (d < 0.2) back += gone * (0.03 + 0.02 * rough(z * 22, y * 26))
+      // Knocks along the arris.
+      const knock = y > 0.2 && d < 0.05 ? 0.016 * Math.max(0, rough(z * 11, 5) - 0.12) * 2 : 0
+      return [d + back + knock, y - 0.6 * knock - (y > 0.28 ? 0.012 * gone * (d < 0.1 ? 1 : 0) : 0), z]
+    },
+    paint,
+  )
 }
 // A sloping turf bed has three closed sides and joins the terrace on
 // the fourth. Top normals are independent of the vertical retaining edge.
@@ -636,20 +603,7 @@ function planting() {
       box(head - run - 0.051, 0, z + span / 2, 0.102, 0.13, span, stone)
       continue
     }
-    const cuts = [0, 0.17, 0.31, 0.38, 0.58, 0.79, 1]
-    for (let i = 0; i + 1 < cuts.length; i++) {
-      const long = (cuts[i + 1] - cuts[i]) * span
-      const nudge = 0.006 * Math.sin(i * 4.3)
-      box(
-        head - run - 0.15 + nudge,
-        0,
-        z + cuts[i] * span + long / 2,
-        0.3,
-        0.3 + nudge / 2,
-        long - 0.014,
-        [0xbdb8ac, 0xb2aea4, 0xd6d1c4, 0xb8b2a6, 0xada9a0, 0xc4bfb3][i],
-      )
-    }
+    relief('maitrise-north-kerb', () => oldKerb(span), head - run - 0.3, 0, z, 1, 1, 1, 0xffffff)
   }
   function level(x: number) {
     return 0.785 * (0.09 + (0.91 * (x - west)) / (head - west))

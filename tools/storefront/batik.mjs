@@ -2,10 +2,11 @@
 // frame, see src/batikPlan.ts. The front is read from the photograph EALP 0 223
 // and the display from the report plate XV, both through a fitted camera.
 import { readFileSync } from 'node:fs'
-import { Matrix4 } from 'three'
+import { Matrix3, Matrix4 } from 'three'
 import { V, drape, floor as ground, ellipsoid, block } from './cloth.mjs'
 import { blend, capsule, egg } from './figure.mjs'
 import { mannequins } from './mannequin.mjs'
+import { latticeDress } from './batik_dress.mjs'
 import { pose, on, stock } from './parts.mjs'
 import { cut } from './wrought.mjs'
 import { atelier } from '../../src/batikPlan.ts'
@@ -15,7 +16,7 @@ const kit = stock(new URL('./batik.json', import.meta.url))
 const { parts, part, grid, box, tube, lathe, emit, random, bake } = kit
 const { half, plinth, floor, top, pane, depth, uprights, rails } = atelier
 const iron = JSON.parse(readFileSync(new URL('./batik-iron.json', import.meta.url)))
-const { solid, head, legs, hand } = mannequins(kit, { floor, front: pane - 0.01 })
+const { solid, bust, legs, hand } = mannequins(kit, { floor, front: pane - 0.01 })
 const tau = 2 * Math.PI
 const since = (n) => process.env.TIMES && console.log(n, Math.round(performance.now()))
 // Heights in the photograph start at the plinth.
@@ -1194,180 +1195,49 @@ since('The lady in the')
   // smooth cheek towards the raised hand and the knot behind can be read.
   // Slim, as the plate has her: 36 cm across the shoulders.
   const g = f.clone().multiply(new Matrix4().makeScale(0.86, 1, 0.94))
-  const look = on(f, -0.004, 1.632, 0.062, 0.03, -0.88, 0.04)
-  head(look, { hair: 'jacket', painted: false, bob: false, knot: true, crop: -0.135, cell: 0.0045 })
+  const look = on(f, -0.004, 1.618, 0.06, 0.03, -0.88, 0.04)
   const at = (r, a, h, k = 0.66) => V(r * Math.sin(a), h, k * r * Math.cos(a))
   // Bust under the low neckline.
-  const nape = V(0, -0.135, -0.077).applyMatrix4(look).applyMatrix4(g.clone().invert())
-  const bust = blend(
-    0.04,
+  const chest = [
     egg(V(0, 1.31, 0.0), V(0.165, 0.13, 0.1)),
     capsule(V(-0.1, 1.355, -0.012), V(0.1, 1.355, -0.012), 0.038),
-    capsule(V(0.004, 1.35, -0.014), nape, 0.056, 0.051),
-  )
-  solid(bust, V(-0.2, 1.2, -0.14), V(0.2, 1.6, 0.14), 'wax', { frame: g, cell: 0.0095, tint: 1.04 })
-  const nx = 120,
-    ny = 66,
-    hem = 0.235
-  // Scooped at the front, higher behind.
-  const neck = (a) =>
-    1.385 -
-    0.075 * Math.max(0, Math.cos(a)) ** 1.6 +
-    0.02 * Math.abs(Math.sin(a)) +
-    0.03 * Math.max(0, -Math.cos(a))
-  const body = [
-    ellipsoid(V(0, 1.27, 0), V(0.18, 0.17, 0.112)),
-    ellipsoid(V(0, 1.03, -0.002), V(0.155, 0.2, 0.11)),
-    ellipsoid(V(0, 0.82, -0.005), V(0.172, 0.18, 0.122)),
   ]
-  const gown = drape({
-    nx,
-    ny,
-    closed: true,
-    steps: 240,
-    bend: 0.1,
-    at: (u, v) => {
-      const a = tau * u - Math.PI
-      const r = 0.108 + 0.068 * Math.min(1, v * 6) ** 0.6 + 0.052 * v
-      const pleat =
-        0.13 * v * Math.sin(8 * a + 1.1 * Math.sin(3 * a)) * (0.45 + 0.55 * Math.abs(Math.sin(a)))
-      return at(r * (1 + pleat), a, neck(a) + (hem - neck(a)) * v, 0.6 + 0.12 * v)
-    },
-    rest: (a, b, w) => {
-      const i = Math.min(Math.abs((a % w) - (b % w)), w - Math.abs((a % w) - (b % w))),
-        v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / ny
-      return Math.hypot(
-        ((0.6 + 0.42 * Math.min(1, v * 6) ** 0.7 + 0.46 * v) * i) / w,
-        ((Math.floor(a / w) - Math.floor(b / w)) * 1.13) / ny,
-      )
-    },
-    pins: Array.from({ length: nx }, (_, i) => [i, 0]),
-    solids: body,
-  })
-  // It lies a little deeper where the long waistcoat covers it.
-  gown.p.forEach((p) => {
-    const a = Math.abs(Math.atan2(p.x, p.z)),
-      l = Math.hypot(p.x, p.z)
-    const under = Math.max(0, Math.min(1, (a - 0.6) / 0.14)) * Math.min(1, Math.max(0, (1.34 - p.y) * 9))
-    p.x *= 1 - (0.021 * under) / l
-    p.z *= 1 - (0.021 * under) / l
-  })
-  gown.p.forEach((p) => p.applyMatrix4(g))
-  // Printed in one piece: one repeat of the lattice for every tenth of the hem.
-  emit(gown, 'dress', (u, v) => [u * 2 + 0.5, v], { tint: 1.16, fill: 0.2 })
-  tube(
-    Array.from({ length: nx + 1 }, (_, i) => gown.p[gown.id(i % nx, 0)].clone()),
-    0.0042,
-    'ivory',
-    { finish: 'cloth', sides: 6 },
-  )
-  tube(
-    Array.from({ length: nx + 1 }, (_, i) => gown.p[gown.id(i % nx, ny)].clone()),
-    0.004,
-    'jacket',
-    { finish: 'cloth', sides: 5 },
-  )
-
-  // One dark seam down the middle of the front.
-  tube(
-    Array.from({ length: ny - 1 }, (_, j) =>
-      gown.p[gown.id(nx / 2, j + 2)].clone().add(V(0, 0, 0.0012)),
-    ),
-    0.0026,
-    'dark',
-    { finish: 'cloth', sides: 5 },
-  )
-
-  // The cut of the shoulders, open at the front in a low scoop.
-  {
-    const upper = blend(
-      0.04,
-      egg(V(0, 1.26, 0), V(0.172, 0.165, 0.116)),
-      // The straps slope from the neck. The sleeves start at their ends.
-      capsule(V(-0.055, 1.368, -0.012), V(-0.122, 1.335, -0.01), 0.05, 0.05),
-      capsule(V(0.055, 1.368, -0.012), V(0.122, 1.335, -0.01), 0.05, 0.05),
-    )
-    const scoop = blend(
-      0.03,
-      capsule(V(0.006, 1.44, 0.0), V(0.012, 1.62, 0.02), 0.078, 0.092),
-      egg(V(0.004, 1.42, 0.1), V(0.082, 0.115, 0.12)),
-    )
-    solid(
-      (p) =>
-        Math.max(
-          upper(p) +
-            0.0016 * Math.sin(p.x * 70 + p.y * 40) +
-            0.0022 *
-              Math.sin(p.x * 150 + p.y * 25) *
-              Math.min(1, Math.max(0, (Math.abs(p.x) - 0.12) * 14)),
-          -scoop(p),
-          1.185 - p.y,
-        ),
-      V(-0.29, 1.17, -0.19),
-      V(0.29, 1.52, 0.19),
-      'dress',
-      {
-        frame: g,
-        cell: 0.0085,
-        finish: 'goods',
-        tint: 1.12,
-        uv: (p) => [0.3 + p.x * 0.8, 0.015 + 0.09 * (1.47 - p.y)],
-      },
-    )
+  bust(look, g, chest, { base: V(0.004, 1.35, -0.014), low: V(-0.2, 1.2, -0.14), high: V(0.2, 1.6, 0.14), hair: 'hair', knot: true, other: true }) // prettier-ignore
+  // Dress and waistcoat are real cloth, cut and dropped in batik_dress.mjs.
+  const { gown, vest } = latticeDress({ stages: 2 })
+  const worn = (cloth, uv, look) => {
+    const o = part('cloth', 'dress', look)
+    const turn = new Matrix3().getNormalMatrix(g)
+    const ids = cloth.flat.map(({ id, at }) => {
+      const p = V(...cloth.P.slice(3 * id, 3 * id + 3)).applyMatrix4(g)
+      const n = V(...cloth.N.slice(3 * id, 3 * id + 3))
+        .applyMatrix3(turn)
+        .normalize()
+      return o.v(...p, ...uv(...at), 0.45 + 0.6 * cloth.light[id] ** 0.85, n)
+    })
+    for (const q of cloth.faces) o.f(...q.map((i) => ids[i]))
+    o.done()
   }
+  const line = (points, forward = 0) =>
+    points.map((p) =>
+      p
+        .clone()
+        .applyMatrix4(g)
+        .add(V(0, 0, forward)),
+    )
+  const cord = (points, r, region, sides = 6) => tube(points, r, region, { finish: 'cloth', sides })
+  // Printed in one piece: one repeat of the lattice for every tenth of the hem.
+  worn(gown, (u, v) => [u * 2 + 0.5, v], { tint: 1.16 })
+  cord(line(gown.edges.neck), 0.0042, 'ivory')
+  cord(line(gown.edges.hem), 0.0025, 'jacket', 5)
+  // One dark seam down the middle of the front.
+  cord(line(gown.edges.middle.slice(2), 0.0012), 0.0026, 'dark', 5)
 
   // Long open waistcoat of the same cloth, corded down both edges.
-  const wx = 104,
-    wy = 60
-  const gap = (v) => 0.78 - 0.1 * v
-  const vest = drape({
-    nx: wx,
-    ny: wy,
-    steps: 240,
-    bend: 0.09,
-    at: (u, v) => {
-      const a = gap(v) + (tau - 2 * gap(v)) * u
-      const side = Math.abs(Math.sin(a))
-      const r = 0.124 + 0.062 * Math.min(1, v * 6) ** 0.6 + 0.076 * v
-      const y0 = 1.418 - 0.012 * side
-      return at(
-        r * (1 + 0.14 * v * Math.sin(9 * a + 1 + Math.sin(2 * a))),
-        a,
-        y0 + (hem + 0.012 - y0) * v,
-        0.62 + 0.13 * v,
-      )
-    },
-    rest: (a, b, w) => {
-      const i = Math.abs((a % w) - (b % w)),
-        v = (Math.floor(a / w) + Math.floor(b / w)) / 2 / wy
-      return Math.hypot(
-        ((0.58 + 0.34 * Math.min(1, v * 6) ** 0.7 + 0.5 * v) * i) / wx,
-        ((Math.floor(a / w) - Math.floor(b / w)) * 1.2) / wy,
-      )
-    },
-    pins: Array.from({ length: wx + 1 }, (_, i) => [i, 0]),
-    solids: body
-      .map((s) => (p, q) => s(p, q))
-      .concat([
-        ellipsoid(V(0, 1.27, 0), V(0.19, 0.18, 0.12)),
-        ellipsoid(V(0, 0.82, -0.005), V(0.18, 0.2, 0.13)),
-      ]),
-  })
-  vest.p.forEach((p) => p.applyMatrix4(g))
-  emit(vest, 'dress', (u, v) => [0.21 + u * 1.7, v], { tint: 1.1, fill: 0.2 })
-  for (const i of [0, wx])
-    tube(
-      Array.from({ length: wy + 1 }, (_, j) => vest.p[vest.id(i, j)].clone()),
-      0.0052,
-      'ivory',
-      { finish: 'cloth', sides: 6 },
-    )
-  tube(
-    Array.from({ length: wx + 1 }, (_, i) => vest.p[vest.id(i, wy)].clone()),
-    0.0036,
-    'jacket',
-    { finish: 'cloth', sides: 5 },
-  )
+  worn(vest, (u, v) => [0.21 + u * 1.7, v], { tint: 1.1 })
+  cord(line(vest.edges.start), 0.0052, 'ivory')
+  cord(line(vest.edges.end), 0.0052, 'ivory')
+  cord(line(vest.edges.hem), 0.0025, 'jacket', 5)
 
   since('Sleeves of iv')
   // Sleeves of ivory gauze, wide at the elbow and gathered at the wrist.
