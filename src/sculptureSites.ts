@@ -643,7 +643,6 @@ const resting = new Set([
   'clichy-marble',
   'club-centre',
   'club-flora',
-  'petit-lance',
   'club-elements',
   'court-garland',
   'petit-venus',

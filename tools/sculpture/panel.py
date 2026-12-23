@@ -6,6 +6,8 @@
 Writes the same three files as pack.py. The panel faces +z, its foot is at y 0,
 its middle at x 0 and its lowest hollow at z = back, so z 0 is the wall.
 depth stretches the carving when another photograph shows its true projection.
+--focus x,y,r,k spends faces where they are looked at, such as a head: the shape is
+kept k times closer there. x, y and r are in metres on the panel, may be repeated.
 A `mask` in relief.npz leaves out the parts where it is 0, for an open frame,
 and --mask takes one from a picture (white is kept).
 --repeat lays copies on top of each other first. --mirror swaps left and right.
@@ -37,6 +39,7 @@ p.add_argument('--arch', type=float), p.add_argument('--hollow', type=float)
 p.add_argument('--cut', action='store_true'), p.add_argument('--round', type=float, default=0)
 p.add_argument('--bend', type=float, default=0)
 p.add_argument('--whole', action='store_true', help='keep the highest points, which are cut level otherwise')
+p.add_argument('--focus', action='append', default=[])
 a = p.parse_args()
 d = dict(np.load(a.relief))
 if a.mask:
@@ -129,12 +132,24 @@ def turn(n, x, y):
     return np.stack([u, v, w], -1)
 
 
+def closer(v):
+    """How many times closer the shape is kept at each point, 1 away from any focus."""
+    k = np.ones(len(v), np.float32)
+    for x, y, r, gain in (map(float, q.split(',')) for q in a.focus):
+        k += (gain - 1) * np.exp(-(((v[:, 0] - x) ** 2 + (v[:, 1] - y) ** 2) / r**2) ** 2)
+    return k
+
+
 v, f = sheet(h)
-lv, lf = fast_simplification.simplify(v, f, target_count=a.faces, agg=3)
+# Reduced with its depth stretched in the focus. A corner found there goes back by the
+# stretch at its own place, so the shape itself does not change.
+tall = v * np.stack([0 * v[:, 0] + 1, 0 * v[:, 0] + 1, closer(v)], 1)
+lv, lf = fast_simplification.simplify(tall.astype(np.float32), f, target_count=a.faces, agg=3)
 # One run can stop short of the target on rough carving.
 for agg in (3, 5, 7, 9):
     if len(lf) > a.faces:
         lv, lf = fast_simplification.simplify(lv, lf, target_count=a.faces, agg=agg)
+lv[:, 2] /= closer(lv)
 small = max(1, round((2 * R * C / a.far / 12) ** 0.5))
 fv, ff = fast_simplification.simplify(*sheet(cv2.resize(h, (C // small, R // small), interpolation=cv2.INTER_AREA)), target_count=a.far, agg=7)
 log('reduced', len(f), len(lf), len(ff), 'depth', round(float(h.max() - a.back), 3), 'm')
