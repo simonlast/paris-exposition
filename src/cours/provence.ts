@@ -2,7 +2,7 @@ import { Color, Vector3 } from 'three'
 import { Form, type XYZ } from './form.ts'
 import { bankHeight, provence, provenceHeight } from './provencePlan.ts'
 import { coping, genoise, ridgeTiles, tileRoof } from './provenceRoofs.ts'
-import { crookedStems, jarAt, ledgePots } from './provenceGarden.ts'
+import { crookedStems, jarAt, ledgePots, vineStems } from './provenceGarden.ts'
 import { provenceHearth } from './provenceHearth.ts'
 
 // The Provence pavilion. The house with its tower follows A45671S and A45647S,
@@ -346,6 +346,7 @@ function gardenCourt(f: Form) {
     0.011,
     6,
   )
+  vineStems(f)
   stand(f, -10.79, ground, -1.05)
   // Dark troughs for the geraniums on both sills.
   f.use('wood', 0x3d3a2f)

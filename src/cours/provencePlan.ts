@@ -198,7 +198,7 @@ export function provenceHit(x: number, z: number, pad: number) {
     // The statue with its planting.
     if (box(x, z, -18.6, -16.5, -5.6, -2.3, pad)) return true
     // White bases with their chain, and the iron stand by the gate.
-    if (box(x, z, -8.2, -5.85, -5.95, -4.8, pad * 0.6) || box(x, z, -11.03, -10.55, -1.19, -0.91, pad * 0.5))
+    if (box(x, z, -8.2, -5.85, -5.95, -4.8, pad * 0.6) || box(x, z, -11.03, -10.55, -1.19, -0.91, pad * 0.5) || box(x, z, -7.42, -7.1, -1.3, -1.15, pad * 0.5))
       return true
     // The wall beside the steps up to the gallery.
     return box(x, z, -5.25, -4.85, -2.15, 0, pad) || box(x, z, -5.25, -4.85, -11, -5.7, pad)

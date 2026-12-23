@@ -249,7 +249,7 @@ By Stjepan Hribar. Code in `src/outer/yougoslavie.ts`, measures in `src/outer/yo
 
 ## The Greek house (plot 80)
 
-By C. Skyrianos. Code in `src/outer/grece.ts`, measures in `src/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md).
+By C. Skyrianos. Code in `src/outer/grece.ts`, measures in `src/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md). The climbers, the bed and the pots are in `src/outer/greceCreeper.ts`, on stems traced from A45553 in `greceTraced.ts` ([how](../../log/2026-12-23-greek-climbers.md)).
 
 - Three photographs (A45553, A47119S, II-79) show all but the west side, which D-117_0024 shows from the air. The roof is of red pan tiles, as A45553 shows in colour, though it looks like slate in that plate. The creepers, the irises and the clematis are traced from A45553.
 - The photographer of A45553 stood close to the corner of Denmark. Moving either house puts a wall in that view.

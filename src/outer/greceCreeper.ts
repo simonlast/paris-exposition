@@ -90,7 +90,7 @@ function leaves({ lines, frame }: Wall, w: number) {
       for (let k = 1; k < path.length; k++) {
         const [a, b] = [path[k - 1], path[k]]
         const long = Math.hypot(b.s - a.s, b.y - a.y)
-        due += (8.5 / (1 + 0.45 * (count - 1))) * long * (a.leaf + 0.35 * a.leaf ** 2)
+        due += (7.4 / (1 + 0.45 * (count - 1))) * long * (a.leaf + 0.35 * a.leaf ** 2)
         for (; due > 1; due--) {
           const u = r()
           const lean = (a.s - b.s) / long
@@ -147,7 +147,7 @@ const front: P[] = [[12.25, -8.16], [12.27, -7.5], [12.31, -6.55], [12.41, -5.56
 const bed: P[] = [...front, [east - 0.02, -2.25], [east - 0.02, notch.z], [stair.outer - 0.02, notch.z], [stair.outer - 0.02, -9.25], [11.9, -9.25], [11.93, -8.16]]
 // Where the irises stand, read off the plate, with their size.
 const flags: readonly [x: number, z: number, size: number, turn: number][] = [
-  [11.97, -4.78, 1.25, 0.4], [12.0, -5.86, 1.55, 2.2], [11.85, -6.24, 1.3, 4.1], [11.98, -6.96, 1.3, 1.1], [11.97, -3.88, 1.2, 3.2],
+  [11.97, -4.78, 1.15, 0.4], [12.0, -5.86, 1.42, 2.2], [11.85, -6.24, 1.3, 4.1], [11.98, -6.96, 1.3, 1.1], [11.97, -3.88, 1.2, 3.2],
   [11.96, -2.95, 1.1, 5.0], [11.88, -3.4, 1, 0.9], [11.96, -2.47, 1.05, 1.9], [11.85, -4.36, 0.95, 2.7], [11.88, -7.35, 1, 0.2],
 ]
 
