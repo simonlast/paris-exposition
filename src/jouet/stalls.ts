@@ -373,7 +373,7 @@ function stall(f: Form, s: Stall, i: number) {
   }
   // Rail that keeps visitors off the glass. The shop by the arch has none.
   if (i === 7) return
-  f.use('plaster', 0x4c5a6c)
+  f.use('plaster', 0x58616e)
   // It ends a hand's breadth past its last post. Two joined shops share the one between them.
   const [l, r] = [-w / 2 + (inside < 0 ? -0.05 : 0.05), w / 2 + (inside > 0 ? 0.05 : 0.27)]
   f.box((l + r) / 2, 0.75, 0.7, r - l, 0.07, 0.05, 0.006)

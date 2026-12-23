@@ -84,7 +84,8 @@ function sides(f: Form) {
           ? [[-3.6, 5.0], [3.6, 5.0], [3.6, 5.34], [-1.95, 5.34], [-1.95, 5.23], [-2.65, 5.23], [-2.65, 5.12], [-3.6, 5.12]]
           : [[-3.6, 5.0], [3.6, 5.0], [3.6, 5.5], [0.1, 5.5], [0.1, 5.3], [-1.35, 5.3], [-1.35, 5.1], [-3.6, 5.1]]
       f.slab(top.map(([x, y]) => [x, y]), -0.24, 0.24, [], true)
-      f.use('plaster', 0xe0ddd3)
+      // The frames are a shade greyer than the wall (A45634S).
+      f.use('plaster', 0xcfcdc5)
       for (const x of lamps) plate(f, move(surround(), x), 0, 0.022, [box(x + pane.l, pane.b, x + pane.r, pane.t)])
       f.use('plaster', 0xe0ddd3)
       plate(f, medal, 0, 0.018)
@@ -139,7 +140,8 @@ function tread(f: Form, w: number, i: number, out: number) {
 // The two panes of a west window, with one bar across.
 function plainLight(f: Form, x: number) {
   const { l, r, b, t } = pane
-  f.use('plaster', 0x4c4a44)
+  // White frame and bar before dark rooms (A45634S).
+  f.use('plaster', 0xdcd9cf)
   for (const e of [l + 0.02, r - 0.02]) f.box(x + e, b, -0.16, 0.04, t - b, 0.05)
   for (const y of [b, 2.72, t - 0.04]) f.box(x, y, -0.16, r - l, 0.04, 0.05)
   f.use('pane', 0x8d9aa0)
