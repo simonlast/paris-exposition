@@ -18,10 +18,6 @@ The pavilion of the Bon Marché seen from the avenue: the stepped entrance on th
 
 - The hour. The slanting shadow of the garden room on the hall gives a high sun, a little past noon in June.
 
-## Must not be lost
-
-- The three steps of each entrance tower, the saw of points under the cornice, and the planting on both roofs.
-
 ## What still differs
 
 - A chest-high hedge and long rows of folding chairs stand before the front in the photograph. The scene has bare paving and tubs.
@@ -29,6 +25,10 @@ The pavilion of the Bon Marché seen from the avenue: the stepped entrance on th
 - The marble is thin squiggles and stamped fans. The photograph has dense, mottled veining.
 - Cornices, posts and grilles are as pale as the walls. In the photograph they are dark.
 - The points under the cornice hardly stand out. The photograph has them light over a dark band.
+
+## Must not be lost
+
+- The three steps of each entrance tower, the saw of points under the cornice, and the planting on both roofs.
 
 ## History
 
