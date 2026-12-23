@@ -265,7 +265,7 @@ export function grassPlot(
   line: Ring,
   height: (x: number, z: number) => number,
   // `fine` is the longest side of a triangle of the ground, for a rounded bank.
-  options: { wild?: boolean; tile?: number; fine?: number } = {},
+  options: { wild?: boolean; tile?: number; fine?: number; bare?: readonly Ring[] } = {},
 ) {
   // Banks end at a foot or a kerb of their own.
   if (!options.wild && !options.fine) line = trodden(line)

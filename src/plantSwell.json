@@ -169,5 +169,7 @@
   "lowRose · plain": [1.15,1.24],
   "lowRose · middle": [1.2,1.22],
   "lowRose · distant": [1.4,1.22],
-  "lowRose · far": [1.35,1.26]
+  "lowRose · far": [1.35,1.26],
+  "copperleaf · far": [1,1.31],
+  "copperleaf · distant": [1,1.08]
 }
