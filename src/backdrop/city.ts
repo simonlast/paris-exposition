@@ -197,7 +197,7 @@ ${walks('vGround')}
     vec3 thatch=mix(vec3(.092,.113,.043),vec3(.112,.142,.052),sod.x)*vec3(.85,.88,.8);
     vec3 crown=vec3(.134,.159,.066)*mix(.86,1.12,sod.x)*mix(1.,.6+.8*tuft,.6);
     vec3 grass=mix(thatch,crown,smoothstep(1.5,mix(11.,17.,steep),away))*grassTone(sod,1.);
-    grass=dried(grass,mown.y)*mown.x;
+    grass=dried(grass,mown)*mown.x;
     grass=mix(grass,tread*mix(.7,1.,fallen),.5*under*garden*(1.-smoothstep(.3,.55,sod.w)));
     lawn=smoothstep(.56,.62,plate.g+.16*(sod.x-.5)+.1*(tuft-.5)+.3*(fallen-.72));
     groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);

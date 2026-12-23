@@ -742,13 +742,15 @@ export function looseRow(long: number, deep: number, y: number) {
 // A clump of young roses in its own square of soil, `long` along x. Each is tied
 // to a thin stick, three rows of them, set by hand at every angle. Some have
 // grown past their stick and some have hardly started. A45492.
-export function roseClump(seed: number, y: number, z: number, long = 0.52, deep = 0.4) {
+// `strong` is how well the whole clump has grown, where a plate shows it.
+export function roseClump(seed: number, y: number, z: number, long = 0.52, deep = 0.4, strong?: number) {
   const r = dice(seed, z)
   // No two clumps are alike: some full, some thin enough to see through, some
   // with a gap where plants failed and only their sticks stand.
-  const vigour = 0.88 + 0.28 * r(),
-    across = 5 + Math.floor(3 * r()),
-    gap = r() < 0.5 ? 1.2 * (r() - 0.5) : 9
+  const chance = 0.88 + 0.28 * r(),
+    vigour = strong ?? chance,
+    across = strong ? 7 : 5 + Math.floor(3 * r()),
+    gap = !strong && r() < 0.5 ? 1.2 * (r() - 0.5) : 9
   const rows = 3
   // Mostly one colour to a clump, as each was planted. A45492.
   const kinds = [0xeee6d0, 0xe6d58c, 0xdfc870, 0xe3bfae]
