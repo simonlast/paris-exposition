@@ -22384,9 +22384,74 @@
  "A47976": {
   "owner": "South esplanade",
   "matters": 5,
-  "next": "The drawing in the oval, and what shows behind the glass of the doors.",
+  "next": "The shop at the right stands too far out of the frame: the faceted lantern and the column of stacked spirals, the photograph's main dark shapes, are cut off or hidden",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-29",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 3.5,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The shop at the right stands too far out of the frame: the faceted lantern and the column of stacked spirals, the photograph's main dark shapes, are cut off or hidden",
+     "The hall's medallion is a faint empty oval; the photograph has a large carved figure",
+     "Hall and urn plinth burn to blank cream; the photograph has grey, streaked stone with dark runs",
+     "The mosaic front across the road is pale with gold rays; the photograph's is a dark panel in light stone over a dark canopy, with parasols on the terrace",
+     "An orange awning, a white grille and a box by the first urn are not in the photograph",
+     "A bicycle and a grass mound stand at the left where the photograph has open road",
+     "The urns' crowns are clean scrolls instead of heavy drooping forms",
+     "The canopy's bars are thick and white; the photograph's are thin and dark",
+     "The palace behind has a balustrade and a long clean roof without the chimneys"
+    ],
+    "holds": "The row of urns, the hall and the pavilion across the road line up as in the photograph, and the honeycomb glass is there",
+    "close": [
+     {
+      "name": "Glass canopy and lantern",
+      "real": false,
+      "true": false,
+      "worst": "the lantern is almost out of the frame"
+     },
+     {
+      "name": "Column of spirals and door",
+      "real": false,
+      "true": false,
+      "worst": "the near column is missing from the crop"
+     },
+     {
+      "name": "Hall front with its medallion",
+      "real": false,
+      "true": false,
+      "worst": "an empty oval on a burnt wall"
+     },
+     {
+      "name": "Row of great urns",
+      "real": false,
+      "true": false,
+      "worst": "crowns like bent strips"
+     },
+     {
+      "name": "Mosaic front across the road",
+      "real": false,
+      "true": false,
+      "worst": "pale and gold where the photograph is dark"
+     },
+     {
+      "name": "Road, kerb and chains",
+      "real": false,
+      "true": false,
+      "worst": "the chained posts are out of the crop, the ground is smeared"
+     }
+    ]
+   }
+  ],
   "pictures": []
  },
  "A46160": {

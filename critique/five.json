@@ -286,6 +286,14 @@
         "shape": 3.0,
         "air": 3.0,
         "first": "The blank grey pool with its cut-off reflection"
+      },
+      "A47976": {
+        "light": 2.5,
+        "exposure": 3.0,
+        "surfaces": 3.5,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "The blank, burnt hall wall in mid-picture"
       }
     },
     "walk": {

@@ -257,6 +257,40 @@ layout 2.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beau
 
 **Next:** The pool is an opaque grey sheet with one torn black patch cut off by a straight edge; the photograph shows clear reflections of pedestal, hedge and flutes, and lily pads
 
+## A47976
+
+**Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47976.webp" width="300" alt="Photograph A47976"> |  |
+| Outline score |  |
+
+**release 29, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The shop at the right stands too far out of the frame: the faceted lantern and the column of stacked spirals, the photograph's main dark shapes, are cut off or hidden
+2. The hall's medallion is a faint empty oval; the photograph has a large carved figure
+3. Hall and urn plinth burn to blank cream; the photograph has grey, streaked stone with dark runs
+4. The mosaic front across the road is pale with gold rays; the photograph's is a dark panel in light stone over a dark canopy, with parasols on the terrace
+5. An orange awning, a white grille and a box by the first urn are not in the photograph
+6. A bicycle and a grass mound stand at the left where the photograph has open road
+7. The urns' crowns are clean scrolls instead of heavy drooping forms
+8. The canopy's bars are thick and white; the photograph's are thin and dark
+9. The palace behind has a balustrade and a long clean roof without the chimneys
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Glass canopy and lantern | fail | fail | the lantern is almost out of the frame |
+| Column of spirals and door | fail | fail | the near column is missing from the crop |
+| Hall front with its medallion | fail | fail | an empty oval on a burnt wall |
+| Row of great urns | fail | fail | crowns like bent strips |
+| Mosaic front across the road | fail | fail | pale and gold where the photograph is dark |
+| Road, kerb and chains | fail | fail | the chained posts are out of the crop, the ground is smeared |
+
+**Next:** The shop at the right stands too far out of the frame: the faceted lantern and the column of stacked spirals, the photograph's main dark shapes, are cut off or hidden
+
 ## A47981S
 
 **Collectionneur · Janniot group and the wine tower** · matters 5 of 5
@@ -3428,17 +3462,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 |---|---|---|---|---|---|
 | <img src="../../public/photos/thumbs/A47170.webp" width="300" alt="Photograph A47170"> | <img src="../../critique/pictures/A47170/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../critique/pictures/A47170/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../critique/pictures/A47170/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../critique/pictures/A47170/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../critique/pictures/A47170/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 75 | 73 | 74 | 74 |  |
-
-## A47976
-
-**Sèvres · The street side, from the diamond pavilion** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47976.webp" width="300" alt="Photograph A47976"> |  |
-| Outline score |  |
-
-**Next:** The drawing in the oval, and what shows behind the glass of the doors.
 
 ## pc-christofle
 
