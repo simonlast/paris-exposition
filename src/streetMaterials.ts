@@ -387,7 +387,9 @@ export async function streetMaterials(
        #define cloud(at) clamp((texture2D(wear,at).g-.5)*50.,-2.,2.)
        float broad=cloud(run*vec2(.071,.093));
        float patchy=cloud(run*.29+.37);
-       diffuseColor.rgb*=.70*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
+       // The dust left the wall yellower than either plate: red over blue 1.35 beside the
+       // road, against 1.22 in A45530 and 1.11 in A47154.
+       diffuseColor.rgb*=vec3(.721,.738,.80)*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
        // Handfuls of the float, a few to the metre, still show from across the street.
        float float_=cloud(run*1.63+.61);
        diffuseColor.rgb*=1.+(.035*broad+.022*patchy+.012*float_)*vec3(.92,1.,1.1);
