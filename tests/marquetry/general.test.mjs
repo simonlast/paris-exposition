@@ -27,7 +27,7 @@ const names = new Set(
     .flatMap(({ name }) => name.match(/\p{Lu}\p{L}{3,}/gu) ?? [])
     .filter((word) => !common.has(word)),
 )
-for (const word of ['Paris', '1925', 'exposition', 'exhibition', 'pavilion', 'DELZA', 'Seine'])
+for (const word of ['Paris', '1925', 'exposition', 'fair', 'exhibition', 'pavilion', 'DELZA', 'Seine'])
   names.add(word)
 /** Names of the fair in a text, and numbers of its photographs. */
 const known = (text) => [
@@ -50,7 +50,7 @@ test('the library knows no name of the fair', () => {
   assert.deepEqual(known('A sheet for Belgique, as in A45501S'), ['Belgique', 'A45501S'])
   for (const file of files) assert.deepEqual(known(textOf(folder + file)), [], folder + file)
 })
-test('the example has nothing to do with the fair, and one door to the library', () => {
+test('the example has nothing to do with the fair, and one way into the library', () => {
   const own = 'examples/marquetry/'
   for (const file of readdirSync(own)) {
     const text = textOf(own + file)
@@ -58,18 +58,4 @@ test('the example has nothing to do with the fair, and one door to the library',
     for (const from of taken(text))
       assert.ok(/^\.\/|^three/.test(from) || file === 'stage.ts', `${own}${file} takes ${from}`)
   }
-})
-// The door still stands outside the library, and this is what holds it there. The list
-// may only become shorter: once it is empty, the door can move in.
-test('nothing new ties the door to the fair', () => {
-  const door = textOf('src/renderer/joined.ts')
-  const ties = taken(door).filter((from) => !packages.test(from) && !from.startsWith('../marquetry/'))
-  assert.deepEqual(ties.sort(), [
-    '../geometry/numbers.ts',
-    './blend.ts',
-    './cast.ts',
-    './profiling.ts',
-    './roster.ts',
-  ])
-  assert.deepEqual(known(door), ['DELZA'])
 })

@@ -1,6 +1,6 @@
 // Finishes that differ in a few lines, made into one shader. Chrome on a Mac keeps
 // 96 pipelines and drops the rest, so a view with more shaders builds some of them
-// again every frame, and each one takes about 46 ms to build when the fair opens
+// again every frame, and each one takes about 46 ms to build when a scene opens
 // (ENGINE.md, "Graphics pipelines"). Builders write their finishes as before. Here
 // the texts are laid beside each other, statement by statement. What all say is
 // said once, and what only some say stands behind a switch.

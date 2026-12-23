@@ -1,7 +1,7 @@
 // A scene of fine shapes in pieces for tests/marquetry/webgpu.mjs. With WebGL the
 // processor chooses the pieces, with WebGPU the card does, and hides what is behind.
 import * as T from 'three'
-import { joinParts } from '/src/renderer/joined.ts'
+import { joinParts } from '/src/marquetry/joined.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 
 const wide = 640,

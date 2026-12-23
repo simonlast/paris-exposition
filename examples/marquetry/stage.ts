@@ -1,6 +1,6 @@
 import * as T from 'three'
 // The one place where the example meets the library.
-import { joinParts, movesAlone } from '../../src/renderer/joined.ts'
+import { joinParts, movesAlone } from '../../src/marquetry/joined.ts'
 export { movesAlone }
 import { cutters, type Cutter } from '../../src/marquetry/shape.ts'
 import { openWebGPU } from '../../src/marquetry/webgpu.ts'
