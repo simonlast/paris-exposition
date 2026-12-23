@@ -50,6 +50,39 @@ export function parisLight(id: string, held = false) {
     smoke,
   }
 }
+// Every photographer exposed as they saw fit. Stops that remain between a plate and our picture
+// where its pale and its middle tones both ask for them (tools/tones.py of the critique rounds).
+// Where only one of the two does, the light is at fault and not the exposure.
+const printed: Record<string, number> = {
+  A45406S: 0.6,
+  A45409S: -0.4,
+  A45440: -0.5,
+  A45526: 0.5,
+  A45538: 0.4,
+  A45539: 0.4,
+  A45586: 0.6,
+  A45626S: 0.6,
+  A45691: 0.3,
+  A45711S: 0.4,
+  A45712S: 0.5,
+  A46147S: 0.5,
+  A46166S: -0.4,
+  A46208: 0.3,
+  A47066: -0.5,
+  A47087S: -0.4,
+  A47098: 0.6,
+  A47122S: -0.5,
+  A47125S: 0.3,
+  A47133S: 0.4,
+  A47657S: 0.2,
+  A47920: 0.2,
+  A47960S: 0.6,
+  A48037S: 0.4,
+  'CH-Simultane': 0.6,
+  'CNAM-II-57': 0.6,
+}
+// Stops for a photograph, whose own `ev` comes before the guess from its day.
+export const exposed = (id: string, ev?: number) => (ev ?? greyDay(id)) + (printed[id] ?? 0)
 // Stops that a photographer opens up under a thin or grey sky, so that a pale wall
 // comes out as pale as on a clear day. Nothing makes up for the dusk. A plate with an
 // exposure of its own, `ev`, keeps that.
@@ -57,9 +90,9 @@ export function greyDay(id: string) {
   const { haze, strength, sky } = parisLight(id)
   if (strength < 1) return 0
   const veiled = Math.min(1, Math.max(0, (haze - 0.2) / 0.3))
-  const clear = 3.7,
+  const clear = 4.7,
     wall = 0.7 * strength + sky
-  return veiled * Math.min(1.1, Math.max(0, Math.log2(clear / wall)))
+  return veiled * Math.min(1.3, Math.max(0, Math.log2(clear / wall)))
 }
 
 // A clouded sky carries a larger share of the light.
@@ -82,13 +115,14 @@ function exposure(id: string): {
     // of the doors and the carved panels are just raked: a sun 137 degrees round.
     case 'A45607S':
       return { sun: paris(182, 10.7), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
-    // An October noon: the front takes the sun square on, through thinning leaves.
+    // An October afternoon: the front takes the sun square on, through thinning leaves, and the
+    // plinth is white with it.
     case 'A47657S':
-      return { sun: paris(297, 12.4), haze: 0.35, strength: 4.4, sky: 0.8, environment: 0.66 }
-    // The same pavilion from the east under a pale grey sky: nothing throws a shadow, and what
-    // faces north-east is a little brighter.
+      return { sun: paris(297, 14), haze: 0.35, strength: 4.4, sky: 0.8, environment: 0.66 }
+    // The same pavilion from the east. The sun behind thin cloud throws no shadow, but the
+    // fronts that face it are as pale as the sky.
     case 'A45409S':
-      return { sun: paris(157, 8.5), haze: 0.97, strength: 0.3, sky: 1.55, environment: 1.3 }
+      return { sun: paris(157, 8.5), haze: 0.86, strength: 2.4, sky: 1.35, environment: 1.2 }
     // Mist under the trees early in the afternoon, with a high sun in the south-west: the jars, the
     // tubs and the white fountain are lit on the side that faces the camera.
     case 'A45406S':
