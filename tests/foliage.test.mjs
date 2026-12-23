@@ -14,6 +14,7 @@ import {
   habitOf,
   leafShape,
   speciesOf,
+  treesPerForm,
 } from '../src/treeCrown.ts'
 import { everything, grown, plot } from './plants.mjs'
 
@@ -80,7 +81,10 @@ test('Clusters hold every leaf of a tree once, and lie close together', () => {
     assert.ok(order.length - tree.count < 16 && many < 2048)
     const reach = Array.from({ length: many }, (_, b) => balls[4 * b + 3]).sort((a, b) => a - b)
     // Half a metre of that is the length of a leaf.
-    assert.ok(reach[many >> 1] < Math.max(1.1, 0.18 * tree.radius), 'half of them reach ' + reach[many >> 1])
+    assert.ok(
+      reach[many >> 1] < Math.max(1.1, 0.18 * tree.radius),
+      'half of them reach ' + reach[many >> 1],
+    )
   }
 })
 
@@ -182,7 +186,10 @@ test('Every leaf is drawn once at any distance, and the share of leaves never ju
     const all = levels().flatMap(drawn)
     assert.equal(new Set(all).size, all.length, 'twice at ' + d)
     // Close by as clusters, and further off as many as the share asks for.
-    assert.ok(share < 1 ? all.every((v) => v % 2 === 0) : all.length === whole && all.every((v) => v % 2), 'at ' + d)
+    assert.ok(
+      share < 1 ? all.every((v) => v % 2 === 0) : all.length === whole && all.every((v) => v % 2),
+      'at ' + d,
+    )
     assert.ok(16 * (all.length + 1) >= share * grown[0].count, 'at ' + d)
     last = share
   }
@@ -337,5 +344,22 @@ test('A leaf keeps its place on the twig in every shape', () => {
       middle(blade).forEach((v, k) =>
         assert.ok(Math.abs(v - near[k]) < 0.02, species + ' ' + blade + ' ' + v + ' for ' + near[k]),
       )
+  }
+})
+
+test('Grown trees · the number of a bunch survives as a float, up to the last tree', () => {
+  // A half more, to round it, once drew leaves as large as a street from tree 2048 on.
+  for (const row of [0, 2047, 2048, treesPerForm - 1])
+    for (const b of [0, 1, 1499, 2047]) {
+      const at = 4096 * row + 2 * b + 1
+      assert.equal(Math.trunc(Math.fround(at)), at)
+      assert.deepEqual([at >> 12, (at >> 1) & 2047], [row, b])
+    }
+  const leaves = near(plot([sample(0, 0)]).scene).filter((m) => m.material.defines?.PULL !== undefined)
+  assert.ok(leaves.length)
+  for (const { material } of leaves) {
+    const shader = { ...T.ShaderLib.standard, uniforms: {} }
+    material.onBeforeCompile(shader)
+    assert.match(shader.vertexShader, /int at=int\(bunchAt\);/)
   }
 })

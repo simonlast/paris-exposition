@@ -80,6 +80,23 @@ export const skyExposure = `
       if(roomSky>0.) reflectedLight.indirectSpecular+=1.7*roomSky*plainSky(${openSky})*RECIPROCAL_PI*indirectScale.y*EnvironmentBRDF(normal,geometryViewDir,material.specularColor,material.specularF90,material.roughness);
     #else
       reflectedLight.indirectDiffuse=legacyDiffuse;
+      #if defined(BOUNCE)&&defined(CROWN_LIGHT)
+        // The same traced light as on the walls beside, or the crowns of a grove shine
+        // where the front behind them lies in shade (A45403, A45563S). The probes hold
+        // the crowns too, so read them just outside. A leaf also passes light on.
+        float covered;
+        vec4 traced=lightAround(skyPoint+2.5*normalize(vCrown)*mat3(viewMatrix),covered);
+        crownSky=mix(1.,traced.a,covered*indirectScale.w);
+        vec3 around=plainSky(${openSky}*indirectScale.x*traced.a)+plainBounce(traced.rgb*bounceTint)*indirectScale.y;
+        // Most photographs have 2 to 4.6 times the sky of the walk. Where one has much more
+        // it fills the shade up for the stone, and the leaves stay dark (A45403).
+        around*=2.6*mix(1.,.05,smoothstep(4.6,5.7,indirectScale.x));
+        // Where nothing was traced the old light is as much too strong (A47999).
+        // Shaded leaves are grey rather than green in the plates (A45691): much of what they
+        // send back is the sky on their wax.
+        vec3 shadedLeaf=mix(material.diffuseColor,vec3(dot(material.diffuseColor,vec3(.2126,.7152,.0722))),.4);
+        reflectedLight.indirectDiffuse=mix(legacyDiffuse*.6,around*BRDF_Lambert(shadedLeaf),covered*indirectScale.w);
+      #endif
       reflectedLight.indirectSpecular*=mix(exposureSky,1.,.16-.12*basin);
     #endif
    `
