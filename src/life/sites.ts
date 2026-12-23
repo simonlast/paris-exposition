@@ -75,7 +75,8 @@ export const seats: Seat[] = [
   [-16.6, 444.7, 216, 'iron'],
   [-15.7, 443.9, 262, 'iron'],
   [-15.6, 441.9, 190, 'iron'],
-  [-18.8, 443.4, 74],
+  // A metre east of its place on the plate, clear of the roses by Pacon’s fountain.
+  [-17.7, 443.6, 74],
   [-13.7, 444.9, 190],
   [-12.4, 443.4, 262],
   // A47957S. Seven along the grass where the path crosses to Lyon's door, facing
