@@ -510,6 +510,15 @@ function skylights(f: Form) {
         f.quad(g[1], g[0], g[3], g[2])
         f.tri(g[2], g[3], top)
       }
+      // The same gable from inside. Without it the hall saw the bare sky there.
+      const [p, q, r, t, peak] = [...g, top].map(([u, v, w]): XYZ => [u, v, w - s * 0.02])
+      if (s > 0) {
+        f.quad(q, p, t, r)
+        f.tri(r, t, peak)
+      } else {
+        f.quad(p, q, r, t)
+        f.tri(t, r, peak)
+      }
     }
   }
 }

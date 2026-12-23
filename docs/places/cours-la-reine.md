@@ -17,6 +17,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - `src/cours/roof.ts` makes zinc roofs with sheets, rolls, gutters and copings. Use it elsewhere too.
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
 - The front frieze of Belgium is one carving in five pieces, made from A48040S and A48041S, which show it square on. Most figures are nudes. See [the method](../../tools/belgium/README.md). The side openings still hold older figures made from plate 85.
+- The Polish hall has its own glass dome inside the tower, on a white faceted frieze: plate 154 of La Construction moderne, 28 June 1925 ([log](../../log/2026-12-23-polish-dome.md)). The real ceiling stood about half a metre higher than ours.
 - The eight pillars of the Polish hall are bog oak raised from the Vistula, by the section's own catalogue. They stand 3.65 m from the middle, from both photographs, within 0.16 m. The panelling under the paintings is 1.18 m high. They are straight octagons with twelve sunk pyramids up each face (A73293, A45684S, A45685S). The benches are by Karol Stryjeński, 2.4 m long, with an arch behind every post.
 - The hall floor is parquet by Rudolf frères. Its pattern was recovered by straightening A73293 and A45684S, which agree when one is mirrored. A grey runner covered the middle in July 1925.
 - The double doors to the court stand open into the hall. One leaf 90 cm wide at 97 degrees fits both photographs, so the opening was about 1.9 m wide.

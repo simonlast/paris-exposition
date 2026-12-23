@@ -220,8 +220,8 @@ const circle = (r: number, a: number, y: number): XYZ => [
   y,
   r * Math.cos((a * Math.PI) / 180),
 ]
-// The lantern stands on a lead kerb over an open well, so the hall shows
-// through the glass from above. Its floor and walls are a plain stand-in.
+// The lantern stands on a lead kerb over an open well, so the dome of the hall
+// shows through the glass. See dome().
 const kerb = 3.65
 // IGN's oblique aerial of 24 May 1925 (A-144_0025) shows two pale grey slopes
 // meeting on a ridge and a light kerb round the lantern, with nothing else on it.
@@ -259,6 +259,295 @@ function roof(f: Form, inside: number, from: number, to: number, rim: number) {
       )
     })
   hall(f)
+}
+
+// The hall has a ceiling of its own inside the tower. La Construction moderne,
+// 28 June 1925, describes it: an eight-sided dome, moderately low, of small
+// bevelled panes; under it a frieze of eight panels with long white facets,
+// touched with gold; between the panels, over each column, a tall narrow gilt
+// strip with an ornament of thin ribboned leaves round six pine cones of cut
+// crystal. Plate 154 there shows the lower half and gave the measures, in units
+// of the model: frieze 1.1 high, eight facets a panel, dome of 12 panes a face
+// in rows of four between heavier bars, leaning in by 15 degrees at the foot and
+// 23 above. The tower stands lower here, so the frieze is 1.0 high. The plate
+// stops at the third row of bars. Above it the curve goes on to a small ring.
+const frieze = { foot: 5.2, head: 6.2, r: 3.1 }
+function dome(f: Form) {
+  const tan = Math.tan(Math.PI / 8)
+  const steps: XYZ[] = []
+  let r = 3.0,
+    y = frieze.head + 0.2
+  steps.push([0, y, r])
+  for (const [length, lean] of [
+    [0.97, 15],
+    [0.95, 25],
+    [0.9, 42],
+    [0.9, 60],
+  ]) {
+    y += length * Math.cos((lean * Math.PI) / 180)
+    r -= length * Math.sin((lean * Math.PI) / 180)
+    steps.push([0, y, r])
+  }
+  const rim = 0.16
+  steps.push([0, y + 0.12, rim])
+  f.at(0, 0, poland.tower, 0, () => {
+    for (let k = 0; k < 8; k++)
+      f.at(0, 0, 0, k * 45, () => {
+        // Every sheet faces the hall. Drawn in this order, the tower is painted
+        // behind the dome from inside and before it from outside.
+        for (let i = 1; i < steps.length; i++) {
+          const [, y0, r0] = steps[i - 1],
+            [, y1, r1] = steps[i]
+          const across = i < 4 ? 12 : 6,
+            rows = 4
+          const slip = 40 * k + 7 * i
+          const at = (c: number, t: number): XYZ => {
+            const z = r0 + (r1 - r0) * t
+            return [z * tan * (2 * (c / across) - 1), y0 + (y1 - y0) * t, z]
+          }
+          f.use('lattice', 0xffffff)
+          const inner: XYZ = [5 / 6, 1, 5 / 6]
+          for (let c = 0; c < across; c++) {
+            const chart = (c: number, t: number) => [
+              (c + slip + t * rows) / 2,
+              (c + slip - t * rows) / 2,
+            ]
+            const corners: [number, number][] = [
+              [c, 0],
+              [c, 1],
+              [c + 1, 1],
+              [c + 1, 0],
+            ]
+            for (const pick of [
+              [0, 1, 2],
+              [0, 2, 3],
+            ]) {
+              const [p, q, s] = pick.map((n) => corners[n])
+              f.tri(
+                at(...p),
+                at(...q),
+                at(...s),
+                undefined,
+                [p, q, s].flatMap((o) => chart(...o)),
+                [inner, inner, inner],
+              )
+            }
+          }
+          f.use('metal', iron)
+          f.bar(at(0, 0), at(0, 1), i < 4 ? 0.085 : 0.05, 0.06)
+          f.bar(at(across / 2, 0), at(across / 2, 1), i < 4 ? 0.045 : 0.03, 0.045)
+          if (i > 1) f.bar(at(0, 0), at(across, 0), 0.05, 0.045)
+        }
+        // Black oak above and below the frieze.
+        const half = frieze.r * tan
+        const mitre = ([x, y, z]: XYZ): XYZ => [(x * z) / frieze.r, y, z]
+        f.use('oak', bog)
+        plank(f, [-half, half], [beam + 0.3, frieze.foot], [frieze.r - 0.1, frieze.r + 0.2], {
+          round: 0.006,
+          shape: mitre,
+        })
+        plank(f, [-half, half], [frieze.head, frieze.head + 0.1], [frieze.r - 0.12, frieze.r + 0.03], {
+          round: 0.006,
+          shape: mitre,
+        })
+        plank(
+          f,
+          [-half, half],
+          [frieze.head + 0.1, frieze.head + 0.23],
+          [frieze.r - 0.17, frieze.r - 0.03],
+          { round: 0.006, shape: mitre },
+        )
+        // The back of the frieze, which the lowest glass of the tower shows.
+        f.use('metal', 0x2b2925)
+        f.quad(
+          [half, frieze.foot, frieze.r + 0.02],
+          [half, frieze.head, frieze.r + 0.02],
+          [-half, frieze.head, frieze.r + 0.02],
+          [-half, frieze.foot, frieze.r + 0.02],
+        )
+        facets(f, half)
+      })
+    for (let k = 0; k < 8; k++)
+      f.at(0, 0, 0, (k + 0.5) * 45, () => cones(f, frieze.r / Math.cos(Math.PI / 8)))
+    const [, crown] = steps[steps.length - 1]
+    f.use('metal', iron)
+    f.lathe(
+      0,
+      0,
+      [
+        [crown - 0.05, 0],
+        [crown - 0.05, 0.19],
+        [crown + 0.03, 0.19],
+        [crown + 0.03, 0],
+      ],
+      16,
+    )
+  })
+}
+
+// Over either door stands a triangle of glass. Bars fan out from the middle of
+// its foot (plate 154 of La Construction moderne).
+function impost(f: Form, z: number) {
+  const foot = 3.34,
+    wide = 1.02,
+    tall = 0.95
+  const at = (x: number, y: number, out = 0): XYZ => [x * wide, foot + y * tall, z - out]
+  const rim: [number, number][] = [
+    [-1, 0],
+    [-0.68, 0.32],
+    [-0.34, 0.66],
+    [0, 1],
+    [0.34, 0.66],
+    [0.68, 0.32],
+    [1, 0],
+  ]
+  for (let i = 1; i < rim.length; i++) {
+    const top = i === 3 || i === 4
+    f.use('glaze', 0x8d9894, f.vary(0.08))
+    const [a, b] = [rim[i - 1], rim[i]]
+    // Bevelled: a raised field with a sloping edge to every pane.
+    const mid: [number, number] = [(a[0] + b[0]) / 3, (a[1] + b[1]) / 3]
+    const field = [a, b, [0, 0] as [number, number]].map(([x, y]): [number, number] => [
+      x + (mid[0] - x) * 0.22,
+      y + (mid[1] - y) * 0.22,
+    ])
+    const outer = [a, b, [0, 0] as [number, number]]
+    // The daylight of the next room shows only through the head of the top two panes.
+    if (top) {
+      f.use('milk', 0x8b9694)
+      const [p, q] = [a, b].map(([x, y]): [number, number] => [x * 0.9, 0.5 + (y - 0.5) * 0.94])
+      const low = (x: number): [number, number] => [x * 0.75, 0.66]
+      f.quad(at(...low(q[0]), 0.01), at(...q, 0.01), at(...p, 0.01), at(...low(p[0]), 0.01))
+      f.use('glaze', 0x8d9894, f.vary(0.08))
+    }
+    f.tri(at(...field[0], 0.008), at(...field[1], 0.008), at(...field[2], 0.008))
+    for (let j = 0; j < 3; j++) {
+      const k = (j + 1) % 3
+      f.quad(at(...outer[k]), at(...field[k], 0.008), at(...field[j], 0.008), at(...outer[j]))
+    }
+  }
+  f.use('oak', bog)
+  f.worn(0.3, () => {
+    for (const [x, y] of rim.slice(1, -1)) f.bar(at(0, 0, 0.012), at(x, y, 0.012), 0.024, 0.03)
+    for (const s of [-1, 1]) f.bar(at(s * 1.03, -0.02, 0.02), at(0, 1.02, 0.02), 0.075, 0.06)
+    f.bar(at(-1.03, 0, 0.022), at(1.03, 0, 0.022), 0.075, 0.06)
+  })
+}
+
+// Eight long facets side by side, each a ridge that ends in a small gilt point
+// at the foot and at the head, where the end of the ridge slopes back.
+function facets(f: Form, half: number) {
+  const margin = 0.13,
+    n = 8,
+    w = (2 * (half - margin)) / n,
+    deep = 0.075,
+    hip = 0.17
+  const { foot, head, r } = frieze
+  for (let i = 0; i < n; i++) {
+    const a = -half + margin + i * w,
+      b = a + w,
+      m = a + w / 2
+    f.use('plaster', 0xe4ddcf, f.vary(0.03))
+    const low: XYZ = [m, foot + hip, r - deep],
+      high: XYZ = [m, head - hip, r - deep]
+    f.quad([b, foot, r], low, high, [b, head, r])
+    f.quad([a, foot, r], [a, head, r], high, low)
+    f.tri([a, foot, r], low, [b, foot, r])
+    f.tri([a, head, r], [b, head, r], high)
+    f.use('metal', gilt)
+    for (const [[x, y, z], s] of [
+      [low, 1],
+      [high, -1],
+    ] as [XYZ, number][])
+      f.at(x, y, z, 0, () => {
+        // A small pyramid astride the ridge, with its long end along it.
+        const top: XYZ = [0, 0, -0.045],
+          ring: XYZ[] = [
+            [0.032, 0, 0.02],
+            [0, s * 0.09, 0.006],
+            [-0.032, 0, 0.02],
+            [0, -s * 0.035, 0.012],
+          ]
+        for (let j = 0; j < 4; j++) {
+          const [p, q] = [ring[j], ring[(j + 1) % 4]]
+          if (s > 0) f.tri(top, p, q)
+          else f.tri(top, q, p)
+        }
+      })
+  }
+}
+
+// The ornament over a column: a gilt strip that turns the corner, six cones of
+// cut crystal in pairs, and thin yellow leaves that rise and curl round them.
+function cones(f: Form, r: number) {
+  const { foot, head } = frieze,
+    turn = Math.PI / 8,
+    wide = 0.13
+  f.use('metal', gilt)
+  const out: [number, number] = [wide * Math.cos(turn), -wide * Math.sin(turn)]
+  for (const s of [-1, 1]) {
+    const edge = (y: number): XYZ => [s * out[0], y, r - 0.012 + out[1]],
+      fold = (y: number): XYZ => [0, y, r - 0.012]
+    const pts: [XYZ, XYZ, XYZ, XYZ] = [fold(foot), edge(foot), edge(head), fold(head)]
+    if (s > 0) f.quad(pts[3], pts[2], pts[1], pts[0])
+    else f.quad(...pts)
+  }
+  for (let row = 0; row < 3; row++)
+    for (const s of [-1, 1]) {
+      const y = foot + 0.13 + row * 0.19,
+        x = s * (0.062 - 0.008 * row)
+      f.use('glaze', 0xc9d3d2, f.vary(0.08))
+      f.at(x, y, r - 0.13, row * 23, () =>
+        f.lathe(
+          0,
+          0,
+          [
+            [0, 0.004],
+            [0.02, 0.034],
+            [0.045, 0.05],
+            [0.055, 0.042],
+            [0.08, 0.047],
+            [0.09, 0.037],
+            [0.115, 0.036],
+            [0.125, 0.024],
+            [0.165, 0.002],
+          ],
+          9,
+        ),
+      )
+    }
+  f.use('metal', 0xb99a45)
+  for (let i = 0; i < 16; i++) {
+    const s = i % 2 ? 1 : -1,
+      rank = Math.floor(i / 2),
+      from = foot + 0.02 + (rank % 4) * 0.13,
+      tall = 0.26 + 0.05 * f.random(),
+      swell = 0.11 + 0.035 * f.random(),
+      front = rank < 4 ? 0.09 : 0.17
+    // A ribbon that swells outward, closes over the cones and curls at the tip.
+    const line: XYZ[] = [
+      [0.015, 0, 0.05],
+      [0.7 * swell, 0.16 * tall, front * 0.8],
+      [swell, 0.45 * tall, front],
+      [0.85 * swell, 0.75 * tall, front],
+      [0.55 * swell, tall, front * 0.9],
+      [0.62 * swell, 1.13 * tall, front * 1.1],
+      [0.85 * swell, 1.12 * tall, front * 1.2],
+      [0.88 * swell, 1.02 * tall, front * 1.15],
+    ].map(([x, y, z]) => [s * x, from + y, r - 0.03 - z])
+    const broad = [0.008, 0.016, 0.019, 0.017, 0.012, 0.012, 0.01, 0.003]
+    for (let j = 1; j < line.length; j++) {
+      const [a, b] = [line[j - 1], line[j]],
+        [u, v] = [broad[j - 1], broad[j]]
+      const p: XYZ = [a[0] - u, a[1], a[2] - u * 0.4],
+        q: XYZ = [a[0] + u, a[1], a[2] + u * 0.4],
+        c: XYZ = [b[0] + v, b[1], b[2] + v * 0.4],
+        d: XYZ = [b[0] - v, b[1], b[2] - v * 0.4]
+      f.quad(p, q, c, d)
+      const back = ([x, y, z]: XYZ): XYZ => [x, y, z + 0.003]
+      f.quad(back(d), back(c), back(q), back(p))
+    }
+  }
 }
 
 // Zofia Stryjeńska's The Twelve Months, copied by tools/polish_hall.py. Six of
@@ -359,15 +648,9 @@ function hall(f: Form) {
       if (!open) f.at(0, floor, wall - 0.03, 180, () => (k % 4 === 2 ? table(f) : bench(f)))
       f.use('oak', bog)
       if (open) {
-        f.box(0, 3.3, wall + 0.03, 2.4, beam + 0.12 - 3.3, 0.02)
-        for (let y = 3.3; y < beam + 0.1; y += 0.24)
-          plank(
-            f,
-            [-1.2, 1.2],
-            [y, Math.min(beam + 0.12, y + 0.24 + seam)],
-            [wall - 0.025, wall + 0.025],
-            { bow: 0 },
-          )
+        f.use('plaster', 0x7d6650)
+        f.box(0, 3.3, wall + 0.005, 2.4, beam + 0.12 - 3.3, 0.03)
+        impost(f, wall - 0.012)
       }
       const [from, to]: XYZ[] = [
         [half, beam + 0.05, wall],
@@ -1014,6 +1297,13 @@ function tower(f: Form) {
         f.tri(ends[0][1], v, apex)
         f.use('zinc', leaded, 0.95 + 0.1 * f.random())
         f.tri(v, ends[1][1], next)
+        // The same sheets from below. Without them the sky stood open in the
+        // hall between one storey and the next.
+        const under = ([x, y, z]: XYZ): XYZ => [x * 0.99, y - 0.03, z * 0.99]
+        f.use('zinc', leaded, 0.7)
+        f.tri(under(v), under(ends[0][1]), under(apex))
+        f.tri(under(ends[1][1]), under(v), under(next))
+        if (i === tiers.length - 1) f.tri(under(next), under(v), under(apex))
         // Between two falls the glass of the next storey comes down to the
         // valley. Only the spire has no glass there. Zinc in the same plane
         // would flicker through it.
@@ -1034,6 +1324,7 @@ function tower(f: Form) {
         q = circle(0.407, k * 45 + 67.5, 18.904)
       f.use('zinc', leaded, k % 2 ? 0.92 : 1.06)
       f.tri(p, q, [0, 20.851, 0])
+      f.tri([q[0] * 0.95, q[1], q[2] * 0.95], [p[0] * 0.95, p[1], p[2] * 0.95], [0, 20.75, 0])
     }
     finial(f, 0, 20.674, 0, 1.64, true)
   })
@@ -1775,6 +2066,7 @@ export const polandFlag = () =>
 export function polandPavilion() {
   const f = new Form(66)
   front(f)
+  dome(f)
   tower(f)
   court(f)
   gate(f)

@@ -110,7 +110,8 @@ type Shader = { vertexShader: string; fragmentShader: string }
 // Small lozenges in leads. The map holds the leads in blue, one lozenge a unit
 // along each diagonal. The vertex colour is not a colour. Red and blue count the
 // iron ribs in either direction, one at each third. Green falls to 0 where a
-// facet meets the zinc.
+// facet meets the zinc. Red and blue above 1.4 together mark the dome inside the
+// tower. Its panes are square, so its map is turned by an eighth.
 export function leadedGlass(s: Shader) {
   s.fragmentShader =
     paneChance +
@@ -119,7 +120,7 @@ export function leadedGlass(s: Shader) {
       .replace(
         '#include <map_fragment>',
         `float lead=texture2D(map,vMapUv).b;
-         vec2 lozenge=vec2(vMapUv.x+vMapUv.y,vMapUv.x-vMapUv.y)+.5;
+         vec2 lozenge=vec2(vMapUv.x+vMapUv.y,vMapUv.x-vMapUv.y);
          vec2 pane=floor(lozenge),within=lozenge-pane-.5;
          float grain=max(length(dFdx(lozenge)),length(dFdy(lozenge)));
          // Beyond a few pixels a lozenge, its own character averages out.
@@ -134,7 +135,16 @@ export function leadedGlass(s: Shader) {
          vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);
          vec3 flat3=cross(dFdx(vViewPosition),dFdy(vViewPosition)),sight=vViewPosition;
          flat3-=up*dot(up,flat3);
+         float climb=-dot(up,sight);
          sight-=up*dot(up,sight);
+         // In the hall below, the eye is never more than 8 m from the glass
+         // across the floor. There the leads stand sharp against the sky. The
+         // inner dome says so by its colour, whichever way it faces.
+         float inner=step(1.4,vColor.r+vColor.b);
+         float hall=(1.-smoothstep(8.2,9.4,length(sight)))*smoothstep(1.5,2.5,climb);
+         #ifndef FLIP_SIDED
+           hall*=inner;
+         #endif
          float clear=smoothstep(.82,.96,abs(dot(normalize(flat3),normalize(sight))));
          // A rib 48 mm wide. Below a pixel it keeps its width and turns paler.
          // The bars along the zinc are drawn the same way, since as geometry a
@@ -144,7 +154,10 @@ export function leadedGlass(s: Shader) {
          vec3 off=vec3(abs(vColor.rb-round(vColor.rb*3.)/3.),vColor.g*.6);
          vec3 bar=clamp((shown-off)/across+.5,0.,1.)*broad/shown;
          float rib=1.-(1.-bar.x)*(1.-bar.y)*(1.-bar.z);
-         lead=max(lead,rib);
+         // The bars of the dome are thin iron, a tenth of a pane wide.
+         vec2 edge=.5-abs(within),grid=max(fwidth(lozenge),vec2(1e-4)),slim=max(vec2(.045),.5*grid);
+         vec2 iron=clamp((slim-edge)/grid+.5,0.,1.)*.045/slim;
+         lead=mix(max(lead,rib),1.-(1.-iron.x)*(1.-iron.y),inner);
          // Dust gathers in the lower corner of each lozenge and along the leads.
          float dust=smoothstep(.1,.5,max(abs(within.x),abs(within.y)));
          dust=mix(.45,dust,near)*(.5+.5*chance.y);
@@ -152,14 +165,22 @@ export function leadedGlass(s: Shader) {
          // sets of leads would weave rings. The far side is drawn in its own pass,
          // turned over, so gl_FrontFacing cannot tell.
          #ifdef FLIP_SIDED
-           lead*=.15;
+           lead*=mix(.15,.55,hall);
+         #else
+           lead*=mix(1.,mix(.3,1.,hall),inner);
          #endif
+         clear=max(clear,max(hall,inner));
          // On dark facets some panes catch a little more light than others.
          float fleck=paneChance(pane+31.).x;
          diffuseColor.rgb*=mix(vec3(.095,.103,.106),vec3(.402,.451,.407),clear);
          diffuseColor.rgb*=1.+4.*(1.-clear)*near*fleck*fleck*fleck;
          diffuseColor.rgb*=mix(vec3(.62,.68,.7),vec3(1.12,1.1,1.07),chance.z);
          diffuseColor.a=mix(mix(.66,.9,chance.x*.85+field.x*.15)+.12*dust,mix(.22,.5,chance.x),clear);
+         // Looking up from the hall, the sky fills the panes. Bevelled glass
+         // whitens it a little.
+         diffuseColor.a*=1.-.35*hall;
+         // From outside, the dome is a second, paler skin behind the first.
+         diffuseColor.a*=1.-.6*inner*(1.-hall);
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.021,.021),lead);
          diffuseColor.a=mix(diffuseColor.a,.97,lead);`,
       )

@@ -164,13 +164,14 @@ export function northTrees(): Planting[] {
         ...known,
       })
     // Its twin on the river side. A45677 looks down between the two: crowns 14 m
-    // high that reach 3 m towards the pavilions.
+    // high that reach 3 m towards the pavilions. Any wider, and a bough grew
+    // through the wall into the painted hall of Poland.
     else if (row === 1 && x > 140)
       trees.push({
         x,
         z,
         height: (x > 303 ? 11.6 : 13.6) + 1.2 * r,
-        width: 0.5 + 0.06 * wave(i + 3),
+        width: 0.41 + 0.05 * wave(i + 3),
         angle: 6.283 * wave(i + 7),
         ...known,
       })
