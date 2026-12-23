@@ -20,7 +20,11 @@ export type Roll = {
 }
 
 // Have a property tell when it is given another value.
-function watch<K extends string>(of: Record<K, unknown>, name: K, tell: () => void) {
+export function watch<K extends string>(
+  of: Record<K, unknown>,
+  name: K,
+  tell: (before: unknown) => void,
+) {
   const before = Object.getOwnPropertyDescriptor(of, name)
   let value = of[name]
   Object.defineProperty(of, name, {
@@ -28,11 +32,11 @@ function watch<K extends string>(of: Record<K, unknown>, name: K, tell: () => vo
     enumerable: true,
     get: () => value,
     set(next) {
-      // Two rosters may watch one object.
-      before?.set?.call(of, next)
-      if (next === value) return
+      const was = value
       value = next
-      tell()
+      // Two may watch one object.
+      before?.set?.call(of, next)
+      if (next !== was) tell(was)
     },
   })
 }

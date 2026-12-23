@@ -2,6 +2,7 @@ import { castShadows } from './cast.ts'
 import * as T from 'three'
 import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
+import { onLayers } from './onLayers.ts'
 import { paneMasks } from './paneMask.ts'
 import type { shopOccluders } from './occluders.ts'
 import { isWatched, joinedIn, trimsOnly, type Hidden } from './joined.ts'
@@ -296,6 +297,7 @@ const view = new T.Frustum()
 const projection = new T.Matrix4()
 export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
   const joined = joinedIn(scene)
+  const { children } = scene
   // Shadows first, so that the picture can leave out what is out of view.
   if (renderer.shadowMap.needsUpdate) castShadows(renderer, scene, camera)
   const casting = renderer.shadowMap.needsUpdate || renderer.shadowMap.autoUpdate
@@ -354,8 +356,11 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       }
     }
     joined?.prepare(camera, hidden, casting)
+    // What casts may be on any layer.
+    if (!casting && !scene.matrixWorldAutoUpdate) scene.children = onLayers(scene, camera.layers)
     renderer.render(scene, camera)
   } finally {
+    scene.children = children
     joined?.done()
     for (const mesh of restore) mesh.visible = true
     restore.length = 0
