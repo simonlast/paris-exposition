@@ -422,8 +422,8 @@ function exposure(id: string): {
         sun: paris(243, 8.2),
         haze: 0.5,
         strength: 5.2,
-        sky: 0.92,
-        environment: 0.62,
+        sky: 1.4,
+        environment: 1.1,
         bounce: 3.2,
       }
     case 'A46150S':
@@ -450,7 +450,8 @@ function exposure(id: string): {
     // The sun is due east: the tower's south face is in shade, its chamfer is
     // lit, and the gallery wall is lit to 1.4 m below an eave 5 m high.
     case 'A45489':
-      return { sun: paris(169, 7.8), haze: 0.5, strength: 5.6, sky: 0.62, environment: 0.58 }
+      // The shaded side of a white post keeps four tenths of its sunlit side in the plate.
+      return { sun: paris(169, 7.8), haze: 0.5, strength: 4.6, sky: 1.75, environment: 1.4, bounce: 2.4 }
     // Early afternoon. The roof edge throws its shadow about 1.3 m to the right.
     case 'A45415':
       return { sun: paris(161, 13.5), haze: 0.3, strength: 4.8, sky: 0.7, environment: 0.58 }
@@ -644,7 +645,7 @@ function exposure(id: string): {
     // The shadows of the porch posts, 111 degrees round and 30 up, are those of
     // the museum's own date, 31 August.
     case 'A46160':
-      return { sun: paris(243, 8.4), haze: 0.5, strength: 5.6, sky: 0.92, environment: 0.8, bounce: 1.7 }
+      return { sun: paris(243, 8.4), haze: 0.5, strength: 5.2, sky: 1.5, environment: 1.2, bounce: 1.9 }
     // October, thin cloud: hardly a shadow on the paving.
     case 'A47177':
       return { sun: paris(280, 11), haze: 0.85, strength: 3, sky: 1.05, environment: 0.9 }

@@ -792,6 +792,8 @@ function water() {
         return { x: r * Math.sin(2.4 * i), y: 1.385, z: r * Math.cos(2.4 * i), radius: 0.145 }
       }),
       [0xa8432f, 0x96392a, 0xb5573f],
+      // A tall, loose bunch (A45520S, A47066).
+      1.22,
     )
     const bed = full,
       shore = 1.93

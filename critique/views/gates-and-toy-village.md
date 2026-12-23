@@ -454,6 +454,41 @@ layout 2.5 · shape 2.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
 
 **Next:** The light is even and grey. The photograph has blazing gravel against almost black shade.
 
+## A46208
+
+**L’Intransigeant · A tower of newspapers** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46208.webp" width="300" alt="Photograph A46208"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The great column of the palace stands at the edge of the picture, with bare wall and a carved oval where the photograph has it close beside the pavilion
+2. The carved oval is ringed by smooth, loose eggs, and the brackets of the cornice are plain boxes. The photograph has dense, deeply cut foliage and a near-black soffit
+3. The crown has one narrow slit through swollen balls. The photograph has three wide, black openings between thin, ribbed shells
+4. The newspapers are thin piping on a flat white sheet, with one sheet repeated. The photograph has overlapping planes, each of its own tone
+5. The seated statue, its pedestal and the board are missing
+6. The door is a flat black void behind a closed gate. In the photograph it stands open under a blind
+7. The figures over the door are smooth, with blocks for heads
+8. The kiosk and the balustrade behind the tree are missing
+9. The shadow under the ledge is a saw, and the stone of the pier is smeared
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Sprays and mast | fail | fail | One slit through balls like pumpkins |
+| Bands of letters | fail | fail | Worm-like ridges between the letters |
+| Folded papers | fail | fail | Thin piping on a flat sheet |
+| Door | fail | fail | Blocks for heads, and a flat black void |
+| Statue | fail | fail | The statue is missing |
+| Tree and kiosk | fail | fail | The kiosk is missing |
+| Cornice and column | fail | fail | Smooth, loose eggs for foliage |
+
+**Next:** The great column of the palace stands too far to the right. The photograph has it close beside the pavilion, where ours shows bare wall and a carved oval.
+
 ## A47916S
 
 **Door of the Yugoslav pavilion** · matters 3 of 5
