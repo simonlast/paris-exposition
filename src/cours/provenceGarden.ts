@@ -21,7 +21,7 @@ const crooked: [x: number, z: number, y: number, tall: number, lean: number][] =
   [-18.05, -0.75, 0, 1.75, 40],
   [-18.0, -1.75, 0, 1.6, -30],
   [-17.9, -6.0, 0, 1.55, 150],
-  [-6.55, -5.75, 0, 1.75, 200],
+  [-6.62, -5.6, 0, 1.75, 300],
   [-6.4, -0.75, 0, 1.9, 10],
 ]
 export function crookedTrees() {
@@ -102,6 +102,20 @@ export function provenceGarden() {
   ball(50.35, -14.6, 0.05, 2.7)
   ball(50.7, -18.6, 0.05, 2.3)
 
+  // Loose green in the iron stand by the gate.
+  grow(
+    'pelargonium',
+    [-0.13, 0, 0.12].map((d, i) => ({
+      x: -10.79 + d,
+      y: court.ground + 0.12,
+      z: -1.05 + 0.04 * (i - 1),
+      size: 0.7,
+      height: 0.75,
+      turn: 2 * i,
+      colour: 0xe0a2a4,
+      shade: 0.1,
+    })),
+  )
   // Dark evergreens fill the gap in the west wall, behind the statue.
   for (const [x, z, r, h] of [
     [-19.6, -2.75, 0.62, 4.1],
@@ -125,7 +139,7 @@ export function provenceGarden() {
         const size = 1.05 + 0.5 * r()
         sill.push({
           x: x + 0.07 * (r() - 0.5),
-          y: court.sill + 0.12,
+          y: court.sill + 0.16,
           z,
           size,
           height: size * (0.9 + 0.35 * r()),
