@@ -250,7 +250,7 @@ export function lawnMap({ turf, plants, solid }, { clear, inFair, floor, lower, 
       map.delete(k)
       shut.delete(k)
     }
-  // Lawns with a fence all round, which Simon wants to walk on too.
+  // Lawns with a fence all round, which Simon wants to walk on too, and ways in 1925.
   for (const { from, to } of ways)
     for (const k of [...shut]) {
       const [x, z] = place(k).map((v) => (v + 0.5) * cell)
@@ -371,10 +371,12 @@ export async function lawnRules(mod) {
   const { inFair } = await mod('fair')
   const { quayHeight } = await mod('quayFloor')
   const { lawnGates } = await mod('lambertSites')
+  const { passages } = await mod('outer/plan')
   return {
     clear: clearGround,
     floor: pavedHeight,
-    ways: lawnGates,
+    // And the steps of L'Esprit Nouveau, between shrubs that brush a visitor's coat.
+    ways: [...lawnGates, { from: [passages[0][0].x, passages[0][0].z], to: [passages[0][1].x, passages[0][1].z] }],
     inFair,
     lower: (x, z) => quayHeight(x, z) < -1 && !clearGround(x, z),
   }
