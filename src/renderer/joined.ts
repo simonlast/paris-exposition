@@ -1764,12 +1764,15 @@ export function joinParts(renderer: T.WebGLRenderer, scene: T.Scene, fine = fals
       planes[4 * i + 2] = normal.z
       planes[4 * i + 3] = constant
     })
+    // The card finds out by itself what the eye cannot see, piece by piece.
+    const trusts = group.number !== undefined && eye.layers.isEnabled(3) && !probe?.sorted
     for (let n = 0; n < items.length; n++) {
-      if (outside(list, 6 * n)) continue
       const item = items[n]
+      const looks = !trusts || !!item.tell
+      if (looks && outside(list, 6 * n)) continue
       const { mesh, chain, box, from, to: end, versions, share } = item
       if (!mesh.visible || !mesh.layers.test(eye.layers)) continue
-      if (!chain.every((o) => o.visible) || hidden?.(box, mesh)) continue
+      if (!chain.every((o) => o.visible) || (looks && hidden?.(box, mesh))) continue
       if (to === group.colour) item.tell?.(eye)
       if (item.steps && !lists) {
         bits[item.number! >> 5] |= 1 << (item.number! & 31)
