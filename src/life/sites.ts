@@ -133,8 +133,9 @@ export const seats: Seat[] = [
   ]) as Seat[]),
   ...([167.6, 168.24, 168.91, 169.81].map((z, i) => [51.22, z, 90 + 8 * Math.sin(i * 2.3)]) as Seat[]),
   // A45532S. Two by the marble box at the foot of La Maîtrise's north column.
-  [38.5, 213.45, 315],
-  [37.75, 213.2, 280],
+  // The camera of A45499S stood between them, so they are pushed a step nearer to the box.
+  [38.95, 214.05, 315],
+  [38.4, 214.35, 280],
   // A47206S. Along the path to La Maîtrise's great stair, on both sides.
   // They stand in loose groups on the gravel, turned as people left them.
   [15.4, 224.75, 158],
