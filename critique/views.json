@@ -19268,6 +19268,32 @@
      "A globe stands on the corner of the roof, which the photograph does not show"
     ],
     "holds": "The painting mirrored in the pool, the pale, warm stone, the grey-brown paving in herringbone and the dark purple beds"
+   },
+   {
+    "release": "release-42",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2,
+     "shape": 2.5,
+     "art": 2,
+     "materials": 3,
+     "planting": 2,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The niches are empty and nearly flat, and their ornament is a blurred print; the photograph shows a bronze in each",
+     "The walk lies in even grey, without the crisp line of sun and shade on its wall",
+     "The paving in front is nearly blank white",
+     "The bowl of the table is a faceted dome on blobs, with scales like cardboard",
+     "The tiles of the pool are stretched and repeated, and the water a murky olive with wobbly mirrors",
+     "A dashed black seam runs down the right edge of the relief's panel",
+     "The beds are even mounds and the hedge leaves too large",
+     "A globe stands on the corner of the roof, where the photograph has a block"
+    ],
+    "holds": "The gilt relief with its face, strands of hair, folds, hand, knees and feet as in the photograph, and brighter stone and painting"
    }
   ],
   "pictures": [

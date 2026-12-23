@@ -1664,6 +1664,14 @@
         "shape": 2.0,
         "air": 3.0,
         "first": "Kerbs, eave and basin rim at blank white"
+      },
+      "A47125S": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.0,
+        "shape": 2.5,
+        "air": 3.0,
+        "first": "Empty, flat niches in even grey shade"
       }
     }
   }

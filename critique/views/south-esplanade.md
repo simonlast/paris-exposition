@@ -3556,7 +3556,20 @@ layout 2.5 · shape 3 · art 2.5 · materials 2.5 · planting 2 · light 2.5 · 
 7. The hedge and the beds are of uniform leaves
 8. A globe stands on the corner of the roof, which the photograph does not show
 
-**Next:** The niches are empty. The photograph shows a bronze in each.
+**release 42, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The niches are empty and nearly flat, and their ornament is a blurred print; the photograph shows a bronze in each
+2. The walk lies in even grey, without the crisp line of sun and shade on its wall
+3. The paving in front is nearly blank white
+4. The bowl of the table is a faceted dome on blobs, with scales like cardboard
+5. The tiles of the pool are stretched and repeated, and the water a murky olive with wobbly mirrors
+6. A dashed black seam runs down the right edge of the relief's panel
+7. The beds are even mounds and the hedge leaves too large
+8. A globe stands on the corner of the roof, where the photograph has a block
+
+**Next:** The niches are empty, nearly flat and their ornament looks printed. The photograph shows a bronze in each.
 
 ## A47657S
 
