@@ -13752,7 +13752,7 @@
  "A46181X": {
   "owner": "South esplanade",
   "matters": 2,
-  "next": "",
+  "next": "The tap in front is a smooth dark dome with a ball on it. The plate shows a cast iron body with relief, a flared foot, a spout and a cup, on a stepped stone base, with its slab turned to the side",
   "simon": [],
   "verdicts": [
    {
@@ -13765,6 +13765,67 @@
      "Garden and corner details: the photograph has smooth, tight ball bushes, a flower border with a low rail, and a detailed cast fountain. The scene has ragged bushes, one with two chairs cutting into it, scattered grass tufts, rows of chairs and a fountain reduced to a plain dark dome. The urn's flowers are separate knobs on a brown mound instead of a packed pale mass."
     ],
     "holds": "The Louvre pavilion corner, with its hanging sign, roof overhang, urn, stepped window frames and gold panel, is well placed."
+   },
+   {
+    "release": "release-34",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 2,
+     "shape": 3,
+     "art": 3,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 3,
+     "beauty": 2.5
+    },
+    "finds": [
+     "The tap in front is a smooth dark dome with a ball on it. The plate shows a cast iron body with relief, a flared foot, a spout and a cup, on a stepped stone base, with its slab turned to the side",
+     "The front is grey, dirty stone. The plate has cream plaster in full sun, under tall white clouds",
+     "The heap on the urn is made of smooth discs and melons, and the urn is round and fat. The plate has crisp ribbed flowers and hanging clusters on a slender, faceted urn",
+     "The reliefs above the windows are blurred brown stains. The plate shows small raised figures",
+     "The lawn in front swells like a mound, and long rows of like chairs and solid red beds stand where the plate has scattered chairs, low rails and pale roses",
+     "Under the eaves the plate has open lattice with light through it, and laid tables behind the rail. The scene has closed brown boards"
+    ],
+    "holds": "The corner with its sign, eave, urn, stepped window frames and gold panel stands as in the photograph, and so do the red columns and the low stepped pavilion beyond the garden",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "closed boards for open lattice, egg capitals"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "clay discs and melons, a fat round urn"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "stained relief, saw-toothed shadows on the mouldings"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "bare stalks under the planting, no laid tables"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "swollen lawn, ranks of like chairs"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "a black dome with a ball for a cast fountain"
+     }
+    ]
    }
   ],
   "pictures": [

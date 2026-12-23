@@ -3271,7 +3271,27 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2 · beauty
 2. Corner bay under the gold panel: in the photograph it is a plain pale surface down to a solid white base. The scene has an open dark-framed window with a crude mannequin in a blue dress.
 3. Garden and corner details: the photograph has smooth, tight ball bushes, a flower border with a low rail, and a detailed cast fountain. The scene has ragged bushes, one with two chairs cutting into it, scattered grass tufts, rows of chairs and a fountain reduced to a plain dark dome. The urn's flowers are separate knobs on a brown mound instead of a packed pale mass.
 
-**Next:** The low stepped white building and the red columns at the right are simpler than in the photograph.
+**release 34, round 1: 3 of 4 off**
+
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The tap in front is a smooth dark dome with a ball on it. The plate shows a cast iron body with relief, a flared foot, a spout and a cup, on a stepped stone base, with its slab turned to the side
+2. The front is grey, dirty stone. The plate has cream plaster in full sun, under tall white clouds
+3. The heap on the urn is made of smooth discs and melons, and the urn is round and fat. The plate has crisp ribbed flowers and hanging clusters on a slender, faceted urn
+4. The reliefs above the windows are blurred brown stains. The plate shows small raised figures
+5. The lawn in front swells like a mound, and long rows of like chairs and solid red beds stand where the plate has scattered chairs, low rails and pale roses
+6. Under the eaves the plate has open lattice with light through it, and laid tables behind the rail. The scene has closed brown boards
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | closed boards for open lattice, egg capitals |
+| 02 | fail | fail | clay discs and melons, a fat round urn |
+| 03 | fail | fail | stained relief, saw-toothed shadows on the mouldings |
+| 04 | fail | fail | bare stalks under the planting, no laid tables |
+| 05 | fail | fail | swollen lawn, ranks of like chairs |
+| 06 | fail | fail | a black dome with a ball for a cast fountain |
+
+**Next:** The tap in front is a plain dark dome. The photograph shows a cast body with a spout, a cup and a stepped stone base.
 
 ## A45579S
 

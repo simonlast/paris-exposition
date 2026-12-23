@@ -664,6 +664,14 @@
         "shape": 2.0,
         "air": 2.0,
         "first": "fruit like piped icing, then the grey stone"
+      },
+      "A46181X": {
+        "light": 3.0,
+        "exposure": 2.5,
+        "surfaces": 3.5,
+        "shape": 3.5,
+        "air": 3.0,
+        "first": "the faceted tap in front"
       }
     }
   }
