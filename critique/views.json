@@ -5215,6 +5215,31 @@
      "The tower at the left has no shade"
     ],
     "holds": "Warmer sun and deeper shade give steps, marble and pool depth; stone keeps grain and joints; the curved kerb and end blocks behind the steps can be read"
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 1.5,
+     "shape": 2,
+     "art": 2.5,
+     "materials": 3,
+     "planting": 2.5,
+     "light": 2.5,
+     "beauty": 2.5
+    },
+    "kept": false,
+    "finds": [
+     "One brown-yellow cast lies over all stone: the pale pavilions beside the avenue are khaki, and the soffit of the right arch glows orange",
+     "The five front rose clumps are thin and low, sunk behind the wall; in the photograph they rise well over it",
+     "The cubes floating in the pool show blank brown faces",
+     "The marble is a saturated red brown, with worm-like veins and no joints",
+     "The drum of the Invalides is flat and dark",
+     "The front step and the ends of the round steps are blank blocks",
+     "The obelisk of the fountain looks like glassy lattice, where the photograph shows a solid shaft"
+    ],
+    "holds": "The round steps under both arches have the raised rim of the photograph again"
    }
   ],
   "pictures": [
