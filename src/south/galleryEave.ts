@@ -1,4 +1,5 @@
-// The eave shared by the long galleries and the tower entrances, one bay of
+// The eave shared by the foreign gallery, the tower entrances and the curved walks
+// of the last court. The French gallery has its own in eastEave.ts. One bay of
 // 6.36 m: a pierced beam, an orange soffit, a dark trough with small lamps, a
 // terracotta fascia and a steep lip of white barrel tiles. The post line is
 // z = 0. The section is where the lines of A45489 (west) cross those of A45595S

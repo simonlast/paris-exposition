@@ -16,7 +16,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 | Georges Crès, bookshop (42) | Middle of the front on z 205.55, noses on x 11 and 11.4, wall between them on 14.4. Plan IV and the solved camera of the ministry's photograph 00158918, which is printed **mirrored** (A46181X has the door on the right). The stepped wall and the walled lawn behind: A45532S, plan IV and the vertical photograph. `src/outer/cresPlan.ts` |
 | Christofle and Baccarat (45) | Front wall on x -14.65, middle z 138.02. Postcard NGV 80193 solved with the air photograph, all corners within 3 px of 1280. `christofleSites.ts` |
 | Shaft and trellis south of 45 | Shaft (-22.9, 147.5), 8 m high, trellis on z 148. They mirror the ones behind the glove pavilion |
-| French gallery (7) | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 42.98. The eave reaches 1 m past the posts |
+| French gallery (7) | Posts on x 39.14, every 6.36 m from z 306.2. Wall on 43.37, free posts of the courts on 43.56, post heads at 5.37 m. The eave reaches 0.9 m past the posts. Section solved from three plates at once, `east` in `src/south/towerSites.ts`. First court: fences on z 332.1 and 337, fronts on 325.63 and 344.01 (A46158S and the air photograph) |
 | Foreign gallery (8) | Posts on x -41.63, every 6.36 m from z 307.2. Wall on -45.47. The middle of its sculpture court lies on the axis of Vacherot's garden. The wine tower north of it stands at (-54.47, 295.3) |
 | Nancy (14) | 23.49, 392. The round hall is open from front to back |
 | Roubaix-Tourcoing (16) | 23.6, 351.8, an octagon 16.44 across |
@@ -57,7 +57,7 @@ Pavilions, galleries and wine towers south of z 120. Code in `src/south/`.
 - Pavilion 18 has four narrow slated arms about a hub at x 25.1, z 314.2: 7.5 m high at the ends and 9.5 m in the middle. The west and east gables stand 8.4 m from the hub, the north face 9.2 m behind the plot's middle. A47971S, A46722S and the air photograph were read together. The north and east walls are inferred.
 - The first eastern court ends in a plain gable with a door between two niches (`plainEnd` in `longGallery.ts`). The eave balls are white on both sides.
 - The southern eastern court is the decorators' (`classSeven.ts`, places in `decorators` in `towerSites.ts`). Its plan is on the air photograph, its front in A47983 and A47965S. To measure there, redraw the plates square on or from above; in A47983 take the lawn 17 cm higher than it is built.
-- The southern western court is that of Joseph Bernard's dancers (`bernardCourt.ts`, places in `bernard` in `towerSites.ts`). A46160 gives its front and porch, the air photograph the four hedges. The dancers and two small pictures come from `tools/bernard_court.py`. Its porch edge has round tiles and no roses.
+- The southern western court is that of Joseph Bernard's dancers (`bernardCourt.ts`, places in `bernard` in `towerSites.ts`). A46160 gives its front and porch, the air photograph the four hedges. The dancers are casts on both fronts (`tools/bernard`, from the surviving plasters), the two small pictures come from `tools/bernard_court.py`. Its porch edge has round tiles and no roses.
 - The gallery's walk passes through framed doorways beside each wine tower's porch (A46163S). They are the wings in `wineTower.ts`.
 - The free posts of the western courts stand at x -46.1, the wall of the halls at -45.47.
 - After adding or moving a building run `tools/bounce.mjs`, `tools/bounce.py`, `npm run shelter` and `tools/groundZones.mjs`.
@@ -126,6 +126,7 @@ The order to take these in is in [the record](../../critique/views/south-esplana
 - La Douce France: four pillars carried carved figures. Ours are plain until a close photograph is found.
 - Court beds have a broad band of yellow-green foliage around dark red in A47172 and A47173. Ours are too loose and too pink. The pools reflect too much sky.
 - French gallery: what A45557S and A45595S still show and the scene lacks is listed in [the log](../../log/2026-12-22-french-gallery.md).
+- French gallery, trough over the porch: A46158S (31 August) shows it full of flowers, the June plates nearly bare. The scene follows August. What is inferred in the first court is in [the log](../../log/2026-12-23-french-porch-and-first-court.md).
 - Cour des Métiers: five plates solved together (A46166S, A46172S, A47122S, A47125S, A47172) agree to 3 px at 2000 on paintings, jars and pylon. In court units above the street: garden and strip 0.09, water -0.2 (the esplanade is cut open for it), jar stands 0.09 to 0.74, jar lip 1.70, pylon 2.87, walk 0.79. Jars at 10.5 on the diagonal. All five lenses then stand 1.39 to 1.5 m above their floor. The painting frames beside the middle bay may be 8 cm wider. See [the log](../../log/2026-12-22-court-ceiling-and-steps.md).
 - Lyon: urns 3.08 m apart from z 386.45 northwards, panels 2.97 m apart, camera of A47957S 1.91 m up. See [the log](../../log/2026-12-22-lyon-front-close-up.md).
 - Mulhouse, the room behind the front: only what A47222 shows, which is panelling, a far window, a pale curtain and a pile of striped cloth.

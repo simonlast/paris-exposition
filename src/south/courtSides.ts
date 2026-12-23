@@ -724,7 +724,8 @@ function walk(side: number) {
         const stretch = (r * step * Math.PI) / 180 / pitch
         walkPosts(r).forEach((p, i, all) =>
           at(p.x, p.z, p.angle, way, () => {
-            post(kind, 0, i)
+            // The curved walk is a tenth lower than the French gallery, as its deck is.
+            sized(side > 0 ? 0.9025 : 1, () => post(kind, 0, i))
             if (i < all.length - 1) relief('side-footing', footing, 0, 0, 0, 1, 1, 1, 0xffffff)
           }),
         )

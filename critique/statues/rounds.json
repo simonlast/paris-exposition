@@ -365,6 +365,71 @@
     "date": "2026-12-22",
     "before": "7f23b496aa6190f8"
   },
+  "bernard-left": {
+    "shape": "7952ff219cd1f47b",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "6: smooth blank heads in the seated group beside sharply carved dancers. 3.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-nantes",
+      "head": [
+        15.2,
+        15.2
+      ],
+      "headWidth": [
+        13.0,
+        13.7
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A46160, public/paintings/bernard-left.webp until release 31",
+      "bad": 3.5
+    }
+  },
+  "bernard-middle": {
+    "shape": "fb014098dfd32946",
+    "verdict": "pass",
+    "bad": 1,
+    "worst": "15: the hand on the partner's back is a fingerless mitten",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-paris",
+      "head": [
+        12.8,
+        12.8
+      ],
+      "headWidth": [
+        12.9,
+        12.8
+      ]
+    }
+  },
+  "bernard-right": {
+    "shape": "7636547971db5a29",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "15: the pair behind the middle dancer have slab skirts and hollow faces, the right end is bare. 2.5 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "ratios": {
+      "plate": "bernard-danse-nantes",
+      "head": [
+        11.8,
+        12.0
+      ],
+      "headWidth": [
+        12.9,
+        13.4
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A46160, public/paintings/bernard-right.webp until release 31",
+      "bad": 4
+    }
+  },
   "bernard-round-left": {
     "shape": "32e80bbfdc5cb49b",
     "verdict": "fail",
