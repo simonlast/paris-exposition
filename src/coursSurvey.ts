@@ -113,6 +113,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A45403',
+    ev: 1.2,
     name: 'Monaco · North front',
     stop: 6,
     ref: '64',

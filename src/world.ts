@@ -335,7 +335,7 @@ export async function world(
       // Restore walk lighting before a surface can appear in a mirror.
       if (!lens && previousLight) restoreLight?.()
       previousLight = light
-      const lighting = parisLight(light)
+      const lighting = parisLight(light, lens?.ev !== undefined)
       if (reverse && !lens) lighting.sun.z *= -1
       skyLight.intensity = lighting.sky
       scene.environmentIntensity = lighting.environment
@@ -352,10 +352,12 @@ export async function world(
       )
       // A sun from another side strikes the walls and paving that the picture is about,
       // where the traced one left them in shade. Exact light in such views gave about
-      // half as much again.
+      // half as much again. A plate with an `ev` of its own was judged without it.
       const aside = lighting.sun.angleTo(walkLight.sun) * T.MathUtils.RAD2DEG
       const turned =
-        lighting.bounce === 1 ? 1 + 0.5 * T.MathUtils.smoothstep(aside, 12, 32) : lighting.bounce
+        lighting.bounce === 1 && lens?.ev === undefined
+          ? 1 + 0.5 * T.MathUtils.smoothstep(aside, 12, 32)
+          : lighting.bounce
       air.indirectScale.value.set(
         (lighting.sky + lighting.environment) / (walkLight.sky + walkLight.environment),
         turned * gain,
