@@ -415,12 +415,15 @@ export function contactPass() {
    void main(){
     float level=log2(float(textureSize(frame,0).x))-3.6;
     vec2 sum=vec2(0.);
+    float high=0.;
     for(int i=0;i<48;i++){
      vec2 u=(vec2(i%8,i/8)+.5)/vec2(8.,6.);
      float l=dot(textureLod(frame,u,level).rgb,vec3(.2126,.7152,.0722));
      vec2 q=(u-vec2(.5,.45))/vec2(.42,.38);
      float w=exp(-dot(q,q))*mix(1.,.35,smoothstep(.7,1.3,l));
      sum+=vec2(log(clamp(l,.002,.8)),1.)*w;
+     l=min(l,.8);
+     high+=l*l*l*l*w;
     }
     // Outdoors the exposure is fixed, so that shade stays shade. Below that the eye
     // makes up for a good half of what the light lacks. A dark room is darker than
@@ -429,8 +432,13 @@ export function contactPass() {
     float wanted=clamp(pow(.125/exp(sum.x/sum.y),.6),1.,12.);
     // A look out of a white room's door does not ask for more.
     wanted=min(wanted*mix(1.,reach,smoothstep(1.2,2.,wanted)),40.);
-    // Out of doors it follows where one looks: a little wider towards deep shade.
-    if(walk>0.)wanted=max(wanted,outside.x*clamp(pow(outside.w/exp(sum.x/sum.y),outside.z),1.,outside.y));
+    // Out of doors it follows where one looks: wider towards deep shade, but never so far
+    // that the sunlit stone in the same view burns out.
+    float pale=sqrt(sqrt(high/sum.y));
+    if(walk>0.){
+     float shaded=min(pow(outside.w/exp(sum.x/sum.y),outside.z),.5/pale);
+     wanted=max(wanted,outside.x*clamp(shaded,1.,outside.y));
+    }
     // Where sunlit paving fills the view, as from the air, the eye closes until the
     // road keeps its colour.
     if(walk>0.)wanted*=clamp(pow(.3/exp(sum.x/sum.y),.8),.5,1.);
@@ -457,7 +465,7 @@ export function contactPass() {
     { at: [23.16, 467.31], size: [15, 15], reach: 3 },
     // Ruhlmann's round salon has grey silk on its walls, and its three windows were
     // enough for the photographs of 1925 to show every chair.
-    { at: [-26.26, 314.75], size: [8.3, 8.5], reach: 3 },
+    { at: [-26.26, 314.75], size: [8.3, 8.5], reach: 7 },
   ]
   function eyeRange({ x, y, z }: T.Vector3) {
     const room = white.find(
@@ -518,9 +526,9 @@ export function contactPass() {
     const under = (1 - housed.value) * (1 - T.MathUtils.smoothstep(y, 6, 30))
     iris.material.uniforms.outside.value.set(
       2 ** open,
-      2 ** (glance + 0.8 * under),
-      0.5 + 1.5 * under,
-      0.16 + 0.17 * under,
+      2 ** (glance + under),
+      0.5 + 0.6 * under,
+      0.16 - 0.03 * under,
     )
     uniforms.tone.value.set(
       ...(balance.map((v) => v * look.exposure) as [number, number, number]),

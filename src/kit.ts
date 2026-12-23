@@ -144,7 +144,7 @@ paintedNet.userData = paintedLight.userData
 const paintedLamp = new T.MeshBasicMaterial({ vertexColors: true })
 paintedLamp.userData.lamp = true
 const paintedLustre = paintedLamp.clone()
-paintedLustre.color.setScalar(0.4)
+paintedLustre.color.setScalar(0.25)
 paintedLustre.userData = paintedLamp.userData
 // The sun's stand-in layer, shared with the bridge lamps.
 const lampShadow = 11
