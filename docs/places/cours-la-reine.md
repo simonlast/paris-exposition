@@ -18,6 +18,7 @@ Poland, Sweden, Monaco, the Netherlands, Provence, Franche-Comté, Japan, Czecho
 - `src/cours/glazing.ts` draws hand-set glass, in leads or in casements. Use it elsewhere too.
 - The front frieze of Belgium is one carving in five pieces, made from A48040S and A48041S, which show it square on. Most figures are nudes. See [the method](../../tools/belgium/README.md). The side openings still hold older figures made from plate 85.
 - The Polish hall has its own glass dome inside the tower, on a white faceted frieze: plate 154 of La Construction moderne, 28 June 1925 ([log](../../log/2026-12-23-polish-dome.md)). The real ceiling stood about half a metre higher than ours.
+- The Polish court follows the section's own plan (`polishWalk` in `src/cours/plan.ts`), with A45681S and A45678S fitted to it within a few centimetres: walks 1.8 m wide on both sides and across the gate end, posts 2.35 m apart, Kuna's block in the middle, gravel 23 cm above the street. Panels: [paintings](../../research/paintings.md).
 - The eight pillars of the Polish hall are bog oak raised from the Vistula, by the section's own catalogue. They stand 3.65 m from the middle, from both photographs, within 0.16 m. The panelling under the paintings is 1.18 m high. They are straight octagons with twelve sunk pyramids up each face (A73293, A45684S, A45685S). The benches are by Karol Stryjeński, 2.4 m long, with an arch behind every post.
 - The hall floor is parquet by Rudolf frères. Its pattern was recovered by straightening A73293 and A45684S, which agree when one is mirrored. A grey runner covered the middle in July 1925 (A45684S, A45685S); plate 154 of La Construction moderne, printed in June, shows none that can be made out. We keep the runner.
 - The double doors to the court stand open into the hall. One leaf 90 cm wide at 97 degrees fits both photographs, so the opening was about 1.9 m wide.
@@ -51,7 +52,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Sweden's basin has no hole in the ground. The water is a window: `sunk` in `src/cours/pool.ts` finds the stained walls along the line of sight. It is 13 cm since 23 December 2026, between what the plates show: A45677 and A45691 show a thin rim, A45526 one of about 15 cm. How the water mirrors: [pools](../water.md).
 - A stall with a green name board stood behind Limoges in A47895S, by the north wall of Austria. One view does not place it, so it is left out.
 - Alpes-Maritimes, Limoges: every inside is shut. No photograph shows one.
-- Polish court: the slab at the door is 32 cm high, because the hall floor is. A45678S shows about 25.
+- Polish court: only five of its panels are known, from A45681S and A45678S. The other bays stay plain and dark.
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
 - Trees over the Swedish basin are drawn in it on a layer of their own: `mirroredTrees` in `src/cours/pool.ts`.
 - The Swedish door is shut (A45526). A45691 shows it open on a hall that cannot be seen.

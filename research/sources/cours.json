@@ -52,6 +52,29 @@
    "paintings/provence-contes.webp"
   ]
  },
+ "A45678S": {
+  "supports": [
+   "66"
+  ],
+  "files": [
+   "paintings/polish-walk-tulip.webp",
+   "sculpture/kuna-rytm-normal.webp",
+   "sculpture/kuna-rytm-shade.webp",
+   "sculpture/kuna-rytm-tone.webp",
+   "sculpture/kuna-rytm.bin"
+  ]
+ },
+ "A45681S": {
+  "supports": [
+   "66"
+  ],
+  "files": [
+   "paintings/polish-walk-poznan.webp",
+   "paintings/polish-walk-wilno.webp",
+   "paintings/polish-walk-lwow.webp",
+   "paintings/polish-walk-end.webp"
+  ]
+ },
  "A45684S": {
   "supports": [
    "66",
