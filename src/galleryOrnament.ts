@@ -386,7 +386,45 @@ export function archRelief(
     const s = 1 / Math.hypot(1, a, b)
     normal.setXYZ(i, a * s, b * s, s)
   }
+  facing(g, 1)
+  facing(g, fine)
   return g
+}
+
+// Seen from afar only every few points of the steep carving are drawn, and a corner's
+// normal can then turn away from its own triangle and go black. Bend those few back.
+function facing(g: T.PlaneGeometry, step: number) {
+  const { widthSegments: w, heightSegments: h } = g.parameters
+  const { position: p, normal } = g.attributes
+  const rising = g.index!.getX(2) === w + 2
+  const [a, b, c, n] = [0, 1, 2, 3].map(() => new T.Vector3())
+  const corner = (...at: [number, number, number]) => {
+    a.fromBufferAttribute(p, at[0])
+    b.fromBufferAttribute(p, at[1]).sub(a)
+    c.fromBufferAttribute(p, at[2]).sub(a)
+    b.cross(c).normalize()
+    for (const i of at) {
+      const off = 0.04 - n.fromBufferAttribute(normal, i).dot(b)
+      if (off <= 0) continue
+      n.addScaledVector(b, off + 0.02).normalize()
+      normal.setXYZ(i, n.x, n.y, n.z)
+    }
+  }
+  // Bending a normal towards one triangle can turn it from the next, so go round again.
+  for (let round = 0; round < 4; round++)
+    for (let y = 0; y < h; y += step)
+      for (let x = 0; x < w; x += step) {
+        const i = y * (w + 1) + x,
+          right = i + Math.min(step, w - x),
+          under = Math.min(step, h - y) * (w + 1)
+        if (rising) {
+          corner(i, i + under, right + under)
+          corner(i, right + under, right)
+        } else {
+          corner(i, i + under, right)
+          corner(i + under, right + under, right)
+        }
+      }
 }
 
 // The hood in A45530 has a curved return, a square lower lip and a
