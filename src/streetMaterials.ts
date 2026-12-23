@@ -376,7 +376,9 @@ export async function streetMaterials(
        float broad=2.*texture2D(wear,run*vec2(.071,.093)).g-1.;
        float patchy=2.*texture2D(wear,run*.29+.37).g-1.;
        diffuseColor.rgb*=.70*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
-       diffuseColor.rgb*=1.+(.24*broad+.10*patchy)*vec3(.92,1.,1.1);
+       // Handfuls of the float, a few to the metre, still show from across the street.
+       float float_=2.*texture2D(wear,run*1.63+.61).g-1.;
+       diffuseColor.rgb*=1.+(.24*broad+.10*patchy+.08*float_)*vec3(.92,1.,1.1);
        // Dust and mud of the street on the lowest hand's breadth.
        float splash=exp(-max(0.,up)*(9.-14.*patchy));
        diffuseColor.rgb*=1.-.20*splash*vec3(.8,1.,1.25);
@@ -406,7 +408,9 @@ export async function streetMaterials(
   limestone.onBeforeCompile = limewash(0)
   // Two plates disagree: beside the dry road the sunlit wall is brown in A45530
   // (0.66 of its light) and nearly grey in A47154 (0.73). This lies between them.
-  stucco.color.setRGB(0.461, 0.44, 0.419)
+  // All three plates of it, A47195 too, are a sixth redder than the road against
+  // green, never a fifth. More red than this looks pink on the walk.
+  stucco.color.setRGB(0.443, 0.446, 0.43)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
@@ -540,7 +544,8 @@ export async function streetMaterials(
             `#include <color_fragment>
         // Local tone from the plate: creases, chips and stains. The scene's
         // own light already gives part of the shading, so use a share of it.
-        diffuseColor.rgb*=mix(1.,texture2D(creases,castChart).r*1.25,castCover);`,
+        // In A47154 the casts are nine tenths as light as the wall, shade included.
+        diffuseColor.rgb*=mix(1.,texture2D(creases,castChart).r*1.4,castCover);`,
           )
     }
     return cast
@@ -599,6 +604,9 @@ export async function streetMaterials(
     )
   }
   const pier = carved(plain, pierNormals, pierTone, unit)
+  // The same smear left these at half the light of the shaft, where A47154 has seven
+  // eighths. The shaft behind casts for them.
+  pier.userData.fine = true
   // What a polished piece mirrors: the pane and the street behind the visitor,
   // plaster on the other sides, planks, and the floor. The shop
   // is a box in the frame of the stock.
