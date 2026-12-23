@@ -358,5 +358,17 @@
         "first": "leaves before the paintings, black doors"
       }
     }
+  },
+  "release-31": {
+    "photo": {
+      "A45551": {
+        "light": 3.0,
+        "exposure": 3.5,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 3.0,
+        "first": "cold blue-grey light, black terrace"
+      }
+    }
   }
 }
