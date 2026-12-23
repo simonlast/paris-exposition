@@ -1674,34 +1674,6 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 
 **Next:** The door is a flat picture without relief, with marks of the old photograph on it.
 
-## A47655S
-
-**Club des architectes · Window by Jacques Gruber** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47655S.webp" width="300" alt="Photograph A47655S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 2.5 of 4 off**
-
-layout 1 · shape 3 · art 2 · materials 2.5 · light 2 · beauty 1.5
-
-1. The radiator's ornament is two columns of solid hexagons; the photograph shows pierced oval medallions joined by curved wires
-2. The window head ends on a ruler-straight diagonal with a brown veil inside it; in the photograph the glass sinks softly into the dark
-3. The radiator's top is a thick matt plank that the hexagons cut through; the photograph has a thin polished slab with rounded, glinting corners
-4. The radiator's bars are identical straight strips; the photograph's swell and taper
-5. The lower panes burn to blank white and the window has no frame
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Medallion with bird and basket | pass | pass | the left lattice panes are nearly white where the photograph keeps pale blue |
-| Marbled glass at the left | fail | fail | a ruler-straight diagonal edge with a milky veil |
-| Marbled glass at the right | fail | fail | the same hard edge; the lower panes blur to a brown glow |
-| Radiator before the window | fail | fail | solid, unconnected hexagons instead of openwork |
-
-**Next:** Nobody has judged this view yet.
-
 ## A47920
 
 **Porte d’honneur · Banded mast** · matters 3 of 5
@@ -1889,6 +1861,44 @@ layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 1.5 · beau
 8. Pale columns and a low building at the right are not in the plate
 
 **Next:** The setts are too large and blurred, and the rails lack grooves and wear.
+
+## A47655S
+
+**Club des architectes · Window by Jacques Gruber** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47655S.webp" width="300" alt="Photograph A47655S"> |  |
+| Outline score |  |
+
+**release 29, round 1: 2.5 of 4 off**
+
+layout 1 · shape 3 · art 2 · materials 2.5 · light 2 · beauty 1.5
+
+1. The radiator's ornament is two columns of solid hexagons; the photograph shows pierced oval medallions joined by curved wires
+2. The window head ends on a ruler-straight diagonal with a brown veil inside it; in the photograph the glass sinks softly into the dark
+3. The radiator's top is a thick matt plank that the hexagons cut through; the photograph has a thin polished slab with rounded, glinting corners
+4. The radiator's bars are identical straight strips; the photograph's swell and taper
+5. The lower panes burn to blank white and the window has no frame
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Medallion with bird and basket | pass | pass | the left lattice panes are nearly white where the photograph keeps pale blue |
+| Marbled glass at the left | fail | fail | a ruler-straight diagonal edge with a milky veil |
+| Marbled glass at the right | fail | fail | the same hard edge; the lower panes blur to a brown glow |
+| Radiator before the window | fail | fail | solid, unconnected hexagons instead of openwork |
+
+**release 32, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 1 · shape 3 · art 1 · materials 2 · light 2 · beauty 1.5
+
+1. The radiator is blocks and sticks: solid hexagons in two columns, where the photograph has pierced rosettes on curved wire
+2. Its top is an overhanging, sharp-cornered slab; the photograph's is rounded and glints
+3. The window ends in a ruler-cut octagon with a brown veil; the photograph fades into a soft, arched dark
+4. The room and the front of the radiator are lost in pure black
+5. The left panes of the oval are flat lilac grey, the lilies greyed, so the glass looks printed instead of lit
+
+**Next:** The radiator has solid hexagons in two columns. The photograph shows pierced rosettes on curved wire.
 
 ## CNAM-II-60
 

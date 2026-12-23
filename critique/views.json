@@ -24080,6 +24080,28 @@
       "worst": "solid, unconnected hexagons instead of openwork"
      }
     ]
+   },
+   {
+    "release": "release-32",
+    "by": "round 1 blind judge",
+    "off": 2,
+    "parts": {
+     "layout": 1,
+     "shape": 3,
+     "art": 1,
+     "materials": 2,
+     "light": 2,
+     "beauty": 1.5
+    },
+    "kept": false,
+    "finds": [
+     "The radiator is blocks and sticks: solid hexagons in two columns, where the photograph has pierced rosettes on curved wire",
+     "Its top is an overhanging, sharp-cornered slab; the photograph's is rounded and glints",
+     "The window ends in a ruler-cut octagon with a brown veil; the photograph fades into a soft, arched dark",
+     "The room and the front of the radiator are lost in pure black",
+     "The left panes of the oval are flat lilac grey, the lilies greyed, so the glass looks printed instead of lit"
+    ],
+    "holds": "Drawing, leading and colours of the window match pane by pane, and the marbled glass is as dim as in the photograph"
    }
   ],
   "pictures": []
