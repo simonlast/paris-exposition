@@ -370,5 +370,17 @@
         "first": "cold blue-grey light, black terrace"
       }
     }
+  },
+  "release-32": {
+    "photo": {
+      "A46179S": {
+        "light": 2.5,
+        "exposure": 2.0,
+        "surfaces": 3.0,
+        "shape": 3.0,
+        "air": 2.5,
+        "first": "waxy carving of piers and cornice, then the yellow ceiling"
+      }
+    }
   }
 }

@@ -1584,6 +1584,38 @@ layout 2.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 
 **Next:** The bronzes of craftsmen in the niches are missing. Ours had been made up and were taken out.
 
+## A46179S
+
+**Les Jardins · Painting in the court walk** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46179S.webp" width="300" alt="Photograph A46179S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 2.5 · materials 3 · light 2.5 · beauty 2
+
+1. The three dark bronzes in the pier niches are missing, their pedestals stand empty; in the photograph they give the pale gallery its rhythm
+2. The ceiling panels are flat yellow like varnished board against grey beams; the photograph is one pale plaster throughout
+3. The lace on the piers is carved too deep and melted, like pressed wax; the photograph shows only the faintest relief there
+4. The cornice is swollen, scaly lumps like cobbles, where the photograph has thin, crisp, branching leaves
+5. The rail is a near-black tube without a highlight; the photograph's is brown-grey metal with a long one
+6. The floor is smooth with ruled joints and the wall under the paintings an even speckle; the photograph has gritty ground and stained, uneven blocks
+7. The far painting sinks in brown murk, whites have gone beige
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | cobble-like cornice |
+| 02 | fail | fail | black rail without a highlight |
+| 03 | fail | fail | far painting in brown murk |
+| 04 | fail | fail | no bronze, waxy lozenges |
+| 05 | fail | fail | flat yellow panels, grey beams |
+| 06 | fail | fail | ruled floor joints |
+
+**Next:** The bronze craftsmen in the niches are missing. In the photograph they give the pale walk its dark accents.
+
 ## A46182S
 
 **Pavillon Lalique · The hall with the great vase** · matters 3 of 5
@@ -3530,17 +3562,6 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty 1
 | Outline score |  |
 
 **Next:** The porch is about 12 % too low. The tower, the window, the gable and the door all fall in line with the photograph, but the posts and the roof do not reach high enough.
-
-## A46179S
-
-**Les Jardins · Painting in the court walk** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A46179S.webp" width="300" alt="Photograph A46179S"> |  |
-| Outline score |  |
-
-**Next:** The bronze craftsmen in the niches are missing.
 
 ## A47127S
 

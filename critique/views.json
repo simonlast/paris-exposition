@@ -18161,9 +18161,71 @@
  "A46179S": {
   "owner": "South esplanade",
   "matters": 3,
-  "next": "",
+  "next": "The three dark bronzes in the pier niches are missing, their pedestals stand empty; in the photograph they give the pale gallery its rhythm",
   "simon": [],
-  "verdicts": [],
+  "verdicts": [
+   {
+    "release": "release-32",
+    "by": "round 1",
+    "off": 3,
+    "parts": {
+     "layout": 3,
+     "shape": 2.5,
+     "art": 2.5,
+     "materials": 3,
+     "light": 2.5,
+     "beauty": 2
+    },
+    "finds": [
+     "The three dark bronzes in the pier niches are missing, their pedestals stand empty; in the photograph they give the pale gallery its rhythm",
+     "The ceiling panels are flat yellow like varnished board against grey beams; the photograph is one pale plaster throughout",
+     "The lace on the piers is carved too deep and melted, like pressed wax; the photograph shows only the faintest relief there",
+     "The cornice is swollen, scaly lumps like cobbles, where the photograph has thin, crisp, branching leaves",
+     "The rail is a near-black tube without a highlight; the photograph's is brown-grey metal with a long one",
+     "The floor is smooth with ruled joints and the wall under the paintings an even speckle; the photograph has gritty ground and stained, uneven blocks",
+     "The far painting sinks in brown murk, whites have gone beige"
+    ],
+    "holds": "The paintings themselves, taken alone, are within one point of the photograph; the walk's perspective, the title and the bent rail are in place",
+    "close": [
+     {
+      "name": "01",
+      "real": false,
+      "true": false,
+      "worst": "cobble-like cornice"
+     },
+     {
+      "name": "02",
+      "real": false,
+      "true": false,
+      "worst": "black rail without a highlight"
+     },
+     {
+      "name": "03",
+      "real": false,
+      "true": false,
+      "worst": "far painting in brown murk"
+     },
+     {
+      "name": "04",
+      "real": false,
+      "true": false,
+      "worst": "no bronze, waxy lozenges"
+     },
+     {
+      "name": "05",
+      "real": false,
+      "true": false,
+      "worst": "flat yellow panels, grey beams"
+     },
+     {
+      "name": "06",
+      "real": false,
+      "true": false,
+      "worst": "ruled floor joints"
+     }
+    ]
+   }
+  ],
   "pictures": []
  },
  "A47172": {
