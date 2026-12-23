@@ -241,8 +241,34 @@ function glassBall() {
     corners.forEach((p, i) => face.add(p.clone().sub(mid).cross(corners[(i + 1) % corners.length].clone().sub(mid))))
     face.normalize()
     if (face.z < 0) face.negate()
-    const depth = (a: number, b: number) => mid.z - (face.x * (a - mid.x) + face.y * (b - mid.y)) / Math.max(0.12, face.z)
     const outline = corners.map((p): Flat => [p.x, p.y])
+    // Depth runs straight between the corners, so that neighbours always meet. A pane with
+    // more than three corners is a hair off flat, and is shaded as if it were flat.
+    const thirds = T.ShapeUtils.triangulateShape(
+      outline.map(([a, b]) => new T.Vector2(a, b)),
+      [],
+    )
+    // Nothing sticks out over the lead.
+    const lay = (a: number, b: number) => {
+      let best = -9
+      const at = mid.clone()
+      for (const [i, j, l] of thirds) {
+        const [p, q, r] = [corners[i], corners[j], corners[l]]
+        const d = (q.y - r.y) * (p.x - r.x) + (r.x - q.x) * (p.y - r.y)
+        const u = ((q.y - r.y) * (a - r.x) + (r.x - q.x) * (b - r.y)) / d,
+          v = ((r.y - p.y) * (a - r.x) + (p.x - r.x) * (b - r.y)) / d
+        const least = Math.min(u, v, 1 - u - v)
+        if (least <= best) continue
+        best = least
+        const parts = [u, v, 1 - u - v].map((x) => Math.max(0, x)),
+          sum = parts[0] + parts[1] + parts[2]
+        at.set(0, 0, 0)
+          .addScaledVector(p, parts[0] / sum)
+          .addScaledVector(q, parts[1] / sum)
+          .addScaledVector(r, parts[2] / sum)
+      }
+      return at
+    }
     const layers = [{ line: outline, tone, lift: 0 }, ...marks.map((m, i) => ({ line: m.line.map(plan), tone: m.tone, lift: 0.0022 * (i + 1) }))]
     for (const { line, tone, lift: out } of layers)
       for (const side of [1, -1]) {
@@ -250,8 +276,7 @@ function glassBall() {
         const cut = fineCut(g, 0.045)
         const p = cut.attributes.position
         for (let i = 0; i < p.count; i++) {
-          const [a, b] = [p.getX(i), p.getY(i)]
-          const v = place(new T.Vector3(a, b, Math.min(depth(a, b), 1)).addScaledVector(face, out), side)
+          const v = place(lay(p.getX(i), p.getY(i)).addScaledVector(face, out), side)
           p.setXYZ(i, v.x, v.y, v.z)
         }
         if (side < 0) {
@@ -264,10 +289,11 @@ function glassBall() {
         }
         cut.computeVertexNormals()
         const n = cut.attributes.normal
-        const bend = new T.Vector3()
+        const bend = new T.Vector3(),
+          even = place(face, side).normalize()
         for (let i = 0; i < p.count; i++) {
           const [x, y, z] = [p.getX(i) * 14 + k, p.getY(i) * 14, p.getZ(i) * 14]
-          bend.fromBufferAttribute(n, i)
+          bend.copy(even)
           bend.x += 0.09 * (noise(y, z) - 0.5)
           bend.y += 0.09 * (noise(z + 9, x) - 0.5)
           bend.z += 0.09 * (noise(x, y + 5) - 0.5)
