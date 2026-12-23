@@ -353,7 +353,7 @@ function exposure(id: string): {
       return { sun: paris(172, 8.6), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.68 }
     case 'A45522S':
       // Southern and eastern faces both lie in sun, and the dormers shade downhill.
-      return { sun: paris(172, 9.8), haze: 0.76, strength: 3, sky: 0.9, environment: 0.75 }
+      return { sun: paris(172, 9.8), haze: 0.25, strength: 4.2, sky: 0.8, environment: 0.68 }
     case 'A45578S':
       // The dormers throw their shadows down the northern slope: early morning.
       return { sun: paris(172, 8.2), haze: 0.74, strength: 3, sky: 0.86, environment: 0.7 }
