@@ -38,11 +38,14 @@ A design is shown only where a photograph shows it, or where a country is docume
 | Denmark | Two swallow tails, 2.7 by 1.35 m | CNAM-II-74 | — |
 | Soviet Union | Red with gold at the head, on the staff of the tower | A45530, A73765X, both sight lines meet the staff | Drawing of the emblem |
 | Turkey | Red with white, on the wound mast of the pavilion | A45418 | Crescent and star |
+| Japanese house | The red sun on white, 7.2 by 4.8 m, on a mast 18.7 m high in bands of black and white | D-117_0024 shows it whole, A45712S its bands and the cloth over the roof | Length of the sheet. Raised after 24 May: the plan from the air has no mast |
 | La Corne d’Or | Yellow and navy strips on the quay | A45418, A45566S, A45687 | The red badge on the yellow one is too small to read and is left out |
 | Poiret’s boat | Small red and white flag over two orange lanterns | A45420S, A47104S cross | Stripes |
 | Goldscheider | Two plain pale flags | A47970 | — |
 | Iron gates | Blue, white and dark cloth rolled along a slanting staff | A47963 | The dark part is taken for red |
 | Britain | Four tall banners with the arms of the kingdoms | A45534, A45536, A45525 | `gonfalon`, badges from engravings of 1909. The fourth is known only by its shadow |
+
+**Air photographs show flags.** At full size D-117_0024 has the sun of Japan and the bright middle stripe of Austria, which nobody had seen in the small copy.
 
 **Placed twice.** The flag of A45557S stood on a roof by the Martel trees until December 2026. Its line of sight also meets the 15 m mast by the wine tower, at the right height, so it is that one.
 

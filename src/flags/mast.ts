@@ -11,6 +11,8 @@ export type Mast = {
   foot: number
   tip: number
   colour: number
+  // Painted in turn from the foot up: the height of a band, and its other colour.
+  bands?: { high: number; colour: number }
   // What closes the top: a square cap, a turned ball or a truck as flat as a coin.
   end?: 'cap' | 'ball' | 'truck'
   endColour?: number
@@ -29,22 +31,34 @@ function cord(points: V3[], r: number) {
   return painted(g, rope)
 }
 export function pole(
-  { height: h, foot, tip, colour, end = 'truck', endColour = colour, cleat }: Mast,
+  { height: h, foot, tip, colour, end = 'truck', endColour = colour, cleat, bands }: Mast,
   top?: number,
   hoist = 0,
 ) {
   const at = (y: number) => foot + ((tip - foot) * y) / h
-  const parts = [
-    turned(
-      [
-        [foot, 0],
-        [at(h * 0.5) * 1.03, h * 0.5],
-        [tip, h],
-      ],
-      14,
-      colour,
-    ),
-  ]
+  const parts = bands
+    ? Array.from({ length: Math.ceil(h / bands.high) }, (_, i) => {
+        const [low, up] = [i * bands.high, Math.min(h, (i + 1) * bands.high)]
+        return turned(
+          [
+            [at(low), low],
+            [at(up), up],
+          ],
+          14,
+          i % 2 ? colour : bands.colour,
+        )
+      })
+    : [
+        turned(
+          [
+            [foot, 0],
+            [at(h * 0.5) * 1.03, h * 0.5],
+            [tip, h],
+          ],
+          14,
+          colour,
+        ),
+      ]
   if (end === 'cap') parts.push(slab(0, h, 0, 5 * tip, 0.07, 5 * tip, endColour))
   if (end === 'truck')
     parts.push(
@@ -134,7 +148,12 @@ export function mast(
   const hoist = kind ? size * hoists(kind) : 0
   const top = m.height - drop
   relief(
-    ['mast', ...Object.values(m), kind ? top.toFixed(2) : '', hoist.toFixed(2)].join('-'),
+    [
+      'mast',
+      ...Object.values(m).flatMap((v) => (typeof v === 'object' ? Object.values(v) : v)),
+      kind ? top.toFixed(2) : '',
+      hoist.toFixed(2),
+    ].join('-'),
     () => pole(m, kind ? top : undefined, hoist),
     x,
     y,

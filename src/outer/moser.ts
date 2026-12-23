@@ -4,8 +4,9 @@ import { Form, letters, type XYZ } from '../cours/form.ts'
 import { bush, cone, conifer, dice, grassPlot, hedge } from '../gardens.ts'
 import { earth, heap } from '../flowerBeds.ts'
 import { group } from '../kit.ts'
+import { addJet } from '../renderer/jets.ts'
 import {
-  bank, benches, canal, cones, edge, hedges, inside, jar, jars, lawn, marigolds, paved, pool, poolTubs, ring, rise, round, tubs, verge, type Point,
+  bank, benches, canal, cones, edge, hedges, inside, jar, jars, lawn, marigolds, origin, paved, pool, poolTubs, ring, rise, round, tubs, verge, type Point,
 } from './moserPlan.ts'
 
 // The garden of Moser et fils, nurserymen of Versailles, as A45406S shows it from beside
@@ -171,6 +172,8 @@ function floor(f: Form) {
       f.use('stone', tones[Math.floor(f.random() * tones.length)], f.vary(0.09))
       stud(f, [cx + x, y - 0.003, z], new Vector3(1, 0, 0), new Vector3(0, 0, 1).negate(), above, size * (0.5 + 0.06 * f.random()))
     }
+  f.use('stone', 0x2b2a28)
+  f.lathe(cx, 0, [[0.016, y], [0.016, y + 0.09], [0.011, y + 0.1], [0.011, y + 0.12], [0, y + 0.12]], 12)
   // The kerb round it, two rows of dark pebbles in pale cement, open where the channel comes in.
   const cut = Math.asin(half / r)
   const top = ring.low
@@ -433,7 +436,23 @@ const lilac = [0xb6add0, 0xc3bbd8, 0xa99fc6, 0xbdb3d2],
   purple = [0x8f6189, 0x9d7096, 0x835a80],
   red = [0x98515f, 0xa65f6b, 0x874657],
   copper = [0xb0735a, 0xa56a55, 0xba8068]
+// One tall jet stands in the middle of the pebble round in plate LVI of volume XI, on a short
+// dark pipe. Its top is above the edge of that plate, over 2.6 m up. A45406S, in the misty
+// morning, shows the round without it.
+function fountain() {
+  for (let k = 0; k < 3; k++) {
+    const lean = 0.02 + 0.012 * k
+    addJet({
+      from: new Vector3(origin.x + round.x, ring.paved + 0.1, origin.z),
+      push: new Vector3(lean * Math.cos(2.1 * k + 0.6), 8 - 0.22 * k, lean * Math.sin(2.1 * k + 0.6)),
+      floor: ring.paved,
+      bore: 0.006,
+      off: ['A45406S'],
+    })
+  }
+}
 export function moserGarden() {
+  fountain()
   grassPlot('moser-lawn', lawn, () => 0.05)
   grassPlot('moser-verge', verge, () => 0.045, { wild: true })
   banks()

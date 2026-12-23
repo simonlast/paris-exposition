@@ -90,7 +90,7 @@ export function stillWater(
       // The tiled floor, bent up by the water. Its pixel size is taken whether it is there or not.
       vec2 cell=(at.xz-v.xz/max(v.y,.15)*.12+face.xz*.6)/max(tiles,.01),off=abs(fract(cell)-.5);
       float blur=fwidth(cell.x)+fwidth(cell.y);
-      vec3 water=waterSeen(at,look,face,seen,vec3(.5,.48,.43),vec3(.012,.0125,.0075));
+      vec3 water=waterSeen(at,look,face,seen,vec3(.5,.48,.43),vec3(.08,.086,.056));
       if(tiles>0.){
         float joint=smoothstep(.4-blur,.46+blur,max(off.x,off.y))/(1.+2.*blur);
         vec3 bed=mix(vec3(.05,.078,.082)*(.75+.5*speck(cell)),vec3(.105,.12,.112),joint);

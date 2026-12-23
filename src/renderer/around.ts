@@ -47,11 +47,10 @@ const near = 0.04,
 // Views that make up the two pictures: round and up, then round again.
 const sides = 9
 // For whoever walks a side takes this many frames, each of which adds a part of the things
-// in it, so that no frame takes much longer than the next. A strip of the side at a time
-// saves far less: half the work of a side does not depend on its size.
-const parts = 10
+// in it, so that no frame takes much longer than the next.
+const parts = 6
 // Metres from which a pool is made ready, and at which it lets go of its place.
-const call = 38
+const call = 45
 
 // `pillar`: something stands in the middle of the water. One point cannot see it all
 // round, so such a pool takes its second picture from across it.
@@ -337,12 +336,22 @@ const survey = new T.ShaderMaterial({
     }`,
 })
 
-// All of the fair counts as in view, at the detail that the round picture can hold.
-const everywhere = new T.Frustum()
-{
-  const lens = new T.PerspectiveCamera(72, 1, 0.1, 10)
-  everywhere.setFromProjectionMatrix(lens.projectionMatrix)
-  for (const plane of everywhere.planes) plane.constant = 1e6
+// What one side sees, for whatever chooses the plants. It reads how fine they must be from the
+// angle between the planes above and below, so those are of a narrower lens that shuts nothing
+// out. The true ones stand in for near and far.
+const fine = new T.PerspectiveCamera(72, 1, 0.1, 10)
+const sight = new T.Frustum(),
+  narrow = new T.Frustum(),
+  clip = new T.Matrix4()
+function sightOf(lens: T.PerspectiveCamera) {
+  sight.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse))
+  narrow.setFromProjectionMatrix(clip.multiplyMatrices(fine.projectionMatrix, lens.matrixWorldInverse))
+  const { planes } = sight
+  for (const k of [2, 3]) {
+    planes[k + 2].copy(planes[k])
+    planes[k].copy(narrow.planes[k]).constant = 1e6
+  }
+  return sight
 }
 
 export type AroundUpdate = {
@@ -417,7 +426,6 @@ export function poolPictures(scene: T.Scene) {
     const across = aroundUniforms.aroundAcross.value[slot].set(0, 0, 0, 0)
     if (pillar) across.set(2 * over.x - seat.x, seat.y, 2 * over.y - seat.z, 1)
     if (pillar && outer) seat.set(across.x, seat.y, across.z)
-    plant(seat, everywhere)
     flat ??= new T.WebGLRenderTarget(side, side, {
       ...viewTarget,
       // Parts are added to it one after another.
@@ -445,6 +453,7 @@ export function poolPictures(scene: T.Scene) {
     lens.near = start
     lens.updateProjectionMatrix()
     lens.updateMatrixWorld()
+    plant(seat, sightOf(lens))
     const clears = renderer.autoClear
     renderer.setRenderTarget(flat)
     renderer.autoClear = !part
@@ -623,7 +632,7 @@ export function poolPictures(scene: T.Scene) {
         } else if (own.parts < whole) {
           // A part at a time on the way there, so that nobody waits for it, and faster for
           // whoever lands beside the water.
-          if (away < 12 || frame % 2 === 0) {
+          if (frame % (away < 12 ? 2 : 3) === 0) {
             const turn = Math.floor(own.parts / parts)
             // Another pool's side was drawn in between.
             if (begun?.own !== own || begun.turn !== turn) own.parts = turn * parts

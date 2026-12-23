@@ -33,7 +33,7 @@ export const waterGLSL = `${aroundGLSL}
   vec3 waterSeen(vec3 at,vec3 look,vec3 up,vec3 mirror,vec3 lit,vec3 murk){
     float down=clamp(-dot(look,up),0.,1.);
     // A little more than the law gives, because film shows less of a dark bottom than of
-    // what lies on it. The plates have almost black water.
+    // what lies on it.
     float back=min(1.,1.3*(.02+.98*pow(1.-down,5.)));
     vec3 under=refract(look,up,.75);
     float path=.42/max(.3,-under.y);

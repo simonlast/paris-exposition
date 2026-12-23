@@ -33,7 +33,7 @@ import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { poolPictures } from './renderer/around.ts'
 import { waterUniforms } from './renderer/water.ts'
-import { jetMesh } from './renderer/jets.ts'
+import { fairJets } from './renderer/jets.ts'
 import { riverSurface } from './renderer/river'
 import {
   riverInView,
@@ -196,7 +196,8 @@ export async function world(
   const reflectWindows = windowMirrors(
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
-  scene.add(jetMesh())
+  const jets = fairJets()
+  scene.add(...jets.meshes)
   const aroundPools = poolPictures(scene)
   drawAlike(scene)
   air.bind(scene, shelter, bounce)
@@ -382,6 +383,7 @@ export async function world(
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = lens?.id || 'walk'
+    jets.show(lens?.id)
     const relit = previousLight !== light
     if (relit) {
       // Restore walk lighting before a surface can appear in a mirror.

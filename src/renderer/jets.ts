@@ -14,6 +14,8 @@ export type Jet = {
   floor: number
   // Half the width of the thread, in metres.
   bore: number
+  // Photographs taken while it was turned off.
+  off?: string[]
 }
 const all: Jet[] = []
 export const addJet = (jet: Jet) => void all.push(jet)
@@ -21,7 +23,22 @@ export const addJet = (jet: Jet) => void all.push(jet)
 const pull = 9.81
 const flight = (rise: number, fall: number) => (rise + Math.sqrt(rise * rise + 2 * pull * fall)) / pull
 
-export function jetMesh(jets = all) {
+// One drawing for all jets that run at the same times.
+export function fairJets() {
+  const kinds = new Set(all.map(({ off = [] }) => off.join()))
+  const meshes = [...kinds].map((kind) => {
+    const jets = all.filter(({ off = [] }) => off.join() === kind)
+    return { mesh: jetMesh(jets), off: jets[0].off }
+  })
+  return {
+    meshes: meshes.map(({ mesh }) => mesh),
+    show(photograph?: string) {
+      for (const { mesh, off } of meshes) mesh.visible = !photograph || !off?.includes(photograph)
+    },
+  }
+}
+
+export function jetMesh(jets: Jet[]) {
   const from: number[] = [],
     push: number[] = [],
     run: number[] = [],
@@ -46,7 +63,7 @@ export function jetMesh(jets = all) {
     return long
   }
   jets.forEach((jet, i) => {
-    const long = strip(jet, 26, 0)
+    const long = strip(jet, jet.push.y > 4 ? 60 : 26, 0)
     // Where it lands a few drops leap up again.
     for (let k = 0; k < 3; k++) {
       const turn = i * 2.4 + k * 2.1,
@@ -97,7 +114,7 @@ export function jetMesh(jets = all) {
     s.uniforms.breeze = waterUniforms.breeze
     s.vertexShader =
       `attribute vec3 push;attribute vec4 run;uniform float picture,breeze;
-      varying vec4 vJet;varying vec3 vThread;varying vec3 vJetAt;\n` +
+      varying vec4 vJet;varying vec4 vThread;varying vec3 vJetAt;\n` +
       s.vertexShader
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);')
         .replace(
@@ -118,10 +135,12 @@ export function jetMesh(jets = all) {
           transformed+=across*sign(run.y)*half_;
           vJetAt=transformed;
           vJet=vec4(sign(run.y)*half_,age+broken,left,pixel);
-          vThread=vec3(spread,run.w,run.z);`,
+          // A fast jet breaks into more drops, not into longer ones.
+          float haste=max(1.,length(push)/4.5);
+          vThread=vec4(spread,run.w,run.z,haste*haste);`,
         )
     s.fragmentShader =
-      `varying vec4 vJet;varying vec3 vThread;varying vec3 vJetAt;
+      `varying vec4 vJet;varying vec4 vThread;varying vec3 vJetAt;
       float jetDice(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
       // How much of a pixel a layer of drops covers. x runs across in metres, t is when the water
       // left the pipe. Each drop is drawn as long as the eye sees it blur.
@@ -151,8 +170,10 @@ export function jetMesh(jets = all) {
             // Drops lie thickest in the middle, and come in bunches.
             float bunch=.55+.45*sin(left*9.+vThread.y*5.)*sin(left*5.3+vThread.y);
             float mass=exp(-2.2*x*x/(wide*wide))*bunch;
-            float rain=jetDrops(x,left,.013,.052,.0038,.4*mass,pixel)
-              +jetDrops(x+.004,left+.7,.023,.083,.0056,.3*mass,pixel);
+            // A tall jet goes white on its way up, and comes down as scattered drops.
+            mass*=1.+1.4*(vThread.w-1.)*(1.-smoothstep(.45,1.1,age));
+            float rain=jetDrops(x,left*vThread.w,.013,.052,.0038,.4*mass,pixel)
+              +jetDrops(x+.004,left*vThread.w+.7,.023,.083,.0056,.3*mass,pixel);
             float veil=mass*.10*smoothstep(.5,1.4,age)*(age<2.?1.:.3);
             diffuseColor.a*=clamp(mix(rain+veil,thread,whole),0.,1.)*.86;
             // Water passes on what stands behind it, and is brightest against the light.

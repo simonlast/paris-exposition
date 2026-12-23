@@ -9,8 +9,9 @@ export type Design = {
   cuts?: [number, number]
   across?: boolean
   // Drawn on the first cloth in the second dye: the cross of Denmark, the crescent
-  // and star of Turkey, or the small hammer, sickle and star of the Soviet Union.
-  badge?: 'cross' | 'crescent' | 'sickle'
+  // and star of Turkey, the small hammer, sickle and star of the Soviet Union, or the
+  // sun of Japan.
+  badge?: 'cross' | 'crescent' | 'sickle' | 'sun'
   // A badge from badges.webp, for cloth that hangs from a bar: which one, how far below
   // the bar it begins and how large its square is, in metres.
   seal?: [which: number, from: number, size: number]
@@ -21,6 +22,7 @@ export const designs = {
   spain: { dyes: [0xa53d32, 0xd0a23c, 0xa53d32], cuts: [0.25, 0.75], across: true },
   denmark: { dyes: [0xad3c37, 0xe9e4d6, 0xad3c37], badge: 'cross' },
   turkey: { dyes: [0xad4238, 0xe9e4d6, 0xad4238], badge: 'crescent' },
+  japan: { dyes: [0xe6e0d2, 0x9a3a33, 0xe6e0d2], badge: 'sun' },
   soviet: { dyes: [0x8c2b24, 0xd2a544, 0x8c2b24], badge: 'sickle' },
   poiret: { dyes: [0xad4437, 0xe9e4d6, 0xad4437], cuts: [1 / 3, 2 / 3], across: true },
   // The banners of Britain: A45534 and A45525. The badges come from engravings of
@@ -56,7 +58,7 @@ export function buntingMaterial(kind: Kind) {
       : new T.Vector4(
           ...cuts,
           Number(!!across),
-          1 + ['cross', 'crescent', 'sickle'].indexOf(badge ?? ''),
+          badge === 'sun' ? -1 : 1 + ['cross', 'crescent', 'sickle'].indexOf(badge ?? ''),
         ),
   )
   material.userData.albedo = [0.3, 0.26, 0.25]
@@ -168,6 +170,9 @@ export function buntingMaterial(kind: Kind) {
               sign=max(max(hammer,sickle),star(to-vec2(0.,.155),.04));
             }
             dye=mix(dye,dyes[3*made+1],clamp(sign/fine+.5,0.,1.));
+          }else if(cut.w<-.5){
+            float fine=max(px.x,px.y);
+            dye=mix(dye,dyes[3*made+1],clamp((.3*size.y-length(at-.5*size))/fine+.5,0.,1.));
           }else if(cut.w>.5){
             float arm=size.y/14.;
             float bar=clamp((arm-abs(at.y-.5*size.y))/px.y+.5,0.,1.);
