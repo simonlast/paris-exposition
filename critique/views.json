@@ -1017,6 +1017,33 @@
      "Flowers look stuck on the bowls, and the clipped bush is made of square leaves"
     ],
     "holds": "The white shafts with broad, plain heads, and the dark trees that set off the white and blue porch"
+   },
+   {
+    "release": "release-40",
+    "by": "round 1 blind judge",
+    "off": 2.5,
+    "parts": {
+     "layout": 2.5,
+     "shape": 2.5,
+     "art": 3,
+     "materials": 2.5,
+     "planting": 2.5,
+     "light": 2,
+     "beauty": 2
+    },
+    "kept": true,
+    "finds": [
+     "The left pier, the paving and the sky run to flat white",
+     "The woman over the door is a mannequin with stick arms",
+     "The four reliefs are like clay, too dark for the pale bronze of the photograph, and each has a dark halo",
+     "The bronze group at the right and its block are missing",
+     "The trees are thin, see-through eggs under a grey veil, and leaves and the clipped bush are square flakes",
+     "The urn has an even, pimpled grain and hardly any garland",
+     "The rim of the mirrored bowl is a saw, and the cut-out grass has white specks",
+     "Tidy sprigs stand in the bowls, where the photograph has deep swags",
+     "The small treetop behind the roof at the left is gone"
+    ],
+    "holds": "The shade high on the wall with narrow bands from the columns, the roof against open sky, and one calm mirror in the pool"
    }
   ],
   "pictures": [

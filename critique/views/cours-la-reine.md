@@ -726,7 +726,21 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 6. The bronze group and its block at the right are left out
 7. Flowers look stuck on the bowls, and the clipped bush is made of square leaves
 
-**Next:** The mirror in the pool is torn: the bowl stands in it twice, with hard edges and stray red blocks.
+**release 40, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 2
+
+1. The left pier, the paving and the sky run to flat white
+2. The woman over the door is a mannequin with stick arms
+3. The four reliefs are like clay, too dark for the pale bronze of the photograph, and each has a dark halo
+4. The bronze group at the right and its block are missing
+5. The trees are thin, see-through eggs under a grey veil, and leaves and the clipped bush are square flakes
+6. The urn has an even, pimpled grain and hardly any garland
+7. The rim of the mirrored bowl is a saw, and the cut-out grass has white specks
+8. Tidy sprigs stand in the bowls, where the photograph has deep swags
+9. The small treetop behind the roof at the left is gone
+
+**Next:** The left pier, the paving and the sky run to flat white.
 
 ## A45678S
 
