@@ -54,6 +54,78 @@ export async function drawPieces(canvas, context, read, wait) {
     mesh.rotation.set(i, 2 * i, 0)
     mesh.scale.setScalar(0.7 + (i % 5) / 8)
   }
+  // Leaves that three.js draws by itself, most of them behind others. Their numbers come in
+  // several forms, and their shader asks which copy and which vertex it has.
+  const leaf = new T.SphereGeometry(0.3, 24, 16)
+  const { count } = leaf.attributes.position
+  leaf.setAttribute(
+    'tint',
+    new T.BufferAttribute(
+      Uint8Array.from({ length: 4 * count }, (_, i) => (i * 37) % 256),
+      4,
+      true,
+    ),
+  )
+  leaf.setAttribute(
+    'push',
+    new T.BufferAttribute(
+      Int16Array.from({ length: 4 * count }, (_, i) => ((i * 7919) % 9001) - 4500),
+      4,
+      true,
+    ),
+  )
+  leaf.setAttribute(
+    'rank',
+    new T.BufferAttribute(
+      Uint8Array.from({ length: 4 * count }, (_, i) => i % 7),
+      4,
+    ),
+  )
+  for (const [form, at] of [leaf, leaf.toNonIndexed()].entries()) {
+    const paint = new T.MeshStandardMaterial({ side: form ? T.FrontSide : T.DoubleSide })
+    paint.onBeforeCompile = (shader) => {
+      shader.vertexShader = (
+        'attribute vec4 tint,push,rank;attribute vec2 own;varying vec3 vTint;\n' + shader.vertexShader
+      )
+        .replace(
+          '#include <begin_vertex>',
+          'vec3 transformed=position+.4*push.xyz+vec3(own,.01*rank.y);',
+        )
+        .replace(
+          '#include <color_vertex>',
+          'vTint=tint.rgb*(.5+.1*float(gl_InstanceID%5))*(.9+.1*float(gl_VertexID%2));',
+        )
+      shader.fragmentShader = ('varying vec3 vTint;\n' + shader.fragmentShader).replace(
+        '#include <color_fragment>',
+        'diffuseColor.rgb*=vTint;',
+      )
+    }
+    paint.customProgramCacheKey = () => 'leaf' + form
+    const many = 180
+    const leaves = new T.InstancedMesh(at, paint, many)
+    at.setAttribute(
+      'own',
+      new T.InstancedBufferAttribute(
+        Float32Array.from({ length: 2 * many }, (_, i) => (i % 9) / 30),
+        2,
+      ),
+    )
+    const place = new T.Matrix4()
+    for (let i = 0; i < many; i++)
+      leaves.setMatrixAt(
+        i,
+        place.makeTranslation(
+          4 * form - 2 + (i % 6) * 0.35,
+          ((i / 6) % 5) * 0.4,
+          2 + Math.floor(i / 30) * 0.4,
+        ),
+      )
+    leaves.userData.customFinish = true
+    leaves.receiveShadow = true
+    leaves.frustumCulled = false
+    leaves.name = 'Leaves drawn by three.js'
+    scene.add(leaves)
+  }
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
 

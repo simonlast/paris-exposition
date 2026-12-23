@@ -312,13 +312,66 @@ function turning(text: string, source: string) {
  *  only says where a corner stands and passes nothing on. With `pulled` it also takes the
  *  corners from a list and passes on which triangle of the list it is, for a card that
  *  does not count them. */
+/**
+ * For a draw whose corners the card has picked: the corner says which copy it belongs to,
+ * from bit `shift` on, and which vertex it is. So the shader looks up by itself what
+ * arrives, from the buffers in group 3, by the place each has among the attributes.
+ */
+export type Taken = {
+  /** Without it the draw is still the whole one, and each corner says its triangle too. */
+  shift?: number
+  reads: ReadonlyMap<
+    number,
+    { buffer: number; offset: number; stride: number; copies: boolean; format: string }
+  >
+}
+// Four numbers as they lie in a buffer, what is missing filled up as a card does it.
+function lookUp(
+  { buffer, offset, stride, copies, format }: NonNullable<ReturnType<Taken['reads']['get']>>,
+  type: string,
+) {
+  const [, kind, bits, , many = '1'] = format.match(/^([a-z]+)(\d+)(x(\d))?$/)!
+  const at = `(${offset}u+${copies ? 'copy_' : 'vertex_'}*${stride}u)`
+  const word = (k: number) => `from${buffer}_[(${at}>>2)+${k}u]`
+  const short = (k: number) => {
+    const byte = `(${at}+${(k * +bits) / 8}u)`
+    return `((from${buffer}_[${byte}>>2]>>(8u*(${byte}&3u)))&${2 ** +bits - 1}u)`
+  }
+  const signed = (k: number) => `(int(${short(k)}<<${32 - +bits}u)>>${32 - +bits})`
+  const most = 2 ** (+bits - 1) - 1
+  const one = (k: number) =>
+    k >= +many
+      ? k === 3
+        ? '1'
+        : '0'
+      : kind === 'float'
+        ? bits === '32'
+          ? `uintBitsToFloat(${word(k)})`
+          : `unpackHalf2x16(${short(k)}).x`
+        : kind === 'unorm'
+          ? `(float(${short(k)})/${2 ** +bits - 1}.)`
+          : kind === 'snorm'
+            ? `max(float(${signed(k)})/${most}.,-1.)`
+            : kind === 'uint'
+              ? bits === '32'
+                ? word(k)
+                : short(k)
+              : bits === '32'
+                ? `int(${word(k)})`
+                : signed(k)
+  const part = /^u/.test(type) ? 'uint' : /^i/.test(type) ? 'int' : 'float'
+  const size = +(type.match(/\d/)?.[0] ?? 1)
+  return `${type}(${Array.from({ length: size }, (_, k) => `${part}(${one(k)})`).join(',')})`
+}
+
 export function toVulkan(
   vertex: string,
   fragment: string,
   whole: ReadonlySet<string> = new Set(),
   covers = false,
-  alone?: 'counted' | 'pulled',
+  alone?: 'counted' | 'pulled' | 'numbered',
   lean = true,
+  taken?: Taken,
 ) {
   const reflection: Reflection = {
     attributes: [],
@@ -489,7 +542,10 @@ export function toVulkan(
     if (!stage) {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?out\s+(\w+)\s+([^;(){}]+);/g,
-        (kind = usual, type, list) => (alone ? `${type} ${list};` : passing(kind, 'out', type, list)),
+        (kind = usual, type, list) =>
+          alone || (taken && taken.shift === undefined)
+            ? `${type} ${list};`
+            : passing(kind, 'out', type, list),
       )
       let at = 0
       const read = reached(s)
@@ -499,6 +555,13 @@ export function toVulkan(
             const columns = wide[type]
             if (!read.has(name)) return `${type} ${name};`
             reflection.attributes.push({ name, type, location: at })
+            if (taken) {
+              for (let k = 0; k < (columns ?? 1); k++)
+                before.push(
+                  `${name}${columns ? `[${k}]` : ''}=${lookUp(taken.reads.get(at++)!, columns ? 'vec' + columns : type)};`,
+                )
+              return `${type} ${name};`
+            }
             const plus = whole.has(name + '+')
             if (plus || whole.has(name)) {
               const raw = type === 'float' ? (plus ? 'uint' : 'int') : (plus ? 'u' : 'i') + type
@@ -535,6 +598,30 @@ export function toVulkan(
         'gl_Position.z=.5*(gl_Position.z+gl_Position.w);',
       )
       if (alone === 'pulled') after.push('triangle=gl_VertexIndex/3;')
+      if (alone === 'numbered') after.push('copy=gl_InstanceIndex;')
+      if (taken) {
+        head.push('uint copy_,vertex_;')
+        for (const i of new Set([...taken.reads.values()].map(({ buffer }) => buffer)))
+          head.push(`layout(std430,set=3,binding=${i}) readonly buffer From${i}_{uint from${i}_[];};`)
+        if (taken.shift === undefined) {
+          // Its triangles are counted here, for cards whose dots don't know theirs. See `Alone`
+          // in shows.ts for what is told of the draw.
+          head.push(
+            'layout(std140,set=3,binding=14) uniform Its_{uvec4 its_[2];};',
+            'layout(std430,set=3,binding=15) readonly buffer List_{uint list_[];};',
+            'layout(location=0) flat out uint name_;',
+          )
+          before.unshift(
+            'copy_=uint(gl_InstanceIndex);vertex_=its_[1].y+uint(gl_VertexIndex);' +
+              'if(its_[1].x==4u)vertex_=list_[vertex_];' +
+              'else if(its_[1].x==2u)vertex_=(list_[vertex_>>1]>>(16u*(vertex_&1u)))&65535u;',
+          )
+          after.push('name_=its_[0].x+copy_*its_[0].y+uint(gl_VertexIndex)/3u+1u;')
+        } else
+          before.unshift(
+            `copy_=uint(gl_VertexIndex)>>${taken.shift}u;vertex_=uint(gl_VertexIndex)&${2 ** taken.shift - 1}u;`,
+          )
+      }
     } else {
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?in\s+(\w+)\s+([^;(){}]+);/g,
@@ -571,8 +658,14 @@ export function toVulkan(
     const pulled = alone === 'pulled' && !stage
     if (listing) reflection.lists = true
     s = s
-      .replace(/\bgl_VertexID\b/g, pulled ? 'int(theirs[gl_VertexIndex])' : 'gl_VertexIndex')
-      .replace(/\bgl_InstanceID\b/g, listing ? '(gl_InstanceIndex&65535)' : 'gl_InstanceIndex')
+      .replace(
+        /\bgl_VertexID\b/g,
+        pulled ? 'int(theirs[gl_VertexIndex])' : taken && !stage ? 'int(vertex_)' : 'gl_VertexIndex',
+      )
+      .replace(
+        /\bgl_InstanceID\b/g,
+        listing ? '(gl_InstanceIndex&65535)' : taken && !stage ? 'int(copy_)' : 'gl_InstanceIndex',
+      )
       .replace(/\bgl_DrawID\b/g, '(gl_InstanceIndex>>16|listed)')
     reflection.loose.push(layOut(loose, structs))
     const block = loose.length
@@ -590,7 +683,8 @@ export function toVulkan(
       (listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : '') +
       (pulled
         ? 'layout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(location=0) flat out int triangle;\n'
-        : '')
+        : '') +
+      (alone === 'numbered' && !stage ? 'layout(location=0) flat out int copy;\n' : '')
     return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
   }
   const texts: [string, string] = [plainly(vertex), plainly(fragment)]

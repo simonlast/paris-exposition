@@ -1417,6 +1417,14 @@ export function joinParts(
     card!.repeat(list, seenBy(camera).shows)
     renderer.info.render.calls += list.told.repeated
   }
+  // Comes before everything else. From there on draws of many triangles wait for the player.
+  const opener = player.clone()
+  opener.name = 'What waits'
+  opener.renderOrder = -1e9
+  opener.onAfterRender = (_renderer, _scene, camera) => {
+    const { shows } = repeating.has(camera) ? seenBy(camera) : {}
+    if (shows) card!.catches(shows)
+  }
   // Have a group choose and draw its pieces whenever three.js comes to its mesh.
   function hook(group: Group) {
     groups.push(group)
@@ -2325,6 +2333,7 @@ export function joinParts(
     end() {
       remove(scene)
       player.removeFromParent()
+      opener.removeFromParent()
       table.value?.dispose()
       if (joins.get(scene) === joined) joins.delete(scene)
     },
@@ -2351,8 +2360,8 @@ export function joinParts(
       if (list) repeating.set(camera, list)
       else repeating.delete(camera)
       ongoing.add(camera)
-      player.visible = !!list
-      if (list && !player.parent) scene.add(player)
+      player.visible = opener.visible = !!list
+      if (list && !player.parent) scene.add(player, opener)
       const dot = dotOf(camera)
       const byCard = views && !probe?.plain
       if (byCard) mark('colour', camera, look(camera), hidden)
@@ -2556,11 +2565,11 @@ export function joinParts(
       }
     },
     /** Whether this mesh stands for many joined ones. */
-    draws: (mesh: T.Object3D) => joint.has(mesh) || mesh === player,
+    draws: (mesh: T.Object3D) => joint.has(mesh) || mesh === player || mesh === opener,
     done() {
       if (chosen) ongoing.delete(chosen)
       chosen = undefined
-      player.visible = false
+      player.visible = opener.visible = false
       for (const { mesh } of groups) mesh.visible = true
     },
   }

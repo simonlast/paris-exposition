@@ -90,7 +90,80 @@ const naming = (counts: boolean) => /* wgsl */ `${counts ? 'enable primitive_ind
   return vec4u(name&65535u,name>>16u,0u,0u);
 }`
 
+// The same for a draw that three.js makes by itself: which copy it is, and which triangle of it.
+const numbering = (counts: boolean) =>
+  counts
+    ? /* wgsl */ `enable primitive_index;
+@group(3) @binding(0) var<uniform> its:array<vec4u,2>;
+@fragment fn main(@builtin(primitive_index) i:u32,@location(0) @interpolate(flat) copy:i32)->@location(0) vec4u{
+  let name=its[0].x+u32(copy)*its[0].y+i+1u;
+  return vec4u(name&65535u,name>>16u,0u,0u);
+}`
+    : /* wgsl */ `
+@fragment fn main(@location(0) @interpolate(flat) name:u32)->@location(0) vec4u{
+  return vec4u(name&65535u,name>>16u,0u,0u);
+}`
+// The corners of those of its triangles that show. Each says which copy and which vertex.
+const picking = /* wgsl */ `
+// The number of its first triangle, triangles in a copy, copies, bits for the vertex; bytes for
+// a corner in its own list or 0, where that list begins, where to write, and which draw it is.
+@group(0) @binding(0) var<uniform> its:array<vec4u,2>;
+@group(0) @binding(1) var<storage,read> bits:array<u32>;
+@group(0) @binding(2) var<storage,read> list:array<u32>;
+@group(0) @binding(3) var<storage,read_write> out:array<u32>;
+@group(0) @binding(4) var<storage,read_write> draws:array<atomic<u32>>;
+var<workgroup> kept:array<u32,${block / 32}>;
+var<workgroup> begin:vec2u;
+fn corner(i:u32)->u32{
+  let k=its[1].y+i;
+  if(its[1].x==0u){return k;}
+  if(its[1].x==4u){return list[k];}
+  return (list[k>>1u]>>(16u*(k&1u)))&65535u;
+}
+@compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
+  let first=at.x*${block}u;
+  let many=its[0].y*its[0].z;
+  if(k==0u){
+    var n=0u;
+    for(var w=0u;w<${block / 32}u;w++){
+      let word=select(0u,bits[(its[0].x+first)/32u+w],first+32u*w<many);
+      kept[w]=word;n+=3u*countOneBits(word);
+    }
+    begin=vec2u(n,0u);
+    if(n>0u){begin.y=its[1].z+atomicAdd(&draws[5u*its[1].w],n);}
+  }
+  let to=workgroupUniformLoad(&begin);
+  if(to.x==0u){return;}
+  for(var t=k;t<${block}u;t+=64u){
+    let word=kept[t>>5u];let bit=1u<<(t&31u);
+    if((word&bit)==0u){continue;}
+    var n=countOneBits(word&(bit-1u));
+    for(var i=0u;i<(t>>5u);i++){n+=countOneBits(kept[i]);}
+    let i=first+t;let one=i/its[0].y;let t3=3u*(i%its[0].y);
+    for(var c=0u;c<3u;c++){out[to.y+3u*n+c]=(one<<its[0].w)|corner(t3+c);}
+  }
+}`
+
+/** A draw that three.js makes by itself, of which only what shows is drawn in the end. */
+export type Alone = {
+  /** Its own list of corners, how many bytes each has there, and which is the first. */
+  index?: GPUBuffer
+  wide: 0 | 2 | 4
+  first: number
+  triangles: number
+  copies: number
+  /** So many bits of a corner say which vertex it is. */
+  shift: number
+}
+/** So many of them in one picture, and so many of their triangles. */
+export const mostAlone = 512,
+  mostTheirs = 8e6
+
 export type List = { index: GPUBuffer; draws: GPUBuffer }
+const once = <T>(make: () => T) => {
+  let made: T | undefined
+  return () => (made ??= make())
+}
 /** What the draws with names need, the same for all lists on a card. */
 export function namesOn(device: GPUDevice) {
   // Without it every corner is drawn by itself, which is slower.
@@ -129,6 +202,37 @@ export function namesOn(device: GPUDevice) {
     fragment: device.createShaderModule({ code: naming(counts) }),
     format: 'rg16uint' as const,
     depth: 'depth32float' as const,
+    /** For draws that are made one by one. */
+    alone: once(() => {
+      const layout = device.createBindGroupLayout({
+        entries: [
+          { binding: 0, visibility: FRAGMENT, buffer: { hasDynamicOffset: true, minBindingSize: 32 } },
+        ],
+      })
+      const kind = (type: GPUBufferBindingType, binding: number): GPUBindGroupLayoutEntry => ({
+        binding,
+        visibility: GPUShaderStage.COMPUTE,
+        buffer: { type, hasDynamicOffset: !binding },
+      })
+      const picks = device.createBindGroupLayout({
+        entries: [
+          kind('uniform', 0),
+          kind('read-only-storage', 1),
+          kind('read-only-storage', 2),
+          kind('storage', 3),
+          kind('storage', 4),
+        ],
+      })
+      return {
+        layout,
+        fragment: device.createShaderModule({ code: numbering(counts) }),
+        picks,
+        pick: device.createComputePipeline({
+          layout: device.createPipelineLayout({ bindGroupLayouts: [picks] }),
+          compute: { module: device.createShaderModule({ code: picking }), entryPoint: 'main' },
+        }),
+      }
+    }),
     plan: () => jobOf('plan', () => planning),
     mark: (samples: number) => jobOf('mark ' + samples, () => marking(samples)),
     gather: () => jobOf('gather', () => gathering),
@@ -149,6 +253,21 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     group: GPUBindGroup | undefined
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
   let binds: GPUBindGroup[] = []
+  // Of the draws that are made one by one: what is told of each, their corners and how many.
+  let theirs:
+    | {
+        its: GPUBuffer
+        draws: GPUBuffer
+        out: GPUBuffer
+        group: GPUBindGroup
+        picks: Map<unknown, GPUBindGroup>
+      }
+    | undefined
+  let several: Alone[] = []
+  const its = new Uint32Array(64 * mostAlone),
+    begins = new Uint32Array(5 * mostAlone)
+  // Names of the list come first.
+  const listed = () => 32 * Math.ceil(from!.index.size / 12 / 32)
   const drop = (...all: (GPUBuffer | GPUTexture | undefined)[]) =>
     after(() => all.forEach((x) => x?.destroy()))
   const bind = (pipeline: GPUComputePipeline, list: (GPUBuffer | GPUTextureView)[]) =>
@@ -185,7 +304,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       drop(index, bits)
       from = list
       index = make(list.index.size, STORAGE | INDEX)
-      bits = make(4 * Math.ceil(list.index.size / 4 / 3 / 32 + 1), STORAGE | COPY_DST)
+      bits = make(listed() / 8 + 4, STORAGE | COPY_DST)
+      theirs?.picks.clear()
       group = device.createBindGroup({
         layout: names.layout,
         entries: [
@@ -197,6 +317,47 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       binds = []
       return true
     },
+    /** The draws of this picture that are made one by one. To be told before it begins. */
+    alone(list: Alone[]) {
+      several = list
+      if (!list.length) return
+      let name = listed(),
+        corners = 0
+      list.forEach(({ wide, first, triangles, copies, shift }, i) => {
+        its.set([name, triangles, copies, shift, wide, first, corners, i], 64 * i)
+        begins.set([0, 1, corners, 0, 0], 5 * i)
+        name += 32 * Math.ceil((triangles * copies) / 32)
+        corners += 3 * triangles * copies
+      })
+      const { layout } = names.alone()
+      if (!theirs || theirs.out.size < 4 * corners) {
+        drop(theirs?.out, theirs?.its, theirs?.draws)
+        const its = make(256 * mostAlone, GPUBufferUsage.UNIFORM | COPY_DST)
+        theirs = {
+          its,
+          draws: make(20 * mostAlone, STORAGE | INDIRECT | COPY_DST),
+          out: make(4 * Math.ceil(1.25 * corners), STORAGE | INDEX),
+          group: device.createBindGroup({
+            layout,
+            entries: [{ binding: 0, resource: { buffer: its, size: 32 } }],
+          }),
+          picks: new Map(),
+        }
+      }
+      if (bits!.size < name / 8 + 4) {
+        drop(bits)
+        bits = make(4 * Math.ceil((1.25 * name) / 32 + 1), STORAGE | COPY_DST)
+        theirs.picks.clear()
+        binds = []
+      }
+      device.queue.writeBuffer(theirs.its, 0, its, 0, 64 * list.length)
+      device.queue.writeBuffer(theirs.draws, 0, begins, 0, 5 * list.length)
+    },
+    /** What one of those needs to be drawn bare, and what it draws from in the end. */
+    name(pass: GPURenderPassEncoder, i: number) {
+      pass.setBindGroup(3, theirs!.group, [256 * i])
+    },
+    theirs: () => theirs!,
     /** Begin the pass for the bare draws. With `turned`, near is 1. */
     begin(encoder: GPUCommandEncoder, [width, height]: number[], samples: number, turned: boolean) {
       if (picture?.width !== width || picture.height !== height || picture.sampleCount !== samples) {
@@ -245,9 +406,33 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       run(0, 'plan', (pass) => pass.dispatchWorkgroups(1))
       run(1, 'mark', (pass) => pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8)))
       run(2, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
+      if (!several.length) return
+      const { pick, picks } = names.alone()
+      const { its, out, draws: into, picks: known } = theirs!
+      const pass = encoder.beginComputePass({ label: 'shows: pick' })
+      pass.setPipeline(pick)
+      several.forEach(({ index, triangles, copies }, i) => {
+        let group = known.get(index)
+        if (!group) {
+          // Lists of what is long gone must not be held for ever.
+          if (known.size > 2 * mostAlone) known.clear()
+          const buffers = [its, bits!, index ?? sums, out, into]
+          group = device.createBindGroup({
+            layout: picks,
+            entries: buffers.map((buffer, binding) => ({
+              binding,
+              resource: binding ? { buffer } : { buffer, size: 32 },
+            })),
+          })
+          known.set(index, group)
+        }
+        pass.setBindGroup(0, group, [256 * i])
+        pass.dispatchWorkgroups(Math.ceil((triangles * copies) / block))
+      })
+      pass.end()
     },
     close() {
-      drop(sums, args, draws, index, bits, picture, depth)
+      drop(sums, args, draws, index, bits, picture, depth, theirs?.its, theirs?.out, theirs?.draws)
     },
   }
 }

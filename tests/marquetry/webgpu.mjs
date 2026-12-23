@@ -70,7 +70,10 @@ try {
         for (const name in again)
           if (again[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
       }
-      return { ...all, ...(await draw(drawPieces)) }
+      const pieces = await draw(drawPieces)
+      if (gpu && !over.count.waited)
+        console.error('No draw of three.js waited until it was known what shows')
+      return { ...all, ...pieces }
     }, gpu)
     await page.close()
     return pictures
