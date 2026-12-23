@@ -785,8 +785,18 @@ export function lambertPlanting() {
       // corners behind it. A45499S, A45568S.
       // `rows` holds the ends of the tall row and of the low one, inside the fence.
       for (const rows of [
-        [[29.4, -10.1], [33.7, -6.1], [29.8, -10.1], [34, -6.5]],
-        [[30, 6.7], [33.4, 3.5], [30.1, 7.1], [33.9, 3.9]],
+        [
+          [28.9, -9.6],
+          [32.8, -5.6],
+          [29.4, -9.8],
+          [33.2, -6],
+        ],
+        [
+          [29.7, 6.3],
+          [33, 3],
+          [29.9, 6.8],
+          [33.5, 3.4],
+        ],
       ] as Point[][]) {
         const [far, near, start, stop] = rows,
           s = Math.sign(far[1])
