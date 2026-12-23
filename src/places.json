@@ -1611,6 +1611,19 @@
   "evidence": "plan"
  },
  {
+  "ref": "120g",
+  "name": "Maison du tisserand",
+  "x": -397.1,
+  "z": -51.65,
+  "w": 8.7,
+  "d": 10,
+  "h": 8,
+  "kind": "hall",
+  "rot": -5.54,
+  "photo": "A45441",
+  "evidence": "plan"
+ },
+ {
   "ref": "120n",
   "name": "Poissonnerie du village",
   "x": -377.64,

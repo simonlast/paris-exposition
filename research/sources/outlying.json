@@ -28,6 +28,7 @@
  "A45436X": {
   "supports": [
    "120h",
+   "120g",
    "120"
   ],
   "shows": "The village square with the fountain, the inn and the west side of the bourgeois house."
@@ -41,6 +42,7 @@
  "A45441": {
   "supports": [
    "120h",
+   "120g",
    "120"
   ],
   "shows": "The bourgeois house: timbered gable with an oval window, bay with leaded lights, blue tile dado, cement bench with daisies. The weaver's house stands at the left."
@@ -84,6 +86,15 @@
   ],
   "shows": "The tea terrace with its brick piers, pots and climbers, and the porch to the road."
  },
+ "A45613S": {
+  "supports": [
+   "120h",
+   "120g",
+   "120f",
+   "120"
+  ],
+  "shows": "The river side of the village row: the inn, the bourgeois house with tiles, shutters, stable door and terrace, the weaver's house with its curved window, and the west gable of the town hall."
+ },
  "A45617": {
   "supports": [
    "120f",
@@ -94,6 +105,7 @@
  "A45619S": {
   "supports": [
    "120h",
+   "120g",
    "120"
   ],
   "shows": "The village square with the fountain, the inn and the west side of the bourgeois house."
@@ -101,6 +113,7 @@
  "A45620S": {
   "supports": [
    "120h",
+   "120g",
    "120"
   ],
   "shows": "The village square with the fountain, the inn and the west side of the bourgeois house."
@@ -418,6 +431,15 @@
    "sculpture/tous-three-shade.webp",
    "sculpture/tous-three.bin"
   ]
+ },
+ "A47989S": {
+  "supports": [
+   "120h",
+   "120g",
+   "120f",
+   "120"
+  ],
+  "shows": "The river side of the village row: the inn, the bourgeois house with tiles, shutters, stable door and terrace, the weaver's house with its curved window, and the west gable of the town hall."
  },
  "A47993": {
   "supports": [
@@ -772,6 +794,18 @@
    "120d"
   ]
  },
+ "pop-00159195": {
+  "type": "photograph",
+  "title": "Village français, salle à manger de la maison du tisserand",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159195",
+  "licence": "Link only",
+  "shows": "The dining room of the weaver's house: striped paper, bow window with leaded lights, white brick hearth, octagonal table, chandelier.",
+  "supports": [
+   "120g"
+  ]
+ },
  "pop-00159196": {
   "type": "photograph",
   "title": "Village français, la maison bourgeoise et l'auberge",
@@ -953,6 +987,19 @@
   "shows": "Albert Lebeau's clog-maker from below.",
   "supports": [
    "120d"
+  ]
+ },
+ "pop-00159580": {
+  "type": "photograph",
+  "title": "Village français, maison du tisserand et mairie",
+  "date": "1925",
+  "archive": "Médiathèque du patrimoine et de la photographie",
+  "link": "https://pop.culture.gouv.fr/notice/memoire/00159580",
+  "licence": "Link only",
+  "shows": "The front of the weaver's house from the west: bay on two floors, frieze of rings, iron balcony, and the west gable of the town hall.",
+  "supports": [
+   "120g",
+   "120f"
   ]
  }
 }

@@ -124,6 +124,7 @@ export const survey: (Match & { scope: string })[] = [
   },
   {
     id: 'A47099',
+    ev: 0.5,
     name: 'Galerie des boutiques',
     scope: 'All 21 bays · goods in the farther shops are inferred',
     stop: 0,

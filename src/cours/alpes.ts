@@ -16,7 +16,7 @@ import { ridgeTiles, tileRoof } from './provenceRoofs.ts'
 // niche, the beams, the heads of the pillars and the carvings come from the colour
 // plates A45538, A45539 and A46198.
 const { terrace, bow, pool, paving, step, ring, walk } = alpes
-const wall = 0xc0a07e
+const wall = 0xc3a68a
 const lime = 0xeee5d2
 const stone = 0xd9cfbb
 const beam = 0x8d7a62
@@ -110,9 +110,9 @@ function courses(f: Form, [x0, z0, x1, z1]: number[], top: number) {
             const [r, R] = [w / 2 - 0.013, w / 2]
             const shade = f.vary(0.14)
             for (let k = 0; k < sides; k++) {
-              f.use('tile', 0xb08468, 0.62 * shade)
+              f.use('tile', 0xbd9c82, 0.62 * shade)
               f.quad(at(k + 1, 0, r), at(k, 0, r), at(k, out, r), at(k + 1, out, r))
-              f.use('tile', 0xc49a7c, shade)
+              f.use('tile', 0xd2b69d, shade)
               f.quad(at(k, out, r), at(k, out, R), at(k + 1, out, R), at(k + 1, out, r))
               const [a, b] = [at(k, out - 0.006, R), at(k + 1, out - 0.006, R)]
               f.use('plaster', 0xc9ad92, 0.85)
@@ -1161,8 +1161,8 @@ export function alpesGarden() {
     group(tx, 0, tz, k * 72 + 15 * r(), () => climber(0, terrace, 0.15, 0.3, 1.3 + 0.7 * r(), 0.4))
   thicket('foliage', [tx - 0.2, tz], [tx + 0.2, tz], 5, { y: terrace, size: 0.3, depth: 0.4 })
   // Oleanders beside the house and in the corners of the terrace, on the plan.
-  thicket('laurel', [-16.85, -22], [-16.95, -5.9], 24, { size: 1.5, depth: 0.5, uneven: 0.4 })
-  thicket('laurel', [-17.1, -4.6], [-17.2, -3], 4, { size: 1.6, depth: 0.5 })
+  thicket('laurel', [-16.85, -22], [-16.95, -9], 19, { size: 1.5, depth: 0.5, uneven: 0.4 })
+  thicket('oleander', [-16.9, -8.4], [-17.15, -3], 5, { size: 0.86, depth: 0.5, uneven: 0.12 })
   thicket('foliage', [-17.1, 0.5], [-17.2, 4.5], 9, { size: 0.9, depth: 0.5 })
   thicket('laurel', [-1.9, -8.6], [2.3, -8.5], 9, { size: 0.8, depth: 1.1, uneven: 0.4 })
   thicket('foliage', [5.1, -15.7], [7.2, -15.4], 8, { size: 0.7, depth: 0.8 })

@@ -7,6 +7,7 @@ import { chair } from '../life/index.ts'
 import { limoges } from './limogesPlan.ts'
 import { drawing, frame, railScale, railWide, reeds } from './limogesRail.ts'
 import { Form, type XYZ } from './form.ts'
+import { streetLamp } from '../gates/fence.ts'
 
 // The pavilion of Limoges: a pale hall, a carved pier with a stepped fountain at
 // its foot, and an open porch on either side under beams with round ends. From the
@@ -728,6 +729,34 @@ function borders(f: Form) {
   slabs(14.35, 16.6, -7.9, 7.4, 1)
 }
 
+// The street lamp behind the garden in A47895S: the lantern of the common gas lamp on a
+// stout column. Its foot is hidden there. It is set at the edge of the walk, where the
+// line of sight gives it 5 m. The foot is inferred.
+function lamp(f: Form) {
+  f.at(0.6, 0, 7.65, 0, () => {
+    f.at(0, 0, 0, 0, () => streetLamp(f, 0, 0), 0, 1.48)
+    f.use('metal', 0x43474a)
+    f.lathe(
+      0,
+      0,
+      [
+        [1.55, 0.15],
+        [1.62, 0.13],
+        [1.68, 0.108],
+        [3.32, 0.092],
+        [3.35, 0.115],
+        [3.39, 0.1],
+        [3.44, 0.135],
+        [3.58, 0.15],
+        [3.61, 0.09],
+        [3.72, 0.06],
+        [3.86, 0.05],
+      ],
+      20,
+    )
+  })
+}
+
 export function limogesPavilion(f = new Form(74)) {
   walls(f)
   backRoom(f)
@@ -735,6 +764,7 @@ export function limogesPavilion(f = new Form(74)) {
   porches(f)
   fountain(f)
   borders(f)
+  lamp(f)
   return f
 }
 
