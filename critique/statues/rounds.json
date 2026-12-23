@@ -489,6 +489,15 @@
     "date": "2026-12-22",
     "before": "fdd4440cdbf77fd8"
   },
+  "gallery-basket-girl": {
+    "shape": "0cf969c9d87ec3f2",
+    "verdict": "pass",
+    "human": true,
+    "ratios": { "plate": "A47113", "head": [16.0, 16.4], "headWidth": [17.8, 18.1] },
+    "bad": 1.5,
+    "worst": "10: right hand and flowers melt into one clump",
+    "date": "2026-12-22"
+  },
   "honour-dance": {
     "shape": "432ed4da08393d66",
     "verdict": "pass",
