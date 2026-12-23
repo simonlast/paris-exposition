@@ -558,7 +558,7 @@ function glovePavilionLawn() {
     sapling(u, v, h, width, turf(u, v) - 0.3)
   // Low and spreading, at the kerb before the hedge, and twiggy by the archer.
   shrubs('privet', [35.7, -28.1], [37, -29.4], 6, { size: 1.15, depth: 0.7, uneven: 0.2 })
-  shrubs('privet', [34.9, -8.9], [35.9, -7.4], 5, { size: 0.95, depth: 0.6, uneven: 0.25 })
+  shrubs('privet', [34.5, -9.3], [36.1, -7.2], 8, { size: 1.1, depth: 0.9, uneven: 0.25 })
 }
 
 // Beside the porch of the glove pavilion: a thin feathery fir in a dark tub,

@@ -449,7 +449,7 @@ export function landscape(
           groundBox((a + b) / 2, -10, depth / 2, b - a, 10, depth, bankTones)
         southwestLanding()
         carrousel()
-        westTerrace(depth, bankTones, parapet)
+        westTerrace(depth, bankTones)
         steps(-1)
         quayGarden()
         quayBeds()

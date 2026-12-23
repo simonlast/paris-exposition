@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { distantAir, pulseGLSL } from './haze.ts'
 import { place, statue } from './sculpture.ts'
+import { siteOf } from '../renderer/site.ts'
 
 export const enum Finish {
   stone,
@@ -408,7 +409,7 @@ export function massMaterial(name = 'monument', perMetre = 0.00062, tall = false
       'attribute vec4 color; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\n vColor=color; vMass=uv; vSpot=(modelMatrix*vec4(position,1.)).xyz;',
+        `#include <begin_vertex>\n vColor=color; vMass=uv; ${siteOf('vSpot')}`,
       )
     s.fragmentShader =
       'uniform float haze, tall; varying vec4 vColor; varying vec2 vMass; varying vec3 vSpot;\n' +
