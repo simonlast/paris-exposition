@@ -278,10 +278,11 @@ export const bounceLight = `
 // Haze scatters the light of the sun itself, so a veiled sky is nearly as warm as the
 // sun and not blue. indirectScale.z says how veiled it is.
 // Measured in A45557S, shade beside a sunlit road is bluer than the light of the sun by
-// a third, so most of the blue stays.
+// a third, so most of the blue stays. Under thick haze nearly all goes: in A47999 and
+// A48000 the street in shade is as red as it is blue.
 vec3 plainSky(vec3 c){
   float grey=dot(c,vec3(.2126,.7152,.0722));
-  return mix(mix(c,vec3(grey),.15),grey*vec3(1.05,1.,.94),.6*indirectScale.z);
+  return mix(mix(c,vec3(grey),.15),grey*vec3(1.05,1.,.94),indirectScale.z*mix(.6,1.,indirectScale.z));
 }
 // 1 in a covered walk or a porch, whose air is that of the street.
 float airy=0.;

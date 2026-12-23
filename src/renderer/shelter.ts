@@ -78,6 +78,14 @@ export const skyExposure = `
       #ifdef USE_AOMAP
         indirect*=ambientOcclusion;
       #endif
+      // West of the traced light, in the French village, on the Cours Albert and in the toy
+      // village, the shade has the same colour, and the ground its own traced sky.
+      if(covered<1.){
+        vec3 paint=max(diffuseColor.rgb,vec3(.004));
+        float beyond=mix(diffuseSky,min(diffuseSky,.3+.7*ground.x),ground.z);
+        // The warm half of that light is the street's, so a clear day needs more blue.
+        legacyDiffuse=plainSky(reflectedLight.indirectDiffuse/paint)*paint*beyond*mix(vec3(.975,1.02,1.11),vec3(1.),indirectScale.z);
+      }
       reflectedLight.indirectDiffuse=mix(legacyDiffuse,indirect,covered*indirectScale.w);
       // A ceiling or a porch reflects the lit walls and paving around it.
       reflectedLight.indirectSpecular*=mix(vec3(mix(exposureSky,1.,.16-.12*basin)),mirrored*min(1.,tracedDetail),covered*indirectScale.w);
