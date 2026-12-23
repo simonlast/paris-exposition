@@ -23,6 +23,7 @@
 
 ## Open
 
+- A faint slanted seam runs through the left of the water in A45677.
 - The upper panes of MAX are paler now, but still darker than the plate.
 - The basin of Sweden stands 13 cm below its rim. A45526 looks more like 15 cm, A45691 and A45677 more like 9.
 - Swaying plants stand still in the mirror.
