@@ -1888,8 +1888,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     clear: undefined as { wide: number; heard: number } | undefined,
     surrounds: false,
     rounds: 0,
-    /** Goes up when the eye has moved far. */
-    place: 0,
   }
   let unseen = false
   // Whether a first turn of the eye would show nothing far too rough. Not before it is known how
@@ -1914,7 +1912,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         (round.whole || frame - round.over < 8)
       )
         return
-      if (!near) round.place++
       round.rounds++
       Object.assign(round, { eye, pairs: pairs.count, wide: store.wide, heard, found: 0, plain: 0 })
     }
@@ -2089,7 +2086,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       }
     }
     if (reading.next < byStep.length) return
-    wants = Object.assign(reading, { place: round.place })
+    wants = reading
     if (telling)
       askers = lists.map(({ called, bytes, alone, above }) => ({ called, bytes, alone, above }))
     asOf = reading.frame
