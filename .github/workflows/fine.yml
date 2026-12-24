@@ -116,6 +116,52 @@ jobs:
           compression-level: 0
           retention-days: 14
           overwrite: true
+  # Looks at the light of a finished run from everywhere a visitor can stand, and writes down what is
+  # seen to differ (heal.py). The send job puts it in. Only when the commit has [mend walk light].
+  mend:
+    if: contains(github.event.head_commit.message, '[mend walk light]')
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            tools
+            src/bounceGrid.json
+          sparse-checkout-cone-mode: false
+      - run: echo "run=$(cat tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
+      - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
+      - uses: actions/download-artifact@v8
+        with:
+          name: walk-light-scene
+          path: .test/bounce
+          run-id: ${{ env.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: walk-light-part-*
+          path: parts
+          run-id: ${{ env.run }}
+          github-token: ${{ github.token }}
+      - run: |
+          python3 tools/light/fine/join.py $PWD/.test/fine $PWD/parts
+          python3 tools/light/fine/plan.py ${{ strategy.job-total }} ${{ matrix.part }} > .test/share
+          while read x z; do
+            echo "== $x $z"
+            python3 tools/light/fine/heal.py $PWD/.test/fine $x $z $PWD/.test/healed
+          done < .test/share
+      - uses: actions/upload-artifact@v7
+        with:
+          name: walk-light-healed-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/healed
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
   # Brings the light of the run named in tools/publish/walk-light.txt to its home, next to the
   # shapes. Only when the commit has [send walk light]. No page asks for it before its list,
   # public/light/fine/fair/fine.json, is in a release.
@@ -133,16 +179,25 @@ jobs:
             tools
             src/bounceGrid.json
           sparse-checkout-cone-mode: false
-      - run: echo "run=$(cat tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
+      - run: |
+          echo "run=$(cat tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
+          echo "healed=$(cat tools/publish/walk-light-healed.txt)" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v8
         with:
           pattern: walk-light-part-*
           path: parts
           run-id: ${{ env.run }}
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: walk-light-healed-*
+          path: healed
+          run-id: ${{ env.healed }}
+          github-token: ${{ github.token }}
       # Joined here, so that a mend of join.py needs no light traced anew.
       - run: pip install --break-system-packages numpy pillow
       - run: python3 tools/light/fine/join.py $PWD/fine $PWD/parts
+      - run: python3 tools/light/fine/mended.py $PWD/fine $PWD/healed
       - run: python3 tools/light/fine/name.py fine https://paris-exhibition-shapes.simonlast.org/light/ named
       - run: bash tools/publish/light.sh named/light
         env:
