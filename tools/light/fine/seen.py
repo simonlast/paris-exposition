@@ -1,4 +1,4 @@
-"""Which tiles a walker can see from nearby. The others need no fine light."""
+"""What a walker can see from nearby: tiles nobody sees need no fine light."""
 import numpy as np
 from scipy.spatial import cKDTree
 
@@ -47,3 +47,71 @@ def seen(at, nn, ok, eyes, reach, tries=28):
         hidden = (q['primID'] >= 0) & (q['tfar'] < far[go] - 0.15) & (C.leaf[np.maximum(q['primID'], 0)] == 0)
         out[go[~hidden]] = True
     return out
+
+
+def shown(tris, ids, dims, lo, h, at, nn, ok, eyes, reach, tries=16):
+    """Of two faces one behind the other in its tile a spot has the first it meets, and that may be one that
+    nobody sees: under the rim of a relief 3 cm deep lies the top of a sign. Such a spot goes to the face
+    beside it that walkers see more of. Changes `at`, `nn`, `ok`, and tells for each spot whether it moved."""
+    rng = np.random.default_rng(4)
+    a, moved = 7 * h, np.zeros(len(ok), bool)
+    cross = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    area = np.linalg.norm(cross, axis=1) / 2
+    face = cross / np.maximum(2 * area, 1e-12)[:, None]
+    # A wall or a road of large triangles is met by every spot. A rim a third of a step wide needs many tries.
+    small = np.flatnonzero((area < 4 * a * a) & (area > 1e-7))
+    who = np.repeat(small, np.clip(area[small] * 400 / a**2, 3, 1600).astype(int))
+    found = []
+    for s in range(0, len(who), 3000000):
+        w = who[s : s + 3000000]
+        r = np.sort(rng.random((len(w), 2)), 1)
+        p = (tris[w] * np.stack([r[:, 0], r[:, 1] - r[:, 0], 1 - r[:, 1]], 1)[..., None]).sum(1)
+        axis = np.abs(face[w]).argmax(1)
+        n = np.arange(len(w))
+        # The page looks 12 mm behind the face.
+        c = (p - face[w] * 0.012 - lo) / a
+        cell = np.floor(c).astype('i8')
+        code = ((cell[:, 0] * dims[1] + cell[:, 1]) * dims[2] + cell[:, 2]) * 6 + axis * 2 + (face[w][n, axis] > 0)
+        tile = np.minimum(np.searchsorted(ids, code), len(ids) - 1)
+        first, second = np.where(axis == 0, 1, 0), np.where(axis == 2, 1, 2)
+        u, v = ((c - cell)[n, x] * 7 for x in (first, second))
+        i, j = np.rint(u).astype('i8'), np.rint(v).astype('i8')
+        spot = tile * 64 + j * 8 + i
+        apart = np.abs(at[spot, axis] - p[n, axis])
+        aside = np.hypot(u - i, v - j)
+        k = np.flatnonzero((ids[tile] == code) & ((cell >= 0) & (cell < dims)).all(1) & (~ok[spot] | (apart > 0.3 * h + aside * h)))
+        found.append((spot[k], aside[k], p[k].astype('f4'), face[w[k]].astype('f4')))
+    spot, aside, p, n = (np.concatenate(x) for x in zip(*found)) if found else (np.zeros(0, 'i8'),) * 4
+    if not len(spot):
+        return moved
+    # The five nearest candidates of a spot are tried, and its own place.
+    order = np.lexsort([aside, spot])
+    spot, p, n = spot[order], p[order], n[order]
+    rank = np.arange(len(spot)) - np.searchsorted(spot, spot)
+    spot, p, n = (x[rank < 5] for x in (spot, p, n))
+    own = np.unique(spot)
+    tree = cKDTree(eyes[:, [0, 2]])
+
+    def clear(p, n):
+        out = np.zeros(len(p), 'i4')
+        for i in range(tries):
+            r = (reach if i % 2 else 12) * np.sqrt(rng.random(len(p)))
+            turn = 6.2832 * rng.random(len(p))
+            q, m = p + n * 0.015, n
+            _, j = tree.query(np.stack([q[:, 0] + r * np.cos(turn), q[:, 2] + r * np.sin(turn)], 1), workers=4)
+            d = eyes[j] - q
+            far = np.linalg.norm(d, axis=1)
+            d /= far[:, None]
+            go = np.flatnonzero(((d * m).sum(1) > 0.02) & (far < reach * 1.2))
+            hit = C.scene.run(q[go].astype('f4'), d[go].astype('f4'), output=1)
+            hidden = (hit['primID'] >= 0) & (hit['tfar'] < far[go] - 0.15) & (C.leaf[np.maximum(hit['primID'], 0)] == 0)
+            out[go[~hidden]] += 1
+        return out
+
+    good = np.zeros(len(ok), 'i4')
+    good[own] = clear(at[own], nn[own]) * ok[own]
+    k = np.flatnonzero(clear(p, n) > 1.5 * good[spot])
+    k = k[np.unique(spot[k], return_index=True)[1]]
+    at[spot[k]], nn[spot[k]], ok[spot[k]], moved[spot[k]] = p[k], n[k], True, True
+    print('moved to a face that shows', len(k), 'of', int(ok.sum()), 'spots', flush=True)
+    return moved

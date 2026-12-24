@@ -17,12 +17,14 @@ from PIL import Image
 
 import common as C
 from common import S, rise, side as across_sun
-from layers import BLOCK, LOW, ORIGIN, SIDE, STOPS, WIDE
+from layers import BLOCK, LOW, LUMA, ORIGIN, SIDE, STOPS, WIDE
+from look import light
 from seen import stands
 from square import near
 
 FAR = 40.0
 NEAR = [30, 70]
+SAYS = '{}: {:.2f} % without light, {:.2f} % sun wrong, {:.2f} % too black, {:.2f} % much darker than the truth, {:.2f} % much paler'
 
 
 class Store:
@@ -175,16 +177,21 @@ def main(folder, looks=2000, *area):
             facing = (n @ S) > 0.05
             wrong = found & facing & (np.abs(sun - true) > 0.6)
             black = found & (sky > 0.15) & (bright < np.log2(np.maximum(sky, 1e-3)) - 2)
-            rows.append((*layer1[1:], len(p), 100 * (~found).mean(), 100 * wrong.mean(), 100 * black.mean()))
-            print('square {} {}: {} looks, {:.1f} % without light, {:.1f} % sun wrong, {:.1f} % too black'.format(*rows[-1]), flush=True)
-            for name, bad in (('without', ~found), ('sun', wrong), ('black', black)):
+            # The light of sky and bounces traced anew at these very points. A stop and a half shows as a patch.
+            _, open_, back, _ = C.many(p + n * 0.012, n, 256, size=500, tell='  truth of')
+            right = np.log2(np.maximum(light(np.concatenate([open_, back], 1)) @ LUMA, 2.0**LOW))
+            off = np.where(found, bright - right, 0)
+            dark, pale = off < -1.5, (off > 1.5) & (bright > -4)
+            rows.append((*layer1[1:], len(p), *(100 * a.mean() for a in (~found, wrong, black, dark, pale))))
+            print(SAYS.format('square {} {}: {} looks'.format(*rows[-1][:3]), *rows[-1][3:]), flush=True)
+            for name, bad in (('without', ~found), ('sun', wrong), ('black', black), ('dark', dark), ('pale', pale)):
                 for i in np.flatnonzero(bad)[:40]:
                     mesh = int(prim[hit[i]])
                     worst.append(dict(fault=name, eye=eye[hit[i]].round(2).tolist(), at=p[i].round(2).tolist(), face=n[i].round(2).tolist(), sun=[round(float(sun[i]), 2), round(float(true[i]), 2)], bright=round(float(bright[i]), 2), sky=round(float(sky[i]), 2), triangle=mesh))
     if rows:
         r = np.array(rows)
         w = r[:, 2] / r[:, 2].sum()
-        print('all {} squares: {:.2f} % without light, {:.2f} % sun wrong, {:.2f} % too black'.format(len(r), *(r[:, 3:] * w[:, None]).sum(0)))
+        print(SAYS.format(f'all {len(r)} squares', *(r[:, 3:] * w[:, None]).sum(0)))
     with open(f'{folder}/check.json', 'w') as file:
         json.dump(worst, file)
 

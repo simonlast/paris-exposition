@@ -83,7 +83,7 @@ def trace(job):
             m = facing(prim, d); q = q[k] + d * far[k, None]; who = who[k]; first = begun = first[k]
             paint, lf = albedo[prim].copy(), leaf[prim]
             burns = lf == 3
-            add(fb, who[burns], w[k][burns] * paint[burns] * LAMP); paint[burns] = 0
+            if burns.any(): add(fb, who, w[k] * paint * burns[:, None] * LAMP); paint[burns] = 0
             green = (lf == 1) | (lf == 2); through = green & (rng.random(len(k)) < .5)
             paint[green] *= 2; paint[through] *= PASS[lf[through]]; m[through] *= -1
             q = (q + .012 * m).astype('f4'); m = m.astype('f4')

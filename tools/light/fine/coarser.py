@@ -20,13 +20,12 @@ def coarser(z):
     n, axis = np.arange(len(ids)), way // 2
     first, second = np.where(axis == 0, 1, 0), np.where(axis == 2, 1, 2)
     u, v, deep = cells[n, first] % 2, cells[n, second] % 2, cells[n, axis] % 2
-    # Of two faces one behind the other the one that can be seen is kept, or else the larger.
-    clear = np.ones(len(ids)) if 'clear' not in z else 1 + 8.0 * z['clear']
-    many = np.bincount(to * 2 + deep, clear, minlength=2 * len(ids2))[to * 2 + deep]
-    order = np.argsort(many, kind='stable')
+    # Of two faces one behind the other the one that can be seen is kept, or else the one in front. Each
+    # quarter of a tile chooses by itself: a wall a little out of true changes over within one.
+    clear = np.zeros(len(ids)) if 'clear' not in z else z['clear']
+    order = np.lexsort([np.where(way % 2 == 1, deep, 1 - deep), clear])
     out = np.empty((len(ids2), 8, 8, T.shape[-1]), 'f2')
-    rank = np.argsort(to[order], kind='stable')
-    order = order[rank]
+    order = order[np.argsort(to[order], kind='stable')]
     starts = np.searchsorted(to[order], np.arange(len(ids2) + 1))
     for a in range(0, len(ids2), 15000):
         b = min(a + 15000, len(ids2))

@@ -19,7 +19,7 @@ from coarser import coarser
 from common import S, many, settle, smooth
 from layers import BLOCK, LUMA, ORIGIN, SIDE, WIDE, needed, parted, said, values, write
 from look import light
-from seen import seen, stands
+from seen import seen, shown, stands
 from tiles import N, behind, cells, covered, edges_of, inside, lend, spots, spread, unbury
 
 HIGH = 78.0
@@ -51,12 +51,12 @@ def tiles_of(near_tris, lo, hi, h):
     return ids[some], ids[~some], dims, at[k], nn[k], ok[k]
 
 
-def traced(ids, dims, lo, h, at, nn, ok, paths):
+def traced(ids, dims, lo, h, at, nn, ok, moved, paths):
     p = at[ok] + nn[ok] * 0.012
     n = nn[ok]
     s, sky, back, ways = many(p, n, paths, tell=f'step {h}')
     lit = ~inside(p, n, np.maximum(sky.max(1), back.max(1)) + s)
-    hidden = behind(covered(ids, dims, lo, h), ok, light(np.concatenate([sky, back], 1)) @ LUMA)
+    hidden = behind(covered(ids, dims, lo, h) & ~moved, ok, light(np.concatenate([sky, back], 1)) @ LUMA)
     print('behind a face', int((hidden & lit).sum()), 'spots', flush=True)
     lit &= ~hidden
     q, m = p[lit], n[lit]
@@ -108,10 +108,13 @@ def main(x, z, out, paths=64):
     height = lo[1] + (ids1 // 6 // dims1[2] % dims1[1]) * 0.7
     thin = (height > 5) & (ok.reshape(-1, 64).mean(1) < 0.4)
     tell('layer 1:', len(ids1), 'tiles', int(ok.sum()), 'spots')
-    one, ok1, dark1 = traced(ids1, dims1, lo, 0.1, at, nn, ok, paths)
+    moved = shown(own, ids1, dims1, lo, 0.1, at, nn, ok, eyes, 85) if len(eyes) else np.zeros(len(ok), bool)
+    one, ok1, dark1 = traced(ids1, dims1, lo, 0.1, at, nn, ok, moved, paths)
     # Its shadows are drawn four times finer where one can see them from the ground.
     from_far = seen(at, nn, ok, eyes, 85) if len(eyes) else np.zeros(len(ids1), bool)
-    one = lend(unbury(edges_of(one, only=from_far & (height > NEAR - 0.7) & ~thin), ok1, dark1), clipped1)
+    # The finer sun is asked of the faces that the spots meet first, so not where many of them moved.
+    whole = moved.reshape(-1, 64).sum(1) < 8
+    one = lend(unbury(edges_of(one, only=from_far & (height > NEAR - 0.7) & ~thin & whole), ok1, dark1), clipped1)
     tell('layer 1 done')
 
     zero = None
@@ -122,8 +125,10 @@ def main(x, z, out, paths=64):
         k = np.repeat(close, 64)
         tell('layer 0:', len(ids0), 'tiles,', int(close.sum()), 'seen')
         if close.any():
-            zero, ok0, dark0 = traced(ids0[close], dims0, lo, 0.05, at[k], nn[k], ok[k], paths)
-            zero = lend(unbury(edges_of(zero), ok0, dark0), clipped0)
+            at, nn, ok = at[k], nn[k], ok[k]
+            moved = shown(own, ids0[close], dims0, lo, 0.05, at, nn, ok, eyes, 40)
+            zero, ok0, dark0 = traced(ids0[close], dims0, lo, 0.05, at, nn, ok, moved, paths)
+            zero = lend(unbury(edges_of(zero, only=moved.reshape(-1, 64).sum(1) < 8), ok0, dark0), clipped0)
             tell('layer 0 done')
 
     # `lend` and `unbury` change the list of tiles, so look up which of them can be seen.
@@ -144,7 +149,9 @@ def main(x, z, out, paths=64):
             say, known = said(c, way, above, V)
             keep = needed(V, say, known) | (edge >= 0)
             if layer == 1:
-                keep &= ~np.isin(tiles['ids'], ids1[thin])
+                # Boughs and wires go, but not where the coarser layer is far off, as by a hidden board.
+                far = np.abs(say[..., 1] - V[..., 1]).mean((1, 2)) > 0.7
+                keep &= ~np.isin(tiles['ids'], ids1[thin]) | far
             k = np.flatnonzero(keep)
             listed += write(out, layer, c[k], way[k], V[k], edge[k], tiles['sun'])
             tell('layer', layer, 'keeps', len(k), 'of', len(c), 'edges', int((edge[k] >= 0).sum()))
