@@ -10,6 +10,8 @@ Simon, 24 December: "Fast loading times too. Initially and also progressive load
 - **Two thirds of the shapes come to the disk of the visitor's machine right after the opening** (`ahead` in `src/marquetry/library.worker.ts`), 600 MB in place of 150 and six files at a time. The files hold the rough steps of the whole fair first: that far they have everything that is seen from some 130 m away. Who saves data gets 150 MB as before.
 - **A flight fetches what lies along its path** and not only what stands at its end (`whereTo` in `src/marquetry/joined.ts`), and a walk looks a second ahead in place of two thirds.
 
+- **The tests and clocks tell the two moments apart.** With the pictures there, "ready" comes long before the scene, so what waits for the scene now waits until `#outlook` is gone. `holds.mjs` and `opening.mjs` name both: when one looks about, and when one walks.
+
 ## Did not work
 
 - To record the first view as the card gets it and play that back: about 90 MB of shapes and gigabytes of pictures would have to be there first, so it could not begin after 2 s either.
@@ -17,6 +19,7 @@ Simon, 24 December: "Fast loading times too. Initially and also progressive load
 
 ## Open
 
+- `check:webgpu` found one dot of a shadow otherwise after a rest in one of two runs. Nothing here touches how shadows are drawn. Whether it did so before is not known yet.
 - A step, a scroll or a click on the ground waits until the scene is there. So walking still begins after 10 to 12 s.
 - The pictures stand still: no leaf moves in them, nor the water. Whether anyone notices the change is to be looked at on a Mac.
 - The times on a Mac, over the internet.
