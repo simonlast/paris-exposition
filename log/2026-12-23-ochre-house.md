@@ -41,3 +41,12 @@
 - The front of the loggia stands 10 to 20 pixels of 2000 off the plate at both ends, so that front may be slightly turned.
 - The house has about 498,000 triangles against 357,000 before, and its cost per frame is not measured.
 - The light of the photograph, which the light thread has in hand, and the fountain's figure.
+
+## Where this stopped
+
+Paused on 24 December 2026, 00:08 UTC: Simon freezes shapes and textures until one global look of light, colour and exposure is settled. Nothing here is released. When it goes on:
+
+1. Draw A45553 in the settled look. The last change, a smaller head for the porch rose, has not been drawn yet.
+2. A second fresh critic.
+3. Join the scanned plaster (9e3d2cce7, `?worn=2`) and the loose stones (596c89781), then time the house.
+4. The items under Open.
