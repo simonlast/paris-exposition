@@ -7,13 +7,13 @@ Simon saw shards stick out of trunks and the skyline fall apart after a turn hig
 ## Worked
 
 - Nothing was broken in what the card draws. It drew the simplest steps, as finer ones were away. What stood out of view never counted as needed, so it was the first to go when room ran short, and it was not fetched at all while anything in view was missing.
-- `about` in `chooser.ts` goes round all that stands about the eye, in parts, and counts it as needed at 8 times the error of what is in view. With too little room it gives way before the view does.
+- `about` in `chooser.ts` goes round all that stands about the eye, in parts, and counts it as needed at 8 times the error of what is in view. Where the views leave little room it gets coarser by itself, and never makes them so.
 - What is roughest comes first when more is missing than can be asked for at once.
 - The page opens once nothing around is more than 4 times too rough, or after 30 seconds.
 
 ## Did not work
 
-- Counting the surroundings like the view: 317 MB at 160 m made the view itself coarser (`strain` 1.6 to 2.85). Hence `yieldsAside`: one notch of strain, a tenth, and the surroundings are 64 times coarser than the view.
+- Counting the surroundings like the view, or in steps with it: with a full store the view itself got coarser (`strain` 1.8 to 5.6 in `hard.mjs memory`). Now they have a measure of their own (`wide` in `store.ts`), get the room the views leave, begin with the coarsest and are the first to make room.
 - One shape of wood for a tree at all distances. The measure is honest, so every far twig stays: 285,692 triangles a tree at 120 m instead of 108, and 22 million in one view along the esplanade.
 
 ## Open
