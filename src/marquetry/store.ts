@@ -146,8 +146,6 @@ export type Wants = {
   floor: number
   /** The same of the steps that only stand around the views, from each wide notch on. */
   around: Float64Array
-  /** Another number whenever the visitor has gone somewhere else. */
-  place?: number
 }
 /** How many notches coarser than it should be something is, where a notch is so many times. */
 export const notchBy = (by: number, size: number) =>
@@ -243,10 +241,7 @@ export function storeOf(
     lends = lent,
     wideAt = notches,
     // What the views leave to what stands around them.
-    held = 0,
-    // What the views needed when there was no room, and where the visitor was.
-    fullWith = Infinity,
-    lastPlace: number | undefined
+    held = 0
   // Bytes of all steps of all shapes.
   let whole = 0
   let away = 0,
@@ -533,7 +528,7 @@ export function storeOf(
     if (reader.heard() === judged) return
     judged = reader.heard()
     if (fullAt < judged - 1) short = 0
-    const { above, floor, around, place } = reader.wants()
+    const { above, floor, around } = reader.wants()
     const needs = (from: number) => {
       let sum = needed
       for (let k = from + 1; k <= notches; k++) sum += above[k]
@@ -542,14 +537,9 @@ export function storeOf(
     // Whether all has come and the eye rests, so that no answer is about something passing.
     const calm = needs(at) === lastNeeds
     // Another view may fit better into the parts that are free.
-    // One at the same place, after there was no room, only if it needs clearly less. Mirrors and
-    // shadows take turns, and with each of them the store would be filled in vain once more.
-    if (place === undefined || place !== lastPlace) fullWith = Infinity
-    lastPlace = place
-    if (Math.abs(needs(at) - lastNeeds) > 0.03 * lastNeeds && needs(at) < 0.9 * fullWith) {
+    if (Math.abs(needs(at) - lastNeeds) > 0.03 * lastNeeds) {
       fits = share * line * limit
       lends = lent
-      fullWith = Infinity
     }
     held = 0
     for (let k = notches; k > farthest && held + around[k] <= least * line * limit; k--)
@@ -690,7 +680,6 @@ export function storeOf(
           short = 0
         }
         fullAt = judged
-        if (lastPlace !== undefined) fullWith = Math.min(fullWith, lastNeeds)
         // Unless what is out of view will do.
       } else if (needed > 0.8 * line * limit) store.strain = Math.min(32, 1.1 * store.strain)
       for (const one of [...asked, ...came]) forget(one)
