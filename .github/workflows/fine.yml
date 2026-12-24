@@ -1,6 +1,6 @@
 name: Trace the walk's light
-# The stored light of the walk (docs/baked-walk-light.md), square by square on fifteen free
-# Linux machines, eight at a time, about three hours. Start it with a commit on any branch that has
+# The stored light of the walk (docs/baked-walk-light.md), square by square on twenty free
+# Linux machines, about two hours. That is all there are, so not while a release waits for them. Start it with a commit on any branch that has
 # [trace walk light] in its message and changes a file named below, or by hand once this file
 # is on main. The artifact "walk-light" then holds the files that the page loads.
 on:
@@ -20,10 +20,10 @@ jobs:
       parts: ${{ steps.parts.outputs.parts }}
     steps:
       - uses: actions/checkout@v6
-      # A few squares (again.json) go to half as many machines, the whole fair to fifteen, so that a release finds room.
+      # A few squares (again.json) go to half as many machines, the whole fair to twenty.
       - id: parts
         run: |
-          n=$(python3 -c "import json; print(min(15, -(-len(json.load(open('tools/light/fine/again.json'))['squares']) // 2)))" || echo 15)
+          n=$(python3 -c "import json; print(min(20, -(-len(json.load(open('tools/light/fine/again.json'))['squares']) // 2)))" || echo 20)
           echo "parts=[$(seq -s, 0 $((n - 1)))]" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v6
         with:
@@ -44,8 +44,6 @@ jobs:
     strategy:
       # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
       fail-fast: false
-      # The others are for releases, which would wait in the queue behind this.
-      max-parallel: 8
       matrix:
         part: ${{ fromJson(needs.scene.outputs.parts) }}
     runs-on: ubuntu-latest
@@ -123,7 +121,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -175,7 +173,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
