@@ -11,12 +11,12 @@ import { across } from './sheet.ts'
 /** Gives the bytes of a body from one place to another, now or later. */
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker. */
-  steps?: (s: number) => Promise<Piece[]>
+  steps?: (s: number, by?: number) => Promise<Piece[]>
 }
 export type Shape = Pieces & {
   source: Source
   /** The pieces that a step replaces, or with -1 the simplest of all. */
-  read: ReturnType<ReturnType<typeof reader>>
+  read: (s: number, by?: number) => Piece[] | Promise<Piece[]>
   /** Whether the pieces that a step replaces may be drawn. */
   here: Uint8Array
   /** Where the vertices of each piece begin, in fours of texels. */
@@ -79,7 +79,7 @@ export function readied(pieces: Pieces, source: Source, readerOf = reader()): Sh
     under,
     number: 0,
     // The simplest are at hand from the start.
-    read: apart ? (s) => (s < 0 ? near(s) : apart(s)) : near,
+    read: apart ? (s, by) => (s < 0 ? near(s) : apart(s, by)) : near,
     here: new Uint8Array(steps),
     state: new Uint8Array(steps),
     above: new Uint32Array(steps),
@@ -552,7 +552,7 @@ export function storeOf(
         continue
       }
       const { shape, step, by } = asked.pop()!
-      const part = shape.read(step)
+      const part = shape.read(step, by)
       if (!(part instanceof Promise)) full = !land(shape, step, part)
       else {
         away++
