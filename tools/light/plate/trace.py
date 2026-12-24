@@ -137,8 +137,9 @@ def sunlight(out, who, P, n, w, rng):
 
 
 def rows(job):
-    top, end = job
-    rng = np.random.default_rng(top)
+    """The light of some lines of the picture, twice, so that the two tell how much of it is chance."""
+    top, end, rays, seed = job
+    rng = np.random.default_rng((seed, top))
     ys, xs = (a.ravel() for a in np.meshgrid(np.arange(top, end), np.arange(W), indexing='ij'))
     X = ray[0] * (xs + 0.5) / W + ray[2]
     Y = ray[1] * (1 - (ys + 0.5) / H) + ray[3]
@@ -185,10 +186,11 @@ def rows(job):
     cloth = hit & ~ball & np.isin(leaf[np.maximum(p, 0)], (1, 2)) & ~apart
     # In front of the drawn surface lies at most a coarser one, which would shade it.
     dist = np.where(ball | apart | (dist > far), far, dist)
-    out = np.zeros((len(d), 2, 3), 'f4')
+    both = np.zeros((2, len(d), 2, 3), 'f4')
     pos = (eye + d * dist[:, None] + n0 * 0.01).astype('f4')
     ok = np.flatnonzero(seen & (dist < 9e4))
-    for _ in range(0, RAYS, 16):
+    for turn in range(rays // 16):
+        out = both[turn % 2]
         who = np.repeat(ok, 16)
         P, n, w = pos[who], n0[who].copy(), np.ones((len(who), 3), 'f4')
         # Cloth and ground glass also show the light that falls on their back.
@@ -233,16 +235,19 @@ def rows(job):
             who = who[on]
             if step < 2:
                 sunlight(out, who, P, n, w, rng)
-    return job, out / RAYS, n0
+    return job, both / (rays / 2), n0
 
 
-def clean(E, N, form, far, facing, ball, passes, s):
+def clean(E, chance, N, form, far, facing, ball, passes, s):
     """Take the grain out: a mean over neighbours on the same surface, wider and wider.
+
+    `chance` is how far a dot strays by the luck of its rays. Neighbours that differ by no more
+    than that are alike. In a room few rays find a window, and it is most of the light.
 
     `form` is what the way a dot faces does to its light. It is taken out first and put back
     after, so folds and the grain of plaster stay sharp.
     """
-    E = E / form
+    E, chance = E / form, chance / form[..., 0]
     deep, k = np.log(np.maximum(far, 0.1)), [1 / 16, 1 / 4, 3 / 8, 1 / 4, 1 / 16]
 
     def mean(E, step, like):
@@ -254,7 +259,7 @@ def clean(E, N, form, far, facing, ball, passes, s):
                 level = np.clip((r(N) * N).sum(-1), 0, 1) ** 12 * np.exp(-gap * facing / (0.012 * step))
                 w = k[i + 2] * k[j + 2] * np.where(ball, r(ball) * np.exp(-gap / 0.02), ~r(ball) * level)
                 if like is not None:
-                    w = w * np.exp(-np.abs(r(like) - like).sum(-1) / (s * (like.sum(-1) + 0.06)))
+                    w = w * np.exp(-np.abs(r(like) - like).sum(-1) / (s * (like.sum(-1) + 0.06) + 3 * chance))
                 # A dot sunk in a joint says little about the light beside it.
                 w = (w[..., None] * r(form)).astype('f4')
                 out += r(E) * w
@@ -264,9 +269,11 @@ def clean(E, N, form, far, facing, ball, passes, s):
     # What counts as alike is asked of a first mean, or a dot that no ray lit takes no
     # neighbour in and stays as a black grain.
     like = mean(E, 1, None)
+    chance = 0.27 * chance
     for turn in range(passes):
         E = mean(E, 1 << turn, like)
         like = E
+        chance = 0.45 * chance
         s *= 0.8
     return E * form
 
@@ -388,7 +395,7 @@ INNER = 0.19
 # The mean over neighbours washes folds out, which come back this strongly.
 DENT = 1.5
 os.makedirs(OUT, exist_ok=True)
-def finish(ID, T, N, far, look, seen):
+def finish(ID, T, chance, N, far, look, seen):
     """From the light of single rays to the pictures the page reads."""
     ball = seen & (np.abs(N).sum(-1) < 0.1)
     leafy = (dots[..., 1] >= 0) & ball
@@ -413,9 +420,12 @@ def finish(ID, T, N, far, look, seen):
     # Light that came through a leaf is greener. The crowns of A46201 and A46147S are still
     # darker beside their ground than ours, and two fifths less brings them nearer.
     glow = np.where(leafy[..., None], 0.6 * (1 + PASS[1]) / 2, 1)
-    for part, light, form, smooth in ('sky', T[:, :, 0], up, (4, 0.35)), ('sun', T[:, :, 1], sunny, (2, 0.25)):
-        crowns = clean(light, N, form, far, facing, ball, 1, 0.8)
-        light = np.where(ball[..., None], crowns, clean(light, N, form, far, facing, ball, *smooth))
+    for part, light, luck, form, smooth in (
+        ('sky', T[:, :, 0], chance[..., 0], up, (4, 0.35)),
+        ('sun', T[:, :, 1], chance[..., 1], sunny, (4 if dim else 3, 0.25)),
+    ):
+        crowns = clean(light, 0 * luck, N, form, far, facing, ball, 1, 0.8)
+        light = np.where(ball[..., None], crowns, clean(light, luck, N, form, far, facing, ball, *smooth))
         light = seams(mend(light, far, ball), shown)
         light = np.where(rim[..., None], np.maximum(light, 0.6 * cv2.dilate(light, np.ones((3, 3), 'u1'))), light)
         code = np.clip((np.log2(np.maximum(light * own * glow, 1 / 256)) + 8) / 9 * 255 + grain, 0, 255).astype('u1')
@@ -425,7 +435,7 @@ def finish(ID, T, N, far, look, seen):
 
 
 def trace(ID):
-    global W, H, ray, dots, turned, shown, first, F, R, U, eye, SUN, DISC, tris, paint, leaf, scene
+    global dim, W, H, ray, dots, turned, shown, first, F, R, U, eye, SUN, DISC, tris, paint, leaf, scene
     start, view = time.time(), views[ID]
     m = json.load(open(f'{folder}/{ID}.json'))
     W, H, ray = m['w'], m['h'], m['ray']
@@ -458,15 +468,29 @@ def trace(ID):
     scene = embreeMesh.open_scene(tris, compact=100e6)
     # The first ray builds the tree. Built after the fork, every worker would hold one of its own.
     scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'))
-    T, N = np.zeros((H, W, 2, 3), 'f4'), np.zeros((H, W, 3), 'f4')
-    jobs = [(y, min(H, y + 4)) for y in range(0, H, 4)]
+    both, N = np.zeros((2, H, W, 2, 3), 'f4'), np.zeros((H, W, 3), 'f4')
     # A pool of this kind says so when the machine stops a worker, instead of waiting for ever.
     with ProcessPoolExecutor(os.cpu_count(), mp_context=mp.get_context('fork')) as pool:
-        for (a, b), light, n in pool.map(rows, jobs):
-            T[a:b], N[a:b] = light.reshape(b - a, W, 2, 3), n.reshape(b - a, W, 3)
-    finish(ID, T, N, far, look, seen)
+
+        def shine(rays, seed, share):
+            for (a, b, *_), light, n in pool.map(rows, [(y, min(H, y + 4), rays, seed) for y in range(0, H, 4)]):
+                both[:, a:b] += share * (light.reshape(2, b - a, W, 2, 3) - both[:, a:b])
+                N[a:b] = n.reshape(b - a, W, 3)
+
+        shine(RAYS, 0, 1)
+        some = both.sum((3, 4))[:, seen]
+        doubt = float(np.median(np.abs(some[0] - some[1]) / np.maximum(some.sum(0), 1e-3)))
+        # A covered walk gets twice the rays, and a room, where few find the way out, four times.
+        dim = doubt > 0.15
+        if dim:
+            more = 3 if doubt > 0.3 else 1
+            shine(more * RAYS, 1, more / (more + 1))
+    # The spread of the two, evened out over the dots around, as two throws alone tell little.
+    apart = (both[0] - both[1]).mean(-1) / 2
+    chance = np.sqrt(np.stack([cv2.GaussianBlur(apart[..., i] ** 2, (0, 0), 3) for i in (0, 1)], -1))
+    finish(ID, both.mean(0), chance, N, far, look, seen)
     size = [os.path.getsize(f'{OUT}{ID}-{p}.webp') // 1024 for p in ('sky', 'sun', 'depth')]
-    print(ID, many, 'triangles,', round(time.time() - start), 's, KB:', *size, flush=True)
+    print(ID, many, 'triangles,', f'doubt {doubt:.2f},', round(time.time() - start), 's, KB:', *size, flush=True)
 
 
 lost = []
