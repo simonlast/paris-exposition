@@ -76,7 +76,7 @@ import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
 import { packAway } from './renderer/packAway'
 import { openSmall } from './renderer/pictures'
-import { contactPass } from './renderer/contact'
+import { contactPass, heldSky } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
@@ -592,7 +592,9 @@ export async function world(
       // Towards the sun the sky is bright enough (A45514).
       camera.getWorldDirection(ahead)
       const lift = 0.35 * fair * (1 - T.MathUtils.smoothstep(ahead.dot(lighting.sun), 0, 0.6))
-      sky.held.value = lens ? T.MathUtils.lerp(0.96, 1.07 * (1 + lift) * 2 ** -stops, hazy) * closed : 1
+      sky.held.value = lens
+        ? T.MathUtils.lerp(0.96, 1.07 * (1 + lift) * 2 ** -stops, hazy) * closed
+        : heldSky()
       // The bounce was traced for the walking sun. For a photograph keep
       // its colour and scale the total light reaching the ground, or the ground and
       // the walls together: a low sun leaves the ground dim and lights the fronts.
@@ -672,7 +674,10 @@ export async function world(
     const again = (mirrorsWait = !!joined?.mirrorsLate())
     if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
-    if (!lens?.id) air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
+    if (!lens?.id) {
+      air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
+      sky.held.value = heldSky()
+    }
     const seconds = lens ? 0 : time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
