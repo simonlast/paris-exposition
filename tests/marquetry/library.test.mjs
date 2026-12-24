@@ -128,8 +128,7 @@ test('Heads take little room, and still hold what they held', async () => {
   )
   heads.forEach((head, i) => {
     const old = readPieces(given[i]),
-      { ball, steps, step, begin, stay } = readPieces(head)
-    assert.equal(stay, old.stay)
+      { ball, steps, step, begin } = readPieces(head)
     const holds = (a, b, at, to = at) => {
       const away = Math.hypot(a[at] - b[to], a[at + 1] - b[to + 1], a[at + 2] - b[to + 2])
       assert.ok(a[at + 3] >= (away + b[to + 3]) * (1 - 1e-6))

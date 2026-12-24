@@ -62,7 +62,7 @@ test('Shapes share a fixed room, and what is near is fine wherever the eye goes'
     assert.ok(tight.store.used <= 2 ** 20)
   }
   // It comes to rest, and is fine again once there is less to see.
-  for (let i = 0; i < 80; i++) tight.look(-130)
+  for (let i = 0; i < 40; i++) tight.look(-130)
   const { version } = tight.store
   for (let i = 0; i < 40; i++) tight.look(-130)
   assert.ok(tight.store.version - version < 4)
@@ -74,13 +74,12 @@ test('Shapes share a fixed room, and what is near is fine wherever the eye goes'
 
 test('Pieces that come later are asked for once, and one that is lost is asked for again', async () => {
   let asked = 0,
-    fail = false
+    fail = true
   const late = await row(64 * 2 ** 20, async (from, to) => {
     asked++
     if (from && fail) throw Error('lost')
     return body.subarray(from, to)
   })
-  fail = true
   const simple = late.look(3)
   late.look(3)
   const before = asked
@@ -234,12 +233,12 @@ test('A view that does not fit ends the same, whichever way it was come to', asy
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)
-  const steps = before.store.held().map(({ steps }) => steps)
+  const steps = before.store.present().map(({ steps }) => steps)
   assert.ok(steps[0].length)
   const later = (from, to) => Promise.resolve(inMemory(from, to))
   const { store, look } = await row(64 * 2 ** 20, later)
   const { version } = store
-  const shapes = store.held().map(({ shape }) => shape)
+  const shapes = store.present().map(({ shape }) => shape)
   store.bring((shape) => steps[shapes.indexOf(shape)])
   while (store.waits()) {
     store.load(1e5)
@@ -247,10 +246,32 @@ test('What a view had can be brought before anyone looks, and then nothing is mi
   }
   assert.ok(store.version > version)
   assert.deepEqual(
-    store.held().map(({ steps }) => steps),
+    store.present().map(({ steps }) => steps),
     steps,
   )
   const { sent } = store
   assert.equal(look(3), before.look(3))
   assert.equal(store.sent, sent)
+})
+
+test('What stands around keeps enough to turn to, even where the view fills everything', async () => {
+  const limit = 2 ** 20
+  const store = storeOf(card(), 31, limit, true)
+  let heard = 0
+  const above = new Float64Array(notches + 1),
+    around = new Float64Array(notches + 1)
+  // The view would fill the store three times over, and gets smaller with every notch.
+  for (let k = 1; k <= notches; k++) above[k] = (3 * limit) / notches
+  // What is around needs a tenth of it to be a few times too coarse, and far more to be finer.
+  around.fill(limit / 10 / 31, 6).fill(limit, 0, 6)
+  store.reader = {
+    moved() {},
+    turned() {},
+    uses: () => false,
+    heard: () => ++heard,
+    wants: () => ({ above, floor: 1, around }),
+  }
+  for (let i = 0; i < 40; i++) store.load(4e6)
+  assert.ok(store.wide < 8, `${store.wide} times too coarse`)
+  assert.ok(store.read + store.around <= limit)
 })

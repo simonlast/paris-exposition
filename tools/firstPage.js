@@ -11,7 +11,7 @@ export async function handOver() {
   await world(document.querySelector('#view'), undefined, undefined, entrance)
   const store = probe.joined.store(),
     { missed, rough, seen, strain } = probe.joined.told()
-  const held = store.held()
+  const held = store.present()
   console.info(
     `first: ${Math.round(store.sent / 1e6)} MB on the card after ${Math.round((performance.now() - begun) / 1000)} s, ${missed} missed, ${rough} rough of ${seen}, strain ${strain}`,
   )

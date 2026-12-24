@@ -376,6 +376,10 @@ function finishFrom(
   joined.onBeforeCompile = (shader, renderer) => {
     material.onBeforeCompile(shader, renderer)
     blend?.(shader)
+    // A shared shader has the tone from three, so a finish in it must not declare it as well.
+    // With a sheet nobody declares it.
+    if (blend && !layout)
+      shader.vertexShader = shader.vertexShader.replace(/\battribute vec[34] color;/, '')
     placed(shader, table, copied, own, layout)
   }
   return joined
@@ -2477,16 +2481,6 @@ export function joinParts(
       while (store.waits()) {
         store.load(32e6, 20)
         await new Promise((done) => setTimeout(done, 4))
-      }
-    },
-    /**
-     * Fetches the rough steps that every shape keeps for good, for views that nobody has seen yet.
-     * With `long` it takes only so many milliseconds at a time.
-     */
-    async roughen(long = Infinity) {
-      while (store && !store.stays() && !store.full()) {
-        store.load(long < Infinity ? 4e6 : 64e6, long)
-        await new Promise((done) => setTimeout(done, long < Infinity ? 16 : 0))
       }
     },
     /** Tell where the eye is about to go, so that what it needs there comes on the way. */

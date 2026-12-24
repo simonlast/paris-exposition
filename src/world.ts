@@ -822,8 +822,8 @@ export async function world(
       // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
     }
-    void joined?.roughen(4).then(() => library.ahead(150e6))
-  } else await joined?.roughen()
+    library.ahead(150e6)
+  }
   rise()
   // Whether a photograph's view may be seen: once nothing in it will change that anyone would
   // notice. What can't be told to end, such as the last fine steps where there is little room,

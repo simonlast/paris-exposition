@@ -59,9 +59,10 @@ export const notches = 36
 export const wideNotch = 1.5
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
-// Where the views leave nothing, what stands around still gets this much of all there is, as long
-// as it hinders nobody. Without it a turn of the eye shows the simplest shapes there are.
-const least = 0.03
+// But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
+// needs to be no coarser than so many wide notches, up to this much of all there is.
+const farthest = 5
+const least = 0.25
 /** The first notch at which nobody needs a step that is missed by so much. */
 export const notchOf = (by: number) =>
   Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(notch) - 1e-6)))
@@ -196,8 +197,7 @@ export function storeOf(
     leave,
     load,
     bring,
-    held,
-    stays,
+    present,
     /**
      * How many times coarser everything has to be, as what is in view does not fit.
      * That is better than a view where some of it is far too coarse.
@@ -234,7 +234,9 @@ export function storeOf(
     short = 0,
     fits = share * line * limit,
     lends = lent,
-    wideAt = notches
+    wideAt = notches,
+    // What the views leave to what stands around them.
+    held = 0
   // Bytes of all steps of all shapes.
   let whole = 0
   let away = 0,
@@ -395,47 +397,17 @@ export function storeOf(
         return false
       }
     open(shape, s, true, store.reader?.turned)
-    // As if someone always used it.
-    if (s < shape.stay) shape.users[s]++
     if (!shape.users[s]) idle.add(nameOf(shape, s))
     if (!shape.here[s]) early.add(nameOf(shape, s))
     store.version++
     return true
   }
 
-  // Shapes that came without the rough steps that always stay, and whether those may come now.
-  const bare = new Set<Inner>()
-  let mayStay = false
-  function askStaying() {
-    for (const shape of bare) {
-      let lacks = false
-      for (let step = 0; step < shape.stay; step++) {
-        if (shape.state[step] === 2) continue
-        lacks = true
-        if (shape.state[step]) continue
-        shape.state[step] = 1
-        store.reader?.turned(shape, step)
-        // What any view misses goes first.
-        asked.push({ shape, step, by: 0.5 / (1 + step), call: Infinity })
-      }
-      if (!lacks) bare.delete(shape)
-    }
-  }
-  /** Whether all shapes have what always stays. The first time it is asked, it begins to come. */
-  function stays() {
-    if (!mayStay) askStaying()
-    mayStay = true
-    return !bare.size
-  }
-
-  /**
-   * Take a shape in. Its simplest pieces are sent at once, and so are the rough steps that always
-   * stay, unless they are read somewhere else. Those come with `stays`.
-   */
+  /** Take a shape in. Its simplest pieces are sent at once. */
   async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
     const shape = readied(readPieces(head), source, readerOf) as Inner
     shape.number = shapes.push(shape) - 1
-    const { begin, bytes, stay } = shape
+    const { begin, bytes } = shape
     const sizeOf = (from: number, to: number) => {
       let sum = 0
       for (let i = from; i < to; i++) sum += 16 * room.size(texelsOf(shape, i))
@@ -444,9 +416,7 @@ export function storeOf(
     for (let s = 0; s < bytes.length; s++) bytes[s] = sizeOf(begin[s], begin[s + 1])
     const many = shape.top.length,
       before = needed
-    needed += sizeOf(0, begin[stay])
-    // They are no longer anybody's to need or to give back.
-    bytes.fill(0, 0, stay)
+    needed += sizeOf(0, many)
     // As large at once as all of it may need. To grow later would mean to copy it in the
     // middle of a walk.
     whole += needed - before + bytes.reduce((a, b) => a + b, 0)
@@ -457,18 +427,6 @@ export function storeOf(
     const simplest = await shape.read(-1)
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
-    if (source.steps) {
-      if (stay) bare.add(shape)
-      return shape as Shape
-    }
-    for (let s = 0; s < stay; s++) {
-      const pieces = await shape.read(s)
-      for (let i = begin[s]; i < begin[s + 1]; i++)
-        if (!put(shape, i, pieces[i - begin[s]])) throw Error('No room on the card for the rough shapes')
-      // As if someone always used it.
-      shape.users[s]++
-      open(shape, s)
-    }
     return shape as Shape
   }
   /** Give back all that a shape has. It must not be drawn any more. */
@@ -476,7 +434,6 @@ export function storeOf(
     const mine = shape as Inner
     if (mine.gone) return
     mine.gone = true
-    bare.delete(mine)
     whole -= mine.bytes.reduce((a, b) => a + b, 0)
     asked = asked.filter((one) => one.shape !== mine)
     came = came.filter((one) => one.shape !== mine)
@@ -489,12 +446,12 @@ export function storeOf(
       store.reader?.turned(mine, s)
     }
     for (let i = 0; i < mine.place.length; i++) {
-      if (mine.taker[i] < mine.stay) {
+      if (mine.place[i] < 0) continue
+      if (mine.taker[i] < 0) {
         const size = 16 * room.size(texelsOf(mine, i))
         needed -= size
         whole -= size
       }
-      if (mine.place[i] < 0) continue
       give(mine, i)
     }
     // There is room again for what had to wait.
@@ -530,7 +487,7 @@ export function storeOf(
       }
   }
   /** What is there of each shape beyond its simplest pieces. */
-  function held(): { shape: Shape; steps: number[] }[] {
+  function present(): { shape: Shape; steps: number[] }[] {
     return shapes
       .filter(({ gone }) => !gone)
       .map((shape) => ({
@@ -573,8 +530,11 @@ export function storeOf(
       fits = share * line * limit
       lends = lent
     }
+    held = 0
+    for (let k = notches; k > farthest && held + around[k] <= least * line * limit; k--)
+      held += around[k]
     let to = at
-    while (to < notches && needs(to) > fits) to++
+    while (to < notches && needs(to) > fits - held) to++
     if (to > at) {
       tooFine = to - 1
       if (at === tried) failed = tooFine
@@ -583,7 +543,7 @@ export function storeOf(
       // moment ago has to fit with some to spare, since other pieces do not hide quite the
       // same. Once all is calm it is tried without, but only once.
       const again = calm && tooFine !== failed
-      const may = (k: number) => needs(k) <= (tooFine === k && !again ? 0.97 : 1) * fits
+      const may = (k: number) => needs(k) <= (tooFine === k && !again ? 0.97 : 1) * fits - held
       while (to && notch ** (to - 1) >= floor && may(to - 1)) to--
       if (to < at) {
         tried = tried === at || (again && tooFine === at - 1) ? to : -1
@@ -593,11 +553,15 @@ export function storeOf(
     lastNeeds = needs(to)
     store.read = lastNeeds - needed
     // What is around takes what is left, and gets finer only if that fits with some to spare.
-    const left = Math.max(lends * fits - lastNeeds, lends < lent ? 0 : least * line * limit)
+    const left = lends * fits - lastNeeds
     let sum = 0,
       wide = notches
     // By and by, as the views may not have told all yet.
-    while (wide > wideAt - 6 && wide && sum + around[wide] <= (wide <= wideAt ? 0.9 : 1) * left)
+    while (
+      wide > wideAt - 6 &&
+      wide &&
+      sum + around[wide] <= Math.max(held, (wide <= wideAt ? 0.9 : 1) * left)
+    )
       sum += around[wide--]
     wideAt = wide
     store.wide = wideNotch ** wide
@@ -643,7 +607,6 @@ export function storeOf(
       store.version++
     }
     // They would wait for ever if what they need was given up.
-    if (mayStay && bare.size && calls % patience === 0) askStaying()
     if (early.size && calls % patience === 0)
       for (const name of [...early]) {
         const shape = shapes[Math.floor(name / most)],
@@ -682,8 +645,8 @@ export function storeOf(
     if (full) {
       starved = true
       if (store.reader) {
-        // What is only around makes room first, and at once.
-        if (store.around) lends = Math.max(0, lends - 0.25)
+        // What is only around makes room first, and at once, but for what is held for it.
+        if (store.around > held) lends = Math.max(0, lends - 0.25)
         // Room may be in parts too small to use.
         else if (fullAt < judged && ++short > settle) {
           fits = Math.max(0.5 * line * limit, 0.95 * fits)

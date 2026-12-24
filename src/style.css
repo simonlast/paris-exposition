@@ -256,10 +256,10 @@ body.paired {
   border: 2px solid #ffffff2e;
   border-top-color: #ffffffb8;
   border-radius: 50%;
-  /* Nobody needs it for a moment. */
+  /* It has to be there before the page begins to draw, which can hold it for a moment. */
   animation:
     turn 1s linear infinite,
-    appear 0.3s 0.25s both;
+    appear 0.2s both;
 }
 @keyframes turn {
   to {

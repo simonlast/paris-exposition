@@ -19,17 +19,12 @@ import type { Clusters, ofTheirOwn } from './cut.ts'
 export type Grain = { at: number; size: number; step: number; real: boolean }
 
 /** What a head tells. */
-export type Pieces = Omit<Clusters, 'index' | 'first' | 'like' | 'stand' | 'looks' | 'unlike'> & {
+export type Pieces = Omit<Clusters, 'index' | 'first' | 'like' | 'stand' | 'looks'> & {
   /** Bytes for one vertex. */
   stride: number
   grains: Grain[]
   /** How many vertices each piece has. */
   vertices: Uint32Array
-  /**
-   * How many steps come with the simplest pieces and never leave. What those replace no longer
-   * looks like the shape, and would show near by whenever finer steps are late.
-   */
-  stay: number
   /** Where each piece begins in the body, one more than there are pieces. */
   at: Uint32Array
 }
@@ -39,9 +34,7 @@ type Encoder = {
   encodeIndexBuffer(source: Uint8Array, count: number, size: number): Uint8Array
   encodeIndexSequence(source: Uint8Array, count: number, size: number): Uint8Array
 }
-const words = 6
-// A step that is further from the shape than this, as a share of what one sees, is only for far away.
-export const likely = 0.35
+const words = 5
 const lists = (rows: Uint8Array) =>
   [
     new Float32Array(rows.buffer, rows.byteOffset, rows.length >> 2),
@@ -117,11 +110,7 @@ export function writePieces(
         sum = 2 * sum + ((Math.floor((1023 * (shape.steps[5 * s + k] - lo[k])) / size) >> bit) & 1)
     return sum
   })
-  // Simpler steps are never more like the shape, so all that those which stay stand on stay too.
-  const rough = Array.from(shape.unlike, (off) => off > likely)
-  const order = [...depth.keys()].sort(
-    (a, b) => +rough[b] - +rough[a] || depth[a] - depth[b] || near[a] - near[b],
-  )
+  const order = [...depth.keys()].sort((a, b) => depth[a] - depth[b] || near[a] - near[b])
   const pieces = [...shape.top]
   const starts = [pieces.length]
   for (const s of order) {
@@ -184,7 +173,6 @@ export function writePieces(
   })
   const head = headOf({
     stride,
-    stay: rough.filter(Boolean).length,
     grains: rounded,
     at: Uint32Array.from(at),
     begin: Uint32Array.from(starts),
@@ -203,11 +191,11 @@ export function writePieces(
 }
 
 function headOf(it: Omit<Pieces, 'from' | 'top'>): Uint32Array<ArrayBuffer> {
-  const { stride, stay, grains, at, begin, count, vertices, step, ball, steps } = it
+  const { stride, grains, at, begin, count, vertices, step, ball, steps } = it
   const many = count.length
   const head = new Uint32Array(words + 4 * grains.length + 8 * many + 6 * begin.length - 4)
   const floats = new Float32Array(head.buffer)
-  head.set([many, begin.length - 1, begin[0], stride, grains.length, stay])
+  head.set([many, begin.length - 1, begin[0], stride, grains.length])
   let to = words
   const put = (list: ArrayLike<number>) => (head.set(list, to), (to += list.length))
   for (const { at, size, step, real } of grains) {
@@ -236,7 +224,7 @@ export function headSize(head: Uint32Array) {
 }
 /** What a head tells, read. */
 export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
-  const [many, steps, simplest, stride, rounded, rough] = head
+  const [many, steps, simplest, stride, rounded] = head
   let from = words
   const take = (n: number) => head.subarray(from, (from += n))
   const grains = Array.from({ length: rounded }, (): Grain => {
@@ -248,12 +236,6 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
     count = take(many),
     vertices = take(many),
     step = Int32Array.from(take(many), (s) => s - 1)
-  // The coarsest come first, so those that stay still stand on one another.
-  let stay = 0
-  for (let left = staying; stay < rough; stay++) {
-    for (let i = begin[stay]; i < begin[stay + 1]; i++) left -= count[i] / 3
-    if (left < 0) break
-  }
   const real = (n: number) => {
     const list = take(n)
     return new Float32Array(list.buffer, list.byteOffset, n)
@@ -264,7 +246,6 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
     vertices,
     step,
     stride,
-    stay,
     grains,
     ball: real(4 * many),
     steps: real(5 * steps),
@@ -274,10 +255,6 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
     top: Uint32Array.from({ length: simplest }, (_, i) => i),
   }
 }
-
-// The steps of one shape that always stay have no more triangles than this in all. In a town, or a
-// tree with every twig, hundreds of steps are unlike the shape, and they'd fill the card.
-const staying = 1000
 
 /** The vertices and corners of a piece, one behind the other in one buffer of whole texels. */
 export type Piece = { corner: Uint16Array<ArrayBuffer>; rows: Uint8Array<ArrayBuffer> }

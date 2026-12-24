@@ -23,7 +23,7 @@ As little as possible. Simon asked for no captions, labels, buttons or instructi
 - Visitors stay on the ground of the fair, the outline in `src/fair.ts`. Movement reads it through `walkable()`. Move its points to move the edge. Planting asks `clearGround()`, which knows neither the edge nor the lawns.
 - Visits start on foot in front of the Porte d'Honneur.
 - Every picture shown must link to the page it came from, on every screen size.
-- The address bar always holds the current view, in place of a share button. Old links must keep working.
+- The address bar always holds the current view, in place of a share button. An open comparison is named in it within half a second. Old links must keep working.
 - `npm run check:quick` tests every control in about a minute. `tests/photoOrbs.test.mjs` checks that every orb can be seen. `tests/orbs.mjs` does so in the real scene and takes more than eight minutes in a container.
 
 Simon's comments on the last release are in [FEEDBACK.md](../FEEDBACK.md), rows R18 to R20.
