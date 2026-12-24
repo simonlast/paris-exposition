@@ -27,6 +27,7 @@ views = json.loads(subprocess.check_output(['node', 'tools/light/plate/views.mjs
 corners = np.memmap('.test/bounce/positions.bin', 'f4', 'r').reshape(-1, 3, 3)
 colours = np.memmap('.test/bounce/colours.bin', 'u1', 'r').reshape(-1, 3)
 leaves = np.memmap('.test/bounce/leaves.bin', 'u1', 'r')
+# 1 is a leaf or cloth, 2 leaded glass, 3 a lamp, 4 a house of the city, which is as solid as 0.
 # What passes through a leaf and through leaded glass, against what they throw back.
 PASS = np.array([[0, 0, 0], [1.1, 1.3, 0.6], [1, 1, 1], [0, 0, 0]], 'f4')
 # The export holds each leaf as its whole card, somewhat larger than the leaf.

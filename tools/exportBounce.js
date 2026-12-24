@@ -7,6 +7,8 @@ import { loadForms } from '../src/architectureForms'
 import { foliageTexture } from '../src/foliage'
 import { insidePomone } from '../src/pomone'
 import { parisLight } from '../src/parisLight'
+import { loadCity } from '../src/backdrop/paris'
+import { loadSculpture, sculpture } from '../src/sculpture'
 
 // Average linear colour of a map, weighted by coverage. Cached per image.
 const means = new Map()
@@ -57,8 +59,43 @@ const painted = {
   horizon: [0.3, 0.28, 0.24],
 }
 
+// Of the city around the fair the scene takes its houses and, from src/landscape.ts, the trees one can
+// walk up to. Its streets lie over the ground of the fair and leave out pixels there, its fronts
+// stand once more before the plain houses, and its far trees shade nothing here.
+const farCity = new Set([
+  'Paris streets',
+  'Palace lawns',
+  'Court of the Invalides',
+  'Road of the Pont de la Concorde',
+  'Paris quays',
+  'Upper Seine',
+  'House fronts',
+  'House balconies',
+  'Paris trees',
+])
+
+// Statues without their maps. Only a painted one needs a picture, for its colour.
+const pictures = {
+  loadAsync: (url) =>
+    url.endsWith('-colour.webp')
+      ? new T.TextureLoader().loadAsync(url)
+      : Promise.resolve(new T.Texture()),
+}
+/** Every statue once, as its near shape. The page has a lighter one, a mirrored one and one for shadows too. */
+async function statues(scene) {
+  const stock = await loadSculpture(undefined, '', pictures)
+  const before = new Set(scene.children)
+  sculpture(scene, stock)
+  for (const one of scene.children.filter((o) => !before.has(o)))
+    if (one.isLOD) one.remove(...one.levels.slice(1).map((l) => l.object))
+    else scene.remove(one)
+}
+
+// Trees further out than this give no shade on what is traced (GROUND and WEST in tools/light/fine/plan.py).
+const outside = (x, z) => x < -740 || x > 460 || z < -330 || z > 610
+
 async function assembled() {
-  await loadForms()
+  await Promise.all([loadForms(), loadCity()])
   const renderer = new T.WebGLRenderer()
   const scene = new T.Scene()
   district(
@@ -68,6 +105,7 @@ async function assembled() {
     await loadGilding(),
     castIron(),
   )
+  await statues(scene)
   scene.updateMatrixWorld(true)
   return scene
 }
@@ -81,7 +119,7 @@ function crownsOf(scene) {
     const { data, height } = trees.image
     const rows = Array.from({ length: height }, (_, i) =>
       Array.from(data.subarray(24 * i, 24 * i + 16), (v) => +v.toFixed(4)),
-    )
+    ).filter((m) => !outside(m[12], m[14]))
     forms.set(+name.split(' ')[1], { crown: crown.toArray(), trees: rows })
   })
   return [...forms].map(([form, all]) => ({ form, ...all }))
@@ -111,6 +149,7 @@ export async function exportScene() {
     // Crowns come once, as the leaves that cast shadows. The coarse copy for
     // mirrors would thicken them, and close leaves are placed by the shader.
     const key = mat.customProgramCacheKey()
+    if (farCity.has(m.name)) return
     if (key === 'tree-leaf-pull' || (key === 'tree-leaf' && !m.castShadow)) return
     meshes.push([m, mat])
   })
@@ -150,6 +189,7 @@ export async function exportScene() {
     const shade =
       typeof left === 'function' ? left(mat.map?.isDataTexture ? drawn(mat.map) : paper) : left
     const roots = mat.userData.roots
+    const tree = m.name.startsWith('Trees')
     const both = Number(mat.side !== T.FrontSide)
     owners.push([k, m.name, mat.name || mat.customProgramCacheKey().slice(0, 60), both])
     const keep = mat.alphaTest > 0 ? paper[3] : 1
@@ -177,6 +217,7 @@ export async function exportScene() {
       for (let i = 0; i < n; i += 3) {
         if (keep < 1 && random() > keep) continue
         const v = index ? index.getX(i) : i
+        if (tree && outside(verts[3 * v], verts[3 * v + 2])) continue
         if (hollow) {
           heart.set(0, 0, 0)
           for (let j = 0; j < 3; j++)
@@ -200,11 +241,17 @@ export async function exportScene() {
         // Blinds and sheer curtains do the same.
         // Leaded glass passes it in the colours of the picture.
         // A lamp that burns shines with the colour it is drawn in.
-        leaves[k] = mat.userData.lamp
-          ? 3
-          : mat.userData.glass
-            ? 2
-            : Number(!!mat.userData.sheer || (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2))
+        // The houses of the city give shade, and keep their own light (4).
+        leaves[k] =
+          m.name === 'Paris houses'
+            ? 4
+            : mat.userData.lamp
+              ? 3
+              : mat.userData.glass
+                ? 2
+                : Number(
+                    !!mat.userData.sheer || (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
+                  )
         // White means a material whose colour the bake could not read.
         if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) {
           white++

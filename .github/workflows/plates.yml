@@ -21,7 +21,7 @@ jobs:
   scene:
     if: contains(github.event.head_commit.message, '[draw photographs]') || contains(github.event.head_commit.message, '[scene of photographs]')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
