@@ -10,7 +10,15 @@ A post casts a shadow whose edge is ragged close by, and cut off short where it 
   a thin post they miss it, so the shadow is soft from within and hard from without. Close by, stairs of the map show, 2.3 cm
   a step.
 
+- The light patch across the shadow of the lamp post at (10, 316), and its ragged lanterns and broken arms, had another cause.
+  Every dense painted shape in the south cast its shadow through a copy made on a grid of 10 cm (`shapes[2]` in
+  `src/renderer/tiers.ts`), whose faces are torn or turned round where the post steps in. A sun map draws only the backs of
+  faces, so light fell through. Drawn from the sun, the third copy of that post shows the very hole of the picture.
+
 ## Worked
+
+- The sun gets the whole shape. The renderer takes as much of it as the map can show, so no copy is needed.
+  Tools that trace light still read the copy (`userData.masses`), as light thrown back needs only the masses.
 
 - The width is now asked in rings, four points at each of the three distances, each ring as wide as the blur it stands for.
   A lantern's shadow is soft all round and its post runs straight (`sunRing`). Held against the old one on a post, a
@@ -26,4 +34,3 @@ A post casts a shadow whose edge is ragged close by, and cut off short where it 
 ## Open
 
 - What stands just about 7 m off lies between two widths, which shows as a faint line inside the rim.
-- Whether this is what looked bad beside the lamp post at (6, 314) has to be seen there, on the Mac.
