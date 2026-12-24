@@ -45,7 +45,7 @@ import { airLight } from './renderer/air'
 import { sendBy } from './renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
-import { lightPlate } from './lightPlates'
+import { lightComes, lightPlate } from './lightPlates'
 import { exposed, parisLight } from './parisLight'
 import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
@@ -71,7 +71,7 @@ import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
 import { byWebGPU, core, cutting } from './renderer/cutting'
-import { shadeInView } from './renderer/shadeInView'
+import { fairSquares, shadeInView } from './renderer/shadeInView'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -270,6 +270,25 @@ export async function world(
   ]
   const stale: (() => void)[] = []
   let siteWaits = false
+  // Whether anybody sees what is drawn. A photograph's view waits until it is complete.
+  let shown = true
+  // Goes on with the large shadow map where it falls into a photograph, and tells whether
+  // something is left to do there. The city around the fair stays as it is until later.
+  function stepShade() {
+    const view = new T.Frustum().setFromProjectionMatrix(projection)
+    const sunward = sun.position.clone().sub(sun.target.position).normalize()
+    const left = () =>
+      shadeInView(site.uniforms, sunward, view, camera.position).find(
+        ({ i }) => i < fairSquares && !site.squares()[i].done,
+      )
+    const next = left()
+    if (!next) return false
+    // It takes the square nearest to the eye, as fine as that is far away. From right above
+    // this one, as high as the camera is away, that is this one.
+    const { middle } = next
+    middle.y += middle.distanceTo(camera.position)
+    return stepSite(renderer, scene, middle, joined?.partOf, true) && !!left()
+  }
   // Set once the large shadow map has all that a photograph shows of it.
   let shaded = false
   // From here on the parts are drawn together. They keep their own switches.
@@ -367,6 +386,8 @@ export async function world(
     })
   probe?.end()
   let mirrorTime = -Infinity
+  // Whether a mirror was drawn before its shapes were there.
+  let mirrorsWait = false
   let unsharp = false
   const renewWindows = () => {
     reflectWindows.renew()
@@ -462,7 +483,7 @@ export async function world(
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     packing?.frame()
-    kept?.step(camera, canvas.height)
+    kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
     late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
@@ -570,14 +591,17 @@ export async function world(
       renewSite()
     }
     // The large map gets its shapes a part at a time, once the view has its own.
-    siteWaits = !(lens && shaded) && stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
+    siteWaits =
+      !(lens && shaded) &&
+      ((lens && !rough() && stepShade()) ||
+        stepSite(renderer, scene, camera.position, joined?.partOf, !rough()))
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
-    const again = !!joined?.mirrorsLate()
+    const again = (mirrorsWait = !!joined?.mirrorsLate())
     if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     if (!lens?.id) air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
@@ -752,20 +776,48 @@ export async function world(
     }
     library.ahead(150e6)
   }
+  // Whether a photograph's view may be seen: once nothing in it will change that anyone would
+  // notice. What can't be told to end, such as the last fine steps where there is little room,
+  // gets a moment and no more. Only a view that is plainly broken or waits for its light may
+  // take longer, on a slow line.
+  const whole = (id: string) => {
+    if (stills < (library ? answers : 1)) return false
+    const told = library && joined?.told()
+    const now = performance.now()
+    const broken = !!told && told.rough > 0.02 * told.seen
+    if (broken || lightComes(id)) return now - since > 12_000
+    if (rough()) return now - since > 3000
+    smooth ??= now
+    const last = !!told && told.missed > 0
+    if (last || siteWaits || mirrorsWait || unsharp || poolsLeft || (kept && !kept.sharpest()))
+      return now - smooth > 800
+    return true
+  }
   // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
   // of its pieces are there.
   let last = '',
     stills = 0,
+    since = 0,
+    smooth: number | undefined,
     asked = false
   const drawn: typeof draw = (...now) => {
-    draw(...now)
-    if (!library) return
     const [v, , lens] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
-    if (here !== last) stills = 0
+    if (here !== last) {
+      stills = 0
+      since = performance.now()
+      smooth = undefined
+      shown = !lens
+    }
     last = here
-    if (asked || stills++ >= (siteWaits ? 3000 : 600)) return
-    if (stills >= answers && !rough() && !siteWaits) return
+    draw(...now)
+    if (!shown) {
+      joined?.store()?.load(64e6)
+      shown = whole(lens!.id)
+    }
+    if (!library && shown) return
+    if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
+    if (stills >= answers && !rough() && !siteWaits && shown) return
     asked = true
     const again = () => {
       asked = false
@@ -776,6 +828,18 @@ export async function world(
   const expect = (v: View) => {
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
+  }
+  // Goes on while no picture is drawn, as in the archive or beside a photograph at rest.
+  let fetching = 0
+  /** Fetch what a view needs that may be opened next. */
+  async function foresee(v: View) {
+    if (!library || !shown) return
+    expect(v)
+    const mine = ++fetching
+    for (let n = 0; n < 120 && mine === fetching && shown; n++) {
+      joined?.fetchAhead()
+      await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 16))])
+    }
   }
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
@@ -829,5 +893,15 @@ export async function world(
         }
     }
   }
-  return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shades, shade })
+  return Object.assign(drawn, {
+    settled: () => refined,
+    kept,
+    expect,
+    foresee,
+    /** Whether the photograph's view drawn last is ready to be seen. */
+    shown: () => shown,
+    resting,
+    shades,
+    shade,
+  })
 }

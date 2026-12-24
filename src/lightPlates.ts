@@ -64,3 +64,6 @@ export function lightPlate(id: string): LightPlate | undefined {
       console.warn(e)
     })
 }
+
+/** Whether the light of a photograph is still on its way. */
+export const lightComes = (id: string) => kept.get(id) === 'coming'
