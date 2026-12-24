@@ -10,7 +10,8 @@
 
 - The garden of the birds (A45409S). The elm at the left is thinned twig by twig until each part of
   the picture is as closed as in the photograph (`cover` in `tools/plants/hangingElm.mjs`).
-- The avenue behind it has a new form, a narrow chestnut of upright tufts (`tufted`, form 20). Its
+- The avenue behind it has a new form, a chestnut built of tufts (`tufted`, form 20). Tall narrow tufts
+  read as conifers, so they are now about as wide as they are high. Its
   heights follow the skyline of the photograph.
 - Leaves of that form spread flatter (`droop` in `src/treeCrown.ts`). Every other chestnut leaf hangs
   like a half-closed umbrella, and from the side that hid the level tiers of a tuft.
@@ -23,6 +24,14 @@
 - Chestnut leaves at the size of the other traced trees: they filled every gap. They are two thirds of that here.
 
 ## Open
+
+Stopped at 00:10 UTC, 24 December: shapes and textures wait until one light for all comparisons is settled.
+- The hedge on the roof of the garden of the birds (`villeGarden` in `src/outer/ville.ts`) now runs on
+  both sides of the corner block, but the wall hides it from the camera. In the photograph it shows
+  about 45 cm above the wall, so the boxes need to be about 40 cm higher, still uneven.
+- The wall on that roof is drawn too high. The light study has its own patch for it, which should go in first.
+- The hedge at the left of A45409S is coarser than in the photograph.
+- The last chestnuts were drawn only in A45409S, not from the avenue. Full checks have not run.
 
 Paused on 23 December 2026, when the work was narrowed to the renderer and the light studies.
 

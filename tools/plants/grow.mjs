@@ -51,7 +51,7 @@ const forms = [
   // The one whose rim hangs before the Greek house (A45553).
   { seed: 77, habit: 'traced', tall: 13.4, traced: greekChestnut },
   // A chestnut of the closed avenue behind the garden of the birds (A45409S).
-  { seed: 63, fine: 1.02, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 92 } },
+  { seed: 63, fine: 0.92, radius: 3.6, lobes: 0.1, lean: 0.01, heads: { wide: 3.5, middle: 7.2, base: 2.7, candles: 64 } },
 ]
 const height = 13.3
 // Every form ends at the same height. Heights in the scene were read from
@@ -969,8 +969,8 @@ function shear(live, rnd, { along, half }) {
 // A crown that is closed all round. Each bough ends in a round head of leaves,
 // one and a half metres across or more, the heads crowd together into a dome, and
 // between them it is dark. Sky shows only in small holes (A46137S).
-// With `candles` the heads are upright tufts instead, a metre and a half high and taller than
-// wide, each a stack of parasols that narrows to its leading shoot. Between the tufts and
+// With `candles` the heads are tufts instead, about as wide as they are high, each a stack of
+// parasols that is broadest below its middle and rounds off to its leading shoot. Between the tufts and
 // under every parasol one looks into the dark (A45409S, behind the garden of the birds).
 function heads(live, rnd, { wide, middle, base, candles = 0 }) {
   const top = crest - 0.25
@@ -980,14 +980,14 @@ function heads(live, rnd, { wide, middle, base, candles = 0 }) {
   for (let i = 0; i < want; i++) {
     const y = 1 - (2 * i + 1) / want, a = i * 2.39996 + 0.5 * (rnd() - 0.5)
     if (y < -0.86) continue
-    const r = candles ? 0.62 + 0.42 * rnd() : 1.05 + 0.95 * rnd()
+    const r = candles ? 0.8 + 0.55 * rnd() : 1.05 + 0.95 * rnd()
     // Some reach well past their neighbours, or the crown is a ball on a stick.
     const s = Math.sqrt(1 - y * y), out = (wide - r) * (candles ? (i % 4 === 1 ? 0.5 : 0.72 + 0.6 * rnd()) : 0.78 + 0.42 * rnd())
     // A dome above, drawn in more slowly below, where the boughs hang.
-    const full = y > 0 ? s ** 1.15 : s ** 0.6
+    const full = y > 0 ? s ** (candles ? 0.75 : 1.15) : s ** 0.6
     balls.push({ c: [out * full * Math.cos(a), middle + y * (y > 0 ? top - r - middle : middle - base - r) + (candles ? 0.9 : 1.3) * (rnd() - 0.6), out * full * Math.sin(a)], r })
   }
-  const inside = (p, but, slack = 0) => balls.some((b, i) => i !== but && Math.hypot(p[0] - b.c[0], (p[1] - b.c[1]) * (candles ? 0.55 : 1.1), p[2] - b.c[2]) < b.r - slack)
+  const inside = (p, but, slack = 0) => balls.some((b, i) => i !== but && Math.hypot(p[0] - b.c[0], (p[1] - b.c[1]) * (candles ? 0.95 : 1.1), p[2] - b.c[2]) < b.r - slack)
   // The limbs, as far as they stay within the crown.
   const kept = [], index = new Map([[-1, -1]])
   live.forEach((n, i) => {
@@ -1030,12 +1030,12 @@ function heads(live, rnd, { wide, middle, base, candles = 0 }) {
     }
     const until = live.length > first ? live.length : first
     if (candles) {
-      const tiers = Math.round((3 * r) / 0.3), high = 3 * r, spin = 6.28 * rnd()
+      const tiers = Math.round((1.9 * r) / 0.28), high = 1.9 * r, spin = 6.28 * rnd()
       const way = Math.hypot(c[0], c[2]) + 1e-6
       // Tufts lean out a little over the ones below.
       const lean = [(0.25 * c[0]) / way, 0, (0.25 * c[2]) / way]
       for (let t = 0; t <= tiers; t++) {
-        const u = t / tiers, wide = r * (1.02 - 0.95 * u ** 1.25) * (0.9 + 0.2 * rnd())
+        const u = t / tiers, wide = r * (0.72 + 1.1 * u - 1.62 * u * u) * (0.9 + 0.2 * rnd())
         const around = t === tiers ? 1 : Math.max(3, Math.round((6.28 * wide) / 0.2))
         for (let i = 0; i < around; i++) {
           const a = spin + t + (6.28 * i) / around + 0.35 * (rnd() - 0.5)

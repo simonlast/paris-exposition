@@ -591,7 +591,13 @@ export function villeGarden() {
     for (const [x, z] of [[39.55, -3.9], [39.55, -7.9]]) hedge(e * x, z, 0.8, 1.2, 0.72)
     // Ivy in the troughs on the roofs.
     for (const x of [14, 21.3, 28.6]) hedge(e * x, 1.05, 6.2, 0.45, 0.62, attic - 0.3)
-    group(e * 37.7, 0, -5.9, 90, () => hedge(0, 0, 2.2, 0.45, 0.6, attic - 0.3))
+    // At the east end A45409S shows it above the wall by a hand or two, uneven and loose, on both
+    // sides of the block at the corner.
+    for (const [x, z, turn, long] of [[38.0, -5.9, 90, 3.3], [36.5, -9.1, 45, 3.4]])
+      group(e * x, 0, z, e * turn, () => {
+        const many = Math.round(long / 0.55), r = dice(x, e)
+        for (let i = 0; i < many; i++) hedge(((i + 0.5) / many - 0.5) * long, 0.1 * (r() - 0.5), long / many + 0.06, 0.4, 0.3 + 0.16 * r(), attic - 0.3)
+      })
   }
   // Two pointed yews at the corners of the east end, from A45409S and A45410S.
   for (const [x, z] of [[36.1, 0.45], [38.7, -10.1]]) shorn(x, 0, z, [[0.5, 0], [0.52, 0.4], [0.36, 1.3], [0.16, 2.1], [0, 2.4]])
