@@ -117,6 +117,7 @@ function spread() {
 export const settings = {
   'too little memory': { room: 12 * 2 ** 20, most: 3 },
   'walking with too little memory': { room: 12 * 2 ** 20, most: 6 },
+  'mirrors with too little memory': { room: 12 * 2 ** 20, most: 3 },
   'far too little memory': { room: 8 * 2 ** 20, most: 6 },
 }
 /** Every case gives pictures by name, and may say more in `told`. */
@@ -163,6 +164,53 @@ export const cases = {
   },
   'too little memory': (plain, told) => crowded(plain, told),
   'far too little memory': (plain, told) => crowded(plain, told),
+  // Windows that mirror what is behind the eye keep their pictures, and are drawn again when
+  // something finer has come. With little room that must not push out what others need, and
+  // then bring it back, for ever.
+  async 'mirrors with too little memory'(plain, told) {
+    const it = await open(plain, { trees: 90, grass: 3000, houses: 8 })
+    await it.ready
+    const { camera, scene } = it.world
+    look(camera, 0, 9, 0)
+    const { renderer, joined } = it
+    // One camera goes from window to window, as in the fair.
+    const eye = new T.PerspectiveCamera(50, 1, 0.1, 400)
+    const mirrors = Array.from({ length: 20 }, (_, k) => ({
+      at: [12 * Math.cos(k), 1.7 + ground(0, 9), 9 + 12 * Math.sin(k), 0.4 * k],
+      target: new T.WebGLRenderTarget(97, 97),
+      stale: true,
+    }))
+    const store = joined?.store()
+    let drawn = 0
+    const some = async (frames) => {
+      const [from, before] = [store?.sent, drawn]
+      let last = 0
+      for (let k = 0; k < frames; k++) {
+        if (joined?.mirrorsLate()) for (const one of mirrors) one.stale = true
+        const next = mirrors.find(({ stale }) => stale)
+        if (next) {
+          next.stale = false
+          drawn++
+          eye.position.fromArray(next.at)
+          eye.rotation.y = next.at[3]
+          renderer.setRenderTarget(next.target)
+          renderer.render(scene, eye)
+          renderer.setRenderTarget(null)
+        }
+        const had = store?.sent
+        it.draw()
+        await it.turn()
+        if (store?.sent > had) last = k
+      }
+      return { MB: (store?.sent - from) / 1e6, mirrors: drawn - before, last, strain: store?.strain }
+    }
+    if (joined) {
+      const parts = []
+      for (let k = 0; k < 5; k++) parts.push(await some(300))
+      told['at rest'] = { rested: !parts.at(-1).MB, crowded: store.crowded(), parts }
+    }
+    return { 'at rest': await it.picture() }
+  },
   async 'walking with too little memory'(plain, told) {
     const it = await open(plain, { trees: 90, grass: 3000, houses: 8 })
     await it.ready

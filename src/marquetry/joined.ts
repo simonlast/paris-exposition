@@ -2292,7 +2292,10 @@ export function joinParts(
   let recastAt = 0,
     recasts = 0,
     mirroredAt = 0,
-    owed = false
+    owed = false,
+    // How often mirrors were drawn again since the eye came to where it rests.
+    mirrorings = 0
+  const mirroredFrom = new T.Vector3()
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
@@ -2521,11 +2524,19 @@ export function joinParts(
         owed ||= behindOf(seen.told) || (waits && frames - used < 2)
       }
       if (!short && !owed) return false
+      // All windows in sight may show more together than the store has room for. Each then
+      // brings back what another one pushed out, and that would go on for ever.
+      if (!(soon.last.distanceTo(mirroredFrom) < 1)) {
+        mirroredFrom.copy(soon.last)
+        mirrorings = 0
+      }
+      if (mirrorings >= (short ? 8 : 3)) return false
       // While shapes are on their way there is always something finer, and to draw every mirror
       // in sight again takes longer than any short pause. So that waits until they are there.
       const pause = short ? 3 : waits ? 900 : store!.crowded() ? 120 : 30
       if (frames - mirroredAt < pause) return false
       owed = waits
+      mirrorings++
       mirroredAt = frames
       for (const { seen } of views!.others.values()) Object.assign(seen.told, { short: false, came: 0 })
       return true
