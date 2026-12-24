@@ -606,7 +606,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   /** Have the pictures ready before the visitor comes to a place. */
   const expect = (x: number, y: number, z: number) => void (ahead = new T.Vector3(x, y, z))
   /** Whether the view of the last frame has every picture as sharp as it needs. */
-  const sharpest = () => !lacks && !jobs.size && !blurred.size && !starting.size
+  const sharpest = () => !lacks && !jobs.size && !blurred.size && !growing.size
   const keeper = { expect, open, look, leave, step, told, found, room, sharpest }
   return keeper
 }
