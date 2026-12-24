@@ -98,6 +98,35 @@ test('Pieces that come later are asked for once, and one that is lost is asked f
   assert.ok(!late.store.waits())
 })
 
+test('A piece that is not there is asked for less and less, and said once', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const said = t.mock.method(console, 'warn', () => {})
+  let asked = 0
+  const store = storeOf(card(), 31, 64 * 2 ** 20)
+  const shape = await store.add(head.slice(), async (from, to) => {
+    if (!from) return body.subarray(from, to)
+    asked++
+    throw Error('lost')
+  })
+  const s = shape.under.findIndex((list, i) => !list.length && !shape.here[i])
+  assert.ok(s >= 0)
+  const seconds = async (n) => {
+    const before = asked
+    for (let i = 0; i < n; i++) {
+      t.mock.timers.tick(1000)
+      store.ask(shape, s, 2)
+      store.load(4e6)
+      for (let k = 0; k < 5; k++) await new Promise(setImmediate)
+    }
+    return asked - before
+  }
+  const first = await seconds(60),
+    later = await seconds(600)
+  assert.ok(first >= 6 && first <= 8, 'first minute: ' + first)
+  assert.ok(later >= 38 && later <= 42, 'ten more: ' + later)
+  assert.equal(said.mock.callCount(), 1)
+})
+
 test('What was asked for comes even if nobody asks for what stands beside it', async () => {
   const store = storeOf(card(), 31, 512 * 2 ** 20)
   const shape = await store.add(head.slice(), inMemory)

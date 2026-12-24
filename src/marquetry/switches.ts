@@ -30,6 +30,8 @@ export interface Switches {
   // At which block the list of what is drawn bare begins, to test with numbers as large as those
   // of a large scene. Set before the page opens.
   listsFrom?: number
+  // After how many pictures without use a view gives its room back (600).
+  rest?: number
   // How many corners a view may have at first.
   corners?: number
   // For timing: which things not to draw at all, to see what the rest costs.

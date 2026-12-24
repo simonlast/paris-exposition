@@ -1589,7 +1589,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
     const giveBack = () => {
-      if (!lists.seen || frame - lastFrame < 600) return
+      if (!lists.seen || frame - lastFrame < (probe?.rest ?? 600)) return
       lists.rest()
       told.room = 0
       lists.need = [Math.max(32768, 1.5 * peak[0]), Math.max(first / 8, 1.5 * peak[1])]
