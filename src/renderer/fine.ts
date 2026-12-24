@@ -387,7 +387,9 @@ export function fineGLSL() {
     vec2 spot=axis==0 ? r.yz : axis==1 ? r.xz : r.xy;
     vec2 one=textureLod(fineTiles,(vec2(k&511,k>>9)*8.+.5+7.*spot)/vec2(${lightSize.map(f)}),0.).rg;
     vec4 more=textureLod(fineMore,(vec2(k&1023,k>>10)*4.+.5+3.*spot)/vec2(${moreSize.map(f)}),0.);
-    vec2 hue=more.rg*2.5;
+    // Few rays bring the light of a dim room, too few to tell its colour for each tile alone. Tiles
+    // there stood out from each other in brown and green, so most of that colour goes.
+    vec2 hue=mix(vec2(.985,.905),more.rg*2.5,mix(.2,1.,smoothstep(.2,.5,one.r)));
     got=vec4(vec3(hue.r,(1.-dot(hue,vec2(${f(luma[0])},${f(luma[2])})))*${f(1 / luma[1])},hue.g)*exp2(one.r*${f(stops)}+${f(low)}),one.g);
     vec2 turn=more.ba*2.008-1.008;
     fineWay=axis==0 ? vec3(0.,turn) : axis==1 ? vec3(turn.x,0.,turn.y) : vec3(turn,0.);
