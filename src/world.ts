@@ -21,7 +21,7 @@ import { loadBounce } from './renderer/bounce'
 import { loadFloor } from './renderer/floor'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
-import { foliageTexture } from './foliage'
+import { foliageTexture, grownTrees } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
 import { lampShadow } from './bridgeLights'
 import { sunOnly } from './renderer/cast'
@@ -101,6 +101,8 @@ export async function world(
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
   }
+  // Workers need seconds to make the wood of the trees.
+  const growing = grownTrees()
   // Building can't begin without these, so they have the line to themselves at first. A file
   // that can come while the page builds waits for them.
   const begins = Promise.all([streetMaterials(), loadGilding(), loadForms(), loadFloor(), loadCity()])
@@ -121,7 +123,7 @@ export async function world(
   })
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceURL)]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
-  for (const one of [begins, fair, carved, opened, volumes]) one.catch(() => {})
+  for (const one of [growing, begins, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const over = byWebGPU ? await openCard(canvas) : undefined
@@ -137,7 +139,7 @@ export async function world(
     renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
-  const green = foliageTexture(renderer)
+  const green = foliageTexture(renderer, growing)
   green.catch(() => {})
   const [[finishes, gilding], install] = await Promise.all([begins, reverse ? null : loadLighting()])
   probe?.end()

@@ -34,19 +34,24 @@ async function loadBark(renderer: T.WebGLRenderer) {
   }
 }
 
-export async function foliageTexture(renderer: T.WebGLRenderer) {
+/** The trees as they were grown. `limbs` ends when workers have made their wood. */
+export async function grownTrees() {
+  const trees = await loadTrees(new URL('./trees.bin', import.meta.url).href)
+  return { trees, limbs: growLimbs(trees, limbsOf) }
+}
+
+export async function foliageTexture(renderer: T.WebGLRenderer, growing = grownTrees()) {
   const loader = new Pictures()
   // Trilinear filtering keeps narrow leaves stable at grazing angles.
-  const [atlas, bark, slopes, plants, trees] = await Promise.all([
+  const [atlas, bark, slopes, plants, grown] = await Promise.all([
     loader.loadAsync('./bridge/foliage.png'),
     loadBark(renderer),
     loader.loadAsync(new URL('./sprays.png', import.meta.url).href),
     plantTextures(),
-    loadTrees(new URL('./trees.bin', import.meta.url).href),
+    growing,
   ])
   atlas.colorSpace = T.SRGBColorSpace
-  // `limbs` ends when the wood of the trees is there.
-  return { atlas, bark, slopes, plants, trees, limbs: growLimbs(trees, limbsOf) }
+  return { atlas, bark, slopes, plants, ...grown }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = {
