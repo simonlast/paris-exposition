@@ -478,9 +478,9 @@ export async function world(
       still,
       busy: arriving,
       hidden,
-      plant(eye, all) {
+      plant(eye, all, forPool) {
         elsewhere = true
-        advanceTrees(seconds, eye, all)
+        advanceTrees(seconds, eye, all, undefined, undefined, undefined, forPool)
       },
     })
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
