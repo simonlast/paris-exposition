@@ -129,7 +129,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          sparse-checkout: tools
+          sparse-checkout: |
+            tools
+            src/bounceGrid.json
+          sparse-checkout-cone-mode: false
       - run: echo "run=$(cat tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v8
         with:
