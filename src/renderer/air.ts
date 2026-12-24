@@ -4,6 +4,7 @@ import { halfSpan } from '../bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
 import { bounceLight, bounceUniforms } from './bounce.ts'
 import { hasRoom } from './blend.ts'
+import { fineGLSL, fineName, fineUniforms } from './fine.ts'
 import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
@@ -211,12 +212,16 @@ export function airLight() {
             s.uniforms.bounceVolume = { value: bounce }
             s.uniforms.indirectScale = indirectScale
             s.uniforms.bounceTint = bounceTint
-            if (floor) Object.assign(s.uniforms, floorUniforms)
+            if (floor) Object.assign(s.uniforms, fineName ? fineUniforms : floorUniforms)
           }
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
             (traced
-              ? '#define BOUNCE\n' + bounceUniforms + bounceLight + (floor ? floorGLSL : noFloorGLSL)
+              ? '#define BOUNCE\n' +
+                bounceUniforms +
+                bounceLight +
+                (floor && fineName ? fineGLSL() : '') +
+                (floor && !fineName ? floorGLSL : noFloorGLSL)
               : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }

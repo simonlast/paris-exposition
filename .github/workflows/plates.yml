@@ -37,10 +37,12 @@ jobs:
     needs: scene
     strategy:
       fail-fast: false
+      # Releases and the walk need machines too.
+      max-parallel: 9
       matrix:
         part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -50,7 +52,10 @@ jobs:
       - run: npm ci
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - run: pip install --break-system-packages numpy pillow opencv-python-headless embreex==4.4.0.post1
-      - run: CHROME=$(which google-chrome) node tools/light/plate/draw.mjs .test/plates --part=${{ matrix.part }}/$PARTS
+      - run: |
+          export CHROME=$(which google-chrome)
+          node tools/light/plate/draw.mjs .test/plates --part=${{ matrix.part }}/$PARTS
+          node tools/stage.mjs --stop
       - uses: actions/download-artifact@v8
         with:
           name: plates-scene
@@ -64,8 +69,24 @@ jobs:
           path: public/light/plates
           retention-days: 1
           overwrite: true
+      # The finished pictures, to look at before any of them replaces what is live.
+      - if: always()
+        run: |
+          rm -rf .test/bounce
+          export CHROME=$(which google-chrome)
+          node tools/light/plate/draw.mjs .test/pictures --picture --part=${{ matrix.part }}/$PARTS
+          cp .test/plates/*-before.jpg .test/pictures/
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/pictures
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
   plates:
-    needs: part
+    needs: [scene, part]
     if: always() && needs.scene.result == 'success'
     runs-on: ubuntu-latest
     steps:
