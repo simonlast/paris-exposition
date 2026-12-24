@@ -2,8 +2,9 @@
 
 A tile holds one face for each spot. Where two lie one behind the other in it, as in the folds of a
 curtain or beside a narrow pier, the stored one may be the hidden one, and it shows as a small dark
-square. This looks at a square of 67 m from everywhere a visitor can stand, traces the light anew at
-what they see, and writes down the spots that differ. `mended.py` puts them in the files.
+square. This looks at a square of 67 m from everywhere a visitor can stand and from the air, traces the
+light anew at what they see, and writes down the spots that differ. Where both faces show, the slice
+of the cube that the other one lies in gets a tile of its own. `mended.py` puts all that in the files.
 """
 import os
 import sys
@@ -12,7 +13,7 @@ import time
 import numpy as np
 
 import common as C
-from check import NEAR, Store, disc
+from check import SLICES, Store
 from common import S
 from layers import BLOCK, LOW, LUMA, ORIGIN, SIDE, WIDE, values
 from look import light
@@ -24,6 +25,8 @@ SIZE = SIDE * 2 * BLOCK * WIDE
 FAR = 45.0
 # A difference that shows: this many stops of brightness, or this share of the sun.
 STOPS, SUN = 0.7, 0.4
+# A slice gets its own tile if this share of its looks is still wrong, and there are as many looks as this.
+WRONG, ENOUGH = 0.2, 12
 
 
 def found(store, layer, p, n, axis):
@@ -36,6 +39,7 @@ def found(store, layer, p, n, axis):
     b = c // BLOCK
     s = b[:, [0, 2]] // WIDE
     out = dict(x=s[:, 0], z=s[:, 1], tile=np.full(len(p), -1), edge=np.full(len(p), -1), u=np.zeros(len(p)), v=np.zeros(len(p)), deep=np.zeros(len(p)))
+    out.update(block=np.zeros((len(p), 3), 'i4'), bit=np.zeros(len(p), 'i4'), way=axis * 2 + ahead, own=np.zeros(len(p), bool))
     for x, z in np.unique(s, axis=0):
         one = store.square((layer, int(x), int(z)))
         if one is None:
@@ -52,12 +56,14 @@ def found(store, layer, p, n, axis):
         w = one['words'][(slot - 1) * 16 + bit // 32]
         flag = np.uint32(1) << (bit % 32).astype('u4')
         has = (w[:, 0] & flag) != 0
-        k, w, flag = k[has], w[has], flag[has]
+        k, w, flag, slot, bit = k[has], w[has], flag[has], slot[has], bit[has]
+        f = r[k] - c[k]
+        out['deep'][k] = f[np.arange(len(k)), axis[k]]
+        out['block'][k], out['bit'][k] = b[k], bit
+        w, out['own'][k] = store.second(one, w, slot, bit, flag, out['deep'][k])
         before = lambda words: np.bitwise_count(words & (flag - np.uint32(1))).astype(int)
         out['tile'][k] = w[:, 1].astype(int) + before(w[:, 0])
         out['edge'][k] = np.where((w[:, 2] & flag) != 0, w[:, 3].astype(int) + before(w[:, 2]), -1)
-        f = r[k] - c[k]
-        out['deep'][k] = f[np.arange(len(k)), axis[k]]
         out['u'][k] = np.where(axis[k] == 0, f[:, 1], f[:, 0]) * 7
         out['v'][k] = np.where(axis[k] == 2, f[:, 1], f[:, 2]) * 7
     return out
@@ -89,6 +95,14 @@ def looks(eyes, lo, hi, rng, count):
     return met(eye.astype('f4'), way, lo, hi)
 
 
+def above(lo, hi, rng, count):
+    """What one sees of it from the air, up to straight below."""
+    turn, tilt = 6.2832 * rng.random(count), np.arcsin(rng.uniform(0.15, 1, count))
+    way = -np.stack([np.cos(turn) * np.cos(tilt), np.sin(tilt), np.sin(turn) * np.cos(tilt)], 1).astype('f4')
+    aim = np.stack([rng.uniform(lo[0], hi[0], count), rng.uniform(0, 12, count), rng.uniform(lo[1], hi[1], count)], 1)
+    return met((aim - way * 120).astype('f4'), way, lo, hi, 400)
+
+
 def closer(eye, p, lo, hi, rng, times):
     """More looks from the same places at what lies within a hand of what was seen."""
     eye = np.repeat(eye, times, 0)
@@ -96,11 +110,11 @@ def closer(eye, p, lo, hi, rng, times):
     return met(eye, way / np.linalg.norm(way, axis=1)[:, None], lo, hi)
 
 
-def met(eye, way, lo, hi):
+def met(eye, way, lo, hi, reach=FAR):
     """Where these looks end: place, side that shows and the eye."""
     q = C.scene.run(eye, way, output=1)
     prim, far = q['primID'].astype('i8'), q['tfar']
-    k = np.flatnonzero((prim >= 0) & (far < FAR) & (far > 0.25))
+    k = np.flatnonzero((prim >= 0) & (far < reach) & (far > 0.25))
     k = k[(C.leaf[prim[k]] == 0) & ~C.stone[prim[k]]]
     p = eye[k] + way[k] * far[k][:, None]
     own = ((p[:, [0, 2]] > lo) & (p[:, [0, 2]] < hi)).all(1)
@@ -123,6 +137,30 @@ def traced(p, n, paths):
     return T.astype('f4'), g > 0.05
 
 
+def folded(of, count, u, v, much, T, facing, fits=None):
+    """Tiles from looks: which spots are known, the values of all, and where the sun could be told."""
+    total, weight, sees = np.zeros((count * 64, 10)), np.zeros(count * 64), np.zeros(count * 64)
+    i, j = np.minimum(u.astype(int), 6), np.minimum(v.astype(int), 6)
+    # Every look counts for the four spots around it.
+    for right in (0, 1):
+        for down in (0, 1):
+            f = np.abs(1 - right - (u - i)) * np.abs(1 - down - (v - j))
+            spot = of * 64 + (j + down) * 8 + i + right
+            if fits:
+                f = f * fits(spot)
+            weight += np.bincount(spot, f, len(weight))
+            for c in range(10):
+                total[:, c] += np.bincount(spot, f * T[:, c], len(weight))
+            sees += np.bincount(spot, f * facing, len(weight))
+    mean = (total / np.maximum(weight, 1e-6)[:, None]).astype('f4')
+    # The share of the sun counts over the looks at faces turned to it.
+    mean[:, 0] = total[:, 0] / np.maximum(sees, 1e-6)
+    good = (weight > 0.4).reshape(-1, 8, 8)
+    V = spread(np.where(good[..., None], mean.reshape(-1, 8, 8, 10), 0), good, 14)
+    lit = spread(np.where(sees > 0.4, 1.0, 0.0).reshape(-1, 8, 8, 1).astype('f4'), good, 14)[..., 0] > 0.5
+    return good, values(V), lit
+
+
 def main(folder, x, z, out, rays=16_000_000):
     t0 = time.time()
     tell = lambda *a: print(f'{time.time() - t0:5.0f} s', *a, flush=True)
@@ -139,6 +177,7 @@ def main(folder, x, z, out, rays=16_000_000):
     if len(eyes) < 20:
         return tell('nobody stands here')
     parts = [looks(eyes, lo, lo + SIZE, rng, 3_000_000) for _ in range(int(rays) // 3_000_000)]
+    parts += [above(lo, lo + SIZE, rng, 3_000_000)]
     p, n, eye = (np.concatenate(a) for a in zip(*parts))
     # Narrow strips, as the side of a pier behind a column, get a look or two, too few to say anything.
     cube = np.floor((p - n * 0.012 - ORIGIN) / SIDE).astype('i8')
@@ -157,8 +196,9 @@ def main(folder, x, z, out, rays=16_000_000):
         a = found(store, layer, p, n, order[:, 0])
         rest = np.flatnonzero((a['tile'] < 0) & (np.abs(n[np.arange(len(p)), order[:, 1]]) > 0.35))
         b = found(store, layer, p[rest], n[rest], order[rest, 1])
+        there = b['tile'] >= 0
         for key in a:
-            a[key][rest] = np.where(b['tile'] >= 0, b[key], a[key][rest])
+            a[key][rest[there]] = b[key][there]
         # A face on the border of two cubes is drawn a hair before or behind where it was traced, and
         # then asks the other cube. So what is seen there counts in both.
         axis = order[:, 0]
@@ -218,7 +258,6 @@ def main(folder, x, z, out, rays=16_000_000):
         used, of = np.unique(h['of'][mine], return_inverse=True)
         w, u, v = h['which'][mine], h['u'][mine], h['v'][mine]
         # Every look counts for the four spots around it.
-        total, weight, sees = np.zeros((len(used) * 64, 10)), np.zeros(len(used) * 64), np.zeros(len(used) * 64)
         i, j = np.minimum(u.astype(int), 6), np.minimum(v.astype(int), 6)
         # Of faces that lie behind each other in the cube, the one that visitors see most has the spot.
         layers = np.minimum((h['deep'][mine] * 8).astype(int), 7)
@@ -232,26 +271,33 @@ def main(folder, x, z, out, rays=16_000_000):
         beside[:, 1:] += most[:, :-1]
         beside[:, :-1] += most[:, 1:]
         most = (beside + 0.01 * most).argmax(1)
-        for right in (0, 1):
-            for down in (0, 1):
-                f = np.abs(1 - right - (u - i)) * np.abs(1 - down - (v - j))
-                spot = of * 64 + (j + down) * 8 + i + right
-                f = f * (np.abs(layers - most[spot]) < 2)
-                weight += np.bincount(spot, f, len(weight))
-                for c in range(10):
-                    total[:, c] += np.bincount(spot, f * T[w, c], len(weight))
-                sees += np.bincount(spot, f * facing[w], len(weight))
-        mean = (total / np.maximum(weight, 1e-6)[:, None]).astype('f4')
-        # The share of the sun counts over the looks at faces turned to it.
-        mean[:, 0] = total[:, 0] / np.maximum(sees, 1e-6)
-        good = weight > 0.4
-        V = spread(np.where(good[:, None], mean, 0).reshape(-1, 8, 8, 10), good.reshape(-1, 8, 8), 14)
-        lit = spread(np.where(sees > 0.4, 1.0, 0.0).reshape(-1, 8, 8, 1).astype('f4'), good.reshape(-1, 8, 8), 14)[..., 0] > 0.5
+        good, V, lit = folded(of, len(used), u, v, worth[w], T[w], facing[w], lambda spot: np.abs(layers - most[spot]) < 2)
         first = np.unique(of, return_index=True)[1]
         one = mine[first]
         result.update({f'{layer}-x': h['x'][one], f'{layer}-z': h['z'][one], f'{layer}-tile': h['tile'][one], f'{layer}-edge': h['edge'][one]})
-        result.update({f'{layer}-V': values(V).astype('f2'), f'{layer}-good': good.reshape(-1, 8, 8), f'{layer}-lit': lit})
-        tell('layer', layer, len(used), 'tiles traced anew')
+        result.update({f'{layer}-V': V.astype('f2'), f'{layer}-good': good, f'{layer}-lit': lit})
+        # What is still wrong with that lies behind or before the face that has the tile.
+        at = lambda a: sum(a[of, j + down, i + right] * (np.abs(1 - right - (u - i)) * np.abs(1 - down - (v - j))) for right in (0, 1) for down in (0, 1))
+        true = values(T[w])
+        off = (np.abs(at(V[..., 1]) - true[:, 1]) > STOPS) | (facing[w] & (np.abs(at(V[..., 0]) - true[:, 0]) > SUN))
+        off &= ~h['own'][mine]
+        # A face on the border of two slices is drawn in one or the other.
+        deep, rim = h['deep'][mine] * SLICES, 0.006 * SLICES / (SIDE * 2**layer)
+        slices = [np.clip(np.floor(deep + e).astype(int), 0, SLICES - 1) for e in (-rim, rim)]
+        both = np.concatenate([np.arange(len(of)), np.flatnonzero(slices[0] != slices[1])])
+        cut = np.concatenate([slices[0], slices[1][both[len(of) :]]])
+        names, own = np.unique(of[both] * SLICES + cut, return_inverse=True)
+        looked, wrong = np.bincount(own), np.bincount(own, off[both])
+        some = np.flatnonzero((looked >= ENOUGH) & (wrong > WRONG * looked))
+        if len(some):
+            new = np.full(len(names), -1)
+            new[some] = np.arange(len(some))
+            those = np.flatnonzero(new[own] >= 0)
+            o, b = new[own[those]], both[those]
+            good, V, lit = folded(o, len(some), u[b], v[b], worth[w[b]], T[w[b]], facing[w[b]])
+            one = mine[b[np.unique(o, return_index=True)[1]]]
+            result.update({f'{layer}-more-block': h['block'][one], f'{layer}-more-way': h['way'][one], f'{layer}-more-bit': h['bit'][one], f'{layer}-more-slice': names[some] % SLICES, f'{layer}-more-V': V.astype('f2')})
+        tell('layer', layer, len(used), 'tiles traced anew,', len(some), 'second faces, for', int(off[both][np.isin(own, some)].sum()), 'of', int(off.sum()), 'looks that were still wrong')
     os.makedirs(out, exist_ok=True)
     np.savez_compressed(f'{out}/heal-{x}-{z}', **result)
     tell('done')

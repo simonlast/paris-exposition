@@ -20,6 +20,8 @@ LAMP = (np.pi / (1.23 * SKY @ [.2126, .7152, .0722]) / np.array([5.312, 4.639, 3
 # them came out nearly black. On A46147S and A46201 the ground of the groves shows clearly, so
 # the light meets four leaves in ten. The drawn shadows leave some out for the same reason.
 LEAVES = .4
+# Houses of the city are marked so: solid, but without stored light of their own (tools/exportBounce.js).
+CITY = 4
 def load(keep):
     global tris, albedo, leaf, both, scene
     k = np.load(keep) if isinstance(keep, str) else keep

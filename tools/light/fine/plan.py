@@ -36,7 +36,7 @@ def squares(mend=False):
     leaves = np.memmap(C.SRC + '/leaves.bin', 'u1', 'r')
     count = np.zeros((64, 64))
     for a in range(0, len(corners), 4_000_000):
-        p = np.asarray(corners[a : a + 4_000_000, 0])[leaves[a : a + 4_000_000] != 1]
+        p = np.asarray(corners[a : a + 4_000_000, 0])[~np.isin(leaves[a : a + 4_000_000], (1, C.CITY))]
         at = np.floor((p[:, [0, 2]] - ORIGIN[[0, 2]]) / side)
         ok = np.isfinite(at).all(1) & (at >= 0).all(1) & (at < 64).all(1)
         np.add.at(count, tuple(at[ok].astype(int).T), 1)

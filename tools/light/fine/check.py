@@ -27,6 +27,19 @@ NEAR = [30, 70]
 SAYS = '{}: {:.2f} % without light, {:.2f} % sun wrong, {:.2f} % too black, {:.2f} % much darker than the truth, {:.2f} % much paler'
 
 
+def opened(index, table):
+    """The table of blocks, the words of each and its second faces. Old files have none of these."""
+    blocks, most = index[table:], int(index[:table].max(initial=0))
+    if len(blocks) == most * 64:
+        return index[:table], blocks.reshape(-1, 4), np.zeros((most, 4), 'u4')
+    blocks = blocks.reshape(-1, 17, 4)
+    return index[:table], blocks[:, 1:].reshape(-1, 4), blocks[:, 0]
+
+
+# A cube is cut into this many slices along the way its face looks, and a slice may hold a face of its own.
+SLICES = 4
+
+
 class Store:
     def __init__(self, folder):
         self.folder, self.held = folder, {}
@@ -53,7 +66,7 @@ class Store:
         grey = lambda b: np.asarray(Image.open(io.BytesIO(b)).convert('L'))
         table = -(-WIDE * high * WIDE * 6 // 4) * 4
         return dict(
-            ground=ground, high=high, table=index[:table], words=index[table:].reshape(-1, 4),
+            ground=ground, high=high, **dict(zip(('table', 'words', 'second'), opened(index, table))),
             bright=grey(parts[1]), sun=grey(parts[2]), edge=grey(parts[4]) if edges else None,
         )
 
@@ -83,10 +96,11 @@ class Store:
             w = one['words'][(slot - 1) * 16 + bit // 32]
             flag = np.uint32(1) << (bit % 32).astype('u4')
             has = (w[:, 0] & flag) != 0
-            k, w, flag = k[has], w[has], flag[has]
+            k, w, flag, slot, bit = k[has], w[has], flag[has], slot[has], bit[has]
+            f = r[k] - c[k]
+            w = self.second(one, w, slot, bit, flag, f[np.arange(len(k)), axis[k]])[0]
             before = lambda words: np.bitwise_count(words & (flag - np.uint32(1))).astype(int)
             t = w[:, 1].astype(int) + before(w[:, 0])
-            f = r[k] - c[k]
             u = np.where(axis[k] == 0, f[:, 1], f[:, 0])
             v = np.where(axis[k] == 2, f[:, 1], f[:, 2])
             row = one['bright'].shape[1] // 8
@@ -102,6 +116,17 @@ class Store:
                 sun[k[sharp]] = self.blend(one['edge'], at % wide * 32, part * tall + at // wide * 32, u[sharp] * 28, v[sharp] * 28)
             found[k] = True
         return bright, sun, found
+
+    @staticmethod
+    def second(one, w, slot, bit, flag, deep):
+        """The words of the slice that a point lies in, where that has a face of its own, and which have."""
+        its = one['second'][slot - 1, np.minimum((deep * SLICES).astype(int), SLICES - 1)].astype(int)
+        there = np.flatnonzero(its)
+        other = one['words'][(its[there] - 1) * 16 + bit[there] // 32]
+        has = (other[:, 0] & flag[there]) != 0
+        w, own = w.copy(), np.zeros(len(w), bool)
+        w[there[has]], own[there[has]] = other[has], True
+        return w, own
 
     @staticmethod
     def blend(a, X, Y, u, v):

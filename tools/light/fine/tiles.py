@@ -59,7 +59,7 @@ def covered(ids, dims, lo, h):
     for s in range(0, len(P), 2000000):
         d = -D[s:s + 2000000]; o = C.scene.run(P[s:s + 2000000], d, output=1); pr = o['primID'].astype('i8')
         k = np.flatnonzero((pr >= 0) & (o['tfar'] < left[s:s + 2000000])); tr = C.tris[pr[k]]
-        m = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]); out[s + k] = ((m * d[k]).sum(1) > 0) & (C.leaf[pr[k]] != 1) & (~C.both[pr[k]] | C.stone[pr[k]])
+        m = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]); out[s + k] = ((m * d[k]).sum(1) > 0) & (C.leaf[pr[k]] != 1) & (C.leaf[pr[k]] != C.CITY) & (~C.both[pr[k]] | C.stone[pr[k]])
     return out
 def behind(cover, ok, light):
     """Those of them that are much darker than the open spots of their tile. Ground under a bench stays."""
@@ -77,7 +77,7 @@ def spots(ids, dims, lo, h, M=8):
         hit = (pr >= 0) & (t <= left[live]); live, pr, t = live[hit], pr[hit], t[hit]
         if not len(live): break
         tr = C.tris[pr]; m = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]); m /= np.maximum(1e-12, np.linalg.norm(m, axis=1))[:, None]
-        m[C.both[pr] & ((m * D[live]).sum(1) > 0)] *= -1; good = ((m * D[live]).sum(1) < -.3) & (C.leaf[pr] != 1) & ~C.stone[pr]
+        m[C.both[pr] & ((m * D[live]).sum(1) > 0)] *= -1; good = ((m * D[live]).sum(1) < -.3) & (C.leaf[pr] != 1) & (C.leaf[pr] != C.CITY) & ~C.stone[pr]
         x = live[good]; at[x] = q[x] + D[x] * t[good, None]; nn[x] = m[good]; ok[x] = True
         q[live] += D[live] * (t + 5e-4)[:, None]; left[live] -= t + 5e-4; live = live[~good]
     return at, nn, ok
@@ -174,7 +174,7 @@ if __name__ == '__main__':
     load(keep)
     C.stone = (np.abs(C.albedo - np.array([.36, .32, .26])).max(1) < .004)
     t = time.time(); c0, c1 = C.tris.min(1), C.tris.max(1)
-    near = ((c1 > lo) & (c0 < hi)).all(1) & (C.leaf != 1) & ~C.stone
+    near = ((c1 > lo) & (c0 < hi)).all(1) & (C.leaf != 1) & (C.leaf != C.CITY) & ~C.stone
     ids, dims = cells(C.tris[near], lo, hi, h, np.random.default_rng(1))
     at, nn, ok = spots(ids, dims, lo, h)
     some = ok.reshape(-1, 64).any(1); clipped = ids[~some]; ids = ids[some]; k = np.repeat(some, 64); at, nn, ok = at[k], nn[k], ok[k]

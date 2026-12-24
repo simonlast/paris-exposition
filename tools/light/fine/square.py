@@ -91,7 +91,7 @@ def main(x, z, out, paths=64):
     lo = np.array([ORIGIN[0] + x * side, ORIGIN[1], ORIGIN[2] + z * side])
     hi = np.array([lo[0] + side, HIGH, lo[2] + side])
     c0, c1 = C.tris.min(1), C.tris.max(1)
-    mine = ((c1 > lo) & (c0 < hi)).all(1) & (C.leaf != 1) & ~C.stone
+    mine = ((c1 > lo) & (c0 < hi)).all(1) & (C.leaf != 1) & (C.leaf != C.CITY) & ~C.stone
     own = C.tris[mine]
     if not len(own):
         return tell('nothing here')

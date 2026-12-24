@@ -388,9 +388,17 @@ export function fineGLSL() {
     int slot=int(fineTexel(from+(i>>2))[i&3]);
     if(slot==0) return false;
     int bit=((c.x&7)*8+(c.y&7))*8+(c.z&7);
-    uvec4 w=fineTexel(from+${(wide * wide * 6) / 4}*high+(slot-1)*16+(bit>>5));
+    from+=${(wide * wide * 6) / 4}*high;
+    // A block has one number for each quarter of its cubes, then 16 rows of flags and counts.
+    uvec4 w=fineTexel(from+(slot-1)*17+1+(bit>>5));
     uint flag=1u<<uint(bit&31);
     if((w.x&flag)==0u) return false;
+    // Where two faces lie one behind the other in a cube, the quarter knows the second.
+    int second=int(fineTexel(from+(slot-1)*17)[int(min(3.,(r[axis]-float(c[axis]))*4.))]);
+    if(second!=0){
+      uvec4 own=fineTexel(from+(second-1)*17+1+(bit>>5));
+      if((own.x&flag)!=0u) w=own;
+    }
     int k=int(s.y+w.y)+fineCount(w.x&(flag-1u));
     r-=vec3(c);
     vec2 spot=axis==0 ? r.yz : axis==1 ? r.xz : r.xy;
