@@ -18,3 +18,9 @@ aws s3api list-objects-v2 --bucket "$bucket" "${home[@]}" --query 'Contents[].Ke
 missing=$(ls dist-shapes | sort | comm -23 - /tmp/there | wc -l)
 echo "$(ls dist-shapes | wc -l) shapes files, $missing missing"
 [ "$missing" = 0 ]
+# Where each shape lies in them, for the next machine that would cut it (tools/cutBefore.mjs).
+if [ -f dist-shapes.json ]; then
+  aws s3 cp dist-shapes.json "s3://$bucket/cuts.json" "${home[@]}" --only-show-errors \
+    --content-type application/json --cache-control no-cache ||
+    echo 'The list of cut shapes could not be sent. The next build cuts them again.'
+fi

@@ -61,9 +61,21 @@ export async function drawPieces(canvas, context, read, wait) {
     )
     mesh.rotation.set(i, 2 * i, 0)
     mesh.scale.setScalar(0.7 + (i % 5) / 8)
+    // Some are turned left to right, and their triangles go the other way round.
+    if (i % 4 > 1) mesh.scale.x *= -1
   }
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
+  const stand = ([, x, y, z, yaw]) => {
+    camera.position.set(x, y, z)
+    camera.rotation.set(-0.15, yaw, 0)
+    camera.updateMatrixWorld()
+  }
+  // As three.js draws it by itself.
+  stand(places[0])
+  renderer.render(scene, camera)
+  const plain = Array.from(await read(wide, high))
+  renderer.shadowMap.needsUpdate = true
 
   const joined = joinParts(renderer, scene, { fine: true })
   while (joined.send(48e6));
@@ -76,10 +88,9 @@ export async function drawPieces(canvas, context, read, wait) {
     joined.done()
   }
   const pictures = {}
-  for (const [name, x, y, z, yaw] of places) {
-    camera.position.set(x, y, z)
-    camera.rotation.set(-0.15, yaw, 0)
-    camera.updateMatrixWorld()
+  for (const place of places) {
+    const [name, x] = place
+    stand(place)
     // Finer pieces come a few frames after they are missed, and the shadow follows.
     for (let still = 0, k = 0; still < 3; k++) {
       if (k > 200) throw Error('The pieces never settle')
@@ -98,6 +109,14 @@ export async function drawPieces(canvas, context, read, wait) {
       draw()
     }
     pictures[name] = Array.from(await read(wide, high))
+    if (place === places[0]) {
+      let off = 0
+      for (let i = 0; i < plain.length; i += 4)
+        if ([0, 1, 2].some((k) => Math.abs(plain[i + k] - pictures[name][i + k]) > 24)) off++
+      const share = (400 * off) / plain.length
+      console.info(`${name}: ${share.toFixed(2)} % of the pixels are unlike those of three.js alone`)
+      if (share > 2) console.error('Pieces look unlike the whole shapes')
+    }
     // Only the card finds out which triangles show.
     const told = joined.told()
     if (told) {

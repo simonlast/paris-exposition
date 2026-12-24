@@ -2,7 +2,7 @@ import * as T from 'three'
 import { unlaced } from './unlaced.ts'
 import { probe } from './switches.ts'
 import type { Repeats } from './again.ts'
-import { aim, inView, placedAt, type Placed, type View } from './aim.ts'
+import { aim, boxMoved, inView, placedAt, type Placed, type View } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
 import type { Card } from './gl.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
@@ -32,6 +32,8 @@ const withCamera = [
   'normalMatrix',
   'directionalLights[0].direction',
   'hemisphereLights[0].direction',
+  // Where the picture lies in the window, and how large it is (dots.ts).
+  'dotView',
 ]
 
 // A finish that draws copies reads instanceMatrix. Any other reads modelMatrix.
@@ -544,7 +546,7 @@ const e = new T.Matrix4(),
   round = new T.Box3(),
   middle = new T.Vector3()
 function copyBox(shape: T.Box3, array: ArrayLike<number>, i: number) {
-  return shape.clone().applyMatrix4(e.fromArray(array, i * 16))
+  return boxMoved(shape, e.fromArray(array, i * 16), new T.Box3())
 }
 
 // Divide the copies of a part into pieces that are chosen together. A larger part
@@ -1815,7 +1817,7 @@ export function joinParts(
       writeCopy(texture.image.data as Float32Array, row, 0, world.elements)
       renew(texture, row, 16)
       box.makeEmpty()
-      for (const cut of cuts) box.union(round.copy(cut).applyMatrix4(world))
+      for (const cut of cuts) box.union(boxMoved(cut, world, round))
       box.expandByScalar(0.005)
       all.moved(thing)
       chooser!.move(group, copy, world.elements)
@@ -2169,13 +2171,11 @@ export function joinParts(
         const many = item.refill ? item.refill.set.instanceMatrix.count : group.copies[i]
         for (let copy = 0; copy < many; copy++) {
           const row = Math.abs(base) + copy * (base < 0 ? 5 : 4)
-          const place = new T.Matrix4().set(
-            ...(Array.from(data.subarray(4 * row, 4 * row + 12)) as Parameters<T.Matrix4['set']>),
-          )
-          place.elements[3] = place.elements[7] = place.elements[11] = 0
-          place.elements[15] = 1
+          const place = new T.Matrix4()
+          for (let r = 0; r < 3; r++)
+            for (let c = 0; c < 4; c++) place.elements[4 * c + r] = data[4 * (row + r) + c]
           const box = new T.Box3()
-          for (const cut of item.whole.cuts) box.union(round.copy(cut.box).applyMatrix4(place))
+          for (const cut of item.whole.cuts) box.union(boxMoved(cut.box, place, round))
           steps.push(placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005)))
         }
       }
@@ -2472,6 +2472,14 @@ export function joinParts(
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
     },
+    /** Fetch some of what that place needs, while no picture is drawn. */
+    fetchAhead() {
+      if (!views || !visitor || !going) return
+      frames++
+      store?.load(4e6, 2)
+      lookAhead(visitor)
+      gl.flush()
+    },
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
     surrounded: () => !chooser || chooser.surrounded(),
     /** What the card chose a moment ago, if it does. */
@@ -2480,18 +2488,30 @@ export function joinParts(
     sunTold: () => views?.sun.told,
     /**
      * How the last part of a map in `byParts` is doing: whether the card has told what it
-     * lacks, whether all of that has come since, and whether it lacked nothing. Nothing where
-     * the card does not choose, as there every part is whole at once.
+     * lacks, whether all of that has come since, and whether it lacked nothing. It is `exact`
+     * unless little room made it coarser or a list was too short. Nothing where the card does
+     * not choose, as there every part is whole at once.
      */
     partOf(camera: T.Camera) {
       if (!views) return
       const seen = views.parts.get(camera)
       // It comes with the first part that is drawn.
-      if (!seen) return { known: false, whole: false, came: true }
+      if (!seen) return { known: false, whole: false, exact: true, full: false, came: true }
       const { told } = seen
       const known = told.frame === told.chosen
-      return { known, whole: known && !told.missed && !told.rough && !told.short, came: !seen.lacks() }
+      const { missed, rough, short, cut, strain } = told
+      return {
+        known,
+        whole: known && !missed && !rough && !short,
+        exact: strain === 1 && !cut,
+        // It would stay so if it was drawn again.
+        full: cut || store!.strain > 1,
+        // What is rough and was not missed is on its way for somebody else.
+        came: !seen.lacks() && (!rough || !!missed),
+      }
     },
+    /** Only maps in `byParts` are drawn from now on, and each part may take all the room there is. */
+    onlyParts: () => chooser?.onlyParts(),
     /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
     sunBehind: () => !!views && behindOf(views.sun.told),
     chooser: () => chooser,

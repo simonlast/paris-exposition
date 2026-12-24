@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { arrive } from '../arrive.ts'
+import { unzipBeside } from '../beside.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
 import { galleryAt } from '../model.ts'
 import { onlyOnCard } from './pictures.ts'
@@ -15,10 +15,7 @@ const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
 const count = nx * ny * nz
 
 export async function loadBounce(url: string) {
-  const response = await arrive(url)
-  if (!response.ok || !response.body) throw Error('Cannot load bounced light')
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
-  const planes = new Uint8Array(await new Response(stream).arrayBuffer())
+  const planes = await unzipBeside(url)
   if (planes.length !== count * 10) throw Error('Invalid bounced light volume')
   // Interleave the compressed byte planes. The three parts lie side by side in x, so that
   // a finish spends one picture on them and not three. The last two use three channels.

@@ -59,8 +59,16 @@ export function judge(condition: string, told: Told): boolean | string {
   return any()
 }
 
-// Cut a text into statements, one an entry, and leave out what is switched off.
-export function statements(text: string, flags: Names, unset: ReadonlySet<string>): string[] {
+// Hundreds of finishes come to a few texts and flags, and a text has a hundred thousand letters.
+const cut = new Map<string, readonly string[]>()
+/** Cut a text into statements, one an entry, and leave out what is switched off. */
+export function statements(text: string, flags: Names, unset: ReadonlySet<string>) {
+  const key = JSON.stringify([[...flags], [...unset]]) + text
+  let found = cut.get(key)
+  if (!found) cut.set(key, (found = cutUp(text, flags, unset)))
+  return found
+}
+function cutUp(text: string, flags: Names, unset: ReadonlySet<string>): string[] {
   const told = { flags: new Map(flags), unset: new Set(unset) }
   const out: string[] = []
   // For each open condition: whether it is decided here, and whether this part counts.
@@ -165,7 +173,7 @@ const depth = (line: string) =>
   line.startsWith('#') ? 0 : (line.match(/\{/g)?.length ?? 0) - (line.match(/\}/g)?.length ?? 0)
 
 // Put each block, and each condition that is still open, into one entry.
-function blocks(lines: string[]) {
+function blocks(lines: readonly string[]) {
   const out: string[] = []
   let deep = 0,
     begin = 0
@@ -188,7 +196,7 @@ function blocks(lines: string[]) {
 }
 
 /** The first of the finishes that are to share a shader. */
-export function blendOf(lines: string[]): Blend {
+export function blendOf(lines: readonly string[]): Blend {
   const tops = blocks(lines).map((text): Top => {
     const end = text.indexOf('{')
     if (text.startsWith('#') || end < 0 || !/\)\s*$/.test(text.slice(0, end)) || !text.endsWith('\n}'))
@@ -259,7 +267,7 @@ const said = (text: string) => {
  * Lay one more finish beside those already joined, or nothing if more than so many
  * statements differ or a name means two things.
  */
-export function add({ tops, count }: Blend, more: string[], most: number): Blend | undefined {
+export function add({ tops, count }: Blend, more: readonly string[], most: number): Blend | undefined {
   const own = 1 << count
   const out = tops.map((top) => ({ ...top }))
   const at = new Map(out.map((top) => [top.text, top]))
@@ -414,9 +422,9 @@ export type Shared = Code & {
   /** What the others tell their part of the shader. */
   uniforms: Record<string, T.IUniform>
 }
-type Read = { v: string[]; f: string[]; uniforms: Record<string, T.IUniform>; apart: string }
+type Read = { v: readonly string[]; f: readonly string[]; uniforms: Record<string, T.IUniform>; apart: string }
 
-const drops = (lines: string[]) => lines.filter((line) => /\bdiscard\b|gl_FragDepth/.test(line)).length
+const drops = (lines: readonly string[]) => lines.filter((line) => /\bdiscard\b|gl_FragDepth/.test(line)).length
 function read(
   { material: m, geometry, layout, copied, colour, apart }: Drawn,
   renderer: T.WebGLRenderer,
@@ -520,6 +528,7 @@ export function share<K>(drawn: Map<K, Drawn>, renderer: T.WebGLRenderer, most =
     })
     if (!joined) list.push({ v: blendOf(found.v), f: blendOf(found.f), kinds: [kind] })
   }
+  cut.clear()
   const answer = new Map<K, Shared>()
   for (const { text, kinds } of [...all.values()].flat()) {
     if (!text) continue

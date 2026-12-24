@@ -22,7 +22,7 @@ test('Files come a few at a time, and one that fails is asked for again', async 
   })
   const fetched = fetcher(4, async () => {})
   const names = Array.from({ length: 20 }, (_, i) => String(i))
-  const [gone, ...came] = await Promise.allSettled(['gone', ...names].map(fetched))
+  const [gone, ...came] = await Promise.allSettled(['gone', ...names].map((name) => fetched(name)))
   assert.equal(gone.status, 'rejected')
   assert.deepEqual(
     came.map(({ value }) => Buffer.from(value).toString()),
@@ -30,4 +30,18 @@ test('Files come a few at a time, and one that fails is asked for again', async 
   )
   assert.equal(most, 4)
   assert.deepEqual([asked.get('3'), asked.get('5'), asked.get('7')], [3, 2, 1])
+})
+
+test('A part of a file comes as it is, also from a server that only sends whole ones', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  const file = Buffer.from('0123456789')
+  t.mock.method(globalThis, 'fetch', async (url, { headers }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    if (url === 'whole') return new Response(file)
+    return new Response(file.subarray(from, url === 'short' ? to : to + 1), { status: 206 })
+  })
+  const fetched = fetcher(2, async () => {})
+  for (const url of ['parts', 'whole'])
+    assert.equal(Buffer.from(await fetched(url, [3, 7])).toString(), '3456')
+  await assert.rejects(fetched('short', [3, 7]))
 })

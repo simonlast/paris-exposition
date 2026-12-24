@@ -5,6 +5,7 @@ import { eyeCover } from './renderer/cover.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
+import { expectShapes } from './workshop/arrivals.ts'
 import { openWorkshop } from './workshop/index.ts'
 import { finishFinePlants, lateBeds, openWithoutFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
@@ -21,14 +22,13 @@ import { fineUniforms, fineWalk, loadFine } from './renderer/fine'
 import { loadFloor } from './renderer/floor'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
-import { foliageTexture } from './foliage'
+import { foliageTexture, grownTrees } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
 import { lampShadow } from './bridgeLights'
 import { sunOnly } from './renderer/cast'
 import { housed, prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
-import { again } from './arrive.ts'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { poolPictures } from './renderer/around.ts'
@@ -45,7 +45,7 @@ import {
 import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
-import { lightPlate } from './lightPlates'
+import { lightComes, lightPlate } from './lightPlates'
 import { exposed, parisLight } from './parisLight'
 import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
@@ -59,7 +59,8 @@ import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
 import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
-import { unzip } from './workshop/stored'
+import { again, unzip } from './arrive.ts'
+import { unzipBeside } from './beside.ts'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
 import { openSmall } from './renderer/pictures'
@@ -69,7 +70,7 @@ import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
 import { byWebGPU, core, cutting } from './renderer/cutting'
-import { shadeInView } from './renderer/shadeInView'
+import { fairSquares, shadeInView } from './renderer/shadeInView'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -97,19 +98,41 @@ export async function world(
   // Pieces are cut from whole shapes, so it needs them all.
   const leanly = !!core && !!lean.length && !probe?.full
   const workshop = openWorkshop(undefined, leanly ? { files: lean } : {})
-  // Shapes that were cut when the site was built. Whatever is missing there is cut here.
-  const opened =
-    core && pieces.length
-      ? unzip(pieces[0]).then(async (first) => {
-          const { reads, ahead } = readingApart(pieces, first)
-          const library = await openLibrary(async (i) => (i ? unzip(pieces[i]) : first), { reads })
-          return { ...library, ahead }
-        })
-      : undefined
+  if (leanly) expectShapes(workshop.unpacked)
   if (opening) {
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
   }
+  // Workers need seconds to make the wood of the trees.
+  const growing = grownTrees()
+  // Building can't begin without these, so they have the line to themselves at first. A file
+  // that can come while the page builds waits for them.
+  const begins = Promise.all([
+    streetMaterials(),
+    loadGilding(),
+    loadForms(),
+    loadFloor(),
+    loadCity(),
+    loadFine(),
+  ])
+  const fair = Promise.all([
+    again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
+    loadReliefs(),
+    again(loadCloth),
+  ])
+  const carved = loadSculpture(opening, lightStatues)
+  const behind = <R>(get: () => Promise<R>) => begins.then(get)
+  // Shapes that were cut when the site was built. Whatever is missing there is cut here.
+  const opened = behind(async () => {
+    if (!core || !pieces.length) return
+    const first = await unzipBeside(pieces[0])
+    const { reads, ahead } = readingApart(pieces, first)
+    const library = await openLibrary(async (i) => (i ? unzip(pieces[i]) : first), { reads })
+    return { ...library, ahead }
+  })
+  const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceURL)]))
+  // Whoever waits for them hears what went wrong. Until then nobody else need complain.
+  for (const one of [growing, begins, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const over = byWebGPU ? await openCard(canvas) : undefined
@@ -125,22 +148,9 @@ export async function world(
     renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
-  const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
-    await Promise.all([
-      streetMaterials(),
-      again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
-      foliageTexture(renderer),
-      loadShelter(shelterURL),
-      loadBounce(bounceURL),
-      loadGilding(),
-      reverse ? null : loadLighting(),
-      loadForms(),
-      loadCity(),
-      loadReliefs(),
-      loadSculpture(opening, lightStatues, undefined, leanly ? workshop.unpacked : undefined),
-      again(loadCloth),
-      Promise.all([loadFloor(), loadFine()]),
-    ])
+  const green = foliageTexture(renderer, growing)
+  green.catch(() => {})
+  const [[finishes, gilding], install] = await Promise.all([begins, reverse ? null : loadLighting()])
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()
@@ -206,12 +216,14 @@ export async function world(
   const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
   const { updateLamps, selectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
+  const [visibility] = await fair
   const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   probe?.begin('workshop wait')
   // Whoever has lost the line hears it now, not after the pavilions are built as well.
-  await Promise.all([workshop.done, iron.arrived()])
+  const leaves = await green
+  const [casts] = await Promise.all([carved, workshop.done, iron.arrived(), leaves.limbs])
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   const statues = sculpture(scene, casts)
@@ -226,6 +238,9 @@ export async function world(
   scene.add(...jets.meshes)
   const aroundPools = poolPictures(scene)
   drawAlike(scene)
+  probe?.begin('volumes wait')
+  const [shelter, bounce] = await volumes
+  probe?.end()
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
   const frustum = new T.Frustum(),
@@ -260,6 +275,27 @@ export async function world(
   ]
   const stale: (() => void)[] = []
   let siteWaits = false
+  // Whether anybody sees what is drawn. A photograph's view waits until it is complete, but
+  // no longer than so many milliseconds.
+  let shown = true
+  const patience = 25_000
+  // Goes on with the large shadow map where it falls into a photograph, and tells whether
+  // something is left to do there. The city around the fair stays as it is until later.
+  function stepShade() {
+    const view = new T.Frustum().setFromProjectionMatrix(projection)
+    const sunward = sun.position.clone().sub(sun.target.position).normalize()
+    const left = () =>
+      shadeInView(site.uniforms, sunward, view, camera.position).find(
+        ({ i }) => i < fairSquares && !site.squares()[i].done,
+      )
+    const next = left()
+    if (!next) return false
+    // It takes the square nearest to the eye, as fine as that is far away. From right above
+    // this one, as high as the camera is away, that is this one.
+    const { middle } = next
+    middle.y += middle.distanceTo(camera.position)
+    return stepSite(renderer, scene, middle, joined?.partOf, true) && !!left()
+  }
   // Set once the large shadow map has all that a photograph shows of it.
   let shaded = false
   // From here on the parts are drawn together. They keep their own switches.
@@ -351,6 +387,8 @@ export async function world(
     })
   probe?.end()
   let mirrorTime = -Infinity
+  // Whether a mirror was drawn before its shapes were there.
+  let mirrorsWait = false
   let unsharp = false
   const renewWindows = () => {
     reflectWindows.renew()
@@ -445,7 +483,7 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
-    kept?.step(camera, canvas.height)
+    kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
     late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(lens && lens.eye < 120 ? 0 : v.y)
@@ -553,7 +591,11 @@ export async function world(
       renewSite()
     }
     // The large map gets its shapes a part at a time, once the view has its own.
-    siteWaits = !(lens && shaded) && stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
+    siteWaits =
+      !(lens && shaded) &&
+      (lens && !shown
+        ? rough() || stepShade()
+        : stepSite(renderer, scene, camera.position, joined?.partOf, !rough()))
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
@@ -562,7 +604,7 @@ export async function world(
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
-    const again = !!joined?.mirrorsLate()
+    const again = (mirrorsWait = !!joined?.mirrorsLate())
     if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     if (!lens?.id) air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
@@ -737,20 +779,44 @@ export async function world(
     }
     library.ahead(150e6)
   }
+  // Whether a photograph's view has all that shows in it. What is missing comes by and by, and
+  // to see it come is no pleasure, so nobody sees that view before.
+  const whole = (id: string) => {
+    if (stills < (library ? answers : 1) || rough()) return false
+    // The last small steps come within a moment, unless there is no room for them.
+    smooth ??= performance.now()
+    if (library && joined?.told()?.missed && performance.now() - smooth < 2000) return false
+    if (siteWaits || mirrorsWait || unsharp || poolsLeft || stale.length) return false
+    return !(kept && !kept.sharpest()) && !lightComes(id)
+  }
   // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
   // of its pieces are there.
   let last = '',
     stills = 0,
+    since = 0,
+    smooth: number | undefined,
     asked = false
   const drawn: typeof draw = (...now) => {
-    draw(...now)
-    if (!library) return
     const [v, , lens] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
-    if (here !== last) stills = 0
+    if (here !== last) {
+      stills = 0
+      since = performance.now()
+      smooth = undefined
+      shown = !lens
+    }
     last = here
-    if (asked || stills++ >= (siteWaits ? 3000 : 600)) return
-    if (stills >= answers && !rough() && !siteWaits) return
+    // Once only shadows are missing the picture need not be drawn for each step of them.
+    const drew = shown || !siteWaits || stills < answers || rough()
+    if (drew) draw(...now)
+    else siteWaits = stepShade()
+    if (!shown) {
+      joined?.store()?.load(64e6)
+      shown = (drew && whole(lens!.id)) || performance.now() - since > patience
+    }
+    if (!library && shown) return
+    if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
+    if (stills >= answers && !rough() && !siteWaits && shown) return
     asked = true
     const again = () => {
       asked = false
@@ -761,6 +827,18 @@ export async function world(
   const expect = (v: View) => {
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
+  }
+  // Goes on while no picture is drawn, as in the archive or beside a photograph at rest.
+  let fetching = 0
+  /** Fetch what a view needs that may be opened next. */
+  async function foresee(v: View) {
+    if (!library || !shown) return
+    expect(v)
+    const mine = ++fetching
+    for (let n = 0; n < 120 && mine === fetching && shown; n++) {
+      joined?.fetchAhead()
+      await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 16))])
+    }
   }
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
@@ -791,6 +869,7 @@ export async function world(
     sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
     drawSite(renderer, true)
     const read = depthReader(renderer, site.squares()[0].size)
+    joined?.onlyParts()
     const kept = new Set<number>()
     // What nobody asks for again within some frames is no longer sent for, and only a part that is
     // drawn asks. So once nothing is on its way there is nothing left to wait for.
@@ -812,5 +891,16 @@ export async function world(
         }
     }
   }
-  return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shades, shade, traced })
+  return Object.assign(drawn, {
+    settled: () => refined,
+    kept,
+    expect,
+    foresee,
+    /** Whether the photograph's view drawn last is ready to be seen. */
+    shown: () => shown,
+    resting,
+    shades,
+    shade,
+    traced,
+  })
 }

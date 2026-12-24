@@ -28,8 +28,13 @@ const others = new Set([
   'src/marquetry/ahead.ts',
   'src/renderer/shadow.ts',
   'src/world.ts',
+  'src/marquetry/files.ts',
+  'src/marquetry/library.ts',
+  'src/marquetry/library.worker.ts',
+  'tools/cutBefore.mjs',
   'tools/library.mjs',
   'tools/makeLibrary.mjs',
+  'tools/pieces.mjs',
 ])
 export const cutFrom = () =>
   Object.entries(JSON.parse(readFileSync(list)))
@@ -40,7 +45,12 @@ export const cutFrom = () =>
 // an hour of drawing one without a graphics card. Never for a site.
 const near = process.env.LIBRARY === 'near' && !process.env.CI
 const unchanged = (files) => files.every(([file, mark]) => digestOf(file) === mark)
-const fits = () => existsSync(list) && (near || unchanged(cutFrom()))
+// How the shapes are laid out in files. It changes no shape, so whatever was drawn from them stays.
+const laidOut = () => {
+  const name = 'src/marquetry/library.ts'
+  return digestOf(name) === JSON.parse(readFileSync(list))[name]
+}
+const fits = () => existsSync(list) && (near || (laidOut() && unchanged(cutFrom())))
 /** One mark for all that went into the shapes of this machine. */
 export const shapesMark = () => digest(JSON.stringify(cutFrom()))
 
@@ -92,7 +102,7 @@ function takeShade() {
   if (existsSync(file)) {
     const { cut, ...made } = JSON.parse(readFileSync(file))
     // Two machines may name what went into the shapes in other ways, so each file is looked at.
-    if (near || (unchanged(cut) && made.by === translators())) {
+    if (near || (unchanged(cut.filter(([name]) => !others.has(name))) && made.by === translators())) {
       rmSync(shade, { recursive: true, force: true })
       cpSync(drawnBefore, shade, { recursive: true })
       writeFileSync(shadeList, JSON.stringify({ ...made, from: shapesMark() }))
@@ -182,6 +192,16 @@ export function library() {
         if (!existsSync(join(apart, name))) linkSync(join(folder, file), join(apart, name))
         return JSON.stringify(`${home}/${name}`)
       })
+      // So that the next machine need not cut them again (cutBefore.mjs).
+      const cuts = join(folder, 'cuts.json')
+      if (home && existsSync(cuts)) {
+        const told = JSON.parse(readFileSync(cuts))
+        const names = new Map(files.map((file, i) => [file, JSON.parse(away[i]).split('/').at(-1)]))
+        writeFileSync(
+          apart + '.json',
+          JSON.stringify({ ...told, files: told.files.map((file) => names.get(file)) }),
+        )
+      }
       return (
         (shaders
           ? `import shaders from ${JSON.stringify(join(folder, 'shade', shaders) + '?url&no-inline')}\n`

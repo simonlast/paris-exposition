@@ -7,9 +7,10 @@
 // Large pictures also arrive that way: first a small version, and the full one from
 // here, those in view first. Nothing needs to be told which pictures those are.
 import * as T from 'three'
+import { boxRound, plainNumbers } from '../geometry/numbers.ts'
 import { isEmptied, toldOf } from '../marquetry/apart.ts'
 import { carrier, portion, type Load } from './parts.ts'
-import { reads, slots } from './reads.ts'
+import { forgetTexts, reads, slots } from './reads.ts'
 import { again, few } from '../arrive.ts'
 import { cameFrom, decoded, originOf, packed, picture, sendTurn, starting } from './pictures.ts'
 
@@ -42,30 +43,57 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
     const told = toldOf(at, g.index, uv)
     return told && fromNumbers(told)
   }
-  const corner = (i: number) => (g.index ? g.index.getX(i) : i)
+  const index = g.index?.array
   const count = Math.floor((g.index ?? at).count / 3)
-  const [a, b, c, d] = [0, 1, 2, 3].map(() => new T.Vector3())
   const list: Place[] = []
+  // Where a corner lies, and which part of the picture it shows. Three asks for each number
+  // how it is kept, which takes far longer than the sums.
+  const placed = plainNumbers(at),
+    shown = plainNumbers(uv)
+  const reads = (a: typeof at, plain: typeof placed) =>
+    plain?.step === 1
+      ? (i: number, k: number) => plain.array[i * plain.size + k]
+      : (i: number, k: number) => a.getComponent(i, k)
+  const place = reads(at, placed),
+    show = reads(uv, shown)
   for (let start = 0; start < count; start += long) {
     const box = new T.Box3()
     const found: [number, number, number][] = []
     let largest = 0
-    for (let i = start; i < Math.min(count, start + long); i++) {
-      const [p, q, r] = [corner(3 * i), corner(3 * i + 1), corner(3 * i + 2)]
-      box.expandByPoint(a.fromBufferAttribute(at, p))
-      box.expandByPoint(b.fromBufferAttribute(at, q))
-      box.expandByPoint(c.fromBufferAttribute(at, r))
-      b.sub(a)
-      c.sub(a)
-      const area = d.crossVectors(b, c).length()
+    const end = Math.min(count, start + long)
+    const corners = Array.from({ length: 3 * (end - start) }, (_, i) =>
+      index ? index[3 * start + i] : 3 * start + i,
+    )
+    boxRound(box, at, corners)
+    for (let i = 0; i < corners.length; i += 3) {
+      const p = corners[i],
+        q = corners[i + 1],
+        r = corners[i + 2]
+      const x = place(p, 0),
+        y = place(p, 1),
+        z = place(p, 2)
+      const bx = place(q, 0) - x,
+        by = place(q, 1) - y,
+        bz = place(q, 2) - z
+      const cx = place(r, 0) - x,
+        cy = place(r, 1) - y,
+        cz = place(r, 2) - z
+      const nx = by * cz - bz * cy,
+        ny = bz * cx - bx * cz,
+        nz = bx * cy - by * cx
+      const area = Math.sqrt(nx * nx + ny * ny + nz * nz)
       if (!area) continue
       largest = Math.max(largest, area)
-      const crossing = [0, 1].map((k) => {
-        const from = uv.getComponent(p, k)
-        d.copy(c).multiplyScalar(uv.getComponent(q, k) - from)
-        return d.addScaledVector(b, from - uv.getComponent(r, k)).length() / area
-      })
-      found.push([area, crossing[0], crossing[1]])
+      const crossing = (k: number) => {
+        const from = show(p, k)
+        const s = show(q, k) - from,
+          t = from - show(r, k)
+        const dx = cx * s + bx * t,
+          dy = cy * s + by * t,
+          dz = cz * s + bz * t
+        return Math.sqrt(dx * dx + dy * dy + dz * dz) / area
+      }
+      found.push([area, crossing(0), crossing(1)])
     }
     // Slivers show nothing.
     const wide = found.filter(([area]) => area > 1e-4 * largest)
@@ -230,6 +258,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         }
       }
     })
+    forgetTexts()
   }
   // Keep the pictures of a finish whole.
   function leave(material: T.Material) {
@@ -526,22 +555,24 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const view = new T.Frustum(),
     across = new T.Matrix4()
   const told = { pictures: 0, whole: 0, bytes: 0, late: 0, waiting: 0 }
-  /** Called for each frame, before it is drawn. */
-  function step(camera: T.PerspectiveCamera, height: number, now = performance.now()) {
+  /** Called for each frame, before it is drawn. `unseen` says that nobody sees it, so all may go at once. */
+  function step(camera: T.PerspectiveCamera, height: number, now = performance.now(), unseen = false) {
     eye.setFromMatrixPosition(camera.matrixWorld)
     for (const [kept, job] of jobs) {
       if (!job) continue
-      if (send(job)) {
+      let whole = send(job)
+      while (unseen && !whole) whole = send(job)
+      if (whole) {
         job.image.close()
         jobs.delete(kept)
       }
-      break
+      if (!unseen) break
     }
-    sharpen(Math.min(0.1, (now - drawn) / 1000))
+    sharpen(unseen ? Infinity : Math.min(0.1, (now - drawn) / 1000))
     drawn = now
     if (jobs.size || blurred.size) globalThis.dispatchEvent?.(new Event('picture'))
     const focal = (camera.projectionMatrix.elements[5] * height) / 2
-    if (turn++ % 6) {
+    if (turn++ % 6 && !unseen) {
       // A still view is drawn once. Come back for what it lacks, also after a closer look.
       if (lacks || starting.size || eye.distanceTo(last) > 0.01 || focal > 1.01 * near)
         globalThis.dispatchEvent?.(new Event('picture'))
@@ -603,6 +634,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   /** Have the pictures ready before the visitor comes to a place. */
   const expect = (x: number, y: number, z: number) => void (ahead = new T.Vector3(x, y, z))
-  const keeper = { expect, open, look, leave, step, told, found, room }
+  /** Whether the view of the last frame has every picture as sharp as it needs. */
+  const sharpest = () => !lacks && !jobs.size && !blurred.size && !growing.size
+  const keeper = { expect, open, look, leave, step, told, found, room, sharpest }
   return keeper
 }

@@ -1,9 +1,11 @@
 import * as T from 'three'
-import { plainNumbers } from '../geometry/numbers.ts'
+import { fourthIsOne, plainNumbers } from '../geometry/numbers.ts'
 import { lampFinish } from '../bridgeLights.ts'
 import { lit, roomLight } from './roomLight.ts'
 import { unlit } from './sunlight.ts'
 import { followsFrom } from './later.ts'
+import { emptied, isEmptied, isOpaque, turned } from '../marquetry/apart.ts'
+import { probe } from './profiling.ts'
 
 // Chrome on a Mac keeps about 85 graphics pipelines ready, and a frame that
 // needs more loses 25 to 40 ms building them again. A pipeline is one program
@@ -337,42 +339,57 @@ const solids = new Map<Numbers, boolean>()
 function solid(a: Numbers) {
   let all = solids.get(a)
   if (all === undefined) {
-    all = true
-    const plain = plainNumbers(a)
-    if (plain) {
-      const { array, size, step } = plain
-      for (let i = 3; i < a.count * size && all; i += size) all = array[i] === step
-    } else for (let i = 0; i < a.count && all; i++) all = read(a, i, 3) === 1
+    const every = () => {
+      const plain = plainNumbers(a)
+      if (plain) return fourthIsOne(plain)
+      for (let i = 0; i < a.count; i++) if (read(a, i, 3) !== 1) return false
+      return true
+    }
+    all = empty(a) ? isOpaque(a) : aside(every)
     solids.set(a, all)
   }
   return all
 }
+// A build that looks which numbers the page needs has no use for hearing of these: the page
+// knows the answer without them.
+const aside = <R>(read: () => R) => (probe?.aside ? probe.aside(read) : read())
+const empty = (a: Numbers): a is T.BufferAttribute =>
+  a instanceof T.BufferAttribute && aside(() => isEmptied(a))
 
 // Copy numbers into another format.
 function convert(a: Numbers, data: Float32Array | Int16Array, size: number) {
   const whole = data instanceof Int16Array
-  const from = plainNumbers(a)
-  const own = from ? from.size : a.itemSize
-  const get = (i: number, k: number) => {
-    if (!from) return read(a, i, k)
-    const v = from.array[i * own + k]
-    return from.step === 1 ? v : Math.max(v / from.step, -1)
+  const { array, size: own, step } = plainNumbers(a) ?? {
+    array: Float64Array.from({ length: a.count * a.itemSize }, (_, i) =>
+      read(a, Math.floor(i / a.itemSize), i % a.itemSize),
+    ),
+    size: a.itemSize,
+    step: 1,
   }
+  const end = a.count * own
   // Lengths over one do not fit. Scale them all, which keeps every direction,
   // also between the corners.
   let longest = 1
-  if (whole)
-    for (let i = 0; i < a.count; i++)
-      for (let k = 0; k < own; k++) {
-        const v = Math.abs(get(i, k))
-        if (v > longest) longest = v
-      }
-  const held = Math.min(own, size)
-  for (let i = 0; i < a.count; i++)
-    for (let k = 0; k < held; k++) {
-      const v = get(i, k) / longest
-      data[i * size + k] = whole ? Math.round(v * 32767) : v
+  if (whole) {
+    for (let i = 0; i < end; i++) {
+      const v = Math.abs(array[i])
+      if (v > longest) longest = v
     }
+    if (step !== 1) longest = 1
+  }
+  const held = Math.min(own, size)
+  // Each case has a loop of its own, as this runs over tens of millions of numbers.
+  if (!whole)
+    for (let from = 0, to = 0; from < end; from += own, to += size)
+      for (let k = 0; k < held; k++)
+        data[to + k] = step === 1 ? array[from + k] : Math.max(array[from + k] / step, -1)
+  else if (step === 1)
+    for (let from = 0, to = 0; from < end; from += own, to += size)
+      for (let k = 0; k < held; k++) data[to + k] = Math.round((array[from + k] / longest) * 32767)
+  else
+    for (let from = 0, to = 0; from < end; from += own, to += size)
+      for (let k = 0; k < held; k++)
+        data[to + k] = Math.round(Math.max(array[from + k] / step, -1) * 32767)
 }
 
 // Bring the vertices of one program to one format. Two geometries may share an
@@ -407,7 +424,14 @@ function layouts(drawn: Drawn[]) {
             const data = new { Float32: Float32Array, Int16: Int16Array }[kind](a.count * size)
             b = new T.BufferAttribute(data, size, n)
             if (a instanceof T.BufferAttribute && format(a) === format(b)) b = a
-            else convert(a, data, size)
+            else {
+              if (empty(a)) {
+                const none = new { Float32: Float32Array, Int16: Int16Array }[kind](0)
+                b = emptied(new T.BufferAttribute(none, size, n), a.count)
+              } else aside(() => convert(a, data, size))
+              turned(b, a)
+              probe?.turned?.(a, b)
+            }
             converted.set(a, b)
             converted.set(b, b)
           }
