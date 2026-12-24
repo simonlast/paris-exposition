@@ -2259,6 +2259,7 @@ export function* joining(
     const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)!
       const { moves, bends, cuts } = item.whole
+      const travels = !!(item.carried || item.refill)
       begins.push(copies.length)
       const each = item.versions ? 1 : item.whole.cuts.length
       const steps: Placed[] = []
@@ -2275,7 +2276,7 @@ export function* joining(
             for (let c = 0; c < 3; c++)
               most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[4 + c] ** 2 + rows[8 + c] ** 2))
             copies.push({
-              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends },
+              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, travels },
               item: n,
             })
             continue

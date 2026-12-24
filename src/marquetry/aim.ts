@@ -15,6 +15,8 @@ export type Stood = Copy & {
   most: number
   moves?: number
   bends?: Bends
+  /** Whether it may ever stand elsewhere (`move`). */
+  travels?: boolean
 }
 /** The same with what is needed to look at it from the processor. */
 export type Placed = Copy & {
