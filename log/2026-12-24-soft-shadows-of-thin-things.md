@@ -53,3 +53,13 @@ A post casts a shadow whose edge is ragged close by, and cut off short where it 
 - **Why the check missed it:** the scene "the sun on a wall" never told the finish where the sun stands, so
   every face counted as turned away and the new code did not run there at all. It has the sun's place now, and
   leaves beside the wall. A scene for a new piece of shader must be looked at with that piece taken out as well.
+
+### Flecks of sun that end in steps (12:00 UTC)
+
+- On a wall under trees, dim flecks of sun had stepped outlines and thin cracks. In shade 16 of 48 samples are
+  taken first, and if none of them met the sun the rest were left out. A gap between leaves as small as one
+  dot of the map falls through between those 16, so its fleck ended along the dots. Now two in three have to agree,
+  unless the rings that look for what casts the shade met no sun either. Against all 48: 11,949 of 504,000 dots of the test
+  picture were off by four or more, now 780.
+- Did not work: letting the full count in only as fast as the first 16 brighten. No steps, but mottled shade.
+- It costs up to three times the samples in dappled shade, and nothing in full sun or plain shade. To be timed.
