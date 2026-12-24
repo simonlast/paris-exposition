@@ -1,3 +1,4 @@
+import { cutting } from './renderer/cutting.ts'
 import { jungmann } from './jungmann.ts'
 import { dimRoom, dimSide, dimWindow } from './dim'
 import { redfernWindow } from './redfernWindow.ts'
@@ -1401,7 +1402,8 @@ function block(
     }
   }
 }
-const displayRange = 45
+// Goods in pieces get simpler by themselves, and a window that fills at once is plain to see.
+const displayRange = cutting ? Infinity : 45
 export function street(scene: T.Scene, m: Finishes) {
   bridgeGround(scene, m, deck)
   const detail = detailSet(scene)

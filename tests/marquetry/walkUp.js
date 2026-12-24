@@ -1,11 +1,12 @@
 // A walk towards a front with fine ornament. Every view is held against one with 25 times the
-// dots and the finest version of everything, as is the change from one step to the next.
+// dots and the finest version of everything, unless a front says otherwise, as is the change from one step to the next.
 import * as T from 'three'
 import { stage } from '../../examples/marquetry/stage.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
 import { closeCity } from '../../src/kit.ts'
 import { keepFinest } from '../../src/renderer/finest.ts'
 import { boutiques } from '../../src/galerie/gallery.ts'
+import { loadStock } from '../../src/shopStock.ts'
 import { bridgeCandelabra, candelabraSeats } from '../../src/bridgeCandelabrum.ts'
 
 // A part of a window 900 dots high, with the lens of the walk.
@@ -34,6 +35,31 @@ const fronts = {
     from: 2.2,
     to: 6.8,
     wide: 2.6,
+  },
+  // The finest goods of the bridge, without their pane and woodwork, before a dark back. Their
+  // prints share one picture whose small sizes run together, in whatever way they are drawn. So
+  // they are held against the finest shapes with as many dots, not against a finer picture.
+  'goods of a bridge shop': {
+    async build(scene) {
+      const goods = await loadStock(new T.TextureLoader(), '/src/simultane.bin', '/src/simultane.webp')
+      const shop = new T.Group()
+      for (const { geometry, material } of goods) shop.add(new T.Mesh(geometry, material))
+      shop.scale.setScalar(6)
+      shop.rotation.y = -Math.PI / 2
+      shop.updateMatrixWorld(true)
+      const box = new T.Box3().setFromObject(shop)
+      const back = new T.Mesh(
+        new T.BoxGeometry(0.1, 4, 7),
+        new T.MeshStandardMaterial({ color: 0x4a4038 }),
+      )
+      back.position.set(box.max.x + 0.1, 2, 0)
+      scene.add(shop, back)
+    },
+    at: [0, 0],
+    from: 0.4,
+    to: 3,
+    wide: 4,
+    dots: 1,
   },
 }
 
@@ -128,7 +154,7 @@ export async function run(name, distances, show) {
     })
     shown.renderer.setSize(wide, high, false)
     await shown.ready
-    return { ...shown, ...it, film: film(shown.renderer, plain ? 5 : 1) }
+    return { ...shown, ...it, film: film(shown.renderer, plain ? (front.dots ?? 5) : 1) }
   }
   const look = ({ camera }, away) => {
     camera.position.set(x - away, eye, z)
