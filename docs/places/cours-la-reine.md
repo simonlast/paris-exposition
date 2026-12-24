@@ -62,6 +62,7 @@ The order to take these in is in [the record](../../critique/views/cours-la-rein
 - Alpes-Maritimes, Limoges: every inside is shut. No photograph shows one.
 - Polish court: only five of its panels are known, from A45681S and A45678S. The other bays stay plain and dark.
 - Monaco's fountain needs its crouching figure, about half a metre high (A46149). Its west side mirrors the east, and its river side is inferred.
+- Sweden's iron cauldrons by the avenue door are empty, as in A46148S, and stand on the middle step. The heads at the ends of their handles are left smooth: no plate shows what they are. The bench there is placed along its line in A46147S, its distance is inferred.
 - The Swedish door is shut (A45526). A45691 shows it open on a hall that cannot be seen.
 - Sweden's river side has a pale landing one step above the lawn, with a lamp in the hollow and iron hoops at its foot, measured from the left edge of A45691. How far the landing reaches is inferred (`riverLanding`). The same edge shows the right half of an iron seat with a stepped openwork back before the hall. Its other half, its depth and its legs cannot be seen, so it is left out.
 - The ceiling of the Swedish porch is blue like its wall (A45691).

@@ -163,7 +163,7 @@ function sweden(x: number, z: number, pad: number) {
     if (Math.hypot(Math.abs(x) - c, z + 5.8) > r - pad) return true
   }
   // Cauldrons beside the avenue door and the lamp on the river side.
-  if (z < -2 && [-2.9, -8.7].some((q) => Math.hypot(x - 6.36, z - q) < 0.5 + pad)) return true
+  if (z < -2 && [-3.25, -8.35].some((q) => Math.hypot(x - 6.36, z - q) < 0.5 + pad)) return true
   if (Math.hypot(x + 4.72, z + 7.4) < 0.3 + pad) return true
   // End piers of the open portico, its two shafts, bowls and lamps.
   if (z < 0.8 && Math.abs(x) > 4.7 - pad && box(x, z, -5.5, 5.5, -2.1, 0.75, pad)) return true
@@ -179,7 +179,7 @@ function sweden(x: number, z: number, pad: number) {
     box(x, z, -0.9, 0.56, 15.84, 18.06, pad - 0.15) ||
     box(x, z, 7.5, 8.15, 1.7, 2.35, pad - 0.15) ||
     box(x, z, 7.5, 8.05, 8.3, 14.6, pad - 0.15) ||
-    box(x, z, 7, 9.2, -3.25, -2.65, pad - 0.15) ||
+    box(x, z, 7.75, 9.95, -3.25, -2.65, pad - 0.15) ||
     Math.hypot(x - 5.24, z - 21.65) < 0.38 + pad ||
     Math.hypot(x - 4.84, z - 10.5) < 0.13 + pad ||
     Math.hypot(x + 5, z - 21.65) < 0.38 + pad ||
@@ -376,7 +376,9 @@ export function coursHeight(x: number, z: number) {
   // The landing on the river side and the steps to the shut door on the avenue.
   if (u < -3.4 && v > -9.4 && v < -3)
     return size.sweden * 0.32 * ramp(-u, 7.2, 7.5) * ramp(v, -3.45, -3.2)
-  if (u > 3.4 && v > -8.9 && v < -2.7) return size.sweden * 0.52 * ramp(u, 6.8, 7.7)
+  // The top step ends before the cauldrons, which stand one lower.
+  if (u > 3.4 && v > -8.9 && v < -2.7)
+    return size.sweden * 0.52 * ramp(u, 6.8, 7.7) * (2 / 3 + ramp(Math.abs(v + 5.8), 1.9, 2.1) / 3)
   return 0
 }
 
