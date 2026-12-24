@@ -8,8 +8,13 @@
 - Rays start from the dot that the page draws. Rays from the camera into the exported shapes miss the page's leaves and leave a ragged edge round everything near.
 - Water, the far city, clipped balls and grass blades come ready lit from the page. The tool draws the paint a second time at half strength: what does not change is ready lit, and the plate carries a mark for it.
 - Embree builds its tree at the first ray. With one ray before the workers are forked they share one tree: 4 GB instead of 13 for 85 million triangles, and faster.
+- Direction and place of each dot read from the page's own drawing, grain and folds included, and the drawn dots added to the shapes as a mesh. Reliefs, ribbed plaster and lamp balls are modelled by the light again.
+- Dividing out what a dot's direction and depth do to its light before the mean over neighbours, and putting it back after: shallow carving in shade stays readable.
+- A dark joint one dot wide keeps two fifths of the light beside it. Dark scraps between dots that come ready lit, such as a beam behind a mirroring pane, come ready lit too.
+- Blades of grass take the light of the ground they stand on. As leaves they gathered half of it from below the ground, and black specks lay on the lawn of A45551.
 
 ## Did not work
+- Directions from the exported shapes (live for half an hour in release 43): the frieze in A46160 went flat, black strokes stood in the panes and shutters of A45553, and the gable's edge was a dark stair. The export ends a hand earlier than the drawing there, and the ray went on into the house.
 - Guessing what is ready lit from dots as bright as their paint: white specks ran over the walls wherever the light happened to be 1.
 - Weighing neighbours against each dot's own first light while taking out the grain: a dot that no ray lit took nobody in and stayed black. Weigh against a first mean.
 - Light traced from the shapes of a study branch, laid on the shapes of the live site: trees and climbers that stand elsewhere show as ghosts. Trace from what is live.
