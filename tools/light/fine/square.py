@@ -51,12 +51,12 @@ def tiles_of(near_tris, lo, hi, h):
     return ids[some], ids[~some], dims, at[k], nn[k], ok[k]
 
 
-def traced(ids, dims, lo, h, at, nn, ok, moved, paths):
+def traced(ids, dims, lo, h, at, nn, ok, moved, lost, paths):
     p = at[ok] + nn[ok] * 0.012
     n = nn[ok]
     s, sky, back, ways = many(p, n, paths, tell=f'step {h}')
     lit = ~inside(p, n, np.maximum(sky.max(1), back.max(1)) + s)
-    hidden = behind(covered(ids, dims, lo, h) & ~moved, ok, light(np.concatenate([sky, back], 1)) @ LUMA)
+    hidden = behind((covered(ids, dims, lo, h) | lost) & ~moved, ok, light(np.concatenate([sky, back], 1)) @ LUMA)
     print('behind a face', int((hidden & lit).sum()), 'spots', flush=True)
     lit &= ~hidden
     q, m = p[lit], n[lit]
@@ -108,8 +108,8 @@ def main(x, z, out, paths=64):
     height = lo[1] + (ids1 // 6 // dims1[2] % dims1[1]) * 0.7
     thin = (height > 5) & (ok.reshape(-1, 64).mean(1) < 0.4)
     tell('layer 1:', len(ids1), 'tiles', int(ok.sum()), 'spots')
-    moved = shown(own, ids1, dims1, lo, 0.1, at, nn, ok, eyes, 85) if len(eyes) else np.zeros(len(ok), bool)
-    one, ok1, dark1 = traced(ids1, dims1, lo, 0.1, at, nn, ok, moved, paths)
+    moved, lost = shown(own, ids1, dims1, lo, 0.1, at, nn, ok, eyes, 85) if len(eyes) else np.zeros((2, len(ok)), bool)
+    one, ok1, dark1 = traced(ids1, dims1, lo, 0.1, at, nn, ok, moved, lost, paths)
     # Its shadows are drawn four times finer where one can see them from the ground.
     from_far = seen(at, nn, ok, eyes, 85) if len(eyes) else np.zeros(len(ids1), bool)
     # The finer sun is asked of the faces that the spots meet first, so not where many of them moved.
@@ -126,8 +126,8 @@ def main(x, z, out, paths=64):
         tell('layer 0:', len(ids0), 'tiles,', int(close.sum()), 'seen')
         if close.any():
             at, nn, ok = at[k], nn[k], ok[k]
-            moved = shown(own, ids0[close], dims0, lo, 0.05, at, nn, ok, eyes, 40)
-            zero, ok0, dark0 = traced(ids0[close], dims0, lo, 0.05, at, nn, ok, moved, paths)
+            moved, lost = shown(own, ids0[close], dims0, lo, 0.05, at, nn, ok, eyes, 40)
+            zero, ok0, dark0 = traced(ids0[close], dims0, lo, 0.05, at, nn, ok, moved, lost, paths)
             zero = lend(unbury(edges_of(zero, only=moved.reshape(-1, 64).sum(1) < 8), ok0, dark0), clipped0)
             tell('layer 0 done')
 

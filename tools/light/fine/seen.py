@@ -52,7 +52,8 @@ def seen(at, nn, ok, eyes, reach, tries=28):
 def shown(tris, ids, dims, lo, h, at, nn, ok, eyes, reach, tries=16):
     """Of two faces one behind the other in its tile a spot has the first it meets, and that may be one that
     nobody sees: under the rim of a relief 3 cm deep lies the top of a sign. Such a spot goes to the face
-    beside it that walkers see more of. Changes `at`, `nn`, `ok`, and tells for each spot whether it moved."""
+    beside it that walkers see more of. Changes `at`, `nn`, `ok`, and tells for each spot whether it moved,
+    and whether it stayed on a face that nobody sees in a tile where others moved."""
     rng = np.random.default_rng(4)
     a, moved = 7 * h, np.zeros(len(ok), bool)
     cross = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
@@ -62,8 +63,8 @@ def shown(tris, ids, dims, lo, h, at, nn, ok, eyes, reach, tries=16):
     small = np.flatnonzero((area < 4 * a * a) & (area > 1e-7))
     who = np.repeat(small, np.clip(area[small] * 400 / a**2, 3, 1600).astype(int))
     found = []
-    for s in range(0, len(who), 3000000):
-        w = who[s : s + 3000000]
+    for s in range(0, len(who), 2000000):
+        w = who[s : s + 2000000]
         r = np.sort(rng.random((len(w), 2)), 1)
         p = (tris[w] * np.stack([r[:, 0], r[:, 1] - r[:, 0], 1 - r[:, 1]], 1)[..., None]).sum(1)
         axis = np.abs(face[w]).argmax(1)
@@ -75,15 +76,19 @@ def shown(tris, ids, dims, lo, h, at, nn, ok, eyes, reach, tries=16):
         tile = np.minimum(np.searchsorted(ids, code), len(ids) - 1)
         first, second = np.where(axis == 0, 1, 0), np.where(axis == 2, 1, 2)
         u, v = ((c - cell)[n, x] * 7 for x in (first, second))
-        i, j = np.rint(u).astype('i8'), np.rint(v).astype('i8')
-        spot = tile * 64 + j * 8 + i
-        apart = np.abs(at[spot, axis] - p[n, axis])
-        aside = np.hypot(u - i, v - j)
-        k = np.flatnonzero((ids[tile] == code) & ((cell >= 0) & (cell < dims)).all(1) & (~ok[spot] | (apart > 0.3 * h + aside * h)))
-        found.append((spot[k], aside[k], p[k].astype('f4'), face[w[k]].astype('f4')))
+        here = np.flatnonzero((ids[tile] == code) & ((cell >= 0) & (cell < dims)).all(1))
+        # A face counts for the four spots around it, as the page mixes these.
+        for right in (0, 1):
+            for down in (0, 1):
+                i, j = (np.minimum(np.floor(x[here]).astype('i8') + y, 7) for x, y in ((u, right), (v, down)))
+                spot = tile[here] * 64 + j * 8 + i
+                apart = np.abs(at[spot, axis[here]] - p[here, axis[here]])
+                aside = np.hypot(u[here] - i, v[here] - j)
+                k = np.flatnonzero(~ok[spot] | (apart > 0.3 * h + aside * h))
+                found.append((spot[k], aside[k].astype('f4'), p[here[k]].astype('f4'), face[w[here[k]]].astype('f4')))
     spot, aside, p, n = (np.concatenate(x) for x in zip(*found)) if found else (np.zeros(0, 'i8'),) * 4
     if not len(spot):
-        return moved
+        return moved, moved.copy()
     # The five nearest candidates of a spot are tried, and its own place.
     order = np.lexsort([aside, spot])
     spot, p, n = spot[order], p[order], n[order]
@@ -110,8 +115,16 @@ def shown(tris, ids, dims, lo, h, at, nn, ok, eyes, reach, tries=16):
 
     good = np.zeros(len(ok), 'i4')
     good[own] = clear(at[own], nn[own]) * ok[own]
-    k = np.flatnonzero(clear(p, n) > 1.5 * good[spot])
+    better = clear(p, n)
+    # The tile as a whole decides too, so that one row of a rim does not differ from the next by chance.
+    best = np.zeros(len(ok), 'i4')
+    np.maximum.at(best, spot, better)
+    mine, theirs = (np.bincount(own // 64, x[own], len(ids)) for x in (good, best))
+    k = np.flatnonzero((better > 1.5 * good[spot]) | ((better > 0) & (theirs > 1.5 * mine)[spot // 64]))
     k = k[np.unique(spot[k], return_index=True)[1]]
     at[spot[k]], nn[spot[k]], ok[spot[k]], moved[spot[k]] = p[k], n[k], True, True
     print('moved to a face that shows', len(k), 'of', int(ok.sum()), 'spots', flush=True)
-    return moved
+    stayed = np.flatnonzero(np.repeat(moved.reshape(-1, 64).any(1), 64) & ok & ~moved)
+    lost = np.zeros(len(ok), bool)
+    lost[stayed] = clear(at[stayed], nn[stayed]) == 0
+    return moved, lost
