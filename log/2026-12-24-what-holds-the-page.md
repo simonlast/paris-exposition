@@ -12,6 +12,7 @@
 - `holds.mjs` also says when each part of the opening began and how long it took. The wait before the door is told in three: first pictures, first view, surroundings.
 - **The first view's file holds only what the door waits for.** On the Mac mini it came out at 226 MB, with 1,000 MB on the card when the door opened: the list named every step that had come by then, also those that had only filled the wait. Now it names the steps without which something in view would be over two dots off, or something around the visitor four times rougher than it should be, and what those stand on. The door opens at the same mark (`soft` and `coarse` in `chooser.ts`), and the last fine steps, from two dots to one, come behind it. `makeFirst` says how much each mark would take.
 - On the mini that file went from 230 to 86 MB, and the door opened after 18.8 instead of 19.8 s, on a later visit after 14.7 instead of 18.2. Nothing sharpens after the click.
+- **The large faces that hide others are found without an array for every triangle** (`src/renderer/cover.ts`). That search was all that was left of the longest standstill, 2.1 s on the mini. Three million triangles now take 0.06 s in a container. The faces found are the same, number by number, on 300,000 triangles.
 
 ## Did not work
 
@@ -21,6 +22,6 @@
 
 ## Open
 
-- What to do about the longest standstill that is left, 2.1 s on the mini: the areas of all triangles (`largeOf` in the cover of what hides others), which hang on the shapes alone.
+- The time of the longest standstill on the mini, now that the areas of all triangles are quick.
 - The same list on a Mac, for a first and a later visit. That the rounds were what took the 11 to 13 s is worked out from the code and not yet timed.
 - Moving found pieces to their places (1.1 s), and looking through all finishes for their pictures (0.4 s).

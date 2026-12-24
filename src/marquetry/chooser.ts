@@ -1696,7 +1696,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           hide,
           twice,
           near: tells ? near : undefined,
-          least: worst.least,
+          least: Math.max(worst.least, unseen ? soft : 0),
         })
         lists.shows?.by(to.hide)
         const { shows } = lists
@@ -1815,6 +1815,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     surrounds: false,
     rounds: 0,
   }
+  let unseen = false
   // Whether a first turn of the eye would show nothing far too rough. Not before it is known how
   // fine it may be, which may take longer than a round.
   function surrounded() {
@@ -1876,7 +1877,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       around: [round.next, end],
       // A round takes many frames, so it tells everything at once.
       near: store.wide,
-      least: round.worst.least,
+      least: Math.max(round.worst.least, unseen ? coarse : 0),
       // What is in view goes first if both are about as rough.
       rank: aside / 2,
     })
@@ -2176,6 +2177,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     about,
     surrounded,
     without,
+    /**
+     * Whether nobody sees the pictures yet. Until then only what the scene can't be shown
+     * without is asked for, so that this comes sooner.
+     */
+    unseen(so: boolean) {
+      unseen = so
+      // What was enough until now may not be any more.
+      round.whole = false
+    },
     ahead,
     /** How much there is on the card. */
     /**

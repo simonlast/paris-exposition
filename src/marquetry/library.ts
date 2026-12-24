@@ -1,3 +1,4 @@
+import type { Coming } from './first.ts'
 import { readPieces, type Piece } from './file.ts'
 import { packHeads, rounded, unpackHeads } from './heads.ts'
 import type { Job, Packed } from './shape.ts'
@@ -252,7 +253,7 @@ export async function openLibrary(
     spans?: Spans
     unpack?: (packed: Uint8Array<ArrayBuffer>) => Bytes
     /** Packed blocks that came some other way, by file and number (first.ts). */
-    given?: Promise<Map<string, Uint8Array<ArrayBuffer>> | undefined>
+    given?: Promise<Pick<Coming, 'take'> | undefined>
     /** Where packed blocks stay for the next visit (shelf.ts). */
     kept?: Promise<BlockStore | undefined>
   } = {},
@@ -339,7 +340,8 @@ export async function openLibrary(
     for (let k = Math.floor(from / blockSize); k * blockSize < to; k++)
       some.push(
         part(`${file} ${k}`, async () => {
-          const here = (await given)?.get(`${file} ${k}`) ?? (await kept)?.get(file, k, blocks[file][k])
+          const here =
+            (await (await given)?.take(file, k)) ?? (await kept)?.get(file, k, blocks[file][k])
           return here ? unpack!(here) : ask(file, k)
         }).then((bytes) => {
           const start = k * blockSize,
