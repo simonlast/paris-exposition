@@ -55,7 +55,7 @@ const patience = 30
 const notch = 1.1
 export const notches = 36
 // What stands around the views has notches of its own, wide ones, as it has to do with whatever
-// room is left. It never makes what is seen any coarser.
+// room is left.
 export const wideNotch = 1.5
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
@@ -63,6 +63,8 @@ const lent = 0.85
 // needs to be no coarser than so many wide notches, up to this much of all there is.
 const farthest = 5
 const least = 0.25
+// And by how many notches at most the views get coarser for its sake.
+const gives = 2
 /** The first notch at which nobody needs a step that is missed by so much. */
 export const notchOf = (by: number) =>
   Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(notch) - 1e-6)))
@@ -533,6 +535,11 @@ export function storeOf(
     held = 0
     for (let k = notches; k > farthest && held + around[k] <= least * line * limit; k--)
       held += around[k]
+    // But with little room in all the views don't get coarser by more than `gives` for it. How
+    // fine they could be without is known down to `floor`.
+    let alone = Math.max(0, Math.ceil(Math.log(floor) / Math.log(notch) - 1e-6))
+    while (alone < notches && needs(alone) > fits) alone++
+    held = Math.max(0, Math.min(held, fits - needs(Math.min(notches, alone + gives))))
     let to = at
     while (to < notches && needs(to) > fits - held) to++
     if (to > at) {
