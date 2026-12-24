@@ -77,7 +77,7 @@ export async function drawPieces(canvas, context, read, wait) {
   carried.customProgramCacheKey = () => 'carried'
   // Half of them say how far for the whole shape, the others for each ball in it.
   for (const half of [0, 1]) {
-    const bent = knot.clone()
+    const bent = new T.TorusKnotGeometry(1, 0.35, 240, 24)
     if (half) bent.userData.bends = () => 1.65
     else bent.userData.moves = 1.65
     const reeds = new T.InstancedMesh(bent, carried, 12)
