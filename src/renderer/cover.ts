@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { toldOf } from '../marquetry/apart.ts'
+import { probe } from './profiling.ts'
 
 // What stands behind solid walls. Half the triangles of a street view belong to
 // trees and houses that a pavilion hides. Each frame the largest plain boxes and
@@ -57,46 +59,57 @@ function facesOf(scene: T.Object3D, eye: T.Layers): Faces {
     if (kept) return kept
     const { position } = g.attributes,
       { index } = g
-    const n = (index ?? position).count
-    const found: number[] = []
-    g.boundingSphere ?? g.computeBoundingSphere()
-    const least = leastFace / (scale * scale)
-    // In a ball no triangle is larger than 1.3 times its radius squared.
-    if (n <= 3 * plainest && 1.3 * g.boundingSphere!.radius ** 2 >= least) {
-      // Millions of triangles come by here while the page opens. So their numbers are read
-      // straight from the list, and nothing is made for one that is small.
-      const own =
-        position instanceof T.BufferAttribute && !(position instanceof T.Float16BufferAttribute)
-      const at = own ? position.array : new Float32Array(3 * position.count)
-      const step = own ? position.itemSize : 3
-      if (!own)
-        for (let v = 0; v < position.count; v++) {
-          at[3 * v] = position.getX(v)
-          at[3 * v + 1] = position.getY(v)
-          at[3 * v + 2] = position.getZ(v)
-        }
-      // Whole numbers may stand for fractions.
-      const one = own && position.normalized ? T.MathUtils.denormalize(1, at as Int16Array) : 1
-      const enough = least / (one * one)
-      const of = index?.array
-      for (let i = 0; i + 2 < n; i += 3) {
-        const u = of ? of[i] : i,
-          v = of ? of[i + 1] : i + 1,
-          w = of ? of[i + 2] : i + 2
-        const a = step * u,
-          b = step * v,
-          c = step * w
-        const x = at[a],
-          y = at[a + 1],
-          z = at[a + 2]
-        if (
-          area(at[b] - x, at[b + 1] - y, at[b + 2] - z, at[c] - x, at[c + 1] - y, at[c + 2] - z) >=
-          enough
-        )
-          for (const k of [u, v, w]) found.push(position.getX(k), position.getY(k), position.getZ(k))
-      }
+    // The build has looked already where the numbers stayed behind.
+    const told = toldOf(position, index, position)
+    if (told) {
+      const list = Float32Array.from(told)
+      known.set(g, list)
+      return list
     }
-    const list = new Float32Array(found)
+    const search = () => {
+      const n = (index ?? position).count
+      const found: number[] = []
+      g.boundingSphere ?? g.computeBoundingSphere()
+      const least = leastFace / (scale * scale)
+      // In a ball no triangle is larger than 1.3 times its radius squared.
+      if (n <= 3 * plainest && 1.3 * g.boundingSphere!.radius ** 2 >= least) {
+        // Millions of triangles come by here while the page opens. So their numbers are read
+        // straight from the list, and nothing is made for one that is small.
+        const own =
+          position instanceof T.BufferAttribute && !(position instanceof T.Float16BufferAttribute)
+        const at = own ? position.array : new Float32Array(3 * position.count)
+        const step = own ? position.itemSize : 3
+        if (!own)
+          for (let v = 0; v < position.count; v++) {
+            at[3 * v] = position.getX(v)
+            at[3 * v + 1] = position.getY(v)
+            at[3 * v + 2] = position.getZ(v)
+          }
+        // Whole numbers may stand for fractions.
+        const one = own && position.normalized ? T.MathUtils.denormalize(1, at as Int16Array) : 1
+        const enough = least / (one * one)
+        const of = index?.array
+        for (let i = 0; i + 2 < n; i += 3) {
+          const u = of ? of[i] : i,
+            v = of ? of[i + 1] : i + 1,
+            w = of ? of[i + 2] : i + 2
+          const a = step * u,
+            b = step * v,
+            c = step * w
+          const x = at[a],
+            y = at[a + 1],
+            z = at[a + 2]
+          if (
+            area(at[b] - x, at[b + 1] - y, at[b + 2] - z, at[c] - x, at[c + 1] - y, at[c + 2] - z) >=
+            enough
+          )
+            for (const k of [u, v, w]) found.push(position.getX(k), position.getY(k), position.getZ(k))
+        }
+      }
+      return new Float32Array(found)
+    }
+    const list = probe?.aside ? probe.aside(search) : search()
+    if (position instanceof T.BufferAttribute) probe?.walls?.(position, index, list)
     known.set(g, list)
     return list
   }

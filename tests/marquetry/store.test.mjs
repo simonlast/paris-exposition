@@ -3,6 +3,7 @@ import test from 'node:test'
 import * as T from 'three'
 import { aim, inView, placedAt } from '../../src/marquetry/aim.ts'
 import { listsOf, slotTable } from '../../src/marquetry/lists.ts'
+import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
 import { notches, notchOf, storeOf } from '../../src/marquetry/store.ts'
@@ -95,6 +96,35 @@ test('Pieces that come later are asked for once, and one that is lost is asked f
   }
   assert.ok(late.look(3) > 2 * simple)
   assert.ok(!late.store.waits())
+})
+
+test('A piece that is not there is asked for less and less, and said once', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const said = t.mock.method(console, 'warn', () => {})
+  let asked = 0
+  const store = storeOf(card(), 31, 64 * 2 ** 20)
+  const shape = await store.add(head.slice(), async (from, to) => {
+    if (!from) return body.subarray(from, to)
+    asked++
+    throw Error('lost')
+  })
+  const s = shape.under.findIndex((list, i) => !list.length && !shape.here[i])
+  assert.ok(s >= 0)
+  const seconds = async (n) => {
+    const before = asked
+    for (let i = 0; i < n; i++) {
+      t.mock.timers.tick(1000)
+      store.ask(shape, s, 2)
+      store.load(4e6)
+      for (let k = 0; k < 5; k++) await new Promise(setImmediate)
+    }
+    return asked - before
+  }
+  const first = await seconds(60),
+    later = await seconds(600)
+  assert.ok(first >= 6 && first <= 8, 'first minute: ' + first)
+  assert.ok(later >= 38 && later <= 42, 'ten more: ' + later)
+  assert.equal(said.mock.callCount(), 1)
 })
 
 test('What was asked for comes even if nobody asks for what stands beside it', async () => {
@@ -274,4 +304,42 @@ test('What stands around keeps enough to turn to, even where the view fills ever
   for (let i = 0; i < 40; i++) store.load(4e6)
   assert.ok(store.wide < 8, `${store.wide} times too coarse`)
   assert.ok(store.read + store.around <= limit)
+})
+
+test('pieces that a worker hands over leave the page once they are on the card', async () => {
+  for (const onCard of [true, false]) {
+    const store = storeOf(card(), 31, 512 * 2 ** 20)
+    if (onCard)
+      store.reader = {
+        moved() {},
+        turned() {},
+        uses: () => true,
+        heard: () => 0,
+        wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+      }
+    const given = []
+    const read = reader()(readPieces(head.slice()), inMemory)
+    const source = Object.assign((from, to) => body.subarray(from, to), {
+      async steps(s) {
+        const pieces = (await read(s)).map(({ corner, rows }) => {
+          const buffer = rows.buffer.slice(0)
+          return {
+            rows: new Uint8Array(buffer, 0, rows.length),
+            corner: new Uint16Array(buffer, rows.length, corner.length),
+          }
+        })
+        given.push(...pieces.map(({ rows }) => rows.buffer))
+        return pieces
+      },
+    })
+    const shape = await store.add(head.slice(), source)
+    store.bring((one) => one === shape && [shape.here.length - 1, 0])
+    for (let i = 0; i < 20; i++) {
+      store.load(4e6)
+      await new Promise((done) => setTimeout(done))
+    }
+    assert.ok(given.length > 0)
+    assert.ok(shape.state.some((state) => state === 2))
+    for (const { detached } of given) assert.equal(detached, onCard)
+  }
 })

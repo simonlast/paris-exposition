@@ -219,6 +219,26 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
   return { files: [begin(), ...files], begin, where: (mark: Mark) => closest(index, mark) }
 }
 
+/** The first file with its heads unpacked, as `openLibrary` reads it. Twice changes nothing. */
+export function opened(file: Uint8Array<ArrayBuffer>) {
+  const long = new DataView(file.buffer, file.byteOffset).getUint32(0, true)
+  // The list says last how long the heads are. A file without that has them as they are.
+  const from = Math.max(4, 4 + long - 80)
+  const said = /,"heads":\[(\d+),(\d+)\]\}\s*$/.exec(
+    new TextDecoder('latin1').decode(file.subarray(from, 4 + long)),
+  )
+  if (!said) return file
+  const [packed, unpacked] = said.slice(1).map(Number)
+  const skip = 4 * Math.ceil((4 + long) / 4)
+  const rest = file.subarray(skip + packed)
+  const all = new Uint8Array(skip + unpacked + rest.length)
+  all.set(file.subarray(0, skip))
+  all.set(new TextEncoder().encode('}'.padEnd(said[0].length)), from + said.index)
+  all.set(new Uint8Array(unpackHeads(file.subarray(skip, skip + packed)).buffer), skip)
+  all.set(rest, skip + unpacked)
+  return all
+}
+
 /** Fetches bytes of a packed file as they are, up to and without `to`. */
 export type Spans = (file: number, from: number, to: number) => Promise<Uint8Array<ArrayBuffer>>
 type Bytes = Promise<Uint8Array<ArrayBuffer>>
@@ -351,24 +371,12 @@ export async function openLibrary(
       )
     await Promise.all(some)
   }
-  let begin = await fetched(0)
+  const begin = opened(await fetched(0))
   const long = new DataView(begin.buffer, begin.byteOffset).getUint32(0, true)
   const told = JSON.parse(new TextDecoder().decode(begin.subarray(4, 4 + long)))
   // Files that another machine laid out may be older than the blocks. They are read whole.
-  const { shapes, blocks, heads }: Partial<Start> & Omit<Start, 'heads'> = told.blocks
-    ? told
-    : { shapes: told, blocks: [] }
-  let skip = 4 * Math.ceil((4 + long) / 4)
-  // So may they be than the packing of heads.
-  if (heads) {
-    const [packed, unpacked] = heads
-    const rest = begin.subarray(skip + packed)
-    const all = new Uint8Array(unpacked + rest.length)
-    all.set(new Uint8Array(unpackHeads(begin.subarray(skip, skip + packed)).buffer))
-    all.set(rest, unpacked)
-    begin = all
-    skip = 0
-  }
+  const { shapes, blocks }: Omit<Start, 'heads'> = told.blocks ? told : { shapes: told, blocks: [] }
+  const skip = 4 * Math.ceil((4 + long) / 4)
   return {
     /** How long each packed block of each file is. */
     packed: blocks,
@@ -377,6 +385,18 @@ export async function openLibrary(
       Object.values(shapes).flatMap((alike) =>
         alike.map(([, where]) => where).filter(({ length }) => length),
       ),
+    /** The same with the mark that each is found by, which another library knows as well. */
+    named: () =>
+      Object.entries(shapes).flatMap(([name, alike]) =>
+        alike
+          .filter(([, where]) => where.length)
+          .map(([numbers, where]): [Mark, number[]] => [{ name, numbers }, where]),
+      ),
+    /** Where a shape lies, unless it is unknown or stays whole. */
+    where(mark: Mark) {
+      const found = closest(shapes, mark)
+      return found?.length ? found : undefined
+    },
     /** The blocks that hold some bytes of a body, as file and number. */
     blocksOf(where: number[], from: number, to: number) {
       const out: [file: number, block: number][] = []

@@ -16,11 +16,15 @@ export function readingApart(files: string[], first: Promise<Uint8Array<ArrayBuf
     (first) => post({ first }),
     () => worker.terminate(),
   )
+  let hand = (_: typeof first | Awaited<typeof first>) => {}
+  const opened: typeof first = new Promise((done) => (hand = done))
+  first.catch(() => hand(first))
   let tell = (_: Steps) => {}
   const steps = new Promise<Steps>((done) => (tell = done))
   const waiting = new Map<number, [(pieces: Piece[]) => void, (error: Error) => void]>()
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     if ('steps' in data) return tell(data.steps)
+    if ('opened' in data) return hand(data.opened)
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
@@ -30,6 +34,7 @@ export function readingApart(files: string[], first: Promise<Uint8Array<ArrayBuf
   }
   // It asks again after a while, which is all that can be done here.
   worker.onerror = () => {
+    hand(first)
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
   }
@@ -59,6 +64,8 @@ export function readingApart(files: string[], first: Promise<Uint8Array<ArrayBuf
   }
   return {
     reads,
+    /** The first file with its heads unpacked, which the worker needs as well. */
+    opened,
     /** What the first view needs of each shape, if there is a list. */
     steps,
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */

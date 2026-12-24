@@ -1,3 +1,4 @@
+import { owned } from '../marquetry/handed.ts'
 import * as T from 'three'
 import { arrive } from '../arrive.ts'
 import bounceGrid from '../bounceGrid.json' with { type: 'json' }
@@ -237,7 +238,9 @@ export function fineWalk(renderer: T.WebGLRenderer) {
   const still = new Uint8Array(airAcross * airUp * airAcross)
   let eye = [0, 0],
     wanted = 0
-  worker.onmessage = ({ data }: MessageEvent<FineSquare & { failed?: string; air?: Uint8Array }>) => {
+  type Told = FineSquare & { failed?: string; air?: Uint8Array }
+  worker.onmessage = ({ data: answer }: MessageEvent<Told>) => {
+    const data = owned(answer)
     asked.delete(key(data.at))
     if (data.air) return blow(data.at, data.air)
     if (data.failed) {

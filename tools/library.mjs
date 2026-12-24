@@ -29,6 +29,8 @@ const others = new Set([
   'src/renderer/shadow.ts',
   'src/world.ts',
   'src/marquetry/files.ts',
+  'src/marquetry/kept.worker.ts',
+  'src/marquetry/keptBeside.ts',
   'src/marquetry/library.ts',
   'src/marquetry/library.worker.ts',
   'tools/cutBefore.mjs',

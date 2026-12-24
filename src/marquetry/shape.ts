@@ -1,3 +1,4 @@
+import { owned } from './handed.ts'
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import { beyond, clusters, loose, ofTheirOwn, ready as cutter, fewest } from './cut.ts'
@@ -273,7 +274,7 @@ export function cutters(alone = false) {
         then()
         next()
       }
-      worker.onmessage = ({ data }: MessageEvent<Packed | undefined>) => end(() => done(data))
+      worker.onmessage = ({ data }: MessageEvent<Packed | undefined>) => end(() => done(owned(data)))
       worker.onerror = (event) => end(() => failed(new Error(event.message || 'Cannot cut a shape')))
       worker.postMessage(job)
     }

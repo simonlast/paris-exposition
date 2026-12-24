@@ -22,7 +22,15 @@ export type Recorded = {
 const kept = new Map<string, Made>()
 let record: Recorded | undefined
 
-export const keepMade = (key: string, found: Made) => void kept.set(key, found)
+const waiting = new Map<string, () => void>()
+export function keepMade(key: string, found: Made) {
+  kept.set(key, found)
+  waiting.get(key)?.()
+  waiting.delete(key)
+}
+/** Settles once a shape has come under this name, which may be never. */
+export const cameMade = (key: string) =>
+  new Promise<void>((resolve) => (kept.has(key) ? resolve() : void waiting.set(key, resolve)))
 export const recordShapes = (): Recorded => (record = { made: new Map(), reliefs: new Map(), tiers: [] })
 
 /** The same for shapes that no builder makes: nothing if they did not come. */

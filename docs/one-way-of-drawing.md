@@ -21,7 +21,6 @@ Counted on 24 December in the built fair (3016c7d1a), at the avenue: everything 
 
 Hardening, beside that:
 
-- A piece that cannot be read is asked for again each second, in silence. It should say so once, and stop after some tries.
-- A lost card stops the page. It should open again by itself.
+- Done: a piece that cannot be read is asked for less and less, at the least every 15 seconds, and the console says so once. A lost card opens the page again.
 - `primitive_index` is wrong for some triangles on the M4. Finding out why would save about 2 ms a frame.
 - Hard cases to add to `tests/marquetry/hard.js`: a file that fails, many mirrors while walking, a set that is never filled.

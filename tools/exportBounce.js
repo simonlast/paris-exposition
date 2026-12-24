@@ -95,7 +95,7 @@ async function statues(scene) {
 const outside = (x, z) => x < -740 || x > 460 || z < -330 || z > 610
 
 async function assembled() {
-  await Promise.all([loadForms(), loadCity()])
+  await Promise.all([loadForms(), loadCity().houses])
   const renderer = new T.WebGLRenderer()
   const scene = new T.Scene()
   district(

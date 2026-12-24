@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import { unlaced } from '../marquetry/unlaced.ts'
 import { probe } from '../renderer/profiling.ts'
-import { type Made, takeMade } from './made.ts'
+import { cameMade, type Made, takeMade } from './made.ts'
 
 // Shapes that lie in a file of their own, such as statues and the goods of a shop. The build
 // that cuts the library takes them in like those of the workshop. From then on they come from
@@ -16,8 +16,10 @@ export const expectsShapes = () => !!ready
 
 /** What the workshop brought under this name, if it is asked to bring shapes at all. */
 export async function broughtShapes<R>(key: string) {
-  await ready
-  return ready && takeMade<R>(key)
+  if (!ready) return
+  // Once all have come it is known that this one is not among them.
+  await Promise.race([cameMade(key), ready])
+  return takeMade<R>(key)
 }
 
 /** Hands shapes to a build that keeps their numbers apart (tools/makeLibrary.mjs). */

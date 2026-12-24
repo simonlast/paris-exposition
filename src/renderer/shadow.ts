@@ -1,3 +1,4 @@
+import { spent } from '../marquetry/handed.ts'
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
@@ -319,6 +320,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     const next = come.shift()
     if (next) {
       write(renderer, map, square(tiles[next.i]), next.depths)
+      spent(next.depths.buffer)
       asked[next.i] = true
       underWay.delete(next.i)
     }

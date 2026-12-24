@@ -82,8 +82,6 @@ import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
 import { byWebGPU, core, cutting } from './renderer/cutting'
 import { fairSquares, shadeInView } from './renderer/shadeInView'
-import type { Kept } from './marquetry/kept.ts'
-import { learn } from './marquetry/told.ts'
 import { inTurns, turn } from './marquetry/turns.ts'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
@@ -103,15 +101,15 @@ async function openCard(canvas: HTMLCanvasElement) {
 // a few at a time.
 async function preparePhotographs(over: Awaited<ReturnType<typeof openCard>>) {
   if (!laterShaders) return
-  const [{ answersOf, reader }, kept] = await Promise.all([
-    import('./marquetry/kept.ts'),
-    again(() => fetch(laterShaders, { priority: 'low' }).then((r) => r.json() as Promise<Kept>)),
-  ])
-  const read = reader(kept)
-  for (const name of Object.keys(kept.shaders))
-    if (!over.shaders.has(name)) over.shaders.set(name, read(name)!)
-  learn(answersOf(kept))
-  if (kept.ahead) await over.makes.ahead(kept.ahead, (name) => over.shaders.get(name), 4)
+  const { readBeside } = await import('./marquetry/keptBeside.ts')
+  const ways = await again(() => readBeside(laterShaders, over.shaders))
+  if (ways) await over.makes.ahead(ways, (name) => over.shaders.get(name), 4)
+}
+
+// Tell whoever times the opening when something it waits for has come.
+const there = <R>(name: string, coming: Promise<R>) => {
+  void coming.then(() => probe?.mark?.(name + ' there')).catch(() => {})
+  return coming
 }
 
 export async function world(
@@ -135,14 +133,16 @@ export async function world(
   }
   // Workers need seconds to make the wood of the trees.
   const growing = grownTrees()
+  const { plan, houses } = loadCity()
+  void there('houses', houses)
   // Building can't begin without these, so they have the line to themselves at first. A file
   // that can come while the page builds waits for them.
   const begins = Promise.all([
-    streetMaterials(),
-    loadGilding(),
-    loadForms(),
-    loadFloor(),
-    loadCity(),
+    there('finishes', streetMaterials()),
+    there('gilding', loadGilding()),
+    there('forms', loadForms()),
+    there('floor', loadFloor()),
+    there('city plan', plan),
     loadFine(),
   ])
   const fair = Promise.all([
@@ -160,7 +160,9 @@ export async function world(
     if (!core || !pieces.length) return
     const first = unzipBeside(pieces[0])
     const apart = readingApart(pieces, first, fromTheGate ? firstView : undefined)
-    const library = await openLibrary((i) => (i ? unzip(pieces[i]) : first), { reads: apart.reads })
+    const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
+      reads: apart.reads,
+    })
     return { ...library, steps: apart.steps, ahead: apart.ahead }
   })
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceURL)]))
@@ -184,7 +186,9 @@ export async function world(
   probe?.begin('assets')
   const green = foliageTexture(renderer, growing)
   green.catch(() => {})
-  const [[finishes, gilding], install] = await Promise.all([begins, reverse ? null : loadLighting()])
+  const lighting = reverse ? undefined : there('lighting', loadLighting())
+  lighting?.catch(() => {})
+  const [finishes, gilding] = await begins
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()
@@ -200,7 +204,7 @@ export async function world(
   const bakedSun = new T.Color(0xffefd9)
   const hazySun = new T.Color(0xfffaf2)
   const ahead = new T.Vector3()
-  const { water, mirror, reflection } = riverSurface(scene, air)
+  const { water, mirror, reflection, upstream } = riverSurface(scene, air)
   const sky = skyDome(scene, finishes.sky, air)
   // The dome draws last of all.
   for (const mesh of scene.children) if (mesh.renderOrder === 100) mesh.layers.enable(skyline)
@@ -244,9 +248,7 @@ export async function world(
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
-  probe?.begin('unpacking')
-  await workshop.unpacked
-  probe?.end()
+  // The bridge needs nothing from the workshop. What the pavilions need comes meanwhile.
   const built = await inTurns(promenade(scene, finishes, gilding, iron.layers, iron.lamps))
   const { updateLamps, selectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
@@ -257,8 +259,9 @@ export async function world(
   probe?.begin('workshop wait')
   // Whoever has lost the line hears it now, not after the pavilions are built as well.
   const leaves = await green
-  const [casts] = await Promise.all([carved, workshop.done, iron.arrived(), leaves.limbs])
+  const [casts] = await Promise.all([carved, workshop.done, iron.arrived(), leaves.limbs, houses])
   probe?.end()
+  upstream()
   const advanceTrees = await inTurns(pavilions(scene, finishes, leaves, built))
   const statues = sculpture(scene, casts)
   await turn()
@@ -276,6 +279,7 @@ export async function world(
   drawAlike(scene)
   probe?.begin('volumes wait')
   const [shelter, bounce] = await volumes
+  const install = await lighting
   probe?.end()
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
@@ -464,8 +468,16 @@ export async function world(
   let poolsLeft = true
   // Whether the plants are set out for a pool just now, and not for the visitor.
   let elsewhere = false
-  const stepPools = (light: string, still: boolean, seconds: number, hidden: (box: T.Box3) => boolean) =>
-    aroundPools.step({
+  let sent = 0
+  const stepPools = (
+    light: string,
+    still: boolean,
+    seconds: number,
+    hidden: (box: T.Box3) => boolean,
+  ) => {
+    const before = sent
+    sent = joined?.store()?.sent ?? 0
+    return aroundPools.step({
       renderer,
       scene,
       eye: camera,
@@ -473,12 +485,14 @@ export async function world(
       light,
       still,
       busy: arriving,
+      full: sent - before > 2e6,
       hidden,
-      plant(eye, all) {
+      plant(eye, all, forPool) {
         elsewhere = true
-        advanceTrees(seconds, eye, all)
+        advanceTrees(seconds, eye, all, undefined, undefined, undefined, forPool)
       },
     })
+  }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''
@@ -866,6 +880,7 @@ export async function world(
     await wait('first view', plain)
     await wait('surroundings', () => plain() || !joined?.surrounded())
     joined?.unseen(false)
+    aroundPools.ready(renderer)
     library.ahead(150e6)
   }
   rise()

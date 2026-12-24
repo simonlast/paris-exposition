@@ -10,6 +10,11 @@ const shared = '/mnt/project-files'
 /** Say `--old` for the way before it, for as long as that is there. */
 export const newWay = !process.argv.includes('--old')
 const gpu = process.argv.includes('--gpu')
+/**
+ * For tools that anybody runs all day (openStage). In software a photograph takes a quarter of an
+ * hour and more this way, against some minutes, so there it has to be asked for with `--new`.
+ */
+export const asTheSite = newWay && (gpu || process.argv.includes('--new'))
 
 /** Before the server is made: which files it hands to the page. */
 export function prepareNewWay() {
