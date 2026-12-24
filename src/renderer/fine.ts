@@ -28,6 +28,9 @@ type Plan = {
   within: number[]
   /** Layer, place across and along, tiles, tiles with an edge of the sun, bytes. */
   squares: number[][]
+  /** Where the files are if not beside this list. There each is named by what is in it. */
+  home?: string
+  names?: string[]
 }
 let plan: Plan | undefined
 
@@ -306,7 +309,8 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     })
     held.set(key(data.at), one)
   }
-  const base = new URL(home() + '/', location.href).href
+  const base = new URL(plan.home ?? home() + '/', location.href).href
+  const names = new Map(squares.map((s, i) => [key(s.slice(0, 3)), plan!.names?.[i]]))
   return {
     /** Before each frame. Sends at most about a megabyte, or all of it at once behind the poster. */
     follow(x: number, z: number, all = false) {
@@ -340,7 +344,7 @@ export function fineWalk(renderer: T.WebGLRenderer) {
         wanted = next.length - now.length
         for (const at of now) {
           asked.add(key(at))
-          const name = at.join('-').replace(/^3-/, 'air-')
+          const name = names.get(key(at)) ?? at.join('-').replace(/^3-/, 'air-')
           worker.postMessage({ at, url: `${base}${name}.fine`, row: indexSize[0] })
         }
       }

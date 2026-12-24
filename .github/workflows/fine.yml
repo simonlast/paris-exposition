@@ -97,3 +97,29 @@ jobs:
           compression-level: 0
           retention-days: 14
           overwrite: true
+  # Brings the light of the run named in tools/publish/walk-light.txt to its home, next to the
+  # shapes. Only when the commit has [send walk light]. No page asks for it before its list,
+  # public/light/fine/fair/fine.json, is in a release.
+  send:
+    if: contains(github.event.head_commit.message, '[send walk light]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: tools
+      - run: echo "run=$(cat tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v8
+        with:
+          name: walk-light
+          path: fine
+          run-id: ${{ env.run }}
+          github-token: ${{ github.token }}
+      - run: python3 tools/light/fine/name.py fine https://paris-exhibition-shapes.simonlast.org/light/ named
+      - run: bash tools/publish/light.sh named/light
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
