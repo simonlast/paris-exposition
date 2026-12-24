@@ -1,7 +1,7 @@
 // Small scenes for tests/marquetry/webgpu.mjs, each with something else that WebGL
 // and WebGPU do differently. None of them is of the fair.
 import * as T from 'three'
-import { depthPainter, depthReader } from '/src/marquetry/depthPictures.ts'
+import { depthPainter, depthReader, onlyDepth } from '/src/marquetry/depthPictures.ts'
 
 const wide = 320,
   high = 200
@@ -198,6 +198,8 @@ export async function drawAll(canvas, context, read, pack = async () => {}) {
     return new T.WebGLRenderTarget(64, 64, { format: T.RedFormat, depthTexture })
   }
   const [one, two] = [holds(), holds()]
+  onlyDepth(renderer, two)
+  onlyDepth(renderer, one)
   renderer.setRenderTarget(one)
   renderer.render(scene, camera)
   renderer.setRenderTarget(two)

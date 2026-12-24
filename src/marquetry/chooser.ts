@@ -1194,6 +1194,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         if (shows?.fit(points)) lists.again?.clear()
       },
+      /** Give back the room for what was chosen, until it is wanted again. */
+      rest() {
+        const old = [seen, slots, out]
+        card.after(() => old.forEach((x) => x?.destroy()))
+        seen = slots = out = undefined
+        lists.seen = lists.corners = 0
+        lists.again?.clear()
+        bound = ''
+      },
       /** Write down the work of one choice. `front` is what may hide something. */
       choose(
         encoder: GPUCommandEncoder,
@@ -1455,7 +1464,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       came: 0,
       /** How many times coarser everything was when it was chosen last. */
       strain: 1,
+      /** Bytes on the card for what is chosen. */
+      room: 0,
     }
+    // The most that was chosen since it last gave its room back. While a scene opens that is far
+    // more than later.
+    const peak = [0, 0]
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
       // A long list gets less room to spare, or hundreds of megabytes would lie empty.
@@ -1466,10 +1480,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
+          peak[0] = Math.max(peak[0], got[1])
+          peak[1] = Math.max(peak[1], got[3])
           // Drawing it again helps only as long as there can be more room.
           if (
-            (got[1] > lists.seen && lists.seen < mostSeen) ||
-            (got[3] > lists.corners && lists.corners < mostCorners)
+            lists.seen &&
+            ((got[1] > lists.seen && lists.seen < mostSeen) ||
+              (got[3] > lists.corners && lists.corners < mostCorners))
           )
             told.short = true
           Object.assign(told, {
@@ -1504,11 +1521,22 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         () => {},
       )
     }
+    // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
+    const giveBack = () => {
+      if (!lists.seen || frame - lastFrame < 600) return
+      lists.rest()
+      told.room = 0
+      lists.need = [Math.max(32768, 1.5 * peak[0]), Math.max(first / 8, 1.5 * peak[1])]
+      peak.fill(0)
+      last = undefined
+    }
+    if (kept) idle.add(giveBack)
     return {
       told,
       /** Choose for a view, unless nothing changed since the last time. */
       choose(to: Look) {
         frame++
+        for (const give of idle) give()
         learnUse()
         const numbers = [
           ...Array.from(to.sides),
@@ -1547,6 +1575,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const hide = !!to.hide && !twice && solid.some((s) => s)
         const { picture } = to
         lists.ready(picture && picture.size[0] * picture.size[1] * picture.samples)
+        told.room = 32 * lists.seen + 4 * lists.corners
         if (hide) {
           hiding ??= hider()
           before ??= listsOf(0.25)
@@ -1645,6 +1674,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         lists.end()
         before?.end()
         waiting.delete(follow)
+        idle.delete(giveBack)
       },
     }
   }
@@ -1919,6 +1949,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     around?: boolean
   }
   const views = new Set<Needs>()
+  // Views that are kept once they are drawn, each with what gives its room back.
+  const idle = new Set<() => void>()
   // Whether only what is chosen in passing counts, and each part of it for itself.
   let alone = false
   const none = () => new Float64Array(notches + 1)

@@ -1,5 +1,5 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
-import { depthPainter } from '../marquetry/depthPictures.ts'
+import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
@@ -134,8 +134,8 @@ const bankLight = `
   }
 `
 
-// Three gives each shadow map a colour picture four bytes deep that nothing
-// reads. One byte is the least the browser accepts, and saves 150 MB here.
+// Three gives each shadow map a colour picture that nothing reads. `onlyDepth` lets go of it
+// before the first drawing.
 function shadowTarget(
   { mapSize: { x, y } }: T.LightShadow,
   type: T.TextureDataType = T.UnsignedIntType,
@@ -235,7 +235,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     turned = new T.Quaternion(),
     // Some metres more than that, as a receiver looks a little to the side.
     inset = new T.Vector3(-25, -25, 0)
-  let cityPart = false
+  let cityPart = false,
+    begun = false
   leavesOut(shadow.camera, (box) => {
     if (!cityPart) return false
     const m = shadow.camera.matrixWorldInverse.elements
@@ -274,6 +275,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     /** Only lay the map out, where every tile is waited for. */
     bare = false,
   ) {
+    if (!begun) onlyDepth(renderer, map)
+    begun = true
     direction.copy(towards)
     shadow.camera.layers.mask = layers.mask
     softer.set(shadow.camera, soft)
@@ -1063,7 +1066,10 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     settle()
     return true
   }
+  let begun = false
   const cast = (renderer: T.WebGLRenderer, eye: T.Camera) => {
+    if (!begun) onlyDepth(renderer, map)
+    begun = true
     renderer.shadowMap.needsUpdate = true
     castShadows(renderer, scene, eye)
   }

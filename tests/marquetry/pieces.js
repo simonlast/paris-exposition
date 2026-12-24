@@ -222,5 +222,30 @@ export async function drawPieces(canvas, context, read, wait) {
   if (window.renderProbe) Object.assign(window.renderProbe, { unsifted: false, unhidden: false })
   const off = some.filter((v, i) => v !== all[i]).length
   if (off) console.error(`Something comes late into view: ${off} numbers differ`)
+  // The room for what a shadow was drawn from is given back once it has long been there, and
+  // the next one gets new room.
+  if (joined.sunTold()) {
+    const shadow = async () => {
+      renderer.shadowMap.needsUpdate = true
+      for (let i = 0; i < 12; i++) {
+        draw()
+        await wait()
+        if (joined.recast()) renderer.shadowMap.needsUpdate = true
+      }
+      return read(wide, high)
+    }
+    stand(places[0])
+    const before = await shadow()
+    const { room } = joined.sunTold()
+    for (let i = 0; i < 700; i++) {
+      draw()
+      if (i % 20 === 0) await wait()
+    }
+    if (joined.sunTold().room) console.error('A shadow keeps its room for ever')
+    const after = await shadow()
+    const other = after.filter((v, i) => v !== before[i]).length
+    if (other) console.error(`A shadow after a long rest is another one: ${other} numbers differ`)
+    console.info(`shadow: ${room >> 20} MB, after a rest ${joined.sunTold().room >> 20} MB`)
+  }
   return pictures
 }
