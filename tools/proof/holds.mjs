@@ -120,6 +120,9 @@ try {
     await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' })
     await cdp.send('Profiler.start')
     await page.waitForSelector('#poster.ready', { state: 'attached' })
+    // First one looks about in pictures, and walks once the scene has taken their place.
+    const looks = await page.evaluate(() => performance.now())
+    await page.waitForSelector('#outlook', { state: 'detached' })
     const ready = await page.evaluate(() => performance.now())
     await page.waitForTimeout(1000 * Number(option('after', 0)) + 100)
     const [tasks, now, stages] = await page.evaluate(() => [
@@ -131,7 +134,7 @@ try {
     if (option('save')) writeFileSync(`${option('save')}-${visit}.cpuprofile`, JSON.stringify(found))
     const all = tasks.reduce((sum, [, long]) => sum + long, 0)
     console.log(
-      `visit ${visit}: ready after ${(ready / 1000).toFixed(1)} s, held for ${(all / 1000).toFixed(1)} s in ${tasks.length} stretches over 50 ms`,
+      `visit ${visit}: looks about after ${(looks / 1000).toFixed(1)} s, walks after ${(ready / 1000).toFixed(1)} s, held for ${(all / 1000).toFixed(1)} s in ${tasks.length} stretches over 50 ms`,
     )
     const seconds = (ms) => (ms / 1000).toFixed(1)
     console.log(

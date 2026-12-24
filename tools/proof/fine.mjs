@@ -85,6 +85,8 @@ try {
     ;[sent, asks] = [0, 0]
     await page.goto(site, { waitUntil: 'commit' })
     await page.waitForSelector('#poster.ready')
+    // Until then the pictures of the view all round hang before the scene.
+    await page.waitForSelector('#outlook', { state: 'detached' })
     const now = () => page.evaluate(() => performance.now())
     const part = async (name, does, after = 0) => {
       const [from, bytes, many] = [await now(), sent, asks]

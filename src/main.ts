@@ -1,6 +1,7 @@
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import { outlook } from './outlook'
 import { again } from './arrive.ts'
 import { keepAsking } from './pictures'
 import { archive } from './archive'
@@ -560,6 +561,7 @@ poster.onclick = enter
 
 function displayError(text: string) {
   draw = undefined
+  round?.leave()
   poster.classList.add('gone')
   el('load').hidden = false
   el('load').textContent = text
@@ -572,14 +574,38 @@ canvas.addEventListener('webglcontextlost', () => {
   save()
   location.reload()
 })
+// Until the scene is there, one looks about in pictures of it. A step waits for the scene.
+const round = called ? undefined : outlook(entrance, open)
+const looking = () => screen === 'explore' && !matched
+function lookRound() {
+  if (draw || !round) return
+  round.look(looking() ? view : undefined, usual())
+  requestAnimationFrame(lookRound)
+}
+lookRound()
+function open() {
+  el('load').hidden = true
+  ready = true
+  poster.classList.add('ready')
+  if (called) enter()
+}
 again(() => import('./world'))
   .then(async ({ world }) => {
-    draw = await world(canvas, photoOrbs(align), undefined, view)
-    el('load').hidden = true
+    const scene = await world(canvas, photoOrbs(align), undefined, round ? { ...entrance } : view)
+    if (round) {
+      // It changes over once the scene has what is to be seen this way, or somebody wants to go.
+      const until = performance.now() + 3000
+      const stays = () => looking() && !flying && height === undefined && !keys.size
+      while (stays() && performance.now() < until) {
+        scene(view, performance.now())
+        await new Promise(requestAnimationFrame)
+        if (scene.resting()) break
+      }
+      round.leave()
+    }
+    draw = scene
     frame(performance.now())
-    ready = true
-    poster.classList.add('ready')
-    if (called) enter()
+    open()
   })
   .catch((e) => {
     console.error(e)

@@ -916,7 +916,10 @@ export async function world(
     await wait('surroundings', () => plain() || !joined?.surrounded())
     joined?.unseen(false)
     aroundPools.ready(renderer)
-    library.ahead(150e6)
+    // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
+    // on the disk of this machine, nobody who flies there waits for the line.
+    const { connection } = navigator as { connection?: { saveData?: boolean } }
+    library.ahead(connection?.saveData ? 150e6 : 600e6)
   }
   rise()
   // Whether a photograph's view may be seen: once nothing in it will change that anyone would

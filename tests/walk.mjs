@@ -58,6 +58,8 @@ try {
   if (part < 2) {
     await page.goto(site)
     await page.waitForSelector('#poster.ready')
+    // Until then the pictures of the view all round hang before the scene.
+    await page.waitForSelector('#outlook', { state: 'detached' })
     await see('poster')
     await page.click('#poster')
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
