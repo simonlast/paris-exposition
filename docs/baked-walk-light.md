@@ -5,6 +5,7 @@ Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-
 ## How it is stored
 
 - Space is cut in cubes of seven steps, 35 cm at a step of 5 cm. Each cube holds, for each of the six ways a face can look, at most one tile of 8 x 8 spots. No shape needs texture coordinates.
+- Two faces can lie one behind the other in a cube: glass over a roof, a pier 10 cm before a wall. Each quarter of the cube's depth can then name a tile of its own. A block of 8 x 8 x 8 cubes takes 17 numbers of the index: one says where the blocks of these second faces lie, 16 name the tiles. `mended.py` writes them, and files from before are turned over to this form by it.
 - Three layers lie over each other, with a spot each 5, 10 and 20 cm. A finer tile is kept only where it says something that the coarser one does not, and where a visitor can come near enough to see it (`seen.py`). A face asks the finest layer first and goes down until one answers.
 - A spot holds the brightness of sky and bounces in steps of 2.4 %, and the share of the sun. Each second spot holds the colour of the light and its direction, so that relief lives in shade.
 - Where the edge of a shadow crosses a tile, the sun is stored again at 12 mm, unless the tile's own spots say it already.
@@ -17,7 +18,7 @@ Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-
 
 ## How to trace it
 
-A commit with `[trace walk light]` in its message starts "Trace the walk's light" on fifteen free Linux machines, nine at a time (`.github/workflows/fine.yml`), about an hour and a half for the 107 squares in `plan.py`. `again.json` beside it names squares to trace anew after a change, and the run that the rest comes from. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. `check.py FOLDER` holds finished squares against light traced anew at what visitors look at, and lists the worst places. One square here, about ten minutes on four cores:
+A commit with `[trace walk light]` in its message starts "Trace the walk's light" on fifteen free Linux machines, eight at a time (`.github/workflows/fine.yml`), about three hours for the 130 squares in `plan.py`. `again.json` beside it names squares to trace anew after a change, and the run that the rest comes from. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. `check.py FOLDER` holds finished squares against light traced anew at what visitors look at, and lists the worst places. One square here, about ten minutes on four cores:
 
     node tools/bounce.mjs
     python3 tools/light/fine/square.py X Z RUN/part
@@ -97,6 +98,9 @@ Our chestnuts carry 9 square metres of leaf over each square metre of ground. Tr
 
 - Where two faces lie one behind the other in a cube, as folds of a curtain or a pier beside a wall, the tile may hold the hidden one, and small black squares show. `heal.py` looks at every square from where visitors stand, traces anew what they see and lists the spots that differ, `mended.py` puts them in. About two minutes a square on four cores. A commit with `[mend walk light]` does it for the whole run named in `walk-light.txt`; its own number then goes in `walk-light-healed.txt`, which the sending job reads.
 - Places to look from (`stands`) include the inside of thick walls and piers, where the ground goes on. A look from there finds black faces and writes them over good light. `heal.py` leaves such places out.
+- The mend looks from the air as well as from the ground. Roofs of the galleries had holes seen from above, because only places on foot had been looked at.
+- A new tile goes in only if it comes closer to the light traced anew than the old one does. Taken over blindly, it bettered some and spoiled others.
+- What the scene of the trace leaves out has no shade: 336 statues, the city's houses and 2,400 trees near the fair's edge were missing from the first bake. `exportBounce.js` now takes them all, and leaves out only what lies too far away to matter.
 - A small face without a tile showed the coarse light of the air between stored places, a checker of dark and pale. It now takes the light of whatever lies in the same cube.
 - Walls within 4 m of the eye take the edge of the sun from the crisp live map, and from 8 m on from the store (`fineSun` in `shadow.ts`). Fluting of 2 cm is finer than a spot of 5 cm and came out as dashes. Ground, grass, trunks, and all light of sky and bounces stay stored. Before the live maps can go, narrow trims near visitors need a finer layer.
 - Rooms with probes of their own keep that light (`inRoom` in `bounce.ts`): it knows their lamps and lifts them as an eye would, and they were judged by their photographs with it. The stored light made the Polish hall cold and grey.

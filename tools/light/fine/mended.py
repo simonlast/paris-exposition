@@ -14,18 +14,31 @@ from check import opened
 from layers import LOW, STOPS, WIDE, laid, picture, to_bytes
 
 # A spot changes only where the difference would show.
-STOP, SUN = 0.5, 0.3
+STOP, SUN = 0.25, 0.3
+# What is narrower than a spot of the two finer layers may be this much darker than its sides.
+GROOVE = 1.0, 1.0, None
 
 
-def without_specks(V, more=0.9):
-    """Single dark spots, darker than what lies on both sides of them whichever way one looks. A dark line stays."""
+def without_specks(V, more=0.9, line=None):
+    """Single dark spots, darker than what lies on both sides of them whichever way one looks.
+
+    A dark line stays, no more than `line` stops darker than its two sides. The black bottom of a groove as wide
+    as a brush would otherwise fill a whole spot and come out as a row of dashes; the groove is drawn live."""
     M = V.shape[1]
     P = np.pad(V, ((0, 0), (2, 2), (2, 2)), mode='edge')
     around = lambda dy, dx: P[:, 2 + dy : 2 + dy + M, 2 + dx : 2 + dx + M]
-    fill = np.full(V.shape, 99.0, 'f4')
+    fill, across = np.full(V.shape, 99.0, 'f4'), np.full(V.shape, -99.0, 'f4')
     for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
         sides = [np.maximum(around(dy * s, dx * s), around(2 * dy * s, 2 * dx * s)) for s in (-1, 1)]
         fill = np.minimum(fill, np.minimum(*sides))
+        # Only straight ways, and only where the tile knows both sides.
+        if 0 in (dy, dx) and line is not None:
+            both = np.minimum(around(dy, dx), around(-dy, -dx))
+            inner = np.zeros(V.shape, bool)
+            inner[:, dy : M - dy, dx : M - dx] = True
+            across = np.where(inner, np.maximum(across, both), across)
+    if line is not None:
+        V = np.maximum(V, across - line)
     return np.where(fill - V > more, fill, V)
 
 
@@ -43,7 +56,7 @@ def tiles(grey, size, count):
     return grey.reshape(high, size, wide, size).transpose(0, 2, 1, 3).reshape(-1, size, size)[:count]
 
 
-def seconds(head, own, faces):
+def seconds(layer, head, own, faces):
     """Second faces (heal.py) get their tiles at the end, and blocks of their own that name them."""
     count, ground, high = int(head[0]), int(head[2]), int(head[3])
     table, words, second = opened(np.frombuffer(gzip.decompress(own[0]), 'u4'), -(-WIDE * high * WIDE * 6 // 4) * 4)
@@ -73,7 +86,7 @@ def seconds(head, own, faces):
         plain = np.full(small.shape[:3], 128, 'u1')
         hue = np.split(grey(own[3]), 4)
         new = to_bytes(small[..., 2] / 2.5), to_bytes(small[..., 3] / 2.5), plain, plain
-        own[1] = picture(side(grey(own[1]), 8, to_bytes((calm(without_specks(V[..., 1])) - LOW) / STOPS)))
+        own[1] = picture(side(grey(own[1]), 8, to_bytes((calm(without_specks(V[..., 1], line=GROOVE[layer])) - LOW) / STOPS)))
         own[2] = picture(side(grey(own[2]), 8, to_bytes(V[..., 0])))
         own[3] = picture(np.concatenate([side(h, 4, n) for h, n in zip(hue, new)]), 92)
         head[0] = count + len(k)
@@ -90,7 +103,7 @@ def mend(job):
         own.append(raw[start : start + size])
         start += size
     changed = mended(layer, own, parts) if parts else (0, 0)
-    seconds(head, own, faces)
+    seconds(layer, head, own, faces)
     head[4:] = [len(p) for p in own]
     with open(file, 'wb') as f:
         f.write(head.tobytes() + b''.join(own))
@@ -119,7 +132,7 @@ def mended(layer, own, parts):
     bright[Y, X] = np.where(other, to_bytes((V[..., 1] - LOW) / STOPS), bright[Y, X])
     sun[Y, X] = np.where(turned, to_bytes(V[..., 0]), sun[Y, X])
     all_, blocks = len(bright) // 8, bright.reshape(len(bright) // 8, 8, row, 8).transpose(0, 2, 1, 3).reshape(-1, 8, 8)
-    clean = calm(without_specks(blocks / 255 * STOPS + LOW))
+    clean = calm(without_specks(blocks / 255 * STOPS + LOW, line=GROOVE[layer]))
     bright = to_bytes((clean - LOW) / STOPS).reshape(all_, row, 8, 8).transpose(0, 2, 1, 3).reshape(bright.shape)
     # Colour and direction have every second spot, four pictures below each other.
     third = np.array([0, 2, 5, 7])

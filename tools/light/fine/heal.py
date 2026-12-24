@@ -242,6 +242,11 @@ def main(folder, x, z, out, rays=16_000_000):
         h['name'] = ((h['x'].astype('i8') << 40) | (h['z'].astype('i8') << 28)) + h['tile']
         names, of = np.unique(h['name'], return_inverse=True)
         hurt = np.bincount(of, off) > np.maximum(1.5, 0.02 * np.bincount(of))
+        # Few rays are too rough for a single look, but not for all that fall on a sixteenth of the tile.
+        part = of * 16 + (h['v'] * 4 / 7.001).astype(int) * 4 + (h['u'] * 4 / 7.001).astype(int)
+        stored, true = (np.bincount(part, 2.0**b, len(names) * 16) for b in (said[:, 0], rough[w, 1]))
+        ratio = np.maximum(stored, 1e-9) / np.maximum(true, 1e-9)
+        hurt |= ((np.bincount(part, minlength=len(ratio)) >= 8) & ((ratio > 1.28) | (ratio < 0.78))).reshape(-1, 16).any(1)
         h['of'], h['names'], h['hurt'], h['said'] = of, names, hurt, said
         # Some 400 looks tell a tile. Every one of them costs 64 paths.
         ask[w[hurt[of] & (rng.random(len(of)) < 400 / np.bincount(of)[of])]] = True
@@ -272,14 +277,27 @@ def main(folder, x, z, out, rays=16_000_000):
         beside[:, :-1] += most[:, 1:]
         most = (beside + 0.01 * most).argmax(1)
         good, V, lit = folded(of, len(used), u, v, worth[w], T[w], facing[w], lambda spot: np.abs(layers - most[spot]) < 2)
-        first = np.unique(of, return_index=True)[1]
+        at = lambda a, i_, j_, u, v, of: sum(a[of, j_ + down, i_ + right] * (np.abs(1 - right - (u - i_)) * np.abs(1 - down - (v - j_))) for right in (0, 1) for down in (0, 1))
+        true = values(T[w])
+        amiss = lambda bright, sun, k: np.minimum(np.abs(bright - true[k, 1]), 2) + np.where(facing[w[k]], np.abs(sun - true[k, 0]), 0)
+        every = np.arange(len(of))
+        now = amiss(at(V[..., 1], i, j, u, v, of), at(V[..., 0], i, j, u, v, of), every)
+        # A tile that a new one would not better stays as it is.
+        before = amiss(h['said'][mine, 0], h['said'][mine, 1], every)
+        better = np.bincount(of, now) < 0.9 * np.bincount(of, before)
+        # The grain of few paths hides a stain that covers part of a tile. Over a sixteenth of the tile it averages out.
+        part = of * 16 + (v * 4 / 7.001).astype(int) * 4 + (u * 4 / 7.001).astype(int)
+        stain = lambda bright: np.abs(np.bincount(part, np.clip(bright - true[:, 1], -2, 2), len(used) * 16)).reshape(-1, 16).sum(1)
+        better |= (stain(at(V[..., 1], i, j, u, v, of)) < 0.6 * stain(h['said'][mine, 0])) & (np.bincount(of, now) < 1.02 * np.bincount(of, before))
+        now = np.where(better[of], now, before)
+        lies = np.clip(np.where(better[of], at(V[..., 1], i, j, u, v, of), h['said'][mine, 0]) - true[:, 1], -2, 2)
+        first = np.unique(of, return_index=True)[1][better]
+        good, V, lit = good[better], V[better], lit[better]
         one = mine[first]
         result.update({f'{layer}-x': h['x'][one], f'{layer}-z': h['z'][one], f'{layer}-tile': h['tile'][one], f'{layer}-edge': h['edge'][one]})
         result.update({f'{layer}-V': V.astype('f2'), f'{layer}-good': good, f'{layer}-lit': lit})
         # What is still wrong with that lies behind or before the face that has the tile.
-        at = lambda a: sum(a[of, j + down, i + right] * (np.abs(1 - right - (u - i)) * np.abs(1 - down - (v - j))) for right in (0, 1) for down in (0, 1))
-        true = values(T[w])
-        off = (np.abs(at(V[..., 1]) - true[:, 1]) > STOPS) | (facing[w] & (np.abs(at(V[..., 0]) - true[:, 0]) > SUN))
+        off = now > STOPS
         off &= ~h['own'][mine]
         # A face on the border of two slices is drawn in one or the other.
         deep, rim = h['deep'][mine] * SLICES, 0.006 * SLICES / (SIDE * 2**layer)
@@ -288,14 +306,27 @@ def main(folder, x, z, out, rays=16_000_000):
         cut = np.concatenate([slices[0], slices[1][both[len(of) :]]])
         names, own = np.unique(of[both] * SLICES + cut, return_inverse=True)
         looked, wrong = np.bincount(own), np.bincount(own, off[both])
-        some = np.flatnonzero((looked >= ENOUGH) & (wrong > WRONG * looked))
+        # A strip along the edge of a pier is few looks, but all of them lie the same way.
+        strip = own * 16 + part[both] % 16
+        often = np.bincount(strip, minlength=len(names) * 16)
+        mean = np.bincount(strip, np.where(h['own'][mine], 0, lies)[both], len(often)) / np.maximum(often, 1)
+        stained = ((often >= 6) & (np.abs(mean) > 0.35)).reshape(-1, 16).any(1)
+        some = np.flatnonzero((looked >= ENOUGH) & ((wrong > WRONG * looked) | stained))
         if len(some):
             new = np.full(len(names), -1)
             new[some] = np.arange(len(some))
             those = np.flatnonzero(new[own] >= 0)
             o, b = new[own[those]], both[those]
             good, V, lit = folded(o, len(some), u[b], v[b], worth[w[b]], T[w[b]], facing[w[b]])
-            one = mine[b[np.unique(o, return_index=True)[1]]]
+            then = amiss(at(V[..., 1], i[b], j[b], u[b], v[b], o), at(V[..., 0], i[b], j[b], u[b], v[b], o), b)
+            better = np.bincount(o, then) < 0.6 * np.bincount(o, now[b])
+            place = o * 16 + part[b] % 16
+            stain = lambda lie: np.abs(np.bincount(place, lie, len(some) * 16)).reshape(-1, 16).sum(1)
+            fresh = np.clip(at(V[..., 1], i[b], j[b], u[b], v[b], o) - true[b, 1], -2, 2)
+            better |= (stain(fresh) < 0.5 * stain(lies[b])) & (np.bincount(o, then) < np.bincount(o, now[b]))
+            some, V, first = some[better], V[better], np.unique(o, return_index=True)[1][better]
+            tell('second faces that help', int(better.sum()), 'of', len(better), 'error of all', np.bincount(o, now[b]).sum().round(), 'then', np.bincount(o, then).sum().round())
+            one = mine[b[first]]
             result.update({f'{layer}-more-block': h['block'][one], f'{layer}-more-way': h['way'][one], f'{layer}-more-bit': h['bit'][one], f'{layer}-more-slice': names[some] % SLICES, f'{layer}-more-V': V.astype('f2')})
         tell('layer', layer, len(used), 'tiles traced anew,', len(some), 'second faces, for', int(off[both][np.isin(own, some)].sum()), 'of', int(off.sum()), 'looks that were still wrong')
     os.makedirs(out, exist_ok=True)
