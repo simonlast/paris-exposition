@@ -2480,18 +2480,27 @@ export function joinParts(
     sunTold: () => views?.sun.told,
     /**
      * How the last part of a map in `byParts` is doing: whether the card has told what it
-     * lacks, whether all of that has come since, and whether it lacked nothing. Nothing where
-     * the card does not choose, as there every part is whole at once.
+     * lacks, whether all of that has come since, and whether it lacked nothing. It is `exact`
+     * unless little room made it coarser or a list was too short. Nothing where the card does
+     * not choose, as there every part is whole at once.
      */
     partOf(camera: T.Camera) {
       if (!views) return
       const seen = views.parts.get(camera)
       // It comes with the first part that is drawn.
-      if (!seen) return { known: false, whole: false, came: true }
+      if (!seen) return { known: false, whole: false, exact: true, came: true }
       const { told } = seen
       const known = told.frame === told.chosen
-      return { known, whole: known && !told.missed && !told.rough && !told.short, came: !seen.lacks() }
+      const { missed, rough, short, cut, strain } = told
+      return {
+        known,
+        whole: known && !missed && !rough && !short,
+        exact: strain === 1 && !cut,
+        came: !seen.lacks(),
+      }
     },
+    /** Only maps in `byParts` are drawn from now on, and each part may take all the room there is. */
+    onlyParts: () => chooser?.onlyParts(),
     /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
     sunBehind: () => !!views && behindOf(views.sun.told),
     chooser: () => chooser,

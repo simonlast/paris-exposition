@@ -765,6 +765,7 @@ export async function world(
     sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
     drawSite(renderer, true)
     const read = depthReader(renderer, site.squares()[0].size)
+    joined?.onlyParts()
     const kept = new Set<number>()
     // What nobody asks for again within some frames is no longer sent for, and only a part that is
     // drawn asks. So once nothing is on its way there is nothing left to wait for.

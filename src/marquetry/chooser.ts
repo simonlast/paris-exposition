@@ -1104,6 +1104,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       chosen: 0,
       // Whether there was too little room in any choice since this was last set to false.
       short: false,
+      // Whether the last choice was larger than any list on this card, so that the rest is missing.
+      cut: false,
       // For a view that is kept: steps that were missed and have come since this was 0.
       came: 0,
       /** How many times coarser everything was when it was chosen last. */
@@ -1126,6 +1128,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             told.short = true
           Object.assign(told, {
             frame: at,
+            cut: got[1] > lists.seen || got[3] > lists.corners,
             chunks: got[0],
             seen: got[1],
             missed: got[2],
@@ -1201,7 +1204,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const encoder = card.encoder()
         if (hide) before!.choose(encoder, to, to.slope, { solid: true })
         // What is kept may not be chosen again for long, so it tells everything at once.
-        const tells = !to.passing && (kept || (!reading && frame - asked > (store.full() ? 0 : 20)))
+        const tells = to.passing
+          ? alone && !reading
+          : kept || (!reading && frame - asked > (store.full() ? 0 : 20))
         // What it lacked before was for another part.
         if (to.passing) {
           missing.clear()
@@ -1214,7 +1219,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           // Shadows are drawn in parts and tiles, one after the other and in any number of
           // frames, and stay. So they need what all of those do. Once a part comes again a new
           // round begins. Until that is through, what the last one needed counts as well.
-          const part = kept && gathers ? [...Array.from(to.sides), to.flat ?? to.slope].join() : ''
+          const part =
+            kept && gathers && !alone ? [...Array.from(to.sides), to.flat ?? to.slope].join() : ''
           if (!part || needs !== written || round.has(part) || round.size >= mostParts) {
             if (part && needs === written) {
               if (past.size < needs.size) {
@@ -1247,7 +1253,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, back.size - 20 * most, 20 * most)
         const at = frame
         card.after(() => answer(back, at))
-        if (tells && !kept) remember(encoder)
+        if (alone && to.passing) {
+          views.clear()
+          views.add(mine)
+        }
+        if (tells && (alone || !kept)) remember(encoder)
         // What shows is found out ahead of the picture, but after this.
         if (shows) card.submit()
       },
@@ -1519,6 +1529,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     asOf = 0
   type Needs = { from: () => GPUBuffer | undefined; many: number; floor: number; called: string }
   const views = new Set<Needs>()
+  // Whether only what is chosen in passing counts, and each part of it for itself.
+  let alone = false
   let wants: Wants = { above: new Float64Array(notches + 1), floor: 1 }
   let reading:
     | (Wants & {
@@ -1632,6 +1644,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       copies.change(first, room)
     },
     view,
+    /**
+     * From now on only what is chosen in passing keeps its shapes, each part for itself. Without
+     * that they never get room that anyone else has asked for, and wait for it for ever.
+     */
+    onlyParts() {
+      alone = true
+    },
     about,
     /** Whether a first turn of the eye would show nothing far too rough. */
     surrounded: () => round.surrounds,
