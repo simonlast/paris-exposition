@@ -373,16 +373,30 @@ fn boxOf(ball:vec4f,box:vec4u)->Box{
 }
 // Which blocks of a piece could show, a bit for each. Plants stand so close that of most pieces a
 // part looks out and the rest is behind other leaves.
-fn inPart(c:Copy,i:u32,all:Box,blocks:u32)->u32{
+fn inPart(c:Copy,i:u32,all:Box,asked:u32)->u32{
   let unit=(all.high-all.low)/1023.;
+  // A box is turned with its copy and stands in a larger one that lies along the eye's axes. That
+  // takes far fewer sums than to place eight corners for each block.
+  let turn=mat3x3f(look.past[0].xyz,look.past[1].xyz,look.past[2].xyz)*transpose(mat3x3f(c.x.xyz,c.y.xyz,c.z.xyz));
+  let wide=mat3x3f(abs(turn[0]),abs(turn[1]),abs(turn[2]));
+  let at=(look.past*vec4f(stands(c,all.low),1.)).xyz;
+  let more=carried(c);
   var bits=0u;
-  for(var k=0u;k<blocks;k+=2u){
+  for(var k=0u;k<${boxedBlocks}u;k+=2u){
+    if(((asked>>k)&3u)==0u){continue;}
     let two=textureLoad(inner,vec2u(${boxedBlocks / 2}u*(i%${boxesWide}u)+(k>>1u),i/${boxesWide}u),0);
-    for(var j=0u;j<2u&&k+j<blocks;j++){
+    for(var j=0u;j<2u;j++){
+      if(((asked>>(k+j))&1u)==0u){continue;}
       let a=two[2u*j];let b=two[2u*j+1u];
-      let low=all.low+unit*vec3f(vec3u(a,a>>10u,a>>20u)&vec3u(1023u));
-      let high=all.low+unit*vec3f(vec3u(b,b>>10u,b>>20u)&vec3u(1023u));
-      if(!boxHidden(c,Box(low,high))){bits|=1u<<(k+j);}
+      let low=unit*vec3f(vec3u(a,a>>10u,a>>20u)&vec3u(1023u));
+      let high=unit*vec3f(vec3u(b,b>>10u,b>>20u)&vec3u(1023u));
+      let v=at+turn*(.5*(low+high));
+      let r=wide*(.5*(high-low))+more;
+      let near=-v.z-r.z;
+      if(near<=look.pastNear){bits|=1u<<(k+j);continue;}
+      let far=-v.z+r.z;
+      let lo=min((v.xy-r.xy)/near,(v.xy-r.xy)/far);let hi=max((v.xy+r.xy)/near,(v.xy+r.xy)/far);
+      if(seesIn((lo*look.pastLens.xy-look.pastLens.zw)*.5+.5,(hi*look.pastLens.xy-look.pastLens.zw)*.5+.5,near,look.pastSize,last,3.)){bits|=1u<<(k+j);}
     }
   }
   return bits;
@@ -499,7 +513,7 @@ fn consider(copy:u32,i:u32,rest:u32){
   if(box.w>0u&&look.pasts>0u&&inBlocks(of_)&&blocks>1u&&blocks<=${boxedBlocks}u){
     let every=(1u<<blocks)-1u;
     let asked=select(every,rest,rest>0u);
-    part=asked&inPart(c,i,boxOf(p.ball,box),blocks);
+    part=inPart(c,i,boxOf(p.ball,box),asked);
     if(look.go==1u&&part!=every){
       let n=atomicAdd(&tally[8],1u);
       if(n<${mostLeft}u){work[2u*look.half+n]=vec2u(copy,i|((every&~part)<<24u));}
