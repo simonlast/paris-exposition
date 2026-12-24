@@ -319,10 +319,11 @@ export async function openLibrary(
   const { shapes, blocks }: Start = told.blocks ? told : { shapes: told, blocks: [] }
   const skip = 4 * Math.ceil((4 + long) / 4)
   return {
-    /** Whether `kept` has every block of a file. */
+    /** How long a file is if `kept` has every block of it, and otherwise 0. */
     async stocked(file: number) {
       const store = await kept
-      return !!store && !!blocks[file]?.every((size, k) => store.has(file, k, size))
+      const long = blocks[file] ?? []
+      return long.every((size, k) => store?.has(file, k, size)) ? long.reduce((a, b) => a + b, 0) : 0
     },
     /** Puts all blocks of a file into `kept`, still packed. One of another length is not that file. */
     async stock(file: number, packed: Uint8Array) {
