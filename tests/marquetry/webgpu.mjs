@@ -7,6 +7,8 @@ import { onCard, openBrowser, sheet } from './browser.mjs'
 const browser = await openBrowser()
 const server = await createServer({
   cacheDir: '.test/perf/vite-webgpu',
+  // Built sites that lie about are pages too, and reading them all opened this one anew.
+  optimizeDeps: { entries: ['index.html', 'tests/marquetry/*.js'] },
   logLevel: 'error',
   server: { host: 'localhost', hmr: false, watch: null },
 })
@@ -54,7 +56,18 @@ try {
         const canvas = document.createElement('canvas')
         if (gpu) {
           over = await openWebGPU(canvas, { show: false, kept })
-          return scenes(canvas, over.gl, async () => (await over.read()).rows, over.idle)
+          const read = async () => (await over.read()).rows
+          if (scenes !== drawAll) return scenes(canvas, over.gl, read, over.idle)
+          return scenes(canvas, over.gl, read, async (expected) => {
+            const { pack } = over
+            await pack.ready
+            const { pictures } = pack.told
+            for (let i = 0; i < 200 && (pack(1e5, 0) || i < 3); i++) await over.idle()
+            await over.idle()
+            await new Promise((done) => setTimeout(done, 50))
+            if (pack.told.pictures - pictures !== expected)
+              console.error(`Packed ${pack.told.pictures - pictures} pictures, not ${expected}`)
+          })
         }
         const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
         const read = (w, h) => {
@@ -86,10 +99,16 @@ try {
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
       }
-      return { ...all, ...pieces }
+      // As lists of numbers they are more than the browser hands over in one go.
+      return Object.entries({ ...all, ...pieces }).map(([name, dots]) => {
+        let text = ''
+        for (let i = 0; i < dots.length; i += 4096)
+          text += String.fromCharCode(...dots.slice(i, i + 4096))
+        return [name, btoa(text)]
+      })
     }, gpu)
     await page.close()
-    return pictures
+    return Object.fromEntries(pictures.map(([name, dots]) => [name, Buffer.from(dots, 'base64')]))
   }
   const [then, now] = await Promise.all([draw(false), draw(true)])
   for (const name in then) {

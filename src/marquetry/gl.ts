@@ -2,6 +2,7 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { againOn, type Drawn, type Repeats } from './again'
+import { blockPacker, type Off, type Packing } from './blocks.ts'
 import { bench, type Code, type Ways } from './ahead.ts'
 import { namesOn, showsOf, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
@@ -41,6 +42,14 @@ type Picture = {
   listed?: boolean
   /** Holds depth with near at 1 and far at 0, see `hold`. */
   turned?: boolean
+  /** Programs draw into it, so it is never packed. */
+  target?: boolean
+  /** Goes up when its dots change, and when that was last. */
+  told: number
+  wrote: number
+  /** What `told` was when it was tried to pack it, and how often it was tried. */
+  tried?: number
+  tries?: number
 }
 /** A picture as a program sees it. Each has a number of its own. */
 type Read = { id: number; view: GPUTextureView; sampler: GPUSampler; type: string }
@@ -225,6 +234,7 @@ export async function glOver(
       'float32-filterable',
       'float32-blendable',
       'rg11b10ufloat-renderable',
+      'texture-compression-bc',
       'primitive-index',
     ] as GPUFeatureName[]
   ).filter((f) => adapter.features.has(f))
@@ -376,6 +386,8 @@ export async function glOver(
     levels: 1,
     samples: 1,
     used: 0,
+    told: 0,
+    wrote: 0,
     set: {
       [C.TEXTURE_MIN_FILTER]: C.NEAREST_MIPMAP_LINEAR,
       [C.TEXTURE_MAG_FILTER]: C.LINEAR,
@@ -392,8 +404,15 @@ export async function glOver(
     views: new Map(),
     reads: [],
   })
+  // What is on the card for a picture is another thing from now on.
+  function renew(p: Picture) {
+    p.views.clear()
+    p.reads = []
+    if (p.listed) renewed++
+    p.id = ++ids
+  }
   const renderable = (f: GPUTextureFormat) =>
-    !/snorm|rgb9/.test(f) && (f !== 'rg11b10ufloat' || has('rg11b10ufloat-renderable'))
+    !/snorm|rgb9|^bc/.test(f) && (f !== 'rg11b10ufloat' || has('rg11b10ufloat-renderable'))
   function allot(
     p: Picture,
     format: GPUTextureFormat,
@@ -407,10 +426,9 @@ export async function glOver(
     levels = Math.floor(levels)
     drop(p.gpu)
     Object.assign(p, { format, w, h, d, levels, samples })
-    p.views.clear()
-    p.reads = []
-    if (p.listed) renewed++
-    p.id = ++ids
+    wrote(p)
+    if (/^rgba8unorm/.test(format)) loose.add(p)
+    renew(p)
     p.gpu = device.createTexture({
       size: [Math.max(1, w), Math.max(1, h), Math.max(1, d)],
       format,
@@ -578,6 +596,107 @@ export async function glOver(
     doomed.push(uniform)
     from.picture.used = to.picture.used = epoch
   }
+  // Pictures of four bytes a dot, which may be packed once nobody changes them any more.
+  const loose = new Set<Picture>()
+  const wrote = (p: Picture) => {
+    p.told++
+    p.wrote = epoch
+  }
+  /** Before a picture is written: unpack it if it was packed. */
+  function open(p: Picture) {
+    wrote(p)
+    if (!p.format.startsWith('bc')) return
+    rest()
+    const packed = { ...p, views: new Map(), reads: [] }
+    p.gpu = undefined
+    const format = p.format.endsWith('srgb') ? 'rgba8unorm-srgb' : 'rgba8unorm'
+    allot(p, format, p.w, p.h, p.d, p.levels)
+    for (let layer = 0; layer < p.d; layer++)
+      for (let level = 0; level < p.levels; level++) {
+        const box = [0, 0, Math.max(1, p.w >> level), Math.max(1, p.h >> level)]
+        paint({ picture: packed, level, layer }, box, { picture: p, level, layer }, box, false)
+      }
+    doomed.push(packed.gpu!)
+  }
+  const pack = has('texture-compression-bc') ? blockPacker(device) : undefined
+  const packs = { pictures: 0, bytes: 0, saved: 0, left: 0, tried: 0, refused: [] as (Off & Size)[] }
+  type Size = { w: number; h: number; d: number }
+  // Off by one step of 255 on average, in one of the three colours: 46 dB.
+  const fine = ({ mean, far }: Off) => mean <= 5 && far <= 0.005
+  let packing: { p: Picture; told: number; work: Packing } | undefined
+  const weight = ({ w, h, d }: Size) => (w * h * d * 16) / 3
+  const mayPack = (p: Picture, rested: number) =>
+    p.gpu &&
+    !p.target &&
+    p.samples === 1 &&
+    p.kind !== '3d' &&
+    p.tried !== p.told &&
+    (p.tries ?? 0) < 3 &&
+    // What is written now will soon be written again.
+    epoch - p.wrote > rested &&
+    !(p.w % 4 || p.h % 4) &&
+    p.w * p.h >= 128 * 128 &&
+    p.levels === 1 + Math.floor(Math.log2(Math.max(p.w, p.h)))
+  /**
+   * Pack about so many dots of pictures at rest, the largest first. They then take a quarter
+   * of the room and look the same, or else they stay as they are. At rest is what nobody has
+   * changed for `rested` turns of the card. True while some are left.
+   */
+  function packSome(dots: number, rested = 30) {
+    if (!pack) return false
+    if (!packing) {
+      let best: Picture | undefined
+      packs.left = 0
+      for (const p of loose) {
+        if (!p.gpu || !p.format.startsWith('rgba8unorm')) loose.delete(p)
+        else if (mayPack(p, rested)) {
+          packs.left++
+          if (!best || weight(p) > weight(best)) best = p
+        }
+      }
+      if (!best) {
+        pack.rest()
+        return false
+      }
+      best.tried = best.told
+      best.tries = (best.tries ?? 0) + 1
+      packing = { p: best, told: best.told, work: pack.start(best as Picture & { gpu: GPUTexture }) }
+    }
+    const { p, told, work } = packing
+    const same = () => p.gpu && p.told === told
+    if (!same()) {
+      doomed.push({ destroy: work.end })
+      begin()
+      packing = undefined
+      return true
+    }
+    rest()
+    const all = work.step(begin(), dots, doomed)
+    p.used = epoch
+    if (!all) return true
+    packing = undefined
+    const off = work.judge(begin())
+    later.push(() =>
+      void off().then((off) => {
+        packs.tried++
+        if (!same()) return work.end()
+        if (!fine(off)) {
+          packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
+          return work.end()
+        }
+        rest()
+        const made = work.place(begin())
+        packs.pictures++
+        packs.bytes += weight(p) / 4
+        packs.saved += (weight(p) * 3) / 4
+        drop(p.gpu)
+        Object.assign(p, { gpu: made, format: made.format })
+        renew(p)
+        doomed.push({ destroy: work.end })
+      }),
+    )
+    return true
+  }
   function copy(
     from: Side,
     x: number,
@@ -589,6 +708,7 @@ export async function glOver(
     h: number,
   ) {
     const base = (f: string) => f.replace('-srgb', '')
+    open(to.picture)
     if (base(from.picture.format) === base(to.picture.format) && from.picture !== to.picture) {
       begin().copyTextureToTexture(
         { texture: from.picture.gpu!, mipLevel: from.level, origin: [x, y, from.layer] },
@@ -612,6 +732,7 @@ export async function glOver(
   }
   function halve(p: Picture) {
     if (!p.gpu) return
+    open(p)
     deepen(p)
     if (p.kind === '3d' || !renderable(p.format) || /uint|sint/.test(p.format))
       return once('No smaller steps for ' + p.kind + ' ' + p.format)
@@ -1904,6 +2025,7 @@ export async function glOver(
     start = 0,
   ) {
     if (!from || !w || !h || !d) return
+    open(p)
     if (p.used === epoch) submit()
     const flip = !!store(C.UNPACK_FLIP_Y_WEBGL),
       times = !!store(C.UNPACK_PREMULTIPLY_ALPHA_WEBGL)
@@ -2006,6 +2128,7 @@ export async function glOver(
     done: (rows: Uint8Array) => void,
   ) {
     rest()
+    open(side.picture)
     const texel = texelBytes(side.picture.format),
       row = Math.ceil((w * texel) / 256) * 256
     const buffer = device.createBuffer({ size: row * h, usage: card.COPY_DST | card.MAP_READ })
@@ -2073,6 +2196,10 @@ export async function glOver(
   const attach = (attachment: number, side: Side | undefined, target: number) => {
     const f = target === C.READ_FRAMEBUFFER ? s.read : s.draw
     rest()
+    if (side && target !== C.READ_FRAMEBUFFER) {
+      side.picture.target = true
+      open(side.picture)
+    }
     if (attachment >= C.COLOR_ATTACHMENT0 && attachment < C.COLOR_ATTACHMENT0 + 16)
       f.color[attachment - C.COLOR_ATTACHMENT0] = side
     else f.depth = side
@@ -2957,6 +3084,8 @@ export async function glOver(
     /** What the card refused, or what was asked of it in vain. Empty where all is well. */
     wrong: told as ReadonlySet<string>,
     read,
+    /** Packs pictures at rest in blocks, see `packSome`. */
+    pack: Object.assign(packSome, { told: packs, ready: pack?.ready ?? Promise.resolve() }),
     idle: () => queue.onSubmittedWorkDone(),
   }
 }
