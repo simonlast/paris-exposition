@@ -134,7 +134,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float risen=aloft();
   depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen)*smoke;
-  vec3 transmission=exp(-depth*blueing(metres))*(1.-.6*smoothstep(760.,1510.,metres)*low*(1.-risen));
+  vec3 transmission=exp(-depth*blueing(metres))*(1.-.6*step(.001,smoke)*smoothstep(760.,1510.,metres)*low*(1.-risen));
   // Attenuation through air is unchanged. Only the light scattered into
   // the eye falls in the shadow. The diffuse share rises in cloud.
   vec3 horizon=veilLight(d);
@@ -240,7 +240,11 @@ export function airLight() {
           s.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
-       outgoingLight=throughAir(outgoingLight,eyeOffset);
+       // Below zero the page asks for bare paint, to lay a photograph's own light on it.
+       #ifdef BOUNCE
+       if(smoke<0.) outgoingLight=diffuseColor.rgb;
+       #endif
+       if(smoke>0.) outgoingLight=throughAir(outgoingLight,eyeOffset);
        #include <opaque_fragment>
      `,
           )

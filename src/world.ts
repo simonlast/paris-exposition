@@ -45,6 +45,7 @@ import {
 import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
+import { lightPlate } from './lightPlates'
 import { exposed, parisLight } from './parisLight'
 import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
@@ -661,6 +662,11 @@ export async function world(
     }
     unmirrored = hides
     if (!lens) riverGlimpse.watch(camera)
+    // A photograph whose light was traced ahead for its own hour takes that instead.
+    const plate = lens?.id ? lightPlate(lens.id) : undefined
+    const { smoke, mist } = air.uniforms
+    const thick = [smoke.value, mist.value]
+    if (plate) smoke.value = mist.value = 0
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
     contact(
@@ -673,7 +679,23 @@ export async function world(
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,
       time,
+      plate && {
+        light: plate,
+        window: crop
+          ? new T.Vector4(
+              crop.x / crop.width,
+              1 - (crop.y + crop.h) / crop.height,
+              crop.w / crop.width,
+              crop.h / crop.height,
+            )
+          : new T.Vector4(0, 0, 1, 1),
+        paint: (paint) => {
+          smoke.value = -1
+          paint()
+        },
+      },
     )
+    ;[smoke.value, mist.value] = thick
     riverGlimpse.stop()
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)

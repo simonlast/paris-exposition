@@ -16,20 +16,3 @@ export const daylight = {
   open: 0.4,
   glance: 1.4,
 }
-
-// The one look of light, colour and exposure for walk and photographs. The thread "Make the
-// light look photographic" sets it; these are the numbers of option A of the garden, chosen
-// on 23 December 2026, and nothing else in the picture's last step may tune tones. Until it
-// is settled only the stored light of the walk (fine.ts) reads it.
-export const globalLook = {
-  // The exposure that suits the walk is still that thread's to give.
-  exposure: 0.8,
-  balance: [1, 1, 1],
-  // Light and shade part by a power around middle grey, with a short foot.
-  gamma: 1.08,
-  foot: 0.0006,
-  // Above the knee a shoulder that ends below white, and how much of it goes by brightness.
-  knee: 0.45,
-  white: 0.95,
-  keep: 0.35,
-}
