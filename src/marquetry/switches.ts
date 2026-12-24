@@ -30,8 +30,9 @@ export interface Switches {
   // At which block the list of what is drawn bare begins, to test with numbers as large as those
   // of a large scene. Set before the page opens.
   listsFrom?: number
-  // How many corners a view may have at first.
+  // How many corners a view may have at first, and how many pieces.
   corners?: number
+  pieces?: number
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }
