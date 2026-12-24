@@ -3,7 +3,6 @@ import { fourthIsOne, plainNumbers } from '/src/geometry/numbers.ts'
 import stored from 'virtual:shapes'
 import { markOf } from '/src/marquetry/library.ts'
 import { gistOf, mannerOf, wayOf } from '/src/marquetry/apart.ts'
-import { jobs } from '/src/workshop/jobs.ts'
 import { Packer } from '/src/workshop/pack.ts'
 import { stretches, toNumbers } from '/src/renderer/keep.ts'
 
@@ -70,6 +69,8 @@ export async function handOver() {
     watched = new Set()
   // Lists that a builder wrote into, as they were before.
   const before = new Map()
+  // The large faces of shapes, by the lists that they were found in.
+  const walls = []
   let building = true
   // Lists that were written in other numbers, and the ones they were written from. Pieces are
   // cut from those, but the page can go back to the first.
@@ -155,6 +156,12 @@ export async function handOver() {
         const answer = read()
         building = was
         return answer
+      },
+      walls(position, index, corners) {
+        const was = building
+        building = false
+        walls.push([position.array, index?.array, corners])
+        building = was
       },
       turned(a, to) {
         const was = building
@@ -295,7 +302,17 @@ export async function handOver() {
         return [[...lists, told]]
       })
     })
-    const pack = { ...packer.pack, pieces: wanted, ways, laid: lies }
+    const large = [],
+      told = new Set()
+    for (const [position, index, corners] of walls) {
+      const lists = [id.get(firstOf(position)), index ? id.get(index) : -1]
+      if (lists.includes(undefined) || !lists.some((i) => empty.has(i)) || told.has(lists.join()))
+        continue
+      told.add(lists.join())
+      if (corners.length) packer.pack.arrays.push({ array: corners, size: 3, normalized: false })
+      large.push([...lists, corners.length ? packer.pack.arrays.length - 1 : -1])
+    }
+    const pack = { ...packer.pack, pieces: wanted, ways, laid: lies, walls: large }
     await send('/lean', { result: { ...result, pack }, job })
   }
   return failed

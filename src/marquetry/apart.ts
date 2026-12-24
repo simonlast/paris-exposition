@@ -106,8 +106,11 @@ export function whereOf(
   )?.where
 }
 
-/** What was found out from the numbers of these lists before they stayed behind. */
-type Told = { index?: T.BufferAttribute; by: T.BufferAttribute; told: number[] }
+/**
+ * What was found out from the numbers of these lists before they stayed behind: how a picture
+ * lies on them (`by` is its uv), or which large faces there are (`by` is the position itself).
+ */
+type Told = { index?: T.BufferAttribute; by: T.BufferAttribute; told: ArrayLike<number> }
 const found = new WeakMap<object, Told[]>()
 export function keepTold(position: T.BufferAttribute, one: Told) {
   const some = found.get(position)
