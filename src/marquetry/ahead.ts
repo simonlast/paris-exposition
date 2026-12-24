@@ -3,8 +3,14 @@
 // So the ways that were used when the site was built are kept beside the shaders, and the
 // card is asked for all of them when the page opens. It makes them side by side while the
 // files of the scene are still on their way. What is not among them is made when it is drawn.
+/** The text of a shader. What the card makes of it is only held while it is needed. */
+export type Code = { code: string }
 type Texts = GPUBindGroupLayoutDescriptor[]
-type Way = Omit<GPURenderPipelineDescriptor, 'layout'> & { layout: GPUPipelineLayout }
+type Way = Omit<GPURenderPipelineDescriptor, 'layout' | 'vertex' | 'fragment'> & {
+  layout: GPUPipelineLayout
+  vertex: Omit<GPUVertexState, 'module'> & { module: Code }
+  fragment?: Omit<GPUFragmentState, 'module'> & { module: Code }
+}
 /** The same in plain words: layouts and texts by number or, in a file, by name. */
 type Told<M> = Omit<GPURenderPipelineDescriptor, 'layout' | 'vertex' | 'fragment'> & {
   layout: number[]
@@ -22,13 +28,28 @@ function named<A, B>({ vertex, fragment, ...way }: Told<A>, name: (m: A) => B): 
 // GLSL lets a finish ask for the slope of a number anywhere.
 const loosely = 'diagnostic(off,derivative_uniformity);\n'
 
+// Milliseconds that the card's reading of a shader is held after its last use, at least.
+const held = 5000
+
 /** Makes shaders, layouts and pipelines, each only once. */
 export function bench(device: GPUDevice, wrong: (text: string) => void = () => {}) {
   const groups = new Map<string, GPUBindGroupLayout>()
   const texts: Texts = []
   const numbers = new WeakMap<object, number>()
   const lists = new WeakMap<object, number[]>()
-  const modules = new Map<string, GPUShaderModule>()
+  const shaders = new Map<string, Code>()
+  // Beside the card the browser keeps some 5 MB for each shader it has read, for as long as
+  // the page holds on to it, and 1.9 GB for a large scene. A pipeline doesn't need it. So
+  // the page only holds what was used in the last seconds, in case more are made of it.
+  const modules = new WeakMap<Code, WeakRef<GPUShaderModule>>()
+  let fresh = new Set<GPUShaderModule>(),
+    older = new Set<GPUShaderModule>(),
+    turn: ReturnType<typeof setTimeout> | undefined
+  const rest = () => {
+    older = fresh
+    fresh = new Set()
+    turn = older.size ? setTimeout(rest, held) : undefined
+  }
   const codes: string[] = []
   const used = new Map<string, { plain: Told<number>; made: GPURenderPipeline }>()
   const early = new Map<string, GPURenderPipeline>()
@@ -55,10 +76,24 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     return made
   }
   function shader(code: string) {
-    let made = modules.get(code)
+    let made = shaders.get(code)
     if (!made) {
-      modules.set(code, (made = device.createShaderModule({ code: loosely + code })))
+      shaders.set(code, (made = { code }))
       numbers.set(made, codes.push(code) - 1)
+    }
+    return made
+  }
+  function moduleOf(shader: Code) {
+    const { code } = shader
+    const known = modules.get(shader)
+    let made = known?.deref()
+    if (!made) {
+      made = device.createShaderModule({ code: loosely + code })
+      modules.set(shader, new WeakRef(made))
+    }
+    fresh.add(made)
+    turn ??= setTimeout(rest, held)
+    if (!known)
       made.getCompilationInfo().then(
         (i) => {
           const e = i.messages.find((m) => m.type === 'error')
@@ -67,12 +102,16 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
         // The card was lost, which is told elsewhere.
         () => {},
       )
-    }
     return made
   }
+  const real = ({ vertex, fragment, ...way }: Way): GPURenderPipelineDescriptor => ({
+    ...way,
+    vertex: { ...vertex, module: moduleOf(vertex.module) },
+    ...(fragment ? { fragment: { ...fragment, module: moduleOf(fragment.module) } } : {}),
+  })
   // Always in the same order, as the text of it is what tells two ways apart.
   function tell({ layout, vertex, fragment, ...way }: Way): Told<number> {
-    const plain = <S extends GPUProgrammableStage>({ module, ...rest }: S) => ({
+    const plain = <S extends { module: Code }>({ module, ...rest }: S) => ({
       ...rest,
       module: numbers.get(module)!,
     })
@@ -98,7 +137,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       if (found) told.taken++
       else if (asked.has(key)) told.late++
       else told.unknown++
-      made = found ?? device.createRenderPipeline(way)
+      made = found ?? device.createRenderPipeline(real(way))
       used.set(key, { plain, made })
       return made
     },
@@ -125,7 +164,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
           asked.add(key)
           told.asked++
           // This card may lack what the other one had. Then nothing asks for it either.
-          const made = await device.createRenderPipelineAsync(whole).catch(() => {})
+          const made = await device.createRenderPipelineAsync(real(whole)).catch(() => {})
           if (made && !used.has(key)) early.set(key, made)
         }
       }

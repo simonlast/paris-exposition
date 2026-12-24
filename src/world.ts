@@ -42,7 +42,8 @@ import {
   riverFarFromDeck,
 } from './renderer/riverCamera'
 import { airLight } from './renderer/air'
-import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
+import { sendBy } from './renderer/pictures.ts'
+import { finishReady, prepareLate, prepareSurfaces, sendAhead } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
 import { lightPlate } from './lightPlates'
 import { exposed, parisLight } from './parisLight'
@@ -129,6 +130,7 @@ export async function world(
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const over = byWebGPU ? await openCard(canvas) : undefined
   if (probe) probe.over = over
+  sendBy(over?.idle)
   const renderer = new T.WebGLRenderer({
     canvas,
     context: over?.gl,
@@ -330,11 +332,16 @@ export async function world(
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
+  // The card gets all shapes together, so the first view asks for every picture there is.
+  probe?.begin('pictures to the card', gl)
+  if (over && joined) await sendAhead(renderer, scene)
   let [prepareRest]: [(() => Promise<void>) | undefined, ...unknown[]] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
   finishReady(renderer)
+  if (over && joined) await sendAhead(renderer, scene)
+  probe?.end()
   renderer.setRenderTarget(null)
   // What the first view does without.
   const late = lateShapes(camera)
@@ -793,6 +800,7 @@ export async function world(
     selectEyeDetail(camera, false)
     selectAerialDetail(1.7)
     sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
+    joined?.travel()
     drawSite(renderer, true)
     const read = depthReader(renderer, site.squares()[0].size)
     joined?.onlyParts()

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { groundHeight, rad, type View } from '../model.ts'
-import { sendTurn } from './pictures.ts'
+import { atOnce, roomToSend, sendTurn } from './pictures.ts'
 
 // Mirrors beside the visitor look back at things outside the opening view.
 // 20 m leaves 28 of 151 programs for later, one of which the bridge view needs.
@@ -139,6 +139,60 @@ export function waitingPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
     }
   })
   return waiting
+}
+/** Send every picture before the first frame, as there is room. */
+export async function sendAhead(renderer: T.WebGLRenderer, scene: T.Scene) {
+  for (const picture of waitingPictures(renderer, scene)) {
+    const { image, format, type } = picture
+    const {
+      width = 1,
+      height = 1,
+      depth = 1,
+    } = image as { width?: number; height?: number; depth?: number }
+    // The browser sends four or more bytes a dot, however few the card keeps.
+    const row = (type === T.FloatType ? 16 : 4) * width * depth
+    const bitmap = typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap
+    const plain = picture instanceof T.DataTexture && format === T.RGBAFormat && type === T.FloatType
+    if (row * height > atOnce && !picture.mipmaps?.length && !picture.flipY && (bitmap || plain))
+      await inStrips(renderer, picture, row)
+    else {
+      await roomToSend(row * height)
+      renderer.initTexture(picture)
+    }
+  }
+}
+// One that is larger than a portion by itself.
+async function inStrips(renderer: T.WebGLRenderer, picture: T.Texture, row: number) {
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  const { state, properties } = renderer
+  const { source, onUpdate, format, type, colorSpace, generateMipmaps } = picture
+  const { width, height } = source.data as ImageBitmap
+  // three.js makes the room, and nothing is told yet: the picture may be closed then.
+  source.dataReady = false
+  picture.onUpdate = null
+  renderer.initTexture(picture)
+  const card = (properties.get(picture) as { __webglTexture: WebGLTexture }).__webglTexture
+  const utils = new T.WebGLUtils(gl, renderer.extensions)
+  const [kind, unit] = [utils.convert(format, colorSpace), utils.convert(type)] as number[]
+  const rows = Math.floor(atOnce / row)
+  for (let y = 0; y < height; y += rows) {
+    const some = Math.min(rows, height - y)
+    await roomToSend(row * some)
+    state.bindTexture(gl.TEXTURE_2D, card)
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, picture.premultiplyAlpha)
+    state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, picture.unpackAlignment)
+    state.pixelStorei(gl.UNPACK_SKIP_ROWS, y)
+    const { data } = source.data as { data?: Float32Array }
+    if (data) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, width, some, kind, unit, data, 0)
+    else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, width, some, kind, unit, source.data as ImageBitmap)
+    state.pixelStorei(gl.UNPACK_SKIP_ROWS, 0)
+  }
+  if (generateMipmaps) gl.generateMipmap(gl.TEXTURE_2D)
+  source.dataReady = true
+  picture.onUpdate = onUpdate
+  onUpdate?.(picture)
 }
 async function sendPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
   for (const picture of waitingPictures(renderer, scene)) {
