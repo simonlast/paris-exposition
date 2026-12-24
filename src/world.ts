@@ -68,7 +68,7 @@ import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
 import { byWebGPU, core, cutting } from './renderer/cutting'
-import { shadeInView } from './renderer/shadeInView'
+import { fairSquares, shadeInView } from './renderer/shadeInView'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -263,11 +263,22 @@ export async function world(
   // no longer than so many milliseconds.
   let shown = true
   const patience = 25_000
-  // The squares of the large shadow map that a photograph shows. All others may stay rough.
-  const shadeOf = () => {
+  // Goes on with the large shadow map where it falls into a photograph, and tells whether
+  // something is left to do there. The city around the fair stays as it is until later.
+  function stepShade() {
     const view = new T.Frustum().setFromProjectionMatrix(projection)
     const sunward = sun.position.clone().sub(sun.target.position).normalize()
-    return new Set(shadeInView(site.uniforms, sunward, view, camera.position).map(({ i }) => i))
+    const left = () =>
+      shadeInView(site.uniforms, sunward, view, camera.position).find(
+        ({ i }) => i < fairSquares && !site.squares()[i].done,
+      )
+    const next = left()
+    if (!next) return false
+    // It takes the square nearest to the eye, as fine as that is far away. From right above
+    // this one, as high as the camera is away, that is this one.
+    const { middle } = next
+    middle.y += middle.distanceTo(camera.position)
+    return stepSite(renderer, scene, middle, joined?.partOf, true) && !!left()
   }
   // Set once the large shadow map has all that a photograph shows of it.
   let shaded = false
@@ -565,7 +576,9 @@ export async function world(
     // The large map gets its shapes a part at a time, once the view has its own.
     siteWaits =
       !(lens && shaded) &&
-      stepSite(renderer, scene, camera.position, joined?.partOf, !rough(), lens && shadeOf())
+      (lens && !shown
+        ? rough() || stepShade()
+        : stepSite(renderer, scene, camera.position, joined?.partOf, !rough()))
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
@@ -777,7 +790,7 @@ export async function world(
     // Once only shadows are missing the picture need not be drawn for each step of them.
     const drew = shown || !siteWaits || stills < answers || rough()
     if (drew) draw(...now)
-    else siteWaits = stepSite(renderer, scene, camera.position, joined?.partOf, true, shadeOf())
+    else siteWaits = stepShade()
     if (!shown) {
       joined?.store()?.load(64e6)
       shown = (drew && whole(lens!.id)) || performance.now() - since > patience
