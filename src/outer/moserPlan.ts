@@ -78,6 +78,9 @@ export function rise(x: number, z: number) {
 export function moserHit(x: number, z: number, pad: number) {
   const r = Math.hypot(x, z)
   if (r < ring.out + pad && x > -pad && Math.abs(Math.atan2(z, x)) < (ring.open + 2) * deg + pad / Math.max(r, 1)) return true
+  // The raised floor before the ring, and the clipped bush at its corner.
+  if (x > -pad && x < 1.5 && Math.abs(z) < 2.01 + pad) return true
+  if (Math.hypot(x - 0.5, z - 2.77) < 0.5 + pad) return true
   if (Math.hypot(x - round.x, z) < round.r + round.border + pad) return true
   if (x > ring.out && x < canal.to + pad && Math.abs(z) < 0.75 + pad) return true
   if (inside(pool, x, z) || edge(pool, x, z) < 0.24 + pad) return true

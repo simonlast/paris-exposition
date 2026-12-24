@@ -50,12 +50,15 @@ export function annexEdge(v: number, side: 1 | -1): [number, number] {
 // gives the outline. At ground level here it reads 0.75 m too far west, going
 // by the kerbs of the avenue and of the great lawn.
 export const westNear = -20.5,
-  westFar = -39.4
+  westFar = -45.9
+// South of the shop the lawn turns in along its wall, with a cut corner behind and a
+// straight kerb towards the walk by the Louvre (air photograph of 24 May 1925).
+export const shopWall = -41.2
 function westAnnex(v: number): [number, number] {
   const near = 10.5 + Math.max(0, v + 21.9) + 1.2 * Math.max(0, -23.2 - v)
   // The cut corner is the flower bed before the Copenhagen pavilion, which has
   // its own kerb. See copenhagenSites.ts.
-  if (v < annexFar) return [25.2, 37.2]
+  if (v < annexFar) return [v < shopWall ? 17.2 : 25.2, 37.2 - 1.12 * Math.max(0, -39.4 - v)]
   return [near, 30.5 + 0.946 * Math.max(0, -21.8 - v)]
 }
 // In the east the second lawn is the southern end of the great octagon that
@@ -296,7 +299,7 @@ export const lawnGates = gardens.map((g) => {
 })
 
 export function inLambert(x: number, z: number) {
-  if (z < 122 || z > 213 || Math.abs(x) > 39) return false
+  if (z < 122 || z > 219 || Math.abs(x) > 39) return false
   // CNAM-II-74 was taken from the grass behind Goldscheider's shop. A strip
   // from there to the edge can be stepped on, so its view can be left.
   if (z > 198.1 && z < 201 && x < -30.7) return false

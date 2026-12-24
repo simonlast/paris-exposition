@@ -12,7 +12,7 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
-import { sheet } from './sheet.mjs'
+import { sheet } from './browser.mjs'
 
 const option = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const [part = ''] = process.argv.slice(2).filter((a) => !a.startsWith('--'))

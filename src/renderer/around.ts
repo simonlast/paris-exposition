@@ -763,16 +763,21 @@ export function poolPictures(scene: T.Scene) {
   const seen = new T.Matrix4(),
     looks = new T.Matrix4()
   let rested = 0,
-    lit = ''
+    lit = '',
+    outdated = false
   function atRest(update: AroundUpdate, wanted: { pool: Water }[]) {
     const { eye, frustum, light, hidden } = update,
       shown = aroundUniforms.mirrorShown
     looks.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
-    if (!looks.equals(seen) || light !== lit) {
+    if (!looks.equals(seen)) {
       seen.copy(looks)
-      lit = light
       rested = 0
+    } else if (light !== lit || outdated) {
+      // Seen from the same place, the old mirror stays until the new one is whole.
+      rested = shown.value ? patience - 1 : 0
     }
+    lit = light
+    outdated = false
     rested++
     if (rested < patience) {
       shown.value = Math.max(0, shown.value - 0.2)
@@ -786,7 +791,8 @@ export function poolPictures(scene: T.Scene) {
         .filter(
           (pool) => frustum.intersectsBox(pool.box) && fills(pool, eye) > 1e-3 && !hidden(pool.box),
         )
-      dropMirrors()
+      dropSlow()
+      if (!shown.value) dropMirrors()
       const jobs = layMirrors(update, pools)
       if (jobs.length) slow = { jobs, target: mirrorTarget(jobs, true), done: 0 }
     }
@@ -844,9 +850,12 @@ export function poolPictures(scene: T.Scene) {
 
   return {
     pools: all,
+    /** Whether somebody who stands still waits for a mirror, so that frames should not idle. */
+    waiting: () =>
+      !!slow || (aroundUniforms.mirrorShown.value > 0 && aroundUniforms.mirrorShown.value < 1),
     /** Something new stands in the fair. Take every picture again. */
     renew() {
-      seen.elements.fill(0)
+      outdated = true
       for (const own of held) if (own) own.light = ''
     },
     // Returns whether a pool near the eye still waits for its picture.

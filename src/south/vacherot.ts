@@ -18,7 +18,6 @@ import {
   type RoseMass,
 } from '../flowerBeds.ts'
 import { blades, cone, fringe, grassGround, hedge, turfed } from '../gardens.ts'
-import { leaves } from './leaves.ts'
 import { cloud } from './plumet.ts'
 import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, placement, relief } from '../kit.ts'
@@ -1236,6 +1235,131 @@ const banks = (n: number): [number, number][][] => [
         [6.28, 4.75],
       ],
 ]
+// The two western quarters by late summer, after plate LXXI of the report's volume on gardens and
+// A47055S: a low wall with dark tiles, big nasturtiums heaped over it from the raised ground
+// behind, and a narrow border between the wall and the lawn. Measured on both pictures.
+const low = { at: 6.95, thick: 0.15, from: 1.88, to: 5.78, top: 0.27 }
+const western = (n: number) => n === 1 || n === 2
+type Line = [number, number][]
+const swap = (line: Line): Line => line.map(([x, z]): [number, number] => [z, x]).reverse()
+const borderLine: Line = [[6.93, 1.95], [6.93, 4.85], [6.7, 4.7], [6.42, 4.25], [6.22, 3.4], [6.22, 1.95]]
+const raised: Line = [[7.09, 1.9], [8.2, 1.9], [8.2, 6.2], [7.86, 6.2], [7.5, 5.76], [7.09, 5.76]]
+// All that has no grass on it.
+const planned: Line[] = [borderLine, raised, [[6.93, 1.88], [7.1, 1.88], [7.1, 5.8], [6.93, 5.8]]]
+const bareWest = [...planned, ...planned.map(swap)]
+function lowWall() {
+  const parts: T.BufferGeometry[] = []
+  const { at, thick, from, to, top } = low
+  const long = to - from,
+    base = -0.42
+  for (const turned of [false, true]) {
+    const tone = speck(turned ? 57 : 58, concrete)
+    const piece = (a: number, y: number, b: number, w: number, h: number, d: number, c: Parameters<typeof slab>[6]) => parts.push(turned ? slab(b, y, a, d, h, w, c) : slab(a, y, b, w, h, d, c))
+    piece(at + thick / 2, base, (from + to) / 2, thick, top - base, long, tone)
+    const n = Math.floor((long - 0.1) / 0.172)
+    for (let i = 0; i < n; i++) piece(at - 0.001, 0.14, from + 0.13 + 0.172 * i, 0.006, 0.08, 0.078, [0x23282c, 0x2b3136, 0x1f2529][i % 3])
+  }
+  return fuse(...parts)
+}
+// Nasturtiums with leaves as wide as a hand, laid over the wall like slates. `full` hides the
+// wall down to the border (A47055S). Otherwise they hang over it here and there (plate LXXI).
+function shields(n: number, full: boolean) {
+  const r = dice(740 + n)
+  const plants: Parameters<typeof grow>[1] = []
+  const wave = (t: number) => Math.sin(1.9 * t + n) + 0.6 * Math.sin(4.3 * t + 2 * n)
+  const gold = [0xd9722c, 0xe2a24a, 0xd4602a, 0xe8cf8a]
+  for (const turned of [false, true]) {
+    const s = turned ? 1 : 0
+    // Toward the lawn, in the frame of the quarter.
+    const face = turned ? Math.PI : -Math.PI / 2
+    const put = (t: number, off: number, y: number, size: number, back: number) => {
+      const [x, z] = turned ? [t, low.at + off] : [low.at + off, t]
+      const b = back + 0.25 * (r() - 0.5),
+        side = 0.35 * (r() - 0.5)
+      plants.push({
+        x, y, z, size: 1.36 * size, height: size * (1 + 0.2 * r()),
+        turn: face + 0.5 * (r() - 0.5),
+        tilt: (turned ? new T.Vector3(side, 1, b) : new T.Vector3(b, 1, side)).normalize(),
+        colour: gold[Math.floor(4 * r())],
+      })
+    }
+    for (let t = n === 2 && turned ? 2.65 : 2.1; t < 5.75; t += 0.21) {
+      const high = 1 + 0.14 * wave(t + 3 * s)
+      const at = () => t + 0.12 * (r() - 0.5)
+      const ground = turf(low.at, t)
+      // Near the fountain they fall to the grass on both pictures.
+      const falls = t > 4.95
+      if (full || falls) {
+        put(at(), -0.2, ground - 0.02, 0.72 * high, 0.22)
+        put(at(), -0.08, ground + 0.22, 0.8 * high, 0.2)
+      } else if (wave(1.7 * t + 5 * s) > 0.35) put(at(), -0.03, ground + 0.16, 0.62 * high, 0.1)
+      put(at(), 0.1, 0.14, 0.78 * high, 0.35)
+      put(at(), 0.3, 0.14, 0.95 * high, 0.42)
+      put(at(), 0.56, 0.12, 0.95 * high, 0.6)
+      put(at(), 0.85, 0.1, 0.9 * high, 0.8)
+    }
+  }
+  grow('capucine', plants)
+}
+// A narrow young yew that has never been cut: upright sprays round a stem, widest at a third of
+// its height. A47055S and A45514.
+function narrowYew(x: number, y: number, z: number, wide: number, high: number) {
+  const r = dice(Math.round(100 * x + 7 * z))
+  const lean = [0.05 * (r() - 0.5), 0.05 * (r() - 0.5)]
+  const reach = (t: number) => wide * Math.min(1, 0.62 + 1.5 * t) * (1 - Math.max(0, t - 0.3) ** 1.6 * 1.55)
+  relief('narrow-yew-heart', () => new T.CylinderGeometry(0.25, 1, 1, 8).translate(0, 0.5, 0), x, y, z, 0.42 * wide, 0.82 * high, 0.42 * wide, 0x0c120a)
+  const n = Math.round(420 * wide * high)
+  grow(
+    'yew',
+    Array.from({ length: n }, (_, i) => {
+      const t = ((i + 0.5) / n) ** 1.12,
+        a = i * 2.39996 + 0.4 * r()
+      const bump = 1 + 0.2 * Math.sin(3 * a + 9 * t + x) * Math.sin(14 * t + z)
+      const q = Math.max(0.01, 0.62 * reach(t) * bump)
+      const size = 0.36 + 0.1 * r()
+      return {
+        x: x + q * Math.cos(a) + lean[0] * t * high,
+        y: y + 0.03 + t * (high - 0.14),
+        z: z + q * Math.sin(a) + lean[1] * t * high,
+        size,
+        height: size * (1.15 + 0.5 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.5 * Math.cos(a) * (1 - 0.8 * t), 1, 0.5 * Math.sin(a) * (1 - 0.8 * t)).normalize(),
+        shade: 0.12 + 0.15 * r(),
+      }
+    }),
+  )
+}
+// The border before the wall: white snapdragons in the southern quarter, a pink cushion in the
+// northern one, and golden leaves along the lawn in both.
+function lateBorder(n: number) {
+  const r = dice(760 + n)
+  const lots: Record<'snapdragon' | 'ageratum' | 'goldleaf' | 'lowLeaves', Parameters<typeof grow>[1]> = { snapdragon: [], ageratum: [], goldleaf: [], lowLeaves: [] }
+  for (const line of [borderLine, swap(borderLine)]) {
+    const turned = line !== borderLine
+    earth(line, turf(6.5, 3.4) + 0.01)
+    for (let t = n === 2 && turned ? 2.6 : 2.05; t < 4.8; t += 0.115) {
+      // The lawn side of the border at this place.
+      const edge = t < 3.4 ? 6.22 : t < 4.25 ? 6.22 + ((t - 3.4) / 0.85) * 0.2 : 6.42 + ((t - 4.25) / 0.6) * 0.5
+      const at = (off: number, size: number, tall: number, lean = 0) => {
+        const [a, b] = [edge + off + 0.05 * (r() - 0.5), t + 0.09 * (r() - 0.5)]
+        const [x, z] = turned ? [b, a] : [a, b]
+        return { x, y: turf(x, z), z, size: size * (0.85 + 0.3 * r()), height: tall * (0.85 + 0.3 * r()), turn: 6.3 * r(), tilt: new T.Vector3((turned ? 0 : -lean) + 0.2 * (r() - 0.5), 1, (turned ? -lean : 0) + 0.2 * (r() - 0.5)).normalize() }
+      }
+      lots.goldleaf.push({ ...at(0.05, 0.75, 0.62, 0.3), shade: 0 }, at(0.14, 0.8, 0.75))
+      for (let off = 0.26; edge + off < 6.88; off += 0.15) {
+        lots.lowLeaves.push({ ...at(off, 1, 1) })
+        if (n === 1) lots.snapdragon.push({ ...at(off, 0.95, 0.95), colour: r() < 0.85 ? 0xf3efe4 : 0xead9cf })
+        // Small pink heads scattered over dark leaves.
+        else {
+          lots.lowLeaves.push(at(off, 1.25, 1.9))
+          if (r() < 0.55) lots.ageratum.push({ ...at(off, 0.95, 1.25), colour: [0xdcb3a8, 0xe0bfb2, 0xd2a095][Math.floor(3 * r())] })
+        }
+      }
+    }
+  }
+  for (const [kind, lot] of Object.entries(lots)) grow(kind as Species, lot)
+}
 function planted(n: number) {
   const roll = dice(700 + n)
   const beds = (
@@ -1270,20 +1394,9 @@ function planted(n: number) {
       list.push([x + wobble * (roll() - 0.5), z + wobble * (roll() - 0.5), size, tall])
     return list
   }
-  for (const [x, z] of [
-    [2.45, 5.1],
-    [5.1, 2.45],
-  ])
-    // Both lean to the right as A45514 sees them.
-    leaves(
-      'tufted',
-      x,
-      turf(x, z) - 0.02,
-      z,
-      1,
-      (toView(x, z) * 180) / Math.PI - 90 + 30 * (roll() - 0.5),
-      1.02,
-    )
+  // In the western quarters they stand where plate LXXI and A47055S have them.
+  for (const [x, z] of n === 1 ? [[2.58, 4.68], [4.74, 2.81]] : n === 2 ? [[2.52, 4.8], [4.8, 2.52]] : [[2.45, 5.1], [5.1, 2.45]])
+    narrowYew(x, turf(x, z) - 0.02, z, ...(n === 1 ? [0.17, 1.32] : n === 2 ? [0.17, 1.6] : [0.24, 1.72]) as [number, number])
   // Thin twiggy shrubs lean over both shoulders of the pool. A45514.
   for (const u of [-0.72, 0.72]) {
     const v = mouth - 0.12,
@@ -1308,7 +1421,12 @@ function planted(n: number) {
     y: turf(3.4, 7.1) - 0.01,
     front: (x: number, z: number) => (Math.max(x, z) - 6.25) / 1.7,
   }
-  for (const line of banks(n)) {
+  if (western(n)) {
+    relief('vacherot-low-wall', lowWall, 0, 0, 0, 1, 1, 1, 0xffffff)
+    for (const line of [raised, swap(raised)]) earth(line, 0.13)
+    shields(n, n === 2)
+    lateBorder(n)
+  } else for (const line of banks(n)) {
     mixedBorder(line, { ...bank, walled: n > 1 })
     // The large scan shows no edging here: the lawn ends in a lip of long grass.
     fringe(line, turf, -0.3, true)
@@ -1326,23 +1444,19 @@ function planted(n: number) {
       // One loose drift of pointed leaves along the kerb, at the tip of the lawn
       // between the two yews. A45514.
       leafyMound('bigleaf', [x, turf(x, z) - 0.03, z], [0.42 * k, 0.24 * k, 0.42 * k], 5 * x + n, { step: 0.13, long: 0.21, ground: (x, z) => turf(x, z) - 0.03 })
+  // One clump of rose bushes stands at the tip of the lawn, before the point of the pool.
   else
-    for (const [x, z] of [
-      [2.95, 4.35],
-      [3.35, 4.75],
-      [2.7, 4.8],
-      [4.35, 2.95],
-      [4.75, 3.35],
-      [4.8, 2.7],
-    ])
-      heap('caneRose', x, z, 0.62, 0.56, {
-        y: turf(x, z) - 0.01,
-        tall: 0.6,
-        size: 1.15,
-        step: 0.2,
-        power: 2.5,
-        colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
-      })
+    grow(
+      'lowRose',
+      Array.from({ length: 17 }, (_, i) => {
+        const a = i * 2.39996,
+          q = Math.sqrt((i + 0.4) / 17)
+        const [u, v] = [0.6 * q * Math.cos(a) + 0.08, 0.3 * q * Math.sin(a)]
+        const [x, z] = [3.52 + (u + v) * Math.SQRT1_2, 3.58 + (v - u) * Math.SQRT1_2]
+        const size = (1.4 - 0.25 * q) * (0.9 + 0.25 * roll())
+        return { x, y: turf(x, z) - 0.01, z, size, height: size * (0.95 + 0.25 * roll()), turn: 6.28 * roll(), tilt: new T.Vector3(0.3 * (roll() - 0.5) + 0.2 * u, 1, 0.3 * (roll() - 0.5) - 0.2 * u).normalize(), colour: [0xd8b4ad, 0xc98f8b, 0xe3cfc8][i % 3] }
+      }),
+    )
   // A46722S has low roses with labels here in June. By late summer, in A45514,
   // they had gone out of flower between the pale bushes.
   if (avenue)
@@ -1358,6 +1472,7 @@ function planted(n: number) {
         power: 2.5,
         colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
       })
+  if (western(n)) return
   // A bank of big leaves closes the border against the hedge. A46722S.
   const leafy = [
     ...run(2.7, 7.7, 0.27, 7.72, 0.2, 1.12, 1.2),
@@ -1609,7 +1724,7 @@ function garden() {
       turfed(
         quarterLine.map(([x, z]) => [x, z] as const),
         turf,
-        { tile: 0.36, trim: true, mown: 0.62, bare: banks(k) },
+        { tile: 0.36, trim: true, mown: 0.62, bare: western(k) ? bareWest : banks(k) },
       )
       planted(k)
       corner()
@@ -1620,29 +1735,19 @@ function garden() {
       if (!house) pergola()
       if (k === 1)
         grow('plume', [
-          { x: 6.1, y: -0.05, z: 7.6, size: 0.5, height: 0.7, turn: 2.2 },
+          { x: 6.1, y: -0.05, z: 7.6, size: 0.4, height: 0.7, turn: 2.2 },
           { x: 6.9, y: -0.05, z: 8.0, size: 0.5, height: 0.4, turn: 4.4 },
           { x: 4.7, y: -0.05, z: 7.9, size: 0.34, height: 0.24, turn: 0.9 },
         ])
       for (const s of both) {
         pot(s * 1.765, court.plinth.top, 5.96, k)
-        // A45489 shows no clipped hedge along the gallery walk. Dark loose shrubs
-        // stand there, and one feathery conifer taller than the pergola.
+        // One feathery conifer by the gallery walk is taller than the pergola. A45489.
         // Its foot hides the cut edge of the ground round the sunken garden.
-        if (k !== 1) hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.32, -0.24)
-        // South of the pergola the piers stand open to the ground.
-        else if (s < 0)
-          grow(
-            'laurel',
-            Array.from({ length: 9 }, (_, i) => ({
-              x: s * (2.55 + 0.68 * i),
-              y: -0.02,
-              z: half + 0.1 + 0.18 * Math.sin(i * 2.3),
-              turn: i * 2.4,
-              size: 0.72 + 0.08 * Math.sin(i * 5.1),
-              height: (1.65 + 0.25 * Math.sin(i * 3.7)) / 2.3,
-            })),
-          )
+        // Plate LXXI and A47055S have the hedge there in September. Before Mulhouse it leaves room
+        // for a dark cone.
+        if (k === 0 && s < 0) {
+          hedge(-6.38, half + 0.32, 4.74, 0.78, 1.36, -0.24)
+        } else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24)
       }
     })
   group(0, -0.338, 0, 0, () =>

@@ -44,6 +44,7 @@ import {
 import { airLight } from './renderer/air'
 import { finishReady, prepareLate, prepareSurfaces } from './renderer/prepare.ts'
 import { skyDome } from './renderer/sky'
+import { lightPlate } from './lightPlates'
 import { exposed, parisLight } from './parisLight'
 import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
@@ -67,6 +68,7 @@ import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
 import { byWebGPU, core, cutting } from './renderer/cutting'
+import { shadeInView } from './renderer/shadeInView'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -257,6 +259,8 @@ export async function world(
   ]
   const stale: (() => void)[] = []
   let siteWaits = false
+  // Set once the large shadow map has all that a photograph shows of it.
+  let shaded = false
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
@@ -527,6 +531,7 @@ export async function world(
       probe?.begin('sun shadow', gl)
       for (const draw of keptShadows) draw()
       drawSite(renderer)
+      shaded = false
       stale.length = 0
       probe?.end()
     }
@@ -546,7 +551,7 @@ export async function world(
       renewSite()
     }
     // The large map gets its shapes a part at a time, once the view has its own.
-    siteWaits = stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
+    siteWaits = !(lens && shaded) && stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
@@ -571,6 +576,8 @@ export async function world(
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
       poolsLeft = stepPools(light, !!lens, seconds, hidden)
+      // Asked for once this frame is over, or it would be taken as drawn already.
+      if (aroundPools.waiting()) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
       water.material.uniforms.indirect.value = false
       probe?.end()
     }
@@ -657,6 +664,11 @@ export async function world(
     }
     unmirrored = hides
     if (!lens) riverGlimpse.watch(camera)
+    // A photograph whose light was traced ahead for its own hour takes that instead.
+    const plate = lens?.id ? lightPlate(lens.id) : undefined
+    const { smoke, mist } = air.uniforms
+    const thick = [smoke.value, mist.value]
+    if (plate) smoke.value = mist.value = 0
     // Each camera uses one multisample target. The final screen quad
     // needs no second set of subsamples on the default framebuffer.
     contact(
@@ -669,7 +681,23 @@ export async function world(
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,
       time,
+      plate && {
+        light: plate,
+        window: crop
+          ? new T.Vector4(
+              crop.x / crop.width,
+              1 - (crop.y + crop.h) / crop.height,
+              crop.w / crop.width,
+              crop.h / crop.height,
+            )
+          : new T.Vector4(0, 0, 1, 1),
+        paint: (paint) => {
+          smoke.value = -1
+          paint()
+        },
+      },
     )
+    ;[smoke.value, mist.value] = thick
     riverGlimpse.stop()
     markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
@@ -693,10 +721,12 @@ export async function world(
   }
   // The card answers a few pictures later.
   const answers = 5
-  // Nobody sees the scene before the first view has its pieces.
+  // Nobody sees the scene before the first view has its pieces, nor before what they see when
+  // they turn round is there at least a little coarser.
   if (library && opening) {
     const until = performance.now() + 30_000
-    for (let n = 0; n < answers || (rough() && performance.now() < until); n++) {
+    const waits = () => rough() || !joined?.surrounded()
+    for (let n = 0; n < answers || (waits() && performance.now() < until); n++) {
       draw(opening, performance.now())
       // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
@@ -730,6 +760,21 @@ export async function world(
   }
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
+  /**
+   * Finishes the large shadow map where it falls into the photograph drawn last, without drawing
+   * that again. In software each square takes ten seconds and more, and the fair has 64.
+   */
+  async function shades() {
+    const view = new T.Frustum().setFromProjectionMatrix(projection)
+    const sunward = sun.position.clone().sub(sun.target.position).normalize()
+    for (const { i, middle } of shadeInView(site.uniforms, sunward, view, camera.position))
+      for (let n = 0; n < 400 && !site.squares()[i].done; n++) {
+        stepSite(renderer, scene, middle, joined?.partOf, true)
+        joined?.store()?.load(64e6)
+        await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
+      }
+    shaded = true
+  }
   /** Makes the large shadow map whole and hands it over, a square after the other. */
   async function shade(keep: (i: number, depths: Uint16Array) => Promise<unknown>) {
     const turn = () => Promise.all([over?.idle(), new Promise((done) => setTimeout(done))])
@@ -763,5 +808,5 @@ export async function world(
         }
     }
   }
-  return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shade })
+  return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shades, shade })
 }

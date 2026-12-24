@@ -13,9 +13,16 @@ The 1925 plates show small pools as dark water, a little green with silt (lightn
 
 ## Jets
 
-`addJet({ from, push, floor, bore })` from `src/renderer/jets.ts`, in metres and metres a second in the scene's frame, while the building is made. `floor` is the height where it lands and `bore` half the width of the thread. A clear thread leaves the pipe, wavers, breaks into drops and splashes. Every jet of the fair is one drawing of about 100 triangles a jet, moved by the graphics card. The jets are not in the mirror, where they would stand still.
+`addJet({ from, push, floor, bore })` from `src/renderer/jets.ts`, in metres and metres a second in the scene's frame, while the building is made. `floor` is the height where it lands and `bore` half the width of the thread. A clear thread leaves the pipe and wavers. After half a second it is 400 single drops, each a streak as long as a film would see it. A drop lands where and when it must and leaps up again as a bead or a short crown. The graphics card works all of it out from the time. From farther than 16 m fewer drops are drawn and each counts for more. The jets are not in the mirror, where they would stand still.
 
-- Lalique's fountain (`src/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water.
+What makes water look like water, from the photograph and a [slow film of a garden fountain](https://archive.org/details/4k-free-stock-footage-mariojrmatos-water-jet-fountain) (Mário J. R. Matos, CC BY 4.0):
+
+- Falling water is separate streaks, never a veil. A soft white ribbon looks like a ghost.
+- It is greyer than the sky and brighter than a wall. Pure white looks like paint. Only a few drops catch the sun.
+- Where drops land the surface has rings, low torn crowns and beads that leap a hand high. No lasting foam.
+- The basin is restless everywhere, most near the jets, and what it mirrors breaks up in long pieces (`src/south/fountainWater.ts`).
+
+- Lalique's fountain (`src/south/lalique.ts`) has one from each of its 128 scrolls. The only photograph with the water running was taken at night, [Roger-Viollet 261022](https://www.galerie-roger-viollet.fr/en/photo-exhibition-of-the-decorative-arts-of-1925-paris-261022-924584112). A45486 and two postcards show it dry by day. We chose the running water. The arcs were read off that photograph: they slope down at once, at about 2 metres a second at the top and 3.4 at the foot, stay fine threads for two metres and all land 2.9 to 3.7 m from the middle.
 - The fountain heads of the main gate are plaster, cast to look like water. Nothing runs there.
 - Roux-Spitz's fountain stands dry over a still basin in its plate (volume XI, LXXVIII). No picture of it running was found on 23 December 2026. The Canadian Centre for Architecture has an album of the architect's fountains, not online ([record](https://www.cca.qc.ca/en/search/details/collection/object/421)).
 - Moser's garden (`src/outer/moser.ts`) has one tall jet by day, in the middle of the pebble round (volume XI, LVI). Its top is above the edge of the plate, so 3.3 m is a guess from how it thins. In A45406S it is turned off, with `off`.
@@ -29,6 +36,8 @@ In a photograph, and for a walker who has stood still for ten frames, every pool
 A second picture leaves out what stands within 2.9 m of the rim. When a ray passes behind an urn or a flower pot, both pictures are followed. Whatever the ray meets first counts: something in the second picture, or the next thing in the first one, where the ray comes out from behind the urn.
 
 `src/renderer/water.ts` holds the look: how much comes back at each angle, the bottom, the murk, and a breath of wind now and then.
+
+Until a pool has its first picture, `waterPlain` gives back soft crowns with the sky between them. After the page opens that can last many seconds, because no picture is drawn while the rest of the fair arrives.
 
 ## Traps
 

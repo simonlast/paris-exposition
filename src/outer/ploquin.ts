@@ -42,7 +42,7 @@ export function ploquin() {
   f.box(slab.x, turf - 0.01, slab.z, slab.w, 0.045, slab.d, 0.006)
   // Irregular flags north of the garden, open round the places that the plan keeps free.
   const free = (x: number, z: number) => wells.every(([a, b, r]) => Math.hypot(x - a, z - b) > r)
-  slabs(f, flags, 0.95, 1.05, 0.005, 0.03, 0.05, free)
+  slabs(f, { line: flags, deep: 0.95, long: 1.05, joint: 0.05, free }, 0.005, 0.03)
   return f
 }
 
