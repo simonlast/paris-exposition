@@ -94,6 +94,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      # Cameras and suns come from the scene's own code.
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
       - run: pip install --break-system-packages numpy pillow opencv-python-headless embreex==4.4.0.post1
       - uses: actions/download-artifact@v8
         with:
