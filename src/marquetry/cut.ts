@@ -885,13 +885,11 @@ export function clusters(
         const among = [...(best.error > rough ? [] : [best]), plain, cells].filter(
           (one) => enough(one) && (one !== cells || sameEdge(whole, cells.index, place)),
         )
-        const each = unlike(
-          whole,
-          vertices.position,
-          among.map((one) =>
-            one === best && best.of ? swell(best.of, whole, one.index, vertices, massed) : one.index,
-          ),
+        const shown = among.map((one) =>
+          one === best && best.of ? swell(best.of, whole, one.index, vertices, massed) : one.index,
         )
+        // Growing adds places, so the list of them is only whole by now.
+        const each = unlike(whole, vertices.position, shown)
         const closest = Math.min(...each)
         const nearest = among[each.indexOf(closest)] ?? plain
         if (small && among.length) off += closest

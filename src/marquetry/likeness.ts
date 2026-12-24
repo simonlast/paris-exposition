@@ -39,28 +39,41 @@ function frameOf(index: Uint32Array, p: Float32Array): Frame {
 }
 
 /** How near its surface comes in each dot, from -1 to 1, or -2 where there is none. */
-function drawn(index: Uint32Array, p: Float32Array, { middle, half }: Frame, [right, up, to]: View) {
+function drawn(index: Uint32Array, p: Float32Array, { middle, half }: Frame, view: View) {
   const depth = new Float32Array(wide * wide).fill(-2)
-  const at = (v: number, axis: number[]) =>
-    axis.reduce((sum, a, k) => sum + a * (p[3 * v + k] - middle[k]), 0) / half
+  // Each axis of a view is one of the three, to one side or the other.
+  const [right, up, to] = view.map((axis) => axis.findIndex((n) => n !== 0))
+  const dots = wide / 2 / half
+  const [sx, sy, sz] = [view[0][right] * dots, view[1][up] * dots, view[2][to] / half]
+  const [mx, my, mz] = [middle[right], middle[up], middle[to]]
   for (let t = 0; t < index.length; t += 3) {
-    const [a, b, c] = [index[t], index[t + 1], index[t + 2]].map((v) => [
-      ((at(v, right) + 1) / 2) * wide,
-      ((at(v, up) + 1) / 2) * wide,
-      at(v, to),
-    ])
-    const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    const a = 3 * index[t],
+      b = 3 * index[t + 1],
+      c = 3 * index[t + 2]
+    const ax = (p[a + right] - mx) * sx + wide / 2,
+      ay = (p[a + up] - my) * sy + wide / 2,
+      bx = (p[b + right] - mx) * sx + wide / 2,
+      by = (p[b + up] - my) * sy + wide / 2,
+      cx = (p[c + right] - mx) * sx + wide / 2,
+      cy = (p[c + up] - my) * sy + wide / 2
+    const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
     if (!area) continue
-    const [x0, y0] = [0, 1].map((k) => Math.max(0, Math.ceil(Math.min(a[k], b[k], c[k]) - 0.5)))
-    const [x1, y1] = [0, 1].map((k) => Math.min(wide - 1, Math.floor(Math.max(a[k], b[k], c[k]) - 0.5)))
+    const az = (p[a + to] - mz) * sz,
+      bz = (p[b + to] - mz) * sz,
+      cz = (p[c + to] - mz) * sz
+    const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)),
+      x1 = Math.min(wide - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)),
+      y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)),
+      y1 = Math.min(wide - 1, Math.floor(Math.max(ay, by, cy) - 0.5))
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
-        const [u, v] = [x + 0.5, y + 0.5]
-        const e = ((b[0] - u) * (c[1] - v) - (b[1] - v) * (c[0] - u)) / area,
-          f = ((c[0] - u) * (a[1] - v) - (c[1] - v) * (a[0] - u)) / area,
+        const u = x + 0.5,
+          v = y + 0.5
+        const e = ((bx - u) * (cy - v) - (by - v) * (cx - u)) / area,
+          f = ((cx - u) * (ay - v) - (cy - v) * (ax - u)) / area,
           g = 1 - e - f
         if (e < 0 || f < 0 || g < 0) continue
-        const z = e * a[2] + f * b[2] + g * c[2]
+        const z = e * az + f * bz + g * cz
         if (z > depth[y * wide + x]) depth[y * wide + x] = z
       }
   }
@@ -78,9 +91,9 @@ function around(depth: Float32Array, at: number) {
 }
 
 /**
- * How much of a shape is missing in each of some steps, and how much they have beside it, as a share
- * of all that one sees of it. A dot off to the side doesn't
- * count, or thin bars would never do, but bars that grow thinner or thicker all over do.
+ * How unlike a shape some steps are: what is missing and what is too much, as a share of all that
+ * one sees of it. A dot off to the side doesn't count, or thin bars would never do, but bars that
+ * grow thinner or thicker all over do.
  */
 export function unlike(whole: Uint32Array, position: Float32Array, among: Uint32Array[]) {
   const frame = frameOf(whole, position)
@@ -88,8 +101,8 @@ export function unlike(whole: Uint32Array, position: Float32Array, among: Uint32
   let all = 0
   for (const view of views) {
     const truth = drawn(whole, position, frame, view)
-    for (const z of truth) all += +(z > -2)
     const much = truth.reduce((n, z) => n + +(z > -2), 0)
+    all += much
     among.forEach((index, i) => {
       let here = 0
       const depth = drawn(index, position, frame, view)
