@@ -34,6 +34,8 @@ A photograph is a still picture, so its light is traced ahead, dot by dot, for i
     CHROME=/opt/pw-browsers/chromium node tools/light/plate/draw.mjs .test/plates A45530
     python3 tools/light/plate/trace.py .test/plates A45530
 
+Position and direction of every dot come from the picture that the page draws, never from the exported shapes: those are coarser, and with them Bernard's dancers (A46160) vanished and roof edges turned black. The drawn dots also join the export as a mesh, so folds shade each other. The mean over neighbours that takes the grain out would wash shallow folds away, so what direction and depth do to a dot is divided out before and put back after (`hollow` and `form` in `trace.py`). Look at every carving before a plate goes live.
+
 What the scene draws ready lit, such as water, is marked in red in the depth file and only made a little darker.
 
 Trace a photograph again when something in its picture, or something that shades it, has moved: a thing that stands where the plate has none takes the light of its nearest neighbour, which shows as ghosts of the old shapes. `.github/workflows/plates.yml` does all photographs on free Linux machines: commit with `[trace photographs]` in the message, then fetch the artifact `plates` and commit its `src/lightPlates.json`. The files themselves, about 170 MB for all, go to the bucket beside the shapes, named by what is in them.
