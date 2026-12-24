@@ -493,9 +493,9 @@ export async function world(
       busy: arriving,
       full: sent - before > 2e6,
       hidden,
-      plant(eye, all) {
+      plant(eye, all, forPool) {
         elsewhere = true
-        advanceTrees(seconds, eye, all)
+        advanceTrees(seconds, eye, all, undefined, undefined, undefined, forPool)
       },
     })
   }

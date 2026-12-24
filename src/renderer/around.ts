@@ -454,8 +454,8 @@ export type AroundUpdate = {
   busy: boolean
   /** The last picture sent many shapes to the card, so this one draws no side if it can wait. */
   full?: boolean
-  /** Puts out all plants, seen from this point. */
-  plant: (eye: T.Vector3, frustum: T.Frustum) => void
+  /** Puts out all plants, seen from this point. `forPool` keeps what is ready for the visitor. */
+  plant: (eye: T.Vector3, frustum: T.Frustum, forPool?: boolean) => void
 }
 export function poolPictures(scene: T.Scene) {
   scene.updateMatrixWorld()
@@ -538,7 +538,7 @@ export function poolPictures(scene: T.Scene) {
     lens.near = start
     lens.updateProjectionMatrix()
     lens.updateMatrixWorld()
-    plant(seat, sightOf(lens))
+    plant(seat, sightOf(lens), true)
     const clears = renderer.autoClear
     renderer.setRenderTarget(flat)
     renderer.autoClear = !part

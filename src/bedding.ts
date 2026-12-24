@@ -3160,21 +3160,36 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   const shownFor = V(Infinity, 0, 0)
   let shownAt = 0,
     gone = 0
-  const show = (eye: T.Vector3, zoom = 1) => {
-    // All of it only depends on where the visitor stands.
-    if (!arrived && shownFor.equals(eye) && shownAt === zoom) return
-    // Most beds are far from any distance at which they change.
-    const anew = arrived || shownAt !== zoom || shownFor.x === Infinity
-    gone = anew ? 0 : gone + shownFor.distanceTo(eye)
-    arrived = false
-    shownFor.copy(eye)
-    shownAt = zoom
+  const lawns = (eye: T.Vector3) => {
     roam(eye)
     for (const levels of turf) {
       const { center, radius } = levels[0].boundingSphere!
       const level = grassLevel(eye.distanceTo(center) - radius)
       for (const [i, mesh] of levels.entries()) mesh.visible = i === level
     }
+  }
+  // Whether the lawns are laid out for a pool just now, and not for the visitor.
+  let elsewhere = false
+  const show = (eye: T.Vector3, zoom = 1, forPool = false) => {
+    // In pieces all but the lawns is right from anywhere, also the leaves within the visitor's reach.
+    if (forPool && pieces) {
+      elsewhere = true
+      return lawns(eye)
+    }
+    // All of it only depends on where the visitor stands.
+    if (!arrived && shownFor.equals(eye) && shownAt === zoom) {
+      if (elsewhere) lawns(eye)
+      elsewhere = false
+      return
+    }
+    elsewhere = false
+    // Most beds are far from any distance at which they change.
+    const anew = arrived || shownAt !== zoom || shownFor.x === Infinity
+    gone = anew ? 0 : gone + shownFor.distanceTo(eye)
+    arrived = false
+    shownFor.copy(eye)
+    shownAt = zoom
+    lawns(eye)
     let swapped = false
     for (const { mesh, ball, end } of aways.values()) {
       const before = mesh!.visible
