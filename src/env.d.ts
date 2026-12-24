@@ -39,4 +39,6 @@ declare module 'virtual:library' {
   export const shade: string[]
   /** The file of translated shaders, or nothing. */
   export const shaders: string
+  /** The same for what only photographs need. It comes after the opening. */
+  export const later: string
 }
