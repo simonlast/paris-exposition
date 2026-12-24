@@ -3,14 +3,17 @@
 import * as T from 'three'
 import { stage } from '../../examples/marquetry/stage.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
+import { closeCity } from '../../src/kit.ts'
 import { boutiques } from '../../src/galerie/gallery.ts'
+import { bridgeCandelabra, candelabraSeats } from '../../src/bridgeCandelabrum.ts'
 
 // A part of a window 900 dots high, with the lens of the walk.
 const [wide, high, window_] = [640, 200, 900]
 const lens = Math.tan((27.5 * Math.PI) / 180)
 const eye = 2.4
 
-// What is walked up to: how it is built, and from where to where its ornament reaches.
+// What is walked up to: how it is built, from where to where its ornament reaches, and how
+// wide it is if it doesn't fill the view.
 const fronts = {
   'galerie des boutiques': {
     async build(scene) {
@@ -23,6 +26,13 @@ const fronts = {
     at: [57.55, 172],
     from: 5.79,
     to: 7.63,
+  },
+  'lamps of the bridge': {
+    build: (scene) => bridgeCandelabra(scene),
+    at: [candelabraSeats[0].x, candelabraSeats[0].z],
+    from: 2.2,
+    to: 6.8,
+    wide: 2.6,
   },
 }
 
@@ -52,7 +62,7 @@ async function world({ build, at: [x, z] }) {
     0.1,
     2000,
   )
-  camera.layers.enable(3)
+  for (const layer of [3, closeCity]) camera.layers.enable(layer)
   camera.rotation.order = 'YXZ'
   return { scene, camera, sun, moving: [] }
 }
@@ -167,13 +177,17 @@ export async function run(name, distances, show) {
       wrong = 0,
       sparks = 0,
       true_ = 0
+    const half = front.wide
+      ? Math.min(wide / 2, Math.ceil((window_ / 2 / lens) * (front.wide / 2 / away)))
+      : wide / 2
     for (let i = from * wide; i < to * wide; i++) {
+      if (Math.abs((i % wide) + 0.5 - wide / 2) > half) continue
       tone += o[i] - r[i]
       wrong += (o[i] - r[i]) ** 2
       sparks += (o2[i] - o[i] - r2[i] + r[i]) ** 2
       true_ += (r2[i] - r[i]) ** 2
     }
-    const many = (to - from) * wide
+    const many = (to - from) * 2 * half
     all.push({
       away,
       // How much lighter it is than it should be, of 255.
