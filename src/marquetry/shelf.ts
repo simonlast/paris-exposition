@@ -58,6 +58,7 @@ export function shelf(parts: Handle, list: Handle, most = 1.5e9) {
     lines++
   }
   return {
+    has: (name: string, size: number) => works && places.get(keyOf(name))?.size === size,
     get(name: string, size: number): Uint8Array<ArrayBuffer> | undefined {
       const place = works ? places.get(keyOf(name)) : undefined
       if (place?.size !== size) return

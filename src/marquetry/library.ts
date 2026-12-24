@@ -228,6 +228,7 @@ const run = 16
 
 /** A store for packed blocks, by file and number. */
 export type BlockStore = {
+  has(file: number, block: number, size: number): boolean
   get(file: number, block: number, size: number): Uint8Array<ArrayBuffer> | undefined
   put(file: number, block: number, packed: Uint8Array): void
 }
@@ -385,6 +386,20 @@ export async function openLibrary(
         at = end
       }
       return out
+    },
+    /** How long a file is if `kept` has every block of it, and otherwise 0. */
+    async stocked(file: number) {
+      const store = await kept
+      const long = blocks[file] ?? []
+      return long.every((size, k) => store?.has(file, k, size)) ? long.reduce((a, b) => a + b, 0) : 0
+    },
+    /** Puts all blocks of a file into `kept`, still packed. One of another length is not that file. */
+    async stock(file: number, packed: Uint8Array) {
+      const store = await kept
+      const long = blocks[file] ?? []
+      if (long.reduce((a, b) => a + b, 0) !== packed.length) return
+      let at = 0
+      for (const [k, size] of long.entries()) store?.put(file, k, packed.subarray(at, (at += size)))
     },
     /** Whether it knows this shape, if only that it stays whole. */
     has: (mark: Mark) => !!closest(shapes, mark),

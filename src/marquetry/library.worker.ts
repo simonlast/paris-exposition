@@ -29,14 +29,22 @@ const post = (answer: Answer, move: Transferable[] = []) =>
   (self as unknown as Worker).postMessage(answer, move)
 
 // Files hold the rough steps first. Those of the whole scene come while nothing else is asked
-// for, so that a visitor who goes far in a moment finds them in the store of the browser.
+// for, so that a visitor who goes far in a moment finds them in the store.
 // A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
 const wanted = wishes(256)
 async function ahead(bytes: number) {
+  if (!(await store)) return
+  const { stock, stocked } = await library!
   for (let i = 1; i < files.length && bytes > 0; i++) {
+    const there = await stocked(i)
+    bytes -= there
+    if (there) continue
     while (wanted.busy()) await new Promise((done) => setTimeout(done, 100))
-    const answer = await fetch(files[i], { priority: 'low' })
-    bytes -= (await answer.arrayBuffer()).byteLength
+    const answer = await fetch(files[i], { priority: 'low', cache: 'no-store' })
+    if (!answer.ok) continue
+    const packed = new Uint8Array(await answer.arrayBuffer())
+    await stock(i, packed)
+    bytes -= packed.length
   }
 }
 let give = (_: Uint8Array<ArrayBuffer> | undefined) => {}
@@ -55,6 +63,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
       kept: store.then(
         (all) =>
           all && {
+            has: (file, block, size) => all.has(`${files[file]} ${block}`, size),
             get: (file, block, size) => all.get(`${files[file]} ${block}`, size),
             put: (file, block, packed) => all.put(`${files[file]} ${block}`, packed),
           },
