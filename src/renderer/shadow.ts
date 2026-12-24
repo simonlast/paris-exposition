@@ -350,6 +350,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     eye: T.Vector3 | undefined,
     partOf: PartOf | undefined,
     free: boolean,
+    /** Only these squares, where the others cannot be seen. */
+    among?: ReadonlySet<number>,
   ) {
     if (written && eye) return fill(renderer, eye, written)
     const state = partOf?.(shadow.camera)
@@ -384,7 +386,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       eye ? Math.min(mostAfar, Math.max(1, middle.distanceTo(eye) / fromAfar)) : 1
     let next: Tile | undefined,
       away = Infinity
-    for (const tile of tiles) {
+    for (const [i, tile] of tiles.entries()) {
+      if (among && !among.has(i)) continue
       if (tile.done && tile.done < 1.4 * farOf(tile)) continue
       // The city comes last.
       const d = (eye ? tile.middle.distanceTo(eye) : 0) + 1e4 * tile.part

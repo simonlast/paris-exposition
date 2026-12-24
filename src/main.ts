@@ -140,6 +140,19 @@ function nearest() {
   describe()
 }
 
+// Someone may open this photograph next.
+let resting = 0
+function foresee(m: Match) {
+  void draw?.foresee(viewOf(m))
+}
+const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
+// A pointer that only passes by asks for nothing.
+document.addEventListener('pointerover', (e) => {
+  clearTimeout(resting)
+  const over = e.target instanceof Element && e.target.closest<HTMLElement>('.photo-orb, .tile')
+  const m = over && findMatch(over.dataset.photo ?? null)
+  if (m) resting = window.setTimeout(() => foresee(m), 120)
+})
 const wall = archive(align, (p) => {
   site = p
   fly({ ...approach(p), y: walkingEye })
@@ -162,7 +175,7 @@ function align(m: Match) {
   site = places
     .filter((p) => p.ref === m.ref)
     .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
-  view = { x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch }
+  view = viewOf(m)
   plates.show(m)
   describe()
 }
@@ -351,6 +364,11 @@ function frame(time: number) {
       const news = dirty
       dirty = false
       draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
+      if (matched && document.body.classList.contains('unready') && draw.shown()) {
+        plates.ready(true)
+        // Most go on to the next one.
+        foresee(plates.step(1))
+      }
       if (news) {
         tabs()
         remember()
