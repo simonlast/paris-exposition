@@ -1559,8 +1559,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     let past = make(16, STORAGE | COPY_SRC | COPY_DST)
     const round = new Set<string>()
     let written: GPUBuffer | undefined
+    // What the camera was when it last told what it needs.
+    let toldOf: number[] | undefined
     views.add(mine)
-    if (gathers) views.add(earlier)
+    views.add(earlier)
     // A coarser choice of the solid groups, to see what they hide.
     let before: ReturnType<typeof listsOf> | undefined
     let last: { numbers: number[]; shown: Uint32Array } | undefined
@@ -1738,10 +1740,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           // Shadows are drawn in parts and tiles, one after the other and in any number of
           // frames, and stay. So they need what all of those do. Once a part comes again a new
           // round begins. Until that is through, what the last one needed counts as well.
+          // What is hidden follows from the picture before, and what was hidden there from the one
+          // before that. So a view at rest may need a little more in every second answer, for
+          // ever, and the store would make room and fill it again each time. Then both count.
+          const rests = !kept && !!toldOf && numbers.every((n, i) => n === toldOf![i])
+          toldOf = numbers
           const part =
             kept && gathers && !alone ? [...Array.from(to.sides), to.flat ?? to.slope].join() : ''
           if (!part || needs !== written || round.has(part) || round.size >= mostParts) {
-            if (part && needs === written) {
+            if ((part || rests) && needs === written) {
               if (past.size < needs.size) {
                 const small = past
                 card.after(() => small.destroy())
@@ -1749,7 +1756,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               }
               encoder.copyBufferToBuffer(needs, 0, past, 0, needs.size)
               Object.assign(earlier, { from: () => past, many: mine.many })
-            }
+            } else if (!part) earlier.many = 0
             encoder.clearBuffer(needs)
             round.clear()
           }
@@ -1881,6 +1888,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     clear: undefined as { wide: number; heard: number } | undefined,
     surrounds: false,
     rounds: 0,
+    /** Goes up when the eye has moved far. */
+    place: 0,
   }
   let unseen = false
   // Whether a first turn of the eye would show nothing far too rough. Not before it is known how
@@ -1905,6 +1914,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         (round.whole || frame - round.over < 8)
       )
         return
+      if (!near) round.place++
       round.rounds++
       Object.assign(round, { eye, pairs: pairs.count, wide: store.wide, heard, found: 0, plain: 0 })
     }
@@ -2079,7 +2089,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       }
     }
     if (reading.next < byStep.length) return
-    wants = reading
+    wants = Object.assign(reading, { place: round.place })
     if (telling)
       askers = lists.map(({ called, bytes, alone, above }) => ({ called, bytes, alone, above }))
     asOf = reading.frame
