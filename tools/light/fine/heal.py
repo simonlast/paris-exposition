@@ -310,7 +310,7 @@ def main(folder, x, z, out, rays=16_000_000):
         strip = own * 16 + part[both] % 16
         often = np.bincount(strip, minlength=len(names) * 16)
         mean = np.bincount(strip, np.where(h['own'][mine], 0, lies)[both], len(often)) / np.maximum(often, 1)
-        stained = ((often >= 6) & (np.abs(mean) > 0.35)).reshape(-1, 16).any(1)
+        stained = ((often >= 10) & (np.abs(mean) > 0.24)).reshape(-1, 16).any(1)
         some = np.flatnonzero((looked >= ENOUGH) & ((wrong > WRONG * looked) | stained))
         if len(some):
             new = np.full(len(names), -1)
@@ -323,7 +323,7 @@ def main(folder, x, z, out, rays=16_000_000):
             place = o * 16 + part[b] % 16
             stain = lambda lie: np.abs(np.bincount(place, lie, len(some) * 16)).reshape(-1, 16).sum(1)
             fresh = np.clip(at(V[..., 1], i[b], j[b], u[b], v[b], o) - true[b, 1], -2, 2)
-            better |= (stain(fresh) < 0.5 * stain(lies[b])) & (np.bincount(o, then) < np.bincount(o, now[b]))
+            better |= (stain(fresh) < 0.7 * stain(lies[b])) & (np.bincount(o, then) < np.bincount(o, now[b]))
             some, V, first = some[better], V[better], np.unique(o, return_index=True)[1][better]
             tell('second faces that help', int(better.sum()), 'of', len(better), 'error of all', np.bincount(o, now[b]).sum().round(), 'then', np.bincount(o, then).sum().round())
             one = mine[b[first]]
