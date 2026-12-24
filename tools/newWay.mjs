@@ -68,5 +68,12 @@ export const pageOf = (name) => name + (newWay ? '?gpu&core=new' : '')
 
 /** Before the page is opened. */
 export async function preparePage(page) {
+  // The scene looks for this once, when it is loaded. Software can't show what WebGPU draws on
+  // a canvas, so nothing is shown and it is read.
+  if (newWay)
+    await page.addInitScript(() => {
+      const none = () => {}
+      window.renderProbe = { begin: none, end: none, frame: none, present: none, unseen: true }
+    })
   if (newWay && !gpu) await page.addInitScript({ path: join(import.meta.dirname, 'soft.js') })
 }
