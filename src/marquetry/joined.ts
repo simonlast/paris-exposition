@@ -2042,9 +2042,14 @@ export function* joining(
   function wayOf(number: number) {
     const m = cards[number]?.mesh.material as T.Material | undefined
     if (!m) return -1
-    const { version, transparent, depthWrite, depthTest, colorWrite, alphaTest, visible } = m
-    const traits = [transparent, depthWrite, depthTest, colorWrite, alphaTest > 0, visible]
-    return traits.reduce((n, is) => 2 * n + +is, 64 * m.id + version * 2 ** 32)
+    // Asked of every group in every picture, so nothing is made for it.
+    let traits = m.transparent ? 1 : 0
+    traits = 2 * traits + (m.depthWrite ? 1 : 0)
+    traits = 2 * traits + (m.depthTest ? 1 : 0)
+    traits = 2 * traits + (m.colorWrite ? 1 : 0)
+    traits = 2 * traits + (m.alphaTest > 0 ? 1 : 0)
+    traits = 2 * traits + (m.visible ? 1 : 0)
+    return 64 * (m.id + m.version * 2 ** 32) + traits
   }
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
