@@ -7,9 +7,10 @@ name: Trace the photographs
 #   [scene of photographs]  Only the shapes that throw shade and light in the trace.
 #                         tools/light/plate/drawn.txt names the run with the drawings, the run
 #                         with the shapes, and the parts that are to be traced.
-#   [trace photographs]   The trace, from those drawings, and then the finished pictures. The
-#                         files go to the bucket beside the shapes. The artifact "plates" holds
-#                         them and src/lightPlates.json, which has to be committed.
+#   [trace photographs]   The trace, from those drawings. The files go to the bucket beside
+#                         the shapes. The artifact "plates" holds them and src/lightPlates.json,
+#                         which has to be committed.
+#   [look at photographs]  Macs draw the finished pictures with that list.
 on:
   push:
     branches-ignore: [main]
@@ -130,42 +131,6 @@ jobs:
             src/lightPlates.json
           retention-days: 3
           overwrite: true
-  # The finished pictures, to look at before any of them replaces what is live.
-  pictures:
-    needs: [parts, trace]
-    if: always() && contains(github.event.head_commit.message, '[trace photographs]')
-    strategy:
-      fail-fast: false
-      max-parallel: 5
-      matrix:
-        part: ${{ fromJSON(needs.parts.outputs.parts) }}
-    # Two kinds, as one may be short.
-    runs-on: ${{ contains(fromJSON('[1, 3, 5, 7, 9, 11]'), matrix.part) && 'macos-15' || 'macos-26' }}
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
-      - run: npx playwright install chromium
-      - uses: actions/download-artifact@v8
-        with:
-          name: plates-part-${{ matrix.part }}
-      - run: |
-          for n in 1 2 3; do
-            node tools/light/plate/draw.mjs .test/pictures --gpu --picture --part=${{ matrix.part }}/12 --missing && break
-          done
-      - if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: pictures-${{ matrix.part }}
-          include-hidden-files: true
-          path: .test/pictures
-          compression-level: 0
-          retention-days: 7
-          overwrite: true
   plates:
     needs: [parts, trace]
     if: always() && contains(github.event.head_commit.message, '[trace photographs]')
@@ -196,5 +161,38 @@ jobs:
           path: |
             .test/plates-home
             src/lightPlates.json
+          retention-days: 7
+          overwrite: true
+  # The finished pictures of the photographs in src/lightPlates.json, to look at before they go live.
+  pictures:
+    if: contains(github.event.head_commit.message, '[look at photographs]')
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    # Two kinds, as one may be short.
+    runs-on: ${{ contains(fromJSON('[1, 3, 5, 7, 9, 11]'), matrix.part) && 'macos-15' || 'macos-26' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npx playwright install chromium
+      - run: python3 tools/light/plate/fetch.py
+      - run: |
+          for n in 1 2 3; do
+            node tools/light/plate/draw.mjs .test/pictures --gpu --picture --part=${{ matrix.part }}/12 --missing && break
+          done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/pictures
+          compression-level: 0
           retention-days: 7
           overwrite: true

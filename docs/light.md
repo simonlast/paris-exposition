@@ -40,7 +40,7 @@ Our crowns carry about twice the leaves of a real tree, so the trace meets only 
 
 What the scene draws ready lit, such as water, is marked in red in the depth file and only made a little darker.
 
-Trace a photograph again when something in its picture, or something that shades it, has moved: a thing that stands where the plate has none takes the light of its nearest neighbour, which shows as ghosts of the old shapes. `.github/workflows/plates.yml` does all photographs on free machines, in two halves: a commit with `[draw photographs]` has Macs draw them and export the shapes, and one with `[trace photographs]` traces from the drawings of the run named in `tools/light/plate/drawn.txt`. A better tracer needs no new drawings. Fetch the artifact `plates` and commit its `src/lightPlates.json`. The files themselves, about 170 MB for all, go to the bucket beside the shapes, named by what is in them.
+Trace a photograph again when something in its picture, or something that shades it, has moved: a thing that stands where the plate has none takes the light of its nearest neighbour, which shows as ghosts of the old shapes. `.github/workflows/plates.yml` does all photographs on free machines, in two halves: a commit with `[draw photographs]` has Macs draw them and export the shapes, and one with `[trace photographs]` traces from the drawings of the run named in `tools/light/plate/drawn.txt`. A better tracer needs no new drawings. Fetch the artifact `plates` and commit its `src/lightPlates.json`. The files themselves, about 170 MB for all, go to the bucket beside the shapes, named by what is in them. A commit with `[look at photographs]` then has Macs draw the finished pictures with that list (artifacts `pictures-N`).
 
 ## Checking against exact light
 
