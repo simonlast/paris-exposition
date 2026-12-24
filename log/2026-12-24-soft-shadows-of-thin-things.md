@@ -42,3 +42,14 @@ A post casts a shadow whose edge is ragged close by, and cut off short where it 
 ## Open
 
 - What stands just about 7 m off lies between two widths, which shows as a faint line inside the rim.
+
+### Leaves are no ledges (11:35 UTC)
+
+- The straight edges of this morning followed every short edge of the map, also round the shadow of a leaf.
+  On a wall under trees the flecks of sun got stepped outlines and dark cracks, like a jigsaw. An edge is now
+  followed only where its step runs on for several dots, and less surely the shorter it is. A step whose two
+  ends turn the same way counts half, as on anything round. All else keeps the soft light of the map.
+  Ledges and posts are as straight as before.
+- **Why the check missed it:** the scene "the sun on a wall" never told the finish where the sun stands, so
+  every face counted as turned away and the new code did not run there at all. It has the sun's place now, and
+  leaves beside the wall. A scene for a new piece of shader must be looked at with that piece taken out as well.

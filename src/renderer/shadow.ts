@@ -744,8 +744,8 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
   // The map holds an edge as a stair: beside a long ledge each step runs on for a
   // dozen dots, and no blur of a few dots hides that. So this follows the step on which the
   // spot lies to both its ends, and draws the line that the stair stands for. The run is
-  // taken along one side of the map's dots. Returns the light there, and the length of the
-  // step, or 0 where there is none.
+  // taken along one side of the map's dots. Returns the light there, the length of the
+  // step, or 0 where there is none, and how sure it is that this is a line.
   vec3 stairLine(sampler2DShadow map,vec3 s,vec2 size,vec2 along,vec2 level,float half_){
     vec2 up=along.yx,at=s.xy*size,own=floor(at)+.5;
     float y=dot(at,up),first=floor(y-.5);
@@ -761,26 +761,6 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       if(row[i]!=row[i+1]&&off<best){best=off;border=line;above=row[i+1];}
     }
     if(best>8.)return vec3(0.);
-    // Where a face runs into what shades it, as a wall into the underside of a ledge, the map
-    // cannot tell the two apart for the last few centimetres. That is shade as well.
-    // A face that is in the map itself is as near everywhere, and a bar no thicker than that is
-    // its own neighbour. So the dots further off, on both sides, tell which it is.
-    float out_=above>.5 ? 1. : -1.;
-    vec2 lit=own*along+(border+.5*out_)*up;
-    float touch=.06*shadowSpan.y;
-    bool meets=false;
-    if(texture(map,vec3(lit/size,s.z+dot(level,lit-at)+touch))<.5){
-      float inside=0.;
-      for(int i=0;i<2;i++){
-        vec2 off_=lit+(2.+2.*float(i))*out_*up,in_=lit-(3.+2.*float(i))*out_*up;
-        if(texture(map,vec3(off_/size,s.z+dot(level,off_-at)+touch))>.5)meets=true;
-        inside+=texture(map,vec3(in_/size,s.z+dot(level,in_-at)));
-      }
-      if(meets)return inside>.5 ? vec3(-1.) : vec3(0.,99.,0.);
-    }
-    // What shades it so closely may be the back of the same thin bar.
-    vec2 dark=lit-out_*up;
-    if(texture(map,vec3(dark/size,s.z+dot(level,dark-at)-touch))>.5)return vec3(-1.);
     // Read on the border itself, two dots give a half as long as they differ.
     vec2 from_=own*along+border*up,ends=vec2(16.),turn=vec2(0.);
     for(int side=0;side<2;side++){
@@ -800,11 +780,35 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
         break;
       }
     }
+    // Leaves and all else that is round have short steps, or steps that turn back on themselves.
+    // There is no line to follow there, and the soft light of the map is right.
+    float sure=smoothstep(4.,8.,(ends.x+ends.y)*(turn.x*turn.y>0. ? .5 : 1.));
+    if(sure<=0.)return vec3(0.);
+    // Where a face runs into what shades it, as a wall into the underside of a ledge, the map
+    // cannot tell the two apart for the last few centimetres. That is shade as well.
+    // A face that is in the map itself is as near everywhere, and a bar no thicker than that is
+    // its own neighbour. So the dots further off, on both sides, tell which it is.
+    float out_=above>.5 ? 1. : -1.;
+    vec2 lit=own*along+(border+.5*out_)*up;
+    float touch=.06*shadowSpan.y;
+    bool meets=false;
+    if(texture(map,vec3(lit/size,s.z+dot(level,lit-at)+touch))<.5){
+      float inside=0.;
+      for(int i=0;i<2;i++){
+        vec2 off_=lit+(2.+2.*float(i))*out_*up,in_=lit-(3.+2.*float(i))*out_*up;
+        if(texture(map,vec3(off_/size,s.z+dot(level,off_-at)+touch))>.5)meets=true;
+        inside+=texture(map,vec3(in_/size,s.z+dot(level,in_-at)));
+      }
+      if(meets)return inside>.5 ? vec3(-1.) : vec3(0.,99.,sure);
+    }
+    // What shades it so closely may be the back of the same thin bar.
+    vec2 dark=lit-out_*up;
+    if(texture(map,vec3(dark/size,s.z+dot(level,dark-at)-touch))>.5)return vec3(-1.);
     float x=dot(at-own,along),t=clamp((x+ends.x)/(ends.x+ends.y),0.,1.);
     float line=turn.x*turn.y>0. ? turn.x*abs(2.*t-1.) : mix(turn.x,turn.y,t);
     float lean=(turn.y-turn.x)/(ends.x+ends.y);
     float off=(y-border-line)/sqrt(1.+lean*lean);
-    return vec3(mix(1.-above,above,smoothstep(-half_,half_,off)),ends.x+ends.y,0.);
+    return vec3(mix(1.-above,above,smoothstep(-half_,half_,off)),ends.x+ends.y,sure);
   }
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel,vec3 stretch){
     vec3 s=q.xyz/q.w;
@@ -867,11 +871,9 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
         vec2 level=(1.-room)*fall/size;
         vec3 a=stairLine(map,s,size,vec2(1.,0.),level,half_),b=stairLine(map,s,size,vec2(0.,1.),level,half_);
         // As before where nothing is certain.
-        if(max(a.y,b.y)>90.)return 0.;
-        if(min(a.x,b.x)<0.)return soft;
-        // A short step alone is the end of a long one that lies further off.
-        if(min(a.y,b.y)>0.||max(a.y,b.y)>3.)return a.y>=b.y ? a.x : b.x;
-        return step(.5,soft);
+        if(max(a.y,b.y)<90.&&min(a.x,b.x)<0.)return soft;
+        vec3 line=a.y>=b.y ? a : b;
+        return mix(soft,line.x,line.z);
       }
       #endif
       return soft;
