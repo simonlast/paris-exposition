@@ -7,27 +7,46 @@
 // which of two is nearer, both are at most a hair apart, and one of them is there.
 
 import type { Bench } from './ahead.ts'
+import { own } from './lists.ts'
 import { probe } from './switches.ts'
 
 const most = 1024
 const block = 512
 
+/**
+ * What the eye may see is listed in blocks of so many corners. One number stands for a block: the
+ * slot of a piece, and in the last few bits which block of it. The bare draw looks up the corners
+ * itself. To write down each of them took the card longer than many a finish, and 4 bytes a
+ * corner that nearly nobody reads: of all these triangles only one in forty shows.
+ */
+export const blockOf = 48,
+  blockBits = 5
+/** So many blocks can be named in a picture. That is 67 million triangles. */
+export const mostBlocks = 2 ** 22
+
 const shared = /* wgsl */ `
 @group(0) @binding(0) var<storage,read> draws:array<u32>;
 @group(0) @binding(1) var<storage,read_write> sums:array<u32>;
 @group(0) @binding(2) var<storage,read_write> args:array<u32>;`
-// How many blocks of triangles there are in each group. The lists of both draws begin alike.
+// How many stretches of triangles there are in each group that is listed in blocks.
 const planning = /* wgsl */ `${shared}
 @group(0) @binding(3) var<storage,read_write> less:array<u32>;
 @compute @workgroup_size(1) fn main(){
   var at=0u;
   for(var g=0u;g<${most}u;g++){
     sums[g]=at;
-    at+=(draws[5u*g]/3u+${block - 1}u)/${block}u;
-    less[5u*g]=0u;less[5u*g+1u]=draws[5u*g+1u];less[5u*g+2u]=draws[5u*g+2u];less[5u*g+3u]=0u;less[5u*g+4u]=0u;
+    if(draws[5u*g+4u]>0u){at+=(draws[5u*g]/3u+${block - 1}u)/${block}u;}
+    less[5u*g]=0u;less[5u*g+1u]=1u;less[5u*g+2u]=0u;less[5u*g+3u]=0u;less[5u*g+4u]=0u;
   }
   sums[${most}u]=at;
   args[0]=min(at,1024u);args[1]=(at+1023u)/1024u;args[2]=1u;
+}`
+// Once it is known how many of each group show, one after the other gets its place.
+const placing = /* wgsl */ `
+@group(0) @binding(0) var<storage,read_write> less:array<u32>;
+@compute @workgroup_size(1) fn main(){
+  var at=0u;
+  for(var g=0u;g<${most}u;g++){let n=less[5u*g];less[5u*g]=0u;less[5u*g+2u]=at;at+=n;}
 }`
 const marking = (samples: number) => /* wgsl */ `
 @group(0) @binding(0) var names:${samples > 1 ? 'texture_multisampled_2d<u32>' : 'texture_2d<u32>'};
@@ -46,24 +65,33 @@ const marking = (samples: number) => /* wgsl */ `
 }`
 // The kept ones of each group lie one after the other in a list that is only as long as it
 // has to be. So they are counted first, and `placing` gives each group its room.
-const gathering = (
-  counts: boolean,
-) => /* wgsl */ `${shared.replace('read_write> sums', 'read> sums').replace('read_write> args', 'read> bits')}
+const gathering = /* wgsl */ `${shared.replace('read_write> sums', 'read> sums').replace('read_write> args', 'read> bits')}
 @group(0) @binding(3) var<storage,read_write> less:array<atomic<u32>>;
 @group(0) @binding(4) var<storage,read> list:array<u32>;
 @group(0) @binding(5) var<storage,read_write> out:array<u32>;
+@group(0) @binding(6) var slots:texture_2d<f32>;
+@group(0) @binding(7) var held:texture_2d<u32>;
 var<workgroup> kept:array<atomic<u32>,${block / 32}>;
-// The first triangle, how many, the group, and where what is kept goes.
+// The first triangle, how many, and the group.
 var<workgroup> given:vec4u;
 var<workgroup> begin:u32;
-@compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
+fn cornerOf(i:u32)->u32{
+  let entry=list[i/${blockOf}u];
+  let slot=entry>>${blockBits}u;
+  let where_=textureLoad(slots,vec2u(slot&1023u,slot>>10u),0);
+  let c=(entry&${2 ** blockBits - 1}u)*${blockOf}u+i%${blockOf}u;
+  let at=4u*u32(where_.y)+u32(where_.z)+(c>>3u);
+  let wide=textureDimensions(held).x;
+  return (slot<<${own}u)|((textureLoad(held,vec2u(at%wide,at/wide),0)[(c>>1u)&3u]>>(16u*(c&1u)))&65535u);
+}
+fn count(k:u32,at:vec3u)->u32{
   if(k==0u){
     let b=at.x+at.y*1024u;
     if(b<sums[${most}u]){
       var lo=0u;var hi=${most - 1}u;
       while(lo<hi){let mid=(lo+hi+1u)>>1u;if(sums[mid]<=b){lo=mid;}else{hi=mid-1u;}}
       let from_=(b-sums[lo])*${block}u;
-      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo,atomicLoad(&less[5u*lo+2u]));
+      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo,0u);
     }
   }
   let task=workgroupUniformLoad(&given);
@@ -72,32 +100,32 @@ var<workgroup> begin:u32;
     if(((bits[i>>5u]>>(i&31u))&1u)>0u){atomicOr(&kept[t>>5u],1u<<(t&31u));}
   }
   workgroupBarrier();
+  var n=0u;
+  if(k==0u){for(var i=0u;i<${block / 32}u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}}
+  return n;
+}
+@compute @workgroup_size(64) fn some(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
+  let n=count(k,at);
+  if(n>0u){atomicAdd(&less[5u*given.z],n);}
+}
+@compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
+  let n=count(k,at);
   if(k==0u){
-    var n=0u;
-    for(var i=0u;i<${block / 32}u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}
-    if(n>0u){begin=task.w+atomicAdd(&less[5u*task.z],n);}
+    begin=0xffffffffu;
+    if(n>0u){
+      let to=atomicLoad(&less[5u*given.z+2u])+atomicAdd(&less[5u*given.z],n);
+      if(to+n<=arrayLength(&out)){begin=to;}
+    }
   }
-  ${
-    counts
-      ? ''
-      : `let first=workgroupUniformLoad(&begin);
+  let first=workgroupUniformLoad(&begin);
+  let task=workgroupUniformLoad(&given);
+  if(first==0xffffffffu){return;}
   for(var t=k;t<task.y;t+=64u){
     let word=atomicLoad(&kept[t>>5u]);let bit=1u<<(t&31u);
     if((word&bit)==0u){continue;}
     var n=countOneBits(word&(bit-1u));
     for(var i=0u;i<(t>>5u);i++){n+=countOneBits(atomicLoad(&kept[i]));}
-    for(var i=0u;i<3u;i++){out[first+3u*n+i]=list[3u*(task.x+t)+i];}
-  }`
-  }
-}`
-const placing = /* wgsl */ `
-@group(0) @binding(0) var<storage,read_write> less:array<u32>;
-@compute @workgroup_size(1) fn main(){
-  var at=0u;
-  for(var g=0u;g<${most}u;g++){
-    less[5u*g+2u]=at;
-    at+=less[5u*g];
-    less[5u*g]=0u;
+    for(var i=0u;i<3u;i++){out[first+3u*n+i]=cornerOf(3u*(task.x+t)+i);}
   }
 }`
 
@@ -273,7 +301,8 @@ export type Alone = {
   /** A ball around each copy in the world, if that is known: a centre and how far it reaches. */
   balls?: GPUBuffer
 }
-export type List = { index: GPUBuffer; draws: GPUBuffer }
+/** What is chosen: its blocks, the draws of its groups, its slots, and the pieces they hold. */
+export type List = { index: GPUBuffer; draws: GPUBuffer; slots: GPUTexture; held: GPUTexture }
 const once = <T>(make: () => T) => {
   let made: T | undefined
   return () => (made ??= make())
@@ -290,6 +319,8 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
       { binding: 0, visibility: FRAGMENT, buffer: { hasDynamicOffset: true, minBindingSize: 16 } },
       { binding: 1, visibility: FRAGMENT, buffer: { type: 'read-only-storage' } },
       { binding: 2, visibility: VERTEX, buffer: { type: 'read-only-storage' } },
+      { binding: 3, visibility: VERTEX, texture: { sampleType: 'unfilterable-float' } },
+      { binding: 4, visibility: VERTEX, texture: { sampleType: 'uint' } },
     ],
   })
   const numbers = device.createBuffer({
@@ -300,14 +331,14 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
   const list = new Uint32Array(numbers.getMappedRange())
   for (let g = 0; g < most; g++) list[64 * g] = g
   numbers.unmap()
-  const pipe = (code: string) =>
+  const pipe = (code: string, entryPoint: string) =>
     device.createComputePipeline({
       layout: 'auto',
-      compute: { module: device.createShaderModule({ code }), entryPoint: 'main' },
+      compute: { module: device.createShaderModule({ code }), entryPoint },
     })
   const jobs = new Map<string, GPUComputePipeline>()
-  const jobOf = (name: string, code: () => string) => {
-    const job = jobs.get(name) ?? pipe(code())
+  const jobOf = (name: string, code: () => string, entry = 'main') => {
+    const job = jobs.get(name) ?? pipe(code(), entry)
     jobs.set(name, job)
     return job
   }
@@ -370,9 +401,9 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
     }),
     plan: () => jobOf('plan', () => planning),
     mark: (samples: number) => jobOf('mark ' + samples, () => marking(samples)),
-    many: () => jobOf('many', () => gathering(true)),
+    count: () => jobOf('count', () => gathering, 'some'),
     place: () => jobOf('place', () => placing),
-    gather: () => jobOf('gather', () => gathering(false)),
+    gather: () => jobOf('gather', () => gathering),
     farthest: (samples: number, turned: boolean) =>
       jobOf(`farthest ${samples} ${turned}`, () => farthest(samples, turned)),
     farther: () => jobOf('farther', () => farther),
@@ -425,7 +456,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   let sifts = false,
     measured = false
   // Names of the list come first.
-  const listed = () => 32 * Math.ceil(from!.index.size / 12 / 32)
+  const listed = (blockOf / 3) * mostBlocks
   const drop = (...all: (GPUBuffer | GPUTexture | undefined)[]) =>
     after(() => all.forEach((x) => x?.destroy()))
   const bind = (pipeline: GPUComputePipeline, list: (GPUBuffer | GPUTextureView)[]) =>
@@ -511,7 +542,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   }
   return {
     /** What a draw takes when it draws only what shows. */
-    get to(): List {
+    get to() {
       return { index: index!, draws }
     },
     /** What the bare draws are made for. */
@@ -523,11 +554,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     /** One bare draw: the group whose draw stands at `offset` in the list. */
     draw(pass: GPURenderPassEncoder | GPURenderBundleEncoder, offset: number) {
       pass.setBindGroup(3, group!, [(256 * offset) / 20])
-      if (names.counts) {
-        pass.setIndexBuffer(from!.index, 'uint32')
-        pass.drawIndexedIndirect(from!.draws, offset)
-        // Corners one by one: how many, one copy, the first, as the list has them too.
-      } else pass.drawIndirect(from!.draws, offset)
+      // Corners one by one, 48 for each block.
+      pass.drawIndirect(from!.draws, offset)
     },
     /** Who looks in the next picture, if later ones want to know how far one saw in it. */
     by(eye: Eye | undefined) {
@@ -539,18 +567,23 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     },
     /** Take a list of corners, as large as it is now. Tells whether it is another one. */
     take(list: List) {
-      if (from?.index === list.index && from.draws === list.draws) return false
-      drop(index, bits)
+      if (
+        from?.index === list.index &&
+        from.draws === list.draws &&
+        from.slots === list.slots &&
+        from.held === list.held
+      )
+        return false
       from = list
-      index = undefined
-      bits = make(listed() / 8 + 4, STORAGE | COPY_DST)
-      theirs?.picks.clear()
+      bits ??= make(listed / 8 + 4, STORAGE | COPY_DST)
       group = device.createBindGroup({
         layout: names.layout,
         entries: [
           { binding: 0, resource: { buffer: names.numbers, size: 16 } },
           { binding: 1, resource: { buffer: list.draws } },
           { binding: 2, resource: { buffer: list.index } },
+          { binding: 3, resource: list.slots.createView() },
+          { binding: 4, resource: list.held.createView() },
         ],
       })
       binds = []
@@ -560,7 +593,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     alone(list: Alone[]) {
       several = list
       if (!list.length) return
-      let name = listed(),
+      let name = listed,
         corners = 0,
         room = 0
       // Only for the eye, once there is a picture to go by.
@@ -620,8 +653,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
      * whether what was written down for the old room is void.
      */
     fit(all: number) {
-      points = Math.max(points, all)
-      const size = Math.min(from!.index.size, 12 * points)
+      if (Number.isFinite(all)) points = Math.max(points, all)
+      const size = 12 * points
       if (index?.size === size) return false
       drop(index)
       index = make(size, STORAGE | INDEX)
@@ -685,15 +718,19 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     /** Once they are drawn: write the lists of what shows. */
     end(encoder: GPUCommandEncoder) {
       const { width, height, sampleCount } = picture!
-      const jobs = [names.plan(), names.mark(sampleCount), names.many(), names.place(), names.gather()]
-      if (!binds.length)
+      const jobs = [names.plan(), names.mark(sampleCount), names.count(), names.place(), names.gather()]
+      if (!binds.length) {
+        const { slots, held } = from!
+        // What only counts has no use for the lists of corners.
+        const all = [from!.draws, sums, bits!, draws]
         binds = [
           bind(jobs[0], [from!.draws, sums, args, draws]),
           bind(jobs[1], [picture!.createView(), bits!]),
-          bind(jobs[2], [from!.draws, sums, bits!, draws]),
+          bind(jobs[2], all),
           bind(jobs[3], [draws]),
-          bind(jobs[4], [from!.draws, sums, bits!, draws, from!.index, index!]),
+          bind(jobs[4], [...all, from!.index, index!, slots.createView(), held.createView()]),
         ]
+      }
       encoder.clearBuffer(bits!)
       const run = (i: number, label: string, go: (pass: GPUComputePassEncoder) => void) => {
         const pass = encoder.beginComputePass({ label: 'shows: ' + label })
@@ -721,8 +758,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       }
       run(0, 'plan', (pass) => pass.dispatchWorkgroups(1))
       run(1, 'mark', (pass) => pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8)))
-      run(2, 'how many', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
-      run(3, 'where', (pass) => pass.dispatchWorkgroups(1))
+      run(2, 'count', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
+      run(3, 'place', (pass) => pass.dispatchWorkgroups(1))
       run(4, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
       if (several.length) {
         const { pick, picks } = names.alone()

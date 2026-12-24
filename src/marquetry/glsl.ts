@@ -4,6 +4,8 @@
 // everything that goes between the stages. Then glslang and naga do the rest.
 
 import { leaner } from './dots.ts'
+import { own } from './lists.ts'
+import { blockBits, blockOf } from './shows.ts'
 
 type Macro = { args?: string[]; body: string }
 const token = /[A-Za-z_]\w*|\d[\w.]*|\s+|[^\s\w]/g
@@ -605,7 +607,17 @@ export function toVulkan(
           : 'if(turned)gl_Position.z=.5*(gl_Position.w-gl_Position.z)+nearer*gl_Position.w;else ',
         'gl_Position.z=.5*(gl_Position.z+gl_Position.w);',
       )
-      if (alone === 'pulled') after.push('triangle=gl_VertexIndex/3;')
+      if (alone === 'pulled') {
+        after.push('triangle=gl_VertexIndex/3;')
+        // Which corner of which piece it is, from the list of blocks (`cornerOf` in shows.ts).
+        // What a last block has too much falls together in one point.
+        before.unshift(
+          `uint block_=theirs[gl_VertexIndex/${blockOf}],slot_=block_>>${blockBits},c_=(block_&${2 ** blockBits - 1}u)*${blockOf}u+uint(gl_VertexIndex%${blockOf});` +
+            `vec4 where_=texelFetch(slots_,ivec2(slot_&1023u,slot_>>10),0);if(c_>=uint(where_.w))c_=0u;` +
+            `uint at_=4u*uint(where_.y)+uint(where_.z)+(c_>>3),wide_=uint(textureSize(held_,0).x);` +
+            `corner_=int((slot_<<${own})|((texelFetch(held_,ivec2(at_%wide_,at_/wide_),0)[(c_>>1)&3u]>>(16u*(c_&1u)))&65535u));`,
+        )
+      }
       if (alone === 'numbered') after.push('copy=gl_InstanceIndex;')
       if (taken) {
         head.push('uint copy_,vertex_;')
@@ -669,7 +681,7 @@ export function toVulkan(
     s = s
       .replace(
         /\bgl_VertexID\b/g,
-        pulled ? 'int(theirs[gl_VertexIndex])' : taken && !stage ? 'int(vertex_)' : 'gl_VertexIndex',
+        pulled ? 'corner_' : taken && !stage ? 'int(vertex_)' : 'gl_VertexIndex',
       )
       .replace(
         /\bgl_InstanceID\b/g,
@@ -691,7 +703,7 @@ export function toVulkan(
     const number =
       (listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : '') +
       (pulled
-        ? 'layout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(location=0) flat out int triangle;\n'
+        ? 'layout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(set=3,binding=3) uniform texture2D slots_;\nlayout(set=3,binding=4) uniform utexture2D held_;\nint corner_;\nlayout(location=0) flat out int triangle;\n'
         : '') +
       (alone === 'numbered' && !stage ? 'layout(location=0) flat out int copy;\n' : '')
     return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`

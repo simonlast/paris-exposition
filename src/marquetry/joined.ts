@@ -1960,6 +1960,14 @@ export function joinParts(
     if (!(eye instanceof T.OrthographicCamera)) return 0
     return 2 / (eye.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? viewHeight))
   }
+  // Another number whenever a finish may be drawn in another way than before.
+  function wayOf(number: number) {
+    const m = cards[number]?.mesh.material as T.Material | undefined
+    if (!m) return -1
+    const { version, transparent, depthWrite, depthTest, colorWrite, alphaTest, visible } = m
+    const traits = [transparent, depthWrite, depthTest, colorWrite, alphaTest > 0, visible]
+    return traits.reduce((n, is) => 2 * n + +is, 64 * m.id + version * 2 ** 32)
+  }
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
     const projection = eye.projectionMatrix.elements
@@ -1983,6 +1991,8 @@ export function joinParts(
           ? { view: eye.matrixWorldInverse.elements, projection }
           : undefined,
       shown: bits,
+      // Only a frame that repeats its draws finds out what shows of them.
+      way: repeating.has(camera) ? wayOf : undefined,
     })
   }
   // Whether a picture that is kept lacks what is there by now, or was made with less room.

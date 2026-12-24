@@ -3,7 +3,7 @@ import type { Card } from './gl.ts'
 import type { Placed } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
-import { pastOf, seesPast } from './shows.ts'
+import { blockBits, blockOf, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { notchBy, notches, notchOf, wideNotch, type Shape, type Store, type Wants } from './store.ts'
 
 // Has the card choose the pieces. Going through every copy in view and handing over
@@ -83,6 +83,8 @@ export type Look = {
    * its shapes. It takes what room is left, and never makes the others coarser.
    */
   passing?: boolean
+  /** Changes for a group when the way it is drawn may have. */
+  way?: (group: number) => number
 }
 
 /** A list on the card that grows, and only sends what changed. */
@@ -150,7 +152,9 @@ function growing(device: GPUDevice, words: number, usage = GPUBufferUsage.STORAG
 }
 
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,};
+// Whether a group is written in blocks, see blockOf in shows.ts.
+fn inBlocks(g:u32)->bool{return ((look.blocks[g>>7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 struct Copy{x:vec4f,y:vec4f,z:vec4f,most:f32,base:f32,group:u32,item:u32,};
 // size: how many corners, and from the 16th bit on how many texels a vertex has.
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
@@ -304,7 +308,9 @@ fn need(step:u32,by:f32){
   if(look.around>0u){return;}
   let slot=atomicAdd(&tally[1],1u);
   if(slot>=look.seen){return;}
-  seen[slot]=vec4u(some.x,i,atomicAdd(&tally[${header}u+(c.group&65535u)],p.size&65535u),c.group&65535u);
+  let of_=c.group&65535u;
+  let n=p.size&65535u;
+  seen[slot]=vec4u(some.x,i,atomicAdd(&tally[${header}u+of_],select(n,(n+${blockOf - 1}u)/${blockOf}u,inBlocks(of_))),of_);
 }`
 // Between the steps: how much there is to do, and where the corners of each group begin.
 const count = /* wgsl */ `
@@ -321,7 +327,17 @@ fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[a
   let whole=look.samples==0u;
   spread(4u,select(many,(many+3u)/4u,whole));
   var at=0u;
+  // Those in blocks come first, as the names of their triangles follow from where they are.
   for(var g=0u;g<look.groups;g++){
+    if(!inBlocks(g)){continue;}
+    let n=tally[${header}u+g];let a=5u*g;
+    let room_=min(look.corners,${mostBlocks}u);
+    let begin=min(at,room_);
+    draws[a]=${blockOf}u*min(n,room_-begin);draws[a+1u]=1u;draws[a+2u]=${blockOf}u*begin;draws[a+3u]=0u;draws[a+4u]=1u;
+    at+=n;
+  }
+  for(var g=0u;g<look.groups;g++){
+    if(inBlocks(g)){continue;}
     let n=tally[${header}u+g];let a=5u*g;
     let begin=min(at,look.corners);
     draws[a]=select(0u,min(n,(look.corners-begin)/3u*3u),whole);draws[a+1u]=1u;draws[a+2u]=begin;draws[a+3u]=0u;draws[a+4u]=0u;
@@ -348,9 +364,14 @@ ${shared}
   if(slot>=min(tally[1],look.seen)){return;}
   let s=seen[slot];let p=pieces[s.y];let place=places[s.y];
   if((k&15u)==0u){
-    textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),0.,0.));
+    textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),f32(p.texels),f32(p.size&65535u)));
   }
   let n=p.size&65535u;
+  if(inBlocks(s.w)){
+    let first=draws[5u*s.w+2u]/${blockOf}u+s.z;
+    for(var b=k&15u;b*${blockOf}u<n&&first+b<look.corners;b+=16u){out[first+b]=(slot<<${blockBits}u)|b;}
+    return;
+  }
   let first=draws[5u*s.w+2u]+s.z;
   // Eight corners lie in one texel.
   for(var w=k&15u;8u*w<n;w+=16u){
@@ -788,7 +809,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   function listsOf(share: number, bare = false) {
     // Finds out which of the chosen triangles show, so that no others get their finish.
     const shows = bare ? card.shows() : undefined
-    const look = make(464, UNIFORM | COPY_DST)
+    const look = make(592, UNIFORM | COPY_DST)
     const tally = make(tallySize, STORAGE | COPY_SRC | COPY_DST)
     const args = make(32, STORAGE | INDIRECT)
     const draws = make(20 * most, STORAGE | INDIRECT | COPY_SRC)
@@ -801,6 +822,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     let binds: Partial<Record<Job, GPUBindGroup>> = {},
       solids: GPUBindGroup | undefined,
       bound = ''
+    // Groups that have been drawn bare are written in blocks, as nobody else reads their
+    // corners. For each group how often that was so without a break, or -1 where it was not.
+    const bares = new Int8Array(most),
+      ways = new Float64Array(most),
+      blocks = new Uint32Array(most / 32)
     const lists = {
       tally,
       draws,
@@ -820,7 +846,29 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       shows,
       draw(group: number, keep = false) {
         const kept = keep && lists.again && { by: lists.again, as: group, shows }
-        card.drawIndirect(out!, draws, 20 * group, kept || undefined)
+        const inBlocks = (blocks[group >> 5] & (1 << (group & 31))) !== 0
+        const drawn = card.drawIndirect(out!, draws, 20 * group, kept || undefined, inBlocks)
+        // It may wait for its program.
+        if (!kept || drawn === undefined || bares[group] < 0) return
+        bares[group] = drawn ? Math.min(2, bares[group] + 1) : -1
+      },
+      /** Take down which groups are written in blocks from now on. Tells whether that changed. */
+      block(way?: Look['way']) {
+        if (!shows) return false
+        let changed = false
+        for (let g = 0; g < groups; g++) {
+          const now = way?.(g) ?? 0
+          if (way && ways[g] !== now) bares[g] = 0
+          if (way) ways[g] = now
+          const bit = 1 << (g & 31)
+          const is = (blocks[g >> 5] & bit) !== 0
+          if (is === (!!way && bares[g] > 1)) continue
+          blocks[g >> 5] ^= bit
+          changed = true
+        }
+        // Those that are written down draw from the list as it was.
+        if (changed) lists.again?.clear()
+        return changed
       },
       /** Room to tell what it needs. */
       needs() {
@@ -857,7 +905,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           card.after(() => old?.destroy())
           lists.corners = b
           out = make(4 * b, STORAGE | INDEX)
-          shows?.take({ index: out, draws })
           lists.again?.clear()
           bound = ''
         }
@@ -880,7 +927,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           rank?: number
         },
       ) {
-        const words = new Float32Array(116)
+        const words = new Float32Array(148)
         const whole = new Uint32Array(words.buffer)
         words.set(to.sides)
         words.set(to.eye, 24)
@@ -921,8 +968,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           words.set(pastOf(past, past.size), 88)
           whole[111] = 1
         }
+        whole.set(blocks, 116)
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())
+        if (shows?.take({ index: out!, draws, slots: slots!, held })) lists.again?.clear()
         const front = how.hide ? hiding!.front : nothing
         const key = [
           ...all.map((x) => x.version),
@@ -1171,7 +1220,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           last.numbers.every((n, i) => n === numbers[i]) &&
           last.shown.length === to.shown.length &&
           last.shown.every((n, i) => n === to.shown[i])
-        const news = all.some((list) => list.waits())
+        const news = lists.block(to.way) || all.some((list) => list.waits())
         if (news) version++
         // Now and then it looks again, so that what is in use stays known.
         const still = same && !news && lastVersion === version

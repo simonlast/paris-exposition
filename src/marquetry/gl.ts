@@ -62,7 +62,10 @@ export type Card = {
     args: GPUBuffer,
     offset: number,
     kept?: { by: Repeats; as: number; shows?: Shows },
-  ): void
+    /** Its corners are listed in blocks (`blockOf` in shows.ts). */
+    inBlocks?: boolean,
+    // Whether only what shows of it could be drawn, or nothing while its program is made.
+  ): boolean | undefined
   repeats(likely?: string[], shows?: Shows): Repeats
   /** Finds out what shows of one list of corners. */
   shows(): Shows
@@ -2418,12 +2421,15 @@ export async function glOver(
         args: GPUBuffer,
         offset: number,
         kept?: { by: Repeats; as: number; shows?: Shows },
+        inBlocks = false,
       ) {
         const p = ready(C.TRIANGLES)
-        if (!p) return
+        if (!p) return undefined
         const { data, loose, about } = s.program!
         const bare = kept?.shows && bareOf()
-        if (bare) {
+        if (inBlocks) {
+          // Its list has no corners, so it can only be drawn by way of what shows of it.
+          if (!bare) return void once('A group in blocks was drawn in another way')
           const what = Object.assign(drawn(index, args, offset), { bare })
           late.push({
             drawn: what,
@@ -2432,12 +2438,13 @@ export async function glOver(
             loose: loose!,
           })
           kept.by.note(kept.as, what)
-          return
+          return true
         }
         p.setIndexBuffer(index, 'uint32')
         set.index = undefined
         p.drawIndexedIndirect(args, offset)
         if (kept && !about!.blocks.length) kept.by.note(kept.as, drawn(index, args, offset))
+        return !!bare
       },
       /** A list of draws that are written down and repeated, for one camera. */
       repeats: againOn(device),
