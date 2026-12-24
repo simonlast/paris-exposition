@@ -291,3 +291,26 @@ export function lightness(data, w, h) {
 export function flicker(now, before, trueNow, trueBefore) {
   return now.map((v, i) => Math.abs(v - trueNow[i] - (before[i] - trueBefore[i])))
 }
+
+/**
+ * Share of dots that differ by more than `least` of 255 in one colour. `now` first gets the
+ * brightness of `then`, as the page's eye takes a while to get used to the light.
+ */
+export function dotsOff(now, then, least = 28) {
+  let a = 0,
+    b = 0
+  for (let k = 0; k < now.length; k += 4) {
+    a += now[k] + now[k + 1] + now[k + 2]
+    b += then[k] + then[k + 1] + then[k + 2]
+  }
+  const gain = a ? b / a : 1
+  let off = 0
+  for (let k = 0; k < now.length; k += 4)
+    if (
+      Math.abs(Math.min(255, now[k] * gain) - then[k]) > least ||
+      Math.abs(Math.min(255, now[k + 1] * gain) - then[k + 1]) > least ||
+      Math.abs(Math.min(255, now[k + 2] * gain) - then[k + 2]) > least
+    )
+      off++
+  return off / (now.length / 4)
+}
