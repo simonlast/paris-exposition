@@ -86,8 +86,8 @@ export function readied(pieces: Pieces, source: Source, readerOf = reader()): Sh
     taker,
     under,
     number: 0,
-    // The simplest, and those that stay, are at hand from the start.
-    read: apart ? (s, by) => (s < pieces.stay ? near(s) : apart(s, by)) : near,
+    // The simplest are at hand from the start.
+    read: apart ? (s, by) => (s < 0 ? near(s) : apart(s, by)) : near,
     here: new Uint8Array(steps),
     state: new Uint8Array(steps),
     above: new Uint32Array(steps),
@@ -400,7 +400,7 @@ export function storeOf(
   async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
     const shape = readied(readPieces(head), source, readerOf) as Inner
     shape.number = shapes.push(shape) - 1
-    const { begin, bytes, stay } = shape
+    const { begin, bytes } = shape
     const sizeOf = (from: number, to: number) => {
       let sum = 0
       for (let i = from; i < to; i++) sum += 16 * room.size(texelsOf(shape, i))
@@ -409,9 +409,7 @@ export function storeOf(
     for (let s = 0; s < bytes.length; s++) bytes[s] = sizeOf(begin[s], begin[s + 1])
     const many = shape.top.length,
       before = needed
-    needed += sizeOf(0, begin[stay])
-    // They are no longer anybody's to need or to give back.
-    bytes.fill(0, 0, stay)
+    needed += sizeOf(0, many)
     // As large at once as all of it may need. To grow later would mean to copy it in the
     // middle of a walk.
     whole += needed - before + bytes.reduce((a, b) => a + b, 0)
@@ -422,14 +420,6 @@ export function storeOf(
     const simplest = await shape.read(-1)
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
-    for (let s = 0; s < stay; s++) {
-      const pieces = await shape.read(s)
-      for (let i = begin[s]; i < begin[s + 1]; i++)
-        if (!put(shape, i, pieces[i - begin[s]])) throw Error('No room on the card for the rough shapes')
-      // As if someone always used it.
-      shape.users[s]++
-      open(shape, s)
-    }
     return shape as Shape
   }
   /** Give back all that a shape has. It must not be drawn any more. */
@@ -450,7 +440,7 @@ export function storeOf(
     }
     for (let i = 0; i < mine.place.length; i++) {
       if (mine.place[i] < 0) continue
-      if (mine.taker[i] < mine.stay) {
+      if (mine.taker[i] < 0) {
         const size = 16 * room.size(texelsOf(mine, i))
         needed -= size
         whole -= size

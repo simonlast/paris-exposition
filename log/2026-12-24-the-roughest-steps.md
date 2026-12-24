@@ -2,6 +2,11 @@
 
 24 December 2026 · Renderer
 
+- **Taken out of release 44 again.** After a quick turn high up the new steps showed for 0.7 s, and roofs were crumpled:
+  the large red one caved in, the front of the Invalides had dark humps. The steps before them are simpler but straight.
+  The measure below doesn't see a bent roof, as its outline and depth hardly change. What follows describes the version
+  that was taken out. It can come back once ridges and eaves hold and `tools/proof/turns.mjs` finds nothing worse.
+
 - **Found.** Simon on the live site: "the lowest resolution that we're saving is just bad", and shapes "stick up way more
   than they should". Measured on 73 shapes: half of the last steps reached 4 % beyond the box of the shape, one in ten 31 %,
   the worst 137 % of its size. Where a shape has loose parts, `thin` leaves every other one out and `swell` enlarges the
@@ -23,14 +28,7 @@
   something to show that looks like the shape.
 - A step that is off by a tenth of the shape's size has no parts that grew. Cutting stops with an error if any step
   reaches more than 20 % beyond the box (`beyond`). The worst of the 73 went from 137 % to 9 %.
-- No shape keeps more than 1,000 triangles for good (`staying` in `file.ts`), the coarsest steps first. In a town or a tree
-  with every twig hundreds of steps are unlike the shape: without a limit the first file had 205 MB and the card 970 MB.
-- Masses of leaves are simplified as before, but compared too. Before that, shrubs and flowers began as two or three
-  leaves larger than the plant. Only looking at the worst of all 8,000 shapes showed it.
-- The stress test in motion (`npm run check:motion`), dots that stick out into the sky: a turn high up as the page opens
-  159,882 to 4,398, a walk past a trunk 289,206 to 14,644.
-- Where parts have to go, those go first that show least for each triangle they take (`without` in `cut.ts`), and nothing
-  that grew may reach out of the box of what it stands for. Before, a house kept three panes and lost its walls.
+- Masses of leaves stay as they were. Nobody can follow one leaf, and they are measured in pictures.
 
 ## Did not work
 
