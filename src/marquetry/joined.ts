@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
-import { dull, probe } from './switches.ts'
+import { cornered, dull, probe } from './switches.ts'
 import type { Repeats } from './again.ts'
 import {
   aim,
@@ -1746,7 +1746,7 @@ export function* joining(
         finishFrom(material, table, copied, own, shared.get(key), sheet?.layout),
       )
       // Finishes with the same shader share a program, and one colour is for one of them only.
-      if (dull.length && !named.has(finish)) {
+      if (dull.length + cornered.length && !named.has(finish)) {
         named.add(finish)
         const usual = finish.customProgramCacheKey.bind(finish)
         finish.customProgramCacheKey = () => usual() + material.name

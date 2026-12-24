@@ -184,6 +184,15 @@ export async function drawPieces(canvas, context, read, wait) {
     leaves.name = 'Leaves drawn by three.js'
     scene.add(leaves)
   }
+  // Balls of so many triangles that it is the same whether dots or corners get the finish. WebGL
+  // knows only the dots.
+  const smooth = new T.MeshLambertMaterial({ color: 0xc09060 })
+  smooth.defines = { FINISH_AT_CORNERS: '' }
+  const domes = new T.InstancedMesh(new T.SphereGeometry(0.5, 160, 120), smooth, 2)
+  for (const i of [0, 1]) domes.setMatrixAt(i, new T.Matrix4().makeTranslation(1.6 * i - 1, 4.4, 1))
+  domes.userData.customFinish = true
+  domes.frustumCulled = false
+  scene.add(domes)
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const stand = ([, x, y, z, yaw]) => {

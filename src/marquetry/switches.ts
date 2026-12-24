@@ -39,6 +39,9 @@ export interface Switches {
   pieces?: number
   // For timing: `dull=<name of a material>` set to true lays that finish on in one colour, the
   // same dots with next to no work. `dull=unnamed` takes those without a name, `dull=all` all.
+  // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
+  atDots?: boolean
+  // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }
@@ -46,4 +49,9 @@ export interface Switches {
 export const probe =
   typeof window === 'undefined' ? undefined : (window as { renderProbe?: Switches }).renderProbe
 /** Finishes to lay on in one colour, for timing. */
-export const dull = Object.keys(probe ?? {}).flatMap((k) => (k.startsWith('dull=') ? [k.slice(5)] : []))
+export const dull = named('dull=')
+/** Finishes to lay on at their corners, for timing. */
+export const cornered = named('corners=')
+function named(kind: string) {
+  return Object.keys(probe ?? {}).flatMap((k) => (k.startsWith(kind) ? [k.slice(kind.length)] : []))
+}

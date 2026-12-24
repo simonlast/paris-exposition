@@ -243,8 +243,14 @@ const paint = `
   diffuseColor.rgb*=mix(vec3(.84,.88,.92),vec3(1.08,1.04,.94),vFar.y);
   // Each half of a leaflet slopes away from the midrib and takes the light
   // its own way.
-  float half1=clamp(vLeaf.y/max(.12,fwidth(vLeaf.y)),-1.,1.);
-  diffuseColor.rgb*=1.+(.2*half1+.35*smoothstep(.16,0.,abs(vLeaf.y)))*near;
+  // The bright rib is narrow. A corner on it would spread it over half the leaf, so a leaf that is
+  // finished at its corners takes the mean of the rib, and its halves by their edges.
+  #ifdef FINISH_AT_CORNERS
+    float half1=2.*vLeaf.y, ribbed=.08;
+  #else
+    float half1=clamp(vLeaf.y/max(.12,fwidth(vLeaf.y)),-1.,1.), ribbed=smoothstep(.16,0.,abs(vLeaf.y));
+  #endif
+  diffuseColor.rgb*=1.+(.2*half1+.35*ribbed)*near;
   if(veins>0.){
     // Side veins leave the midrib in pairs, bend towards the tip and lie
     // sunken, so the lamina swells a little between them.
@@ -329,7 +335,7 @@ const light = `
     // Single leaves glow yellow against it, and layers of them close up dark.
     // Across a street no single leaf stands out from its cluster.
     float layer=smoothstep(.06,.75,vLeaf.x)*mix(1.,.6+.75*min(vLeaf.w,1.),.35+.65*near);
-    vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
+    vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*min(ribbed,smoothstep(.12,.0,abs(vLeaf.y))));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
     float seen=.25+.75*clearing;
     #ifdef BOUNCE
@@ -342,6 +348,8 @@ const light = `
   reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4);
 `
 type Pull = {
+  /** Whether each leaf is only a few dots wide, so that it is finished at its corners. */
+  tiny?: boolean
   picked?: number
   veins: boolean
   map: T.DataTexture
@@ -358,6 +366,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     SUN_TAPS: 5,
     CROWN_LIGHT: '.38',
     SUN_CLEAR: 'vExit',
+    ...(pull?.tiny && { FINISH_AT_CORNERS: '' }),
     ...(pull && { PULL: '', ...(fineName && { CROWN_SUN: 'vOuter' }) }),
   }
   material.onBeforeCompile = (shader) => {
@@ -885,6 +894,8 @@ export function plantCrowns(
           listed: order.length,
           foot,
           veins: blade === 'star' && speciesOf(form) < 2,
+          // From 7 m on a triangle of a leaf is a few dots wide, and its veins have faded.
+          tiny: level.to > 7,
         }),
         sites.length,
       )

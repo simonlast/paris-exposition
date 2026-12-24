@@ -1,7 +1,7 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
-import { dull, probe } from './switches.ts'
+import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, type Off, type Packing } from './blocks.ts'
 import { bench, type Code, type Ways } from './ahead.ts'
@@ -2966,8 +2966,12 @@ export async function glOver(
   const none = () => {}
   // For timing: finishes that are laid on in one colour, by the names of their materials.
   const dulled = (text: string) => {
-    if (!dull.length || !text.includes('out highp vec4 pc_fragColor')) return text
+    if (!(dull.length || cornered.length) || !text.includes('out highp vec4 pc_fragColor')) return text
     const name = /^#define SHADER_NAME *(.*)$/m.exec(text)?.[1].trim() ?? ''
+    if (cornered.includes(name)) {
+      console.info(`Finished at its corners: ${name}`)
+      return text.replace(/^(#version.*\n)?/, '$1#define FINISH_AT_CORNERS\n')
+    }
     if (!dull.some((one) => one === 'all' || one === (name || 'unnamed'))) return text
     console.info(`One colour: ${name || 'unnamed'}`)
     const kept = text.replace(/\bvoid\s+main\s*\(\s*(?:void)?\s*\)/, 'void laidOn()')

@@ -3,6 +3,8 @@
 // every picture apart from its sampler, loose numbers in one block, a place for
 // everything that goes between the stages. Then glslang and naga do the rest.
 
+import { atCorners } from './corners.ts'
+import { probe } from './switches.ts'
 import { leaner } from './dots.ts'
 import { own } from './lists.ts'
 import { blockBits, blockOf } from './shows.ts'
@@ -750,7 +752,12 @@ export function toVulkan(
     return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
   }
   const texts: [string, string] = [plainly(vertex), plainly(fragment)]
-  const [first, second] = lean ? leaner(...texts, !!usual) : texts
+  // What is drawn bare has no finish at all, but finds its numbers in the same places.
+  const atItsCorners =
+    !probe?.atDots && /^\s*#define FINISH_AT_CORNERS\b/m.test(fragment) && atCorners(...texts)
+  const isBare = alone || (taken && taken.shift === undefined)
+  const [first, second] =
+    atItsCorners && !isBare ? atItsCorners : lean && !atItsCorners ? leaner(...texts, !!usual) : texts
   const stages = [convert(first, 0), convert(second, 1)]
   return { stages, reflection }
 }

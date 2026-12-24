@@ -2218,6 +2218,11 @@ float grain(vec2 p){
   vec2 i=floor(p), f=p-i; f*=f*(3.-2.*f);
   return mix(mix(speck(i),speck(i+vec2(1,0)),f.x),mix(speck(i+vec2(0,1)),speck(i+1.),f.x),f.y);
 }
+// A corner can't tell how wide a dot is on the leaf, so there all veins are too fine to see.
+#ifdef FINISH_AT_CORNERS
+vec4 leafVeins(vec2 p, bool fan){ return vec4(0.); }
+vec3 barkOf(vec2 p){ return vec3(1.,0.,0.); }
+#else
 vec4 leafVeins(vec2 p, bool fan){
   float aa=max(length(dFdx(p)),length(dFdy(p)))+1e-4;
   float seen=1.-smoothstep(.04,.13,aa);
@@ -2263,6 +2268,7 @@ vec3 barkOf(vec2 p){
   float tone=mix(.55,1.15,smoothstep(.22,.55,crack))*mix(.8,1.2,fine)*mix(.75,1.55,blotch)+.35*pore;
   return vec3(mix(1.,tone,seen),seen,seen*(1.-smoothstep(.0006,.0025,length(vec2(dFdx(up),dFdy(up)))))*(smoothstep(.2,.5,crack)+.3*fine));
 }
+#endif
 `
 // Mown grass is never level. Tufts a hand across stand above thin, dark
 // hollows, in the same places at every distance. The pattern repeats every
