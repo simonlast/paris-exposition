@@ -554,10 +554,10 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
         // faces pale. Soot stays where it never reaches: under the coping, round
         // the capitals and on the wall between the columns (A45499S).
         vec3 pierOut=normalize(vNormal)*mat3(viewMatrix);
-        float smoke=.55*wash+.45*texture2D(map,vMapUv*.11+.37).g;
-        float ledge=smoothstep(14.2,14.9,pierHeight+1.6*(smoke-.5))*(1.-smoothstep(17.40,17.47,pierHeight));
-        float dry=vSoot*smoothstep(4.9,8.5,pierHeight+3.*(smoke-.5));
-        float soot=max(ledge,.72*dry)*(1.-smoothstep(.35,.8,pierOut.y))*(.72+.5*smoke);
+        float smut=.55*wash+.45*texture2D(map,vMapUv*.11+.37).g;
+        float ledge=smoothstep(14.2,14.9,pierHeight+1.6*(smut-.5))*(1.-smoothstep(17.40,17.47,pierHeight));
+        float dry=vSoot*smoothstep(4.9,8.5,pierHeight+3.*(smut-.5));
+        float soot=max(ledge,.72*dry)*(1.-smoothstep(.35,.8,pierOut.y))*(.72+.5*smut);
         diffuseColor.rgb*=1.-min(.80,.82*soot)*vec3(.97,1.,1.02);
       #endif
     `,

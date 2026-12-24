@@ -5,19 +5,21 @@ Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-
 ## How it is stored
 
 - Space is cut in cubes of seven steps, 35 cm at a step of 5 cm. Each cube holds, for each of the six ways a face can look, at most one tile of 8 x 8 spots. No shape needs texture coordinates.
+- Two faces can lie one behind the other in a cube: glass over a roof, a pier 10 cm before a wall. Each quarter of the cube's depth can then name a tile of its own. A block of 8 x 8 x 8 cubes takes 17 numbers of the index: one says where the blocks of these second faces lie, 16 name the tiles. `mended.py` writes them, and files from before are turned over to this form by it.
 - Three layers lie over each other, with a spot each 5, 10 and 20 cm. A finer tile is kept only where it says something that the coarser one does not, and where a visitor can come near enough to see it (`seen.py`). A face asks the finest layer first and goes down until one answers.
 - A spot holds the brightness of sky and bounces in steps of 2.4 %, and the share of the sun. Each second spot holds the colour of the light and its direction, so that relief lives in shade.
 - Where the edge of a shadow crosses a tile, the sun is stored again at 12 mm, unless the tile's own spots say it already.
 - The unit is ground of paint 1 under the open sky, so exposure and film can change without a new trace. The share of the sun is stored without its colour. Sky and bounces are apart in what the tracer writes and are added in `layers.py`.
-- Squares of 33.6, 67.2 and 134.4 m load around the visitor, coarse ones first: `src/renderer/fine.ts`, unpacked in `fine.worker.ts`. The densest 67 m of the fair takes 4 MB to load and 31 MB on the card.
+- Squares of 33.6, 67.2 and 134.4 m load around the visitor, coarse ones first: `src/renderer/fine.ts`, unpacked in `fine.worker.ts`.
+- The card has room for a million tiles (about 320 MB with colours, edges and index). `room.py` tells for every place whether all squares within reach fit, 30, 70 and 160 m for the three layers. Until 24 December there was half the room for a reach of 400 m: the farthest had to go, so the finest layer often ended after 5 to 15 m, and the refused squares were fetched again every 6 m of the way. Farther off the live light does.
 - The air has squares of its own, 28 cm a cell: the share of the sun, kept only where something close by cuts it off. Open air holds nothing, so no veil lies over the view.
 - Rays are drawn only where the air is brighter than the air around it (`shafts.ts`). Under trees with many small gaps the whole air is half lit, and drawing that was a milky veil.
 - In very dim spots the stored colour is too coarse, and shows as squares. `fine.ts` fades it to a middle one there.
-- Leaves, water and glass keep the live light, and grass takes that of its ground. So does a photograph, which has a sun of its own.
+- The leaves of trees have a store of their own (below). Water, glass and small plants keep the live light, and grass takes that of its ground. So does a photograph, which has a sun of its own.
 
 ## How to trace it
 
-A commit with `[trace walk light]` in its message starts "Trace the walk's light" on fifteen free Linux machines, nine at a time (`.github/workflows/fine.yml`), about an hour and a half for the 107 squares in `plan.py`. `again.json` beside it names squares to trace anew after a change, and the run that the rest comes from. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. `check.py FOLDER` holds finished squares against light traced anew at what visitors look at, and lists the worst places. One square here, about ten minutes on four cores:
+A commit with `[trace walk light]` in its message starts "Trace the walk's light" on fifteen free Linux machines, eight at a time (`.github/workflows/fine.yml`), about three hours for the 130 squares in `plan.py`. `again.json` beside it names squares to trace anew after a change, and the run that the rest comes from. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. `check.py FOLDER` holds finished squares against light traced anew at what visitors look at, and lists the worst places. One square here, about ten minutes on four cores:
 
     node tools/bounce.mjs
     python3 tools/light/fine/square.py X Z RUN/part
@@ -97,12 +99,15 @@ Our chestnuts carry 9 square metres of leaf over each square metre of ground. Tr
 
 - Where two faces lie one behind the other in a cube, as folds of a curtain or a pier beside a wall, the tile may hold the hidden one, and small black squares show. `heal.py` looks at every square from where visitors stand, traces anew what they see and lists the spots that differ, `mended.py` puts them in. About two minutes a square on four cores. A commit with `[mend walk light]` does it for the whole run named in `walk-light.txt`; its own number then goes in `walk-light-healed.txt`, which the sending job reads.
 - Places to look from (`stands`) include the inside of thick walls and piers, where the ground goes on. A look from there finds black faces and writes them over good light. `heal.py` leaves such places out.
+- The mend looks from the air as well as from the ground. Roofs of the galleries had holes seen from above, because only places on foot had been looked at.
+- A new tile goes in only if it comes closer to the light traced anew than the old one does. Taken over blindly, it bettered some and spoiled others.
+- What the scene of the trace leaves out has no shade: 336 statues, the city's houses and 2,400 trees near the fair's edge were missing from the first bake. `exportBounce.js` now takes them all, and leaves out only what lies too far away to matter.
 - A small face without a tile showed the coarse light of the air between stored places, a checker of dark and pale. It now takes the light of whatever lies in the same cube.
 - Walls within 4 m of the eye take the edge of the sun from the crisp live map, and from 8 m on from the store (`fineSun` in `shadow.ts`). Fluting of 2 cm is finer than a spot of 5 cm and came out as dashes. Ground, grass, trunks, and all light of sky and bounces stay stored. Before the live maps can go, narrow trims near visitors need a finer layer.
 - Rooms with probes of their own keep that light (`inRoom` in `bounce.ts`): it knows their lamps and lifts them as an eye would, and they were judged by their photographs with it. The stored light made the Polish hall cold and grey.
 - Look at shop fronts and rooms close up on the finished fair. All views from afar were right while these faults were there.
 
-## Leaves, chosen 24 December, not built
+## Leaves, chosen and built 24 December
 
 Each leaf already knows its own crown: four baked depths towards the sun (`beam`), its share of the sky, and a chance of its own that turns the depth into flecks. The live maps only tell it what stands outside that crown: `SUN_CLEAR` starts the lookup where the ray leaves it. That part changes slowly from leaf to leaf, so it needs no map of 198 MB:
 
@@ -110,7 +115,7 @@ Each leaf already knows its own crown: four baked depths towards the sun (`beam`
 - **Who reads it:** the vertex, once for each leaf at the place where it hangs, so wind moves the leaf and not its light. Its dots then read no shadow map at all, where they read five spots of one today.
 - **Flecks stay as they are**, from `beam` and the leaf's own chance.
 - **Then** both sun maps can go, once small plants read the light of the ground as grass does, and things that move get a small map of their own.
-- To check first: a crown half in the shade of a building, the grove from below, and neighbours that grow into each other.
+- Drawn at the Cours, in the grove, in a garden and from the air, with and without: the same crowns, and in the wind as calm as with the live maps. `crownSun.ts` reads the blocks, `[trace crowns]` traces them in two hours from the scene of the last run.
 
 ## Lessons of the first whole fair
 

@@ -2,6 +2,8 @@ import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
+import { crownBlock, crownSun, crownSunGLSL, whenCrowns } from './renderer/crownSun.ts'
+import { fineName, fineUniforms } from './renderer/fine.ts'
 import { onlyOnCard } from './renderer/pictures.ts'
 import { staysIn } from './renderer/joined.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
@@ -80,6 +82,11 @@ varying vec3 vCrown;
 varying float vBeam;
 varying vec2 vFar;
 varying float vExit;
+#ifdef CROWN_SUN
+// The sun that gets past everything but this crown, known beforehand, or -1.
+varying float vOuter;
+${crownSunGLSL}
+#endif
 #ifdef PULL
   uniform highp sampler2D blades;
   uniform highp sampler2D trees;
@@ -98,7 +105,7 @@ varying float vExit;
 // texture for each tree of a form. An instance only says which bunch it is.
 const treeAt = `
 mat4 treeMatrix;
-float share;
+float share,block;
 int blade;
 #define instanceMatrix treeMatrix
 `
@@ -118,7 +125,7 @@ const treeStart = `
   }
   treeMatrix=mat4(texelFetch(trees,ivec2(0,tree),0),texelFetch(trees,ivec2(1,tree),0),texelFetch(trees,ivec2(2,tree),0),texelFetch(trees,ivec2(3,tree),0));
   vec4 traits=texelFetch(trees,ivec2(4,tree),0);
-  share=traits.x;habit=traits.y;
+  share=traits.x;habit=traits.y;block=traits.z;
 `
 const startNormal = `
   #ifdef PULL
@@ -193,6 +200,9 @@ const begin = `
   vec3 inside=(transformed-vec3(0.,crown.x,0.))/girth3, onward=ray/stretch/girth3;
   float a3=dot(onward,onward), b3=dot(inside,onward);
   vExit=max(0.,(sqrt(max(0.,b3*b3-a3*(dot(inside,inside)-1.)))-b3)/a3)+1.5;
+  #ifdef CROWN_SUN
+    vOuter=sunOutside(transformed,block);
+  #endif
   // How far the tree is, for a finish that changes without steps. The lens
   // counts as it does when a level is chosen.
   vFar.y=habit>0.?fract(habit*41.7):.5;
@@ -344,7 +354,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     SUN_TAPS: 5,
     CROWN_LIGHT: '.38',
     SUN_CLEAR: 'vExit',
-    ...(pull && { PULL: '' }),
+    ...(pull && { PULL: '', ...(fineName && { CROWN_SUN: 'vOuter' }) }),
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
@@ -358,6 +368,8 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
       shader.uniforms.orderFrom = { value: Math.ceil(pull.leaves / 256) }
       shader.uniforms.picked = { value: pull.picked ?? 0 }
       shader.uniforms.leafCount = { value: pull.leaves }
+      shader.uniforms.crownSun = crownSun
+      shader.uniforms.fineOn = fineUniforms.fineOn
       shader.uniforms.stalkFoot = { value: pull.foot }
     }
     shader.vertexShader =
@@ -538,7 +550,7 @@ const armTrees = 4,
 type Leaf = { leaf: number; ball: T.Sphere }
 function armReach(
   tree: Tree,
-  { order, balls, many }: Pick<ReturnType<typeof crownNumbers>, 'order' | 'balls' | 'many'>,
+  { order, balls: clustered, many }: Pick<ReturnType<typeof crownNumbers>, 'order' | 'balls' | 'many'>,
   sites: Site[],
   mesh: T.InstancedMesh,
   list: T.DataTexture,
@@ -555,6 +567,34 @@ function armReach(
         Math.hypot(position.getX(i), position.getY(i), position.getZ(i)),
       ),
     )
+  // Where the leaves of trees close by are once their tree is bent, and how large they are. Worked
+  // out a cluster at a time, when it first comes within reach, and kept while the tree is close.
+  type Bent = { at: Float32Array; balls: Float32Array; ready: Uint8Array }
+  const bent = new Map<Site, Bent>()
+  function bendCluster({ matrix, habit }: Site, { at, balls, ready }: Bent, c: number) {
+    const bend = bender(habit),
+      scale = matrix.getMaxScaleOnAxis()
+    const end = Math.min(tree.count, (c + 1) * bunch)
+    const { x, y, z } = bend(p.fromArray(clustered, 4 * c)).applyMatrix4(matrix)
+    balls.set([x, y, z], 4 * c)
+    let reach = 0
+    // The last cluster repeats a leaf to be full.
+    for (let n = c * bunch; n < end; n++) {
+      const o = 20 * order[n]
+      p.set(
+        tree.leaves.getInt16(o, true),
+        tree.leaves.getInt16(o + 2, true),
+        tree.leaves.getInt16(o + 4, true),
+      ).divideScalar(2000)
+      bend(p)
+        .applyMatrix4(matrix)
+        .toArray(at, 4 * n)
+      at[4 * n + 3] = (tree.leaves.getUint16(o + 6, true) / 10000) * scale
+      reach = Math.max(reach, Math.hypot(at[4 * n] - x, at[4 * n + 1] - y, at[4 * n + 2] - z))
+    }
+    balls[4 * c + 3] = reach + 0.001
+    ready[c] = 1
+  }
   // The leaves that were picked: their numbers, and the balls they stay in.
   let picked: Leaf[] = []
   // Most of them are overhead or behind the visitor. Lists those that the picture can show.
@@ -576,54 +616,92 @@ function armReach(
       .filter(({ far }) => far < 1)
       .sort((a, b) => a.far - b.far)
       .slice(0, armTrees)
-    const found: (Leaf & { far: number })[] = []
+    for (const site of bent.keys()) if (!close.some((one) => one.site === site)) bent.delete(site)
+    // How far each leaf within reach is, and which it is.
+    const found: number[] = [],
+      which: number[] = []
     close.forEach(({ site }, k) => {
       const scale = site.matrix.elements[5],
-        long = armLength * site.size
+        long = armLength * site.size,
+        end = 1.01 * long
       const local = eye.clone().applyMatrix4(site.matrix.clone().invert())
       // A slender tree is a broad one made narrow, so a step across it is a long way in its own
       // measure. A leaf missed here is gone, as the crown leaves out all within reach.
       const m = site.matrix.elements
       const slimmest = Math.min(...[0, 4, 8].map((c) => Math.hypot(m[c], m[c + 1], m[c + 2])))
       const loose = (long + 1.8 * scale) / slimmest
-      const bend = bender(site.habit)
+      let own = bent.get(site)
+      if (!own) {
+        own = {
+          at: new Float32Array(4 * many * bunch),
+          balls: new Float32Array(4 * many),
+          ready: new Uint8Array(many),
+        }
+        bent.set(site, own)
+      }
+      const { at, balls, ready } = own
       for (let c = 0; c < many; c++) {
-        // Most leaves lie in clusters that are out of reach as a whole.
-        const [x, y, z, r] = [balls[4 * c], balls[4 * c + 1], balls[4 * c + 2], balls[4 * c + 3]]
-        const most = loose + r
-        if (Math.abs(x - local.x) > most || Math.abs(y - local.y) > most || Math.abs(z - local.z) > most)
-          continue
-        // The last cluster repeats a leaf to be full.
-        for (let n = c * bunch; n < Math.min(tree.count, (c + 1) * bunch); n++) {
-          const i = order[n]
-          p.set(
-            tree.leaves.getInt16(20 * i, true),
-            tree.leaves.getInt16(20 * i + 2, true),
-            tree.leaves.getInt16(20 * i + 4, true),
-          ).divideScalar(2000)
+        const b = 4 * c
+        if (!ready[c]) {
+          const most = loose + clustered[b + 3]
           if (
-            Math.abs(p.x - local.x) > loose ||
-            Math.abs(p.y - local.y) > loose ||
-            Math.abs(p.z - local.z) > loose
+            Math.abs(clustered[b] - local.x) > most ||
+            Math.abs(clustered[b + 1] - local.y) > most ||
+            Math.abs(clustered[b + 2] - local.z) > most
           )
             continue
-          const far = bend(p).applyMatrix4(site.matrix).distanceTo(eye) / long
-          if (far >= 1.01) continue
-          const size =
-            (tree.leaves.getUint16(20 * i + 6, true) / 10000) * site.matrix.getMaxScaleOnAxis()
-          found.push({ far, leaf: k * 32768 + i, ball: new T.Sphere(p.clone(), 0.05 + widest * size) })
+          bendCluster(site, own, c)
+        }
+        const dx = balls[b] - eye.x,
+          dy = balls[b + 1] - eye.y,
+          dz = balls[b + 2] - eye.z
+        const most = end + balls[b + 3]
+        if (dx * dx + dy * dy + dz * dz > most * most) continue
+        for (let n = c * bunch; n < Math.min(tree.count, (c + 1) * bunch); n++) {
+          const o = 4 * n
+          const lx = at[o] - eye.x,
+            ly = at[o + 1] - eye.y,
+            lz = at[o + 2] - eye.z
+          const far = Math.sqrt(lx * lx + ly * ly + lz * lz)
+          if (far >= end) continue
+          found.push(far / long)
+          which.push(k * 65536 + n)
         }
       }
     })
-    found.sort((a, b) => a.far - b.far)
-    const most = found.length > armLeaves ? found[armLeaves - 1].far - 0.01 : 1
-    picked = found.slice(0, armLeaves)
+    // Only the nearest are drawn. Thousands may be within reach.
+    const crowded = found.length > armLeaves
+    const last = crowded ? Float64Array.from(found).sort()[armLeaves - 1] : Infinity
+    const most = crowded ? last - 0.01 : 1
+    picked = []
+    for (let i = 0; i < found.length && picked.length < armLeaves; i++) {
+      if (found[i] > last) continue
+      const n = which[i] % 65536,
+        k = (which[i] - n) / 65536
+      const { at } = bent.get(close[k].site)!
+      picked.push({
+        leaf: k * 32768 + order[n],
+        ball: new T.Sphere(new T.Vector3().fromArray(at, 4 * n), 0.05 + widest * at[4 * n + 3]),
+      })
+    }
     if (!picked.length) return arm
     close.forEach(({ site }, k) => {
       const long = Math.fround(most * armLength * site.size)
       arm.reach.set(site, long)
       site.matrix.toArray(row, 24 * k)
-      row.set([1, site.habit, 0, 0, eye.x, eye.y, eye.z, long], 24 * k + 16)
+      row.set(
+        [
+          1,
+          site.habit,
+          crownBlock(site.matrix.elements[12], site.matrix.elements[14]),
+          0,
+          eye.x,
+          eye.y,
+          eye.z,
+          long,
+        ],
+        24 * k + 16,
+      )
     })
     return arm
   }
@@ -760,6 +838,11 @@ export function plantCrowns(
       row.set([1, habit], 24 * i + 16)
     })
     trees.needsUpdate = true
+    whenCrowns(() => {
+      const row = trees.image.data as Float32Array
+      sites.forEach(({ matrix: { elements: m } }, i) => (row[24 * i + 18] = crownBlock(m[12], m[14])))
+      trees.needsUpdate = true
+    })
     // Where the stalk of a leaf of unit size begins.
     const foot = new T.Vector3(
       ...([

@@ -30,6 +30,17 @@ ORIGIN, SIDE = np.array([-816.0, -11.7, -800.0]), 0.35
 # Brightness runs over nine stops up to 4 times the open sky.
 LOW, STOPS = -7.0, 9.0
 LUMA = np.array([0.2126, 0.7152, 0.0722], 'f4')
+# A cube is cut into this many slices along the way its face looks, and a slice may hold a face of its own.
+SLICES = 4
+
+
+def opened(index, table):
+    """The table of blocks, the words of each and its second faces. Old files have none of these."""
+    blocks, most = index[table:], int(index[:table].max(initial=0))
+    if len(blocks) == most * 64:
+        return index[:table], blocks.reshape(-1, 4), np.zeros((most, 4), 'u4')
+    blocks = blocks.reshape(-1, 17, 4)
+    return index[:table], blocks[:, 1:].reshape(-1, 4), blocks[:, 0]
 
 
 def values(T):

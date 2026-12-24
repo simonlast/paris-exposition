@@ -84,8 +84,9 @@ export function openWorkshop(
         // Hand over to a new worker if the next job must not reuse this one.
         resolve(job ? bench() : undefined)
       }
-      worker.onmessage = ({ data: answer }: MessageEvent<Answer>) => {
-        const data = owned(answer)
+      worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+        // Only the lists of its shapes are large. The rest are thousands of small notes.
+        if (data !== 'missing') owned(data.map(({ pack }) => pack.arrays))
         answered = true
         // A light version stays where the full one is missing.
         if (data === 'missing') queue.push(...(file!.jobs ?? []).map((i) => every[i]))
