@@ -105,6 +105,9 @@ async function plate(id) {
     console.log(id, said())
     return
   }
+  // As it is without light of its own, to judge the new one against.
+  const { picture: before } = await page.evaluate(([v, l]) => window.locate(v, l), [view, size])
+  writeFileSync(join(folder, id + '-before.jpg'), Buffer.from(before.split(',')[1], 'base64'))
   const parts = {}
   for (const [name, smoke, which] of [
     ['full', 0, 'target'],
