@@ -19,7 +19,7 @@ As little as possible. Simon asked for no captions, labels, buttons or instructi
 - An orb shows the thumbnail of its photograph (`thumbPath`), and a picture that fails to arrive is asked for again (`src/pictures.ts`).
 - Orbs never pop. `src/photoOrbs.ts` only decides which ones are on, and the style sheet fades them, so a fade turns round halfway by itself. An orb that is fading keeps its place in the scene, and one that is already on is harder to push aside than one coming in. Keep `fade` longer than the fades in `photoOrbs.css`.
 - The tab and home screen icons are a rose seen from above, drawn by `tools/tabIcon.mjs`. Browsers that take the drawing (`rose.svg`) show it white where the system is dark.
-- A plain visit opens on the 1925 poster in `index.html` (`tools/posterFoot.py` adds the bottom border the original never had), and a click enters. Any address with a view in it skips the click. Tests that open the bare address must click `#poster`.
+- A plain visit opens on the 1925 poster in `index.html` (the archive's copy as it is; the original was printed without a border at the bottom, and Simon wants it that way, 24 December 2026), and a click enters. Any address with a view in it skips the click. Tests that open the bare address must click `#poster`.
 - Visitors stay on the ground of the fair, the outline in `src/fair.ts`. Movement reads it through `walkable()`. Move its points to move the edge. Planting asks `clearGround()`, which knows neither the edge nor the lawns.
 - Visits start on foot in front of the Porte d'Honneur.
 - Every picture shown must link to the page it came from, on every screen size.
