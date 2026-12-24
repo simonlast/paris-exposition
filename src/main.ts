@@ -576,9 +576,10 @@ canvas.addEventListener('webglcontextlost', () => {
 })
 // Until the scene is there, one looks about in pictures of it. A step waits for the scene.
 const round = called ? undefined : outlook(entrance, open)
+const looking = () => screen === 'explore' && !matched
 function lookRound() {
   if (draw || !round) return
-  round.look(view, usual())
+  round.look(looking() ? view : undefined, usual())
   requestAnimationFrame(lookRound)
 }
 lookRound()
@@ -592,13 +593,14 @@ again(() => import('./world'))
   .then(async ({ world }) => {
     const scene = await world(canvas, photoOrbs(align), undefined, round ? { ...entrance } : view)
     if (round) {
-      // It changes over once the scene has what is to be seen this way.
+      // It changes over once the scene has what is to be seen this way, or somebody wants to go.
       const until = performance.now() + 3000
-      do {
-        round.look(view, usual())
+      const stays = () => looking() && !flying && height === undefined && !keys.size
+      while (stays() && performance.now() < until) {
         scene(view, performance.now())
         await new Promise(requestAnimationFrame)
-      } while (!scene.resting() && performance.now() < until)
+        if (scene.resting()) break
+      }
       round.leave()
     }
     draw = scene

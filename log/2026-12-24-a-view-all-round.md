@@ -7,6 +7,7 @@ Simon, 24 December: "Fast loading times too. Initially and also progressive load
 ## Worked
 
 - **The view all round from the gate** (`src/outlook.ts`, `tools/makeOutlook.mjs`). Six pictures taken from the very same scene, as fine as the screen shows it. They hang before the scene, and one can enter and look about while the fair is built behind them. A worker draws them, so that a turn stays even while the page is busy. When the scene has all that is to be seen in that direction, they fade. Compared with three.js in six directions, seams, sky and ground among them: only edges differ, by their smoothing.
+- **It gives way at once** when somebody wants to walk or fly, else once the view is sharp, 3 s at most. The Archive and a photograph can be opened before the scene is there, and the pictures hide meanwhile. Tried with a scene that comes 6 s late, in five ways: a held key, a click on the ground, the Archive, a photograph, nothing.
 - **Two thirds of the shapes come to the disk of the visitor's machine right after the opening** (`ahead` in `src/marquetry/library.worker.ts`), 600 MB in place of 150 and six files at a time. The files hold the rough steps of the whole fair first: that far they have everything that is seen from some 130 m away. Who saves data gets 150 MB as before.
 - **A flight fetches what lies along its path** and not only what stands at its end (`whereTo` in `src/marquetry/joined.ts`), and a walk looks a second ahead in place of two thirds.
 
@@ -19,7 +20,7 @@ Simon, 24 December: "Fast loading times too. Initially and also progressive load
 
 ## Open
 
-- `check:webgpu` found one dot of a shadow otherwise after a rest in one of two runs. Nothing here touches how shadows are drawn. Whether it did so before is not known yet.
+- `check:webgpu` found one dot of a shadow otherwise after a rest in one of two runs. Nothing here touches how shadows are drawn. Two runs of release 48 had no such dot, which is too few to tell chance from cause.
 - A step, a scroll or a click on the ground waits until the scene is there. So walking still begins after 10 to 12 s.
 - The pictures stand still: no leaf moves in them, nor the water. Whether anyone notices the change is to be looked at on a Mac.
 - The times on a Mac, over the internet.

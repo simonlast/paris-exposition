@@ -27,8 +27,11 @@ export function outlook(from: View, ready: () => void) {
   say({ canvas: own, faces: faces.map(whole), small: whole(small), yaw: from.yaw }, [own])
   let told = ''
   return {
-    /** Look that way, as the scene would with this lens. */
-    look({ yaw, pitch }: View, fov: number) {
+    /** Look that way, as the scene would with this lens. Without a view it hides. */
+    look(view: View | undefined, fov: number) {
+      canvas.hidden = !view
+      if (!view) return
+      const { yaw, pitch } = view
       const { clientWidth: w, clientHeight: h } = canvas
       const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(2400000 / (w * h)))
       const order = { yaw, pitch, fov, width: Math.floor(w * ratio), height: Math.floor(h * ratio) }
