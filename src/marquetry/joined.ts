@@ -15,6 +15,7 @@ import {
 } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
 import type { Balls, Card } from './gl.ts'
+import { layerOf, packUp } from './packed.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
@@ -2516,7 +2517,10 @@ export function* joining(
     async refine(cut: Cutter, together = false) {
       atOnce = together
       const fixed = standing()
-      store ??= storeOf(renderer, unit, probe?.room ?? (card ? 1024 : 512) * 2 ** 20, !!card)
+      const most = probe?.room ?? (card ? 1024 : 512) * 2 ** 20
+      const layer = card ? layerOf(card) : undefined
+      if (layer && probe?.packs) layer.pack = packUp
+      store ??= storeOf(renderer, unit, most, !!card, layer)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners)
         views ??= {
