@@ -1133,7 +1133,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             told.short = true
           Object.assign(told, {
             frame: at,
-            cut: got[1] > lists.seen || got[3] > lists.corners,
+            cut: got[1] > mostSeen || got[3] > mostCorners,
             chunks: got[0],
             seen: got[1],
             missed: got[2],
