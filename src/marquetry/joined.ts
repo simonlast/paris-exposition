@@ -32,6 +32,8 @@ const withCamera = [
   'normalMatrix',
   'directionalLights[0].direction',
   'hemisphereLights[0].direction',
+  // Where the picture lies in the window, and how large it is (dots.ts).
+  'dotView',
 ]
 
 // A finish that draws copies reads instanceMatrix. Any other reads modelMatrix.

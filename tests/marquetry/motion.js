@@ -204,7 +204,8 @@ const slow = [30, 240]
 /**
  * `at` says where the visitor is in a frame: x, z, yaw, metres above the ground and pitch.
  * `late` is how many frames a file takes, and `room` how much the card may hold. It rests
- * before the first frame unless it is `unrested`. `step` may do more before a frame.
+ * before the first frame unless it is `unrested`. If it `shows`, it only waits as the fair does.
+ * `step` may do more before a frame.
  */
 export const cases = {
   'close to a trunk, as the page opens': {
@@ -224,6 +225,19 @@ export const cases = {
     late: slow,
     unrested: true,
     at: (k) => [0, 25, 0.2 + Math.PI * smooth((k - 5) / 20), 24, -0.3],
+  },
+  // The same two as a visitor meets them: the page shows itself once it knows its surroundings.
+  'past a trunk, once the page shows': {
+    frames: 110,
+    late: [4, 40],
+    shows: true,
+    at: (k) => cases['close to a trunk, as the page opens'].at(k),
+  },
+  'a turn high up, once the page shows': {
+    frames: 60,
+    late: [4, 40],
+    shows: true,
+    at: (k) => cases['a turn high up, soon after the page opened'].at(k),
   },
   'a turn high up, all at hand': {
     frames: 60,
@@ -329,7 +343,7 @@ function leap(n) {
 }
 
 export async function run(name, { seed = 1, only, behind = 3 } = {}) {
-  const { frames, at, make, step, late = [0, 0], unrested } = cases[name]
+  const { frames, at, make, step, late = [0, 0], unrested, shows } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
   const open = async (plain) => {
@@ -374,6 +388,11 @@ export async function run(name, { seed = 1, only, behind = 3 } = {}) {
     if (k % 8 === 0) now.renderer.shadowMap.needsUpdate = true
     now.draw()
     await turn()
+    if (shows) {
+      const { rough, seen } = joined.told()
+      if (k > 5 && rough <= 0.002 * seen && joined.surrounded()) break
+      continue
+    }
     still = k > 24 && !joined.store().waits() ? still + 1 : 0
   }
   const last = [],
