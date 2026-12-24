@@ -806,8 +806,8 @@ function bindFade(
     const fine = `
       vec4 fineGot = vec4(0.);
       float fineKnown = 0.;
-      #define FINE_READ
       #ifdef FINE
+        #define FINE_READ
         #ifdef FINE_TURF
           // A blade of grass has the light of the ground it stands on, which lies in the same
           // cube or in the one below. Leaves were not traced, and nothing is looked up for them.
