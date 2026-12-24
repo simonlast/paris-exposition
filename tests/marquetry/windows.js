@@ -28,7 +28,10 @@ export async function drawWindows(canvas, context, read) {
   const glass = new T.MeshBasicMaterial()
   const row = new T.InstancedMesh(plane, glass, 16)
   for (let i = 0; i < 16; i++)
-    row.setMatrixAt(i, new T.Matrix4().makeScale(3, 3, 1).setPosition(4 * i - 30, 2, -8 + 0.65 * (i & 1)))
+    row.setMatrixAt(
+      i,
+      new T.Matrix4().makeScale(3, 3, 1).setPosition(4 * i - 30, 2, -8 + 0.65 * (i & 1)),
+    )
   scene.add(row)
   scene.updateMatrixWorld()
   const white = new T.DataTexture(new Uint8Array(4).fill(255), 1, 1)
