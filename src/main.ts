@@ -346,6 +346,8 @@ window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
   renderTime = -1e4,
+  // Pictures of the page since the ring stands in for a photograph's view.
+  rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
   settling = 0
 function frame(time: number) {
@@ -372,8 +374,12 @@ function frame(time: number) {
       // only when asked, so that must not be lost, or its pictures stay as they opened.
       const news = dirty
       dirty = false
-      draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
-      if (matched && document.body.classList.contains('unready') && draw.shown()) {
+      const waits = matched && document.body.classList.contains('unready')
+      // The first picture of a photograph can hold the page. The ring has to turn by then.
+      rings = waits ? rings + 1 : 0
+      if (waits && rings < 3) dirty = true
+      else draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
+      if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
         // Most go on to the next one.
         foresee(plates.step(1))
