@@ -5,7 +5,7 @@ import { parisLight } from '../src/parisLight.ts'
 
 // Rooms take what the walk lets in, and the night plates have lamps of their own.
 const without = new Set(
-  'A46182S A47229S A47232S A47239S A47240S A47655S A47660 pc-bridge-end-night pc-esplanade-night pc-esplanade-night-2 pc-fountain-avenue'.split(
+  'A46182S A47229S A47232S A47239S A47240S A47655S pc-bridge-end-night pc-esplanade-night pc-esplanade-night-2 pc-fountain-avenue'.split(
     ' ',
   ),
 )
