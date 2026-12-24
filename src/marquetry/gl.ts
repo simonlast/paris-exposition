@@ -9,6 +9,7 @@ import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type S
 import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
+import { sharedCorners } from './shared.ts'
 import { once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
 
@@ -29,6 +30,8 @@ type Room = {
   used: number
   version: number
   bytes?: Uint8Array
+  /** What a short list of corners holds, and its triangles made to share them (shared.ts). */
+  list?: { bytes: Uint8Array<ArrayBuffer>; shared: Map<string, Alone['shared']> }
 }
 type Kind = '2d' | '2d-array' | 'cube' | '3d'
 type Picture = {
@@ -1962,6 +1965,33 @@ export async function glOver(
     one.version = version
     return one.gpu
   }
+  const unlist = (b: Room) => {
+    for (const both of b.list?.shared.values() ?? []) {
+      drop(both?.order)
+      drop(both?.told)
+    }
+    b.list = undefined
+  }
+  /** The corners of a draw so that its triangles can share them, if that is worth it. */
+  function sharedOf(index: Room, type: number, first: number, corners: number) {
+    if (!index.list) return
+    const { bytes, shared } = index.list
+    const key = [type, first, corners].join()
+    if (!shared.has(key)) {
+      const list = new (type === C.UNSIGNED_INT ? Uint32Array : Uint16Array)(bytes.buffer)
+      const found = wideOf(type) > 1 ? sharedCorners(list, first, corners) : undefined
+      const sent = (data: Uint32Array<ArrayBuffer>, usage: number) => {
+        const gpu = device.createBuffer({ size: data.byteLength, usage: usage | card.COPY_DST })
+        queue.writeBuffer(gpu, 0, data)
+        return gpu
+      }
+      shared.set(
+        key,
+        found && { order: sent(found.order, card.INDEX), told: sent(found.told, card.STORAGE) },
+      )
+    }
+    return shared.get(key)
+  }
   let catching: { shows: Shows; f: Frame; triangles: number; list: Caught[] } | undefined
   const fewest = 2e4
   // Their list has room for a quarter more than it needs, at 12 bytes a triangle.
@@ -2034,6 +2064,7 @@ export async function glOver(
         copies,
         shift,
         balls: within && within.at.length >= 4 * copies ? ballsOf(within) : undefined,
+        shared: index && sharedOf(index, type, first, corners),
       },
     })
     return true
@@ -2785,13 +2816,13 @@ export async function glOver(
               pass.drawIndexedIndirect(draws, 20 * i)
               return
             }
-            const { index, wide, first, triangles, copies } = one.draw
+            const { index, wide, first, triangles, copies, shared } = one.draw
             if (!names().counts) {
               const { its, kept, args } = shows!.theirs()
               const more = [
                 { buffer: kept },
                 { buffer: its, size: 48 },
-                { buffer: index ?? one.from[0].gpu },
+                { buffer: shared?.told ?? index ?? one.from[0].gpu },
               ]
               const go = i + (second ? mostAlone : 0)
               const entries = [...one.from.map(({ gpu: buffer }) => ({ buffer })), ...more]
@@ -2806,7 +2837,12 @@ export async function glOver(
                 }),
                 [256 * go],
               )
-              if (looked) return pass.drawIndirect(args, 16 * go)
+              if (shared) {
+                pass.setIndexBuffer(shared.order, 'uint32')
+                if (looked) return pass.drawIndexedIndirect(args, 20 * go)
+                return pass.drawIndexed(3 * triangles, copies)
+              }
+              if (looked) return pass.drawIndirect(args, 20 * go)
               return pass.draw(3 * triangles, copies)
             }
             shows!.name(pass, i)
@@ -2981,8 +3017,10 @@ export async function glOver(
     createBuffer: (): Room => ({ id: ++ids, size: 0, used: 0, version: 0 }),
     isBuffer: (b: Room) => !!b,
     deleteBuffer(b: Room | null) {
-      drop(b?.gpu)
-      if (b) b.gpu = undefined
+      if (!b) return
+      drop(b.gpu)
+      unlist(b)
+      b.gpu = undefined
     },
     bindBuffer(target: number, b: Room | null) {
       if (target === C.ELEMENT_ARRAY_BUFFER) s.vertices.index = b ?? undefined
@@ -3005,9 +3043,15 @@ export async function glOver(
       const bytes = typeof data === 'number' ? undefined : view(data, at, length)
       makeBuffer(b, bytes ? bytes.byteLength : data)
       if (bytes) fill(b, 0, bytes)
+      // Short ones are kept, as triangles may yet be made to share corners.
+      unlist(b)
+      if (bytes && target === C.ELEMENT_ARRAY_BUFFER && bytes.length <= 65536)
+        b.list = { bytes: bytes.slice(), shared: new Map() }
     },
     bufferSubData(target: number, to: number, data: Any, at = 0, length = 0) {
-      fill(bufferOf(target)!, to, view(data, at, length))
+      const b = bufferOf(target)!
+      unlist(b)
+      fill(b, to, view(data, at, length))
     },
     getBufferSubData(target: number, at: number, to: Any, start = 0, length = 0) {
       const v = view(to, start, length),
