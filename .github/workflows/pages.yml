@@ -118,7 +118,8 @@ jobs:
           bash tools/publish/digest.sh | tee "$RUNNER_TEMP/digest-site"
           tar -cf "$RUNNER_TEMP/site.tar" -C dist .
           echo "key=$VITE_BUILD" >> "$GITHUB_ENV"
-      - if: steps.shapes.outputs.home
+      # Also after a build that stopped or was replaced: what was cut by then is not cut again.
+      - if: always() && steps.shapes.outputs.home
         uses: actions/cache/save@v5
         with:
           path: |

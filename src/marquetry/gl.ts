@@ -2,9 +2,10 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { againOn, type Drawn, type Repeats } from './again'
+import { bench, type Ways } from './ahead.ts'
 import { namesOn, showsOf, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
-import { alike, toVulkan, type Reflection } from './glsl.ts'
+import { toVulkan, type Reflection } from './glsl.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
 /** Gives the WGSL of a stage, at once if it is known already. */
@@ -204,10 +205,21 @@ const texelBytes = (format: GPUTextureFormat) =>
 export async function glOver(
   canvas: HTMLCanvasElement,
   compile: Compile,
-  { say = console.warn, show = true }: { say?: (text: string) => void; show?: boolean } = {},
+  {
+    say = console.warn,
+    show = true,
+    known,
+  }: {
+    say?: (text: string) => void
+    show?: boolean
+    /** What the card can make already, with the text of a shader by its name (ahead.ts). */
+    known?: { ways: Ways; text: (name: string) => string | undefined }
+  } = {},
 ) {
   const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
-  if (!adapter) throw Error(noWebGPU)
+  // Lists of numbers lie in a block as src/marquetry/glsl.ts counts on.
+  if (!adapter || !navigator.gpu.wgslLanguageFeatures.has('uniform_buffer_standard_layout'))
+    throw Error(noWebGPU)
   const features = (
     [
       'float32-filterable',
@@ -246,6 +258,9 @@ export async function glOver(
     if (e.reason !== 'destroyed') canvas.dispatchEvent(new Event('webglcontextlost'))
   })
   device.addEventListener('uncapturederror', (e) => once((e as GPUUncapturedErrorEvent).error.message))
+  const makes = bench(device, once)
+  const { shader, group: groupLayout, layout: pipelineLayout } = makes
+  const prepared = known ? makes.ahead(known.ways, known.text) : Promise.resolve()
   const has = (f: string) => device.features.has(f as GPUFeatureName)
   // Software cannot always put its picture on the page. `read` works without.
   const shows = show ? canvas.getContext('webgpu')! : undefined
@@ -915,8 +930,8 @@ export async function glOver(
       })
     }
     reflection.pictures = reflection.pictures.filter((x) => x.stages)
-    p.stages.set('fragment', shaderOf(wgsl[1]))
-    p.stages.set('', cornersOf(wgsl[0]))
+    p.stages.set('fragment', shader(wgsl[1]))
+    p.stages.set('', shader(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
       const f = new Float32Array(size / 4)
       return { f, i: new Int32Array(f.buffer), b: new Uint8Array(f.buffer), dirty: true }
@@ -952,7 +967,7 @@ export async function glOver(
       p.locations.set(x.name, at).set(called, at)
       p.units.set(x.name, 0)
     }
-    p.numbers = device.createBindGroupLayout({
+    p.numbers = groupLayout({
       entries: [
         ...reflection.loose.map((_, i) => ({
           binding: i,
@@ -963,27 +978,11 @@ export async function glOver(
       ],
     })
   }
-  const shaderOf = (code: string) => {
-    const module = device.createShaderModule({ code: 'diagnostic(off,derivative_uniformity);\n' + code })
-    module.getCompilationInfo().then(
-      (i) => {
-        const e = i.messages.find((m) => m.type === 'error')
-        if (e) once('WGSL: ' + e.message + '\n' + code.split('\n')[e.lineNum - 2])
-      },
-      // The card was lost, which is told elsewhere.
-      () => {},
-    )
-    return module
-  }
-  const cornersOf = (wgsl: string) => shaderOf(alike(wgsl))
   // A stage that is only needed for some draws.
   function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl) {
     const found = p.stages.get(key)
     if (found) return found
-    const made =
-      key === 'cover'
-        ? shaderOf(turn(compile(text(), 'fragment')))
-        : cornersOf(compile(text(), 'vertex'))
+    const made = shader(turn(compile(text(), key === 'cover' ? 'fragment' : 'vertex')))
     p.stages.set(key, made)
     return made
   }
@@ -995,7 +994,7 @@ export async function glOver(
       (wgsl) => wgsl.replace(/@location\(15\)( @interpolate\([^)]*\))?/, '@builtin(sample_mask)'),
     )
   let forNames: Names | undefined
-  const names = () => (forNames ??= namesOn(device))
+  const names = () => (forNames ??= namesOn(device, shader, groupLayout))
   const bareStage = (p: Program, cast: string[]) =>
     extra(
       p,
@@ -1569,7 +1568,7 @@ export async function glOver(
   const listNumbers = new Int32Array(listed.getMappedRange())
   for (let i = 0; i < listMost; i++) listNumbers[64 * i] = i
   listed.unmap()
-  const listing = device.createBindGroupLayout({
+  const listing = groupLayout({
     entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX, buffer: { hasDynamicOffset: true } }],
   })
   const listGroup = device.createBindGroup({
@@ -1694,7 +1693,7 @@ export async function glOver(
     let layout = layouts.get(p.id + how)
     if (!layout) {
       const types = how.split(',')
-      const group = device.createBindGroupLayout({
+      const group = groupLayout({
         entries: about.pictures.flatMap((x, i): GPUBindGroupLayoutEntry[] => [
           {
             binding: x.binding,
@@ -1720,7 +1719,7 @@ export async function glOver(
       })
       layout = {
         group,
-        whole: device.createPipelineLayout({ bindGroupLayouts: [p.numbers!, group, listing] }),
+        whole: pipelineLayout([p.numbers!, group, listing]),
       }
       layouts.set(p.id + how, layout)
     }
@@ -1782,11 +1781,9 @@ export async function glOver(
     const vertex = bare ? bareStage(p, feed.cast) : vertexStage(p, feed.cast),
       fragment = covers && !keepsOpacity ? coverStage(p) : p.stages.get('fragment')
     if (!vertex || !fragment) return
-    return device.createRenderPipeline({
+    return makes.pipeline({
       layout: bare
-        ? (layout.bare ??= device.createPipelineLayout({
-            bindGroupLayouts: [p.numbers!, layout.group, listing, names().layout],
-          }))
+        ? (layout.bare ??= pipelineLayout([p.numbers!, layout.group, listing, names().layout]))
         : layout.whole,
       vertex: {
         module: vertex,
@@ -2399,6 +2396,8 @@ export async function glOver(
     getParameter(k: number) {
       if (parameters.has(k)) return parameters.get(k)!()
       if (k in s.store) return s.store[k]
+      // How a list of numbers is read when a part of it is sent. Nothing special at first.
+      if ([C.UNPACK_ROW_LENGTH, C.UNPACK_SKIP_ROWS, C.UNPACK_SKIP_PIXELS].includes(k)) return 0
       once('Nothing known about parameter 0x' + k.toString(16))
       return null
     },
@@ -2950,6 +2949,11 @@ export async function glOver(
     gl: gl as WebGL2RenderingContext,
     device,
     count,
+    makes,
+    /** Ends when the card has made what it was asked for in advance. */
+    prepared,
+    /** What the card refused, or what was asked of it in vain. Empty where all is well. */
+    wrong: told as ReadonlySet<string>,
     read,
     idle: () => queue.onSubmittedWorkDone(),
   }

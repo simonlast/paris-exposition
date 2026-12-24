@@ -84,3 +84,14 @@ export function whereOf(
       ),
   )?.where
 }
+
+/** What was found out from the numbers of these lists before they stayed behind. */
+type Told = { index?: T.BufferAttribute; by: T.BufferAttribute; told: number[] }
+const found = new WeakMap<object, Told[]>()
+export function keepTold(position: T.BufferAttribute, one: Told) {
+  const some = found.get(position)
+  if (some) some.push(one)
+  else found.set(position, [one])
+}
+export const toldOf = (position: object, index: unknown, by: unknown) =>
+  found.get(position)?.find((one) => one.by === by && one.index === (index ?? undefined))?.told

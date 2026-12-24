@@ -1,20 +1,21 @@
 // Draws the large shadow map when the site is built (src/renderer/shadow.ts, siteSun): once,
 // from the finest shapes that it can show. A visitor then fetches a picture of it and no
-// longer the shapes of the whole fair. Needs the shapes of tools/makeLibrary.mjs.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+// longer the shapes of the whole fair. The page has all finishes then, so their shaders are
+// kept as well. Needs the shapes of tools/makeLibrary.mjs.
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { packDepth } from '../src/marquetry/depth.ts'
-import { digest, folder, list, root } from './library.mjs'
+import { digest, folder, root, shapesMark, translators } from './library.mjs'
 
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_SHADE = '1'
 const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
-const from = digest(readFileSync(list))
+const from = shapesMark()
 const files = []
 let bytes = 0
 async function keep(i, data) {
@@ -50,14 +51,20 @@ const server = await createServer({
 })
 await server.listen()
 const path = process.env.CHROME ?? '/opt/pw-browsers/chromium'
+// On a Mac its own graphics card draws it. Software there runs out of memory.
+const mac = process.platform === 'darwin'
 const browser = await chromium.launch({
-  ...(existsSync(path) ? { executablePath: path } : {}),
+  ...(existsSync(path) ? { executablePath: path } : mac ? { channel: 'chromium' } : {}),
   args: [
     '--enable-unsafe-webgpu',
-    '--enable-features=Vulkan',
-    ...(process.platform === 'darwin'
-      ? []
-      : ['--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
+    ...(mac
+      ? ['--use-angle=metal', '--ignore-gpu-blocklist']
+      : [
+          '--enable-features=Vulkan',
+          '--use-webgpu-adapter=swiftshader',
+          '--use-angle=swiftshader',
+          '--enable-unsafe-swiftshader',
+        ]),
     '--disable-gpu-watchdog',
   ],
 })
@@ -78,13 +85,20 @@ try {
   rmSync(join(folder, 'shade'), { recursive: true, force: true })
   mkdirSync(join(folder, 'shade'))
   await page.goto(server.resolvedUrls.local[0] + 'shade.html?gpu&core=new')
-  await Promise.race([
+  const shaders = await Promise.race([
     page.evaluate(() => import('/tools/shadePage.js').then((m) => m.handOver())),
     crash,
   ])
+  // A page without this map draws it itself, at a high price, and nothing else would tell.
+  if (!files.length) throw Error('Not one square of the large shadow map was drawn')
+  const file = `shaders-${digest(shaders).slice(0, 12)}.json`
+  writeFileSync(join(folder, 'shade', file), shaders)
+  writeFileSync(
+    join(folder, 'shade/made.json'),
+    JSON.stringify({ from, files, shaders: file, by: translators() }),
+  )
 } finally {
   await browser.close()
 }
-writeFileSync(join(folder, 'shade/made.json'), JSON.stringify({ from, files }))
 say(`${files.length} squares of the large shadow map, ${(bytes / 1e6).toFixed(1)} MB`)
 process.exit()

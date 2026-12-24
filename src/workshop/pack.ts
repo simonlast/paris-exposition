@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { emptied, keepKnown } from '../marquetry/apart.ts'
+import { emptied, keepKnown, keepTold } from '../marquetry/apart.ts'
 import { comesLater, type Note } from '../renderer/later.ts'
 
 // Geometry on its way between threads. Attributes keep their identity, so two
@@ -42,6 +42,8 @@ export type Pack = {
   shapes: PackedShape[]
   pieces?: PackedPieces[]
   ways?: string[]
+  /** How a picture lies on shapes whose numbers stayed behind: position, corners, uv. See `stretches` in src/renderer/keep.ts. */
+  laid?: [position: number, index: number, uv: number, told: number[]][]
 }
 
 // Only plain data survives the journey. The caller keeps anything else.
@@ -96,7 +98,7 @@ export class Packer {
 
 /** The full shape, if it is here already. */
 export type Whole = (note: Note) => T.BufferGeometry | undefined
-export function unpack({ arrays, shapes, pieces = [], ways = [] }: Pack, whole?: Whole) {
+export function unpack({ arrays, shapes, pieces = [], ways = [], laid = [] }: Pack, whole?: Whole) {
   const attributes = arrays.map((a) => {
     const list = a.half
       ? new T.Float16BufferAttribute(a.array as Uint16Array, a.size, a.normalized)
@@ -110,6 +112,8 @@ export function unpack({ arrays, shapes, pieces = [], ways = [] }: Pack, whole?:
       index: attributes[index],
       way: ways[way],
     })
+  for (const [position, index, uv, told] of laid)
+    keepTold(attributes[position], { index: attributes[index], by: attributes[uv], told })
   return shapes.map((s) => {
     const full = s.later && whole?.(s.later)
     if (full) return full

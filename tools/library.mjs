@@ -2,7 +2,16 @@
 // stay until anything changes that went into them.
 import { fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  linkSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readyShapes } from './shapes.mjs'
@@ -13,16 +22,83 @@ export const folder = join(root, 'node_modules/.cache/library')
 export const list = join(folder, 'made.json')
 export const digest = (data) => createHash('sha256').update(data).digest('hex')
 export const digestOf = (file) => existsSync(join(root, file)) && digest(readFileSync(join(root, file)))
-const fits = () =>
-  existsSync(list) &&
-  Object.entries(JSON.parse(readFileSync(list))).every(([file, mark]) => digestOf(file) === mark)
+// These hand the files over, set up what draws them or say how, and make no shape. If one ever
+// did, the page would miss that shape by its mark and cut it itself.
+const others = new Set([
+  'src/marquetry/ahead.ts',
+  'src/renderer/shadow.ts',
+  'src/world.ts',
+  'tools/library.mjs',
+  'tools/makeLibrary.mjs',
+])
+export const cutFrom = () =>
+  Object.entries(JSON.parse(readFileSync(list)))
+    .filter(([file]) => !others.has(file))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+const unchanged = (files) => files.every(([file, mark]) => digestOf(file) === mark)
+const fits = () => existsSync(list) && unchanged(cutFrom())
+/** One mark for all that went into the shapes of this machine. */
+export const shapesMark = () => digest(JSON.stringify(cutFrom()))
 
-// The squares of the large shadow map, if they were drawn from the shapes that are there.
-const shadeList = join(folder, 'shade/made.json')
+// What makes the shaders of the card from those of the page.
+export const translators = () =>
+  digest(
+    [
+      ...['again', 'ahead', 'chooser', 'gl', 'glsl', 'kept', 'webgpu'].map(
+        (name) => `src/marquetry/${name}.ts`,
+      ),
+      'src/renderer/shadow.ts',
+      'package-lock.json',
+    ]
+      .map(digestOf)
+      .join(),
+  )
+// What decides on the ways of drawing, besides the scene.
+export const drawers = () =>
+  digest(
+    [
+      'src/marquetry/ahead.ts',
+      'src/marquetry/gl.ts',
+      'src/marquetry/shows.ts',
+      'tools/pretend.js',
+      'tools/waysPage.js',
+    ]
+      .map(digestOf)
+      .join(),
+  )
+// The squares of the large shadow map, if they were drawn from the shapes that are there, and
+// the shaders of the whole fair.
+const shade = join(folder, 'shade')
+const shadeList = join(shade, 'made.json')
 function shadeOf() {
   if (!existsSync(shadeList)) return
-  const { from, files } = JSON.parse(readFileSync(shadeList))
-  if (from === digest(readFileSync(list))) return files
+  const made = JSON.parse(readFileSync(shadeList))
+  if (made.from === shapesMark() && made.by === translators()) return made
+}
+/**
+ * The same from a Mac, kept in the repository (tools/keepShade.mjs). Without a graphics card the
+ * squares in the middle of the fair come out wrong, so a hosted machine takes these or none.
+ */
+export const drawnBefore = join(root, 'tools/shade')
+function takeShade() {
+  // What a hosted machine keeps from its last build may be an earlier set.
+  if (!process.env.CI && shadeOf()) return
+  const file = join(drawnBefore, 'made.json')
+  if (existsSync(file)) {
+    const { cut, ...made } = JSON.parse(readFileSync(file))
+    // Two machines may name what went into the shapes in other ways, so each file is looked at.
+    if (unchanged(cut) && made.by === translators()) {
+      rmSync(shade, { recursive: true, force: true })
+      cpSync(drawnBefore, shade, { recursive: true })
+      writeFileSync(shadeList, JSON.stringify({ ...made, from: shapesMark() }))
+      return
+    }
+  }
+  if (process.env.CI)
+    throw Error(
+      'tools/shade was drawn from other shapes or shaders. On a Mac: MARQUETRY=1 npm run build, ' +
+        'then node tools/keepShade.mjs, and commit tools/shade',
+    )
 }
 
 /** Where the shapes are laid out if they have a home of their own, ready to be sent there. */
@@ -40,25 +116,40 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []'
-      // One after the other, as each takes much memory. The pieces are cut from the first.
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""'
+      // One after the other, as each takes much memory. One that was stopped for lack of it has
+      // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
       if (!fits())
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeLibrary.mjs'), {
             execArgv: ['--max-old-space-size=10000'],
           })
-          child.on('exit', (code) => (code ? reject(Error('Could not cut the shapes')) : resolve()))
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not cut the shapes')) : resolve(),
+          )
         })
-      const names = shadeOf()
-      if (!names && !process.env.WITHOUT_SHADE)
+      if (!process.env.WITHOUT_SHADE) takeShade()
+      if (!shadeOf() && !process.env.WITHOUT_SHADE)
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeShade.mjs'), {
             env: { ...process.env, SHAPES: '', WITHOUT_SHADE: '1' },
           })
-          child.on('exit', (code) => (code ? reject(Error('Could not draw the shade')) : resolve()))
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not draw the shade')) : resolve(),
+          )
         })
-      const shade = (process.env.WITHOUT_SHADE ? [] : shadeOf()).map((file) => 'shade/' + file)
+      if (!process.env.WITHOUT_SHADE && !process.env.WITHOUT_WAYS && shadeOf().ways !== drawers())
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeWays.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not list the ways to draw')) : resolve(),
+          )
+        })
+      const { files: squares, shaders } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
+      const drawn = squares.map((file) => 'shade/' + file)
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
         .sort()
@@ -66,7 +157,7 @@ export function library() {
         file: 'lean/' + file,
         jobs,
       }))
-      const urls = [...files, ...lean.map(({ file }) => file), ...shade].map((file) =>
+      const urls = [...files, ...lean.map(({ file }) => file), ...drawn].map((file) =>
         JSON.stringify(join(folder, file) + '?url&no-inline'),
       )
       const home = process.env.SHAPES?.replace(/\/+$/, '')
@@ -82,10 +173,14 @@ export function library() {
         return JSON.stringify(`${home}/${name}`)
       })
       return (
+        (shaders
+          ? `import shaders from ${JSON.stringify(join(folder, 'shade', shaders) + '?url&no-inline')}\n`
+          : 'const shaders = ""\n') +
         urls.map((url, i) => (away[i] ? '' : `import u${i} from ${url}\n`)).join('') +
         `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
-        `export const shade = [${shade.map((_, i) => 'u' + (files.length + lean.length + i))}]`
+        'export { shaders }\n' +
+        `export const shade = [${drawn.map((_, i) => 'u' + (files.length + lean.length + i))}]`
       )
     },
   }
