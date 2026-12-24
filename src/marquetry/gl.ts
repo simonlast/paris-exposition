@@ -6,10 +6,16 @@ import { bench, type Code, type Ways } from './ahead.ts'
 import { namesOn, showsOf, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection } from './glsl.ts'
+import { nameOf } from './kept.ts'
+import { once as answered } from './told.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
 /** Gives the WGSL of a stage, at once if it is known already. */
-export type Compile = (text: string, stage: 'vertex' | 'fragment') => string
+export type Compile = {
+  (text: string, stage: 'vertex' | 'fragment'): string
+  /** What is known already, by the name that `nameOf` gives it. */
+  recall?(name: string): string | undefined
+}
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any
 
@@ -911,16 +917,11 @@ export async function glOver(
         }
     return seen
   }
-  function link(p: Program) {
-    const [vertex, fragment] = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
-      (t) => p.shaders.find((x) => x.type === t)!.text,
-    )
+  type Translated = { wgsl: string[]; reflection: Reflection; holes: boolean }
+  function translate(vertex: string, fragment: string): Translated & { names: string[] } {
     const { stages, reflection } = toVulkan(vertex, fragment)
-    p.about = reflection
-    p.holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
-    p.sources = [vertex, fragment]
     // glslang tells only what is really used, as WebGL does.
-    const wgsl = stages.map((text, i) => compile(text, i ? 'fragment' : 'vertex'))
+    const wgsl = stages.map((text, i) => compile(text, stageNames[i]))
     const seen = wgsl.map(reached)
     for (const x of reflection.pictures) {
       x.stages = 0
@@ -930,6 +931,31 @@ export async function glOver(
       })
     }
     reflection.pictures = reflection.pictures.filter((x) => x.stages)
+    const holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
+    return { wgsl, reflection, holes, names: stages.map((text, i) => nameOf(text, stageNames[i])) }
+  }
+  const stageNames = ['vertex', 'fragment'] as const
+  function translated(vertex: string, fragment: string): Translated {
+    let made: Translated | undefined
+    const [about, ...names] = answered(`${vertex}\n// and\n${fragment}`, () => {
+      const { wgsl, reflection, holes, names } = translate(vertex, fragment)
+      made = { wgsl, reflection, holes }
+      return [JSON.stringify({ reflection, holes }), ...names]
+    })
+    if (made) return made
+    const wgsl = names.map((name) => compile.recall?.(name))
+    // An answer without its shaders is of no use.
+    if (wgsl.includes(undefined)) return translate(vertex, fragment)
+    return { ...JSON.parse(about), wgsl }
+  }
+  function link(p: Program) {
+    const [vertex, fragment] = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
+      (t) => p.shaders.find((x) => x.type === t)!.text,
+    )
+    p.sources = [vertex, fragment]
+    const { wgsl, reflection, holes } = translated(vertex, fragment)
+    p.about = reflection
+    p.holes = holes
     p.stages.set('fragment', shader(wgsl[1]))
     p.stages.set('', shader(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
@@ -979,10 +1005,18 @@ export async function glOver(
     })
   }
   // A stage that is only needed for some draws.
-  function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl) {
+  // `text` hangs on the sources, on the key and on `also`.
+  function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl, also = '') {
     const found = p.stages.get(key)
     if (found) return found
-    const made = shader(turn(compile(text(), key === 'cover' ? 'fragment' : 'vertex')))
+    const stage = key === 'cover' ? 'fragment' : 'vertex'
+    let wgsl: string | undefined
+    const [name] = answered([key, also, ...p.sources].join('\n// and\n'), () => {
+      const written = text()
+      wgsl = compile(written, stage)
+      return [nameOf(written, stage)]
+    })
+    const made = shader(turn(wgsl ?? compile.recall?.(name) ?? compile(text(), stage)))
     p.stages.set(key, made)
     return made
   }
@@ -1002,6 +1036,8 @@ export async function glOver(
       () =>
         toVulkan(p.sources[0], p.sources[1], new Set(cast), false, names().counts ? 'counted' : 'pulled')
           .stages[0],
+      undefined,
+      String(names().counts),
     )
   const vertexStage = (p: Program, cast: string[]) =>
     extra(p, cast.join(), () => toVulkan(p.sources[0], p.sources[1], new Set(cast)).stages[0])

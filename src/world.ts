@@ -81,6 +81,7 @@ import { skyline } from './backdrop/index'
 import { byWebGPU, core, cutting } from './renderer/cutting'
 import { fairSquares, shadeInView } from './renderer/shadeInView'
 import type { Kept } from './marquetry/kept.ts'
+import { learn } from './marquetry/told.ts'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -99,13 +100,14 @@ async function openCard(canvas: HTMLCanvasElement) {
 // a few at a time.
 async function preparePhotographs(over: Awaited<ReturnType<typeof openCard>>) {
   if (!laterShaders) return
-  const [{ reader }, kept] = await Promise.all([
+  const [{ answersOf, reader }, kept] = await Promise.all([
     import('./marquetry/kept.ts'),
     again(() => fetch(laterShaders, { priority: 'low' }).then((r) => r.json() as Promise<Kept>)),
   ])
   const read = reader(kept)
   for (const name of Object.keys(kept.shaders))
     if (!over.shaders.has(name)) over.shaders.set(name, read(name)!)
+  learn(answersOf(kept))
   if (kept.ahead) await over.makes.ahead(kept.ahead, read, 4)
 }
 
