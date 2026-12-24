@@ -1,5 +1,5 @@
 // Opens the fair as for a visitor and tells which steps of which shapes were there when the
-// curtain could rise, and are needed for that. What else had come by then is not in the list, as
+// curtain could rise, and are needed for that, and which pictures it waited for in full. What else had come by then is not in the list, as
 // it would only hold up the rest. A shape is told by where it lies in the library.
 import { entrance } from '/src/flight.ts'
 import { coarse, soft } from '/src/marquetry/chooser.ts'
@@ -48,7 +48,9 @@ export async function handOver() {
     console.info(
       `first: over ${view} in view, ${around} around: ${Math.round(long(view, around) / 1e6)} MB`,
     )
-  return held
+  const { askedFirst } = await import('/src/renderer/pictures.ts')
+  const steps = held
     .map((one) => [one.shape.source.where?.[0], wanted(one, soft, coarse)])
     .filter(([where, steps]) => where !== undefined && steps.length)
+  return { steps, pictures: [...askedFirst].sort() }
 }

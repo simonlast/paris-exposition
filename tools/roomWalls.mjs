@@ -220,7 +220,7 @@ try {
       return t
     }
     const renderer = new T.WebGLRenderer()
-    const volume = await bounce.loadBounce('/src/bounce.bin')
+    const volume = await bounce.loadBounce({ url: '/src/bounce.bin' })
     const target = new T.WebGLRenderTarget(wide, high, { type: T.FloatType })
     // Once as the scene does it, and once as if there were no rooms.
     const ask = (light) => {
