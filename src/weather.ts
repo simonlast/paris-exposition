@@ -11,6 +11,6 @@ const read: Record<string, Weather> = {
 }
 export function weatherOf(id: string): Weather {
   if (id === 'walk') return walkWeather
-  const { haze } = parisLight(id)
-  return read[id] ?? { cloud: haze ** 5, haze: 0.0002 + 0.0003 * haze }
+  const { haze, mist } = parisLight(id)
+  return read[id] ?? { cloud: haze ** 5, haze: 0.0002 + 0.0003 * haze, mist }
 }

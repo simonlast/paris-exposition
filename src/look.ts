@@ -3,7 +3,8 @@
 // A view gives only the height of its sun, how much of the sky is cloud, and its haze.
 // Nothing here may be tuned for a single place. Light is measured against the open clear
 // sky: ground of paint 1 under that sky alone, without the sun, has the brightness 1.
-export type Weather = { cloud: number; haze: number }
+// `mist` hangs low under trees, as a share of the light lost in a metre.
+export type Weather = { cloud: number; haze: number; mist?: number }
 
 // 21 June, 9:30 by the clock, a clear summer morning. Haze is the share of light lost per metre.
 export const walkWeather: Weather = { cloud: 0.05, haze: 0.00023 }

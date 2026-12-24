@@ -660,7 +660,7 @@ export function toVulkan(
       }
       if (alone === 'numbered') after.push('copy=gl_InstanceIndex;')
       if (taken) {
-        head.push('uint copy_,vertex_;')
+        head.push('uint copy_,vertex_,triangle_;')
         for (const i of new Set([...taken.reads.values()].map(({ buffer }) => buffer)))
           head.push(`layout(std430,set=3,binding=${i}) readonly buffer From${i}_{uint from${i}_[];};`)
         if (taken.shift === undefined) {
@@ -673,11 +673,12 @@ export function toVulkan(
             'layout(location=0) flat out uint name_;',
           )
           before.unshift(
-            'copy_=uint(gl_InstanceIndex);if(its_[2].y>0u)copy_=kept_[its_[2].x+copy_];vertex_=its_[1].y+uint(gl_VertexIndex);' +
-              'if(its_[1].x==4u)vertex_=list_[vertex_];' +
+            'copy_=uint(gl_InstanceIndex);if(its_[2].y>0u)copy_=kept_[its_[2].x+copy_];vertex_=its_[1].y+uint(gl_VertexIndex);triangle_=uint(gl_VertexIndex)/3u;' +
+              'if(its_[2].w>0u){vertex_=list_[gl_VertexIndex];triangle_=vertex_>>16;vertex_&=65535u;}' +
+              'else if(its_[1].x==4u)vertex_=list_[vertex_];' +
               'else if(its_[1].x==2u)vertex_=(list_[vertex_>>1]>>(16u*(vertex_&1u)))&65535u;',
           )
-          after.push('name_=its_[0].x+copy_*its_[0].y+uint(gl_VertexIndex)/3u+1u;')
+          after.push('name_=its_[0].x+copy_*its_[0].y+triangle_+1u;')
         } else
           before.unshift(
             `copy_=uint(gl_VertexIndex)>>${taken.shift}u;vertex_=uint(gl_VertexIndex)&${2 ** taken.shift - 1}u;`,

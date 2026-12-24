@@ -20,10 +20,11 @@ import { loadReliefs } from './italy/reliefs'
 import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
-import { loadBounce } from './renderer/bounce'
+import { loadBounce, moreBounce } from './renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from './renderer/fine'
 import { loadFloor } from './renderer/floor'
-import bounceURL from './bounce.bin?url'
+import bounceParts from 'virtual:bounce'
+import treesURL from 'virtual:trees'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture, grownTrees } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
@@ -64,6 +65,7 @@ import pieces, {
   shapes as lean,
   shade as shadeFiles,
   first as firstView,
+  pictures as firstPictures,
   later as laterShaders,
   shaders,
 } from 'virtual:library'
@@ -73,11 +75,12 @@ import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
 import { again, unzip } from './arrive.ts'
 import { unzipBeside } from './beside.ts'
+import lightGrid from './bounceGrid.json' with { type: 'json' }
 import { owned } from './marquetry/handed.ts'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
 import { packAway } from './renderer/packAway'
-import { openSmall } from './renderer/pictures'
+import { expectPictures, openSmall } from './renderer/pictures'
 import { contactPass, heldSky } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -136,7 +139,7 @@ export async function world(
     openSmall(smallPictures.url, smallPictures.places)
   }
   // Workers need seconds to make the wood of the trees.
-  const growing = grownTrees()
+  const growing = grownTrees(treesURL)
   const { plan, houses } = loadCity()
   void there('houses', houses)
   // Building can't begin without these, so they have the line to themselves at first. A file
@@ -169,7 +172,22 @@ export async function world(
     })
     return { ...library, steps: apart.steps, ahead: apart.ahead }
   })
-  const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceURL)]))
+  // Anywhere else a room may be in view whose light comes last at the gate, so it comes with the rest.
+  const [lightNear, lightFar] = bounceParts
+  const loadLight = async () => {
+    const near = loadBounce(lightNear)
+    if (fromTheGate || !lightFar) return near
+    const { url, runs = [] } = lightFar
+    const [nx, ny, slices] = lightGrid.counts
+    const [map, far] = await Promise.all([near, unzipBeside(url, { nx, ny, slices, runs })])
+    const layer = 3 * nx * ny * 4
+    let at = 0
+    for (const [from, to] of runs)
+      map.image.data!.set(far.subarray(at, (at += (to - from) * layer)), from * layer)
+    return map
+  }
+  const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
+  if (fromTheGate) expectPictures(firstPictures, Promise.all([opened, volumes]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
@@ -866,6 +884,16 @@ export async function world(
   }
   // The card answers a few pictures later.
   const answers = 5
+  // The light of rooms far from the gate comes last, and the door doesn't wait for it. Until it is
+  // there, no photograph is shown.
+  let roomsLit = !fromTheGate || !lightFar
+  const lightRooms = async () => {
+    await again(() => moreBounce(renderer, bounce, lightFar))
+    roomsLit = true
+    window.dispatchEvent(new Event('picture'))
+  }
+  if (!roomsLit)
+    lightRooms().catch((error) => console.warn('Some rooms stay without their light', error))
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
@@ -899,7 +927,7 @@ export async function world(
     const told = library && joined?.told()
     const now = performance.now()
     const broken = !!told && told.rough > 0.02 * told.seen
-    if (broken || lightComes(id)) return now - since > 12_000
+    if (broken || !roomsLit || lightComes(id)) return now - since > 12_000
     if (rough()) return now - since > 3000
     smooth ??= now
     const last = !!told && told.missed > 0
@@ -937,7 +965,9 @@ export async function world(
     if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
     // The last fine steps come soon too, unless there is no room for them.
     const fine = !!lens || !joined?.told()?.missed || stills >= 120
-    if (stills >= answers && fine && !rough() && !siteWaits && shown) return
+    // What the large shadow map lacks far away comes from files and asks for itself.
+    const waits = siteWaits && (!!lens || !site.fromFiles())
+    if (stills >= answers && fine && !rough() && !waits && shown) return
     asked = true
     const again = () => {
       asked = false

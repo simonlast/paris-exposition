@@ -60,6 +60,31 @@ def near(view, frame):
     return keep[stays]
 
 
+# The export holds beds and hedges as the coarse copies that the page draws from afar.
+owners = json.load(open('.test/bounce/scene.json'))['owners']
+starts, coarse = np.array([o[0] for o in owners]), np.array([o[1].endswith(' · far') for o in owners])
+
+
+def shown_through(k, far, frame):
+    """Without the coarse leaves that stand where the picture sees something further off.
+
+    The page draws the fine plant there, and its leaves come from the picture itself. A coarse one
+    a hand above the rim of a basin threw a shade of five triangles on it (A45406S)."""
+    F, R, U = frame
+    some = np.flatnonzero(coarse[np.searchsorted(starts, k, 'right') - 1])
+    t = corners[k[some]]
+    gone = np.zeros(len(some), bool)
+    for P in (t.mean(1), t[:, 0], t[:, 1], t[:, 2]):
+        d = P - eye
+        ahead = np.maximum(d @ F, 1e-3)
+        x = ((d @ R / ahead - ray[2]) / ray[0] * W).astype(int)
+        y = ((1 - (d @ U / ahead - ray[3]) / ray[1]) * H).astype(int)
+        there = (d @ F > 0.1) & (x >= 0) & (x < W) & (y >= 0) & (y < H)
+        away = np.linalg.norm(d, axis=1)
+        gone |= there & (away < 40) & (far[np.clip(y, 0, H - 1), np.clip(x, 0, W - 1)] > away * 1.005 + 0.02)
+    return np.delete(k, some[gone])
+
+
 def gather(k, more):
     """Their corners in a file, which the machine can drop from memory, with the leaves made smaller."""
     held = tempfile.TemporaryFile(dir=folder)
@@ -68,8 +93,10 @@ def gather(k, more):
         some = k[at:at + (1 << 22)]
         t, kind = corners[some], leaves[some]
         thin = (kind == 1) | (kind == 2)
-        middle = t[thin].mean(1, keepdims=True)
-        t[thin] = middle + (t[thin] - middle) * LEAF
+        # The first corner is where the triangles of a leaf meet, so each becomes a leaflet from there
+        # and the shade of a single leaf looks like one (A45406S).
+        middle = t[thin][:, 1:].mean(1, keepdims=True)
+        t[thin, 1:] = middle + (t[thin, 1:] - middle) * LEAF**2
         out[at:at + len(some)] = t
     out[len(k):] = more
     out.flush()
@@ -478,6 +505,7 @@ def trace(ID):
     look = F + X[None, :, None] * R + Y[:, None, None] * U
     seen = dots[..., 0] > 1 / 9000
     far = np.where(seen, np.linalg.norm(look, axis=-1) / np.maximum(dots[..., 0], 1e-7), 1e5)
+    k = shown_through(k, far, (F, R, U))
     folds, tint = drawn(far, look, seen & (turned ** 2).any(-1) & (dots[..., 1] == -1), shown)
     first = len(k)
     tris = gather(k, folds)

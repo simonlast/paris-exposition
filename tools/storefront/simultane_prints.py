@@ -353,6 +353,19 @@ def fur(c, w=254, h=250):
 
 
 place('fur', fur((112, 82, 62)), 1676, 1636, grain=False)
+# Whole garments are cut from these, and are seen from far away. In the small sizes of the
+# picture two dots between neighbours are nothing: cream crepe ran into the seams of the dark
+# felt coat. So each goes on past its edge for 32 dots, mirrored.
+roomy = {'wool': (1590, 1922), 'felt': (1754, 1922), 'crepe': (1918, 1922)}
+
+
+def give_room(atlas, rects, name, im, room=32):
+    x, y = roomy[name]
+    wide = np.pad(np.asarray(im), ((room, room), (room, room), (0, 0)), 'reflect')
+    atlas.paste(Image.fromarray(wide), (x - room, y - room))
+    rects[name] = [x, y, im.width, im.height]
+
+
 swatches = {
     'leather': hide((72, 40, 30)),
     'hide': hide((38, 34, 40)),
@@ -365,6 +378,9 @@ swatches = {
 }
 for i, (name, im) in enumerate(swatches.items()):
     im = im.resize((94, 94), Image.LANCZOS)
+    if name in roomy:
+        give_room(atlas, rects, name, im)
+        continue
     atlas.paste(im, (i * 96, 1738))
     rects[name] = [i * 96, 1738, 94, 94]
 plain = {

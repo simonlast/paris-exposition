@@ -7,7 +7,7 @@ How it works is in [ENGINE.md](../ENGINE.md), and the speed check in [PERF.md](.
 New detail should not make anyone wait at the main gate. For pictures this happens by itself:
 
 1. Load every picture through `Pictures` (`src/renderer/pictures.ts`), or a painting through `picture` in `src/paintings.ts`. Each build makes a small version of it. The site opens with those and fetches a full picture when a visitor can see more of it, those in view first. There is no list to keep.
-2. Hang it in a usual slot of a standard finish: `map`, `normalMap`, `roughnessMap`, `metalnessMap`, `bumpMap`, `aoMap` or `emissiveMap`. A picture that a finish brings as a uniform of its own, or reads with coordinates that it works out itself, comes in full before the first picture, because nobody can tell where it shows.
+2. Hang it in a usual slot of a standard finish: `map`, `normalMap`, `roughnessMap`, `metalnessMap`, `bumpMap`, `aoMap` or `emissiveMap`. A picture that a finish brings as a uniform of its own, or reads with coordinates that it works out itself, comes in full before the first picture, because nobody can tell where it shows, unless all it hangs on is more than 100 m from the gate.
 3. Pass `whole` to `loadAsync` when code reads the dots of the picture. Do not work with `map.image.width`: it may be that of the small version.
 4. What joins the scene after opening must be shown to `kept.look()` once it has its shape.
 5. Give two pictures different file names in `src`. Two of one name always come in full.

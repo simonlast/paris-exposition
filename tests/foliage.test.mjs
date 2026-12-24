@@ -17,7 +17,7 @@ import {
   speciesOf,
   treesPerForm,
 } from '../src/treeCrown.ts'
-import { clusters } from '../src/crownNumbers.ts'
+import { clusters, layered } from '../src/crownNumbers.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -89,6 +89,20 @@ test('Clusters hold every leaf of a tree once, and lie close together', () => {
       reach[many >> 1] < Math.max(1.1, 0.18 * tree.radius),
       'half of them reach ' + reach[many >> 1],
     )
+  }
+})
+
+test('Of a tree far off each layer holds the next leaves by rank, in bunches that lie close', () => {
+  for (const tree of grown) {
+    const { layers, far } = layered(tree)
+    assert.equal(layers.at(-1), Math.floor(tree.count / 16))
+    let from = 0
+    for (const end of layers) {
+      const own = [...far.subarray(16 * from, 16 * end)].sort((a, b) => a - b)
+      assert.ok(own.every((leaf, k) => leaf === 16 * from + k))
+      assert.ok(from < 32 || end <= 1.2 * from)
+      from = end
+    }
   }
 })
 
@@ -273,12 +287,13 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
   const trees = [sample(3, 9), sample(-6, 4), { ...sample(9, -5), height: 8, width: 0.5 }]
   const { scene, advance } = plot(trees)
   const { order } = clusters(grown[0])
+  const { far: outer } = layered(grown[0])
   const leaf = new T.Vector3(),
     stands = new T.Matrix4()
   // At once with room to spare, and again when the balls have been made as small as they can be.
   const wide = []
-  for (const [i, far] of [8, 25, 45, 8, 25, 45, 60, 130, 400].entries()) {
-    const measured = i > 2 && far < 60
+  for (const [i, far] of [8, 25, 45, 100, 200, 400, 8, 25, 45, 100, 200, 400, 60].entries()) {
+    const measured = i > 5 && far !== 60
     for (let k = 0; k < (measured ? 20 : 1); k++) advance(0, new T.Vector3(3 + far, 1.62, 6), everything)
     let bunches = 0,
       reaches = 0
@@ -297,7 +312,7 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
         stands.fromArray(rows, 24 * tree)
         const [x, y, z, r] = balls.slice(4 * b, 4 * b + 4)
         for (let k = 0; k < 16; k++) {
-          const i = cluster ? order[16 * part + k] : 16 * part + k
+          const i = (cluster ? order : outer)[16 * part + k]
           const size = (grown[0].leaves.getUint16(20 * i + 6, true) / 10000) * share ** -0.46
           bentPoint(leaf.fromArray(place(grown[0], i)), habit).applyMatrix4(stands)
           const out = leaf.distanceTo(new T.Vector3(x, y, z)) + reach * size * stands.getMaxScaleOnAxis()
@@ -309,7 +324,8 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
     }
     assert.ok(bunches > 4, bunches + ' bunches')
     wide.push(reaches / bunches)
-    if (measured) assert.ok(wide[i] < 0.7 * wide[i - 3], `${far} m: ${wide[i]} of ${wide[i - 3]}`)
+    if (measured && far <= 100)
+      assert.ok(wide[i] < 0.7 * wide[i - 6], `${far} m: ${wide[i]} of ${wide[i - 6]}`)
   }
 })
 

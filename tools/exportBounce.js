@@ -238,7 +238,7 @@ export async function exportScene() {
         }
         // Two-sided greenery also passes light to its far side.
         const [r, g, b] = colours.subarray(k * 3, k * 3 + 3)
-        // Blinds and sheer curtains do the same.
+        // Blinds, sheer curtains and the cloth of parasols do the same.
         // Leaded glass passes it in the colours of the picture.
         // A lamp that burns shines with the colour it is drawn in.
         // The houses of the city give shade, and keep their own light (4).
@@ -250,7 +250,9 @@ export async function exportScene() {
               : mat.userData.glass
                 ? 2
                 : Number(
-                    !!mat.userData.sheer || (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
+                    !!mat.userData.sheer ||
+                      /parasol/.test(m.geometry.name) ||
+                      (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
                   )
         // White means a material whose colour the bake could not read.
         if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) {

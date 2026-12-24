@@ -79,3 +79,7 @@ jobs:
           retention-days: 7
       - if: steps.plan.outputs.go
         run: bash tools/publish/live.sh "${{ steps.plan.outputs.key }}"
+      - if: steps.plan.outputs.go
+        continue-on-error: true
+        timeout-minutes: 4
+        run: bash tools/publish/warm.sh "$RUNNER_TEMP/live-assets"
