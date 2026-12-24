@@ -12,7 +12,7 @@ import { gzip } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { readPieces } from '../src/marquetry/file.ts'
-import { layOut } from '../src/marquetry/library.ts'
+import { blockSize, layOut } from '../src/marquetry/library.ts'
 import { digest, digestOf, folder, list, root } from './library.mjs'
 import { bench, markOf } from './pieces.mjs'
 import { parts, whole as joinedUp } from './light.mjs'
@@ -170,7 +170,7 @@ function middleOf({ ball }) {
   }
   return lo.map((v, k) => (v + hi[k]) / 2)
 }
-const { files, where } = layOut(
+const { files, begin, where } = layOut(
   [...known.values()].map(({ mark, cut, places, scale }) => {
     const first = places[0]
     const all = cutters.read(cut)
@@ -182,17 +182,31 @@ rmSync(folder, { recursive: true, force: true })
 mkdirSync(folder, { recursive: true })
 let bytes = 0
 const names = [...files.keys()].map((i) => String(i).padStart(4, '0'))
-const waiting = [...files.entries()]
+const zipped = (data) => promisify(gzip)(data, { level: 9 })
+const keep = (i, data) => {
+  names[i] += `-${digest(data).slice(0, 12)}.bin`
+  writeFileSync(join(folder, names[i]), data)
+  bytes += data.length
+}
+// Each block is packed by itself, so that a page can fetch those that it needs. One after the
+// other they are still a file that any gunzip reads.
+const blocks = files.map(() => [])
+const waiting = [...files.entries()].slice(1)
 const zip = async () => {
   for (let next = waiting.shift(); next; next = waiting.shift()) {
-    const data = await promisify(gzip)(Buffer.concat(next[1]), { level: 9 })
-    names[next[0]] += `-${digest(data).slice(0, 12)}.bin`
-    writeFileSync(join(folder, names[next[0]]), data)
-    bytes += data.length
-    if (!next[0]) say(`the first file has ${megabytes(data.length)}`)
+    const [i, parts] = next,
+      whole = Buffer.concat(parts),
+      packed = []
+    for (let at = 0; at < whole.length; at += blockSize)
+      packed.push(await zipped(whole.subarray(at, at + blockSize)))
+    blocks[i] = packed.map(({ length }) => length)
+    keep(i, Buffer.concat(packed))
   }
 }
 await Promise.all(Array.from({ length: 4 }, zip))
+const first = await zipped(Buffer.concat(begin(blocks)))
+keep(0, first)
+say(`the first file has ${megabytes(first.length)}`)
 say(`${files.length} files, ${megabytes(bytes)}`)
 // Now it is known where the pieces are.
 mkdirSync(join(folder, 'lean'))

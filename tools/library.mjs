@@ -28,6 +28,9 @@ const others = new Set([
   'src/marquetry/ahead.ts',
   'src/renderer/shadow.ts',
   'src/world.ts',
+  'src/marquetry/files.ts',
+  'src/marquetry/library.ts',
+  'src/marquetry/library.worker.ts',
   'tools/library.mjs',
   'tools/makeLibrary.mjs',
 ])
@@ -36,7 +39,12 @@ export const cutFrom = () =>
     .filter(([file]) => !others.has(file))
     .sort(([a], [b]) => (a < b ? -1 : 1))
 const unchanged = (files) => files.every(([file, mark]) => digestOf(file) === mark)
-const fits = () => existsSync(list) && unchanged(cutFrom())
+// How the shapes are laid out in files. It changes no shape, so whatever was drawn from them stays.
+const laidOut = () => {
+  const name = 'src/marquetry/library.ts'
+  return digestOf(name) === JSON.parse(readFileSync(list))[name]
+}
+const fits = () => existsSync(list) && laidOut() && unchanged(cutFrom())
 /** One mark for all that went into the shapes of this machine. */
 export const shapesMark = () => digest(JSON.stringify(cutFrom()))
 
@@ -87,7 +95,7 @@ function takeShade() {
   if (existsSync(file)) {
     const { cut, ...made } = JSON.parse(readFileSync(file))
     // Two machines may name what went into the shapes in other ways, so each file is looked at.
-    if (unchanged(cut) && made.by === translators()) {
+    if (unchanged(cut.filter(([name]) => !others.has(name))) && made.by === translators()) {
       rmSync(shade, { recursive: true, force: true })
       cpSync(drawnBefore, shade, { recursive: true })
       writeFileSync(shadeList, JSON.stringify({ ...made, from: shapesMark() }))
