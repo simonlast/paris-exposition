@@ -2085,8 +2085,11 @@ export function* joining(
     if (moved && moved < 20) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
     else soon.step.set(0, 0, 0)
     soon.last.copy(at)
-    if (going) return at.copy(going.to)
-    return at.addScaledVector(soon.step, 40)
+    // On a long way what stands beside it is needed too, and before the end. So it looks there and
+    // here by turns, each for as long as one round takes.
+    const passing = soon.step.length() > 0.05 && (frames >> 5) % 2
+    if (going && !passing) return at.copy(going.to)
+    return at.addScaledVector(soon.step, 60)
   }
   // Whether nobody sees the pictures yet.
   let unseen = false

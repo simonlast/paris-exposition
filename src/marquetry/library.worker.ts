@@ -40,25 +40,35 @@ const post = (answer: Answer, move: Transferable[] = []) =>
 // for, so that a visitor who goes far in a moment finds them in the store.
 // A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
 const wanted = wishes(256)
+// Several at a time, or most of it would be waiting for answers.
 async function ahead(bytes: number) {
   shelf = await store
   const { stock, stocked } = await library!
-  for (let i = 1; i < files.length && bytes > 0; i++) {
+  let next = 1
+  const some = async () => {
     // What a full disk can't take would be fetched for nothing.
-    if (shelf && !shelf.open()) return
-    const there = await stocked(i)
-    bytes -= there
-    if (there) continue
-    while (wanted.busy()) await new Promise((done) => setTimeout(done, 100))
-    const answer = await fetch(files[i], {
-      priority: 'low',
-      cache: shelf ? 'no-store' : 'default',
-    })
-    if (!answer.ok) continue
-    const packed = new Uint8Array(await answer.arrayBuffer())
-    await stock(i, packed)
-    bytes -= packed.length
+    while (next < files.length && bytes > 0 && (!shelf || shelf.open())) {
+      const i = next++
+      const there = await stocked(i)
+      bytes -= there
+      if (there) continue
+      while (wanted.busy()) await new Promise((done) => setTimeout(done, 100))
+      try {
+        const answer = await fetch(files[i], {
+          priority: 'low',
+          cache: shelf ? 'no-store' : 'default',
+        })
+        if (!answer.ok) continue
+        const packed = new Uint8Array(await answer.arrayBuffer())
+        bytes -= packed.length
+        await stock(i, packed)
+      } catch {
+        // It is asked for again once somebody needs it, and the line may be back by then.
+        await new Promise((done) => setTimeout(done, 1000))
+      }
+    }
   }
+  await Promise.all(Array.from({ length: 6 }, some))
 }
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
