@@ -192,7 +192,7 @@ mkdirSync(folder, { recursive: true })
 let bytes = 0
 const names = [...files.keys()].map((i) => String(i).padStart(4, '0'))
 const zipped = (data) => promisify(gzip)(data, { level: 9 })
-const keep = (i, data) => {
+const store = (i, data) => {
   names[i] += `-${digest(data).slice(0, 12)}.bin`
   writeFileSync(join(folder, names[i]), data)
   bytes += data.length
@@ -209,12 +209,12 @@ const zip = async () => {
     for (let at = 0; at < whole.length; at += blockSize)
       packed.push(await zipped(whole.subarray(at, at + blockSize)))
     blocks[i] = packed.map(({ length }) => length)
-    keep(i, Buffer.concat(packed))
+    store(i, Buffer.concat(packed))
   }
 }
 await Promise.all(Array.from({ length: 4 }, zip))
 const first = await zipped(Buffer.concat(begin(blocks)))
-keep(0, first)
+store(0, first)
 say(`the first file has ${megabytes(first.length)}`)
 say(`${files.length} files, ${megabytes(bytes)}`)
 writeFileSync(
