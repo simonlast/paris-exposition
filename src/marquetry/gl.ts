@@ -10,7 +10,6 @@ import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { sharedCorners } from './shared.ts'
-import { changes } from './changes.ts'
 import { once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
 
@@ -107,7 +106,15 @@ export type Card = {
 }
 /** Four numbers for each copy: a centre in the world, and how far from it the copy reaches. */
 /** Four numbers a copy. Of `at` only the first `used` numbers count, or all. */
-export type Balls = { at: Float32Array<ArrayBuffer>; version: number; used?: number }
+export type Balls = {
+  at: Float32Array<ArrayBuffer>
+  version: number
+  used?: number
+  /** Starts and ends of what changed since the last draw, one after the other. Without it, all did. */
+  changed?: number[]
+  /** For balls in pages (balls.ts): the attribute that says which ball a copy has. */
+  by?: { name: string; bits: number }
+}
 type Side = { picture: Picture; level: number; layer: number }
 type Frame = {
   color: (Side | undefined)[]
@@ -1950,8 +1957,7 @@ export async function glOver(
   }
   // The balls that the copies of the next draw stay in.
   let within: Balls | undefined
-  type Sent = { gpu: GPUBuffer; version: number; sent: Float32Array }
-  const balls = new WeakMap<Balls, Sent>()
+  const balls = new WeakMap<Balls, { gpu: GPUBuffer; version: number }>()
   function ballsOf(list: Balls) {
     const { at, version } = list
     let one = balls.get(list)
@@ -1961,17 +1967,34 @@ export async function glOver(
       one = {
         gpu: device.createBuffer({ size: at.byteLength, usage: card.STORAGE | card.COPY_DST }),
         version: NaN,
-        sent: new Float32Array(at.length).fill(NaN),
       }
       balls.set(list, one)
     }
     if (one.version !== version) {
-      const runs = changes(one.sent, at, list.used ?? at.length)
+      const all = [0, list.used ?? at.length]
+      const runs = isNaN(one.version) ? all : (list.changed ?? all)
       for (let i = 0; i < runs.length; i += 2)
         device.queue.writeBuffer(one.gpu, 4 * runs[i], at, runs[i], runs[i + 1] - runs[i])
+      if (list.changed) list.changed.length = 0
     }
     one.version = version
     return one.gpu
+  }
+  /** The balls of the copies of a draw, and how a copy finds its own. */
+  function ballsFor(list: Balls, copies: number): Alone['balls'] {
+    if (!list.by) return list.at.length >= 4 * copies ? { gpu: ballsOf(list) } : undefined
+    const { name, bits } = list.by
+    const at = s.program!.about!.attributes.find((a) => a.name === name)?.location
+    for (const [i, { arrayStride: stride, stepMode, attributes }] of feed.layout.entries()) {
+      const one = attributes.find(({ shaderLocation }) => shaderLocation === at)
+      if (!one) continue
+      if (stepMode !== 'instance' || one.format !== 'float32') return
+      const { gpu, offset } = feed.from[i]
+      return {
+        gpu: ballsOf(list),
+        by: { gpu, first: (offset + one.offset) / 4, step: stride / 4, bits },
+      }
+    }
   }
   const unlist = (b: Room) => {
     for (const both of b.list?.shared.values() ?? []) {
@@ -2071,7 +2094,7 @@ export async function glOver(
         triangles,
         copies,
         shift,
-        balls: within && within.at.length >= 4 * copies ? ballsOf(within) : undefined,
+        balls: within && ballsFor(within, copies),
         shared: index && sharedOf(index, type, first, corners),
       },
     })

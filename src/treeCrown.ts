@@ -8,6 +8,7 @@ import { onlyOnCard } from './renderer/pictures.ts'
 import { staysIn } from './renderer/joined.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
+import { ballPages } from './marquetry/balls.ts'
 import { limbs as limbsFrom } from './limbs.ts'
 import type { Limb } from './limbs.worker.ts'
 import type { Tree } from './treeMesh.ts'
@@ -95,7 +96,7 @@ ${crownSunGLSL}
   uniform float leafCount;
   uniform vec3 stalkFoot;
   attribute vec4 seat;
-  // Tree, bunch, and whether the bunch is a cluster of all leaves or one of those shown far off.
+  // Tree, whether the bunch is a cluster of all leaves or one of those shown far off, and which.
   attribute float bunchAt;
 #else
   attribute vec4 leaf;
@@ -121,8 +122,8 @@ const treeStart = `
     // rounds up to the next bunch: past the last leaf, that is one as large as a street.
     int at=int(bunchAt);
     tree=at>>12;
-    blade=((at>>1)&2047)*16+int(seat.x+.5);
-    blade=int(texelFetch(blades,ivec2((blade>>2)%768,((at&1)==1?orderFrom:farFrom)+(blade>>2)/768),0)[blade&3]);
+    blade=(at&2047)*16+int(seat.x+.5);
+    blade=int(texelFetch(blades,ivec2((blade>>2)%768,((at&2048)!=0?orderFrom:farFrom)+(blade>>2)/768),0)[blade&3]);
   }
   treeMatrix=mat4(texelFetch(trees,ivec2(0,tree),0),texelFetch(trees,ivec2(1,tree),0),texelFetch(trees,ivec2(2,tree),0),texelFetch(trees,ivec2(3,tree),0));
   vec4 traits=texelFetch(trees,ivec2(4,tree),0);
@@ -727,12 +728,12 @@ type Site = {
   beside: number
   /** A ball that holds all of it, however it bends. */
   ball: number[]
-  /**
-   * For each bunch shown far off where it is once the tree is bent, how far apart its leaves lie
-   * and how large they are, and for how many that is worked out.
-   */
-  far?: { at: Float32Array; ready: number }
+  /** The balls of its clusters and of its bunches shown far off. */
+  clusters: Page
+  far: Page
 }
+/** A page of balls: for how many bunches it is as small as it can be, and when it was last used. */
+type Page = { ready: number; used: number }
 // A bend moves two leaves of a crown apart by at most this much (measured over all habits), and
 // in the wind they go a little further. That holds at once. Hardly any bend is that strong, so
 // the balls are then made as small as the bent leaves allow, some clusters in each picture.
@@ -740,20 +741,16 @@ const bendsBy = 1.7,
   swings = 0.1,
   measuredAtOnce = 400,
   // The same for trees further off, of all together.
-  placedAtOnce = 400
+  placedAtOnce = 400,
+  // Balls that nobody asked for while the lists were made so often give back their room.
+  keptFor = 90
 // The clusters of a tree close by, for the place the eye was at.
 // Its bunches lie one level after the other, ready to be copied.
 type Near = {
   eye: T.Vector3
   zoom: number
   level: Uint8Array
-  /** Where each cluster is once the tree is bent, and how far it reaches. */
-  balls: Float32Array
-  /** How many of these are as small as they can be. */
-  measured: number
   bunches: Float32Array
-  /** Their balls in the same order. */
-  ordered: Float32Array
   from: Uint16Array
 }
 export function plantCrowns(
@@ -815,6 +812,8 @@ export function plantCrowns(
         matrix,
         // Its box leaves room for most of the bend, which is at most 3.3.
         ball: [...whole.center.toArray(), whole.radius + 1.7 * matrix.getMaxScaleOnAxis() + swings],
+        clusters: { ready: 0, used: 0 },
+        far: { ready: 0, used: 0 },
         box,
         centre: new T.Vector3(t.x, t.height * 0.55, t.z),
         reach: tree.radius * matrix.getMaxScaleOnAxis(),
@@ -835,6 +834,9 @@ export function plantCrowns(
     const bunches = crownNumbers(tree, form)
     const { order, balls, many, texels, mirrored, flecks, layers, far } = bunches
     const map = leafTexture(texels)
+    // The balls of each tree lie on the card in two pages, one for its bunches far off and one for
+    // its clusters.
+    const pages = ballPages(2 * sites.length, 'bunchAt', 11)
     // For each tree its matrix in four texels, the share of leaves and the habit,
     // and the eye with the reach of the leaves that are drawn one by one.
     const trees = new T.DataTexture(
@@ -908,13 +910,11 @@ export function plantCrowns(
       Object.assign(leaves.userData, { trees, crown })
       leaves.name = `Trees ${form} · ${blade}`
       stems.name = `Trees ${form} · wood`
-      const within = { at: new Float32Array(4 * 1024), version: 0, used: 0 }
-      staysIn(leaves, within)
+      staysIn(leaves, pages.own)
       return {
         leaves,
         stems,
         habits,
-        within,
         sent: 0,
         slots: new Array<T.Matrix4 | undefined>(sites.length),
       }
@@ -1010,11 +1010,14 @@ export function plantCrowns(
         many,
         layers,
         far,
+        pages,
         thick,
         near: new Map<Site, Near>(),
         /** The same for a pool that takes its picture. */
         nearPool: new Map<Site, Near>(),
         rough: false,
+        /** How often its lists were made. */
+        turn: 0,
       },
     ]
   })
@@ -1026,92 +1029,90 @@ export function plantCrowns(
     next = new Uint16Array(crownLevels.length + 1),
     bent = new Float32Array(3 * bunch),
     extent = new T.Box3()
-  /** The balls that the clusters of a tree stay in. */
-  function ballsOf(site: Site, { balls, many }: (typeof forms)[number]) {
-    const all = new Float32Array(4 * many)
+  /** The balls that the clusters of a tree stay in. Tells where they begin. */
+  function ballsOf(site: Site, row: number, { balls, many, pages }: (typeof forms)[number]) {
+    const start = pages.take(2 * row + 1, many)
+    const all = pages.own.at
     const scale = site.matrix.getMaxScaleOnAxis()
     for (let b = 0; b < many; b++) {
+      const o = 4 * (start + b)
       bentPoint(from.fromArray(balls, 4 * b), site.habit)
         .applyMatrix4(site.matrix)
-        .toArray(all, 4 * b)
-      all[4 * b + 3] = scale * bendsBy * balls[4 * b + 3] + swings
+        .toArray(all, o)
+      all[o + 3] = scale * bendsBy * balls[4 * b + 3] + swings
     }
-    return all
+    pages.touch(start, start + many)
+    site.clusters.ready = 0
   }
   /** Make the next of them as small as they can be. */
-  function measure(near: Near, site: Site, { tree: { leaves }, order, many }: (typeof forms)[number]) {
-    const { balls } = near
-    const bend = bender(site.habit),
-      scale = site.matrix.getMaxScaleOnAxis() / 7000
-    const end = Math.min(many, near.measured + measuredAtOnce)
-    for (let b = near.measured; b < end; b++) {
+  function measure(site: Site, row: number, { tree, order, many, pages }: (typeof forms)[number]) {
+    const { ready } = site.clusters
+    const end = Math.min(many, ready + measuredAtOnce),
+      start = pages.begins(2 * row + 1)
+    const { at } = pages.own
+    const fit = fitted(site, tree)
+    for (let b = ready; b < end; b++) fit(order, b, 1, at, 4 * (start + b))
+    pages.touch(start + ready, start + end)
+    site.clusters.ready = end
+  }
+  /** Writes down the smallest ball of a bunch whose leaves are so much larger than in full. */
+  function fitted({ habit, matrix }: Site, { leaves }: Tree) {
+    const bend = bender(habit),
+      scale = matrix.getMaxScaleOnAxis() / 7000
+    return (order: Uint16Array, b: number, swell: number, to: Float32Array, o: number) => {
       extent.makeEmpty()
       for (let k = 0; k < bunch; k++) {
-        const o = 20 * order[b * bunch + k]
+        const q = 20 * order[b * bunch + k]
         from
-          .set(leaves.getInt16(o, true), leaves.getInt16(o + 2, true), leaves.getInt16(o + 4, true))
+          .set(leaves.getInt16(q, true), leaves.getInt16(q + 2, true), leaves.getInt16(q + 4, true))
           .divideScalar(2000)
-        extent.expandByPoint(bend(from).applyMatrix4(site.matrix))
+        extent.expandByPoint(bend(from).applyMatrix4(matrix))
         from.toArray(bent, 3 * k)
       }
-      extent.getCenter(from).toArray(balls, 4 * b)
+      extent.getCenter(from).toArray(to, o)
       let reach = 0
       for (let k = 0; k < bunch; k++) {
         const [dx, dy, dz] = [bent[3 * k] - from.x, bent[3 * k + 1] - from.y, bent[3 * k + 2] - from.z]
-        const size = scale * leaves.getUint16(20 * order[b * bunch + k] + 6, true)
+        const size = swell * scale * leaves.getUint16(20 * order[b * bunch + k] + 6, true)
         reach = Math.max(reach, Math.sqrt(dx * dx + dy * dy + dz * dz) + size)
       }
-      balls[4 * b + 3] = reach + swings
+      to[o + 3] = reach + swings
     }
-    near.measured = end
   }
-  /** Works out where the first bunches of a tree far off are, so many at most. Tells how many. */
+  /**
+   * Works out the balls of the first bunches of a tree far off, so many at most. Tells how many.
+   * Until then the ball of the whole tree stands for each.
+   */
   function placeFar(
     site: Site,
-    { tree: { leaves }, far }: (typeof forms)[number],
+    row: number,
+    { tree, far, layers, pages }: (typeof forms)[number],
     some: number,
     most: number,
   ) {
-    const own = (site.far ??= { at: new Float32Array(5 * some), ready: 0 })
-    if (own.at.length < 5 * some) {
-      const longer = new Float32Array(5 * some)
-      longer.set(own.at)
-      own.at = longer
+    const page = 2 * row
+    const had = pages.room(page)
+    if (!had) site.far.ready = 0
+    const start = pages.take(page, some)
+    const { at } = pages.own
+    const room = pages.room(page)
+    for (let b = had; b < room; b++) at.set(site.ball, 4 * (start + b))
+    if (had < room) pages.touch(start + had, start + room)
+    const begin = site.far.ready,
+      end = Math.min(some, begin + most)
+    if (end <= begin) return 0
+    const fit = fitted(site, tree)
+    let layer = 0
+    for (let b = begin; b < end; b++) {
+      while (layers[layer] <= b) layer++
+      // Fewer leaves are larger ones, as the finish has it, and most so when a layer is new. So
+      // its balls fit however near the tree comes.
+      const least = layer ? (layers[layer - 1] * bunch) / tree.count : crownShare(Infinity)
+      fit(far, b, (0.95 * least) ** -0.46, at, 4 * (start + b))
     }
-    const begin = own.ready
-    own.ready = Math.min(some, begin + most)
-    if (own.ready === begin) return 0
-    const bend = bender(site.habit),
-      scale = site.matrix.getMaxScaleOnAxis() / 7000
-    for (let b = begin; b < own.ready; b++) {
-      extent.makeEmpty()
-      let size = 0
-      for (let k = 0; k < bunch; k++) {
-        const o = 20 * far[b * bunch + k]
-        from
-          .set(leaves.getInt16(o, true), leaves.getInt16(o + 2, true), leaves.getInt16(o + 4, true))
-          .divideScalar(2000)
-        extent.expandByPoint(bend(from).applyMatrix4(site.matrix))
-        from.toArray(bent, 3 * k)
-        size = Math.max(size, leaves.getUint16(o + 6, true))
-      }
-      extent.getCenter(from).toArray(own.at, 5 * b)
-      let reach = 0
-      for (let k = 0; k < bunch; k++)
-        reach = Math.max(
-          reach,
-          Math.hypot(bent[3 * k] - from.x, bent[3 * k + 1] - from.y, bent[3 * k + 2] - from.z),
-        )
-      own.at[5 * b + 3] = reach
-      own.at[5 * b + 4] = scale * size
-    }
-    return own.ready - begin
-  }
-  function inOrder({ balls, bunches, ordered }: Near) {
-    for (let k = 0; k < bunches.length; k++) {
-      const b = 4 * ((bunches[k] >> 1) & 2047)
-      for (let c = 0; c < 4; c++) ordered[4 * k + c] = balls[b + c]
-    }
+    pages.touch(start + begin, start + end)
+    site.far.ready = end
+    return end - begin
   }
   // The level of every cluster of a tree, each from its own distance. Leaves behind
   // others count as further away, by how much of the crown lies between.
@@ -1158,7 +1159,7 @@ export function plantCrowns(
     }
     for (let i = 1; i < starts.length; i++) starts[i] += starts[i - 1]
     next.set(starts)
-    for (let b = 0; b < many; b++) near.bunches[next[near.level[b]]++] = 4096 * row + 2 * b + 1
+    for (let b = 0; b < many; b++) near.bunches[next[near.level[b]]++] = 4096 * row + 2048 + b
   }
 
   return (
@@ -1191,7 +1192,7 @@ export function plantCrowns(
     // One tree at a time, so that no picture waits for a whole avenue.
     let measuring = true
     for (const form of forms) {
-      const { sites, batches, pick, trees, many, tree } = form
+      const { sites, batches, pick, trees, many, tree, pages } = form
       const near = forPool ? form.nearPool : form.near
       const row = trees.image.data as Float32Array
       const arm = pick(visitor)
@@ -1209,17 +1210,13 @@ export function plantCrowns(
       }
       if (same && !form.rough) continue
       form.rough = false
+      // Pictures that need nothing new don't count, or one who rests would lose what is in use.
+      const turn = ++form.turn
       const counts = batches.map(() => 0),
         moved = batches.map(() => false)
       for (const batch of batches) batch.sent = 0
       const room = (batch: (typeof batches)[number], some: number) => {
         const list = batch.leaves.geometry.getAttribute('bunchAt') as T.InstancedBufferAttribute
-        const need = 4 * (batch.sent + some)
-        if (batch.within.at.length < need) {
-          const longer = new Float32Array(2 * need)
-          longer.set(batch.within.at)
-          batch.within.at = longer
-        }
         if (batch.sent + some <= list.count) return list.array as Float32Array
         const longer = new Float32Array(2 * (batch.sent + some))
         longer.set(list.array)
@@ -1232,6 +1229,9 @@ export function plantCrowns(
       }
       for (const [n, site] of sites.entries()) {
         const { matrix, hidden, habit, box, shown: actual, beside } = site
+        // All lists are made anew here, so nothing names these pages any more.
+        if (turn - site.far.used > keptFor) pages.drop(2 * n)
+        if (turn - site.clusters.used > keptFor) pages.drop(2 * n + 1)
         // Its wood is asked for before a turn of the head shows it. The card leaves it out until
         // then. Otherwise a tree close by stood without its trunk for a second.
         const stem = (i: number) => {
@@ -1275,45 +1275,25 @@ export function plantCrowns(
           near.delete(site)
           const { layers } = form
           const need = (f * tree.count) / bunch
-          const enough = layers.findIndex((end) => end >= need)
-          const layer = enough < 0 ? layers.length - 1 : enough
-          const some = layers[layer]
+          const some = layers.find((end) => end >= need) ?? layers[layers.length - 1]
           const list = room(batches[i], some)
-          if (!site.far || site.far.ready < some) {
-            placing -= placeFar(site, form, some, placing)
-            if (site.far!.ready < some) form.rough = true
+          site.far.used = turn
+          if (site.far.ready < some || !pages.room(2 * n)) {
+            placing -= placeFar(site, n, form, some, placing)
+            if (site.far.ready < some) form.rough = true
           }
-          const { at: stands, ready } = site.far!
-          const { at } = batches[i].within,
-            [x, y, z, r] = site.ball
-          // Fewer leaves are larger ones, as the finish has it. A layer takes its largest, so
-          // that its balls stay as they are while the visitor walks and needn't be sent again.
-          const least = Math.min(f, layer ? (layers[layer - 1] * bunch) / tree.count : 0)
-          const swell = (0.95 * (least || f)) ** -0.46 + 0.6
-          for (let b = 0; b < some; b++) {
-            const o = 4 * batches[i].sent,
-              k = 5 * b,
-              known = b < ready
-            at[o] = known ? stands[k] : x
-            at[o + 1] = known ? stands[k + 1] : y
-            at[o + 2] = known ? stands[k + 2] : z
-            at[o + 3] = known ? stands[k + 3] + swell * stands[k + 4] + swings : r
-            list[batches[i].sent++] = 4096 * n + 2 * b
-          }
+          for (let b = 0; b < some; b++) list[batches[i].sent++] = 4096 * n + b
           continue
         }
+        site.clusters.used = turn
+        if (!pages.room(2 * n + 1)) ballsOf(site, n, form)
         let kept = near.get(site)
         if (!kept) {
-          const known = (forPool ? form.near : form.nearPool).get(site)
           kept = {
             eye: new T.Vector3(Infinity, 0, 0),
             zoom: 0,
             level: new Uint8Array(many),
-            // They lie in the same place for everybody.
-            balls: known?.balls ?? ballsOf(site, form),
-            measured: known?.measured ?? 0,
             bunches: new Float32Array(many),
-            ordered: new Float32Array(4 * many),
             from: new Uint16Array(crownLevels.length + 1),
           }
           near.set(site, kept)
@@ -1322,13 +1302,9 @@ export function plantCrowns(
           kept.eye.copy(eye)
           kept.zoom = zoom * veiled
           sort(kept, site, n, form)
-          inOrder(kept)
         }
-        if (kept.measured < many) {
-          if (measuring) {
-            measure(kept, site, form)
-            inOrder(kept)
-          }
+        if (site.clusters.ready < many) {
+          if (measuring) measure(site, n, form)
           measuring = false
           form.rough = true
         }
@@ -1342,22 +1318,22 @@ export function plantCrowns(
                   z = normal.z > 0 ? box.min.z : box.max.z
                 return normal.x * x + normal.y * y + normal.z * z + constant < 0
               })
-        const { ordered: stay, bunches } = kept
+        const { bunches } = kept
+        const { at: stay } = pages.own,
+          start = pages.begins(2 * n + 1)
         for (let i = 0; i < batches.length; i++) {
           const [a, z] = [kept.from[i], kept.from[i + 1]]
           if (a === z) continue
           const batch = batches[i]
           const list = room(batch, z - a)
-          const { at } = batch.within
           let { sent } = batch
           if (!cut.length) {
-            at.set(stay.subarray(4 * a, 4 * z), 4 * sent)
             list.set(bunches.subarray(a, z), sent)
             batch.sent += z - a
             continue
           }
           for (let k = a; k < z; k++) {
-            const b = 4 * k
+            const b = 4 * (start + (bunches[k] & 2047))
             let seen = true
             for (let c = 0; seen && c < cut.length; c++) {
               const { normal, constant } = cut[c]
@@ -1366,15 +1342,12 @@ export function plantCrowns(
                 -stay[b + 3]
             }
             if (!seen) continue
-            for (let c = 0; c < 4; c++) at[4 * sent + c] = stay[b + c]
             list[sent++] = bunches[k]
           }
           batch.sent = sent
         }
       }
-      for (const [i, { leaves, stems, habits, within, sent }] of batches.entries()) {
-        within.version++
-        within.used = 4 * sent
+      for (const [i, { leaves, stems, habits, sent }] of batches.entries()) {
         stems.count = counts[i]
         stems.visible = counts[i] > 0
         leaves.count = sent
