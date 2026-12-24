@@ -137,6 +137,10 @@ function line(seed, [least, most]) {
   }
 }
 
+// The background as it is drawn. Against it one sees best what sticks out of a shape, and
+// what is missing.
+const sky = (p, i) => [0x9f, 0xc4, 0xe0].every((v, k) => Math.abs(p[4 * i + k] - v) < 4)
+
 /** Where two pictures differ by more than a finger's breadth of an edge. */
 function judge(a, b, last) {
   const off = new Uint8Array(wide * high)
@@ -144,7 +148,9 @@ function judge(a, b, last) {
     off[i] = +[0, 1, 2].some((k) => Math.abs(a[4 * i + k] - b[4 * i + k]) > 32)
   // Only what is at least three dots across.
   const thick = new Uint8Array(off.length)
-  let sum = 0
+  let sum = 0,
+    stray = 0,
+    gone = 0
   for (let y = 1; y < high - 1; y++)
     for (let x = 1; x < wide - 1; x++) {
       let all = 1
@@ -152,6 +158,9 @@ function judge(a, b, last) {
         for (let i = -1; i <= 1; i++) all &= off[(y + j) * wide + x + i]
       thick[y * wide + x] = all
       sum += all
+      if (!all) continue
+      const [i, up] = [y * wide + x, sky(b, y * wide + x)]
+      if (up !== sky(a, i)) up ? stray++ : gone++
     }
   let largest = 0,
     at = []
@@ -184,7 +193,7 @@ function judge(a, b, last) {
     for (let i = 0; i < off.length; i++) if (last[0][i] === thick[i] && last[1][i] !== thick[i]) flips++
   last.push(thick)
   if (last.length > 2) last.shift()
-  return { thick: sum, largest, at, flips }
+  return { thick: sum, largest, at, flips, stray, gone }
 }
 
 const smooth = (t) => T.MathUtils.smoothstep(t, 0, 1)
@@ -245,7 +254,7 @@ export const cases = {
       return [-20 + 0.5 * k, 12 - 0.3 * k, 0.4 + 0.02 * k, 1.7 + 55 * up ** 2, -0.05 - 0.9 * up]
     },
   },
-  'a long walk with a nearly full store': {
+  'a long walk with a store too small': {
     frames: 260,
     room: 24 * MB,
     late: [2, 20],
@@ -259,9 +268,9 @@ export const cases = {
   'the window changes on the way': {
     frames: 80,
     at: (k) => [...circle(11, 0.03 * k), 0.05 * k, 1.7, 0],
-    step(k, { size }) {
+    async step(k, { size }) {
       if (k % 10 === 0)
-        size(
+        await size(
           ...[
             [480, 300],
             [300, 420],
@@ -394,7 +403,8 @@ export async function run(name, { seed = 1, only, behind = 3 } = {}) {
     now.renderer.shadowMap.needsUpdate ||= k % 6 === 0
     now.draw()
     const { rough, seen, missed, short } = joined.told()
-    const told = { rough, seen, missed, short, waits: joined.store().waits() }
+    const store = joined.store()
+    const told = { rough, seen, missed, short, waits: store.waits(), strain: +store.strain.toFixed(2) }
     pending.push({ k, told, picture: now.read() })
     files.next()
     await wait()

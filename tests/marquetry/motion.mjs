@@ -3,7 +3,9 @@
 //
 //   node tests/marquetry/motion.mjs [part of a name] [--seed=1] [--show=12,13] [--all]
 //
-// A frame is wrong if a patch of it differs from the same view drawn whole. --show saves
+// A frame is wrong if a patch of it differs from the same view drawn whole.
+// Late files always leave some frames rough: hold the sums before and after a change against
+// each other there. With all at hand none may be wrong. --show saves
 // frames as pictures: as drawn, as they should be and the difference. A seed gives the
 // same way and the same delays again. --all prints every frame.
 import { chromium } from 'playwright'
@@ -91,6 +93,10 @@ try {
         if (spans.at(-1)?.[1] === frame - 1) spans.at(-1)[1] = frame
         else spans.push([frame, frame])
       console.log('  frames ' + spans.map(([a, b]) => (a === b ? a : `${a} to ${b}`)).join(', '))
+      const sum = (key) => frames.reduce((n, frame) => n + frame[key], 0)
+      console.log(
+        `  in all ${sum('thick')} dots, ${sum('stray')} of them stick out into the sky and ${sum('gone')} let it through`,
+      )
       console.log('  worst ' + JSON.stringify({ ...worst, pictures: undefined }))
     }
     for (const { pictures, ...frame } of frames) {
