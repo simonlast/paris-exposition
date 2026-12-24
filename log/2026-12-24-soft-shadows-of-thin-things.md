@@ -1,0 +1,23 @@
+# Soft shadows of thin things: tried, not kept
+
+24 December 2026 · renderer
+
+A post casts a shadow whose edge is ragged close by, and cut off short where it should be soft, at the lantern.
+
+## Found
+
+- The width of the blur is asked at three points 7 cm around a dot (`far` in `sunShadow`, `src/renderer/shadow.ts`). Beside
+  a thin post they miss it, so the shadow is soft from within and hard from without. Close by, stairs of the map show, 2.3 cm
+  a step.
+
+## Did not work
+
+- One go of 48 samples in which each counts only what stands far enough to blur that wide, as the outermost that meets
+  anything tells the width. A post alone came out as a true sun draws it. But where a column, a cornice and a wall cast one
+  shadow together, their distances mix and bars of light show in plain shade. The width has to be found first, and all
+  samples then taken within it.
+
+## Open
+
+- More points that ask for the width, each ring as wide as the blur it stands for. First the place that was shown to be
+  bad has to be seen as it is live.
