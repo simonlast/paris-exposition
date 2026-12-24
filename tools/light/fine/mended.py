@@ -81,7 +81,9 @@ def mend(job):
 
 def main(folder, *healed):
     found = {}
-    for file in sorted(f for h in healed for f in glob.glob(f'{h}/**/heal-*.npz', recursive=True)):
+    # A square that was looked at again after a later trace counts only as it was seen last.
+    last = {os.path.basename(f): f for h in healed for f in glob.glob(f'{h}/**/heal-*.npz', recursive=True)}
+    for file in sorted(last.values()):
         z = np.load(file)
         for layer in range(3):
             if f'{layer}-x' not in z:
