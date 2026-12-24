@@ -19,7 +19,7 @@ Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-
 
 ## How to trace it
 
-A commit with `[trace walk light]` in its message starts "Trace the walk's light" on fifteen free Linux machines, eight at a time (`.github/workflows/fine.yml`), about three hours for the 130 squares in `plan.py`. `again.json` beside it names squares to trace anew after a change, and the run that the rest comes from. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. `check.py FOLDER` holds finished squares against light traced anew at what visitors look at, and lists the worst places. One square here, about ten minutes on four cores:
+A commit with `[trace walk light]` in its message starts "Trace the walk's light" on fifteen free Linux machines, eight at a time (`.github/workflows/fine.yml`), about three hours for the 130 squares in `plan.py`. `again.json` beside it names squares to trace anew after a change, and the run that the rest comes from. `outdated.py STORE` finds them: it holds every place against new light, because a new house also takes sky from places whose own shapes stayed as they were. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. `check.py FOLDER` holds finished squares against light traced anew at what visitors look at, and lists the worst places. One square here, about ten minutes on four cores:
 
     node tools/bounce.mjs
     python3 tools/light/fine/square.py X Z RUN/part
