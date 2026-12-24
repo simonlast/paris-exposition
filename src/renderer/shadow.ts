@@ -370,7 +370,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       const [goes, frames] = eye ? [8, 90] : [40, 2000]
       const whole = state.whole && (!!eye || state.exact)
       // How coarse the last part had to be is only forgotten some frames later.
-      const full = !eye && !state.exact && now.all > 30
+      const full = !eye && state.full && now.all > 30
       if (!whole && !full && now.goes < goes) {
         // What it lacks is on its way.
         if (!state.came && now.frames < frames) return true

@@ -2488,7 +2488,7 @@ export function joinParts(
       if (!views) return
       const seen = views.parts.get(camera)
       // It comes with the first part that is drawn.
-      if (!seen) return { known: false, whole: false, exact: true, came: true }
+      if (!seen) return { known: false, whole: false, exact: true, full: false, came: true }
       const { told } = seen
       const known = told.frame === told.chosen
       const { missed, rough, short, cut, strain } = told
@@ -2496,6 +2496,8 @@ export function joinParts(
         known,
         whole: known && !missed && !rough && !short,
         exact: strain === 1 && !cut,
+        // It would stay so if it was drawn again.
+        full: cut || store!.strain > 1,
         // What is rough and was not missed is on its way for somebody else.
         came: !seen.lacks() && (!rough || !!missed),
       }
