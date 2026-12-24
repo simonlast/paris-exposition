@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15, macos-26]
+        mac: [macos-15]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
       - run: npx playwright install chromium
-      - run: node tools/light/plate/draw.mjs .test/pictures --gpu --picture A46201 A46192S A45530 A46160
+      - run: node tools/light/plate/draw.mjs .test/pictures --gpu --picture A46192S A45530 A46160 A45553 A45551
       - uses: actions/upload-artifact@v7
         if: always()
         with:
