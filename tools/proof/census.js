@@ -4,7 +4,9 @@
 export async function census(draw, view, { most = 25, time = 1e5 } = {}) {
   const probe = window.renderProbe
   const { joined } = probe
-  const scene = joined.groups[0].mesh.parent
+  // Some groups are out of the scene, such as those of a place still on its way.
+  let scene = joined.groups.find(({ mesh }) => mesh.parent).mesh
+  while (scene.parent) scene = scene.parent
   let renderer
   const { onAfterRender } = scene
   scene.onAfterRender = (r) => void (renderer = r)
