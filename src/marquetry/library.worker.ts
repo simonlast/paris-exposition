@@ -1,6 +1,7 @@
 import { reader, readPieces, ready, type Piece } from './file.ts'
 import { fetcher, unpack } from './files.ts'
 import { openLibrary } from './library.ts'
+import { openShelf } from './shelf.ts'
 import { wishes } from './wishes.ts'
 
 // Fetches files of a library and reads steps from them, so that the page only has to hand
@@ -15,7 +16,8 @@ export type Ask =
 /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
 export type Answer = { id: number; pieces?: Piece[]; dropped?: true }
 
-const fetched = fetcher(48)
+const fetched = fetcher(96)
+const store = openShelf('marquetry')
 let files: string[] = []
 let library: ReturnType<typeof openLibrary> | undefined
 const readerOf = reader(128e6)
@@ -24,14 +26,22 @@ const post = (answer: Answer, move: Transferable[] = []) =>
   (self as unknown as Worker).postMessage(answer, move)
 
 // Files hold the rough steps first. Those of the whole scene come while nothing else is asked
-// for, so that a visitor who goes far in a moment finds them in the store of the browser.
+// for, so that a visitor who goes far in a moment finds them in the store.
 // A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
 const wanted = wishes(256)
 async function ahead(bytes: number) {
+  if (!(await store)) return
+  const { stock, stocked } = await library!
   for (let i = 1; i < files.length && bytes > 0; i++) {
+    const there = await stocked(i)
+    bytes -= there
+    if (there) continue
     while (wanted.busy()) await new Promise((done) => setTimeout(done, 100))
-    const answer = await fetch(files[i], { priority: 'low' })
-    bytes -= (await answer.arrayBuffer()).byteLength
+    const answer = await fetch(files[i], { priority: 'low', cache: 'no-store' })
+    if (!answer.ok) continue
+    const packed = new Uint8Array(await answer.arrayBuffer())
+    await stock(i, packed)
+    bytes -= packed.length
   }
 }
 self.onmessage = ({ data }: MessageEvent<Ask>) => {
@@ -42,6 +52,14 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
       keep: 128e6,
       spans: (i, from, to) => fetched(files[i], [from, to]),
       unpack,
+      kept: store.then(
+        (all) =>
+          all && {
+            has: (file, block, size) => all.has(`${files[file]} ${block}`, size),
+            get: (file, block, size) => all.get(`${files[file]} ${block}`, size),
+            put: (file, block, packed) => all.put(`${files[file]} ${block}`, packed),
+          },
+      ),
     })
     return
   }

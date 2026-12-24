@@ -111,3 +111,34 @@ test('Only the blocks that hold a piece are fetched, and neighbours come togethe
   away = false
   await same(0, end)
 })
+
+test('A file that came ahead is not fetched again', async () => {
+  const blocks = files.map((file, i) =>
+    i
+      ? Array.from({ length: Math.ceil(file.length / blockSize) }, (_, k) =>
+          gzipSync(file.subarray(k * blockSize, (k + 1) * blockSize)),
+        )
+      : [],
+  )
+  const begin = joined(laid.begin(blocks.map((some) => some.map(({ length }) => length))))
+  const store = new Map()
+  let asked = 0
+  const library = await openLibrary(async () => begin, {
+    spans: async (i, from, to) => (asked++, joined(blocks[i]).slice(from, to)),
+    unpack: async (bytes) => new Uint8Array(gunzipSync(bytes)),
+    kept: Promise.resolve({
+      has: (file, k, size) => store.get(`${file} ${k}`)?.length === size,
+      get: (file, k) => store.get(`${file} ${k}`),
+      put: (file, k, packed) => store.set(`${file} ${k}`, packed.slice()),
+    }),
+  })
+  // Half a file is none.
+  await library.stock(1, joined(blocks[1]).slice(9))
+  assert.equal(await library.stocked(1), 0)
+  for (let i = 1; i < files.length; i++) await library.stock(i, joined(blocks[i]))
+  assert.equal(await library.stocked(1), joined(blocks[1]).length)
+  const { source } = library.find(markOf(jobs[1]))
+  const { body } = cuts[1]
+  assert.ok(Buffer.from(await source(0, body.length)).equals(body))
+  assert.equal(asked, 0)
+})
