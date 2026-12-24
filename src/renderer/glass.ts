@@ -2,6 +2,7 @@ import * as T from 'three'
 import { reflectedCity } from '../kit.ts'
 import { reflectedGround } from '../ground.ts'
 import { reflectedRow } from './detail.ts'
+import { oppositeGLSL, oppositePictures } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
 import { takePanes } from './panes.ts'
 import { renderStatic } from './staticBatches.ts'
@@ -11,9 +12,9 @@ import { viewTarget } from './viewTarget.ts'
 // opposite, drawn from the eye's own mirror image, so the reflection is as
 // sharp as the view and moves as it should. Panes in one plane share a mirror.
 // Each mirror covers only the part of the picture its panes fill, at one texel
-// a pixel, whatever the distance.
+// a pixel. Small windows far away share a picture of the street opposite instead.
 
-type Pane = { mesh: T.InstancedMesh; index: number; corners: T.Vector3[]; box: T.Box3 }
+type Pane = { mesh: T.InstancedMesh; index: number; corners: T.Vector3[]; box: T.Box3; spot: number }
 type Sheet = {
   normal: T.Vector3
   // Distance of the foremost pane along the normal. Nothing behind it shows.
@@ -29,6 +30,10 @@ type Sheet = {
   light: string
   /** Something new stands in what it mirrors. */
   stale: boolean
+  /** Whether any of its glass is silvered. */
+  coat: boolean
+  /** How much of what it shows is its own mirror. The rest is the picture of the street. */
+  trust: number
   // How the eye stood then, and which panes were in view. Between two of them nothing
   // is drawn.
   eye: T.Matrix4
@@ -43,6 +48,20 @@ type Sheet = {
 const stepped = 0.6
 // Pixels across, below which a window is a glint of plain daylight.
 const least = 5
+// Pixels across, from which a window begins to show a mirror of its own, and from which it
+// shows nothing else. Below that it takes the picture of the street that its neighbours share.
+const own = [36, 72]
+// From here on it gets its first one as soon as a large window does.
+const plain = 160
+// A picture this many pixels behind beside an edge is worse than that of the street.
+const outlived = 40
+// Frames from one small mirror to the next while the eye moves, and to the next picture of
+// the street, both longer while large windows are drawn too. Each costs a pass through
+// the fair, however small it is.
+const pace = { mirror: 4, street: 2, crowded: 8 }
+// Large windows that may be drawn in one frame, those first whose picture is farthest off. The
+// others keep what they have until it is their turn.
+const atOnce = 3
 // A nearer window that still waits for its picture mirrors dim surroundings instead, as
 // under trees or between houses. Plain daylight made it shine like a lamp.
 const dim = 0.12
@@ -55,6 +74,9 @@ const samples = { ...viewTarget, resolveDepthBuffer: false }
 // is how many pixels may be missing beside an edge, and how far the eye may have gone for each
 // metre to the glass. A true mirror drawn in turn with 19 others was farther off than this.
 const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 1, gone: 0.03 } }
+// That is for silvered glass. Clear glass seen head-on sends back a sixteenth of the light, and
+// what is wrong in it is as faint. So there a large window may lag by up to these times as much.
+const faint = { missing: 8, gone: 4 }
 // What stands opposite is taken to be between this far from the glass and that.
 const opposite = [3, 60]
 // Pixels that a picture reaches past its panes, for what comes into them on the way.
@@ -63,7 +85,10 @@ const spareEdge = 40
 // A pixel takes about 36 bytes on the card.
 const remembered = 4e6
 
-const vertexShader = `attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
+const vertexShader = `#ifdef OPPOSITE
+attribute float opposed;flat varying float spot;
+#endif
+attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 void main(){
   mat4 m=modelMatrix*instanceMatrix;
   at=(m*vec4(position,1.)).xyz;
@@ -73,6 +98,9 @@ void main(){
   st=uv;
   // Silvered glass carries a 1 at each corner. Clear panes leave it out.
   coat=silver;
+  #ifdef OPPOSITE
+    spot=opposed;
+  #endif
   // No two panes hang quite alike.
   own=fract(sin(m[3].x*vec4(12.99,78.23,37.72,9.15)+m[3].z*vec4(39.35,11.14,83.16,51.71)+m[3].y*7.31)*43758.5453);
   gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);
@@ -80,7 +108,7 @@ void main(){
 // What flat and bent panes have in common. `ray` is where the glass looks and
 // `mirrored` what it finds there.
 const varyings = `varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
-uniform sampler2D surface;uniform vec3 daylight;uniform float shown,unseen;`
+uniform sampler2D surface;uniform vec3 daylight;uniform float shown;`
 const bend = `
   vec3 n=normalize(flatN);
   vec3 side=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
@@ -99,7 +127,7 @@ const bend = `
   vec3 sight=normalize(at-cameraPosition);
   vec3 ray=reflect(sight,normalize(n-side*tilt.x-rise*tilt.y));`
 const pane = `
-  mirrored=mix(daylight*unseen,min(mirrored,vec3(24.)),shown);
+  mirrored=min(mirrored,vec3(24.));
   // Open sky in glass is a pale grey veil that never tints what stands behind. In the plate
   // of MAX it is nearly white in the upper panes, with the towers opposite dark against it,
   // and the figures below stand clear.
@@ -129,9 +157,11 @@ const pane = `
 // Follows the ray through the picture until it goes behind something. Between where it leaves
 // the glass and where it is lost in the distance it runs along a straight line in the picture,
 // and its depth changes evenly on the way.
-const fragmentShader = `${varyings}uniform sampler2D reflection,depths;uniform mat4 project;uniform vec4 plane;uniform vec4 part;
+const fragmentShader = `${varyings}uniform sampler2D reflection,depths;uniform mat4 project;uniform vec4 plane;uniform vec4 part;uniform float trust;flat varying float spot;
+${oppositeGLSL}
 float deep(vec2 p){ return textureLod(depths,clamp(p*part.xy,part.zw,part.xy-part.zw),0.).r; }
-void main(){${bend}
+// What the window's own mirror shows, and in \`has\` whether that place is in it.
+vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
   // A pane set back from the shared plane keeps the direction of its ray.
   vec3 from=at-2.*(dot(at,plane.xyz)-plane.w)*plane.xyz;
   // It is followed as flat glass would send it. What the glass bends it by comes on top.
@@ -158,8 +188,23 @@ void main(){${bend}
   }
   // What stands behind that edge isn't in the picture. What shows next to it is the best guess.
   if(met<0.) met=hidden?beside:1.;
-  vec2 seen=clamp(mix(first.xy,last.xy,met)+.5*(bent.xy/bent.w-flat14.xy/flat14.w),vec2(0.),vec2(1.));
-  vec3 mirrored=texture2D(reflection,clamp(seen*part.xy,part.zw,part.xy-part.zw)).rgb;${pane}
+  vec2 seen=mix(first.xy,last.xy,met)+.5*(bent.xy/bent.w-flat14.xy/flat14.w);
+  vec2 rim=min(seen,1.-seen)*part.xy/part.zw;
+  has=smoothstep(-6.,0.,min(rim.x,rim.y));
+  return textureLod(reflection,clamp(seen*part.xy,part.zw,part.xy-part.zw),0.).rgb;
+}
+void main(){${bend}
+  vec3 mirrored=daylight;
+  if(shown>0.){
+    float has=0.,known=0.;
+    vec3 seen=trust>0.?mirror(sight,n,ray,has):vec3(0.);
+    has=trust>1.?1.:has*trust;
+    if(has<1.){
+      vec3 street=oppositeLight(at,ray,int(spot+.5),known);
+      seen=mix(mix(daylight*${dim.toFixed(3)},street,known),seen,has);
+    }
+    mirrored=mix(daylight,seen,shown);
+  }${pane}
 }`
 
 const v = new T.Vector3(),
@@ -199,12 +244,13 @@ function describe(mesh: T.InstancedMesh, index: number) {
           [min.x, max.y, min.z],
         ]
   ).map(([x, y, z]) => new T.Vector3(x, y, z).applyMatrix4(m))
-  return { facing, pane: { mesh, index, corners, box: new T.Box3().setFromPoints(corners) } }
+  return { facing, pane: { mesh, index, corners, box: new T.Box3().setFromPoints(corners), spot: 0 } }
 }
 
-const flatGlass = (surface: T.Texture, daylight: T.Color) =>
+const flatGlass = (surface: T.Texture, daylight: T.Color, street: Street['uniforms']) =>
   new T.ShaderMaterial({
     name: 'shop window',
+    defines: { OPPOSITE: 1 },
     transparent: true,
     depthWrite: false,
     vertexShader,
@@ -217,16 +263,33 @@ const flatGlass = (surface: T.Texture, daylight: T.Color) =>
       plane: { value: new T.Vector4() },
       part: { value: new T.Vector4() },
       shown: { value: 0 },
-      unseen: { value: 1 },
+      trust: { value: 0 },
       daylight: { value: daylight },
+      ...street,
     },
   })
+
+type Street = ReturnType<typeof oppositePictures>
+// The panes of a shape, each of which knows the spot whose picture it shares.
+function withSpots(shape: T.BufferGeometry, panes: Pane[]) {
+  const g = new T.BufferGeometry()
+  g.name = shape.name
+  g.index = shape.index
+  Object.assign(g.attributes, shape.attributes)
+  g.boundingBox = shape.boundingBox
+  g.setAttribute(
+    'opposed',
+    new T.InstancedBufferAttribute(new Float32Array(panes.map((p) => p.spot)), 1),
+  )
+  return g
+}
 
 // Sort every pane of a scene into planes, once it is built. `glass` is the
 // material that shops give their panes. A mesh marked `shopGlass` joins them,
 // whether it holds one pane an instance or many sheets in one shape.
 export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Texture, daylight: T.Color) {
   const sheets: Sheet[] = []
+  const street = oppositePictures()
   const taken = scene.children.flatMap((o) =>
     o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && o.userData.shopGlass ? takePanes(o) : [],
   )
@@ -242,7 +305,7 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
         (s) => s.normal.dot(facing) > 0.99995 && Math.abs(s.offset - offset) < stepped,
       )
       if (!sheet) {
-        const material = flatGlass(surface, daylight)
+        const material = flatGlass(surface, daylight, street.uniforms)
         sheet = {
           normal: facing,
           offset,
@@ -253,6 +316,8 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
           looked: 0,
           light: '',
           stale: false,
+          coat: false,
+          trust: 0,
           eye: new T.Matrix4(),
           lens: 0,
           shows: new Set(),
@@ -261,6 +326,8 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
         }
         sheets.push(sheet)
       }
+      pane.spot = street.spotFor({ middle: pane.box.getCenter(new T.Vector3()), normal: facing })
+      sheet.coat ||= mesh.geometry.hasAttribute('silver')
       sheet.offset = Math.max(sheet.offset, offset)
       sheet.panes.push(pane)
       sheet.box.union(pane.box)
@@ -268,12 +335,13 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
     }
     scene.remove(mesh)
   }
+  street.ready()
   for (const s of sheets) {
     s.material.uniforms.plane.value.set(...s.normal.toArray(), s.offset)
     const shapes = new Map<T.BufferGeometry, Pane[]>()
     for (const p of s.panes) shapes.set(p.mesh.geometry, [...(shapes.get(p.mesh.geometry) ?? []), p])
     for (const [shape, panes] of shapes) {
-      const mesh = new T.InstancedMesh(shape, s.material, panes.length)
+      const mesh = new T.InstancedMesh(withSpots(shape, panes), s.material, panes.length)
       mesh.name = 'shop window'
       panes.forEach((p, i) => {
         p.mesh.getMatrixAt(p.index, m)
@@ -284,13 +352,14 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
       scene.add(mesh)
     }
   }
-  return sheets
+  return Object.assign(sheets, { street })
 }
+type Sheets = Sheet[] & { street: Street }
 
 // Windows so far away that they are a glint of plain daylight, whatever stands opposite. From
 // the air that is nearly every one, so all of one shape are drawn at once. Only where the
 // visitor stands decides which they are, so nothing changes when the eye turns.
-export function glints(scene: T.Scene, sheets: Sheet[]) {
+export function glints(scene: T.Scene, sheets: Sheets) {
   const dull = new Set<Sheet>()
   const shapes = new Map<T.BufferGeometry, { s: Sheet; p: Pane }[]>()
   for (const s of sheets)
@@ -301,7 +370,12 @@ export function glints(scene: T.Scene, sheets: Sheet[]) {
     }
   const [first] = sheets
   const material =
-    first && flatGlass(first.material.uniforms.surface.value, first.material.uniforms.daylight.value)
+    first &&
+    flatGlass(
+      first.material.uniforms.surface.value,
+      first.material.uniforms.daylight.value,
+      sheets.street.uniforms,
+    )
   const sets = [...shapes].map(([shape, panes]) => {
     const mesh = new T.InstancedMesh(shape, material, panes.length)
     mesh.name = 'shop windows far away'
@@ -487,7 +561,8 @@ export type WindowUpdate = {
   opening?: boolean
   hidden?: (box: T.Box3) => boolean
 }
-export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
+export function windowMirrors(scene: T.Scene, sheets: Sheets) {
+  const { street } = sheets
   const farOnes = glints(scene, sheets)
   const mirror = new T.PerspectiveCamera()
   mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false
@@ -565,10 +640,24 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
   // How large the largest pane looks, as metres across by metres away.
   const span = (panes: Pane[], from: T.Vector3) =>
     Math.max(...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)))
+  // How far a large window may lag, by the share of the light that its glass sends back to the
+  // eye. The slanted look into the farthest pane gets the most.
+  function bearing(s: Sheet, panes: Pane[], from: T.Vector3) {
+    if (s.coat) return lag.large
+    let strong = 0
+    for (const { box } of panes) {
+      const straight = Math.abs(box.getCenter(middle).sub(from).normalize().dot(s.normal))
+      const face = 0.03 + 0.97 * (1 - Math.min(1, straight)) ** 5
+      strong = Math.max(strong, (2 * face) / (1 + face))
+    }
+    const more = (most: number) => T.MathUtils.clamp(0.5 / strong, 1, most)
+    return { missing: lag.large.missing * more(faint.missing), gone: lag.large.gone * more(faint.gone) }
+  }
   const foldOver = (s: Sheet) => (p: T.Vector3) =>
     corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
   type Job = {
     s: Sheet
+    small: boolean
     box: T.Box2
     pixels: number
     must: boolean
@@ -576,9 +665,12 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
     wrong: number
     parts: T.Box2[]
     panes: Pane[]
-    shown: number
   }
   let due: Job[] = [],
+    // The half of a picture of the street that is drawn in this frame.
+    half: number | undefined,
+    // Frames since the last small mirror, and since the last picture of the street.
+    since = { mirror: 0, street: 0 },
     left = false
   const sights: T.Frustum[] = []
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
@@ -588,15 +680,21 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
     const rests = last.equals(eye.matrixWorld)
     last.copy(eye.matrixWorld)
     let dull = false
+    half = undefined
+    since.mirror++
+    since.street++
     const { width, height } = renderer.domElement
     const from = place.setFromMatrixPosition(eye.matrixWorld).clone(),
       lens = eye.projectionMatrix.elements
     const jobs: Job[] = []
+    const ask = (panes: Pane[]) => {
+      for (const p of panes) street.want(p.spot, p.box.getCenter(middle), from, frame)
+    }
     // A still picture shows even these with what they mirror.
-    const plain = farOnes(from, still ? Infinity : eye.projectionMatrix.elements[5] * height * 0.5)
+    const glint = farOnes(from, still ? Infinity : eye.projectionMatrix.elements[5] * height * 0.5)
     for (const s of sheets) {
       s.material.visible = false
-      if (plain.has(s)) continue
+      if (glint.has(s)) continue
       if (from.dot(s.normal) - s.offset < 0.01) continue
       const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
       if (!panes.length) continue
@@ -618,13 +716,18 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       if (!parts.length) continue
       const across = span(panes, from) * lens[5] * height * 0.5
       s.material.visible = true
-      s.looked = frame
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
-      const shown = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
-      s.material.uniforms.shown.value = shown
-      s.material.uniforms.unseen.value = 1
+      const { shown, trust } = s.material.uniforms
+      shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
       if (across < least && !still) continue
+      const most = still ? 1 : T.MathUtils.smoothstep(across, own[0], own[1])
+      if (most < 1) ask(panes)
+      if (!most) {
+        trust.value = s.trust = 0
+        continue
+      }
+      s.looked = frame
       const fresh = s.light === light
       image.setFromMatrixPosition(mirror.matrixWorld)
       const whole = fresh && panes.every((p) => covers(p.corners, fold, clip, s.held, screen, image))
@@ -639,11 +742,21 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       const shift = tall / Math.max(near, 1e-3)
       // And how far the nearest of it against the farthest, which its depth can't make good.
       const [close, away] = opposite,
-        bears = small ? lag.small : lag.large
+        bears = small ? lag.small : bearing(s, panes, from)
       const parted = tall * (1 / (near + close) - 1 / (near + away))
       if (anew) s.stale = true
       const kept = whole && !s.stale && !still && s.lens === lens[5] * height
-      if (kept && panes.every((p) => s.shows.has(p))) {
+      // A large one is drawn at once. A small one fades in, and out if its picture outlives.
+      const holds = fresh && parted < outlived
+      s.trust = small ? T.MathUtils.clamp(s.trust + (holds ? 0.1 : -0.1), 0, 1) : 1
+      if (!fresh) s.trust = 0
+      // Above 1 it never asks for the street, not even where its picture ends.
+      trust.value = !small && whole ? 2 : Math.min(most, s.trust)
+      if (small && s.trust < 1) {
+        dull = true
+        if (most === 1) ask(panes)
+      }
+      if (kept && (small || panes.every((p) => s.shows.has(p)))) {
         if (!turned && !moved) continue
         if (small && shift < 0.25 && turned < 0.12) continue
         if (
@@ -656,35 +769,57 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
           continue
         }
       }
-      // Large windows are drawn at each step. Small ones may lag by a few.
-      if (!fresh && small && !still) {
-        s.material.uniforms.shown.value = 0
-        s.material.uniforms.unseen.value = T.MathUtils.lerp(1, dim, shown)
-      }
+      // Large windows are drawn at each step. Small ones wait for their turn, and show the
+      // street meanwhile wherever their picture has nothing.
       jobs.push({
         s,
+        small,
         box: part,
         pixels: w * h,
-        must: still || !small || (fresh && !whole),
-        wrong: fresh ? parted + 20 * turned + (s.stale ? 1 : 0) : 1e3,
+        must: still || !small || (!fresh && across > plain),
+        wrong: fresh ? parted + 20 * turned + (s.stale ? 1 : 0) + (whole ? 0 : 100) : 1e3,
         parts,
         panes: drawn,
-        shown,
       })
     }
-    const waiting = jobs
-      .filter((j) => !j.must)
-      .sort((a, b) => b.wrong * b.pixels ** 0.5 - a.wrong * a.pixels ** 0.5)
-    const must = jobs.filter((j) => j.must)
-    due = [...must, ...waiting.slice(0, opening ? 0 : rests ? 2 : 1)]
-    left = dull || due.length < jobs.length
+    const byNeed = (a: Job, b: Job) => b.wrong * b.pixels ** 0.5 - a.wrong * a.pixels ** 0.5
+    const waiting = jobs.filter((j) => !j.must).sort(byNeed)
+    const large = jobs.filter((j) => j.must).sort(byNeed)
+    const must = large.slice(0, still ? Infinity : atOnce)
+    // Until its turn comes a large one shows the street where it has nothing of its own.
+    for (const { s, panes } of large.slice(must.length))
+      if (s.material.uniforms.trust.value < 2) ask(panes)
+    // One small thing at a time, unless the eye rests.
+    let room = opening || still ? 0 : rests ? 2 : 1
+    const crowded = must.length > 0 && !rests
+    const next = still ? undefined : street.due(light, from)
+    if (
+      next !== undefined &&
+      room &&
+      (rests || since.street >= (crowded ? pace.crowded : pace.street))
+    ) {
+      half = next
+      since.street = 0
+      room--
+    }
+    if (rests || since.mirror >= (crowded ? pace.crowded : pace.mirror))
+      due = [...must, ...waiting.slice(0, room)]
+    else due = must
+    if (due.length > must.length) since.mirror = 0
+    const fading = street.settle(light)
+    left = dull || fading || next !== undefined || due.length < jobs.length
     due.forEach(({ s, box }, i) => {
       behind(eye, s.normal, s.offset, mirror)
       narrow(mirror, box, s.normal, s.offset)
       clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
       ;(sights[i] ??= new T.Frustum()).setFromProjectionMatrix(clip)
     })
-    const many = due.length
+    let many = due.length
+    if (half !== undefined) {
+      street.aim(half, mirror)
+      clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+      ;(sights[many++] ??= new T.Frustum()).setFromProjectionMatrix(clip)
+    }
     if (!many) return
     return (box: T.Box3) => {
       for (let i = 0; i < many; i++) if (sights[i].intersectsBox(box)) return true
@@ -692,19 +827,22 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
     }
   }
   // Draws them, and tells whether another frame would still sharpen something.
-  function reflect({ renderer, scene, eye, light }: WindowUpdate) {
+  function reflect({ renderer, scene, eye, light, still }: WindowUpdate) {
     const { width, height } = renderer.domElement
-    for (const { s, box, pixels, parts, panes, shown } of due) {
+    for (const { s, small, box, pixels, parts, panes } of due) {
       behind(eye, s.normal, s.offset, mirror)
-      // Between two windows of a row stands a wall. Skip what only it could show.
-      parts.forEach((part, i) => {
-        narrow(mirror, part, s.normal, s.offset)
-        clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-        ;(views[i] ??= new T.Frustum()).setFromProjectionMatrix(clip)
-        behind(eye, s.normal, s.offset, mirror)
-      })
+      // Between two windows of a row stands a wall. Skip what only it could show. A small one
+      // is drawn whole, so that a window which comes from behind something finds its part.
+      if (!small)
+        parts.forEach((part, i) => {
+          narrow(mirror, part, s.normal, s.offset)
+          clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+          ;(views[i] ??= new T.Frustum()).setFromProjectionMatrix(clip)
+          behind(eye, s.normal, s.offset, mirror)
+        })
       const looks = views.slice(0, parts.length)
-      paneMasks.set(mirror, (b) => looks.some((f) => f.intersectsBox(b)))
+      if (small) paneMasks.delete(mirror)
+      else paneMasks.set(mirror, (b) => looks.some((f) => f.intersectsBox(b)))
       narrow(mirror, box, s.normal, s.offset)
       const scale = Math.min(1, Math.sqrt(1.9e6 / pixels))
       const w = Math.max(8, Math.min(2048, Math.ceil(((box.max.x - box.min.x) * width * scale) / 2))),
@@ -719,10 +857,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       u.project.value.copy(s.held)
       u.reflection.value = t.texture
       u.depths.value = t.depthTexture
-      // This may be the last frame for a while.
-      u.shown.value = shown
-      u.unseen.value = 1
       u.part.value.set(w / t.width, h / t.height, 0.5 / t.width, 0.5 / t.height)
+      if (!small || still) u.trust.value = 2
       s.light = light
       s.stale = false
       s.eye.copy(eye.matrixWorld)
@@ -733,17 +869,26 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       renderer.setRenderTarget(null)
       forget()
     }
+    if (half !== undefined) {
+      paneMasks.delete(mirror)
+      street.draw(renderer, scene, mirror, half, light)
+    }
+    half = undefined
     due = []
     return left
   }
   // Something new stands in the fair. Look again in every window, even from the same spot.
-  const renew = () => sheets.forEach((s) => (s.stale = true))
+  const renew = () => {
+    for (const s of sheets) s.stale = true
+    street.renew()
+  }
   return Object.assign(reflect, { plan, renew })
 }
 // How far past the screen a mirror is drawn, in halves of the screen.
 const ahead = new T.Vector2(0.3, 0.12),
   edge = new T.Vector2(),
-  image = new T.Vector3()
+  image = new T.Vector3(),
+  middle = new T.Vector3()
 const corner3 = new T.Vector3(),
   place = new T.Vector3(),
   low = new T.Vector2(),
@@ -797,7 +942,7 @@ void main(){${bend}
   float across=(meets.x-at.z)/(abs(ray.z)<1e-3?1e-3:ray.z);
   float below=(at.y-meets.y)/max(1e-3,-ray.y);
   float d=min(across>0.?across:40.,min(below,40.));
-  vec3 mirrored=textureCube(around,at+ray*d-centre).rgb;${pane}
+  vec3 mirrored=mix(daylight*${dim.toFixed(3)},textureCube(around,at+ray*d-centre).rgb,shown);${pane}
 }`,
     uniforms: {
       around: { value: target.texture },
@@ -806,7 +951,6 @@ void main(){${bend}
       centre: { value: camera.position },
       meets: { value: new T.Vector2(opposite, ground) },
       shown: { value: 0 },
-      unseen: { value: dim },
     },
   })
   const bounds = new T.Sphere(camera.position, 3),
