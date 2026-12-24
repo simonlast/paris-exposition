@@ -3,7 +3,7 @@
 Prints `x z` for each square of one machine, or the shares of all. The city around the fair is seen from
 afar only and keeps the live light.
 
-After a change to the scene, or a machine that was lost, `again.json` names a finished run and the
+After a change of shapes, or a machine that was lost, `again.json` names a finished run and the
 squares to trace anew: {"run": 123, "squares": [[14, 10]]}. The rest comes from that run. Without the
 file everything is traced. What is mended then (heal.py) are all squares of 134 m that hold one of them.
 """
