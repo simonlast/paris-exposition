@@ -14,6 +14,7 @@ import time
 import numpy as np
 
 import common as C
+from air import air
 from coarser import coarser
 from common import S, many, settle, smooth
 from layers import BLOCK, ORIGIN, SIDE, WIDE, needed, parted, said, values, write
@@ -94,12 +95,19 @@ def main(x, z, out, paths=64):
     eyes = stands(lo, hi, 85)
     tell(len(eyes), 'places to stand')
 
+    quarters = {(i, j): (2 * x + i, 2 * z + j) for i in (0, 1) for j in (0, 1)}
+    rays = air(lo[[0, 2]], quarters, out) if len(eyes) else 0
+    tell('air', round(rays / 1e6, 2), 'MB')
+
     ids1, clipped1, dims1, at, nn, ok = tiles_of(own, lo, hi, 0.1)
+    # Boughs, wires and rails high up are too thin for the difference to layer 2 to show.
+    height = lo[1] + (ids1 // 6 // dims1[2] % dims1[1]) * 0.7
+    thin = (height > 5) & (ok.reshape(-1, 64).mean(1) < 0.4)
     tell('layer 1:', len(ids1), 'tiles', int(ok.sum()), 'spots')
     one, ok1, dark1 = traced(ids1, dims1, lo, 0.1, at, nn, ok, paths)
     # Its shadows are drawn four times finer where one can see them from the ground.
     from_far = seen(at, nn, ok, eyes, 85) if len(eyes) else np.zeros(len(ids1), bool)
-    one = lend(unbury(edges_of(one, only=from_far), ok1, dark1), clipped1)
+    one = lend(unbury(edges_of(one, only=from_far & (height > NEAR - 0.7) & ~thin), ok1, dark1), clipped1)
     tell('layer 1 done')
 
     zero = None
@@ -130,9 +138,12 @@ def main(x, z, out, paths=64):
             np.savez_compressed(f'{out}/2-{x}-{z}', cells=c.astype('i4'), way=way.astype('i1'), V=V.astype('f2'))
         else:
             say, known = said(c, way, above, V)
-            k = np.flatnonzero(needed(V, say, known) | (edge >= 0))
+            keep = needed(V, say, known) | (edge >= 0)
+            if layer == 1:
+                keep &= ~np.isin(tiles['ids'], ids1[thin])
+            k = np.flatnonzero(keep)
             listed += write(out, layer, c[k], way[k], V[k], edge[k], tiles['sun'])
-            tell('layer', layer, 'keeps', len(k), 'of', len(c), 'edges', int((edge >= 0).sum()))
+            tell('layer', layer, 'keeps', len(k), 'of', len(c), 'edges', int((edge[k] >= 0).sum()))
         above = c, way, V
     np.save(f'{out}/list-{x}-{z}', np.array([[*s['at'], s['tiles'], s['edges'], s['bytes']] for s in listed]))
     tell('to load', round(sum(s['bytes'] for s in listed) / 1e6, 2), 'MB, held', round(sum(s['held'] for s in listed) / 1e6, 1), 'MB')

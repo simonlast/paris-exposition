@@ -38,12 +38,12 @@ export function beamsPass(
     vec3 way=turned*vec3(ray.xy*st+ray.zw,-1.);
     float slant=length(way);
     way/=slant;
-    // Only the part of the ray that lies in the box.
+    // Only the part of the ray between the lowest and the highest air. Along the ground the
+    // squares of air repeat, farther off than a ray goes.
     vec3 back=1./mix(way,vec3(1e-5),lessThan(abs(way),vec3(1e-5)));
-    vec3 a=(low-eye)*back,b=(low+size-eye)*back;
-    vec3 near=min(a,b),far=max(a,b);
-    float from=max(0.,max(near.x,max(near.y,near.z)));
-    float to=min(min(z*slant,${reach.toFixed(1)}),min(far.x,min(far.y,far.z)));
+    float a=(low.y-eye.y)*back.y,b=(low.y+size.y-eye.y)*back.y;
+    float from=max(0.,min(a,b));
+    float to=min(min(z*slant,${reach.toFixed(1)}),max(a,b));
     if(to<=from){gl_FragColor=vec4(0.);return;}
     // Each pixel of a block of four by four starts at a place of its own.
     ivec2 at=ivec2(gl_FragCoord.xy)&3;

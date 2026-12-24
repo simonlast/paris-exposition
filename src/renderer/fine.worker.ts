@@ -75,8 +75,19 @@ async function unpacked(bytes: Uint8Array) {
   return new Uint32Array(await new Response(raw).arrayBuffer())
 }
 
+async function air({ url }: Ask) {
+  const response = await fetch(url)
+  if (!response.ok) throw Error(`${response.status}`)
+  const raw = response.body!.pipeThrough(new DecompressionStream('gzip'))
+  return new Uint8Array(await new Response(raw).arrayBuffer())
+}
+
 onmessage = async ({ data }: MessageEvent<Ask>) => {
   try {
+    if (data.at[0] === 3) {
+      const all = await air(data).catch(() => air(data))
+      return postMessage({ at: data.at, air: all }, { transfer: [all.buffer] })
+    }
     const square = await read(data).catch(() => read(data))
     const { index, light, hue, edge } = square
     postMessage(square, { transfer: [index.buffer, light.buffer, hue.buffer, edge.buffer] })

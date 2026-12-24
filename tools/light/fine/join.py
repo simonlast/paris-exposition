@@ -27,11 +27,14 @@ def main(out):
         none = np.full(len(cells), -1)
         for s in write(out, 2, cells.astype('i8'), way.astype('i8'), V.astype('f4'), none, np.zeros((0, 29, 29), 'u1')):
             listed.append([*s['at'], s['tiles'], s['edges'], s['bytes']])
+    # Squares of air have the number 3 for a layer.
+    for file in glob.glob(f'{out}/air-*.fine'):
+        listed.append([3, *map(int, re.findall(r'-(\d+)', os.path.basename(file))), 0, 0, os.path.getsize(file)])
     low, high = done.min(0), done.max(0) + 1
     within = [float(ORIGIN[a] + s[i] * side) for s in (low, high) for i, a in ((0, 0), (1, 2))]
     with open(f'{out}/fine.json', 'w') as file:
         json.dump(dict(origin=ORIGIN.tolist(), side=SIDE, low=LOW, stops=STOPS, within=within, squares=listed), file)
-    for layer in range(3):
+    for layer in range(4):
         own = [s for s in listed if s[0] == layer]
         print('layer', layer, len(own), 'squares', sum(s[3] for s in own), 'tiles', round(sum(s[5] for s in own) / 1e6, 1), 'MB')
 

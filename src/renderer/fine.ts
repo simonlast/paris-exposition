@@ -35,13 +35,13 @@ let plan: Plan | undefined
 const block = 8
 const wide = 12
 // How near the eye each layer is asked for. It is fetched some way ahead of that.
-const reach = [38, 85, 400]
-const ahead = 14
+const reach = [30, 70, 400, 45]
+const ahead = 10
 // The pictures. Index: a texel for each square, then rows that squares take. Light: 512 tiles
 // a row. More: colour and direction of the same tiles, and below them the edges of the sun.
 const indexSize = [2048, 512]
-const lightSize = [4096, 4096]
-const moreSize = [4096, 4096]
+const lightSize = [4096, 8192]
+const moreSize = [4096, 6144]
 const squareRows = 4
 const hueRows = lightSize[1] / 8 / 2
 const edgeStart = hueRows * 4
@@ -77,29 +77,32 @@ export const fineUnit = 1.23 * skyNow
 
 // The sun in the air, kept only where something close by cuts it off: under a roof's edge,
 // between leaves, beside a wall. Open air holds nothing here, so no veil lies over the view.
-export type FineAir = { lo: number[]; size: number[]; dims: number[] }
-export let sunlitAir: (FineAir & { map: T.Data3DTexture }) | undefined
+// Four by four squares lie around the eye. They repeat, so that a new one takes the place of
+// the one that is farthest off. tools/light/fine/air.py makes them.
+const airAcross = 120
+const airUp = 60
+const airCell = 0.28
+export const airSpan = [4 * airAcross * airCell, airUp * airCell, 4 * airAcross * airCell]
+export let sunlitAir: { lo: number[]; size: number[]; map: T.Data3DTexture } | undefined
 
 const home = () => './light/fine/' + fineName
 export async function loadFine() {
   if (!fineName) return
-  const [list, box, air] = await Promise.all(
-    ['/fine.json', '/air.json', '/air.bin'].map((end) => arrive(home() + end)),
-  )
+  const list = await arrive(home() + '/fine.json')
   if (!list.ok) throw Error('Cannot load the fine light')
   plan = (await list.json()) as Plan
   fineUniforms.fineIndex.value = picture(indexSize, T.RGBAIntegerFormat, 'RGBA32UI', true)
   fineUniforms.fineTiles.value = picture(lightSize, T.RGFormat, 'RG8')
   fineUniforms.fineMore.value = picture(moreSize, T.RGBAFormat, 'RGBA8')
-  if (!box.ok || !air.ok) return
-  const where = (await box.json()) as FineAir
-  const [w, h, d] = where.dims
-  const beams = new T.Data3DTexture(new Uint8Array(await air.arrayBuffer()), w, h, d)
-  beams.format = T.RedFormat
-  beams.magFilter = beams.minFilter = T.LinearFilter
-  beams.unpackAlignment = 1
-  beams.needsUpdate = true
-  sunlitAir = { ...where, map: beams }
+  if (!plan.squares.some(([layer]) => layer === 3)) return
+  const size = 4 * airAcross
+  const map = new T.Data3DTexture(new Uint8Array(size * airUp * size), size, airUp, size)
+  map.format = T.RedFormat
+  map.magFilter = map.minFilter = T.LinearFilter
+  map.wrapS = map.wrapR = T.RepeatWrapping
+  map.unpackAlignment = 1
+  map.needsUpdate = true
+  sunlitAir = { lo: [plan.origin[0], -5.5, plan.origin[2]], size: airSpan, map }
 }
 
 /** Free rows of a picture. */
@@ -177,7 +180,10 @@ export function fineWalk(renderer: T.WebGLRenderer) {
   const worker = new Worker(new URL('./fine.worker.ts', import.meta.url), { type: 'module' })
   const held = new Map<string, Held>()
   const asked = new Set<string>()
-  const wide_ = (layer: number) => side * 2 ** layer * block * wide
+  // Squares that found no room, until the visitor has gone some steps.
+  const refused = new Set<string>()
+  let when = [1e9, 1e9]
+  const wide_ = (layer: number) => side * 2 ** (layer % 3) * block * wide
   const far = ([layer, x, z]: number[], ex: number, ez: number) => {
     const w = wide_(layer)
     const dx = Math.max(origin[0] + x * w - ex, ex - origin[0] - (x + 1) * w, 0)
@@ -209,11 +215,44 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     if (one.edge[0] >= 0) room.edge.give(one.edge[0], one.edge[1])
     held.delete(key(one.at))
   }
+  // The square of air that stands at each of the sixteen places.
+  const airs = new Map<number, string>()
+  const slotOf = ([, x, z]: number[]) => (x % 4) + (z % 4) * 4
+  const blow = (at: number[], data: Uint8Array) => {
+    if (!sunlitAir) return
+    renderer.initTexture(sunlitAir.map)
+    const card = (properties.get(sunlitAir.map) as { __webglTexture: WebGLTexture }).__webglTexture
+    state.bindTexture(gl.TEXTURE_3D, card)
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+    const [x, z] = [(at[1] % 4) * airAcross, (at[2] % 4) * airAcross]
+    gl.texSubImage3D(
+      gl.TEXTURE_3D,
+      0,
+      x,
+      0,
+      z,
+      airAcross,
+      airUp,
+      airAcross,
+      gl.RED,
+      gl.UNSIGNED_BYTE,
+      data,
+    )
+    airs.set(slotOf(at), key(at))
+    window.dispatchEvent(new Event('picture'))
+  }
+  const still = new Uint8Array(airAcross * airUp * airAcross)
   let eye = [0, 0],
     wanted = 0
-  worker.onmessage = ({ data }: MessageEvent<FineSquare & { failed?: string }>) => {
+  worker.onmessage = ({ data }: MessageEvent<FineSquare & { failed?: string; air?: Uint8Array }>) => {
     asked.delete(key(data.at))
-    if (data.failed) return console.warn('Light of a place is missing', data.failed)
+    if (data.air) return blow(data.at, data.air)
+    if (data.failed) {
+      refused.add(key(data.at))
+      return console.warn('Light of a place is missing', data.failed)
+    }
     const counts = {
       index: data.index.length / 4 / indexSize[0],
       light: Math.ceil(data.tiles / 512),
@@ -235,6 +274,7 @@ export function fineWalk(renderer: T.WebGLRenderer) {
       light = index[0] < 0 ? index : take('light')
     if (light[0] < 0) {
       if (index[0] >= 0) room.index.give(index[0], index[1])
+      refused.add(key(data.at))
       return
     }
     window.dispatchEvent(new Event('picture'))
@@ -271,19 +311,37 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     /** Before each frame. Sends at most about a megabyte, or all of it at once behind the poster. */
     follow(x: number, z: number, all = false) {
       eye = [x, z]
+      if (Math.hypot(x - when[0], z - when[1]) > 6) {
+        when = eye
+        refused.clear()
+      }
       for (const one of held.values()) if (far(one.at, x, z) > reach[one.at[0]] + ahead * 2.5) leave(one)
+      // Air that is no longer near goes, or it would stand in the place of another.
+      for (const [slot, name] of airs) {
+        const at = name.split(',').map(Number)
+        if (far(at, x, z) < reach[3]) continue
+        blow(at, still)
+        airs.delete(slot)
+      }
       // The coarse layers first: they answer for everything while the finer ones come.
       if (asked.size < 4) {
         const next = squares
-          .filter((s) => far(s, x, z) < reach[s[0]] + ahead)
-          .filter((s) => !held.has(key(s.slice(0, 3))) && !asked.has(key(s.slice(0, 3))))
-          .sort((a, b) => b[0] - a[0] || far(a, x, z) - far(b, x, z))
+          .filter((s) => far(s, x, z) < reach[s[0]] + (s[0] < 3 ? ahead : 0))
+          .map((s) => s.slice(0, 3))
+          .filter(
+            (s) =>
+              !held.has(key(s)) &&
+              !asked.has(key(s)) &&
+              !refused.has(key(s)) &&
+              airs.get(slotOf(s)) !== key(s),
+          )
+          .sort((a, b) => (b[0] % 3) - (a[0] % 3) || far(a, x, z) - far(b, x, z))
         const now = next.slice(0, 4 - asked.size)
         wanted = next.length - now.length
-        for (const s of now) {
-          const at = s.slice(0, 3)
+        for (const at of now) {
           asked.add(key(at))
-          worker.postMessage({ at, url: `${base}${at.join('-')}.fine`, row: indexSize[0] })
+          const name = at.join('-').replace(/^3-/, 'air-')
+          worker.postMessage({ at, url: `${base}${name}.fine`, row: indexSize[0] })
         }
       }
       for (const one of held.values())

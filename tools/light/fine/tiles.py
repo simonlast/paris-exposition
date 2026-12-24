@@ -131,6 +131,12 @@ def edges_of(z, FINE=29, rays=48, only=None):
     p, n = at[sees] + nn[sees] * .012, nn[sees]; wide = float(z['h']) / 4
     with mp.get_context('fork').Pool(4) as pool: e = np.concatenate(pool.map(disc, [(p[a:a + 20000], n[a:a + 20000], wide, a, rays) for a in range(0, len(p), 20000)], chunksize=1))
     T = np.zeros((len(ok), 1), 'f4'); T[sees, 0] = e; T = spread(T.reshape(-1, FINE, FINE, 1), ok.reshape(-1, FINE, FINE), 20)[..., 0]
+    # A soft edge needs no finer spots: where the tile's own can say it, they do.
+    M = T[:, ::4, ::4]; u = np.linspace(0, 7, FINE); i = np.minimum(u.astype(int), 6); f = (u - i).astype('f4'); need = np.zeros(len(T), bool)
+    for a in range(0, len(T), 20000):
+        m = M[a:a + 20000]; m = m[:, i] * (1 - f)[:, None] + m[:, i + 1] * f[:, None]; m = m[:, :, i] * (1 - f) + m[:, :, i + 1] * f
+        need[a:a + 20000] = (np.abs(m - T[a:a + 20000]) > .2).mean((1, 2)) > .04
+    z['T'] = z['T'].copy(); z['T'][k, ..., 0] = M; k, T = k[need], T[need]
     print('edges cross', len(k), 'of', len(s), 'tiles,', len(p), 'spots', round(time.time() - t), 's', flush=True)
     z['crossed'], z['sun'] = k, (T * 255 + .5).astype('u1'); return z
 def edges(out): np.savez(out, **edges_of(np.load(out)))

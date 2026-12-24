@@ -1,0 +1,99 @@
+name: Trace the walk's light
+# The stored light of the walk (docs/baked-walk-light.md), square by square on eighteen free
+# Linux machines, about an hour. Start it with a commit on any branch that has
+# [trace walk light] in its message and changes a file named below, or by hand once this file
+# is on main. The artifact "walk-light" then holds the files that the page loads.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['src/**', 'tools/**', '.github/workflows/fine.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PARTS: 18
+jobs:
+  scene:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace walk light]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: CHROME_PATH=$(which google-chrome) node tools/bounce.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: walk-light-scene
+          include-hidden-files: true
+          path: .test/bounce
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+  trace:
+    needs: scene
+    strategy:
+      # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            tools
+            src/bounceGrid.json
+          sparse-checkout-cone-mode: false
+      - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
+      - uses: actions/download-artifact@v8
+        with:
+          name: walk-light-scene
+          path: .test/bounce
+      - run: |
+          python3 tools/light/fine/plan.py $PARTS ${{ matrix.part }} > .test/share
+          while read x z; do
+            echo "== $x $z"
+            python3 tools/light/fine/square.py $x $z $PWD/.test/fine
+          done < .test/share
+      - uses: actions/upload-artifact@v7
+        with:
+          name: walk-light-part-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/fine
+          compression-level: 0
+          retention-days: 3
+          overwrite: true
+  join:
+    needs: trace
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            tools
+            src/bounceGrid.json
+          sparse-checkout-cone-mode: false
+      - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: walk-light-part-*
+          merge-multiple: true
+          path: .test/fine
+      - run: |
+          python3 tools/light/fine/join.py $PWD/.test/fine
+          rm .test/fine/*.np[yz]
+          du -sh .test/fine
+      - uses: actions/upload-artifact@v7
+        with:
+          name: walk-light
+          include-hidden-files: true
+          path: .test/fine
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
