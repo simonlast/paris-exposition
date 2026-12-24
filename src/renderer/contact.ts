@@ -1,4 +1,4 @@
-import { dayLight, exposureGLSL, filmGLSL, globalLook } from '../look.ts'
+import { dayLight, exposureGLSL, filmGLSL, globalLook, walkAir, walkSky } from '../look.ts'
 import type { LightPlate } from '../lightPlates.ts'
 import { daylight } from '../daylight.ts'
 import { renderStatic } from './staticBatches.ts'
@@ -143,6 +143,7 @@ export function contactPass() {
     // The city beyond the fair recedes as the eye climbs.
     outside: { value: surroundings() },
     recession: { value: 0 },
+    skyHeld: { value: 1 },
     solarDirection: { value: new T.Vector3(0, 1, 0) },
     cloudCover: { value: 0 },
     turned: { value: new T.Matrix3() },
@@ -557,6 +558,7 @@ export function contactPass() {
     } else uniforms.sun.value.set(0, 0, 1, 0)
     uniforms.walk.value = Number(walk)
     uniforms.recession.value = walk ? risen(camera.position.y) : 0
+    uniforms.skyHeld.value = walk ? heldSky(walkAir) : 1
     uniforms.turned.value.setFromMatrix4(camera.matrixWorld)
     uniforms.eye.value.copy(camera.position)
     // From the air crowns and shaded roofs fill most of the view, and a photographer
@@ -643,13 +645,17 @@ export function contactPass() {
       uniforms.crisp.value = 0
       uniforms.steady.value = target.texture
     }
-    uniforms.beaming.value = walk && beams ? dust * clear : 0
+    // The eye opens in a room, and what little dust shines there lay over it as a grey veil.
+    uniforms.beaming.value = walk && beams && housed.value < 0.9 ? dust * clear * (1 - housed.value) : 0
     if (uniforms.beaming.value > 0) beams!.render(renderer, screen, width, height)
     renderer.setRenderTarget(null)
     renderer.render(quad, screen)
     probe?.end()
   }
 }
+
+/** How bright the walk's sky or air is drawn. Rooms keep the older film, and with it the older sky. */
+export const heldSky = (out = walkSky) => (fineName ? T.MathUtils.lerp(out, 1, housed.value) : 1)
 
 const look1 = (name: 'key' | 'adapt' | 'hold') => globalLook[name].toFixed(5)
 

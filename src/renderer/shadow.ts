@@ -953,7 +953,7 @@ function bindFade(
     const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))), offSun(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.), solarDirection))`
-    // Where the light was traced ahead, no map of shadows is read at all.
+    // Where the light was traced ahead, no map of shadows is read, but for walls close by.
     const fine = `
       vec4 fineGot = vec4(0.);
       float fineKnown = 0.;
@@ -967,8 +967,17 @@ function bindFade(
             if (fineKnown <= 0.) fineKnown = fineLight(${point} - vec3(0., .1, 0.), vec3(0., 1., 0.), fineGot);
           }
         #elif !defined(CROWN_LIGHT)
-          fineKnown = fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
+          // Rooms keep their own probes, which know their lamps and were judged by their photographs.
+          float ownRoom = inRoom(${point}, nonPerturbedNormal * mat3(viewMatrix));
+          if (ownRoom < 1.) fineKnown = (1. - ownRoom) * fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
         #endif
+      #endif
+      // Fluting and beading are finer than the stored spots, and close up their edges of sun came out
+      // as dashes. There the crisp map draws them. The ground is flat and keeps what is stored,
+      // and so do the blades that stand on it, and trunks with their flecks of sun (FINE_FLECKS).
+      float fineSun = fineKnown;
+      #if !defined(FINE_TURF) && !defined(FINE_FLECKS)
+        if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
       #endif
     `
     return (
@@ -976,7 +985,7 @@ function bindFade(
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `fineKnown >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineKnown)`,
+        `fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
       )
     )
   }

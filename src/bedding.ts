@@ -2916,6 +2916,8 @@ const always = (
     dim.set([shades[k], 0, 0, full], 4 * i)
   })
   mesh.geometry.setAttribute('dim', new T.InstancedBufferAttribute(dim, 4, true))
+  // As no leaf grows, only the wind carries it: .4 times .03 and .004 along each axis.
+  mesh.geometry.userData.moves = 0.016
   scene.add(mesh)
   return {
     /** Nothing of it is asked for from farther than this. */

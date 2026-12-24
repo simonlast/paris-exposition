@@ -10,6 +10,7 @@
 - Taking thousands of meshes out of the scene one by one looks each up in the list of all. They are now struck from it together.
 - **The surroundings are looked through in one go.** On a Mac 11 to 13 s lay between the first picture and the open door, in every version. The page waits there until what one sees on turning round is there a little coarser. The card looked for it in slices of 65,536 entries a picture, to keep the frames of a walk even, and a round took many pictures. Nobody sees those pictures yet, so the first rounds take everything. A round that found nothing missing now also counts if there has since been less room, not only if it is exactly the same. In the small scenes of `check:motion` a round fits in one picture anyway, so they open no sooner (after 136 pictures, as before) and stay right.
 - `holds.mjs` also says when each part of the opening began and how long it took. The wait before the door is told in three: first pictures, first view, surroundings.
+- **The first view's file holds only what the door waits for.** On the Mac mini it came out at 226 MB, with 1,000 MB on the card when the door opened: the list named every step that had come by then, also those that had only filled the wait. Now it names the steps without which something in view would be over two dots off, or something around the visitor four times rougher than it should be, and what those stand on. The door opens at the same mark (`soft` and `coarse` in `chooser.ts`), and the last fine steps, from two dots to one, come behind it. `makeFirst` says how much each mark would take.
 
 ## Did not work
 
@@ -18,5 +19,6 @@
 
 ## Open
 
+- How large that file is on a Mac. A container has too little room to say it: everything there stays six times coarser.
 - The same list on a Mac, for a first and a later visit. That the rounds were what took the 11 to 13 s is worked out from the code and not yet timed.
 - Moving found pieces to their places (1.1 s), and looking through all finishes for their pictures (0.4 s).
