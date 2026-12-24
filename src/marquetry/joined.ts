@@ -2487,7 +2487,9 @@ export function* joining(
       // sends fewer after them, or they pile up in one picture. Whoever draws no eye at all
       // gets shapes too.
       if (isEye(camera) || others > 20) {
-        store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
+        // A card that is held up takes nothing more in, and the page would stand still until it
+        // does. So shapes wait for it, and pictures go on with what is there.
+        if (!card || card.behind() < 48e6) store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
         others = 0
       } else others++
       pack()

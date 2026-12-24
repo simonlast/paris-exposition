@@ -77,6 +77,8 @@ export type Card = {
   submit(): void
   encoder(): GPUCommandEncoder
   after(then: () => void): void
+  /** Bytes handed over that the card has not worked through yet. */
+  behind(): number
   textureOf(picture: WebGLTexture): GPUTexture
   pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture
   drawIndirect(
@@ -2284,6 +2286,9 @@ export async function glOver(
     @fragment fn f(@builtin(position) p:vec4f)->@location(0) vec4f{let s=vec2i(textureDimensions(t));return vec4f(textureLoad(t,vec2i(i32(p.x),s.y-1-i32(p.y)),0).rgb,1.);}`,
   })
   let presenter: GPURenderPipeline | undefined
+  // What went to the card since the last picture, and what of older ones it still has to read.
+  let handed = 0,
+    unread = 0
   function present() {
     if (!encoder) return
     rest()
@@ -2311,6 +2316,11 @@ export async function glOver(
       p.end()
     }
     submit()
+    if (!handed) return
+    const bytes = handed
+    handed = 0
+    unread += bytes
+    void queue.onSubmittedWorkDone().then(() => (unread -= bytes))
   }
 
   // ---------------------------------------------------------------- sending pictures
@@ -2416,9 +2426,11 @@ export async function glOver(
     if (isDepth(p.format)) return once('Depth cannot be sent from memory')
     // The browser sends all it is given, also what lies before the offset.
     const rows = rowsPerImage * (d - 1) + h
+    const part = bytes.subarray(offset, Math.min(bytes.length, offset + rows * bytesPerRow))
+    handed += part.byteLength
     queue.writeTexture(
       { texture: p.gpu!, mipLevel: level, origin },
-      bytes.subarray(offset, Math.min(bytes.length, offset + rows * bytesPerRow)),
+      part,
       { bytesPerRow, rowsPerImage },
       [w, h, d],
     )
@@ -2530,6 +2542,7 @@ export async function glOver(
     b.version = ++ids
     const size = data.byteLength
     if (at % 4) return once('A write that does not start on four bytes')
+    handed += size
     const even = size & ~3
     if (even) queue.writeBuffer(b.gpu!, at, data as Any, 0, even)
     if (size > even) {
@@ -2636,6 +2649,7 @@ export async function glOver(
       },
       /** Called once the present work is handed over. */
       after: (then: () => void) => void later.push(then),
+      behind: () => handed + unread,
       /** What the card calls a picture. It is taken to be read before the next draw. */
       textureOf(picture: WebGLTexture) {
         const p = picture as Picture
