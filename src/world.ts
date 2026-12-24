@@ -63,6 +63,7 @@ import { again, unzip } from './arrive.ts'
 import { unzipBeside } from './beside.ts'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
+import { packAway } from './renderer/packAway'
 import { openSmall } from './renderer/pictures'
 import { contactPass } from './renderer/contact'
 import type { Match } from './matches'
@@ -342,6 +343,8 @@ export async function world(
   finishReady(renderer)
   if (over && joined) await sendAhead(renderer, scene)
   probe?.end()
+  // Every picture is on the card. From now on they shrink there.
+  const packing = opening && over && !probe?.spread ? packAway(over.pack, over.idle) : undefined
   renderer.setRenderTarget(null)
   // What the first view does without.
   const late = lateShapes(camera)
@@ -458,6 +461,7 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
+    packing?.frame()
     kept?.step(camera, canvas.height)
     late.step()
     selectEyeDetail(camera, !!lens)
