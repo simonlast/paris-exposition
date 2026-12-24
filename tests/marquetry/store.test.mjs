@@ -229,3 +229,25 @@ test('A view that does not fit ends the same, whichever way it was come to', asy
   }
   assert.equal(ends.size, 1, [...ends].join())
 })
+
+test('What stands around keeps enough to turn to, even where the view fills everything', async () => {
+  const limit = 2 ** 20
+  const store = storeOf(card(), 31, limit, true)
+  let heard = 0
+  const above = new Float64Array(notches + 1),
+    around = new Float64Array(notches + 1)
+  // The view would fill the store three times over, and gets smaller with every notch.
+  for (let k = 1; k <= notches; k++) above[k] = (3 * limit) / notches
+  // What is around needs a tenth of it to be a few times too coarse, and far more to be finer.
+  around.fill(limit / 10 / 31, 6).fill(limit, 0, 6)
+  store.reader = {
+    moved() {},
+    turned() {},
+    uses: () => false,
+    heard: () => ++heard,
+    wants: () => ({ above, floor: 1, around }),
+  }
+  for (let i = 0; i < 40; i++) store.load(4e6)
+  assert.ok(store.wide < 8, `${store.wide} times too coarse`)
+  assert.ok(store.read + store.around <= limit)
+})
