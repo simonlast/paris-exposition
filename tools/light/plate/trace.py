@@ -228,7 +228,7 @@ for ID in ids:
     tris, paint, leaf = gather(k), colours[k], leaves[k]
     many = len(k)
     del k
-    scene = embreeMesh.open_scene(tris)
+    scene = embreeMesh.open_scene(tris, compact=45e6)
     T, N = np.zeros((H, W, 2, 3), 'f4'), np.zeros((H, W, 3), 'f4')
     jobs = [(y, min(H, y + 4)) for y in range(0, H, 4)]
     with mp.get_context('fork').Pool(os.cpu_count()) as pool:

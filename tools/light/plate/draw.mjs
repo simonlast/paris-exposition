@@ -1,12 +1,11 @@
 // Draws photographs with the page and notes for every dot how far it is, whether it is a leaf
 // and how the page shades that leaf. trace.py starts its rays from there.
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
+// --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { chromium } from 'playwright'
-import { createServer } from 'vite'
 import { comparisonViews } from '../../../src/matches.ts'
+import { openStage } from '../../stage.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) =>
@@ -21,54 +20,52 @@ const ids = named.length
       .map((m) => m.id)
       .filter((_, i, all) => Math.floor((i * parts) / all.length) === part)
 const size = Number(option('size', 1400))
+const picture = args.includes('--picture')
 mkdirSync(folder, { recursive: true })
 
-const server = await createServer({
-  logLevel: 'silent',
-  server: { port: 5360, host: '127.0.0.1', hmr: false, ws: false, watch: null },
-  cacheDir: join(tmpdir(), 'plate-draw'),
-})
-await server.listen()
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME,
-  args: args.includes('--gpu')
-    ? ['--use-angle=metal', '--ignore-gpu-blocklist']
-    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-})
-const page = await browser.newPage({ viewport: { width: size, height: size } })
-page.setDefaultTimeout(1200000)
-page.on('pageerror', (e) => console.error(e.message))
 // The page keeps its buffers to itself, so these lines hand them out.
-const patches = [
-  [
-    'src/renderer/contact.ts',
+const patches = {
+  'src/renderer/contact.ts': [
     'renderer.render(quad, screen)',
     'renderer.render(quad, screen);globalThis.drawn={renderer,target,shade,quad,screen}',
   ],
-  ['src/world.ts', 'const stops = lens', 'globalThis.air=air;const stops = lens'],
+  'src/world.ts': ['const stops = lens', 'globalThis.air=air;const stops = lens'],
   // The light that is there already must not get in the way.
-  ['src/lightPlates.ts', 'export function lightPlate(id) {', 'export function lightPlate(id) {return;'],
-]
-for (const [file, from, to] of patches)
-  await page.route(
-    (u) => u.pathname.endsWith(file),
-    async (r) => {
-      const answer = await r.fetch()
-      const text = await answer.text()
-      if (!text.includes(from)) throw new Error('nothing to hand out in ' + file)
-      await r.fulfill({ response: answer, body: text.replace(from, to) })
+  ...(!picture && {
+    'src/lightPlates.ts': [
+      'export function lightPlate(id: string): LightPlate | undefined {',
+      'export function lightPlate(id: string): LightPlate | undefined {\n  if (id) return',
+    ],
+  }),
+}
+const { page, close } = await openStage({
+  width: size + 100,
+  height: size + 100,
+  gpu: args.includes('--gpu'),
+  plugins: [
+    {
+      name: 'plate-draw',
+      enforce: 'pre',
+      transform(code, id) {
+        const file = Object.keys(patches).find((f) => id.endsWith(f))
+        if (!file) return
+        const [from, to] = patches[file]
+        if (!code.includes(from)) throw new Error('nothing to hand out in ' + file)
+        return code.replace(from, to)
+      },
     },
-  )
-await page.addInitScript(() => {
-  window.asked = window.busy = 0
-  for (const name of ['fetch', 'createImageBitmap']) {
-    const plain = window[name].bind(window)
-    window[name] = (...a) => {
-      window.asked++
-      window.busy++
-      return plain(...a).finally(() => window.busy--)
+  ],
+  first: () => {
+    window.asked = window.busy = 0
+    for (const name of ['fetch', 'createImageBitmap']) {
+      const plain = window[name].bind(window)
+      window[name] = (...a) => {
+        window.asked++
+        window.busy++
+        return plain(...a).finally(() => window.busy--)
+      }
     }
-  }
+  },
 })
 const settled = async () => {
   await page.waitForLoadState('networkidle')
@@ -77,14 +74,9 @@ const settled = async () => {
     calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
   }
 }
-const url = server.resolvedUrls.local[0] + 'plate.html'
-await page.route(url, (r) =>
-  r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
-)
-await page.goto(url)
 await page.evaluate(async () => {
   const { start } = await import('/tools/locatePage.js')
-  window.locate = await start(document.querySelector('#view'))
+  window.locate = await start(window.view)
 })
 await settled()
 const said = () => Math.round(process.uptime()) + ' s'
@@ -98,6 +90,12 @@ for (const id of ids) {
     const now = await page.evaluate(() => window.asked)
     if (now === before) break
     before = now
+  }
+  if (picture) {
+    const { picture: url } = await page.evaluate(([v, l]) => window.locate(v, l), [view, size])
+    writeFileSync(join(folder, id + '.jpg'), Buffer.from(url.split(',')[1], 'base64'))
+    console.log(id, said())
+    continue
   }
   const parts = {}
   for (const [name, smoke, which] of [
@@ -171,5 +169,4 @@ for (const id of ids) {
   )
   console.log(id, w, h, said())
 }
-await browser.close()
-await server.close()
+await close()
