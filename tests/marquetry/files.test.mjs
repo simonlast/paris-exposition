@@ -52,3 +52,18 @@ test('A small part unpacked in one go is what the browser would make of it', asy
   assert.deepEqual(await unpackSmall(packed), file)
   assert.deepEqual(await unpackSmall(packed), await unpack(packed))
 })
+
+test('A part that never comes is given up and asked for again', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  let asked = 0
+  t.mock.method(globalThis, 'fetch', (_, { signal }) => {
+    if (asked++) return Promise.resolve(new Response('3456', { status: 206 }))
+    return new Promise((_, failed) => signal.addEventListener('abort', () => failed(signal.reason)))
+  })
+  // Node ends if only a timer of a signal is left.
+  const awake = setInterval(() => {}, 1000)
+  const got = await fetcher(1, async () => {}, 30)('parts', [3, 7])
+  clearInterval(awake)
+  assert.equal(Buffer.from(got).toString(), '3456')
+  assert.equal(asked, 2)
+})

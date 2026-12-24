@@ -3,6 +3,9 @@
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js'
 
 const pauses = [400, 1200, 3000]
+// An answer that never ends would hold up for ever whatever waits for it, and nobody would ask
+// again. After so many milliseconds it is given up like one that failed.
+const longest = 20000
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /**
@@ -23,12 +26,13 @@ export async function unpack(packed: BlobPart | ReadableStream<Uint8Array<ArrayB
  * Fetches and unpacks files, at most `most` at a time, in the order they are asked for. With
  * `span` it brings only the bytes from the first up to the second, still packed.
  */
-export function fetcher(most: number, pause = wait) {
+export function fetcher(most: number, pause = wait, patience = longest) {
   const line: (() => void)[] = []
   let busy = 0
   async function once(url: string, span?: [from: number, to: number]) {
     const headers = span && { Range: `bytes=${span[0]}-${span[1] - 1}` }
-    const answer = await fetch(url, { headers })
+    const signal = AbortSignal.timeout(span ? patience : 3 * patience)
+    const answer = await fetch(url, { headers, signal })
     if (!answer.ok || !answer.body) throw Error(`${answer.status} for ${url}`)
     if (!span) return unpack(answer.body as ReadableStream<Uint8Array<ArrayBuffer>>)
     const bytes = new Uint8Array(await answer.arrayBuffer())
