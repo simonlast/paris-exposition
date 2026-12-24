@@ -65,6 +65,30 @@ export async function drawPieces(canvas, context, read, wait) {
     // Some are turned left to right, and their triangles go the other way round.
     if (i % 4 > 1) mesh.scale.x *= -1
   }
+  // Shapes whose shader carries every vertex up and aside. They stand behind the wall from below
+  // its top to above it, so some show only because they are carried.
+  const carried = new T.MeshStandardMaterial({ color: 0x60a040, side: T.DoubleSide })
+  carried.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      'vec3 transformed=position+vec3(.35,1.6,0.);',
+    )
+  }
+  carried.customProgramCacheKey = () => 'carried'
+  // Half of them say how far for the whole shape, the others for each ball in it.
+  for (const half of [0, 1]) {
+    const bent = new T.TorusKnotGeometry(1, 0.35, 240, 24)
+    if (half) bent.userData.bends = () => 1.65
+    else bent.userData.moves = 1.65
+    const reeds = new T.InstancedMesh(bent, carried, 12)
+    for (let i = half; i < 24; i += 2)
+      reeds.setMatrixAt(
+        (i - half) / 2,
+        new T.Matrix4().makeTranslation((i % 8) * 1.6 - 12, 0.1 * i - 0.7, -11.8 - 2.6 * (i % 3)),
+      )
+    reeds.name = 'Carried by the shader'
+    scene.add(reeds)
+  }
   // Leaves that three.js draws by itself, most of them behind others. Their numbers come in
   // several forms, and their shader asks which copy and which vertex it has.
   const leaf = new T.SphereGeometry(0.3, 24, 16)
@@ -208,20 +232,29 @@ export async function drawPieces(canvas, context, read, wait) {
       if (!(showing > 0 && showing < triangles)) console.error('Nothing was left out')
     }
   }
-  // Who comes round the corner sees all of it in the first picture, not only from the next on:
+  // Who comes to another place sees all of it in the first picture, not only from the next on:
   // as much as if nothing was left out because it is hidden.
-  const leap = async (all) => {
+  const leap = async (all, from, to) => {
     if (window.renderProbe) Object.assign(window.renderProbe, { unsifted: all, unhidden: all })
-    stand(places[0])
+    stand(places[from])
     for (let i = 0; i < 6; i++) (draw(), await wait())
-    stand(places[3])
+    stand(places[to])
     draw()
     return read(wide, high)
   }
-  const [some, all] = [await leap(false), await leap(true)]
+  // Round the corner, and back before the wall, where what the shader carries stands above it.
+  for (const [from, to] of [
+    [0, 3],
+    [3, 0],
+  ]) {
+    const [some, all] = [await leap(false, from, to), await leap(true, from, to)]
+    let off = 0
+    for (let i = 0; i < some.length; i += 4) if ([0, 1, 2].some((k) => some[i + k] !== all[i + k])) off++
+    // Where two surfaces lie at the same depth, the one that the card lists last is seen, and that
+    // changes from picture to picture. Here one dot does so.
+    if (off > 3) console.error(`Something comes late into view: ${off} dots differ`)
+  }
   if (window.renderProbe) Object.assign(window.renderProbe, { unsifted: false, unhidden: false })
-  const off = some.filter((v, i) => v !== all[i]).length
-  if (off) console.error(`Something comes late into view: ${off} numbers differ`)
   // The room for what a shadow was drawn from is given back once it has long been there, and
   // the next one gets new room.
   if (joined.sunTold()) {
