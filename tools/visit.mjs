@@ -15,14 +15,16 @@ export async function visit({ module, call, before, word, say, width = 1280, hei
   })
   await server.listen()
   const path = process.env.CHROME ?? '/opt/pw-browsers/chromium'
+  // On a Mac its own graphics card draws, and only the whole Chromium reaches it.
+  const mac = process.platform === 'darwin'
   const browser = await chromium.launch({
-    ...(existsSync(path) ? { executablePath: path } : {}),
+    ...(existsSync(path) ? { executablePath: path } : mac ? { channel: 'chromium' } : {}),
     args: [
       '--enable-unsafe-webgpu',
-      '--enable-features=Vulkan',
-      ...(process.platform === 'darwin'
-        ? []
+      ...(mac
+        ? ['--use-angle=metal', '--ignore-gpu-blocklist']
         : [
+            '--enable-features=Vulkan',
             '--use-webgpu-adapter=swiftshader',
             '--use-angle=swiftshader',
             '--enable-unsafe-swiftshader',

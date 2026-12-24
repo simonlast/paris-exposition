@@ -24,6 +24,14 @@ A post casts a shadow whose edge is ragged close by, and cut off short where it 
   A lantern's shadow is soft all round and its post runs straight (`sunRing`). Held against the old one on a post, a
   railing, columns under a cornice and a ball. Leaves keep the three points, as they cover most of a picture.
 
+- **Straight edges under ledges.** The map holds a long edge as a stair, 2.3 cm high, and beside a ledge each step runs on for a
+  dozen dots: a saw of slanted teeth along whole houses. A blur of a few dots only softens it. `stairLine` follows the
+  step on which a dot lies to both its ends, 16 dots each way, and draws the line that the stair stands for. It costs about 25
+  looks at the map, only along crisp edges. The strip of light between a ledge and the shadow right under it is gone too.
+- Where that is not certain (a face the sun only grazes, a bar as thin as the map can tell) all stays as it was.
+- `check:webgpu` now draws the real shadows of the sun on a post and a wall, in both ways. Until now none of its pictures had
+  the fair's own shadow in it, so it passed while the Mac refused the ground's shaders.
+
 ## Did not work
 
 - One go of 48 samples in which each counts only what stands far enough to blur that wide, as the outermost that meets
@@ -34,3 +42,14 @@ A post casts a shadow whose edge is ragged close by, and cut off short where it 
 ## Open
 
 - What stands just about 7 m off lies between two widths, which shows as a faint line inside the rim.
+
+### Leaves are no ledges (11:35 UTC)
+
+- The straight edges of this morning followed every short edge of the map, also round the shadow of a leaf.
+  On a wall under trees the flecks of sun got stepped outlines and dark cracks, like a jigsaw. An edge is now
+  followed only where its step runs on for several dots, and less surely the shorter it is. A step whose two
+  ends turn the same way counts half, as on anything round. All else keeps the soft light of the map.
+  Ledges and posts are as straight as before.
+- **Why the check missed it:** the scene "the sun on a wall" never told the finish where the sun stands, so
+  every face counted as turned away and the new code did not run there at all. It has the sun's place now, and
+  leaves beside the wall. A scene for a new piece of shader must be looked at with that piece taken out as well.

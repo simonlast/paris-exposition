@@ -27,6 +27,14 @@ def without_specks(V, more=0.9):
     return np.where(fill - V > more, fill, V)
 
 
+def calm(V, dim=-2.6):
+    """In a dim place few paths find light, and spots differ by chance. There each takes the middle one of nine."""
+    P = np.pad(V, ((0, 0), (1, 1), (1, 1)), mode='edge')
+    nine = np.stack([P[:, i : i + V.shape[1], j : j + V.shape[2]] for i in range(3) for j in range(3)])
+    middle = np.median(nine, 0)
+    return np.where(middle < dim, middle, V)
+
+
 def mend(job):
     file, layer, parts = job
     with open(file, 'rb') as f:
@@ -44,15 +52,20 @@ def mend(job):
     at = np.arange(8)
     Y, X = (tile // row * 8)[:, None, None] + at[:, None], (tile % row * 8)[:, None, None] + at
     was = bright[Y, X] / 255 * STOPS + LOW, sun[Y, X] / 255
-    other = np.abs(V[..., 1] - was[0]) > STOP
+    # In the wide cubes of the coarser layers a wall shares its tile with what stands a step before or
+    # behind it. A few darker spots there belong to that and would be stains on the wall.
+    darker = was[0] - V[..., 1]
+    other = np.abs(darker) > STOP
+    if layer:
+        other &= (darker < 0) | (other.mean((1, 2)) > 0.25)[:, None, None]
     # A tile that is wrong in many places is taken whole, or its spots would not go together.
     other |= (other.mean((1, 2)) > 0.25)[:, None, None]
     turned = lit & (np.abs(V[..., 0] - was[1]) > SUN)
     bright[Y, X] = np.where(other, to_bytes((V[..., 1] - LOW) / STOPS), bright[Y, X])
     sun[Y, X] = np.where(turned, to_bytes(V[..., 0]), sun[Y, X])
     all_, blocks = len(bright) // 8, bright.reshape(len(bright) // 8, 8, row, 8).transpose(0, 2, 1, 3).reshape(-1, 8, 8)
-    calm = without_specks(blocks / 255 * STOPS + LOW)
-    bright = to_bytes((calm - LOW) / STOPS).reshape(all_, row, 8, 8).transpose(0, 2, 1, 3).reshape(bright.shape)
+    clean = calm(without_specks(blocks / 255 * STOPS + LOW))
+    bright = to_bytes((clean - LOW) / STOPS).reshape(all_, row, 8, 8).transpose(0, 2, 1, 3).reshape(bright.shape)
     # Colour and direction have every second spot, four pictures below each other.
     third = np.array([0, 2, 5, 7])
     tall, across = hue.shape[0] // 4, hue.shape[1] // 4
@@ -85,11 +98,15 @@ def main(folder, *healed):
     last = {os.path.basename(f): f for h in healed for f in glob.glob(f'{h}/**/heal-*.npz', recursive=True)}
     for file in sorted(last.values()):
         z = np.load(file)
+        own = [int(n) for n in os.path.basename(file)[5:-4].split('-')]
         for layer in range(3):
             if f'{layer}-x' not in z:
                 continue
             x, y, *rest = (z[f'{layer}-{key}'] for key in ('x', 'z', 'tile', 'edge', 'V', 'lit'))
             for at in np.unique(np.stack([x, y], 1), axis=0):
+                # A face on the very border may name a tile next door, which a later trace has numbered anew.
+                if tuple(at * 2**layer // 2) != ((own[0], own[1]) if layer < 2 else (own[0] // 2 * 2, own[1] // 2 * 2)):
+                    continue
                 k = np.flatnonzero((x == at[0]) & (y == at[1]))
                 found.setdefault((layer, *map(int, at)), []).append([r[k] for r in rest])
     jobs = [(f'{folder}/{l}-{x}-{z}.fine', l, parts) for (l, x, z), parts in found.items()]

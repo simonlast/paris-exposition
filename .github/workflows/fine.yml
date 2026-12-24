@@ -133,13 +133,12 @@ jobs:
             tools
             src/bounceGrid.json
           sparse-checkout-cone-mode: false
+      - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
       - run: |
           echo "run=$(tail -1 tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
-          [ ! -f tools/light/fine/again.json ] || pip install --break-system-packages numpy
           [ ! -f tools/light/fine/again.json ] ||
             [ -n "$(python3 tools/light/fine/plan.py ${{ strategy.job-total }} ${{ matrix.part }} mend)" ] ||
             echo "idle=1" >> "$GITHUB_ENV"
-      - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
       - if: "!env.idle"
         uses: actions/download-artifact@v8
         with:
@@ -169,6 +168,34 @@ jobs:
           compression-level: 0
           retention-days: 14
           overwrite: true
+  # How much sun reaches the leaves of each tree (crowns.py), from the scene of the last run in
+  # tools/publish/walk-light.txt. Only when the commit has [trace crowns].
+  crowns:
+    if: contains(github.event.head_commit.message, '[trace crowns]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            tools
+            src/bounceGrid.json
+          sparse-checkout-cone-mode: false
+      - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
+      - run: echo "run=$(tail -1 tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v8
+        with:
+          name: walk-light-scene
+          path: .test/bounce
+          run-id: ${{ env.run }}
+          github-token: ${{ github.token }}
+      - run: python3 tools/light/fine/crowns.py $PWD/.test/crowns
+      - uses: actions/upload-artifact@v7
+        with:
+          name: walk-light-crowns
+          include-hidden-files: true
+          path: .test/crowns/crowns.fine
+          retention-days: 14
   # Brings the light of the runs named in tools/publish/walk-light.txt, a line for each, the oldest first, to its home, next to the
   # shapes. Only when the commit has [send walk light]. No page asks for it before its list,
   # public/light/fine/fair/fine.json, is in a release.
@@ -189,6 +216,7 @@ jobs:
       - run: |
           bash tools/publish/parts.sh walk-light.txt walk-light-part parts
           bash tools/publish/parts.sh walk-light-healed.txt walk-light-healed healed
+          gh run download $(tail -1 tools/publish/walk-light-crowns.txt) --name walk-light-crowns --dir crowns
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -196,6 +224,7 @@ jobs:
       - run: pip install --break-system-packages numpy pillow
       - run: python3 tools/light/fine/join.py $PWD/fine $(ls -d $PWD/parts/*)
       - run: python3 tools/light/fine/mended.py $PWD/fine $(ls -d $PWD/healed/*)
+      - run: cp crowns/crowns.fine fine/
       - run: python3 tools/light/fine/name.py fine https://paris-exhibition-shapes.simonlast.org/light/ named
       - run: bash tools/publish/light.sh named/light
         env:
