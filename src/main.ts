@@ -178,6 +178,7 @@ function align(m: Match) {
   view = viewOf(m)
   plates.show(m)
   describe()
+  remember()
 }
 // Notes name other photographs. Going back returns to the same line.
 function follow(id: string) {
@@ -316,21 +317,29 @@ function update(dt: number) {
   nearest()
 }
 
-// Copying the address shares the view. Write it only at rest.
+// Copying the address shares the view. Write it only at rest. A view at rest is
+// drawn again while its pieces arrive, which must not put the writing off.
+let noted = ''
 function remember() {
+  const hash = address()
+  if (hash === noted) return
+  noted = hash
   clearTimeout(saved)
   saved = window.setTimeout(save, 500)
 }
-function save() {
-  clearTimeout(saved)
-  saved = 0
+function address() {
   const params = new URLSearchParams()
   if (matched) {
     params.set('match', matched.id)
     plates.save(params)
   } else if (zoom && !widening) params.set('fov', zoom.toFixed(2))
   const at = flying ? flying.to : view
-  const hash = bookmark({ index, view: at, site, screen }, params)
+  return bookmark({ index, view: at, site, screen }, params)
+}
+function save() {
+  clearTimeout(saved)
+  saved = 0
+  const hash = address()
   if (hash !== location.hash) history.replaceState(history.state, '', location.search + hash)
 }
 window.addEventListener('pagehide', save)
