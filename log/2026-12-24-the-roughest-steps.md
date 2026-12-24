@@ -46,3 +46,7 @@
 `check:motion` had two cases that begin while the loading page is still up. They count frames that nobody sees, so two more wait as the fair does, until little in view is rough and the surroundings are there, and then move. A walk past a trunk (111 frames) and a turn high up (61) are right in every frame. They are right even if no step stays for good, and so are the leaps with late files. The limit of 1,000 triangles a shape makes the cases that begin early worse (811,953 wrong dots past the trunk against 318,551 without it), yet costs only 17 MB of files and about 105 MB on the card instead of 1.3 GB. It stays, for slow lines.
 
 All 5,468 shapes against their originals: half are off by 0.11 or less, 99 of 100 by 0.85, the worst by 1.29. The worst are now bare trees whose twigs are missing, all within the outline of the tree. Two are still plainly poor: a pair of curtains of which one edge is left, and a gate with swings.
+
+## With far too little room
+
+Keeping what was read until room is found for it, instead of reading it again, did not help: 115 wrong frames of 261 instead of 107 on the long walk, 101 of 121 instead of 97 in the fast turns, and 9 % more and 4 % fewer wrong dots. One run each, no gain to see, so it is left out. The small valley then has 14 to 24 MB for its shapes. Whether the fair ever lacks room on the Mac (`strain` above 1) is being measured.
