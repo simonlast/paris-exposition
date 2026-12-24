@@ -2,6 +2,7 @@ import type * as T from 'three'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
+import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
 import { spent } from './handed.ts'
 
@@ -53,12 +54,6 @@ const urgent = 4
 const hurry = 2
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
-// When a view does not fit, everything gets coarser by whole notches of so much.
-const notch = 1.1
-export const notches = 36
-// What stands around the views has notches of its own, wide ones, as it has to do with whatever
-// room is left.
-export const wideNotch = 1.5
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
 // But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
@@ -69,9 +64,6 @@ const least = 0.25
 const gives = 2
 // After how many answers in a row a small excess counts.
 const lasts = 4
-/** The first notch at which nobody needs a step that is missed by so much. */
-export const notchOf = (by: number) =>
-  Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(notch) - 1e-6)))
 // The share of the room that views may fill. The rest is for what they needed a moment ago.
 const share = 0.94
 // After so many answers without room, though all should fit, it is taken for smaller.
@@ -150,9 +142,6 @@ export type Wants = {
   /** The same of the steps that only stand around the views, from each wide notch on. */
   around: Float64Array
 }
-/** How many notches coarser than it should be something is, where a notch is so many times. */
-export const notchBy = (by: number, size: number) =>
-  Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(size) - 1e-6)))
 /**
  * `bytes` is the most room it takes on the card. With `corners`, those of a piece
  * follow its vertices, two in every word, for a card that makes its own lists.
