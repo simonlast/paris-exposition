@@ -174,7 +174,10 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
           const [dx, dy, dz] = [Math.sin(turn) * flat, Math.cos(turn) * flat, Math.sin(lift)]
           const [sx, sy] = [(wide / 2) * Math.cos(turn), (-wide / 2) * Math.sin(turn)]
           // Lit as part of the plate, and a little by its own side of the twig.
-          const [nx, ny] = [-1.1 * dz * Math.sin(turn) + 0.35 * dx, -1.1 * dz * Math.cos(turn) + 0.35 * dy]
+          const [nx, ny] = [
+            -1.1 * dz * Math.sin(turn) + 0.35 * dx,
+            -1.1 * dz * Math.cos(turn) + 0.35 * dy,
+          ]
           s.index.push(
             put(px + sx, py + sy, pz, nx, ny, 0.5, 0.2),
             put(px + l * dx, py + l * dy, pz + l * dz, nx, ny, 0.8, 1),
@@ -1032,7 +1035,8 @@ export const crownShare = (distance: number) => {
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
 // chestnut and the four that were traced from plates.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
+export const speciesOf = (form: number) =>
+  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1]
 const clippedCone = 6
@@ -1320,7 +1324,7 @@ export function plantCrowns(
         mesh.boundingSphere = extent.getBoundingSphere(new T.Sphere())
         scene.add(mesh)
       }
-      leaves.userData.trees = trees
+      Object.assign(leaves.userData, { trees, crown })
       leaves.name = `Trees ${form} · ${blade}`
       stems.name = `Trees ${form} · wood`
       return { leaves, stems, habits, sent: 0, slots: new Array<T.Matrix4 | undefined>(sites.length) }

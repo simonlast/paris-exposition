@@ -936,9 +936,9 @@ function exposure(id: string): {
     case 'ign-D-117_0035':
       return { sun: paris(282, 15.1), haze: 0.1, strength: 5.4, sky: 0.8, environment: 0.66 }
     default:
-      // 15 July, a quarter past four in the afternoon by the clocks of 1925, sun 43 degrees
-      // up in the west. Simon chose it on 23 December 2026 from six lights. Change
-      // bounceGrid.json with the strengths, and trace all light again.
-      return { sun: paris(196, 15.2), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
+      // 21 June, half past nine in the morning by the clocks of 1925, an hour ahead of the
+      // time here, the sun 43 degrees up in the east. Simon chose it on 24 December 2026.
+      // Change bounceGrid.json with the strengths, and trace all light again.
+      return { sun: paris(172, 8.5), haze: 0, strength: 4.9, sky: 0.6, environment: 0.62 }
   }
 }

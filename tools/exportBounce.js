@@ -57,10 +57,7 @@ const painted = {
   horizon: [0.3, 0.28, 0.24],
 }
 
-// Flatten the assembled district to world triangles with one linear albedo
-// each. Cutout cards are thinned to their average coverage, so crowns pass
-// light in proportion. Glass is omitted.
-export async function exportScene() {
+async function assembled() {
   await loadForms()
   const renderer = new T.WebGLRenderer()
   const scene = new T.Scene()
@@ -72,6 +69,30 @@ export async function exportScene() {
     castIron(),
   )
   scene.updateMatrixWorld(true)
+  return scene
+}
+
+// Where every crown stands, for tools/light/fine/crowns.py: the middle and the half sizes of
+// each form, and the matrix of each of its trees.
+function crownsOf(scene) {
+  const forms = new Map()
+  scene.traverse(({ name, userData: { trees, crown } }) => {
+    if (!crown) return
+    const { data, height } = trees.image
+    const rows = Array.from({ length: height }, (_, i) =>
+      Array.from(data.subarray(24 * i, 24 * i + 16), (v) => +v.toFixed(4)),
+    )
+    forms.set(+name.split(' ')[1], { crown: crown.toArray(), trees: rows })
+  })
+  return [...forms].map(([form, all]) => ({ form, ...all }))
+}
+export const exportCrowns = async () => crownsOf(await assembled())
+
+// Flatten the assembled district to world triangles with one linear albedo
+// each. Cutout cards are thinned to their average coverage, so crowns pass
+// light in proportion. Glass is omitted.
+export async function exportScene() {
+  const scene = await assembled()
   const meshes = []
   scene.traverse((m) => {
     if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return
@@ -203,6 +224,7 @@ export async function exportScene() {
   return {
     triangles: k,
     owners,
+    crowns: crownsOf(scene),
     white,
     unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)),
     leaves: leaves.reduce((a, b) => a + (b > 0), 0),

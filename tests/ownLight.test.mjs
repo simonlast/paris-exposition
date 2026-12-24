@@ -16,5 +16,5 @@ test('every outdoor comparison has a light of its own', () => {
   const missing = comparisonViews
     .map(({ id }) => id)
     .filter((id) => !without.has(id) && !waiting.has(id) && parisLight(id).sun.distanceTo(walk) < 1e-6)
-  assert.deepEqual(missing, [], 'Give each of these an entry in src/parisLight.ts, or it takes the 16:00 sun of the walk')
+  assert.deepEqual(missing, [], 'Give each of these an entry in src/parisLight.ts, or it takes the morning sun of the walk')
 })
