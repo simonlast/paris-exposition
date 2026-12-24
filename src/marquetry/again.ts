@@ -537,13 +537,22 @@ export function againOn(device: GPUDevice) {
           bundles = []
           moved = true
         }
-        // Each call costs as much as some kilobytes.
+        // Each call costs as much as sixteen kilobytes and more.
         if (moved || 4 * touched.size > kept.size) device.queue.writeBuffer(buffer, 0, numbers, 0, used)
-        else
-          for (const { at, drawn } of touched)
-            drawn.program.data.forEach(({ i }, stage) =>
-              device.queue.writeBuffer(buffer!, 4 * at[stage], numbers, at[stage], i.length),
-            )
+        else if (touched.size) {
+          const ranges = [...touched]
+            .flatMap(({ at, drawn }) => drawn.program.data.map(({ i }, k) => [at[k], at[k] + i.length]))
+            .sort((a, b) => a[0] - b[0])
+          let [from, to] = ranges[0]
+          for (const [a, z] of [...ranges, [Infinity, 0]]) {
+            // What lies between may go along: `write` puts right what many draws hold in common.
+            if (a - to < 4096) to = Math.max(to, z)
+            else {
+              device.queue.writeBuffer(buffer, 4 * from, numbers, from, to - from)
+              ;[from, to] = [a, z]
+            }
+          }
+        }
         if (moved || touched.size) turned = true
         moved = false
         touched.clear()

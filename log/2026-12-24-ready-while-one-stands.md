@@ -14,6 +14,9 @@
 - A standing visitor's page drew at full pace as long as anything was on its way: pictures and squares of the
   large shadow map asked for a new drawing each time, though nothing had come. They ask once they are
   there (`keep.ts`, `shadow.ts`, `world.ts`).
+- A picture walked in Moser's garden writes to the card some 200 times (live 47, one picture counted): 4.9 of
+  6.1 MB are the balls of the leaves, and 68 writes hold 48 KB for single draws. `again.ts` gathers those
+  that lie within 16 KB of each other into one.
 
 ## Open
 
