@@ -140,14 +140,19 @@ def rows(job):
     n0 = np.zeros_like(d)
     on = np.flatnonzero(hit & seen)
     n0[on] = normals(p[on], d[on])
+    # Blades of grass stand on the ground and take its light. As leaves they would gather half
+    # of theirs from below it, and the lawn would be strewn with black.
+    grass = leafy & hit & (leaf[np.maximum(p, 0)] == 0) & (n0[:, 1] > 0.8) & (np.abs((dist - far) * d[:, 1]) < 0.2)
+    leafy &= ~grass
     # The export is coarser than the page. What is drawn counts: where it is and how it faces.
     own = turned[top:end].reshape(-1, 3)
     told = seen & ((own ** 2).sum(1) > 0.5)
     # A grain that turns away from the eye would look into the wall.
     away = np.maximum(0, (own * d).sum(1) + 0.02)
     own = own - d * away[:, None]
+    told &= ~grass
     n0[told] = own[told] / np.linalg.norm(own[told], axis=1)[:, None]
-    ball = seen & (leafy | (~told & apart))
+    ball = seen & (leafy | (~told & ~grass & apart))
     n0[ball] = 0
     cloth = hit & ~ball & np.isin(leaf[np.maximum(p, 0)], (1, 2)) & ~apart
     # In front of the drawn surface lies at most a coarser one, which would shade it.
