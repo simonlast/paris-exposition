@@ -4,6 +4,7 @@ import { raised } from '../cours/form.ts'
 import { grassPlot, sow } from '../gardens.ts'
 import { card, teaCard } from '../signs/teaCard.ts'
 import { globes } from '../albert/boulangerieRoof.ts'
+import { brickwork } from '../albert/tisserand.ts'
 import { chair } from './alsace.ts'
 import { bretagne } from './plan.ts'
 
@@ -11,7 +12,7 @@ import { bretagne } from './plan.ts'
 // the tea terrace of A45610S, A45611S and A45612S, whose camera was solved on the house.
 // Same frame as the house.
 type P = [number, number]
-const white = [0xd2cec3, 0xd8d4ca, 0xccc7bb, 0xd4d0c5, 0xdad6cc]
+const limewash = { bricks: [0xcbc7bd], joint: 0x6b665d, washed: 0.8 } as const
 const rust = 0x502821
 const clay = 0x986349
 const line = 16.88
@@ -31,49 +32,15 @@ const pots: [number, number, number, number][] = [
 // The pot of white daisies between them, in full flower in A45440.
 const daisies = { x: 17.22, y: 0.26, z: -21.1, r: 0.12 }
 
-// Whitewashed brick: every course laid stone by stone, none quite true.
+// Brick under many coats of limewash, in the same bond as the bakery's chimney (A45440).
 function brick(f: Form, x: number, z: number, w: number, d: number, from: number, to: number) {
-  const rows = Math.round((to - from) / 0.072),
-    h = (to - from) / rows
-  // Whitewash has run into the joints, so they are shallow and hardly darker.
-  f.use('stone', 0xc3beb2)
-  f.box(x, from, z, w - 0.008, to - from, d - 0.008)
-  if (Math.abs(w - d) < 0.01) {
-    // A pier: four corners laid pinwheel fashion, turned about in the next course.
-    const t = 0.11
-    for (let j = 0; j < rows; j++)
-      for (let k = 0; k < 4; k++)
-        f.at(x, from + j * h, z, k * 90, () => {
-          const s = j % 2 ? 1 : -1
-          for (const e of [0, 1]) {
-            const l = (w - t) / 2
-            f.use('stone', white[Math.floor(f.random() * white.length)], f.vary(0.025))
-            f.box(
-              s * (-w / 2 + l * (e + 0.5)),
-              0,
-              w / 2 - t / 2 + 0.011 * (f.random() - 0.5),
-              l - 0.002 - 0.004 * f.random(),
-              h - 0.003 - 0.005 * f.random() ** 2,
-              t,
-              0.004 + 0.006 * f.random(),
-            )
-          }
-        })
-    return
-  }
-  for (let j = 0; j < rows; j++) {
-    const long = Math.max(w, d),
-      n = Math.max(1, Math.round(long / 0.23))
-    const shift = j % 2 ? 0.5 : 0
-    for (let i = 0; i < n + (shift ? 1 : 0); i++) {
-      const [a, b] = [Math.max(0, i - shift) / n, Math.min(n, i + 1 - shift) / n]
-      if (b - a < 0.02) continue
-      const [m, l] = [(-0.5 + (a + b) / 2) * long, (b - a) * long - 0.003]
-      f.use('stone', white[Math.floor(f.random() * white.length)], f.vary(0.025))
-      const out = 0.012 * (f.random() - 0.3)
-      if (w >= d) f.box(x + m, from + j * h, z, l, h - 0.004, d + out, 0.006)
-      else f.box(x, from + j * h, z + m, w + out, h - 0.004, l, 0.006)
-    }
+  f.use('stone', limewash.bricks[0], 0.9)
+  f.box(x, from, z, w - 0.016, to - from, d - 0.016)
+  for (let k = 0; k < 4; k++) {
+    const [long, out] = k % 2 ? [d / 2, w / 2] : [w / 2, d / 2]
+    f.at(x, 0, z, k * 90, () =>
+      f.at(0, 0, out, 0, () => brickwork(f, -long, long, from, to, [], 1, limewash)),
+    )
   }
 }
 export function pot(f: Form, x: number, y: number, z: number, r: number) {
@@ -338,8 +305,13 @@ function netting(f: Form, path: readonly (readonly [number, number])[]) {
     const [[ax, az], [bx, bz]] = [path[i - 1], path[i]]
     const long = Math.hypot(bx - ax, bz - az)
     const n = Math.max(1, Math.round(long / 1.45))
-    for (let k = i > 1 ? 1 : 0; k <= n; k++) spots.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n])
-    const at = (d: number, y: number): XYZ => [ax + ((bx - ax) * d) / long, y, az + ((bz - az) * d) / long]
+    for (let k = i > 1 ? 1 : 0; k <= n; k++)
+      spots.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n])
+    const at = (d: number, y: number): XYZ => [
+      ax + ((bx - ax) * d) / long,
+      y,
+      az + ((bz - az) * d) / long,
+    ]
     f.use('metal', 0xa3a8aa)
     const rise = high - low
     // Each wire runs up at 45 degrees, cut where the side ends.

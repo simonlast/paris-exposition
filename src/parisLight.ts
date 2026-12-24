@@ -80,7 +80,7 @@ const printed: Record<string, number> = {
   A47960S: 0.6,
   A48037S: 0.4,
   'CH-Simultane': 0.6,
-  'CNAM-II-57': 0.6,
+  'CNAM-II-57': -0.2,
 }
 // Stops for a photograph, whose own `ev` comes before the guess from its day.
 export const exposed = (id: string, ev?: number) => (ev ?? greyDay(id)) + (printed[id] ?? 0)
@@ -262,7 +262,7 @@ function exposure(id: string): {
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
-      return { sun: paris(309, 9), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+      return { sun: paris(309, 9), haze: 0.3, strength: 3.4, sky: 1.8, environment: 1.45, bounce: 1.6 }
     // The cornice shadow falls straight down the front, about as far as it
     // projects, which puts a summer sun square to the building.
     case 'A45523S':

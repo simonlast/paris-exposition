@@ -10,6 +10,8 @@ import { clichyFloorGLSL } from './clichyFloor.ts'
 import { gravelBank } from './porch.ts'
 import { axis, frames, yard } from '../south/courtSites.ts'
 import { corner, leg } from '../south/guevrekianPlan.ts'
+import { nearVille, origin, villeFrame, villeGravel } from '../outer/villePlan.ts'
+import { worn, wornGLSL } from '../renderer/worn.ts'
 import { lilies } from '../south/sevresSites.ts'
 
 // Loose stones and fallen leaves as real geometry. Each instance owns a fixed
@@ -96,6 +98,15 @@ const gravelPlace = `
       float bank_=max(0.,1.-min(abs(at.x-${gravelPaths.east[1].toFixed(2)}),abs(at.x-(${gravelPaths.west[0].toFixed(2)})))/${gravelBank.width.toFixed(2)});
       if(path_) raised=${gravelBank.height.toFixed(3)}*bank_*bank_;
       float tone=.34+.3*fract(seat.w*57.);
+      // The garden of the birds (A45409S): crushed stone of many tones, pale and nearly black
+      // side by side. A second, coarser layer reaches on where the first one ends.
+      vec2 ville=${villeFrame}*(at-vec2(${origin.x},${origin.z}));
+      bool ville_=WORN>0.&&(${villeGravel});
+      if(ville_&&pick<(.62+.6*smoothstep(.2,.65,lies_))*min(1.,.45+.55*WORN)){
+        size=(kind==4?mix(.0065,.0165,grade*grade):metres)*vec3(1.,.5+.4*fract(seat.w*23.),.6+.6*fract(seat.w*17.));
+        float shade_=fract(seat.w*57.);
+        tone=shade_<.3?mix(.13,.27,shade_*3.3):shade_<.7?mix(.31,.38,(shade_-.3)*2.5):mix(.42,.50,(shade_-.7)*3.3);
+      }
       // The underside sits in its own shade.
       looseColour=tone*mix(vec3(1.,.955,.88),vec3(.95,.98,1.),fract(seat.w*91.)*.7)*mix(.8,1.06,smoothstep(-.7,.3,position.y));`
 const leafPlace = `
@@ -126,9 +137,9 @@ const gardenPlace = `
 
 // Stones and leaves share one program, so both show their backs. Stones are
 // closed and hide them.
-function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3) {
+function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3 | 4) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.9, side: T.DoubleSide })
-  mat.name = ['loose-gravel', 'loose-leaves', 'loose-garden', 'loose-path'][kind]
+  mat.name = ['loose-gravel', 'loose-leaves', 'loose-garden', 'loose-path', 'loose-court'][kind]
   mat.customProgramCacheKey = () => 'loose'
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
@@ -145,7 +156,7 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3) {
     s.vertexShader =
       common +
       moserFloor +
-      '\nuniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
+      '\n' + wornGLSL + 'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -163,7 +174,7 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3) {
         float raised=0.;
         float lying=0.;
         looseColour=vec3(0.);
-        if(kind==3){
+        if(kind>=3){
 ${gravelPlace}
         } else if(kind==2){
 ${gardenPlace}
@@ -173,14 +184,14 @@ ${leafPlace}
 ${stonePlace}
         }
         // Path stones thin out one by one, so no line shows where they end.
-        float last=kind==3?mix(.3,.76,fract(pick*37.+seat.w*11.)):.72;
-        size*=1.-smoothstep(last,last+(kind==3?.22:.26),away);
+        float last=kind>=3?mix(.3,.76,fract(pick*37.+seat.w*11.)):.72;
+        size*=1.-smoothstep(last,last+(kind>=3?.22:.26),away);
         if(kind!=2&&(!onBank(at)||zone.z<.12)) size=vec3(0.);
         vec3 objectNormal=normal/max(size,vec3(.0005));
         objectNormal.xz=spin*objectNormal.xz;
         objectNormal=normalize(objectNormal);
         // Pale ground all round lights the shaded side of so small a stone.
-        if(kind==3||kind==0) objectNormal=normalize(mix(objectNormal,vec3(0.,1.,0.),.5));`,
+        if(kind>=3||kind==0) objectNormal=normalize(mix(objectNormal,vec3(0.,1.,0.),.5));`,
         )
         .replace(
           '#include <begin_vertex>',
@@ -247,7 +258,7 @@ export function fieldPlaces(k: number, parts: number, side: number, x: number, z
 }
 
 // Metres a side of the tile of each kind.
-const sides = [13, 30, 26, 15]
+const sides = [13, 30, 26, 15, 30]
 function add(
   scene: T.Scene,
   name: string,
@@ -295,6 +306,15 @@ function pebble(broken = 0) {
   out.setIndex(index)
   out.computeVertexNormals()
   return out
+}
+
+// A crushed stone of eight faces, for the coarse grit that is seen from some way off.
+function chip() {
+  const g = new T.OctahedronGeometry(1, 0)
+  const p = g.getAttribute('position')
+  g.setIndex(Array.from({ length: p.count }, (_, i) => i))
+  for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name)
+  return g
 }
 
 // A blade folded along the midrib, with a curled tip and a short stalk.
@@ -357,8 +377,10 @@ export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[],
     sides[3],
     6,
     layer,
-    (x, z) => !onGravel(x, z),
+    (x, z) => !onGravel(x, z) && !(worn && nearVille(x, z, 8)),
   )
+  if (worn)
+    add(scene, 'Court gravel', [chip(), 150000, 19250607], finish(maps, litter, 4), sides[4], 8, layer, (x, z) => !nearVille(x, z, 15))
   if (!trees.length) return
   add(scene, 'Leaf litter', [leaf(), 3600, 19250704], finish(maps, litter, 1), sides[1], 1, layer)
   if (!groundPicture.value) return

@@ -81,7 +81,8 @@
    "mural-stryjenska"
   ],
   "files": [
-   "paintings/polish-july.webp"
+   "paintings/polish-july.webp",
+   "paintings/polish-door-front.webp"
   ]
  },
  "A45685S": {
@@ -230,7 +231,8 @@
   "image": "photos/GARVEST-1925.jpg",
   "files": [
    "paintings/polish-november.webp",
-   "paintings/polish-january.webp"
+   "paintings/polish-january.webp",
+   "paintings/polish-door-garden.webp"
   ]
  },
  "lombardia-italy": {

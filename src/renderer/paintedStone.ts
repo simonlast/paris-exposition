@@ -81,6 +81,8 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
               fresh=1.-vColor.a;
             #endif
             float much=mix(.14,1.,stony)*(1.-.55*fresh);
+            // Pale staff was nearly even from across the street (A45579S). Joints mean stone.
+            usedShare=mix(1.,.25,smoothstep(.35,.6,lo));
             stoneSkin(stoneScans,wear,vWorld,out_,moved,much,diffuseColor.rgb,grainBump,grainDull);
             grainBump+=carved; grainDull*=much;
             diffuseColor.rgb*=(1.+.15*(own-.5)*vec3(1.,1.05,1.2))*(1.-.62*gap)*(1.-.42*hollow);

@@ -1,3 +1,4 @@
+import { level } from '../renderer/worn.ts'
 import type * as T from 'three'
 import stored, { later as whole } from 'virtual:shapes'
 import type { Answer, Order } from './build.worker.ts'
@@ -59,7 +60,7 @@ export function openWorkshop(around?: Around) {
         if (job && (fresh || !needsFresh(job))) {
           fresh = false
           queue.shift()
-          return order({ job })
+          return order(level ? { job, worn: level } : { job })
         }
         worker.terminate()
         // Hand over to a new worker if the next job must not reuse this one.

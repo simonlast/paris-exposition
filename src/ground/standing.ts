@@ -8,14 +8,14 @@
 // order cannot miss one. Lengths are in cells and nothing reads a picture. The caller fades
 // the layer out before a stone is finer than a dot.
 export const standingStones = `
-vec4 stoneRoll(vec2 id){
+vec4 rockRoll(vec2 id){
   vec4 q=fract(id.xyxy*vec4(.1031,.1030,.0973,.1099)); q+=dot(q,q.wzxy+33.33);
   return fract((q.xxyz+q.yzzw)*q.zywx);
 }
 // Where a ray meets the stone of one cell, in cells along the ray, or -1. A stone sinks
 // into trodden dust until only its back shows. 'n' comes out as the slope of its face.
 float stoneMet(vec2 id,vec3 from,vec3 ray,float sunk,out vec3 n){
-  vec4 roll=stoneRoll(id);
+  vec4 roll=rockRoll(id);
   float wide=.17+.2*roll.z*roll.z+.02*roll.x;
   vec3 size=wide*vec3(1.,.62+.34*roll.x,.62+.36*roll.y);
   vec3 heart=vec3(id.x+.5+(roll.x-.5)*(1.-2.*wide),size.y*(.5-sunk*(.6+.6*roll.y)),id.y+.5+(roll.y-.5)*(1.-2.*wide));
@@ -50,7 +50,7 @@ Stone standing(vec2 at,vec3 look,float share,float sunk){
   vec2 way=ray.xz, id=floor(from.xz), turn=mix(vec2(-1.),vec2(1.),step(vec2(0.),way)), span=1./max(abs(way),vec2(1e-4));
   vec2 next=(id+max(turn,0.)-from.xz)*turn*span;
   for(int k=0;k<10;k++){
-    vec4 roll=stoneRoll(id);
+    vec4 roll=rockRoll(id);
     if(roll.w<share){
       vec3 n; float t=stoneMet(id,from,ray,sunk,n);
       if(t>0.&&t<last){ s=Stone(t,(from.y+ray.y*t)/top,fract(roll.w*91.7+roll.x*13.),n); break; }
@@ -71,7 +71,7 @@ float stoneShade(vec3 from,vec2 lean,float share,float sunk){
     vec2 id=floor(from.xz+lean*(.04+.21*float(k)));
     if(id==last) continue;
     last=id;
-    if(stoneRoll(id).w<share&&stoneMet(id,from,ray,sunk,n)>.015) lit=0.;
+    if(rockRoll(id).w<share&&stoneMet(id,from,ray,sunk,n)>.015) lit=0.;
   }
   return lit;
 }
