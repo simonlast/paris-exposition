@@ -1123,7 +1123,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     // With a second list for the second go.
     const draws = make((bare ? 40 : 20) * most, STORAGE | INDIRECT | COPY_SRC)
     // What it needs of each step, if it is a view that tells. Others write into the void.
-    let needs = make(16, STORAGE)
+    let needs = make(16, STORAGE | COPY_SRC | COPY_DST)
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
       slots: GPUTexture | undefined,
@@ -1489,7 +1489,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const mine: Needs = { from: () => undefined, many: 0, floor: 1, called }
     // What it needed in the round before, and the parts that were chosen in this one.
     const earlier: Needs = { ...mine, called: called + ', before' }
-    let past = make(16, STORAGE)
+    let past = make(16, STORAGE | COPY_SRC | COPY_DST)
     const round = new Set<string>()
     let written: GPUBuffer | undefined
     views.add(mine)
