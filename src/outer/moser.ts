@@ -7,7 +7,7 @@ import { group } from '../kit.ts'
 import { addJet } from '../renderer/jets.ts'
 import { random } from '../weave.ts'
 import {
-  bank, benches, canal, cones, dark as evergreens, edge, hedges, inside, jar, jars, lawn, marigolds, origin, paved, pool, poolTubs, ring, rise, round, tubs, verge, type Point,
+  bank, benches, beyond, canal, cones, dark as evergreens, drop, edge, hedges, hedgeTop, inside, jar, jars, lawn, level, marigolds, origin, passage as wayOut, paved, pool, poolTubs, ring, rise, round, slopes, tubs, type Point,
 } from './moserPlan.ts'
 
 // The garden of Moser et fils, nurserymen of Versailles, as A45406S shows it from beside
@@ -32,6 +32,8 @@ export function moser() {
   for (const [x, z] of poolTubs) pot(f, x, z, 0.16, 0.34)
   sign(f)
   pads(f)
+  passage(f)
+  behind(f)
   return f
 }
 
@@ -494,8 +496,66 @@ function pads(f: Form) {
       for (let k = 0; k < 11; k++) f.tri([x, y + lift, z], edge(k + 1), edge(k))
     }
 }
+// The way out climbs between the yews, trodden and pale at first.
+function passage(f: Form) {
+  const [from, to] = [paved.right - 0.05, wayOut + 0.05]
+  const n = 12
+  for (let i = 0; i < n; i++)
+    for (let k = 0; k < 6; k++) {
+      const [a, b] = [i, i + 1].map((j) => from + ((to - from) * j) / n)
+      const [c, d] = [k, k + 1].map((j) => -1.55 + (3.1 * j) / 6)
+      f.use('mud', 0xaaa494, f.vary(0.03))
+      f.quad([a, level(a, 0) + 0.03, c], [a, level(a, 0) + 0.03, d], [b, level(b, 0) + 0.03, d], [b, level(b, 0) + 0.03, c])
+    }
+}
+// Behind the hedge: a low picket fence with a hoop for roses, and a garden bench seen from its back.
+function behind(f: Form) {
+  const { x, fence, hoop, bench } = beyond
+  const paint = 0x5d6b64
+  const [from, to] = fence
+  const posts = 3
+  for (let i = 0; i < posts; i++) {
+    f.use('wood', paint, f.vary(0.05))
+    f.box(x, drop, from + ((to - from) * i) / (posts - 1), 0.06, 0.88, 0.06, 0.005)
+  }
+  for (const y of [0.2, 0.66]) {
+    f.use('wood', paint, f.vary(0.05))
+    f.box(x - 0.03, drop + y, (from + to) / 2, 0.022, 0.05, to - from, 0.003)
+  }
+  const n = Math.round((to - from) / 0.125)
+  for (let i = 1; i < n; i++) {
+    f.use('wood', paint, f.vary(0.09))
+    f.box(x - 0.052, drop + 0.06, from + ((to - from) * i) / n, 0.02, 0.76, 0.045, 0.003)
+  }
+  f.use('metal', 0x4a4f48)
+  const rise = hoop.high - hoop.r
+  const line: XYZ[] = [[x + 0.1, drop - 0.05, hoop.z - hoop.r]]
+  for (let k = 0; k <= 20; k++) line.push([x + 0.1, drop + rise + hoop.r * Math.sin((k / 20) * Math.PI), hoop.z - hoop.r * Math.cos((k / 20) * Math.PI)])
+  line.push([x + 0.1, drop - 0.05, hoop.z + hoop.r])
+  f.tube(line, 0.013, 7)
+  const half = bench.long / 2
+  for (const z of [-half + 0.06, half - 0.06]) {
+    f.use('wood', paint, f.vary(0.05))
+    f.bar([bench.x, drop, bench.z + z], [bench.x - 0.09, drop + 0.82, bench.z + z], 0.055, 0.055)
+    f.box(bench.x + 0.42, drop, bench.z + z, 0.055, 0.4, 0.055, 0.004)
+  }
+  for (let i = 0; i < 5; i++) {
+    f.use('wood', paint, f.vary(0.07))
+    f.box(bench.x + 0.04 + 0.095 * i, drop + 0.4, bench.z, 0.075, 0.025, bench.long, 0.004)
+  }
+  for (const y of [0.5, 0.78]) {
+    f.use('wood', paint, f.vary(0.05))
+    f.box(bench.x - 0.09 * (y / 0.82), drop + y, bench.z, 0.03, 0.055, bench.long, 0.004)
+  }
+  const m = Math.round(bench.long / 0.11)
+  for (let i = 1; i < m; i++) {
+    const z = bench.z - half + (bench.long * i) / m
+    f.use('wood', paint, f.vary(0.08))
+    f.bar([bench.x - 0.055, drop + 0.52, z], [bench.x - 0.086, drop + 0.79, z], 0.045, 0.016)
+  }
+}
 function sign(f: Form) {
-  f.at(7.75, 0, -5.47, -72, () => {
+  f.at(7.75, level(7.75, -5.47), -5.47, -72, () => {
     f.use('metal', 0x8d8a80)
     f.box(0, 0, -0.012, 0.016, 0.5, 0.008)
     f.use('metal', 0x20211f)
@@ -521,9 +581,9 @@ function fountain() {
   for (let k = 0; k < 3; k++) {
     const lean = 0.02 + 0.012 * k
     addJet({
-      from: new Vector3(origin.x + round.x, ring.paved + 0.1, origin.z),
+      from: new Vector3(origin.x + round.x, ring.paved + 0.1 - drop, origin.z),
       push: new Vector3(lean * Math.cos(2.1 * k + 0.6), 8 - 0.22 * k, lean * Math.sin(2.1 * k + 0.6)),
-      floor: ring.paved,
+      floor: ring.paved - drop,
       bore: 0.006,
       off: ['A45406S'],
     })
@@ -531,32 +591,36 @@ function fountain() {
 }
 export function moserGarden() {
   fountain()
-  grassPlot('moser-lawn', lawn, () => 0.05)
-  grassPlot('moser-verge', verge, () => 0.045, { wild: true })
+  grassPlot('moser-lawn', lawn, () => drop + 0.05)
+  // Only grass that shows is grown: none under the beds.
+  slopes.forEach((line, i) => grassPlot('moser-slope' + i, line, (x, z) => level(x, z) + 0.045, { wild: true, fine: 0.6, bare: [bank, ...marigolds] }))
   banks()
   border()
   grassy()
   // The clipped bush beside the end of the ring. Its place and size come from plate LVI.
   // Two layers of shoots, so that its dark heart never shows.
-  for (const less of [0, 0.03]) shorn(0.5 + 0.1 * less, 0, 2.77, [[0.3, 0], [0.46, 0.25], [0.55, 0.6], [0.56, 0.95], [0.5, 1.2], [0.34, 1.4], [0.14, 1.5], [0, 1.52]].map(([q, h]) => [Math.max(0, q - less), h - less * (h / 1.52)]), 0.1 + 5 * less)
+  for (const less of [0, 0.03]) shorn(0.5 + 0.1 * less, drop, 2.77, [[0.42, 0], [0.54, 0.18], [0.57, 0.42], [0.51, 0.66], [0.35, 0.84], [0.14, 0.94], [0, 0.96]].map(([q, h]) => [Math.max(0, q - less), h - less * (h / 0.96)]), 0.1 + 5 * less)
   // Pots along the canal: marigolds, none like the next.
   tubs.forEach(([x, z], i) => potted(x, z, 0.235, 0.9, i))
   poolTubs.forEach(([x, z], i) => potted(x, z, 0.335, 1.15, 40 + i))
   jars.forEach(([x, z], i) => trails(x, z, i))
   rushes()
-  for (const h of hedges) hedge(h.x, (h.from + h.to) / 2, 0.62, h.to - h.from, 0.92)
-  for (const [x, z, h] of cones) cone(x, z, 0.37, h)
+  for (const h of hedges) {
+    const foot = level(h.x - 0.3, 0) - 0.03
+    hedge(h.x, (h.from + h.to) / 2, 0.62, h.to - h.from, hedgeTop - foot, foot)
+  }
+  for (const [x, z, h] of cones) cone(x, z, 0.37, h - level(x, z), level(x, z))
   // A low line of red-violet before the hedge.
   for (const [a, b] of [[-5.6, -1.6], [1.7, 5.6]]) {
     const r = dice(a, 29)
-    grow('rhododendron', Array.from({ length: 11 }, (_, i) => ({ x: 29.05 + 0.3 * (r() - 0.5), y: 0, z: a + ((b - a) * (i + 0.5)) / 11, size: 0.56 + 0.1 * r(), turn: 6.3 * r(), colour: red[i % 3] })))
+    grow('rhododendron', Array.from({ length: 11 }, (_, i) => ({ x: 29.05 + 0.3 * (r() - 0.5), y: level(29.05, 0) - 0.02, z: a + ((b - a) * (i + 0.5)) / 11, size: 0.56 + 0.1 * r(), turn: 6.3 * r(), colour: red[i % 3] })))
   }
   // Dense dark conifers stand along the lawn, larger shrubs behind them as the plan has them.
-  for (const [x, z, r, h] of evergreens) cone(x, z, r, h, 0.03)
-  for (const [x, z, r, h] of [[13.2, 7.4, 1.2, 1.8], [19.6, 6.4, 1.1, 1.7], [9.8, 9.4, 1.2, 1.9], [23.4, 5.4, 1.1, 2.2], [25.3, 5.6, 1.1, 2.4], [26.6, 8.7, 1.1, 2.0], [31.6, 7.6, 1.2, 2.4], [31.8, 3.8, 1.0, 2.0]]) bush(x, z, r, h, 0.04)
+  for (const [x, z, r, h] of evergreens) cone(x, z, r, h, level(x, z) + 0.03)
+  for (const [x, z, r, h] of [[13.2, 7.4, 1.2, 1.8], [19.6, 6.4, 1.1, 1.7], [9.8, 9.4, 1.2, 1.9], [23.4, 5.4, 1.1, 2.2], [25.3, 5.6, 1.1, 2.4], [26.6, 8.7, 1.1, 2.0], [31.6, 7.6, 1.2, 2.4], [31.8, 3.8, 1.0, 2.0]]) bush(x, z, r, h, level(x, z) + 0.04)
   {
     const r = dice(24, 6)
-    grow('rhododendron', [[22.4, 4.6], [24.4, 4.4], [23.2, 6.6], [26.4, 6.0]].map(([x, z], i) => ({ x, y: 0.05, z, size: 1.2 + 0.2 * r(), turn: 6.3 * r(), colour: [red, purple, red, lilac][i][i % 3] })))
+    grow('rhododendron', [[22.4, 4.6], [24.4, 4.4], [23.2, 6.6], [26.4, 6.0]].map(([x, z], i) => ({ x, y: level(x, z) + 0.05, z, size: 1.2 + 0.2 * r(), turn: 6.3 * r(), colour: [red, purple, red, lilac][i][i % 3] })))
   }
   heap('lowLeaves', 15.5, 2.24, 13.2, 0.24, { y: 0.03, tall: 0.75, step: 0.17, lean: 0.8 })
 }
@@ -620,7 +684,7 @@ function trails(x: number, z: number, seed: number) {
 }
 // The bank: lilac at the foot, then drifts of white, red-violet and copper, green above.
 function banks() {
-  earth(bank, 0, 0, 0, (x, z) => 0.03 + rise(x, z), 0.3)
+  earth(bank, 0, 0, 0, (x, z) => 0.03 + rise(x, z) + level(x, z), 0.3)
   const r = dice(17, 4)
   const step = 0.5
   const swell = (x: number, z: number) => Math.sin(1.1 * x + 0.6 * z) + Math.sin(0.7 * x - 1.7 * z + 2) + 0.5 * Math.sin(2.3 * x + 1.9 * z)
@@ -633,7 +697,7 @@ function banks() {
       const deep = -4 - pz
       const s = swell(px, pz)
       const tones = deep < 1.1 ? (s > 1.9 ? copper : lilac) : deep < 2.1 ? (s > 0.9 ? red : s > 0 ? white : s > -0.9 ? purple : lilac) : s > 0.8 ? white : s > -0.2 ? lilac : s > -1 ? red : purple
-      const y = rise(px, pz) - 0.05
+      const y = rise(px, pz) + level(px, pz) - 0.05
       const size = 0.92 + 0.25 * r() + 0.14 * Math.min(2, Math.max(0, deep))
       const plant = { x: px, y, z: pz, size, height: size * (0.95 + 0.25 * r()), turn: 6.3 * r(), tilt: new Vector3(0.2 * (r() - 0.5), 1, 0.16 + 0.2 * (r() - 0.5)).normalize(), colour: tones[Math.floor(tones.length * r())] }
       ;(deep > 3 && r() < 0.6 ? green : open).push(plant)
@@ -642,18 +706,18 @@ function banks() {
   grow('rhododendronGreen', green)
   // Dark evergreens close the bank behind, a head higher than the flowers.
   const dark: Parameters<typeof grow>[1] = []
-  for (const [x, z, q, size] of [[6, -9.7, 0.9, 1.75], [8.2, -8.7, 1, 1.9], [10.2, -7.8, 1, 1.9], [12.2, -7.1, 1, 1.8], [14.2, -6.3, 0.9, 1.65], [16, -5.6, 0.7, 1.4]])
+  for (const [x, z, q, size] of [[6, -9.7, 0.9, 1.75], [8.2, -8.7, 1, 1.9], [10.2, -7.8, 1, 1.9], [12.2, -7.1, 1, 1.8], [14.2, -6.3, 0.9, 1.65], [16, -5.6, 0.7, 1.75], [17.4, -5.1, 0.5, 1.75], [18.7, -4.8, 0.45, 1.7], [19.9, -4.4, 0.4, 1.6], [21, -4.0, 0.3, 1.45]])
     for (let i = 0; i < 9; i++) {
       const [a, o] = [i * 2.39996 + r(), q * Math.sqrt((i + 0.3) / 9)]
       const [px, pz] = [x + o * Math.cos(a), z + o * Math.sin(a)]
       const s = size * (0.8 + 0.3 * r())
-      dark.push({ x: px, y: rise(px, pz) - 0.05, z: pz, size: s, height: s * (1 + 0.2 * r()), turn: 6.3 * r(), tilt: new Vector3(0.2 * Math.cos(a), 1, 0.2 * Math.sin(a)).normalize() })
+      dark.push({ x: px, y: rise(px, pz) + level(px, pz) - 0.05, z: pz, size: s, height: s * (1 + 0.2 * r()), turn: 6.3 * r(), tilt: new Vector3(0.2 * Math.cos(a), 1, 0.2 * Math.sin(a)).normalize() })
     }
   grow('rhododendronGreen', dark)
 }
 function border() {
   marigolds.forEach((line, k) => {
-    earth(line, 0.02)
+    earth(line, 0, 0, 0, (x, z) => 0.05 + level(x, z), 0.3)
     const r = dice(k + 5, 8)
     const plants: Parameters<typeof grow>[1] = [],
       low: Parameters<typeof grow>[1] = []
@@ -661,8 +725,9 @@ function border() {
       for (let z = -8; z < 8; z += 0.2) {
         const [px, pz] = [x + 0.12 * (r() - 0.5), z + 0.12 * (r() - 0.5)]
         if (!inside(line, px, pz) || Math.hypot(px, pz) < ring.out + 0.1 || edge(line, px, pz) < 0.07) continue
-        plants.push({ x: px, y: 0.03, z: pz, size: 0.7 + 0.25 * r(), height: 0.62 + 0.3 * r(), turn: 6.3 * r(), colour: orange[Math.floor(4 * r())] })
-        if (r() < 0.6) low.push({ x: px + 0.1, y: 0.03, z: pz + 0.08, size: 0.9 + 0.3 * r(), turn: 6.3 * r() })
+        const y = level(px, pz) + 0.05
+        plants.push({ x: px, y, z: pz, size: 0.7 + 0.25 * r(), height: 0.62 + 0.3 * r(), turn: 6.3 * r(), colour: orange[Math.floor(4 * r())] })
+        if (r() < 0.6) low.push({ x: px + 0.1, y, z: pz + 0.08, size: 0.9 + 0.3 * r(), turn: 6.3 * r() })
       }
     grow('marigold', plants)
     grow('lowLeaves', low)
