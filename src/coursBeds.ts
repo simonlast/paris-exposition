@@ -184,7 +184,7 @@ export function coursBeds() {
       { x: 19.9, y: 0, z: -1.7, size: 1, height: 1.15, turn: 3.3 },
     ])
     const aucubas = [
-      { x: 7.75, y: 0, z: 2.2, size: 0.9, height: 1.55, turn: 0.7 },
+      { x: 7.4, y: 0, z: 2.9, size: 0.9, height: 1.55, turn: 0.7 },
       { x: 6.5, y: 0, z: 2.5, size: 0.8, height: 1.15, turn: 2.7 },
       { x: 14.3, y: 0, z: 0.45, size: 0.95, height: 1.5, turn: 2 },
       { x: 15.4, y: 0, z: -0.3, size: 0.9, height: 1.15, turn: 4 },
