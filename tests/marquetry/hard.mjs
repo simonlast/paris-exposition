@@ -3,7 +3,7 @@
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { deflateSync } from 'node:zlib'
+import { sheet } from './sheet.mjs'
 
 const asked = process.argv.find((a) => a.startsWith('--room='))?.slice(7)
 const [part = ''] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
@@ -29,46 +29,6 @@ const server = await createServer({
   server: { host: 'localhost', hmr: false, watch: null },
 })
 await server.listen()
-
-/** Two pictures and where they differ, side by side. */
-function png(width, height, rows) {
-  const table = Array.from({ length: 256 }, (_, n) => {
-    for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1
-    return n >>> 0
-  })
-  const chunk = (name, data) => {
-    const body = Buffer.concat([Buffer.from(name), data])
-    let crc = 0xffffffff
-    for (const v of body) crc = table[(crc ^ v) & 255] ^ (crc >>> 8)
-    const [size, end] = [Buffer.alloc(4), Buffer.alloc(4)]
-    size.writeUInt32BE(data.length)
-    end.writeUInt32BE((crc ^ 0xffffffff) >>> 0)
-    return Buffer.concat([size, body, end])
-  }
-  const head = Buffer.alloc(13)
-  head.writeUInt32BE(width)
-  head.writeUInt32BE(height, 4)
-  head.set([8, 2], 8)
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk('IHDR', head),
-    chunk('IDAT', deflateSync(rows)),
-    chunk('IEND', Buffer.alloc(0)),
-  ])
-}
-function sheet(a, b, width, height) {
-  const rows = Buffer.alloc(height * (1 + 9 * width))
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      for (let k = 0; k < 3; k++) {
-        const from = 4 * ((height - 1 - y) * width + x) + k,
-          to = y * (1 + 9 * width) + 1 + 3 * x + k
-        rows[to] = a[from]
-        rows[to + 3 * width] = b[from]
-        rows[to + 6 * width] = Math.min(255, 4 * Math.abs(a[from] - b[from]))
-      }
-  return png(3 * width, height, rows)
-}
 
 let failed = 0
 try {
