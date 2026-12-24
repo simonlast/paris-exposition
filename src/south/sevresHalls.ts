@@ -291,10 +291,16 @@ function openPorch(side: number) {
   // The room behind is dark in the plates. Its walls and lamps are inferred.
   const wall = 0x2e2a25,
     x = -wide + 0.3 + deep / 2
-  box(x - 0.2, 0, 0, deep + 1, y, 2 * w + 0.6, 0xb9b1a2)
+  // A finger's breadth over the paving of the garden, which runs on under the hall. Level
+  // with it, the two showed through each other in blocks. The sill hides the edge.
+  box(x - 0.2, 0, 0, deep + 1, y + 0.012, 2 * w + 0.6, 0xb9b1a2)
   box(-wide - 0.36, y, 0, 0.36, 0.05, 2 * w, 0xd8d2c5)
   box(-wide + 0.3 + deep, y, 0, 0.2, lip - y, 2 * w + 1.6, wall)
-  for (const s of both) box(x + 0.15, y, s * (w + 0.1), deep + 0.3, lip - y, 0.2, wall)
+  for (const s of both) {
+    box(x + 0.15, y, s * (w + 0.1), deep + 0.3, lip - y, 0.2, wall)
+    // A core that nobody sees. Hollow, the wall let a line of sun through along its foot.
+    box(x + 0.15, y - 0.1, s * (w + 0.13), deep + 0.2, lip - y, 0.05, wall)
+  }
   box(x, lip - 0.1, 0, deep + 0.9, 0.1, 2 * w + 0.6, 0x6a6255)
   for (const s of both) {
     // The wall is bowed, so each relief turns a little outward with it.

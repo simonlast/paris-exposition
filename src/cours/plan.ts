@@ -110,11 +110,15 @@ function polishRooms(x: number, z: number, pad: number) {
     for (let k = 0; k < 8; k++) {
       const a = (k * Math.PI) / 4,
         out = x * Math.sin(a) + d * Math.cos(a),
+        along = Math.abs(x * Math.cos(a) - d * Math.sin(a)),
         b = a + Math.PI / 8
-      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad)
+      if (Math.hypot(x - hall.column * Math.sin(b), d - hall.column * Math.cos(b)) < 0.2 + pad * 0.65)
         return false
-      // The benches stand 65 cm out from six of the walls.
-      if (k % 4 && out > hall.wall - 0.65 - pad * 0.5) return false
+      if (k % 4 === 0) continue
+      // Benches along four walls and a table along two. The corners beside them are free.
+      const [half, deep] = k % 4 === 2 ? [1.05, 0.52] : [1.2, 0.65]
+      if (out > hall.wall - pad * 0.6) return false
+      if (along < half + pad * 0.5 && out > hall.wall - deep - pad * 0.5) return false
     }
     return true
   }
@@ -494,7 +498,7 @@ export const coursWalls = [
   solid([limoges.site.x, limoges.site.z], limoges.kiosk.x, limoges.kiosk.z, 3.6, 3.6, 2.7),
   // Franche-Comté, open through the hall.
   ...[-1, 1].map((s) => solid([franche.site.x, franche.site.z], s * 10.4, 0, 9, 9.2, 5)),
-  solid(japan0, 4.5, -4.1, 9, 8.3, 8),
+  solid(japan0, 4.57, -4.2, 9.15, 8.4, 8),
   solid(japan0, -2.1, -7.08, 4.2, 2.5, 3.6),
-  solid(japan0, 11.2, -5.3, 10.7, 5.8, 3.5),
+  solid(japan0, 11.5, -5.65, 11.4, 6.1, 3.7),
 ]

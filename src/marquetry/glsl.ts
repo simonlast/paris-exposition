@@ -1,0 +1,608 @@
+// Turns the shaders of a WebGL program into WGSL, so that finishes written for WebGL
+// also draw with WebGPU. The text is brought into the form that Vulkan asks for:
+// every picture apart from its sampler, loose numbers in one block, a place for
+// everything that goes between the stages. Then glslang and naga do the rest.
+
+import { leaner } from './dots.ts'
+
+type Macro = { args?: string[]; body: string }
+const token = /[A-Za-z_]\w*|\d[\w.]*|\s+|[^\s\w]/g
+
+function expand(
+  text: string,
+  macros: Map<string, Macro>,
+  hidden: ReadonlySet<string> = new Set(),
+): string {
+  const parts = text.match(token) ?? []
+  let out = ''
+  for (let i = 0; i < parts.length; i++) {
+    const word = parts[i]
+    const macro = hidden.has(word) ? undefined : macros.get(word)
+    if (!macro) {
+      out += word
+      continue
+    }
+    const inner = new Set(hidden).add(word)
+    if (!macro.args) {
+      out += expand(macro.body, macros, inner)
+      continue
+    }
+    let k = i + 1
+    while (k < parts.length && !parts[k].trim()) k++
+    if (parts[k] !== '(') {
+      out += word
+      continue
+    }
+    const given = ['']
+    for (let deep = 1; ++k < parts.length;) {
+      const p = parts[k]
+      if (p === '(' || p === '[') deep++
+      if (p === ')' || p === ']') deep--
+      if (!deep) break
+      if (p === ',' && deep === 1) given.push('')
+      else given[given.length - 1] += p
+    }
+    const own = new Map(
+      macro.args.map((name, n) => [name, expand(given[n]?.trim() ?? '', macros, hidden)]),
+    )
+    const body = (macro.body.match(token) ?? []).map((p) => own.get(p) ?? p).join('')
+    out += expand(body, macros, inner)
+    i = k
+  }
+  return out
+}
+function holds(condition: string, macros: Map<string, Macro>) {
+  const text = condition.replace(/\bdefined\s*(?:\(\s*(\w+)\s*\)|(\w+))/g, (_, a, b) =>
+    macros.has(a ?? b) ? '1' : '0',
+  )
+  const sum = expand(text, macros)
+    .replace(/\b[A-Za-z_]\w*\b/g, '0')
+    .replace(/\b(\d+)[uU]\b/g, '$1')
+  if (!/^[\d\s()+\-*/%<>=!&|.]*$/.test(sum)) throw Error('Cannot read the condition ' + condition)
+  return !!Function(`return (${sum || 0})`)()
+}
+/** What the text is after its #defines and #ifs. */
+export function preprocess(text: string, given: Record<string, string> = {}) {
+  const macros = new Map<string, Macro>(Object.entries(given).map(([k, body]) => [k, { body }]))
+  const lines = text
+    .replace(/\\\r?\n/g, ' ')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/\/\/.*$/gm, '')
+    .split('\n')
+  // For each open #if whether its present branch counts, and whether one did before.
+  const open: { now: boolean; done: boolean; outer: boolean }[] = []
+  let out = '',
+    chunk = ''
+  const active = () => open.every(({ now }) => now)
+  const flush = () => {
+    if (chunk.trim()) out += expand(chunk, macros)
+    chunk = ''
+  }
+  for (const line of lines) {
+    const found = line.match(/^\s*#\s*(\w+)\s*(.*)$/)
+    if (!found) {
+      if (line.trim() && active()) chunk += line + '\n'
+      continue
+    }
+    const [, what, rest] = found
+    if (/^if/.test(what)) {
+      const outer = active()
+      const now =
+        outer &&
+        (what === 'if'
+          ? holds(rest, macros)
+          : macros.has(rest.trim().split(/\s/)[0]) === (what === 'ifdef'))
+      open.push({ now, done: now, outer })
+    } else if (what === 'elif') {
+      const top = open[open.length - 1]
+      top.now = top.outer && !top.done && holds(rest, macros)
+      top.done ||= top.now
+    } else if (what === 'else') {
+      const top = open[open.length - 1]
+      top.now = top.outer && !top.done
+      top.done = true
+    } else if (what === 'endif') open.pop()
+    else if (!active()) continue
+    else if (what === 'define') {
+      flush()
+      const [, name, args, body] = rest.match(/^(\w+)(\([^)]*\))?\s*(.*)$/)!
+      // WebGL refuses this too. What came before has used the first one already.
+      const { body: before } = macros.get(name) ?? {}
+      const tidy = (text: string) => text.trim().replace(/\s+/g, ' ')
+      if (before !== undefined && tidy(before) !== tidy(body))
+        throw Error(`${name} is defined twice, as ${before} and as ${body}`)
+      macros.set(name, {
+        body: body.trim(),
+        args: args
+          ?.slice(1, -1)
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      })
+    } else if (what === 'undef') {
+      flush()
+      macros.delete(rest.trim())
+    } else if (what === 'error') throw Error(rest)
+  }
+  flush()
+  return out
+}
+
+/** One number, or a list of them, that a program is told by name. */
+export type Loose = { name: string; type: string; count: number; offset: number; stride: number }
+export type Reflection = {
+  attributes: { name: string; type: string; location: number }[]
+  /** The loose numbers of the vertex and of the fragment stage. */
+  loose: { size: number; list: Loose[] }[]
+  /** Pictures. The sampler comes right after the picture. */
+  pictures: { name: string; type: string; binding: number; stages: number; list: boolean }[]
+  blocks: { name: string; binding: number; stages: number }[]
+  outputs: number
+  /** Whether it asks which draw of a list it is. */
+  lists: boolean
+  /** Whether the second stage has to know that depth is turned. */
+  turns: boolean
+}
+const plain = (type: string) => type.replace(/^([iu]?)sampler/, '$1texture').replace(/Shadow$/, '')
+const samplerOf = (type: string) => (type.endsWith('Shadow') ? 'samplerShadow' : 'sampler')
+const wide: Record<string, number> = { mat2: 2, mat3: 3, mat4: 4 }
+const names = (list: string) => list.split(/,(?![^[]*\])/).map((n) => n.trim())
+const bare = (name: string) => name.replace(/\W.*/s, '')
+const many = (name: string) => +(name.match(/\[\s*(\d+)/)?.[1] ?? 1)
+
+const sizes: Record<string, [size: number, align: number]> = {
+  float: [4, 4],
+  int: [4, 4],
+  uint: [4, 4],
+  bool: [4, 4],
+  vec2: [8, 8],
+  ivec2: [8, 8],
+  uvec2: [8, 8],
+  vec3: [12, 16],
+  ivec3: [12, 16],
+  uvec3: [12, 16],
+  vec4: [16, 16],
+  ivec4: [16, 16],
+  uvec4: [16, 16],
+  mat3: [48, 16],
+  mat4: [64, 16],
+}
+type Struct = [type: string, name: string][]
+const up = (n: number, to: number) => Math.ceil(n / to) * to
+// Where every number lies, as WGSL has it: a list of single numbers lies close, where WebGL's
+// own blocks give each of them the room of four.
+function layOut(list: Struct, structs: Map<string, Struct>) {
+  const out: Loose[] = []
+  const sizeOf = (type: string): [number, number] => {
+    const struct = structs.get(type)
+    if (!struct) {
+      if (!sizes[type]) throw Error('No place is known for numbers of the kind ' + type)
+      return sizes[type]
+    }
+    const align = Math.max(...struct.map(([type]) => sizeOf(type)[1]))
+    return [up(walk(struct, 0, ''), align), align]
+  }
+  function walk(list: Struct, at: number, prefix: string, keep?: Loose[]): number {
+    for (const [type, full] of list) {
+      const name = bare(full),
+        array = full.includes('[')
+      const [one, align] = sizeOf(type)
+      const count = many(full)
+      const size = array ? up(one, align) : one
+      at = up(at, align)
+      const struct = structs.get(type)
+      if (keep && struct)
+        for (let i = 0; i < count; i++)
+          walk(struct, at + i * size, `${prefix}${name}${array ? `[${i}]` : ''}.`, keep)
+      else
+        keep?.push({ name: prefix + name + (array ? '[0]' : ''), type, count, offset: at, stride: size })
+      at += size * count
+    }
+    return at
+  }
+  return { size: up(walk(list, 0, '', out), 16) || 16, list: out }
+}
+
+// A function that takes a shadow map is written once for each map, since what is
+// made of a depth picture must be known where it is read.
+function special(text: string, pictures: Map<string, string>) {
+  for (let round = 0; round < 12; round++) {
+    const m = text.match(
+      /((?<=^|[;}\n])\s*)(\w+)\s+(\w+)\s*\(([^)]*?)\btexture2D\s+(\w+)_t\s*,\s*samplerShadow\s+\w+_s\s*(,?)([^)]*)\)\s*\{/,
+    )
+    if (!m) return text
+    const from = m.index! + m[1].length
+    let to = m.index! + m[0].length
+    for (let deep = 1; deep; to++) {
+      if (text[to] === '{') deep++
+      if (text[to] === '}') deep--
+    }
+    const body = text.slice(from, to),
+      [, , , name, , own] = m
+    let made = ''
+    text = text.slice(0, from) + '\u0001' + text.slice(to)
+    for (const [map, type] of pictures) {
+      if (!type.endsWith('Shadow')) continue
+      const call = new RegExp(
+        `\\b${name}\\s*\\((\\s*(?:[^();]|\\([^()]*\\))*?)\\b${map}_t\\s*,\\s*${map}_s\\s*(,?)`,
+        'g',
+      )
+      let used = false
+      text = text.replace(call, (_, before) => ((used = true), `${name}_${map}(${before}`))
+      if (!used) continue
+      made +=
+        '\n' +
+        body
+          .replace(new RegExp(`\\b${name}\\s*\\(`), `${name}_${map}(`)
+          .replace(/\btexture2D\s+\w+_t\s*,\s*samplerShadow\s+\w+_s\s*,?/, '')
+          .replace(new RegExp(`\\b${own}_(t|s)\\b`, 'g'), `${map}_$1`)
+    }
+    text = text.replace('\u0001', () => made)
+  }
+  return text
+}
+/** The names that a stage comes to from its `main`. */
+export function reached(text: string, main = 'main') {
+  const parts = new Map<string, string>()
+  const head = /\b([A-Za-z_]\w*)\s*\([^;{}()]*\)\s*\{/g
+  for (let m = head.exec(text); m; m = head.exec(text)) {
+    let to = head.lastIndex
+    for (let deep = 1; deep && to < text.length; to++)
+      deep += text[to] === '{' ? 1 : text[to] === '}' ? -1 : 0
+    // Functions may share a name.
+    parts.set(m[1], (parts.get(m[1]) ?? '') + text.slice(m.index, to))
+    head.lastIndex = to
+  }
+  const seen = new Set<string>(),
+    next = [main]
+  while (next.length)
+    for (const [word] of (parts.get(next.pop()!) ?? '').matchAll(/[A-Za-z_]\w*/g))
+      if (!seen.has(word)) {
+        seen.add(word)
+        if (parts.has(word)) next.push(word)
+      }
+  return seen
+}
+const isDeep = (text: string, at: number) => {
+  let deep = 0
+  for (let i = 0; i < at; i++) deep += text[i] === '{' ? 1 : text[i] === '}' ? -1 : 0
+  return deep > 0
+}
+
+/** Whether a corner stands where a camera's matrix puts it. What moves its depth after that
+ *  is then also added up on its own, in `moved_`. */
+function turning(text: string, source: string) {
+  const places = [...text.matchAll(/\bgl_Position\s*=(?!=)([^;]*);/g)].map((m) => m[1])
+  // The matrix must be what is multiplied last, with nothing added.
+  const plain = (x: string) => {
+    if (!/^\s*projectionMatrix\s*\*/.test(x)) return false
+    let deep = 0
+    for (const c of x) {
+      if (c === '(' || c === '[') deep++
+      else if (c === ')' || c === ']') deep--
+      else if (!deep && /[-+?/]/.test(c)) return false
+    }
+    return true
+  }
+  const others = text
+    .replace(/\bgl_Position\s*=(?!=)/g, '')
+    .replace(/\bgl_Position\s*\.\s*z\s*[-+]=/g, '')
+    .replace(/\bgl_Position\s*\.\s*(?:x|y|xy)\s*[-+*/]?=(?!=)/g, '')
+  const seen =
+    /\buniform\s+mat4\s+projectionMatrix\s*;/.test(source) &&
+    !!places.length &&
+    places.every(plain) &&
+    !/\bgl_Position\b\s*(?:\.\s*\w+|\[[^\]]*\])?\s*[-+*/]?=(?!=)/.test(others)
+  return {
+    seen,
+    text: seen
+      ? text.replace(
+          /\bgl_Position\s*\.\s*z\s*([-+])=([^;]*);/g,
+          (all, sign, by) => `{${all}moved_${sign}=(${by});}`,
+        )
+      : text,
+  }
+}
+
+/** A corner stands at the very same spot in every program that places it by the same words.
+ *  Otherwise a card is free to round differently in each. What shows is found with a bare
+ *  program (shows.ts), and where that is off by a millionth, a triangle smaller than a dot
+ *  is missing and the sky shines through. Takes the WGSL of a first stage. */
+export const alike = (wgsl: string) =>
+  wgsl.replace(/(?<!@invariant )@builtin\(position\)/g, '@invariant @builtin(position)')
+
+/** Both stages of a program as Vulkan would have them, and what they ask for. The
+ *  attributes in `whole` arrive as whole numbers and become fractions here. A plus
+ *  behind the name means that they have no sign. `covers`: the opacity of the first
+ *  output chooses how many of the four samples are drawn. The card does that itself, but
+ *  in WebGPU only for a picture that keeps opacity. The mask leaves at place 15, and has
+ *  to be named the sample mask in WGSL, which naga cannot do. `alone`: the first stage
+ *  only says where a corner stands and passes nothing on. With `pulled` it also takes the
+ *  corners from a list and passes on which triangle of the list it is, for a card that
+ *  does not count them. */
+export function toVulkan(
+  vertex: string,
+  fragment: string,
+  whole: ReadonlySet<string> = new Set(),
+  covers = false,
+  alone?: 'counted' | 'pulled',
+  lean = true,
+) {
+  const reflection: Reflection = {
+    attributes: [],
+    loose: [],
+    pictures: [],
+    blocks: [],
+    outputs: 1,
+    lists: false,
+    turns: false,
+  }
+  // Places of what goes from one stage to the next.
+  const between = new Map<string, number>()
+  // A triangle smaller than a dot seldom holds the middle of one, where a card asks for its
+  // numbers. They are then guessed from outside it, and leaves come out dark and motley.
+  // A finish of many tiny triangles says `#pragma centroid` to be asked where it is covered.
+  const usual = /^\s*#pragma centroid\b/m.test(vertex + '\n' + fragment) ? 'centroid ' : ''
+  let next = 0
+  const pictureOf = (name: string, type: string, stage: number, list: boolean) => {
+    const { pictures } = reflection
+    let found = pictures.find((p) => p.name === name)
+    if (!found) pictures.push((found = { name, type, binding: 2 * pictures.length, stages: 0, list }))
+    found.stages |= 1 << stage
+    return found.binding
+  }
+  const plainly = (source: string) =>
+    preprocess(source.replace(/^#version.*$/m, '').replace(/^\s*#extension.*$/gm, ''), {
+      GL_ES: '1',
+      __VERSION__: '300',
+      highp: '',
+      mediump: '',
+      lowp: '',
+      ...(/^\s*#extension\s+GL_ANGLE_multi_draw/m.test(source) && { GL_ANGLE_multi_draw: '1' }),
+    })
+  const convert = (source: string, stage: number) => {
+    let s = source.replace(/\bprecision\s+\w+\s*;/g, '').replace(/\binvariant\s+gl_Position\s*;/g, '')
+    const loose: Struct = [],
+      known = new Set<string>(),
+      maps = new Map<string, string>(),
+      structs = new Map<string, Struct>(),
+      head: string[] = []
+    s = s.replace(/\bstruct\s+(\w+)\s*\{([^}]*)\}\s*;/g, (text, name: string, body: string) => {
+      const fields = body
+        .split(';')
+        .filter((f) => f.trim())
+        .flatMap((f) => {
+          const [, type, list] = f.trim().match(/^(\w+)\s+([\s\S]+)$/)!
+          return names(list).map((n): [string, string] => [type, n])
+        })
+      structs.set(name, fields)
+      head.push(text)
+      return ''
+    })
+    s = s.replace(
+      /\blayout\s*\(\s*std140\s*\)\s*uniform\s+(\w+)\s*(\{[^}]*\}[^;]*;)/g,
+      (_, name: string, body: string) => {
+        let found = reflection.blocks.find((b) => b.name === name)
+        if (!found)
+          reflection.blocks.push((found = { name, binding: 2 + reflection.blocks.length, stages: 0 }))
+        found.stages |= 1 << stage
+        head.push(`layout(std140,set=0,binding=${found.binding}) uniform ${name} ${body}`)
+        return ''
+      },
+    )
+    s = s.replace(/\buniform\s+(\w+)\s+([^;{]+);/g, (_, type: string, list: string) => {
+      for (const n of names(list)) {
+        const name = bare(n)
+        if (known.has(name)) continue
+        known.add(name)
+        if (!/sampler/.test(type)) {
+          loose.push([type, n])
+          continue
+        }
+        if (many(n) > 1) throw Error('A list of pictures cannot be moved to WebGPU: ' + n)
+        maps.set(name, type)
+        const at = pictureOf(name, type, stage, n.includes('['))
+        head.push(
+          `layout(set=1,binding=${at}) uniform ${plain(type)} ${name}_t;`,
+          `layout(set=1,binding=${at + 1}) uniform ${samplerOf(type)} ${name}_s;`,
+        )
+      }
+      return ''
+    })
+    // One function at a time, as its own names may be those of pictures elsewhere.
+    const functions: string[] = []
+    for (let i = 0, deep = 0, from = 0; i <= s.length; i++) {
+      if (s[i] === '{') deep++
+      else if (i === s.length || (s[i] === '}' && !--deep)) {
+        functions.push(s.slice(from, i + 1))
+        from = i + 1
+      }
+    }
+    s = functions
+      .map((text) => {
+        const own = new Map<string, string>()
+        text = text.replace(
+          /(\bin\s+)?\b([iu]?sampler\w+)\s+(\w+)(?=\s*[,)])/g,
+          (_, _in, type: string, name: string) => {
+            own.set(name, type)
+            return `${plain(type)} ${name}_t,${samplerOf(type)} ${name}_s`
+          },
+        )
+        const all = new Map([...maps].filter(([n]) => !own.has(n)))
+        for (const [n, type] of own) all.set(n, type)
+        for (const [name, type] of all) {
+          if (!text.includes(name)) continue
+          // A number of the same name somewhere in it: only what reads a picture is one.
+          const alone = own.has(name) || !RegExp(`\\b(float|int|[iu]?vec\\d)\\s+${name}\\b`).test(text)
+          text = text
+            .replace(
+              RegExp(`\\b(texelFetch|texelFetchOffset|textureSize)\\s*\\(\\s*${name}\\b`, 'g'),
+              `$1(${name}_t`,
+            )
+            .replace(
+              RegExp(`\\b(texture\\w*)\\s*\\(\\s*${name}(?:\\[\\s*0\\s*\\])?\\s*(?=,)`, 'g'),
+              (all, call: string) =>
+                call === 'textureSize' ? all : `${call}(${type}(${name}_t,${name}_s)`,
+            )
+          if (alone)
+            text = text.replace(
+              RegExp(`([(,]\\s*)${name}(?:\\[\\s*0\\s*\\])?(?=\\s*[,)])`, 'g'),
+              `$1${name}_t,${name}_s`,
+            )
+        }
+        return text
+      })
+      .join('')
+    s = special(s, maps)
+    // What arrives and what leaves. Matrices and lists go in parts.
+    const before: string[] = [],
+      after: string[] = []
+    const place = (name: string, size: number) => {
+      let at = between.get(name)
+      if (at === undefined) {
+        between.set(name, (at = next))
+        next += size
+      }
+      return at
+    }
+    const passing = (kind: string, way: string, type: string, list: string) =>
+      names(list)
+        .map((n) => {
+          // Nothing sends it, so nothing reads it either.
+          if (stage && !between.has(bare(n))) return `${type} ${n};`
+          const name = bare(n),
+            columns = wide[type] ?? 1,
+            array = n.includes('['),
+            count = many(n)
+          const start = place(name, columns * count)
+          if (columns === 1 && !array) return `layout(location=${start}) ${kind}${way} ${type} ${n};`
+          let text = `${type} ${n};`
+          for (let i = 0; i < count; i++)
+            for (let k = 0; k < columns; k++) {
+              const part = `${name}_${i}_${k}`
+              const inside = name + (array ? `[${i}]` : '') + (columns > 1 ? `[${k}]` : '')
+              text += `\nlayout(location=${start + i * columns + k}) ${kind}${way} ${columns > 1 ? 'vec' + columns : type} ${part};`
+              if (way === 'out') after.push(`${part}=${inside};`)
+              else before.push(`${inside}=${part};`)
+            }
+          return text
+        })
+        .join('\n')
+    const outside = (what: RegExp, make: (...m: string[]) => string) => {
+      s = s.replace(what, (...m) => {
+        const at = m.find((v) => typeof v === 'number') as unknown as number
+        return isDeep(s, at) ? m[0] : '\n' + make(...m.slice(1))
+      })
+    }
+    if (!stage) {
+      outside(
+        /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?out\s+(\w+)\s+([^;(){}]+);/g,
+        (kind = usual, type, list) => (alone ? `${type} ${list};` : passing(kind, 'out', type, list)),
+      )
+      let at = 0
+      const read = reached(s)
+      outside(/(?<=^|[;}\n])\s*(?:layout\s*\([^)]*\)\s*)?in\s+(\w+)\s+([\w\s,]+);/g, (type, list) =>
+        names(list)
+          .map((name) => {
+            const columns = wide[type]
+            if (!read.has(name)) return `${type} ${name};`
+            reflection.attributes.push({ name, type, location: at })
+            const plus = whole.has(name + '+')
+            if (plus || whole.has(name)) {
+              const raw = type === 'float' ? (plus ? 'uint' : 'int') : (plus ? 'u' : 'i') + type
+              before.push(`${name}=${type}(${name}_raw);`)
+              return `${type} ${name};\nlayout(location=${at++}) in ${raw} ${name}_raw;`
+            }
+            if (!columns) return `layout(location=${at++}) in ${type} ${name};`
+            let text = `${type} ${name};`
+            for (let k = 0; k < columns; k++) {
+              text += `\nlayout(location=${at++}) in vec${columns} ${name}_${k};`
+              before.push(`${name}[${k}]=${name}_${k};`)
+            }
+            return text
+          })
+          .join('\n'),
+      )
+      // Pictures are kept as WebGL has them, the lowest row first, and only turned
+      // when the page is shown. naga turns them, as Vulkan's are. Depth runs from 0.
+      // Depth may also be kept the other way round, near at 1 and far at 0, where numbers are
+      // finest: a small difference far away still counts. Working that out from z would bring
+      // back what z had lost, so where a camera's matrix made the place, it comes from w.
+      const { seen, text } = turning(s, source)
+      s = text
+      head.push(
+        'layout(constant_id=7) const bool turned=false;',
+        'layout(constant_id=8) const float nearer=0.;',
+        'float moved_;',
+      )
+      before.push('moved_=0.;')
+      after.push(
+        seen
+          ? `if(turned){mat4 m=projectionMatrix;bool sees=m[2][3]==-1.&&vec3(m[0][3],m[1][3],m[3][3])==vec3(0.)&&vec2(m[0][2],m[1][2])==vec2(0.);gl_Position.z=.5*(sees?(1.+m[2][2])*gl_Position.w-m[3][2]-moved_:gl_Position.w-gl_Position.z)+nearer*gl_Position.w;}else `
+          : 'if(turned)gl_Position.z=.5*(gl_Position.w-gl_Position.z)+nearer*gl_Position.w;else ',
+        'gl_Position.z=.5*(gl_Position.z+gl_Position.w);',
+      )
+      if (alone === 'pulled') after.push('triangle=gl_VertexIndex/3;')
+    } else {
+      outside(
+        /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?in\s+(\w+)\s+([^;(){}]+);/g,
+        (kind = usual, type, list) => passing(kind, 'in', type, list),
+      )
+      // What a program reads and writes of depth stays as WebGL has it.
+      const reads = /\bgl_FragCoord\b(?!\s*\.\s*(?:x|y|w|xy)\b)/g
+      const read = s.search(reads) >= 0,
+        writes = /\bgl_FragDepth\b/.test(s)
+      reflection.turns = read || writes
+      if (reflection.turns) head.push('layout(constant_id=7) const bool turned=false;')
+      if (read) {
+        head.push('vec4 dot_;')
+        before.push('dot_=gl_FragCoord;if(turned)dot_.z=1.-dot_.z;')
+        s = s.replace(reads, 'dot_')
+      }
+      if (writes) after.push('if(turned)gl_FragDepth=1.-gl_FragDepth;')
+      let first = true
+      outside(/(?<=^|[;}\n])\s*(layout\s*\([^)]*\)\s*)?out\s+vec4\s+(\w+)\s*;/g, (where, name) => {
+        const at = +(where?.match(/\d+/)?.[0] ?? 0)
+        if (!where && !first) throw Error('Two outputs without a place')
+        first = false
+        reflection.outputs = Math.max(reflection.outputs, at + 1)
+        if (covers && !at)
+          after.push(`covered=uint(dot(step(vec4(.2,.4,.6,.8),vec4(${name}.a)),vec4(1.,2.,4.,8.))+.5);`)
+        return `layout(location=${at}) out vec4 ${name};${covers && !at ? 'layout(location=15) out uint covered;' : ''}`
+      })
+    }
+    s =
+      s.replace(/\bvoid\s+main\s*\(\s*(void)?\s*\)/, 'void joined_main()') +
+      `\nvoid main(){${before.join('')}joined_main();${after.join('')}}`
+    // One number says which draw of a list it is and which copy.
+    const listing = /\bgl_DrawID\b/.test(s)
+    const pulled = alone === 'pulled' && !stage
+    if (listing) reflection.lists = true
+    s = s
+      .replace(/\bgl_VertexID\b/g, pulled ? 'int(theirs[gl_VertexIndex])' : 'gl_VertexIndex')
+      .replace(/\bgl_InstanceID\b/g, listing ? '(gl_InstanceIndex&65535)' : 'gl_InstanceIndex')
+      .replace(/\bgl_DrawID\b/g, '(gl_InstanceIndex>>16|listed)')
+    reflection.loose.push(layOut(loose, structs))
+    const block = loose.length
+      ? `layout(std140,set=0,binding=${stage}) uniform Loose{\n${loose
+          .map(([type, n]) => (type === 'bool' ? `int ${bare(n)}_b;` : `${type} ${n};`))
+          .join('\n')}\n};\n${loose
+          .filter(([type]) => type === 'bool')
+          .map(([, n]) => `#define ${bare(n)} (${bare(n)}_b!=0)`)
+          .join('\n')}\n`
+      : ''
+    const structsFirst = [...head].sort((a, b) => +/^struct/.test(b) - +/^struct/.test(a))
+    // Which draw it is comes from here when copies have attributes of their own, as
+    // those are then counted from the first.
+    const number =
+      (listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : '') +
+      (pulled
+        ? 'layout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(location=0) flat out int triangle;\n'
+        : '')
+    return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
+  }
+  const texts: [string, string] = [plainly(vertex), plainly(fragment)]
+  const [first, second] = lean ? leaner(...texts, !!usual) : texts
+  const stages = [convert(first, 0), convert(second, 1)]
+  return { stages, reflection }
+}

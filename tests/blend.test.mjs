@@ -1,16 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {
-  add,
-  blendOf,
-  hasRoom,
-  judge,
-  pictures,
-  share,
-  statements,
-  write,
-} from '../src/renderer/blend.ts'
+import { add, blendOf, judge, pictures, share, statements, write } from '../src/marquetry/blend.ts'
+import { hasRoom } from '../src/renderer/blend.ts'
 
 const none = new Set()
 const lines = (text, flags = []) => statements(text, new Map(flags), none)
@@ -111,4 +103,15 @@ test('plain finishes of one layout share a shader, others do not', () => {
   assert.deepEqual([...found.keys()].sort(), ['patterned', 'plain'])
   assert.equal(found.get('plain').id, found.get('patterned').id)
   assert.notEqual(found.get('plain').kind, found.get('patterned').kind)
+})
+
+test('a function that would only answer behind switches keeps finishes apart', () => {
+  const a = blendOf(lines('float f() { float k=1.; return k; } void main() { x=f(); }'))
+  assert.equal(
+    write(add(a, lines('float f() { float k=1.; return k*2.; } void main() { x=f(); }'), 20)),
+    undefined,
+  )
+  assert.ok(
+    write(add(a, lines('float f() { float k=1.; k*=2.; return k; } void main() { x=f(); }'), 20)),
+  )
 })

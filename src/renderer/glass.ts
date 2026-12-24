@@ -21,15 +21,23 @@ type Sheet = {
   panes: Pane[]
   mesh: T.Group
   material: T.ShaderMaterial
-  // The picture held, the part of the mirror it covers and when it was drawn.
+  // The picture held, and the part of the mirror it covers.
   target?: T.WebGLRenderTarget
   held: T.Matrix4
-  drawn: number
   /** The last frame that looked into it. */
   looked: number
   light: string
-  // Where the eye was and how it looked when it was drawn.
-  seen: T.Matrix4
+  /** Something new stands in what it mirrors. */
+  stale: boolean
+  // How the eye stood then, and which panes were in view. Between two of them nothing
+  // is drawn.
+  eye: T.Matrix4
+  // Pixels for each unit of height, at a distance of one.
+  lens: number
+  shows: Set<Pane>
+  // All its panes, and how far across the widest is.
+  box: T.Box3
+  widest: number
 }
 // Panes set a little in front of or behind each other still share a mirror.
 const stepped = 0.6
@@ -157,6 +165,25 @@ function describe(mesh: T.InstancedMesh, index: number) {
   return { facing, pane: { mesh, index, corners, box: new T.Box3().setFromPoints(corners) } }
 }
 
+const flatGlass = (surface: T.Texture, daylight: T.Color) =>
+  new T.ShaderMaterial({
+    name: 'shop window',
+    transparent: true,
+    depthWrite: false,
+    vertexShader,
+    fragmentShader,
+    uniforms: {
+      reflection: { value: null },
+      surface: { value: surface },
+      project: { value: new T.Matrix4() },
+      plane: { value: new T.Vector4() },
+      part: { value: new T.Vector4() },
+      shown: { value: 0 },
+      unseen: { value: 1 },
+      daylight: { value: daylight },
+    },
+  })
+
 // Sort every pane of a scene into planes, once it is built. `glass` is the
 // material that shops give their panes. A mesh marked `shopGlass` joins them,
 // whether it holds one pane an instance or many sheets in one shape.
@@ -177,23 +204,7 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
         (s) => s.normal.dot(facing) > 0.99995 && Math.abs(s.offset - offset) < stepped,
       )
       if (!sheet) {
-        const material = new T.ShaderMaterial({
-          name: 'shop window',
-          transparent: true,
-          depthWrite: false,
-          vertexShader,
-          fragmentShader,
-          uniforms: {
-            reflection: { value: null },
-            surface: { value: surface },
-            project: { value: new T.Matrix4() },
-            plane: { value: new T.Vector4() },
-            part: { value: new T.Vector4() },
-            shown: { value: 0 },
-            unseen: { value: 1 },
-            daylight: { value: daylight },
-          },
-        })
+        const material = flatGlass(surface, daylight)
         sheet = {
           normal: facing,
           offset,
@@ -201,15 +212,21 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
           mesh: new T.Group(),
           material,
           held: new T.Matrix4(),
-          drawn: -Infinity,
           looked: 0,
           light: '',
-          seen: new T.Matrix4(),
+          stale: false,
+          eye: new T.Matrix4(),
+          lens: 0,
+          shows: new Set(),
+          box: new T.Box3(),
+          widest: 0,
         }
         sheets.push(sheet)
       }
       sheet.offset = Math.max(sheet.offset, offset)
       sheet.panes.push(pane)
+      sheet.box.union(pane.box)
+      sheet.widest = Math.max(sheet.widest, pane.box.min.distanceTo(pane.box.max))
     }
     scene.remove(mesh)
   }
@@ -230,6 +247,62 @@ export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Textur
     }
   }
   return sheets
+}
+
+// Windows so far away that they are a glint of plain daylight, whatever stands opposite. From
+// the air that is nearly every one, so all of one shape are drawn at once. Only where the
+// visitor stands decides which they are, so nothing changes when the eye turns.
+export function glints(scene: T.Scene, sheets: Sheet[]) {
+  const dull = new Set<Sheet>()
+  const shapes = new Map<T.BufferGeometry, { s: Sheet; p: Pane }[]>()
+  for (const s of sheets)
+    for (const p of s.panes) {
+      const alike = shapes.get(p.mesh.geometry)
+      if (alike) alike.push({ s, p })
+      else shapes.set(p.mesh.geometry, [{ s, p }])
+    }
+  const [first] = sheets
+  const material =
+    first && flatGlass(first.material.uniforms.surface.value, first.material.uniforms.daylight.value)
+  const sets = [...shapes].map(([shape, panes]) => {
+    const mesh = new T.InstancedMesh(shape, material, panes.length)
+    mesh.name = 'shop windows far away'
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    mesh.layers.set(3)
+    mesh.frustumCulled = false
+    mesh.visible = false
+    scene.add(mesh)
+    return { mesh, panes }
+  })
+  const from = new T.Vector3(Infinity, 0, 0)
+  let tall = 0
+  /** `size` is how many pixels a metre fills at a distance of one. */
+  return (eye: T.Vector3, size: number) => {
+    if (from.equals(eye) && tall === size) return dull
+    from.copy(eye)
+    tall = size
+    let changed = false
+    for (const s of sheets) {
+      const far = s.widest * size < least * s.box.distanceToPoint(eye)
+      if (far === dull.has(s)) continue
+      changed = true
+      if (far) dull.add(s)
+      else dull.delete(s)
+    }
+    if (!changed) return dull
+    for (const { mesh, panes } of sets) {
+      let n = 0
+      for (const { s, p } of panes) {
+        if (!dull.has(s)) continue
+        p.mesh.getMatrixAt(p.index, m)
+        mesh.setMatrixAt(n++, m)
+      }
+      mesh.count = n
+      mesh.visible = n > 0
+      mesh.instanceMatrix.needsUpdate = true
+    }
+    return dull
+  }
 }
 
 const near = new T.Vector4(),
@@ -254,6 +327,43 @@ export function spread(
   }
 }
 const point = new T.Vector2()
+
+// Whether a picture taken with `held` has all of a pane that the screen shows. The pane is cut
+// at the sides of the screen first, and each corner of what is left is looked for in it.
+type Corner = { now: T.Vector4; then: T.Vector4 }
+export function covers(
+  corners: T.Vector3[],
+  fold: (p: T.Vector3) => T.Vector3,
+  clip: T.Matrix4,
+  held: T.Matrix4,
+  { x, y }: T.Vector2,
+) {
+  let rest: Corner[] = corners.map((c) => {
+    const now = new T.Vector4(...fold(c).toArray(), 1),
+      then = now.clone().applyMatrix4(held)
+    return { now: now.applyMatrix4(clip), then }
+  })
+  for (const inside of [
+    ({ now }: Corner) => now.w - 0.02,
+    ({ now }: Corner) => x * now.w - now.x,
+    ({ now }: Corner) => x * now.w + now.x,
+    ({ now }: Corner) => y * now.w - now.y,
+    ({ now }: Corner) => y * now.w + now.y,
+  ]) {
+    const next: Corner[] = []
+    rest.forEach((a, i) => {
+      const b = rest[(i + 1) % rest.length],
+        [p, q] = [inside(a), inside(b)]
+      if (p >= 0) next.push(a)
+      if (p >= 0 !== q >= 0) {
+        const t = p / (p - q)
+        next.push({ now: a.now.clone().lerp(b.now, t), then: a.then.clone().lerp(b.then, t) })
+      }
+    })
+    rest = next
+  }
+  return rest.every(({ then: { x, y, w } }) => w > 0 && Math.max(Math.abs(x), Math.abs(y)) < w)
+}
 
 // Turn `mirror` into the eye's image behind a sheet, looking out through the
 // part of the picture in `box`, with everything behind the glass cut away.
@@ -303,6 +413,15 @@ export function narrow(mirror: T.PerspectiveCamera, box: T.Box2, normal: T.Vecto
   inverse.copy(proj).invert()
 }
 
+// How far an eye has turned, in radians, and moved.
+function wentFrom({ elements: a }: T.Matrix4, { elements: b }: T.Matrix4) {
+  const moved = Math.hypot(a[12] - b[12], a[13] - b[13], a[14] - b[14])
+  if (a.every((n, i) => i > 11 || n === b[i])) return { turned: 0, moved }
+  const trace = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + (a[4] * b[4] + a[5] * b[5] + a[6] * b[6])
+  const cos = (trace + a[8] * b[8] + a[9] * b[9] + a[10] * b[10] - 1) / 2
+  return { turned: Math.max(1e-6, Math.acos(Math.min(1, Math.max(-1, cos)))), moved }
+}
+
 const round = (n: number) => {
   for (const size of [64, 128, 256, 384, 512, 768, 1024, 1280, 1600]) if (n <= size) return size
   return 2048
@@ -316,11 +435,14 @@ export type WindowUpdate = {
   light: string
   /** Draw every reflection afresh, as for a photograph. */
   still: boolean
+  /** Finer shapes have come for what the windows show. */
+  anew?: boolean
   /** The scene has just opened. Reflections in small, distant windows can wait. */
   opening?: boolean
   hidden?: (box: T.Box3) => boolean
 }
-export function windowMirrors(sheets: Sheet[]) {
+export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
+  const farOnes = glints(scene, sheets)
   const mirror = new T.PerspectiveCamera()
   mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false
   mirror.layers.set(0)
@@ -331,7 +453,7 @@ export function windowMirrors(sheets: Sheet[]) {
     clip = new T.Matrix4(),
     look = new T.Matrix4()
   const views: T.Frustum[] = []
-  let frame = 0
+  const last = new T.Matrix4()
   function target(s: Sheet, width: number, height: number) {
     const [w, h] = [round(width), round(height)]
     if (s.target?.width === w && s.target.height === h) return s.target
@@ -343,6 +465,7 @@ export function windowMirrors(sheets: Sheet[]) {
     while (spare.length > 6) spare.shift()!.dispose()
     return s.target
   }
+  let frame = 0
   // Windows long out of sight give their pictures back, the longest first. Otherwise
   // each shop front that was ever looked at would stay on the card.
   function forget() {
@@ -358,28 +481,12 @@ export function windowMirrors(sheets: Sheet[]) {
       s.light = ''
     }
   }
-  // Whether the picture that a sheet holds still reaches past all of its panes.
-  const holds = (s: Sheet, panes: Pane[], fold: (p: T.Vector3) => T.Vector3) => {
-    box.makeEmpty()
-    for (const p of panes) spread(p.corners, fold, s.held, box)
-    return Math.max(-box.min.x, -box.min.y, box.max.x, box.max.y) < 1
-  }
-  // Where the panes of a sheet lie in the picture, and leaves `mirror` behind the sheet.
-  function find(s: Sheet, { eye, frustum, hidden, renderer }: WindowUpdate) {
-    const from = place.setFromMatrixPosition(eye.matrixWorld)
-    if (from.dot(s.normal) - s.offset < 0.01) return
-    const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
-    if (!panes.length) return
-    const fold = (p: T.Vector3) =>
-      corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
+  // Where the panes of a sheet lie in its mirror's picture, no farther out than `low` and `high`.
+  // A hidden pane counts for nothing. Leaves `mirror` behind the sheet.
+  function find(s: Sheet, eye: T.PerspectiveCamera, panes: Pane[], fold: (p: T.Vector3) => T.Vector3) {
     behind(eye, s.normal, s.offset, mirror)
     clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-    // Waves and tilts turn a ray by up to `astray`, so it looks a little past
-    // the edge of its pane, and past the edge of the screen.
-    const lens = eye.projectionMatrix.elements
-    reach.set(astray * (lens[0] + 1 / lens[0]), astray * (lens[5] + 1 / lens[5]))
-    low.set(-1, -1).sub(reach)
-    high.set(1, 1).add(reach)
+    const drawn: Pane[] = []
     const part = new T.Box2(),
       parts: T.Box2[] = []
     for (const p of panes) {
@@ -389,39 +496,72 @@ export function windowMirrors(sheets: Sheet[]) {
       one.max.add(reach).min(high)
       if (one.isEmpty() || one.max.x - one.min.x < 1e-6 || one.max.y - one.min.y < 1e-6) continue
       parts.push(one)
+      drawn.push(p)
       part.union(one)
     }
-    if (!parts.length) return
-    const span = Math.max(
-      ...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)),
-    )
-    const across = span * lens[5] * renderer.domElement.height * 0.5
-    return { panes, fold, part, parts, across }
+    return { drawn, part, parts }
   }
+  // Waves and tilts turn a ray by up to `astray`, so it looks a little past
+  // the edge of its pane, and past the edge of the screen.
+  function pastScreen({ projectionMatrix: { elements: lens } }: T.PerspectiveCamera) {
+    reach.set(astray * (lens[0] + 1 / lens[0]), astray * (lens[5] + 1 / lens[5]))
+    screen.set(1, 1).add(reach)
+    low.copy(screen).negate()
+    high.copy(screen)
+  }
+  // How large the largest pane looks, as metres across by metres away.
+  const span = (panes: Pane[], from: T.Vector3) =>
+    Math.max(...panes.map((p) => p.box.min.distanceTo(p.box.max) / p.box.distanceToPoint(from)))
+  const foldOver = (s: Sheet) => (p: T.Vector3) =>
+    corner3.copy(p).addScaledVector(s.normal, -2 * (p.dot(s.normal) - s.offset))
   type Job = {
     s: Sheet
     box: T.Box2
     pixels: number
     must: boolean
-    age: number
+    /** How far its picture is off, in pixels or so. */
+    wrong: number
     parts: T.Box2[]
+    panes: Pane[]
     shown: number
   }
   let due: Job[] = [],
-    left = 0
+    left = false
   const sights: T.Frustum[] = []
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
   // of what shows in them, for whatever puts out the trees behind the visitor's back.
-  function plan(update: WindowUpdate) {
-    const { renderer, eye, light, still, opening } = update
+  function plan({ renderer, eye, frustum, light, still, anew, opening, hidden }: WindowUpdate) {
     frame++
+    const rests = last.equals(eye.matrixWorld)
+    last.copy(eye.matrixWorld)
+    let dull = false
     const { width, height } = renderer.domElement
+    const from = place.setFromMatrixPosition(eye.matrixWorld).clone(),
+      lens = eye.projectionMatrix.elements
     const jobs: Job[] = []
+    // A still picture shows even these with what they mirror.
+    const plain = farOnes(from, still ? Infinity : eye.projectionMatrix.elements[5] * height * 0.5)
     for (const s of sheets) {
       s.material.visible = false
-      const found = find(s, update)
-      if (!found) continue
-      const { panes, fold, part, parts, across } = found
+      if (plain.has(s)) continue
+      if (from.dot(s.normal) - s.offset < 0.01) continue
+      const panes = s.panes.filter((p) => frustum.intersectsBox(p.box) && !hidden?.(p.box))
+      if (!panes.length) continue
+      const fold = foldOver(s)
+      pastScreen(eye)
+      // While the eye turns, a little of what comes into view next, or a pane at the edge
+      // of the screen had to be drawn again in every frame.
+      const { turned, moved } = wentFrom(s.eye, eye.matrixWorld)
+      const turns = !rests && !still && !moved
+      if (!still) {
+        const more = turns ? ahead : hair
+        low.sub(more)
+        high.add(more)
+      }
+      const looked = turns ? s.panes.filter((p) => !hidden?.(p.box)) : panes
+      const { drawn, part, parts } = find(s, eye, looked, fold)
+      if (!parts.length) continue
+      const across = span(panes, from) * lens[5] * height * 0.5
       s.material.visible = true
       s.looked = frame
       const w = ((part.max.x - part.min.x) * width) / 2,
@@ -431,13 +571,26 @@ export function windowMirrors(sheets: Sheet[]) {
       s.material.uniforms.unseen.value = 1
       if (across < least && !still) continue
       const fresh = s.light === light
-      const whole = fresh && holds(s, panes, fold)
-      // From the same spot nothing changes but a leaf that sways.
-      look.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
-      if (whole && !still && s.seen.equals(look) && frame - s.drawn < 20) continue
-      // A window that holds all it needs may lag: large ones by one frame, which at a walk
-      // is five centimetres of the eye's way, small ones by a few.
+      const whole = fresh && panes.every((p) => covers(p.corners, fold, clip, s.held, screen))
+      // An eye that only turns sees the same picture behind the glass. It is not as sharp
+      // where a pane has come nearer to the edge, so it is drawn again once the eye has
+      // turned a little, or rests.
       const small = w * h < 0.06 * width * height
+      // How far what stands opposite may have shifted behind the glass since, in pixels. Panes
+      // far away see hardly anything of a step.
+      const near = Math.min(...panes.map((p) => p.box.distanceToPoint(from)))
+      const shift = (moved * lens[5] * height) / 2 / Math.max(near, 1e-3)
+      if (anew) s.stale = true
+      const kept = whole && !s.stale && !still && s.lens === lens[5] * height
+      if (kept && panes.every((p) => s.shows.has(p))) {
+        if (!turned && !moved) continue
+        if (small && shift < 0.25 && turned < 0.12) continue
+        if (!rests && shift < 0.25 && turned < (small ? 0.4 : 0.12) && (small || !moved)) {
+          dull = true
+          continue
+        }
+      }
+      // Large windows are drawn at each step. Small ones may lag by a few.
       if (!fresh && small && !still) {
         s.material.uniforms.shown.value = 0
         s.material.uniforms.unseen.value = T.MathUtils.lerp(1, dim, shown)
@@ -446,18 +599,19 @@ export function windowMirrors(sheets: Sheet[]) {
         s,
         box: part,
         pixels: w * h,
-        must: still || (!small && (!whole || frame - s.drawn > 1)) || (fresh && !whole),
-        age: frame - s.drawn,
+        must: still || !small || (fresh && !whole),
+        wrong: fresh ? shift + 20 * turned + (s.stale ? 1 : 0) : 1e3,
         parts,
+        panes: drawn,
         shown,
       })
     }
     const waiting = jobs
       .filter((j) => !j.must)
-      .sort((a, b) => b.age * b.pixels ** 0.5 - a.age * a.pixels ** 0.5)
+      .sort((a, b) => b.wrong * b.pixels ** 0.5 - a.wrong * a.pixels ** 0.5)
     const must = jobs.filter((j) => j.must)
-    due = [...must, ...waiting.slice(0, opening ? 0 : must.length ? 1 : 2)]
-    left = jobs.length - due.length
+    due = [...must, ...waiting.slice(0, opening ? 0 : rests ? 2 : 1)]
+    left = dull || due.length < jobs.length
     due.forEach(({ s, box }, i) => {
       behind(eye, s.normal, s.offset, mirror)
       narrow(mirror, box, s.normal, s.offset)
@@ -465,17 +619,16 @@ export function windowMirrors(sheets: Sheet[]) {
       ;(sights[i] ??= new T.Frustum()).setFromProjectionMatrix(clip)
     })
     const many = due.length
-    return many
-      ? (box: T.Box3) => {
-          for (let i = 0; i < many; i++) if (sights[i].intersectsBox(box)) return true
-          return false
-        }
-      : undefined
+    if (!many) return
+    return (box: T.Box3) => {
+      for (let i = 0; i < many; i++) if (sights[i].intersectsBox(box)) return true
+      return false
+    }
   }
   // Draws them, and tells whether another frame would still sharpen something.
   function reflect({ renderer, scene, eye, light }: WindowUpdate) {
     const { width, height } = renderer.domElement
-    for (const { s, box, pixels, parts, shown } of due) {
+    for (const { s, box, pixels, parts, panes, shown } of due) {
       behind(eye, s.normal, s.offset, mirror)
       // Between two windows of a row stands a wall. Skip what only it could show.
       parts.forEach((part, i) => {
@@ -503,26 +656,32 @@ export function windowMirrors(sheets: Sheet[]) {
       u.shown.value = shown
       u.unseen.value = 1
       u.part.value.set(w / t.width, h / t.height, 0.5 / t.width, 0.5 / t.height)
-      s.drawn = frame
-      s.seen.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
       s.light = light
+      s.stale = false
+      s.eye.copy(eye.matrixWorld)
+      s.lens = eye.projectionMatrix.elements[5] * height
+      s.shows = new Set(panes)
     }
     if (due.length) {
       renderer.setRenderTarget(null)
       forget()
     }
     due = []
-    return left > 0
+    return left
   }
   // Something new stands in the fair. Look again in every window, even from the same spot.
-  const renew = () => sheets.forEach((s) => s.seen.makeScale(0, 0, 0))
+  const renew = () => sheets.forEach((s) => (s.stale = true))
   return Object.assign(reflect, { plan, renew })
 }
+// How far past the screen a mirror is drawn, in halves of the screen.
+const ahead = new T.Vector2(0.3, 0.12),
+  hair = new T.Vector2(0.01, 0.01)
 const corner3 = new T.Vector3(),
   place = new T.Vector3(),
   low = new T.Vector2(),
   high = new T.Vector2(),
-  reach = new T.Vector2()
+  reach = new T.Vector2(),
+  screen = new T.Vector2()
 
 const copy = new T.Mesh(
   new T.PlaneGeometry(2, 2),

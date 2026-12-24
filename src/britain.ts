@@ -28,25 +28,27 @@ function seats() {
   for (const [x, z, b, f] of chairs) chair(f ? 'slat' : 'arm', x, z, b + 180, 0)
 }
 
-// One end of the lamp verge is round, the other is square. Metres from the lamp.
-const verge0 = -4.1,
+// The lamp's island. A45534 shows its northern end. The southern one, behind the
+// margin of the plate, is inferred to be as round. Metres from the lamp.
+const verge0 = -0.9,
   nose0 = -0.1,
   half = 1.75
 function rim(t: number): [number, number, number] {
   const straight = nose0 - verge0,
     arc = Math.PI * half
-  const s = t * (2 * straight + arc)
-  if (s < straight) return [verge0 + s, half, 0]
-  if (s > straight + arc) return [nose0 - (s - straight - arc), -half, 0]
+  const s = (t * 2 * (straight + arc)) % (straight + arc),
+    back = t >= 0.5 ? -1 : 1,
+    end = back > 0 ? nose0 : verge0
+  if (s < straight) return [end - back * (straight - s), back * half, 0]
   const a = (s - straight) / half
-  return [nose0 + half * Math.sin(a), half * Math.cos(a), (-a * 180) / Math.PI]
+  return [end + back * half * Math.sin(a), back * half * Math.cos(a), (-a * 180) / Math.PI]
 }
 function nose() {
   const shape = new T.Shape()
   shape.moveTo(verge0, -half)
   shape.lineTo(nose0, -half)
   shape.absarc(nose0, 0, half, -Math.PI / 2, Math.PI / 2, false)
-  shape.lineTo(verge0, half)
+  shape.absarc(verge0, 0, half, Math.PI / 2, (3 * Math.PI) / 2, false)
   shape.closePath()
   const g = new T.ExtrudeGeometry(shape, { depth: 0.112, bevelEnabled: false, curveSegments: 14 })
   return g.rotateX(-Math.PI / 2)
@@ -58,8 +60,8 @@ function verge() {
     // gravel lies level with them (A45534).
     relief('verge-island', nose, 0, 0, 0, 1, 1, 1, base)
     groundForm('verge-gravel', () => nose().scale(0.97, 1, 0.97).translate(0, 0.006, 0), 0xcdc8c1)
-    for (let i = 0; i < 46; i++) {
-      const [x, z, turn] = rim(i / 46)
+    for (let i = 0; i < 44; i++) {
+      const [x, z, turn] = rim(i / 44)
       group(x, 0, z, turn, () =>
         box(
           0,

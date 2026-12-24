@@ -339,7 +339,7 @@ layout 3.5 · shape 2.5 · art 3 · materials 2.5 · light 2.5 · beauty 2.5
 5. Both paintings are smeared like an enlarged print, the left one under a dark veil
 6. The bold pale triangles of the ceiling are almost invisible, and the posts look like blue-grey metal
 
-**Next:** The door lacks its glazed, pointed hood with radiating bars over open lattice doors.
+**Next:** The black carved doors at the far end of the passage are missing. One leaf is seen at a slant, too oblique to copy.
 
 ## A46149
 
@@ -629,7 +629,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | Belgian tower | fail | fail | a nearly black roof gable |
 | Trees and shrubs | fail | fail | bamboo of large, pale paper blades |
 
-**Next:** The fence is one sheet of yellow grain. The photograph has separate, weathered planks with gaps and knots, and gateposts with their bark.
+**Next:** The broad, pale roof above the blinds is missing.
 
 ## A46201
 
@@ -1493,7 +1493,7 @@ layout 2 · shape 2 · art 2 · materials 2.5 · light 2 · beauty 1.5
 5. The posts are clean, even facets. The photograph has scratched wood that sparkles
 6. The pale shapes in the floor stand out too strongly, and its streaks are blurred
 
-**Next:** The great beam is chalky, and its grain is too large.
+**Next:** The painting is a little brighter toward the top than the photograph, which is almost black there.
 
 ## A47212S
 
