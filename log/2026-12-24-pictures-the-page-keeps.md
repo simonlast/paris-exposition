@@ -1,6 +1,7 @@
-# The shade of the ground was kept twice
+# What the page keeps for nothing
 
-24 December 2026, `src/renderer/floor.ts`
+24 December 2026, `src/renderer/floor.ts`, `src/marquetry/texts.ts`, `src/marquetry/joined.ts`,
+`src/marquetry/roster.ts`, `src/renderer/reads.ts`
 
 ## Worked
 
@@ -9,8 +10,30 @@
   already did. In the built fair, drawn in software, the page takes 2,097 to 2,109 MB from 130
   to 160 seconds after it is opened, against 2,246 to 2,250 before.
 - `tools/pageMemory.js` names the worker a list came from, and the way to it.
+- Counted by sampling the page's small objects in the built fair, two to three minutes after it is
+  opened: 564 to 725 MB. Three kinds were there for nothing.
+  - Every copy of every shape kept its box, 940,910 of them, though the card chooses the pieces
+    since long. Once a group is drawn in pieces its copies share one box: 622 are left, some
+    150 MB less.
+  - The text of each shader was held up to four times: as three.js wrote it, as each finish wrote
+    it for `reads.ts`, and twice as translated. A finished one is now folded to the numbers of its
+    lines (`texts.ts`) and unfolded if anybody asks.
+  - `visible` was watched by giving each object a property of its own. A browser then lays that
+    object out by itself: 1,389 bytes for each of 25,000. The way in is on the prototype now, before
+    any object is made: 100 bytes.
+- What a worker hands over the browser doesn't count when it decides whether to clear up. In a small
+  page of 865 MB, 1,500 MB of pieces that a worker sent and the card took left it at 2,350 MB, also
+  with 20,000 new objects a frame. Mended in `src/marquetry/handed.ts`: a piece on the card gives its
+  room back at once (`spent`, page stays at 900 MB), and every other answer of a worker is taken
+  over without copying (`owned`), so that the browser counts it (950 MB). Views of one buffer have to
+  be read before it is taken over, as they forget where they lay.
 
 ## Did not work
+
+- The same for the opening: while the shapes are joined the page still takes 6.9 GB at most (7.0 before).
+  So those lists are held or made by the page itself then, and not left over from workers.
+- One way in for all objects, but still set on each: 1,332 bytes, no gain. It is the change of an own
+  property that costs, not the functions.
 
 - `layouts` in `src/renderer/alike.ts` asks for a list also where the shape's own numbers had stayed
   behind, and throws it away at once. Without that the page holds just as much afterwards.

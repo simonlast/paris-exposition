@@ -1,3 +1,4 @@
+import { owned } from './marquetry/handed.ts'
 import { unzip } from './arrive.ts'
 import type { Answer, Ask } from './beside.worker.ts'
 
@@ -13,7 +14,7 @@ export async function unzipBeside(url: string): Promise<Uint8Array<ArrayBuffer>>
   if (!worker) {
     worker = new Worker(new URL('./beside.worker.ts', import.meta.url), { type: 'module' })
     worker.onmessage = ({ data: { id, bytes } }: MessageEvent<Answer>) => {
-      waiting.get(id)?.(bytes)
+      waiting.get(id)?.(owned(bytes))
       waiting.delete(id)
       rest()
     }

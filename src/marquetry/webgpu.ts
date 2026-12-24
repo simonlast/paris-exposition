@@ -90,7 +90,7 @@ export async function openWebGPU(
 ) {
   if (kept) learn(answersOf(kept))
   const { compile, known, told } = await translator(kept)
-  const ways = kept?.ahead && { ways: kept.ahead, text: reader(kept) }
+  const ways = kept?.ahead && { ways: kept.ahead, text: compile.recall }
   const over = await glOver(canvas, compile, { known: ways, ...options })
   return Object.assign(over, {
     shaders: known,

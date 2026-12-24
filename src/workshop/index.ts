@@ -1,3 +1,4 @@
+import { owned } from '../marquetry/handed.ts'
 import type * as T from 'three'
 import stored, { later as whole } from 'virtual:shapes'
 import type { Answer, Order } from './build.worker.ts'
@@ -83,7 +84,8 @@ export function openWorkshop(
         // Hand over to a new worker if the next job must not reuse this one.
         resolve(job ? bench() : undefined)
       }
-      worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+      worker.onmessage = ({ data: answer }: MessageEvent<Answer>) => {
+        const data = owned(answer)
         answered = true
         // A light version stays where the full one is missing.
         if (data === 'missing') queue.push(...(file!.jobs ?? []).map((i) => every[i]))
