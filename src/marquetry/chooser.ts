@@ -1165,7 +1165,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       pr = parts.real()
     for (let i = 0; i < many; i++) {
       const at = 8 * (one.piece + i)
-      pr.set(ball.subarray(4 * i, 4 * i + 4), at)
+      // Hundreds of thousands of pieces, so no view is made for each.
+      for (let k = 0; k < 4; k++) pr[at + k] = ball[4 * i + k]
       p[at + 4] = step[i] < 0 ? 0 : one.step + step[i] + 1
       p[at + 5] = taker[i] < 0 ? 0 : one.step + taker[i] + 1
       p[at + 6] = count[i] | ((stride / 16) << 16)
@@ -1174,7 +1175,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     const sr = steps.real()
     for (let s = 0; s < steady; s++) {
-      sr.set(made.subarray(5 * s, 5 * s + 5), 8 * (one.step + s))
+      for (let k = 0; k < 5; k++) sr[8 * (one.step + s) + k] = made[5 * s + k]
       store.reader!.turned(shape, s)
     }
     const cr = shapes.real(),

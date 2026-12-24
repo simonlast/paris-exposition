@@ -34,7 +34,7 @@ A photograph is a still picture, so its light is traced ahead, dot by dot, for i
     CHROME=/opt/pw-browsers/chromium node tools/light/plate/draw.mjs .test/plates A45530
     python3 tools/light/plate/trace.py .test/plates A45530
 
-Position and direction of every dot come from the picture that the page draws, never from the exported shapes: those are coarser, and with them Bernard's dancers (A46160) vanished and roof edges turned black. The drawn dots also join the export as a mesh, so folds shade each other. The mean over neighbours that takes the grain out would wash shallow folds away, so what direction and depth do to a dot is divided out before and put back after (`hollow` and `form` in `trace.py`). Look at every carving before a plate goes live.
+Position and direction of every dot come from the picture that the page draws, never from the exported shapes: those are coarser, and with them Bernard's dancers (A46160) vanished and roof edges turned black. The drawn dots also join the export as a mesh, so folds shade each other. The mean over neighbours that takes the grain out would wash shallow folds away, so what direction and depth do to a dot is divided out before and put back after (`hollow` and `form` in `trace.py`). Look at every carving before a plate goes live. Beds and hedges are in the export as coarse copies; `shown_through` leaves out those of their leaves that the picture shows not to be there.
 
 Our crowns carry about twice the leaves of a real tree, so the trace meets only some of them (`LEAVES` in `trace.py`), as for the walk. Without that they were nearly black from below. Judge crowns against the ground beside them in A46201 and A46147S: a deep green, and still darker there than ours.
 

@@ -628,7 +628,7 @@ function runs({ mesh, shapes, cells, matrix, count, refills }: Part, triangles: 
 
 // The rows of one copy: its place, its colour and what it carries.
 function writeCopy(
-  to: number[] | Float32Array,
+  to: Float32Array,
   at: number,
   i: number,
   m: ArrayLike<number>,
@@ -1636,7 +1636,9 @@ export function* joining(
           else mesh.geometry = geometry
         }
       }
-    const rows: number[] = []
+    // Millions of numbers for hundreds of thousands of copies, so they aren't pushed one by one.
+    let rows = new Float32Array(2 ** 20),
+      filled = 0
     const pieces: { base: number; wide: boolean }[] = []
     const made = yield* joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
@@ -1675,12 +1677,17 @@ export function* joining(
         const from = boxes.length
         const box = new T.Box3()
         const spheres: number[] = []
-        const row = rows.length
+        const row = filled
         for (const run of runs(part, whole[0].ready ? Infinity : count / 3)) {
-          pieces.push({ base: rows.length / 4, wide: rowsFor(own) > 4 })
+          pieces.push({ base: filled / 4, wide: rowsFor(own) > 4 })
           for (const i of run.copies) {
-            const at = rows.length
-            for (let k = 0; k < 4 * rowsFor(own); k++) rows.push(0)
+            const at = filled
+            filled += 4 * rowsFor(own)
+            if (filled > rows.length) {
+              const wider = new Float32Array(2 * rows.length)
+              wider.set(rows)
+              rows = wider
+            }
             // Such a list that runs on with the number of the corner.
             writeCopy(rows, at, i, matrix, colour, own, running.has(own?.name) ? -base : 0)
           }
@@ -1795,7 +1802,7 @@ export function* joining(
     if (added.length) {
       // The pieces come first, then the copies.
       const head = Math.ceil(pieces.length / 4) * 4
-      const count = head + rows.length
+      const count = head + filled
       const origin = reserve(count)
       parts.push({ at: origin, count: Math.ceil(count / 4) * 4, left: new Set(added) })
       for (const group of added) group.first += origin
@@ -1803,7 +1810,7 @@ export function* joining(
       const data = texture.image.data as Float32Array
       const first = origin + head
       pieces.forEach(({ base, wide }, i) => (data[origin + i] = (wide ? -1 : 1) * (first / 4 + base)))
-      data.set(rows, first)
+      data.set(rows.subarray(0, filled), first)
       renew(texture, origin, count)
       for (const { items } of added)
         for (const { refill, carried } of items) {
@@ -2091,8 +2098,11 @@ export function* joining(
     if (moved && moved < 20) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
     else soon.step.set(0, 0, 0)
     soon.last.copy(at)
-    if (going) return at.copy(going.to)
-    return at.addScaledVector(soon.step, 40)
+    // On a long way what stands beside it is needed too, and before the end. So it looks there and
+    // here by turns, each for as long as one round takes.
+    const passing = soon.step.length() > 0.05 && (frames >> 5) % 2
+    if (going && !passing) return at.copy(going.to)
+    return at.addScaledVector(soon.step, 60)
   }
   // Whether nobody sees the pictures yet.
   let unseen = false
@@ -2363,6 +2373,7 @@ export function* joining(
     }
     shown.add(made)
     scene.add(mesh)
+    return made
   }
   // Nothing of a group is left. What it had on the card can go, unless others use it.
   function dissolve(group: Group) {
@@ -2564,14 +2575,16 @@ export function* joining(
           }
           const sheet = some[0].sheet!
           const then = function* () {
+            const spare = new Set<Shape | undefined>(found.values())
             for (const group of some) {
-              exchange(group, found)
+              for (const { held } of exchange(group, found)?.items ?? []) spare.delete(held)
               yield
             }
-            // Some may have been taken out in the meantime.
-            const wanted = new Set(some.flatMap(({ items }) => items.map(({ held }) => held)))
-            for (const group of shown) for (const { held } of group.items) wanted.add(held)
-            for (const shape of found.values()) if (!wanted.has(shape)) store!.remove(shape)
+            // Some may have been taken out in the meantime. Seldom, and only then is it worth
+            // going through all that is shown: this runs once for every kind of finish.
+            if (spare.size)
+              for (const group of shown) for (const { held } of group.items) spare.delete(held)
+            for (const shape of spare) store!.remove(shape!)
           }
           if (!together) {
             if (found.size) inOneGo(then())

@@ -629,7 +629,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2 · beauty
 | Belgian tower | fail | fail | a nearly black roof gable |
 | Trees and shrubs | fail | fail | bamboo of large, pale paper blades |
 
-**Next:** The broad, pale roof above the blinds is missing.
+**Next:** A drum stands at the right where the photograph has a tiled roof.
 
 ## A46201
 

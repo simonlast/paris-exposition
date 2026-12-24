@@ -1,6 +1,7 @@
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import { outlook } from './outlook'
 import { again } from './arrive.ts'
 import { keepAsking } from './pictures'
 import { archive } from './archive'
@@ -347,6 +348,8 @@ window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
   renderTime = -1e4,
+  // When the scene's own clock, which moves its clouds, started.
+  begun = 0,
   // Frames since the photograph is there and the ring turns beside it.
   rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
@@ -379,7 +382,7 @@ function frame(time: number) {
       // The first picture of a place can hold the page. Both have to be on the screen by then.
       rings = waits && plates.there() ? rings + 1 : 0
       if (waits && rings < 3) dirty = true
-      else draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
+      else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
         // Most go on to the next one.
@@ -560,6 +563,7 @@ poster.onclick = enter
 
 function displayError(text: string) {
   draw = undefined
+  round?.leave()
   poster.classList.add('gone')
   el('load').hidden = false
   el('load').textContent = text
@@ -572,14 +576,42 @@ canvas.addEventListener('webglcontextlost', () => {
   save()
   location.reload()
 })
+// Until the scene is there, one looks about in pictures of it. A step waits for the scene.
+const round = called ? undefined : outlook(entrance, open)
+const looking = () => screen === 'explore' && !matched
+const goes = () => !looking() || !!flying || height !== undefined || !!keys.size
+function lookRound() {
+  if (draw || !round) return
+  round.look(looking() ? view : undefined, usual())
+  requestAnimationFrame(lookRound)
+}
+lookRound()
+function open() {
+  el('load').hidden = true
+  ready = true
+  poster.classList.add('ready')
+  if (called) enter()
+}
 again(() => import('./world'))
   .then(async ({ world }) => {
-    draw = await world(canvas, photoOrbs(align), undefined, view)
-    el('load').hidden = true
+    const [from, meanwhile] = round ? [{ ...entrance }, { view: () => view, goes }] : [view]
+    const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
+    if (round) {
+      // It changes over once the scene has what is to be seen this way, or somebody wants to go.
+      // The card tells what is missing a few pictures late, so it has to be calm for some.
+      const until = performance.now() + 800
+      for (let calm = 0; calm < 8 && !goes() && performance.now() < until;) {
+        scene(view, 0)
+        await new Promise(requestAnimationFrame)
+        calm = scene.calm() ? calm + 1 : 0
+      }
+      round.leave()
+      // The clouds go on from where they stand in the pictures.
+      begun = performance.now()
+    }
+    draw = scene
     frame(performance.now())
-    ready = true
-    poster.classList.add('ready')
-    if (called) enter()
+    open()
   })
   .catch((e) => {
     console.error(e)

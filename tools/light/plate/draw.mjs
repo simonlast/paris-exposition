@@ -254,13 +254,20 @@ async function plate(id) {
     }
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))
   writeFileSync(join(folder, id + '.turned'), Buffer.from(turned.buffer))
+  // A machine whose number is far below that of the others had not loaded the whole fair.
+  const shapes = await page.evaluate(() => window.locate.shapes())
   const { fov, shift = 0 } = view
   const tall = 2 * Math.tan((fov * Math.PI) / 360)
   writeFileSync(
     join(folder, id + '.json'),
-    JSON.stringify({ w, h, ray: [(tall * w) / h, tall, (-tall * w) / h / 2, -tall / 2 + shift * tall] }),
+    JSON.stringify({
+      w,
+      h,
+      shapes,
+      ray: [(tall * w) / h, tall, (-tall * w) / h / 2, -tall / 2 + shift * tall],
+    }),
   )
-  console.log(id, w, h, said())
+  console.log(id, w, h, shapes, 'shapes', said())
 }
 await tidy(page)
 let empty = 0

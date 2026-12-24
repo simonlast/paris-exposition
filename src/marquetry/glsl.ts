@@ -324,6 +324,50 @@ export const remainders = (wgsl: string) =>
 export const alike = (wgsl: string) =>
   wgsl.replace(/(?<!@invariant )@builtin\(position\)/g, '@invariant @builtin(position)')
 
+// A name that only its own text decides, so that functions many shaders share stay the same.
+function nameOfList(text: string) {
+  let sum = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) sum = Math.imul(sum ^ text.charCodeAt(i), 0x01000193)
+  return 'list_' + (sum >>> 0).toString(36)
+}
+
+/**
+ * Lists of fixed numbers stand once in the shader, outside its functions. The translator writes
+ * the whole list into a variable each time one entry is read, so a loop over 46 walls wrote 46
+ * walls at every step, for every dot. Only lists that are written once, whole, and with nothing
+ * but numbers are moved.
+ */
+export function lists(wgsl: string) {
+  const made = new Map<string, string>()
+  const text = wgsl.replace(/^fn \w+\([^\n]*\{\n[\s\S]*?\n\}$/gm, (whole) => {
+    let own = whole
+    for (const [line, name, value] of whole.matchAll(
+      /^ +(\w+) = (array<[^;\n]*, \d+u?>\([^;\n]*\));\n/gm,
+    )) {
+      // Types aside, nothing in it has a name.
+      const rest = value
+        .replace(/\b(?:array|vec[234]|mat[234]x[234])\b/g, '')
+        .replace(/<[^()]*?>(?=\()/g, '')
+        .replace(/-?\b\d[\w.]*(?:[-+]\d+[fh]?)?/g, '')
+      if (/[A-Za-z_]/.test(rest)) continue
+      const declared = new RegExp(`^ +var ${name}: array<[^;\\n]*;\\n`, 'm')
+      if (!declared.test(own)) continue
+      const without = own.replace(line, '').replace(declared, '')
+      // Every other use has to read one entry.
+      const uses = without.match(new RegExp(`\\b${name}\\b`, 'g'))?.length ?? 0
+      const reads = without.match(new RegExp(`(?<!&)\\b${name}\\[`, 'g'))?.length ?? 0
+      const writes = new RegExp(`^ +${name}\\[[^\\n]*\\] *(?:\\.\\w+ *)?=[^=]`, 'm').test(without)
+      if (uses !== reads || writes) continue
+      const list = nameOfList(value)
+      made.set(list, value)
+      own = without.replace(new RegExp(`\\b${name}\\[`, 'g'), `${list}[`)
+    }
+    return own
+  })
+  // Each apart, as the file of stored shaders holds every part once.
+  return [...made].map(([name, value]) => `const ${name} = ${value};\n\n`).join('') + text
+}
+
 /**
  * Numbers what a function holds from its own start. The translator counts through the whole text,
  * so a function that many shaders share has other names in each, and nothing of it is the same.
@@ -660,7 +704,7 @@ export function toVulkan(
       }
       if (alone === 'numbered') after.push('copy=gl_InstanceIndex;')
       if (taken) {
-        head.push('uint copy_,vertex_;')
+        head.push('uint copy_,vertex_,triangle_;')
         for (const i of new Set([...taken.reads.values()].map(({ buffer }) => buffer)))
           head.push(`layout(std430,set=3,binding=${i}) readonly buffer From${i}_{uint from${i}_[];};`)
         if (taken.shift === undefined) {
@@ -673,11 +717,12 @@ export function toVulkan(
             'layout(location=0) flat out uint name_;',
           )
           before.unshift(
-            'copy_=uint(gl_InstanceIndex);if(its_[2].y>0u)copy_=kept_[its_[2].x+copy_];vertex_=its_[1].y+uint(gl_VertexIndex);' +
-              'if(its_[1].x==4u)vertex_=list_[vertex_];' +
+            'copy_=uint(gl_InstanceIndex);if(its_[2].y>0u)copy_=kept_[its_[2].x+copy_];vertex_=its_[1].y+uint(gl_VertexIndex);triangle_=uint(gl_VertexIndex)/3u;' +
+              'if(its_[2].w>0u){vertex_=list_[gl_VertexIndex];triangle_=vertex_>>16;vertex_&=65535u;}' +
+              'else if(its_[1].x==4u)vertex_=list_[vertex_];' +
               'else if(its_[1].x==2u)vertex_=(list_[vertex_>>1]>>(16u*(vertex_&1u)))&65535u;',
           )
-          after.push('name_=its_[0].x+copy_*its_[0].y+uint(gl_VertexIndex)/3u+1u;')
+          after.push('name_=its_[0].x+copy_*its_[0].y+triangle_+1u;')
         } else
           before.unshift(
             `copy_=uint(gl_VertexIndex)>>${taken.shift}u;vertex_=uint(gl_VertexIndex)&${2 ** taken.shift - 1}u;`,

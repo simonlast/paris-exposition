@@ -26,7 +26,14 @@
 - Haze lies low: the haze of a photograph is now its mean on the way from the lens to the ground, thinned to a third 250 m up. Taken from 660 m with the haze of the street, D-117_0035 was a blue veil.
 - One Mac had drawn its 23 photographs before the scene was whole: bare trees, no walls on Italy's pavilion. The light of such a drawing is useless. Those were drawn again in a container. Look at every sheet of drawings before tracing.
 - The red that marks a shallow basin in `src/south/pondWater.ts` came out as paint, and the fountain of A46722S looked full of earth. Water now hands out a dark paint, and the picture shows the drawn water there.
+- Parasols are cloth and let light through. As solid shapes they had black blotches below (A47095). In the scene of 24 December they were marked by hand; `tools/exportBounce.js` now goes by the name of the shape, which no export has tried yet.
+- Italy's hall (A47910) keeps the light of `src/italy/hallLight.ts`: its painted windows shine by themselves there, and in the trace they are walls.
 - Measured over 67 photographs with leaves: walls and ground have the same middle tone as in the plates (.56 and .57), leaves are darker than there (.20 against .37), as haze and faded plates lift them. So leaves need no darkening.
+- The scene for the trace holds beds and hedges as the coarse copies the page draws from afar. In A45406S one fan of five coarse leaves hung a hand above the rim of the basin, where the page draws nothing, and threw five green triangles on it. `shown_through` in `trace.py` drops coarse leaves that stand where the picture sees something further off. 28 photographs have such leaves close by; in the other 27 no loose shade was to be seen, but all get lighter plants at the next trace.
+- Leaves are made smaller from the point where their triangles meet, so the shade of one leaf looks like a leaf and not like loose triangles.
+- The mist of A45406S (`mist` in `src/parisLight.ts`) had been lost with its own light. It is part of the weather now.
+- Skies measured beside 136 plates: 18 of 255 too dark, except under full cloud, where they fit. The sheet lifts them. Ground and walls had the tone of the plates (124 against 130).
+- Batch E gave the Japanese house new shapes: A45712S, A46150S, A47063S, A47136S and CNAM-II-82 are drawn and traced again on them. The others follow.
 
 ## Did not work
 

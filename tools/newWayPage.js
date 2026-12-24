@@ -37,12 +37,12 @@ export async function stills(canvas, first, camera) {
       await new Promise((done) => setTimeout(done, 25))
     }
   }
-  return async (view, lens, tile) => {
+  return async (view, lens, tile, fov) => {
     if (soft) soft.blind = true
     // A view with little room may never have all, but then it soon has what there is room for.
     for (let n = 0, same = 0, before = -1; n < 80 && same < 4; n++) {
       const there = files()
-      await turn(view, 0, lens, tile)
+      await turn(view, 0, lens, tile, fov)
       const { rough, seen } = joined.told()
       // A painting or a sign that came late is not on the picture yet.
       if (n > 3 && rough <= 0.002 * seen && files() === there) break
@@ -51,10 +51,10 @@ export async function stills(canvas, first, camera) {
     }
     if (lens) await draw.shades()
     soft?.open()
-    await turn(view, 0, lens, tile)
-    await turn(view, 0, lens, tile)
+    await turn(view, 0, lens, tile, fov)
+    await turn(view, 0, lens, tile, fov)
     // Read in the same breath, as the card keeps no picture that it has shown.
-    draw(view, 0, lens, tile)
+    draw(view, 0, lens, tile, fov)
     const { w, h, rows } = await over.read()
     const picture = new OffscreenCanvas(w, h),
       paint = picture.getContext('2d'),

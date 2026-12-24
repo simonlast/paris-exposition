@@ -217,26 +217,35 @@ export const pastOf = ({ view, projection: p }: Eye, size: number[]) => [
 // what is left out is hidden in this very picture, however the eye or the scene moved.
 const sifting = /* wgsl */ `
 struct Eye{view:mat4x4f,lens:vec4f,size:vec2f,near:f32,};
-@group(0) @binding(0) var<uniform> its:array<vec4u,3>;
+@group(0) @binding(0) var<uniform> its:array<vec4u,4>;
 @group(0) @binding(1) var<storage,read> balls:array<vec4f>;
 // For each draw the copies of the first go, those left for the second, and those of the second.
 @group(0) @binding(2) var<storage,read_write> kept:array<u32>;
 @group(0) @binding(3) var<storage,read_write> args:array<atomic<u32>>;
 @group(0) @binding(4) var<uniform> eye:Eye;
 @group(0) @binding(5) var far_:texture_2d<f32>;
+// For balls in pages (balls.ts) a number of each copy: the first of them, how many further the
+// next one lies, and how many of its bits say the place in the page. None for a ball each.
+@group(0) @binding(6) var<storage,read> which:array<f32>;
 ${seesPast}
+fn ballOf(copy:u32)->vec4f{
+  if(its[3].z==0u){return balls[copy];}
+  let v=u32(which[its[3].x+copy*its[3].y]);
+  let page=v>>its[3].z;
+  return balls[u32(balls[page>>2u][page&3u])+(v&((1u<<its[3].z)-1u))];
+}
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) at:vec3u){
   let i=its[1].w;let copies=its[0].z;
   let second=its[2].y>1u;
-  let rest=${8 * mostAlone}u+i;
+  let rest=${10 * mostAlone}u+i;
   var copy=at.x;
   if(second){
     if(copy>=atomicLoad(&args[rest])){return;}
     copy=kept[its[2].z+copy];
   } else if(copy>=copies){return;}
-  let ball=balls[copy];
+  let ball=ballOf(copy);
   if(seesPast(ball.xyz,ball.w,eye.view,eye.lens,eye.size,eye.near,far_)){
-    kept[its[2].x+atomicAdd(&args[4u*i+select(1u,${4 * mostAlone + 1}u,second)],1u)]=copy;
+    kept[its[2].x+atomicAdd(&args[5u*i+select(1u,${5 * mostAlone + 1}u,second)],1u)]=copy;
   } else if(!second){kept[its[2].z+atomicAdd(&args[rest],1u)]=copy;}
 }`
 // The same for a draw that three.js makes by itself: which copy it is, and which triangle of it.
@@ -304,7 +313,9 @@ export type Alone = {
   /** So many bits of a corner say which vertex it is. */
   shift: number
   /** A ball around each copy in the world, if that is known: a centre and how far it reaches. */
-  balls?: GPUBuffer
+  balls?: { gpu: GPUBuffer; by?: { gpu: GPUBuffer; first: number; step: number; bits: number } }
+  /** The same corners in an order that lets triangles share them, see shared.ts. */
+  shared?: { order: GPUBuffer; told: GPUBuffer }
 }
 /** What is chosen: its blocks, the draws of its groups, its slots, and the pieces they hold. */
 export type List = { index: GPUBuffer; draws: GPUBuffer; slots: GPUTexture; held: GPUTexture }
@@ -377,7 +388,7 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
       })
       const sifts = device.createBindGroupLayout({
         entries: [
-          { ...kind('uniform', 0), buffer: { hasDynamicOffset: true, minBindingSize: 48 } },
+          { ...kind('uniform', 0), buffer: { hasDynamicOffset: true, minBindingSize: 64 } },
           kind('read-only-storage', 1),
           kind('storage', 2),
           kind('storage', 3),
@@ -387,6 +398,7 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
             visibility: GPUShaderStage.COMPUTE,
             texture: { sampleType: 'unfilterable-float' },
           },
+          kind('read-only-storage', 6),
         ],
       })
       return {
@@ -457,7 +469,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   // Those come twice, once for each go.
   const its = new Uint32Array(2 * 64 * mostAlone),
     begins = new Uint32Array(5 * mostAlone),
-    goes = new Uint32Array(9 * mostAlone)
+    goes = new Uint32Array(11 * mostAlone)
   const eyes = [0, 1].map(() => make(96, GPUBufferUsage.UNIFORM | COPY_DST))
   // Whether copies are looked at in this picture, and whether it is known how far one sees in it.
   let sifts = false,
@@ -532,14 +544,16 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     several.forEach(({ balls, copies }, i) => {
       if (!balls) return
       const buffers = [
-        { buffer: its, size: 48 },
-        ...[balls, kept, args, eyes[go]].map((buffer) => ({ buffer })),
+        { buffer: its, size: 64 },
+        ...[balls.gpu, kept, args, eyes[go]].map((buffer) => ({ buffer })),
+        far!.all,
+        { buffer: balls.by?.gpu ?? balls.gpu },
       ]
       pass.setBindGroup(
         0,
         device.createBindGroup({
           layout: names.alone().sifts,
-          entries: [...buffers, far!.all].map((resource, binding) => ({ binding, resource })),
+          entries: buffers.map((resource, binding) => ({ binding, resource })),
         }),
         [256 * (i + go * mostAlone)],
       )
@@ -618,12 +632,14 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       // Only for the eye, once there is a picture to go by.
       sifts = !!look && !!last && !probe?.unsifted && list.some(({ balls }) => balls)
       goes.fill(0)
-      list.forEach(({ wide, first, triangles, copies, shift, balls }, i) => {
+      list.forEach(({ wide, first, triangles, copies, shift, balls, shared }, i) => {
         const one = [name, triangles, copies, shift, wide, first, corners, i]
         const looked = sifts && balls
-        its.set([...one, room, +!!looked, room + copies, 0], 64 * i)
-        its.set([...one, room + 2 * copies, 2, room + copies, 0], 64 * (i + mostAlone))
-        for (const go of [i, i + mostAlone]) goes[4 * go] = 3 * triangles
+        const { first: from = 0, step = 0, bits = 0 } = balls?.by ?? {}
+        const which = [from, step, bits, 0]
+        its.set([...one, room, +!!looked, room + copies, +!!shared, ...which], 64 * i)
+        its.set([...one, room + 2 * copies, 2, room + copies, +!!shared, ...which], 64 * (i + mostAlone))
+        for (const go of [i, i + mostAlone]) goes[5 * go] = 3 * triangles
         if (looked) room += 3 * copies
         begins.set([0, 1, corners, 0, 0], 5 * i)
         name += 32 * Math.ceil((triangles * copies) / 32)
@@ -771,11 +787,11 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           await back.mapAsync(GPUMapMode.READ)
           const got = new Uint32Array(back.getMappedRange())
           const sum = (of: (i: number) => number) =>
-            looked.reduce((n, copies, i) => n + (copies && (got[4 * i] / 3) * of(i)), 0)
+            looked.reduce((n, copies, i) => n + (copies && (got[5 * i] / 3) * of(i)), 0)
           probe!.sifted!(
             sum((i) => looked[i]),
-            sum((i) => got[4 * i + 1]),
-            sum((i) => got[4 * (i + mostAlone) + 1]),
+            sum((i) => got[5 * i + 1]),
+            sum((i) => got[5 * (i + mostAlone) + 1]),
           )
           back.destroy()
         })
