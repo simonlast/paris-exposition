@@ -156,7 +156,9 @@ function finish(maps: GroundTextures, litter: T.Texture, kind: 0 | 1 | 2 | 3 | 4
     s.vertexShader =
       common +
       moserFloor +
-      '\n' + wornGLSL + 'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
+      '\n' +
+      wornGLSL +
+      'uniform int kind; uniform sampler2D cityPlan; uniform float tile; uniform sampler2D litterMap;\n' +
       s.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -313,7 +315,8 @@ function chip() {
   const g = new T.OctahedronGeometry(1, 0)
   const p = g.getAttribute('position')
   g.setIndex(Array.from({ length: p.count }, (_, i) => i))
-  for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name)
+  for (const name of Object.keys(g.attributes))
+    if (name !== 'position' && name !== 'normal') g.deleteAttribute(name)
   return g
 }
 
@@ -380,7 +383,16 @@ export function looseGround(scene: T.Scene, maps: GroundTextures, trees: Tree[],
     (x, z) => !onGravel(x, z) && !(worn && nearVille(x, z, 8)),
   )
   if (worn)
-    add(scene, 'Court gravel', [chip(), 150000, 19250607], finish(maps, litter, 4), sides[4], 8, layer, (x, z) => !nearVille(x, z, 15))
+    add(
+      scene,
+      'Court gravel',
+      [chip(), 150000, 19250607],
+      finish(maps, litter, 4),
+      sides[4],
+      8,
+      layer,
+      (x, z) => !nearVille(x, z, 15),
+    )
   if (!trees.length) return
   add(scene, 'Leaf litter', [leaf(), 3600, 19250704], finish(maps, litter, 1), sides[1], 1, layer)
   if (!groundPicture.value) return
