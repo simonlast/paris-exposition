@@ -16,7 +16,7 @@ Jacques Droz for the Société de Saint-Jean, 1925, on the Cours Albert I<sup>er
 
 ## How it was measured
 
-The outline is traced from plan IX. A47985 and A47107 were solved together on 22 points of the tower. Most lie within 3 pixels of a picture 800 high, one corner of a cut-away edge is 28 off. That gave its heights. A47901SX is square on, at 330 pixels a metre. Plate II-25 was solved on the corners of the choir. Its camera falls just outside the wall of the nave, so the plan or the lens is out by a few per cent there, and the comparison cuts that wall away.
+The outline is traced from plan IX. A47985 and A47107 were solved together on 22 points of the tower. Most lie within 3 pixels of a picture 800 high, one corner of a cut-away edge is 28 off. That gave its heights. A47901SX is square on, at 330 pixels a metre, taken from the road 7.4 m from the door. Plate II-25 was solved on the corners of the choir. Its camera falls just outside the wall of the nave, so the plan or the lens is out by a few per cent there, and the comparison cuts that wall away.
 
 | Part | Metres |
 |---|---|

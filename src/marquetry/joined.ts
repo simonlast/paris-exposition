@@ -375,6 +375,10 @@ function finishFrom(
   joined.onBeforeCompile = (shader, renderer) => {
     material.onBeforeCompile(shader, renderer)
     blend?.(shader)
+    // A shared shader has the tone from three, so a finish in it must not declare it as well.
+    // With a sheet nobody declares it.
+    if (blend && !layout)
+      shader.vertexShader = shader.vertexShader.replace(/\battribute vec[34] color;/, '')
     placed(shader, table, copied, own, layout)
   }
   return joined

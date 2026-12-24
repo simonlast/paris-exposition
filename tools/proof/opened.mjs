@@ -59,46 +59,53 @@ try {
     await page.waitForTimeout(seconds * 1000)
     await cast.send('Page.stopScreencast')
     const at = await page.locator('#view').boundingBox()
-    const told = await judge.evaluate(
-      async ({ frames, at }) => {
-        const canvas = new OffscreenCanvas(480, Math.round((480 * at.height) / at.width))
-        const c = canvas.getContext('2d', { willReadFrequently: true })
-        const all = []
-        let before
-        for (const data of frames) {
-          const image = await createImageBitmap(
-            await (await fetch('data:image/jpeg;base64,' + data)).blob(),
-          )
-          const scale = image.width / 1440
-          c.drawImage(
-            image,
-            ...[at.x + 2, at.y + 2, at.width - 4, at.height - 4].map((n) => n * scale),
-            0,
-            0,
-            canvas.width,
-            canvas.height,
-          )
-          const dots = c.getImageData(0, 0, canvas.width, canvas.height).data
-          let light = 0,
-            off = 0,
-            low = 255,
-            high = 0
-          for (let i = 1; i < dots.length; i += 4) {
-            light += dots[i]
-            low = Math.min(low, dots[i])
-            high = Math.max(high, dots[i])
-            if (before && Math.abs(dots[i] - before[i]) > 16) off++
-          }
-          const many = dots.length / 4
-          // Beside a photograph that waits there is only a ring on plain ground.
-          const dark = light / many < 40 && high - low < 200
-          all.push({ light: light / many, moved: off / many, waits: dark })
-          before = dots
-        }
-        return all
-      },
-      { frames: frames.map(({ data }) => data), at },
-    )
+    await judge.evaluate(() => delete window.before)
+    // The browser can't take all pictures at once.
+    const told = []
+    for (let i = 0; i < frames.length; i += 15)
+      told.push(
+        ...(await judge.evaluate(
+          async ({ frames, at }) => {
+            const canvas = new OffscreenCanvas(480, Math.round((480 * at.height) / at.width))
+            const c = canvas.getContext('2d', { willReadFrequently: true })
+            const all = []
+            let before = window.before
+            for (const data of frames) {
+              const image = await createImageBitmap(
+                await (await fetch('data:image/jpeg;base64,' + data)).blob(),
+              )
+              const scale = image.width / 1440
+              c.drawImage(
+                image,
+                ...[at.x + 2, at.y + 2, at.width - 4, at.height - 4].map((n) => n * scale),
+                0,
+                0,
+                canvas.width,
+                canvas.height,
+              )
+              const dots = c.getImageData(0, 0, canvas.width, canvas.height).data
+              let light = 0,
+                off = 0,
+                low = 255,
+                high = 0
+              for (let i = 1; i < dots.length; i += 4) {
+                light += dots[i]
+                low = Math.min(low, dots[i])
+                high = Math.max(high, dots[i])
+                if (before && Math.abs(dots[i] - before[i]) > 16) off++
+              }
+              const many = dots.length / 4
+              // Beside a photograph that waits there is only a ring on plain ground.
+              const dark = light / many < 40 && high - low < 200
+              all.push({ light: light / many, moved: off / many, waits: dark })
+              before = dots
+            }
+            window.before = before
+            return all
+          },
+          { frames: frames.slice(i, i + 15).map(({ data }) => data), at },
+        )),
+      )
     const list = told.map((one, i) => ({ ...one, at: (frames[i].at - begun) / 1000 }))
     // The archive shows until the click has done its work.
     const start = Math.max(

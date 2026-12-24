@@ -8,17 +8,21 @@
   shapes step by step, pictures from small to large, 64 squares of shadow for the photograph's own sun, mirrors in water
   and shop windows, and the light that was traced for it.
 - **Now.** The photograph shows at once, with a ring turning beside it. The scene fades in once everything that shows in it
-  is there, and rests from then on. After 25 seconds it shows in any case.
+  is there. What nobody would notice, such as the last fine steps, gets 0.8 seconds and no more.
 
 ## Worked
 
 - `shown()` in `world.ts` knows whether a photograph's view is whole: shapes, pictures, mirrors, shadows and light.
 - While nobody sees it nothing has to be sent in small parts: whole pictures go to the card at once, and up to 64 MB of
   shapes with each drawing.
-- The squares of shadow that show in the photograph are drawn before all others, and while they are all that is missing, the picture is
-  not drawn again for each step of them.
+- The squares of shadow that show in the photograph are drawn before all others.
 - A pointer that rests on an orb or on a picture in the archive fetches the shapes for that place, and an open comparison
   those of the next one (`foresee`).
+
+## Did not work
+
+- Waiting until every shape, mirror, picture and square of shadow was at rest: 4 to 9 seconds on the Mac mini, and at the
+  foreign gallery the whole 25 seconds that were allowed, though nothing could be seen changing after the first 1.5.
 
 ## Open
 
