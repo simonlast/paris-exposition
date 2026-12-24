@@ -206,12 +206,15 @@ function layOut(list: Struct, structs: Map<string, Struct>) {
 }
 
 // A function that takes a shadow map is written once for each map, since what is
-// made of a depth picture must be known where it is read.
+// made of a depth picture must be known where it is read. The last one comes first, as it may
+// call those before it, and only its copies name the map that they are to read.
 function special(text: string, pictures: Map<string, string>) {
   for (let round = 0; round < 12; round++) {
-    const m = text.match(
-      /((?<=^|[;}\n])\s*)(\w+)\s+(\w+)\s*\(([^)]*?)\btexture2D\s+(\w+)_t\s*,\s*samplerShadow\s+\w+_s\s*(,?)([^)]*)\)\s*\{/,
-    )
+    const m = [
+      ...text.matchAll(
+        /((?<=^|[;}\n])\s*)(\w+)\s+(\w+)\s*\(([^)]*?)\btexture2D\s+(\w+)_t\s*,\s*samplerShadow\s+\w+_s\s*(,?)([^)]*)\)\s*\{/g,
+      ),
+    ].at(-1)
     if (!m) return text
     const from = m.index! + m[1].length
     let to = m.index! + m[0].length
