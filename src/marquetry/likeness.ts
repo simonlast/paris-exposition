@@ -93,7 +93,7 @@ function around(depth: Float32Array, at: number) {
 /**
  * How unlike a shape some steps are: what is missing and what is too much, as a share of all that
  * one sees of it. A dot off to the side doesn't count, or thin bars would never do, but bars that
- * grow thinner or thicker all over do.
+ * grow thinner or thicker all over do. What sticks out catches the eye, so it counts twice.
  */
 export function unlike(whole: Uint32Array, position: Float32Array, among: Uint32Array[]) {
   const frame = frameOf(whole, position)
@@ -111,7 +111,7 @@ export function unlike(whole: Uint32Array, position: Float32Array, among: Uint32
           now = z > -2
         here += +now
         if (there && now) off[i] += Math.min(1, 2 * Math.abs(z - truth[k])) / 2
-        else if (there !== now && !around(there ? depth : truth, k)) off[i]++
+        else if (there !== now && !around(there ? depth : truth, k)) off[i] += there ? 1 : 2
       })
       off[i] += Math.abs(here - much)
     })

@@ -31,7 +31,6 @@ const others = new Set([
   'src/marquetry/files.ts',
   'src/marquetry/library.ts',
   'src/marquetry/library.worker.ts',
-  'tools/cutBefore.mjs',
   'tools/library.mjs',
   'tools/makeLibrary.mjs',
   'tools/pieces.mjs',
