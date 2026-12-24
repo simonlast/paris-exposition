@@ -3,8 +3,10 @@ name: Trace the photographs
 # See "Photographs with light of their own" in docs/light.md. Start either from any branch with
 # a commit that changes a file named below.
 #   [draw photographs]    Macs draw them all and note what the trace has to know. Again only
-#                         after the shapes have changed. Put the number of the run and the
-#                         parts that are drawn in tools/light/plate/drawn.txt.
+#                         after the shapes have changed.
+#   [scene of photographs]  Only the shapes that throw shade and light in the trace.
+#                         tools/light/plate/drawn.txt names the run with the drawings, the run
+#                         with the shapes, and the parts that are to be traced.
 #   [trace photographs]   The trace, from those drawings, and then the finished pictures. The
 #                         files go to the bucket beside the shapes. The artifact "plates" holds
 #                         them and src/lightPlates.json, which has to be committed.
@@ -17,7 +19,7 @@ permissions:
   actions: read
 jobs:
   scene:
-    if: contains(github.event.head_commit.message, '[draw photographs]')
+    if: contains(github.event.head_commit.message, '[draw photographs]') || contains(github.event.head_commit.message, '[scene of photographs]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -73,13 +75,15 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.read.outputs.run }}
+      scene: ${{ steps.read.outputs.scene }}
       parts: ${{ steps.read.outputs.parts }}
     steps:
       - uses: actions/checkout@v6
       - id: read
         run: |
-          read -r run parts < tools/light/plate/drawn.txt
+          read -r run scene parts < tools/light/plate/drawn.txt
           echo "run=$run" >> $GITHUB_OUTPUT
+          echo "scene=$scene" >> $GITHUB_OUTPUT
           echo "parts=[${parts// /,}]" >> $GITHUB_OUTPUT
   trace:
     needs: parts
@@ -105,7 +109,7 @@ jobs:
         with:
           name: plates-scene
           path: .test/bounce
-          run-id: ${{ needs.parts.outputs.run }}
+          run-id: ${{ needs.parts.outputs.scene }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v8
         with:
