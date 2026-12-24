@@ -106,7 +106,7 @@ Our chestnuts carry 9 square metres of leaf over each square metre of ground. Tr
 - Rooms with probes of their own keep that light (`inRoom` in `bounce.ts`): it knows their lamps and lifts them as an eye would, and they were judged by their photographs with it. The stored light made the Polish hall cold and grey.
 - Look at shop fronts and rooms close up on the finished fair. All views from afar were right while these faults were there.
 
-## Leaves, chosen 24 December, not built
+## Leaves, chosen and built 24 December
 
 Each leaf already knows its own crown: four baked depths towards the sun (`beam`), its share of the sky, and a chance of its own that turns the depth into flecks. The live maps only tell it what stands outside that crown: `SUN_CLEAR` starts the lookup where the ray leaves it. That part changes slowly from leaf to leaf, so it needs no map of 198 MB:
 
@@ -114,7 +114,7 @@ Each leaf already knows its own crown: four baked depths towards the sun (`beam`
 - **Who reads it:** the vertex, once for each leaf at the place where it hangs, so wind moves the leaf and not its light. Its dots then read no shadow map at all, where they read five spots of one today.
 - **Flecks stay as they are**, from `beam` and the leaf's own chance.
 - **Then** both sun maps can go, once small plants read the light of the ground as grass does, and things that move get a small map of their own.
-- To check first: a crown half in the shade of a building, the grove from below, and neighbours that grow into each other.
+- Drawn at the Cours, in the grove, in a garden and from the air, with and without: the same crowns, and in the wind as calm as with the live maps. `crownSun.ts` reads the blocks, `[trace crowns]` traces them in two hours from the scene of the last run.
 
 ## Lessons of the first whole fair
 

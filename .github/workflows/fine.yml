@@ -1,6 +1,6 @@
 name: Trace the walk's light
-# The stored light of the walk (docs/baked-walk-light.md), square by square on eighteen free
-# Linux machines, about an hour and a half. Start it with a commit on any branch that has
+# The stored light of the walk (docs/baked-walk-light.md), square by square on fifteen free
+# Linux machines, eight at a time, about three hours. Start it with a commit on any branch that has
 # [trace walk light] in its message and changes a file named below, or by hand once this file
 # is on main. The artifact "walk-light" then holds the files that the page loads.
 on:
