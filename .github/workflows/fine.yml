@@ -133,13 +133,12 @@ jobs:
             tools
             src/bounceGrid.json
           sparse-checkout-cone-mode: false
+      - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
       - run: |
           echo "run=$(tail -1 tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
-          [ ! -f tools/light/fine/again.json ] || pip install --break-system-packages numpy
           [ ! -f tools/light/fine/again.json ] ||
             [ -n "$(python3 tools/light/fine/plan.py ${{ strategy.job-total }} ${{ matrix.part }} mend)" ] ||
             echo "idle=1" >> "$GITHUB_ENV"
-      - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
       - if: "!env.idle"
         uses: actions/download-artifact@v8
         with:
