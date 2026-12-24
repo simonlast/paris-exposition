@@ -2259,6 +2259,7 @@ export function* joining(
     const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)!
       const { moves, bends, cuts } = item.whole
+      const travels = !!(item.carried || item.refill)
       begins.push(copies.length)
       const each = item.versions ? 1 : item.whole.cuts.length
       const steps: Placed[] = []
@@ -2275,7 +2276,7 @@ export function* joining(
             for (let c = 0; c < 3; c++)
               most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[4 + c] ** 2 + rows[8 + c] ** 2))
             copies.push({
-              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends },
+              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, travels },
               item: n,
             })
             continue
@@ -2486,7 +2487,9 @@ export function* joining(
       // sends fewer after them, or they pile up in one picture. Whoever draws no eye at all
       // gets shapes too.
       if (isEye(camera) || others > 20) {
-        store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
+        // A card that is held up takes nothing more in, and the page would stand still until it
+        // does. So shapes wait for it, and pictures go on with what is there.
+        if (!card || card.behind() < 48e6) store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
         others = 0
       } else others++
       pack()
