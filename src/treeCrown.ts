@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
+import { cutting } from './renderer/cutting.ts'
 import { onlyOnCard } from './renderer/pictures.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
@@ -1517,13 +1518,16 @@ export function plantCrowns(
             : 1
         const distance = actual * veiled
         const i = crownLevels.findIndex(({ to }) => distance <= to)
-        const { stems, habits, slots } = batches[i]
-        const slot = counts[i]++
+        // Wood in pieces gets simpler by itself. To change to another shape on the way would show
+        // that one at its roughest until its pieces have come.
+        const w = cutting ? 0 : i
+        const { stems, habits, slots } = batches[w]
+        const slot = counts[w]++
         if (slots[slot] !== matrix) {
           slots[slot] = matrix
           stems.setMatrixAt(slot, matrix)
           habits.array[slot] = habit
-          moved[i] = true
+          moved[w] = true
         }
         const f = Math.fround(crownShare(distance))
         if (row[n * 24 + 16] !== f) {
