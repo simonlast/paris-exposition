@@ -126,19 +126,19 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
     if (!cut) continue
     const { head, body } = cut
     to.push(put(new Uint8Array(head.buffer, head.byteOffset, head.byteLength)), head.length)
-    const { at, begin, steps, top } = readPieces(head)
-    to.push(at[top.length], 0, put(body.subarray(0, at[top.length])))
+    const { at, begin, steps, stay } = readPieces(head)
+    to.push(at[begin[stay]], 0, put(body.subarray(0, at[begin[stay]])))
     const cell = near(place.map((v) => Math.min(4095, Math.max(0, Math.floor(v / 16) + 2048))))
     // Each band is wanted from four times as far away as the next. Steps only get finer
     // from one depth to the next, so a finer one among coarse ones comes along with them.
     const bands: number[] = []
     let band = Infinity
-    for (let s = begin.length - 2; s >= 0; s--) {
+    for (let s = begin.length - 2; s >= stay; s--) {
       const error = steps[5 * s + 4] * scale
       band = Math.min(band, Math.max(0, Math.floor(-Math.log2(Math.max(1e-9, error) / 4) / 2)))
       bands[s] = band
     }
-    for (let s = 0, from = 0; s < bands.length; s++) {
+    for (let s = stay, from = stay; s < bands.length; s++) {
       const end = at[begin[s + 1]]
       if (s + 1 < bands.length && bands[s + 1] === bands[from] && end - at[begin[from]] < most / 2)
         continue
