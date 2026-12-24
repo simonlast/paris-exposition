@@ -842,12 +842,18 @@ export async function world(
   // they turn round is there at least a little coarser.
   if (library && opening) {
     const until = performance.now() + 30_000
-    const waits = () => rough() || !joined?.surrounded()
-    for (let n = 0; n < answers || (waits() && performance.now() < until); n++) {
-      draw(opening, performance.now())
-      // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
-      await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
+    const wait = async (stage: string, on: (n: number) => boolean) => {
+      probe?.begin(stage)
+      for (let n = 0; on(n) && performance.now() < until; n++) {
+        draw(opening, performance.now())
+        // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
+        await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
+      }
+      probe?.end()
     }
+    await wait('first pictures', (n) => n < answers)
+    await wait('first view', rough)
+    await wait('surroundings', () => rough() || !joined?.surrounded())
     library.ahead(150e6)
   }
   rise()
