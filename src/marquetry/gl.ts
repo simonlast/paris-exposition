@@ -10,6 +10,7 @@ import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { sharedCorners } from './shared.ts'
+import { changes } from './changes.ts'
 import { once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
 
@@ -1949,7 +1950,8 @@ export async function glOver(
   }
   // The balls that the copies of the next draw stay in.
   let within: Balls | undefined
-  const balls = new WeakMap<Balls, { gpu: GPUBuffer; version: number }>()
+  type Sent = { gpu: GPUBuffer; version: number; sent: Float32Array }
+  const balls = new WeakMap<Balls, Sent>()
   function ballsOf(list: Balls) {
     const { at, version } = list
     let one = balls.get(list)
@@ -1959,10 +1961,15 @@ export async function glOver(
       one = {
         gpu: device.createBuffer({ size: at.byteLength, usage: card.STORAGE | card.COPY_DST }),
         version: NaN,
+        sent: new Float32Array(at.length).fill(NaN),
       }
       balls.set(list, one)
     }
-    if (one.version !== version) device.queue.writeBuffer(one.gpu, 0, at, 0, list.used ?? at.length)
+    if (one.version !== version) {
+      const runs = changes(one.sent, at, list.used ?? at.length)
+      for (let i = 0; i < runs.length; i += 2)
+        device.queue.writeBuffer(one.gpu, 4 * runs[i], at, runs[i], runs[i + 1] - runs[i])
+    }
     one.version = version
     return one.gpu
   }

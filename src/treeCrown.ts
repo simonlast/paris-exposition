@@ -1275,7 +1275,9 @@ export function plantCrowns(
           near.delete(site)
           const { layers } = form
           const need = (f * tree.count) / bunch
-          const some = layers.find((end) => end >= need) ?? layers.at(-1)!
+          const enough = layers.findIndex((end) => end >= need)
+          const layer = enough < 0 ? layers.length - 1 : enough
+          const some = layers[layer]
           const list = room(batches[i], some)
           if (!site.far || site.far.ready < some) {
             placing -= placeFar(site, form, some, placing)
@@ -1284,8 +1286,10 @@ export function plantCrowns(
           const { at: stands, ready } = site.far!
           const { at } = batches[i].within,
             [x, y, z, r] = site.ball
-          // Fewer leaves are larger ones, as the finish has it.
-          const swell = (0.95 * f) ** -0.46 + 0.6
+          // Fewer leaves are larger ones, as the finish has it. A layer takes its largest, so
+          // that its balls stay as they are while the visitor walks and needn't be sent again.
+          const least = Math.min(f, layer ? (layers[layer - 1] * bunch) / tree.count : 0)
+          const swell = (0.95 * (least || f)) ** -0.46 + 0.6
           for (let b = 0; b < some; b++) {
             const o = 4 * batches[i].sent,
               k = 5 * b,
