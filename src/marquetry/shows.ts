@@ -189,10 +189,15 @@ fn seesPast(at:vec3f,r:f32,eye:mat4x4f,lens:vec4f,size:vec2f,nearest:f32,far_:te
   if(near<=nearest){return true;}
   let a=(min((v.xy-r)/near,(v.xy-r)/far)*lens.xy-lens.zw)*.5+.5;
   let b=(max((v.xy+r)/near,(v.xy+r)/far)*lens.xy-lens.zw)*.5+.5;
+  return seesIn(a,b,near,size,far_,3.);
+}
+// The same for a part of the picture and whatever begins there at this distance. The more
+// looks across, the finer the step of the picture that is looked at.
+fn seesIn(a:vec2f,b:vec2f,near:f32,size:vec2f,far_:texture_2d<f32>,looks:f32)->bool{
   if(any(a>=vec2f(1.))||any(b<=vec2f(0.))){return false;}
   let from_=clamp(a*size,vec2f(0.),size-1.);
   let to=clamp(b*size,vec2f(0.),size-1.);
-  let level=u32(max(0.,ceil(log2(max(to.x-from_.x,to.y-from_.y)/3.))));
+  let level=u32(max(0.,ceil(log2(max(to.x-from_.x,to.y-from_.y)/looks))));
   if(level>=textureNumLevels(far_)){return true;}
   let begin=vec2u(from_)>>vec2u(level);let end=vec2u(to)>>vec2u(level);
   for(var y=begin.y;y<=end.y;y++){for(var x=begin.x;x<=end.x;x++){

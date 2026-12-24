@@ -24,6 +24,9 @@ const mostParts = 64
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
 const lookSize = 608
+/** So many pieces get their boxes in one frame. */
+const boxesAtOnce = 32768
+const boxesWide = 1024
 /** So many hidden pieces can wait for the second go. */
 const mostLeft = 2 ** 18
 // With too little room, the main view also tells of what is finer than drawn by this much, or
@@ -271,8 +274,38 @@ const pieces = /* wgsl */ `
 @group(0) @binding(8) var<storage,read_write> needs:array<atomic<u32>>;
 @group(0) @binding(9) var front:texture_2d<f32>;
 @group(0) @binding(10) var last:texture_2d<f32>;
+@group(0) @binding(11) var bounds:texture_2d<u32>;
 ${shared}
 ${behind}
+// A ball is often far wider than what is in it, and it doesn't tell which way that faces. So a
+// piece that would be drawn is also looked at by its box (see boxing), and left out if all its
+// triangles turn their backs.
+fn boxHidden(c:Copy,ball:vec4f,box:vec4u)->bool{
+  let from_=ball.xyz-ball.w;let unit=2.*ball.w/65535.;
+  let low=from_+unit*vec3f(box.xyz&vec3u(65535u));let high=from_+unit*vec3f(box.xyz>>vec3u(16u));
+  var lo=vec2f(1e9);var hi=vec2f(-1e9);var near=1e9;
+  for(var k=0u;k<8u;k++){
+    let v=look.past*vec4f(stands(c,select(low,high,vec3<bool>((k&1u)>0u,(k&2u)>0u,(k&4u)>0u))),1.);
+    near=min(near,-v.z);
+    if(near<=look.pastNear){return false;}
+    let at=v.xy/-v.z;
+    lo=min(lo,at);hi=max(hi,at);
+  }
+  return !seesIn((lo*look.pastLens.xy-look.pastLens.zw)*.5+.5,(hi*look.pastLens.xy-look.pastLens.zw)*.5+.5,near,look.pastSize,last,7.);
+}
+fn turnedAway(c:Copy,ball:vec4f,cone:u32)->bool{
+  let how=c.group>>16u;
+  if((how&4u)==0u||(cone>>24u)==255u){return false;}
+  // Where the eye is for the shape itself.
+  let q=look.eye-vec3f(c.x.w,c.y.w,c.z.w);
+  let a=cross(c.y.xyz,c.z.xyz);
+  let det=dot(c.x.xyz,a);
+  if(det==0.){return false;}
+  let to=ball.xyz-(a*q.x+cross(c.z.xyz,c.x.xyz)*q.y+cross(c.x.xyz,c.y.xyz)*q.z)/det;
+  let axis=normalize(unpack4x8snorm(cone&0xffffffu).xyz);
+  let way=dot(to,axis)*select(1.,-1.,((how&8u)>0u)!=(det<0.));
+  return way>=f32(cone>>24u)/254.*length(to)+ball.w;
+}
 fn need(step:u32,by:f32){
   if(look.strain<=0.){return;}
   // Light can do with less, and gives way first.
@@ -308,8 +341,12 @@ fn consider(copy:u32,i:u32){
   }
   let at=stands(c,p.ball.xyz);
   if(look.around==0u&&outside(at,p.ball.w*c.most)){return;}
+  var box=vec4u(0u);
   if(look.go>0u){
-    if(behindNow(at,p.ball.w*c.most,c.group)){
+    // Only where the shader leaves every vertex where the shape has it.
+    if(((c.group>>16u)&3u)>0u){box=textureLoad(bounds,vec2u(i%${boxesWide}u,i/${boxesWide}u),0);}
+    if(behindNow(at,p.ball.w*c.most,c.group)||
+      (box.w>0u&&look.pasts>0u&&inBlocks(c.group&65535u)&&boxHidden(c,p.ball,box))){
       if(look.go==2u){return;}
       let n=atomicAdd(&tally[8],1u);
       // If there is no room to leave it for later it is drawn at once.
@@ -343,12 +380,68 @@ fn consider(copy:u32,i:u32){
   }
   if(!ready){return;}
   if(look.around>0u){return;}
+  if(box.w>0u&&turnedAway(c,p.ball,box.w)){return;}
   let slot=atomicAdd(&tally[1],1u);
   if(slot>=look.seen){return;}
   let of_=c.group&65535u;
   let n=p.size&65535u;
   let at_=atomicAdd(&tally[${header}u+of_],select(n,(n+${blockOf - 1}u)/${blockOf}u,inBlocks(of_)));
   seen[slot]=vec4u(copy,i,at_,of_+select(0u,${most}u,look.go==2u));
+}`
+// Once a piece is on the card: the box round it, as shares of the box round its ball, and which
+// way it faces. That is an axis, and how far a line of sight has to lean along it until no
+// triangle shows its front (255 if there is no such). The files only know a ball.
+const boxing = /* wgsl */ `
+@group(0) @binding(0) var<storage,read> list:array<vec2u>;
+@group(0) @binding(1) var<storage,read> pieces:array<Piece>;
+@group(0) @binding(2) var<storage,read> places:array<u32>;
+@group(0) @binding(3) var held:texture_2d<u32>;
+@group(0) @binding(4) var bounds:texture_storage_2d<rgba32uint,write>;
+struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
+fn word(at:u32)->vec4u{return textureLoad(held,vec2u(at%${across}u,at/${across}u),0);}
+@compute @workgroup_size(8) fn main(@builtin(global_invocation_id) g:vec3u){
+  // The first entry says how many follow.
+  if(g.x>=list[0].x){return;}
+  let i=list[g.x+1u].x;let how=list[g.x+1u].y;
+  let p=pieces[i];let wide=p.size>>16u;let at=4u*places[i];
+  var lo=vec3f(1e30);var hi=vec3f(-1e30);
+  for(var v=0u;v<p.texels/wide;v++){let q=placed(at+v*wide,how);lo=min(lo,q);hi=max(hi,q);}
+  let from_=p.ball.xyz-p.ball.w;let unit=65535./max(2.*p.ball.w,1e-20);
+  let low=vec3u(clamp(floor((lo-from_)*unit)-1.,vec3f(0.),vec3f(65535.)));
+  let high=vec3u(clamp(ceil((hi-from_)*unit)+1.,vec3f(0.),vec3f(65535.)));
+  var axis=vec3f(0.);
+  for(var t=0u;t<(p.size&65535u)/3u;t++){axis+=facing(at,p.texels,wide,how,t);}
+  let long=length(axis);
+  var cone=255u<<24u;
+  if(long>0.){
+    let packed=pack4x8snorm(vec4f(axis/long,0.))&0xffffffu;
+    axis=normalize(unpack4x8snorm(packed).xyz);
+    var least=1.;
+    for(var t=0u;t<(p.size&65535u)/3u;t++){
+      let n=facing(at,p.texels,wide,how,t);
+      if(any(n!=vec3f(0.))){least=min(least,dot(n,axis));}
+    }
+    let lean=sqrt(max(0.,1.-least*least))+.02;
+    if(least>0.&&lean<1.){cone=packed|(u32(ceil(lean*254.))<<24u);}
+  }
+  textureStore(bounds,vec2u(i%${boxesWide}u,i/${boxesWide}u),vec4u(low|(high<<vec3u(16u)),cone));
+}
+fn placed(at:u32,how:u32)->vec3f{
+  let w=word(at);
+  var p=bitcast<vec3f>(w.xyz);
+  if((how&3u)>1u){p=vec3f(vec3i(vec3u(w.x<<16u,w.x,w.y<<16u))>>vec3u(16u));}
+  if((how&3u)>2u){p=max(p/32767.,vec3f(-1.));}
+  return p;
+}
+fn facing(at:u32,texels:u32,wide:u32,how:u32,t:u32)->vec3f{
+  var p:array<vec3f,3>;
+  for(var k=0u;k<3u;k++){
+    let i=3u*t+k;let w=word(at+texels+i/8u);
+    p[k]=placed(at+wide*((w[(i>>1u)&3u]>>(16u*(i&1u)))&65535u),how);
+  }
+  let n=cross(p[1]-p[0],p[2]-p[0]);let long=length(n);
+  if(long<=1e-30){return vec3f(0.);}
+  return n/long;
 }`
 // Between the steps: how much there is to do, and where the corners of each group begin.
 const count = /* wgsl */ `
@@ -600,7 +693,15 @@ const farthest = (kind: string) => /* wgsl */ `
   textureStore(after,at.xy,vec4f(far,0.,0.,0.));
 }`
 
-type Known = { shape: Shape; piece: number; step: number; chunks: number; many: number }
+type Known = {
+  shape: Shape
+  piece: number
+  step: number
+  chunks: number
+  many: number
+  /** How its vertices begin, as `Still` has it, once that is known. */
+  how: number
+}
 
 /**
  * `first` is how many corners a view may have at first. It grows when it needs more.
@@ -658,6 +759,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   kinds.r = { binding: 0, visibility: 0, buffer: { type: 'read-only-storage' } }
   kinds.w = { binding: 0, visibility: 0, buffer: { type: 'storage' } }
   kinds.t = { binding: 0, visibility: 0, texture: { sampleType: 'uint' } }
+  kinds.b = { binding: 0, visibility: 0, storageTexture: { format: 'rgba32uint' } }
   kinds.s = { binding: 0, visibility: 0, storageTexture: { format: 'rgba32float' } }
   const pipe = (module: GPUShaderModule, layout: GPUBindGroupLayout, entryPoint = 'main') => ({
     layout,
@@ -669,7 +771,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const between = layoutOf('uwww')
   const written = layoutOf('urrrrrwwts')
   const chunked = layoutOf('urrrrwwff'),
-    chosen = layoutOf('urrrwwwwwff')
+    chosen = layoutOf('urrrwwwwwfft')
   const jobs = {
     chunks: pipe(modules.chunks, chunked),
     some: pipe(modules.count, between, 'some'),
@@ -768,6 +870,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const nothing = device
     .createTexture({ size: [1, 1], format: 'r32float', usage: GPUTextureUsage.TEXTURE_BINDING })
     .createView()
+  const noBounds = device
+    .createTexture({ size: [1, 1], format: 'rgba32uint', usage: GPUTextureUsage.TEXTURE_BINDING })
+    .createView()
   const begins: number[] = []
   const solid: boolean[] = []
   const facing: ('both' | 'front' | 'mirrored')[] = []
@@ -780,6 +885,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (!one) return
       places.whole()[one.piece + i] = Math.max(0, shape.place[i])
       places.change(one.piece + i)
+      if (one.how && shape.place[i] >= 0 && !boxed[one.piece + i]) toBox.push([one, i])
     },
     turned(shape, s) {
       const one = known.get(shape)
@@ -802,6 +908,58 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     },
     heard: () => heard,
     wants: () => wants,
+  }
+
+  // Pieces that have come and still need their box.
+  let toBox: [Known, number][] = [],
+    boxed = new Uint8Array(1024),
+    bounds: GPUTexture | undefined,
+    boxer: ReturnType<typeof pipe> | undefined
+  /** Works out the boxes of what has come. */
+  function box(encoder: GPUCommandEncoder) {
+    const rows = Math.ceil(parts.count / boxesWide)
+    if (!bounds || bounds.height < rows) {
+      const old = bounds
+      bounds = device.createTexture({
+        label: 'boxes ' + rows,
+        size: [boxesWide, Math.min(limits.maxTextureDimension2D, Math.ceil(1.25 * rows))],
+        format: 'rgba32uint',
+        usage:
+          GPUTextureUsage.STORAGE_BINDING |
+          GPUTextureUsage.TEXTURE_BINDING |
+          GPUTextureUsage.COPY_SRC |
+          GPUTextureUsage.COPY_DST,
+      })
+      if (old) {
+        encoder.copyTextureToTexture({ texture: old }, { texture: bounds }, [boxesWide, old.height])
+        card.after(() => old.destroy())
+      }
+    }
+    if (!toBox.length) return
+    const now = toBox.splice(0, boxesAtOnce)
+    const list = new Uint32Array(2 * (now.length + 1))
+    let many = 0
+    for (const [{ shape, piece, how }, i] of now) {
+      // It may have left again, and is told of when it comes back.
+      if (shape.place[i] < 0 || boxed[piece + i]) continue
+      boxed[piece + i] = 1
+      list.set([piece + i, how], 2 * ++many)
+    }
+    if (!many) return
+    list[0] = many
+    boxer ??= pipe(device.createShaderModule({ code: boxing }), layoutOf('rrrtb'))
+    const told = make(list.byteLength, STORAGE | COPY_DST)
+    device.queue.writeBuffer(told, 0, list)
+    card.after(() => told.destroy())
+    const pass = encoder.beginComputePass({ label: 'pieces: boxes' })
+    pass.setPipeline(boxer.run)
+    const held = card.textureOf(store.texture()).createView()
+    pass.setBindGroup(
+      0,
+      groupOf(boxer.layout, [told, parts.buffer(), places.buffer(), held, bounds.createView()]),
+    )
+    pass.dispatchWorkgroups(Math.ceil(many / 8))
+    pass.end()
   }
 
   // A ball round some balls, given as x, y, z, radius in a list.
@@ -829,11 +987,17 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       step: steps.add(steady),
       chunks: 0,
       many: Math.ceil(many / chunk),
+      how: 0,
     }
     places.add(many)
     one.chunks = shapes.add(one.many)
     known.set(shape, one)
     byStep.push(one)
+    if (boxed.length < parts.count) {
+      const wider = new Uint8Array(2 * parts.count)
+      wider.set(boxed)
+      boxed = wider
+    }
     if (since.length < steps.count) {
       const [a, b] = [new Uint32Array(2 * steps.count), new Float32Array(2 * steps.count)]
       a.set(since)
@@ -1116,6 +1280,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           how.hide,
           how.twice,
           past?.id,
+          bounds?.label,
         ].join()
         if (key !== bound) {
           bound = key
@@ -1147,6 +1312,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               needs,
               front,
               last,
+              bounds?.createView() ?? noBounds,
             ],
             all: [look, tally, args, draws],
             corners: [
@@ -1387,6 +1553,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           before.ready()
         }
         const encoder = card.encoder()
+        if (twice) box(encoder)
         if (hide) before!.choose(encoder, to, to.slope, { solid: true })
         // What is kept may not be chosen again for long, so it tells everything at once.
         const tells = to.passing
@@ -1830,6 +1997,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       begins[group] = at
       let chunksOf = 0
       const about = some.map(({ copy }) => known.get(copy.shape) ?? learn(copy.shape))
+      if (how)
+        for (const one of about) {
+          if (one.how) continue
+          one.how = how & 3
+          one.shape.place.forEach((at, i) => at >= 0 && toBox.push([one, i]))
+        }
       for (const { many } of about) chunksOf += many
       let to = 2 * pairs.add(chunksOf)
       const real = copies.real(),
