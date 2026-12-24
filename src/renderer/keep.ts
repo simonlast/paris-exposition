@@ -65,14 +65,15 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
       : (i: number, k: number) => a.getComponent(i, k)
   const place = reads(at, placed),
     show = reads(uv, shown)
+  // Of every triangle its size and how fine the picture lies across and up, `many` so far.
+  const found = new Float64Array(3 * Math.min(long, count))
   for (let start = 0; start < count; start += long) {
     const box = new T.Box3()
-    const found: [number, number, number][] = []
-    let largest = 0
+    let many = 0,
+      largest = 0
     const end = Math.min(count, start + long)
-    const corners = Array.from({ length: 3 * (end - start) }, (_, i) =>
-      index ? index[3 * start + i] : 3 * start + i,
-    )
+    const corners = new Uint32Array(3 * (end - start))
+    for (let i = 0; i < corners.length; i++) corners[i] = index ? index[3 * start + i] : 3 * start + i
     boxRound(box, at, corners)
     for (let i = 0; i < corners.length; i += 3) {
       const p = corners[i],
@@ -93,28 +94,31 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
       const area = Math.sqrt(nx * nx + ny * ny + nz * nz)
       if (!area) continue
       largest = Math.max(largest, area)
-      const crossing = (k: number) => {
+      found[many] = area
+      for (let k = 0; k < 2; k++) {
         const from = show(p, k)
         const s = show(q, k) - from,
           t = from - show(r, k)
         const dx = cx * s + bx * t,
           dy = cy * s + by * t,
           dz = cz * s + bz * t
-        return Math.sqrt(dx * dx + dy * dy + dz * dz) / area
+        found[many + 1 + k] = Math.sqrt(dx * dx + dy * dy + dz * dz) / area
       }
-      found.push([area, crossing(0), crossing(1)])
+      many += 3
     }
-    // Slivers show nothing.
-    const wide = found.filter(([area]) => area > 1e-4 * largest)
-    const least = (of: (one: [number, number, number]) => number) =>
-      wide.reduce((low, one) => Math.min(low, of(one)), Infinity)
-    if (wide.length)
-      list.push({
-        box,
-        across: least((one) => one[1]),
-        up: least((one) => one[2]),
-        more: least((one) => Math.max(one[1], one[2])),
-      })
+    let across = Infinity,
+      up = Infinity,
+      more = Infinity,
+      any = false
+    for (let i = 0; i < many; i += 3) {
+      // Slivers show nothing.
+      if (!(found[i] > 1e-4 * largest)) continue
+      any = true
+      across = Math.min(across, found[i + 1])
+      up = Math.min(up, found[i + 2])
+      more = Math.min(more, Math.max(found[i + 1], found[i + 2]))
+    }
+    if (any) list.push({ box, across, up, more })
   }
   return list
 }

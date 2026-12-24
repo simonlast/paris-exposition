@@ -14,6 +14,8 @@ A later visit fetches almost nothing, so what holds it up is the page's own work
 
 - **Every cut is kept under a mark of the code that cuts** (`code` in `tools/pieces.mjs`): shape.ts, cut.ts, measure.ts, likeness.ts and the writing half of file.ts. Two lines in shape.ts that only took over what a worker sent would have had all 8,088 shapes cut anew at the next build. They now stand in `src/world.ts`. Change those files only to cut differently.
 
+- **Three small ones on the page** (after the first round): what a finish does with its pictures is found once for each text and not once for each slot (`src/renderer/reads.ts`), how fine a picture lies on a shape without a list for every triangle (`stretches`, a third of the time, the same numbers), and only the lists of shapes are taken over from the workshop's answers, not thousands of small notes. About 0.4 s of 14 on four cores.
+
 ## Did not work
 
 - Making the painted noise faster: the page's compiler already does all that can be won. It has to be done elsewhere, not better.
