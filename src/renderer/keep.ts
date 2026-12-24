@@ -44,6 +44,8 @@ type Kept = {
   slant: number
   /** Whether something reads it in a way that cannot be told. Then it stays whole. */
   whole: boolean
+  /** What it hangs on, until the first view is there. */
+  on: Set<T.Mesh>
 }
 type Job = { kept: Kept; level: number; image: ImageBitmap; load?: Load }
 
@@ -211,6 +213,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const parts = carrier(renderer)
   const found = new Map<T.Texture['source'], Kept>()
   const known = new WeakSet<T.Material>()
+  // Where things hang only matters until the first view is there.
+  let begun = false
+  const hang = ({ on }: Kept, mesh: T.Mesh) => void (begun || on.add(mesh))
   const keptOf = (map: T.Texture) => {
     let kept = found.get(map.source)
     if (!kept) {
@@ -223,6 +228,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         most: 0,
         slant: 1,
         whole: false,
+        on: new Set(),
       }
       found.set(map.source, kept)
     }
@@ -237,16 +243,21 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       if (!(mesh instanceof T.Mesh)) return
       const filled = mesh instanceof T.InstancedMesh && mesh.instanceMatrix.usage !== T.StaticDrawUsage
       const material = mesh.material as T.MeshStandardMaterial | T.Material[]
-      if (Array.isArray(material)) return material.forEach(leave)
+      if (Array.isArray(material)) return material.forEach((one) => leave(one, mesh))
       known.add(material)
       const told = reads(material)
-      for (const map of told.others) keptOf(map).whole = true
+      for (const map of told.others) {
+        const kept = keptOf(map)
+        kept.whole = true
+        hang(kept, mesh)
+      }
       // Leaves let light through by the same picture, in ways of their own.
       const odd = filled || !mesh.frustumCulled || material.alphaTest > 0 || !!mesh.customDepthMaterial
       for (const slot of slots) {
         const map = material[slot]
         if (!map) continue
         const kept = keptOf(map)
+        hang(kept, mesh)
         const list = kept.whole || odd || !originOf(map) ? undefined : told.how(slot)
         if (!list) {
           kept.whole = true
@@ -278,13 +289,15 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     forgetTexts()
   }
   // Keep the pictures of a finish whole.
-  function leave(material: T.Material) {
-    if (known.has(material)) return
+  function leave(material: T.Material, mesh?: T.Mesh) {
+    if (known.has(material) && !mesh) return
     known.add(material)
-    for (const map of reads(material).others) keptOf(map).whole = true
-    for (const slot of slots) {
-      const map = (material as T.MeshStandardMaterial)[slot]
-      if (map) keptOf(map).whole = true
+    const own = slots.map((slot) => (material as T.MeshStandardMaterial)[slot])
+    for (const map of [...reads(material).others, ...own]) {
+      if (!map) continue
+      const kept = keptOf(map)
+      kept.whole = true
+      if (mesh) hang(kept, mesh)
     }
   }
 
@@ -400,6 +413,40 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     } else for (const { plain } of loads.values()) plain.dispose()
     globalThis.dispatchEvent?.(new Event('picture'))
   }
+  // Whether all that a picture hangs on is so far away that its small version, 256 dots long, does
+  // until the full one is there. At 100 m a dot of the screen covers 7 cm, as much as a dot of the
+  // small version if it is spread over 18 m.
+  const ball = new T.Sphere()
+  const roundOf = (shape: T.BufferGeometry) => {
+    const { boundingSphere, boundingBox } = shape
+    if (boundingSphere) return boundingSphere
+    if (boundingBox) return boundingBox.getBoundingSphere(new T.Sphere())
+    const at = shape.attributes.position
+    // One without its numbers can't be measured.
+    if (!(at instanceof T.BufferAttribute) || isEmptied(at)) return
+    shape.computeBoundingSphere()
+    return shape.boundingSphere!
+  }
+  const distant = ({ on }: Kept, eyes: T.Vector3[]) => {
+    const near = (round: T.Sphere, matrix: T.Matrix4) => {
+      ball.copy(round).applyMatrix4(matrix)
+      return !eyes.every((eye) => ball.distanceToPoint(eye) > 100)
+    }
+    for (const mesh of on) {
+      const { geometry, matrixWorld } = mesh
+      // What a shader moves about may be anywhere.
+      if (!mesh.frustumCulled) return false
+      const round = roundOf(geometry)
+      if (!round) return false
+      if (mesh instanceof T.InstancedMesh) {
+        if (mesh.instanceMatrix.usage !== T.StaticDrawUsage || !mesh.count) return false
+        const { array } = mesh.instanceMatrix
+        for (let i = 0; i < Math.min(mesh.count, array.length / 16); i++)
+          if (near(round, one.fromArray(array, 16 * i).premultiply(matrixWorld))) return false
+      } else if (near(round, matrixWorld)) return false
+    }
+    return on.size > 0
+  }
   // For each picture that came small, whether that is enough for now. If not, the
   // full one is fetched, those that lack most first. `all` also decides on pictures
   // that hang nowhere yet. Those that come later get some time to be hung.
@@ -420,19 +467,26 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         lack -= levelFor(kept, eyes, focal * Math.SQRT2, 5)
         if (lack <= 0) continue
       }
-      lacking.push({ map, lack, wait: judged || !late })
+      lacking.push({ map, lack, wait: judged || !(late || (kept && all && distant(kept, eyes))) })
     }
     lacking.sort((a, b) => b.lack - a.lack)
     const waited: Promise<void>[] = []
-    for (const { map, wait } of lacking) {
+    const fetch = (map: T.Texture, opening: boolean, after?: Promise<unknown>) => {
       const { source } = map
-      if (all && wait) askedFirst.add(nameOf(originOf(map)!.url))
       growing.add(source)
-      const done = grow(map, all && wait)
+      return Promise.resolve(after)
+        .then(() => grow(map, opening))
         .catch((e) => console.warn(e))
         .finally(() => growing.delete(source))
-      if (wait) waited.push(done)
     }
+    for (const { map, wait } of lacking) {
+      if (!wait) continue
+      if (all) askedFirst.add(nameOf(originOf(map)!.url))
+      waited.push(fetch(map, all))
+    }
+    // What nobody waits for doesn't hold up what somebody does.
+    const first = waited.length ? Promise.all(waited) : undefined
+    for (const { map, wait } of lacking) if (!wait) void fetch(map, false, first)
     return waited
   }
   /**
@@ -441,6 +495,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
    */
   async function open(eye: T.Vector3, focal: number) {
     const waited = settle([eye], focal, true)
+    begun = true
+    for (const { on } of found.values()) on.clear()
     parts.prepare()
     await Promise.all(waited)
     opened()

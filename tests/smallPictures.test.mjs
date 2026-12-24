@@ -73,7 +73,7 @@ test('The scene opens with full pictures only where they show, or where that can
   const near = hang('near', 3)
   const far = hang('far', 300)
   const loose = hang('loose')
-  const numbers = hang('numbers', 300)
+  const numbers = hang('numbers', 90)
   numbers.colorSpace = T.NoColorSpace
   scene.updateMatrixWorld(true)
   const kept = keepPictures(renderer)
@@ -320,4 +320,40 @@ test('What the first view is known to need in full is asked for early, and once'
   await smallOf('./c.webp', true)
   await rest()
   assert.equal(fetched.length, 4)
+})
+
+test('The door does not wait for a picture that only hangs far away', async (t) => {
+  const asked = []
+  t.mock.method(globalThis, 'fetch', (url) => {
+    asked.push(url)
+    return url === 'near' ? Promise.resolve(new Response(new Blob(['x']))) : new Promise(() => {})
+  })
+  globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
+  t.after(() => delete globalThis.createImageBitmap)
+  const renderer = {
+    getContext: () => ({ getExtension: () => null, createFramebuffer: () => ({}) }),
+    state: {},
+    properties: { get: () => ({}) },
+    initTexture() {},
+    ...targets,
+  }
+  const scene = new T.Scene()
+  const hang = (name, away) => {
+    const map = new T.Texture({ width: 256, height: 256, close() {} })
+    cameFrom(map, name, true, { width: 2048, height: 2048, level: 3 })
+    starting.set(map.source, { map, since: performance.now() })
+    // Nobody can tell how a finish reads a picture of its own.
+    const finish = new T.ShaderMaterial({ uniforms: { own: { value: map } } })
+    const wall = new T.Mesh(new T.PlaneGeometry(2, 2), finish)
+    wall.geometry.computeBoundingSphere()
+    wall.position.z = -away
+    scene.add(wall)
+  }
+  hang('near', 60)
+  hang('far', 160)
+  scene.updateMatrixWorld(true)
+  const kept = keepPictures(renderer)
+  kept.look(scene)
+  await kept.open(new T.Vector3(), 900)
+  assert.deepEqual(asked.sort(), ['far', 'near'])
 })

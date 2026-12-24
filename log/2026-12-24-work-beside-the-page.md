@@ -21,6 +21,8 @@ A later visit fetches almost nothing, so what holds it up is the page's own work
 
 - **Full pictures of the first view come while the page builds.** Some 110 pictures, 28 MB, were only asked for once the fair stood and could be judged, after seconds in which nothing came down the line, and the door waited for them. A Mac that lists the shapes of the first view (`tools/makeFirst.mjs`) now also lists these by name in `tools/shade/first.json`. The page asks for them after all that it builds from, eight at a time. Every picture is still judged as before, so an old list does no harm.
 
+- **The door does not wait for pictures that only hang more than 100 m away** (`distant` in `src/renderer/keep.ts`). Where nobody can tell how a finish reads a picture it came in full before the first view, however far off it hung: 36 of 50, most of them in the shop windows of the bridge, 160 m from the gate. The small versions, 256 dots long, stand there until the full ones follow, right behind the door.
+
 ## Did not work
 
 - Making the painted noise faster: the page's compiler already does all that can be won. It has to be done elsewhere, not better.
