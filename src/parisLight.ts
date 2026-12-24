@@ -876,6 +876,10 @@ function exposure(id: string): {
       return { sun: paris(267, 9.5), haze: 0.3, strength: 4, sky: 0.8, environment: 0.66 }
     case 'A47101S':
       return { sun: paris(267, 9.4), haze: 0.75, strength: 2.6, sky: 0.95, environment: 0.81 }
+    // Inside the hall on 26 October. Light falls soft through both skylights and no patch of sun
+    // lies on the pillars, so the sky was veiled.
+    case 'A47660':
+      return { sun: paris(299, 11), haze: 0.85, strength: 2.8, sky: 0.86, environment: 0.7 }
     // Shops on the bridge. The printed plates give no date, so midsummer is assumed.
     case 'CNAM-XI-26':
       return { sun: paris(200, 15), haze: 0.4, strength: 3.8, sky: 0.88, environment: 0.74 }
