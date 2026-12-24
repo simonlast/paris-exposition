@@ -4,6 +4,7 @@ import bounceGrid from '../bounceGrid.json' with { type: 'json' }
 import type { FineSquare } from './fine.worker.ts'
 import { file } from '../files.ts'
 import { rows } from './rows.ts'
+import { airAcross, airUp } from './shafts.ts'
 
 // The light of the walk, traced ahead on the surfaces themselves. The walking sun never
 // moves, so all that follows from it can be known beforehand: its shadows with their true
@@ -85,8 +86,6 @@ export const fineUnit = 1.23 * skyNow
 // between leaves, beside a wall. Open air holds nothing here, so no veil lies over the view.
 // Four by four squares lie around the eye. They repeat, so that a new one takes the place of
 // the one that is farthest off. tools/light/fine/air.py makes them.
-const airAcross = 120
-const airUp = 60
 const airCell = 0.28
 export const airSpan = [4 * airAcross * airCell, airUp * airCell, 4 * airAcross * airCell]
 export let sunlitAir: { lo: number[]; size: number[]; map: T.Data3DTexture } | undefined
