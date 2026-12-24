@@ -232,6 +232,45 @@ body.paired {
   user-select: none;
   -webkit-user-drag: none;
 }
+/* The scene comes in once, complete. Until then a ring turns in its place. */
+.paired #view {
+  transition: opacity 0.4s ease;
+}
+.unready #view {
+  opacity: 0;
+  transition: none;
+}
+#wait {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+}
+.unready #wait {
+  visibility: visible;
+}
+#wait::after {
+  content: '';
+  width: 28px;
+  height: 28px;
+  border: 2px solid #ffffff2e;
+  border-top-color: #ffffffb8;
+  border-radius: 50%;
+  /* It has to be there before the page begins to draw, which can hold it for a moment. */
+  animation:
+    turn 1s linear infinite,
+    appear 0.2s both;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
 .paired :is(#frame, #view) {
   cursor: zoom-in;
 }

@@ -621,14 +621,20 @@ fn large(c:Copy,ball:vec4f,corners:u32)->bool{
   let r=ball.w*c.most*length(up)*.5*look.dots.y/w;
   return r*r>f32(corners);
 }
-// Where the next corners of a group go.
+// Where the next corners of a group go. With too little room for all, some are left out, and more
+// is made for the next frame. None may take a place then before it is sure to keep it: another
+// one would go on behind it, and what lies between would be drawn as it was left there.
 fn room(group:u32,n:u32)->u32{
   let a=5u*group;
-  let first=atomicLoad(&draws[a+2u])+atomicAdd(&draws[a],n);
-  if(first+n<=look.corners){return first;}
-  // Beyond the room there is. More is made for the next frame.
-  atomicSub(&draws[a],n);
-  return 0xffffffffu;
+  let first=atomicLoad(&draws[a+2u]);
+  if(tally[3]<=look.corners){return first+atomicAdd(&draws[a],n);}
+  var used=atomicLoad(&draws[a]);
+  loop{
+    if(first+used+n>look.corners){return 0xffffffffu;}
+    let got=atomicCompareExchangeWeak(&draws[a],used,used+n);
+    if(got.exchanged){return first+used;}
+    used=got.old_value;
+  }
 }
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let slot=g.x+g.y*1024u;
@@ -1233,6 +1239,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         if (shows?.fit(points)) lists.again?.clear()
       },
+      /** Give back the room for what was chosen, until it is wanted again. */
+      rest() {
+        const old = [seen, slots, out]
+        card.after(() => old.forEach((x) => x?.destroy()))
+        seen = slots = out = undefined
+        lists.seen = lists.corners = 0
+        lists.again?.clear()
+        bound = ''
+      },
       /** Write down the work of one choice. `front` is what may hide something. */
       choose(
         encoder: GPUCommandEncoder,
@@ -1494,7 +1509,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       came: 0,
       /** How many times coarser everything was when it was chosen last. */
       strain: 1,
+      /** Bytes on the card for what is chosen. */
+      room: 0,
     }
+    // The most that was chosen since it last gave its room back. While a scene opens that is far
+    // more than later.
+    const peak = [0, 0]
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
       // A long list gets less room to spare, or hundreds of megabytes would lie empty.
@@ -1505,10 +1525,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
+          peak[0] = Math.max(peak[0], got[1])
+          peak[1] = Math.max(peak[1], got[3])
           // Drawing it again helps only as long as there can be more room.
           if (
-            (got[1] > lists.seen && lists.seen < mostSeen) ||
-            (got[3] > lists.corners && lists.corners < mostCorners)
+            lists.seen &&
+            ((got[1] > lists.seen && lists.seen < mostSeen) ||
+              (got[3] > lists.corners && lists.corners < mostCorners))
           )
             told.short = true
           Object.assign(told, {
@@ -1543,11 +1566,22 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         () => {},
       )
     }
+    // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
+    const giveBack = () => {
+      if (!lists.seen || frame - lastFrame < 600) return
+      lists.rest()
+      told.room = 0
+      lists.need = [Math.max(32768, 1.5 * peak[0]), Math.max(first / 8, 1.5 * peak[1])]
+      peak.fill(0)
+      last = undefined
+    }
+    if (kept) idle.add(giveBack)
     return {
       told,
       /** Choose for a view, unless nothing changed since the last time. */
       choose(to: Look) {
         frame++
+        for (const give of idle) give()
         learnUse()
         const numbers = [
           ...Array.from(to.sides),
@@ -1586,6 +1620,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const hide = !!to.hide && !twice && solid.some((s) => s)
         const { picture } = to
         lists.ready(picture && picture.size[0] * picture.size[1] * picture.samples)
+        told.room = 32 * lists.seen + 4 * lists.corners
         if (hide) {
           hiding ??= hider()
           before ??= listsOf(0.25)
@@ -1689,6 +1724,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         lists.end()
         before?.end()
         waiting.delete(follow)
+        idle.delete(giveBack)
       },
     }
   }
@@ -1756,6 +1792,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     /** The first of the last rounds that found nothing that would be plain to see. */
     clear: undefined as { wide: number; heard: number } | undefined,
     surrounds: false,
+    rounds: 0,
+  }
+  // Whether a first turn of the eye would show nothing far too rough. Not before it is known how
+  // fine it may be, which may take longer than a round.
+  function surrounded() {
+    const { clear } = round
+    return (round.surrounds ||= !!clear && clear.wide <= store.wide && heard > clear.heard)
   }
   /** Goes through a part of all copies at a time, then rests until the eye has moved by `far`. */
   function about(to: Look, far = 1) {
@@ -1773,6 +1816,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         (round.whole || frame - round.over < 8)
       )
         return
+      round.rounds++
       Object.assign(round, { eye, pairs: pairs.count, wide: store.wide, heard, found: 0, plain: 0 })
     }
     frame++
@@ -1800,7 +1844,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     Object.assign(now, { from: () => needs, many: steps.count, floor: 1 })
     views.add(now)
     views.add(then)
-    const end = Math.min(pairs.count, round.next + Math.max(65536, 64 * Math.ceil(pairs.count / 1024)))
+    // The first rounds go through all at once. Nobody sees a picture that comes late yet, and
+    // the page opens only after them. Where there is too little room they might never end.
+    const part =
+      surrounded() || round.rounds > 30
+        ? Math.max(65536, 64 * Math.ceil(pairs.count / 1024))
+        : pairs.count
+    const end = Math.min(pairs.count, round.next + part)
     lists.choose(encoder, to, to.slope, {
       around: [round.next, end],
       // A round takes many frames, so it tells everything at once.
@@ -1963,6 +2013,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     around?: boolean
   }
   const views = new Set<Needs>()
+  // Views that are kept once they are drawn, each with what gives its room back.
+  const idle = new Set<() => void>()
   // Whether only what is chosen in passing counts, and each part of it for itself.
   let alone = false
   const none = () => new Float64Array(notches + 1)
@@ -2101,12 +2153,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       alone = true
     },
     about,
-    /** Whether a first turn of the eye would show nothing far too rough. */
-    surrounded() {
-      const { clear } = round
-      // Not before it is known how fine it may be, which may take longer than a round.
-      return (round.surrounds ||= !!clear && clear.wide === store.wide && heard > clear.heard)
-    },
+    surrounded,
     ahead,
     /** How much there is on the card. */
     /**

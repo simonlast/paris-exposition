@@ -30,6 +30,7 @@
     "check:motion": "node tests/marquetry/motion.mjs",
     "check:webgpu": "node tests/marquetry/webgpu.mjs",
     "check:hard": "node tests/marquetry/hard.mjs",
+    "check:walkup": "node tests/marquetry/walkUp.mjs",
     "check:quick": "npm run build && node tests/browser.mjs --quick",
     "join": "node tools/publish/join.mjs",
     "check:ready": "node tests/readyShapes.mjs",

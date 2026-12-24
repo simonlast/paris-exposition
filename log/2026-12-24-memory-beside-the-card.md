@@ -20,6 +20,19 @@
   show than the picture has samples, so that is how long it is now (`fit` in `src/marquetry/shows.ts`). For that the
   triangles that show are counted first, then each draw gets its place, then they are written.
 - Long lists of what is chosen get a third of spare room, not as much again.
+- **What was chosen for the sun** is given back once its squares have long been drawn (`rest` in
+  `src/marquetry/chooser.ts`), and the next square gets room for what was needed since. Up to 498 MB.
+- **The large shadow map** has two bytes a dot, but got four on the card, as WebGPU has another name for it. And three.js
+  gives every shadow map a picture of colours that nobody reads; `onlyDepth` lets go of it. 256 + 64 to 128 MB.
+
+- **Lists of vertices that hold nothing** any more, as their shapes are in pieces, still had a whole row each: 769 of
+  64 KB. Now a single row is only as long as what it holds. 48 MB.
+
+## Found on the way
+
+- When a list was too short for all, a piece that found no room took its place back after another had gone on behind it.
+  What lay between was drawn as it was left there, as stray triangles for a frame. Found by reading (`room` in
+  `chooser.ts`). A place is now only taken by who can keep it. Where there is room for all it costs nothing.
 
 ## Did not work
 
@@ -30,5 +43,4 @@
 
 ## Open
 
-- What is chosen for the sun is still held after its squares are drawn, up to 498 MB.
 - The page itself: shape files on the main thread after opening, tables that are kept here and on the card.

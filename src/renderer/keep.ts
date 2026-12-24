@@ -565,22 +565,24 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const view = new T.Frustum(),
     across = new T.Matrix4()
   const told = { pictures: 0, whole: 0, bytes: 0, late: 0, waiting: 0 }
-  /** Called for each frame, before it is drawn. */
-  function step(camera: T.PerspectiveCamera, height: number, now = performance.now()) {
+  /** Called for each frame, before it is drawn. `unseen` says that nobody sees it, so all may go at once. */
+  function step(camera: T.PerspectiveCamera, height: number, now = performance.now(), unseen = false) {
     eye.setFromMatrixPosition(camera.matrixWorld)
     for (const [kept, job] of jobs) {
       if (!job) continue
-      if (send(job)) {
+      let whole = send(job)
+      while (unseen && !whole) whole = send(job)
+      if (whole) {
         job.image.close()
         jobs.delete(kept)
       }
-      break
+      if (!unseen) break
     }
-    sharpen(Math.min(0.1, (now - drawn) / 1000))
+    sharpen(unseen ? Infinity : Math.min(0.1, (now - drawn) / 1000))
     drawn = now
     if (jobs.size || blurred.size) globalThis.dispatchEvent?.(new Event('picture'))
     const focal = (camera.projectionMatrix.elements[5] * height) / 2
-    if (turn++ % 6) {
+    if (turn++ % 6 && !unseen) {
       // A still view is drawn once. Come back for what it lacks, also after a closer look.
       if (lacks || starting.size || eye.distanceTo(last) > 0.01 || focal > 1.01 * near)
         globalThis.dispatchEvent?.(new Event('picture'))
@@ -642,6 +644,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   /** Have the pictures ready before the visitor comes to a place. */
   const expect = (x: number, y: number, z: number) => void (ahead = new T.Vector3(x, y, z))
-  const keeper = { expect, open, look, leave, step, told, found, room }
+  /** Whether the view of the last frame has every picture as sharp as it needs. */
+  const sharpest = () => !lacks && !jobs.size && !blurred.size && !growing.size
+  const keeper = { expect, open, look, leave, step, told, found, room, sharpest }
   return keeper
 }

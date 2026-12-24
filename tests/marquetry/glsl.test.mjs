@@ -64,6 +64,24 @@ void main(){color=texture(map,turn[0].xy)*lit(dark,turn[1]);}`,
   assert.match(stages[1], /lit_dark\(vec3 p\)/)
 })
 
+test('a function that reads a shadow map may call another one that does', () => {
+  const { stages } = toVulkan(
+    `#version 300 es
+in vec4 at;void main(){gl_Position=at;}`,
+    `#version 300 es
+precision highp float;
+uniform highp sampler2DShadow near,far;out vec4 color;
+float ring(sampler2DShadow map,vec3 p,float r){return texture(map,p+r);}
+float lit(sampler2DShadow of,vec3 p){return ring(of,p,.1)+ring(of,p,.2);}
+void main(){color=vec4(lit(near,vec3(.5))+lit(far,vec3(.5)));}`,
+  )
+  for (const map of ['near', 'far']) {
+    assert.match(stages[1], new RegExp(`float ring_${map}\\(vec3 p,float r\\)`))
+    assert.equal(stages[1].match(new RegExp(`\\bring_${map}\\(p,`, 'g')).length, 2)
+  }
+  assert.doesNotMatch(stages[1], /\b(ring|lit)\s*\(/)
+})
+
 test('lists of small numbers lie close, as in WGSL', () => {
   const { reflection } = toVulkan(
     '#version 300 es\nin vec4 at;void main(){gl_Position=at;}',

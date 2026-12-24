@@ -6,7 +6,7 @@ import { groundPicture } from './backdrop/groundPicture.ts'
 import { officeCourtGLSL } from './ground/layout.ts'
 import { walks } from './outer/clubPlan.ts'
 import { moserFloor } from './outer/moserPlan.ts'
-import { cell, meadow } from './meadow.ts'
+import { cell, meadow, standingGLSL } from './meadow.ts'
 import type { Late } from './renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
 import { needles } from './sprigs.ts'
@@ -2396,7 +2396,7 @@ function beddingMaterial(clock: { value: number }) {
           tuft=tussock(root.xz);
           away=distance(cameraPosition,root.xyz);
           // The share of the blades that stands at this distance.
-          float cover=away<4. ? pow(min(1.,2.4/away),3.95) : .133*pow(min(1.,9./away),1.25);
+          float cover=${standingGLSL};
           float rank=normal.y, wide=min(4.,pow(cover,-.45));
           // The palace gardens, the only grass that travels, follow the city's
           // ground picture: grass in green, tree shade in red.
@@ -2479,7 +2479,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace('#include <color_vertex>', '')
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
     shader.fragmentShader =
-      '#pragma centroid\nvarying vec2 vStrand;\n' +
+      '#pragma centroid\n#define FINE_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
       dapple +
       veins +
       shader.fragmentShader
@@ -3150,9 +3150,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         colour: 0xffffff,
         shade: 0.15,
       })),
-      ladder('sward'),
-    ).meshes,
-    grassLevel,
+      ladder('sward').slice(0, 1),
+    ).meshes[0],
   )
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
   const shownFor = V(Infinity, 0, 0)

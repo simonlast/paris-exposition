@@ -1,5 +1,8 @@
 import * as T from 'three'
 
+/** The first squares are those of the fair, eight by six. The others are of the city around it. */
+export const fairSquares = 48
+
 type Uniforms = Record<'siteMatrix' | 'cityMatrix', { value: T.Matrix4 }>
 
 /**
@@ -18,7 +21,7 @@ export function shadeInView(
   // As siteSun lays them out: the fair first, then the city around it.
   const parts = [
     { matrix: siteMatrix, wide: 8, high: 6, first: 0 },
-    { matrix: cityMatrix, wide: 8, high: 2, first: 48 },
+    { matrix: cityMatrix, wide: 8, high: 2, first: fairSquares },
   ]
   for (const { matrix, wide, high, first } of parts) {
     const back = matrix.value.clone().invert()

@@ -57,10 +57,7 @@ const painted = {
   horizon: [0.3, 0.28, 0.24],
 }
 
-// Flatten the assembled district to world triangles with one linear albedo
-// each. Cutout cards are thinned to their average coverage, so crowns pass
-// light in proportion. Glass is omitted.
-export async function exportScene() {
+async function assembled() {
   await loadForms()
   const renderer = new T.WebGLRenderer()
   const scene = new T.Scene()
@@ -72,6 +69,30 @@ export async function exportScene() {
     castIron(),
   )
   scene.updateMatrixWorld(true)
+  return scene
+}
+
+// Where every crown stands, for tools/light/fine/crowns.py: the middle and the half sizes of
+// each form, and the matrix of each of its trees.
+function crownsOf(scene) {
+  const forms = new Map()
+  scene.traverse(({ name, userData: { trees, crown } }) => {
+    if (!crown) return
+    const { data, height } = trees.image
+    const rows = Array.from({ length: height }, (_, i) =>
+      Array.from(data.subarray(24 * i, 24 * i + 16), (v) => +v.toFixed(4)),
+    )
+    forms.set(+name.split(' ')[1], { crown: crown.toArray(), trees: rows })
+  })
+  return [...forms].map(([form, all]) => ({ form, ...all }))
+}
+export const exportCrowns = async () => crownsOf(await assembled())
+
+// Flatten the assembled district to world triangles with one linear albedo
+// each. Cutout cards are thinned to their average coverage, so crowns pass
+// light in proportion. Glass is omitted.
+export async function exportScene() {
+  const scene = await assembled()
   const meshes = []
   scene.traverse((m) => {
     if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return
@@ -95,14 +116,15 @@ export async function exportScene() {
   })
   let total = 0
   for (const [m] of meshes) {
-    const g = m.geometry
+    const g = m.userData.masses ?? m.geometry
     total += ((g.index ?? g.attributes.position).count / 3) * (m.isInstancedMesh ? m.count : 1)
   }
   const positions = new Float32Array(total * 9)
   const colours = new Uint8Array(total * 3)
   const leaves = new Uint8Array(total)
   let k = 0
-  // The first triangle of every mesh, with its material, for tools/light/paint.py.
+  // The first triangle of every mesh, with its material, for tools/light/paint.py. The last number says
+  // whether one also sees it from behind, for tools/light/fine.
   const owners = []
   let white = 0
   const unread = new Map()
@@ -114,7 +136,7 @@ export async function exportScene() {
     heart = new T.Vector3(),
     tint = new T.Color()
   for (const [m, mat] of meshes) {
-    const g = m.geometry
+    const g = m.userData.masses ?? m.geometry
     const pos = g.attributes.position,
       index = g.index,
       vc = mat.vertexColors ? g.attributes.color : null
@@ -128,7 +150,8 @@ export async function exportScene() {
     const shade =
       typeof left === 'function' ? left(mat.map?.isDataTexture ? drawn(mat.map) : paper) : left
     const roots = mat.userData.roots
-    owners.push([k, m.name, mat.name || mat.customProgramCacheKey().slice(0, 60)])
+    const both = Number(mat.side !== T.FrontSide)
+    owners.push([k, m.name, mat.name || mat.customProgramCacheKey().slice(0, 60), both])
     const keep = mat.alphaTest > 0 ? paper[3] : 1
     const n = (index ?? pos).count
     const verts = new Float32Array(pos.count * 3)
@@ -201,6 +224,7 @@ export async function exportScene() {
   return {
     triangles: k,
     owners,
+    crowns: crownsOf(scene),
     white,
     unread: Object.fromEntries([...unread].sort((a, b) => b[1] - a[1]).slice(0, 40)),
     leaves: leaves.reduce((a, b) => a + (b > 0), 0),

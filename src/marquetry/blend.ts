@@ -5,6 +5,7 @@
 // the texts are laid beside each other, statement by statement. What all say is
 // said once, and what only some say stands behind a switch.
 import * as T from 'three'
+import { once } from './told.ts'
 
 export type Code = { vertexShader: string; fragmentShader: string }
 export type Names = ReadonlyMap<string, string>
@@ -423,8 +424,10 @@ export type Shared = Code & {
   uniforms: Record<string, T.IUniform>
 }
 type Read = {
-  v: readonly string[]
-  f: readonly string[]
+  /** Its texts, and which names hold in each. */
+  texts: Code
+  flags: { v: Names; f: Names }
+  unset: ReadonlySet<string>
   uniforms: Record<string, T.IUniform>
   apart: string
 }
@@ -458,14 +461,13 @@ function read(
   const { vertexShader, fragmentShader, uniforms } = T.ShaderLib.physical
   const shader = { vertexShader, fragmentShader, uniforms: T.UniformsUtils.clone(uniforms), defines: {} }
   m.onBeforeCompile(shader as never, renderer)
-  const v = statements(shader.vertexShader, flags, unset)
   // Pixels do not know whether a tone came from the vertices or from the copy.
-  if (colour) flags.set('USE_COLOR', '')
-  const f = statements(shader.fragmentShader, flags, unset)
+  const f = colour ? new Map(flags).set('USE_COLOR', '') : flags
   const env = m.envMap as (T.Texture & { image?: { height?: number } }) | null
   const found: Read = {
-    v,
-    f,
+    texts: { vertexShader: shader.vertexShader, fragmentShader: shader.fragmentShader },
+    flags: { v: flags, f },
+    unset,
     uniforms: Object.fromEntries(
       Object.entries(shader.uniforms).filter(([name]) => !(name in uniforms)),
     ),
@@ -476,8 +478,6 @@ function read(
       apart,
       env && `${env.mapping}/${env.image?.height}`,
       !!m.normalMap && object,
-      // A shader that may drop a pixel is slower for everything it draws.
-      drops(f) > drops(statements(fragmentShader, flags, unset)),
     ].join(),
   }
   return found
@@ -501,50 +501,95 @@ export const pictures = (lines: string[]) =>
 const passed = (text: string) =>
   text.split('\n').filter((line) => /^(?:\w+ )*varying /.test(line)).length
 
+type Family = {
+  v: Blend
+  f: Blend
+  text?: Code
+  /** Those that come to the same words, by their place in the list. */
+  kinds: { same: string; members: number[] }[]
+}
+function familiesOf(all: Read[], most: number) {
+  const { fragmentShader: usual } = T.ShaderLib.physical
+  const sets = new Map<string, Family[]>()
+  all.forEach(({ texts, flags, unset, apart }, i) => {
+    // A shader for several always has the colours of the corners from three.js (useShared), so
+    // one that names them itself would name them twice.
+    const v = statements(texts.vertexShader, flags.v, unset).filter(
+      (line) => !/^attribute vec[34] color ?;$/.test(line),
+    )
+    const f = statements(texts.fragmentShader, flags.f, unset)
+    // A shader that may drop a pixel is slower for everything it draws.
+    const place = apart + (drops(f) > drops(statements(usual, flags.f, unset)))
+    const list = sets.get(place) ?? []
+    sets.set(place, list)
+    const same = v.join('\n') + f.join('\n')
+    const kind = { same, members: [i] }
+    const joined = list.some((family) => {
+      const twin = family.kinds.find((other) => other.same === same)
+      if (twin) return twin.members.push(i)
+      if (family.kinds.length === 30) return false
+      const both = add(family.v, v, most),
+        pixels = both && add(family.f, f, most)
+      if (!pixels) return false
+      const vertexShader = write(both),
+        fragmentShader = write(pixels)
+      if (!vertexShader || !fragmentShader) return false
+      if (pictures(fragmentShader.split('\n')) > 16 || passed(fragmentShader) > 26) return false
+      Object.assign(family, { v: both, f: pixels, text: { vertexShader, fragmentShader } })
+      return family.kinds.push(kind)
+    })
+    if (!joined) list.push({ v: blendOf(v), f: blendOf(f), kinds: [kind] })
+  })
+  cut.clear()
+  return [...sets.values()].flat().filter(({ text }) => text)
+}
+
 let families = 0
 /** Put finishes together that can share a shader. Those that cannot are not in the answer. */
 export function share<K>(drawn: Map<K, Drawn>, renderer: T.WebGLRenderer, most = 160) {
-  type Family = {
-    v: Blend
-    f: Blend
-    text?: Code
-    kinds: { same: string; read: Read; members: K[]; material: T.MeshStandardMaterial }[]
-  }
-  const all = new Map<string, Family[]>()
+  const keys: K[] = [],
+    all: Read[] = [],
+    materials: T.MeshStandardMaterial[] = []
   for (const [key, one] of drawn) {
     if (!plain(one.material)) continue
-    const found = read(one, renderer)
-    const list = all.get(found.apart) ?? []
-    all.set(found.apart, list)
-    const same = found.v.join('\n') + found.f.join('\n')
-    const kind = { same, read: found, members: [key], material: one.material }
-    const joined = list.some((family) => {
-      const twin = family.kinds.find((other) => other.same === same)
-      if (twin) return twin.members.push(key)
-      if (family.kinds.length === 30) return false
-      const v = add(family.v, found.v, most),
-        f = v && add(family.f, found.f, most)
-      if (!f) return false
-      const vertexShader = write(v),
-        fragmentShader = write(f)
-      if (!vertexShader || !fragmentShader) return false
-      if (pictures(fragmentShader.split('\n')) > 16 || passed(fragmentShader) > 26) return false
-      Object.assign(family, { v, f, text: { vertexShader, fragmentShader } })
-      return family.kinds.push(kind)
-    })
-    if (!joined) list.push({ v: blendOf(found.v), f: blendOf(found.f), kinds: [kind] })
+    keys.push(key)
+    materials.push(one.material)
+    all.push(read(one, renderer))
   }
-  cut.clear()
+  // Hundreds of finishes come to a few texts, so each is only said once.
+  const numbers = new Map<string, number>()
+  const numberOf = (text: string) => {
+    if (!numbers.has(text)) numbers.set(text, numbers.size)
+    return numbers.get(text)
+  }
+  const list = all.map(({ texts, flags, apart }) =>
+    [
+      texts.vertexShader,
+      texts.fragmentShader,
+      JSON.stringify([...flags.v]),
+      JSON.stringify([...flags.f]),
+    ]
+      .map(numberOf)
+      .concat(numberOf(apart)),
+  )
+  const words = [most, JSON.stringify(list), ...numbers.keys(), JSON.stringify(chunks)]
+  const [found, ...texts] = once(words.join('\n// and\n'), () => {
+    const made = familiesOf(all, most)
+    return [
+      JSON.stringify(made.map(({ kinds }) => kinds.map(({ members }) => members))),
+      ...made.flatMap(({ text }) => [text!.vertexShader, text!.fragmentShader]),
+    ]
+  })
   const answer = new Map<K, Shared>()
-  for (const { text, kinds } of [...all.values()].flat()) {
-    if (!text) continue
+  ;(JSON.parse(found) as number[][][]).forEach((kinds, i) => {
     const id = families++
-    const used = new Set(maps.filter((slot) => kinds.some(({ material }) => material[slot])))
-    const uniforms = Object.assign({}, ...kinds.map(({ read }) => read.uniforms))
-    kinds.forEach(({ members }, kind) => {
-      for (const key of members) answer.set(key, { ...text, id, kind, maps: used, uniforms })
+    const used = new Set(maps.filter((slot) => kinds.some(([first]) => materials[first][slot])))
+    const uniforms = Object.assign({}, ...kinds.map(([first]) => all[first].uniforms))
+    const text = { vertexShader: texts[2 * i], fragmentShader: texts[2 * i + 1] }
+    kinds.forEach((members, kind) => {
+      for (const m of members) answer.set(keys[m], { ...text, id, kind, maps: used, uniforms })
     })
-  }
+  })
   return answer
 }
 

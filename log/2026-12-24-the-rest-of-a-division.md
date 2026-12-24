@@ -2,6 +2,8 @@
 
 Pictures of the whole fair showed one long triangle now and then: an orange plank over the esplanade, a dark beam, a slab across the sky. Each time another one, and mostly where little was left out.
 
+## Worked
+
 - **Cause.** `naga` writes `a % b` for numbers with a sign as `a - floor(float(a) / float(b)) * b`. From 12 to 17 million on, depending on how the card divides, the last corner of a block of 48 came out as -1 and so belonged to the block before. That is reached at some 262,000 blocks, or about 4 million triangles drawn bare.
 - **Not on the site.** Only the lists of blocks (fe2a67d65) count so far, and they have not been released. The other places in `src` that take a rest of numbers with a sign count copies, dots or corners of one shape. By reading them none seems to come near such numbers, but that was not measured.
 - **Mend.** `remainders` in `glsl.ts` writes every such rest in whole numbers. The bare draw counts without a sign.

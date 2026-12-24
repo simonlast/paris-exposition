@@ -1267,6 +1267,8 @@ type Site = {
   habit: number
   size: number
   shown: number
+  /** How far away it is if it stands close by, out of the picture. */
+  beside: number
   /** A ball that holds all of it, however it bends. */
   ball: number[]
 }
@@ -1357,6 +1359,7 @@ export function plantCrowns(
         // The same leaves on a small plant are small, so judge it as if near.
         size: t.clipped || t.fir ? matrix.elements[5] : 1,
         shown: -1,
+        beside: -1,
       }
     })
     // The number of a bunch is sent as a float, which is whole up to 16.7 million.
@@ -1431,7 +1434,7 @@ export function plantCrowns(
         mesh.boundingSphere = extent.getBoundingSphere(new T.Sphere())
         scene.add(mesh)
       }
-      leaves.userData.trees = trees
+      Object.assign(leaves.userData, { trees, crown })
       leaves.name = `Trees ${form} · ${blade}`
       stems.name = `Trees ${form} · wood`
       const within = { at: new Float32Array(4 * 1024), version: 0 }
@@ -1639,6 +1642,8 @@ export function plantCrowns(
 
   return (
     distanceTo: (box: T.Box3, centre: T.Vector3, reach: number, low: number) => number,
+    /** The same for trees close by that are out of the picture, or less than nothing for others. */
+    besideAt: (box: T.Box3, centre: T.Vector3, reach: number) => number,
     eye: T.Vector3,
     frustum: T.Frustum,
     zoom: number,
@@ -1667,8 +1672,10 @@ export function plantCrowns(
         const actual = distanceTo(site.box, site.centre, site.reach, site.low) / site.size
         // Also skips a frame whose camera is not yet a number.
         const shown = actual >= 0 ? actual : -1
-        if (site.shown !== shown) same = false
+        const beside = still ? site.beside : besideAt(site.box, site.centre, site.reach) / site.size
+        if (site.shown !== shown || site.beside !== beside) same = false
         site.shown = shown
+        site.beside = beside
       }
       if (same && !form.rough) continue
       form.rough = false
@@ -1694,7 +1701,19 @@ export function plantCrowns(
         return longer
       }
       for (const [n, site] of sites.entries()) {
-        const { matrix, hidden, habit, box, shown: actual } = site
+        const { matrix, hidden, habit, box, shown: actual, beside } = site
+        // Its wood is asked for before a turn of the head shows it. The card leaves it out until
+        // then. Otherwise a tree close by stood without its trunk for a second.
+        const stem = (i: number) => {
+          const { stems, habits, slots } = batches[i]
+          const slot = counts[i]++
+          if (slots[slot] === matrix) return
+          slots[slot] = matrix
+          stems.setMatrixAt(slot, matrix)
+          habits.array[slot] = habit
+          moved[i] = true
+        }
+        if (beside >= 0) stem(crownLevels.findIndex(({ to }) => beside <= to))
         if (actual < 0) continue
         // From the ground, the edge of a grove hides most of what is behind.
         const veiled =
@@ -1703,14 +1722,7 @@ export function plantCrowns(
             : 1
         const distance = actual * veiled
         const i = crownLevels.findIndex(({ to }) => distance <= to)
-        const { stems, habits, slots } = batches[i]
-        const slot = counts[i]++
-        if (slots[slot] !== matrix) {
-          slots[slot] = matrix
-          stems.setMatrixAt(slot, matrix)
-          habits.array[slot] = habit
-          moved[i] = true
-        }
+        if (beside < 0) stem(i)
         const f = Math.fround(crownShare(distance))
         if (row[n * 24 + 16] !== f) {
           row[n * 24 + 16] = f
