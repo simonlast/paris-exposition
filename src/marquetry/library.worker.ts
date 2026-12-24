@@ -1,7 +1,7 @@
 import { reader, readPieces, ready, type Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
 import { readFirst, type Steps } from './first.ts'
-import { openLibrary } from './library.ts'
+import { openLibrary, opened } from './library.ts'
 import { openShelf } from './shelf.ts'
 import { wishes } from './wishes.ts'
 
@@ -20,7 +20,11 @@ export type Ask =
   | { ahead: number }
 /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
 /** What the first view needs, once that is known. */
-export type Answer = { id: number; pieces?: Piece[]; dropped?: true } | { steps: Steps }
+export type Answer =
+  | { id: number; pieces?: Piece[]; dropped?: true }
+  | { steps: Steps }
+  /** The first file as the page can read it at once. */
+  | { opened: Uint8Array<ArrayBuffer> }
 
 const fetched = fetcher(96)
 const store = openShelf('marquetry')
@@ -89,7 +93,12 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     })
     return
   }
-  if ('first' in data) return begin(data.first)
+  if ('first' in data) {
+    const all = opened(data.first)
+    begin(all)
+    const copy = all.slice()
+    return post({ opened: copy }, [copy.buffer])
+  }
   if ('ahead' in data) return void ahead(data.ahead).catch(() => {})
   const { id, by } = data
   if ('step' in data) {
