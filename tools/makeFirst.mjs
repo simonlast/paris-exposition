@@ -3,13 +3,13 @@
 // writes the list down, and tools/keepShade.mjs keeps it for machines without one. They only
 // gather the bytes. Needs the shapes of makeLibrary.mjs. HERE=1 makes a list without a card: that
 // is for trying things out, as nothing hides anything there.
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { readPieces } from '../src/marquetry/file.ts'
 import { writeFirst } from '../src/marquetry/first.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
-import { digest, drawnBefore, folder, root } from './library.mjs'
+import { digest, drawnBefore, firstMark, folder, laidAs, root } from './library.mjs'
 import { visit } from './visit.mjs'
 
 process.env.MARQUETRY = '1'
@@ -24,6 +24,7 @@ const library = await openLibrary(async () => start)
 // The same shapes lie in the same places, whichever machine cut them.
 const places = library.all()
 const of = digest(JSON.stringify(places))
+const by = firstMark()
 
 // Without a card, nothing is drawn, and what only serves to draw is left out.
 function pretending() {
@@ -47,7 +48,9 @@ async function look() {
     const kept = join(drawnBefore, 'first.json')
     if (!existsSync(kept)) return say('No list of a Mac. The page finds out by itself.')
     const told = JSON.parse(readFileSync(kept))
-    return told.of === of ? told.steps : say('The list of the Mac is of other shapes, and is left out.')
+    if (told.of !== of) return say('The list of the Mac is of other shapes, and is left out.')
+    if (told.by && told.by !== by) return say('The list of the Mac was made otherwise, and is left out.')
+    return told.steps
   }
   return await visit({
     module: '/tools/firstPage.js',
@@ -62,9 +65,10 @@ async function look() {
   })
 }
 const steps = await look()
+// An older one would lie beside it, or be taken for it.
+rmSync(join(folder, 'first'), { recursive: true, force: true })
 if (steps) {
   mkdirSync(join(folder, 'first'), { recursive: true })
-  writeFileSync(join(folder, 'first', 'steps.json'), JSON.stringify({ of, steps }))
   const long = library.packed
   const byHead = new Map(places.map((where) => [where[0], where]))
   const wanted = new Map()
@@ -84,7 +88,12 @@ if (steps) {
       return [file, block, read.get(file).subarray(from, from + long[file][block])]
     })
   const all = writeFirst(new Map(steps), blocks)
-  writeFileSync(join(folder, 'first', `${digest(all).slice(0, 12)}.bin`), all)
+  const file = `${digest(all).slice(0, 12)}.bin`
+  writeFileSync(join(folder, 'first', file), all)
+  writeFileSync(
+    join(folder, 'first', 'steps.json'),
+    JSON.stringify({ of, by, laid: laidAs(), file, steps }),
+  )
   const many = steps.reduce((n, [, some]) => n + some.length, 0)
   say(
     `${steps.length} shapes, ${many} steps, ${blocks.length} blocks, ${(all.length / 1e6).toFixed(1)} MB`,

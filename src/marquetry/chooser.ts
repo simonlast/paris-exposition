@@ -1,6 +1,6 @@
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
-import type { Bends, Placed } from './aim.ts'
+import type { Bends, Stood } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
@@ -1123,7 +1123,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     // With a second list for the second go.
     const draws = make((bare ? 40 : 20) * most, STORAGE | INDIRECT | COPY_SRC)
     // What it needs of each step, if it is a view that tells. Others write into the void.
-    let needs = make(16, STORAGE)
+    let needs = make(16, STORAGE | COPY_SRC | COPY_DST)
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
       slots: GPUTexture | undefined,
@@ -1489,7 +1489,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const mine: Needs = { from: () => undefined, many: 0, floor: 1, called }
     // What it needed in the round before, and the parts that were chosen in this one.
     const earlier: Needs = { ...mine, called: called + ', before' }
-    let past = make(16, STORAGE)
+    let past = make(16, STORAGE | COPY_SRC | COPY_DST)
     const round = new Set<string>()
     let written: GPUBuffer | undefined
     views.add(mine)
@@ -1696,7 +1696,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           hide,
           twice,
           near: tells ? near : undefined,
-          least: worst.least,
+          least: Math.max(worst.least, unseen ? soft : 0),
         })
         lists.shows?.by(to.hide)
         const { shows } = lists
@@ -1815,6 +1815,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     surrounds: false,
     rounds: 0,
   }
+  let unseen = false
   // Whether a first turn of the eye would show nothing far too rough. Not before it is known how
   // fine it may be, which may take longer than a round.
   function surrounded() {
@@ -1876,7 +1877,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       around: [round.next, end],
       // A round takes many frames, so it tells everything at once.
       near: store.wide,
-      least: round.worst.least,
+      least: Math.max(round.worst.least, unseen ? coarse : 0),
       // What is in view goes first if both are about as rough.
       rank: aside / 2,
     })
@@ -2100,7 +2101,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
      * vertex where the shape has it, and a vertex begins with that place in three floats.
      * With `still`, triangles that make no dot are left out, unless the shader moves them.
      */
-    add(some: { copy: Placed; item: number }[], opaque = false, still?: Still) {
+    add(some: { copy: Stood; item: number }[], opaque = false, still?: Still) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
       solid[group] = opaque
@@ -2130,9 +2131,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const real = copies.real(),
         whole = copies.whole(),
         list = pairs.whole()
-      some.forEach(({ copy: { place: m, most: size, base }, item }, i) => {
+      some.forEach(({ copy: { rows, most: size, base }, item }, i) => {
         const n = 16 * (at + i)
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) real[n + 4 * r + c] = m[4 * c + r]
+        for (let k = 0; k < 12; k++) real[n + k] = rows[k]
         real[n + 12] = size
         real[n + 13] = base
         whole[n + 14] = (group | (hows[i] << 16)) >>> 0
@@ -2176,6 +2177,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     about,
     surrounded,
     without,
+    /**
+     * Whether nobody sees the pictures yet. Until then only what the scene can't be shown
+     * without is asked for, so that this comes sooner.
+     */
+    unseen(so: boolean) {
+      unseen = so
+      // What was enough until now may not be any more.
+      round.whole = false
+    },
     ahead,
     /** How much there is on the card. */
     /**

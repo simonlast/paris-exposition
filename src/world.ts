@@ -67,7 +67,6 @@ import pieces, {
 } from 'virtual:library'
 import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
-import { readFirst } from './marquetry/first.ts'
 import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
 import { again, unzip } from './arrive.ts'
@@ -112,7 +111,7 @@ async function preparePhotographs(over: Awaited<ReturnType<typeof openCard>>) {
   for (const name of Object.keys(kept.shaders))
     if (!over.shaders.has(name)) over.shaders.set(name, read(name)!)
   learn(answersOf(kept))
-  if (kept.ahead) await over.makes.ahead(kept.ahead, read, 4)
+  if (kept.ahead) await over.makes.ahead(kept.ahead, (name) => over.shaders.get(name), 4)
 }
 
 export async function world(
@@ -156,18 +155,13 @@ export async function world(
   // What the view from the entrance needs is known, and comes in one file.
   const fromTheGate =
     opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
-  const firstBytes =
-    core && firstView && fromTheGate
-      ? behind(() => arrive(firstView)).then(async (r) => new Uint8Array(await r.arrayBuffer()))
-      : undefined
-  firstBytes?.catch(() => {})
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   const opened = behind(async () => {
     if (!core || !pieces.length) return
-    const first = await unzipBeside(pieces[0])
-    const { reads, ahead } = readingApart(pieces, first, firstBytes)
-    const library = await openLibrary(async (i) => (i ? unzip(pieces[i]) : first), { reads })
-    return { ...library, ahead }
+    const first = unzipBeside(pieces[0])
+    const apart = readingApart(pieces, first, fromTheGate ? firstView : undefined)
+    const library = await openLibrary((i) => (i ? unzip(pieces[i]) : first), { reads: apart.reads })
+    return { ...library, steps: apart.steps, ahead: apart.ahead }
   })
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceURL)]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
@@ -377,10 +371,7 @@ export async function world(
       refined = joined.refine(cut, first).finally(() => workers?.end())
       if (first) await refined
       // While shaders are made, the shapes of the first view go to the card.
-      void firstBytes?.then(
-        (bytes) => joined.bring(readFirst(bytes).steps),
-        () => {},
-      )
+      void library?.steps.then(joined.bring).then(() => probe?.mark?.('shapes of the first view'))
     }
   }
   await turn()
@@ -407,7 +398,10 @@ export async function world(
     while (joined.send(48e6)) await new Promise((resolve) => setTimeout(resolve))
     probe?.end()
   }
+  // What each part of the wait was for.
+  void over?.prepared.then(() => probe?.mark?.('ways to draw made'))
   await sharp
+  probe?.mark?.('sharp pictures there')
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
@@ -415,7 +409,9 @@ export async function world(
   // The card gets all shapes together, so the first view asks for every picture there is.
   probe?.begin('pictures to the card', gl)
   if (over && joined) await sendAhead(renderer, scene)
+  probe?.mark?.('first pictures sent')
   let [prepareRest]: [(() => Promise<void>) | undefined, ...unknown[]] = await ready
+  probe?.mark?.('programs ready')
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
@@ -856,16 +852,20 @@ export async function world(
     const until = performance.now() + 30_000
     const wait = async (stage: string, on: (n: number) => boolean) => {
       probe?.begin(stage)
-      for (let n = 0; on(n) && performance.now() < until; n++) {
+      let n = 0
+      for (; on(n) && performance.now() < until; n++) {
         draw(opening, performance.now())
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
       }
       probe?.end()
+      probe?.mark?.(`${stage}: ${n} drawn`)
     }
+    joined?.unseen(true)
     await wait('first pictures', (n) => n < answers)
     await wait('first view', plain)
     await wait('surroundings', () => plain() || !joined?.surrounded())
+    joined?.unseen(false)
     library.ahead(150e6)
   }
   rise()
@@ -914,7 +914,9 @@ export async function world(
     }
     if (!library && shown) return
     if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
-    if (stills >= answers && !rough() && !siteWaits && shown) return
+    // The last fine steps come soon too, unless there is no room for them.
+    const fine = !!lens || !joined?.told()?.missed || stills >= 120
+    if (stills >= answers && fine && !rough() && !siteWaits && shown) return
     asked = true
     const again = () => {
       asked = false

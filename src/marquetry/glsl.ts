@@ -324,6 +324,35 @@ export const remainders = (wgsl: string) =>
 export const alike = (wgsl: string) =>
   wgsl.replace(/(?<!@invariant )@builtin\(position\)/g, '@invariant @builtin(position)')
 
+/**
+ * Numbers what a function holds from its own start. The translator counts through the whole text,
+ * so a function that many shaders share has other names in each, and nothing of it is the same.
+ * What `main` takes and gives keeps its names.
+ */
+export function numbered(wgsl: string) {
+  const every = new Set(wgsl.match(/[A-Za-z_]\w*/g))
+  return wgsl.replace(/^fn (?!main\()\w+(\([^\n]*\{\n[\s\S]*?\n\})$/gm, (whole, rest: string) => {
+    const names = new Map<string, string>(),
+      many = new Map<string, number>()
+    const open = rest.indexOf('{\n')
+    for (const [, name] of [
+      ...rest.slice(0, open).matchAll(/(\w+): /g),
+      ...rest.slice(open).matchAll(/^\s*(?:let|var|const) (\w+)/gm),
+    ]) {
+      if (names.has(name)) continue
+      const base = name.replace(/(_?\d+)*_?$/, '') || 'v'
+      const k = many.get(base) ?? 0
+      many.set(base, k + 1)
+      const own = `${base}_n${k}`
+      if (every.has(own)) return whole
+      names.set(name, own)
+    }
+    // What follows a dot is part of a struct, which has names of its own.
+    const told = rest.replace(/(?<![.\w])[A-Za-z_]\w*/g, (word) => names.get(word) ?? word)
+    return whole.slice(0, -rest.length) + told
+  })
+}
+
 /** Both stages of a program as Vulkan would have them, and what they ask for. The
  *  attributes in `whole` arrive as whole numbers and become fractions here. A plus
  *  behind the name means that they have no sign. `covers`: the opacity of the first
