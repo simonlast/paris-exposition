@@ -2495,18 +2495,18 @@ export async function glOver(
             return to
           }),
         )
-        const single = (pass: GPURenderPassEncoder, bare: boolean) =>
+        const single = (pass: GPURenderPassEncoder, bare: boolean, second = false) =>
           mine.forEach(({ drawn, loose }, i) => {
             pass.setPipeline(bare ? drawn.bare! : drawn.pipeline)
             pass.setBindGroup(0, loose, at[i])
             pass.setBindGroup(1, drawn.pictures)
             pass.setBindGroup(2, listGroup, [0])
             drawn.vertices.forEach(({ gpu, offset }, n) => pass.setVertexBuffer(n, gpu, offset))
-            if (bare) return shows!.draw(pass, drawn.offset)
+            if (bare) return shows!.draw(pass, drawn.offset, second)
             pass.setIndexBuffer(shows!.to.index, 'uint32')
             pass.drawIndexedIndirect(shows!.to.draws, drawn.offset)
           })
-        // Copies that tell their balls are drawn bare in two goes (`sifting` in shows.ts).
+        // Copies that tell their balls are drawn bare in two goes too (`sifting` in shows.ts).
         const singly = (pass: GPURenderPassEncoder, bare: boolean, second = false) =>
           alone.forEach((one, i) => {
             const looked = bare && shows!.sifts && !!one.draw.balls
@@ -2565,9 +2565,13 @@ export async function glOver(
           single(pass, true)
           singly(pass, true)
           pass.end()
-          if (shows.sifts) {
+          // Pieces and copies that did not show in the last picture, but may in this one.
+          if (shows.twice) {
             const pass = shows.more(encoder)
             frame(pass)
+            const second = bundles.flatMap(({ second }) => second ?? [])
+            if (second.length) pass.executeBundles(second)
+            single(pass, true, true)
             singly(pass, true, true)
             pass.end()
           }

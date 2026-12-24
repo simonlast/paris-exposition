@@ -208,17 +208,19 @@ export async function drawPieces(canvas, context, read, wait) {
       if (!(showing > 0 && showing < triangles)) console.error('Nothing was left out')
     }
   }
-  // Who comes round the corner sees all copies in the first picture, not only from the next on.
-  const leap = async (unsifted) => {
-    if (window.renderProbe) window.renderProbe.unsifted = unsifted
+  // Who comes round the corner sees all of it in the first picture, not only from the next on:
+  // as much as if nothing was left out because it is hidden.
+  const leap = async (all) => {
+    if (window.renderProbe) Object.assign(window.renderProbe, { unsifted: all, unhidden: all })
     stand(places[0])
     for (let i = 0; i < 6; i++) (draw(), await wait())
     stand(places[3])
     draw()
     return read(wide, high)
   }
-  const [sifted, all] = [await leap(false), await leap(true)]
-  const off = sifted.filter((v, i) => v !== all[i]).length
-  if (off) console.error(`Copies come late into view: ${off} numbers differ`)
+  const [some, all] = [await leap(false), await leap(true)]
+  if (window.renderProbe) Object.assign(window.renderProbe, { unsifted: false, unhidden: false })
+  const off = some.filter((v, i) => v !== all[i]).length
+  if (off) console.error(`Something comes late into view: ${off} numbers differ`)
   return pictures
 }

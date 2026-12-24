@@ -33,12 +33,12 @@ const planning = /* wgsl */ `${shared}
 @group(0) @binding(3) var<storage,read_write> less:array<u32>;
 @compute @workgroup_size(1) fn main(){
   var at=0u;
-  for(var g=0u;g<${most}u;g++){
+  for(var g=0u;g<${2 * most}u;g++){
     sums[g]=at;
     if(draws[5u*g+4u]>0u){at+=(draws[5u*g]/3u+${block - 1}u)/${block}u;}
-    less[5u*g]=0u;less[5u*g+1u]=1u;less[5u*g+2u]=0u;less[5u*g+3u]=0u;less[5u*g+4u]=0u;
+    if(g<${most}u){less[5u*g]=0u;less[5u*g+1u]=1u;less[5u*g+2u]=0u;less[5u*g+3u]=0u;less[5u*g+4u]=0u;}
   }
-  sums[${most}u]=at;
+  sums[${2 * most}u]=at;
   args[0]=min(at,1024u);args[1]=(at+1023u)/1024u;args[2]=1u;
 }`
 // Once it is known how many of each group show, one after the other gets its place.
@@ -87,11 +87,11 @@ fn cornerOf(i:u32)->u32{
 fn count(k:u32,at:vec3u)->u32{
   if(k==0u){
     let b=at.x+at.y*1024u;
-    if(b<sums[${most}u]){
-      var lo=0u;var hi=${most - 1}u;
+    if(b<sums[${2 * most}u]){
+      var lo=0u;var hi=${2 * most - 1}u;
       while(lo<hi){let mid=(lo+hi+1u)>>1u;if(sums[mid]<=b){lo=mid;}else{hi=mid-1u;}}
       let from_=(b-sums[lo])*${block}u;
-      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo,0u);
+      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo%${most}u,0u);
     }
   }
   let task=workgroupUniformLoad(&given);
@@ -324,12 +324,12 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
     ],
   })
   const numbers = device.createBuffer({
-    size: 256 * most,
+    size: 2 * 256 * most,
     usage: GPUBufferUsage.UNIFORM,
     mappedAtCreation: true,
   })
   const list = new Uint32Array(numbers.getMappedRange())
-  for (let g = 0; g < most; g++) list[64 * g] = g
+  for (let g = 0; g < 2 * most; g++) list[64 * g] = g
   numbers.unmap()
   const pipe = (code: string, entryPoint: string) =>
     device.createComputePipeline({
@@ -415,7 +415,7 @@ export type Names = ReturnType<typeof namesOn>
 export function showsOf(device: GPUDevice, names: Names, after: (then: () => void) => void) {
   const { STORAGE, INDEX, INDIRECT, COPY_DST, COPY_SRC } = GPUBufferUsage
   const make = (size: number, usage: number) => device.createBuffer({ size, usage })
-  const sums = make(4 * (most + 1), STORAGE),
+  const sums = make(4 * (2 * most + 1), STORAGE),
     args = make(16, STORAGE | INDIRECT),
     draws = make(20 * most, STORAGE | INDIRECT | COPY_SRC)
   let from: List | undefined,
@@ -424,6 +424,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     group: GPUBindGroup | undefined
   // The points of the largest picture so far. No more triangles than that can show in it.
   let points = 1
+  let follows: ((encoder: GPUCommandEncoder) => void) | undefined,
+    listens: ((encoder: GPUCommandEncoder) => void) | undefined
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
   let binds: GPUBindGroup[] = []
   // How far the farthest thing is that showed in the last picture, and whose picture it was.
@@ -551,11 +553,23 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       depthStencilFormat: names.depth,
       sampleCount,
     }),
-    /** One bare draw: the group whose draw stands at `offset` in the list. */
-    draw(pass: GPURenderPassEncoder | GPURenderBundleEncoder, offset: number) {
-      pass.setBindGroup(3, group!, [(256 * offset) / 20])
+    /**
+     * One bare draw: the group whose draw stands at `offset` in the list, or what is left of it
+     * for the second go.
+     */
+    draw(pass: GPURenderPassEncoder | GPURenderBundleEncoder, offset: number, second = false) {
+      const at = offset + (second ? 20 * most : 0)
+      pass.setBindGroup(3, group!, [(256 * at) / 20])
       // Corners one by one, 48 for each block.
-      pass.drawIndirect(from!.draws, offset)
+      pass.drawIndirect(from!.draws, at)
+    },
+    /** Told what to do before the second go, if anything of the list is left for it. */
+    follow(then: typeof follows) {
+      follows = then
+    },
+    /** Told what to do once this picture is through. */
+    after(then: typeof listens) {
+      listens = then
     },
     /** Who looks in the next picture, if later ones want to know how far one saw in it. */
     by(eye: Eye | undefined) {
@@ -701,10 +715,15 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     get sifts() {
       return sifts
     },
+    /** Whether there is a second pass. */
+    get twice() {
+      return sifts || !!follows
+    },
     /** Begin the pass for what did not show in the last picture but may in this one. */
     more(encoder: GPUCommandEncoder) {
       measure(encoder)
-      sift(encoder, 1)
+      if (sifts) sift(encoder, 1)
+      follows?.(encoder)
       return encoder.beginRenderPass({
         label: 'shows: bare, second go',
         colorAttachments: [{ view: picture!.createView(), loadOp: 'load', storeOp: 'store' }],
@@ -786,6 +805,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         })
         pass.end()
       }
+      listens?.(encoder)
+      listens = undefined
       if (!look) return void (last = undefined)
       measure(encoder)
     },
