@@ -95,6 +95,12 @@ Our chestnuts carry 9 square metres of leaf over each square metre of ground. Tr
 - A picture on the card may be 8,192 rows tall and no more. Beyond that the store is silently not read.
 - Every sprinkle of sun between the leaves adds up to milk in the air. Only shafts a hand wide and more count.
 
+- Where two faces lie one behind the other in a cube, as folds of a curtain or a pier beside a wall, the tile may hold the hidden one, and small black squares show. `heal.py` looks at every square from where visitors stand, traces anew what they see and lists the spots that differ, `mended.py` puts them in. About two minutes a square on four cores. A commit with `[mend walk light]` does it for the whole run named in `walk-light.txt`; its own number then goes in `walk-light-healed.txt`, which the sending job reads.
+- Places to look from (`stands`) include the inside of thick walls and piers, where the ground goes on. A look from there finds black faces and writes them over good light. `heal.py` leaves such places out.
+- A small face without a tile showed the coarse light of the air between stored places, a checker of dark and pale. It now takes the light of whatever lies in the same cube.
+- Rooms with probes of their own keep that light (`inRoom` in `bounce.ts`): it knows their lamps and lifts them as an eye would, and they were judged by their photographs with it. The stored light made the Polish hall cold and grey.
+- Look at shop fronts and rooms close up on the finished fair. All views from afar were right while these faults were there.
+
 ## Leaves, chosen 24 December, not built
 
 Each leaf already knows its own crown: four baked depths towards the sun (`beam`), its share of the sky, and a chance of its own that turns the depth into flecks. The live maps only tell it what stands outside that crown: `SUN_CLEAR` starts the lookup where the ray leaves it. That part changes slowly from leaf to leaf, so it needs no map of 198 MB:

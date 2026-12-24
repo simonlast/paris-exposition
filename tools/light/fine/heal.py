@@ -35,7 +35,7 @@ def found(store, layer, p, n, axis):
     c = np.floor(r).astype(int)
     b = c // BLOCK
     s = b[:, [0, 2]] // WIDE
-    out = dict(x=s[:, 0], z=s[:, 1], tile=np.full(len(p), -1), edge=np.full(len(p), -1), u=np.zeros(len(p)), v=np.zeros(len(p)))
+    out = dict(x=s[:, 0], z=s[:, 1], tile=np.full(len(p), -1), edge=np.full(len(p), -1), u=np.zeros(len(p)), v=np.zeros(len(p)), deep=np.zeros(len(p)))
     for x, z in np.unique(s, axis=0):
         one = store.square((layer, int(x), int(z)))
         if one is None:
@@ -57,17 +57,47 @@ def found(store, layer, p, n, axis):
         out['tile'][k] = w[:, 1].astype(int) + before(w[:, 0])
         out['edge'][k] = np.where((w[:, 2] & flag) != 0, w[:, 3].astype(int) + before(w[:, 2]), -1)
         f = r[k] - c[k]
+        out['deep'][k] = f[np.arange(len(k)), axis[k]]
         out['u'][k] = np.where(axis[k] == 0, f[:, 1], f[:, 0]) * 7
         out['v'][k] = np.where(axis[k] == 2, f[:, 1], f[:, 2]) * 7
     return out
 
 
+def outside(eyes, rng, ways=24):
+    """Which of these places are open air. Inside a pier most of what one sees is the back of its faces."""
+    way = rng.normal(size=(len(eyes) * ways, 3)).astype('f4')
+    way[:, 1] *= 0.5
+    way /= np.linalg.norm(way, axis=1)[:, None]
+    q = C.scene.run(np.repeat(eyes, ways, 0).astype('f4'), way, output=1)
+    prim = q['primID'].astype('i8')
+    t = np.asarray(C.tris[np.maximum(prim, 0)], 'f8')
+    back = (np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) * way).sum(1) > 0
+    back &= (prim >= 0) & ~C.both[np.maximum(prim, 0)].astype(bool)
+    near = (prim >= 0) & (q['tfar'] < 1.5)
+    return (back.reshape(-1, ways).mean(1) < 0.4) & (near.reshape(-1, ways).mean(1) < 0.9)
+
+
 def looks(eyes, lo, hi, rng, count):
     """What visitors see of this square: half of it close by, where small things show."""
-    eye = eyes[rng.integers(len(eyes), size=count)] + rng.normal(0, 0.3, (count, 3)) * [1, 0.4, 1]
+    foot = eyes[rng.integers(len(eyes), size=count)].astype('f4')
+    lean = (rng.normal(0, 0.3, (count, 3)) * [1, 0.4, 1]).astype('f4')
+    # Nobody leans into a wall, and from inside it everything is black.
+    shut = C.scene.run(foot, lean, output=1)['tfar'] < 1.05
+    eye = foot + np.where(shut, 0, 1)[:, None] * lean
     turn, tilt = 6.2832 * rng.random(count), np.radians(rng.normal(-3, 20, count))
     way = np.stack([np.cos(turn) * np.cos(tilt), np.sin(tilt), np.sin(turn) * np.cos(tilt)], 1).astype('f4')
-    eye = eye.astype('f4')
+    return met(eye.astype('f4'), way, lo, hi)
+
+
+def closer(eye, p, lo, hi, rng, times):
+    """More looks from the same places at what lies within a hand of what was seen."""
+    eye = np.repeat(eye, times, 0)
+    way = np.repeat(p, times, 0) + rng.uniform(-0.17, 0.17, (len(eye), 3)).astype('f4') - eye
+    return met(eye, way / np.linalg.norm(way, axis=1)[:, None], lo, hi)
+
+
+def met(eye, way, lo, hi):
+    """Where these looks end: place, side that shows and the eye."""
     q = C.scene.run(eye, way, output=1)
     prim, far = q['primID'].astype('i8'), q['tfar']
     k = np.flatnonzero((prim >= 0) & (far < FAR) & (far > 0.25))
@@ -82,7 +112,7 @@ def looks(eyes, lo, hi, rng, count):
     ahead = (n * way[k]).sum(1)
     fair = (ahead < 0) | C.both[prim[k]]
     n *= -np.sign(ahead)[:, None]
-    return p[fair].astype('f4'), n[fair].astype('f4'), far[k][fair]
+    return p[fair].astype('f4'), n[fair].astype('f4'), eye[k][fair]
 
 
 def traced(p, n, paths):
@@ -93,7 +123,7 @@ def traced(p, n, paths):
     return T.astype('f4'), g > 0.05
 
 
-def main(folder, x, z, out, rays=24_000_000):
+def main(folder, x, z, out, rays=16_000_000):
     t0 = time.time()
     tell = lambda *a: print(f'{time.time() - t0:5.0f} s', *a, flush=True)
     x, z = int(x), int(z)
@@ -105,11 +135,21 @@ def main(folder, x, z, out, rays=24_000_000):
     C.load(kept)
     C.stone = np.abs(C.albedo - np.array([0.36, 0.32, 0.26])).max(1) < 0.004
     eyes = stands(np.array([lo[0], 0, lo[1]]), np.array([lo[0] + SIZE, 0, lo[1] + SIZE]), 35)
+    eyes = eyes[outside(eyes, rng)]
     if len(eyes) < 20:
         return tell('nobody stands here')
     parts = [looks(eyes, lo, lo + SIZE, rng, 3_000_000) for _ in range(int(rays) // 3_000_000)]
-    p, n, far = (np.concatenate(a) for a in zip(*parts))
-    tell(len(p), 'looks')
+    p, n, eye = (np.concatenate(a) for a in zip(*parts))
+    # Narrow strips, as the side of a pier behind a column, get a look or two, too few to say anything.
+    cube = np.floor((p - n * 0.012 - ORIGIN) / SIDE).astype('i8')
+    way = np.abs(n).argmax(1) * 2 + (n[np.arange(len(n)), np.abs(n).argmax(1)] > 0)
+    _, of, often = np.unique(((cube[:, 0] << 40) | (cube[:, 1] << 20) | cube[:, 2]) * 6 + way, return_inverse=True, return_counts=True)
+    few = np.flatnonzero(often[of] < 60)
+    few = few[rng.random(len(few)) < 1e6 / max(1, len(few))]
+    more = closer(eye[few], p[few], lo, lo + SIZE, rng, 8)
+    worth = np.concatenate([np.ones(len(p)), np.full(len(more[0]), 0.125)])
+    p, n = np.concatenate([p, more[0]]), np.concatenate([n, more[1]])
+    tell(len(p), 'looks,', len(few), 'at what few saw')
     order = np.argsort(-np.abs(n), 1, kind='stable')
     # Each layer answers for itself, by the way a face looks most, or by the next.
     hits = []
@@ -150,14 +190,16 @@ def main(folder, x, z, out, rays=24_000_000):
         names, of = np.unique(h['name'], return_inverse=True)
         hurt = np.bincount(of, off) > np.maximum(1.5, 0.02 * np.bincount(of))
         h['of'], h['names'], h['hurt'], h['said'] = of, names, hurt, said
-        ask[w[hurt[of]]] = True
+        # Some 400 looks tell a tile. Every one of them costs 64 paths.
+        ask[w[hurt[of] & (rng.random(len(of)) < 400 / np.bincount(of)[of])]] = True
         tell('layer', layer, len(names), 'tiles seen,', int(hurt.sum()), 'to look at again')
     k = np.flatnonzero(ask)
     T = np.zeros((len(p), 10), 'f4')
+    tell(len(k), 'looks to trace well')
     T[k] = traced(p[k], n[k], 64)[0]
     result = {}
     for layer, h in enumerate(hits):
-        mine = np.flatnonzero(h['hurt'][h['of']])
+        mine = np.flatnonzero(h['hurt'][h['of']] & ask[h['which']])
         if not len(mine):
             continue
         used, of = np.unique(h['of'][mine], return_inverse=True)
@@ -165,10 +207,23 @@ def main(folder, x, z, out, rays=24_000_000):
         # Every look counts for the four spots around it.
         total, weight, sees = np.zeros((len(used) * 64, 10)), np.zeros(len(used) * 64), np.zeros(len(used) * 64)
         i, j = np.minimum(u.astype(int), 6), np.minimum(v.astype(int), 6)
+        # Of faces that lie behind each other in the cube, the one that visitors see most has the spot.
+        layers = np.minimum((h['deep'][mine] * 8).astype(int), 7)
+        most = np.zeros((len(used) * 64, 8))
+        for right in (0, 1):
+            for down in (0, 1):
+                f = np.abs(1 - right - (u - i)) * np.abs(1 - down - (v - j)) * worth[w]
+                spot = of * 64 + (j + down) * 8 + i + right
+                most += np.bincount(spot * 8 + layers, f, most.size).reshape(most.shape)
+        beside = most.copy()
+        beside[:, 1:] += most[:, :-1]
+        beside[:, :-1] += most[:, 1:]
+        most = (beside + 0.01 * most).argmax(1)
         for right in (0, 1):
             for down in (0, 1):
                 f = np.abs(1 - right - (u - i)) * np.abs(1 - down - (v - j))
                 spot = of * 64 + (j + down) * 8 + i + right
+                f = f * (np.abs(layers - most[spot]) < 2)
                 weight += np.bincount(spot, f, len(weight))
                 for c in range(10):
                     total[:, c] += np.bincount(spot, f * T[w, c], len(weight))

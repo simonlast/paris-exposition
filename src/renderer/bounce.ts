@@ -210,14 +210,8 @@ const boxes = grid.rooms.map((r) => {
   const reach = Math.hypot(r.size[0], r.size[2]) / 2
   const more = wider[r.name] ?? 0
   const box = `abs(d.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2 + more).toFixed(4)}&&d.y>-.3&&d.y<${(r.size[1] + more).toFixed(4)}`
-  return {
-    x: r.at[0],
-    z: r.at[2],
-    half: {
-      x: (Math.abs(Math.cos(a)) * r.size[0] + Math.abs(Math.sin(a)) * r.size[2]) / 2,
-      z: (Math.abs(Math.sin(a)) * r.size[0] + Math.abs(Math.cos(a)) * r.size[2]) / 2,
-    },
-    test: `
+  // `found` is what happens in a room, once `d` is a place in its frame.
+  const test = (found: string) => `
   {
     vec3 d=p-${vec(r.at)};
     if(dot(d.xz,d.xz)<${(reach * reach).toFixed(2)}){
@@ -229,21 +223,35 @@ const boxes = grid.rooms.map((r) => {
     // In every room: a face that looks out of the box from a hand's breadth inside is the outside of a wall.
     vec3 ahead=d+m*.2;
     inside=inside&&abs(ahead.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(ahead.z)<${(r.size[2] / 2 + more).toFixed(4)}&&ahead.y<${(r.size[1] + more).toFixed(4)};
-    if(inside&&${within(r.name)}${box}){
+    if(inside&&${within(r.name)}${box}){${found}
+    }}
+  }`
+  return {
+    x: r.at[0],
+    z: r.at[2],
+    half: {
+      x: (Math.abs(Math.cos(a)) * r.size[0] + Math.abs(Math.sin(a)) * r.size[2]) / 2,
+      z: (Math.abs(Math.sin(a)) * r.size[0] + Math.abs(Math.cos(a)) * r.size[2]) / 2,
+    },
+    light: test(`
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
       ${opens(r.name)}
       edge=mix(1.,edge,street);
       roomAir=1.-street;${airy.includes(r.name) ? '\n      airy=1.;' : ''}${porches[r.name] ? `\n      airy=porch=float(${porches[r.name]});` : ''}
-      lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
-    }}
-  }`,
+      lift=${(1 / r.lift).toFixed(4)};${skylight(r)}`),
+    // A covered walk or an open porch has the light of the street.
+    own: airy.includes(r.name)
+      ? ''
+      : test(`
+      ${opens(r.name)}
+      own=${porches[r.name] ? `${porches[r.name]} ? 0. : ` : ''}1.-street;`),
   }
 })
 // Rooms lie far apart. Halving the site again and again leaves only one or two
 // to try at any place, however many there are.
 type Box = (typeof boxes)[number]
-function choose(list: Box[]): string {
+function choose(list: Box[], what: 'light' | 'own'): string {
   let best: { axis: 'x' | 'z'; cut: number; low: Box[]; high: Box[] } | undefined
   if (list.length > 1)
     for (const axis of ['x', 'z'] as const)
@@ -256,12 +264,14 @@ function choose(list: Box[]): string {
         if (!best || uneven < Math.abs(best.low.length - best.high.length))
           best = { axis, cut, low, high }
       }
-  if (!best) return list.map((b) => b.test).join('')
+  if (!best) return list.map((b) => b[what]).join('')
   const { axis, cut, low, high } = best
   return `
-  if(p.${axis}<${cut.toFixed(2)}){${choose(low)}}else{${choose(high)}}`
+  if(p.${axis}<${cut.toFixed(2)}){${choose(low, what)}}else{${choose(high, what)}}`
 }
-const rooms = choose(boxes)
+const rooms = choose(boxes, 'light')
+// The same without the look at the probes.
+const roomed = choose(boxes, 'own')
 
 // A room under a glass lantern. Two harmonics only know that the sky is up there
 // somewhere, so every cut face would take nearly the same light. Take the opening
@@ -376,6 +386,11 @@ vec4 lightAround(vec3 p,out float edge){
   return found;
 }
 #endif
+// How far a face belongs to a room with probes of its own, from 0 to 1.
+float inRoom(vec3 p,vec3 n){
+  float own=0.,street=0.;${roomed}
+  return own;
+}
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};
