@@ -30,6 +30,14 @@ const patches = {
     'renderer.render(quad, screen);globalThis.drawn={renderer,target,shade,quad,screen}',
   ],
   'src/world.ts': ['const stops = lens', 'globalThis.air=air;const stops = lens'],
+  // Below minus one, a finish tells how much it glows by itself.
+  'src/renderer/air.ts': [
+    'if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;',
+    `if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;
+       #if defined(STANDARD) || defined(LAMBERT)
+       if(smoke<-1.5) outgoingLight=totalEmissiveRadiance;
+       #endif`,
+  ],
   // The light that is there already must not get in the way.
   ...(!picture && {
     'src/lightPlates.ts': [
@@ -103,6 +111,7 @@ async function plate(id) {
     ['far', 0, 'shade'],
     ['paint', -1, 'target'],
     ['half', -0.5, 'target'],
+    ['glow', -2, 'target'],
   ]) {
     parts[name] = await page.evaluate(
       ([smoke, which, v, l]) => {
@@ -150,7 +159,8 @@ async function plate(id) {
   const full = of('full'),
     far = of('far'),
     paint = of('paint'),
-    half = of('half')
+    half = of('half'),
+    glow = of('glow')
   // Top row first: one over the distance along the view, and for a leaf the page's own shading.
   const out = new Float32Array(w * h * 2)
   const grey = (a, i) => 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2]
@@ -160,8 +170,11 @@ async function plate(id) {
         o = 2 * (y * w + x)
       const leaf = paint[i + 1] > paint[i] * 1.04 && paint[i + 1] > paint[i + 2] * 1.25
       out[o] = far[i + 1]
-      // What stays the same at half the paint, such as water, comes ready lit.
-      const ready = grey(half, i) > 0.8 * grey(paint, i) && grey(paint, i) > 0
+      // What stays the same at half the paint, such as water, comes ready lit, and so does
+      // what glows more than it is lit.
+      const ready =
+        (grey(half, i) > 0.8 * grey(paint, i) && grey(paint, i) > 0) ||
+        (grey(glow, i) > 0.5 * grey(full, i) && grey(full, i) > 0)
       out[o + 1] = ready ? -2 : leaf ? grey(full, i) / Math.max(grey(paint, i), 0.01) : -1
     }
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))

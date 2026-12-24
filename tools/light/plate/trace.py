@@ -30,6 +30,9 @@ leaves = np.memmap('.test/bounce/leaves.bin', 'u1', 'r')
 PASS = np.array([[0, 0, 0], [1.1, 1.3, 0.6], [1, 1, 1], [0, 0, 0]], 'f4')
 # The export holds each leaf as its whole card, about twice the leaf area of a real crown.
 LEAF = 0.78
+LAMP = 3
+# A lamp is as bright as the page draws it. This is the page's brightness in the unit of src/look.ts.
+DRAWN = 0.66 / 0.8
 
 
 def near(view, frame):
@@ -121,6 +124,7 @@ def rows(job):
     off = np.abs(far - dist)
     ball = seen & (leafy | ((off > 0.02 * far) & (off * np.abs((n0 * d).sum(1)) > 0.08)) | ~hit)
     n0[ball] = 0
+    cloth = hit & ~ball & np.isin(leaf[np.maximum(p, 0)], (1, 2))
     dist = np.where(ball, far, dist)
     out = np.zeros((len(d), 2, 3), 'f4')
     pos = (eye + d * dist[:, None] + n0 * 0.01).astype('f4')
@@ -128,6 +132,12 @@ def rows(job):
     for _ in range(0, RAYS, 16):
         who = np.repeat(ok, 16)
         P, n, w = pos[who], n0[who].copy(), np.ones((len(who), 3), 'f4')
+        # Cloth and ground glass also show the light that falls on their back.
+        sheer = np.flatnonzero(cloth[who])
+        back = sheer[rng.random(len(sheer)) < 0.5]
+        w[sheer] *= 2
+        n[back] *= -1
+        P[back] += n[back] * 0.03
         sunlight(out, who, P, n, w, rng)
         rnd = ball[who]
         for step in range(5):
@@ -156,7 +166,9 @@ def rows(job):
             c[thin] *= 2
             c[past] *= PASS[kind[past]]
             n[past] *= -1
-            c[kind == 3] = 0
+            burns = kind == LAMP
+            np.add.at(out, (who[on[burns]], 0), w[on[burns]] * c[burns] * DRAWN)
+            c[burns] = 0
             P = P[on] + e[on] * h['tfar'][on, None] + n * 0.01
             w = w[on] * np.minimum(c, 1.4)
             who = who[on]
@@ -231,7 +243,9 @@ def trace(ID):
     tris, paint, leaf = gather(k), colours[k], leaves[k]
     many = len(k)
     del k
-    scene = embreeMesh.open_scene(tris, compact=45e6)
+    scene = embreeMesh.open_scene(tris, compact=100e6)
+    # The first ray builds the tree. Built after the fork, every worker would hold one of its own.
+    scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'))
     T, N = np.zeros((H, W, 2, 3), 'f4'), np.zeros((H, W, 3), 'f4')
     jobs = [(y, min(H, y + 4)) for y in range(0, H, 4)]
     # A pool of this kind says so when the machine stops a worker, instead of waiting for ever.
