@@ -9,7 +9,8 @@ import * as T from 'three'
 // The key must name everything the result depends on. The builder must return new
 // shapes, use no seeded chance from kit.ts, and leave nothing behind for others.
 // `rest` may carry plain data. A megabyte takes a visitor
-// 80 ms, so leave out what is large and quickly made, such as the limbs of trees.
+// 80 ms, so leave out what is large and quickly made, unless its numbers can stay behind
+// (arrivals.ts), as those of the limbs of trees do.
 export type Made<R = unknown> = { shapes: T.BufferGeometry[]; rest?: R }
 type Tiers = { shape: T.BufferGeometry; size: T.Vector3; shapes: T.BufferGeometry[] }
 export type Recorded = {
