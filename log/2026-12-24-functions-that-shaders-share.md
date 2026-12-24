@@ -8,6 +8,7 @@
 ## Worked
 
 - The file of the opening goes from 35.2 to 5.8 MB, packed from 7.2 to 1.2. A container parses it in 12 ms instead of 155 and puts all 333 shaders together in 43.
+- With the light stored for the walk, the two files go from 56.8 and 47.8 MB to 7.8 and 5.8.
 - Named back, all 333 are word for word what they were. `check:webgpu` compiles and draws with the new texts.
 
 ## Did not work

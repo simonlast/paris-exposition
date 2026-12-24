@@ -371,7 +371,7 @@ export async function world(
       refined = joined.refine(cut, first).finally(() => workers?.end())
       if (first) await refined
       // While shaders are made, the shapes of the first view go to the card.
-      void library?.steps.then(joined.bring)
+      void library?.steps.then(joined.bring).then(() => probe?.mark?.('shapes of the first view'))
     }
   }
   await turn()

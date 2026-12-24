@@ -40,6 +40,8 @@ function watch() {
     },
     frame: none,
     present: none,
+    // A moment, as something ends that runs beside the rest.
+    mark: (name) => window.stages.push([name, performance.now(), 0]),
   }
   new PerformanceObserver((list) => {
     for (const e of list.getEntries()) window.tasks.push([e.startTime, e.duration])

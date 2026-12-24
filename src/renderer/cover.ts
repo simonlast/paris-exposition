@@ -65,27 +65,35 @@ function facesOf(scene: T.Object3D, eye: T.Layers): Faces {
     if (n <= 3 * plainest && 1.3 * g.boundingSphere!.radius ** 2 >= least) {
       // Millions of triangles come by here while the page opens. So their numbers are read
       // straight from the list, and nothing is made for one that is small.
-      const plain = position instanceof T.BufferAttribute && position.array instanceof Float32Array
-      const at = plain ? position.array : new Float32Array(3 * position.count)
-      const step = plain ? position.itemSize : 3
-      if (!plain)
+      const own =
+        position instanceof T.BufferAttribute && !(position instanceof T.Float16BufferAttribute)
+      const at = own ? position.array : new Float32Array(3 * position.count)
+      const step = own ? position.itemSize : 3
+      if (!own)
         for (let v = 0; v < position.count; v++) {
           at[3 * v] = position.getX(v)
           at[3 * v + 1] = position.getY(v)
           at[3 * v + 2] = position.getZ(v)
         }
+      // Whole numbers may stand for fractions.
+      const one = own && position.normalized ? T.MathUtils.denormalize(1, at as Int16Array) : 1
+      const enough = least / (one * one)
       const of = index?.array
       for (let i = 0; i + 2 < n; i += 3) {
-        const a = step * (of ? of[i] : i),
-          b = step * (of ? of[i + 1] : i + 1),
-          c = step * (of ? of[i + 2] : i + 2)
+        const u = of ? of[i] : i,
+          v = of ? of[i + 1] : i + 1,
+          w = of ? of[i + 2] : i + 2
+        const a = step * u,
+          b = step * v,
+          c = step * w
         const x = at[a],
           y = at[a + 1],
           z = at[a + 2]
         if (
-          area(at[b] - x, at[b + 1] - y, at[b + 2] - z, at[c] - x, at[c + 1] - y, at[c + 2] - z) >= least
+          area(at[b] - x, at[b + 1] - y, at[b + 2] - z, at[c] - x, at[c + 1] - y, at[c + 2] - z) >=
+          enough
         )
-          found.push(x, y, z, at[b], at[b + 1], at[b + 2], at[c], at[c + 1], at[c + 2])
+          for (const k of [u, v, w]) found.push(position.getX(k), position.getY(k), position.getZ(k))
       }
     }
     const list = new Float32Array(found)
