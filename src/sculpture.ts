@@ -7,7 +7,7 @@ import { movesAlone } from './renderer/joined.ts'
 import type { Late as LateShape } from './renderer/late.ts'
 import { Pictures, sendTurn, takeOver } from './renderer/pictures.ts'
 import { probe } from './renderer/profiling.ts'
-import { takeMade } from './workshop/made.ts'
+import { broughtShapes, expectsShapes, handShapes } from './workshop/arrivals.ts'
 import { unzip } from './workshop/stored.ts'
 import { sites, stuffs, type Site, type Stuff, toned } from './sculptureSites.ts'
 import { siteOf } from './renderer/site.ts'
@@ -111,15 +111,10 @@ function handOn(stock: Stock) {
   const casts = [...stock]
   const shapes = casts.flatMap(([, { near, far, core }]) => [near, far, core])
   const rest: Units = casts.map(([name, { near }]) => ({ name, unit: near.userData.unit }))
-  const made = [{ key, shapes: shapes.map((_, i) => i), rest }]
-  probe.unpacked(
-    { job: Infinity },
-    { kind: 'made', pack: { arrays: [], shapes: [] }, reliefs: [], made },
-    shapes,
-  )
+  handShapes({ shapes, rest }, key)
 }
-function fromWorkshop() {
-  const { shapes, rest } = takeMade<Units>(key) ?? {}
+async function fromWorkshop() {
+  const { shapes, rest } = (await broughtShapes<Units>(key)) ?? {}
   if (!shapes || !rest) return
   return new Map(
     rest.map(({ name, unit }, i) => {
@@ -155,14 +150,12 @@ export async function loadSculpture(
   opening?: { x: number; z: number },
   light = '',
   pictures = new Pictures(),
-  // Waits for shapes that come from the workshop, if they do.
-  unpacked?: Promise<void>,
 ): Promise<Stock> {
   const near = (site: Site) =>
     !opening || Math.hypot(site.x - opening.x, site.z - opening.z) < 1.25 * reachOf(site)
   const names = new Set(sites.map((s) => s.cast))
-  const full = light || unpacked ? new Set(sites.filter(near).map((s) => s.cast)) : names
-  const made = unpacked?.then(fromWorkshop)
+  const full = light || expectsShapes() ? new Set(sites.filter(near).map((s) => s.cast)) : names
+  const made = fromWorkshop()
   const shapeOf = async (name: string) => (await made)?.get(name) ?? (await fetchShape(name))
   const [casts, ...whole] = await Promise.all([
     full.size < names.size ? ((await made) ?? unzip(light).then(lightCasts)) : undefined,

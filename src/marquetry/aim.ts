@@ -17,7 +17,7 @@ export type Placed = Copy & {
  */
 export function boxMoved(box: T.Box3, { elements: m }: T.Matrix4, to: T.Box3) {
   const { min, max } = box
-  if (max.x < min.x || max.y < min.y || max.z < min.z) return to.makeEmpty()
+  if (max.x < min.x || max.y < min.y || max.z < min.z) return to.copy(box)
   const { x: ax, y: ay, z: az } = min,
     { x: bx, y: by, z: bz } = max
   const end = (a: number, b: number, c: number, d: number, least: boolean) => {

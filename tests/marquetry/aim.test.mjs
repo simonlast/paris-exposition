@@ -20,5 +20,7 @@ test('A box is moved as three moves it, to the last bit', () => {
     const box = new T.Box3(new T.Vector3(...at), new T.Vector3(...at.map((v) => v + 5 + 5 * some())))
     assert.ok(boxMoved(box, place, to).equals(box.clone().applyMatrix4(place)))
   }
-  assert.ok(boxMoved(new T.Box3(), new T.Matrix4(), to).isEmpty())
+  // One without corners stays as it is.
+  const none = new T.Box3(new T.Vector3().addScalar(Infinity), new T.Vector3())
+  assert.ok(boxMoved(none, new T.Matrix4().makeTranslation(1, 2, 3), to).equals(none))
 })

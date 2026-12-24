@@ -100,7 +100,7 @@ const lean = []
 async function keep(data) {
   clear(data.length)
   const { result, job } = unpack(data)
-  lean.push({ job, data: await pack(result) })
+  lean.push({ job, name: result.made?.[0]?.key ?? '', data: await pack(result) })
 }
 const server = await createServer({
   root,
@@ -229,7 +229,8 @@ writeFileSync(
 // Now it is known where the pieces are.
 mkdirSync(join(folder, 'lean'))
 const bundles = []
-lean.sort((a, b) => a.job - b.job)
+// Files that load side by side come in any order, and the same fair makes the same files.
+lean.sort((a, b) => a.job - b.job || (a.name < b.name ? -1 : 1))
 for (const { job, data } of lean) {
   const { result, packed } = parts(data)
   for (const one of result.pack.pieces) {
