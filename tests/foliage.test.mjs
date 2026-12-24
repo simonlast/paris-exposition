@@ -9,7 +9,6 @@ import {
   bendsAtMost,
   bentPoint,
   crownGeometry,
-  clusters,
   crownLevels,
   crownShare,
   distantCrown,
@@ -18,6 +17,7 @@ import {
   speciesOf,
   treesPerForm,
 } from '../src/treeCrown.ts'
+import { clusters } from '../src/crownNumbers.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
