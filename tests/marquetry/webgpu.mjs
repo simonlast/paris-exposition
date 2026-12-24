@@ -52,7 +52,7 @@ try {
         const sifted = (all, first, second) =>
           (most = [all, Math.min(most[1], first), Math.max(most[2], second)])
         // The lists begin where those of a large scene end.
-        window.renderProbe = { error: 0.48, sifted, listsFrom: 400000 }
+        window.renderProbe = { error: 0.48, sifted, listsFrom: 400000, pieces: 1024 }
         window.sifted = () => most
       }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
@@ -95,7 +95,7 @@ try {
           console.error('Ways to draw: ' + JSON.stringify(over.makes.told))
         // And with a file that is behind. What is drawn only once, such as the light of the
         // sky, must not be missing then.
-        const behind = await draw(drawAll, { lines: ['x'], shaders: { old: [0] } })
+        const behind = await draw(drawAll, { lines: ['x'], parts: [[0]], shaders: { old: [0] } })
         for (const name in again)
           for (const other of [again, behind])
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
@@ -115,8 +115,10 @@ try {
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
       }
+      const { drawSun } = await import('/tests/marquetry/sun.js')
+      const sunny = await draw(drawSun)
       // As lists of numbers they are more than the browser hands over in one go.
-      return Object.entries({ ...all, ...pieces }).map(([name, dots]) => {
+      return Object.entries({ ...all, ...pieces, ...sunny }).map(([name, dots]) => {
         let text = ''
         for (let i = 0; i < dots.length; i += 4096)
           text += String.fromCharCode(...dots.slice(i, i + 4096))
@@ -134,13 +136,16 @@ try {
     for (let i = 0; i < a.length; i += 4)
       if ([0, 1, 2].some((k) => !(Math.abs(a[i + k] - b[i + k]) <= 4))) off++
     const share = (400 * off) / a.length
-    if (share > 0.05) {
+    // A dot of the shadow map in doubt falls to one side or the other, and an edge that follows
+    // it by a hair elsewhere: 0.14 % here.
+    const most = name === 'the sun on a wall' ? 0.25 : 0.05
+    if (share > most) {
       failed++
       mkdirSync('.test/marquetry', { recursive: true })
       const path = `.test/marquetry/${name.replaceAll(' ', '-')}.png`
       writeFileSync(path, sheet(a, b, 320, a.length / 1280))
     }
-    console.log(`${share > 0.05 ? 'DIFFERS' : 'same'}  ${name}: ${share.toFixed(2)} % of the pixels`)
+    console.log(`${share > most ? 'DIFFERS' : 'same'}  ${name}: ${share.toFixed(2)} % of the pixels`)
   }
 } finally {
   await browser.close()

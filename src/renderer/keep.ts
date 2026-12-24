@@ -49,7 +49,7 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
     uv = g.attributes[channel]
   if (!at || !uv) return
   if ([at, uv, g.index].some((a) => a instanceof T.BufferAttribute && isEmptied(a))) {
-    const told = toldOf(at, g.index, uv)
+    const told = toldOf(at, g.index, uv) as number[] | undefined
     return told && fromNumbers(told)
   }
   const index = g.index?.array

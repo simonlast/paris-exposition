@@ -29,6 +29,8 @@ const others = new Set([
   'src/renderer/shadow.ts',
   'src/world.ts',
   'src/marquetry/files.ts',
+  'src/marquetry/kept.worker.ts',
+  'src/marquetry/keptBeside.ts',
   'src/marquetry/library.ts',
   'src/marquetry/library.worker.ts',
   'tools/cutBefore.mjs',
@@ -78,6 +80,30 @@ export const drawers = () =>
       .map(digestOf)
       .join(),
   )
+// What the first view needs, in one file (makeFirst.mjs). Its blocks go by their numbers in the
+// files, whose first is named by all that is in it. What decides which are needed is told apart, as
+// a list may come from another machine.
+const early = join(folder, 'first')
+export const firstMark = () =>
+  digest(
+    [
+      'src/marquetry/chooser.ts',
+      'src/marquetry/first.ts',
+      'tools/firstPage.js',
+      'tools/makeFirst.mjs',
+      'tools/visit.mjs',
+    ]
+      .map(digestOf)
+      .join(),
+  )
+export const laidAs = () => readdirSync(folder).find((file) => file.startsWith('0000-'))
+export function firstFile() {
+  const told = join(early, 'steps.json')
+  if (!existsSync(told)) return
+  const { by, laid, file } = JSON.parse(readFileSync(told))
+  if (laid !== laidAs() || (by !== firstMark() && !near)) return
+  if (file && existsSync(join(early, file))) return join(early, file)
+}
 // The squares of the large shadow map, if they were drawn from the shapes that are there, and
 // the shaders of the whole fair.
 const shade = join(folder, 'shade')
@@ -167,17 +193,12 @@ export function library() {
           )
         })
       // The list goes with the shapes. Without it a page finds out by itself.
-      const firsts = () => {
-        const own = join(folder, 'first')
-        const [file] = existsSync(own) ? readdirSync(own).filter((file) => file.endsWith('.bin')) : []
-        return file && join(own, file)
-      }
       if (
         !near &&
         !process.env.WITHOUT_SHADE &&
         !process.env.WITHOUT_WAYS &&
         !process.env.WITHOUT_FIRST &&
-        !firsts()
+        !firstFile()
       )
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeFirst.mjs'), {
@@ -187,7 +208,7 @@ export function library() {
             code !== 0 ? reject(Error('Could not list what the first view needs')) : resolve(),
           )
         })
-      const first = process.env.WITHOUT_FIRST ? undefined : firsts()
+      const first = process.env.WITHOUT_FIRST ? undefined : firstFile()
       const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
       // While the ways are listed, no page may wait for an old list.
       if (process.env.WITHOUT_WAYS) delete texts.later

@@ -384,17 +384,20 @@ export async function run(name, { seed = 1, only, behind = 3 } = {}) {
     await now.over.idle()
     await wait()
   }
+  // As the page does before its door opens (src/world.ts).
+  joined.unseen(!!shows)
   for (let k = 0, still = 0; !unrested && k < 900 && still < 6; k++) {
     if (k % 8 === 0) now.renderer.shadowMap.needsUpdate = true
     now.draw()
     await turn()
     if (shows) {
-      const { rough, seen } = joined.told()
-      if (k > 5 && rough <= 0.002 * seen && joined.surrounded()) break
+      const { plain, seen } = joined.told()
+      if (k > 5 && plain <= 0.002 * seen && joined.surrounded()) break
       continue
     }
     still = k > 24 && !joined.store().waits() ? still + 1 : 0
   }
+  joined.unseen(false)
   const last = [],
     all = [],
     pending = []

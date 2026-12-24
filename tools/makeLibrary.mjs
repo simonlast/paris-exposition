@@ -255,6 +255,12 @@ for (const { jobs, parts } of bundles) {
   leanFiles.push({ file, jobs })
   small += data.length
 }
+// Every visitor waits for these. They once grew from 20 to 63 MB unnoticed, as one search read the
+// numbers of all shapes.
+if (small > 30e6)
+  throw Error(
+    `The finished shapes take ${megabytes(small)}. Something on the page reads their numbers: see docs/loading.md`,
+  )
 writeFileSync(join(folder, 'lean/list.json'), JSON.stringify(leanFiles))
 say(
   `${lean.length} jobs without the numbers of their pieces, ${megabytes(small)} in ${leanFiles.length} files`,
@@ -271,8 +277,10 @@ const used = [
   ...new Set([
     ...[...server.environments.client.moduleGraph.idToModuleMap.values()]
       .map(({ file }) => file)
-      .filter((file) => file && existsSync(file) && !/node_modules|\.test/.test(file))
-      .map((file) => relative(root, file)),
+      .filter((file) => file && existsSync(file))
+      .map((file) => relative(root, file))
+      // From the root on, as the whole fair may lie in a folder of such a name.
+      .filter((file) => !/node_modules|\.test/.test(file)),
     ...[...fetched].filter((file) => file !== 'public/' && existsSync(join(root, file))),
     ...['cut', 'measure', 'file', 'shape', 'library'].map((name) => `src/marquetry/${name}.ts`),
     'src/fair.ts',
@@ -283,5 +291,8 @@ const used = [
     'package-lock.json',
   ]),
 ].filter((file) => !draws.has(file))
+// A list without the fair would call its shapes and shadows up to date for ever.
+if (!used.includes('src/cours/index.ts'))
+  throw Error('The files that the shapes come from are not known')
 writeFileSync(list, JSON.stringify(Object.fromEntries(used.map((file) => [file, digestOf(file)]))))
 process.exit()

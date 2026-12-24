@@ -1,11 +1,11 @@
-"""Which squares of the fair are traced, and by which of several machines: python3 plan.py PARTS [PART]
+"""Which squares of the fair are traced, and by which of several machines: python3 plan.py PARTS [PART] [mend]
 
 Prints `x z` for each square of one machine, or the shares of all. The city around the fair is seen from
 afar only and keeps the live light.
 
 After a change to the scene, or a machine that was lost, `again.json` names a finished run and the
 squares to trace anew: {"run": 123, "squares": [[14, 10]]}. The rest comes from that run. Without the
-file everything is traced.
+file everything is traced. What is mended then (heal.py) are all squares of 134 m that hold one of them.
 """
 import json
 import os
@@ -13,7 +13,6 @@ import sys
 
 import numpy as np
 
-import common as C
 from layers import BLOCK, ORIGIN, SIDE, WIDE
 
 # The ground of the fair with its gates: x, z, x, z. The river between the quays is part of it.
@@ -23,7 +22,15 @@ WEST = [-660.0, -120.0, -420.0, 0.0]
 AGAIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'again.json')
 
 
-def squares():
+def squares(mend=False):
+    if os.path.exists(AGAIN):
+        with open(AGAIN) as file:
+            again = [tuple(s) for s in json.load(file)['squares']]
+        if mend:
+            again = {(x // 2 * 2 + i, z // 2 * 2 + j) for x, z in again for i in (0, 1) for j in (0, 1)}
+        return {s: 1e6 for s in sorted(again)}
+    import common as C
+
     side = SIDE * 2 * BLOCK * WIDE
     corners = np.memmap(C.SRC + '/positions.bin', 'f4', 'r').reshape(-1, 3, 3)
     leaves = np.memmap(C.SRC + '/leaves.bin', 'u1', 'r')
@@ -41,18 +48,14 @@ def squares():
             for z in range(low[1], high[1]):
                 if count[x, z] > 500:
                     chosen[x, z] = count[x, z]
-    if os.path.exists(AGAIN):
-        with open(AGAIN) as file:
-            again = json.load(file)['squares']
-        return {(x, z): count[x, z] for x, z in again}
     return chosen
 
 
-def shares(parts):
+def shares(parts, mend=False):
     """The largest first, each to whoever has least to do. Every square costs something of its own."""
     out = [[] for _ in range(parts)]
     load = np.zeros(parts)
-    for at, count in sorted(squares().items(), key=lambda s: -s[1]):
+    for at, count in sorted(squares(mend).items(), key=lambda s: -s[1]):
         i = int(load.argmin())
         out[i].append(at)
         load[i] += 60 + min(count, 1.5e6) / 1.5e6 * 500
@@ -60,7 +63,7 @@ def shares(parts):
 
 
 if __name__ == '__main__':
-    out, load = shares(int(sys.argv[1]))
+    out, load = shares(int(sys.argv[1]), 'mend' in sys.argv)
     if len(sys.argv) > 2:
         print('\n'.join(f'{x} {z}' for x, z in out[int(sys.argv[2])]))
     else:

@@ -2,6 +2,8 @@
 // node tools/matchScore.mjs [ID …] [--shard=0/2] [--out=.test/match-scores] [--size=600]
 // --size is the long side of the saved pictures. A critique wants 1400.
 // --gpu draws with a Mac's graphics card instead of in software, far faster.
+// With it the scene is drawn as the site does, with Marquetry; --old draws in the way before.
+// In software that takes a quarter of an hour and more, so only with --new.
 // CHROME sets the browser's path if Playwright's own build is missing.
 //
 // Both pictures are reduced to edge directions on a 20 by 14 grid. Each cell
@@ -13,7 +15,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews, photoPath } from '../src/matches.ts'
-import { openStage, tidy } from './stage.mjs'
+import { asTheSite } from './newWay.mjs'
+import { openStage } from './stage.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) =>
@@ -31,11 +34,18 @@ const { page, base, close } = await openStage({
   width: size + 100,
   height: size + 100,
   gpu: args.includes('--gpu'),
+  asSite: true,
 })
-await page.evaluate(async (long) => {
+const opening = [size, views[0]]
+await page.evaluate(async ([long, first]) => {
   const canvas = window.view
-  canvas.style.width = canvas.style.height = long + 'px'
-  const draw = await (await import('/src/world.ts')).world(canvas)
+  const fit = (m) => {
+    canvas.style.width = Math.round(m.aspect > 1 ? long : long * m.aspect) + 'px'
+    canvas.style.height = Math.round(m.aspect > 1 ? long / m.aspect : long) + 'px'
+  }
+  fit(first)
+  const { asJpeg, stills } = await import('/tools/newWayPage.js')
+  const still = await stills(canvas, first)
   const columns = 20,
     rows = 14,
     bins = 8,
@@ -121,13 +131,11 @@ await page.evaluate(async (long) => {
     })
     return sum / weight
   }
-  window.render = (m) => {
-    canvas.style.width = Math.round(m.aspect > 1 ? long : long * m.aspect) + 'px'
-    canvas.style.height = Math.round(m.aspect > 1 ? long / m.aspect : long) + 'px'
+  window.render = async (m) => {
+    fit(m)
     // The mirrors and shadows of a photograph's place are drawn with it.
-    draw(m, 0, m)
-    const copy = scene(canvas)
-    return { copy, picture: canvas.toDataURL('image/jpeg', 0.88) }
+    const picture = await still(m, m)
+    return { copy: scene(picture), picture: await asJpeg(picture, 0.88) }
   }
   window.photos = {}
   window.load = async (id, path) => {
@@ -144,8 +152,7 @@ await page.evaluate(async (long) => {
     const chance = others.reduce((s, v) => s + v, 0) / others.length
     return Math.round((100 * (own - chance)) / (1 - chance))
   }
-}, size)
-await tidy(page)
+}, opening)
 for (const m of comparisonViews)
   await page.evaluate(([id, path]) => window.load(id, path), [m.id, base + photoPath(m).slice(2)])
 const scores = []
@@ -154,14 +161,15 @@ const scores = []
 let asked = 0
 page.on('request', () => asked++)
 const drawn = (m) =>
-  page.evaluate((m) => {
-    const { copy, picture } = window.render(m)
+  page.evaluate(async (m) => {
+    const { copy, picture } = await window.render(m)
     return { score: window.measure(m.id, copy), picture }
   }, m)
 for (const m of views) {
   let before, score, picture
-  // One full picture can bring the next into play, so ask a few times.
-  for (let tries = 0; tries < 4; tries++) {
+  // One full picture can bring the next into play, so ask a few times. Marquetry's pictures
+  // wait for that themselves.
+  for (let tries = 0; tries < (asTheSite ? 1 : 4); tries++) {
     before = asked
     ;({ score, picture } = await drawn(m))
     await page.waitForTimeout(100)

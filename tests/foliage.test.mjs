@@ -6,9 +6,9 @@ import { lampShadow } from '../src/bridgeLights.ts'
 import { treeLight } from '../src/treeLight.ts'
 import { woodGeometry } from '../src/treeMesh.ts'
 import {
+  bendsAtMost,
   bentPoint,
   crownGeometry,
-  clusters,
   crownLevels,
   crownShare,
   distantCrown,
@@ -17,6 +17,7 @@ import {
   speciesOf,
   treesPerForm,
 } from '../src/treeCrown.ts'
+import { clusters } from '../src/crownNumbers.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -278,8 +279,7 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
   const wide = []
   for (const [i, far] of [8, 25, 45, 8, 25, 45, 60, 130, 400].entries()) {
     const measured = i > 2 && far < 60
-    for (let k = 0; k < (measured ? 20 : 1); k++)
-      advance(0, new T.Vector3(3 + far, 1.62, 6), everything)
+    for (let k = 0; k < (measured ? 20 : 1); k++) advance(0, new T.Vector3(3 + far, 1.62, 6), everything)
     let bunches = 0,
       reaches = 0
     for (const mesh of scene.children) {
@@ -480,4 +480,23 @@ test('Grown trees · the number of a bunch survives as a float, up to the last t
     material.onBeforeCompile(shader)
     assert.match(shader.vertexShader, /int at=int\(bunchAt\);/)
   }
+})
+
+test('no habit bends a limb farther than the search for hidden pieces allows', () => {
+  let seed = 5
+  const chance = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+  const at = new T.Vector3(),
+    to = new T.Vector3()
+  let nearest = Infinity
+  for (let i = 0; i < 200000; i++) {
+    const radius = 2 * chance(),
+      around = 6.283 * chance(),
+      out = 9 * chance()
+    const [x, y, z] = [out * Math.cos(around), 16 * chance(), out * Math.sin(around)]
+    at.set(chance() - 0.5, chance() - 0.5, chance() - 0.5).setLength(radius * chance())
+    at.set(at.x + x, at.y + y, at.z + z)
+    const far = bentPoint(to.copy(at), chance()).distanceTo(at)
+    nearest = Math.min(nearest, bendsAtMost(x, y, z, radius) - far)
+  }
+  assert.ok(nearest >= 0.1 - 1e-6, `room left: ${nearest}`)
 })

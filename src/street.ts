@@ -33,8 +33,10 @@ import {
   crest,
   arcProfile,
   lampStations,
-  archRelief,
+  archFrom,
+  archRim,
 } from './galleryOrnament.ts'
+import { beforehand } from './beforehand/index.ts'
 import { pairedShop, pairOffset } from './westShops.ts'
 import { registerSolid } from './renderer/occluders.ts'
 import { registerBacking } from './renderer/staticBatches'
@@ -1193,10 +1195,10 @@ function* block(
   // The portal springs from the fluted return. Its outer moulding
   // follows the inclined soffit, then curves up into the neighbouring pier.
   const { opening: middle, axis } = centralAt(side)
-  for (const [opening, center] of [
-    [middle, axis],
-    [portals.south, sideCenterAt(-1, side)],
-    [portals.south, sideCenterAt(1, side)],
+  for (const [opening, center, name] of [
+    [middle, axis, side < 0 ? 'central' : 'eastern'],
+    [portals.south, sideCenterAt(-1, side), 'south'],
+    [portals.south, sideCenterAt(1, side), 'south'],
   ] as const) {
     const { half, flat, high, spring: low, impost } = opening
     const projection = side < 0 ? opening.westProjection : 0
@@ -1390,14 +1392,16 @@ function* block(
     }
     for (const k of both) {
       at(side * 11.25 + k * 2.75 - (k < 0 ? projection : 0), y, center, (k * Math.PI) / 2)
-      const rim = profile(-0.215)
+      const rim = profile(archRim)
       for (const { x, y } of lampStations(rim)) {
         if (center - k * x > stop) continue
         put(socket, bronze, 0x66544a, x, y, 0.064, 0.017, 0.145, 0.017, Math.PI / 2)
         put(bead, stone, bulb, x, y, 0.134, 0.026, 0.029, 0.026)
       }
       for (let j = 0; j < 7; j++) {
-        const face = grid('rim:' + half + ':' + j, () => folding(archRelief(opening, rim, j), 'xy'))
+        const face = grid('rim:' + name + ':' + j, () =>
+          folding(archFrom(beforehand(`${name} ${j}`)), 'xy'),
+        )
         b.panelAt(face, m.arch, 0xfaefdc, 0, 0, 0)
         yield
       }

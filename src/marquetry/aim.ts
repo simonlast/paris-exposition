@@ -2,7 +2,21 @@ import * as T from 'three'
 import type { Copy, Lists } from './lists.ts'
 import type { Shape } from './store.ts'
 
-/** A shape set somewhere, with what is needed to look at it from there. */
+/**
+ * How far a shader bends, at most, any vertex of a shape that lies in the ball given: x, y, z and
+ * radius, all as the shape has them.
+ */
+export type Bends = (x: number, y: number, z: number, radius: number) => number
+/** A shape set somewhere, as the card wants to know it. */
+export type Stood = Copy & {
+  /** Three rows of four numbers that place it. */
+  rows: ArrayLike<number>
+  /** By how much it is stretched here at most. */
+  most: number
+  moves?: number
+  bends?: Bends
+}
+/** The same with what is needed to look at it from the processor. */
 export type Placed = Copy & {
   box: T.Box3
   place: ArrayLike<number>
@@ -10,6 +24,9 @@ export type Placed = Copy & {
   back: T.Matrix4
   most: number
   least: number
+  /** How far the shader carries a vertex of it at most, if that is known. */
+  moves?: number
+  bends?: Bends
 }
 /**
  * As box.applyMatrix4, for a matrix that only places, turns and stretches. Three moves all eight

@@ -12,25 +12,10 @@ import { onlyOnCard } from './pictures.ts'
 const [nx, ny, main] = grid.counts
 const site = main + 2 * grid.wings
 const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
-const count = nx * ny * nz
 
 export async function loadBounce(url: string) {
-  const planes = await unzipBeside(url)
-  if (planes.length !== count * 10) throw Error('Invalid bounced light volume')
-  // Interleave the compressed byte planes. The three parts lie side by side in x, so that
-  // a finish spends one picture on them and not three. The last two use three channels.
-  // RGBA avoids the driver expanding them during upload.
-  const row = nx * 3
-  const texels = new Uint8Array(row * ny * nz * 4).fill(255)
-  for (const [k, first] of [0, 4, 7].entries())
-    for (let c = 0; c < (k ? 3 : 4); c++) {
-      const from = (first + c) * count
-      for (let line = 0; line < ny * nz; line++) {
-        const to = (line * row + k * nx) * 4 + c
-        for (let i = 0; i < nx; i++) texels[to + i * 4] = planes[from + line * nx + i]
-      }
-    }
-  const map = new T.Data3DTexture(texels, row, ny, nz)
+  const texels = await unzipBeside(url, { nx, lines: ny * nz })
+  const map = new T.Data3DTexture(texels, 3 * nx, ny, nz)
   map.format = T.RGBAFormat
   map.minFilter = map.magFilter = T.LinearFilter
   map.needsUpdate = true
@@ -132,26 +117,33 @@ const shapes: Record<string, string> = {
   // High only in the middle. The outside of the high walls stands over the low sides.
   Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
 }
+// Where a room's own light stands before the finely stored one, if not in the whole shape above.
+const bare: Record<string, string> = {}
 // The two rows of shops on the bridge hold only what stands behind the glass and under the
 // ceilings. The fronts and the open arches between the shops belong to the street.
 for (const [name, side] of [
   ['Eastern shops of the bridge', 1],
   ['Western shops of the bridge', -1],
 ] as const) {
-  const shops = [-1, 1].flatMap((end) => {
-    const [a, b, c, d] = galleryAt(end, side).edges
-    return [
-      [a, b],
-      [c, d],
-    ].map((row) => {
-      const [from, to] = row.map((v) => end * v).sort((p, q) => p - q)
-      return `(p.z>${(from + 0.06).toFixed(2)}&&p.z<${(to - 0.06).toFixed(2)})`
+  const shops = (deep: number) =>
+    [-1, 1].flatMap((end) => {
+      const [a, b, c, d] = galleryAt(end, side).edges
+      return [
+        [a, b],
+        [c, d],
+      ].map((row) => {
+        const [from, to] = row.map((v) => end * v).sort((p, q) => p - q)
+        return `(p.z>${(from + deep).toFixed(2)}&&p.z<${(to - deep).toFixed(2)})`
+      })
     })
-  })
   // The roadway falls by a metre from midspan to the banks, and the ceilings with it.
-  shapes[name] = `p.y<4.96-abs(p.z)*(.0078+.00016*abs(p.z))&&(${shops.join('||')})`
+  const under = 'p.y<4.96-abs(p.z)*(.0078+.00016*abs(p.z))&&'
+  shapes[name] = `${under}(${shops(0.06).join('||')})`
+  // The piers and frames of the end windows, which look out under the arches.
+  bare[name] = `${under}(${shops(0.45).join('||')})`
 }
-const within = (name: string) => {
+const within = (name: string, own = false) => {
+  if (own && bare[name]) return bare[name] + '&&'
   if (shapes[name]) return shapes[name] + '&&'
   if (corners[name]) return `(abs(d.x)+abs(d.z))*.7071<${corners[name].toFixed(2)}&&`
   const hall = halls[name]
@@ -210,14 +202,8 @@ const boxes = grid.rooms.map((r) => {
   const reach = Math.hypot(r.size[0], r.size[2]) / 2
   const more = wider[r.name] ?? 0
   const box = `abs(d.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(d.z)<${(r.size[2] / 2 + more).toFixed(4)}&&d.y>-.3&&d.y<${(r.size[1] + more).toFixed(4)}`
-  return {
-    x: r.at[0],
-    z: r.at[2],
-    half: {
-      x: (Math.abs(Math.cos(a)) * r.size[0] + Math.abs(Math.sin(a)) * r.size[2]) / 2,
-      z: (Math.abs(Math.sin(a)) * r.size[0] + Math.abs(Math.cos(a)) * r.size[2]) / 2,
-    },
-    test: `
+  // `found` is what happens in a room, once `d` is a place in its frame.
+  const test = (found: string, own = false) => `
   {
     vec3 d=p-${vec(r.at)};
     if(dot(d.xz,d.xz)<${(reach * reach).toFixed(2)}){
@@ -229,21 +215,38 @@ const boxes = grid.rooms.map((r) => {
     // In every room: a face that looks out of the box from a hand's breadth inside is the outside of a wall.
     vec3 ahead=d+m*.2;
     inside=inside&&abs(ahead.x)<${(r.size[0] / 2 + more).toFixed(4)}&&abs(ahead.z)<${(r.size[2] / 2 + more).toFixed(4)}&&ahead.y<${(r.size[1] + more).toFixed(4)};
-    if(inside&&${within(r.name)}${box}){
+    if(inside&&${within(r.name, own)}${box}){${found}
+    }}
+  }`
+  return {
+    x: r.at[0],
+    z: r.at[2],
+    half: {
+      x: (Math.abs(Math.cos(a)) * r.size[0] + Math.abs(Math.sin(a)) * r.size[2]) / 2,
+      z: (Math.abs(Math.sin(a)) * r.size[0] + Math.abs(Math.cos(a)) * r.size[2]) / 2,
+    },
+    light: test(`
       cellAt=(d+m*.2+${vec([r.size[0] / 2, 0, r.size[2] / 2])})/${vec(each)};
       cellAt.z=clamp(cellAt.z,.5,${(r.slices - 0.5).toFixed(1)})+${from.toFixed(1)};
       ${opens(r.name)}
       edge=mix(1.,edge,street);
       roomAir=1.-street;${airy.includes(r.name) ? '\n      airy=1.;' : ''}${porches[r.name] ? `\n      airy=porch=float(${porches[r.name]});` : ''}
-      lift=${(1 / r.lift).toFixed(4)};${skylight(r)}
-    }}
-  }`,
+      lift=${(1 / r.lift).toFixed(4)};${skylight(r)}`),
+    // A covered walk or an open porch has the light of the street.
+    own: airy.includes(r.name)
+      ? ''
+      : test(
+          `
+      ${opens(r.name)}
+      own=${porches[r.name] ? `${porches[r.name]} ? 0. : ` : ''}1.-street;`,
+          true,
+        ),
   }
 })
 // Rooms lie far apart. Halving the site again and again leaves only one or two
 // to try at any place, however many there are.
 type Box = (typeof boxes)[number]
-function choose(list: Box[]): string {
+function choose(list: Box[], what: 'light' | 'own'): string {
   let best: { axis: 'x' | 'z'; cut: number; low: Box[]; high: Box[] } | undefined
   if (list.length > 1)
     for (const axis of ['x', 'z'] as const)
@@ -256,12 +259,14 @@ function choose(list: Box[]): string {
         if (!best || uneven < Math.abs(best.low.length - best.high.length))
           best = { axis, cut, low, high }
       }
-  if (!best) return list.map((b) => b.test).join('')
+  if (!best) return list.map((b) => b[what]).join('')
   const { axis, cut, low, high } = best
   return `
-  if(p.${axis}<${cut.toFixed(2)}){${choose(low)}}else{${choose(high)}}`
+  if(p.${axis}<${cut.toFixed(2)}){${choose(low, what)}}else{${choose(high, what)}}`
 }
-const rooms = choose(boxes)
+const rooms = choose(boxes, 'light')
+// The same without the look at the probes.
+const roomed = choose(boxes, 'own')
 
 // A room under a glass lantern. Two harmonics only know that the sky is up there
 // somewhere, so every cut face would take nearly the same light. Take the opening
@@ -376,6 +381,11 @@ vec4 lightAround(vec3 p,out float edge){
   return found;
 }
 #endif
+// How far a face belongs to a room with probes of its own, from 0 to 1.
+float inRoom(vec3 p,vec3 n){
+  float own=0.,street=0.;${roomed}
+  return own;
+}
 vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};

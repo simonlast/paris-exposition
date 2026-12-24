@@ -147,15 +147,22 @@ export function turfed(
   // No grass grows inside the outlines in `bare`.
   { wild = false, tile = 0.52, trim = false, mown = 1, bare = [] as readonly Ring[] } = {},
 ) {
-  const within = (line: Ring, x: number, z: number) => {
-    let odd = false
-    line.forEach(([a, b], i) => {
-      const [c, d] = line[(i + 1) % line.length]
-      if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) odd = !odd
-    })
-    return odd
+  // Asked nine times for every tile, so the corners lie in plain lists.
+  const within = (line: Ring) => {
+    const p = Float64Array.from([...line, line[0]].flatMap(([x, z]) => [x, z]))
+    return (x: number, z: number) => {
+      let odd = false
+      for (let i = 0; i < p.length - 2; i += 2) {
+        const b = p[i + 1],
+          d = p[i + 3]
+        if (b > z !== d > z && x < p[i] + ((p[i + 2] - p[i]) * (z - b)) / (d - b)) odd = !odd
+      }
+      return odd
+    }
   }
-  const inside = (x: number, z: number) => within(line, x, z) && !bare.some((bed) => within(bed, x, z))
+  const lawn = within(line),
+    beds = bare.map(within)
+  const inside = (x: number, z: number) => lawn(x, z) && !beds.some((bed) => bed(x, z))
   const xs = line.map((p) => p[0]),
     zs = line.map((p) => p[1])
   const r = 0.2 * tile
@@ -191,24 +198,24 @@ type Ring = readonly (readonly [x: number, z: number])[]
 // halved by their length alone, so neighbours always meet.
 export function sheet(line: Ring, height: (x: number, z: number) => number, size: number) {
   const flat = line.map(([x, z]) => new T.Vector2(x, z))
-  let triangles = T.ShapeUtils.triangulateShape(flat, []).map((t) => t.map((i) => line[i]))
+  let triangles = T.ShapeUtils.triangulateShape(flat, []).map((t): Ring => t.map((i) => line[i]))
+  const long = (a: Ring[0], b: Ring[0]) => Math.hypot(a[0] - b[0], a[1] - b[1])
   for (let cut = true; cut;) {
     cut = false
-    triangles = triangles.flatMap((t) => {
-      const sides = [0, 1, 2].map((i) => {
-        const [a, b] = [t[i], t[(i + 1) % 3]]
-        return Math.hypot(a[0] - b[0], a[1] - b[1])
-      })
-      const i = sides.indexOf(Math.max(...sides))
-      if (sides[i] < size) return [t]
+    const next: Ring[] = []
+    for (const t of triangles) {
+      const sides = [long(t[0], t[1]), long(t[1], t[2]), long(t[2], t[0])]
+      const i = sides[0] >= sides[1] && sides[0] >= sides[2] ? 0 : sides[1] >= sides[2] ? 1 : 2
+      if (sides[i] < size) {
+        next.push(t)
+        continue
+      }
       cut = true
       const [a, b, c] = [t[i], t[(i + 1) % 3], t[(i + 2) % 3]]
-      const m: readonly [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-      return [
-        [a, m, c],
-        [m, b, c],
-      ]
-    })
+      const m: Ring[0] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+      next.push([a, m, c], [m, b, c])
+    }
+    triangles = next
   }
   const known = new Map<string, number>(),
     xyz: number[] = [],
@@ -437,7 +444,16 @@ export function bankFoot(line: Ring, height: (x: number, z: number) => number, w
 // Clipped box: tiles of small leaves on a dark core. A visitor can bend over it.
 // `old` from 0 to 1 is how many years of shears it has had: closer, flatter, sharper and
 // darker, like the hedge of the main gate in A46137S, a sixth as bright as the wall behind.
-export function hedge(x: number, z: number, w: number, d: number, h: number, y = 0, old = 0, kind: 'box' | 'dwarfBox' = 'box') {
+export function hedge(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  y = 0,
+  old = 0,
+  kind: 'box' | 'dwarfBox' = 'box',
+) {
   const r = dice(x, z)
   // The shears round every arris, so the core stays well behind it.
   const loose = 0.5 - 0.2 * old

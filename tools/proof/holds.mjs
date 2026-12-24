@@ -40,6 +40,8 @@ function watch() {
     },
     frame: none,
     present: none,
+    // A moment, as something ends that runs beside the rest.
+    mark: (name) => window.stages.push([name, performance.now(), 0]),
   }
   new PerformanceObserver((list) => {
     for (const e of list.getEntries()) window.tasks.push([e.startTime, e.duration])
@@ -134,9 +136,9 @@ try {
     const seconds = (ms) => (ms / 1000).toFixed(1)
     console.log(
       stages
-        .filter(([, , long]) => long > 100)
+        .filter(([, , long]) => !long || long > 100)
         .sort((a, b) => a[1] - b[1])
-        .map(([name, from, long]) => `${seconds(from)} s ${name} ${seconds(long)}`)
+        .map(([name, from, long]) => `${seconds(from)} s ${name} ${long ? seconds(long) : ''}`)
         .join('\n'),
     )
     // Both clocks run alike. The page read its own just before the profile ended.

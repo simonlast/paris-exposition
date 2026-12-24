@@ -7,12 +7,15 @@ import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
-import { loadTrees } from './treeMesh.ts'
+import { loadTrees } from './trees.ts'
 import { barkMaterial } from './treeMaterial.ts'
 import { dug, plantGardens, topiary } from './gardens.ts'
 import { treeFeet } from './treeFeet.ts'
 import { growLimbs } from './limbs.ts'
 import { distantCrown, limbsOf, plantCrowns } from './treeCrown.ts'
+
+// So near, in metres, the wood of trees out of the picture is kept ready for a turn of the head.
+const around = 30
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
@@ -444,6 +447,8 @@ export function* grove(
     mirrored?: (bounds: T.Box3) => boolean,
     /** Whether the view is that of the last frame. */
     rests = false,
+    /** Whether a pool takes a picture from its own place, so that all goes back to the visitor soon. */
+    forPool = false,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
@@ -453,7 +458,7 @@ export function* grove(
     // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
     // then every bed was looked at again.
     if (Math.abs(now - zoom) > 1e-6) zoom = now
-    showGardens(eye, zoom)
+    showGardens(eye, zoom, forPool)
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
@@ -463,8 +468,13 @@ export function* grove(
         return away < 150 && mirrored?.(box) ? Math.max(50, away) * zoom : -1
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
+    // Trees around the visitor that only a turn of the head keeps out of the picture.
+    const besideAt = (box: T.Box3, centre: T.Vector3, reach: number) => {
+      const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
+      return away < around && !frustum.intersectsBox(box) ? Math.max(0, away) * zoom : -1
+    }
     if (rests) return
-    showTrees(distanceTo, eye, frustum, zoom, !!mirrored)
+    showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored, forPool)
   }
   return Object.assign(advance, { material })
 }

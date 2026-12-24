@@ -44,6 +44,13 @@ test('A part of a file comes as it is, also from a server that only sends whole 
   for (const url of ['parts', 'whole'])
     assert.equal(Buffer.from(await fetched(url, [3, 7])).toString(), '3456')
   await assert.rejects(fetched('short', [3, 7]))
+  // Whoever keeps parts gets them past the browser's store, and nobody else does.
+  await fetched('parts', [3, 7])
+  await fetched('parts', [3, 7], true)
+  assert.deepEqual(
+    fetch.mock.calls.slice(-2).map(({ arguments: [, { cache }] }) => cache),
+    ['default', 'no-store'],
+  )
 })
 
 test('A small part unpacked in one go is what the browser would make of it', async () => {

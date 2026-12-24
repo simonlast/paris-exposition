@@ -2,6 +2,7 @@ import type * as T from 'three'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
 import { across } from './sheet.ts'
+import { spent } from './handed.ts'
 
 // The room on the card for the vertices of pieces. It has a fixed size however much
 // detail there is. A piece comes when a view asks for it and stays until its room is
@@ -10,7 +11,7 @@ import { across } from './sheet.ts'
 
 /** Gives the bytes of a body from one place to another, now or later. */
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
-  /** Reads whole steps somewhere else, such as in a worker. */
+  /** Reads whole steps somewhere else, such as in a worker, and hands them over for good. */
   steps?: (s: number, by?: number) => Promise<Piece[]>
   /** Where the shape lies in a library, if it came from one. */
   where?: number[]
@@ -176,6 +177,8 @@ export function storeOf(
   const idle = new Set<number>()
   // Steps that came before what stands beside them.
   const early = new Set<number>()
+  // How often a step could not be read.
+  const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
   let asked: { shape: Inner; step: number; by: number; call: number }[] = []
@@ -388,6 +391,10 @@ export function storeOf(
     store.sent += data.byteLength
     return true
   }
+  // The card has them. Without a reader their corners are still read here.
+  function giveBack({ source }: Inner, pieces: Piece[]) {
+    if (source.steps && store.reader) for (const { rows } of pieces) spent(rows.buffer)
+  }
   function land(shape: Inner, s: number, pieces: Piece[]) {
     const [from, to] = [shape.begin[s], shape.begin[s + 1]]
     for (let i = from; i < to; i++)
@@ -396,8 +403,10 @@ export function storeOf(
         for (let k = from; k < i; k++) give(shape, k)
         shape.state[s] = 0
         store.reader?.turned(shape, s)
+        giveBack(shape, pieces)
         return false
       }
+    giveBack(shape, pieces)
     open(shape, s, true, store.reader?.turned)
     if (!shape.users[s]) idle.add(nameOf(shape, s))
     if (!shape.here[s]) early.add(nameOf(shape, s))
@@ -635,15 +644,26 @@ export function storeOf(
       if (!(part instanceof Promise)) full = !land(shape, step, part)
       else {
         away++
+        const name = nameOf(shape, step)
         part
           .then(
-            (pieces) => void came.push({ shape, step, by, pieces }),
-            () =>
-              void setTimeout(() => {
-                shape.state[step] = 0
-                store.reader?.turned(shape, step)
-                store.version++
-              }, 1000),
+            (pieces) => {
+              lost.delete(name)
+              came.push({ shape, step, by, pieces })
+            },
+            (error) => {
+              // A line that drops is back soon. A file that is not there is asked for less and less.
+              const times = lost.get(name) ?? 0
+              if (!lost.size) console.warn('A piece cannot be read, it is asked for again', error)
+              lost.set(name, times + 1)
+              setTimeout(
+                () => {
+                  forget({ shape, step })
+                  store.version++
+                },
+                Math.min(15, 2 ** times) * 1000,
+              )
+            },
           )
           .finally(() => away--)
       }

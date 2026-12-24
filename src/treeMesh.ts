@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { unzipBeside } from './beside.ts'
 
 // Mature trees grown offline by tools/plants/grow.mjs. Wood is a tree of
 // nodes. Every leaf is stored, twenty bytes each, in an order whose every
@@ -13,10 +12,6 @@ export type Tree = {
   radius: number
   base: number
   top: number
-}
-
-export async function loadTrees(url: string) {
-  return readTrees((await unzipBeside(url)).buffer)
 }
 
 export function readTrees(buffer: ArrayBuffer): Tree[] {

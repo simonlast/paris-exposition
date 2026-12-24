@@ -39,7 +39,8 @@ export function shelf(parts: Handle, list: Handle, most = 1.5e9) {
   const keyOf = (name: string) => nameOf(name).join()
   let end = 0,
     lines = 0,
-    works = true
+    works = true,
+    full = false
   function clear() {
     places.clear()
     end = lines = 0
@@ -58,6 +59,8 @@ export function shelf(parts: Handle, list: Handle, most = 1.5e9) {
     lines++
   }
   return {
+    /** Whether it still takes parts. */
+    open: () => works && !full,
     has: (name: string, size: number) => works && places.get(keyOf(name))?.size === size,
     get(name: string, size: number): Uint8Array<ArrayBuffer> | undefined {
       const place = works ? places.get(keyOf(name)) : undefined
@@ -72,7 +75,7 @@ export function shelf(parts: Handle, list: Handle, most = 1.5e9) {
     },
     put(name: string, bytes: Uint8Array) {
       const key = keyOf(name)
-      if (!works || !bytes.length || places.has(key)) return
+      if (!works || full || !bytes.length || places.has(key)) return
       try {
         if (end + bytes.length > most) clear()
         const place = { at: end, size: bytes.length, sum: sumOf(bytes) }
@@ -83,8 +86,8 @@ export function shelf(parts: Handle, list: Handle, most = 1.5e9) {
         end += size
         places.set(key, place)
       } catch {
-        // The disk is full, or somebody cleared the store. What comes is only used once then.
-        works = false
+        // The disk is full, or somebody cleared the store. What is there can still be read.
+        full = true
       }
     },
   }

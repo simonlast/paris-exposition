@@ -80,6 +80,7 @@ import { inVitrail } from './vitrail/plan.ts'
 import { courtHeight } from './south/courtSites.ts'
 import { liliesHeight, terraceHeight } from './south/sevresSites.ts'
 import plan from './places.json' with { type: 'json' }
+import { arches } from './bridgeArches.ts'
 import portals from './portals.json' with { type: 'json' }
 import { lawnHeight, lawnRoom } from './lawnGround.ts'
 import { floorHeight, solidAt } from './solidGround.ts'
@@ -99,7 +100,7 @@ export const walkingEye = 1.62
 export const eastAxis = -2.05
 const eastPitch = 10.4
 // A45530 and Plan V agree on a narrower central passage in this row.
-export const eastCentral = { ...portals.central, half: 5.82, flat: 2.431, crown: 2.03, reach: 3.12 }
+export const { eastern: eastCentral } = arches
 const eastFirst = 9.65
 const eastRow = (sign: number) => [0, 1, 2, 3].map((i) => sign * eastAxis + eastFirst + i * eastPitch)
 // Mirror of eastSouthCenter. The passage repeats the other three openings.

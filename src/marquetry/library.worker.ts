@@ -1,26 +1,34 @@
 import { reader, readPieces, ready, type Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
-import { readFirst } from './first.ts'
-import { openLibrary } from './library.ts'
+import { readFirst, type Steps } from './first.ts'
+import { openLibrary, opened } from './library.ts'
 import { openShelf } from './shelf.ts'
 import { wishes } from './wishes.ts'
 
 // Fetches files of a library and reads steps from them, so that the page only has to hand
 // the vertices on to the card.
 
-/** The first file and the addresses of all, then what to read and what to fetch ahead. */
-// With `waits`, a file with what the first view needs comes too, or word that it won't.
+/**
+ * The addresses of all files and of one with what the first view needs (first.ts), if there is
+ * one. Then the first file, what to read and what to fetch ahead.
+ */
 export type Ask =
-  | { files: string[]; first: Uint8Array<ArrayBuffer>; waits: boolean }
-  | { given: Uint8Array<ArrayBuffer> | undefined }
+  | { files: string[]; view?: string }
+  | { first: Uint8Array<ArrayBuffer> }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   | { id: number; by: number }
   | { ahead: number }
 /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
-export type Answer = { id: number; pieces?: Piece[]; dropped?: true }
+/** What the first view needs, once that is known. */
+export type Answer =
+  | { id: number; pieces?: Piece[]; dropped?: true }
+  | { steps: Steps }
+  /** The first file as the page can read it at once. */
+  | { opened: Uint8Array<ArrayBuffer> }
 
 const fetched = fetcher(96)
 const store = openShelf('marquetry')
+let shelf: Awaited<typeof store>
 let files: string[] = []
 let library: ReturnType<typeof openLibrary> | undefined
 const readerOf = reader(128e6)
@@ -33,36 +41,50 @@ const post = (answer: Answer, move: Transferable[] = []) =>
 // A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
 const wanted = wishes(256)
 async function ahead(bytes: number) {
-  if (!(await store)) return
+  shelf = await store
   const { stock, stocked } = await library!
   for (let i = 1; i < files.length && bytes > 0; i++) {
+    // What a full disk can't take would be fetched for nothing.
+    if (shelf && !shelf.open()) return
     const there = await stocked(i)
     bytes -= there
     if (there) continue
     while (wanted.busy()) await new Promise((done) => setTimeout(done, 100))
-    const answer = await fetch(files[i], { priority: 'low', cache: 'no-store' })
+    const answer = await fetch(files[i], {
+      priority: 'low',
+      cache: shelf ? 'no-store' : 'default',
+    })
     if (!answer.ok) continue
     const packed = new Uint8Array(await answer.arrayBuffer())
     await stock(i, packed)
     bytes -= packed.length
   }
 }
-let give = (_: Uint8Array<ArrayBuffer> | undefined) => {}
-const given = new Promise<Uint8Array<ArrayBuffer> | undefined>((done) => (give = done)).then(
-  (bytes) => bytes && readFirst(bytes).blocks,
-)
+let begin = (_: Uint8Array<ArrayBuffer>) => {}
+const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
+async function look(view: string) {
+  const { ok, status, body } = await fetch(view)
+  if (!ok || !body) throw Error(`${status} for ${view}`)
+  const coming = await readFirst(body)
+  post({ steps: coming.steps })
+  return coming
+}
 self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('files' in data) {
     ;({ files } = data)
-    const { first, waits } = data
-    library = openLibrary(async (i) => (i ? fetched(files[i]) : first), {
+    const { view } = data
+    library = openLibrary((i) => (i ? fetched(files[i]) : first), {
       keep: 128e6,
-      spans: (i, from, to) => fetched(files[i], [from, to]),
+      // Without a store of its own, or with a full one, the browser's has to do.
+      spans: (i, from, to) => fetched(files[i], [from, to], shelf?.open()),
       unpack: unpackSmall,
-      given: waits ? given : undefined,
+      // Without it, what is needed is fetched block by block.
+      given: view
+        ? look(view).catch((error) => void console.warn(`No list of the first view: ${error}`))
+        : undefined,
       kept: store.then(
         (all) =>
-          all && {
+          (shelf = all) && {
             has: (file, block, size) => all.has(`${files[file]} ${block}`, size),
             get: (file, block, size) => all.get(`${files[file]} ${block}`, size),
             put: (file, block, packed) => all.put(`${files[file]} ${block}`, packed),
@@ -71,7 +93,12 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     })
     return
   }
-  if ('given' in data) return give(data.given)
+  if ('first' in data) {
+    const all = opened(data.first)
+    begin(all)
+    const copy = all.slice()
+    return post({ opened: copy }, [copy.buffer])
+  }
   if ('ahead' in data) return void ahead(data.ahead).catch(() => {})
   const { id, by } = data
   if ('step' in data) {

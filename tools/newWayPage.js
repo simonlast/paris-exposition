@@ -69,7 +69,8 @@ export async function stills(canvas, first, camera) {
 
 /** A picture as text that a tool can take out of the page. */
 export async function asJpeg(picture, quality) {
-  if (picture instanceof HTMLCanvasElement) return picture.toDataURL('image/jpeg', quality)
+  // By what it can do, as a kept canvas belongs to another window (stage.mjs).
+  if (picture.toDataURL) return picture.toDataURL('image/jpeg', quality)
   const blob = await picture.convertToBlob({ type: 'image/jpeg', quality })
   return new Promise((done) => {
     const reader = new FileReader()

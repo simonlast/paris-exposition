@@ -36,6 +36,13 @@ export const globalLook = {
   keep: 0.35,
 }
 
+// The painted sky of the walk, and the air before far things, against the light on the ground.
+// Painted as they are they shine 2.5 times as bright as in the accepted pictures, whose palest
+// parts of the sky had the brightness 1.2, and views from above turned to milk. The sky keeps
+// a little more, or its clouds look like rain.
+export const walkSky = 0.55
+export const walkAir = 0.45
+
 // The light of a day. `up` is the sine of the sun's height. `sun` is its light on a face
 // turned towards it, `sky` that of the open sky on level ground, both as red, green, blue.
 export function dayLight(up: number, cloud: number) {

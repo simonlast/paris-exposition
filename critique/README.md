@@ -58,13 +58,14 @@ Simon, 22 December 2026: critics and judges "should be more pure subagents that 
 
 ## At each release
 
-Whoever publishes a release adds it to the record. It takes about ten minutes in a container, in two halves side by side.
+Whoever publishes a release adds it to the record, best on a Mac, with `--gpu`.
 
 ```
-node tools/matchScore.mjs --size=1400 --out=.test/record --shard=0/2 &
-node tools/matchScore.mjs --size=1400 --out=.test/record --shard=1/2 & wait
+node tools/matchScore.mjs --size=1400 --out=.test/record --gpu
 npm run record -- release-9 --from=.test/record
 ```
+
+With `--gpu` the tools draw as the site does, with Marquetry; `--old` draws in the way before it. In a container they draw in the way before, in two to nine minutes. `--new` draws there as the site does, but takes a quarter of an hour and more, and most of 16 GB. Whoever compares two releases draws both in the same way.
 
 **Lettering missing from cloud pictures of releases 28 and 29.** The software renderer in our containers takes no texture longer than 8,192 pixels, and the shared lettering drawing had grown to 8,276. Pictures drawn there lack carved and painted lettering outside the bridge shops. Do not record that as a fault. Release 30 makes the drawing wider and shorter. Keep every shared texture at or below 8,192 pixels a side.
 

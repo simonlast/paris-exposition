@@ -1,6 +1,6 @@
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
-import type { Placed } from './aim.ts'
+import type { Bends, Stood } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
@@ -49,11 +49,21 @@ const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yi
 // What stands around the eye, out of view, only has to be so many times coarser than what is in
 // view, and still coarser where that leaves too little room for it (`wide` in the store).
 const aside = 8
+/**
+ * A scene may be shown while pieces are still this many times rougher than they should be: what
+ * is in view, where that is two dots of the screen instead of one, and what stands around it.
+ */
+export const soft = 2
+export const coarse = 4
 
-/** What is known of a group whose shader leaves every vertex where the shape has it. */
+// A shader may carry a vertex so many parts of a unit, up to 4,095 of them.
+const carries = 1000
+/** What is known of where the vertices of a group stand. */
 export interface Still {
   /** How a vertex begins with its place: three floats, or three short numbers, whole or as shares. */
   place: 'float' | 'whole' | 'short'
+  /** Its shader moves vertices, as far as each copy says (`moves`). */
+  moves?: boolean
   /** Its backs are not drawn. */
   closed?: boolean
   /** Its fronts turn to the right. */
@@ -189,6 +199,8 @@ fn open(at:vec3f,r:f32)->bool{
 }
 // In two goes (see twice): the first draws what would have shown in the last picture. Then
 // that eye and its picture are those of this very picture, with what stands there by now.
+// How far a shader may carry a vertex of it, in the units of the scene.
+fn carried(c:Copy)->f32{return f32(c.group>>20u)/${carries}.;}
 fn behindNow(at:vec3f,r:f32,group:u32)->bool{
   return look.pasts>0u&&inBlocks(group&65535u)&&
     !seesPast(at,r,look.past,look.pastLens,look.pastSize,look.pastNear,last);
@@ -253,7 +265,7 @@ fn consider(id:u32){
   // All of these are finer than anyone can see from here.
   if(some.error<1e19&&over(c,some.reach,some.error)*look.near<=1.){return;}
   if(look.go>0u){
-    if(behindNow(at,some.ball.w*c.most,c.group)){
+    if(behindNow(at,some.ball.w*c.most+carried(c),c.group)){
       if(look.go==1u){work[look.half+atomicAdd(&tally[7],1u)]=vec2u(id,0u);}
       return;
     }
@@ -282,21 +294,24 @@ ${behind}
 // piece that would be drawn is also looked at by its box (see boxing), and left out if all its
 // triangles turn their backs.
 fn boxHidden(c:Copy,ball:vec4f,box:vec4u)->bool{
+  let more=carried(c);
   let from_=ball.xyz-ball.w;let unit=2.*ball.w/65535.;
   let low=from_+unit*vec3f(box.xyz&vec3u(65535u));let high=from_+unit*vec3f(box.xyz>>vec3u(16u));
   var lo=vec2f(1e9);var hi=vec2f(-1e9);var near=1e9;
   for(var k=0u;k<8u;k++){
     let v=look.past*vec4f(stands(c,select(low,high,vec3<bool>((k&1u)>0u,(k&2u)>0u,(k&4u)>0u))),1.);
-    near=min(near,-v.z);
+    let by=-v.z-more;
+    near=min(near,by);
     if(near<=look.pastNear){return false;}
-    let at=v.xy/-v.z;
-    lo=min(lo,at);hi=max(hi,at);
+    // Carried to the side, or towards the eye, which widens what lies off the middle.
+    let far=v.xy/(-v.z+more);let close=v.xy/by;
+    lo=min(lo,min(far,close)-more/by);hi=max(hi,max(far,close)+more/by);
   }
   return !seesIn((lo*look.pastLens.xy-look.pastLens.zw)*.5+.5,(hi*look.pastLens.xy-look.pastLens.zw)*.5+.5,near,look.pastSize,last,7.);
 }
 fn turnedAway(c:Copy,ball:vec4f,cone:u32)->bool{
   let how=c.group>>16u;
-  if((how&4u)==0u||(cone>>24u)==255u){return false;}
+  if((how&4u)==0u||(how>>4u)>0u||(cone>>24u)==255u){return false;}
   // Where the eye is for the shape itself.
   let q=look.eye-vec3f(c.x.w,c.y.w,c.z.w);
   let a=cross(c.y.xyz,c.z.xyz);
@@ -344,9 +359,9 @@ fn consider(copy:u32,i:u32){
   if(look.around==0u&&outside(at,p.ball.w*c.most)){return;}
   var box=vec4u(0u);
   if(look.go>0u){
-    // Only where the shader leaves every vertex where the shape has it.
+    // Only where it is known how far the shader carries a vertex.
     if(((c.group>>16u)&3u)>0u){box=textureLoad(bounds,vec2u(i%${boxesWide}u,i/${boxesWide}u),0);}
-    if(behindNow(at,p.ball.w*c.most,c.group)||
+    if(behindNow(at,p.ball.w*c.most+carried(c),c.group)||
       (box.w>0u&&look.pasts>0u&&inBlocks(c.group&65535u)&&boxHidden(c,p.ball,box))){
       if(look.go==2u){return;}
       let n=atomicAdd(&tally[8],1u);
@@ -369,7 +384,7 @@ fn consider(copy:u32,i:u32){
       // Light takes what is there, and only asks for what its picture could show.
       let asks=look.flat<=0.||by>5.;
       if(asks){atomicAdd(&tally[4],1u);}
-      if(by>4.){atomicAdd(&tally[5],1u);}
+      if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
       if(asks&&s.state==0u&&by>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
         let n=atomicAdd(&tally[2],1u);
         if(n<${asks}u){
@@ -632,7 +647,7 @@ fn room(group:u32,n:u32)->u32{
   if(k==0u&&slot<min(tally[1],look.seen)){
     let s=seen[slot];let p=pieces[s.y];let place=places[s.y];let wide=p.size>>16u;
     var how=copies[s.x].group>>16u;
-    if(p.texels/wide>${mostPlaces}u||large(copies[s.x],p.ball,p.size&65535u)){how=0u;}
+    if((how>>4u)>0u||p.texels/wide>${mostPlaces}u||large(copies[s.x],p.ball,p.size&65535u)){how=0u;}
     given=Task(p.size&65535u,p.texels/wide,4u*place,4u*place+p.texels,s.x,s.w,how,wide);
     textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),0.,0.));
   }
@@ -708,6 +723,8 @@ type Known = {
   many: number
   /** How its vertices begin, as `Still` has it, once that is known. */
   how: number
+  /** What its balls have room for. */
+  bends?: Bends
 }
 
 /**
@@ -916,6 +933,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     heard: () => heard,
     wants: () => wants,
   }
+  /**
+   * How many times rougher than it should be a scene is without a step, in view and around it,
+   * by what the views told last.
+   */
+  function without(shape: Shape, s: number) {
+    const one = known.get(shape)
+    if (!one) return { seen: 0, around: 0 }
+    return {
+      seen: needed[one.step + s] / store.strain,
+      around: surrounds[one.step + s] / store.wide,
+    }
+  }
 
   // Pieces that have come and still need their box.
   let toBox: [Known, number][] = [],
@@ -984,6 +1013,33 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       r = Math.max(r, Math.hypot(...c.map((n, k) => n - list[size * i + k])) + list[size * i + 3])
     return [...c, r]
   }
+  const insideOf = (many: number, n: number) =>
+    Array.from({ length: Math.min(chunk, many - n * chunk) }, (_, k) => n * chunk + k)
+  // A shader bends it, so what hides or stands outside is told by balls with room for that. How
+  // rough it may be still follows from the shape as it is.
+  function bend(one: Known, bends: Bends) {
+    if (one.bends === bends) return
+    one.bends = bends
+    const { ball, count } = one.shape
+    const pr = parts.real(),
+      cr = shapes.real()
+    const wide = Float32Array.from(ball)
+    for (let i = 0; i < count.length; i++) {
+      const at = 8 * (one.piece + i) + 3
+      const [x, y, z, r] = ball.subarray(4 * i, 4 * i + 4)
+      wide[4 * i + 3] = pr[at] = Math.max(pr[at], r + bends(x, y, z, r))
+    }
+    for (let n = 0; n < one.many; n++)
+      cr.set(around(wide, 4, insideOf(count.length, n)), 12 * (one.chunks + n))
+    parts.change(one.piece, count.length)
+    shapes.change(one.chunks, one.many)
+    // A box is told in shares of its ball.
+    if (one.how)
+      one.shape.place.forEach((at, i) => {
+        boxed[one.piece + i] = 0
+        if (at >= 0) toBox.push([one, i])
+      })
+  }
   function learn(shape: Shape): Known {
     const { count, begin, taker, step, ball, steps: made, vertices, stride } = shape
     const many = count.length,
@@ -1035,7 +1091,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       c = shapes.whole()
     for (let n = 0; n < one.many; n++) {
       const at = 12 * (one.chunks + n)
-      const inside = Array.from({ length: Math.min(chunk, many - n * chunk) }, (_, k) => n * chunk + k)
+      const inside = insideOf(many, n)
       const takers = [...new Set(inside.map((i) => taker[i]))]
       const always = takers.includes(-1)
       cr.set(around(ball, 4, inside), at)
@@ -1067,7 +1123,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     // With a second list for the second go.
     const draws = make((bare ? 40 : 20) * most, STORAGE | INDIRECT | COPY_SRC)
     // What it needs of each step, if it is a view that tells. Others write into the void.
-    let needs = make(16, STORAGE)
+    let needs = make(16, STORAGE | COPY_SRC | COPY_DST)
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
       slots: GPUTexture | undefined,
@@ -1124,7 +1180,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       /** How many pieces and corners fit, and how many should. */
       seen: 0,
       corners: 0,
-      need: [262144 * share, first * share],
+      need: [(probe?.pieces ?? 262144) * share, first * share],
       picture: () => picture,
       end() {
         const all = [look, lookAgain, left, tally, args, draws, seen, out, slots, needs]
@@ -1156,9 +1212,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           if (is === (!!way && bares[g] > 1)) continue
           blocks[g >> 5] ^= bit
           changed = true
+          // What is written down for it draws from the list as it was.
+          lists.again?.leave(g)
         }
-        // Those that are written down draw from the list as it was.
-        if (changed) lists.again?.clear()
         return changed
       },
       /** Room to tell what it needs. */
@@ -1187,8 +1243,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             format: 'rgba32float',
             usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
           })
-          picture = card.pictureFrom(slots)
-          lists.again?.clear()
+          // The same picture for whoever draws with it, with another list in it.
+          picture = card.pictureFrom(slots, picture)
           bound = ''
         }
         if (b > lists.corners) {
@@ -1196,10 +1252,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           card.after(() => old?.destroy())
           lists.corners = b
           out = make(4 * b, STORAGE | INDEX)
-          lists.again?.clear()
+          lists.again?.renew(old, out)
           bound = ''
         }
-        if (shows?.fit(points)) lists.again?.clear()
+        if (shows?.fit(points)) lists.again?.renew()
       },
       /** Give back the room for what was chosen, until it is wanted again. */
       rest() {
@@ -1284,7 +1340,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())
-        if (shows?.take({ index: out!, draws, slots: slots!, held })) lists.again?.clear()
+        if (shows?.take({ index: out!, draws, slots: slots!, held })) lists.again?.renew()
         const front = how.hide ? hiding!.front : nothing
         const key = [
           ...all.map((x) => x.version),
@@ -1433,7 +1489,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const mine: Needs = { from: () => undefined, many: 0, floor: 1, called }
     // What it needed in the round before, and the parts that were chosen in this one.
     const earlier: Needs = { ...mine, called: called + ', before' }
-    let past = make(16, STORAGE)
+    let past = make(16, STORAGE | COPY_SRC | COPY_DST)
     const round = new Set<string>()
     let written: GPUBuffer | undefined
     views.add(mine)
@@ -1457,6 +1513,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       // Steps asked for now, and pieces drawn rougher than they should be.
       missed: 0,
       rough: 0,
+      /** Those that are rougher than anyone should see when the scene is first shown. */
+      plain: 0,
       seen: 0,
       chunks: 0,
       counts: new Uint32Array(most),
@@ -1503,6 +1561,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             seen: got[1],
             missed: got[2],
             rough: got[4],
+            plain: got[5],
             offered: got[3] / 3,
             triangles: 0,
           })
@@ -1530,7 +1589,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
     const giveBack = () => {
-      if (!lists.seen || frame - lastFrame < 600) return
+      if (!lists.seen || frame - lastFrame < (probe?.rest ?? 600)) return
       lists.rest()
       told.room = 0
       lists.need = [Math.max(32768, 1.5 * peak[0]), Math.max(first / 8, 1.5 * peak[1])]
@@ -1637,7 +1696,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           hide,
           twice,
           near: tells ? near : undefined,
-          least: worst.least,
+          least: Math.max(worst.least, unseen ? soft : 0),
         })
         lists.shows?.by(to.hide)
         const { shows } = lists
@@ -1756,6 +1815,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     surrounds: false,
     rounds: 0,
   }
+  let unseen = false
   // Whether a first turn of the eye would show nothing far too rough. Not before it is known how
   // fine it may be, which may take longer than a round.
   function surrounded() {
@@ -1817,7 +1877,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       around: [round.next, end],
       // A round takes many frames, so it tells everything at once.
       near: store.wide,
-      least: round.worst.least,
+      least: Math.max(round.worst.least, unseen ? coarse : 0),
       // What is in view goes first if both are about as rough.
       rank: aside / 2,
     })
@@ -2039,14 +2099,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
      * Have copies drawn together from now on. Tells the number of the group. If it is
      * `opaque` it may hide others: nothing shines through it, its shader leaves every
      * vertex where the shape has it, and a vertex begins with that place in three floats.
-     * With `still`, triangles that make no dot are left out.
+     * With `still`, triangles that make no dot are left out, unless the shader moves them.
      */
-    add(some: { copy: Placed; item: number }[], opaque = false, still?: Still) {
+    add(some: { copy: Stood; item: number }[], opaque = false, still?: Still) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
       solid[group] = opaque
-      facing[group] = !still?.closed ? 'both' : still.mirrored ? 'mirrored' : 'front'
-      const how = still
+      facing[group] = !still?.closed || still.moves ? 'both' : still.mirrored ? 'mirrored' : 'front'
+      const all = still
         ? { float: 1, whole: 2, short: 3 }[still.place] +
           (still.closed ? 4 : 0) +
           (still.mirrored ? 8 : 0)
@@ -2055,23 +2115,28 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       begins[group] = at
       let chunksOf = 0
       const about = some.map(({ copy }) => known.get(copy.shape) ?? learn(copy.shape))
-      if (how)
-        for (const one of about) {
-          if (one.how) continue
-          one.how = how & 3
-          one.shape.place.forEach((at, i) => at >= 0 && toBox.push([one, i]))
-        }
+      some.forEach(({ copy: { bends } }, i) => bends && bend(about[i], bends))
+      const hows = some.map(({ copy: { moves } }) => {
+        if (!still?.moves) return all
+        const far = Math.ceil((moves ?? 0) * carries)
+        return far > 0 && far < 4096 ? (all & 3) | (far << 4) : 0
+      })
+      about.forEach((one, k) => {
+        if (one.how || !hows[k]) return
+        one.how = hows[k] & 3
+        one.shape.place.forEach((at, i) => at >= 0 && toBox.push([one, i]))
+      })
       for (const { many } of about) chunksOf += many
       let to = 2 * pairs.add(chunksOf)
       const real = copies.real(),
         whole = copies.whole(),
         list = pairs.whole()
-      some.forEach(({ copy: { place: m, most: size, base }, item }, i) => {
+      some.forEach(({ copy: { rows, most: size, base }, item }, i) => {
         const n = 16 * (at + i)
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) real[n + 4 * r + c] = m[4 * c + r]
+        for (let k = 0; k < 12; k++) real[n + k] = rows[k]
         real[n + 12] = size
         real[n + 13] = base
-        whole[n + 14] = group | (how << 16)
+        whole[n + 14] = (group | (hows[i] << 16)) >>> 0
         whole[n + 15] = opaque ? (item | 0x80000000) >>> 0 : item
         for (let k = 0; k < about[i].many; k++) {
           list[to++] = at + i
@@ -2111,6 +2176,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     },
     about,
     surrounded,
+    without,
+    /**
+     * Whether nobody sees the pictures yet. Until then only what the scene can't be shown
+     * without is asked for, so that this comes sooner.
+     */
+    unseen(so: boolean) {
+      unseen = so
+      // What was enough until now may not be any more.
+      round.whole = false
+    },
     ahead,
     /** How much there is on the card. */
     /**
