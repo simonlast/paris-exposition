@@ -45,6 +45,7 @@ function mean(map) {
 // Mean linear albedo of materials that colour themselves in the shader.
 const painted = {
   'paris-houses': [0.34, 0.31, 0.26],
+  'House fronts': [0.34, 0.31, 0.26],
   'paris-streets': [0.27, 0.26, 0.23],
   'paris-trees': [0.05, 0.065, 0.025],
   bedding: [0.05, 0.075, 0.025],
@@ -241,18 +242,17 @@ export async function exportScene() {
         // Leaded glass passes it in the colours of the picture.
         // A lamp that burns shines with the colour it is drawn in.
         // The houses of the city give shade, and keep their own light (4).
-        leaves[k] =
-          /^(Paris houses|House fronts)$/.test(m.name)
-            ? 4
-            : mat.userData.lamp
-              ? 3
-              : mat.userData.glass
-                ? 2
-                : Number(
-                    !!mat.userData.sheer ||
-                      /parasol/.test(m.geometry.name) ||
-                      (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
-                  )
+        leaves[k] = /^(Paris houses|House fronts)$/.test(m.name)
+          ? 4
+          : mat.userData.lamp
+            ? 3
+            : mat.userData.glass
+              ? 2
+              : Number(
+                  !!mat.userData.sheer ||
+                    /parasol/.test(m.geometry.name) ||
+                    (mat.side === T.DoubleSide && g > r * 1.05 && g > b * 1.2),
+                )
         // White means a material whose colour the bake could not read.
         if (colours[k * 3] === 235 && colours[k * 3 + 2] === 235) {
           white++
