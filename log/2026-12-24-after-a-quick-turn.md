@@ -20,6 +20,8 @@ The Mac mini compared turns of the next release with the live one, frame by fram
   now listed on every side (`besideAt` in `src/foliage.ts`). The card leaves out what is out of the picture.
 - `tests/roughDome.test.mjs` looks out from the axis of the dome and finds no gap in the rough steps. Before, it did.
 
+- `tests/trunksBeside.test.mjs` asks for the wood of a tree beside the visitor before and after a turn.
+
 ## Did not work
 
 - Telling the error of the gathered steps more strictly, from both shapes and also between their corners: the drum still tore,
