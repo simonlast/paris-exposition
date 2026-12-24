@@ -1992,15 +1992,17 @@ export function joinParts(
   function lookAhead(eye: T.Camera) {
     if (!(eye instanceof T.PerspectiveCamera)) return
     const to = whereTo(eye)
-    if (store!.crowded()) return
     const far = to.distanceTo(soon.last) > 2
-    if (!far && (views!.eye.told.missed || store!.waits())) return
-    chooser!.ahead({
+    const look = {
       sides: planes,
       eye: to.toArray(),
       slope: slopeFor(eye),
       shown: all.showing(eye.layers).bits,
-    })
+    }
+    chooser!.about(look)
+    if (store!.crowded()) return
+    if (!far && (views!.eye.told.missed || store!.waits())) return
+    chooser!.ahead(look)
   }
   function sidesOf(view: T.Frustum) {
     view.planes.forEach(({ normal, constant }, i) => {
@@ -2468,6 +2470,8 @@ export function joinParts(
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
     },
+    /** Whether all that stands around the eye is there, a little coarser than what is in view. */
+    surrounded: () => !chooser || chooser.surrounded(),
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,
     /** The same for the sun, whose picture is kept. */

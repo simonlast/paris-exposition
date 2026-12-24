@@ -223,7 +223,7 @@ function headOf(it: Omit<Pieces, 'from' | 'top'>): Uint32Array<ArrayBuffer> {
 
 /** Read a head. */
 export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
-  const [many, steps, simplest, stride, rounded, stay] = head
+  const [many, steps, simplest, stride, rounded, rough] = head
   let from = words
   const take = (n: number) => head.subarray(from, (from += n))
   const grains = Array.from({ length: rounded }, (): Grain => {
@@ -235,6 +235,12 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
     count = take(many),
     vertices = take(many),
     step = Int32Array.from(take(many), (s) => s - 1)
+  // The coarsest come first, so those that stay still stand on one another.
+  let stay = 0
+  for (let left = staying; stay < rough; stay++) {
+    for (let i = begin[stay]; i < begin[stay + 1]; i++) left -= count[i] / 3
+    if (left < 0) break
+  }
   const real = (n: number) => {
     const list = take(n)
     return new Float32Array(list.buffer, list.byteOffset, n)
@@ -255,6 +261,10 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
     top: Uint32Array.from({ length: simplest }, (_, i) => i),
   }
 }
+
+// The steps of one shape that always stay have no more triangles than this in all. In a town, or a
+// tree with every twig, hundreds of steps are unlike the shape, and they'd fill the card.
+const staying = 1000
 
 /** The vertices and corners of a piece, one behind the other in one buffer of whole texels. */
 export type Piece = { corner: Uint16Array<ArrayBuffer>; rows: Uint8Array<ArrayBuffer> }
