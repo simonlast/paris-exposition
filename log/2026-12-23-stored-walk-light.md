@@ -14,7 +14,7 @@ The French gallery's arcade and the grove beside it, with sun, shade and rays tr
 ## Did not work
 
 - Tracing with six leaves in ten: two fifths of the shade of four in ten, black again.
-- Looking for black gashes on trunks in the trace, three times over. They were an unset value in the shader.
+- Looking for black gashes on trunks in the traced numbers, then in an unset value in the shader. A picture in raw light settled it: the gash was exactly today's light. The eye had opened wider for the live picture, so the two never looked alike. Compare in raw light first.
 - The first truth of the grove, with all 9 square metres of leaf over each of ground. Its shade was nearly black and today's looked 1.4 to 1.8 stops off. Plates of the groves showed the mistake.
 - Rays from every sprinkle of sun between leaves: a milky veil over the whole grove.
 - Picking triangles by their first corner: the road went missing from the trace.

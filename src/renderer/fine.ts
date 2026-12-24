@@ -71,7 +71,6 @@ export function fineGLSL() {
   // The mean direction of that light along the face, and where none is stored nothing.
   vec3 fineWay=vec3(0.);
   bool fineTile(vec3 p,int axis,bool ahead,out vec4 got){
-    // Left unset it can be no number at all, and stays that even with a weight of nothing.
     got=vec4(0.);
     fineWay=vec3(0.);
     vec3 r=(p-vec3(${lo.map(f)}))*${f(1 / (7 * step))};
@@ -107,11 +106,16 @@ export function fineGLSL() {
     float known=smoothstep(0.,1.5,min(rim.x,rim.z));
     vec3 a=abs(n);
     int one=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    if(fineTile(p,one,n[one]>0.,got)) return known;
     // A small face may only be stored for the way it looks next to that.
     a[one]=0.;
     int two=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    if(a[two]>.35&&fineTile(p,two,n[two]>0.,got)) return known;
+    // A shape is drawn a little simpler than it was traced, so its face can lie just beside the
+    // cell that holds its light: look there too, a hand in front and a hand behind.
+    for(int i=0;i<3;i++){
+      vec3 q=p+n*(i==0 ? 0. : i==1 ? .08 : -.08);
+      if(fineTile(q,one,n[one]>0.,got)) return known;
+      if(a[two]>.35&&fineTile(q,two,n[two]>0.,got)) return known;
+    }
     return 0.;
   }
 `

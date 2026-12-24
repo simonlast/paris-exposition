@@ -94,7 +94,7 @@ Our chestnuts carry 9 square metres of leaf over each square metre of ground. Tr
 - The road is made of a few triangles, some a kilometre long. Pick triangles by their whole box, never by one corner, or the ground goes missing and nothing says so.
 - The first truth of the grove was itself wrong, with crowns twice too dense, and made today's shade look 1.4 to 1.8 stops off. Check a truth against photographs before measuring anything by it.
 - Almost half of all spots lie inside walls, under floors or in wood that another bough covers, and get no light at all. `unbury` drops them, which makes the store a third smaller.
-- Black gashes on trunks came from the shader: where a cube held no tile it handed on a value that had never been set. That can be no number at all, and mixing it in with a weight of nothing still gives black.
+- Black gashes on trunks were places without a tile. A face that only clips a cube at its corner holds none of the spots, so the cube got none and showed the light volume, which is about five times too dark on trunks. `lend` gives such a cube the nearest edge of the tile beside it. A trunk is also drawn a little simpler than it was traced, so a face within 5 cm of a border may be read from either cube.
 - Grain shows most in deep shade, where the eye opens. The second filter (`settle`) stops at real edges of light and takes it off.
 - A picture on the card may be 8,192 rows tall and no more. Beyond that the store is silently not read.
 - Every sprinkle of sun between the leaves adds up to milk in the air. Only shafts a hand wide and more count.

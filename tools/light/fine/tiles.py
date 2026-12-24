@@ -98,6 +98,21 @@ def unbury(z, ok, dark):
         on = stay[k]; z['crossed'], z['sun'] = (np.cumsum(stay) - 1)[k[on]], f[on]
     z['ids'], z['rim'], z['T'] = z['ids'][stay], z['rim'][stay], T[stay].astype('f2')
     print('buried spots in', hurt.sum(), 'tiles,', (~stay).sum(), 'of them whole', flush=True); return z
+def lend(z, asked):
+    """A cell that a face only clips at a corner holds none of the spots, and so no tile, and the live light
+    would show there as a gash. It takes the nearest edge of the tile beside it."""
+    ids, dims = z['ids'], z['dims']; size = int(np.prod(dims)) * 6; at = np.full(size, -1, 'i4'); at[ids] = np.arange(len(ids))
+    want = np.setdiff1d(asked, ids); r = want // 6; c = np.stack([r // (dims[1] * dims[2]), r // dims[2] % dims[1], r % dims[2]], 1); axis = want % 6 // 2
+    T = np.zeros((len(want), 8, 8, z['T'].shape[-1]), 'f4'); w = np.zeros(len(want), 'f4')
+    for a in range(3):
+        for d in (-1, 1):
+            q = c.copy(); q[:, a] += d; k = np.flatnonzero((axis != a) & (q[:, a] >= 0) & (q[:, a] < dims[a]))
+            j = at[((q[k, 0] * dims[1] + q[k, 1]) * dims[2] + q[k, 2]) * 6 + want[k] % 6]; k, j = k[j >= 0], j[j >= 0]
+            # Tiles run along the first of the two other axes in their columns, along the second in their rows.
+            first = a == np.where(axis[k] == 0, 1, 0); end = 0 if d > 0 else 7; b = z['T'][j].astype('f4')
+            T[k] += np.where(first[:, None, None, None], b[:, :, end:end + 1], b[:, end:end + 1]); w[k] += 1
+    on = w > 0; z = dict(z); z['ids'] = np.concatenate([ids, want[on]]); z['T'] = np.concatenate([z['T'], (T[on] / w[on][:, None, None, None]).astype('f2')])
+    z['rim'] = np.concatenate([z['rim'], np.full((on.sum(), 2), .5 * N * float(z['h']), 'f4')]); print('lent', on.sum(), 'of', len(want), 'cells', flush=True); return z
 def disc(job):
     p, n, wide, seed, rays = job; rng = np.random.default_rng(seed); e = np.zeros(len(p), 'f4')
     u = np.cross(n, np.where(np.abs(n[:, 1:2]) < .9, [[0, 1, 0]], [[1, 0, 0]])); u /= np.linalg.norm(u, axis=1)[:, None]; v = np.cross(n, u)
@@ -126,7 +141,7 @@ if __name__ == '__main__':
     near = ((c1 > lo) & (c0 < hi)).all(1) & (C.leaf != 1) & ~C.stone
     ids, dims = cells(C.tris[near], lo, hi, h, np.random.default_rng(1))
     at, nn, ok = spots(ids, dims, lo, h)
-    some = ok.reshape(-1, 64).any(1); ids = ids[some]; k = np.repeat(some, 64); at, nn, ok = at[k], nn[k], ok[k]
+    some = ok.reshape(-1, 64).any(1); clipped = ids[~some]; ids = ids[some]; k = np.repeat(some, 64); at, nn, ok = at[k], nn[k], ok[k]
     print(h, 'cells', dims, 'tiles', len(ids), 'spots', ok.sum(), 'of', len(ok), round(time.time() - t), 's', flush=True)
     # How deep the face lies in its cell, for faces that lie on the border of two.
     r = ids // 6; c = np.stack([r // (dims[1] * dims[2]), r // dims[2] % dims[1], r % dims[2]], 1); ax = ids % 6 // 2
@@ -144,4 +159,4 @@ if __name__ == '__main__':
     dark = np.zeros(len(ok), bool); dark[ok] = ~seen; ok = ok.reshape(-1, 8, 8)
     T = spread(T.reshape(-1, 8, 8, 10), ok, 7)
     np.savez(out, **unbury(dict(ids=ids, dims=dims, lo=lo, h=h, rim=rim, T=T), ok, dark.reshape(-1, 8, 8)))
-    load(keep); C.stone = (np.abs(C.albedo - np.array([.36, .32, .26])).max(1) < .004); edges(out)
+    load(keep); C.stone = (np.abs(C.albedo - np.array([.36, .32, .26])).max(1) < .004); edges(out); np.savez(out, **lend(np.load(out), clipped))

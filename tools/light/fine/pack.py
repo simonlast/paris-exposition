@@ -9,9 +9,9 @@ B = np.zeros_like(A); B[..., :3] = np.rint(np.clip(T[..., 7:10], -1, 1) * 127) +
 k = z['crossed']; on = np.zeros(len(ids), bool); on[k] = True; order = np.concatenate([k, np.flatnonzero(~on)]); edges = len(k)
 A, B, ids, rim = A[order], B[order], ids[order], rim[order]
 W = 8192; cols = W // 8; n = len(ids); idx = np.zeros(int(np.prod(dims)) * 6, 'u4'); idx[ids] = np.arange(n) + 1
-# A face on the border of two cells may be read from either.
+# A face near the border of two cells may be read from either: a trunk is drawn a little simpler than it was traced.
 r = ids // 6; c = np.stack([r // (dims[1] * dims[2]), r // dims[2] % dims[1], r % dims[2]], 1); ax = ids % 6 // 2; more = 0
-for d, on in ((-1, rim[:, 0] < .012), (1, rim[:, 1] > 7 * h - .012)):
+for d, on in ((-1, rim[:, 0] < .05), (1, rim[:, 1] > 7 * h - .05)):
     k = np.flatnonzero(on); q = c[k].copy(); q[np.arange(len(k)), ax[k]] += d; inn = ((q >= 0) & (q < dims)).all(1); k, q = k[inn], q[inn]
     j = ((q[:, 0] * dims[1] + q[:, 1]) * dims[2] + q[:, 2]) * 6 + ids[k] % 6; free = idx[j] == 0; idx[j[free]] = k[free] + 1; more += free.sum()
 head = -(-len(idx) // W); head8 = -(-head // 8) * 8; rows = -(-n // cols)
