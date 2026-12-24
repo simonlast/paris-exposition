@@ -3,7 +3,7 @@ import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { probe } from './switches.ts'
 import type { Repeats } from './again.ts'
-import { aim, boxMoved, inView, placedAt, type Placed, type View } from './aim.ts'
+import { aim, boxMoved, inView, placedAt, type Bends, type Placed, type View } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
 import type { Balls, Card } from './gl.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
@@ -633,6 +633,10 @@ type Place = {
   source?: { g: T.BufferGeometry; from: number; scale: number }
   // Or the pieces, if it was cut before the page opened.
   ready?: Ready
+  // How far the shader carries a vertex at most, if every shape that shares this place says so.
+  moves?: number
+  // How far it bends each part of the shape.
+  bends?: Bends
 }
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
@@ -856,6 +860,13 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     known.push([g, place])
     vertices += size
   }
+  const told = new Set<Place>()
+  for (const [{ userData }, place] of shapes) {
+    const moves: number | undefined = userData.moves
+    place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
+    told.add(place)
+    place.bends ??= userData.bends
+  }
   const geometry = new T.BufferGeometry()
   for (const name of names) {
     const a = first.attributes[name]
@@ -1033,9 +1044,11 @@ function parcelOf(
       if (!sheet || sheet.texture) continue
       const { data } = sheet
       const texture = gl.createTexture()!
-      const step = 4 * across
+      // One row need not be a whole one, and most hold nothing once their shapes are in pieces.
+      const wide = Math.max(1, Math.min(across, data.length / 4))
+      const step = 4 * wide
       state.bindTexture(gl.TEXTURE_2D, texture)
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, across, Math.max(1, data.length / step))
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, wide, Math.max(1, data.length / step))
       for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
         gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
       sheet.texture = new T.ExternalTexture(texture)
@@ -1054,7 +1067,7 @@ function parcelOf(
             0,
             0,
             at / step,
-            across,
+            wide,
             count / step,
             RGBA_INTEGER,
             UNSIGNED_INT,
@@ -2208,9 +2221,9 @@ export function* joining(
   // How the card may find where the vertices of a group stand, to leave out triangles.
   function stillIn({ mesh, sheet, culls, still }: Group): Still | undefined {
     const [{ name, type, one }] = sheet!.layout.fields
-    if (name !== 'position' || !still) return
+    if (name !== 'position') return
     const place = type === 'float' ? type : type !== 'short' ? undefined : one > 1 ? type : 'whole'
-    return place && { place, closed: culls, mirrored: mesh.scale.x < 0 }
+    return place && { place, moves: !still, closed: culls, mirrored: mesh.scale.x < 0 }
   }
   function exchange(group: Group, laid: Map<Place, Shape>) {
     const mine = group.items.filter(({ whole, gone }) => !gone && laid.has(whole))
@@ -2232,7 +2245,9 @@ export function* joining(
             for (let c = 0; c < 4; c++) place.elements[4 * c + r] = data[4 * (row + r) + c]
           const box = new T.Box3()
           for (const cut of item.whole.cuts) box.union(boxMoved(cut.box, place, round))
-          steps.push(placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005)))
+          const { moves, bends } = item.whole
+          const at = placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005))
+          steps.push({ ...at, moves, bends })
         }
       }
       return { ...item, from: 0, to: 0, versions: undefined, steps, held: shape }
@@ -2514,10 +2529,10 @@ export function* joining(
             }
           const index = geometry.index!.array as Uint32Array
           geometry.setIndex(new T.BufferAttribute(index.slice(0, Math.max(3, corners)), 1))
-          const line = 4 * across
+          const texels = Math.max(1, vertices * sheet.layout.texels)
           sheet.data = sheet.data.slice(
             0,
-            line * Math.max(1, Math.ceil((vertices * sheet.layout.texels) / across)),
+            4 * (texels < across ? texels : across * Math.ceil(texels / across)),
           )
         }),
       )

@@ -647,28 +647,24 @@ function without(whole: Uint32Array, goal: number, { bits }: Bits): Simpler {
   return { index: new Uint32Array(out), error: Math.sqrt(hole) }
 }
 
-// Whether what stands for some triangles has the same edge, so that it fits beside the same
-// neighbours. Where the shape itself is open, as a leaf or a pane is, that edge may be simpler.
-function sameEdge(whole: Uint32Array, less: Uint32Array, place: Uint32Array, shared: Uint8Array) {
-  // How often each edge is passed one way more than the other, first those towards neighbours.
-  const edges = [new Map<number, number>(), new Map<number, number>()]
+// Whether what stands for some triangles has the same edges: towards its neighbours, and where the
+// shape itself is open. A dome is often made of open shells laid against each other, and gaps
+// would open between them if one drew back.
+function sameEdge(whole: Uint32Array, less: Uint32Array, place: Uint32Array) {
+  // How often each edge is passed one way more than the other.
+  const edges = new Map<number, number>()
   const count = (index: Uint32Array, by: number) => {
     for (let t = 0; t < index.length; t += 3)
       for (let k = 0; k < 3; k++) {
-        const u = index[t + k],
-          v = index[t + ((k + 1) % 3)]
-        const from = place[u],
-          to = place[v]
-        const some = edges[shared[u] && shared[v] ? 0 : 1]
+        const from = place[index[t + k]],
+          to = place[index[t + ((k + 1) % 3)]]
         const edge = Math.min(from, to) * place.length + Math.max(from, to)
-        some.set(edge, (some.get(edge) ?? 0) + (from < to ? by : -by))
+        edges.set(edge, (edges.get(edge) ?? 0) + (from < to ? by : -by))
       }
   }
-  const none = (some: Map<number, number>) => [...some.values()].every((n) => !n)
   count(whole, 1)
-  const open = !none(edges[1])
   count(less, -1)
-  return none(edges[0]) && (open || none(edges[1]))
+  return [...edges.values()].every((n) => !n)
 }
 
 /** Simpler by moving all corners of a cell to one of them. That keeps the bulk of a shape. */
@@ -1186,7 +1182,7 @@ export function clusters(
             (i !== 0 || (best.error <= rough && inside(whole, grown, vertices.position))) &&
             (i !== 2 ||
               // Where it folds over itself there is more of it than before.
-              (sameEdge(whole, cells.index, place, shared) &&
+              (sameEdge(whole, cells.index, place) &&
                 surface(cells.index, position) <= 1.001 * surface(whole, position))),
         )
         if (looks.length) for (const one of among) one.index = dress(whole, one.index, vertices, looks)

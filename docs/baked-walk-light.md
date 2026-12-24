@@ -1,6 +1,6 @@
 # The walk's light, worked out beforehand
 
-Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-bake like amazing quality light, you know, like shadows and maybe even ... rays of light that you can see through a slight haze", and "all really efficient and high frame rate". 24 December: "get it fully baked and high quality while preserving perf on the new renderer". It is in the sun of 21 June, 9:30. Visitors don't get it yet: on the Mac it showed small dark squares on the bridge and patches in rooms. `?fine=fair` in the address turns it on, another name reads another folder of `public/light/fine`. Only the list, `fair/fine.json`, is in the repo; the files lie at the home of the shapes. A page on localhost gets them through `tools/lightHome.mjs`, which keeps them in `.test/light-home`.
+Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-bake like amazing quality light, you know, like shadows and maybe even ... rays of light that you can see through a slight haze", and "all really efficient and high frame rate". 24 December: "get it fully baked and high quality while preserving perf on the new renderer". It is in the sun of 21 June, 9:30. Every visitor gets it. `?fine=` in the address leaves it out, and a name there reads another folder of `public/light/fine`. Only the list, `fair/fine.json`, is in the repo; the files lie at the home of the shapes. A page on localhost gets them through `tools/lightHome.mjs`, which keeps them in `.test/light-home`.
 
 ## How it is stored
 
@@ -23,7 +23,7 @@ A commit with `[trace walk light]` in its message starts "Trace the walk's light
     python3 tools/light/fine/square.py X Z RUN/part
     python3 tools/light/fine/join.py OUT RUN
 
-To publish: put the number of the run in `tools/publish/walk-light.txt` and commit with `[send walk light]`. The parts of that run are joined anew, and the files go to the bucket of the shapes, named by what is in them. The artifact `walk-light-list` of the sending run holds `fine.json`, the only file that goes in the repo. Take it from there: joined elsewhere, some pictures come out packed differently and get other names.
+To publish: put the number of the run in `tools/publish/walk-light.txt`, commit with `[mend walk light]`, put the number of that run in `walk-light-healed.txt` and commit with `[send walk light]`. After a trace of a few squares both lists get one more line and keep the older ones. The parts of those runs are joined anew and mended, and the files go to the bucket of the shapes, named by what is in them. The artifact `walk-light-list` of the sending run holds `fine.json`, the only file that goes in the repo. Take it from there: joined elsewhere, some pictures come out packed differently and get other names.
 
 ## What was measured
 
@@ -94,6 +94,13 @@ Our chestnuts carry 9 square metres of leaf over each square metre of ground. Tr
 - Grain shows most in deep shade, where the eye opens. The second filter (`settle`) stops at real edges of light and takes it off.
 - A picture on the card may be 8,192 rows tall and no more. Beyond that the store is silently not read.
 - Every sprinkle of sun between the leaves adds up to milk in the air. Only shafts a hand wide and more count.
+
+- Where two faces lie one behind the other in a cube, as folds of a curtain or a pier beside a wall, the tile may hold the hidden one, and small black squares show. `heal.py` looks at every square from where visitors stand, traces anew what they see and lists the spots that differ, `mended.py` puts them in. About two minutes a square on four cores. A commit with `[mend walk light]` does it for the whole run named in `walk-light.txt`; its own number then goes in `walk-light-healed.txt`, which the sending job reads.
+- Places to look from (`stands`) include the inside of thick walls and piers, where the ground goes on. A look from there finds black faces and writes them over good light. `heal.py` leaves such places out.
+- A small face without a tile showed the coarse light of the air between stored places, a checker of dark and pale. It now takes the light of whatever lies in the same cube.
+- Walls within 4 m of the eye take the edge of the sun from the crisp live map, and from 8 m on from the store (`fineSun` in `shadow.ts`). Fluting of 2 cm is finer than a spot of 5 cm and came out as dashes. Ground, grass, trunks, and all light of sky and bounces stay stored. Before the live maps can go, narrow trims near visitors need a finer layer.
+- Rooms with probes of their own keep that light (`inRoom` in `bounce.ts`): it knows their lamps and lifts them as an eye would, and they were judged by their photographs with it. The stored light made the Polish hall cold and grey.
+- Look at shop fronts and rooms close up on the finished fair. All views from afar were right while these faults were there.
 
 ## Leaves, chosen 24 December, not built
 

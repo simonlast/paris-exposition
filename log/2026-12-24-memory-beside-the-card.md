@@ -25,6 +25,9 @@
 - **The large shadow map** has two bytes a dot, but got four on the card, as WebGPU has another name for it. And three.js
   gives every shadow map a picture of colours that nobody reads; `onlyDepth` lets go of it. 256 + 64 to 128 MB.
 
+- **Lists of vertices that hold nothing** any more, as their shapes are in pieces, still had a whole row each: 769 of
+  64 KB. Now a single row is only as long as what it holds. 48 MB.
+
 ## Found on the way
 
 - When a list was too short for all, a piece that found no room took its place back after another had gone on behind it.

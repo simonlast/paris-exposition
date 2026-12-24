@@ -1135,6 +1135,17 @@ woodDepth.customProgramCacheKey = () => 'wood-depth'
 
 // The way treeHabit bends a tree, for a single point.
 export const bentPoint = (p: T.Vector3, habit: number) => bender(habit)(p)
+/**
+ * The farthest that any habit bends what lies in this ball, with a little more for the wind and for
+ * limbs kept round (roundWood).
+ */
+export function bendsAtMost(x: number, y: number, z: number, radius: number) {
+  const out = Math.hypot(x, z) + radius
+  const aside =
+    0.4 * Math.SQRT2 * T.MathUtils.smoothstep(y + radius, 1.5, 6) +
+    0.32 * out * T.MathUtils.smoothstep(out, 0.3, 2.6)
+  return Math.hypot(aside, T.MathUtils.smoothstep(out, 0.8, 4.5)) + 0.1
+}
 function bender(habit: number) {
   if (habit <= 0) return (p: T.Vector3) => p
   const [a, b, c, d] = [7.13, 13.71, 29.3, 53.9].map((k) => 6.283 * ((habit * k) % 1))
@@ -1256,6 +1267,8 @@ type Site = {
   habit: number
   size: number
   shown: number
+  /** How far away it is if it stands close by, out of the picture. */
+  beside: number
   /** A ball that holds all of it, however it bends. */
   ball: number[]
 }
@@ -1346,6 +1359,7 @@ export function plantCrowns(
         // The same leaves on a small plant are small, so judge it as if near.
         size: t.clipped || t.fir ? matrix.elements[5] : 1,
         shown: -1,
+        beside: -1,
       }
     })
     // The number of a bunch is sent as a float, which is whole up to 16.7 million.
@@ -1405,6 +1419,7 @@ export function plantCrowns(
       const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1)
       habits.setUsage(T.DynamicDrawUsage)
       stems.geometry.setAttribute('habit', habits)
+      stems.geometry.userData.bends = bendsAtMost
       // Not read by the leaves, which find their tree in the texture.
       leaves.instanceMatrix.meshPerAttribute = 1 << 22
       stems.instanceMatrix.array = leaves.instanceMatrix.array
@@ -1499,6 +1514,7 @@ export function plantCrowns(
           'habit',
           new T.InstancedBufferAttribute(new Float32Array(shown.map((site) => site.habit)), 1),
         )
+        mesh.geometry.userData.bends = bendsAtMost
         mesh.geometry.userData.massed = g !== limbs.get(airy ? 0.25 * 0.055 : 0.055)
         mesh.customDepthMaterial = m === bark ? woodDepth : crownDepth
         shown.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
@@ -1626,6 +1642,8 @@ export function plantCrowns(
 
   return (
     distanceTo: (box: T.Box3, centre: T.Vector3, reach: number, low: number) => number,
+    /** The same for trees close by that are out of the picture, or less than nothing for others. */
+    besideAt: (box: T.Box3, centre: T.Vector3, reach: number) => number,
     eye: T.Vector3,
     frustum: T.Frustum,
     zoom: number,
@@ -1654,8 +1672,10 @@ export function plantCrowns(
         const actual = distanceTo(site.box, site.centre, site.reach, site.low) / site.size
         // Also skips a frame whose camera is not yet a number.
         const shown = actual >= 0 ? actual : -1
-        if (site.shown !== shown) same = false
+        const beside = still ? site.beside : besideAt(site.box, site.centre, site.reach) / site.size
+        if (site.shown !== shown || site.beside !== beside) same = false
         site.shown = shown
+        site.beside = beside
       }
       if (same && !form.rough) continue
       form.rough = false
@@ -1681,7 +1701,19 @@ export function plantCrowns(
         return longer
       }
       for (const [n, site] of sites.entries()) {
-        const { matrix, hidden, habit, box, shown: actual } = site
+        const { matrix, hidden, habit, box, shown: actual, beside } = site
+        // Its wood is asked for before a turn of the head shows it. The card leaves it out until
+        // then. Otherwise a tree close by stood without its trunk for a second.
+        const stem = (i: number) => {
+          const { stems, habits, slots } = batches[i]
+          const slot = counts[i]++
+          if (slots[slot] === matrix) return
+          slots[slot] = matrix
+          stems.setMatrixAt(slot, matrix)
+          habits.array[slot] = habit
+          moved[i] = true
+        }
+        if (beside >= 0) stem(crownLevels.findIndex(({ to }) => beside <= to))
         if (actual < 0) continue
         // From the ground, the edge of a grove hides most of what is behind.
         const veiled =
@@ -1690,14 +1722,7 @@ export function plantCrowns(
             : 1
         const distance = actual * veiled
         const i = crownLevels.findIndex(({ to }) => distance <= to)
-        const { stems, habits, slots } = batches[i]
-        const slot = counts[i]++
-        if (slots[slot] !== matrix) {
-          slots[slot] = matrix
-          stems.setMatrixAt(slot, matrix)
-          habits.array[slot] = habit
-          moved[i] = true
-        }
+        if (beside < 0) stem(i)
         const f = Math.fround(crownShare(distance))
         if (row[n * 24 + 16] !== f) {
           row[n * 24 + 16] = f

@@ -8,6 +8,7 @@
 - The blocks have a store of their own now (`src/marquetry/shelf.ts`), one file of the browser's private disk, written and read by the worker that fetches them. 4,000 blocks of 32 KB took 100 ms to write and 18 ms to read. The Cache API took 1,500 and 630, IndexedDB 610 and 230.
 - Each block has a sum, so one that the disk did not get whole is fetched again. At 1.5 GB it begins anew. Without such files, or in a second tab, blocks are fetched each time.
 - The rough shapes of the whole fair, 150 MB, come ahead in whole files. They go into the same store, block by block, and a file that is there whole counts as fetched. Tried with the worker alone in Chrome: the second visit asked for nothing at all, neither ahead nor for 281 steps. Left as they were, they would have gone into Chrome's store, where the blocks no longer look.
+- On the Mac mini the store always opened. Two cases were wrong and are mended. A second tab, or a browser without such files, fetched 450 MB again at each visit, as parts went past Chrome's store too. They only do so now while the store of our own takes them. And with a full disk whole files went on coming for nothing, 785 MB with 100 MB of room. That stops now at the first write that fails, and what is there can still be read.
 
 ## Did not work
 
