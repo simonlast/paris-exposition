@@ -1353,7 +1353,7 @@ export function plantCrowns(
         mesh.boundingSphere = extent.getBoundingSphere(new T.Sphere())
         scene.add(mesh)
       }
-      leaves.userData.trees = trees
+      Object.assign(leaves.userData, { trees, crown })
       leaves.name = `Trees ${form} · ${blade}`
       stems.name = `Trees ${form} · wood`
       return { leaves, stems, habits, sent: 0, slots: new Array<T.Matrix4 | undefined>(sites.length) }

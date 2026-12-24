@@ -56,10 +56,20 @@ export const skyExposure = `
     #endif
     vec3 legacyDiffuse=reflectedLight.indirectDiffuse*diffuseSky*vec3(.975,1.02,1.11);
     #if defined(BOUNCE)&&!defined(CROWN_LIGHT)
-      float covered;
-      vec3 mirrored;
-      vec3 gaze=reflect(-geometryViewDir,normal)*mat3(viewMatrix);
-      vec4 traced=indirectLight(skyPoint,probeN,gaze,material.roughness,covered,mirrored);
+      float covered=1.;
+      vec3 mirrored=vec3(1.);
+      vec4 traced=vec4(0.,0.,0.,1.);
+      bool asks=true;
+      #ifdef FINE_READ
+        // Where the light was traced ahead, only something smooth still asks the volume what it
+        // mirrors. On rough stone the light that falls on it stands for that.
+        asks=fineKnown<1.||material.roughness<=.55;
+        mirrored=min(vec3(1.),fineGot.rgb/${openSky});
+      #endif
+      if(asks){
+        vec3 gaze=reflect(-geometryViewDir,normal)*mat3(viewMatrix);
+        traced=indirectLight(skyPoint,probeN,gaze,material.roughness,covered,mirrored);
+      }
       // The half-metre field sharpens the coarser traced visibility.
       float tracedDetail=mix(1.,clamp((openness*1.1+.09)/(traced.a+.09),.42,1.35),skyMix);
       float openShare=probeN.y>.3 ? traced.a*tracedDetail : traced.a*mix(1.,tracedDetail,.5);
@@ -73,6 +83,9 @@ export const skyExposure = `
       // The clear sky is brighter around the sun.
       vec3 skyIrradiance=${openSky}*indirectScale.x*openShare*(1.+.34*dot(probeN,solarDirection));
       vec3 indirect=(plainSky(skyIrradiance)+plainBounce(traced.rgb*bounceTint)*indirectScale.y)*BRDF_Lambert(material.diffuseColor);
+      #ifdef FINE_READ
+        indirect=mix(indirect,fineGot.rgb*fineRelief(normal*mat3(viewMatrix),geometryNormal*mat3(viewMatrix))*BRDF_Lambert(material.diffuseColor),fineKnown);
+      #endif
       #ifdef USE_AOMAP
         indirect*=ambientOcclusion;
       #endif
