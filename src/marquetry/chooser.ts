@@ -1,6 +1,6 @@
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
-import type { Bends, Placed } from './aim.ts'
+import type { Bends, Stood } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
@@ -2101,7 +2101,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
      * vertex where the shape has it, and a vertex begins with that place in three floats.
      * With `still`, triangles that make no dot are left out, unless the shader moves them.
      */
-    add(some: { copy: Placed; item: number }[], opaque = false, still?: Still) {
+    add(some: { copy: Stood; item: number }[], opaque = false, still?: Still) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
       solid[group] = opaque
@@ -2131,9 +2131,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const real = copies.real(),
         whole = copies.whole(),
         list = pairs.whole()
-      some.forEach(({ copy: { place: m, most: size, base }, item }, i) => {
+      some.forEach(({ copy: { rows, most: size, base }, item }, i) => {
         const n = 16 * (at + i)
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) real[n + 4 * r + c] = m[4 * c + r]
+        for (let k = 0; k < 12; k++) real[n + k] = rows[k]
         real[n + 12] = size
         real[n + 13] = base
         whole[n + 14] = (group | (hows[i] << 16)) >>> 0
