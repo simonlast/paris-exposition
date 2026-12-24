@@ -1033,9 +1033,11 @@ function parcelOf(
       if (!sheet || sheet.texture) continue
       const { data } = sheet
       const texture = gl.createTexture()!
-      const step = 4 * across
+      // One row need not be a whole one, and most hold nothing once their shapes are in pieces.
+      const wide = Math.max(1, Math.min(across, data.length / 4))
+      const step = 4 * wide
       state.bindTexture(gl.TEXTURE_2D, texture)
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, across, Math.max(1, data.length / step))
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, wide, Math.max(1, data.length / step))
       for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
         gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
       sheet.texture = new T.ExternalTexture(texture)
@@ -1054,7 +1056,7 @@ function parcelOf(
             0,
             0,
             at / step,
-            across,
+            wide,
             count / step,
             RGBA_INTEGER,
             UNSIGNED_INT,
@@ -2514,10 +2516,10 @@ export function* joining(
             }
           const index = geometry.index!.array as Uint32Array
           geometry.setIndex(new T.BufferAttribute(index.slice(0, Math.max(3, corners)), 1))
-          const line = 4 * across
+          const texels = Math.max(1, vertices * sheet.layout.texels)
           sheet.data = sheet.data.slice(
             0,
-            line * Math.max(1, Math.ceil((vertices * sheet.layout.texels) / across)),
+            4 * (texels < across ? texels : across * Math.ceil(texels / across)),
           )
         }),
       )
