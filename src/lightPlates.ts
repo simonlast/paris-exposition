@@ -38,11 +38,16 @@ async function picture(url: string) {
 
 // Undefined until the plate is there. The view is asked for again once it is.
 export function lightPlate(id: string): LightPlate | undefined {
-  if (!(traced as string[]).includes(id)) return
+  const mark = (traced.photos as Record<string, string>)[id]
+  if (mark === undefined) return
   const held = kept.get(id)
   if (held) return typeof held === 'string' ? undefined : held
   kept.set(id, 'coming')
-  const at = (part: string) => picture(file(`./light/plates/${id}-${part}.webp`))
+  // Named by what is in them where they lie beside the shapes, or else a file of the site.
+  const at = (part: string) =>
+    picture(
+      mark ? `${traced.home}${id}-${mark}-${part}.webp` : file(`./light/plates/${id}-${part}.webp`),
+    )
   Promise.all([at('sky'), at('sun'), at('depth')])
     .then(([sky, sun, depth]) => {
       // One photograph is looked at at a time.

@@ -34,7 +34,9 @@ A photograph is a still picture, so its light is traced ahead, dot by dot, for i
     CHROME=/opt/pw-browsers/chromium node tools/light/plate/draw.mjs .test/plates A45530
     python3 tools/light/plate/trace.py .test/plates A45530
 
-Trace a photograph again when something in its picture, or something that shades it, has moved: a thing that stands where the plate has none takes the light of its nearest neighbour, which shows as ghosts of the old shapes. `.github/workflows/plates.yml` does all photographs on free Linux machines: commit with `[trace photographs]` in the message, then fetch the artifact `plates`.
+What the scene draws ready lit, such as water, is marked in red in the depth file and only made a little darker.
+
+Trace a photograph again when something in its picture, or something that shades it, has moved: a thing that stands where the plate has none takes the light of its nearest neighbour, which shows as ghosts of the old shapes. `.github/workflows/plates.yml` does all photographs on free Linux machines: commit with `[trace photographs]` in the message, then fetch the artifact `plates` and commit its `src/lightPlates.json`. The files themselves, about 170 MB for all, go to the bucket beside the shapes, named by what is in them.
 
 ## Checking against exact light
 
