@@ -10,6 +10,16 @@ Merging to main publishes. Nothing is checked twice, and nothing depends on one 
 
 A release that changes only notes, tests or tools does not touch the site.
 
+## Batches
+
+Since 24 December 2026 Simon wants the most output over a day, so finished work goes out in a few large releases. A shadow map from the Mac, cut shapes and a round of measuring cost the same for one change as for ten.
+
+- A batch has a closing time. What isn't handed over by then goes into the next, and nothing waits for it.
+- Each part is its own commit, so that one fault doesn't hold up the rest.
+- Owners check their part in the cloud. The Mac mini gets the joined batch, once.
+- Only what mends something broken on the live site goes out alone.
+- Don't put `[skip ci]` on the last commit of a pull request: GitHub then runs none of its checks.
+
 ## Who may publish
 
 Any thread can publish its own finished work this way when it touches one place and needs no new bounced light: join, look at the built copy, open a pull request, and merge when it is green. Tell the release thread before you merge. If main moved while your checks ran, join and check again before merging. Work that touches several places, or moves buildings or trees, still goes to the release thread, which bakes the light once for all of it. Small releases are better than large ones: they clash less, and a fault is easy to find and to take back.

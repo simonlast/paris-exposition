@@ -62,7 +62,7 @@ test('Shapes share a fixed room, and what is near is fine wherever the eye goes'
     assert.ok(tight.store.used <= 2 ** 20)
   }
   // It comes to rest, and is fine again once there is less to see.
-  for (let i = 0; i < 80; i++) tight.look(-130)
+  for (let i = 0; i < 40; i++) tight.look(-130)
   const { version } = tight.store
   for (let i = 0; i < 40; i++) tight.look(-130)
   assert.ok(tight.store.version - version < 4)
@@ -74,13 +74,12 @@ test('Shapes share a fixed room, and what is near is fine wherever the eye goes'
 
 test('Pieces that come later are asked for once, and one that is lost is asked for again', async () => {
   let asked = 0,
-    fail = false
+    fail = true
   const late = await row(64 * 2 ** 20, async (from, to) => {
     asked++
     if (from && fail) throw Error('lost')
     return body.subarray(from, to)
   })
-  fail = true
   const simple = late.look(3)
   late.look(3)
   const before = asked
