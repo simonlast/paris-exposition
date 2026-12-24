@@ -1,3 +1,4 @@
+import { cutting } from '../renderer/cutting.ts'
 import { flowers, horticulture } from '../albert/horticulture.ts'
 import { insulatedBeds, insulatedHouse } from '../albert/insulated.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
@@ -475,6 +476,10 @@ export function castForm(name: CoursForm): Casting[] {
     return { finish, geometry, matrix }
   })
 }
+// Among the wares stand shelves and panels of up to ten metres, which everybody would see come.
+// In pieces they cost little from afar, so they stay. The rest is cups, glasses and leaves.
+const waresReach = (finish: Finish) =>
+  !cutting ? 26 : ['wood', 'plaster', 'cloth', 'stucco'].includes(finish) ? 0 : 80
 const nailNames = new Set<string>(nailForms.map(({ name }) => name))
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
@@ -523,7 +528,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
       const reach =
         goodsReach[name] ??
         (name === 'Élégance leaves' ? 24 : undefined) ??
-        (name === 'Autriche wares' || name === 'Autriche show wares' ? 26 : undefined) ??
+        (name === 'Autriche wares' || name === 'Autriche show wares' ? waresReach(finish) : undefined) ??
         (nailNames.has(name) ? nailReach : 0)
       if (!reach) {
         scene.add(mesh)

@@ -32,7 +32,7 @@ function box(x: number, y: number, z: number, w: number, r: () => number) {
     if (r() > 0.25)
       over.push({ x: q, y: y + 0.18, z: z + 0.24, size: 0.7 + 0.6 * r(), turn: 0.8 * (r() - 0.5) })
   grow('pelargonium', up)
-  grow('ivy', over)
+  grow('trailer', over)
 }
 
 export function francheGarden() {
