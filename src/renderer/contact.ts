@@ -41,7 +41,7 @@ export const look = {
 }
 
 // How much of the sun a metre of dusty air throws aside.
-const dust = 0.01
+const dust = 0.006
 
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
