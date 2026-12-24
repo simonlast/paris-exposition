@@ -2058,6 +2058,8 @@ export function* joining(
     if (going) return at.copy(going.to)
     return at.addScaledVector(soon.step, 40)
   }
+  // Whether nobody sees the pictures yet.
+  let unseen = false
   // What stands around the eye comes too, once it has all that is in view. If it moves far,
   // what is missing there comes already on the way, behind what is missed now.
   function lookAhead(eye: T.Camera) {
@@ -2071,7 +2073,7 @@ export function* joining(
       shown: all.showing(eye.layers).bits,
     }
     chooser!.about(look)
-    if (store!.crowded()) return
+    if (unseen || store!.crowded()) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
   }
@@ -2567,6 +2569,11 @@ export function* joining(
       store?.load(4e6, 2)
       lookAhead(visitor)
       gl.flush()
+    },
+    /** Whether nobody sees the pictures yet. Then nothing comes that can wait for the open door. */
+    unseen(so: boolean) {
+      unseen = so
+      chooser?.unseen(so)
     },
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
     surrounded: () => !chooser || chooser.surrounded(),
