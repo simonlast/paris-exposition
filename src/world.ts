@@ -267,10 +267,8 @@ export async function world(
   ]
   const stale: (() => void)[] = []
   let siteWaits = false
-  // Whether anybody sees what is drawn. A photograph's view waits until it is complete, but
-  // no longer than so many milliseconds.
+  // Whether anybody sees what is drawn. A photograph's view waits until it is complete.
   let shown = true
-  const patience = 25_000
   // Goes on with the large shadow map where it falls into a photograph, and tells whether
   // something is left to do there. The city around the fair stays as it is until later.
   function stepShade() {
@@ -584,9 +582,8 @@ export async function world(
     // The large map gets its shapes a part at a time, once the view has its own.
     siteWaits =
       !(lens && shaded) &&
-      (lens && !shown
-        ? rough() || stepShade()
-        : stepSite(renderer, scene, camera.position, joined?.partOf, !rough()))
+      ((lens && !rough() && stepShade()) ||
+        stepSite(renderer, scene, camera.position, joined?.partOf, !rough()))
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
@@ -768,15 +765,22 @@ export async function world(
     }
     library.ahead(150e6)
   }
-  // Whether a photograph's view has all that shows in it. What is missing comes by and by, and
-  // to see it come is no pleasure, so nobody sees that view before.
+  // Whether a photograph's view may be seen: once nothing in it will change that anyone would
+  // notice. What can't be told to end, such as the last fine steps where there is little room,
+  // gets a moment and no more. Only a view that is plainly broken or waits for its light may
+  // take longer, on a slow line.
   const whole = (id: string) => {
-    if (stills < (library ? answers : 1) || rough()) return false
-    // The last small steps come within a moment, unless there is no room for them.
-    smooth ??= performance.now()
-    if (library && joined?.told()?.missed && performance.now() - smooth < 2000) return false
-    if (siteWaits || mirrorsWait || unsharp || poolsLeft || stale.length) return false
-    return !(kept && !kept.sharpest()) && !lightComes(id)
+    if (stills < (library ? answers : 1)) return false
+    const told = library && joined?.told()
+    const now = performance.now()
+    const broken = !!told && told.rough > 0.02 * told.seen
+    if (broken || lightComes(id)) return now - since > 12_000
+    if (rough()) return now - since > 3000
+    smooth ??= now
+    const last = !!told && told.missed > 0
+    if (last || siteWaits || mirrorsWait || unsharp || poolsLeft || (kept && !kept.sharpest()))
+      return now - smooth > 800
+    return true
   }
   // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
   // of its pieces are there.
@@ -795,13 +799,10 @@ export async function world(
       shown = !lens
     }
     last = here
-    // Once only shadows are missing the picture need not be drawn for each step of them.
-    const drew = shown || !siteWaits || stills < answers || rough()
-    if (drew) draw(...now)
-    else siteWaits = stepShade()
+    draw(...now)
     if (!shown) {
       joined?.store()?.load(64e6)
-      shown = (drew && whole(lens!.id)) || performance.now() - since > patience
+      shown = whole(lens!.id)
     }
     if (!library && shown) return
     if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
