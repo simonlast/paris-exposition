@@ -101,13 +101,14 @@
     }
     return pass
   }
-  /** Shadows and mirrors wait while `blind`, and are all drawn anew after it. */
+  /** Shadows wait while `blind`, and are all drawn anew after it, as mirrors are. */
   soft.hold = (joined) => {
     const { recast, mirrorsLate } = joined
     let owed = 0,
       dim = 0
     joined.recast = () => !soft.blind && (owed-- > 0 || recast())
-    joined.mirrorsLate = () => !soft.blind && (dim-- > 0 || mirrorsLate())
+    // Mirrors stay empty while blind, but tell what they need, or nothing gets finer again.
+    joined.mirrorsLate = () => (!soft.blind && dim-- > 0) || mirrorsLate()
     soft.open = () => {
       soft.blind = false
       owed = dim = 1
