@@ -28,7 +28,6 @@ import { sunOnly } from './renderer/cast'
 import { housed, prepareCasterPrograms, streetShadows } from './renderer/shadow'
 import { closeGround, reflectedGround } from './ground'
 import * as T from 'three'
-import { again } from './arrive.ts'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { poolPictures } from './renderer/around.ts'
@@ -58,7 +57,8 @@ import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
 import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
-import { unzip } from './workshop/stored'
+import { again, unzip } from './arrive.ts'
+import { unzipBeside } from './beside.ts'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
 import { openSmall } from './renderer/pictures'
@@ -96,19 +96,31 @@ export async function world(
   const leanly = !!core && !!lean.length && !probe?.full
   const workshop = openWorkshop(undefined, leanly ? { files: lean } : {})
   if (leanly) expectShapes(workshop.unpacked)
-  // Shapes that were cut when the site was built. Whatever is missing there is cut here.
-  const opened =
-    core && pieces.length
-      ? unzip(pieces[0]).then(async (first) => {
-          const { reads, ahead } = readingApart(pieces, first)
-          const library = await openLibrary(async (i) => (i ? unzip(pieces[i]) : first), { reads })
-          return { ...library, ahead }
-        })
-      : undefined
   if (opening) {
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
   }
+  // Building can't begin without these, so they have the line to themselves at first. A file
+  // that can come while the page builds waits for them.
+  const begins = Promise.all([streetMaterials(), loadGilding(), loadForms(), loadFloor(), loadCity()])
+  const fair = Promise.all([
+    again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
+    loadReliefs(),
+    again(loadCloth),
+  ])
+  const carved = loadSculpture(opening, lightStatues)
+  const behind = <R>(get: () => Promise<R>) => begins.then(get)
+  // Shapes that were cut when the site was built. Whatever is missing there is cut here.
+  const opened = behind(async () => {
+    if (!core || !pieces.length) return
+    const first = await unzipBeside(pieces[0])
+    const { reads, ahead } = readingApart(pieces, first)
+    const library = await openLibrary(async (i) => (i ? unzip(pieces[i]) : first), { reads })
+    return { ...library, ahead }
+  })
+  const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceURL)]))
+  // Whoever waits for them hears what went wrong. Until then nobody else need complain.
+  for (const one of [begins, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const over = byWebGPU ? await openCard(canvas) : undefined
@@ -124,22 +136,9 @@ export async function world(
     renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
-  const [finishes, visibility, leaves, shelter, bounce, gilding, install, , , , casts] =
-    await Promise.all([
-      streetMaterials(),
-      again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
-      foliageTexture(renderer),
-      loadShelter(shelterURL),
-      loadBounce(bounceURL),
-      loadGilding(),
-      reverse ? null : loadLighting(),
-      loadForms(),
-      loadCity(),
-      loadReliefs(),
-      loadSculpture(opening, lightStatues),
-      again(loadCloth),
-      loadFloor(),
-    ])
+  const green = foliageTexture(renderer)
+  green.catch(() => {})
+  const [[finishes, gilding], install] = await Promise.all([begins, reverse ? null : loadLighting()])
   probe?.end()
   probe?.begin('setup')
   const contact = contactPass()
@@ -205,12 +204,14 @@ export async function world(
   const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
   const { updateLamps, selectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
+  const [visibility] = await fair
   const passageSun = passageLight(landing, capitalMeshes)
   const detailSun = shopLighting(scene, finishes, visibility as ArrayBuffer)
   probe?.end()
   probe?.begin('workshop wait')
   // Whoever has lost the line hears it now, not after the pavilions are built as well.
-  await Promise.all([workshop.done, iron.arrived(), leaves.limbs])
+  const leaves = await green
+  const [casts] = await Promise.all([carved, workshop.done, iron.arrived(), leaves.limbs])
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   const statues = sculpture(scene, casts)
@@ -225,6 +226,9 @@ export async function world(
   scene.add(...jets.meshes)
   const aroundPools = poolPictures(scene)
   drawAlike(scene)
+  probe?.begin('volumes wait')
+  const [shelter, bounce] = await volumes
+  probe?.end()
   air.bind(scene, shelter, bounce)
   const previous = new T.Matrix4()
   const frustum = new T.Frustum(),
