@@ -1,7 +1,8 @@
-import { daylight } from '../daylight.ts'
+import { daylight, globalLook } from '../daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { beamsPass } from './beams.ts'
+import { fineName } from './fine.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -38,7 +39,7 @@ export const look = {
 }
 
 // How much of the sun a metre of dusty air throws aside.
-const dust = 0.006
+const dust = 0.01
 
 // Screen-space contact shading for small reveals the sun map doesn't resolve.
 // Reconstruct metric camera-space positions, including the plate's lens shift.
@@ -146,6 +147,8 @@ export function contactPass() {
     eye: { value: new T.Vector3() },
     beams: { value: null as T.Texture | null },
     beaming: { value: 0 },
+    // Exposure of the one global look. It stays off until the traced light is there.
+    plated: { value: fineName ? globalLook.exposure : 0 },
   }
   const beams = beamsPass(uniforms)
   if (beams) uniforms.beams.value = beams.texture
@@ -160,7 +163,7 @@ export function contactPass() {
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `varying vec2 st;uniform sampler2D frame,steady,zBuffer;
    uniform highp sampler2D shade;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp,beaming;uniform sampler2D beams;uniform mat3 turned;uniform vec3 eye;
+   uniform float recession,crisp,beaming,plated;uniform sampler2D beams;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${contactShade}
    ${squeezing}
@@ -213,6 +216,19 @@ export function contactPass() {
    // The same film for the walk and the photographs. Around the tone that stays put,
    // light and shade part by a power, half of it by brightness and half by colour,
    // or deep shade turns gaudy.
+   // The film of the one global look: almost straight, a short foot, a shoulder below white.
+   vec3 shoulder(vec3 y){
+    const float knee=${globalLook.knee.toFixed(3)},room=${(globalLook.white - globalLook.knee).toFixed(3)};
+    return mix(y,knee+room*(1.-exp((knee-y)/room)),step(knee,y));
+   }
+   vec3 printed(vec3 c){
+    c*=vec3(${globalLook.balance.map((v) => v.toFixed(3))});
+    float light=max(dot(c,vec3(.2126,.7152,.0722)),1e-6);
+    float y=.18*pow(light/.18,${globalLook.gamma.toFixed(3)});
+    y*=y/(y+${globalLook.foot.toFixed(5)});
+    c*=y/light;
+    return clamp(mix(shoulder(c),c*(shoulder(vec3(y)).x/y),${globalLook.keep.toFixed(3)}),0.,1.);
+   }
    vec3 develop(vec3 c){
     const vec3 grey=vec3(.2126,.7152,.0722);
     const float turn=${look.turn.toFixed(3)},knee=${look.knee.toFixed(3)};
@@ -269,15 +285,15 @@ export function contactPass() {
     vec3 c=gain*iris*mix(source,rgb,strength);
     if(walk>0.){
      // A wide open eye would turn the veil into fog.
-     c=mix(c,gain*iris*min(veil(),vec3(2.5)),.03/iris);
-     c+=dazzle();
+     c=mix(c,gain*iris*min(veil(),vec3(2.5)),plated>0.?.006:.03/iris);
+     if(plated<=0.)c+=dazzle();
      vec2 q=st-.5;
      c*=1.-.32*dot(q,q);
     }
-    vec3 plate=develop(c);
+    vec3 shown=plated>0.&&walk>0.?printed(c*plated):develop(c);
     // Under one display level. Prevents bands across the sky.
-    if(walk>0.)plate+=(seed-.5)*.0028*sqrt(plate);
-    gl_FragColor=vec4(plate,1.);
+    if(walk>0.)shown+=(seed-.5)*.0028*sqrt(shown);
+    gl_FragColor=vec4(shown,1.);
     #include <colorspace_fragment>
    }`,
     }),

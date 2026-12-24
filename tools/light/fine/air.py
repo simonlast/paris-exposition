@@ -15,7 +15,7 @@ n = np.round((hi - lo) / h).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.
 with mp.get_context('fork').Pool(4) as pool: v = np.concatenate(pool.map(look, [(g[a:a + 40000], a, h) for a in range(0, len(g), 40000)], chunksize=1)).reshape(n)
 about = gaussian_filter(v, 1.6 / h, mode='nearest')
 # Single sprinkles between leaves add up to a milky veil. Only shafts a hand wide and more count.
-q = np.clip((gaussian_filter(v, .3 / h, mode='nearest') - .07) / .33, 0, 1); v = v * q * q * (3 - 2 * q)
+q = np.clip((gaussian_filter(v, .3 / h, mode='nearest') - .12) / .4, 0, 1); v = v * q * q * (3 - 2 * q)
 kept = v * np.clip((1 - about - .42) * 2.2, 0, 1)
 rim = np.ones(n, 'f4')
 for i in (0, 2): 

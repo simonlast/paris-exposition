@@ -76,6 +76,28 @@ def spread(T, ok, turns):
         if not new.any(): break
         T[new] = acc[new] / w[new][:, None]; o |= new
     return T
+def peek(job):
+    p, n, seed = job; rng = np.random.default_rng(seed); back = np.zeros(len(p), 'f4')
+    for _ in range(12):
+        d = scatter(n, rng); k = C.scene.run(p, d, output=1)['primID']; hit = np.flatnonzero(k >= 0); t = C.tris[k[hit]]
+        m = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); back[hit] += ((m * d[hit]).sum(1) > 0) & (C.leaf[k[hit]] == 0)
+    return back / 12
+def inside(p, n, light):
+    """Spots that get no light, or little and look at the back of other faces: a bough is a tube, open at its end."""
+    out = light < .002; k = np.flatnonzero(~out & (light < .3)); q, m = p[k].astype('f4'), n[k].astype('f4')
+    with mp.get_context('fork').Pool(4) as pool: back = np.concatenate(pool.map(peek, [(q[a:a + 20000], m[a:a + 20000], a) for a in range(0, len(k), 20000)], chunksize=1))
+    out[k] = back > .4; return out
+def unbury(z, ok, dark):
+    """Spots inside wood that another bough covers got no light at all. They take their neighbours', and a
+    tile without any other goes, so that the live light stands there. `dark` says which spots those are."""
+    good = ok & ~dark; z = dict(z); T = z['T'].astype('f4'); hurt = (ok & dark).any((1, 2)); stay = good.any((1, 2))
+    T[hurt] = spread(T[hurt] * good[hurt][..., None], good[hurt], 14)
+    if 'crossed' in z:
+        k = z['crossed']; near = np.rint(np.arange(29) / 4).astype(int); m = np.flatnonzero(hurt[k] & stay[k]); f = z['sun'].copy()
+        bad = dark[k[m]][:, near][:, :, near]; f[m] = np.rint(spread(f[m].astype('f4')[..., None] * ~bad[..., None], ~bad, 56)[..., 0]).astype('u1')
+        on = stay[k]; z['crossed'], z['sun'] = (np.cumsum(stay) - 1)[k[on]], f[on]
+    z['ids'], z['rim'], z['T'] = z['ids'][stay], z['rim'][stay], T[stay].astype('f2')
+    print('buried spots in', hurt.sum(), 'tiles,', (~stay).sum(), 'of them whole', flush=True); return z
 def disc(job):
     p, n, wide, seed, rays = job; rng = np.random.default_rng(seed); e = np.zeros(len(p), 'f4')
     u = np.cross(n, np.where(np.abs(n[:, 1:2]) < .9, [[0, 1, 0]], [[1, 0, 0]])); u /= np.linalg.norm(u, axis=1)[:, None]; v = np.cross(n, u)
@@ -111,11 +133,15 @@ if __name__ == '__main__':
     deep = ((at.reshape(-1, 64, 3)[np.arange(len(ids))[:, None], np.arange(64)[None], ax[:, None]]) - (lo[ax] + c[np.arange(len(ids)), ax] * N * h)[:, None])
     deep = np.where(ok.reshape(-1, 64), deep, np.nan); rim = np.stack([np.nanmin(deep, 1), np.nanmax(deep, 1)], 1).astype('f4')
     p = at[ok] + nn[ok] * .012
-    s, sky, back = many(p, nn[ok], paths, tell='trace')
-    np.savez(out[:-4] + '-raw', s=s.astype('f2'), sky=sky.astype('f2'), back=back.astype('f2'))
+    s, sky, back, ways = many(p, nn[ok], paths, tell='trace')
+    np.savez(out[:-4] + '-raw', s=s.astype('f2'), sky=sky.astype('f2'), back=back.astype('f2'), ways=ways.astype('f2'))
+    seen = ~inside(p, nn[ok], np.maximum(sky.max(1), back.max(1)) + s)
     C.scene = C.tris = C.albedo = C.leaf = None; C.embreeMesh.kept.clear()
-    e = smooth(p, nn[ok], np.concatenate([sky, back], 1), max(.06, 2.2 * h), 16); e = settle(p, nn[ok], e)
-    T = np.zeros((len(ok), 7), 'f4'); g = nn[ok] @ S; T[ok, 0] = np.where(g > .02, s / np.maximum(g, .02), 0).clip(0, 1); T[ok, 1:] = e
-    T = spread(T.reshape(-1, 8, 8, 7), ok.reshape(-1, 8, 8), 7)
-    np.savez(out, ids=ids, dims=dims, lo=lo, h=h, rim=rim, T=T.astype('f2'))
+    q, m = p[seen], nn[ok][seen]; e = np.zeros((len(p), 6), 'f4')
+    e[seen] = settle(q, m, smooth(q, m, np.concatenate([sky, back], 1)[seen], max(.06, 2.2 * h), 16))
+    turn = np.zeros_like(ways); turn[seen] = smooth(q, m, ways[seen], .2, 24)
+    T = np.zeros((len(ok), 10), 'f4'); g = nn[ok] @ S; T[ok, 0] = np.where(g > .02, s / np.maximum(g, .02), 0).clip(0, 1); T[ok, 1:7] = e; T[ok, 7:] = turn
+    dark = np.zeros(len(ok), bool); dark[ok] = ~seen; ok = ok.reshape(-1, 8, 8)
+    T = spread(T.reshape(-1, 8, 8, 10), ok, 7)
+    np.savez(out, **unbury(dict(ids=ids, dims=dims, lo=lo, h=h, rim=rim, T=T), ok, dark.reshape(-1, 8, 8)))
     load(keep); C.stone = (np.abs(C.albedo - np.array([.36, .32, .26])).max(1) < .004); edges(out)

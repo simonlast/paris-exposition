@@ -13,12 +13,22 @@ PASS = np.array([[0, 0, 0], [1.1, 1.3, .6], [1, 1, 1], [0, 0, 0]], 'f4')
 side = np.cross(S, [0, 1, 0]).astype('f4'); side /= np.linalg.norm(side)
 rise = np.cross(side, S).astype('f4')
 BOUNCES = 6
+# Our crowns are drawn with 9 square metres of leaf over each of ground, and the shade under
+# them came out nearly black. On A46147S and A46201 the ground of the groves shows clearly, so
+# the light meets four leaves in ten. The drawn shadows leave some out for the same reason.
+LEAVES = .4
 def load(keep):
     global tris, albedo, leaf, scene
     k = np.load(keep)
     tris = np.memmap(SRC + '/positions.bin', 'f4', 'r').reshape(-1, 3, 3)[k]
     albedo = np.memmap(SRC + '/colours.bin', 'u1', 'r').reshape(-1, 3)[k].astype('f4') / 255
     leaf = np.memmap(SRC + '/leaves.bin', 'u1', 'r')[k]
+    high = np.flatnonzero((leaf == 1) & (tris[:, 0, 1] > 2.5))
+    # The triangles of a leaf share their first corner. Its place decides, so that every run agrees.
+    spot = np.round(tris[high, 0] * 1000).astype('i8') @ np.array([73856093, 19349663, 83492791])
+    stays = np.ones(len(tris), bool)
+    stays[high] = (spot.astype('u8') * np.uint64(11400714819323198485) >> np.uint64(40)) / 2**24 < LEAVES
+    tris, albedo, leaf = tris[stays], albedo[stays], leaf[stays]
     scene = embreeMesh.open_scene(tris)
     scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'), query='OCCLUDED')
 def sunlight(p, n, rng):
@@ -38,13 +48,18 @@ def facing(prim, d):
     m /= np.maximum(1e-12, np.linalg.norm(m, axis=1))[:, None]
     m[(m * d).sum(1) > 0] *= -1
     return m
-def add(out, who, v):
+def tally(out, who, v):
     for c in range(v.shape[1]): out[:, c] += np.bincount(who, v[:, c], len(out)).astype('f4')
 def trace(job):
-    """direct sun (cosine), light of a white sky and of a white sun after bounces."""
+    """Direct sun (cosine), light of a white sky and of a white sun after bounces, and which way the light
+    comes from: the mean direction of its paths, each by its brightness. Straight ahead only is left out."""
     p, n, seed, paths = job
     rng = np.random.default_rng(seed)
-    direct = np.zeros(len(p), 'f4'); fs = np.zeros((len(p), 3), 'f4'); fb = np.zeros_like(fs)
+    direct = np.zeros(len(p), 'f4'); fs = np.zeros((len(p), 3), 'f4'); fb = np.zeros_like(fs); ways = np.zeros_like(fs)
+    luma = np.array([.2126, .7152, .0722], 'f4'); skies, suns = SKY * luma, SUN * luma
+    def add(out, who, v):
+        tally(out, who, v)
+        tally(ways, who, begun * (v @ (skies if out is fs else suns))[:, None])
     rep = 8
     for _ in range(max(1, paths // rep)):
         q, m, who = np.repeat(p, rep, 0), np.repeat(n, rep, 0), np.repeat(np.arange(len(p)), rep)
@@ -52,16 +67,17 @@ def trace(job):
         w = np.ones((len(q), 3), 'f4')
         for bounce in range(BOUNCES):
             d = scatter(m, rng)
+            if bounce == 0: begun = first = d
             hit = scene.run(q, d, output=1); prim, far = hit['primID'], hit['tfar']
             miss = prim < 0; up = miss & (d[:, 1] > 0)
-            add(fs, who[up], w[up] * (1 + .51 * (d[up] @ S))[:, None])
+            begun = first[up]; add(fs, who[up], w[up] * (1 + .51 * (d[up] @ S))[:, None])
             low = miss & ~up
             if low.any():
-                add(fs, who[low], w[low] * .35); add(fb, who[low], w[low] * .35 * S[1])
+                begun = first[low]; add(fs, who[low], w[low] * .35); add(fb, who[low], w[low] * .35 * S[1])
             k = np.flatnonzero(~miss)
             if not len(k): break
             prim, d = prim[k].astype('i8'), d[k]
-            m = facing(prim, d); q = q[k] + d * far[k, None]; who = who[k]
+            m = facing(prim, d); q = q[k] + d * far[k, None]; who = who[k]; first = begun = first[k]
             paint, lf = albedo[prim].copy(), leaf[prim]
             green = (lf == 1) | (lf == 2); through = green & (rng.random(len(k)) < .5)
             paint[green] *= 2; paint[through] *= PASS[lf[through]]; m[through] *= -1
@@ -70,10 +86,11 @@ def trace(job):
             add(fb, who, w * sunlight(q, m, rng)[:, None])
             if bounce > 0:
                 keep = np.clip(w.max(1) * 1.5, .05, 1); on = rng.random(len(k)) < keep
-                q, m, who, w = q[on], m[on], who[on], w[on] / keep[on, None]
+                q, m, who, w, first = q[on], m[on], who[on], w[on] / keep[on, None], first[on]
                 if not len(q): break
     c = max(1, paths // rep) * rep
-    return direct / c, fs / c, fb / c
+    ways = ways / np.maximum(1e-9, (fs @ skies + fb @ suns))[:, None]
+    return direct / c, fs / c, fb / c, ways - n * (ways * n).sum(1)[:, None]
 def many(p, n, paths, size=4000, tell=''):
     t = time.time(); jobs = [(p[a:a + size].astype('f4'), n[a:a + size].astype('f4'), a, paths) for a in range(0, len(p), size)]
     with mp.get_context('fork').Pool(4) as pool: done = pool.map(trace, jobs, chunksize=1)

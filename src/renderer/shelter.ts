@@ -86,7 +86,7 @@ export const skyExposure = `
       vec3 skyIrradiance=${openSky}*indirectScale.x*openShare*(1.+.34*dot(probeN,solarDirection));
       vec3 indirect=(plainSky(skyIrradiance)+plainBounce(traced.rgb*bounceTint)*indirectScale.y)*BRDF_Lambert(material.diffuseColor);
       #ifdef FINE_READ
-        indirect=mix(indirect,fineGot.rgb*BRDF_Lambert(material.diffuseColor),fineKnown);
+        indirect=mix(indirect,fineGot.rgb*fineRelief(normal*mat3(viewMatrix),geometryNormal*mat3(viewMatrix))*BRDF_Lambert(material.diffuseColor),fineKnown);
       #endif
       #ifdef USE_AOMAP
         indirect*=ambientOcclusion;

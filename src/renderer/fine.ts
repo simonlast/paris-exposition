@@ -22,6 +22,7 @@ export type FinePlace = {
   top: number
   edges: number
   fine: number
+  ways: number
 }
 // A study until the whole fair is traced: ?fine=NAME reads public/light/fine/NAME.
 export const fineName =
@@ -41,6 +42,7 @@ export async function loadFine() {
   if (!plan.ok || !light.ok || !box.ok || !air.ok || !light.body)
     throw Error('Cannot load the fine light')
   place = (await plan.json()) as FinePlace
+  if (place.height > 8192) throw Error('The fine light is taller than a card can hold')
   const bytes = new Uint8Array(
     await new Response(light.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
   )
@@ -61,12 +63,17 @@ export async function loadFine() {
 const f = (v: number) => v.toFixed(4)
 export function fineGLSL() {
   if (!place) return ''
-  const { lo, step, dims, width, height, first, top, edges, fine } = place
+  const { lo, step, dims, width, height, first, top, edges, fine, ways } = place
   const size = dims.map((n) => n * 7 * step)
   return `
   #define FINE
   uniform highp sampler2D fineMap;
+  // The mean direction of that light along the face, and where none is stored nothing.
+  vec3 fineWay=vec3(0.);
   bool fineTile(vec3 p,int axis,bool ahead,out vec4 got){
+    // Left unset it can be no number at all, and stays that even with a weight of nothing.
+    got=vec4(0.);
+    fineWay=vec3(0.);
     vec3 r=(p-vec3(${lo.map(f)}))*${f(1 / (7 * step))};
     ivec3 c=ivec3(floor(r));
     int i=((c.x*${dims[1]}+c.y)*${dims[2]}+c.z)*6+axis*2+int(ahead);
@@ -79,11 +86,17 @@ export function fineGLSL() {
     vec2 at=vec2(k%${width / 8},k/${width / 8})*8.+vec2(.5,${f(first + 0.5)})+7.*spot;
     got=textureLod(fineMap,at/vec2(${f(width)},${f(height)}),0.);
     got.rgb*=got.rgb*${f(top)};
+    fineWay=textureLod(fineMap,(at+vec2(0.,${f(ways - first)}))/vec2(${f(width)},${f(height)}),0.).rgb*2.008-1.008;
     if(k<${edges}){
       ivec2 block=ivec2((k/4)%${width / 32},(k/4)/${width / 32})*32+ivec2(0,${fine});
       got.a=textureLod(fineMap,(vec2(block)+.5+28.*spot)/vec2(${f(width)},${f(height)}),0.)[k%4];
     }
     return true;
+  }
+  // How much more or less of it a grain or a joint gets that is turned away from its face.
+  float fineRelief(vec3 grain,vec3 face){
+    float ahead=dot(grain,face);
+    return clamp(1.+2.667*dot(fineWay,grain-face*ahead)+.5*(ahead-1.),.2,2.);
   }
   // The light that falls on a face from all around, and the share of the sun it sees.
   // Returns how far that is known.
