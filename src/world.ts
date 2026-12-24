@@ -67,7 +67,6 @@ import pieces, {
 } from 'virtual:library'
 import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
-import { readFirst } from './marquetry/first.ts'
 import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
 import { again, unzip } from './arrive.ts'
@@ -156,18 +155,13 @@ export async function world(
   // What the view from the entrance needs is known, and comes in one file.
   const fromTheGate =
     opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
-  const firstBytes =
-    core && firstView && fromTheGate
-      ? behind(() => arrive(firstView)).then(async (r) => new Uint8Array(await r.arrayBuffer()))
-      : undefined
-  firstBytes?.catch(() => {})
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   const opened = behind(async () => {
     if (!core || !pieces.length) return
-    const first = await unzipBeside(pieces[0])
-    const { reads, ahead } = readingApart(pieces, first, firstBytes)
-    const library = await openLibrary(async (i) => (i ? unzip(pieces[i]) : first), { reads })
-    return { ...library, ahead }
+    const first = unzipBeside(pieces[0])
+    const apart = readingApart(pieces, first, fromTheGate ? firstView : undefined)
+    const library = await openLibrary((i) => (i ? unzip(pieces[i]) : first), { reads: apart.reads })
+    return { ...library, steps: apart.steps, ahead: apart.ahead }
   })
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceURL)]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
@@ -377,10 +371,7 @@ export async function world(
       refined = joined.refine(cut, first).finally(() => workers?.end())
       if (first) await refined
       // While shaders are made, the shapes of the first view go to the card.
-      void firstBytes?.then(
-        (bytes) => joined.bring(readFirst(bytes).steps),
-        () => {},
-      )
+      void library?.steps.then(joined.bring).then(() => probe?.mark?.('shapes of the first view'))
     }
   }
   await turn()
@@ -863,9 +854,11 @@ export async function world(
       }
       probe?.end()
     }
+    joined?.unseen(true)
     await wait('first pictures', (n) => n < answers)
     await wait('first view', plain)
     await wait('surroundings', () => plain() || !joined?.surrounded())
+    joined?.unseen(false)
     library.ahead(150e6)
   }
   rise()
@@ -914,7 +907,9 @@ export async function world(
     }
     if (!library && shown) return
     if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
-    if (stills >= answers && !rough() && !siteWaits && shown) return
+    // The last fine steps come soon too, unless there is no room for them.
+    const fine = !!lens || !joined?.told()?.missed || stills >= 120
+    if (stills >= answers && fine && !rough() && !siteWaits && shown) return
     asked = true
     const again = () => {
       asked = false

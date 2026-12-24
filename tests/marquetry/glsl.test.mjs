@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alike, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
+import { alike, numbered, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
 
 test('macros and conditions are settled before anything else', () => {
   const text = preprocess(`#define TWO 2
@@ -141,4 +141,30 @@ test('a corner stands at the very same spot in every program', () => {
   const out = 'struct VertexOutput {\n    @builtin(position) gl_Position: vec4<f32>,\n}'
   assert.match(alike(out), /@invariant @builtin\(position\) gl_Position/)
   assert.equal(alike(alike(out)), alike(out))
+})
+
+test('A function that shaders share reads the same in each, whatever stands before it', () => {
+  const shared = (e, p) => `fn lit_1(way_${p}: vec3<f32>, m: Material) -> f32 {
+    var sum_${p + 3}: f32;
+    var phi_${e}_: bool;
+
+    let _e${e} = way_${p}.x;
+    sum_${p + 3} = (_e${e} * m._e${e} + m.sum_9);
+    if (_e${e} > 1f) {
+        let _e${e + 4} = sum_${p + 3};
+        phi_${e}_ = (_e${e + 4} < sum);
+    }
+    return other_2(sum_${p + 3});
+}`
+  const [a, b] = [shared(12, 1), shared(1207, 44)].map((text) =>
+    numbered(`var<private> sum: f32;\n\n${text}\n\n@fragment\nfn main() {\n    lit_1();\n}\n`),
+  )
+  // Names that belong to the struct stay.
+  assert.equal(a.replaceAll('m_n0._e12', 'm_n0._e1207'), b)
+  assert.match(a, /let _e_n1 = sum_n0;\n {8}phi_n0 = \(_e_n1 < sum\);/)
+  assert.match(a, /return other_2\(sum_n0\);/)
+  assert.match(a, /fn main\(\) \{\n {4}lit_1\(\);/)
+  // Where a new name is taken, the function keeps those it has.
+  const taken = shared(5, 1).replace('other_2', 'sum_n0')
+  assert.equal(numbered(taken), taken)
 })

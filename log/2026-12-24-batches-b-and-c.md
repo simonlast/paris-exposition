@@ -7,7 +7,7 @@
 - Opening a pull request before the Mac's shadow map is there. Its `site` job cuts the shapes, keeps them and then stops at the map. The next push takes minutes instead of half an hour.
 - Holding a push back while a cut runs: a push throws the unfinished cut away.
 - Looking at the joined version on the Mac before the merge. Two faults in batch B were invisible in the cloud: 17 samplers where a Mac allows 16, and dark squares of stored light on windows.
-- A part with its own switch. The stored light was put behind `?fine=fair` in one line, and the rest of the batch went out.
+- A part with its own switch. The stored light was put behind `?fine=fair` in one line, and the rest of the batch went out. It happened again in release 46: dark holes in the glass strips of the long galleries' roofs, hard rectangles and dark dashes on the bridge.
 
 ## Did not work
 

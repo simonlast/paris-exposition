@@ -12,6 +12,7 @@
 - Dividing out what a dot's direction and depth do to its light before the mean over neighbours, and putting it back after: shallow carving in shade stays readable.
 - A dark joint one dot wide keeps two fifths of the light beside it. Dark scraps between dots that come ready lit, such as a beam behind a mirroring pane, come ready lit too.
 - Blades of grass take the light of the ground they stand on. As leaves they gathered half of it from below the ground, and black specks lay on the lawn of A45551.
+- Dots that are half dark glass and half the curtain before it stood as black strokes in two panes of A45553. They take three fifths of the light beside them now. The tracer's own change (85b15eb37) follows with the light of the other photographs.
 
 ## Did not work
 - Directions from the exported shapes (live for half an hour in release 43): the frieze in A46160 went flat, black strokes stood in the panes and shutters of A45553, and the gable's edge was a dark stair. The export ends a hand earlier than the drawing there, and the ray went on into the house.

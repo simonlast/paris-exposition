@@ -95,7 +95,7 @@ try {
           console.error('Ways to draw: ' + JSON.stringify(over.makes.told))
         // And with a file that is behind. What is drawn only once, such as the light of the
         // sky, must not be missing then.
-        const behind = await draw(drawAll, { lines: ['x'], shaders: { old: [0] } })
+        const behind = await draw(drawAll, { lines: ['x'], parts: [[0]], shaders: { old: [0] } })
         for (const name in again)
           for (const other of [again, behind])
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)

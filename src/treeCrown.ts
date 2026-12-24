@@ -1419,7 +1419,6 @@ export function plantCrowns(
       const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1)
       habits.setUsage(T.DynamicDrawUsage)
       stems.geometry.setAttribute('habit', habits)
-      stems.geometry.userData.bends = bendsAtMost
       // Not read by the leaves, which find their tree in the texture.
       leaves.instanceMatrix.meshPerAttribute = 1 << 22
       stems.instanceMatrix.array = leaves.instanceMatrix.array
@@ -1514,7 +1513,6 @@ export function plantCrowns(
           'habit',
           new T.InstancedBufferAttribute(new Float32Array(shown.map((site) => site.habit)), 1),
         )
-        mesh.geometry.userData.bends = bendsAtMost
         mesh.geometry.userData.massed = g !== limbs.get(airy ? 0.25 * 0.055 : 0.055)
         mesh.customDepthMaterial = m === bark ? woodDepth : crownDepth
         shown.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
