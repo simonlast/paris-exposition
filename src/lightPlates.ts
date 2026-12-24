@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { file } from './files.ts'
-import { walkWeather, type Weather } from './look.ts'
+import type { Weather } from './look.ts'
 import { parisLight } from './parisLight.ts'
+import { weatherOf } from './weather.ts'
 import traced from './lightPlates.json'
 
 // The light of a photograph, traced ahead for its own day and hour, one dot for each dot of its
@@ -18,20 +19,6 @@ export type LightPlate = {
   up: number
   weather: Weather
 }
-// Clouds and haze read from the photographs. The rest follow the haze that parisLight.ts gives.
-const read: Record<string, Weather> = {
-  A45409S: { cloud: 0.88, haze: 0.0002 },
-  A45553: { cloud: 0.5, haze: 0.0002 },
-  A46192S: { cloud: 0.05, haze: 0.0002 },
-  A45530: { cloud: 0.45, haze: 0.0004 },
-  A45420S: { cloud: 0.3, haze: 0.0005 },
-}
-export function weatherOf(id: string): Weather {
-  if (id === 'walk') return walkWeather
-  const { haze } = parisLight(id)
-  return read[id] ?? { cloud: haze ** 5, haze: 0.0002 + 0.0003 * haze }
-}
-
 const kept = new Map<string, LightPlate | 'coming' | 'missing'>()
 async function picture(url: string) {
   const answer = await fetch(url)
