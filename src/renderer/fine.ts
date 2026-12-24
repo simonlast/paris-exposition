@@ -5,7 +5,7 @@ import bounceGrid from '../bounceGrid.json' with { type: 'json' }
 import type { FineSquare } from './fine.worker.ts'
 import { file } from '../files.ts'
 import { loadCrowns } from './crownSun.ts'
-import { rows } from './rows.ts'
+import { abreast, rows } from './rows.ts'
 import { airAcross, airUp } from './shafts.ts'
 
 // The light of the walk, traced ahead on the surfaces themselves. The walking sun never
@@ -46,13 +46,14 @@ let plan: Plan | undefined
 const block = 8
 const wide = 12
 // How near the eye each layer is asked for. It is fetched some way ahead of that.
-const reach = [30, 70, 400, 45]
+// All of that finds room at every place of the walk (tools/light/fine/room.py).
+const reach = [30, 70, 160, 45]
 const ahead = 10
-// The pictures. Index: a texel for each square, then rows that squares take. Light: 512 tiles
+// The pictures. Index: a texel for each square, then rows that squares take. Light: 1,024 tiles
 // a row. More: colour and direction of the same tiles, and below them the edges of the sun.
 const indexSize = [2048, 512]
-const lightSize = [4096, 8192]
-const moreSize = [4096, 6144]
+const lightSize = [8 * abreast, 8192]
+const moreSize = [8 * abreast, 5120]
 const squareRows = 4
 const hueRows = lightSize[1] / 8 / 2
 const edgeStart = hueRows * 4
@@ -193,8 +194,8 @@ export function fineWalk(renderer: T.WebGLRenderer) {
       told
         ? new Uint32Array([
             index[0] * indexSize[0] + 1,
-            light[0] * 512,
-            Math.max(0, edge[0]) * 512,
+            light[0] * abreast,
+            Math.max(0, edge[0]) * abreast,
             told.ground | (told.high << 12) | (edge[0] < 0 ? 1 << 24 : 0),
           ])
         : new Uint32Array(4),
@@ -249,8 +250,8 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     }
     const counts = {
       index: data.index.length / 4 / indexSize[0],
-      light: Math.ceil(data.tiles / 512),
-      edge: Math.ceil(data.edges / 512),
+      light: Math.ceil(data.tiles / abreast),
+      edge: Math.ceil(data.edges / abreast),
     }
     const take = (part: keyof typeof room) => {
       if (!counts[part]) return [0, 0]
@@ -275,23 +276,22 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     // Without room for its sharp edges a square still has the sun at every spot.
     const one: Held = { at: data.at, index, light, edge: take('edge'), jobs: [] }
     one.jobs.push(() => send(fineIndex.value!, 0, index[0], indexSize[0], index[1], data.index))
-    for (let row = 0; row < light[1]; row += 16) {
-      const n = Math.min(16, light[1] - row)
+    for (let row = 0; row < light[1]; row += 8) {
+      const n = Math.min(8, light[1] - row)
       one.jobs.push(() => {
-        const part = data.light.subarray(row * 65536, (row + n) * 65536)
-        send(fineTiles.value!, 0, (light[0] + row) * 8, 4096, n * 8, part)
+        const part = data.light.subarray(row * 128 * abreast, (row + n) * 128 * abreast)
+        send(fineTiles.value!, 0, (light[0] + row) * 8, lightSize[0], n * 8, part)
         for (let i = row; i < row + n; i++) {
           const at = light[0] + i
-          const hue = data.hue.subarray(i * 32768, (i + 1) * 32768)
-          send(fineMore.value!, (at % 2) * 2048, (at >> 1) * 4, 2048, 4, hue)
+          const hue = data.hue.subarray(i * 64 * abreast, (i + 1) * 64 * abreast)
+          send(fineMore.value!, (at % 2) * 4 * abreast, (at >> 1) * 4, 4 * abreast, 4, hue)
         }
       })
     }
-    for (let row = 0; row < one.edge[1]; row += 2) {
-      const n = Math.min(2, one.edge[1] - row)
+    for (let row = 0; row < one.edge[1]; row++) {
       one.jobs.push(() => {
-        const part = data.edge.subarray(row * 524288, (row + n) * 524288)
-        send(fineMore.value!, 0, edgeStart + (one.edge[0] + row) * 32, 4096, n * 32, part)
+        const part = data.edge.subarray(row * 1024 * abreast, (row + 1) * 1024 * abreast)
+        send(fineMore.value!, 0, edgeStart + (one.edge[0] + row) * 32, moreSize[0], 32, part)
       })
     }
     one.jobs.push(() => {
@@ -405,8 +405,8 @@ export function fineGLSL() {
     int k=int(s.y+w.y)+fineCount(w.x&(flag-1u));
     r-=vec3(c);
     vec2 spot=axis==0 ? r.yz : axis==1 ? r.xz : r.xy;
-    vec2 one=textureLod(fineTiles,(vec2(k&511,k>>9)*8.+.5+7.*spot)/vec2(${lightSize.map(f)}),0.).rg;
-    vec4 more=textureLod(fineMore,(vec2(k&1023,k>>10)*4.+.5+3.*spot)/vec2(${moreSize.map(f)}),0.);
+    vec2 one=textureLod(fineTiles,(vec2(k&${abreast - 1},k>>${Math.log2(abreast)})*8.+.5+7.*spot)/vec2(${lightSize.map(f)}),0.).rg;
+    vec4 more=textureLod(fineMore,(vec2(k&${2 * abreast - 1},k>>${Math.log2(2 * abreast)})*4.+.5+3.*spot)/vec2(${moreSize.map(f)}),0.);
     // Few rays bring the light of a dim room, too few to tell its colour for each tile alone. Tiles
     // there stood out from each other in brown and green, so most of that colour goes.
     vec2 hue=mix(vec2(.985,.905),more.rg*2.5,mix(.2,1.,smoothstep(.2,.5,one.r)));
@@ -415,7 +415,7 @@ export function fineGLSL() {
     fineWay=axis==0 ? vec3(0.,turn) : axis==1 ? vec3(turn.x,0.,turn.y) : vec3(turn,0.);
     if((w.z&flag)!=0u&&(s.w>>24)==0u){
       int e=int(s.z+w.w)+fineCount(w.z&(flag-1u)),at=e>>2;
-      got.a=textureLod(fineMore,(vec2(at&127,at>>7)*32.+vec2(0.,${edgeStart}.)+.5+28.*spot)/vec2(${moreSize.map(f)}),0.)[e&3];
+      got.a=textureLod(fineMore,(vec2(at&${abreast / 4 - 1},at>>${Math.log2(abreast / 4)})*32.+vec2(0.,${edgeStart}.)+.5+28.*spot)/vec2(${moreSize.map(f)}),0.)[e&3];
     }
     return true;
   }
