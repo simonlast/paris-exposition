@@ -549,6 +549,17 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       await page.waitForFunction(() => window.drawn >= 6)
       await page.waitForTimeout(200)
       assert.equal(await page.evaluate(() => window.drawn), 6)
+      // The address names the photograph even while its pieces are still arriving.
+      await page.evaluate(() => {
+        window.wanted = Infinity
+        dispatchEvent(new Event('picture'))
+      })
+      await click('#otherPlate')
+      const next = await page.locator('#pair').getAttribute('data-photo')
+      await page.waitForFunction((id) => location.hash.includes('match=' + id), next, { timeout: 3000 })
+      await page.evaluate(() => (window.wanted = 0))
+      await click('#previousPlate')
+      await page.waitForSelector('#pair[data-photo="A45530"]')
     }
     // Both sides share one zoom, which a link keeps.
     await click('#frame')

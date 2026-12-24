@@ -130,7 +130,7 @@ async function chosen(room, many, late = 2) {
     heard = 0,
     toldAt = 0,
     asOf = 0,
-    wants = { above: new Float64Array(notches + 1), floor: 1 }
+    wants = { above: new Float64Array(notches + 1), floor: 1, around: new Float64Array(notches + 1) }
   store.reader = {
     moved() {},
     turned: (shape, s) => shape.here[s] && (since.get(shape)[s] = frame),
@@ -142,7 +142,7 @@ async function chosen(room, many, late = 2) {
   function tell(then, floor, at) {
     asOf = at
     needed = then
-    wants = { above: new Float64Array(notches + 1), floor }
+    wants = { above: new Float64Array(notches + 1), floor, around: new Float64Array(notches + 1) }
     for (const [shape, list] of then)
       for (let s = list.length; s--;) {
         for (const u of shape.under[s]) list[u] = Math.max(list[u], list[s])

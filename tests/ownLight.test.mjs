@@ -12,9 +12,14 @@ const without = new Set(
 // Not dated closer than 1925.
 const waiting = new Set(['CNAM-II-12', 'CNAM-II-25'])
 test('every outdoor comparison has a light of its own', () => {
-  const walk = parisLight('walk').sun
+  const walk = parisLight('walk')
+  const same = ({ sun, haze }) => sun.distanceTo(walk.sun) < 1e-6 && haze === walk.haze
   const missing = comparisonViews
     .map(({ id }) => id)
-    .filter((id) => !without.has(id) && !waiting.has(id) && parisLight(id).sun.distanceTo(walk) < 1e-6)
-  assert.deepEqual(missing, [], 'Give each of these an entry in src/parisLight.ts, or it takes the morning sun of the walk')
+    .filter((id) => !without.has(id) && !waiting.has(id) && same(parisLight(id)))
+  assert.deepEqual(
+    missing,
+    [],
+    'Give each of these an entry in src/parisLight.ts, or it takes the morning sun of the walk',
+  )
 })

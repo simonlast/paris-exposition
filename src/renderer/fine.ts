@@ -2,6 +2,7 @@ import * as T from 'three'
 import { arrive } from '../arrive.ts'
 import bounceGrid from '../bounceGrid.json' with { type: 'json' }
 import type { FineSquare } from './fine.worker.ts'
+import { file } from '../files.ts'
 import { rows } from './rows.ts'
 
 // The light of the walk, traced ahead on the surfaces themselves. The walking sun never
@@ -16,9 +17,10 @@ import { rows } from './rows.ts'
 // down until one answers. tools/light/fine/layers.py writes them, a file for each square,
 // and squares come and go as one walks.
 
-// A study until the whole fair is traced: ?fine=NAME reads public/light/fine/NAME.
+// The list of all squares lies in public/light/fine/NAME. ?fine= without a name leaves the
+// stored light out, ?fine=NAME takes another one, for comparing.
 export const fineName =
-  typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('fine')
+  typeof location === 'undefined' ? '' : (new URLSearchParams(location.search).get('fine') ?? 'fair')
 
 type Plan = {
   origin: number[]
@@ -92,7 +94,7 @@ export let sunlitAir: { lo: number[]; size: number[]; map: T.Data3DTexture } | u
 const home = () => './light/fine/' + fineName
 export async function loadFine() {
   if (!fineName) return
-  const list = await arrive(home() + '/fine.json')
+  const list = await arrive(file(home() + '/fine.json'))
   if (!list.ok) throw Error('Cannot load the fine light')
   plan = (await list.json()) as Plan
   fineUniforms.fineIndex.value = picture(indexSize, T.RGBAIntegerFormat, 'RGBA32UI', true)
@@ -283,7 +285,10 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     })
     held.set(key(data.at), one)
   }
-  const base = new URL(plan.home ?? home() + '/', location.href).href
+  // The home answers only to the site's own address. Elsewhere tools/lightHome.mjs hands it on.
+  const away = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+  const from = plan.home ? (away ? './light/home/' : plan.home) : home() + '/'
+  const base = new URL(from, location.href).href
   const names = new Map(squares.map((s, i) => [key(s.slice(0, 3)), plan!.names?.[i]]))
   return {
     /** Before each frame. Sends at most about a megabyte, or all of it at once behind the poster. */

@@ -2,6 +2,7 @@
 node_modules/
 dist/
 dist-shapes/
+dist-shapes.json
 .venv/
 research/raw/
 .test/

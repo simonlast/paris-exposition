@@ -24,6 +24,10 @@ export interface RenderProbe extends Switches {
     result: import('../workshop/jobs.ts').Result,
     shapes: import('three').BufferGeometry[],
   ) => void
+  // Hears of a list that was written in other numbers.
+  turned?: (from: { array: ArrayLike<number> }, to: import('three').BufferAttribute) => void
+  // Reads numbers for something that the page finds out without them.
+  aside?: <R>(read: () => R) => R
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
   // The drawing of what stands still, once it is joined.

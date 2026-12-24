@@ -44,6 +44,8 @@ jobs:
     strategy:
       # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
       fail-fast: false
+      # The others are for releases, which would wait in the queue behind this.
+      max-parallel: 9
       matrix:
         part: ${{ fromJson(needs.scene.outputs.parts) }}
     runs-on: ubuntu-latest
