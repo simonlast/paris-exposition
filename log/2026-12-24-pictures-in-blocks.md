@@ -10,7 +10,7 @@
 - **Now** the card packs them itself once they lie there (BC7, one byte a dot, `src/marquetry/blocks.ts`). The download
   stays as it is.
 
-## How it works
+## Worked
 
 - Each block of 4 by 4 dots is tried in up to five ways of the format. The shader knows what each way would show, so it
   adds up how far the packed picture is off. A picture is only exchanged if it is off by a step of 255 or less on average
