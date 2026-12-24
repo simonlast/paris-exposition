@@ -403,7 +403,8 @@ export function fineGLSL() {
   float fineLit(vec3 p,vec3 n,out vec4 got){
     got=vec4(0.);
     if(fineOn<.5) return 0.;
-    float rim=min(min(p.x-${f(within[0])},${f(within[2])}-p.x),min(p.z-${f(within[1])},${f(within[3])}-p.z));
+    vec2 deep=min(p.xz-vec2(${f(within[0])},${f(within[1])}),vec2(${f(within[2])},${f(within[3])})-p.xz);
+    float rim=min(deep.x,deep.y);
     if(rim<=0.) return 0.;
     float known=smoothstep(0.,1.5,rim),metres=distance(p,cameraPosition);
     int near=metres<${f(reach[0])} ? 0 : metres<${f(reach[1])} ? 1 : 2;

@@ -17,9 +17,10 @@ import common as C
 from air import air
 from coarser import coarser
 from common import S, many, settle, smooth
-from layers import BLOCK, ORIGIN, SIDE, WIDE, needed, parted, said, values, write
+from layers import BLOCK, LUMA, ORIGIN, SIDE, WIDE, needed, parted, said, values, write
+from look import light
 from seen import seen, stands
-from tiles import N, cells, edges_of, inside, lend, spots, spread, unbury
+from tiles import N, behind, cells, covered, edges_of, inside, lend, spots, spread, unbury
 
 HIGH = 78.0
 # Above this only boughs, eaves and roofs are left, and nobody comes nearer than some metres.
@@ -55,6 +56,9 @@ def traced(ids, dims, lo, h, at, nn, ok, paths):
     n = nn[ok]
     s, sky, back, ways = many(p, n, paths, tell=f'step {h}')
     lit = ~inside(p, n, np.maximum(sky.max(1), back.max(1)) + s)
+    hidden = behind(covered(ids, dims, lo, h), ok, light(np.concatenate([sky, back], 1)) @ LUMA)
+    print('behind a face', int((hidden & lit).sum()), 'spots', flush=True)
+    lit &= ~hidden
     q, m = p[lit], n[lit]
     e = np.zeros((len(p), 6), 'f4')
     both = np.concatenate([sky, back], 1)[lit]

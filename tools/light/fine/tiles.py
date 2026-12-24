@@ -37,8 +37,8 @@ def cells(tris, lo, hi, h, rng):
                 c, g = c[inn], g[inn]
                 found.append(np.unique((((c[:, 0] * dims[1] + c[:, 1]) * dims[2] + c[:, 2]) * 6 + ax * 2 + g)))
     return np.unique(np.concatenate(found)), dims
-def spots(ids, dims, lo, h, M=8):
-    """Where the true face lies under every spot of every tile."""
+def starts(ids, dims, lo, h, M):
+    """Every spot of every tile on the front of its cell, the way from there into the cell, and how deep that is."""
     way = ids % 6; r = ids // 6; c = np.stack([r // (dims[1] * dims[2]), r // dims[2] % dims[1], r % dims[2]], 1)
     ax, sg = way // 2, np.where(way % 2, 1., -1.); a = N * h
     g = np.arange(M) * 7 / (M - 1); V, U = np.meshgrid(g, g, indexing='ij')
@@ -51,6 +51,24 @@ def spots(ids, dims, lo, h, M=8):
     D = np.zeros((len(ids), 3), 'f4'); D[np.arange(len(ids)), ax] = -sg
     P = P.reshape(-1, 3); D = np.repeat(D, M * M, 0); left = np.full(len(P), a + .004, 'f4')
     P -= D * .002
+    return P, D, left
+def covered(ids, dims, lo, h):
+    """Spots whose search began inside something solid: a wall a little out of true leaves its cell half way,
+    and what lies behind it is found instead of its face."""
+    P, D, left = starts(ids, dims, lo, h, 8); out = np.zeros(len(P), bool)
+    for s in range(0, len(P), 2000000):
+        d = -D[s:s + 2000000]; o = C.scene.run(P[s:s + 2000000], d, output=1); pr = o['primID'].astype('i8')
+        k = np.flatnonzero((pr >= 0) & (o['tfar'] < left[s:s + 2000000])); tr = C.tris[pr[k]]
+        m = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]); out[s + k] = ((m * d[k]).sum(1) > 0) & (C.leaf[pr[k]] != 1)
+    return out
+def behind(cover, ok, light):
+    """Those of them that are much darker than the open spots of their tile. Ground under a bench stays."""
+    open_ = (ok & ~cover).reshape(-1, 64); v = np.zeros(len(ok), 'f4'); v[ok] = light; v = v.reshape(-1, 64)
+    usual = (v * open_).sum(1) / np.maximum(1, open_.sum(1))
+    return (cover.reshape(-1, 64) & open_.any(1)[:, None] & (v < .3 * usual[:, None])).ravel()[ok]
+def spots(ids, dims, lo, h, M=8):
+    """Where the true face lies under every spot of every tile."""
+    P, D, left = starts(ids, dims, lo, h, M)
     at, nn, ok = P.copy(), -D.copy(), np.zeros(len(P), bool); live = np.arange(len(P)); q = P.copy()
     for _ in range(5):
         if not len(live): break
