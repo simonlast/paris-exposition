@@ -12,7 +12,8 @@
 ## Worked
 
 - **Each step is compared with what it stands for.** `src/marquetry/likeness.ts` draws both small, from three slanted
-  sides, and counts what is missing, what is too much and how far off the depth is, as a share of what one sees. In
+  sides, and counts what is missing, what is too much and how far off the depth is, as a share of what one sees. What
+  sticks out counts twice, as it catches the eye. In
   `cut.ts` two or three ways to simplify compete, and the one that looks closest is taken: the usual one, plain collapsing
   of edges, and gathering corners in cells, if that keeps its edge closed. What each step is off adds up over the steps
   it was made from (`unlike`).
