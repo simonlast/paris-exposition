@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { arrive } from '../arrive.ts'
-import bounceGrid from '../bounceGrid.json'
+import bounceGrid from '../bounceGrid.json' with { type: 'json' }
 import type { FineSquare } from './fine.worker.ts'
 import { rows } from './rows.ts'
 
