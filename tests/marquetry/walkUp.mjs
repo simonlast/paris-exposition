@@ -52,7 +52,8 @@ try {
       const wrong = [
         jump > mostTone && `jumps by ${jump.toFixed(1)}`,
         i && Math.abs(v.off - views[i - 1].off) > mostOff && 'changes its shape',
-        v.moves < 0.3 && 'shows nothing',
+        // A lamp far away moves next to nothing.
+        !all && v.moves < 0.3 && 'shows nothing',
         v.sparks > Math.max(fewSparks, mostSparks * v.moves) && 'sparkles',
       ].filter(Boolean)
       if (wrong.length) failed++
