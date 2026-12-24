@@ -88,7 +88,7 @@ try {
   pylon(scene, m.stucco, forms)
   quay(scene, m.stucco)
   britishLantern(scene)
-  street(scene, m)
+  ;(await mod('marquetry/turns')).atOnce(street(scene, m))
   checkGalleryRoof(scene)
   checkCastTransitions(scene)
   // Every pane on the bridge must mirror what stands opposite, so a shop with

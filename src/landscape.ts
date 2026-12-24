@@ -122,8 +122,19 @@ const outerClearing = (x: number, z: number) =>
   // Estimated trunks do not stand in the boards round the gardens.
   (z < 0 && fenceHit(x, z, 0.45))
 const stationLawn = [
-  [73.2, 101.4], [75.4, 100], [79.5, 99.2], [106.2, 97.2], [107.6, 98.1], [107.9, 104],
-  [108.6, 109.5], [108.6, 114.6], [107.2, 116], [88, 116], [86, 115.3], [75.6, 115.2], [74, 113.8],
+  [73.2, 101.4],
+  [75.4, 100],
+  [79.5, 99.2],
+  [106.2, 97.2],
+  [107.6, 98.1],
+  [107.9, 104],
+  [108.6, 109.5],
+  [108.6, 114.6],
+  [107.2, 116],
+  [88, 116],
+  [86, 115.3],
+  [75.6, 115.2],
+  [74, 113.8],
 ] as const
 const open = (x: number, z: number) => inStation(x, z, 0.3) || clearGround(x, z)
 
@@ -393,7 +404,7 @@ function roundEnd(long: number, wide: number, r: number) {
   return new T.ShapeGeometry(shape, 16).rotateX(-Math.PI / 2)
 }
 
-export function landscape(
+export function* landscape(
   scene: T.Scene,
   leaves: FoliageTextures,
   bank: T.MeshStandardMaterial,
@@ -413,10 +424,13 @@ export function landscape(
   }
 
   albertQuay()
+  yield
   // The road over the Pont des Invalides, in the setts and rails of its square.
   group(-228.1, 0, 27.4, 83.87, () => groundSheet(-4.35, 0, 0, 112.7, 10.74, 0xcdc8c1))
   mooredBoats()
+  yield
   carrouselDrum()
+  yield
   for (const s of both) {
     // The river is canted relative to the axis. Slabs meet the ends of the bridge.
     group(0, 0, s * 56, -5.71059, () => {
@@ -831,17 +845,26 @@ export function landscape(
     skipCity(26)
   }
   backdrop(scene, leaves)
+  yield
   concorde()
+  yield
   forecourtGarden()
+  yield
   palaisGarden()
+  yield
   plaza()
+  yield
   coursBeds()
+  yield
   // Behind the kerbstones of the carriageway in ground/layout.ts.
   avenueBeds({ west: -11.26, east: 9.56 })
+  yield
   // The lawn north of the station hall. Its north side follows the station's fence, and its
   // corners are worn round (A-145_0002).
   grassPlot('station-lawn', stationLawn, () => 0.05)
+  yield
   for (const { x, w, from, to } of galleryHedges) looseHedge(x, from, to, w, 1.5)
+  yield
   // The groves open towards the avenue with tall loose trees whose limbs show
   // against the sky (A46334S from the east side, A45560S from the west).
   // Over the roof of the arcade by La Maîtrise only two crowns showed. The rest
@@ -907,6 +930,7 @@ export function landscape(
   const near = (list: Planting[], t: Planting) => list.some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
   // The measured rows replace the estimated trees that stood among them.
   const drawn = [...coursTrees(), ...outerTrees]
+  yield
   const measured = [
     ...northTrees().filter((t) => !near(drawn, t)),
     ...coursTrees(),
@@ -918,6 +942,7 @@ export function landscape(
     ...albertTrees,
     ...jouetTrees,
   ]
+  yield
   // Trees fitted to the view up the river from the bridge stay as they are.
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
   const cours = [
@@ -943,6 +968,7 @@ export function landscape(
   trees.push(...eastGrove.filter((t) => !inGrove(t.x, t.z)))
   trees.splice(0, trees.length, ...trees.filter((t) => !near(concordeRow, t)), ...concordeRow)
   trees.push(...ledgeTrees)
+  yield
   trees.push(
     ...parkTrees().filter(
       (t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !surveyed(t) && !near(trees, t),
@@ -993,7 +1019,8 @@ export function landscape(
   const overWalk = (t: Planting, i: number): Planting => {
     if (t.exact || (t.lift ?? 0) > -3) return t
     const north = t.x < -150 && t.z < 0 && (t.x < -215 || t.z < -50)
-    const south = (t.x > 130 && t.z > 0 && t.z + 0.1 * t.x > 73.5) || (t.z > 82 && t.x > -92 && t.x < -83)
+    const south =
+      (t.x > 130 && t.z > 0 && t.z + 0.1 * t.x > 73.5) || (t.z > 82 && t.x > -92 && t.x < -83)
     if (!north && !south) return t
     const street = i % 2 ? 1 : 0
     return {
@@ -1014,7 +1041,8 @@ export function landscape(
   const gardens = [pomoneTree, ...britishTrees, ...primaveraTrees].map((t) => ({ ...t, garden: true }))
   const allTrees = trimmed(trees.concat(gardens))
   treeLight(bank, border, allTrees, [...britishPots, ...pomonePots])
-  return grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
+  yield
+  return yield* grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
     const plant = standards(scene, bark)
     oldTree(scene, bark)
     clearStems(scene, bole)
