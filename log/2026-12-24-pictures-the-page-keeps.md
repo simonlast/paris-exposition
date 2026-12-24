@@ -21,9 +21,17 @@
   - `visible` was watched by giving each object a property of its own. A browser then lays that
     object out by itself: 1,389 bytes for each of 25,000. The way in is on the prototype now, before
     any object is made: 100 bytes.
+- What a worker hands over the browser doesn't count when it decides whether to clear up. In a small
+  page of 865 MB, 1,500 MB of pieces that a worker sent and the card took left it at 2,350 MB, also
+  with 20,000 new objects a frame. Mended in `src/marquetry/handed.ts`: a piece on the card gives its
+  room back at once (`spent`, page stays at 900 MB), and every other answer of a worker is taken
+  over without copying (`owned`), so that the browser counts it (950 MB). Views of one buffer have to
+  be read before it is taken over, as they forget where they lay.
 
 ## Did not work
 
+- The same for the opening: while the shapes are joined the page still takes 6.9 GB at most (7.0 before).
+  So those lists are held or made by the page itself then, and not left over from workers.
 - One way in for all objects, but still set on each: 1,332 bytes, no gain. It is the change of an own
   property that costs, not the functions.
 

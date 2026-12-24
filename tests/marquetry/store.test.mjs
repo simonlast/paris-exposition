@@ -3,6 +3,7 @@ import test from 'node:test'
 import * as T from 'three'
 import { aim, inView, placedAt } from '../../src/marquetry/aim.ts'
 import { listsOf, slotTable } from '../../src/marquetry/lists.ts'
+import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
 import { notches, notchOf, storeOf } from '../../src/marquetry/store.ts'
@@ -274,4 +275,42 @@ test('What stands around keeps enough to turn to, even where the view fills ever
   for (let i = 0; i < 40; i++) store.load(4e6)
   assert.ok(store.wide < 8, `${store.wide} times too coarse`)
   assert.ok(store.read + store.around <= limit)
+})
+
+test('pieces that a worker hands over leave the page once they are on the card', async () => {
+  for (const onCard of [true, false]) {
+    const store = storeOf(card(), 31, 512 * 2 ** 20)
+    if (onCard)
+      store.reader = {
+        moved() {},
+        turned() {},
+        uses: () => true,
+        heard: () => 0,
+        wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+      }
+    const given = []
+    const read = reader()(readPieces(head.slice()), inMemory)
+    const source = Object.assign((from, to) => body.subarray(from, to), {
+      async steps(s) {
+        const pieces = (await read(s)).map(({ corner, rows }) => {
+          const buffer = rows.buffer.slice(0)
+          return {
+            rows: new Uint8Array(buffer, 0, rows.length),
+            corner: new Uint16Array(buffer, rows.length, corner.length),
+          }
+        })
+        given.push(...pieces.map(({ rows }) => rows.buffer))
+        return pieces
+      },
+    })
+    const shape = await store.add(head.slice(), source)
+    store.bring((one) => one === shape && [shape.here.length - 1, 0])
+    for (let i = 0; i < 20; i++) {
+      store.load(4e6)
+      await new Promise((done) => setTimeout(done))
+    }
+    assert.ok(given.length > 0)
+    assert.ok(shape.state.some((state) => state === 2))
+    for (const { detached } of given) assert.equal(detached, onCard)
+  }
 })

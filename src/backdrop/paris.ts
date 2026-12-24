@@ -1,3 +1,4 @@
+import { owned } from '../marquetry/handed.ts'
 import * as T from 'three'
 import { formerRiver, formerWater, inFormerRiver, quayTrees, upstreamLowQuay } from '../bridgeSurvey.ts'
 import { again } from '../arrive.ts'
@@ -62,7 +63,7 @@ export const loadCity = () => again(readSurvey).catch((e) => console.error('No c
 async function readSurvey() {
   const worker = new Worker(new URL('./paris.worker.ts', import.meta.url), { type: 'module' })
   const built = new Promise<Built>((done, fail) => {
-    worker.onmessage = ({ data }: MessageEvent<Built>) => done(data)
+    worker.onmessage = ({ data }: MessageEvent<Built>) => done(owned(data))
     worker.onerror = (e) => fail(Error(e.message || 'Cannot build the city'))
     worker.postMessage(new URL(file('./city/houses.bin'), document.baseURI).href)
   }).finally(() => worker.terminate())
