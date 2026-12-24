@@ -9,7 +9,7 @@ export const shell = `
  <div id="stick" aria-label="Walk"><i></i></div>
 </main>
 <section id="pair" hidden>
- <div id="frame"><img id="original" alt="" draggable="false"></div>
+ <div id="frame"><img id="original" alt="" decoding="sync" draggable="false"></div>
  <div id="wait" role="status" aria-label="Loading"></div>
  ${button('closePair', 'Close', 'X')}
  <footer>
