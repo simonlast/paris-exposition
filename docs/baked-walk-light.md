@@ -97,7 +97,7 @@ Our chestnuts carry 9 square metres of leaf over each square metre of ground. Tr
 
 Each leaf already knows its own crown: four baked depths towards the sun (`beam`), its share of the sky, and a chance of its own that turns the depth into flecks. The live maps only tell it what stands outside that crown: `SUN_CLEAR` starts the lookup where the ray leaves it. That part changes slowly from leaf to leaf, so it needs no map of 198 MB:
 
-- **What is stored:** for cells of 28 cm through the crowns, how much of the sun gets past everything but the crown the cell lies in, and the sky and thrown back light there. Traced with the squares, loaded with them, beside the grid of the rays (`air.py`). Cells of a metre stand in farther off.
+- **What is stored:** a small block for each tree in the space of the tree itself, 12 by 10 by 12 cells, with how much of the sun gets past everything else (`tools/light/fine/crowns.py`). The rays start where they leave the tree's own crown, so its own leaves never count twice. About 3,500 trees at 1.4 KB make 5 MB for the whole fair, always there, where a grid of 28 cm through the air would have to be loaded in parts.
 - **Who reads it:** the vertex, once for each leaf at the place where it hangs, so wind moves the leaf and not its light. Its dots then read no shadow map at all, where they read five spots of one today.
 - **Flecks stay as they are**, from `beam` and the leaf's own chance.
 - **Then** both sun maps can go, once small plants read the light of the ground as grass does, and things that move get a small map of their own.
