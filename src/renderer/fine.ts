@@ -436,12 +436,12 @@ export function fineGLSL() {
     int near=metres<${f(reach[0])} ? 0 : metres<${f(reach[1])} ? 1 : 2;
     vec3 a=abs(n),face=p;
     int one=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    // Trunks sway and shapes far off are simpler, so a face may stand a finger before or behind the one that
-    // was traced. All layers have borders in common, and beyond one of those none of them knew it: a trunk
+    // Trunks sway and shapes far off are simpler, so a face may stand up to a hand before or behind the one
+    // that was traced. All layers have borders in common, and beyond one of those none of them knew it: a trunk
     // had a black patch there. So what finds nothing asks a little deeper, then a little further out.
-    for(int again=0;again<3;again++){
+    for(int again=0;again<5;again++){
       a=abs(n);
-      p=again==0 ? face : again==1 ? face-n*.06 : face+n*.06;
+      p=face+n*(again==0 ? 0. : again==1 ? -.06 : again==2 ? .06 : again==3 ? -.16 : .16);
       for(int layer=near;layer<3;layer++) if(fineTile(layer,p,one,n[one]>0.,got)){
         // The next layer takes over little by little, or a line would run along with the visitor.
         float reached=near==0 ? ${f(reach[0])} : ${f(reach[1])},late=near==2||layer!=near ? 0. : smoothstep(.75*reached,reached,metres);
