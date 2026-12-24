@@ -3,8 +3,8 @@ name: Trace the photographs
 # See "Photographs with light of their own" in docs/light.md. Start either from any branch with
 # a commit that changes a file named below.
 #   [draw photographs]    Macs draw them all and note what the trace has to know. Again only
-#                         after the shapes have changed. Put the number of the run in
-#                         tools/light/plate/drawn.txt.
+#                         after the shapes have changed. Put the number of the run and the
+#                         parts that are drawn in tools/light/plate/drawn.txt.
 #   [trace photographs]   The trace, from those drawings, and then the finished pictures. The
 #                         files go to the bucket beside the shapes. The artifact "plates" holds
 #                         them and src/lightPlates.json, which has to be committed.
@@ -68,32 +68,44 @@ jobs:
           path: .test/plates
           retention-days: 3
           overwrite: true
-  trace:
+  parts:
     if: contains(github.event.head_commit.message, '[trace photographs]')
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.read.outputs.run }}
+      parts: ${{ steps.read.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: read
+        run: |
+          read -r run parts < tools/light/plate/drawn.txt
+          echo "run=$run" >> $GITHUB_OUTPUT
+          echo "parts=[${parts// /,}]" >> $GITHUB_OUTPUT
+  trace:
+    needs: parts
     strategy:
       fail-fast: false
       # Releases and the walk need machines too.
       max-parallel: 9
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        part: ${{ fromJSON(needs.parts.outputs.parts) }}
     runs-on: ubuntu-latest
     timeout-minutes: 200
     steps:
       - uses: actions/checkout@v6
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - run: pip install --break-system-packages numpy pillow opencv-python-headless embreex==4.4.0.post1
-      - run: echo "RUN=$(cat tools/light/plate/drawn.txt)" >> $GITHUB_ENV
       - uses: actions/download-artifact@v8
         with:
           name: plates-scene
           path: .test/bounce
-          run-id: ${{ env.RUN }}
+          run-id: ${{ needs.parts.outputs.run }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v8
         with:
           name: plates-drawn-${{ matrix.part }}
           path: .test/plates
-          run-id: ${{ env.RUN }}
+          run-id: ${{ needs.parts.outputs.run }}
           github-token: ${{ github.token }}
       # Those of the repository would replace what another part has just traced.
       - run: rm -f public/light/plates/*.webp
@@ -110,13 +122,13 @@ jobs:
           overwrite: true
   # The finished pictures, to look at before any of them replaces what is live.
   pictures:
-    needs: trace
+    needs: [parts, trace]
     if: always() && contains(github.event.head_commit.message, '[trace photographs]')
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        part: ${{ fromJSON(needs.parts.outputs.parts) }}
     # Two kinds, as one may be short.
     runs-on: ${{ contains(fromJSON('[1, 3, 5, 7, 9, 11]'), matrix.part) && 'macos-15' || 'macos-26' }}
     timeout-minutes: 90
@@ -145,7 +157,7 @@ jobs:
           retention-days: 7
           overwrite: true
   plates:
-    needs: trace
+    needs: [parts, trace]
     if: always() && contains(github.event.head_commit.message, '[trace photographs]')
     runs-on: ubuntu-latest
     steps:
