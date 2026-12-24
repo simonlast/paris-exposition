@@ -46,10 +46,11 @@ try {
       // The processor chooses 4 % finer than it must, so that its choice holds while the eye
       // moves a little. Let the card do the same, or a few edges fall otherwise.
       if (gpu) {
-        const most = [0, 0, 0]
-        const sifted = (...n) => n.forEach((v, i) => (most[i] = Math.max(most[i], v)))
+        let most = [0, Infinity, 0]
+        const sifted = (all, first, second) =>
+          (most = [all, Math.min(most[1], first), Math.max(most[2], second)])
         window.renderProbe = { error: 0.48, sifted }
-        window.sifted = most
+        window.sifted = () => most
       }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
       const { drawPieces } = await import('/tests/marquetry/pieces.js')
@@ -87,8 +88,8 @@ try {
       }
       const pieces = await draw(drawPieces)
       if (gpu) {
-        const [all, first, second] = window.sifted
-        console.info(`in balls: of ${all} triangles at most ${first} drawn at once and ${second} later`)
+        const [all, first, second] = window.sifted()
+        console.info(`in balls: of ${all} triangles as few as ${first} drawn at once and up to ${second} later`)
         if (!(first < all && second > 0)) console.error('No copy was left out')
       }
       if (gpu) {
