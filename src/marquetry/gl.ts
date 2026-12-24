@@ -197,6 +197,8 @@ const formats: Record<string, GPUTextureFormat> = {
 const channels = (format: GPUTextureFormat) =>
   /^(rgba|bgra)/.test(format) ? 4 : /^rg\d+[a-z]/.test(format) && !/^rg11/.test(format) ? 2 : 1
 const isDepth = (format: GPUTextureFormat) => format.startsWith('depth')
+/** A picture of whole numbers is only ever fetched dot by dot, so it needs no sampler, and there are few. */
+const wholeNumbers = (type: string) => /^[iu]sampler/.test(type)
 const texelBytes = (format: GPUTextureFormat) =>
   /^(rg11|rgb)/.test(format) && !/^rgba/.test(format)
     ? 4
@@ -243,6 +245,8 @@ export async function glOver(
     'maxStorageBuffersPerShaderStage',
   ] as const)
     limits[k] = adapter.limits[k]
+  // A Mac has no more. Machines that have would draw what is refused there.
+  limits.maxSamplersPerShaderStage = 16
   const device = await adapter
     .requestDevice({ requiredFeatures: features, requiredLimits: limits })
     .catch((cause) => {
@@ -1402,9 +1406,9 @@ export async function glOver(
     count.groups++
     return device.createBindGroup({
       layout: layoutOf(p, how).group,
-      entries: p.pictures!.flatMap(({ binding }, i) => [
+      entries: p.pictures!.flatMap(({ binding, type }, i) => [
         { binding, resource: reads[i].view },
-        { binding: binding + 1, resource: reads[i].sampler },
+        ...(wholeNumbers(type) ? [] : [{ binding: binding + 1, resource: reads[i].sampler }]),
       ]),
     })
   }
@@ -1703,18 +1707,22 @@ export async function glOver(
               viewDimension: kindOfSampler(x.type),
             },
           },
-          {
-            binding: x.binding + 1,
-            visibility: x.stages,
-            sampler: {
-              type:
-                types[i] === 'depth'
-                  ? 'comparison'
-                  : types[i] === 'float'
-                    ? 'filtering'
-                    : 'non-filtering',
-            },
-          },
+          ...(wholeNumbers(x.type)
+            ? []
+            : [
+                {
+                  binding: x.binding + 1,
+                  visibility: x.stages,
+                  sampler: {
+                    type:
+                      types[i] === 'depth'
+                        ? 'comparison'
+                        : types[i] === 'float'
+                          ? 'filtering'
+                          : 'non-filtering',
+                  } as GPUSamplerBindingLayout,
+                },
+              ]),
         ]),
       })
       layout = {
