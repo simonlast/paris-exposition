@@ -26,7 +26,7 @@ How the scene is lit, what is settled, and how to check it. Bakes are run by the
 
 ## Photographs with light of their own
 
-Simon accepted one look for the whole fair on 24 December 2026 ("ok let's ship it and get it fully baked"). `src/look.ts` holds it: how strong and warm the sun is at each height, the sky, the exposure rule and the film. Nothing in it may be tuned for one place. A photograph gives only its day and hour (`src/parisLight.ts`), its clouds and its haze (`src/weather.ts`).
+Simon accepted one look for the whole fair on 24 December 2026 ("ok let's ship it and get it fully baked"). `src/look.ts` holds it: how strong and warm the sun is at each height, the sky, the exposure rule and the film. Nothing in it may be tuned for one place. A photograph gives only its day and hour (`src/parisLight.ts`), its clouds and its haze (`src/weather.ts`). A photograph without sky, such as a room or a covered walk, is printed until its palest eighth is pale (`print`), as the plates are. The walk doesn't do that: there a room is darker than the street.
 
 A photograph is a still picture, so its light is traced ahead, dot by dot, for its own sun: `public/light/plates/<id>-sky.webp`, `-sun.webp` and `-depth.webp`, together 0.3 to 0.8 MB, fetched when the photograph is opened. The page draws the scene once as always and once in its bare paint (`smoke` below zero in `air.ts`), multiplies the paint with that light and measures the exposure from the result (`plateQuad` in `contact.ts`). Sky and sun are stored apart, so the look, the clouds and the haze can change without a new trace. A photograph that is not in `src/lightPlates.json` keeps the light described above.
 

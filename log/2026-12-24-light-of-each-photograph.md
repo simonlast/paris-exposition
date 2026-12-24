@@ -16,6 +16,10 @@
 - Dots that are half dark glass and half the curtain before it stood as black strokes in two panes of A45553. They take three fifths of the light beside them now (`rims`). A hair between two walls, through which a dot saw the dark inside, takes the walls' distance (`cracks`).
 - Old leaded glass spreads the sun by some four degrees and keeps a fifth of it. The patch on the painting of the Polish hall (A45684S) then lies as in the photograph. Sharp sun had drawn the net of the bars and burnt it white.
 - Hairs between slabs of the Dutch paving showed the night below as black dashes. They take the light beside them (`seams`).
+- Grain in rooms and covered walks: every dot is traced twice with rays of its own, and the difference tells how much of it is chance. Neighbours that differ by no more than that count as alike, so grain goes and shade stays. A covered walk gets twice the rays, a room four times.
+- Statues, the city's houses and the trees at the edges of the fair now throw shade in the trace. The export had left them out (`tools/exportBounce.js`, found by the walking light thread).
+- One rule more in the shared exposure (`print` in `src/look.ts`): a photograph without sky is printed until its palest eighth is pale. The painted court (A46179S, A47131S) and the Lalique hall (A46182S) had come out like dusk. Over 97 photographs the palest eighth is now at .78 of white, against .80 in the plates.
+- Measured over 67 photographs with leaves: walls and ground have the same middle tone as in the plates (.56 and .57), leaves are darker than there (.20 against .37), as haze and faded plates lift them. So leaves need no darkening.
 
 ## Did not work
 - Drawing the photographs in software on GitHub's machines: half an hour for each, where a container here takes 4 to 10 minutes. Hosted Macs draw them now.
@@ -25,6 +29,7 @@
 - Weighing neighbours against each dot's own first light while taking out the grain: a dot that no ray lit took nobody in and stayed black. Weigh against a first mean.
 - Light traced from the shapes of a study branch, laid on the shapes of the live site: trees and climbers that stand elsewhere show as ghosts. Trace from what is live.
 - Keeping one finished light instead of sky and sun apart: every change of the look would have meant packing all photographs again.
+- The same print rule for every photograph: streets with sky, such as A48000, burnt out. The sky and patches of sun hold it down.
 
 ## Open
 - The exposure rule for the walk is in `contact.ts` but off (`looked`), until the stored light of the walk reads the same look.

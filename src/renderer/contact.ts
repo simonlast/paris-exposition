@@ -651,7 +651,7 @@ export function contactPass() {
   }
 }
 
-const look1 = (name: 'key' | 'adapt' | 'hold') => globalLook[name].toFixed(5)
+const look1 = (name: 'key' | 'adapt' | 'hold' | 'print') => globalLook[name].toFixed(5)
 
 // Lays the traced light of a photograph on the bare paint, with its haze, exposure and film.
 function plateQuad(shared: Record<string, T.IUniform>) {
@@ -749,6 +749,11 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     if(gl_FragCoord.x>1.){gl_FragColor=vec4(open>3.?low/lows:vec3(0.),1.);return;}
     float middle=exp(sum/max(ground,1.)),bright=under(.88,ground,1.);
     float even=${look1('key')}/middle*pow(middle/.2,1.-${look1('adapt')});
+    // Where the sky shows, it holds the exposure down, as does a patch of sun.
+    if(open<.03*768.){
+     float print=min(${look1('print')}/bright,2.*${look1('print')}/under(.97,ground,1.));
+     even=pow(pow(even,4.)+pow(print,4.),.25);
+    }
     gl_FragColor=vec4(pow(pow(even,-4.)+pow(${look1('hold')}/bright,-4.),-.25),sky,0.,1.);
    }`,
     }),
