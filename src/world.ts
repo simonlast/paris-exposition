@@ -124,6 +124,8 @@ export async function world(
   loadLighting: () => Promise<InstallLighting> = loadWalkLighting,
   // Where the visitor starts. Without it, every shader is ready before the first view.
   opening?: View,
+  // Someone who looks about in pictures meanwhile: which way, and whether they want to go.
+  meanwhile?: { view: () => View; goes: () => boolean },
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
@@ -899,11 +901,11 @@ export async function world(
   // they turn round is there at least a little coarser.
   if (library && opening) {
     const until = performance.now() + 30_000
-    const wait = async (stage: string, on: (n: number) => boolean) => {
+    const wait = async (stage: string, on: (n: number) => boolean, from = () => opening) => {
       probe?.begin(stage)
       let n = 0
       for (; on(n) && performance.now() < until; n++) {
-        draw(opening, performance.now())
+        draw(from(), performance.now())
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
       }
@@ -913,7 +915,9 @@ export async function world(
     joined?.unseen(true)
     await wait('first pictures', (n) => n < answers)
     await wait('first view', plain)
-    await wait('surroundings', () => plain() || !joined?.surrounded())
+    // Whoever wants to go need not wait for what is behind them. It comes as they walk.
+    const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
+    await wait('surroundings', all, meanwhile?.view)
     joined?.unseen(false)
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
