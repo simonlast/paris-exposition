@@ -35,8 +35,12 @@ export const cutFrom = () =>
   Object.entries(JSON.parse(readFileSync(list)))
     .filter(([file]) => !others.has(file))
     .sort(([a], [b]) => (a < b ? -1 : 1))
+// For pictures to look at, take what lies there even if something changed since. The page cuts
+// a shape that is missing itself, and a shadow map from slightly other shapes is better than half
+// an hour of drawing one without a graphics card. Never for a site.
+const near = process.env.LIBRARY === 'near' && !process.env.CI
 const unchanged = (files) => files.every(([file, mark]) => digestOf(file) === mark)
-const fits = () => existsSync(list) && unchanged(cutFrom())
+const fits = () => existsSync(list) && (near || unchanged(cutFrom()))
 /** One mark for all that went into the shapes of this machine. */
 export const shapesMark = () => digest(JSON.stringify(cutFrom()))
 
@@ -70,9 +74,6 @@ export const drawers = () =>
 // the shaders of the whole fair.
 const shade = join(folder, 'shade')
 const shadeList = join(shade, 'made.json')
-// For pictures to look at, a shadow map from slightly other shapes is better than half an hour
-// of drawing one without a graphics card. Never for a site.
-const near = process.env.SHADE === 'near' && !process.env.CI
 function shadeOf() {
   if (!existsSync(shadeList)) return
   const made = JSON.parse(readFileSync(shadeList))
