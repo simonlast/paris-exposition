@@ -259,12 +259,6 @@ export class Cover {
   private part = new Float32Array(width * height)
   private from = new Int32Array(rows)
   private to = new Int32Array(rows)
-  // Corners of the face at hand, as clip x, y and w, and what is left of it before the eye:
-  // where in the picture, and how near. A plane cuts at most one more corner into it.
-  private points = new Float64Array(12)
-  private px = new Float64Array(8)
-  private py = new Float64Array(8)
-  private pn = new Float64Array(8)
   private clip = new T.Matrix4()
   private frustum = new T.Frustum()
   private eye = new T.Vector3()
@@ -293,18 +287,13 @@ export class Cover {
     this.mask.fill(0)
     this.frustum.setFromProjectionMatrix(this.clip, camera.coordinateSystem, camera.reversedDepth)
     const { centre, wall, hollow, count, meshes } = this.found
-    const { x: ex, y: ey, z: ez } = this.eye
     const chosen: [number, number][] = []
     for (let i = 0, k = 0; i < count; i++) {
       while (meshes[k].end <= i) k++
       if (!meshes[k].shown) continue
-      const x = centre[4 * i],
-        y = centre[4 * i + 1],
-        z = centre[4 * i + 2],
-        r = centre[4 * i + 3]
-      const along = (x - ex) ** 2 + (z - ez) ** 2
-      if (hollow[i] && along < 400) continue
-      const away = Math.max(0.5, Math.sqrt(along + (y - ey) ** 2) - r)
+      const [x, y, z, r] = centre.subarray(i * 4, i * 4 + 4)
+      if (hollow[i] && Math.hypot(x - this.eye.x, z - this.eye.z) < 20) continue
+      const away = Math.max(0.5, Math.hypot(x - this.eye.x, y - this.eye.y, z - this.eye.z) - r)
       const angle = wall[i] / (away * away)
       if (angle < leastAngle) continue
       this.sphere.center.set(x, y, z)
@@ -331,18 +320,17 @@ export class Cover {
         const away = Math.max(0.5, Math.sqrt((x - ex) ** 2 + (y - ey) ** 2 + (z - ez) ** 2) - r)
         const angle = Math.abs(wall[i]) / (away * away)
         if (angle < leastAngle) continue
-        const k = 9 * i
-        const px = corners[k],
-          py = corners[k + 1],
-          pz = corners[k + 2]
-        const a = corners[k + 3] - px,
-          b = corners[k + 4] - py,
-          c = corners[k + 5] - pz,
-          d = corners[k + 6] - px,
-          e = corners[k + 7] - py,
-          f = corners[k + 8] - pz
+        const p = corners.subarray(9 * i, 9 * i + 9)
+        const [a, b, c, d, e, f] = [
+          p[3] - p[0],
+          p[4] - p[1],
+          p[5] - p[2],
+          p[6] - p[0],
+          p[7] - p[1],
+          p[8] - p[2],
+        ]
         const front =
-          (ex - px) * (b * f - c * e) + (ey - py) * (c * d - a * f) + (ez - pz) * (a * e - b * d)
+          (ex - p[0]) * (b * f - c * e) + (ey - p[1]) * (c * d - a * f) + (ez - p[2]) * (a * e - b * d)
         if (wall[i] > 0 && front <= 0) continue
         this.sphere.center.set(x, y, z)
         this.sphere.radius = r
@@ -350,32 +338,29 @@ export class Cover {
       }
     }
     chosen.sort((a, b) => b[0] - a[0])
+    const e = this.clip.elements
     for (const [, i] of chosen.slice(0, mostFaces)) {
-      for (let k = 0; k < 9; k += 3)
-        this.point(k, corners[9 * i + k], corners[9 * i + k + 1], corners[9 * i + k + 2])
-      if (!this.behind(3)) this.fill(3)
+      const points = [0, 3, 6].map((k) => {
+        const x = corners[9 * i + k],
+          y = corners[9 * i + k + 1],
+          z = corners[9 * i + k + 2]
+        return [
+          e[0] * x + e[4] * y + e[8] * z + e[12],
+          e[1] * x + e[5] * y + e[9] * z + e[13],
+          e[3] * x + e[7] * y + e[11] * z + e[15],
+        ]
+      })
+      if (!this.behind(points)) this.fill(points)
     }
   }
-  // Put down a corner of the next face, as clip x, y and w.
-  private point(at: number, x: number, y: number, z: number) {
-    const e = this.clip.elements,
-      { points } = this
-    points[at] = e[0] * x + e[4] * y + e[8] * z + e[12]
-    points[at + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]
-    points[at + 2] = e[3] * x + e[7] * y + e[11] * z + e[15]
-  }
-  // Whether nearer walls fill every cell round the corners already.
-  private behind(many: number) {
-    const { points } = this
+  // Whether nearer walls fill every cell round these points already.
+  private behind(points: number[][]) {
     let left = Infinity,
       right = -Infinity,
       low = Infinity,
       high = -Infinity,
       nearest = 0
-    for (let i = 0; i < 3 * many; i += 3) {
-      const x = points[i],
-        y = points[i + 1],
-        w = points[i + 2]
+    for (const [x, y, w] of points) {
       if (w < this.least) return false
       left = Math.min(left, x / w)
       right = Math.max(right, x / w)
@@ -387,6 +372,7 @@ export class Cover {
   }
   private box(i: number) {
     const m = this.found!.matrix.subarray(i * 16, i * 16 + 16)
+    const e = this.clip.elements
     for (const { axis, side, corners } of faces) {
       // Only faces turned towards the eye.
       const ax = m[axis * 4],
@@ -394,90 +380,80 @@ export class Cover {
         az = m[axis * 4 + 2]
       const out = (this.eye.x - m[12]) * ax + (this.eye.y - m[13]) * ay + (this.eye.z - m[14]) * az
       if (out * side * 2 <= 0.5 * (ax * ax + ay * ay + az * az)) continue
-      for (let k = 0; k < 4; k++) {
-        const [a, b, c] = corners[k]
-        this.point(
-          3 * k,
-          m[0] * a + m[4] * b + m[8] * c + m[12],
-          m[1] * a + m[5] * b + m[9] * c + m[13],
-          m[2] * a + m[6] * b + m[10] * c + m[14],
-        )
-      }
-      if (!this.behind(4)) this.fill(4)
+      const points = corners.map(([a, b, c]) => {
+        const x = m[0] * a + m[4] * b + m[8] * c + m[12],
+          y = m[1] * a + m[5] * b + m[9] * c + m[13],
+          z = m[2] * a + m[6] * b + m[10] * c + m[14]
+        return [
+          e[0] * x + e[4] * y + e[8] * z + e[12],
+          e[1] * x + e[5] * y + e[9] * z + e[13],
+          e[3] * x + e[7] * y + e[11] * z + e[15],
+        ]
+      })
+      this.fill(points)
     }
   }
-  // Draw one face with so many corners. Nothing is made here for each face, as there are
-  // hundreds in a picture.
-  private fill(corners: number) {
-    const { least, points, px, py, pn } = this
-    // Cell coordinates, with whole numbers on the borders between cells.
-    let many = 0
-    const keep = (x: number, y: number, w: number) => {
-      px[many] = ((x / w) * 0.5 + 0.5) * width
-      py[many] = ((y / w) * 0.5 + 0.5) * height
-      pn[many++] = 1 / w
-    }
-    for (let i = 0; i < corners; i++) {
-      const a = 3 * i,
-        b = 3 * ((i + 1) % corners)
-      const w = points[a + 2],
-        next = points[b + 2]
-      if (w >= least) keep(points[a], points[a + 1], w)
-      if (w >= least !== next >= least) {
-        const t = (least - w) / (next - w)
-        keep(
-          points[a] + (points[b] - points[a]) * t,
-          points[a + 1] + (points[b + 1] - points[a + 1]) * t,
-          least,
-        )
+  // Draw one face. Points are clip x, y and w.
+  private fill(points: number[][]) {
+    const { least } = this
+    const kept: number[][] = []
+    points.forEach((p, i) => {
+      const q = points[(i + 1) % points.length]
+      if (p[2] >= least) kept.push(p)
+      if (p[2] >= least !== q[2] >= least) {
+        const t = (least - p[2]) / (q[2] - p[2])
+        kept.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, least])
       }
-    }
-    if (many < 3) return
+    })
+    if (kept.length < 3) return
+    // Cell coordinates, with whole numbers on the borders between cells.
+    const p = kept.map(([x, y, w]) => [
+      ((x / w) * 0.5 + 0.5) * width,
+      ((y / w) * 0.5 + 0.5) * height,
+      1 / w,
+    ])
     // Nearness is linear across the picture. Fit its plane by Newell's method.
     let nx = 0,
       ny = 0,
       nz = 0
-    for (let a = 0; a < many; a++) {
-      const b = a + 1 < many ? a + 1 : 0
-      nx += (py[a] - py[b]) * (pn[a] + pn[b])
-      ny += (pn[a] - pn[b]) * (px[a] + px[b])
-      nz += (px[a] - px[b]) * (py[a] + py[b])
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i],
+        b = p[(i + 1) % p.length]
+      nx += (a[1] - b[1]) * (a[2] + b[2])
+      ny += (a[2] - b[2]) * (a[0] + b[0])
+      nz += (a[0] - b[0]) * (a[1] + b[1])
     }
     if (Math.abs(nz) < 1e-6) return
     const dx = -nx / nz,
       dy = -ny / nz
     // The farthest point of the wall within each cell.
-    const base = pn[0] - px[0] * dx - py[0] * dy + Math.min(0, dx) + Math.min(0, dy)
+    const base = p[0][2] - p[0][0] * dx - p[0][1] * dy + Math.min(0, dx) + Math.min(0, dy)
     let low = Infinity,
       high = -Infinity
-    for (let a = 0; a < many; a++) {
-      low = Math.min(low, py[a])
-      high = Math.max(high, py[a])
+    for (const a of p) {
+      low = Math.min(low, a[1])
+      high = Math.max(high, a[1])
     }
     const { near, part, mask, from, to } = this
     const end = Math.min(height - 1, Math.floor(high))
     for (let y = Math.max(0, Math.floor(low)); y <= end; y++) {
       // The span of samples inside the face on each row of samples in the cell.
       let first = Infinity,
-        last = -Infinity,
-        // Between these every sample lies inside.
-        full = 0,
-        over = Infinity
+        last = -Infinity
       for (let r = 0; r < rows; r++) {
         const at = y + (r + 0.5) / rows
         let left = Infinity,
           right = -Infinity
-        for (let a = 0; a < many; a++) {
-          const b = a + 1 < many ? a + 1 : 0
-          if (py[a] > at === py[b] > at) continue
-          const x = px[a] + ((px[b] - px[a]) * (at - py[a])) / (py[b] - py[a])
-          if (x < left) left = x
-          if (x > right) right = x
+        for (let i = 0; i < p.length; i++) {
+          const a = p[i],
+            b = p[(i + 1) % p.length]
+          if (a[1] > at === b[1] > at) continue
+          const x = a[0] + ((b[0] - a[0]) * (at - a[1])) / (b[1] - a[1])
+          left = Math.min(left, x)
+          right = Math.max(right, x)
         }
         from[r] = Math.max(0, Math.ceil(left * columns - 0.5))
         to[r] = Math.min(width * columns, Math.floor(right * columns - 0.5) + 1)
-        full = Math.max(full, from[r])
-        over = Math.min(over, to[r])
         if (from[r] >= to[r]) continue
         first = Math.min(first, from[r])
         last = Math.max(last, to[r])
@@ -487,10 +463,6 @@ export class Cover {
       for (let x = Math.floor(first / columns), k = y * width + x; x <= stop; x++, k++) {
         const n = base + dx * x + dy * y
         if (n <= near[k]) continue
-        if (x * columns >= full && (x + 1) * columns <= over) {
-          near[k] = n
-          continue
-        }
         let bits = 0
         for (let r = 0; r < rows; r++) {
           const a = Math.max(0, from[r] - x * columns),
