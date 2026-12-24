@@ -902,6 +902,9 @@ export function clusters(
       }
       if (mayThin && best.of && enough(best))
         best.index = swell(best.of, whole, best.index, vertices, massed)
+      // What stands for a mass of leaves is chosen by other rules, but may be as unlike it.
+      if (massed && whole.length <= 3 * plenty && enough(best))
+        off += unlike(whole, vertices.position, [best.index])[0]
       if (mixes && enough(best))
         best.index = blend(bits, whole, best.index, shared, vertices, mixes, sorts)
       ;({ position, extra, place } = vertices)
