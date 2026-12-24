@@ -33,7 +33,9 @@ async function ahead(bytes: number) {
   if (!(await store)) return
   const { stock, stocked } = await library!
   for (let i = 1; i < files.length && bytes > 0; i++) {
-    if (await stocked(i)) continue
+    const there = await stocked(i)
+    bytes -= there
+    if (there) continue
     while (wanted.busy()) await new Promise((done) => setTimeout(done, 100))
     const answer = await fetch(files[i], { priority: 'low', cache: 'no-store' })
     if (!answer.ok) continue

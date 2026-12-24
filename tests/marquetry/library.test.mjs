@@ -134,9 +134,9 @@ test('A file that came ahead is not fetched again', async () => {
   })
   // Half a file is none.
   await library.stock(1, joined(blocks[1]).slice(9))
-  assert.equal(await library.stocked(1), false)
+  assert.equal(await library.stocked(1), 0)
   for (let i = 1; i < files.length; i++) await library.stock(i, joined(blocks[i]))
-  assert.equal(await library.stocked(1), true)
+  assert.equal(await library.stocked(1), joined(blocks[1]).length)
   const { source } = library.find(markOf(jobs[1]))
   const { body } = cuts[1]
   assert.ok(Buffer.from(await source(0, body.length)).equals(body))
