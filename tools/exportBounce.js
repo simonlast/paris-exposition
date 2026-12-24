@@ -116,7 +116,7 @@ export async function exportScene() {
   })
   let total = 0
   for (const [m] of meshes) {
-    const g = m.geometry
+    const g = m.userData.masses ?? m.geometry
     total += ((g.index ?? g.attributes.position).count / 3) * (m.isInstancedMesh ? m.count : 1)
   }
   const positions = new Float32Array(total * 9)
@@ -136,7 +136,7 @@ export async function exportScene() {
     heart = new T.Vector3(),
     tint = new T.Color()
   for (const [m, mat] of meshes) {
-    const g = m.geometry
+    const g = m.userData.masses ?? m.geometry
     const pos = g.attributes.position,
       index = g.index,
       vc = mat.vertexColors ? g.attributes.color : null

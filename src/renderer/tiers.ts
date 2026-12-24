@@ -1,10 +1,9 @@
 // Distance tiers for the dense painted forms on the south esplanade.
 // Each template is drawn once per tier for the eye, however many buildings use
-// it. A reduced copy of every instance stands in for the sun and for mirrors.
+// it. The sun gets the whole shape, and a reduced copy of every instance stands in for mirrors.
 import { recordTiers } from '../workshop/made.ts'
 import * as T from 'three'
 import { eyeCover } from './cover.ts'
-import { cornersOf } from './later.ts'
 import { staticBatches } from './staticBatches.ts'
 import { viewHeight, type Part } from './joined.ts'
 
@@ -234,7 +233,6 @@ export class Tiers extends T.LOD {
     const size = new T.Vector3(),
       one = new T.Vector3()
     for (const m of matrix) size.max(one.setFromMatrixScale(m))
-    const full = cornersOf(shape)
     const shapes = tierShapes(shape, size)
     if (!shape.boundingSphere) shape.computeBoundingSphere()
     const n = matrix.length
@@ -282,9 +280,16 @@ export class Tiers extends T.LOD {
       mesh.userData.mirrorOnly = !cast
       this.bounds(mesh)
       scene.add(mesh)
+      return mesh
     }
     // A shape thinner than the sun's map can hold casts none, or it leaves loose squares.
-    if (!shape.name.endsWith(' fine')) stand(full > 400 ? shapes[2] : shape, sunLayer, true)
+    // It gets the whole one: a reduced copy has torn faces, through which light fell into the
+    // shadow of the lamp posts on the southern avenue.
+    if (!shape.name.endsWith(' fine')) {
+      const cast = stand(shape, sunLayer, true)
+      // Light that is thrown back needs no more than the masses (tools/exportBounce.js).
+      if (shapes[2] !== shape) cast.userData.masses = shapes[2]
+    }
     // River and window mirrors only need the masses.
     if (shape.boundingSphere!.radius * Math.max(size.x, size.y, size.z) > 1.2)
       stand(shapes[4], mirrorLayer, false)

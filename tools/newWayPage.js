@@ -7,11 +7,6 @@ import { world } from '../src/world.ts'
  */
 export async function stills(canvas, first, camera) {
   const byCard = new URLSearchParams(location.search).has('core')
-  if (byCard) {
-    const none = () => {}
-    // Software can't show what WebGPU draws on a canvas, so nothing is shown and it is read.
-    window.renderProbe = { begin: none, end: none, frame: none, present: none, unseen: true }
-  }
   const soft = window.soft
   if (soft) soft.blind = true
   const draw = await world(canvas, camera, undefined, byCard ? first : undefined)

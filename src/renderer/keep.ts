@@ -12,7 +12,16 @@ import { isEmptied, toldOf } from '../marquetry/apart.ts'
 import { carrier, portion, type Load } from './parts.ts'
 import { forgetTexts, reads, slots } from './reads.ts'
 import { again, few } from '../arrive.ts'
-import { cameFrom, decoded, originOf, packed, picture, sendTurn, starting } from './pictures.ts'
+import {
+  cameFrom,
+  decoded,
+  originOf,
+  packed,
+  picture,
+  roomToSend,
+  sendTurn,
+  starting,
+} from './pictures.ts'
 
 /**
  * Something a picture hangs on, and how often its width and height fit in a metre
@@ -345,6 +354,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         }
       })
     else if (!opening) await sendTurn()
+    else await roomToSend(4 * width * height * new Set(hung().map(formatOf)).size)
     const maps = hung()
     // Another use may have come meanwhile, of a kind that was not sent.
     const sent = loads.size > 0 && maps.every((one) => usual(one) && loads.has(formatOf(one)))

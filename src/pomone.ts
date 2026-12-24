@@ -2293,7 +2293,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     box(s * 6.55, 0, 8.7, 1.88, 0.34, 4.95, bedStone)
     group(s * 6.55, 0, 0, 0, () => {
       // Low before the taller row along the wall. A47152S.
-      for (let j = 0; j < 6; j++) planted(() => terraceRow(0, 0.34, 8.95 + j * 0.4, 1.7, { depth: 0.34, rise: 0.66 }))
+      for (let j = 0; j < 6; j++)
+        planted(() => terraceRow(0, 0.34, 8.95 + j * 0.4, 1.7, { depth: 0.34, rise: 0.66 }))
     })
   }
   group(7.48, 0, -7.48, -135, () => {
@@ -2429,7 +2430,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
         mesh.geometry.setAttribute('gardenChart', garden)
       }
       mesh.userData.customFinish = true
-      if (g === cube) mesh.userData.hollow = b.m.map(hollow)
+      // Of other shapes any may be cut.
+      mesh.userData.hollow = b.m.map((m) => g !== cube || hollow(m))
       mesh.userData.open = b.m.map((m) => mat === glass || windows.has(m))
       if (mat === door) mesh.layers.set(closeCity)
       for (let i = 0; i < b.m.length; i++) {

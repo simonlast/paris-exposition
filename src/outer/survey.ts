@@ -1026,7 +1026,8 @@ export const survey: (Match & { scope: string })[] = [
     aspect: 2000 / 1484,
   },
   {
-    // Solved on the ring, canal and pool of plan VI. The photographer stood on something.
+    // Solved on the ring, canal and pool of plan VI. The photographer stood on the pebble floor, at the
+    // level of the fair, half a metre over the slabs.
     id: 'A45406S',
     name: 'Garden of Moser et fils',
     scope: 'Ring of water, canal, jars and rhododendrons · gilded child missing',
@@ -1034,9 +1035,9 @@ export const survey: (Match & { scope: string })[] = [
     ref: '43m',
     flight: true,
     x: 146.2,
-    y: 2.33,
+    y: 1.78,
     z: -183.15,
-    eye: 2.33,
+    eye: 1.78,
     yaw: 84.664,
     pitch: 0,
     fov: 33.934,

@@ -30,7 +30,8 @@ const sources = new WeakMap<object, Listed>()
 export const turned = (to: T.BufferAttribute, from: Listed) => void sources.set(to, from)
 const sourceOf = (a: object): object => sources.get(a) ?? a
 /** The kind of numbers of a list. */
-export const mannerOf = ({ array, size }: { array: object; size: number }) => array.constructor.name + size
+export const mannerOf = ({ array, size }: { array: object; size: number }) =>
+  array.constructor.name + size
 const manner = (a: Listed) => (sources.has(a) ? mannerOf({ array: a.array, size: a.itemSize }) : '')
 const short = new WeakSet<object>()
 const opaque = new WeakSet<object>()
@@ -114,4 +115,6 @@ export function keepTold(position: T.BufferAttribute, one: Told) {
   else found.set(position, [one])
 }
 export const toldOf = (position: object, index: unknown, by: object) =>
-  found.get(sourceOf(position))?.find((one) => one.by === sourceOf(by) && one.index === (index ?? undefined))?.told
+  found
+    .get(sourceOf(position))
+    ?.find((one) => one.by === sourceOf(by) && one.index === (index ?? undefined))?.told

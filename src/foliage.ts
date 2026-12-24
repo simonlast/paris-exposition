@@ -14,6 +14,9 @@ import { treeFeet } from './treeFeet.ts'
 import { growLimbs } from './limbs.ts'
 import { distantCrown, limbsOf, plantCrowns } from './treeCrown.ts'
 
+// So near, in metres, the wood of trees out of the picture is kept ready for a turn of the head.
+const around = 30
+
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
 // even when a different asset fails to load.
@@ -382,7 +385,7 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
 export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) =>
   distantCrown(trees[form], form)
 
-export function grove(
+export function* grove(
   scene: T.Scene,
   { atlas, bark, slopes, plants, trees: grown }: FoliageTextures,
   trees: Planting[],
@@ -404,8 +407,11 @@ export function grove(
   decorate?.(scene, material, trunk, clock, bole)
 
   // The sky and geometry tools plant no grown trees.
+  yield
   if (grown.length) treeFeet(scene, trees, dug)
+  yield
   const showGardens = plantGardens(scene, plants, clock)
+  yield
   const matrixOf = ({ x, z, height, width, angle, lean, wall, forked, traced, lift = 0 }: Planting) => {
     const h = treeScale(height)
     const matrix = new T.Matrix4()
@@ -430,6 +436,7 @@ export function grove(
     clock,
     matrixOf,
   )
+  yield
 
   let zoom = 0
   const advance = (
@@ -459,8 +466,13 @@ export function grove(
         return away < 150 && mirrored?.(box) ? Math.max(50, away) * zoom : -1
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
+    // Trees around the visitor that only a turn of the head keeps out of the picture.
+    const besideAt = (box: T.Box3, centre: T.Vector3, reach: number) => {
+      const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
+      return away < around && !frustum.intersectsBox(box) ? Math.max(0, away) * zoom : -1
+    }
     if (rests) return
-    showTrees(distanceTo, eye, frustum, zoom)
+    showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored)
   }
   return Object.assign(advance, { material })
 }

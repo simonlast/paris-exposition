@@ -6,6 +6,8 @@ import { lampShadow } from '../src/bridgeLights.ts'
 import { treeLight } from '../src/treeLight.ts'
 import { woodGeometry } from '../src/treeMesh.ts'
 import {
+  bendsAtMost,
+  bentPoint,
   crownGeometry,
   clusters,
   crownLevels,
@@ -30,7 +32,9 @@ test('Grown trees · connected wood tapers towards leaves that all have a branch
   for (const [form, tree] of grown.entries()) {
     // A visitor walks beneath a crown without touching it. The cedar hangs over
     // its lawn and the small evergreens start near the ground.
-    const lowest = [2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2, 2.2, 2.2, 2.2, 2.2, 4.5, 4.5, 2.2, 2.2, 2.2, 2.2][form]
+    const lowest = [
+      2.2, 2.2, 2.2, 2.2, 2.2, 1, 0, 0.2, 0.9, 4, 2.2, 2.2, 2.2, 2.2, 2.2, 4.5, 4.5, 2.2, 2.2, 2.2, 2.2,
+    ][form]
     const { nodes, count, top } = tree
     const n = nodes.length / 6
     const at = Array.from({ length: n }, (_, i) => new T.Vector3().fromArray(nodes, 6 * i))
@@ -235,6 +239,80 @@ test('A slender tree close by keeps its leaves', () => {
   assert.ok(count > 0.9 * within, `${count} listed of ${within}`)
 })
 
+test('Of the leaves within reach only those in the picture are listed', () => {
+  const { scene, advance } = plot([sample(3, 9)])
+  const fine = () => scene.children.find((m) => m.name === 'Trees 0 · fine')
+  const at = new T.Vector3(5.5, 6, 9)
+  // Two half spaces that meet at the eye hold every leaf between them.
+  const half = (side) => {
+    const wide = everything.clone()
+    wide.planes[0].set(new T.Vector3(side, 0, 0), -side * at.x)
+    return wide
+  }
+  advance(0, at, everything)
+  const all = fine().count
+  const sides = [1, -1].map((side) => {
+    advance(0, at, half(side))
+    return fine().count
+  })
+  assert.ok(Math.max(...sides) < all, sides + ' of ' + all)
+  assert.ok(sides[0] + sides[1] >= all, 'none is lost')
+  // A window may show what stands behind the visitor.
+  advance(0, at, half(1), undefined, () => false)
+  assert.equal(fine().count, all)
+})
+
+test('Each bunch of leaves tells a ball that it stays in, however its tree bends', () => {
+  // As three.js asks before each draw.
+  const ballsOf = (mesh) => {
+    let told
+    const gl = { getExtension: () => ({ stays: (balls) => (told = balls.at) }) }
+    mesh.onBeforeRender({ getContext: () => gl })
+    return told
+  }
+  const trees = [sample(3, 9), sample(-6, 4), { ...sample(9, -5), height: 8, width: 0.5 }]
+  const { scene, advance } = plot(trees)
+  const { order } = clusters(grown[0])
+  const leaf = new T.Vector3(),
+    stands = new T.Matrix4()
+  // At once with room to spare, and again when the balls have been made as small as they can be.
+  const wide = []
+  for (const [i, far] of [8, 25, 45, 8, 25, 45, 60, 130, 400].entries()) {
+    const measured = i > 2 && far < 60
+    for (let k = 0; k < (measured ? 20 : 1); k++) advance(0, new T.Vector3(3 + far, 1.62, 6), everything)
+    let bunches = 0,
+      reaches = 0
+    for (const mesh of scene.children) {
+      const list = mesh.geometry?.getAttribute('bunchAt')?.array
+      if (!mesh.count || !mesh.visible || !list || /fine/.test(mesh.name)) continue
+      const balls = ballsOf(mesh),
+        rows = mesh.userData.trees.image.data
+      const shape = mesh.geometry.getAttribute('position')
+      const reach = Math.max(
+        ...Array.from({ length: shape.count }, (_, i) => leaf.fromBufferAttribute(shape, i).length()),
+      )
+      for (let b = 0; b < mesh.count; b += 7) {
+        const [tree, part, cluster] = [list[b] >> 12, (list[b] >> 1) & 2047, list[b] & 1]
+        const [share, habit] = rows.slice(24 * tree + 16)
+        stands.fromArray(rows, 24 * tree)
+        const [x, y, z, r] = balls.slice(4 * b, 4 * b + 4)
+        for (let k = 0; k < 16; k++) {
+          const i = cluster ? order[16 * part + k] : 16 * part + k
+          const size = (grown[0].leaves.getUint16(20 * i + 6, true) / 10000) * share ** -0.46
+          bentPoint(leaf.fromArray(place(grown[0], i)), habit).applyMatrix4(stands)
+          const out = leaf.distanceTo(new T.Vector3(x, y, z)) + reach * size * stands.getMaxScaleOnAxis()
+          assert.ok(out < r, `${far} m, ${mesh.name}: ${out} of ${r}`)
+        }
+        bunches++
+        reaches += r
+      }
+    }
+    assert.ok(bunches > 4, bunches + ' bunches')
+    wide.push(reaches / bunches)
+    if (measured) assert.ok(wide[i] < 0.7 * wide[i - 3], `${far} m: ${wide[i]} of ${wide[i - 3]}`)
+  }
+})
+
 test('Every tree bends its own way, except those fitted to a photograph or a wall', () => {
   const habits = Array.from({ length: 40 }, (_, i) =>
     habitOf(sample(6 * (i % 8), 6 * Math.floor(i / 8))),
@@ -402,4 +480,23 @@ test('Grown trees · the number of a bunch survives as a float, up to the last t
     material.onBeforeCompile(shader)
     assert.match(shader.vertexShader, /int at=int\(bunchAt\);/)
   }
+})
+
+test('no habit bends a limb farther than the search for hidden pieces allows', () => {
+  let seed = 5
+  const chance = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+  const at = new T.Vector3(),
+    to = new T.Vector3()
+  let nearest = Infinity
+  for (let i = 0; i < 200000; i++) {
+    const radius = 2 * chance(),
+      around = 6.283 * chance(),
+      out = 9 * chance()
+    const [x, y, z] = [out * Math.cos(around), 16 * chance(), out * Math.sin(around)]
+    at.set(chance() - 0.5, chance() - 0.5, chance() - 0.5).setLength(radius * chance())
+    at.set(at.x + x, at.y + y, at.z + z)
+    const far = bentPoint(to.copy(at), chance()).distanceTo(at)
+    nearest = Math.min(nearest, bendsAtMost(x, y, z, radius) - far)
+  }
+  assert.ok(nearest >= 0.1 - 1e-6, `room left: ${nearest}`)
 })

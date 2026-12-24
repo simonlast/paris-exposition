@@ -19,7 +19,7 @@ import { airAcross, airUp } from './shafts.ts'
 // and squares come and go as one walks.
 
 // The list of all squares lies in public/light/fine/NAME, and ?fine=NAME in the address takes it.
-// Nobody gets it without asking until its small dark squares and the patches in rooms are gone.
+// Nobody gets it without asking until the holes in glass roofs and the hard edges on the bridge are gone.
 export const fineName =
   typeof location === 'undefined' ? '' : (new URLSearchParams(location.search).get('fine') ?? '')
 
@@ -430,10 +430,14 @@ export function fineGLSL() {
       }
       return known;
     }
-    // A small face may only be stored for the way it looks next to that.
-    a[one]=0.;
+    // A small face, a dentil or a letter, may only be stored for the way it looks next to that. If it
+    // isn't, the nearest thing in the same cube tells its light far better than the coarse light of the
+    // air, which made dark and pale checks beside stored places.
+    a[one]=-1.;
     int two=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    if(a[two]>.35) for(int layer=near;layer<3;layer++) if(fineTile(layer,p,two,n[two]>0.,got)) return known;
+    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,two,n[two]>0.,got)) return known;
+    int last=3-one-two;
+    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,last,n[last]>0.,got)) return known;
     return 0.;
   }
   float fineLight(vec3 p,vec3 n,out vec4 got){

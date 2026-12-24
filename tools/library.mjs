@@ -71,15 +71,37 @@ export const translators = () =>
 export const drawers = () =>
   digest(
     [
-      'src/marquetry/ahead.ts',
-      'src/marquetry/gl.ts',
-      'src/marquetry/shows.ts',
+      ...['ahead', 'blend', 'gl', 'shows', 'told'].map((name) => `src/marquetry/${name}.ts`),
       'tools/pretend.js',
       'tools/waysPage.js',
     ]
       .map(digestOf)
       .join(),
   )
+// What the first view needs, in one file (makeFirst.mjs). Its blocks go by their numbers in the
+// files, whose first is named by all that is in it. What decides which are needed is told apart, as
+// a list may come from another machine.
+const early = join(folder, 'first')
+export const firstMark = () =>
+  digest(
+    [
+      'src/marquetry/chooser.ts',
+      'src/marquetry/first.ts',
+      'tools/firstPage.js',
+      'tools/makeFirst.mjs',
+      'tools/visit.mjs',
+    ]
+      .map(digestOf)
+      .join(),
+  )
+export const laidAs = () => readdirSync(folder).find((file) => file.startsWith('0000-'))
+export function firstFile() {
+  const told = join(early, 'steps.json')
+  if (!existsSync(told)) return
+  const { by, laid, file } = JSON.parse(readFileSync(told))
+  if (laid !== laidAs() || (by !== firstMark() && !near)) return
+  if (file && existsSync(join(early, file))) return join(early, file)
+}
 // The squares of the large shadow map, if they were drawn from the shapes that are there, and
 // the shaders of the whole fair.
 const shade = join(folder, 'shade')
@@ -131,7 +153,7 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""\nexport const later = ""'
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""\nexport const later = ""\nexport const first = ""'
       // One after the other, as each takes much memory. One that was stopped for lack of it has
       // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
@@ -168,6 +190,23 @@ export function library() {
             code !== 0 ? reject(Error('Could not list the ways to draw')) : resolve(),
           )
         })
+      // The list goes with the shapes. Without it a page finds out by itself.
+      if (
+        !near &&
+        !process.env.WITHOUT_SHADE &&
+        !process.env.WITHOUT_WAYS &&
+        !process.env.WITHOUT_FIRST &&
+        !firstFile()
+      )
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeFirst.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1', WITHOUT_FIRST: '1' },
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not list what the first view needs')) : resolve(),
+          )
+        })
+      const first = process.env.WITHOUT_FIRST ? undefined : firstFile()
       const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
       // While the ways are listed, no page may wait for an old list.
       if (process.env.WITHOUT_WAYS) delete texts.later
@@ -175,7 +214,11 @@ export function library() {
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
         .sort()
-      const lean = JSON.parse(readFileSync(join(folder, 'lean/list.json'))).map(({ file, jobs }) => ({
+      // Shapes without their numbers fit only what they were cut from. With others the page
+      // would look for plants that are not among them.
+      const own = !near || (laidOut() && unchanged(cutFrom()))
+      const lists = own ? JSON.parse(readFileSync(join(folder, 'lean/list.json'))) : []
+      const lean = lists.map(({ file, jobs }) => ({
         file: 'lean/' + file,
         jobs,
       }))
@@ -212,10 +255,13 @@ export function library() {
               : `const ${name} = ""\n`,
           )
           .join('') +
+        (first
+          ? `import first from ${JSON.stringify(first + '?url&no-inline')}\n`
+          : 'const first = ""\n') +
         urls.map((url, i) => (away[i] ? '' : `import u${i} from ${url}\n`)).join('') +
         `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
-        'export { shaders, later }\n' +
+        'export { shaders, later, first }\n' +
         `export const shade = [${drawn.map((_, i) => 'u' + (files.length + lean.length + i))}]`
       )
     },

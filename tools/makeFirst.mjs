@@ -1,0 +1,102 @@
+// Puts what the view from the entrance needs into one file, when the site is built
+// (src/marquetry/first.ts). Only a real card knows what hides what, so a Mac opens the fair and
+// writes the list down, and tools/keepShade.mjs keeps it for machines without one. They only
+// gather the bytes. Needs the shapes of makeLibrary.mjs. HERE=1 makes a list without a card: that
+// is for trying things out, as nothing hides anything there.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { gunzipSync } from 'node:zlib'
+import { readPieces } from '../src/marquetry/file.ts'
+import { writeFirst } from '../src/marquetry/first.ts'
+import { openLibrary } from '../src/marquetry/library.ts'
+import { digest, drawnBefore, firstMark, folder, laidAs, root } from './library.mjs'
+import { visit } from './visit.mjs'
+
+process.env.MARQUETRY = '1'
+process.env.WITHOUT_FIRST = '1'
+const begun = Date.now()
+const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
+const files = readdirSync(folder)
+  .filter((file) => file.endsWith('.bin'))
+  .sort()
+const start = new Uint8Array(gunzipSync(readFileSync(join(folder, files[0]))))
+const library = await openLibrary(async () => start)
+// The same shapes lie in the same places, whichever machine cut them.
+const places = library.all()
+const of = digest(JSON.stringify(places))
+const by = firstMark()
+
+// Without a card, nothing is drawn, and what only serves to draw is left out.
+function pretending() {
+  const [pretend, rest] = readFileSync(join(root, 'tools/pretend.js'), 'utf8').split(
+    '// Nor does anyone',
+  )
+  if (!rest) throw Error('Cannot tell drawing from choosing in tools/pretend.js')
+  return `${pretend}
+    for (const name of ['writeTexture', 'copyExternalImageToTexture']) GPUQueue.prototype[name] = none
+    const begin = GPUCommandEncoder.prototype.beginComputePass
+    GPUCommandEncoder.prototype.beginComputePass = function (what) {
+      const pass = begin.call(this, what)
+      if (/corners|whole|what hides|mark|how many|gather/.test(what?.label))
+        pass.dispatchWorkgroups = pass.dispatchWorkgroupsIndirect = none
+      return pass
+    }`
+}
+const card = process.platform === 'darwin'
+async function look() {
+  if (!card && !process.env.HERE) {
+    const kept = join(drawnBefore, 'first.json')
+    if (!existsSync(kept)) return say('No list of a Mac. The page finds out by itself.')
+    const told = JSON.parse(readFileSync(kept))
+    if (told.of !== of) return say('The list of the Mac is of other shapes, and is left out.')
+    if (told.by && told.by !== by) return say('The list of the Mac was made otherwise, and is left out.')
+    return told.steps
+  }
+  return await visit({
+    module: '/tools/firstPage.js',
+    call: 'handOver',
+    before: card ? '' : pretending(),
+    word: 'first',
+    say,
+    // The page of a laptop, with as many dots as the scene ever draws while walking.
+    width: 1440,
+    height: 900,
+    fine: 2,
+  })
+}
+const steps = await look()
+// An older one would lie beside it, or be taken for it.
+rmSync(join(folder, 'first'), { recursive: true, force: true })
+if (steps) {
+  mkdirSync(join(folder, 'first'), { recursive: true })
+  const long = library.packed
+  const byHead = new Map(places.map((where) => [where[0], where]))
+  const wanted = new Map()
+  for (const [head, some] of steps) {
+    const where = byHead.get(head)
+    const { at, begin } = readPieces(library.at(where).head)
+    for (const s of some)
+      for (const [file, block] of library.blocksOf(where, at[begin[s]], at[begin[s + 1]]))
+        wanted.set(`${file} ${block}`, [file, block])
+  }
+  const read = new Map()
+  const blocks = [...wanted.values()]
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .map(([file, block]) => {
+      if (!read.has(file)) read.set(file, readFileSync(join(folder, files[file])))
+      const from = long[file].slice(0, block).reduce((a, b) => a + b, 0)
+      return [file, block, read.get(file).subarray(from, from + long[file][block])]
+    })
+  const all = writeFirst(new Map(steps), blocks)
+  const file = `${digest(all).slice(0, 12)}.bin`
+  writeFileSync(join(folder, 'first', file), all)
+  writeFileSync(
+    join(folder, 'first', 'steps.json'),
+    JSON.stringify({ of, by, laid: laidAs(), file, steps }),
+  )
+  const many = steps.reduce((n, [, some]) => n + some.length, 0)
+  say(
+    `${steps.length} shapes, ${many} steps, ${blocks.length} blocks, ${(all.length / 1e6).toFixed(1)} MB`,
+  )
+}
+process.exit()
