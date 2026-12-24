@@ -10,12 +10,17 @@ type Plain = {
   size: number
   normalized: boolean
   half?: boolean
-  /** Its numbers stayed behind (src/marquetry/apart.ts): how many entries it had, and if none is beyond 1. */
-  empty?: [count: number, fits: boolean]
+  /**
+   * Its numbers stayed behind (src/marquetry/apart.ts): how many entries it had, if none is
+   * beyond 1, and if every fourth is 1.
+   */
+  empty?: [count: number, fits: boolean, full?: boolean]
 }
 /** A shape of these lists that is drawn from pieces, and where those lie in the library. */
 export type PackedPieces = {
   lists: [string, number][]
+  /** Lists that are written in other numbers on the way. */
+  turned?: Record<string, string>
   /** What the lists come to that it gets on the way. */
   added?: Record<string, string>
   index: number

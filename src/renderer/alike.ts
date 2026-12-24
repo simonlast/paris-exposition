@@ -1,9 +1,11 @@
 import * as T from 'three'
-import { plainNumbers } from '../geometry/numbers.ts'
+import { fourthIsOne, plainNumbers } from '../geometry/numbers.ts'
 import { lampFinish } from '../bridgeLights.ts'
 import { lit, roomLight } from './roomLight.ts'
 import { unlit } from './sunlight.ts'
 import { followsFrom } from './later.ts'
+import { emptied, isEmptied, isOpaque, turned } from '../marquetry/apart.ts'
+import { probe } from './profiling.ts'
 
 // Chrome on a Mac keeps about 85 graphics pipelines ready, and a frame that
 // needs more loses 25 to 40 ms building them again. A pipeline is one program
@@ -337,16 +339,22 @@ const solids = new Map<Numbers, boolean>()
 function solid(a: Numbers) {
   let all = solids.get(a)
   if (all === undefined) {
-    all = true
-    const plain = plainNumbers(a)
-    if (plain) {
-      const { array, size, step } = plain
-      for (let i = 3; i < a.count * size && all; i += size) all = array[i] === step
-    } else for (let i = 0; i < a.count && all; i++) all = read(a, i, 3) === 1
+    const every = () => {
+      const plain = plainNumbers(a)
+      if (plain) return fourthIsOne(plain)
+      for (let i = 0; i < a.count; i++) if (read(a, i, 3) !== 1) return false
+      return true
+    }
+    all = empty(a) ? isOpaque(a) : aside(every)
     solids.set(a, all)
   }
   return all
 }
+// A build that looks which numbers the page needs has no use for hearing of these: the page
+// knows the answer without them.
+const aside = <R>(read: () => R) => (probe?.aside ? probe.aside(read) : read())
+const empty = (a: Numbers): a is T.BufferAttribute =>
+  a instanceof T.BufferAttribute && aside(() => isEmptied(a))
 
 // Copy numbers into another format.
 function convert(a: Numbers, data: Float32Array | Int16Array, size: number) {
@@ -416,7 +424,14 @@ function layouts(drawn: Drawn[]) {
             const data = new { Float32: Float32Array, Int16: Int16Array }[kind](a.count * size)
             b = new T.BufferAttribute(data, size, n)
             if (a instanceof T.BufferAttribute && format(a) === format(b)) b = a
-            else convert(a, data, size)
+            else {
+              if (empty(a)) {
+                const none = new { Float32: Float32Array, Int16: Int16Array }[kind](0)
+                b = emptied(new T.BufferAttribute(none, size, n), a.count)
+              } else aside(() => convert(a, data, size))
+              turned(b, a)
+              probe?.turned?.(a, b)
+            }
             converted.set(a, b)
             converted.set(b, b)
           }
