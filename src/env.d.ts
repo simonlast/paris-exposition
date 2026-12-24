@@ -26,3 +26,17 @@ declare module 'virtual:small-pictures' {
   export const url: string
   export const places: Record<string, [number, number, number, number, number, number]>
 }
+
+// All shapes in pieces (src/marquetry/library.ts), from tools/library.mjs. Empty unless
+// the site is built with MARQUETRY=1.
+declare module 'virtual:library' {
+  const urls: string[]
+  export default urls
+  // The files of finished shapes for a page that draws from those, without the numbers
+  // that only their pieces need.
+  export const shapes: { url: string; jobs: number[] }[]
+  // The large shadow map in squares (src/renderer/shadow.ts), from tools/makeShade.mjs.
+  export const shade: string[]
+  /** The file of translated shaders, or nothing. */
+  export const shaders: string
+}

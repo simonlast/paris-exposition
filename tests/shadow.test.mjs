@@ -102,7 +102,8 @@ for (const size of [1024, 2048])
           sun.position.clone().sub(sun.target.position).normalize().distanceTo(direction) < 1e-10,
         )
       }
-      assert.ok(count > 10 && count < 40, count + ' shadow refreshes')
+      // The map moves by tiles of 6 m, and each move draws only a strip of new ones.
+      assert.ok(count > 40 && count < 60, count + ' moves of the map')
     },
   )
 

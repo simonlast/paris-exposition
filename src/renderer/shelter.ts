@@ -3,6 +3,7 @@ import { waterLevel } from '../bridgeSurvey.ts'
 import { openSky } from './bounce.ts'
 import { counts, lower, extent } from '../skyGrid.ts'
 import { arrive } from '../arrive.ts'
+import { onlyOnCard } from './pictures.ts'
 
 // Store one trilinearly filtered visibility per cell. Start decoding alongside
 // the other textures, before constructing the district.
@@ -16,7 +17,7 @@ export async function loadShelter(url: string) {
   tex.format = T.RedFormat
   tex.minFilter = tex.magFilter = T.LinearFilter
   tex.needsUpdate = true
-  return tex
+  return onlyOnCard(tex)
 }
 
 // Move into the air by a fraction of a cell to avoid self-occlusion. The

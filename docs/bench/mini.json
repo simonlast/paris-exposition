@@ -1,0 +1,21 @@
+{
+  "places": ["cours", "garden", "esplanade", "map"],
+  "today": {
+    "sha": "39b41ab4",
+    "cours": [68.1, 17.5],
+    "garden": [43.1, 9.2],
+    "esplanade": [51.3, 8.8],
+    "map": [107.3, 27.8]
+  },
+  "versions": [
+    {
+      "sha": "ef4790a6",
+      "date": "2026-12-23T07:05:00Z",
+      "what": "First version whose pictures were compared before it was timed. The times of earlier versions left things out and were taken back",
+      "cours": [60.4, 31.1],
+      "garden": [36.6, 10.4],
+      "esplanade": [49.7, 10.2],
+      "map": [52.6, 18.0]
+    }
+  ]
+}

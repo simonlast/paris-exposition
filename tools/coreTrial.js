@@ -1,7 +1,7 @@
 // Runs in the page of coreTrial.mjs. Draws the solid shapes round a view with
 // one plain finish in several ways, at several times today's detail.
 import * as T from 'three'
-import { clusters, cut, ready } from '/src/renderer/clusters.ts'
+import { clusters, cut, ready } from '/src/marquetry/cut.ts'
 import { meshes } from '/tools/perfScene.js'
 
 const median = (v) => v.sort((a, b) => a - b)[v.length >> 1]

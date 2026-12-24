@@ -1,6 +1,8 @@
+import type { Switches } from '../marquetry/switches.ts'
+
 // A test driver may install this observer before the renderer starts.
 // Normal sessions don't allocate queries, store timings or synchronise with the GPU.
-export interface RenderProbe {
+export interface RenderProbe extends Switches {
   begin(stage: string, context?: WebGL2RenderingContext): void
   end(): void
   mark?(part: string): void
@@ -8,8 +10,26 @@ export interface RenderProbe {
   walkPixels?: number
   // Draw every part by itself, to compare with joined drawing.
   apart?: boolean
-  // Send pieces that are out of view as well, to compare with lists of the view.
-  loose?: boolean
+  // Cuts shapes somewhere else, such as in a server that keeps what it cut before.
+  cut?: import('../marquetry/shape.ts').Cutter
+  // Takes the place of the shapes that were cut when the site was built.
+  find?: import('./joined.ts').Find
+  // Hears of every shape that was not cut when the site was built.
+  missing?: (job: import('../marquetry/shape.ts').Job) => void
+  // Takes every finished shape with all its numbers, to compare.
+  full?: boolean
+  // Hears of the shapes of every job, before anything is built of them.
+  unpacked?: (
+    from: import('../workshop/index.ts').From,
+    result: import('../workshop/jobs.ts').Result,
+    shapes: import('three').BufferGeometry[],
+  ) => void
+  // With ?gpu, don't put the picture on the page, which software cannot always do.
+  unseen?: boolean
+  // The drawing of what stands still, once it is joined.
+  joined?: ReturnType<typeof import('./joined.ts').joinParts>
+  // What draws with WebGPU, and reads its picture back.
+  over?: Awaited<ReturnType<typeof import('../marquetry/webgpu.ts').openWebGPU>>
   frame(view: { x: number; z: number; yaw: number }): void
   present(calls: number, triangles: number): void
 }
