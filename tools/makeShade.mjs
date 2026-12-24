@@ -2,20 +2,20 @@
 // from the finest shapes that it can show. A visitor then fetches a picture of it and no
 // longer the shapes of the whole fair. The page has all finishes then, so their shaders are
 // kept as well. Needs the shapes of tools/makeLibrary.mjs.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { packDepth } from '../src/marquetry/depth.ts'
-import { digest, folder, list, root, translators } from './library.mjs'
+import { digest, folder, root, shapesMark, translators } from './library.mjs'
 
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_SHADE = '1'
 const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
-const from = digest(readFileSync(list))
+const from = shapesMark()
 const files = []
 let bytes = 0
 async function keep(i, data) {
