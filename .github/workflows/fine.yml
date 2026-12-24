@@ -20,10 +20,10 @@ jobs:
       parts: ${{ steps.parts.outputs.parts }}
     steps:
       - uses: actions/checkout@v6
-      # A few squares (again.json) go to half as many machines, the whole fair to eighteen.
+      # A few squares (again.json) go to half as many machines, the whole fair to fifteen, so that a release finds room.
       - id: parts
         run: |
-          n=$(python3 -c "import json; print(min(18, -(-len(json.load(open('tools/light/fine/again.json'))['squares']) // 2)))" || echo 18)
+          n=$(python3 -c "import json; print(min(15, -(-len(json.load(open('tools/light/fine/again.json'))['squares']) // 2)))" || echo 15)
           echo "parts=[$(seq -s, 0 $((n - 1)))]" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v6
         with:

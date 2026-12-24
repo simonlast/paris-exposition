@@ -21,17 +21,20 @@ LAMP = (np.pi / (1.23 * SKY @ [.2126, .7152, .0722]) / np.array([5.312, 4.639, 3
 # the light meets four leaves in ten. The drawn shadows leave some out for the same reason.
 LEAVES = .4
 def load(keep):
-    global tris, albedo, leaf, scene
+    global tris, albedo, leaf, both, scene
     k = np.load(keep) if isinstance(keep, str) else keep
     tris = np.memmap(SRC + '/positions.bin', 'f4', 'r').reshape(-1, 3, 3)[k]
     albedo = np.memmap(SRC + '/colours.bin', 'u1', 'r').reshape(-1, 3)[k].astype('f4') / 255
     leaf = np.memmap(SRC + '/leaves.bin', 'u1', 'r')[k]
+    # Thin sheets, such as a canopy, are seen from behind too.
+    owner = np.searchsorted([o[0] for o in info['owners']], k, 'right') - 1
+    both = np.array([len(o) > 3 and o[3] for o in info['owners']], bool)[owner]
     high = np.flatnonzero((leaf == 1) & (tris[:, 0, 1] > 2.5))
     # The triangles of a leaf share their first corner. Its place decides, so that every run agrees.
     spot = np.round(tris[high, 0] * 1000).astype('i8') @ np.array([73856093, 19349663, 83492791])
     stays = np.ones(len(tris), bool)
     stays[high] = (spot.astype('u8') * np.uint64(11400714819323198485) >> np.uint64(40)) / 2**24 < LEAVES
-    tris, albedo, leaf = tris[stays], albedo[stays], leaf[stays]
+    tris, albedo, leaf, both = tris[stays], albedo[stays], leaf[stays], both[stays]
     scene = embreeMesh.open_scene(tris)
     scene.run(np.zeros((1, 3), 'f4'), np.array([[0, 1, 0]], 'f4'), query='OCCLUDED')
 def sunlight(p, n, rng):

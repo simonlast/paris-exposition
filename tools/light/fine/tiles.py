@@ -59,7 +59,7 @@ def covered(ids, dims, lo, h):
     for s in range(0, len(P), 2000000):
         d = -D[s:s + 2000000]; o = C.scene.run(P[s:s + 2000000], d, output=1); pr = o['primID'].astype('i8')
         k = np.flatnonzero((pr >= 0) & (o['tfar'] < left[s:s + 2000000])); tr = C.tris[pr[k]]
-        m = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]); out[s + k] = ((m * d[k]).sum(1) > 0) & (C.leaf[pr[k]] != 1)
+        m = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]); out[s + k] = ((m * d[k]).sum(1) > 0) & (C.leaf[pr[k]] != 1) & (~C.both[pr[k]] | C.stone[pr[k]])
     return out
 def behind(cover, ok, light):
     """Those of them that are much darker than the open spots of their tile. Ground under a bench stays."""
@@ -77,7 +77,7 @@ def spots(ids, dims, lo, h, M=8):
         hit = (pr >= 0) & (t <= left[live]); live, pr, t = live[hit], pr[hit], t[hit]
         if not len(live): break
         tr = C.tris[pr]; m = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]); m /= np.maximum(1e-12, np.linalg.norm(m, axis=1))[:, None]
-        good = ((m * D[live]).sum(1) < -.3) & (C.leaf[pr] != 1) & ~C.stone[pr]
+        m[C.both[pr] & ((m * D[live]).sum(1) > 0)] *= -1; good = ((m * D[live]).sum(1) < -.3) & (C.leaf[pr] != 1) & ~C.stone[pr]
         x = live[good]; at[x] = q[x] + D[x] * t[good, None]; nn[x] = m[good]; ok[x] = True
         q[live] += D[live] * (t + 5e-4)[:, None]; left[live] -= t + 5e-4; live = live[~good]
     return at, nn, ok
@@ -99,11 +99,12 @@ def peek(job):
     p, n, seed = job; rng = np.random.default_rng(seed); back = np.zeros(len(p), 'f4')
     for _ in range(12):
         d = scatter(n, rng); k = C.scene.run(p, d, output=1)['primID']; hit = np.flatnonzero(k >= 0); t = C.tris[k[hit]]
-        m = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); back[hit] += ((m * d[hit]).sum(1) > 0) & (C.leaf[k[hit]] == 0)
+        m = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); back[hit] += ((m * d[hit]).sum(1) > 0) & (C.leaf[k[hit]] == 0) & (~C.both[k[hit]] | C.stone[k[hit]])
     return back / 12
 def inside(p, n, light):
     """Spots that get no light, or little and look at the back of other faces: a bough is a tube, open at its end."""
     out = light < .002; k = np.flatnonzero(~out & (light < .3)); q, m = p[k].astype('f4'), n[k].astype('f4')
+    if not len(k): return out
     with mp.get_context('fork').Pool(4) as pool: back = np.concatenate(pool.map(peek, [(q[a:a + 20000], m[a:a + 20000], a) for a in range(0, len(k), 20000)], chunksize=1))
     out[k] = back > .4; return out
 def unbury(z, ok, dark):
@@ -141,12 +142,19 @@ def disc(job):
         d = S + (r * np.cos(b))[:, None] * side + (r * np.sin(b))[:, None] * rise
         e += C.scene.run((p + a[:, :1] * u + a[:, 1:] * v).astype('f4'), d.astype('f4'), query='OCCLUDED') < 0
     return e / rays
-def edges_of(z, FINE=29, rays=48, only=None):
-    """The sun again, four times finer, where the edge of a shadow crosses a tile."""
+def edges_of(z, FINE=29, rays=48, only=None, held=None):
+    """The sun again, four times finer, where the edge of a shadow crosses a tile. `held` has the places, normals
+    and marks of spots that moved to another face (seen.py): the finer ones around them lie on that face too."""
     z = dict(z); s = z['T'][..., 0].astype('f4')
     crossed = (s.max((1, 2)) - s.min((1, 2)) > .04) & (True if only is None else only); k = np.flatnonzero(crossed); t = time.time()
     if not len(k): z['crossed'], z['sun'] = k, np.zeros((0, FINE, FINE), 'u1'); return z
-    at, nn, ok = spots(z['ids'][k], z['dims'], z['lo'], float(z['h']), FINE); sees = ok & (nn @ S > .02)
+    at, nn, ok = spots(z['ids'][k], z['dims'], z['lo'], float(z['h']), FINE)
+    if held is not None:
+        near = np.rint(np.arange(FINE) / 4).astype(int); of = (k[:, None] * 64 + (near[:, None] * 8 + near).ravel()).ravel(); m = np.flatnonzero(held[2][of])
+        axis = np.repeat(z['ids'][k] % 6 // 2, FINE * FINE)[m]; n = np.arange(len(m)); a, b = held[0][of[m]], held[1][of[m]]; q = at[m].copy(); q[n, axis] = a[n, axis]
+        slip = ((a - q) * b).sum(1) / np.where(np.abs(b[n, axis]) < .3, 1, b[n, axis]); q[n, axis] += np.clip(slip, -float(z['h']), float(z['h']))
+        at[m], nn[m], ok[m] = q, b, True
+    sees = ok & (nn @ S > .02)
     if not sees.any(): z['crossed'], z['sun'] = k[:0], np.zeros((0, FINE, FINE), 'u1'); return z
     p, n = at[sees] + nn[sees] * .012, nn[sees]; wide = float(z['h']) / 4
     with mp.get_context('fork').Pool(4) as pool: e = np.concatenate(pool.map(disc, [(p[a:a + 20000], n[a:a + 20000], wide, a, rays) for a in range(0, len(p), 20000)], chunksize=1))

@@ -102,7 +102,8 @@ export async function exportScene() {
   const colours = new Uint8Array(total * 3)
   const leaves = new Uint8Array(total)
   let k = 0
-  // The first triangle of every mesh, with its material, for tools/light/paint.py.
+  // The first triangle of every mesh, with its material, for tools/light/paint.py. The last number says
+  // whether one also sees it from behind, for tools/light/fine.
   const owners = []
   let white = 0
   const unread = new Map()
@@ -128,7 +129,8 @@ export async function exportScene() {
     const shade =
       typeof left === 'function' ? left(mat.map?.isDataTexture ? drawn(mat.map) : paper) : left
     const roots = mat.userData.roots
-    owners.push([k, m.name, mat.name || mat.customProgramCacheKey().slice(0, 60)])
+    const both = Number(mat.side !== T.FrontSide)
+    owners.push([k, m.name, mat.name || mat.customProgramCacheKey().slice(0, 60), both])
     const keep = mat.alphaTest > 0 ? paper[3] : 1
     const n = (index ?? pos).count
     const verts = new Float32Array(pos.count * 3)

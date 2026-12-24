@@ -95,6 +95,8 @@ def main(x, z, out, paths=64):
     own = C.tris[mine]
     if not len(own):
         return tell('nothing here')
+    fronts = len(own)
+    own = np.concatenate([own, C.tris[mine & C.both][:, ::-1]])
     hi[1] = min(HIGH, own[:, :, 1].max() + 0.1)
     eyes = stands(lo, hi, 85)
     tell(len(eyes), 'places to stand')
@@ -104,6 +106,11 @@ def main(x, z, out, paths=64):
     tell('air', round(rays / 1e6, 2), 'MB')
 
     ids1, clipped1, dims1, at, nn, ok = tiles_of(own, lo, hi, 0.1)
+    if len(own) > fronts and len(eyes):
+        # The back of a sheet counts where one can see it.
+        stay = np.isin(ids1, cells(own[:fronts], lo, hi, 0.1, np.random.default_rng(1))[0]) | seen(at, nn, ok, eyes, 85)
+        ids1, k = ids1[stay], np.repeat(stay, 64)
+        at, nn, ok = at[k], nn[k], ok[k]
     # Boughs, wires and rails high up are too thin for the difference to layer 2 to show.
     height = lo[1] + (ids1 // 6 // dims1[2] % dims1[1]) * 0.7
     thin = (height > 5) & (ok.reshape(-1, 64).mean(1) < 0.4)
@@ -112,9 +119,8 @@ def main(x, z, out, paths=64):
     one, ok1, dark1 = traced(ids1, dims1, lo, 0.1, at, nn, ok, moved, lost, paths)
     # Its shadows are drawn four times finer where one can see them from the ground.
     from_far = seen(at, nn, ok, eyes, 85) if len(eyes) else np.zeros(len(ids1), bool)
-    # The finer sun is asked of the faces that the spots meet first, so not where many of them moved.
-    whole = moved.reshape(-1, 64).sum(1) < 8
-    one = lend(unbury(edges_of(one, only=from_far & (height > NEAR - 0.7) & ~thin & whole), ok1, dark1), clipped1)
+    fine = from_far & (height > NEAR - 0.7) & ~thin
+    one = lend(unbury(edges_of(one, only=fine, held=(at, nn, moved)), ok1, dark1), clipped1)
     tell('layer 1 done')
 
     zero = None
@@ -128,7 +134,7 @@ def main(x, z, out, paths=64):
             at, nn, ok = at[k], nn[k], ok[k]
             moved, lost = shown(own, ids0[close], dims0, lo, 0.05, at, nn, ok, eyes, 40)
             zero, ok0, dark0 = traced(ids0[close], dims0, lo, 0.05, at, nn, ok, moved, lost, paths)
-            zero = lend(unbury(edges_of(zero, only=moved.reshape(-1, 64).sum(1) < 8), ok0, dark0), clipped0)
+            zero = lend(unbury(edges_of(zero, held=(at, nn, moved)), ok0, dark0), clipped0)
             tell('layer 0 done')
 
     # `lend` and `unbury` change the list of tiles, so look up which of them can be seen.
