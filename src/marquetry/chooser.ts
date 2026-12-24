@@ -1347,7 +1347,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     worst: worstFirst(),
     /** Whether the last round found nothing too rough. */
     whole: false,
-    /** Whether a round has found nothing by now that would be plain to see. */
+    /** The first of the last rounds that found nothing that would be plain to see. */
+    clear: undefined as { wide: number; heard: number } | undefined,
     surrounds: false,
   }
   /** Goes through a part of all copies at a time, then rests until the eye has moved by `far`. */
@@ -1419,8 +1420,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           back.destroy()
           if (!last) return
           round.whole = !round.found && !round.worst.least
-          // Nor is that so before it is known how fine it may be.
-          round.surrounds ||= !round.plain && round.wide === store.wide && heard > round.heard
+          const { wide, heard } = round
+          if (round.plain) round.clear = undefined
+          else if (round.clear?.wide !== wide) round.clear = { wide, heard }
         },
         () => {},
       ),
@@ -1683,7 +1685,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     },
     about,
     /** Whether a first turn of the eye would show nothing far too rough. */
-    surrounded: () => round.surrounds,
+    surrounded() {
+      const { clear } = round
+      // Not before it is known how fine it may be, which may take longer than a round.
+      return (round.surrounds ||= !!clear && clear.wide === store.wide && heard > clear.heard)
+    },
     ahead,
     /** How much there is on the card. */
     /**
