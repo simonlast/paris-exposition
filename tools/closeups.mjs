@@ -19,12 +19,10 @@
 // pictures behind them in parts/, and walk-<nn-name>-front.jpg and -side.jpg.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { chromium } from 'playwright'
-import { createServer } from 'vite'
 import { comparisonViews, photoPath } from '../src/matches.ts'
 import { walkable, walkingEye } from '../src/model.ts'
+import { openStage, tidy } from './stage.mjs'
 
 const root = new URL('../', import.meta.url).pathname
 const args = process.argv.slice(2)
@@ -57,37 +55,8 @@ const jobs = (ids[0] === 'all' ? comparisonViews.map((m) => m.id) : ids)
     return { id, view, details: details[id] ?? [] }
   })
 
-const server = await createServer({
-  logLevel: 'silent',
-  server: { port: 5300 + shard, host: '127.0.0.1', hmr: false, ws: false, watch: null },
-  cacheDir: join(tmpdir(), 'closeups-' + shard),
-})
-await server.listen()
-const browser = await chromium.launch({
-  // The small headless browser has no graphics card, the full one does.
-  ...(process.env.CHROME
-    ? { executablePath: process.env.CHROME }
-    : args.includes('--gpu')
-      ? { channel: 'chromium' }
-      : {}),
-  args: args.includes('--gpu')
-    ? ['--use-angle=metal', '--ignore-gpu-blocklist']
-    : [
-        '--use-angle=swiftshader',
-        '--enable-unsafe-swiftshader',
-        '--ignore-gpu-blocklist',
-        '--js-flags=--expose-gc',
-      ],
-})
-const page = await browser.newPage({ viewport: { width: 1300, height: 1300 } })
-page.setDefaultTimeout(600000)
-page.on('pageerror', (e) => console.error(e.message))
-const url = server.resolvedUrls.local[0] + 'closeups.html'
-await page.route(url, (r) =>
-  r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
-)
 // A painting is fetched and decoded when it is first drawn, so count all of it.
-await page.addInitScript(() => {
+const countRequests = () => {
   window.asked = window.busy = 0
   for (const name of ['fetch', 'createImageBitmap']) {
     const plain = window[name].bind(window)
@@ -114,6 +83,12 @@ await page.addInitScript(() => {
       src.set.call(this, value)
     },
   })
+}
+const { page, close } = await openStage({
+  width: 1300,
+  height: 1300,
+  gpu: args.includes('--gpu'),
+  first: countRequests,
 })
 const asked = () => page.evaluate(() => window.asked)
 const settled = async () => {
@@ -122,22 +97,12 @@ const settled = async () => {
     calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
   }
 }
-await page.goto(url)
 await page.evaluate(async () => {
   const { start } = await import('/tools/locatePage.js')
-  window.locate = await start(document.querySelector('#view'))
+  window.locate = await start(window.view)
 })
 await settled()
-// Loading leaves 2.6 GB behind that is only cleared when it is asked for. Without this
-// a machine with 16 GB runs out of memory within a few pictures.
-const tidy = () =>
-  page.evaluate(async () => {
-    for (let i = 0; i < 3; i++) {
-      globalThis.gc?.()
-      await new Promise((done) => setTimeout(done, 700))
-    }
-  })
-await tidy()
+await tidy(page)
 const draw = async (view, size, file) => {
   const take = () => page.evaluate(([v, l]) => window.locate(v, l), [view, size])
   let before = await asked(),
@@ -234,7 +199,7 @@ const lookAround = async (id, view) => {
 }
 
 for (const { id, view, details } of jobs) {
-  await tidy()
+  await tidy(page)
   if (around) {
     try {
       await lookAround(id, view)
@@ -304,5 +269,4 @@ for (const { id, view, details } of jobs) {
       .trim(),
   )
 }
-await browser.close()
-await server.close()
+await close()
