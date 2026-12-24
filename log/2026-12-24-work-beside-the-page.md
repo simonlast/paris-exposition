@@ -16,10 +16,13 @@ A later visit fetches almost nothing, so what holds it up is the page's own work
 
 - **Three small ones on the page** (after the first round): what a finish does with its pictures is found once for each text and not once for each slot (`src/renderer/reads.ts`), how fine a picture lies on a shape without a list for every triangle (`stretches`, a third of the time, the same numbers), and only the lists of shapes are taken over from the workshop's answers, not thousands of small notes. About 0.4 s of 14 on four cores.
 
+- **Light of distant rooms comes last** (`tools/packedFiles.mjs`, `virtual:bounce`). A build cuts `src/bounce.bin` in two: the open air with the rooms within 100 m of the gate, and the other 46 rooms. The second file is asked for once all else is there, and the door does not wait for it. A comparison waits for it, and so does an opening anywhere but at the gate. Both store steps from one number to the next: 15.4 became 8.6 and 4.1 MB, the same light to the last bit.
+- **The trees in 8.3 in place of 10.0 MB**, nothing lost: the first byte of every leaf, then the second, and so on. `src/trees.bin` and `src/bounce.bin` themselves stay as the tools write them, and only a build packs them.
+
 ## Did not work
 
 - Making the painted noise faster: the page's compiler already does all that can be won. It has to be done elsewhere, not better.
-- Packing the bounced light tighter, by storing steps between neighbours: 13.4 in place of 15.4 MB. It is noise from tracing, so not worth a slower start.
+- Other packers for the large files (brotli, xz): 3 % at most on the trees and 1 % on the shapes. What is left is noise. Arranging the bytes first is what helps, and only where they lie in rows, as in the trees.
 
 - A machine with four cores wins only about half a second: the workers then take their time from the page. So there is a second one only where there are more cores.
 

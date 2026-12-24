@@ -27,6 +27,19 @@ declare module 'virtual:small-pictures' {
   export const places: Record<string, [number, number, number, number, number, number]>
 }
 
+// The grown trees, from tools/packedFiles.mjs.
+declare module 'virtual:trees' {
+  const url: string
+  export default url
+}
+
+// The volume of bounced light, from tools/packedFiles.mjs: what the gate needs, and in a build
+// the slices of rooms further off as a second file.
+declare module 'virtual:bounce' {
+  const parts: { url: string; runs?: [from: number, to: number][] }[]
+  export default parts
+}
+
 // All shapes in pieces (src/marquetry/library.ts), from tools/library.mjs. Empty unless
 // the site is built with MARQUETRY=1.
 declare module 'virtual:library' {

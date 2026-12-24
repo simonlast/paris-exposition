@@ -2,6 +2,7 @@ import * as T from 'three'
 import { unzipBeside } from '../beside.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
 import { galleryAt } from '../model.ts'
+import type { Run } from './bounceTexels.ts'
 import { onlyOnCard } from './pictures.ts'
 
 // Directional indirect light for the whole site, traced offline by
@@ -13,13 +14,32 @@ const [nx, ny, main] = grid.counts
 const site = main + 2 * grid.wings
 const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
 
-export async function loadBounce(url: string) {
-  const texels = await unzipBeside(url, { nx, lines: ny * nz })
+type Part = { url: string; runs?: Run[] }
+export async function loadBounce({ url, runs }: Part) {
+  const texels = await unzipBeside(url, { nx, ny, slices: nz, runs, room: true })
   const map = new T.Data3DTexture(texels, 3 * nx, ny, nz)
   map.format = T.RGBAFormat
   map.minFilter = map.magFilter = T.LinearFilter
   map.needsUpdate = true
   return onlyOnCard(map)
+}
+
+/** Adds slices that came later. The card takes them a part at a time, so that no picture waits. */
+export async function moreBounce(
+  renderer: T.WebGLRenderer,
+  map: T.Data3DTexture,
+  { url, runs = [] }: Part,
+) {
+  const texels = await unzipBeside(url, { nx, ny, slices: nz, runs })
+  const layer = 3 * nx * ny * 4
+  let at = 0
+  for (const [from, to] of runs)
+    for (let z = from; z < to; z += 64) {
+      const many = Math.min(64, to - z)
+      const part = new T.Data3DTexture(texels.subarray(at, (at += many * layer)), 3 * nx, ny, many)
+      renderer.copyTextureToTexture(part, map, null, new T.Vector3(0, 0, z))
+      await new Promise((done) => setTimeout(done, 16))
+    }
 }
 
 const cell = grid.extent.map((v, i) => v / grid.counts[i])

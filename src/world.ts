@@ -20,10 +20,11 @@ import { loadReliefs } from './italy/reliefs'
 import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
-import { loadBounce } from './renderer/bounce'
+import { loadBounce, moreBounce } from './renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from './renderer/fine'
 import { loadFloor } from './renderer/floor'
-import bounceURL from './bounce.bin?url'
+import bounceParts from 'virtual:bounce'
+import treesURL from 'virtual:trees'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture, grownTrees } from './foliage'
 import { underBridge, visibleIron } from './bridgeIron'
@@ -136,7 +137,7 @@ export async function world(
     openSmall(smallPictures.url, smallPictures.places)
   }
   // Workers need seconds to make the wood of the trees.
-  const growing = grownTrees()
+  const growing = grownTrees(treesURL)
   const { plan, houses } = loadCity()
   void there('houses', houses)
   // Building can't begin without these, so they have the line to themselves at first. A file
@@ -169,7 +170,7 @@ export async function world(
     })
     return { ...library, steps: apart.steps, ahead: apart.ahead }
   })
-  const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceURL)]))
+  const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceParts[0])]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
@@ -866,6 +867,19 @@ export async function world(
   }
   // The card answers a few pictures later.
   const answers = 5
+  // The light of rooms far from the gate comes last, and the door doesn't wait for it. Until it is
+  // there, no photograph is shown.
+  let roomsLit = !bounceParts[1]
+  const lightRooms = async () => {
+    await again(() => moreBounce(renderer, bounce, bounceParts[1]))
+    roomsLit = true
+    window.dispatchEvent(new Event('picture'))
+  }
+  if (!roomsLit) {
+    const lit = lightRooms()
+    if (!fromTheGate) await lit
+    else lit.catch((error) => console.warn('Some rooms stay without their light', error))
+  }
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
@@ -899,7 +913,7 @@ export async function world(
     const told = library && joined?.told()
     const now = performance.now()
     const broken = !!told && told.rough > 0.02 * told.seen
-    if (broken || lightComes(id)) return now - since > 12_000
+    if (broken || !roomsLit || lightComes(id)) return now - since > 12_000
     if (rough()) return now - since > 3000
     smooth ??= now
     const last = !!told && told.missed > 0
