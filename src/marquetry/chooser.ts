@@ -3,6 +3,7 @@ import type { Card } from './gl.ts'
 import type { Placed } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
+import { probe } from './switches.ts'
 import { blockBits, blockOf, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { notchBy, notches, notchOf, wideNotch, type Shape, type Store, type Wants } from './store.ts'
 
@@ -462,7 +463,7 @@ fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[a
   var others=0u;
   for(var g=0u;g<look.groups;g++){if(!inBlocks(g)){others+=tally[${header}u+g];}}
   let free=look.corners-min(others,look.corners);
-  tally[9]=blocks(0u,0u,free);
+  tally[9]=blocks(${probe?.listsFrom ?? 0}u,0u,free);
   tally[10]=free;
   var at=free;
   for(var g=0u;g<look.groups;g++){
