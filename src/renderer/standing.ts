@@ -24,7 +24,8 @@ void standing(vec2 at,vec3 look,float cell,float share,inout Stones best){
   for(int k=0;k<12;k++){
     vec4 roll=stoneRoll(id);
     if(roll.w<share){
-      float wide=.20+.29*roll.z;
+      // Unlike sizes with room to move: stones that fill their cell stand in rows.
+      float wide=.13+.32*roll.z*roll.z;
       vec3 size=wide*vec3(1.,.62+.3*roll.x,.72+.28*roll.y);
       vec3 heart=vec3(id.x+.5+(roll.x-.5)*(1.-2.*wide),size.y*.42,id.y+.5+(roll.y-.5)*(1.-2.*wide));
       float a=roll.z*37.;mat2 spin=mat2(cos(a),sin(a),-sin(a),cos(a));

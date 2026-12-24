@@ -42,3 +42,10 @@ Simon, the same evening: the gravel looked wet, and the streaked marble above th
 - Dust on ledges and soil along the bed are placed by reasoning from A45409S, not traced: inferred.
 - A45420S at 3 and 4: the sand of the low quay turns too dark. 2 is the most it takes.
 - Not timed. It adds about seven readings of one picture to each dot of a wall, and up to 24 steps of arithmetic to each dot of the garden's gravel, when switched on. None when off.
+
+## The path of the birds, calmer (24 December)
+
+- Coarse stones up to 5 cm lay evenly over the whole path and read as a pattern. They are at most 3 cm now, nearly absent from the middle, and gather with the scraps in drifts along the borders and the kerb, as in the plate.
+- Fine stones of one size filled their cells and stood in rows when seen from 60 cm. Unlike sizes with room to move took the rows away (`standing.ts`).
+- Did not work: a larger patch of earth by the red border. It became a soft dark blob, which looks damp. It stays small and ragged.
+- Looked at with the photograph's camera, along the path from 60 cm, and back from the pavilion's end. Not timed.
