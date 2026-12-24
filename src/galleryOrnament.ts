@@ -395,20 +395,42 @@ export function archRelief(
 // normal can then turn away from its own triangle and go black. Bend those few back.
 function facing(g: T.PlaneGeometry, step: number) {
   const { widthSegments: w, heightSegments: h } = g.parameters
-  const { position: p, normal } = g.attributes
   const rising = g.index!.getX(2) === w + 2
-  const [a, b, c, n] = [0, 1, 2, 3].map(() => new T.Vector3())
-  const corner = (...at: [number, number, number]) => {
-    a.fromBufferAttribute(p, at[0])
-    b.fromBufferAttribute(p, at[1]).sub(a)
-    c.fromBufferAttribute(p, at[2]).sub(a)
-    b.cross(c).normalize()
-    for (const i of at) {
-      const off = 0.04 - n.fromBufferAttribute(normal, i).dot(b)
-      if (off <= 0) continue
-      n.addScaledVector(b, off + 0.02).normalize()
-      normal.setXYZ(i, n.x, n.y, n.z)
-    }
+  // Both lists are plain, and three's vectors would take ten times as long.
+  const p = g.attributes.position.array,
+    normal = g.attributes.normal.array
+  const bend = (i: number, x: number, y: number, z: number) => {
+    const nx = normal[3 * i],
+      ny = normal[3 * i + 1],
+      nz = normal[3 * i + 2]
+    const off = 0.04 - (nx * x + ny * y + nz * z)
+    if (off <= 0) return
+    const by = off + 0.02
+    const cx = nx + x * by,
+      cy = ny + y * by,
+      cz = nz + z * by
+    const s = 1 / (Math.sqrt(cx * cx + cy * cy + cz * cz) || 1)
+    normal[3 * i] = cx * s
+    normal[3 * i + 1] = cy * s
+    normal[3 * i + 2] = cz * s
+  }
+  const corner = (i: number, j: number, k: number) => {
+    const x = p[3 * i],
+      y = p[3 * i + 1],
+      z = p[3 * i + 2]
+    const ax = p[3 * j] - x,
+      ay = p[3 * j + 1] - y,
+      az = p[3 * j + 2] - z,
+      bx = p[3 * k] - x,
+      by = p[3 * k + 1] - y,
+      bz = p[3 * k + 2] - z
+    const nx = ay * bz - az * by,
+      ny = az * bx - ax * bz,
+      nz = ax * by - ay * bx
+    const s = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1)
+    bend(i, nx * s, ny * s, nz * s)
+    bend(j, nx * s, ny * s, nz * s)
+    bend(k, nx * s, ny * s, nz * s)
   }
   // Bending a normal towards one triangle can turn it from the next, so go round again.
   for (let round = 0; round < 4; round++)

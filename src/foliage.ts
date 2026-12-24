@@ -11,7 +11,8 @@ import { loadTrees } from './treeMesh.ts'
 import { barkMaterial } from './treeMaterial.ts'
 import { dug, plantGardens, topiary } from './gardens.ts'
 import { treeFeet } from './treeFeet.ts'
-import { distantCrown, plantCrowns } from './treeCrown.ts'
+import { growLimbs } from './limbs.ts'
+import { distantCrown, limbsOf, plantCrowns } from './treeCrown.ts'
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
@@ -44,7 +45,8 @@ export async function foliageTexture(renderer: T.WebGLRenderer) {
     loadTrees(new URL('./trees.bin', import.meta.url).href),
   ])
   atlas.colorSpace = T.SRGBColorSpace
-  return { atlas, bark, slopes, plants, trees }
+  // `limbs` ends when the wood of the trees is there.
+  return { atlas, bark, slopes, plants, trees, limbs: growLimbs(trees, limbsOf) }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = {

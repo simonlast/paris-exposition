@@ -5,6 +5,7 @@ import { eyeCover } from './renderer/cover.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
+import { expectShapes } from './workshop/arrivals.ts'
 import { openWorkshop } from './workshop/index.ts'
 import { finishFinePlants, lateBeds, openWithoutFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
@@ -94,6 +95,7 @@ export async function world(
   // Pieces are cut from whole shapes, so it needs them all.
   const leanly = !!core && !!lean.length && !probe?.full
   const workshop = openWorkshop(undefined, leanly ? { files: lean } : {})
+  if (leanly) expectShapes(workshop.unpacked)
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   const opened =
     core && pieces.length
@@ -134,7 +136,7 @@ export async function world(
       loadForms(),
       loadCity(),
       loadReliefs(),
-      loadSculpture(opening, lightStatues, undefined, leanly ? workshop.unpacked : undefined),
+      loadSculpture(opening, lightStatues),
       again(loadCloth),
       loadFloor(),
     ])
@@ -208,7 +210,7 @@ export async function world(
   probe?.end()
   probe?.begin('workshop wait')
   // Whoever has lost the line hears it now, not after the pavilions are built as well.
-  await Promise.all([workshop.done, iron.arrived()])
+  await Promise.all([workshop.done, iron.arrived(), leaves.limbs])
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   const statues = sculpture(scene, casts)

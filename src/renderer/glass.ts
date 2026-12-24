@@ -49,6 +49,16 @@ const dim = 0.12
 // Twice the most that a pane leans, in radians. See `tilt` in the shader.
 const astray = 0.0135
 const samples = { ...viewTarget, resolveDepthBuffer: false }
+// A window keeps its picture together with how far away everything in it is. Whoever walks on
+// sees each thing in it where it belongs from the new place, so it need not be drawn again.
+// Only what one thing hides behind another is missing then, and the grain grows coarser. This
+// is how many pixels may be missing beside an edge, and how far the eye may have gone for each
+// metre to the glass. A true mirror drawn in turn with 19 others was farther off than this.
+const lag = { small: { missing: 12, gone: 0.12 }, large: { missing: 1, gone: 0.03 } }
+// What stands opposite is taken to be between this far from the glass and that.
+const opposite = [3, 60]
+// Pixels that a picture reaches past its panes, for what comes into them on the way.
+const spareEdge = 40
 // Pixels of the pictures that windows out of sight may keep, for when the eye turns back.
 // A pixel takes about 36 bytes on the card.
 const remembered = 4e6
@@ -116,12 +126,39 @@ const pane = `
   float cover=1.-(1.-sheet)*(1.-dust)*(1.-iron);
   gl_FragColor=vec4(light/cover,cover);
   #include <colorspace_fragment>`
-const fragmentShader = `${varyings}uniform sampler2D reflection;uniform mat4 project;uniform vec4 plane;uniform vec4 part;
+// Follows the ray through the picture until it goes behind something. Between where it leaves
+// the glass and where it is lost in the distance it runs along a straight line in the picture,
+// and its depth changes evenly on the way.
+const fragmentShader = `${varyings}uniform sampler2D reflection,depths;uniform mat4 project;uniform vec4 plane;uniform vec4 part;
+float deep(vec2 p){ return textureLod(depths,clamp(p*part.xy,part.zw,part.xy-part.zw),0.).r; }
 void main(){${bend}
   // A pane set back from the shared plane keeps the direction of its ray.
   vec3 from=at-2.*(dot(at,plane.xyz)-plane.w)*plane.xyz;
-  vec4 q=project*vec4(from+ray*14.,1.);
-  vec2 seen=clamp(q.xy/q.w*.5+.5,vec2(0.),vec2(1.));
+  // It is followed as flat glass would send it. What the glass bends it by comes on top.
+  vec3 straight=reflect(sight,n);
+  vec4 a=project*vec4(from,1.),b=project*vec4(straight,0.),flat14=a+14.*b,bent=project*vec4(from+ray*14.,1.);
+  vec3 first=a.xyz/max(a.w,1e-4)*.5+.5,last=b.xyz/max(b.w,1e-4)*.5+.5;
+  float many=clamp(ceil(length((last.xy-first.xy)*part.xy/part.zw)*.4),1.,32.);
+  float thick=1.5*abs(last.z-first.z)/many,before=0.,beside=1.,met=-1.;
+  bool hidden=false;
+  for(int i=1;i<=32;i++){
+    if(float(i)>many) break;
+    float k=float(i)/many,far=k;
+    vec3 p=mix(first,last,k);
+    if(p.z<deep(p.xy)){ hidden=false; before=k; continue; }
+    // Where between the two it went in, or it only passes behind the edge of something.
+    if(!hidden) for(int j=0;j<5;j++){
+      float m=.5*(before+far); p=mix(first,last,m);
+      if(p.z<deep(p.xy)) before=m; else far=m;
+    }
+    p=mix(first,last,far);
+    if(p.z-deep(p.xy)<thick){ met=far; break; }
+    if(!hidden) beside=before;
+    hidden=true; before=k;
+  }
+  // What stands behind that edge isn't in the picture. What shows next to it is the best guess.
+  if(met<0.) met=hidden?beside:1.;
+  vec2 seen=clamp(mix(first.xy,last.xy,met)+.5*(bent.xy/bent.w-flat14.xy/flat14.w),vec2(0.),vec2(1.));
   vec3 mirrored=texture2D(reflection,clamp(seen*part.xy,part.zw,part.xy-part.zw)).rgb;${pane}
 }`
 
@@ -174,6 +211,7 @@ const flatGlass = (surface: T.Texture, daylight: T.Color) =>
     fragmentShader,
     uniforms: {
       reflection: { value: null },
+      depths: { value: null },
       surface: { value: surface },
       project: { value: new T.Matrix4() },
       plane: { value: new T.Vector4() },
@@ -330,18 +368,21 @@ const point = new T.Vector2()
 
 // Whether a picture taken with `held` has all of a pane that the screen shows. The pane is cut
 // at the sides of the screen first, and each corner of what is left is looked for in it.
-type Corner = { now: T.Vector4; then: T.Vector4 }
+// What is seen in a pane lies between its glass and the far distance, so both are looked for.
+type Corner = { now: T.Vector4; then: T.Vector4; away: T.Vector4 }
 export function covers(
   corners: T.Vector3[],
   fold: (p: T.Vector3) => T.Vector3,
   clip: T.Matrix4,
   held: T.Matrix4,
   { x, y }: T.Vector2,
+  image: T.Vector3,
 ) {
   let rest: Corner[] = corners.map((c) => {
     const now = new T.Vector4(...fold(c).toArray(), 1),
-      then = now.clone().applyMatrix4(held)
-    return { now: now.applyMatrix4(clip), then }
+      then = now.clone().applyMatrix4(held),
+      away = new T.Vector4(now.x - image.x, now.y - image.y, now.z - image.z, 0).applyMatrix4(held)
+    return { now: now.applyMatrix4(clip), then, away }
   })
   for (const inside of [
     ({ now }: Corner) => now.w - 0.02,
@@ -357,12 +398,17 @@ export function covers(
       if (p >= 0) next.push(a)
       if (p >= 0 !== q >= 0) {
         const t = p / (p - q)
-        next.push({ now: a.now.clone().lerp(b.now, t), then: a.then.clone().lerp(b.then, t) })
+        next.push({
+          now: a.now.clone().lerp(b.now, t),
+          then: a.then.clone().lerp(b.then, t),
+          away: a.away.clone().lerp(b.away, t),
+        })
       }
     })
     rest = next
   }
-  return rest.every(({ then: { x, y, w } }) => w > 0 && Math.max(Math.abs(x), Math.abs(y)) < w)
+  const holds = ({ x, y, w }: T.Vector4) => w > 0 && Math.max(Math.abs(x), Math.abs(y)) < w
+  return rest.every(({ then, away }) => holds(then) && holds(away))
 }
 
 // Turn `mirror` into the eye's image behind a sheet, looking out through the
@@ -459,7 +505,14 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
     if (s.target?.width === w && s.target.height === h) return s.target
     if (s.target) spare.push(s.target)
     const i = spare.findIndex((t) => t.width === w && t.height === h)
-    s.target = i < 0 ? new T.WebGLRenderTarget(w, h, samples) : spare.splice(i, 1)[0]
+    s.target =
+      i < 0
+        ? new T.WebGLRenderTarget(w, h, {
+            ...samples,
+            depthTexture: new T.DepthTexture(w, h, T.FloatType),
+            resolveDepthBuffer: true,
+          })
+        : spare.splice(i, 1)[0]
     s.target.scissorTest = true
     // A few of each size come and go on a walk. Let older ones be freed.
     while (spare.length > 6) spare.shift()!.dispose()
@@ -477,7 +530,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       if (pixels <= remembered) continue
       s.target!.dispose()
       s.target = undefined
-      s.material.uniforms.reflection.value = null
+      s.material.uniforms.reflection.value = s.material.uniforms.depths.value = null
       s.light = ''
     }
   }
@@ -492,8 +545,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
     for (const p of panes) {
       const one = new T.Box2()
       spread(p.corners, fold, clip, one)
-      one.min.sub(reach).max(low)
-      one.max.add(reach).min(high)
+      one.min.sub(reach).sub(edge).max(low)
+      one.max.add(reach).add(edge).min(high)
       if (one.isEmpty() || one.max.x - one.min.x < 1e-6 || one.max.y - one.min.y < 1e-6) continue
       parts.push(one)
       drawn.push(p)
@@ -553,8 +606,10 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       // of the screen had to be drawn again in every frame.
       const { turned, moved } = wentFrom(s.eye, eye.matrixWorld)
       const turns = !rests && !still && !moved
+      edge.set(0, 0)
       if (!still) {
-        const more = turns ? ahead : hair
+        edge.set((2 * spareEdge) / width, (2 * spareEdge) / height)
+        const more = turns ? ahead : edge
         low.sub(more)
         high.add(more)
       }
@@ -571,21 +626,32 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       s.material.uniforms.unseen.value = 1
       if (across < least && !still) continue
       const fresh = s.light === light
-      const whole = fresh && panes.every((p) => covers(p.corners, fold, clip, s.held, screen))
+      image.setFromMatrixPosition(mirror.matrixWorld)
+      const whole = fresh && panes.every((p) => covers(p.corners, fold, clip, s.held, screen, image))
       // An eye that only turns sees the same picture behind the glass. It is not as sharp
       // where a pane has come nearer to the edge, so it is drawn again once the eye has
       // turned a little, or rests.
-      const small = w * h < 0.06 * width * height
+      const small = (w - edge.x * width) * (h - edge.y * height) < 0.06 * width * height
       // How far what stands opposite may have shifted behind the glass since, in pixels. Panes
       // far away see hardly anything of a step.
       const near = Math.min(...panes.map((p) => p.box.distanceToPoint(from)))
-      const shift = (moved * lens[5] * height) / 2 / Math.max(near, 1e-3)
+      const tall = (moved * lens[5] * height) / 2
+      const shift = tall / Math.max(near, 1e-3)
+      // And how far the nearest of it against the farthest, which its depth can't make good.
+      const [close, away] = opposite,
+        bears = small ? lag.small : lag.large
+      const parted = tall * (1 / (near + close) - 1 / (near + away))
       if (anew) s.stale = true
       const kept = whole && !s.stale && !still && s.lens === lens[5] * height
       if (kept && panes.every((p) => s.shows.has(p))) {
         if (!turned && !moved) continue
         if (small && shift < 0.25 && turned < 0.12) continue
-        if (!rests && shift < 0.25 && turned < (small ? 0.4 : 0.12) && (small || !moved)) {
+        if (
+          !rests &&
+          parted < bears.missing &&
+          moved < bears.gone * near &&
+          turned < (small ? 0.4 : 0.12)
+        ) {
           dull = true
           continue
         }
@@ -600,7 +666,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
         box: part,
         pixels: w * h,
         must: still || !small || (fresh && !whole),
-        wrong: fresh ? shift + 20 * turned + (s.stale ? 1 : 0) : 1e3,
+        wrong: fresh ? parted + 20 * turned + (s.stale ? 1 : 0) : 1e3,
         parts,
         panes: drawn,
         shown,
@@ -652,6 +718,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
       const u = s.material.uniforms
       u.project.value.copy(s.held)
       u.reflection.value = t.texture
+      u.depths.value = t.depthTexture
       // This may be the last frame for a while.
       u.shown.value = shown
       u.unseen.value = 1
@@ -675,7 +742,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheet[]) {
 }
 // How far past the screen a mirror is drawn, in halves of the screen.
 const ahead = new T.Vector2(0.3, 0.12),
-  hair = new T.Vector2(0.01, 0.01)
+  edge = new T.Vector2(),
+  image = new T.Vector3()
 const corner3 = new T.Vector3(),
   place = new T.Vector3(),
   low = new T.Vector2(),

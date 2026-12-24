@@ -31,6 +31,7 @@ const others = new Set([
   'src/marquetry/files.ts',
   'src/marquetry/library.ts',
   'src/marquetry/library.worker.ts',
+  'tools/cutBefore.mjs',
   'tools/library.mjs',
   'tools/makeLibrary.mjs',
   'tools/pieces.mjs',
@@ -181,6 +182,16 @@ export function library() {
         if (!existsSync(join(apart, name))) linkSync(join(folder, file), join(apart, name))
         return JSON.stringify(`${home}/${name}`)
       })
+      // So that the next machine need not cut them again (cutBefore.mjs).
+      const cuts = join(folder, 'cuts.json')
+      if (home && existsSync(cuts)) {
+        const told = JSON.parse(readFileSync(cuts))
+        const names = new Map(files.map((file, i) => [file, JSON.parse(away[i]).split('/').at(-1)]))
+        writeFileSync(
+          apart + '.json',
+          JSON.stringify({ ...told, files: told.files.map((file) => names.get(file)) }),
+        )
+      }
       return (
         (shaders
           ? `import shaders from ${JSON.stringify(join(folder, 'shade', shaders) + '?url&no-inline')}\n`

@@ -71,6 +71,8 @@ export function bench({
   store = join(root, 'node_modules/.cache/pieces'),
   days = 14,
   hands = Math.max(1, availableParallelism() - 1),
+  // Shapes that another machine has cut (cutBefore.mjs).
+  before,
 } = {}) {
   mkdirSync(store, { recursive: true })
   const made = code()
@@ -78,6 +80,11 @@ export function bench({
   const free = [],
     waiting = []
   let all = 0
+  const put = (mark, cut) => {
+    const file = join(store, mark)
+    writeFileSync(file + '.' + process.pid, serialize(cut))
+    renameSync(file + '.' + process.pid, file)
+  }
   const next = () => {
     while (waiting.length && (free.length || all < hands)) {
       const worker = free.pop() ?? (all++, new Worker(here))
@@ -96,9 +103,7 @@ export function bench({
         free.push(worker)
         end(() => {
           if (error) return reject(Error(error))
-          const file = join(store, mark)
-          writeFileSync(file + '.' + process.pid, serialize(cut))
-          renameSync(file + '.' + process.pid, file)
+          put(mark, cut)
           resolve()
         })
       })
@@ -117,10 +122,15 @@ export function bench({
       if (!kept)
         doing.set(
           mark,
-          new Promise((resolve, reject) => {
-            waiting.push({ mark, job, resolve, reject })
-            next()
-          }),
+          (async () => {
+            // One that can't be fetched is cut here.
+            const known = await before?.read(mark).catch(() => {})
+            if (known) return void put(mark, known.cut)
+            await new Promise((resolve, reject) => {
+              waiting.push({ mark, job, resolve, reject })
+              next()
+            })
+          })(),
         )
       await doing.get(mark)
       return { mark, kept }

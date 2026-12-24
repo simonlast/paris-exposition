@@ -20,7 +20,7 @@ export type StoredArray = {
   size: number
   normalized: boolean
   half?: boolean
-  empty?: [count: number, fits: boolean]
+  empty?: [count: number, fits: boolean, full?: boolean]
   // How many entries, and how many bytes each takes in the file.
   count: number
   wide: number
