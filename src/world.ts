@@ -166,7 +166,8 @@ export async function world(
   const opened = behind(async () => {
     if (!core || !pieces.length) return
     const first = unzipBeside(pieces[0])
-    const apart = readingApart(pieces, first, fromTheGate ? firstView : undefined)
+    const view = fromTheGate ? firstView : undefined
+    const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists)
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
       reads: apart.reads,
     })

@@ -23,7 +23,11 @@ let failed = 0
 try {
   const open = async (room) => {
     const page = await browser.newPage()
-    await page.addInitScript((probe) => (window.renderProbe = probe), { ...(room && { room }) })
+    await page.addInitScript((probe) => (window.renderProbe = probe), {
+      // The fair gets its shapes packed, `--whole` tries them as they are.
+      packs: !process.argv.includes('--whole'),
+      ...(room && { room }),
+    })
     page.setDefaultTimeout(600000)
     page.on('pageerror', (e) => console.log('  error:', e.message))
     page.on('console', (m) => {

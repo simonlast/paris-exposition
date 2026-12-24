@@ -1,7 +1,8 @@
-import { reader, readPieces, ready, type Piece } from './file.ts'
+import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
 import { readFirst, type Steps } from './first.ts'
 import { openLibrary, opened } from './library.ts'
+import { packUp, type Parcel } from './packed.ts'
 import { openShelf } from './shelf.ts'
 import { wishes } from './wishes.ts'
 
@@ -13,7 +14,7 @@ import { wishes } from './wishes.ts'
  * one. Then the first file, what to read and what to fetch ahead.
  */
 export type Ask =
-  | { files: string[]; view?: string }
+  | { files: string[]; view?: string; packs?: boolean }
   | { first: Uint8Array<ArrayBuffer> }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   | { id: number; by: number }
@@ -21,7 +22,7 @@ export type Ask =
 /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
 /** What the first view needs, once that is known. */
 export type Answer =
-  | { id: number; pieces?: Piece[]; dropped?: true }
+  | { id: number; pieces?: Piece[] | Parcel; dropped?: true }
   | { steps: Steps }
   /** The first file as the page can read it at once. */
   | { opened: Uint8Array<ArrayBuffer> }
@@ -30,9 +31,12 @@ const fetched = fetcher(96)
 const store = openShelf('marquetry')
 let shelf: Awaited<typeof store>
 let files: string[] = []
+// Whether the card lays out packed pieces.
+let packs = false
 let library: ReturnType<typeof openLibrary> | undefined
 const readerOf = reader(128e6)
-const shapes = new Map<number, ReturnType<ReturnType<typeof reader>>>()
+type Shape = { told: Pieces; read: ReturnType<ReturnType<typeof reader>> }
+const shapes = new Map<number, Shape>()
 const post = (answer: Answer, move: Transferable[] = []) =>
   (self as unknown as Worker).postMessage(answer, move)
 
@@ -71,7 +75,7 @@ async function look(view: string) {
 }
 self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('files' in data) {
-    ;({ files } = data)
+    ;({ files, packs = false } = data)
     const { view } = data
     library = openLibrary((i) => (i ? fetched(files[i]) : first), {
       keep: 128e6,
@@ -111,14 +115,20 @@ const places = new Map<number, number[]>()
 async function bring(id: number, shape: number, step: number) {
   try {
     const { at } = (await Promise.all([library!, ready]))[0]
-    let read = shapes.get(shape)
-    if (!read) {
+    let known = shapes.get(shape)
+    if (!known) {
       const { head, source } = at(places.get(shape)!)
       places.delete(shape)
-      shapes.set(shape, (read = readerOf(readPieces(head), source)))
+      const told = readPieces(head)
+      shapes.set(shape, (known = { told, read: readerOf(told, source) }))
     }
     // What was read stays here, as finer steps are written against it.
-    const pieces = (await read(step)).map(({ corner, rows }): Piece => {
+    const list = await known.read(step)
+    if (packs) {
+      const parcel = packUp(list, known.told)
+      return post({ id, pieces: parcel }, [parcel.data.buffer, parcel.at.buffer])
+    }
+    const pieces = list.map(({ corner, rows }): Piece => {
       const buffer = rows.buffer.slice(0)
       return {
         rows: new Uint8Array(buffer, 0, rows.length),

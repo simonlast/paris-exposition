@@ -82,6 +82,8 @@ export type Card = {
   after(then: () => void): void
   /** Bytes handed over that the card has not worked through yet. */
   behind(): number
+  /** So many more bytes went to it past this layer. */
+  hands(bytes: number): void
   textureOf(picture: WebGLTexture): GPUTexture
   pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture
   drawIndirect(
@@ -498,7 +500,11 @@ export async function glOver(
       usage:
         GPUTextureUsage.TEXTURE_BINDING |
         (samples === 1 ? GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC : 0) |
-        (renderable(format) ? GPUTextureUsage.RENDER_ATTACHMENT : 0),
+        (renderable(format) ? GPUTextureUsage.RENDER_ATTACHMENT : 0) |
+        // The card lays shapes out in it by itself (packed.ts).
+        (format === 'rgba32uint' && samples === 1 && p.kind === '2d'
+          ? GPUTextureUsage.STORAGE_BINDING
+          : 0),
     })
   }
   const formatOf = (name: number, type?: number): GPUTextureFormat => {
@@ -2725,6 +2731,7 @@ export async function glOver(
       },
       /** Called once the present work is handed over. */
       after: (then: () => void) => void later.push(then),
+      hands: (bytes: number) => void (handed += bytes),
       behind: () => handed + unread,
       /** What the card calls a picture. It is taken to be read before the next draw. */
       textureOf(picture: WebGLTexture) {
@@ -3007,7 +3014,8 @@ export async function glOver(
       if (parameters.has(k)) return parameters.get(k)!()
       if (k in s.store) return s.store[k]
       // How a list of numbers is read when a part of it is sent. Nothing special at first.
-      if ([C.UNPACK_ROW_LENGTH, C.UNPACK_SKIP_ROWS, C.UNPACK_SKIP_PIXELS].includes(k)) return 0
+      const parts = ['ROW_LENGTH', 'IMAGE_HEIGHT', 'SKIP_ROWS', 'SKIP_PIXELS', 'SKIP_IMAGES'] as const
+      if (parts.some((name) => k === C[`UNPACK_${name}`])) return 0
       once('Nothing known about parameter 0x' + k.toString(16))
       return null
     },
