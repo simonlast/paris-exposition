@@ -2,7 +2,7 @@ import * as T from 'three'
 import { unlaced } from './unlaced.ts'
 import { probe } from './switches.ts'
 import type { Repeats } from './again.ts'
-import { aim, boxMoved, inView, placedAt, type Placed, type View } from './aim.ts'
+import { aim, boxMoved, inView, placedAt, type Bends, type Placed, type View } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
 import type { Balls, Card } from './gl.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
@@ -625,6 +625,8 @@ type Place = {
   ready?: Ready
   // How far the shader carries a vertex at most, if every shape that shares this place says so.
   moves?: number
+  // How far it bends each part of the shape.
+  bends?: Bends
 }
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
@@ -852,6 +854,7 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
     const moves: number | undefined = userData.moves
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
     told.add(place)
+    place.bends ??= userData.bends
   }
   const geometry = new T.BufferGeometry()
   for (const name of names) {
@@ -2206,9 +2209,9 @@ export function joinParts(
             for (let c = 0; c < 4; c++) place.elements[4 * c + r] = data[4 * (row + r) + c]
           const box = new T.Box3()
           for (const cut of item.whole.cuts) box.union(boxMoved(cut.box, place, round))
-          const { moves } = item.whole
+          const { moves, bends } = item.whole
           const at = placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005))
-          steps.push({ ...at, moves })
+          steps.push({ ...at, moves, bends })
         }
       }
       return { ...item, from: 0, to: 0, versions: undefined, steps, held: shape }

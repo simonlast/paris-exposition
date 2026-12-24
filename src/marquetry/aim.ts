@@ -2,6 +2,11 @@ import * as T from 'three'
 import type { Copy, Lists } from './lists.ts'
 import type { Shape } from './store.ts'
 
+/**
+ * How far a shader bends, at most, any vertex of a shape that lies in the ball given: x, y, z and
+ * radius, all as the shape has them.
+ */
+export type Bends = (x: number, y: number, z: number, radius: number) => number
 /** A shape set somewhere, with what is needed to look at it from there. */
 export type Placed = Copy & {
   box: T.Box3
@@ -12,6 +17,7 @@ export type Placed = Copy & {
   least: number
   /** How far the shader carries a vertex of it at most, if that is known. */
   moves?: number
+  bends?: Bends
 }
 /**
  * As box.applyMatrix4, for a matrix that only places, turns and stretches. Three moves all eight

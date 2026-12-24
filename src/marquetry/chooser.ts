@@ -1,6 +1,6 @@
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
-import type { Placed } from './aim.ts'
+import type { Bends, Placed } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
@@ -711,6 +711,8 @@ type Known = {
   many: number
   /** How its vertices begin, as `Still` has it, once that is known. */
   how: number
+  /** What its balls have room for. */
+  bends?: Bends
 }
 
 /**
@@ -987,6 +989,33 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       r = Math.max(r, Math.hypot(...c.map((n, k) => n - list[size * i + k])) + list[size * i + 3])
     return [...c, r]
   }
+  const insideOf = (many: number, n: number) =>
+    Array.from({ length: Math.min(chunk, many - n * chunk) }, (_, k) => n * chunk + k)
+  // A shader bends it, so what hides or stands outside is told by balls with room for that. How
+  // rough it may be still follows from the shape as it is.
+  function bend(one: Known, bends: Bends) {
+    if (one.bends === bends) return
+    one.bends = bends
+    const { ball, count } = one.shape
+    const pr = parts.real(),
+      cr = shapes.real()
+    const wide = Float32Array.from(ball)
+    for (let i = 0; i < count.length; i++) {
+      const at = 8 * (one.piece + i) + 3
+      const [x, y, z, r] = ball.subarray(4 * i, 4 * i + 4)
+      wide[4 * i + 3] = pr[at] = Math.max(pr[at], r + bends(x, y, z, r))
+    }
+    for (let n = 0; n < one.many; n++)
+      cr.set(around(wide, 4, insideOf(count.length, n)), 12 * (one.chunks + n))
+    parts.change(one.piece, count.length)
+    shapes.change(one.chunks, one.many)
+    // A box is told in shares of its ball.
+    if (one.how)
+      one.shape.place.forEach((at, i) => {
+        boxed[one.piece + i] = 0
+        if (at >= 0) toBox.push([one, i])
+      })
+  }
   function learn(shape: Shape): Known {
     const { count, begin, taker, step, ball, steps: made, vertices, stride } = shape
     const many = count.length,
@@ -1038,7 +1067,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       c = shapes.whole()
     for (let n = 0; n < one.many; n++) {
       const at = 12 * (one.chunks + n)
-      const inside = Array.from({ length: Math.min(chunk, many - n * chunk) }, (_, k) => n * chunk + k)
+      const inside = insideOf(many, n)
       const takers = [...new Set(inside.map((i) => taker[i]))]
       const always = takers.includes(-1)
       cr.set(around(ball, 4, inside), at)
@@ -2012,6 +2041,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       begins[group] = at
       let chunksOf = 0
       const about = some.map(({ copy }) => known.get(copy.shape) ?? learn(copy.shape))
+      some.forEach(({ copy: { bends } }, i) => bends && bend(about[i], bends))
       const hows = some.map(({ copy: { moves } }) => {
         if (!still?.moves) return all
         const far = Math.ceil((moves ?? 0) * carries)
