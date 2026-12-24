@@ -2,6 +2,8 @@
 
 24 December 2026 · Renderer
 
+## Worked
+
 - **Fault.** With `?core=old`, which visitors without WebGPU get, the long gilded front of the Galerie des boutiques was a
   bare beige band: "'color' : redefinition".
 - **Cause.** `src/marquetry/blend.ts` writes one shader for several finishes. The far city's finish

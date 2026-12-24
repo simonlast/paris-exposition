@@ -2,6 +2,8 @@
 
 24 December 2026 · Renderer
 
+## Worked
+
 - **Found.** Of the 6.6 GB that the page makes on the card, 5.0 GB are pictures, and 2.2 GB of those are surfaces with all
   their smaller sizes at four bytes a dot. Nothing was packed, as files in a packed format would be five to ten times
   larger to download than ours.
