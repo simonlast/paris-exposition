@@ -1,21 +1,23 @@
 name: Trace the photographs
-# The light of every photograph for its own hour, shared by nine free Linux machines.
-# See "Photographs with light of their own" in docs/light.md. Start it from any branch with a
-# commit that has [trace photographs] in its message and changes a file named below. The files
-# go to the bucket beside the shapes. The artifact "plates" holds them and src/lightPlates.json,
-# which has to be committed.
+# The light of every photograph for its own hour, on free machines of GitHub, in two halves.
+# See "Photographs with light of their own" in docs/light.md. Start either from any branch with
+# a commit that changes a file named below.
+#   [draw photographs]    Macs draw them all and note what the trace has to know. Again only
+#                         after the shapes have changed. Put the number of the run in
+#                         tools/light/plate/drawn.txt.
+#   [trace photographs]   The trace, from those drawings, and then the finished pictures. The
+#                         files go to the bucket beside the shapes. The artifact "plates" holds
+#                         them and src/lightPlates.json, which has to be committed.
 on:
   push:
     branches-ignore: [main]
     paths: ['src/**', 'tools/**', '.github/workflows/plates.yml']
-  workflow_dispatch:
 permissions:
   contents: read
-env:
-  PARTS: 36
+  actions: read
 jobs:
   scene:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace photographs]')
+    if: contains(github.event.head_commit.message, '[draw photographs]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -32,38 +34,66 @@ jobs:
           include-hidden-files: true
           path: .test/bounce
           compression-level: 0
-          retention-days: 1
-  part:
-    needs: scene
+          retention-days: 3
+  # Drawn in software one photograph takes a hosted machine half an hour.
+  draw:
+    if: contains(github.event.head_commit.message, '[draw photographs]')
     strategy:
       fail-fast: false
-      # Releases and the walk need machines too.
-      max-parallel: 9
+      # Five Macs come at once at most.
+      max-parallel: 4
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
-    runs-on: ubuntu-latest
-    timeout-minutes: 200
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    runs-on: macos-26
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npx playwright install chromium
+      # A browser that is lost starts again with what is missing.
+      - run: |
+          for n in 1 2 3; do
+            node tools/light/plate/draw.mjs .test/plates --gpu --part=${{ matrix.part }}/12 --missing && break
+          done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plates-drawn-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/plates
+          retention-days: 3
+          overwrite: true
+  trace:
+    if: contains(github.event.head_commit.message, '[trace photographs]')
+    strategy:
+      fail-fast: false
+      # Releases and the walk need machines too.
+      max-parallel: 9
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v6
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - run: pip install --break-system-packages numpy pillow opencv-python-headless embreex==4.4.0.post1
-      - run: |
-          export CHROME=$(which google-chrome)
-          # A browser that is lost starts again with what is missing.
-          for n in 1 2 3; do
-            node tools/light/plate/draw.mjs .test/plates --part=${{ matrix.part }}/$PARTS --missing && break
-            node tools/stage.mjs --stop
-          done
-          node tools/stage.mjs --stop
+      - run: echo "RUN=$(cat tools/light/plate/drawn.txt)" >> $GITHUB_ENV
       - uses: actions/download-artifact@v8
         with:
           name: plates-scene
           path: .test/bounce
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: plates-drawn-${{ matrix.part }}
+          path: .test/plates
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
       # Those of the repository would replace what another part has just traced.
       - run: rm -f public/light/plates/*.webp
       - run: python3 tools/light/plate/trace.py .test/plates --drawn
@@ -72,19 +102,37 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: plates-part-${{ matrix.part }}
-          path: public/light/plates
-          retention-days: 1
+          path: |
+            public/light/plates
+            src/lightPlates.json
+          retention-days: 3
           overwrite: true
-      # The finished pictures, to look at before any of them replaces what is live.
-      - if: always()
-        run: |
-          rm -rf .test/bounce
-          export CHROME=$(which google-chrome)
+  # The finished pictures, to look at before any of them replaces what is live.
+  pictures:
+    needs: trace
+    if: always() && contains(github.event.head_commit.message, '[trace photographs]')
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npx playwright install chromium
+      - uses: actions/download-artifact@v8
+        with:
+          name: plates-part-${{ matrix.part }}
+      - run: |
           for n in 1 2 3; do
-            node tools/light/plate/draw.mjs .test/pictures --picture --part=${{ matrix.part }}/$PARTS --missing && break
-            node tools/stage.mjs --stop
+            node tools/light/plate/draw.mjs .test/pictures --gpu --picture --part=${{ matrix.part }}/12 --missing && break
           done
-          cp .test/plates/*-before.jpg .test/pictures/
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -95,17 +143,19 @@ jobs:
           retention-days: 7
           overwrite: true
   plates:
-    needs: [scene, part]
-    if: always() && needs.scene.result == 'success'
+    needs: trace
+    if: always() && contains(github.event.head_commit.message, '[trace photographs]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - run: rm -f public/light/plates/*.webp
+      - run: mkdir -p .test/parts
       - uses: actions/download-artifact@v8
         with:
           pattern: plates-part-*
           merge-multiple: true
-          path: public/light/plates
+          path: .test/parts
+      - run: mv .test/parts/public/light/plates/*.webp public/light/plates/
       - run: python3 tools/light/plate/known.py --home
       # Named by what is in them, so nothing that a visitor uses is ever replaced.
       - run: |

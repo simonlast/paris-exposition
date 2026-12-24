@@ -15,6 +15,7 @@
 - Only two leaves in three of our crowded crowns shade each other in the trace, and light that came through a leaf is greener. Crowns seen from below are a deep green now instead of nearly black (A46147S, A46201, A46192S).
 
 ## Did not work
+- Drawing the photographs in software on GitHub's machines: half an hour for each, where a container here takes 4 to 10 minutes. Hosted Macs draw them now.
 - Lifting leaves further, by half again for the light on their backs: beside the ground of A46201 the crowns came out five times brighter than in the photograph.
 - Directions from the exported shapes (live for half an hour in release 43): the frieze in A46160 went flat, black strokes stood in the panes and shutters of A45553, and the gable's edge was a dark stair. The export ends a hand earlier than the drawing there, and the ray went on into the house.
 - Guessing what is ready lit from dots as bright as their paint: white specks ran over the walls wherever the light happened to be 1.
