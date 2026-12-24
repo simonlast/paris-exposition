@@ -4,6 +4,7 @@ import bounceGrid from '../bounceGrid.json' with { type: 'json' }
 import type { FineSquare } from './fine.worker.ts'
 import { file } from '../files.ts'
 import { rows } from './rows.ts'
+import { airAcross, airUp } from './shafts.ts'
 
 // The light of the walk, traced ahead on the surfaces themselves. The walking sun never
 // moves, so all that follows from it can be known beforehand: its shadows with their true
@@ -85,8 +86,6 @@ export const fineUnit = 1.23 * skyNow
 // between leaves, beside a wall. Open air holds nothing here, so no veil lies over the view.
 // Four by four squares lie around the eye. They repeat, so that a new one takes the place of
 // the one that is farthest off. tools/light/fine/air.py makes them.
-const airAcross = 120
-const airUp = 60
 const airCell = 0.28
 export const airSpan = [4 * airAcross * airCell, airUp * airCell, 4 * airAcross * airCell]
 export let sunlitAir: { lo: number[]; size: number[]; map: T.Data3DTexture } | undefined
@@ -388,7 +387,9 @@ export function fineGLSL() {
     vec2 spot=axis==0 ? r.yz : axis==1 ? r.xz : r.xy;
     vec2 one=textureLod(fineTiles,(vec2(k&511,k>>9)*8.+.5+7.*spot)/vec2(${lightSize.map(f)}),0.).rg;
     vec4 more=textureLod(fineMore,(vec2(k&1023,k>>10)*4.+.5+3.*spot)/vec2(${moreSize.map(f)}),0.);
-    vec2 hue=more.rg*2.5;
+    // Few rays bring the light of a dim room, too few to tell its colour for each tile alone. Tiles
+    // there stood out from each other in brown and green, so most of that colour goes.
+    vec2 hue=mix(vec2(.985,.905),more.rg*2.5,mix(.2,1.,smoothstep(.2,.5,one.r)));
     got=vec4(vec3(hue.r,(1.-dot(hue,vec2(${f(luma[0])},${f(luma[2])})))*${f(1 / luma[1])},hue.g)*exp2(one.r*${f(stops)}+${f(low)}),one.g);
     vec2 turn=more.ba*2.008-1.008;
     fineWay=axis==0 ? vec3(0.,turn) : axis==1 ? vec3(turn.x,0.,turn.y) : vec3(turn,0.);

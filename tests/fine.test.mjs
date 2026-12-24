@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { rows } from '../src/renderer/rows.ts'
+import { airAcross, airUp, shafts } from '../src/renderer/shafts.ts'
 
 test('squares of light share the rows of a picture and never lie on each other', () => {
   const room = rows(4, 100)
@@ -30,4 +31,16 @@ test('squares of light share the rows of a picture and never lie on each other',
   for (const one of held) room.give(...one)
   assert.equal(room.take(96), 4)
   assert.equal(room.take(1), -1)
+})
+
+test('Only shafts show in the dust, not air that is sunlit all round', () => {
+  const air = new Uint8Array(airAcross * airUp * airAcross)
+  const at = (x, y, z) => x + airAcross * (y + airUp * z)
+  assert.equal(Math.max(...shafts(air.fill(255)).subarray(0, 50000)), 0)
+  air.fill(0)
+  for (let y = 0; y < airUp; y++)
+    for (let x = 50; x < 53; x++) for (let z = 50; z < 53; z++) air[at(x, y, z)] = 255
+  const seen = shafts(air)
+  assert.ok(seen[at(51, 30, 51)] > 200)
+  assert.equal(seen[at(48, 30, 51)], 0)
 })

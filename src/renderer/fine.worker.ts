@@ -1,3 +1,5 @@
+import { shafts } from './shafts.ts'
+
 // Reads the light of one square and lays it out in the rows that go to the card (fine.ts).
 export type FineSquare = {
   at: number[]
@@ -79,7 +81,7 @@ async function air({ url }: Ask) {
   const response = await fetch(url)
   if (!response.ok) throw Error(`${response.status}`)
   const raw = response.body!.pipeThrough(new DecompressionStream('gzip'))
-  return new Uint8Array(await new Response(raw).arrayBuffer())
+  return shafts(new Uint8Array(await new Response(raw).arrayBuffer()))
 }
 
 onmessage = async ({ data }: MessageEvent<Ask>) => {

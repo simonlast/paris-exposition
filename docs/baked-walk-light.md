@@ -1,6 +1,6 @@
 # The walk's light, worked out beforehand
 
-Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-bake like amazing quality light, you know, like shadows and maybe even ... rays of light that you can see through a slight haze", and "all really efficient and high frame rate". 24 December: "get it fully baked and high quality while preserving perf on the new renderer". `?fine=NAME` reads the light in `public/light/fine/NAME`. Its files are not in the repo.
+Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-bake like amazing quality light, you know, like shadows and maybe even ... rays of light that you can see through a slight haze", and "all really efficient and high frame rate". 24 December: "get it fully baked and high quality while preserving perf on the new renderer". Every visitor gets it, in the sun of 21 June, 9:30. `?fine=` in the address leaves it out, `?fine=NAME` reads another folder of `public/light/fine`. Only the list, `fair/fine.json`, is in the repo; the files lie at the home of the shapes. A page on localhost gets them through `tools/lightHome.mjs`, which keeps them in `.test/light-home`.
 
 ## How it is stored
 
@@ -11,17 +11,19 @@ Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-
 - The unit is ground of paint 1 under the open sky, so exposure and film can change without a new trace. The share of the sun is stored without its colour. Sky and bounces are apart in what the tracer writes and are added in `layers.py`.
 - Squares of 33.6, 67.2 and 134.4 m load around the visitor, coarse ones first: `src/renderer/fine.ts`, unpacked in `fine.worker.ts`. The densest 67 m of the fair takes 4 MB to load and 31 MB on the card.
 - The air has squares of its own, 28 cm a cell: the share of the sun, kept only where something close by cuts it off. Open air holds nothing, so no veil lies over the view.
-- Leaves, grass, water and glass keep the live light. So does a photograph, which has a sun of its own.
+- Rays are drawn only where the air is brighter than the air around it (`shafts.ts`). Under trees with many small gaps the whole air is half lit, and drawing that was a milky veil.
+- In very dim spots the stored colour is too coarse, and shows as squares. `fine.ts` fades it to a middle one there.
+- Leaves, water and glass keep the live light, and grass takes that of its ground. So does a photograph, which has a sun of its own.
 
 ## How to trace it
 
-A commit with `[trace walk light]` in its message starts "Trace the walk's light" on fifteen free Linux machines (`.github/workflows/fine.yml`), about an hour and a half for the 107 squares in `plan.py`. `again.json` beside it names squares to trace anew after a change, and the run that the rest comes from. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. `check.py FOLDER` holds finished squares against light traced anew at what visitors look at, and lists the worst places. One square here, about ten minutes on four cores:
+A commit with `[trace walk light]` in its message starts "Trace the walk's light" on fifteen free Linux machines, nine at a time (`.github/workflows/fine.yml`), about an hour and a half for the 107 squares in `plan.py`. `again.json` beside it names squares to trace anew after a change, and the run that the rest comes from. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. `check.py FOLDER` holds finished squares against light traced anew at what visitors look at, and lists the worst places. One square here, about ten minutes on four cores:
 
     node tools/bounce.mjs
-    python3 tools/light/fine/square.py X Z FOLDER
-    python3 tools/light/fine/join.py FOLDER
+    python3 tools/light/fine/square.py X Z RUN/part
+    python3 tools/light/fine/join.py OUT RUN
 
-To publish: put the number of the run in `tools/publish/walk-light.txt` and commit with `[send walk light]`. The files go to the bucket of the shapes, named by what is in them. `name.py` writes the same names in `fine.json`, the only file that goes in the repo.
+To publish: put the number of the run in `tools/publish/walk-light.txt` and commit with `[send walk light]`. The parts of that run are joined anew, and the files go to the bucket of the shapes, named by what is in them. The artifact `walk-light-list` of the sending run holds `fine.json`, the only file that goes in the repo. Take it from there: joined elsewhere, some pictures come out packed differently and get other names.
 
 ## What was measured
 
@@ -102,3 +104,10 @@ Each leaf already knows its own crown: four baked depths towards the sun (`beam`
 - **Flecks stay as they are**, from `beam` and the leaf's own chance.
 - **Then** both sun maps can go, once small plants read the light of the ground as grass does, and things that move get a small map of their own.
 - To check first: a crown half in the shade of a building, the grove from below, and neighbours that grow into each other.
+
+## Lessons of the first whole fair
+
+- A square's rim can hold a few tiles that belong to its neighbour. Two machines then wrote files of the same name, the last one copied won, and a street west of the Pont de l'Alma had no light. `join.py` now keeps the fuller one. Only `check.py` over ALL squares showed it, as "without light"; places looked at one by one did not.
+- "Without light" in the squares north of the Cours is the closed inside of the Grand Palais, where nobody comes.
+- Wait until all pictures have arrived before judging a drawing. Paving looked soft because its small version was still on it.
+- The dimmest rooms (L'Esprit Nouveau) lie at the bottom of the scale and keep faint squares, about .3 stop. The next trace needs more paths there.
