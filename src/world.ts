@@ -838,6 +838,11 @@ export async function world(
     const told = library && joined?.told()
     return !!told && told.rough > 0.002 * told.seen
   }
+  // Whether anyone would see that it did. The last fine steps may come behind the open door.
+  const plain = () => {
+    const told = library && joined?.told()
+    return !!told && told.plain > 0.002 * told.seen
+  }
   // The card answers a few pictures later.
   const answers = 5
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
@@ -854,8 +859,8 @@ export async function world(
       probe?.end()
     }
     await wait('first pictures', (n) => n < answers)
-    await wait('first view', rough)
-    await wait('surroundings', () => rough() || !joined?.surrounded())
+    await wait('first view', plain)
+    await wait('surroundings', () => plain() || !joined?.surrounded())
     library.ahead(150e6)
   }
   rise()

@@ -49,6 +49,12 @@ const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yi
 // What stands around the eye, out of view, only has to be so many times coarser than what is in
 // view, and still coarser where that leaves too little room for it (`wide` in the store).
 const aside = 8
+/**
+ * A scene may be shown while pieces are still this many times rougher than they should be: what
+ * is in view, where that is two dots of the screen instead of one, and what stands around it.
+ */
+export const soft = 2
+export const coarse = 4
 
 /** What is known of a group whose shader leaves every vertex where the shape has it. */
 export interface Still {
@@ -369,7 +375,7 @@ fn consider(copy:u32,i:u32){
       // Light takes what is there, and only asks for what its picture could show.
       let asks=look.flat<=0.||by>5.;
       if(asks){atomicAdd(&tally[4],1u);}
-      if(by>4.){atomicAdd(&tally[5],1u);}
+      if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
       if(asks&&s.state==0u&&by>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
         let n=atomicAdd(&tally[2],1u);
         if(n<${asks}u){
@@ -916,6 +922,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     heard: () => heard,
     wants: () => wants,
   }
+  /**
+   * How many times rougher than it should be a scene is without a step, in view and around it,
+   * by what the views told last.
+   */
+  function without(shape: Shape, s: number) {
+    const one = known.get(shape)
+    if (!one) return { seen: 0, around: 0 }
+    return {
+      seen: needed[one.step + s] / store.strain,
+      around: surrounds[one.step + s] / store.wide,
+    }
+  }
 
   // Pieces that have come and still need their box.
   let toBox: [Known, number][] = [],
@@ -1457,6 +1475,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       // Steps asked for now, and pieces drawn rougher than they should be.
       missed: 0,
       rough: 0,
+      /** Those that are rougher than anyone should see when the scene is first shown. */
+      plain: 0,
       seen: 0,
       chunks: 0,
       counts: new Uint32Array(most),
@@ -1503,6 +1523,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             seen: got[1],
             missed: got[2],
             rough: got[4],
+            plain: got[5],
             offered: got[3] / 3,
             triangles: 0,
           })
@@ -2111,6 +2132,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     },
     about,
     surrounded,
+    without,
     ahead,
     /** How much there is on the card. */
     /**
