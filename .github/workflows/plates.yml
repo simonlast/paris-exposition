@@ -1,0 +1,95 @@
+name: Trace the photographs
+# The light of every photograph for its own hour, shared by eighteen free Linux machines.
+# See "Photographs with light of their own" in docs/light.md. Start it from any branch with a
+# commit that has [trace photographs] in its message and changes a file named below. The files
+# go to the bucket beside the shapes. The artifact "plates" holds them and src/lightPlates.json,
+# which has to be committed.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['src/**', 'tools/**', '.github/workflows/plates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PARTS: 18
+jobs:
+  scene:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace photographs]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: CHROME_PATH=$(which google-chrome) node tools/bounce.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plates-scene
+          include-hidden-files: true
+          path: .test/bounce
+          compression-level: 0
+          retention-days: 1
+  part:
+    needs: scene
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      - run: pip install --break-system-packages numpy pillow opencv-python-headless embreex==4.4.0.post1
+      - run: CHROME=$(which google-chrome) node tools/light/plate/draw.mjs .test/plates --part=${{ matrix.part }}/$PARTS
+      - uses: actions/download-artifact@v8
+        with:
+          name: plates-scene
+          path: .test/bounce
+      - run: python3 tools/light/plate/trace.py .test/plates --drawn
+      # What was done counts even if one photograph failed.
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: plates-part-${{ matrix.part }}
+          path: public/light/plates
+          retention-days: 1
+          overwrite: true
+  plates:
+    needs: part
+    if: always() && needs.scene.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: plates-part-*
+          merge-multiple: true
+          path: public/light/plates
+      - run: python3 tools/light/plate/known.py --home
+      # Named by what is in them, so nothing that a visitor uses is ever replaced.
+      - run: |
+          export AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY AWS_DEFAULT_REGION=auto
+          aws s3 cp --recursive .test/plates-home "s3://paris-exhibition" --endpoint-url "$(cat tools/publish/bucket.txt)" \
+            --no-progress --only-show-errors --content-type image/webp --cache-control 'public, max-age=31536000, immutable'
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plates
+          include-hidden-files: true
+          path: |
+            .test/plates-home
+            src/lightPlates.json
+          retention-days: 7
+          overwrite: true

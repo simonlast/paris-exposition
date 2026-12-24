@@ -24,6 +24,20 @@ How the scene is lit, what is settled, and how to check it. Bakes are run by the
 - **From the air.** Nothing opens the exposure with height. Where sunlit paving fills the view, the iris closes, and `tests/walk.mjs` fails if more than a fiftieth of a view from 100 m is burnt out. Release 31 lost a tenth of it.
 - **Colour of the bounce in photographs.** The bake uses the walking sun, so a photograph gets the bounce scaled and tinted for its own light. Set `bounce` in `parisLight.ts` when the photograph's sun reaches a floor that the walking sun leaves in shade. Without it, a sun more than 12 to 32 degrees from the walk's raises the bounce by up to half.
 
+## Photographs with light of their own
+
+Simon accepted one look for the whole fair on 24 December 2026 ("ok let's ship it and get it fully baked"). `src/look.ts` holds it: how strong and warm the sun is at each height, the sky, the exposure rule and the film. Nothing in it may be tuned for one place. A photograph gives only its day and hour (`src/parisLight.ts`), its clouds and its haze (`src/weather.ts`).
+
+A photograph is a still picture, so its light is traced ahead, dot by dot, for its own sun: `public/light/plates/<id>-sky.webp`, `-sun.webp` and `-depth.webp`, together 0.3 to 0.8 MB, fetched when the photograph is opened. The page draws the scene once as always and once in its bare paint (`smoke` below zero in `air.ts`), multiplies the paint with that light and measures the exposure from the result (`plateQuad` in `contact.ts`). Sky and sun are stored apart, so the look, the clouds and the haze can change without a new trace. A photograph that is not in `src/lightPlates.json` keeps the light described above.
+
+    node tools/bounce.mjs
+    CHROME=/opt/pw-browsers/chromium node tools/light/plate/draw.mjs .test/plates A45530
+    python3 tools/light/plate/trace.py .test/plates A45530
+
+What the scene draws ready lit, such as water, is marked in red in the depth file and only made a little darker.
+
+Trace a photograph again when something in its picture, or something that shades it, has moved: a thing that stands where the plate has none takes the light of its nearest neighbour, which shows as ghosts of the old shapes. `.github/workflows/plates.yml` does all photographs on free Linux machines: commit with `[trace photographs]` in the message, then fetch the artifact `plates` and commit its `src/lightPlates.json`. The files themselves, about 170 MB for all, go to the bucket beside the shapes, named by what is in them.
+
 ## Checking against exact light
 
     node tools/bounce.mjs

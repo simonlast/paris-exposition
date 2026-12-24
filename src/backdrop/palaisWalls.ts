@@ -7,6 +7,7 @@ import {
   antinEnd,
   arc,
   curved,
+  front as frontX,
   cx,
   middle,
   outline,
@@ -397,15 +398,17 @@ function cellar(m: Mass) {
 }
 // The stand of a seated figure, brought forward from the foot of the wall.
 function seat(m: Mass) {
-  m.box(0, -0.6, 1.1, 2.7, 1.1, 1.5, stone)
-  m.box(0, 0.5, 1.05, 2.3, 2.1, 1.3, stone)
-  m.box(0, 2.6, 1.1, 2.7, 0.2, 1.6, pale)
-  m.box(0, 2.8, 1.05, 2.4, 0.5, 1.4, pale)
+  // It reaches back into the wall, which draws in above the foot. A gap there let the light through.
+  const block = (y: number, wide: number, high: number, front: number, paint: number) => m.box(0, y, front / 2 - 0.3, wide, high, front + 0.6, paint)
+  block(-0.6, 2.7, 1.1, 1.85, stone)
+  block(0.5, 2.3, 2.1, 1.7, stone)
+  block(2.6, 2.7, 0.2, 1.9, pale)
+  block(2.8, 2.4, 0.5, 1.75, pale)
   laurel(m, 0, 2.88, 1.75, 2.2, 0.34)
   for (const s of [-1, 1]) {
     // The chains hang from a small knob under the cornice.
     boss(m, s * 0.9, 2.42, 1.7, 0.13, 0.13, 0.09)
-    husks(m, s * 0.9, 2.42, 1.7, 1.3, 0.3)
+    husks(m, s * 0.9, 2.42, 1.7, 1.3, 0.24, true)
   }
 }
 
@@ -750,6 +753,8 @@ export function walls(m: Mass) {
   // the hollow walls, and that light showed as a white line along their foot.
   sweep(m, outline, lid, stone, Finish.stone)
   sweep(m, outline, wall, stone, Finish.stone, solid)
+  // Two walls miss each other by a centimetre in the inner corner beside the river end. The sky showed through.
+  m.box(frontX, 3.1, -175.82, 0.24, 11.3, 0.12, stone)
   crown(m, outline, (i) => !atPorch(i))
   const corner = (i: number) => {
     const [x, z] = outline[i],

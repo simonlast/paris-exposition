@@ -347,11 +347,14 @@ function quarter() {
       (u, v) => [x0 + (x1 - x0) * u, (y0 + (y1 - y0) * u) * v, z0 + (z1 - z0) * u],
       (x, y, z) => {
         const l = (x - x0) * dir[0] + (z - z0) * dir[1]
-        return plain
+        // Splashes keep the foot of the walls dark and wet.
+        const wet = 0.05 + 0.12 * cell(Math.floor(l * 9), 5) * (plain ? 0.4 : 1)
+        const tone = plain
           ? cell(Math.floor(l * 18), Math.floor(y * 18)) < 0.3
             ? 0xcfcabb
             : 0xe2ddcf
           : wave(l + x0 * 3, y, y0 + ((y1 - y0) * l) / run)
+        return y < wet ? new Color(tone).multiplyScalar(0.4).getHex() : tone
       },
     )
     return plain ? face : fuse(face, crests(x0, z0, y0, y1, run, dir))
@@ -513,9 +516,10 @@ function band(inset: number): [number, number][] {
   return [...outer, outer[0], ...[...inner.slice(0), inner[0]]]
 }
 // A thin jet leaves every scroll, one for each of the figures. A photograph taken at night
-// (Roger-Viollet 261022) shows them: nearly level at first, stronger lower down, clear
-// threads for a metre and then a veil of drops. They all land in the pool. A45486 and the
-// postcards were taken by day with the water shut off.
+// (Roger-Viollet 261022) shows them: they slope down at once and more gently on the lower
+// tiers, stay fine threads for two metres and then loosen. About 2 metres a second at the top
+// and 3.4 at the foot give its arcs. They all land in the pool. A45486 and the postcards were
+// taken by day with the water shut off.
 // `y` is the height of the rail, and `up` and `r` place the mouth of the pipe on it.
 let springs = 0
 function spring(y: number, up: number, r: number) {
@@ -524,10 +528,10 @@ function spring(y: number, up: number, r: number) {
     // No two pipes are alike.
     uneven = cell(springs, 3) - 0.5,
     aside = 0.07 * (cell(springs++, 11) - 0.5),
-    speed = (4.4 - (2.2 * (y - rings[0])) / (rings[tiers] - rings[0])) * (1 + 0.16 * uneven)
+    speed = (3.4 - 1.45 * ((y - rings[0]) / (rings[tiers] - rings[0])) ** 0.6) * (1 + 0.16 * uneven)
   const from = new Vector3(0, up, r).applyMatrix4(frame)
   const out = new Vector3(aside, 0, 1).transformDirection(frame).multiplyScalar(speed)
-  out.y = 0.06 * speed
+  out.y = -0.22 * speed
   addJet({ from, push: out, floor: from.y - (y + up) * k + 0.07, bore: 0.005 })
 }
 function standing() {

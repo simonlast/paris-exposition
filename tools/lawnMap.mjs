@@ -9,8 +9,8 @@ const body = 0.27
 // A rail, a hoop or a kerb below this height is stepped over.
 const stride = 0.55
 const grasses = new Set(['sward', 'rough'])
-// Single flowers in the grass and what lies on the soil stop nobody.
-const loose = new Set(['crumbs', 'lowLeaves'])
+// Single flowers in the grass, what grows in the joints of slabs and what lies on the soil stop nobody.
+const loose = new Set(['crumbs', 'lowLeaves', 'jointGrass'])
 // How far the leaves of clipped box or an edging reach above their root. One that
 // ends below a stride is stepped over like a kerb, and so are daisies in the grass.
 const clipped = { daisy: 0.35, box: 0.07, edging: 0.32, boxShoot: 0.42 }

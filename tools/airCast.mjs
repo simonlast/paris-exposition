@@ -13,6 +13,7 @@
 import * as T from 'three'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { castForm, coursFrames } from '../src/cours/index.ts'
+import { coursHeight } from '../src/cours/plan.ts'
 import { comparisonViews } from '../src/matches.ts'
 
 const [photo, ...rest] = process.argv.slice(2)
@@ -23,7 +24,8 @@ function plate(view) {
   const high = 2000 / view.aspect
   return {
     ...view,
-    y: view.eye,
+    // The eye counts from the floor or step under it.
+    y: view.eye + coursHeight(view.x, view.z),
     f: high / 2 / Math.tan((view.fov * Math.PI) / 360),
     cx: 1000,
     cy: high * (0.5 + view.shift),

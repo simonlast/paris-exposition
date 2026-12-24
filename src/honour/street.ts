@@ -350,6 +350,8 @@ export function tallLamp(x: number, z: number, y = 0, turn = 4, height = 7.96) {
   const turned = (y: number, r: number, h: number, c: number, sides: number, taper = 1) =>
     drum(0, y * k, 0, r * k, h * k, c, sides, taper)
   group(x, y, z, turn, () => {
+    // Its foot reaches the road, for the lamps that stand on no island.
+    turned(0, 0.28, 0.114, post, 8)
     turned(0.111, 0.264, 1.742, post, 8, 0.9)
     turned(1.853, 0.237, 0.102, post, 8, 0.66)
     turned(1.955, 0.151, 5.397, post, 8, 0.7)

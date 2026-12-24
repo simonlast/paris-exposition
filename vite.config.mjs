@@ -95,6 +95,8 @@ export default defineConfig(({ command, isPreview }) => {
         },
         // A page compares itself with this file when it opens. See src/release.ts.
         closeBundle() {
+          // This runs after a build that failed too, and must not hide why.
+          if (!existsSync(join(output, 'index.html'))) return
           // A photograph without its small picture would be an empty tile in the archive.
           const listed = JSON.parse(readFileSync(join(output, 'data/sources.json'), 'utf8'))
           const lost = listed
