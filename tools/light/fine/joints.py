@@ -131,8 +131,7 @@ def drawn(hit, leaf, bright, known, jump, solid):
 def anywhere(count, seed=40):
     """Places of the walk with a way to look, some of them close to a wall."""
     from heal import SIZE, outside
-    from layers import ORIGIN
-    from plan import GROUND
+    from layers import GROUND, ORIGIN
     from seen import stands
 
     rng = np.random.default_rng(seed)

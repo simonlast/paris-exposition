@@ -27,6 +27,8 @@ from look import light
 BLOCK, WIDE = 8, 12
 # The corner that all layers count from, and the size of the finest cube.
 ORIGIN, SIDE = np.array([-816.0, -11.7, -800.0]), 0.35
+# The ground of the fair with its gates: x, z, x, z. The river between the quays is part of it.
+GROUND = [-420.0, -260.0, 330.0, 520.0]
 # Brightness runs over nine stops up to 4 times the open sky.
 LOW, STOPS = -7.0, 9.0
 LUMA = np.array([0.2126, 0.7152, 0.0722], 'f4')
