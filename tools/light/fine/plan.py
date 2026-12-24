@@ -13,10 +13,8 @@ import sys
 
 import numpy as np
 
-from layers import BLOCK, ORIGIN, SIDE, WIDE
+from layers import BLOCK, GROUND, ORIGIN, SIDE, WIDE
 
-# The ground of the fair with its gates: x, z, x, z. The river between the quays is part of it.
-GROUND = [-420.0, -260.0, 330.0, 520.0]
 # The colonies along the Cours Albert, west of it.
 WEST = [-660.0, -120.0, -420.0, 0.0]
 AGAIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'again.json')

@@ -34,6 +34,7 @@
 - The mist of A45406S (`mist` in `src/parisLight.ts`) had been lost with its own light. It is part of the weather now.
 - Skies measured beside 136 plates: 18 of 255 too dark, except under full cloud, where they fit. The sheet lifts them. Ground and walls had the tone of the plates (124 against 130).
 - Batch E gave the Japanese house new shapes: A45712S, A46150S, A47063S, A47136S and CNAM-II-82 are drawn and traced again on them. The others follow.
+- City houses with detailed fronts were only roofs in the scene of the trace, and the sun shone through them. The fronts are in it now, so all photographs are traced again.
 
 ## Did not work
 

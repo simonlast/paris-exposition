@@ -364,6 +364,8 @@ export function city(scene: T.Scene) {
       mesh.scale.setScalar(0.01)
       mesh.position.set(row.middle[0], 0, row.middle[1])
       mesh.layers.set(closeCity)
+      // The plain houses have only roofs over these walls, and the sun would shine through.
+      mesh.castShadow = finish === stone
     }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
   const streetFinish = (overSite = false, forecourt = false, deck = false) => {

@@ -5,7 +5,7 @@ import bounceGrid from '../bounceGrid.json' with { type: 'json' }
 import type { FineSquare } from './fine.worker.ts'
 import { file } from '../files.ts'
 import { loadCrowns } from './crownSun.ts'
-import { abreast, rows } from './rows.ts'
+import { abreast, rows, tracedCorners } from './rows.ts'
 import { airAcross, airUp } from './shafts.ts'
 
 // The light of the walk, traced ahead on the surfaces themselves. The walking sun never
@@ -30,8 +30,8 @@ type Plan = {
   side: number
   low: number
   stops: number
-  /** The ground that was traced: x, z, x, z. */
-  within: number[]
+  /** The places of 67 m that were traced: across and along. */
+  traced: number[][]
   /** Layer, place across and along, tiles, tiles with an edge of the sun, bytes. */
   squares: number[][]
   /** Where the files are if not beside this list. There each is named by what is in it. */
@@ -49,12 +49,14 @@ const wide = 12
 // All of that finds room at every place of the walk (tools/light/fine/room.py).
 const reach = [30, 70, 160, 45]
 const ahead = 10
-// The pictures. Index: a texel for each square, then rows that squares take. Light: 1,024 tiles
+// The pictures. Index: a texel for each square and for each
+// place that was traced, then rows that squares take. Light: 1,024 tiles
 // a row. More: colour and direction of the same tiles, and below them the edges of the sun.
 const indexSize = [2048, 512]
 const lightSize = [8 * abreast, 8192]
 const moreSize = [8 * abreast, 5120]
-const squareRows = 4
+const squareRows = 6
+const tracedRow = 4
 const hueRows = lightSize[1] / 8 / 2
 const edgeStart = hueRows * 4
 
@@ -164,7 +166,9 @@ export function fineWalk(renderer: T.WebGLRenderer) {
       data,
     )
   }
-  send(fineIndex.value!, 0, 0, indexSize[0], squareRows, new Uint32Array(indexSize[0] * squareRows * 4))
+  const first = new Uint32Array(indexSize[0] * squareRows * 4)
+  first.set(tracedCorners(plan.traced, across), indexSize[0] * tracedRow * 4)
+  send(fineIndex.value!, 0, 0, indexSize[0], squareRows, first)
   const room = {
     index: rows(squareRows, indexSize[1]),
     light: rows(0, lightSize[1] / 8),
@@ -358,7 +362,7 @@ const squareAt = ([layer, x, z]: number[]) => firstSquare[layer] + z * across + 
 const f = (v: number) => v.toFixed(4)
 export function fineGLSL() {
   if (!plan) return ''
-  const { origin, side, low, stops, within } = plan
+  const { origin, side, low, stops } = plan
   return `
   #define FINE
   uniform highp usampler2D fineIndex;
@@ -429,35 +433,46 @@ export function fineGLSL() {
   float fineLit(vec3 p,vec3 n,out vec4 got){
     got=vec4(0.);
     if(fineOn<.5) return 0.;
-    vec2 deep=min(p.xz-vec2(${f(within[0])},${f(within[1])}),vec2(${f(within[2])},${f(within[3])})-p.xz);
-    float rim=min(deep.x,deep.y);
+    // Where nothing was traced beside a place, its light goes over to the live one within some metres.
+    vec2 cell=(p.xz-vec2(${f(origin[0])},${f(origin[2])}))*${f(1 / (side * 2 * block * wide))},in_=fract(cell);
+    ivec2 own=ivec2(floor(cell));
+    if(own.x<0||own.y<0||own.x>=${across}||own.y>=${across}) return 0.;
+    vec4 full=vec4(fineTexel(${indexSize[0] * tracedRow}+own.y*${across}+own.x));
+    float rim=mix(mix(full.x,full.y,in_.x),mix(full.z,full.w,in_.x),in_.y);
     if(rim<=0.) return 0.;
-    float known=smoothstep(0.,1.5,rim),metres=distance(p,cameraPosition);
+    float known=smoothstep(0.,.1,rim),metres=distance(p,cameraPosition);
     int near=metres<${f(reach[0])} ? 0 : metres<${f(reach[1])} ? 1 : 2;
-    vec3 a=abs(n);
+    vec3 a=abs(n),face=p;
     int one=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,one,n[one]>0.,got)){
-      // The next layer takes over little by little, or a line would run along with the visitor.
-      float reached=near==0 ? ${f(reach[0])} : ${f(reach[1])},late=near==2||layer!=near ? 0. : smoothstep(.75*reached,reached,metres);
-      if(late>0.){
-        vec4 coarse;
-        vec3 way=fineWay;
-        for(int next=near+1;next<3;next++) if(fineTile(next,p,one,n[one]>0.,coarse)){
-          got=mix(got,coarse,late);
-          break;
+    // Trunks sway and shapes far off are simpler, so a face may stand up to a hand before or behind the one
+    // that was traced. All layers have borders in common, and beyond one of those none of them knew it: a trunk
+    // had a black patch there. So what finds nothing asks a little deeper, then a little further out.
+    for(int again=0;again<5;again++){
+      a=abs(n);
+      p=face+n*(again==0 ? 0. : again==1 ? -.06 : again==2 ? .06 : again==3 ? -.16 : .16);
+      for(int layer=near;layer<3;layer++) if(fineTile(layer,p,one,n[one]>0.,got)){
+        // The next layer takes over little by little, or a line would run along with the visitor.
+        float reached=near==0 ? ${f(reach[0])} : ${f(reach[1])},late=near==2||layer!=near ? 0. : smoothstep(.75*reached,reached,metres);
+        if(late>0.){
+          vec4 coarse;
+          vec3 way=fineWay;
+          for(int next=near+1;next<3;next++) if(fineTile(next,p,one,n[one]>0.,coarse)){
+            got=mix(got,coarse,late);
+            break;
+          }
+          fineWay=mix(way,fineWay,late);
         }
-        fineWay=mix(way,fineWay,late);
+        return known;
       }
-      return known;
+      // A small face, a dentil or a letter, may only be stored for the way it looks next to that. If it
+      // isn't, the nearest thing in the same cube tells its light far better than the coarse light of the
+      // air, which made dark and pale checks beside stored places.
+      a[one]=-1.;
+      int two=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
+      for(int layer=near;layer<3;layer++) if(fineTile(layer,p,two,n[two]>0.,got)) return known;
+      int last=3-one-two;
+      for(int layer=near;layer<3;layer++) if(fineTile(layer,p,last,n[last]>0.,got)) return known;
     }
-    // A small face, a dentil or a letter, may only be stored for the way it looks next to that. If it
-    // isn't, the nearest thing in the same cube tells its light far better than the coarse light of the
-    // air, which made dark and pale checks beside stored places.
-    a[one]=-1.;
-    int two=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,two,n[two]>0.,got)) return known;
-    int last=3-one-two;
-    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,last,n[last]>0.,got)) return known;
     return 0.;
   }
   float fineLight(vec3 p,vec3 n,out vec4 got){

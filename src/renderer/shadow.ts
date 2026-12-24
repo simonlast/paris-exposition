@@ -997,7 +997,7 @@ function bindFade(
             fineKnown = fineLight(${point}, vec3(0., 1., 0.), fineGot);
             if (fineKnown <= 0.) fineKnown = fineLight(${point} - vec3(0., .1, 0.), vec3(0., 1., 0.), fineGot);
           }
-        #elif !defined(CROWN_LIGHT)
+        #elif !defined(CROWN_LIGHT) && !defined(FINE_NONE)
           // Rooms keep their own probes, which know their lamps and were judged by their photographs.
           float ownRoom = inRoom(${point}, nonPerturbedNormal * mat3(viewMatrix));
           if (ownRoom < 1.) fineKnown = (1. - ownRoom) * fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
