@@ -24,7 +24,10 @@ type Code = { vertexShader: string; fragmentShader: string }
 
 const varying = (slot: Slot) =>
   slot === 'map' ? 'vMapUv' : `v${slot[0].toUpperCase()}${slot.slice(1)}Uv`
-const plain = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, '')
+const plain = (text: string) =>
+  whole(text)
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/\/\/[^\n]*/g, '')
 
 // The text up to the bracket that closes the one before it.
 function closed(text: string, from: number) {
@@ -74,9 +77,15 @@ function own(vertex: string, fragment: string, name: string) {
     new RegExp(`\\b${name}(?:\\.\\w+)?\\s*[-+*/]?=[^=]`).test(fragment)
   )
 }
+// Hundreds of finishes share a few dozen texts.
+export const forgetTexts = () => answers.clear()
+const answers = new Map<string, Read[] | undefined>()
 export function readsOf({ vertexShader, fragmentShader }: Code, slot: Slot): Read[] | undefined {
-  const vertex = plain(whole(vertexShader)),
-    fragment = plain(whole(fragmentShader))
+  const key = `${slot}\n${vertexShader}\n\n${fragmentShader}`
+  if (!answers.has(key)) answers.set(key, find(plain(vertexShader), plain(fragmentShader), slot))
+  return answers.get(key)
+}
+function find(vertex: string, fragment: string, slot: Slot): Read[] | undefined {
   const named = new RegExp(`\\b${slot}\\b`, 'g')
   if (named.test(vertex)) return
   const text = without(fragment, slot).replace(

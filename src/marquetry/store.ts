@@ -11,12 +11,12 @@ import { across } from './sheet.ts'
 /** Gives the bytes of a body from one place to another, now or later. */
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker. */
-  steps?: (s: number) => Promise<Piece[]>
+  steps?: (s: number, by?: number) => Promise<Piece[]>
 }
 export type Shape = Pieces & {
   source: Source
   /** The pieces that a step replaces, or with -1 the simplest of all. */
-  read: ReturnType<ReturnType<typeof reader>>
+  read: (s: number, by?: number) => Piece[] | Promise<Piece[]>
   /** Whether the pieces that a step replaces may be drawn. */
   here: Uint8Array
   /** Where the vertices of each piece begin, in fours of texels. */
@@ -52,6 +52,15 @@ const patience = 30
 // When a view does not fit, everything gets coarser by whole notches of so much.
 const notch = 1.1
 export const notches = 36
+// What stands around the views has notches of its own, wide ones, as it has to do with whatever
+// room is left. It never makes what is seen any coarser.
+export const wideNotch = 1.5
+// Of the room for views, how much both may fill together. A full store has only small parts free.
+const lent = 0.85
+// But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
+// needs to be no coarser than so many wide notches, up to this much of all there is.
+const farthest = 5
+const least = 0.25
 /** The first notch at which nobody needs a step that is missed by so much. */
 export const notchOf = (by: number) =>
   Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(notch) - 1e-6)))
@@ -79,7 +88,7 @@ export function readied(pieces: Pieces, source: Source, readerOf = reader()): Sh
     under,
     number: 0,
     // The simplest are at hand from the start.
-    read: apart ? (s) => (s < 0 ? near(s) : apart(s)) : near,
+    read: apart ? (s, by) => (s < 0 ? near(s) : apart(s, by)) : near,
     here: new Uint8Array(steps),
     state: new Uint8Array(steps),
     above: new Uint32Array(steps),
@@ -130,7 +139,12 @@ export type Wants = {
   above: Float64Array
   /** What is needed only when everything is finer than this many times coarser is not counted. */
   floor: number
+  /** The same of the steps that only stand around the views, from each wide notch on. */
+  around: Float64Array
 }
+/** How many notches coarser than it should be something is, where a notch is so many times. */
+export const notchBy = (by: number, size: number) =>
+  Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(size) - 1e-6)))
 /**
  * `bytes` is the most room it takes on the card. With `corners`, those of a piece
  * follow its vertices, two in every word, for a card that makes its own lists.
@@ -185,12 +199,19 @@ export function storeOf(
      * That is better than a view where some of it is far too coarse.
      */
     strain: 1,
+    /**
+     * The same for what stands around the views, which gets the room they leave. It begins with
+     * the coarsest, as only the views can say how much that is.
+     */
+    wide: wideNotch ** notches,
+    /** The bytes it needs of that. */
+    around: 0,
     /** Whether something had to wait for room. */
     full: () => starved,
     /** Whether there is little room left, so that only what is in view should come. */
     crowded: () => needed + store.read > 0.6 * line * limit,
     /** Bytes of what nobody needs just now that can stay beside what is needed. */
-    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read),
+    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around),
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + away > 0,
   }
@@ -207,7 +228,11 @@ export function storeOf(
     lastNeeds = -1,
     // How often in a row there was no room, and what then counts as all of it.
     short = 0,
-    fits = share * line * limit
+    fits = share * line * limit,
+    lends = lent,
+    wideAt = notches,
+    // What the views leave to what stands around them.
+    held = 0
   // Bytes of all steps of all shapes.
   let whole = 0
   let away = 0,
@@ -465,7 +490,7 @@ export function storeOf(
     if (reader.heard() === judged) return
     judged = reader.heard()
     if (fullAt < judged - 1) short = 0
-    const { above, floor } = reader.wants()
+    const { above, floor, around } = reader.wants()
     const needs = (from: number) => {
       let sum = needed
       for (let k = from + 1; k <= notches; k++) sum += above[k]
@@ -474,9 +499,15 @@ export function storeOf(
     // Whether all has come and the eye rests, so that no answer is about something passing.
     const calm = needs(at) === lastNeeds
     // Another view may fit better into the parts that are free.
-    if (Math.abs(needs(at) - lastNeeds) > 0.03 * lastNeeds) fits = share * line * limit
+    if (Math.abs(needs(at) - lastNeeds) > 0.03 * lastNeeds) {
+      fits = share * line * limit
+      lends = lent
+    }
+    held = 0
+    for (let k = notches; k > farthest && held + around[k] <= least * line * limit; k--)
+      held += around[k]
     let to = at
-    while (to < notches && needs(to) > fits) to++
+    while (to < notches && needs(to) > fits - held) to++
     if (to > at) {
       tooFine = to - 1
       if (at === tried) failed = tooFine
@@ -485,7 +516,7 @@ export function storeOf(
       // moment ago has to fit with some to spare, since other pieces do not hide quite the
       // same. Once all is calm it is tried without, but only once.
       const again = calm && tooFine !== failed
-      const may = (k: number) => needs(k) <= (tooFine === k && !again ? 0.97 : 1) * fits
+      const may = (k: number) => needs(k) <= (tooFine === k && !again ? 0.97 : 1) * fits - held
       while (to && notch ** (to - 1) >= floor && may(to - 1)) to--
       if (to < at) {
         tried = tried === at || (again && tooFine === at - 1) ? to : -1
@@ -494,6 +525,20 @@ export function storeOf(
     }
     lastNeeds = needs(to)
     store.read = lastNeeds - needed
+    // What is around takes what is left, and gets finer only if that fits with some to spare.
+    const left = lends * fits - lastNeeds
+    let sum = 0,
+      wide = notches
+    // By and by, as the views may not have told all yet.
+    while (
+      wide > wideAt - 6 &&
+      wide &&
+      sum + around[wide] <= Math.max(held, (wide <= wideAt ? 0.9 : 1) * left)
+    )
+      sum += around[wide--]
+    wideAt = wide
+    store.wide = wideNotch ** wide
+    store.around = sum
     if (to === at) return
     const by = notch ** (to - at)
     at = to
@@ -552,7 +597,7 @@ export function storeOf(
         continue
       }
       const { shape, step, by } = asked.pop()!
-      const part = shape.read(step)
+      const part = shape.read(step, by)
       if (!(part instanceof Promise)) full = !land(shape, step, part)
       else {
         away++
@@ -573,8 +618,10 @@ export function storeOf(
     if (full) {
       starved = true
       if (store.reader) {
+        // What is only around makes room first, and at once, but for what is held for it.
+        if (store.around > held) lends = Math.max(0, lends - 0.25)
         // Room may be in parts too small to use.
-        if (fullAt < judged && ++short > settle) {
+        else if (fullAt < judged && ++short > settle) {
           fits = Math.max(0.5 * line * limit, 0.95 * fits)
           short = 0
         }

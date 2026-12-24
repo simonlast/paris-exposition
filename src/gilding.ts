@@ -4,6 +4,7 @@ import { rad } from './model.ts'
 import { agedMetal, agedSlope } from './renderer/agedMetal.ts'
 import { siteOf } from './renderer/site.ts'
 import { arrive } from './arrive.ts'
+import { shapesOf } from './workshop/arrivals.ts'
 
 // The eye and river share each group's position and normal buffers.
 // The offline packer puts the bridge groups in one request.
@@ -53,10 +54,20 @@ export type Gilding = ReturnType<typeof decodeGilding>
 
 let load: Promise<Gilding> | undefined
 export function loadGilding() {
-  return (load ??= arrive(new URL('./gilding.bin', import.meta.url)).then(async (response) => {
+  return (load ??= shapesOf('gilded groups', async () => {
+    const response = await arrive(new URL('./gilding.bin', import.meta.url))
     if (!response.ok) throw Error('Cannot load gilded sculptures')
-    return decodeGilding(await response.arrayBuffer())
-  }))
+    const groups = Object.entries(decodeGilding(await response.arrayBuffer()))
+    return {
+      shapes: groups.flatMap(([, { main, reduced }]) => [main, reduced]),
+      rest: groups.map(([name]) => name),
+    }
+  }).then(
+    ({ shapes, rest }) =>
+      Object.fromEntries(
+        rest!.map((name, i) => [name, { main: shapes[2 * i], reduced: shapes[2 * i + 1] }]),
+      ) as Gilding,
+  ))
 }
 
 // All but the southwest casting are in bridge axes at the seat origin.

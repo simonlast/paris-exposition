@@ -10,6 +10,16 @@ Merging to main publishes. Nothing is checked twice, and nothing depends on one 
 
 A release that changes only notes, tests or tools does not touch the site.
 
+## Batches
+
+Since 24 December 2026 Simon wants the most output over a day, so finished work goes out in a few large releases. A shadow map from the Mac, cut shapes and a round of measuring cost the same for one change as for ten.
+
+- A batch has a closing time. What isn't handed over by then goes into the next, and nothing waits for it.
+- Each part is its own commit, so that one fault doesn't hold up the rest.
+- Owners check their part in the cloud. The Mac mini gets the joined batch, once.
+- Only what mends something broken on the live site goes out alone.
+- Don't put `[skip ci]` on the last commit of a pull request: GitHub then runs none of its checks.
+
 ## Who may publish
 
 Any thread can publish its own finished work this way when it touches one place and needs no new bounced light: join, look at the built copy, open a pull request, and merge when it is green. Tell the release thread before you merge. If main moved while your checks ran, join and check again before merging. Work that touches several places, or moves buildings or trees, still goes to the release thread, which bakes the light once for all of it. Small releases are better than large ones: they clash less, and a fault is easy to find and to take back.
@@ -23,7 +33,7 @@ This puts the stored build of that commit back. Builds are kept for two weeks, a
 
 ## Where the shapes live
 
-The new renderer reads shapes that are cut when the site is built, about 1 GB. They are too many for GitHub Pages and go to a bucket at Cloudflare R2. [src/shapesHome.txt](../src/shapesHome.txt) is the address of that bucket. It is also the switch: a site that is built with its shapes draws with the new renderer, and one without them as before. While the file is empty, nothing is cut and nothing is sent. Once it is filled in, the job `site` cuts what changed, builds the page with those addresses and sends the files with [shapes.sh](../tools/publish/shapes.sh). A file is named by what is in it, and none is ever deleted, so an earlier release finds its own. The job fails if one is missing in the bucket. [shapes.yml](../.github/workflows/shapes.yml) tries the keys, the bucket and its address with one small file, and the whole way of a release up to the bucket when a commit says `[send shapes]`. The first cut on a new machine takes about 25 minutes.
+The new renderer reads shapes that are cut when the site is built, about 1 GB. They are too many for GitHub Pages and go to a bucket at Cloudflare R2. [src/shapesHome.txt](../src/shapesHome.txt) is the address of that bucket. It is also the switch: a site that is built with its shapes draws with the new renderer, and one without them as before. While the file is empty, nothing is cut and nothing is sent. Once it is filled in, the job `site` cuts what changed, builds the page with those addresses and sends the files with [shapes.sh](../tools/publish/shapes.sh). A file is named by what is in it, and none is ever deleted, so an earlier release finds its own. The job fails if one is missing in the bucket. [shapes.yml](../.github/workflows/shapes.yml) tries the keys, the bucket and its address with one small file, and the whole way of a release up to the bucket when a commit says `[send shapes]`. With the files goes a list, `cuts.json`, of what was cut and where it lies. A machine that has no shapes of its own, such as that of a new pull request, reads back from there whatever is unchanged and cuts only the rest ([cutBefore.mjs](../tools/cutBefore.mjs)). Without the list a cut takes 25 to 33 minutes.
 
 On the Mac mini, build with the shapes on its own disk: `MARQUETRY=1 npm run build && npm run check:drawn`. Its shapes don't have to be in the bucket then.
 
