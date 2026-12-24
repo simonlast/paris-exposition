@@ -804,7 +804,16 @@ function bindFade(
       float fineKnown = 0.;
       #define FINE_READ
       #ifdef FINE
-        fineKnown = fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
+        #ifdef FINE_TURF
+          // A blade of grass has the light of the ground it stands on, which lies in the same
+          // cube or in the one below. Leaves were not traced, and nothing is looked up for them.
+          if (FINE_TURF) {
+            fineKnown = fineLight(${point}, vec3(0., 1., 0.), fineGot);
+            if (fineKnown <= 0.) fineKnown = fineLight(${point} - vec3(0., .1, 0.), vec3(0., 1., 0.), fineGot);
+          }
+        #elif !defined(CROWN_LIGHT)
+          fineKnown = fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
+        #endif
       #endif
     `
     return (
