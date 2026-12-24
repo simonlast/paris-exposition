@@ -10,11 +10,12 @@ Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-
 - A spot holds the brightness of sky and bounces in steps of 2.4 %, and the share of the sun. Each second spot holds the colour of the light and its direction, so that relief lives in shade.
 - Where the edge of a shadow crosses a tile, the sun is stored again at 12 mm, unless the tile's own spots say it already.
 - The unit is ground of paint 1 under the open sky, so exposure and film can change without a new trace. The share of the sun is stored without its colour. Sky and bounces are apart in what the tracer writes and are added in `layers.py`.
-- Squares of 33.6, 67.2 and 134.4 m load around the visitor, coarse ones first: `src/renderer/fine.ts`, unpacked in `fine.worker.ts`. The densest 67 m of the fair takes 4 MB to load and 31 MB on the card.
+- Squares of 33.6, 67.2 and 134.4 m load around the visitor, coarse ones first: `src/renderer/fine.ts`, unpacked in `fine.worker.ts`.
+- The card has room for a million tiles (about 320 MB with colours, edges and index). `room.py` tells for every place whether all squares within reach fit, 30, 70 and 160 m for the three layers. Until 24 December there was half the room for a reach of 400 m: the farthest had to go, so the finest layer often ended after 5 to 15 m, and the refused squares were fetched again every 6 m of the way. Farther off the live light does.
 - The air has squares of its own, 28 cm a cell: the share of the sun, kept only where something close by cuts it off. Open air holds nothing, so no veil lies over the view.
 - Rays are drawn only where the air is brighter than the air around it (`shafts.ts`). Under trees with many small gaps the whole air is half lit, and drawing that was a milky veil.
 - In very dim spots the stored colour is too coarse, and shows as squares. `fine.ts` fades it to a middle one there.
-- Leaves, water and glass keep the live light, and grass takes that of its ground. So does a photograph, which has a sun of its own.
+- The leaves of trees have a store of their own (below). Water, glass and small plants keep the live light, and grass takes that of its ground. So does a photograph, which has a sun of its own.
 
 ## How to trace it
 
