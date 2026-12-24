@@ -1354,6 +1354,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     /** The first of the last rounds that found nothing that would be plain to see. */
     clear: undefined as { wide: number; heard: number } | undefined,
     surrounds: false,
+    rounds: 0,
   }
   // Whether a first turn of the eye would show nothing far too rough. Not before it is known how
   // fine it may be, which may take longer than a round.
@@ -1377,6 +1378,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         (round.whole || frame - round.over < 8)
       )
         return
+      round.rounds++
       Object.assign(round, { eye, pairs: pairs.count, wide: store.wide, heard, found: 0, plain: 0 })
     }
     frame++
@@ -1405,8 +1407,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     views.add(now)
     views.add(then)
     // The first rounds go through all at once. Nobody sees a picture that comes late yet, and
-    // the page opens only after them.
-    const part = surrounded() ? Math.max(65536, 64 * Math.ceil(pairs.count / 1024)) : pairs.count
+    // the page opens only after them. Where there is too little room they might never end.
+    const part =
+      surrounded() || round.rounds > 30
+        ? Math.max(65536, 64 * Math.ceil(pairs.count / 1024))
+        : pairs.count
     const end = Math.min(pairs.count, round.next + part)
     lists.choose(encoder, to, to.slope, {
       around: [round.next, end],
