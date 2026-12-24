@@ -7,6 +7,7 @@
 - Shapes come in blocks of 32 KB, and Chrome's own store lets only one request at a time through for each file. Tried from a container on the live files, 24 blocks of one file: 620 to 830 ms, and 53 to 77 ms with `cache: 'no-store'`.
 - The blocks have a store of their own now (`src/marquetry/shelf.ts`), one file of the browser's private disk, written and read by the worker that fetches them. 4,000 blocks of 32 KB took 100 ms to write and 18 ms to read. The Cache API took 1,500 and 630, IndexedDB 610 and 230.
 - Each block has a sum, so one that the disk did not get whole is fetched again. At 1.5 GB it begins anew. Without such files, or in a second tab, blocks are fetched each time.
+- The rough shapes of the whole fair, 150 MB, come ahead in whole files. They go into the same store, block by block, and a file that is there whole is not fetched again. Left as they were, they would have gone into Chrome's store, where the blocks no longer look.
 
 ## Did not work
 
