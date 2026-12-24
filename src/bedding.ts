@@ -2961,6 +2961,8 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
   sown.length = 0
   const within = new NearLeaves(scene, material)
   const asked = V(Infinity, 0, 0)
+  // Whether leaves within reach are still to be made.
+  let unmade = false
   beds = []
   const pieces = cutting
   const drawn: {
@@ -3177,7 +3179,7 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
       return lawns(eye)
     }
     // All of it only depends on where the visitor stands.
-    if (!arrived && shownFor.equals(eye) && shownAt === zoom) {
+    if (!arrived && !unmade && shownFor.equals(eye) && shownAt === zoom) {
       if (elsewhere) lawns(eye)
       elsewhere = false
       return
@@ -3215,14 +3217,16 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
         else mesh.layers.disable(closeCity)
       }
     }
-    if (eye.distanceToSquared(asked) > 0.01) {
+    const gap = eye.distanceToSquared(asked)
+    if (unmade || gap > 0.01) {
       asked.copy(eye)
       const plants: Plant[] = []
       for (const { near, ball } of drawn) {
         const away = eye.distanceTo(ball.center) - ball.radius
         for (const plot of near) if (away < (plot.reach ?? Infinity) + 1) plot.within(plants, eye)
       }
-      within.sort(eye, plants)
+      // Whoever walks gets them some at a time. A photograph or a landing has all at once.
+      unmade = within.sort(eye, plants, gap < 1 ? 60 : Infinity)
     }
   }
   return show
