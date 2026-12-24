@@ -172,7 +172,20 @@ layout 1.5 · shape 2 · art 1.5 · materials 3 · light 2 · beauty 1.5
 7. The last tower of the row is missing and opens a view to a mast and colonnade
 8. The flutes of the piers are ruler-sharp, their stains blotchy like print
 
-**Next:** The piers are grey like cement. In the photograph they are a warm brown, and broader.
+**release 39, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 2 · materials 3 · light 2.5 · beauty 2
+
+1. The sunlit and the shaded face of the corner pier are too close in tone, so it reads as overcast despite the cast shadows
+2. The wavy mouldings sink into the pier. Before, they caught the sun
+3. The plain red fields under the arch are nearly black, and the battens a slate blue
+4. The flowers in the gable are harsh black scratches
+5. The goods in Gimel's window are cut-out white blobs
+6. The pavement is a blank, poured sheet, where the photograph has a kerb and joints
+7. The shafts of the towers are smooth and uniform
+8. The first shop's door is white, where the photograph has blue
+
+**Next:** The sunlit side of the corner pier is too cool: 1.41 times as much red as blue, where the photograph has 1.61. Its contrast with the shaded face is right, 3.4 to 1 against 3.7, though a judge read it as overcast.
 
 ## A47154
 

@@ -1,6 +1,6 @@
 // How a finish reads its pictures, found in the text of its shader.
 import * as T from 'three'
-import { whole } from './blend.ts'
+import { whole } from '../marquetry/blend.ts'
 
 export const slots = [
   'map',

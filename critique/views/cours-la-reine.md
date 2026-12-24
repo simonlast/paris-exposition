@@ -4,6 +4,40 @@
 
 [All views](../climb.md)
 
+## A73770X
+
+**Belgium · Garden windows** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A73770X.webp" width="300" alt="Photograph A73770X"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3.5 of 4 off**
+
+layout 3 · shape 3 · art 4 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The kneeling woman, her stepped marble block and the pier under it are missing. They are the centre of the photograph
+2. The wall is a dull middle grey, where the photograph's plaster blazes white against dark trees
+3. The chestnuts are a flat, grey-green curtain of single leaves. The photograph has layered, drooping boughs, lit on top over near-black hollows
+4. The drum of the well is smooth and grey with blurred streaks. The photograph has light, dark-veined stone with a carved leaf, on rough courses
+5. The hedge runs on behind the well. In the photograph it stops short, with lawn, a cypress and an open view beyond
+6. The blue glass is flat like enamel, with a few thick bars. The photograph has a dense web of fine, wandering lead
+7. The balls are loose shrubs, and the red border has bare soil between dark tufts
+8. The curtain ends in a staircase
+9. A trunk stands right behind the cage of the well
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Woman on the marble block | fail | fail | No statue, only bare wall and window |
+| Leaded windows | fail | fail | Flat, opaque, enamel blue |
+| Well of wrought iron and carved stone | fail | fail | A smooth cylinder with blurred squiggles |
+| Clipped ball and flower bed | fail | fail | A loose shrub of large, separate leaves |
+| Cypress, hedge and wall | fail | fail | Smooth grey wall with cloudy smudges |
+| Chestnuts behind | fail | fail | A flat curtain of hanging leaves |
+
+**Next:** The kneeling woman, her stepped marble block and the pier are missing. They are the centre of the photograph.
+
 ## A45677
 
 **Poland · Front across the basin** · matters 4 of 5
@@ -227,7 +261,19 @@ layout 2 · shape 2 · art 2.5 · materials 2.5 · planting 2.5 · light 2 · be
 6. The stone is middle grey, where the photograph is nearly white
 7. A wedge of lawn cuts through the end of the hedge
 
-**Next:** The ground in the shade at the left is blue, like a puddle. In the photograph it is warm and dry.
+**release 39, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · beauty 1.5
+
+1. The front frieze shows robed, bearded men who are not in the photograph, as separate stock statues. The photograph has other groups in a clear order, one upright in the middle
+2. The trees at the left are thin and let the dome show. The photograph has one dense, dark mass
+3. The forecourt nearly burns out, with bluish streaks like water
+4. The recesses of the porch are too light, and its side bays are walled up
+5. The side frieze is a few robed figures, where the photograph has a crowded, pale row
+6. A wedge of grass cuts through the end of the hedge
+7. A tall strip of windows stands at the foot of the tower. The photograph does not show it
+
+**Next:** The front frieze shows robed, bearded men who are not in the photograph. It has other groups in a clear order, one upright in the middle.
 
 ## CNAM-II-23
 
@@ -336,6 +382,41 @@ layout 2 · shape 2.5 · art 2.5 · materials 3 · planting 3 · light 2.5 · be
 | Tub tree | fail | fail | square cards |
 
 **Next:** The floor is matt. The photograph has dark polished boards that mirror the pillars.
+
+## A46130S
+
+**Belgium · Garden and well** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A46130S.webp" width="300" alt="Photograph A46130S"> |  |
+| Outline score |  |
+
+**release 39, round 1: 3 of 4 off**
+
+layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The kneeling woman, her veined blue marble block and the pale pedestal are missing. They are the centre of the photograph
+2. The plaster is a cold, dull grey. The photograph's walls are a warm cream that nearly reaches white
+3. The road is a smeared noise. The photograph has single setts, bands of rail and a drain in the kerb
+4. The drum of the well is grey with blurred, pale streaks. The photograph has crisp carving in black and white
+5. The red border is of separate, dark maroon clumps. The photograph has one unbroken, coppery band
+6. The clipped balls are shaggy bushes, and dark shards of leaf stick out of the hedge
+7. The curtain ends in a stepped edge, and the blue glass is one flat ultramarine
+8. The ironwork of the well is of even, bent tube without its tufts and knots
+9. The cornice and its blocks are razor-edged and spotless
+10. The kerb is too tall, clean and straight
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Woman on the marble block | fail | fail | No statue, only bare wall |
+| Well of wrought iron and carved stone | fail | fail | Blurred, pale worms on smooth grey |
+| Leaded windows and frame | fail | fail | Near-black side panes, and the centre empty |
+| Roof edge with its dentils | fail | fail | Razor-edged, clean boxes |
+| Flower beds, balls and hedge | fail | fail | Separate maroon clumps with bare soil |
+| Grass edge and setts | fail | fail | A smeared noise instead of setts |
+
+**Next:** The kneeling woman, her veined marble block and the pedestal are missing. They are the centre of the photograph.
 
 ## A47895S
 
@@ -959,51 +1040,6 @@ layout 2.5 · shape 2 · art 2 · materials 3 · planting 3 · light 2.5 · beau
 
 **Next:** The leaves at the right edge are nearly black in the photograph and greyer here.
 
-## A45563S
-
-**Limoges · Carved pier and basin** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45563S.webp" width="300" alt="Photograph A45563S"> |  |
-| Outline score |  |
-
-**release 32, round 1: 3 of 4 off**
-
-layout 3 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
-
-1. Boughs close the sky over the building and cover the stepped top of its walls; the photograph has open sky and the whole roofline clear, with the crowns only behind and at the right
-2. The front is camouflaged by blotches of leaf shadow and more than three stops too dark in shade; the photograph is one pale, evenly lit wall
-3. The two carved women break up into arcs and dashes; the photograph has two complete figures in one continuous fine line
-4. The basin reads as red brick with faint smudges; the photograph has a buff wall with a blue band of waves and scattered discs, and real water
-5. The path is a brown rippled sheet; the photograph has pale loose gravel
-6. The pavilion with patterned tiles behind the right porch is a blank beige wall
-7. The standard tree at the right is a black ragged mass; the photograph has a round leafy head on a slim stem
-8. The rafter ends are bent hooks; the photograph has round scrolls with a cut spiral
-9. The painting in the left porch is nearly black
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| 01 | fail | fail | carved women in fragments, flat water |
-| 02 | fail | fail | painting nearly black |
-| 03 | fail | fail | hooks instead of scrolls |
-| 04 | fail | fail | brown rippled path, broken planting lines |
-| 05 | fail | fail | black standard tree, blank wall behind |
-| 06 | fail | fail | boughs over the parapet |
-
-**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 2.5
-
-1. Sky, steps and paving burn to blank white, and the plaster is a cold, chalky grey with streaks like marble. The plate has warm cream plaster
-2. The crowns glow an even mint green without a dark inside. The plate has a deep, dark mass of chestnuts at the right
-3. The women on the pier are thin grooves on a glaring slab
-4. The gravel is dark pebbles strewn on a flat sheet, and the box plants are perfect spheres
-5. The planting rows are straight. On the plate they curve
-6. The open ironwork door at the left and the tiled kiosk at the right are missing
-
-**Next:** The plaster is a cold grey with streaks. The photograph has warm cream.
-
 ## A46198
 
 **Alpes-Maritimes · Wall with the painted niche** · matters 3 of 5
@@ -1224,7 +1260,19 @@ layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 2.5 · light 2.5 · 
 6. The columns are thin slats with broken white slivers, not round fluted shafts
 7. The water is a blank white sheet
 
-**Next:** The right tree cuts the urn in half and hides the end of the building.
+**release 39, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. The bronze group on its pedestal, the heart of the photograph, is missing
+2. The foreground is gloomy and dead grey. The photograph has warm, dappled ground, and an earlier version had it
+3. A black bar like a table lies across the basin
+4. Bare, straight twigs hang like threads from the crowns
+5. The capital at the left is broken, and the portico nearly black
+6. The trunk at the right hides half the urn
+7. A domed building rises behind the trees where the photograph has only haze
+
+**Next:** The bronze group on its pedestal, the heart of the photograph, is left out until it can be made well.
 
 ## A45684S
 
@@ -1299,6 +1347,63 @@ layout 2 · shape 2 · art 2 · materials 2.5 · light 2 · beauty 1.5
 6. The pale shapes in the floor stand out too strongly, and its streaks are blurred
 
 **Next:** The great beam is chalky, and its grain is too large.
+
+## A45563S
+
+**Limoges · Carved pier and basin** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45563S.webp" width="300" alt="Photograph A45563S"> |  |
+| Outline score |  |
+
+**release 32, round 1: 3 of 4 off**
+
+layout 3 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2.5 · beauty 2.5
+
+1. Boughs close the sky over the building and cover the stepped top of its walls; the photograph has open sky and the whole roofline clear, with the crowns only behind and at the right
+2. The front is camouflaged by blotches of leaf shadow and more than three stops too dark in shade; the photograph is one pale, evenly lit wall
+3. The two carved women break up into arcs and dashes; the photograph has two complete figures in one continuous fine line
+4. The basin reads as red brick with faint smudges; the photograph has a buff wall with a blue band of waves and scattered discs, and real water
+5. The path is a brown rippled sheet; the photograph has pale loose gravel
+6. The pavilion with patterned tiles behind the right porch is a blank beige wall
+7. The standard tree at the right is a black ragged mass; the photograph has a round leafy head on a slim stem
+8. The rafter ends are bent hooks; the photograph has round scrolls with a cut spiral
+9. The painting in the left porch is nearly black
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| 01 | fail | fail | carved women in fragments, flat water |
+| 02 | fail | fail | painting nearly black |
+| 03 | fail | fail | hooks instead of scrolls |
+| 04 | fail | fail | brown rippled path, broken planting lines |
+| 05 | fail | fail | black standard tree, blank wall behind |
+| 06 | fail | fail | boughs over the parapet |
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. Sky, steps and paving burn to blank white, and the plaster is a cold, chalky grey with streaks like marble. The plate has warm cream plaster
+2. The crowns glow an even mint green without a dark inside. The plate has a deep, dark mass of chestnuts at the right
+3. The women on the pier are thin grooves on a glaring slab
+4. The gravel is dark pebbles strewn on a flat sheet, and the box plants are perfect spheres
+5. The planting rows are straight. On the plate they curve
+6. The open ironwork door at the left and the tiled kiosk at the right are missing
+
+**release 39, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The pavement and the path burn to a flat white, and the pebbles lie like crumbs
+2. The plaster is over-smooth, with smears and wrinkles instead of grain
+3. The relief of the pier is thin, scratched lines on a blank panel
+4. The crowns lie under a grey-green veil, and the shaded pier is dead grey
+5. The beams of the pergola have one printed grain and ruler-sharp edges
+6. The leaves of the small round tree are too large and pointed
+7. The glazed door at the left is missing, and a railing stands where the photograph has pale boards
+
+**Next:** The pavement and the path burn to a flat white, and the pebbles lie like crumbs.
 
 ## A45712S
 

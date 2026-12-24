@@ -424,18 +424,24 @@ export function grove(
     matrixOf,
   )
 
+  let zoom = 0
   const advance = (
     seconds: number,
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
     mirrored?: (bounds: T.Box3) => boolean,
+    /** Whether the view is that of the last frame. */
+    rests = false,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
     const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
-    const zoom = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    const now = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
+    // then every bed was looked at again.
+    if (Math.abs(now - zoom) > 1e-6) zoom = now
     showGardens(eye, zoom)
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
@@ -446,6 +452,7 @@ export function grove(
         return away < 150 && mirrored?.(box) ? Math.max(50, away) * zoom : -1
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
     }
+    if (rests) return
     showTrees(distanceTo, eye, frustum, zoom)
   }
   return Object.assign(advance, { material })

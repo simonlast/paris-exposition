@@ -70,6 +70,9 @@ export function patch(purpose) {
     },
     // Ask after the page has opened, or the build has ended.
     missing: () =>
-      [...missing].map((r) => `${r.file}: ${r.find}${r.maybe ? ' (only some versions have it)' : ''}`),
+      // One of the lines that only some versions have is enough.
+      [...missing]
+        .filter((r) => !r.maybe || !rules.some((o) => o.maybe && o.for === purpose && !missing.has(o)))
+        .map((r) => `${r.file}: ${r.find}`),
   }
 }

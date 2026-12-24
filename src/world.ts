@@ -1,4 +1,4 @@
-import { loadCloth } from './flags/cloth.ts'
+import { leaveCloth, loadCloth } from './flags/cloth.ts'
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
 import { drawAlike } from './renderer/alike.ts'
 import { eyeCover } from './renderer/cover.ts'
@@ -6,7 +6,6 @@ import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
 import { openWorkshop } from './workshop/index.ts'
-import { laterShapes, type Around } from './workshop/later.ts'
 import { finishFinePlants, lateBeds, openWithoutFinePlants } from './bedding.ts'
 import { loadForms } from './architectureForms'
 import { pavilions, promenade } from './district'
@@ -53,7 +52,12 @@ import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
-import { cutters } from './renderer/refine'
+import pieces, { shapes as lean, shade as shadeFiles, shaders } from 'virtual:library'
+import { depthFiles, depthReader } from './marquetry/depthPictures'
+import { markOf, openLibrary } from './marquetry/library'
+import { readingApart } from './marquetry/reading'
+import { cutters, type Cutter, type Job } from './marquetry/shape'
+import { unzip } from './workshop/stored'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
 import { openSmall } from './renderer/pictures'
@@ -62,18 +66,18 @@ import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
 import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
-import { loadCity } from './backdrop/paris'
+import { byWebGPU, core, cutting } from './renderer/cutting'
+import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
-// What the first view can show, whatever way it is drawn. `focal` is in pixels.
-function around(view: View, canvas: HTMLCanvasElement, focal: number): Around {
-  const { clientWidth: w, clientHeight: h } = canvas
-  const eye = new T.PerspectiveCamera(w < h ? 70 : 55, w / h, 0.1, 5000)
-  eye.position.set(view.x, eyeLevel(view), view.z)
-  eye.rotation.set(view.pitch * rad, -view.yaw * rad, 0, 'YXZ')
-  eye.updateMatrixWorld()
-  const all = eye.projectionMatrix.clone().multiply(eye.matrixWorldInverse)
-  return { eye: eye.position, view: new T.Frustum().setFromProjectionMatrix(all), focal }
+// Draws with WebGPU. The file has the shaders that were translated when the site was built
+// (tools/makeShade.mjs). Whatever it lacks is translated here.
+async function openCard(canvas: HTMLCanvasElement) {
+  const [{ openWebGPU }, kept] = await Promise.all([
+    import('./marquetry/webgpu.ts'),
+    shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
+  ])
+  return openWebGPU(canvas, { show: !probe?.unseen, kept })
 }
 
 export async function world(
@@ -87,16 +91,31 @@ export async function world(
   const iron = beginIron()
   // The sharpest that the first view can be, whatever the screen.
   const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
-  // The new core cuts whole shapes, so it needs them all.
-  const core = new URLSearchParams(location.search).get('core')
-  const workshop = openWorkshop(opening && core === null ? around(opening, canvas, sharpest) : undefined)
+  // Pieces are cut from whole shapes, so it needs them all.
+  const leanly = !!core && !!lean.length && !probe?.full
+  const workshop = openWorkshop(undefined, leanly ? { files: lean } : {})
+  // Shapes that were cut when the site was built. Whatever is missing there is cut here.
+  const opened =
+    core && pieces.length
+      ? unzip(pieces[0]).then(async (first) => {
+          const { reads, ahead } = readingApart(pieces, first)
+          const library = await openLibrary(async (i) => (i ? unzip(pieces[i]) : first), { reads })
+          return { ...library, ahead }
+        })
+      : undefined
   if (opening) {
     openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places)
   }
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
-  const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
+  const over = byWebGPU ? await openCard(canvas) : undefined
+  if (probe) probe.over = over
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    context: over?.gl,
+    powerPreference: 'high-performance',
+  })
   // Three counts the pictures of both stages together but warns by the limit of one. That
   // is a message for every draw with much light on it. Each stage has its own check.
   renderer.capabilities.maxTextures =
@@ -115,7 +134,7 @@ export async function world(
       loadForms(),
       loadCity(),
       loadReliefs(),
-      loadSculpture(opening, lightStatues),
+      loadSculpture(opening, lightStatues, undefined, leanly ? workshop.unpacked : undefined),
       again(loadCloth),
       loadFloor(),
     ])
@@ -197,6 +216,7 @@ export async function world(
   await iron.finish()
   probe?.end()
   const reflectWindows = windowMirrors(
+    scene,
     shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
   )
   const jets = fairJets()
@@ -210,11 +230,33 @@ export async function world(
   // Geometry is static. Wind and water use uniforms, and lamp selection
   // updates instance buffers. Mirrors share the same world transforms.
   // A moving scene node must update its own branch before the first pass.
+  leaveCity()
+  leaveCloth()
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
-  const { update: updateShadow, drawSite } = streetShadows(scene, sun)
+  const {
+    update: updateShadow,
+    draw: drawShadow,
+    drawSite,
+    renewSite,
+    stepSite,
+    site,
+  } = streetShadows(
+    scene,
+    sun,
+    core && shadeFiles.length
+      ? { sun: parisLight('walk').sun.clone().normalize(), tile: depthFiles(shadeFiles) }
+      : undefined,
+  )
+  // The shadows that are drawn once, and those of them that are to be drawn again.
+  const keptShadows = [
+    () => detailSun.update(renderer, scene, sun, true),
+    () => passageSun.update(renderer, scene, sun, true),
+  ]
+  const stale: (() => void)[] = []
+  let siteWaits = false
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
@@ -223,17 +265,29 @@ export async function world(
   kept?.look(scene)
   probe?.end()
   probe?.begin('joining')
+  const library = await opened
+  const find =
+    probe?.find ??
+    (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
-  const joined = probe?.apart ? undefined : joinParts(renderer, scene, core !== null)
+  const joined = probe?.apart ? undefined : joinParts(renderer, scene, cutting, false, find)
+  if (probe) probe.joined = joined
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
       for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
     if (core) {
-      const { cut, end } = cutters()
-      refined = joined.refine(cut, core === 'ready').finally(end)
-      if (core === 'ready') await refined
+      const first = core === 'ready' || !!library
+      let workers: ReturnType<typeof cutters> | undefined
+      const cut: Cutter = async (job) => {
+        // Some are known to stay whole.
+        if (library?.has(markOf(job))) return
+        probe?.missing?.(job)
+        return (probe?.cut ?? (workers ??= cutters(first)).cut)(job)
+      }
+      refined = joined.refine(cut, first).finally(() => workers?.end())
+      if (first) await refined
     }
   }
   // By now every finish has been looked at.
@@ -249,6 +303,8 @@ export async function world(
   const ready = Promise.all([
     prepareSurfaces(renderer, scene, camera, opening),
     prepareCasterPrograms(renderer, scene, camera),
+    // What the card has not made by now it would make again, one after the other.
+    over?.prepared,
   ])
   // The driver compiles on threads of its own. Send the shapes meanwhile, a part
   // at a time so that the poster keeps moving.
@@ -262,7 +318,7 @@ export async function world(
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
     if (map) renderer.initTexture(map)
-  let [prepareRest]: [(() => Promise<void>) | undefined, unknown] = await ready
+  let [prepareRest]: [(() => Promise<void>) | undefined, ...unknown[]] = await ready
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
@@ -270,9 +326,8 @@ export async function world(
   renderer.setRenderTarget(null)
   // What the first view does without.
   const late = lateShapes(camera)
-  // Shadows that were drawn from light versions: those around the visitor, and all.
-  let recast = false,
-    complete = false
+  // Whether shadows still lack what came late.
+  let complete = false
   let sendRest =
     opening &&
     (async () => {
@@ -284,12 +339,6 @@ export async function world(
         await late.start()
       }
       late.add(...lateStatues(statues, renderer, prepare, kept || undefined))
-      if (joined)
-        late.add(
-          ...laterShapes(scene, joined, sharpest, (balls) => {
-            recast ||= balls.some((ball) => ball.distanceToPoint(camera.position) < 70)
-          }),
-        )
       await Promise.all([late.start(), plants()])
       complete = true
       window.dispatchEvent(new Event('picture'))
@@ -308,6 +357,8 @@ export async function world(
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
   let poolsLeft = true
+  // Whether the plants are set out for a pool just now, and not for the visitor.
+  let elsewhere = false
   const stepPools = (light: string, still: boolean, seconds: number, hidden: (box: T.Box3) => boolean) =>
     aroundPools.step({
       renderer,
@@ -318,7 +369,10 @@ export async function world(
       still,
       busy: arriving,
       hidden,
-      plant: (eye, all) => advanceTrees(seconds, eye, all),
+      plant(eye, all) {
+        elsewhere = true
+        advanceTrees(seconds, eye, all)
+      },
     })
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
@@ -471,32 +525,36 @@ export async function world(
       )
       tint.multiplyScalar(1 / (0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b))
       probe?.begin('sun shadow', gl)
-      detailSun.update(renderer, scene, sun)
-      passageSun.update(renderer, scene, sun)
+      for (const draw of keptShadows) draw()
       drawSite(renderer)
+      stale.length = 0
       probe?.end()
     }
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const moved = !projection.equals(previous) || previousHeight !== canvas.height
-    // Once everything is there, the shadows that are drawn once are drawn again,
-    // while nobody moves.
-    if (complete && !late.left() && !moved) {
+    // Shapes that were on their way when a shadow was drawn, or late statues and plants once
+    // all are there and nobody moves. The shadows that stay are drawn again one a frame, so
+    // that no frame has to wait for all. A photograph holds still.
+    stale.shift()?.()
+    const settled = complete && !late.left() && !moved
+    if (settled) {
       complete = false
       aroundPools.renew()
       // A mirror drawn before the trees were there would keep shining with open sky.
       renewWindows()
       poolsLeft = true
-      detailSun.update(renderer, scene, sun)
-      passageSun.update(renderer, scene, sun)
-      drawSite(renderer)
-      recast = true
+      renewSite()
     }
-    if (updateShadow(v, lens) || recast) {
-      recast = false
-      sun.updateMatrixWorld()
-      sun.target.updateMatrixWorld()
-      renderer.shadowMap.needsUpdate = true
-    }
+    // The large map gets its shapes a part at a time, once the view has its own.
+    siteWaits = stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
+    const recast = settled || (!stale.length && joined?.recast())
+    if (recast) stale.push(...keptShadows)
+    if (lens) for (const draw of stale.splice(0)) draw()
+    updateShadow(v, lens)
+    drawShadow(renderer, camera, recast)
+    // Shapes that were on their way when a mirror was drawn.
+    const again = !!joined?.mirrorsLate()
+    if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     if (!lens?.id) air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
     const seconds = lens ? 0 : time * 0.001
@@ -523,14 +581,17 @@ export async function world(
       frustum,
       light,
       still: !!lens,
+      anew: again,
       opening: arriving,
       hidden,
     }
     // What the windows drawn in this frame show from behind the visitor's back. The trees that
     // stand there are put out for them alone, and never for the main picture.
-    const mirrored = moved || relit || unsharp ? reflectWindows.plan(mirrors) : undefined
-    advanceTrees(seconds, camera.position, frustum, hidden, mirrored)
-    if (moved || relit) {
+    const mirrored = moved || relit || unsharp || again ? reflectWindows.plan(mirrors) : undefined
+    const rests = !moved && !relit && !again && !elsewhere && !mirrored
+    elsewhere = false
+    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
+    if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
@@ -544,7 +605,7 @@ export async function world(
       water.material.uniforms.indirect.value = false
       previous.copy(projection)
     }
-    if (moved || relit || unsharp) {
+    if (moved || relit || unsharp || again) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
       unsharp = reflectWindows(mirrors)
@@ -625,5 +686,82 @@ export async function world(
     if (sendRest) void sendRest()
     sendRest = undefined
   }
-  return Object.assign(draw, { settled: () => refined, kept })
+  // Whether the last picture still lacked pieces that anyone would miss.
+  const rough = () => {
+    const told = library && joined?.told()
+    return !!told && told.rough > 0.002 * told.seen
+  }
+  // The card answers a few pictures later.
+  const answers = 5
+  // Nobody sees the scene before the first view has its pieces.
+  if (library && opening) {
+    const until = performance.now() + 30_000
+    for (let n = 0; n < answers || (rough() && performance.now() < until); n++) {
+      draw(opening, performance.now())
+      // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
+      await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
+    }
+    library.ahead(150e6)
+  }
+  // A view at rest is drawn seldom, a photograph only once. So ask for it again until all
+  // of its pieces are there.
+  let last = '',
+    stills = 0,
+    asked = false
+  const drawn: typeof draw = (...now) => {
+    draw(...now)
+    if (!library) return
+    const [v, , lens] = now
+    const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
+    if (here !== last) stills = 0
+    last = here
+    if (asked || stills++ >= (siteWaits ? 3000 : 600)) return
+    if (stills >= answers && !rough() && !siteWaits) return
+    asked = true
+    const again = () => {
+      asked = false
+      window.dispatchEvent(new Event('picture'))
+    }
+    void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
+  }
+  const expect = (v: View) => {
+    kept?.expect(v.x, v.y, v.z)
+    joined?.expect(v.x, eyeLevel(v), v.z)
+  }
+  /** Whether nothing in view and no shadow still waits for finer shapes. */
+  const resting = () => !siteWaits && !rough()
+  /** Makes the large shadow map whole and hands it over, a square after the other. */
+  async function shade(keep: (i: number, depths: Uint16Array) => Promise<unknown>) {
+    const turn = () => Promise.all([over?.idle(), new Promise((done) => setTimeout(done))])
+    // As a walker has it, and not one picture is drawn: without a graphics card the whole
+    // fair takes minutes and more memory than there is.
+    camera.position.set(0, 1.7, 0)
+    camera.updateMatrixWorld()
+    selectEyeDetail(camera, false)
+    selectAerialDetail(1.7)
+    sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
+    drawSite(renderer, true)
+    const read = depthReader(renderer, site.squares()[0].size)
+    const kept = new Set<number>()
+    // What nobody asks for again within some frames is no longer sent for, and only a part that is
+    // drawn asks. So once nothing is on its way there is nothing left to wait for.
+    const partOf =
+      joined &&
+      ((camera: T.Camera) => {
+        const state = joined.partOf(camera)
+        return state && { ...state, came: state.came || !joined.store()?.waits() }
+      })
+    for (let more = true; more;) {
+      more = stepSite(renderer, scene, undefined, partOf, true)
+      // Each load waits in the memory of the browser until the card has taken it.
+      joined?.store()?.load(64e6)
+      await turn()
+      for (const [i, square] of site.squares().entries())
+        if (square.done && !kept.has(i)) {
+          kept.add(i)
+          await keep(i, await read(site.map, square))
+        }
+    }
+  }
+  return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shade })
 }

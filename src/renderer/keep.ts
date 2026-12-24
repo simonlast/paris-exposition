@@ -7,9 +7,11 @@
 // Large pictures also arrive that way: first a small version, and the full one from
 // here, those in view first. Nothing needs to be told which pictures those are.
 import * as T from 'three'
+import { isEmptied, toldOf } from '../marquetry/apart.ts'
 import { carrier, portion, type Load } from './parts.ts'
 import { reads, slots } from './reads.ts'
-import { cameFrom, originOf, picture, starting, sendTurn } from './pictures.ts'
+import { again, few } from '../arrive.ts'
+import { cameFrom, decoded, originOf, packed, picture, sendTurn, starting } from './pictures.ts'
 
 /**
  * Something a picture hangs on, and how often its width and height fit in a metre
@@ -36,6 +38,10 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
   const at = g.attributes.position,
     uv = g.attributes[channel]
   if (!at || !uv) return
+  if ([at, uv, g.index].some((a) => a instanceof T.BufferAttribute && isEmptied(a))) {
+    const told = toldOf(at, g.index, uv)
+    return told && fromNumbers(told)
+  }
   const corner = (i: number) => (g.index ? g.index.getX(i) : i)
   const count = Math.floor((g.index ?? at).count / 3)
   const [a, b, c, d] = [0, 1, 2, 3].map(() => new T.Vector3())
@@ -72,6 +78,21 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
         up: least((one) => one[2]),
         more: least((one) => Math.max(one[1], one[2])),
       })
+  }
+  return list
+}
+
+// As plain numbers, for shapes that come without their own.
+export const toNumbers = (list: Place[]) =>
+  list.flatMap(({ box: { min, max }, across, up, more }) =>
+    [...min.toArray(), ...max.toArray(), across, up, more].map((n) => +n.toPrecision(7)),
+  )
+function fromNumbers(told: number[]) {
+  const list: Place[] = []
+  for (let i = 0; i < told.length; i += 9) {
+    const [across, up, more] = told.slice(i + 6)
+    const [min, max] = [0, 3].map((k) => new T.Vector3().fromArray(told, i + k))
+    list.push({ box: new T.Box3(min, max), across, up, more })
   }
   return list
 }
@@ -259,24 +280,28 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
 
   // Pictures that came small and are being fetched in full.
   const growing = new Set<T.Texture['source']>()
+  // An unpacked picture of 2048 pixels takes 16 MB. A hundred can come at once, so only a
+  // few are unpacked: behind the poster, and later one that is sent and one that is next.
+  const behindPoster = few(8),
+    later = few(2)
   // One picture is sent to its end before the next, so that few are on the card twice.
-  let line: Promise<unknown> = Promise.resolve()
-  const alone = (work: () => Promise<void>) => {
-    const done = line.then(work)
-    line = done.catch(() => {})
-    return done
-  }
+  const alone = few(1)
   // Put the full picture where the small one is, on the card or still on its way there.
   // It goes to the card at once, and a part a frame when visitors look. If it waited
   // for the first thing that draws it, all pictures of a place would go in the frame in
   // which a visitor first comes there.
   async function grow(map: T.Texture, opening: boolean) {
+    const { url, flip } = originOf(map)!
+    const file = await packed(url).catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+      return packed(url)
+    })
+    const hands = opening ? behindPoster : later
+    await hands(async () => replace(map, await again(() => decoded(file, flip)), opening))
+  }
+  async function replace(map: T.Texture, image: ImageBitmap, opening: boolean) {
     const { source } = map
     const { url, flip, level } = originOf(map)!
-    const image = await picture(url, flip).catch(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 3000))
-      return picture(url, flip)
-    })
     // A closed picture has no size any more.
     const { width, height } = image
     const hung = () => [...(found.get(source)?.maps ?? [map])]
@@ -495,6 +520,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   let before = 0,
     drawn = 0,
     turn = 0,
+    // The lens for which it was last judged what is lacking, in pixels.
+    near = 0,
     lacks = false
   const view = new T.Frustum(),
     across = new T.Matrix4()
@@ -513,9 +540,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     sharpen(Math.min(0.1, (now - drawn) / 1000))
     drawn = now
     if (jobs.size || blurred.size) globalThis.dispatchEvent?.(new Event('picture'))
+    const focal = (camera.projectionMatrix.elements[5] * height) / 2
     if (turn++ % 6) {
-      // A still view is drawn once. Come back for what it lacks.
-      if (lacks || starting.size || eye.distanceTo(last) > 0.01)
+      // A still view is drawn once. Come back for what it lacks, also after a closer look.
+      if (lacks || starting.size || eye.distanceTo(last) > 0.01 || focal > 1.01 * near)
         globalThis.dispatchEvent?.(new Event('picture'))
       return
     }
@@ -526,8 +554,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     last.copy(eye)
     before = now
     if (ahead && eye.distanceTo(ahead) < 3) ahead = undefined
+    near = focal
     const eyes = ahead ? [eye, soon, ahead] : [eye, soon]
-    const focal = (camera.projectionMatrix.elements[5] * height) / 2
     settle(eyes, focal, false)
     arrivals()
     let bytes = 0,
