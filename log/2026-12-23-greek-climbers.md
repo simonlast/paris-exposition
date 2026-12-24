@@ -22,11 +22,6 @@
 - In Provence, the stretches of the climbers that the piers hide.
 - The shrubs at the foot of the Greek wall stand where the plate has them, but their kinds are general.
 
-## Open
-
-- White dots in the clematis, perhaps small roses, are left out.
-- The conifer in its tub on the Greek stair is too smooth. In the plate it is ragged, with pale tips.
-
 ## Second round, the same evening
 
 - The conifer stands on the ground beside the porch, behind the pot at the turn of the stair, and not in the pot: the photograph shows its right side going on down behind the pot to the wall. It is 3.7 m high. Its outline is read off the plate as far down as the stair wall. The lower part, and the kind (an oriental thuja, from its upright flat sprays), are inferred.
@@ -40,3 +35,5 @@
 - The low plants between the irises and the stair are thinner than in the plate.
 - A46192S has not been drawn since its flower boxes were thinned.
 - Frame time at the Greek house is not measured.
+- White dots in the clematis, perhaps small roses, are left out.
+- Paused on 24 December: shapes and textures of the comparisons are frozen until one global light, colour and exposure is settled. Judge the first two points again in that light before changing any plant colour.
