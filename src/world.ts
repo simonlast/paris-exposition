@@ -75,6 +75,7 @@ import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
 import { again, unzip } from './arrive.ts'
 import { unzipBeside } from './beside.ts'
+import lightGrid from './bounceGrid.json' with { type: 'json' }
 import { owned } from './marquetry/handed.ts'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
@@ -171,7 +172,21 @@ export async function world(
     })
     return { ...library, steps: apart.steps, ahead: apart.ahead }
   })
-  const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceParts[0])]))
+  // Anywhere else a room may be in view whose light comes last at the gate, so it comes with the rest.
+  const [lightNear, lightFar] = bounceParts
+  const loadLight = async () => {
+    const near = loadBounce(lightNear)
+    if (fromTheGate || !lightFar) return near
+    const { url, runs = [] } = lightFar
+    const [nx, ny, slices] = lightGrid.counts
+    const [map, far] = await Promise.all([near, unzipBeside(url, { nx, ny, slices, runs })])
+    const layer = 3 * nx * ny * 4
+    let at = 0
+    for (const [from, to] of runs)
+      map.image.data!.set(far.subarray(at, (at += (to - from) * layer)), from * layer)
+    return map
+  }
+  const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
   if (fromTheGate) expectPictures(firstPictures, Promise.all([opened, volumes]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, fair, carved, opened, volumes]) one.catch(() => {})
@@ -871,17 +886,14 @@ export async function world(
   const answers = 5
   // The light of rooms far from the gate comes last, and the door doesn't wait for it. Until it is
   // there, no photograph is shown.
-  let roomsLit = !bounceParts[1]
+  let roomsLit = !fromTheGate || !lightFar
   const lightRooms = async () => {
-    await again(() => moreBounce(renderer, bounce, bounceParts[1]))
+    await again(() => moreBounce(renderer, bounce, lightFar))
     roomsLit = true
     window.dispatchEvent(new Event('picture'))
   }
-  if (!roomsLit) {
-    const lit = lightRooms()
-    if (!fromTheGate) await lit
-    else lit.catch((error) => console.warn('Some rooms stay without their light', error))
-  }
+  if (!roomsLit)
+    lightRooms().catch((error) => console.warn('Some rooms stay without their light', error))
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
