@@ -29,8 +29,11 @@ colours = np.memmap('.test/bounce/colours.bin', 'u1', 'r').reshape(-1, 3)
 leaves = np.memmap('.test/bounce/leaves.bin', 'u1', 'r')
 # What passes through a leaf and through leaded glass, against what they throw back.
 PASS = np.array([[0, 0, 0], [1.1, 1.3, 0.6], [1, 1, 1], [0, 0, 0]], 'f4')
-# The export holds each leaf as its whole card, about twice the leaf area of a real crown.
+# The export holds each leaf as its whole card, somewhat larger than the leaf.
 LEAF = 0.78
+# Our crowns carry twice the leaves of a real tree, and in A46147S and A46201 the ground of the
+# groves shows clearly. So the light meets six leaves in ten of a tree, or with their size four.
+LEAVES = 0.65
 LAMP = 3
 # A lamp is as bright as the page draws it. This is the page's brightness in the unit of src/look.ts.
 DRAWN = 0.66 / 0.8
@@ -46,7 +49,14 @@ def near(view, frame):
         away = np.hypot(c[:, 0], c[:, 2])
         ahead = c @ F.astype('f4')
         keep.append(at + np.flatnonzero((away < 120) | ((away < 1500) & (np.abs(c @ R.astype('f4')) < ahead * 0.9 + 20))))
-    return np.concatenate(keep)
+    keep = np.concatenate(keep)
+    # The triangles of a leaf share their first corner. Its place decides, so all of a leaf stays or goes.
+    first = corners[keep, 0]
+    high = np.flatnonzero((leaves[keep] == 1) & (first[:, 1] > 2.5))
+    spot = np.round(first[high] * 1000).astype('i8') @ np.array([73856093, 19349663, 83492791])
+    stays = np.ones(len(keep), bool)
+    stays[high] = (spot.astype('u8') * np.uint64(11400714819323198485) >> np.uint64(40)) / 2**24 < LEAVES
+    return keep[stays]
 
 
 def gather(k, more):
@@ -341,11 +351,14 @@ def finish(ID, T, N, far, look, seen):
     up = (1 + flat * 0.6 * N[..., 1:2]) * dent**DENT
     sunny = 1 + flat * (np.maximum(0, N @ SUN.astype('f4'))[..., None] * 3 - 0.8)
     sunny *= dent ** (DENT / 2)
+    # Light that came through a leaf is greener. The crowns of A46201 and A46147S are still
+    # darker beside their ground than ours, and a quarter less brings them nearer.
+    glow = np.where(leafy[..., None], 0.75 * (1 + PASS[1]) / 2, 1)
     for part, light, form, smooth in ('sky', T[:, :, 0], up, (4, 0.35)), ('sun', T[:, :, 1], sunny, (2, 0.25)):
         crowns = clean(light, N, form, far, facing, ball, 1, 0.8)
         light = np.where(ball[..., None], crowns, clean(light, N, form, far, facing, ball, *smooth))
         light = mend(light, far, ball)
-        code = np.clip((np.log2(np.maximum(light * own, 1 / 256)) + 8) / 9 * 255 + grain, 0, 255).astype('u1')
+        code = np.clip((np.log2(np.maximum(light * own * glow, 1 / 256)) + 8) / 9 * 255 + grain, 0, 255).astype('u1')
         Image.fromarray(code).save(f'{OUT}{ID}-{part}.webp', quality=88, method=5)
     code = np.clip(np.log2(np.clip(far, 0.25, 16000) / 0.25) / 16 * 255 + 0.5, 0, 255).astype('u1')
     Image.fromarray(np.stack([np.where(ready, 255, 0).astype('u1'), code, code], -1)).save(f'{OUT}{ID}-depth.webp', lossless=True, method=5)

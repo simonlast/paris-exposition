@@ -1,5 +1,5 @@
 name: Trace the photographs
-# The light of every photograph for its own hour, shared by eighteen free Linux machines.
+# The light of every photograph for its own hour, shared by nine free Linux machines.
 # See "Photographs with light of their own" in docs/light.md. Start it from any branch with a
 # commit that has [trace photographs] in its message and changes a file named below. The files
 # go to the bucket beside the shapes. The artifact "plates" holds them and src/lightPlates.json,
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 env:
-  PARTS: 18
+  PARTS: 36
 jobs:
   scene:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace photographs]')
@@ -40,7 +40,7 @@ jobs:
       # Releases and the walk need machines too.
       max-parallel: 9
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
     runs-on: ubuntu-latest
     timeout-minutes: 200
     steps:
@@ -54,12 +54,18 @@ jobs:
       - run: pip install --break-system-packages numpy pillow opencv-python-headless embreex==4.4.0.post1
       - run: |
           export CHROME=$(which google-chrome)
-          node tools/light/plate/draw.mjs .test/plates --part=${{ matrix.part }}/$PARTS
+          # A browser that is lost starts again with what is missing.
+          for n in 1 2 3; do
+            node tools/light/plate/draw.mjs .test/plates --part=${{ matrix.part }}/$PARTS --missing && break
+            node tools/stage.mjs --stop
+          done
           node tools/stage.mjs --stop
       - uses: actions/download-artifact@v8
         with:
           name: plates-scene
           path: .test/bounce
+      # Those of the repository would replace what another part has just traced.
+      - run: rm -f public/light/plates/*.webp
       - run: python3 tools/light/plate/trace.py .test/plates --drawn
       # What was done counts even if one photograph failed.
       - if: always()
@@ -74,7 +80,10 @@ jobs:
         run: |
           rm -rf .test/bounce
           export CHROME=$(which google-chrome)
-          node tools/light/plate/draw.mjs .test/pictures --picture --part=${{ matrix.part }}/$PARTS
+          for n in 1 2 3; do
+            node tools/light/plate/draw.mjs .test/pictures --picture --part=${{ matrix.part }}/$PARTS --missing && break
+            node tools/stage.mjs --stop
+          done
           cp .test/plates/*-before.jpg .test/pictures/
       - if: always()
         uses: actions/upload-artifact@v7
@@ -91,6 +100,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - run: rm -f public/light/plates/*.webp
       - uses: actions/download-artifact@v8
         with:
           pattern: plates-part-*

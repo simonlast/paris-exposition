@@ -1,8 +1,9 @@
 // Draws photographs with the page and notes for every dot how far it is, whether it is a leaf
 // how the page shades that leaf and what it draws ready lit. trace.py starts its rays from there.
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
+// --missing leaves out what is drawn already, to go on after the browser was lost.
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/matches.ts'
 import { openStage, tidy } from '../../stage.mjs'
@@ -226,8 +227,10 @@ async function plate(id) {
 }
 await tidy(page)
 for (const id of ids) {
+  if (args.includes('--missing') && existsSync(join(folder, id + (picture ? '.jpg' : '.dots')))) continue
   // One photograph that fails must not cost the others of a long run.
   await plate(id).catch((e) => console.error(id, 'failed:', e.message))
-  await tidy(page)
+  if (page.isClosed()) process.exit(1)
+  await tidy(page).catch(() => process.exit(1))
 }
 await close()

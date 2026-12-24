@@ -769,7 +769,8 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     vec3 below=texelFetch(measured,ivec2(1,0),0).rgb;
     vec3 air=dot(below,grey)>0.?veiled(below/told.y)*.8:skyLight*(.62+.08*sunLight.g)*vec3(1.03,1.,.93);
     vec3 full=textureLod(frame,st,0.).rgb,c=full/told.y;
-    if(textureLod(zBuffer,st,0.).x>=1.)c=mix(air,veiled(c),exp(-weather.x*1500.));
+    // The drawn sky has the haze of a clear day in it already.
+    if(textureLod(zBuffer,st,0.).x>=1.)c=mix(air,veiled(c),exp(-max(0.,weather.x-.00025)*1500.));
     else{
      vec3 p=textureLod(paint,st,0.).rgb;
      float far=metres(st);

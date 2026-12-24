@@ -12,8 +12,10 @@
 - Dividing out what a dot's direction and depth do to its light before the mean over neighbours, and putting it back after: shallow carving in shade stays readable.
 - A dark joint one dot wide keeps two fifths of the light beside it. Dark scraps between dots that come ready lit, such as a beam behind a mirroring pane, come ready lit too.
 - Blades of grass take the light of the ground they stand on. As leaves they gathered half of it from below the ground, and black specks lay on the lawn of A45551.
+- Only two leaves in three of our crowded crowns shade each other in the trace, and light that came through a leaf is greener. Crowns seen from below are a deep green now instead of nearly black (A46147S, A46201, A46192S).
 
 ## Did not work
+- Lifting leaves further, by half again for the light on their backs: beside the ground of A46201 the crowns came out five times brighter than in the photograph.
 - Directions from the exported shapes (live for half an hour in release 43): the frieze in A46160 went flat, black strokes stood in the panes and shutters of A45553, and the gable's edge was a dark stair. The export ends a hand earlier than the drawing there, and the ray went on into the house.
 - Guessing what is ready lit from dots as bright as their paint: white specks ran over the walls wherever the light happened to be 1.
 - Weighing neighbours against each dot's own first light while taking out the grain: a dot that no ray lit took nobody in and stayed black. Weigh against a first mean.
@@ -23,4 +25,4 @@
 ## Open
 - The exposure rule for the walk is in `contact.ts` but off (`looked`), until the stored light of the walk reads the same look.
 
-After release 43 two photographs went back to their computed light. Seen on the Mac with the traced light: at the Greek house (A45553) black dots and strokes stood in the panes of both upper windows, and at the foreign gallery (A46160) Bernard's dancers, the subject of the picture, were nearly gone: the light laid on the wall holds no folds of the relief. Their files stay in `public/light/plates` for the next try. Look at reliefs first there. Dark lines along the beams of A45530 are still open.
+The two photographs taken back after release 43 (A45553, A46160) have mended light and are in the list again. Whoever joins branches: a removal on one side wins silently over a mend on the other, so look at `src/lightPlates.json` after joining.
