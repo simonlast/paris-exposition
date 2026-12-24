@@ -3,6 +3,7 @@
 24 December 2026 · Light
 
 ## Worked
+
 - One look for the whole fair in `src/look.ts`, accepted by Simon from six views side by side (round 3): sun, sky, exposure rule, film. No tone, paint or wall is corrected for a single scene.
 - The light of a photograph is traced ahead for each dot of its picture and laid on the scene's bare paint. The page's own picture of the bridge (A45530) and the river (A45420S) then looks like the traced study.
 - Rays start from the dot that the page draws. Rays from the camera into the exported shapes miss the page's leaves and leave a ragged edge round everything near.
@@ -25,6 +26,7 @@
 - Measured over 67 photographs with leaves: walls and ground have the same middle tone as in the plates (.56 and .57), leaves are darker than there (.20 against .37), as haze and faded plates lift them. So leaves need no darkening.
 
 ## Did not work
+
 - Drawing the photographs in software on GitHub's machines: half an hour for each, where a container here takes 4 to 10 minutes. Hosted Macs draw them now.
 - Lifting leaves further, by half again for the light on their backs: beside the ground of A46201 the crowns came out five times brighter than in the photograph.
 - Directions from the exported shapes (live for half an hour in release 43): the frieze in A46160 went flat, black strokes stood in the panes and shutters of A45553, and the gable's edge was a dark stair. The export ends a hand earlier than the drawing there, and the ray went on into the house.
@@ -35,6 +37,7 @@
 - The same print rule for every photograph: streets with sky, such as A48000, burnt out. The sky and patches of sun hold it down.
 
 ## Open
+
 - The exposure rule for the walk is in `contact.ts` but off (`looked`), until the stored light of the walk reads the same look.
 
 The two photographs taken back after release 43 (A45553, A46160) have mended light and are in the list again. Whoever joins branches: a removal on one side wins silently over a mend on the other, so look at `src/lightPlates.json` after joining.
