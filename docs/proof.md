@@ -57,3 +57,7 @@ Draws and their triangles stay one part. Cutting every draw down to one triangle
 All of it is measured in turn on one page, in a new order every round, so this is far steadier than two visits. Where a version can draw both ways (`renderProbe.plain`), `--together` lets both take turns on that page every few seconds, and says how much longer the new one takes. A movement in `--only`, such as `rise`, lists its longest frame and what our own code did in it. It works on the calls to WebGL and needs nothing from the renderer. `node tools/bench.mjs --add=<folder>` puts the bars on the benchmark page.
 
 `--at='fabert:-127,438,1.62,-166;constantine:108,236,1.62,15'` takes places of your own instead: name, then x, z, height and yaw as in the site's address, and pitch if needed.
+
+## A walk through the fair
+
+`node tools/proof.mjs roam --new=<commit> --gpu` walks past every open place, 12 km at 8 m a second in some 25 minutes, and looks to all sides. It writes down every frame and names the slowest squares of 24 m, each with an address to open there. `--from` and `--to` take a part of the way, in metres. A frame comes when the screen asks for one, so nothing is faster than the screen. Run it before each batch of a release: no square may become slower.

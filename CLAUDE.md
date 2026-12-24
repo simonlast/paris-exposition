@@ -48,6 +48,7 @@ Read these before you start. They are short.
 | `npm run check:own` | Before you hand over: baked files of your own, sources, expert areas and the log |
 | `npm run check:assets` | The same with sky light, ground zones and the record, which only the join makes again |
 | `npm run check:quick` | Every control of the interface, without drawing the scene |
+| `npm run check:motion` | Every frame of twelve ways to move in the new renderer, with files that come late, against the scene drawn whole. Part of a name runs one |
 | `npm run perf:check` | Estimated frame time against main, no GPU needed ([guide](PERF.md)) |
 | `npm run join -- <branch>` | Merge main and finished branches, check, and remake only the baked files that no longer fit ([publishing](docs/publishing.md)) |
 | `npm run shelter` | Sky light. The join does this; bake it yourself only to look at your own pictures |

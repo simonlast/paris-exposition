@@ -195,7 +195,11 @@ export function library() {
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
         .sort()
-      const lean = JSON.parse(readFileSync(join(folder, 'lean/list.json'))).map(({ file, jobs }) => ({
+      // Shapes without their numbers fit only what they were cut from. With others the page
+      // would look for plants that are not among them.
+      const own = !near || (laidOut() && unchanged(cutFrom()))
+      const lists = own ? JSON.parse(readFileSync(join(folder, 'lean/list.json'))) : []
+      const lean = lists.map(({ file, jobs }) => ({
         file: 'lean/' + file,
         jobs,
       }))
