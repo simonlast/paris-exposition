@@ -3,6 +3,7 @@ import test from 'node:test'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import * as T from 'three'
 import { readPieces } from '../../src/marquetry/file.ts'
+import { readFirst, writeFirst } from '../../src/marquetry/first.ts'
 import { packHeads, rounded, unpackHeads } from '../../src/marquetry/heads.ts'
 import { blockSize, layOut, markOf, openLibrary } from '../../src/marquetry/library.ts'
 import { prepare } from '../../src/marquetry/ready.ts'
@@ -146,4 +147,40 @@ test('Heads take little room, and still hold what they held', async () => {
       }
     }
   })
+})
+
+test('What the first view needs comes in one file, and only the rest is fetched', async () => {
+  const pack = (file) =>
+    Array.from({ length: Math.ceil(file.length / blockSize) }, (_, k) =>
+      gzipSync(file.subarray(k * blockSize, (k + 1) * blockSize)),
+    )
+  const blocks = files.map((file, i) => (i ? pack(file) : []))
+  const begin = joined(laid.begin(blocks.map((some) => some.map(({ length }) => length))))
+  const packed = blocks.map(joined)
+  const plain = await openLibrary(async () => begin)
+  const { head, source } = plain.find(markOf(jobs[1]))
+  const { at, begin: steps } = readPieces(head)
+  const last = steps.length - 2
+  const some = plain.blocksOf(source.where, at[steps[last]], at[steps[last + 1]])
+  assert.ok(some.length)
+  const file = writeFirst(
+    new Map([[source.where[0], [last]]]),
+    some.map(([i, k]) => [i, k, blocks[i][k]]),
+  )
+  let asked = 0
+  const library = await openLibrary(async () => begin, {
+    spans: async (i, from, to) => (asked++, packed[i].slice(from, to)),
+    unpack: async (bytes) => new Uint8Array(gunzipSync(bytes)),
+    given: Promise.resolve(readFirst(file).blocks),
+  })
+  assert.deepEqual([...readFirst(file).steps], [[source.where[0], [last]]])
+  const { body } = cuts[1]
+  const same = async (from, to) =>
+    assert.ok(
+      Buffer.from(await library.at(source.where).source(from, to)).equals(body.subarray(from, to)),
+    )
+  await same(at[steps[last]], at[steps[last + 1]])
+  assert.equal(asked, 0)
+  await same(0, body.length)
+  assert.ok(asked)
 })

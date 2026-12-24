@@ -230,3 +230,27 @@ test('A view that does not fit ends the same, whichever way it was come to', asy
   }
   assert.equal(ends.size, 1, [...ends].join())
 })
+
+test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
+  const before = await row(64 * 2 ** 20)
+  for (let i = 0; i < 40; i++) before.look(3)
+  const steps = before.store.held().map(({ steps }) => steps)
+  assert.ok(steps[0].length)
+  const later = (from, to) => Promise.resolve(inMemory(from, to))
+  const { store, look } = await row(64 * 2 ** 20, later)
+  const { version } = store
+  const shapes = store.held().map(({ shape }) => shape)
+  store.bring((shape) => steps[shapes.indexOf(shape)])
+  while (store.waits()) {
+    store.load(1e5)
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.ok(store.version > version)
+  assert.deepEqual(
+    store.held().map(({ steps }) => steps),
+    steps,
+  )
+  const { sent } = store
+  assert.equal(look(3), before.look(3))
+  assert.equal(store.sent, sent)
+})

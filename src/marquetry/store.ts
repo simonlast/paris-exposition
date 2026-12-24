@@ -12,6 +12,8 @@ import { across } from './sheet.ts'
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker. */
   steps?: (s: number, by?: number) => Promise<Piece[]>
+  /** Where the shape lies in a library, if it came from one. */
+  where?: number[]
 }
 export type Shape = Pieces & {
   source: Source
@@ -86,8 +88,8 @@ export function readied(pieces: Pieces, source: Source, readerOf = reader()): Sh
     taker,
     under,
     number: 0,
-    // The simplest, and those that stay, are at hand from the start.
-    read: apart ? (s, by) => (s < pieces.stay ? near(s) : apart(s, by)) : near,
+    // The simplest are at hand from the start.
+    read: apart ? (s, by) => (s < 0 ? near(s) : apart(s, by)) : near,
     here: new Uint8Array(steps),
     state: new Uint8Array(steps),
     above: new Uint32Array(steps),
@@ -193,6 +195,9 @@ export function storeOf(
     use,
     leave,
     load,
+    bring,
+    held,
+    stays,
     /**
      * How many times coarser everything has to be, as what is in view does not fit.
      * That is better than a view where some of it is far too coarse.
@@ -390,13 +395,43 @@ export function storeOf(
         return false
       }
     open(shape, s, true, store.reader?.turned)
+    // As if someone always used it.
+    if (s < shape.stay) shape.users[s]++
     if (!shape.users[s]) idle.add(nameOf(shape, s))
     if (!shape.here[s]) early.add(nameOf(shape, s))
     store.version++
     return true
   }
 
-  /** Take a shape in. Its simplest pieces are sent at once. */
+  // Shapes that came without the rough steps that always stay, and whether those may come now.
+  const bare = new Set<Inner>()
+  let mayStay = false
+  function askStaying() {
+    for (const shape of bare) {
+      let lacks = false
+      for (let step = 0; step < shape.stay; step++) {
+        if (shape.state[step] === 2) continue
+        lacks = true
+        if (shape.state[step]) continue
+        shape.state[step] = 1
+        store.reader?.turned(shape, step)
+        // What any view misses goes first.
+        asked.push({ shape, step, by: 0.5 / (1 + step), call: Infinity })
+      }
+      if (!lacks) bare.delete(shape)
+    }
+  }
+  /** Whether all shapes have what always stays. The first time it is asked, it begins to come. */
+  function stays() {
+    if (!mayStay) askStaying()
+    mayStay = true
+    return !bare.size
+  }
+
+  /**
+   * Take a shape in. Its simplest pieces are sent at once, and so are the rough steps that always
+   * stay, unless they are read somewhere else. Those come with `stays`.
+   */
   async function add(head: Uint32Array<ArrayBuffer>, source: Source) {
     const shape = readied(readPieces(head), source, readerOf) as Inner
     shape.number = shapes.push(shape) - 1
@@ -422,6 +457,10 @@ export function storeOf(
     const simplest = await shape.read(-1)
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
+    if (source.steps) {
+      if (stay) bare.add(shape)
+      return shape as Shape
+    }
     for (let s = 0; s < stay; s++) {
       const pieces = await shape.read(s)
       for (let i = begin[s]; i < begin[s + 1]; i++)
@@ -437,6 +476,7 @@ export function storeOf(
     const mine = shape as Inner
     if (mine.gone) return
     mine.gone = true
+    bare.delete(mine)
     whole -= mine.bytes.reduce((a, b) => a + b, 0)
     asked = asked.filter((one) => one.shape !== mine)
     came = came.filter((one) => one.shape !== mine)
@@ -449,12 +489,12 @@ export function storeOf(
       store.reader?.turned(mine, s)
     }
     for (let i = 0; i < mine.place.length; i++) {
-      if (mine.place[i] < 0) continue
       if (mine.taker[i] < mine.stay) {
         const size = 16 * room.size(texelsOf(mine, i))
         needed -= size
         whole -= size
       }
+      if (mine.place[i] < 0) continue
       give(mine, i)
     }
     // There is room again for what had to wait.
@@ -474,6 +514,29 @@ export function storeOf(
     store.reader?.turned(shape, step)
     asked.push({ shape: shape as Inner, step, by, call: calls })
     askUnder(shape as Inner, step, by)
+  }
+  /**
+   * Ask for steps before any view misses them, such as those that a first view is known to need.
+   * They wait for as long as it takes.
+   */
+  function bring(steps: (shape: Shape) => number[] | undefined) {
+    for (const shape of shapes)
+      for (const step of (!shape.gone && steps(shape)) || []) {
+        if (shape.state[step] || !(step < shape.state.length)) continue
+        shape.state[step] = 1
+        store.reader?.turned(shape, step)
+        // The simpler ones first.
+        asked.push({ shape, step, by: 1 + 1 / (1 + step), call: Infinity })
+      }
+  }
+  /** What is there of each shape beyond its simplest pieces. */
+  function held(): { shape: Shape; steps: number[] }[] {
+    return shapes
+      .filter(({ gone }) => !gone)
+      .map((shape) => ({
+        shape,
+        steps: [...shape.here.keys()].filter((s) => shape.here[s]),
+      }))
   }
   // What stands beside it has to come first. Nobody else may ask for that: it can be
   // behind something, or out of view.
@@ -580,6 +643,7 @@ export function storeOf(
       store.version++
     }
     // They would wait for ever if what they need was given up.
+    if (mayStay && bare.size && calls % patience === 0) askStaying()
     if (early.size && calls % patience === 0)
       for (const name of [...early]) {
         const shape = shapes[Math.floor(name / most)],

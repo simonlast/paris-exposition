@@ -47,6 +47,8 @@ import { finishReady, prepareLate, prepareSurfaces, sendAhead } from './renderer
 import { skyDome } from './renderer/sky'
 import { lightComes, lightPlate } from './lightPlates'
 import { exposed, parisLight } from './parisLight'
+import { arrive } from './arrive.ts'
+import { entrance } from './flight.ts'
 import { daylight } from './daylight'
 import { probe } from './renderer/profiling'
 import shelterURL from './shelter.bin?url'
@@ -57,11 +59,13 @@ import { joinParts } from './renderer/joined'
 import pieces, {
   shapes as lean,
   shade as shadeFiles,
+  first as firstView,
   later as laterShaders,
   shaders,
 } from 'virtual:library'
 import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
+import { readFirst } from './marquetry/first.ts'
 import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
 import { again, unzip } from './arrive.ts'
@@ -136,11 +140,19 @@ export async function world(
   ])
   const carved = loadSculpture(opening, lightStatues)
   const behind = <R>(get: () => Promise<R>) => begins.then(get)
+  // What the view from the entrance needs is known, and comes in one file.
+  const fromTheGate =
+    opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
+  const firstBytes =
+    core && firstView && fromTheGate
+      ? behind(() => arrive(firstView)).then(async (r) => new Uint8Array(await r.arrayBuffer()))
+      : undefined
+  firstBytes?.catch(() => {})
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   const opened = behind(async () => {
     if (!core || !pieces.length) return
     const first = await unzipBeside(pieces[0])
-    const { reads, ahead } = readingApart(pieces, first)
+    const { reads, ahead } = readingApart(pieces, first, firstBytes)
     const library = await openLibrary(async (i) => (i ? unzip(pieces[i]) : first), { reads })
     return { ...library, ahead }
   })
@@ -342,6 +354,11 @@ export async function world(
       }
       refined = joined.refine(cut, first).finally(() => workers?.end())
       if (first) await refined
+      // While shaders are made, the shapes of the first view go to the card.
+      void firstBytes?.then(
+        (bytes) => joined.bring(readFirst(bytes).steps),
+        () => {},
+      )
     }
   }
   // By now every finish has been looked at.
@@ -414,6 +431,9 @@ export async function world(
   }
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
+  // Whether the card still makes what only photographs need. To draw one now would hold the page
+  // for as long as that takes, so it waits, and the page stays alive.
+  let unprepared = !!(over && opening && laterShaders)
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
@@ -767,7 +787,13 @@ export async function world(
         .finally(() => {
           arriving = false
           renewWindows()
-          if (over) void preparePhotographs(over).catch((e) => console.warn(e))
+          if (over)
+            void preparePhotographs(over)
+              .catch((e) => console.warn(e))
+              .finally(() => {
+                unprepared = false
+                window.dispatchEvent(new Event('picture'))
+              })
           // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })
@@ -792,8 +818,8 @@ export async function world(
       // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
     }
-    library.ahead(150e6)
-  }
+    void joined?.roughen(4).then(() => library.ahead(150e6))
+  } else await joined?.roughen()
   // Whether a photograph's view may be seen: once nothing in it will change that anyone would
   // notice. What can't be told to end, such as the last fine steps where there is little room,
   // gets a moment and no more. Only a view that is plainly broken or waits for its light may
@@ -828,6 +854,10 @@ export async function world(
       shown = !lens
     }
     last = here
+    if (lens && unprepared) {
+      since = performance.now()
+      return
+    }
     draw(...now)
     if (!shown) {
       joined?.store()?.load(64e6)

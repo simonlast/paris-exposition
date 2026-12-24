@@ -164,21 +164,22 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
     to.push(used, head.length)
     used += head.byteLength
     const { at, begin, steps, stay } = readPieces(head)
-    const rough = body.subarray(0, at[begin[stay]])
+    const rough = body.subarray(0, at[begin[0]])
     coarse.push(rough)
     to.push(rough.length, 0, held)
     held += rough.length
     const cell = near(place.map((v) => Math.min(4095, Math.max(0, Math.floor(v / 16) + 2048))))
     // Each band is wanted from four times as far away as the next. Steps only get finer
     // from one depth to the next, so a finer one among coarse ones comes along with them.
-    const bands: number[] = []
+    // Those that always stay lie before all others.
+    const bands: number[] = Array(stay).fill(-1)
     let band = Infinity
     for (let s = begin.length - 2; s >= stay; s--) {
       const error = steps[5 * s + 4] * scale
       band = Math.min(band, Math.max(0, Math.floor(-Math.log2(Math.max(1e-9, error) / 4) / 2)))
       bands[s] = band
     }
-    for (let s = stay, from = stay; s < bands.length; s++) {
+    for (let s = 0, from = 0; s < bands.length; s++) {
       const end = at[begin[s + 1]]
       if (s + 1 < bands.length && bands[s + 1] === bands[from] && end - at[begin[from]] < most / 2)
         continue
@@ -237,11 +238,14 @@ export async function openLibrary(
     reads,
     spans,
     unpack,
+    given,
   }: {
     keep?: number
     reads?: Reads
     spans?: Spans
     unpack?: (packed: Uint8Array<ArrayBuffer>) => Bytes
+    /** Packed blocks that came some other way, by file and number (first.ts). */
+    given?: Promise<Map<string, Uint8Array<ArrayBuffer>> | undefined>
   } = {},
 ) {
   // Whole files, or blocks of them.
@@ -319,7 +323,10 @@ export async function openLibrary(
       some: Promise<void>[] = []
     for (let k = Math.floor(from / blockSize); k * blockSize < to; k++)
       some.push(
-        part(`${file} ${k}`, () => ask(file, k)).then((bytes) => {
+        part(`${file} ${k}`, async () => {
+          const here = (await given)?.get(`${file} ${k}`)
+          return here ? unpack!(here) : ask(file, k)
+        }).then((bytes) => {
           const start = k * blockSize,
             a = Math.max(from, start)
           out.set(bytes.subarray(a - start, to - start), a - from)
@@ -346,6 +353,20 @@ export async function openLibrary(
     skip = 0
   }
   return {
+    /** How long each packed block of each file is. */
+    packed: blocks,
+    /** The blocks that hold some bytes of a body, as file and number. */
+    blocksOf(where: number[], from: number, to: number) {
+      const out: [file: number, block: number][] = []
+      for (let i = 2, at = 0; i < where.length; i += 3) {
+        const [end, file, place] = where.slice(i, i + 3)
+        const a = Math.max(from, at) + place - at,
+          b = Math.min(to, end) + place - at
+        if (file) for (let k = Math.floor(a / blockSize); k * blockSize < b; k++) out.push([file, k])
+        at = end
+      }
+      return out
+    },
     /** Whether it knows this shape, if only that it stays whole. */
     has: (mark: Mark) => !!closest(shapes, mark),
     /** The pieces of a shape, unless it is unknown or stays whole. */
@@ -372,6 +393,7 @@ export async function openLibrary(
         return out
       }
       if (reads) source.steps = reads(where)
+      source.where = where
       return { head, source }
     },
   }
