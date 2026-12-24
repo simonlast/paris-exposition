@@ -10,3 +10,8 @@
 
 ## Did not work
 - The width of the step as a mark: ours is about 40 cm too long. The opening is 15 cm too narrow against the panels of names. Both shapes stay for now.
+
+## Seen on the way
+- Every one of the 25 comparisons that nobody had drawn lately has a sound camera.
+- A45647S has a trunk of ours in the middle, where the photograph shows none. Taking it away changes sky light and shadows, so it waits for a release with shapes.
+- The porch was looked at from beyond the frame, the left, the right, behind and close up. Outside nothing is cut off or floating. From within the nave, thin lines of daylight show along the joints of the front wall.
