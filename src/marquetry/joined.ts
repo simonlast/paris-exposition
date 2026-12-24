@@ -2496,7 +2496,8 @@ export function joinParts(
         known,
         whole: known && !missed && !rough && !short,
         exact: strain === 1 && !cut,
-        came: !seen.lacks(),
+        // What is rough and was not missed is on its way for somebody else.
+        came: !seen.lacks() && (!rough || !!missed),
       }
     },
     /** Only maps in `byParts` are drawn from now on, and each part may take all the room there is. */
