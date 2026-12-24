@@ -5,7 +5,8 @@ import { ground, house, look, valley } from '/examples/marquetry/valley.ts'
 import { stage } from '/examples/marquetry/stage.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 
-export const wide = 480,
+// How large the picture is. A case may change it.
+let wide = 480,
   high = 300
 const wait = () => new Promise((next) => setTimeout(next))
 function dice(seed) {
@@ -187,26 +188,140 @@ function judge(a, b, last) {
 }
 
 const smooth = (t) => T.MathUtils.smoothstep(t, 0, 1)
-// x, z, yaw, metres above the ground and pitch in every frame. `ready` is where it rests before.
-export const paths = {
-  'close to a trunk': {
+const circle = (r, a) => [r * Math.cos(a), r * Math.sin(a)]
+const MB = 2 ** 20
+const slow = [30, 240]
+
+/**
+ * `at` says where the visitor is in a frame: x, z, yaw, metres above the ground and pitch.
+ * `late` is how many frames a file takes, and `room` how much the card may hold. It rests
+ * before the first frame unless it is `unrested`. `step` may do more before a frame.
+ */
+export const cases = {
+  'close to a trunk, as the page opens': {
     frames: 110,
+    late: slow,
+    unrested: true,
     at(k) {
       const a = 0.42 * 6 // the third tree of the first kind
-      const [x, z] = [8 * Math.cos(a), 8 * Math.sin(a)]
-      const away = 9 - 7.6 * smooth(k / 70),
-        turn = a + 2.4 + 0.012 * k
-      return [x + away * Math.cos(turn), z + away * Math.sin(turn), Math.PI / 2 - turn, 1.7, 0.12]
+      const [x, z] = circle(8, a)
+      const turn = a + 2.4 + 0.012 * k
+      const [dx, dz] = circle(9 - 7.6 * smooth(k / 70), turn)
+      return [x + dx, z + dz, Math.PI / 2 - turn, 1.7, 0.12]
     },
   },
-  'a turn high up': {
+  'a turn high up, soon after the page opened': {
     frames: 90,
+    late: slow,
+    unrested: true,
     at: (k) => [0, 25, 0.2 + Math.PI * smooth((k - 5) / 20), 24, -0.3],
   },
+  'a turn high up, all at hand': {
+    frames: 60,
+    at: (k) => [0, 25, 0.2 + Math.PI * smooth((k - 5) / 8), 24, -0.3],
+  },
+  'fast turns, all at hand': {
+    frames: 90,
+    at: (k) => [2, 6, 3 * Math.sin(k / 6) + 1.7 * Math.sin(k / 2.3), 1.7, 0.1 * Math.sin(k / 4)],
+  },
+  // A click or an orb takes one far away. It is told of a little before every other time.
+  leaps: {
+    frames: 120,
+    late: [4, 60],
+    at: (k) => leap(Math.floor(k / 20)),
+    step(k, { joined }) {
+      const next = Math.floor(k / 20) + 1
+      if (k % 20 !== 8 || next % 2) return
+      const [x, z, , rise] = leap(next)
+      joined.expect(x, ground(x, z) + rise, z)
+    },
+  },
+  'leaps, all at hand': { frames: 100, at: (k) => leap(Math.floor(k / 10)) },
+  'up and down at speed': {
+    frames: 100,
+    late: [4, 60],
+    at(k) {
+      const up = 0.5 - 0.5 * Math.cos(k / 8)
+      return [-20 + 0.5 * k, 12 - 0.3 * k, 0.4 + 0.02 * k, 1.7 + 55 * up ** 2, -0.05 - 0.9 * up]
+    },
+  },
+  'a long walk with a nearly full store': {
+    frames: 260,
+    room: 24 * MB,
+    late: [2, 20],
+    at: (k) => [...circle(11, 0.024 * k), 0.06 * k, 1.7, 0],
+  },
+  'fast turns with a very small store': {
+    frames: 120,
+    room: 14 * MB,
+    at: (k) => [2, 6, 3 * Math.sin(k / 9), 1.7, 0],
+  },
+  'the window changes on the way': {
+    frames: 80,
+    at: (k) => [...circle(11, 0.03 * k), 0.05 * k, 1.7, 0],
+    step(k, { size }) {
+      if (k % 10 === 0)
+        size(
+          ...[
+            [480, 300],
+            [300, 420],
+            [620, 240],
+            [481, 301],
+          ][(k / 10) % 4],
+        )
+    },
+  },
+  'back from a hidden tab': {
+    frames: 60,
+    late: [4, 60],
+    at: (k) => (k < 20 ? [0, 9, 0] : [13, 6, -1.3]),
+    // Nothing is drawn meanwhile, but files still come.
+    async step(k, { files }) {
+      for (let i = 0; k === 20 && i < 80; i++) {
+        files.next()
+        await wait()
+      }
+    },
+  },
+  // Anything a visitor may do, one after another. The seed gives the same way again.
+  'a random way': {
+    frames: 300,
+    late: [2, 90],
+    room: 48 * MB,
+    make(seed) {
+      const roll = dice(1000 + seed)
+      const places = []
+      let [x, z, yaw, rise, pitch] = [0, 9, 0, 1.7, 0]
+      while (places.length <= 300) {
+        const what = Math.floor(5 * roll()),
+          long = 8 + Math.floor(24 * roll()),
+          [dyaw, pace] = [(roll() - 0.5) * 0.3, roll()]
+        const to = what === 2 ? 1.7 + 50 * roll() : rise
+        if (what === 3) [x, z, yaw] = [100 * roll() - 50, 100 * roll() - 50, 6.3 * roll()]
+        const from = rise
+        for (let i = 1; i <= long; i++) {
+          yaw += what === 1 ? 3 * dyaw : 0.2 * dyaw
+          const go = what === 0 ? 0.6 * pace : what === 4 ? 3 * pace : 0
+          x = Math.max(-70, Math.min(70, x - go * Math.sin(yaw)))
+          z = Math.max(-70, Math.min(70, z - go * Math.cos(yaw)))
+          rise = from + (to - from) * smooth(i / long)
+          pitch = -0.7 * Math.min(1, rise / 40)
+          places.push([x, z, yaw, rise, pitch])
+        }
+      }
+      return (k) => places[k]
+    },
+  },
+}
+function leap(n) {
+  const roll = dice(77 + n)
+  const high = n % 3 === 2
+  return [80 * roll() - 40, 80 * roll() - 40, 6.3 * roll(), high ? 20 : 1.7, high ? -0.3 : 0]
 }
 
-export async function run(name, { seed = 1, late = [4, 60], rest = true, only } = {}) {
-  const path = paths[name]
+export async function run(name, { seed = 1, only, behind = 3 } = {}) {
+  const { frames, at, make, step, late = [0, 0], unrested } = cases[name]
+  const place = make?.(seed) ?? at
   const files = line(seed, late)
   const open = async (plain) => {
     const world = fair()
@@ -218,11 +333,16 @@ export async function run(name, { seed = 1, late = [4, 60], rest = true, only } 
         return made && { ...made, source: files.source(made.body) }
       },
     })
-    shown.size(wide, high)
-    look(world.camera, ...path.at(0))
+    look(world.camera, ...place(0))
     return { ...shown, world }
   }
   const [now, then] = [await open(false), await open(true)]
+  const size = (w, h) => {
+    ;[wide, high] = [w, h]
+    now.size(w, h)
+    then.size(w, h)
+  }
+  size(480, 300)
   const { joined } = now
   let cut = false,
     broke
@@ -241,36 +361,45 @@ export async function run(name, { seed = 1, late = [4, 60], rest = true, only } 
     await now.over.idle()
     await wait()
   }
-  if (rest)
-    for (let k = 0, still = 0; k < 600 && still < 6; k++) {
-      if (k % 8 === 0) now.renderer.shadowMap.needsUpdate = true
-      now.draw()
-      await turn()
-      still = k > 24 && !joined.store().waits() ? still + 1 : 0
-    }
+  for (let k = 0, still = 0; !unrested && k < 900 && still < 6; k++) {
+    if (k % 8 === 0) now.renderer.shadowMap.needsUpdate = true
+    now.draw()
+    await turn()
+    still = k > 24 && !joined.store().waits() ? still + 1 : 0
+  }
   const last = [],
-    frames = []
-  for (let k = 0; k <= path.frames; k++) {
-    look(now.world.camera, ...path.at(k))
-    look(then.world.camera, ...path.at(k))
+    all = [],
+    pending = []
+  // The page is always a few frames ahead of its card, so what the card tells comes late.
+  const settle = async (left) => {
+    while (pending.length > left) {
+      const { k, told, picture } = pending.shift()
+      const a = await picture
+      look(then.world.camera, ...place(k))
+      then.draw()
+      const b = await then.read()
+      const one = { frame: k, ...judge(a, b, last), ...told }
+      if (only?.includes(k)) one.pictures = { a: Array.from(a), b: Array.from(b), wide, high }
+      all.push(one)
+    }
+  }
+  const resize = async (w, h) => {
+    await settle(0)
+    last.length = 0
+    size(w, h)
+  }
+  for (let k = 0; k <= frames; k++) {
+    await step?.(k, { joined, size: resize, files })
+    look(now.world.camera, ...place(k))
     now.renderer.shadowMap.needsUpdate ||= k % 6 === 0
     now.draw()
-    const a = await now.read()
-    await turn()
-    then.draw()
-    const b = await then.read()
     const { rough, seen, missed, short } = joined.told()
-    const told = {
-      frame: k,
-      ...judge(a, b, last),
-      rough,
-      seen,
-      missed,
-      short,
-      waits: joined.store().waits(),
-    }
-    if (only?.includes(k)) told.pictures = [Array.from(a), Array.from(b)]
-    frames.push(told)
+    const told = { rough, seen, missed, short, waits: joined.store().waits() }
+    pending.push({ k, told, picture: now.read() })
+    files.next()
+    await wait()
+    await settle(behind)
   }
-  return frames
+  await settle(0)
+  return all
 }
