@@ -19,6 +19,8 @@ A later visit fetches almost nothing, so what holds it up is the page's own work
 - **Light of distant rooms comes last** (`tools/packedFiles.mjs`, `virtual:bounce`). A build cuts `src/bounce.bin` in two: the open air with the rooms within 100 m of the gate, and the other 46 rooms. The second file is asked for once all else is there, and the door does not wait for it. A comparison waits for it, and so does an opening anywhere but at the gate. Both store steps from one number to the next: 15.4 became 8.6 and 4.1 MB, the same light to the last bit.
 - **The trees in 8.3 in place of 10.0 MB**, nothing lost: the first byte of every leaf, then the second, and so on. `src/trees.bin` and `src/bounce.bin` themselves stay as the tools write them, and only a build packs them.
 
+- **Full pictures of the first view come while the page builds.** Some 110 pictures, 28 MB, were only asked for once the fair stood and could be judged, after seconds in which nothing came down the line, and the door waited for them. A Mac that lists the shapes of the first view (`tools/makeFirst.mjs`) now also lists these by name in `tools/shade/first.json`. The page asks for them after all that it builds from, eight at a time. Every picture is still judged as before, so an old list does no harm.
+
 ## Did not work
 
 - Making the painted noise faster: the page's compiler already does all that can be won. It has to be done elsewhere, not better.

@@ -13,8 +13,12 @@ import { carrier, portion, type Load } from './parts.ts'
 import { forgetTexts, reads, slots } from './reads.ts'
 import { again, few } from '../arrive.ts'
 import {
+  askedFirst,
   cameFrom,
   decoded,
+  full,
+  nameOf,
+  opened,
   originOf,
   packed,
   picture,
@@ -334,7 +338,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   // which a visitor first comes there.
   async function grow(map: T.Texture, opening: boolean) {
     const { url, flip } = originOf(map)!
-    const file = await packed(url).catch(async () => {
+    const file = await full(url).catch(async () => {
       await new Promise((resolve) => setTimeout(resolve, 3000))
       return packed(url)
     })
@@ -422,6 +426,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     const waited: Promise<void>[] = []
     for (const { map, wait } of lacking) {
       const { source } = map
+      if (all && wait) askedFirst.add(nameOf(originOf(map)!.url))
       growing.add(source)
       const done = grow(map, all && wait)
         .catch((e) => console.warn(e))
@@ -438,6 +443,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     const waited = settle([eye], focal, true)
     parts.prepare()
     await Promise.all(waited)
+    opened()
   }
   const sizeOf = ({ width, height, maps }: Kept, level: number) => {
     const cards = new Set([...maps].map(cardOf)).size

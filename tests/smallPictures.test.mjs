@@ -2,7 +2,18 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { keepPictures } from '../src/renderer/keep.ts'
-import { cameFrom, nameOf, originOf, starting, takeOver } from '../src/renderer/pictures.ts'
+import {
+  cameFrom,
+  expectPictures,
+  full,
+  nameOf,
+  opened,
+  openSmall,
+  originOf,
+  smallOf,
+  starting,
+  takeOver,
+} from '../src/renderer/pictures.ts'
 import { halved } from '../tools/smallPictures.mjs'
 
 // Where a colour picture is made of its numbers.
@@ -278,4 +289,35 @@ test('A still view that is drawn only when asked gets what it lacks, also after 
   camera.updateProjectionMatrix()
   await look()
   assert.deepEqual(fetched, ['painting', 'across the street'])
+})
+
+test('What the first view is known to need in full is asked for early, and once', async (t) => {
+  const fetched = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(String(url))
+    const response = new Response(new Blob(['x']))
+    return response
+  })
+  globalThis.createImageBitmap = async () => ({ width: 8, height: 8, close() {} })
+  t.after(() => delete globalThis.createImageBitmap)
+  const place = [0, 1, 3, 2048, 2048, 1]
+  openSmall('small.bin', { 'a.webp': place, 'b.webp': place, 'c.webp': place })
+  let begin
+  expectPictures(['a.webp', 'c.webp', 'gone.webp'], new Promise((done) => (begin = done)))
+  const rest = () => new Promise((done) => setTimeout(done, 5))
+  await Promise.all(['./a.webp', './b.webp'].map((url) => smallOf(url, true)))
+  await rest()
+  assert.deepEqual(fetched, ['small.bin'])
+  begin()
+  await rest()
+  assert.deepEqual(fetched, ['small.bin', './a.webp'])
+  await full('./a.webp')
+  assert.equal(fetched.length, 2)
+  // The first is used up, and the others come when they are asked for.
+  await Promise.all(['./a.webp', './b.webp'].map(full))
+  assert.equal(fetched.length, 4)
+  opened()
+  await smallOf('./c.webp', true)
+  await rest()
+  assert.equal(fetched.length, 4)
 })

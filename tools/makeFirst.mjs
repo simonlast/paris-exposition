@@ -14,6 +14,8 @@ import { visit } from './visit.mjs'
 
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_FIRST = '1'
+// So that the page asks for full pictures as a visitor's does (tools/smallPictures.mjs).
+process.env.SMALL_PICTURES = '1'
 const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
 const files = readdirSync(folder)
@@ -68,11 +70,11 @@ async function look() {
     const told = JSON.parse(readFileSync(kept))
     if (told.by && told.by !== by)
       return missing('The list of the first view was made otherwise, and is left out.')
-    if (told.of === of) return told.steps
-    return (
-      translated(told.steps) ??
-      missing('The list of the first view is of other shapes, and is left out.')
-    )
+    const { pictures } = told
+    if (told.of === of) return { steps: told.steps, pictures }
+    const steps = translated(told.steps)
+    if (steps) return { steps, pictures }
+    return missing('The list of the first view is of other shapes, and is left out.')
   }
   return await visit({
     module: '/tools/firstPage.js',
@@ -86,7 +88,7 @@ async function look() {
     fine: 2,
   })
 }
-const steps = await look()
+const { steps, pictures = [] } = (await look()) ?? {}
 // An older one would lie beside it, or be taken for it.
 rmSync(join(folder, 'first'), { recursive: true, force: true })
 if (steps) {
@@ -119,12 +121,13 @@ if (steps) {
       by,
       laid: laidAs(),
       file,
+      pictures,
       steps: steps.map(([head, some]) => [head, some, marks.get(head)]),
     }),
   )
   const many = steps.reduce((n, [, some]) => n + some.length, 0)
   say(
-    `${steps.length} shapes, ${many} steps, ${blocks.length} blocks, ${(all.length / 1e6).toFixed(1)} MB`,
+    `${steps.length} shapes, ${many} steps, ${blocks.length} blocks, ${pictures.length} pictures, ${(all.length / 1e6).toFixed(1)} MB`,
   )
 }
 process.exit()

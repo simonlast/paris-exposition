@@ -65,6 +65,7 @@ import pieces, {
   shapes as lean,
   shade as shadeFiles,
   first as firstView,
+  pictures as firstPictures,
   later as laterShaders,
   shaders,
 } from 'virtual:library'
@@ -78,7 +79,7 @@ import { owned } from './marquetry/handed.ts'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
 import { packAway } from './renderer/packAway'
-import { openSmall } from './renderer/pictures'
+import { expectPictures, openSmall } from './renderer/pictures'
 import { contactPass, heldSky } from './renderer/contact'
 import type { Match } from './matches'
 import { streetMaterials } from './streetMaterials'
@@ -171,6 +172,7 @@ export async function world(
     return { ...library, steps: apart.steps, ahead: apart.ahead }
   })
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceParts[0])]))
+  if (fromTheGate) expectPictures(firstPictures, Promise.all([opened, volumes]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
