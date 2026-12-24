@@ -13,4 +13,7 @@ const list = join(drawnBefore, 'made.json')
 const made = JSON.parse(readFileSync(list))
 delete made.from
 writeFileSync(list, JSON.stringify({ ...made, cut: cutFrom() }))
+// And what the first view needs (tools/makeFirst.mjs).
+const steps = join(folder, 'first/steps.json')
+if (existsSync(steps)) cpSync(steps, join(drawnBefore, 'first.json'))
 console.log('tools/shade is new. Commit it.')

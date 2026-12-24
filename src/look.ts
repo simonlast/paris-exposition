@@ -5,7 +5,7 @@
 // sky: ground of paint 1 under that sky alone, without the sun, has the brightness 1.
 export type Weather = { cloud: number; haze: number }
 
-// 15 July, 16:00, a clear summer afternoon. Haze is the share of light lost per metre.
+// 21 June, 9:30 by the clock, a clear summer morning. Haze is the share of light lost per metre.
 export const walkWeather: Weather = { cloud: 0.05, haze: 0.00023 }
 
 export const globalLook = {

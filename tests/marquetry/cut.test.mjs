@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { beyond, clusters, cut, ready } from '../../src/marquetry/cut.ts'
-import { likely } from '../../src/marquetry/file.ts'
 import { chosen, measured } from '../../src/marquetry/measure.ts'
 
 await ready
@@ -290,39 +289,61 @@ test('Petals only make room for petals, and steps are as far off as they look', 
   }
 })
 
-test('What always stays of loose houses still stands where they stood', () => {
-  const box = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i & 1, (i >> 1) & 1, i >> 2])
-  const sides = [
-    0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3,
-    7, 5,
-  ]
+test('A town far off keeps its houses in place, and walls and roofs their own light', () => {
   const position = [],
+    normal = [],
     index = []
+  // Every side has corners of its own, as they face its way.
+  const side = (...corners) => {
+    const [a, b, c] = corners
+    const [u, v] = [b, c].map((p) => p.map((n, k) => n - a[k]))
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const first = position.length / 3
+    for (const p of corners) {
+      position.push(...p)
+      normal.push(...n.map((x) => x / Math.hypot(...n)))
+    }
+    for (let i = 2; i < corners.length; i++) index.push(first, first + i - 1, first + i)
+  }
   for (let i = 0; i < 20; i++)
     for (let j = 0; j < 20; j++) {
       const high = 8 + ((7 * i + 11 * j) % 9)
-      index.push(...sides.map((v) => v + position.length / 3))
-      for (const [x, y, z] of box) position.push(20 * i + 12 * x, high * y, 20 * j + 12 * z)
+      const at = (x, y, z) => [20 * i + 12 * x, y, 20 * j + 12 * z]
+      const [top, ridge] = [high, high + 5]
+      side(at(0, 0, 0), at(0, 0, 1), at(0, top, 1), at(0, top, 0))
+      side(at(1, 0, 1), at(1, 0, 0), at(1, top, 0), at(1, top, 1))
+      side(at(1, 0, 0), at(0, 0, 0), at(0, top, 0), at(0.5, ridge, 0), at(1, top, 0))
+      side(at(0, 0, 1), at(1, 0, 1), at(1, top, 1), at(0.5, ridge, 1), at(0, top, 1))
+      side(at(0, top, 0), at(0, top, 1), at(0.5, ridge, 1), at(0.5, ridge, 0))
+      side(at(1, top, 1), at(1, top, 0), at(0.5, ridge, 0), at(0.5, ridge, 1))
     }
-  const places = new Float32Array(position)
-  const houses = clusters(places, new Uint32Array(index), new Float32Array(0), [])
-  assert.ok(beyond(houses, places) < 0.1, `reaches ${beyond(houses, places)} beyond`)
-  // The steps that no longer look like it are never all that there is.
-  const gone = houses.unlike.map((off) => +(off > likely))
-  const replaced = new Set()
-  gone.forEach((rough, s) => {
-    if (!rough)
-      for (const i of houses.from.subarray(houses.begin[s], houses.begin[s + 1])) replaced.add(i)
-  })
-  const least = [...houses.first.keys()].filter((i) => !gone[houses.step[i]] && !replaced.has(i))
-  const corners = least.flatMap((i) => [
-    ...houses.index.subarray(houses.first[i], houses.first[i] + houses.count[i]),
+  const places = new Float32Array(position),
+    light = new Float32Array(normal)
+  const town = clusters(places, new Uint32Array(index), light, [0, 0, 0], [6, 6, 6])
+  assert.ok(beyond(town, places) < 0.1, `reaches ${beyond(town, places)} beyond`)
+  const given = places.length / 3
+  const read = (v, own, added) =>
+    [0, 1, 2].map((k) => (v < given ? own[3 * v + k] : added[3 * (v - given) + k]))
+  const last = [...town.top].flatMap((i) => [
+    ...town.index.subarray(town.first[i], town.first[i] + town.count[i]),
   ])
-  assert.ok(corners.length <= index.length / 2, `${corners.length} of ${index.length}`)
+  assert.ok(last.length <= index.length / 8, `${last.length} of ${index.length}`)
   // Seen from above, something stands in nearly every part of the town.
   const parts = new Set()
-  const at = (v, k) =>
-    v < places.length / 3 ? places[3 * v + k] : houses.stand[3 * v - places.length + k]
-  for (const v of corners) parts.add(Math.floor(at(v, 0) / 100) + ',' + Math.floor(at(v, 2) / 100))
+  let all = 0,
+    wrong = 0
+  for (let t = 0; t < last.length; t += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => read(last[t + k], places, town.stand))
+    for (const p of [a, b, c]) parts.add(Math.floor(p[0] / 100) + ',' + Math.floor(p[2] / 100))
+    const [u, v] = [b, c].map((p) => p.map((n, k) => n - a[k]))
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const area = Math.hypot(...n)
+    all += 3 * area
+    for (let k = 0; k < 3; k++) {
+      const own = read(last[t + k], light, town.looks)
+      if (own.reduce((sum, x, i) => sum + x * n[i], 0) < 0.5 * area) wrong += area
+    }
+  }
   assert.ok(parts.size >= 14, `${parts.size} of 16 parts`)
+  assert.ok(wrong < 0.05 * all, `${((100 * wrong) / all).toFixed(1)} % is lit from elsewhere`)
 })

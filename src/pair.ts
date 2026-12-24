@@ -18,6 +18,8 @@ export function pair(
   const frame = el('frame'),
     photo = el<HTMLImageElement>('original')
   let match: Match | undefined
+  // Whether the photograph is on the page, or late enough not to be waited for.
+  let there = false
   let zoom = 1,
     cx = 0.5,
     cy = 0.5
@@ -96,6 +98,14 @@ export function pair(
     zoom = 1
     cx = cy = 0.5
     photo.src = photoPath(m)
+    there = false
+    const comes = () => {
+      if (match !== m || there) return
+      there = true
+      changed()
+    }
+    photo.decode().then(comes, comes)
+    setTimeout(comes, 1500)
     photo.alt = m.name + ' in 1925'
     el('historical').textContent = m.name
     el('pairCredit').textContent = ''
@@ -186,6 +196,7 @@ export function pair(
   return {
     reader,
     ready,
+    there: () => there,
     show,
     hide,
     layout,

@@ -2,6 +2,33 @@
 
 24 December 2026 · Renderer
 
+- **Taken out of release 44 again, and back for the next batch in a better way.** After a quick turn high up roofs looked
+  crumpled. There were two causes. What stood behind the visitor got no room on a full card
+  ([what stands beside and behind you](2026-12-24-what-stands-round-the-eye.md)). And corners of simpler shapes took their
+  light from the wrong side: in a town of plain houses 73 % of the surface was lit from elsewhere, before these steps
+  23 %, now under 5 %.
+- **Dressed.** `dress` in `cut.ts` gives each corner of a simpler triangle the looks of the surface it stands for: of the
+  corners in the same place the one whose surface faces the same way, or else a new one that looks like the nearest
+  triangle. Round surfaces keep their own corners and stay smooth.
+- **Light and colour count.** `likeness.ts` also compares which way the surface faces and what light and colour its
+  corners tell. A step that is twice as far off has to look better by a set amount, or everything would be drawn with
+  more triangles. Gathering corners in cells told its error far too small. It is measured now (`strays`).
+- **Nothing stays for good any more.** With room behind the visitor it isn't needed, and it took 17 MB of files and
+  105 MB on the card. What is said below about steps that always stay (`stay`, `unlike`, 35 %) is gone.
+- **Fewer triangles for a closer picture.** 84 shapes of all kinds, drawn at the error a view allows, light compared with
+  the whole shape on a scale of 255:
+
+  | Error allowed | Triangles before | now     | Light off before | now  |
+  | ------------- | ---------------- | ------- | ---------------- | ---- |
+  | 1 cm          | 185,605          | 184,145 | 5.0              | 4.8  |
+  | 10 cm         | 85,829           | 83,203  | 27.2             | 25.6 |
+  | 30 cm         | 46,772           | 35,635  | 46.8             | 42.5 |
+  | 1 m           | 24,259           | 15,751  | 64.8             | 60.4 |
+
+  Cutting takes about three times as long, once.
+
+The rest tells how the first version came about.
+
 - **Found.** Simon on the live site: "the lowest resolution that we're saving is just bad", and shapes "stick up way more
   than they should". Measured on 73 shapes: half of the last steps reached 4 % beyond the box of the shape, one in ten 31 %,
   the worst 137 % of its size. Where a shape has loose parts, `thin` leaves every other one out and `swell` enlarges the
@@ -23,14 +50,7 @@
   something to show that looks like the shape.
 - A step that is off by a tenth of the shape's size has no parts that grew. Cutting stops with an error if any step
   reaches more than 20 % beyond the box (`beyond`). The worst of the 73 went from 137 % to 9 %.
-- No shape keeps more than 1,000 triangles for good (`staying` in `file.ts`), the coarsest steps first. In a town or a tree
-  with every twig hundreds of steps are unlike the shape: without a limit the first file had 205 MB and the card 970 MB.
-- Masses of leaves are simplified as before, but compared too. Before that, shrubs and flowers began as two or three
-  leaves larger than the plant. Only looking at the worst of all 8,000 shapes showed it.
-- The stress test in motion (`npm run check:motion`), dots that stick out into the sky: a turn high up as the page opens
-  159,882 to 4,398, a walk past a trunk 289,206 to 14,644.
-- Where parts have to go, those go first that show least for each triangle they take (`without` in `cut.ts`), and nothing
-  that grew may reach out of the box of what it stands for. Before, a house kept three panes and lost its walls.
+- Masses of leaves stay as they were. Nobody can follow one leaf, and they are measured in pictures.
 
 ## Did not work
 

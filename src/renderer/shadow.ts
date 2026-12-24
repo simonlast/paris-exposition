@@ -1,5 +1,5 @@
 import { landWest, southTurn } from '../bridgeSurvey.ts'
-import { depthPainter } from '../marquetry/depthPictures.ts'
+import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
@@ -134,8 +134,8 @@ const bankLight = `
   }
 `
 
-// Three gives each shadow map a colour picture four bytes deep that nothing
-// reads. One byte is the least the browser accepts, and saves 150 MB here.
+// Three gives each shadow map a colour picture that nothing reads. `onlyDepth` lets go of it
+// before the first drawing.
 function shadowTarget(
   { mapSize: { x, y } }: T.LightShadow,
   type: T.TextureDataType = T.UnsignedIntType,
@@ -235,7 +235,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     turned = new T.Quaternion(),
     // Some metres more than that, as a receiver looks a little to the side.
     inset = new T.Vector3(-25, -25, 0)
-  let cityPart = false
+  let cityPart = false,
+    begun = false
   leavesOut(shadow.camera, (box) => {
     if (!cityPart) return false
     const m = shadow.camera.matrixWorldInverse.elements
@@ -274,6 +275,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     /** Only lay the map out, where every tile is waited for. */
     bare = false,
   ) {
+    if (!begun) onlyDepth(renderer, map)
+    begun = true
     direction.copy(towards)
     shadow.camera.layers.mask = layers.mask
     softer.set(shadow.camera, soft)
@@ -844,10 +847,31 @@ function bindFade(
     const lit = through ? '1.' : 'facesSun(dot(geometryNormal, directLight.direction))'
     const far = `siteLight(${point}, nonPerturbedNormal * mat3(viewMatrix), solarDirection)`
     const near = `sunShadow(directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], nonPerturbedNormal * mat3(viewMatrix), solarDirection, min(.25, shadowSpan.w * length(vViewPosition) / max(.1, abs(dot(nonPerturbedNormal, normalize(vViewPosition))))), offSun(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.), solarDirection))`
-    return lights.replace(
-      /getShadow\( directionalShadowMap[^)]+\)/,
-      // Where one map has all the weight, the other is not read.
-      `throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.)))`,
+    // Where the light was traced ahead, no map of shadows is read at all.
+    const fine = `
+      vec4 fineGot = vec4(0.);
+      float fineKnown = 0.;
+      #ifdef FINE
+        #define FINE_READ
+        #ifdef FINE_TURF
+          // A blade of grass has the light of the ground it stands on, which lies in the same
+          // cube or in the one below. Leaves were not traced, and nothing is looked up for them.
+          if (FINE_TURF) {
+            fineKnown = fineLight(${point}, vec3(0., 1., 0.), fineGot);
+            if (fineKnown <= 0.) fineKnown = fineLight(${point} - vec3(0., .1, 0.), vec3(0., 1., 0.), fineGot);
+          }
+        #elif !defined(CROWN_LIGHT)
+          fineKnown = fineLight(${point}, nonPerturbedNormal * mat3(viewMatrix), fineGot);
+        #endif
+      #endif
+    `
+    return (
+      fine +
+      lights.replace(
+        /getShadow\( directionalShadowMap[^)]+\)/,
+        // Where one map has all the weight, the other is not read.
+        `fineKnown >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineKnown)`,
+      )
     )
   }
   const variants = [false, true].map((through) => ({
@@ -1063,7 +1087,10 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     settle()
     return true
   }
+  let begun = false
   const cast = (renderer: T.WebGLRenderer, eye: T.Camera) => {
+    if (!begun) onlyDepth(renderer, map)
+    begun = true
     renderer.shadowMap.needsUpdate = true
     castShadows(renderer, scene, eye)
   }

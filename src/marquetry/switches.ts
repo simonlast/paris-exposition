@@ -20,8 +20,16 @@ export interface Switches {
   anew?: boolean
   // Hears of every shape whose numbers joining needs, as it has no pieces.
   whole?: (g: import('three').BufferGeometry) => void
+  // Draw all copies bare that stand in balls (`staysIn`), also hidden ones. Can change any time.
+  unsifted?: boolean
+  // Hears for every picture how many triangles stand in balls (`staysIn`), how many of them
+  // were drawn bare at once, and how many in the second go.
+  sifted?: (all: number, first: number, second: number) => void
   // Bytes on the card for shapes in pieces.
   room?: number
+  // At which block the list of what is drawn bare begins, to test with numbers as large as those
+  // of a large scene. Set before the page opens.
+  listsFrom?: number
   // How many corners a view may have at first.
   corners?: number
   // For timing: which things not to draw at all, to see what the rest costs.

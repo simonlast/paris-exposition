@@ -7,6 +7,8 @@ import { onCard, openBrowser, sheet } from './browser.mjs'
 const browser = await openBrowser()
 const server = await createServer({
   cacheDir: '.test/perf/vite-webgpu',
+  // Built sites that lie about are pages too, and reading them all opened this one anew.
+  optimizeDeps: { entries: ['index.html', 'tests/marquetry/*.js'] },
   logLevel: 'error',
   server: { host: 'localhost', hmr: false, watch: null },
 })
@@ -45,7 +47,14 @@ try {
     const pictures = await page.evaluate(async (gpu) => {
       // The processor chooses 4 % finer than it must, so that its choice holds while the eye
       // moves a little. Let the card do the same, or a few edges fall otherwise.
-      if (gpu) window.renderProbe = { error: 0.48 }
+      if (gpu) {
+        let most = [0, Infinity, 0]
+        const sifted = (all, first, second) =>
+          (most = [all, Math.min(most[1], first), Math.max(most[2], second)])
+        // The lists begin where those of a large scene end.
+        window.renderProbe = { error: 0.48, sifted, listsFrom: 400000 }
+        window.sifted = () => most
+      }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
       const { drawPieces } = await import('/tests/marquetry/pieces.js')
       const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
@@ -54,7 +63,18 @@ try {
         const canvas = document.createElement('canvas')
         if (gpu) {
           over = await openWebGPU(canvas, { show: false, kept })
-          return scenes(canvas, over.gl, async () => (await over.read()).rows, over.idle)
+          const read = async () => (await over.read()).rows
+          if (scenes !== drawAll) return scenes(canvas, over.gl, read, over.idle)
+          return scenes(canvas, over.gl, read, async (expected) => {
+            const { pack } = over
+            await pack.ready
+            const { pictures } = pack.told
+            for (let i = 0; i < 200 && (pack(1e5, 0) || i < 3); i++) await over.idle()
+            await over.idle()
+            await new Promise((done) => setTimeout(done, 50))
+            if (pack.told.pictures - pictures !== expected)
+              console.error(`Packed ${pack.told.pictures - pictures} pictures, not ${expected}`)
+          })
         }
         const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
         const read = (w, h) => {
@@ -81,15 +101,30 @@ try {
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
       }
       const pieces = await draw(drawPieces)
+      if (gpu && !over.count.waited)
+        console.error('No draw of three.js waited until it was known what shows')
+      if (gpu) {
+        const [all, first, second] = window.sifted()
+        console.info(
+          `in balls: of ${all} triangles as few as ${first} drawn at once and up to ${second} later`,
+        )
+        if (!(first < all && second > 0)) console.error('No copy was left out')
+      }
       if (gpu) {
         const { drawSlits } = await import('/tests/marquetry/slits.js')
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
       }
-      return { ...all, ...pieces }
+      // As lists of numbers they are more than the browser hands over in one go.
+      return Object.entries({ ...all, ...pieces }).map(([name, dots]) => {
+        let text = ''
+        for (let i = 0; i < dots.length; i += 4096)
+          text += String.fromCharCode(...dots.slice(i, i + 4096))
+        return [name, btoa(text)]
+      })
     }, gpu)
     await page.close()
-    return pictures
+    return Object.fromEntries(pictures.map(([name, dots]) => [name, Buffer.from(dots, 'base64')]))
   }
   const [then, now] = await Promise.all([draw(false), draw(true)])
   for (const name in then) {

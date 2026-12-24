@@ -4,7 +4,8 @@
     node tools/light/plate/draw.mjs .test/plates <id> …     what the page sees from each place
     python3 tools/light/plate/trace.py .test/plates <id> …  writes public/light/plates
 
-Each ray starts from the dot that the page draws, so light and picture fit to the edge. Sky and
+Each ray starts from the dot that the page draws and the way that dot faces there, so light and
+picture fit to the edge, and folds that only the page has are modelled by the light. Sky and
 sun stay apart, each with up to four reflections, so the look can change without a new trace.
 """
 import gc, json, multiprocessing as mp, os, subprocess, sys, tempfile, time
@@ -48,10 +49,10 @@ def near(view, frame):
     return np.concatenate(keep)
 
 
-def gather(k):
+def gather(k, more):
     """Their corners in a file, which the machine can drop from memory, with the leaves made smaller."""
     held = tempfile.TemporaryFile(dir=folder)
-    out = np.memmap(held, 'f4', 'w+', shape=(len(k), 3, 3))
+    out = np.memmap(held, 'f4', 'w+', shape=(len(k) + len(more), 3, 3))
     for at in range(0, len(k), 1 << 22):
         some = k[at:at + (1 << 22)]
         t, kind = corners[some], leaves[some]
@@ -59,8 +60,19 @@ def gather(k):
         middle = t[thin].mean(1, keepdims=True)
         t[thin] = middle + (t[thin] - middle) * LEAF
         out[at:at + len(some)] = t
+    out[len(k):] = more
     out.flush()
     return out
+
+
+def drawn(far, look, use, shown):
+    """What the picture shows as a mesh, so a fold shades the fold beside it."""
+    P = (eye + look / np.linalg.norm(look, axis=-1, keepdims=True) * far[..., None]).astype('f4')
+    four = np.stack([far[:-1, :-1], far[:-1, 1:], far[1:, :-1], far[1:, 1:]])
+    ok = use[:-1, :-1] & use[:-1, 1:] & use[1:, :-1] & use[1:, 1:] & (np.ptp(four, 0) < 0.12) & (four[0] < 60)
+    a, b, c, d = P[:-1, :-1][ok], P[:-1, 1:][ok], P[1:, :-1][ok], P[1:, 1:][ok]
+    own = (np.clip(shown[:-1, :-1][ok], 0, 1) * 255).astype('u1')
+    return np.concatenate([np.stack([a, c, b], 1), np.stack([b, c, d], 1)]), np.concatenate([own, own])
 
 
 def frame_of(view):
@@ -111,21 +123,40 @@ def rows(job):
     # Start just before the drawn point, so no leaf of the export gets in the way.
     back = np.where(seen, far * 0.985 - 0.02, 0)
     h = scene.run((eye + d * back[:, None]).astype('f4'), d, output=1)
-    p = h['primID'].astype('i8')
+    p, dist = h['primID'].astype('i8'), h['tfar'] + back
+    # Behind the mesh of the picture lies the export, which knows what is cloth and what is leaf.
+    again = np.flatnonzero(p >= first)
+    if len(again):
+        h = scene.run((eye + d[again] * (dist[again] + 0.002)[:, None]).astype('f4'), d[again], output=1)
+        q = h['primID'].astype('i8')
+        p[again] = np.where(q >= first, -1, q)
+        dist[again] += 0.002 + h['tfar']
     hit = p >= 0
-    dist = np.where(hit, h['tfar'] + back, 1e5)
+    dist = np.where(hit, dist, 1e5)
     # Leaves, and what the export lacks, gather light from all round.
     # Green paint alone is no leaf: a green grain of gravel would lie half in the ground.
-    leafy &= hit & (leaf[np.maximum(p, 0)] == 1)
+    apart = ~hit | (np.abs(far - dist) > 0.02 * far)
+    leafy &= apart | (leaf[np.maximum(p, 0)] == 1)
     n0 = np.zeros_like(d)
     on = np.flatnonzero(hit & seen)
     n0[on] = normals(p[on], d[on])
-    # Paving a finger lower than drawn is far off along a flat view, yet the same paving.
-    off = np.abs(far - dist)
-    ball = seen & (leafy | ((off > 0.02 * far) & (off * np.abs((n0 * d).sum(1)) > 0.08)) | ~hit)
+    # Blades of grass stand on the ground and take its light. As leaves they would gather half
+    # of theirs from below it, and the lawn would be strewn with black.
+    grass = leafy & hit & (leaf[np.maximum(p, 0)] == 0) & (n0[:, 1] > 0.8) & (np.abs((dist - far) * d[:, 1]) < 0.2)
+    leafy &= ~grass
+    # The export is coarser than the page. What is drawn counts: where it is and how it faces.
+    own = turned[top:end].reshape(-1, 3)
+    told = seen & ((own ** 2).sum(1) > 0.5)
+    # A grain that turns away from the eye would look into the wall.
+    away = np.maximum(0, (own * d).sum(1) + 0.02)
+    own = own - d * away[:, None]
+    told &= ~grass
+    n0[told] = own[told] / np.linalg.norm(own[told], axis=1)[:, None]
+    ball = seen & (leafy | (~told & ~grass & apart))
     n0[ball] = 0
-    cloth = hit & ~ball & np.isin(leaf[np.maximum(p, 0)], (1, 2))
-    dist = np.where(ball, far, dist)
+    cloth = hit & ~ball & np.isin(leaf[np.maximum(p, 0)], (1, 2)) & ~apart
+    # In front of the drawn surface lies at most a coarser one, which would shade it.
+    dist = np.where(ball | apart | (dist > far), far, dist)
     out = np.zeros((len(d), 2, 3), 'f4')
     pos = (eye + d * dist[:, None] + n0 * 0.01).astype('f4')
     ok = np.flatnonzero(seen & (dist < 9e4))
@@ -177,8 +208,13 @@ def rows(job):
     return job, out / RAYS, n0
 
 
-def clean(E, N, far, facing, ball, passes, s):
-    """Take the grain out: a mean over neighbours on the same surface, wider and wider."""
+def clean(E, N, form, far, facing, ball, passes, s):
+    """Take the grain out: a mean over neighbours on the same surface, wider and wider.
+
+    `form` is what the way a dot faces does to its light. It is taken out first and put back
+    after, so folds and the grain of plaster stay sharp.
+    """
+    E = E / form
     deep, k = np.log(np.maximum(far, 0.1)), [1 / 16, 1 / 4, 3 / 8, 1 / 4, 1 / 16]
 
     def mean(E, step, like):
@@ -187,11 +223,12 @@ def clean(E, N, far, facing, ball, passes, s):
             for j in range(-2, 3):
                 r = lambda a: np.roll(a, (i * step, j * step), (0, 1))
                 gap = np.abs(r(deep) - deep)
-                level = np.clip((r(N) * N).sum(-1), 0, 1) ** 32 * np.exp(-gap * facing / (0.012 * step))
+                level = np.clip((r(N) * N).sum(-1), 0, 1) ** 12 * np.exp(-gap * facing / (0.012 * step))
                 w = k[i + 2] * k[j + 2] * np.where(ball, r(ball) * np.exp(-gap / 0.02), ~r(ball) * level)
                 if like is not None:
                     w = w * np.exp(-np.abs(r(like) - like).sum(-1) / (s * (like.sum(-1) + 0.06)))
-                w = w[..., None].astype('f4')
+                # A dot sunk in a joint says little about the light beside it.
+                w = (w[..., None] * r(form)).astype('f4')
                 out += r(E) * w
                 all_ += w
         return out / np.maximum(all_, 1e-6)
@@ -203,7 +240,63 @@ def clean(E, N, far, facing, ball, passes, s):
         E = mean(E, 1 << turn, like)
         like = E
         s *= 0.8
-    return E
+    return E * form
+
+
+def beside(far, at, like=0.012):
+    """The dots round each dot, `at` apart, with whether they lie at its depth."""
+    deep = np.log(np.maximum(far, 0.1))
+    for i in (-at, 0, at):
+        for j in (-at, 0, at):
+            if i or j:
+                near = np.abs(np.roll(deep, (i, j), (0, 1)) - deep) < like
+                yield (lambda a, i=i, j=j: np.roll(a, (i, j), (0, 1))), near[..., None]
+
+
+def mend(E, far, ball):
+    """A dark joint one dot wide keeps two fifths of the light round it, as a lens would show it."""
+    wide = E.copy()
+    for r, near in beside(far, 1):
+        wide = np.maximum(wide, np.where(near, r(E), 0))
+    shut = wide.copy()
+    for r, near in beside(far, 1):
+        shut = np.minimum(shut, np.where(near, r(wide), np.inf))
+    return np.where(ball[..., None], E, np.maximum(E, 0.4 * shut))
+
+
+def through(ready, dark, dim):
+    """Dark scraps between dots drawn ready lit, such as a beam behind a pane that mirrors the sky."""
+    count, names = cv2.connectedComponents(dark.astype('u1'), connectivity=8)
+    rim = cv2.dilate(ready.astype('u1'), np.ones((3, 3), 'u1')) > 0
+    size, met = np.bincount(names.ravel(), minlength=count), np.bincount(names[rim], minlength=count)
+    scrap = (size < dark.size * 2e-4) & (met > 0.3 * size)
+    scrap[0] = False
+    ready = ready | scrap[names]
+    return ready | (dim & (cv2.medianBlur(ready.astype('u1'), 3) > 0))
+
+
+def hollow(far, use, wide, facing):
+    """How much of the sky the drawn folds round a dot leave it, from their depth alone.
+
+    Dots are asked in pairs on either side, so a slanting wall counts as flat. `wide` is a dot in metres.
+    On ground seen along its length a pebble moves the dot by a hand, so `facing` brings that to scale.
+    Further off a stem or a wire no longer counts, or it would throw specks all round.
+    """
+    calm = cv2.medianBlur(np.minimum(far, 1e4).astype('f4'), 5)
+    lost, ways = np.zeros_like(far, 'f4'), ((1, 0), (0, 1), (1, 1), (1, -1), (2, 1), (1, 2), (2, -1), (1, -2))
+    for y, x in ways:
+        steep = np.zeros_like(lost)
+        for step in (1, 2, 3, 5, 8, 12):
+            i, j = (round(a * step / np.hypot(y, x)) for a in (y, x))
+            if not (i or j):
+                continue
+            deep = far if step < 3 else calm
+            a, b = np.roll(deep, (i, j), (0, 1)), np.roll(deep, (-i, -j), (0, 1))
+            both = use & np.roll(use, (i, j), (0, 1)) & np.roll(use, (-i, -j), (0, 1))
+            both &= (np.abs(a - far) < 0.25) & (np.abs(b - far) < 0.25)
+            steep = np.maximum(steep, np.where(both, (deep - (a + b) / 2) * facing, 0) / (wide * np.hypot(i, j)))
+        lost += steep / np.sqrt(1 + steep * steep)
+    return np.maximum(0.4, 1 - lost / len(ways))
 
 
 def crown(far, leafy):
@@ -225,14 +318,50 @@ def shading(own, leafy):
 
 
 INNER = 0.19
+# The mean over neighbours washes folds out, which come back this strongly.
+DENT = 1.5
 os.makedirs(OUT, exist_ok=True)
+def finish(ID, T, N, far, look, seen):
+    """From the light of single rays to the pictures the page reads."""
+    ball = seen & (np.abs(N).sum(-1) < 0.1)
+    leafy = (dots[..., 1] >= 0) & ball
+    own = (crown(far, leafy) * shading(dots[..., 1], leafy))[..., None]
+    # Ground seen along its length grows far within a few dots, and is one surface all the same.
+    facing = np.clip(np.abs((look * N).sum(-1)) / np.linalg.norm(look, axis=-1), 0.03, 1).astype('f4')
+    grain = np.random.default_rng(1).random((H, W, 1))
+    if '--raw' in sys.argv:
+        np.savez(f'{folder}/{ID}-raw.npz', T=T, N=N, far=far, ball=ball, own=own)
+    most = np.where(seen & ~leafy, T.sum(2).max(-1), 9)
+    ready = through(dots[..., 1] == -2, most < 0.03, most < 0.15)
+    flat = np.where(ball, 0, 1)[..., None]
+    # Leaves throw their shade by themselves, a few dots round them included.
+    green = cv2.dilate((leafy | (dots[..., 1] >= 0)).astype('u1'), np.ones((7, 7), 'u1')) > 0
+    use = seen & ~ball & ~green & (far < 200)
+    dent = hollow(far, use, far * ray[1] / H, facing)[..., None]
+    up = (1 + flat * 0.6 * N[..., 1:2]) * dent**DENT
+    sunny = 1 + flat * (np.maximum(0, N @ SUN.astype('f4'))[..., None] * 3 - 0.8)
+    sunny *= dent ** (DENT / 2)
+    for part, light, form, smooth in ('sky', T[:, :, 0], up, (4, 0.35)), ('sun', T[:, :, 1], sunny, (2, 0.25)):
+        crowns = clean(light, N, form, far, facing, ball, 1, 0.8)
+        light = np.where(ball[..., None], crowns, clean(light, N, form, far, facing, ball, *smooth))
+        light = mend(light, far, ball)
+        code = np.clip((np.log2(np.maximum(light * own, 1 / 256)) + 8) / 9 * 255 + grain, 0, 255).astype('u1')
+        Image.fromarray(code).save(f'{OUT}{ID}-{part}.webp', quality=88, method=5)
+    code = np.clip(np.log2(np.clip(far, 0.25, 16000) / 0.25) / 16 * 255 + 0.5, 0, 255).astype('u1')
+    Image.fromarray(np.stack([np.where(ready, 255, 0).astype('u1'), code, code], -1)).save(f'{OUT}{ID}-depth.webp', lossless=True, method=5)
+
+
 def trace(ID):
-    global W, H, ray, dots, F, R, U, eye, SUN, DISC, tris, paint, leaf, scene
+    global W, H, ray, dots, turned, first, F, R, U, eye, SUN, DISC, tris, paint, leaf, scene
     start, view = time.time(), views[ID]
     m = json.load(open(f'{folder}/{ID}.json'))
     W, H, ray = m['w'], m['h'], m['ray']
     dots = np.fromfile(f'{folder}/{ID}.dots', 'f4').reshape(H, W, 2)
     F, R, U = frame_of(view)
+    turned = np.fromfile(f'{folder}/{ID}.turned', 'i1').reshape(H, W, 6).astype('f4') / 127
+    turned, shown = turned[..., :3], turned[..., 3:]
+    length = np.linalg.norm(turned, axis=-1, keepdims=True)
+    turned = np.where(np.abs(length - 1) < 0.2, turned @ np.stack([R, U, -F]).astype('f4') / np.maximum(length, 0.1), 0)
     eye, SUN = np.array(view['at']), np.array(view['sun'])
     DISC = np.radians(0.3 + 8 * view['cloud'] ** 6)
     k = near(view, (F, R, U))
@@ -240,7 +369,16 @@ def trace(ID):
     tris = scene = None
     embreeMesh.kept.clear()
     gc.collect()
-    tris, paint, leaf = gather(k), colours[k], leaves[k]
+    X = ray[0] * (np.arange(W) + 0.5) / W + ray[2]
+    Y = ray[1] * (1 - (np.arange(H) + 0.5) / H) + ray[3]
+    look = F + X[None, :, None] * R + Y[:, None, None] * U
+    seen = dots[..., 0] > 1 / 9000
+    far = np.where(seen, np.linalg.norm(look, axis=-1) / np.maximum(dots[..., 0], 1e-7), 1e5)
+    folds, tint = drawn(far, look, seen & (turned ** 2).any(-1) & (dots[..., 1] == -1), shown)
+    first = len(k)
+    tris = gather(k, folds)
+    paint = np.concatenate([colours[k], tint])
+    leaf = np.concatenate([leaves[k], np.zeros(len(folds), 'u1')])
     many = len(k)
     del k
     scene = embreeMesh.open_scene(tris, compact=100e6)
@@ -252,25 +390,7 @@ def trace(ID):
     with ProcessPoolExecutor(os.cpu_count(), mp_context=mp.get_context('fork')) as pool:
         for (a, b), light, n in pool.map(rows, jobs):
             T[a:b], N[a:b] = light.reshape(b - a, W, 2, 3), n.reshape(b - a, W, 3)
-    X = ray[0] * (np.arange(W) + 0.5) / W + ray[2]
-    Y = ray[1] * (1 - (np.arange(H) + 0.5) / H) + ray[3]
-    seen = dots[..., 0] > 1 / 9000
-    far = np.where(seen, np.sqrt(1 + X[None] ** 2 + Y[:, None] ** 2) / np.maximum(dots[..., 0], 1e-7), 1e5)
-    ball = seen & (np.abs(N).sum(-1) < 0.1)
-    leafy = (dots[..., 1] >= 0) & ball
-    own = (crown(far, leafy) * shading(dots[..., 1], leafy))[..., None]
-    # Ground seen along its length grows far within a few dots, and is one surface all the same.
-    look = F + X[None, :, None] * R + Y[:, None, None] * U
-    facing = np.clip(np.abs((look * N).sum(-1)) / np.linalg.norm(look, axis=-1), 0.03, 1).astype('f4')
-    grain = np.random.default_rng(1).random((H, W, 1))
-    if '--raw' in sys.argv:
-        np.savez(f'{folder}/{ID}-raw.npz', T=T, N=N, far=far, ball=ball, own=own)
-    for part, light, smooth in ('sky', T[:, :, 0], (4, 0.35)), ('sun', T[:, :, 1], (2, 0.25)):
-        light = np.where(ball[..., None], clean(light, N, far, facing, ball, 1, 0.8), clean(light, N, far, facing, ball, *smooth))
-        code = np.clip((np.log2(np.maximum(light * own, 1 / 256)) + 8) / 9 * 255 + grain, 0, 255).astype('u1')
-        Image.fromarray(code).save(f'{OUT}{ID}-{part}.webp', quality=88, method=5)
-    code = np.clip(np.log2(np.clip(far, 0.25, 16000) / 0.25) / 16 * 255 + 0.5, 0, 255).astype('u1')
-    Image.fromarray(np.stack([np.where(dots[..., 1] == -2, 255, 0).astype('u1'), code, code], -1)).save(f'{OUT}{ID}-depth.webp', lossless=True, method=5)
+    finish(ID, T, N, far, look, seen)
     size = [os.path.getsize(f'{OUT}{ID}-{p}.webp') // 1024 for p in ('sky', 'sun', 'depth')]
     print(ID, many, 'triangles,', round(time.time() - start), 's, KB:', *size, flush=True)
 
