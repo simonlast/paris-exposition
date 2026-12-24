@@ -208,7 +208,7 @@ export async function world(
   probe?.end()
   probe?.begin('workshop wait')
   // Whoever has lost the line hears it now, not after the pavilions are built as well.
-  await Promise.all([workshop.done, iron.arrived()])
+  await Promise.all([workshop.done, iron.arrived(), leaves.limbs])
   probe?.end()
   const advanceTrees = pavilions(scene, finishes, leaves, built)
   const statues = sculpture(scene, casts)
