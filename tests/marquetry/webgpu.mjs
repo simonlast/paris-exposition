@@ -127,8 +127,10 @@ try {
       }
       const { drawSun } = await import('/tests/marquetry/sun.js')
       const sunny = await draw(drawSun)
+      const { drawWindows } = await import('/tests/marquetry/windows.js')
+      const glazed = await draw(drawWindows)
       // As lists of numbers they are more than the browser hands over in one go.
-      return Object.entries({ ...all, ...pieces, ...sunny }).map(([name, dots]) => {
+      return Object.entries({ ...all, ...pieces, ...sunny, ...glazed }).map(([name, dots]) => {
         let text = ''
         for (let i = 0; i < dots.length; i += 4096)
           text += String.fromCharCode(...dots.slice(i, i + 4096))
