@@ -102,10 +102,10 @@ async function openCard(canvas: HTMLCanvasElement) {
   return openWebGPU(canvas, { show: !probe?.unseen, kept })
 }
 
-// What only photographs need. The first of them would wait for a hundred programs, made one
-// after the other while the page stands still. So the card makes them once the visitor walks,
-// a few at a time.
-async function preparePhotographs(over: Awaited<ReturnType<typeof openCard>>) {
+// What is first needed farther on in the fair, or only by photographs. They would wait for up to a
+// hundred programs, made one after the other while the page stands still. So the card makes them
+// once the visitor walks, a few at a time.
+async function prepareLater(over: Awaited<ReturnType<typeof openCard>>) {
   if (!laterShaders) return
   const { readBeside } = await import('./marquetry/keptBeside.ts')
   const ways = await again(() => readBeside(laterShaders, over.shaders))
@@ -862,7 +862,7 @@ export async function world(
           renewWindows()
           if (over)
             void risen
-              .then(() => preparePhotographs(over))
+              .then(() => prepareLater(over))
               .catch((e) => console.warn(e))
               .finally(() => {
                 unprepared = false
