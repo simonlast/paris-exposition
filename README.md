@@ -1,113 +1,29 @@
 # Paris 1925
 
-[Open the exhibition](https://simonlast.org/paris-exposition/) · [Scene atlas](research/atlas/README.md) · [Research and image credits](research/README.md) · [How we work](docs/README.md) · [Work log](log/README.md) · [Expert areas](crafts/README.md) · [Feedback](FEEDBACK.md) · [Tracker](TRACKER.md) · [Project plan](PLAN.md) · [Rendering, performance and world streaming plan](ENGINE.md)
+[**Open the exhibition**](https://simonlast.org/paris-exposition/)
 
-An explorable exterior study of the Paris decorative arts exhibition. The first release tests the walk, geography, architectural silhouettes and relationships between historical sources. It includes two bridges, the Invalides axis, both riverbanks and a partial western extension toward the Pont de l’Alma. Ten viewpoints introduce the grounds. The map contains 132 features including split building wings, galleries, gardens and individual runs of shops.
+A walkable reconstruction of the Exposition internationale des arts décoratifs of 1925 in Paris, built from the photographs, plans and reports of the time. Free and open source, made with [Three.js](https://threejs.org).
 
-The [Rue des Boutiques](https://simonlast.org/paris-exposition/#1,1.339,-24.007,1.72,89.026,0.116,0,-1,explore&match=A47195) on Pont Alexandre III is the first detailed lighting and materials study. Press H to hide or restore the interface. Use `npm run repro -- 2` to revisit this viewpoint. [Bridge sources and material credits](research/bridge.md) distinguish the documented architecture from the interpretive details.
+- **Walk or fly.** Drag to look, WASD or arrows to move, scroll to rise and sink. Click anywhere to go there.
+- **Compare.** A floating sphere marks where a photographer stood in 1925. Open it to see the photograph beside the same view of the scene.
+- **Archive.** Every photograph we may show, with its maker, date, holder and licence.
 
-Open [Archive](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive) for the photographs. The first ones have a camera in the scene and open beside the same view of the reconstruction. The first ten are fixed benchmarks. The [additional camera studies](research/reviews/M88.md) including [Place Clichy](research/reviews/M91.md) and [La Maîtrise](research/reviews/M92.md) each test a particular sightline.
+## Run it
 
-Select a pair to enlarge it. Click a detail to zoom, then drag to pan the two sides together. Arrow keys change pairs and 0 resets the zoom. Use **Go to view** to walk from a camera station. Above the ground or over water, **Fly to view** keeps the camera in flight. In the world, hover over a glowing point to preview the original. Click it or press Enter to compare the scene. H hides the points with the rest of the interface.
-
-To work on one feature, capture only its relevant views. Use a separate directory so a subset never replaces the full report.
-
-```sh
-COMPARE_IDS=A45534,A45536 COMPARE_DIR=.test/portal npm run compare -- --details
-COMPARE_IDS=A45534,A45536 COMPARE_DIR=.test/portal node tools/outlines.mjs --details
-```
-
-To investigate a slow pass, run `npm run build` then `node tests/performance.mjs --isolate=contact`. Substitute `scene`, `windows`, `river` or `none` to change the measured stage or omit GPU timers. Each control follows the same walk and tracks completion, storing a separate `.test/isolate-<stage>.json`. These runs diagnose query overhead. Keep the whole-frame and all-pass measurements in the release suite.
-
-For the upstream flight, use `npm run test:river -- --whole` to time complete GPU frames and `npm run test:river` to isolate passes. Each measures the same 2.75 seconds of movement after warm-up. Both record the time for the GPU to finish after key release. Compare `.test/river/whole-frame.json` with `.test/river/timing.json`. Small passes can alter each other's timings on a tile GPU. Both sets of limits apply in QA.
-
-[Stand beside DELZA at 18:30](https://simonlast.org/paris-exposition/#1,17,-2.5,1.72,-70,4,0,-1,explore) or [look down the Rue des Boutiques](https://simonlast.org/paris-exposition/#1,2,1,1.72,157,2,0,-1,explore). The walking light is set for 18 June 1925 in Paris. Cloud motion stops for historical comparisons and reduced motion.
-
-## Western quay
-
-[Open the photo comparison](https://simonlast.org/paris-exposition/#0,-48.749772,79.259918,1.72,29.496137,-0.2359,0,-1,explore&match=751) · [Inspect the arch](https://simonlast.org/paris-exposition/#0,-31,60.25,-5.25,94,12,1,-1,explore) · [Review the bronze](https://simonlast.org/paris-exposition/?study=ronde)
-
-Choose **Scorecard** on the quay comparison to inspect the eleven projected landmarks, missing and excess contours, opacity overlay and independent critiques. Read the [three rounds of review](research/reviews/west.md) for visual limitations. The bronze and the wider scene remain open studies.
-
-## Explore
-
-The visit starts on foot outside the main gate. Drag to look, use WASD or arrow keys to move and hold Shift to move faster. On a touchscreen use the thumb stick. Scroll up to rise straight into the air, up to 620 m, where the whole site is in view, and scroll down to sink back. The controls are the same at every height, and you move faster the higher you are. Click anywhere to go there, ending at eye level. Pinch does the same as the wheel. High up, drag to pan. E and Q change height, H hides the interface and Home returns to the gate.
-
-A glowing point marks where a period photographer stood. Click or tap it to compare the photograph with the scene. Scroll, pinch or click to enlarge both sides together, use the arrows for the next photograph, and choose **Go here** to continue from the same spot. Escape or the cross returns to where you were.
-
-The address always holds the current view, including an open comparison and its enlargement. Copy it to share. Links from earlier versions still open.
-
-The archive shows every photograph we may display, as one continuous page. Each opens with its maker, date, holder and licence. The list is built from the catalogue in [research/sources](research/sources/README.md), which also holds the link-only sources.
-
-[Fly toward the bridge in afternoon light](https://simonlast.org/paris-exposition/#0,108,18,7,-95,-12,1,-1,explore) or [walk up the garden steps at Pomone](https://simonlast.org/paris-exposition/#0,39,129.81,1.72,90,-10,0,-1,explore).
-
-## Reproduce a report
-
-After installing dependencies, run one command with the quoted link from the report. A temporary local server opens this checkout at the reported camera position, viewport, pixel ratio and touch setting. An open comparison and its enlargement travel in the link. This captures a view, not the sequence of inputs leading to it.
-
-```sh
-npm run repro -- '<view link>'
-npm run repro -- 6
-npm run repro -- 6 --open
-npm run trace
-```
-
-A number selects a stop from 1 to 10. Add `--open` to interact and press Enter in the terminal to finish. Each run replaces the files in `.test/repro/`. The screenshot shows the rendered frame. The JSON file records both revisions, viewport and browser errors. The trace records the local run. The tool leaves Git untouched. To compare revisions, run the same link in each checkout and save the first capture before repeating. The live site loads the current deployment.
-
-## Development
-
-Use Node 24 and Google Chrome. The site needs WebGL 2. No backend, API keys or database service are required.
+Node 24 and Google Chrome with WebGPU.
 
 ```sh
 npm ci
 npm run dev
-npm run check
+npm test
 ```
 
-The check command type-checks and builds, verifies the spatial model and archive, then starts an ephemeral production preview under the Pages path for Playwright. It captures desktop and touch screenshots in .test/. Inspect all viewpoints for clipping, visibility, scale and overlap. To check the published version and measure moving frame times run the following.
+## Read on
 
-```sh
-npm run test:live
-npm run bench
-```
-
-After pushing, run `npm run verify:pages -- linaDisplay floatRail` with the GitHub CLI installed. The command waits for this commit’s Pages deployment and reopens the named links, then tests desktop and touch, both layouts and a departure from each archive camera. Omit the names to run the browser suites alone. Use the resulting files under `.test/snapshots/<revision>/` to inspect and share the same view.
-
-Merging to main publishes the build that the pull request checked. [How publishing works, and how to go back](docs/publishing.md). Photos and indexes are local. The external archive and museum links remain third-party resources.
-
-## Architecture
-
-- **Space**. tools/plan.py transcribes the source document into src/places.json. src/model.ts owns the metre-scale convention, collision tests, viewpoints and approaches. src/chart.ts draws both maps from the same data.
-- **Scene**. src/world.ts owns the Three.js renderer, camera, sky, light and reflected river. src/kit.ts batches repeated geometry in spatial groups. Bridge, building and landscape constructors are independent of the catalogue and UI. Static shadows and reflections are reused. The renderer caps frame resolution and reduces idle redraws.
-- **Interaction**. src/main.ts coordinates the active view. src/controls.ts handles input, src/directory.ts handles map navigation and src/references.ts handles the archive and credits.
-- **Evidence**. Regenerate and inspect the catalogues using the [research instructions](research/README.md). No Python packages are needed for the site build.
-
-## DELZA lighting and performance
-
-[Walk up to DELZA](https://simonlast.org/paris-exposition/#1,11.25,-2.8,1.72,0,4,0,-1,explore). After changing its geometry run `npm run daylight` and commit the updated visibility field. Run `npm run check`, `npm run test:reflections`, `npm run test:weather` and `npm run perf` before publishing renderer changes. The [engine guide](ENGINE.md) covers the regression budgets, trace format and plan for rendering larger districts.
-
-## Next fidelity pass
-
-Extend the measured stretch from DELZA to a neighbouring bay. Check the joints from both historical and walking views. Test glTF models, physically based materials and compressed textures at walking distance. Preserve the collision envelopes, primary-source records and world coordinates when replacing a model. Profile frame time, download size and memory on the same route after each change. Target 16.7 ms per moving frame on a reference desktop and check actual phones separately.
-
-The simulation has no visitors or shop mannequins. Sculptural figures remain part of the architecture. Future visitor work should start with a small group following walkable paths, with skeletal animation and localized, spatialized conversations. Test interactions between visitors and their surroundings on that route before scaling up the population. Interiors, crowds, voices, full landscaping and calibrated historical camera matches are outside this release.
-
-## Camera stations
-
-The [research targets](https://simonlast.org/paris-exposition/#0,70,94,29,-37,-11,1,-1,archive&tab=4&page=0) include related exposures, details and photographs held by museums. Keep uncertain positions out of [the fixed benchmark](research/survey.md). Each public camera needs a reusable full-resolution scan, its own lens, an evidence note and a tested exit path.
-
-Run `node tools/compare.mjs --survey` to generate only the provisional pairs. Follow with `node tools/outlines.mjs --survey` for diagnostic measurements. Both use `.test/survey` and respect `COMPARE_DIR`. Point `BASELINE_DIR` at an earlier set to check for regressions. `npm run compare -- --study` includes additional partial camera fits and narrow windows of evidence. See the [coverage review](research/reviews/M88.md) for the distinction.
-
-Run `npm run snapshots -- lantern quay` after building to open two fixed walking or flight views, check the restored camera and save the image and copied link to `.test/snapshots/local/`. Omit the names to check every fixed view. Use `npm run snapshots -- --live` to require the deployed revision, with results saved under its commit ID. The list in [tests/snapshots.mjs](tests/snapshots.mjs) complements the ten matched cameras in `npm run test:cameras`.
-
-For the western quay use `npm run compare -- --west` to inspect the paired crops and fixed views in the same light. Use `npm run snapshots -- oak yellow hall bollard prism` to check the shared cameras in the interface. The oak and yellow views are low flight routes along the centre of each deck. Run `npm run test:west` to retrace the river route. Add `-- oak`, `-- yellow`, `-- north`, `-- apron` or `-- bow` for individual routes. Run `npm run snapshots -- westSalon eastHatch pomoneDescent bowPlate seatBack curbAlong` for the two painted walls, stair, boat and curb.
-
-Run `node tools/boatDecks.mjs` to regenerate the visibility texture after changing fixed deck geometry. The build checks the input and baked data with `npm run check`. The [furniture survey](research/bridge-survey/furniture.md) and [north landing study](research/bridge-survey/north.md) describe the image controls and limits.
-
-For the full desktop and touch checks, hardware profiling and comparison sheets, run `npm run qa` locally and `npm run qa -- --live` after Pages deploys this commit. The live suite verifies the revision in the shared link. The larger detail crops use the local source modules. See [hardware requirements and limits](ENGINE.md).
-
-### Checking the links sent for review
-
-After Pages has finished deploying, run `npm run test:cameras -- --live`. The test opens each match via the archive, checks alignment and the published build, reloads the copied desktop link, then walks or flies from that position on desktop and touch. It writes screenshots and the 22 desktop bookmarks to `.test/cameras/`. The bookmarks are published together in `links.json` only after every route succeeds. For a local preview use `npm run build && npm run test:cameras`.
-
-Wait until deployment completes before requesting a new version URL. A CDN can cache the previous entry page even under a new query. Use the exact URL written by the check, including the explicit `index.html` path. The build key identifies the capture, it does not pin a deployment.
+| Page | Covers |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | The rules, and where things are |
+| [How we work](docs/README.md) | Every guide, and a page per place |
+| [Architecture](docs/architecture.md) | How the code is put together |
+| [Testing](docs/testing.md) | Every test and command |
+| [Research and image credits](research/README.md) | Sources, plans and measurements |

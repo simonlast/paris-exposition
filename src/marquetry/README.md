@@ -94,10 +94,10 @@ A few marks have to be set before joining: `movesAlone(object)`, `hasVersions(me
 
 ## Tests
 
-| Command                                  | Checks                                                                                                                                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `node --test tests/marquetry/*.test.mjs` | The parts, without a card                                                                                                                                                             |
-| `npm run check:webgpu`                   | WebGPU draws what WebGL draws                                                                                                                                                         |
-| `npm run check:hard`                     | The example against three.js alone: things added early, thousands that move, a small store, a far leap, a fast flight, a lost card, a changing window. Give part of a name to run one |
-| `npm run check:motion`                   | Every frame while the eye moves and files come late or in the wrong order, against three.js alone. A seed gives the same run again                                                    |
-| `npm run check:walkup`                   | Whether fine ornament of the fair keeps its tone and does not sparkle as one walks up to it. `--show` saves pictures                                                                  |
+| Command                                | Checks                                                                                                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test -- marquetry`                | The parts, without a card                                                                                                                                                             |
+| `npm run test:renderer -- webgpu`      | WebGPU draws what WebGL draws                                                                                                                                                         |
+| `npm run test:renderer -- hard`        | The example against three.js alone: things added early, thousands that move, a small store, a far leap, a fast flight, a lost card, a changing window. Give part of a name to run one |
+| `npm run test:renderer -- motion`      | Every frame while the eye moves and files come late or in the wrong order, against three.js alone. A seed gives the same run again                                                    |
+| `npm run test:renderer -- walkUp`      | Whether fine ornament of the fair keeps its tone and does not sparkle as one walks up to it. `--show` saves pictures                                                                  |

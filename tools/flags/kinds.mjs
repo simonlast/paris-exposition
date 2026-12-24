@@ -1,4 +1,4 @@
-// Every way that a flag of the fair is cut and hung. crafts/flags.md says which
+// Every way that a flag of the fair is cut and hung. docs/crafts/flags.md says which
 // photograph each comes from. All blow towards +x from a pole on y, and hang
 // from the height 0 down.
 const pole = 0.055

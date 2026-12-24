@@ -57,7 +57,7 @@ At L’Acropole the lighter inner wall and warmer wire move the two upper panes 
 
 Pomone now uses a 276,304-byte walk capture, about 2 MiB resident with mipmaps. Approaching the 32 m boundary saves 861 draws and 2,851,740 submitted triangles on that frame. The capture has a fixed sky phase. Live archive lighting is unchanged. At the calibrated walk eye the maximum difference to the live computation was two channel levels. Cold and revisited archive frames can differ by one level even with the live control.
 
-A separate trial of eight rigid bridge pieces saved an average of 79,501 submitted triangles over 22 diagonal samples. The straight avenue did not benefit. All 100 integrated visibility controls passed. [Reproduction](../../ENGINE.md#checking-foliage-from-the-street)
+A separate trial of eight rigid bridge pieces saved an average of 79,501 submitted triangles over 22 diagonal samples. The straight avenue did not benefit. All 100 integrated visibility controls passed. [Reproduction](../../docs/history/ENGINE.md#checking-foliage-from-the-street)
 
 ## Two isolated timing runs
 

@@ -63,7 +63,7 @@ No arris of 1925 was a razor. `softSlab` in `src/southKit.ts` is a slab with edg
 
 ## Traps
 
-- A thin wall lets slivers of sun through at joints and edges, because the shadow map is coarser than a board. Put one wall 16 cm thick behind it that turns the corners in one piece, and run `npm run check:leaks`.
+- A thin wall lets slivers of sun through at joints and edges, because the shadow map is coarser than a board. Put one wall 16 cm thick behind it that turns the corners in one piece, and run `python3 tools/light/leaks.py --check`.
 - Boards of a wall must touch. Leave `bow` at 0 there.
 - Tiny bevels far away sparkle. Keep them under 3 mm on dark wood.
 - Never use `polygonOffset` with a factor for a thin layer on the ground. Seen edge-on it jumps in front of everything, as white dashes on dark walls along the horizon. Call `settle` in `src/renderer/settle.ts`.
@@ -73,7 +73,7 @@ No arris of 1925 was a razor. `softSlab` in `src/southKit.ts` is a slab with edg
 
 Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the whole material beyond that, so it vanishes. Ours stop at 15. Every lit surface starts with eight: the site map, sky and bounce (5), the sky reflection and its table (2), and the sun's shadow (1 or 2 with `sunDepth`). That leaves six or seven for the surface.
 
-- `npm run check:pictures` draws the scene from many places, counts, and fails above 15. Run it after adding a sampler. `-- --all` lists every material.
+- `node tools/pictures.mjs` draws the scene from many places, counts, and fails above 15. Run it after adding a sampler. `-- --all` lists every material.
 - Full today, at 15: the ground, the park ground, the lettered floor, and stone with `sunDepth` or with carving. The `Form` finishes have 13. Add nothing to a full one without taking a picture out.
 - To share: put single-channel data into the free channels of a picture that is already bound. The stone scan holds four things. Of `wear` only the green channel is read, so it has room. Shade (`aoMap`) and roughness of one stone could be one picture, which would free one in most of the full materials.
 

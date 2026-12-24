@@ -73,7 +73,7 @@ try {
   const { standing } = await mod('foliage')
   const crowns = readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength))
   checkSight(
-    JSON.parse(await readFile(new URL('../critique/clear.json', import.meta.url), 'utf8')),
+    JSON.parse(await readFile(new URL('../docs/critique/clear.json', import.meta.url), 'utf8')),
     (await mod('matches')).findMatch,
     standing,
     crowns,

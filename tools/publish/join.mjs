@@ -6,7 +6,8 @@
 // has no check, so add --light when buildings or trees moved. It needs Python with
 // numpy and embreex.
 import { execFileSync, spawn } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
+import { assets } from '../assets.mjs'
 
 const args = process.argv.slice(2)
 const light = args.includes('--light')
@@ -15,7 +16,7 @@ const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 <<
 const lines = (text) => text.split('\n').filter(Boolean)
 // Tools write these, so either side will do: the checks below make them again.
 const baked =
-  /^(public\/data\/sources\.json|critique\/(climb|grow)\.md|src\/(lawns|solids)\.json|src\/(ground\/(zones\.png|kerbs\.json)|[\w-]+\.(bin|png)))$/
+  /^(public\/data\/sources\.json|docs\/critique\/(climb|grow)\.md|src\/(lawns|solids)\.json|src\/(ground\/(zones\.png|kerbs\.json)|[\w-]+\.(bin|png)))$/
 
 // Merge a catalogue entry by entry. Null when both sides changed the same one.
 function entries(path) {
@@ -65,7 +66,6 @@ function merge(ref) {
   console.log('joined', ref)
 }
 
-const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
 function run(command) {
   return new Promise((done) => {
     let text = ''
@@ -94,12 +94,6 @@ async function step(name, command, bake) {
   )
   if (!result.ok) failed.push(name + '\n' + problem(result.text))
 }
-// "npm run x" steps stand for the command behind them.
-const plain = (c) => {
-  const [, name, rest] = c.match(/^npm run ([\w:-]+)(?: -- (.*))?$/) ?? []
-  return name ? plain(scripts[name] + (rest ? ' ' + rest : '')) : c
-}
-
 if (git('status', '--porcelain')) throw Error('Commit your work first')
 git('fetch', '-q', 'origin')
 merge('origin/main')
@@ -118,15 +112,12 @@ if (light) {
     console.log('ok  ', command)
   }
 }
-const checks = scripts['check:assets'].split(' && ').map(plain)
-const bakeOf = (c) => (c.endsWith(' --check') ? c.slice(0, -8) : undefined)
-// The others read these two.
-const first = checks.filter((c) => /sources|groundZones/.test(c))
-await Promise.all(first.map((c) => step(c, c, bakeOf(c))))
+const check = ({ name, check, make }) => [name, 'node ' + check, make && 'node ' + make]
+await Promise.all(assets.filter((a) => a.first).map((a) => step(...check(a))))
 const queue = [
   ['types', 'npx tsc --noEmit'],
-  ['unit tests', 'npm test'],
-  ...checks.filter((c) => !first.includes(c)).map((c) => [c, c, bakeOf(c)]),
+  ['unit tests', 'npm test -- --all'],
+  ...assets.filter((a) => !a.first).map(check),
 ]
 await Promise.all(
   [0, 1, 2].map(async () => {
