@@ -17,7 +17,7 @@ from PIL import Image
 
 import common as C
 from common import S, rise, side as across_sun
-from layers import BLOCK, LOW, LUMA, ORIGIN, SIDE, STOPS, WIDE
+from layers import BLOCK, LOW, LUMA, ORIGIN, SIDE, SLICES, STOPS, WIDE, opened
 from look import light
 from seen import stands
 from square import near
@@ -25,19 +25,6 @@ from square import near
 FAR = 40.0
 NEAR = [30, 70]
 SAYS = '{}: {:.2f} % without light, {:.2f} % sun wrong, {:.2f} % too black, {:.2f} % much darker than the truth, {:.2f} % much paler'
-
-
-def opened(index, table):
-    """The table of blocks, the words of each and its second faces. Old files have none of these."""
-    blocks, most = index[table:], int(index[:table].max(initial=0))
-    if len(blocks) == most * 64:
-        return index[:table], blocks.reshape(-1, 4), np.zeros((most, 4), 'u4')
-    blocks = blocks.reshape(-1, 17, 4)
-    return index[:table], blocks[:, 1:].reshape(-1, 4), blocks[:, 0]
-
-
-# A cube is cut into this many slices along the way its face looks, and a slice may hold a face of its own.
-SLICES = 4
 
 
 class Store:

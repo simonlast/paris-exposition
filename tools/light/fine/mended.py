@@ -10,8 +10,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-from check import opened
-from layers import LOW, STOPS, WIDE, laid, picture, to_bytes
+from layers import LOW, STOPS, WIDE, laid, opened, picture, to_bytes
 
 # A spot changes only where the difference would show.
 STOP, SUN = 0.25, 0.3
