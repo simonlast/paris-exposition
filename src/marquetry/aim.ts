@@ -11,6 +11,33 @@ export type Placed = Copy & {
   most: number
   least: number
 }
+/**
+ * As box.applyMatrix4, for a matrix that only places, turns and stretches. Three moves all eight
+ * corners. The ends of each part of the sums come to the same, to the last bit.
+ */
+export function boxMoved(box: T.Box3, { elements: m }: T.Matrix4, to: T.Box3) {
+  const { min, max } = box
+  if (max.x < min.x || max.y < min.y || max.z < min.z) return to.makeEmpty()
+  const { x: ax, y: ay, z: az } = min,
+    { x: bx, y: by, z: bz } = max
+  const end = (a: number, b: number, c: number, d: number, least: boolean) => {
+    const x = least === a > 0 ? ax * a : bx * a
+    const y = least === b > 0 ? ay * b : by * b
+    const z = least === c > 0 ? az * c : bz * c
+    return x + y + z + d
+  }
+  to.min.set(
+    end(m[0], m[4], m[8], m[12], true),
+    end(m[1], m[5], m[9], m[13], true),
+    end(m[2], m[6], m[10], m[14], true),
+  )
+  to.max.set(
+    end(m[0], m[4], m[8], m[12], false),
+    end(m[1], m[5], m[9], m[13], false),
+    end(m[2], m[6], m[10], m[14], false),
+  )
+  return to
+}
 export function placedAt(place: T.Matrix4, shape: Shape, base: number, box: T.Box3): Placed {
   const { x, y, z } = new T.Vector3().setFromMatrixScale(place)
   return {

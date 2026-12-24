@@ -351,27 +351,29 @@ function solid(a: Numbers) {
 // Copy numbers into another format.
 function convert(a: Numbers, data: Float32Array | Int16Array, size: number) {
   const whole = data instanceof Int16Array
-  const from = plainNumbers(a)
-  const own = from ? from.size : a.itemSize
-  const get = (i: number, k: number) => {
-    if (!from) return read(a, i, k)
-    const v = from.array[i * own + k]
-    return from.step === 1 ? v : Math.max(v / from.step, -1)
+  const { array, size: own, step } = plainNumbers(a) ?? {
+    array: Float64Array.from({ length: a.count * a.itemSize }, (_, i) =>
+      read(a, Math.floor(i / a.itemSize), i % a.itemSize),
+    ),
+    size: a.itemSize,
+    step: 1,
   }
+  const end = a.count * own
   // Lengths over one do not fit. Scale them all, which keeps every direction,
   // also between the corners.
   let longest = 1
-  if (whole)
-    for (let i = 0; i < a.count; i++)
-      for (let k = 0; k < own; k++) {
-        const v = Math.abs(get(i, k))
-        if (v > longest) longest = v
-      }
+  if (whole) {
+    for (let i = 0; i < end; i++) {
+      const v = Math.abs(array[i])
+      if (v > longest) longest = v
+    }
+    if (step !== 1) longest = 1
+  }
   const held = Math.min(own, size)
-  for (let i = 0; i < a.count; i++)
+  for (let from = 0, to = 0; from < end; from += own, to += size)
     for (let k = 0; k < held; k++) {
-      const v = get(i, k) / longest
-      data[i * size + k] = whole ? Math.round(v * 32767) : v
+      const v = (step === 1 ? array[from + k] : Math.max(array[from + k] / step, -1)) / longest
+      data[to + k] = whole ? Math.round(v * 32767) : v
     }
 }
 

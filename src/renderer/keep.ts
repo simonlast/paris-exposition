@@ -9,7 +9,7 @@
 import * as T from 'three'
 import { isEmptied, toldOf } from '../marquetry/apart.ts'
 import { carrier, portion, type Load } from './parts.ts'
-import { reads, slots } from './reads.ts'
+import { forgetTexts, reads, slots } from './reads.ts'
 import { again, few } from '../arrive.ts'
 import { cameFrom, decoded, originOf, packed, picture, sendTurn, starting } from './pictures.ts'
 
@@ -230,6 +230,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         }
       }
     })
+    forgetTexts()
   }
   // Keep the pictures of a finish whole.
   function leave(material: T.Material) {
