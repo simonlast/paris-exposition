@@ -2404,6 +2404,8 @@ export function* joining(
     // How often mirrors were drawn again since the eye came to where it rests.
     mirrorings = 0
   const mirroredFrom = new T.Vector3()
+  // How many mirrors were drawn since shapes were last sent.
+  let others = 0
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
@@ -2480,7 +2482,13 @@ export function* joining(
           }
       }
       held.send()
-      store?.load(4e6, 2)
+      // Once a picture is enough. Mirrors ask for shapes and get them with the eye's, which
+      // sends fewer after them, or they pile up in one picture. Whoever draws no eye at all
+      // gets shapes too.
+      if (isEye(camera) || others > 20) {
+        store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
+        others = 0
+      } else others++
       pack()
       if (byCard) {
         ask(seenBy(camera), camera, dot, camera, !!hidden)

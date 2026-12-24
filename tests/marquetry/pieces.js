@@ -194,6 +194,27 @@ export async function drawPieces(canvas, context, read, wait) {
     renderer.render(scene, camera)
     joined.done()
   }
+  // With its back to nearly everything a view needs little room. Once it turns round its lists
+  // are made anew, and what is written down for repeating goes on with those.
+  const repeats = () => joined.repeats(camera)
+  if (repeats()) {
+    stand(['', 0, 3, 8, Math.PI])
+    for (let i = 0; i < 40; i++) (draw(), await wait())
+    const { repeated } = repeats(),
+      { room } = joined.told()
+    stand(places[0])
+    let least = Infinity
+    for (let i = 0; i < 12; i++) {
+      draw()
+      least = Math.min(least, repeats().repeated)
+      await wait()
+    }
+    console.info(
+      `turned round: room ${room >> 10} to ${joined.told().room >> 10} KB, ${repeated} draws repeated, then ${least} at least`,
+    )
+    if (joined.told().room <= room) console.error('The lists of a view did not grow')
+    if (least < 0.5 * repeated) console.error('All draws were made anew for a longer list')
+  }
   const pictures = {}
   for (const place of places) {
     const [name, x] = place
@@ -270,10 +291,13 @@ export async function drawPieces(canvas, context, read, wait) {
     stand(places[0])
     const before = await shadow()
     const { room } = joined.sunTold()
-    for (let i = 0; i < 700; i++) {
+    // Ten seconds in the fair. In software each picture takes a third of one, so rest less here.
+    window.renderProbe.rest = 20
+    for (let i = 0; i < 40; i++) {
       draw()
       if (i % 20 === 0) await wait()
     }
+    delete window.renderProbe.rest
     if (joined.sunTold().room) console.error('A shadow keeps its room for ever')
     const after = await shadow()
     const other = after.filter((v, i) => v !== before[i]).length

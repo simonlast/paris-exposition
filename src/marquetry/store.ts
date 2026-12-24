@@ -177,6 +177,8 @@ export function storeOf(
   const idle = new Set<number>()
   // Steps that came before what stands beside them.
   const early = new Set<number>()
+  // How often a step could not be read.
+  const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
   let asked: { shape: Inner; step: number; by: number; call: number }[] = []
@@ -642,15 +644,26 @@ export function storeOf(
       if (!(part instanceof Promise)) full = !land(shape, step, part)
       else {
         away++
+        const name = nameOf(shape, step)
         part
           .then(
-            (pieces) => void came.push({ shape, step, by, pieces }),
-            () =>
-              void setTimeout(() => {
-                shape.state[step] = 0
-                store.reader?.turned(shape, step)
-                store.version++
-              }, 1000),
+            (pieces) => {
+              lost.delete(name)
+              came.push({ shape, step, by, pieces })
+            },
+            (error) => {
+              // A line that drops is back soon. A file that is not there is asked for less and less.
+              const times = lost.get(name) ?? 0
+              if (!lost.size) console.warn('A piece cannot be read, it is asked for again', error)
+              lost.set(name, times + 1)
+              setTimeout(
+                () => {
+                  forget({ shape, step })
+                  store.version++
+                },
+                Math.min(15, 2 ** times) * 1000,
+              )
+            },
           )
           .finally(() => away--)
       }

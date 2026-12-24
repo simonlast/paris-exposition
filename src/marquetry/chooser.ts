@@ -1180,7 +1180,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       /** How many pieces and corners fit, and how many should. */
       seen: 0,
       corners: 0,
-      need: [262144 * share, first * share],
+      need: [(probe?.pieces ?? 262144) * share, first * share],
       picture: () => picture,
       end() {
         const all = [look, lookAgain, left, tally, args, draws, seen, out, slots, needs]
@@ -1212,9 +1212,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           if (is === (!!way && bares[g] > 1)) continue
           blocks[g >> 5] ^= bit
           changed = true
+          // What is written down for it draws from the list as it was.
+          lists.again?.leave(g)
         }
-        // Those that are written down draw from the list as it was.
-        if (changed) lists.again?.clear()
         return changed
       },
       /** Room to tell what it needs. */
@@ -1243,8 +1243,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             format: 'rgba32float',
             usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
           })
-          picture = card.pictureFrom(slots)
-          lists.again?.clear()
+          // The same picture for whoever draws with it, with another list in it.
+          picture = card.pictureFrom(slots, picture)
           bound = ''
         }
         if (b > lists.corners) {
@@ -1252,10 +1252,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           card.after(() => old?.destroy())
           lists.corners = b
           out = make(4 * b, STORAGE | INDEX)
-          lists.again?.clear()
+          lists.again?.renew(old, out)
           bound = ''
         }
-        if (shows?.fit(points)) lists.again?.clear()
+        if (shows?.fit(points)) lists.again?.renew()
       },
       /** Give back the room for what was chosen, until it is wanted again. */
       rest() {
@@ -1340,7 +1340,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())
-        if (shows?.take({ index: out!, draws, slots: slots!, held })) lists.again?.clear()
+        if (shows?.take({ index: out!, draws, slots: slots!, held })) lists.again?.renew()
         const front = how.hide ? hiding!.front : nothing
         const key = [
           ...all.map((x) => x.version),
@@ -1589,7 +1589,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
     const giveBack = () => {
-      if (!lists.seen || frame - lastFrame < 600) return
+      if (!lists.seen || frame - lastFrame < (probe?.rest ?? 600)) return
       lists.rest()
       told.room = 0
       lists.need = [Math.max(32768, 1.5 * peak[0]), Math.max(first / 8, 1.5 * peak[1])]

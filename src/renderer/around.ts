@@ -452,6 +452,8 @@ export type AroundUpdate = {
   hidden: (box: T.Box3) => boolean
   /** Other work is still under way. Begin nothing new. */
   busy: boolean
+  /** The last picture sent many shapes to the card, so this one draws no side if it can wait. */
+  full?: boolean
   /** Puts out all plants, seen from this point. `forPool` keeps what is ready for the visitor. */
   plant: (eye: T.Vector3, frustum: T.Frustum, forPool?: boolean) => void
 }
@@ -477,8 +479,20 @@ export function poolPictures(scene: T.Scene) {
   const held: (Held | undefined)[] = Array(slots).fill(undefined)
   const whole = sides * parts
   const seat = new T.Vector3()
-  let frame = 0
+  let frame = 0,
+    // How many pictures a side has waited for shapes to be sent.
+    late = 0
   const distance = (pool: Water, eye: T.Vector3) => pool.box.distanceToPoint(eye)
+
+  const flatView = () =>
+    (flat ??= new T.WebGLRenderTarget(side, side, {
+      ...viewTarget,
+      // Parts are added to it one after another.
+      storeMultisampledColorBuffer: true,
+      storeMultisampledDepthBuffer: true,
+      depthTexture: new T.DepthTexture(side, side, T.FloatType),
+      resolveDepthBuffer: true,
+    }))
 
   // Draws side `turn` of the two pictures, one part of the things in it at a time.
   function drawSide(
@@ -510,14 +524,7 @@ export function poolPictures(scene: T.Scene) {
     const across = aroundUniforms.aroundAcross.value[slot].set(0, 0, 0, 0)
     if (pillar) across.set(2 * over.x - seat.x, seat.y, 2 * over.y - seat.z, 1)
     if (pillar && outer) seat.set(across.x, seat.y, across.z)
-    flat ??= new T.WebGLRenderTarget(side, side, {
-      ...viewTarget,
-      // Parts are added to it one after another.
-      storeMultisampledColorBuffer: true,
-      storeMultisampledDepthBuffer: true,
-      depthTexture: new T.DepthTexture(side, side, T.FloatType),
-      resolveDepthBuffer: true,
-    })
+    const flat = flatView()
     const lens = cameras[k]
     lens.position.copy(seat)
     lens.rotation.set(k === 4 ? Math.PI / 2 : 0, k === 4 ? 0 : (-k * Math.PI) / 2, 0)
@@ -537,21 +544,30 @@ export function poolPictures(scene: T.Scene) {
     renderer.autoClear = !part
     renderStatic(renderer, scene, lens, { part, of: parts })
     begun = { own, turn }
-    if (part < parts - 1) {
-      renderer.setRenderTarget(null)
-      renderer.autoClear = clears
-      return
-    }
+    renderer.setRenderTarget(null)
+    renderer.autoClear = clears
+    if (part < parts - 1) return
     begun = undefined
+    bend(renderer, slot, lens, k === 4, outer)
+  }
+  // Bends the side that was drawn into its part of the round picture.
+  function bend(
+    renderer: T.WebGLRenderer,
+    slot: number,
+    lens: T.PerspectiveCamera,
+    top: boolean,
+    outer: boolean,
+  ) {
+    // Made when the pool took its place.
+    if (!store || !flat) return
+    const clears = renderer.autoClear
     const { uniforms } = sheet.material
     uniforms.picture.value = flat.texture
     uniforms.depth.value = flat.depthTexture
-    uniforms.top.value = k === 4 ? 1 : 0
-    uniforms.start.value = start
+    uniforms.top.value = top ? 1 : 0
+    uniforms.start.value = lens.near
     uniforms.outer.value = outer ? 1 : 0
     lens.getWorldDirection(uniforms.ahead.value)
-    // Made when the pool took its place.
-    if (!store) return
     // Directions only, so the eye's own place drops out.
     uniforms.clip.value
       .copy(lens.matrixWorldInverse)
@@ -853,6 +869,20 @@ export function poolPictures(scene: T.Scene) {
     /** Whether somebody who stands still waits for a mirror, so that frames should not idle. */
     waiting: () =>
       !!slow || (aroundUniforms.mirrorShown.value > 0 && aroundUniforms.mirrorShown.value < 1),
+    /**
+     * Draws a picture with nothing in it. The card makes what every pool needs, while nobody
+     * looks, or the first pool on the way would stop the visitor for it.
+     */
+    ready(renderer: T.WebGLRenderer) {
+      if (store || !all.length) return
+      clear(renderer, 0)
+      renderer.setRenderTarget(flatView())
+      renderer.clear()
+      bend(renderer, 0, cameras[0], false, false)
+      drawMap(renderer, 0)
+      clear(renderer, 0)
+      dropFlat()
+    },
     /** Something new stands in the fair. Take every picture again. */
     renew() {
       outdated = true
@@ -919,7 +949,9 @@ export function poolPictures(scene: T.Scene) {
         if (own.parts < whole) {
           // A part at a time on the way there, so that nobody waits for it, and faster for
           // whoever lands beside the water.
-          if (frame % (away < 12 ? 2 : 3) === 0) {
+          if (update.full && late < 12) late++
+          else if (frame % (away < 12 ? 2 : 3) === 0) {
+            late = 0
             const turn = Math.floor(own.parts / parts)
             // Another pool's side was drawn in between.
             if (begun?.own !== own || begun.turn !== turn) own.parts = turn * parts
