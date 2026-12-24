@@ -115,8 +115,10 @@ try {
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
       }
+      const { drawSun } = await import('/tests/marquetry/sun.js')
+      const sunny = await draw(drawSun)
       // As lists of numbers they are more than the browser hands over in one go.
-      return Object.entries({ ...all, ...pieces }).map(([name, dots]) => {
+      return Object.entries({ ...all, ...pieces, ...sunny }).map(([name, dots]) => {
         let text = ''
         for (let i = 0; i < dots.length; i += 4096)
           text += String.fromCharCode(...dots.slice(i, i + 4096))
