@@ -434,30 +434,37 @@ export function fineGLSL() {
     if(rim<=0.) return 0.;
     float known=smoothstep(0.,1.5,rim),metres=distance(p,cameraPosition);
     int near=metres<${f(reach[0])} ? 0 : metres<${f(reach[1])} ? 1 : 2;
-    vec3 a=abs(n);
+    vec3 a=abs(n),face=p;
     int one=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,one,n[one]>0.,got)){
-      // The next layer takes over little by little, or a line would run along with the visitor.
-      float reached=near==0 ? ${f(reach[0])} : ${f(reach[1])},late=near==2||layer!=near ? 0. : smoothstep(.75*reached,reached,metres);
-      if(late>0.){
-        vec4 coarse;
-        vec3 way=fineWay;
-        for(int next=near+1;next<3;next++) if(fineTile(next,p,one,n[one]>0.,coarse)){
-          got=mix(got,coarse,late);
-          break;
+    // Trunks sway and shapes far off are simpler, so a face may stand a finger before or behind the one that
+    // was traced. All layers have borders in common, and beyond one of those none of them knew it: a trunk
+    // had a black patch there. So what finds nothing asks a little deeper, then a little further out.
+    for(int again=0;again<3;again++){
+      a=abs(n);
+      p=again==0 ? face : again==1 ? face-n*.06 : face+n*.06;
+      for(int layer=near;layer<3;layer++) if(fineTile(layer,p,one,n[one]>0.,got)){
+        // The next layer takes over little by little, or a line would run along with the visitor.
+        float reached=near==0 ? ${f(reach[0])} : ${f(reach[1])},late=near==2||layer!=near ? 0. : smoothstep(.75*reached,reached,metres);
+        if(late>0.){
+          vec4 coarse;
+          vec3 way=fineWay;
+          for(int next=near+1;next<3;next++) if(fineTile(next,p,one,n[one]>0.,coarse)){
+            got=mix(got,coarse,late);
+            break;
+          }
+          fineWay=mix(way,fineWay,late);
         }
-        fineWay=mix(way,fineWay,late);
+        return known;
       }
-      return known;
+      // A small face, a dentil or a letter, may only be stored for the way it looks next to that. If it
+      // isn't, the nearest thing in the same cube tells its light far better than the coarse light of the
+      // air, which made dark and pale checks beside stored places.
+      a[one]=-1.;
+      int two=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
+      for(int layer=near;layer<3;layer++) if(fineTile(layer,p,two,n[two]>0.,got)) return known;
+      int last=3-one-two;
+      for(int layer=near;layer<3;layer++) if(fineTile(layer,p,last,n[last]>0.,got)) return known;
     }
-    // A small face, a dentil or a letter, may only be stored for the way it looks next to that. If it
-    // isn't, the nearest thing in the same cube tells its light far better than the coarse light of the
-    // air, which made dark and pale checks beside stored places.
-    a[one]=-1.;
-    int two=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,two,n[two]>0.,got)) return known;
-    int last=3-one-two;
-    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,last,n[last]>0.,got)) return known;
     return 0.;
   }
   float fineLight(vec3 p,vec3 n,out vec4 got){

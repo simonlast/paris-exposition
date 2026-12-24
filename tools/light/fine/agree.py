@@ -148,16 +148,19 @@ def main(folder, x, z, out, count=15_000_000):
     D = asked(store, a[even], n1[even], first[even], order[even][:, [1, 0, 2]])
     join = lambda s, t: {k: np.concatenate([s[k], t[k]]) for k in s}
     pick = lambda s, k: {key: v[k] for key, v in s.items()}
-    A, B = join(A, pick(A, even)), join(B, D)
-    place, side = np.concatenate([a, a[even]]), np.concatenate([n1, n1[even]])
+    # What is drawn may stand a finger off what was traced, and ask the cube or the slice next to that.
+    off = rng.choice([-0.02, 0.02], len(a))[:, None]
+    near_ = asked(store, a + off * n1, n1, first)
+    A, B = join(join(A, pick(A, even)), A), join(join(B, D), near_)
+    place, side = np.concatenate([a, a[even], a]), np.concatenate([n1, n1[even], n1])
     miss = (A['tile'] < 0) | (B['tile'] < 0)
     same = (A['tile'] == B['tile']) & (A['layer'] == B['layer']) & (A['x'] == B['x']) & (A['z'] == B['z'])
     k = np.flatnonzero(~miss & ~same)
     tell(len(a), 'pairs,', len(k), 'at borders,', round(100 * miss.mean(), 3), '% without light')
     A, B, place, side = pick(A, k), pick(B, k), place[k], side[k]
-    # Of those two ways of facing the first one is right, and the second follows it.
+    # Of those the first answer is right, and the second follows it.
     turned = k >= len(a)
-    count = BORDER * np.where(turned, 0.4 * np.append(np.ones(len(a)), less[even])[k], 1)
+    count = BORDER * np.concatenate([np.ones(len(a)), 0.4 * less[even], np.full(len(a), 0.3)])[k]
     jump = read(store, A) - read(store, B)
     tell('jumps over .1 .2 .5 stops', *(round(100 * (np.abs(jump) > s).mean(), 1) for s in (0.1, 0.2, 0.5)), '%')
     spots = Spots([A, B])
