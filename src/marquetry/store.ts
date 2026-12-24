@@ -12,6 +12,8 @@ import { across } from './sheet.ts'
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker. */
   steps?: (s: number, by?: number) => Promise<Piece[]>
+  /** Where the shape lies in a library, if it came from one. */
+  where?: number[]
 }
 export type Shape = Pieces & {
   source: Source
@@ -194,6 +196,8 @@ export function storeOf(
     use,
     leave,
     load,
+    bring,
+    present,
     /**
      * How many times coarser everything has to be, as what is in view does not fit.
      * That is better than a view where some of it is far too coarse.
@@ -467,6 +471,29 @@ export function storeOf(
     store.reader?.turned(shape, step)
     asked.push({ shape: shape as Inner, step, by, call: calls })
     askUnder(shape as Inner, step, by)
+  }
+  /**
+   * Ask for steps before any view misses them, such as those that a first view is known to need.
+   * They wait for as long as it takes.
+   */
+  function bring(steps: (shape: Shape) => number[] | undefined) {
+    for (const shape of shapes)
+      for (const step of (!shape.gone && steps(shape)) || []) {
+        if (shape.state[step] || !(step < shape.state.length)) continue
+        shape.state[step] = 1
+        store.reader?.turned(shape, step)
+        // The simpler ones first.
+        asked.push({ shape, step, by: 1 + 1 / (1 + step), call: Infinity })
+      }
+  }
+  /** What is there of each shape beyond its simplest pieces. */
+  function present(): { shape: Shape; steps: number[] }[] {
+    return shapes
+      .filter(({ gone }) => !gone)
+      .map((shape) => ({
+        shape,
+        steps: [...shape.here.keys()].filter((s) => shape.here[s]),
+      }))
   }
   // What stands beside it has to come first. Nobody else may ask for that: it can be
   // behind something, or out of view.

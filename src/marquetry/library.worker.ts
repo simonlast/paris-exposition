@@ -1,5 +1,6 @@
 import { reader, readPieces, ready, type Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
+import { readFirst } from './first.ts'
 import { openLibrary } from './library.ts'
 import { wishes } from './wishes.ts'
 
@@ -7,8 +8,10 @@ import { wishes } from './wishes.ts'
 // the vertices on to the card.
 
 /** The first file and the addresses of all, then what to read and what to fetch ahead. */
+// With `waits`, a file with what the first view needs comes too, or word that it won't.
 export type Ask =
-  | { files: string[]; first: Uint8Array<ArrayBuffer> }
+  | { files: string[]; first: Uint8Array<ArrayBuffer>; waits: boolean }
+  | { given: Uint8Array<ArrayBuffer> | undefined }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   | { id: number; by: number }
   | { ahead: number }
@@ -34,17 +37,23 @@ async function ahead(bytes: number) {
     bytes -= (await answer.arrayBuffer()).byteLength
   }
 }
+let give = (_: Uint8Array<ArrayBuffer> | undefined) => {}
+const given = new Promise<Uint8Array<ArrayBuffer> | undefined>((done) => (give = done)).then(
+  (bytes) => bytes && readFirst(bytes).blocks,
+)
 self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('files' in data) {
     ;({ files } = data)
-    const { first } = data
+    const { first, waits } = data
     library = openLibrary(async (i) => (i ? fetched(files[i]) : first), {
       keep: 128e6,
       spans: (i, from, to) => fetched(files[i], [from, to]),
       unpack: unpackSmall,
+      given: waits ? given : undefined,
     })
     return
   }
+  if ('given' in data) return give(data.given)
   if ('ahead' in data) return void ahead(data.ahead).catch(() => {})
   const { id, by } = data
   if ('step' in data) {

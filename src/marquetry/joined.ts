@@ -10,6 +10,7 @@ import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
+import type { Steps } from './first.ts'
 import { storeOf, type Shape } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
@@ -2499,6 +2500,15 @@ export function joinParts(
     travel,
     /** What the shapes in pieces take on the card. */
     store: () => store,
+    /** Takes steps of shapes from a library before any view asks for them (first.ts). */
+    async bring(steps: Steps) {
+      if (!store) return
+      store.bring(({ source }) => source.where && steps.get(source.where[0]))
+      while (store.waits()) {
+        store.load(32e6, 20)
+        await new Promise((done) => setTimeout(done, 4))
+      }
+    },
     /** Tell where the eye is about to go, so that what it needs there comes on the way. */
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }

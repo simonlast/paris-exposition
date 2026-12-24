@@ -29,7 +29,7 @@ import {
   type Flight,
 } from './flight'
 import { el } from './icons'
-import { departure, findMatch, type Match } from './matches'
+import { departure, findMatch, photoPath, type Match } from './matches'
 import {
   approach,
   dist,
@@ -143,6 +143,7 @@ function nearest() {
 // Someone may open this photograph next.
 let resting = 0
 function foresee(m: Match) {
+  new Image().src = photoPath(m)
   void draw?.foresee(viewOf(m))
 }
 const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
@@ -346,6 +347,8 @@ window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
   renderTime = -1e4,
+  // Frames since the photograph is there and the ring turns beside it.
+  rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
   settling = 0
 function frame(time: number) {
@@ -372,8 +375,12 @@ function frame(time: number) {
       // only when asked, so that must not be lost, or its pictures stay as they opened.
       const news = dirty
       dirty = false
-      draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
-      if (matched && document.body.classList.contains('unready') && draw.shown()) {
+      const waits = matched && document.body.classList.contains('unready')
+      // The first picture of a place can hold the page. Both have to be on the screen by then.
+      rings = waits && plates.there() ? rings + 1 : 0
+      if (waits && rings < 3) dirty = true
+      else draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
+      if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
         // Most go on to the next one.
         foresee(plates.step(1))

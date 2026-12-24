@@ -131,7 +131,7 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""'
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""\nexport const later = ""\nexport const first = ""'
       // One after the other, as each takes much memory. One that was stopped for lack of it has
       // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
@@ -168,7 +168,31 @@ export function library() {
             code !== 0 ? reject(Error('Could not list the ways to draw')) : resolve(),
           )
         })
-      const { files: squares, shaders } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
+      // The list goes with the shapes. Without it a page finds out by itself.
+      const firsts = () => {
+        const own = join(folder, 'first')
+        const [file] = existsSync(own) ? readdirSync(own).filter((file) => file.endsWith('.bin')) : []
+        return file && join(own, file)
+      }
+      if (
+        !near &&
+        !process.env.WITHOUT_SHADE &&
+        !process.env.WITHOUT_WAYS &&
+        !process.env.WITHOUT_FIRST &&
+        !firsts()
+      )
+        await new Promise((resolve, reject) => {
+          const child = fork(join(root, 'tools/makeFirst.mjs'), {
+            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1', WITHOUT_FIRST: '1' },
+          })
+          child.on('exit', (code) =>
+            code !== 0 ? reject(Error('Could not list what the first view needs')) : resolve(),
+          )
+        })
+      const first = process.env.WITHOUT_FIRST ? undefined : firsts()
+      const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
+      // While the ways are listed, no page may wait for an old list.
+      if (process.env.WITHOUT_WAYS) delete texts.later
       const drawn = squares.map((file) => 'shade/' + file)
       const files = readdirSync(folder)
         .filter((file) => file.endsWith('.bin'))
@@ -203,13 +227,20 @@ export function library() {
         )
       }
       return (
-        (shaders
-          ? `import shaders from ${JSON.stringify(join(folder, 'shade', shaders) + '?url&no-inline')}\n`
-          : 'const shaders = ""\n') +
+        ['shaders', 'later']
+          .map((name) =>
+            texts[name]
+              ? `import ${name} from ${JSON.stringify(join(folder, 'shade', texts[name]) + '?url&no-inline')}\n`
+              : `const ${name} = ""\n`,
+          )
+          .join('') +
+        (first
+          ? `import first from ${JSON.stringify(first + '?url&no-inline')}\n`
+          : 'const first = ""\n') +
         urls.map((url, i) => (away[i] ? '' : `import u${i} from ${url}\n`)).join('') +
         `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
-        'export { shaders }\n' +
+        'export { shaders, later, first }\n' +
         `export const shade = [${drawn.map((_, i) => 'u' + (files.length + lean.length + i))}]`
       )
     },
