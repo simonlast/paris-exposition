@@ -21,26 +21,39 @@ export type Roll = {
   many: Int32Array
 }
 
-// Have a property tell when it is given another value.
-export function watch<K extends string>(
-  of: Record<K, unknown>,
-  name: K,
-  tell: (before: unknown) => void,
-) {
-  const before = Object.getOwnPropertyDescriptor(of, name)
-  let value = of[name]
-  Object.defineProperty(of, name, {
+type Tell = (before: unknown) => void
+// One way in and out for each name, the same for all objects. With ways of its own an object
+// is laid out by itself, which takes over a kilobyte for each of tens of thousands.
+const ways = new Map<string, { value: symbol; tells: symbol; way: PropertyDescriptor }>()
+function wayOf(name: string) {
+  let known = ways.get(name)
+  if (known) return known
+  const [value, tells] = [Symbol(name), Symbol('who hears of ' + name)]
+  type Any = Record<symbol, unknown>
+  const way: PropertyDescriptor & ThisType<Any> = {
     configurable: true,
     enumerable: true,
-    get: () => value,
-    set(next) {
-      const was = value
-      value = next
-      // Two may watch one object.
-      before?.set?.call(of, next)
-      if (next !== was) tell(was)
+    get() {
+      return this[value]
     },
-  })
+    set(next) {
+      const was = this[value]
+      this[value] = next
+      if (next !== was) for (const tell of this[tells] as Tell[]) tell(was)
+    },
+  }
+  ways.set(name, (known = { value, tells, way }))
+  return known
+}
+
+// Have a property tell when it is given another value. Several may watch one object.
+export function watch<K extends string>(of: Record<K, unknown>, name: K, tell: Tell) {
+  const { value, tells, way } = wayOf(name)
+  const own = of as Record<symbol, unknown>
+  if (own[tells]) return void (own[tells] as Tell[]).push(tell)
+  own[value] = of[name]
+  own[tells] = [tell]
+  Object.defineProperty(of, name, way)
 }
 
 export function roster() {
