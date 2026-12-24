@@ -452,7 +452,11 @@ function read(
   const { vertexShader, fragmentShader, uniforms } = T.ShaderLib.physical
   const shader = { vertexShader, fragmentShader, uniforms: T.UniformsUtils.clone(uniforms), defines: {} }
   m.onBeforeCompile(shader as never, renderer)
-  const v = statements(shader.vertexShader, flags, unset)
+  // A shader for several always has the colours of the corners from three.js (useShared), so
+  // one that names them itself would name them twice.
+  const v = statements(shader.vertexShader, flags, unset).filter(
+    (line) => !/^attribute vec[34] color ?;$/.test(line),
+  )
   // Pixels do not know whether a tone came from the vertices or from the copy.
   if (colour) flags.set('USE_COLOR', '')
   const f = statements(shader.fragmentShader, flags, unset)
