@@ -37,9 +37,13 @@ export interface Switches {
   // How many corners a view may have at first, and how many pieces.
   corners?: number
   pieces?: number
+  // For timing: `dull=<name of a material>` set to true lays that finish on in one colour, the
+  // same dots with next to no work. `dull=unnamed` takes those without a name, `dull=all` all.
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }
 /** Cutting also runs in workers, which have no window. */
 export const probe =
   typeof window === 'undefined' ? undefined : (window as { renderProbe?: Switches }).renderProbe
+/** Finishes to lay on in one colour, for timing. */
+export const dull = Object.keys(probe ?? {}).flatMap((k) => (k.startsWith('dull=') ? [k.slice(5)] : []))

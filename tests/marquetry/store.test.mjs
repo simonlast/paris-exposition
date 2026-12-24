@@ -306,6 +306,63 @@ test('What stands around keeps enough to turn to, even where the view fills ever
   assert.ok(store.read + store.around <= limit)
 })
 
+test('Views that take turns do not fill a store in vain, over and over', async () => {
+  const sent = async (moves) => {
+    const limit = 2 ** 20
+    const store = storeOf(card(), 31, limit, true)
+    const steps = []
+    for (let i = 0; i < 24; i++) {
+      const shape = await store.add(head.slice(), inMemory)
+      for (let s = 0; s < shape.bytes.length; s++) steps.push({ shape, s, bytes: shape.bytes[s] })
+    }
+    // The first are seen, some more of those in every second answer. Then come steps that are held
+    // by something that nobody counts, and all others stand around.
+    let all = 0
+    for (const one of steps) {
+      one.at = all / limit
+      all += one.bytes
+    }
+    const seen = steps.filter(({ at }) => at < 0.5),
+      more = steps.filter(({ at }) => at >= 0.5 && at < 0.54),
+      kept = new Set(steps.filter(({ at }) => at >= 0.54 && at < 0.68)),
+      others = steps.filter(({ at }) => at >= 0.68 && at < 1.2)
+    others.forEach((one, i) => (one.wide = 1 + Math.floor((8 * i) / others.length)))
+    const by = new Map(steps.map((one) => [one.shape.number * 1000 + one.s, one]))
+    const notchOfWide = () => Math.round(Math.log(store.wide) / Math.log(1.5))
+    let heard = 0
+    const sum = (list) => list.reduce((n, { bytes }) => n + bytes, 0)
+    store.reader = {
+      moved() {},
+      turned() {},
+      uses(shape, s) {
+        const one = by.get(shape.number * 1000 + s)
+        return one.at < 0.54 || kept.has(one) || one.wide > notchOfWide()
+      },
+      heard: () => heard,
+      wants() {
+        const above = new Float64Array(notches + 1),
+          around = new Float64Array(notches + 1)
+        above[notches] = sum(seen) + (heard % 2 ? sum(more) : 0)
+        for (const { wide, bytes } of others) around[wide] += bytes
+        return { above, floor: 1, around, place: moves ? heard : 0 }
+      },
+    }
+    let before = 0
+    for (let k = 0; k < 1600; k++) {
+      if (k === 800) before = store.sent
+      if (k % 10 === 0) heard++
+      for (const { shape, s } of [...seen, ...more, ...kept]) store.ask(shape, s, 3)
+      for (const { shape, s, wide } of others) if (wide > notchOfWide()) store.ask(shape, s, 2)
+      store.load(4e6)
+    }
+    return store.sent - before
+  }
+  const [standing, walking] = [await sent(false), await sent(true)]
+  // Whoever walks on gets another try each time, as the next place may fit better.
+  assert.ok(walking > 2 ** 20, `${walking} bytes`)
+  assert.equal(standing, 0)
+})
+
 test('pieces that a worker hands over leave the page once they are on the card', async () => {
   for (const onCard of [true, false]) {
     const store = storeOf(card(), 31, 512 * 2 ** 20)
