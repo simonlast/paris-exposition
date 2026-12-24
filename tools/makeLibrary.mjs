@@ -292,6 +292,7 @@ const used = [
   ]),
 ].filter((file) => !draws.has(file))
 // A list without the fair would call its shapes and shadows up to date for ever.
-if (!used.includes('src/cours/index.ts')) throw Error('The files that the shapes come from are not known')
+if (!used.includes('src/cours/index.ts'))
+  throw Error('The files that the shapes come from are not known')
 writeFileSync(list, JSON.stringify(Object.fromEntries(used.map((file) => [file, digestOf(file)]))))
 process.exit()
