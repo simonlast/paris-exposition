@@ -30,12 +30,16 @@ const patches = {
     'renderer.render(quad, screen);globalThis.drawn={renderer,target,shade,quad,screen}',
   ],
   'src/world.ts': ['const stops = lens', 'globalThis.air=air;const stops = lens'],
-  // Below minus one, a finish tells how much it glows by itself.
+  // Below minus one, a finish tells how much it glows by itself, and below that which way it
+  // faces, with every fold and grain that is drawn.
   'src/renderer/air.ts': [
     'if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;',
     `if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;
        #if defined(STANDARD) || defined(LAMBERT)
        if(smoke<-1.5) outgoingLight=totalEmissiveRadiance;
+       if(smoke<-2.5) outgoingLight=normal*.5+.5;
+       #else
+       if(smoke<-2.5) outgoingLight=vec3(.5);
        #endif`,
   ],
   // The light that is there already must not get in the way.
@@ -109,22 +113,25 @@ async function plate(id) {
   const { picture: before } = await page.evaluate(([v, l]) => window.locate(v, l), [view, size])
   writeFileSync(join(folder, id + '-before.jpg'), Buffer.from(before.split(',')[1], 'base64'))
   const parts = {}
-  for (const [name, smoke, which] of [
+  // The first three are read from one drawing.
+  for (const [name, smoke, which, again] of [
     ['full', 0, 'target'],
-    ['far', 0, 'shade'],
+    ['far', 0, 'shade', true],
+    ['fine', 0, 'depth', true],
     ['paint', -1, 'target'],
     ['half', -0.5, 'target'],
     ['glow', -2, 'target'],
+    ['facing', -3, 'target'],
   ]) {
     parts[name] = await page.evaluate(
-      ([smoke, which, v, l]) => {
+      ([smoke, which, again, v, l]) => {
         const { smoke: air } = globalThis.air.uniforms
         const was = air.value
         air.value = smoke
-        window.locate(v, l)
+        if (!again) window.locate(v, l)
         air.value = was
         const { renderer, quad, screen, ...maps } = globalThis.drawn
-        const map = maps[which]
+        const map = which === 'depth' ? maps.target : maps[which]
         const { width: w, height: h } = map
         const copy = (globalThis.copy ??= Object.assign(
           new quad.constructor(
@@ -135,13 +142,13 @@ async function plate(id) {
               depthWrite: false,
               vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
               fragmentShader:
-                'uniform sampler2D a;void main(){gl_FragColor=texelFetch(a,ivec2(gl_FragCoord.xy),0);}',
+                'uniform highp sampler2D a;void main(){gl_FragColor=texelFetch(a,ivec2(gl_FragCoord.xy),0);}',
             }),
           ),
           { frustumCulled: false },
         ))
         const out = new map.constructor(w, h, { type: 1015, depthBuffer: false })
-        copy.material.uniforms.a.value = map.texture
+        copy.material.uniforms.a.value = which === 'depth' ? map.depthTexture : map.texture
         renderer.setRenderTarget(out)
         renderer.render(copy, screen)
         const all = new Float32Array(w * h * 4)
@@ -154,25 +161,52 @@ async function plate(id) {
           text.push(btoa(String.fromCharCode(...bytes.subarray(i, i + 24576))))
         return { w, h, ray: map.ray, text: text.join('') }
       },
-      [smoke, which, view, size],
+      [smoke, which, !!again, view, size],
     )
   }
   const { w, h } = parts.far
   const of = (name) => new Float32Array(Buffer.from(parts[name].text, 'base64').buffer)
   const full = of('full'),
     far = of('far'),
+    fine = of('fine'),
     paint = of('paint'),
     half = of('half'),
-    glow = of('glow')
+    glow = of('glow'),
+    facing = of('facing')
   // Top row first: one over the distance along the view, and for a leaf the page's own shading.
   const out = new Float32Array(w * h * 2)
+  // The page keeps distance in steps of a centimetre or two. The depth it draws with is far
+  // finer, and one over the distance follows from it along a straight line.
+  let n = 0,
+    a = 0,
+    b = 0,
+    aa = 0,
+    ab = 0
+  for (let i = 0; i < fine.length; i += 4)
+    if (far[i + 1] > 1 / 200) {
+      n++
+      a += fine[i]
+      b += far[i + 1]
+      aa += fine[i] ** 2
+      ab += fine[i] * far[i + 1]
+    }
+  const slope = (n * ab - a * b) / (n * aa - a * a),
+    start = (b - slope * a) / n
+  // How it faces, to the right, up and towards the eye, and then its paint.
+  const turned = new Int8Array(w * h * 6)
   const grey = (a, i) => 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2]
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = 4 * ((h - 1 - y) * w + x),
         o = 2 * (y * w + x)
       const leaf = paint[i + 1] > paint[i] * 1.04 && paint[i + 1] > paint[i + 2] * 1.25
-      out[o] = far[i + 1]
+      const exact = slope * fine[i] + start
+      out[o] = Math.abs(exact - far[i + 1]) < 0.002 * far[i + 1] ? exact : far[i + 1]
+      for (let k = 0; k < 3; k++) {
+        const at = 6 * (y * w + x) + k
+        turned[at] = Math.round(127 * Math.max(-1, Math.min(1, facing[i + k] * 2 - 1)))
+        turned[at + 3] = Math.round(127 * Math.max(0, Math.min(1, paint[i + k])))
+      }
       // What stays the same at half the paint, such as water, comes ready lit, and so does
       // what glows more than it is lit.
       const ready =
@@ -181,6 +215,7 @@ async function plate(id) {
       out[o + 1] = ready ? -2 : leaf ? grey(full, i) / Math.max(grey(paint, i), 0.01) : -1
     }
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))
+  writeFileSync(join(folder, id + '.turned'), Buffer.from(turned.buffer))
   const { fov, shift = 0 } = view
   const tall = 2 * Math.tan((fov * Math.PI) / 360)
   writeFileSync(
