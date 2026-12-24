@@ -276,7 +276,9 @@ const used = [
       // From the root on, as the whole fair may lie in a folder of such a name.
       .filter((file) => !/node_modules|\.test/.test(file)),
     ...[...fetched].filter((file) => file !== 'public/' && existsSync(join(root, file))),
-    ...['cut', 'measure', 'file', 'shape', 'library'].map((name) => `src/marquetry/${name}.ts`),
+    ...['cut', 'exposed', 'likeness', 'measure', 'file', 'shape', 'library'].map(
+      (name) => `src/marquetry/${name}.ts`,
+    ),
     'src/fair.ts',
     'src/matches.ts',
     ...['cutBefore', 'library', 'libraryPage', 'light', 'makeLibrary', 'pieces', 'shapes'].map(
@@ -286,6 +288,7 @@ const used = [
   ]),
 ].filter((file) => !draws.has(file))
 // A list without the fair would call its shapes and shadows up to date for ever.
-if (!used.includes('src/cours/index.ts')) throw Error('The files that the shapes come from are not known')
+if (!used.includes('src/cours/index.ts'))
+  throw Error('The files that the shapes come from are not known')
 writeFileSync(list, JSON.stringify(Object.fromEntries(used.map((file) => [file, digestOf(file)]))))
 process.exit()
