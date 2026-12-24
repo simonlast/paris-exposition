@@ -19,7 +19,7 @@ BOUNCES = 6
 LEAVES = .4
 def load(keep):
     global tris, albedo, leaf, scene
-    k = np.load(keep)
+    k = np.load(keep) if isinstance(keep, str) else keep
     tris = np.memmap(SRC + '/positions.bin', 'f4', 'r').reshape(-1, 3, 3)[k]
     albedo = np.memmap(SRC + '/colours.bin', 'u1', 'r').reshape(-1, 3)[k].astype('f4') / 255
     leaf = np.memmap(SRC + '/leaves.bin', 'u1', 'r')[k]

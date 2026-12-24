@@ -122,16 +122,18 @@ def disc(job):
         d = S + (r * np.cos(b))[:, None] * side + (r * np.sin(b))[:, None] * rise
         e += C.scene.run((p + a[:, :1] * u + a[:, 1:] * v).astype('f4'), d.astype('f4'), query='OCCLUDED') < 0
     return e / rays
-def edges(out, FINE=29, rays=48):
+def edges_of(z, FINE=29, rays=48, only=None):
     """The sun again, four times finer, where the edge of a shadow crosses a tile."""
-    z = dict(np.load(out)); s = z['T'][..., 0].astype('f4'); way = z['ids'] % 6
-    crossed = (s.max((1, 2)) - s.min((1, 2)) > .04); k = np.flatnonzero(crossed); t = time.time()
+    z = dict(z); s = z['T'][..., 0].astype('f4')
+    crossed = (s.max((1, 2)) - s.min((1, 2)) > .04) & (True if only is None else only); k = np.flatnonzero(crossed); t = time.time()
+    if not len(k): z['crossed'], z['sun'] = k, np.zeros((0, FINE, FINE), 'u1'); return z
     at, nn, ok = spots(z['ids'][k], z['dims'], z['lo'], float(z['h']), FINE); sees = ok & (nn @ S > .02)
     p, n = at[sees] + nn[sees] * .012, nn[sees]; wide = float(z['h']) / 4
     with mp.get_context('fork').Pool(4) as pool: e = np.concatenate(pool.map(disc, [(p[a:a + 20000], n[a:a + 20000], wide, a, rays) for a in range(0, len(p), 20000)], chunksize=1))
     T = np.zeros((len(ok), 1), 'f4'); T[sees, 0] = e; T = spread(T.reshape(-1, FINE, FINE, 1), ok.reshape(-1, FINE, FINE), 20)[..., 0]
     print('edges cross', len(k), 'of', len(s), 'tiles,', len(p), 'spots', round(time.time() - t), 's', flush=True)
-    z['crossed'], z['sun'] = k, (T * 255 + .5).astype('u1'); np.savez(out, **z)
+    z['crossed'], z['sun'] = k, (T * 255 + .5).astype('u1'); return z
+def edges(out): np.savez(out, **edges_of(np.load(out)))
 if __name__ == '__main__':
     keep, h, paths, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
     lo, hi = np.array(sys.argv[5:8], 'f4'), np.array(sys.argv[8:11], 'f4')

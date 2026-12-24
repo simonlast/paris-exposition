@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { arrive } from '../arrive.ts'
+import bounceGrid from '../bounceGrid.json'
+import type { FineSquare } from './fine.worker.ts'
 
 // The light of the walk, traced ahead on the surfaces themselves. The walking sun never
 // moves, so all that follows from it can be known beforehand: its shadows with their true
@@ -7,48 +9,89 @@ import { arrive } from '../arrive.ts'
 //
 // Space is cut in cubes. Each holds, for each of the six ways a face can look, at most one
 // tile of 8 x 8 spots. The outermost row of a tile lies on the first of the next, so the
-// card blends within one tile and no shape needs texture coordinates. One picture holds the
-// index of the cubes and, below it, the tiles: the root of the light in red, green and blue,
-// and the share of the sun in alpha. Where the edge of a shadow crosses a tile, the sun is
-// stored again four times finer. Those tiles come first, four to a block of 32 x 32, one in
-// each channel.
-export type FinePlace = {
-  lo: number[]
-  step: number
-  dims: number[]
-  width: number
-  height: number
-  first: number
-  top: number
-  edges: number
-  fine: number
-  ways: number
-}
+// card blends within one tile and no shape needs texture coordinates. Three layers lie over
+// each other, with a spot each 5, 10 and 20 cm. A finer tile is there only where it says
+// something that the coarser one does not, so a face asks the finest layer first and goes
+// down until one answers. tools/light/fine/layers.py writes them, a file for each square,
+// and squares come and go as one walks.
+
 // A study until the whole fair is traced: ?fine=NAME reads public/light/fine/NAME.
 export const fineName =
   typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('fine')
-let place: FinePlace | undefined
-export const fineUniforms = { fineMap: { value: null as T.Texture | null } }
+
+type Plan = {
+  origin: number[]
+  side: number
+  low: number
+  stops: number
+  /** The ground that was traced: x, z, x, z. */
+  within: number[]
+  /** Layer, place across and along, tiles, tiles with an edge of the sun, bytes. */
+  squares: number[][]
+}
+let plan: Plan | undefined
+
+// Blocks of 8 cubes, 12 to a square.
+const block = 8
+const wide = 12
+// How near the eye each layer is asked for. It is fetched some way ahead of that.
+const reach = [38, 85, 400]
+const ahead = 14
+// The pictures. Index: a texel for each square, then rows that squares take. Light: 512 tiles
+// a row. More: colour and direction of the same tiles, and below them the edges of the sun.
+const indexSize = [2048, 512]
+const lightSize = [4096, 4096]
+const moreSize = [4096, 4096]
+const squareRows = 4
+const hueRows = lightSize[1] / 8 / 2
+const edgeStart = hueRows * 4
+
+const picture = (
+  size: number[],
+  format: T.PixelFormat,
+  inside: T.PixelFormatGPU | null,
+  whole = false,
+) => {
+  const map = new T.DataTexture(null, size[0], size[1], format, whole ? T.UnsignedIntType : undefined)
+  if (inside) map.internalFormat = inside
+  map.magFilter = map.minFilter = whole ? T.NearestFilter : T.LinearFilter
+  map.unpackAlignment = 1
+  // Only its room is wanted. Squares fill it.
+  map.source.dataReady = false
+  map.needsUpdate = true
+  return map
+}
+export const fineUniforms = {
+  fineIndex: { value: null as T.Texture | null },
+  fineTiles: { value: null as T.Texture | null },
+  fineMore: { value: null as T.Texture | null },
+  /** Only the walk has the sun that this was traced with. A photograph has its own. */
+  fineOn: { value: 1 },
+}
+
+// The unit of the store is the open clear sky: ground of paint 1 under it alone has the
+// brightness 1. This is what such ground gets from the sky in the walk's own numbers.
+const luma = [0.2126, 0.7152, 0.0722]
+const skyNow = bounceGrid.sky.reduce((sum, v, i) => sum + v * luma[i], 0)
+export const fineUnit = 1.23 * skyNow
+
 // The sun in the air, kept only where something close by cuts it off: under a roof's edge,
 // between leaves, beside a wall. Open air holds nothing here, so no veil lies over the view.
 export type FineAir = { lo: number[]; size: number[]; dims: number[] }
 export let sunlitAir: (FineAir & { map: T.Data3DTexture }) | undefined
+
+const home = () => './light/fine/' + fineName
 export async function loadFine() {
   if (!fineName) return
-  const at = './light/fine/' + fineName
-  const [plan, light, box, air] = await Promise.all(
-    ['.json', '.bin', '-air.json', '.air'].map((end) => arrive(at + end)),
+  const [list, box, air] = await Promise.all(
+    ['/fine.json', '/air.json', '/air.bin'].map((end) => arrive(home() + end)),
   )
-  if (!plan.ok || !light.ok || !box.ok || !air.ok || !light.body)
-    throw Error('Cannot load the fine light')
-  place = (await plan.json()) as FinePlace
-  if (place.height > 8192) throw Error('The fine light is taller than a card can hold')
-  const bytes = new Uint8Array(
-    await new Response(light.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
-  )
-  const map = new T.DataTexture(bytes, place.width, place.height, T.RGBAFormat)
-  map.magFilter = map.minFilter = T.LinearFilter
-  map.needsUpdate = true
+  if (!list.ok) throw Error('Cannot load the fine light')
+  plan = (await list.json()) as Plan
+  fineUniforms.fineIndex.value = picture(indexSize, T.RGBAIntegerFormat, 'RGBA32UI', true)
+  fineUniforms.fineTiles.value = picture(lightSize, T.RGFormat, 'RG8')
+  fineUniforms.fineMore.value = picture(moreSize, T.RGBAFormat, 'RGBA8')
+  if (!box.ok || !air.ok) return
   const where = (await box.json()) as FineAir
   const [w, h, d] = where.dims
   const beams = new T.Data3DTexture(new Uint8Array(await air.arrayBuffer()), w, h, d)
@@ -57,38 +100,260 @@ export async function loadFine() {
   beams.unpackAlignment = 1
   beams.needsUpdate = true
   sunlitAir = { ...where, map: beams }
-  fineUniforms.fineMap.value = map
 }
+
+/** Free rows of a picture. */
+function rows(from: number, to: number) {
+  let free = [[from, to]]
+  return {
+    take(count: number) {
+      // The smallest gap that fits, so that large ones stay.
+      const fits = free.filter(([a, b]) => b - a >= count).sort((p, q) => p[1] - p[0] - (q[1] - q[0]))[0]
+      if (!fits) return -1
+      const at = fits[0]
+      fits[0] += count
+      free = free.filter(([a, b]) => b > a)
+      return at
+    },
+    give(at: number, count: number) {
+      if (!count) return
+      free.push([at, at + count])
+      free.sort((p, q) => p[0] - q[0])
+      free = free.reduce<number[][]>((all, [a, b]) => {
+        const last = all.at(-1)
+        if (last && last[1] === a) last[1] = b
+        else all.push([a, b])
+        return all
+      }, [])
+    },
+  }
+}
+
+type Held = {
+  at: number[]
+  /** Rows of the three pictures: where, and how many. */
+  index: number[]
+  light: number[]
+  edge: number[]
+  jobs: (() => void)[]
+  shown?: boolean
+}
+const key = (at: number[]) => at.join()
+
+/** Brings the squares around the visitor to the card, a little in each frame. */
+export function fineWalk(renderer: T.WebGLRenderer) {
+  if (!plan) return
+  const { origin, side, squares } = plan
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  const { state, properties } = renderer
+  const { fineIndex, fineTiles, fineMore } = fineUniforms
+  for (const { value } of [fineIndex, fineTiles, fineMore]) renderer.initTexture(value!)
+  const send = (map: T.Texture, x: number, y: number, w: number, h: number, data: ArrayBufferView) => {
+    const whole = map === fineIndex.value
+    const card = (properties.get(map) as { __webglTexture: WebGLTexture }).__webglTexture
+    state.bindTexture(gl.TEXTURE_2D, card)
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+    const format = whole ? gl.RGBA_INTEGER : map === fineTiles.value ? gl.RG : gl.RGBA
+    gl.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      x,
+      y,
+      w,
+      h,
+      format,
+      whole ? gl.UNSIGNED_INT : gl.UNSIGNED_BYTE,
+      data,
+    )
+  }
+  send(fineIndex.value!, 0, 0, indexSize[0], squareRows, new Uint32Array(indexSize[0] * squareRows * 4))
+  const room = {
+    index: rows(squareRows, indexSize[1]),
+    light: rows(0, lightSize[1] / 8),
+    edge: rows(0, (moreSize[1] - edgeStart) / 32),
+  }
+  const worker = new Worker(new URL('./fine.worker.ts', import.meta.url), { type: 'module' })
+  const held = new Map<string, Held>()
+  const asked = new Set<string>()
+  const wide_ = (layer: number) => side * 2 ** layer * block * wide
+  const far = ([layer, x, z]: number[], ex: number, ez: number) => {
+    const w = wide_(layer)
+    const dx = Math.max(origin[0] + x * w - ex, ex - origin[0] - (x + 1) * w, 0)
+    const dz = Math.max(origin[2] + z * w - ez, ez - origin[2] - (z + 1) * w, 0)
+    return Math.hypot(dx, dz)
+  }
+  const mark = ({ at, index, light, edge }: Held, told?: FineSquare) => {
+    const place = squareAt(at)
+    send(
+      fineIndex.value!,
+      place % indexSize[0],
+      Math.floor(place / indexSize[0]),
+      1,
+      1,
+      told
+        ? new Uint32Array([
+            index[0] * indexSize[0] + 1,
+            light[0] * 512,
+            Math.max(0, edge[0]) * 512,
+            told.ground | (told.high << 12) | (edge[0] < 0 ? 1 << 24 : 0),
+          ])
+        : new Uint32Array(4),
+    )
+  }
+  const leave = (one: Held) => {
+    if (one.shown) mark(one)
+    room.index.give(one.index[0], one.index[1])
+    room.light.give(one.light[0], one.light[1])
+    if (one.edge[0] >= 0) room.edge.give(one.edge[0], one.edge[1])
+    held.delete(key(one.at))
+  }
+  let eye = [0, 0],
+    wanted = 0
+  worker.onmessage = ({ data }: MessageEvent<FineSquare & { failed?: string }>) => {
+    asked.delete(key(data.at))
+    if (data.failed) return console.warn('Light of a place is missing', data.failed)
+    const counts = {
+      index: data.index.length / 4 / indexSize[0],
+      light: Math.ceil(data.tiles / 512),
+      edge: Math.ceil(data.edges / 512),
+    }
+    const take = (part: keyof typeof room) => {
+      if (!counts[part]) return [0, 0]
+      for (;;) {
+        const at = room[part].take(counts[part])
+        if (at >= 0) return [at, counts[part]]
+        // Whatever lies farther off than this makes room for it.
+        const [last] = [...held.values()].sort((a, b) => gap(b) - gap(a))
+        if (!last || gap(last) <= gap(data)) return [-1, 0]
+        leave(last)
+      }
+    }
+    const gap = ({ at }: { at: number[] }) => far(at, eye[0], eye[1]) / reach[at[0]]
+    const index = take('index'),
+      light = index[0] < 0 ? index : take('light')
+    if (light[0] < 0) {
+      if (index[0] >= 0) room.index.give(index[0], index[1])
+      return
+    }
+    window.dispatchEvent(new Event('picture'))
+    // Without room for its sharp edges a square still has the sun at every spot.
+    const one: Held = { at: data.at, index, light, edge: take('edge'), jobs: [] }
+    one.jobs.push(() => send(fineIndex.value!, 0, index[0], indexSize[0], index[1], data.index))
+    for (let row = 0; row < light[1]; row += 16) {
+      const n = Math.min(16, light[1] - row)
+      one.jobs.push(() => {
+        const part = data.light.subarray(row * 65536, (row + n) * 65536)
+        send(fineTiles.value!, 0, (light[0] + row) * 8, 4096, n * 8, part)
+        for (let i = row; i < row + n; i++) {
+          const at = light[0] + i
+          const hue = data.hue.subarray(i * 32768, (i + 1) * 32768)
+          send(fineMore.value!, (at % 2) * 2048, (at >> 1) * 4, 2048, 4, hue)
+        }
+      })
+    }
+    for (let row = 0; row < one.edge[1]; row += 2) {
+      const n = Math.min(2, one.edge[1] - row)
+      one.jobs.push(() => {
+        const part = data.edge.subarray(row * 524288, (row + n) * 524288)
+        send(fineMore.value!, 0, edgeStart + (one.edge[0] + row) * 32, 4096, n * 32, part)
+      })
+    }
+    one.jobs.push(() => {
+      mark(one, data)
+      one.shown = true
+    })
+    held.set(key(data.at), one)
+  }
+  const base = new URL(home() + '/', location.href).href
+  return {
+    /** Before each frame. Sends at most about a megabyte, or all of it at once behind the poster. */
+    follow(x: number, z: number, all = false) {
+      eye = [x, z]
+      for (const one of held.values()) if (far(one.at, x, z) > reach[one.at[0]] + ahead * 2.5) leave(one)
+      // The coarse layers first: they answer for everything while the finer ones come.
+      if (asked.size < 4) {
+        const next = squares
+          .filter((s) => far(s, x, z) < reach[s[0]] + ahead)
+          .filter((s) => !held.has(key(s.slice(0, 3))) && !asked.has(key(s.slice(0, 3))))
+          .sort((a, b) => b[0] - a[0] || far(a, x, z) - far(b, x, z))
+        const now = next.slice(0, 4 - asked.size)
+        wanted = next.length - now.length
+        for (const s of now) {
+          const at = s.slice(0, 3)
+          asked.add(key(at))
+          worker.postMessage({ at, url: `${base}${at.join('-')}.fine`, row: indexSize[0] })
+        }
+      }
+      for (const one of held.values())
+        while (one.jobs.length) {
+          one.jobs.shift()!()
+          if (!all) return void (one.jobs.length && window.dispatchEvent(new Event('picture')))
+        }
+    },
+    /** Whether something is still on its way. */
+    waits: () => wanted + asked.size + [...held.values()].filter((one) => !one.shown).length,
+    end: () => worker.terminate(),
+  }
+}
+
+// Each layer has its own part of the first rows of the index: 64 x 64, 64 x 32 and 64 x 32 squares.
+const across = 64
+const firstSquare = [0, 4096, 6144]
+const squareAt = ([layer, x, z]: number[]) => firstSquare[layer] + z * across + x
 
 const f = (v: number) => v.toFixed(4)
 export function fineGLSL() {
-  if (!place) return ''
-  const { lo, step, dims, width, height, first, top, edges, fine, ways } = place
-  const size = dims.map((n) => n * 7 * step)
+  if (!plan) return ''
+  const { origin, side, low, stops, within } = plan
   return `
   #define FINE
-  uniform highp sampler2D fineMap;
-  // The mean direction of that light along the face, and where none is stored nothing.
+  uniform highp usampler2D fineIndex;
+  uniform highp sampler2D fineTiles;
+  uniform highp sampler2D fineMore;
+  uniform float fineOn;
+  // The mean direction of the light along the face.
   vec3 fineWay=vec3(0.);
-  bool fineTile(vec3 p,int axis,bool ahead,out vec4 got){
+  int fineCount(uint v){
+    v=v-((v>>1)&0x55555555u);
+    v=(v&0x33333333u)+((v>>2)&0x33333333u);
+    return int((((v+(v>>4))&0x0f0f0f0fu)*0x01010101u)>>24);
+  }
+  uvec4 fineTexel(int at){ return texelFetch(fineIndex,ivec2(at&${indexSize[0] - 1},at>>${Math.log2(indexSize[0])}),0); }
+  bool fineTile(int layer,vec3 p,int axis,bool ahead,out vec4 got){
     got=vec4(0.);
-    fineWay=vec3(0.);
-    vec3 r=(p-vec3(${lo.map(f)}))*${f(1 / (7 * step))};
-    ivec3 c=ivec3(floor(r));
-    int i=((c.x*${dims[1]}+c.y)*${dims[2]}+c.z)*6+axis*2+int(ahead);
-    ivec3 t=ivec3(texelFetch(fineMap,ivec2(i%${width},i/${width}),0).rgb*255.+.5);
-    int k=t.r+256*t.g+65536*t.b;
-    if(k==0) return false;
-    k--;
+    // A little behind the face, so that one on the border of two cubes has one home.
+    vec3 q=p;
+    q[axis]+=ahead ? -.012 : .012;
+    vec3 r=(q-vec3(${origin.map(f)}))*(${f(1 / side)}/float(1<<layer));
+    ivec3 c=ivec3(floor(r)),b=c>>3;
+    int sx=b.x/${wide},sz=b.z/${wide};
+    if(sx<0||sz<0||sx>=${across}||sz>=(layer==0 ? 64 : 32)) return false;
+    uvec4 s=fineTexel((layer==0 ? 0 : ${firstSquare[1]}+(layer-1)*${firstSquare[2] - firstSquare[1]})+sz*${across}+sx);
+    if(s.x==0u) return false;
+    int y=b.y-int(s.w&4095u),high=int((s.w>>12)&4095u);
+    if(y<0||y>=high) return false;
+    int i=(((b.x-sx*${wide})*high+y)*${wide}+b.z-sz*${wide})*6+axis*2+int(ahead);
+    int from=int(s.x)-1;
+    int slot=int(fineTexel(from+(i>>2))[i&3]);
+    if(slot==0) return false;
+    int bit=((c.x&7)*8+(c.y&7))*8+(c.z&7);
+    uvec4 w=fineTexel(from+${(wide * wide * 6) / 4}*high+(slot-1)*16+(bit>>5));
+    uint flag=1u<<uint(bit&31);
+    if((w.x&flag)==0u) return false;
+    int k=int(s.y+w.y)+fineCount(w.x&(flag-1u));
     r-=vec3(c);
     vec2 spot=axis==0 ? r.yz : axis==1 ? r.xz : r.xy;
-    vec2 at=vec2(k%${width / 8},k/${width / 8})*8.+vec2(.5,${f(first + 0.5)})+7.*spot;
-    got=textureLod(fineMap,at/vec2(${f(width)},${f(height)}),0.);
-    got.rgb*=got.rgb*${f(top)};
-    fineWay=textureLod(fineMap,(at+vec2(0.,${f(ways - first)}))/vec2(${f(width)},${f(height)}),0.).rgb*2.008-1.008;
-    if(k<${edges}){
-      ivec2 block=ivec2((k/4)%${width / 32},(k/4)/${width / 32})*32+ivec2(0,${fine});
-      got.a=textureLod(fineMap,(vec2(block)+.5+28.*spot)/vec2(${f(width)},${f(height)}),0.)[k%4];
+    vec2 one=textureLod(fineTiles,(vec2(k&511,k>>9)*8.+.5+7.*spot)/vec2(${lightSize.map(f)}),0.).rg;
+    vec4 more=textureLod(fineMore,(vec2(k&1023,k>>10)*4.+.5+3.*spot)/vec2(${moreSize.map(f)}),0.);
+    vec2 hue=more.rg*2.5;
+    got=vec4(vec3(hue.r,(1.-dot(hue,vec2(${f(luma[0])},${f(luma[2])})))*${f(1 / luma[1])},hue.g)*exp2(one.r*${f(stops)}+${f(low)}),one.g);
+    vec2 turn=more.ba*2.008-1.008;
+    fineWay=axis==0 ? vec3(0.,turn) : axis==1 ? vec3(turn.x,0.,turn.y) : vec3(turn,0.);
+    if((w.z&flag)!=0u&&(s.w>>24)==0u){
+      int e=int(s.z+w.w)+fineCount(w.z&(flag-1u)),at=e>>2;
+      got.a=textureLod(fineMore,(vec2(at&127,at>>7)*32.+vec2(0.,${edgeStart}.)+.5+28.*spot)/vec2(${moreSize.map(f)}),0.)[e&3];
     }
     return true;
   }
@@ -99,24 +364,27 @@ export function fineGLSL() {
   }
   // The light that falls on a face from all around, and the share of the sun it sees.
   // Returns how far that is known.
-  float fineLight(vec3 p,vec3 n,out vec4 got){
+  float fineLit(vec3 p,vec3 n,out vec4 got){
     got=vec4(0.);
-    vec3 rim=min(p-vec3(${lo.map(f)}),vec3(${lo.map((v, i) => f(v + size[i]))})-p);
-    if(min(rim.x,min(rim.y,rim.z))<=0.) return 0.;
-    float known=smoothstep(0.,1.5,min(rim.x,rim.z));
+    if(fineOn<.5) return 0.;
+    float rim=min(min(p.x-${f(within[0])},${f(within[2])}-p.x),min(p.z-${f(within[1])},${f(within[3])}-p.z));
+    if(rim<=0.) return 0.;
+    float known=smoothstep(0.,1.5,rim),metres=distance(p,cameraPosition);
+    int near=metres<${f(reach[0])} ? 0 : metres<${f(reach[1])} ? 1 : 2;
     vec3 a=abs(n);
     int one=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
+    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,one,n[one]>0.,got)) return known;
     // A small face may only be stored for the way it looks next to that.
     a[one]=0.;
     int two=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    // A shape is drawn a little simpler than it was traced, so its face can lie just beside the
-    // cell that holds its light: look there too, a hand in front and a hand behind.
-    for(int i=0;i<3;i++){
-      vec3 q=p+n*(i==0 ? 0. : i==1 ? .08 : -.08);
-      if(fineTile(q,one,n[one]>0.,got)) return known;
-      if(a[two]>.35&&fineTile(q,two,n[two]>0.,got)) return known;
-    }
+    if(a[two]>.35) for(int layer=near;layer<3;layer++) if(fineTile(layer,p,two,n[two]>0.,got)) return known;
     return 0.;
+  }
+  float fineLight(vec3 p,vec3 n,out vec4 got){
+    float known=fineLit(p,n,got);
+    // From the unit of the open sky to the light that falls here.
+    got.rgb*=${f(fineUnit)};
+    return known;
   }
 `
 }

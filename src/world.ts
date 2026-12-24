@@ -17,7 +17,7 @@ import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce } from './renderer/bounce'
-import { loadFine } from './renderer/fine'
+import { fineUniforms, fineWalk, loadFine } from './renderer/fine'
 import { loadFloor } from './renderer/floor'
 import bounceURL from './bounce.bin?url'
 import { loadShelter } from './renderer/shelter'
@@ -262,6 +262,7 @@ export async function world(
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
   const kept = opening && keepPictures(renderer)
+  const traced = fineWalk(renderer)
   probe?.begin('pictures')
   kept?.look(scene)
   probe?.end()
@@ -551,6 +552,8 @@ export async function world(
     const recast = settled || (!stale.length && joined?.recast())
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
+    fineUniforms.fineOn.value = lens?.id ? 0 : 1
+    if (!lens?.id) traced?.follow(camera.position.x, camera.position.z, rough() || !!probe)
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
@@ -764,5 +767,5 @@ export async function world(
         }
     }
   }
-  return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shade })
+  return Object.assign(drawn, { settled: () => refined, kept, expect, resting, shade, traced })
 }

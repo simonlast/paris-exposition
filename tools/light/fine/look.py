@@ -14,3 +14,10 @@ def looks(T):
     E = np.maximum(0, plain_sky(T[..., 1:4] * SKY) + plain_bounce(T[..., 4:7] * SUN))
     A = np.concatenate([np.sqrt(np.clip(E / top, 0, 1)), np.clip(T[..., :1], 0, 1)], -1)
     return (A * 255 + .5).astype('u1')
+def light(E):
+    """The light of a white sky and of a white sun's bounces (6 numbers) in the unit of the one look: 1 is the
+    open sky on level ground. Colours of sky and sun as `dayLight` in src/look.ts gives them for the walk."""
+    return np.maximum(0, E[..., :3] * WALK_SKY / OPEN + E[..., 3:6] * WALK_SUN)
+WALK_SUN, WALK_SKY = np.array([5.312, 4.639, 3.679], 'f4'), np.array([.909, 1., 1.172], 'f4')
+# The traced sky is brighter around the sun, and gives this much on level ground: 1 + .51 * 2/3 of the sun's height.
+OPEN = 1.231
