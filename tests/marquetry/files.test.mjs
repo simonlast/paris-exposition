@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { gzipSync } from 'node:zlib'
-import { fetcher } from '../../src/marquetry/files.ts'
+import { fetcher, unpack, unpackSmall } from '../../src/marquetry/files.ts'
 
 test('Files come a few at a time, and one that fails is asked for again', async (t) => {
   t.mock.method(console, 'warn', () => {})
@@ -44,4 +44,11 @@ test('A part of a file comes as it is, also from a server that only sends whole 
   for (const url of ['parts', 'whole'])
     assert.equal(Buffer.from(await fetched(url, [3, 7])).toString(), '3456')
   await assert.rejects(fetched('short', [3, 7]))
+})
+
+test('A small part unpacked in one go is what the browser would make of it', async () => {
+  const file = Uint8Array.from({ length: 2 ** 15 }, (_, i) => (i * i) >> 7)
+  const packed = new Uint8Array(gzipSync(file))
+  assert.deepEqual(await unpackSmall(packed), file)
+  assert.deepEqual(await unpackSmall(packed), await unpack(packed))
 })

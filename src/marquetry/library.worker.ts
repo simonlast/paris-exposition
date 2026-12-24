@@ -1,5 +1,5 @@
 import { reader, readPieces, ready, type Piece } from './file.ts'
-import { fetcher, unpack } from './files.ts'
+import { fetcher, unpackSmall } from './files.ts'
 import { openLibrary } from './library.ts'
 import { wishes } from './wishes.ts'
 
@@ -41,7 +41,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     library = openLibrary(async (i) => (i ? fetched(files[i]) : first), {
       keep: 128e6,
       spans: (i, from, to) => fetched(files[i], [from, to]),
-      unpack,
+      unpack: unpackSmall,
     })
     return
   }

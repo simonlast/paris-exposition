@@ -29,3 +29,10 @@
 - The seconds on the Mac mini and over the real network.
 - 150 MB are still fetched ahead after the opening, as whole files (`ahead` in library.worker.ts).
 - The visitor's way is not foreseen yet.
+
+## Afterwards
+
+- On the Mac the page grew by 900 MB during a two-minute walk, live by 100. Suspected, still to be measured: every block of
+  32 KB went through a file, a stream and an answer of the browser (`Blob`, `DecompressionStream`, `Response`), which look
+  small to it and are cleared away late. Now the worker unpacks a block in one call with the unpacker that comes with
+  three.js, in 0.55 ms, about as long as before.

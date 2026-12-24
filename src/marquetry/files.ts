@@ -1,8 +1,17 @@
 // Fetches packed files in a worker. A page has only so much memory and so many requests, so
 // few files come at a time, and one that fails is asked for again.
+import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js'
 
 const pauses = [400, 1200, 3000]
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+/**
+ * Unpacks a small part of a file. A browser can do it as well, but each time it leaves a stream, an
+ * answer and a file behind, which look small to it, so it clears them away late. With a hundred
+ * parts a second they come to hundreds of megabytes.
+ */
+export const unpackSmall = (packed: Uint8Array<ArrayBuffer>) =>
+  Promise.resolve(gunzipSync(packed) as Uint8Array<ArrayBuffer>)
 
 export async function unpack(packed: BlobPart | ReadableStream<Uint8Array<ArrayBuffer>>) {
   const stream = packed instanceof ReadableStream ? packed : new Blob([packed]).stream()
