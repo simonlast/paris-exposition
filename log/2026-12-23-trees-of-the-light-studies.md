@@ -27,9 +27,9 @@
 
 Stopped at 00:10 UTC, 24 December: shapes and textures wait until one light for all comparisons is settled.
 - The hedge on the roof of the garden of the birds (`villeGarden` in `src/outer/ville.ts`) now runs on
-  both sides of the corner block, but the wall hides it from the camera. In the photograph it shows
-  about 45 cm above the wall, so the boxes need to be about 40 cm higher, still uneven.
-- The wall on that roof is drawn too high. The light study has its own patch for it, which should go in first.
+  both sides of the corner block, but the wall there is drawn too high and hides it. The light study
+  has a patch that lowers that wall by 42 cm. By calculation the hedge then shows about as much as
+  in the photograph. The two have not been drawn together.
 - The hedge at the left of A45409S is coarser than in the photograph.
 - The last chestnuts were drawn only in A45409S, not from the avenue. Full checks have not run.
 
