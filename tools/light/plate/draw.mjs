@@ -1,5 +1,5 @@
 // Draws photographs with the page and notes for every dot how far it is, whether it is a leaf
-// and how the page shades that leaf. trace.py starts its rays from there.
+// how the page shades that leaf and what it draws ready lit. trace.py starts its rays from there.
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -102,6 +102,7 @@ for (const id of ids) {
     ['full', 0, 'target'],
     ['far', 0, 'shade'],
     ['paint', -1, 'target'],
+    ['half', -0.5, 'target'],
   ]) {
     parts[name] = await page.evaluate(
       ([smoke, which, v, l]) => {
@@ -148,7 +149,8 @@ for (const id of ids) {
   const of = (name) => new Float32Array(Buffer.from(parts[name].text, 'base64').buffer)
   const full = of('full'),
     far = of('far'),
-    paint = of('paint')
+    paint = of('paint'),
+    half = of('half')
   // Top row first: one over the distance along the view, and for a leaf the page's own shading.
   const out = new Float32Array(w * h * 2)
   const grey = (a, i) => 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2]
@@ -158,7 +160,9 @@ for (const id of ids) {
         o = 2 * (y * w + x)
       const leaf = paint[i + 1] > paint[i] * 1.04 && paint[i + 1] > paint[i + 2] * 1.25
       out[o] = far[i + 1]
-      out[o + 1] = leaf ? grey(full, i) / Math.max(grey(paint, i), 0.01) : -1
+      // What stays the same at half the paint, such as water, comes ready lit.
+      const ready = grey(half, i) > 0.8 * grey(paint, i) && grey(paint, i) > 0
+      out[o + 1] = ready ? -2 : leaf ? grey(full, i) / Math.max(grey(paint, i), 0.01) : -1
     }
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))
   const { fov, shift = 0 } = view

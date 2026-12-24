@@ -13,7 +13,7 @@ export type LightPlate = {
   // open sky and of the full sun. Stored as 2 ^ (9 x - 8).
   sky: T.Texture
   sun: T.Texture
-  // Metres from the lens, stored as .25 x 2 ^ (16 x).
+  // Metres from the lens, stored as .25 x 2 ^ (16 x) in green. Red marks what is drawn ready lit.
   depth: T.Texture
   // The sine of the sun's height.
   up: number

@@ -149,7 +149,12 @@ export function contactPass() {
   }
   // The bare paint of a photograph's view, drawn only when its own light lies ready.
   const bare = new T.WebGLRenderTarget(1, 1, viewTarget)
-  const plated = plateQuad({ frame: uniforms.frame, zBuffer: uniforms.zBuffer, depth: uniforms.depth, ray: uniforms.ray })
+  const plated = plateQuad({
+    frame: uniforms.frame,
+    zBuffer: uniforms.zBuffer,
+    depth: uniforms.depth,
+    ray: uniforms.ray,
+  })
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
@@ -652,6 +657,8 @@ function plateQuad(shared: Record<string, T.IUniform>) {
    }
    // The sixteen nearest dots of the plate. Only those at the depth of this one count, so
    // the light of a wall never spills over the edge of the thing in front of it.
+   // Water and the far city are drawn ready lit, and the plate has a mark for them.
+   bool ready;
    vec3 lightAt(vec2 here,float far){
     vec2 size=vec2(textureSize(range,0)),at=window.xy+here*window.zw;
     at=vec2(at.x,1.-at.y)*size-.5;
@@ -662,19 +669,15 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      ivec2 cell=ivec2(clamp(base+vec2(i,j),vec2(0.),size-1.));
      vec3 c=exp2(texelFetch(skyPart,cell,0).rgb*9.-8.)*skyLight+exp2(texelFetch(sunPart,cell,0).rgb*9.-8.)*sunLight;
      vec2 off=vec2(i,j)-part;
-     float apart=abs(texelFetch(range,cell,0).g-deep)*16.;
+     vec2 told=texelFetch(range,cell,0).rg;
+     float apart=abs(told.g-deep)*16.;
      float w=max(0.,1.-abs(off.x))*max(0.,1.-abs(off.y))+.002*exp(-dot(off,off));
      w*=1.-smoothstep(.05,.16,apart);
      sum+=c*w;all+=w;
      float cost=apart+.02*dot(off,off);
-     if(cost<best){best=cost;near=c;}
+     if(cost<best){best=cost;near=c;ready=told.r>.5;}
     }
     return all>.0005?sum/all:near;
-   }
-   // Water and the far city are drawn ready lit: their paint is the finished picture.
-   bool ready(vec3 full,vec3 p){
-    vec3 d=abs(full-p);
-    return max(d.r,max(d.g,d.b))<.02*max(p.r,max(p.g,p.b))&&p.g<=max(p.r*1.04,p.b*1.25);
    }
 `
   const flat = 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}'
@@ -719,7 +722,8 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       continue;
      }
      vec3 p=textureLod(paint,at,0.).rgb;
-     float l=max(1e-4,dot(ready(full,p)?full*.66/.8:p*lightAt(at,metres(at)),grey));
+     vec3 light=lightAt(at,metres(at));
+     float l=max(1e-4,dot(ready?full*.66/.8:p*light,grey));
      seen[i]=l;ground++;sum+=log(l+.01);
     }
     float sky=open>3.?max(.05,under(.9,open,-1.)):.8;
@@ -750,10 +754,11 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     else{
      vec3 p=textureLod(paint,st,0.).rgb;
      float far=metres(st);
-     if(ready(full,p))c*=.66;
+     vec3 light=lightAt(st,far);
+     if(ready)c*=.66;
      // Dark glass shows what the scene drew in it.
-     else if(max(p.r,max(p.g,p.b))<.03)c=max(p*lightAt(st,far),c*1.08);
-     else c=p*lightAt(st,far);
+     else if(max(p.r,max(p.g,p.b))<.03)c=max(p*light,c*1.08);
+     else c=p*light;
      c=mix(air,c,exp(-weather.x*max(0.,far-60.)));
     }
     gl_FragColor=vec4(lookFilm(max(c,0.)*told.x),1.);

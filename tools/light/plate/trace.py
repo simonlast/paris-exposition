@@ -252,7 +252,7 @@ for ID in ids:
         code = np.clip((np.log2(np.maximum(light * own, 1 / 256)) + 8) / 9 * 255 + grain, 0, 255).astype('u1')
         Image.fromarray(code).save(f'{OUT}{ID}-{part}.webp', quality=88, method=5)
     code = np.clip(np.log2(np.clip(far, 0.25, 16000) / 0.25) / 16 * 255 + 0.5, 0, 255).astype('u1')
-    Image.fromarray(np.stack([code] * 3, -1)).save(f'{OUT}{ID}-depth.webp', lossless=True, method=5)
+    Image.fromarray(np.stack([np.where(dots[..., 1] == -2, 255, 0).astype('u1'), code, code], -1)).save(f'{OUT}{ID}-depth.webp', lossless=True, method=5)
     size = [os.path.getsize(f'{OUT}{ID}-{p}.webp') // 1024 for p in ('sky', 'sun', 'depth')]
     print(ID, many, 'triangles,', round(time.time() - start), 's, KB:', *size, flush=True)
 subprocess.run([sys.executable, 'tools/light/plate/known.py'], check=True)

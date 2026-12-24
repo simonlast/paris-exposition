@@ -237,7 +237,7 @@ export function airLight() {
             `
        // Below zero the page asks for bare paint, to lay a photograph's own light on it.
        #ifdef BOUNCE
-       if(smoke<0.) outgoingLight=diffuseColor.rgb;
+       if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;
        #endif
        if(smoke>0.) outgoingLight=throughAir(outgoingLight,eyeOffset);
        #include <opaque_fragment>
