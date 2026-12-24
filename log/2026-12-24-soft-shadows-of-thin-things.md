@@ -1,4 +1,4 @@
-# Soft shadows of thin things: tried, not kept
+# Soft shadows of thin things
 
 24 December 2026 · renderer
 
@@ -10,6 +10,12 @@ A post casts a shadow whose edge is ragged close by, and cut off short where it 
   a thin post they miss it, so the shadow is soft from within and hard from without. Close by, stairs of the map show, 2.3 cm
   a step.
 
+## Worked
+
+- The width is now asked in rings, four points at each of the three distances, each ring as wide as the blur it stands for.
+  A lantern's shadow is soft all round and its post runs straight (`sunRing`). Held against the old one on a post, a
+  railing, columns under a cornice and a ball. Leaves keep the three points, as they cover most of a picture.
+
 ## Did not work
 
 - One go of 48 samples in which each counts only what stands far enough to blur that wide, as the outermost that meets
@@ -19,5 +25,5 @@ A post casts a shadow whose edge is ragged close by, and cut off short where it 
 
 ## Open
 
-- More points that ask for the width, each ring as wide as the blur it stands for. First the place that was shown to be
-  bad has to be seen as it is live.
+- What stands just about 7 m off lies between two widths, which shows as a faint line inside the rim.
+- Whether this is what looked bad beside the lamp post at (6, 314) has to be seen there, on the Mac.

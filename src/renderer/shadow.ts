@@ -735,6 +735,12 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       siteMatrix[0][1]*n.x+siteMatrix[1][1]*n.y+siteMatrix[2][1]*n.z)/siteTexel.xy;
   }
   vec3 offSun(vec3 n,vec3 sun){return vec3(alongMap(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
+  float sunRing(sampler2DShadow map,vec3 s,float r,float beyond,vec2 k,vec2 j){
+    s.z-=beyond;
+    vec4 a=vec4(texture(map,vec3(s.xy+r*k,s.z)),texture(map,vec3(s.xy-r*k,s.z)),
+      texture(map,vec3(s.xy+r*j,s.z)),texture(map,vec3(s.xy-r*j,s.z)));
+    return min(1.,2.*(1.-min(min(a.x,a.y),min(a.z,a.w))));
+  }
   float sunShadow(sampler2DShadow map,vec2 size,float bias,float radius,vec4 q,vec3 n,vec3 sun,float pixel,vec3 stretch){
     vec3 s=q.xyz/q.w;
     s.z+=bias-(SUN_CLEAR+SUN_OFF)*shadowSpan.y;
@@ -757,10 +763,22 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     // The step into the room must not leave the next wall behind, so it also goes
     // back along the ray, away from the sun. That slides no shadow along the face.
     s+=mix(lift*clear,.12*offSun(n,sun)+vec3(0.,0.,.1*shadowSpan.y),room);
+    // Leaves ask at three points.
+    #if SUN_TAPS<16
     vec3 far=1.-vec3(
       texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy-r*(.5*k+.866*j),s.z-${sunEdges[2].beyond.toFixed(1)}*shadowSpan.y)));
+    #else
+    // All else in rings as wide as the blur they would give, or the rim of a thin post's shadow
+    // is soft from within and hard from without.
+    vec3 far=vec3(${sunEdges
+      .map(
+        ({ beyond, radius }) =>
+          `sunRing(map,s,${radius.toFixed(3)}*shadowSpan.x*shadowSpan.z,${beyond.toFixed(1)}*shadowSpan.y,k,j)`,
+      )
+      .join(',\n      ')});
+    #endif
     float wide=sunBlur+dot(far,vec3(${steps.join()}))*shadowSpan.z;
     float least=radius/size.x;
     // Close to what casts it, the shadow is as crisp as the map allows. A cubic
