@@ -1,0 +1,52 @@
+name: Marquetry on a Mac GPU
+# Small scenes drawn by WebGPU on an Apple card, beside the same scenes in WebGL. Our cloud
+# machines draw in software, and some faults show only on a card. Standard Macs cost nothing for
+# a public repository. It shares no work with the whole fair, so it takes minutes.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: A part of the name of the hard cases to draw
+        type: string
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'src/marquetry/**'
+      - 'tests/marquetry/*.js'
+      - 'tests/marquetry/{webgpu,hard,browser}.mjs'
+      - '.github/workflows/card.yml'
+permissions:
+  contents: read
+concurrency:
+  group: card-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  card:
+    # Hosted Macs are often short, so ask for two kinds. One answer is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-15]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci)
+      - run: npx playwright install chromium
+      - name: Small scenes
+        run: npm run check:webgpu -- --gpu
+      - name: Hard cases
+        if: success() || failure()
+        env:
+          ONLY: ${{ inputs.only }}
+        run: npm run check:hard -- --gpu "$ONLY"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: pictures-${{ matrix.mac }}
+          include-hidden-files: true
+          path: .test/marquetry
