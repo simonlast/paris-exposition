@@ -40,3 +40,9 @@
 - Not making the bad steps at all. A bare tree would never get below 3,000 triangles, however far away.
 - No step further off than a tenth of the size at all: six times the triangles in the last steps.
 - Gathering corners without looking at the edge: gaps opened to the pieces beside it.
+
+## What a visitor sees of it
+
+`check:motion` had two cases that begin while the loading page is still up. They count frames that nobody sees, so two more wait as the fair does, until little in view is rough and the surroundings are there, and then move. A walk past a trunk (111 frames) and a turn high up (61) are right in every frame. They are right even if no step stays for good, and so are the leaps with late files. The limit of 1,000 triangles a shape makes the cases that begin early worse (811,953 wrong dots past the trunk against 318,551 without it), yet costs only 17 MB of files and about 105 MB on the card instead of 1.3 GB. It stays, for slow lines.
+
+All 5,468 shapes against their originals: half are off by 0.11 or less, 99 of 100 by 0.85, the worst by 1.29. The worst are now bare trees whose twigs are missing, all within the outline of the tree. Two are still plainly poor: a pair of curtains of which one edge is left, and a gate with swings.
