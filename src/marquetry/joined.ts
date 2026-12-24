@@ -1625,9 +1625,11 @@ export function joinParts(
             copies.push(run.copies.length)
           }
         }
-        if (mesh.parent instanceof T.LOD) swaps.add(mesh.parent)
         const chain: T.Object3D[] = []
-        for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) chain.push(o)
+        for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) {
+          chain.push(o)
+          if (o instanceof T.LOD) swaps.add(o)
+        }
         items.push({
           mesh,
           chain,
@@ -1732,12 +1734,9 @@ export function joinParts(
     return {
       groups: added,
       finish,
-      // Put up to so many bytes on the card. Tells how many are left.
-      send(bytes: number) {
-        const left = parcel(bytes)
-        if (!left && table.value) renderer.initTexture(table.value)
-        return left
-      },
+      // Put up to so many bytes on the card. Tells how many are left. The table of all parts
+      // goes when it is first drawn with, or earlier if whoever opens the scene sends it.
+      send: (bytes: number) => parcel(bytes),
       // Draw it from the next frame on.
       show() {
         // Shapes that are cut before the first view may not be needed whole.
@@ -2233,6 +2232,8 @@ export function joinParts(
           thing: first + items.indexOf(item),
         }),
       )
+      // Copies of a set that is filled again stand anywhere until it is filled.
+      if (travelling.length) travel()
       // The card knows them now, and there are hundreds of thousands.
       for (const item of items) item.steps = []
     }
@@ -2470,6 +2471,8 @@ export function joinParts(
     },
     /** How much of the table of places is taken, in numbers. */
     table: () => slots - gaps.reduce((sum, { count }) => sum + count, 0),
+    /** Look where all that moves stands now. `prepare` does it for each picture. */
+    travel,
     /** What the shapes in pieces take on the card. */
     store: () => store,
     /** Tell where the eye is about to go, so that what it needs there comes on the way. */

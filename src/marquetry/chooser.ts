@@ -850,7 +850,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         return needs
       },
-      ready() {
+      /** `points` is how many the picture has, counting all samples, if there is one. */
+      ready(points = Infinity) {
         const [a, b] = [
           Math.min(mostSeen, slotsWide * Math.ceil(lists.need[0] / slotsWide)),
           Math.min(mostCorners, Math.ceil(lists.need[1])),
@@ -878,6 +879,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           lists.again?.clear()
           bound = ''
         }
+        if (shows?.fit(points)) lists.again?.clear()
       },
       /** Write down the work of one choice. `front` is what may hide something. */
       choose(
@@ -1119,7 +1121,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
       // A long list gets less room to spare, or hundreds of megabytes would lie empty.
-      if (got[3] > 0.7 * lists.corners) lists.need[1] = (got[3] > 5e7 ? 1.25 : 2) * got[3]
+      const long = got[3] > 1e7
+      if (got[3] > (long ? 0.85 : 0.7) * lists.corners) lists.need[1] = (long ? 1.3 : 2) * got[3]
     }
     function answer(back: GPUBuffer, at: number) {
       back.mapAsync(GPUMapMode.READ).then(
@@ -1200,7 +1203,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         lastFrame = frame
         tell(to.shown)
         const hide = !!to.hide && solid.some((s) => s)
-        lists.ready()
+        const { picture } = to
+        lists.ready(picture && picture.size[0] * picture.size[1] * picture.samples)
         if (hide) {
           hiding ??= hider()
           before ??= listsOf(0.25)

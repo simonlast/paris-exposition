@@ -2,7 +2,7 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { againOn, type Drawn, type Repeats } from './again'
-import { bench, type Ways } from './ahead.ts'
+import { bench, type Code, type Ways } from './ahead.ts'
 import { namesOn, showsOf, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection } from './glsl.ts'
@@ -125,7 +125,7 @@ type Program = {
   asked: Map<string, number>
   about?: Reflection
   sources: string[]
-  stages: Map<string, GPUShaderModule>
+  stages: Map<string, Code>
   data: { f: Float32Array; i: Int32Array; b: Uint8Array; dirty: boolean }[]
   /** Where its numbers are in the ring, and how much room they may take. */
   at: Uint32Array
@@ -1985,10 +1985,12 @@ export async function glOver(
       rowsPerImage = h
     }
     if (isDepth(p.format)) return once('Depth cannot be sent from memory')
+    // The browser sends all it is given, also what lies before the offset.
+    const rows = rowsPerImage * (d - 1) + h
     queue.writeTexture(
       { texture: p.gpu!, mipLevel: level, origin },
-      bytes,
-      { offset, bytesPerRow, rowsPerImage },
+      bytes.subarray(offset, Math.min(bytes.length, offset + rows * bytesPerRow)),
+      { bytesPerRow, rowsPerImage },
       [w, h, d],
     )
   }

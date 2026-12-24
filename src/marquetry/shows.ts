@@ -43,7 +43,11 @@ const marking = (samples: number) => /* wgsl */ `
     if((atomicLoad(&bits[word])&bit)==0u){atomicOr(&bits[word],bit);}
   }
 }`
-const gathering = /* wgsl */ `${shared.replace('read_write> sums', 'read> sums').replace('read_write> args', 'read> bits')}
+// The kept ones of each group lie one after the other in a list that is only as long as it
+// has to be. So they are counted first, and `placing` gives each group its room.
+const gathering = (
+  counts: boolean,
+) => /* wgsl */ `${shared.replace('read_write> sums', 'read> sums').replace('read_write> args', 'read> bits')}
 @group(0) @binding(3) var<storage,read_write> less:array<atomic<u32>>;
 @group(0) @binding(4) var<storage,read> list:array<u32>;
 @group(0) @binding(5) var<storage,read_write> out:array<u32>;
@@ -58,7 +62,7 @@ var<workgroup> begin:u32;
       var lo=0u;var hi=${most - 1}u;
       while(lo<hi){let mid=(lo+hi+1u)>>1u;if(sums[mid]<=b){lo=mid;}else{hi=mid-1u;}}
       let from_=(b-sums[lo])*${block}u;
-      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo,draws[5u*lo+2u]);
+      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo,atomicLoad(&less[5u*lo+2u]));
     }
   }
   let task=workgroupUniformLoad(&given);
@@ -72,13 +76,27 @@ var<workgroup> begin:u32;
     for(var i=0u;i<${block / 32}u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}
     if(n>0u){begin=task.w+atomicAdd(&less[5u*task.z],n);}
   }
-  let first=workgroupUniformLoad(&begin);
+  ${
+    counts
+      ? ''
+      : `let first=workgroupUniformLoad(&begin);
   for(var t=k;t<task.y;t+=64u){
     let word=atomicLoad(&kept[t>>5u]);let bit=1u<<(t&31u);
     if((word&bit)==0u){continue;}
     var n=countOneBits(word&(bit-1u));
     for(var i=0u;i<(t>>5u);i++){n+=countOneBits(atomicLoad(&kept[i]));}
     for(var i=0u;i<3u;i++){out[first+3u*n+i]=list[3u*(task.x+t)+i];}
+  }`
+  }
+}`
+const placing = /* wgsl */ `
+@group(0) @binding(0) var<storage,read_write> less:array<u32>;
+@compute @workgroup_size(1) fn main(){
+  var at=0u;
+  for(var g=0u;g<${most}u;g++){
+    less[5u*g+2u]=at;
+    at+=less[5u*g];
+    less[5u*g]=0u;
   }
 }`
 
@@ -167,7 +185,9 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
     depth: 'depth32float' as const,
     plan: () => jobOf('plan', () => planning),
     mark: (samples: number) => jobOf('mark ' + samples, () => marking(samples)),
-    gather: () => jobOf('gather', () => gathering),
+    many: () => jobOf('many', () => gathering(true)),
+    place: () => jobOf('place', () => placing),
+    gather: () => jobOf('gather', () => gathering(false)),
     farthest: (samples: number, turned: boolean) =>
       jobOf(`farthest ${samples} ${turned}`, () => farthest(samples, turned)),
     farther: () => jobOf('farther', () => farther),
@@ -186,6 +206,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     index: GPUBuffer | undefined,
     bits: GPUBuffer | undefined,
     group: GPUBindGroup | undefined
+  // The points of the largest picture so far. No more triangles than that can show in it.
+  let points = 1
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
   let binds: GPUBindGroup[] = []
   // How far the farthest thing is that showed in the last picture, and whose picture it was.
@@ -238,7 +260,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       if (from?.index === list.index && from.draws === list.draws) return false
       drop(index, bits)
       from = list
-      index = make(list.index.size, STORAGE | INDEX)
+      index = undefined
       bits = make(4 * Math.ceil(list.index.size / 4 / 3 / 32 + 1), STORAGE | COPY_DST)
       group = device.createBindGroup({
         layout: names.layout,
@@ -248,6 +270,19 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           { binding: 2, resource: { buffer: list.index } },
         ],
       })
+      binds = []
+      return true
+    },
+    /**
+     * Have room for what shows in a picture of so many points, counting all samples. Tells
+     * whether what was written down for the old room is void.
+     */
+    fit(all: number) {
+      points = Math.max(points, all)
+      const size = Math.min(from!.index.size, 12 * points)
+      if (index?.size === size) return false
+      drop(index)
+      index = make(size, STORAGE | INDEX)
       binds = []
       return true
     },
@@ -272,6 +307,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         last = undefined
       }
       around = turned
+      points = Math.max(points, width * height * samples)
       return encoder.beginRenderPass({
         label: 'shows: bare',
         colorAttachments: [
@@ -288,12 +324,14 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     /** Once they are drawn: write the lists of what shows. */
     end(encoder: GPUCommandEncoder) {
       const { width, height, sampleCount } = picture!
-      const jobs = [names.plan(), names.mark(sampleCount), names.gather()]
+      const jobs = [names.plan(), names.mark(sampleCount), names.many(), names.place(), names.gather()]
       if (!binds.length)
         binds = [
           bind(jobs[0], [from!.draws, sums, args, draws]),
           bind(jobs[1], [picture!.createView(), bits!]),
-          bind(jobs[2], [from!.draws, sums, bits!, draws, from!.index, index!]),
+          bind(jobs[2], [from!.draws, sums, bits!, draws]),
+          bind(jobs[3], [draws]),
+          bind(jobs[4], [from!.draws, sums, bits!, draws, from!.index, index!]),
         ]
       encoder.clearBuffer(bits!)
       const run = (i: number, label: string, go: (pass: GPUComputePassEncoder) => void) => {
@@ -305,7 +343,9 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       }
       run(0, 'plan', (pass) => pass.dispatchWorkgroups(1))
       run(1, 'mark', (pass) => pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8)))
-      run(2, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
+      run(2, 'how many', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
+      run(3, 'where', (pass) => pass.dispatchWorkgroups(1))
+      run(4, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
       if (!look) return void (last = undefined)
       const { projection: p, view } = look
       const half = [Math.ceil(width / 2), Math.ceil(height / 2)]
