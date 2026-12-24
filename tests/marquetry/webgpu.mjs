@@ -81,13 +81,13 @@ try {
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
       }
       const pieces = await draw(drawPieces)
+      if (gpu && !over.count.waited)
+        console.error('No draw of three.js waited until it was known what shows')
       if (gpu) {
         const { drawSlits } = await import('/tests/marquetry/slits.js')
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
       }
-      if (gpu && !over.count.waited)
-        console.error('No draw of three.js waited until it was known what shows')
       return { ...all, ...pieces }
     }, gpu)
     await page.close()

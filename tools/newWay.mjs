@@ -2,6 +2,7 @@
 // in a cloud container, where the scene opens in about 4 minutes and a photograph takes some more.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { dirname, join } from 'node:path'
 import { folder } from './library.mjs'
 
@@ -37,6 +38,9 @@ export function prepareNewWay() {
     }
   }
   if (gpu) return
+  // Cloud containers set the software card to one core. The pictures are the same with all.
+  process.env.SWIFTSHADER_THREADS = String(availableParallelism())
+  process.env.SWIFTSHADER_SUSTAINED_THREADS = process.env.SWIFTSHADER_THREADS
   const { MemTotal, SwapTotal } = Object.fromEntries(
     [...readFileSync('/proc/meminfo', 'utf8').matchAll(/^(\w+): +(\d+)/gm)].map(([, k, v]) => [k, +v]),
   )
