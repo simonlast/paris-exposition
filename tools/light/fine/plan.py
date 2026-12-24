@@ -2,7 +2,13 @@
 
 Prints `x z` for each square of one machine, or the shares of all. The city around the fair is seen from
 afar only and keeps the live light.
+
+After a change to the scene, or a machine that was lost, `again.json` names a finished run and the
+squares to trace anew: {"run": 123, "squares": [[14, 10]]}. The rest comes from that run. Without the
+file everything is traced.
 """
+import json
+import os
 import sys
 
 import numpy as np
@@ -12,6 +18,9 @@ from layers import BLOCK, ORIGIN, SIDE, WIDE
 
 # The ground of the fair with its gates: x, z, x, z. The river between the quays is part of it.
 GROUND = [-420.0, -260.0, 330.0, 520.0]
+# The colonies along the Cours Albert, west of it.
+WEST = [-660.0, -120.0, -420.0, 0.0]
+AGAIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'again.json')
 
 
 def squares():
@@ -24,9 +33,19 @@ def squares():
         at = np.floor((p[:, [0, 2]] - ORIGIN[[0, 2]]) / side)
         ok = np.isfinite(at).all(1) & (at >= 0).all(1) & (at < 64).all(1)
         np.add.at(count, tuple(at[ok].astype(int).T), 1)
-    low = np.floor((np.array(GROUND[:2]) - ORIGIN[[0, 2]]) / side).astype(int)
-    high = np.ceil((np.array(GROUND[2:]) - ORIGIN[[0, 2]]) / side).astype(int)
-    return {(x, z): count[x, z] for x in range(low[0], high[0]) for z in range(low[1], high[1]) if count[x, z] > 500}
+    chosen = {}
+    for ground in (GROUND, WEST):
+        low = np.floor((np.array(ground[:2]) - ORIGIN[[0, 2]]) / side).astype(int)
+        high = np.ceil((np.array(ground[2:]) - ORIGIN[[0, 2]]) / side).astype(int)
+        for x in range(low[0], high[0]):
+            for z in range(low[1], high[1]):
+                if count[x, z] > 500:
+                    chosen[x, z] = count[x, z]
+    if os.path.exists(AGAIN):
+        with open(AGAIN) as file:
+            again = json.load(file)['squares']
+        return {(x, z): count[x, z] for x, z in again}
+    return chosen
 
 
 def shares(parts):

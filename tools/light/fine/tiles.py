@@ -53,6 +53,7 @@ def spots(ids, dims, lo, h, M=8):
     P -= D * .002
     at, nn, ok = P.copy(), -D.copy(), np.zeros(len(P), bool); live = np.arange(len(P)); q = P.copy()
     for _ in range(5):
+        if not len(live): break
         out = [C.scene.run(q[live[s:s + 2000000]], D[live[s:s + 2000000]], output=1) for s in range(0, len(live), 2000000)]
         pr = np.concatenate([o['primID'] for o in out]).astype('i8'); t = np.concatenate([o['tfar'] for o in out])
         hit = (pr >= 0) & (t <= left[live]); live, pr, t = live[hit], pr[hit], t[hit]
@@ -128,6 +129,7 @@ def edges_of(z, FINE=29, rays=48, only=None):
     crossed = (s.max((1, 2)) - s.min((1, 2)) > .04) & (True if only is None else only); k = np.flatnonzero(crossed); t = time.time()
     if not len(k): z['crossed'], z['sun'] = k, np.zeros((0, FINE, FINE), 'u1'); return z
     at, nn, ok = spots(z['ids'][k], z['dims'], z['lo'], float(z['h']), FINE); sees = ok & (nn @ S > .02)
+    if not sees.any(): z['crossed'], z['sun'] = k[:0], np.zeros((0, FINE, FINE), 'u1'); return z
     p, n = at[sees] + nn[sees] * .012, nn[sees]; wide = float(z['h']) / 4
     with mp.get_context('fork').Pool(4) as pool: e = np.concatenate(pool.map(disc, [(p[a:a + 20000], n[a:a + 20000], wide, a, rays) for a in range(0, len(p), 20000)], chunksize=1))
     T = np.zeros((len(ok), 1), 'f4'); T[sees, 0] = e; T = spread(T.reshape(-1, FINE, FINE, 1), ok.reshape(-1, FINE, FINE), 20)[..., 0]

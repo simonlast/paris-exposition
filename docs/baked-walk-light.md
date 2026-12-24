@@ -15,7 +15,7 @@ Simon, 23 December 2026: "really lean into" a sun that stays in one place, "pre-
 
 ## How to trace it
 
-A commit with `[trace walk light]` in its message starts "Trace the walk's light" on eighteen free Linux machines (`.github/workflows/fine.yml`), about an hour and a half for the 101 squares in `plan.py`. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. One square here, about ten minutes on four cores:
+A commit with `[trace walk light]` in its message starts "Trace the walk's light" on eighteen free Linux machines (`.github/workflows/fine.yml`), about an hour for the 107 squares in `plan.py`. `again.json` beside it names squares to trace anew after a change, and the run that the rest comes from. The artifact `walk-light` holds the files. Don't start it while a release waits for machines. One square here, about ten minutes on four cores:
 
     node tools/bounce.mjs
     python3 tools/light/fine/square.py X Z FOLDER
