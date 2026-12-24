@@ -953,7 +953,9 @@ export async function world(
     if (asked || stills++ >= (siteWaits || !shown ? 3000 : 600)) return
     // The last fine steps come soon too, unless there is no room for them.
     const fine = !!lens || !joined?.told()?.missed || stills >= 120
-    if (stills >= answers && fine && !rough() && !siteWaits && shown) return
+    // What the large shadow map lacks far away comes from files and asks for itself.
+    const waits = siteWaits && (!!lens || !site.fromFiles())
+    if (stills >= answers && fine && !rough() && !waits && shown) return
     asked = true
     const again = () => {
       asked = false

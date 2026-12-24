@@ -102,7 +102,8 @@ export type Card = {
   stays(balls: Balls): void
 }
 /** Four numbers for each copy: a centre in the world, and how far from it the copy reaches. */
-export type Balls = { at: Float32Array<ArrayBuffer>; version: number }
+/** Four numbers a copy. Of `at` only the first `used` numbers count, or all. */
+export type Balls = { at: Float32Array<ArrayBuffer>; version: number; used?: number }
 type Side = { picture: Picture; level: number; layer: number }
 type Frame = {
   color: (Side | undefined)[]
@@ -1958,7 +1959,7 @@ export async function glOver(
       }
       balls.set(list, one)
     }
-    if (one.version !== version) device.queue.writeBuffer(one.gpu, 0, at)
+    if (one.version !== version) device.queue.writeBuffer(one.gpu, 0, at, 0, list.used ?? at.length)
     one.version = version
     return one.gpu
   }

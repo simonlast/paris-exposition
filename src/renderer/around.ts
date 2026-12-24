@@ -481,7 +481,9 @@ export function poolPictures(scene: T.Scene) {
   const seat = new T.Vector3()
   let frame = 0,
     // How many pictures a side has waited for shapes to be sent.
-    late = 0
+    late = 0,
+    // Whether somebody stands by a pool whose picture for the way is not whole yet.
+    half = false
   const distance = (pool: Water, eye: T.Vector3) => pool.box.distanceToPoint(eye)
 
   const flatView = () =>
@@ -511,7 +513,8 @@ export function poolPictures(scene: T.Scene) {
     const from = aroundUniforms.aroundFrom.value[slot],
       over = aroundUniforms.aroundOver.value[slot]
     const { box } = own.pool
-    from.set(seat.x, seat.y, seat.z, 0)
+    // Drawn again, the old picture stays until each of its sides is replaced.
+    from.set(seat.x, seat.y, seat.z, from.w)
     over.set(
       (box.min.x + box.max.x) / 2,
       (box.min.z + box.max.z) / 2,
@@ -596,6 +599,7 @@ export function poolPictures(scene: T.Scene) {
     store.viewport.set(0, slot * tall, wide, tall)
     store.scissor.copy(store.viewport)
     store.scissorTest = true
+    aroundUniforms.aroundFrom.value[slot].w = 0
     renderer.setRenderTarget(store)
     gl.clearBufferfv(gl.COLOR, 0, [0.5, 0.56, 0.62, 60000])
     renderer.setRenderTarget(null)
@@ -868,7 +872,7 @@ export function poolPictures(scene: T.Scene) {
     pools: all,
     /** Whether somebody who stands still waits for a mirror, so that frames should not idle. */
     waiting: () =>
-      !!slow || (aroundUniforms.mirrorShown.value > 0 && aroundUniforms.mirrorShown.value < 1),
+      !!slow || half || (aroundUniforms.mirrorShown.value > 0 && aroundUniforms.mirrorShown.value < 1),
     /**
      * Draws a picture with nothing in it. The card makes what every pool needs, while nobody
      * looks, or the first pool on the way would stop the visitor for it.
@@ -886,7 +890,7 @@ export function poolPictures(scene: T.Scene) {
     /** Something new stands in the fair. Take every picture again. */
     renew() {
       outdated = true
-      for (const own of held) if (own) own.light = ''
+      for (const own of held) if (own) own.parts = 0
     },
     // Returns whether a pool near the eye still waits for its picture.
     step(update: AroundUpdate) {
@@ -917,6 +921,7 @@ export function poolPictures(scene: T.Scene) {
         dropMirrors()
         aroundUniforms.around.value = store?.texture ?? null
       }
+      half = false
       if (busy) return wanted.length > 0
       const resting = atRest(update, wanted)
       // One thing at a time.
@@ -948,9 +953,12 @@ export function poolPictures(scene: T.Scene) {
         const shown = aroundUniforms.aroundFrom.value[slot]
         if (own.parts < whole) {
           // A part at a time on the way there, so that nobody waits for it, and faster for
-          // whoever lands beside the water.
-          if (update.full && late < 12) late++
-          else if (frame % (away < 12 ? 2 : 3) === 0) {
+          // whoever lands beside the water. Who stands still waits for nothing, but needs it at
+          // the first step.
+          const stands = rested >= patience
+          half = stands
+          if (update.full && !stands && late < (away < 12 ? 3 : 12)) late++
+          else if (stands || frame % (away < 12 ? 2 : 3) === 0) {
             late = 0
             const turn = Math.floor(own.parts / parts)
             // Another pool's side was drawn in between.

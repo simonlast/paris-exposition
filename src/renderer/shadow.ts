@@ -309,6 +309,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   // them, or it would be fetched again in every frame.
   let underWay = new Set<number>()
   const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
+  let filled = 0
   const write = depthPainter()
   const square = ({ part, x, y }: Tile) => ({
     x: x * siteSize,
@@ -317,6 +318,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   })
   /** Fetch what is nearest, and write one tile a frame. */
   function fill(renderer: T.WebGLRenderer, eye: T.Vector3, asked: boolean[]) {
+    filled = performance.now()
     const next = come.shift()
     if (next) {
       write(renderer, map, square(tiles[next.i]), next.depths)
@@ -334,9 +336,22 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       if (underWay.has(i)) continue
       underWay.add(i)
       made!.tile(i).then(
-        (depths) => written === asked && void come.push({ i, depths }),
+        (depths) => {
+          if (written !== asked) return
+          come.push({ i, depths })
+          // Somebody who stands still sees a few pictures a second, which is enough to write
+          // them all. Where nothing moves at all, ask for one.
+          setTimeout(() => {
+            if (come.length && performance.now() - filled > 200)
+              globalThis.dispatchEvent?.(new Event('picture'))
+          }, 250)
+        },
         // Without its files the map gets its shapes after all.
-        () => written === asked && (written = undefined),
+        () => {
+          if (written !== asked) return
+          written = undefined
+          globalThis.dispatchEvent?.(new Event('picture'))
+        },
       )
     }
     return true
@@ -543,6 +558,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     uniforms,
     render,
     renew,
+    /** Whether all it still lacks comes from files, by itself. */
+    fromFiles: () => !!written,
     step,
     map,
     squares: () => tiles.map((tile) => ({ ...square(tile), done: tile.done > 0 })),

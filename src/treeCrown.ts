@@ -895,7 +895,7 @@ export function plantCrowns(
       Object.assign(leaves.userData, { trees, crown })
       leaves.name = `Trees ${form} · ${blade}`
       stems.name = `Trees ${form} · wood`
-      const within = { at: new Float32Array(4 * 1024), version: 0 }
+      const within = { at: new Float32Array(4 * 1024), version: 0, used: 0 }
       staysIn(leaves, within)
       return {
         leaves,
@@ -1301,6 +1301,7 @@ export function plantCrowns(
       }
       for (const [i, { leaves, stems, habits, within, sent }] of batches.entries()) {
         within.version++
+        within.used = 4 * sent
         stems.count = counts[i]
         stems.visible = counts[i] > 0
         leaves.count = sent
