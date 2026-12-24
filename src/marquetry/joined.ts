@@ -2509,7 +2509,10 @@ export function* joining(
       if (isEye(camera) || others > 20) {
         // A card that is held up takes nothing more in, and the page would stand still until it
         // does. So shapes wait for it, and pictures go on with what is there.
-        if (!card || card.behind() < 48e6) store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
+        // While nobody sees the pictures, none of them has to be on time.
+        if (!card || card.behind() < 48e6)
+          if (unseen) store?.load(32e6, 20)
+          else store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
         others = 0
       } else others++
       pack()

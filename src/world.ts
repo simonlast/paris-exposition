@@ -1002,8 +1002,8 @@ export async function world(
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
   /**
-   * Whether nothing in view is on its way. Some of it may still be coarser than wanted and stay
-   * so for good, for which nobody should wait.
+   * Whether all that is missing in view has been asked for. It may still be on its way, and what
+   * is there by then is good enough to be seen (`plain`).
    */
   const calm = () => !siteWaits && !!joined?.told() && !joined.told()!.missed
   /**
