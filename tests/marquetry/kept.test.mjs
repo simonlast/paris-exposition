@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { keep, nameOf, reader } from '../../src/marquetry/kept.ts'
 
-test('Shaders come out of the file as they went in, and lines they share are there once', () => {
+test('Shaders come out of the file as they went in, and what they share is there once', () => {
   const a = 'fn a() {\n  return;\n}\n\n@vertex',
-    b = 'fn b() {\n  return;\n}\n'
+    b = 'fn b() {\n  return;\n}\n\n\nfn a() {\n  return;\n}'
   const kept = JSON.parse(
     JSON.stringify(
       keep([
@@ -18,6 +18,7 @@ test('Shaders come out of the file as they went in, and lines they share are the
   assert.equal(read('two'), b)
   assert.equal(read('toString'), undefined)
   assert.equal(kept.lines.length, new Set((a + '\n' + b).split('\n')).size)
+  assert.equal(kept.parts.length, 4)
 })
 
 test('Names differ by text and by stage, and stay the same', () => {
