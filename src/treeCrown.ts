@@ -1135,6 +1135,17 @@ woodDepth.customProgramCacheKey = () => 'wood-depth'
 
 // The way treeHabit bends a tree, for a single point.
 export const bentPoint = (p: T.Vector3, habit: number) => bender(habit)(p)
+/**
+ * The farthest that any habit bends what lies in this ball, with a little more for the wind and for
+ * limbs kept round (roundWood).
+ */
+export function bendsAtMost(x: number, y: number, z: number, radius: number) {
+  const out = Math.hypot(x, z) + radius
+  const aside =
+    0.4 * Math.SQRT2 * T.MathUtils.smoothstep(y + radius, 1.5, 6) +
+    0.32 * out * T.MathUtils.smoothstep(out, 0.3, 2.6)
+  return Math.hypot(aside, T.MathUtils.smoothstep(out, 0.8, 4.5)) + 0.1
+}
 function bender(habit: number) {
   if (habit <= 0) return (p: T.Vector3) => p
   const [a, b, c, d] = [7.13, 13.71, 29.3, 53.9].map((k) => 6.283 * ((habit * k) % 1))
@@ -1408,6 +1419,7 @@ export function plantCrowns(
       const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1)
       habits.setUsage(T.DynamicDrawUsage)
       stems.geometry.setAttribute('habit', habits)
+      stems.geometry.userData.bends = bendsAtMost
       // Not read by the leaves, which find their tree in the texture.
       leaves.instanceMatrix.meshPerAttribute = 1 << 22
       stems.instanceMatrix.array = leaves.instanceMatrix.array
@@ -1502,6 +1514,7 @@ export function plantCrowns(
           'habit',
           new T.InstancedBufferAttribute(new Float32Array(shown.map((site) => site.habit)), 1),
         )
+        mesh.geometry.userData.bends = bendsAtMost
         mesh.geometry.userData.massed = g !== limbs.get(airy ? 0.25 * 0.055 : 0.055)
         mesh.customDepthMaterial = m === bark ? woodDepth : crownDepth
         shown.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
