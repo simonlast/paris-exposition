@@ -4,6 +4,8 @@ import './style.css'
 import { again } from './arrive.ts'
 import { keepAsking } from './pictures'
 import { archive } from './archive'
+import { noWebGPU } from './marquetry/support.ts'
+import { goOld } from './renderer/cutting'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
@@ -88,7 +90,7 @@ function fly(to: View) {
   halt()
   stride.stop()
   widening = true
-  draw?.kept?.expect(to.x, to.y, to.z)
+  draw?.expect(to)
   if (reduceMotion.matches) {
     view = { ...to }
     zoom = undefined
@@ -529,9 +531,13 @@ function displayError(text: string) {
   el('load').textContent = text
   el('load').onclick = () => location.reload()
 }
-canvas.addEventListener('webglcontextlost', () =>
-  displayError('3D connection lost. Click to restart the exhibition.'),
-)
+// Start again where the visitor stands, unless it was lost right after a start.
+canvas.addEventListener('webglcontextlost', () => {
+  if (performance.now() < 60_000)
+    return displayError('3D connection lost. Click to restart the exhibition.')
+  save()
+  location.reload()
+})
 again(() => import('./world'))
   .then(async ({ world }) => {
     draw = await world(canvas, photoOrbs(align), undefined, view)
@@ -543,7 +549,11 @@ again(() => import('./world'))
   })
   .catch((e) => {
     console.error(e)
+    const none = e instanceof Error && e.message === noWebGPU
+    if (none && goOld()) return
     displayError(
-      'Unable to start 3D. Check your connection and that WebGL 2 is enabled, then click to try again.',
+      none
+        ? 'This exhibition needs a browser with WebGPU.'
+        : 'Unable to start 3D. Check your connection and that WebGL 2 is enabled, then click to try again.',
     )
   })

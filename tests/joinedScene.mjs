@@ -1,6 +1,6 @@
 // Joined drawing against every part drawn by itself (src/renderer/joined.ts):
 // no part may be lost or drawn twice, and the pictures must match, shadows
-// included. Takes about three minutes without a graphics card.
+// included. Takes some minutes without a graphics card.
 // node tests/joinedScene.mjs [garden,gant]
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -140,7 +140,9 @@ function worst(a, b) {
 
 let failed = false
 try {
-  const [apart, joined] = await Promise.all([open(true), open(false)])
+  // One after the other: two of the whole fair do not fit in 16 GB.
+  const apart = await open(true)
+  const joined = await open(false)
   const left = new Map()
   for (const part of apart.parts) left.set(part, (left.get(part) ?? 0) + 1)
   for (const part of joined.parts) left.set(part, (left.get(part) ?? 0) - 1)
