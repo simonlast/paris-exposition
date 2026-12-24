@@ -102,7 +102,8 @@ export async function start(canvas) {
     // With walk set, the view a visitor has from there, without a photograph's lens.
     const lens = view.walk ? undefined : view
     draw(view, 0, lens, tile)
-    draw(view, 0, lens, tile)
+    // A walk loads things as it goes, a photograph has all it needs at once.
+    if (view.walk) draw(view, 0, lens, tile)
     const picture = canvas.toDataURL('image/jpeg', 0.9)
     if (view.walk || view.flat) return { picture }
     const [w, h] = [canvas.width, canvas.height]
