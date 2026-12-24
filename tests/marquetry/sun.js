@@ -12,10 +12,10 @@ export async function drawSun(canvas, context, read) {
   renderer.setSize(wide, high, false)
   Object.assign(renderer.shadowMap, { enabled: true, type: T.PCFShadowMap, autoUpdate: false })
   const scene = new T.Scene()
-  const add = (geometry, x, y, z) => {
+  const add = (geometry, x, y, z, side = T.FrontSide) => {
     const mesh = new T.Mesh(
       geometry,
-      new T.MeshStandardMaterial({ color: 0xe6dcc6, roughness: 1, side: T.DoubleSide }),
+      new T.MeshStandardMaterial({ color: 0xe6dcc6, roughness: 1, side }),
     )
     mesh.position.set(x, y, z)
     mesh.castShadow = mesh.receiveShadow = true
@@ -33,7 +33,7 @@ export async function drawSun(canvas, context, read) {
       .clone()
       .rotateX(i * 2.4)
       .rotateY(i * 1.7)
-    add(turned, -5.3 + 0.03 * (i % 20), 2 + 0.05 * i, -4 + 0.31 * ((i * 7) % 10))
+    add(turned, -5.3 + 0.03 * (i % 20), 2 + 0.05 * i, -4 + 0.31 * ((i * 7) % 10), T.DoubleSide)
   }
   const sun = new T.DirectionalLight(0xffffff, 3)
   sun.castShadow = true
