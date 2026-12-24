@@ -21,9 +21,9 @@ import { airAcross, airUp } from './shafts.ts'
 // and squares come and go as one walks.
 
 // The list of all squares lies in public/light/fine/NAME, and ?fine=NAME in the address takes it.
-// `?fine=` alone draws the walk without it, to compare.
+// Nobody gets it without asking until its sharp dark patches on trunks and walls are gone.
 export const fineName =
-  typeof location === 'undefined' ? '' : (new URLSearchParams(location.search).get('fine') ?? 'fair')
+  typeof location === 'undefined' ? '' : (new URLSearchParams(location.search).get('fine') ?? '')
 
 type Plan = {
   origin: number[]

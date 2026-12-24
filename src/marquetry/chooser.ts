@@ -29,7 +29,12 @@ const lookSize = 608
 const boxesAtOnce = 32768
 const boxesWide = 1024
 /** So many hidden pieces can wait for the second go. */
-const mostLeft = 2 ** 18
+const mostLeft = 2 ** 19
+/**
+ * Pieces of no more than so many blocks also have a box round each block, so that the card can
+ * leave out those that are hidden, see `inPart`.
+ */
+const boxedBlocks = 8
 // With too little room, the main view also tells of what is finer than drawn by this much, or
 // nobody would know what more room could hold.
 const spare = 1.25
@@ -355,15 +360,50 @@ const pieces = /* wgsl */ `
 @group(0) @binding(9) var front:texture_2d<f32>;
 @group(0) @binding(10) var last:texture_2d<f32>;
 @group(0) @binding(11) var bounds:texture_2d<u32>;
+@group(0) @binding(12) var inner:texture_2d<u32>;
 ${shared}
 ${behind}
 // A ball is often far wider than what is in it, and it doesn't tell which way that faces. So a
 // piece that would be drawn is also looked at by its box (see boxing), and left out if all its
 // triangles turn their backs.
-fn boxHidden(c:Copy,ball:vec4f,box:vec4u)->bool{
-  let more=carried(c);
+struct Box{low:vec3f,high:vec3f,};
+fn boxOf(ball:vec4f,box:vec4u)->Box{
   let from_=ball.xyz-ball.w;let unit=2.*ball.w/65535.;
-  let low=from_+unit*vec3f(box.xyz&vec3u(65535u));let high=from_+unit*vec3f(box.xyz>>vec3u(16u));
+  return Box(from_+unit*vec3f(box.xyz&vec3u(65535u)),from_+unit*vec3f(box.xyz>>vec3u(16u)));
+}
+// Which blocks of a piece could show, a bit for each. Plants stand so close that of most pieces a
+// part looks out and the rest is behind other leaves.
+fn inPart(c:Copy,i:u32,all:Box,asked:u32)->u32{
+  let unit=(all.high-all.low)/1023.;
+  // A box is turned with its copy and stands in a larger one that lies along the eye's axes. That
+  // takes far fewer sums than to place eight corners for each block.
+  let turn=mat3x3f(look.past[0].xyz,look.past[1].xyz,look.past[2].xyz)*transpose(mat3x3f(c.x.xyz,c.y.xyz,c.z.xyz));
+  let wide=mat3x3f(abs(turn[0]),abs(turn[1]),abs(turn[2]));
+  let at=(look.past*vec4f(stands(c,all.low),1.)).xyz;
+  let more=carried(c);
+  var bits=0u;
+  for(var k=0u;k<${boxedBlocks}u;k+=2u){
+    if(((asked>>k)&3u)==0u){continue;}
+    let two=textureLoad(inner,vec2u(${boxedBlocks / 2}u*(i%${boxesWide}u)+(k>>1u),i/${boxesWide}u),0);
+    for(var j=0u;j<2u;j++){
+      if(((asked>>(k+j))&1u)==0u){continue;}
+      let a=two[2u*j];let b=two[2u*j+1u];
+      let low=unit*vec3f(vec3u(a,a>>10u,a>>20u)&vec3u(1023u));
+      let high=unit*vec3f(vec3u(b,b>>10u,b>>20u)&vec3u(1023u));
+      let v=at+turn*(.5*(low+high));
+      let r=wide*(.5*(high-low))+more;
+      let near=-v.z-r.z;
+      if(near<=look.pastNear){bits|=1u<<(k+j);continue;}
+      let far=-v.z+r.z;
+      let lo=min((v.xy-r.xy)/near,(v.xy-r.xy)/far);let hi=max((v.xy+r.xy)/near,(v.xy+r.xy)/far);
+      if(seesIn((lo*look.pastLens.xy-look.pastLens.zw)*.5+.5,(hi*look.pastLens.xy-look.pastLens.zw)*.5+.5,near,look.pastSize,last,3.)){bits|=1u<<(k+j);}
+    }
+  }
+  return bits;
+}
+fn boxHidden(c:Copy,box:Box)->bool{
+  let more=carried(c);
+  let low=box.low;let high=box.high;
   var lo=vec2f(1e9);var hi=vec2f(-1e9);var near=1e9;
   for(var k=0u;k<8u;k++){
     let v=look.past*vec4f(stands(c,select(low,high,vec3<bool>((k&1u)>0u,(k&2u)>0u,(k&4u)>0u))),1.);
@@ -402,16 +442,17 @@ fn need(step:u32,by:f32){
   let id=g.x+g.y*1024u;
   if(id>=atomicLoad(&tally[0])){return;}
   let some=work[id];
-  if(k<(some.y&127u)){consider(some.x,(some.y>>7u)+k);}
+  if(k<(some.y&127u)){consider(some.x,(some.y>>7u)+k,0u);}
 }
 // Those that the first go left for the second.
 @compute @workgroup_size(64) fn late(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let id=(g.x+g.y*1024u)*64u+k;
   if(id>=min(atomicLoad(&tally[8]),${mostLeft}u)){return;}
   let one=work[2u*look.half+id];
-  consider(one.x,one.y);
+  consider(one.x,one.y&0xffffffu,one.y>>24u);
 }
-fn consider(copy:u32,i:u32){
+// rest: the blocks that the first go left, if it drew the others.
+fn consider(copy:u32,i:u32,rest:u32){
   let c=copies[copy];
   let p=pieces[i];
   var ready=true;
@@ -429,17 +470,18 @@ fn consider(copy:u32,i:u32){
     // Only where it is known how far the shader carries a vertex.
     if(((c.group>>16u)&3u)>0u){box=textureLoad(bounds,vec2u(i%${boxesWide}u,i/${boxesWide}u),0);}
     if(behindNow(at,p.ball.w*c.most+carried(c),c.group)||
-      (box.w>0u&&look.pasts>0u&&inBlocks(c.group&65535u)&&boxHidden(c,p.ball,box))){
+      (box.w>0u&&look.pasts>0u&&inBlocks(c.group&65535u)&&boxHidden(c,boxOf(p.ball,box)))){
       if(look.go==2u){return;}
       let n=atomicAdd(&tally[8],1u);
       // If there is no room to leave it for later it is drawn at once.
       if(n<${mostLeft}u){work[2u*look.half+n]=vec2u(copy,i);return;}
     }
   } else if(look.around==0u&&behind(at,p.ball.w*c.most)){return;}
-  if(p.taker>0u){need(p.taker-1u,by);}
+  // The first go has told of these.
+  if(p.taker>0u&&rest==0u){need(p.taker-1u,by);}
   // Finer than what is drawn.
   if(by<=1.){return;}
-  if(p.own>0u){
+  if(p.own>0u&&rest==0u){
     let s=steps[p.own-1u];
     let by=over(c,s.ball,s.error);
     if(by>1.){
@@ -464,12 +506,27 @@ fn consider(copy:u32,i:u32){
   if(!ready){return;}
   if(look.around>0u){return;}
   if(box.w>0u&&turnedAway(c,p.ball,box.w)){return;}
-  let slot=atomicAdd(&tally[1],1u);
-  if(slot>=look.seen){return;}
   let of_=c.group&65535u;
   let n=p.size&65535u;
-  let at_=atomicAdd(&tally[${header}u+of_],select(n,(n+${blockOf - 1}u)/${blockOf}u,inBlocks(of_)));
-  seen[slot]=vec4u(copy,i,at_,of_+select(0u,${most}u,look.go==2u));
+  let blocks=(n+${blockOf - 1}u)/${blockOf}u;
+  var part=0u;
+  if(box.w>0u&&look.pasts>0u&&inBlocks(of_)&&blocks>1u&&blocks<=${boxedBlocks}u){
+    let every=(1u<<blocks)-1u;
+    let asked=select(every,rest,rest>0u);
+    part=inPart(c,i,boxOf(p.ball,box),asked);
+    if(look.go==1u&&part!=every){
+      let n=atomicAdd(&tally[8],1u);
+      if(n<${mostLeft}u){work[2u*look.half+n]=vec2u(copy,i|((every&~part)<<24u));}
+      else{part=every;}
+    }
+    if(part==0u){return;}
+    if(part==every){part=0u;}
+  } else if(rest>0u){part=rest;}
+  let slot=atomicAdd(&tally[1],1u);
+  if(slot>=look.seen){return;}
+  let at_=atomicAdd(&tally[${header}u+of_],select(n,select(blocks,countOneBits(part),part>0u),inBlocks(of_)));
+  // Which blocks of it are drawn stands in the upper half, or nothing if all are.
+  seen[slot]=vec4u(copy,i,at_,of_+select(0u,${most}u,look.go==2u)+(part<<16u));
 }`
 // Once a piece is on the card: the box round it, as shares of the box round its ball, and which
 // way it faces. That is an axis, and how far a line of sight has to lean along it until no
@@ -480,6 +537,7 @@ const boxing = /* wgsl */ `
 @group(0) @binding(2) var<storage,read> places:array<u32>;
 @group(0) @binding(3) var held:texture_2d<u32>;
 @group(0) @binding(4) var bounds:texture_storage_2d<rgba32uint,write>;
+@group(0) @binding(5) var inner:texture_storage_2d<rgba32uint,write>;
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
 fn word(at:u32)->vec4u{return textureLoad(held,vec2u(at%${across}u,at/${across}u),0);}
 @compute @workgroup_size(8) fn main(@builtin(global_invocation_id) g:vec3u){
@@ -508,6 +566,26 @@ fn word(at:u32)->vec4u{return textureLoad(held,vec2u(at%${across}u,at/${across}u
     if(least>0.&&lean<1.){cone=packed|(u32(ceil(lean*254.))<<24u);}
   }
   textureStore(bounds,vec2u(i%${boxesWide}u,i/${boxesWide}u),vec4u(low|(high<<vec3u(16u)),cone));
+  // The blocks, as shares of that box, ten bits a side.
+  let corners=p.size&65535u;
+  if(corners>${blockOf * boxedBlocks}u){return;}
+  let begin=from_+vec3f(low)/unit;let share=1023.*unit/max(vec3f(high-low),vec3f(1.));
+  for(var k=0u;k<${boxedBlocks}u;k+=2u){
+    var two=vec4u(0u);
+    for(var j=0u;j<2u;j++){
+      var least=vec3f(1e30);var most_=vec3f(-1e30);
+      for(var n=${blockOf}u*(k+j);n<min(corners,${blockOf}u*(k+j+1u));n++){
+        let w=word(at+p.texels+n/8u);
+        let q=placed(at+wide*((w[(n>>1u)&3u]>>(16u*(n&1u)))&65535u),how);
+        least=min(least,q);most_=max(most_,q);
+      }
+      if(least.x>most_.x){continue;}
+      let a=vec3u(clamp(floor((least-begin)*share)-1.,vec3f(0.),vec3f(1023.)));
+      let b=vec3u(clamp(ceil((most_-begin)*share)+1.,vec3f(0.),vec3f(1023.)));
+      two[2u*j]=a.x|(a.y<<10u)|(a.z<<20u);two[2u*j+1u]=b.x|(b.y<<10u)|(b.z<<20u);
+    }
+    textureStore(inner,vec2u(${boxedBlocks / 2}u*(i%${boxesWide}u)+(k>>1u),i/${boxesWide}u),two);
+  }
 }
 fn placed(at:u32,how:u32)->vec3f{
   let w=word(at);
@@ -608,12 +686,18 @@ ${shared}
     textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),f32(p.texels),f32(p.size&65535u)));
   }
   let n=p.size&65535u;
-  if(inBlocks(s.w)){
-    let first=draws[5u*s.w+2u]/${blockOf}u+s.z;
+  let group=s.w&65535u;let part=s.w>>16u;
+  if(inBlocks(group)){
+    let first=draws[5u*group+2u]/${blockOf}u+s.z;
+    if(part>0u){
+      let b=k&15u;let at=first+countOneBits(part&((1u<<b)-1u));
+      if(((part>>b)&1u)>0u&&at<tally[10]){out[at]=(slot<<${blockBits}u)|b;}
+      return;
+    }
     for(var b=k&15u;b*${blockOf}u<n&&first+b<tally[10];b+=16u){out[first+b]=(slot<<${blockBits}u)|b;}
     return;
   }
-  let first=draws[5u*s.w+2u]+s.z;
+  let first=draws[5u*group+2u]+s.z;
   // Eight corners lie in one texel.
   for(var w=k&15u;8u*w<n;w+=16u){
     let at=4u*place+p.texels+w;
@@ -862,7 +946,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const between = layoutOf('uwww')
   const written = layoutOf('urrrrrwwts')
   const chunked = layoutOf('urrrrwwff'),
-    chosen = layoutOf('urrrwwwwwfft')
+    chosen = layoutOf('urrrwwwwwfftt')
   const jobs = {
     chunks: pipe(modules.chunks, chunked),
     some: pipe(modules.count, between, 'some'),
@@ -1017,26 +1101,33 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let toBox: [Known, number][] = [],
     boxed = new Uint8Array(1024),
     bounds: GPUTexture | undefined,
+    // Four texels a piece, for the boxes round its blocks.
+    inner: GPUTexture | undefined,
     boxer: ReturnType<typeof pipe> | undefined
   /** Works out the boxes of what has come. */
   function box(encoder: GPUCommandEncoder) {
     const rows = Math.ceil(parts.count / boxesWide)
     if (!bounds || bounds.height < rows) {
-      const old = bounds
-      bounds = device.createTexture({
-        label: 'boxes ' + rows,
-        size: [boxesWide, Math.min(limits.maxTextureDimension2D, Math.ceil(1.25 * rows))],
-        format: 'rgba32uint',
-        usage:
-          GPUTextureUsage.STORAGE_BINDING |
-          GPUTextureUsage.TEXTURE_BINDING |
-          GPUTextureUsage.COPY_SRC |
-          GPUTextureUsage.COPY_DST,
-      })
-      if (old) {
-        encoder.copyTextureToTexture({ texture: old }, { texture: bounds }, [boxesWide, old.height])
-        card.after(() => old.destroy())
+      const high = Math.min(limits.maxTextureDimension2D, Math.ceil(1.25 * rows))
+      const grown = (old: GPUTexture | undefined, wide: number) => {
+        const now = device.createTexture({
+          label: 'boxes ' + rows,
+          size: [wide, high],
+          format: 'rgba32uint',
+          usage:
+            GPUTextureUsage.STORAGE_BINDING |
+            GPUTextureUsage.TEXTURE_BINDING |
+            GPUTextureUsage.COPY_SRC |
+            GPUTextureUsage.COPY_DST,
+        })
+        if (old) {
+          encoder.copyTextureToTexture({ texture: old }, { texture: now }, [wide, old.height])
+          card.after(() => old.destroy())
+        }
+        return now
       }
+      bounds = grown(bounds, boxesWide)
+      inner = grown(inner, (boxedBlocks / 2) * boxesWide)
     }
     if (!toBox.length) return
     const now = toBox.splice(0, boxesAtOnce)
@@ -1050,7 +1141,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     if (!many) return
     list[0] = many
-    boxer ??= pipe(device.createShaderModule({ code: boxing }), layoutOf('rrrtb'))
+    boxer ??= pipe(device.createShaderModule({ code: boxing }), layoutOf('rrrtbb'))
     const told = make(list.byteLength, STORAGE | COPY_DST)
     device.queue.writeBuffer(told, 0, list)
     card.after(() => told.destroy())
@@ -1059,7 +1150,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const held = card.textureOf(store.texture()).createView()
     pass.setBindGroup(
       0,
-      groupOf(boxer.layout, [told, parts.buffer(), places.buffer(), held, bounds.createView()]),
+      groupOf(boxer.layout, [
+        told,
+        parts.buffer(),
+        places.buffer(),
+        held,
+        bounds.createView(),
+        inner!.createView(),
+      ]),
     )
     pass.dispatchWorkgroups(Math.ceil(many / 8))
     pass.end()
@@ -1452,6 +1550,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               front,
               last,
               bounds?.createView() ?? noBounds,
+              inner?.createView() ?? noBounds,
             ],
             all: [look, tally, args, draws],
             corners: [
