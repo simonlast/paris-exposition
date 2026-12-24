@@ -398,7 +398,10 @@ export async function world(
     while (joined.send(48e6)) await new Promise((resolve) => setTimeout(resolve))
     probe?.end()
   }
+  // What each part of the wait was for.
+  void over?.prepared.then(() => probe?.mark?.('ways to draw made'))
   await sharp
+  probe?.mark?.('sharp pictures there')
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
   for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
@@ -406,7 +409,9 @@ export async function world(
   // The card gets all shapes together, so the first view asks for every picture there is.
   probe?.begin('pictures to the card', gl)
   if (over && joined) await sendAhead(renderer, scene)
+  probe?.mark?.('first pictures sent')
   let [prepareRest]: [(() => Promise<void>) | undefined, ...unknown[]] = await ready
+  probe?.mark?.('programs ready')
   // compileAsync waits for linking. The first uniform lookup also checks
   // the driver logs and resolves locations. Finish that work before the
   // user turns towards a material outside the initial camera frustum.
@@ -847,12 +852,14 @@ export async function world(
     const until = performance.now() + 30_000
     const wait = async (stage: string, on: (n: number) => boolean) => {
       probe?.begin(stage)
-      for (let n = 0; on(n) && performance.now() < until; n++) {
+      let n = 0
+      for (; on(n) && performance.now() < until; n++) {
         draw(opening, performance.now())
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
       }
       probe?.end()
+      probe?.mark?.(`${stage}: ${n} drawn`)
     }
     joined?.unseen(true)
     await wait('first pictures', (n) => n < answers)
