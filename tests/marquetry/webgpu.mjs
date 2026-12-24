@@ -51,7 +51,8 @@ try {
         let most = [0, Infinity, 0]
         const sifted = (all, first, second) =>
           (most = [all, Math.min(most[1], first), Math.max(most[2], second)])
-        window.renderProbe = { error: 0.48, sifted }
+        // The lists begin where those of a large scene end.
+        window.renderProbe = { error: 0.48, sifted, listsFrom: 400000 }
         window.sifted = () => most
       }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
@@ -104,7 +105,9 @@ try {
         console.error('No draw of three.js waited until it was known what shows')
       if (gpu) {
         const [all, first, second] = window.sifted()
-        console.info(`in balls: of ${all} triangles as few as ${first} drawn at once and up to ${second} later`)
+        console.info(
+          `in balls: of ${all} triangles as few as ${first} drawn at once and up to ${second} later`,
+        )
         if (!(first < all && second > 0)) console.error('No copy was left out')
       }
       if (gpu) {

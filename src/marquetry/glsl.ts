@@ -306,6 +306,14 @@ function turning(text: string, source: string) {
   }
 }
 
+/**
+ * What is left of one whole number divided by another. For numbers with a sign naga goes by way
+ * of fractions, and those are too coarse from 12 to 17 million on, depending on how the card
+ * divides: 12,582,959 % 48 came out as -1 instead of 47.
+ */
+export const remainders = (wgsl: string) =>
+  wgsl.replace(/\((\w+) - \(i32\(floor\(\(f32\(\1\) \/ f32\((\w+)\)\)\)\) \* \2\)\)/g, '($1 % $2)')
+
 /** A corner stands at the very same spot in every program that places it by the same words.
  *  Otherwise a card is free to round differently in each. What shows is found with a bare
  *  program (shows.ts), and where that is off by a millionth, a triangle smaller than a dot
@@ -612,7 +620,7 @@ export function toVulkan(
         // Which corner of which piece it is, from the list of blocks (`cornerOf` in shows.ts).
         // What a last block has too much falls together in one point.
         before.unshift(
-          `uint block_=theirs[gl_VertexIndex/${blockOf}],slot_=block_>>${blockBits},c_=(block_&${2 ** blockBits - 1}u)*${blockOf}u+uint(gl_VertexIndex%${blockOf});` +
+          `uint nth_=uint(gl_VertexIndex),block_=theirs[nth_/${blockOf}u],slot_=block_>>${blockBits},c_=(block_&${2 ** blockBits - 1}u)*${blockOf}u+nth_%${blockOf}u;` +
             `vec4 where_=texelFetch(slots_,ivec2(slot_&1023u,slot_>>10),0);if(c_>=uint(where_.w))c_=0u;` +
             `uint at_=4u*uint(where_.y)+uint(where_.z)+(c_>>3),wide_=uint(textureSize(held_,0).x);` +
             `corner_=int((slot_<<${own})|((texelFetch(held_,ivec2(at_%wide_,at_/wide_),0)[(c_>>1)&3u]>>(16u*(c_&1u)))&65535u));`,
