@@ -39,6 +39,7 @@ test('What was put down is there at the next visit', () => {
   assert.equal(next.get('b 0', 100), undefined)
   // Another build may cut the same place to another length.
   assert.equal(next.get('a 0', 90), undefined)
+  assert.ok(next.has('a 0', 100) && !next.has('a 0', 90) && !next.has('b 0', 100))
   next.put('b 0', some(7))
   assert.deepEqual(shelf(parts, list).get('b 0', 100), some(7))
 })
