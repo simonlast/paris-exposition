@@ -1,3 +1,4 @@
+import './geometry/measures.ts'
 import { leaveCloth, loadCloth } from './flags/cloth.ts'
 import { aerialDetail, eyeDetail } from './renderer/detail.ts'
 import { keepFinest } from './renderer/finest.ts'
@@ -6,6 +7,7 @@ import { eyeCover } from './renderer/cover.ts'
 import { eyeOccluders, renderStatic } from './renderer/staticBatches.ts'
 import { loadWalkLighting, type InstallLighting } from './walkLighting'
 import { beginIron } from './ironTask'
+import { beginBeforehand } from './beforehand/index.ts'
 import { expectShapes } from './workshop/arrivals.ts'
 import { openWorkshop } from './workshop/index.ts'
 import { finishFinePlants, lateBeds, openWithoutFinePlants } from './bedding.ts'
@@ -71,6 +73,7 @@ import { readingApart } from './marquetry/reading'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
 import { again, unzip } from './arrive.ts'
 import { unzipBeside } from './beside.ts'
+import { owned } from './marquetry/handed.ts'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
 import { packAway } from './renderer/packAway'
@@ -121,6 +124,7 @@ export async function world(
 ) {
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
+  beginBeforehand()
   // The sharpest that the first view can be, whatever the screen.
   const sharpest = (canvas.clientHeight * Math.min(devicePixelRatio, 1.5)) / 2 / Math.tan(27.5 * rad)
   // Pieces are cut from whole shapes, so it needs them all.
@@ -370,7 +374,9 @@ export async function world(
         // Some are known to stay whole.
         if (library?.has(markOf(job))) return
         probe?.missing?.(job)
-        return (probe?.cut ?? (workers ??= cutters(first)).cut)(job)
+        if (probe?.cut) return probe.cut(job)
+        // Taken over here and not in shape.ts: a change to that file has all shapes cut anew.
+        return owned(await (workers ??= cutters(first)).cut(job))
       }
       refined = joined.refine(cut, first).finally(() => workers?.end())
       if (first) await refined

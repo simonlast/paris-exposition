@@ -3041,11 +3041,14 @@ export function plantBedding(scene: T.Scene, clock: { value: number }) {
     const shades = Uint8Array.from(plants, (p) => 255 * p.shade)
     for (const [k, mesh] of meshes.entries()) {
       const own = terms(kind, levels[k])
-      const dim = new T.InstancedBufferAttribute(
-        Uint8Array.from({ length: 4 * plants.length }, (_, i) => (i % 4 ? own[i % 4] : shades[i / 4])),
-        4,
-        true,
-      )
+      const each = new Uint8Array(4 * plants.length)
+      for (let i = 0; i < plants.length; i++) {
+        each[4 * i] = shades[i]
+        each[4 * i + 1] = own[1]
+        each[4 * i + 2] = own[2]
+        each[4 * i + 3] = own[3]
+      }
+      const dim = new T.InstancedBufferAttribute(each, 4, true)
       mesh.instanceMatrix = last.instanceMatrix
       mesh.instanceColor = last.instanceColor
       mesh.boundingSphere = last.boundingSphere
