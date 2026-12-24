@@ -1,7 +1,8 @@
 // What a Mac's graphics process holds for half a gigabyte made in each of the ways that the fair
 // makes it, and what is left of it once it is destroyed. Two to three minutes, on a Mac, with
 // nothing beside it, from the folder of the repository:
-//   node tools/proof/roomOf.mjs
+//   node tools/proof/roomOf.mjs [things [part of a name]]
+// With `things` it makes many small things instead: ways to draw, groups, buffers, pictures.
 // Prints the footprint of the process in MB over that of an empty page, and its parts.
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
@@ -12,7 +13,16 @@ const server = createServer(
 ).listen(5197)
 const mac = process.platform === 'darwin'
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
-const ways = [
+const things = [
+  '60 long ways to draw',
+  '400 short ways to draw',
+  '10000 groups',
+  '10000 buffers of 4 KB',
+  '3000 pictures of 64 x 64',
+  '20000 views',
+  '300 kept lists of 100 draws',
+]
+const large = [
   'sent dots',
   'from bitmaps',
   'bitmaps, smaller sizes drawn',
@@ -22,6 +32,8 @@ const ways = [
   'sent in 40 parts',
   'large dots 4096x16384',
 ]
+const ways =
+  process.argv[2] === 'things' ? things.filter((w) => w.includes(process.argv[3] ?? '')) : large
 const size = (text) => {
   const m = /([\d.]+)\s*(KB|MB|GB|B|K|M|G)/.exec(text)
   return m ? +m[1] * { B: 1e-6, KB: 1e-3, K: 1e-3, MB: 1, M: 1, GB: 1024, G: 1024 }[m[2]] : 0
@@ -35,8 +47,8 @@ async function room(browser) {
   const text = execSync(`footprint -p ${id}`).toString()
   const parts = {}
   for (const line of text.split('\n')) {
-    const m = /^\s*([\d.]+ [KMG]?B)\s+[\d.]+ [KMG]?B\s+([\d.]+ [KMG]?B)\s+\d+\s+(.+)$/.exec(line)
-    if (m && size(m[1]) > 20) parts[m[3].trim()] = Math.round(size(m[1]))
+    const m = /^\s*([\d.]+ [KMG]?B)\s+[\d.]+ [KMG]?B\s+([\d.]+ [KMG]?B)\s+(\d+)\s+(.+)$/.exec(line)
+    if (m && size(m[1]) > 20) parts[m[4].trim()] = `${Math.round(size(m[1]))} in ${m[3]}`
   }
   return { all: size(/Footprint: ([\d.]+ [KMG]?B)/.exec(text)?.[1] ?? '0 B'), parts }
 }
@@ -90,7 +102,115 @@ for (const way of ways) {
       all.push(device.createTexture({ usage: use, format: 'rgba8unorm', size: [n, n], ...o })),
       all.at(-1)
     )
-    if (way === 'sent dots' || way === 'sent in 40 parts')
+    const small = parseInt(way)
+    // A way to draw whose shader has so many lines, no two alike, reading 14 pictures.
+    const drawing = (lines, seed) => {
+      let text = `${Array.from({ length: 14 }, (_, i) => `@group(0) @binding(${i}) var a${i}: texture_2d<f32>;`).join('\n')}
+        @group(0) @binding(14) var<storage> b: array<vec4f>;
+        @vertex fn v(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+          return vec4f(f32(i % 2) * 4 - 1, f32(i / 2) * 4 - 1, 0, 1); }
+        @fragment fn f(@builtin(position) p: vec4f) -> @location(0) vec4f {
+          var x = p / 900;\n`
+      for (let i = 0; i < lines; i++)
+        text +=
+          i % 10
+            ? `x = fract(x.yzwx * ${(1 + ((i * 7919 + seed * 104729) % 9973) / 997).toFixed(4)} + sin(x));\n`
+            : `x += textureLoad(a${(i / 10) % 14}, vec2i(x.xy * 60), 0) + b[u32(abs(x.z) * 9)];\n`
+      const module = device.createShaderModule({ code: text + 'return x; }' })
+      return device.createRenderPipelineAsync({
+        layout: 'auto',
+        vertex: { module },
+        fragment: { module, targets: [{ format: 'rgba8unorm' }] },
+      })
+    }
+    const group = (pipeline, t, b) =>
+      device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          ...Array.from({ length: 14 }, (_, binding) => ({ binding, resource: t.createView() })),
+          { binding: 14, resource: { buffer: b } },
+        ],
+      })
+    const little = () => (
+      all.push(
+        device.createBuffer({ size: 4096, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }),
+      ),
+      queue.writeBuffer(all.at(-1), 0, dots, 0, 4096),
+      all.at(-1)
+    )
+    const picture = () => {
+      const t = texture({ size: [64, 64] })
+      queue.writeTexture({ texture: t }, dots, { bytesPerRow: 256 }, [64, 64])
+      return t
+    }
+    // What has to be used once, or the card never hears of it.
+    const drawn = (pipelines, groups) => {
+      const target = texture({ size: [16, 16] }),
+        e = device.createCommandEncoder()
+      const pass = e.beginRenderPass({
+        colorAttachments: [{ view: target.createView(), loadOp: 'clear', storeOp: 'store' }],
+      })
+      pipelines.forEach((pipeline, i) => {
+        pass.setPipeline(pipeline)
+        pass.setBindGroup(0, groups[i])
+        pass.draw(3)
+      })
+      pass.end()
+      queue.submit([e.finish()])
+    }
+    if (small) {
+      window.held = []
+      if (way.includes('ways')) {
+        const t = picture(),
+          b = little()
+        for (let i = 0; i < small; i += 10) {
+          const some = await Promise.all(
+            Array.from({ length: 10 }, (_, k) => drawing(way.includes('long') ? 600 : 150, i + k)),
+          )
+          drawn(
+            some,
+            some.map((one) => group(one, t, b)),
+          )
+          await queue.onSubmittedWorkDone()
+          held.push(...some)
+        }
+      } else if (way.includes('groups')) {
+        const pipeline = await drawing(150, 1),
+          pictures = Array.from({ length: 100 }, picture),
+          b = little()
+        for (let i = 0; i < small; i++) held.push(group(pipeline, pictures[i % 100], b))
+        drawn(Array(small).fill(pipeline), held)
+      } else if (way.includes('buffers')) for (let i = 0; i < small; i++, mb += 1 / 256) little()
+      else if (way.includes('pictures')) for (let i = 0; i < small; i++, mb += 1 / 64) picture()
+      else if (way.includes('views')) {
+        const t = texture({ mipLevelCount: 12 })
+        for (let i = 0; i < small; i++)
+          held.push(t.createView({ baseMipLevel: i % 12, mipLevelCount: 1 }))
+        mb = 21
+      } else {
+        const pipeline = await drawing(150, 1),
+          b = little(),
+          t = picture()
+        for (let i = 0; i < small; i++) {
+          const list = device.createRenderBundleEncoder({ colorFormats: ['rgba8unorm'] })
+          list.setPipeline(pipeline)
+          for (let k = 0; k < 100; k++) {
+            if (k % 10 === 0) list.setBindGroup(0, group(pipeline, t, b))
+            list.draw(3)
+          }
+          held.push(list.finish())
+        }
+        const e = device.createCommandEncoder()
+        const pass = e.beginRenderPass({
+          colorAttachments: [
+            { view: texture({ size: [16, 16] }).createView(), loadOp: 'clear', storeOp: 'store' },
+          ],
+        })
+        pass.executeBundles(held)
+        pass.end()
+        queue.submit([e.finish()])
+      }
+    } else if (way === 'sent dots' || way === 'sent in 40 parts')
       for (let i = 0; i < 32; i++, mb += 16) {
         const t = texture({}),
           rows = way === 'sent dots' ? n : 52
@@ -174,6 +294,7 @@ for (const way of ways) {
   await pause(6000)
   const later = await room(browser)
   await page.evaluate(async () => {
+    window.held = undefined
     for (const one of all.splice(0)) one.destroy()
     device.queue.submit([])
     await device.queue.onSubmittedWorkDone()

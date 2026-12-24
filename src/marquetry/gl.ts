@@ -1,6 +1,7 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
+import { probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, type Off, type Packing } from './blocks.ts'
 import { bench, type Code, type Ways } from './ahead.ts'
@@ -45,6 +46,8 @@ type Picture = {
   views: Map<string, GPUTextureView>
   /** How it was last read, by a usual sampler and by one that compares. */
   reads: (Read | undefined)[]
+  /** All ways it was read in since it is what it is, so that each keeps its number. */
+  known: Read[]
   /** Whether a list may hold it, and has to hear when it changes. */
   listed?: boolean
   /** Holds depth with near at 1 and far at 0, see `hold`. */
@@ -61,9 +64,12 @@ type Picture = {
 /** A picture as a program sees it. Each has a number of its own. */
 type Read = { id: number; view: GPUTextureView; sampler: GPUSampler; type: string }
 /** What a program has bound for one choice of pictures. */
-type Bound = { how: string; howId: number; group: GPUBindGroup }
+type Bound = { how: string; howId: number; group: GPUBindGroup; used: number }
 /** Choices that begin with the same pictures share the way to them. */
 type Way = { next: Map<number, Way>; bound?: Bound }
+/** How often groups that nobody needs are looked for, and when one counts as such, in epochs. */
+const groupRound = 1200,
+  groupRest = 6000
 /** A way to the card itself, past WebGL. */
 export type Card = {
   device: GPUDevice
@@ -311,7 +317,16 @@ export async function glOver(
   const later: (() => void)[] = []
   // What the card has to do before the present work.
   const ahead: GPUCommandBuffer[] = []
-  const count = { draws: 0, passes: 0, submits: 0, pipelines: 0, groups: 0, waited: 0 }
+  const count = {
+    draws: 0,
+    passes: 0,
+    submits: 0,
+    pipelines: 0,
+    groups: 0,
+    waited: 0,
+    /** Groups of pictures that are kept for the next time. */
+    kept: () => [...programs].reduce((sum, { bounds }) => sum + bounds, 0),
+  }
 
   // Numbers for the programs, one after another in one buffer.
   const ringSize = 8 << 20,
@@ -428,11 +443,17 @@ export async function glOver(
     },
     views: new Map(),
     reads: [],
+    known: [],
   })
+  // Numbers of reads that are no more. Programs keep a group of pictures for each choice they
+  // met, and those with such a picture are let go (`forget`).
+  let gone = new Set<number>()
   // What is on the card for a picture is another thing from now on.
   function renew(p: Picture) {
+    for (const { id } of p.known) gone.add(id)
     p.views.clear()
     p.reads = []
+    p.known = []
     if (p.listed) renewed++
     p.id = ++ids
   }
@@ -632,7 +653,7 @@ export async function glOver(
     wrote(p)
     if (!p.format.startsWith('bc')) return
     rest()
-    const packed = { ...p, views: new Map(), reads: [] }
+    const packed = { ...p, views: new Map(), reads: [], known: [] }
     p.gpu = undefined
     const format = p.format.endsWith('srgb') ? 'rgba8unorm-srgb' : 'rgba8unorm'
     allot(p, format, p.w, p.h, p.d, p.levels)
@@ -1574,7 +1595,38 @@ export async function glOver(
     }
     const type = typeOf(p.format, shadow)
     const { gpu: sampler } = samplerOf(p, shadow, type !== 'float' && type !== 'depth')
-    return (p.reads[+shadow] = { id: ++ids, view, sampler, type })
+    let read = p.known.find((r) => r.view === view && r.sampler === sampler)
+    if (!read) p.known.push((read = { id: ++ids, view, sampler, type }))
+    return (p.reads[+shadow] = read)
+  }
+  // While somebody walks, pictures come and go all the time, and some thirty groups a frame are
+  // made for them. Each takes room on the card until it is let go. So now and then all programs
+  // are gone through, a few in each frame: groups with a picture that is no more go, and those
+  // that were not asked for in a long time. Lists that repeat draws hold their own.
+  let round: { ids: Set<number>; left: Program[]; each: number } | undefined
+  let nextRound = 0
+  function forget() {
+    if (!round) {
+      if (epoch < nextRound) return
+      nextRound = epoch + (probe?.groups ?? groupRound)
+      const left = [...programs].filter(({ bounds }) => bounds)
+      round = { ids: gone, left, each: Math.ceil(left.length / 100) }
+      gone = new Set()
+    }
+    const { ids: dead, left, each } = round
+    for (const p of left.splice(-each)) p.bounds = prune(p.ways, dead)
+    if (!left.length) round = undefined
+  }
+  /** Returns how many are left. */
+  function prune(way: Way, dead: Set<number>): number {
+    if (way.bound && epoch - way.bound.used > groupRest) way.bound = undefined
+    let left = way.bound ? 1 : 0
+    for (const [id, next] of way.next) {
+      const some = dead.has(id) ? 0 : prune(next, dead)
+      if (some) left += some
+      else way.next.delete(id)
+    }
+    return left
   }
   // The pictures of a program that are bound at present.
   function boundOf(p: Program): Bound {
@@ -1598,7 +1650,10 @@ export async function glOver(
       if (!next) way.next.set(id, (next = { next: new Map() }))
       way = next
     }
-    if (way.bound) return way.bound
+    if (way.bound) {
+      way.bound.used = epoch
+      return way.bound
+    }
     if (++p.bounds > 4000) {
       p.bounds = 0
       p.ways = { next: new Map() }
@@ -1610,7 +1665,7 @@ export async function glOver(
       return readOf(fits ? t : blankOf(kind, type), shadow)
     })
     const how = reads.map((r) => r.type + ',').join('')
-    return (way.bound = { how, howId: numberOf(how), group: groupOf(p, how, reads) })
+    return (way.bound = { how, howId: numberOf(how), group: groupOf(p, how, reads), used: epoch })
   }
   function groupOf(p: Program, how: string, reads: Read[]) {
     count.groups++
@@ -2232,6 +2287,7 @@ export async function glOver(
   function present() {
     if (!encoder) return
     rest()
+    forget()
     if (shows && ground.color[0]?.picture.used === epoch) {
       presenter ??= device.createRenderPipeline({
         layout: 'auto',
@@ -3031,7 +3087,7 @@ export async function glOver(
     deleteTexture(p: Picture | null) {
       if (!p?.gpu) return
       drop(p.gpu)
-      if (p.listed) renewed++
+      renew(p)
       p.gpu = undefined
       for (const u of units) for (const k in u) if (u[k] === p) u[k] = undefined
     },

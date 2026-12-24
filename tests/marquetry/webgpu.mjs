@@ -115,6 +115,16 @@ try {
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
       }
+      if (gpu) {
+        // Pictures that are gone take the groups with them that they were in.
+        const { comeAndGo } = await import('/tests/marquetry/comeAndGo.js')
+        window.renderProbe.groups = 20
+        const canvas = document.createElement('canvas')
+        const told = await comeAndGo(canvas, await openWebGPU(canvas, { show: false }))
+        delete window.renderProbe.groups
+        console.info(`groups kept for pictures that come and go: ${told.most} at most`)
+        if (told.wrong || told.most > 60) console.error('Come and go: ' + JSON.stringify(told))
+      }
       const { drawSun } = await import('/tests/marquetry/sun.js')
       const sunny = await draw(drawSun)
       // As lists of numbers they are more than the browser hands over in one go.
