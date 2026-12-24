@@ -51,6 +51,7 @@ import { autricheLevel } from './outer/autrichePlan.ts'
 import { greceLevel } from './outer/grecePlan.ts'
 import { yougoslavieLevel } from './outer/yougoslaviePlan.ts'
 import { ussrLevel } from './outer/ussrPlan.ts'
+import { moserFloorAt } from './outer/moserPlan.ts'
 import { gardenHeight, orsayHit, outer } from './outer/plan.ts'
 import { fenceHit } from './gates/fencePlan.ts'
 import { africa } from './albert/africaPlan.ts'
@@ -632,6 +633,8 @@ export function groundHeight(x: number, z: number) {
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  const sunk = moserFloorAt(x, z)
+  if (sunk < 0) return sunk
   if (x > 108 && x < 168 && z > -240 && z < -170) {
     const { x: X, z: Z, bearing } = outer.Club
     const c = Math.cos(bearing * rad),

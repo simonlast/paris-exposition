@@ -30,6 +30,8 @@ export interface RenderProbe extends Switches {
   aside?: <R>(read: () => R) => R
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
+  // Leaves the pictures on the card as they came, see packAway.ts.
+  spread?: boolean
   // The drawing of what stands still, once it is joined.
   joined?: ReturnType<typeof import('./joined.ts').joinParts>
   // What draws with WebGPU, and reads its picture back.

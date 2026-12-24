@@ -2,10 +2,32 @@
 
 24 December 2026 · Renderer
 
-- **Taken out of release 44 again.** After a quick turn high up the new steps showed for 0.7 s, and roofs were crumpled:
-  the large red one caved in, the front of the Invalides had dark humps. The steps before them are simpler but straight.
-  The measure below doesn't see a bent roof, as its outline and depth hardly change. What follows describes the version
-  that was taken out. It can come back once ridges and eaves hold and `tools/proof/turns.mjs` finds nothing worse.
+- **Taken out of release 44 again, and back for the next batch in a better way.** After a quick turn high up roofs looked
+  crumpled. There were two causes. What stood behind the visitor got no room on a full card
+  ([what stands beside and behind you](2026-12-24-what-stands-round-the-eye.md)). And corners of simpler shapes took their
+  light from the wrong side: in a town of plain houses 73 % of the surface was lit from elsewhere, before these steps
+  23 %, now under 5 %.
+- **Dressed.** `dress` in `cut.ts` gives each corner of a simpler triangle the looks of the surface it stands for: of the
+  corners in the same place the one whose surface faces the same way, or else a new one that looks like the nearest
+  triangle. Round surfaces keep their own corners and stay smooth.
+- **Light and colour count.** `likeness.ts` also compares which way the surface faces and what light and colour its
+  corners tell. A step that is twice as far off has to look better by a set amount, or everything would be drawn with
+  more triangles. Gathering corners in cells told its error far too small. It is measured now (`strays`).
+- **Nothing stays for good any more.** With room behind the visitor it isn't needed, and it took 17 MB of files and
+  105 MB on the card. What is said below about steps that always stay (`stay`, `unlike`, 35 %) is gone.
+- **Fewer triangles for a closer picture.** 84 shapes of all kinds, drawn at the error a view allows, light compared with
+  the whole shape on a scale of 255:
+
+  | Error allowed | Triangles before | now     | Light off before | now  |
+  | ------------- | ---------------- | ------- | ---------------- | ---- |
+  | 1 cm          | 185,605          | 184,145 | 5.0              | 4.8  |
+  | 10 cm         | 85,829           | 83,203  | 27.2             | 25.6 |
+  | 30 cm         | 46,772           | 35,635  | 46.8             | 42.5 |
+  | 1 m           | 24,259           | 15,751  | 64.8             | 60.4 |
+
+  Cutting takes about three times as long, once.
+
+The rest tells how the first version came about.
 
 - **Found.** Simon on the live site: "the lowest resolution that we're saving is just bad", and shapes "stick up way more
   than they should". Measured on 73 shapes: half of the last steps reached 4 % beyond the box of the shape, one in ten 31 %,
@@ -44,3 +66,7 @@
 `check:motion` had two cases that begin while the loading page is still up. They count frames that nobody sees, so two more wait as the fair does, until little in view is rough and the surroundings are there, and then move. A walk past a trunk (111 frames) and a turn high up (61) are right in every frame. They are right even if no step stays for good, and so are the leaps with late files. The limit of 1,000 triangles a shape makes the cases that begin early worse (811,953 wrong dots past the trunk against 318,551 without it), yet costs only 17 MB of files and about 105 MB on the card instead of 1.3 GB. It stays, for slow lines.
 
 All 5,468 shapes against their originals: half are off by 0.11 or less, 99 of 100 by 0.85, the worst by 1.29. The worst are now bare trees whose twigs are missing, all within the outline of the tree. Two are still plainly poor: a pair of curtains of which one edge is left, and a gate with swings.
+
+## With far too little room
+
+Keeping what was read until room is found for it, instead of reading it again, did not help: 115 wrong frames of 261 instead of 107 on the long walk, 101 of 121 instead of 97 in the fast turns, and 9 % more and 4 % fewer wrong dots. One run each, no gain to see, so it is left out. The small valley then has 14 to 24 MB for its shapes. Whether the fair ever lacks room on the Mac (`strain` above 1) is being measured.

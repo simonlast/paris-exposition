@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as naga from 'naga-wasm'
 import { createRequire } from 'node:module'
-import { toVulkan } from '../../src/marquetry/glsl.ts'
+import { remainders, toVulkan } from '../../src/marquetry/glsl.ts'
 import { misplaced, placesOf } from './places.mjs'
 
 await naga.init()
@@ -102,4 +102,23 @@ uniform float four[4];uniform float after;out vec4 c;void main(){c=vec4(four[1]+
     ],
   }
   assert.equal(misplaced(wgslOf(stages[1], 'fragment'), 1, wrong).length, 2)
+})
+
+test('a rest is worked out in whole numbers', () => {
+  const rest = (what) => {
+    const wgsl = wgslOf(
+      `#version 450
+layout(location=0) flat out int rest;layout(set=0,binding=0) uniform U{int n;};
+void main(){int i=gl_VertexIndex;rest=${what};gl_Position=vec4(0.);}`,
+      'vertex',
+    )
+    // If this fails, naga writes it in another way than `remainders` looks for.
+    assert.match(wgsl, /floor/)
+    return remainders(wgsl)
+  }
+  for (const what of ['i%48', '(i+n)%(n+1)', 'i%3+(i/2)%5', '((i%n)*7)%9']) {
+    const wgsl = rest(what)
+    assert.doesNotMatch(wgsl, /floor|f32\(/, what)
+    assert.equal(wgsl.split(' % ').length, what.split('%').length, what)
+  }
 })

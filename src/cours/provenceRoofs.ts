@@ -4,7 +4,8 @@ import type { Form, XYZ } from './form.ts'
 // Roofs of round Provençal tiles, one above another in rows, and the eaves of
 // tile ends set in mortar (génoise) under them. Colours follow A45671S and
 // A46128S, where the tiles are pale, sun-bleached and all a little different.
-const clays = [0xb99c86, 0xc4a78e, 0xad8d78, 0xbfa593, 0xb08a72, 0xc9b19c, 0xa68572, 0xbb9279]
+// Sun-bleached: nearly without colour in A46192S and A46145S, faintly pink in A46128S.
+const clays = [0xb09e91, 0xbba99a, 0xa49083, 0xb7a79c, 0xa58d7e, 0xc2b3a6, 0x9c887c, 0xaf9686]
 const mortar = 0xb9a893
 export const pitch = 0.215
 const row = 0.335

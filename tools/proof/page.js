@@ -279,6 +279,30 @@ window.proof = {
     }
     return result
   },
+  // Walks along `views`, each a metre from the next, as a visitor's page draws: a frame when
+  // the screen asks for one, and further on the longer the last one took.
+  async roam({ views, speed }) {
+    const list = []
+    let far = 0,
+      last
+    while (far < views.length - 1) {
+      const now = await new Promise((done) => requestAnimationFrame(done))
+      const ms = last === undefined ? 0 : now - last
+      last = now
+      // Whoever was held up doesn't leap.
+      far = Math.min(views.length - 1, far + (speed * Math.min(ms, 100)) / 1000)
+      const a = views[Math.floor(far)],
+        b = views[Math.min(views.length - 1, Math.floor(far) + 1)],
+        t = far % 1
+      const view = Object.fromEntries(Object.keys(a).map((k) => [k, a[k] + (b[k] - a[k]) * t]))
+      const began = performance.now()
+      draw(view, (window.proofClock += ms || 16))
+      const own = performance.now() - began
+      if (ms)
+        list.push([view.x, view.z, view.yaw, ms, own, window.meter.triangles].map((v) => +v.toFixed(1)))
+    }
+    return list
+  },
   // Every frame of a movement by itself: how long, and what our own code did in it.
   async journey({ frames, plain }) {
     if (plain !== undefined) window.renderProbe.plain = plain

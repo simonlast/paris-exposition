@@ -1,14 +1,14 @@
 // Small scenes for tests/marquetry/webgpu.mjs, each with something else that WebGL
 // and WebGPU do differently. None of them is of the fair.
 import * as T from 'three'
-import { depthPainter, depthReader } from '/src/marquetry/depthPictures.ts'
+import { depthPainter, depthReader, onlyDepth } from '/src/marquetry/depthPictures.ts'
 
 const wide = 320,
   high = 200
 const full = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }'
 
 /** Draws every scene. `read` gives the picture on the canvas, the lowest row first. */
-export async function drawAll(canvas, context, read) {
+export async function drawAll(canvas, context, read, pack = async () => {}) {
   const renderer = new T.WebGLRenderer({ canvas, context })
   renderer.setSize(wide, high, false)
   const scene = new T.Scene(),
@@ -198,6 +198,8 @@ export async function drawAll(canvas, context, read) {
     return new T.WebGLRenderTarget(64, 64, { format: T.RedFormat, depthTexture })
   }
   const [one, two] = [holds(), holds()]
+  onlyDepth(renderer, two)
+  onlyDepth(renderer, one)
   renderer.setRenderTarget(one)
   renderer.render(scene, camera)
   renderer.setRenderTarget(two)
@@ -261,6 +263,61 @@ export async function drawAll(canvas, context, read) {
   steep.needsUpdate = true
   road.material = new T.MeshBasicMaterial({ map: steep })
   await show('steep', new T.Scene().add(road))
+
+  // Pictures that the card packs in blocks, one that is changed afterwards, and one that is
+  // too wild for it.
+  const soft = document.createElement('canvas')
+  soft.width = 512
+  soft.height = 256
+  const wash = soft.getContext('2d')
+  const sweep = wash.createLinearGradient(0, 0, 512, 256)
+  for (let i = 0; i < 9; i++) sweep.addColorStop(i / 8, `hsl(${i * 47} 50% ${30 + i * 5}%)`)
+  wash.fillStyle = sweep
+  wash.fillRect(0, 0, 512, 256)
+  const painted = new T.CanvasTexture(soft)
+  painted.colorSpace = T.SRGBColorSpace
+  const wild = new Uint8Array(256 * 256 * 4).map((_, i) => ((i * 7919) ^ (i >> 5)) * 31)
+  const noise = new T.DataTexture(wild, 256, 256)
+  const sheets = new Uint8Array(128 * 128 * 4 * 3)
+  for (let i = 0; i < 128 * 128 * 3; i++)
+    sheets.set([i % 128, (i >> 7) & 127, (i >> 14) * 100, 255 - (i % 128)], 4 * i)
+  const stack = new T.DataArrayTexture(sheets, 128, 128, 3)
+  for (const map of [noise, stack]) {
+    map.generateMipmaps = true
+    map.minFilter = T.LinearMipmapLinearFilter
+    map.magFilter = T.LinearFilter
+    map.needsUpdate = true
+  }
+  const plate = (material, x) => {
+    const mesh = new T.Mesh(new T.PlaneGeometry(1.9, 2), material)
+    mesh.position.x = x
+    return mesh
+  }
+  const plates = new T.Scene().add(
+    plate(new T.MeshBasicMaterial({ map: painted }), -2),
+    plate(new T.MeshBasicMaterial({ map: noise }), 0),
+    plate(
+      new T.ShaderMaterial({
+        uniforms: { t: { value: stack } },
+        vertexShader:
+          'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+        fragmentShader:
+          'precision highp sampler2DArray; uniform sampler2DArray t; varying vec2 v; void main(){ vec4 c=texture(t,vec3(v,floor(v.x*2.99))); gl_FragColor=vec4(c.rgb*c.a,1.); }',
+      }),
+      2,
+    ),
+  )
+  const straight = new T.PerspectiveCamera(30, wide / high, 0.1, 100)
+  straight.position.z = 7
+  await show('pictures to pack', plates, straight)
+  await pack(2)
+  await show('packed pictures', plates, straight)
+  wash.fillStyle = '#208040'
+  wash.fillRect(100, 60, 200, 90)
+  painted.needsUpdate = true
+  await show('a packed picture that changes', plates, straight)
+  await pack(1)
+  await show('and is packed again', plates, straight)
 
   // A picture file, seen smaller than it is.
   const leafs = document.createElement('canvas')

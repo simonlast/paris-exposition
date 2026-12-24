@@ -12,6 +12,8 @@ import { across } from './sheet.ts'
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker. */
   steps?: (s: number, by?: number) => Promise<Piece[]>
+  /** Where the shape lies in a library, if it came from one. */
+  where?: number[]
 }
 export type Shape = Pieces & {
   source: Source
@@ -53,13 +55,16 @@ const patience = 30
 const notch = 1.1
 export const notches = 36
 // What stands around the views has notches of its own, wide ones, as it has to do with whatever
-// room is left. It never makes what is seen any coarser.
+// room is left.
 export const wideNotch = 1.5
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
-// Where the views leave nothing, what stands around still gets this much of all there is, as long
-// as it hinders nobody. Without it a turn of the eye shows the simplest shapes there are.
-const least = 0.03
+// But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
+// needs to be no coarser than so many wide notches, up to this much of all there is.
+const farthest = 5
+const least = 0.25
+// And by how many notches at most the views get coarser for its sake.
+const gives = 2
 /** The first notch at which nobody needs a step that is missed by so much. */
 export const notchOf = (by: number) =>
   Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(notch) - 1e-6)))
@@ -193,6 +198,8 @@ export function storeOf(
     use,
     leave,
     load,
+    bring,
+    present,
     /**
      * How many times coarser everything has to be, as what is in view does not fit.
      * That is better than a view where some of it is far too coarse.
@@ -229,7 +236,9 @@ export function storeOf(
     short = 0,
     fits = share * line * limit,
     lends = lent,
-    wideAt = notches
+    wideAt = notches,
+    // What the views leave to what stands around them.
+    held = 0
   // Bytes of all steps of all shapes.
   let whole = 0
   let away = 0,
@@ -465,6 +474,29 @@ export function storeOf(
     asked.push({ shape: shape as Inner, step, by, call: calls })
     askUnder(shape as Inner, step, by)
   }
+  /**
+   * Ask for steps before any view misses them, such as those that a first view is known to need.
+   * They wait for as long as it takes.
+   */
+  function bring(steps: (shape: Shape) => number[] | undefined) {
+    for (const shape of shapes)
+      for (const step of (!shape.gone && steps(shape)) || []) {
+        if (shape.state[step] || !(step < shape.state.length)) continue
+        shape.state[step] = 1
+        store.reader?.turned(shape, step)
+        // The simpler ones first.
+        asked.push({ shape, step, by: 1 + 1 / (1 + step), call: Infinity })
+      }
+  }
+  /** What is there of each shape beyond its simplest pieces. */
+  function present(): { shape: Shape; steps: number[] }[] {
+    return shapes
+      .filter(({ gone }) => !gone)
+      .map((shape) => ({
+        shape,
+        steps: [...shape.here.keys()].filter((s) => shape.here[s]),
+      }))
+  }
   // What stands beside it has to come first. Nobody else may ask for that: it can be
   // behind something, or out of view.
   function askUnder(shape: Inner, step: number, by: number) {
@@ -500,8 +532,16 @@ export function storeOf(
       fits = share * line * limit
       lends = lent
     }
+    held = 0
+    for (let k = notches; k > farthest && held + around[k] <= least * line * limit; k--)
+      held += around[k]
+    // But with little room in all the views don't get coarser by more than `gives` for it. How
+    // fine they could be without is known down to `floor`.
+    let alone = Math.max(0, Math.ceil(Math.log(floor) / Math.log(notch) - 1e-6))
+    while (alone < notches && needs(alone) > fits) alone++
+    held = Math.max(0, Math.min(held, fits - needs(Math.min(notches, alone + gives))))
     let to = at
-    while (to < notches && needs(to) > fits) to++
+    while (to < notches && needs(to) > fits - held) to++
     if (to > at) {
       tooFine = to - 1
       if (at === tried) failed = tooFine
@@ -510,7 +550,7 @@ export function storeOf(
       // moment ago has to fit with some to spare, since other pieces do not hide quite the
       // same. Once all is calm it is tried without, but only once.
       const again = calm && tooFine !== failed
-      const may = (k: number) => needs(k) <= (tooFine === k && !again ? 0.97 : 1) * fits
+      const may = (k: number) => needs(k) <= (tooFine === k && !again ? 0.97 : 1) * fits - held
       while (to && notch ** (to - 1) >= floor && may(to - 1)) to--
       if (to < at) {
         tried = tried === at || (again && tooFine === at - 1) ? to : -1
@@ -520,11 +560,15 @@ export function storeOf(
     lastNeeds = needs(to)
     store.read = lastNeeds - needed
     // What is around takes what is left, and gets finer only if that fits with some to spare.
-    const left = Math.max(lends * fits - lastNeeds, lends < lent ? 0 : least * line * limit)
+    const left = lends * fits - lastNeeds
     let sum = 0,
       wide = notches
     // By and by, as the views may not have told all yet.
-    while (wide > wideAt - 6 && wide && sum + around[wide] <= (wide <= wideAt ? 0.9 : 1) * left)
+    while (
+      wide > wideAt - 6 &&
+      wide &&
+      sum + around[wide] <= Math.max(held, (wide <= wideAt ? 0.9 : 1) * left)
+    )
       sum += around[wide--]
     wideAt = wide
     store.wide = wideNotch ** wide
@@ -608,8 +652,8 @@ export function storeOf(
     if (full) {
       starved = true
       if (store.reader) {
-        // What is only around makes room first, and at once.
-        if (store.around) lends = Math.max(0, lends - 0.25)
+        // What is only around makes room first, and at once, but for what is held for it.
+        if (store.around > held) lends = Math.max(0, lends - 0.25)
         // Room may be in parts too small to use.
         else if (fullAt < judged && ++short > settle) {
           fits = Math.max(0.5 * line * limit, 0.95 * fits)

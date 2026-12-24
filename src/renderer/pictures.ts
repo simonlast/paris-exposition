@@ -122,6 +122,30 @@ const nextFrame = () =>
   })
 /** Wait for a frame in which no other picture is sent. */
 export const sendTurn = () => (last = last.then(nextFrame))
+// The browser needs room for all that is on its way to a WebGPU card, in the page and beside
+// the card, and never gives it back. All pictures of the fair in one go took a gigabyte for
+// good. So a portion goes at a time, and the card has to be done with it before the next.
+export const atOnce = 32 << 20
+let done: (() => Promise<unknown>) | undefined
+let under = 0
+let line: Promise<void> = Promise.resolve()
+const soon = () => new Promise<void>((resolve) => setTimeout(resolve))
+/** Tell how to wait for the card. Without it there is always room. */
+export const sendBy = (idle: typeof done) => void (done = idle)
+/** Wait until so many bytes can go to the card. Send them without waiting for more. */
+export const roomToSend = (bytes: number) =>
+  (line = line.then(async () => {
+    if (!done) return
+    if (under && under + bytes > atOnce) {
+      // Whoever had the last turn sends now.
+      await soon()
+      await done()
+      // Room is only free once the page has heard of it.
+      await soon()
+      under = 0
+    }
+    under += bytes
+  }))
 export const picture = async (url: string, flip = false) => decoded(await packed(url), flip)
 /** A picture as it lies in its file. Unpacked it takes up to twenty times as much. */
 export async function packed(url: string) {

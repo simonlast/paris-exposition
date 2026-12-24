@@ -4,7 +4,9 @@
 export async function census(draw, view, { most = 25, time = 1e5 } = {}) {
   const probe = window.renderProbe
   const { joined } = probe
-  const scene = joined.groups[0].mesh.parent
+  // Some groups are out of the scene, such as those of a place still on its way.
+  let scene = joined.groups.find(({ mesh }) => mesh.parent).mesh
+  while (scene.parent) scene = scene.parent
   let renderer
   const { onAfterRender } = scene
   scene.onAfterRender = (r) => void (renderer = r)
@@ -17,8 +19,12 @@ export async function census(draw, view, { most = 25, time = 1e5 } = {}) {
     const group = groups.get(o)
     if (!group) return o.name || o.parent?.name || o.type
     const names = new Map()
-    for (const { mesh, steps } of group.items)
-      names.set(mesh.name || '?', (names.get(mesh.name || '?') ?? 0) + (steps?.length ?? 1))
+    for (const { mesh, steps } of group.items) {
+      let own = mesh
+      while (own && !own.name) own = own.parent
+      const name = own?.name || mesh.geometry.name || '?'
+      names.set(name, (names.get(name) ?? 0) + (steps?.length ?? 1))
+    }
     const top = [...names].sort((a, b) => b[1] - a[1]).slice(0, 3)
     return `${group.number === undefined ? 'joined' : 'card'} ${o.material.name || ''} [${top.map(([n, c]) => `${n} ${c}`).join(', ')}]`
   }

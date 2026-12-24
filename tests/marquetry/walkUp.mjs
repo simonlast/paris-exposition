@@ -11,7 +11,11 @@ const [part = ''] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const show = process.argv.includes('--show')
 const distances = [90, 82, 78, 73, 68, 62, 58, 52, 44, 36, 31, 28, 24, 18, 12]
 const mostTone = 6,
-  mostSparks = 1.1
+  mostSparks = 1.1,
+  // So much needless change nobody sees, whatever the true one is.
+  fewSparks = 6,
+  // How far off all dots are may not leap either, or another shape has taken its place.
+  mostOff = 8
 const folder = '.test/walk-up'
 const browser = await openBrowser()
 const server = await createServer({
@@ -40,7 +44,9 @@ try {
       const jump = i ? Math.abs(v.tone - views[i - 1].tone) : 0
       const wrong = [
         jump > mostTone && `jumps by ${jump.toFixed(1)}`,
-        v.sparks > mostSparks * v.moves && 'sparkles',
+        i && Math.abs(v.off - views[i - 1].off) > mostOff && 'changes its shape',
+        v.moves < 0.3 && 'shows nothing',
+        v.sparks > Math.max(fewSparks, mostSparks * v.moves) && 'sparkles',
       ].filter(Boolean)
       if (wrong.length) failed++
       console.log(

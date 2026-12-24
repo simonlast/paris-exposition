@@ -30,6 +30,30 @@ function into(renderer: T.WebGLRenderer, target: T.WebGLRenderTarget, scene: T.S
   renderer.setRenderTarget(before)
 }
 
+/**
+ * Lets go of the colours of a shadow map, which nobody reads but three.js always makes. A
+ * target needs none to be drawn into. To be called before it is drawn into.
+ */
+export function onlyDepth(renderer: T.WebGLRenderer, target: T.WebGLRenderTarget) {
+  const gl = renderer.getContext() as WebGL2RenderingContext
+  const before = renderer.getRenderTarget()
+  renderer.initRenderTarget(target)
+  const { properties } = renderer
+  const { __webglFramebuffer: frame } = properties.get(target) as {
+    __webglFramebuffer: WebGLFramebuffer
+  }
+  const { __webglTexture: colours } = properties.get(target.texture) as {
+    __webglTexture: WebGLTexture
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0)
+  gl.bindTexture(gl.TEXTURE_2D, colours)
+  // Three.js frees it with the target, so one dot of it stays.
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, null)
+  renderer.resetState()
+  renderer.setRenderTarget(before)
+}
+
 export type Square = { x: number; y: number; size: number }
 
 /** Writes depths of 16 bits into a square of a shadow map. */
