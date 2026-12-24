@@ -645,7 +645,8 @@ export function contactPass() {
       uniforms.crisp.value = 0
       uniforms.steady.value = target.texture
     }
-    uniforms.beaming.value = walk && beams ? dust * clear : 0
+    // The eye opens in a room, and what little dust shines there lay over it as a grey veil.
+    uniforms.beaming.value = walk && beams && housed.value < 0.9 ? dust * clear * (1 - housed.value) : 0
     if (uniforms.beaming.value > 0) beams!.render(renderer, screen, width, height)
     renderer.setRenderTarget(null)
     renderer.render(quad, screen)

@@ -159,8 +159,21 @@ def main(folder, x, z, out, rays=16_000_000):
         b = found(store, layer, p[rest], n[rest], order[rest, 1])
         for key in a:
             a[key][rest] = np.where(b['tile'] >= 0, b[key], a[key][rest])
+        # A face on the border of two cubes is drawn a hair before or behind where it was traced, and
+        # then asks the other cube. So what is seen there counts in both.
+        axis = order[:, 0]
+        size = SIDE * 2**layer
+        behind = np.where(n[np.arange(len(p)), axis] > 0, -0.012, 0.012)
+        place = p[np.arange(len(p)), axis] + behind - ORIGIN[axis]
+        over = place - np.round(place / size) * size
+        close = np.flatnonzero(np.abs(over) < 0.02)
+        moved = p[close].astype('f8')
+        moved[np.arange(len(close)), axis[close]] -= over[close] + np.where(over[close] < 0, -0.004, 0.004)
+        c = found(store, layer, moved, n[close], axis[close])
         a['which'] = np.flatnonzero(a['tile'] >= 0)
-        hits.append({k: v[a['which']] if k != 'which' else v for k, v in a.items()})
+        a, c['which'] = {k: v[a['which']] if k != 'which' else v for k, v in a.items()}, close
+        there = c['tile'] >= 0
+        hits.append({k: np.concatenate([a[k], c[k][there]]) for k in a})
     known = np.zeros(len(p), bool)
     for h in hits:
         known[h['which']] = True
