@@ -12,31 +12,10 @@ import { onlyOnCard } from './pictures.ts'
 const [nx, ny, main] = grid.counts
 const site = main + 2 * grid.wings
 const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
-const count = nx * ny * nz
 
 export async function loadBounce(url: string) {
-  const planes = await unzipBeside(url)
-  if (planes.length !== count * 10) throw Error('Invalid bounced light volume')
-  // Interleave the compressed byte planes. The three parts lie side by side in x, so that
-  // a finish spends one picture on them and not three. The last two use three channels.
-  // RGBA avoids the driver expanding them during upload.
-  const row = nx * 3
-  const texels = new Uint8Array(row * ny * nz * 4)
-  // Four bytes in one go take less than half the time.
-  const whole = new Uint32Array(texels.buffer)
-  for (const [k, first] of [0, 4, 7].entries()) {
-    const [r, g, b, a] = [0, 1, 2, 3].map((c) =>
-      planes.subarray((first + c) * count, (first + c + 1) * count),
-    )
-    for (let line = 0; line < ny * nz; line++) {
-      const from = line * nx,
-        to = line * row + k * nx
-      for (let i = 0; i < nx; i++)
-        whole[to + i] =
-          r[from + i] | (g[from + i] << 8) | (b[from + i] << 16) | ((k ? 255 : a[from + i]) << 24)
-    }
-  }
-  const map = new T.Data3DTexture(texels, row, ny, nz)
+  const texels = await unzipBeside(url, { nx, lines: ny * nz })
+  const map = new T.Data3DTexture(texels, 3 * nx, ny, nz)
   map.format = T.RGBAFormat
   map.minFilter = map.magFilter = T.LinearFilter
   map.needsUpdate = true
