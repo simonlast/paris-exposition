@@ -1,7 +1,7 @@
 // A scene of fine shapes in pieces for tests/marquetry/webgpu.mjs. With WebGL the
 // processor chooses the pieces, with WebGPU the card does, and hides what is behind.
 import * as T from 'three'
-import { joinParts } from '/src/marquetry/joined.ts'
+import { joinParts, staysIn } from '/src/marquetry/joined.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 
 const wide = 640,
@@ -11,6 +11,7 @@ const places = [
   ['pieces near by', 0, 3, 8, 0],
   ['pieces far off', 0, 4, 40, 0],
   ['pieces behind a wall', -14, 2, -8, -1.2],
+  ['pieces round the corner', -17, 1, -17, -1.6],
 ]
 
 export async function drawPieces(canvas, context, read, wait) {
@@ -63,6 +64,88 @@ export async function drawPieces(canvas, context, read, wait) {
     mesh.scale.setScalar(0.7 + (i % 5) / 8)
     // Some are turned left to right, and their triangles go the other way round.
     if (i % 4 > 1) mesh.scale.x *= -1
+  }
+  // Leaves that three.js draws by itself, most of them behind others. Their numbers come in
+  // several forms, and their shader asks which copy and which vertex it has.
+  const leaf = new T.SphereGeometry(0.3, 24, 16)
+  const { count } = leaf.attributes.position
+  leaf.setAttribute(
+    'tint',
+    new T.BufferAttribute(
+      Uint8Array.from({ length: 4 * count }, (_, i) => (i * 37) % 256),
+      4,
+      true,
+    ),
+  )
+  leaf.setAttribute(
+    'push',
+    new T.BufferAttribute(
+      Int16Array.from({ length: 4 * count }, (_, i) => ((i * 7919) % 9001) - 4500),
+      4,
+      true,
+    ),
+  )
+  leaf.setAttribute(
+    'rank',
+    new T.BufferAttribute(
+      Uint8Array.from({ length: 4 * count }, (_, i) => i % 7),
+      4,
+    ),
+  )
+  for (const [form, at] of [leaf, leaf.toNonIndexed()].entries()) {
+    const paint = new T.MeshStandardMaterial({ side: form ? T.FrontSide : T.DoubleSide })
+    paint.onBeforeCompile = (shader) => {
+      shader.vertexShader = (
+        'attribute vec4 tint,push,rank;attribute vec2 own;varying vec3 vTint;\n' + shader.vertexShader
+      )
+        .replace(
+          '#include <begin_vertex>',
+          'vec3 transformed=position+.4*push.xyz+vec3(own,.01*rank.y);',
+        )
+        .replace(
+          '#include <color_vertex>',
+          'vTint=tint.rgb*(.5+.1*float(gl_InstanceID%5))*(.9+.1*float(gl_VertexID%2));',
+        )
+      shader.fragmentShader = ('varying vec3 vTint;\n' + shader.fragmentShader).replace(
+        '#include <color_fragment>',
+        'diffuseColor.rgb*=vTint;',
+      )
+    }
+    paint.customProgramCacheKey = () => 'leaf' + form
+    const many = 180
+    const leaves = new T.InstancedMesh(at, paint, many)
+    at.setAttribute(
+      'own',
+      new T.InstancedBufferAttribute(
+        Float32Array.from({ length: 2 * many }, (_, i) => (i % 9) / 30),
+        2,
+      ),
+    )
+    const place = new T.Matrix4()
+    for (let i = 0; i < many; i++)
+      leaves.setMatrixAt(
+        i,
+        place.makeTranslation(
+          4 * form - 2 + (i % 6) * 0.35,
+          ((i / 6) % 5) * 0.4,
+          2 + Math.floor(i / 30) * 0.4,
+        ),
+      )
+    // The ball holds the sphere and all that the shader pushes it. The first third of the second
+    // form stands behind the wall, so it is only seen from round the corner.
+    const balls = new Float32Array(4 * many)
+    for (let i = 0; i < many; i++) {
+      if (form && i < 60)
+        leaves.setMatrixAt(i, place.makeTranslation((i % 10) - 11, (i % 4) * 0.5 - 1, -14))
+      leaves.getMatrixAt(i, place)
+      balls.set([...place.elements.slice(12, 15), 0.3 + 0.4 * Math.sqrt(3) + 0.45], 4 * i)
+    }
+    staysIn(leaves, { at: balls, version: 0 })
+    leaves.userData.customFinish = true
+    leaves.receiveShadow = true
+    leaves.frustumCulled = false
+    leaves.name = 'Leaves drawn by three.js'
+    scene.add(leaves)
   }
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
@@ -125,5 +208,19 @@ export async function drawPieces(canvas, context, read, wait) {
       if (!(showing > 0 && showing < triangles)) console.error('Nothing was left out')
     }
   }
+  // Who comes round the corner sees all of it in the first picture, not only from the next on:
+  // as much as if nothing was left out because it is hidden.
+  const leap = async (all) => {
+    if (window.renderProbe) Object.assign(window.renderProbe, { unsifted: all, unhidden: all })
+    stand(places[0])
+    for (let i = 0; i < 6; i++) (draw(), await wait())
+    stand(places[3])
+    draw()
+    return read(wide, high)
+  }
+  const [some, all] = [await leap(false), await leap(true)]
+  if (window.renderProbe) Object.assign(window.renderProbe, { unsifted: false, unhidden: false })
+  const off = some.filter((v, i) => v !== all[i]).length
+  if (off) console.error(`Something comes late into view: ${off} numbers differ`)
   return pictures
 }

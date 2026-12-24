@@ -7,26 +7,46 @@
 // which of two is nearer, both are at most a hair apart, and one of them is there.
 
 import type { Bench } from './ahead.ts'
+import { own } from './lists.ts'
+import { probe } from './switches.ts'
 
 const most = 1024
 const block = 512
+
+/**
+ * What the eye may see is listed in blocks of so many corners. One number stands for a block: the
+ * slot of a piece, and in the last few bits which block of it. The bare draw looks up the corners
+ * itself. To write down each of them took the card longer than many a finish, and 4 bytes a
+ * corner that nearly nobody reads: of all these triangles only one in forty shows.
+ */
+export const blockOf = 48,
+  blockBits = 5
+/** So many blocks can be named in a picture. That is 67 million triangles. */
+export const mostBlocks = 2 ** 22
 
 const shared = /* wgsl */ `
 @group(0) @binding(0) var<storage,read> draws:array<u32>;
 @group(0) @binding(1) var<storage,read_write> sums:array<u32>;
 @group(0) @binding(2) var<storage,read_write> args:array<u32>;`
-// How many blocks of triangles there are in each group. The lists of both draws begin alike.
+// How many stretches of triangles there are in each group that is listed in blocks.
 const planning = /* wgsl */ `${shared}
 @group(0) @binding(3) var<storage,read_write> less:array<u32>;
 @compute @workgroup_size(1) fn main(){
   var at=0u;
-  for(var g=0u;g<${most}u;g++){
+  for(var g=0u;g<${2 * most}u;g++){
     sums[g]=at;
-    at+=(draws[5u*g]/3u+${block - 1}u)/${block}u;
-    less[5u*g]=0u;less[5u*g+1u]=draws[5u*g+1u];less[5u*g+2u]=draws[5u*g+2u];less[5u*g+3u]=0u;less[5u*g+4u]=0u;
+    if(draws[5u*g+4u]>0u){at+=(draws[5u*g]/3u+${block - 1}u)/${block}u;}
+    if(g<${most}u){less[5u*g]=0u;less[5u*g+1u]=1u;less[5u*g+2u]=0u;less[5u*g+3u]=0u;less[5u*g+4u]=0u;}
   }
-  sums[${most}u]=at;
+  sums[${2 * most}u]=at;
   args[0]=min(at,1024u);args[1]=(at+1023u)/1024u;args[2]=1u;
+}`
+// Once it is known how many of each group show, one after the other gets its place.
+const placing = /* wgsl */ `
+@group(0) @binding(0) var<storage,read_write> less:array<u32>;
+@compute @workgroup_size(1) fn main(){
+  var at=0u;
+  for(var g=0u;g<${most}u;g++){let n=less[5u*g];less[5u*g]=0u;less[5u*g+2u]=at;at+=n;}
 }`
 const marking = (samples: number) => /* wgsl */ `
 @group(0) @binding(0) var names:${samples > 1 ? 'texture_multisampled_2d<u32>' : 'texture_2d<u32>'};
@@ -45,24 +65,33 @@ const marking = (samples: number) => /* wgsl */ `
 }`
 // The kept ones of each group lie one after the other in a list that is only as long as it
 // has to be. So they are counted first, and `placing` gives each group its room.
-const gathering = (
-  counts: boolean,
-) => /* wgsl */ `${shared.replace('read_write> sums', 'read> sums').replace('read_write> args', 'read> bits')}
+const gathering = /* wgsl */ `${shared.replace('read_write> sums', 'read> sums').replace('read_write> args', 'read> bits')}
 @group(0) @binding(3) var<storage,read_write> less:array<atomic<u32>>;
 @group(0) @binding(4) var<storage,read> list:array<u32>;
 @group(0) @binding(5) var<storage,read_write> out:array<u32>;
+@group(0) @binding(6) var slots:texture_2d<f32>;
+@group(0) @binding(7) var held:texture_2d<u32>;
 var<workgroup> kept:array<atomic<u32>,${block / 32}>;
-// The first triangle, how many, the group, and where what is kept goes.
+// The first triangle, how many, and the group.
 var<workgroup> given:vec4u;
 var<workgroup> begin:u32;
-@compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
+fn cornerOf(i:u32)->u32{
+  let entry=list[i/${blockOf}u];
+  let slot=entry>>${blockBits}u;
+  let where_=textureLoad(slots,vec2u(slot&1023u,slot>>10u),0);
+  let c=(entry&${2 ** blockBits - 1}u)*${blockOf}u+i%${blockOf}u;
+  let at=4u*u32(where_.y)+u32(where_.z)+(c>>3u);
+  let wide=textureDimensions(held).x;
+  return (slot<<${own}u)|((textureLoad(held,vec2u(at%wide,at/wide),0)[(c>>1u)&3u]>>(16u*(c&1u)))&65535u);
+}
+fn count(k:u32,at:vec3u)->u32{
   if(k==0u){
     let b=at.x+at.y*1024u;
-    if(b<sums[${most}u]){
-      var lo=0u;var hi=${most - 1}u;
+    if(b<sums[${2 * most}u]){
+      var lo=0u;var hi=${2 * most - 1}u;
       while(lo<hi){let mid=(lo+hi+1u)>>1u;if(sums[mid]<=b){lo=mid;}else{hi=mid-1u;}}
       let from_=(b-sums[lo])*${block}u;
-      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo,atomicLoad(&less[5u*lo+2u]));
+      given=vec4u(draws[5u*lo+2u]/3u+from_,min(draws[5u*lo]/3u-from_,${block}u),lo%${most}u,0u);
     }
   }
   let task=workgroupUniformLoad(&given);
@@ -71,32 +100,32 @@ var<workgroup> begin:u32;
     if(((bits[i>>5u]>>(i&31u))&1u)>0u){atomicOr(&kept[t>>5u],1u<<(t&31u));}
   }
   workgroupBarrier();
+  var n=0u;
+  if(k==0u){for(var i=0u;i<${block / 32}u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}}
+  return n;
+}
+@compute @workgroup_size(64) fn some(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
+  let n=count(k,at);
+  if(n>0u){atomicAdd(&less[5u*given.z],n);}
+}
+@compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
+  let n=count(k,at);
   if(k==0u){
-    var n=0u;
-    for(var i=0u;i<${block / 32}u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}
-    if(n>0u){begin=task.w+atomicAdd(&less[5u*task.z],n);}
+    begin=0xffffffffu;
+    if(n>0u){
+      let to=atomicLoad(&less[5u*given.z+2u])+atomicAdd(&less[5u*given.z],n);
+      if(to+n<=arrayLength(&out)){begin=to;}
+    }
   }
-  ${
-    counts
-      ? ''
-      : `let first=workgroupUniformLoad(&begin);
+  let first=workgroupUniformLoad(&begin);
+  let task=workgroupUniformLoad(&given);
+  if(first==0xffffffffu){return;}
   for(var t=k;t<task.y;t+=64u){
     let word=atomicLoad(&kept[t>>5u]);let bit=1u<<(t&31u);
     if((word&bit)==0u){continue;}
     var n=countOneBits(word&(bit-1u));
     for(var i=0u;i<(t>>5u);i++){n+=countOneBits(atomicLoad(&kept[i]));}
-    for(var i=0u;i<3u;i++){out[first+3u*n+i]=list[3u*(task.x+t)+i];}
-  }`
-  }
-}`
-const placing = /* wgsl */ `
-@group(0) @binding(0) var<storage,read_write> less:array<u32>;
-@compute @workgroup_size(1) fn main(){
-  var at=0u;
-  for(var g=0u;g<${most}u;g++){
-    less[5u*g+2u]=at;
-    at+=less[5u*g];
-    less[5u*g]=0u;
+    for(var i=0u;i<3u;i++){out[first+3u*n+i]=cornerOf(3u*(task.x+t)+i);}
   }
 }`
 
@@ -141,8 +170,148 @@ const farther = /* wgsl */ `
   textureStore(after,at.xy,vec4f(far,0.,0.,0.));
 }`
 
+/** So many draws that are made one by one in one picture, and so many of their triangles. */
+export const mostAlone = 512,
+  mostTheirs = 16e6
+
 type Eye = { view: ArrayLike<number>; projection: ArrayLike<number> }
-export type List = { index: GPUBuffer; draws: GPUBuffer }
+/**
+ * Whether one could see past something at a ball, going by such a picture and the eye it was
+ * drawn for. A few looks cover any ball, as each step holds the farthest of four of the last.
+ * What stood outside that picture was not seen in it.
+ */
+export const seesPast = /* wgsl */ `
+fn seesPast(at:vec3f,r:f32,eye:mat4x4f,lens:vec4f,size:vec2f,nearest:f32,far_:texture_2d<f32>)->bool{
+  let v=eye*vec4f(at,1.);
+  let far=-v.z+r;
+  let near=-v.z-r;
+  if(far<=0.){return false;}
+  if(near<=nearest){return true;}
+  let a=(min((v.xy-r)/near,(v.xy-r)/far)*lens.xy-lens.zw)*.5+.5;
+  let b=(max((v.xy+r)/near,(v.xy+r)/far)*lens.xy-lens.zw)*.5+.5;
+  return seesIn(a,b,near,size,far_,3.);
+}
+// The same for a part of the picture and whatever begins there at this distance. The more
+// looks across, the finer the step of the picture that is looked at.
+fn seesIn(a:vec2f,b:vec2f,near:f32,size:vec2f,far_:texture_2d<f32>,looks:f32)->bool{
+  if(any(a>=vec2f(1.))||any(b<=vec2f(0.))){return false;}
+  let from_=clamp(a*size,vec2f(0.),size-1.);
+  let to=clamp(b*size,vec2f(0.),size-1.);
+  let level=u32(max(0.,ceil(log2(max(to.x-from_.x,to.y-from_.y)/looks))));
+  if(level>=textureNumLevels(far_)){return true;}
+  let begin=vec2u(from_)>>vec2u(level);let end=vec2u(to)>>vec2u(level);
+  for(var y=begin.y;y<=end.y;y++){for(var x=begin.x;x<=end.x;x++){
+    if(textureLoad(far_,vec2u(x,y),level).x>=near*.999){return true;}
+  }}
+  return false;
+}`
+/** The numbers of an eye that `seesPast` takes: its view, lens, size and nearest distance. */
+export const pastOf = ({ view, projection: p }: Eye, size: number[]) => [
+  ...Array.from(view),
+  ...[p[0], p[5], p[8], p[9], ...size, p[14] / (p[10] - 1)],
+]
+
+// Copies that tell the ball they stay in are looked at before their triangles are drawn, twice.
+// First those are drawn that would have shown in the last picture. Then the others are held
+// against what this picture has by now, and drawn if anything of their ball could be seen. So
+// what is left out is hidden in this very picture, however the eye or the scene moved.
+const sifting = /* wgsl */ `
+struct Eye{view:mat4x4f,lens:vec4f,size:vec2f,near:f32,};
+@group(0) @binding(0) var<uniform> its:array<vec4u,3>;
+@group(0) @binding(1) var<storage,read> balls:array<vec4f>;
+// For each draw the copies of the first go, those left for the second, and those of the second.
+@group(0) @binding(2) var<storage,read_write> kept:array<u32>;
+@group(0) @binding(3) var<storage,read_write> args:array<atomic<u32>>;
+@group(0) @binding(4) var<uniform> eye:Eye;
+@group(0) @binding(5) var far_:texture_2d<f32>;
+${seesPast}
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) at:vec3u){
+  let i=its[1].w;let copies=its[0].z;
+  let second=its[2].y>1u;
+  let rest=${8 * mostAlone}u+i;
+  var copy=at.x;
+  if(second){
+    if(copy>=atomicLoad(&args[rest])){return;}
+    copy=kept[its[2].z+copy];
+  } else if(copy>=copies){return;}
+  let ball=balls[copy];
+  if(seesPast(ball.xyz,ball.w,eye.view,eye.lens,eye.size,eye.near,far_)){
+    kept[its[2].x+atomicAdd(&args[4u*i+select(1u,${4 * mostAlone + 1}u,second)],1u)]=copy;
+  } else if(!second){kept[its[2].z+atomicAdd(&args[rest],1u)]=copy;}
+}`
+// The same for a draw that three.js makes by itself: which copy it is, and which triangle of it.
+const numbering = (counts: boolean) =>
+  counts
+    ? /* wgsl */ `enable primitive_index;
+@group(3) @binding(0) var<uniform> its:array<vec4u,2>;
+@fragment fn main(@builtin(primitive_index) i:u32,@location(0) @interpolate(flat) copy:i32)->@location(0) vec4u{
+  let name=its[0].x+u32(copy)*its[0].y+i+1u;
+  return vec4u(name&65535u,name>>16u,0u,0u);
+}`
+    : /* wgsl */ `
+@fragment fn main(@location(0) @interpolate(flat) name:u32)->@location(0) vec4u{
+  return vec4u(name&65535u,name>>16u,0u,0u);
+}`
+// The corners of those of its triangles that show. Each says which copy and which vertex.
+const picking = /* wgsl */ `
+// The number of its first triangle, triangles in a copy, copies, bits for the vertex; bytes for
+// a corner in its own list or 0, where that list begins, where to write, and which draw it is.
+@group(0) @binding(0) var<uniform> its:array<vec4u,2>;
+@group(0) @binding(1) var<storage,read> bits:array<u32>;
+@group(0) @binding(2) var<storage,read> list:array<u32>;
+@group(0) @binding(3) var<storage,read_write> out:array<u32>;
+@group(0) @binding(4) var<storage,read_write> draws:array<atomic<u32>>;
+var<workgroup> kept:array<u32,${block / 32}>;
+var<workgroup> begin:vec2u;
+fn corner(i:u32)->u32{
+  let k=its[1].y+i;
+  if(its[1].x==0u){return k;}
+  if(its[1].x==4u){return list[k];}
+  return (list[k>>1u]>>(16u*(k&1u)))&65535u;
+}
+@compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
+  let first=at.x*${block}u;
+  let many=its[0].y*its[0].z;
+  if(k==0u){
+    var n=0u;
+    for(var w=0u;w<${block / 32}u;w++){
+      let word=select(0u,bits[(its[0].x+first)/32u+w],first+32u*w<many);
+      kept[w]=word;n+=3u*countOneBits(word);
+    }
+    begin=vec2u(n,0u);
+    if(n>0u){begin.y=its[1].z+atomicAdd(&draws[5u*its[1].w],n);}
+  }
+  let to=workgroupUniformLoad(&begin);
+  if(to.x==0u){return;}
+  for(var t=k;t<${block}u;t+=64u){
+    let word=kept[t>>5u];let bit=1u<<(t&31u);
+    if((word&bit)==0u){continue;}
+    var n=countOneBits(word&(bit-1u));
+    for(var i=0u;i<(t>>5u);i++){n+=countOneBits(kept[i]);}
+    let i=first+t;let one=i/its[0].y;let t3=3u*(i%its[0].y);
+    for(var c=0u;c<3u;c++){out[to.y+3u*n+c]=(one<<its[0].w)|corner(t3+c);}
+  }
+}`
+
+/** A draw that three.js makes by itself, of which only what shows is drawn in the end. */
+export type Alone = {
+  /** Its own list of corners, how many bytes each has there, and which is the first. */
+  index?: GPUBuffer
+  wide: 0 | 2 | 4
+  first: number
+  triangles: number
+  copies: number
+  /** So many bits of a corner say which vertex it is. */
+  shift: number
+  /** A ball around each copy in the world, if that is known: a centre and how far it reaches. */
+  balls?: GPUBuffer
+}
+/** What is chosen: its blocks, the draws of its groups, its slots, and the pieces they hold. */
+export type List = { index: GPUBuffer; draws: GPUBuffer; slots: GPUTexture; held: GPUTexture }
+const once = <T>(make: () => T) => {
+  let made: T | undefined
+  return () => (made ??= make())
+}
 /** What the draws with names need, the same for all lists on a card. */
 export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench['group']) {
   // The card could tell which triangle it draws (`primitive-index`), and corners that are
@@ -155,24 +324,26 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
       { binding: 0, visibility: FRAGMENT, buffer: { hasDynamicOffset: true, minBindingSize: 16 } },
       { binding: 1, visibility: FRAGMENT, buffer: { type: 'read-only-storage' } },
       { binding: 2, visibility: VERTEX, buffer: { type: 'read-only-storage' } },
+      { binding: 3, visibility: VERTEX, texture: { sampleType: 'unfilterable-float' } },
+      { binding: 4, visibility: VERTEX, texture: { sampleType: 'uint' } },
     ],
   })
   const numbers = device.createBuffer({
-    size: 256 * most,
+    size: 2 * 256 * most,
     usage: GPUBufferUsage.UNIFORM,
     mappedAtCreation: true,
   })
   const list = new Uint32Array(numbers.getMappedRange())
-  for (let g = 0; g < most; g++) list[64 * g] = g
+  for (let g = 0; g < 2 * most; g++) list[64 * g] = g
   numbers.unmap()
-  const pipe = (code: string) =>
+  const pipe = (code: string, entryPoint: string) =>
     device.createComputePipeline({
       layout: 'auto',
-      compute: { module: device.createShaderModule({ code }), entryPoint: 'main' },
+      compute: { module: device.createShaderModule({ code }), entryPoint },
     })
   const jobs = new Map<string, GPUComputePipeline>()
-  const jobOf = (name: string, code: () => string) => {
-    const job = jobs.get(name) ?? pipe(code())
+  const jobOf = (name: string, code: () => string, entry = 'main') => {
+    const job = jobs.get(name) ?? pipe(code(), entry)
     jobs.set(name, job)
     return job
   }
@@ -183,11 +354,61 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
     fragment: shader(naming(counts)),
     format: 'rg16uint' as const,
     depth: 'depth32float' as const,
+    /** For draws that are made one by one. */
+    alone: once(() => {
+      const layout = group({
+        entries: [
+          { binding: 0, visibility: FRAGMENT, buffer: { hasDynamicOffset: true, minBindingSize: 32 } },
+        ],
+      })
+      const kind = (type: GPUBufferBindingType, binding: number): GPUBindGroupLayoutEntry => ({
+        binding,
+        visibility: GPUShaderStage.COMPUTE,
+        buffer: { type, hasDynamicOffset: !binding },
+      })
+      const picks = device.createBindGroupLayout({
+        entries: [
+          kind('uniform', 0),
+          kind('read-only-storage', 1),
+          kind('read-only-storage', 2),
+          kind('storage', 3),
+          kind('storage', 4),
+        ],
+      })
+      const sifts = device.createBindGroupLayout({
+        entries: [
+          { ...kind('uniform', 0), buffer: { hasDynamicOffset: true, minBindingSize: 48 } },
+          kind('read-only-storage', 1),
+          kind('storage', 2),
+          kind('storage', 3),
+          kind('uniform', 4),
+          {
+            binding: 5,
+            visibility: GPUShaderStage.COMPUTE,
+            texture: { sampleType: 'unfilterable-float' },
+          },
+        ],
+      })
+      return {
+        layout,
+        fragment: shader(numbering(counts)),
+        sifts,
+        sift: device.createComputePipeline({
+          layout: device.createPipelineLayout({ bindGroupLayouts: [sifts] }),
+          compute: { module: device.createShaderModule({ code: sifting }), entryPoint: 'main' },
+        }),
+        picks,
+        pick: device.createComputePipeline({
+          layout: device.createPipelineLayout({ bindGroupLayouts: [picks] }),
+          compute: { module: device.createShaderModule({ code: picking }), entryPoint: 'main' },
+        }),
+      }
+    }),
     plan: () => jobOf('plan', () => planning),
     mark: (samples: number) => jobOf('mark ' + samples, () => marking(samples)),
-    many: () => jobOf('many', () => gathering(true)),
+    count: () => jobOf('count', () => gathering, 'some'),
     place: () => jobOf('place', () => placing),
-    gather: () => jobOf('gather', () => gathering(false)),
+    gather: () => jobOf('gather', () => gathering),
     farthest: (samples: number, turned: boolean) =>
       jobOf(`farthest ${samples} ${turned}`, () => farthest(samples, turned)),
     farther: () => jobOf('farther', () => farther),
@@ -199,7 +420,7 @@ export type Names = ReturnType<typeof namesOn>
 export function showsOf(device: GPUDevice, names: Names, after: (then: () => void) => void) {
   const { STORAGE, INDEX, INDIRECT, COPY_DST, COPY_SRC } = GPUBufferUsage
   const make = (size: number, usage: number) => device.createBuffer({ size, usage })
-  const sums = make(4 * (most + 1), STORAGE),
+  const sums = make(4 * (2 * most + 1), STORAGE),
     args = make(16, STORAGE | INDIRECT),
     draws = make(20 * most, STORAGE | INDIRECT | COPY_SRC)
   let from: List | undefined,
@@ -208,6 +429,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     group: GPUBindGroup | undefined
   // The points of the largest picture so far. No more triangles than that can show in it.
   let points = 1
+  let follows: ((encoder: GPUCommandEncoder) => void) | undefined,
+    listens: ((encoder: GPUCommandEncoder) => void) | undefined
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
   let binds: GPUBindGroup[] = []
   // How far the farthest thing is that showed in the last picture, and whose picture it was.
@@ -217,6 +440,30 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     look: Eye | undefined,
     last: { view: Float32Array; projection: Float32Array; size: number[] } | undefined,
     around = false
+  // Of the draws that are made one by one: what is told of each, their corners and how many.
+  let theirs:
+    | {
+        its: GPUBuffer
+        draws: GPUBuffer
+        out: GPUBuffer
+        group: GPUBindGroup
+        picks: Map<unknown, GPUBindGroup>
+        /** For copies with balls: how many are drawn in each go, and which. */
+        args: GPUBuffer
+        kept: GPUBuffer
+      }
+    | undefined
+  let several: Alone[] = []
+  // Those come twice, once for each go.
+  const its = new Uint32Array(2 * 64 * mostAlone),
+    begins = new Uint32Array(5 * mostAlone),
+    goes = new Uint32Array(9 * mostAlone)
+  const eyes = [0, 1].map(() => make(96, GPUBufferUsage.UNIFORM | COPY_DST))
+  // Whether copies are looked at in this picture, and whether it is known how far one sees in it.
+  let sifts = false,
+    measured = false
+  // Names of the list come first.
+  const listed = (blockOf / 3) * mostBlocks
   const drop = (...all: (GPUBuffer | GPUTexture | undefined)[]) =>
     after(() => all.forEach((x) => x?.destroy()))
   const bind = (pipeline: GPUComputePipeline, list: (GPUBuffer | GPUTextureView)[]) =>
@@ -227,9 +474,82 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         resource: x instanceof GPUBuffer ? { buffer: x } : x,
       })),
     })
+  /** How far one sees in the picture as it is by now. */
+  function measure(encoder: GPUCommandEncoder) {
+    if (measured) return
+    measured = true
+    const { width, height, sampleCount } = picture!
+    const { projection: p, view } = look!
+    const half = [Math.ceil(width / 2), Math.ceil(height / 2)]
+    if (!looks.length) {
+      // Powers of two, so that a step holds all of the one before.
+      const size = half.map((n) => 2 ** Math.ceil(Math.log2(n)))
+      const label = 'farthest ' + size
+      if (far?.picture.label !== label) {
+        drop(far?.picture)
+        const mipLevelCount = 1 + Math.log2(Math.max(...size))
+        const picture = device.createTexture({
+          label,
+          size,
+          mipLevelCount,
+          format: 'r32float',
+          usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+        })
+        far = {
+          picture,
+          all: picture.createView(),
+          steps: Array.from({ length: mipLevelCount }, (_, i) =>
+            picture.createView({ baseMipLevel: i, mipLevelCount: 1 }),
+          ),
+        }
+      }
+      const { steps } = far!
+      looks = steps.map((to, i) =>
+        i
+          ? bind(names.farther(), [steps[i - 1], to])
+          : bind(names.farthest(sampleCount, around), [depth!.createView(), to, lens]),
+      )
+    }
+    device.queue.writeBuffer(lens, 0, new Float32Array([p[10], p[14], 0, 0]))
+    const pass = encoder.beginComputePass({ label: 'shows: farthest' })
+    looks.forEach((group, i) => {
+      pass.setPipeline(i ? names.farther() : names.farthest(sampleCount, around))
+      pass.setBindGroup(0, group)
+      const [w, h] = half.map((n) => Math.ceil(n / 2 ** i / 8))
+      pass.dispatchWorkgroups(w, h)
+    })
+    pass.end()
+    last = { view: new Float32Array(view), projection: new Float32Array(p), size: half }
+  }
+  /** Look at the copies that have balls, for the first go or the second. */
+  function sift(encoder: GPUCommandEncoder, go: 0 | 1) {
+    const { its, args, kept } = theirs!
+    const { view, projection, size } = last!
+    device.queue.writeBuffer(eyes[go], 0, new Float32Array(pastOf({ view, projection }, size)))
+    const job = names.alone().sift
+    const pass = encoder.beginComputePass({ label: 'shows: sift' })
+    pass.setPipeline(job)
+    several.forEach(({ balls, copies }, i) => {
+      if (!balls) return
+      const buffers = [
+        { buffer: its, size: 48 },
+        ...[balls, kept, args, eyes[go]].map((buffer) => ({ buffer })),
+      ]
+      pass.setBindGroup(
+        0,
+        device.createBindGroup({
+          layout: names.alone().sifts,
+          entries: [...buffers, far!.all].map((resource, binding) => ({ binding, resource })),
+        }),
+        [256 * (i + go * mostAlone)],
+      )
+      pass.dispatchWorkgroups(Math.ceil(copies / 64))
+    })
+    pass.end()
+  }
   return {
     /** What a draw takes when it draws only what shows. */
-    get to(): List {
+    get to() {
       return { index: index!, draws }
     },
     /** What the bare draws are made for. */
@@ -238,14 +558,23 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       depthStencilFormat: names.depth,
       sampleCount,
     }),
-    /** One bare draw: the group whose draw stands at `offset` in the list. */
-    draw(pass: GPURenderPassEncoder | GPURenderBundleEncoder, offset: number) {
-      pass.setBindGroup(3, group!, [(256 * offset) / 20])
-      if (names.counts) {
-        pass.setIndexBuffer(from!.index, 'uint32')
-        pass.drawIndexedIndirect(from!.draws, offset)
-        // Corners one by one: how many, one copy, the first, as the list has them too.
-      } else pass.drawIndirect(from!.draws, offset)
+    /**
+     * One bare draw: the group whose draw stands at `offset` in the list, or what is left of it
+     * for the second go.
+     */
+    draw(pass: GPURenderPassEncoder | GPURenderBundleEncoder, offset: number, second = false) {
+      const at = offset + (second ? 20 * most : 0)
+      pass.setBindGroup(3, group!, [(256 * at) / 20])
+      // Corners one by one, 48 for each block.
+      pass.drawIndirect(from!.draws, at)
+    },
+    /** Told what to do before the second go, if anything of the list is left for it. */
+    follow(then: typeof follows) {
+      follows = then
+    },
+    /** Told what to do once this picture is through. */
+    after(then: typeof listens) {
+      listens = then
     },
     /** Who looks in the next picture, if later ones want to know how far one saw in it. */
     by(eye: Eye | undefined) {
@@ -257,29 +586,94 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     },
     /** Take a list of corners, as large as it is now. Tells whether it is another one. */
     take(list: List) {
-      if (from?.index === list.index && from.draws === list.draws) return false
-      drop(index, bits)
+      if (
+        from?.index === list.index &&
+        from.draws === list.draws &&
+        from.slots === list.slots &&
+        from.held === list.held
+      )
+        return false
       from = list
-      index = undefined
-      bits = make(4 * Math.ceil(list.index.size / 4 / 3 / 32 + 1), STORAGE | COPY_DST)
+      bits ??= make(listed / 8 + 4, STORAGE | COPY_DST)
       group = device.createBindGroup({
         layout: names.layout,
         entries: [
           { binding: 0, resource: { buffer: names.numbers, size: 16 } },
           { binding: 1, resource: { buffer: list.draws } },
           { binding: 2, resource: { buffer: list.index } },
+          { binding: 3, resource: list.slots.createView() },
+          { binding: 4, resource: list.held.createView() },
         ],
       })
       binds = []
       return true
     },
+    /** The draws of this picture that are made one by one. To be told before it begins. */
+    alone(list: Alone[]) {
+      several = list
+      if (!list.length) return
+      let name = listed,
+        corners = 0,
+        room = 0
+      // Only for the eye, once there is a picture to go by.
+      sifts = !!look && !!last && !probe?.unsifted && list.some(({ balls }) => balls)
+      goes.fill(0)
+      list.forEach(({ wide, first, triangles, copies, shift, balls }, i) => {
+        const one = [name, triangles, copies, shift, wide, first, corners, i]
+        const looked = sifts && balls
+        its.set([...one, room, +!!looked, room + copies, 0], 64 * i)
+        its.set([...one, room + 2 * copies, 2, room + copies, 0], 64 * (i + mostAlone))
+        for (const go of [i, i + mostAlone]) goes[4 * go] = 3 * triangles
+        if (looked) room += 3 * copies
+        begins.set([0, 1, corners, 0, 0], 5 * i)
+        name += 32 * Math.ceil((triangles * copies) / 32)
+        corners += 3 * triangles * copies
+      })
+      const { layout } = names.alone()
+      if (!theirs || theirs.out.size < 4 * corners) {
+        drop(theirs?.out, theirs?.its, theirs?.draws, theirs?.args, theirs?.kept)
+        const its = make(2 * 256 * mostAlone, GPUBufferUsage.UNIFORM | COPY_DST)
+        theirs = {
+          its,
+          draws: make(20 * mostAlone, STORAGE | INDIRECT | COPY_DST),
+          out: make(4 * Math.ceil(1.25 * corners), STORAGE | INDEX),
+          group: device.createBindGroup({
+            layout,
+            entries: [{ binding: 0, resource: { buffer: its, size: 32 } }],
+          }),
+          picks: new Map(),
+          args: make(4 * goes.length, STORAGE | INDIRECT | COPY_DST | COPY_SRC),
+          kept: make(4, STORAGE),
+        }
+      }
+      if (theirs.kept.size < 4 * room) {
+        drop(theirs.kept)
+        theirs.kept = make(4 * Math.ceil(1.25 * room), STORAGE)
+      }
+      if (bits!.size < name / 8 + 4) {
+        drop(bits)
+        bits = make(4 * Math.ceil((1.25 * name) / 32 + 1), STORAGE | COPY_DST)
+        theirs.picks.clear()
+        binds = []
+      }
+      const many = 64 * list.length
+      device.queue.writeBuffer(theirs.its, 0, its, 0, many)
+      if (sifts) device.queue.writeBuffer(theirs.its, 256 * mostAlone, its, 64 * mostAlone, many)
+      if (sifts) device.queue.writeBuffer(theirs.args, 0, goes)
+      device.queue.writeBuffer(theirs.draws, 0, begins, 0, 5 * list.length)
+    },
+    /** What one of those needs to be drawn bare, and what it draws from in the end. */
+    name(pass: GPURenderPassEncoder, i: number) {
+      pass.setBindGroup(3, theirs!.group, [256 * i])
+    },
+    theirs: () => theirs!,
     /**
      * Have room for what shows in a picture of so many points, counting all samples. Tells
      * whether what was written down for the old room is void.
      */
     fit(all: number) {
-      points = Math.max(points, all)
-      const size = Math.min(from!.index.size, 12 * points)
+      if (Number.isFinite(all)) points = Math.max(points, all)
+      const size = 12 * points
       if (index?.size === size) return false
       drop(index)
       index = make(size, STORAGE | INDEX)
@@ -304,9 +698,10 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         })
         binds = []
         looks = []
-        last = undefined
       }
       around = turned
+      measured = false
+      if (sifts) sift(encoder, 0)
       points = Math.max(points, width * height * samples)
       return encoder.beginRenderPass({
         label: 'shows: bare',
@@ -321,18 +716,45 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         },
       })
     },
+    /** Whether copies with balls are looked at, so that those left over come in a second pass. */
+    get sifts() {
+      return sifts
+    },
+    /** Whether there is a second pass. */
+    get twice() {
+      return sifts || !!follows
+    },
+    /** Begin the pass for what did not show in the last picture but may in this one. */
+    more(encoder: GPUCommandEncoder) {
+      measure(encoder)
+      if (sifts) sift(encoder, 1)
+      follows?.(encoder)
+      return encoder.beginRenderPass({
+        label: 'shows: bare, second go',
+        colorAttachments: [{ view: picture!.createView(), loadOp: 'load', storeOp: 'store' }],
+        depthStencilAttachment: {
+          view: depth!.createView(),
+          depthLoadOp: 'load',
+          depthStoreOp: 'store',
+        },
+      })
+    },
     /** Once they are drawn: write the lists of what shows. */
     end(encoder: GPUCommandEncoder) {
       const { width, height, sampleCount } = picture!
-      const jobs = [names.plan(), names.mark(sampleCount), names.many(), names.place(), names.gather()]
-      if (!binds.length)
+      const jobs = [names.plan(), names.mark(sampleCount), names.count(), names.place(), names.gather()]
+      if (!binds.length) {
+        const { slots, held } = from!
+        // What only counts has no use for the lists of corners.
+        const all = [from!.draws, sums, bits!, draws]
         binds = [
           bind(jobs[0], [from!.draws, sums, args, draws]),
           bind(jobs[1], [picture!.createView(), bits!]),
-          bind(jobs[2], [from!.draws, sums, bits!, draws]),
+          bind(jobs[2], all),
           bind(jobs[3], [draws]),
-          bind(jobs[4], [from!.draws, sums, bits!, draws, from!.index, index!]),
+          bind(jobs[4], [...all, from!.index, index!, slots.createView(), held.createView()]),
         ]
+      }
       encoder.clearBuffer(bits!)
       const run = (i: number, label: string, go: (pass: GPUComputePassEncoder) => void) => {
         const pass = encoder.beginComputePass({ label: 'shows: ' + label })
@@ -341,56 +763,61 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         go(pass)
         pass.end()
       }
+      if (sifts && probe?.sifted) {
+        const back = make(theirs!.args.size, COPY_DST | GPUBufferUsage.MAP_READ)
+        encoder.copyBufferToBuffer(theirs!.args, 0, back, 0, back.size)
+        const looked = several.map(({ balls, copies }) => (balls ? copies : 0))
+        after(async () => {
+          await back.mapAsync(GPUMapMode.READ)
+          const got = new Uint32Array(back.getMappedRange())
+          const sum = (of: (i: number) => number) =>
+            looked.reduce((n, copies, i) => n + (copies && (got[4 * i] / 3) * of(i)), 0)
+          probe!.sifted!(
+            sum((i) => looked[i]),
+            sum((i) => got[4 * i + 1]),
+            sum((i) => got[4 * (i + mostAlone) + 1]),
+          )
+          back.destroy()
+        })
+      }
       run(0, 'plan', (pass) => pass.dispatchWorkgroups(1))
       run(1, 'mark', (pass) => pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8)))
-      run(2, 'how many', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
-      run(3, 'where', (pass) => pass.dispatchWorkgroups(1))
+      run(2, 'count', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
+      run(3, 'place', (pass) => pass.dispatchWorkgroups(1))
       run(4, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
-      if (!look) return void (last = undefined)
-      const { projection: p, view } = look
-      const half = [Math.ceil(width / 2), Math.ceil(height / 2)]
-      if (!looks.length) {
-        // Powers of two, so that a step holds all of the one before.
-        const size = half.map((n) => 2 ** Math.ceil(Math.log2(n)))
-        const label = 'farthest ' + size
-        if (far?.picture.label !== label) {
-          drop(far?.picture)
-          const mipLevelCount = 1 + Math.log2(Math.max(...size))
-          const picture = device.createTexture({
-            label,
-            size,
-            mipLevelCount,
-            format: 'r32float',
-            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
-          })
-          far = {
-            picture,
-            all: picture.createView(),
-            steps: Array.from({ length: mipLevelCount }, (_, i) =>
-              picture.createView({ baseMipLevel: i, mipLevelCount: 1 }),
-            ),
+      if (several.length) {
+        const { pick, picks } = names.alone()
+        const { its, out, draws: into, picks: known } = theirs!
+        const pass = encoder.beginComputePass({ label: 'shows: pick' })
+        pass.setPipeline(pick)
+        several.forEach(({ index, triangles, copies }, i) => {
+          let group = known.get(index)
+          if (!group) {
+            // Lists of what is long gone must not be held for ever.
+            if (known.size > 2 * mostAlone) known.clear()
+            const buffers = [its, bits!, index ?? sums, out, into]
+            group = device.createBindGroup({
+              layout: picks,
+              entries: buffers.map((buffer, binding) => ({
+                binding,
+                resource: binding ? { buffer } : { buffer, size: 32 },
+              })),
+            })
+            known.set(index, group)
           }
-        }
-        const { steps } = far!
-        looks = steps.map((to, i) =>
-          i
-            ? bind(names.farther(), [steps[i - 1], to])
-            : bind(names.farthest(sampleCount, around), [depth!.createView(), to, lens]),
-        )
+          pass.setBindGroup(0, group, [256 * i])
+          pass.dispatchWorkgroups(Math.ceil((triangles * copies) / block))
+        })
+        pass.end()
       }
-      device.queue.writeBuffer(lens, 0, new Float32Array([p[10], p[14], 0, 0]))
-      const pass = encoder.beginComputePass({ label: 'shows: farthest' })
-      looks.forEach((group, i) => {
-        pass.setPipeline(i ? names.farther() : names.farthest(sampleCount, around))
-        pass.setBindGroup(0, group)
-        const [w, h] = half.map((n) => Math.ceil(n / 2 ** i / 8))
-        pass.dispatchWorkgroups(w, h)
-      })
-      pass.end()
-      last = { view: new Float32Array(view), projection: new Float32Array(p), size: half }
+      listens?.(encoder)
+      listens = undefined
+      if (!look) return void (last = undefined)
+      measure(encoder)
     },
     close() {
-      drop(sums, args, draws, index, bits, picture, depth, lens, far?.picture)
+      drop(sums, args, draws, index, bits, picture, depth, lens, far?.picture, ...eyes)
+      drop(theirs?.its, theirs?.out, theirs?.draws, theirs?.args, theirs?.kept)
     },
   }
 }

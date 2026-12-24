@@ -4,7 +4,7 @@ import { probe } from './switches.ts'
 import type { Repeats } from './again.ts'
 import { aim, boxMoved, inView, placedAt, type Placed, type View } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
-import type { Card } from './gl.ts'
+import type { Balls, Card } from './gl.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
@@ -172,6 +172,13 @@ export function whenLooking(mesh: T.Object3D, tell: (camera: T.Camera) => void) 
   watching.set(mesh, tell)
   mesh.frustumCulled = false
   mesh.onBeforeRender = (_renderer, _scene, camera) => tell(camera)
+}
+// A mesh with copies that tells the ball each of them stays in, whatever its shader does to it.
+// Copies hidden behind other things are then not drawn at all. Balls that are too small lose
+// what is in plain sight, balls that are too large only cost time.
+export function staysIn(mesh: T.InstancedMesh, balls: Balls) {
+  mesh.onBeforeRender = (renderer) =>
+    (renderer.getContext().getExtension('MARQUETRY_card') as Card | null)?.stays(balls)
 }
 // What moves by itself after the scene is built.
 const moving = new WeakSet<T.Object3D>()
@@ -1423,6 +1430,14 @@ export function joinParts(
     card!.repeat(list, seenBy(camera).shows)
     renderer.info.render.calls += list.told.repeated
   }
+  // Comes before everything else. From there on draws of many triangles wait for the player.
+  const opener = player.clone()
+  opener.name = 'What waits'
+  opener.renderOrder = -1e9
+  opener.onAfterRender = (_renderer, _scene, camera) => {
+    const { shows } = repeating.has(camera) ? seenBy(camera) : {}
+    if (shows) card!.catches(shows)
+  }
   // Have a group choose and draw its pieces whenever three.js comes to its mesh.
   function hook(group: Group) {
     groups.push(group)
@@ -1949,6 +1964,14 @@ export function joinParts(
     if (!(eye instanceof T.OrthographicCamera)) return 0
     return 2 / (eye.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? viewHeight))
   }
+  // Another number whenever a finish may be drawn in another way than before.
+  function wayOf(number: number) {
+    const m = cards[number]?.mesh.material as T.Material | undefined
+    if (!m) return -1
+    const { version, transparent, depthWrite, depthTest, colorWrite, alphaTest, visible } = m
+    const traits = [transparent, depthWrite, depthTest, colorWrite, alphaTest > 0, visible]
+    return traits.reduce((n, is) => 2 * n + +is, 64 * m.id + version * 2 ** 32)
+  }
   function ask(by: ReturnType<Chooser['view']>, eye: T.Camera, texel = 0, camera = eye, faces = false) {
     const { elements: at } = eye.matrixWorld
     const projection = eye.projectionMatrix.elements
@@ -1972,6 +1995,8 @@ export function joinParts(
           ? { view: eye.matrixWorldInverse.elements, projection }
           : undefined,
       shown: bits,
+      // Only a frame that repeats its draws finds out what shows of them.
+      way: repeating.has(camera) ? wayOf : undefined,
     })
   }
   // Whether a picture that is kept lacks what is there by now, or was made with less room.
@@ -2334,6 +2359,7 @@ export function joinParts(
     end() {
       remove(scene)
       player.removeFromParent()
+      opener.removeFromParent()
       table.value?.dispose()
       if (joins.get(scene) === joined) joins.delete(scene)
     },
@@ -2360,8 +2386,8 @@ export function joinParts(
       if (list) repeating.set(camera, list)
       else repeating.delete(camera)
       ongoing.add(camera)
-      player.visible = !!list
-      if (list && !player.parent) scene.add(player)
+      player.visible = opener.visible = !!list
+      if (list && !player.parent) scene.add(player, opener)
       const dot = dotOf(camera)
       const byCard = views && !probe?.plain
       if (byCard) mark('colour', camera, look(camera), hidden)
@@ -2604,11 +2630,11 @@ export function joinParts(
       }
     },
     /** Whether this mesh stands for many joined ones. */
-    draws: (mesh: T.Object3D) => joint.has(mesh) || mesh === player,
+    draws: (mesh: T.Object3D) => joint.has(mesh) || mesh === player || mesh === opener,
     done() {
       if (chosen) ongoing.delete(chosen)
       chosen = undefined
-      player.visible = false
+      player.visible = opener.visible = false
       for (const { mesh } of groups) mesh.visible = true
     },
   }

@@ -106,7 +106,7 @@ const spread = /* wgsl */ `
   if(i<arrayLength(&to)){numbers[to[i].x]=values[to[i].y];}
 }`
 
-type Bundles = { full: GPURenderBundle; bare?: GPURenderBundle }
+type Bundles = { full: GPURenderBundle; bare?: GPURenderBundle; second?: GPURenderBundle }
 
 export function againOn(device: GPUDevice) {
   let pipeline: GPUComputePipeline | undefined
@@ -555,6 +555,7 @@ export function againOn(device: GPUDevice) {
             bundles[part] = {
               full: bundleOf(some),
               bare: able.length ? bundleOf(able, true) : undefined,
+              second: able.length ? bundleOf(able, true, true) : undefined,
             }
           }
           play.push(bundles[part]!)
@@ -593,7 +594,7 @@ export function againOn(device: GPUDevice) {
         for (const one of [buffer, places, values]) one?.destroy()
       },
     }
-    function bundleOf(some: Kept[], bare = false) {
+    function bundleOf(some: Kept[], bare = false, second = false) {
       told.made++
       const to = device.createRenderBundleEncoder(
         bare ? shows!.into(some[0].drawn.into.sampleCount) : some[0].drawn.into,
@@ -625,7 +626,7 @@ export function againOn(device: GPUDevice) {
         if (pictures !== drawn.pictures) to.setBindGroup(1, (pictures = drawn.pictures))
         drawn.vertices.forEach(({ gpu, offset }, i) => to.setVertexBuffer(i, gpu, offset))
         if (bare) {
-          shows!.draw(to, drawn.offset)
+          shows!.draw(to, drawn.offset, second)
           continue
         }
         const from = shows && drawn.bare ? shows.to : { index: drawn.index, draws: drawn.args }

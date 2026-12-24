@@ -54,6 +54,8 @@ function frame() {
 
 An object that shows no triangle because it, or anything above it, is hidden costs nothing. To take one out for good, call `joined.remove(object)`: its meshes are three.js's again, and its room is free. Taking it out of the scene alone does not stop it from being drawn.
 
+What three.js draws as usual costs its full finish only where it shows, if it is solid, writes depth, has 20,000 triangles or more in one draw, and a `renderOrder` of 0 or less. That goes for any shader and any attributes. Such a draw is made together with the pieces, not when three.js comes to it.
+
 Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out.
 
 ## When things go wrong
