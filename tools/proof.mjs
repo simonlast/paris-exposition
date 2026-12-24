@@ -8,6 +8,8 @@
 //   node tools/proof.mjs cost --old=... --new=... [--only=garden,air] [--seconds=60] [--gpu]
 //   node tools/proof.mjs twins --old=... --new=... [--bench] [--photos=A45540S,751] [--gpu]
 //   node tools/proof.mjs profile --old=... --new=... [--bench --only=cours] [--gpu]   our own code
+//   node tools/proof.mjs roam --new=... [--from=0 --to=12000] [--speed=8] [--gpu]   every frame of a
+//     walk through the whole fair, 12 km and 25 minutes, and where it is slowest
 //
 // A version is a commit, then switches in the address, then +name for a switch of
 // the renderer's test observer: 911b34e1+apart draws without joining.
@@ -49,12 +51,12 @@ const args = process.argv.slice(2)
 const mode = args[0]
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 if (
-  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile'].includes(mode) ||
-  !option('old') ||
+  !['speed', 'looks', 'scale', 'load', 'cost', 'twins', 'profile', 'roam'].includes(mode) ||
+  !(option('old') || mode === 'roam') ||
   !option('new')
 ) {
   console.error(
-    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile --old=<commit> --new=<commit>',
+    'node tools/proof.mjs speed|looks|scale|load|cost|twins|profile|roam --old=<commit> --new=<commit>',
   )
   process.exit(1)
 }
@@ -106,7 +108,8 @@ function version(side) {
   cpSync(join(root, 'tools/proof'), join(path, 'tools/proof'), { recursive: true })
   return { side, sha, path, query, flags: flags.split('+').filter(Boolean), name: option(side) }
 }
-const sides = { old: version('old'), new: version('new') }
+const sides = { new: version('new') }
+sides.old = option('old') ? version('old') : { ...sides.new, side: 'old' }
 
 if (bench || option('photos')) {
   const { comparisonViews } = await import(join(sides.new.path, 'src/matches.ts'))
@@ -937,6 +940,59 @@ async function profile() {
   for (const s of new Set(Object.values(at))) await s.close()
   console.log(lines.join('\n'))
 }
+// One walk past everything. Frames come as the screen asks for them, so this says what a visitor
+// gets, and not what the card could do.
+async function roam() {
+  const { squares, viewsAlong, wayThrough } = await import(join(sides.new.path, 'tools/proof/roam.mjs'))
+  const views = viewsAlong(wayThrough(), 1).slice(
+    Number(option('from') ?? 0),
+    Number(option('to') ?? Infinity),
+  )
+  const speed = Number(option('speed') ?? 8)
+  say('A walk of', views.length, 'm, about', Math.round(views.length / speed / 60), 'minutes')
+  const server = await serve(sides.new, 'speed')
+  const browser = await launch()
+  try {
+    const { page } = await open(browser, server.base, sides.new)
+    await page.arrive(views[0])
+    const frames = (report.frames = [])
+    const leg = 200
+    for (let from = 0; from < views.length - 1; from += leg) {
+      const list = await page.evaluate((o) => window.proof.roam(o), {
+        views: views.slice(from, from + leg + 1),
+        speed,
+      })
+      frames.push(...list.map(([x, z, yaw, ms, own, triangles]) => ({ x, z, yaw, ms, own, triangles })))
+      const all = squares(frames),
+        mean = frames.reduce((n, f) => n + f.ms, 0) / frames.length
+      const whole = frames.map((f) => f.ms).sort((a, b) => a - b)
+      sofar(
+        `## A walk through the fair, ${sides.new.name}`,
+        '',
+        `${Math.min(from + leg, views.length)} of ${views.length} m at ${speed} m/s on ${machine()}. ${frames.length} frames, mean ${mean.toFixed(1)} ms, 95 % under ${whole[Math.floor(whole.length * 0.95)].toFixed(1)}, ${frames.filter((f) => f.ms > 100).length} over 100 ms, ${frames.filter((f) => f.ms > 25).length} over 25 ms.`,
+        '',
+        'The slowest squares of 24 m, by their middle frame:',
+        '',
+        '| Look there | Middle ms | Mean | 95 % under | Over 100 ms | Own code | Triangles, millions | Frames |',
+        '|---|---:|---:|---:|---:|---:|---:|---:|',
+        ...all
+          .filter((s) => s.frames > 20)
+          .slice(0, 40)
+          .map(
+            (s) =>
+              `| #0,${s.view.x.toFixed(1)},${s.view.z.toFixed(1)},1.62,${(((s.view.yaw % 360) + 360) % 360).toFixed(0)},3,0,-1,explore | ${s.middle.toFixed(1)} | ${s.mean.toFixed(1)} | ${s.late.toFixed(1)} | ${s.long} | ${s.own.toFixed(1)} | ${(s.triangles / 1e6).toFixed(1)} | ${s.frames} |`,
+          ),
+      )
+      save()
+      say(from + leg, 'm', mean.toFixed(1), 'ms on average, slowest square', all[0].middle.toFixed(1))
+    }
+    report.footprint = await footprint(browser)
+  } finally {
+    await browser.close()
+    await server.close()
+  }
+  console.log(lines.join('\n'))
+}
 // Microseconds of every function in a CPU profile, by itself and with what it calls.
 function times({ nodes, samples, timeDeltas }) {
   const byId = new Map(nodes.map((n) => [n.id, n])),
@@ -1322,7 +1378,7 @@ async function looks() {
 }
 
 try {
-  await { speed, looks, scale, load, cost, twins, profile }[mode]()
+  await { speed, looks, scale, load, cost, twins, profile, roam }[mode]()
 } finally {
   report.faults = { old: [...faults.old], new: [...faults.new] }
   for (const [side, list] of Object.entries(report.faults))

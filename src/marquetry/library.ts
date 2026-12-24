@@ -1,4 +1,5 @@
 import { readPieces, type Piece } from './file.ts'
+import { packHeads, rounded, unpackHeads } from './heads.ts'
 import type { Job, Packed } from './shape.ts'
 import type { Source } from './store.ts'
 
@@ -36,7 +37,12 @@ type Index = Record<string, [numbers: number[], where: number[]][]>
 export const blockSize = 2 ** 15
 /** How long each packed block of each file is. A file that isn't told of here comes whole. */
 type Blocks = number[][]
-type Start = { shapes: Index; blocks: Blocks }
+type Start = {
+  shapes: Index
+  blocks: Blocks
+  /** How long the heads are, packed (heads.ts) and unpacked. They come right after this list. */
+  heads: [packed: number, unpacked: number]
+}
 
 const samples = 24
 /** It looks at a few hundred numbers, which takes no time. */
@@ -81,10 +87,11 @@ export function markOf({ index, from, count, numbers, scale, massed, layout }: J
     numbers: some.map((v) => +v.toPrecision(7)),
   }
 }
-// How far two marks of one name are apart, or Infinity if they cannot be the same shape.
+// How far two marks of one name are apart, or Infinity if they cannot be the same shape. The
+// second may be told by its first numbers only.
 function apart(a: number[], b: number[]) {
   let sum = 0
-  for (let i = 0; i < a.length; i++) {
+  for (let i = 0; i < b.length; i++) {
     const off = Math.abs(a[i] - b[i])
     // Whole numbers may be rounded the other way.
     if (
@@ -105,6 +112,26 @@ const closest = (index: Index, { name, numbers }: Mark) => {
   return best
 }
 
+// Shapes of one name are nearly always told apart by a few numbers, or there is only one.
+const few = 6
+function shorter(index: Index): Index {
+  const out: Index = {}
+  for (const [name, alike] of Object.entries(index)) {
+    const long = alike[0][0].length
+    const clear = (many: number) =>
+      alike.every(([a], i) =>
+        alike.every(([b], j) => {
+          if (j <= i) return true
+          return a.slice(0, many).some((v, k) => Math.abs(v - b[k]) > 1e-3 * Math.max(1, Math.abs(v)))
+        }),
+      )
+    let many = few
+    while (many < long && !clear(many)) many *= 2
+    out[name] = alike.map(([numbers, where]) => [numbers.slice(0, many), where])
+  }
+  return out
+}
+
 // Places on a line that keeps neighbours together.
 const near = (cells: number[]) => {
   let n = 0
@@ -117,13 +144,12 @@ export const writeLibrary = (entries: Entry[], most?: number) => layOut(entries,
 /** The same, and tells where the pieces of a shape lie, as `at` takes it. */
 export function layOut(entries: Entry[], most = 2 ** 20) {
   const index: Index = {}
-  const first: Uint8Array[] = []
-  let used = 0
-  const put = (bytes: Uint8Array) => {
-    first.push(bytes)
-    used += bytes.length
-    return used - bytes.length
-  }
+  const heads: Uint32Array<ArrayBuffer>[] = [],
+    coarse: Uint8Array[] = []
+  // The simplest pieces lie behind all heads.
+  const long = 4 * entries.reduce((sum, { cut }) => sum + (cut?.head.length ?? 0), 0)
+  let used = 0,
+    held = long
   type Stretch = { bytes: Uint8Array; to: number[]; at: number; band: number; cell: number }
   const rest: Stretch[] = []
   for (const { mark, cut, at: place, scale } of entries) {
@@ -132,10 +158,16 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
     const to: number[] = []
     alike.push([mark.numbers, to])
     if (!cut) continue
-    const { head, body } = cut
-    to.push(put(new Uint8Array(head.buffer, head.byteOffset, head.byteLength)), head.length)
+    const { body } = cut
+    const head = rounded(cut.head)
+    heads.push(head)
+    to.push(used, head.length)
+    used += head.byteLength
     const { at, begin, steps, top } = readPieces(head)
-    to.push(at[top.length], 0, put(body.subarray(0, at[top.length])))
+    const rough = body.subarray(0, at[top.length])
+    coarse.push(rough)
+    to.push(rough.length, 0, held)
+    held += rough.length
     const cell = near(place.map((v) => Math.min(4095, Math.max(0, Math.floor(v / 16) + 2048))))
     // Each band is wanted from four times as far away as the next. Steps only get finer
     // from one depth to the next, so a finer one among coarse ones comes along with them.
@@ -173,13 +205,15 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
     files.at(-1)!.push(bytes)
     size += bytes.length
   }
+  const packed = packHeads(heads)
   /** The first file. It is written last, as it tells how the others were packed. */
   const begin = (blocks: Blocks = []) => {
-    const text = new TextEncoder().encode(JSON.stringify({ shapes: index, blocks } satisfies Start))
+    const told = { shapes: shorter(index), blocks, heads: [packed.length, long] } satisfies Start
+    const text = new TextEncoder().encode(JSON.stringify(told))
     const start = new Uint8Array(4 * Math.ceil((4 + text.length) / 4))
     new DataView(start.buffer).setUint32(0, text.length, true)
     start.set(text, 4)
-    return [start, ...first]
+    return [start, packed, ...coarse]
   }
   return { files: [begin(), ...files], begin, where: (mark: Mark) => closest(index, mark) }
 }
@@ -192,6 +226,13 @@ const gap = 1
 // And so many of them at most, so that the first of them needn't wait for the last.
 const run = 16
 
+/** A store for packed blocks, by file and number. */
+export type BlockStore = {
+  has(file: number, block: number, size: number): boolean
+  get(file: number, block: number, size: number): Uint8Array<ArrayBuffer> | undefined
+  put(file: number, block: number, packed: Uint8Array): void
+}
+
 /**
  * `keep` is how many unpacked bytes stay in memory for the next piece. With `spans` it fetches
  * only the blocks that are needed, where a file has them.
@@ -203,11 +244,17 @@ export async function openLibrary(
     reads,
     spans,
     unpack,
+    given,
+    kept,
   }: {
     keep?: number
     reads?: Reads
     spans?: Spans
     unpack?: (packed: Uint8Array<ArrayBuffer>) => Bytes
+    /** Packed blocks that came some other way, by file and number (first.ts). */
+    given?: Promise<Map<string, Uint8Array<ArrayBuffer>> | undefined>
+    /** Where packed blocks stay for the next visit (shelf.ts). */
+    kept?: Promise<BlockStore | undefined>
   } = {},
 ) {
   // Whole files, or blocks of them.
@@ -266,9 +313,15 @@ export async function openLibrary(
     const to = long.slice(first, last + 1).reduce((a, b) => a + b, from)
     try {
       const packed = await spans!(file, from, to)
+      const store = await kept
       for (let k = first, at = 0; k <= last; at += long[k++]) {
         const one = some.get(k)
-        if (one) unpack!(packed.subarray(at, at + long[k])).then(one.done, one.failed)
+        if (!one) continue
+        const block = packed.subarray(at, at + long[k])
+        unpack!(block).then((bytes) => {
+          one.done(bytes)
+          store?.put(file, k, block)
+        }, one.failed)
       }
     } catch (error) {
       for (let k = first; k <= last; k++) some.get(k)?.failed(error)
@@ -285,7 +338,10 @@ export async function openLibrary(
       some: Promise<void>[] = []
     for (let k = Math.floor(from / blockSize); k * blockSize < to; k++)
       some.push(
-        part(`${file} ${k}`, () => ask(file, k)).then((bytes) => {
+        part(`${file} ${k}`, async () => {
+          const here = (await given)?.get(`${file} ${k}`) ?? (await kept)?.get(file, k, blocks[file][k])
+          return here ? unpack!(here) : ask(file, k)
+        }).then((bytes) => {
           const start = k * blockSize,
             a = Math.max(from, start)
           out.set(bytes.subarray(a - start, to - start), a - from)
@@ -293,13 +349,58 @@ export async function openLibrary(
       )
     await Promise.all(some)
   }
-  const begin = await fetched(0)
+  let begin = await fetched(0)
   const long = new DataView(begin.buffer, begin.byteOffset).getUint32(0, true)
   const told = JSON.parse(new TextDecoder().decode(begin.subarray(4, 4 + long)))
   // Files that another machine laid out may be older than the blocks. They are read whole.
-  const { shapes, blocks }: Start = told.blocks ? told : { shapes: told, blocks: [] }
-  const skip = 4 * Math.ceil((4 + long) / 4)
+  const { shapes, blocks, heads }: Partial<Start> & Omit<Start, 'heads'> = told.blocks
+    ? told
+    : { shapes: told, blocks: [] }
+  let skip = 4 * Math.ceil((4 + long) / 4)
+  // So may they be than the packing of heads.
+  if (heads) {
+    const [packed, unpacked] = heads
+    const rest = begin.subarray(skip + packed)
+    const all = new Uint8Array(unpacked + rest.length)
+    all.set(new Uint8Array(unpackHeads(begin.subarray(skip, skip + packed)).buffer))
+    all.set(rest, unpacked)
+    begin = all
+    skip = 0
+  }
   return {
+    /** How long each packed block of each file is. */
+    packed: blocks,
+    /** Where each shape lies that is cut, as `at` takes it. */
+    all: () =>
+      Object.values(shapes).flatMap((alike) =>
+        alike.map(([, where]) => where).filter(({ length }) => length),
+      ),
+    /** The blocks that hold some bytes of a body, as file and number. */
+    blocksOf(where: number[], from: number, to: number) {
+      const out: [file: number, block: number][] = []
+      for (let i = 2, at = 0; i < where.length; i += 3) {
+        const [end, file, place] = where.slice(i, i + 3)
+        const a = Math.max(from, at) + place - at,
+          b = Math.min(to, end) + place - at
+        if (file) for (let k = Math.floor(a / blockSize); k * blockSize < b; k++) out.push([file, k])
+        at = end
+      }
+      return out
+    },
+    /** How long a file is if `kept` has every block of it, and otherwise 0. */
+    async stocked(file: number) {
+      const store = await kept
+      const long = blocks[file] ?? []
+      return long.every((size, k) => store?.has(file, k, size)) ? long.reduce((a, b) => a + b, 0) : 0
+    },
+    /** Puts all blocks of a file into `kept`, still packed. One of another length is not that file. */
+    async stock(file: number, packed: Uint8Array) {
+      const store = await kept
+      const long = blocks[file] ?? []
+      if (long.reduce((a, b) => a + b, 0) !== packed.length) return
+      let at = 0
+      for (const [k, size] of long.entries()) store?.put(file, k, packed.subarray(at, (at += size)))
+    },
     /** Whether it knows this shape, if only that it stays whole. */
     has: (mark: Mark) => !!closest(shapes, mark),
     /** The pieces of a shape, unless it is unknown or stays whole. */
@@ -326,6 +427,7 @@ export async function openLibrary(
         return out
       }
       if (reads) source.steps = reads(where)
+      source.where = where
       return { head, source }
     },
   }

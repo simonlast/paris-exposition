@@ -41,4 +41,6 @@ declare module 'virtual:library' {
   export const shaders: string
   /** The same for what only photographs need. It comes after the opening. */
   export const later: string
+  /** What the view from the entrance needs, in one file (src/marquetry/first.ts), or an empty string. */
+  export const first: string
 }

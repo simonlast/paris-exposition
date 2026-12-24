@@ -1,8 +1,8 @@
 import * as T from 'three'
 
 // What stands behind solid walls. Half the triangles of a street view belong to
-// trees and houses that a pavilion hides. Each frame the largest plain boxes of
-// the scene are drawn on the processor into a small depth picture, and anything
+// trees and houses that a pavilion hides. Each frame the largest plain boxes and
+// flat faces of the scene are drawn on the processor into a small depth picture, and anything
 // whose bounds lie wholly behind it is left out of that same frame. Nothing is
 // remembered from earlier frames, so nothing appears late after a turn.
 const width = 320,
@@ -11,10 +11,14 @@ const width = 320,
 // counts only once walls cover every sample in it.
 const columns = 8,
   rows = 4
-// Boxes worth drawing: at least this much wall, and as seen from the eye.
+// Boxes and triangles worth drawing: at least this much wall, and as seen from the eye.
 const leastWall = 5,
+  leastFace = 1.5,
   leastAngle = 0.004,
-  most = 128
+  most = 128,
+  mostFaces = 128
+// Shapes with more triangles than this are carvings and plants, not walls.
+const plainest = 3e5
 // Aloft there is little to hide and the walls no longer stand upright in view.
 const ceiling = 40
 
@@ -27,6 +31,115 @@ type Solids = {
   count: number
   // Each mesh, and where its walls end in the lists above.
   meshes: { mesh: T.Mesh; end: number; shown: boolean }[]
+  faces: Faces
+}
+// Large upright triangles of any other solid shape: three corners each, in the world, the
+// middle with how far the corners lie from it, and how much wall it is. It is less than 0
+// if the triangle is drawn from both sides.
+type Faces = {
+  corners: Float32Array
+  centre: Float32Array
+  wall: Float32Array
+  meshes: { mesh: T.Mesh; end: number; shown: boolean }[]
+}
+
+function facesOf(scene: T.Object3D, eye: T.Layers): Faces {
+  const corners: number[] = [],
+    centre: number[] = [],
+    wall: number[] = []
+  const meshes: Faces['meshes'] = []
+  const m = new T.Matrix4()
+  const large = new Map<T.BufferGeometry, Float32Array>()
+  // The triangles of a shape that are this large before it is put in its place.
+  const largeOf = (g: T.BufferGeometry, scale: number) => {
+    const kept = large.get(g)
+    if (kept) return kept
+    const { position } = g.attributes,
+      { index } = g
+    const n = (index ?? position).count
+    const found: number[] = []
+    g.boundingSphere ?? g.computeBoundingSphere()
+    const least = leastFace / (scale * scale)
+    // In a ball no triangle is larger than 1.3 times its radius squared.
+    if (n <= 3 * plainest && 1.3 * g.boundingSphere!.radius ** 2 >= least) {
+      const p = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+      for (let i = 0; i + 2 < n; i += 3) {
+        for (let k = 0; k < 3; k++) {
+          const v = index ? index.getX(i + k) : i + k
+          p[3 * k] = position.getX(v)
+          p[3 * k + 1] = position.getY(v)
+          p[3 * k + 2] = position.getZ(v)
+        }
+        if (areaOf(p) >= least) found.push(...p)
+      }
+    }
+    const list = new Float32Array(found)
+    large.set(g, list)
+    return list
+  }
+  scene.traverse((o) => {
+    if (!(o instanceof T.Mesh) || o instanceof T.SkinnedMesh || o.parent instanceof T.LOD) return
+    const material = o.material as T.Material
+    if (Array.isArray(material) || !o.geometry.attributes.position) return
+    if (material.transparent || material.alphaTest || !material.depthWrite || !material.visible) return
+    if (material.side === T.BackSide || o.geometry.userData.massed || o.morphTargetInfluences) return
+    // What throws the shadow of its plain shape is not moved by its finish.
+    if (!o.castShadow || o.customDepthMaterial || !o.layers.test(eye)) return
+    const many = o instanceof T.InstancedMesh ? o : undefined
+    if (many?.instanceMatrix.usage === T.DynamicDrawUsage) return
+    if (many && o.geometry instanceof T.BoxGeometry) return
+    // Rooms are cut out of it, or its cloth has a fringe.
+    if (o.userData.hollow || material.alphaToCoverage) return
+    // Part of a shape is drawn, or another part each time.
+    if (o.geometry.drawRange.start || o.geometry.drawRange.count !== Infinity) return
+    const copies = many?.count ?? 1
+    let scale = 0
+    for (let i = 0; i < copies; i++) {
+      if (many) many.getMatrixAt(i, m).premultiply(o.matrixWorld)
+      else m.copy(o.matrixWorld)
+      scale = Math.max(scale, m.getMaxScaleOnAxis())
+    }
+    const list = largeOf(o.geometry, scale)
+    if (!list.length) return
+    const both = material.side === T.DoubleSide
+    for (let i = 0; i < copies; i++) {
+      if (many) many.getMatrixAt(i, m).premultiply(o.matrixWorld)
+      else m.copy(o.matrixWorld)
+      const e = m.elements
+      // Turned inside out it faces the other way.
+      const flip = m.determinant() < 0
+      for (let t = 0; t < list.length; t += 9) {
+        const p: number[] = []
+        for (const k of flip ? [0, 6, 3] : [0, 3, 6]) {
+          const [x, y, z] = [list[t + k], list[t + k + 1], list[t + k + 2]]
+          for (let a = 0; a < 3; a++) p.push(e[a] * x + e[4 + a] * y + e[8 + a] * z + e[12 + a])
+        }
+        const area = areaOf(p)
+        const flat = Math.abs((p[5] - p[2]) * (p[6] - p[0]) - (p[3] - p[0]) * (p[8] - p[2]))
+        // Floors and roofs hide little from the ground.
+        if (!(area >= leastFace) || flat > area) continue
+        const mid = [0, 1, 2].map((a) => (p[a] + p[3 + a] + p[6 + a]) / 3)
+        corners.push(...p)
+        centre.push(
+          ...mid,
+          Math.max(...[0, 3, 6].map((k) => Math.hypot(...mid.map((v, a) => p[k + a] - v)))),
+        )
+        wall.push(both ? -area : area)
+      }
+    }
+    if (wall.length > (meshes[meshes.length - 1]?.end ?? 0))
+      meshes.push({ mesh: o, end: wall.length, shown: false })
+  })
+  return {
+    corners: new Float32Array(corners),
+    centre: new Float32Array(centre),
+    wall: new Float32Array(wall),
+    meshes,
+  }
+}
+const areaOf = (p: ArrayLike<number>) => {
+  const [a, b, c, d, e, f] = [3, 4, 5, 6, 7, 8].map((k) => p[k] - p[k % 3])
+  return 0.5 * Math.hypot(b * f - c * e, c * d - a * f, a * e - b * d)
 }
 
 function solids(scene: T.Object3D, eye: T.Layers): Solids {
@@ -69,6 +182,7 @@ function solids(scene: T.Object3D, eye: T.Layers): Solids {
     hollow,
     count: wall.length,
     meshes,
+    faces: facesOf(scene, eye),
   }
 }
 
@@ -116,7 +230,7 @@ export class Cover {
     this.found ??= solids(scene, camera.layers)
     let same = this.clip.equals(this.last)
     // A wall that is switched off hides nothing.
-    for (const item of this.found.meshes) {
+    for (const item of [...this.found.meshes, ...this.found.faces.meshes]) {
       const shown = item.mesh.visible && item.mesh.layers.test(camera.layers)
       if (shown !== item.shown) same = false
       item.shown = shown
@@ -147,6 +261,73 @@ export class Cover {
     }
     chosen.sort((a, b) => b[0] - a[0])
     for (const [, i] of chosen.slice(0, most)) this.box(i)
+    this.flat()
+  }
+  // The large triangles that are turned towards the eye.
+  private flat() {
+    const { corners, centre, wall, meshes } = this.found!.faces
+    const { x: ex, y: ey, z: ez } = this.eye
+    const chosen: [number, number][] = []
+    let i = 0
+    for (const { end, shown } of meshes) {
+      if (!shown) i = end
+      for (; i < end; i++) {
+        const x = centre[4 * i],
+          y = centre[4 * i + 1],
+          z = centre[4 * i + 2],
+          r = centre[4 * i + 3]
+        const away = Math.max(0.5, Math.sqrt((x - ex) ** 2 + (y - ey) ** 2 + (z - ez) ** 2) - r)
+        const angle = Math.abs(wall[i]) / (away * away)
+        if (angle < leastAngle) continue
+        const p = corners.subarray(9 * i, 9 * i + 9)
+        const [a, b, c, d, e, f] = [
+          p[3] - p[0],
+          p[4] - p[1],
+          p[5] - p[2],
+          p[6] - p[0],
+          p[7] - p[1],
+          p[8] - p[2],
+        ]
+        const front =
+          (ex - p[0]) * (b * f - c * e) + (ey - p[1]) * (c * d - a * f) + (ez - p[2]) * (a * e - b * d)
+        if (wall[i] > 0 && front <= 0) continue
+        this.sphere.center.set(x, y, z)
+        this.sphere.radius = r
+        if (this.frustum.intersectsSphere(this.sphere)) chosen.push([angle, i])
+      }
+    }
+    chosen.sort((a, b) => b[0] - a[0])
+    const e = this.clip.elements
+    for (const [, i] of chosen.slice(0, mostFaces)) {
+      const points = [0, 3, 6].map((k) => {
+        const x = corners[9 * i + k],
+          y = corners[9 * i + k + 1],
+          z = corners[9 * i + k + 2]
+        return [
+          e[0] * x + e[4] * y + e[8] * z + e[12],
+          e[1] * x + e[5] * y + e[9] * z + e[13],
+          e[3] * x + e[7] * y + e[11] * z + e[15],
+        ]
+      })
+      if (!this.behind(points)) this.fill(points)
+    }
+  }
+  // Whether nearer walls fill every cell round these points already.
+  private behind(points: number[][]) {
+    let left = Infinity,
+      right = -Infinity,
+      low = Infinity,
+      high = -Infinity,
+      nearest = 0
+    for (const [x, y, w] of points) {
+      if (w < this.least) return false
+      left = Math.min(left, x / w)
+      right = Math.max(right, x / w)
+      low = Math.min(low, y / w)
+      high = Math.max(high, y / w)
+      nearest = Math.max(nearest, 1 / w)
+    }
+    return this.closed(left, right, low, high, nearest)
   }
   private box(i: number) {
     const m = this.found!.matrix.subarray(i * 16, i * 16 + 16)
@@ -295,12 +476,21 @@ export class Cover {
         }
       }
     }
+    return (
+      left < 1 &&
+      right > -1 &&
+      bottom < 1 &&
+      top > -1 &&
+      this.closed(left, right, bottom, top, nearest * 1.0002)
+    )
+  }
+  // Whether walls nearer than this fill every cell of a part of the picture.
+  private closed(left: number, right: number, bottom: number, top: number, nearest: number) {
     const x0 = Math.max(0, Math.floor((left * 0.5 + 0.5) * width)),
       x1 = Math.min(width - 1, Math.floor((right * 0.5 + 0.5) * width)),
       y0 = Math.max(0, Math.floor((bottom * 0.5 + 0.5) * height)),
       y1 = Math.min(height - 1, Math.floor((top * 0.5 + 0.5) * height))
     if (x0 > x1 || y0 > y1) return false
-    nearest *= 1.0002
     const { near } = this
     // From the top, where something hidden most often shows.
     for (let y = y1; y >= y0; y--)

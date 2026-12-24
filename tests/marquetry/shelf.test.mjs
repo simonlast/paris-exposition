@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { shelf } from '../../src/marquetry/shelf.ts'
+
+// A file in memory that works like the browser's.
+function file(full = Infinity) {
+  let bytes = new Uint8Array(0)
+  return {
+    getSize: () => bytes.length,
+    flush() {},
+    truncate(size) {
+      const next = new Uint8Array(size)
+      next.set(bytes.subarray(0, size))
+      bytes = next
+    },
+    read(to, { at }) {
+      const some = bytes.subarray(at, at + to.length)
+      to.set(some)
+      return some.length
+    },
+    write(from, { at }) {
+      if (at + from.length > full) throw Error('QuotaExceededError')
+      if (at + from.length > bytes.length) this.truncate(at + from.length)
+      bytes.set(from, at)
+      return from.length
+    },
+  }
+}
+const some = (seed, size = 100) => Uint8Array.from({ length: size }, (_, i) => (i * seed) % 251)
+
+test('What was put down is there at the next visit', () => {
+  const [parts, list] = [file(), file()]
+  const first = shelf(parts, list)
+  first.put('a 0', some(3))
+  first.put('a 100', some(5, 40))
+  const next = shelf(parts, list)
+  assert.deepEqual(next.get('a 0', 100), some(3))
+  assert.deepEqual(next.get('a 100', 40), some(5, 40))
+  assert.equal(next.get('b 0', 100), undefined)
+  // Another build may cut the same place to another length.
+  assert.equal(next.get('a 0', 90), undefined)
+  assert.ok(next.has('a 0', 100) && !next.has('a 0', 90) && !next.has('b 0', 100))
+  next.put('b 0', some(7))
+  assert.deepEqual(shelf(parts, list).get('b 0', 100), some(7))
+})
+test('A part that did not reach the disk whole does not count', () => {
+  const [parts, list] = [file(), file()]
+  const first = shelf(parts, list)
+  first.put('a', some(3))
+  first.put('b', some(5))
+  first.put('c', some(7))
+  parts.write(Uint8Array.of(99), { at: 120 })
+  parts.truncate(250)
+  const next = shelf(parts, list)
+  assert.deepEqual(next.get('a', 100), some(3))
+  assert.equal(next.get('b', 100), undefined)
+  assert.equal(next.get('c', 100), undefined)
+  next.put('c', some(7))
+  assert.deepEqual(shelf(parts, list).get('c', 100), some(7))
+})
+test('It begins anew when it is full, and does without when the disk is', () => {
+  const [parts, list] = [file(), file()]
+  const small = shelf(parts, list, 250)
+  for (const n of [3, 5, 7]) small.put('' + n, some(n))
+  assert.equal(small.get('3', 100), undefined)
+  assert.deepEqual(small.get('7', 100), some(7))
+  assert.equal(parts.getSize(), 100)
+  const none = shelf(file(50), file())
+  none.put('a', some(3))
+  assert.equal(none.get('a', 100), undefined)
+})

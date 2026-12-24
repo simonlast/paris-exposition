@@ -1,13 +1,14 @@
 import * as T from 'three'
 import { street } from '../src/street'
 import { streetMaterials } from '../src/streetMaterials'
+import { atOnce } from '../src/marquetry/turns'
 import { receivers } from '../src/renderer/daylight'
 import { shopField } from '../src/shopField'
 
 export async function bake(check) {
   const samples = 512
   const scene = new T.Scene()
-  street(scene, await streetMaterials())
+  atOnce(street(scene, await streetMaterials()))
   const { name, centre, extent, layer, ground } = shopField
   const meshes = receivers(scene, name)
   const count = meshes.reduce((n, m) => n + m.count * m.geometry.attributes.position.count, 0)

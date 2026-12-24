@@ -2,11 +2,20 @@ import type { Piece } from './file.ts'
 import type { Reads } from './library.ts'
 import type { Answer, Ask } from './library.worker.ts'
 
-/** Has a worker fetch and read the files of a library. `first` is its first file. */
-export function readingApart(files: string[], first: Uint8Array<ArrayBuffer>) {
+/**
+ * Has a worker fetch and read the files of a library. `first` is its first file, and `given` one
+ * with what the first view needs (first.ts), once it is there.
+ */
+export function readingApart(
+  files: string[],
+  first: Uint8Array<ArrayBuffer>,
+  given?: Promise<Uint8Array<ArrayBuffer> | undefined>,
+) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask) => worker.postMessage(ask)
-  post({ files: files.map((file) => new URL(file, document.baseURI).href), first })
+  post({ files: files.map((file) => new URL(file, document.baseURI).href), first, waits: !!given })
+  // Without it, what is needed is fetched block by block.
+  given?.catch(() => undefined).then((given) => post({ given }))
   const waiting = new Map<number, [(pieces: Piece[]) => void, (error: Error) => void]>()
   worker.onmessage = ({ data: { id, pieces, dropped } }: MessageEvent<Answer>) => {
     const [done, failed] = waiting.get(id)!

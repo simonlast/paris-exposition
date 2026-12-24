@@ -37,7 +37,7 @@ if (!isMainThread && parentPort) {
 
 const code = () => {
   const hash = createHash('sha256')
-  for (const file of ['shape', 'cut', 'measure'])
+  for (const file of ['shape', 'cut', 'measure', 'likeness'])
     hash.update(readFileSync(join(root, `src/marquetry/${file}.ts`)))
   // How pieces are written. How they are read comes behind that and changes no file.
   const [writes, reads] = readFileSync(join(root, 'src/marquetry/file.ts'), 'utf8').split(
