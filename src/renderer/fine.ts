@@ -2,6 +2,7 @@ import * as T from 'three'
 import { arrive } from '../arrive.ts'
 import bounceGrid from '../bounceGrid.json'
 import type { FineSquare } from './fine.worker.ts'
+import { rows } from './rows.ts'
 
 // The light of the walk, traced ahead on the surfaces themselves. The walking sun never
 // moves, so all that follows from it can be known beforehand: its shadows with their true
@@ -106,33 +107,6 @@ export async function loadFine() {
   map.unpackAlignment = 1
   map.needsUpdate = true
   sunlitAir = { lo: [plan.origin[0], -5.5, plan.origin[2]], size: airSpan, map }
-}
-
-/** Free rows of a picture. */
-function rows(from: number, to: number) {
-  let free = [[from, to]]
-  return {
-    take(count: number) {
-      // The smallest gap that fits, so that large ones stay.
-      const fits = free.filter(([a, b]) => b - a >= count).sort((p, q) => p[1] - p[0] - (q[1] - q[0]))[0]
-      if (!fits) return -1
-      const at = fits[0]
-      fits[0] += count
-      free = free.filter(([a, b]) => b > a)
-      return at
-    },
-    give(at: number, count: number) {
-      if (!count) return
-      free.push([at, at + count])
-      free.sort((p, q) => p[0] - q[0])
-      free = free.reduce<number[][]>((all, [a, b]) => {
-        const last = all.at(-1)
-        if (last && last[1] === a) last[1] = b
-        else all.push([a, b])
-        return all
-      }, [])
-    },
-  }
 }
 
 type Held = {
