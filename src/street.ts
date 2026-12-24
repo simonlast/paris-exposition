@@ -442,7 +442,7 @@ const landingLip = casting(arc(2.875, 4.31, 0.77), arc(2.875, 4.03, 0.78))
 const landingCarving = landingFrieze(),
   landingField = friezeField(),
   landingHead = rolledPierHead()
-function block(
+function* block(
   side: number,
   m: Finishes,
   b: ReturnType<typeof batch>,
@@ -1183,6 +1183,7 @@ function block(
         put(cube, stucco, ivory, step * (moulding / 2 - 0.011), 4.174, -0.037, moulding, 0.132, 0.32)
       }
     }
+    yield
     end(s * a, -s, long && a < 10)
     if (lastSouth) landing()
     else end(s * e, s, false)
@@ -1397,21 +1398,25 @@ function block(
       for (let j = 0; j < 7; j++) {
         const face = grid('rim:' + half + ':' + j, () => folding(archRelief(opening, rim, j), 'xy'))
         b.panelAt(face, m.arch, 0xfaefdc, 0, 0, 0)
+        yield
       }
     }
   }
 }
 const displayRange = 45
-export function street(scene: T.Scene, m: Finishes) {
+export function* street(scene: T.Scene, m: Finishes) {
   bridgeGround(scene, m, deck)
+  yield
   const detail = detailSet(scene)
   const grid = portalGrids()
   for (const side of both) {
     const b = batch(scene, side > 0 ? 1 : 2, detail)
     const facade = batch(scene, side > 0 ? 1 : 2, detail, true)
-    block(side, m, b, m.secondaryGlass, m.secondaryGlass, facade, grid)
+    yield* block(side, m, b, m.secondaryGlass, m.secondaryGlass, facade, grid)
+    yield
     facade.flush()
     b.flush()
+    yield
   }
   // Goods behind glass are too fine to read from afar. The woodwork, signs
   // and panes of each front stay in every view.

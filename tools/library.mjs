@@ -71,9 +71,7 @@ export const translators = () =>
 export const drawers = () =>
   digest(
     [
-      'src/marquetry/ahead.ts',
-      'src/marquetry/gl.ts',
-      'src/marquetry/shows.ts',
+      ...['ahead', 'blend', 'gl', 'shows', 'told'].map((name) => `src/marquetry/${name}.ts`),
       'tools/pretend.js',
       'tools/waysPage.js',
     ]

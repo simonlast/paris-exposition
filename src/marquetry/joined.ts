@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { probe } from './switches.ts'
 import type { Repeats } from './again.ts'
@@ -772,7 +773,7 @@ const stands = ({ mesh, share, refills, own }: Part, travels: boolean) =>
   !share && (travels || !(refills || moves(mesh))) && !running.has(own?.name)
 // With `least`, shapes of so many triangles or more may be cut in pieces. Those that
 // `find` has in pieces already bring no vertices.
-function join(members: Part[], least?: number, find?: Find, standsAt?: Places, travels = false) {
+function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, travels = false) {
   const fine = !!least
   const [first] = members[0].shapes
   const shapes = new Map<T.BufferGeometry, Place>()
@@ -805,6 +806,7 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
   const order = [...makers.keys()]
   if (fine) order.sort((a, b) => +cuttable(a) - +cuttable(b))
   for (const g of order) {
+    yield
     if (shapes.has(g)) continue
     const alike = byPosition.get(g.attributes.position) ?? []
     byPosition.set(g.attributes.position, alike)
@@ -919,9 +921,10 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
 
 // Houses and their shade differ in how they are drawn, not in shape. A set whose
 // shapes are all in another uses the lists of that one.
-function joinAll(sets: Part[][], least?: number, find?: Find, travels = false) {
-  const made = new Map<Part[], ReturnType<typeof join>>()
-  const like = new Map<string, ReturnType<typeof join>[]>()
+function* joinAll(sets: Part[][], least?: number, find?: Find, travels = false) {
+  type One = ReturnType<typeof join> extends Turns<infer R> ? R : never
+  const made = new Map<Part[], One>()
+  const like = new Map<string, One[]>()
   const all = sets.map((members) => {
     const shapes = [...new Set(members.flatMap((m) => m.shapes))]
     const { attributes } = shapes[0]
@@ -953,7 +956,7 @@ function joinAll(sets: Part[][], least?: number, find?: Find, travels = false) {
     like.set(key, others)
     const found = others.find((other) => shapes.every((g) => other.shapes.has(g)))
     if (!found) {
-      const own = join(members, least, find, standsAt, travels)
+      const own = yield* join(members, least, find, standsAt, travels)
       others.push(own)
       made.set(members, own)
       continue
@@ -1109,10 +1112,12 @@ function forget(scene: T.Scene, shapes: Iterable<T.BufferGeometry>) {
         a.array = new (a.array.constructor as Uint8ArrayConstructor)(0)
 }
 
-// Take a mesh out of the scene. What hangs from it stays, on a stand of its own.
+// Take a mesh out of the scene. What hangs from it stays, on a stand of its own. Looking up
+// one of thousands of children takes long, so whoever calls strikes those without a parent
+// from the lists of `leaving` when all are out.
 let turns = 0
 const retired = new WeakMap<T.Mesh, { turn: number; parent: T.Object3D; stand?: T.Object3D }>()
-function retire(mesh: T.Mesh) {
+function retire(mesh: T.Mesh, leaving: Set<T.Object3D>) {
   const { parent } = mesh
   if (!parent) return
   let stand: T.Object3D | undefined
@@ -1124,7 +1129,8 @@ function retire(mesh: T.Mesh) {
     stand.add(...mesh.children)
     stand.updateMatrixWorld(true)
   }
-  mesh.removeFromParent()
+  mesh.parent = null
+  leaving.add(parent)
   retired.set(mesh, { turn: turns++, parent, stand })
 }
 function restore(mesh: T.Mesh) {
@@ -1137,13 +1143,24 @@ function restore(mesh: T.Mesh) {
   was.stand.removeFromParent()
 }
 
-const joins = new WeakMap<T.Scene, ReturnType<typeof joinParts>>()
+function allIn(root: T.Object3D) {
+  const all: T.Object3D[] = []
+  root.traverse((o) => void all.push(o))
+  return all
+}
+
+type Joined = ReturnType<typeof joining> extends Turns<infer R> ? R : never
+const joins = new WeakMap<T.Scene, Joined>()
 export const joinedIn = (scene: T.Scene) => joins.get(scene)
 
 // Join everything in the scene. With `more`, places are added later, so the shapes
 // as they were built stay until `forget`. Shapes that `find` has in pieces come as they
 // are, and show from `refine` on.
-export function joinParts(
+/** Joins everything in the scene at once. */
+export const joinParts = (renderer: T.WebGLRenderer, scene: T.Scene, options?: Options) =>
+  inOneGo(joining(renderer, scene, options))
+/** The same as work that can be left off (turns.ts). Nobody may change the scene meanwhile. */
+export function* joining(
   renderer: T.WebGLRenderer,
   scene: T.Scene,
   { fine = false, more = false, find, height: viewHeight = 1300, isEye: eyes, sunLayer }: Options = {},
@@ -1542,7 +1559,7 @@ export function joinParts(
   }
 
   // Join what is under one object and not joined yet.
-  function take(root: T.Object3D) {
+  function* take(root: T.Object3D) {
     const added: Group[] = []
     const sets = new Map<string, Part[]>()
     const add = (part: Part) => {
@@ -1565,20 +1582,23 @@ export function joinParts(
       else sets.set(key, [part])
     }
     if (multi)
-      root.traverse((mesh) => {
-        if (probe?.leaveOut?.(mesh)) return mesh.layers.disableAll()
-        if (versioned(mesh)) return mesh.takeParts().forEach(add)
-        if (!(mesh instanceof T.Mesh)) return
-        // Pieces are cut from lists that each lie by themselves.
-        const { geometry } = mesh
-        if (fine && !swapping.has(mesh)) mesh.geometry = unlaced(geometry)
-        if (eligible(mesh)) add(carried(mesh))
-        else mesh.geometry = geometry
-      })
+      for (const mesh of allIn(root)) {
+        yield
+        if (probe?.leaveOut?.(mesh)) mesh.layers.disableAll()
+        else if (versioned(mesh)) mesh.takeParts().forEach(add)
+        else if (mesh instanceof T.Mesh) {
+          // Pieces are cut from lists that each lie by themselves.
+          const { geometry } = mesh
+          if (fine && !swapping.has(mesh)) mesh.geometry = unlaced(geometry)
+          if (eligible(mesh)) add(carried(mesh))
+          else mesh.geometry = geometry
+        }
+      }
     const rows: number[] = []
     const pieces: { base: number; wide: boolean }[] = []
-    const made = joinAll([...sets.values()], least, find, travels)
+    const made = yield* joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
+    yield
     const shared = share(
       new Map(
         [...sets].map(([key, [{ mesh, copied, colour, own }]]) => [
@@ -1596,6 +1616,7 @@ export function joinParts(
       ),
       renderer,
     )
+    const leaving = new Set<T.Object3D>()
     for (const [key, members] of sets) {
       const { geometry, shapes, sheet } = made.get(members)!
       const boxes: T.Box3[] = [],
@@ -1605,6 +1626,7 @@ export function joinParts(
         copies: number[] = []
       const firstPiece = pieces.length
       for (const part of members) {
+        yield
         const { mesh, matrix, colour, cells, own } = part
         const whole = part.shapes.map((g) => shapes.get(g)!)
         const [{ start, count, base }] = whole
@@ -1715,9 +1737,10 @@ export function joinParts(
       }
       added.push(group)
       hook(group)
-      for (const { mesh } of members) retire(mesh)
+      for (const { mesh } of members) retire(mesh, leaving)
       mesh.updateMatrixWorld(true)
     }
+    for (const parent of leaving) parent.children = parent.children.filter((o) => o.parent === parent)
 
     if (added.length) {
       // The pieces come first, then the copies.
@@ -2332,7 +2355,7 @@ export function joinParts(
   // The camera that the present choice was made for.
   let chosen: T.Camera | undefined
   const overrides = new Map<string, T.Material>()
-  const start = take(scene)
+  const start = yield* take(scene)
   start.show()
   // Which shapes stand still wherever they are.
   const standing = () => {
@@ -2348,7 +2371,7 @@ export function joinParts(
     // Join a place that came later. Its finishes, light and matrices must be ready.
     // It is drawn once it is shown.
     add(root: T.Object3D) {
-      const { groups, send, show } = take(root)
+      const { groups, send, show } = inOneGo(take(root))
       return { groups, send, show }
     },
     /**
@@ -2441,7 +2464,7 @@ export function joinParts(
             const { g, from, scale } = whole.source!
             shapes.set(whole, cut(jobOf(g, from, whole.count, scale, some[0].sheet!.layout)))
           }
-      const last: (() => void)[] = []
+      const last: Turns<void>[] = []
       await Promise.all(
         [...alike.values()].map(async (some) => {
           const found = new Map<Place, Shape>()
@@ -2458,20 +2481,23 @@ export function joinParts(
             found.set(place, await store!.add(head, source ?? ((from, to) => body.subarray(from, to))))
           }
           const sheet = some[0].sheet!
-          const then = () => {
-            some.forEach((group) => exchange(group, found))
+          const then = function* () {
+            for (const group of some) {
+              exchange(group, found)
+              yield
+            }
             // Some may have been taken out in the meantime.
             const wanted = new Set(some.flatMap(({ items }) => items.map(({ held }) => held)))
             for (const group of shown) for (const { held } of group.items) wanted.add(held)
             for (const shape of found.values()) if (!wanted.has(shape)) store!.remove(shape)
           }
           if (!together) {
-            if (found.size) then()
+            if (found.size) inOneGo(then())
             sheet.data = new Uint32Array(0)
             return
           }
           if (!found.size) return
-          last.push(then)
+          last.push(then())
           // Nothing was sent yet, so what is drawn in pieces need not be.
           const { geometry } = some[0].mesh
           let [vertices, corners] = [0, 0]
@@ -2490,7 +2516,7 @@ export function joinParts(
         }),
       )
       if (together) start.finish()
-      for (const then of last) then()
+      for (const then of last) await inTurns(then)
       for (const { whole } of groups.flatMap(({ items }) => items)) whole.source = undefined
       if (!more) joined.forget()
     },

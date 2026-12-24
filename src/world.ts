@@ -55,7 +55,7 @@ import shelterURL from './shelter.bin?url'
 import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
-import { joinParts } from './renderer/joined'
+import { joinInTurns } from './renderer/joined'
 import pieces, {
   shapes as lean,
   shade as shadeFiles,
@@ -82,6 +82,8 @@ import { skyline } from './backdrop/index'
 import { byWebGPU, core, cutting } from './renderer/cutting'
 import { fairSquares, shadeInView } from './renderer/shadeInView'
 import type { Kept } from './marquetry/kept.ts'
+import { learn } from './marquetry/told.ts'
+import { inTurns, turn } from './marquetry/turns.ts'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -100,13 +102,14 @@ async function openCard(canvas: HTMLCanvasElement) {
 // a few at a time.
 async function preparePhotographs(over: Awaited<ReturnType<typeof openCard>>) {
   if (!laterShaders) return
-  const [{ reader }, kept] = await Promise.all([
+  const [{ answersOf, reader }, kept] = await Promise.all([
     import('./marquetry/kept.ts'),
     again(() => fetch(laterShaders, { priority: 'low' }).then((r) => r.json() as Promise<Kept>)),
   ])
   const read = reader(kept)
   for (const name of Object.keys(kept.shaders))
     if (!over.shaders.has(name)) over.shaders.set(name, read(name)!)
+  learn(answersOf(kept))
   if (kept.ahead) await over.makes.ahead(kept.ahead, read, 4)
 }
 
@@ -241,7 +244,7 @@ export async function world(
   probe?.begin('unpacking')
   await workshop.unpacked
   probe?.end()
-  const built = promenade(scene, finishes, gilding, iron.layers, iron.lamps)
+  const built = await inTurns(promenade(scene, finishes, gilding, iron.layers, iron.lamps))
   const { updateLamps, selectStreet, landing, capitalMeshes } = built
   probe?.begin('light data')
   const [visibility] = await fair
@@ -253,8 +256,9 @@ export async function world(
   const leaves = await green
   const [casts] = await Promise.all([carved, workshop.done, iron.arrived(), leaves.limbs])
   probe?.end()
-  const advanceTrees = pavilions(scene, finishes, leaves, built)
+  const advanceTrees = await inTurns(pavilions(scene, finishes, leaves, built))
   const statues = sculpture(scene, casts)
+  await turn()
   probe?.begin('iron wait')
   await iron.finish()
   probe?.end()
@@ -265,6 +269,7 @@ export async function world(
   const jets = fairJets()
   scene.add(...jets.meshes)
   const aroundPools = poolPictures(scene)
+  await turn()
   drawAlike(scene)
   probe?.begin('volumes wait')
   const [shelter, bounce] = await volumes
@@ -280,6 +285,7 @@ export async function world(
   leaveCloth()
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
+  await turn()
   const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
   const {
@@ -329,7 +335,9 @@ export async function world(
   // Still pictures are drawn at once, so there every picture stays whole.
   const kept = opening && keepPictures(renderer)
   probe?.begin('pictures')
+  await turn()
   kept?.look(scene)
+  await turn()
   probe?.end()
   probe?.begin('joining')
   const library = await opened
@@ -338,7 +346,9 @@ export async function world(
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
-  const joined = probe?.apart ? undefined : joinParts(renderer, scene, cutting, false, find)
+  const joined = probe?.apart
+    ? undefined
+    : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
   if (probe) probe.joined = joined
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
@@ -362,6 +372,7 @@ export async function world(
       )
     }
   }
+  await turn()
   // By now every finish has been looked at.
   const sharp = opening && kept?.open(new T.Vector3(opening.x, eyeLevel(opening), opening.z), sharpest)
   probe?.end()
