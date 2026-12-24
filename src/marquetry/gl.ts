@@ -71,7 +71,7 @@ export type Card = {
   encoder(): GPUCommandEncoder
   after(then: () => void): void
   textureOf(picture: WebGLTexture): GPUTexture
-  pictureFrom(gpu: GPUTexture): WebGLTexture
+  pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture
   drawIndirect(
     index: GPUBuffer,
     args: GPUBuffer,
@@ -2580,10 +2580,11 @@ export async function glOver(
         p.used = epoch
         return p.gpu!
       },
-      /** A picture that the card fills by itself, for the programs. */
-      pictureFrom(gpu: GPUTexture): WebGLTexture {
-        const p = pictureOf('2d')
+      /** A picture that the card fills by itself, for the programs. It may take the place of `was`. */
+      pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture {
+        const p = (was as Picture | undefined) ?? pictureOf('2d')
         Object.assign(p, { gpu, format: gpu.format, w: gpu.width, h: gpu.height })
+        if (was) renew(p)
         p.set[C.TEXTURE_MIN_FILTER] = p.set[C.TEXTURE_MAG_FILTER] = C.NEAREST
         return p
       },

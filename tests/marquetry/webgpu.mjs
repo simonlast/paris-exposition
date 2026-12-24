@@ -52,7 +52,7 @@ try {
         const sifted = (all, first, second) =>
           (most = [all, Math.min(most[1], first), Math.max(most[2], second)])
         // The lists begin where those of a large scene end.
-        window.renderProbe = { error: 0.48, sifted, listsFrom: 400000 }
+        window.renderProbe = { error: 0.48, sifted, listsFrom: 400000, pieces: 1024 }
         window.sifted = () => most
       }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
