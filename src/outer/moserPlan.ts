@@ -23,6 +23,14 @@ bool moserFloor(vec2 p){
   return length(q)<${(ring.out - 0.05).toFixed(2)}&&q.x>-2.3||q.x>4.4&&q.x<28.5&&(q.y>-2.&&q.y<2.12||q.x>22.&&abs(q.y)<2.6);
 }
 `
+/** The same for the grass, which leaves these places out before it is drawn (src/meadow.ts). */
+export function inMoserFloor(x: number, z: number) {
+  const [p, q] = [x - origin.x, z - origin.z]
+  return (
+    (Math.hypot(p, q) < ring.out - 0.05 && p > -2.3) ||
+    (p > 4.4 && p < 28.5 && ((q > -2 && q < 2.12) || (p > 22 && Math.abs(q) < 2.6)))
+  )
+}
 export const jars = [0, 1, 2, 3].map((k): Point => [8.53 + 3.58 * k, -2.3])
 export const jar = { r: 0.46, high: 0.95 }
 export const benches = [0, 1, 2].map((k): Point => [10.32 + 3.58 * k, -2.3])
