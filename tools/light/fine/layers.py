@@ -197,8 +197,11 @@ def main(out, *given):
         add = lambda key: sum(s[key] for s in mine)
         print('layer', layer, 'tiles', len(k), 'of', len(ids), 'edges', add('edges'), 'to load', round(add('bytes') / 1e6, 2), 'MB', 'held', round(add('held') / 1e6, 1), 'MB', [round(sum(s['parts'][i] for s in mine if len(s['parts']) > i) / 1e6, 2) for i in range(5)], flush=True)
         above = cells, way, V
+    # The places of 67 m that this fills. The page lets the light end softly at the rim of all of them.
+    x0, z0, x1, z1 = (int(round((v - ORIGIN[a]) / (SIDE * 2 * BLOCK * WIDE))) for v, a in zip(within, (0, 2, 0, 2)))
+    traced = [[x, z] for x in range(x0, x1) for z in range(z0, z1)]
     with open(os.path.join(out, 'fine.json'), 'w') as file:
-        json.dump(dict(origin=ORIGIN.tolist(), side=SIDE, low=LOW, stops=STOPS, within=within, squares=[[*s['at'], s['tiles'], s['edges'], s['bytes']] for s in listed]), file)
+        json.dump(dict(origin=ORIGIN.tolist(), side=SIDE, low=LOW, stops=STOPS, within=within, traced=traced, squares=[[*s['at'], s['tiles'], s['edges'], s['bytes']] for s in listed]), file)
 
 
 if __name__ == '__main__':

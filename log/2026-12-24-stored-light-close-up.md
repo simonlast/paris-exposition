@@ -11,6 +11,7 @@
 - Asking which part of a milky view is to blame by switching parts off one at a time. The rays and the stored light did nothing. The painted sky and the air stood 2.5 times too bright against the ground.
 - Holding the store against light traced for every dot of one picture, blue where it is too bright and red where too dark. It showed the dark rectangle on the bridge's pier for what it was: one cube, two faces, one tile.
 - Solving the light of all tiles of a square together instead of mending them one by one. On the bridge 15 of 100 borders between tiles jumped by more than a fifth of a stop, then 3; the dashes in its grooves and the chequered sill on the Cours went with them. Two minutes a square.
+- Drawing the page at 40 random places at eye height, with and without the stored light, and holding what looked wrong against light traced for that very picture. Half an hour found what no chosen view had shown: city houses took the light of what stands beside them, the light ended in a line on the road, and the live sun shone through houses whose detailed fronts threw no shade.
 - A check that needs no traced light: two dots side by side on one face, answered by two tiles that disagree. It marked just the places that the Mac mini had named.
 - Letting the page draw which tile answers, as colours. A black patch on a trunk was no wrong tile but none at all.
 

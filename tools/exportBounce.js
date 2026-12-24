@@ -60,8 +60,8 @@ const painted = {
 }
 
 // Of the city around the fair the scene takes its houses and, from src/landscape.ts, the trees one can
-// walk up to. Its streets lie over the ground of the fair and leave out pixels there, its fronts
-// stand once more before the plain houses, and its far trees shade nothing here.
+// walk up to. Its streets lie over the ground of the fair and leave out pixels there, and its
+// far trees shade nothing here. Where a house has a detailed front, the plain one is only a roof.
 const farCity = new Set([
   'Paris streets',
   'Palace lawns',
@@ -69,7 +69,6 @@ const farCity = new Set([
   'Road of the Pont de la Concorde',
   'Paris quays',
   'Upper Seine',
-  'House fronts',
   'House balconies',
   'Paris trees',
 ])
@@ -243,7 +242,7 @@ export async function exportScene() {
         // A lamp that burns shines with the colour it is drawn in.
         // The houses of the city give shade, and keep their own light (4).
         leaves[k] =
-          m.name === 'Paris houses'
+          /^(Paris houses|House fronts)$/.test(m.name)
             ? 4
             : mat.userData.lamp
               ? 3

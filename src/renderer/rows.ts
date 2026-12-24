@@ -27,3 +27,20 @@ export function rows(from: number, to: number) {
     },
   }
 }
+
+/**
+ * For each of `across` by `across` places its four corners: 1 where all four places that meet there
+ * were traced. Between them the light of a place fades out towards a side where nothing was.
+ */
+export function tracedCorners(traced: number[][], across: number) {
+  const there = new Set(traced.map(([x, z]) => z * across + x))
+  const out = new Uint32Array(across * across * 4)
+  for (const [x, z] of traced)
+    for (let i = 0; i < 4; i++) {
+      const cx = x + (i & 1),
+        cz = z + (i >> 1)
+      const whole = [0, 1, 2, 3].every((k) => there.has((cz - (k >> 1)) * across + cx - (k & 1)))
+      out[(z * across + x) * 4 + i] = Number(whole)
+    }
+  return out
+}
