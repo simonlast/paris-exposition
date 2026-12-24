@@ -8,6 +8,8 @@ Each ray starts from the dot that the page draws, so light and picture fit to th
 sun stay apart, each with up to four reflections, so the look can change without a new trace.
 """
 import gc, json, multiprocessing as mp, os, subprocess, sys, tempfile, time
+from concurrent.futures import ProcessPoolExecutor
+
 import cv2
 import numpy as np
 from PIL import Image
@@ -212,7 +214,8 @@ def shading(own, leafy):
 
 INNER = 0.19
 os.makedirs(OUT, exist_ok=True)
-for ID in ids:
+def trace(ID):
+    global W, H, ray, dots, F, R, U, eye, SUN, DISC, tris, paint, leaf, scene
     start, view = time.time(), views[ID]
     m = json.load(open(f'{folder}/{ID}.json'))
     W, H, ray = m['w'], m['h'], m['ray']
@@ -231,8 +234,9 @@ for ID in ids:
     scene = embreeMesh.open_scene(tris, compact=45e6)
     T, N = np.zeros((H, W, 2, 3), 'f4'), np.zeros((H, W, 3), 'f4')
     jobs = [(y, min(H, y + 4)) for y in range(0, H, 4)]
-    with mp.get_context('fork').Pool(os.cpu_count()) as pool:
-        for (a, b), light, n in pool.imap_unordered(rows, jobs):
+    # A pool of this kind says so when the machine stops a worker, instead of waiting for ever.
+    with ProcessPoolExecutor(os.cpu_count(), mp_context=mp.get_context('fork')) as pool:
+        for (a, b), light, n in pool.map(rows, jobs):
             T[a:b], N[a:b] = light.reshape(b - a, W, 2, 3), n.reshape(b - a, W, 3)
     X = ray[0] * (np.arange(W) + 0.5) / W + ray[2]
     Y = ray[1] * (1 - (np.arange(H) + 0.5) / H) + ray[3]
@@ -255,4 +259,16 @@ for ID in ids:
     Image.fromarray(np.stack([np.where(dots[..., 1] == -2, 255, 0).astype('u1'), code, code], -1)).save(f'{OUT}{ID}-depth.webp', lossless=True, method=5)
     size = [os.path.getsize(f'{OUT}{ID}-{p}.webp') // 1024 for p in ('sky', 'sun', 'depth')]
     print(ID, many, 'triangles,', round(time.time() - start), 's, KB:', *size, flush=True)
+
+
+lost = []
+for ID in ids:
+    try:
+        trace(ID)
+    except Exception as e:
+        # One photograph that fails must not cost the others of a long run.
+        print(ID, 'failed:', repr(e), flush=True)
+        lost.append(ID)
 subprocess.run([sys.executable, 'tools/light/plate/known.py'], check=True)
+if lost:
+    sys.exit('Without light: ' + ' '.join(lost))

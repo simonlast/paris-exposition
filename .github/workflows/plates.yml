@@ -48,6 +48,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - run: pip install --break-system-packages numpy pillow opencv-python-headless embreex==4.4.0.post1
       - run: CHROME=$(which google-chrome) node tools/light/plate/draw.mjs .test/plates --part=${{ matrix.part }}/$PARTS
       - uses: actions/download-artifact@v8
@@ -55,7 +56,9 @@ jobs:
           name: plates-scene
           path: .test/bounce
       - run: python3 tools/light/plate/trace.py .test/plates --drawn
-      - uses: actions/upload-artifact@v7
+      # What was done counts even if one photograph failed.
+      - if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: plates-part-${{ matrix.part }}
           path: public/light/plates

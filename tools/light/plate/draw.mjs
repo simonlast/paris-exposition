@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/matches.ts'
-import { openStage } from '../../stage.mjs'
+import { openStage, tidy } from '../../stage.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) =>
@@ -81,7 +81,7 @@ await page.evaluate(async () => {
 await settled()
 const said = () => Math.round(process.uptime()) + ' s'
 console.log('open', said())
-for (const id of ids) {
+async function plate(id) {
   const view = { ...comparisonViews.find((m) => m.id === id), flat: true }
   const draw = () => page.evaluate(([v, l]) => void window.locate(v, l), [view, size])
   for (let before = -1, n = 0; n < 4; n++) {
@@ -95,7 +95,7 @@ for (const id of ids) {
     const { picture: url } = await page.evaluate(([v, l]) => window.locate(v, l), [view, size])
     writeFileSync(join(folder, id + '.jpg'), Buffer.from(url.split(',')[1], 'base64'))
     console.log(id, said())
-    continue
+    return
   }
   const parts = {}
   for (const [name, smoke, which] of [
@@ -172,5 +172,11 @@ for (const id of ids) {
     JSON.stringify({ w, h, ray: [(tall * w) / h, tall, (-tall * w) / h / 2, -tall / 2 + shift * tall] }),
   )
   console.log(id, w, h, said())
+}
+await tidy(page)
+for (const id of ids) {
+  // One photograph that fails must not cost the others of a long run.
+  await plate(id).catch((e) => console.error(id, 'failed:', e.message))
+  await tidy(page)
 }
 await close()
