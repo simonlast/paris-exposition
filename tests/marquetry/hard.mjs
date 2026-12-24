@@ -1,9 +1,8 @@
-// Whether Marquetry holds in hard cases, on the example scene and in software.
-// node tests/marquetry/hard.mjs [part of a name] [--keep]
-import { chromium } from 'playwright'
+// Whether Marquetry holds in hard cases, on the example scene, in software or on the card.
+// node tests/marquetry/hard.mjs [part of a name] [--keep] [--gpu]
 import { createServer } from 'vite'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { sheet } from './sheet.mjs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { openBrowser, sheet } from './browser.mjs'
 
 const asked = process.argv.find((a) => a.startsWith('--room='))?.slice(7)
 const [part = ''] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
@@ -12,17 +11,7 @@ const keep = process.argv.includes('--keep')
 // pixel off, so edges fall a little otherwise.
 const most = 1.5
 const folder = '.test/marquetry'
-const local = '/opt/pw-browsers/chromium'
-const browser = await chromium.launch({
-  ...(existsSync(local) ? { executablePath: local } : {}),
-  args: [
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--enable-unsafe-webgpu',
-    '--enable-features=Vulkan',
-    '--use-webgpu-adapter=swiftshader',
-  ],
-})
+const browser = await openBrowser()
 const server = await createServer({
   cacheDir: '.test/perf/vite-webgpu',
   logLevel: 'error',

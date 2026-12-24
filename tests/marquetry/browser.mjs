@@ -1,6 +1,28 @@
+// What the drawn tests share: a browser with WebGPU, and pictures side by side.
+import { chromium } from 'playwright'
+import { existsSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 
-/** Two pictures and where they differ, side by side. */
+const local = '/opt/pw-browsers/chromium'
+
+/** Whether the tests draw on the graphics card of a Mac. They draw in software otherwise. */
+export const onCard = process.argv.includes('--gpu')
+
+export const openBrowser = () =>
+  chromium.launch({
+    ...(onCard ? { channel: 'chromium' } : {}),
+    ...(existsSync(local) ? { executablePath: local } : {}),
+    args: onCard
+      ? ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu']
+      : [
+          '--use-angle=swiftshader',
+          '--enable-unsafe-swiftshader',
+          '--enable-unsafe-webgpu',
+          '--enable-features=Vulkan',
+          '--use-webgpu-adapter=swiftshader',
+        ],
+  })
+
 function png(width, height, rows) {
   const table = Array.from({ length: 256 }, (_, n) => {
     for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1
@@ -26,6 +48,7 @@ function png(width, height, rows) {
     chunk('IEND', Buffer.alloc(0)),
   ])
 }
+/** Two pictures and where they differ, side by side. */
 export function sheet(a, b, width, height) {
   const rows = Buffer.alloc(height * (1 + 9 * width))
   for (let y = 0; y < height; y++)

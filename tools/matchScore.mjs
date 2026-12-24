@@ -2,6 +2,7 @@
 // node tools/matchScore.mjs [ID …] [--shard=0/2] [--out=.test/match-scores] [--size=600]
 // --size is the long side of the saved pictures. A critique wants 1400.
 // --gpu draws with a Mac's graphics card instead of in software, far faster.
+// --old draws in the way before Marquetry, for as long as that is there.
 // CHROME sets the browser's path if Playwright's own build is missing.
 //
 // Both pictures are reduced to edge directions on a 20 by 14 grid. Each cell
@@ -16,6 +17,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { comparisonViews, photoPath } from '../src/matches.ts'
+import { browserArgs, newWay, pageOf, prepareNewWay, preparePage } from './newWay.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) =>
@@ -28,6 +30,7 @@ const views = comparisonViews
   .filter((m) => !ids.length || ids.includes(m.id))
   .filter((_, i) => i % shards === shard)
 mkdirSync(out, { recursive: true })
+prepareNewWay()
 
 const server = await createServer({
   logLevel: 'silent',
@@ -37,33 +40,27 @@ const server = await createServer({
 await server.listen()
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
-  args: args.includes('--gpu')
-    ? ['--use-angle=metal', '--ignore-gpu-blocklist']
-    : [
-        '--use-angle=swiftshader',
-        '--enable-unsafe-swiftshader',
-        '--ignore-gpu-blocklist',
-        '--js-flags=--expose-gc',
-      ],
+  args: browserArgs,
 })
 const page = await browser.newPage({ viewport: { width: size + 100, height: size + 100 } })
-page.setDefaultTimeout(300000)
+page.setDefaultTimeout(0)
 page.on('pageerror', (e) => console.error(e.message))
-const url = server.resolvedUrls.local[0] + 'match-score.html'
+const url = server.resolvedUrls.local[0] + pageOf('match-score.html')
+await preparePage(page)
 await page.route(url, (r) =>
   r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
 )
 await page.goto(url)
-await page.evaluate(async (long) => {
+const opening = [size, views[0]]
+await page.evaluate(async ([long, first]) => {
   const canvas = document.querySelector('#view')
-  canvas.style.width = canvas.style.height = long + 'px'
-  const draw = await (await import('/src/world.ts')).world(canvas)
-  // Loading leaves 2.6 GB behind that is only cleared when it is asked for. Without this
-  // the first picture runs out of memory on a machine with 16 GB.
-  for (let i = 0; i < 3; i++) {
-    globalThis.gc?.()
-    await new Promise((done) => setTimeout(done, 700))
+  const fit = (m) => {
+    canvas.style.width = Math.round(m.aspect > 1 ? long : long * m.aspect) + 'px'
+    canvas.style.height = Math.round(m.aspect > 1 ? long / m.aspect : long) + 'px'
   }
+  if (first) fit(first)
+  const { asJpeg, stills } = await import('/tools/newWayPage.js')
+  const still = await stills(canvas, first)
   const columns = 20,
     rows = 14,
     bins = 8,
@@ -149,14 +146,10 @@ await page.evaluate(async (long) => {
     })
     return sum / weight
   }
-  window.render = (m) => {
-    canvas.style.width = Math.round(m.aspect > 1 ? long : long * m.aspect) + 'px'
-    canvas.style.height = Math.round(m.aspect > 1 ? long / m.aspect : long) + 'px'
-    // The second frame has the reflections and shadows of this station.
-    draw(m, 0, m)
-    draw(m, 0, m)
-    const copy = scene(canvas)
-    return { copy, picture: canvas.toDataURL('image/jpeg', 0.88) }
+  window.render = async (m) => {
+    fit(m)
+    const picture = await still(m, m)
+    return { copy: scene(picture), picture: await asJpeg(picture, 0.88) }
   }
   window.photos = {}
   window.load = async (id, path) => {
@@ -173,7 +166,7 @@ await page.evaluate(async (long) => {
     const chance = others.reduce((s, v) => s + v, 0) / others.length
     return Math.round((100 * (own - chance)) / (1 - chance))
   }
-}, size)
+}, opening)
 const base = server.resolvedUrls.local[0]
 for (const m of comparisonViews)
   await page.evaluate(([id, path]) => window.load(id, path), [m.id, base + photoPath(m).slice(2)])
@@ -183,14 +176,15 @@ const scores = []
 let asked = 0
 page.on('request', () => asked++)
 const drawn = (m) =>
-  page.evaluate((m) => {
-    const { copy, picture } = window.render(m)
+  page.evaluate(async (m) => {
+    const { copy, picture } = await window.render(m)
     return { score: window.measure(m.id, copy), picture }
   }, m)
 for (const m of views) {
   let before, score, picture
-  // One full picture can bring the next into play, so ask a few times.
-  for (let tries = 0; tries < 4; tries++) {
+  // One full picture can bring the next into play, so ask a few times. The new way sees to
+  // that itself.
+  for (let tries = 0; tries < (newWay ? 1 : 4); tries++) {
     before = asked
     ;({ score, picture } = await drawn(m))
     await page.waitForTimeout(100)
