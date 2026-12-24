@@ -53,7 +53,12 @@ import transferURL from './delza-daylight.bin?url'
 import { shopLighting } from './shopLighting'
 import { shopField } from './shopField'
 import { joinParts } from './renderer/joined'
-import pieces, { shapes as lean, shade as shadeFiles, shaders } from 'virtual:library'
+import pieces, {
+  shapes as lean,
+  shade as shadeFiles,
+  later as laterShaders,
+  shaders,
+} from 'virtual:library'
 import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
 import { readingApart } from './marquetry/reading'
@@ -70,6 +75,7 @@ import { cityShade, closeCity, reflectedCity } from './kit'
 import { skyline } from './backdrop/index'
 import { byWebGPU, core, cutting } from './renderer/cutting'
 import { fairSquares, shadeInView } from './renderer/shadeInView'
+import type { Kept } from './marquetry/kept.ts'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -81,6 +87,21 @@ async function openCard(canvas: HTMLCanvasElement) {
     shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
   ])
   return openWebGPU(canvas, { show: !probe?.unseen, kept })
+}
+
+// What only photographs need. The first of them would wait for a hundred programs, made one
+// after the other while the page stands still. So the card makes them once the visitor walks,
+// a few at a time.
+async function preparePhotographs(over: Awaited<ReturnType<typeof openCard>>) {
+  if (!laterShaders) return
+  const [{ reader }, kept] = await Promise.all([
+    import('./marquetry/kept.ts'),
+    again(() => fetch(laterShaders, { priority: 'low' }).then((r) => r.json() as Promise<Kept>)),
+  ])
+  const read = reader(kept)
+  for (const name of Object.keys(kept.shaders))
+    if (!over.shaders.has(name)) over.shaders.set(name, read(name)!)
+  if (kept.ahead) await over.makes.ahead(kept.ahead, read, 4)
 }
 
 export async function world(
@@ -386,6 +407,9 @@ export async function world(
   }
   // Whether shaders and pictures of the rest of the fair are still on their way.
   let arriving = !!opening
+  // Whether the card still makes what only photographs need. To draw one now would hold the page
+  // for as long as that takes, so it waits, and the page stays alive.
+  let unprepared = !!(over && opening && laterShaders)
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
@@ -739,6 +763,13 @@ export async function world(
         .finally(() => {
           arriving = false
           renewWindows()
+          if (over)
+            void preparePhotographs(over)
+              .catch((e) => console.warn(e))
+              .finally(() => {
+                unprepared = false
+                window.dispatchEvent(new Event('picture'))
+              })
           // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })
@@ -799,6 +830,10 @@ export async function world(
       shown = !lens
     }
     last = here
+    if (lens && unprepared) {
+      since = performance.now()
+      return
+    }
     draw(...now)
     if (!shown) {
       joined?.store()?.load(64e6)
