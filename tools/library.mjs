@@ -171,7 +171,8 @@ export function library() {
       // The list goes with the shapes. Without it a page finds out by itself.
       const firsts = () => {
         const own = join(folder, 'first')
-        return existsSync(own) ? readdirSync(own).map((file) => join(own, file))[0] : undefined
+        const [file] = existsSync(own) ? readdirSync(own).filter((file) => file.endsWith('.bin')) : []
+        return file && join(own, file)
       }
       if (
         !near &&

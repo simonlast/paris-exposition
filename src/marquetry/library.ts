@@ -355,6 +355,11 @@ export async function openLibrary(
   return {
     /** How long each packed block of each file is. */
     packed: blocks,
+    /** Where each shape lies that is cut, as `at` takes it. */
+    all: () =>
+      Object.values(shapes).flatMap((alike) =>
+        alike.map(([, where]) => where).filter(({ length }) => length),
+      ),
     /** The blocks that hold some bytes of a body, as file and number. */
     blocksOf(where: number[], from: number, to: number) {
       const out: [file: number, block: number][] = []

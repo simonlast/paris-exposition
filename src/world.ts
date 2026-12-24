@@ -434,6 +434,9 @@ export async function world(
   // Whether the card still makes what only photographs need. To draw one now would hold the page
   // for as long as that takes, so it waits, and the page stays alive.
   let unprepared = !!(over && opening && laterShaders)
+  // Nothing that can wait may slow the first view down.
+  let rise = () => {}
+  const risen = new Promise<void>((done) => (rise = done))
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
@@ -788,7 +791,8 @@ export async function world(
           arriving = false
           renewWindows()
           if (over)
-            void preparePhotographs(over)
+            void risen
+              .then(() => preparePhotographs(over))
               .catch((e) => console.warn(e))
               .finally(() => {
                 unprepared = false
@@ -820,6 +824,7 @@ export async function world(
     }
     void joined?.roughen(4).then(() => library.ahead(150e6))
   } else await joined?.roughen()
+  rise()
   // Whether a photograph's view may be seen: once nothing in it will change that anyone would
   // notice. What can't be told to end, such as the last fine steps where there is little room,
   // gets a moment and no more. Only a view that is plainly broken or waits for its light may
