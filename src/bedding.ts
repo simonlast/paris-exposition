@@ -2219,6 +2219,15 @@ float grain(vec2 p){
   vec2 i=floor(p), f=p-i; f*=f*(3.-2.*f);
   return mix(mix(speck(i),speck(i+vec2(1,0)),f.x),mix(speck(i+vec2(0,1)),speck(i+1.),f.x),f.y);
 }
+// A corner can't draw a vein, which would spread over the whole triangle. It takes what the veins
+// add on average, and the uneven tone of the tissue between them.
+#ifdef FINISH_AT_CORNERS
+vec4 leafVeins(vec2 p, bool fan){
+  float tone=fan ? sin(23.*p.x+4.*sin(9.*p.y))*sin(19.*p.y+3.*sin(11.*p.x)) : 2.4*grain(p*vec2(1.7,2.6)+3.)-1.2;
+  return vec4(.1,0.,tone,0.);
+}
+vec3 barkOf(vec2 p){ return vec3(1.,0.,0.); }
+#else
 vec4 leafVeins(vec2 p, bool fan){
   float aa=max(length(dFdx(p)),length(dFdy(p)))+1e-4;
   float seen=1.-smoothstep(.04,.13,aa);
@@ -2264,6 +2273,7 @@ vec3 barkOf(vec2 p){
   float tone=mix(.55,1.15,smoothstep(.22,.55,crack))*mix(.8,1.2,fine)*mix(.75,1.55,blotch)+.35*pore;
   return vec3(mix(1.,tone,seen),seen,seen*(1.-smoothstep(.0006,.0025,length(vec2(dFdx(up),dFdy(up)))))*(smoothstep(.2,.5,crack)+.3*fine));
 }
+#endif
 `
 // Mown grass is never level. Tufts a hand across stand above thin, dark
 // hollows, in the same places at every distance. The pattern repeats every
@@ -2480,7 +2490,7 @@ function beddingMaterial(clock: { value: number }) {
         .replace('#include <color_vertex>', '')
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
     shader.fragmentShader =
-      '#pragma centroid\n#define FINE_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
+      '#pragma centroid\n#define SMALL_AT_CORNERS\n#define FINE_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
       dapple +
       veins +
       shader.fragmentShader
@@ -2508,6 +2518,10 @@ function beddingMaterial(clock: { value: number }) {
           vec4 net=vec4(0.);
           if(blade>.5){
             net=leafVeins(vPlant.zw,vPlant.y>.5);
+            #ifdef FINISH_AT_CORNERS
+              // They fade as a leaf, some 4 cm from its middle to its tip, becomes a few dots.
+              net*=1.-smoothstep(.04,.13,length(fwidth(vViewPosition))/.04);
+            #endif
             // Whole round leaves are smooth, with faint veins.
             if(vPlant.y>4.5) net*=vec4(.8,1.,1.,.6);
             if(vPlant.y>.5){
