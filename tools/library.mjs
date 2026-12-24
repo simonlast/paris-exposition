@@ -70,9 +70,13 @@ export const drawers = () =>
 // the shaders of the whole fair.
 const shade = join(folder, 'shade')
 const shadeList = join(shade, 'made.json')
+// For pictures to look at, a shadow map from slightly other shapes is better than half an hour
+// of drawing one without a graphics card. Never for a site.
+const near = process.env.SHADE === 'near' && !process.env.CI
 function shadeOf() {
   if (!existsSync(shadeList)) return
   const made = JSON.parse(readFileSync(shadeList))
+  if (near) return made
   if (made.from === shapesMark() && made.by === translators()) return made
 }
 /**
@@ -87,7 +91,7 @@ function takeShade() {
   if (existsSync(file)) {
     const { cut, ...made } = JSON.parse(readFileSync(file))
     // Two machines may name what went into the shapes in other ways, so each file is looked at.
-    if (unchanged(cut) && made.by === translators()) {
+    if (near || (unchanged(cut) && made.by === translators())) {
       rmSync(shade, { recursive: true, force: true })
       cpSync(drawnBefore, shade, { recursive: true })
       writeFileSync(shadeList, JSON.stringify({ ...made, from: shapesMark() }))
@@ -139,7 +143,12 @@ export function library() {
             code !== 0 ? reject(Error('Could not draw the shade')) : resolve(),
           )
         })
-      if (!process.env.WITHOUT_SHADE && !process.env.WITHOUT_WAYS && shadeOf().ways !== drawers())
+      if (
+        !near &&
+        !process.env.WITHOUT_SHADE &&
+        !process.env.WITHOUT_WAYS &&
+        shadeOf().ways !== drawers()
+      )
         await new Promise((resolve, reject) => {
           const child = fork(join(root, 'tools/makeWays.mjs'), {
             env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
