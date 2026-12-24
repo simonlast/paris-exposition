@@ -220,6 +220,21 @@ test('Leaves within reach of the eye are listed for full detail, and no others',
   assert.equal(fine().visible, false)
 })
 
+test('A slender tree close by keeps its leaves', () => {
+  const { scene, advance } = plot([{ ...sample(3, 9), height: 8, width: 0.4 }])
+  advance(0, new T.Vector3(3, 1.8, 12.6), everything)
+  const { count } = scene.children.find((m) => m.name === 'Trees 0 · fine')
+  const crown = scene.children.find((m) => m.count && /star/.test(m.name))
+  const row = crown.userData.trees.image.data
+  const stands = new T.Matrix4().fromArray(row),
+    eye = new T.Vector3().fromArray(row, 20)
+  // The crown leaves out all within reach, so all of those have to be on the list.
+  let within = 0
+  for (let i = 0; i < grown[0].count; i++)
+    if (new T.Vector3(...place(grown[0], i)).applyMatrix4(stands).distanceTo(eye) < row[23]) within++
+  assert.ok(count > 0.9 * within, `${count} listed of ${within}`)
+})
+
 test('Every tree bends its own way, except those fitted to a photograph or a wall', () => {
   const habits = Array.from({ length: 40 }, (_, i) =>
     habitOf(sample(6 * (i % 8), 6 * Math.floor(i / 8))),

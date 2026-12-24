@@ -20,6 +20,12 @@ export function plainNumbers(a: Numbers) {
   return step ? { array, size, step } : undefined
 }
 
+// Whether every fourth number stands for one, such as the opacity of a colour.
+export function fourthIsOne({ array, size, step }: { array: ArrayLike<number>; size: number; step: number }) {
+  for (let i = 3; i < array.length; i += size) if (array[i] !== step) return false
+  return true
+}
+
 // The box round the corners of a list, or round all of them.
 export function boxRound(
   box: T.Box3,

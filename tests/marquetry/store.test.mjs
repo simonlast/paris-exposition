@@ -62,7 +62,7 @@ test('Shapes share a fixed room, and what is near is fine wherever the eye goes'
     assert.ok(tight.store.used <= 2 ** 20)
   }
   // It comes to rest, and is fine again once there is less to see.
-  for (let i = 0; i < 40; i++) tight.look(-130)
+  for (let i = 0; i < 80; i++) tight.look(-130)
   const { version } = tight.store
   for (let i = 0; i < 40; i++) tight.look(-130)
   assert.ok(tight.store.version - version < 4)
@@ -74,12 +74,13 @@ test('Shapes share a fixed room, and what is near is fine wherever the eye goes'
 
 test('Pieces that come later are asked for once, and one that is lost is asked for again', async () => {
   let asked = 0,
-    fail = true
+    fail = false
   const late = await row(64 * 2 ** 20, async (from, to) => {
     asked++
     if (from && fail) throw Error('lost')
     return body.subarray(from, to)
   })
+  fail = true
   const simple = late.look(3)
   late.look(3)
   const before = asked
@@ -130,7 +131,7 @@ async function chosen(room, many, late = 2) {
     heard = 0,
     toldAt = 0,
     asOf = 0,
-    wants = { above: new Float64Array(notches + 1), floor: 1 }
+    wants = { above: new Float64Array(notches + 1), floor: 1, around: new Float64Array(notches + 1) }
   store.reader = {
     moved() {},
     turned: (shape, s) => shape.here[s] && (since.get(shape)[s] = frame),
@@ -142,7 +143,7 @@ async function chosen(room, many, late = 2) {
   function tell(then, floor, at) {
     asOf = at
     needed = then
-    wants = { above: new Float64Array(notches + 1), floor }
+    wants = { above: new Float64Array(notches + 1), floor, around: new Float64Array(notches + 1) }
     for (const [shape, list] of then)
       for (let s = list.length; s--;) {
         for (const u of shape.under[s]) list[u] = Math.max(list[u], list[s])

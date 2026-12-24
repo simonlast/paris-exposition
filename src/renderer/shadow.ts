@@ -338,7 +338,11 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   }
   // Whether all was drawn at once since the last news.
   let whole = false
-  let now: { tile: Tile; far: number; goes: number; frames: number } | undefined
+  // The tile that is under way, and which parts of it are still to do: all of it, unless it needs
+  // more than there is room for. `all` counts the frames of the first part.
+  type Part = { x: number; y: number; share: number }
+  let now:
+    { tile: Tile; far: number; goes: number; frames: number; all: number; parts: Part[] } | undefined
   /**
    * Go on with one tile, if any lacks something. `free` says that the visitor's own shapes
    * have come and leave room. Tells whether there is more to do.
@@ -360,10 +364,14 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     }
     if (now) {
       now.frames++
+      now.all++
       if (!state.known) return true
       // A visitor gets it by and by. What is kept for all of them has to lack nothing.
       const [goes, frames] = eye ? [8, 90] : [40, 2000]
-      if (!state.whole && now.goes < goes) {
+      const whole = state.whole && (!!eye || state.exact)
+      // How coarse the last part had to be is only forgotten some frames later.
+      const full = !eye && state.full && now.all > 30
+      if (!whole && !full && now.goes < goes) {
         // What it lacks is on its way.
         if (!state.came && now.frames < frames) return true
         draw(now.tile, true)
@@ -371,11 +379,30 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
         now.frames = 0
         return true
       }
-      if (!eye)
-        console.info(
-          `shade: drawn ${now.goes} times before${state.whole ? '' : ', and still lacks shapes'}`,
-        )
+      const [part] = now.parts
+      if (!eye) {
+        const { x, y, share } = part
+        if (!whole) {
+          if (share < 1 / 16) throw Error('A square of the large shadow map lacks shapes')
+          const half = share / 2
+          const four = [0, 1, 2, 3].map((k) => ({
+            x: x + (k & 1) * half,
+            y: y + (k >> 1) * half,
+            share: half,
+          }))
+          Object.assign(now, { goes: 0, frames: 0, all: 0, parts: [...four, ...now.parts.slice(1)] })
+          draw(now.tile, true)
+          return true
+        }
+        console.info(`shade: a ${1 / share}th of a side, drawn ${now.goes} times before`)
+      }
       draw(now.tile)
+      now.parts.shift()
+      if (now.parts.length) {
+        Object.assign(now, { goes: 0, frames: 0, all: 0 })
+        draw(now.tile, true)
+        return true
+      }
       now.tile.done = now.far
       now = undefined
       return true
@@ -392,16 +419,30 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     }
     if (!next) return false
     if (!free) return true
-    now = { tile: next, far: farOf(next), goes: 0, frames: 0 }
+    now = {
+      tile: next,
+      far: farOf(next),
+      goes: 0,
+      frames: 0,
+      all: 0,
+      parts: [{ x: 0, y: 0, share: 1 }],
+    }
     draw(next, true)
     return true
     // Until it lacks nothing it is only asked for: the old picture stays, which may be finer.
     function draw(tile: Tile, asks = false) {
       softer.set(shadow.camera, soft * now!.far)
-      cast(renderer, scene, tile, asks)
+      cast(renderer, scene, tile, asks, now!.parts[0])
     }
   }
-  function cast(renderer: T.WebGLRenderer, scene: T.Scene, tile?: Tile, asks = false) {
+  function cast(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    tile?: Tile,
+    asks = false,
+    /** Of the tile. */
+    some: Part = { x: 0, y: 0, share: 1 },
+  ) {
     const { camera } = shadow
     const near = light.shadow
     position.copy(light.position)
@@ -452,7 +493,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
         1 / (camera.far - camera.near),
       )
       if (tile && tile.part !== part) continue
-      const [x, y, w, h] = tile ? [tile.x, tile.y, 1 / wide, 1 / high] : [0, 0, 1, 1]
+      const [w, h] = tile ? [some.share / wide, some.share / high] : [1, 1]
+      const [x, y] = tile ? [tile.x + some.x / wide, tile.y + some.y / high] : [0, 0]
       viewport.set(x, from + y * height, w, h * height)
       map.scissor.set(viewport.x, viewport.y, viewport.z, viewport.w).multiplyScalar(siteSize)
       if (asks) map.scissor.set(0, 0, 0, 0)
