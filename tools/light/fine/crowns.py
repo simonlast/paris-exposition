@@ -71,9 +71,9 @@ def main(out, *at):
     os.makedirs(out, exist_ok=True)
     # Read by src/renderer/crownSun.ts.
     at = np.rint(spot * 100).astype('<i4')
-    cells = np.concatenate([result[f] for f in range(len(forms))])
+    sun = np.concatenate([result[f] for f in range(len(forms))])
     with open(f'{out}/crowns.fine', 'wb') as file:
-        file.write(gzip.compress(np.int32([len(at)]).tobytes() + at.tobytes() + cells.tobytes(), 9, mtime=0))
+        file.write(gzip.compress(np.int32([len(at)]).tobytes() + at.tobytes() + sun.tobytes(), 9, mtime=0))
 
 
 if __name__ == '__main__':
