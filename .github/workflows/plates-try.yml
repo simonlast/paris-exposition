@@ -1,0 +1,31 @@
+name: Try the pictures on a Mac
+on:
+  push:
+    branches: [claude/project-thread-bp4tuu]
+    paths: ['.github/workflows/plates-try.yml']
+permissions:
+  contents: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npx playwright install chromium
+      - run: node tools/light/plate/draw.mjs .test/pictures --gpu --picture A46201 A46192S A45530 A46160
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: try-${{ matrix.mac }}
+          include-hidden-files: true
+          path: .test/pictures
+          retention-days: 2
