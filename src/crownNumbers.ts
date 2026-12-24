@@ -529,20 +529,13 @@ export const bunch = 16
 export const speciesOf = (form: number) =>
   [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
 
-// Leaves are stored at random, so that the first of them stand for all. Close by,
-// neighbours are drawn together instead, in clusters of one bunch. The crown is cut in two
-// halves with as many leaves each, across the way it is longest, and so is each part, until a
-// part is one bunch. So clusters stay round, and little shows of one that is mostly hidden.
-export function clusters({ leaves, count }: Tree) {
-  const p = (i: number, c: number) => leaves.getInt16(20 * i + 2 * c, true) / 2000
-  const many = Math.ceil(count / bunch)
-  const order = new Uint16Array(many * bunch),
-    balls = new Float32Array(4 * many)
+/** The places of all leaves, their numbers, and what sorts a stretch of those into bunches. */
+function halver({ leaves, count }: Tree) {
   const at = new Float32Array(3 * count),
     keys = new Uint16Array(count)
   for (let i = 0; i < count; i++) {
     keys[i] = i
-    for (let c = 0; c < 3; c++) at[3 * i + c] = p(i, c)
+    for (let c = 0; c < 3; c++) at[3 * i + c] = leaves.getInt16(20 * i + 2 * c, true) / 2000
   }
   // Swaps leaves until the first `n` from `a` on lie before all others up to `z`.
   function part(a: number, z: number, n: number, c: number) {
@@ -582,6 +575,34 @@ export function clusters({ leaves, count }: Tree) {
     halve(a, a + n)
     halve(a + n, z)
   }
+  return { at, keys, halve }
+}
+
+/**
+ * A tree further off shows its first leaves only, fewer and fewer. Those of each layer lie in
+ * bunches too, so that bunches behind other trees can be left out. A layer holds a fifth more
+ * leaves than all before it, and its leaves come one after the other, as each knows its rank.
+ */
+export function layered(tree: Tree) {
+  const { keys, halve } = halver(tree)
+  const all = Math.floor(tree.count / bunch)
+  const ends: number[] = []
+  for (let end = 16; ends.at(-1) !== all; end = Math.max(end + 1, Math.floor(1.2 * end)))
+    ends.push(Math.min(all, end))
+  ends.forEach((end, k) => halve(bunch * (ends[k - 1] ?? 0), bunch * end))
+  return { layers: Uint16Array.from(ends), far: keys }
+}
+
+// Leaves are stored at random, so that the first of them stand for all. Close by,
+// neighbours are drawn together instead, in clusters of one bunch. The crown is cut in two
+// halves with as many leaves each, across the way it is longest, and so is each part, until a
+// part is one bunch. So clusters stay round, and little shows of one that is mostly hidden.
+export function clusters(tree: Tree) {
+  const { leaves, count } = tree
+  const many = Math.ceil(count / bunch)
+  const order = new Uint16Array(many * bunch),
+    balls = new Float32Array(4 * many)
+  const { at, keys, halve } = halver(tree)
   halve(0, count)
   for (let b = 0; b < many; b++) {
     // A last cluster that is not full repeats one of its leaves.
@@ -600,13 +621,17 @@ export function clusters({ leaves, count }: Tree) {
 }
 
 const signed = (v: number) => Math.max(-1, v / 127)
+/** So many rows of the leaves' picture does a list take. */
+export const rowsOf = (length: number) => Math.ceil(length / (4 * 256 * 3))
 // Two texels to a leaf in full precision and one in bytes would need two
 // samplers. Three float texels keep it to one.
-function leafTexels({ leaves, count }: Tree, order: Uint16Array) {
+function leafTexels({ leaves, count }: Tree, order: Uint16Array, far: Uint16Array) {
   const wide = 256 * 3
   const rows = Math.ceil(count / 256)
-  const data = new Float32Array(4 * wide * (rows + Math.ceil(order.length / (4 * wide))))
+  const listed = rowsOf(order.length)
+  const data = new Float32Array(4 * wide * (rows + listed + rowsOf(far.length)))
   data.set(order, 4 * wide * rows)
+  data.set(far, 4 * wide * (rows + listed))
   for (let i = 0; i < count; i++) {
     const o = 20 * i,
       t = 12 * i
@@ -711,17 +736,23 @@ export function crownNumbers(tree: Tree, form: number): Crown {
   made.delete(tree)
   if (ready) return ready
   const { order, balls, many } = clusters(tree)
+  const { layers, far } = layered(tree)
   return {
+    layers,
+    far,
     order,
     balls,
     many,
-    texels: leafTexels(tree, order),
+    texels: leafTexels(tree, order, far),
     mirrored: crownGeometry(tree, 360, leafShape('plate', speciesOf(form))),
     // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf.
     flecks: crownGeometry(tree, 3000, leafShape('fan', speciesOf(form)), 0.64),
   }
 }
 type Crown = {
+  /** How many bunches a tree has up to the end of each layer, and which leaves those hold. */
+  layers: Uint16Array<ArrayBuffer>
+  far: Uint16Array<ArrayBuffer>
   order: Uint16Array<ArrayBuffer>
   balls: Float32Array<ArrayBuffer>
   many: number

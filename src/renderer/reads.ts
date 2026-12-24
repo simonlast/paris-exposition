@@ -80,16 +80,28 @@ function own(vertex: string, fragment: string, name: string) {
 // Hundreds of finishes share a few dozen texts. Yet each writes its own copy of some 70 KB, so
 // they are let go too, and written again should anybody still ask.
 export function forgetTexts() {
-  answers.clear()
+  texts.clear()
   for (const forget of written) forget()
   written.clear()
 }
 const written = new Set<() => void>()
-const answers = new Map<string, Read[] | undefined>()
-export function readsOf({ vertexShader, fragmentShader }: Code, slot: Slot): Read[] | undefined {
-  const key = `${slot}\n${vertexShader}\n\n${fragmentShader}`
-  if (!answers.has(key)) answers.set(key, find(plain(vertexShader), plain(fragmentShader), slot))
-  return answers.get(key)
+/** What two texts tell together, worked out once for every slot that is asked for. */
+type Known = { vertex: string; fragment: string; slots: Map<Slot, Read[] | undefined> }
+const texts = new Map<string, Map<string, Known>>()
+function knownOf({ vertexShader, fragmentShader }: Code) {
+  let beside = texts.get(vertexShader)
+  if (!beside) texts.set(vertexShader, (beside = new Map()))
+  let known = beside.get(fragmentShader)
+  if (!known) {
+    known = { vertex: plain(vertexShader), fragment: plain(fragmentShader), slots: new Map() }
+    beside.set(fragmentShader, known)
+  }
+  return known
+}
+export function readsOf(code: Code, slot: Slot): Read[] | undefined {
+  const { vertex, fragment, slots } = knownOf(code)
+  if (!slots.has(slot)) slots.set(slot, find(vertex, fragment, slot))
+  return slots.get(slot)
 }
 function find(vertex: string, fragment: string, slot: Slot): Read[] | undefined {
   const named = new RegExp(`\\b${slot}\\b`, 'g')

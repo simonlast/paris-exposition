@@ -1,6 +1,7 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
+import { dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, type Off, type Packing } from './blocks.ts'
 import { bench, type Code, type Ways } from './ahead.ts'
@@ -8,6 +9,8 @@ import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type S
 import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
+import { sharedCorners } from './shared.ts'
+import { changes } from './changes.ts'
 import { once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
 
@@ -28,6 +31,8 @@ type Room = {
   used: number
   version: number
   bytes?: Uint8Array
+  /** What a short list of corners holds, and its triangles made to share them (shared.ts). */
+  list?: { bytes: Uint8Array<ArrayBuffer>; shared: Map<string, Alone['shared']> }
 }
 type Kind = '2d' | '2d-array' | 'cube' | '3d'
 type Picture = {
@@ -45,6 +50,8 @@ type Picture = {
   views: Map<string, GPUTextureView>
   /** How it was last read, by a usual sampler and by one that compares. */
   reads: (Read | undefined)[]
+  /** All ways it was read in since it is what it is, so that each keeps its number. */
+  known: Read[]
   /** Whether a list may hold it, and has to hear when it changes. */
   listed?: boolean
   /** Holds depth with near at 1 and far at 0, see `hold`. */
@@ -61,9 +68,12 @@ type Picture = {
 /** A picture as a program sees it. Each has a number of its own. */
 type Read = { id: number; view: GPUTextureView; sampler: GPUSampler; type: string }
 /** What a program has bound for one choice of pictures. */
-type Bound = { how: string; howId: number; group: GPUBindGroup }
+type Bound = { how: string; howId: number; group: GPUBindGroup; used: number }
 /** Choices that begin with the same pictures share the way to them. */
 type Way = { next: Map<number, Way>; bound?: Bound }
+/** How often groups that nobody needs are looked for, and when one counts as such, in epochs. */
+const groupRound = 1200,
+  groupRest = 6000
 /** A way to the card itself, past WebGL. */
 export type Card = {
   device: GPUDevice
@@ -71,6 +81,8 @@ export type Card = {
   submit(): void
   encoder(): GPUCommandEncoder
   after(then: () => void): void
+  /** Bytes handed over that the card has not worked through yet. */
+  behind(): number
   textureOf(picture: WebGLTexture): GPUTexture
   pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture
   drawIndirect(
@@ -94,7 +106,8 @@ export type Card = {
   stays(balls: Balls): void
 }
 /** Four numbers for each copy: a centre in the world, and how far from it the copy reaches. */
-export type Balls = { at: Float32Array<ArrayBuffer>; version: number }
+/** Four numbers a copy. Of `at` only the first `used` numbers count, or all. */
+export type Balls = { at: Float32Array<ArrayBuffer>; version: number; used?: number }
 type Side = { picture: Picture; level: number; layer: number }
 type Frame = {
   color: (Side | undefined)[]
@@ -311,7 +324,16 @@ export async function glOver(
   const later: (() => void)[] = []
   // What the card has to do before the present work.
   const ahead: GPUCommandBuffer[] = []
-  const count = { draws: 0, passes: 0, submits: 0, pipelines: 0, groups: 0, waited: 0 }
+  const count = {
+    draws: 0,
+    passes: 0,
+    submits: 0,
+    pipelines: 0,
+    groups: 0,
+    waited: 0,
+    /** Groups of pictures that are kept for the next time. */
+    kept: () => [...programs].reduce((sum, { bounds }) => sum + bounds, 0),
+  }
 
   // Numbers for the programs, one after another in one buffer.
   const ringSize = 8 << 20,
@@ -428,11 +450,17 @@ export async function glOver(
     },
     views: new Map(),
     reads: [],
+    known: [],
   })
+  // Numbers of reads that are no more. Programs keep a group of pictures for each choice they
+  // met, and those with such a picture are let go (`forget`).
+  let gone = new Set<number>()
   // What is on the card for a picture is another thing from now on.
   function renew(p: Picture) {
+    for (const { id } of p.known) gone.add(id)
     p.views.clear()
     p.reads = []
+    p.known = []
     if (p.listed) renewed++
     p.id = ++ids
   }
@@ -632,7 +660,7 @@ export async function glOver(
     wrote(p)
     if (!p.format.startsWith('bc')) return
     rest()
-    const packed = { ...p, views: new Map(), reads: [] }
+    const packed = { ...p, views: new Map(), reads: [], known: [] }
     p.gpu = undefined
     const format = p.format.endsWith('srgb') ? 'rgba8unorm-srgb' : 'rgba8unorm'
     allot(p, format, p.w, p.h, p.d, p.levels)
@@ -1574,7 +1602,38 @@ export async function glOver(
     }
     const type = typeOf(p.format, shadow)
     const { gpu: sampler } = samplerOf(p, shadow, type !== 'float' && type !== 'depth')
-    return (p.reads[+shadow] = { id: ++ids, view, sampler, type })
+    let read = p.known.find((r) => r.view === view && r.sampler === sampler)
+    if (!read) p.known.push((read = { id: ++ids, view, sampler, type }))
+    return (p.reads[+shadow] = read)
+  }
+  // While somebody walks, pictures come and go all the time, and some thirty groups a frame are
+  // made for them. Each takes room on the card until it is let go. So now and then all programs
+  // are gone through, a few in each frame: groups with a picture that is no more go, and those
+  // that were not asked for in a long time. Lists that repeat draws hold their own.
+  let round: { ids: Set<number>; left: Program[]; each: number } | undefined
+  let nextRound = 0
+  function forget() {
+    if (!round) {
+      if (epoch < nextRound) return
+      nextRound = epoch + (probe?.groups ?? groupRound)
+      const left = [...programs].filter(({ bounds }) => bounds)
+      round = { ids: gone, left, each: Math.ceil(left.length / 100) }
+      gone = new Set()
+    }
+    const { ids: dead, left, each } = round
+    for (const p of left.splice(-each)) p.bounds = prune(p.ways, dead)
+    if (!left.length) round = undefined
+  }
+  /** Returns how many are left. */
+  function prune(way: Way, dead: Set<number>): number {
+    if (way.bound && epoch - way.bound.used > groupRest) way.bound = undefined
+    let left = way.bound ? 1 : 0
+    for (const [id, next] of way.next) {
+      const some = dead.has(id) ? 0 : prune(next, dead)
+      if (some) left += some
+      else way.next.delete(id)
+    }
+    return left
   }
   // The pictures of a program that are bound at present.
   function boundOf(p: Program): Bound {
@@ -1598,10 +1657,9 @@ export async function glOver(
       if (!next) way.next.set(id, (next = { next: new Map() }))
       way = next
     }
-    if (way.bound) return way.bound
-    if (++p.bounds > 4000) {
-      p.bounds = 0
-      p.ways = { next: new Map() }
+    if (way.bound) {
+      way.bound.used = epoch
+      return way.bound
     }
     const reads = p.pictures.map(({ name, type, kind, shadow }) => {
       const t = units[p.units.get(name)!][kind]
@@ -1609,8 +1667,26 @@ export async function glOver(
         t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
       return readOf(fits ? t : blankOf(kind, type), shadow)
     })
+    return boundBy(p, reads)
+  }
+  /** The one group of a program for these pictures, also for draws that repeat. */
+  function boundBy(p: Program, reads: Read[]): Bound {
+    let way = p.ways
+    for (const { id } of reads) {
+      let next = way.next.get(id)
+      if (!next) way.next.set(id, (next = { next: new Map() }))
+      way = next
+    }
+    if (way.bound) {
+      way.bound.used = epoch
+      return way.bound
+    }
+    if (++p.bounds > 4000) {
+      p.bounds = 0
+      p.ways = { next: new Map() }
+    }
     const how = reads.map((r) => r.type + ',').join('')
-    return (way.bound = { how, howId: numberOf(how), group: groupOf(p, how, reads) })
+    return (way.bound = { how, howId: numberOf(how), group: groupOf(p, how, reads), used: epoch })
   }
   function groupOf(p: Program, how: string, reads: Read[]) {
     count.groups++
@@ -1874,7 +1950,8 @@ export async function glOver(
   }
   // The balls that the copies of the next draw stay in.
   let within: Balls | undefined
-  const balls = new WeakMap<Balls, { gpu: GPUBuffer; version: number }>()
+  type Sent = { gpu: GPUBuffer; version: number; sent: Float32Array }
+  const balls = new WeakMap<Balls, Sent>()
   function ballsOf(list: Balls) {
     const { at, version } = list
     let one = balls.get(list)
@@ -1884,12 +1961,44 @@ export async function glOver(
       one = {
         gpu: device.createBuffer({ size: at.byteLength, usage: card.STORAGE | card.COPY_DST }),
         version: NaN,
+        sent: new Float32Array(at.length).fill(NaN),
       }
       balls.set(list, one)
     }
-    if (one.version !== version) device.queue.writeBuffer(one.gpu, 0, at)
+    if (one.version !== version) {
+      const runs = changes(one.sent, at, list.used ?? at.length)
+      for (let i = 0; i < runs.length; i += 2)
+        device.queue.writeBuffer(one.gpu, 4 * runs[i], at, runs[i], runs[i + 1] - runs[i])
+    }
     one.version = version
     return one.gpu
+  }
+  const unlist = (b: Room) => {
+    for (const both of b.list?.shared.values() ?? []) {
+      drop(both?.order)
+      drop(both?.told)
+    }
+    b.list = undefined
+  }
+  /** The corners of a draw so that its triangles can share them, if that is worth it. */
+  function sharedOf(index: Room, type: number, first: number, corners: number) {
+    if (!index.list) return
+    const { bytes, shared } = index.list
+    const key = [type, first, corners].join()
+    if (!shared.has(key)) {
+      const list = new (type === C.UNSIGNED_INT ? Uint32Array : Uint16Array)(bytes.buffer)
+      const found = wideOf(type) > 1 ? sharedCorners(list, first, corners) : undefined
+      const sent = (data: Uint32Array<ArrayBuffer>, usage: number) => {
+        const gpu = device.createBuffer({ size: data.byteLength, usage: usage | card.COPY_DST })
+        queue.writeBuffer(gpu, 0, data)
+        return gpu
+      }
+      shared.set(
+        key,
+        found && { order: sent(found.order, card.INDEX), told: sent(found.told, card.STORAGE) },
+      )
+    }
+    return shared.get(key)
   }
   let catching: { shows: Shows; f: Frame; triangles: number; list: Caught[] } | undefined
   const fewest = 2e4
@@ -1963,6 +2072,7 @@ export async function glOver(
         copies,
         shift,
         balls: within && within.at.length >= 4 * copies ? ballsOf(within) : undefined,
+        shared: index && sharedOf(index, type, first, corners),
       },
     })
     return true
@@ -2000,7 +2110,7 @@ export async function glOver(
         if (reads.every(({ id }, i) => id === pictures[i].id)) return true
         if (reads.map((r) => r.type + ',').join('') !== how) return false
         reads.forEach(({ id }, i) => (pictures[i].id = id))
-        again.pictures = groupOf(p, how, reads)
+        again.pictures = boundBy(p, reads).group
         return true
       },
     }
@@ -2229,9 +2339,13 @@ export async function glOver(
     @fragment fn f(@builtin(position) p:vec4f)->@location(0) vec4f{let s=vec2i(textureDimensions(t));return vec4f(textureLoad(t,vec2i(i32(p.x),s.y-1-i32(p.y)),0).rgb,1.);}`,
   })
   let presenter: GPURenderPipeline | undefined
+  // What went to the card since the last picture, and what of older ones it still has to read.
+  let handed = 0,
+    unread = 0
   function present() {
     if (!encoder) return
     rest()
+    forget()
     if (shows && ground.color[0]?.picture.used === epoch) {
       presenter ??= device.createRenderPipeline({
         layout: 'auto',
@@ -2255,6 +2369,11 @@ export async function glOver(
       p.end()
     }
     submit()
+    if (!handed) return
+    const bytes = handed
+    handed = 0
+    unread += bytes
+    void queue.onSubmittedWorkDone().then(() => (unread -= bytes))
   }
 
   // ---------------------------------------------------------------- sending pictures
@@ -2360,9 +2479,11 @@ export async function glOver(
     if (isDepth(p.format)) return once('Depth cannot be sent from memory')
     // The browser sends all it is given, also what lies before the offset.
     const rows = rowsPerImage * (d - 1) + h
+    const part = bytes.subarray(offset, Math.min(bytes.length, offset + rows * bytesPerRow))
+    handed += part.byteLength
     queue.writeTexture(
       { texture: p.gpu!, mipLevel: level, origin },
-      bytes.subarray(offset, Math.min(bytes.length, offset + rows * bytesPerRow)),
+      part,
       { bytesPerRow, rowsPerImage },
       [w, h, d],
     )
@@ -2474,6 +2595,7 @@ export async function glOver(
     b.version = ++ids
     const size = data.byteLength
     if (at % 4) return once('A write that does not start on four bytes')
+    handed += size
     const even = size & ~3
     if (even) queue.writeBuffer(b.gpu!, at, data as Any, 0, even)
     if (size > even) {
@@ -2580,6 +2702,7 @@ export async function glOver(
       },
       /** Called once the present work is handed over. */
       after: (then: () => void) => void later.push(then),
+      behind: () => handed + unread,
       /** What the card calls a picture. It is taken to be read before the next draw. */
       textureOf(picture: WebGLTexture) {
         const p = picture as Picture
@@ -2701,13 +2824,13 @@ export async function glOver(
               pass.drawIndexedIndirect(draws, 20 * i)
               return
             }
-            const { index, wide, first, triangles, copies } = one.draw
+            const { index, wide, first, triangles, copies, shared } = one.draw
             if (!names().counts) {
               const { its, kept, args } = shows!.theirs()
               const more = [
                 { buffer: kept },
                 { buffer: its, size: 48 },
-                { buffer: index ?? one.from[0].gpu },
+                { buffer: shared?.told ?? index ?? one.from[0].gpu },
               ]
               const go = i + (second ? mostAlone : 0)
               const entries = [...one.from.map(({ gpu: buffer }) => ({ buffer })), ...more]
@@ -2722,7 +2845,12 @@ export async function glOver(
                 }),
                 [256 * go],
               )
-              if (looked) return pass.drawIndirect(args, 16 * go)
+              if (shared) {
+                pass.setIndexBuffer(shared.order, 'uint32')
+                if (looked) return pass.drawIndexedIndirect(args, 20 * go)
+                return pass.drawIndexed(3 * triangles, copies)
+              }
+              if (looked) return pass.drawIndirect(args, 20 * go)
               return pass.draw(3 * triangles, copies)
             }
             shows!.name(pass, i)
@@ -2813,6 +2941,15 @@ export async function glOver(
       changed = true
     }
   const none = () => {}
+  // For timing: finishes that are laid on in one colour, by the names of their materials.
+  const dulled = (text: string) => {
+    if (!dull.length || !text.includes('out highp vec4 pc_fragColor')) return text
+    const name = /^#define SHADER_NAME *(.*)$/m.exec(text)?.[1].trim() ?? ''
+    if (!dull.some((one) => one === 'all' || one === (name || 'unnamed'))) return text
+    console.info(`One colour: ${name || 'unnamed'}`)
+    const kept = text.replace(/\bvoid\s+main\s*\(\s*(?:void)?\s*\)/, 'void laidOn()')
+    return kept + '\nvoid main() { pc_fragColor = vec4(0.2, 0.3, 0.1, 1.0); }\n'
+  }
   const turn = (p: Picture, k: number, v: number) => {
     if (p.set[k] === v) return
     p.set[k] = v
@@ -2897,8 +3034,10 @@ export async function glOver(
     createBuffer: (): Room => ({ id: ++ids, size: 0, used: 0, version: 0 }),
     isBuffer: (b: Room) => !!b,
     deleteBuffer(b: Room | null) {
-      drop(b?.gpu)
-      if (b) b.gpu = undefined
+      if (!b) return
+      drop(b.gpu)
+      unlist(b)
+      b.gpu = undefined
     },
     bindBuffer(target: number, b: Room | null) {
       if (target === C.ELEMENT_ARRAY_BUFFER) s.vertices.index = b ?? undefined
@@ -2921,9 +3060,15 @@ export async function glOver(
       const bytes = typeof data === 'number' ? undefined : view(data, at, length)
       makeBuffer(b, bytes ? bytes.byteLength : data)
       if (bytes) fill(b, 0, bytes)
+      // Short ones are kept, as triangles may yet be made to share corners.
+      unlist(b)
+      if (bytes && target === C.ELEMENT_ARRAY_BUFFER && bytes.length <= 65536)
+        b.list = { bytes: bytes.slice(), shared: new Map() }
     },
     bufferSubData(target: number, to: number, data: Any, at = 0, length = 0) {
-      fill(bufferOf(target)!, to, view(data, at, length))
+      const b = bufferOf(target)!
+      unlist(b)
+      fill(b, to, view(data, at, length))
     },
     getBufferSubData(target: number, at: number, to: Any, start = 0, length = 0) {
       const v = view(to, start, length),
@@ -2962,7 +3107,7 @@ export async function glOver(
       pointer(i, size, type, false, stride, offset, true),
 
     createShader: (type: number): Shader => ({ type, text: noText }),
-    shaderSource: (x: Shader, text: string) => void (x.text = texts.keep(text)),
+    shaderSource: (x: Shader, text: string) => void (x.text = texts.keep(dulled(text))),
     getShaderSource: (x: Shader) => x.text.read(),
     compileShader: none,
     deleteShader: none,
@@ -3031,7 +3176,7 @@ export async function glOver(
     deleteTexture(p: Picture | null) {
       if (!p?.gpu) return
       drop(p.gpu)
-      if (p.listed) renewed++
+      renew(p)
       p.gpu = undefined
       for (const u of units) for (const k in u) if (u[k] === p) u[k] = undefined
     },

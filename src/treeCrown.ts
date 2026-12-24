@@ -13,6 +13,7 @@ import type { Limb } from './limbs.worker.ts'
 import type { Tree } from './treeMesh.ts'
 import {
   bunch,
+  rowsOf,
   crownGeometry,
   crownNumbers,
   leafShape,
@@ -90,11 +91,11 @@ ${crownSunGLSL}
 #ifdef PULL
   uniform highp sampler2D blades;
   uniform highp sampler2D trees;
-  uniform int orderFrom, picked;
+  uniform int orderFrom, farFrom, picked;
   uniform float leafCount;
   uniform vec3 stalkFoot;
   attribute vec4 seat;
-  // Tree, bunch, and whether the bunch is a cluster or simply the next leaves.
+  // Tree, bunch, and whether the bunch is a cluster of all leaves or one of those shown far off.
   attribute float bunchAt;
 #else
   attribute vec4 leaf;
@@ -121,7 +122,7 @@ const treeStart = `
     int at=int(bunchAt);
     tree=at>>12;
     blade=((at>>1)&2047)*16+int(seat.x+.5);
-    if((at&1)==1) blade=int(texelFetch(blades,ivec2((blade>>2)%768,orderFrom+(blade>>2)/768),0)[blade&3]);
+    blade=int(texelFetch(blades,ivec2((blade>>2)%768,((at&1)==1?orderFrom:farFrom)+(blade>>2)/768),0)[blade&3]);
   }
   treeMatrix=mat4(texelFetch(trees,ivec2(0,tree),0),texelFetch(trees,ivec2(1,tree),0),texelFetch(trees,ivec2(2,tree),0),texelFetch(trees,ivec2(3,tree),0));
   vec4 traits=texelFetch(trees,ivec2(4,tree),0);
@@ -345,6 +346,8 @@ type Pull = {
   map: T.DataTexture
   trees: T.DataTexture
   leaves: number
+  /** How long the list of its clusters is. */
+  listed: number
   foot: T.Vector3
 }
 function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: Pull) {
@@ -365,7 +368,9 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     if (pull) {
       shader.uniforms.blades = { value: pull.map }
       shader.uniforms.trees = { value: pull.trees }
-      shader.uniforms.orderFrom = { value: Math.ceil(pull.leaves / 256) }
+      const orderFrom = Math.ceil(pull.leaves / 256)
+      shader.uniforms.orderFrom = { value: orderFrom }
+      shader.uniforms.farFrom = { value: orderFrom + rowsOf(pull.listed) }
       shader.uniforms.picked = { value: pull.picked ?? 0 }
       shader.uniforms.leafCount = { value: pull.leaves }
       shader.uniforms.crownSun = crownSun
@@ -722,13 +727,20 @@ type Site = {
   beside: number
   /** A ball that holds all of it, however it bends. */
   ball: number[]
+  /**
+   * For each bunch shown far off where it is once the tree is bent, how far apart its leaves lie
+   * and how large they are, and for how many that is worked out.
+   */
+  far?: { at: Float32Array; ready: number }
 }
 // A bend moves two leaves of a crown apart by at most this much (measured over all habits), and
 // in the wind they go a little further. That holds at once. Hardly any bend is that strong, so
 // the balls are then made as small as the bent leaves allow, some clusters in each picture.
 const bendsBy = 1.7,
   swings = 0.1,
-  measuredAtOnce = 400
+  measuredAtOnce = 400,
+  // The same for trees further off, of all together.
+  placedAtOnce = 400
 // The clusters of a tree close by, for the place the eye was at.
 // Its bunches lie one level after the other, ready to be copied.
 type Near = {
@@ -821,7 +833,7 @@ export function plantCrowns(
         `Tree form ${form}: ${sites.length} trees of ${tree.count} leaves are too many to number`,
       )
     const bunches = crownNumbers(tree, form)
-    const { order, balls, many, texels, mirrored, flecks } = bunches
+    const { order, balls, many, texels, mirrored, flecks, layers, far } = bunches
     const map = leafTexture(texels)
     // For each tree its matrix in four texels, the share of leaves and the habit,
     // and the eye with the reach of the leaves that are drawn one by one.
@@ -868,6 +880,7 @@ export function plantCrowns(
           map,
           trees,
           leaves: count,
+          listed: order.length,
           foot,
           veins: blade === 'star' && speciesOf(form) < 2,
         }),
@@ -895,7 +908,7 @@ export function plantCrowns(
       Object.assign(leaves.userData, { trees, crown })
       leaves.name = `Trees ${form} · ${blade}`
       stems.name = `Trees ${form} · wood`
-      const within = { at: new Float32Array(4 * 1024), version: 0 }
+      const within = { at: new Float32Array(4 * 1024), version: 0, used: 0 }
       staysIn(leaves, within)
       return {
         leaves,
@@ -925,6 +938,7 @@ export function plantCrowns(
         map,
         trees: list,
         leaves: count,
+        listed: order.length,
         foot,
         veins: speciesOf(form) < 2,
         picked: armTrees,
@@ -994,6 +1008,8 @@ export function plantCrowns(
         order,
         balls,
         many,
+        layers,
+        far,
         thick,
         near: new Map<Site, Near>(),
         /** The same for a pool that takes its picture. */
@@ -1048,6 +1064,48 @@ export function plantCrowns(
       balls[4 * b + 3] = reach + swings
     }
     near.measured = end
+  }
+  /** Works out where the first bunches of a tree far off are, so many at most. Tells how many. */
+  function placeFar(
+    site: Site,
+    { tree: { leaves }, far }: (typeof forms)[number],
+    some: number,
+    most: number,
+  ) {
+    const own = (site.far ??= { at: new Float32Array(5 * some), ready: 0 })
+    if (own.at.length < 5 * some) {
+      const longer = new Float32Array(5 * some)
+      longer.set(own.at)
+      own.at = longer
+    }
+    const begin = own.ready
+    own.ready = Math.min(some, begin + most)
+    if (own.ready === begin) return 0
+    const bend = bender(site.habit),
+      scale = site.matrix.getMaxScaleOnAxis() / 7000
+    for (let b = begin; b < own.ready; b++) {
+      extent.makeEmpty()
+      let size = 0
+      for (let k = 0; k < bunch; k++) {
+        const o = 20 * far[b * bunch + k]
+        from
+          .set(leaves.getInt16(o, true), leaves.getInt16(o + 2, true), leaves.getInt16(o + 4, true))
+          .divideScalar(2000)
+        extent.expandByPoint(bend(from).applyMatrix4(site.matrix))
+        from.toArray(bent, 3 * k)
+        size = Math.max(size, leaves.getUint16(o + 6, true))
+      }
+      extent.getCenter(from).toArray(own.at, 5 * b)
+      let reach = 0
+      for (let k = 0; k < bunch; k++)
+        reach = Math.max(
+          reach,
+          Math.hypot(bent[3 * k] - from.x, bent[3 * k + 1] - from.y, bent[3 * k + 2] - from.z),
+        )
+      own.at[5 * b + 3] = reach
+      own.at[5 * b + 4] = scale * size
+    }
+    return own.ready - begin
   }
   function inOrder({ balls, bunches, ordered }: Near) {
     for (let k = 0; k < bunches.length; k++) {
@@ -1129,6 +1187,7 @@ export function plantCrowns(
       seen.planes.set(plane, 4 * k)
       still = false
     })
+    let placing = placedAtOnce
     // One tree at a time, so that no picture waits for a whole avenue.
     let measuring = true
     for (const form of forms) {
@@ -1214,17 +1273,31 @@ export function plantCrowns(
         if (f < 1) {
           // Too far to tell its leaves apart: as many as its distance needs.
           near.delete(site)
-          const some = Math.min(Math.floor(tree.count / bunch), Math.ceil((f * tree.count) / bunch))
+          const { layers } = form
+          const need = (f * tree.count) / bunch
+          const enough = layers.findIndex((end) => end >= need)
+          const layer = enough < 0 ? layers.length - 1 : enough
+          const some = layers[layer]
           const list = room(batches[i], some)
-          // They lie all over the crown, so each may be anywhere in it.
+          if (!site.far || site.far.ready < some) {
+            placing -= placeFar(site, form, some, placing)
+            if (site.far!.ready < some) form.rough = true
+          }
+          const { at: stands, ready } = site.far!
           const { at } = batches[i].within,
             [x, y, z, r] = site.ball
+          // Fewer leaves are larger ones, as the finish has it. A layer takes its largest, so
+          // that its balls stay as they are while the visitor walks and needn't be sent again.
+          const least = Math.min(f, layer ? (layers[layer - 1] * bunch) / tree.count : 0)
+          const swell = (0.95 * (least || f)) ** -0.46 + 0.6
           for (let b = 0; b < some; b++) {
-            const o = 4 * batches[i].sent
-            at[o] = x
-            at[o + 1] = y
-            at[o + 2] = z
-            at[o + 3] = r
+            const o = 4 * batches[i].sent,
+              k = 5 * b,
+              known = b < ready
+            at[o] = known ? stands[k] : x
+            at[o + 1] = known ? stands[k + 1] : y
+            at[o + 2] = known ? stands[k + 2] : z
+            at[o + 3] = known ? stands[k + 3] + swell * stands[k + 4] + swings : r
             list[batches[i].sent++] = 4096 * n + 2 * b
           }
           continue
@@ -1301,6 +1374,7 @@ export function plantCrowns(
       }
       for (const [i, { leaves, stems, habits, within, sent }] of batches.entries()) {
         within.version++
+        within.used = 4 * sent
         stems.count = counts[i]
         stems.visible = counts[i] > 0
         leaves.count = sent

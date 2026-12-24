@@ -10,7 +10,7 @@
 
 ## Open
 
-- Held against a picture with 25 times the dots, the goods look alike too, but the dark coat at the left of Simultané shows pale stripes from about 30 m on, where it should be plain. The same happens with the finest shapes, so it is not the pieces. Most likely it is the shared picture of the shop's prints, in whose small sizes neighbours run into the coat (inferred, not looked up in the picture). More room round each print in `simultane.webp`, filled with its own colour, should mend it.
+- Held against a picture with 25 times the dots, the goods look alike too, but the dark coat at the left of Simultané shows pale stripes from about 30 m on, where it should be plain. The same happens with the finest shapes, so it is not the pieces. Found and mended since: [stripes on dark coats](2026-12-24-stripes-on-dark-coats.md).
 
 ## Worked, later the same day
 

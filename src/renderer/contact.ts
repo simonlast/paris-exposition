@@ -609,7 +609,7 @@ export function contactPass() {
       })
       steady.reset()
       dazzled = false
-      plated.show(renderer, plate.light, bare.texture, plate.window)
+      plated.show(renderer, plate.light, bare.texture, plate.window, camera.position.y)
       return
     }
     probe?.begin('contact', gl)
@@ -657,8 +657,10 @@ export function contactPass() {
 /** How bright the walk's sky or air is drawn. Rooms keep the older film, and with it the older sky. */
 export const heldSky = (out = walkSky) => (fineName ? T.MathUtils.lerp(out, 1, housed.value) : 1)
 
-const look1 = (name: 'key' | 'adapt' | 'hold') => globalLook[name].toFixed(5)
+const look1 = (name: 'key' | 'adapt' | 'hold' | 'print') => globalLook[name].toFixed(5)
 
+// Metres above the river at which haze has thinned to a third.
+const hazeHeight = 250
 // Lays the traced light of a photograph on the bare paint, with its haze, exposure and film.
 function plateQuad(shared: Record<string, T.IUniform>) {
   const uniforms: Record<string, T.IUniform> = {
@@ -670,12 +672,12 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     window: { value: new T.Vector4(0, 0, 1, 1) },
     skyLight: { value: new T.Vector3() },
     sunLight: { value: new T.Vector3() },
-    // Haze per metre, cloud.
-    weather: { value: new T.Vector2() },
+    // Haze per metre, cloud, and mist on the ground.
+    weather: { value: new T.Vector3() },
     measured: { value: null },
   }
   const reading = `varying vec2 st;uniform sampler2D frame,paint,skyPart,sunPart,range;uniform highp sampler2D zBuffer;
-   uniform vec2 depth,weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
+   uniform vec2 depth;uniform vec3 weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
    const vec3 grey=vec3(.2126,.7152,.0722);
    float metres(vec2 at){
     return length(vec3(ray.xy*at+ray.zw,1.))/(depth.x*textureLod(zBuffer,at,0.).x+depth.y);
@@ -755,6 +757,11 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     if(gl_FragCoord.x>1.){gl_FragColor=vec4(open>3.?low/lows:vec3(0.),1.);return;}
     float middle=exp(sum/max(ground,1.)),bright=under(.88,ground,1.);
     float even=${look1('key')}/middle*pow(middle/.2,1.-${look1('adapt')});
+    // Where the sky shows, it holds the exposure down, as does a patch of sun.
+    if(open<.03*768.){
+     float print=min(${look1('print')}/bright,2.*${look1('print')}/under(.97,ground,1.));
+     even=pow(pow(even,4.)+pow(print,4.),.25);
+    }
     gl_FragColor=vec4(pow(pow(even,-4.)+pow(${look1('hold')}/bright,-4.),-.25),sky,0.,1.);
    }`,
     }),
@@ -775,7 +782,9 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     vec3 below=texelFetch(measured,ivec2(1,0),0).rgb;
     vec3 air=dot(below,grey)>0.?veiled(below/told.y)*.8:skyLight*(.62+.08*sunLight.g)*vec3(1.03,1.,.93);
     vec3 full=textureLod(frame,st,0.).rgb,c=full/told.y;
-    if(textureLod(zBuffer,st,0.).x>=1.)c=mix(air,veiled(c),exp(-weather.x*1500.));
+    // The drawn sky has the haze of a clear day in it already.
+    // Beside 136 plates our skies came out 18 of 255 too dark, but not the ones under full cloud.
+    if(textureLod(zBuffer,st,0.).x>=1.)c=(1.55-.55*smoothstep(.55,.9,weather.y))*mix(air,veiled(c),exp(-max(0.,weather.x-.00025)*1500.));
     else{
      vec3 p=textureLod(paint,st,0.).rgb;
      float far=metres(st);
@@ -785,6 +794,8 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      else if(max(p.r,max(p.g,p.b))<.03)c=max(p*light,c*1.08);
      else c=p*light;
      c=mix(air,c,exp(-weather.x*max(0.,far-60.)));
+     // Mist is lit by the shaded wood round it, as in renderer/air.ts.
+     c=mix(vec3(.80,.86,.90)*.25,c,exp(-weather.z*far*far/(far+30.)));
     }
     gl_FragColor=vec4(lookFilm(max(c,0.)*told.x),1.);
     #include <colorspace_fragment>
@@ -794,7 +805,13 @@ function plateQuad(shared: Record<string, T.IUniform>) {
   measure.frustumCulled = sheet.frustumCulled = false
   const screen = new T.OrthographicCamera()
   return {
-    show(renderer: T.WebGLRenderer, plate: LightPlate, paint: T.Texture, window: T.Vector4) {
+    show(
+      renderer: T.WebGLRenderer,
+      plate: LightPlate,
+      paint: T.Texture,
+      window: T.Vector4,
+      height: number,
+    ) {
       const { sun, sky } = dayLight(plate.up, plate.weather.cloud)
       uniforms.paint.value = paint
       uniforms.skyPart.value = plate.sky
@@ -803,7 +820,13 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       uniforms.window.value.copy(window)
       uniforms.skyLight.value.fromArray(sky)
       uniforms.sunLight.value.fromArray(sun)
-      uniforms.weather.value.set(plate.weather.haze, plate.weather.cloud)
+      // Haze lies low. This is its mean on the way down to the ground.
+      const rise = Math.max(height, 0.1) / hazeHeight
+      uniforms.weather.value.set(
+        (plate.weather.haze * (1 - Math.exp(-rise))) / rise,
+        plate.weather.cloud,
+        plate.weather.mist ?? 0,
+      )
       renderer.setRenderTarget(meter)
       renderer.render(measure, screen)
       renderer.setRenderTarget(null)

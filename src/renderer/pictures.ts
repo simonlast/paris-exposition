@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { file } from '../files.ts'
-import { again, arrive } from '../arrive.ts'
+import { again, arrive, few } from '../arrive.ts'
 
 // Where a picture came from, so that it can be had again. One that is still on its
 // way has no size yet. `level` says how often the version that arrived was halved,
@@ -69,13 +69,46 @@ export const nameOf = (url: string) =>
   url
     .replace(/^\.\//, '')
     .replace(/[?#].*/, '')
+    // While developing they stand under their folder.
+    .replace(/^(?:https?:\/\/[^/]+)?\/src\/(?:.*\/)?/, '')
     .replace(/^.*\/assets\/(.*)-[\w-]{8}(\.\w+)$|^assets\/(.*)-[\w-]{8}(\.\w+)$/, '$1$2$3$4')
+// The first view needs some pictures in full, but which can only be judged once the fair stands.
+// By then the line has been idle for seconds. So a build tells their names (tools/makeFirst.mjs),
+// and they come while the page builds, after all that it builds from. A name too many or too few
+// does no harm: every picture is still judged.
+let expected: { names: Set<string>; after: Promise<unknown> } | undefined
+const early = new Map<string, Promise<Blob | undefined>>()
+const aFew = few(8)
+/** Says which pictures the first view will need, and what has to come before them. */
+export function expectPictures(names: string[], after: Promise<unknown>) {
+  expected = { names: new Set(names), after: after.catch(() => {}) }
+}
+/** What the first view did ask for in full, by name. */
+export const askedFirst = new Set<string>()
+/** The first view has all it needs, so what came for nothing can go. */
+export function opened() {
+  expected = undefined
+  early.clear()
+}
+/** The full file of a picture, which may be here already. */
+export async function full(url: string) {
+  const name = nameOf(url)
+  const came = await early.get(name)
+  early.delete(name)
+  return came ?? packed(url)
+}
 /** The small version of a picture and what it stands for, if there is one. */
 export async function smallOf(url: string, flip: boolean) {
   const place = small?.places[nameOf(url)]
   const file = place && (await small!.file)
   if (!file) return
   const [at, length, level, width, height, colour] = place
+  const name = nameOf(url)
+  if (expected?.names.has(name) && !early.has(name))
+    early.set(
+      name,
+      expected.after.then(() => aFew(() => packed(url))).catch(() => undefined),
+    )
   const image = await decoded(file.slice(at, at + length, 'image/webp'), flip)
   return { image, width, height, level, colour: !!colour }
 }

@@ -14,6 +14,8 @@ import { visit } from './visit.mjs'
 
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_FIRST = '1'
+// So that the page asks for full pictures as a visitor's does (tools/smallPictures.mjs).
+process.env.SMALL_PICTURES = '1'
 const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
 const files = readdirSync(folder)
@@ -27,14 +29,17 @@ const of = digest(JSON.stringify(places))
 // come behind it. So a list that is kept tells each shape by its mark as well.
 const marks = new Map(library.named().map(([mark, where]) => [where[0], mark]))
 function translated(steps) {
-  const found = steps.flatMap(([, some, mark]) => {
+  // Two marks may tell of one shape, which then needs the steps of both.
+  const found = new Map()
+  for (const [, some, mark] of steps) {
     const where = mark && library.where(mark)
-    if (!where) return []
+    if (!where) continue
     const { begin } = readPieces(library.at(where).head)
-    return some.every((s) => s + 1 < begin.length) ? [[where[0], some]] : []
-  })
-  say(`The list of the Mac is of other shapes. ${found.length} of its ${steps.length} are here.`)
-  return new Map(found).size === found.length && found.length > 0.9 * steps.length ? found : undefined
+    if (some.every((s) => s + 1 < begin.length))
+      found.set(where[0], [...new Set([...(found.get(where[0]) ?? []), ...some])].sort((a, b) => a - b))
+  }
+  say(`The list of the Mac is of other shapes. ${found.size} of its ${steps.length} are here.`)
+  return found.size > 0.9 * steps.length ? [...found] : undefined
 }
 // Without a list a visitor waits several seconds longer, and nothing else tells.
 function missing(why) {
@@ -68,11 +73,11 @@ async function look() {
     const told = JSON.parse(readFileSync(kept))
     if (told.by && told.by !== by)
       return missing('The list of the first view was made otherwise, and is left out.')
-    if (told.of === of) return told.steps
-    return (
-      translated(told.steps) ??
-      missing('The list of the first view is of other shapes, and is left out.')
-    )
+    const { pictures } = told
+    if (told.of === of) return { steps: told.steps, pictures }
+    const steps = translated(told.steps)
+    if (steps) return { steps, pictures }
+    return missing('The list of the first view is of other shapes, and is left out.')
   }
   return await visit({
     module: '/tools/firstPage.js',
@@ -86,7 +91,7 @@ async function look() {
     fine: 2,
   })
 }
-const steps = await look()
+const { steps, pictures = [] } = (await look()) ?? {}
 // An older one would lie beside it, or be taken for it.
 rmSync(join(folder, 'first'), { recursive: true, force: true })
 if (steps) {
@@ -119,12 +124,13 @@ if (steps) {
       by,
       laid: laidAs(),
       file,
+      pictures,
       steps: steps.map(([head, some]) => [head, some, marks.get(head)]),
     }),
   )
   const many = steps.reduce((n, [, some]) => n + some.length, 0)
   say(
-    `${steps.length} shapes, ${many} steps, ${blocks.length} blocks, ${(all.length / 1e6).toFixed(1)} MB`,
+    `${steps.length} shapes, ${many} steps, ${blocks.length} blocks, ${pictures.length} pictures, ${(all.length / 1e6).toFixed(1)} MB`,
   )
 }
 process.exit()

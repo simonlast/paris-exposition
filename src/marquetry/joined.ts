@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
-import { probe } from './switches.ts'
+import { dull, probe } from './switches.ts'
 import type { Repeats } from './again.ts'
 import {
   aim,
@@ -781,6 +781,8 @@ function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
   }
   return g
 }
+/** Finishes that have a program to themselves, for timing. */
+const named = new WeakSet<T.Material>()
 /** Finds the pieces of a shape that was cut before. `places` has every matrix it stands with. */
 export type Find = (job: Job, places: () => number[]) => Ready | undefined
 type Places = (g: T.BufferGeometry) => number[]
@@ -1743,6 +1745,12 @@ export function* joining(
       const finish = finishOf(key, () =>
         finishFrom(material, table, copied, own, shared.get(key), sheet?.layout),
       )
+      // Finishes with the same shader share a program, and one colour is for one of them only.
+      if (dull.length && !named.has(finish)) {
+        named.add(finish)
+        const usual = finish.customProgramCacheKey.bind(finish)
+        finish.customProgramCacheKey = () => usual() + material.name
+      }
       let mesh = new T.Mesh(geometry, finish)
       if (copied) {
         const set = (mesh = new T.InstancedMesh(geometry, finish, 1))
@@ -2259,6 +2267,7 @@ export function* joining(
     const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)!
       const { moves, bends, cuts } = item.whole
+      const travels = !!(item.carried || item.refill)
       begins.push(copies.length)
       const each = item.versions ? 1 : item.whole.cuts.length
       const steps: Placed[] = []
@@ -2275,7 +2284,7 @@ export function* joining(
             for (let c = 0; c < 3; c++)
               most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[4 + c] ** 2 + rows[8 + c] ** 2))
             copies.push({
-              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends },
+              copy: { shape, base: Math.sign(base) * row, rows, most, moves, bends, travels },
               item: n,
             })
             continue
@@ -2486,7 +2495,9 @@ export function* joining(
       // sends fewer after them, or they pile up in one picture. Whoever draws no eye at all
       // gets shapes too.
       if (isEye(camera) || others > 20) {
-        store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
+        // A card that is held up takes nothing more in, and the page would stand still until it
+        // does. So shapes wait for it, and pictures go on with what is there.
+        if (!card || card.behind() < 48e6) store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
         others = 0
       } else others++
       pack()
