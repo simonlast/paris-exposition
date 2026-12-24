@@ -18,10 +18,10 @@ import { airAcross, airUp } from './shafts.ts'
 // down until one answers. tools/light/fine/layers.py writes them, a file for each square,
 // and squares come and go as one walks.
 
-// The list of all squares lies in public/light/fine/NAME. ?fine= without a name leaves the
-// stored light out, ?fine=NAME takes another one, for comparing.
+// The list of all squares lies in public/light/fine/NAME, and ?fine=NAME in the address takes it.
+// Nobody gets it without asking until its small dark squares and the patches in rooms are gone.
 export const fineName =
-  typeof location === 'undefined' ? '' : (new URLSearchParams(location.search).get('fine') ?? 'fair')
+  typeof location === 'undefined' ? '' : (new URLSearchParams(location.search).get('fine') ?? '')
 
 type Plan = {
   origin: number[]
