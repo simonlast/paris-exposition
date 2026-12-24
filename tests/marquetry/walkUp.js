@@ -86,6 +86,8 @@ const fronts = {
     wide: 4,
     dots: 1,
   },
+  // Too simple to be cut, so nothing here has a finer step. The whole view was black once.
+  'roof of plain panes': { ...pavilion('Monaco roof light'), upto: 36 },
   // Many thin shells, each of which covers part of every dot.
   'furs of a bridge shop': {
     async build(scene) {
@@ -185,10 +187,46 @@ const grey = (p) =>
   )
 
 export const names = Object.keys(fronts)
+// Any pavilion of the Cours by its name there, in plain paint: how its shapes get simpler.
+export const pavilions = async () => Object.keys((await import('../../src/cours/index.ts')).coursForms)
+function pavilion(name) {
+  const front = {
+    async build(scene) {
+      const { castForm } = await import('../../src/cours/index.ts')
+      const paint = new T.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.8,
+        side: T.DoubleSide,
+      })
+      const house = new T.Group()
+      for (const { geometry, matrix } of castForm(name)) {
+        const mesh = new T.Mesh(geometry, geometry.hasAttribute('color') ? paint : paint.clone())
+        mesh.material.vertexColors = geometry.hasAttribute('color')
+        mesh.applyMatrix4(matrix)
+        mesh.castShadow = mesh.receiveShadow = true
+        house.add(mesh)
+      }
+      house.updateMatrixWorld(true)
+      const box = new T.Box3().setFromObject(house)
+      const middle = box.getCenter(new T.Vector3())
+      for (const mesh of house.children) {
+        mesh.position.x -= middle.x
+        mesh.position.z -= box.max.z
+      }
+      house.rotation.y = -Math.PI / 2
+      scene.add(house)
+      front.to = Math.min(9, box.max.y)
+    },
+    at: [0, 0],
+    from: 0,
+    to: 9,
+    dots: 1,
+  }
+  return front
+}
 export async function run(name, distances, show) {
-  const front = fronts[name]
-  const [x, z] = front.at,
-    middle = (front.from + front.to) / 2
+  const front = fronts[name] ?? pavilion(name)
+  const [x, z] = front.at
   const open = async (plain) => {
     const it = await world(front, plain)
     const shown = await stage(document.createElement('canvas'), it, {
@@ -200,6 +238,7 @@ export async function run(name, distances, show) {
     await shown.ready
     return { ...shown, ...it, film: film(shown.renderer, plain ? (front.dots ?? 5) : 1) }
   }
+  let middle = 0
   const look = ({ camera }, away) => {
     camera.position.set(x - away, eye, z)
     camera.rotation.set(Math.atan2(middle - eye, away), -Math.PI / 2, 0)
@@ -207,6 +246,7 @@ export async function run(name, distances, show) {
   }
   const fine = await open(true),
     own = await open(false)
+  middle = (front.from + front.to) / 2
   fine.scene.traverse((o) => {
     if (!(o instanceof T.LOD)) return
     o.autoUpdate = false
@@ -221,11 +261,12 @@ export async function run(name, distances, show) {
       own.film(() => renderer.render(scene, camera))
       joined.done()
     }
-    for (let k = 0, still = 0; k < 60 && still < 3; k++) {
+    // Shadows come some thirty frames after the shapes that cast them.
+    for (let k = 0, still = 0; k < 160 && still < 3; k++) {
       draw()
       await own.over.idle()
       await wait()
-      still = joined.store().waits() || joined.told().rough ? 0 : still + 1
+      still = joined.store().waits() || joined.told().rough || joined.sunBehind() ? 0 : still + 1
     }
     draw()
     return own.read()
