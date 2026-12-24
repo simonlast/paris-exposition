@@ -15,6 +15,8 @@
   (`src/marquetry/blend.ts`, `reads.ts`).
 - The limbs of trees grow in workers while the pictures come (`src/limbs.ts`).
 - Boxes, facings and stretches of pictures are read from plain arrays, not through a new vector for each corner.
+- Which trees stand deep in a grove is asked of the neighbours in squares of 13 m, not of all trees. One field of pebbles
+  serves the three plasters that show it, where it was drawn twice.
 - To show that a scene is the same, write down each joined group: its shapes, boxes, counts, lists and shader text. Two
   runs are then compared as text. It found three groups whose empty boxes had changed.
 
@@ -25,5 +27,5 @@
 
 ## Open
 
-- The rest is a long tail: joining 4 s, pavilions 6 s, the promenade 2 s. The way out may be to keep the finished lists
+- The rest is a long tail: joining 3.4 s, pavilions 6 s, the promenade 2 s in a container. The way out may be to keep the finished lists
   from the build instead of building in the page.

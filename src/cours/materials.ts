@@ -599,7 +599,7 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   )
   // Lime thrown on by hand in thick clots, with dark pits between them, as on the village church.
   const spatter = finish(
-    { kind: 'thrown', map: pebbles(), scale: [1.4, 1.4], tone: [0.82, 0.3], relief: 2.2 },
+    { kind: 'thrown', map: pebbled, scale: [1.4, 1.4], tone: [0.82, 0.3], relief: 2.2 },
     { roughness: 0.96 },
   )
   const stone = render(1.7, 0, 1, 0.86)
