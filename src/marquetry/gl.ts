@@ -676,24 +676,25 @@ export async function glOver(
     if (!all) return true
     packing = undefined
     const off = work.judge(begin())
-    later.push(() =>
-      void off().then((off) => {
-        packs.tried++
-        if (!same()) return work.end()
-        if (!fine(off)) {
-          packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
-          return work.end()
-        }
-        rest()
-        const made = work.place(begin())
-        packs.pictures++
-        packs.bytes += weight(p) / 4
-        packs.saved += (weight(p) * 3) / 4
-        drop(p.gpu)
-        Object.assign(p, { gpu: made, format: made.format })
-        renew(p)
-        doomed.push({ destroy: work.end })
-      }),
+    later.push(
+      () =>
+        void off().then((off) => {
+          packs.tried++
+          if (!same()) return work.end()
+          if (!fine(off)) {
+            packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
+            return work.end()
+          }
+          rest()
+          const made = work.place(begin())
+          packs.pictures++
+          packs.bytes += weight(p) / 4
+          packs.saved += (weight(p) * 3) / 4
+          drop(p.gpu)
+          Object.assign(p, { gpu: made, format: made.format })
+          renew(p)
+          doomed.push({ destroy: work.end })
+        }),
     )
     return true
   }

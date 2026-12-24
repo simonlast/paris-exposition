@@ -322,7 +322,15 @@ export function blockPacker(device: GPUDevice, tries = 4) {
         const wide = Math.ceil(blocks(lw) / 16) * 16
         const rows = Math.max(4, Math.floor((1 << 18) / lw) & ~3)
         for (let y = 0; y < lh; y += rows)
-          regions.push({ level, layer, y, w: lw, h: Math.min(rows, lh - y), to: size + (y / 4) * wide, wide })
+          regions.push({
+            level,
+            layer,
+            y,
+            w: lw,
+            h: Math.min(rows, lh - y),
+            to: size + (y / 4) * wide,
+            wide,
+          })
         size += wide * blocks(lh)
       }
     const packed = device.createBuffer({ size: size * 16, usage: STORAGE | COPY_SRC })
