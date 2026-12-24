@@ -9,6 +9,8 @@
 // as one sheet, <folder>/<id>-around.jpg. It needs no details, and prints each place.
 // A place that is drawn already is skipped, and "all" stands for every comparison.
 // --gpu draws with a Mac's graphics card instead of in software, far faster.
+// With it the scene is drawn as the site does, with Marquetry; --old draws in the way before.
+// In software that takes a quarter of an hour and more, so only with --new.
 //
 // critique/details.json holds the details of each photograph: a name, what to check, and
 // a box as left, top, right and bottom in fractions of the picture. "walk" adds a view
@@ -22,6 +24,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path'
 import { comparisonViews, photoPath } from '../src/matches.ts'
 import { walkable, walkingEye } from '../src/model.ts'
+import { asTheSite } from './newWay.mjs'
 import { openStage, tidy } from './stage.mjs'
 
 const root = new URL('../', import.meta.url).pathname
@@ -89,6 +92,7 @@ const { page, close } = await openStage({
   height: 1300,
   gpu: args.includes('--gpu'),
   first: countRequests,
+  asSite: true,
 })
 const asked = () => page.evaluate(() => window.asked)
 const settled = async () => {
@@ -97,17 +101,20 @@ const settled = async () => {
     calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
   }
 }
-await page.evaluate(async () => {
-  const { start } = await import('/tools/locatePage.js')
-  window.locate = await start(window.view)
-})
+await page.evaluate(
+  async (first) => {
+    const { start } = await import('/tools/locatePage.js')
+    window.locate = await start(window.view, first)
+  },
+  asTheSite ? jobs[0]?.view : undefined,
+)
 await settled()
 await tidy(page)
 const draw = async (view, size, file) => {
   const take = () => page.evaluate(([v, l]) => window.locate(v, l), [view, size])
   let before = await asked(),
     r = await take()
-  for (let i = 0; i < 3 && before !== (await asked()); i++) {
+  for (let i = 0; i < 3 && !asTheSite && before !== (await asked()); i++) {
     before = await asked()
     await settled()
     r = await take()

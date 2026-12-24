@@ -2,17 +2,21 @@
 // each pixel is, so a point in the picture can be traced to a point in the scene.
 import * as T from 'three'
 import { world } from '../src/world.ts'
+import { renderWith } from '../src/marquetry/joined.ts'
 import { groundHeight } from '../src/model.ts'
 import { viewTarget } from '../src/renderer/viewTarget.ts'
+import { asJpeg, stills } from './newWayPage.js'
 
-export async function start(canvas) {
+// With `first`, a view, the scene is drawn as the site does, and locate() gives a promise.
+export async function start(canvas, first) {
   // The walk keeps its scene private. The renderer names it on every frame.
   let seen
   T.Object3D.prototype.onBeforeRender = function (renderer, scene) {
     if (this.isScene && this.children.length > 20) seen = { renderer, scene }
   }
   let eye
-  const draw = await world(canvas, (camera) => (eye = camera))
+  const still = first && (await stills(canvas, first, (camera) => (eye = camera)))
+  const draw = still ? undefined : await world(canvas, (camera) => (eye = camera))
   const read = (fragmentShader, uniforms) => {
     const quad = new T.Scene()
     const sheet = new T.Mesh(
@@ -27,7 +31,7 @@ export async function start(canvas) {
     )
     sheet.frustumCulled = false
     quad.add(sheet)
-    return (renderer, w, h, into) => {
+    const take = (renderer, w, h, into) => {
       const target = new T.WebGLRenderTarget(w, h, { type: T.FloatType, depthBuffer: false })
       renderer.setRenderTarget(target)
       renderer.render(quad, eye)
@@ -36,6 +40,7 @@ export async function start(canvas) {
       target.dispose()
       return into
     }
+    return Object.assign(take, { quad })
   }
   const depth = { value: null },
     unproject = { value: new T.Matrix4() },
@@ -92,6 +97,26 @@ export async function start(canvas) {
     near.dispose()
     return found
   }
+  // The same with Marquetry, whose card only answers later.
+  const pointsLater = async () => {
+    const { renderer, scene } = seen
+    const [w, h] = [canvas.width, canvas.height]
+    const near = new T.WebGLRenderTarget(w, h, { depthTexture: new T.DepthTexture(w, h) })
+    const plain = new T.MeshBasicMaterial({ side: T.DoubleSide })
+    renderer.setRenderTarget(near)
+    renderWith(renderer, scene, eye, plain)
+    depth.value = near.depthTexture
+    unproject.value.multiplyMatrices(eye.matrixWorld, eye.projectionMatrixInverse)
+    size.value.set(w, h)
+    const target = new T.WebGLRenderTarget(w, h, { type: T.FloatType, depthBuffer: false })
+    renderer.setRenderTarget(target)
+    renderer.render(places.quad, eye)
+    renderer.setRenderTarget(null)
+    const found = new Float32Array(w * h * 4)
+    await renderer.readRenderTargetPixelsAsync(target, 0, 0, w, h, found)
+    for (const one of [near.depthTexture, near, target, plain]) one.dispose()
+    return found
+  }
   const locate = (view, long) => {
     // A crop is one tile of a larger picture: width, height, x, y, w and h in its pixels.
     const { crop } = view
@@ -101,13 +126,20 @@ export async function start(canvas) {
     // With flat set, only the picture comes back.
     // With walk set, the view a visitor has from there, without a photograph's lens.
     const lens = view.walk ? undefined : view
+    const alone = view.walk || view.flat
+    if (still)
+      return still(view, lens, tile).then(async (drawn) => {
+        const picture = await asJpeg(drawn, 0.9)
+        return alone ? { picture } : { picture, ...told(view, await pointsLater()) }
+      })
     draw(view, 0, lens, tile)
     // A walk loads things as it goes, a photograph has all it needs at once.
     if (view.walk) draw(view, 0, lens, tile)
     const picture = canvas.toDataURL('image/jpeg', 0.9)
-    if (view.walk || view.flat) return { picture }
+    return alone ? { picture } : { picture, ...told(view, points()) }
+  }
+  const told = (view, found) => {
     const [w, h] = [canvas.width, canvas.height]
-    const found = points()
     // Three numbers a pixel, top row first.
     const flat = new Float32Array(w * h * 3)
     for (let y = 0; y < h; y++)
@@ -120,7 +152,7 @@ export async function start(canvas) {
     let text = ''
     for (let i = 0; i < bytes.length; i += 32768)
       text += String.fromCharCode(...bytes.subarray(i, i + 32768))
-    return { picture, points: btoa(text), w, h, ground: groundHeight(view.x, view.z) }
+    return { points: btoa(text), w, h, ground: groundHeight(view.x, view.z) }
   }
   return Object.assign(locate, { draw, points, eye: () => eye })
 }
