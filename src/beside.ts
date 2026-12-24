@@ -20,7 +20,8 @@ export async function unzipBeside(url: string): Promise<Uint8Array<ArrayBuffer>>
     worker.onerror = () => {
       for (const done of waiting.values()) done()
       waiting.clear()
-      rest()
+      worker?.terminate()
+      worker = undefined
     }
   }
   const id = ++asked
@@ -32,9 +33,14 @@ export async function unzipBeside(url: string): Promise<Uint8Array<ArrayBuffer>>
   // Where that failed, this thread tries itself, and says what is wrong.
   return bytes ?? unzip(url)
 }
-// Nobody else asks for a while, so let go of its memory.
+// It stays for whoever asks next, as a new one can't start while the page is busy. After
+// the opening nobody asks any more, so let go of its memory.
+let idle: ReturnType<typeof setTimeout> | undefined
 function rest() {
-  if (waiting.size) return
-  worker?.terminate()
-  worker = undefined
+  clearTimeout(idle)
+  idle = setTimeout(() => {
+    if (waiting.size) return
+    worker?.terminate()
+    worker = undefined
+  }, 30_000)
 }
