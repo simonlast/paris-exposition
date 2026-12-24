@@ -92,3 +92,13 @@ Our chestnuts carry 9 square metres of leaf over each square metre of ground. Tr
 - Grain shows most in deep shade, where the eye opens. The second filter (`settle`) stops at real edges of light and takes it off.
 - A picture on the card may be 8,192 rows tall and no more. Beyond that the store is silently not read.
 - Every sprinkle of sun between the leaves adds up to milk in the air. Only shafts a hand wide and more count.
+
+## Leaves, chosen 24 December, not built
+
+Each leaf already knows its own crown: four baked depths towards the sun (`beam`), its share of the sky, and a chance of its own that turns the depth into flecks. The live maps only tell it what stands outside that crown: `SUN_CLEAR` starts the lookup where the ray leaves it. That part changes slowly from leaf to leaf, so it needs no map of 198 MB:
+
+- **What is stored:** for cells of 28 cm through the crowns, how much of the sun gets past everything but the crown the cell lies in, and the sky and thrown back light there. Traced with the squares, loaded with them, beside the grid of the rays (`air.py`). Cells of a metre stand in farther off.
+- **Who reads it:** the vertex, once for each leaf at the place where it hangs, so wind moves the leaf and not its light. Its dots then read no shadow map at all, where they read five spots of one today.
+- **Flecks stay as they are**, from `beam` and the leaf's own chance.
+- **Then** both sun maps can go, once small plants read the light of the ground as grass does, and things that move get a small map of their own.
+- To check first: a crown half in the shade of a building, the grove from below, and neighbours that grow into each other.
