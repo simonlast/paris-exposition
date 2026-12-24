@@ -4,6 +4,7 @@ import * as T from 'three'
 import { stage } from '../../examples/marquetry/stage.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
 import { closeCity } from '../../src/kit.ts'
+import { keepFinest } from '../../src/renderer/finest.ts'
 import { boutiques } from '../../src/galerie/gallery.ts'
 import { bridgeCandelabra, candelabraSeats } from '../../src/bridgeCandelabrum.ts'
 
@@ -36,10 +37,12 @@ const fronts = {
   },
 }
 
-async function world({ build, at: [x, z] }) {
+async function world({ build, at: [x, z] }, whole) {
   const scene = new T.Scene()
   scene.background = new T.Color(0x9fc4e0)
   await build(scene)
+  // As the fair does.
+  if (!whole) keepFinest(scene)
   const plain = (color) => new T.MeshStandardMaterial({ color })
   const wall = new T.Mesh(new T.BoxGeometry(8, 6.8, 130), plain(0xb9b2a3))
   wall.position.set(x + 11, 3.6, z)
@@ -117,7 +120,7 @@ export async function run(name, distances, show) {
   const [x, z] = front.at,
     middle = (front.from + front.to) / 2
   const open = async (plain) => {
-    const it = await world(front)
+    const it = await world(front, plain)
     const shown = await stage(document.createElement('canvas'), it, {
       plain,
       show: false,

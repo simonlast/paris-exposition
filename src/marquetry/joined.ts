@@ -1621,9 +1621,11 @@ export function joinParts(
             copies.push(run.copies.length)
           }
         }
-        if (mesh.parent instanceof T.LOD) swaps.add(mesh.parent)
         const chain: T.Object3D[] = []
-        for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) chain.push(o)
+        for (let o: T.Object3D | null = mesh; o && o !== scene; o = o.parent) {
+          chain.push(o)
+          if (o instanceof T.LOD) swaps.add(o)
+        }
         items.push({
           mesh,
           chain,
