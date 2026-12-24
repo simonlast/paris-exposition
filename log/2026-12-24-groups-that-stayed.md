@@ -17,6 +17,12 @@ minutes, by some 10,000 regions of 125 KB on average. The page stayed level.
      picture that is gone, or that nobody asked for in 6,000 submits, are let go.
 - `tests/marquetry/comeAndGo.js`, part of `npm run check:webgpu`: a wall with another picture in each of
   240 frames keeps 21 groups at most instead of 240, and looks right.
+- A profile of the live site along the Cours showed two more wastes in the lists that repeat draws
+  (`again.ts`). When a picture was replaced, a repeated draw made a group of its own, and once its turn came
+  to be drawn the usual way it got the shared one, so its list was written down twice. Both take the shared
+  one now (`boundBy`). And one new draw sent the numbers of all draws to the card again; now only its own go.
+  The page sent 4 to 8 MB of numbers a picture there. The gain on the Mac is not measured, and small: both
+  calls that send took 5 % of the page's own time.
 
 ## Open
 

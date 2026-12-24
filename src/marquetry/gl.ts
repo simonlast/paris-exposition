@@ -1656,16 +1656,30 @@ export async function glOver(
       way.bound.used = epoch
       return way.bound
     }
-    if (++p.bounds > 4000) {
-      p.bounds = 0
-      p.ways = { next: new Map() }
-    }
     const reads = p.pictures.map(({ name, type, kind, shadow }) => {
       const t = units[p.units.get(name)!][kind]
       const fits =
         t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
       return readOf(fits ? t : blankOf(kind, type), shadow)
     })
+    return boundBy(p, reads)
+  }
+  /** The one group of a program for these pictures, also for draws that repeat. */
+  function boundBy(p: Program, reads: Read[]): Bound {
+    let way = p.ways
+    for (const { id } of reads) {
+      let next = way.next.get(id)
+      if (!next) way.next.set(id, (next = { next: new Map() }))
+      way = next
+    }
+    if (way.bound) {
+      way.bound.used = epoch
+      return way.bound
+    }
+    if (++p.bounds > 4000) {
+      p.bounds = 0
+      p.ways = { next: new Map() }
+    }
     const how = reads.map((r) => r.type + ',').join('')
     return (way.bound = { how, howId: numberOf(how), group: groupOf(p, how, reads), used: epoch })
   }
@@ -2057,7 +2071,7 @@ export async function glOver(
         if (reads.every(({ id }, i) => id === pictures[i].id)) return true
         if (reads.map((r) => r.type + ',').join('') !== how) return false
         reads.forEach(({ id }, i) => (pictures[i].id = id))
-        again.pictures = groupOf(p, how, reads)
+        again.pictures = boundBy(p, reads).group
         return true
       },
     }
