@@ -4,6 +4,7 @@
 // kept, then cut again. Any mix of steps chosen by `cut` therefore closes
 // without a gap. After Karis, Stubbe and Wihlidal, "Nanite: A Deep Dive",
 // SIGGRAPH 2021, with meshoptimizer doing the cutting and simplifying.
+import { unlike } from './likeness.ts'
 import { MeshoptClusterizer, MeshoptSimplifier } from 'meshoptimizer'
 
 export const ready = Promise.all([MeshoptClusterizer.ready, MeshoptSimplifier.ready])
@@ -12,6 +13,12 @@ const triangles = 512
 const together = 4
 // A shape is not simplified below this.
 const least = 48
+// How far off a step may be, as a share of how large the shape is, before it counts as rough. A
+// rough one is right for a handful of dots, but it also stands there while finer ones are on
+// their way. So it has to look like the shape and may not reach beyond it.
+const likeness = 0.1
+// Steps are compared with what they stand for from this many triangles down.
+const plenty = 2048
 // A plant far away covers a handful of dots, and there may be a hundred thousand of them. How
 // far off its steps are is measured in pictures (measure.ts), so it may go on to this.
 export const fewest = 6
@@ -28,6 +35,8 @@ export type Clusters = {
   step: Int32Array
   /** Ball and error of each step: x, y, z, radius, error. */
   steps: Float32Array
+  /** How unlike the shape each step has become, as a share of what one sees of it. */
+  unlike: Float32Array
   /** Pieces that each step replaces: where they begin in `from`, one more than there are steps. */
   begin: Uint32Array
   from: Uint32Array
@@ -41,7 +50,8 @@ export type Clusters = {
 }
 
 type Piece = { index: Uint32Array; ball: number[]; step: number; replaced: boolean }
-type Step = { ball: number[]; error: number; from: Piece[] }
+// `off` is how unlike the shape it is by now, over all the steps it was made by.
+type Step = { ball: number[]; error: number; off: number; from: Piece[] }
 
 // The vertices of a shape and those that its simpler steps add.
 class Vertices {
@@ -586,6 +596,50 @@ function thin(
   return { index: new Uint32Array(out), error }
 }
 
+// Whether two sets of triangles have the same edge all round, so that either fits beside the same
+// neighbours.
+function sameEdge(a: Uint32Array, b: Uint32Array, place: Uint32Array) {
+  const open = new Map<number, number>()
+  const count = (index: Uint32Array, by: number) => {
+    for (let t = 0; t < index.length; t += 3)
+      for (let k = 0; k < 3; k++) {
+        const from = place[index[t + k]],
+          to = place[index[t + ((k + 1) % 3)]]
+        const edge = Math.min(from, to) * place.length + Math.max(from, to)
+        open.set(edge, (open.get(edge) ?? 0) + (from < to ? by : -by))
+      }
+  }
+  count(a, 1)
+  count(b, -1)
+  for (const n of open.values()) if (n) return false
+  return true
+}
+
+/** Simpler by moving all corners of a cell to one of them. That keeps the bulk of a shape. */
+function gathered(whole: Uint32Array, goal: number, held: Uint8Array, position: Float32Array) {
+  const own = new Map<number, number>()
+  const index = whole.map((v) => {
+    if (!own.has(v)) own.set(v, own.size)
+    return own.get(v)!
+  })
+  const from = [...own.keys()]
+  const places = new Float32Array(3 * from.length)
+  from.forEach((v, i) => places.set(position.subarray(3 * v, 3 * v + 3), 3 * i))
+  const [less, error] = MeshoptSimplifier.simplifySloppy(
+    index,
+    places,
+    3,
+    Uint8Array.from(from, (v) => held[v]),
+    goal,
+    1,
+  )
+  const simpler: Simpler = {
+    index: Uint32Array.from(less, (i) => from[i]),
+    error: error * MeshoptSimplifier.getScale(places, 3),
+  }
+  return simpler
+}
+
 // The mean of some numbers over the surface, for each loose part and for all of one sort.
 function meansOf({ bits }: Bits, index: Uint32Array, { position, extra, size }: Vertices) {
   const own = new Map<Bit, Float64Array>()
@@ -690,6 +744,8 @@ export function clusters(
     replaced: false,
   }))
   const all = [...level]
+  // Leaves are too many for anyone to follow one, and are measured in pictures.
+  const rough = massed ? Infinity : likeness * around(level.map(({ ball }) => ball))[3]
   while (level.length > 1 || level[0].index.length > 3 * until) {
     const joined = groups(level, place)
     // A place used by two groups must stay where it is.
@@ -820,6 +876,30 @@ export function clusters(
           }
         }
       }
+      let off = Math.max(0, ...parts.map(({ step }) => steps[step]?.off ?? 0))
+      const small = !massed && whole.length <= 3 * plenty
+      if (enough(best) && (best.error > rough || small)) {
+        const plain = simplify(whole, bits, goal),
+          cells = gathered(whole, goal, held, position)
+        // Parts that grew too far are larger by now than any that was there.
+        const among = [...(best.error > rough ? [] : [best]), plain, cells].filter(
+          (one) => enough(one) && (one !== cells || sameEdge(whole, cells.index, place)),
+        )
+        const shown = among.map((one) =>
+          one === best && best.of ? swell(best.of, whole, one.index, vertices, massed) : one.index,
+        )
+        // Growing adds places, so the list of them is only whole by now.
+        const each = unlike(whole, vertices.position, shown)
+        const closest = Math.min(...each)
+        const nearest = among[each.indexOf(closest)] ?? plain
+        if (small && among.length) off += closest
+        if (nearest !== best)
+          best = {
+            ...nearest,
+            of: undefined,
+            error: Math.max(nearest.error, Math.min(best.error, rough)),
+          }
+      }
       if (mayThin && best.of && enough(best))
         best.index = swell(best.of, whole, best.index, vertices, massed)
       if (mixes && enough(best))
@@ -838,6 +918,7 @@ export function clusters(
       const made = steps.push({
         ball: around(parts.map(({ ball }, i) => before[i]?.ball ?? ball)),
         error: Math.max(error, ...before.map((step) => step?.error ?? 0)),
+        off,
         from: parts,
       })
       for (const part of parts) part.replaced = true
@@ -856,6 +937,7 @@ export function clusters(
     ball: Float32Array.from(all.flatMap(({ ball }) => ball)),
     step: Int32Array.from(all, ({ step }) => step),
     steps: Float32Array.from(steps.flatMap(({ ball, error }) => [...ball, error])),
+    unlike: Float32Array.from(steps, ({ off }) => off),
     begin: new Uint32Array(steps.length + 1),
     from: Uint32Array.from(steps.flatMap(({ from }) => from.map((piece) => number.get(piece)!))),
     top: Uint32Array.from(all.keys()).filter((i) => !all[i].replaced),
@@ -872,6 +954,26 @@ export function clusters(
   })
   steps.forEach(({ from }, i) => (out.begin[i + 1] = out.begin[i] + from.length))
   return out
+}
+
+/** How far any step reaches beyond the box of the whole shape, as a share of how large that is. */
+export function beyond({ index, first, count, step, stand, like }: Clusters, position: Float32Array) {
+  const given = position.length / 3
+  const lo = [Infinity, Infinity, Infinity],
+    hi = [-Infinity, -Infinity, -Infinity]
+  const each = (whole: boolean, does: (at: number, k: number) => void) =>
+    first.forEach((from, i) => {
+      if (step[i] < 0 !== whole) return
+      for (const v of index.subarray(from, from + count[i]))
+        for (let k = 0; k < 3; k++) does(v < given ? position[3 * v + k] : stand[3 * (v - given) + k], k)
+    })
+  each(true, (at, k) => {
+    lo[k] = Math.min(lo[k], at)
+    hi[k] = Math.max(hi[k], at)
+  })
+  let far = 0
+  if (like.length) each(false, (at, k) => (far = Math.max(far, lo[k] - at, at - hi[k])))
+  return far / (Math.hypot(...lo.map((n, k) => hi[k] - n)) || 1)
 }
 
 /**

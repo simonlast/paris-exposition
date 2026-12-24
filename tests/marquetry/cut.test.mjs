@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { clusters, cut, ready } from '../../src/marquetry/cut.ts'
+import { beyond, clusters, cut, ready } from '../../src/marquetry/cut.ts'
+import { likely } from '../../src/marquetry/file.ts'
 import { chosen, measured } from '../../src/marquetry/measure.ts'
 
 await ready
@@ -287,4 +288,41 @@ test('Petals only make room for petals, and steps are as far off as they look', 
     assert.ok(Math.abs(l / leaves - 1) < 0.1, `${l / leaves} of the leaves`)
     assert.ok(Math.abs(q / petals - 1) < 0.1, `${q / petals} of the petals`)
   }
+})
+
+test('What always stays of loose houses still stands where they stood', () => {
+  const box = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i & 1, (i >> 1) & 1, i >> 2])
+  const sides = [
+    0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3,
+    7, 5,
+  ]
+  const position = [],
+    index = []
+  for (let i = 0; i < 20; i++)
+    for (let j = 0; j < 20; j++) {
+      const high = 8 + ((7 * i + 11 * j) % 9)
+      index.push(...sides.map((v) => v + position.length / 3))
+      for (const [x, y, z] of box) position.push(20 * i + 12 * x, high * y, 20 * j + 12 * z)
+    }
+  const places = new Float32Array(position)
+  const houses = clusters(places, new Uint32Array(index), new Float32Array(0), [])
+  assert.ok(beyond(houses, places) < 0.1, `reaches ${beyond(houses, places)} beyond`)
+  // The steps that no longer look like it are never all that there is.
+  const gone = houses.unlike.map((off) => +(off > likely))
+  const replaced = new Set()
+  gone.forEach((rough, s) => {
+    if (!rough)
+      for (const i of houses.from.subarray(houses.begin[s], houses.begin[s + 1])) replaced.add(i)
+  })
+  const least = [...houses.first.keys()].filter((i) => !gone[houses.step[i]] && !replaced.has(i))
+  const corners = least.flatMap((i) => [
+    ...houses.index.subarray(houses.first[i], houses.first[i] + houses.count[i]),
+  ])
+  assert.ok(corners.length <= index.length / 2, `${corners.length} of ${index.length}`)
+  // Seen from above, something stands in nearly every part of the town.
+  const parts = new Set()
+  const at = (v, k) =>
+    v < places.length / 3 ? places[3 * v + k] : houses.stand[3 * v - places.length + k]
+  for (const v of corners) parts.add(Math.floor(at(v, 0) / 100) + ',' + Math.floor(at(v, 2) / 100))
+  assert.ok(parts.size >= 14, `${parts.size} of 16 parts`)
 })
