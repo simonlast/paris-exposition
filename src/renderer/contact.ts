@@ -609,7 +609,7 @@ export function contactPass() {
       })
       steady.reset()
       dazzled = false
-      plated.show(renderer, plate.light, bare.texture, plate.window)
+      plated.show(renderer, plate.light, bare.texture, plate.window, camera.position.y)
       return
     }
     probe?.begin('contact', gl)
@@ -659,6 +659,8 @@ export const heldSky = (out = walkSky) => (fineName ? T.MathUtils.lerp(out, 1, h
 
 const look1 = (name: 'key' | 'adapt' | 'hold' | 'print') => globalLook[name].toFixed(5)
 
+// Metres above the river at which haze has thinned to a third.
+const hazeHeight = 250
 // Lays the traced light of a photograph on the bare paint, with its haze, exposure and film.
 function plateQuad(shared: Record<string, T.IUniform>) {
   const uniforms: Record<string, T.IUniform> = {
@@ -800,7 +802,13 @@ function plateQuad(shared: Record<string, T.IUniform>) {
   measure.frustumCulled = sheet.frustumCulled = false
   const screen = new T.OrthographicCamera()
   return {
-    show(renderer: T.WebGLRenderer, plate: LightPlate, paint: T.Texture, window: T.Vector4) {
+    show(
+      renderer: T.WebGLRenderer,
+      plate: LightPlate,
+      paint: T.Texture,
+      window: T.Vector4,
+      height: number,
+    ) {
       const { sun, sky } = dayLight(plate.up, plate.weather.cloud)
       uniforms.paint.value = paint
       uniforms.skyPart.value = plate.sky
@@ -809,7 +817,12 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       uniforms.window.value.copy(window)
       uniforms.skyLight.value.fromArray(sky)
       uniforms.sunLight.value.fromArray(sun)
-      uniforms.weather.value.set(plate.weather.haze, plate.weather.cloud)
+      // Haze lies low. This is its mean on the way down to the ground.
+      const rise = Math.max(height, 0.1) / hazeHeight
+      uniforms.weather.value.set(
+        (plate.weather.haze * (1 - Math.exp(-rise))) / rise,
+        plate.weather.cloud,
+      )
       renderer.setRenderTarget(meter)
       renderer.render(measure, screen)
       renderer.setRenderTarget(null)

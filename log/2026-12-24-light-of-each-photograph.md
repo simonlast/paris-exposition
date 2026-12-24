@@ -23,6 +23,7 @@
 - Dots that a stretch of kerb or a joint closes in from behind by less than half a metre got no light at all and stood as black strips (753). They start again from outside that surface.
 - The bridge's four pylons came out ready lit and kept the old light: a local `smoke` in the soot of `src/pylon.ts` hid the shared `smoke` that asks for bare paint. A finish must not name anything of its own `smoke`.
 - A hosted Mac now and then hands out an empty drawing (6 of some 280). The tool throws it away and `--missing` draws it again.
+- Haze lies low: the haze of a photograph is now its mean on the way from the lens to the ground, thinned to a third 250 m up. Taken from 660 m with the haze of the street, D-117_0035 was a blue veil.
 - Measured over 67 photographs with leaves: walls and ground have the same middle tone as in the plates (.56 and .57), leaves are darker than there (.20 against .37), as haze and faded plates lift them. So leaves need no darkening.
 
 ## Did not work
