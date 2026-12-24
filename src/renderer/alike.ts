@@ -370,11 +370,18 @@ function convert(a: Numbers, data: Float32Array | Int16Array, size: number) {
     if (step !== 1) longest = 1
   }
   const held = Math.min(own, size)
-  for (let from = 0, to = 0; from < end; from += own, to += size)
-    for (let k = 0; k < held; k++) {
-      const v = (step === 1 ? array[from + k] : Math.max(array[from + k] / step, -1)) / longest
-      data[to + k] = whole ? Math.round(v * 32767) : v
-    }
+  // Each case has a loop of its own, as this runs over tens of millions of numbers.
+  if (!whole)
+    for (let from = 0, to = 0; from < end; from += own, to += size)
+      for (let k = 0; k < held; k++)
+        data[to + k] = step === 1 ? array[from + k] : Math.max(array[from + k] / step, -1)
+  else if (step === 1)
+    for (let from = 0, to = 0; from < end; from += own, to += size)
+      for (let k = 0; k < held; k++) data[to + k] = Math.round((array[from + k] / longest) * 32767)
+  else
+    for (let from = 0, to = 0; from < end; from += own, to += size)
+      for (let k = 0; k < held; k++)
+        data[to + k] = Math.round(Math.max(array[from + k] / step, -1) * 32767)
 }
 
 // Bring the vertices of one program to one format. Two geometries may share an

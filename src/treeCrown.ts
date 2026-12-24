@@ -1229,11 +1229,15 @@ export function plantCrowns(
     }
     return sides.size === 6
   }
-  const deep = (t: Planting) =>
-    all.reduce(
-      (n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10),
-      0,
-    ) > 7 && closed(t)
+  const deep = (t: Planting) => {
+    let beside = 0
+    for (const o of all) {
+      const x = o.x - t.x,
+        z = o.z - t.z
+      if (Math.abs(x) < 9 && Math.abs(z) < 10 && Math.hypot(x, z) < 10 && ++beside > 7) return closed(t)
+    }
+    return false
+  }
   const forms = grown.flatMap((tree, form) => {
     if (!rows[form].length) return []
     const { count } = tree
