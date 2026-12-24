@@ -26,6 +26,16 @@ const at = (ref: string): [number, number] => {
   return [x, z]
 }
 export const japanSite = { x: 28.3, z: -93.1 }
+// The garden's bamboo paling: two bundles of canes stand at the second and third corner,
+// with a low gate between them. Measured on A45712S as far as x = 17, then inferred.
+export const paling: [number, number][] = [
+  [12.2, 2.75],
+  [14.95, 3.25],
+  [17.2, 4],
+  [19.5, 3.4],
+  [22.4, 1.2],
+  [25.6, -0.8],
+]
 // The foot of its flag mast. See src/flags/stray.ts.
 export const japanMast = { x: 17.2, z: -101.75 }
 // Metres on the ground for one unit of each model. The fits left size and
@@ -190,14 +200,7 @@ function sweden(x: number, z: number, pad: number) {
 function japan(x: number, z: number, pad: number) {
   if (box(x, z, -5.15, 4.46, -9.8, 4.35, pad) || box(x, z, 4.4, 12, -11.9, 2.2, pad)) return true
   // Bamboo paling along the garden, taken as straight between its corners.
-  const line = [
-    [4.46, 4.2],
-    [11.4, 2.3],
-    [13.4, 1.1],
-    [16, 0.1],
-    [21, -0.5],
-    [25.6, -0.8],
-  ]
+  const line = [[4.46, 4.2], ...paling]
   if (x < 4.46 - pad || x > 25.7 + pad || z < -12 - pad) return false
   const u = Math.min(25.6, Math.max(4.46, x))
   const i = Math.max(
