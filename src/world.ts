@@ -112,7 +112,7 @@ async function preparePhotographs(over: Awaited<ReturnType<typeof openCard>>) {
   for (const name of Object.keys(kept.shaders))
     if (!over.shaders.has(name)) over.shaders.set(name, read(name)!)
   learn(answersOf(kept))
-  if (kept.ahead) await over.makes.ahead(kept.ahead, read, 4)
+  if (kept.ahead) await over.makes.ahead(kept.ahead, (name) => over.shaders.get(name), 4)
 }
 
 export async function world(

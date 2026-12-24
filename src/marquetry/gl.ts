@@ -9,6 +9,7 @@ import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { once as answered } from './told.ts'
+import { shelfOfTexts, type Text } from './texts.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
 /** Gives the WGSL of a stage, at once if it is known already. */
@@ -148,7 +149,10 @@ type Program = {
   shaders: Shader[]
   asked: Map<string, number>
   about?: Reflection
-  sources: string[]
+  /** What it was written as: corners, then dots. */
+  sources: Text[]
+  /** Which pictures its dots write to. */
+  writes: Set<number>
   stages: Map<string, Code>
   data: { f: Float32Array; i: Int32Array; b: Uint8Array; dirty: boolean }[]
   /** Where its numbers are in the ring, and how much room they may take. */
@@ -170,7 +174,8 @@ type Program = {
   loose?: GPUBindGroup
   failed?: string
 }
-type Shader = { type: number; text: string }
+type Shader = { type: number; text: Text }
+const noText: Text = { read: () => '' }
 
 const C: Any = {}
 if (typeof WebGL2RenderingContext !== 'undefined')
@@ -288,6 +293,7 @@ export async function glOver(
   })
   device.addEventListener('uncapturederror', (e) => once((e as GPUUncapturedErrorEvent).error.message))
   const makes = bench(device, once)
+  const texts = shelfOfTexts()
   const { shader, group: groupLayout, layout: pipelineLayout } = makes
   const prepared = known ? makes.ahead(known.ways, known.text) : Promise.resolve()
   const has = (f: string) => device.features.has(f as GPUFeatureName)
@@ -1084,10 +1090,15 @@ export async function glOver(
     return { ...JSON.parse(about), wgsl }
   }
   function link(p: Program) {
-    const [vertex, fragment] = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
+    const kept = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
       (t) => p.shaders.find((x) => x.type === t)!.text,
     )
-    p.sources = [vertex, fragment]
+    const [vertex, fragment] = kept.map((text) => text.read())
+    p.sources = kept
+    p.writes = new Set(
+      [...fragment.matchAll(/layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*out/g)].map((m) => +m[1]),
+    )
+    if (!p.writes.size) p.writes.add(0)
     const { wgsl, reflection, holes } = translated(vertex, fragment)
     p.about = reflection
     p.holes = holes
@@ -1139,6 +1150,7 @@ export async function glOver(
       ],
     })
   }
+  const textsOf = (p: Program) => p.sources.map((text) => text.read()) as [string, string]
   // A stage that is only needed for some draws.
   // `text` hangs on the sources, on the key and on `also`.
   function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl, also = '') {
@@ -1146,7 +1158,7 @@ export async function glOver(
     if (found) return found
     const stage = key === 'cover' ? 'fragment' : 'vertex'
     let wgsl: string | undefined
-    const [name] = answered([key, also, ...p.sources].join('\n// and\n'), () => {
+    const [name] = answered([key, also, ...textsOf(p)].join('\n// and\n'), () => {
       const written = text()
       wgsl = compile(written, stage)
       return [nameOf(written, stage)]
@@ -1159,7 +1171,7 @@ export async function glOver(
     extra(
       p,
       'cover',
-      () => toVulkan(p.sources[0], p.sources[1], new Set(), true).stages[1],
+      () => toVulkan(...textsOf(p), new Set(), true).stages[1],
       (wgsl) => wgsl.replace(/@location\(15\)( @interpolate\([^)]*\))?/, '@builtin(sample_mask)'),
     )
   let forNames: Names | undefined
@@ -1169,8 +1181,7 @@ export async function glOver(
       p,
       'bare ' + cast,
       () =>
-        toVulkan(p.sources[0], p.sources[1], new Set(cast), false, names().counts ? 'counted' : 'pulled')
-          .stages[0],
+        toVulkan(...textsOf(p), new Set(cast), false, names().counts ? 'counted' : 'pulled').stages[0],
       undefined,
       String(names().counts),
     )
@@ -1178,7 +1189,7 @@ export async function glOver(
     extra(
       p,
       'numbered ' + cast,
-      () => toVulkan(p.sources[0], p.sources[1], new Set(cast), false, 'numbered').stages[0],
+      () => toVulkan(...textsOf(p), new Set(cast), false, 'numbered').stages[0],
     )
   // For corners that the card has picked from a draw with copies (shows.ts).
   const takenStage = (p: Program, { layout, from }: Feed, shift?: number) => {
@@ -1199,13 +1210,11 @@ export async function glOver(
     return extra(
       p,
       'taken ' + shift + JSON.stringify([...reads]),
-      () =>
-        toVulkan(p.sources[0], p.sources[1], new Set(), false, undefined, true, { shift, reads })
-          .stages[0],
+      () => toVulkan(...textsOf(p), new Set(), false, undefined, true, { shift, reads }).stages[0],
     )
   }
   const vertexStage = (p: Program, cast: string[]) =>
-    extra(p, cast.join(), () => toVulkan(p.sources[0], p.sources[1], new Set(cast)).stages[0])
+    extra(p, cast.join(), () => toVulkan(...textsOf(p), new Set(cast)).stages[0])
 
   // ---------------------------------------------------------------- attributes
   const card = GPUBufferUsage
@@ -2118,10 +2127,7 @@ export async function glOver(
         : { operation: op, srcFactor: name(s.blend[2 * i]), dstFactor: name(s.blend[2 * i + 1]) }
     }
     const writes = s.mask.reduce((n, m, i) => n + (m ? 1 << i : 0), 0)
-    const written = new Set(
-      [...p.sources[1].matchAll(/layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*out/g)].map((m) => +m[1]),
-    )
-    if (!written.size) written.add(0)
+    const written = p.writes
     const covers = samples > 1 && on.has(C.SAMPLE_ALPHA_TO_COVERAGE) && !!colors[0]
     const keepsOpacity = covers && channels(colors[0]!.picture.format) === 4
     const vertex =
@@ -2954,9 +2960,9 @@ export async function glOver(
     vertexAttribIPointer: (i: number, size: number, type: number, stride: number, offset: number) =>
       pointer(i, size, type, false, stride, offset, true),
 
-    createShader: (type: number): Shader => ({ type, text: '' }),
-    shaderSource: (x: Shader, text: string) => void (x.text = text),
-    getShaderSource: (x: Shader) => x.text,
+    createShader: (type: number): Shader => ({ type, text: noText }),
+    shaderSource: (x: Shader, text: string) => void (x.text = texts.keep(text)),
+    getShaderSource: (x: Shader) => x.text.read(),
     compileShader: none,
     deleteShader: none,
     getShaderParameter: () => true,
@@ -2967,6 +2973,7 @@ export async function glOver(
         shaders: [],
         asked: new Map(),
         sources: [],
+        writes: new Set(),
         stages: new Map(),
         data: [],
         units: new Map(),

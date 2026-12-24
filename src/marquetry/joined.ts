@@ -561,6 +561,7 @@ const writerOf = (a: Listed) =>
 const e = new T.Matrix4(),
   ball = new T.Sphere(),
   round = new T.Box3(),
+  nowhere = new T.Box3(),
   middle = new T.Vector3()
 function copyBox(shape: T.Box3, array: ArrayLike<number>, i: number) {
   return boxMoved(shape, e.fromArray(array, i * 16), new T.Box3())
@@ -2308,6 +2309,11 @@ export function* joining(
     if (probe?.plain !== undefined) group.all ??= group.items
     group.items = group.items.filter(({ whole }) => !laid.has(whole))
     group.bounds = undefined
+    // A scene has half a million of these boxes, and nobody asks for them any more.
+    if (!group.all) {
+      if (group.items.length) for (const { from, to } of mine) group.boxes.fill(nowhere, from, to)
+      else Object.assign(group, { boxes: [], ...listsOf([], [], []) })
+    }
     // Most are left with nothing. They would still be asked in every frame.
     if (made.number !== undefined && !group.items.length && !group.all) {
       shown.delete(group)
