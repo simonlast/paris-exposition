@@ -3,6 +3,7 @@ import { arrive } from '../arrive.ts'
 import bounceGrid from '../bounceGrid.json' with { type: 'json' }
 import type { FineSquare } from './fine.worker.ts'
 import { file } from '../files.ts'
+import { loadCrowns } from './crownSun.ts'
 import { rows } from './rows.ts'
 import { airAcross, airUp } from './shafts.ts'
 
@@ -35,6 +36,8 @@ type Plan = {
   /** Where the files are if not beside this list. There each is named by what is in it. */
   home?: string
   names?: string[]
+  /** The sun on the leaves of every tree (crownSun.ts). */
+  crowns?: string
 }
 let plan: Plan | undefined
 
@@ -91,6 +94,12 @@ export const airSpan = [4 * airAcross * airCell, airUp * airCell, 4 * airAcross 
 export let sunlitAir: { lo: number[]; size: number[]; map: T.Data3DTexture } | undefined
 
 const home = () => './light/fine/' + fineName
+// The home answers only to the site's own address. Elsewhere tools/lightHome.mjs hands it on.
+const base = () => {
+  const away = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+  const from = plan?.home ? (away ? './light/home/' : plan.home) : home() + '/'
+  return new URL(from, location.href).href
+}
 export async function loadFine() {
   if (!fineName) return
   const list = await arrive(file(home() + '/fine.json'))
@@ -99,6 +108,10 @@ export async function loadFine() {
   fineUniforms.fineIndex.value = picture(indexSize, T.RGBAIntegerFormat, 'RGBA32UI', true)
   fineUniforms.fineTiles.value = picture(lightSize, T.RGFormat, 'RG8')
   fineUniforms.fineMore.value = picture(moreSize, T.RGBAFormat, 'RGBA8')
+  if (plan.crowns)
+    void loadCrowns(base() + plan.crowns + '.fine').catch((error) =>
+      console.warn('The light of the trees is missing', error),
+    )
   if (!plan.squares.some(([layer]) => layer === 3)) return
   const size = 4 * airAcross
   const map = new T.Data3DTexture(new Uint8Array(size * airUp * size), size, airUp, size)
@@ -284,10 +297,6 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     })
     held.set(key(data.at), one)
   }
-  // The home answers only to the site's own address. Elsewhere tools/lightHome.mjs hands it on.
-  const away = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-  const from = plan.home ? (away ? './light/home/' : plan.home) : home() + '/'
-  const base = new URL(from, location.href).href
   const names = new Map(squares.map((s, i) => [key(s.slice(0, 3)), plan!.names?.[i]]))
   return {
     /** Before each frame. Sends at most about a megabyte, or all of it at once behind the poster. */
@@ -323,7 +332,7 @@ export function fineWalk(renderer: T.WebGLRenderer) {
         for (const at of now) {
           asked.add(key(at))
           const name = names.get(key(at)) ?? at.join('-').replace(/^3-/, 'air-')
-          worker.postMessage({ at, url: `${base}${name}.fine`, row: indexSize[0] })
+          worker.postMessage({ at, url: `${base()}${name}.fine`, row: indexSize[0] })
         }
       }
       for (const one of held.values())

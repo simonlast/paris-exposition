@@ -2,6 +2,8 @@ import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { closeCity, reflectedCity } from './kit.ts'
 import { lampShadow } from './bridgeLights.ts'
+import { crownBlock, crownSun, crownSunGLSL, whenCrowns } from './renderer/crownSun.ts'
+import { fineName, fineUniforms } from './renderer/fine.ts'
 import { onlyOnCard } from './renderer/pictures.ts'
 import { staysIn } from './renderer/joined.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
@@ -722,6 +724,11 @@ varying vec3 vCrown;
 varying float vBeam;
 varying vec2 vFar;
 varying float vExit;
+#ifdef CROWN_SUN
+// The sun that gets past everything but this crown, known beforehand, or -1.
+varying float vOuter;
+${crownSunGLSL}
+#endif
 #ifdef PULL
   uniform highp sampler2D blades;
   uniform highp sampler2D trees;
@@ -740,7 +747,7 @@ varying float vExit;
 // texture for each tree of a form. An instance only says which bunch it is.
 const treeAt = `
 mat4 treeMatrix;
-float share;
+float share,block;
 int blade;
 #define instanceMatrix treeMatrix
 `
@@ -760,7 +767,7 @@ const treeStart = `
   }
   treeMatrix=mat4(texelFetch(trees,ivec2(0,tree),0),texelFetch(trees,ivec2(1,tree),0),texelFetch(trees,ivec2(2,tree),0),texelFetch(trees,ivec2(3,tree),0));
   vec4 traits=texelFetch(trees,ivec2(4,tree),0);
-  share=traits.x;habit=traits.y;
+  share=traits.x;habit=traits.y;block=traits.z;
 `
 const startNormal = `
   #ifdef PULL
@@ -835,6 +842,9 @@ const begin = `
   vec3 inside=(transformed-vec3(0.,crown.x,0.))/girth3, onward=ray/stretch/girth3;
   float a3=dot(onward,onward), b3=dot(inside,onward);
   vExit=max(0.,(sqrt(max(0.,b3*b3-a3*(dot(inside,inside)-1.)))-b3)/a3)+1.5;
+  #ifdef CROWN_SUN
+    vOuter=sunOutside(transformed,block);
+  #endif
   // How far the tree is, for a finish that changes without steps. The lens
   // counts as it does when a level is chosen.
   vFar.y=habit>0.?fract(habit*41.7):.5;
@@ -986,7 +996,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     SUN_TAPS: 5,
     CROWN_LIGHT: '.38',
     SUN_CLEAR: 'vExit',
-    ...(pull && { PULL: '' }),
+    ...(pull && { PULL: '', ...(fineName && { CROWN_SUN: 'vOuter' }) }),
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
@@ -1000,6 +1010,8 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
       shader.uniforms.orderFrom = { value: Math.ceil(pull.leaves / 256) }
       shader.uniforms.picked = { value: pull.picked ?? 0 }
       shader.uniforms.leafCount = { value: pull.leaves }
+      shader.uniforms.crownSun = crownSun
+      shader.uniforms.fineOn = fineUniforms.fineOn
       shader.uniforms.stalkFoot = { value: pull.foot }
     }
     shader.vertexShader =
@@ -1239,7 +1251,19 @@ function armReach(tree: Tree, sites: Site[], mesh: T.InstancedMesh, list: T.Data
       const long = Math.fround(most * armLength * site.size)
       arm.reach.set(site, long)
       site.matrix.toArray(row, 24 * k)
-      row.set([1, site.habit, 0, 0, eye.x, eye.y, eye.z, long], 24 * k + 16)
+      row.set(
+        [
+          1,
+          site.habit,
+          crownBlock(site.matrix.elements[12], site.matrix.elements[14]),
+          0,
+          eye.x,
+          eye.y,
+          eye.z,
+          long,
+        ],
+        24 * k + 16,
+      )
     })
     return arm
   }
@@ -1370,6 +1394,11 @@ export function plantCrowns(
       row.set([1, habit], 24 * i + 16)
     })
     trees.needsUpdate = true
+    whenCrowns(() => {
+      const row = trees.image.data as Float32Array
+      sites.forEach(({ matrix: { elements: m } }, i) => (row[24 * i + 18] = crownBlock(m[12], m[14])))
+      trees.needsUpdate = true
+    })
     // Where the stalk of a leaf of unit size begins.
     const foot = new T.Vector3(
       ...([

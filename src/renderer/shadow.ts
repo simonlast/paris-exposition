@@ -714,6 +714,9 @@ const sunShadow = `
   #else
   #define SUN_CLEAR 0.
   #endif
+  #ifdef CROWN_SUN
+  varying float CROWN_SUN;
+  #endif
   // Metres that stay free of shade between a surface and what stands before it. A finish may
   // set it before the light is worked out. A #define of its own comes too late for this.
   float sunOff=0.;
@@ -868,6 +871,9 @@ function bindFade(
     // Where the light was traced ahead, no map of shadows is read at all.
     const fine = `
       vec4 fineGot = vec4(0.);
+      #ifndef CROWN_SUN
+        #define CROWN_SUN -1.
+      #endif
       float fineKnown = 0.;
       #ifdef FINE
         #define FINE_READ
@@ -890,7 +896,7 @@ function bindFade(
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `fineKnown >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineKnown)`,
+        `CROWN_SUN >= 0. ? CROWN_SUN : fineKnown >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineKnown)`,
       )
     )
   }
