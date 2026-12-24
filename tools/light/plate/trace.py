@@ -101,13 +101,30 @@ def normals(p, d):
     return n
 
 
+# Under old leaded glass: every small pane lies a little askew, so the sun arrives spread and
+# weaker, without the sharp net of the bars (A45684S).
+ROOFS = [r for r in json.load(open('src/bounceGrid.json'))['rooms'] if 'lantern' in r]
+ASKEW = np.radians(4)
+
+
+def under(P):
+    """How much of the sun old glass overhead lets through, or nothing where there is none."""
+    part = np.zeros(len(P))
+    for r in ROOFS:
+        turn, (x, y, z) = np.radians(r['turn']), (P - np.array(r['at'])).T
+        a, b = x * np.cos(turn) - z * np.sin(turn), x * np.sin(turn) + z * np.cos(turn)
+        part[(np.abs(a) < r['size'][0] / 2) & (np.abs(b) < r['size'][2] / 2) & (y > -0.2) & (y < r['size'][1])] = r['lantern']['through']
+    return part
+
+
 def sunlight(out, who, P, n, w, rng):
     s = SUN
     u = np.cross(s, [0, 1, 0])
     u /= np.linalg.norm(u)
     v = np.cross(s, u)
     # Bright in the middle and fading outwards, wider under cloud.
-    q = DISC * np.sqrt(-np.log(1 - rng.random(len(P)) * 0.98)) * 0.8
+    glass = under(P)
+    q = np.where(glass, np.hypot(DISC, ASKEW), DISC) * np.sqrt(-np.log(1 - rng.random(len(P)) * 0.98)) * 0.8
     f = 2 * np.pi * rng.random(len(P))
     d = s + np.tan(q)[:, None] * (np.cos(f)[:, None] * u + np.sin(f)[:, None] * v)
     d = (d / np.linalg.norm(d, axis=1)[:, None]).astype('f4')
@@ -115,7 +132,7 @@ def sunlight(out, who, P, n, w, rng):
     g = np.flatnonzero((c > 0) & (d[:, 1] > 0))
     if len(g):
         g = g[scene.run(P[g].astype('f4'), d[g], query='OCCLUDED') < 0]
-        np.add.at(out, (who[g], 1), w[g] * c[g, None])
+        np.add.at(out, (who[g], 1), w[g] * (c * np.where(glass, glass, 1))[g, None])
 
 
 def rows(job):
@@ -274,6 +291,18 @@ def mend(E, far, ball):
     return np.where(ball[..., None], E, np.maximum(E, 0.4 * shut))
 
 
+def seams(E, shown):
+    """Hairs between slabs or walls, through which a dot sees the night below, take the light beside them."""
+    alike = lambda a, b: np.abs(a - b).max(-1, keepdims=True) < 0.4 * np.maximum(a, b).max(-1, keepdims=True)
+    for step in (1, 2):
+        for way in ((1, 0), (0, 1), (1, 1), (1, -1)):
+            i, j = way[0] * step, way[1] * step
+            (a, p), (b, q) = ((np.roll(E, (y, x), (0, 1)), np.roll(shown, (y, x), (0, 1))) for y, x in ((i, j), (-i, -j)))
+            dark = E.max(-1, keepdims=True) < 0.04 * np.minimum(a, b).max(-1, keepdims=True)
+            E = np.where(dark & alike(shown, p) & alike(shown, q), (a + b) / 2, E)
+    return E
+
+
 def through(ready, dark, dim):
     """Dark scraps between dots drawn ready lit, such as a beam behind a pane that mirrors the sky."""
     count, names = cv2.connectedComponents(dark.astype('u1'), connectivity=8)
@@ -381,12 +410,12 @@ def finish(ID, T, N, far, look, seen):
     sunny = 1 + flat * (np.maximum(0, N @ SUN.astype('f4'))[..., None] * 3 - 0.8)
     sunny *= dent ** (DENT / 2)
     # Light that came through a leaf is greener. The crowns of A46201 and A46147S are still
-    # darker beside their ground than ours, and a quarter less brings them nearer.
-    glow = np.where(leafy[..., None], 0.75 * (1 + PASS[1]) / 2, 1)
+    # darker beside their ground than ours, and two fifths less brings them nearer.
+    glow = np.where(leafy[..., None], 0.6 * (1 + PASS[1]) / 2, 1)
     for part, light, form, smooth in ('sky', T[:, :, 0], up, (4, 0.35)), ('sun', T[:, :, 1], sunny, (2, 0.25)):
         crowns = clean(light, N, form, far, facing, ball, 1, 0.8)
         light = np.where(ball[..., None], crowns, clean(light, N, form, far, facing, ball, *smooth))
-        light = mend(light, far, ball)
+        light = seams(mend(light, far, ball), shown)
         light = np.where(rim[..., None], np.maximum(light, 0.6 * cv2.dilate(light, np.ones((3, 3), 'u1'))), light)
         code = np.clip((np.log2(np.maximum(light * own * glow, 1 / 256)) + 8) / 9 * 255 + grain, 0, 255).astype('u1')
         Image.fromarray(code).save(f'{OUT}{ID}-{part}.webp', quality=88, method=5)

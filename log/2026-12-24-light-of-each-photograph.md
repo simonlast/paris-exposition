@@ -14,6 +14,8 @@
 - Blades of grass take the light of the ground they stand on. As leaves they gathered half of it from below the ground, and black specks lay on the lawn of A45551.
 - Only two leaves in three of our crowded crowns shade each other in the trace, and light that came through a leaf is greener. Crowns seen from below are a deep green now instead of nearly black (A46147S, A46201, A46192S).
 - Dots that are half dark glass and half the curtain before it stood as black strokes in two panes of A45553. They take three fifths of the light beside them now (`rims`). A hair between two walls, through which a dot saw the dark inside, takes the walls' distance (`cracks`).
+- Old leaded glass spreads the sun by some four degrees and keeps a fifth of it. The patch on the painting of the Polish hall (A45684S) then lies as in the photograph. Sharp sun had drawn the net of the bars and burnt it white.
+- Hairs between slabs of the Dutch paving showed the night below as black dashes. They take the light beside them (`seams`).
 
 ## Did not work
 - Drawing the photographs in software on GitHub's machines: half an hour for each, where a container here takes 4 to 10 minutes. Hosted Macs draw them now.
