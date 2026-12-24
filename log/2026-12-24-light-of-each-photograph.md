@@ -18,7 +18,7 @@
 - Hairs between slabs of the Dutch paving showed the night below as black dashes. They take the light beside them (`seams`).
 - Grain in rooms and covered walks: every dot is traced twice with rays of its own, and the difference tells how much of it is chance. Neighbours that differ by no more than that count as alike, so grain goes and shade stays. A covered walk gets twice the rays, a room four times.
 - Statues, the city's houses and the trees at the edges of the fair now throw shade in the trace. The export had left them out (`tools/exportBounce.js`, found by the walking light thread).
-- One rule more in the shared exposure (`print` in `src/look.ts`): a photograph without sky is printed until its palest eighth is pale. The painted court (A46179S, A47131S) and the Lalique hall (A46182S) had come out like dusk. Over 97 photographs the palest eighth is now at .78 of white, against .80 in the plates.
+- One rule more in the shared exposure (`print` in `src/look.ts`): a photograph without sky is printed until its palest eighth is pale. The painted court (A46179S, A47131S) and the Lalique hall (A46182S) had come out like dusk. In the eleven such photographs of the first 97 the middle tone goes from .37 of white to .55, against .56 in the plates, and the palest eighth from .52 to .71, against .74.
 - Measured over 67 photographs with leaves: walls and ground have the same middle tone as in the plates (.56 and .57), leaves are darker than there (.20 against .37), as haze and faded plates lift them. So leaves need no darkening.
 
 ## Did not work
