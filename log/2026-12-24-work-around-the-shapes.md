@@ -14,14 +14,15 @@ work can be found in a container. Its times are about three times those of the M
   page walked through 100,000 steps for it (`src/marquetry/needs.ts`, `counting.ts`).
 - **Finding room** looks at four rows at a time and goes through the list once
   (`src/marquetry/room.ts`). In 71,164 tries it found the same places as before.
-- **What walls hide** (`src/renderer/cover.ts`) is drawn without making a list for each face, a cell
-  in the middle of a face is filled at once, and a wall behind nearer walls is passed over. All
-  64,000 cells were the same in 400 views, 2.6 times quicker.
 - **Questions to every group of things**, for each mirror, look up only what is used and make
-  nothing.
+  nothing. What each draw reads is looked up without making anything too.
 
 ## Did not work
 
+- `wayOf` and the questions of mirrors cost as much as before, by the profile: the time goes into
+  reaching thousands of objects, not into the sums.
+- A quicker `cover.ts` of my own. The interface thread's, made at the same time, is quicker still
+  and gives the same answer, so that one stays.
 - Moving the whole renderer into a worker wins nothing by itself: all of this would then stand in
   the way of the pictures there. What helps is to take parts out, and to go through the scene fewer
   times.
