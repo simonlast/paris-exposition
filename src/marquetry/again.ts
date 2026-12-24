@@ -535,7 +535,8 @@ export function againOn(device: GPUDevice) {
           bundles = []
           moved = true
         }
-        if (moved) device.queue.writeBuffer(buffer, 0, numbers, 0, used)
+        // Each call costs as much as some kilobytes.
+        if (moved || 4 * touched.size > kept.size) device.queue.writeBuffer(buffer, 0, numbers, 0, used)
         else
           for (const { at, drawn } of touched)
             drawn.program.data.forEach(({ i }, stage) =>
