@@ -264,7 +264,7 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
 
 // The steps of one shape that always stay have no more triangles than this in all. In a town, or a
 // tree with every twig, hundreds of steps are unlike the shape, and they'd fill the card.
-const staying = 4000
+const staying = 1000
 
 /** The vertices and corners of a piece, one behind the other in one buffer of whole texels. */
 export type Piece = { corner: Uint16Array<ArrayBuffer>; rows: Uint8Array<ArrayBuffer> }

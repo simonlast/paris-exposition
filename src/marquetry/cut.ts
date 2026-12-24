@@ -596,23 +596,65 @@ function thin(
   return { index: new Uint32Array(out), error }
 }
 
-// Whether two sets of triangles have the same edge all round, so that either fits beside the same
-// neighbours.
-function sameEdge(a: Uint32Array, b: Uint32Array, place: Uint32Array) {
-  const open = new Map<number, number>()
+// Whether something stays within the box of what it stands for, but for a little.
+function inside(whole: Uint32Array, index: Uint32Array, position: Float32Array) {
+  const boxOf = (index: Uint32Array) => {
+    const box = [Infinity, Infinity, Infinity, Infinity, Infinity, Infinity]
+    for (const v of index)
+      for (let k = 0; k < 3; k++) {
+        box[k] = Math.min(box[k], position[3 * v + k])
+        box[k + 3] = Math.min(box[k + 3], -position[3 * v + k])
+      }
+    return box
+  }
+  const box = boxOf(whole),
+    other = boxOf(index)
+  const most = 0.03 * Math.hypot(box[0] + box[3], box[1] + box[4], box[2] + box[5])
+  return other.every((n, k) => n > box[k] - most)
+}
+
+// Without the parts that show least for each triangle they take. The others stay as they are.
+function without(whole: Uint32Array, goal: number, { bits }: Bits): Simpler {
+  const worth = ({ area, from }: Bit) => area / from.length
+  const loose = [...bits.values()].filter(({ stays }) => !stays).sort((a, b) => worth(a) - worth(b))
+  const gone = new Set<Bit>()
+  let left = whole.length,
+    hole = 0
+  for (const bit of loose) {
+    if (left <= goal) break
+    if (left === 3 * bit.from.length) break
+    gone.add(bit)
+    left -= 3 * bit.from.length
+    hole = Math.max(hole, bit.area)
+  }
+  const out = [...bits.values()].flatMap((bit) =>
+    gone.has(bit) ? [] : bit.from.flatMap((t) => [...whole.subarray(t, t + 3)]),
+  )
+  return { index: new Uint32Array(out), error: Math.sqrt(hole) }
+}
+
+// Whether what stands for some triangles has the same edge, so that it fits beside the same
+// neighbours. Where the shape itself is open, as a leaf or a pane is, that edge may be simpler.
+function sameEdge(whole: Uint32Array, less: Uint32Array, place: Uint32Array, shared: Uint8Array) {
+  // How often each edge is passed one way more than the other, first those towards neighbours.
+  const edges = [new Map<number, number>(), new Map<number, number>()]
   const count = (index: Uint32Array, by: number) => {
     for (let t = 0; t < index.length; t += 3)
       for (let k = 0; k < 3; k++) {
-        const from = place[index[t + k]],
-          to = place[index[t + ((k + 1) % 3)]]
+        const u = index[t + k],
+          v = index[t + ((k + 1) % 3)]
+        const from = place[u],
+          to = place[v]
+        const some = edges[shared[u] && shared[v] ? 0 : 1]
         const edge = Math.min(from, to) * place.length + Math.max(from, to)
-        open.set(edge, (open.get(edge) ?? 0) + (from < to ? by : -by))
+        some.set(edge, (some.get(edge) ?? 0) + (from < to ? by : -by))
       }
   }
-  count(a, 1)
-  count(b, -1)
-  for (const n of open.values()) if (n) return false
-  return true
+  const none = (some: Map<number, number>) => [...some.values()].every((n) => !n)
+  count(whole, 1)
+  const open = !none(edges[1])
+  count(less, -1)
+  return none(edges[0]) && (open || none(edges[1]))
 }
 
 /** Simpler by moving all corners of a cell to one of them. That keeps the bulk of a shape. */
@@ -881,24 +923,28 @@ export function clusters(
       if (enough(best) && (best.error > rough || small)) {
         const plain = simplify(whole, bits, goal),
           cells = gathered(whole, goal, held, position)
-        // Parts that grew too far are larger by now than any that was there.
-        const among = [...(best.error > rough ? [] : [best]), plain, cells].filter(
-          (one) => enough(one) && (one !== cells || sameEdge(whole, cells.index, place)),
+        const grown = best.of ? swell(best.of, whole, best.index, vertices, massed) : best.index
+        const among = [
+          { ...best, index: grown },
+          plain,
+          { ...cells, error: Math.max(cells.error, Math.min(best.error, rough)) },
+          without(whole, goal, bits),
+        ].filter(
+          (one, i) =>
+            enough(one) &&
+            // Parts that grew too far are larger by now than any that was there.
+            (i !== 0 || (best.error <= rough && inside(whole, grown, vertices.position))) &&
+            (i !== 2 || sameEdge(whole, cells.index, place, shared)),
         )
-        const shown = among.map((one) =>
-          one === best && best.of ? swell(best.of, whole, one.index, vertices, massed) : one.index,
+        const each = unlike(
+          whole,
+          vertices.position,
+          among.map(({ index }) => index),
         )
-        // Growing adds places, so the list of them is only whole by now.
-        const each = unlike(whole, vertices.position, shown)
         const closest = Math.min(...each)
-        const nearest = among[each.indexOf(closest)] ?? plain
         if (small && among.length) off += closest
-        if (nearest !== best)
-          best = {
-            ...nearest,
-            of: undefined,
-            error: Math.max(nearest.error, Math.min(best.error, rough)),
-          }
+        // Without any it waits for other neighbours.
+        best = { ...(among[each.indexOf(closest)] ?? { index: whole, error: 0 }), of: undefined }
       }
       if (mayThin && best.of && enough(best))
         best.index = swell(best.of, whole, best.index, vertices, massed)
