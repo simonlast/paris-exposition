@@ -71,7 +71,11 @@ export type Card = {
   repeat(list: Repeats, shows?: Shows): void
   /** From now on draws that cost much wait for the next `repeat`, which draws what shows. */
   catches(shows: Shows): void
+  /** The next draw stays in these balls, one for each copy. */
+  stays(balls: Balls): void
 }
+/** Four numbers for each copy: a centre in the world, and how far from it the copy reaches. */
+export type Balls = { at: Float32Array<ArrayBuffer>; version: number }
 type Side = { picture: Picture; level: number; layer: number }
 type Frame = {
   color: (Side | undefined)[]
@@ -1672,7 +1676,8 @@ export async function glOver(
       }))
       if (counted)
         entries.push(
-          { binding: 14, visibility, buffer: { hasDynamicOffset: true, minBindingSize: 32 } },
+          { binding: 13, visibility, buffer },
+          { binding: 14, visibility, buffer: { hasDynamicOffset: true, minBindingSize: 48 } },
           { binding: 15, visibility, buffer },
         )
       lookedUps.set(many + ' ' + counted, (layout = makes.group({ entries })))
@@ -1693,6 +1698,25 @@ export async function glOver(
     draw: Alone
     type: number
   }
+  // The balls that the copies of the next draw stay in.
+  let within: Balls | undefined
+  const balls = new WeakMap<Balls, { gpu: GPUBuffer; version: number }>()
+  function ballsOf(list: Balls) {
+    const { at, version } = list
+    let one = balls.get(list)
+    if (!one || one.gpu.size < at.byteLength) {
+      const old = one?.gpu
+      later.push(() => old?.destroy())
+      one = {
+        gpu: device.createBuffer({ size: at.byteLength, usage: card.STORAGE | card.COPY_DST }),
+        version: NaN,
+      }
+      balls.set(list, one)
+    }
+    if (one.version !== version) device.queue.writeBuffer(one.gpu, 0, at)
+    one.version = version
+    return one.gpu
+  }
   let catching: { shows: Shows; f: Frame; triangles: number; list: Caught[] } | undefined
   const fewest = 2e4
   // Their list has room for a quarter more than it needs, at 12 bytes a triangle.
@@ -1708,7 +1732,8 @@ export async function glOver(
       p.about!.lists ||
       list.length === mostAlone ||
       catching.triangles + all > roomForTheirs ||
-      feed.from.length >= device.limits.maxStorageBuffersPerShaderStage ||
+      // Two more lists say which corners and which copies.
+      feed.from.length + 2 > device.limits.maxStorageBuffersPerShaderStage ||
       feed.from.some(({ offset }) => offset % 4)
     )
       return false
@@ -1756,7 +1781,15 @@ export async function glOver(
       from: feed.from,
       looked,
       type,
-      draw: { index: index?.gpu, wide: type ? wideOf(type) : 0, first, triangles, copies, shift },
+      draw: {
+        index: index?.gpu,
+        wide: type ? wideOf(type) : 0,
+        first,
+        triangles,
+        copies,
+        shift,
+        balls: within && within.at.length >= 4 * copies ? ballsOf(within) : undefined,
+      },
     })
     return true
   }
@@ -2411,6 +2444,7 @@ export async function glOver(
       shows: () => showsOf(device, names(), (then) => void later.push(then)),
       fresh,
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
+      stays: (list: Balls) => void (within = list),
       /** Make all draws of such a list that were not made the usual way. */
       repeat(list: Repeats, shows?: Shows) {
         const mine = late.filter((x) => x.shows === shows)
@@ -2465,8 +2499,11 @@ export async function glOver(
             pass.setIndexBuffer(shows!.to.index, 'uint32')
             pass.drawIndexedIndirect(shows!.to.draws, drawn.offset)
           })
-        const singly = (pass: GPURenderPassEncoder, bare: boolean) =>
+        // Copies that tell their balls are drawn bare in two goes (`sifting` in shows.ts).
+        const singly = (pass: GPURenderPassEncoder, bare: boolean, second = false) =>
           alone.forEach((one, i) => {
+            const looked = bare && shows!.sifts && !!one.draw.balls
+            if (second && !looked) return
             pass.setPipeline(bare ? one.bare : one.whole)
             pass.setBindGroup(0, one.loose, at[mine.length + i])
             pass.setBindGroup(1, one.pictures)
@@ -2480,20 +2517,26 @@ export async function glOver(
             }
             const { index, wide, first, triangles, copies } = one.draw
             if (!names().counts) {
-              const { its } = shows!.theirs()
-              const more = [{ buffer: its, size: 32 }, { buffer: index ?? one.from[0].gpu }]
+              const { its, kept, args } = shows!.theirs()
+              const more = [
+                { buffer: kept },
+                { buffer: its, size: 48 },
+                { buffer: index ?? one.from[0].gpu },
+              ]
+              const go = i + (second ? mostAlone : 0)
               const entries = [...one.from.map(({ gpu: buffer }) => ({ buffer })), ...more]
               pass.setBindGroup(
                 3,
                 device.createBindGroup({
                   layout: lookedUp(one.from.length, true),
                   entries: entries.map((resource, n) => ({
-                    binding: n < one.from.length ? n : 14 + n - one.from.length,
+                    binding: n < one.from.length ? n : 13 + n - one.from.length,
                     resource,
                   })),
                 }),
-                [256 * i],
+                [256 * go],
               )
+              if (looked) return pass.drawIndirect(args, 16 * go)
               return pass.draw(3 * triangles, copies)
             }
             shows!.name(pass, i)
@@ -2515,6 +2558,12 @@ export async function glOver(
           single(pass, true)
           singly(pass, true)
           pass.end()
+          if (shows.sifts) {
+            const pass = shows.more(encoder)
+            frame(pass)
+            singly(pass, true, true)
+            pass.end()
+          }
           shows.end(encoder)
           ahead.push(encoder.finish())
         }
@@ -3109,7 +3158,9 @@ export async function glOver(
       const p = n && copies ? ready(mode) : undefined
       if (!p) return
       share(copies)
-      if (!caught(mode, n, 0, first, copies)) p.draw(n, copies, first)
+      const waits = caught(mode, n, 0, first, copies)
+      within = undefined
+      if (!waits) p.draw(n, copies, first)
     },
     drawElements: (mode: number, n: number, type: number, offset: number) =>
       gl.drawElementsInstanced(mode, n, type, offset, 1),
@@ -3118,7 +3169,9 @@ export async function glOver(
       const p = ready(mode)
       if (!p) return
       share(copies)
-      if (caught(mode, n, type, offset / wideOf(type), copies)) return
+      const waits = caught(mode, n, type, offset / wideOf(type), copies)
+      within = undefined
+      if (waits) return
       indexed(p, type)
       p.drawIndexed(n, copies, offset / wideOf(type))
     },

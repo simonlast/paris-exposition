@@ -422,9 +422,15 @@ export type Shared = Code & {
   /** What the others tell their part of the shader. */
   uniforms: Record<string, T.IUniform>
 }
-type Read = { v: readonly string[]; f: readonly string[]; uniforms: Record<string, T.IUniform>; apart: string }
+type Read = {
+  v: readonly string[]
+  f: readonly string[]
+  uniforms: Record<string, T.IUniform>
+  apart: string
+}
 
-const drops = (lines: readonly string[]) => lines.filter((line) => /\bdiscard\b|gl_FragDepth/.test(line)).length
+const drops = (lines: readonly string[]) =>
+  lines.filter((line) => /\bdiscard\b|gl_FragDepth/.test(line)).length
 function read(
   { material: m, geometry, layout, copied, colour, apart }: Drawn,
   renderer: T.WebGLRenderer,

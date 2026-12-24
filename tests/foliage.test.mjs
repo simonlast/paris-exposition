@@ -6,6 +6,7 @@ import { lampShadow } from '../src/bridgeLights.ts'
 import { treeLight } from '../src/treeLight.ts'
 import { woodGeometry } from '../src/treeMesh.ts'
 import {
+  bentPoint,
   crownGeometry,
   clusters,
   crownLevels,
@@ -258,6 +259,50 @@ test('Of the leaves within reach only those in the picture are listed', () => {
   // A window may show what stands behind the visitor.
   advance(0, at, half(1), undefined, () => false)
   assert.equal(fine().count, all)
+})
+
+test('Each bunch of leaves tells a ball that it stays in, however its tree bends', () => {
+  // As three.js asks before each draw.
+  const ballsOf = (mesh) => {
+    let told
+    const gl = { getExtension: () => ({ stays: (balls) => (told = balls.at) }) }
+    mesh.onBeforeRender({ getContext: () => gl })
+    return told
+  }
+  const trees = [sample(3, 9), sample(-6, 4), { ...sample(9, -5), height: 8, width: 0.5 }]
+  const { scene, advance } = plot(trees)
+  const { order } = clusters(grown[0])
+  const leaf = new T.Vector3(),
+    stands = new T.Matrix4()
+  for (const far of [8, 25, 60, 130, 400]) {
+    advance(0, new T.Vector3(3 + far, 1.62, 6), everything)
+    let bunches = 0
+    for (const mesh of scene.children) {
+      const list = mesh.geometry?.getAttribute('bunchAt')?.array
+      if (!mesh.count || !mesh.visible || !list || /fine/.test(mesh.name)) continue
+      const balls = ballsOf(mesh),
+        rows = mesh.userData.trees.image.data
+      const shape = mesh.geometry.getAttribute('position')
+      const reach = Math.max(
+        ...Array.from({ length: shape.count }, (_, i) => leaf.fromBufferAttribute(shape, i).length()),
+      )
+      for (let b = 0; b < mesh.count; b += 7) {
+        const [tree, part, cluster] = [list[b] >> 12, (list[b] >> 1) & 2047, list[b] & 1]
+        const [share, habit] = rows.slice(24 * tree + 16)
+        stands.fromArray(rows, 24 * tree)
+        const [x, y, z, r] = balls.slice(4 * b, 4 * b + 4)
+        for (let k = 0; k < 16; k++) {
+          const i = cluster ? order[16 * part + k] : 16 * part + k
+          const size = (grown[0].leaves.getUint16(20 * i + 6, true) / 10000) * share ** -0.46
+          bentPoint(leaf.fromArray(place(grown[0], i)), habit).applyMatrix4(stands)
+          const out = leaf.distanceTo(new T.Vector3(x, y, z)) + reach * size * stands.getMaxScaleOnAxis()
+          assert.ok(out < r, `${far} m, ${mesh.name}: ${out} of ${r}`)
+        }
+        bunches++
+      }
+    }
+    assert.ok(bunches > 4, bunches + ' bunches')
+  }
 })
 
 test('Every tree bends its own way, except those fitted to a photograph or a wall', () => {

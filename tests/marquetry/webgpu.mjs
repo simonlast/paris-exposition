@@ -45,7 +45,12 @@ try {
     const pictures = await page.evaluate(async (gpu) => {
       // The processor chooses 4 % finer than it must, so that its choice holds while the eye
       // moves a little. Let the card do the same, or a few edges fall otherwise.
-      if (gpu) window.renderProbe = { error: 0.48 }
+      if (gpu) {
+        const most = [0, 0, 0]
+        const sifted = (...n) => n.forEach((v, i) => (most[i] = Math.max(most[i], v)))
+        window.renderProbe = { error: 0.48, sifted }
+        window.sifted = most
+      }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
       const { drawPieces } = await import('/tests/marquetry/pieces.js')
       const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
@@ -81,6 +86,11 @@ try {
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
       }
       const pieces = await draw(drawPieces)
+      if (gpu) {
+        const [all, first, second] = window.sifted
+        console.info(`in balls: of ${all} triangles at most ${first} drawn at once and ${second} later`)
+        if (!(first < all && second > 0)) console.error('No copy was left out')
+      }
       if (gpu) {
         const { drawSlits } = await import('/tests/marquetry/slits.js')
         const off = await draw(drawSlits)

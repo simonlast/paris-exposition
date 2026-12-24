@@ -1,7 +1,7 @@
 // A scene of fine shapes in pieces for tests/marquetry/webgpu.mjs. With WebGL the
 // processor chooses the pieces, with WebGPU the card does, and hides what is behind.
 import * as T from 'three'
-import { joinParts } from '/src/marquetry/joined.ts'
+import { joinParts, staysIn } from '/src/marquetry/joined.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 
 const wide = 640,
@@ -11,6 +11,7 @@ const places = [
   ['pieces near by', 0, 3, 8, 0],
   ['pieces far off', 0, 4, 40, 0],
   ['pieces behind a wall', -14, 2, -8, -1.2],
+  ['pieces round the corner', -17, 1, -17, -1.6],
 ]
 
 export async function drawPieces(canvas, context, read, wait) {
@@ -130,6 +131,16 @@ export async function drawPieces(canvas, context, read, wait) {
           2 + Math.floor(i / 30) * 0.4,
         ),
       )
+    // The ball holds the sphere and all that the shader pushes it. The first third of the second
+    // form stands behind the wall, so it is only seen from round the corner.
+    const balls = new Float32Array(4 * many)
+    for (let i = 0; i < many; i++) {
+      if (form && i < 60)
+        leaves.setMatrixAt(i, place.makeTranslation((i % 10) - 11, (i % 4) * 0.5 - 1, -14))
+      leaves.getMatrixAt(i, place)
+      balls.set([...place.elements.slice(12, 15), 0.3 + 0.4 * Math.sqrt(3) + 0.45], 4 * i)
+    }
+    staysIn(leaves, { at: balls, version: 0 })
     leaves.userData.customFinish = true
     leaves.receiveShadow = true
     leaves.frustumCulled = false
@@ -197,5 +208,17 @@ export async function drawPieces(canvas, context, read, wait) {
       if (!(showing > 0 && showing < triangles)) console.error('Nothing was left out')
     }
   }
+  // Who comes round the corner sees all copies in the first picture, not only from the next on.
+  const leap = async (unsifted) => {
+    if (window.renderProbe) window.renderProbe.unsifted = unsifted
+    stand(places[0])
+    for (let i = 0; i < 6; i++) (draw(), await wait())
+    stand(places[3])
+    draw()
+    return read(wide, high)
+  }
+  const [sifted, all] = [await leap(false), await leap(true)]
+  const off = sifted.filter((v, i) => v !== all[i]).length
+  if (off) console.error(`Copies come late into view: ${off} numbers differ`)
   return pictures
 }

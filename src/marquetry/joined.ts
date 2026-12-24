@@ -4,7 +4,7 @@ import { probe } from './switches.ts'
 import type { Repeats } from './again.ts'
 import { aim, boxMoved, inView, placedAt, type Placed, type View } from './aim.ts'
 import { chooserOf, type Chooser, type Still } from './chooser.ts'
-import type { Card } from './gl.ts'
+import type { Balls, Card } from './gl.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
@@ -172,6 +172,13 @@ export function whenLooking(mesh: T.Object3D, tell: (camera: T.Camera) => void) 
   watching.set(mesh, tell)
   mesh.frustumCulled = false
   mesh.onBeforeRender = (_renderer, _scene, camera) => tell(camera)
+}
+// A mesh with copies that tells the ball each of them stays in, whatever its shader does to it.
+// Copies hidden behind other things are then not drawn at all. Balls that are too small lose
+// what is in plain sight, balls that are too large only cost time.
+export function staysIn(mesh: T.InstancedMesh, balls: Balls) {
+  mesh.onBeforeRender = (renderer) =>
+    (renderer.getContext().getExtension('MARQUETRY_card') as Card | null)?.stays(balls)
 }
 // What moves by itself after the scene is built.
 const moving = new WeakSet<T.Object3D>()

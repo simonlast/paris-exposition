@@ -615,12 +615,13 @@ export function toVulkan(
           // Its triangles are counted here, for cards whose dots don't know theirs. See `Alone`
           // in shows.ts for what is told of the draw.
           head.push(
-            'layout(std140,set=3,binding=14) uniform Its_{uvec4 its_[2];};',
+            'layout(std430,set=3,binding=13) readonly buffer Kept_{uint kept_[];};',
+            'layout(std140,set=3,binding=14) uniform Its_{uvec4 its_[3];};',
             'layout(std430,set=3,binding=15) readonly buffer List_{uint list_[];};',
             'layout(location=0) flat out uint name_;',
           )
           before.unshift(
-            'copy_=uint(gl_InstanceIndex);vertex_=its_[1].y+uint(gl_VertexIndex);' +
+            'copy_=uint(gl_InstanceIndex);if(its_[2].y>0u)copy_=kept_[its_[2].x+copy_];vertex_=its_[1].y+uint(gl_VertexIndex);' +
               'if(its_[1].x==4u)vertex_=list_[vertex_];' +
               'else if(its_[1].x==2u)vertex_=(list_[vertex_>>1]>>(16u*(vertex_&1u)))&65535u;',
           )

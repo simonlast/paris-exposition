@@ -3,6 +3,7 @@ import type { Card } from './gl.ts'
 import type { Placed } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
+import { pastOf, seesPast } from './shows.ts'
 import { notchBy, notches, notchOf, wideNotch, type Shape, type Store, type Wants } from './store.ts'
 
 // Has the card choose the pieces. Going through every copy in view and handing over
@@ -171,28 +172,9 @@ fn over(c:Copy,ball:vec4f,error:f32)->f32{
 // ever larger squares, so a few looks cover any ball. A slit between two of its dots is not in
 // there, nor one that the coarse shapes have closed. So nothing hides where one saw past it in
 // the last picture, which has every dot. What that lets in is seen by itself from then on.
-const behind = /* wgsl */ `
+const behind = /* wgsl */ `${seesPast}
 fn open(at:vec3f,r:f32)->bool{
-  if(look.pasts==0u){return false;}
-  let v=look.past*vec4f(at,1.);
-  let far=-v.z+r;
-  let near=-v.z-r;
-  if(far<=0.){return false;}
-  if(near<=look.pastNear){return true;}
-  let lens=look.pastLens;
-  let a=(min((v.xy-r)/near,(v.xy-r)/far)*lens.xy-lens.zw)*.5+.5;
-  let b=(max((v.xy+r)/near,(v.xy+r)/far)*lens.xy-lens.zw)*.5+.5;
-  // Nobody looked there.
-  if(any(a>=vec2f(1.))||any(b<=vec2f(0.))){return false;}
-  let from_=clamp(a*look.pastSize,vec2f(0.),look.pastSize-1.);
-  let to=clamp(b*look.pastSize,vec2f(0.),look.pastSize-1.);
-  let level=u32(max(0.,ceil(log2(max(to.x-from_.x,to.y-from_.y)/3.))));
-  if(level>=textureNumLevels(last)){return true;}
-  let begin=vec2u(from_)>>vec2u(level);let end=vec2u(to)>>vec2u(level);
-  for(var y=begin.y;y<=end.y;y++){for(var x=begin.x;x<=end.x;x++){
-    if(textureLoad(last,vec2u(x,y),level).x>=near*.999){return true;}
-  }}
-  return false;
+  return look.pasts>0u&&seesPast(at,r,look.past,look.pastLens,look.pastSize,look.pastNear,last);
 }
 fn behind(at:vec3f,r:f32)->bool{
   if(look.hides==0u){return false;}
@@ -936,9 +918,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         const past = how.hide ? shows?.last : undefined
         if (past) {
-          const { view, projection: p, size } = past
-          words.set(view, 88)
-          words.set([p[0], p[5], p[8], p[9], ...size, p[14] / (p[10] - 1)], 104)
+          words.set(pastOf(past, past.size), 88)
           whole[111] = 1
         }
         device.queue.writeBuffer(look, 0, words)

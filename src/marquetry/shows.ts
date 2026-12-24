@@ -7,6 +7,7 @@
 // which of two is nearer, both are at most a hair apart, and one of them is there.
 
 import type { Bench } from './ahead.ts'
+import { probe } from './switches.ts'
 
 const most = 1024
 const block = 512
@@ -141,7 +142,70 @@ const farther = /* wgsl */ `
   textureStore(after,at.xy,vec4f(far,0.,0.,0.));
 }`
 
+/** So many draws that are made one by one in one picture, and so many of their triangles. */
+export const mostAlone = 512,
+  mostTheirs = 16e6
+
 type Eye = { view: ArrayLike<number>; projection: ArrayLike<number> }
+/**
+ * Whether one could see past something at a ball, going by such a picture and the eye it was
+ * drawn for. A few looks cover any ball, as each step holds the farthest of four of the last.
+ * What stood outside that picture was not seen in it.
+ */
+export const seesPast = /* wgsl */ `
+fn seesPast(at:vec3f,r:f32,eye:mat4x4f,lens:vec4f,size:vec2f,nearest:f32,far_:texture_2d<f32>)->bool{
+  let v=eye*vec4f(at,1.);
+  let far=-v.z+r;
+  let near=-v.z-r;
+  if(far<=0.){return false;}
+  if(near<=nearest){return true;}
+  let a=(min((v.xy-r)/near,(v.xy-r)/far)*lens.xy-lens.zw)*.5+.5;
+  let b=(max((v.xy+r)/near,(v.xy+r)/far)*lens.xy-lens.zw)*.5+.5;
+  if(any(a>=vec2f(1.))||any(b<=vec2f(0.))){return false;}
+  let from_=clamp(a*size,vec2f(0.),size-1.);
+  let to=clamp(b*size,vec2f(0.),size-1.);
+  let level=u32(max(0.,ceil(log2(max(to.x-from_.x,to.y-from_.y)/3.))));
+  if(level>=textureNumLevels(far_)){return true;}
+  let begin=vec2u(from_)>>vec2u(level);let end=vec2u(to)>>vec2u(level);
+  for(var y=begin.y;y<=end.y;y++){for(var x=begin.x;x<=end.x;x++){
+    if(textureLoad(far_,vec2u(x,y),level).x>=near*.999){return true;}
+  }}
+  return false;
+}`
+/** The numbers of an eye that `seesPast` takes: its view, lens, size and nearest distance. */
+export const pastOf = ({ view, projection: p }: Eye, size: number[]) => [
+  ...Array.from(view),
+  ...[p[0], p[5], p[8], p[9], ...size, p[14] / (p[10] - 1)],
+]
+
+// Copies that tell the ball they stay in are looked at before their triangles are drawn, twice.
+// First those are drawn that would have shown in the last picture. Then the others are held
+// against what this picture has by now, and drawn if anything of their ball could be seen. So
+// what is left out is hidden in this very picture, however the eye or the scene moved.
+const sifting = /* wgsl */ `
+struct Eye{view:mat4x4f,lens:vec4f,size:vec2f,near:f32,};
+@group(0) @binding(0) var<uniform> its:array<vec4u,3>;
+@group(0) @binding(1) var<storage,read> balls:array<vec4f>;
+// For each draw the copies of the first go, those left for the second, and those of the second.
+@group(0) @binding(2) var<storage,read_write> kept:array<u32>;
+@group(0) @binding(3) var<storage,read_write> args:array<atomic<u32>>;
+@group(0) @binding(4) var<uniform> eye:Eye;
+@group(0) @binding(5) var far_:texture_2d<f32>;
+${seesPast}
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) at:vec3u){
+  let i=its[1].w;let copies=its[0].z;
+  let second=its[2].y>1u;
+  let rest=${8 * mostAlone}u+i;
+  var copy=at.x;
+  if(second){
+    if(copy>=atomicLoad(&args[rest])){return;}
+    copy=kept[its[2].z+copy];
+  } else if(copy>=copies){return;}
+  let ball=balls[copy];
+  if(seesPast(ball.xyz,ball.w,eye.view,eye.lens,eye.size,eye.near,far_)){
+    kept[its[2].x+atomicAdd(&args[4u*i+select(1u,${4 * mostAlone + 1}u,second)],1u)]=copy;
+  } else if(!second){kept[its[2].z+atomicAdd(&args[rest],1u)]=copy;}
+}`
 // The same for a draw that three.js makes by itself: which copy it is, and which triangle of it.
 const numbering = (counts: boolean) =>
   counts
@@ -206,11 +270,9 @@ export type Alone = {
   copies: number
   /** So many bits of a corner say which vertex it is. */
   shift: number
+  /** A ball around each copy in the world, if that is known: a centre and how far it reaches. */
+  balls?: GPUBuffer
 }
-/** So many of them in one picture, and so many of their triangles. */
-export const mostAlone = 512,
-  mostTheirs = 16e6
-
 export type List = { index: GPUBuffer; draws: GPUBuffer }
 const once = <T>(make: () => T) => {
   let made: T | undefined
@@ -277,9 +339,28 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
           kind('storage', 4),
         ],
       })
+      const sifts = device.createBindGroupLayout({
+        entries: [
+          { ...kind('uniform', 0), buffer: { hasDynamicOffset: true, minBindingSize: 48 } },
+          kind('read-only-storage', 1),
+          kind('storage', 2),
+          kind('storage', 3),
+          kind('uniform', 4),
+          {
+            binding: 5,
+            visibility: GPUShaderStage.COMPUTE,
+            texture: { sampleType: 'unfilterable-float' },
+          },
+        ],
+      })
       return {
         layout,
         fragment: shader(numbering(counts)),
+        sifts,
+        sift: device.createComputePipeline({
+          layout: device.createPipelineLayout({ bindGroupLayouts: [sifts] }),
+          compute: { module: device.createShaderModule({ code: sifting }), entryPoint: 'main' },
+        }),
         picks,
         pick: device.createComputePipeline({
           layout: device.createPipelineLayout({ bindGroupLayouts: [picks] }),
@@ -329,11 +410,20 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         out: GPUBuffer
         group: GPUBindGroup
         picks: Map<unknown, GPUBindGroup>
+        /** For copies with balls: how many are drawn in each go, and which. */
+        args: GPUBuffer
+        kept: GPUBuffer
       }
     | undefined
   let several: Alone[] = []
-  const its = new Uint32Array(64 * mostAlone),
-    begins = new Uint32Array(5 * mostAlone)
+  // Those come twice, once for each go.
+  const its = new Uint32Array(2 * 64 * mostAlone),
+    begins = new Uint32Array(5 * mostAlone),
+    goes = new Uint32Array(9 * mostAlone)
+  const eyes = [0, 1].map(() => make(96, GPUBufferUsage.UNIFORM | COPY_DST))
+  // Whether copies are looked at in this picture, and whether it is known how far one sees in it.
+  let sifts = false,
+    measured = false
   // Names of the list come first.
   const listed = () => 32 * Math.ceil(from!.index.size / 12 / 32)
   const drop = (...all: (GPUBuffer | GPUTexture | undefined)[]) =>
@@ -346,6 +436,79 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         resource: x instanceof GPUBuffer ? { buffer: x } : x,
       })),
     })
+  /** How far one sees in the picture as it is by now. */
+  function measure(encoder: GPUCommandEncoder) {
+    if (measured) return
+    measured = true
+    const { width, height, sampleCount } = picture!
+    const { projection: p, view } = look!
+    const half = [Math.ceil(width / 2), Math.ceil(height / 2)]
+    if (!looks.length) {
+      // Powers of two, so that a step holds all of the one before.
+      const size = half.map((n) => 2 ** Math.ceil(Math.log2(n)))
+      const label = 'farthest ' + size
+      if (far?.picture.label !== label) {
+        drop(far?.picture)
+        const mipLevelCount = 1 + Math.log2(Math.max(...size))
+        const picture = device.createTexture({
+          label,
+          size,
+          mipLevelCount,
+          format: 'r32float',
+          usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
+        })
+        far = {
+          picture,
+          all: picture.createView(),
+          steps: Array.from({ length: mipLevelCount }, (_, i) =>
+            picture.createView({ baseMipLevel: i, mipLevelCount: 1 }),
+          ),
+        }
+      }
+      const { steps } = far!
+      looks = steps.map((to, i) =>
+        i
+          ? bind(names.farther(), [steps[i - 1], to])
+          : bind(names.farthest(sampleCount, around), [depth!.createView(), to, lens]),
+      )
+    }
+    device.queue.writeBuffer(lens, 0, new Float32Array([p[10], p[14], 0, 0]))
+    const pass = encoder.beginComputePass({ label: 'shows: farthest' })
+    looks.forEach((group, i) => {
+      pass.setPipeline(i ? names.farther() : names.farthest(sampleCount, around))
+      pass.setBindGroup(0, group)
+      const [w, h] = half.map((n) => Math.ceil(n / 2 ** i / 8))
+      pass.dispatchWorkgroups(w, h)
+    })
+    pass.end()
+    last = { view: new Float32Array(view), projection: new Float32Array(p), size: half }
+  }
+  /** Look at the copies that have balls, for the first go or the second. */
+  function sift(encoder: GPUCommandEncoder, go: 0 | 1) {
+    const { its, args, kept } = theirs!
+    const { view, projection, size } = last!
+    device.queue.writeBuffer(eyes[go], 0, new Float32Array(pastOf({ view, projection }, size)))
+    const job = names.alone().sift
+    const pass = encoder.beginComputePass({ label: 'shows: sift' })
+    pass.setPipeline(job)
+    several.forEach(({ balls, copies }, i) => {
+      if (!balls) return
+      const buffers = [
+        { buffer: its, size: 48 },
+        ...[balls, kept, args, eyes[go]].map((buffer) => ({ buffer })),
+      ]
+      pass.setBindGroup(
+        0,
+        device.createBindGroup({
+          layout: names.alone().sifts,
+          entries: [...buffers, far!.all].map((resource, binding) => ({ binding, resource })),
+        }),
+        [256 * (i + go * mostAlone)],
+      )
+      pass.dispatchWorkgroups(Math.ceil(copies / 64))
+    })
+    pass.end()
+  }
   return {
     /** What a draw takes when it draws only what shows. */
     get to(): List {
@@ -379,14 +542,9 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       if (from?.index === list.index && from.draws === list.draws) return false
       drop(index, bits)
       from = list
-<<<<<<< HEAD
       index = undefined
-      bits = make(4 * Math.ceil(list.index.size / 4 / 3 / 32 + 1), STORAGE | COPY_DST)
-=======
-      index = make(list.index.size, STORAGE | INDEX)
       bits = make(listed() / 8 + 4, STORAGE | COPY_DST)
       theirs?.picks.clear()
->>>>>>> f4a1448a2 (Marquetry: only the leaves of trees that show get their finish, and so does any other solid draw of three.js [skip ci])
       group = device.createBindGroup({
         layout: names.layout,
         entries: [
@@ -398,7 +556,65 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       binds = []
       return true
     },
-<<<<<<< HEAD
+    /** The draws of this picture that are made one by one. To be told before it begins. */
+    alone(list: Alone[]) {
+      several = list
+      if (!list.length) return
+      let name = listed(),
+        corners = 0,
+        room = 0
+      // Only for the eye, once there is a picture to go by.
+      sifts = !!look && !!last && !probe?.unsifted && list.some(({ balls }) => balls)
+      goes.fill(0)
+      list.forEach(({ wide, first, triangles, copies, shift, balls }, i) => {
+        const one = [name, triangles, copies, shift, wide, first, corners, i]
+        const looked = sifts && balls
+        its.set([...one, room, +!!looked, room + copies, 0], 64 * i)
+        its.set([...one, room + 2 * copies, 2, room + copies, 0], 64 * (i + mostAlone))
+        for (const go of [i, i + mostAlone]) goes[4 * go] = 3 * triangles
+        if (looked) room += 3 * copies
+        begins.set([0, 1, corners, 0, 0], 5 * i)
+        name += 32 * Math.ceil((triangles * copies) / 32)
+        corners += 3 * triangles * copies
+      })
+      const { layout } = names.alone()
+      if (!theirs || theirs.out.size < 4 * corners) {
+        drop(theirs?.out, theirs?.its, theirs?.draws, theirs?.args, theirs?.kept)
+        const its = make(2 * 256 * mostAlone, GPUBufferUsage.UNIFORM | COPY_DST)
+        theirs = {
+          its,
+          draws: make(20 * mostAlone, STORAGE | INDIRECT | COPY_DST),
+          out: make(4 * Math.ceil(1.25 * corners), STORAGE | INDEX),
+          group: device.createBindGroup({
+            layout,
+            entries: [{ binding: 0, resource: { buffer: its, size: 32 } }],
+          }),
+          picks: new Map(),
+          args: make(4 * goes.length, STORAGE | INDIRECT | COPY_DST | COPY_SRC),
+          kept: make(4, STORAGE),
+        }
+      }
+      if (theirs.kept.size < 4 * room) {
+        drop(theirs.kept)
+        theirs.kept = make(4 * Math.ceil(1.25 * room), STORAGE)
+      }
+      if (bits!.size < name / 8 + 4) {
+        drop(bits)
+        bits = make(4 * Math.ceil((1.25 * name) / 32 + 1), STORAGE | COPY_DST)
+        theirs.picks.clear()
+        binds = []
+      }
+      const many = 64 * list.length
+      device.queue.writeBuffer(theirs.its, 0, its, 0, many)
+      if (sifts) device.queue.writeBuffer(theirs.its, 256 * mostAlone, its, 64 * mostAlone, many)
+      if (sifts) device.queue.writeBuffer(theirs.args, 0, goes)
+      device.queue.writeBuffer(theirs.draws, 0, begins, 0, 5 * list.length)
+    },
+    /** What one of those needs to be drawn bare, and what it draws from in the end. */
+    name(pass: GPURenderPassEncoder, i: number) {
+      pass.setBindGroup(3, theirs!.group, [256 * i])
+    },
+    theirs: () => theirs!,
     /**
      * Have room for what shows in a picture of so many points, counting all samples. Tells
      * whether what was written down for the old room is void.
@@ -412,49 +628,6 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       binds = []
       return true
     },
-=======
-    /** The draws of this picture that are made one by one. To be told before it begins. */
-    alone(list: Alone[]) {
-      several = list
-      if (!list.length) return
-      let name = listed(),
-        corners = 0
-      list.forEach(({ wide, first, triangles, copies, shift }, i) => {
-        its.set([name, triangles, copies, shift, wide, first, corners, i], 64 * i)
-        begins.set([0, 1, corners, 0, 0], 5 * i)
-        name += 32 * Math.ceil((triangles * copies) / 32)
-        corners += 3 * triangles * copies
-      })
-      const { layout } = names.alone()
-      if (!theirs || theirs.out.size < 4 * corners) {
-        drop(theirs?.out, theirs?.its, theirs?.draws)
-        const its = make(256 * mostAlone, GPUBufferUsage.UNIFORM | COPY_DST)
-        theirs = {
-          its,
-          draws: make(20 * mostAlone, STORAGE | INDIRECT | COPY_DST),
-          out: make(4 * Math.ceil(1.25 * corners), STORAGE | INDEX),
-          group: device.createBindGroup({
-            layout,
-            entries: [{ binding: 0, resource: { buffer: its, size: 32 } }],
-          }),
-          picks: new Map(),
-        }
-      }
-      if (bits!.size < name / 8 + 4) {
-        drop(bits)
-        bits = make(4 * Math.ceil((1.25 * name) / 32 + 1), STORAGE | COPY_DST)
-        theirs.picks.clear()
-        binds = []
-      }
-      device.queue.writeBuffer(theirs.its, 0, its, 0, 64 * list.length)
-      device.queue.writeBuffer(theirs.draws, 0, begins, 0, 5 * list.length)
-    },
-    /** What one of those needs to be drawn bare, and what it draws from in the end. */
-    name(pass: GPURenderPassEncoder, i: number) {
-      pass.setBindGroup(3, theirs!.group, [256 * i])
-    },
-    theirs: () => theirs!,
->>>>>>> f4a1448a2 (Marquetry: only the leaves of trees that show get their finish, and so does any other solid draw of three.js [skip ci])
     /** Begin the pass for the bare draws. With `turned`, near is 1. */
     begin(encoder: GPUCommandEncoder, [width, height]: number[], samples: number, turned: boolean) {
       if (picture?.width !== width || picture.height !== height || picture.sampleCount !== samples) {
@@ -473,9 +646,10 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         })
         binds = []
         looks = []
-        last = undefined
       }
       around = turned
+      measured = false
+      if (sifts) sift(encoder, 0)
       points = Math.max(points, width * height * samples)
       return encoder.beginRenderPass({
         label: 'shows: bare',
@@ -487,6 +661,24 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           depthClearValue: turned ? 0 : 1,
           depthLoadOp: 'clear',
           depthStoreOp: look ? 'store' : 'discard',
+        },
+      })
+    },
+    /** Whether copies with balls are looked at, so that those left over come in a second pass. */
+    get sifts() {
+      return sifts
+    },
+    /** Begin the pass for what did not show in the last picture but may in this one. */
+    more(encoder: GPUCommandEncoder) {
+      measure(encoder)
+      sift(encoder, 1)
+      return encoder.beginRenderPass({
+        label: 'shows: bare, second go',
+        colorAttachments: [{ view: picture!.createView(), loadOp: 'load', storeOp: 'store' }],
+        depthStencilAttachment: {
+          view: depth!.createView(),
+          depthLoadOp: 'load',
+          depthStoreOp: 'store',
         },
       })
     },
@@ -510,14 +702,28 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         go(pass)
         pass.end()
       }
+      if (sifts && probe?.sifted) {
+        const back = make(theirs!.args.size, COPY_DST | GPUBufferUsage.MAP_READ)
+        encoder.copyBufferToBuffer(theirs!.args, 0, back, 0, back.size)
+        const looked = several.map(({ balls, copies }) => (balls ? copies : 0))
+        after(async () => {
+          await back.mapAsync(GPUMapMode.READ)
+          const got = new Uint32Array(back.getMappedRange())
+          const sum = (of: (i: number) => number) =>
+            looked.reduce((n, copies, i) => n + (copies && (got[4 * i] / 3) * of(i)), 0)
+          probe!.sifted!(
+            sum((i) => looked[i]),
+            sum((i) => got[4 * i + 1]),
+            sum((i) => got[4 * (i + mostAlone) + 1]),
+          )
+          back.destroy()
+        })
+      }
       run(0, 'plan', (pass) => pass.dispatchWorkgroups(1))
       run(1, 'mark', (pass) => pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8)))
-<<<<<<< HEAD
       run(2, 'how many', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
       run(3, 'where', (pass) => pass.dispatchWorkgroups(1))
       run(4, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
-=======
-      run(2, 'gather', (pass) => pass.dispatchWorkgroupsIndirect(args, 0))
       if (several.length) {
         const { pick, picks } = names.alone()
         const { its, out, draws: into, picks: known } = theirs!
@@ -543,53 +749,12 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         })
         pass.end()
       }
->>>>>>> f4a1448a2 (Marquetry: only the leaves of trees that show get their finish, and so does any other solid draw of three.js [skip ci])
       if (!look) return void (last = undefined)
-      const { projection: p, view } = look
-      const half = [Math.ceil(width / 2), Math.ceil(height / 2)]
-      if (!looks.length) {
-        // Powers of two, so that a step holds all of the one before.
-        const size = half.map((n) => 2 ** Math.ceil(Math.log2(n)))
-        const label = 'farthest ' + size
-        if (far?.picture.label !== label) {
-          drop(far?.picture)
-          const mipLevelCount = 1 + Math.log2(Math.max(...size))
-          const picture = device.createTexture({
-            label,
-            size,
-            mipLevelCount,
-            format: 'r32float',
-            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
-          })
-          far = {
-            picture,
-            all: picture.createView(),
-            steps: Array.from({ length: mipLevelCount }, (_, i) =>
-              picture.createView({ baseMipLevel: i, mipLevelCount: 1 }),
-            ),
-          }
-        }
-        const { steps } = far!
-        looks = steps.map((to, i) =>
-          i
-            ? bind(names.farther(), [steps[i - 1], to])
-            : bind(names.farthest(sampleCount, around), [depth!.createView(), to, lens]),
-        )
-      }
-      device.queue.writeBuffer(lens, 0, new Float32Array([p[10], p[14], 0, 0]))
-      const pass = encoder.beginComputePass({ label: 'shows: farthest' })
-      looks.forEach((group, i) => {
-        pass.setPipeline(i ? names.farther() : names.farthest(sampleCount, around))
-        pass.setBindGroup(0, group)
-        const [w, h] = half.map((n) => Math.ceil(n / 2 ** i / 8))
-        pass.dispatchWorkgroups(w, h)
-      })
-      pass.end()
-      last = { view: new Float32Array(view), projection: new Float32Array(p), size: half }
+      measure(encoder)
     },
     close() {
-      drop(sums, args, draws, index, bits, picture, depth, lens, far?.picture)
-      drop(theirs?.its, theirs?.out, theirs?.draws)
+      drop(sums, args, draws, index, bits, picture, depth, lens, far?.picture, ...eyes)
+      drop(theirs?.its, theirs?.out, theirs?.draws, theirs?.args, theirs?.kept)
     },
   }
 }
