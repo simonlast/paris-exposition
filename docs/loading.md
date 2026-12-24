@@ -20,7 +20,7 @@ Large shapes that the build makes ahead also do this by themselves. The build lo
 
 With `?gpu&core=new` nearly all shapes are drawn from pieces that were cut at build time. In a build with `MARQUETRY=1` such a shape comes without its numbers: it knows its size, its bounds, how many corners it has and where its pieces lie, and its lists are empty (`src/marquetry/apart.ts`). The build finds out by itself which shapes can do this. It opens the fair once, watches who reads the numbers of each finished shape, and keeps those that anybody read, wrote or drew in another way (`tools/libraryPage.js`). So a builder needs nothing here either, but these make a shape come in full:
 
-1. Reading its numbers, to place something on it or to work out its box anew. If you make a geometry from another's lists, hand on `boundingBox` and `boundingSphere` too.
+1. Reading its numbers, to place something on it or to work out its box anew. If you make a geometry from another's lists, hand on `boundingBox` and `boundingSphere` too. If the answer hangs on the shape alone, let the build find it and send it along, as `walls` does for the large faces that hide things (`src/workshop/pack.ts`). One reader of all shapes once cost every visitor 56 MB.
 2. `clone()`, or writing into its lists. Giving it one more list, such as a colour, is fine.
 
 If a shape without numbers doesn't find its pieces, opening stops with "The numbers of a shape are needed that stayed behind". Then the fair was put together in another way than while it was built. To compare with all numbers, set `full` in `window.renderProbe` before opening.

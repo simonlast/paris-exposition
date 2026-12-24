@@ -26,7 +26,7 @@ How the scene is lit, what is settled, and how to check it. Bakes are run by the
 
 ## Photographs with light of their own
 
-Simon accepted one look for the whole fair on 24 December 2026 ("ok let's ship it and get it fully baked"). `src/look.ts` holds it: how strong and warm the sun is at each height, the sky, the exposure rule and the film. Nothing in it may be tuned for one place. A photograph gives only its day and hour (`src/parisLight.ts`), its clouds and its haze (`src/weather.ts`).
+Simon accepted one look for the whole fair on 24 December 2026 ("ok let's ship it and get it fully baked"). `src/look.ts` holds it: how strong and warm the sun is at each height, the sky, the exposure rule and the film. Nothing in it may be tuned for one place. A photograph gives only its day and hour (`src/parisLight.ts`), its clouds and its haze (`src/weather.ts`). A photograph without sky, such as a room or a covered walk, is printed until its palest eighth is pale (`print`), as the plates are. Haze thins with height, or the photographs from the air drown in it (`hazeHeight` in `contact.ts`). The walk doesn't do that: there a room is darker than the street.
 
 A photograph is a still picture, so its light is traced ahead, dot by dot, for its own sun: `public/light/plates/<id>-sky.webp`, `-sun.webp` and `-depth.webp`, together 0.3 to 0.8 MB, fetched when the photograph is opened. The page draws the scene once as always and once in its bare paint (`smoke` below zero in `air.ts`), multiplies the paint with that light and measures the exposure from the result (`plateQuad` in `contact.ts`). Sky and sun are stored apart, so the look, the clouds and the haze can change without a new trace. A photograph that is not in `src/lightPlates.json` keeps the light described above.
 
@@ -36,9 +36,11 @@ A photograph is a still picture, so its light is traced ahead, dot by dot, for i
 
 Position and direction of every dot come from the picture that the page draws, never from the exported shapes: those are coarser, and with them Bernard's dancers (A46160) vanished and roof edges turned black. The drawn dots also join the export as a mesh, so folds shade each other. The mean over neighbours that takes the grain out would wash shallow folds away, so what direction and depth do to a dot is divided out before and put back after (`hollow` and `form` in `trace.py`). Look at every carving before a plate goes live.
 
+Our crowns carry about twice the leaves of a real tree, so the trace meets only some of them (`LEAVES` in `trace.py`), as for the walk. Without that they were nearly black from below. Judge crowns against the ground beside them in A46201 and A46147S: a deep green, and still darker there than ours.
+
 What the scene draws ready lit, such as water, is marked in red in the depth file and only made a little darker.
 
-Trace a photograph again when something in its picture, or something that shades it, has moved: a thing that stands where the plate has none takes the light of its nearest neighbour, which shows as ghosts of the old shapes. `.github/workflows/plates.yml` does all photographs on free Linux machines: commit with `[trace photographs]` in the message, then fetch the artifact `plates` and commit its `src/lightPlates.json`. The files themselves, about 170 MB for all, go to the bucket beside the shapes, named by what is in them.
+Trace a photograph again when something in its picture, or something that shades it, has moved: a thing that stands where the plate has none takes the light of its nearest neighbour, which shows as ghosts of the old shapes. `.github/workflows/plates.yml` does all photographs on free machines, in two halves: a commit with `[draw photographs]` has Macs draw them and export the shapes, and one with `[trace photographs]` traces from the drawings of the run named in `tools/light/plate/drawn.txt`. A better tracer needs no new drawings. Fetch the artifact `plates` and commit its `src/lightPlates.json`. The files themselves, about 170 MB for all, go to the bucket beside the shapes, named by what is in them. A commit with `[look at photographs]` then has Macs draw the finished pictures with that list (artifacts `pictures-N`).
 
 ## Checking against exact light
 

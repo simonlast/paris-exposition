@@ -20,6 +20,10 @@ def main(folder, home, out):
         with open(own, 'rb') as file:
             names.append(hashlib.sha256(file.read()).hexdigest()[:20])
         shutil.copyfile(own, f'{out}/light/{names[-1]}.fine')
+    if os.path.exists(f'{folder}/crowns.fine'):
+        with open(f'{folder}/crowns.fine', 'rb') as file:
+            plan['crowns'] = hashlib.sha256(file.read()).hexdigest()[:20]
+        shutil.copyfile(f'{folder}/crowns.fine', f'{out}/light/{plan["crowns"]}.fine')
     with open(f'{out}/fine.json', 'w') as file:
         json.dump({**plan, 'home': home, 'names': names}, file, separators=(',', ':'))
     print(len(names), 'squares,', len(set(names)), 'files')

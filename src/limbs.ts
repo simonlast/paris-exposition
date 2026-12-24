@@ -1,3 +1,4 @@
+import { owned } from './marquetry/handed.ts'
 import type * as T from 'three'
 import type { Answer, Limb, Order } from './limbs.worker.ts'
 import { woodGeometry, type Tree } from './treeMesh.ts'
@@ -27,7 +28,7 @@ export async function growLimbs(trees: Tree[], limbsOf: (form: number) => Limb[]
             done()
           }
           worker.onmessage = ({ data: { tree, pack } }: MessageEvent<Answer>) => {
-            const shapes = unpack(pack)
+            const shapes = unpack(owned(pack))
             made.set(trees[tree], new Map(limbsOf(tree).map(([least], i) => [least, shapes[i]])))
             if (!--left) end()
           }

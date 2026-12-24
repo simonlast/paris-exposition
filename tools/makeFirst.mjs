@@ -21,9 +21,30 @@ const files = readdirSync(folder)
   .sort()
 const start = new Uint8Array(gunzipSync(readFileSync(join(folder, files[0]))))
 const library = await openLibrary(async () => start)
-// The same shapes lie in the same places, whichever machine cut them.
 const places = library.all()
 const of = digest(JSON.stringify(places))
+// Machines differ in the last bit of a sum now and then, and one shape more or less moves all that
+// come behind it. So a list that is kept tells each shape by its mark as well.
+const marks = new Map(library.named().map(([mark, where]) => [where[0], mark]))
+function translated(steps) {
+  // Two marks may tell of one shape, which then needs the steps of both.
+  const found = new Map()
+  for (const [, some, mark] of steps) {
+    const where = mark && library.where(mark)
+    if (!where) continue
+    const { begin } = readPieces(library.at(where).head)
+    if (some.every((s) => s + 1 < begin.length))
+      found.set(where[0], [...new Set([...(found.get(where[0]) ?? []), ...some])].sort((a, b) => a - b))
+  }
+  say(`The list of the Mac is of other shapes. ${found.size} of its ${steps.length} are here.`)
+  return found.size > 0.9 * steps.length ? [...found] : undefined
+}
+// Without a list a visitor waits several seconds longer, and nothing else tells.
+function missing(why) {
+  if (process.env.CI)
+    throw Error(`${why} On a Mac: MARQUETRY=1 npm run build && node tools/keepShade.mjs`)
+  say(why)
+}
 const by = firstMark()
 
 // Without a card, nothing is drawn, and what only serves to draw is left out.
@@ -46,11 +67,15 @@ const card = process.platform === 'darwin'
 async function look() {
   if (!card && !process.env.HERE) {
     const kept = join(drawnBefore, 'first.json')
-    if (!existsSync(kept)) return say('No list of a Mac. The page finds out by itself.')
+    if (!existsSync(kept)) return missing('There is no list of the first view.')
     const told = JSON.parse(readFileSync(kept))
-    if (told.of !== of) return say('The list of the Mac is of other shapes, and is left out.')
-    if (told.by && told.by !== by) return say('The list of the Mac was made otherwise, and is left out.')
-    return told.steps
+    if (told.by && told.by !== by)
+      return missing('The list of the first view was made otherwise, and is left out.')
+    if (told.of === of) return told.steps
+    return (
+      translated(told.steps) ??
+      missing('The list of the first view is of other shapes, and is left out.')
+    )
   }
   return await visit({
     module: '/tools/firstPage.js',
@@ -92,7 +117,13 @@ if (steps) {
   writeFileSync(join(folder, 'first', file), all)
   writeFileSync(
     join(folder, 'first', 'steps.json'),
-    JSON.stringify({ of, by, laid: laidAs(), file, steps }),
+    JSON.stringify({
+      of,
+      by,
+      laid: laidAs(),
+      file,
+      steps: steps.map(([head, some]) => [head, some, marks.get(head)]),
+    }),
   )
   const many = steps.reduce((n, [, some]) => n + some.length, 0)
   say(

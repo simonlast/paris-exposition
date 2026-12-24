@@ -52,7 +52,7 @@ try {
         const sifted = (all, first, second) =>
           (most = [all, Math.min(most[1], first), Math.max(most[2], second)])
         // The lists begin where those of a large scene end.
-        window.renderProbe = { error: 0.48, sifted, listsFrom: 400000 }
+        window.renderProbe = { error: 0.48, sifted, listsFrom: 400000, pieces: 1024 }
         window.sifted = () => most
       }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
@@ -95,7 +95,7 @@ try {
           console.error('Ways to draw: ' + JSON.stringify(over.makes.told))
         // And with a file that is behind. What is drawn only once, such as the light of the
         // sky, must not be missing then.
-        const behind = await draw(drawAll, { lines: ['x'], shaders: { old: [0] } })
+        const behind = await draw(drawAll, { lines: ['x'], parts: [[0]], shaders: { old: [0] } })
         for (const name in again)
           for (const other of [again, behind])
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)

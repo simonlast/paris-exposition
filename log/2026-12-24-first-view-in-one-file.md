@@ -15,6 +15,8 @@
 
 - `store.bring` asks for steps before any view does. They wait as long as it takes and arrive in any order.
 - The whole way, from a list made here to a built page that opens with it.
+- **The file is read while it still comes.** The page waited for all of its 86 MB before it asked for the first step. Now the worker that reads the library fetches it, and hands out each block as soon as it has arrived. The page no longer copies the file to the worker either, and a block that was read leaves memory. If the line breaks off or is silent for 20 s, the rest comes block by block.
+- **Nothing finer than the door waits for is asked for while it is closed** (`unseen` in `chooser.ts` and `joined.ts`). The list of the first view stopped at two dots, but the card still asked for steps down to one, and for those that a walk may need. They now start when the door opens, and a view at rest is drawn until they are there. Two cases of `check:motion` open this way, and no frame of theirs is wrong.
 
 ## Did not work
 

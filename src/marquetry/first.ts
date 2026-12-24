@@ -25,12 +25,81 @@ export function writeFirst(steps: Steps, blocks: Block[]) {
   return all
 }
 
-export function readFirst(bytes: Uint8Array<ArrayBuffer>) {
-  const long = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true)
-  const told = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + long)))
-  const blocks = new Map<string, Uint8Array<ArrayBuffer>>()
-  let at = 4 + long
-  for (const [file, block, size] of told.blocks as number[][])
-    blocks.set(`${file} ${block}`, bytes.subarray(at, (at += size)))
-  return { steps: new Map(told.steps) as Steps, blocks }
+/** What a file with the first view's needs hands out while it still comes. */
+export type Coming = {
+  steps: Steps
+  /**
+   * A packed block, once it is there, or nothing if the file has it not or broke off before it.
+   * It is handed out once: whoever took it keeps it.
+   */
+  take(file: number, block: number): Promise<Uint8Array<ArrayBuffer> | undefined> | undefined
+}
+
+/**
+ * Reads such a file as it comes, so that the first steps needn't wait for the last. Gives up on a
+ * line that is silent for `patience` milliseconds.
+ */
+export async function readFirst(
+  stream: ReadableStream<Uint8Array<ArrayBuffer>>,
+  patience = 20_000,
+): Promise<Coming> {
+  const reader = stream.getReader()
+  let rest = new Uint8Array(0)
+  async function more() {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const silent = new Promise<never>((_, fail) => {
+      timer = setTimeout(() => fail(Error('The line is silent')), patience)
+    })
+    try {
+      const { done, value } = await Promise.race([reader.read(), silent])
+      if (done) throw Error('The file ended early')
+      return value
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  /** The next so many bytes, in an array of their own. */
+  async function next(size: number) {
+    const out = new Uint8Array(size)
+    for (let at = 0; ;) {
+      const some = rest.subarray(0, size - at)
+      out.set(some, at)
+      rest = rest.subarray(some.length)
+      at += some.length
+      if (at === size) return out
+      rest = await more()
+    }
+  }
+  const [long] = new Uint32Array((await next(4)).buffer)
+  const told = JSON.parse(new TextDecoder().decode(await next(long)))
+  type Packed = Uint8Array<ArrayBuffer> | undefined
+  const blocks = new Map<string, Promise<Packed>>()
+  const order = (told.blocks as number[][]).map(([file, block, size]) => {
+    let done = (_: Packed) => {}
+    blocks.set(`${file} ${block}`, new Promise<Packed>((give) => (done = give)))
+    return { size, done }
+  })
+  void (async () => {
+    let broken = false
+    for (const { size, done } of order)
+      done(
+        broken
+          ? undefined
+          : await next(size).catch((error) => {
+              broken = true
+              console.warn(`The first view comes block by block: ${error}`)
+              reader.cancel().catch(() => {})
+              return undefined
+            }),
+      )
+  })()
+  return {
+    steps: new Map(told.steps),
+    take(file, block) {
+      const name = `${file} ${block}`
+      const found = blocks.get(name)
+      blocks.delete(name)
+      return found
+    },
+  }
 }
