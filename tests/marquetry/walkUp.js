@@ -6,13 +6,27 @@ import { cutShape } from '../../src/marquetry/shape.ts'
 import { closeCity } from '../../src/kit.ts'
 import { keepFinest } from '../../src/renderer/finest.ts'
 import { boutiques } from '../../src/galerie/gallery.ts'
-import { loadStock } from '../../src/shopStock.ts'
+import { loadStock, maxFinishes } from '../../src/shopStock.ts'
+import { ceilingPanes, loadCeiling } from '../../src/south/laliqueCeiling.ts'
 import { bridgeCandelabra, candelabraSeats } from '../../src/bridgeCandelabrum.ts'
 
 // A part of a window 900 dots high, with the lens of the walk.
 const [wide, high, window_] = [640, 200, 900]
 const lens = Math.tan((27.5 * Math.PI) / 180)
 const eye = 2.4
+
+// The goods of a shop as they stand there, before a dark back.
+function shopWindow(scene, goods) {
+  const shop = new T.Group()
+  for (const { geometry, material } of goods) shop.add(new T.Mesh(geometry, material))
+  shop.scale.setScalar(6)
+  shop.rotation.y = -Math.PI / 2
+  shop.updateMatrixWorld(true)
+  const box = new T.Box3().setFromObject(shop)
+  const back = new T.Mesh(new T.BoxGeometry(0.1, 4, 7), new T.MeshStandardMaterial({ color: 0x4a4038 }))
+  back.position.set(box.max.x + 0.1, 2, 0)
+  scene.add(shop, back)
+}
 
 // What is walked up to: how it is built, from where to where its ornament reaches, and how
 // wide it is if it doesn't fill the view.
@@ -42,18 +56,48 @@ const fronts = {
   'goods of a bridge shop': {
     async build(scene) {
       const goods = await loadStock(new T.TextureLoader(), '/src/simultane.bin', '/src/simultane.webp')
-      const shop = new T.Group()
-      for (const { geometry, material } of goods) shop.add(new T.Mesh(geometry, material))
-      shop.scale.setScalar(6)
-      shop.rotation.y = -Math.PI / 2
-      shop.updateMatrixWorld(true)
-      const box = new T.Box3().setFromObject(shop)
-      const back = new T.Mesh(
-        new T.BoxGeometry(0.1, 4, 7),
-        new T.MeshStandardMaterial({ color: 0x4a4038 }),
+      shopWindow(scene, goods)
+    },
+    at: [0, 0],
+    from: 0.4,
+    to: 3,
+    wide: 4,
+    dots: 1,
+  },
+  // Pressed glass that is as bright as its paint, whatever the light. Stood up to be seen.
+  'lit ceiling': {
+    async build(scene) {
+      await loadCeiling()
+      const loft = new T.Group(),
+        lit = new T.MeshBasicMaterial({ vertexColors: true })
+      for (const quarter of [0, 1, 2, 3]) loft.add(new T.Mesh(ceilingPanes(quarter), lit))
+      loft.updateMatrixWorld(true)
+      const box = new T.Box3().setFromObject(loft)
+      for (const pane of loft.children) pane.position.y = -box.max.y
+      loft.rotation.z = -Math.PI / 2
+      loft.position.y = eye
+      scene.add(loft)
+    },
+    // It hangs in a hall of eight metres.
+    upto: 36,
+    at: [0, 0],
+    from: 0.4,
+    to: 4.4,
+    wide: 4,
+    dots: 1,
+  },
+  // Many thin shells, each of which covers part of every dot.
+  'furs of a bridge shop': {
+    async build(scene) {
+      const goods = await loadStock(
+        new T.TextureLoader(),
+        '/src/max.bin',
+        '/src/max.webp',
+        'MAX',
+        maxFinishes,
       )
-      back.position.set(box.max.x + 0.1, 2, 0)
-      scene.add(shop, back)
+      const furs = goods.filter(({ geometry }) => geometry.name.endsWith('fur'))
+      shopWindow(scene, furs)
     },
     at: [0, 0],
     from: 0.4,
@@ -192,7 +236,7 @@ export async function run(name, distances, show) {
     return fine.read()
   }
   const all = []
-  for (const away of distances) {
+  for (const away of distances.filter((d) => d <= (front.upto ?? d))) {
     const pictures = []
     for (const at of [away, away - 0.05]) pictures.push(await drawFine(at), await drawOwn(at))
     const [r, o, r2, o2] = pictures.map(grey)

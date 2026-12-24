@@ -390,7 +390,8 @@ const uses = new Map<T.Material, { movable: boolean; counts: boolean; still: boo
 function useOf(m: T.Material) {
   let use = uses.get(m)
   if (!use) {
-    const { vertexShader, fragmentShader } = T.ShaderLib.standard
+    const { vertexShader, fragmentShader } =
+      m instanceof T.MeshBasicMaterial ? T.ShaderLib.basic : T.ShaderLib.standard
     const shader = { vertexShader, fragmentShader, uniforms: {}, defines: {} }
     m.onBeforeCompile(shader as never, undefined as never)
     // Sizes stay as they are, and a pattern may start from another place.
@@ -410,7 +411,7 @@ function useOf(m: T.Material) {
         )
         .includes('gl_InstanceID'),
       // Without holes too.
-      solid: still && !/\bdiscard\b/.test(shader.fragmentShader),
+      solid: still && !m.alphaToCoverage && !/\bdiscard\b/.test(shader.fragmentShader),
     }
     uses.set(m, use)
   }
@@ -422,8 +423,11 @@ const refilled = (mesh: T.Mesh) => several(mesh) && mesh.instanceMatrix.usage !=
 function eligible(mesh: T.Object3D): mesh is T.Mesh {
   if (!(mesh instanceof T.Mesh)) return false
   const { material: m, geometry: g } = mesh
-  if (Array.isArray(m) || !(m instanceof T.MeshStandardMaterial)) return false
-  if (m.transparent || m.alphaTest > 0 || m.alphaToCoverage || m.alphaHash || !m.visible) return false
+  if (Array.isArray(m) || !(m instanceof T.MeshStandardMaterial || m instanceof T.MeshBasicMaterial))
+    return false
+  if (m.transparent || m.alphaTest > 0 || m.alphaHash || !m.visible || !m.colorWrite) return false
+  // Such a finish covers part of a dot. Its shadow has holes, which pieces do not know.
+  if (m.alphaToCoverage && mesh.castShadow) return false
   if (
     !(mesh.frustumCulled || refilled(mesh) || watching.has(mesh)) ||
     mesh.morphTargetInfluences ||
