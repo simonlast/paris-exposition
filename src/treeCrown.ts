@@ -1138,7 +1138,11 @@ function armReach(tree: Tree, sites: Site[], mesh: T.InstancedMesh, list: T.Data
       const scale = site.matrix.elements[5],
         long = armLength * site.size
       const local = eye.clone().applyMatrix4(site.matrix.clone().invert())
-      const loose = (long + 1.8 * scale) / Math.min(scale, site.reach / tree.radius)
+      // A slender tree is a broad one made narrow, so a step across it is a long way in its own
+      // measure. A leaf missed here is gone, as the crown leaves out all within reach.
+      const m = site.matrix.elements
+      const slimmest = Math.min(...[0, 4, 8].map((c) => Math.hypot(m[c], m[c + 1], m[c + 2])))
+      const loose = (long + 1.8 * scale) / slimmest
       for (let i = 0; i < tree.count; i++) {
         p.set(
           tree.leaves.getInt16(20 * i, true),
