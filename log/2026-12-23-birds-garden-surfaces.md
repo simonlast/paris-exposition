@@ -15,3 +15,12 @@ A45409S, on trial behind `?worn=3`. Simon: "Let's make this one amazing." The li
 
 - Bringing the stone down until every wall matched. The plate's end wall is lighter than the front and ours is darker: that is the light, not the paint.
 - Mirroring from the middle of the window. A metre of difference is half the picture there: use the eye mirrored in the pane and cut away what lies before it.
+
+## Where this stopped
+
+Simon, 24 December: no changes to textures and shapes until light, colour and exposure are settled in one look for the whole fair. When that is done, in this order:
+
+1. Compare the front, the end wall and the marble with the plate again. Their paint was set under one trial light.
+2. Prove that `?worn=0` still draws the scene as before, apart from the hedge, which moved for every setting. Not checked since 25c4c09c2.
+3. Time the gravel. It has not been timed.
+4. Give the windows of the live scene the reflection that the study has.
