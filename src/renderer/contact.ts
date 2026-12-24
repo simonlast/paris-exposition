@@ -672,12 +672,12 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     window: { value: new T.Vector4(0, 0, 1, 1) },
     skyLight: { value: new T.Vector3() },
     sunLight: { value: new T.Vector3() },
-    // Haze per metre, cloud.
-    weather: { value: new T.Vector2() },
+    // Haze per metre, cloud, and mist on the ground.
+    weather: { value: new T.Vector3() },
     measured: { value: null },
   }
   const reading = `varying vec2 st;uniform sampler2D frame,paint,skyPart,sunPart,range;uniform highp sampler2D zBuffer;
-   uniform vec2 depth,weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
+   uniform vec2 depth;uniform vec3 weather;uniform vec4 ray,window;uniform vec3 skyLight,sunLight;
    const vec3 grey=vec3(.2126,.7152,.0722);
    float metres(vec2 at){
     return length(vec3(ray.xy*at+ray.zw,1.))/(depth.x*textureLod(zBuffer,at,0.).x+depth.y);
@@ -783,7 +783,8 @@ function plateQuad(shared: Record<string, T.IUniform>) {
     vec3 air=dot(below,grey)>0.?veiled(below/told.y)*.8:skyLight*(.62+.08*sunLight.g)*vec3(1.03,1.,.93);
     vec3 full=textureLod(frame,st,0.).rgb,c=full/told.y;
     // The drawn sky has the haze of a clear day in it already.
-    if(textureLod(zBuffer,st,0.).x>=1.)c=mix(air,veiled(c),exp(-max(0.,weather.x-.00025)*1500.));
+    // Beside 136 plates our skies came out 18 of 255 too dark, but not the ones under full cloud.
+    if(textureLod(zBuffer,st,0.).x>=1.)c=(1.55-.55*smoothstep(.55,.9,weather.y))*mix(air,veiled(c),exp(-max(0.,weather.x-.00025)*1500.));
     else{
      vec3 p=textureLod(paint,st,0.).rgb;
      float far=metres(st);
@@ -793,6 +794,8 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      else if(max(p.r,max(p.g,p.b))<.03)c=max(p*light,c*1.08);
      else c=p*light;
      c=mix(air,c,exp(-weather.x*max(0.,far-60.)));
+     // Mist is lit by the shaded wood round it, as in renderer/air.ts.
+     c=mix(vec3(.80,.86,.90)*.25,c,exp(-weather.z*far*far/(far+30.)));
     }
     gl_FragColor=vec4(lookFilm(max(c,0.)*told.x),1.);
     #include <colorspace_fragment>
@@ -822,6 +825,7 @@ function plateQuad(shared: Record<string, T.IUniform>) {
       uniforms.weather.value.set(
         (plate.weather.haze * (1 - Math.exp(-rise))) / rise,
         plate.weather.cloud,
+        plate.weather.mist ?? 0,
       )
       renderer.setRenderTarget(meter)
       renderer.render(measure, screen)
