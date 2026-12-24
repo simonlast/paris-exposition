@@ -24,3 +24,19 @@ drawing made in them. No shader was missing. It was the page getting ready for t
 - Worked: a piece of a shape that failed to come was asked for each second for ever, in silence. It waits
   1, 2, 4, 8 and then 15 seconds now, and the console says it once. After a line that dropped the detail
   is back within 15 seconds. `tests/marquetry/store.test.mjs` holds it.
+
+## The first pool on the way
+
+- The Mac then found the true cause of the frames of 130 to 150 ms at second 31: the first side of the first
+  pool. The reading of the shaders above was not in them. The one frame of 267 ms was a pile-up of shapes
+  sent, a pool's side, trees and shadows.
+- Worked: `ready()` in `src/renderer/around.ts` draws an empty picture for a pool before the door opens, so
+  the card has made its two shaders and their ways. A small scene with one pool, drawn in software: the
+  longest step falls from 387 to 43 ms, and the finished pictures are the same to the last number.
+- Worked: shapes were sent once for every camera of a picture, up to 8 MB each time. Now it is once a
+  picture, with the eye's, and half as much if mirrors were drawn before it.
+- A pool's side waits up to 12 pictures while more than 2 MB of shapes were sent with the last one.
+- Open: times on the Mac, and whether detail comes later at Moser's garden, where a mirror is drawn in
+  nearly every picture.
+- `check:webgpu` seemed to hang. It drew 700 pictures to see a shadow's room given back after 600 without
+  use. `renderProbe.rest` shortens that, and the test draws 40.

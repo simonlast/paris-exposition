@@ -468,8 +468,16 @@ export async function world(
   let poolsLeft = true
   // Whether the plants are set out for a pool just now, and not for the visitor.
   let elsewhere = false
-  const stepPools = (light: string, still: boolean, seconds: number, hidden: (box: T.Box3) => boolean) =>
-    aroundPools.step({
+  let sent = 0
+  const stepPools = (
+    light: string,
+    still: boolean,
+    seconds: number,
+    hidden: (box: T.Box3) => boolean,
+  ) => {
+    const before = sent
+    sent = joined?.store()?.sent ?? 0
+    return aroundPools.step({
       renderer,
       scene,
       eye: camera,
@@ -477,12 +485,14 @@ export async function world(
       light,
       still,
       busy: arriving,
+      full: sent - before > 2e6,
       hidden,
       plant(eye, all) {
         elsewhere = true
         advanceTrees(seconds, eye, all)
       },
     })
+  }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''
@@ -870,6 +880,7 @@ export async function world(
     await wait('first view', plain)
     await wait('surroundings', () => plain() || !joined?.surrounded())
     joined?.unseen(false)
+    aroundPools.ready(renderer)
     library.ahead(150e6)
   }
   rise()

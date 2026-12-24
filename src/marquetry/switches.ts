@@ -32,7 +32,6 @@ export interface Switches {
   listsFrom?: number
   // After how many pictures without use a view gives its room back (600).
   rest?: number
-  // How many corners a view may have at first.
   // How many corners a view may have at first, and how many pieces.
   corners?: number
   pieces?: number
