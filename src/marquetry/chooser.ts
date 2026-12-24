@@ -1355,6 +1355,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     clear: undefined as { wide: number; heard: number } | undefined,
     surrounds: false,
   }
+  // Whether a first turn of the eye would show nothing far too rough. Not before it is known how
+  // fine it may be, which may take longer than a round.
+  function surrounded() {
+    const { clear } = round
+    return (round.surrounds ||= !!clear && clear.wide <= store.wide && heard > clear.heard)
+  }
   /** Goes through a part of all copies at a time, then rests until the eye has moved by `far`. */
   function about(to: Look, far = 1) {
     if (!pairs.count) return
@@ -1398,7 +1404,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     Object.assign(now, { from: () => needs, many: steps.count, floor: 1 })
     views.add(now)
     views.add(then)
-    const end = Math.min(pairs.count, round.next + Math.max(65536, 64 * Math.ceil(pairs.count / 1024)))
+    // The first rounds go through all at once. Nobody sees a picture that comes late yet, and
+    // the page opens only after them.
+    const part = surrounded() ? Math.max(65536, 64 * Math.ceil(pairs.count / 1024)) : pairs.count
+    const end = Math.min(pairs.count, round.next + part)
     lists.choose(encoder, to, to.slope, {
       around: [round.next, end],
       // A round takes many frames, so it tells everything at once.
@@ -1688,12 +1697,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       alone = true
     },
     about,
-    /** Whether a first turn of the eye would show nothing far too rough. */
-    surrounded() {
-      const { clear } = round
-      // Not before it is known how fine it may be, which may take longer than a round.
-      return (round.surrounds ||= !!clear && clear.wide === store.wide && heard > clear.heard)
-    },
+    surrounded,
     ahead,
     /** How much there is on the card. */
     /**

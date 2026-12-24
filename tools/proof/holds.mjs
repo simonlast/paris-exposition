@@ -27,6 +27,20 @@ const path = '/opt/pw-browsers/chromium'
 
 function watch() {
   window.tasks = []
+  // When each part of the opening began and how long it took.
+  const none = () => {},
+    open = []
+  window.stages = []
+  window.renderProbe = {
+    begin: (name) => open.push([name, performance.now()]),
+    end() {
+      const [name, from] = open.pop() ?? []
+      if (name && !window.stages.some(([other]) => other === name))
+        window.stages.push([name, from, performance.now() - from])
+    },
+    frame: none,
+    present: none,
+  }
   new PerformanceObserver((list) => {
     for (const e of list.getEntries()) window.tasks.push([e.startTime, e.duration])
   }).observe({ type: 'longtask', buffered: true })
@@ -95,7 +109,7 @@ try {
       const [pretend] = readFileSync('tools/pretend.js', 'utf8').split('// Nor does anyone')
       await page.addInitScript({
         content: `${pretend};for (const name of ['writeTexture','copyExternalImageToTexture']) GPUQueue.prototype[name] = none
-          window.renderProbe = { unseen: true, begin: none, end: none, frame: none, present: none, mark: none }`,
+          window.renderProbe.unseen = true`,
       })
     }
     const cdp = await context.newCDPSession(page)
@@ -106,12 +120,24 @@ try {
     await page.waitForSelector('#poster.ready', { state: 'attached' })
     const ready = await page.evaluate(() => performance.now())
     await page.waitForTimeout(1000 * Number(option('after', 0)) + 100)
-    const [tasks, now] = await page.evaluate(() => [window.tasks, performance.now()])
+    const [tasks, now, stages] = await page.evaluate(() => [
+      window.tasks,
+      performance.now(),
+      window.stages,
+    ])
     const { profile: found } = await cdp.send('Profiler.stop')
     if (option('save')) writeFileSync(`${option('save')}-${visit}.cpuprofile`, JSON.stringify(found))
     const all = tasks.reduce((sum, [, long]) => sum + long, 0)
     console.log(
       `visit ${visit}: ready after ${(ready / 1000).toFixed(1)} s, held for ${(all / 1000).toFixed(1)} s in ${tasks.length} stretches over 50 ms`,
+    )
+    const seconds = (ms) => (ms / 1000).toFixed(1)
+    console.log(
+      stages
+        .filter(([, , long]) => long > 100)
+        .sort((a, b) => a[1] - b[1])
+        .map(([name, from, long]) => `${seconds(from)} s ${name} ${seconds(long)}`)
+        .join('\n'),
     )
     // Both clocks run alike. The page read its own just before the profile ended.
     told(
