@@ -972,9 +972,9 @@ function bindFade(
       #endif
       // Fluting and beading are finer than the stored spots, and close up their edges of sun came out
       // as dashes. There the crisp map draws them. The ground is flat and keeps what is stored,
-      // and so do the blades that stand on it.
+      // and so do the blades that stand on it, and trunks with their flecks of sun (FINE_FLECKS).
       float fineSun = fineKnown;
-      #ifndef FINE_TURF
+      #if !defined(FINE_TURF) && !defined(FINE_FLECKS)
         if (fineKnown > 0.) fineSun *= max(smoothstep(4., 8., length(vViewPosition)), step(.9, (nonPerturbedNormal * mat3(viewMatrix)).y));
       #endif
     `
