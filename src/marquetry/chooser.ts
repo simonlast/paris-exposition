@@ -50,10 +50,14 @@ const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yi
 // view, and still coarser where that leaves too little room for it (`wide` in the store).
 const aside = 8
 
-/** What is known of a group whose shader leaves every vertex where the shape has it. */
+// A shader may carry a vertex so many parts of a unit, up to 4,095 of them.
+const carries = 1000
+/** What is known of where the vertices of a group stand. */
 export interface Still {
   /** How a vertex begins with its place: three floats, or three short numbers, whole or as shares. */
   place: 'float' | 'whole' | 'short'
+  /** Its shader moves vertices, as far as each copy says (`moves`). */
+  moves?: boolean
   /** Its backs are not drawn. */
   closed?: boolean
   /** Its fronts turn to the right. */
@@ -189,6 +193,8 @@ fn open(at:vec3f,r:f32)->bool{
 }
 // In two goes (see twice): the first draws what would have shown in the last picture. Then
 // that eye and its picture are those of this very picture, with what stands there by now.
+// How far a shader may carry a vertex of it, in the units of the scene.
+fn carried(c:Copy)->f32{return f32(c.group>>20u)/${carries}.;}
 fn behindNow(at:vec3f,r:f32,group:u32)->bool{
   return look.pasts>0u&&inBlocks(group&65535u)&&
     !seesPast(at,r,look.past,look.pastLens,look.pastSize,look.pastNear,last);
@@ -253,7 +259,7 @@ fn consider(id:u32){
   // All of these are finer than anyone can see from here.
   if(some.error<1e19&&over(c,some.reach,some.error)*look.near<=1.){return;}
   if(look.go>0u){
-    if(behindNow(at,some.ball.w*c.most,c.group)){
+    if(behindNow(at,some.ball.w*c.most+carried(c),c.group)){
       if(look.go==1u){work[look.half+atomicAdd(&tally[7],1u)]=vec2u(id,0u);}
       return;
     }
@@ -282,21 +288,24 @@ ${behind}
 // piece that would be drawn is also looked at by its box (see boxing), and left out if all its
 // triangles turn their backs.
 fn boxHidden(c:Copy,ball:vec4f,box:vec4u)->bool{
+  let more=carried(c);
   let from_=ball.xyz-ball.w;let unit=2.*ball.w/65535.;
   let low=from_+unit*vec3f(box.xyz&vec3u(65535u));let high=from_+unit*vec3f(box.xyz>>vec3u(16u));
   var lo=vec2f(1e9);var hi=vec2f(-1e9);var near=1e9;
   for(var k=0u;k<8u;k++){
     let v=look.past*vec4f(stands(c,select(low,high,vec3<bool>((k&1u)>0u,(k&2u)>0u,(k&4u)>0u))),1.);
-    near=min(near,-v.z);
+    let by=-v.z-more;
+    near=min(near,by);
     if(near<=look.pastNear){return false;}
-    let at=v.xy/-v.z;
-    lo=min(lo,at);hi=max(hi,at);
+    // Carried to the side, or towards the eye, which widens what lies off the middle.
+    let far=v.xy/(-v.z+more);let close=v.xy/by;
+    lo=min(lo,min(far,close)-more/by);hi=max(hi,max(far,close)+more/by);
   }
   return !seesIn((lo*look.pastLens.xy-look.pastLens.zw)*.5+.5,(hi*look.pastLens.xy-look.pastLens.zw)*.5+.5,near,look.pastSize,last,7.);
 }
 fn turnedAway(c:Copy,ball:vec4f,cone:u32)->bool{
   let how=c.group>>16u;
-  if((how&4u)==0u||(cone>>24u)==255u){return false;}
+  if((how&4u)==0u||(how>>4u)>0u||(cone>>24u)==255u){return false;}
   // Where the eye is for the shape itself.
   let q=look.eye-vec3f(c.x.w,c.y.w,c.z.w);
   let a=cross(c.y.xyz,c.z.xyz);
@@ -344,9 +353,9 @@ fn consider(copy:u32,i:u32){
   if(look.around==0u&&outside(at,p.ball.w*c.most)){return;}
   var box=vec4u(0u);
   if(look.go>0u){
-    // Only where the shader leaves every vertex where the shape has it.
+    // Only where it is known how far the shader carries a vertex.
     if(((c.group>>16u)&3u)>0u){box=textureLoad(bounds,vec2u(i%${boxesWide}u,i/${boxesWide}u),0);}
-    if(behindNow(at,p.ball.w*c.most,c.group)||
+    if(behindNow(at,p.ball.w*c.most+carried(c),c.group)||
       (box.w>0u&&look.pasts>0u&&inBlocks(c.group&65535u)&&boxHidden(c,p.ball,box))){
       if(look.go==2u){return;}
       let n=atomicAdd(&tally[8],1u);
@@ -626,7 +635,7 @@ fn room(group:u32,n:u32)->u32{
   if(k==0u&&slot<min(tally[1],look.seen)){
     let s=seen[slot];let p=pieces[s.y];let place=places[s.y];let wide=p.size>>16u;
     var how=copies[s.x].group>>16u;
-    if(p.texels/wide>${mostPlaces}u||large(copies[s.x],p.ball,p.size&65535u)){how=0u;}
+    if((how>>4u)>0u||p.texels/wide>${mostPlaces}u||large(copies[s.x],p.ball,p.size&65535u)){how=0u;}
     given=Task(p.size&65535u,p.texels/wide,4u*place,4u*place+p.texels,s.x,s.w,how,wide);
     textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),0.,0.));
   }
@@ -1987,14 +1996,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
      * Have copies drawn together from now on. Tells the number of the group. If it is
      * `opaque` it may hide others: nothing shines through it, its shader leaves every
      * vertex where the shape has it, and a vertex begins with that place in three floats.
-     * With `still`, triangles that make no dot are left out.
+     * With `still`, triangles that make no dot are left out, unless the shader moves them.
      */
     add(some: { copy: Placed; item: number }[], opaque = false, still?: Still) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
       solid[group] = opaque
-      facing[group] = !still?.closed ? 'both' : still.mirrored ? 'mirrored' : 'front'
-      const how = still
+      facing[group] = !still?.closed || still.moves ? 'both' : still.mirrored ? 'mirrored' : 'front'
+      const all = still
         ? { float: 1, whole: 2, short: 3 }[still.place] +
           (still.closed ? 4 : 0) +
           (still.mirrored ? 8 : 0)
@@ -2003,12 +2012,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       begins[group] = at
       let chunksOf = 0
       const about = some.map(({ copy }) => known.get(copy.shape) ?? learn(copy.shape))
-      if (how)
-        for (const one of about) {
-          if (one.how) continue
-          one.how = how & 3
-          one.shape.place.forEach((at, i) => at >= 0 && toBox.push([one, i]))
-        }
+      const hows = some.map(({ copy: { moves } }) => {
+        if (!still?.moves) return all
+        const far = Math.ceil((moves ?? 0) * carries)
+        return far > 0 && far < 4096 ? (all & 3) | (far << 4) : 0
+      })
+      about.forEach((one, k) => {
+        if (one.how || !hows[k]) return
+        one.how = hows[k] & 3
+        one.shape.place.forEach((at, i) => at >= 0 && toBox.push([one, i]))
+      })
       for (const { many } of about) chunksOf += many
       let to = 2 * pairs.add(chunksOf)
       const real = copies.real(),
@@ -2019,7 +2032,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) real[n + 4 * r + c] = m[4 * c + r]
         real[n + 12] = size
         real[n + 13] = base
-        whole[n + 14] = group | (how << 16)
+        whole[n + 14] = (group | (hows[i] << 16)) >>> 0
         whole[n + 15] = opaque ? (item | 0x80000000) >>> 0 : item
         for (let k = 0; k < about[i].many; k++) {
           list[to++] = at + i

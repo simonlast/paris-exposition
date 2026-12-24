@@ -623,6 +623,8 @@ type Place = {
   source?: { g: T.BufferGeometry; from: number; scale: number }
   // Or the pieces, if it was cut before the page opened.
   ready?: Ready
+  // How far the shader carries a vertex at most, if every shape that shares this place says so.
+  moves?: number
 }
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
@@ -844,6 +846,12 @@ function join(members: Part[], least?: number, find?: Find, standsAt?: Places, t
     alike.push([g, place])
     known.push([g, place])
     vertices += size
+  }
+  const told = new Set<Place>()
+  for (const [{ userData }, place] of shapes) {
+    const moves: number | undefined = userData.moves
+    place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
+    told.add(place)
   }
   const geometry = new T.BufferGeometry()
   for (const name of names) {
@@ -2174,9 +2182,9 @@ export function joinParts(
   // How the card may find where the vertices of a group stand, to leave out triangles.
   function stillIn({ mesh, sheet, culls, still }: Group): Still | undefined {
     const [{ name, type, one }] = sheet!.layout.fields
-    if (name !== 'position' || !still) return
+    if (name !== 'position') return
     const place = type === 'float' ? type : type !== 'short' ? undefined : one > 1 ? type : 'whole'
-    return place && { place, closed: culls, mirrored: mesh.scale.x < 0 }
+    return place && { place, moves: !still, closed: culls, mirrored: mesh.scale.x < 0 }
   }
   function exchange(group: Group, laid: Map<Place, Shape>) {
     const mine = group.items.filter(({ whole, gone }) => !gone && laid.has(whole))
@@ -2198,7 +2206,9 @@ export function joinParts(
             for (let c = 0; c < 4; c++) place.elements[4 * c + r] = data[4 * (row + r) + c]
           const box = new T.Box3()
           for (const cut of item.whole.cuts) box.union(boxMoved(cut.box, place, round))
-          steps.push(placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005)))
+          const { moves } = item.whole
+          const at = placedAt(place, shape, Math.sign(base) * row, box.expandByScalar(0.005))
+          steps.push({ ...at, moves })
         }
       }
       return { ...item, from: 0, to: 0, versions: undefined, steps, held: shape }

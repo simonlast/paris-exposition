@@ -10,6 +10,8 @@ export type Placed = Copy & {
   back: T.Matrix4
   most: number
   least: number
+  /** How far the shader carries a vertex of it at most, if that is known. */
+  moves?: number
 }
 /**
  * As box.applyMatrix4, for a matrix that only places, turns and stretches. Three moves all eight

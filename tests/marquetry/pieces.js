@@ -65,6 +65,26 @@ export async function drawPieces(canvas, context, read, wait) {
     // Some are turned left to right, and their triangles go the other way round.
     if (i % 4 > 1) mesh.scale.x *= -1
   }
+  // Shapes whose shader carries every vertex up and aside. They stand behind the wall from below
+  // its top to above it, so some show only because they are carried.
+  const carried = new T.MeshStandardMaterial({ color: 0x60a040, side: T.DoubleSide })
+  carried.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      'vec3 transformed=position+vec3(.35,.5,0.);',
+    )
+  }
+  carried.customProgramCacheKey = () => 'carried'
+  const bent = knot.clone()
+  bent.userData.moves = 0.62
+  const reeds = new T.InstancedMesh(bent, carried, 24)
+  for (let i = 0; i < 24; i++)
+    reeds.setMatrixAt(
+      i,
+      new T.Matrix4().makeTranslation((i % 8) * 1.6 - 12, 0.4 + 0.1 * i, -11.8 - 2.6 * (i % 3)),
+    )
+  reeds.name = 'Carried by the shader'
+  scene.add(reeds)
   // Leaves that three.js draws by itself, most of them behind others. Their numbers come in
   // several forms, and their shader asks which copy and which vertex it has.
   const leaf = new T.SphereGeometry(0.3, 24, 16)

@@ -58,6 +58,8 @@ What three.js draws as usual costs its full finish only where it shows, if it is
 
 Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out.
 
+What a shader bends: say in `geometry.userData.moves` how far it carries a vertex at most, in the units of the scene. Hidden pieces of it are then found by their boxes. Without it they are found by balls that take no account of the bending. Never say too little, or what shows goes missing.
+
 ## When things go wrong
 
 | Case                                         | What happens                                                                                                                                                                                  |
