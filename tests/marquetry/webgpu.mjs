@@ -99,9 +99,18 @@ try {
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
       }
-      return { ...all, ...pieces }
+      // Written out number by number they would be too long for one message.
+      const packed = {}
+      for (const [name, picture] of Object.entries({ ...all, ...pieces }))
+        packed[name] = await new Promise((done) => {
+          const reader = new FileReader()
+          reader.onload = () => done(reader.result.split(',')[1])
+          reader.readAsDataURL(new Blob([new Uint8Array(picture)]))
+        })
+      return packed
     }, gpu)
     await page.close()
+    for (const name in pictures) pictures[name] = Buffer.from(pictures[name], 'base64')
     return pictures
   }
   const [then, now] = await Promise.all([draw(false), draw(true)])
