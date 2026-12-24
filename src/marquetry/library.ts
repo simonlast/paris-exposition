@@ -1,4 +1,5 @@
 import { readPieces, type Piece } from './file.ts'
+import { packHeads, rounded, unpackHeads } from './heads.ts'
 import type { Job, Packed } from './shape.ts'
 import type { Source } from './store.ts'
 
@@ -36,7 +37,12 @@ type Index = Record<string, [numbers: number[], where: number[]][]>
 export const blockSize = 2 ** 15
 /** How long each packed block of each file is. A file that isn't told of here comes whole. */
 type Blocks = number[][]
-type Start = { shapes: Index; blocks: Blocks }
+type Start = {
+  shapes: Index
+  blocks: Blocks
+  /** How long the heads are, packed (heads.ts) and unpacked. They come right after this list. */
+  heads: [packed: number, unpacked: number]
+}
 
 const samples = 24
 /** It looks at a few hundred numbers, which takes no time. */
@@ -81,10 +87,11 @@ export function markOf({ index, from, count, numbers, scale, massed, layout }: J
     numbers: some.map((v) => +v.toPrecision(7)),
   }
 }
-// How far two marks of one name are apart, or Infinity if they cannot be the same shape.
+// How far two marks of one name are apart, or Infinity if they cannot be the same shape. The
+// second may be told by its first numbers only.
 function apart(a: number[], b: number[]) {
   let sum = 0
-  for (let i = 0; i < a.length; i++) {
+  for (let i = 0; i < b.length; i++) {
     const off = Math.abs(a[i] - b[i])
     // Whole numbers may be rounded the other way.
     if (
@@ -105,6 +112,26 @@ const closest = (index: Index, { name, numbers }: Mark) => {
   return best
 }
 
+// Shapes of one name are nearly always told apart by a few numbers, or there is only one.
+const few = 6
+function shorter(index: Index): Index {
+  const out: Index = {}
+  for (const [name, alike] of Object.entries(index)) {
+    const long = alike[0][0].length
+    const clear = (many: number) =>
+      alike.every(([a], i) =>
+        alike.every(([b], j) => {
+          if (j <= i) return true
+          return a.slice(0, many).some((v, k) => Math.abs(v - b[k]) > 1e-3 * Math.max(1, Math.abs(v)))
+        }),
+      )
+    let many = few
+    while (many < long && !clear(many)) many *= 2
+    out[name] = alike.map(([numbers, where]) => [numbers.slice(0, many), where])
+  }
+  return out
+}
+
 // Places on a line that keeps neighbours together.
 const near = (cells: number[]) => {
   let n = 0
@@ -117,13 +144,12 @@ export const writeLibrary = (entries: Entry[], most?: number) => layOut(entries,
 /** The same, and tells where the pieces of a shape lie, as `at` takes it. */
 export function layOut(entries: Entry[], most = 2 ** 20) {
   const index: Index = {}
-  const first: Uint8Array[] = []
-  let used = 0
-  const put = (bytes: Uint8Array) => {
-    first.push(bytes)
-    used += bytes.length
-    return used - bytes.length
-  }
+  const heads: Uint32Array<ArrayBuffer>[] = [],
+    coarse: Uint8Array[] = []
+  // The simplest pieces lie behind all heads.
+  const long = 4 * entries.reduce((sum, { cut }) => sum + (cut?.head.length ?? 0), 0)
+  let used = 0,
+    held = long
   type Stretch = { bytes: Uint8Array; to: number[]; at: number; band: number; cell: number }
   const rest: Stretch[] = []
   for (const { mark, cut, at: place, scale } of entries) {
@@ -132,10 +158,16 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
     const to: number[] = []
     alike.push([mark.numbers, to])
     if (!cut) continue
-    const { head, body } = cut
-    to.push(put(new Uint8Array(head.buffer, head.byteOffset, head.byteLength)), head.length)
+    const { body } = cut
+    const head = rounded(cut.head)
+    heads.push(head)
+    to.push(used, head.length)
+    used += head.byteLength
     const { at, begin, steps, stay } = readPieces(head)
-    to.push(at[begin[stay]], 0, put(body.subarray(0, at[begin[stay]])))
+    const rough = body.subarray(0, at[begin[stay]])
+    coarse.push(rough)
+    to.push(rough.length, 0, held)
+    held += rough.length
     const cell = near(place.map((v) => Math.min(4095, Math.max(0, Math.floor(v / 16) + 2048))))
     // Each band is wanted from four times as far away as the next. Steps only get finer
     // from one depth to the next, so a finer one among coarse ones comes along with them.
@@ -173,13 +205,15 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
     files.at(-1)!.push(bytes)
     size += bytes.length
   }
+  const packed = packHeads(heads)
   /** The first file. It is written last, as it tells how the others were packed. */
   const begin = (blocks: Blocks = []) => {
-    const text = new TextEncoder().encode(JSON.stringify({ shapes: index, blocks } satisfies Start))
+    const told = { shapes: shorter(index), blocks, heads: [packed.length, long] } satisfies Start
+    const text = new TextEncoder().encode(JSON.stringify(told))
     const start = new Uint8Array(4 * Math.ceil((4 + text.length) / 4))
     new DataView(start.buffer).setUint32(0, text.length, true)
     start.set(text, 4)
-    return [start, ...first]
+    return [start, packed, ...coarse]
   }
   return { files: [begin(), ...files], begin, where: (mark: Mark) => closest(index, mark) }
 }
@@ -293,12 +327,24 @@ export async function openLibrary(
       )
     await Promise.all(some)
   }
-  const begin = await fetched(0)
+  let begin = await fetched(0)
   const long = new DataView(begin.buffer, begin.byteOffset).getUint32(0, true)
   const told = JSON.parse(new TextDecoder().decode(begin.subarray(4, 4 + long)))
   // Files that another machine laid out may be older than the blocks. They are read whole.
-  const { shapes, blocks }: Start = told.blocks ? told : { shapes: told, blocks: [] }
-  const skip = 4 * Math.ceil((4 + long) / 4)
+  const { shapes, blocks, heads }: Partial<Start> & Omit<Start, 'heads'> = told.blocks
+    ? told
+    : { shapes: told, blocks: [] }
+  let skip = 4 * Math.ceil((4 + long) / 4)
+  // So may they be than the packing of heads.
+  if (heads) {
+    const [packed, unpacked] = heads
+    const rest = begin.subarray(skip + packed)
+    const all = new Uint8Array(unpacked + rest.length)
+    all.set(new Uint8Array(unpackHeads(begin.subarray(skip, skip + packed)).buffer))
+    all.set(rest, unpacked)
+    begin = all
+    skip = 0
+  }
   return {
     /** Whether it knows this shape, if only that it stays whole. */
     has: (mark: Mark) => !!closest(shapes, mark),

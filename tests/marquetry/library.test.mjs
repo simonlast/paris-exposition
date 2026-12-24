@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import * as T from 'three'
+import { readPieces } from '../../src/marquetry/file.ts'
+import { packHeads, rounded, unpackHeads } from '../../src/marquetry/heads.ts'
 import { blockSize, layOut, markOf, openLibrary } from '../../src/marquetry/library.ts'
 import { prepare } from '../../src/marquetry/ready.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
@@ -22,7 +24,7 @@ test('A library gives back every byte, whatever is asked for', async () => {
   for (const i of [0, 1]) {
     const { head, source } = library.find(markOf(jobs[i]))
     const { body } = cuts[i]
-    assert.deepEqual(head, cuts[i].head)
+    assert.deepEqual(head, rounded(cuts[i].head))
     for (const [a, b] of [
       [0, 100],
       [body.length >> 1, body.length],
@@ -49,7 +51,7 @@ test('A shape is known again if its numbers differ in their last bits, and other
   const near = ball(1)
   for (const { array } of near.numbers)
     for (let i = 0; i < array.length; i++) array[i] += (i % 2 ? 1 : -1) * 1e-7
-  assert.deepEqual(library.find(markOf(near))?.head, cuts[0].head)
+  assert.deepEqual(library.find(markOf(near))?.head, rounded(cuts[0].head))
   const other = ball(1)
   for (let i = 0; i < other.numbers[0].array.length; i++) other.numbers[0].array[i] *= 1.001
   assert.ok(!library.has(markOf(other)))
@@ -110,4 +112,38 @@ test('Only the blocks that hold a piece are fetched, and neighbours come togethe
   await assert.rejects(source(0, end))
   away = false
   await same(0, end)
+})
+
+test('Heads take little room, and still hold what they held', async () => {
+  const given = cuts.filter(Boolean).map(({ head }) => head)
+  const heads = given.map(rounded)
+  // Rounded again they stay as they are, or a shape would change from build to build.
+  assert.deepEqual(heads.map(rounded), heads)
+  const packed = packHeads(heads)
+  assert.deepEqual(unpackHeads(packed), Uint32Array.from(heads.flatMap((head) => [...head])))
+  assert.ok(
+    gzipSync(packed).length <
+      gzipSync(joined(given.map(({ buffer }) => Buffer.from(buffer)))).length * 0.6,
+  )
+  heads.forEach((head, i) => {
+    const old = readPieces(given[i]),
+      { ball, steps, step, begin, stay } = readPieces(head)
+    assert.equal(stay, old.stay)
+    const holds = (a, b, at, to = at) => {
+      const away = Math.hypot(a[at] - b[to], a[at + 1] - b[to + 1], a[at + 2] - b[to + 2])
+      assert.ok(a[at + 3] >= (away + b[to + 3]) * (1 - 1e-6))
+      assert.ok(a[at + 3] <= (away + b[to + 3]) * 1.05 + 0.01)
+    }
+    for (let k = 0; k < ball.length; k += 4) holds(ball, old.ball, k)
+    for (let s = 0; s + 1 < begin.length; s++) {
+      assert.ok(steps[5 * s + 4] >= old.steps[5 * s + 4])
+      for (let k = begin[s]; k < begin[s + 1]; k++) {
+        const finer = step[k]
+        if (finer < 0) continue
+        const [a, b] = [5 * s, 5 * finer]
+        const away = Math.hypot(...[0, 1, 2].map((c) => steps[a + c] - steps[b + c]))
+        assert.ok(steps[a + 3] >= away + steps[b + 3] - 1e-6 && steps[a + 4] >= steps[b + 4])
+      }
+    }
+  })
 })
