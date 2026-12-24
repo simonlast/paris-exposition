@@ -80,7 +80,7 @@ const printed: Record<string, number> = {
   A47960S: 0.6,
   A48037S: 0.4,
   'CH-Simultane': 0.6,
-  'CNAM-II-57': 0.6,
+  'CNAM-II-57': -0.2,
 }
 // Stops for a photograph, whose own `ev` comes before the guess from its day.
 export const exposed = (id: string, ev?: number) => (ev ?? greyDay(id)) + (printed[id] ?? 0)
@@ -153,7 +153,7 @@ function exposure(id: string): {
     case 'A45501S':
       return { sun: paris(169, 8.4), haze: 0.6, strength: 3.4, sky: 0.88, environment: 0.74 }
     case 'A45530':
-      return { sun: paris(june18, 7.35), haze: 0.84, strength: 5.25, sky: 0.82, environment: 0.65 }
+      return { sun: paris(june18, 7.35), haze: 0.84, strength: 4.4, sky: 0.82, environment: 0.65 }
     // Both Rol views were made on 21 April. Use the same estimated
     // sky for the held-out east elevation pending a separate light fit.
     case '750':
@@ -262,7 +262,7 @@ function exposure(id: string): {
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
-      return { sun: paris(309, 9), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+      return { sun: paris(309, 9), haze: 0.3, strength: 3.4, sky: 1.8, environment: 1.45, bounce: 1.6 }
     // The cornice shadow falls straight down the front, about as far as it
     // projects, which puts a summer sun square to the building.
     case 'A45523S':
@@ -351,7 +351,7 @@ function exposure(id: string): {
     case 'A46128S':
       return { sun: paris(233, 9.6), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
     case 'A46192S':
-      return { sun: paris(248, 15.2), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
+      return { sun: paris(248, 8.7), haze: 0.3, strength: 3.8, sky: 0.8, environment: 0.66 }
     // The court under a white sky, and the fireplace on a dull day in October.
     case 'A46145S':
       return { sun: paris(240, 13), haze: 0.85, strength: 1.8, sky: 1.05, environment: 0.9 }

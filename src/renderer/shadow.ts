@@ -585,7 +585,7 @@ const steps = sunEdges.map(({ radius }, i) => (radius - (i ? sunEdges[i - 1].rad
 // times as light as its twin in the shade, never white.
 const beams: Record<string, number> = { 'Polish painted hall': 0.19 }
 function throughGlass() {
-  const rooms = grid.rooms.flatMap(({ name, at, turn, size }) => {
+  const rooms = grid.rooms.flatMap(({ name, at, turn, size, lantern }) => {
     if (!beams[name]) return []
     const a = (turn * Math.PI) / 180
     const [c, s] = [Math.cos(a), Math.sin(a)].map((v) => v.toFixed(5))
@@ -595,9 +595,13 @@ function throughGlass() {
     const [west, east, north, south] = (skins[name] ?? [0, 0, 0, 0]).map((v) => v && v + 0.03)
     const between = (at: string, half: number, low: number, high: number) =>
       `${at}>${(low - half).toFixed(3)}&&${at}<${(half - high).toFixed(3)}`
+    // The beams under a lantern stand higher than the ceiling, inside its kerb.
+    const under = lantern
+      ? `||d.y<${lantern.at[1].toFixed(2)}&&distance(p.xz,vec2(${lantern.at[0].toFixed(3)},${lantern.at[2].toFixed(3)}))<${(lantern.radius + 0.4).toFixed(2)}`
+      : ''
     return `
     d=p-vec3(${at.map((v) => v.toFixed(3)).join()});
-    if(d.y>-.3&&d.y<${(size[1] - 0.1).toFixed(2)}&&${between(`${c}*d.x-${s}*d.z`, w, west, east)}&&${between(`${s}*d.x+${c}*d.z`, d, north, south)})return ${beams[name].toFixed(3)};`
+    if(d.y>-.3&&(d.y<${(size[1] - 0.1).toFixed(2)}${under})&&${between(`${c}*d.x-${s}*d.z`, w, west, east)}&&${between(`${s}*d.x+${c}*d.z`, d, north, south)})return ${beams[name].toFixed(3)};`
   })
   return `  float throughGlass(vec3 p){
     vec3 d;${rooms.join('')}

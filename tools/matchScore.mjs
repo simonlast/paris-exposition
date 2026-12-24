@@ -11,11 +11,9 @@
 // Weather, people and plate damage all cost points. Compare a view with its
 // own earlier score, not with a perfect 100.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { chromium } from 'playwright'
-import { createServer } from 'vite'
 import { comparisonViews, photoPath } from '../src/matches.ts'
+import { openStage, tidy } from './stage.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) =>
@@ -29,41 +27,15 @@ const views = comparisonViews
   .filter((_, i) => i % shards === shard)
 mkdirSync(out, { recursive: true })
 
-const server = await createServer({
-  logLevel: 'silent',
-  server: { port: 5260 + shard, host: '127.0.0.1', hmr: false, ws: false, watch: null },
-  cacheDir: join(tmpdir(), 'match-score-' + shard),
+const { page, base, close } = await openStage({
+  width: size + 100,
+  height: size + 100,
+  gpu: args.includes('--gpu'),
 })
-await server.listen()
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME,
-  args: args.includes('--gpu')
-    ? ['--use-angle=metal', '--ignore-gpu-blocklist']
-    : [
-        '--use-angle=swiftshader',
-        '--enable-unsafe-swiftshader',
-        '--ignore-gpu-blocklist',
-        '--js-flags=--expose-gc',
-      ],
-})
-const page = await browser.newPage({ viewport: { width: size + 100, height: size + 100 } })
-page.setDefaultTimeout(300000)
-page.on('pageerror', (e) => console.error(e.message))
-const url = server.resolvedUrls.local[0] + 'match-score.html'
-await page.route(url, (r) =>
-  r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
-)
-await page.goto(url)
 await page.evaluate(async (long) => {
-  const canvas = document.querySelector('#view')
+  const canvas = window.view
   canvas.style.width = canvas.style.height = long + 'px'
   const draw = await (await import('/src/world.ts')).world(canvas)
-  // Loading leaves 2.6 GB behind that is only cleared when it is asked for. Without this
-  // the first picture runs out of memory on a machine with 16 GB.
-  for (let i = 0; i < 3; i++) {
-    globalThis.gc?.()
-    await new Promise((done) => setTimeout(done, 700))
-  }
   const columns = 20,
     rows = 14,
     bins = 8,
@@ -152,8 +124,7 @@ await page.evaluate(async (long) => {
   window.render = (m) => {
     canvas.style.width = Math.round(m.aspect > 1 ? long : long * m.aspect) + 'px'
     canvas.style.height = Math.round(m.aspect > 1 ? long / m.aspect : long) + 'px'
-    // The second frame has the reflections and shadows of this station.
-    draw(m, 0, m)
+    // The mirrors and shadows of a photograph's place are drawn with it.
     draw(m, 0, m)
     const copy = scene(canvas)
     return { copy, picture: canvas.toDataURL('image/jpeg', 0.88) }
@@ -174,7 +145,7 @@ await page.evaluate(async (long) => {
     return Math.round((100 * (own - chance)) / (1 - chance))
   }
 }, size)
-const base = server.resolvedUrls.local[0]
+await tidy(page)
 for (const m of comparisonViews)
   await page.evaluate(([id, path]) => window.load(id, path), [m.id, base + photoPath(m).slice(2)])
 const scores = []
@@ -210,5 +181,4 @@ try {
 } catch {}
 for (const s of scores) table[s.id] = s
 writeFileSync(file, JSON.stringify(table, null, 1) + '\n')
-await browser.close()
-await server.close()
+await close()

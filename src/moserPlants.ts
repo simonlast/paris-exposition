@@ -1,6 +1,6 @@
-import { leaf } from './calendula.ts'
-import { potTrail } from './potPlants.ts'
-import { Kind, mix, shoot, smooth, V, type Rgb, type Weave } from './weave.ts'
+import { leaf, sheet } from './calendula.ts'
+import { shield } from './potPlants.ts'
+import { along, Kind, mix, shoot, smooth, V, type Rgb, type Weave } from './weave.ts'
 
 // One bough of a rhododendron in full flower, a rounded head 0.8 m wide and 0.75 m high.
 // Nurserymen's hybrids of 1925 carry long leathery leaves in whorls, which hang a little below
@@ -71,25 +71,113 @@ export function rhododendron(w: Weave, share = 0.88) {
   }
 }
 
-// A nasturtium in flower, rooted at the lip of a jar and hanging towards +z. A45406S.
+// A nasturtium in flower, rooted at the lip of a jar: four stems that come over it and hang
+// towards +z, half a metre long and a little further out the lower they are, as the jar swells.
+// The leaves are small and close, the flowers open and as wide as a plum. A45406S.
 export function flowerTrail(w: Weave) {
-  potTrail(w)
-  for (let i = 0; i < 5; i++) {
-    if (w.part(9, i) >= 1) continue
-    const z = 0.03 + 0.2 * Math.sqrt(w.rnd())
-    const at = V(w.jit(0.15), 0.09 - 5.5 * z * z + w.jit(0.05), z)
-    const dir = V(w.jit(0.5), 0.35 + w.jit(0.3), 0.9).normalize()
-    const c = 0.8 + 0.2 * w.rnd()
-    w.stem([at.clone().add(V(0, -0.05, -0.05)), at], 0.0012, 0.0014, [0.22, 0.27, 0.1], 0.7, 0.4)
-    w.disc(at, V(dir.y, -dir.x, 0.02).normalize(), dir, 0.019 + 0.006 * w.rnd(), [0.62 * c, 0.42 * c, 0.05], 0.9, 0.4, { rim: 15, lobes: 5, cup: 0.3, cut: 0.3, kind: Kind.petal, margin: [c, 0.86 * c, 0.7 * c] })
+  w.limp = true
+  w.supple = true
+  const dark: Rgb = [0.062, 0.088, 0.045],
+    fresh: Rgb = [0.2, 0.25, 0.115],
+    stalk: Rgb = [0.21, 0.25, 0.1]
+  for (let k = 0; k < 4; k++) {
+    w.part(1, k)
+    const x = (k - 1.5) * 0.045 + w.jit(0.03),
+      long = (k === 1 ? 0.52 : 0.42) * (0.82 + 0.3 * w.rnd()),
+      sway = w.jit(0.09),
+      phase = 6.3 * w.rnd()
+    const n = w.coarse > 9 ? 4 : 9
+    const path = Array.from({ length: n + 1 }, (_, i) => {
+      const t = i / n
+      const down = long * Math.max(0, t - 0.1) * 1.11
+      return V(x + sway * t + 0.018 * Math.sin(5 * t + phase), 0.045 * Math.sin(Math.min(1, t / 0.12) * 1.6) - down, 0.012 + 0.055 * smooth(t / 0.2) + 0.33 * down)
+    })
+    if (w.coarse < 9) w.stem(path, 0.0024, 0.0013, stalk, 0.6, 0.35)
+    const leaves = 40
+    for (let i = 0; i < leaves; i++) {
+      if (w.part(2, k, i) >= 1) continue
+      const t = (i + w.rnd()) / leaves
+      const { p } = along(path, t)
+      // They stand off to both sides and to the light.
+      const out = V((i % 2 ? 1 : -1) * (0.25 + 0.75 * w.rnd()), 0.25 + w.jit(0.5), 0.35 + 0.65 * w.rnd()).normalize()
+      const reach = (0.022 + 0.05 * w.rnd()) * (1 - 0.35 * t)
+      const at = p.clone().addScaledVector(out, reach)
+      if (w.coarse < 3) w.stem([p, p.clone().lerp(at, 0.55).add(V(0, 0.004, 0)), at], 0.0011, 0.0009, stalk, 0.6, 0.5)
+      const face = V(out.x * 0.5 + w.jit(0.5), 0.35 + 0.8 * w.rnd(), 0.8).normalize()
+      const size = (0.0095 + 0.0105 * w.rnd()) * (1.1 - 0.4 * t * t)
+      shield(w, at, V(w.jit(0.6), -1, w.jit(0.4)), face, size, mix(dark, fresh, w.rnd()), 0.35 + 0.65 * smooth(reach / 0.06))
+    }
+    for (let i = 0; i < 2; i++) {
+      // From far away one flower stands for all.
+      const last = w.coarse > 9
+      if (last ? w.part(3, k, i) < 0 || k !== 1 || i : w.part(3, k, i) >= 1 || w.rnd() < 0.3) continue
+      const { p } = along(path, 0.12 + 0.85 * w.rnd())
+      const at = p.clone().add(V(w.jit(0.05), 0.012, 0.055 + 0.025 * w.rnd()))
+      if (w.coarse < 3) w.stem([p, at], 0.0012, 0.0012, stalk, 0.8, 0.5)
+      const c = 0.86 + 0.14 * w.rnd()
+      w.floret(at, V(w.jit(0.8), 0.25 + w.jit(0.5), 1).normalize(), (0.021 + 0.005 * w.rnd()) * (last ? 1.7 / w.grown : 1), [c, 0.97 * c, 0.9 * c], 0.95, 0.5, { wide: 1, curl: 0.3 })
+    }
+  }
+}
+
+// Grass in the joint between two slabs: a strip 30 cm long and a hand's half wide along x, in
+// tufts of uneven height, worn thin here and there. A45406S and plate LVI.
+export function jointGrass(w: Weave) {
+  const tufts = Array.from({ length: 7 }, (_, i) => ({ x: (i + 0.5) / 7 - 0.5 + w.jit(0.06), z: w.jit(0.022), tall: 0.55 + 0.75 * w.rnd() }))
+  for (let i = 0; i < 96; i++) {
+    if (w.part(1, i) >= 1) continue
+    const tuft = tufts[i % 7]
+    const a = 6.3 * w.rnd(),
+      r = 0.026 * Math.sqrt(w.rnd())
+    const at = V(0.3 * tuft.x + 1.2 * r * Math.cos(a), -0.008, tuft.z + 0.8 * r * Math.sin(a))
+    const out = V(0.75 * Math.cos(a) + w.jit(0.4), 1, 0.6 * Math.sin(a) + w.jit(0.4)).normalize()
+    const long = (0.024 + 0.024 * w.rnd()) * tuft.tall + 0.008
+    const c = w.rnd() < 0.07 ? mix([0.3, 0.28, 0.13], [0.4, 0.36, 0.2], w.rnd()) : mix([0.13, 0.175, 0.06], [0.33, 0.39, 0.15], w.rnd())
+    sheet(w, at, out, V(Math.sin(a), 0.1, -Math.cos(a)).normalize(), long, (0.0032 + 0.0016 * w.rnd()) * Math.min(9, w.coarse), {
+      outline: (t) => 0.5 * (1 - 0.88 * t * t),
+      turn: (t) => 0.5 * t,
+      tint: (_, t) => mix(mix(c, [0.07, 0.09, 0.035], 0.4), c, smooth(1.6 * t)),
+      kind: Kind.stem,
+      access: (t) => 0.35 + 0.65 * t,
+      swing: 0.15,
+      rows: w.coarse > 1 || w.plain ? 1 : 3,
+      across: 1,
+    })
+  }
+}
+
+// Water iris out of flower: a fan of narrow swords, 0.75 m, upright in the middle and bent over
+// outside. Plate LVI shows two clumps in the ring.
+export function waterSwords(w: Weave) {
+  for (let i = 0; i < 13; i++) {
+    if (w.part(1, i) >= 1) continue
+    const a = i * 2.39996 + w.jit(0.4),
+      s = i / 12
+    const long = (0.78 - 0.3 * s) * (0.85 + 0.3 * w.rnd()),
+      lean = 0.05 + 0.34 * s + 0.08 * w.rnd()
+    const out = V(lean * Math.cos(a), 1, lean * Math.sin(a)).normalize()
+    const c = mix([0.07, 0.115, 0.06], [0.19, 0.265, 0.13], 0.25 + 0.6 * w.rnd()),
+      tired = w.rnd() < 0.3,
+      bend = 0.15 + 1.1 * s * w.rnd()
+    sheet(w, V(0.055 * s * Math.cos(a), -0.03, 0.055 * s * Math.sin(a)), out, V(Math.cos(a + 0.5 * w.jit(1)), 0, Math.sin(a)).normalize(), long, (0.017 + 0.006 * w.rnd()) * Math.min(9, w.coarse), {
+      outline: (t) => 0.5 * Math.min(1, 0.75 + t) * Math.sqrt(Math.max(0.002, 1 - t ** 2.6)),
+      turn: (t) => -bend * t * t,
+      hollow: (u) => 0.08 * (1 - Math.abs(u)),
+      tint: (_, t) => (tired && t > 0.88 ? mix(c, [0.36, 0.27, 0.13], smooth(9 * (t - 0.88))) : c),
+      kind: Kind.stem,
+      access: (t) => 0.3 + 0.7 * t,
+      swing: 0.3,
+      rows: w.fine ? 10 : w.coarse > 1 ? 3 : w.plain ? 4 : 6,
+      across: w.coarse > 1 ? 1 : 2,
+    })
   }
 }
 
 // The plant of the ring: round grey-green leaves on tall stalks, and small yellow heads in
 // clusters that lean far out. Its name is not known. A45406S.
 export function roundleaf(w: Weave) {
-  const pale: Rgb = [0.165, 0.2, 0.172],
-    deep: Rgb = [0.075, 0.1, 0.075],
+  const pale: Rgb = [0.128, 0.165, 0.145],
+    deep: Rgb = [0.05, 0.074, 0.055],
     stalk: Rgb = [0.25, 0.26, 0.15]
   for (let i = 0; i < 34; i++) {
     if (w.part(1, i) >= 1) continue
@@ -102,7 +190,7 @@ export function roundleaf(w: Weave) {
     const top = path[path.length - 1]
     const out = V(Math.cos(a), 0, Math.sin(a))
     const face = V(Math.cos(a) * 0.55 + w.jit(0.45), 0.85, Math.sin(a) * 0.55 + w.jit(0.45)).normalize()
-    w.disc(top, out.clone().addScaledVector(face, -out.dot(face)).normalize(), face, 0.026 + 0.075 * tall + 0.016 * w.rnd(), mix(deep, pale, 0.25 + 0.75 * w.rnd()), 0.35 + 0.65 * smooth(tall * 1.8), 0.35, { rim: 15, lobes: 4, cup: -0.34 + w.jit(0.44), kind: Kind.palmate, cut: 0.08 })
+    w.disc(top, out.clone().addScaledVector(face, -out.dot(face)).normalize(), face, 0.019 + 0.064 * tall + 0.013 * w.rnd(), mix(deep, pale, 0.25 + 0.75 * w.rnd()), 0.35 + 0.65 * smooth(tall * 1.8), 0.35, { rim: 15, lobes: 4, cup: -0.34 + w.jit(0.44), kind: Kind.palmate, cut: 0.08 })
   }
   for (let i = 0; i < 6; i++) {
     w.part(2, i)

@@ -998,7 +998,7 @@ layout 3 · shape 2.5 · art 1.5 · materials 3 · planting 3 · light 2 · beau
 | Stone gables and low roof | fail | fail | A flat pale wall where the deep recess and round opening should be |
 | Porch to the road and turf | fail | fail | A blank grey wall closes the porch |
 
-**Next:** The piers look like bevelled tile. The photograph shows rough brick under thick limewash.
+**Next:** The porch is shallow and closed. The photograph shows a deep, dark entrance with lit glass behind.
 
 ## A45615S
 
@@ -1028,6 +1028,48 @@ layout 2.5 · shape 3 · materials 3 · planting 2.5 · light 3 · beauty 2.5
 | Alley and tombs on the right | fail | fail | a flat, black shape with a tan edge |
 
 **Next:** The crowns are an even, bright green wall over dull stones. The photograph has dark, backlit masses with a large opening to the sky at the left, and sun on slabs, kerbs and shrubs.
+
+## A45619S
+
+**The inn on the village square** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A45619S.webp" width="300" alt="Photograph A45619S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 2.5 of 4 off**
+
+layout 2 · shape 2 · art 1.5 · materials 3 · planting 3 · light 2.5 · beauty 2
+
+1. The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade
+2. The chestnut above is large single leaves like folded cards on bare branches. The photograph has a dense, dark, fine-leaved mass
+3. The tall trees behind the roofs at the left are missing
+4. The low pavilion at the right is a pale, clean box. In the photograph it sinks into deep shade
+5. The tiled gable of the bakery has large, wavy, mauve tiles. The photograph has small, flat, ochre ones
+6. The terrace has a high, sharp stone edge. The photograph has a thin one, almost level with the gravel
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Open room and pier | fail | fail | a flat brown box instead of black depth |
+| Shutters and orange boards | fail | fail | one embossed bump on grey plaster |
+| Chimney, dormer and wheel sign | fail | fail | large mauve tiles |
+| Terrace, chairs and kerb | fail | fail | a high, sharp kerb |
+| Half-hip and chimney of the roof | fail | fail | a smooth pipe for the ridge |
+
+**release 41, round 1 blind judge: 3 of 4 off, new version dropped**
+
+layout 2 · shape 2 · art 1.5 · materials 3 · planting 2.5 · light 3 · beauty 3
+
+1. The sunlit ground is a cold blue white, like snow. The photograph has pale, warm gravel. Measured: 104, 110, 119 in the foreground, where release 35 had a brown 85, 81, 72
+2. The gable stays mid grey while the ground glares. In the photograph the gable is the brightest thing in the picture and blazes in full sun
+3. The leaves overhead are large black paper cut-outs without any green
+4. The open room is a milky brown grey, where the photograph is nearly black
+5. The pavilion at the right is large, pale and bare; the photograph has a dark one with columns
+6. The tall trees behind the left house are missing
+7. The same embossed lumps cover every wall
+
+**Next:** The gable is mid grey. In the photograph sunlit limewash blazes and is the brightest thing in the picture. The sun of this view seems to graze that wall, so its hour needs checking.
 
 ## A45634S
 
@@ -1149,66 +1191,6 @@ layout 3 · shape 3 · art 3 · materials 3 · planting 1.5 · light 2 · beauty
 | 03 grilles sills and the open door | fail | fail | door hidden |
 
 **Next:** A blank cream building stands across the right side and hides the rounded door, half of the balcony and the ornamented downpipe.
-
-## A47989S
-
-**The inn on the river walk** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47989S.webp" width="300" alt="Photograph A47989S"> |  |
-| Outline score |  |
-
-**release 35, round 1: 3 of 4 off**
-
-layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 2
-
-1. The trunks have thick collars half way up, like sleeves pulled over poles, and stand pale in a row. The photograph has one massive dark trunk with a heavy slanting limb, then slim trees
-2. The light is an even grey. The photograph has low sun through the leaves, bright patches and black eaves
-3. The crowns close to a solid green ceiling. The photograph has open, backlit sprays
-4. A red board hangs over the niche and chairs stand under the shutters, where the photograph has bare wall
-5. The walls are one embossed bump. The photograph has plaster with long runs and cracks
-6. The brick house has lost its tall pier with the round top and the feet that flare to the ground
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Iron sign | fail | fail | one of its two straps ends in mid-air |
-| Door, sills and pots | fail | fail | evenly lit orange wood and clean pots |
-| Gutter and rafter ends | fail | fail | embossed stucco without runs |
-| Wall, card and pipe | fail | fail | a red board the photograph lacks |
-| Houses along the walk | fail | fail | a square block for the tall round pier |
-
-**Next:** The trunks at the right have thick collars half way up, like sleeves over poles. The photograph has one massive dark trunk with a heavy slanting limb, then slim trees.
-
-## A47999
-
-**The bakery and the street of the village** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47999.webp" width="300" alt="Photograph A47999"> |  |
-| Outline score |  |
-
-**release 35, round 1: 3 of 4 off**
-
-layout 3 · shape 3 · art 1.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
-
-1. The porch has no darkness: a lit brick wall stands between the pillars, where the photograph has a deep, nearly black opening with joinery
-2. The tower of the town hall leans like a curved horn. The photograph has an upright shaft on a broad, square-shouldered block
-3. The leaves are bright green and too large, a trunk stands before the kiosk, and a cluster hangs in the open sky
-4. Pillar, pier and hip look made up: blotches, bevelled blocks and a smooth strip, where the photograph has roughcast, stained stones and pitted cement
-5. The dark window of many panes in the gable is missing, and a red-roofed house closes the street
-6. The chairs are identical orange planks, with bare floor between the tables
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Hanging board and slab | fail | fail | clean, evenly lit boards |
-| Red tiles and cement hip | fail | fail | the hip is a smooth blue-grey strip |
-| Pillars, cards and plant stand | fail | fail | a lit brick wall where the opening is black |
-| Tables with white cloths | fail | fail | identical orange chair backs |
-| Inn and street beyond | fail | fail | the tower leans like a horn |
-
-**Next:** The porch has no darkness. A lit brick wall stands between the pillars, where the photograph has a deep, nearly black opening with joinery.
 
 ## A48001S
 
@@ -1681,36 +1663,6 @@ layout 2 · shape 2 · art 4 · materials 2.5 · planting 2 · light 1.5 · beau
 
 **Next:** The carved reliefs over the arches and the draped, gilded statue are missing.
 
-## A45619S
-
-**The inn on the village square** · matters 3 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A45619S.webp" width="300" alt="Photograph A45619S"> |  |
-| Outline score |  |
-
-**release 35, round 1: 2.5 of 4 off**
-
-layout 2 · shape 2 · art 1.5 · materials 3 · planting 3 · light 2.5 · beauty 2
-
-1. The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade
-2. The chestnut above is large single leaves like folded cards on bare branches. The photograph has a dense, dark, fine-leaved mass
-3. The tall trees behind the roofs at the left are missing
-4. The low pavilion at the right is a pale, clean box. In the photograph it sinks into deep shade
-5. The tiled gable of the bakery has large, wavy, mauve tiles. The photograph has small, flat, ochre ones
-6. The terrace has a high, sharp stone edge. The photograph has a thin one, almost level with the gravel
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Open room and pier | fail | fail | a flat brown box instead of black depth |
-| Shutters and orange boards | fail | fail | one embossed bump on grey plaster |
-| Chimney, dormer and wheel sign | fail | fail | large mauve tiles |
-| Terrace, chairs and kerb | fail | fail | a high, sharp kerb |
-| Half-hip and chimney of the roof | fail | fail | a smooth pipe for the ridge |
-
-**Next:** The gable and the ground are grey on grey. In the photograph sunlit limewash and pale gravel blaze against deep shade.
-
 ## A45629
 
 **Berry-Nivernais · Farm court** · matters 3 of 5
@@ -1908,6 +1860,47 @@ layout 2 · shape 2.5 · art 1.5 · materials 3 · light 2 · beauty 2.5
 
 **Next:** The bronze is less mottled than in the photograph.
 
+## A47989S
+
+**The inn on the river walk** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47989S.webp" width="300" alt="Photograph A47989S"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2.5 · light 3 · beauty 2
+
+1. The trunks have thick collars half way up, like sleeves pulled over poles, and stand pale in a row. The photograph has one massive dark trunk with a heavy slanting limb, then slim trees
+2. The light is an even grey. The photograph has low sun through the leaves, bright patches and black eaves
+3. The crowns close to a solid green ceiling. The photograph has open, backlit sprays
+4. A red board hangs over the niche and chairs stand under the shutters, where the photograph has bare wall
+5. The walls are one embossed bump. The photograph has plaster with long runs and cracks
+6. The brick house has lost its tall pier with the round top and the feet that flare to the ground
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Iron sign | fail | fail | one of its two straps ends in mid-air |
+| Door, sills and pots | fail | fail | evenly lit orange wood and clean pots |
+| Gutter and rafter ends | fail | fail | embossed stucco without runs |
+| Wall, card and pipe | fail | fail | a red board the photograph lacks |
+| Houses along the walk | fail | fail | a square block for the tall round pier |
+
+**release 41, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 1.5 · materials 3 · planting 2 · light 2.5 · beauty 2.5
+
+1. The ground is bleached and cold, almost like snow, under a sky darker than it
+2. The distant houses are as crisp as the near ones, without the mist of the photograph
+3. The stucco is one even tone and smeared, without runs, cracks and patches of sun
+4. There are many close trunks of equal size, where the photograph has one dominant leaning trunk with a heavy limb
+5. A red board and chairs stand at the left wall, and the pots flower richly; the photograph has bare wall and sparse, dark pots
+6. The crowns are heavy, with little light through the leaves
+
+**Next:** The ground is bleached and cold, almost like snow, and brighter than the sky.
+
 ## A47993
 
 **Bretagne · September** · matters 3 of 5
@@ -1937,6 +1930,49 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 2 · 
 | 04 chairs, turf and kerb | fail | fail | mesh fence missing, chairs too large |
 
 **Next:** The gables are smooth slabs. The photograph has coarse, stained render with worn edges.
+
+## A47999
+
+**The bakery and the street of the village** · matters 3 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47999.webp" width="300" alt="Photograph A47999"> |  |
+| Outline score |  |
+
+**release 35, round 1: 3 of 4 off**
+
+layout 3 · shape 3 · art 1.5 · materials 3 · planting 2.5 · light 3 · beauty 2.5
+
+1. The porch has no darkness: a lit brick wall stands between the pillars, where the photograph has a deep, nearly black opening with joinery
+2. The tower of the town hall leans like a curved horn. The photograph has an upright shaft on a broad, square-shouldered block
+3. The leaves are bright green and too large, a trunk stands before the kiosk, and a cluster hangs in the open sky
+4. Pillar, pier and hip look made up: blotches, bevelled blocks and a smooth strip, where the photograph has roughcast, stained stones and pitted cement
+5. The dark window of many panes in the gable is missing, and a red-roofed house closes the street
+6. The chairs are identical orange planks, with bare floor between the tables
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Hanging board and slab | fail | fail | clean, evenly lit boards |
+| Red tiles and cement hip | fail | fail | the hip is a smooth blue-grey strip |
+| Pillars, cards and plant stand | fail | fail | a lit brick wall where the opening is black |
+| Tables with white cloths | fail | fail | identical orange chair backs |
+| Inn and street beyond | fail | fail | the tower leans like a horn |
+
+**release 40, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2.5 · shape 2.5 · art 1.5 · materials 2.5 · planting 2 · light 2.5 · beauty 2
+
+1. The terrace has no deep shade. A lit brick wall stands between the pillars, where the photograph has a dark recess
+2. The tower of the town hall leans as a smooth horn. The photograph has an upright shaft with a block at its shoulder
+3. The kiosk at the left is far too wide and bare
+4. The paving is cold and chalky, and the leaves a drab olive without sunlit clumps
+5. The chairs are clones and the cloths stiff
+6. The tiles are too crisp and regular, and the hip ends in an odd, open stub
+7. The joints of the wall look drawn on
+8. The near leaves at the top are too large, and the gable of the town hall lacks its window
+
+**Next:** The terrace has no darkness. A lit brick wall stands between the pillars, where the photograph has a deep, nearly black opening with joinery.
 
 ## A48000
 
@@ -2237,17 +2273,6 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 | Outline score | 2 |
 
 **Next:** Nobody has judged this view yet. On the front, smooth walls and soft reliefs were the weak points.
-
-## A46149
-
-**Monaco · Garden and east windows** · matters 3 of 5
-
-| Photograph | release 25 |
-|---|---|
-| <img src="../../public/photos/thumbs/A46149.webp" width="300" alt="Photograph A46149"> | <img src="../../critique/pictures/A46149/release-25.webp" width="300" alt="Scene, release-25"> |
-| Outline score | 50 |
-
-**Next:** Nobody has judged this view yet.
 
 ## pc-gate-above
 

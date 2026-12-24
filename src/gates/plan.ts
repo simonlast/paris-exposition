@@ -81,10 +81,10 @@ const blocks: Record<Gate, readonly Box[]> = {
     [-1.17, 1.48, -1, 1.2],
     [-3.95, -3.45, -0.65, -0.15],
     [3.4, 3.9, -0.65, -0.15],
-    // Hall, with its door bay left open.
-    [-10, -1.9, -53, -4.7],
-    [1.9, 10, -53, -4.7],
-    [-1.9, 0.43, -6.9, -6.7],
+    // Hall, shut at both ends, with the porch before its doors.
+    [-10, -1.9, -53.4, -4.7],
+    [1.9, 10, -53.4, -4.7],
+    [-1.9, 1.9, -53.1, -6.6],
   ],
   'Porte Saint-Dominique-Fabert': [
     // The porch is open to the street, its three gates are shut.

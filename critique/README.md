@@ -13,19 +13,19 @@ Simon asked for both on 22 December 2026, with about three rounds a photograph, 
 - To grow, take new places and new directions first, with terms that let us show the picture. Skip near-copies of views we have.
 - Spend most of the time climbing. Grow when a place has no photograph to judge it by, or when the top of the first list is taken.
 
-| Page | What it holds |
-|---|---|
-| [What counts](rules.md) | What to ignore, which version we chose where photographs disagree, and how to grade |
-| [Climb](climb.md) | All located photographs, the most left to gain first |
-| [Grow](grow.md) | Photographs to locate, the most useful first |
-| [Layout](layout.md) | The site from straight above beside the air photograph, with every offset in metres |
-| [Walk](walk.md) | What breaks the illusion away from the photographs, with a link to each spot |
-| [Critic](critic.md), [judge](judge.md) | The two briefs. Every thread uses them unchanged |
+| Page                                                                                       | What it holds                                                                                                                                   |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| [What counts](rules.md)                                                                    | What to ignore, which version we chose where photographs disagree, and how to grade                                                             |
+| [Climb](climb.md)                                                                          | All located photographs, the most left to gain first                                                                                            |
+| [Grow](grow.md)                                                                            | Photographs to locate, the most useful first                                                                                                    |
+| [Layout](layout.md)                                                                        | The site from straight above beside the air photograph, with every offset in metres                                                             |
+| [Walk](walk.md)                                                                            | What breaks the illusion away from the photographs, with a link to each spot                                                                    |
+| [Critic](critic.md), [judge](judge.md)                                                     | The two briefs. Every thread uses them unchanged                                                                                                |
 | [Five things that make a picture look real](five.md), [the same in the walk](five-walk.md) | Light, exposure, surfaces, shape and foliage, air and imperfection, each scored on its own on ten test views at every release that changes them |
-| [Statues from every side](statues/README.md) | The all-round check that every statue has to pass, and what fails now |
-| `details.json` | The close-ups of each photograph, and what to walk up to |
-| `views/`, one page an owner | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next |
-| `views.json`, `grow.json` | The lists behind those pages. Edit these, then run `npm run record` |
+| [Statues from every side](statues/README.md)                                               | The all-round check that every statue has to pass, and what fails now                                                                           |
+| `details.json`                                                                             | The close-ups of each photograph, and what to walk up to                                                                                        |
+| `views/`, one page an owner                                                                | The record of each view: a small picture from every release that changed it, the verdicts, Simon's comments and what is next                    |
+| `views.json`, `grow.json`                                                                  | The lists behind those pages. Edit these, then run `npm run record`                                                                             |
 
 ## One round
 
@@ -87,7 +87,7 @@ When a new building stands on a station, the walk moves it to the nearest open g
 It draws the fixed stations at eye level, each along the path and at the nearest thing beside it, 10 random ones, and 3 climbs. `walk.json` holds the stations. Leave them alone, so that a fault can be seen to go away. `links.txt` in the folder has the address of every view on the live site.
 
 1. Give the pictures to three or four fresh critics, a stretch each, with the brief below. They get no list of known faults.
-2. Look at every find yourself. Drop what is not there, and join the ones with one cause.
+2. Look at every find yourself. `node tools/whatIs.mjs links.txt walk-54-b:920,160` names what stands at a pixel, and where. Drop what is not there, and join the ones with one cause.
 3. Look at the climbs, and at the site from above at 60, 120 and 300 m, for one question: does anything repeat? There must be no visible repeats from the air: no rows of equal spots, evenly spaced marks, square weave or stain that comes round again. Compare the ground with the air photographs of 24 May 1925.
 4. Update [walk.md](walk.md): mark what was cured, add what is new, with its link, owner and rank. Send each owner their largest.
 5. Run `node tools/entrances.mjs`. Every public room that is built must be reachable on foot from outside. Then look from the threshold, both ways. Bring [rooms and doors](../docs/places/interiors.md) up to date.
