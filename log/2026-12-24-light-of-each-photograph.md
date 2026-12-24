@@ -18,4 +18,4 @@
 ## Open
 - The exposure rule for the walk is in `contact.ts` but off (`looked`), until the stored light of the walk reads the same look.
 
-After release 43 the Greek house (A45553) went back to its computed light: with the traced light, black dots and strokes stood in the panes of both upper windows, seen on the Mac. Its files stay in `public/light/plates` for the next try. Dark lines at the gable of A46160 and along the beams of A45530 are still open.
+After release 43 two photographs went back to their computed light. Seen on the Mac with the traced light: at the Greek house (A45553) black dots and strokes stood in the panes of both upper windows, and at the foreign gallery (A46160) Bernard's dancers, the subject of the picture, were nearly gone: the light laid on the wall holds no folds of the relief. Their files stay in `public/light/plates` for the next try. Look at reliefs first there. Dark lines along the beams of A45530 are still open.
