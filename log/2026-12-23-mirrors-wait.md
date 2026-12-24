@@ -14,6 +14,12 @@
   after 200 frames. Where a list was cut short, so that there are holes, it is still drawn again after 3 frames.
   A visitor who walks gets new pictures of the windows by walking, as before.
 
+- 24 December. At the Cours the page went on asking for files for ever, 180 a second, also when nobody moved: 74,000 requests of
+  mirrors in half a minute. One mirror camera goes through some twenty windows. Together they show more than the store
+  has room for, so each brings back what another pushed out, and that counted as something finer that had come. While the
+  eye rests they are now drawn again three times at most, eight with holes. `mirrors with too little memory` in
+  `tests/marquetry/hard.js` never came to rest before.
+
 ## Open
 
 - The time on the Mac mini.
