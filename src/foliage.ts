@@ -38,8 +38,8 @@ async function loadBark(renderer: T.WebGLRenderer) {
 }
 
 /** The trees as they were grown. `limbs` ends when workers have made their wood. */
-export async function grownTrees() {
-  const trees = await loadTrees(new URL('./trees.bin', import.meta.url).href)
+export async function grownTrees(url = new URL('./trees.bin', import.meta.url).href) {
+  const trees = await loadTrees(url)
   return { trees, limbs: growLimbs(trees, limbsOf) }
 }
 

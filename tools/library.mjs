@@ -104,6 +104,13 @@ export function firstFile() {
   if (laid !== laidAs() || (by !== firstMark() && !near)) return
   if (file && existsSync(join(early, file))) return join(early, file)
 }
+/** The pictures that the first view needs in full, by name. An old list does no harm. */
+const firstPictures = () => {
+  const told = [join(early, 'steps.json'), join(drawnBefore, 'first.json')].find((file) =>
+    existsSync(file),
+  )
+  return (told && JSON.parse(readFileSync(told)).pictures) || []
+}
 // The squares of the large shadow map, if they were drawn from the shapes that are there, and
 // the shaders of the whole fair.
 const shade = join(folder, 'shade')
@@ -155,7 +162,7 @@ export function library() {
     async load(id) {
       if (id !== '\0' + name) return
       if (process.env.MARQUETRY !== '1')
-        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""\nexport const later = ""\nexport const first = ""'
+        return 'export default []\nexport const shapes = []\nexport const shade = []\nexport const shaders = ""\nexport const later = ""\nexport const first = ""\nexport const pictures = []'
       // One after the other, as each takes much memory. One that was stopped for lack of it has
       // no code at all, and the files are then those of an older fair. The pieces are cut from the first.
       await readyShapes(root)
@@ -264,6 +271,7 @@ export function library() {
         `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders, later, first }\n' +
+        `export const pictures = ${JSON.stringify(firstPictures())}\n` +
         `export const shade = [${drawn.map((_, i) => 'u' + (files.length + lean.length + i))}]`
       )
     },

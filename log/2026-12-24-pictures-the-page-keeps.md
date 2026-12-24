@@ -27,6 +27,12 @@
   room back at once (`spent`, page stays at 900 MB), and every other answer of a worker is taken
   over without copying (`owned`), so that the browser counts it (950 MB). Views of one buffer have to
   be read before it is taken over, as they forget where they lay.
+- The list of where all copies stand (1.1 million, 84 MB) and which piece each copy shows (20 to 28 MB)
+  lay on the card and a second time in the page, only so that the card's list could grow. Now the card
+  copies its old list into the longer one itself, and the page keeps just the rows of things that move
+  (`poured` in `chooser.ts`). A copy that may move has to say so when it is added (`travels`); moving
+  another one throws. Checked: 36 small scenes, a crowd of 6,000 that walks, leaves and comes back,
+  things added, moved and removed in every frame. Not yet weighed on the Mac.
 
 ## Did not work
 
