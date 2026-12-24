@@ -624,9 +624,6 @@ export const sunEdges = [
   { beyond: 3, radius: 0.052 },
   { beyond: 7, radius: 0.1 },
 ]
-// For ground and walls, where nothing goes by steps: how wide the disc is at most, in metres,
-// and how far off what casts the shadow has to stand for that.
-const softest = { wide: 0.1, beyond: 9.5 }
 const steps = sunEdges.map(({ radius }, i) => (radius - (i ? sunEdges[i - 1].radius : 0)).toFixed(4))
 // The part of the sun that such a roof lets through as a beam. The rest it scatters, and
 // the traced light holds that. In A45684S a panel in the patch is about two and a half
@@ -760,7 +757,6 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
     // The step into the room must not leave the next wall behind, so it also goes
     // back along the ray, away from the sun. That slides no shadow along the face.
     s+=mix(lift*clear,.12*offSun(n,sun)+vec3(0.,0.,.1*shadowSpan.y),room);
-    #if SUN_TAPS<16||defined(SUN_CARVED)
     vec3 far=1.-vec3(
       texture(map,vec3(s.xy+r*k,s.z-${sunEdges[0].beyond.toFixed(1)}*shadowSpan.y)),
       texture(map,vec3(s.xy+r*(-.5*k+.866*j),s.z-${sunEdges[1].beyond.toFixed(1)}*shadowSpan.y)),
@@ -825,38 +821,6 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
         if(turn==0&&(light<.01||light>15.99))return light/16.;
       }
       return light/48.;
-    #endif
-    #else
-      // What stands far off blurs its shadow wide, what stands close hardly. So each sample
-      // counts only what is far enough to reach out to it. The outermost that meets anything
-      // tells how wide the shadow is there, and all inside of that are its measure. So the rim
-      // of a thin post is found from beside it as well, and is as soft as from within.
-      float low=max(1.6*radius/size.x/shadowSpan.x,sunBlur),wide=max(low+1e-4,sunBlur+${softest.wide.toFixed(3)}*shadowSpan.z);
-      vec3 along=(1.-room)*stretch;
-      vec2 slope=(1.-room)*shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
-      // A share of the disc, by which a sample stands for the ring it lies in.
-      float inner=pow(low/wide,2.),reached=inner,shade=0.;
-      // A spiral of 48, every third first. Where those meet nothing, or nothing else, they are
-      // enough.
-      for(int turn=0;turn<3;turn++){
-        a=2.39996*float(turn);
-        k=vec2(cos(a),sin(a));
-        for(int i=0;i<16;i++){
-          float at=float(3*i+turn),out_=pow((at+.5)/48.,.75),ring=pow((at+1.)/48.,1.5);
-          vec2 off=out_*wide*shadowSpan.x*k;
-          vec3 run=along*(2.*fract(at*.618)-1.);
-          float beyond=${softest.beyond.toFixed(1)}*max(0.,(out_*wide-low)/(wide-low));
-          float met=1.-texture(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z-beyond*shadowSpan.y));
-          shade+=met*(ring-pow(at/48.,1.5));
-          reached=max(reached,min(1.,2.*met)*ring);
-          k=k*.60847+vec2(-k.y,k.x)*.79358;
-        }
-        if(turn==0){
-          if(shade<=0.)return 1.;
-          if(3.*shade>.97*reached)return 0.;
-        }
-      }
-      return 1.-min(1.,shade/reached);
     #endif
   }
 `
