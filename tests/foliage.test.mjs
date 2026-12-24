@@ -274,9 +274,14 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
   const { order } = clusters(grown[0])
   const leaf = new T.Vector3(),
     stands = new T.Matrix4()
-  for (const far of [8, 25, 60, 130, 400]) {
-    advance(0, new T.Vector3(3 + far, 1.62, 6), everything)
-    let bunches = 0
+  // At once with room to spare, and again when the balls have been made as small as they can be.
+  const wide = []
+  for (const [i, far] of [8, 25, 45, 8, 25, 45, 60, 130, 400].entries()) {
+    const measured = i > 2 && far < 60
+    for (let k = 0; k < (measured ? 20 : 1); k++)
+      advance(0, new T.Vector3(3 + far, 1.62, 6), everything)
+    let bunches = 0,
+      reaches = 0
     for (const mesh of scene.children) {
       const list = mesh.geometry?.getAttribute('bunchAt')?.array
       if (!mesh.count || !mesh.visible || !list || /fine/.test(mesh.name)) continue
@@ -299,9 +304,12 @@ test('Each bunch of leaves tells a ball that it stays in, however its tree bends
           assert.ok(out < r, `${far} m, ${mesh.name}: ${out} of ${r}`)
         }
         bunches++
+        reaches += r
       }
     }
     assert.ok(bunches > 4, bunches + ' bunches')
+    wide.push(reaches / bunches)
+    if (measured) assert.ok(wide[i] < 0.7 * wide[i - 3], `${far} m: ${wide[i]} of ${wide[i - 3]}`)
   }
 })
 
