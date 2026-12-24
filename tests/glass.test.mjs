@@ -123,7 +123,38 @@ test('An eye that only turns keeps what a window shows, until it rests', () => {
   assert.deepEqual(frame(0.1, { anew: true }), [1, false], 'finer shapes have come')
   assert.deepEqual(frame(1.5), [1, false], 'far round it is drawn again')
   eye.position.x += 0.01
-  assert.deepEqual(frame(1.5), [1, false], 'and after each step')
+  assert.deepEqual(frame(1.5), [0, true], 'a small step only shifts what it shows')
+  assert.deepEqual(frame(1.5), [1, false], 'and at rest it is made sharp again')
+  eye.position.x += 0.3
+  assert.deepEqual(frame(1.5), [1, false], 'a wide step shows what stood hidden')
+})
+
+test('Whoever walks past far windows sees them drawn again only now and then', () => {
+  const far = Array.from({ length: 10 }, (_, i) => [4 * i - 20, 2, 60 + 2 * i, 3, 3, Math.PI])
+  const { scene, sheets } = street(...far)
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(0, 1.7, 0)
+  const renderer = recorder()
+  const update = drawnBy(windowMirrors(scene, sheets))
+  const frame = () =>
+    update({
+      renderer,
+      scene,
+      eye,
+      frustum: look(eye, [eye.position.x, 1.7, 80]),
+      light: 'walk',
+      still: false,
+    })
+  while (frame());
+  renderer.drawn.length = 0
+  for (let i = 0; i < 120; i++) {
+    eye.position.x += 0.045
+    frame()
+  }
+  const many = renderer.drawn.length
+  assert.ok(many > 5 && many < 40, `${many} pictures in 120 steps`)
+  // Every picture is kept with its distances.
+  assert.ok(sheets.every((s) => s.material.uniforms.depths.value === s.target.depthTexture))
 })
 
 test('A window at the edge of the screen is not drawn in every frame of a turn', () => {

@@ -29,6 +29,14 @@ export type Mark = { name: string; numbers: number[] }
  * it begins there. Nothing for a shape that stays whole.
  */
 type Index = Record<string, [numbers: number[], where: number[]][]>
+/**
+ * So many bytes of every other file are packed by themselves, one such block after the other.
+ * A page needs a quarter of a file or so, and fetches only the blocks that hold it.
+ */
+export const blockSize = 2 ** 15
+/** How long each packed block of each file is. A file that isn't told of here comes whole. */
+type Blocks = number[][]
+type Start = { shapes: Index; blocks: Blocks }
 
 const samples = 24
 /** It looks at a few hundred numbers, which takes no time. */
@@ -126,19 +134,19 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
     if (!cut) continue
     const { head, body } = cut
     to.push(put(new Uint8Array(head.buffer, head.byteOffset, head.byteLength)), head.length)
-    const { at, begin, steps, top } = readPieces(head)
-    to.push(at[top.length], 0, put(body.subarray(0, at[top.length])))
+    const { at, begin, steps, stay } = readPieces(head)
+    to.push(at[begin[stay]], 0, put(body.subarray(0, at[begin[stay]])))
     const cell = near(place.map((v) => Math.min(4095, Math.max(0, Math.floor(v / 16) + 2048))))
     // Each band is wanted from four times as far away as the next. Steps only get finer
     // from one depth to the next, so a finer one among coarse ones comes along with them.
     const bands: number[] = []
     let band = Infinity
-    for (let s = begin.length - 2; s >= 0; s--) {
+    for (let s = begin.length - 2; s >= stay; s--) {
       const error = steps[5 * s + 4] * scale
       band = Math.min(band, Math.max(0, Math.floor(-Math.log2(Math.max(1e-9, error) / 4) / 2)))
       bands[s] = band
     }
-    for (let s = 0, from = 0; s < bands.length; s++) {
+    for (let s = stay, from = stay; s < bands.length; s++) {
       const end = at[begin[s + 1]]
       if (s + 1 < bands.length && bands[s + 1] === bands[from] && end - at[begin[from]] < most / 2)
         continue
@@ -165,49 +173,132 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
     files.at(-1)!.push(bytes)
     size += bytes.length
   }
-  const text = new TextEncoder().encode(JSON.stringify(index))
-  const start = new Uint8Array(4 * Math.ceil((4 + text.length) / 4))
-  new DataView(start.buffer).setUint32(0, text.length, true)
-  start.set(text, 4)
-  return { files: [[start, ...first], ...files], where: (mark: Mark) => closest(index, mark) }
+  /** The first file. It is written last, as it tells how the others were packed. */
+  const begin = (blocks: Blocks = []) => {
+    const text = new TextEncoder().encode(JSON.stringify({ shapes: index, blocks } satisfies Start))
+    const start = new Uint8Array(4 * Math.ceil((4 + text.length) / 4))
+    new DataView(start.buffer).setUint32(0, text.length, true)
+    start.set(text, 4)
+    return [start, ...first]
+  }
+  return { files: [begin(), ...files], begin, where: (mark: Mark) => closest(index, mark) }
 }
 
-/** `keep` is how many bytes of files stay in memory for the next piece. */
+/** Fetches bytes of a packed file as they are, up to and without `to`. */
+export type Spans = (file: number, from: number, to: number) => Promise<Uint8Array<ArrayBuffer>>
+type Bytes = Promise<Uint8Array<ArrayBuffer>>
+// Blocks that lie this close together come in one go, with what is between them.
+const gap = 1
+// And so many of them at most, so that the first of them needn't wait for the last.
+const run = 16
+
+/**
+ * `keep` is how many unpacked bytes stay in memory for the next piece. With `spans` it fetches
+ * only the blocks that are needed, where a file has them.
+ */
 export async function openLibrary(
-  fetched: (file: number) => Promise<Uint8Array<ArrayBuffer>>,
-  { keep = 96e6, reads }: { keep?: number; reads?: Reads } = {},
+  fetched: (file: number) => Bytes,
+  {
+    keep = 96e6,
+    reads,
+    spans,
+    unpack,
+  }: {
+    keep?: number
+    reads?: Reads
+    spans?: Spans
+    unpack?: (packed: Uint8Array<ArrayBuffer>) => Bytes
+  } = {},
 ) {
-  const files = new Map<number, { bytes: Promise<Uint8Array<ArrayBuffer>>; size: number }>()
-  const file = (i: number) => {
-    let found = files.get(i)
-    if (found) files.delete(i)
+  // Whole files, or blocks of them.
+  const parts = new Map<string, { bytes: Bytes; size: number }>()
+  let held = 0
+  const part = (name: string, bring: () => Bytes) => {
+    let found = parts.get(name)
+    if (found) parts.delete(name)
     else {
-      const one = (found = { bytes: fetched(i), size: 0 })
+      const one = (found = { bytes: bring(), size: 0 })
       one.bytes.then(
         ({ length }) => {
-          one.size = length
-          let all = 0
-          for (const { size } of files.values()) all += size
-          for (const [k, { size }] of files) {
-            if (all <= keep) break
-            if (!size || k === i) continue
-            files.delete(k)
-            all -= size
+          held += one.size = length
+          for (const [other, { size }] of parts) {
+            if (held <= keep) break
+            if (!size || other === name) continue
+            parts.delete(other)
+            held -= size
           }
         },
         // Whoever asks again gets another try.
-        () => void files.delete(i),
+        () => void parts.delete(name),
       )
     }
     // The last one used is the last to go.
-    files.set(i, found)
+    parts.set(name, found)
     return found.bytes
+  }
+
+  // What is asked for in one moment is fetched together.
+  type Ask = { done: (bytes: Uint8Array<ArrayBuffer>) => void; failed: (error: unknown) => void }
+  let asked = new Map<number, Map<number, Ask>>()
+  const ask = (file: number, block: number): Bytes =>
+    new Promise((done, failed) => {
+      if (!asked.size) setTimeout(bringAll)
+      const some = asked.get(file) ?? new Map<number, Ask>()
+      asked.set(file, some.set(block, { done, failed }))
+    })
+  function bringAll() {
+    const now = asked
+    asked = new Map()
+    for (const [file, some] of now) {
+      const order = [...some.keys()].sort((a, b) => a - b)
+      for (let i = 0; i < order.length;) {
+        const first = order[i]
+        let last = first
+        while (++i < order.length && order[i] - last <= gap + 1 && order[i] - first < run)
+          last = order[i]
+        void bring(file, first, last, some)
+      }
+    }
+  }
+  async function bring(file: number, first: number, last: number, some: Map<number, Ask>) {
+    const long = blocks[file]
+    const from = long.slice(0, first).reduce((a, b) => a + b, 0)
+    const to = long.slice(first, last + 1).reduce((a, b) => a + b, from)
+    try {
+      const packed = await spans!(file, from, to)
+      for (let k = first, at = 0; k <= last; at += long[k++]) {
+        const one = some.get(k)
+        if (one) unpack!(packed.subarray(at, at + long[k])).then(one.done, one.failed)
+      }
+    } catch (error) {
+      for (let k = first; k <= last; k++) some.get(k)?.failed(error)
+    }
+  }
+  /** Copies bytes of a file, from `from` on, into `out`. */
+  async function copy(file: number, from: number, out: Uint8Array) {
+    if (!file) return out.set(begin.subarray(skip + from, skip + from + out.length))
+    if (!spans || !blocks[file]) {
+      const bytes = await part(String(file), () => fetched(file))
+      return out.set(bytes.subarray(from, from + out.length))
+    }
+    const to = from + out.length,
+      some: Promise<void>[] = []
+    for (let k = Math.floor(from / blockSize); k * blockSize < to; k++)
+      some.push(
+        part(`${file} ${k}`, () => ask(file, k)).then((bytes) => {
+          const start = k * blockSize,
+            a = Math.max(from, start)
+          out.set(bytes.subarray(a - start, to - start), a - from)
+        }),
+      )
+    await Promise.all(some)
   }
   const begin = await fetched(0)
   const long = new DataView(begin.buffer, begin.byteOffset).getUint32(0, true)
-  const shapes: Index = JSON.parse(new TextDecoder().decode(begin.subarray(4, 4 + long)))
+  const told = JSON.parse(new TextDecoder().decode(begin.subarray(4, 4 + long)))
+  // Files that another machine laid out may be older than the blocks. They are read whole.
+  const { shapes, blocks }: Start = told.blocks ? told : { shapes: told, blocks: [] }
   const skip = 4 * Math.ceil((4 + long) / 4)
-  const some = async (i: number) => (i ? file(i) : begin.subarray(skip))
   return {
     /** Whether it knows this shape, if only that it stays whole. */
     has: (mark: Mark) => !!closest(shapes, mark),
@@ -228,10 +319,7 @@ export async function openLibrary(
           const a = Math.max(from, at),
             b = Math.min(to, end),
             shift = place - at
-          if (a < b)
-            wanted.push(
-              some(which).then((bytes) => out.set(bytes.subarray(a + shift, b + shift), a - from)),
-            )
+          if (a < b) wanted.push(copy(which, a + shift, out.subarray(a - from, b - from)))
           at = end
         }
         await Promise.all(wanted)
@@ -242,5 +330,9 @@ export async function openLibrary(
     },
   }
 }
-/** Reads the steps of the shape that lies there. */
-export type Reads = (where: number[]) => (step: number) => Promise<Piece[]>
+/**
+ * Reads the steps of the shape that lies there. `by` says how much a step is missed, and what is
+ * missed most comes first. Asked again while it is still coming, it only changes that. With 0
+ * nobody wants it any more: unless it is under way by then, it fails with an AbortError.
+ */
+export type Reads = (where: number[]) => (step: number, by?: number) => Promise<Piece[]>

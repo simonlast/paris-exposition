@@ -4,6 +4,7 @@ import * as T from 'three'
 import { ground, house, look, valley } from '/examples/marquetry/valley.ts'
 import { movesAlone, stage } from '/examples/marquetry/stage.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
+import { depthReader } from '/src/marquetry/depthPictures.ts'
 import { byParts } from '/src/marquetry/joined.ts'
 
 const wide = 480,
@@ -118,6 +119,7 @@ export const settings = {
   'too little memory': { room: 12 * 2 ** 20, most: 3 },
   'walking with too little memory': { room: 12 * 2 ** 20, most: 6 },
   'mirrors with too little memory': { room: 12 * 2 ** 20, most: 3 },
+  'a map of the sun for good, with too little memory': { room: 14 * 2 ** 20 },
   'far too little memory': { room: 8 * 2 ** 20, most: 6 },
 }
 /** Every case gives pictures by name, and may say more in `told`. */
@@ -163,6 +165,7 @@ export const cases = {
     return { 'all there': await it.picture() }
   },
   'too little memory': (plain, told) => crowded(plain, told),
+  'a map of the sun for good, with too little memory': { room: 14 * 2 ** 20 },
   'far too little memory': (plain, told) => crowded(plain, told),
   // Windows that mirror what is behind the eye keep their pictures, and are drawn again when
   // something finer has come. With little room that must not push out what others need, and
@@ -492,5 +495,76 @@ export const cases = {
       renderer.shadowMap.needsUpdate = false
     }
     return { view: await it.picture() }
+  },
+  // As above, but nobody else needs anything any more, and what does not fit is drawn in quarters.
+  // Held against the same map with room for all of it, which is drawn at once.
+  async 'a map of the sun for good, with too little memory'(plain, told) {
+    if (plain) window.renderProbe.room = 256 * 2 ** 20
+    const it = await open(false, { trees: 90, grass: 3000, houses: 8 })
+    const { sun, joined, renderer } = it
+    const { shadow } = sun
+    const { camera } = shadow
+    byParts.add(camera)
+    // Two bytes deep, as the reader wants it.
+    const depth = new T.DepthTexture(shadow.mapSize.x, shadow.mapSize.y, T.UnsignedShortType)
+    depth.compareFunction = T.LessEqualCompare
+    shadow.map = new T.WebGLRenderTarget(shadow.mapSize.x, shadow.mapSize.y, { depthTexture: depth })
+    await it.ready
+    look(it.world.camera, 0, 9, 0)
+    await it.rest()
+    joined.onlyParts()
+    const viewport = shadow.getViewport(0)
+    const { left, right, bottom, top } = camera
+    const { map } = shadow
+    map.scissorTest = true
+    const draw = (x, y, wide, seen) => {
+      viewport.set(x, y, wide, wide)
+      map.scissor.set(x, y, seen ? wide : 0, seen ? wide : 0).multiplyScalar(map.width)
+      camera.left = left + x * (right - left)
+      camera.right = camera.left + wide * (right - left)
+      camera.bottom = bottom + y * (top - bottom)
+      camera.top = camera.bottom + wide * (top - bottom)
+      camera.updateProjectionMatrix()
+      renderer.shadowMap.needsUpdate = true
+      it.draw()
+    }
+    let [parts, split, asks] = [0, 0, 0]
+    const todo = [[0, 0, 1]]
+    while (todo.length) {
+      const [x, y, wide] = todo.shift()
+      let state
+      for (let n = 0; n < 400; n++) {
+        if (n % 4 === 0) (draw(x, y, wide, false), asks++)
+        joined.store().load(16e6)
+        await it.turn()
+        state = joined.partOf(camera)
+        if (state.known && ((state.whole && state.exact) || (n > 60 && !state.exact))) break
+      }
+      if (state.whole && state.exact) {
+        draw(x, y, wide, true)
+        parts++
+        continue
+      }
+      if (plain) throw Error('There is room for all of it')
+      if (wide < 1 / 32) throw Error('A part never has all it needs')
+      const half = wide / 2
+      todo.unshift(...[0, 1, 2, 3].map((k) => [x + (k & 1) * half, y + (k >> 1) * half, half]))
+      split++
+    }
+    told.map = { parts, split, asks, held: joined.store().used }
+    Object.assign(camera, { left, right, bottom, top })
+    camera.updateProjectionMatrix()
+    const { width } = shadow.map
+    const depths = await depthReader(renderer, width)(shadow.map, { x: 0, y: 0 })
+    // Grey goes up and down several times over the whole depth, so that a wall shows.
+    const grey = (v) => Math.abs((((v / 65535) * 8) % 2) - 1) * 255
+    const picture = []
+    for (let j = 0; j < 300; j++)
+      for (let i = 0; i < 480; i++) {
+        const at = Math.floor(((j + 0.5) * width) / 300) * width + Math.floor(((i + 0.5) * width) / 480)
+        const g = grey(depths[at])
+        picture.push(g, g, g, 255)
+      }
+    return { map: picture }
   },
 }

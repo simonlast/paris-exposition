@@ -3,7 +3,7 @@ import type { Card } from './gl.ts'
 import type { Placed } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
-import { notches, notchOf, type Shape, type Store, type Wants } from './store.ts'
+import { notchBy, notches, notchOf, wideNotch, type Shape, type Store, type Wants } from './store.ts'
 
 // Has the card choose the pieces. Going through every copy in view and handing over
 // what changed takes the processor longer the more detail there is, while a card looks
@@ -39,11 +39,8 @@ const yields = 6
 const dark = 32
 const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yields))
 // What stands around the eye, out of view, only has to be so many times coarser than what is in
-// view, and with too little room it gives way before anything that is seen, in the same manner.
+// view, and still coarser where that leaves too little room for it (`wide` in the store).
 const aside = 8
-const yieldsAside = 24
-const farAside = 8
-const asidely = (strain: number) => Math.max(strain, Math.min(farAside, strain ** yieldsAside))
 
 /** What is known of a group whose shader leaves every vertex where the shape has it. */
 export interface Still {
@@ -274,8 +271,8 @@ fn need(step:u32,by:f32){
   // Light can do with less, and gives way first.
   let light=.2*by*look.strain;
   var all=select(by*look.strain,select(light,pow(light,1./${yields}.),light<${dark}.),look.flat>0.);
-  // So can what is out of view.
-  if(look.around>0u){let t=by*look.strain;all=select(t,pow(t,1./${yieldsAside}.),t<${farAside}.);}
+  // What is out of view has a measure of its own.
+  if(look.around>0u){all=by*look.strain;}
   atomicMax(&needs[step],bitcast<u32>(all));
 }
 @compute @workgroup_size(${chunk}) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
@@ -558,7 +555,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const all = [copies, pairs, shapes, parts, steps, places]
   // When each step came, and how much it is needed by the views as they were a moment ago.
   let since = new Uint32Array(1024),
-    needed = new Float32Array(1024)
+    needed = new Float32Array(1024),
+    // And by what only stands around them.
+    surrounds = new Float32Array(1024)
   let frame = 1,
     groups = 0,
     version = 0
@@ -717,7 +716,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     uses(shape, s) {
       const one = known.get(shape)
       if (!one) return false
-      return needed[one.step + s] > store.strain || since[one.step + s] >= asOf
+      return (
+        needed[one.step + s] > store.strain ||
+        surrounds[one.step + s] > store.wide ||
+        since[one.step + s] >= asOf
+      )
     },
     heard: () => heard,
     wants: () => wants,
@@ -759,6 +762,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       b.set(needed)
       since = a
       needed = b
+      const c = new Float32Array(b.length)
+      c.set(surrounds)
+      surrounds = c
     }
     const p = parts.whole(),
       pr = parts.real()
@@ -844,7 +850,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         return needs
       },
-      ready() {
+      /** `points` is how many the picture has, counting all samples, if there is one. */
+      ready(points = Infinity) {
         const [a, b] = [
           Math.min(mostSeen, slotsWide * Math.ceil(lists.need[0] / slotsWide)),
           Math.min(mostCorners, Math.ceil(lists.need[1])),
@@ -872,6 +879,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           lists.again?.clear()
           bound = ''
         }
+        if (shows?.fit(points)) lists.again?.clear()
       },
       /** Write down the work of one choice. `front` is what may hide something. */
       choose(
@@ -895,8 +903,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         words.set(to.sides)
         words.set(to.eye, 24)
         words[27] =
-          slope *
-          (how.solid ? hidesBy() : how.around && how.near ? aside * asidely(store.strain) : store.strain)
+          slope * (how.solid ? hidesBy() : how.around && how.near ? aside * store.wide : store.strain)
         whole.set([pairs.count, how.solid ? 0 : frame, groups, lists.seen, lists.corners], 28)
         words[33] = (to.flat ?? 0) * lightly(store.strain)
         whole[34] = how.solid ? 1 : 0
@@ -905,8 +912,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         whole[28] = end
         whole[64] = begin
         whole[65] = how.around ? 1 : 0
-        const gives = how.around ? asidely : to.flat ? lightly : Number
-        words[86] = how.near ? gives(store.strain) : 0
+        const gives = to.flat && !how.around ? lightly : Number
+        words[86] = how.near ? gives(how.around ? store.wide : store.strain) : 0
         words[87] = how.near ? gives(how.near) : 1
         words[112] = how.least ?? 0
         words[113] = how.rank ?? 1
@@ -1104,6 +1111,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       chosen: 0,
       // Whether there was too little room in any choice since this was last set to false.
       short: false,
+      // Whether the last choice was larger than any list on this card, so that the rest is missing.
+      cut: false,
       // For a view that is kept: steps that were missed and have come since this was 0.
       came: 0,
       /** How many times coarser everything was when it was chosen last. */
@@ -1112,7 +1121,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
       // A long list gets less room to spare, or hundreds of megabytes would lie empty.
-      if (got[3] > 0.7 * lists.corners) lists.need[1] = (got[3] > 5e7 ? 1.25 : 2) * got[3]
+      const long = got[3] > 1e7
+      if (got[3] > (long ? 0.85 : 0.7) * lists.corners) lists.need[1] = (long ? 1.3 : 2) * got[3]
     }
     function answer(back: GPUBuffer, at: number) {
       back.mapAsync(GPUMapMode.READ).then(
@@ -1126,6 +1136,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             told.short = true
           Object.assign(told, {
             frame: at,
+            cut: got[1] > mostSeen || got[3] > mostCorners,
             chunks: got[0],
             seen: got[1],
             missed: got[2],
@@ -1192,7 +1203,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         lastFrame = frame
         tell(to.shown)
         const hide = !!to.hide && solid.some((s) => s)
-        lists.ready()
+        const { picture } = to
+        lists.ready(picture && picture.size[0] * picture.size[1] * picture.samples)
         if (hide) {
           hiding ??= hider()
           before ??= listsOf(0.25)
@@ -1201,7 +1213,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         const encoder = card.encoder()
         if (hide) before!.choose(encoder, to, to.slope, { solid: true })
         // What is kept may not be chosen again for long, so it tells everything at once.
-        const tells = !to.passing && (kept || (!reading && frame - asked > (store.full() ? 0 : 20)))
+        const tells = to.passing
+          ? alone && !reading
+          : kept || (!reading && frame - asked > (store.full() ? 0 : 20))
         // What it lacked before was for another part.
         if (to.passing) {
           missing.clear()
@@ -1214,7 +1228,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           // Shadows are drawn in parts and tiles, one after the other and in any number of
           // frames, and stay. So they need what all of those do. Once a part comes again a new
           // round begins. Until that is through, what the last one needed counts as well.
-          const part = kept && gathers ? [...Array.from(to.sides), to.flat ?? to.slope].join() : ''
+          const part =
+            kept && gathers && !alone ? [...Array.from(to.sides), to.flat ?? to.slope].join() : ''
           if (!part || needs !== written || round.has(part) || round.size >= mostParts) {
             if (part && needs === written) {
               if (past.size < needs.size) {
@@ -1247,7 +1262,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, back.size - 20 * most, 20 * most)
         const at = frame
         card.after(() => answer(back, at))
-        if (tells && !kept) remember(encoder)
+        if (alone && to.passing) {
+          views.clear()
+          views.add(mine)
+        }
+        if (tells && (alone || !kept)) remember(encoder)
         // What shows is found out ahead of the picture, but after this.
         if (shows) card.submit()
       },
@@ -1306,7 +1325,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
    * shapes there are, which can be off by as much as they are large. What `ahead` fetches
    * beyond this is there only as long as nothing else wants its room.
    */
-  const needsAround = (called: string): Needs => ({ from: () => undefined, many: 0, floor: 1, called })
+  const needsAround = (called: string): Needs => ({
+    from: () => undefined,
+    many: 0,
+    floor: 1,
+    called,
+    around: true,
+  })
   const round = {
     lists: undefined as ReturnType<typeof listsOf> | undefined,
     // What this round has found, and what the one before did, which counts until this is through.
@@ -1316,8 +1341,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     next: 0,
     eye: [NaN, 0, 0],
     pairs: 0,
-    strain: 0,
-    near: 1,
+    wide: 0,
+    /** How often it was known what is needed when it began. */
+    heard: 0,
     /** Pieces rougher than they should be, and those that would be plain to see. */
     found: 0,
     plain: 0,
@@ -1325,7 +1351,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     worst: worstFirst(),
     /** Whether the last round found nothing too rough. */
     whole: false,
-    /** Whether a round has found nothing by now that would be plain to see. */
+    /** The first of the last rounds that found nothing that would be plain to see. */
+    clear: undefined as { wide: number; heard: number } | undefined,
     surrounds: false,
   }
   /** Goes through a part of all copies at a time, then rests until the eye has moved by `far`. */
@@ -1340,14 +1367,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (
         near &&
         round.pairs === pairs.count &&
-        round.strain === store.strain &&
+        round.wide === store.wide &&
         (round.whole || frame - round.over < 8)
       )
         return
-      Object.assign(round, { eye, pairs: pairs.count, strain: store.strain, found: 0, plain: 0 })
-      // A round takes many frames, so it tells everything at once, or the view could only get
-      // finer again by a little for each.
-      round.near = store.strain
+      Object.assign(round, { eye, pairs: pairs.count, wide: store.wide, heard, found: 0, plain: 0 })
     }
     frame++
     tell(to.shown)
@@ -1377,7 +1401,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const end = Math.min(pairs.count, round.next + Math.max(65536, 64 * Math.ceil(pairs.count / 1024)))
     lists.choose(encoder, to, to.slope, {
       around: [round.next, end],
-      near: round.near,
+      // A round takes many frames, so it tells everything at once.
+      near: store.wide,
       least: round.worst.least,
       // What is in view goes first if both are about as rough.
       rank: aside / 2,
@@ -1399,7 +1424,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           back.destroy()
           if (!last) return
           round.whole = !round.found && !round.worst.least
-          round.surrounds ||= !round.plain
+          const { wide, heard } = round
+          if (round.plain) round.clear = undefined
+          else if (round.clear?.wide !== wide) round.clear = { wide, heard }
         },
         () => {},
       ),
@@ -1474,16 +1501,19 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   // A part of the answer at each look, or every so many frames would take longer.
   function learnUse() {
     if (!reading) return
-    const { got, lists, above } = reading
+    const { got, lists, above, around } = reading
     if (!got) return
     const end = Math.min(byStep.length, reading.next + Math.ceil(byStep.length / 8))
     for (; reading.next < end; reading.next++) {
       const { shape, step } = byStep[reading.next]
       const many = shape.here.length
       needed.fill(0, step, step + many)
-      for (const { at, many: known } of lists)
+      surrounds.fill(0, step, step + many)
+      for (const { at, many: known, around } of lists) {
+        const most = around ? surrounds : needed
         for (let s = step; s < Math.min(known, step + many); s++)
-          if (got[at + s] > needed[s]) needed[s] = got[at + s]
+          if (got[at + s] > most[s]) most[s] = got[at + s]
+      }
       if (telling)
         for (let s = 0; s < many; s++) {
           const by = lists.filter((one) => step + s < one.many && got[one.at + step + s] > 1)
@@ -1495,10 +1525,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
       // What stands on a step needs it as well, though it may be out of view. Those come after it.
       for (let s = many; s--;) {
-        const by = needed[step + s]
-        if (!by) continue
-        for (const u of shape.under[s]) needed[step + u] = Math.max(needed[step + u], by)
+        const by = needed[step + s],
+          wide = surrounds[step + s]
+        if (!by && !wide) continue
+        for (const u of shape.under[s]) {
+          needed[step + u] = Math.max(needed[step + u], by)
+          surrounds[step + u] = Math.max(surrounds[step + u], wide)
+        }
         if (by > 1) above[notchOf(by)] += shape.bytes[s]
+        // The room for what is seen is counted already.
+        if (wide > 1 && by <= store.strain) around[notchBy(wide, wideNotch)] += shape.bytes[s]
       }
     }
     if (reading.next < byStep.length) return
@@ -1517,9 +1553,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let heard = 0,
     // The frame that the last answer was about. Whether what came later is needed is not known.
     asOf = 0
-  type Needs = { from: () => GPUBuffer | undefined; many: number; floor: number; called: string }
+  type Needs = {
+    from: () => GPUBuffer | undefined
+    many: number
+    floor: number
+    called: string
+    around?: boolean
+  }
   const views = new Set<Needs>()
-  let wants: Wants = { above: new Float64Array(notches + 1), floor: 1 }
+  // Whether only what is chosen in passing counts, and each part of it for itself.
+  let alone = false
+  const none = () => new Float64Array(notches + 1)
+  let wants: Wants = { above: none(), floor: 1, around: none() }
   let reading:
     | (Wants & {
         got?: Float32Array
@@ -1527,6 +1572,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         lists: {
           at: number
           many: number
+          around: boolean
           called: string
           bytes: number
           alone: number
@@ -1539,7 +1585,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     asked = frame
     const told = [...views].filter((one) => one.many)
     let size = 0
-    const lists = told.map(({ many, called }) => ({
+    const lists = told.map(({ many, called, around }) => ({
+      around: !!around,
       at: (size += many) - many,
       many,
       called,
@@ -1556,7 +1603,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       frame,
       lists,
       next: 0,
-      above: new Float64Array(notches + 1),
+      above: none(),
+      around: none(),
       floor: Math.max(...told.map(({ floor }) => floor)),
       got: undefined as Float32Array | undefined,
     })
@@ -1632,9 +1680,20 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       copies.change(first, room)
     },
     view,
+    /**
+     * From now on only what is chosen in passing keeps its shapes, each part for itself. Without
+     * that they never get room that anyone else has asked for, and wait for it for ever.
+     */
+    onlyParts() {
+      alone = true
+    },
     about,
     /** Whether a first turn of the eye would show nothing far too rough. */
-    surrounded: () => round.surrounds,
+    surrounded() {
+      const { clear } = round
+      // Not before it is known how fine it may be, which may take longer than a round.
+      return (round.surrounds ||= !!clear && clear.wide === store.wide && heard > clear.heard)
+    },
     ahead,
     /** How much there is on the card. */
     /**

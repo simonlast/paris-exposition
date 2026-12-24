@@ -5,7 +5,9 @@ import { lampShadow } from './bridgeLights.ts'
 import { onlyOnCard } from './renderer/pictures.ts'
 import { staticBatches } from './renderer/staticBatches.ts'
 import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
-import { woodGeometry, type Tree } from './treeMesh.ts'
+import { limbs as limbsFrom } from './limbs.ts'
+import type { Limb } from './limbs.worker.ts'
+import type { Tree } from './treeMesh.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
 // opaque, so the front of a crown hides the rest at no cost, and no cutout or
@@ -174,7 +176,10 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
           const [dx, dy, dz] = [Math.sin(turn) * flat, Math.cos(turn) * flat, Math.sin(lift)]
           const [sx, sy] = [(wide / 2) * Math.cos(turn), (-wide / 2) * Math.sin(turn)]
           // Lit as part of the plate, and a little by its own side of the twig.
-          const [nx, ny] = [-1.1 * dz * Math.sin(turn) + 0.35 * dx, -1.1 * dz * Math.cos(turn) + 0.35 * dy]
+          const [nx, ny] = [
+            -1.1 * dz * Math.sin(turn) + 0.35 * dx,
+            -1.1 * dz * Math.cos(turn) + 0.35 * dy,
+          ]
           s.index.push(
             put(px + sx, py + sy, pz, nx, ny, 0.5, 0.2),
             put(px + l * dx, py + l * dy, pz + l * dz, nx, ny, 0.8, 1),
@@ -1032,7 +1037,20 @@ export const crownShare = (distance: number) => {
 // The forms in src/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
 // chestnut and the four that were traced from plates.
-export const speciesOf = (form: number) => [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
+export const speciesOf = (form: number) =>
+  [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0][form]
+// The wood that a form shows at each level. Twigs show through a thin crown.
+const limbOf = (form: number, { wood, coarse, skip }: (typeof crownLevels)[number]): Limb =>
+  speciesOf(form) === 2 ? [0.25 * wood, coarse, 1] : [wood, coarse, skip]
+/** Each thickness once, as the first level has it. */
+export const limbsOf = (form: number) => [
+  ...new Map(
+    crownLevels
+      .map((level) => limbOf(form, level))
+      .reverse()
+      .map((limb) => [limb[0], limb]),
+  ).values(),
+]
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1]
 const clippedCone = 6
@@ -1138,7 +1156,11 @@ function armReach(tree: Tree, sites: Site[], mesh: T.InstancedMesh, list: T.Data
       const scale = site.matrix.elements[5],
         long = armLength * site.size
       const local = eye.clone().applyMatrix4(site.matrix.clone().invert())
-      const loose = (long + 1.8 * scale) / Math.min(scale, site.reach / tree.radius)
+      // A slender tree is a broad one made narrow, so a step across it is a long way in its own
+      // measure. A leaf missed here is gone, as the crown leaves out all within reach.
+      const m = site.matrix.elements
+      const slimmest = Math.min(...[0, 4, 8].map((c) => Math.hypot(m[c], m[c + 1], m[c + 2])))
+      const loose = (long + 1.8 * scale) / slimmest
       for (let i = 0; i < tree.count; i++) {
         p.set(
           tree.leaves.getInt16(20 * i, true),
@@ -1205,26 +1227,37 @@ export function plantCrowns(
   const all = rows.flat().filter((t) => !t.clipped && !t.fir)
   // Only a tree with others as tall on every side is out of sight. One that
   // stands over them shows its head above the grove (A46334S).
-  const closed = (t: Planting) => {
+  const wide = 13
+  const squareOf = (x: number, z: number) => [Math.floor(x / wide), Math.floor(z / wide)].join()
+  const squares = new Map<string, Planting[]>()
+  for (const t of all) {
+    const own = squareOf(t.x, t.z)
+    squares.set(own, [...(squares.get(own) ?? []), t])
+  }
+  // All trees that may stand so near, and some more.
+  const around = ({ x, z }: Planting) =>
+    [-wide, 0, wide].flatMap((i) =>
+      [-wide, 0, wide].flatMap((k) => squares.get(squareOf(x + i, z + k)) ?? []),
+    )
+  const closed = (t: Planting, near: Planting[]) => {
     const sides = new Set<number>()
-    for (const o of all) {
-      if (
-        o === t ||
-        o.height < t.height - 0.3 ||
-        Math.abs(o.x - t.x) > 13 ||
-        Math.hypot(o.x - t.x, o.z - t.z) > 13
-      )
-        continue
+    for (const o of near) {
+      if (o === t || o.height < t.height - 0.3 || Math.hypot(o.x - t.x, o.z - t.z) > wide) continue
       const a = Math.atan2(o.z - t.z, o.x - t.x)
       for (const spread of [-0.45, 0, 0.45]) sides.add(Math.floor((a + spread + 7) / (Math.PI / 3)) % 6)
     }
     return sides.size === 6
   }
-  const deep = (t: Planting) =>
-    all.reduce(
-      (n, o) => n + Number(Math.abs(o.x - t.x) < 9 && Math.hypot(o.x - t.x, o.z - t.z) < 10),
-      0,
-    ) > 7 && closed(t)
+  const deep = (t: Planting) => {
+    const near = around(t)
+    let beside = 0
+    for (const o of near) {
+      const x = o.x - t.x,
+        z = o.z - t.z
+      if (Math.abs(x) < 9 && Math.hypot(x, z) < 10 && ++beside > 7) return closed(t, near)
+    }
+    return false
+  }
   const forms = grown.flatMap((tree, form) => {
     if (!rows[form].length) return []
     const { count } = tree
@@ -1282,10 +1315,10 @@ export function plantCrowns(
     const extent = new T.Box3()
     for (const site of sites) extent.union(site.box)
     const airy = speciesOf(form) === 2
-    const batches = crownLevels.map(({ blade, coarse, ...level }) => {
-      // Twigs show through a thin crown.
-      const wood = airy ? 0.25 * level.wood : level.wood
-      const skip = airy ? 1 : level.skip
+    const batches = crownLevels.map((level) => {
+      const { blade } = level
+      const limb = limbOf(form, level),
+        [wood] = limb
       const geometry = bunchGeometry(leafShape(blade, speciesOf(form), 'whole' in level), bunch)
       const list = new T.InstancedBufferAttribute(new Float32Array(1024), 1)
       list.setUsage(T.DynamicDrawUsage)
@@ -1301,7 +1334,7 @@ export function plantCrowns(
         }),
         sites.length,
       )
-      if (!limbs.has(wood)) limbs.set(wood, woodGeometry(tree, wood, coarse, skip))
+      if (!limbs.has(wood)) limbs.set(wood, limbsFrom(tree, limb))
       const stems = new T.InstancedMesh(shell(limbs.get(wood)!), bark, sites.length)
       const habits = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1)
       habits.setUsage(T.DynamicDrawUsage)

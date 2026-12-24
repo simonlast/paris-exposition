@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { gistOf, isEmptied, wayOf, whereOf } from '../../src/marquetry/apart.ts'
+import { emptied, gistOf, isEmptied, turned, wayOf, whereOf } from '../../src/marquetry/apart.ts'
 import { Packer, unpack } from '../../src/workshop/pack.ts'
 
 const layout = []
@@ -74,5 +74,19 @@ test('A shape that was given another list on the way is known by what that comes
   const red = white()
   red.setY(300, 0.5)
   ball.setAttribute('color', red)
+  assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
+})
+
+test('A list that is written in other numbers on the way still leads to the pieces', () => {
+  const { pack, count } = lean()
+  pack.pieces[0].turned = { normal: 'Int16Array4' }
+  const [ball] = unpack(pack)
+  assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
+  const { normal } = ball.attributes
+  const short = (a) => (turned(a, normal), a)
+  ball.setAttribute('normal', short(emptied(new T.BufferAttribute(new Int16Array(0), 4, true), normal.count)))
+  assert.deepEqual(whereOf(ball, 0, count, 1, layout), [3, 4])
+  // In numbers that nothing was cut from.
+  ball.setAttribute('normal', short(emptied(new T.BufferAttribute(new Float32Array(0), 3), normal.count)))
   assert.equal(whereOf(ball, 0, count, 1, layout), undefined)
 })

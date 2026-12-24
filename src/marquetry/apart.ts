@@ -10,6 +10,8 @@ import type { Layout } from './sheet.ts'
 /** One shape that was cut: its lists by name, which corners, and where its pieces are. */
 export type Known = {
   lists: Record<string, T.BufferAttribute>
+  /** Lists that were written in other numbers on the way, and in which. See `turned`. */
+  turned?: Record<string, string>
   /** Lists that it was given on the way, such as white where it had no colour. See `gistOf`. */
   added?: Record<string, string>
   index?: T.BufferAttribute
@@ -21,7 +23,17 @@ export type Known = {
   where: number[]
 }
 const known = new WeakMap<object, Known[]>()
+
+type Listed = T.BufferAttribute | T.InterleavedBufferAttribute
+const sources = new WeakMap<object, Listed>()
+/** `to` says what `from` says, written in other numbers. So it needs none if `from` has none. */
+export const turned = (to: T.BufferAttribute, from: Listed) => void sources.set(to, from)
+const sourceOf = (a: object): object => sources.get(a) ?? a
+/** The kind of numbers of a list. */
+export const mannerOf = ({ array, size }: { array: object; size: number }) => array.constructor.name + size
+const manner = (a: Listed) => (sources.has(a) ? mannerOf({ array: a.array, size: a.itemSize }) : '')
 const short = new WeakSet<object>()
+const opaque = new WeakSet<object>()
 
 /** What besides its numbers makes two cuts of a shape differ. */
 export const wayOf = (massed: unknown, layout: Layout) => JSON.stringify([massed ?? 0, layout])
@@ -42,15 +54,20 @@ function gist(a: T.BufferAttribute | T.InterleavedBufferAttribute | undefined) {
   return known
 }
 
-/** A list of `count` entries without its numbers. `fits` says that none is beyond 1. */
-export function emptied(a: T.BufferAttribute, count: number, fits: boolean) {
+/**
+ * A list of `count` entries without its numbers. `fits` says that none is beyond 1,
+ * and `full` that every fourth is 1.
+ */
+export function emptied(a: T.BufferAttribute, count: number, fits = false, full = false) {
   Object.assign(a, { count })
   // Nobody should ever draw it.
   a.onUpload(() => console.error(`${count} entries were drawn whose numbers stayed behind`))
   if (fits) short.add(a)
+  if (full) opaque.add(a)
   return a
 }
 export const isEmptied = (a: T.BufferAttribute) => !a.array.length && !!a.count
+export const isOpaque = (a: T.BufferAttribute) => opaque.has(a)
 export const fitsOne = (a: T.BufferAttribute) => short.has(a)
 
 export function keepKnown(one: Known) {
@@ -68,7 +85,7 @@ export function whereOf(
   scale: number,
   layout: Layout,
 ): number[] | undefined {
-  const some = known.get(g.attributes.position)
+  const some = known.get(sourceOf(g.attributes.position))
   if (!some) return
   const way = wayOf(g.userData.massed, layout)
   return some.find(
@@ -78,7 +95,10 @@ export function whereOf(
       one.index === (g.index ?? undefined) &&
       Math.abs(one.scale - scale) <= 2e-5 * Math.max(1, scale) &&
       one.way === way &&
-      Object.entries(one.lists).every(([name, a]) => g.attributes[name] === a) &&
+      Object.entries(one.lists).every(([name, a]) => {
+        const own = g.attributes[name]
+        return own && sourceOf(own) === a && manner(own) === (one.turned?.[name] ?? '')
+      }) &&
       Object.entries(one.added ?? {}).every(
         ([name, known]) => gist(g.attributes[name] as T.BufferAttribute) === known,
       ),
@@ -93,5 +113,5 @@ export function keepTold(position: T.BufferAttribute, one: Told) {
   if (some) some.push(one)
   else found.set(position, [one])
 }
-export const toldOf = (position: object, index: unknown, by: unknown) =>
-  found.get(position)?.find((one) => one.by === by && one.index === (index ?? undefined))?.told
+export const toldOf = (position: object, index: unknown, by: object) =>
+  found.get(sourceOf(position))?.find((one) => one.by === sourceOf(by) && one.index === (index ?? undefined))?.told
