@@ -1553,7 +1553,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           before.ready()
         }
         const encoder = card.encoder()
-        if (twice) box(encoder)
+        if (twice) {
+          box(encoder)
+          // The coarse picture of walls was for the first picture only.
+          before?.end()
+          before = undefined
+        }
         if (hide) before!.choose(encoder, to, to.slope, { solid: true })
         // What is kept may not be chosen again for long, so it tells everything at once.
         const tells = to.passing
