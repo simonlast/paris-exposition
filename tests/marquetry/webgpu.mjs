@@ -46,7 +46,6 @@ try {
       const { drawAll } = await import('/tests/marquetry/scenes.js')
       const { drawPieces } = await import('/tests/marquetry/pieces.js')
       const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
-      const { keep } = await import('/src/marquetry/kept.ts')
       let over
       const draw = async (scenes, kept) => {
         const canvas = document.createElement('canvas')
@@ -65,8 +64,12 @@ try {
       const all = await draw(drawAll)
       if (gpu) {
         // Once more with the shaders from a file, as visitors get them.
-        const again = await draw(drawAll, keep(over.shaders))
+        const again = await draw(drawAll, JSON.parse(JSON.stringify(over.keep())))
         if (over.translating.made) console.error('Shaders missing in the file')
+        // The card is asked for every way of drawing before the first draw, and for no other.
+        const { asked, taken, late, unknown } = over.makes.told
+        if (!asked || taken + late !== asked || unknown)
+          console.error('Ways to draw: ' + JSON.stringify(over.makes.told))
         // And with a file that is behind. What is drawn only once, such as the light of the
         // sky, must not be missing then.
         const behind = await draw(drawAll, { lines: ['x'], shaders: { old: [0] } })
@@ -74,7 +77,13 @@ try {
           for (const other of [again, behind])
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
       }
-      return { ...all, ...(await draw(drawPieces)) }
+      const pieces = await draw(drawPieces)
+      if (gpu) {
+        const { drawSlits } = await import('/tests/marquetry/slits.js')
+        const off = await draw(drawSlits)
+        if (off) console.error(`Left out behind slits: ${off} dots`)
+      }
+      return { ...all, ...pieces }
     }, gpu)
     await page.close()
     return pictures
