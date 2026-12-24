@@ -76,9 +76,9 @@ try {
       v = [0, 1, 2].map(() => new T.Vector3()),
       ball = new T.Sphere()
     scene.traverse((o) => {
-      const p = o.isMesh && o.visible && o.geometry?.attributes.position
+      const p = o.isMesh && o.visible && (o.userData.masses ?? o.geometry)?.attributes.position
       if (!p) return
-      const g = o.geometry,
+      const g = o.userData.masses ?? o.geometry,
         n = g.index?.count ?? p.count,
         many = !!o.getMatrixAt
       // Leaves and blades of grass.

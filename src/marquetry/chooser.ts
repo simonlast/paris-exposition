@@ -3,6 +3,8 @@ import type { Card } from './gl.ts'
 import type { Placed } from './aim.ts'
 import { own } from './lists.ts'
 import { across } from './sheet.ts'
+import { probe } from './switches.ts'
+import { blockBits, blockOf, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { notchBy, notches, notchOf, wideNotch, type Shape, type Store, type Wants } from './store.ts'
 
 // Has the card choose the pieces. Going through every copy in view and handing over
@@ -22,6 +24,12 @@ const asks = 4096
 const mostParts = 64
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
+const lookSize = 608
+/** So many pieces get their boxes in one frame. */
+const boxesAtOnce = 32768
+const boxesWide = 1024
+/** So many hidden pieces can wait for the second go. */
+const mostLeft = 2 ** 18
 // With too little room, the main view also tells of what is finer than drawn by this much, or
 // nobody would know what more room could hold.
 const spare = 1.25
@@ -82,6 +90,8 @@ export type Look = {
    * its shapes. It takes what room is left, and never makes the others coarser.
    */
   passing?: boolean
+  /** Changes for a group when the way it is drawn may have. */
+  way?: (group: number) => number
 }
 
 /** A list on the card that grows, and only sends what changed. */
@@ -149,7 +159,9 @@ function growing(device: GPUDevice, words: number, usage = GPUBufferUsage.STORAG
 }
 
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,};
+// Whether a group is written in blocks, see blockOf in shows.ts.
+fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 struct Copy{x:vec4f,y:vec4f,z:vec4f,most:f32,base:f32,group:u32,item:u32,};
 // size: how many corners, and from the 16th bit on how many texels a vertex has.
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
@@ -171,28 +183,15 @@ fn over(c:Copy,ball:vec4f,error:f32)->f32{
 // ever larger squares, so a few looks cover any ball. A slit between two of its dots is not in
 // there, nor one that the coarse shapes have closed. So nothing hides where one saw past it in
 // the last picture, which has every dot. What that lets in is seen by itself from then on.
-const behind = /* wgsl */ `
+const behind = /* wgsl */ `${seesPast}
 fn open(at:vec3f,r:f32)->bool{
-  if(look.pasts==0u){return false;}
-  let v=look.past*vec4f(at,1.);
-  let far=-v.z+r;
-  let near=-v.z-r;
-  if(far<=0.){return false;}
-  if(near<=look.pastNear){return true;}
-  let lens=look.pastLens;
-  let a=(min((v.xy-r)/near,(v.xy-r)/far)*lens.xy-lens.zw)*.5+.5;
-  let b=(max((v.xy+r)/near,(v.xy+r)/far)*lens.xy-lens.zw)*.5+.5;
-  // Nobody looked there.
-  if(any(a>=vec2f(1.))||any(b<=vec2f(0.))){return false;}
-  let from_=clamp(a*look.pastSize,vec2f(0.),look.pastSize-1.);
-  let to=clamp(b*look.pastSize,vec2f(0.),look.pastSize-1.);
-  let level=u32(max(0.,ceil(log2(max(to.x-from_.x,to.y-from_.y)/3.))));
-  if(level>=textureNumLevels(last)){return true;}
-  let begin=vec2u(from_)>>vec2u(level);let end=vec2u(to)>>vec2u(level);
-  for(var y=begin.y;y<=end.y;y++){for(var x=begin.x;x<=end.x;x++){
-    if(textureLoad(last,vec2u(x,y),level).x>=near*.999){return true;}
-  }}
-  return false;
+  return look.pasts>0u&&seesPast(at,r,look.past,look.pastLens,look.pastSize,look.pastNear,last);
+}
+// In two goes (see twice): the first draws what would have shown in the last picture. Then
+// that eye and its picture are those of this very picture, with what stands there by now.
+fn behindNow(at:vec3f,r:f32,group:u32)->bool{
+  return look.pasts>0u&&inBlocks(group&65535u)&&
+    !seesPast(at,r,look.past,look.pastLens,look.pastSize,look.pastNear,last);
 }
 fn behind(at:vec3f,r:f32)->bool{
   if(look.hides==0u){return false;}
@@ -231,7 +230,14 @@ ${shared}
 ${behind}
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let id=look.first+(g.x+g.y*1024u)*64u+k;
-  if(id>=look.pairs){return;}
+  if(id<look.pairs){consider(id);}
+}
+// Those that the first go left for the second.
+@compute @workgroup_size(64) fn late(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
+  let id=(g.x+g.y*1024u)*64u+k;
+  if(id<atomicLoad(&tally[7])){consider(work[look.half+id].x);}
+}
+fn consider(id:u32){
   let pair=pairs[id];
   let c=copies[pair.x];
   // Its set has room for it, but holds fewer now.
@@ -246,7 +252,12 @@ ${behind}
   if(look.solid>0u&&some.ball.w*c.most<${smallest}*distance(at,look.eye)){return;}
   // All of these are finer than anyone can see from here.
   if(some.error<1e19&&over(c,some.reach,some.error)*look.near<=1.){return;}
-  if(behind(at,some.ball.w*c.most)){return;}
+  if(look.go>0u){
+    if(behindNow(at,some.ball.w*c.most,c.group)){
+      if(look.go==1u){work[look.half+atomicAdd(&tally[7],1u)]=vec2u(id,0u);}
+      return;
+    }
+  } else if(behind(at,some.ball.w*c.most)){return;}
   work[atomicAdd(&tally[0],1u)]=vec2u(pair.x,(some.first<<7u)|some.count);
 }`
 const pieces = /* wgsl */ `
@@ -254,7 +265,7 @@ const pieces = /* wgsl */ `
 @group(0) @binding(1) var<storage,read> copies:array<Copy>;
 @group(0) @binding(2) var<storage,read> pieces:array<Piece>;
 @group(0) @binding(3) var<storage,read> steps:array<Step>;
-@group(0) @binding(4) var<storage,read> work:array<vec2u>;
+@group(0) @binding(4) var<storage,read_write> work:array<vec2u>;
 @group(0) @binding(5) var<storage,read_write> tally:array<atomic<u32>>;
 @group(0) @binding(6) var<storage,read_write> seen:array<vec4u>;
 // For each step the last frame that missed it.
@@ -264,8 +275,38 @@ const pieces = /* wgsl */ `
 @group(0) @binding(8) var<storage,read_write> needs:array<atomic<u32>>;
 @group(0) @binding(9) var front:texture_2d<f32>;
 @group(0) @binding(10) var last:texture_2d<f32>;
+@group(0) @binding(11) var bounds:texture_2d<u32>;
 ${shared}
 ${behind}
+// A ball is often far wider than what is in it, and it doesn't tell which way that faces. So a
+// piece that would be drawn is also looked at by its box (see boxing), and left out if all its
+// triangles turn their backs.
+fn boxHidden(c:Copy,ball:vec4f,box:vec4u)->bool{
+  let from_=ball.xyz-ball.w;let unit=2.*ball.w/65535.;
+  let low=from_+unit*vec3f(box.xyz&vec3u(65535u));let high=from_+unit*vec3f(box.xyz>>vec3u(16u));
+  var lo=vec2f(1e9);var hi=vec2f(-1e9);var near=1e9;
+  for(var k=0u;k<8u;k++){
+    let v=look.past*vec4f(stands(c,select(low,high,vec3<bool>((k&1u)>0u,(k&2u)>0u,(k&4u)>0u))),1.);
+    near=min(near,-v.z);
+    if(near<=look.pastNear){return false;}
+    let at=v.xy/-v.z;
+    lo=min(lo,at);hi=max(hi,at);
+  }
+  return !seesIn((lo*look.pastLens.xy-look.pastLens.zw)*.5+.5,(hi*look.pastLens.xy-look.pastLens.zw)*.5+.5,near,look.pastSize,last,7.);
+}
+fn turnedAway(c:Copy,ball:vec4f,cone:u32)->bool{
+  let how=c.group>>16u;
+  if((how&4u)==0u||(cone>>24u)==255u){return false;}
+  // Where the eye is for the shape itself.
+  let q=look.eye-vec3f(c.x.w,c.y.w,c.z.w);
+  let a=cross(c.y.xyz,c.z.xyz);
+  let det=dot(c.x.xyz,a);
+  if(det==0.){return false;}
+  let to=ball.xyz-(a*q.x+cross(c.z.xyz,c.x.xyz)*q.y+cross(c.x.xyz,c.y.xyz)*q.z)/det;
+  let axis=normalize(unpack4x8snorm(cone&0xffffffu).xyz);
+  let way=dot(to,axis)*select(1.,-1.,((how&8u)>0u)!=(det<0.));
+  return way>=f32(cone>>24u)/254.*length(to)+ball.w;
+}
 fn need(step:u32,by:f32){
   if(look.strain<=0.){return;}
   // Light can do with less, and gives way first.
@@ -279,9 +320,17 @@ fn need(step:u32,by:f32){
   let id=g.x+g.y*1024u;
   if(id>=atomicLoad(&tally[0])){return;}
   let some=work[id];
-  if(k>=(some.y&127u)){return;}
-  let c=copies[some.x];
-  let i=(some.y>>7u)+k;
+  if(k<(some.y&127u)){consider(some.x,(some.y>>7u)+k);}
+}
+// Those that the first go left for the second.
+@compute @workgroup_size(64) fn late(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
+  let id=(g.x+g.y*1024u)*64u+k;
+  if(id>=min(atomicLoad(&tally[8]),${mostLeft}u)){return;}
+  let one=work[2u*look.half+id];
+  consider(one.x,one.y);
+}
+fn consider(copy:u32,i:u32){
+  let c=copies[copy];
   let p=pieces[i];
   var ready=true;
   var by=2.;
@@ -292,7 +341,19 @@ fn need(step:u32,by:f32){
     ready=s.state==2u;
   }
   let at=stands(c,p.ball.xyz);
-  if(look.around==0u&&(outside(at,p.ball.w*c.most)||behind(at,p.ball.w*c.most))){return;}
+  if(look.around==0u&&outside(at,p.ball.w*c.most)){return;}
+  var box=vec4u(0u);
+  if(look.go>0u){
+    // Only where the shader leaves every vertex where the shape has it.
+    if(((c.group>>16u)&3u)>0u){box=textureLoad(bounds,vec2u(i%${boxesWide}u,i/${boxesWide}u),0);}
+    if(behindNow(at,p.ball.w*c.most,c.group)||
+      (box.w>0u&&look.pasts>0u&&inBlocks(c.group&65535u)&&boxHidden(c,p.ball,box))){
+      if(look.go==2u){return;}
+      let n=atomicAdd(&tally[8],1u);
+      // If there is no room to leave it for later it is drawn at once.
+      if(n<${mostLeft}u){work[2u*look.half+n]=vec2u(copy,i);return;}
+    }
+  } else if(look.around==0u&&behind(at,p.ball.w*c.most)){return;}
   if(p.taker>0u){need(p.taker-1u,by);}
   // Finer than what is drawn.
   if(by<=1.){return;}
@@ -320,9 +381,68 @@ fn need(step:u32,by:f32){
   }
   if(!ready){return;}
   if(look.around>0u){return;}
+  if(box.w>0u&&turnedAway(c,p.ball,box.w)){return;}
   let slot=atomicAdd(&tally[1],1u);
   if(slot>=look.seen){return;}
-  seen[slot]=vec4u(some.x,i,atomicAdd(&tally[${header}u+(c.group&65535u)],p.size&65535u),c.group&65535u);
+  let of_=c.group&65535u;
+  let n=p.size&65535u;
+  let at_=atomicAdd(&tally[${header}u+of_],select(n,(n+${blockOf - 1}u)/${blockOf}u,inBlocks(of_)));
+  seen[slot]=vec4u(copy,i,at_,of_+select(0u,${most}u,look.go==2u));
+}`
+// Once a piece is on the card: the box round it, as shares of the box round its ball, and which
+// way it faces. That is an axis, and how far a line of sight has to lean along it until no
+// triangle shows its front (255 if there is no such). The files only know a ball.
+const boxing = /* wgsl */ `
+@group(0) @binding(0) var<storage,read> list:array<vec2u>;
+@group(0) @binding(1) var<storage,read> pieces:array<Piece>;
+@group(0) @binding(2) var<storage,read> places:array<u32>;
+@group(0) @binding(3) var held:texture_2d<u32>;
+@group(0) @binding(4) var bounds:texture_storage_2d<rgba32uint,write>;
+struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
+fn word(at:u32)->vec4u{return textureLoad(held,vec2u(at%${across}u,at/${across}u),0);}
+@compute @workgroup_size(8) fn main(@builtin(global_invocation_id) g:vec3u){
+  // The first entry says how many follow.
+  if(g.x>=list[0].x){return;}
+  let i=list[g.x+1u].x;let how=list[g.x+1u].y;
+  let p=pieces[i];let wide=p.size>>16u;let at=4u*places[i];
+  var lo=vec3f(1e30);var hi=vec3f(-1e30);
+  for(var v=0u;v<p.texels/wide;v++){let q=placed(at+v*wide,how);lo=min(lo,q);hi=max(hi,q);}
+  let from_=p.ball.xyz-p.ball.w;let unit=65535./max(2.*p.ball.w,1e-20);
+  let low=vec3u(clamp(floor((lo-from_)*unit)-1.,vec3f(0.),vec3f(65535.)));
+  let high=vec3u(clamp(ceil((hi-from_)*unit)+1.,vec3f(0.),vec3f(65535.)));
+  var axis=vec3f(0.);
+  for(var t=0u;t<(p.size&65535u)/3u;t++){axis+=facing(at,p.texels,wide,how,t);}
+  let long=length(axis);
+  var cone=255u<<24u;
+  if(long>0.){
+    let packed=pack4x8snorm(vec4f(axis/long,0.))&0xffffffu;
+    axis=normalize(unpack4x8snorm(packed).xyz);
+    var least=1.;
+    for(var t=0u;t<(p.size&65535u)/3u;t++){
+      let n=facing(at,p.texels,wide,how,t);
+      if(any(n!=vec3f(0.))){least=min(least,dot(n,axis));}
+    }
+    let lean=sqrt(max(0.,1.-least*least))+.02;
+    if(least>0.&&lean<1.){cone=packed|(u32(ceil(lean*254.))<<24u);}
+  }
+  textureStore(bounds,vec2u(i%${boxesWide}u,i/${boxesWide}u),vec4u(low|(high<<vec3u(16u)),cone));
+}
+fn placed(at:u32,how:u32)->vec3f{
+  let w=word(at);
+  var p=bitcast<vec3f>(w.xyz);
+  if((how&3u)>1u){p=vec3f(vec3i(vec3u(w.x<<16u,w.x,w.y<<16u))>>vec3u(16u));}
+  if((how&3u)>2u){p=max(p/32767.,vec3f(-1.));}
+  return p;
+}
+fn facing(at:u32,texels:u32,wide:u32,how:u32,t:u32)->vec3f{
+  var p:array<vec3f,3>;
+  for(var k=0u;k<3u;k++){
+    let i=3u*t+k;let w=word(at+texels+i/8u);
+    p[k]=placed(at+wide*((w[(i>>1u)&3u]>>(16u*(i&1u)))&65535u),how);
+  }
+  let n=cross(p[1]-p[0],p[2]-p[0]);let long=length(n);
+  if(long<=1e-30){return vec3f(0.);}
+  return n/long;
 }`
 // Between the steps: how much there is to do, and where the corners of each group begin.
 const count = /* wgsl */ `
@@ -338,14 +458,51 @@ fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[a
   // Pieces that are taken whole are written by fours, and all is known about them here.
   let whole=look.samples==0u;
   spread(4u,select(many,(many+3u)/4u,whole));
-  var at=0u;
+  // Those in blocks come first, as the names of their triangles follow from where they are.
+  // The others go to the end of the list, so that those of a second go find room between.
+  var others=0u;
+  for(var g=0u;g<look.groups;g++){if(!inBlocks(g)){others+=tally[${header}u+g];}}
+  let free=look.corners-min(others,look.corners);
+  tally[9]=blocks(${probe?.listsFrom ?? 0}u,0u,free);
+  tally[10]=free;
+  var at=free;
   for(var g=0u;g<look.groups;g++){
+    if(inBlocks(g)){continue;}
     let n=tally[${header}u+g];let a=5u*g;
-    let begin=min(at,look.corners);
-    draws[a]=select(0u,min(n,(look.corners-begin)/3u*3u),whole);draws[a+1u]=1u;draws[a+2u]=begin;draws[a+3u]=0u;draws[a+4u]=0u;
+    draws[a]=select(0u,min(n,(look.corners-at)/3u*3u),whole);draws[a+1u]=1u;draws[a+2u]=at;draws[a+3u]=0u;draws[a+4u]=0u;
+    at=min(at+n,look.corners);
+  }
+  tally[3]=tally[9]+others;
+  tally[6]=many;
+  // Until there is a second go, it draws nothing.
+  if(arrayLength(&draws)>${5 * most}u){
+    for(var g=0u;g<look.groups;g++){draws[${5 * most}u+5u*g]=0u;draws[${5 * most + 4}u+5u*g]=0u;}
+  }
+}
+// Gives the groups in blocks their places from \`from_\` on, and tells where they end.
+fn blocks(from_:u32,as_:u32,free:u32)->u32{
+  var at=from_;
+  let room_=min(free,${mostBlocks}u);
+  for(var g=0u;g<look.groups;g++){
+    let a=5u*(g+as_);
+    if(!inBlocks(g)){if(as_>0u){draws[a]=0u;draws[a+4u]=0u;}continue;}
+    let n=tally[${header}u+g];
+    let begin=min(at,room_);
+    draws[a]=${blockOf}u*min(n,room_-begin);draws[a+1u]=1u;draws[a+2u]=${blockOf}u*begin;draws[a+3u]=0u;draws[a+4u]=1u;
     at+=n;
   }
-  tally[3]=at;
+  return at;
+}
+// The second go: chunks and pieces that were left for it are looked at again, 64 at a time.
+@compute @workgroup_size(1) fn late(){
+  tally[0]=0u;tally[1]=tally[6];
+  for(var g=0u;g<look.groups;g++){tally[${header}u+g]=0u;}
+  spread(0u,(tally[7]+63u)/64u);
+  spread(4u,(min(tally[8],${mostLeft}u)+63u)/64u);
+}
+@compute @workgroup_size(1) fn rest(){
+  spread(4u,(min(tally[1],look.seen)-tally[6]+3u)/4u);
+  tally[3]=blocks(tally[9],${most}u,tally[10])+look.corners-tally[10];
 }`
 // The corners of what was chosen, all of them. Where each piece goes was settled when it was
 // chosen, so nobody waits for anybody, and small pieces share a group.
@@ -362,13 +519,18 @@ const whole = /* wgsl */ `
 @group(0) @binding(9) var slots:texture_storage_2d<rgba32float,write>;
 ${shared}
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
-  let slot=4u*(g.x+g.y*1024u)+(k>>4u);
+  let slot=4u*(g.x+g.y*1024u)+(k>>4u)+select(0u,tally[6],look.go==2u);
   if(slot>=min(tally[1],look.seen)){return;}
   let s=seen[slot];let p=pieces[s.y];let place=places[s.y];
   if((k&15u)==0u){
-    textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),0.,0.));
+    textureStore(slots,vec2u(slot%${slotsWide}u,slot/${slotsWide}u),vec4f(copies[s.x].base,f32(place),f32(p.texels),f32(p.size&65535u)));
   }
   let n=p.size&65535u;
+  if(inBlocks(s.w)){
+    let first=draws[5u*s.w+2u]/${blockOf}u+s.z;
+    for(var b=k&15u;b*${blockOf}u<n&&first+b<tally[10];b+=16u){out[first+b]=(slot<<${blockBits}u)|b;}
+    return;
+  }
   let first=draws[5u*s.w+2u]+s.z;
   // Eight corners lie in one texel.
   for(var w=k&15u;8u*w<n;w+=16u){
@@ -450,14 +612,20 @@ fn large(c:Copy,ball:vec4f,corners:u32)->bool{
   let r=ball.w*c.most*length(up)*.5*look.dots.y/w;
   return r*r>f32(corners);
 }
-// Where the next corners of a group go.
+// Where the next corners of a group go. With too little room for all, some are left out, and more
+// is made for the next frame. None may take a place then before it is sure to keep it: another
+// one would go on behind it, and what lies between would be drawn as it was left there.
 fn room(group:u32,n:u32)->u32{
   let a=5u*group;
-  let first=atomicLoad(&draws[a+2u])+atomicAdd(&draws[a],n);
-  if(first+n<=look.corners){return first;}
-  // Beyond the room there is. More is made for the next frame.
-  atomicSub(&draws[a],n);
-  return 0xffffffffu;
+  let first=atomicLoad(&draws[a+2u]);
+  if(tally[3]<=look.corners){return first+atomicAdd(&draws[a],n);}
+  var used=atomicLoad(&draws[a]);
+  loop{
+    if(first+used+n>look.corners){return 0xffffffffu;}
+    let got=atomicCompareExchangeWeak(&draws[a],used,used+n);
+    if(got.exchanged){return first+used;}
+    used=got.old_value;
+  }
 }
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let slot=g.x+g.y*1024u;
@@ -532,7 +700,15 @@ const farthest = (kind: string) => /* wgsl */ `
   textureStore(after,at.xy,vec4f(far,0.,0.,0.));
 }`
 
-type Known = { shape: Shape; piece: number; step: number; chunks: number; many: number }
+type Known = {
+  shape: Shape
+  piece: number
+  step: number
+  chunks: number
+  many: number
+  /** How its vertices begin, as `Still` has it, once that is known. */
+  how: number
+}
 
 /**
  * `first` is how many corners a view may have at first. It grows when it needs more.
@@ -590,6 +766,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   kinds.r = { binding: 0, visibility: 0, buffer: { type: 'read-only-storage' } }
   kinds.w = { binding: 0, visibility: 0, buffer: { type: 'storage' } }
   kinds.t = { binding: 0, visibility: 0, texture: { sampleType: 'uint' } }
+  kinds.b = { binding: 0, visibility: 0, storageTexture: { format: 'rgba32uint' } }
   kinds.s = { binding: 0, visibility: 0, storageTexture: { format: 'rgba32float' } }
   const pipe = (module: GPUShaderModule, layout: GPUBindGroupLayout, entryPoint = 'main') => ({
     layout,
@@ -600,14 +777,24 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   })
   const between = layoutOf('uwww')
   const written = layoutOf('urrrrrwwts')
+  const chunked = layoutOf('urrrrwwff'),
+    chosen = layoutOf('urrrwwwwwfft')
   const jobs = {
-    chunks: pipe(modules.chunks, layoutOf('urrrrwwff')),
+    chunks: pipe(modules.chunks, chunked),
     some: pipe(modules.count, between, 'some'),
-    pieces: pipe(modules.pieces, layoutOf('urrrrwwwwff')),
+    pieces: pipe(modules.pieces, chosen),
     all: pipe(modules.count, between, 'all'),
     corners: pipe(modules.corners, written),
     whole: pipe(modules.whole, written),
   }
+  // Made when a view first draws in two goes.
+  let secondJobs: ReturnType<typeof makeSecond> | undefined
+  const makeSecond = () => ({
+    late: pipe(modules.count, between, 'late'),
+    lateChunks: pipe(modules.chunks, chunked, 'late'),
+    latePieces: pipe(modules.pieces, chosen, 'late'),
+    rest: pipe(modules.count, between, 'rest'),
+  })
   type Job = keyof typeof jobs
   type Bound = (GPUBuffer | GPUTextureView)[]
   const groupOf = (layout: GPUBindGroupLayout, list: Bound) =>
@@ -690,6 +877,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   const nothing = device
     .createTexture({ size: [1, 1], format: 'r32float', usage: GPUTextureUsage.TEXTURE_BINDING })
     .createView()
+  const noBounds = device
+    .createTexture({ size: [1, 1], format: 'rgba32uint', usage: GPUTextureUsage.TEXTURE_BINDING })
+    .createView()
   const begins: number[] = []
   const solid: boolean[] = []
   const facing: ('both' | 'front' | 'mirrored')[] = []
@@ -702,6 +892,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (!one) return
       places.whole()[one.piece + i] = Math.max(0, shape.place[i])
       places.change(one.piece + i)
+      if (one.how && shape.place[i] >= 0 && !boxed[one.piece + i]) toBox.push([one, i])
     },
     turned(shape, s) {
       const one = known.get(shape)
@@ -724,6 +915,58 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     },
     heard: () => heard,
     wants: () => wants,
+  }
+
+  // Pieces that have come and still need their box.
+  let toBox: [Known, number][] = [],
+    boxed = new Uint8Array(1024),
+    bounds: GPUTexture | undefined,
+    boxer: ReturnType<typeof pipe> | undefined
+  /** Works out the boxes of what has come. */
+  function box(encoder: GPUCommandEncoder) {
+    const rows = Math.ceil(parts.count / boxesWide)
+    if (!bounds || bounds.height < rows) {
+      const old = bounds
+      bounds = device.createTexture({
+        label: 'boxes ' + rows,
+        size: [boxesWide, Math.min(limits.maxTextureDimension2D, Math.ceil(1.25 * rows))],
+        format: 'rgba32uint',
+        usage:
+          GPUTextureUsage.STORAGE_BINDING |
+          GPUTextureUsage.TEXTURE_BINDING |
+          GPUTextureUsage.COPY_SRC |
+          GPUTextureUsage.COPY_DST,
+      })
+      if (old) {
+        encoder.copyTextureToTexture({ texture: old }, { texture: bounds }, [boxesWide, old.height])
+        card.after(() => old.destroy())
+      }
+    }
+    if (!toBox.length) return
+    const now = toBox.splice(0, boxesAtOnce)
+    const list = new Uint32Array(2 * (now.length + 1))
+    let many = 0
+    for (const [{ shape, piece, how }, i] of now) {
+      // It may have left again, and is told of when it comes back.
+      if (shape.place[i] < 0 || boxed[piece + i]) continue
+      boxed[piece + i] = 1
+      list.set([piece + i, how], 2 * ++many)
+    }
+    if (!many) return
+    list[0] = many
+    boxer ??= pipe(device.createShaderModule({ code: boxing }), layoutOf('rrrtb'))
+    const told = make(list.byteLength, STORAGE | COPY_DST)
+    device.queue.writeBuffer(told, 0, list)
+    card.after(() => told.destroy())
+    const pass = encoder.beginComputePass({ label: 'pieces: boxes' })
+    pass.setPipeline(boxer.run)
+    const held = card.textureOf(store.texture()).createView()
+    pass.setBindGroup(
+      0,
+      groupOf(boxer.layout, [told, parts.buffer(), places.buffer(), held, bounds.createView()]),
+    )
+    pass.dispatchWorkgroups(Math.ceil(many / 8))
+    pass.end()
   }
 
   // A ball round some balls, given as x, y, z, radius in a list.
@@ -751,11 +994,17 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       step: steps.add(steady),
       chunks: 0,
       many: Math.ceil(many / chunk),
+      how: 0,
     }
     places.add(many)
     one.chunks = shapes.add(one.many)
     known.set(shape, one)
     byStep.push(one)
+    if (boxed.length < parts.count) {
+      const wider = new Uint8Array(2 * parts.count)
+      wider.set(boxed)
+      boxed = wider
+    }
     if (since.length < steps.count) {
       const [a, b] = [new Uint32Array(2 * steps.count), new Float32Array(2 * steps.count)]
       a.set(since)
@@ -806,10 +1055,17 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   function listsOf(share: number, bare = false) {
     // Finds out which of the chosen triangles show, so that no others get their finish.
     const shows = bare ? card.shows() : undefined
-    const look = make(464, UNIFORM | COPY_DST)
+    const look = make(lookSize, UNIFORM | COPY_DST)
+    // The same for the second go, and the list of chunks, with room for what waits for it.
+    let lookAgain: GPUBuffer | undefined, left: GPUBuffer | undefined
+    let half = 0
+    let second:
+        ((look: GPUBuffer, last: GPUTextureView) => Record<Exclude<Job, 'whole'>, Bound>) | undefined,
+      again: { id: string; groups: Record<string, GPUBindGroup> } | undefined
     const tally = make(tallySize, STORAGE | COPY_SRC | COPY_DST)
     const args = make(32, STORAGE | INDIRECT)
-    const draws = make(20 * most, STORAGE | INDIRECT | COPY_SRC)
+    // With a second list for the second go.
+    const draws = make((bare ? 40 : 20) * most, STORAGE | INDIRECT | COPY_SRC)
     // What it needs of each step, if it is a view that tells. Others write into the void.
     let needs = make(16, STORAGE)
     let seen: GPUBuffer | undefined,
@@ -819,6 +1075,49 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     let binds: Partial<Record<Job, GPUBindGroup>> = {},
       solids: GPUBindGroup | undefined,
       bound = ''
+    // Groups that have been drawn bare are written in blocks, as nobody else reads their
+    // corners. For each group how often that was so without a break, or -1 where it was not.
+    const bares = new Int8Array(most),
+      ways = new Float64Array(most),
+      blocks = new Uint32Array(most / 32)
+    /**
+     * Where a picture of depth is made before the picture itself, what is hidden is left out in
+     * two goes. The first draws what would have shown in the last picture. That tells how far one
+     * sees by now, also after a leap. Chunks and pieces that were left are held against that, and
+     * the second go draws those of which anything could show. So nothing comes a picture late, and
+     * whatever stands there hides, not only plain walls.
+     */
+    function twice(encoder: GPUCommandEncoder, words: Float32Array<ArrayBuffer>) {
+      const { far, id, size, ...eye } = shows!.last!
+      lookAgain ??= make(lookSize, UNIFORM | COPY_DST)
+      words.set(pastOf(eye, size), 88)
+      const whole = new Uint32Array(words.buffer)
+      whole[111] = 1
+      whole[148] = 2
+      device.queue.writeBuffer(lookAgain, 0, words)
+      secondJobs ??= makeSecond()
+      if (again?.id !== id) {
+        again = { id, groups: {} }
+        for (const [job, list] of Object.entries(second!(lookAgain, far)))
+          again.groups[job] = groupOf(jobs[job as Job].layout, list)
+      }
+      const { groups } = again
+      const run = (called: string, { run }: { run: GPUComputePipeline }, group: string, at?: number) => {
+        const pass = encoder.beginComputePass({ label: 'pieces, second go: ' + called })
+        pass.setPipeline(run)
+        pass.setBindGroup(0, groups[group])
+        if (at === undefined) pass.dispatchWorkgroups(1)
+        else pass.dispatchWorkgroupsIndirect(args, at)
+        pass.end()
+      }
+      run('how many', secondJobs.late, 'some')
+      run('chunks', secondJobs.lateChunks, 'chunks', 0)
+      run('pieces left', secondJobs.latePieces, 'pieces', 16)
+      run('some', jobs.some, 'some')
+      run('pieces', jobs.pieces, 'pieces', 0)
+      run('all', secondJobs.rest, 'all')
+      run('whole', jobs.whole, 'corners', 16)
+    }
     const lists = {
       tally,
       draws,
@@ -828,7 +1127,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       need: [262144 * share, first * share],
       picture: () => picture,
       end() {
-        const all = [look, tally, args, draws, seen, out, slots, needs]
+        const all = [look, lookAgain, left, tally, args, draws, seen, out, slots, needs]
         lists.again?.end()
         shows?.close()
         card.after(() => all.forEach((x) => x?.destroy()))
@@ -838,7 +1137,29 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       shows,
       draw(group: number, keep = false) {
         const kept = keep && lists.again && { by: lists.again, as: group, shows }
-        card.drawIndirect(out!, draws, 20 * group, kept || undefined)
+        const inBlocks = (blocks[group >> 5] & (1 << (group & 31))) !== 0
+        const drawn = card.drawIndirect(out!, draws, 20 * group, kept || undefined, inBlocks)
+        // It may wait for its program.
+        if (!kept || drawn === undefined || bares[group] < 0) return
+        bares[group] = drawn ? Math.min(2, bares[group] + 1) : -1
+      },
+      /** Take down which groups are written in blocks from now on. Tells whether that changed. */
+      block(way?: Look['way']) {
+        if (!shows) return false
+        let changed = false
+        for (let g = 0; g < groups; g++) {
+          const now = way?.(g) ?? 0
+          if (way && ways[g] !== now) bares[g] = 0
+          if (way) ways[g] = now
+          const bit = 1 << (g & 31)
+          const is = (blocks[g >> 5] & bit) !== 0
+          if (is === (!!way && bares[g] > 1)) continue
+          blocks[g >> 5] ^= bit
+          changed = true
+        }
+        // Those that are written down draw from the list as it was.
+        if (changed) lists.again?.clear()
+        return changed
       },
       /** Room to tell what it needs. */
       needs() {
@@ -850,7 +1171,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         }
         return needs
       },
-      ready() {
+      /** `points` is how many the picture has, counting all samples, if there is one. */
+      ready(points = Infinity) {
         const [a, b] = [
           Math.min(mostSeen, slotsWide * Math.ceil(lists.need[0] / slotsWide)),
           Math.min(mostCorners, Math.ceil(lists.need[1])),
@@ -874,10 +1196,19 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           card.after(() => old?.destroy())
           lists.corners = b
           out = make(4 * b, STORAGE | INDEX)
-          shows?.take({ index: out, draws })
           lists.again?.clear()
           bound = ''
         }
+        if (shows?.fit(points)) lists.again?.clear()
+      },
+      /** Give back the room for what was chosen, until it is wanted again. */
+      rest() {
+        const old = [seen, slots, out]
+        card.after(() => old.forEach((x) => x?.destroy()))
+        seen = slots = out = undefined
+        lists.seen = lists.corners = 0
+        lists.again?.clear()
+        bound = ''
       },
       /** Write down the work of one choice. `front` is what may hide something. */
       choose(
@@ -886,6 +1217,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         slope: number,
         how: {
           hide?: boolean
+          /** Leave out what is hidden in two goes, see `twice`. */
+          twice?: boolean
           solid?: boolean
           around?: [from: number, to: number]
           /** Tell what it needs, and also what it would need if all was finer by so much. */
@@ -896,7 +1229,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           rank?: number
         },
       ) {
-        const words = new Float32Array(116)
+        const words = new Float32Array(lookSize / 4)
         const whole = new Uint32Array(words.buffer)
         words.set(to.sides)
         words.set(to.eye, 24)
@@ -932,15 +1265,26 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           words.set(view, 44)
           words.set([p[10], p[14], p[14] / (p[10] - 1)], 60)
         }
-        const past = how.hide ? shows?.last : undefined
+        const past = how.hide || how.twice ? shows?.last : undefined
         if (past) {
-          const { view, projection: p, size } = past
-          words.set(view, 88)
-          words.set([p[0], p[5], p[8], p[9], ...size, p[14] / (p[10] - 1)], 104)
+          words.set(pastOf(past, past.size), 88)
           whole[111] = 1
         }
+        whole.set(blocks, 116)
+        if (how.twice) {
+          if (!left || half < pairs.count) {
+            const old = left
+            card.after(() => old?.destroy())
+            half = Math.ceil(1.25 * pairs.count)
+            left = make(8 * (2 * half + mostLeft), STORAGE)
+            bound = ''
+          }
+          whole.set([1, half], 148)
+        }
+        const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())
+        if (shows?.take({ index: out!, draws, slots: slots!, held })) lists.again?.clear()
         const front = how.hide ? hiding!.front : nothing
         const key = [
           ...all.map((x) => x.version),
@@ -950,21 +1294,26 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           held.label,
           held.height,
           how.hide,
+          how.twice,
           past?.id,
+          bounds?.label,
         ].join()
         if (key !== bound) {
           bound = key
-          const lists: Record<Exclude<Job, 'whole'>, Bound> = {
+          const boundTo = (
+            look: GPUBuffer,
+            last: GPUTextureView,
+          ): Record<Exclude<Job, 'whole'>, Bound> => ({
             chunks: [
               look,
               copies.buffer(),
               shapes.buffer(),
               pairs.buffer(),
               shown!,
-              work!,
+              chunksFor,
               tally,
               front,
-              past?.far ?? nothing,
+              last,
             ],
             some: [look, tally, args, draws],
             pieces: [
@@ -972,13 +1321,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               copies.buffer(),
               parts.buffer(),
               steps.buffer(),
-              work!,
+              chunksFor,
               tally,
               seen!,
               marks!,
               needs,
               front,
-              past?.far ?? nothing,
+              last,
+              bounds?.createView() ?? noBounds,
             ],
             all: [look, tally, args, draws],
             corners: [
@@ -993,9 +1343,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               held.createView(),
               slots!.createView(),
             ],
-          }
+          })
+          again = undefined
+          second = (look, last) => boundTo(look, last)
           binds = {}
-          for (const [job, list] of Object.entries(lists) as [Job, Bound][])
+          for (const [job, list] of Object.entries(boundTo(look, past?.far ?? nothing)) as [
+            Job,
+            Bound,
+          ][])
             binds[job] = groupOf(jobs[job].layout, list)
           binds.whole = binds.corners
           solids = how.solid
@@ -1025,6 +1380,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         run('all', (pass) => pass.dispatchWorkgroups(1))
         run(cuts ? 'corners' : 'whole', (pass) => pass.dispatchWorkgroupsIndirect(args, 16))
         if (how.solid) hiding!.go(encoder, solids!, out!, draws)
+        shows?.follow(how.twice ? (encoder) => twice(encoder, words) : undefined)
       },
     }
     return lists
@@ -1115,20 +1471,29 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       came: 0,
       /** How many times coarser everything was when it was chosen last. */
       strain: 1,
+      /** Bytes on the card for what is chosen. */
+      room: 0,
     }
+    // The most that was chosen since it last gave its room back. While a scene opens that is far
+    // more than later.
+    const peak = [0, 0]
     const enough = (got: Uint32Array, lists: ReturnType<typeof listsOf>) => {
       if (got[1] > 0.7 * lists.seen) lists.need[0] = 2 * got[1]
       // A long list gets less room to spare, or hundreds of megabytes would lie empty.
-      if (got[3] > 0.7 * lists.corners) lists.need[1] = (got[3] > 5e7 ? 1.25 : 2) * got[3]
+      const long = got[3] > 1e7
+      if (got[3] > (long ? 0.85 : 0.7) * lists.corners) lists.need[1] = (long ? 1.3 : 2) * got[3]
     }
     function answer(back: GPUBuffer, at: number) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
+          peak[0] = Math.max(peak[0], got[1])
+          peak[1] = Math.max(peak[1], got[3])
           // Drawing it again helps only as long as there can be more room.
           if (
-            (got[1] > lists.seen && lists.seen < mostSeen) ||
-            (got[3] > lists.corners && lists.corners < mostCorners)
+            lists.seen &&
+            ((got[1] > lists.seen && lists.seen < mostSeen) ||
+              (got[3] > lists.corners && lists.corners < mostCorners))
           )
             told.short = true
           Object.assign(told, {
@@ -1142,16 +1507,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             triangles: 0,
           })
           const showing = lists.shows ? 5 * most : 0
-          const drawn = got.subarray(got.length - 5 * most - showing)
+          // What is drawn in the first go, and in the second.
+          const drawn = got.subarray(got.length - 5 * most - 2 * showing)
           told.showing = 0
           if (showing)
             for (let g = 0; g < groups; g++) told.showing += got[got.length - showing + 5 * g] / 3
-          for (let g = 0; g < groups; g++) told.triangles += (told.counts[g] = drawn[5 * g]) / 3
+          for (let g = 0; g < groups; g++)
+            told.triangles += (told.counts[g] = drawn[5 * g] + (showing && drawn[5 * (most + g)])) / 3
           enough(got, lists)
           ask(got)
           worst.learn(got)
           if (kept) miss(got)
-          if (before && got.length > tallySize / 4 + 5 * most + showing) {
+          if (before && got.length > tallySize / 4 + 5 * most + 2 * showing) {
             const solid = got.subarray(tallySize / 4, tallySize / 2)
             told.hiding = solid[3] / 3
             enough(solid, before)
@@ -1161,11 +1528,22 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         () => {},
       )
     }
+    // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
+    const giveBack = () => {
+      if (!lists.seen || frame - lastFrame < 600) return
+      lists.rest()
+      told.room = 0
+      lists.need = [Math.max(32768, 1.5 * peak[0]), Math.max(first / 8, 1.5 * peak[1])]
+      peak.fill(0)
+      last = undefined
+    }
+    if (kept) idle.add(giveBack)
     return {
       told,
       /** Choose for a view, unless nothing changed since the last time. */
       choose(to: Look) {
         frame++
+        for (const give of idle) give()
         learnUse()
         const numbers = [
           ...Array.from(to.sides),
@@ -1188,7 +1566,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           last.numbers.every((n, i) => n === numbers[i]) &&
           last.shown.length === to.shown.length &&
           last.shown.every((n, i) => n === to.shown[i])
-        const news = all.some((list) => list.waits())
+        const news = lists.block(to.way) || all.some((list) => list.waits())
         if (news) version++
         // Now and then it looks again, so that what is in use stays known.
         const still = same && !news && lastVersion === version
@@ -1199,14 +1577,24 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         lastVersion = version
         lastFrame = frame
         tell(to.shown)
-        const hide = !!to.hide && solid.some((s) => s)
-        lists.ready()
+        // Draws that repeat find out what is hidden as they are drawn, once there is a last picture.
+        const twice = !!to.hide && !!to.way && !!lists.shows?.last
+        const hide = !!to.hide && !twice && solid.some((s) => s)
+        const { picture } = to
+        lists.ready(picture && picture.size[0] * picture.size[1] * picture.samples)
+        told.room = 32 * lists.seen + 4 * lists.corners
         if (hide) {
           hiding ??= hider()
           before ??= listsOf(0.25)
           before.ready()
         }
         const encoder = card.encoder()
+        if (twice) {
+          box(encoder)
+          // The coarse picture of walls was for the first picture only.
+          before?.end()
+          before = undefined
+        }
         if (hide) before!.choose(encoder, to, to.slope, { solid: true })
         // What is kept may not be chosen again for long, so it tells everything at once.
         const tells = to.passing
@@ -1245,24 +1633,39 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           earlier.floor = mine.floor
         }
         told.strain = store.strain
-        lists.choose(encoder, to, to.slope, { hide, near: tells ? near : undefined, least: worst.least })
+        lists.choose(encoder, to, to.slope, {
+          hide,
+          twice,
+          near: tells ? near : undefined,
+          least: worst.least,
+        })
         lists.shows?.by(to.hide)
-        const back = make(
-          (before ? 2 : 1) * tallySize + (lists.shows ? 40 : 20) * most,
-          COPY_DST | MAP_READ,
-        )
-        encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
-        if (before) encoder.copyBufferToBuffer(before.tally, 0, back, tallySize, tallySize)
         const { shows } = lists
-        encoder.copyBufferToBuffer(lists.draws, 0, back, back.size - (shows ? 40 : 20) * most, 20 * most)
-        if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, back.size - 20 * most, 20 * most)
         const at = frame
-        card.after(() => answer(back, at))
+        const remembers = tells && (alone || !kept)
+        // Read once all of it has been chosen.
+        const listen = (encoder: GPUCommandEncoder) => {
+          const back = make((before ? 2 : 1) * tallySize + (shows ? 60 : 20) * most, COPY_DST | MAP_READ)
+          encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
+          if (before) encoder.copyBufferToBuffer(before.tally, 0, back, tallySize, tallySize)
+          const end = back.size - 20 * most
+          encoder.copyBufferToBuffer(
+            lists.draws,
+            0,
+            back,
+            end - lists.draws.size + 20 * most * +!shows,
+            lists.draws.size,
+          )
+          if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, end, 20 * most)
+          card.after(() => answer(back, at))
+          if (remembers) remember(encoder)
+        }
         if (alone && to.passing) {
           views.clear()
           views.add(mine)
         }
-        if (tells && (alone || !kept)) remember(encoder)
+        if (twice) shows!.after(listen)
+        else listen(encoder)
         // What shows is found out ahead of the picture, but after this.
         if (shows) card.submit()
       },
@@ -1283,6 +1686,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         lists.end()
         before?.end()
         waiting.delete(follow)
+        idle.delete(giveBack)
       },
     }
   }
@@ -1350,6 +1754,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     /** The first of the last rounds that found nothing that would be plain to see. */
     clear: undefined as { wide: number; heard: number } | undefined,
     surrounds: false,
+    rounds: 0,
+  }
+  // Whether a first turn of the eye would show nothing far too rough. Not before it is known how
+  // fine it may be, which may take longer than a round.
+  function surrounded() {
+    const { clear } = round
+    return (round.surrounds ||= !!clear && clear.wide <= store.wide && heard > clear.heard)
   }
   /** Goes through a part of all copies at a time, then rests until the eye has moved by `far`. */
   function about(to: Look, far = 1) {
@@ -1367,6 +1778,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         (round.whole || frame - round.over < 8)
       )
         return
+      round.rounds++
       Object.assign(round, { eye, pairs: pairs.count, wide: store.wide, heard, found: 0, plain: 0 })
     }
     frame++
@@ -1394,7 +1806,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     Object.assign(now, { from: () => needs, many: steps.count, floor: 1 })
     views.add(now)
     views.add(then)
-    const end = Math.min(pairs.count, round.next + Math.max(65536, 64 * Math.ceil(pairs.count / 1024)))
+    // The first rounds go through all at once. Nobody sees a picture that comes late yet, and
+    // the page opens only after them. Where there is too little room they might never end.
+    const part =
+      surrounded() || round.rounds > 30
+        ? Math.max(65536, 64 * Math.ceil(pairs.count / 1024))
+        : pairs.count
+    const end = Math.min(pairs.count, round.next + part)
     lists.choose(encoder, to, to.slope, {
       around: [round.next, end],
       // A round takes many frames, so it tells everything at once.
@@ -1557,6 +1975,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     around?: boolean
   }
   const views = new Set<Needs>()
+  // Views that are kept once they are drawn, each with what gives its room back.
+  const idle = new Set<() => void>()
   // Whether only what is chosen in passing counts, and each part of it for itself.
   let alone = false
   const none = () => new Float64Array(notches + 1)
@@ -1635,6 +2055,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       begins[group] = at
       let chunksOf = 0
       const about = some.map(({ copy }) => known.get(copy.shape) ?? learn(copy.shape))
+      if (how)
+        for (const one of about) {
+          if (one.how) continue
+          one.how = how & 3
+          one.shape.place.forEach((at, i) => at >= 0 && toBox.push([one, i]))
+        }
       for (const { many } of about) chunksOf += many
       let to = 2 * pairs.add(chunksOf)
       const real = copies.real(),
@@ -1684,12 +2110,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       alone = true
     },
     about,
-    /** Whether a first turn of the eye would show nothing far too rough. */
-    surrounded() {
-      const { clear } = round
-      // Not before it is known how fine it may be, which may take longer than a round.
-      return (round.surrounds ||= !!clear && clear.wide === store.wide && heard > clear.heard)
-    },
+    surrounded,
     ahead,
     /** How much there is on the card. */
     /**

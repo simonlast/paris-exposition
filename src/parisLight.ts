@@ -56,7 +56,7 @@ export function parisLight(id: string, held = false) {
 // where its pale and its middle tones both ask for them (tools/tones.py of the critique rounds).
 // Where only one of the two does, the light is at fault and not the exposure.
 const printed: Record<string, number> = {
-  A45406S: 0.6,
+  A45406S: 0.3,
   A45440: -0.5,
   A45526: 0.5,
   A45538: 0.4,
@@ -143,7 +143,7 @@ function exposure(id: string): {
         strength: 3.4,
         sky: 0.82,
         environment: 0.68,
-        mist: 0.016,
+        mist: 0.019,
       }
     // The front is still in its own shade and the sun lies in patches on the pavement.
     case 'A45711S':
