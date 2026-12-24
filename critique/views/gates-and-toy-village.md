@@ -651,7 +651,7 @@ layout 1.5 · shape 3 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 | 06 tower walls | fail | fail | Raised frame for a shallow recess |
 | 07 street fence poster | fail | fail | Pale strip splits the road |
 
-**Next:** The plumes of both lanterns are flat strips like bent card.
+**Next:** Of the house round the camera, only balconies and window frames are drawn, and they hang in the air before the gate. A nearer cut can't take them out: the front runs from 6 to 16 m, and the road begins at 9. The house has to stay out of this one view.
 
 ## A45700S
 
