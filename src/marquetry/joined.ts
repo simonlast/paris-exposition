@@ -2472,6 +2472,14 @@ export function joinParts(
     expect(x: number, y: number, z: number) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600 }
     },
+    /** Fetch some of what that place needs, while no picture is drawn. */
+    fetchAhead() {
+      if (!views || !visitor || !going) return
+      frames++
+      store?.load(4e6, 2)
+      lookAhead(visitor)
+      gl.flush()
+    },
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
     surrounded: () => !chooser || chooser.surrounded(),
     /** What the card chose a moment ago, if it does. */

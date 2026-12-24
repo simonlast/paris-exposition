@@ -50,10 +50,10 @@ export function pair(
     const height = open && upright ? (stacked ? 2 * h + gap : h) : room
     const x = Math.round((innerWidth - beside - (stacked ? w : 2 * w + gap)) / 2),
       y = Math.round(top + (height - (stacked ? 2 * h + gap : h)) / 2)
-    for (const [i, pane] of [frame, canvas].entries())
+    for (const [i, pane] of [frame, canvas, el('wait')].entries())
       Object.assign(pane.style, {
-        left: x + (stacked ? 0 : i * (w + gap)) + 'px',
-        top: y + (stacked ? i * (h + gap) : 0) + 'px',
+        left: x + (stacked || !i ? 0 : w + gap) + 'px',
+        top: y + (stacked && i ? h + gap : 0) + 'px',
         width: w + 'px',
         height: h + 'px',
       })
@@ -110,17 +110,24 @@ export function pair(
       .catch(() => {})
     el('pair').dataset.photo = m.id
     el('pair').hidden = false
+    ready(false)
     document.body.classList.add('paired')
     magnify(1)
     layout()
   }
   function hide() {
     match = undefined
+    ready(true)
     reader.set(false)
     document.body.classList.remove('paired', 'enlarged')
     el('pair').hidden = true
     Object.assign(canvas.style, { left: '', top: '', width: '100%', height: '100%' })
     changed()
+  }
+
+  // Until the scene is complete, a spinner stands in its place.
+  function ready(is: boolean) {
+    document.body.classList.toggle('unready', !is)
   }
 
   const step = (by: number) => {
@@ -178,6 +185,7 @@ export function pair(
   }
   return {
     reader,
+    ready,
     show,
     hide,
     layout,
