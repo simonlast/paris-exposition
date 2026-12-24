@@ -612,14 +612,20 @@ fn large(c:Copy,ball:vec4f,corners:u32)->bool{
   let r=ball.w*c.most*length(up)*.5*look.dots.y/w;
   return r*r>f32(corners);
 }
-// Where the next corners of a group go.
+// Where the next corners of a group go. With too little room for all, some are left out, and more
+// is made for the next frame. None may take a place then before it is sure to keep it: another
+// one would go on behind it, and what lies between would be drawn as it was left there.
 fn room(group:u32,n:u32)->u32{
   let a=5u*group;
-  let first=atomicLoad(&draws[a+2u])+atomicAdd(&draws[a],n);
-  if(first+n<=look.corners){return first;}
-  // Beyond the room there is. More is made for the next frame.
-  atomicSub(&draws[a],n);
-  return 0xffffffffu;
+  let first=atomicLoad(&draws[a+2u]);
+  if(tally[3]<=look.corners){return first+atomicAdd(&draws[a],n);}
+  var used=atomicLoad(&draws[a]);
+  loop{
+    if(first+used+n>look.corners){return 0xffffffffu;}
+    let got=atomicCompareExchangeWeak(&draws[a],used,used+n);
+    if(got.exchanged){return first+used;}
+    used=got.old_value;
+  }
 }
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let slot=g.x+g.y*1024u;
