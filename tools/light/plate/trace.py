@@ -313,7 +313,8 @@ def crown(far, leafy):
     """Light lost on the way into a crown, by how far a leaf lies behind the leaves round it."""
     D = np.minimum(far, 3000).astype('f4')
     s = max(3, int(D.shape[1] * 0.011) | 1)
-    front = cv2.erode(cv2.medianBlur(D, 3), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (s, s)))
+    # A statue or a mast before the tree is no leaf, or a dark rim would run round it.
+    front = cv2.erode(np.where(leafy, cv2.medianBlur(D, 3), 3000).astype('f4'), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (s, s)))
     f = np.exp(-np.clip(D - cv2.blur(front, (s, s)), 0, 8) / 0.7)
     f = np.maximum(f, 1e-4) ** (1 / np.clip(D / 18, 1, 8))
     return np.where(leafy, (INNER + (1 - INNER) * f) / 0.72, 1)
