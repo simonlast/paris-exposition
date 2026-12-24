@@ -1,5 +1,5 @@
-// The fair's own shadows of the sun, for tests/marquetry/webgpu.mjs: a lamp post before a wall
-// with ledges. Its shader calls one function that reads the map from another, and follows the
+// The fair's own shadows of the sun, for tests/marquetry/webgpu.mjs: a lamp post and leaves
+// before a wall with ledges. Its shader calls one function that reads the map from another, and follows the
 // edge of a shadow in a loop. It changes three's shaders for good, so it is drawn last.
 import * as T from 'three'
 import { airLight } from '/src/renderer/air.ts'
@@ -13,7 +13,10 @@ export async function drawSun(canvas, context, read) {
   Object.assign(renderer.shadowMap, { enabled: true, type: T.PCFShadowMap, autoUpdate: false })
   const scene = new T.Scene()
   const add = (geometry, x, y, z) => {
-    const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial({ color: 0xe6dcc6, roughness: 1 }))
+    const mesh = new T.Mesh(
+      geometry,
+      new T.MeshStandardMaterial({ color: 0xe6dcc6, roughness: 1, side: T.DoubleSide }),
+    )
     mesh.position.set(x, y, z)
     mesh.castShadow = mesh.receiveShadow = true
     scene.add(mesh)
@@ -23,6 +26,15 @@ export async function drawSun(canvas, context, read) {
   add(new T.BoxGeometry(1.5, 0.3, 16), -5.75, 3.6, 0)
   add(new T.BoxGeometry(1.2, 3.4, 0.3), -5.9, 1.7, -2)
   add(post().rotateY(Math.PI / 2), -1.5, 0, 1)
+  // Leaves close to the wall. Their shadows must stay round, as nothing there runs on.
+  const leaf = new T.CircleGeometry(0.08, 7)
+  for (let i = 0; i < 60; i++) {
+    const turned = leaf
+      .clone()
+      .rotateX(i * 2.4)
+      .rotateY(i * 1.7)
+    add(turned, -5.3 + 0.03 * (i % 20), 2 + 0.05 * i, -4 + 0.31 * ((i * 7) % 10))
+  }
   const sun = new T.DirectionalLight(0xffffff, 3)
   sun.castShadow = true
   sun.shadow.mapSize.set(4096, 4096)
@@ -33,6 +45,8 @@ export async function drawSun(canvas, context, read) {
   const clear = new T.Data3DTexture(new Uint8Array(4).fill(255), 1, 1, 1)
   clear.needsUpdate = true
   air.uniforms.smoke.value = 0
+  // Without it every face would turn from the sun, and no edge be followed.
+  air.uniforms.solarDirection.value.copy(sun.position).normalize()
   air.bind(scene, clear)
   const eye = new T.PerspectiveCamera(50, wide / high, 0.1, 200)
   eye.position.set(3, 1.7, -2)

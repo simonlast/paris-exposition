@@ -47,15 +47,32 @@
     note(made, 'file ' + this.url.replace(/.*\//, '').replace(/^[0-9a-f]{16}-.*/, 'of shapes'))
     return made
   }
+  // Which worker sent it, and the way to the list within what it sent.
+  const files = new WeakMap()
+  window.Worker = new Proxy(Worker, {
+    construct(target, args, as) {
+      const made = Reflect.construct(target, args, as)
+      files.set(
+        made,
+        String(args[0])
+          .replace(/.*\//, '')
+          .replace(/[-.].*/, ''),
+      )
+      return made
+    },
+  })
   const { get } = Object.getOwnPropertyDescriptor(MessageEvent.prototype, 'data')
   Object.defineProperty(MessageEvent.prototype, 'data', {
     get() {
       const data = get.call(this)
-      const walk = (x, deep) => {
+      const by = files.get(this.target) ?? 'port'
+      const walk = (x, deep, path = '') => {
         if (!x || typeof x !== 'object') return
-        if (x instanceof ArrayBuffer) return note(x, 'from a worker')
-        if (ArrayBuffer.isView(x)) return note(x.buffer, 'from a worker')
-        if (deep < 6) for (const y of Object.values(x)) walk(y, deep + 1)
+        if (x instanceof ArrayBuffer) return note(x, `from worker ${by}${path}`)
+        if (ArrayBuffer.isView(x)) return note(x.buffer, `from worker ${by}${path}`)
+        if (deep < 6)
+          for (const [k, y] of Object.entries(x))
+            walk(y, deep + 1, /^\d+$/.test(k) ? path : `${path}.${k}`)
       }
       if (!seen.has(this)) {
         seen.add(this)
