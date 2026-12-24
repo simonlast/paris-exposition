@@ -285,6 +285,32 @@ def through(ready, dark, dim):
     return ready | (dim & (cv2.medianBlur(ready.astype('u1'), 3) > 0))
 
 
+def cracks(near, shown):
+    """Where two walls meet, a dot may see through the hair between them, in the walls' own paint.
+
+    It would take the dark behind. It lies between its neighbours. `near` is one over the distance.
+    """
+    for axis in (0, 1):
+        a, b = np.roll(near, 1, axis), np.roll(near, -1, axis)
+        tint = (np.roll(shown, 1, axis) + np.roll(shown, -1, axis)) / 2
+        same = np.abs(shown - tint).max(-1) < 0.3 * shown.max(-1)
+        gap = (np.abs(a - b) < 0.02 * a) & (near < 0.95 * np.minimum(a, b)) & same & (shown.max(-1) > 0.05)
+        near = np.where(gap, (a + b) / 2, near)
+    return near
+
+
+def rims(glass, dark):
+    """Dots half dark glass and half the frame or curtain before it.
+
+    The page shows what it drew in dark glass, so these alone would take the night of the room
+    behind and stand as black strokes. Gives them, and those with nothing lit beside them.
+    """
+    three = np.ones((3, 3), 'u1')
+    rim = ~glass & (cv2.dilate(glass.astype('u1'), three) > 0)
+    lit = cv2.dilate((~glass & ~dark).astype('u1'), three) > 0
+    return rim & lit, rim & dark & ~lit
+
+
 def hollow(far, use, wide, facing):
     """How much of the sky the drawn folds round a dot leave it, from their depth alone.
 
@@ -344,6 +370,8 @@ def finish(ID, T, N, far, look, seen):
         np.savez(f'{folder}/{ID}-raw.npz', T=T, N=N, far=far, ball=ball, own=own)
     most = np.where(seen & ~leafy, T.sum(2).max(-1), 9)
     ready = through(dots[..., 1] == -2, most < 0.03, most < 0.15)
+    rim, lost = rims(ready | (seen & (shown.max(-1) < 0.03)), seen & (most < 0.15))
+    ready |= lost
     flat = np.where(ball, 0, 1)[..., None]
     # Leaves throw their shade by themselves, a few dots round them included.
     green = cv2.dilate((leafy | (dots[..., 1] >= 0)).astype('u1'), np.ones((7, 7), 'u1')) > 0
@@ -359,6 +387,7 @@ def finish(ID, T, N, far, look, seen):
         crowns = clean(light, N, form, far, facing, ball, 1, 0.8)
         light = np.where(ball[..., None], crowns, clean(light, N, form, far, facing, ball, *smooth))
         light = mend(light, far, ball)
+        light = np.where(rim[..., None], np.maximum(light, 0.6 * cv2.dilate(light, np.ones((3, 3), 'u1'))), light)
         code = np.clip((np.log2(np.maximum(light * own * glow, 1 / 256)) + 8) / 9 * 255 + grain, 0, 255).astype('u1')
         Image.fromarray(code).save(f'{OUT}{ID}-{part}.webp', quality=88, method=5)
     code = np.clip(np.log2(np.clip(far, 0.25, 16000) / 0.25) / 16 * 255 + 0.5, 0, 255).astype('u1')
@@ -366,7 +395,7 @@ def finish(ID, T, N, far, look, seen):
 
 
 def trace(ID):
-    global W, H, ray, dots, turned, first, F, R, U, eye, SUN, DISC, tris, paint, leaf, scene
+    global W, H, ray, dots, turned, shown, first, F, R, U, eye, SUN, DISC, tris, paint, leaf, scene
     start, view = time.time(), views[ID]
     m = json.load(open(f'{folder}/{ID}.json'))
     W, H, ray = m['w'], m['h'], m['ray']
@@ -374,6 +403,7 @@ def trace(ID):
     F, R, U = frame_of(view)
     turned = np.fromfile(f'{folder}/{ID}.turned', 'i1').reshape(H, W, 6).astype('f4') / 127
     turned, shown = turned[..., :3], turned[..., 3:]
+    dots[..., 0] = cracks(dots[..., 0], shown)
     length = np.linalg.norm(turned, axis=-1, keepdims=True)
     turned = np.where(np.abs(length - 1) < 0.2, turned @ np.stack([R, U, -F]).astype('f4') / np.maximum(length, 0.1), 0)
     eye, SUN = np.array(view['at']), np.array(view['sun'])
