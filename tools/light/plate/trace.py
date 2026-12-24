@@ -189,52 +189,72 @@ def rows(job):
     both = np.zeros((2, len(d), 2, 3), 'f4')
     pos = (eye + d * dist[:, None] + n0 * 0.01).astype('f4')
     ok = np.flatnonzero(seen & (dist < 9e4))
-    for turn in range(rays // 16):
-        out = both[turn % 2]
-        who = np.repeat(ok, 16)
-        P, n, w = pos[who], n0[who].copy(), np.ones((len(who), 3), 'f4')
-        # Cloth and ground glass also show the light that falls on their back.
-        sheer = np.flatnonzero(cloth[who])
-        back = sheer[rng.random(len(sheer)) < 0.5]
-        w[sheer] *= 2
-        n[back] *= -1
-        P[back] += n[back] * 0.03
-        sunlight(out, who, P, n, w, rng)
-        rnd = ball[who]
-        for step in range(5):
-            z = 1 - 2 * rng.random(len(who))
-            a = 2 * np.pi * rng.random(len(who))
-            q = np.sqrt(np.maximum(0, 1 - z * z))
-            e = n + np.stack([q * np.cos(a), q * np.sin(a), z], 1)
-            e = (e / np.maximum(1e-6, np.linalg.norm(e, axis=1))[:, None]).astype('f4')
-            if step == 0 and rnd.any():
-                P[rnd] += e[rnd] * (0.05 + 0.15 * rng.random(rnd.sum()))[:, None]
-                # A leaf turns any way, so it takes the sun as a ball does.
-                sunlight(out, who[rnd], P[rnd], np.broadcast_to(SUN.astype('f4') * 0.5, (rnd.sum(), 3)), w[rnd], rng)
-            h = scene.run(P.astype('f4'), e, output=1)
-            q = h['primID'].astype('i8')
-            free = q < 0
-            up = np.flatnonzero(free & (e[:, 1] > 0))
-            np.add.at(out, (who[up], 0), w[up])
-            on = np.flatnonzero(~free)
-            if not len(on) or step == 4:
-                break
-            q = q[on]
-            n = normals(q, e[on])
-            c, kind = paint[q].astype('f4') / 255, leaf[q]
-            thin = (kind == 1) | (kind == 2)
-            past = thin & (rng.random(len(on)) < 0.5)
-            c[thin] *= 2
-            c[past] *= PASS[kind[past]]
-            n[past] *= -1
-            burns = kind == LAMP
-            np.add.at(out, (who[on[burns]], 0), w[on[burns]] * c[burns] * DRAWN)
-            c[burns] = 0
-            P = P[on] + e[on] * h['tfar'][on, None] + n * 0.01
-            w = w[on] * np.minimum(c, 1.4)
-            who = who[on]
-            if step < 2:
-                sunlight(out, who, P, n, w, rng)
+    # Twice at most: once for all, and again for dots that lie buried.
+    for last in (False, True):
+        for turn in range(rays // 16):
+            out = both[turn % 2]
+            who = np.repeat(ok, 16)
+            P, n, w = pos[who], n0[who].copy(), np.ones((len(who), 3), 'f4')
+            # Cloth and ground glass also show the light that falls on their back.
+            sheer = np.flatnonzero(cloth[who])
+            back = sheer[rng.random(len(sheer)) < 0.5]
+            w[sheer] *= 2
+            n[back] *= -1
+            P[back] += n[back] * 0.03
+            sunlight(out, who, P, n, w, rng)
+            rnd = ball[who]
+            for step in range(5):
+                z = 1 - 2 * rng.random(len(who))
+                a = 2 * np.pi * rng.random(len(who))
+                q = np.sqrt(np.maximum(0, 1 - z * z))
+                e = n + np.stack([q * np.cos(a), q * np.sin(a), z], 1)
+                e = (e / np.maximum(1e-6, np.linalg.norm(e, axis=1))[:, None]).astype('f4')
+                if step == 0 and rnd.any():
+                    P[rnd] += e[rnd] * (0.05 + 0.15 * rng.random(rnd.sum()))[:, None]
+                    # A leaf turns any way, so it takes the sun as a ball does.
+                    sunlight(out, who[rnd], P[rnd], np.broadcast_to(SUN.astype('f4') * 0.5, (rnd.sum(), 3)), w[rnd], rng)
+                h = scene.run(P.astype('f4'), e, output=1)
+                q = h['primID'].astype('i8')
+                free = q < 0
+                up = np.flatnonzero(free & (e[:, 1] > 0))
+                np.add.at(out, (who[up], 0), w[up])
+                on = np.flatnonzero(~free)
+                if not len(on) or step == 4:
+                    break
+                q = q[on]
+                n = normals(q, e[on])
+                c, kind = paint[q].astype('f4') / 255, leaf[q]
+                thin = (kind == 1) | (kind == 2)
+                past = thin & (rng.random(len(on)) < 0.5)
+                c[thin] *= 2
+                c[past] *= PASS[kind[past]]
+                n[past] *= -1
+                burns = kind == LAMP
+                np.add.at(out, (who[on[burns]], 0), w[on[burns]] * c[burns] * DRAWN)
+                c[burns] = 0
+                P = P[on] + e[on] * h['tfar'][on, None] + n * 0.01
+                w = w[on] * np.minimum(c, 1.4)
+                who = who[on]
+                if step < 2:
+                    sunlight(out, who, P, n, w, rng)
+        if last:
+            break
+        # A dot of the page can lie a little inside the coarser export and get no light at all.
+        # If that surface, seen from behind, is near before it, the dot starts from its outside.
+        lost = ok[(both[:, ok].sum((0, 2, 3)) < 1e-3 * rays) & ~ball[ok]]
+        if not len(lost):
+            break
+        h = scene.run(pos[lost], n0[lost].astype('f4'), output=1)
+        q = h['primID'].astype('i8')
+        t = tris[np.maximum(q, 0)]
+        way = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        behind = (way * n0[lost]).sum(1) > 0.7 * np.maximum(1e-12, np.linalg.norm(way, axis=1))
+        out_of = (q >= 0) & (q < first) & (h['tfar'] < 0.5) & behind
+        ok = lost[out_of]
+        if not len(ok):
+            break
+        pos[ok] += n0[ok].astype('f4') * (h['tfar'][out_of, None] + 0.01)
+        both[:, ok] = 0
     return job, both / (rays / 2), n0
 
 

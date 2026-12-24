@@ -223,6 +223,11 @@ async function plate(id) {
       aa += fine[i] ** 2
       ab += fine[i] * far[i + 1]
     }
+  // Now and then a hosted Mac hands out an empty picture. It counts as not drawn.
+  if (!n) {
+    empty++
+    throw new Error('nothing was drawn')
+  }
   const slope = (n * ab - a * b) / (n * aa - a * a),
     start = (b - slope * a) / n
   // How it faces, to the right, up and towards the eye, and then its paint.
@@ -258,6 +263,7 @@ async function plate(id) {
   console.log(id, w, h, said())
 }
 await tidy(page)
+let empty = 0
 for (const id of ids) {
   if (args.includes('--missing') && existsSync(join(folder, id + (picture ? '.jpg' : '.dots')))) continue
   // One photograph that fails must not cost the others of a long run.
@@ -266,3 +272,5 @@ for (const id of ids) {
   await tidy(page).catch(() => process.exit(1))
 }
 await close()
+// With --missing another start draws those again.
+if (empty) process.exitCode = 1
