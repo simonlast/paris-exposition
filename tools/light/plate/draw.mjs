@@ -3,7 +3,7 @@
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
 // --missing leaves out what is drawn already, to go on after the browser was lost.
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/matches.ts'
 import { openStage, tidy } from '../../stage.mjs'
@@ -128,8 +128,6 @@ const finished = async (view) => {
   )
   return Buffer.from(url.split(',')[1], 'base64')
 }
-let standing = 0
-const done = []
 async function plate(id) {
   const view = { ...comparisonViews.find((m) => m.id === id), flat: true }
   const draw = () => page.evaluate(([v, l]) => void window.locate(v, l), [view, size])
@@ -256,18 +254,9 @@ async function plate(id) {
     }
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))
   writeFileSync(join(folder, id + '.turned'), Buffer.from(turned.buffer))
-  // Now and then a Mac draws a fair of bare trees and black walls, and shapes still come in from
-  // one photograph to the next. All it has drawn is useless then, and it starts again.
+  // A fair with too few was drawn with the wrong plan. Now and then a Mac draws bare trees and black
+  // walls; its numbers climb from one photograph to the next. Look at the pictures before tracing.
   const shapes = await page.evaluate(() => window.locate.shapes())
-  if (standing && Math.abs(shapes - standing) > 3) {
-    for (const one of [...done, id])
-      for (const end of ['.dots', '.turned', '.json', '-before.jpg'])
-        rmSync(join(folder, one + end), { force: true })
-    console.error('the fair was not whole:', standing, 'and', shapes, 'shapes')
-    process.exit(1)
-  }
-  standing ||= shapes
-  done.push(id)
   const { fov, shift = 0 } = view
   const tall = 2 * Math.tan((fov * Math.PI) / 360)
   writeFileSync(
