@@ -16,13 +16,13 @@
 - Made-up street of silvered glass, which shows a mirror ten times as strongly as a window does. How far each is from a
   true mirror, as the root mean square of all colours, today's way and the new one, with the windows drawn a frame:
 
-  | walk                        | today      | now        |
-  | --------------------------- | ---------- | ---------- |
-  | past 20 small windows, 62 m | 4.13, 1.00 | 3.24, 0.33 |
-  | towards them                | 2.82, 1.00 | 2.66, 0.34 |
-  | along a wall of large ones  | 1.17, 4.81 | 0.78, 3.96 |
-  | past large ones, 40 m       | 0.63, 5.00 | 0.58, 2.48 |
-  | towards large ones          | 0.66, 5.00 | 0.66, 4.55 |
+  | walk                           | today      | now         |
+  | ------------------------------ | ---------- | ----------- |
+  | past 20 small windows, 62 m    | 4.13, 1.00 | 3.24, 0.33  |
+  | towards them                   | 2.82, 1.00 | 2.66, 0.34  |
+  | along a wall of large ones     | 1.17, 4.81 | 0.78, 3.96  |
+  | past large ones, 40 m          | 0.63, 5.00 | 0.58, 2.48  |
+  | towards large ones             | 0.66, 5.00 | 0.66, 4.55  |
 
 - MAX on the bridge, walking past and then at rest, drawn by the real fair: the same picture, no doubled edges.
 - Where a ray passes behind an edge and never comes out, the glass takes what shows right beside that edge. Before, a
