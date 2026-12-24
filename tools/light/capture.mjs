@@ -4,10 +4,8 @@
 // radiance, paint colour, direct and indirect light, distance and normal.
 // CHROME sets the browser's path if Playwright's own build is missing.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { chromium } from 'playwright'
-import { createServer } from 'vite'
+import { openStage, tidy } from '../stage.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) =>
@@ -42,8 +40,8 @@ const study = {
     if (id.endsWith('/renderer/air.ts')) {
       code = swap(
         code,
-        'const uniforms = { solarDirection, cloudCover,',
-        'const study={value:0};globalThis.lightMode=study;const uniforms = { study, solarDirection, cloudCover,',
+        'const uniforms = { solarDirection, cloudCover, ',
+        'const study={value:0};globalThis.lightMode=study;const uniforms = { study, solarDirection, cloudCover, ',
       )
       code = swap(
         code,
@@ -70,65 +68,50 @@ const study = {
     }
   },
 }
-const server = await createServer({
-  logLevel: 'error',
-  plugins: [study],
-  server: { port: Number(option('port', 5290)), host: '127.0.0.1', hmr: false, ws: false, watch: null },
-  cacheDir: join(tmpdir(), 'light-study'),
-})
-await server.listen()
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-})
+const { page, close } = await openStage({ width, height, plugins: [study] })
 try {
-  const page = await browser.newPage({ viewport: { width, height } })
-  page.setDefaultTimeout(300000)
-  page.on('pageerror', (e) => console.error(e.message))
   page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 600)))
-  const url = server.resolvedUrls.local[0] + 'light-study.html'
-  await page.route(url, (r) =>
-    r.fulfill({
-      contentType: 'text/html',
-      body: `<style>body{margin:0}</style><canvas id="view" style="display:block;width:${width}px;height:${height}px"></canvas>`,
-    }),
-  )
-  await page.goto(url)
-  await page.evaluate(async () => {
-    const canvas = document.querySelector('#view')
-    const draw = await (await import('/src/world.ts')).world(canvas)
-    const { eyeLevel } = await import('/src/model.ts')
-    window.show = ([x, z, y, yaw, pitch]) => {
-      const v = { x, z, y, yaw, pitch }
-      window.lightMode.value = 0
-      draw(v, 0)
-      draw(v, 0)
-      const picture = canvas.toDataURL('image/png')
-      const { camera } = window.lightStudy
-      return {
-        picture,
-        eye: [x, eyeLevel(v), z],
-        width: canvas.width,
-        height: canvas.height,
-        world: camera.matrixWorld.elements,
-        unproject: camera.projectionMatrixInverse.elements,
+  await page.evaluate(
+    async ([width, height]) => {
+      const canvas = window.view
+      canvas.style.width = width + 'px'
+      canvas.style.height = height + 'px'
+      const draw = await (await import('/src/world.ts')).world(canvas)
+      const { eyeLevel } = await import('/src/model.ts')
+      window.show = ([x, z, y, yaw, pitch]) => {
+        const v = { x, z, y, yaw, pitch }
+        window.lightMode.value = 0
+        draw(v, 0)
+        draw(v, 0)
+        const picture = canvas.toDataURL('image/png')
+        const { camera } = window.lightStudy
+        return {
+          picture,
+          eye: [x, eyeLevel(v), z],
+          width: canvas.width,
+          height: canvas.height,
+          world: camera.matrixWorld.elements,
+          unproject: camera.projectionMatrixInverse.elements,
+        }
       }
-    }
-    window.layer = async ([x, z, y, yaw, pitch], mode) => {
-      window.lightMode.value = mode
-      draw({ x, z, y, yaw, pitch }, 0)
-      window.lightMode.value = 0
-      const { renderer, target } = window.lightStudy
-      const a = new Float32Array(target.width * target.height * 4)
-      renderer.readRenderTargetPixels(target, 0, 0, target.width, target.height, a)
-      const reader = new FileReader()
-      await new Promise((done) => {
-        reader.onload = done
-        reader.readAsDataURL(new Blob([a]))
-      })
-      return reader.result.slice(reader.result.indexOf(',') + 1)
-    }
-  })
+      window.layer = async ([x, z, y, yaw, pitch], mode) => {
+        window.lightMode.value = mode
+        draw({ x, z, y, yaw, pitch }, 0)
+        window.lightMode.value = 0
+        const { renderer, target } = window.lightStudy
+        const a = new Float32Array(target.width * target.height * 4)
+        renderer.readRenderTargetPixels(target, 0, 0, target.width, target.height, a)
+        const reader = new FileReader()
+        await new Promise((done) => {
+          reader.onload = done
+          reader.readAsDataURL(new Blob([a]))
+        })
+        return reader.result.slice(reader.result.indexOf(',') + 1)
+      }
+    },
+    [width, height],
+  )
+  await tidy(page)
   for (const name of names.length ? names : Object.keys(all)) {
     const { picture, ...info } = await page.evaluate((v) => window.show(v), all[name])
     writeFileSync(join(out, name + '.png'), Buffer.from(picture.split(',')[1], 'base64'))
@@ -140,6 +123,5 @@ try {
     console.log(name)
   }
 } finally {
-  await browser.close()
-  await server.close()
+  await close()
 }

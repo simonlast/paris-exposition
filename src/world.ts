@@ -576,6 +576,8 @@ export async function world(
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
       poolsLeft = stepPools(light, !!lens, seconds, hidden)
+      // Asked for once this frame is over, or it would be taken as drawn already.
+      if (aroundPools.waiting()) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
       water.material.uniforms.indirect.value = false
       probe?.end()
     }

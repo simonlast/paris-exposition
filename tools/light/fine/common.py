@@ -13,6 +13,9 @@ PASS = np.array([[0, 0, 0], [1.1, 1.3, .6], [1, 1, 1], [0, 0, 0]], 'f4')
 side = np.cross(S, [0, 1, 0]).astype('f4'); side /= np.linalg.norm(side)
 rise = np.cross(side, S).astype('f4')
 BOUNCES = 6
+# A lamp is as bright as it is drawn. The bounces count in the light of the walk's sun (look.py), so this is
+# what a lamp of paint 1 is worth against that, as in tools/bounce.py.
+LAMP = (np.pi / (1.23 * SKY @ [.2126, .7152, .0722]) / np.array([5.312, 4.639, 3.679])).astype('f4')
 # Our crowns are drawn with 9 square metres of leaf over each of ground, and the shade under
 # them came out nearly black. On A46147S and A46201 the ground of the groves shows clearly, so
 # the light meets four leaves in ten. The drawn shadows leave some out for the same reason.
@@ -79,6 +82,8 @@ def trace(job):
             prim, d = prim[k].astype('i8'), d[k]
             m = facing(prim, d); q = q[k] + d * far[k, None]; who = who[k]; first = begun = first[k]
             paint, lf = albedo[prim].copy(), leaf[prim]
+            burns = lf == 3
+            add(fb, who[burns], w[k][burns] * paint[burns] * LAMP); paint[burns] = 0
             green = (lf == 1) | (lf == 2); through = green & (rng.random(len(k)) < .5)
             paint[green] *= 2; paint[through] *= PASS[lf[through]]; m[through] *= -1
             q = (q + .012 * m).astype('f4'); m = m.astype('f4')

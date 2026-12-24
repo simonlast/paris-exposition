@@ -25,7 +25,7 @@ A45406S ends in a white stepped pillar that nobody could name. It is a fountain 
 
 ## Open
 
-- From plate LVI: the jet, the slabs with pebbled joints and the clipped shrub by the ring.
+- From plate LVI: the jet, the slabs with pebbled joints and the clipped shrub by the ring. Settled the same day in [the planting of Moser's garden](2026-12-23-mosers-planting.md).
 - The figure on the relief, of which the print shows only an outline.
 - The gilded child on the rim. The crowns that close over the axis. The rise of the ground.
 - The mosaic bowl and Roux-Spitz's second fountain (plate LIX) have no known place.

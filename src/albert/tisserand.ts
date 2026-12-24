@@ -41,7 +41,7 @@ export function brickwork(
   y1: number | ((x: number) => number),
   holes: readonly Hole[] = [],
   tone = 1,
-  { bricks, joint, filled = 0 }: { bricks: readonly number[]; joint: number; filled?: number } = bare,
+  { bricks, joint, washed = 0 }: { bricks: readonly number[]; joint: number; washed?: number } = bare,
 ) {
   const topAt = typeof y1 === 'number' ? () => y1 : y1
   const most = typeof y1 === 'number' ? y1 : Math.max(...[l, r, (l + r) / 2].map(topAt), y1(l), y1(r))
@@ -70,6 +70,10 @@ export function brickwork(
       if (q - p < 0.02) continue
       f.use('plaster', joint, tone)
       f.quad([p, a, -0.009], [q, a, -0.009], [q, b, -0.009], [p, b, -0.009])
+      if (washed) {
+        limed(f, p, q, a, b, j, bricks[0], joint, washed, tone)
+        continue
+      }
       const shift = (j % 2 ? 0.5 : 0) * brick + 0.012 * (f.random() - 0.5)
       for (let i = Math.floor((p - shift) / brick); i * brick + shift < q; i++) {
         const [x, X] = [
@@ -79,9 +83,7 @@ export function brickwork(
         if (X - x < 0.012) continue
         f.use('stucco', bricks[Math.floor(f.random() * bricks.length)], f.vary(0.07) * tone)
         const [d, D] = [0.0012 * f.random(), 0.0012 * f.random()]
-        // Whitewash runs into some of the joints and closes them, wholly or in part.
-        const gap = filled && f.random() < filled ? 0.0045 * f.random() ** 1.5 : 0.0055
-        const [s, t] = [a + gap, b - gap]
+        const [s, t] = [a + 0.0055, b - 0.0055]
         f.quad([x, s, d], [X, s, D], [X, t, D], [x, t, d])
         f.quad([x, t, d], [X, t, D], [X, t, -0.009], [x, t, -0.009])
         f.quad([x, s, -0.009], [X, s, -0.009], [X, s, D], [x, s, d])
@@ -89,6 +91,106 @@ export function brickwork(
         f.quad([X, s, D], [X, s, -0.009], [X, t, -0.009], [X, t, D])
       }
     }
+  }
+}
+// One course of rough bricks under many coats of limewash (A45440): a single white, with lumps, and
+// joints that the wash has closed for `washed` of their length and left open and dark elsewhere.
+function limed(
+  f: Form,
+  p: number,
+  q: number,
+  a: number,
+  b: number,
+  row: number,
+  white: number,
+  joint: number,
+  washed: number,
+  tone: number,
+) {
+  // Courses waver by a few millimetres. Neighbours share the same line.
+  const lie = (x: number, y: number) =>
+    y + 0.0032 * Math.sin(x * 2.3 + y * 5) + 0.0022 * Math.sin(x * 9.1 - y * 31)
+  const cloud = (x: number, y: number) =>
+    1 + 0.03 * Math.sin(x * 1.7 + y * 2.9) + 0.025 * Math.sin(x * 4.3 - y * 1.3 + 2)
+  const shift = (row % 2 ? 0.5 : 0) * brick + 0.03 * (f.random() - 0.5)
+  for (let i = Math.floor((p - shift) / brick); i * brick + shift < q; i++) {
+    const [x, X] = [Math.max(p, i * brick + shift), Math.min(q, (i + 1) * brick + shift)]
+    if (X - x < 0.012) continue
+    const shade = tone * cloud(x, a) * f.vary(0.012)
+    // The bed joint below, in two lengths, and the upright one at the left.
+    const m = x + (X - x) * (0.3 + 0.4 * f.random())
+    const [bed, bed2] = [f.random() < washed, f.random() < washed]
+    const end = x === p || f.random() < washed + 0.15
+    const deep = -0.009
+    // An open joint shows the dark ground behind the course.
+    const mortar = (u: number, U: number, v: number, V: number, closed: boolean) => {
+      if (!closed) return
+      const z = 0.0015 - 0.004 * f.random()
+      f.use('stucco', white, shade * 0.97)
+      f.quad([u, lie(u, v), z], [U, lie(U, v), z], [U, lie(U, V), z], [u, lie(u, V), z])
+    }
+    mortar(x, m, a, a + 0.012, bed)
+    mortar(m, X, a, a + 0.012, bed2)
+    mortar(x, x + 0.012, a + 0.01, b, end)
+    // The face: rounded at its rim, with lumps of wash and no two bricks in one plane.
+    const gap = () => 0.0055 + 0.006 * f.random()
+    // At the end of a wall the wash runs round the corner.
+    const [first, last] = [x === p, X === q]
+    const xs = [
+      first ? x + 0.004 : x + gap() + 0.002,
+      x + (X - x) * (0.4 + 0.2 * f.random()),
+      last ? X - 0.004 : X - 0.001,
+    ]
+    const low = xs.map(() => a + gap())
+    const high = xs.map(() => b - 0.001 - 0.002 * f.random())
+    const out = 0.004 * f.random()
+    const z = () => out + 0.0035 * f.random()
+    const mid = xs.map(z)
+    const rim = xs.map(() => out - 0.001 - 0.002 * f.random())
+    const top = xs.map(() => out - 0.002 * f.random())
+    f.use('stucco', white, shade)
+    for (let k = 0; k < 2; k++) {
+      const [u, U] = [xs[k], xs[k + 1]]
+      const [c, C] = [low[k] + 0.016, low[k + 1] + 0.014]
+      f.quad(
+        [u, lie(u, low[k]), rim[k]],
+        [U, lie(U, low[k + 1]), rim[k + 1]],
+        [U, lie(U, C), mid[k + 1]],
+        [u, lie(u, c), mid[k]],
+      )
+      f.quad(
+        [u, lie(u, c), mid[k]],
+        [U, lie(U, C), mid[k + 1]],
+        [U, lie(U, high[k + 1]), top[k + 1]],
+        [u, lie(u, high[k]), top[k]],
+      )
+      // The underside shows only over an open joint.
+      if (!(bed && bed2))
+        f.quad(
+          [u, lie(u, low[k]), deep],
+          [U, lie(U, low[k + 1]), deep],
+          [U, lie(U, low[k + 1]), rim[k + 1]],
+          [u, lie(u, low[k]), rim[k]],
+        )
+    }
+    f.quad(
+      [xs[0], lie(xs[0], high[0]), top[0]],
+      [xs[2], lie(xs[2], high[2]), top[2]],
+      [xs[2], lie(xs[2], high[2]), deep],
+      [xs[0], lie(xs[0], high[0]), deep],
+    )
+    f.quad(
+      [x, lie(x, a), first ? -0.004 : deep],
+      [xs[0], lie(xs[0], low[0]), rim[0]],
+      [xs[0], lie(xs[0], high[0]), top[0]],
+      [x, lie(x, b), first ? -0.004 : deep],
+    )
+    f.quad(
+      [xs[2], lie(xs[2], low[2]), rim[2]],
+      [X, lie(X, a), last ? -0.004 : deep],
+      [X, lie(X, b), last ? -0.004 : deep],
+      [xs[2], lie(xs[2], high[2]), top[2]],
+    )
   }
 }
 // The sides and head of an opening, in the same bricks, with a row of bricks on edge as its sill.

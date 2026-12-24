@@ -262,7 +262,7 @@ function exposure(id: string): {
     // Low winter sun from the left. The great cornice throws its corner about
     // 2.2 m along the wall and 0.8 m down it.
     case 'A47919S':
-      return { sun: paris(309, 9), haze: 0.3, strength: 4.4, sky: 0.8, environment: 0.7 }
+      return { sun: paris(309, 9), haze: 0.3, strength: 3.4, sky: 1.8, environment: 1.45, bounce: 1.6 }
     // The cornice shadow falls straight down the front, about as far as it
     // projects, which puts a summer sun square to the building.
     case 'A45523S':
@@ -351,7 +351,7 @@ function exposure(id: string): {
     case 'A46128S':
       return { sun: paris(233, 9.6), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
     case 'A46192S':
-      return { sun: paris(248, 15.2), haze: 0.5, strength: 3.8, sky: 0.8, environment: 0.66 }
+      return { sun: paris(248, 8.7), haze: 0.3, strength: 3.8, sky: 0.8, environment: 0.66 }
     // The court under a white sky, and the fireplace on a dull day in October.
     case 'A46145S':
       return { sun: paris(240, 13), haze: 0.85, strength: 1.8, sky: 1.05, environment: 0.9 }

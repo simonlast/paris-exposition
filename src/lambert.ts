@@ -32,6 +32,7 @@ import {
   tubRadius,
   tubs,
   westFar,
+  shopWall,
   westNear,
   turf,
   dip,
@@ -100,7 +101,7 @@ const annexRows = {
   west: [annexFar, -25.6, -24.8, -24, -23.2, -22.6, -21.9, -21.2, westNear],
 }
 // Behind the shop of Goldscheider.
-const westRows = [westFar, -36, -33, -30.5, -28.7, annexFar - 0.02]
+const westRows = [westFar, -42.6, shopWall - 0.06, shopWall + 0.06, -39.4, -36, -33, -30.5, -28.7, annexFar - 0.02]
 const courtRows = [courtFar, -47, -43.5, -38.5, -34, -31.4, -30.15, -28, annexFar]
 const cornerRows = [0.02, 0.14, 0.42, 0.8, 2.3, 3.7, 4.5, 4.98, 5.38, 5.64, 5.78].map((d) => cornerFar + d)
 const closer = (rows: number[]) =>
@@ -273,7 +274,8 @@ export function lambert() {
     kerb('lambert-kerb-' + garden.name, kerbRun(rows, edge))
     const front = annexRows.west.map((v): Point => [annex(v)[0], v]).reverse()
     const nose: Point[] = [[annex(westNear)[1], westNear], ...front]
-    const behind = westRows.map((v): Point => [annex(v)[1], v])
+    const inner = annex(westFar)[0]
+    const behind: Point[] = [[inner, shopWall], [inner, westFar], ...westRows.map((v): Point => [annex(v)[1], v])]
     if (garden.side < 0) {
       relief('lambert-shop-lawn', own(() => ground(closer(westRows), annex, 0.012)), 0, 0, 0, 1, 1, 1, 0x4a452c)
       sward('lambert-shop-lawn', own(() => ground(closer(westRows), annex)))

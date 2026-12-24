@@ -1780,8 +1780,9 @@ function walks(f: Form) {
     cover = end + roofed / 2
   // Ground of the cut panels, and a slab of paving like its neighbours but its own piece.
   const dark = 0x25282c
-  const grey = [0x9c9a94, 0x96948e, 0xa3a19a, 0x918f8a, 0x9a9892]
-  // Strips of polished grey stone, 29 cm wide, laid along the walk with broken joints.
+  const grey = [0x9c9890, 0x97938b, 0xa19d95, 0x938f88, 0x9a968e]
+  // Strips of worn grey stone, 29 cm wide, laid along the walk with broken joints. The slabs meet
+  // closely: the photograph shows the joints as faint lines, broken off here and there.
   const pave = (
     from: number,
     to: number,
@@ -1796,8 +1797,8 @@ function walks(f: Form) {
         let l = 0.36 + 0.42 * f.random()
         if (reach - v - l < 0.25) l = reach - v
         f.use('stone', grey[Math.floor(f.random() * grey.length)], f.vary(0.05))
-        const [x, z, w, d] = at((u0 + u1) / 2, v + l / 2, u1 - u0 - 0.004, l - 0.004)
-        f.box(x, y0 - 0.055, z, w, 0.055, d, 0.003)
+        const [x, z, w, d] = at((u0 + u1) / 2, v + l / 2, u1 - u0 - 0.0014, l - 0.0014)
+        f.box(x, y0 - 0.055, z, w, 0.055, d, 0.0012)
         v += l
       }
     }
@@ -1846,7 +1847,8 @@ function walks(f: Form) {
     f.box((s * (inner + post + out)) / 2, soffit, walk.start - 0.024, out - inner - post, 0.13, 0.05)
     // The architrave carries the roof along the court.
     f.box(s * (inner + post / 2), soffit, cover, post + 0.02, eaves - soffit, roofed, 0.012)
-    f.use('plaster', shade)
+    // The ceiling is the same white: in the photograph it glows with sun thrown up by the floor.
+    f.use('plaster', bright)
     f.box(
       (s * (inner + post + wall)) / 2,
       ceiling,
@@ -1862,73 +1864,72 @@ function walks(f: Form) {
   f.use('plaster', bright)
   for (const x of walk.gate) f.box(x, y0, walk.across, post, soffit - y0, post, 0.01)
   f.box(0, soffit, walk.across, 2 * inner - 0.02, eaves - soffit, post + 0.02, 0.012)
-  f.use('plaster', shade)
+  f.use('plaster', bright)
   const back = walk.across - post / 2 - 0.01
   f.box(0, ceiling, (back + end) / 2, 2 * inner - 0.02, eaves - ceiling - 0.004, back - end)
   capping(f, 0, eaves + 0.024, (cross + end) / 2, 2 * inner - 0.11, cross - end)
 }
 
-// An oak plank on white consoles, bent like the letter C (A45681S).
+// One thick, dark, polished slab on three white consoles. Each is solid back to the wall, deep under
+// the seat, and curves in to a narrower leg. The outer two stand flush with the ends (A45681S).
 function seat(f: Form, side: number, z: number) {
   f.at(side * polishWalk.wall, walk.floor, z, side < 0 ? 0 : 180, () => {
-    f.use('oak', 0x6b5335)
-    for (const [a, b] of [
-      [0.014, 0.156],
-      [0.159, 0.3],
-    ])
-      plank(f, [a, b], [0.392, 0.444], [-1.05, 1.05], { grain: 'z', round: 0.006, bow: 0.002 })
+    f.use('oak', 0x46341f)
+    plank(f, [0.014, 0.3], [0.376, 0.444], [-1.05, 1.05], { grain: 'z', round: 0.004, bow: 0.001 })
     f.use('plaster', bright)
-    for (const c of [-0.87, 0, 0.87])
-      for (const s of [-1, 1])
-        f.slab(
-          [
-            [0.03, 0.39],
-            [0.27, 0.39],
-            [0.265, 0.345],
-            [0.215, 0.29],
-            [0.172, 0.22],
-            [0.165, 0.14],
-            [0.19, 0.07],
-            [0.225, 0.03],
-            [0.225, 0],
-            [0.085, 0],
-            [0.085, 0.03],
-            [0.092, 0.08],
-            [0.08, 0.17],
-            [0.055, 0.27],
-            [0.03, 0.34],
-          ],
-          c + s * 0.065 - 0.02,
-          0.04,
-          [],
-          true,
-        )
+    for (const c of [-1, 0, 1])
+      f.slab(
+        [
+          [0.008, 0.377],
+          [0.29, 0.377],
+          [0.29, 0.215],
+          [0.283, 0.202],
+          [0.255, 0.193],
+          [0.226, 0.176],
+          [0.204, 0.15],
+          [0.193, 0.118],
+          [0.19, 0.085],
+          [0.19, 0],
+          [0.008, 0],
+        ],
+        c * 0.997 - 0.05,
+        0.1,
+        [],
+        true,
+      )
   })
 }
 
-// A shallow bowl of frosted glass in a brass ring.
+// A deep bowl of frosted glass, 18 cm wide, in a wide collar of stepped brass.
 function lamp(f: Form, x: number, y: number, z: number) {
-  f.use('metal', 0x8f7643)
+  f.use('metal', 0x9a8a60)
   f.lathe(
     x,
     z,
     [
-      [y - 0.03, 0.118],
-      [y - 0.03, 0.137],
-      [y - 0.012, 0.14],
-      [y, 0.133],
+      [y - 0.035, 0.087],
+      [y - 0.038, 0.095],
+      [y - 0.035, 0.099],
+      [y - 0.029, 0.1],
+      [y - 0.027, 0.106],
+      [y - 0.022, 0.111],
+      [y - 0.018, 0.112],
+      [y - 0.016, 0.119],
+      [y - 0.009, 0.127],
+      [y - 0.003, 0.128],
+      [y, 0.122],
     ],
-    28,
+    36,
   )
   f.use('glaze', 0xb9b7ae)
   f.lathe(
     x,
     z,
-    Array.from({ length: 11 }, (_, i) => {
-      const a = (i / 10) * (Math.PI / 2)
-      return [y - 0.02 - 0.16 * Math.cos(a), 0.119 * Math.sin(a)]
+    Array.from({ length: 13 }, (_, i) => {
+      const a = (i / 12) * (Math.PI / 2)
+      return [y - 0.03 - 0.112 * Math.cos(a) ** 0.85, 0.091 * Math.sin(a) ** 0.9]
     }),
-    28,
+    32,
   )
 }
 

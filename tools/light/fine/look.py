@@ -17,7 +17,11 @@ def looks(T):
 def light(E):
     """The light of a white sky and of a white sun's bounces (6 numbers) in the unit of the one look: 1 is the
     open sky on level ground. Colours of sky and sun as `dayLight` in src/look.ts gives them for the walk."""
-    return np.maximum(0, E[..., :3] * WALK_SKY / OPEN + E[..., 3:6] * WALK_SUN)
+    back = E[..., 3:6] * WALK_SUN
+    # On the plates the shade of a road has as much red as blue. As traced it came out a quarter too red, so
+    # what the ground and the walls throw back keeps half of its colour.
+    back = mix(back, (back @ L)[..., None], .5)
+    return np.maximum(0, E[..., :3] * WALK_SKY / OPEN + back)
 WALK_SUN, WALK_SKY = np.array([5.312, 4.639, 3.679], 'f4'), np.array([.909, 1., 1.172], 'f4')
 # The traced sky is brighter around the sun, and gives this much on level ground: 1 + .51 * 2/3 of the sun's height.
 OPEN = 1.231
