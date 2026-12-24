@@ -2,6 +2,7 @@ import { reader, readPieces, ready, type Piece } from './file.ts'
 import { fetcher, unpack } from './files.ts'
 import { readFirst } from './first.ts'
 import { openLibrary } from './library.ts'
+import { openShelf } from './shelf.ts'
 import { wishes } from './wishes.ts'
 
 // Fetches files of a library and reads steps from them, so that the page only has to hand
@@ -18,7 +19,8 @@ export type Ask =
 /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
 export type Answer = { id: number; pieces?: Piece[]; dropped?: true }
 
-const fetched = fetcher(48)
+const fetched = fetcher(96)
+const store = openShelf('marquetry')
 let files: string[] = []
 let library: ReturnType<typeof openLibrary> | undefined
 const readerOf = reader(128e6)
@@ -50,6 +52,13 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
       spans: (i, from, to) => fetched(files[i], [from, to]),
       unpack,
       given: waits ? given : undefined,
+      kept: store.then(
+        (all) =>
+          all && {
+            get: (file, block, size) => all.get(`${files[file]} ${block}`, size),
+            put: (file, block, packed) => all.put(`${files[file]} ${block}`, packed),
+          },
+      ),
     })
     return
   }
