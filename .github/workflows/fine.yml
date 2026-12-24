@@ -203,7 +203,7 @@ jobs:
           python3 tools/light/fine/plan.py ${{ strategy.job-total }} ${{ matrix.part }} > .test/share
           while read x z; do
             echo "== $x $z"
-            python3 tools/light/fine/agree.py $PWD/.test/fine $x $z $PWD/.test/agreed
+            python3 tools/light/fine/agree.py $PWD/.test/fine $x $z $PWD/.test/agreed $(wc -l < tools/publish/walk-light-agreed.txt)
           done < .test/share
       - uses: actions/upload-artifact@v7
         with:
@@ -262,12 +262,10 @@ jobs:
       - run: pip install --break-system-packages numpy pillow
       - run: |
           bash tools/publish/walk-light.sh $PWD/fine
-          gh run download $(tail -1 tools/publish/walk-light-agreed.txt) --pattern 'walk-light-agreed-*' --dir agreed
           gh run download $(tail -1 tools/publish/walk-light-crowns.txt) --name walk-light-crowns --dir crowns
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-      - run: python3 tools/light/fine/agreed.py $PWD/fine $PWD/agreed
       - run: cp crowns/crowns.fine fine/
       - run: python3 tools/light/fine/name.py fine https://paris-exhibition-shapes.simonlast.org/light/ named
       - run: bash tools/publish/light.sh named/light

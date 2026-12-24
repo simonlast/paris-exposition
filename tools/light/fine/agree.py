@@ -1,10 +1,11 @@
-"""Let neighbouring tiles agree: python3 agree.py STORE X Z OUT [LOOKS]
+"""Let neighbouring tiles agree: python3 agree.py STORE X Z OUT [ROUND] [LOOKS]
 
 Each tile was filled from what lies in its own cube, so where a face runs on from one cube to the next, from
 one layer to a coarser one, or bends from one way of facing to another, two tiles may tell different light.
 The eye finds every such border. Here one sum is solved for all tiles of a square at once: the light on both
 sides of a border is the same, it stays near light traced anew where the tiles disagreed, and changes little
 by little within a tile. Works on the finished files of any run. agreed.py puts it in.
+A second round on what the first one left looks from other places and halves the rest.
 """
 import os
 import sys
@@ -118,11 +119,11 @@ def solved(A, b, bend, size, even, was, start=None, steps=60):
     return d.astype('f4')
 
 
-def main(folder, x, z, out, count=15_000_000):
+def main(folder, x, z, out, turn=0, count=15_000_000):
     t0 = time.time()
     tell = lambda *a: print(f'{time.time() - t0:5.0f} s', *a, flush=True)
     x, z, count = int(x), int(z), int(count)
-    store, rng = Store(folder), np.random.default_rng(11)
+    store, rng = Store(folder), np.random.default_rng(11 + int(turn))
     lo = ORIGIN[[0, 2]] + np.array([x, z]) * SIZE
     kept = near(x, z, 160)
     if not len(kept):
