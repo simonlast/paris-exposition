@@ -19,7 +19,8 @@ export function fetcher(most: number, pause = wait) {
   let busy = 0
   async function once(url: string, span?: [from: number, to: number]) {
     const headers = span && { Range: `bytes=${span[0]}-${span[1] - 1}` }
-    const answer = await fetch(url, { headers })
+    // The browser's own store hands out parts of a file one after the other (shelf.ts).
+    const answer = await fetch(url, span ? { headers, cache: 'no-store' } : {})
     if (!answer.ok || !answer.body) throw Error(`${answer.status} for ${url}`)
     if (!span) return unpack(answer.body as ReadableStream<Uint8Array<ArrayBuffer>>)
     const bytes = new Uint8Array(await answer.arrayBuffer())
