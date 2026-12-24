@@ -33,7 +33,9 @@ export interface Switches {
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How many corners a view may have at first.
+  // How many corners a view may have at first, and how many pieces.
   corners?: number
+  pieces?: number
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }

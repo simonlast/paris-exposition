@@ -385,6 +385,18 @@ export async function openLibrary(
       Object.values(shapes).flatMap((alike) =>
         alike.map(([, where]) => where).filter(({ length }) => length),
       ),
+    /** The same with the mark that each is found by, which another library knows as well. */
+    named: () =>
+      Object.entries(shapes).flatMap(([name, alike]) =>
+        alike
+          .filter(([, where]) => where.length)
+          .map(([numbers, where]): [Mark, number[]] => [{ name, numbers }, where]),
+      ),
+    /** Where a shape lies, unless it is unknown or stays whole. */
+    where(mark: Mark) {
+      const found = closest(shapes, mark)
+      return found?.length ? found : undefined
+    },
     /** The blocks that hold some bytes of a body, as file and number. */
     blocksOf(where: number[], from: number, to: number) {
       const out: [file: number, block: number][] = []

@@ -35,15 +35,15 @@ function stage(count) {
     createBindGroup: ({ entries }) => ({ entries, buffer: entries[0].resource.buffer }),
     createRenderBundleEncoder() {
       const draws = []
-      let group, at
+      let group, at, index
       return {
         setPipeline() {},
         setVertexBuffer() {},
-        setIndexBuffer() {},
+        setIndexBuffer: (x) => (index = x),
         setBindGroup(i, g, offsets) {
           if (i === 0) [group, at] = [g, offsets]
         },
-        drawIndexedIndirect: (_args, n) => draws.push({ n, buffer: group.buffer, at }),
+        drawIndexedIndirect: (_args, n) => draws.push({ n, buffer: group.buffer, at, index }),
         finish: () => draws,
       }
     },
@@ -79,6 +79,7 @@ function stage(count) {
           pipeline: pipelines[n % 3],
           pictures: {},
           vertices: [],
+          index: world.list,
           uses: [],
           offset: n,
           holds: () => true,
@@ -88,7 +89,8 @@ function stage(count) {
       const usual = shown.size
       let wrong = 0
       for (const { full: draws } of list.play())
-        for (const { n, buffer, at } of draws) {
+        for (const { n, buffer, at, index } of draws) {
+          assert.equal(index, world.list, `${n} draws from a list that is gone`)
           assert.ok(!shown.has(n), `${n} is drawn twice`)
           shown.set(n, 'again')
           const [a, b] = at.map((x) => x / 4)
@@ -185,4 +187,40 @@ test('Draws that stay away for a while are repeated again once they are back', (
     }
     assert.equal(list.told.own, 0)
   }
+})
+
+test('Whoever leaves comes back alone, in the place it had', () => {
+  const { frame, list } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+  let last
+  const go = (i) => {
+    world.view = [i, 2 * i, 3]
+    world.time = i
+    const { usual, wrong } = frame(world)
+    // Nobody can know that the time will move until it does.
+    if (i > 5) assert.equal(wrong, 0)
+    return usual
+  }
+  for (let i = 1; i < 90; i++) last = go(i)
+  assert.ok(last < 20)
+  const size = () => list.play().find(({ full }) => full.length).full[0].buffer.size
+  const before = size()
+  for (let i = 90; i < 900; i++) {
+    list.leave(i % 300)
+    const usual = go(i)
+    assert.ok(usual < 24, `${usual} the usual way`)
+  }
+  assert.equal(size(), before)
+})
+
+test('With another list all is written down again, and nothing drawn the usual way', () => {
+  const { frame, list } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array(300).fill(1), list: { was: 1 } }
+  for (let i = 0; i < 90; i++) frame(world)
+  const now = { was: 0 }
+  list.renew(world.list, now)
+  world.list = now
+  const { usual, wrong } = frame(world)
+  assert.equal(wrong, 0)
+  assert.ok(usual < 20, `${usual} the usual way`)
 })

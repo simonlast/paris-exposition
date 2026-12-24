@@ -12,7 +12,13 @@
 - **The heads of the library are unpacked once.** The page and the worker that reads its files each did that, 0.6 s here on the page. The worker now hands over a copy (`opened` in `src/marquetry/library.ts`).
 - The volume of bounced light is put together four bytes in one go: 98 instead of 228 ms, the same bytes.
 
+- **The large faces that hide things are found when the site is built.** Of 63 MB of finished shapes, 56 were places and corners that only this search still read (`facesOf` in `src/renderer/cover.ts`), some 400 MB once unpacked. It hangs on the shape alone, so `tools/libraryPage.js` hears of its answer and writes it beside the shape (`walls` in `src/workshop/pack.ts`). 7.4 MB are left. A page with all numbers finds the same 25,377 faces of 464 meshes, by a sum over all corners. With all of this the joining begins 14.6 s after the start here, and 17 to 18 before.
+- To find such a reader: `needed` in `tools/libraryPage.js` is where a list is marked. Keep the stack of the first call for each and add up the bytes.
+- **The list of the first view fits any machine.** Release 46 went live without its file: the shapes of the build on GitHub lay in slightly other places than on the Mac, so the list was left out, with one line in a log. A visitor fetched 230 MB in 5,700 requests in place of one file of 86, and entered after 21 s and not 17. The list now names every shape by its mark. A build on GitHub stops if less than nine in ten are found.
+
 ## Did not work
+
+- Reading `probe` in a module that `tools/libraryPage.js` loads before it sets the probe: the page then opens as for a visitor and never hands anything over. That tool must import nothing that leads to `src/renderer/profiling.ts`.
 
 - On four cores hardly anything is won by waiting less: the building then shares them with the files, so the joining begins only about half a second sooner. What counts is a machine with cores to spare.
 - Leaving out the wait for the shaders' translator, which a finished build never needs: it is there before the shaders' file is, so it holds nothing up.

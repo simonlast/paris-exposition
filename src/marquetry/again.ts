@@ -176,6 +176,8 @@ export function againOn(device: GPUDevice) {
     // Programs may share a layout, but each has blocks of its own size.
     let groups = new Map<Drawn['program'], GPUBindGroup>()
     let bundles: (Bundles | undefined)[] = []
+    /** Places among the numbers that nobody has any more. */
+    const empty = new Map<Drawn['program'], number[][]>()
     const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0 }
     const repeated = (k: Kept) => k.ripe && !k.own && !k.watched
     function join(k: Kept) {
@@ -371,6 +373,20 @@ export function againOn(device: GPUDevice) {
             for (const k of kept.values()) if (k.holds?.includes(one)) k.leaves = true
       })
     }
+    function leave(n: number) {
+      const k = kept.get(n)
+      if (!k) return
+      if (k.holds) part(k)
+      touched.delete(k)
+      if (k.changed.length) found.splice(found.indexOf(k), 1)
+      kept.delete(n)
+      const { program } = k.drawn
+      const places = empty.get(program)
+      if (places) places.push(k.at)
+      else empty.set(program, [k.at])
+      bundles[n % parts] = uses = undefined
+      watching = false
+    }
     const list = {
       told,
       /** For who plays it: what it was last checked against, and when it was last played. */
@@ -474,17 +490,21 @@ export function againOn(device: GPUDevice) {
           old.drawn = drawn
           return
         }
-        const at = program.data.map(({ i }) => {
-          const at = used
-          used += block * Math.ceil(i.length / block)
-          if (used > numbers.length) {
-            const more = new Int32Array(Math.max(used, 2 * numbers.length))
-            more.set(numbers)
-            numbers = more
-          }
-          numbers.set(i, at)
-          return at
-        })
+        if (old) leave(n)
+        // The place of one that left, if it was as large.
+        const at =
+          empty.get(program)?.pop() ??
+          program.data.map(({ i }) => {
+            const at = used
+            used += block * Math.ceil(i.length / block)
+            return at
+          })
+        if (used > numbers.length) {
+          const more = new Int32Array(Math.max(used, 2 * numbers.length))
+          more.set(numbers)
+          numbers = more
+        }
+        program.data.forEach(({ i }, stage) => numbers.set(i, at[stage]))
         kept.set(n, {
           drawn,
           fields: fieldsOf(program),
@@ -515,7 +535,8 @@ export function againOn(device: GPUDevice) {
           bundles = []
           moved = true
         }
-        if (moved) device.queue.writeBuffer(buffer, 0, numbers, 0, used)
+        // Each call costs as much as some kilobytes.
+        if (moved || 4 * touched.size > kept.size) device.queue.writeBuffer(buffer, 0, numbers, 0, used)
         else
           for (const { at, drawn } of touched)
             drawn.program.data.forEach(({ i }, stage) =>
@@ -568,16 +589,18 @@ export function againOn(device: GPUDevice) {
           const { pictures } = drawn
           const holds = drawn.holds()
           if (!holds || pictures !== drawn.pictures) bundles[n % parts] = undefined
-          if (!holds) {
-            const k = kept.get(n)!
-            if (k.holds) part(k)
-            touched.delete(k)
-            if (k.changed.length) found.splice(found.indexOf(k), 1)
-            kept.delete(n)
-            uses = undefined
-            watching = false
-          }
+          if (!holds) leave(n)
         }
+      },
+      /** Drop one, as it will be drawn in another way. The others go on. */
+      leave,
+      /**
+       * The lists that it draws from are others now, with more room. So all is written down again
+       * with those, but nothing has to be drawn the usual way. `now` takes the place of `was`.
+       */
+      renew(was?: GPUBuffer, now?: GPUBuffer) {
+        if (was && now) for (const { drawn } of kept.values()) if (drawn.index === was) drawn.index = now
+        bundles = []
       },
       clear() {
         kept.clear()
@@ -587,6 +610,7 @@ export function againOn(device: GPUDevice) {
         joined = listed = false
         uses = undefined
         used = 0
+        empty.clear()
         bundles = []
         watching = false
       },
