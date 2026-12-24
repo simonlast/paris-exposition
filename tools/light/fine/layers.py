@@ -76,9 +76,12 @@ def needed(V, say, known):
     return ~known | n(e[..., 1] > 0.05, 3) | n(e[..., 0] > 0.06, 1) | n(e[..., 2:4] > 0.08, 6) | n(e[..., 4:7] > 0.12, 12)
 
 
-def picture(a, quality=92):
+def picture(a, quality=None):
+    """Without a quality nothing is lost. A lossy picture smooths its blocks into each other, and dark
+    tiles then ran up to three spots into bright ones that only happen to lie beside them in the file."""
     file = io.BytesIO()
-    Image.fromarray(a).save(file, 'WEBP', quality=quality, method=4)
+    how = dict(lossless=True, quality=60) if quality is None else dict(quality=quality)
+    Image.fromarray(a).save(file, 'WEBP', method=4, **how)
     return file.getvalue()
 
 
@@ -135,11 +138,11 @@ def write(out, layer, cells, way, V, edge, suns):
         turned = [np.rint(np.clip(t, -1, 1) * 127 + 128).astype('u1') for t in turn]
         hue = np.concatenate([laid(q, across)[..., 0] for q in (to_bytes(small[..., 2] / 2.5), to_bytes(small[..., 3] / 2.5), *turned)])
         own = suns[edge[mine][crossed]]
-        parts = [gzip.compress(table.tobytes() + words.tobytes(), 9), picture(bright), picture(sun, 85), picture(hue, 80)]
+        parts = [gzip.compress(table.tobytes() + words.tobytes(), 9), picture(bright), picture(sun), picture(hue, 92)]
         if len(own):
             full = np.pad(own, ((0, -len(own) % 4), (0, 3), (0, 3)), mode='edge').reshape(-1, 4, 32, 32).transpose(0, 2, 3, 1)
             sheet = laid(full, min(128, len(full)))
-            parts.append(picture(np.concatenate([sheet[..., i] for i in range(4)]), 75))
+            parts.append(picture(np.concatenate([sheet[..., i] for i in range(4)])))
         name = f'{layer}-{x}-{z}.fine'
         head = [len(mine), len(own), ground, high, *[len(p) for p in parts], *[0] * (5 - len(parts))]
         with open(os.path.join(out, name), 'wb') as file:
