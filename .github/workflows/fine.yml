@@ -97,17 +97,15 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           pattern: walk-light-part-*
-          merge-multiple: true
-          path: .test/fine
+          path: .test/before
           run-id: ${{ steps.before.outputs.run }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v8
         with:
           pattern: walk-light-part-*
-          merge-multiple: true
-          path: .test/fine
+          path: .test/now
       - run: |
-          python3 tools/light/fine/join.py $PWD/.test/fine
+          python3 tools/light/fine/join.py $PWD/.test/fine $([ ! -d .test/before ] || echo $PWD/.test/before) $PWD/.test/now
           rm .test/fine/*.np[yz]
           du -sh .test/fine
       - uses: actions/upload-artifact@v7
@@ -135,12 +133,21 @@ jobs:
       - run: echo "run=$(cat tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v8
         with:
-          name: walk-light
-          path: fine
+          pattern: walk-light-part-*
+          path: parts
           run-id: ${{ env.run }}
           github-token: ${{ github.token }}
+      # Joined here, so that a mend of join.py needs no light traced anew.
+      - run: pip install --break-system-packages numpy pillow
+      - run: python3 tools/light/fine/join.py $PWD/fine $PWD/parts
       - run: python3 tools/light/fine/name.py fine https://paris-exhibition-shapes.simonlast.org/light/ named
       - run: bash tools/publish/light.sh named/light
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      # Belongs in public/light/fine/fair.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: walk-light-list
+          path: named/fine.json
+          overwrite: true
