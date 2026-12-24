@@ -7,7 +7,7 @@ How it works is in [ENGINE.md](../ENGINE.md), and the speed check in [PERF.md](.
 New detail should not make anyone wait at the main gate. For pictures this happens by itself:
 
 1. Load every picture through `Pictures` (`src/renderer/pictures.ts`), or a painting through `picture` in `src/paintings.ts`. Each build makes a small version of it. The site opens with those and fetches a full picture when a visitor can see more of it, those in view first. There is no list to keep.
-2. Hang it in a usual slot of a standard finish: `map`, `normalMap`, `roughnessMap`, `metalnessMap`, `bumpMap`, `aoMap` or `emissiveMap`. A picture that a finish brings as a uniform of its own, or reads with coordinates that it works out itself, comes in full before the first picture, because nobody can tell where it shows.
+2. Hang it in a usual slot of a standard finish: `map`, `normalMap`, `roughnessMap`, `metalnessMap`, `bumpMap`, `aoMap` or `emissiveMap`. A picture that a finish brings as a uniform of its own, or reads with coordinates that it works out itself, comes in full before the first picture, because nobody can tell where it shows, unless all it hangs on is more than 100 m from the gate.
 3. Pass `whole` to `loadAsync` when code reads the dots of the picture. Do not work with `map.image.width`: it may be that of the small version.
 4. What joins the scene after opening must be shown to `kept.look()` once it has its shape.
 5. Give two pictures different file names in `src`. Two of one name always come in full.
@@ -20,7 +20,7 @@ Large shapes that the build makes ahead also do this by themselves. The build lo
 
 With `?gpu&core=new` nearly all shapes are drawn from pieces that were cut at build time. In a build with `MARQUETRY=1` such a shape comes without its numbers: it knows its size, its bounds, how many corners it has and where its pieces lie, and its lists are empty (`src/marquetry/apart.ts`). The build finds out by itself which shapes can do this. It opens the fair once, watches who reads the numbers of each finished shape, and keeps those that anybody read, wrote or drew in another way (`tools/libraryPage.js`). So a builder needs nothing here either, but these make a shape come in full:
 
-1. Reading its numbers, to place something on it or to work out its box anew. If you make a geometry from another's lists, hand on `boundingBox` and `boundingSphere` too.
+1. Reading its numbers, to place something on it or to work out its box anew. If you make a geometry from another's lists, hand on `boundingBox` and `boundingSphere` too. If the answer hangs on the shape alone, let the build find it and send it along, as `walls` does for the large faces that hide things (`src/workshop/pack.ts`). One reader of all shapes once cost every visitor 56 MB.
 2. `clone()`, or writing into its lists. Giving it one more list, such as a colour, is fine.
 
 If a shape without numbers doesn't find its pieces, opening stops with "The numbers of a shape are needed that stayed behind". Then the fair was put together in another way than while it was built. To compare with all numbers, set `full` in `window.renderProbe` before opening.

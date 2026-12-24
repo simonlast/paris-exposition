@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { toldOf } from '../marquetry/apart.ts'
+import { probe } from './profiling.ts'
 
 // What stands behind solid walls. Half the triangles of a street view belong to
 // trees and houses that a pavilion hides. Each frame the largest plain boxes and
@@ -49,32 +51,66 @@ function facesOf(scene: T.Object3D, eye: T.Layers): Faces {
     wall: number[] = []
   const meshes: Faces['meshes'] = []
   const m = new T.Matrix4()
-  const large = new Map<T.BufferGeometry, Float32Array>()
+  const p = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  const known = new Map<T.BufferGeometry, Float32Array>()
   // The triangles of a shape that are this large before it is put in its place.
   const largeOf = (g: T.BufferGeometry, scale: number) => {
-    const kept = large.get(g)
+    const kept = known.get(g)
     if (kept) return kept
     const { position } = g.attributes,
       { index } = g
-    const n = (index ?? position).count
-    const found: number[] = []
-    g.boundingSphere ?? g.computeBoundingSphere()
-    const least = leastFace / (scale * scale)
-    // In a ball no triangle is larger than 1.3 times its radius squared.
-    if (n <= 3 * plainest && 1.3 * g.boundingSphere!.radius ** 2 >= least) {
-      const p = [0, 0, 0, 0, 0, 0, 0, 0, 0]
-      for (let i = 0; i + 2 < n; i += 3) {
-        for (let k = 0; k < 3; k++) {
-          const v = index ? index.getX(i + k) : i + k
-          p[3 * k] = position.getX(v)
-          p[3 * k + 1] = position.getY(v)
-          p[3 * k + 2] = position.getZ(v)
-        }
-        if (areaOf(p) >= least) found.push(...p)
-      }
+    // The build has looked already where the numbers stayed behind.
+    const told = toldOf(position, index, position)
+    if (told) {
+      const list = Float32Array.from(told)
+      known.set(g, list)
+      return list
     }
-    const list = new Float32Array(found)
-    large.set(g, list)
+    const search = () => {
+      const n = (index ?? position).count
+      const found: number[] = []
+      g.boundingSphere ?? g.computeBoundingSphere()
+      const least = leastFace / (scale * scale)
+      // In a ball no triangle is larger than 1.3 times its radius squared.
+      if (n <= 3 * plainest && 1.3 * g.boundingSphere!.radius ** 2 >= least) {
+        // Millions of triangles come by here while the page opens. So their numbers are read
+        // straight from the list, and nothing is made for one that is small.
+        const own =
+          position instanceof T.BufferAttribute && !(position instanceof T.Float16BufferAttribute)
+        const at = own ? position.array : new Float32Array(3 * position.count)
+        const step = own ? position.itemSize : 3
+        if (!own)
+          for (let v = 0; v < position.count; v++) {
+            at[3 * v] = position.getX(v)
+            at[3 * v + 1] = position.getY(v)
+            at[3 * v + 2] = position.getZ(v)
+          }
+        // Whole numbers may stand for fractions.
+        const one = own && position.normalized ? T.MathUtils.denormalize(1, at as Int16Array) : 1
+        const enough = least / (one * one)
+        const of = index?.array
+        for (let i = 0; i + 2 < n; i += 3) {
+          const u = of ? of[i] : i,
+            v = of ? of[i + 1] : i + 1,
+            w = of ? of[i + 2] : i + 2
+          const a = step * u,
+            b = step * v,
+            c = step * w
+          const x = at[a],
+            y = at[a + 1],
+            z = at[a + 2]
+          if (
+            area(at[b] - x, at[b + 1] - y, at[b + 2] - z, at[c] - x, at[c + 1] - y, at[c + 2] - z) >=
+            enough
+          )
+            for (const k of [u, v, w]) found.push(position.getX(k), position.getY(k), position.getZ(k))
+        }
+      }
+      return new Float32Array(found)
+    }
+    const list = probe?.aside ? probe.aside(search) : search()
+    if (position instanceof T.BufferAttribute) probe?.walls?.(position, index, list)
+    known.set(g, list)
     return list
   }
   scene.traverse((o) => {
@@ -109,22 +145,24 @@ function facesOf(scene: T.Object3D, eye: T.Layers): Faces {
       // Turned inside out it faces the other way.
       const flip = m.determinant() < 0
       for (let t = 0; t < list.length; t += 9) {
-        const p: number[] = []
-        for (const k of flip ? [0, 6, 3] : [0, 3, 6]) {
-          const [x, y, z] = [list[t + k], list[t + k + 1], list[t + k + 2]]
-          for (let a = 0; a < 3; a++) p.push(e[a] * x + e[4 + a] * y + e[8 + a] * z + e[12 + a])
+        for (let k = 0; k < 3; k++) {
+          const from = t + 3 * (flip ? (3 - k) % 3 : k)
+          const x = list[from],
+            y = list[from + 1],
+            z = list[from + 2]
+          for (let a = 0; a < 3; a++) p[3 * k + a] = e[a] * x + e[4 + a] * y + e[8 + a] * z + e[12 + a]
         }
-        const area = areaOf(p)
+        const large = area(p[3] - p[0], p[4] - p[1], p[5] - p[2], p[6] - p[0], p[7] - p[1], p[8] - p[2])
         const flat = Math.abs((p[5] - p[2]) * (p[6] - p[0]) - (p[3] - p[0]) * (p[8] - p[2]))
         // Floors and roofs hide little from the ground.
-        if (!(area >= leastFace) || flat > area) continue
+        if (!(large >= leastFace) || flat > large) continue
         const mid = [0, 1, 2].map((a) => (p[a] + p[3 + a] + p[6 + a]) / 3)
         corners.push(...p)
         centre.push(
           ...mid,
           Math.max(...[0, 3, 6].map((k) => Math.hypot(...mid.map((v, a) => p[k + a] - v)))),
         )
-        wall.push(both ? -area : area)
+        wall.push(both ? -large : large)
       }
     }
     if (wall.length > (meshes[meshes.length - 1]?.end ?? 0))
@@ -137,9 +175,12 @@ function facesOf(scene: T.Object3D, eye: T.Layers): Faces {
     meshes,
   }
 }
-const areaOf = (p: ArrayLike<number>) => {
-  const [a, b, c, d, e, f] = [3, 4, 5, 6, 7, 8].map((k) => p[k] - p[k % 3])
-  return 0.5 * Math.hypot(b * f - c * e, c * d - a * f, a * e - b * d)
+// Of a triangle, from its first corner to the two others.
+function area(a: number, b: number, c: number, d: number, e: number, f: number) {
+  const x = b * f - c * e,
+    y = c * d - a * f,
+    z = a * e - b * d
+  return 0.5 * Math.sqrt(x * x + y * y + z * z)
 }
 
 function solids(scene: T.Object3D, eye: T.Layers): Solids {

@@ -1,3 +1,4 @@
+import { abreast } from './rows.ts'
 import { shafts } from './shafts.ts'
 
 // Reads the light of one square and lays it out in the rows that go to the card (fine.ts).
@@ -44,30 +45,38 @@ async function read({ at, url, row }: Ask): Promise<FineSquare> {
   ])
   const index = new Uint32Array(Math.ceil(numbers.length / 4 / row) * row * 4)
   index.set(numbers)
-  // Tiles stand 512 to a row, 8 x 8 spots with two numbers each.
-  const lines = Math.ceil(tiles / 512) * 8
-  const light = new Uint8Array(lines * 4096 * 2)
-  for (let y = 0; y < bright.height; y++)
-    for (let x = 0, a = y * bright.width * 4, b = y * 8192; x < bright.width; x++, a += 4, b += 2) {
-      light[b] = bright.data[a]
-      light[b + 1] = sun.data[a]
-    }
-  // Red, blue and two directions: four pictures below each other become four numbers.
-  const together = (all: Awaited<ReturnType<typeof grey>>, wide: number, out: Uint8Array) => {
-    const each = all.height / 4
-    for (let i = 0; i < 4; i++)
-      for (let y = 0; y < each; y++)
+  // In the file tiles stand 512 to a row, on the card two such rows are one: 8 x 8 spots of two numbers.
+  const laid = (
+    all: Awaited<ReturnType<typeof grey>>,
+    size: number,
+    wide: number,
+    channels: number,
+    out: Uint8Array,
+    first = 0,
+    count = 1,
+  ) => {
+    // Red, blue and two directions: four pictures below each other become four numbers.
+    const each = all.height / count
+    for (let i = 0; i < count; i++)
+      for (let y = 0; y < each; y++) {
+        const row = Math.floor(y / size)
+        const start = ((row >> 1) * size + (y % size)) * wide + ((row % 2) * wide) / 2
         for (
-          let x = 0, a = (i * each + y) * all.width * 4, b = y * wide * 4 + i;
+          let x = 0, a = (i * each + y) * all.width * 4, b = start * channels + first + i;
           x < all.width;
-          x++, a += 4, b += 4
+          x++, a += 4, b += channels
         )
           out[b] = all.data[a]
+      }
     return out
   }
-  const hue = together(small, 2048, new Uint8Array((lines / 2) * 2048 * 4))
+  const lines = Math.ceil(tiles / abreast)
+  const light = new Uint8Array(lines * 128 * abreast)
+  laid(bright, 8, 8 * abreast, 2, light)
+  laid(sun, 8, 8 * abreast, 2, light, 1)
+  const hue = laid(small, 4, 4 * abreast, 4, new Uint8Array(lines * 64 * abreast), 0, 4)
   const edge = sharp
-    ? together(sharp, 4096, new Uint8Array(Math.ceil(edges / 512) * 32 * 4096 * 4))
+    ? laid(sharp, 32, 8 * abreast, 4, new Uint8Array(Math.ceil(edges / abreast) * 1024 * abreast), 0, 4)
     : new Uint8Array()
   return { at, tiles, edges, ground, high, index, light, hue, edge }
 }

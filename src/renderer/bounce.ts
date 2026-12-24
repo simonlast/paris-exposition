@@ -2,6 +2,7 @@ import * as T from 'three'
 import { unzipBeside } from '../beside.ts'
 import grid from '../bounceGrid.json' with { type: 'json' }
 import { galleryAt } from '../model.ts'
+import type { Run } from './bounceTexels.ts'
 import { onlyOnCard } from './pictures.ts'
 
 // Directional indirect light for the whole site, traced offline by
@@ -12,29 +13,33 @@ import { onlyOnCard } from './pictures.ts'
 const [nx, ny, main] = grid.counts
 const site = main + 2 * grid.wings
 const nz = grid.rooms.reduce((n, r) => n + r.slices, site)
-const count = nx * ny * nz
 
-export async function loadBounce(url: string) {
-  const planes = await unzipBeside(url)
-  if (planes.length !== count * 10) throw Error('Invalid bounced light volume')
-  // Interleave the compressed byte planes. The three parts lie side by side in x, so that
-  // a finish spends one picture on them and not three. The last two use three channels.
-  // RGBA avoids the driver expanding them during upload.
-  const row = nx * 3
-  const texels = new Uint8Array(row * ny * nz * 4).fill(255)
-  for (const [k, first] of [0, 4, 7].entries())
-    for (let c = 0; c < (k ? 3 : 4); c++) {
-      const from = (first + c) * count
-      for (let line = 0; line < ny * nz; line++) {
-        const to = (line * row + k * nx) * 4 + c
-        for (let i = 0; i < nx; i++) texels[to + i * 4] = planes[from + line * nx + i]
-      }
-    }
-  const map = new T.Data3DTexture(texels, row, ny, nz)
+type Part = { url: string; runs?: Run[] }
+export async function loadBounce({ url, runs }: Part) {
+  const texels = await unzipBeside(url, { nx, ny, slices: nz, runs, room: true })
+  const map = new T.Data3DTexture(texels, 3 * nx, ny, nz)
   map.format = T.RGBAFormat
   map.minFilter = map.magFilter = T.LinearFilter
   map.needsUpdate = true
   return onlyOnCard(map)
+}
+
+/** Adds slices that came later. The card takes them a part at a time, so that no picture waits. */
+export async function moreBounce(
+  renderer: T.WebGLRenderer,
+  map: T.Data3DTexture,
+  { url, runs = [] }: Part,
+) {
+  const texels = await unzipBeside(url, { nx, ny, slices: nz, runs })
+  const layer = 3 * nx * ny * 4
+  let at = 0
+  for (const [from, to] of runs)
+    for (let z = from; z < to; z += 64) {
+      const many = Math.min(64, to - z)
+      const part = new T.Data3DTexture(texels.subarray(at, (at += many * layer)), 3 * nx, ny, many)
+      renderer.copyTextureToTexture(part, map, null, new T.Vector3(0, 0, z))
+      await new Promise((done) => setTimeout(done, 16))
+    }
 }
 
 const cell = grid.extent.map((v, i) => v / grid.counts[i])

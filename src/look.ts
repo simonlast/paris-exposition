@@ -21,6 +21,9 @@ export const globalLook = {
   key: 0.175,
   adapt: 0.42,
   hold: 0.85,
+  // A photograph without sky is printed until that part reaches at least this. In the plates of
+  // covered walks and rooms it always has the same pale tone, where the eye would see dusk.
+  print: 0.5,
   // Film: balance, contrast round middle grey, foot, lift of the black, and a shoulder that
   // starts early and ends below white, so that sunlit walls keep their grain.
   balance: [1.032, 1, 0.95] as [number, number, number],

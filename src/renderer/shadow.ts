@@ -1,3 +1,4 @@
+import { spent } from '../marquetry/handed.ts'
 import { landWest, southTurn } from '../bridgeSurvey.ts'
 import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
 import * as T from 'three'
@@ -319,6 +320,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     const next = come.shift()
     if (next) {
       write(renderer, map, square(tiles[next.i]), next.depths)
+      spent(next.depths.buffer)
       asked[next.i] = true
       underWay.delete(next.i)
     }
@@ -714,6 +716,9 @@ const sunShadow = `
   #else
   #define SUN_CLEAR 0.
   #endif
+  #ifdef CROWN_SUN
+  varying float CROWN_SUN;
+  #endif
   // Metres that stay free of shade between a surface and what stands before it. A finish may
   // set it before the light is worked out. A #define of its own comes too late for this.
   float sunOff=0.;
@@ -735,10 +740,13 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       siteMatrix[0][1]*n.x+siteMatrix[1][1]*n.y+siteMatrix[2][1]*n.z)/siteTexel.xy;
   }
   vec3 offSun(vec3 n,vec3 sun){return vec3(alongMap(n)*shadowSpan.x,-dot(n,sun)*shadowSpan.y);}
+  // The most sun that any of the rings met.
+  float ringSun=0.;
   float sunRing(sampler2DShadow map,vec3 s,float r,float beyond,vec2 k,vec2 j){
     s.z-=beyond;
     vec4 a=vec4(texture(map,vec3(s.xy+r*k,s.z)),texture(map,vec3(s.xy-r*k,s.z)),
       texture(map,vec3(s.xy+r*j,s.z)),texture(map,vec3(s.xy-r*j,s.z)));
+    ringSun=max(ringSun,max(max(a.x,a.y),max(a.z,a.w)));
     return min(1.,2.*(1.-min(min(a.x,a.y),min(a.z,a.w))));
   }
   // The map holds an edge as a stair: beside a long ledge each step runs on for a
@@ -911,9 +919,11 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       }
       return light/float(SUN_TAPS);
     #else
-      // A spiral of 48, every third first. In plain sun or shade these agree and are
-      // enough. In the soft rim all are taken, or a gap between leaves the size of a
-      // hand falls apart into a rosette of dots.
+      // A spiral of 48, every third first. In plain shade, where the rings met no sun either,
+      // these are enough. A small gap between leaves falls through between them, and the fleck
+      // of dim light that it throws would end in steps. So elsewhere two in three have to
+      // agree. In the soft rim all are taken, or a gap the size of a hand falls apart into a
+      // rosette of dots.
       for(int turn=0;turn<3;turn++){
         a=2.39996*float(turn);
         k=vec2(cos(a),sin(a));
@@ -924,7 +934,8 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
           light+=texture(map,vec3(s.xy+off+run.xy,s.z+dot(slope,off)+run.z));
           k=k*.60847+vec2(-k.y,k.x)*.79358;
         }
-        if(turn==0&&(light<.01||light>15.99))return light/16.;
+        float met=float(16*turn+16);
+        if((turn==1||ringSun<.01)&&(light<.01||light>met-.01))return light/met;
       }
       return light/48.;
     #endif
@@ -956,6 +967,9 @@ function bindFade(
     // Where the light was traced ahead, no map of shadows is read, but for walls close by.
     const fine = `
       vec4 fineGot = vec4(0.);
+      #ifndef CROWN_SUN
+        #define CROWN_SUN -1.
+      #endif
       float fineKnown = 0.;
       #ifdef FINE
         #define FINE_READ
@@ -985,7 +999,7 @@ function bindFade(
       lights.replace(
         /getShadow\( directionalShadowMap[^)]+\)/,
         // Where one map has all the weight, the other is not read.
-        `fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
+        `CROWN_SUN >= 0. ? CROWN_SUN : fineSun >= 1. ? fineGot.a : mix( throughGlass(${point})*sharedSun(${fade}, ${lit}, ${lit} > 0. ? mix(${fade} < 1. ? ${near} : 1., ${fade} > 0. ? ${fn ? `min(${fn}(${point}, solarDirection), ${far})` : far} : 1., ${fade}) : 1., length(pixelRun(${point}, nonPerturbedNormal * mat3(viewMatrix), 1.))), fineGot.a, fineSun)`,
       )
     )
   }

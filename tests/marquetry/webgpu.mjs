@@ -95,7 +95,7 @@ try {
           console.error('Ways to draw: ' + JSON.stringify(over.makes.told))
         // And with a file that is behind. What is drawn only once, such as the light of the
         // sky, must not be missing then.
-        const behind = await draw(drawAll, { lines: ['x'], shaders: { old: [0] } })
+        const behind = await draw(drawAll, { lines: ['x'], parts: [[0]], shaders: { old: [0] } })
         for (const name in again)
           for (const other of [again, behind])
             if (other[name].some((v, i) => v !== all[name][i])) console.error('Another picture: ' + name)
@@ -114,6 +114,16 @@ try {
         const { drawSlits } = await import('/tests/marquetry/slits.js')
         const off = await draw(drawSlits)
         if (off) console.error(`Left out behind slits: ${off} dots`)
+      }
+      if (gpu) {
+        // Pictures that are gone take the groups with them that they were in.
+        const { comeAndGo } = await import('/tests/marquetry/comeAndGo.js')
+        window.renderProbe.groups = 20
+        const canvas = document.createElement('canvas')
+        const told = await comeAndGo(canvas, await openWebGPU(canvas, { show: false }))
+        delete window.renderProbe.groups
+        console.info(`groups kept for pictures that come and go: ${told.most} at most`)
+        if (told.wrong || told.most > 60) console.error('Come and go: ' + JSON.stringify(told))
       }
       const { drawSun } = await import('/tests/marquetry/sun.js')
       const sunny = await draw(drawSun)

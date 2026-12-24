@@ -1,3 +1,6 @@
+/** Tiles of stored light beside each other in the pictures on the card. */
+export const abreast = 1024
+
 /** Free rows of a picture. */
 export function rows(from: number, to: number) {
   let free = [[from, to]]

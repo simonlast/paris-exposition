@@ -291,10 +291,13 @@ export async function drawPieces(canvas, context, read, wait) {
     stand(places[0])
     const before = await shadow()
     const { room } = joined.sunTold()
-    for (let i = 0; i < 700; i++) {
+    // Ten seconds in the fair. In software each picture takes a third of one, so rest less here.
+    window.renderProbe.rest = 20
+    for (let i = 0; i < 40; i++) {
       draw()
       if (i % 20 === 0) await wait()
     }
+    delete window.renderProbe.rest
     if (joined.sunTold().room) console.error('A shadow keeps its room for ever')
     const after = await shadow()
     const other = after.filter((v, i) => v !== before[i]).length

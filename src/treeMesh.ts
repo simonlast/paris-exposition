@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { unzipBeside } from './beside.ts'
 
 // Mature trees grown offline by tools/plants/grow.mjs. Wood is a tree of
 // nodes. Every leaf is stored, twenty bytes each, in an order whose every
@@ -15,11 +14,38 @@ export type Tree = {
   top: number
 }
 
-export async function loadTrees(url: string) {
-  return readTrees((await unzipBeside(url)).buffer)
+// A build writes the heads of all trees first, then byte by byte all nodes, then all leaves
+// (tools/packedFiles.mjs), marked by the highest bit. This gives it back as it was grown.
+function inRows(buffer: ArrayBuffer): ArrayBuffer {
+  const from = new Uint32Array(buffer)
+  if (from[0] < 2 ** 31) return buffer
+  const many = from[0] - 2 ** 31
+  const heads = Array.from({ length: many }, (_, t) => from.subarray(1 + 5 * t, 6 + 5 * t))
+  const planes = new Uint8Array(buffer, 4 + 20 * many)
+  const out = new Uint32Array(from.length),
+    bytes = new Uint8Array(out.buffer)
+  out[0] = many
+  const sum = (k: number) => heads.reduce((n, head) => n + head[k], 0)
+  const all = [sum(0), sum(1)]
+  const before = [0, 0]
+  let at = 4
+  for (const head of heads) {
+    out.set(head, at / 4)
+    at += 20
+    for (const [part, wide] of [24, 20].entries()) {
+      const start = part * 24 * all[0]
+      for (let k = 0; k < wide; k++) {
+        const plane = start + k * all[part] + before[part]
+        for (let i = 0; i < head[part]; i++) bytes[at + i * wide + k] = planes[plane + i]
+      }
+      before[part] += head[part]
+      at += wide * head[part]
+    }
+  }
+  return out.buffer
 }
-
-export function readTrees(buffer: ArrayBuffer): Tree[] {
+export function readTrees(file: ArrayBuffer): Tree[] {
+  const buffer = inRows(file)
   const counts = new Uint32Array(buffer)
   const words = new Float32Array(buffer)
   let i = 1

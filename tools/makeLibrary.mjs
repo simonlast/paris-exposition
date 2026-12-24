@@ -255,6 +255,12 @@ for (const { jobs, parts } of bundles) {
   leanFiles.push({ file, jobs })
   small += data.length
 }
+// Every visitor waits for these. They once grew from 20 to 63 MB unnoticed, as one search read the
+// numbers of all shapes.
+if (small > 30e6)
+  throw Error(
+    `The finished shapes take ${megabytes(small)}. Something on the page reads their numbers: see docs/loading.md`,
+  )
 writeFileSync(join(folder, 'lean/list.json'), JSON.stringify(leanFiles))
 say(
   `${lean.length} jobs without the numbers of their pieces, ${megabytes(small)} in ${leanFiles.length} files`,

@@ -1,23 +1,31 @@
 import type { Piece } from './file.ts'
+import type { Steps } from './first.ts'
 import type { Reads } from './library.ts'
 import type { Answer, Ask } from './library.worker.ts'
 
 /**
- * Has a worker fetch and read the files of a library. `first` is its first file, and `given` one
- * with what the first view needs (first.ts), once it is there.
+ * Has a worker fetch and read the files of a library. `first` is its first file, once it is
+ * there, and `view` the address of one with what the first view needs (first.ts).
  */
-export function readingApart(
-  files: string[],
-  first: Uint8Array<ArrayBuffer>,
-  given?: Promise<Uint8Array<ArrayBuffer> | undefined>,
-) {
+export function readingApart(files: string[], first: Promise<Uint8Array<ArrayBuffer>>, view?: string) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask) => worker.postMessage(ask)
-  post({ files: files.map((file) => new URL(file, document.baseURI).href), first, waits: !!given })
-  // Without it, what is needed is fetched block by block.
-  given?.catch(() => undefined).then((given) => post({ given }))
+  const whole = (file: string) => new URL(file, document.baseURI).href
+  post({ files: files.map(whole), view: view && whole(view) })
+  first.then(
+    (first) => post({ first }),
+    () => worker.terminate(),
+  )
+  let hand = (_: typeof first | Awaited<typeof first>) => {}
+  const opened: typeof first = new Promise((done) => (hand = done))
+  first.catch(() => hand(first))
+  let tell = (_: Steps) => {}
+  const steps = new Promise<Steps>((done) => (tell = done))
   const waiting = new Map<number, [(pieces: Piece[]) => void, (error: Error) => void]>()
-  worker.onmessage = ({ data: { id, pieces, dropped } }: MessageEvent<Answer>) => {
+  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+    if ('steps' in data) return tell(data.steps)
+    if ('opened' in data) return hand(data.opened)
+    const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
     if (pieces) done(pieces)
@@ -26,6 +34,7 @@ export function readingApart(
   }
   // It asks again after a while, which is all that can be done here.
   worker.onerror = () => {
+    hand(first)
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
   }
@@ -55,6 +64,10 @@ export function readingApart(
   }
   return {
     reads,
+    /** The first file with its heads unpacked, which the worker needs as well. */
+    opened,
+    /** What the first view needs of each shape, if there is a list. */
+    steps,
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
   }

@@ -28,6 +28,12 @@ export interface RenderProbe extends Switches {
   turned?: (from: { array: ArrayLike<number> }, to: import('three').BufferAttribute) => void
   // Reads numbers for something that the page finds out without them.
   aside?: <R>(read: () => R) => R
+  // Hears of the large faces of a shape, as three corners each. See cover.ts.
+  walls?: (
+    position: import('three').BufferAttribute,
+    index: import('three').BufferAttribute | null,
+    corners: Float32Array,
+  ) => void
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
   // Leaves the pictures on the card as they came, see packAway.ts.

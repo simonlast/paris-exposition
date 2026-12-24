@@ -44,7 +44,7 @@ def seen(at, nn, ok, eyes, reach, tries=28):
         if not len(go):
             continue
         q = C.scene.run(p[go].astype('f4'), d[go].astype('f4'), output=1)
-        hidden = (q['primID'] >= 0) & (q['tfar'] < far[go] - 0.15) & (C.leaf[np.maximum(q['primID'], 0)] == 0)
+        hidden = (q['primID'] >= 0) & (q['tfar'] < far[go] - 0.15) & (C.leaf[np.maximum(q['primID'], 0)] % C.CITY == 0)
         out[go[~hidden]] = True
     return out
 
@@ -109,7 +109,7 @@ def shown(tris, ids, dims, lo, h, at, nn, ok, eyes, reach, tries=16):
             d /= far[:, None]
             go = np.flatnonzero(((d * m).sum(1) > 0.02) & (far < reach * 1.2))
             hit = C.scene.run(q[go].astype('f4'), d[go].astype('f4'), output=1)
-            hidden = (hit['primID'] >= 0) & (hit['tfar'] < far[go] - 0.15) & (C.leaf[np.maximum(hit['primID'], 0)] == 0)
+            hidden = (hit['primID'] >= 0) & (hit['tfar'] < far[go] - 0.15) & (C.leaf[np.maximum(hit['primID'], 0)] % C.CITY == 0)
             out[go[~hidden]] += 1
         return out
 

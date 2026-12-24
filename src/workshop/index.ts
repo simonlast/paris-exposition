@@ -1,3 +1,4 @@
+import { owned } from '../marquetry/handed.ts'
 import type * as T from 'three'
 import stored, { later as whole } from 'virtual:shapes'
 import type { Answer, Order } from './build.worker.ts'
@@ -29,10 +30,13 @@ export function openWorkshop(
       url: whole[file].url,
       whole: file,
     })),
-    ...stores,
+    // The finishes wait for shapes that are the work of no job, so those come first.
+    ...[...stores].sort((a, b) => +!!a.jobs.length - +!!b.jobs.length),
   ]
   let closed = files.length
-  // Builders take their shapes once, so wait until the full ones are there too.
+  // Builders take their shapes once, so wait until the full ones are there too. Where there
+  // are none, each file is handed over as it comes.
+  const atOnce = files.every((file) => file.whole === undefined)
   const results: { result: Result; from: From }[] = []
   const full = new Map<number, T.BufferGeometry[]>()
   const handOver = () => {
@@ -40,8 +44,6 @@ export function openWorkshop(
       const shapes = receive(result, ({ file, at }) => full.get(file)?.[at])
       probe?.unpacked?.(from, result, shapes)
     }
-    full.clear()
-    ring()
   }
   let ring = () => {}
   const unpacked = new Promise<void>((resolve) => (ring = resolve))
@@ -66,9 +68,9 @@ export function openWorkshop(
       let job: Job | undefined
       let file: (typeof files)[0] | undefined
       const order = (order: Order) => worker.postMessage(order)
-      // Files first: the bridge waits for them. Building can go on beside it.
+      // Files first: the finishes wait for some. Building can go on beside it.
       const next = () => {
-        if (file && !--closed) handOver()
+        if (file && !--closed) (handOver(), full.clear(), ring())
         file = undefined
         file = files.shift()
         if (file) return order({ url: new URL(file.url, document.baseURI).href })
@@ -83,6 +85,8 @@ export function openWorkshop(
         resolve(job ? bench() : undefined)
       }
       worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+        // Only the lists of its shapes are large. The rest are thousands of small notes.
+        if (data !== 'missing') owned(data.map(({ pack }) => pack.arrays))
         answered = true
         // A light version stays where the full one is missing.
         if (data === 'missing') queue.push(...(file!.jobs ?? []).map((i) => every[i]))
@@ -92,6 +96,7 @@ export function openWorkshop(
         } else if (file) {
           const { url } = file
           results.push(...data.map((result, at) => ({ result, from: { url, at } })))
+          if (atOnce) handOver()
         } else
           data.forEach((result) => {
             const shapes = receive(result)
@@ -118,8 +123,7 @@ export function openWorkshop(
   const all = Promise.all(Array.from({ length: Math.min(spare, queue.length + files.length) }, bench))
   // Also when a worker died over its file.
   const done = all.then(() => (results.length ? handOver() : undefined))
-  // Files hold shapes for the bridge too, which is built first. There is nothing to
-  // wait for without files, or once no worker is left to open them.
+  // There is nothing to wait for without files, or once no worker is left to open them.
   return {
     unpacked: stores.length ? Promise.race([unpacked, done]) : Promise.resolve(),
     done,

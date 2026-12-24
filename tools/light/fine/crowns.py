@@ -4,6 +4,7 @@ A leaf knows its own crown (`beam` in src/treeCrown.ts). What stands outside it,
 buildings, changes slowly from leaf to leaf, so a grid of a few cells for each tree says it, in the
 space of the tree itself. The rays start where they leave the crown, as `vExit` does.
 """
+import gzip
 import json
 import multiprocessing as mp
 import os
@@ -68,7 +69,11 @@ def main(out, *at):
             result[trees[k][0]][trees[k][1]] = np.rint(part.reshape(GRID) * 255)
         print(x, z, len(mine), 'trees, sun', e.mean().round(2), round(time.time() - t), 's', flush=True)
     os.makedirs(out, exist_ok=True)
-    np.savez_compressed(f'{out}/crowns', **{str(forms[f]['form']): v for f, v in result.items()})
+    # Read by src/renderer/crownSun.ts.
+    at = np.rint(spot * 100).astype('<i4')
+    sun = np.concatenate([result[f] for f in range(len(forms))])
+    with open(f'{out}/crowns.fine', 'wb') as file:
+        file.write(gzip.compress(np.int32([len(at)]).tobytes() + at.tobytes() + sun.tobytes(), 9, mtime=0))
 
 
 if __name__ == '__main__':

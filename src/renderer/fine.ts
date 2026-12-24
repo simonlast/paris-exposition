@@ -1,9 +1,11 @@
+import { owned } from '../marquetry/handed.ts'
 import * as T from 'three'
 import { arrive } from '../arrive.ts'
 import bounceGrid from '../bounceGrid.json' with { type: 'json' }
 import type { FineSquare } from './fine.worker.ts'
 import { file } from '../files.ts'
-import { rows } from './rows.ts'
+import { loadCrowns } from './crownSun.ts'
+import { abreast, rows } from './rows.ts'
 import { airAcross, airUp } from './shafts.ts'
 
 // The light of the walk, traced ahead on the surfaces themselves. The walking sun never
@@ -19,7 +21,7 @@ import { airAcross, airUp } from './shafts.ts'
 // and squares come and go as one walks.
 
 // The list of all squares lies in public/light/fine/NAME, and ?fine=NAME in the address takes it.
-// Nobody gets it without asking until the holes in glass roofs and the hard edges on the bridge are gone.
+// Nobody gets it without asking until its sharp dark patches on trunks and walls are gone.
 export const fineName =
   typeof location === 'undefined' ? '' : (new URLSearchParams(location.search).get('fine') ?? '')
 
@@ -35,6 +37,8 @@ type Plan = {
   /** Where the files are if not beside this list. There each is named by what is in it. */
   home?: string
   names?: string[]
+  /** The sun on the leaves of every tree (crownSun.ts). */
+  crowns?: string
 }
 let plan: Plan | undefined
 
@@ -42,13 +46,14 @@ let plan: Plan | undefined
 const block = 8
 const wide = 12
 // How near the eye each layer is asked for. It is fetched some way ahead of that.
-const reach = [30, 70, 400, 45]
+// All of that finds room at every place of the walk (tools/light/fine/room.py).
+const reach = [30, 70, 160, 45]
 const ahead = 10
-// The pictures. Index: a texel for each square, then rows that squares take. Light: 512 tiles
+// The pictures. Index: a texel for each square, then rows that squares take. Light: 1,024 tiles
 // a row. More: colour and direction of the same tiles, and below them the edges of the sun.
 const indexSize = [2048, 512]
-const lightSize = [4096, 8192]
-const moreSize = [4096, 6144]
+const lightSize = [8 * abreast, 8192]
+const moreSize = [8 * abreast, 5120]
 const squareRows = 4
 const hueRows = lightSize[1] / 8 / 2
 const edgeStart = hueRows * 4
@@ -91,6 +96,12 @@ export const airSpan = [4 * airAcross * airCell, airUp * airCell, 4 * airAcross 
 export let sunlitAir: { lo: number[]; size: number[]; map: T.Data3DTexture } | undefined
 
 const home = () => './light/fine/' + fineName
+// The home answers only to the site's own address. Elsewhere tools/lightHome.mjs hands it on.
+const base = () => {
+  const away = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+  const from = plan?.home ? (away ? './light/home/' : plan.home) : home() + '/'
+  return new URL(from, location.href).href
+}
 export async function loadFine() {
   if (!fineName) return
   const list = await arrive(file(home() + '/fine.json'))
@@ -99,6 +110,10 @@ export async function loadFine() {
   fineUniforms.fineIndex.value = picture(indexSize, T.RGBAIntegerFormat, 'RGBA32UI', true)
   fineUniforms.fineTiles.value = picture(lightSize, T.RGFormat, 'RG8')
   fineUniforms.fineMore.value = picture(moreSize, T.RGBAFormat, 'RGBA8')
+  if (plan.crowns)
+    void loadCrowns(base() + plan.crowns + '.fine').catch((error) =>
+      console.warn('The light of the trees is missing', error),
+    )
   if (!plan.squares.some(([layer]) => layer === 3)) return
   const size = 4 * airAcross
   const map = new T.Data3DTexture(new Uint8Array(size * airUp * size), size, airUp, size)
@@ -179,8 +194,8 @@ export function fineWalk(renderer: T.WebGLRenderer) {
       told
         ? new Uint32Array([
             index[0] * indexSize[0] + 1,
-            light[0] * 512,
-            Math.max(0, edge[0]) * 512,
+            light[0] * abreast,
+            Math.max(0, edge[0]) * abreast,
             told.ground | (told.high << 12) | (edge[0] < 0 ? 1 << 24 : 0),
           ])
         : new Uint32Array(4),
@@ -224,7 +239,9 @@ export function fineWalk(renderer: T.WebGLRenderer) {
   const still = new Uint8Array(airAcross * airUp * airAcross)
   let eye = [0, 0],
     wanted = 0
-  worker.onmessage = ({ data }: MessageEvent<FineSquare & { failed?: string; air?: Uint8Array }>) => {
+  type Told = FineSquare & { failed?: string; air?: Uint8Array }
+  worker.onmessage = ({ data: answer }: MessageEvent<Told>) => {
+    const data = owned(answer)
     asked.delete(key(data.at))
     if (data.air) return blow(data.at, data.air)
     if (data.failed) {
@@ -233,8 +250,8 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     }
     const counts = {
       index: data.index.length / 4 / indexSize[0],
-      light: Math.ceil(data.tiles / 512),
-      edge: Math.ceil(data.edges / 512),
+      light: Math.ceil(data.tiles / abreast),
+      edge: Math.ceil(data.edges / abreast),
     }
     const take = (part: keyof typeof room) => {
       if (!counts[part]) return [0, 0]
@@ -259,23 +276,22 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     // Without room for its sharp edges a square still has the sun at every spot.
     const one: Held = { at: data.at, index, light, edge: take('edge'), jobs: [] }
     one.jobs.push(() => send(fineIndex.value!, 0, index[0], indexSize[0], index[1], data.index))
-    for (let row = 0; row < light[1]; row += 16) {
-      const n = Math.min(16, light[1] - row)
+    for (let row = 0; row < light[1]; row += 8) {
+      const n = Math.min(8, light[1] - row)
       one.jobs.push(() => {
-        const part = data.light.subarray(row * 65536, (row + n) * 65536)
-        send(fineTiles.value!, 0, (light[0] + row) * 8, 4096, n * 8, part)
+        const part = data.light.subarray(row * 128 * abreast, (row + n) * 128 * abreast)
+        send(fineTiles.value!, 0, (light[0] + row) * 8, lightSize[0], n * 8, part)
         for (let i = row; i < row + n; i++) {
           const at = light[0] + i
-          const hue = data.hue.subarray(i * 32768, (i + 1) * 32768)
-          send(fineMore.value!, (at % 2) * 2048, (at >> 1) * 4, 2048, 4, hue)
+          const hue = data.hue.subarray(i * 64 * abreast, (i + 1) * 64 * abreast)
+          send(fineMore.value!, (at % 2) * 4 * abreast, (at >> 1) * 4, 4 * abreast, 4, hue)
         }
       })
     }
-    for (let row = 0; row < one.edge[1]; row += 2) {
-      const n = Math.min(2, one.edge[1] - row)
+    for (let row = 0; row < one.edge[1]; row++) {
       one.jobs.push(() => {
-        const part = data.edge.subarray(row * 524288, (row + n) * 524288)
-        send(fineMore.value!, 0, edgeStart + (one.edge[0] + row) * 32, 4096, n * 32, part)
+        const part = data.edge.subarray(row * 1024 * abreast, (row + 1) * 1024 * abreast)
+        send(fineMore.value!, 0, edgeStart + (one.edge[0] + row) * 32, moreSize[0], 32, part)
       })
     }
     one.jobs.push(() => {
@@ -284,10 +300,6 @@ export function fineWalk(renderer: T.WebGLRenderer) {
     })
     held.set(key(data.at), one)
   }
-  // The home answers only to the site's own address. Elsewhere tools/lightHome.mjs hands it on.
-  const away = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-  const from = plan.home ? (away ? './light/home/' : plan.home) : home() + '/'
-  const base = new URL(from, location.href).href
   const names = new Map(squares.map((s, i) => [key(s.slice(0, 3)), plan!.names?.[i]]))
   return {
     /** Before each frame. Sends at most about a megabyte, or all of it at once behind the poster. */
@@ -323,7 +335,7 @@ export function fineWalk(renderer: T.WebGLRenderer) {
         for (const at of now) {
           asked.add(key(at))
           const name = names.get(key(at)) ?? at.join('-').replace(/^3-/, 'air-')
-          worker.postMessage({ at, url: `${base}${name}.fine`, row: indexSize[0] })
+          worker.postMessage({ at, url: `${base()}${name}.fine`, row: indexSize[0] })
         }
       }
       for (const one of held.values())
@@ -379,14 +391,22 @@ export function fineGLSL() {
     int slot=int(fineTexel(from+(i>>2))[i&3]);
     if(slot==0) return false;
     int bit=((c.x&7)*8+(c.y&7))*8+(c.z&7);
-    uvec4 w=fineTexel(from+${(wide * wide * 6) / 4}*high+(slot-1)*16+(bit>>5));
+    from+=${(wide * wide * 6) / 4}*high;
+    // A block has one number for each quarter of its cubes, then 16 rows of flags and counts.
+    uvec4 w=fineTexel(from+(slot-1)*17+1+(bit>>5));
     uint flag=1u<<uint(bit&31);
     if((w.x&flag)==0u) return false;
+    // Where two faces lie one behind the other in a cube, the quarter knows the second.
+    int second=int(fineTexel(from+(slot-1)*17)[int(min(3.,(r[axis]-float(c[axis]))*4.))]);
+    if(second!=0){
+      uvec4 own=fineTexel(from+(second-1)*17+1+(bit>>5));
+      if((own.x&flag)!=0u) w=own;
+    }
     int k=int(s.y+w.y)+fineCount(w.x&(flag-1u));
     r-=vec3(c);
     vec2 spot=axis==0 ? r.yz : axis==1 ? r.xz : r.xy;
-    vec2 one=textureLod(fineTiles,(vec2(k&511,k>>9)*8.+.5+7.*spot)/vec2(${lightSize.map(f)}),0.).rg;
-    vec4 more=textureLod(fineMore,(vec2(k&1023,k>>10)*4.+.5+3.*spot)/vec2(${moreSize.map(f)}),0.);
+    vec2 one=textureLod(fineTiles,(vec2(k&${abreast - 1},k>>${Math.log2(abreast)})*8.+.5+7.*spot)/vec2(${lightSize.map(f)}),0.).rg;
+    vec4 more=textureLod(fineMore,(vec2(k&${2 * abreast - 1},k>>${Math.log2(2 * abreast)})*4.+.5+3.*spot)/vec2(${moreSize.map(f)}),0.);
     // Few rays bring the light of a dim room, too few to tell its colour for each tile alone. Tiles
     // there stood out from each other in brown and green, so most of that colour goes.
     vec2 hue=mix(vec2(.985,.905),more.rg*2.5,mix(.2,1.,smoothstep(.2,.5,one.r)));
@@ -395,7 +415,7 @@ export function fineGLSL() {
     fineWay=axis==0 ? vec3(0.,turn) : axis==1 ? vec3(turn.x,0.,turn.y) : vec3(turn,0.);
     if((w.z&flag)!=0u&&(s.w>>24)==0u){
       int e=int(s.z+w.w)+fineCount(w.z&(flag-1u)),at=e>>2;
-      got.a=textureLod(fineMore,(vec2(at&127,at>>7)*32.+vec2(0.,${edgeStart}.)+.5+28.*spot)/vec2(${moreSize.map(f)}),0.)[e&3];
+      got.a=textureLod(fineMore,(vec2(at&${abreast / 4 - 1},at>>${Math.log2(abreast / 4)})*32.+vec2(0.,${edgeStart}.)+.5+28.*spot)/vec2(${moreSize.map(f)}),0.)[e&3];
     }
     return true;
   }

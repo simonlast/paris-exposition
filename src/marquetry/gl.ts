@@ -1,6 +1,7 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
+import { probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, type Off, type Packing } from './blocks.ts'
 import { bench, type Code, type Ways } from './ahead.ts'
@@ -9,6 +10,7 @@ import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { once as answered } from './told.ts'
+import { shelfOfTexts, type Text } from './texts.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
 /** Gives the WGSL of a stage, at once if it is known already. */
@@ -44,6 +46,8 @@ type Picture = {
   views: Map<string, GPUTextureView>
   /** How it was last read, by a usual sampler and by one that compares. */
   reads: (Read | undefined)[]
+  /** All ways it was read in since it is what it is, so that each keeps its number. */
+  known: Read[]
   /** Whether a list may hold it, and has to hear when it changes. */
   listed?: boolean
   /** Holds depth with near at 1 and far at 0, see `hold`. */
@@ -60,9 +64,12 @@ type Picture = {
 /** A picture as a program sees it. Each has a number of its own. */
 type Read = { id: number; view: GPUTextureView; sampler: GPUSampler; type: string }
 /** What a program has bound for one choice of pictures. */
-type Bound = { how: string; howId: number; group: GPUBindGroup }
+type Bound = { how: string; howId: number; group: GPUBindGroup; used: number }
 /** Choices that begin with the same pictures share the way to them. */
 type Way = { next: Map<number, Way>; bound?: Bound }
+/** How often groups that nobody needs are looked for, and when one counts as such, in epochs. */
+const groupRound = 1200,
+  groupRest = 6000
 /** A way to the card itself, past WebGL. */
 export type Card = {
   device: GPUDevice
@@ -70,6 +77,8 @@ export type Card = {
   submit(): void
   encoder(): GPUCommandEncoder
   after(then: () => void): void
+  /** Bytes handed over that the card has not worked through yet. */
+  behind(): number
   textureOf(picture: WebGLTexture): GPUTexture
   pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture
   drawIndirect(
@@ -148,7 +157,10 @@ type Program = {
   shaders: Shader[]
   asked: Map<string, number>
   about?: Reflection
-  sources: string[]
+  /** What it was written as: corners, then dots. */
+  sources: Text[]
+  /** Which pictures its dots write to. */
+  writes: Set<number>
   stages: Map<string, Code>
   data: { f: Float32Array; i: Int32Array; b: Uint8Array; dirty: boolean }[]
   /** Where its numbers are in the ring, and how much room they may take. */
@@ -170,7 +182,8 @@ type Program = {
   loose?: GPUBindGroup
   failed?: string
 }
-type Shader = { type: number; text: string }
+type Shader = { type: number; text: Text }
+const noText: Text = { read: () => '' }
 
 const C: Any = {}
 if (typeof WebGL2RenderingContext !== 'undefined')
@@ -288,6 +301,7 @@ export async function glOver(
   })
   device.addEventListener('uncapturederror', (e) => once((e as GPUUncapturedErrorEvent).error.message))
   const makes = bench(device, once)
+  const texts = shelfOfTexts()
   const { shader, group: groupLayout, layout: pipelineLayout } = makes
   const prepared = known ? makes.ahead(known.ways, known.text) : Promise.resolve()
   const has = (f: string) => device.features.has(f as GPUFeatureName)
@@ -305,7 +319,16 @@ export async function glOver(
   const later: (() => void)[] = []
   // What the card has to do before the present work.
   const ahead: GPUCommandBuffer[] = []
-  const count = { draws: 0, passes: 0, submits: 0, pipelines: 0, groups: 0, waited: 0 }
+  const count = {
+    draws: 0,
+    passes: 0,
+    submits: 0,
+    pipelines: 0,
+    groups: 0,
+    waited: 0,
+    /** Groups of pictures that are kept for the next time. */
+    kept: () => [...programs].reduce((sum, { bounds }) => sum + bounds, 0),
+  }
 
   // Numbers for the programs, one after another in one buffer.
   const ringSize = 8 << 20,
@@ -422,11 +445,17 @@ export async function glOver(
     },
     views: new Map(),
     reads: [],
+    known: [],
   })
+  // Numbers of reads that are no more. Programs keep a group of pictures for each choice they
+  // met, and those with such a picture are let go (`forget`).
+  let gone = new Set<number>()
   // What is on the card for a picture is another thing from now on.
   function renew(p: Picture) {
+    for (const { id } of p.known) gone.add(id)
     p.views.clear()
     p.reads = []
+    p.known = []
     if (p.listed) renewed++
     p.id = ++ids
   }
@@ -626,7 +655,7 @@ export async function glOver(
     wrote(p)
     if (!p.format.startsWith('bc')) return
     rest()
-    const packed = { ...p, views: new Map(), reads: [] }
+    const packed = { ...p, views: new Map(), reads: [], known: [] }
     p.gpu = undefined
     const format = p.format.endsWith('srgb') ? 'rgba8unorm-srgb' : 'rgba8unorm'
     allot(p, format, p.w, p.h, p.d, p.levels)
@@ -1084,10 +1113,15 @@ export async function glOver(
     return { ...JSON.parse(about), wgsl }
   }
   function link(p: Program) {
-    const [vertex, fragment] = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
+    const kept = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
       (t) => p.shaders.find((x) => x.type === t)!.text,
     )
-    p.sources = [vertex, fragment]
+    const [vertex, fragment] = kept.map((text) => text.read())
+    p.sources = kept
+    p.writes = new Set(
+      [...fragment.matchAll(/layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*out/g)].map((m) => +m[1]),
+    )
+    if (!p.writes.size) p.writes.add(0)
     const { wgsl, reflection, holes } = translated(vertex, fragment)
     p.about = reflection
     p.holes = holes
@@ -1139,6 +1173,7 @@ export async function glOver(
       ],
     })
   }
+  const textsOf = (p: Program) => p.sources.map((text) => text.read()) as [string, string]
   // A stage that is only needed for some draws.
   // `text` hangs on the sources, on the key and on `also`.
   function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl, also = '') {
@@ -1146,7 +1181,7 @@ export async function glOver(
     if (found) return found
     const stage = key === 'cover' ? 'fragment' : 'vertex'
     let wgsl: string | undefined
-    const [name] = answered([key, also, ...p.sources].join('\n// and\n'), () => {
+    const [name] = answered([key, also, ...textsOf(p)].join('\n// and\n'), () => {
       const written = text()
       wgsl = compile(written, stage)
       return [nameOf(written, stage)]
@@ -1159,7 +1194,7 @@ export async function glOver(
     extra(
       p,
       'cover',
-      () => toVulkan(p.sources[0], p.sources[1], new Set(), true).stages[1],
+      () => toVulkan(...textsOf(p), new Set(), true).stages[1],
       (wgsl) => wgsl.replace(/@location\(15\)( @interpolate\([^)]*\))?/, '@builtin(sample_mask)'),
     )
   let forNames: Names | undefined
@@ -1169,8 +1204,7 @@ export async function glOver(
       p,
       'bare ' + cast,
       () =>
-        toVulkan(p.sources[0], p.sources[1], new Set(cast), false, names().counts ? 'counted' : 'pulled')
-          .stages[0],
+        toVulkan(...textsOf(p), new Set(cast), false, names().counts ? 'counted' : 'pulled').stages[0],
       undefined,
       String(names().counts),
     )
@@ -1178,7 +1212,7 @@ export async function glOver(
     extra(
       p,
       'numbered ' + cast,
-      () => toVulkan(p.sources[0], p.sources[1], new Set(cast), false, 'numbered').stages[0],
+      () => toVulkan(...textsOf(p), new Set(cast), false, 'numbered').stages[0],
     )
   // For corners that the card has picked from a draw with copies (shows.ts).
   const takenStage = (p: Program, { layout, from }: Feed, shift?: number) => {
@@ -1199,13 +1233,11 @@ export async function glOver(
     return extra(
       p,
       'taken ' + shift + JSON.stringify([...reads]),
-      () =>
-        toVulkan(p.sources[0], p.sources[1], new Set(), false, undefined, true, { shift, reads })
-          .stages[0],
+      () => toVulkan(...textsOf(p), new Set(), false, undefined, true, { shift, reads }).stages[0],
     )
   }
   const vertexStage = (p: Program, cast: string[]) =>
-    extra(p, cast.join(), () => toVulkan(p.sources[0], p.sources[1], new Set(cast)).stages[0])
+    extra(p, cast.join(), () => toVulkan(...textsOf(p), new Set(cast)).stages[0])
 
   // ---------------------------------------------------------------- attributes
   const card = GPUBufferUsage
@@ -1565,7 +1597,38 @@ export async function glOver(
     }
     const type = typeOf(p.format, shadow)
     const { gpu: sampler } = samplerOf(p, shadow, type !== 'float' && type !== 'depth')
-    return (p.reads[+shadow] = { id: ++ids, view, sampler, type })
+    let read = p.known.find((r) => r.view === view && r.sampler === sampler)
+    if (!read) p.known.push((read = { id: ++ids, view, sampler, type }))
+    return (p.reads[+shadow] = read)
+  }
+  // While somebody walks, pictures come and go all the time, and some thirty groups a frame are
+  // made for them. Each takes room on the card until it is let go. So now and then all programs
+  // are gone through, a few in each frame: groups with a picture that is no more go, and those
+  // that were not asked for in a long time. Lists that repeat draws hold their own.
+  let round: { ids: Set<number>; left: Program[]; each: number } | undefined
+  let nextRound = 0
+  function forget() {
+    if (!round) {
+      if (epoch < nextRound) return
+      nextRound = epoch + (probe?.groups ?? groupRound)
+      const left = [...programs].filter(({ bounds }) => bounds)
+      round = { ids: gone, left, each: Math.ceil(left.length / 100) }
+      gone = new Set()
+    }
+    const { ids: dead, left, each } = round
+    for (const p of left.splice(-each)) p.bounds = prune(p.ways, dead)
+    if (!left.length) round = undefined
+  }
+  /** Returns how many are left. */
+  function prune(way: Way, dead: Set<number>): number {
+    if (way.bound && epoch - way.bound.used > groupRest) way.bound = undefined
+    let left = way.bound ? 1 : 0
+    for (const [id, next] of way.next) {
+      const some = dead.has(id) ? 0 : prune(next, dead)
+      if (some) left += some
+      else way.next.delete(id)
+    }
+    return left
   }
   // The pictures of a program that are bound at present.
   function boundOf(p: Program): Bound {
@@ -1589,10 +1652,9 @@ export async function glOver(
       if (!next) way.next.set(id, (next = { next: new Map() }))
       way = next
     }
-    if (way.bound) return way.bound
-    if (++p.bounds > 4000) {
-      p.bounds = 0
-      p.ways = { next: new Map() }
+    if (way.bound) {
+      way.bound.used = epoch
+      return way.bound
     }
     const reads = p.pictures.map(({ name, type, kind, shadow }) => {
       const t = units[p.units.get(name)!][kind]
@@ -1600,8 +1662,26 @@ export async function glOver(
         t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
       return readOf(fits ? t : blankOf(kind, type), shadow)
     })
+    return boundBy(p, reads)
+  }
+  /** The one group of a program for these pictures, also for draws that repeat. */
+  function boundBy(p: Program, reads: Read[]): Bound {
+    let way = p.ways
+    for (const { id } of reads) {
+      let next = way.next.get(id)
+      if (!next) way.next.set(id, (next = { next: new Map() }))
+      way = next
+    }
+    if (way.bound) {
+      way.bound.used = epoch
+      return way.bound
+    }
+    if (++p.bounds > 4000) {
+      p.bounds = 0
+      p.ways = { next: new Map() }
+    }
     const how = reads.map((r) => r.type + ',').join('')
-    return (way.bound = { how, howId: numberOf(how), group: groupOf(p, how, reads) })
+    return (way.bound = { how, howId: numberOf(how), group: groupOf(p, how, reads), used: epoch })
   }
   function groupOf(p: Program, how: string, reads: Read[]) {
     count.groups++
@@ -1991,7 +2071,7 @@ export async function glOver(
         if (reads.every(({ id }, i) => id === pictures[i].id)) return true
         if (reads.map((r) => r.type + ',').join('') !== how) return false
         reads.forEach(({ id }, i) => (pictures[i].id = id))
-        again.pictures = groupOf(p, how, reads)
+        again.pictures = boundBy(p, reads).group
         return true
       },
     }
@@ -2118,10 +2198,7 @@ export async function glOver(
         : { operation: op, srcFactor: name(s.blend[2 * i]), dstFactor: name(s.blend[2 * i + 1]) }
     }
     const writes = s.mask.reduce((n, m, i) => n + (m ? 1 << i : 0), 0)
-    const written = new Set(
-      [...p.sources[1].matchAll(/layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*out/g)].map((m) => +m[1]),
-    )
-    if (!written.size) written.add(0)
+    const written = p.writes
     const covers = samples > 1 && on.has(C.SAMPLE_ALPHA_TO_COVERAGE) && !!colors[0]
     const keepsOpacity = covers && channels(colors[0]!.picture.format) === 4
     const vertex =
@@ -2223,9 +2300,13 @@ export async function glOver(
     @fragment fn f(@builtin(position) p:vec4f)->@location(0) vec4f{let s=vec2i(textureDimensions(t));return vec4f(textureLoad(t,vec2i(i32(p.x),s.y-1-i32(p.y)),0).rgb,1.);}`,
   })
   let presenter: GPURenderPipeline | undefined
+  // What went to the card since the last picture, and what of older ones it still has to read.
+  let handed = 0,
+    unread = 0
   function present() {
     if (!encoder) return
     rest()
+    forget()
     if (shows && ground.color[0]?.picture.used === epoch) {
       presenter ??= device.createRenderPipeline({
         layout: 'auto',
@@ -2249,6 +2330,11 @@ export async function glOver(
       p.end()
     }
     submit()
+    if (!handed) return
+    const bytes = handed
+    handed = 0
+    unread += bytes
+    void queue.onSubmittedWorkDone().then(() => (unread -= bytes))
   }
 
   // ---------------------------------------------------------------- sending pictures
@@ -2354,9 +2440,11 @@ export async function glOver(
     if (isDepth(p.format)) return once('Depth cannot be sent from memory')
     // The browser sends all it is given, also what lies before the offset.
     const rows = rowsPerImage * (d - 1) + h
+    const part = bytes.subarray(offset, Math.min(bytes.length, offset + rows * bytesPerRow))
+    handed += part.byteLength
     queue.writeTexture(
       { texture: p.gpu!, mipLevel: level, origin },
-      bytes.subarray(offset, Math.min(bytes.length, offset + rows * bytesPerRow)),
+      part,
       { bytesPerRow, rowsPerImage },
       [w, h, d],
     )
@@ -2468,6 +2556,7 @@ export async function glOver(
     b.version = ++ids
     const size = data.byteLength
     if (at % 4) return once('A write that does not start on four bytes')
+    handed += size
     const even = size & ~3
     if (even) queue.writeBuffer(b.gpu!, at, data as Any, 0, even)
     if (size > even) {
@@ -2574,6 +2663,7 @@ export async function glOver(
       },
       /** Called once the present work is handed over. */
       after: (then: () => void) => void later.push(then),
+      behind: () => handed + unread,
       /** What the card calls a picture. It is taken to be read before the next draw. */
       textureOf(picture: WebGLTexture) {
         const p = picture as Picture
@@ -2955,9 +3045,9 @@ export async function glOver(
     vertexAttribIPointer: (i: number, size: number, type: number, stride: number, offset: number) =>
       pointer(i, size, type, false, stride, offset, true),
 
-    createShader: (type: number): Shader => ({ type, text: '' }),
-    shaderSource: (x: Shader, text: string) => void (x.text = text),
-    getShaderSource: (x: Shader) => x.text,
+    createShader: (type: number): Shader => ({ type, text: noText }),
+    shaderSource: (x: Shader, text: string) => void (x.text = texts.keep(text)),
+    getShaderSource: (x: Shader) => x.text.read(),
     compileShader: none,
     deleteShader: none,
     getShaderParameter: () => true,
@@ -2968,6 +3058,7 @@ export async function glOver(
         shaders: [],
         asked: new Map(),
         sources: [],
+        writes: new Set(),
         stages: new Map(),
         data: [],
         units: new Map(),
@@ -3024,7 +3115,7 @@ export async function glOver(
     deleteTexture(p: Picture | null) {
       if (!p?.gpu) return
       drop(p.gpu)
-      if (p.listed) renewed++
+      renew(p)
       p.gpu = undefined
       for (const u of units) for (const k in u) if (u[k] === p) u[k] = undefined
     },

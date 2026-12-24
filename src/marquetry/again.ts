@@ -505,7 +505,7 @@ export function againOn(device: GPUDevice) {
           numbers = more
         }
         program.data.forEach(({ i }, stage) => numbers.set(i, at[stage]))
-        kept.set(n, {
+        const one: Kept = {
           drawn,
           fields: fieldsOf(program),
           at,
@@ -516,10 +516,12 @@ export function againOn(device: GPUDevice) {
           watched: false,
           noted: frame,
           changed: [],
-        })
+        }
+        kept.set(n, one)
+        // Only its own numbers are new. All of them are some megabytes in a large scene.
+        touched.add(one)
         bundles[n % parts] = undefined
         watching = false
-        moved = true
       },
       /** What repeats all that was not drawn the usual way. */
       play(): Bundles[] {
