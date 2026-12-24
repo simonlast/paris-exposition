@@ -409,7 +409,20 @@ export function fineGLSL() {
     int near=metres<${f(reach[0])} ? 0 : metres<${f(reach[1])} ? 1 : 2;
     vec3 a=abs(n);
     int one=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
-    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,one,n[one]>0.,got)) return known;
+    for(int layer=near;layer<3;layer++) if(fineTile(layer,p,one,n[one]>0.,got)){
+      // The next layer takes over little by little, or a line would run along with the visitor.
+      float reached=near==0 ? ${f(reach[0])} : ${f(reach[1])},late=near==2||layer!=near ? 0. : smoothstep(.75*reached,reached,metres);
+      if(late>0.){
+        vec4 coarse;
+        vec3 way=fineWay;
+        for(int next=near+1;next<3;next++) if(fineTile(next,p,one,n[one]>0.,coarse)){
+          got=mix(got,coarse,late);
+          break;
+        }
+        fineWay=mix(way,fineWay,late);
+      }
+      return known;
+    }
     // A small face may only be stored for the way it looks next to that.
     a[one]=0.;
     int two=a.x>a.y&&a.x>a.z ? 0 : a.y>a.z ? 1 : 2;
