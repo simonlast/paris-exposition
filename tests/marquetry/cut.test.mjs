@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { beyond, clusters, cut, ready } from '../../src/marquetry/cut.ts'
+import { beyond, clusters, cut, fewest, ready } from '../../src/marquetry/cut.ts'
 import { chosen, measured } from '../../src/marquetry/measure.ts'
 
 await ready
@@ -346,4 +346,70 @@ test('A town far off keeps its houses in place, and walls and roofs their own li
   }
   assert.ok(parts.size >= 14, `${parts.size} of 16 parts`)
   assert.ok(wrong < 0.05 * all, `${((100 * wrong) / all).toFixed(1)} % is lit from elsewhere`)
+})
+
+test('Of a mass of leaves those go first that others hide, and a bunch holds whole leaves', () => {
+  let seed = 1
+  const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const position = [],
+    index = []
+  // Leaves all over a ball, laid like scales, and as many deep inside it.
+  const leaves = 1200
+  for (let i = 0; i < 2 * leaves; i++) {
+    const y = 1 - (2 * ((i % leaves) + 0.5)) / leaves,
+      turn = 2.39996 * (i % leaves),
+      flat = Math.sqrt(1 - y * y)
+    const out = [flat * Math.cos(turn), y, flat * Math.sin(turn)],
+      far = i < leaves ? 1 - 0.03 * roll() : 0.5
+    const long = Math.hypot(out[0], out[2]),
+      right = [-out[2] / long, 0, out[0] / long]
+    const up = [
+      out[1] * right[2] - out[2] * right[1],
+      out[2] * right[0] - out[0] * right[2],
+      out[0] * right[1] - out[1] * right[0],
+    ]
+    const first = position.length / 3
+    for (const [a, b] of [
+      [-0.1, 0],
+      [0, -0.1],
+      [0.1, 0],
+      [0, 0.1],
+    ])
+      position.push(...out.map((v, k) => far * v + a * right[k] + b * up[k]))
+    index.push(first, first + 1, first + 2, first, first + 2, first + 3)
+  }
+  const n = position.length / 3
+  const shape = clusters(
+    new Float32Array(position),
+    new Uint32Array(index),
+    new Float32Array(n),
+    [0],
+    [0],
+    true,
+    true,
+    undefined,
+    undefined,
+    fewest,
+  )
+  const leafOf = (v) => Math.floor((v < n ? v : shape.like[v - n]) / 4)
+  const errors = [...new Set(shape.steps.filter((_, i) => i % 5 === 4))].sort((a, b) => a - b)
+  const left = (most) => {
+    const found = new Set()
+    for (const i of chosen(shape, most))
+      for (let k = shape.first[i]; k < shape.first[i] + shape.count[i]; k++)
+        found.add(leafOf(shape.index[k]))
+    return [...found]
+  }
+  assert.equal(left(0).length, 2 * leaves)
+  // Every second one would be as many from outside as from inside.
+  const half = errors.map(left).find((some) => some.length <= 1.3 * leaves)
+  const outer = half.filter((leaf) => leaf < leaves).length
+  assert.ok(outer > 0.66 * half.length, `${outer} of ${half.length} leaves show`)
+  for (const i of chosen(shape, 0)) {
+    assert.ok(shape.count[i] <= 3 * 128)
+    const own = new Map()
+    for (let k = shape.first[i]; k < shape.first[i] + shape.count[i]; k++)
+      own.set(leafOf(shape.index[k]), (own.get(leafOf(shape.index[k])) ?? 0) + 1)
+    for (const corners of own.values()) assert.equal(corners, 6)
+  }
 })
