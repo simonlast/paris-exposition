@@ -27,14 +27,17 @@ const of = digest(JSON.stringify(places))
 // come behind it. So a list that is kept tells each shape by its mark as well.
 const marks = new Map(library.named().map(([mark, where]) => [where[0], mark]))
 function translated(steps) {
-  const found = steps.flatMap(([, some, mark]) => {
+  // Two marks may tell of one shape, which then needs the steps of both.
+  const found = new Map()
+  for (const [, some, mark] of steps) {
     const where = mark && library.where(mark)
-    if (!where) return []
+    if (!where) continue
     const { begin } = readPieces(library.at(where).head)
-    return some.every((s) => s + 1 < begin.length) ? [[where[0], some]] : []
-  })
-  say(`The list of the Mac is of other shapes. ${found.length} of its ${steps.length} are here.`)
-  return new Map(found).size === found.length && found.length > 0.9 * steps.length ? found : undefined
+    if (some.every((s) => s + 1 < begin.length))
+      found.set(where[0], [...new Set([...(found.get(where[0]) ?? []), ...some])].sort((a, b) => a - b))
+  }
+  say(`The list of the Mac is of other shapes. ${found.size} of its ${steps.length} are here.`)
+  return found.size > 0.9 * steps.length ? [...found] : undefined
 }
 // Without a list a visitor waits several seconds longer, and nothing else tells.
 function missing(why) {
