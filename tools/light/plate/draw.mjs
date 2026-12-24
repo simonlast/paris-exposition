@@ -1,8 +1,9 @@
 // Draws photographs with the page and notes for every dot how far it is, whether it is a leaf
 // how the page shades that leaf and what it draws ready lit. trace.py starts its rays from there.
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
+// --missing leaves out what is drawn already, to go on after the browser was lost.
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/matches.ts'
 import { openStage, tidy } from '../../stage.mjs'
@@ -27,7 +28,9 @@ mkdirSync(folder, { recursive: true })
 const patches = {
   'src/renderer/contact.ts': [
     'renderer.render(quad, screen)',
-    'renderer.render(quad, screen);globalThis.drawn={renderer,target,shade,quad,screen}',
+    'renderer.render(quad, screen);globalThis.drawn={renderer,target,shade,quad,screen};globalThis.last={renderer,mesh:quad,screen}',
+    'renderer.render(sheet, screen)',
+    'renderer.render(sheet, screen);globalThis.last={renderer,mesh:sheet,screen}',
   ],
   'src/world.ts': ['const stops = lens', 'globalThis.air=air;const stops = lens'],
   // Below minus one, a finish tells how much it glows by itself, and below that which way it
@@ -61,9 +64,11 @@ const { page, close } = await openStage({
       transform(code, id) {
         const file = Object.keys(patches).find((f) => id.endsWith(f))
         if (!file) return
-        const [from, to] = patches[file]
-        if (!code.includes(from)) throw new Error('nothing to hand out in ' + file)
-        return code.replace(from, to)
+        for (let i = 0; i < patches[file].length; i += 2) {
+          if (!code.includes(patches[file][i])) throw new Error('nothing to hand out in ' + file)
+          code = code.replace(patches[file][i], patches[file][i + 1])
+        }
+        return code
       },
     },
   ],
@@ -93,6 +98,36 @@ await page.evaluate(async () => {
 await settled()
 const said = () => Math.round(process.uptime()) + ' s'
 console.log('open', said())
+// The finished picture, read from a texture of its own. After some minutes the canvas of a
+// hosted Mac gives nothing but black.
+const finished = async (view) => {
+  const url = await page.evaluate(
+    ([v, l]) => {
+      window.locate(v, l)
+      const { renderer, mesh, screen } = globalThis.last
+      const { drawingBufferWidth: w, drawingBufferHeight: h } = renderer.getContext()
+      const out = new globalThis.drawn.target.constructor(w, h, { type: 1015, depthBuffer: false })
+      renderer.setRenderTarget(out)
+      renderer.render(mesh, screen)
+      const all = new Float32Array(w * h * 4)
+      renderer.readRenderTargetPixels(out, 0, 0, w, h, all)
+      renderer.setRenderTarget(null)
+      out.dispose()
+      const sheet = Object.assign(document.createElement('canvas'), { width: w, height: h })
+      const image = new ImageData(w, h)
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w * 4; x++) {
+          const c = Math.max(0, Math.min(1, all[(h - 1 - y) * w * 4 + x]))
+          image.data[y * w * 4 + x] =
+            x % 4 === 3 ? 255 : 255 * (c < 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055)
+        }
+      sheet.getContext('2d').putImageData(image, 0, 0)
+      return sheet.toDataURL('image/jpeg', 0.92)
+    },
+    [view, size],
+  )
+  return Buffer.from(url.split(',')[1], 'base64')
+}
 async function plate(id) {
   const view = { ...comparisonViews.find((m) => m.id === id), flat: true }
   const draw = () => page.evaluate(([v, l]) => void window.locate(v, l), [view, size])
@@ -104,14 +139,12 @@ async function plate(id) {
     before = now
   }
   if (picture) {
-    const { picture: url } = await page.evaluate(([v, l]) => window.locate(v, l), [view, size])
-    writeFileSync(join(folder, id + '.jpg'), Buffer.from(url.split(',')[1], 'base64'))
+    writeFileSync(join(folder, id + '.jpg'), await finished(view))
     console.log(id, said())
     return
   }
   // As it is without light of its own, to judge the new one against.
-  const { picture: before } = await page.evaluate(([v, l]) => window.locate(v, l), [view, size])
-  writeFileSync(join(folder, id + '-before.jpg'), Buffer.from(before.split(',')[1], 'base64'))
+  writeFileSync(join(folder, id + '-before.jpg'), await finished(view))
   const parts = {}
   // The first three are read from one drawing.
   for (const [name, smoke, which, again] of [
@@ -190,6 +223,11 @@ async function plate(id) {
       aa += fine[i] ** 2
       ab += fine[i] * far[i + 1]
     }
+  // Now and then a hosted Mac hands out an empty picture. It counts as not drawn.
+  if (!n) {
+    empty++
+    throw new Error('nothing was drawn')
+  }
   const slope = (n * ab - a * b) / (n * aa - a * a),
     start = (b - slope * a) / n
   // How it faces, to the right, up and towards the eye, and then its paint.
@@ -225,9 +263,14 @@ async function plate(id) {
   console.log(id, w, h, said())
 }
 await tidy(page)
+let empty = 0
 for (const id of ids) {
+  if (args.includes('--missing') && existsSync(join(folder, id + (picture ? '.jpg' : '.dots')))) continue
   // One photograph that fails must not cost the others of a long run.
   await plate(id).catch((e) => console.error(id, 'failed:', e.message))
-  await tidy(page)
+  if (page.isClosed()) process.exit(1)
+  await tidy(page).catch(() => process.exit(1))
 }
 await close()
+// With --missing another start draws those again.
+if (empty) process.exitCode = 1
