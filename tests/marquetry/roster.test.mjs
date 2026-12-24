@@ -31,3 +31,12 @@ test('all who watch one property hear of it, and each object keeps its own value
   assert.equal(a.visible, false)
   assert.equal(b.visible, true)
 })
+
+test('an object that had the property before it could be watched tells of it too', () => {
+  const old = { visible: true }
+  const heard = []
+  watch(old, 'visible', (before) => heard.push(before))
+  old.visible = false
+  assert.deepEqual(heard, [true])
+  assert.equal(old.visible, false)
+})

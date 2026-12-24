@@ -1,4 +1,4 @@
-import type * as T from 'three'
+import * as T from 'three'
 
 // Which things may show at all, before anybody asks where they stand. A thing shows if it
 // and all it hangs from are visible and it is on a layer of the camera. That hangs on
@@ -22,15 +22,15 @@ export type Roll = {
 }
 
 type Tell = (before: unknown) => void
-// One way in and out for each name, the same for all objects. With ways of its own an object
-// is laid out by itself, which takes over a kilobyte for each of tens of thousands.
-const ways = new Map<string, { value: symbol; tells: symbol; way: PropertyDescriptor }>()
+type Any = Record<symbol, unknown>
+type Way = { value: symbol; tells: symbol; way: PropertyDescriptor & ThisType<Any> }
+// One way in and out for each name, the same for all objects.
+const ways = new Map<string, Way>()
 function wayOf(name: string) {
   let known = ways.get(name)
   if (known) return known
   const [value, tells] = [Symbol(name), Symbol('who hears of ' + name)]
-  type Any = Record<symbol, unknown>
-  const way: PropertyDescriptor & ThisType<Any> = {
+  const way: Way['way'] = {
     configurable: true,
     enumerable: true,
     get() {
@@ -39,21 +39,30 @@ function wayOf(name: string) {
     set(next) {
       const was = this[value]
       this[value] = next
-      if (next !== was) for (const tell of this[tells] as Tell[]) tell(was)
+      const all = this[tells] as Tell[] | undefined
+      if (all && next !== was) for (const tell of all) tell(was)
     },
   }
   ways.set(name, (known = { value, tells, way }))
   return known
 }
+// An object whose own property is made into a watched one is laid out by itself from then on:
+// over a kilobyte for each of tens of thousands, and slower to read. So the way in is there
+// before any object is, and all of them keep the layout they share.
+Object.defineProperty(T.Object3D.prototype, 'visible', wayOf('visible').way)
+Object.defineProperty(T.Layers.prototype, 'mask', wayOf('mask').way)
 
 // Have a property tell when it is given another value. Several may watch one object.
 export function watch<K extends string>(of: Record<K, unknown>, name: K, tell: Tell) {
   const { value, tells, way } = wayOf(name)
-  const own = of as Record<symbol, unknown>
+  const own = of as Any
   if (own[tells]) return void (own[tells] as Tell[]).push(tell)
-  own[value] = of[name]
+  // Made before, or of another kind.
+  if (Object.hasOwn(of, name)) {
+    own[value] = of[name]
+    Object.defineProperty(of, name, way)
+  }
   own[tells] = [tell]
-  Object.defineProperty(of, name, way)
 }
 
 export function roster() {
