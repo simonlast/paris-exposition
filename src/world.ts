@@ -1002,6 +1002,11 @@ export async function world(
   /** Whether nothing in view and no shadow still waits for finer shapes. */
   const resting = () => !siteWaits && !rough()
   /**
+   * Whether nothing in view is on its way. Some of it may still be coarser than wanted and stay
+   * so for good, for which nobody should wait.
+   */
+  const calm = () => !siteWaits && !!joined?.told() && !joined.told()!.missed
+  /**
    * Finishes the large shadow map where it falls into the photograph drawn last, without drawing
    * that again. In software each square takes ten seconds and more, and the fair has 64.
    */
@@ -1059,6 +1064,7 @@ export async function world(
     /** Whether the photograph's view drawn last is ready to be seen. */
     shown: () => shown,
     resting,
+    calm,
     shades,
     shade,
     traced,

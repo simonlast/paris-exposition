@@ -348,6 +348,8 @@ window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
   renderTime = -1e4,
+  // When the scene's own clock, which moves its clouds, started.
+  begun = 0,
   // Frames since the photograph is there and the ring turns beside it.
   rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
@@ -380,7 +382,7 @@ function frame(time: number) {
       // The first picture of a place can hold the page. Both have to be on the screen by then.
       rings = waits && plates.there() ? rings + 1 : 0
       if (waits && rings < 3) dirty = true
-      else draw(view, motion ? time : 0, matched, matched && plates.crop(), zoom)
+      else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
         // Most go on to the next one.
@@ -596,13 +598,16 @@ again(() => import('./world'))
     const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
     if (round) {
       // It changes over once the scene has what is to be seen this way, or somebody wants to go.
-      const until = performance.now() + 3000
-      while (!goes() && performance.now() < until) {
-        scene(view, performance.now())
+      // The card tells what is missing a few pictures late, so it has to be calm for some.
+      const until = performance.now() + 800
+      for (let calm = 0; calm < 8 && !goes() && performance.now() < until;) {
+        scene(view, 0)
         await new Promise(requestAnimationFrame)
-        if (scene.resting()) break
+        calm = scene.calm() ? calm + 1 : 0
       }
       round.leave()
+      // The clouds go on from where they stand in the pictures.
+      begun = performance.now()
     }
     draw = scene
     frame(performance.now())
