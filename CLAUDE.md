@@ -55,4 +55,4 @@ Read these before you start. They are short.
 | `npm run notes` | Rebuild the photo notes for the site. `-- seen <ids>` confirms them, `-- due` lists what to reread |
 | `npm run sources` | Rebuild the source list and thumbnails |
 
-`node tools/matchScore.mjs A45530 --size=1400` draws one photo comparison to `.test/match-scores`. In a cloud container set `CHROME=/opt/pw-browsers/chromium`.
+`node tools/matchScore.mjs A45530 --size=1400` draws one photo comparison to `.test/match-scores`. In a cloud container set `CHROME=/opt/pw-browsers/chromium`. The first run there takes some six minutes, the next ones about two, as a browser stays open with its shaders ready. It ends after half an hour without work. Before a bake or another heavy job, end it with `node tools/stage.mjs --stop`. New tools that draw open the scene with `openStage` ([stage.mjs](tools/stage.mjs)).

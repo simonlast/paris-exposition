@@ -3,15 +3,13 @@
 //
 //   CHROME=/opt/pw-browsers/chromium node tools/tones/draw.mjs [ID …] [--part=0/20] [--size=900] [--out=.test/tones]
 //
-// In a cloud container the first view takes some six minutes and the next ones one to
-// two. .github/workflows/tones.yml draws all of them on twenty machines.
+// In a cloud container the first view takes some six minutes in the first run and two in
+// later ones (tools/stage.mjs), and each further view up to one. .github/workflows/tones.yml draws all of them on twenty machines.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { chromium } from 'playwright'
-import { createServer } from 'vite'
 import { comparisonViews } from '../../src/matches.ts'
+import { openStage, tidy } from '../stage.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) =>
@@ -42,10 +40,9 @@ const views = near(
 mkdirSync(out, { recursive: true })
 
 const spot = 'air.bind(scene, shelter, bounce)'
-const server = await createServer({
-  logLevel: 'silent',
-  server: { port: 5420 + part, host: '127.0.0.1', hmr: false, ws: false, watch: null },
-  cacheDir: join(tmpdir(), 'tones-' + part),
+const { page, close } = await openStage({
+  width: size + 100,
+  height: size + 100,
   plugins: [
     {
       name: 'tones',
@@ -58,28 +55,16 @@ const server = await createServer({
     },
   ],
 })
-await server.listen()
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-})
-const page = await browser.newPage({ viewport: { width: size + 100, height: size + 100 } })
-page.setDefaultTimeout(900000)
-page.on('pageerror', (e) => console.error(e.message))
 page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 600)))
-const url = server.resolvedUrls.local[0] + 'tones.html'
-await page.route(url, (r) =>
-  r.fulfill({ contentType: 'text/html', body: '<canvas id="view" style="display:block"></canvas>' }),
-)
-await page.goto(url)
 const table = await page.evaluate(async (size) => {
-  const canvas = document.querySelector('#view')
+  const canvas = window.view
   canvas.style.width = canvas.style.height = size + 'px'
   const { open, table } = await import('/tools/tones/page.js')
   window.tones = await open(canvas)
   return table
 }, size)
 writeFileSync(join(out, `finishes-${part}.json`), JSON.stringify(table, null, 1))
+await tidy(page)
 console.log('open')
 // Pictures and far parts are fetched when a view first comes near them.
 let asked = 0
@@ -105,5 +90,4 @@ for (const m of views) {
   writeFileSync(join(out, m.id + '.json'), JSON.stringify({ w, h, name: m.name }))
   console.log(m.id, m.name, Math.round((Date.now() - start) / 1000) + ' s')
 }
-await browser.close()
-await server.close()
+await close()
