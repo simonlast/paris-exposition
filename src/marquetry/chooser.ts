@@ -41,7 +41,7 @@ const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yi
 // What stands around the eye, out of view, only has to be so many times coarser than what is in
 // view, and with too little room it gives way before anything that is seen, in the same manner.
 const aside = 8
-const yieldsAside = 12
+const yieldsAside = 24
 const farAside = 8
 const asidely = (strain: number) => Math.max(strain, Math.min(farAside, strain ** yieldsAside))
 
@@ -1345,7 +1345,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       )
         return
       Object.assign(round, { eye, pairs: pairs.count, strain: store.strain, found: 0, plain: 0 })
-      round.near = Math.min(spare, store.strain)
+      // A round takes many frames, so it tells everything at once, or the view could only get
+      // finer again by a little for each.
+      round.near = store.strain
     }
     frame++
     tell(to.shown)
@@ -1369,7 +1371,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       }
       encoder.clearBuffer(needs)
     }
-    Object.assign(now, { from: () => needs, many: steps.count, floor: round.strain / round.near })
+    Object.assign(now, { from: () => needs, many: steps.count, floor: 1 })
     views.add(now)
     views.add(then)
     const end = Math.min(pairs.count, round.next + Math.max(65536, 64 * Math.ceil(pairs.count / 1024)))
@@ -1485,7 +1487,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       if (telling)
         for (let s = 0; s < many; s++) {
           const by = lists.filter((one) => step + s < one.many && got[one.at + step + s] > 1)
-          for (const one of by) one.bytes += shape.bytes[s]
+          for (const one of by) {
+            one.bytes += shape.bytes[s]
+            one.above[notchOf(got[one.at + step + s])] += shape.bytes[s]
+          }
           if (by.length === 1) by[0].alone += shape.bytes[s]
         }
       // What stands on a step needs it as well, though it may be out of view. Those come after it.
@@ -1498,14 +1503,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     if (reading.next < byStep.length) return
     wants = reading
-    if (telling) askers = lists.map(({ called, bytes, alone }) => ({ called, bytes, alone }))
+    if (telling)
+      askers = lists.map(({ called, bytes, alone, above }) => ({ called, bytes, alone, above }))
     asOf = reading.frame
     heard++
     reading = undefined
   }
   // Who needs how much, counted only once somebody wants to know.
   let telling = false,
-    askers: { called: string; bytes: number; alone: number }[] = []
+    askers: { called: string; bytes: number; alone: number; above: number[] }[] = []
   let asked = 0
   // Learn from the card what the views need: each as it was chosen last, all at one moment.
   let heard = 0,
@@ -1518,7 +1524,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     | (Wants & {
         got?: Float32Array
         frame: number
-        lists: { at: number; many: number; called: string; bytes: number; alone: number }[]
+        lists: {
+          at: number
+          many: number
+          called: string
+          bytes: number
+          alone: number
+          above: number[]
+        }[]
         next: number
       })
     | undefined
@@ -1532,6 +1545,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       called,
       bytes: 0,
       alone: 0,
+      above: new Array<number>(notches + 1).fill(0),
     }))
     if (!size) return
     const back = make(4 * size, COPY_DST | MAP_READ)
