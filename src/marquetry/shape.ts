@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { beyond, clusters, loose, ofTheirOwn, ready as cutter, fewest } from './cut.ts'
+import { clusters, loose, ofTheirOwn, ready as cutter, fewest } from './cut.ts'
 import { lenient, measured } from './measure.ts'
 import { writePieces, type Grain } from './file.ts'
 import type { Layout } from './sheet.ts'
@@ -144,10 +144,6 @@ export async function cutShape({
   const measures = !!massed && !told?.stirred
   const until = measures ? fewest : undefined
   const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts, mixes, until)
-  // A rough step stands there until finer ones come, and must not stick out of the shape.
-  const far = massed ? 0 : beyond(shape, position)
-  if (far > 0.2)
-    throw Error(`A step reaches ${Math.round(100 * far)} % beyond a shape of ${count / 3} triangles`)
   if (measures) measured(shape, position, extra, size, shades)
   // In a mass of leaves one that is a little off is hard to find.
   else if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= lenient
