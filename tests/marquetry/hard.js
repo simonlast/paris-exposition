@@ -11,6 +11,7 @@ const wide = 480,
   high = 300
 const wait = () => new Promise((next) => setTimeout(next))
 
+export { open as openForTest }
 async function open(plain, size = {}, canvas = document.createElement('canvas'), again) {
   const world = again ?? valley({ trees: 30, grass: 800, houses: 3, walkers: 60, ...size })
   const shown = await stage(canvas, world, { plain, show: false, cut: (job) => cutShape(job) })

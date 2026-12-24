@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
-import { probe } from './switches.ts'
+import { dull, probe } from './switches.ts'
 import type { Repeats } from './again.ts'
 import {
   aim,
@@ -781,6 +781,8 @@ function formOf(first: T.BufferGeometry, names: string[], short: boolean) {
   }
   return g
 }
+/** Finishes that have a program to themselves, for timing. */
+const named = new WeakSet<T.Material>()
 /** Finds the pieces of a shape that was cut before. `places` has every matrix it stands with. */
 export type Find = (job: Job, places: () => number[]) => Ready | undefined
 type Places = (g: T.BufferGeometry) => number[]
@@ -1743,6 +1745,12 @@ export function* joining(
       const finish = finishOf(key, () =>
         finishFrom(material, table, copied, own, shared.get(key), sheet?.layout),
       )
+      // Finishes with the same shader share a program, and one colour is for one of them only.
+      if (dull.length && !named.has(finish)) {
+        named.add(finish)
+        const usual = finish.customProgramCacheKey.bind(finish)
+        finish.customProgramCacheKey = () => usual() + material.name
+      }
       let mesh = new T.Mesh(geometry, finish)
       if (copied) {
         const set = (mesh = new T.InstancedMesh(geometry, finish, 1))

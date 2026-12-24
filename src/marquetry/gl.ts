@@ -1,7 +1,7 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
-import { probe } from './switches.ts'
+import { dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, type Off, type Packing } from './blocks.ts'
 import { bench, type Code, type Ways } from './ahead.ts'
@@ -105,7 +105,8 @@ export type Card = {
   stays(balls: Balls): void
 }
 /** Four numbers for each copy: a centre in the world, and how far from it the copy reaches. */
-export type Balls = { at: Float32Array<ArrayBuffer>; version: number }
+/** Four numbers a copy. Of `at` only the first `used` numbers count, or all. */
+export type Balls = { at: Float32Array<ArrayBuffer>; version: number; used?: number }
 type Side = { picture: Picture; level: number; layer: number }
 type Frame = {
   color: (Side | undefined)[]
@@ -1961,7 +1962,7 @@ export async function glOver(
       }
       balls.set(list, one)
     }
-    if (one.version !== version) device.queue.writeBuffer(one.gpu, 0, at)
+    if (one.version !== version) device.queue.writeBuffer(one.gpu, 0, at, 0, list.used ?? at.length)
     one.version = version
     return one.gpu
   }
@@ -2933,6 +2934,15 @@ export async function glOver(
       changed = true
     }
   const none = () => {}
+  // For timing: finishes that are laid on in one colour, by the names of their materials.
+  const dulled = (text: string) => {
+    if (!dull.length || !text.includes('out highp vec4 pc_fragColor')) return text
+    const name = /^#define SHADER_NAME *(.*)$/m.exec(text)?.[1].trim() ?? ''
+    if (!dull.some((one) => one === 'all' || one === (name || 'unnamed'))) return text
+    console.info(`One colour: ${name || 'unnamed'}`)
+    const kept = text.replace(/\bvoid\s+main\s*\(\s*(?:void)?\s*\)/, 'void laidOn()')
+    return kept + '\nvoid main() { pc_fragColor = vec4(0.2, 0.3, 0.1, 1.0); }\n'
+  }
   const turn = (p: Picture, k: number, v: number) => {
     if (p.set[k] === v) return
     p.set[k] = v
@@ -3090,7 +3100,7 @@ export async function glOver(
       pointer(i, size, type, false, stride, offset, true),
 
     createShader: (type: number): Shader => ({ type, text: noText }),
-    shaderSource: (x: Shader, text: string) => void (x.text = texts.keep(text)),
+    shaderSource: (x: Shader, text: string) => void (x.text = texts.keep(dulled(text))),
     getShaderSource: (x: Shader) => x.text.read(),
     compileShader: none,
     deleteShader: none,

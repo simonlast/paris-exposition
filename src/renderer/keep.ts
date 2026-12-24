@@ -646,11 +646,18 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     }
     sharpen(unseen ? Infinity : Math.min(0.1, (now - drawn) / 1000))
     drawn = now
-    if (jobs.size || blurred.size) globalThis.dispatchEvent?.(new Event('picture'))
+    // One that is still on its way asks once it is there. Until then nothing changes.
+    if (blurred.size || [...jobs.values()].some(Boolean))
+      globalThis.dispatchEvent?.(new Event('picture'))
     const focal = (camera.projectionMatrix.elements[5] * height) / 2
     if (turn++ % 6 && !unseen) {
       // A still view is drawn once. Come back for what it lacks, also after a closer look.
-      if (lacks || starting.size || eye.distanceTo(last) > 0.01 || focal > 1.01 * near)
+      if (
+        (lacks && jobs.size < 6) ||
+        starting.size ||
+        eye.distanceTo(last) > 0.01 ||
+        focal > 1.01 * near
+      )
         globalThis.dispatchEvent?.(new Event('picture'))
       return
     }
