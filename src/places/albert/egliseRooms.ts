@@ -346,7 +346,7 @@ function chapels(f: Form) {
         })
         cut(
           f,
-          [0, step, w, 7.2],
+          [0, step - 0.03, w, 7.2],
           holes,
           0.12,
           (x, y) => shade * (0.86 + 0.02 * y) * worn(71 + i + s)(x, y),
