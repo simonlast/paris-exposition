@@ -66,7 +66,7 @@ declare module 'virtual:library' {
   /** What the view from the entrance needs, in one file (src/marquetry/first.ts), or an empty string. */
   export const first: string
   /** Where a list tells what the view needs (src/marquetry/places.ts). */
-  export const places: import('./marquetry/places').Place[]
+  export const places: import('../marquetry/places').Place[]
   /** The names of pictures that it needs in full. */
   export const pictures: string[]
 }
