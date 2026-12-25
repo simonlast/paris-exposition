@@ -78,6 +78,7 @@ import { again, unzip } from './arrive.ts'
 import { unzipBeside } from './beside.ts'
 import lightGrid from './bounceGrid.json' with { type: 'json' }
 import pools from './pools.json' with { type: 'json' }
+import streets from './streets.json' with { type: 'json' }
 import { owned } from './marquetry/handed.ts'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
@@ -303,11 +304,17 @@ export async function world(
   probe?.end()
   const reflectWindows = windowMirrors(
     scene,
-    shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
+    shopWindows(
+      scene,
+      finishes.secondaryGlass,
+      finishes.smudge,
+      finishes.daylight,
+      probe?.drawMirrors ? [] : streets.streets,
+    ),
   )
   const jets = fairJets()
   scene.add(...jets.meshes)
-  const aroundPools = poolPictures(scene, probe?.drawPools ? [] : poolsFrom(pools))
+  const aroundPools = poolPictures(scene, probe?.drawMirrors ? [] : poolsFrom(pools))
   await turn()
   await inTurns(drawingAlike(scene))
   probe?.begin('volumes wait')
@@ -528,21 +535,29 @@ export async function world(
       },
     })
   }
-  if (probe)
-    probe.pools = {
-      all: aroundPools.pools,
+  if (probe) {
+    const plant = (eye: T.Vector3, all: T.Frustum) => {
+      elsewhere = true
+      advanceTrees(0, eye, all, undefined, undefined, undefined, true)
+    }
+    probe.mirrors = {
+      pools: aroundPools.pools,
+      windows: reflectWindows.spots,
       renderer,
-      take(pool) {
+      takeWindow(half) {
         water.material.uniforms.indirect.value = true
-        const plant = (eye: T.Vector3, all: T.Frustum) => {
-          elsewhere = true
-          advanceTrees(0, eye, all, undefined, undefined, undefined, true)
-        }
+        const picture = reflectWindows.take(renderer, plant, half)
+        water.material.uniforms.indirect.value = false
+        return picture
+      },
+      takePool(pool) {
+        water.material.uniforms.indirect.value = true
         const picture = aroundPools.take({ renderer, scene, plant }, pool)
         water.material.uniforms.indirect.value = false
         return picture
       },
     }
+  }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
   let previousLight = ''

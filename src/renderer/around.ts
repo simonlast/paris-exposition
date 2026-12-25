@@ -484,7 +484,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       ({ seat: [x, y, z], light: by }) =>
         by === light && Math.hypot(x - spot.x, y - spot.y - lift, z - spot.z) < 0.01,
     )
-  const load = poolFiles(),
+  const load = poolFiles,
     strips = stripCopier(sheet.geometry)
   const letGo = (of?: Strips) => of?.forEach(({ sight, far }) => (sight.close(), far.close()))
   function hold(slot: number, pool: Water, light: string) {
@@ -942,7 +942,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       for (const own of held) if (own && !own.taken) own.parts = 0
     },
     /**
-     * Draws the pictures of one pool at once, for tools/makePools.mjs. They lie at the bottom of
+     * Draws the pictures of one pool at once, for tools/makeMirrors.mjs. They lie at the bottom of
      * the texture returned.
      */
     take({ renderer, scene, plant }: Pick<AroundUpdate, 'renderer' | 'scene' | 'plant'>, pool: Water) {

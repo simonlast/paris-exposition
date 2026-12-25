@@ -45,12 +45,17 @@ export interface RenderProbe extends Switches {
   spread?: boolean
   // The drawing of what stands still, once it is joined.
   joined?: ReturnType<typeof import('./joined.ts').joinParts>
-  // Leaves the pictures round pools that were taken ahead, and draws them as one comes near.
-  drawPools?: boolean
-  // Draws what stands round a pool, for tools/makePools.mjs.
-  pools?: {
-    all: import('./around.ts').Water[]
-    take(
+  // Leaves the pictures that were taken ahead for pools and windows, and draws them on the way.
+  drawMirrors?: boolean
+  // Takes those pictures, for tools/makeMirrors.mjs.
+  mirrors?: {
+    pools: import('./around.ts').Water[]
+    windows: ReturnType<typeof import('./opposite.ts').oppositePictures>['spots']
+    /** The left half of window n is 2 n, the right one 2 n + 1. */
+    takeWindow(
+      half: number,
+    ): ReturnType<ReturnType<typeof import('./opposite.ts').oppositePictures>['place']>
+    takePool(
       pool: import('./around.ts').Water,
     ): ReturnType<ReturnType<typeof import('./around.ts').poolPictures>['take']>
     renderer: import('three').WebGLRenderer

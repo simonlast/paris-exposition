@@ -2,7 +2,7 @@ import * as T from 'three'
 import { reflectedCity } from '../kit.ts'
 import { reflectedGround } from '../ground.ts'
 import { reflectedRow } from './detail.ts'
-import { oppositeGLSL, oppositePictures } from './opposite.ts'
+import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
 import { takePanes } from './panes.ts'
 import { renderStatic } from './staticBatches.ts'
@@ -50,9 +50,10 @@ const stepped = 0.6
 const least = 5
 // Pixels across, from which a window begins to show a mirror of its own, and from which it
 // shows nothing else. Below that it takes the picture of the street that its neighbours share.
-const own = [36, 72]
+// Clear glass sends back so little that this can hardly be told from a mirror until it is large.
+const own = { clear: [240, 360], coat: [36, 72] }
 // From here on it gets its first one as soon as a large window does.
-const plain = 160
+const plain = { clear: 360, coat: 160 }
 // A picture this many pixels behind beside an edge is worse than that of the street.
 const outlived = 40
 // Frames from one small mirror to the next while the eye moves, and to the next picture of
@@ -287,9 +288,15 @@ function withSpots(shape: T.BufferGeometry, panes: Pane[]) {
 // Sort every pane of a scene into planes, once it is built. `glass` is the
 // material that shops give their panes. A mesh marked `shopGlass` joins them,
 // whether it holds one pane an instance or many sheets in one shape.
-export function shopWindows(scene: T.Scene, glass: T.Material, surface: T.Texture, daylight: T.Color) {
+export function shopWindows(
+  scene: T.Scene,
+  glass: T.Material,
+  surface: T.Texture,
+  daylight: T.Color,
+  streets: TakenStreet[] = [],
+) {
   const sheets: Sheet[] = []
-  const street = oppositePictures()
+  const street = oppositePictures(streets)
   const taken = scene.children.flatMap((o) =>
     o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && o.userData.shopGlass ? takePanes(o) : [],
   )
@@ -722,9 +729,11 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
       const { shown, trust } = s.material.uniforms
+      const glassy = s.coat ? 'coat' : 'clear',
+        [begins, alone] = own[glassy]
       shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, 2.4 * least)
       if (across < least && !still) continue
-      const most = still ? 1 : T.MathUtils.smoothstep(across, own[0], own[1])
+      const most = still ? 1 : T.MathUtils.smoothstep(across, begins, alone)
       if (most < 1) ask(panes)
       if (!most) {
         trust.value = s.trust = 0
@@ -754,7 +763,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       s.trust = small ? T.MathUtils.clamp(s.trust + (holds ? 0.1 : -0.1), 0, 1) : 1
       if (!fresh) s.trust = 0
       // Above 1 it never asks for the street, not even where its picture ends.
-      trust.value = !small && whole ? 2 : Math.min(most, s.trust)
+      trust.value = !small && whole && most === 1 ? 2 : Math.min(most, s.trust)
       if (small && s.trust < 1) {
         dull = true
         if (most === 1) ask(panes)
@@ -779,7 +788,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         small,
         box: part,
         pixels: w * h,
-        must: still || !small || (!fresh && across > plain),
+        must: still || !small || (!fresh && across > plain[glassy]),
         wrong: fresh ? parted + 20 * turned + (s.stale ? 1 : 0) + (whole ? 0 : 100) : 1e3,
         parts,
         panes: drawn,
@@ -795,6 +804,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     // One small thing at a time, unless the eye rests.
     let room = opening || still ? 0 : rests ? 2 : 1
     const crowded = must.length > 0 && !rests
+    if (!still) street.ask(light, from, frame)
     const next = still ? undefined : street.due(light, from)
     if (
       next !== undefined &&
@@ -810,7 +820,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     else due = must
     if (due.length > must.length) since.mirror = 0
     const fading = street.settle(light)
-    left = dull || fading || next !== undefined || due.length < jobs.length
+    left = dull || fading || next !== undefined || street.coming() || due.length < jobs.length
     // One picture now and then, and none that would only be a better one.
     if (landing && !still) {
       const first = due.find(({ s }) => s.light !== light)
@@ -885,6 +895,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       paneMasks.delete(mirror)
       street.draw(renderer, scene, mirror, half, light)
     }
+    street.takeIn(renderer, mirror)
     half = undefined
     due = []
     return left
@@ -894,7 +905,20 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     for (const s of sheets) s.stale = true
     street.renew()
   }
-  return Object.assign(reflect, { plan, renew })
+  /** The street of one half as its file has it, for tools/makeMirrors.mjs. */
+  const take = (
+    renderer: T.WebGLRenderer,
+    plant: (eye: T.Vector3, frustum: T.Frustum) => void,
+    id: number,
+  ) => {
+    street.aim(id, mirror)
+    clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+    plant(mirror.position, new T.Frustum().setFromProjectionMatrix(clip))
+    paneMasks.delete(mirror)
+    street.draw(renderer, scene, mirror, id, 'walk')
+    return street.place(id)
+  }
+  return Object.assign(reflect, { plan, renew, take, spots: street.spots })
 }
 // How far past the screen a mirror is drawn, in halves of the screen.
 const ahead = new T.Vector2(0.3, 0.12),

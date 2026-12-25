@@ -1,10 +1,9 @@
 import * as T from 'three'
-import type { Answer, Ask } from './poolFiles.worker.ts'
+import { fetchPictures, filesOf } from './mirrorFiles.ts'
 
-// Pictures of what stands round a pool, taken when the site was built (tools/makePools.mjs), so
+// Pictures of what stands round a pool, taken when the site was built (tools/makeMirrors.mjs), so
 // that a walk past it draws nothing for its mirror. One holds the light, one the distances. Both
-// come in strips, and each frame puts one of them on the card. src/pools.json names the files,
-// which lie at the home of the shapes. A file is named by what is in it.
+// come in strips, and each frame puts one of them on the card. src/pools.json names the files.
 
 export type TakenPool = {
   /** The point just above the water from which they were taken. */
@@ -16,25 +15,18 @@ export type TakenPool = {
 }
 export type Strips = { sight: ImageBitmap; far: ImageBitmap }[]
 
-/** What src/pools.json says, for a page of this address. */
-export function poolsFrom({
-  home,
+/** What src/pools.json says. */
+export const poolsFrom = ({
   pools,
 }: {
-  home: string
   pools: { seat: number[]; light: string; sight: string; far: string }[]
-}): TakenPool[] {
-  // The home answers only to the site's own address. Elsewhere tools/lightHome.mjs hands them on.
-  const away = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-  const from = (name: string) =>
-    new URL(name + '.webp', new URL(away ? './pools/home/' : home, location.href)).href
-  return pools.map(({ seat, light, sight, far }) => ({
+}): TakenPool[] =>
+  pools.map(({ seat, light, sight, far }) => ({
     seat: seat as TakenPool['seat'],
     light,
-    sight: from(sight),
-    far: from(far),
+    sight: filesOf(sight),
+    far: filesOf(far),
   }))
-}
 
 /** Rows of a strip. */
 export const strip = 128
@@ -63,27 +55,8 @@ export const poolCode = `
   }`
 
 /** Fetches and unpacks them beside the page. */
-export function poolFiles() {
-  let worker: Worker | undefined,
-    asked = 0
-  const waiting = new Map<number, (strips?: Strips) => void>()
-  return ({ sight, far }: TakenPool) =>
-    new Promise<Strips>((done, fail) => {
-      if (!worker) {
-        worker = new Worker(new URL('./poolFiles.worker.ts', import.meta.url), { type: 'module' })
-        worker.onmessage = ({ data: { id, strips } }: MessageEvent<Answer>) => {
-          waiting.get(id)?.(strips)
-          waiting.delete(id)
-        }
-      }
-      const id = asked++
-      waiting.set(id, (strips) =>
-        strips ? done(strips) : fail(Error('The pictures of a pool are missing')),
-      )
-      const from = (url: string) => new URL(url, location.href).href
-      worker.postMessage({ id, sight: from(sight), far: from(far), strip } satisfies Ask)
-    })
-}
+export const poolFiles = async ({ sight, far }: TakenPool): Promise<Strips> =>
+  (await fetchPictures([sight, far], strip)).map(([sight, far]) => ({ sight, far }))
 
 /** Puts strips on the card and copies them to where the water reads them. */
 export function stripCopier(shape: T.BufferGeometry) {
