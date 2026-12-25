@@ -1,0 +1,176 @@
+import { perFlat, perPatch, samplesIn, type Flats, type Places } from '../marquetry/samples.ts'
+import { pageSize, type Page, type Tile } from '../marquetry/coats.ts'
+
+// The files of the light that every surface keeps for itself (docs/light-on-surfaces.md). A file is
+// a list in JSON, how long that is before it, and numbers behind it. tools/light/surfaces writes them.
+
+/** Patches as first and count, one run after the other. */
+type Runs = number[]
+export const patchesOf = (runs: Runs) => {
+  const out = new Uint32Array(runs.reduce((sum, v, i) => sum + (i % 2 ? v : 0), 0))
+  let to = 0
+  for (let i = 0; i < runs.length; i += 2) for (let k = 0; k < runs[i + 1]; k++) out[to++] = runs[i] + k
+  return out
+}
+
+/** What the first file says of each shape. */
+export type Told = {
+  /** What it is known by (library.ts). */
+  mark: { name: string; numbers: number[] }
+  many: number
+  /** How many metres one is along each axis. */
+  size: number[]
+  /** Between these its places are counted, in its own space. */
+  low: number[]
+  high: number[]
+  /** How many flat faces it has. */
+  faces: number
+  copies: number
+  /** The file with all its samples, for a shape that stands more than once. */
+  shared?: Span
+}
+/** A file, and where in it. */
+export type Span = [file: number, from: number, to: number]
+export type Start = {
+  shapes: Told[]
+  /** How large a cell is for each fineness, in metres, and the corner that cells are counted from. */
+  sides: number[]
+  origin: number[]
+  /** Fineness 0 has a spot each 5 cm, and each further one has them twice as far apart. */
+  cells: [fineness: number, x: number, z: number, ...Span][]
+  files: string[]
+}
+
+export type Cell = {
+  /** Where the samples of shapes lie that stand only once. */
+  places: [shape: number, level: number, patches: Runs, space: number][]
+  words: [copy: number, level: number, patches: Runs][]
+  /** Flat faces of shapes whose tiles are here. */
+  faces: [shape: number, faces: number[]][]
+  pages: number
+  masks: number
+  /** `mask` is below nought if it has none. */
+  tiles: [
+    copy: number,
+    face: number,
+    level: number,
+    x: number,
+    y: number,
+    page: number,
+    left: number,
+    top: number,
+    mask: number,
+    maskLeft: number,
+    maskTop: number,
+  ][]
+  /** Shapes that stand more than once, whose samples lie in files of their own. */
+  shared: [shape: number, level: number][]
+}
+
+/** The list a file begins with, and the numbers behind it. */
+export function opened<Head>(file: Uint8Array<ArrayBuffer>) {
+  const long = new DataView(file.buffer, file.byteOffset).getUint32(0, true)
+  const head = JSON.parse(new TextDecoder().decode(file.subarray(4, 4 + long))) as Head
+  let at = 8 * Math.ceil((4 + long) / 8)
+  // Copied, so that each can go its own way.
+  const take = (bytes: number) => file.slice(at, (at += bytes)).buffer
+  return { head, take }
+}
+
+/** Places and ways of samples, 8 bytes each. */
+export function placesFrom(bytes: ArrayBuffer, { low, high }: Pick<Told, 'low' | 'high'>) {
+  const shorts = new Uint16Array(bytes),
+    turns = new Int8Array(bytes)
+  const many = bytes.byteLength / 8
+  const places = new Float32Array(3 * many),
+    ways = new Float32Array(3 * many)
+  for (let i = 0; i < many; i++) {
+    for (let k = 0; k < 3; k++)
+      places[3 * i + k] = low[k] + (shorts[4 * i + k] / 65535) * (high[k] - low[k])
+    // The way on the eight sides of a die laid flat.
+    let x = turns[8 * i + 6] / 127,
+      y = turns[8 * i + 7] / 127
+    const z = 1 - Math.abs(x) - Math.abs(y)
+    if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)]
+    const long = Math.hypot(x, y, z) || 1
+    ways.set([x / long, y / long, z / long], 3 * i)
+  }
+  return { places, ways }
+}
+/** How many samples some patches have. */
+export const countIn = (many: number, patches: Uint32Array, level: number) =>
+  patches.reduce((sum, patch) => sum + samplesIn(many, patch, level), 0)
+
+// Every number is told by how much it differs from the one to the left, which packs well.
+function undone(bytes: Uint8Array, side: number, channels: number) {
+  const out = new Uint8Array(bytes.length)
+  let from = 0
+  for (let c = 0; c < channels; c++)
+    for (let y = 0; y < side; y++) {
+      let last = y ? out[(y - 1) * side * channels + c] : 0
+      for (let x = 0; x < side; x++)
+        out[(y * side + x) * channels + c] = last = (last + bytes[from++]) & 255
+    }
+  return out
+}
+
+export type Learnt = { shape: number; places: Places }
+export type Worn = { copy: number; level: number; patches: Uint32Array; words: Uint32Array }
+export type Faced = { shape: number; flats: Flats }
+/** Pages and masks of a tile are counted within the cell. */
+export type Come = {
+  places: Learnt[]
+  worn: Worn[]
+  faces: Faced[]
+  pages: Page[]
+  masks: Uint8Array<ArrayBuffer>[]
+  tiles: Tile[]
+  shared: Cell['shared']
+}
+
+/** Reads a cell. */
+export function readCell(
+  file: Uint8Array<ArrayBuffer>,
+  shapes: Told[],
+  manyOf: (copy: number) => number,
+): Come {
+  const { head, take } = opened<Cell>(file)
+  const places = head.places.map(([shape, level, runs, space]): Learnt => {
+    const patches = patchesOf(runs)
+    const told = shapes[shape]
+    const lies = placesFrom(take(8 * countIn(told.many, patches, level)), told)
+    return { shape, places: { level, patches, ...lies, space } }
+  })
+  const worn = head.words.map(([copy, level, runs]): Worn => {
+    const patches = patchesOf(runs)
+    const words = new Uint32Array(take(8 * countIn(manyOf(copy), patches, level)))
+    return { copy, level, patches, words }
+  })
+  const faces = head.faces.map(([shape, ids]): Faced => {
+    const numbers = new Float32Array(take(4 * perFlat * ids.length))
+    return { shape, flats: { ids, numbers } }
+  })
+  const picture = (side: number, channels: number) =>
+    undone(new Uint8Array(take(channels * side ** 2)), side, channels)
+  const pages = Array.from({ length: head.pages }, (): Page => {
+    const one = picture(pageSize, 4)
+    return { one, two: picture(pageSize, 4) }
+  })
+  const masks = Array.from({ length: head.masks }, () => picture(4 * pageSize, 1))
+  const tiles = head.tiles.map(
+    ([copy, face, level, x, y, page, left, top, mask, maskLeft, maskTop]): Tile => ({
+      ...{ copy, face, level, x, y, page, at: [left, top] },
+      ...(mask >= 0 && { mask, maskAt: [maskLeft, maskTop] }),
+    }),
+  )
+  return { places, worn, faces, pages, masks, tiles, shared: head.shared }
+}
+/** All samples of a shape that stands more than once, at every level but the coarsest. */
+export function readShared(file: Uint8Array<ArrayBuffer>, shape: number, told: Told) {
+  const { head, take } = opened<{ space: number }>(file)
+  const patches = Uint32Array.from({ length: Math.ceil(told.many / perPatch) }, (_, i) => i)
+  return [0, 1, 2, 3].map((level): Learnt => {
+    const lies = placesFrom(take(8 * countIn(told.many, patches, level)), told)
+    return { shape, places: { level, patches, ...lies, space: head.space * 2 ** level } }
+  })
+}

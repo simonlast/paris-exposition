@@ -227,7 +227,7 @@ export function storeOf(
     /** Bytes of what nobody needs just now that can stay beside what is needed. */
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around),
     /** Whether anything asked for has not come. */
-    waits: () => asked.length + came.length + away > 0,
+    waits: () => asked.length + came.length + fresh.length + away > 0,
   }
   let calls = 0,
     strained = 0,
@@ -424,7 +424,7 @@ export function storeOf(
   }
   // What the vertices of a step mix by now, all in a row.
   function mixed(shape: Inner, s: number, words: Uint32Array) {
-    if (shape.gone) return
+    if (shape.gone || !words.length) return
     const many = shape.top.length
     const [from, to] = s < 0 ? [0, many] : [shape.begin[s], shape.begin[s + 1]]
     if (s >= 0 && shape.state[s] !== 2) {
@@ -447,12 +447,24 @@ export function storeOf(
     }
     store.sent += words.byteLength
   }
-  /** Finds anew what all that is there of a shape mixes, once there are other samples. */
+  // What was found and is not on the card yet.
+  type Fresh = { shape: Inner; step: number; words: Uint32Array; done?: () => void }
+  let fresh: Fresh[] = []
+  /**
+   * Finds anew what all that is there of a shape mixes, once there are other samples. Over when all
+   * of it is on the card.
+   */
   function mixAgain(shape: Shape) {
     const mine = shape as Inner
+    const { mixes } = mine.source
+    if (!mixes) return Promise.resolve()
     const steps = [-1]
     mine.state.forEach((state, s) => state && steps.push(s))
-    mine.source.mixes?.again(steps, (s, words) => mixed(mine, s, words))
+    return new Promise<void>((done) => {
+      mixes.again(steps, (step, words) => fresh.push({ shape: mine, step, words }))
+      // The answers come in the order of the questions.
+      mixes.over(() => fresh.push({ shape: mine, step: -1, words: new Uint32Array(0), done }))
+    })
   }
   // The card has them. Without a reader their corners are still read here.
   function giveBack({ source }: Inner, pieces: Piece[] | Parcel) {
@@ -709,6 +721,14 @@ export function storeOf(
         if (shape.here[s]) early.delete(name)
         else askUnder(shape, s, 1)
       }
+    // They only take the place of others, so they need no room.
+    let some = 0
+    while (some < fresh.length && store.sent - before < bytes / 2 && performance.now() < until) {
+      const { shape, step, words, done } = fresh[some++]
+      mixed(shape, step, words)
+      done?.()
+    }
+    fresh.splice(0, some)
     asked.sort((a, b) => a.by - b.by)
     came.sort((a, b) => a.by - b.by)
     while ((came.length || (asked.length && away < atOnce)) && store.sent - before < bytes && !full) {

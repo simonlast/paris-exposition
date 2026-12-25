@@ -1,5 +1,5 @@
 import type { Piece, Pieces } from './file.ts'
-import { mixer, type Places, type Sampled } from './samples.ts'
+import { mixer, type Flats, type Places, type Sampled } from './samples.ts'
 import type { Layout } from './sheet.ts'
 
 // What the corners of a shape mix (samples.ts), for whoever holds its pieces. Finer samples come as
@@ -9,8 +9,12 @@ export type Mixes = {
   /** Finer samples of some patches. `name` is what `forget` knows them by. */
   learn(places: Places, name: string): void
   forget(name: string): void
+  /** Flat faces that have pictures. */
+  face(flats: Flats): void
   /** What the pieces of these steps mix by now, all vertices of a step in a row. -1 is the simplest. */
   again(steps: number[], tell: (step: number, words: Uint32Array) => void): void
+  /** Tells when all that was asked for up to now has been answered. */
+  over(tell: () => void): void
   /** The same for one piece at once, where the samples are at hand. */
   now?(rows: Uint8Array, stride: number): Uint32Array<ArrayBuffer>
 }
@@ -23,11 +27,12 @@ export function mixesHere(
   { stride, begin, vertices }: Pick<Pieces, 'stride' | 'begin' | 'vertices'>,
   read: Read,
 ): Required<Mixes> {
-  const { learn, forget, mix } = mixer(sampled, layout)
+  const { learn, forget, face, mix } = mixer(sampled, layout)
   // Steps that wait, so that one asked for twice is only looked at once more.
   let waiting = new Set<number>()
   let tell_: Parameters<Mixes['again']>[1] = () => {}
   let busy = false
+  const ends: (() => void)[] = []
   async function work() {
     busy = true
     let since = performance.now()
@@ -52,15 +57,21 @@ export function mixesHere(
       since = performance.now()
     }
     busy = false
+    for (const end of ends.splice(0)) end()
   }
   return {
     learn,
     forget,
+    face,
     now: mix,
     again(steps, tell) {
       tell_ = tell
       for (const step of steps) waiting.add(step)
       if (!busy) void work()
+    },
+    over(tell) {
+      if (busy) ends.push(tell)
+      else tell()
     },
   }
 }

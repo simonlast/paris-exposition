@@ -4,7 +4,8 @@ import { daylight } from '../daylight.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { beamsPass } from './beams.ts'
-import { fineName, fineUnit } from './fine.ts'
+import { fineUnit } from './fine.ts'
+import { lightKept } from '../light/name.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -151,7 +152,7 @@ export function contactPass() {
     // Takes the walk to the one look of look.ts. The brightness of ground of paint 1 under the
     // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
     // a room the eye stands: rooms keep their own eye and film.
-    looked: { value: new T.Vector2(fineName ? fineUnit / Math.PI : 0, 0) },
+    looked: { value: new T.Vector2(lightKept ? fineUnit / Math.PI : 0, 0) },
     beams: { value: null as T.Texture | null },
     beaming: { value: 0 },
   }
@@ -655,7 +656,7 @@ export function contactPass() {
 }
 
 /** How bright the walk's sky or air is drawn. Rooms keep the older film, and with it the older sky. */
-export const heldSky = (out = walkSky) => (fineName ? T.MathUtils.lerp(out, 1, housed.value) : 1)
+export const heldSky = (out = walkSky) => (lightKept ? T.MathUtils.lerp(out, 1, housed.value) : 1)
 
 const look1 = (name: 'key' | 'adapt' | 'hold' | 'print') => globalLook[name].toFixed(5)
 

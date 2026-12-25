@@ -24,19 +24,28 @@ export type Run = { copy: number; level: number; patches: ArrayLike<number> }
 
 const width = 1024
 
-// The large flat faces of a copy have pictures, each cut in pages of 64 x 64 spots. Neighbours share
-// a row of spots, so what lies between two pages is mixed from one. A coarser page has every
+// The flat faces of a copy have pictures, each cut in tiles of up to 64 x 64 spots. Neighbours share
+// a row of spots, so what lies between two tiles is mixed from one. A coarser tile has every
 // second spot of a finer one, and stands in for four of them until they come. Where something has a
-// sharp edge, such as the sun, a page also has a mask that is four times as fine.
+// sharp edge, such as the sun, a tile also has a mask that is four times as fine.
+// Most faces are far smaller than that, so tiles of a neighbourhood lie side by side in one page.
 export const pageSize = 64
 const step = pageSize - 1,
   fine = 4,
   abreast = across / pageSize,
   masksAbreast = across / (fine * pageSize)
-/** `one` and `two` have four bytes for each spot, and `mask` one for each quarter of a spot. */
-export type Page = { one: Uint8Array; two: Uint8Array; mask?: Uint8Array }
-/** Which page of a copy: the number of the face, how often it is halved, and column and row. */
+/** `one` and `two` have four bytes for each of 64 x 64 spots. */
+export type Page = { one: Uint8Array; two: Uint8Array }
+/** Which tile of a copy: the number of the face, how often it is halved, and column and row. */
 export type Where = { face: number; level: number; x: number; y: number }
+/** A tile, the page it lies in, and where. The same for its mask, in fours of quarter spots. */
+export type Tile = Where & {
+  copy: number
+  page: number
+  at: ArrayLike<number>
+  mask?: number
+  maskAt?: ArrayLike<number>
+}
 export const pagesAlong = (spots: number) => Math.max(1, Math.ceil(spots / step))
 
 /** The coats of all copies in one room on the card, `bytes` large at most. */
@@ -166,26 +175,11 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
     )
     renderer.state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
   }
-  // Where the frames of the faces of a shape are, once for all its copies.
-  const framed = new Map<Flats, number>()
-  function frame(flats: Flats) {
-    const many = flats.length / perFlat
-    const list = new Float32Array(8 * many)
-    for (let i = 0; i < many; i++) list.set(flats.subarray(perFlat * i + 4, perFlat * i + 12), 8 * i)
-    const at = put(new Uint32Array(list.buffer))
-    if (at !== undefined) framed.set(flats, at)
-    return at
-  }
-  type Held = { page: number; mask: number }
-  type Faces = {
-    columns: Uint32Array
-    rows: Uint32Array
-    /** Where the pages of each face begin in the list, which holds two words a page. */
-    from: Uint32Array
-    list: Uint32Array
-    at: number
-    held: Map<string, Held>
-  }
+  // For each face six texels: where its tiles begin and how many lie side by side, how large it is, and
+  // what tells where a place of the shape lies in its picture. Then the tiles have a texel each.
+  const perFace = 6
+  type Face = { columns: number; rows: number; at: number; list: Uint32Array; held: Map<string, Tile> }
+  type Faces = { at: number; many: number; known: Map<number, Face>; blocks: number[][] }
   const faces = new Map<number, Faces>()
   type Wearer = {
     many: number
@@ -210,45 +204,36 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       send(at + 2 * first, table.subarray(4 * first, 4 * (last + 1)))
     }
   }
-  const nameOf = ({ face, level, x, y }: Where) => [face, level, x, y].join()
-  // Has each of the finest pages below this one read from the best that is there.
-  function point(all: Faces, { face, level, x, y }: Where) {
-    const columns = all.columns[face],
-      rows = all.rows[face]
+  const nameOf = ({ level, x, y }: Where) => [level, x, y].join()
+  // Has each of the finest tiles below this one read from the best that is there.
+  function point({ columns, rows, at, list, held }: Face, { face, level, x, y }: Where) {
     const left = x << level,
       right = Math.min(columns, (x + 1) << level)
     for (let row = y << level; row < Math.min(rows, (y + 1) << level); row++) {
-      const begin = all.from[face] + row * columns
       for (let column = left; column < right; column++) {
-        const i = 2 * (begin + column)
-        all.list[i] = all.list[i + 1] = 0
-        for (let l = 0; 1 << l < 2 * Math.max(columns, rows); l++) {
-          const found = all.held.get(nameOf({ face, level: l, x: column >> l, y: row >> l }))
+        const i = 2 * (row * columns + column)
+        list[i] = list[i + 1] = 0
+        for (let l = 0; 1 << l < 2 * Math.max(columns, rows, 128); l++) {
+          const found = held.get(nameOf({ face, level: l, x: column >> l, y: row >> l }))
           if (!found) continue
-          all.list[i] = (found.page + 1) | (l << 24)
-          all.list[i + 1] = found.mask + 1
+          const { page, at, mask, maskAt } = found
+          list[i] = (page + 1) | (at[0] << 16) | (at[1] << 22) | (l << 28)
+          if (mask !== undefined) list[i + 1] = (mask + 1) | (maskAt![0] << 16) | (maskAt![1] << 22)
           break
         }
       }
-      send(all.at + begin + left, all.list.subarray(2 * (begin + left), 2 * (begin + right)))
+      send(
+        at + row * columns + left,
+        list.subarray(2 * (row * columns + left), 2 * (row * columns + right)),
+      )
     }
-  }
-  /** Takes a page away. What is coarser takes its place. */
-  function tear(texel: number, where: Where) {
-    const all = faces.get(texel)
-    const found = all?.held.get(nameOf(where))
-    if (!found) return
-    all!.held.delete(nameOf(where))
-    free.pages.push(found.page)
-    if (found.mask >= 0) free.masks.push(found.mask)
-    point(all!, where)
   }
   return {
     uniforms,
     /** Bytes on the card. */
     size: () => 8 * across * rows + places.byteLength,
     /** Gives the copy whose place begins at this texel of the table its coat, if there is room. */
-    dress(texel: number, { many: samples, flats }: Sampled, { words }: Dress) {
+    dress(texel: number, { many: samples }: Sampled, { words }: Dress) {
       const to = 4 * (texel >> 2)
       if (to >= places.length) {
         const wider = new Int32Array(4 * width * Math.ceil((2 * (to + 4)) / (4 * width)))
@@ -265,28 +250,6 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       if (begin === undefined) return false
       places[to] = begin
       wearers.set(texel, { many: samples, at: begin, table, finer: new Map() })
-      const many = flats ? flats.length / perFlat : 0
-      const frames = many ? (framed.get(flats!) ?? frame(flats!)) : undefined
-      if (frames !== undefined) {
-        const [columns, rows] = [12, 13].map((k) =>
-          Uint32Array.from({ length: many }, (_, i) => pagesAlong(flats![perFlat * i + k])),
-        )
-        const from = new Uint32Array(many)
-        let all = many
-        for (let i = 0; i < many; i++) {
-          from[i] = all
-          all += columns[i] * rows[i]
-        }
-        // First where the pages of each face begin and how many lie side by side, then the pages.
-        const list = new Uint32Array(2 * all)
-        for (let i = 0; i < many; i++) list.set([from[i] - i, columns[i] | (rows[i] << 16)], 2 * i)
-        const at = put(list)
-        if (at !== undefined) {
-          places[to + 2] = at
-          places[to + 3] = frames
-          faces.set(texel, { columns, rows, from, list, at, held: new Map() })
-        }
-      }
       uniforms.joinedCoats.value.needsUpdate = true
       return true
     },
@@ -295,13 +258,12 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       const to = 4 * (texel >> 2)
       const wearer = wearers.get(texel)
       if (!wearer) return
-      const own = faces.get(texel)
-      for (const name of own?.held.keys() ?? []) {
-        const [face, level, x, y] = name.split(',').map(Number)
-        tear(texel, { face, level, x, y })
-      }
       room.give(wearer.at, wearer.table.length / 2)
-      if (own) room.give(own.at, own.list.length / 2)
+      const own = faces.get(texel)
+      if (own) {
+        room.give(own.at, perFace * own.many)
+        for (const [at, many] of own.blocks) room.give(at, many)
+      }
       wearers.delete(texel)
       faces.delete(texel)
       places.fill(0, to, to + 4)
@@ -344,21 +306,71 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       }
       room.give(at, many)
     },
-    /** Puts a page of a copy on the card. Tells whether there was room for it. */
-    turn(texel: number, where: Where, { one, two, mask }: Page) {
-      const all = faces.get(texel)
-      if (!all || !free.pages.length || (mask && !free.masks.length)) return false
-      const page = free.pages.pop()!,
-        own = mask ? free.masks.pop()! : -1
+    /** Tells some faces of a copy. Those it knows already stay as they are. */
+    face(copy: number, many: number, { ids, numbers }: Flats) {
+      let own = faces.get(copy)
+      if (!own) {
+        if (!wearers.has(copy)) return
+        const at = put(new Uint32Array(2 * perFace * many))
+        if (at === undefined) return
+        faces.set(copy, (own = { at, many, known: new Map(), blocks: [] }))
+        places[4 * (copy >> 2) + 2] = at
+        uniforms.joinedCoats.value.needsUpdate = true
+      }
+      const anew = Array.from(ids, (id, i) => [id, i]).filter(([id]) => !own.known.has(id))
+      const sizes = anew.map(([, i]) => [12, 13].map((k) => pagesAlong(numbers[perFlat * i + k])))
+      const all = sizes.reduce((sum, [columns, rows]) => sum + columns * rows, 0)
+      const block = all ? put(new Uint32Array(2 * all)) : undefined
+      if (block === undefined) return
+      own.blocks.push([block, all])
+      let at = block
+      anew.forEach(([id, i], n) => {
+        const [columns, rows] = sizes[n]
+        const list = new Uint32Array(2 * columns * rows)
+        own.known.set(id, { columns, rows, at, list, held: new Map() })
+        const head = new Uint32Array(2 * perFace)
+        head.set([at, columns | (rows << 16)])
+        const told = numbers.subarray(perFlat * i, perFlat * (i + 1))
+        const floats = new Float32Array(head.buffer)
+        floats.set([told[12], told[13], ...told.subarray(4, 12)], 2)
+        send(own.at + perFace * id, head)
+        at += columns * rows
+      })
+    },
+    /** Puts a page on the card. Tells its number, or nothing if there is no room. */
+    page({ one, two }: Page) {
+      const page = free.pages.pop()
+      if (page === undefined) return
       paint(0, page, one)
       paint(1, page, two)
-      if (mask) paint(2, own, mask)
-      tear(texel, where)
-      all.held.set(nameOf(where), { page, mask: own })
-      point(all, where)
-      return true
+      return page
     },
-    tear,
+    /** The same for 256 x 256 quarter spots with masks. */
+    mask(numbers: Uint8Array) {
+      const mask = free.masks.pop()
+      if (mask !== undefined) paint(2, mask, numbers)
+      return mask
+    },
+    /** Shows tiles of pages that are there. */
+    turn(tiles: Tile[]) {
+      for (const tile of tiles) {
+        const face = faces.get(tile.copy)?.known.get(tile.face)
+        if (!face) continue
+        face.held.set(nameOf(tile), tile)
+        point(face, tile)
+      }
+    },
+    /** Takes tiles away, and the pages and masks they lay in. What is coarser takes their place. */
+    tear(tiles: Tile[], pages: number[], masks: number[]) {
+      for (const tile of tiles) {
+        const face = faces.get(tile.copy)?.known.get(tile.face)
+        if (face?.held.get(nameOf(tile)) !== tile) continue
+        face.held.delete(nameOf(tile))
+        point(face, tile)
+      }
+      free.pages.push(...pages)
+      free.masks.push(...masks)
+    },
     end() {
       for (const picture of pictures) gl.deleteTexture(picture.sourceTexture as WebGLTexture)
       gl.deleteTexture(lists.sourceTexture as WebGLTexture)
@@ -378,8 +390,8 @@ export const coatGLSL = `
   uniform highp usampler2D joinedLists;
   // Where the place of the copy is in the table, and what its corner mixes. Below nought: nothing.
   int joinedCopy=0,joinedMixed=-1;
-  // The flat face that the corner lies on, and where its frame is.
-  int joinedFace=-1,joinedFrame=0;
+  // The flat face that the corner lies on.
+  int joinedFace=-1;
   uvec2 joinedWords(int at){ return texelFetch(joinedLists,ivec2(at&${across - 1},at/${across}),0).rg; }
   // The patch that was asked for last, and where its samples lie.
   int joinedPatch=-1;
@@ -400,10 +412,7 @@ export const coatGLSL = `
     int copy=joinedCopy>>2;
     ivec4 coat=texelFetch(joinedCoats,ivec2(copy&${width - 1},copy>>10),0);
     if(coat.x<=0) return false;
-    if(kind==2u&&coat.z>0){
-      joinedFace=coat.z+int(words.w);
-      joinedFrame=coat.w+4*int(words.w);
-    }
+    if(kind==2u&&coat.z>0) joinedFace=coat.z+6*int(words.w);
     share.yz=vec2((words.x>>24)&63u,(words.y>>24)&63u)/63.;
     share.x=1.-share.y-share.z;
     a=joinedSample(coat.x,int(words.x&16777215u));
@@ -415,7 +424,7 @@ export const coatGLSL = `
   vec4 joinedNumbers(int at){ return uintBitsToFloat(uvec4(joinedWords(at),joinedWords(at+1))); }
   vec2 joinedSpot(vec3 at){
     if(joinedFace<0) return vec2(0.);
-    return vec2(dot(joinedNumbers(joinedFrame),vec4(at,1.)),dot(joinedNumbers(joinedFrame+2),vec4(at,1.)));
+    return vec2(dot(joinedNumbers(joinedFace+2),vec4(at,1.)),dot(joinedNumbers(joinedFace+4),vec4(at,1.)));
   }
 `
 
@@ -429,25 +438,29 @@ export const pageGLSL = `
   uniform highp sampler2D joinedPagesOne;
   uniform highp sampler2D joinedPagesTwo;
   uniform highp sampler2D joinedMasks;
+  uvec2 joinedList(int at){ return texelFetch(joinedLists,ivec2(at&${across - 1},at/${across}),0).rg; }
   bool joinedPage(int face,vec2 spot,out vec4 one,out vec4 two,out float mask){
     one=two=vec4(0.);
     mask=-1.;
-    uvec2 head=texelFetch(joinedLists,ivec2(face&${across - 1},face/${across}),0).rg;
+    uvec2 head=joinedList(face);
+    if(head.x==0u) return false;
     ivec2 many=ivec2(head.y&65535u,head.y>>16);
-    ivec2 page=clamp(ivec2(floor(spot/${step}.)),ivec2(0),many-1);
-    int at=face+int(head.x)+page.y*many.x+page.x;
-    uvec2 found=texelFetch(joinedLists,ivec2(at&${across - 1},at/${across}),0).rg;
+    spot=clamp(spot,vec2(0.),uintBitsToFloat(joinedList(face+1)));
+    ivec2 tile=clamp(ivec2(floor(spot/${step}.)),ivec2(0),many-1);
+    uvec2 found=joinedList(int(head.x)+tile.y*many.x+tile.x);
     if(found.x==0u) return false;
-    int level=int(found.x>>24),number=int(found.x&16777215u)-1;
-    vec2 inside=clamp(spot/float(1<<level)-vec2(page>>level)*${step}.,0.,${step}.);
-    vec2 from=(vec2(number%${abreast},number/${abreast})*${pageSize}.+.5+inside)/vec2(textureSize(joinedPagesOne,0));
-    one=textureLod(joinedPagesOne,from,0.);
-    two=textureLod(joinedPagesTwo,from,0.);
+    int level=int(found.x>>28),number=int(found.x&65535u)-1;
+    vec2 inside=clamp(spot/float(1<<level)-vec2(tile>>level)*${step}.,0.,${step}.);
+    vec2 at=vec2((found.x>>16)&63u,(found.x>>22)&63u)+.5+inside;
+    at=(vec2(number%${abreast},number/${abreast})*${pageSize}.+at)/vec2(textureSize(joinedPagesOne,0));
+    one=textureLod(joinedPagesOne,at,0.);
+    two=textureLod(joinedPagesTwo,at,0.);
     if(found.y>0u){
-      number=int(found.y)-1;
-      // Its dots lie in the middle of quarters of the way between two spots.
-      vec2 dots=clamp(inside*${((fine * pageSize - 1) / step).toFixed(6)}+.5,.5,${fine * pageSize}.-.5);
-      mask=textureLod(joinedMasks,(vec2(number%${masksAbreast},number/${masksAbreast})*${fine * pageSize}.+dots)/vec2(textureSize(joinedMasks,0)),0.).r;
+      number=int(found.y&65535u)-1;
+      vec2 last=min(vec2(${step}.),ceil(uintBitsToFloat(joinedList(face+1))/float(1<<level))-vec2(tile>>level)*${step}.);
+      // A dot of the mask stands for a quarter of the way between two spots, and lies in its middle.
+      at=vec2((found.y>>16)&63u,(found.y>>22)&63u)*${fine}.+clamp(inside*${fine}.,vec2(.5),last*${fine}.-.5);
+      mask=textureLod(joinedMasks,(vec2(number%${masksAbreast},number/${masksAbreast})*${fine * pageSize}.+at)/vec2(textureSize(joinedMasks,0)),0.).r;
     }
     return true;
   }

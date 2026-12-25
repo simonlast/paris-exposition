@@ -1,0 +1,440 @@
+import type * as T from 'three'
+import type { Coat, Dress, Run, Tile } from '../marquetry/coats.ts'
+import type { joining } from '../marquetry/joined.ts'
+import { perPatch, samplesIn } from '../marquetry/samples.ts'
+import { file } from '../files.ts'
+import { arrive } from '../arrive.ts'
+import { fineUniforms, fineUnit } from '../renderer/fine.ts'
+import {
+  opened,
+  patchesOf,
+  placesFrom,
+  type Come,
+  type Learnt,
+  type Span,
+  type Start,
+  type Told,
+} from './cells.ts'
+import { surfacesName } from './name.ts'
+import type { Answer, Ask } from './surfaces.worker.ts'
+
+// The light of the walk, traced ahead and kept by the surfaces themselves (docs/light-on-surfaces.md).
+// Every copy of every shape has its own: samples for its corners, and pictures for its large flat faces
+// (src/marquetry/coats.ts). One number for each patch of some 80 cm is there from the start. Finer light
+// comes in cells around the visitor, and goes again behind them.
+
+// How near the visitor a cell of each level is needed, in metres. It is fetched some way ahead of that,
+// and stays until the visitor is well away.
+const reach = [12, 28, 65, 150]
+const ahead = 1.25,
+  behind = 1.6
+// Cells on their way at once, and how much goes to the card in a frame.
+const atOnce = 8
+const perFrame = 1.2e6
+
+type Joined = ReturnType<typeof joining> extends Generator<unknown, infer R> ? R : never
+type Shape = Told & { coat: Coat; first: number }
+let start: Start | undefined
+let shapes: Shape[] = []
+let copyShapes = new Uint32Array(0)
+// What each patch of every shape is like: where it lies, and for each copy its light.
+let bases: { shape: number; places: ReturnType<typeof placesFrom> }[] = []
+// The number of each copy on the card, once it stands there.
+const texelOf = new Map<number, number>()
+
+const home = () => new URL('./light/surfaces/' + surfacesName + '/', location.href).href
+export async function loadSurfaces() {
+  if (!surfacesName) return
+  const answer = await arrive(file('./light/surfaces/' + surfacesName + '/start.gz'))
+  if (!answer.ok || !answer.body) throw Error('Cannot load the light of the surfaces')
+  // Some servers unpack such files by themselves.
+  const plain = answer.headers.get('content-encoding') === 'gzip'
+  const body = plain ? answer.body : answer.body.pipeThrough(new DecompressionStream('gzip'))
+  const all = opened<Start>(new Uint8Array(await new Response(body).arrayBuffer()))
+  start = all.head
+  const patchesIn = ({ many }: Told) => Math.ceil(many / perPatch)
+  let copies = 0
+  shapes = start.shapes.map((told): Shape => {
+    const first = copies
+    copies += told.copies
+    return { ...told, first, coat: undefined! }
+  })
+  bases = shapes.map((shape, i) => ({
+    shape: i,
+    places: placesFrom(all.take(8 * patchesIn(shape)), shape),
+  }))
+  copyShapes = new Uint32Array(copies)
+  const marks = shapes.map((shape) => new Float32Array(all.take(12 * shape.copies)))
+  shapes.forEach((shape, i) => {
+    copyShapes.fill(i, shape.first, shape.first + shape.copies)
+    const words = Array.from(
+      { length: shape.copies },
+      () => new Uint32Array(all.take(8 * patchesIn(shape))),
+    )
+    shape.coat = coatFrom(shape, marks[i], words)
+  })
+}
+// A copy is known by where it has this place of its shape, which no two of them share.
+const markIn = ({ low, high }: Told) =>
+  [0.31, 0.47, 0.73].map((share, k) => low[k] + share * (high[k] - low[k]))
+const near = 0.02
+function coatFrom(shape: Shape, marks: Float32Array, words: Uint32Array[]): Coat {
+  const place = markIn(shape)
+  // Copies by cell, as a railing can have thousands.
+  const cells = new Map<string, number[]>()
+  const cellOf = (at: ArrayLike<number>, i = 0) => [0, 1, 2].map((k) => Math.floor(at[i + k]))
+  for (let i = 0; i < shape.copies; i++) {
+    const name = cellOf(marks, 3 * i).join()
+    cells.set(name, [...(cells.get(name) ?? []), i])
+  }
+  const copyOf = (m: ArrayLike<number>) => {
+    const at = [0, 1, 2].map(
+      (k) => m[k] * place[0] + m[4 + k] * place[1] + m[8 + k] * place[2] + m[12 + k],
+    )
+    const cell = cellOf(at)
+    let best = -1,
+      least = near
+    for (let n = 0; n < 27; n++)
+      for (const i of cells.get(cell.map((c, k) => c + (Math.floor(n / 3 ** k) % 3) - 1).join()) ?? []) {
+        const far = Math.hypot(...at.map((v, k) => v - marks[3 * i + k]))
+        if (far < least) [best, least] = [i, far]
+      }
+    return best
+  }
+  type Own = Dress & { copy: number }
+  return {
+    many: shape.many,
+    size: shape.size,
+    faces: shape.faces,
+    of(matrix): Own | undefined {
+      const copy = copyOf(matrix)
+      return copy < 0 ? undefined : { words: words[copy], copy: shape.first + copy }
+    },
+    placed: (texel, dress) => void texelOf.set((dress as Own).copy, texel),
+  }
+}
+/** Finds the light of a shape by what a library knows it by. */
+export function coatFinder(where: (mark: Told['mark']) => number[] | undefined) {
+  const found = new Map<number, Coat>()
+  for (const { mark, coat } of shapes) {
+    const at = where(mark)
+    if (at) found.set(at[0], coat)
+  }
+  return (at?: number[]) => (at ? found.get(at[0]) : undefined)
+}
+
+type Held = {
+  /** Its lists on the card. */
+  laid?: number
+  tiles: Tile[]
+  pages: number[]
+  masks: number[]
+  learnt: Learnt[]
+  shared: Come['shared']
+  gone?: boolean
+}
+/** Brings light around the visitor to the card, a little in each frame. */
+export function surfacesWalk(joined?: Joined) {
+  if (!start || !joined) return
+  const { sides, origin, cells, files } = start
+  const coats = joined.coats()
+  const worker = new Worker(new URL('./surfaces.worker.ts', import.meta.url), { type: 'module' })
+  const post = (ask: Ask) => worker.postMessage(ask)
+  const base = home()
+  post({
+    shapes: start.shapes,
+    copyShapes,
+    files: files.map((name) => new URL(name, base).href),
+  })
+  const patches = (shape: Shape) => patchesOf([0, Math.ceil(shape.many / perPatch)])
+  // Only shapes that stand here can learn.
+  const stands = (i: number) => {
+    const { first, copies } = shapes[i]
+    for (let copy = first; copy < first + copies; copy++) if (texelOf.has(copy)) return true
+    return false
+  }
+  const begun = Promise.all(
+    bases.map(({ shape, places }) => {
+      const one = shapes[shape]
+      if (!stands(shape)) return
+      const level = 4
+      return joined.learn(one.coat, { level, patches: patches(one), ...places, space: 0.8 }, 'all')
+    }),
+  )
+  let opening = true
+  void begun.then(() => {
+    opening = false
+    window.dispatchEvent(new Event('picture'))
+  })
+
+  const held = new Map<number, Held>()
+  const asked = new Set<number>()
+  // What waits for its turn to go to the card.
+  let jobs: { cell: number; bytes: number; does: () => void }[] = []
+  // The samples of shapes that stand more than once: all levels, and how many cells need each.
+  type SharedShape = {
+    levels: Promise<Learnt[] | undefined>
+    users: number[]
+    known: (Promise<void> | undefined)[]
+  }
+  const sharing = new Map<number, SharedShape>()
+  const waiting = new Map<number, (levels?: Learnt[]) => void>()
+  async function share(shape: number, level: number) {
+    let one = sharing.get(shape)
+    if (!one) {
+      const levels = new Promise<Learnt[] | undefined>((done) => waiting.set(shape, done))
+      sharing.set(shape, (one = { levels, users: [0, 0, 0, 0], known: [] }))
+      post({ shape, span: shapes[shape].shared! })
+    }
+    one.users[level]++
+    one.known[level] ??= one.levels.then((levels) => {
+      if (levels) return joined!.learn(shapes[shape].coat, levels[level].places, 'level ' + level)
+    })
+    await one.known[level]
+  }
+  function unshare(shape: number, level: number) {
+    const one = sharing.get(shape)!
+    if (--one.users[level]) return
+    one.known[level] = undefined
+    joined!.unlearn(shapes[shape].coat, 'level ' + level)
+    if (one.users.every((many) => !many)) sharing.delete(shape)
+  }
+  async function take(cell: number, come: Come) {
+    const one: Held = { tiles: [], pages: [], masks: [], learnt: [], shared: [] }
+    held.set(cell, one)
+    // First the corners learn which samples are theirs. Until then they keep the coarser light.
+    one.learnt = come.places.filter(({ shape }) => stands(shape))
+    one.shared = come.shared.filter(([shape]) => stands(shape))
+    const name = 'cell ' + cell
+    await Promise.all([
+      ...one.learnt.map(({ shape, places }) => joined!.learn(shapes[shape].coat, places, name)),
+      ...one.shared.map(([shape, level]) => share(shape, level)),
+      ...come.faces
+        .filter(({ shape }) => stands(shape))
+        .map(({ shape, flats }) => {
+          const { coat, first, copies, faces } = shapes[shape]
+          for (let copy = first; copy < first + copies; copy++) {
+            const texel = texelOf.get(copy)
+            if (texel !== undefined) coats.face(texel, faces, flats)
+          }
+          return joined!.learn(coat, undefined, name, flats)
+        }),
+    ])
+    if (one.gone) return
+    const worn = come.worn.filter(({ copy }) => texelOf.has(copy))
+    const size = worn.reduce((sum, { words }) => sum + words.length, 0)
+    if (size)
+      jobs.push({
+        cell,
+        bytes: 4 * size,
+        does() {
+          const words = new Uint32Array(size)
+          let to = 0
+          for (const { words: some } of worn) {
+            words.set(some, to)
+            to += some.length
+          }
+          const runs = worn.map(({ copy, level, patches }): Run => ({
+            copy: texelOf.get(copy)!,
+            level,
+            patches,
+          }))
+          one.laid = coats.lay(runs, words)
+        },
+      })
+    const tiles = come.tiles.filter(({ copy }) => texelOf.has(copy))
+    if (tiles.length) {
+      // Pages and masks first. Their tiles show once all of them are there.
+      const [pages, masks]: (number | undefined)[][] = [[], []]
+      for (const page of come.pages)
+        jobs.push({
+          cell,
+          bytes: page.one.length + page.two.length,
+          does() {
+            const at = coats.page(page)
+            pages.push(at)
+            if (at !== undefined) one.pages.push(at)
+          },
+        })
+      for (const mask of come.masks)
+        jobs.push({
+          cell,
+          bytes: mask.length,
+          does() {
+            const at = coats.mask(mask)
+            masks.push(at)
+            if (at !== undefined) one.masks.push(at)
+          },
+        })
+      jobs.push({
+        cell,
+        bytes: 16 * tiles.length,
+        does() {
+          for (const tile of tiles) {
+            const page = pages[tile.page]
+            // Without room for it the coarser light stays.
+            if (page === undefined) continue
+            const mask = tile.mask === undefined ? undefined : masks[tile.mask]
+            one.tiles.push({ ...tile, copy: texelOf.get(tile.copy)!, page, mask })
+          }
+          coats.turn(one.tiles)
+        },
+      })
+    }
+    window.dispatchEvent(new Event('picture'))
+  }
+  function leave(cell: number) {
+    const one = held.get(cell)!
+    held.delete(cell)
+    one.gone = true
+    jobs = jobs.filter((job) => job.cell !== cell)
+    if (one.laid !== undefined) coats.lift(one.laid)
+    coats.tear(one.tiles, one.pages, one.masks)
+    for (const { shape } of one.learnt) joined!.unlearn(shapes[shape].coat, 'cell ' + cell)
+    for (const [shape, level] of one.shared) unshare(shape, level)
+  }
+  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+    if ('shape' in data) {
+      waiting.get(data.shape)?.(data.levels)
+      return void waiting.delete(data.shape)
+    }
+    asked.delete(data.cell)
+    if (data.come) void take(data.cell, data.come)
+    // It is not asked for again before the visitor has left and come back.
+    else held.set(data.cell, { tiles: [], pages: [], masks: [], learnt: [], shared: [] })
+  }
+  const far = (cell: number, x: number, y: number, z: number) => {
+    const [level, cx, cz] = cells[cell]
+    const side = sides[level]
+    const dx = Math.max(origin[0] + cx * side - x, x - origin[0] - (cx + 1) * side, 0)
+    const dz = Math.max(origin[1] + cz * side - z, z - origin[1] - (cz + 1) * side, 0)
+    // From high up all of it is far away.
+    return Math.hypot(dx, dz, Math.max(0, y - 12)) / reach[level]
+  }
+  let wanted = 0
+  return {
+    /** Before each frame. Sends about a megabyte, or all there is behind the poster. */
+    follow(x: number, y: number, z: number, all = false) {
+      for (const cell of held.keys()) if (far(cell, x, y, z) > behind) leave(cell)
+      if (asked.size < atOnce) {
+        const next: [cell: number, by: number][] = []
+        cells.forEach(([level], cell) => {
+          if (held.has(cell) || asked.has(cell)) return
+          const by = far(cell, x, y, z)
+          // The coarse ones first: they answer for everything while the finer ones come.
+          if (by < ahead) next.push([cell, by + (by < 1 ? 0 : 10) - level / 4])
+        })
+        next.sort((a, b) => a[1] - b[1])
+        const now = next.slice(0, atOnce - asked.size)
+        wanted = next.length - now.length
+        for (const [cell] of now) {
+          asked.add(cell)
+          post({ cell, span: cells[cell].slice(3) as Span })
+        }
+      }
+      let sent = 0,
+        some = 0
+      while (some < jobs.length && (all || sent < perFrame)) {
+        jobs[some].does()
+        sent += jobs[some++].bytes
+      }
+      jobs.splice(0, some)
+      if (jobs.length) window.dispatchEvent(new Event('picture'))
+    },
+    /** Whether something is still on its way. */
+    waits: () => +opening + wanted + asked.size + jobs.length,
+    held: () => [...held.keys()].map((cell) => cells[cell]),
+    end: () => worker.terminate(),
+  }
+}
+/** How many bytes one level of a shape takes on the card, for whoever plans a trace. */
+export const bytesOf = (many: number, level: number) =>
+  8 * patchesOf([0, Math.ceil(many / perPatch)]).reduce((sum, p) => sum + samplesIn(many, p, level), 0)
+
+// How the numbers of a sample are packed. A page has its brightness in stops as well, but eight bits.
+const low = -9,
+  stops = 12
+const f = (v: number) => v.toFixed(5)
+const huesGLSL = `
+  // Its colour is told by red and blue at a brightness of 1.
+  vec3 litFrom(float bright,vec2 hue){
+    hue*=2.5;
+    return vec3(hue.r,(1.-dot(hue,vec2(.2126,.0722)))/.7152,hue.g)*exp2(bright*${f(stops)}+${f(low)});
+  }`
+/** For the vertex shader of a finish, and what its main has to do. */
+export const surfacesVertex = {
+  before: `
+  #ifdef JOINED_SAMPLES
+  varying vec4 vLit;
+  varying vec4 vLitWay;
+  varying vec4 vLitSpot;
+  flat varying int vLitFace;
+  ${huesGLSL}
+  void addLit(uvec2 words,float share){
+    vLit.rgb+=share*litFrom(float(words.x&4095u)/4095.,vec2((words.x>>12)&1023u,words.x>>22)/1023.);
+    vec4 way=vec4(words.y&255u,(words.y>>8)&255u,(words.y>>16)&255u,words.y>>24)/255.;
+    vLitWay+=share*vec4(way.xyz*2.008-1.008,way.w);
+  }
+  #endif
+`,
+  main: `
+  #ifdef JOINED_SAMPLES
+    vLit=vLitWay=vLitSpot=vec4(0.);
+    vLitFace=-1;
+    {
+      uvec2 a,b,c;
+      vec3 share;
+      if(joinedSamples(a,b,c,share)){
+        vLit.a=1.;
+        addLit(a,share.x);
+        addLit(b,share.y);
+        addLit(c,share.z);
+        vLitFace=joinedFace;
+        // A triangle has a picture if its corners all name the same.
+        vLitSpot=vec4(joinedSpot(position),vec2(joinedFace&1023,(joinedFace*337)&1023));
+      }
+    }
+  #endif
+`,
+}
+/** For the fragment shader: the same functions as `fineGLSL` of src/renderer/fine.ts has. */
+export const surfacesGLSL = `
+  #define FINE
+  #define FINE_SHARP
+  uniform float fineOn;
+  // The mean direction of the light along the face, and whether its sun is as sharp as it should be.
+  vec3 fineWay=vec3(0.);
+  bool fineSharp=false;
+  #ifdef JOINED_PAGES
+  varying vec4 vLit;
+  varying vec4 vLitWay;
+  varying vec4 vLitSpot;
+  flat varying int vLitFace;
+  ${huesGLSL}
+  #endif
+  // How much more or less of it a grain or a joint gets that is turned away from its face.
+  float fineRelief(vec3 grain,vec3 face){
+    float ahead=dot(grain,face);
+    return clamp(1.+2.667*dot(fineWay,grain-face*ahead)+.5*(ahead-1.),.2,2.);
+  }
+  float fineLight(vec3 p,vec3 n,out vec4 got){
+    got=vec4(0.);
+    #ifdef JOINED_PAGES
+      if(fineOn<.5||vLit.a<.5) return 0.;
+      got=vec4(vLit.rgb,vLitWay.a);
+      fineWay=vLitWay.xyz;
+      vec4 one,two;
+      float mask;
+      if(vLitFace>=0&&all(lessThan(abs(vLitSpot.zw-vec2(vLitFace&1023,(vLitFace*337)&1023)),vec2(.01)))&&joinedPage(vLitFace,vLitSpot.xy,one,two,mask)){
+        got=vec4(litFrom(one.r,one.gb),mask<0. ? two.a : mask);
+        fineWay=two.xyz*2.008-1.008;
+        fineSharp=true;
+      }
+      // From the unit of the open sky to the light that falls here.
+      got.rgb*=${f(fineUnit)};
+      return 1.;
+    #endif
+    return 0.;
+  }
+`
+export const surfacesUniforms: Record<string, T.IUniform> = { fineOn: fineUniforms.fineOn }

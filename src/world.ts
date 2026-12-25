@@ -22,6 +22,8 @@ import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from './sculpture'
 import { loadBounce, moreBounce } from './renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from './renderer/fine'
+import { surfacesName } from './light/name'
+import { coatFinder, loadSurfaces, surfacesWalk } from './light/surfaces'
 import { loadFloor } from './renderer/floor'
 import bounceParts from 'virtual:bounce'
 import treesURL from 'virtual:trees'
@@ -72,6 +74,7 @@ import pieces, {
 import { depthFiles, depthReader } from './marquetry/depthPictures'
 import { markOf, openLibrary } from './marquetry/library'
 import { readingApart } from './marquetry/reading'
+import type { Ready } from './marquetry/ready'
 import { cutters, type Cutter, type Job } from './marquetry/shape'
 import { again, unzip } from './arrive.ts'
 import { unzipBeside } from './beside.ts'
@@ -153,6 +156,7 @@ export async function world(
     there('floor', loadFloor()),
     there('city plan', plan),
     loadFine(),
+    loadSurfaces(),
   ])
   const fair = Promise.all([
     again(() => new T.FileLoader().setResponseType('arraybuffer').loadAsync(transferURL)),
@@ -367,7 +371,6 @@ export async function world(
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
   const kept = opening && keepPictures(renderer)
-  const traced = fineWalk(renderer)
   probe?.begin('pictures')
   await turn()
   kept?.look(scene)
@@ -378,12 +381,27 @@ export async function world(
   const find =
     probe?.find ??
     (library && ((job: Job) => (job.where ? library.at(job.where) : library.find(markOf(job)))))
+  const coatOf = library && surfacesName ? coatFinder(library.where) : undefined
+  const lit = (ready: Ready | undefined) =>
+    ready && { ...ready, coat: coatOf?.(ready.source.where) ?? ready.coat }
   // Ends when every shape is cut. The pieces then come in one set a frame.
   let refined = Promise.resolve()
   const joined = probe?.apart
     ? undefined
-    : await inTurns(joinInTurns(renderer, scene, cutting, false, find))
+    : await inTurns(
+        joinInTurns(
+          renderer,
+          scene,
+          cutting,
+          false,
+          coatOf && find ? (...job) => lit(find(...job)) : find,
+          coatOf && 160 * 2 ** 20,
+        ),
+      )
   if (probe) probe.joined = joined
+  // The light of the walk that was traced ahead comes and goes around the visitor.
+  const surfaces = surfacesWalk(joined)
+  const traced = surfaces ? undefined : fineWalk(renderer)
   if (joined) {
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
@@ -704,7 +722,11 @@ export async function world(
     if (recast) stale.push(...keptShadows)
     if (lens) for (const draw of stale.splice(0)) draw()
     fineUniforms.fineOn.value = lens?.id ? 0 : 1
-    if (!lens?.id) traced?.follow(camera.position.x, camera.position.z, rough() || !!probe)
+    if (!lens?.id) {
+      const { x, y, z } = camera.position
+      traced?.follow(x, z, rough() || !!probe)
+      surfaces?.follow(x, y, z, rough() || !!probe)
+    }
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
@@ -1067,6 +1089,6 @@ export async function world(
     calm,
     shades,
     shade,
-    traced,
+    traced: surfaces ?? traced,
   })
 }

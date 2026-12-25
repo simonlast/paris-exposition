@@ -241,65 +241,96 @@ export function finder(many: number, size: ArrayLike<number>) {
 }
 
 /**
- * Large flat faces of a shape. Their corners lie too far apart to say much, so each has a picture
- * in its own plane. Numbers for each face, fourteen in all: which way it looks; how far it is from
+ * Flat faces of a shape. Their corners lie too far apart to say much, so each has a picture in its
+ * own plane. Numbers for each face, fourteen in all: which way it looks; how far it is from
  * nought along that; then twice a direction and a number, which tell where a place of the shape
  * lies in the picture, in spots; and how many spots there are along both.
  */
-export type Flats = Float32Array
+export type Flats = {
+  /** The number of each face in its shape. */
+  ids: ArrayLike<number>
+  numbers: Float32Array
+}
 export const perFlat = 14
 // A corner belongs to a face if it looks nearly the same way and lies this close to it, in metres.
 // Paving rises and falls by millimetres and is one face all the same.
 const aligned = 0.995,
   close = 0.03
 
-/** Tells which face a corner lies on, or -1. That hangs on nothing but the corner itself. */
-function flatFinder(flats: Flats, size: ArrayLike<number>) {
-  const many = flats.length / perFlat
-  if (!many) return () => -1
-  // Faces by the way they look, each wherever a corner that belongs to it may ask.
+// Faces by where they are and the way they look, wherever a corner that belongs to one may ask.
+const apart = 8
+/** Tells which face a corner lies on, or -1. That hangs on nothing but the corner and the faces it knows. */
+function flatFinder(size: ArrayLike<number>) {
   const cells = 8,
     reach = Math.sqrt(2 - 2 * aligned)
-  const name = (x: number, y: number, z: number) => (x + 16) * 1024 + (y + 16) * 32 + z + 16
-  const like = new Map<number, number[]>()
-  for (let i = 0; i < many; i++) {
-    const [lo, hi] = [-reach, reach].map((off) =>
-      [0, 1, 2].map((k) => Math.floor((flats[perFlat * i + k] + off) * cells)),
-    )
-    for (let x = lo[0]; x <= hi[0]; x++)
-      for (let y = lo[1]; y <= hi[1]; y++)
-        for (let z = lo[2]; z <= hi[2]; z++) {
-          const key = name(x, y, z)
-          const list = like.get(key)
-          if (list) list.push(i)
-          else like.set(key, [i])
-        }
-  }
-  // How long one is along the way each face looks, in metres.
-  const long = Float64Array.from({ length: many }, (_, i) => {
-    const [a, b, c] = [0, 1, 2].map((k) => flats[perFlat * i + k] / size[k])
-    return 1 / Math.hypot(a, b, c)
-  })
+  // Two that share a name are both looked at, which does no harm.
+  const name = (at: number, x: number, y: number, z: number) =>
+    Math.imul(at, 31) + (x + 16) * 1024 + (y + 16) * 32 + z + 16
+  const cellOf = (v: number, k: number) => Math.floor((v * size[k]) / apart)
+  type Face = { id: number; numbers: Float32Array; long: number }
+  const known = new Set<number>()
+  const like = new Map<number, Face[]>()
   const edge = 0.02
-  return (p: ArrayLike<number>, way: ArrayLike<number>) => {
-    const list = like.get(
-      name(Math.floor(way[0] * cells), Math.floor(way[1] * cells), Math.floor(way[2] * cells)),
-    )
-    if (!list) return -1
-    for (const i of list) {
-      const at = perFlat * i
-      const x = flats[at],
-        y = flats[at + 1],
-        z = flats[at + 2]
-      if (way[0] * x + way[1] * y + way[2] * z < aligned) continue
-      if (Math.abs(p[0] * x + p[1] * y + p[2] * z - flats[at + 3]) * long[i] > close) continue
-      const u = p[0] * flats[at + 4] + p[1] * flats[at + 5] + p[2] * flats[at + 6] + flats[at + 7]
-      if (u < -edge || u > flats[at + 12] + edge) continue
-      const v = p[0] * flats[at + 8] + p[1] * flats[at + 9] + p[2] * flats[at + 10] + flats[at + 11]
-      if (v < -edge || v > flats[at + 13] + edge) continue
-      return i
-    }
-    return -1
+  return {
+    learn({ ids, numbers }: Flats) {
+      for (let i = 0; i < ids.length; i++) {
+        if (known.has(ids[i])) continue
+        known.add(ids[i])
+        const own = numbers.slice(perFlat * i, perFlat * (i + 1))
+        const [x, y, z, d, ux, uy, uz, u0, vx, vy, vz, v0, wide, high] = own
+        // How long one is along the way it looks, in metres.
+        const long = 1 / Math.hypot(x / size[0], y / size[1], z / size[2])
+        const face = { id: ids[i], numbers: own, long }
+        // Its four ends, from what tells where a place lies in its picture.
+        const [uu, vv] = [ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz]
+        const at = [0, 1, 2].map((k) => {
+          const a = own[4 + k] / uu,
+            b = own[8 + k] / vv
+          const four = [0, wide].flatMap((u) =>
+            [0, high].map((v) => own[k] * d + (u - u0) * a + (v - v0) * b),
+          )
+          const off = (2 * close) / size[k]
+          return [cellOf(Math.min(...four) - off, k), cellOf(Math.max(...four) + off, k)]
+        })
+        const way = [x, y, z].map((v) => [-reach, reach].map((off) => Math.floor((v + off) * cells)))
+        const names = new Set<number>()
+        for (let a = at[0][0]; a <= at[0][1]; a++)
+          for (let b = at[1][0]; b <= at[1][1]; b++)
+            for (let c = at[2][0]; c <= at[2][1]; c++)
+              for (let p = way[0][0]; p <= way[0][1]; p++)
+                for (let q = way[1][0]; q <= way[1][1]; q++)
+                  for (let r = way[2][0]; r <= way[2][1]; r++) names.add(name(mixed(a, b, c), p, q, r))
+        for (const key of names) {
+          const list = like.get(key)
+          if (list) list.push(face)
+          else like.set(key, [face])
+        }
+      }
+    },
+    find(p: ArrayLike<number>, way: ArrayLike<number>) {
+      const list = like.get(
+        name(
+          mixed(cellOf(p[0], 0), cellOf(p[1], 1), cellOf(p[2], 2)),
+          Math.floor(way[0] * cells),
+          Math.floor(way[1] * cells),
+          Math.floor(way[2] * cells),
+        ),
+      )
+      if (!list) return -1
+      // The first of those it could belong to, whichever came first.
+      let best = -1
+      for (const { id, numbers: n, long } of list) {
+        if (best >= 0 && id > best) continue
+        if (way[0] * n[0] + way[1] * n[1] + way[2] * n[2] < aligned) continue
+        if (Math.abs(p[0] * n[0] + p[1] * n[1] + p[2] * n[2] - n[3]) * long > close) continue
+        const u = p[0] * n[4] + p[1] * n[5] + p[2] * n[6] + n[7]
+        if (u < -edge || u > n[12] + edge) continue
+        const v = p[0] * n[8] + p[1] * n[9] + p[2] * n[10] + n[11]
+        if (v < -edge || v > n[13] + edge) continue
+        best = id
+      }
+      return best
+    },
   }
 }
 
@@ -310,7 +341,8 @@ export type Sampled = {
   many: number
   /** How many metres one is along each axis. */
   size: ArrayLike<number>
-  flats?: Flats
+  /** How many flat faces with pictures it has. */
+  faces?: number
 }
 const reads: Record<string, [bytes: number, read: (from: DataView, at: number) => number]> = {
   float: [4, (from, at) => from.getFloat32(at, true)],
@@ -325,14 +357,14 @@ export const most = 2 ** 24
  *   sample 0 | second << 24 | kind << 30
  *   sample 1 | third << 24
  *   sample 2
- *   the large flat face it lies on
+ *   the flat face it lies on
  * Its kind is 1, or 2 on a flat face. Nought stands for no mix.
  */
-export function mixer({ many, size, flats }: Sampled, { fields }: Pick<Layout, 'fields'>) {
+export function mixer({ many, size }: Sampled, { fields }: Pick<Layout, 'fields'>) {
   const [position, normal] = ['position', 'normal'].map((name) => fields.find((f) => f.name === name)!)
   if (!position || !normal) throw Error('Only a shape with normals can have samples')
   if (many > most) throw Error('A shape has too many samples')
-  const flatOf = flatFinder(flats ?? new Float32Array(0), size)
+  const faces = flatFinder(size)
   const { learn, forget, knows, find } = finder(many, size)
   const mix = { samples: new Uint32Array(3), second: new Uint8Array(1), third: new Uint8Array(1) }
   const corner = [0, 0, 0],
@@ -344,6 +376,7 @@ export function mixer({ many, size, flats }: Sampled, { fields }: Pick<Layout, '
   return {
     learn,
     forget,
+    face: faces.learn,
     /** The words for these vertices, all nought while it knows no samples. */
     mix(rows: Uint8Array, stride: number, vertices = rows.length / stride) {
       const view = new DataView(rows.buffer, rows.byteOffset, rows.length)
@@ -354,7 +387,7 @@ export function mixer({ many, size, flats }: Sampled, { fields }: Pick<Layout, '
         read(view, v * stride, normal, way)
         const long = Math.hypot(way[0], way[1], way[2]) || 1
         for (let k = 0; k < 3; k++) way[k] /= long
-        const flat = flatOf(corner, way)
+        const flat = faces.find(corner, way)
         find(corner, way, mix, 0)
         const to = 4 * v
         out[to] = mix.samples[0] | (mix.second[0] << 24) | ((flat < 0 ? 1 : 2) << 30)

@@ -28,7 +28,7 @@ import { roster } from './roster.ts'
 import './levels.ts'
 import { coatGLSL, pageGLSL, coatsOf, type Coat, type Coats, type Dress } from './coats.ts'
 import { mixesHere } from './mixes.ts'
-import type { Places as Samples } from './samples.ts'
+import type { Flats, Places as Samples } from './samples.ts'
 import { reader, readPieces } from './file.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
@@ -813,9 +813,9 @@ export type Options = {
   find?: Find
   /**
    * What each copy of a shape has for itself on its surface, such as its light (coats.ts), if
-   * anything. Finishes read it with `joinedSamples`. It takes up to `coatRoom` bytes on the card.
+   * anything. Shapes that `find` has bring theirs along. Finishes read it with `joinedSamples`. It takes up to `coatRoom` bytes on the card.
    */
-  coats?: (g: T.BufferGeometry, where?: number[]) => Coat | undefined
+  coats?: (g: T.BufferGeometry) => Coat | undefined
   coatRoom?: number
   /** The height in dots that detail is chosen for, however large the window is. */
   height?: number
@@ -1237,7 +1237,7 @@ export function* joining(
     isEye: eyes,
     sunLayer,
     coats: coatFor,
-    coatRoom = 128 * 2 ** 20,
+    coatRoom = coatFor ? 128 * 2 ** 20 : 0,
   }: Options = {},
 ) {
   // The camera of the first picture.
@@ -1315,7 +1315,7 @@ export function* joining(
     order: { value: orderOf(1) },
     slots: { value: orderOf(1) },
     corners: { value: none },
-    coats: coatFor && coatsOf(renderer, coatRoom),
+    coats: coatRoom ? coatsOf(renderer, coatRoom) : undefined,
   }
   const coatOf = new Map<Place, Coat | undefined>()
   // The shapes in pieces that have each coat.
@@ -1716,7 +1716,7 @@ export function* joining(
         const box = new T.Box3()
         const spheres: number[] = []
         const row = filled
-        const coat = coatFor?.(part.shapes[0], whole[0].ready?.source.where)
+        const coat = whole[0].ready?.coat ?? coatFor?.(part.shapes[0])
         if (coat) coatOf.set(whole[0], coat)
         for (const run of runs(part, whole[0].ready ? Infinity : count / 3)) {
           pieces.push({ base: filled / 4, wide: rowsFor(own) > 4 })
@@ -2748,12 +2748,17 @@ export function* joining(
     chooser: () => chooser,
     /** What copies have for themselves. `lay` and `turn` bring it, `lift` and `tear` take it away. */
     coats: () => table.coats!,
-    /** Tells a shape where finer samples lie, once `refine` is done. `unlearn` knows them by the name. */
-    learn(coat: Coat, places: Samples, name: string) {
-      for (const shape of wearing.get(coat) ?? []) {
-        shape.source.mixes?.learn(places, name)
-        store?.mixAgain(shape)
+    /**
+     * Tells a shape where finer samples and flat faces lie, once `refine` is done. `unlearn` knows them by the name.
+     * Over when all that is there of the shape mixes them.
+     */
+    async learn(coat: Coat, places: Samples | undefined, name: string, flats?: Flats) {
+      const all = wearing.get(coat) ?? []
+      for (const { source } of all) {
+        if (flats) source.mixes?.face(flats)
+        if (places) source.mixes?.learn(places, name)
       }
+      await Promise.all(all.map((shape) => store!.mixAgain(shape)))
     },
     unlearn(coat: Coat, name: string) {
       for (const { source } of wearing.get(coat) ?? []) source.mixes?.forget(name)

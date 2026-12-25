@@ -215,8 +215,9 @@ test('A corner on a large flat face names it, whatever stands beside it', () => 
     { name: 'position', word: 0, type: 'float', one: 1 },
     { name: 'normal', word: 3, type: 'float', one: 1 },
   ]
-  const { learn, mix } = mixer({ many: 2, flats, size: [1, 1, 1] }, { fields })
+  const { learn, face, mix } = mixer({ many: 2, faces: 2, size: [1, 1, 1] }, { fields })
   learn(some)
+  face({ ids: [0, 1], numbers: flats })
   const faceOf = (...numbers) => {
     const words = mix(new Uint8Array(Float32Array.from([...numbers, 0, 0]).buffer), 32)
     return words[0] >>> 30 === 2 ? words[3] : -1

@@ -32,6 +32,10 @@ export function readingApart(
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     if ('steps' in data) return tell(data.steps)
     if ('opened' in data) return hand(data.opened)
+    if ('over' in data) {
+      overs.get(data.over)?.()
+      return void overs.delete(data.over)
+    }
     if ('mix' in data) return mixed.get(data.shape)?.(data.step, data.mix)
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
@@ -47,6 +51,7 @@ export function readingApart(
     waiting.clear()
   }
   const mixed = new Map<number, (step: number, words: Uint32Array) => void>()
+  const overs = new Map<number, () => void>()
   let shapes = 0,
     asks = 0
   const reads: Reads = (where) => {
@@ -76,9 +81,15 @@ export function readingApart(
       return {
         learn: (learn, name) => post({ shape, learn, name }),
         forget: (forget) => post({ shape, forget }),
+        face: (face) => post({ shape, face }),
         again(again, tell) {
           mixed.set(shape, tell)
           post({ shape, again })
+        },
+        over(tell) {
+          const id = asks++
+          overs.set(id, tell)
+          post({ shape, over: id })
         },
       }
     }

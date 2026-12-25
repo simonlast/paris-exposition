@@ -193,7 +193,7 @@ export async function drawCoats(canvas, context, read, wait) {
   const flatCoat = {
     many: own.many,
     size: [1, 1, 1],
-    flats,
+    faces: 6,
     of: (matrix) => ({ words: new Uint32Array(2 * Math.ceil(own.many / 256)), matrix }),
     placed: (copy, { matrix }) => slabs.push([copy, matrix]),
   }
@@ -230,7 +230,7 @@ export async function drawCoats(canvas, context, read, wait) {
     for (let j = 0; j < 256; j++)
       for (let i = 0; i < 256; i++)
         mask[256 * j + i] =
-          255 * sunAt(at((63 * x + (i * 63) / 255) * 2 ** level, (63 * y + (j * 63) / 255) * 2 ** level))
+          255 * sunAt(at((63 * x + (i + 0.5) / 4) * 2 ** level, (63 * y + (j + 0.5) / 4) * 2 ** level))
     return { one, two, mask }
   }
   scene.updateMatrixWorld(true)
@@ -240,8 +240,10 @@ export async function drawCoats(canvas, context, read, wait) {
   const joined = joinParts(renderer, scene, { fine: true, coats: (g) => (g === slab ? flatCoat : coat) })
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
-  const { turn, tear, lay, lift } = joined.coats()
-  joined.learn(flatCoat, own.levels[4], 'all')
+  const { turn, tear, lay, lift, face, page, mask } = joined.coats()
+  const told = { ids: [0, 1, 2, 3, 4, 5], numbers: flats }
+  joined.learn(flatCoat, own.levels[4], 'all', told)
+  for (const [copy] of slabs) face(copy, 6, told)
   // From far away each patch has one light. Then copies at the back get it four times as coarse.
   joined.learn(coat, levels[4], 'all')
   const all = []
@@ -255,7 +257,52 @@ export async function drawCoats(canvas, context, read, wait) {
           for (let x = 0; x < w; x++) all.push([copy, matrix, { face, level, x, y }])
       }
   let full = true
-  for (const [copy, matrix, where] of all) full = turn(copy, where, pageOf(matrix, where)) && full
+  // Small tiles share a page: those that reach no further than a quarter of it.
+  let shared
+  const corner = (list, side, channels, [left, top], [w, h], from) => {
+    for (let y = 0; y < h; y++)
+      list.set(
+        from.subarray(channels * side * y, channels * (side * y + w)),
+        channels * (side * (top + y) + left),
+      )
+  }
+  const tiles = all.map(([copy, matrix, where]) => {
+    const made = pageOf(matrix, where)
+    const [w, h] = [12, 13].map((k, n) =>
+      Math.min(
+        64,
+        Math.ceil(flats[14 * where.face + k] / 2 ** where.level) + 1 - 63 * [where.x, where.y][n],
+      ),
+    )
+    let at = [0, 0],
+      numbers
+    if (h <= 16) {
+      if (!shared || shared.top + h > 64) {
+        shared = {
+          top: 0,
+          one: new Uint8Array(4 * 64 * 64),
+          two: new Uint8Array(4 * 64 * 64),
+          mask: new Uint8Array(256 * 256),
+          numbers: [0, 0],
+        }
+      }
+      at = [0, shared.top]
+      corner(shared.one, 64, 4, at, [w, h], made.one)
+      corner(shared.two, 64, 4, at, [w, h], made.two)
+      corner(shared.mask, 256, 1, [0, 4 * at[1]], [4 * w, 4 * h], made.mask)
+      shared.top += h
+      numbers = shared.numbers
+      numbers.pages = shared
+    } else numbers = Object.assign([0, 0], { pages: made })
+    return { ...where, copy, at, maskAt: at, numbers }
+  })
+  for (const numbers of new Set(tiles.map(({ numbers }) => numbers))) {
+    numbers[0] = page(numbers.pages)
+    numbers[1] = mask(numbers.pages.mask)
+    full &&= numbers[0] !== undefined && numbers[1] !== undefined
+  }
+  for (const tile of tiles) [tile.page, tile.mask] = tile.numbers
+  turn(tiles)
   if (!full) console.error('No room for the pages')
   const draw = () => {
     joined.prepare(camera, () => false, false)
@@ -282,7 +329,11 @@ export async function drawCoats(canvas, context, read, wait) {
   for (const one of laid) lift(one)
   const again = await settle()
   // Without its fine pages a face shows its coarse ones.
-  for (const [copy, , where] of all) if (!where.level) tear(copy, where)
+  tear(
+    tiles.filter(({ level }) => !level),
+    [],
+    [],
+  )
   const coarse = await settle()
   sampled.value = 0
   const right = await settle()

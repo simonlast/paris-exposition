@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry } from 'three'
+import { Box3, BufferAttribute, BufferGeometry, Matrix4 } from 'three'
 import { fourthIsOne, plainNumbers } from '/src/geometry/numbers.ts'
 import stored from 'virtual:shapes'
 import { markOf } from '/src/marquetry/library.ts'
@@ -64,6 +64,18 @@ export async function handOver() {
   }
   const waiting = [],
     results = []
+  // For a trial, only shapes with a copy between these: across and along, from and to.
+  const only = new URLSearchParams(location.search).get('only')?.split(',').map(Number)
+  function inside({ numbers }, places) {
+    if (!only) return true
+    const { array, size } = numbers.find(({ name }) => name === 'position')
+    const box = new Box3().setFromArray(size === 3 ? array : array.filter((_, i) => i % size < 3))
+    for (let i = 0; i < places.length; i += 16) {
+      const { min, max } = box.clone().applyMatrix4(new Matrix4().fromArray(places, i))
+      if (max.x > only[0] && max.z > only[1] && min.x < only[2] && min.z < only[3]) return true
+    }
+    return false
+  }
   // The numbers that somebody needs, by the list they are in.
   const needed = new Set(),
     watched = new Set()
@@ -173,7 +185,8 @@ export async function handOver() {
       },
       whole: (g) => listsOf(g).forEach(({ array }) => needed.add(array)),
       find(job, places) {
-        waiting.push([job, places()])
+        const all = places()
+        if (inside(job, all)) waiting.push([job, all])
         return { head: new Uint32Array(0), source: none }
       },
       set joined(all) {

@@ -4,7 +4,7 @@ import { readFirst, type Steps } from './first.ts'
 import { openLibrary, opened } from './library.ts'
 import { packUp, type Parcel } from './packed.ts'
 import { mixesHere, type Mixes } from './mixes.ts'
-import type { Places, Sampled } from './samples.ts'
+import type { Flats, Places, Sampled } from './samples.ts'
 import type { Layout } from './sheet.ts'
 import { openShelf } from './shelf.ts'
 import { wishes } from './wishes.ts'
@@ -26,13 +26,16 @@ export type Ask =
   | { shape: number; where?: number[]; sampled: Sampled; layout: Pick<Layout, 'fields'> }
   | { shape: number; learn: Places; name: string }
   | { shape: number; forget: string }
+  | { shape: number; face: Flats }
   | { shape: number; again: number[] }
+  | { shape: number; over: number }
 /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
 /** What the first view needs, once that is known. */
 export type Answer =
   | { id: number; pieces?: Piece[] | Parcel; dropped?: true }
   | { steps: Steps }
   | { shape: number; step: number; mix: Uint32Array }
+  | { over: number }
   /** The first file as the page can read it at once. */
   | { opened: Uint8Array<ArrayBuffer> }
 
@@ -166,6 +169,8 @@ async function mixing(ask: Exclude<Mixing, { id: number }>) {
   const mixes = await mixers.get(shape)!
   if ('learn' in ask) mixes.learn(ask.learn, ask.name)
   else if ('forget' in ask) mixes.forget(ask.forget)
+  else if ('face' in ask) mixes.face(ask.face)
+  else if ('over' in ask) mixes.over(() => post({ over: ask.over }))
   else mixes.again(ask.again, (step, mix) => post({ shape, step, mix }, [mix.buffer]))
 }
 async function stepOf(where: number[], step: number, mixes?: Required<Mixes>): Promise<Read> {
