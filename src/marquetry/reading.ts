@@ -75,6 +75,11 @@ export function readingApart(
     opened,
     /** What the first view needs of each shape, if there is a list. */
     steps,
+    /** The same, where the page knows it from an earlier visit (lately.ts). */
+    expect(known: Steps) {
+      post({ known })
+      tell(known)
+    },
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
   }

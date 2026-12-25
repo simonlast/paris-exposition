@@ -11,7 +11,7 @@ import { wishes } from './wishes.ts'
 
 /**
  * The addresses of all files and of one with what the first view needs (first.ts), if there is
- * one. Then the first file, what to read and what to fetch ahead.
+ * one. Then the first file, what to read, what to fetch ahead, and what a view is known to need.
  */
 export type Ask =
   | { files: string[]; view?: string; packs?: boolean }
@@ -19,6 +19,7 @@ export type Ask =
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   | { id: number; by: number }
   | { ahead: number }
+  | { known: Steps }
 /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
 /** What the first view needs, once that is known. */
 export type Answer =
@@ -120,6 +121,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     early.clear()
     return void ahead(data.ahead).catch(() => {})
   }
+  if ('known' in data) return void readEarly(data.known).catch(() => {})
   const { id, by } = data
   if ('step' in data) {
     const { shape, where, step } = data
