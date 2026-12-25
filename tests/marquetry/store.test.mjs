@@ -307,6 +307,27 @@ test('What stands around keeps enough to turn to, even where the view fills ever
   assert.ok(store.read + store.around <= limit)
 })
 
+test('What stands around leaves room for mirrors, but not all it has', async () => {
+  const limit = 2 ** 20
+  const wide = []
+  for (const passes of [0, limit / 4, 4 * limit]) {
+    const store = storeOf(card(), 31, limit, true)
+    let heard = 0
+    const around = new Float64Array(notches + 1).fill(limit / 10 / 31, 6).fill(limit / 10, 0, 6)
+    store.reader = {
+      moved() {},
+      turned() {},
+      uses: () => false,
+      heard: () => ++heard,
+      wants: () => ({ above: new Float64Array(notches + 1), floor: 1, around, passes }),
+    }
+    for (let i = 0; i < 40; i++) store.load(4e6)
+    assert.equal(store.strain, 1)
+    wide.push(store.wide)
+  }
+  assert.ok(wide[0] < wide[1] && wide[1] < wide[2] && wide[2] < 8, wide.join())
+})
+
 test('What was needed a moment ago, or is kept for later, goes after what nobody wants', async () => {
   for (const how of ['lately', 'kept', 'neither']) {
     // Room for as many steps of two shapes, but not of all three.
