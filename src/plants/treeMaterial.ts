@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { crownGrowth, growthGLSL } from './neighbours.ts'
 
 // Bark of the grown trees, and the way each of them bends.
 //
@@ -11,9 +12,11 @@ uniform float summerTime;
 `
 // Four grown trees stand for a thousand. Each site bends its trunk, throws its
 // boughs further to some sides, and lets the skirt hang lower on others.
-// `habit` is a number above 0 for each tree, or 0 to keep the form as grown.
+// `stand` holds its habit, a number above 0 for each tree or 0 to keep the form as grown, then
+// the number of the block that says what its neighbours leave of it, and how wide its form is.
 export const treeHabit = `
-attribute float habit;
+attribute vec3 stand;
+#define habit stand.x
 vec3 bent(vec3 p){
   if(habit<=0.) return p;
   vec4 a=6.283*fract(habit*vec4(7.13,13.71,29.3,53.9));
@@ -32,11 +35,18 @@ vec3 bent(vec3 p){
 `
 // A slender tree is a grown one with its sides drawn in, but its wood is as round
 // as any and little thinner. Undo the scale across each limb.
+// Twigs go where their leaves do (neighbours.ts), each drawn in to its own middle. That is known to
+// a hair only, and a hair flickers. So what is wholly gone moves behind the end of the view, too.
 export const roundWood = `
+${growthGLSL}
 vec3 girths(){ return vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)); }
+float gone=0.;
 vec3 rounded(vec3 p,float root){
   vec3 g=girths();
-  return p+normal*root*root*(sqrt(g.x*sqrt(g.x*g.y))/g-1.);
+  // The stubs on a twig are of no width of their own, and go when it goes.
+  float thick=root*root, left=woodGrowth(thick,p,stand.y,stand.z);
+  gone=step(left,0.);
+  return p+normal*thick*(left*sqrt(g.x*sqrt(g.x*g.y))/g-1.);
 }
 `
 // Leaves throw shadows on each other that are finer than the shadow map. Along
@@ -93,6 +103,7 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
   material.defines = { ...material.defines, FINE_FLECKS: '' }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
+    shader.uniforms.crownGrowth = crownGrowth
     shader.vertexShader =
       plantVertex +
       treeHabit +
@@ -100,6 +111,10 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         .replace('void main() {', roundWood + 'void main() {')
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=leaf.y>0.?normal*girths():normal;')
         .replace('#include <begin_vertex>', plantBegin)
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\nif(gone>0.) gl_Position.z=2.*gl_Position.w;',
+        )
     shader.fragmentShader =
       `varying vec4 vLeaf; varying vec4 vBark;
       vec4 four(vec4 n){ n=fract(n*.1031); n*=n+33.33; n*=n+n; return fract(n); }

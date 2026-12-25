@@ -367,7 +367,7 @@ test('Every tree bends its own way, except those fitted to a photograph or a wal
   assert.ok(seen.length >= 3)
   for (const mesh of seen)
     assert.equal(
-      mesh.geometry.attributes.habit?.getX(0) ?? mesh.userData.trees.image.data[17],
+      mesh.geometry.attributes.stand?.getX(0) ?? mesh.userData.trees.image.data[17],
       Math.fround(habitOf(sample(3, 9))),
       mesh.name,
     )
