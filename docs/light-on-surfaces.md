@@ -27,7 +27,7 @@ The unit stays: ground of paint 1 under the open sky. Sun, sky with thrown back 
 
 ## Levels
 
-Samples lie in patches of 256, in an order in which every 4, 16, 64 and 256 in a row are neighbours. So a patch has five levels, each a quarter of the one before, and the last is one number for the whole patch. That one is there from the start for the whole fair. Pictures are cut in tiles of 64 x 64 spots, each level half as fine as the last, and small tiles share a page. An edge of the sun has a mask four times as fine as its tile.
+Samples lie in patches of 256, in an order in which every 4, 16, 64 and 256 in a row are neighbours. So a patch has five levels, each a quarter of the one before, and the last is one number for the whole patch. That one stays for the whole fair, and comes in neighbourhoods of 128 m, the nearest first. What is larger than 40 m comes with the first of them. Until then a copy keeps the live light. The first file only says which shapes there are and where the files begin; with all copies in it it was fourteen times as large. Pictures are cut in tiles of 64 x 64 spots, each level half as fine as the last, and small tiles share a page. An edge of the sun has a mask four times as fine as its tile.
 
 What is needed how finely follows from how near a visitor can come (`REACH` in `tools/light/surfaces/demand.py`): 5 cm up to 8 m, then 10, 20, 40 and 80 cm. Files hold the light of one neighbourhood at one fineness, and `src/light/surfaces.ts` fetches them around the visitor and lets them go again.
 

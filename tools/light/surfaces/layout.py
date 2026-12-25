@@ -16,7 +16,7 @@ from scipy.spatial import cKDTree
 
 from demand import Shape, in_metres
 from samples import means
-from shapes import moved, shapes
+from shapes import marks_of, moved, shapes
 
 MARK = np.array([.31, .47, .73])
 
@@ -72,6 +72,21 @@ class Layout:
             return shape_of(f.read(b - a), eyes)
 
 
+def shorten(source, heads):
+    """Leaves of each mark as many numbers as tell its shape from all others of that name, and some to spare."""
+    alike = {}
+    for mark in marks_of(source):
+        alike.setdefault(mark['name'], []).append(mark['numbers'])
+    many = {}
+    for name, all_ in alike.items():
+        a, n = np.unique(np.array(all_, 'f8'), axis=0), 6
+        while n < a.shape[1] and len(np.unique(np.round(a[:, :n], 2), axis=0)) < len(a):
+            n *= 2
+        many[name] = 2 * n
+    for head in heads:
+        head['marks'] = [dict(name=m['name'], numbers=m['numbers'][:many[m['name']]]) for m in head['marks']]
+
+
 def main(source, eyes, folder):
     start, heads, spans, at = time.time(), [], [], 0
     with Pool(4, begin, [eyes]) as pool, open(f'{folder}/layout.bin', 'wb') as out:
@@ -82,6 +97,7 @@ def main(source, eyes, folder):
             at += len(body)
             if i % 1000 == 999:
                 print(f'{time.time() - start:.0f} s: {i + 1} shapes, {at / 1e6:.0f} MB', flush=True)
+    shorten(source, heads)
     pickle.dump((heads, spans), open(f'{folder}/layout.pkl', 'wb'), protocol=5)
     patches = [len(h['kinds']) for h in heads]
     copies = [len(h['M']) for h in heads]

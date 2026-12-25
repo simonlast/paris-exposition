@@ -79,6 +79,15 @@ def read(path):
             yield dict(mark=told['mark'], P=P, N=N, I=I, M=M)
 
 
+def marks_of(path):
+    """The marks of all shapes that the library has."""
+    with open(path, 'rb') as f:
+        while head := f.read(8):
+            end = f.tell() + int.from_bytes(head, 'little')
+            yield json.loads(f.read(int.from_bytes(f.read(4), 'little')))['mark']
+            f.seek(end)
+
+
 def moved(M, P):
     return P @ M[:3, :3] + M[3, :3]
 

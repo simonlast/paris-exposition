@@ -1,8 +1,7 @@
 import type * as T from 'three'
-import type { Coat, Dress, Run, Tile } from '../marquetry/coats.ts'
+import type { Coat, Run, Tile } from '../marquetry/coats.ts'
 import type { joining } from '../marquetry/joined.ts'
 import {
-  coarsest,
   perFlat,
   perPatch,
   samplesIn,
@@ -14,22 +13,23 @@ import { file } from '../loading/files.ts'
 import { arrive } from '../loading/arrive.ts'
 import { fineUniforms, fineUnit } from '../renderer/fine.ts'
 import {
-  levelFrom,
   opened,
   patchesOf,
   type Come,
   type Learnt,
+  type Near,
   type Span,
   type Start,
   type Told,
 } from './cells.ts'
+import { placesFound } from './found.ts'
 import { surfacesName } from './name.ts'
 import type { Answer, Ask } from './surfaces.worker.ts'
 
 // The light of the walk, traced ahead and kept by the surfaces themselves (docs/light-on-surfaces.md).
 // Every copy of every shape has its own: samples for its corners, and pictures for its large flat faces
-// (src/marquetry/coats.ts). One number for each patch of some 80 cm is there from the start. Finer light
-// comes in cells around the visitor, and goes again behind them.
+// (src/marquetry/coats.ts). One number for each patch of some 80 cm comes for the whole fair, the nearest
+// neighbourhoods first, and stays. Finer light comes in cells around the visitor, and goes again behind them.
 
 // How near the visitor a cell of each level is needed, in metres. It is fetched some way ahead of that,
 // and stays until the visitor is well away.
@@ -39,16 +39,23 @@ const ahead = 1.4,
 // Cells on their way at once, and how much goes to the card in a frame.
 const atOnce = 8
 const perFrame = 1.2e6
+// Neighbourhoods on their way at once, how near those are that the first picture needs, and how many
+// words of theirs go to the card together.
+const nearAtOnce = 4,
+  nearFirst = 150,
+  nearWords = 32768
 
 type Joined = ReturnType<typeof joining> extends Generator<unknown, infer R> ? R : never
 type Shape = Told & { coat: Coat; first: number }
 let start: Start | undefined
 let shapes: Shape[] = []
 let copyShapes = new Uint32Array(0)
-// What each patch of every shape is like: where it lies, and for each copy its light.
-let bases: Places[][] = []
 // The number of each copy on the card, once it stands there.
 const texelOf = new Map<number, number>()
+// Copies that stand on the card, by shape and place, and those whose light has come.
+const standing = placesFound(),
+  lit = placesFound()
+let meet: ((copy: number, texel: number) => void) | undefined
 
 const home = () => new URL('./light/surfaces/' + surfacesName + '/', location.href).href
 export async function loadSurfaces() {
@@ -60,62 +67,33 @@ export async function loadSurfaces() {
   const body = plain ? answer.body : answer.body.pipeThrough(new DecompressionStream('gzip'))
   const all = opened<Start>(new Uint8Array(await new Response(body).arrayBuffer()))
   start = all.head
-  const patchesIn = ({ many }: Told) => Math.ceil(many / perPatch)
   let copies = 0
-  shapes = start.shapes.map((told): Shape => {
+  shapes = start.shapes.map((told, i): Shape => {
     const first = copies
     copies += told.copies
-    return { ...told, first, coat: undefined! }
+    return { ...told, first, coat: coatFrom(told, i) }
   })
-  bases = shapes.map((shape) => levelFrom(all.take, shape, coarsest))
   copyShapes = new Uint32Array(copies)
-  const marks = shapes.map((shape) => new Float32Array(all.take(12 * shape.copies)))
-  shapes.forEach((shape, i) => {
-    copyShapes.fill(i, shape.first, shape.first + shape.copies)
-    const words = Array.from(
-      { length: shape.copies },
-      () => new Uint32Array(all.take(8 * patchesIn(shape))),
-    )
-    shape.coat = coatFrom(shape, marks[i], words)
-  })
+  shapes.forEach(({ first, copies }, i) => copyShapes.fill(i, first, first + copies))
 }
+const patchesIn = ({ many }: Told) => Math.ceil(many / perPatch)
 // A copy is known by where it has this place of its shape, which no two of them share.
 const markIn = ({ low, high }: Told) =>
   [0.31, 0.47, 0.73].map((share, k) => low[k] + share * (high[k] - low[k]))
-const near = 0.02
-function coatFrom(shape: Shape, marks: Float32Array, words: Uint32Array[]): Coat {
-  const place = markIn(shape)
-  // Copies by cell, as a railing can have thousands.
-  const cells = new Map<string, number[]>()
-  const cellOf = (at: ArrayLike<number>, i = 0) => [0, 1, 2].map((k) => Math.floor(at[i + k]))
-  for (let i = 0; i < shape.copies; i++) {
-    const name = cellOf(marks, 3 * i).join()
-    cells.set(name, [...(cells.get(name) ?? []), i])
-  }
-  const copyOf = (m: ArrayLike<number>) => {
-    const at = [0, 1, 2].map(
-      (k) => m[k] * place[0] + m[4 + k] * place[1] + m[8 + k] * place[2] + m[12 + k],
-    )
-    const cell = cellOf(at)
-    let best = -1,
-      least = near
-    for (let n = 0; n < 27; n++)
-      for (const i of cells.get(cell.map((c, k) => c + (Math.floor(n / 3 ** k) % 3) - 1).join()) ?? []) {
-        const far = Math.hypot(...at.map((v, k) => v - marks[3 * i + k]))
-        if (far < least) [best, least] = [i, far]
-      }
-    return best
-  }
-  type Own = Dress & { copy: number }
+function coatFrom(told: Told, shape: number): Coat {
+  const mark = markIn(told)
   return {
-    many: shape.many,
-    size: shape.size,
-    faces: shape.faces,
-    of(matrix): Own | undefined {
-      const copy = copyOf(matrix)
-      return copy < 0 ? undefined : { words: words[copy], copy: shape.first + copy }
+    many: told.many,
+    size: told.size,
+    faces: told.faces,
+    placed(texel, m) {
+      const [x, y, z] = [0, 1, 2].map(
+        (k) => m[k] * mark[0] + m[4 + k] * mark[1] + m[8 + k] * mark[2] + m[12 + k],
+      )
+      standing.add(shape, x, y, z, texel)
+      const copy = lit.find(shape, x, y, z)
+      if (copy >= 0) meet?.(copy, texel)
     },
-    placed: (texel, dress) => void texelOf.set((dress as Own).copy, texel),
   }
 }
 /** Finds the light of a shape by what a library knows it by. */
@@ -142,7 +120,7 @@ type Held = {
 /** Brings light around the visitor to the card, a little in each frame. */
 export function surfacesWalk(joined?: Joined) {
   if (!start || !joined) return
-  const { sides, origin, cells, files } = start
+  const { sides, origin, cells, files, near } = start
   const coats = joined.coats()
   const worker = new Worker(new URL('./surfaces.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask) => worker.postMessage(ask)
@@ -152,25 +130,14 @@ export function surfacesWalk(joined?: Joined) {
     copyShapes,
     files: files.map((name) => new URL(name, base).href),
   })
+  const dressed = (copy: number) => texelOf.has(copy) && coats.dressed(texelOf.get(copy)!)
   // Only shapes that stand here can learn.
-  const stands = (i: number) => {
-    const { first, copies } = shapes[i]
-    for (let copy = first; copy < first + copies; copy++) if (texelOf.has(copy)) return true
-    return false
-  }
-  const begun = Promise.all(
-    bases.map((places, i) => stands(i) && joined.learn(shapes[i].coat, places, 'all')),
-  )
-  let opening = true
-  void begun.then(() => {
-    opening = false
-    window.dispatchEvent(new Event('picture'))
-  })
+  const stands = (i: number) => joined.wears(shapes[i].coat)
 
   const held = new Map<number, Held>()
   const asked = new Set<number>()
   // What waits for its turn to go to the card.
-  let jobs: { cell: number; bytes: number; does: () => void }[] = []
+  let jobs: { cell?: number; bytes: number; does: () => void }[] = []
   // The samples of shapes that stand more than once: all levels, and how many cells need each.
   type SharedShape = {
     levels: Promise<Places[][] | undefined>
@@ -246,9 +213,78 @@ export function surfacesWalk(joined?: Joined) {
     }
     return one
   }
+  // What the fair looks like from afar. Every neighbourhood comes once, and its copies get their coats.
+  const nears = near.all.map(([x, z, ...span]) => {
+    let done = () => {}
+    const there = new Promise<void>((end) => (done = end))
+    return { x, z, span, there, done, state: 'far' as 'far' | 'asked' | 'there' }
+  })
+  const words = new Map<number, Uint32Array>()
+  const dress = (copy: number, texel: number) => {
+    texelOf.set(copy, texel)
+    return { copy: texel, words: words.get(copy)! }
+  }
+  // A copy may also come to stand there later than its light.
+  meet = (copy, texel) => coats.dress(shapes[copyShapes[copy]].coat, [dress(copy, texel)])
+  async function settle(i: number, those: Near) {
+    // The places of shapes that several have came with the first.
+    if (i) await nears[0].there
+    const learning = those.places
+      .filter(([shape]) => stands(shape))
+      .map(([shape, places]) => joined!.learn(shapes[shape].coat, places, 'all'))
+    let copy = 0,
+      from = 0
+    for (const [shape, many] of those.shapes) {
+      const { coat, first } = shapes[shape]
+      const long = 2 * patchesIn(shapes[shape])
+      const abreast = Math.max(1, Math.floor(nearWords / long))
+      for (let k = 0; k < many; k += abreast) {
+        const [begin, at, some] = [copy + k, from + k * long, Math.min(abreast, many - k)]
+        jobs.push({
+          bytes: 8 * some * long,
+          does() {
+            const found = []
+            for (let n = 0; n < some; n++) {
+              const [x, y, z] = those.known.subarray(3 * (begin + n))
+              const which = first + those.copies[begin + n]
+              words.set(which, those.words.subarray(at + n * long, at + (n + 1) * long))
+              lit.add(shape, x, y, z, which)
+              const texel = standing.find(shape, x, y, z)
+              if (texel >= 0) found.push(dress(which, texel))
+            }
+            coats.dress(coat, found)
+          },
+        })
+      }
+      copy += many
+      from += many * long
+    }
+    jobs.push({ bytes: 0, does: () => void Promise.all(learning).then(nears[i].done) })
+    void nears[i].there.then(() => {
+      nears[i].state = 'there'
+      window.dispatchEvent(new Event('picture'))
+    })
+    window.dispatchEvent(new Event('picture'))
+  }
+  function ask(i: number) {
+    if (nears[i].state !== 'far') return
+    nears[i].state = 'asked'
+    post({ near: i, span: nears[i].span })
+  }
+  const farFrom = ({ x: left, z: top }: (typeof nears)[number], x: number, z: number) =>
+    left === null || top === null
+      ? 0
+      : Math.hypot(
+          Math.max(left * near.side - x, x - (left + 1) * near.side, 0),
+          Math.max(top * near.side - z, z - (top + 1) * near.side, 0),
+        )
+
   async function take(cell: number, come: Come) {
     const one: Held = { tiles: [], pages: [], masks: [], learnt: [], shared: [] }
     held.set(cell, one)
+    // Its copies need their coats first.
+    await Promise.all(near.needs[cells[cell][6]].map((i) => nears[i].there))
+    if (one.gone) return
     // First the corners learn which samples are theirs. Until then they keep the coarser light.
     one.learnt = come.places.filter(({ shape }) => stands(shape))
     one.shared = come.shared.filter(([shape]) => stands(shape))
@@ -268,7 +304,7 @@ export function surfacesWalk(joined?: Joined) {
       ),
     ])
     if (one.gone) return
-    const worn = come.worn.filter(({ copy }) => texelOf.has(copy))
+    const worn = come.worn.filter(({ copy }) => dressed(copy))
     const size = worn.reduce((sum, { words }) => sum + words.length, 0)
     if (size)
       jobs.push({
@@ -289,7 +325,7 @@ export function surfacesWalk(joined?: Joined) {
           one.laid = coats.lay(runs, words)
         },
       })
-    const tiles = come.tiles.filter(({ copy }) => texelOf.has(copy))
+    const tiles = come.tiles.filter(({ copy }) => dressed(copy))
     if (tiles.length) {
       // Pages and masks first. Their tiles show once all of them are there.
       const [pages, masks]: (number | undefined)[][] = [[], []]
@@ -342,6 +378,12 @@ export function surfacesWalk(joined?: Joined) {
     for (const [shape, level] of one.shared) unshare(shape, level)
   }
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+    if ('near' in data) {
+      if (data.those) void settle(data.near, data.those)
+      // Without it this neighbourhood keeps the light it has.
+      else nears[data.near].done()
+      return
+    }
     if ('bent' in data) {
       bending.get(data.bent)?.(data.corners)
       return void bending.delete(data.bent)
@@ -363,7 +405,9 @@ export function surfacesWalk(joined?: Joined) {
     // From high up all of it is far away.
     return Math.hypot(dx, dz, Math.max(0, y - 12)) / reach[level]
   }
-  let wanted = 0
+  let wanted = 0,
+    nearby = near.all.length,
+    missing = nearby
   return {
     /** Before each frame. Sends about a megabyte, or all there is behind the poster. */
     follow(x: number, y: number, z: number, all = false) {
@@ -381,9 +425,17 @@ export function surfacesWalk(joined?: Joined) {
         wanted = next.length - now.length
         for (const [cell] of now) {
           asked.add(cell)
-          post({ cell, span: cells[cell].slice(3) as Span })
+          near.needs[cells[cell][6]].forEach(ask)
+          post({ cell, span: cells[cell].slice(3, 6) as Span })
         }
       }
+      // Then the rest of the fair, from near to far.
+      const coming = nears.map((one, i) => ({ i, state: one.state, by: farFrom(one, x, z) }))
+      const room = nearAtOnce - coming.filter(({ state }) => state === 'asked').length
+      const next = coming.filter(({ state }) => state === 'far').sort((a, b) => a.by - b.by || a.i - b.i)
+      for (const { i } of next.slice(0, Math.max(0, room))) ask(i)
+      nearby = coming.filter(({ state, by }) => state !== 'there' && by < nearFirst).length
+      missing = coming.filter(({ state }) => state !== 'there').length
       let sent = 0,
         some = 0
       while (some < jobs.length && (all || sent < perFrame)) {
@@ -394,7 +446,9 @@ export function surfacesWalk(joined?: Joined) {
       if (jobs.length) window.dispatchEvent(new Event('picture'))
     },
     /** Whether something is still on its way. */
-    waits: () => +opening + wanted + asked.size + jobs.length,
+    waits: () => nearby + wanted + asked.size + jobs.length,
+    /** How many neighbourhoods are still to come. */
+    missing: () => missing,
     held: () => [...held.keys()].map((cell) => cells[cell]),
     end: () => worker.terminate(),
   }

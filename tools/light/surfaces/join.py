@@ -3,13 +3,15 @@
     python3 tools/light/surfaces/join.py <layout> <public/light/surfaces/NAME> <folder of a square> ...
 
 A cell that several squares have something for becomes one. What the page needs of the shapes themselves goes behind
-the cells, and what it needs from the start into `start.gz`.
+the cells, and what it needs from the start into `start.gz`. What each patch looks like from afar goes into one part
+for each neighbourhood, which the page fetches from near to far.
 """
 import gzip
 import json
 import os
 import pickle
 import sys
+import zlib
 
 import numpy as np
 
@@ -21,12 +23,25 @@ from samples import PATCH, means
 PART = 8000
 # How many bytes go into one file.
 MOST = 200e6
+# How large a neighbourhood is, and from which size on a copy belongs to them all, in metres.
+SIDE, LARGE = 128, 40
 
 
 def opened(file):
     raw = gzip.decompress(file)
     long = int.from_bytes(raw[:4], 'little')
     return json.loads(raw[4:4 + long]), raw[8 * -(-(4 + long) // 8):]
+
+
+def head_of(file):
+    """Only the list a file begins with, without unpacking what lies behind it."""
+    undo, raw, given = zlib.decompressobj(31), b'', 0
+    while True:
+        raw += undo.decompress(undo.unconsumed_tail or file[given:given + 65536], 1 << 20)
+        given += 65536 if not undo.unconsumed_tail else 0
+        long = 4 + int.from_bytes(raw[:4], 'little') if len(raw) > 4 else 5
+        if len(raw) >= long:
+            return json.loads(raw[4:long])
 
 
 def one_of(files, manys):
@@ -87,18 +102,29 @@ def main(home, target, *folders):
         sizes[-1] += len(file)
         return len(names) - 1, sizes[-1] - len(file), sizes[-1]
 
-    def bytes_of(folder, a, b):
+    def read(folder, a, b):
         with open(f'{folder}/cells.bin', 'rb') as f:
             f.seek(a)
             return f.read(b - a)
 
     manys = (lambda c: home.heads[np.searchsorted(home.first, c, 'right') - 1]['many']), (lambda s: home.heads[s]['many'])
-    spans, met = [], 0
+    spans, met, named = [], 0, {}
     for name in sorted(where):
-        files = [bytes_of(*one) for one in where[name]]
+        files = [read(*one) for one in where[name]]
         met += len(files) > 1
         spans.append([*name, *put(files[0] if len(files) == 1 else one_of(files, manys))])
+        for file in files:
+            head = head_of(file)
+            named.setdefault(name, set()).update(c for k in ('words', 'faces', 'tiles') for c, *_ in head[k])
     light = sum(sizes)
+    wheres, places, common = neighbourhoods(home, bases, sorted(set().union(*named.values())))
+    sides = [[*(place or [None, None]), *put(neighbourhood(home, bases, some, common if place is None else own))]
+             for place, some, own in places]
+    afar = sum(sizes) - light
+    needs = {}
+    for span in spans:
+        key = tuple(sorted({int(wheres[c]) for c in named[tuple(span[:3])]}))
+        span.append(needs.setdefault(key, len(needs)))
     told = [dict(
         marks=h['marks'], many=h['many'], size=np.round(h['size'], 6).tolist(), low=h['low'].tolist(), high=h['high'].tolist(),
         faces=h['faces'], copies=len(h['M']), kinds=kinds_of(h['kinds'].astype(int)),
@@ -110,14 +136,78 @@ def main(home, target, *folders):
             told[si]['shared'] = put(file_of({}, [places_bytes(h, means(at, l), means(way, l)) for l in range(4)]))
         if si in bent:
             told[si]['bent'] = bent_parts(shape, bent[si], put)
-    first = file_of(dict(shapes=told, sides=SIDES, origin=[0, 0], cells=spans, files=names), [
-        *[places_bytes(h, h['middles'], h['ways']) for h in home.heads],
-        *[h['known'].astype('<f4').tobytes() for h in home.heads],
-        *[b.tobytes() for b in bases],
-    ])
+    first = file_of(dict(
+        shapes=told, sides=SIDES, origin=[0, 0], cells=spans, files=names,
+        near=dict(side=SIDE, all=sides, needs=[list(key) for key in needs]),
+    ), [])
     open(f'{target}/start.gz', 'wb').write(first)
     print(f'first file {len(first) / 1e6:.2f} MB, {len(spans)} cells {light / 1e6:.1f} MB, {met} of them from several squares,'
-          f' of the shapes {(sum(sizes) - light) / 1e6:.1f} MB, {len(names)} files')
+          f' {len(sides)} neighbourhoods {afar / 1e6:.2f} MB,'
+          f' of the shapes {(sum(sizes) - light - afar) / 1e6:.1f} MB, {len(names)} files')
+
+
+def neighbourhoods(home, bases, named):
+    """Which neighbourhood each copy belongs to that has light, and for each its place, its copies, and the shapes
+    that stand nowhere else. The first has the large copies, and the places of shapes that several have."""
+    wheres = np.full(home.first[-1], -1)
+    lit = np.zeros(len(wheres), bool)
+    lit[named] = True
+    for si, base in enumerate(bases):
+        lit[home.first[si]:home.first[si + 1]] |= base.any((1, 2))
+    known = np.concatenate([h['known'] for h in home.heads])
+    wide = np.concatenate([h['wide'] for h in home.heads])
+    square = np.floor(known[:, [0, 2]] / SIDE).astype(int)
+    names = np.unique(square[lit & (wide < LARGE)], axis=0)
+    places = [[None, np.flatnonzero(lit & (wide >= LARGE)), set()]]
+    for name in names:
+        places.append([name.tolist(), np.flatnonzero(lit & (wide < LARGE) & (square == name).all(1)), set()])
+    for i, (_, some, _) in enumerate(places):
+        wheres[some] = i
+    common = set()
+    for si in range(len(bases)):
+        there = np.unique(wheres[home.first[si]:home.first[si + 1]])
+        there = there[there >= 0]
+        if len(there) == 1 and there[0]:
+            places[there[0]][2].add(si)
+        elif len(there):
+            common.add(si)
+    return wheres, places, common
+
+
+def neighbourhood(home, bases, copies, own):
+    """Each copy with its number, by what it is known, and its patches. Byte by byte, as differences to the one before."""
+    shape = np.searchsorted(home.first, copies, 'right') - 1
+    kinds, many = np.unique(shape, return_counts=True)
+    number = copies - home.first[shape]
+    step = np.where(np.diff(shape, prepend=-1), number, np.diff(number, prepend=0))
+    known = np.concatenate([np.zeros((0, 3)), *[home.heads[s]['known'][number[shape == s]] for s in kinds]])
+    at = np.round((known + 16384) / .002).astype('<i8')
+    words = np.concatenate([np.zeros((0, 2), 'u4'), *[whole(bases[s][n]) for s, n in zip(shape, number)]])
+    a, b = words.T
+    rough = [
+        (a & 4095) * 255 / 4095, (a >> 12 & 1023) * 127 / 1023, (a >> 22) * 127 / 1023,
+        *[(b >> k & 255) * 63 / 255 for k in (0, 8, 16, 24)],
+    ]
+    own = sorted(own)
+    head = dict(shapes=np.stack([kinds, many], 1).tolist(), own=own)
+    return file_of(head, [
+        *bytes_of(step, 2), *[row for k in range(3) for row in bytes_of(at[:, k], 3)],
+        *[np.diff(np.round(v).astype(int), prepend=0).astype('u1').tobytes() for v in rough],
+        *[places_bytes(home.heads[s], home.heads[s]['middles'], home.heads[s]['ways']) for s in own],
+    ])
+
+
+def bytes_of(numbers, many):
+    return [(numbers >> 8 * k & 255).astype('u1').tobytes() for k in range(many)]
+
+
+def whole(words):
+    """Patches that nobody sees say the same as the one before, and never that it is dark there."""
+    there = words.any(1)
+    if not there.any():
+        return words
+    last = np.maximum.accumulate(np.where(there, np.arange(len(words)), -1))
+    return words[np.where(last < 0, np.argmax(there), last)]
 
 
 def kinds_of(kinds):

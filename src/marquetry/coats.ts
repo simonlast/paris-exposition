@@ -8,17 +8,16 @@ import { perFlat, perPatch, roundest, samplesIn, type Flats, type Sampled } from
 // are not alike. So the shape says where its samples lie (samples.ts), and each copy has two words
 // for each. What the words mean is up to the finish that reads them.
 //
-// Two words that stand for a whole patch of samples are there from the start. Finer levels come and
+// Two words that stand for a whole patch of samples come first and stay (`dress`). Finer levels come and
 // go with the distance: `lay` puts those of a neighbourhood on the card, `lift` takes them away.
 
-/** A shape with samples. Tells what a copy with that matrix has, or nothing. */
+/** A shape with samples. */
 export type Coat = Sampled & {
-  of(matrix: ArrayLike<number>): Dress | undefined
-  /** Hears by which number `lay`, `turn` and `tear` know the copy that got this. */
-  placed?(copy: number, dress: Dress): void
+  /** Hears by which number `dress`, `lay`, `turn` and `tear` know the copy with that matrix. */
+  placed?(copy: number, matrix: ArrayLike<number>): void
 }
 /** Two words for each patch of a copy, which stand for all its samples. */
-export type Dress = { words: Uint32Array }
+export type Dress = { copy: number; words: Uint32Array }
 /** Samples of one level for some patches of a copy. */
 export type Run = { copy: number; level: number; patches: ArrayLike<number> }
 
@@ -59,20 +58,13 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
   const room = roomIn(limit)
   // Where the patches of each copy begin, by where its place is in the table of copies, and then the
   // pages and the frames of its faces. Nothing ever begins at nought.
-  let places = new Int32Array(4 * width)
-  const placed = () => {
-    const texture = new T.DataTexture(places, width, places.length / 4 / width)
-    texture.format = T.RGBAIntegerFormat
-    texture.type = T.IntType
-    texture.internalFormat = 'RGBA32I'
-    texture.needsUpdate = true
-    return texture
-  }
+  let places = new Int32Array(0)
+  const begins = new T.ExternalTexture()
   const lists = new T.ExternalTexture()
   const pictures = new T.ExternalTexture()
   const uniforms = {
     joinedPages: { value: pictures as T.Texture },
-    joinedCoats: { value: placed() },
+    joinedCoats: { value: begins as T.Texture },
     joinedLists: { value: lists as T.Texture },
   }
   let rows = 0
@@ -101,13 +93,47 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
     renderer.properties.remove(lists)
     rows = to
   }
+  // Has the card know where the coats of these copies begin.
+  function tell(copies: number[]) {
+    const most = copies.reduce((most, copy) => Math.max(most, copy), 0)
+    const { state } = renderer
+    let changed = [...new Set(copies.map((copy) => Math.floor(copy / 4 / width)))].sort((a, b) => a - b)
+    if (most >= places.length) {
+      const wider = new Int32Array(4 * width * Math.ceil((2 * (most + 4)) / (4 * width)))
+      wider.set(places)
+      places = wider
+      if (begins.sourceTexture) gl.deleteTexture(begins.sourceTexture as WebGLTexture)
+      const next = gl.createTexture()!
+      state.bindTexture(gl.TEXTURE_2D, next)
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32I, width, places.length / 4 / width)
+      for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+        gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
+      begins.sourceTexture = next
+      renderer.properties.remove(begins)
+      changed = [...Array(places.length / 4 / width).keys()]
+    }
+    return () => {
+      state.bindTexture(gl.TEXTURE_2D, begins.sourceTexture as WebGLTexture)
+      state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+      state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+      state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
+      // Rows that follow one another go together.
+      for (let i = 0, from = 0; i < changed.length; i++) {
+        if (changed[i + 1] === changed[i] + 1) continue
+        const [first, high] = [changed[from], i + 1 - from]
+        const list = places.subarray(4 * width * first, 4 * width * (first + high))
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, first, width, high, gl.RGBA_INTEGER, gl.INT, list)
+        from = i + 1
+      }
+    }
+  }
+  tell([0])()
   grow(1)
-  const first = room.take(1)
-  if (first !== 0) throw Error('The first place must be the one that stands for nothing')
   /** Puts a list on the card. Tells where it begins, or nothing if there is no room. */
   function put(list: Uint32Array) {
     const many = list.length / 2
-    const at = room.take(many)
+    // The first place stands for nothing. Whoever gets it leaves it and takes another.
+    const at = room.take(many) || room.take(many)
     if (at === undefined) return
     if (room.rows() > rows) grow(Math.min(limit, Math.max(room.rows(), 2 * rows)))
     const { state } = renderer
@@ -197,6 +223,18 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
       send(at + 2 * first, table.subarray(4 * first, 4 * (last + 1)))
     }
   }
+  function strip(copy: number) {
+    const { at, table } = wearers.get(copy)!
+    room.give(at, table.length / 2)
+    const own = faces.get(copy)
+    if (own) {
+      room.give(own.at, perFace * own.many)
+      for (const [at, many] of own.blocks) room.give(at, many)
+    }
+    wearers.delete(copy)
+    faces.delete(copy)
+    places.fill(0, 4 * (copy >> 2), 4 * (copy >> 2) + 4)
+  }
   const nameOf = ({ level, x, y }: Where) => [level, x, y].join()
   // Has each of the finest tiles below this one read from the best that is there.
   function point({ columns, rows, at, list, held }: Face, { face, level, x, y }: Where) {
@@ -225,42 +263,41 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
     uniforms,
     /** Bytes on the card. */
     size: () => 8 * across * rows + places.byteLength,
-    /** Gives the copy whose place begins at this texel of the table its coat, if there is room. */
-    dress(texel: number, { many: samples }: Sampled, { words }: Dress) {
-      const to = 4 * (texel >> 2)
-      if (to >= places.length) {
-        const wider = new Int32Array(4 * width * Math.ceil((2 * (to + 4)) / (4 * width)))
-        wider.set(places)
-        places = wider
-        uniforms.joinedCoats.value.dispose()
-        uniforms.joinedCoats.value = placed()
-      }
+    /** Gives copies of a shape their coats. Those without room get none. */
+    dress({ many: samples }: Sampled, those: Dress[]) {
+      if (!those.length) return
       // For each patch where its samples lie and how fine they are, and then what stands for all.
       const patches = Math.ceil(samples / perPatch)
-      const table = new Uint32Array(4 * patches)
-      for (let i = 0; i < patches; i++) table.set(words.subarray(2 * i, 2 * i + 2), 4 * i + 2)
-      const begin = put(table)
-      if (begin === undefined) return false
-      places[to] = begin
-      wearers.set(texel, { many: samples, at: begin, table, finer: new Map() })
-      uniforms.joinedCoats.value.needsUpdate = true
-      return true
-    },
-    /** Takes all of that away. */
-    undress(texel: number) {
-      const to = 4 * (texel >> 2)
-      const wearer = wearers.get(texel)
-      if (!wearer) return
-      room.give(wearer.at, wearer.table.length / 2)
-      const own = faces.get(texel)
-      if (own) {
-        room.give(own.at, perFace * own.many)
-        for (const [at, many] of own.blocks) room.give(at, many)
+      const told = tell(those.map(({ copy }) => 4 * (copy >> 2)))
+      // As many at once as fit in a row, and each begins where it can be given back alone.
+      const each = room.size(2 * patches)
+      const abreast = Math.max(1, Math.floor(across / each))
+      for (let from = 0; from < those.length; from += abreast) {
+        const some = those.slice(from, from + abreast)
+        const all = new Uint32Array(2 * each * some.length)
+        some.forEach(({ words }, k) => {
+          for (let i = 0; i < patches; i++)
+            all.set(words.subarray(2 * i, 2 * i + 2), 2 * each * k + 4 * i + 2)
+        })
+        for (const { copy } of some) if (wearers.has(copy)) strip(copy)
+        const begin = put(all)
+        if (begin === undefined) continue
+        some.forEach(({ copy }, k) => {
+          const at = begin + each * k
+          const table = all.subarray(2 * each * k, 2 * each * k + 4 * patches)
+          places[4 * (copy >> 2)] = at
+          wearers.set(copy, { many: samples, at, table, finer: new Map() })
+        })
       }
-      wearers.delete(texel)
-      faces.delete(texel)
-      places.fill(0, to, to + 4)
-      uniforms.joinedCoats.value.needsUpdate = true
+      told()
+    },
+    /** Whether it has one. */
+    dressed: (copy: number) => wearers.has(copy),
+    /** Takes all of that away. */
+    undress(copy: number) {
+      if (!wearers.has(copy)) return
+      strip(copy)
+      tell([4 * (copy >> 2)])()
     },
     /**
      * Puts finer samples on the card, two words for each, patch by patch. Tells by which number
@@ -308,7 +345,7 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
         if (at === undefined) return
         faces.set(copy, (own = { at, many, known: new Map(), blocks: [] }))
         places[4 * (copy >> 2) + 2] = at
-        uniforms.joinedCoats.value.needsUpdate = true
+        tell([4 * (copy >> 2)])()
       }
       const anew = Array.from(ids, (id, i) => [id, i]).filter(([id]) => !own.known.has(id))
       const sizes = anew.map(([, i]) => [12, 13].map((k) => pagesAlong(numbers[perFlat * i + k])))
@@ -369,7 +406,7 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
     end() {
       gl.deleteTexture(pictures.sourceTexture as WebGLTexture)
       gl.deleteTexture(lists.sourceTexture as WebGLTexture)
-      uniforms.joinedCoats.value.dispose()
+      gl.deleteTexture(begins.sourceTexture as WebGLTexture)
     },
   }
 }

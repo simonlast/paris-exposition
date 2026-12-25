@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { patchesOf, readBent, readCell, readShared } from '../src/light/cells.ts'
+import { patchesOf, readBent, readCell, readNear, readShared } from '../src/light/cells.ts'
 
 // Files as tools/light/surfaces/pack.py writes them.
 const fileOf = (head, ...parts) => {
@@ -122,4 +122,46 @@ test('The corners of bent faces come out with their names, ways and places round
   assert.deepEqual([...faces], [7, 8, 8])
   assert.deepEqual([...rounds], [0, 16383, 5])
   assert.deepEqual([...ways], [1, 0, 0, 0, 0, 1, 0, 1, 0])
+})
+
+test('A neighbourhood seen from afar comes out as it was packed', () => {
+  // Written by `neighbourhood` of tools/light/surfaces/join.py: shape 1 stands twice, as its copies 2 and 300.
+  const shapes = [shape, { ...shape, many: 300, kinds: [2, 0] }]
+  const steps = (numbers) => Uint8Array.from(numbers, (v, i) => v - (numbers[i - 1] ?? 0))
+  const known = [
+    [1.5, 0.25, -300.002],
+    [-20, 3, 12],
+  ]
+  const parts = [Uint8Array.from([2, 42]), Uint8Array.from([0, 1])]
+  for (let k = 0; k < 3; k++) {
+    const at = known.map((v) => Math.round((v[k] + 16384) * 500))
+    for (const shift of [0, 8, 16]) parts.push(Uint8Array.from(at, (v) => v >> shift))
+  }
+  const [brights, reds, blues] = [
+    [255, 0, 51, 200],
+    [127, 0, 64, 1],
+    [1, 2, 127, 0],
+  ]
+  const ways = [
+    [32, 63, 0, 1],
+    [1, 2, 3, 4],
+    [63, 63, 63, 63],
+    [0, 21, 42, 63],
+  ]
+  parts.push(...[brights, reds, blues, ...ways].map(steps))
+  // 300 samples have one place for each 256, so two.
+  parts.push(place(0, 65535, 32768, 127, 0), place(65535, 0, 0, 0, 0))
+  const those = readNear(fileOf({ shapes: [[1, 2]], own: [1] }, ...parts), shapes)
+  assert.deepEqual([...those.copies], [2, 300])
+  assert.deepEqual(
+    [...those.known].map((v) => +v.toFixed(3)),
+    known.flat(),
+  )
+  assert.equal(those.words[0] & 4095, 4095)
+  assert.equal((those.words[0] >> 12) & 1023, 1023)
+  assert.equal(those.words[4] & 4095, Math.round((51 * 4095) / 255))
+  assert.equal(those.words[4] >>> 22, 1023)
+  assert.equal(those.words[7] >>> 24, 255)
+  const [[own, [lies]]] = those.places
+  assert.deepEqual([own, [...lies.patches], lies.places.length], [1, [0, 1], 6])
 })

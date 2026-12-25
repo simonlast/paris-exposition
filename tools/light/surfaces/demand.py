@@ -23,9 +23,11 @@ MOST = 12
 LEAST = 2
 # All copies of a shape have about so many patches together, or one each.
 PATCHES = 4000
-# A face so wide, in metres, is looked at triangle by triangle, and one with more tiles gets none.
+# A face so wide, in metres, is looked at triangle by triangle. Of one with so many tiles only those are looked at
+# that lie within some metres of the square, which is as far as their coarser pictures reach.
 WIDE = 150
-HUGE = 40_000
+MANY = 10_000
+BESIDE = 120
 # So many copies of a wide shape are looked at one by one.
 NEAREST = 8
 
@@ -200,20 +202,38 @@ class Shape:
             unit = STEP * 2.0 ** e / np.maximum(own[i], 1e-9)
             spots = np.maximum(wide[i] / unit, 0.02)
             many = np.maximum(np.ceil(spots / TILE), 1).astype(int)
-            if many.prod() > HUGE:
-                continue
             wants = np.zeros(many, int)
             if many.max() > 1:
+                begin, end = np.zeros(2, int), many
+                if many.prod() > MANY:
+                    begin, end = self.part_of(f, unit, spots, e, many, M, square)
+                    if (end <= begin).any():
+                        continue
+                    wants[:] = 99
                 # Where the edges and the middles of tiles are.
-                k = np.stack(np.meshgrid(*[np.arange(2 * n + 1) for n in many], indexing='ij'), -1)
+                k = np.stack(np.meshgrid(*[np.arange(2 * a, 2 * b + 1) for a, b in zip(begin, end)], indexing='ij'), -1)
                 uv = np.minimum(k * TILE / 2, spots) * unit + f['lo']
                 p = self.place(f, uv)
                 far = self.eyes.query(moved(M, p.reshape(-1, 3) / self.size), workers=4 if p.size > 6e4 else 1)[0]
                 far = minimum_filter(far.reshape(k.shape[:2]), 3, mode='nearest')[1::2, 1::2]
                 # Between those places it can be a little less.
                 need = fineness(np.maximum(far - TILE * STEP * 2.0 ** e / 6, 0))
-                wants = np.where(need > 4, 99, np.maximum(need - e, 0))
+                wants[begin[0]:end[0], begin[1]:end[1]] = np.where(need > 4, 99, np.maximum(need - e, 0))
             yield i, unit, spots, e, wants
+
+    def part_of(self, f, unit, spots, e, many, M, square):
+        """From where to where the tiles of a face lie near the square, along both sides."""
+        # First by strides, as wide as what is looked for.
+        stride = max(1, int(BESIDE / 2 / (TILE * STEP * 2 ** e)))
+        ks = [np.append(np.arange(0, n, stride), n) for n in many]
+        k = np.stack(np.meshgrid(*ks, indexing='ij'), -1)
+        p = moved(M, self.place(f, np.minimum(k * TILE, spots) * unit + f['lo']).reshape(-1, 3) / self.size)
+        near = (square.far(p) <= BESIDE).reshape(k.shape[:2])
+        if not near.any():
+            return np.zeros(2, int), np.zeros(2, int)
+        x, y = np.nonzero(near)
+        begin = np.array([ks[0][max(x.min() - 1, 0)], ks[1][max(y.min() - 1, 0)]])
+        return begin, np.array([ks[0][min(x.max() + 1, len(ks[0]) - 1)], ks[1][min(y.max() + 1, len(ks[1]) - 1)]])
 
     def tiles_at(self, number, unit, spots, level, names):
         """Places on some tiles of a face: `faces_at` for those that are not known yet."""

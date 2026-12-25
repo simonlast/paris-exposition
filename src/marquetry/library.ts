@@ -90,10 +90,10 @@ export function markOf({ index, from, count, numbers, scale, massed, layout }: J
   }
 }
 // How far two marks of one name are apart, or Infinity if they cannot be the same shape. The
-// second may be told by its first numbers only.
+// One of them may be told by its first numbers only.
 function apart(a: number[], b: number[]) {
   let sum = 0
-  for (let i = 0; i < b.length; i++) {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
     const off = Math.abs(a[i] - b[i])
     // Whole numbers may be rounded the other way.
     if (

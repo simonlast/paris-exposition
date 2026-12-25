@@ -1,5 +1,14 @@
 import type { Bent, Places } from '../marquetry/samples.ts'
-import { readBent, readCell, readShared, type Come, type Span, type Told } from './cells.ts'
+import {
+  readBent,
+  readCell,
+  readNear,
+  readShared,
+  type Come,
+  type Near,
+  type Span,
+  type Told,
+} from './cells.ts'
 
 // Fetches cells of light and unpacks them beside the page.
 
@@ -8,10 +17,12 @@ export type Ask =
   | { cell: number; span: Span }
   | { shape: number; span: Span }
   | { bent: string; first: number; span: Span }
+  | { near: number; span: Span }
 export type Answer =
   | { cell: number; come?: Come }
   | { shape: number; levels?: Places[][] }
   | { bent: string; corners?: Bent }
+  | { near: number; those?: Near }
 
 let known: Extract<Ask, { files: string[] }>
 async function bring([file, from, to]: Span) {
@@ -38,6 +49,9 @@ self.onmessage = async ({ data }: MessageEvent<Ask>) => {
         ...come.pages.flatMap(({ one, two }) => [one.buffer, two.buffer]),
         ...come.masks.map(({ buffer }) => buffer),
       ])
+    } else if ('near' in data) {
+      const those = readNear(await bring(data.span), known.shapes)
+      post({ near: data.near, those }, [those.copies.buffer, those.known.buffer, those.words.buffer])
     } else if ('bent' in data) {
       post({ bent: data.bent, corners: readBent(await bring(data.span), data.first) })
     } else {
@@ -47,6 +61,7 @@ self.onmessage = async ({ data }: MessageEvent<Ask>) => {
   } catch (error) {
     console.warn('Light of a place is missing', error)
     if ('bent' in data) post({ bent: data.bent })
+    else if ('near' in data) post({ near: data.near })
     else post('cell' in data ? { cell: data.cell } : { shape: data.shape })
   }
 }

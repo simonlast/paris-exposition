@@ -27,7 +27,7 @@ import { storeOf, type Shape, type Source } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
 import './levels.ts'
-import { coatGLSL, pageGLSL, coatsOf, type Coat, type Coats, type Dress } from './coats.ts'
+import { coatGLSL, pageGLSL, coatsOf, type Coat, type Coats } from './coats.ts'
 import { mixesHere } from './mixes.ts'
 import type { Flats, Places as Samples } from './samples.ts'
 import { reader, readPieces } from './file.ts'
@@ -1678,7 +1678,7 @@ export function* joining(
     let rows = new Float32Array(2 ** 20),
       filled = 0
     const pieces: { base: number; wide: boolean }[] = []
-    const dressed: [texel: number, dress: Dress | undefined, coat: Coat][] = []
+    const dressed: [texel: number, matrix: number[], coat: Coat][] = []
     const made = yield* joinAll([...sets.values()], least, find, travels)
     // Finishes that differ in a few lines share a shader.
     yield
@@ -1731,8 +1731,8 @@ export function* joining(
             }
             // Such a list that runs on with the number of the corner.
             writeCopy(rows, at, i, matrix, colour, own, running.has(own?.name) ? -base : 0)
-            const dress = coat?.of(Array.from({ length: 16 }, (_, k) => matrix[16 * i + k]))
-            if (coat) dressed.push([at / 4, dress, coat])
+            if (coat)
+              dressed.push([at / 4, Array.from({ length: 16 }, (_, k) => matrix[16 * i + k]), coat])
           }
           if (cells) {
             const [g] = part.shapes
@@ -1855,11 +1855,10 @@ export function* joining(
       pieces.forEach(({ base, wide }, i) => (data[origin + i] = (wide ? -1 : 1) * (first / 4 + base)))
       data.set(rows.subarray(0, filled), first)
       renew(texture, origin, count)
-      for (const [texel, dress, coat] of dressed) {
+      for (const [texel, matrix, coat] of dressed) {
         // Somebody else may have stood there.
         table.coats!.undress(first / 4 + texel)
-        if (dress && table.coats!.dress(first / 4 + texel, coat, dress))
-          coat.placed?.(first / 4 + texel, dress)
+        coat.placed?.(first / 4 + texel, matrix)
       }
       for (const { items } of added)
         for (const { refill, carried } of items) {
@@ -2777,6 +2776,8 @@ export function* joining(
       }
       await Promise.all(all.map((shape) => store!.mixAgain(shape)))
     },
+    /** Whether anything here has this coat. */
+    wears: (coat: Coat) => wearing.has(coat),
     unlearn(coat: Coat, name: string) {
       for (const { source } of wearing.get(coat) ?? []) source.mixes?.forget(name)
     },

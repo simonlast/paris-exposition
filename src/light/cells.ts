@@ -1,4 +1,12 @@
-import { perFlat, samplesIn, type Bent, type Flats, type Places } from '../marquetry/samples.ts'
+import {
+  coarsest,
+  perFlat,
+  perPatch,
+  samplesIn,
+  type Bent,
+  type Flats,
+  type Places,
+} from '../marquetry/samples.ts'
 import { pageSize, type Page, type Tile } from '../marquetry/coats.ts'
 
 // The files of the light that every surface keeps for itself (docs/light-on-surfaces.md). A file is
@@ -43,8 +51,21 @@ export type Start = {
   sides: number[]
   origin: number[]
   /** Fineness 0 has a spot each 5 cm, and each further one has them twice as far apart. */
-  cells: [fineness: number, x: number, z: number, ...Span][]
+  cells: [fineness: number, x: number, z: number, ...Span, needs: number][]
   files: string[]
+  /** What every patch looks like from afar, by neighbourhoods of so many metres. The first one has the large
+   * copies and stands nowhere. `needs` says which ones have the copies of a cell. */
+  near: { side: number; all: [x: number | null, z: number | null, ...Span][]; needs: number[][] }
+}
+/** Copies of a neighbourhood, one shape after the other. */
+export type Near = {
+  shapes: [shape: number, copies: number][]
+  /** The number of each among the copies of its shape, what it is known by, and its words. */
+  copies: Uint32Array
+  known: Float64Array
+  words: Uint32Array
+  /** Where the samples of shapes lie at the coarsest level. */
+  places: [shape: number, places: Places[]][]
 }
 
 export type Cell = {
@@ -189,6 +210,46 @@ export function readCell(
     }),
   )
   return { places, worn, faces, pages, masks, tiles, shared: head.shared }
+}
+/** Reads what a neighbourhood looks like from afar. Bytes are told by how much they differ from the last. */
+export function readNear(file: Uint8Array<ArrayBuffer>, shapes: Told[]): Near {
+  const { head, take } = opened<{ shapes: Near['shapes']; own: number[] }>(file)
+  const many = head.shapes.reduce((sum, [, copies]) => sum + copies, 0)
+  const patches = head.shapes.reduce(
+    (sum, [shape, copies]) => sum + copies * Math.ceil(shapes[shape].many / perPatch),
+    0,
+  )
+  const row = (length: number) => new Uint8Array(take(length))
+  const copies = new Uint32Array(many)
+  const steps = [row(many), row(many)]
+  let i = 0
+  for (const [, some] of head.shapes)
+    for (let k = 0, last = 0; k < some; k++, i++) copies[i] = last += steps[0][i] + 256 * steps[1][i]
+  const known = new Float64Array(3 * many)
+  for (let k = 0; k < 3; k++) {
+    const [a, b, c] = [row(many), row(many), row(many)]
+    for (let i = 0; i < many; i++) known[3 * i + k] = (a[i] + 256 * b[i] + 65536 * c[i]) / 500 - 16384
+  }
+  const words = new Uint32Array(2 * patches)
+  // Where each byte goes in the two words, how large it can be, and how large it is there.
+  const fields = [
+    [0, 0, 255, 4095],
+    [0, 12, 127, 1023],
+    [0, 22, 127, 1023],
+    ...[0, 8, 16, 24].map((shift) => [1, shift, 63, 255]),
+  ]
+  for (const [word, shift, most, whole] of fields) {
+    const steps = row(patches)
+    for (let i = 0, last = 0; i < patches; i++) {
+      last = (last + steps[i]) & 255
+      words[2 * i + word] |= Math.round((last * whole) / most) << shift
+    }
+  }
+  const places = head.own.map((shape): Near['places'][number] => [
+    shape,
+    levelFrom(take, shapes[shape], coarsest),
+  ])
+  return { shapes: head.shapes, copies, known, words, places }
 }
 /** Where all samples of a shape lie at one level, in one part for each distance between them. */
 export function levelFrom(take: (bytes: number) => ArrayBuffer, told: Told, level: number): Places[] {

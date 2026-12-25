@@ -158,11 +158,7 @@ export async function drawCoats(canvas, context, read, wait) {
   const coat = {
     many,
     size: [size, size, size],
-    of(matrix) {
-      const m = new T.Matrix4().fromArray(matrix)
-      return { words: listOf(levels[4], m), m }
-    },
-    placed: (copy, { m }) => knots.push([copy, m]),
+    placed: (copy, matrix) => knots.push([copy, new T.Matrix4().fromArray(matrix)]),
   }
   for (let i = 0; i < 24; i++) {
     const mesh = new T.Mesh(knot, paint)
@@ -208,8 +204,7 @@ export async function drawCoats(canvas, context, read, wait) {
     many: own.many,
     size: [1, 1, 1],
     faces: 6,
-    of: (matrix) => ({ words: new Uint32Array(2 * Math.ceil(own.many / 256)), matrix }),
-    placed: (copy, { matrix }) => slabs.push([copy, matrix]),
+    placed: (copy, matrix) => slabs.push([copy, matrix]),
   }
   const tiled = paintOf(1)
   for (const wall of [0, 1]) {
@@ -254,7 +249,16 @@ export async function drawCoats(canvas, context, read, wait) {
   const joined = joinParts(renderer, scene, { fine: true, coats: (g) => (g === slab ? flatCoat : coat) })
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
-  const { turn, tear, lay, lift, face, page, mask } = joined.coats()
+  const { dress, dressed, turn, tear, lay, lift, face, page, mask } = joined.coats()
+  dress(
+    flatCoat,
+    slabs.map(([copy]) => ({ copy, words: new Uint32Array(2 * Math.ceil(own.many / 256)) })),
+  )
+  // Some come later than others, and one has its coat changed.
+  const coated = knots.map(([copy, m]) => ({ copy, words: listOf(levels[4], m) }))
+  dress(coat, coated.slice(0, 5))
+  dress(coat, coated.slice(4))
+  if (!knots.every(([copy]) => dressed(copy))) throw Error('A copy has no coat')
   joined.learn(flatCoat, [own.levels[4]], 'all', told)
   for (const [copy] of slabs) face(copy, 6, told)
   // From far away each patch has one light. Then copies at the back get it four times as coarse.
