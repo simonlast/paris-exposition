@@ -44,7 +44,7 @@ From the root of the complete scene, rebuild the deck and full sky maps before j
 .venv/bin/python research/bridge-survey/pc26.py
 .venv/bin/python research/bridge-survey/poiret-rows.py
 node tools/boatDecks.mjs
-npm run shelter
+npm run bake -- shelter
 node --test tests/future.test.mjs tests/quayBoat.test.mjs
 node tests/treadMotion.mjs
 npm run test:geometry
@@ -76,4 +76,4 @@ Run `python poiret-lights.py` beside `pc26.py` with NumPy and SciPy. Optionally 
 
 The support has real cutouts, pale jambs, heads and sills, narrower dark stops and a recessed closed face. The pale reveal ends after 44 mm. The remaining 46 mm and the original dark blue-grey finish are estimates. The sides receive independent ambient occlusion from their own framing, computed with 48 cosine-weighted rays per texel at 32 texels per metre. Both fields use spare margins of the deck visibility map. In this study, mean visibility within 50 mm of an edge was 0.58–0.62 against 0.90–0.94 at 200–250 mm. The difference reads most clearly on a low river approach. Little of the reveal is visible in the two registered views.
 
-After geometry changes run `node tools/boatDecks.mjs` and `npm run shelter`. Check the recess and contact rays with `node --test tests/quayBoat.test.mjs`, then run `node tests/treadMotion.mjs` for the four approaches.
+After geometry changes run `node tools/boatDecks.mjs` and `npm run bake -- shelter`. Check the recess and contact rays with `node --test tests/quayBoat.test.mjs`, then run `node tests/treadMotion.mjs` for the four approaches.

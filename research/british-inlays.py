@@ -1,6 +1,6 @@
 """Recover low-frequency inlay boundaries on the British pavilion soffit.
 
-Usage from repository root: python research/british-inlays.py > src/britishInlays.json
+Usage from repository root: python research/british-inlays.py > src/places/britain/inlays.json
 Requires Pillow, scipy, numpy and Shapely 2.1+. No photo pixels are shipped.
 """
 from PIL import Image

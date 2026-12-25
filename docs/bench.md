@@ -99,7 +99,7 @@ Then the old renderer goes. Simon, 23 December 2026: "once it's fully validated,
 - **Time against the old one.** The last commit that holds both gets the tag line `last with both` in [bench.json](bench.json). Milliseconds of hosted Macs can't be carried from one machine to another, so later runs draw that commit beside the new one, on the same Mac. Its timings and pictures are kept as well.
 - **Full detail.** Today the slow reference is drawn by the old renderer. Before it goes, Marquetry needs a way to draw everything at its finest, nothing left out or simplified, and that has to match the old reference at every place.
 
-After it ships, [the log](../log/2026-12-22-proof-of-the-renderer.md) keeps a ranked list of what costs most, from `proof.mjs cost`, and the next attempt takes the first line.
+After it ships, [the log](history/log/2026-12-22-proof-of-the-renderer.md) keeps a ranked list of what costs most, from `proof.mjs cost`, and the next attempt takes the first line.
 
 ## The history
 
