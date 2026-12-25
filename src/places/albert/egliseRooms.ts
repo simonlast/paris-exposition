@@ -260,6 +260,15 @@ function chapels(f: Form) {
     [5.68, -8.3],
     [4.7, -8.3],
   ]
+  // The floor runs in under the walls and the step, so that no day shows along its edge.
+  const paved: P[] = [
+    [4.6, -3.54],
+    [5.62, -3.54],
+    [6.56, -4.45],
+    [6.56, -7.45],
+    [5.72, -8.36],
+    [4.6, -8.36],
+  ]
   const [mid, half] = [-5.95, 2.35]
   const arch = curve(half, 5.7, 7.85)
   const step = sanctuary.level
@@ -270,14 +279,18 @@ function chapels(f: Form) {
     facing(f, from, to, (w) => {
       const c = w / 2
       const line = arch.map(([x, y]): P => [x, y])
+      // The vault's middle lies 10 cm further back than the arch's. The wall ends just behind it.
+      const off = s < 0 ? 0.1 : -0.1
       const top = (x: number) =>
-        vault.spring + (vault.crown - vault.spring) * Math.sqrt(Math.max(0, 1 - (x / 3.41) ** 2))
-      const head = Array.from({ length: 13 }, (_, i): P => [(half * i) / 12, top((half * i) / 12)])
-      const right = [...head, ...[...line].reverse()].map(([x, y]): P => [c + x, y])
-      const left = [...head, ...[...line].reverse()].map(([x, y]): P => [c - x, y])
+        vault.spring +
+        0.015 +
+        (vault.crown - vault.spring) * Math.sqrt(Math.max(0, 1 - ((x - off) / 3.41) ** 2))
       f.use('stucco', cream, shade * 0.94)
-      plate(f, right, 0, 0)
-      plate(f, left, 0, 0)
+      for (const k of [1, -1]) {
+        const head = Array.from({ length: 13 }, (_, i): P => [(half * i) / 12, top((k * half * i) / 12)])
+        const side = [...head, ...[...line].reverse()].map(([x, y]): P => [c + k * x, y])
+        plate(f, side, 0, 0)
+      }
       f.use('stucco', cream, shade * 0.85)
       f.at(c, 0, 0, 0, () => soffit(f, line, 0, -0.34))
       for (const k of [-1, 1]) {
@@ -293,9 +306,10 @@ function chapels(f: Form) {
       }
       // The rest of the wall between the arch and the ends of the vault.
       for (const k of [-1, 1]) {
-        const pts = Array.from({ length: 8 }, (_, i): P => {
-          const x = half + ((3.41 - half) * i) / 7
-          return [c + k * x, top(x)]
+        const start = Math.asin((half - k * off) / 3.41)
+        const pts = Array.from({ length: 12 }, (_, i): P => {
+          const x = off + k * 3.41 * Math.sin(start + ((Math.PI / 2 - start) * i) / 11)
+          return [c + x, top(x)]
         })
         f.use('stucco', cream, shade * 0.94)
         plate(f, [[c + k * half, vault.spring], ...pts], 0, 0)
@@ -303,7 +317,7 @@ function chapels(f: Form) {
     })
     // Step, walls with their lights, and a ceiling that falls towards them.
     f.use('stone', 0xc0b6a4, shade * 0.92)
-    flat(f, s < 0 ? room.map(([x, z]): P => [-x, z]).reverse() : room, step)
+    flat(f, s < 0 ? paved.map(([x, z]): P => [-x, z]).reverse() : paved, step - 0.001)
     f.box(s * 4.53, floor, mid, 0.34, step - floor, 2 * half, 0.012)
     for (let i = 1; i < room.length; i++) {
       const [p, q] = [room[i - 1], room[i]]
@@ -395,7 +409,7 @@ function chapels(f: Form) {
     )
   }
 }
-// Glass that glows from within, with dark leads. The designs are not legible on any plate, so
+// White glass that the day shines through, with dark leads. The designs are not legible on any plate, so
 // only the pale tone and a few lines in the manner of the choir's lights are drawn.
 const pale = [0xf0f2ea, 0xf3eedb, 0xe8eef0, 0xf2e9dd]
 function light(f: Form, hole: readonly P[], z: number) {
@@ -405,7 +419,7 @@ function light(f: Form, hole: readonly P[], z: number) {
   // Panes of slightly different white between bars.
   const rows = 6
   for (let i = 0; i < rows; i++) {
-    f.use('plaster', pale[Math.floor(f.random() * pale.length)], 1.9 * f.vary(0.08))
+    f.use('milk', pale[Math.floor(f.random() * pale.length)], f.vary(0.08))
     plate(
       f,
       [
