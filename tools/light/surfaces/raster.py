@@ -7,6 +7,16 @@ TRIES = 8
 
 
 @numba.njit(cache=True)
+def _within(u, wide):
+    """What falls past an end comes back from it. On the side of a groove, far narrower than a spot, places are
+    strewn evenly in that way. Held at the ends they told of its bottom alone, and it was black from afar."""
+    if wide <= 1:
+        return wide * np.random.random()
+    u = abs(u)
+    return abs(2 * wide - u) if u > wide else u
+
+
+@numba.njit(cache=True)
 def _laid(tri, slot, tile, wide, high, at, got, seed, bent, spread=1.0):
     np.random.seed(seed)
     for t in range(len(tri)):
@@ -29,8 +39,10 @@ def _laid(tri, slot, tile, wide, high, at, got, seed, bent, spread=1.0):
                             # Spread like a tent round the spot, but never past the ends of the picture.
                             u = tx * tile + i + spread * (np.random.random() - np.random.random())
                             v = ty * tile + j + spread * (np.random.random() - np.random.random())
-                            u = min(max(u, 0.02), wide - 0.02) if wide > 0.04 else wide / 2
-                            v = min(max(v, 0.02), high - 0.02) if high > 0.04 else high / 2
+                            if spread:
+                                u, v = _within(u, wide), _within(v, high)
+                            u = min(max(u, 0.02 * min(wide, 1)), wide - 0.02 * min(wide, 1))
+                            v = min(max(v, 0.02 * min(high, 1)), high - 0.02 * min(high, 1))
                             b = ((u - ax) * (cy - ay) - (v - ay) * (cx - ax)) / turn
                             c = ((bx - ax) * (v - ay) - (by - ay) * (u - ax)) / turn
                             if b < 0 or c < 0 or b + c > 1:
