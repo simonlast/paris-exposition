@@ -229,6 +229,8 @@ export async function handOver() {
     }
   }
   await Promise.all([hand(), hand()])
+  // Whoever wants one place alone opens a page that builds every shape by itself.
+  if (only) return failed
   for (const array of [...needed]) needed.add(firstOf(array))
   const placeOf = ({ numbers }) => firstOf(numbers.find(({ name }) => name === 'position').array)
   const byPlace = Map.groupBy(pieces, ({ job }) => placeOf(job))
