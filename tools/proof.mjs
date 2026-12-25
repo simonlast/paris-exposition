@@ -1004,7 +1004,7 @@ async function arriving() {
   const wants = (name) => !only || only.includes(name)
   try {
     const { page } = await open(browser, server.base, sides.new)
-    sofar(
+    write(
       `## What a visitor sees arriving, ${sides.new.name}, ${machine()}`,
       '',
       '| Way | Dots off, mean % | Middle | 95 % under | Worst | Between two whole pictures | Longest frame, ms |',
@@ -1017,7 +1017,7 @@ async function arriving() {
       const got = await page.evaluate((o) => window.proof.arriving(o), {
         views: list,
         each: 10,
-        every: 500,
+        every: 2000,
         worst: 4,
       })
       const s = sums(got.list.map((p) => p.off)),
@@ -1029,13 +1029,13 @@ async function arriving() {
         ...got,
         pictures: got.pictures.map(({ ms, off }) => ({ ms, off })),
       }
-      sofar(
+      write(
         `| ${name} | ${s.mean} | ${s.middle} | ${s.late} | ${s.worst} at second ${(got.pictures[0].ms / 1000).toFixed(1)} | ${floor.mean} | ${Math.max(...got.frames).toFixed(0)} |`,
       )
       save()
     }
     if (wants('leaps')) {
-      sofar(
+      write(
         '',
         '| Leap to | Seconds until it stays | Dots off at first, % | Longest frame, ms |',
         '|---|---:|---:|---:|',
@@ -1049,19 +1049,21 @@ async function arriving() {
           least: 0.005,
         })
         ;(report.leaps ??= {})[to.name] = got
-        sofar(
+        write(
           `| ${to.name} | ${got.ready === null ? 'over 8' : (got.ready / 1000).toFixed(2)} | ${(100 * got.first).toFixed(1)} | ${got.longest.toFixed(0)} |`,
         )
         save()
         from = to
       }
     }
+    report.waits = await page.evaluate(() => window.proofWaits)
+    write('', `Waits for a whole picture: ${JSON.stringify(report.waits)}`)
+    save()
     report.footprint = await footprint(browser)
   } finally {
     await browser.close()
     await server.close()
   }
-  console.log(lines.join('\n'))
 }
 // Microseconds of every function in a CPU profile, by itself and with what it calls.
 function times({ nodes, samples, timeDeltas }) {

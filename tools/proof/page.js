@@ -135,16 +135,30 @@ async function jpeg(bitmap) {
     text += String.fromCharCode(...bytes.subarray(i, i + 32768))
   return btoa(text)
 }
-// Draws a view, with the clock held, until no piece is missed.
+// Draws a view, with the clock held, until nothing the eye asked for is missing and the picture
+// stays: compared every 15 frames, two in a row with hardly a dot off end it.
+// window.proofWaits tells how many ran to the limit.
 async function whole(view, time) {
   const joined = window.renderProbe.joined
-  for (let i = 0, calm = 0; calm < 30 && i < 900; i++) {
+  const waits = (window.proofWaits ??= { all: 0, limit: 0, frames: 0 })
+  waits.all++
+  let last,
+    calm = 0
+  for (let i = 1; i <= 200; i++) {
     draw(view, time)
-    await finished()
+    const seen = i % 15 ? undefined : await snap()
+    const picture = seen && dots(seen)
+    seen?.close()
+    if (!picture) await finished()
     await next()
-    const missing = joined?.store?.()?.waits?.() || (joined?.told?.()?.missed ?? 0) > 0
-    calm = missing ? 0 : calm + 1
+    waits.frames++
+    if (!picture) continue
+    const same = last && dotsOff(picture, last) < 0.0005
+    calm = same && !joined?.told?.()?.missed ? calm + 1 : 0
+    last = picture
+    if (calm > 1) return
   }
+  waits.limit++
 }
 
 let draw
