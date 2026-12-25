@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // How much of the walk's sun gets past everything else to the leaves of each tree. A leaf knows
-// its own crown (`beam` in src/treeCrown.ts). What stands outside it, other crowns and buildings,
+// its own crown (`beam` in src/plants/treeCrown.ts). What stands outside it, other crowns and buildings,
 // changes slowly from leaf to leaf, so a small block for each tree says it, in the space of the
 // tree itself: the wind moves the leaf and not its light. tools/light/fine/crowns.py traces it.
 export const crownGrid = [12, 10, 12]

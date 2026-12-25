@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { flush } from '../src/kit.ts'
-import { pomoneGarden } from '../src/pomoneGarden.ts'
-import { endFixtures as fixtures, southSeats, groundHeight, walkable } from '../src/model.ts'
+import { flush } from '../src/kit/kit.ts'
+import { pomoneGarden } from '../src/places/pomone/pomoneGarden.ts'
+import { endFixtures as fixtures, southSeats, groundHeight, walkable } from '../src/world/model.ts'
 
 test('A45572S · the chairs bear on the landing and the post on the ground', () => {
   const scene = new T.Scene(),

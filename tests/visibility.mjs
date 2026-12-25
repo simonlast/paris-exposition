@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 const server = await createServer({
   server: { host: '127.0.0.1', hmr: false, port: 4241 },
   logLevel: 'error',
@@ -26,7 +26,7 @@ const server = await createServer({
               'covered(backing, camera, view.planes[5])',
               'covered(backing, camera, view.planes[5]) && (backing.bounds.max.x >= 0 || ++window.westCasts)',
             )
-        if (id.endsWith('/src/world.ts'))
+        if (id.endsWith('/src/app/world.ts'))
           return source
             .replace('!riverBehindBank(camera)', '(!window.maskEnabled || !riverBehindBank(camera))')
             .replace(
@@ -132,7 +132,7 @@ try {
       },
     }
     const canvas = document.querySelector('canvas')
-    const { world } = await import('/src/world.ts')
+    const { world } = await import('/src/app/world.ts')
     function resetCounters() {
       window.hiddenCastCount = window.westCasts = 0
     }

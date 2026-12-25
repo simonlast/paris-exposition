@@ -2,9 +2,9 @@
 // same lenses as tests/lightStudy.mjs and the 7.048 m chart plane.
 // The registered detail is the native 640 × 475 crop rendered at 2×.
 import * as T from 'three'
-import { pomone } from '../src/pomone.ts'
-import { groundHeight, rad } from '../src/model.ts'
-import { matches } from '../src/matches.ts'
+import { pomone } from '../src/places/pomone/pomone.ts'
+import { groundHeight, rad } from '../src/world/model.ts'
+import { matches } from '../src/archive/matches.ts'
 const scene = new T.Scene()
 pomone(
   scene,

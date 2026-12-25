@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { visibility } from './sampleSky.mjs'
-import { landing } from '../src/landing.ts'
-import { quay } from '../src/quay.ts'
+import { landing } from '../src/places/bridge/landing.ts'
+import { quay } from '../src/places/quays/quay.ts'
 
 test('Northern landing · the paving receives local shade beneath every fixed foot', () => {
-  const sample = visibility(readFileSync(new URL('../src/landing-sky.png', import.meta.url)))
+  const sample = visibility(readFileSync(new URL('../src/baked/landing-sky.png', import.meta.url)))
   const scene = new T.Scene()
   quay(scene, new T.MeshStandardMaterial())
   scene.updateMatrixWorld()

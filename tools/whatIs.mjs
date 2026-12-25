@@ -36,17 +36,17 @@ try {
   const found = await page.evaluate(async (looks) => {
     const T = await import('/node_modules/three/build/three.module.js')
     const load = (file) => import('/src/' + file + '.ts')
-    const { eyeLevel } = await load('model')
-    const { default: places } = await import('/src/places.json')
+    const { eyeLevel } = await load('world/model')
+    const { default: places } = await import('/src/world/places.json')
     // The finished fair before its shapes are joined and sent away to the card.
-    await (await load('architectureForms')).loadForms()
+    await (await load('places/architectureForms')).loadForms()
     const scene = new T.Scene()
-    ;(await load('district')).district(
+    ;(await load('places/district')).district(
       scene,
-      await (await load('streetMaterials')).streetMaterials(),
-      await (await load('foliage')).foliageTexture(new T.WebGLRenderer()),
-      await (await load('gilding')).loadGilding(),
-      (await load('bridgeIron')).castIron(),
+      await (await load('kit/streetMaterials')).streetMaterials(),
+      await (await load('plants/foliage')).foliageTexture(new T.WebGLRenderer()),
+      await (await load('kit/gilding')).loadGilding(),
+      (await load('places/bridge/bridgeIron')).castIron(),
     )
     scene.updateMatrixWorld(true)
     const list = Object.values(places).flat()

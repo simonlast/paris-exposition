@@ -3,8 +3,8 @@
 // even at a fixed eye, then reproduce the same image at the original time.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { groundHeight, rad, walkable } from '../src/model.ts'
-import { diningField } from '../src/diningField.ts'
+import { groundHeight, rad, walkable } from '../src/world/model.ts'
+import { diningField } from '../src/places/quays/diningField.ts'
 
 export function paneRoute() {
   const target = new T.Vector3(33.119, 2.988, 117.881)

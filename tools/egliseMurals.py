@@ -6,7 +6,7 @@ The camera of the plate was solved on the plan and the windows of the choir. Eac
 straight through it. The plate is a coarse half-tone, so the dots are taken out first and nothing
 is sharpened beyond them. It has no colours: the tones are laid between a dark and a pale earth,
 and research/atlas/eglise.md says so. What a jamb or a candlestick hides is filled from the same
-painting, and listed there too. Metres are in the frame of src/albert/eglisePlan.ts.
+painting, and listed there too. Metres are in the frame of src/places/albert/eglisePlan.ts.
 """
 import cv2, numpy as np
 from PIL import Image

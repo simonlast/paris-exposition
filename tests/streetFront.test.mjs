@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { inflateSync } from 'node:zlib'
-import { FrontPack, raiseFront } from '../src/backdrop/streetFront.ts'
-import { aside, changed, constantine, ordinary, streets } from '../src/backdrop/streetRow.ts'
-import { walkable } from '../src/model.ts'
+import { FrontPack, raiseFront } from '../src/places/city/streetFront.ts'
+import { aside, changed, constantine, ordinary, streets } from '../src/places/city/streetRow.ts'
+import { walkable } from '../src/world/model.ts'
 
 // Outer rings of the surveyed houses, as in tools/parisCity.py.
 const file = inflateSync(readFileSync(new URL('../public/city/houses.bin', import.meta.url)))

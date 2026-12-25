@@ -1,6 +1,6 @@
 """Draw the glazes, cloths and papers of Francis Jourdain's shop as one atlas.
 
-Writes src/jourdain.webp and tools/storefront/jourdain.json (regions). Patterns
+Writes src/places/bridge/shops/jourdain.webp and tools/storefront/jourdain.json (regions). Patterns
 and tones follow the report plate XXXI. Hues are inferred, since the plate is grey.
 Usage: python tools/storefront/jourdain_prints.py
 """
@@ -234,7 +234,7 @@ place('card', card(), 1432, 1116)
 place('coral', tone(250, 250, (226, 214, 190), (0.03, 0.8), (0.08, 8)), 1736, 812)
 place('oak', tone(500, 300, (150, 122, 88), (0.03, 0.7), (0.06, 1.6, 90), (0.05, 14, 160)), 1128, 1484)
 
-Image.fromarray(atlas).save(root / 'src/jourdain.webp', quality=90, method=6)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/jourdain.webp', quality=90, method=6)
 (root / 'tools/storefront/jourdain.json').write_text(
     json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n'
 )

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import raw from '../vault.json' with { type: 'json' }
+import raw from '../baked/vault.json' with { type: 'json' }
 // Unroll the section from left foot up to the crown, down the other
 // side, then across the floor. The tile centres carry square-root encoded
 // irradiance. One bilinear fetch replaces the offline exchange matrix.

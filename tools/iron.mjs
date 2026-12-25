@@ -7,9 +7,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MeshBVH } from 'three-mesh-bvh'
-import { deck } from '../src/model.ts'
-import { bridgePoint } from '../src/bridgeSurvey.ts'
-import { bridgeCasting, castingLayers, castingScale, underBridge } from '../src/bridgeIron.ts'
+import { deck } from '../src/world/model.ts'
+import { bridgePoint } from '../src/archive/surveys/bridgeSurvey.ts'
+import { bridgeCasting, castingLayers, castingScale, underBridge } from '../src/places/bridge/bridgeIron.ts'
 
 // Local samples stop after 65 cm. The deck still cuts out most of
 // the hemisphere below the road. Integrate the angular widths of the
@@ -91,7 +91,7 @@ function bake(shapes) {
   return Object.fromEntries(Object.entries(shapes).map(([k, g]) => [k, project(g)]))
 }
 
-const output = new URL('../src/ironAccess.json', import.meta.url)
+const output = new URL('../src/baked/ironAccess.json', import.meta.url)
 const check = process.argv[2] === '--check'
 assert.equal(process.argv.length, check ? 3 : 2, 'Expected only optional --check')
 const selection = compileWeb(bridgeCasting(underBridge, null), castingScale)

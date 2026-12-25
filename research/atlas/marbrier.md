@@ -1,6 +1,6 @@
 # The marble mason's house of the French village
 
-Plot A 120 on plate IX, between the graveyard and the bazaar: white stucco on two floors under a flat roof, show windows to the street and to the graves, a half-round balcony. `120a2` in `src/places.json`, because the church already has `120a`. Code in `src/albert/marbrier.ts`, measures in `marbrierPlan.ts`.
+Plot A 120 on plate IX, between the graveyard and the bazaar: white stucco on two floors under a flat roof, show windows to the street and to the graves, a half-round balcony. `120a2` in `src/world/places.json`, because the church already has `120a`. Code in `src/places/albert/marbrier.ts`, measures in `marbrierPlan.ts`.
 
 ## Sources
 

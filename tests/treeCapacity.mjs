@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { britishTrees } from '../src/places/britain/garden.ts'
-import { closeCity } from '../src/kit.ts'
-import { pomoneTree } from '../src/pomoneSeats.ts'
-import { primaveraTrees } from '../src/primaveraSites.ts'
+import { closeCity } from '../src/kit/kit.ts'
+import { pomoneTree } from '../src/places/pomone/pomoneSeats.ts'
+import { primaveraTrees } from '../src/places/primavera/primaveraSites.ts'
 
 // Each registered tree must keep one shadow and a trunk under its leaves at
 // every viewing distance, with the reserved instance slots never exceeded.

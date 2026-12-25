@@ -33,7 +33,7 @@ const list = '.test/standing.json'
 if (!existsSync(list)) {
   const { assemble } = await import('../assemble.mjs')
   await assemble(mod)
-  const { standing } = await mod('foliage')
+  const { standing } = await mod('plants/foliage')
   mkdirSync('.test', { recursive: true })
   writeFileSync(
     list,
@@ -43,12 +43,12 @@ if (!existsSync(list)) {
   )
 }
 const trees = JSON.parse(readFileSync(list, 'utf8'))
-const { readTrees } = await mod('treeMesh')
-const { treeDepth, treeForm } = await mod('foliage')
-const packed = gunzipSync(readFileSync('src/trees.bin'))
+const { readTrees } = await mod('plants/treeMesh')
+const { treeDepth, treeForm } = await mod('plants/foliage')
+const packed = gunzipSync(readFileSync('src/plants/trees.bin'))
 const forms = readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength))
 
-const match = (await mod('matches')).findMatch(id)
+const match = (await mod('archive/matches')).findMatch(id)
 const camera = new T.PerspectiveCamera(match.fov, match.aspect, 0.1, 900)
 camera.position.set(match.x, match.eye, match.z)
 camera.rotation.set(match.pitch * T.MathUtils.DEG2RAD, -match.yaw * T.MathUtils.DEG2RAD, 0, 'YXZ')
@@ -60,7 +60,7 @@ const view = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
 const views = [view]
 if (sunny) {
   // The court as the sun sees it, filling a second picture.
-  const { sun } = (await mod('parisLight')).parisLight(id, true)
+  const { sun } = (await mod('light/parisLight')).parisLight(id, true)
   console.log(
     'sun',
     sun

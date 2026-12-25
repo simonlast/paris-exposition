@@ -1,4 +1,4 @@
-"""Print the surfaces of Tétard Frères into src/tetard.webp and tetard.json.
+"""Print the surfaces of Tétard Frères into src/places/bridge/shops/tetard.webp and tetard.json.
 
 Plain metals and grounds, and the little trade diamond on the door, redrawn from
 MAD EALP 0 221. No photograph is copied. The colours are inferred.
@@ -90,6 +90,6 @@ def diamond():
 
 
 place("diamond", diamond(), 2, 256)
-Image.fromarray(atlas).save(here.parents[1] / "src/tetard.webp", quality=88, method=6)
+Image.fromarray(atlas).save(here.parents[1] / "src/places/bridge/shops/tetard.webp", quality=88, method=6)
 at = {n: [round(x / S, 6), round(y / used, 6), round(w / S, 6), round(h / used, 6)] for n, (x, y, w, h) in rects.items()}
 (here / "tetard.json").write_text(json.dumps(at, indent=1) + "\n")

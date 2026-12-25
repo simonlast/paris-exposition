@@ -46,7 +46,7 @@ const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
 // The page and what cuts beside it have to fit in the memory of the machine.
 const hands = Math.min(availableParallelism() - 1, Math.floor((totalmem() - 10e9) / 3e9))
-const home = readFileSync(join(root, 'src/shapesHome.txt'), 'utf8').trim()
+const home = readFileSync(join(root, 'src/loading/shapesHome.txt'), 'utf8').trim()
 const before =
   home &&
   (await cutBefore(fetcher(home), join(root, 'node_modules/.cache/before')).catch(({ message }) =>
@@ -285,8 +285,8 @@ const used = [
     ...['cut', 'exposed', 'pairs', 'likeness', 'measure', 'file', 'shape', 'library'].map(
       (name) => `src/marquetry/${name}.ts`,
     ),
-    'src/fair.ts',
-    'src/matches.ts',
+    'src/world/fair.ts',
+    'src/archive/matches.ts',
     ...['cutBefore', 'library', 'libraryPage', 'light', 'makeLibrary', 'pieces', 'shapes'].map(
       (name) => `tools/${name}.mjs`,
     ),
@@ -294,7 +294,7 @@ const used = [
   ]),
 ].filter((file) => !draws.has(file))
 // A list without the fair would call its shapes and shadows up to date for ever.
-if (!used.includes('src/cours/index.ts'))
+if (!used.includes('src/places/cours/index.ts'))
   throw Error('The files that the shapes come from are not known')
 writeFileSync(list, JSON.stringify(Object.fromEntries(used.map((file) => [file, digestOf(file)]))))
 process.exit()

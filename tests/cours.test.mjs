@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { gateGrowth, gateRing, size } from '../src/cours/plan.ts'
-import { groundHeight, places, walkable, walkStep } from '../src/model.ts'
-import { welcome } from '../src/sculptureSites.ts'
+import { gateGrowth, gateRing, size } from '../src/places/cours/plan.ts'
+import { groundHeight, places, walkable, walkStep } from '../src/world/model.ts'
+import { welcome } from '../src/kit/sculptureSites.ts'
 
 function walk(points) {
   const v = { x: points[0][0], z: points[0][1] }
@@ -44,7 +44,7 @@ test('Sweden · the steps rise to the portico and the basin stays closed', () =>
 
 test('a finish finds its place in the world when it is drawn in copies', () => {
   // The amusement park drew copies of the plaster, and every wall lost its place.
-  for (const file of ['cours/materials.ts', 'cours/glazing.ts', 'italy/materials.ts'])
+  for (const file of ['places/cours/materials.ts', 'places/cours/glazing.ts', 'places/italy/materials.ts'])
     assert.ok(
       !readFileSync(new URL('../src/' + file, import.meta.url), 'utf8').includes(
         '(modelMatrix*vec4(position',

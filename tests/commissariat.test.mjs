@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { outer } from '../src/outer/plan.ts'
+import { outer } from '../src/places/outer/plan.ts'
 import {
   column,
   commissariatHit,
@@ -10,8 +10,8 @@ import {
   hall,
   porch,
   salon,
-} from '../src/outer/commissariatPlan.ts'
-import { groundHeight, walkable } from '../src/model.ts'
+} from '../src/places/outer/commissariatPlan.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
 
 const { x: X, z: Z, bearing } = outer.Commissariat
 const a = (bearing * Math.PI) / 180

@@ -10,8 +10,8 @@ import {
   station,
   transverse,
   waterLevel,
-} from '../../../src/bridgeSurvey.ts'
-import { archSoffit, halfSpan } from '../../../src/bridgeProfile.ts'
+} from '../../../src/archive/surveys/bridgeSurvey.ts'
+import { archSoffit, halfSpan } from '../../../src/places/bridge/bridgeProfile.ts'
 const clamp = (v) => M.clamp(v, 0, 1)
 const smooth = (a, b, v) => M.smoothstep(v, a, b)
 const frame = (x, z) => [(x - drift * z) / (1 + drift * skew), (z + skew * x) / (1 + drift * skew)]

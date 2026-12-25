@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { castForm } from '../src/cours/index.ts'
+import { castForm } from '../src/places/cours/index.ts'
 
 // The plaster of the British pavilion, drawn with the outer grounds, in the
 // frame of its entrance.

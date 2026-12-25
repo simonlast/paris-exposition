@@ -4,7 +4,7 @@ from scipy.optimize import least_squares
 
 from optics import project, rays
 
-# Fixed eyes including ground height. See src/northSurvey.ts and east-heights.py.
+# Fixed eyes including ground height. See src/archive/surveys/northSurvey.ts and east-heights.py.
 LIP = [40.07392, 23.60496, -266.15915, -159.57508, .00033, .56757, 29.09305, -.26635]
 DELZA = [18.58577694, 2.56470313, 8.55266177, -21.48683042, .77162308, -.02960828, 37.43524855, .25819103]
 CARD = (3458, 2265)

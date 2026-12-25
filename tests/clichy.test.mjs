@@ -1,11 +1,11 @@
-import { courtFloor } from '../src/clichySites.ts'
+import { courtFloor } from '../src/places/clichy/clichySites.ts'
 import * as T from 'three'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clichy } from '../src/clichy.ts'
-import { bows, floorAt, gallery as g, turn, level } from '../src/clichySites.ts'
-import { flush, reliefTemplate } from '../src/kit.ts'
-import { walkable, walkStep, groundHeight, places } from '../src/model.ts'
+import { clichy } from '../src/places/clichy/clichy.ts'
+import { bows, floorAt, gallery as g, turn, level } from '../src/places/clichy/clichySites.ts'
+import { flush, reliefTemplate } from '../src/kit/kit.ts'
+import { walkable, walkStep, groundHeight, places } from '../src/world/model.ts'
 import { clichyFloor } from '../src/ground/clichyFloor.ts'
 
 const assembly = new T.Scene()

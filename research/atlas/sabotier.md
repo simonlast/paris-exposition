@@ -1,6 +1,6 @@
 # The clog-maker's house
 
-Plot 120 DD and D of the French village, by Gabriel Guillemonat. A corner house in a massive timber frame with a porch and a balcony, and a third front at a slant for an orthopaedic shop. No clog-maker was found, so a shoe seller, Nil Melius, took it. Code in `src/albert/sabotier*.ts`, all measures in `sabotierPlan.ts`, prints by `tools/sabotier_prints.py`.
+Plot 120 DD and D of the French village, by Gabriel Guillemonat. A corner house in a massive timber frame with a porch and a balcony, and a third front at a slant for an orthopaedic shop. No clog-maker was found, so a shoe seller, Nil Melius, took it. Code in `src/places/albert/sabotier*.ts`, all measures in `sabotierPlan.ts`, prints by `tools/sabotier_prints.py`.
 
 ## Sources
 
