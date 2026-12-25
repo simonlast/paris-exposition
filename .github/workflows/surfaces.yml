@@ -1,0 +1,122 @@
+name: Trace the light of the surfaces
+# The light that every surface of the fair keeps (docs/light-on-surfaces.md), square by square on some
+# free Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
+# named below starts it. Twelve at once, so that a release still finds a free one. The artifact
+# "surfaces-light" then holds the files that the page loads.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['src/**', 'tools/**', '.github/workflows/surfaces.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PACKAGES: numpy scipy numba mitsuba==3.10.0 pyoidn
+jobs:
+  scene:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      shares: ${{ steps.shares.outputs.shares }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: pip install --break-system-packages $PACKAGES
+      - run: |
+          sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+          mkdir -p .test/layout
+      - run: CHROME_PATH=$(which google-chrome) node tools/fair.mjs
+      - run: CHROME=$(which google-chrome) CUT=no HAND=.test/shapes node tools/makeLibrary.mjs
+      - run: node tools/light/surfaces/eyes.mjs .test/layout
+      - run: python3 tools/light/surfaces/layout.py .test/shapes .test/layout/eyes.npy .test/layout
+      - id: shares
+        run: |
+          python3 tools/light/surfaces/squares.py .test/layout/eyes.npy > .test/layout/squares
+          wc -l .test/layout/squares
+          echo "shares=[$(seq -s, 0 59)]" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: surfaces-scene
+          include-hidden-files: true
+          path: |
+            .test/fair
+            .test/layout
+          compression-level: 1
+          retention-days: 3
+          overwrite: true
+  trace:
+    needs: scene
+    strategy:
+      # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        share: ${{ fromJson(needs.scene.outputs.shares) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: pip install --break-system-packages $PACKAGES
+      - run: sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+      - uses: actions/download-artifact@v8
+        with:
+          name: surfaces-scene
+          path: .test
+      - run: |
+          at=tools/light/surfaces
+          awk 'NR % ${{ strategy.job-total }} == ${{ matrix.share }}' .test/layout/squares > .test/share
+          while read square; do
+            echo "== $square"
+            to=.test/squares/${square//[:,]/_}
+            python3 $at/plan.py .test/layout $to --square=$square
+            [ -f $to/points.npz ] || continue
+            python3 $at/trace.py .test/layout $to --square=$square
+            python3 $at/pack.py .test/layout $to
+            rm $to/*.npz $to/plan.pkl
+          done < .test/share
+      - uses: actions/upload-artifact@v7
+        with:
+          name: surfaces-part-${{ matrix.share }}
+          include-hidden-files: true
+          path: .test/squares
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
+  join:
+    needs: trace
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - run: pip install --break-system-packages $PACKAGES
+      - uses: actions/download-artifact@v8
+        with:
+          name: surfaces-scene
+          path: .test
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: surfaces-part-*
+          path: .test/parts
+      - run: |
+          rm -r .test/fair
+          python3 tools/light/surfaces/join.py .test/layout .test/light $(ls -d .test/parts/*/*)
+          du -sh .test/light
+      - uses: actions/upload-artifact@v7
+        with:
+          name: surfaces-light
+          include-hidden-files: true
+          path: .test/light
+          compression-level: 0
+          retention-days: 14
+          overwrite: true

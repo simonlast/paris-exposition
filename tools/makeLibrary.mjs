@@ -71,7 +71,8 @@ function clear(bytes) {
   tidy()
 }
 // HAND=file writes down every shape as it came, and ONLY=x,z,x,z takes those of one place alone.
-const { HAND, ONLY } = process.env
+// CUT=no leaves it at that and cuts nothing.
+const { HAND, ONLY, CUT } = process.env
 const hand = HAND && openSync(HAND, 'w')
 async function take(data) {
   clear(data.length)
@@ -82,6 +83,7 @@ async function take(data) {
     writeSync(hand, long)
     writeSync(hand, data)
   }
+  if (CUT === 'no') return { cut: false }
   const { job, places, mark } = unpack(data)
   const made = await cutters.cut(job)
   shapes++
@@ -175,6 +177,7 @@ try {
   await browser.close()
 }
 await cutters.end()
+if (CUT === 'no') process.exit()
 if (before) before.end()
 say(
   `${shapes} shapes, ${known.size} of them different, ${(triangles / 1e6).toFixed(1)} million triangles, ${kept} known from before`,

@@ -8,12 +8,13 @@
 import pickle
 import sys
 import time
+import zlib
 from multiprocessing import Pool
 
 import numpy as np
 from scipy.spatial import cKDTree
 
-from demand import Shape
+from demand import Shape, in_metres
 from samples import means
 from shapes import moved, shapes
 
@@ -40,17 +41,19 @@ def packed(shape):
         known=np.stack([moved(m, low + MARK * (high - low)) for m in M]).astype('f4'), faces=len(shape.faces), bent=shape.bent,
         middles=means((shape.at / shape.size).astype('f4'), 4), ways=means((shape.way * shape.size).astype('f4'), 4),
     )
-    body = {k: v for k, v in vars(shape).items() if k not in ('eyes', 'rng', 'told')}
-    for k in ('P', 'N', 'at', 'way', 'beside', 'beside_way'):
+    body = {k: v for k, v in vars(shape).items() if k not in ('eyes', 'rng', 'told', 'P', 'N')}
+    for k in ('at', 'way', 'beside', 'beside_way'):
         body[k] = body[k].astype('f4')
     body['I'] = body['I'].astype('i4')
     body['told'] = {k: shape.told[k].astype('f4') for k in 'PN'}
-    return head, pickle.dumps(body, protocol=5)
+    body['faces'] = [{k: v.astype({'j': 'i4', 'uv': 'f4'}[k]) if k in ('j', 'uv') else v for k, v in f.items()} for f in shape.faces]
+    return head, zlib.compress(pickle.dumps(body, protocol=5), 1)
 
 
 def shape_of(body, eyes):
     shape = Shape.__new__(Shape)
-    vars(shape).update(pickle.loads(body), eyes=eyes, rng=None)
+    vars(shape).update(pickle.loads(zlib.decompress(body)), eyes=eyes, rng=None)
+    shape.P, shape.N = in_metres(shape.told['P'].astype('f8'), shape.told['N'].astype('f8'), shape.size)
     return shape
 
 

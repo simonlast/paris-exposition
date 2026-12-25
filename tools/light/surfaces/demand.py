@@ -35,14 +35,19 @@ def fineness(far):
     return np.searchsorted(REACH, far)
 
 
+def in_metres(P, N, size):
+    """Places and ways of corners with the axes of a shape stretched to metres."""
+    N = N / size
+    return P * size, N / np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
+
+
 class Shape:
     """One shape with its flat faces and its samples, which lie closer where a visitor comes near a copy."""
 
     def __init__(self, told, eyes, rng):
         self.told, self.size, self.M, self.eyes, self.rng = told, told['size'], told['M'], eyes, rng
-        P, I = told['P'] * self.size, told['I']
-        N = told['N'] / self.size
-        N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
+        I = told['I']
+        P, N = in_metres(told['P'], told['N'], self.size)
         self.P, self.N, self.I = P, N, I
         self.low, self.high = told['P'].min(0), told['P'].max(0)
         flat, of, n, area = flat_faces(P, N, I)
