@@ -79,6 +79,14 @@ All pieces, taken and open: [statues.md](statues.md). Method: `tools/sculpture/R
 - Photographs: Cadé's square-on plate in *La Construction moderne*, 6 September 1925, p. 577 (link only), which gives the place of every large piece on three piers; A47099, which gives depth, edges and colour; A45587S, from the garden.
 - Shape: `tools/sculpture/arcade_fruit.py`, then `pack.py --still`.
 - Seen: gourds, larger blooms, hanging bunches, outline of the heap, flowers over and under the grille. Inferred: the small fruit between, the undersides, and the kinds of flower.
+
+## Feet of the lamps, Pont Alexandre III
+
+- Photographs: Rol 751 (x 6000 to 6450, y 1980 to 3080), which gives every height and width; close views of the same castings today at [eutouring.com](https://www.eutouring.com/images_paris_statues_564.html) (link only), which give the forms.
+- Shape: `tools/sculpture/bridge_lamp.py`, then `pack.py --still --clean` on the same file. One casting for all 28, up to the leaves of the shaft. The rest of a lamp is `stem` in `src/places/bridge/bridgeCandelabrum.ts`.
+- Seen: slab, paws, scrolls, garlands, ring of shells, leaves, and the ship, the eagle and RF on the shields. Inferred: which shield looks to the street on which lamp, the fourth shield, and the small leaves behind the scrolls.
+- Still plain: the collar under the branches, which has leaves and shells today.
+
 ## Figure with the garland, decorators' court
 
 - Plates: A47966S (2000 pixels, the figure about 600 high) and A47965S from the same spot. Sculptor not known yet.

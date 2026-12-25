@@ -764,5 +764,17 @@
    "61"
   ],
   "licence": "Link only"
+ },
+ "eutouring-lamps": {
+  "type": "photograph",
+  "title": "Lamps of the Pont Alexandre III today",
+  "maker": "EUtouring.com",
+  "archive": "EUtouring.com",
+  "link": "https://www.eutouring.com/images_paris_statues_564.html",
+  "licence": "Link only",
+  "shows": "The feet of the ordinary lamps from close by: paws, scrolls, garlands and the arms of Paris, Russia and France. The outline agrees with Rol 751 of 1925.",
+  "supports": [
+   "lamps-bridge"
+  ]
  }
 }
