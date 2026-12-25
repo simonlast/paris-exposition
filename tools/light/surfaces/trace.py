@@ -56,7 +56,7 @@ def free(at, P, N, rays=16):
     t = dr.minimum(dr.select(si.is_valid(), si.t, 0.6), 0.6)
     far = np.array(dr.block_reduce(dr.ReduceOp.Max, t, rays))
     clear = np.array(dr.block_reduce(dr.ReduceOp.Add, dr.minimum(t / 0.05, 1), rays)) / rays
-    return np.where((far < 0.55) | (backs > 0.6), 0.01, np.maximum(clear, 0.02)).astype('f4')
+    return np.where((far < 0.55) | (backs > 0.6), SHUT, np.maximum(clear, 0.02)).astype('f4')
 
 
 def round_about(at, P, N, rays=12, reach=3.0):
@@ -103,6 +103,8 @@ def seen(at, P, N, starts, many, eyes, tries=64):
 
 # Two spots may be so far apart, as a share of how far away the things round them are.
 APART = 0.5
+# What a point counts that is shut in.
+SHUT = 0.01
 # A spot of at most so many metres is asked for itself only where something stands near.
 SPACES = np.array([.05, .1, .2, .4, .8])
 
@@ -284,7 +286,16 @@ def main(home, folder):
     some = len(names)
     del asked, nth, keep, crowd, names, who, finest
     total = {k: np.zeros((some, n), 'f4') for k, n in dict(light=3, way=3, sun=1, weight=1, plain=1, stray=1, place=3).items()}
+    # What is shut in counts for nothing beside others, and paths in there never end. Ground under slabs is half of all.
+    clear = np.concatenate([free(at, P[k], N[k]) for k in np.array_split(np.arange(len(P)), max(1, len(P) // 1_000_000))])
+    shut = clear <= SHUT
+    to = of[shut]
+    for name, v in dict(weight=np.full(shut.sum(), SHUT), plain=np.ones(shut.sum()), **{f'place{c}': P[shut, c] * SHUT for c in range(3)}).items():
+        c = int(name[5:]) if name[:5] == 'place' else 0
+        total[name.rstrip('012')][:, c] += np.bincount(to, v, len(total['weight']))
+    say(f'{shut.mean():.2f} of them are shut in')
     order = np.lexsort(np.floor(P / 2).T)
+    order = order[~shut[order]]
     # A trial of one place needs what lies far from it only roughly.
     away = cKDTree(eyes).query(P[order], workers=4)[0] > float(photo.option('far', 1e9))
     chunks = [(k, n) for some, n in ((order[~away], rays), (order[away], 8)) if len(some)
@@ -300,7 +311,7 @@ def main(home, folder):
         facing = n @ np.asarray(walk['sun'])
         seen = np.where(facing > 1e-3, out[1][:, 0] / np.maximum(facing, 1e-3), 0)
         # Nothing in the open is as dark as what no ray at all gets to.
-        open_ = np.where(bright[:, 0] > 1e-5, free(at, P[k], n), 0.01).astype('f4')
+        open_ = np.where(bright[:, 0] > 1e-5, clear[k], SHUT).astype('f4')
         parts = dict(light=E[:, 0], way=way, sun=np.clip(seen, 0, 1), weight=1, stray=(out[3] ** 2 + (out[5] * 4.6) ** 2), place=P[k])
         to, own = np.unique(of[k], return_inverse=True)
         for name, v in parts.items():

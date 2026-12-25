@@ -10,6 +10,7 @@ import os
 import pickle
 import sys
 import time
+from multiprocessing import Value, get_context
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -215,6 +216,70 @@ class Cells:
         return self.all.setdefault((fine, x, z), dict(words=[], tiles=[]))
 
 
+def alone(nth):
+    """Each hand keeps to one core, or their threads wait for one another."""
+    with nth.get_lock():
+        core, nth.value = nth.value, nth.value + 1
+    cores = sorted(os.sched_getaffinity(0))
+    os.sched_setaffinity(0, {cores[core % len(cores)]})
+
+
+def pictures(asked):
+    """The tiles of a face, clean and whole, from what was traced for them. A level is one piece, however many
+    tiles it has, and the coarsest comes first, as finer ones are mixed from it where light changes slowly."""
+    begins, lies, clear, E, V, sun, mixed, seen, edged = (
+        GIVEN[k] for k in ('begins', 'lies', 'clear', 'E', 'V', 'sun', 'mixed', 'seen', 'edged'))
+    numbers, tiles = asked
+    levels, under, out = {}, None, []
+    for i, level, *one in tiles:
+        levels.setdefault(level, []).append((i, *one))
+    for level in sorted(levels, reverse=True):
+        some = levels[level]
+        xs, ys = min(t[1] for t in some), min(t[2] for t in some)
+        W = max((t[1] - xs) * TILE + t[3] for t in some)
+        H = max((t[2] - ys) * TILE + t[4] for t in some)
+        a, share = np.zeros((W, H, 7), 'f4'), np.zeros((W, H), 'f4')
+        rest = np.zeros((W, H), '?')
+        part = lambda x, y, w, h: np.s_[(x - xs) * TILE:(x - xs) * TILE + w, (y - ys) * TILE:(y - ys) * TILE + h]
+        for i, x, y, w, h, _ in some:
+            k = slice(begins[i, 0], begins[i, 0] + w * h)
+            l, at = lies[k], part(x, y, w, h)
+            c = np.where(l >= 0, np.maximum(clear[l], 1e-6), 0).reshape(w, h)
+            a[at] += np.concatenate([E[l], V[l], sun[l, None]], 1).reshape(w, h, 7) * c[..., None]
+            share[at] += c
+            rest[at] |= mixed[k].reshape(w, h) & seen[i]
+        own = share > .1
+        rest &= ~own
+        if rest.any() and under:
+            X, Y = np.nonzero(rest)
+            b, bx, by = under
+            a[X, Y] = map_coordinates_all(b, (X + xs * TILE) / 2 - bx, (Y + ys * TILE) / 2 - by)
+            share[X, Y] = 1
+            a[~rest] /= np.maximum(share[~rest], 1e-9)[:, None]
+        else:
+            a /= np.maximum(share, 1e-9)[..., None]
+        if share.max() < .1:
+            # All of it lies inside something, or nobody sees it.
+            continue
+        a = filled(a, np.minimum(share, 1)).astype('f4')
+        if own.any():
+            a[..., :3], a[..., 3:6] = cleaned(a[..., :3], a[..., 3:6])
+        spots = np.ceil(numbers[12] / 2 ** level - 1e-4)
+        if numbers[:4].tolist() == [0, 0, 0, 1] and not xs and W == spots + 1:
+            # A ring ends where it begins.
+            a[0] = a[-1] = (a[0] + a[-1]) / 2
+        under = a, xs * TILE, ys * TILE
+        # Far off there are hundreds of thousands of small faces, and their samples do as well.
+        if begins[some[0][0], 3] > 2 and max(W, H) < 6:
+            continue
+        for i, x, y, w, h, ours in some:
+            at = part(x, y, w, h)
+            # What says no more than the coarser picture is left out, if no edge of the sun crosses it.
+            if ours and share[at].max() >= .1 and seen[i] and (own[at].any() or i in edged):
+                out.append((i, level, x, y, a[at].astype('f2')))
+    return out
+
+
 def main(home, folder):
     start, rng = time.time(), np.random.default_rng(3)
     say = lambda *a: print(f'{time.time() - start:.0f} s:', *a, flush=True)
@@ -259,66 +324,22 @@ def main(home, folder):
     )
     say(len(ids) / 1e6, 'M samples smoothed')
 
-    # Pictures, each as one piece, however many tiles it has.
-    tile, pages, ours = 0, {}, set()
+    # Pictures of each face, some faces at a time beside one another.
+    tile, asked, pages = 0, {}, {}
     for s in plan:
-        si = s['shape']
         for ci, *_, tiles, numbers in s['copies']:
-            groups = {}
-            for i, (face, level, x, y, w, h, own) in enumerate(tiles):
-                groups.setdefault((face, level), []).append((tile + i, x, y, w, h))
-                if own:
-                    ours.add(tile + i)
+            for i, (face, *one) in enumerate(tiles):
+                asked.setdefault((s['shape'], ci, face), (numbers[face], []))[1].append((tile + i, *one))
             tile += len(tiles)
-            # The coarsest first, as the finer ones are mixed from it where light changes slowly.
-            under = {}
-            for (face, level), some in sorted(groups.items(), key=lambda one: -one[0][1]):
-                xs, ys = min(t[1] for t in some), min(t[2] for t in some)
-                W = max((t[1] - xs) * TILE + t[3] for t in some)
-                H = max((t[2] - ys) * TILE + t[4] for t in some)
-                a, share = np.zeros((W, H, 7), 'f4'), np.zeros((W, H), 'f4')
-                rest = np.zeros((W, H), '?')
-                for i, x, y, w, h in some:
-                    b = begins[i, 0]
-                    k = slice(b, b + w * h)
-                    l = lies[k]
-                    at = np.s_[(x - xs) * TILE:(x - xs) * TILE + w, (y - ys) * TILE:(y - ys) * TILE + h]
-                    c = np.where(l >= 0, np.maximum(clear[l], 1e-6), 0).reshape(w, h)
-                    a[at] += np.concatenate([E[l], V[l], sun[l, None]], 1).reshape(w, h, 7) * c[..., None]
-                    share[at] += c
-                    rest[at] |= mixed[k].reshape(w, h) & seen[i]
-                own = share > .1
-                rest &= ~own
-                if rest.any() and face in under:
-                    X, Y = np.nonzero(rest)
-                    b, bx, by = under[face]
-                    a[X, Y] = map_coordinates_all(b, (X + xs * TILE) / 2 - bx, (Y + ys * TILE) / 2 - by)
-                    share[X, Y] = 1
-                    a[~rest] /= np.maximum(share[~rest], 1e-9)[:, None]
-                else:
-                    a /= np.maximum(share, 1e-9)[..., None]
-                if share.max() < .1:
-                    # All of it lies inside something, or nobody sees it.
-                    continue
-                a = filled(a, np.minimum(share, 1)).astype('f4')
-                if own.any():
-                    a[..., :3], a[..., 3:6] = cleaned(a[..., :3], a[..., 3:6])
-                spots = np.ceil(numbers[face][12] / 2 ** level - 1e-4)
-                if numbers[face][:4].tolist() == [0, 0, 0, 1] and not xs and W == spots + 1:
-                    # A ring ends where it begins.
-                    a[0] = a[-1] = (a[0] + a[-1]) / 2
-                under[face] = a, xs * TILE, ys * TILE
-                # Far off there are hundreds of thousands of small faces, and their samples do as well.
-                if begins[some[0][0], 3] > 2 and max(W, H) < 6:
-                    continue
-                for i, x, y, w, h in some:
-                    if i not in ours:
-                        continue
-                    at = np.s_[(x - xs) * TILE:(x - xs) * TILE + w, (y - ys) * TILE:(y - ys) * TILE + h]
-                    # What says no more than the coarser picture is left out, if no edge of the sun crosses it.
-                    if share[at].max() < .1 or not seen[i] or not (own[at].any() or i in mask_of):
-                        continue
-                    pages[i] = (si, ci, face, level, x, y, a[at])
+    global GIVEN
+    GIVEN = dict(begins=begins, lies=lies, clear=clear, E=E, V=V, sun=sun, mixed=mixed, seen=seen, edged=set(mask_of))
+    # Those with the most spots first, as one of them can take as long as thousands of others.
+    order = sorted(asked, key=lambda name: -sum(w * h for *_, w, h, _ in asked[name][1]))
+    with get_context('fork').Pool(4, alone, [Value('i', 0)]) as pool:
+        for name, some in zip(order, pool.imap(pictures, [asked[name] for name in order], chunksize=4)):
+            for i, level, x, y, a in some:
+                pages[i] = (*name, level, x, y, a.astype('f4'))
+    pages = dict(sorted(pages.items()))
     say(len(pages), 'tiles ready of', tile)
 
     # Into cells.

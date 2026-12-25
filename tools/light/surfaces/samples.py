@@ -15,6 +15,25 @@ def corners_as_one(P, grain):
     return one.ravel()
 
 
+def lying(q, m, edges):
+    """How a picture with the normal `m` lies on places `q`: along that edge with which it is smallest. The longest
+    edge of a box is where its two triangles meet, and copies that are stretched would skew a picture along that."""
+    edges = edges - (edges @ m)[:, None] * m
+    long = np.linalg.norm(edges, axis=1)
+    some = np.argsort(-long, kind='stable')
+    some = some[long[some] > 1e-3 * long.max()]
+    # One of each degree, as a wall of many boards has the same three ways over and over.
+    x = edges[some[0]] / long[some[0]]
+    way = np.round(np.degrees(np.arctan2(edges[some] @ np.cross(m, x), edges[some] @ x))) % 180
+    some = some[np.sort(np.unique(way, return_index=True)[1])[:32]]
+    u = edges[some] / long[some, None]
+    v = np.cross(m, u)
+    a, b = np.ptp(q @ u.T, axis=0), np.ptp(q @ v.T, axis=0)
+    # Of as small ones the one with its longer side across the first.
+    k = np.argmin(np.round(a * b / max((a * b).min(), 1e-12), 3) + (a < b) * 1e-4)
+    return u[k]
+
+
 def flat_faces(P, N, I):
     """Triangles that share an edge and a plane, and whose corners say the same. Tells the faces that a
     picture serves better than their few corners, and for each triangle which it belongs to, or -1."""
@@ -55,14 +74,9 @@ def flat_faces(P, N, I):
         m /= np.linalg.norm(m)
         if (n[j] @ m).min() < 0.997:
             continue
-        # Along its longest side, so that a narrow strip has few spots.
-        i = j[np.argmax(edge[j])]
-        E = T[i][[1, 2, 0]] - T[i]
-        u = E[np.argmax(np.linalg.norm(E, axis=1))]
-        u = u - (u @ m) * m
-        u /= np.linalg.norm(u)
-        v = np.cross(m, u)
         q = T[j].reshape(-1, 3)
+        u = lying(q, m, (T[j] - T[j][:, [1, 2, 0]]).reshape(-1, 3))
+        v = np.cross(m, u)
         c = np.stack([q @ u, q @ v], 1)
         lo, hi = c.min(0), c.max(0)
         d = np.sort(q @ m)
