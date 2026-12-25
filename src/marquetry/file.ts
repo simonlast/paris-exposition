@@ -1,5 +1,6 @@
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import type { Clusters, ofTheirOwn } from './cut.ts'
+import { inOrder, twoByTwo } from './pairs.ts'
 
 // Shapes in pieces, as a file. Every piece brings its own vertices, so any of them
 // can come before the others. The head says where each one is, how large it is and
@@ -122,7 +123,18 @@ export function writePieces(
 
   const body: Uint8Array[] = []
   const at = [0]
-  const sizes = pieces.map((i) => (i + 1 < many ? begin[i + 1] : from.length) - begin[i])
+  // The corners of each piece two by two, and its vertices in the order in which they come there,
+  // as that packs best.
+  const lists = pieces.map((i) => {
+    const list = twoByTwo(corner.subarray(shape.first[i], shape.first[i] + shape.count[i]))
+    const places = new Map<number, number>()
+    const now = list.map((v) => {
+      if (!places.has(v)) places.set(v, places.size)
+      return places.get(v)!
+    })
+    return { corners: now, vertices: Uint32Array.from(places.keys(), (v) => begin[i] + v) }
+  })
+  const sizes = lists.map(({ vertices }) => vertices.length)
   // Where the vertices that each step leaves are, in the order in which its pieces come.
   const left = made.map(() => new Map<number, number>())
   const ends = new Uint32Array(steps)
@@ -130,19 +142,20 @@ export function writePieces(
     const s = shape.step[i]
     if (s < 0) return
     for (let k = 0; k < sizes[n]; k++) {
-      const v = from[begin[i] + k]
+      const v = from[lists[n].vertices[k]]
       if (!left[s].has(v)) left[s].set(v, ends[s] + k)
     }
     ends[s] += sizes[n]
   })
   pieces.forEach((i, n) => {
+    const { corners, vertices } = lists[n]
     const known = taker[i] < 0 ? undefined : left[taker[i]]
     const flags = new Uint8Array(known ? Math.ceil(sizes[n] / 8) : 0)
     const links: number[] = [],
       own: number[] = []
     for (let k = 0; k < sizes[n]; k++) {
-      const link = known?.get(from[begin[i] + k])
-      if (link === undefined) own.push(begin[i] + k)
+      const link = known?.get(from[vertices[k]])
+      if (link === undefined) own.push(vertices[k])
       else {
         flags[k >> 3] |= 1 << (k & 7)
         links.push(link)
@@ -150,7 +163,6 @@ export function writePieces(
     }
     const some = new Uint8Array(own.length * stride)
     own.forEach((v, k) => some.set(rows.subarray(v * stride, (v + 1) * stride), k * stride))
-    const corners = corner.slice(shape.first[i], shape.first[i] + shape.count[i])
     const parts = [
       encodeIndexBuffer(new Uint8Array(corners.buffer), corners.length, 2),
       flags,
@@ -176,7 +188,7 @@ export function writePieces(
     grains: rounded,
     at: Uint32Array.from(at),
     begin: Uint32Array.from(starts),
-    count: Uint32Array.from(pieces, (i) => shape.count[i]),
+    count: Uint32Array.from(lists, ({ corners }) => corners.length),
     vertices: Uint32Array.from(sizes),
     step: Int32Array.from(pieces, (i) => (shape.step[i] < 0 ? -1 : now[shape.step[i]])),
     ball: Float32Array.from(
@@ -284,6 +296,7 @@ export function readPiece(
     2,
     take(view.getUint32(0, true)),
   )
+  inOrder(corner)
   const flags = simpler?.length ? take(Math.ceil(n / 8)) : undefined
   let links = 0
   for (let k = 0; flags && k < n; k++) links += (flags[k >> 3] >> (k & 7)) & 1

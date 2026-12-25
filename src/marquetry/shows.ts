@@ -8,6 +8,7 @@
 
 import type { Bench } from './ahead.ts'
 import { own } from './lists.ts'
+import { pairOf, pairOrder } from './pairs.ts'
 import { programsOn, type Program } from './programs.ts'
 import { probe } from './switches.ts'
 
@@ -21,7 +22,9 @@ const block = 512
  * corner that nearly nobody reads: of all these triangles only one in forty shows.
  */
 export const blockOf = 48,
-  blockBits = 5
+  blockBits = 6
+/** So many blocks are drawn with one list of numbers, so that corners are shared, see pairs.ts. */
+export const inOneGo = 64
 /** So many blocks can be named in a picture. That is 67 million triangles. */
 export const mostBlocks = 2 ** 22
 
@@ -319,7 +322,14 @@ export type Alone = {
   shared?: { order: GPUBuffer; told: GPUBuffer }
 }
 /** What is chosen: its blocks, the draws of its groups, its slots, and the pieces they hold. */
-export type List = { index: GPUBuffer; draws: GPUBuffer; slots: GPUTexture; held: GPUTexture }
+export type List = {
+  index: GPUBuffer
+  draws: GPUBuffer
+  /** The same draws, for the numbers in `inOneGo` blocks. */
+  goes: GPUBuffer
+  slots: GPUTexture
+  held: GPUTexture
+}
 const once = <T>(make: () => T) => {
   let made: T | undefined
   return () => (made ??= make())
@@ -374,8 +384,12 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
   const { VERTEX, FRAGMENT } = GPUShaderStage
   const layout = group({
     entries: [
-      { binding: 0, visibility: FRAGMENT, buffer: { hasDynamicOffset: true, minBindingSize: 16 } },
-      { binding: 1, visibility: FRAGMENT, buffer: { type: 'read-only-storage' } },
+      {
+        binding: 0,
+        visibility: VERTEX | FRAGMENT,
+        buffer: { hasDynamicOffset: true, minBindingSize: 16 },
+      },
+      { binding: 1, visibility: VERTEX | FRAGMENT, buffer: { type: 'read-only-storage' } },
       { binding: 2, visibility: VERTEX, buffer: { type: 'read-only-storage' } },
       { binding: 3, visibility: VERTEX, texture: { sampleType: 'unfilterable-float' } },
       { binding: 4, visibility: VERTEX, texture: { sampleType: 'uint' } },
@@ -389,6 +403,15 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
   const list = new Uint32Array(numbers.getMappedRange())
   for (let g = 0; g < 2 * most; g++) list[64 * g] = g
   numbers.unmap()
+  const pairs = device.createBuffer({
+    size: 2 * blockOf * inOneGo,
+    usage: GPUBufferUsage.INDEX,
+    mappedAtCreation: true,
+  })
+  new Uint16Array(pairs.getMappedRange()).forEach(
+    (_, i, all) => (all[i] = i - (i % pairOf) + pairOrder[i % pairOf]),
+  )
+  pairs.unmap()
   const shelf = programsOn(device)
   const mine = programs()
   // Which program that is need not be worked out in every picture.
@@ -405,6 +428,7 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
     counts,
     layout,
     numbers,
+    pairs,
     fragment: shader(naming(counts)),
     format: 'rg16uint' as const,
     depth: 'depth32float' as const,
@@ -586,8 +610,9 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     draw(pass: GPURenderPassEncoder | GPURenderBundleEncoder, offset: number, second = false) {
       const at = offset + (second ? 20 * most : 0)
       pass.setBindGroup(3, group!, [(256 * at) / 20])
-      // Corners one by one, 48 for each block.
-      pass.drawIndirect(from!.draws, at)
+      // Two triangles share two corners. All blocks go by the same numbers.
+      pass.setIndexBuffer(names.pairs, 'uint16')
+      pass.drawIndexedIndirect(from!.goes, at)
     },
     /** Told what to do before the second go, if anything of the list is left for it. */
     follow(then: typeof follows) {
@@ -610,6 +635,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       if (
         from?.index === list.index &&
         from.draws === list.draws &&
+        from.goes === list.goes &&
         from.slots === list.slots &&
         from.held === list.held
       )
