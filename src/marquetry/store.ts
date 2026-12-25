@@ -561,18 +561,27 @@ export function storeOf(
    * Ask for steps before any view misses them, such as those that a first view is known to need.
    * They wait for as long as it takes. With `keep` they also stay while anything else can go,
    * those that are there already as well, until they are brought anew with others or `keepNone`.
+   * `comes` tells for each step when it will be there, where that is known.
    */
-  function bring(steps: (shape: Shape) => number[] | undefined, keep = false) {
+  function bring(
+    steps: (shape: Shape) => number[] | undefined,
+    keep = false,
+    comes?: (shape: Shape) => number[] | undefined,
+  ) {
     if (keep) kept.clear()
-    for (const shape of shapes)
-      for (const step of (!shape.gone && steps(shape)) || []) {
+    for (const shape of shapes) {
+      const when = comes?.(shape)
+      for (const [i, step] of ((!shape.gone && steps(shape)) || []).entries()) {
         if (keep) kept.add(nameOf(shape, step))
         if (shape.state[step] || !(step < shape.state.length)) continue
         shape.state[step] = 1
         store.reader?.turned(shape, step)
-        // The simpler ones first.
-        asked.push({ shape, step, by: 1 + 1 / (1 + step), call: Infinity, who: 'first' })
+        // Only so many are on their way at once, so none may wait for the end of a file while
+        // others are there. Where nothing is known of that, the simpler ones go first.
+        const by = 1 + 1 / (1 + Math.max(0, when?.[i] ?? step))
+        asked.push({ shape, step, by, call: Infinity, who: 'first' })
       }
+    }
   }
   /** What is there of each shape beyond its simplest pieces. */
   function present(): { shape: Shape; steps: number[] }[] {

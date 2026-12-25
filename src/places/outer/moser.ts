@@ -1318,9 +1318,19 @@ export function moserWater() {
           [r, h],
           [r, -h],
         ],
-        ...pool.map((p, i): Point[] => [mid, pool[(i + 1) % pool.length], p]),
       ]),
       tiles: 0.075,
+      seat: [19.04, 0.16] as Point,
+      alone: true,
+    },
+    // Each of the three has its own mirror. In that of the canal, taken 5 m away, the pots round
+    // this one broke up into lines of dots.
+    {
+      level: canal.level,
+      shape: flat(pool.map((p, i): Point[] => [mid, pool[(i + 1) % pool.length], p])),
+      tiles: 0.075,
+      seat: mid,
+      alone: true,
     },
   ]
 }

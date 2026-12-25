@@ -5,7 +5,7 @@
 // is for trying things out, as nothing hides anything there.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { gunzipSync } from 'node:zlib'
+import { gunzipSync, gzipSync } from 'node:zlib'
 import { readPieces } from '../src/marquetry/file.ts'
 import { writeFirst } from '../src/marquetry/first.ts'
 import { openLibrary } from '../src/marquetry/library.ts'
@@ -22,7 +22,15 @@ const files = readdirSync(folder)
   .filter((file) => file.endsWith('.bin'))
   .sort()
 const start = new Uint8Array(gunzipSync(readFileSync(join(folder, files[0]))))
-const library = await openLibrary(async () => start)
+const packed = new Map()
+const fileOf = (i) => {
+  if (!packed.has(i)) packed.set(i, readFileSync(join(folder, files[i])))
+  return packed.get(i)
+}
+const library = await openLibrary(async (i) => (i ? new Uint8Array(gunzipSync(fileOf(i))) : start), {
+  spans: async (i, from, to) => new Uint8Array(fileOf(i).subarray(from, to)),
+  unpack: async (bytes) => new Uint8Array(gunzipSync(bytes)),
+})
 const places = library.all()
 const of = digest(JSON.stringify(places))
 // Machines differ in the last bit of a sum now and then, and one shape more or less moves all that
@@ -31,15 +39,22 @@ const marks = new Map(library.named().map(([mark, where]) => [where[0], mark]))
 function translated(steps) {
   // Two marks may tell of one shape, which then needs the steps of both.
   const found = new Map()
-  for (const [, some, mark] of steps) {
+  for (const [, some, mark, much] of steps) {
     const where = mark && library.where(mark)
     if (!where) continue
     const { begin } = readPieces(library.at(where).head)
-    if (some.every((s) => s + 1 < begin.length))
-      found.set(where[0], [...new Set([...(found.get(where[0]) ?? []), ...some])].sort((a, b) => a - b))
+    if (!some.every((s) => s + 1 < begin.length)) continue
+    const all = found.get(where[0]) ?? new Map()
+    some.forEach((s, i) => all.set(s, Math.max(all.get(s) ?? 0, much[i])))
+    found.set(where[0], all)
   }
   say(`The list of the Mac is of other shapes. ${found.size} of its ${steps.length} are here.`)
-  return found.size > 0.9 * steps.length ? [...found] : undefined
+  return found.size > 0.9 * steps.length
+    ? [...found].map(([where, all]) => {
+        const steps = [...all.keys()].sort((a, b) => a - b)
+        return [where, steps, steps.map((s) => all.get(s))]
+      })
+    : undefined
 }
 // Without a list a visitor waits several seconds longer, and nothing else tells.
 function missing(why) {
@@ -74,7 +89,8 @@ async function look() {
     if (told.by && told.by !== by)
       return missing('The list of the first view was made otherwise, and is left out.')
     const { pictures } = told
-    if (told.of === of) return { steps: told.steps, pictures }
+    if (told.of === of)
+      return { steps: told.steps.map(([head, some, , much]) => [head, some, much]), pictures }
     const steps = translated(told.steps)
     if (steps) return { steps, pictures }
     return missing('The list of the first view is of other shapes, and is left out.')
@@ -96,25 +112,23 @@ const { steps, pictures = [] } = (await look()) ?? {}
 rmSync(join(folder, 'first'), { recursive: true, force: true })
 if (steps) {
   mkdirSync(join(folder, 'first'), { recursive: true })
-  const long = library.packed
   const byHead = new Map(places.map((where) => [where[0], where]))
-  const wanted = new Map()
-  for (const [head, some] of steps) {
+  const cuttings = []
+  for (const [head, some, much] of steps) {
     const where = byHead.get(head)
-    const { at, begin } = readPieces(library.at(where).head)
-    for (const s of some)
-      for (const [file, block] of library.blocksOf(where, at[begin[s]], at[begin[s + 1]]))
-        wanted.set(`${file} ${block}`, [file, block])
+    const { head: numbers, source } = library.at(where)
+    const { at, begin } = readPieces(numbers)
+    for (const [i, step] of some.entries()) {
+      const [from, to] = [at[begin[step]], at[begin[step + 1]]]
+      // What lies in the first file, or in one without blocks, comes with that.
+      if (from === to || !library.blocksOf(where, from, to).length) continue
+      cuttings.push({ where: head, step, much: much[i], bytes: await source(from, to) })
+    }
   }
-  const read = new Map()
-  const blocks = [...wanted.values()]
-    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
-    .map(([file, block]) => {
-      if (!read.has(file)) read.set(file, readFileSync(join(folder, files[file])))
-      const from = long[file].slice(0, block).reduce((a, b) => a + b, 0)
-      return [file, block, read.get(file).subarray(from, from + long[file][block])]
-    })
-  const all = writeFirst(new Map(steps), blocks)
+  // What is missed most comes first, so that on a slow line a visitor soon sees all in its shape.
+  cuttings.sort((a, b) => b.much - a.much)
+  const pack = (bytes) => gzipSync(bytes, { level: 9 })
+  const all = writeFirst(new Map(steps.map(([head, some]) => [head, some])), cuttings, pack)
   const file = `${digest(all).slice(0, 12)}.bin`
   writeFileSync(join(folder, 'first', file), all)
   writeFileSync(
@@ -125,12 +139,12 @@ if (steps) {
       laid: laidAs(),
       file,
       pictures,
-      steps: steps.map(([head, some]) => [head, some, marks.get(head)]),
+      steps: steps.map(([head, some, much]) => [head, some, marks.get(head), much]),
     }),
   )
   const many = steps.reduce((n, [, some]) => n + some.length, 0)
   say(
-    `${steps.length} shapes, ${many} steps, ${blocks.length} blocks, ${pictures.length} pictures, ${(all.length / 1e6).toFixed(1)} MB`,
+    `${steps.length} shapes, ${many} steps, ${pictures.length} pictures, ${(all.length / 1e6).toFixed(1)} MB`,
   )
 }
 process.exit()

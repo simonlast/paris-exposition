@@ -5,6 +5,8 @@
 // would show, so it also says how far the best one is from the dots it was made of. Whoever
 // asks decides by that whether the picture may be packed at all.
 
+import { spent } from './handed.ts'
+
 const wgsl = /* wgsl */ `
 struct Job{ size:vec2u, row:u32, start:u32, blocks:vec2u, wide:u32, rest:u32 }
 @group(0) @binding(0) var<storage,read> dots:array<u32>;
@@ -298,6 +300,98 @@ const across = (level: number, n: number) => Math.max(1, n >> level)
 const blocks = (n: number) => Math.ceil(n / 4)
 
 /**
+ * Goes up when pictures are packed in another way, so that nobody shows what was kept of the
+ * old one.
+ */
+export const packedAs = 1
+/** How many bytes a picture and all its smaller sizes take in blocks. */
+export function blockBytes(w: number, h: number) {
+  let size = 0
+  for (let level = 0; level <= Math.log2(Math.max(w, h)); level++)
+    size += blocks(across(level, w)) * blocks(across(level, h)) * 16
+  return size
+}
+const textureOf = (
+  device: GPUDevice,
+  size: [number, number, number],
+  mipLevelCount: number,
+  colour: boolean,
+) =>
+  device.createTexture({
+    size,
+    format: colour ? 'bc7-rgba-unorm-srgb' : 'bc7-rgba-unorm',
+    mipLevelCount,
+    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC,
+  })
+/**
+ * A picture from blocks that were kept, without its first `skip` sizes. It is sent a part at a
+ * time, and is whole once `step` says so.
+ */
+export function layBlocks(
+  device: GPUDevice,
+  bytes: Uint8Array<ArrayBuffer>,
+  w: number,
+  h: number,
+  colour: boolean,
+  skip = 0,
+  /** Told of the bytes that go. */
+  sends: (bytes: number) => void = () => {},
+) {
+  const levels = 1 + Math.floor(Math.log2(Math.max(w, h)))
+  const gpu = textureOf(device, [w >> skip, h >> skip, 1], levels - skip, colour)
+  let level = 0,
+    row = 0,
+    at = 0
+  return {
+    gpu,
+    /** Send about so many bytes more. True once all are on their way. */
+    step(count: number) {
+      while (level < levels && count > 0) {
+        const wide = blocks(across(level, w)),
+          high = blocks(across(level, h))
+        const rows =
+          level < skip ? high : Math.min(high - row, Math.max(1, Math.floor(count / (wide * 16))))
+        if (level >= skip) {
+          device.queue.writeTexture(
+            { texture: gpu, mipLevel: level - skip, origin: [0, row * 4, 0] },
+            bytes,
+            { offset: at, bytesPerRow: wide * 16 },
+            [wide * 4, rows * 4, 1],
+          )
+          count -= rows * wide * 16
+          sends(rows * wide * 16)
+        }
+        at += rows * wide * 16
+        row += rows
+        if (row === high) {
+          level++
+          row = 0
+        }
+      }
+      if (level < levels) return false
+      spent(bytes.buffer)
+      return true
+    },
+  }
+}
+/** The same picture without its first `skip` sizes. No block may be cut through by that. */
+export function fewerBlocks(
+  device: GPUDevice,
+  encoder: GPUCommandEncoder,
+  { gpu, w, h, levels }: Omit<Loose, 'd'>,
+  skip: number,
+) {
+  const made = textureOf(device, [w >> skip, h >> skip, 1], levels - skip, gpu.format.endsWith('srgb'))
+  for (let level = skip; level < levels; level++)
+    encoder.copyTextureToTexture(
+      { texture: gpu, mipLevel: level },
+      { texture: made, mipLevel: level - skip },
+      [blocks(across(level, w)) * 4, blocks(across(level, h)) * 4, 1],
+    )
+  return made
+}
+
+/**
  * Packs pictures a part at a time. One is packed whole before anybody sees it, and only
  * `place` makes the picture that is drawn from then on.
  */
@@ -400,15 +494,7 @@ export function blockPacker(device: GPUDevice, tries = 4) {
         }
       },
       place(encoder: GPUCommandEncoder) {
-        const format: GPUTextureFormat = gpu.format.endsWith('srgb')
-          ? 'bc7-rgba-unorm-srgb'
-          : 'bc7-rgba-unorm'
-        const made = device.createTexture({
-          size: [w, h, d],
-          format,
-          mipLevelCount: levels,
-          usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC,
-        })
+        const made = textureOf(device, [w, h, d], levels, gpu.format.endsWith('srgb'))
         for (const { level, layer, y, to, wide, w: lw } of regions)
           if (!y)
             encoder.copyBufferToTexture(
@@ -417,6 +503,26 @@ export function blockPacker(device: GPUDevice, tries = 4) {
               [blocks(lw) * 4, blocks(across(level, h)) * 4, 1],
             )
         return made
+      },
+      /** Hands out the blocks of a picture of one layer. Call what comes back once this is handed over. */
+      read(encoder: GPUCommandEncoder) {
+        const back = device.createBuffer({ size: size * 16, usage: COPY_DST | MAP_READ })
+        encoder.copyBufferToBuffer(packed, 0, back, 0, size * 16)
+        return async () => {
+          await back.mapAsync(GPUMapMode.READ)
+          const got = new Uint8Array(back.getMappedRange())
+          const out = new Uint8Array(blockBytes(w, h))
+          let at = 0
+          for (const { level, y, to, wide, w: lw } of regions) {
+            if (y) continue
+            const row = blocks(lw) * 16
+            // Rows in between are there only for the copy to the card.
+            for (let i = 0; i < blocks(across(level, h)); i++, at += row)
+              out.set(got.subarray((to + i * wide) * 16, (to + i * wide) * 16 + row), at)
+          }
+          back.destroy()
+          return out
+        }
       },
       end() {
         packed.destroy()

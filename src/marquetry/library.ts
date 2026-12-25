@@ -1,4 +1,3 @@
-import type { Coming } from './first.ts'
 import { readPieces, type Piece } from './file.ts'
 import { packHeads, rounded, unpackHeads } from './heads.ts'
 import type { Parcel } from './packed.ts'
@@ -268,15 +267,12 @@ export async function openLibrary(
     reads,
     spans,
     unpack,
-    given,
     kept,
   }: {
     keep?: number
     reads?: Reads
     spans?: Spans
     unpack?: (packed: Uint8Array<ArrayBuffer>) => Bytes
-    /** Packed blocks that came some other way, by file and number (first.ts). */
-    given?: Promise<Pick<Coming, 'take'> | undefined>
     /** Where packed blocks stay for the next visit (shelf.ts). */
     kept?: Promise<BlockStore | undefined>
   } = {},
@@ -352,9 +348,7 @@ export async function openLibrary(
   }
   /** A block as it is packed, from wherever it is soonest there. */
   const packedOf = async (file: number, k: number): Bytes =>
-    (await (await given)?.take(file, k)) ??
-    (await (await kept)?.get(file, k, blocks[file][k])) ??
-    ask(file, k)
+    (await (await kept)?.get(file, k, blocks[file][k])) ?? ask(file, k)
   // Whoever could not unpack it asks again and gets it anew.
   const broken = async (file: number, k: number) => {
     parts.delete(`packed ${file} ${k}`)
