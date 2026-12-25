@@ -907,11 +907,18 @@ export async function world(
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
-    const until = performance.now() + 30_000
+    // Half a minute is enough for the last fine steps. On a slow line walls and towers may still be
+    // missing then, and whoever looks about in the pictures of it meanwhile is better off there.
+    const begun = performance.now()
+    const late = () => {
+      const told = joined?.told()
+      const broken = !!meanwhile && (!told || told.rough > 0.02 * told.seen)
+      return performance.now() - begun > (broken ? 300_000 : 30_000)
+    }
     const wait = async (stage: string, on: (n: number) => boolean, from = () => opening) => {
       probe?.begin(stage)
       let n = 0
-      for (; on(n) && performance.now() < until; n++) {
+      for (; on(n) && !late(); n++) {
         draw(from(), performance.now())
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
