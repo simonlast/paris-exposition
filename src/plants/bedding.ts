@@ -2485,7 +2485,10 @@ function beddingMaterial(clock: { value: number }) {
             +.004*vec3(sin(5.1*summerTime+own),cos(4.3*summerTime+own*1.7),sin(4.7*summerTime+own*1.3)));
           mat3 place=mat3(instanceMatrix);
           transformed+=(drift*place)/vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
-        }`,
+        }
+        // A blade that doesn't stand is a point. Left lying flat it was a thin straw just under the
+        // turf, and hung in the air where the ground is lower, over Moser's sunk garden.
+        if(stand<=0.) transformed=vec3(0.);`,
         )
         .replace('#include <color_vertex>', '')
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
