@@ -100,7 +100,7 @@ jobs:
       - if: ${{ !steps.done.outputs.there }}
         run: |
           at=tools/light/surfaces
-          # A machine too busy to answer is given up.
+          # GitHub gives up a machine that is too busy to answer.
           renice -n 15 $$
           split -n l/$((${{ matrix.share }} + 1))/${{ strategy.job-total }} .test/layout/squares > .test/share
           while read square; do
