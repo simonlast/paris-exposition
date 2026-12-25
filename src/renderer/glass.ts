@@ -334,7 +334,11 @@ export function shopWindows(
         }
         sheets.push(sheet)
       }
-      pane.spot = street.spotFor({ middle: pane.box.getCenter(new T.Vector3()), normal: facing })
+      // From low in a pane, as high as somebody's eyes. The middle of a tall one stands among the
+      // leaves of the trees before it.
+      const from = pane.box.getCenter(new T.Vector3())
+      from.y = Math.min(from.y, pane.box.min.y + 1.5)
+      pane.spot = street.spotFor({ middle: from, normal: facing })
       sheet.coat ||= mesh.geometry.hasAttribute('silver')
       sheet.offset = Math.max(sheet.offset, offset)
       sheet.panes.push(pane)

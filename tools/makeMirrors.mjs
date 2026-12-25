@@ -32,7 +32,8 @@ for (const one of [folder, sending]) mkdirSync(one, { recursive: true })
 const part = process.argv.find((a) => a.startsWith('--part='))?.slice(7)
 const [mine, parts] = (part ?? '0/1').split('/').map(Number)
 const share = (all) => all.filter((_, i) => Math.floor((i * parts) / all.length) === mine)
-const notes = path.join(sending, `part-${mine}.json`)
+const kind = ['pools', 'windows'].find(flag) ?? 'all'
+const notes = path.join(sending, `${kind}-${mine}.json`)
 const done =
   part && existsSync(notes) ? JSON.parse(readFileSync(notes, 'utf8')) : { pools: [], windows: [] }
 const note = () => writeFileSync(notes, JSON.stringify(done))

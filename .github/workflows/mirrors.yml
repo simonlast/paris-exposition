@@ -1,6 +1,7 @@
 name: Pictures for mirrors
-# A Mac takes what pools and shop windows mirror (tools/makeMirrors.mjs) and the new files go to the
-# bucket beside the shapes. Start it with a commit that has [take mirrors] in its message. The
+# Takes what pools and shop windows mirror (tools/makeMirrors.mjs) and the new files go to the
+# bucket beside the shapes. Start it with a commit that has [take mirrors] in its message, or [take
+# pools] or [take windows] for one of them. The
 # artifact "mirrors" holds src/baked/pools.json and src/baked/streets.json, which have to be committed.
 on:
   push:
@@ -9,8 +10,9 @@ on:
 permissions:
   contents: read
 jobs:
-  take:
-    if: contains(github.event.head_commit.message, '[take mirrors]')
+  # A pool takes half an hour without a graphics card, and Macs with one are few.
+  pools:
+    if: contains(github.event.head_commit.message, '[take mirrors]') || contains(github.event.head_commit.message, '[take pools]')
     strategy:
       fail-fast: false
       matrix:
@@ -29,19 +31,54 @@ jobs:
       # A browser that is lost starts again where it was.
       - run: |
           for go in 1 2 3 4 5 6; do
-            node tools/makeMirrors.mjs --gpu --part=${{ matrix.part }}/4 && exit
+            node tools/makeMirrors.mjs --gpu --pools --part=${{ matrix.part }}/4 && exit
           done
           exit 1
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: mirrors-${{ matrix.part }}
+          name: mirrors-pools-${{ matrix.part }}
+          include-hidden-files: true
+          path: .test/pools-home
+          retention-days: 7
+          overwrite: true
+  # The street opposite a window takes some ten seconds in software.
+  windows:
+    if: contains(github.event.head_commit.message, '[take mirrors]') || contains(github.event.head_commit.message, '[take windows]')
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          sudo fallocate -l 8G /mnt/more && sudo chmod 600 /mnt/more
+          sudo mkswap /mnt/more && sudo swapon /mnt/more || true
+      - run: |
+          for go in 1 2 3; do
+            node tools/makeMirrors.mjs --windows --part=${{ matrix.part }}/16 && exit
+          done
+          exit 1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mirrors-windows-${{ matrix.part }}
           include-hidden-files: true
           path: .test/pools-home
           retention-days: 7
           overwrite: true
   send:
-    needs: take
+    needs: [pools, windows]
+    # One of them alone may have been asked for.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && contains(needs.*.result, 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
