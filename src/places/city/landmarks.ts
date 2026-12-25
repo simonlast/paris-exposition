@@ -177,11 +177,9 @@ export function westBridges(m: Mass) {
     arches(m, 141.6, 4, 3.6, 17.2, -0.14, -2, 0xc6b699, 127.8, -9, 62, false)
     for (const s of [-1, 1]) m.figure(0, -3, s * 10.4, 3.6, pale)
   })
-  // Pont de l'Alma, 1856: three wide arches with the soldiers at the piers.
-  m.at(-868, 0, 86.8, 88, () => {
-    arches(m, 122, 3, 5, 19.4, 0.05, -1.6, 0xc9bb9f)
-    for (const x of [-21.1, 21.1]) for (const s of [-1, 1]) m.figure(x, -6.4, s * 12, 5.6, grey)
-  })
+  // Pont de l'Alma, 1856: three wide arches. A soldier of the Crimean war, 5 m tall, stood
+  // before each pier. They are left out until they can be carved after the surviving ones.
+  m.at(-868, 0, 86.8, 88, () => arches(m, 122, 3, 5, 19.4, 0.05, -1.6, 0xc9bb9f))
 }
 
 export function rightBank(m: Mass) {
