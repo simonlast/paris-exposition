@@ -58,7 +58,7 @@ const outlived = 40
 // Frames from one small mirror to the next while the eye moves, and to the next picture of
 // the street, both longer while large windows are drawn too. Each costs a pass through
 // the fair, however small it is.
-const pace = { mirror: 4, street: 2, crowded: 8 }
+const pace = { mirror: 4, street: 2, crowded: 8, landing: 6 }
 // Large windows that may be drawn in one frame, those first whose picture is farthest off. The
 // others keep what they have until it is their turn.
 const atOnce = 3
@@ -559,6 +559,8 @@ export type WindowUpdate = {
   anew?: boolean
   /** The scene has just opened. Reflections in small, distant windows can wait. */
   opening?: boolean
+  /** The eye has leapt and its picture is still rough. Only windows without a mirror get one. */
+  landing?: boolean
   hidden?: (box: T.Box3) => boolean
 }
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
@@ -670,12 +672,13 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     // The half of a picture of the street that is drawn in this frame.
     half: number | undefined,
     // Frames since the last small mirror, and since the last picture of the street.
-    since = { mirror: 0, street: 0 },
+    since = { mirror: 0, street: 0, landing: 0 },
     left = false
   const sights: T.Frustum[] = []
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
   // of what shows in them, for whatever puts out the trees behind the visitor's back.
-  function plan({ renderer, eye, frustum, light, still, anew, opening, hidden }: WindowUpdate) {
+  function plan(update: WindowUpdate) {
+    const { renderer, eye, frustum, light, still, anew, opening, landing, hidden } = update
     frame++
     const rests = last.equals(eye.matrixWorld)
     last.copy(eye.matrixWorld)
@@ -808,6 +811,15 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     if (due.length > must.length) since.mirror = 0
     const fading = street.settle(light)
     left = dull || fading || next !== undefined || due.length < jobs.length
+    // One picture now and then, and none that would only be a better one.
+    if (landing && !still) {
+      const first = due.find(({ s }) => s.light !== light)
+      const now = ++since.landing >= pace.landing && (first || half !== undefined)
+      if (now) since.landing = 0
+      due = now && first ? [first] : []
+      if (!now || first) half = undefined
+      left = true
+    }
     due.forEach(({ s, box }, i) => {
       behind(eye, s.normal, s.offset, mirror)
       narrow(mirror, box, s.normal, s.offset)
