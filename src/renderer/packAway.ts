@@ -17,6 +17,8 @@ const most = 6
 const calm = 1500
 /** A picture that stands still and is older than this isn't late: nothing asked for a new one. */
 const restful = 40
+/** How long the packing waits for an eye that stands still to have its picture drawn less often. */
+const patience = 20000
 /** How long nothing is packed after a late picture, where even the smallest part is too much. */
 const rest = 250
 
@@ -28,6 +30,7 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
   let ready = false
   let drawn = -Infinity
   let stands = false
+  let moved = -Infinity
   let under = 0
   let from = -Infinity
   let share = least
@@ -65,6 +68,7 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
       const rested = time > (stands ? restful : 1000)
       drawn = at
       stands = still
+      if (!still || busy || moved < 0) moved = at
       if (busy) {
         from = Math.max(from, at + calm)
         share = least
@@ -72,6 +76,9 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
         return
       }
       if (!ready || at < from) return
+      // Soon only the clouds move, and then there is time between the pictures. Beside water that
+      // never comes.
+      if (still && !rested && at - moved < patience) return
       if (!rested) {
         const usual = [...took].sort((a, b) => a - b)[took.length >> 2] ?? time
         if (took.push(time) > 32) took.shift()
