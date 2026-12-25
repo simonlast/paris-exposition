@@ -91,11 +91,12 @@ def dots(page, at):
     N[solid_] -= way[solid_] * np.maximum(0, c[solid_] + 0.02)[:, None]
     N /= np.maximum(np.linalg.norm(N, axis=1), 1e-6)[:, None]
     through = leaf[:, None] * np.float32(finish.LEAVES) + (cloth * np.array(finish.cloth(paint)))[:, None]
-    # The start is where the eye meets the export, so nothing can lie before it. Depth from the page
-    # is a few centimetres off on the thin sides of frames and steps, and there it lay in the wall.
+    # The start is the page's own place or where the eye meets the export, whichever comes first: there
+    # it lies in the open. Depth from the page is centimetres off on the thin sides of frames and steps,
+    # so it lay in the wall, and lifting it out along its normal could push it into the next step.
     met = same & ~leaf & (np.abs(far - t) < 0.06 + 0.004 * far)
     # A little towards the eye there is always room, even in the joint between two frames.
-    return page.at + way * np.where(met, t - 0.004, far)[:, None], N, through, leaf, met
+    return page.at + way * np.where(met, np.minimum(t - 0.004, far), far)[:, None], N, through, leaf, met
 
 
 def denoise(light_, paint, N):
@@ -126,11 +127,12 @@ def told(folder, ID):
 def misplaced(page, at, P, N, leaf, met):
     """Dots that this tracer first left inside a wall, and those beside them, which cleaning darkened."""
     far, told_ = page.far.ravel(), (page.facing.reshape(-1, 3) ** 2).sum(1) > 0.5
-    t = np.linalg.norm(P - page.at, axis=1) + 0.004 * met
-    was = np.where((told_ & (t < far))[:, None], page.at + page.way.reshape(-1, 3) * t[:, None], page.at + page.way.reshape(-1, 3) * far[:, None])
+    t = np.linalg.norm(P - page.at, axis=1)
+    before = met & (t < far - 1e-4)
+    was = page.at + page.way.reshape(-1, 3) * np.where(told_ & before, t + 0.004, far)[:, None]
     was = mi.Point3f(was.T.astype('f4'))
     now = light.at_surface(at, was, mi.Normal3f(N.T.astype('f4')), mi.Bool(~leaf))
-    wrong = met & ((np.array(dr.norm(now - was)) > 0.002) | (~told_ & (t < far - 0.002)))
+    wrong = met & ((np.array(dr.norm(now - was)) > 0.002) | (~told_ & before))
     return cv2.dilate(wrong.reshape(page.H, page.W).astype('u1'), np.ones((3, 3), 'u1')).ravel() > 0
 
 
