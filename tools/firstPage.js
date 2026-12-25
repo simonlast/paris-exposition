@@ -1,14 +1,14 @@
 // Opens the fair as for a visitor and tells which steps of which shapes were there when the
 // curtain could rise, and are needed for that, and which pictures it waited for in full. What else had come by then is not in the list, as
 // it would only hold up the rest. A shape is told by where it lies in the library.
-import { entrance } from '/src/flight.ts'
+import { entrance } from '/src/app/flight.ts'
 import { coarse, soft } from '/src/marquetry/chooser.ts'
 
 export async function handOver() {
   const none = () => {}
   const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
   window.renderProbe = probe
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
   await world(document.querySelector('#view'), undefined, undefined, entrance)
   const store = probe.joined.store(),

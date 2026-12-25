@@ -1,4 +1,4 @@
-// Fourrures MAX, plot WN6. Bakes src/max.bin from the 1925 plate. Metres in
+// Fourrures MAX, plot WN6. Bakes src/places/bridge/shops/max.bin from the 1925 plate. Metres in
 // the shop's own frame: x to the right, y up from the deck and z towards the
 // avenue, with 0 at the jamb faces and the river front at -5.5. Positions come
 // from the plate through the fitted camera. See research/storefronts.md.
@@ -11,7 +11,7 @@ import { maxSign } from './max_sign.mjs'
 import { pose, on, stock } from './parts.mjs'
 import { mix } from './tailor.mjs'
 import { whiteCape } from './max_cape.mjs'
-import { salon } from '../../src/maxPlan.ts'
+import { salon } from '../../src/places/bridge/shops/maxPlan.ts'
 
 const kit = stock(new URL('./max.json', import.meta.url))
 const { parts, part, grid, box, tube, lathe, emit, random, bake } = kit
@@ -1017,7 +1017,7 @@ for (const s of [-1, 1]) {
   }
 }
 
-bake(new URL('../../src/max.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/max.bin', import.meta.url), {
   finishes: ['gloss', 'goods', 'wax', 'cloth', 'fur'],
   cell: 0.026,
   low: V(-1.95, 0.05, -5.8),

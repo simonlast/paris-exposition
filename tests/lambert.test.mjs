@@ -1,8 +1,8 @@
-import { solidAt } from '../src/solidGround.ts'
+import { solidAt } from '../src/world/solidGround.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { lambert, lambertPlanting } from '../src/lambert.ts'
+import { lambert, lambertPlanting } from '../src/places/lambert/lambert.ts'
 import {
   cornerTub,
   eastern,
@@ -20,13 +20,13 @@ import {
   tubRadius,
   turf,
   western,
-} from '../src/lambertSites.ts'
-import { beaconForm, rosetteForm } from '../src/lambertStand.ts'
-import { seedlings } from '../src/bedding.ts'
-import { flush } from '../src/kit.ts'
-import { places, inside, walkable } from '../src/model.ts'
-import { hitsLife } from '../src/life/sites.ts'
-import { comparisonViews } from '../src/matches.ts'
+} from '../src/places/lambert/lambertSites.ts'
+import { beaconForm, rosetteForm } from '../src/places/lambert/lambertStand.ts'
+import { seedlings } from '../src/plants/bedding.ts'
+import { flush } from '../src/kit/kit.ts'
+import { places, inside, walkable } from '../src/world/model.ts'
+import { hitsLife } from '../src/kit/furniture/sites.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
 import { lens } from '../tools/lens.mjs'
 
 lambert()

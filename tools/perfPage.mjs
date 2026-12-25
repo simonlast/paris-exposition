@@ -105,7 +105,7 @@ export function installMeter() {
 }
 
 export async function openWalk() {
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   const canvas = document.querySelector('#view')
   const began = performance.now()
   window.draw = await world(canvas)

@@ -1,6 +1,6 @@
 # Signs and lettering
 
-[All expert areas](README.md) · code in `src/signs/` · tools in `tools/signs/` · Boutique Simultané and the other strip signs of the bridge in `src/stripSign.ts`
+[All expert areas](README.md) · code in `src/kit/signs/` · tools in `tools/signs/` · Boutique Simultané and the other strip signs of the bridge in `src/places/bridge/shops/stripSign.ts`
 
 ## Best method
 
@@ -8,7 +8,7 @@ A sign is a drawing of its own letters. No font and no shared alphabet comes clo
 
 1. **Straighten the plate on the wall.** Hang a rough sign in the right plane with `inscribe`. Then `node tools/signs/frame.mjs PHOTO sign` and `python3 tools/signs/straighten.py` lay the photograph flat on that wall with a grid in metres. Do it from two plates when there are two.
 2. **Read each letter.** Write down its left and right edge, the height, the broad stroke, the thin stroke and every oddity, such as a hyphen, a missing apostrophe or a taller L. Keep the uneven spacing.
-3. **Draw the outlines** in metres in `src/signs/`. `pen.ts` has the primitives. Four starting points save time, and each takes your measured edges: `roman.ts` for broad and thin strokes with or without feet, `sticks.ts` for an even strip with round ends, `block.ts` for plain capitals, and `trace` for anything else.
+3. **Draw the outlines** in metres in `src/kit/signs/`. `pen.ts` has the primitives. Four starting points save time, and each takes your measured edges: `roman.ts` for broad and thin strokes with or without feet, `sticks.ts` for an even strip with round ends, `block.ts` for plain capitals, and `trace` for anything else.
 4. **Say how it was made.** `depth` below zero cuts the letters in, above zero they stand off the wall, and zero is paint. `gap` leaves air behind them. Look for the shadow in the plate: its length gives the depth.
 5. **Hang it** with `inscribe`. This also draws the shadow. The sun's own shadow map has points of 22 mm or more, wider than most strokes, so letters used to float. `relief.ts` walks through the drawing of the letters towards the sun, and darkens the wall behind them.
 6. **Give the ink its place.** A letter is painted unless the plate shows metal: a dark blue was once taken for zinc and brown for timber, so say `finish('metal')` when it is metal. If letters look darker from afar than close up, their shadow lies over them: see `hidden` in `relief.ts`. Compare the ink with a rod or frame of the same colour in the same light.
@@ -16,7 +16,7 @@ A sign is a drawing of its own letters. No font and no shared alphabet comes clo
 
 Fetch the museum's 2,000 pixel copy before you say that a word cannot be read. The house number of the toy village, the workshop glass of the diamond cutters and the SOUVENIRS board were all legible there. Lay a sign flat from two plates when you can: a camera fitted to one plate alone put JUMEAU in two different places.
 
-Pavilions built off the main thread (`src/south/`, `src/cours/`) cannot hang signs. Put theirs in `src/signs/places.ts`. Letters that stand free in the air, such as RUHLMANN on the roof, use `solid` alone, since there is no wall to darken.
+Pavilions built off the main thread (`src/places/south/`, `src/places/cours/`) cannot hang signs. Put theirs in `src/kit/signs/places.ts`. Letters that stand free in the air, such as RUHLMANN on the roof, use `solid` alone, since there is no wall to darken.
 
 ## Test pieces
 
@@ -90,15 +90,15 @@ Every sign, ranked by how visible it is and how wrong it was.
 | Czechoslovakia | A45401S | Pale raised letters | Done, with the kiosk (A46201) |
 | Pavillon du Gant | A47967S, A47968S | Thin plaster letters | Done. The line over the stair is inferred |
 | Goldscheider | A47970 | White on black boxes | Done |
-| Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. Glass in `src/signs/taillerie.ts`: 16 lines measured, one left out, two words partly inferred |
+| Diamond workshop | A47092S, A47963 | White on glass. Plaques 1925 and SD cut thin and dark in tan plaster, enamel SORTIE plate on the column | Done. Glass in `src/kit/signs/taillerie.ts`: 16 lines measured, one left out, two words partly inferred |
 | Ruhlmann | A45579S | Thin tube in a wire frame | Done |
 | Pomone, Au Bon Marché | A47152S, A45587S | Channels with a row of small round lamps in every stroke of POMONE and AU BON MARCHE; plain metal for the rest | Done. Depth of the channel inferred |
-| Bridge shops except Simultané and Weil | See `src/bridgeSources.ts` | Mixed | Lina Mouton, Siegel, Ecker, Delza, Gimel, L'Acropole, Batik, Fers Émaillés, MAX, Jourdain, Cécil, Devambez and Paul-René checked |
+| Bridge shops except Simultané and Weil | See `src/archive/surveys/bridgeSources.ts` | Mixed | Lina Mouton, Siegel, Ecker, Delza, Gimel, L'Acropole, Batik, Fers Émaillés, MAX, Jourdain, Cécil, Devambez and Paul-René checked |
 | Lalique, Musée d'Art contemporain, Art et Décoration | Report plates XXXIII, XLVIII, XL | Paint, and glass or metal at Lalique | Done, every letter measured |
 | Concorde gate | A47212S, A47214S | Thin dark boards on the pillars | Done. The lines are measured and carry no words, because none can be read |
-| L'Esprit Nouveau | See research/atlas/outer.md | Paint and stencil | Done by the outer pavilions thread, in `src/outer/espritNouveau.ts` |
+| L'Esprit Nouveau | See research/atlas/outer.md | Paint and stencil | Done by the outer pavilions thread, in `src/places/outer/espritNouveau.ts` |
 | Wine tower, avenue shops | A46215S | Black blocks on a brown board | Done. GRILL under RESTAURANT is inferred from its first and last letters |
-| Tourisme | CNAM-II-6 | Red letters on the board, in `src/signs/tourism.ts` | Done. Finer shapes are inferred |
+| Tourisme | CNAM-II-6 | Red letters on the board, in `src/kit/signs/tourism.ts` | Done. Finer shapes are inferred |
 | Guidepost by the Gant garden | A47096S, A45570, A47977S | Blue paint on ten enamel boards | Done. Three of the ten lines only fit the lengths, and one board stays bare |
 | Halte-relais | A45626S, CNAM-II-51 | Pale letters off a brown board, and broad and thin letters on dark tiles | Done, every letter measured. C of CAFE inferred |
 | Bretagne | A47993, A45611S | Black letters on the lintel, and a hand-lettered card on a cord | Done. The plate under the loggia stays bare |

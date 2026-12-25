@@ -1,12 +1,12 @@
-// Pleyel, plot 28, avenue side. Bakes src/pleyel.bin from Maciet 309-20-39.
-// Everything is in metres as in src/pleyelPlan.ts. Two readings place the
+// Pleyel, plot 28, avenue side. Bakes src/places/bridge/shops/pleyel.bin from Maciet 309-20-39.
+// Everything is in metres as in src/places/bridge/shops/pleyelPlan.ts. Two readings place the
 // piano: its three brass feet stand on the floor, and the two handles of the
 // key cover come out square to its long side.
 import { readFileSync } from 'node:fs'
 import { ShapeUtils, Vector2, Matrix4 } from 'three'
 import { V } from './cloth.mjs'
 import { on, pose, stock } from './parts.mjs'
-import { piano } from '../../src/pleyelPlan.ts'
+import { piano } from '../../src/places/bridge/shops/pleyelPlan.ts'
 
 const kit = stock(new URL('./pleyel.json', import.meta.url))
 const { parts, part, grid, box, tube, lathe, bake } = kit
@@ -483,7 +483,7 @@ for (const a of [0.407, 0.672, 0.939]) {
 
 // The bay is drawn a little wider than it is, and squeezed when it is placed.
 for (const g of parts) for (const p of g.p) p.x /= piano.scale
-bake(new URL('../../src/pleyel.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/pleyel.bin', import.meta.url), {
   finishes: ['gloss', 'lustre', 'goods', 'steel', 'cloth'],
   cell: 0.022,
   low: V(-2.6, 0.15, -3.3),

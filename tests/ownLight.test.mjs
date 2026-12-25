@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { comparisonViews } from '../src/matches.ts'
-import { parisLight } from '../src/parisLight.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
+import { parisLight } from '../src/light/parisLight.ts'
 
 // Rooms take what the walk lets in, and the night plates have lamps of their own.
 const without = new Set(
@@ -20,6 +20,6 @@ test('every outdoor comparison has a light of its own', () => {
   assert.deepEqual(
     missing,
     [],
-    'Give each of these an entry in src/parisLight.ts, or it takes the morning sun of the walk',
+    'Give each of these an entry in src/light/parisLight.ts, or it takes the morning sun of the walk',
   )
 })

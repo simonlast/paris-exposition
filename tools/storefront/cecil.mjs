@@ -1,5 +1,5 @@
-// Chaussures Cécil, plot 31. Bakes src/cecil.bin from the report plate XXI.
-// Metres in the frame of src/cecilPlan.ts. The two inscriptions, the shoes on
+// Chaussures Cécil, plot 31. Bakes src/places/bridge/shops/cecil.bin from the report plate XXI.
+// Metres in the frame of src/places/bridge/shops/cecilPlan.ts. The two inscriptions, the shoes on
 // the wall and the wing were traced from the plate, laid flat on the two halves
 // of the wall with the fitted camera (cecil_trace.json).
 import { readFileSync } from 'node:fs'
@@ -7,7 +7,7 @@ import { ShapeUtils, Vector2 } from 'three'
 import { V } from './cloth.mjs'
 import { on, pose, stock } from './parts.mjs'
 import { cobbler, curve } from './shoes.mjs'
-import { depthAt, shoes } from '../../src/cecilPlan.ts'
+import { depthAt, shoes } from '../../src/places/bridge/shops/cecilPlan.ts'
 
 const kit = stock(new URL('./cecil.json', import.meta.url))
 const { part, grid, box, tube, lathe, bake } = kit
@@ -679,7 +679,7 @@ for (const side of ['left', 'right']) {
   )
 }
 
-bake(new URL('../../src/cecil.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/cecil.bin', import.meta.url), {
   finishes: ['gloss', 'wood', 'goods', 'wax'],
   cell: 0.02,
   low: V(-1.9, 0.15, -0.75),

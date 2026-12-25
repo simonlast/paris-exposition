@@ -2,7 +2,7 @@
 #
 #   python3 tools/algerie_hall.py /mnt/project-files/plates/albert
 #
-# Writes public/paintings/algerie-hall.webp and src/albert/algeriaSheet.json, which
+# Writes public/paintings/algerie-hall.webp and src/places/albert/algeriaSheet.json, which
 # holds the place of each picture. The camera comes from the four corners of the far
 # wall and eighteen points on the piers and columns, whose places are on plate XI; it
 # meets them within about five of the plate's 2000 pixels. Each picture is laid flat
@@ -153,7 +153,7 @@ def main(folder):
         sheet[y:y + h, x:x + w] = a
         places[name] = [int(x) + pad, int(y) + pad, w - 2 * pad, h - 2 * pad]
     cv2.imwrite('public/paintings/algerie-hall.webp', sheet, [cv2.IMWRITE_WEBP_QUALITY, 88])
-    with open('src/albert/algeriaSheet.json', 'w') as f:
+    with open('src/places/albert/algeriaSheet.json', 'w') as f:
         f.write('{\n' + ',\n'.join(f'  "{k}": {json.dumps(v)}' for k, v in places.items()) + '\n}\n')
     print(places)
 

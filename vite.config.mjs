@@ -13,7 +13,7 @@ import { statues } from './tools/statues.mjs'
 
 // The site's host caches every file for four hours, whatever its contents.
 // Files in public/ keep their names between releases, so give them an address
-// that changes with their contents. See src/files.ts. A folder left out here
+// that changes with their contents. See src/loading/files.ts. A folder left out here
 // once paired a new release with an old city, and the site did not start.
 function contents(root) {
   const marks = {}
@@ -100,7 +100,7 @@ export default defineConfig(({ command, isPreview }) => {
             return html.replace(/"(?:\.\/)?(icons\/[^"?]+)"/g, (_, name) => `"./${name}?${marks[name]}"`)
           },
         },
-        // A page compares itself with this file when it opens. See src/release.ts.
+        // A page compares itself with this file when it opens. See src/app/release.ts.
         closeBundle() {
           // This runs after a build that failed too, and must not hide why.
           if (!existsSync(join(output, 'index.html'))) return

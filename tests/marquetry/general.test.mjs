@@ -23,7 +23,7 @@ const common = new Set(
   ),
 )
 const names = new Set(
-  JSON.parse(textOf('src/places.json'))
+  JSON.parse(textOf('src/world/places.json'))
     .flatMap(({ name }) => name.match(/\p{Lu}\p{L}{3,}/gu) ?? [])
     .filter((word) => !common.has(word)),
 )

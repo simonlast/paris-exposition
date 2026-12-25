@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { workshop, acropoleZ } from '../src/boutiques.ts'
+import { workshop, acropoleZ } from '../src/places/bridge/shops/boutiques.ts'
 import { acropoleStock } from '../tools/storefront/stock.mjs'
-import { matches } from '../src/matches.ts'
-import { deck, groundHeight, rad } from '../src/model.ts'
+import { matches } from '../src/archive/matches.ts'
+import { deck, groundHeight, rad } from '../src/world/model.ts'
 
 // Assemble the shop in its own frame. Rays pass through the lower panes only.
 const clear = new T.MeshStandardMaterial({ transparent: true })

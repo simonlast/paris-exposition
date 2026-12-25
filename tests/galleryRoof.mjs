@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { shoes } from '../src/cecilPlan.ts'
-import { potter } from '../src/jourdainPlan.ts'
-import { decorator } from '../src/herbstPlan.ts'
-import { centralAt, deck, galleryAt, portals, westAxis } from '../src/model.ts'
+import { shoes } from '../src/places/bridge/shops/cecilPlan.ts'
+import { potter } from '../src/places/bridge/shops/jourdainPlan.ts'
+import { decorator } from '../src/places/bridge/shops/herbstPlan.ts'
+import { centralAt, deck, galleryAt, portals, westAxis } from '../src/world/model.ts'
 import { lens } from '../tools/lens.mjs'
 export { lens }
 
@@ -32,7 +32,7 @@ function checkGalleryJoints(scene) {
           const centre = -(p[2] + p[3]) / 2
           const pier = boxes.filter((b) => Math.abs(b.z - centre) < 1e-5 && Math.abs(b.x - 8.874) < 1e-5)
           assert.equal(pier.length, 1)
-          // Read in metres from the plate of the two shops. src/reinePlan.ts
+          // Read in metres from the plate of the two shops. src/places/bridge/shops/reinePlan.ts
           assert.ok(Math.abs(pier[0].half - 0.236) < 1e-5)
           continue
         }

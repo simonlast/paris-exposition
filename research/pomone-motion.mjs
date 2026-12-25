@@ -7,7 +7,7 @@ import { resolve, join } from 'node:path'
 import { strict as assert } from 'node:assert'
 import { PNG } from 'pngjs'
 import * as T from 'three'
-import { places, groundHeight, rad } from '../src/model.ts'
+import { places, groundHeight, rad } from '../src/world/model.ts'
 
 const [folder, ...flags] = process.argv.slice(2)
 assert(
@@ -64,7 +64,7 @@ async function capture(folder) {
     )
     await page.goto(server.resolvedUrls.local[0] + 'passage.html')
     await page.evaluate(async () => {
-      const { world } = await import('/src/world.ts')
+      const { world } = await import('/src/app/world.ts')
       window.draw = await world(document.querySelector('canvas'))
     })
     for (const [i, view] of views.entries()) {

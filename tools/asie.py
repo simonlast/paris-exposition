@@ -371,7 +371,7 @@ def dragon():
 
 def porch():
     """The carved stone front of the porch, laid flat to be drawn over in
-    src/albert/asiePorch.ts, and as pictures the two gilt boards behind
+    src/places/albert/asiePorch.ts, and as pictures the two gilt boards behind
     it, and the glazed vase of A46202, unrolled over a third of its girth."""
     a = np.mean(stack(['A45449', 'A45446S', 'A45445S', 'A45447S'], front - 0.05, -4.6, 4.8, 0.95, 5.1, 260), 0)
     cut = a[26:, round(0.33 * 260) : round(9.1 * 260)]

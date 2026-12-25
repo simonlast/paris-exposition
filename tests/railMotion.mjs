@@ -148,7 +148,7 @@ const server = await createServer({
       name: 'rail-reference',
       enforce: 'pre',
       transform(code, id) {
-        if (id.endsWith('/src/world.ts'))
+        if (id.endsWith('/src/app/world.ts'))
           return code.replace('markers?.(camera)', 'markers?.(camera,scene)')
       },
     },
@@ -184,7 +184,7 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'net.html')
   await page.evaluate(async () => {
-    const { world } = await import('/src/world.ts')
+    const { world } = await import('/src/app/world.ts')
     window.draw = await world(document.querySelector('canvas'), (c, scene) => {
       window.railScene = scene
       window.currentCamera = c

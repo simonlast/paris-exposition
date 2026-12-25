@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { britishFrame, britishSite } from '../src/places/britain/metal.ts'
-import { walkable } from '../src/model.ts'
+import { walkable } from '../src/world/model.ts'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import * as T from 'three'
@@ -38,7 +38,7 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'floor.html')
   await page.evaluate(async () => {
-    window.draw = await (await import('/src/world.ts')).world(document.querySelector('canvas'))
+    window.draw = await (await import('/src/app/world.ts')).world(document.querySelector('canvas'))
   })
   // Entrance-local X,Y,Z, relative yaw, pitch, exclusive crop bounds.
   // Only street is a public foot position. The remaining camera probes

@@ -1,6 +1,6 @@
 """Draw the mosaic floor of Pomone's hall and the carpets and papers of its rooms.
 
-python3 tools/pomone_rooms.py writes src/pomone/floor.webp and rooms.webp.
+python3 tools/pomone_rooms.py writes src/places/pomone/floor.webp and rooms.webp.
 Patterns are redrawn, by eye, from the hall photograph and from plates XXX and
 XXXI of the official report. The photographs have no colour: every hue is a
 guess. The painting is a small crop of plate XXX (CNUM), tinted.
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 
-out = Path('src/pomone')
+out = Path('src/places/pomone/pomone')
 out.mkdir(exist_ok=True)
 rng = np.random.default_rng(1925)
 

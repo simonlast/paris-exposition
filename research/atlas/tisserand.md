@@ -1,6 +1,6 @@
 # The weaver's house of the French village
 
-Plot 120 G, by Brunet, between the town hall and the bourgeois house: buff bricks in dark open joints, a bay on two floors set across the corner, a frieze of rings under a skirt of tiles, a wrought iron sign with a shuttle and comb, and an iron balcony over the porch. The dining room at the back was furnished by Gallerey, with glass by Gruber. Code in `src/albert/tisserand*.ts`, all measures in `tisserandPlan.ts`.
+Plot 120 G, by Brunet, between the town hall and the bourgeois house: buff bricks in dark open joints, a bay on two floors set across the corner, a frieze of rings under a skirt of tiles, a wrought iron sign with a shuttle and comb, and an iron balcony over the porch. The dining room at the back was furnished by Gallerey, with glass by Gruber. Code in `src/places/albert/tisserand*.ts`, all measures in `tisserandPlan.ts`.
 
 ## Sources
 
