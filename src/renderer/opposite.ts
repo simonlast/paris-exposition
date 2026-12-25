@@ -10,10 +10,11 @@ import { viewTarget } from './viewTarget.ts'
 // is seen. The pictures are taken when the site is built (tools/makeMirrors.mjs). Only a front
 // without them has the street drawn once somebody comes by.
 
-// Metres of a front that share a picture, and how far apart in depth they may stand.
+// Metres of a front that share a picture, and how far apart in height and depth they may stand.
 const apart = 12,
+  storey = 2.5,
   deep = 4
-// Dots of one half, and how many halves there is room for: up to 227 are in view at once on a
+// Dots of one half, and how many halves there is room for: up to 256 are in view at once on a
 // walk through the whole fair. The longest unseen gives way.
 export const wide = 384,
   high = 240
@@ -180,7 +181,7 @@ export function oppositePictures(taken: TakenStreet[] = []) {
       offset.subVectors(middle, s.at)
       return (
         offset.length() < apart &&
-        Math.abs(offset.y) < apart / 2 &&
+        Math.abs(offset.y) < storey &&
         Math.abs(offset.dot(normal) + out) < deep
       )
     })

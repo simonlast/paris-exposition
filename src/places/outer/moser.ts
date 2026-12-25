@@ -1302,7 +1302,9 @@ export function moserWater() {
   const [l, r, h] = [canal.from - 0.1, canal.to, canal.half + 0.01]
   const mid: Point = [24.5, 0]
   return [
-    { level: ring.level, shape: flat(annulus), tiles: 0 },
+    // Looked round from the widest gap between the clumps. From close beside one, its leaves
+    // drew streaks across the whole mirror.
+    { level: ring.level, shape: flat(annulus), tiles: 0, seat: flatAt(-26, 3.9) },
     {
       level: canal.level,
       shape: flat([

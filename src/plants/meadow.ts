@@ -13,9 +13,12 @@ export const gardens = [
   [-300, -126, -225, -160],
   [126, 366, -300, -156],
 ] as const
+// The lawns of the Champs-Élysées behind the two palaces, seen from the edge of the fair.
+export const groves = [-300, 150, -474, -342] as const
+const grounds = [...gardens, groves] as const
 const reach = 40
 export const inGardens = (x: number, z: number, margin: number) =>
-  gardens.some(
+  grounds.some(
     ([x0, x1, z0, z1]) => x > x0 - margin && x < x1 + margin && z > z0 - margin && z < z1 + margin,
   )
 
@@ -43,7 +46,7 @@ function growing() {
     (CanvasImageSource & { width: number; height: number }) | undefined
   if (!picture || typeof OffscreenCanvas === 'undefined') return
   const scale = [picture.width / 3900, picture.height / 3000]
-  const parts = gardens.map(([x0, x1, z0, z1]) => {
+  const parts = grounds.map(([x0, x1, z0, z1]) => {
     const left = Math.floor((x0 + 1950) * scale[0]) - 1,
       top = Math.floor((z0 + 1650) * scale[1]) - 1
     const w = Math.ceil((x1 + 1950) * scale[0]) + 2 - left,
@@ -139,7 +142,7 @@ export function meadow(scene: T.Scene, tiles: T.InstancedMesh) {
     let list = green.get(key)
     if (!list) {
       // Only cells that lie in a garden as a whole.
-      const inside = gardens.some(
+      const inside = grounds.some(
         ([x0, x1, z0, z1]) =>
           i * cell >= x0 && (i + 1) * cell <= x1 && j * cell >= z0 && (j + 1) * cell <= z1,
       )
@@ -200,12 +203,7 @@ export function meadow(scene: T.Scene, tiles: T.InstancedMesh) {
 
   return (eye: T.Vector3) => {
     turn++
-    const low =
-      eye.y < gone &&
-      gardens.some(
-        ([x0, x1, z0, z1]) =>
-          eye.x > x0 - gone && eye.x < x1 + gone && eye.z > z0 - gone && eye.z < z1 + gone,
-      )
+    const low = eye.y < gone && inGardens(eye.x, eye.z, gone)
     if (low) {
       const from = layClose(eye)
       const [ci, cj] = [Math.floor(eye.x / cell), Math.floor(eye.z / cell)]

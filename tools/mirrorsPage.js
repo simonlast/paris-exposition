@@ -40,7 +40,6 @@ export async function openFair(canvas) {
     lookRound(find(name).spot)
     renderer.setRenderTarget(null)
     await rest()
-    await takePool(find(name), rest)
   }
   window.takePool = async (name) => {
     const picture = await takePool(find(name), rest)
