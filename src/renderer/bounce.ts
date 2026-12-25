@@ -100,7 +100,6 @@ export const skins: Record<string, [number, number, number, number]> = {
   'British gallery': [0, 0, 0.04, 0.04],
   'Village church': [0.07, 1, 0, 1],
   'Materials gallery, east': [0, 0, 1, 1],
-  'Hall of the Netherlands': [0, 0.25, 0, 0],
   'Hall of Franche-Comté': [0, 0, 0.8, 0.7],
   'Hall of Algeria': [0, 0.06, 0, 0],
   'Hall of Austria': [0.24, 0.22, 0.16, 0.14],
@@ -119,9 +118,10 @@ const shapes: Record<string, string> = {
   'Gallery of the Collectionneur':
     'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)&&(d.x>-6.32||d.z>-.37)&&!(d.x>1.95&&d.x<4.75&&d.z>1.4)',
   // Up to the inner doors, the big window's bay above them and, over the cove, what lies inside
-  // the slopes: the tiles of the roof reach into the box. Its depth runs along -x.
+  // the slopes: the tiles of the roof reach into the box. Its depth runs along -x. The outside of the
+  // stained glass belongs to the garden.
   'Hall of the Netherlands':
-    '(d.y<4.45?d.x>-4.24||(d.y>1.72&&abs(d.z)<3.95):d.y<8.75?abs(d.z)<4.3-(d.y-4.4)*.35&&d.x>-3.51+(d.y-4.4)*.236:abs(d.z)<2.73&&d.x>-4.73)',
+    '!(m.x>.3&&d.x>4.7)&&(d.y<4.45?d.x>-4.24||(d.y>1.72&&abs(d.z)<3.95):d.y<8.75?abs(d.z)<4.3-(d.y-4.4)*.35&&d.x>-3.51+(d.y-4.4)*.236:abs(d.z)<2.73&&d.x>-4.73)',
   // High only in the middle. The outside of the high walls stands over the low sides.
   Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
 }

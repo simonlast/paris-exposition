@@ -99,7 +99,8 @@ function shell(f: Form) {
   }
   // Plaster under the roof: a level cove above the glass, then steep slopes
   // that end in the light from the kink of the roof.
-  const last = back - 0.14
+  // The rear wall stands before the end of the roof's tiles, 2 cm thick about the gable's face.
+  const last = back - 0.11
   const cove = 4.31,
     rim = 8.6
   f.use('plaster', pale)
@@ -117,12 +118,7 @@ function shell(f: Form) {
   f.quad([-2.72, 10.0, back], [2.72, 10.0, back], [2.72, 10.0, 0.36], [-2.72, 10.0, 0.36])
   // Rear wall above the stained glass, and the thin post that runs up it.
   f.use('plaster', 0xa89a82)
-  f.quad(
-    [-4.4, 4.12, back - 0.14],
-    [4.4, 4.12, back - 0.14],
-    [2.75, 10, back - 0.14],
-    [-2.75, 10, back - 0.14],
-  )
+  f.quad([-4.4, 4.12, last], [4.4, 4.12, last], [2.75, 10, last], [-2.75, 10, last])
   f.use('wood', dark)
   f.box(0, y0, back + 0.02, 0.17, 9.6, 0.17, 0.006)
   f.box(0, 4.0, back - 0.06, 5.2, 0.16, 0.16, 0.006)
@@ -224,16 +220,17 @@ function podium(f: Form) {
   f.use('wood', 0x8a6a4a)
   f.box(0, y0 + 0.27, -8.29, 5.16, 0.035, 0.05, 0.006)
   // Gold-coloured sheets round it, with fine dark joints: the board behind lies just below their faces.
+  // Their edges stay sharp: a bevel above the eye catches the sun as a dashed line.
   f.use('wood', 0x1c1410)
   f.box(0, top, back - 0.019, 5.1, 2.36 - top, 0.02)
   for (let i = 0; i < 8; i++) {
     f.use('zinc', gold, f.vary(0.08))
-    f.box(-2.24 + 0.64 * i, top, back - 0.02, 0.632, 1.98 - top + 0.4, 0.03, 0.002)
+    f.box(-2.24 + 0.64 * i, top, back - 0.02, 0.632, 1.98 - top + 0.4, 0.03)
   }
   for (const s of [-1, 1])
     for (let i = 0; i < 2; i++) {
       f.use('zinc', gold, f.vary(0.08))
-      f.box(s * 2.56, top, -8.36 - 0.6 * i - 0.2, 0.03, 1.8, 0.55, 0.002)
+      f.box(s * 2.56, top, -8.36 - 0.6 * i - 0.2, 0.03, 1.8, 0.55)
     }
   // Sofa in two halves of pale green metallised concrete about a column.
   const Z = -7.55
