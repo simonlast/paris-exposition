@@ -312,7 +312,33 @@ function naveWalls(f: Form) {
       stops.sort((p, q) => p - q)
       const low = Math.min(...stops.map(y)) - 0.02
       const holes = openings(from, to)
-      cut(f, [0, 0, w, low], holes, 0.2, worn(seed, 0, [[0, w, low, 1.6]]), lime, 0xb9b1a2)
+      const tone = worn(seed, 0, [[0, w, low, 1.6]])
+      const areas: [number, number, number, number][] = [[0, 0, w, low]]
+      if (flank && Math.abs(from[0]) === chapel.inner) {
+        // Open behind the arch of the chapel, or the light of its windows ends at this wall.
+        const [p, q] = [chapel.near - 0.25, chapel.far + 0.25]
+          .map((z) => Math.abs(z - from[1]))
+          .sort((m, n) => m - n)
+        areas.splice(0, 1, [0, 0, p, low], [q, 0, w, low], [p, 7.95, q, low])
+      }
+      for (const area of areas) cut(f, area, holes, 0.2, tone, lime, 0xb9b1a2)
+      // A dark face in the middle of the wall, turned inwards, or the day shows through the
+      // joints of the lining inside.
+      f.use('plaster', 0x2a2622)
+      const dark = holes.length
+        ? [
+            [0, 0, w, lights.bottom - 0.05],
+            [0, lights.top + 0.05, w, low],
+          ]
+        : areas
+      for (const [l, b, r, t] of dark) f.quad([r, b, -0.17], [l, b, -0.17], [l, t, -0.17], [r, t, -0.17])
+      // The gable above is one sheet that throws no shadow, so it gets such a face as well.
+      const head: P[] = [
+        [0, low - 0.02],
+        [w, low - 0.02],
+        ...[...stops].reverse().map((t): P => [t, y(t)]),
+      ]
+      f.at(0, 0, -0.17, 180, () => plate(f, flip(head), 0, 0))
       for (const h of holes) {
         f.use('glass', 0x3b4442)
         plate(f, h, -0.18, 0)

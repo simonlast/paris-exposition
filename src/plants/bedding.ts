@@ -10,6 +10,7 @@ import { moserFloor } from '../places/outer/moserPlan.ts'
 import { cell, meadow, standingGLSL } from './meadow.ts'
 import type { Late } from '../renderer/late.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
+import { nearShape } from './nearShapes.ts'
 import { needles } from './sprigs.ts'
 import { closeCity, placement, reflectedCity } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
@@ -2732,7 +2733,9 @@ const terms = (kind: Species, level: Level) => [
 export const needled = new Set<Species>(['yew', 'cypress', 'spruce', 'plume'])
 const shapes = new Map<string, T.BufferGeometry>()
 const shade = new Map<string, Float32Array>()
-function shape(kind: Species, form: number, level: Level) {
+// In pieces a shape is cut once and for all, so conifers have their needles from the start. Else those
+// of a bed grow when a visitor comes near (Close).
+function shape(kind: Species, form: number, level: Level, whole = cutting) {
   const key = kind + form + level.name
   if (!shapes.has(key)) {
     const w = new Weave(form * 7919 + kind.length * 131 + 17, level.coarse, level.fine)
@@ -2744,7 +2747,8 @@ function shape(kind: Species, form: number, level: Level) {
     // The two closest levels have the same leaves, and so the same shade.
     if (w.steady) shade.set(kind + form, w.hollow(shade.get(kind + form)))
     w.swell(petals, leaves)
-    shapes.set(key, w.geometry('Bedding · ' + kind))
+    const g = w.geometry('Bedding · ' + kind)
+    shapes.set(key, whole && level.fine && needled.has(kind) ? needles(g) : g)
   }
   return shapes.get(key)!
 }
@@ -2761,8 +2765,18 @@ const dealt = (share: number, of: number, fine?: boolean) =>
   nursery
     .filter(({ level }) => fine === undefined || fine === !!level.fine)
     .filter((_, i) => i % of === share)
-export const raisePlants = (share = 0, of = 1, fine?: boolean) =>
-  dealt(share, of, fine).map(({ kind, form, level }) => shape(kind, form, level))
+export const raisePlants = (share = 0, of = 1, fine?: boolean, whole?: boolean) =>
+  dealt(share, of, fine).map(({ kind, form, level }) => shape(kind, form, level, whole))
+/** One plant as it is within arm's reach, for the worker that grows it again (nearShapes.ts). */
+export function raiseNear(kind: Species, form: number) {
+  const level = ladder(kind).find(({ fine }) => fine)!
+  const key = kind + form + level.name
+  // One without its needles may be there. And as it goes to the page, nothing of it stays here.
+  shapes.delete(key)
+  const grown = shape(kind, form, level, true)
+  shapes.delete(key)
+  return grown
+}
 export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1, fine?: boolean) =>
   dealt(share, of, fine).forEach(({ kind, form, level }, i) =>
     shapes.set(kind + form + level.name, grown[i]),
@@ -2861,10 +2875,10 @@ class Close {
   // Its plants drawn with their full leaves.
   within(out: Plant[], _eye?: T.Vector3) {
     const mesh = this.levels[0]
-    if (!mesh) return
+    if (!mesh) return true
     const shape = mesh.geometry
     const full = (mesh.geometry.getAttribute('dim') as T.BufferAttribute).array[3]
-    if (!mesh.visible || !full) return
+    if (!mesh.visible || !full) return true
     for (let i = 0; i < this.own.length; i++) {
       const at = this.own[i]
       if (this.chosen[i] === 0)
@@ -2876,6 +2890,7 @@ class Close {
           needled: full < 255,
         })
     }
+    return true
   }
   sort(eye: T.Vector3) {
     const { own, chosen, until } = this,
@@ -2915,10 +2930,13 @@ class Close {
   }
 }
 
+// So many metres before they are needed the leaves of a plant are asked for: two seconds on foot.
+const ahead = 4
 // Plants of one plot for the new core (marquetry/cut.ts), which takes the finest
 // ones and finds by itself how much of each shows. Nothing changes from frame to frame.
 const always = (
   kind: Species,
+  form: number,
   level: Level,
   plot: Plot,
   own: number[],
@@ -2941,12 +2959,13 @@ const always = (
   scene.add(mesh)
   return {
     /** Nothing of it is asked for from farther than this. */
-    reach: full ? level.until : 0,
+    reach: full ? level.until + ahead : 0,
     show() {},
     hide() {},
     within(out: Plant[], eye: T.Vector3) {
-      if (!full) return
-      const shape = mesh.geometry
+      if (!full) return true
+      // The page has only the pieces of a plant. Whoever comes near needs its leaves one by one.
+      let shape: T.BufferGeometry | undefined
       for (const at of own) {
         const o = 16 * at
         const away = Math.hypot(
@@ -2954,9 +2973,13 @@ const always = (
           matrices[o + 13] - eye.y,
           matrices[o + 14] - eye.z,
         )
-        if (away < level.until)
-          out.push({ shape, matrix: matrices, at, shade: shades[at] / 255, needled: full < 255 })
+        if (away > level.until + ahead) continue
+        shape ??= nearShape(kind, form, mesh.geometry)
+        if (away > level.until) continue
+        if (!shape) return false
+        out.push({ shape, matrix: matrices, at, shade: shades[at] / 255, needled: full < 255 })
       }
+      return true
     },
   }
 }
@@ -3128,6 +3151,7 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       if (pieces)
         return always(
           kind,
+          forms > 1 ? f : form,
           nearby[0],
           plot,
           own,
@@ -3244,12 +3268,16 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     if (unmade || gap > 0.01) {
       asked.copy(eye)
       const plants: Plant[] = []
+      let there = true
       for (const { near, ball } of drawn) {
         const away = eye.distanceTo(ball.center) - ball.radius
-        for (const plot of near) if (away < (plot.reach ?? Infinity) + 1) plot.within(plants, eye)
+        for (const plot of near)
+          if (away < (plot.reach ?? Infinity) + 1) there = plot.within(plants, eye) && there
       }
       // Whoever walks gets them some at a time. A photograph or a landing has all at once.
-      unmade = within.sort(eye, plants, gap < 1 ? 60 : Infinity)
+      // Every shrub leaves out what is within the same distance, so all wait for the last one.
+      if (!there) plants.length = 0
+      unmade = within.sort(eye, plants, gap < 1 ? 60 : Infinity) || !there
     }
   }
   return show

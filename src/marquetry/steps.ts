@@ -6,6 +6,7 @@
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import type { Known } from './first.ts'
 import { blockSize } from './library.ts'
+import { mixesHere, type Mixes, type Mixing } from './mixes.ts'
 import { packUp, type Parcel } from './packed.ts'
 
 type Bytes = Uint8Array<ArrayBuffer>
@@ -13,7 +14,9 @@ type Bytes = Uint8Array<ArrayBuffer>
 export type Where = number[]
 /** What a reader is told, and what it gets when it asked for something itself. */
 export type Order =
-  | { read: number; where: Where; step: number }
+  /** `shape` is what the page calls it: two of its shapes can lie in the same place and mix differently. */
+  | { read: number; shape: number; where: Where; step: number }
+  | Mixing
   /** Steps that will be asked for later on, so that they are read by then. */
   | { early: [where: Where, steps: number[]][] }
   /** What the file of the first view has, and where. */
@@ -30,6 +33,7 @@ export type Need =
   | { need: number; where: Where; from: number; to: number }
   | { broken: [file: number, block: number] }
   | { read: number }
+  | { over: number }
 export type Read = { pieces: Piece[] | Parcel; move: Transferable[] }
 
 /**
@@ -52,7 +56,7 @@ export function sharer(many: number, headOf: (where: Where) => Uint32Array<Array
     for (let s = 0; s < steps; s++) of[s] = s < roots || under[s] < 0 ? s % many : of[under[s]]
     return of
   }
-  return (where: Where, step: number) => {
+  function of(where: Where, step: number) {
     if (many < 2) return 0
     if (!shares.has(where[0])) shares.set(where[0], share(where))
     const own = shares.get(where[0])
@@ -61,11 +65,18 @@ export function sharer(many: number, headOf: (where: Where) => Uint32Array<Array
     const file = where.length > 5 ? where[where.length - 2] : 0
     return (file || where[0] >> 4) % many
   }
+  /** All that have some of its steps. */
+  const all = (where: Where) => {
+    const first = of(where, 0)
+    return shares.get(where[0]) ? Array.from({ length: many }, (_, i) => i) : [first]
+  }
+  return Object.assign(of, { all })
 }
 
 export function steps({
   tell,
   give,
+  mixed,
   unpack,
   blocks,
   packs = false,
@@ -75,6 +86,8 @@ export function steps({
   tell: (need: Need) => void
   /** Hands on what was read, or nothing if that failed. */
   give: (id: number, read?: Read) => void
+  /** Hands on what the vertices of a step mix by now. */
+  mixed?: (shape: number, step: number, mix: Uint32Array<ArrayBuffer>) => void
   unpack: (packed: Bytes) => Promise<Bytes>
   /** Whether a file comes in packed blocks. */
   blocks: (file: number) => boolean
@@ -199,17 +212,31 @@ export function steps({
     }
     return found
   }
-  async function stepOf(where: Where, step: number): Promise<Read> {
+  // What the corners of a shape mix, by what the page calls it. Whoever asks waits for what was said before.
+  const mixers = new Map<number, Promise<Required<Mixes>>>()
+  async function mixing(ask: Mixing) {
+    const { shape } = ask
+    const mixes = (await mixers.get(shape))!
+    if ('learn' in ask) mixes.learn(ask.learn, ask.name)
+    else if ('forget' in ask) mixes.forget(ask.forget)
+    else if ('face' in ask) mixes.face(ask.face)
+    else if ('over' in ask) mixes.over(() => tell({ over: ask.over }))
+    else if ('again' in ask)
+      mixes.again(ask.again, (step, mix) => mixed?.(shape, step, mix as Uint32Array<ArrayBuffer>))
+  }
+  async function stepOf(where: Where, step: number, mixes?: Required<Mixes>): Promise<Read> {
     const { told, read } = await shapeOf(where)
     // What was read stays here, as finer steps are written against it.
-    const list = await read(step)
+    let list = await read(step)
+    if (mixes) list = list.map((one) => ({ ...one, mix: mixes.now(one.rows, told.stride, one.corner) }))
     if (packs) {
       const parcel = packUp(list, told)
       return { pieces: parcel, move: [parcel.data.buffer, parcel.at.buffer] }
     }
-    const pieces = list.map(({ corner, rows }): Piece => {
+    const pieces = list.map(({ corner, rows, mix }): Piece => {
       const buffer = rows.buffer.slice(0)
       return {
+        mix,
         rows: new Uint8Array(buffer, 0, rows.length),
         corner: new Uint16Array(buffer, rows.length, corner.length),
       }
@@ -257,9 +284,20 @@ export function steps({
       found.clear()
       return early.clear()
     }
-    const { read: id, where, step } = order
+    if (!('read' in order)) {
+      if (!('sampled' in order)) return void mixing(order)
+      const { shape, sampled, layout, at } = order
+      const own = shapeOf(at!).then(({ told, read }) => mixesHere(sampled, layout, told, read))
+      own.catch(() => {})
+      return void mixers.set(shape, own)
+    }
+    const { read: id, shape, where, step } = order
     const name = `${where[0]} ${step}`
-    const read = early.get(name) ?? stepOf(where, step)
+    const mixes = mixers.get(shape)
+    // What was read early knows no samples.
+    const read = mixes
+      ? mixes.then((mixes) => stepOf(where, step, mixes))
+      : (early.get(name) ?? stepOf(where, step))
     early.delete(name)
     read
       .then(

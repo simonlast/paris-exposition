@@ -93,13 +93,12 @@ import {
   westApron,
   clearGround,
 } from '../world/model'
-import { lamp } from '../places/bridge/bridge'
 import { carrousel, carrouselDrum } from '../places/river/carrousel.ts'
 import { concordeQuay } from '../places/river/concordeQuay.ts'
 import { ledgeTrees, tramway } from '../places/river/tramway.ts'
 import { arm, middle, toSite } from '../places/vitrail/plan.ts'
 import { well as moserWell } from '../places/outer/moserPlan.ts'
-import { mallKerbs, roadway } from './layout.ts'
+import { roadway } from './layout.ts'
 import { avenueLamps } from '../places/south/avenueLamps.ts'
 
 // The parapets of the quays, weathered grey with the walls below them (A45420S).
@@ -661,10 +660,12 @@ export function* landscape(
         end = s > 0 ? eastApron.underHall : underTerraces.end
       // The deck of the amusement park takes the place of the parapet (outer/parkDeck.ts).
       const park = [-714, -221.5]
+      // The parapet begins at the balustrade of the Pont des Invalides, whose footway lies open.
+      const bridgeEnd = -215.35
       if (s > 0)
         for (const [a, b] of [
           [-landWest, park[0]],
-          [park[1], start],
+          [bridgeEnd, start],
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       else
@@ -750,8 +751,6 @@ export function* landscape(
       }
       // Two estimated trees made way for the tram behind the low quay.
       else if (s < 0 && x > farBank.start && x < farBank.quay) for (let i = 0; i < 117; i++) rnd()
-      // The terraces of Japan and Austria take the place of four of the lamps by the river.
-      else if (open(x, z) && !(s < 0 && x > 50 && x < 110)) lamp(x, z)
     }
     for (let j = 0; j < 38; j++) {
       const x = j * 27 - 565
@@ -779,17 +778,6 @@ export function* landscape(
       const z = 152 + j * 18
       if (Math.abs(z - 290) > 14 && Math.abs(z - 410) > 15)
         for (const x of [76, 93, 111]) tree(s * x + rnd() * 3, z, 12 + rnd() * 7)
-    }
-    for (const z of [94, 142, 186, 219, 253, 282, 315, 357, 404, 445, 481]) {
-      // The two June exposures show neither a triple lamp across the
-      // garden at (7.7,142) nor one beside the fluted west end at x395.
-      // A45532S has only trees where the globes of one at (12.6, 219) would show.
-      if ((s > 0 && (z === 142 || z === 219)) || (s < 0 && z === 94)) continue
-      // The avenue south of the Sèvres court has its own concrete posts.
-      // The ones by Studium Louvre and Lambert's western garden have a single lantern. See avenueLamps.ts.
-      // Nor does the postcard of Christofle show one at its door.
-      if (z < 244 && !((z === 219 || z === 186 || z === 142) && s < 0))
-        lamp(z < 100 ? s * 7.7 : s < 0 ? mallKerbs[0] - 1.4 : mallKerbs[1] + 1.4, z, 6.3, 0, true)
     }
     if (s === 1) {
       avenueLamps()

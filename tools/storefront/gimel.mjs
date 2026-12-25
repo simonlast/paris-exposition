@@ -59,7 +59,7 @@ function board(
       ...[i, i + 1, i + 2].map((k) => {
         const [x, y] = [position.getX(k), position.getY(k)]
         const spot = card
-          ? [(x - left) / (right - left), (y - low) / (high - low)]
+          ? [(x - left) / (right - left), (high - y) / (high - low)]
           : [
               Math.min(1, start * (1 - (right - left) / across) + (x - left) / across),
               Math.min(1, Math.max(0, y / 3.7)),
@@ -116,7 +116,7 @@ const rect = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] // pre
   const solid = (name) => name === 'bud' || name === 'drop'
   const cards = ['bill', 'post', 'scroll', 'moon', 'hour', 'bud', 'drop']
   for (const [name, z] of Object.entries(sheets))
-    for (const outline of outlines[name]) board(outline, [], z + 0.004, solid(name) ? 0.03 : 0.003, name === 'glass' ? 'aqua' : cards.includes(name) ? name : 'white', { bevel: solid(name) ? 0.007 : 0.001, card: cards.includes(name) }) // prettier-ignore
+    for (const outline of outlines[name]) board(outline, [], z + 0.004, solid(name) ? 0.03 : 0.003, name === 'glass' || name === 'pane' ? 'aqua' : cards.includes(name) ? name : 'white', { bevel: solid(name) ? 0.007 : 0.001, card: cards.includes(name) }) // prettier-ignore
 
   // The room: a boarded floor at the sill, and dark cloth round it.
   const deep = 1.5

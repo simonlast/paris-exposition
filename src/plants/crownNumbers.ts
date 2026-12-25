@@ -129,7 +129,8 @@ const widthAt = (outline: Outline, t: number) => {
   return p + ((q - p) * (t - a)) / (b - a)
 }
 // Leaf area as a share of the square of its length.
-const leafArea = [0.44, 0.33, 0.16, 0.16]
+/** How much a leaf of unit size covers, for each species. */
+export const leafArea = [0.44, 0.33, 0.16, 0.16]
 // Centre of that area and its spread, across the stalk and along it.
 const leafReach = [
   [0, 0.19, 0.17, 0.14],
@@ -653,12 +654,20 @@ function leafTexels({ leaves, count }: Tree, order: Uint16Array, far: Uint16Arra
 }
 
 // The first leaves of a crown as one plain mesh, for mirrors and the sun.
-export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
+// With `buds` each corner knows where its leaf begins, so that it can go as a whole.
+export function crownGeometry(
+  { leaves, count }: Tree,
+  some: number,
+  shape: Shape,
+  swell = 1,
+  buds = false,
+) {
   const n = shape.rib.length
   const position = new Float32Array(3 * n * some),
     normal = new Int8Array(4 * n * some),
     leaf = new Uint8Array(4 * n * some),
     beam = new Uint8Array(4 * n * some)
+  const bud = buds ? new Float32Array(3 * n * some) : undefined
   const corners = shape.index.length
   const index = new Uint16Array(some * corners)
   const y = new T.Vector3(),
@@ -680,6 +689,7 @@ export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shap
     const [sky, tone] = [leaves.getUint8(o + 11), leaves.getUint8(o + 15)]
     for (let k = 0; k < n; k++) {
       const q = n * i + k
+      if (bud) at.toArray(bud, 3 * q)
       v.copy(at)
         .addScaledVector(x, shape.position[3 * k] * size)
         .addScaledVector(y, shape.position[3 * k + 1] * size)
@@ -701,14 +711,15 @@ export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shap
     }
     for (let k = 0; k < corners; k++) index[corners * i + k] = shape.index[k] + n * i
   }
-  return shapeFrom({ position, normal, leaf, beam, index })
+  return shapeFrom({ position, normal, leaf, beam, index, ...(bud && { bud }) })
 }
-function shapeFrom({ position, normal, leaf, beam, index }: Lists) {
+function shapeFrom({ position, normal, leaf, beam, index, bud }: Lists) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.BufferAttribute(position, 3))
   g.setAttribute('normal', new T.BufferAttribute(normal, 4, true))
   g.setAttribute('leaf', new T.BufferAttribute(leaf, 4, true))
   g.setAttribute('beam', new T.BufferAttribute(beam, 4, true))
+  if (bud) g.setAttribute('bud', new T.BufferAttribute(bud, 3))
   g.setIndex(new T.BufferAttribute(index, 1))
   g.computeBoundingBox()
   g.computeBoundingSphere()
@@ -720,6 +731,7 @@ type Lists = {
   leaf: Uint8Array<ArrayBuffer>
   beam: Uint8Array<ArrayBuffer>
   index: Uint16Array<ArrayBuffer>
+  bud?: Float32Array<ArrayBuffer>
 }
 const listsOf = (g: T.BufferGeometry) =>
   ({
@@ -728,6 +740,7 @@ const listsOf = (g: T.BufferGeometry) =>
     leaf: g.attributes.leaf.array,
     beam: g.attributes.beam.array,
     index: g.index!.array,
+    ...(g.attributes.bud && { bud: g.attributes.bud.array }),
   }) as Lists
 
 /** The clusters of a crown, its leaves as a picture, and its first leaves as plain meshes. */
@@ -744,9 +757,9 @@ export function crownNumbers(tree: Tree, form: number): Crown {
     balls,
     many,
     texels: leafTexels(tree, order, far),
-    mirrored: crownGeometry(tree, 360, leafShape('plate', speciesOf(form))),
+    mirrored: crownGeometry(tree, 360, leafShape('plate', speciesOf(form)), 1, true),
     // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf.
-    flecks: crownGeometry(tree, 3000, leafShape('fan', speciesOf(form)), 0.64),
+    flecks: crownGeometry(tree, 3000, leafShape('fan', speciesOf(form)), 0.64, true),
   }
 }
 type Crown = {

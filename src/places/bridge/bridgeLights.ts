@@ -2,13 +2,9 @@ import * as T from 'three'
 import { cutting } from '../../renderer/cutting.ts'
 import { staticBatches } from '../../renderer/staticBatches.ts'
 import { bridgeCandelabra, standard } from './bridgeCandelabrum.ts'
-import { lampCentres, lampSeat } from './bridgeIron.ts'
+import { lampSites, ordinaryScale } from '../../world/bridgeLamps.ts'
 import { closeCity, reflectedCity } from '../../kit/kit.ts'
-import { bridgePoint, railOffset } from '../../archive/surveys/bridgeSurvey.ts'
 
-// Globe centres 4.05 m and plinths 1.165 m above the pavement in Rol 751.
-// Scale the complete cast uniformly. All densities share the same seat.
-export const ordinaryScale = (4.05 - 1.165) / 3.58
 export const lampShadow = 11
 
 // Share the same pixel sample between metal and glass, and between the
@@ -72,24 +68,19 @@ export function bridgeLights(
     visible: boolean
     blend: number
   }[] = []
-  for (const axis of [-railOffset, railOffset])
-    for (const direction of [-1, 1])
-      for (const distance of lampCentres) {
-        const b = direction * distance
-        const { x, z } = bridgePoint(axis, b)
-        const y = lampSeat(b)
-        const matrix = new T.Matrix4()
-          .makeScale(ordinaryScale, ordinaryScale, ordinaryScale)
-          .setPosition(x, y, z)
-        lamps.push({
-          matrix,
-          centre: new T.Vector3(x, y + 2 * ordinaryScale, z),
-          bounds: shape.clone().applyMatrix4(matrix),
-          level: 0,
-          visible: false,
-          blend: 0,
-        })
-      }
+  for (const { x, y, z } of lampSites) {
+    const matrix = new T.Matrix4()
+      .makeScale(ordinaryScale, ordinaryScale, ordinaryScale)
+      .setPosition(x, y, z)
+    lamps.push({
+      matrix,
+      centre: new T.Vector3(x, y + 2 * ordinaryScale, z),
+      bounds: shape.clone().applyMatrix4(matrix),
+      level: 0,
+      visible: false,
+      blend: 0,
+    })
+  }
 
   // The river shows one level of detail, so its lamps never fade.
   function whole(casting: T.BufferGeometry) {
