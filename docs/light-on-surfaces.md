@@ -10,13 +10,13 @@ The old store cuts space in cubes and keeps a small picture for each way a face 
 
 A surface knows its own light. Nothing is guessed.
 
-1. **Every corner of every shape has its light.** The value is not the light at the corner. It is solved by least squares, so that what the card blends across the triangles comes closest to the light of many points spread over them (Kavan, Bargteil and Sloan, "Least Squares Vertex Baking", 2011). Shapes are shared by many copies, light is not: each copy has its own numbers.
+1. **Each copy of a shape has samples of light on its surface,** 2.5 to 5 cm apart where people come close and up to 45 cm apart far from any walk. A corner mixes the three samples nearest to it that look its way. So light grows with the surface and not with the number of triangles: more detail in a shape costs no more light. The value of a sample is not the light at its place. It is solved by least squares, so that what the card blends across the triangles comes closest to the light of many points spread over them (Kavan, Bargteil and Sloan, "Least Squares Vertex Baking", 2011). Shapes are shared by many copies, light is not: each copy has its own numbers.
 2. **Large flat faces have a light picture as well**, as their corners lie too far apart. The picture lies in the face's own plane, and its first and last spots lie exactly on the face's edges. A corner knows its place in it. Paving that rises by millimetres still counts as one face: the spots lie on the real surface.
 3. **The sun is kept apart and finer**, as its edges are sharp: a spot each 1.25 cm, only where an edge crosses. Elsewhere one number does.
 
 A triangle whose three corners name the same picture reads the picture, any other one its corners. If the picture has not come yet, the corners answer. So there is always light, and it only gets finer.
 
-Marquetry's simpler steps keep some of the corners of the finer ones and move none, so they find their light without anything further, in all steps. A lightmap in the usual sense breaks there: a simpler step runs across the seams of its picture (which is what happens in Unreal with Nanite).
+Marquetry's simpler steps move no corner, and a corner finds the same samples in whatever piece it lies. So pieces meet without a seam, in all steps, and nothing further is needed. A lightmap in the usual sense breaks there: a simpler step runs across the seams of its picture (which is what happens in Unreal with Nanite).
 
 ## What a spot holds
 
@@ -32,17 +32,17 @@ The unit stays: ground of paint 1 under the open sky. Sun, sky with thrown back 
 
 ## Files and card
 
-A shape is shared by all its copies, light is not. So the two are kept apart, and what is the same for all copies stays in the shape.
+A shape is shared by all its copies, light is not. So the two are kept apart, and what is the same for all copies stays with the shape.
 
-- **In the shape, for each corner:** its number, and its place in a light picture if it lies on a large flat face (which picture of the shape, and where in it). 12 bytes, the same for all copies.
-- **For each copy:** where its list of light begins, how much of it is there, and where its pictures begin.
-- **The list of a copy:** one entry of 5 bytes for each corner, in the order of the corners' numbers. Corners are numbered by how long they last: those that the simplest step still has come first, those that only the finest has come last. Marquetry's simpler steps keep some of the corners of the finer ones and move none. So the beginning of the list is already the whole light of the copy as seen from afar, and coming closer only means loading more of the same list. Nothing is sent twice, and nothing has to be swapped.
+- **With the shape:** where its samples lie and which way they look, about 4 bytes each, and the planes of its large flat faces. The files of the shapes stay as they are: whoever unpacks a piece, beside the page, finds the three nearest samples of each corner and writes them behind its corners. That takes 16 bytes a corner on the card and nothing over the internet.
+- **For each copy:** where its lists of light begin and where its pictures begin.
+- **The lists of a copy:** 5 bytes a sample. There are two, a rough one with a sample each 45 cm, which is there for every copy in sight, and a fine one for what is near. A corner knows its samples in both, so there is always an answer.
 - **Pictures of faces** are cut in pages of 64 x 64 spots, each step half as fine as the last. Which pages come follows from how large a spot is on the screen, as with shapes. The coarsest step of all of them is always there.
 - **Fixed room on the card:** 128 MB for lists, 128 MB for pages. What nobody looks at gives its place away. So the fair can grow and the memory does not.
 
-The card's choice of pieces, the store of shapes and the draws need no change for this: a finish reads three more numbers of its corner, and one row of its copy.
+The card's choice of pieces, the store of shapes and the draws need no change for this: a finish reads one more texel of its corner, and one row of its copy.
 
-Two ways were left out. Light inside the vertices of a shape would be simplest, but needs a shape for each copy, and shapes stand dozens of times. Light in the pieces, a block for each copy, would load the light of all copies wherever one of them is near.
+Three ways were left out. A number for each corner of each copy came to 6 billion numbers, as ornament has far more corners than its light has shapes. Light inside the vertices of a shape would be simplest, but needs a shape for each copy, and shapes stand dozens of times. Light in the pieces, a block for each copy, would load the light of all copies wherever one of them is near.
 
 ## Proof before building
 
@@ -59,10 +59,25 @@ Spots get coarser with the distance in all rows, so the whole view tells more ab
 
 Packed to 41 bits a spot (sun 8, brightness 8 as a logarithm over 13 stops, colour 2 x 5, direction 3 x 5) the picture is as good as unpacked. So a spot takes 5 bytes before any packing for the way over the internet.
 
+### Samples or a value on every corner
+
+The same view, only what lies on curved or small shapes (32,575 corners), against the same long trace:
+
+| what a corner says          | samples | off by over half a stop | 99 of 100 dots within |
+| --------------------------- | ------- | ----------------------- | --------------------- |
+| a value of its own          | 32,575  | 1.75 %                  | 0.73 stops            |
+| the nearest sample, 2.5 cm  | 28,931  | 1.75 %                  | 0.72                  |
+| three samples mixed, 2.5 cm | 28,931  | 1.88 %                  | 0.78                  |
+| three samples mixed, 5 cm   | 22,973  | 2.18 %                  | 0.79                  |
+| three samples mixed, 10 cm  | 15,181  | 2.70 %                  | 0.87                  |
+
+Mixing costs a hair here and is needed all the same: with only the nearest one, a smooth body such as a statue shows a patchwork.
+
 ## What it will take for the whole fair
 
 Counted on the shapes of release 48. These are estimates until the first whole bake.
 
-- Solid shapes have 79 million triangles, so some 45 million corners. At 5 bytes that is 225 MB unpacked, of which a page fetches what comes with the pieces it draws.
-- Flat faces: half of them can't be seen from any walk (round the bridge shops 2,244 of 4,586 can), and get no picture.
-- On the card: 5 bytes on top of the 30 or so that a corner has now, and the fixed room of 256 MB for pages. The live shadow maps (198 MB) can go once leaves, water and moving things have an answer of their own.
+- Within 150 m of the squares of the fair lie 4.0 million square metres of surface, 0.65 of them ground. With 5 cm at the closest and a fortieth of the distance beyond, that is 540 million samples and spots; with a twentieth 255 million. Leaving out what nobody can see takes away a good part (round the bridge shops half of all flat faces).
+- So 1 to 2 GB before packing for the way over the internet, fetched by what is near, as shapes are.
+- The trial at the bridge traced 7.5 million points with 192 paths each in ten minutes on four cores. Two points a spot for the whole fair is some 85 times that: an hour on 20 machines with today's tracer.
+- On the card: 16 bytes for each corner in the store, and the fixed room for lists and pages. The live shadow maps (198 MB) can go once leaves, water and moving things have an answer of their own.
