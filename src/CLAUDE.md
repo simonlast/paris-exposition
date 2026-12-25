@@ -6,7 +6,7 @@ The site. [Architecture](../docs/architecture.md) says how it fits together. `sr
 
 A file may import what stands below it here, never above:
 
-app → scene → places → shared parts → drawing and loading → map → marquetry
+app → archive → places → kit, plants, ground → renderer, light, loading, geometry → world → marquetry
 
 - `src` never imports from `tools` or `tests`.
 - One place never imports another. What two places need moves to a shared folder.

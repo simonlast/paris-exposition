@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { walkStep, walkable } from '../src/model.ts'
+import { walkStep, walkable } from '../src/world/model.ts'
 
-import { bridgePoint, railOffset, surveyPitch } from '../src/bridgeSurvey.ts'
-import { candelabraSeats } from '../src/bridgeCandelabrum.ts'
+import { bridgePoint, railOffset, surveyPitch } from '../src/archive/surveys/bridgeSurvey.ts'
+import { candelabraSeats } from '../src/places/bridge/bridgeCandelabrum.ts'
 
 const clear = (u, b) => {
   const { x, z } = bridgePoint(u, b)

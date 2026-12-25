@@ -4,7 +4,7 @@ name: Trace the light
 # wherever it is traced, so the result is the one a single machine would find.
 # Start it from any branch with a commit that has [trace light] in its message
 # and changes a file named below, or by hand once this file is on main.
-# The artifact "light" then holds src/bounce.bin and the kept bake (docs/light.md).
+# The artifact "light" then holds src/baked/bounce.bin and the kept bake (docs/light.md).
 on:
   push:
     branches-ignore: [main]
@@ -51,7 +51,7 @@ jobs:
         with:
           sparse-checkout: |
             tools
-            src/bounceGrid.json
+            src/baked/bounceGrid.json
           sparse-checkout-cone-mode: false
       - run: pip install --break-system-packages numpy embreex==4.4.0.post1
       - uses: actions/download-artifact@v8
@@ -108,14 +108,14 @@ jobs:
       # The last step of the bake reports rooms whose light moved far, which a
       # full trace is often meant to do. Its answer is in the log.
       - run: |
-          rm src/bounce.bin
-          BOUNCE_STORE=$PWD/.test/store python3 tools/bounce.py $RAYS --join=$PARTS || test -s src/bounce.bin
+          rm src/baked/bounce.bin
+          BOUNCE_STORE=$PWD/.test/store python3 tools/bounce.py $RAYS --join=$PARTS || test -s src/baked/bounce.bin
       - uses: actions/upload-artifact@v7
         with:
           name: light
           include-hidden-files: true
           path: |
-            src/bounce.bin
+            src/baked/bounce.bin
             .test/store
             .test/bounce/scene.json
           compression-level: 1

@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { francheHouse } from '../src/cours/franche.ts'
-import { franche } from '../src/cours/franchePlan.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { francheHouse } from '../src/places/cours/franche.ts'
+import { franche } from '../src/places/cours/franchePlan.ts'
 
 // Points in the house's own frame, x along the avenue and z towards it.
 const a = (franche.turn * Math.PI) / 180

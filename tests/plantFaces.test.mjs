@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { nursery, raisePlants } from '../src/bedding.ts'
+import { nursery, raisePlants } from '../src/plants/bedding.ts'
 
 // A leaf whose triangles face away from its normals is lit from below and
 // coloured like an underside, however good its shape is.

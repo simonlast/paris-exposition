@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { arcProfile, archRelief } from '../src/galleryOrnament.ts'
-import { matches } from '../src/matches.ts'
-import { deck, groundHeight, portals, westAxis, rad } from '../src/model.ts'
+import { arcProfile, archRelief } from '../src/places/bridge/galleryOrnament.ts'
+import { matches } from '../src/archive/matches.ts'
+import { deck, groundHeight, portals, westAxis, rad } from '../src/world/model.ts'
 
 const opening = portals.central
 const rim = arcProfile(opening, -0.215)

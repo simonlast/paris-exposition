@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import { ok } from 'node:assert/strict'
-import { petitDrum, petitSlate, petitZinc, petitRoof } from '../src/petitDome.ts'
-import { drum, petitBack, petitCorner, petitRound, petitSide } from '../src/petit/sides.ts'
+import { petitDrum, petitSlate, petitZinc, petitRoof } from '../src/places/petit/petitDome.ts'
+import { drum, petitBack, petitCorner, petitRound, petitSide } from '../src/places/petit/sides.ts'
 import * as T from 'three'
-import { matches } from '../src/matches.ts'
-import { groundHeight, places, rad } from '../src/model.ts'
+import { matches } from '../src/archive/matches.ts'
+import { groundHeight, places, rad } from '../src/world/model.ts'
 
 test('Petit Palais drum, zinc and slate have finite outward faces within the roof silhouette budget', () => {
   const solids = [petitDrum(), petitSlate(), petitZinc()]

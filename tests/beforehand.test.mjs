@@ -15,8 +15,8 @@ test('What a worker makes ahead is used once, and the page makes what did not co
       this.ended = true
     }
   }
-  const { beginBeforehand, beforehand } = await import('../src/beforehand/index.ts')
-  const { make } = await import('../src/beforehand/makers.ts')
+  const { beginBeforehand, beforehand } = await import('../src/loading/beforehand/index.ts')
+  const { make } = await import('../src/loading/beforehand/makers.ts')
   beginBeforehand(2)
   const [first, second] = workers
   assert.equal(first.asked[0], 'dumas')

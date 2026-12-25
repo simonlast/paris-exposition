@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
-import { cecil } from '../src/cecil.ts'
-import { depthAt, shoes } from '../src/cecilPlan.ts'
+import { cecil } from '../src/places/bridge/shops/cecil.ts'
+import { depthAt, shoes } from '../src/places/bridge/shops/cecilPlan.ts'
 import { cecilStock } from '../tools/storefront/stock.mjs'
 
 const cube = new T.BoxGeometry(),

@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { file } from '../files.ts'
-import { finishes, steps } from '../finishes.ts'
+import { file } from '../loading/files.ts'
+import { finishes, steps } from '../kit/finishes.ts'
 import { onlyOnCard } from './pictures.ts'
 import { loadScans, scanGLSL } from './scans.ts'
-import { arrive } from '../arrive.ts'
+import { arrive } from '../loading/arrive.ts'
 
 // Building surfaces for every part placed by the kit. One program covers
 // plaster, stone, timber, zinc, slate, paint, gilding and glazing, so adding

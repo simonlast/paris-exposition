@@ -1,6 +1,6 @@
 # Pavillon des Renseignements et du Tourisme, plot 106
 
-Robert Mallet-Stevens, architect. Ch. Garrus, engineer. Model in `src/outer/tourism.ts`, words in `src/signs/tourism.ts`, camera of the plate in `src/generalSurvey.ts`.
+Robert Mallet-Stevens, architect. Ch. Garrus, engineer. Model in `src/places/outer/tourism.ts`, words in `src/kit/signs/tourism.ts`, camera of the plate in `src/archive/surveys/generalSurvey.ts`.
 
 ## Main evidence
 
@@ -27,7 +27,7 @@ The plate and the air photograph were solved together, with the walls of the pla
 
 ## The booking hall
 
-Code in `src/outer/tourismHall.ts`, lengths in `room`. It was public, so you walk in under the tower and through the east pair of doors, which stands open. The west pair is shut, as in the prints.
+Code in `src/places/outer/tourismHall.ts`, lengths in `room`. It was public, so you walk in under the tower and through the east pair of doors, which stands open. The west pair is shut, as in the prints.
 
 Three prints of the Canadian Centre for Architecture show it, for measuring only: [5055](https://www.cca.qc.ca/en/search/details/collection/object/5055) and [507090](https://www.cca.qc.ca/en/search/details/collection/object/507090) towards the doors, [507091](https://www.cca.qc.ca/en/search/details/collection/object/507091) square to the far end. [507088](https://www.cca.qc.ca/en/search/details/collection/object/507088) shows the porch. The three cameras were solved together, with the width of the high middle and the two ends of the hall from plan VII. Most corners meet within 5 cm. The panes of the skylight and the tiles of the floor come out square, which checks the width against the length. No picture of theirs is in this repository.
 
@@ -44,7 +44,7 @@ Three prints of the Canadian Centre for Architecture show it, for measuring only
 | Door leaves | 1.0 by 3.05, five panes over a foot of 0.57 |
 | Floor tiles | 0.163 square |
 
-- The frieze is by Barillet, Le Chevallier and Hanssen. Its outlines were traced from the prints, laid flat (`src/outer/tourismGlass.json`). The far panel, with the sights of Paris, is sharp. The side panels are sharp near the camera and blur towards the doors.
+- The frieze is by Barillet, Le Chevallier and Hanssen. Its outlines were traced from the prints, laid flat (`src/places/outer/tourismGlass.json`). The far panel, with the sights of Paris, is sharp. The side panels are sharp near the camera and blur towards the doors.
 - The floor lies in large sharp planes of a few greys that cut through the tiles, read from the floors of the three prints.
 - Lettering read on the west wall: TOURISME, COMPAGNIES DE NAVIGATION MARITIME, STATIONS THERMALES ET CLIMATIQUES, GRANDS R… On the east wall: COMPAGNIE FRANÇAISE DU TOURISME, … DE FER, BANQUE NATIONALE FRANÇAISE DU CO…
 

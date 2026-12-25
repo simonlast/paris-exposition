@@ -32,7 +32,7 @@ Then redraw the recovered cell as sharp shapes, at the size of the real cloth (`
 
 ## 5. Bake once, draw cheaply
 
-`node tools/storefront/simultane.mjs` writes `src/simultane.bin`: 75,000 triangles in 0.8 MB with their own occlusion. One 2048-pixel atlas serves three materials, so the whole display adds three draw calls. The glass uses a baked street probe, `node tools/probe.mjs --simultane`.
+`node tools/storefront/simultane.mjs` writes `src/places/bridge/shops/simultane.bin`: 75,000 triangles in 0.8 MB with their own occlusion. One 2048-pixel atlas serves three materials, so the whole display adds three draw calls. The glass uses a baked street probe, `node tools/probe.mjs --simultane`.
 
 Moving parts of a shop also needs `npm run bake -- shelter`.
 
@@ -57,7 +57,7 @@ NYPL believes the album is in the public domain in the United States. Delaunay d
 
 ## Raised signs
 
-The Cooper Hewitt plate shows each letter of the Simultané sign as a fine white line in front of a dark band. The line is the 13 mm edge of a strip and the band is its 65 mm return and shadow. The depth comes from the shift between edge and root. Letter positions were read on the plate, straightened at the plane of their faces. `src/stripSign.ts` builds the strips and `src/signShadow.ts` draws the shadow on the board for any position of the sun.
+The Cooper Hewitt plate shows each letter of the Simultané sign as a fine white line in front of a dark band. The line is the 13 mm edge of a strip and the band is its 65 mm return and shadow. The depth comes from the shift between edge and root. Letter positions were read on the plate, straightened at the plane of their faces. `src/places/bridge/shops/stripSign.ts` builds the strips and `src/places/bridge/shops/signShadow.ts` draws the shadow on the board for any position of the sun.
 
 ## Fourrures Weil
 
@@ -137,7 +137,7 @@ Two photographs, both link only: [Maciet 309-20-39](https://dr.madparis.fr/IMG/j
 
 ## Impressions Paul Dumas
 
-One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide. `src/dumasPlan.ts` holds its camera, `tools/storefront/dumas.mjs` the display, `tools/storefront/dumas_prints.py` the two prints and `tools/storefront/dumas_roses.py` every bloom of the flowered one.
+One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide. `src/places/bridge/shops/dumasPlan.ts` holds its camera, `tools/storefront/dumas.mjs` the display, `tools/storefront/dumas_prints.py` the two prints and `tools/storefront/dumas_roses.py` every bloom of the flowered one.
 
 - Documented: the front, the letters, the zigzags, the notice in the leading (LES ARTICLES EXPOSES SONT LA PROPRIETE DE G. VERNET), two skirts and a gown in each window, both prints and their repeats, the kind, place and size of the blooms in the flowered print (two thirds of the repeat, the rest is hidden behind a skirt; petals, small leaves and stalks are inferred), the leaded door with its lever, the folding card with figures about a parasol, the signature of René Herbst, the fringed awning, and the metal of the sign with the middle of 4,448 bumps (`tools/storefront/dumas_sheet.py`).
 - Partly: the dark gown at the right, the speckled cloth, the dark skirt and the table inside.
@@ -145,7 +145,7 @@ One photograph by day, link only: Maciet 309-20-34 (MAD-Dumas), 2000 pixels wide
 
 ## Siégel
 
-Two photographs by day, taken from nearly the same spot and both link only: Maciet 309-20-39 (MAD-Siegel) and plate 32 of the Herbst album. The display had changed between them. We show the Maciet one. `src/siegelPlan.ts` holds the plan and the lens.
+Two photographs by day, taken from nearly the same spot and both link only: Maciet 309-20-39 (MAD-Siegel) and plate 32 of the Herbst album. The display had changed between them. We show the Maciet one. `src/places/bridge/shops/siegelPlan.ts` holds the plan and the lens.
 
 - Documented: nine boards a side, set in folds and painted white, grey and dark, cut round the wall cases; the grey moulded jambs in front of them; the white board under the glass; both wall cases, their shelves and what stands on them; dark cloth in widths with pale edges; the couch with its rolled back; the pose of the mannequin, her flat hair, the low back closed by a dark satin band with four hooks, the gathered skirt, the satin panel with a petal hem, the strapped shoes.
 - Partly documented: the little relief in the left case. Its light and dark patches are traced, but its subject cannot be made out.
@@ -153,7 +153,7 @@ Two photographs by day, taken from nearly the same spot and both link only: Maci
 
 ## Becker fils
 
-Two photographs. The print by Collas (Collas-Becker, link only) looks in from about 45 degrees, and the open autochrome A47154 passes the same window. The plan in `src/beckerPlan.ts` satisfies both.
+Two photographs. The print by Collas (Collas-Becker, link only) looks in from about 45 degrees, and the open autochrome A47154 passes the same window. The plan in `src/places/bridge/shops/beckerPlan.ts` satisfies both.
 
 - Documented: two parallel panes aslant, the second set back 0.7 m; the pale post; the name down the first pane and the framed sign with flowers; both figures and their dress; the hanging and scattered silks; the pale wall with its dark skirting. A47154 gives the cream dress, the rust sash and the white cape.
 - Inferred: the door, the right-hand wall, the ceiling, the colours of the second figure.

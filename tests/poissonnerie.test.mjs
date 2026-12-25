@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { walkable } from '../src/model.ts'
-import { toSite } from '../src/albert/plan.ts'
-import { poissonnerie, poissonnerieInside } from '../src/albert/poissonnerie.ts'
+import { walkable } from '../src/world/model.ts'
+import { toSite } from '../src/places/albert/plan.ts'
+import { poissonnerie, poissonnerieInside } from '../src/places/albert/poissonnerie.ts'
 
 const site = (x, z) => toSite('IX', x, z)
 // No photograph shows the inside, so the door is shut.

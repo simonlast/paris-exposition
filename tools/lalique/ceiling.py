@@ -1,4 +1,4 @@
-"""Bakes src/south/laliqueCeiling.bin, one quarter of the plaster and glass
+"""Bakes src/places/south/laliqueCeiling.bin, one quarter of the plaster and glass
 ceiling in the hall of the Pavillon Lalique.
 
 A46182S was solved for its camera and the ceiling, with the wall under it,
@@ -548,7 +548,7 @@ def main():
     out = struct.pack('<4I', 0x514C4C31, len(where), len(f), len(l)) + l.tobytes() + f.astype('<u4').tobytes()
     out += np.round(where * 5000).astype('<i2').tobytes()
     out += np.round(n * 127).astype(np.int8).tobytes() + np.round(shade * 255).astype(np.uint8).tobytes() + np.round(glow * 255).astype(np.uint8).tobytes()
-    open('src/south/laliqueCeiling.bin', 'wb').write(gzip.compress(out, 9, mtime=0))
+    open('src/places/south/laliqueCeiling.bin', 'wb').write(gzip.compress(out, 9, mtime=0))
     print(len(where), 'points', len(f), 'triangles', len(l), 'leaves', where.min(0).round(2), where.max(0).round(2))
 
 

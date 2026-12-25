@@ -3,10 +3,10 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { planarSky } from './planarSky.mjs'
-import { berth, places } from '../src/model.ts'
-import { group, flush } from '../src/kit.ts'
+import { berth, places } from '../src/world/model.ts'
+import { group, flush } from '../src/kit/kit.ts'
 import { waterLevel } from '../src/renderer/riverCamera.ts'
-import { amoursMap, quayBoat } from '../src/quayBoat.ts'
+import { amoursMap, quayBoat } from '../src/places/quays/quayBoat.ts'
 
 const boat = places.find((p) => p.kind === 'boat' && p.x === -85)
 const scene = new T.Scene()
@@ -38,7 +38,7 @@ for (const mesh of scene.children) {
 }
 if (parts.length !== 22) throw Error('Expected ten fans and a trough on each side')
 planarSky({
-  file: 'src/amours-sky.png',
+  file: 'src/baked/amours-sky.png',
   width: 3520,
   height: 458,
   samples: 48,

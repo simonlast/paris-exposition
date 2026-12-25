@@ -7,7 +7,7 @@ tools/light/rooms.json it looks around in every direction and marks what is sky
 or lies in the sun. Doors, windows and the light they throw are broad. A gap
 between two walls shows as a loose sliver, narrower than about 5 cm. Each one is
 listed with its place in the scene. Each room is a turned box, like the rooms of
-src/bounceGrid.json, and what lies outside it is ignored. --check fails when a room has any.
+src/baked/bounceGrid.json, and what lies outside it is ignored. --check fails when a room has any.
 """
 import json, os, sys
 import numpy as np

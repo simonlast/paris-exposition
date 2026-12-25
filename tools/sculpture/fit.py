@@ -5,7 +5,7 @@
 
 mask.png is the figure cut out of the plate, covering rect in plate pixels. The
 camera is a view from the src/*Survey.ts files with ground, the height of the
-ground under it. Prints x, z, height, facing and base for src/sculptureSites.ts.
+ground under it. Prints x, z, height, facing and base for src/kit/sculptureSites.ts.
 """
 import argparse, json
 import cv2, numpy as np, trimesh

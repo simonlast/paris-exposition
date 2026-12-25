@@ -4,9 +4,9 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { planarSky } from './planarSky.mjs'
-import { places } from '../src/model.ts'
-import { flush } from '../src/kit.ts'
-import { deckMap, lightMap, bowMap, quayBoat } from '../src/quayBoat.ts'
+import { places } from '../src/world/model.ts'
+import { flush } from '../src/kit/kit.ts'
+import { deckMap, lightMap, bowMap, quayBoat } from '../src/places/quays/quayBoat.ts'
 
 const { width, height } = deckMap
 const reach = 1.05
@@ -79,7 +79,7 @@ function collect(scene, slab, toMap, region, parts) {
   }
 }
 planarSky({
-  file: 'src/deck-sky.png',
+  file: 'src/baked/deck-sky.png',
   width: width * 32,
   height: height * 32,
   samples: 48,

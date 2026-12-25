@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { drift, station, transverse } from '../src/bridgeSurvey.ts'
-import { matches } from '../src/matches.ts'
+import { drift, station, transverse } from '../src/archive/surveys/bridgeSurvey.ts'
+import { matches } from '../src/archive/matches.ts'
 import {
   deckHidesBox,
   deckOcclusionHeight,
@@ -13,8 +13,8 @@ import {
   waterLevel,
   mirrorScale,
 } from '../src/renderer/riverCamera.ts'
-import { groundLevel } from '../src/ground.ts'
-import { rad, deck, deckSlope, groundHeight } from '../src/model.ts'
+import { groundLevel } from '../src/ground/ground.ts'
+import { rad, deck, deckSlope, groundHeight } from '../src/world/model.ts'
 
 test('Seine · shifted plates and walking cameras meet their reflections at the waterline', () => {
   for (const m of [

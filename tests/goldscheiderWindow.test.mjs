@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { shop } from '../src/south/goldscheiderSites.ts'
-import { room } from '../src/south/goldscheiderWindow.ts'
+import { shop } from '../src/places/south/goldscheiderSites.ts'
+import { room } from '../src/places/south/goldscheiderWindow.ts'
 
 test('The room behind the glass lies inside the hall', () => {
   assert.ok(room.half < shop.half - 0.3)

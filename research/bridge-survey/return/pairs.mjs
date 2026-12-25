@@ -34,7 +34,7 @@ try {
   )
   await p.goto(server.resolvedUrls.local[0] + 'stone-study.html')
   await p.evaluate(async () => {
-    const { world } = await import('/src/world.ts')
+    const { world } = await import('/src/app/world.ts')
     window.draw = await world(document.getElementById('model'))
   })
   for (const [id, x, y, w, h] of studies) {
@@ -46,7 +46,7 @@ try {
     await p.route('**/' + id + '.jpg', (r) => r.fulfill({ path: resolve(folder, id + '.jpg') }))
     const clip = await p.evaluate(
       async ({ id, crop, pose }) => {
-        const { groundHeight } = await import('/src/model.ts')
+        const { groundHeight } = await import('/src/world/model.ts')
         const img = new Image()
         img.src = id + '.jpg'
         await img.decode()

@@ -1,7 +1,7 @@
 // node tools/sculpture/alone.mjs lambert-mother out.jpg [turn/distance/eye/aim/fov ...]
 //
 // One statue by itself with a sun and a sky, in about four seconds. It uses the
-// real stone from src/sculpture.ts, so grain and weathering can be tuned here
+// real stone from src/kit/sculpture.ts, so grain and weathering can be tuned here
 // before the much slower view in the garden. Heights are above the statue's foot.
 import { writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
@@ -29,9 +29,9 @@ await page.goto(server.resolvedUrls.local[0] + 'bare.html')
 const picture = await page.evaluate(
   async ({ cast, views }) => {
     const T = await import('/@id/three')
-    const { sculpture, loadSculpture } = await import('/src/sculpture.ts')
-    const { sites } = await import('/src/sculptureSites.ts')
-    const { closeCity } = await import('/src/kit.ts')
+    const { sculpture, loadSculpture } = await import('/src/kit/sculpture.ts')
+    const { sites } = await import('/src/kit/sculptureSites.ts')
+    const { closeCity } = await import('/src/kit/kit.ts')
     const site = sites.find((s) => s.cast === cast)
     if (!site) throw Error('No statue ' + cast)
     const size = 700

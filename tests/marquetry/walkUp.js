@@ -3,12 +3,12 @@
 import * as T from 'three'
 import { stage } from '../../examples/marquetry/stage.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
-import { closeCity } from '../../src/kit.ts'
+import { closeCity } from '../../src/kit/kit.ts'
 import { keepFinest } from '../../src/renderer/finest.ts'
-import { boutiques } from '../../src/galerie/gallery.ts'
-import { loadStock, maxFinishes } from '../../src/shopStock.ts'
-import { ceilingPanes, loadCeiling } from '../../src/south/laliqueCeiling.ts'
-import { bridgeCandelabra, candelabraSeats } from '../../src/bridgeCandelabrum.ts'
+import { boutiques } from '../../src/places/galerie/gallery.ts'
+import { loadStock, maxFinishes } from '../../src/places/bridge/shops/shopStock.ts'
+import { ceilingPanes, loadCeiling } from '../../src/places/south/laliqueCeiling.ts'
+import { bridgeCandelabra, candelabraSeats } from '../../src/places/bridge/bridgeCandelabrum.ts'
 
 // A part of a window 900 dots high, with the lens of the walk.
 const [wide, high, window_] = [640, 200, 900]
@@ -35,7 +35,7 @@ const fronts = {
     async build(scene) {
       const loader = new T.TextureLoader()
       const [map, relief] = await Promise.all(
-        ['fascia', 'fascia-relief'].map((n) => loader.loadAsync(`/src/galerie/${n}.webp`)),
+        ['fascia', 'fascia-relief'].map((n) => loader.loadAsync(`/src/places/galerie/${n}.webp`)),
       )
       boutiques(scene, { map, relief })
     },
@@ -55,7 +55,7 @@ const fronts = {
   // they are held against the finest shapes with as many dots, not against a finer picture.
   'goods of a bridge shop': {
     async build(scene) {
-      const goods = await loadStock(new T.TextureLoader(), '/src/simultane.bin', '/src/simultane.webp')
+      const goods = await loadStock(new T.TextureLoader(), '/src/places/bridge/shops/simultane.bin', '/src/places/bridge/shops/simultane.webp')
       shopWindow(scene, goods)
     },
     at: [0, 0],
@@ -93,8 +93,8 @@ const fronts = {
     async build(scene) {
       const goods = await loadStock(
         new T.TextureLoader(),
-        '/src/max.bin',
-        '/src/max.webp',
+        '/src/places/bridge/shops/max.bin',
+        '/src/places/bridge/shops/max.webp',
         'MAX',
         maxFinishes,
       )
@@ -188,11 +188,11 @@ const grey = (p) =>
 
 export const names = Object.keys(fronts)
 // Any pavilion of the Cours by its name there, in plain paint: how its shapes get simpler.
-export const pavilions = async () => Object.keys((await import('../../src/cours/index.ts')).coursForms)
+export const pavilions = async () => Object.keys((await import('../../src/places/cours/index.ts')).coursForms)
 function pavilion(name) {
   const front = {
     async build(scene) {
-      const { castForm } = await import('../../src/cours/index.ts')
+      const { castForm } = await import('../../src/places/cours/index.ts')
       const paint = new T.MeshStandardMaterial({
         vertexColors: true,
         roughness: 0.8,

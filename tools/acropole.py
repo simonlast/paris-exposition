@@ -1,4 +1,4 @@
-"""Bake Gerda Wegener's four painted lights over L’Acropole into src/acropole.webp.
+"""Bake Gerda Wegener's four painted lights over L’Acropole into src/places/bridge/shops/acropole.webp.
 
 Colours from A47195, Auguste Léon, 12 October 1925, Musée départemental
 Albert-Kahn (CC0). The drawing comes from tools/storefront/acropole_trace.py.
@@ -170,7 +170,7 @@ if __name__ == "__main__":
         action="store_true",
         help="Check packed bytes using the same WebP encoder version",
     )
-    path = root / "src/acropole.webp"
+    path = root / "src/places/bridge/shops/acropole.webp"
     check = parser.parse_args().check
     buffer = BytesIO()
     generate().save(buffer, format="WEBP", quality=90, method=5)

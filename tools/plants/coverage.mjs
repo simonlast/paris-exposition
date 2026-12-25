@@ -4,7 +4,7 @@
 //
 //   node tools/plants/coverage.mjs [--write] [species …]
 //
-// With --write it corrects src/plantSwell.json, which makes up for what a level
+// With --write it corrects src/plants/plantSwell.json, which makes up for what a level
 // loses. Run it two or three times, until the shares hold near 1.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
@@ -12,7 +12,7 @@ import { createServer } from 'vite'
 const write = process.argv.includes('--write')
 const want = process.argv.slice(2).filter((a) => a !== '--write')
 const server = await createServer({ logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null } })
-const { nursery, raisePlants, habit } = await server.ssrLoadModule('/src/bedding.ts')
+const { nursery, raisePlants, habit } = await server.ssrLoadModule('/src/plants/bedding.ts')
 const shapes = raisePlants()
 const cell = 0.003,
   size = 700
@@ -72,7 +72,7 @@ for (const [kind, { near, ...levels }] of Object.entries(plants))
       .join(' | '),
   )
 if (write) {
-  const path = 'src/plantSwell.json',
+  const path = 'src/plants/plantSwell.json',
     table = JSON.parse(readFileSync(path, 'utf8'))
   for (const [kind, { near, ...levels }] of Object.entries(plants))
     for (const [name, got] of Object.entries(levels)) {

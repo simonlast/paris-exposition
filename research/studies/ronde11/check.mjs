@@ -4,16 +4,16 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, copyFileSync, rmSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 const root = (file) => import(pathToFileURL(file))
-const { plate, crop, landmarks } = await root('src/scoring/ronde.ts')
-const { projectMesh } = await root('src/scoring/projection.ts')
-const { pose } = await root('src/scoring/metrics.ts')
-const { projectPoint } = await root('src/scoring/camera.ts')
-const { deck } = await root('src/model.ts')
+const { plate, crop, landmarks } = await root('src/archive/scoring/ronde.ts')
+const { projectMesh } = await root('src/archive/scoring/projection.ts')
+const { pose } = await root('src/archive/scoring/metrics.ts')
+const { projectPoint } = await root('src/archive/scoring/camera.ts')
+const { deck } = await root('src/world/model.ts')
 const views = JSON.parse(readFileSync('research/measurements/checks.json', 'utf8'))
 mkdirSync('.test', { recursive: true })
 const dir = mkdtempSync('.test/ronde11-')
 try {
-  copyFileSync('src/bridgeCandelabrum.ts', dir + '/bridgeCandelabrum.ts')
+  copyFileSync('src/places/bridge/bridgeCandelabrum.ts', dir + '/bridgeCandelabrum.ts')
   copyFileSync(new URL('ronde.ts', import.meta.url), dir + '/ronde.ts')
   execFileSync('git', ['apply', '--directory=' + dir], {
     input: readFileSync(new URL('stem.patch', import.meta.url)),

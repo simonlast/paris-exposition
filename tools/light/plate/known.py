@@ -1,4 +1,4 @@
-"""Writes src/lightPlates.json: which photographs have light of their own, and where it lies.
+"""Writes src/archive/surveys/lightPlates.json: which photographs have light of their own, and where it lies.
 
     python3 tools/light/plate/known.py          those in public/light/plates
     python3 tools/light/plate/known.py --home   moves them to .test/plates-home/plates, each
@@ -9,7 +9,7 @@ All photographs take about 170 MB, too much for the repository and the site.
 """
 import hashlib, json, os, shutil, sys
 
-FOLDER, HOME, LIST = 'public/light/plates', '.test/plates-home/plates', 'src/lightPlates.json'
+FOLDER, HOME, LIST = 'public/light/plates', '.test/plates-home/plates', 'src/archive/surveys/lightPlates.json'
 told = json.load(open(LIST))
 parts = {}
 for name in os.listdir(FOLDER) if os.path.isdir(FOLDER) else []:

@@ -1,6 +1,6 @@
 # Pavilion of Spain
 
-Pascual Bravo, 1925. Code: `src/outer/espagne.ts`, measures in `src/outer/espagnePlan.ts`, tiles and ironwork in `src/outer/espagneTile.ts`, the patio in `src/outer/espagnePatio.ts`, leaded glass in `src/outer/espagneGlass.ts`, the garden in `src/outer/espagneGarden.ts`, the street lamp in `src/outer/cityLamp.ts`.
+Pascual Bravo, 1925. Code: `src/places/outer/espagne.ts`, measures in `src/places/outer/espagnePlan.ts`, tiles and ironwork in `src/places/outer/espagneTile.ts`, the patio in `src/places/outer/espagnePatio.ts`, leaded glass in `src/places/outer/espagneGlass.ts`, the garden in `src/places/outer/espagneGarden.ts`, the street lamp in `src/places/outer/cityLamp.ts`.
 
 ## Sources
 

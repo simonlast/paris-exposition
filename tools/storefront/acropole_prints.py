@@ -1,6 +1,6 @@
 """Draw the papers, glazes and notices of L'Acropole, plot 23.
 
-Writes src/acropoleGoods.webp and tools/storefront/acropole.json (regions).
+Writes src/places/bridge/shops/acropoleGoods.webp and tools/storefront/acropole.json (regions).
 Nothing is cut from a plate. The sprigs of the paper and the flowers of the
 vases were read by eye from MAD Maciet 309-20-39, hues from A47195.
 Usage: .venv/bin/python tools/storefront/acropole_prints.py
@@ -274,6 +274,6 @@ plain = {
 for i, (name, (colour, *grains)) in enumerate(plain.items()):
     place(name, ground(124, 124, colour, *grains), 1244 + 128 * (i % 6), 524 + 128 * (i // 6))
 used = 1064
-Image.fromarray(atlas[:used]).save(here.parents[1] / "src/acropoleGoods.webp", quality=88, method=6)
+Image.fromarray(atlas[:used]).save(here.parents[1] / "src/places/bridge/shops/acropoleGoods.webp", quality=88, method=6)
 at = {n: [round(x / S, 6), round(y / used, 6), round(w / S, 6), round(h / used, 6)] for n, (x, y, w, h) in rects.items()}
 (here / "acropole.json").write_text(json.dumps(at, indent=1) + "\n")

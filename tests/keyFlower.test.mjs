@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { keyCasting } from '../src/keyCasting.ts'
+import { keyCasting } from '../src/places/bridge/keyCasting.ts'
 
 test('The pendant has six distinct curled lips around a recessed domed boss', () => {
   const m = new T.Mesh(keyCasting())

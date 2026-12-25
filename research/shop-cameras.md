@@ -15,17 +15,17 @@ Every photo orb opens the comparison viewer. These cameras were solved on 21 Dec
 | CNAM-Jourdain | Francis Jourdain         |     20 |                            0.1 | 2.1 pixels at 1,145 wide, on the rebuilt front                               |
 | MAD-Pleyel    | Pleyel, avenue           |     29 |                            0.1 | 2.2 pixels at 2,000 wide, camera in `tools/studies.mjs`                      |
 | Collas-Becker | Becker fils, avenue      |      4 |                            0.5 | Checked against A47154: pane corners within 14 of 2,560 px                   |
-| MAD-Siegel    | Siégel, avenue           |     14 |                            0.3 | 6.7 pixels at 1,511 wide, camera in `src/siegelPlan.ts`                      |
-| MAD-Dumas     | Paul Dumas, avenue       |     39 |                            0.2 | about 10 pixels at 2,000 wide, camera in `src/dumasPlan.ts`                  |
+| MAD-Siegel    | Siégel, avenue           |     14 |                            0.3 | 6.7 pixels at 1,511 wide, camera in `src/places/bridge/shops/siegelPlan.ts`                      |
+| MAD-Dumas     | Paul Dumas, avenue       |     39 |                            0.2 | about 10 pixels at 2,000 wide, camera in `src/places/bridge/shops/dumasPlan.ts`                  |
 | MAD-Florina   | Reine and Florina        |     44 |                            0.1 | 1.1 pixels at 2,000 wide, camera in `tools/studies.mjs`                      |
 | CH-Simultane  | Boutique Simultané, quay |     10 |                            2.2 | Awning, textiles and the open shelf                                          |
 | 753           | D.I.M., south approach   |      8 |                            0.7 | Terminal shop front                                                          |
 
-[The crops](../public/photos/plates) come from the complete sheets by `tools/plates.py`. The boxes are in `src/plateCrops.json`. Boutique Simultané is plate 18 of Herbst’s 1925 album, [reproduced by Cooper Hewitt](https://www.cooperhewitt.org/wp-content/uploads/2011/04/694.jpg) under the Smithsonian’s [non-commercial terms](https://www.si.edu/termsofuse).
+[The crops](../public/photos/plates) come from the complete sheets by `tools/plates.py`. The boxes are in `src/archive/surveys/plateCrops.json`. Boutique Simultané is plate 18 of Herbst’s 1925 album, [reproduced by Cooper Hewitt](https://www.cooperhewitt.org/wp-content/uploads/2011/04/694.jpg) under the Smithsonian’s [non-commercial terms](https://www.si.edu/termsofuse).
 
 A73232XS stands 15 cm from A45593S and shows the same view, so it has no second orb.
 
-Gants Alexandre has no orb, because its plates are links only. The camera of EALP 0 222 is in `src/alexandrePlan.ts`, that of Maciet 309-20-39 in `tools/storefront/alexandre.mjs`. The second also covers the whole front of L’Acropole.
+Gants Alexandre has no orb, because its plates are links only. The camera of EALP 0 222 is in `src/places/bridge/shops/alexandrePlan.ts`, that of Maciet 309-20-39 in `tools/storefront/alexandre.mjs`. The second also covers the whole front of L’Acropole.
 
 Weil, Fers émaillés and D.I.M. were solved again on 22 December, after the eastern row was made regular. MAX and Mme Pangon were solved again with their new fronts.
 

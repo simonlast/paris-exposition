@@ -5,7 +5,7 @@ import numpy as np
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')); sys.path.insert(0, 'tools')
 import embreeMesh
 SRC = os.environ.get('SCENE', '.test/bounce')
-grid = json.load(open('src/bounceGrid.json'))
+grid = json.load(open('src/baked/bounceGrid.json'))
 info = json.load(open(SRC + '/scene.json'))
 S = np.array(info['sun'], 'f4')
 SUN, SKY = np.array(grid['sun'], 'f4'), np.array(grid['sky'], 'f4')

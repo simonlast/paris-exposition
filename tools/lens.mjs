@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { groundHeight, rad } from '../src/model.ts'
-import { matches } from '../src/matches.ts'
+import { groundHeight, rad } from '../src/world/model.ts'
+import { matches } from '../src/archive/matches.ts'
 
 export function lens(id) {
   const m = typeof id === 'string' ? matches.find((v) => v.id === id) : id
