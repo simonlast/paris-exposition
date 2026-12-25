@@ -13,10 +13,11 @@ import { viewTarget } from './viewTarget.ts'
 // Metres of a front that share a picture, and how far apart in depth they may stand.
 const apart = 12,
   deep = 4
-// Dots of one half, and how many halves there is room for. The longest unseen gives way.
-export const wide = 512,
-  high = 320
-const across = 8,
+// Dots of one half, and how many halves there is room for: up to 227 are in view at once on a
+// walk through the whole fair. The longest unseen gives way.
+export const wide = 384,
+  high = 240
+const across = 16,
   down = 16
 // Half the width of the picture at a distance of one. A little more than an eighth of a turn
 // to each side, so that the two halves overlap.
@@ -166,7 +167,8 @@ export function oppositePictures(taken: TakenStreet[] = []) {
   }
   let atlas: T.WebGLRenderTarget | undefined, flat: T.WebGLRenderTarget | undefined
   const fetched: { half: Half; picture: ImageBitmap }[] = []
-  let under = 0
+  let under = 0,
+    now = 0
   const owners: (Half | undefined)[] = Array(across * down).fill(undefined)
   let numbers = new Float32Array(0)
   const offset = new T.Vector3()
@@ -237,6 +239,7 @@ export function oppositePictures(taken: TakenStreet[] = []) {
   /** Fetches the pictures taken ahead: those of windows in view first, then those close by. */
   function ask(light: string, eye: T.Vector3, frame: number) {
     if (!taken.length) return
+    now = frame
     const next: { half: Half; away: number }[] = []
     for (const { at, halves } of spots) {
       const away = at.distanceTo(eye)
@@ -249,9 +252,9 @@ export function oppositePictures(taken: TakenStreet[] = []) {
           next.push({ half, away: away + (seen ? 0 : 1e4) })
       }
     }
-    if (under >= together) return
     next.sort((a, b) => a.away - b.away)
-    for (const { half } of next.slice(0, together - under)) {
+    for (const { half } of next) {
+      if (under >= together || !roomFor(half)) return
       half.under = true
       under++
       fetchPictures([half.file!.url], high)
@@ -308,11 +311,21 @@ export function oppositePictures(taken: TakenStreet[] = []) {
     )
     lens.projectionMatrixInverse.copy(lens.projectionMatrix).invert()
   }
+  /** Room that is free, or that of the half longest unseen. */
+  function oldest() {
+    const free = owners.indexOf(undefined)
+    if (free >= 0) return free
+    return owners.reduce((best, o, i) => (o!.wanted < owners[best]!.wanted ? i : best), 0)
+  }
+  // Nothing gives way to what is no more in view than itself, or two would take turns.
+  const roomFor = (half: Half) => {
+    const owner = half.tile < 0 && owners[oldest()]
+    return !owner || owner.wanted < half.wanted
+  }
   /** Finds room for a picture. */
   function seatOf(half: Half) {
     if (half.tile >= 0) return
-    let tile = owners.indexOf(undefined)
-    if (tile < 0) tile = owners.reduce((best, o, i) => (o!.wanted < owners[best]!.wanted ? i : best), 0)
+    const tile = oldest()
     const old = owners[tile]
     if (old) {
       Object.assign(old, { tile: -1, light: '', shown: 0 })
@@ -359,10 +372,13 @@ export function oppositePictures(taken: TakenStreet[] = []) {
     if (!next) return
     const { half, picture } = next
     half.under = false
+    if (!roomFor(half)) return picture.close()
     sent.image = picture
     sent.needsUpdate = true
     kept.uniforms.picture.value = sent
     copy.material = kept
+    // It fades in, unless no window has shown it yet.
+    half.shown = half.wanted === now ? 0 : 1
     put(renderer, half, lens, half.file!.light)
     picture.close()
   }

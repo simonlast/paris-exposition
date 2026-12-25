@@ -6,12 +6,13 @@ clear glass sends back only a few hundredths of what stands opposite.
 ## Worked
 
 - **The street opposite comes from files.** Every 12 m of front share a picture to the left and one to
-  the right, 512 by 320 dots, taken once by `tools/makeMirrors.mjs` on a hosted Mac together
+  the right, 384 by 240 dots, taken once by `tools/makeMirrors.mjs` on a hosted Mac together
   with those of the pools. `src/streets.json` names them. They are fetched from 30 m on, those in view
   first, and unpacked beside the page.
 - **One file holds light and distance**: light in the three colours, distance in the fourth number, in
-  steps of 3 %. So one dot of the picture on the card is 4 bytes instead of 8, and four times as many
-  dots a half take twice the room (84 MB).
+  steps of 3 %. So one dot of the picture on the card is 4 bytes instead of 8. There is
+  room for 256 halves with nine times as many dots each (94 MB instead of 42). On a walk through the
+  whole fair up to 227 are in view at once, so 128 of them would have been fetched again and again.
 - **The ray is marched**, in even steps as seen from the seat, until it goes in behind something. Four
   fixed rounds towards the distance they met left specks, and stripes beside whatever stood close.
 - **Clear glass gets a mirror of its own only from 240 pixels on**, silvered glass from 36 as before.
