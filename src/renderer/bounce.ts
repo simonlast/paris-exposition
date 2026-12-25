@@ -100,7 +100,7 @@ export const skins: Record<string, [number, number, number, number]> = {
   'British gallery': [0, 0, 0.04, 0.04],
   'Village church': [0.07, 1, 0, 1],
   'Materials gallery, east': [0, 0, 1, 1],
-  'Hall of the Netherlands': [0, 0, 0.85, 0.95],
+  'Hall of the Netherlands': [0, 0.25, 0, 0],
   'Hall of Franche-Comté': [0, 0, 0.8, 0.7],
   'Hall of Algeria': [0, 0.06, 0, 0],
   'Hall of Austria': [0.24, 0.22, 0.16, 0.14],
@@ -118,6 +118,10 @@ const shapes: Record<string, string> = {
   // Up to the inner face of the avenue wall, and not into the boudoir, the dining room or the bath.
   'Gallery of the Collectionneur':
     'd.x<7.72&&d.z<2.39&&(d.x<4.99||d.z<-.42)&&(d.x>-6.32||d.z>-.37)&&!(d.x>1.95&&d.x<4.75&&d.z>1.4)',
+  // Up to the inner doors, the big window's bay above them and, over the cove, what lies inside
+  // the slopes: the tiles of the roof reach into the box. Its depth runs along -x.
+  'Hall of the Netherlands':
+    '(d.y<4.45?d.x>-4.24||(d.y>1.72&&abs(d.z)<3.95):d.y<8.75?abs(d.z)<4.3-(d.y-4.4)*.35&&d.x>-3.51+(d.y-4.4)*.236:abs(d.z)<2.73&&d.x>-4.73)',
   // High only in the middle. The outside of the high walls stands over the low sides.
   Tourism: '(d.y<3.2||abs(d.x-.025)<2.68)',
 }
@@ -357,7 +361,7 @@ float roomStreet(int k,vec3 d,float before){
 const rooms = `
   for(int k=roomNear(p),last=k+int(roomKind[k].x);k<last;k++){
     vec3 d,m;
-    if(!roomHolds(k,p,n,false,d,m)) continue;
+    if(!roomHolds(k,p,even,false,d,m)) continue;
     vec4 cells=roomCell[k];
     float slices=roomBox[k].w;
     cellAt=(d+m*.2)/cells.xyz+vec3(${(nx / 2).toFixed(1)},0.,slices*.5);
@@ -499,7 +503,9 @@ float inRoom(vec3 p,vec3 n){
   float own=0.,street=0.;${roomed}
   return own;
 }
-vec4 indirectLight(vec3 p,vec3 n,vec3 gaze,float rough,out float edge,out vec3 mirrored){
+// The face itself looks along even. Bumps bend n from dot to dot, and at the wall of a room
+// they would choose between its light and the street's.
+vec4 indirectLight(vec3 p,vec3 n,vec3 even,vec3 gaze,float rough,out float edge,out vec3 mirrored){
   // Step off the surface so a wall doesn't read the probe behind it.
   vec3 q=p+n*.85-${vec(grid.lower)};
   // Change over between two columns of probes that both blocks hold.
