@@ -411,12 +411,15 @@ export function numbered(wgsl: string) {
  *  does not count them. */
 /**
  * For a draw whose corners the card has picked: the corner says which copy it belongs to,
- * from bit `shift` on, and which vertex it is. So the shader looks up by itself what
- * arrives, from the buffers in group 3, by the place each has among the attributes.
+ * from a certain bit on, and which vertex it is. So the shader looks up by itself what
+ * arrives, from the buffers in group 3, by the place each has among the attributes. Where
+ * each begins, its step and that bit are numbers it reads, not words of its text: otherwise
+ * a tree of another size would be another program, made while somebody walks.
  */
+export const mostReads = 16
 export type Taken = {
-  /** Without it the draw is still the whole one, and each corner says its triangle too. */
-  shift?: number
+  /** Otherwise the draw is still the whole one, and each corner says its triangle too. */
+  picked: boolean
   reads: ReadonlyMap<
     number,
     { buffer: number; offset: number; stride: number; copies: boolean; format: string }
@@ -426,9 +429,13 @@ export type Taken = {
 function lookUp(
   { buffer, offset, stride, copies, format }: NonNullable<ReturnType<Taken['reads']['get']>>,
   type: string,
+  /** Its place, if where it lies is read. */
+  place?: number,
 ) {
   const [, kind, bits, , many = '1'] = format.match(/^([a-z]+)(\d+)(x(\d))?$/)!
-  const at = `(${offset}u+${copies ? 'copy_' : 'vertex_'}*${stride}u)`
+  const [from, step] =
+    place === undefined ? [`${offset}u`, `${stride}u`] : [`reads_[${place}].x`, `reads_[${place}].y`]
+  const at = `(${from}+${copies ? 'copy_' : 'vertex_'}*${step})`
   const word = (k: number) => `from${buffer}_[(${at}>>2)+${k}u]`
   const short = (k: number) => {
     const byte = `(${at}+${(k * +bits) / 8}u)`
@@ -656,7 +663,7 @@ export function toVulkan(
       outside(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?out\s+(\w+)\s+([^;(){}]+);/g,
         (kind = usual, type, list) =>
-          alone || (taken && taken.shift === undefined)
+          alone || (taken && !taken.picked)
             ? names(list)
                 .filter((name) => !needs || needs.has(bare(name)))
                 .map((name) => `${type} ${name};`)
@@ -678,7 +685,7 @@ export function toVulkan(
             if (taken) {
               for (let k = 0; k < (columns ?? 1); k++)
                 before.push(
-                  `${name}${columns ? `[${k}]` : ''}=${lookUp(taken.reads.get(at++)!, columns ? 'vec' + columns : type)};`,
+                  `${name}${columns ? `[${k}]` : ''}=${lookUp(taken.reads.get(at)!, columns ? 'vec' + columns : type, taken.picked ? at++ : void at++)};`,
                 )
               return `${type} ${name};`
             }
@@ -735,7 +742,7 @@ export function toVulkan(
         head.push('uint copy_,vertex_,triangle_;')
         for (const i of new Set([...taken.reads.values()].map(({ buffer }) => buffer)))
           head.push(`layout(std430,set=3,binding=${i}) readonly buffer From${i}_{uint from${i}_[];};`)
-        if (taken.shift === undefined) {
+        if (!taken.picked) {
           // Its triangles are counted here, for cards whose dots don't know theirs. See `Alone`
           // in shows.ts for what is told of the draw.
           head.push(
@@ -751,10 +758,12 @@ export function toVulkan(
               'else if(its_[1].x==2u)vertex_=(list_[vertex_>>1]>>(16u*(vertex_&1u)))&65535u;',
           )
           after.push('name_=its_[0].x+copy_*its_[0].y+triangle_+1u;')
-        } else
+        } else {
+          head.push(`layout(std140,set=3,binding=12) uniform Reads_{uvec4 reads_[${mostReads + 1}];};`)
           before.unshift(
-            `copy_=uint(gl_VertexIndex)>>${taken.shift}u;vertex_=uint(gl_VertexIndex)&${2 ** taken.shift - 1}u;`,
+            `copy_=uint(gl_VertexIndex)>>reads_[${mostReads}].x;vertex_=uint(gl_VertexIndex)&((1u<<reads_[${mostReads}].x)-1u);`,
           )
+        }
       }
     } else {
       outside(
@@ -851,7 +860,7 @@ export function toVulkan(
   // What is drawn bare has no finish at all, but finds its numbers in the same places.
   const atItsCorners =
     !probe?.atDots && /^\s*#define FINISH_AT_CORNERS\b/m.test(fragment) && atCorners(...texts)
-  const isBare = alone || (taken && taken.shift === undefined)
+  const isBare = alone || (taken && !taken.picked)
   const [first, second] =
     atItsCorners && !isBare ? atItsCorners : lean && !atItsCorners ? leaner(...texts, !!usual) : texts
   // A corner may ask where its dot lies when no dot does.

@@ -18,5 +18,14 @@ Measured on the Mac mini before it was built: the same text again costs 0 to 2 m
 another side left out. A picture more in the group makes it cost the full 200 again. In 62 of the 68 the
 first stage sees the same pictures.
 
+A second find of the same kind: the leaves of a tree crown at (7, -202) stopped the page for 133 to 217 ms, because
+the size of its shape stood in the text of its program and no tree of that size had been met before. Where the
+attributes of such a draw begin, their steps and the number of its vertices are now read from a small buffer
+(`readsOf` in `src/marquetry/gl.ts`), so every size is the same program.
+
+The other stop on the esplanade, 100 to 130 ms a second after one stands still by the water, is also a program that
+the build had never met: the page translates its text in the middle of the walk. That one belongs in what the
+build looks at (opening).
+
 Not measured yet: the 68 programs with these texts, and the first visit as a whole. The step also has less
 to work out for each corner, but a card's compiler had most likely left that out already.
