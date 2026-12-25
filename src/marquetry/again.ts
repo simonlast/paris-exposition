@@ -18,6 +18,8 @@ import type { Shows } from './shows.ts'
 export interface Drawn {
   /** Draws only where it stands and which triangle it is (shows.ts). */
   bare?: GPURenderPipeline
+  /** The same finish at the corners, for its small triangles. */
+  small?: GPURenderPipeline
   program: {
     data: { i: Int32Array }[]
     numbers?: GPUBindGroupLayout
@@ -514,6 +516,7 @@ export function againOn(device: GPUDevice) {
           const same =
             before.pipeline === drawn.pipeline &&
             before.bare === drawn.bare &&
+            before.small === drawn.small &&
             before.pictures === drawn.pictures &&
             before.index === drawn.index &&
             before.args === drawn.args &&
@@ -558,6 +561,10 @@ export function againOn(device: GPUDevice) {
         touched.add(one)
         bundles[n % parts] = undefined
         if (few) watching = false
+      },
+      /** Where the draws stand that are kept with a second one for their small triangles. */
+      *smalls() {
+        for (const { drawn } of kept.values()) if (drawn.bare && drawn.small) yield drawn.offset
       },
       /** What repeats all that was not drawn the usual way. */
       play(): Bundles[] {
@@ -703,6 +710,9 @@ export function againOn(device: GPUDevice) {
         const from = shows && drawn.bare ? shows.to : { index: drawn.index, draws: drawn.args }
         if (index !== from.index) to.setIndexBuffer((index = from.index), 'uint32')
         to.drawIndexedIndirect(from.draws, drawn.offset)
+        if (!shows || !drawn.bare || !drawn.small) continue
+        to.setPipeline((pipeline = drawn.small))
+        to.drawIndexedIndirect(from.draws, shows.small(drawn.offset))
       }
       return to.finish()
     }
