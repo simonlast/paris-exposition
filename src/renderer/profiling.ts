@@ -45,6 +45,22 @@ export interface RenderProbe extends Switches {
   spread?: boolean
   // The drawing of what stands still, once it is joined.
   joined?: ReturnType<typeof import('./joined.ts').joinParts>
+  // Leaves the pictures that were taken ahead for pools and windows, and draws them on the way.
+  drawMirrors?: boolean
+  // Takes those pictures, for tools/makeMirrors.mjs.
+  mirrors?: {
+    pools: import('./around.ts').Water[]
+    windows: ReturnType<typeof import('./opposite.ts').oppositePictures>['spots']
+    /** The left half of window n is 2 n, the right one 2 n + 1. */
+    takeWindow(
+      half: number,
+    ): ReturnType<ReturnType<typeof import('./opposite.ts').oppositePictures>['place']>
+    takePool(
+      pool: import('./around.ts').Water,
+      rest?: () => Promise<void>,
+    ): ReturnType<ReturnType<typeof import('./around.ts').poolPictures>['take']>
+    renderer: import('three').WebGLRenderer
+  }
   // What draws with WebGPU, and reads its picture back.
   over?: Awaited<ReturnType<typeof import('../marquetry/webgpu.ts').openWebGPU>>
   frame(view: { x: number; z: number; yaw: number }): void

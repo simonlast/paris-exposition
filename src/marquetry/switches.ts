@@ -12,6 +12,8 @@ export interface Switches {
   lists?: boolean
   // Also draw what stands behind something else.
   unhidden?: boolean
+  // After a leap ask for what mirrors lack or stands around the eye as early as at any other time.
+  sameRank?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
   // Also draw triangles that make no dot in the picture.
@@ -27,6 +29,14 @@ export interface Switches {
   // Hears for every picture how many triangles stand in balls (`staysIn`), how many of them
   // were drawn bare at once, and how many in the second go.
   sifted?: (all: number, first: number, second: number) => void
+  // The share of that room that views may fill (0.94).
+  share?: number
+  // Lets go of what was needed a moment ago as readily as of what nobody ever did, as before.
+  forgets?: boolean
+  // Has everything get coarser too when what the mirrors need does not fit.
+  hardMirrors?: boolean
+  // Fetch nothing that is only needed after a turn or a step to the side.
+  noAhead?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
   // At which block the list of what is drawn bare begins, to test with numbers as large as those

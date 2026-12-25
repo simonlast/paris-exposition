@@ -36,6 +36,7 @@ import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
 import { glimpse } from '../renderer/glimpse'
 import { poolPictures } from '../renderer/around.ts'
+import { poolsFrom } from '../renderer/poolFiles.ts'
 import { waterUniforms } from '../renderer/water.ts'
 import { fairJets } from '../renderer/jets.ts'
 import { riverSurface } from '../renderer/river'
@@ -66,6 +67,7 @@ import pieces, {
   shade as shadeFiles,
   first as firstView,
   pictures as firstPictures,
+  places as knownPlaces,
   later as laterShaders,
   shaders,
 } from 'virtual:library'
@@ -76,6 +78,8 @@ import { cutters, type Cutter, type Job } from '../marquetry/shape'
 import { again, unzip } from '../loading/arrive.ts'
 import { unzipBeside } from '../loading/beside.ts'
 import lightGrid from '../baked/bounceGrid.json' with { type: 'json' }
+import pools from '../baked/pools.json' with { type: 'json' }
+import streets from '../baked/streets.json' with { type: 'json' }
 import { owned } from '../marquetry/handed.ts'
 import { keepPictures } from '../renderer/keep'
 import { lateShapes } from '../renderer/late'
@@ -90,6 +94,7 @@ import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { fairSquares, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
 import { needed, recall, remember } from '../marquetry/lately.ts'
+import { stepsAt } from '../marquetry/places.ts'
 import { leaveCity, loadCity } from '../places/city/paris'
 import { eyeLevel, rad, groundHeight, type View } from '../world/model'
 
@@ -171,9 +176,12 @@ export async function world(
     const first = unzipBeside(pieces[0])
     const view = fromTheGate ? firstView : undefined
     const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists)
-    // Whoever comes back to where they stood last has a list of their own.
+    // Whoever comes back to where they stood last has a list of their own. The site has some for
+    // where others often come.
     if (opening && !view)
       void recall(pieces[0], opening)
+        .catch(() => undefined)
+        .then((steps) => steps ?? stepsAt(knownPlaces, opening))
         .then((steps) => steps && apart.expect(steps))
         .catch(() => {})
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
@@ -301,11 +309,17 @@ export async function world(
   probe?.end()
   const reflectWindows = windowMirrors(
     scene,
-    shopWindows(scene, finishes.secondaryGlass, finishes.smudge, finishes.daylight),
+    shopWindows(
+      scene,
+      finishes.secondaryGlass,
+      finishes.smudge,
+      finishes.daylight,
+      probe?.drawMirrors ? [] : streets.streets,
+    ),
   )
   const jets = fairJets()
   scene.add(...jets.meshes)
-  const aroundPools = poolPictures(scene)
+  const aroundPools = poolPictures(scene, probe?.drawMirrors ? [] : poolsFrom(pools))
   await turn()
   await inTurns(drawingAlike(scene))
   probe?.begin('volumes wait')
@@ -517,7 +531,7 @@ export async function world(
       frustum,
       light,
       still,
-      busy: arriving,
+      busy: arriving || !!joined?.landing(),
       full: sent - before > 2e6,
       hidden,
       plant(eye, all, forPool) {
@@ -525,6 +539,29 @@ export async function world(
         advanceTrees(seconds, eye, all, undefined, undefined, undefined, forPool)
       },
     })
+  }
+  if (probe) {
+    const plant = (eye: T.Vector3, all: T.Frustum) => {
+      elsewhere = true
+      advanceTrees(0, eye, all, undefined, undefined, undefined, true)
+    }
+    probe.mirrors = {
+      pools: aroundPools.pools,
+      windows: reflectWindows.spots,
+      renderer,
+      takeWindow(half) {
+        water.material.uniforms.indirect.value = true
+        const picture = reflectWindows.take(renderer, plant, half)
+        water.material.uniforms.indirect.value = false
+        return picture
+      },
+      async takePool(pool, rest) {
+        water.material.uniforms.indirect.value = true
+        const picture = await aroundPools.take({ renderer, scene, plant }, pool, rest)
+        water.material.uniforms.indirect.value = false
+        return picture
+      },
+    }
   }
   const riverGlimpse = glimpse(renderer, [water, ...(water.children as T.Mesh[])])
   let previousHeight = 0
@@ -715,7 +752,7 @@ export async function world(
     updateShadow(v, lens)
     drawShadow(renderer, camera, recast)
     // Shapes that were on their way when a mirror was drawn.
-    const again = (mirrorsWait = !!joined?.mirrorsLate())
+    const again = (mirrorsWait = !!joined?.mirrorsLate(!!lens))
     if (again && !stale.length) stale.push(...keptShadows)
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     if (!lens?.id) {
@@ -750,6 +787,7 @@ export async function world(
       still: !!lens,
       anew: again,
       opening: arriving,
+      landing: joined?.landing(),
       hidden,
     }
     // What the windows drawn in this frame show from behind the visitor's back. The trees that
@@ -907,11 +945,18 @@ export async function world(
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
-    const until = performance.now() + 30_000
+    // Half a minute is enough for the last fine steps. On a slow line walls and towers may still be
+    // missing then, and whoever looks about in the pictures of it meanwhile is better off there.
+    const begun = performance.now()
+    const late = () => {
+      const told = joined?.told()
+      const broken = !!meanwhile && (!told || told.rough > 0.02 * told.seen)
+      return performance.now() - begun > (broken ? 300_000 : 30_000)
+    }
     const wait = async (stage: string, on: (n: number) => boolean, from = () => opening) => {
       probe?.begin(stage)
       let n = 0
-      for (; on(n) && performance.now() < until; n++) {
+      for (; on(n) && !late(); n++) {
         draw(from(), performance.now())
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
@@ -975,6 +1020,7 @@ export async function world(
   const drawn: typeof draw = (...now) => {
     const [v, , lens] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
+    reached(v)
     if (here !== last) {
       stills = 0
       since = performance.now()
@@ -1008,9 +1054,32 @@ export async function world(
     }
     void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
   }
+  // Where somebody is about to be, since when, and when they came there.
+  let awaited: { view: View; since: number; there?: number } | undefined
   const expect = (v: View) => {
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
+    const store = joined?.store()
+    if (!store || !library) return
+    const mine = (awaited = { view: { ...v }, since: performance.now() })
+    // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
+    // nothing on the way needs it.
+    stepsAt(knownPlaces, v)
+      .then((steps) => {
+        if (steps && awaited === mine)
+          store.bring(({ source }) => source.where && steps.get(source.where[0]), true)
+      })
+      .catch(() => {})
+  }
+  /** Once the eye has been there for a second it asks for itself. Some never arrive. */
+  function reached(v: View) {
+    if (!awaited) return
+    const { view, since } = awaited
+    const now = performance.now()
+    if (Math.hypot(v.x - view.x, v.y - view.y, v.z - view.z) < 2) awaited.there ??= now
+    if (now - (awaited.there ?? now) < 1000 && now - since < 10_000) return
+    awaited = undefined
+    joined?.store()?.keepNone()
   }
   // Goes on while no picture is drawn, as in the archive or beside a photograph at rest.
   let fetching = 0
@@ -1093,5 +1162,7 @@ export async function world(
     shades,
     shade,
     traced,
+    /** Once the card has done all it was asked for so far. */
+    idle: () => over?.idle(),
   })
 }

@@ -2,6 +2,7 @@ import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
 import type { Bends, Stood } from './aim.ts'
 import { own } from './lists.ts'
+import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
 import { probe } from './switches.ts'
 import { blockBits, blockOf, mostBlocks, pastOf, seesPast } from './shows.ts'
@@ -24,6 +25,9 @@ const slotsWide = 1024
 const asks = 4096
 /** So many parts of a kept picture are remembered before a new round begins in any case. */
 const mostParts = 64
+// For how many answers of the card what a view needed goes after what nobody did. They come a few
+// times a second.
+const stays = 16
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
 const lookSize = 608
@@ -33,8 +37,9 @@ const boxesWide = 1024
 /** So many hidden pieces can wait for the second go. */
 const mostLeft = 2 ** 18
 // With too little room, the main view also tells of what is finer than drawn by this much, or
-// nobody would know what more room could hold.
-const spare = 1.25
+// nobody would know what more room could hold. That is three notches: two that it may be coarser
+// for what stands around it, and the next (`gives` in store.ts).
+const spare = 1.34
 const header = 16
 // What hides is drawn small, and coarser by this much. So whatever could look past an
 // edge of it has to be in view by as much.
@@ -102,6 +107,8 @@ export type Look = {
    * its shapes. It takes what room is left, and never makes the others coarser.
    */
   passing?: boolean
+  /** How much what it lacks counts beside what others lack (1). */
+  weight?: number
   /** Changes for a group when the way it is drawn may have. */
   way?: (group: number) => number
 }
@@ -815,6 +822,59 @@ type Known = {
   bends?: Bends
 }
 
+/** Its programs, by what they do, for `programsOn`. */
+export function programs() {
+  const { COMPUTE, VERTEX } = GPUShaderStage
+  const kinds: Record<string, Omit<GPUBindGroupLayoutEntry, 'binding' | 'visibility'>> = {
+    u: { buffer: { type: 'uniform' } },
+    r: { buffer: { type: 'read-only-storage' } },
+    w: { buffer: { type: 'storage' } },
+    t: { texture: { sampleType: 'uint' } },
+    b: { storageTexture: { format: 'rgba32uint' } },
+    s: { storageTexture: { format: 'rgba32float' } },
+    d: { texture: { sampleType: 'depth' } },
+    f: { texture: { sampleType: 'unfilterable-float' } },
+    p: { storageTexture: { format: 'r32float' } },
+  }
+  const given = (list: string, visibility: GPUShaderStageFlags) =>
+    [...list].map((c, binding) => ({ ...kinds[c], binding, visibility }))
+  const job = (code: string, list: string, entry = 'main') => ({
+    ...{ code, entry },
+    takes: given(list, COMPUTE),
+  })
+  const between = 'uwww',
+    written = 'urrrrrwwts',
+    chunked = 'urrrrwwff',
+    chosen = 'urrrwwwwwfft'
+  const nearest = { format: 'depth32float', depthCompare: 'less' } as const
+  // A wall that is not drawn from behind hides nothing from there either.
+  const sided = (cullMode: GPUCullMode, frontFace: GPUFrontFace = 'ccw') => ({
+    ...{ code: solids, takes: given('urrrrt', VERTEX) },
+    draws: {
+      primitive: { topology: 'triangle-list' as const, cullMode, frontFace },
+      depthStencil: { ...nearest, depthWriteEnabled: true },
+    },
+  })
+  return {
+    chunks: job(chunks, chunked),
+    some: job(count, between, 'some'),
+    pieces: job(pieces, chosen),
+    all: job(count, between, 'all'),
+    corners: job(corners, written),
+    whole: job(whole, written),
+    boxes: job(boxing, 'rrrtb'),
+    late: job(count, between, 'late'),
+    lateChunks: job(chunks, chunked, 'late'),
+    latePieces: job(pieces, chosen, 'late'),
+    rest: job(count, between, 'rest'),
+    both: sided('none'),
+    front: sided('back'),
+    mirrored: sided('back', 'cw'),
+    farthest: job(farthest('texture_depth_2d'), 'dp'),
+    farther: job(farthest('texture_2d<f32>'), 'fp'),
+  }
+}
+
 /**
  * `first` is how many corners a view may have at first. It grows when it needs more.
  */
@@ -839,7 +899,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let since = new Uint32Array(1024),
     needed = new Float32Array(1024),
     // And by what only stands around them.
-    surrounds = new Float32Array(1024)
+    surrounds = new Float32Array(1024),
+    // The number of the last answer in which somebody needed it, and of the one it came after.
+    lately = new Uint32Array(0),
+    cameAt = new Uint32Array(1024)
   let frame = 1,
     groups = 0,
     version = 0
@@ -849,57 +912,27 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let marks: GPUBuffer | undefined, shown: GPUBuffer | undefined
   let work: GPUBuffer | undefined
 
-  const modules = {
-    chunks: device.createShaderModule({ code: chunks }),
-    pieces: device.createShaderModule({ code: pieces }),
-    count: device.createShaderModule({ code: count }),
-    corners: device.createShaderModule({ code: corners }),
-    whole: device.createShaderModule({ code: whole }),
-  }
-  const kinds: Record<string, GPUBindGroupLayoutEntry> = {}
-  kinds.d = { binding: 0, visibility: 0, texture: { sampleType: 'depth' } }
-  kinds.f = { binding: 0, visibility: 0, texture: { sampleType: 'unfilterable-float' } }
-  kinds.p = { binding: 0, visibility: 0, storageTexture: { format: 'r32float' } }
-  const layoutOf = (list: string, visibility: GPUShaderStageFlags = GPUShaderStage.COMPUTE) =>
-    device.createBindGroupLayout({
-      entries: list.split('').map((c, binding) => ({
-        ...kinds[c],
-        binding,
-        visibility,
-      })),
-    })
-  kinds.u = { binding: 0, visibility: 0, buffer: { type: 'uniform' } }
-  kinds.r = { binding: 0, visibility: 0, buffer: { type: 'read-only-storage' } }
-  kinds.w = { binding: 0, visibility: 0, buffer: { type: 'storage' } }
-  kinds.t = { binding: 0, visibility: 0, texture: { sampleType: 'uint' } }
-  kinds.b = { binding: 0, visibility: 0, storageTexture: { format: 'rgba32uint' } }
-  kinds.s = { binding: 0, visibility: 0, storageTexture: { format: 'rgba32float' } }
-  const pipe = (module: GPUShaderModule, layout: GPUBindGroupLayout, entryPoint = 'main') => ({
-    layout,
-    run: device.createComputePipeline({
-      layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
-      compute: { module, entryPoint },
-    }),
+  const shelf = programsOn(device)
+  const pipe = <P extends Program>(program: P) => ({
+    layout: shelf.layoutOf(program.takes!),
+    run: shelf.of(program),
   })
-  const between = layoutOf('uwww')
-  const written = layoutOf('urrrrrwwts')
-  const chunked = layoutOf('urrrrwwff'),
-    chosen = layoutOf('urrrwwwwwfft')
+  const mine = programs()
   const jobs = {
-    chunks: pipe(modules.chunks, chunked),
-    some: pipe(modules.count, between, 'some'),
-    pieces: pipe(modules.pieces, chosen),
-    all: pipe(modules.count, between, 'all'),
-    corners: pipe(modules.corners, written),
-    whole: pipe(modules.whole, written),
+    chunks: pipe(mine.chunks),
+    some: pipe(mine.some),
+    pieces: pipe(mine.pieces),
+    all: pipe(mine.all),
+    corners: pipe(mine.corners),
+    whole: pipe(mine.whole),
   }
   // Made when a view first draws in two goes.
   let secondJobs: ReturnType<typeof makeSecond> | undefined
   const makeSecond = () => ({
-    late: pipe(modules.count, between, 'late'),
-    lateChunks: pipe(modules.chunks, chunked, 'late'),
-    latePieces: pipe(modules.pieces, chosen, 'late'),
-    rest: pipe(modules.count, between, 'rest'),
+    late: pipe(mine.late),
+    lateChunks: pipe(mine.lateChunks),
+    latePieces: pipe(mine.latePieces),
+    rest: pipe(mine.rest),
   })
   type Job = keyof typeof jobs
   type Bound = (GPUBuffer | GPUTextureView)[]
@@ -915,17 +948,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   // Made when a view first asks what hides.
   let hiding: ReturnType<typeof hider> | undefined
   function hider() {
-    const layout = layoutOf('urrrrt', GPUShaderStage.VERTEX)
-    const module = device.createShaderModule({ code: solids })
-    // A wall that is not drawn from behind hides nothing from there either.
-    const sided = (cullMode: GPUCullMode, frontFace: GPUFrontFace = 'ccw') =>
-      device.createRenderPipeline({
-        layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
-        vertex: { module, entryPoint: 'main' },
-        primitive: { topology: 'triangle-list', cullMode, frontFace },
-        depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
-      })
-    const ways = { both: sided('none'), front: sided('back'), mirrored: sided('back', 'cw') }
+    const { layout } = pipe(mine.both)
+    const ways = {
+      both: shelf.of(mine.both),
+      front: shelf.of(mine.front),
+      mirrored: shelf.of(mine.mirrored),
+    }
     const depth = device.createTexture({
       size: small,
       format: 'depth32float',
@@ -939,10 +967,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
     })
     const of = (level: number) => front.createView({ baseMipLevel: level, mipLevelCount: 1 })
-    const [first, others] = [
-      ['texture_depth_2d', 'dp'],
-      ['texture_2d<f32>', 'fp'],
-    ].map(([kind, list]) => pipe(device.createShaderModule({ code: farthest(kind) }), layoutOf(list)))
+    const [first, others] = [pipe(mine.farthest), pipe(mine.farther)]
     const steps = Array.from({ length: levels }, (_, i) => {
       const { layout, run } = i ? others : first
       return { run, group: groupOf(layout, [i ? of(i - 1) : depth.createView(), of(i)]) }
@@ -1008,7 +1033,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       steps.whole()[8 * (one.step + s) + 5] = state
       steps.change(one.step + s)
       // What has just come is not the first to go.
-      if (state === 2) since[one.step + s] = frame
+      if (state !== 2) return
+      since[one.step + s] = frame
+      cameAt[one.step + s] = heard
     },
     uses(shape, s) {
       const one = known.get(shape)
@@ -1018,6 +1045,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         surrounds[one.step + s] > store.wide ||
         since[one.step + s] >= asOf
       )
+    },
+    lately(shape, s) {
+      const one = known.get(shape)
+      return !!one && Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) > heard - stays
     },
     heard: () => heard,
     wants: () => wants,
@@ -1072,7 +1103,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     }
     if (!many) return
     list[0] = many
-    boxer ??= pipe(device.createShaderModule({ code: boxing }), layoutOf('rrrtb'))
+    boxer ??= pipe(mine.boxes)
     const told = make(list.byteLength, STORAGE | COPY_DST)
     device.queue.writeBuffer(told, 0, list)
     card.after(() => told.destroy())
@@ -1160,6 +1191,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const c = new Float32Array(b.length)
       c.set(surrounds)
       surrounds = c
+      const d = new Uint32Array(b.length)
+      d.set(cameAt)
+      cameAt = d
     }
     const p = parts.whole(),
       pr = parts.real()
@@ -1577,12 +1611,20 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       }
     }
     const lists = listsOf(share, bare)
-    const mine: Needs = { from: () => undefined, many: 0, floor: 1, called }
+    const mine: Needs = {
+      from: () => undefined,
+      many: 0,
+      floor: 1,
+      called,
+      yields: called === 'mirror' && !probe?.hardMirrors,
+    }
     // What it needed in the round before, and the parts that were chosen in this one.
     const earlier: Needs = { ...mine, called: called + ', before' }
     let past = make(16, STORAGE | COPY_SRC | COPY_DST)
     const round = new Set<string>()
     let written: GPUBuffer | undefined
+    // Since when it has gathered what it needs.
+    let begun = 0
     // What the camera was when it last told what it needs.
     let toldOf: number[] | undefined
     views.add(mine)
@@ -1634,7 +1676,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const long = got[3] > 1e7
       if (got[3] > (long ? 0.85 : 0.7) * lists.corners) lists.need[1] = (long ? 1.3 : 2) * got[3]
     }
-    function answer(back: GPUBuffer, at: number) {
+    function answer(back: GPUBuffer, at: number, rank: number) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
@@ -1667,8 +1709,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           for (let g = 0; g < groups; g++)
             told.triangles += (told.counts[g] = drawn[5 * g] + (showing && drawn[5 * (most + g)])) / 3
           enough(got, lists)
-          ask(got)
-          worst.learn(got)
+          ask(got, called)
+          worst.learn(got, rank)
           if (kept) miss(got)
           if (before && got.length > tallySize / 4 + 5 * most + 2 * showing) {
             const solid = got.subarray(tallySize / 4, tallySize / 2)
@@ -1781,7 +1823,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               encoder.copyBufferToBuffer(needs, 0, past, 0, needs.size)
               Object.assign(earlier, { from: () => past, many: mine.many })
             } else if (!part) earlier.many = 0
-            encoder.clearBuffer(needs)
+            // One camera may go from window to window, and each picture stays. So what all of them
+            // needed since that was last asked for counts together.
+            if (!kept || gathers || alone || needs !== written || asked >= begun || probe?.forgets) {
+              encoder.clearBuffer(needs)
+              begun = frame
+            }
             round.clear()
           }
           round.add(part)
@@ -1795,10 +1842,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           twice,
           near: tells ? near : undefined,
           least: Math.max(worst.least, unseen ? soft : 0),
+          rank: to.weight,
         })
         lists.shows?.by(to.hide)
         const { shows } = lists
-        const at = frame
+        const at = frame,
+          rank = to.weight ?? 1
         const remembers = tells && (alone || !kept)
         // Read once all of it has been chosen.
         const listen = (encoder: GPUCommandEncoder) => {
@@ -1817,7 +1866,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             lists.draws.size,
           )
           if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, end, 20 * most)
-          card.after(() => answer(back, at))
+          card.after(() => answer(back, at, rank))
           if (remembers) remember(encoder)
         }
         if (alone && to.passing) {
@@ -1871,13 +1920,37 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     return one
   }
   // Ask the store for what the card missed.
-  function ask(got: Uint32Array<ArrayBuffer>) {
+  function ask(got: Uint32Array<ArrayBuffer>, who: string) {
     const real = new Float32Array(got.buffer)
     for (let i = 0; i < Math.min(got[2], asks); i++) {
       const at = header + most + 2 * i
       const one = holder(got[at])
-      store.ask(one.shape, got[at] - one.step, real[at + 1])
+      store.ask(one.shape, got[at] - one.step, real[at + 1], who)
     }
+  }
+  // What was fetched ahead, by the answers after which it was asked for. Nobody uses it yet, so it
+  // stays only as long as other things that nobody needs.
+  let fetched: { heard: number; bytes: number }[] = []
+  /** The same, but what is missed most first, and no more than there is room for beside the rest. */
+  function askAhead(got: Uint32Array<ArrayBuffer>) {
+    fetched = fetched.filter((one) => one.heard > heard - stays)
+    let room = store.spare() - fetched.reduce((sum, { bytes }) => sum + bytes, 0)
+    const real = new Float32Array(got.buffer)
+    const by = (i: number) => real[header + most + 2 * i + 1]
+    const order = Array.from({ length: Math.min(got[2], asks) }, (_, i) => i).sort(
+      (a, b) => by(b) - by(a),
+    )
+    let bytes = 0
+    for (const i of order) {
+      if (room <= 0) break
+      const step = got[header + most + 2 * i]
+      const { shape, step: first } = holder(step)
+      if (shape.state[step - first]) continue
+      room -= shape.bytes[step - first]
+      bytes += shape.bytes[step - first]
+      store.ask(shape, step - first, by(i), 'ahead')
+    }
+    if (bytes) fetched.push({ heard, bytes })
   }
   /**
    * All that stands around the eye counts as needed, but only so many times coarser than what
@@ -1923,8 +1996,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const { clear } = round
     return (round.surrounds ||= !!clear && clear.wide <= store.wide && heard > clear.heard)
   }
-  /** Goes through a part of all copies at a time, then rests until the eye has moved by `far`. */
-  function about(to: Look, far = 1) {
+  /**
+   * Goes through a part of all copies at a time, then rests until the eye has moved by `far`. With
+   * `later` what is in view goes first, unless it is several times less rough.
+   */
+  function about(to: Look, { far = 1, later = false } = {}) {
+    const rank = later ? aside / 16 : aside / 2
     if (!pairs.count) return
     const { now, then } = round
     const eye = Array.from(to.eye).slice(0, 3)
@@ -1980,7 +2057,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       near: store.wide,
       least: Math.max(round.worst.least, unseen ? coarse : 0),
       // What is in view goes first if both are about as rough.
-      rank: aside / 2,
+      rank,
     })
     round.next = end < pairs.count ? end : 0
     const last = !round.next
@@ -1991,8 +2068,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
-          ask(got)
-          round.worst.learn(got, aside / 2)
+          ask(got, 'around')
+          round.worst.learn(got, rank)
           // Those on their way count as well.
           round.found += got[4]
           round.plain += got[5]
@@ -2058,7 +2135,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
-          ask(got)
+          if (probe?.forgets) ask(got, 'ahead')
+          else askAhead(got)
           found = Math.max(found, got[2])
           back.unmap()
           card.stock.give(back)
@@ -2094,6 +2172,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     floor: number
     called: string
     around?: boolean
+    yields?: boolean
   }
   const views = new Set<Needs>()
   // Views that are kept once they are drawn, each with what gives its room back.
@@ -2108,8 +2187,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     asked = frame
     const told = [...views].filter((one) => one.many)
     let size = 0
-    const lists = told.map(({ many, around }) => ({
+    const lists = told.map(({ many, around, yields }) => ({
       around: !!around,
+      yields,
       at: (size += many) - many,
       many,
     }))
@@ -2126,9 +2206,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const got = new Float32Array(back.getMappedRange(0, 4 * size).slice(0))
       back.unmap()
       card.stock.give(back)
-      const counted = await counting.count({ got, lists, strain: store.strain, telling })
+      const counted = await counting.count({
+        got,
+        lists,
+        strain: store.strain,
+        wide: store.wide,
+        telling,
+      })
       needed.set(counted.needed)
       surrounds.set(counted.surrounds)
+      lately = counted.lately
       wants = { above: counted.above, around: counted.around, floor }
       if (telling) askers = counted.views.map((view, i) => ({ called: told[i].called, ...view }))
       asOf = at
