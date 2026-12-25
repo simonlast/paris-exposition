@@ -142,6 +142,8 @@ def trace(folder, ID, view, rays, out):
     if before:
         had = told(before, ID)
         ask &= misplaced(page, at, P, N, leaf)
+        if not ask.any():
+            return save(out, ID, page, *had)
     opened = time.time() - start
     got = light.gather(at, P[ask], N[ask], through[ask], rays)
     whole = []
