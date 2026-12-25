@@ -486,6 +486,14 @@ const nailNames = new Set<string>(nailForms.map(({ name }) => name))
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
 
+// Panes that let the day into a room behind them. The trace of the light takes the others for walls.
+const panes: Partial<Record<CoursForm, string[]>> = {
+  // Strips under the eaves and the lantern, and the stamped slabs of the front.
+  Netherlands: ['glass', 'tile'],
+  // The outer panes of the choir and the chapels. Those one sees inside are white glass.
+  Eglise: ['glass'],
+}
+
 export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   const materials = coursMaterials(finishes)
   yield
@@ -525,8 +533,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
       // Roofs of ribbed glass keep the sun off the floor but let the day in.
       if (name === 'Britain ridge' || name === 'Autriche roof' || name === 'Monaco roof glass')
         mesh.userData.sheer = true
-      // The Dutch hall has its day through strips of glass, stamped slabs and the lantern.
-      if (name === 'Netherlands' && (finish === 'glass' || finish === 'tile')) mesh.userData.sheer = true
+      if (panes[name]?.includes(finish)) mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
       const reach =
