@@ -42,10 +42,11 @@ def words_of(E, way, sun):
     ], -1)
 
 
-def page_of(E, way, sun, rng):
-    """Two pictures of four bytes, with a grain that hides their steps."""
+def page_of(E, way, sun, rng, fine):
+    """Two pictures of four bytes, with a grain that hides their steps. From afar nobody could see those,
+    and without the grain the files are half as large."""
     bright, hue = tone(E)
-    grain = rng.random(bright.shape)
+    grain = rng.random(bright.shape) if fine < 3 else np.full(bright.shape, .5)
     eight = lambda v, g=0.5: np.clip(np.floor(v * 255 + g), 0, 255).astype('u1')
     turn = np.clip((way + 1.008) / 2.008, 0, 1)
     one = np.stack([eight(bright, grain), eight(hue[..., 0], grain), eight(hue[..., 1], 1 - grain), np.zeros(bright.shape, 'u1')], -1)
@@ -415,7 +416,7 @@ def main(folder, target):
             masks[m, 4 * top:4 * top + a.shape[0], 4 * left:4 * left + a.shape[1]] = a
             where[one[0]] = (m, left, top)
         for (i, si, copy, face, level, x, y, a), (page, left, top) in zip(cell['tiles'], laid):
-            one, two = page_of(a[..., :3], a[..., 3:6], a[..., 6], rng)
+            one, two = page_of(a[..., :3], a[..., 3:6], a[..., 6], rng, name[0])
             w, h = a.shape[:2]
             sheets[page, 0, top:top + h, left:left + w] = one.transpose(1, 0, 2)
             sheets[page, 1, top:top + h, left:left + w] = two.transpose(1, 0, 2)
