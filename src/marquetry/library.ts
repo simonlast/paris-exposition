@@ -251,7 +251,7 @@ const run = 16
 /** A store for packed blocks, by file and number. */
 export type BlockStore = {
   has(file: number, block: number, size: number): boolean
-  get(file: number, block: number, size: number): Uint8Array<ArrayBuffer> | undefined
+  get(file: number, block: number, size: number): Promise<Uint8Array<ArrayBuffer> | undefined>
   put(file: number, block: number, packed: Uint8Array): void
   /** Forgets one that turned out to be broken. */
   drop?(file: number, block: number): void
@@ -352,7 +352,9 @@ export async function openLibrary(
   }
   /** A block as it is packed, from wherever it is soonest there. */
   const packedOf = async (file: number, k: number): Bytes =>
-    (await (await given)?.take(file, k)) ?? (await kept)?.get(file, k, blocks[file][k]) ?? ask(file, k)
+    (await (await given)?.take(file, k)) ??
+    (await (await kept)?.get(file, k, blocks[file][k])) ??
+    ask(file, k)
   // Whoever could not unpack it asks again and gets it anew.
   const broken = async (file: number, k: number) => {
     parts.delete(`packed ${file} ${k}`)
