@@ -1,6 +1,6 @@
 name: Trace the light of the surfaces
 # The light that every surface of the fair keeps (docs/light-on-surfaces.md), square by square on some
-# free Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
+# hosted Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
 # named below starts it; [lay out surfaces] only makes the scene and tells how large it all is, and
 # [trace surfaces of 123] traces the scene that run 123 made within the last three days, and takes over the
 # shares that it has traced. [trace surfaces of 123 456] takes over those of run 456 too. So a run may be
@@ -82,7 +82,9 @@ jobs:
       - if: ${{ !steps.done.outputs.there }}
         run: pip install --break-system-packages $PACKAGES
       - if: ${{ !steps.done.outputs.there }}
-        run: sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo fallocate -l 24G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
       - if: ${{ !steps.done.outputs.there }}
         id: scene
         run: echo "run=$(grep -oP '\[trace surfaces of \K\d+' <<< "$TOLD" || echo $GITHUB_RUN_ID)" >> "$GITHUB_OUTPUT"
@@ -98,6 +100,8 @@ jobs:
       - if: ${{ !steps.done.outputs.there }}
         run: |
           at=tools/light/surfaces
+          # GitHub gives up a machine that is too busy to answer.
+          renice -n 15 $$
           split -n l/$((${{ matrix.share }} + 1))/${{ strategy.job-total }} .test/layout/squares > .test/share
           while read square; do
             echo "== $square"
@@ -182,7 +186,7 @@ jobs:
             mv .test/light/$one.gz .test/light/$name
             echo "$one $name"
           done
-          bash tools/publish/light.sh .test/light
+          bash tools/publish/light.sh .test/light surfaces
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -190,7 +194,8 @@ jobs:
   # or [look at surfaces 6] for six places. The shapes have to be cut first, as the light hangs on those, unless
   # [look at surfaces, run 123 cut them] names a run of the last three days that did. With
   # [look at surfaces, run 456 joined them, run 123 cut them] the light comes from run 456 and not from the bucket.
-  # [only the new light] beside it leaves out today's, which takes as long again.
+  # [at bridge:13,0,1.72,-90,5;…] beside it draws five named places instead (x, z, height, yaw, pitch), and
+  # [only the new light] leaves out today's, which takes as long again.
   cut:
     if: contains(github.event.head_commit.message, '[look at surfaces') && !contains(github.event.head_commit.message, 'cut them]')
     runs-on: ubuntu-latest
@@ -232,7 +237,7 @@ jobs:
       fail-fast: false
       max-parallel: 14
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        part: ${{ fromJson(contains(github.event.head_commit.message, '[at ') && '[0,1,2,3,4]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13]') }}
     # In software, some ten minutes for a picture. The whole fair is more than the card of a hosted Mac holds.
     runs-on: ubuntu-latest
     timeout-minutes: 200
@@ -266,8 +271,9 @@ jobs:
           github-token: ${{ github.token }}
       - run: |
           many=$(sed -n 's/.*\[look at surfaces \([0-9][0-9]*\).*/\1/p' <<< "$TOLD")
+          at=$(grep -oP '\[at \K[^]]+' <<< "$TOLD" || true)
           export CHROME=$(node -p "require('playwright').chromium.executablePath()")
-          node tools/light/surfaces/look.mjs .test/look --new --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42} --surfaces=${{ steps.cut.outputs.light && 'try' || 'fair' }} ${{ contains(github.event.head_commit.message, '[only the new light]') && '--only=new' || '' }}
+          node tools/light/surfaces/look.mjs .test/look --new --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42} "--at=$at" --surfaces=${{ steps.cut.outputs.light && 'try' || 'fair' }} ${{ contains(github.event.head_commit.message, '[only the new light]') && '--only=new' || '' }}
         env:
           # The shapes and shadows as the job before has them.
           LIBRARY: near

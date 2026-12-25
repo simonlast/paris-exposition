@@ -52,7 +52,7 @@ export type Tile = Where & {
 export const pagesAlong = (spots: number) => Math.max(1, Math.ceil(spots / step))
 
 /** The coats of all copies in one room on the card, `bytes` large at most. */
-export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, masks = 256) {
+export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, masks = pages / 16) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const limit = Math.max(1, Math.floor(bytes / (8 * across)))
   const room = roomIn(limit)
