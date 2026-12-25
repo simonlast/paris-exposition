@@ -987,6 +987,7 @@ export async function world(
   const drawn: typeof draw = (...now) => {
     const [v, , lens] = now
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
+    reached(v)
     if (here !== last) {
       stills = 0
       since = performance.now()
@@ -1020,9 +1021,32 @@ export async function world(
     }
     void Promise.all([over?.idle(), new Promise((done) => setTimeout(done))]).then(again, again)
   }
+  // Where somebody is about to be, since when, and when they came there.
+  let awaited: { view: View; since: number; there?: number } | undefined
   const expect = (v: View) => {
     kept?.expect(v.x, v.y, v.z)
     joined?.expect(v.x, eyeLevel(v), v.z)
+    const store = joined?.store()
+    if (!store || !library) return
+    const mine = (awaited = { view: { ...v }, since: performance.now() })
+    // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
+    // nothing on the way needs it.
+    stepsAt(knownPlaces, v)
+      .then((steps) => {
+        if (steps && awaited === mine)
+          store.bring(({ source }) => source.where && steps.get(source.where[0]), true)
+      })
+      .catch(() => {})
+  }
+  /** Once the eye has been there for a second it asks for itself. Some never arrive. */
+  function reached(v: View) {
+    if (!awaited) return
+    const { view, since } = awaited
+    const now = performance.now()
+    if (Math.hypot(v.x - view.x, v.y - view.y, v.z - view.z) < 2) awaited.there ??= now
+    if (now - (awaited.there ?? now) < 1000 && now - since < 10_000) return
+    awaited = undefined
+    joined?.store()?.keepNone()
   }
   // Goes on while no picture is drawn, as in the archive or beside a photograph at rest.
   let fetching = 0
