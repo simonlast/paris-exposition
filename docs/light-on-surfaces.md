@@ -32,9 +32,17 @@ The unit stays: ground of paint 1 under the open sky. Sun, sky with thrown back 
 
 ## Files and card
 
-- Light of corners comes with the pieces they belong to and goes with them. The slot that names a piece and its copy also says where its light lies.
-- Pictures of faces are cut in pages of 64 x 64 spots, each step half as fine as the last. Which pages come follows from how large a spot is on the screen, as with shapes. The coarsest step of all of them is always there.
-- One fixed room for all pages, 256 MB. A page that nobody looks at gives its place away. So the fair can grow and the memory does not.
+A shape is shared by all its copies, light is not. So the two are kept apart, and what is the same for all copies stays in the shape.
+
+- **In the shape, for each corner:** its number, and its place in a light picture if it lies on a large flat face (which picture of the shape, and where in it). 12 bytes, the same for all copies.
+- **For each copy:** where its list of light begins, how much of it is there, and where its pictures begin.
+- **The list of a copy:** one entry of 5 bytes for each corner, in the order of the corners' numbers. Corners are numbered by how long they last: those that the simplest step still has come first, those that only the finest has come last. Marquetry's simpler steps keep some of the corners of the finer ones and move none. So the beginning of the list is already the whole light of the copy as seen from afar, and coming closer only means loading more of the same list. Nothing is sent twice, and nothing has to be swapped.
+- **Pictures of faces** are cut in pages of 64 x 64 spots, each step half as fine as the last. Which pages come follows from how large a spot is on the screen, as with shapes. The coarsest step of all of them is always there.
+- **Fixed room on the card:** 128 MB for lists, 128 MB for pages. What nobody looks at gives its place away. So the fair can grow and the memory does not.
+
+The card's choice of pieces, the store of shapes and the draws need no change for this: a finish reads three more numbers of its corner, and one row of its copy.
+
+Two ways were left out. Light inside the vertices of a shape would be simplest, but needs a shape for each copy, and shapes stand dozens of times. Light in the pieces, a block for each copy, would load the light of all copies wherever one of them is near.
 
 ## Proof before building
 
