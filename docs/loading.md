@@ -79,6 +79,8 @@ After opening, `ahead` in `src/marquetry/library.worker.ts` brings the shape fil
 
 That worker only fetches and says what comes first. One to four others unpack and decode (`src/marquetry/steps.ts`), each with shapes, or parts of large ones, of its own. They read what the first view needs while the page still builds, so that the finished scene is handed it at once (`readEarly`). What a wait asks for must be able to happen: some shapes stay coarser than wanted for good, so wait for `calm`, not for `resting`, where a person waits too. Away from the gate the page keeps such a list itself, of the view a visitor stood in last (`src/marquetry/lately.ts`).
 
+Two things hold the page still without showing up as its own work. A program for the card that is only made when it is needed is translated in the card's process while the page waits for room there: list it in `programs()` of its file, so that `src/marquetry/programs.ts` asks for it when the card is opened. And many short jobs in a row never reach the 30 ms after which `inTurns` lets others have a turn, so put them in one generator, or ask `resting` in between.
+
 ## Limits
 
 - 28 ms a frame as estimated by `perf:check`, for 30 frames per second.

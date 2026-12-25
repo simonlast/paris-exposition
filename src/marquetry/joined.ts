@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { budgetOf } from './budget.ts'
-import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
+import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { dull, probe } from './switches.ts'
 import type { Repeats } from './again.ts'
@@ -2576,10 +2576,13 @@ export function* joining(
             shapes.set(whole, cut(jobOf(g, from, whole.count, scale, some[0].sheet!.layout)))
           }
       const last: Turns<void>[] = []
+      const rest = resting()
       await Promise.all(
         [...alike.values()].map(async (some) => {
           const found = new Map<Place, Shape>()
           for (const place of new Set(some.flatMap(({ items }) => items.map(({ whole }) => whole)))) {
+            const pause = rest()
+            if (pause) await pause
             if (place.ready) {
               const { head, source } = place.ready
               found.set(place, await store!.add(head, source))
@@ -2629,7 +2632,14 @@ export function* joining(
         }),
       )
       if (together) start.finish()
-      for (const then of last) await inTurns(then)
+      // All in one row: each is short, and by itself none would ever let others have a turn.
+      const all = function* () {
+        for (const then of last) {
+          yield* then
+          yield
+        }
+      }
+      await inTurns(all())
       for (const { whole } of groups.flatMap(({ items }) => items)) whole.source = undefined
       if (!more) joined.forget()
     },
