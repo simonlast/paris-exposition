@@ -25,6 +25,9 @@ const slotsWide = 1024
 const asks = 4096
 /** So many parts of a kept picture are remembered before a new round begins in any case. */
 const mostParts = 64
+// For how many answers of the card what a view needed goes after what nobody did. They come a few
+// times a second.
+const stays = 16
 /** Finishes, or whatever else is drawn apart. */
 const most = 1024
 const lookSize = 608
@@ -900,7 +903,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let since = new Uint32Array(1024),
     needed = new Float32Array(1024),
     // And by what only stands around them.
-    surrounds = new Float32Array(1024)
+    surrounds = new Float32Array(1024),
+    // The number of the last answer in which somebody needed it, and of the one it came after.
+    lately = new Uint32Array(0),
+    cameAt = new Uint32Array(1024)
   let frame = 1,
     groups = 0,
     version = 0
@@ -1031,7 +1037,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       steps.whole()[8 * (one.step + s) + 5] = state
       steps.change(one.step + s)
       // What has just come is not the first to go.
-      if (state === 2) since[one.step + s] = frame
+      if (state !== 2) return
+      since[one.step + s] = frame
+      cameAt[one.step + s] = heard
     },
     uses(shape, s) {
       const one = known.get(shape)
@@ -1041,6 +1049,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         surrounds[one.step + s] > store.wide ||
         since[one.step + s] >= asOf
       )
+    },
+    lately(shape, s) {
+      const one = known.get(shape)
+      return !!one && Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) > heard - stays
     },
     heard: () => heard,
     wants: () => wants,
@@ -1183,6 +1195,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const c = new Float32Array(b.length)
       c.set(surrounds)
       surrounds = c
+      const d = new Uint32Array(b.length)
+      d.set(cameAt)
+      cameAt = d
     }
     const p = parts.whole(),
       pr = parts.real()
@@ -1601,12 +1616,20 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       }
     }
     const lists = listsOf(share, bare)
-    const mine: Needs = { from: () => undefined, many: 0, floor: 1, called }
+    const mine: Needs = {
+      from: () => undefined,
+      many: 0,
+      floor: 1,
+      called,
+      yields: called === 'mirror' && !probe?.hardMirrors,
+    }
     // What it needed in the round before, and the parts that were chosen in this one.
     const earlier: Needs = { ...mine, called: called + ', before' }
     let past = make(16, STORAGE | COPY_SRC | COPY_DST)
     const round = new Set<string>()
     let written: GPUBuffer | undefined
+    // Since when it has gathered what it needs.
+    let begun = 0
     // What the camera was when it last told what it needs.
     let toldOf: number[] | undefined
     views.add(mine)
@@ -1805,7 +1828,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
               encoder.copyBufferToBuffer(needs, 0, past, 0, needs.size)
               Object.assign(earlier, { from: () => past, many: mine.many })
             } else if (!part) earlier.many = 0
-            encoder.clearBuffer(needs)
+            // One camera may go from window to window, and each picture stays. So what all of them
+            // needed since that was last asked for counts together.
+            if (!kept || gathers || alone || needs !== written || asked >= begun || probe?.forgets) {
+              encoder.clearBuffer(needs)
+              begun = frame
+            }
             round.clear()
           }
           round.add(part)
@@ -1902,6 +1930,30 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const one = holder(got[at])
       store.ask(one.shape, got[at] - one.step, real[at + 1], who)
     }
+  }
+  // What was fetched ahead, by the answers after which it was asked for. Nobody uses it yet, so it
+  // stays only as long as other things that nobody needs.
+  let fetched: { heard: number; bytes: number }[] = []
+  /** The same, but what is missed most first, and no more than there is room for beside the rest. */
+  function askAhead(got: Uint32Array<ArrayBuffer>) {
+    fetched = fetched.filter((one) => one.heard > heard - stays)
+    let room = store.spare() - fetched.reduce((sum, { bytes }) => sum + bytes, 0)
+    const real = new Float32Array(got.buffer)
+    const by = (i: number) => real[header + most + 2 * i + 1]
+    const order = Array.from({ length: Math.min(got[2], asks) }, (_, i) => i).sort(
+      (a, b) => by(b) - by(a),
+    )
+    let bytes = 0
+    for (const i of order) {
+      if (room <= 0) break
+      const step = got[header + most + 2 * i]
+      const { shape, step: first } = holder(step)
+      if (shape.state[step - first]) continue
+      room -= shape.bytes[step - first]
+      bytes += shape.bytes[step - first]
+      store.ask(shape, step - first, by(i), 'ahead')
+    }
+    if (bytes) fetched.push({ heard, bytes })
   }
   /**
    * All that stands around the eye counts as needed, but only so many times coarser than what
@@ -2086,7 +2138,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       back.mapAsync(GPUMapMode.READ).then(
         () => {
           const got = new Uint32Array(back.getMappedRange())
-          ask(got, 'ahead')
+          if (probe?.forgets) ask(got, 'ahead')
+          else askAhead(got)
           found = Math.max(found, got[2])
           back.unmap()
           card.stock.give(back)
@@ -2122,6 +2175,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     floor: number
     called: string
     around?: boolean
+    yields?: boolean
   }
   const views = new Set<Needs>()
   // Views that are kept once they are drawn, each with what gives its room back.
@@ -2136,8 +2190,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     asked = frame
     const told = [...views].filter((one) => one.many)
     let size = 0
-    const lists = told.map(({ many, around }) => ({
+    const lists = told.map(({ many, around, yields }) => ({
       around: !!around,
+      yields,
       at: (size += many) - many,
       many,
     }))
@@ -2154,9 +2209,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const got = new Float32Array(back.getMappedRange(0, 4 * size).slice(0))
       back.unmap()
       card.stock.give(back)
-      const counted = await counting.count({ got, lists, strain: store.strain, telling })
+      const counted = await counting.count({
+        got,
+        lists,
+        strain: store.strain,
+        wide: store.wide,
+        telling,
+      })
       needed.set(counted.needed)
       surrounds.set(counted.surrounds)
+      lately = counted.lately
       wants = { above: counted.above, around: counted.around, floor }
       if (telling) askers = counted.views.map((view, i) => ({ called: told[i].called, ...view }))
       asOf = at

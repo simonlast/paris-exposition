@@ -5,6 +5,7 @@ import { isParcel, type Layer, type Parcel } from './packed.ts'
 import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
 import { spent } from './handed.ts'
+import { probe } from './switches.ts'
 
 // The room on the card for the vertices of pieces. It has a fixed size however much
 // detail there is. A piece comes when a view asks for it and stays until its room is
@@ -127,6 +128,8 @@ export type Reader = {
   turned(shape: Shape, step: number): void
   /** Whether a view needs a step, or it has only just come. */
   uses(shape: Shape, step: number): boolean
+  /** Whether one did a moment ago, or it came then. It may be needed again as the eye goes on. */
+  lately?(shape: Shape, step: number): boolean
   /** Goes up whenever it knows anew what is needed. */
   heard(): number
   wants(): Wants
@@ -171,6 +174,8 @@ export function storeOf(
   const idle = new Set<number>()
   // Steps that came before what stands beside them.
   const early = new Set<number>()
+  // Steps that will be needed soon, such as at the end of a flight.
+  const kept = new Set<number>()
   // How often a step could not be read.
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
@@ -198,6 +203,7 @@ export function storeOf(
     leave,
     load,
     bring,
+    keepNone: () => kept.clear(),
     present,
     /**
      * How many times coarser everything has to be, as what is in view does not fit.
@@ -303,7 +309,12 @@ export function storeOf(
     const { reader } = store
     if (!reader) return
     for (const u of shape.under[s])
-      if (!shape.above[u] && idle.has(nameOf(shape, u)) && !reader.uses(shape, u))
+      if (
+        !shape.above[u] &&
+        idle.has(nameOf(shape, u)) &&
+        !reader.uses(shape, u) &&
+        (pressed || !stays(reader, shape, u))
+      )
         going.push(nameOf(shape, u))
   }
   // The step that has been of no use the longest. What the card has in use is only known
@@ -312,7 +323,11 @@ export function storeOf(
   let going: number[] = [],
     heard = -1,
     queue = idle.values(),
-    left = 0
+    left = 0,
+    // Whether what was in use a moment ago has to go too, as nothing else is left.
+    pressed = false
+  const stays = (reader: Reader, shape: Inner, s: number) =>
+    kept.has(nameOf(shape, s)) || !!reader.lately?.(shape, s)
   function oldest() {
     const { reader } = store
     if (!reader) {
@@ -324,20 +339,29 @@ export function storeOf(
       going = []
       queue = idle.values()
       left = idle.size
+      pressed = !!probe?.forgets
     }
     const stands = (name: number) => !!shapes[Math.floor(name / most)].above[name % most]
     while (going.length) {
       const name = going.pop()!
       if (idle.has(name) && !stands(name)) return name
     }
-    while (left-- > 0) {
-      const { value: name, done } = queue.next()
-      if (done) break
-      if (reader.uses(shapes[Math.floor(name / most)], name % most)) {
-        // It goes to the end.
-        idle.delete(name)
-        idle.add(name)
-      } else if (!stands(name)) return name
+    for (;;) {
+      while (left-- > 0) {
+        const { value: name, done } = queue.next()
+        if (done) break
+        const shape = shapes[Math.floor(name / most)],
+          s = name % most
+        if (reader.uses(shape, s) || (!pressed && stays(reader, shape, s))) {
+          // It goes to the end.
+          idle.delete(name)
+          idle.add(name)
+        } else if (!stands(name)) return name
+      }
+      if (pressed) return
+      pressed = true
+      queue = idle.values()
+      left = idle.size
     }
   }
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
@@ -496,6 +520,7 @@ export function storeOf(
     for (let s = 0; s < mine.state.length; s++) {
       idle.delete(nameOf(mine, s))
       early.delete(nameOf(mine, s))
+      kept.delete(nameOf(mine, s))
       if (mine.users[s]) needed -= mine.bytes[s]
       mine.users[s] = 0
       mine.state[s] = mine.here[s] = 0
@@ -530,11 +555,14 @@ export function storeOf(
   }
   /**
    * Ask for steps before any view misses them, such as those that a first view is known to need.
-   * They wait for as long as it takes.
+   * They wait for as long as it takes. With `keep` they also stay while anything else can go,
+   * those that are there already as well, until they are brought anew with others or `keepNone`.
    */
-  function bring(steps: (shape: Shape) => number[] | undefined) {
+  function bring(steps: (shape: Shape) => number[] | undefined, keep = false) {
+    if (keep) kept.clear()
     for (const shape of shapes)
       for (const step of (!shape.gone && steps(shape)) || []) {
+        if (keep) kept.add(nameOf(shape, step))
         if (shape.state[step] || !(step < shape.state.length)) continue
         shape.state[step] = 1
         store.reader?.turned(shape, step)

@@ -34,3 +34,16 @@ test('What a step stands on is needed as much as the step, and each byte counts 
     ],
   )
 })
+
+test('What a mirror needed is remembered, but makes nothing coarser', () => {
+  const tables = [{ step: 0, bytes: [10, 20, 40], under: [[], [0], []] }]
+  const lists = [{ at: 0, many: 3, around: false, yields: true }]
+  const ask = { lists, strain: 1, wide: 1, telling: false }
+  const one = count(tables, { ...ask, got: Float32Array.from([0, 2, 0]) }, undefined, 1)
+  // What it stands on is as old.
+  assert.deepEqual([...one.lately], [1, 1, 0])
+  assert.deepEqual([...one.needed], [0, 0, 0])
+  assert.equal(Math.max(...one.above), 0)
+  const two = count(tables, { ...ask, got: Float32Array.from([0, 0, 3]) }, one.lately, 2)
+  assert.deepEqual([...two.lately], [1, 1, 2])
+})
