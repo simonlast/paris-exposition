@@ -1,8 +1,9 @@
 name: Trace the light of the surfaces
 # The light that every surface of the fair keeps (docs/light-on-surfaces.md), square by square on some
 # free Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
-# named below starts it; [lay out surfaces] only makes the scene and tells how large it all is. Twelve at once, so that a release still finds a free one. The artifact
-# "surfaces-light" then holds the files that the page loads.
+# named below starts it; [lay out surfaces] only makes the
+# scene and tells how large it all is. Twelve at once, so that a release still finds a free one. The files that
+# the page loads then go to the bucket of the shapes. The log of `join` tells the name for src/baked/surfaces.json.
 on:
   push:
     branches-ignore: [main]
@@ -113,11 +114,9 @@ jobs:
           rm -r .test/fair
           python3 tools/light/surfaces/join.py .test/layout .test/light $(ls -d .test/parts/*/*)
           du -sh .test/light
-      - uses: actions/upload-artifact@v7
-        with:
-          name: surfaces-light
-          include-hidden-files: true
-          path: .test/light
-          compression-level: 0
-          retention-days: 14
-          overwrite: true
+      - run: |
+          mv .test/light/start.gz .test/light/$(sha256sum .test/light/start.gz | cut -c1-20).light
+          bash tools/publish/light.sh .test/light
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

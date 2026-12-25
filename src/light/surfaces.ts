@@ -23,7 +23,7 @@ import {
   type Told,
 } from './cells.ts'
 import { placesFound } from './found.ts'
-import { surfacesName } from './name.ts'
+import { surfacesName, surfacesStart } from './name.ts'
 import type { Answer, Ask } from './surfaces.worker.ts'
 
 // The light of the walk, traced ahead and kept by the surfaces themselves (docs/light-on-surfaces.md).
@@ -57,10 +57,9 @@ const standing = placesFound(),
   lit = placesFound()
 let meet: ((copy: number, texel: number) => void) | undefined
 
-const home = () => new URL('./light/surfaces/' + surfacesName + '/', location.href).href
 export async function loadSurfaces() {
   if (!surfacesName) return
-  const answer = await arrive(file('./light/surfaces/' + surfacesName + '/start.gz'))
+  const answer = await arrive(surfacesStart.startsWith('.') ? file(surfacesStart) : surfacesStart)
   if (!answer.ok || !answer.body) throw Error('Cannot load the light of the surfaces')
   // Some servers unpack such files by themselves.
   const plain = answer.headers.get('content-encoding') === 'gzip'
@@ -124,7 +123,7 @@ export function surfacesWalk(joined?: Joined) {
   const coats = joined.coats()
   const worker = new Worker(new URL('./surfaces.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask) => worker.postMessage(ask)
-  const base = home()
+  const base = new URL(surfacesStart, location.href)
   post({
     shapes: start.shapes,
     copyShapes,

@@ -7,6 +7,7 @@ the cells, and what it needs from the start into `start.gz`. What each patch loo
 for each neighbourhood, which the page fetches from near to far.
 """
 import gzip
+import hashlib
 import json
 import os
 import pickle
@@ -31,6 +32,11 @@ def opened(file):
     raw = gzip.decompress(file)
     long = int.from_bytes(raw[:4], 'little')
     return json.loads(raw[4:4 + long]), raw[8 * -(-(4 + long) // 8):]
+
+
+def named_by(path):
+    with open(path, 'rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()[:20]
 
 
 def head_of(file):
@@ -136,11 +142,17 @@ def main(home, target, *folders):
             told[si]['shared'] = put(file_of({}, [places_bytes(h, means(at, l), means(way, l)) for l in range(4)]))
         if si in bent:
             told[si]['bent'] = bent_parts(shape, bent[si], put)
+    # Each file is named by what is in it, so what a visitor has kept stays right for ever.
+    for i, name in enumerate(names):
+        names[i] = named_by(f'{target}/{name}') + '.light'
+        os.replace(f'{target}/{name}', f'{target}/{names[i]}')
     first = file_of(dict(
         shapes=told, sides=SIDES, origin=[0, 0], cells=spans, files=names,
         near=dict(side=SIDE, all=sides, needs=[list(key) for key in needs]),
     ), [])
     open(f'{target}/start.gz', 'wb').write(first)
+    # What src/baked/surfaces.json calls `start`.
+    print('start', named_by(f'{target}/start.gz') + '.light')
     print(f'first file {len(first) / 1e6:.2f} MB, {len(spans)} cells {light / 1e6:.1f} MB, {met} of them from several squares,'
           f' {len(sides)} neighbourhoods {afar / 1e6:.2f} MB,'
           f' of the shapes {(sum(sizes) - light - afar) / 1e6:.1f} MB, {len(names)} files')
