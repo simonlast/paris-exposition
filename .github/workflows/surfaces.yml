@@ -245,6 +245,9 @@ jobs:
           many=$(sed -n 's/.*\[look at surfaces \([0-9][0-9]*\).*/\1/p' <<< "$TOLD")
           node tools/light/surfaces/look.mjs .test/look --gpu --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42}
         env:
+          # The shapes and shadows as the job before has them, though a Mac would name them otherwise.
+          LIBRARY: near
+          CI: ''
           TOLD: ${{ github.event.head_commit.message }}
       - uses: actions/upload-artifact@v7
         if: always()
