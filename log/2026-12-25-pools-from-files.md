@@ -26,6 +26,8 @@ others 21.8. A pool wants 54 passes through the fair, each a sixth of a side, an
 
 - Distances in 4,095 steps: 2.2 MB for Moser's canal, the leafiest of them. With 2,047 it is 1.8. Its light takes another 0.8, and Sweden's pool 2.1 in all.
   To level what lies too low for any ray to meet saves another 0.08, which isn't worth it.
+- One pool alone can be drawn again: a commit with `[take pools near 153,-185]` in its message. Pools near
+  the Élégance were, as its wing changed after the first run, and the ring of Moser's garden from a new seat.
 
 ## Open
 
