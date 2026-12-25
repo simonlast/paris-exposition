@@ -44,6 +44,15 @@ test('What a mirror needed is remembered, but makes nothing coarser', () => {
   assert.deepEqual([...one.lately], [1, 1, 0])
   assert.deepEqual([...one.needed], [0, 0, 0])
   assert.equal(Math.max(...one.above), 0)
-  const two = count(tables, { ...ask, got: Float32Array.from([0, 0, 3]) }, one.lately, 2)
+  const two = count(tables, { ...ask, got: Float32Array.from([0, 0, 3]) }, one, 2)
   assert.deepEqual([...two.lately], [1, 1, 2])
+  // Its room is counted until it was needed long ago, or somebody else needs it.
+  assert.equal(two.passes, 70)
+  const seen = [
+    { at: 0, many: 3, around: false, yields: true },
+    { at: 3, many: 3, around: false },
+  ]
+  const got = Float32Array.from([0, 0, 0, 0, 0, 3])
+  assert.equal(count(tables, { ...ask, lists: seen, got }, two, 3).passes, 30)
+  assert.equal(count(tables, { ...ask, got: new Float32Array(3) }, two, 1 + 16).passes, 40)
 })
