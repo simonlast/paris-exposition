@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { reflectedCity } from '../kit.ts'
 import { reflectedGround } from '../ground.ts'
+import { softer } from './joined.ts'
 import { reflectedRow } from './detail.ts'
 import { oppositeGLSL, oppositePictures } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
@@ -511,6 +512,24 @@ export function behind(
   // Left and right change places in a mirror, for a shifted lens too.
   mirror.projectionMatrix.elements[8] *= -1
 }
+/**
+ * How many times coarser what a window mirrors may be. Glass gives back a thirteenth of the light
+ * straight on and nearly all of it at a glancing view, so an error there is that much harder to
+ * see. Schlick's approximation for both faces of the sheet, at the pane that is nearest.
+ */
+export function coarserIn(panes: { box: T.Box3 }[], normal: T.Vector3, offset: number, eye: T.Vector3) {
+  let near = Infinity,
+    straight = 0
+  for (const { box } of panes) {
+    const far = box.getCenter(paneAt).distanceTo(eye)
+    if (far >= near) continue
+    near = far
+    straight = Math.min(1, Math.abs(eye.dot(normal) - offset) / Math.max(far, 1e-3))
+  }
+  const face = 0.04 + 0.96 * (1 - straight) ** 5
+  return Math.min(4, (1 + face) / (2 * face))
+}
+const paneAt = new T.Vector3()
 export function narrow(mirror: T.PerspectiveCamera, box: T.Box2, normal: T.Vector3, offset: number) {
   const x = 2 / (box.max.x - box.min.x),
     y = 2 / (box.max.y - box.min.y)
@@ -851,6 +870,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       t.viewport.set(0, 0, w, h)
       t.scissor.set(0, 0, w, h)
       renderer.setRenderTarget(t)
+      const from = image.setFromMatrixPosition(eye.matrixWorld)
+      softer.set(mirror, still ? 1 : coarserIn(panes, s.normal, s.offset, from))
       renderStatic(renderer, scene, mirror)
       s.held.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
       const u = s.material.uniforms
@@ -871,6 +892,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     }
     if (half !== undefined) {
       paneMasks.delete(mirror)
+      softer.delete(mirror)
       street.draw(renderer, scene, mirror, half, light)
     }
     half = undefined
