@@ -41,7 +41,7 @@ absent=$(cut -f1 "$work/there" | sort | comm -13 - "$work/named" | wc -l)
 echo "$absent files that are named are not there"
 since=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%S)
 awk -F '\t' -v since="$since" 'NR == FNR { named[$1]; next }
-  $3 < since && ($1 ~ /^light\// || ($1 ~ /^[0-9a-f]+\.bin$/ && !($1 in named)))' \
+  $3 < since && ($1 ~ /^light\// || ($1 ~ /^[0-9a-f]{20}\.bin$/ && !($1 in named)))' \
   "$work/named" "$work/there" > "$work/old"
 awk -F '\t' '{ k = $1 ~ /^light\// ? "light/" : "shapes and build files"; n[k]++; mb[k] += $2 / 1e6 }
   END { for (k in n) printf "Old: %d files, %d MB, %s\n", n[k], mb[k], k }' "$work/old"
