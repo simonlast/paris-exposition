@@ -6,6 +6,7 @@ import { dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, type Off, type Packing } from './blocks.ts'
 import { bench, type Code, type Ways } from './ahead.ts'
+import { programsOn } from './programs.ts'
 import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
 import { toVulkan, type Reflection, type Taken } from './glsl.ts'
@@ -276,6 +277,14 @@ const texelBytes = (format: GPUTextureFormat) =>
   /^(rg11|rgb)/.test(format) && !/^rgba/.test(format)
     ? 4
     : (channels(format) * +(format.match(/\d+/)?.[0] ?? 32)) / 8
+
+/** Lays attributes side by side, see `weave`. */
+export const weaving = {
+  code: /* wgsl */ `struct U{offset:u32,stride:u32,bytes:u32,wide:u32,to:u32,at:u32,count:u32,none:u32};
+  @group(0) @binding(0) var<storage,read> a:array<u32>;@group(0) @binding(1) var<storage,read_write> b:array<u32>;@group(0) @binding(2) var<uniform> u:U;
+  fn at(i:u32)->u32{return (a[i/4u]>>(8u*(i%4u)))&255u;}
+  @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3u){let k=g.x+g.y*4194240u;let w=u.wide/4u;let v=k/w;if(v>=u.count){return;}let c=k%w;let o=u.offset+v*u.stride+4u*c;var r=0u;for(var i=0u;i<4u;i++){if(4u*c+i<u.bytes){r|=at(o+i)<<(8u*i);}}b[(v*u.to+u.at)/4u+c]=r;}`,
+}
 
 export async function glOver(
   canvas: HTMLCanvasElement,
@@ -752,7 +761,9 @@ export async function glOver(
   type Size = { w: number; h: number; d: number }
   // Off by one step of 255 on average, in one of the three colours: 46 dB.
   const fine = ({ mean, far }: Off) => mean <= 5 && far <= 0.005
-  let packing: { p: Picture; told: number; work: Packing } | undefined
+  // A sample of a picture says no only where the whole hardly could say yes.
+  const hopeless = ({ mean, far }: Off) => mean > 8 || far > 0.01
+  let packing: { p: Picture; told: number; work: Packing; judged?: boolean } | undefined
   const weight = ({ w, h, d }: Size) => (w * h * d * 16) / 3
   const mayPack = (p: Picture, rested: number) =>
     p.gpu &&
@@ -802,7 +813,24 @@ export async function glOver(
     rest()
     const all = work.step(begin(), dots, doomed)
     p.used = epoch
-    if (!all) return true
+    if (!all) {
+      if (!packing.judged && work.sampled()) {
+        packing.judged = true
+        const now = packing
+        const off = work.judge(begin())
+        later.push(
+          () =>
+            void off().then((off) => {
+              if (packing !== now || !hopeless(off)) return
+              packing = undefined
+              packs.tried++
+              packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
+              drop({ destroy: work.end })
+            }),
+        )
+      }
+      return true
+    }
     packing = undefined
     const off = work.judge(begin())
     later.push(
@@ -1370,17 +1398,7 @@ export async function glOver(
       stride = wide.reduce((a, b) => a + b, 0)
     const counts = strands.map((x) => Math.floor((x.gpu.size - x.offset - x.bytes) / x.stride) + 1),
       most = Math.max(...counts)
-    packer ??= device.createComputePipeline({
-      layout: 'auto',
-      compute: {
-        module: device.createShaderModule({
-          code: `struct U{offset:u32,stride:u32,bytes:u32,wide:u32,to:u32,at:u32,count:u32,none:u32};
-          @group(0) @binding(0) var<storage,read> a:array<u32>;@group(0) @binding(1) var<storage,read_write> b:array<u32>;@group(0) @binding(2) var<uniform> u:U;
-          fn at(i:u32)->u32{return (a[i/4u]>>(8u*(i%4u)))&255u;}
-          @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3u){let k=g.x+g.y*4194240u;let w=u.wide/4u;let v=k/w;if(v>=u.count){return;}let c=k%w;let o=u.offset+v*u.stride+4u*c;var r=0u;for(var i=0u;i<4u;i++){if(4u*c+i<u.bytes){r|=at(o+i)<<(8u*i);}}b[(v*u.to+u.at)/4u+c]=r;}`,
-        }),
-      },
-    })
+    packer ??= programsOn(device).of(weaving)
     rest()
     const gpu = device.createBuffer({
       size: Math.max(16, most * stride),

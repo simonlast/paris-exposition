@@ -307,6 +307,60 @@ test('What stands around keeps enough to turn to, even where the view fills ever
   assert.ok(store.read + store.around <= limit)
 })
 
+test('What stands around leaves room for mirrors, but not all it has', async () => {
+  const limit = 2 ** 20
+  const wide = []
+  for (const passes of [0, limit / 4, 4 * limit]) {
+    const store = storeOf(card(), 31, limit, true)
+    let heard = 0
+    const around = new Float64Array(notches + 1).fill(limit / 10 / 31, 6).fill(limit / 10, 0, 6)
+    store.reader = {
+      moved() {},
+      turned() {},
+      uses: () => false,
+      heard: () => ++heard,
+      wants: () => ({ above: new Float64Array(notches + 1), floor: 1, around, passes }),
+    }
+    for (let i = 0; i < 40; i++) store.load(4e6)
+    assert.equal(store.strain, 1)
+    wide.push(store.wide)
+  }
+  assert.ok(wide[0] < wide[1] && wide[1] < wide[2] && wide[2] < 8, wide.join())
+})
+
+test('What was needed a moment ago, or is kept for later, goes after what nobody wants', async () => {
+  for (const how of ['lately', 'kept', 'neither']) {
+    // Room for as many steps of two shapes, but not of all three.
+    const store = storeOf(card(), 31, 1.5 * 2 ** 20, true)
+    const shapes = []
+    for (let i = 0; i < 3; i++) shapes.push(await store.add(head.slice(), inMemory))
+    const [first, second, third] = shapes
+    let heard = 0
+    store.reader = {
+      moved() {},
+      turned() {},
+      uses: () => false,
+      lately: (shape) => how === 'lately' && shape === first,
+      heard: () => heard,
+      wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+    }
+    const some = (shape) => [...shape.here.keys()].slice(0, 24)
+    const there = (shape) => some(shape).filter((s) => shape.here[s]).length
+    const come = (shape, keep) => {
+      store.bring((one) => (one === shape ? some(shape) : undefined), keep)
+      for (let i = 0; i < 20; i++, heard++) store.load(4e6)
+    }
+    come(first, how === 'kept')
+    const before = there(first)
+    assert.ok(before > 0)
+    const went = () => before - there(first)
+    for (let i = 0; i < 6; i++) come(i % 2 ? second : third)
+    if (how === 'neither') assert.ok(went() > 0)
+    else assert.equal(went(), 0, how)
+    store.keepNone()
+  }
+})
+
 test('pieces that a worker hands over leave the page once they are on the card', async () => {
   for (const onCard of [true, false]) {
     const store = storeOf(card(), 31, 512 * 2 ** 20)

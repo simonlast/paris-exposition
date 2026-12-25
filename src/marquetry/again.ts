@@ -12,6 +12,7 @@
 // While the eye turns, a dozen names change for hundreds of draws in every frame. So a value
 // that many draws hold is kept once, and the card itself writes it to each of them.
 
+import { programsOn } from './programs.ts'
 import type { Shows } from './shows.ts'
 
 /** One draw, as the card takes it. */
@@ -105,6 +106,7 @@ const spread = /* wgsl */ `
   let i=at.x+at.y*many.x*64u;
   if(i<arrayLength(&to)){numbers[to[i].x]=values[to[i].y];}
 }`
+export const spreading = { code: spread }
 
 type Bundles = { full: GPURenderBundle; bare?: GPURenderBundle; second?: GPURenderBundle }
 
@@ -295,10 +297,7 @@ export function againOn(device: GPUDevice) {
     function write() {
       if (!targets) return
       device.queue.writeBuffer(values!, 0, pool, 0, pooled)
-      pipeline ??= device.createComputePipeline({
-        layout: 'auto',
-        compute: { module: device.createShaderModule({ code: spread }) },
-      })
+      pipeline ??= programsOn(device).of(spreading)
       writes ??= device.createBindGroup({
         layout: pipeline.getBindGroupLayout(0),
         entries: [
