@@ -31,3 +31,4 @@ clear glass sends back only a few hundredths of what stands opposite.
   numbers themselves, and unpacked with `premultiplyAlpha: 'none'`.
 - GitHub's Macs dropped the page at the first pool, eleven times out of eleven. Ordinary machines draw a
   street in some ten seconds and a pool in half an hour or more, twenty at a time.
+- Whoever looked round so that the shapes came also drew the mirrors of every pool nearby, each half an hour in software. Sixteen machines had taken seven windows each after 90 minutes. `renderProbe.withoutMirrors` leaves those out: some twenty seconds a window.

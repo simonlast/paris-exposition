@@ -1,6 +1,6 @@
 // Takes the pictures that mirrors show while one walks: what stands round each pool
 // (src/renderer/around.ts) and opposite each few metres of shop windows (opposite.ts). A Mac's
-// graphics card draws them in a few minutes, software takes half an hour for a pool and ten
+// graphics card draws them in a few minutes, software takes half an hour for a pool and twenty
 // seconds for a window. .github/workflows/mirrors.yml does it and sends the files.
 //   node tools/makeMirrors.mjs [--gpu] [--pools|--windows] [--only=168,-183] [--all] [--part=0/6]
 //   node tools/makeMirrors.mjs --join
@@ -202,7 +202,9 @@ const stage = await openStage({
   gpu: flag('gpu'),
   first: () => {
     const none = () => {}
-    window.renderProbe = { begin: none, end: none, frame: none, present: none, drawMirrors: true }
+    window.renderProbe = { begin: none, end: none, frame: none, present: none }
+    // Whoever looks round here would wait for the mirrors of every pool nearby.
+    Object.assign(window.renderProbe, { drawMirrors: true, withoutMirrors: true })
     // Counts what is on its way.
     window.asked = window.busy = 0
     for (const name of ['fetch', 'createImageBitmap']) {

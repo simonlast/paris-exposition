@@ -45,16 +45,16 @@ jobs:
           path: .test/pools-home
           retention-days: 7
           overwrite: true
-  # The street opposite a window takes some ten seconds in software.
+  # The street opposite a window takes some twenty seconds in software.
   windows:
     if: contains(github.event.head_commit.message, '[take mirrors]') || contains(github.event.head_commit.message, '[take windows]')
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 12
       matrix:
         part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
