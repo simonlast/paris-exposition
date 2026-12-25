@@ -2899,12 +2899,10 @@ export async function glOver(
         /** Says who is told of each picture that was packed, or that can't be. */
         kept: (by: KeepsBlocks) => void (keepsBlocks = by),
         lay(bytes: Uint8Array<ArrayBuffer>, w: number, h: number, colour: boolean, skip = 0) {
-          const { gpu, step } = layBlocks(device, bytes, w, h, colour, skip)
+          const sends = (count: number) => void (handed += count)
+          const { gpu, step } = layBlocks(device, bytes, w, h, colour, skip, sends)
           return {
-            step(count: number) {
-              handed += count
-              return step(count)
-            },
+            step,
             /** Has a picture on the card be this one from now on. */
             place(picture: WebGLTexture) {
               rest()

@@ -101,6 +101,7 @@ try {
       off(one.near, first.near),
     )
     assert.deepEqual(one.wrong, [])
+    assert.equal(one.behind, 0, 'The card is told of what is sent, and gets through with it')
     assert.ok(one.small < one.full / 10, 'What is far away lets go of its sizes')
   }
   assert.equal(first.packed, 1)

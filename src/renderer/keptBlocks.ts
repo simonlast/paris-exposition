@@ -1,5 +1,6 @@
 import type { Answer, Ask } from './keptBlocks.worker.ts'
 import { packedAs } from '../marquetry/blocks.ts'
+import { owned } from '../marquetry/handed.ts'
 import { file } from '../loading/files.ts'
 
 // Pictures packed in blocks, from one visit to the next. The card packs each picture once
@@ -22,7 +23,7 @@ const waiting = new Map<number, (found: Answer['found']) => void>()
 export function keepBlocks() {
   worker ??= new Worker(new URL('./keptBlocks.worker.ts', import.meta.url), { type: 'module' })
   worker.onmessage = ({ data: { id, found } }: MessageEvent<Answer>) => {
-    waiting.get(id)?.(found)
+    waiting.get(id)?.(owned(found))
     waiting.delete(id)
   }
   // Without it, pictures come as they do on a first visit.

@@ -65,5 +65,17 @@ export async function look() {
   const back = await settle(150)
   // What is kept is put down within a second.
   await new Promise((resolve) => setTimeout(resolve, 1500))
-  return { plain, near, back, tried, packed, full, small, wrong: [...over.wrong] }
+  // Whoever sends shapes waits until little is under way.
+  const behind = over.gl.getExtension('MARQUETRY_card').behind()
+  return {
+    behind,
+    plain,
+    near,
+    back,
+    tried,
+    packed,
+    full,
+    small,
+    wrong: [...over.wrong],
+  }
 }
