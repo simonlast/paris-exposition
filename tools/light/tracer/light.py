@@ -151,7 +151,8 @@ fresh.turn = 0
 
 def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None, placed=None):
     """Light on points `P` that face `N`. `thin` says how much of what falls on the back shows in front:
-    three colours a point, nothing for what is solid. Points that are `placed` lie where the eye sees them.
+    three colours a point, nothing for what is solid. `placed` is 1 where a point lies as the eye sees it, before
+    the exported shape, and 2 where page and export agree on it, so that it lies under nothing.
 
     Gives the means of sky, sun by itself and sun thrown back, and how far each strays by chance.
     """
@@ -161,8 +162,9 @@ def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None,
     fresh.turn = seed * 1_000_003
     P, N, thin = mi.Point3f(P.T.astype('f4')), mi.Normal3f(N.T.astype('f4')), mi.Color3f(thin.T.astype('f4'))
     leaf = dr.max(thin) > 0
-    placed = dr.zeros(mi.Bool, n) if placed is None else mi.Bool(placed)
-    P = at_surface(at, P, N, ~leaf, placed)
+    placed = np.zeros(n, 'u4') if placed is None else np.asarray(placed, 'u4')
+    placed, sure = mi.Bool(placed > 0), mi.Bool(placed > 1)
+    P = at_surface(at, P, N, ~leaf & ~sure, placed)
     clear = dr.select(leaf, 0.012, dr.select(placed, 0.0005, 0.003))
     total = [np.zeros((n, 3), 'f8') for _ in range(3)]
     square = [np.zeros(n, 'f8') for _ in range(3)]
@@ -210,12 +212,13 @@ def at_surface(at, P, N, active, clear=False):
 
     Walls are often built of skins some millimetres apart. What the page shows is the outermost.
     A place that is `clear`, as the eye sees it before the export, only rises through what it lies under,
-    such as the skin of a lawn. It never goes through a surface that faces it, such as the next step.
+    such as the skin of a lawn, a few centimetres. It never goes through a surface that faces it, such as the next step.
     """
+    clear = mi.Bool(clear)
     for turn in range(4):
         si = at.solid.ray_intersect(mi.Ray3f(P, N), mi.RayFlags.Minimal, coherent=False, active=active)
         c = dr.dot(si.n, N)
-        deep = si.is_valid() & (((c > 0.7) & (si.t < (0.03 if turn else 0.3))) | (~mi.Bool(clear) & (dr.abs(c) > 0.5) & (si.t < 0.03)))
+        deep = si.is_valid() & (((c > 0.7) & (si.t < dr.select(clear, 0.1, 0.03 if turn else 0.3))) | (~clear & (dr.abs(c) > 0.5) & (si.t < 0.03)))
         active = active & deep
         P = dr.select(active, P + N * (si.t + 1e-4), P)
         dr.eval(P, active)

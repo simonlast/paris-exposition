@@ -95,8 +95,9 @@ def dots(page, at):
     # it lies in the open. Depth from the page is centimetres off on the thin sides of frames and steps,
     # so it lay in the wall, and lifting it out along its normal could push it into the next step.
     met = same & ~leaf & (np.abs(far - t) < 0.06 + 0.004 * far)
+    met = met * (1 + (np.abs(far - t) < 0.002))
     # A little towards the eye there is always room, even in the joint between two frames.
-    return page.at + way * np.where(met, np.minimum(t - 0.004, far), far)[:, None], N, through, leaf, met
+    return page.at + way * np.where(met > 0, np.minimum(t - 0.004, far), far)[:, None], N, through, leaf, met
 
 
 def denoise(light_, paint, N):
@@ -128,6 +129,7 @@ def misplaced(page, at, P, N, leaf, met):
     """Dots that this tracer first left inside a wall, and those beside them, which cleaning darkened."""
     far, told_ = page.far.ravel(), (page.facing.reshape(-1, 3) ** 2).sum(1) > 0.5
     t = np.linalg.norm(P - page.at, axis=1)
+    met = met > 0
     before = met & (t < far - 1e-4)
     was = page.at + page.way.reshape(-1, 3) * np.where(told_ & before, t + 0.004, far)[:, None]
     was = mi.Point3f(was.T.astype('f4'))
