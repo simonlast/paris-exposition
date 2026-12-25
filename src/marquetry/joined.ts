@@ -22,7 +22,7 @@ import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
-import type { Steps } from './first.ts'
+import type { Known, Steps } from './first.ts'
 import { storeOf, type Shape, type Source } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
@@ -2723,11 +2723,19 @@ export function* joining(
     /** What the shapes in pieces take on the card. */
     store: () => store,
     /** Takes steps of shapes from a library before any view asks for them (first.ts). */
-    async bring(steps: Steps) {
+    async bring({ steps, lies }: Known) {
       if (!store) return
-      store.bring(({ source }) => source.where && steps.get(source.where[0]))
+      const of = ({ source }: Shape) => source.where?.[0] ?? -1
+      store.bring(
+        (shape) => steps.get(of(shape)),
+        false,
+        (shape) => lies?.get(of(shape))?.part,
+      )
       while (store.waits()) {
-        store.load(32e6, 20)
+        // What the card has not worked through yet, browser and driver hold a second time, and they
+        // keep that room for good. So no more goes there than it can take.
+        if (!card || card.behind() < 48e6) store.load(32e6, 20)
+        card?.weigh()
         await new Promise((done) => setTimeout(done, 4))
       }
     },

@@ -4,6 +4,7 @@
 // comes first (library.worker.ts), so nothing here waits for a line or keeps an order.
 
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
+import type { Known } from './first.ts'
 import { blockSize } from './library.ts'
 import { mixesHere, type Mixes, type Mixing } from './mixes.ts'
 import { packUp, type Parcel } from './packed.ts'
@@ -18,6 +19,8 @@ export type Order =
   | Mixing
   /** Steps that will be asked for later on, so that they are read by then. */
   | { early: [where: Where, steps: number[]][] }
+  /** What the file of the first view has, and where. */
+  | { first: Known }
   /** What was read early and not asked for can go. */
   | { late: true }
   | { got: number; bytes?: Bytes }
@@ -25,6 +28,8 @@ export type Order =
 export type Need =
   | { need: number; head: Where }
   | { need: number; file: number; block: number }
+  /** A part of the file of the first view. */
+  | { need: number; part: number }
   | { need: number; where: Where; from: number; to: number }
   | { broken: [file: number, block: number] }
   | { read: number }
@@ -94,7 +99,11 @@ export function steps({
   const waiting = new Map<number, [done: (bytes: Bytes) => void, failed: (error: Error) => void]>()
   // Each kind of need has a number put in, by which its answer is known.
   const get = (
-    what: { head: Where } | { file: number; block: number } | { where: Where; from: number; to: number },
+    what:
+      | { head: Where }
+      | { part: number }
+      | { file: number; block: number }
+      | { where: Where; from: number; to: number },
   ) =>
     new Promise<Bytes>((done, failed) => {
       const need = needs++
@@ -104,12 +113,11 @@ export function steps({
 
   const held = new Map<string, { bytes: Promise<Bytes>; size: number }>()
   let used = 0
-  function blockOf(file: number, block: number) {
-    const name = `${file} ${block}`
+  function kept(name: string, bring: () => Promise<Bytes>, failed: () => void) {
     let found = held.get(name)
     if (found) held.delete(name)
     else {
-      const one = (found = { bytes: get({ file, block }).then(unpack), size: 0 })
+      const one = (found = { bytes: bring().then(unpack), size: 0 })
       one.bytes.then(
         ({ length }) => {
           used += one.size = length
@@ -122,7 +130,7 @@ export function steps({
         },
         () => {
           held.delete(name)
-          tell({ broken: [file, block] })
+          failed()
         },
       )
     }
@@ -130,8 +138,38 @@ export function steps({
     held.set(name, found)
     return found.bytes
   }
+  const blockOf = (file: number, block: number) =>
+    kept(
+      `${file} ${block}`,
+      () => get({ file, block }),
+      () => tell({ broken: [file, block] }),
+    )
+  // What the file of the first view has: for each shape where a step begins in its body, and the
+  // part of the file and the place there that have it.
+  let first: Known = { steps: new Map() }
+  const found = new Map<number, Map<number, [part: number, from: number]>>()
+  function liesOf(where: Where, { at, begin }: Pieces) {
+    let some = found.get(where[0])
+    if (some) return some
+    const lies = first.lies?.get(where[0])
+    if (!lies) return
+    some = new Map()
+    for (const [i, step] of first.steps.get(where[0])!.entries())
+      if (lies.part[i] >= 0) some.set(at[begin[step]], [lies.part[i], lies.from[i]])
+    found.set(where[0], some)
+    return some
+  }
+  /** The bytes of a step from there. If it breaks off they come as all others do. */
+  async function firstOf([part, at]: [number, number], long: number) {
+    const bring = () => get({ part })
+    const bytes = await kept(`part ${part}`, bring, () => {}).catch(() => undefined)
+    return bytes?.slice(at, at + long)
+  }
   /** Bytes of a shape's body, from one place to another. */
-  const bodyOf = (where: Where) => async (from: number, to: number) => {
+  const bodyOf = (where: Where, told: Pieces) => async (from: number, to: number) => {
+    const lies = liesOf(where, told)?.get(from)
+    const there = lies && (await firstOf(lies, to - from))
+    if (there) return there
     const out = new Uint8Array(to - from)
     const some: Promise<void>[] = []
     for (let i = 2, at = 0; i < where.length && at < to; i += 3) {
@@ -167,7 +205,7 @@ export function steps({
     if (!found) {
       found = Promise.all([get({ head: where }), ready]).then(([head]) => {
         const told = readPieces(new Uint32Array(head.buffer, head.byteOffset, head.length / 4))
-        return { told, read: readOf(told, bodyOf(where)) }
+        return { told, read: readOf(told, bodyOf(where, told)) }
       })
       shapes.set(where[0], found)
       found.catch(() => shapes.delete(where[0]))
@@ -240,7 +278,12 @@ export function steps({
       return order.bytes ? done(order.bytes) : failed(Error('It did not come'))
     }
     if ('early' in order) return void readEarly(order.early)
-    if ('late' in order) return early.clear()
+    if ('first' in order) return void (first = order.first)
+    if ('late' in order) {
+      first = { steps: new Map() }
+      found.clear()
+      return early.clear()
+    }
     if (!('read' in order)) {
       if (!('sampled' in order)) return void mixing(order)
       const { shape, sampled, layout, at } = order

@@ -1,6 +1,6 @@
 import type { Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
-import { readFirst, type Steps } from './first.ts'
+import { readFirst, type Coming, type Known, type Steps } from './first.ts'
 import { openLibrary, opened } from './library.ts'
 import type { Mixing } from './mixes.ts'
 import type { Parcel } from './packed.ts'
@@ -20,6 +20,8 @@ export type Ask =
   | { first: Uint8Array<ArrayBuffer> }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   | { id: number; by: number }
+  /** The line is free for the file of the first view. */
+  | { look: true }
   | { ahead: number }
   | { known: Steps }
   /** What the corners of a shape mix (mixes.ts): what there is to know of it, or a question. */
@@ -28,7 +30,9 @@ export type Ask =
 /** What the first view needs, once that is known. */
 export type Answer =
   | { id: number; pieces?: Piece[] | Parcel; dropped?: true }
-  | { steps: Steps }
+  | Known
+  /** The file of the first view is there, or won't come. */
+  | { came: true }
   /** The first file as the page can read it at once. */
   | { opened: Uint8Array<ArrayBuffer> }
   /** What the vertices of a step mix, piece after piece. */
@@ -61,6 +65,10 @@ async function serve(port: MessagePort, need: Need) {
     if (left) return void overs.set(need.over, left)
     overs.delete(need.over)
     return post({ over: need.over })
+  }
+  if ('part' in need) {
+    const bytes = await coming?.part(need.part)
+    return port.postMessage({ got: need.need, bytes })
   }
   const all = await library!
   if ('broken' in need) return all.broken(...need.broken)
@@ -114,12 +122,19 @@ async function ahead(bytes: number) {
 }
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
+let coming: Coming | undefined
+// Until it is known what lies in the file of the first view, nothing is read from elsewhere.
+let looked: Promise<unknown> | undefined
+let go = () => {}
+const free = new Promise<void>((done) => (go = done))
 async function look(view: string) {
   const { ok, status, body } = await fetch(view)
   if (!ok || !body) throw Error(`${status} for ${view}`)
-  const coming = await readFirst(body)
-  post({ steps: coming.steps })
-  void readEarly(coming.steps).catch(() => {})
+  coming = await readFirst(body)
+  const { steps, lies } = coming
+  post({ steps, lies })
+  for (const port of readers) port.postMessage({ first: { steps, lies } } satisfies Order)
+  void readEarly({ steps, lies }).catch(() => {})
   return coming
 }
 self.onmessage = ({ data }: MessageEvent<Ask>) => {
@@ -127,16 +142,19 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     ;({ files, readers } = data)
     for (const port of readers) port.onmessage = ({ data }: MessageEvent<Need>) => void serve(port, data)
     const { view } = data
+    // Without it, what is needed is fetched block by block.
+    if (view) {
+      looked = free
+        .then(() => look(view))
+        .catch((error) => console.warn(`No list of the first view: ${error}`))
+      void looked.then(() => coming?.whole).then(() => post({ came: true }))
+    }
     library = openLibrary((i) => (i ? fetched(files[i]) : first), {
       // Blocks stay as they are packed, for two readers that need the same one.
       keep: 48e6,
       // Without a store of its own, or with a full one, the browser's has to do.
       spans: (i, from, to) => fetched(files[i], [from, to], shelf?.open()),
       unpack: unpackSmall,
-      // Without it, what is needed is fetched block by block.
-      given: view
-        ? look(view).catch((error) => void console.warn(`No list of the first view: ${error}`))
-        : undefined,
       kept: store.then(
         (all) =>
           (shelf = all) && {
@@ -157,6 +175,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     )
     return
   }
+  if ('look' in data) return go()
   if ('first' in data) {
     const all = opened(data.first)
     begin(all)
@@ -164,11 +183,17 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return post({ opened: copy }, [copy.buffer])
   }
   if ('ahead' in data) {
-    // The first view is there. What it did not ask for need not be held.
-    for (const port of readers) port.postMessage({ late: true } satisfies Order)
-    return void ahead(data.ahead).catch(() => {})
+    // The first view is there. What it did not ask for need not be held. On a slow line somebody
+    // may walk before all of its file is there. Then the rest comes first, and nothing twice.
+    const { ahead: bytes } = data
+    void Promise.resolve(coming?.whole).then(() => {
+      coming = undefined
+      for (const port of readers) port.postMessage({ late: true } satisfies Order)
+      return ahead(bytes).catch(() => {})
+    })
+    return
   }
-  if ('known' in data) return void readEarly(data.known).catch(() => {})
+  if ('known' in data) return void readEarly({ steps: data.known }).catch(() => {})
   if ('shape' in data && !('id' in data)) return mixing(data)
   const { id, by } = data
   if ('step' in data) {
@@ -199,22 +224,33 @@ function mixing({ where, ...ask }: Mixing & { where?: Where }) {
     () => {},
   )
 }
-/** Has steps read before the page asks for them, which it does only once the scene stands. */
-async function readEarly(steps: Steps) {
+/**
+ * Has steps read before the page asks for them, which it does only once the scene stands. Those
+ * that come first are read first, or all would wait for some at the end of the file.
+ */
+async function readEarly({ steps, lies }: Known) {
   const shares: [where: Where, steps: number[]][][] = readers.map(() => [])
+  const inTurn: [part: number, where: Where, step: number][] = []
   for (const where of (await library!).all()) {
     const some = steps.get(where[0])
     if (!some) continue
+    const { part } = lies?.get(where[0]) ?? {}
+    if (part) {
+      some.forEach((step, i) => inTurn.push([part[i], where, step]))
+      continue
+    }
     const each: number[][] = readers.map(() => [])
     for (const step of some) each[readerOf(where, step)].push(step)
     each.forEach((steps, i) => steps.length && shares[i].push([where, steps]))
   }
+  inTurn.sort(([a], [b]) => a - b)
+  for (const [, where, step] of inTurn) shares[readerOf(where, step)].push([where, [step]])
   shares.forEach((early, i) => early.length && readers[i].postMessage({ early } satisfies Order))
 }
 const bring = (id: number, shape: number, step: number) =>
   new Promise<void>((done) => {
     under.set(id, done)
-    void library!.then(
+    void Promise.all([library!, looked]).then(
       () => {
         const where = places.get(shape)!
         readers[readerOf(where, step)].postMessage({ read: id, shape, where, step } satisfies Order)

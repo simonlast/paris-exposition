@@ -261,6 +261,24 @@ test('A view that does not fit ends the same, whichever way it was come to', asy
   assert.equal(ends.size, 1, [...ends].join())
 })
 
+test('What comes first is asked for first', async () => {
+  const before = await row(64 * 2 ** 20)
+  for (let i = 0; i < 40; i++) before.look(3)
+  const [{ steps }] = before.store.present()
+  assert.ok(steps.length > 2)
+  const { store } = await row(64 * 2 ** 20)
+  const [{ shape }] = store.present()
+  const asked = []
+  const { read } = shape
+  shape.read = (step, by) => (asked.push(step), read(step, by))
+  // The last step comes first.
+  const comes = steps.map((_, i) => steps.length - i)
+  const only = (list) => (one) => (one === shape ? list : undefined)
+  store.bring(only(steps), false, only(comes))
+  while (store.waits()) store.load(1e9)
+  assert.deepEqual(asked, steps.toReversed())
+})
+
 test('What a view had can be brought before anyone looks, and then nothing is missed', async () => {
   const before = await row(64 * 2 ** 20)
   for (let i = 0; i < 40; i++) before.look(3)

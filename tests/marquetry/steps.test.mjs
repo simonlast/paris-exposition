@@ -3,6 +3,7 @@ import test from 'node:test'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import * as T from 'three'
 import { reader, readPieces } from '../../src/marquetry/file.ts'
+import { readFirst, writeFirst } from '../../src/marquetry/first.ts'
 import { blockSize, layOut, markOf, openLibrary } from '../../src/marquetry/library.ts'
 import { unpacked } from '../../src/marquetry/packed.ts'
 import { prepare } from '../../src/marquetry/ready.ts'
@@ -30,7 +31,7 @@ const blocks = plain
 const unpack = async (bytes) => new Uint8Array(gunzipSync(bytes))
 
 /** A library whose steps are read by `many`, as the workers do it. `spoil` changes a block that comes. */
-async function apart(many, packs, spoil = (bytes) => bytes) {
+async function apart(many, packs, spoil = (bytes) => bytes, part = () => undefined) {
   const first = new Uint8Array(
     Buffer.concat(laid.begin(blocks.map((some) => some.map((b) => b.length)))),
   )
@@ -46,6 +47,7 @@ async function apart(many, packs, spoil = (bytes) => bytes) {
     }),
   })
   const waiting = new Map()
+  const asked = []
   let under = 0
   const over = [],
     mixed = []
@@ -55,6 +57,8 @@ async function apart(many, packs, spoil = (bytes) => bytes) {
         if ('read' in need) return void under--
         if ('over' in need) return void over.push(need.over)
         if ('broken' in need) return library.broken(...need.broken)
+        asked.push(need)
+        if ('part' in need) return obey({ got: need.need, bytes: await part(need.part) })
         const bytes =
           'head' in need
             ? new Uint8Array(library.at(need.head).head.buffer)
@@ -79,7 +83,7 @@ async function apart(many, packs, spoil = (bytes) => bytes) {
       waiting.set(ids, done)
       readers[readerOf(where, step)]({ read: ids++, shape, where, step })
     })
-  return { library, readers, readerOf, read, over, mixed, under: () => under }
+  return { library, readers, readerOf, read, over, mixed, asked, under: () => under }
 }
 const stepsOf = ({ library }) =>
   library.all().flatMap((where) => {
@@ -206,4 +210,33 @@ test('Every reader of a shape knows what its corners mix', async () => {
   }
   // The same shape under another name has none.
   assert.equal((await all.read(where, 0, 8))[0].mix, undefined)
+})
+
+test('What the first view needs comes from its one file, and else from the library', async () => {
+  const pieces = (got) => got.map(({ rows, corner }) => [Buffer.from(rows), Buffer.from(corner)])
+  const right = await apart(1, false)
+  const { library } = right
+  const where = library.all().at(-1)
+  const { head, source } = library.at(where)
+  const { at, begin } = readPieces(head)
+  const wanted = [...begin.keys()]
+    .slice(0, -1)
+    .filter((s) => library.blocksOf(where, at[begin[s]], at[begin[s + 1]]).length)
+  assert.ok(wanted.length > 20)
+  const some = new Map([[where[0], wanted]])
+  const cuttings = []
+  for (const step of wanted.toReversed())
+    cuttings.push({ where: where[0], step, bytes: await source(at[begin[step]], at[begin[step + 1]]) })
+  const file = writeFirst(some, cuttings, (bytes) => gzipSync(bytes))
+  for (const breaks of [false, true]) {
+    const all = await readFirst(new Blob([breaks ? file.slice(0, file.length / 2) : file]).stream())
+    const mine = await apart(2, false, undefined, all.part)
+    for (const one of mine.readers) one({ first: all })
+    for (const step of wanted)
+      assert.deepEqual(pieces(await mine.read(where, step)), pieces(await right.read(where, step)))
+    assert.equal(
+      mine.asked.some((need) => 'block' in need),
+      breaks,
+    )
+  }
 })
