@@ -182,7 +182,7 @@ jobs:
             mv .test/light/$one.gz .test/light/$name
             echo "$one $name"
           done
-          bash tools/publish/light.sh .test/light
+          bash tools/publish/light.sh .test/light surfaces
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
