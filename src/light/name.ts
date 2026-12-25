@@ -23,6 +23,10 @@ export const crownsFile =
     : `./light/surfaces/${surfacesName}/crowns.gz`
 /** Whether the walk's light was traced ahead, whichever way it is kept. */
 export const lightKept = !!(fineName || surfacesName)
+/** For trials: ?truth=NAME lays light on the walk that was traced for every dot of the view from one place
+ * (tools/light/surfaces/truth.py), as photographs have it. */
+export const truth =
+  typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('truth')
 /** For trials: ?pages=16384 gives its pictures more room on the card than visitors get (src/marquetry/coats.ts). */
 export const lightPages =
   typeof location === 'undefined'
