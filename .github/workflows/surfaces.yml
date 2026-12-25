@@ -229,11 +229,13 @@ jobs:
     if: always() && contains(github.event.head_commit.message, '[look at surfaces') && (needs.cut.result == 'success' || needs.cut.result == 'skipped')
     strategy:
       fail-fast: false
+      # Tracing goes first.
+      max-parallel: 4
       matrix:
-        part: [0, 1, 2]
-    # Two kinds, as one may be short.
-    runs-on: ${{ matrix.part == 1 && 'macos-15' || 'macos-26' }}
-    timeout-minutes: 90
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    # In software, some ten minutes for a picture. The whole fair is more than the card of a hosted Mac holds.
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -241,7 +243,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
-      - run: npx playwright install chromium
+      - run: npx playwright install --with-deps chromium
+      - run: sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
       - id: cut
         run: |
           echo "run=$(sed -n 's/.*\[look at surfaces.* run \([0-9]*\) cut them\].*/\1/p' <<< "$TOLD")" >> $GITHUB_OUTPUT
@@ -263,9 +266,10 @@ jobs:
           github-token: ${{ github.token }}
       - run: |
           many=$(sed -n 's/.*\[look at surfaces \([0-9][0-9]*\).*/\1/p' <<< "$TOLD")
-          node tools/light/surfaces/look.mjs .test/look --gpu --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42} --surfaces=${{ steps.cut.outputs.light && 'try' || 'fair' }}
+          export CHROME=$(node -p "require('playwright').chromium.executablePath()")
+          node tools/light/surfaces/look.mjs .test/look --new --part=${{ matrix.part }}/${{ strategy.job-total }} --places=${many:-42} --surfaces=${{ steps.cut.outputs.light && 'try' || 'fair' }}
         env:
-          # The shapes and shadows as the job before has them, though a Mac would name them otherwise.
+          # The shapes and shadows as the job before has them.
           LIBRARY: near
           CI: ''
           TOLD: ${{ github.event.head_commit.message }}

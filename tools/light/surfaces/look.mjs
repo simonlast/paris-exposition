@@ -1,6 +1,6 @@
 // Draws random places at eye height with the light of the surfaces and with today's, one beside the other in
 // name, to look for dark patches and hard edges that chosen views miss.
-//   node tools/light/surfaces/look.mjs <folder> [--gpu] [--part=0/3] [--places=42] [--seed=7] [--surfaces=fair]
+//   node tools/light/surfaces/look.mjs <folder> [--gpu | --new] [--part=0/3] [--places=42] [--seed=7] [--surfaces=fair]
 // Each place gives NN-new.jpg and NN-today.jpg, and places.json tells where it is.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -34,34 +34,20 @@ for (const [name, query] of [
   ['today', '&surfaces='],
 ]) {
   const view = (one) => ({ ...one, walk: true, aspect: 1.6, rest: 60 })
-  const open = async () => {
-    const stage = await openStage({
-      width: long + 100,
-      height: 900,
-      gpu: args.includes('--gpu'),
-      asSite: true,
-      query,
-    })
-    // An import that fails names only the first file of all, so the one at fault is told here.
-    stage.page.on('response', (r) => r.status() >= 400 && console.warn(r.status(), r.url()))
-    stage.page.on('requestfailed', (r) => console.warn(r.failure()?.errorText, r.url()))
-    try {
-      await stage.page.evaluate(async (first) => {
-        const { start } = await import('/tools/locatePage.js')
-        window.locate = await start(window.view, first)
-      }, view(mine[0]))
-      return stage
-    } catch (e) {
-      await stage.close()
-      throw e
-    }
-  }
-  // On a new machine the shapes that open the fair are made while the page asks for them, which takes
-  // some five minutes, and a browser waits no longer. The second time they are there.
-  const { page, close } = await open().catch((e) => {
-    console.warn('Once more, as the page did not open:', e.message)
-    return open()
+  const { page, close } = await openStage({
+    width: long + 100,
+    height: 900,
+    gpu: args.includes('--gpu'),
+    asSite: true,
+    query,
   })
+  // An import that fails names only the first file of all, so the one at fault is told here.
+  page.on('response', (r) => r.status() >= 400 && console.warn(r.status(), r.url()))
+  page.on('requestfailed', (r) => console.warn(r.failure()?.errorText, r.url()))
+  await page.evaluate(async (first) => {
+    const { start } = await import('/tools/locatePage.js')
+    window.locate = await start(window.view, first)
+  }, view(mine[0]))
   for (const one of mine) {
     const { picture } = await page.evaluate(([v, l]) => window.locate(v, l), [view(one), long])
     writeFileSync(join(folder, `${one.name}-${name}.jpg`), Buffer.from(picture.split(',')[1], 'base64'))
