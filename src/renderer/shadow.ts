@@ -937,25 +937,9 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
       }
       return light/float(SUN_TAPS);
     #else
-      // Plain shade is a large part of a picture. Each read on a corner between four dots of the
-      // map weighs all four, so 21 of them side by side miss none under the disc, and tell
-      // whether there is anything to weigh. Sixteen of the spiral missed small gaps between
-      // leaves, and the fleck of dim light that such a gap throws, a round picture of the sun,
-      // came out as a rosette. A disc wider than the 21 is always weighed in full.
-      bool sure=length(along.xy)<.3*r.x;
-      if(sure&&r.x*size.x<4.5){
-        vec2 mid=floor(s.xy*size+.5)/size-s.xy;
-        float met=0.;
-        for(int i=-2;i<=2;i++)for(int l=-2;l<=2;l++){
-          if(i*i+l*l==8)continue;
-          vec2 off=mid+2.*vec2(float(i),float(l))/size;
-          met+=texture(map,vec3(s.xy+off,s.z+dot(slope,off)));
-        }
-        if(met<.01)return 0.;
-        if(met>20.99)return 1.;
-      }
-      // A spiral of 48, every third first. Where the samples run along the ground these tell
-      // whether it is plain shade, if the rings met no sun either. Elsewhere two in three have to
+      // A spiral of 48, every third first. In plain shade, where the rings met no sun either,
+      // these are enough. A small gap between leaves falls through between them, and the fleck
+      // of dim light that it throws would end in steps. So elsewhere two in three have to
       // agree. In the soft rim all are taken, or a gap the size of a hand falls apart into a
       // rosette of dots.
       for(int turn=0;turn<3;turn++){
@@ -969,7 +953,7 @@ ${throughGlass()}  uniform highp sampler2DShadow siteMap;
           k=k*.60847+vec2(-k.y,k.x)*.79358;
         }
         float met=float(16*turn+16);
-        if(!sure&&(turn==1||ringSun<.01)&&(light<.01||light>met-.01))return light/met;
+        if((turn==1||ringSun<.01)&&(light<.01||light>met-.01))return light/met;
       }
       return light/48.;
     #endif
