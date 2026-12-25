@@ -176,10 +176,8 @@ def ask(i):
         wants = copy_points(shape, copy, own, out)
         middle = out.groups
         tiles, numbers = tile_points(shape, copy, SQUARE, out)
-        if len(own) or any(t[-1] for t in tiles):
+        if len(own) or tiles:
             copies.append((int(copy), before, wants.astype('u1'), middle, tiles, numbers))
-        elif tiles:
-            raise ValueError('Tiles that are nobody\'s own')
     if not copies:
         return
     about = dict(shape=i, copies=copies)

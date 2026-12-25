@@ -10,6 +10,8 @@ KINDS = dict(
 )
 # Leaves, grass and water are lit by other means, and what they are drawn with asks for no samples.
 OTHERS = {'leaf'}
+# As metres and copies.
+SMALL, MANY = 1.5, 20_000
 
 
 def shapes(path):
@@ -39,6 +41,10 @@ def shapes(path):
         one['M'] = np.concatenate([one['M'], *extra.get(i, [])])
         # How many metres one is along each axis, in the largest copy.
         one['size'] = np.maximum(np.linalg.norm(one['M'][:, :3, :3], axis=2).max(0), 1e-6)
+        # Plants of the beds stand there by tens of thousands, and like leaves and grass they are lit by other means.
+        high = np.linalg.norm(one['P'].max(0) - one['P'].min(0)) * np.median(np.linalg.norm(one['M'][:, :3, :3], axis=2).max(1))
+        if len(one['M']) > MANY and high < SMALL:
+            continue
         yield one
 
 

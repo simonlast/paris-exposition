@@ -1,7 +1,7 @@
 name: Trace the light of the surfaces
 # The light that every surface of the fair keeps (docs/light-on-surfaces.md), square by square on some
 # free Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
-# named below starts it. Twelve at once, so that a release still finds a free one. The artifact
+# named below starts it; [lay out surfaces] only makes the scene and tells how large it all is. Twelve at once, so that a release still finds a free one. The artifact
 # "surfaces-light" then holds the files that the page loads.
 on:
   push:
@@ -15,7 +15,7 @@ env:
   PACKAGES: numpy scipy numba mitsuba==3.10.0 pyoidn
 jobs:
   scene:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces]') || contains(github.event.head_commit.message, '[lay out surfaces]')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     outputs:
@@ -52,6 +52,7 @@ jobs:
           overwrite: true
   trace:
     needs: scene
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces]')
     strategy:
       # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
       fail-fast: false
