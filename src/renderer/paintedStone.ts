@@ -16,16 +16,16 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
     s.uniforms.stoneScans = { value: stone }
     s.uniforms.wear = { value: wear }
     s.vertexShader =
-      `varying vec3 vWorld;${jointed ? 'attribute vec4 seams; varying vec4 vSeams;' : ''}\n` +
+      `varying vec3 vWorld;${jointed ? 'attribute vec4 seams; varying vec4 vSeams; varying vec3 vFace;' : ''}\n` +
       s.vertexShader.replace(
         '#include <project_vertex>',
         `vWorld=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
-        ${jointed ? 'vSeams=seams;' : ''}
+        ${jointed ? 'vSeams=seams; vFace=normalMatrix*(mat3(instanceMatrix)*vec3(seams.x,0.,seams.z));' : ''}
         #include <project_vertex>`,
       )
     s.fragmentShader =
       `uniform sampler2D stoneScans,wear; varying vec3 vWorld;
-      ${jointed ? 'varying vec4 vSeams;' : ''}
+      ${jointed ? 'varying vec4 vSeams; varying vec3 vFace; float melted=0.;' : ''}
       ${scanGLSL}
       vec3 grainBump; float grainDull;\n` +
       s.fragmentShader
@@ -46,6 +46,16 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
               smoothstep(.16,.45,max(length(wx),length(wy))/${coursed.tall.toFixed(3)}));`
                 : ''
             }
+            ${
+              jointed
+                ? `// Raised strips finer than a dot: their mean light, and the face of the wall.
+            if(vSeams.w>50.){
+              melted=smoothstep(.12,.4,max(length(wx),length(wy))/vSeams.y);
+              diffuseColor.rgb*=mix(1.,(vSeams.w-100.)/max(.01,dot(vColor.rgb,vec3(.2126,.7152,.0722))),melted);
+              out_=normalize(mix(out_,normalize(vFace)*mat3(viewMatrix),melted));
+            }`
+                : ''
+            }
             float gap=0.,own=0.,hollow=0.; vec3 carved=vec3(0.);
             ${
               jointed
@@ -59,7 +69,7 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
               float seen=1.-smoothstep(.22,.5,pw/min(wide.x,wide.y));
               carved=-(normalize(cross(vec3(0.,1.,0.),out_))*sin(turn.x)*crest.y+vec3(0.,1.,0.)*sin(turn.y)*crest.x)*.62*seen;
               hollow=mix(.30,1.-crest.x*crest.y,seen);
-            }else{
+            }else if(vSeams.w<50.){
             vec2 piece=floor(vSeams.xz),near_=abs(fract(vSeams.xz-.5)-.5)*vSeams.yw;
             // No joint is even: it widens where the lips have crumbled.
             float crumb=textureGrad(stoneScans,vWorld.xz*1.3+vWorld.y*vec2(1.3,.9),wx.xz*1.3,wy.xz*1.3).g;
@@ -89,6 +99,7 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
         .replace(
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
+          ${jointed ? 'if(melted>0.) normal=normalize(mix(normal,normalize(vFace),melted));' : ''}
           normal=normalize(normal+mat3(viewMatrix)*grainBump);`,
         )
         .replace(

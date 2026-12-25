@@ -6,7 +6,7 @@ others 21.8. A pool wants 54 passes through the fair, each a sixth of a side, an
 ## Worked
 
 - **The pictures are taken once and shipped.** Nothing round a pool moves, and
-  who walks always has the same daylight. A hosted Mac draws the nine sides of each pool
+  who walks always has the same daylight. GitHub's machines draw the nine sides of each pool
   (`tools/makePools.mjs`, `.github/workflows/pools.yml`) and keeps two pictures: the light, and how far
   away everything is. They lie beside the shapes, and `src/baked/pools.json` names them. A walk past a
   pool draws nothing for it any more.

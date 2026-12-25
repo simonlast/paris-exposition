@@ -100,7 +100,9 @@ function plate(path: P2[], y: number, paint: number, down = false) {
 }
 // Narrow upright strips between thin pale fillets that stand out from them. The plates
 // show no level joints. `at` gives the place for a distance along the wall, a height and
-// how far out it stands.
+// how far out it stands. From where a strip is finer than a dot of the picture, the shader puts
+// their mean light and the face of the wall in place of strips and fillets, or the wall would
+// shimmer in arcs. `seams` tells it both (src/renderer/paintedStone.ts).
 function bond(
   at: (q: number, y: number, out: number) => [number, number, number],
   count: number,
@@ -112,6 +114,7 @@ function bond(
     proud = 0.011,
     pale = 0xf4f1ec,
     parts: T.BufferGeometry[] = []
+  const foot = (tone: number, y: number) => mix(tone, 0x8f887b, 0.25 * ease(0.5, 0, y))
   const patch = (
     [q0, o0]: [number, number],
     [q1, o1]: [number, number],
@@ -138,16 +141,29 @@ function bond(
       )
   }
   const rows = [0, 0.5, high].filter((y) => y <= high)
+  const share = fillet / pitch
+  const light = (tone: number) => {
+    const { r, g, b } = new T.Color(tone)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const stone = mix(0xd0cabf, 0xc9c3b7, 0.5)
+  const mean = (y: number) => share * light(pale) + (1 - share) * light(foot(stone, y))
   for (let i = 0; i < count; i++) {
-    const q = i * pitch
+    const q = i * pitch,
+      from = parts.length
     const own = mix(0xd0cabf, 0xc9c3b7, noise(i * 5.3, 2.2))
-    patch([q + fillet, 0], [q + pitch, 0], (y) => mix(own, 0x8f887b, 0.25 * ease(0.5, 0, y)), rows)
+    patch([q + fillet, 0], [q + pitch, 0], (y) => foot(own, y), rows)
     for (const [a, b] of [
       [0, 0.003],
       [0.003, fillet - 0.003],
       [fillet - 0.003, fillet],
     ])
-      patch([q + a, a ? proud : 0], [q + b, b < fillet ? proud : 0], () => pale, [0, high])
+      patch([q + a, a ? proud : 0], [q + b, b < fillet ? proud : 0], () => pale, rows)
+    const [a, b] = [at(q, 0, 0), at(q + pitch, 0, 0)],
+      out = at(q + pitch / 2, 0, 1)
+    const n = new T.Vector2(b[2] - a[2], a[0] - b[0]).normalize()
+    if (n.x * (out[0] - a[0]) + n.y * (out[2] - a[2]) < 0) n.negate()
+    for (const part of parts.slice(from)) jointed(part, ([, y]) => [n.x, pitch, n.y, 100 + mean(y)])
   }
   return fuse(...parts)
 }
