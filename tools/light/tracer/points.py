@@ -2,8 +2,8 @@
 
     python3 tools/light/tracer/points.py <in.npz> <out.npz> [--rays=256] [--seed=0]
 
-In: `position` and `normal`, on the true faces, and `tangent` if the frame matters. Points within some
-sixty metres go together. Out, for each point and with the colours of src/look.ts still to be laid on:
+In: `position` and `normal`, on the true faces, `tangent` if the frame matters, and `rays` if points need
+rays of a number of their own (use few different numbers). Points within some sixty metres go together. Out, for each point and with the colours of src/look.ts still to be laid on:
   sky, sun        what arrives from the sky and lamps, and thrown back from the sun, as four weights in the
                   frame of the point: 1, x (tangent), y (bitangent), z (normal). Each is a mean over
                   directions spread by the cosine, so the first is the light on a plain matt face.
@@ -43,12 +43,14 @@ def main(source, target):
     solid, panes, store = fair.load(middle, near=30 + reach, mid=120 + reach, whole=120 + reach)
     walk = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', SAY]))
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(0.2666))
-    rays, seed = int(photo.option('rays', 256)), int(photo.option('seed', 0))
+    seed = int(photo.option('seed', 0))
+    rays = given['rays'].astype('i4') if 'rays' in given else np.full(len(P), int(photo.option('rays', 256)))
     # Neighbours together, so that rays that lie side by side go the same way.
-    order = np.lexsort(np.floor(P / 2).T)
+    order = np.lexsort((*np.floor(P / 2).T, rays))
     parts = []
-    for k in np.array_split(order, max(1, len(P) // 1_000_000)):
-        parts.append(light.gather(at, P[k], N[k], np.zeros((len(k), 3), 'f4'), rays, seed, basis=True))
+    for some in np.split(order, np.flatnonzero(np.diff(rays[order])) + 1):
+        for k in np.array_split(some, max(1, len(some) // 1_000_000)):
+            parts.append(light.gather(at, P[k], N[k], np.zeros((len(k), 3), 'f4'), int(rays[k[0]]), seed, basis=True))
     back = np.argsort(order)
     join = lambda pick: np.concatenate([pick(*p) for p in parts])[back]
     weights = join(lambda out, w: w)
@@ -71,7 +73,7 @@ def main(source, target):
         target, sky=weights[:, 0], sun=weights[:, 1], seen=np.clip(seen, 0, 1).astype('f4'), tangent=T, bitangent=B,
         stray=join(lambda out, w: np.stack(out[3:], 1)), rays=rays, seed=seed,
     )
-    print(len(P), f'points, {rays} rays, {time.time() - start:.0f} s')
+    print(len(P), f'points, {rays.mean():.0f} rays, {time.time() - start:.0f} s')
 
 
 if __name__ == '__main__':
