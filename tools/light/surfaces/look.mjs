@@ -33,18 +33,32 @@ for (const [name, query] of [
   ['new', '&surfaces=' + option('surfaces', 'fair')],
   ['today', '&surfaces='],
 ]) {
-  const { page, close } = await openStage({
-    width: long + 100,
-    height: 900,
-    gpu: args.includes('--gpu'),
-    asSite: true,
-    query,
-  })
   const view = (one) => ({ ...one, walk: true, aspect: 1.6, rest: 60 })
-  await page.evaluate(async (first) => {
-    const { start } = await import('/tools/locatePage.js')
-    window.locate = await start(window.view, first)
-  }, view(mine[0]))
+  const open = async () => {
+    const stage = await openStage({
+      width: long + 100,
+      height: 900,
+      gpu: args.includes('--gpu'),
+      asSite: true,
+      query,
+    })
+    try {
+      await stage.page.evaluate(async (first) => {
+        const { start } = await import('/tools/locatePage.js')
+        window.locate = await start(window.view, first)
+      }, view(mine[0]))
+      return stage
+    } catch (e) {
+      await stage.close()
+      throw e
+    }
+  }
+  // On a new machine Vite may find a package while the page loads, and what it gave before then is
+  // void. The second time it knows them all.
+  const { page, close } = await open().catch((e) => {
+    console.warn('Once more, as the page did not open:', e.message)
+    return open()
+  })
   for (const one of mine) {
     const { picture } = await page.evaluate(([v, l]) => window.locate(v, l), [view(one), long])
     writeFileSync(join(folder, `${one.name}-${name}.jpg`), Buffer.from(picture.split(',')[1], 'base64'))
