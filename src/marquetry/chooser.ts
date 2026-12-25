@@ -1646,6 +1646,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       triangles: 0,
       // With `bare`, how many of them showed in the frame before.
       showing: 0,
+      /** Those of them that are finished at their corners. */
+      small: 0,
       // How many there were before those that make no dot were left out.
       offered: 0,
       // Of these many went into the picture that tells what is hidden.
@@ -1705,12 +1707,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
             offered: got[3] / 3,
             triangles: 0,
           })
-          const showing = lists.shows ? 5 * most : 0
+          const showing = lists.shows ? 10 * most : 0
           // What is drawn in the first go, and in the second.
-          const drawn = got.subarray(got.length - 5 * most - 2 * showing)
-          told.showing = 0
+          const drawn = got.subarray(got.length - showing - (showing ? 10 : 5) * most)
+          told.showing = told.small = 0
           if (showing)
-            for (let g = 0; g < groups; g++) told.showing += got[got.length - showing + 5 * g] / 3
+            for (let g = 0; g < groups; g++) {
+              const at = got.length - showing + 5 * g
+              told.small += got[at + 5 * most] / 3
+              told.showing += (got[at] + got[at + 5 * most]) / 3
+            }
           for (let g = 0; g < groups; g++)
             told.triangles += (told.counts[g] = drawn[5 * g] + (showing && drawn[5 * (most + g)])) / 3
           enough(got, lists)
@@ -1857,20 +1863,20 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         // Read once all of it has been chosen.
         const listen = (encoder: GPUCommandEncoder) => {
           const back = card.stock.buffer(
-            (before ? 2 : 1) * tallySize + (shows ? 60 : 20) * most,
+            (before ? 2 : 1) * tallySize + (shows ? 80 : 20) * most,
             COPY_DST | MAP_READ,
           )
           encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
           if (before) encoder.copyBufferToBuffer(before.tally, 0, back, tallySize, tallySize)
-          const end = back.size - 20 * most
+          const end = back.size - (shows ? 40 : 20) * most
           encoder.copyBufferToBuffer(
             lists.draws,
             0,
             back,
-            end - lists.draws.size + 20 * most * +!shows,
+            shows ? end - lists.draws.size : end,
             lists.draws.size,
           )
-          if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, end, 20 * most)
+          if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, end, 40 * most)
           card.after(() => answer(back, at, rank))
           if (remembers) remember(encoder)
         }

@@ -40,7 +40,7 @@ const planning = /* wgsl */ `${shared}
   for(var g=0u;g<${2 * most}u;g++){
     sums[g]=at;
     if(draws[5u*g+4u]>0u){at+=(draws[5u*g]/3u+${block - 1}u)/${block}u;}
-    if(g<${most}u){less[5u*g]=0u;less[5u*g+1u]=1u;less[5u*g+2u]=0u;less[5u*g+3u]=0u;less[5u*g+4u]=0u;}
+    less[5u*g]=0u;less[5u*g+1u]=1u;less[5u*g+2u]=0u;less[5u*g+3u]=0u;less[5u*g+4u]=0u;
   }
   sums[${2 * most}u]=at;
   args[0]=min(at,1024u);args[1]=(at+1023u)/1024u;args[2]=1u;
@@ -50,35 +50,49 @@ const placing = /* wgsl */ `
 @group(0) @binding(0) var<storage,read_write> less:array<u32>;
 @compute @workgroup_size(1) fn main(){
   var at=0u;
-  for(var g=0u;g<${most}u;g++){let n=less[5u*g];less[5u*g]=0u;less[5u*g+2u]=at;at+=n;}
+  for(var g=0u;g<${2 * most}u;g++){let n=less[5u*g];less[5u*g]=0u;less[5u*g+2u]=at;at+=n;}
 }`
+// A triangle that fills four dots side by side is wide. Any other touches more blocks of dots
+// than it is worth, and may be finished at its corners (corners.ts). Which are wide stands in the
+// second half of the bits.
 const marking = (samples: number) => /* wgsl */ `
 @group(0) @binding(0) var names:${samples > 1 ? 'texture_multisampled_2d<u32>' : 'texture_2d<u32>'};
 @group(0) @binding(1) var<storage,read_write> bits:array<atomic<u32>>;
+fn nameAt(at:vec2u,s:u32)->u32{
+  if(any(at>=textureDimensions(names))){return 0u;}
+  let two=textureLoad(names,at,${samples > 1 ? 's' : '0'}).xy;
+  return two.x|(two.y<<16u);
+}
 @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) at:vec3u){
   if(any(at.xy>=textureDimensions(names))){return;}
-  var last=0u;
+  var last=0u;var other=false;
   for(var s=0u;s<${samples}u;s++){
-    let two=textureLoad(names,at.xy,${samples > 1 ? 's' : '0'}).xy;
-    let name=two.x|(two.y<<16u);
+    let name=nameAt(at.xy,s);
+    other=other||(s>0u&&name!=last);
     if(name==0u||name==last){continue;}
     last=name;
     let word=(name-1u)>>5u;let bit=1u<<((name-1u)&31u);
     if((atomicLoad(&bits[word])&bit)==0u){atomicOr(&bits[word],bit);}
   }
+  if(last==0u||other){return;}
+  let word=((last-1u)>>5u)+arrayLength(&bits)/2u;let bit=1u<<((last-1u)&31u);
+  if((atomicLoad(&bits[word])&bit)==0u&&nameAt(at.xy+vec2u(1u,0u),0u)==last&&nameAt(at.xy+vec2u(0u,1u),0u)==last&&nameAt(at.xy+1u,0u)==last){
+    atomicOr(&bits[word],bit);
+  }
 }`
 // The kept ones of each group lie one after the other in a list that is only as long as it
-// has to be. So they are counted first, and `placing` gives each group its room.
+// has to be. So they are counted first, and `placing` gives each group its room. A group that can
+// be finished at its corners has a second list, for all that is not wide.
 const gathering = /* wgsl */ `${shared.replace('read_write> sums', 'read> sums').replace('read_write> args', 'read> bits')}
 @group(0) @binding(3) var<storage,read_write> less:array<atomic<u32>>;
 @group(0) @binding(4) var<storage,read> list:array<u32>;
 @group(0) @binding(5) var<storage,read_write> out:array<u32>;
 @group(0) @binding(6) var slots:texture_2d<f32>;
 @group(0) @binding(7) var held:texture_2d<u32>;
-var<workgroup> kept:array<atomic<u32>,${block / 32}>;
+var<workgroup> kept:array<atomic<u32>,${block / 16}>;
 // The first triangle, how many, and the group.
 var<workgroup> given:vec4u;
-var<workgroup> begin:u32;
+var<workgroup> begin:vec2u;
 fn cornerOf(i:u32)->u32{
   let entry=list[i/${blockOf}u];
   let slot=entry>>${blockBits}u;
@@ -88,7 +102,7 @@ fn cornerOf(i:u32)->u32{
   let wide=textureDimensions(held).x;
   return (slot<<${own}u)|((textureLoad(held,vec2u(at%wide,at/wide),0)[(c>>1u)&3u]>>(16u*(c&1u)))&65535u);
 }
-fn count(k:u32,at:vec3u)->u32{
+fn count(k:u32,at:vec3u)->vec2u{
   if(k==0u){
     let b=at.x+at.y*1024u;
     if(b<sums[${2 * most}u]){
@@ -99,38 +113,44 @@ fn count(k:u32,at:vec3u)->u32{
     }
   }
   let task=workgroupUniformLoad(&given);
+  let two=((sums[${2 * most + 1}u+(task.z>>5u)]>>(task.z&31u))&1u)>0u;
   for(var t=k;t<task.y;t+=64u){
     let i=task.x+t;
-    if(((bits[i>>5u]>>(i&31u))&1u)>0u){atomicOr(&kept[t>>5u],1u<<(t&31u));}
+    if(((bits[i>>5u]>>(i&31u))&1u)==0u){continue;}
+    let small=two&&((bits[(i>>5u)+arrayLength(&bits)/2u]>>(i&31u))&1u)==0u;
+    atomicOr(&kept[(t>>5u)+select(0u,${block / 32}u,small)],1u<<(t&31u));
   }
   workgroupBarrier();
-  var n=0u;
-  if(k==0u){for(var i=0u;i<${block / 32}u;i++){n+=3u*countOneBits(atomicLoad(&kept[i]));}}
+  var n=vec2u(0u);
+  if(k==0u){for(var i=0u;i<${block / 16}u;i++){n[i/${block / 32}u]+=3u*countOneBits(atomicLoad(&kept[i]));}}
   return n;
 }
 @compute @workgroup_size(64) fn some(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
   let n=count(k,at);
-  if(n>0u){atomicAdd(&less[5u*given.z],n);}
+  for(var h=0u;h<2u;h++){if(n[h]>0u){atomicAdd(&less[5u*(given.z+h*${most}u)],n[h]);}}
 }
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) at:vec3u){
   let n=count(k,at);
   if(k==0u){
-    begin=0xffffffffu;
-    if(n>0u){
-      let to=atomicLoad(&less[5u*given.z+2u])+atomicAdd(&less[5u*given.z],n);
-      if(to+n<=arrayLength(&out)){begin=to;}
+    for(var h=0u;h<2u;h++){
+      begin[h]=0xffffffffu;
+      let g=given.z+h*${most}u;
+      if(n[h]>0u){
+        let to=atomicLoad(&less[5u*g+2u])+atomicAdd(&less[5u*g],n[h]);
+        if(to+n[h]<=arrayLength(&out)){begin[h]=to;}
+      }
     }
   }
   let first=workgroupUniformLoad(&begin);
   let task=workgroupUniformLoad(&given);
-  if(first==0xffffffffu){return;}
-  for(var t=k;t<task.y;t+=64u){
-    let word=atomicLoad(&kept[t>>5u]);let bit=1u<<(t&31u);
+  if(all(first==vec2u(0xffffffffu))){return;}
+  for(var h=0u;h<2u;h++){if(first[h]==0xffffffffu){continue;}let from_=h*${block / 32}u;for(var t=k;t<task.y;t+=64u){
+    let word=atomicLoad(&kept[from_+(t>>5u)]);let bit=1u<<(t&31u);
     if((word&bit)==0u){continue;}
     var n=countOneBits(word&(bit-1u));
-    for(var i=0u;i<(t>>5u);i++){n+=countOneBits(atomicLoad(&kept[i]));}
-    for(var i=0u;i<3u;i++){out[first+3u*n+i]=cornerOf(3u*(task.x+t)+i);}
-  }
+    for(var i=0u;i<(t>>5u);i++){n+=countOneBits(atomicLoad(&kept[from_+i]));}
+    for(var i=0u;i<3u;i++){out[first[h]+3u*n+i]=cornerOf(3u*(task.x+t)+i);}
+  }}
 }`
 
 // What the bare draws write: the number of the triangle among all in the list, from 1 on, in
@@ -463,9 +483,9 @@ export type Names = ReturnType<typeof namesOn>
 export function showsOf(device: GPUDevice, names: Names, after: (then: () => void) => void) {
   const { STORAGE, INDEX, INDIRECT, COPY_DST, COPY_SRC } = GPUBufferUsage
   const make = (size: number, usage: number) => device.createBuffer({ size, usage })
-  const sums = make(4 * (2 * most + 1), STORAGE),
+  const sums = make(4 * (2 * most + 1 + most / 32), STORAGE | COPY_DST),
     args = make(16, STORAGE | INDIRECT),
-    draws = make(20 * most, STORAGE | INDIRECT | COPY_SRC)
+    draws = make(40 * most, STORAGE | INDIRECT | COPY_SRC)
   let from: List | undefined,
     index: GPUBuffer | undefined,
     bits: GPUBuffer | undefined,
@@ -497,6 +517,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       }
     | undefined
   let several: Alone[] = []
+  const parted = new Uint32Array(most / 32)
   // Those come twice, once for each go.
   const its = new Uint32Array(2 * 64 * mostAlone),
     begins = new Uint32Array(5 * mostAlone),
@@ -614,6 +635,16 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       pass.setIndexBuffer(names.pairs, 'uint16')
       pass.drawIndexedIndirect(from!.goes, at)
     },
+    /**
+     * The draws whose small triangles are drawn apart, finished at their corners. Where the draw of
+     * a group stands at `offset`, that of its small ones stands at `small(offset)`.
+     */
+    split(offsets: Iterable<number>) {
+      parted.fill(0)
+      for (const offset of offsets) parted[(offset / 20) >> 5] |= 1 << ((offset / 20) & 31)
+      device.queue.writeBuffer(sums, 4 * (2 * most + 1), parted)
+    },
+    small: (offset: number) => offset + 20 * most,
     /** Told what to do before the second go, if anything of the list is left for it. */
     follow(then: typeof follows) {
       follows = then
@@ -641,7 +672,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       )
         return false
       from = list
-      bits ??= make(listed / 8 + 4, STORAGE | COPY_DST)
+      bits ??= make(2 * (listed / 8 + 4), STORAGE | COPY_DST)
       group = device.createBindGroup({
         layout: names.layout,
         entries: [
@@ -699,9 +730,9 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         drop(theirs.kept)
         theirs.kept = make(4 * Math.ceil(1.25 * room), STORAGE)
       }
-      if (bits!.size < name / 8 + 4) {
+      if (bits!.size < 2 * (name / 8 + 4)) {
         drop(bits)
-        bits = make(4 * Math.ceil((1.25 * name) / 32 + 1), STORAGE | COPY_DST)
+        bits = make(8 * Math.ceil((1.25 * name) / 32 + 1), STORAGE | COPY_DST)
         theirs.picks.clear()
         binds = []
       }
