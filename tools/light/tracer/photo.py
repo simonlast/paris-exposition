@@ -131,10 +131,12 @@ def misplaced(page, at, P, N, leaf, met):
     t = np.linalg.norm(P - page.at, axis=1)
     met = met > 0
     before = met & (t < far - 1e-4)
+    # Farther apart than 6 cm they had started at the page's own place, behind the traced shape.
+    behind = before & (far - t >= 0.064)
     was = page.at + page.way.reshape(-1, 3) * np.where(told_ & before, t + 0.004, far)[:, None]
     was = mi.Point3f(was.T.astype('f4'))
     now = light.at_surface(at, was, mi.Normal3f(N.T.astype('f4')), mi.Bool(~leaf))
-    wrong = met & ((np.array(dr.norm(now - was)) > 0.002) | (~told_ & before))
+    wrong = met & ((np.array(dr.norm(now - was)) > 0.002) | (~told_ & before) | behind)
     return cv2.dilate(wrong.reshape(page.H, page.W).astype('u1'), np.ones((3, 3), 'u1')).ravel() > 0
 
 
