@@ -11,6 +11,16 @@ a fence or a wall. The houses of the rue Fabert, the Invalides, the Concorde and
   worn through in patches, as in the palace gardens (A47191S). No photograph shows these lawns up close,
   so the wear is inferred.
 - The courts behind the houses of the rue Fabert were flat colour. They have the stones of the paths.
+- The reeded walls of the Sèvres halls shimmered in arcs from some 20 m: strips of 8.3 cm between fillets
+  of 1.5 cm are finer there than a dot of the picture. Close up they stay real shape. From where a strip
+  covers fewer than eight dots, `src/renderer/paintedStone.ts` leads its light and slope over to the mean
+  light and the face of the wall, which `bond` in `sevresHalls.ts` hands it with each corner.
+
+## Did not work
+
+- Stripes on the pale fence in small test pictures are no fault of the fair. A window under 600,000 dots
+  gets a shadow map of 1024 instead of 4096 (`src/app/world.ts`). Take test pictures at 1280 by 720 or
+  more. A softer edge in the shadow shader changed nothing at that size and made the rail's shadow patchy.
 
 ## Open
 
