@@ -153,20 +153,34 @@ export function levelFor(
   focal: number,
   ahead = 0,
 ) {
-  let level = most
-  for (const { box, across, up, more } of places) {
+  if (most <= 0) return most
+  // This runs for thousands of places in every picture, so it goes by plain numbers, and works
+  // out the level once, for the place where the dots lie widest apart.
+  let least = Infinity
+  for (let i = 0; i < places.length; i++) {
+    const {
+      box: { min, max },
+      across,
+      up,
+      more,
+    } = places[i]
     // The card goes by the denser side, or with slanted reading by the other one.
     const fine = Math.max(
       Math.min(across * width, up * height),
       (more * Math.min(width, height)) / slant,
     )
-    for (const eye of eyes) {
-      const away = Math.max(0.3, box.distanceToPoint(eye) - ahead)
-      level = Math.min(level, Math.floor(Math.log2((fine * away) / focal)))
+    for (let k = 0; k < eyes.length; k++) {
+      const { x, y, z } = eyes[k]
+      const a = x < min.x ? min.x - x : x > max.x ? x - max.x : 0,
+        b = y < min.y ? min.y - y : y > max.y ? y - max.y : 0,
+        c = z < min.z ? min.z - z : z > max.z ? z - max.z : 0
+      const away = Math.max(0.3, Math.sqrt(a * a + b * b + c * c) - ahead)
+      const one = (fine * away) / focal
+      if (one < least) least = one
     }
-    if (level <= 0) return 0
+    if (least < 2) return 0
   }
-  return level
+  return Math.min(most, Math.floor(Math.log2(least)))
 }
 
 const one = new T.Matrix4()

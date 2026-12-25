@@ -1,8 +1,10 @@
 // What a Mac's graphics process holds for half a gigabyte made in each of the ways that the fair
 // makes it, and what is left of it once it is destroyed. Two to three minutes, on a Mac, with
 // nothing beside it, from the folder of the repository:
-//   node tools/proof/roomOf.mjs [things [part of a name]]
+//   node tools/proof/roomOf.mjs [things|triangles [part of a name]]
 // With `things` it makes many small things instead: ways to draw, groups, buffers, pictures.
+// With `triangles` it holds next to nothing and draws: Apple's card keeps all the triangles of a
+// pass, with what their corners hand on, in blocks of 128 KB until the pass is finished.
 // Prints the footprint of the process in MB over that of an empty page, and its parts.
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
@@ -22,6 +24,15 @@ const things = [
   '20000 views',
   '300 kept lists of 100 draws',
 ]
+const triangles = [
+  '2 million triangles, place only',
+  '8 million triangles, place only',
+  '24 million triangles, place only',
+  '8 million triangles, 16 numbers handed on',
+  '8 million triangles, place only, in 8 passes',
+  '8 million triangles, place only, outside the picture',
+  '8 million triangles, place only, 4 samples',
+]
 const large = [
   'sent dots',
   'from bitmaps',
@@ -32,8 +43,9 @@ const large = [
   'sent in 40 parts',
   'large dots 4096x16384',
 ]
-const ways =
-  process.argv[2] === 'things' ? things.filter((w) => w.includes(process.argv[3] ?? '')) : large
+const ways = ({ things, triangles }[process.argv[2]] ?? large).filter((w) =>
+  w.includes(process.argv[3] ?? ''),
+)
 const size = (text) => {
   const m = /([\d.]+)\s*(KB|MB|GB|B|K|M|G)/.exec(text)
   return m ? +m[1] * { B: 1e-6, KB: 1e-3, K: 1e-3, MB: 1, M: 1, GB: 1024, G: 1024 }[m[2]] : 0
@@ -158,7 +170,70 @@ for (const way of ways) {
       pass.end()
       queue.submit([e.finish()])
     }
-    if (small) {
+    if (way.includes('triangles')) {
+      // A million triangles of a net, each about a dot in size, as often as it takes.
+      const million = new Uint32Array(3e6),
+        across = 1000
+      for (let i = 0; i < 5e5; i++) {
+        const a = i + Math.floor(i / across)
+        million.set([a, a + 1, a + across + 1, a + 1, a + across + 2, a + across + 1], 6 * i)
+      }
+      const index = device.createBuffer({
+        size: million.byteLength,
+        usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
+      })
+      queue.writeBuffer(index, 0, million)
+      all.push(index)
+      const numbers = way.includes('16') ? 4 : 0,
+        samples = way.includes('samples') ? 4 : 1,
+        passes = way.includes('passes') ? 8 : 1
+      const each = (line) => Array.from({ length: numbers }, (_, i) => line(i)).join(' ')
+      const module = device.createShaderModule({
+        code: `struct Corner { @builtin(position) at: vec4f, ${each((i) => `@location(${i}) n${i}: vec4f,`)} }
+          @vertex fn v(@builtin(vertex_index) i: u32, @builtin(instance_index) k: u32) -> Corner {
+            var o: Corner;
+            let x = f32(i % 1001) / 500 - 1; let y = f32(i / 1001) / 250 - 1;
+            o.at = vec4f(x + ${way.includes('outside') ? '3' : '0'}, y, f32(k) / 100, 1);
+            ${each((i) => `o.n${i} = vec4f(x, y, x * y, ${i});`)}
+            return o; }
+          @fragment fn f(o: Corner) -> @location(0) vec4f {
+            return o.at / 2000 ${each((i) => `+ o.n${i} / 9`)}; }`,
+      })
+      const pipeline = await device.createRenderPipelineAsync({
+        layout: 'auto',
+        vertex: { module },
+        fragment: { module, targets: [{ format: 'rgba8unorm' }] },
+        depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less' },
+        multisample: { count: samples },
+      })
+      const usage = GPUTextureUsage.RENDER_ATTACHMENT
+      const target = texture({ size: [2048, 1024], sampleCount: samples, usage }),
+        depth = texture({ size: [2048, 1024], sampleCount: samples, usage, format: 'depth32float' })
+      const began = performance.now()
+      for (let picture = 0; picture < 60; picture++) {
+        const e = device.createCommandEncoder()
+        for (let k = 0; k < passes; k++) {
+          const loadOp = k ? 'load' : 'clear'
+          const pass = e.beginRenderPass({
+            colorAttachments: [{ view: target.createView(), loadOp, storeOp: 'store' }],
+            depthStencilAttachment: {
+              view: depth.createView(),
+              depthLoadOp: loadOp,
+              depthStoreOp: 'store',
+              depthClearValue: 1,
+            },
+          })
+          pass.setPipeline(pipeline)
+          pass.setIndexBuffer(index, 'uint32')
+          pass.drawIndexed(3e6, small / passes, 0, 0, (k * small) / passes)
+          pass.end()
+        }
+        queue.submit([e.finish()])
+        await queue.onSubmittedWorkDone()
+      }
+      window.took = (performance.now() - began) / 60
+      mb = 12 + samples * 16
+    } else if (small) {
       window.held = []
       if (way.includes('ways')) {
         const t = picture(),
@@ -305,6 +380,8 @@ for (const way of ways) {
   console.log(
     `${way}: asked ${Math.round(asked)}, held after 1 s ${over(soon)}, after 7 s ${over(later)}, once destroyed ${over(gone)}`,
   )
+  const took = await page.evaluate(() => window.took)
+  if (took) console.log(`   ${took.toFixed(1)} ms a picture`)
   if (mac)
     console.log('   parts after 7 s', JSON.stringify(later.parts), 'empty', JSON.stringify(empty.parts))
   await browser.close()
