@@ -38,7 +38,7 @@ Position and direction of every dot come from the picture that the page draws, n
 
 The tracer takes paint literally. Milk glass had a purple paint that only corrected the old bake, and it dyed all of Lalique's hall (A46182S). Give a surface its real colour, and mend a wrong tint in the light instead. Cloth that lets light through must not give back more than it gets (`cloth` in `finish.py`).
 
-What the scene draws ready lit, such as water, is marked in red in the depth file and only made a little darker.
+What the scene draws ready lit, such as water, is marked in red in the depth file and only made a little darker. Dark glass and lacquer keep what the scene draws in them, but only where that is brighter than dull paint as dark could ever be (`mirrored` in `contact.ts`). A plain limit on the paint made dark walls blotchy, stone by stone (A48037S, CNAM-XI-21).
 
 ### The new tracer
 

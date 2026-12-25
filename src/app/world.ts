@@ -769,7 +769,7 @@ export async function world(
       cover = eyeCover(scene, camera)
     const hidden = (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box)
     // What stands round the nearest pools, for the water to mirror.
-    if (moved || relit || poolsLeft) {
+    if (!probe?.withoutMirrors && (moved || relit || poolsLeft)) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
       poolsLeft = stepPools(light, !!lens, seconds, hidden)
@@ -792,7 +792,8 @@ export async function world(
     }
     // What the windows drawn in this frame show from behind the visitor's back. The trees that
     // stand there are put out for them alone, and never for the main picture.
-    const mirrored = moved || relit || unsharp || again ? reflectWindows.plan(mirrors) : undefined
+    const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
+    const mirrored = mirroring ? reflectWindows.plan(mirrors) : undefined
     const rests = !moved && !relit && !again && !elsewhere && !mirrored
     elsewhere = false
     advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
@@ -810,7 +811,7 @@ export async function world(
       water.material.uniforms.indirect.value = false
       previous.copy(projection)
     }
-    if (moved || relit || unsharp || again) {
+    if (mirroring) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
       unsharp = reflectWindows(mirrors)

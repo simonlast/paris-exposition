@@ -83,6 +83,8 @@ export function addWater(
   pillar = false,
   open = false,
   sunk = 0,
+  // Where to look round from, in the frame of the shape, if plants stand in the water.
+  seat?: [x: number, z: number],
 ) {
   const p = shape.attributes.position,
     { index } = shape
@@ -122,6 +124,7 @@ export function addWater(
   const out = pillar ? 0.27 : open ? 0 : 0.17
   aim.x += (box.max.x - box.min.x) * out
   aim.z += (box.max.z - box.min.z) * out
+  if (seat) aim.set(seat[0], aim.y, seat[1]).applyMatrix4(place).setY(aim.y)
   const off = ({ at, area }: (typeof spots)[0]) => at.distanceTo(aim) - 0.2 * Math.sqrt(area)
   const { at: spot } = spots.reduce((best, s) => (off(s) < off(best) ? s : best))
   waters.push({ box, spot, area, pillar, level: spot.y - sunk })
@@ -464,7 +467,14 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   scene.updateMatrixWorld()
   scene.traverse((o) => {
     if (o instanceof T.Mesh && o.name === 'Still water')
-      addWater(o.geometry, o.matrixWorld, false, o.userData.open, o.material.uniforms.basin.value.y)
+      addWater(
+        o.geometry,
+        o.matrixWorld,
+        false,
+        o.userData.open,
+        o.material.uniforms.basin.value.y,
+        o.userData.seat,
+      )
   })
   const all = pools()
   const cameras = Array.from({ length: 5 }, () => {
@@ -926,8 +936,9 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     ready(renderer: T.WebGLRenderer) {
       if (store || !all.length) return
       clear(renderer, 0)
-      if (all.every((pool) => takenOf(pool, 'walk'))) strips.ready(renderer, store!, cameras[0])
-      else {
+      const files = all.filter((pool) => takenOf(pool, 'walk')).length
+      if (files) strips.ready(renderer, store!, cameras[0])
+      if (files < all.length) {
         renderer.setRenderTarget(flatView())
         renderer.clear()
         bend(renderer, 0, cameras[0], false, false)

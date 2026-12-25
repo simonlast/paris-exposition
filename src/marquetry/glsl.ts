@@ -3,9 +3,11 @@
 // every picture apart from its sampler, loose numbers in one block, a place for
 // everything that goes between the stages. Then glslang and naga do the rest.
 
+import { atCorners } from './corners.ts'
+import { probe } from './switches.ts'
 import { leaner } from './dots.ts'
 import { own } from './lists.ts'
-import { blockBits, blockOf } from './shows.ts'
+import { blockBits, blockOf, inOneGo } from './shows.ts'
 
 type Macro = { args?: string[]; body: string }
 const token = /[A-Za-z_]\w*|\d[\w.]*|\s+|[^\s\w]/g
@@ -458,15 +460,18 @@ function lookUp(
   return `${type}(${Array.from({ length: size }, (_, k) => `${part}(${one(k)})`).join(',')})`
 }
 
+/** Said by a finish whose small triangles may be finished at their corners. */
+export const mayBeSmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
 export function toVulkan(
   vertex: string,
   fragment: string,
   whole: ReadonlySet<string> = new Set(),
   covers = false,
-  alone?: 'counted' | 'pulled' | 'numbered',
+  way?: 'counted' | 'pulled' | 'numbered' | 'small',
   lean = true,
   taken?: Taken,
 ) {
+  const alone = way === 'small' ? undefined : way
   const reflection: Reflection = {
     attributes: [],
     loose: [],
@@ -483,6 +488,9 @@ export function toVulkan(
   // A finish of many tiny triangles says `#pragma centroid` to be asked where it is covered.
   const usual = /^\s*#pragma centroid\b/m.test(vertex + '\n' + fragment) ? 'centroid ' : ''
   let next = 0
+  // The numbers that each stage declares, and those of both once a corner needs them all.
+  const declared: Struct[] = []
+  let both: Struct[] | undefined
   const pictureOf = (name: string, type: string, stage: number, list: boolean) => {
     const { pictures } = reflection
     let found = pictures.find((p) => p.name === name)
@@ -692,12 +700,14 @@ export function toVulkan(
         'gl_Position.z=.5*(gl_Position.z+gl_Position.w);',
       )
       if (alone === 'pulled') {
-        after.push('triangle=gl_VertexIndex/3;')
+        // Of the six corners of two triangles the first and the third say which one it is.
+        after.push('triangle=int((all_+uint(all_%3u==2u))/3u);')
         // Which corner of which piece it is, from the list of blocks (`cornerOf` in shows.ts).
         // What a last block has too much falls together in one point.
         before.unshift(
-          `uint nth_=uint(gl_VertexIndex),block_=theirs[nth_/${blockOf}u],slot_=block_>>${blockBits},c_=(block_&${2 ** blockBits - 1}u)*${blockOf}u+nth_%${blockOf}u;` +
-            `vec4 where_=texelFetch(slots_,ivec2(slot_&1023u,slot_>>10),0);if(c_>=uint(where_.w))c_=0u;` +
+          `all_=uint(gl_VertexIndex)+uint(gl_InstanceIndex)*${blockOf * inOneGo}u;` +
+            `uint of_=5u*group_.x,end_=draws_[of_]+draws_[of_+2u],nth_=min(all_,end_-1u),block_=theirs[nth_/${blockOf}u],slot_=block_>>${blockBits},c_=(block_&${2 ** blockBits - 1}u)*${blockOf}u+nth_%${blockOf}u;` +
+            `vec4 where_=texelFetch(slots_,ivec2(slot_&1023u,slot_>>10),0);if(c_>=uint(where_.w)||all_>=end_)c_=0u;` +
             `uint at_=4u*uint(where_.y)+uint(where_.z)+(c_>>3),wide_=uint(textureSize(held_,0).x);` +
             `corner_=int((slot_<<${own})|((texelFetch(held_,ivec2(at_%wide_,at_/wide_),0)[(c_>>1)&3u]>>(16u*(c_&1u)))&65535u));`,
         )
@@ -770,31 +780,78 @@ export function toVulkan(
       )
       .replace(
         /\bgl_InstanceID\b/g,
-        listing ? '(gl_InstanceIndex&65535)' : taken && !stage ? 'int(copy_)' : 'gl_InstanceIndex',
+        // A list in blocks is drawn as copies of the same numbers, which stand for no copies.
+        pulled
+          ? '0'
+          : listing
+            ? '(gl_InstanceIndex&65535)'
+            : taken && !stage
+              ? 'int(copy_)'
+              : 'gl_InstanceIndex',
       )
-      .replace(/\bgl_DrawID\b/g, '(gl_InstanceIndex>>16|listed)')
-    reflection.loose.push(layOut(loose, structs))
-    const block = loose.length
-      ? `layout(std140,set=0,binding=${stage}) uniform Loose{\n${loose
-          .map(([type, n]) => (type === 'bool' ? `int ${bare(n)}_b;` : `${type} ${n};`))
-          .join('\n')}\n};\n${loose
-          .filter(([type]) => type === 'bool')
-          .map(([, n]) => `#define ${bare(n)} (${bare(n)}_b!=0)`)
-          .join('\n')}\n`
-      : ''
+      .replace(/\bgl_DrawID\b/g, pulled ? 'listed' : '(gl_InstanceIndex>>16|listed)')
+    const numbersOf = (loose: Struct, stage: number) =>
+      loose.length
+        ? `layout(std140,set=0,binding=${stage}) uniform Loose${stage || ''}{\n${loose
+            .map(([type, n]) => (type === 'bool' ? `int ${bare(n)}_b;` : `${type} ${n};`))
+            .join('\n')}\n};\n${loose
+            .filter(([type]) => type === 'bool')
+            .map(([, n]) => `#define ${bare(n)} (${bare(n)}_b!=0)`)
+            .join('\n')}\n`
+        : ''
+    let block: string
+    if (both) {
+      // The numbers of both stages, each at its own place. What both have is read from the first.
+      const has = new Set(both[0].map(([, n]) => bare(n)))
+      const rest = both[1].map(([type, n]): [string, string] => [
+        type,
+        has.has(bare(n)) ? n.replace(/^\w+/, '$&_too') : n,
+      ])
+      for (const [, n] of rest) has.add(bare(n))
+      for (const [, n] of loose)
+        if (!has.has(bare(n))) throw Error('A corner needs a number that no stage has: ' + n)
+      block = stage ? '' : numbersOf(both[0], 0) + numbersOf(rest, 1)
+    } else {
+      declared.push(loose)
+      reflection.loose.push(layOut(loose, structs))
+      block = numbersOf(loose, stage)
+    }
     const structsFirst = [...head].sort((a, b) => +/^struct/.test(b) - +/^struct/.test(a))
     // Which draw it is comes from here when copies have attributes of their own, as
     // those are then counted from the first.
     const number =
       (listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : '') +
       (pulled
-        ? 'layout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(set=3,binding=3) uniform texture2D slots_;\nlayout(set=3,binding=4) uniform utexture2D held_;\nint corner_;\nlayout(location=0) flat out int triangle;\n'
+        ? 'layout(std140,set=3,binding=0) uniform Group_{uvec4 group_;};\nlayout(std430,set=3,binding=1) readonly buffer Draws_{uint draws_[];};\nuint all_;\nlayout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(set=3,binding=3) uniform texture2D slots_;\nlayout(set=3,binding=4) uniform utexture2D held_;\nint corner_;\nlayout(location=0) flat out int triangle;\n'
         : '') +
       (alone === 'numbered' && !stage ? 'layout(location=0) flat out int copy;\n' : '')
     return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
   }
   const texts: [string, string] = [plainly(vertex), plainly(fragment)]
-  const [first, second] = lean ? leaner(...texts, !!usual) : texts
-  const stages = [convert(first, 0), convert(second, 1)]
-  return { stages, reflection }
+  // What is drawn bare has no finish at all, but finds its numbers in the same places.
+  const atItsCorners =
+    !probe?.atDots && /^\s*#define FINISH_AT_CORNERS\b/m.test(fragment) && atCorners(...texts)
+  const isBare = alone || (taken && taken.shift === undefined)
+  const [first, second] =
+    atItsCorners && !isBare ? atItsCorners : lean && !atItsCorners ? leaner(...texts, !!usual) : texts
+  // A corner may ask where its dot lies when no dot does.
+  const lies = mayBeSmall.test(fragment) && !/\buniform\s+vec4\s+dotView\b/.test(first + second)
+  const stages = [convert(first, 0), convert((lies ? 'uniform vec4 dotView;\n' : '') + second, 1)]
+  if (way !== 'small') return { stages, reflection }
+  // The same finish at the corners, with all its numbers and pictures where the usual one has them.
+  const small = atCorners(texts[0], plainly(fragment.replace(mayBeSmall, '#define FINISH_AT_CORNERS')))
+  if (!small) throw Error('A finish that asks for it cannot be laid on at the corners')
+  both = declared
+  between.clear()
+  next = 0
+  const { attributes } = reflection
+  const pictures = reflection.pictures.length
+  reflection.attributes = []
+  const corners = [convert(small[0], 0), convert(small[1], 1)]
+  if (
+    reflection.pictures.length > pictures ||
+    String(attributes.map((a) => a.name)) !== String(reflection.attributes.map((a) => a.name))
+  )
+    throw Error('A finish at the corners reads what the usual one does not')
+  return { stages: corners, reflection }
 }

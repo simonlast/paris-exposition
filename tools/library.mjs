@@ -2,18 +2,10 @@
 // stay until anything changes that went into them.
 import { fork } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import {
-  cpSync,
-  existsSync,
-  linkSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { apart, nameAway } from './home.mjs'
 import { placeFiles } from './places.mjs'
 import { readyShapes } from './shapes.mjs'
 
@@ -152,9 +144,6 @@ function takeShade() {
     )
 }
 
-/** Where the shapes are laid out if they have a home of their own, ready to be sent there. */
-export const apart = join(root, 'dist-shapes')
-
 /**
  * Gives the page its files where MARQUETRY=1 asks for them, and none otherwise. They are part
  * of the site, or stand at the address in SHAPES, such as SHAPES=https://shapes.example.org.
@@ -239,26 +228,13 @@ export function library() {
       const urls = [...files, ...lean.map(({ file }) => file), ...drawn].map((file) =>
         JSON.stringify(join(folder, file) + '?url&no-inline'),
       )
-      const home = process.env.SHAPES?.replace(/\/+$/, '')
-      if (home) {
-        // Named by what is in them, so old and new ones can lie side by side for ever.
-        rmSync(apart, { recursive: true, force: true })
-        mkdirSync(apart)
-      }
-      const away = files.map((file) => {
-        if (!home) return
-        const name = digest(readFileSync(join(folder, file))).slice(0, 20) + '.bin'
-        if (!existsSync(join(apart, name))) linkSync(join(folder, file), join(apart, name))
-        return JSON.stringify(`${home}/${name}`)
-      })
       // So that the next machine need not cut them again (cutBefore.mjs).
       const cuts = join(folder, 'cuts.json')
-      if (home && existsSync(cuts)) {
+      if (process.env.SHAPES && existsSync(cuts)) {
         const told = JSON.parse(readFileSync(cuts))
-        const names = new Map(files.map((file, i) => [file, JSON.parse(away[i]).split('/').at(-1)]))
         writeFileSync(
           apart + '.json',
-          JSON.stringify({ ...told, files: told.files.map((file) => names.get(file)) }),
+          JSON.stringify({ ...told, files: told.files.map((file) => nameAway(join(folder, file))) }),
         )
       }
       const places = process.env.WITHOUT_FIRST
@@ -275,12 +251,12 @@ export function library() {
         (first
           ? `import first from ${JSON.stringify(first + '?url&no-inline')}\n`
           : 'const first = ""\n') +
-        urls.map((url, i) => (away[i] ? '' : `import u${i} from ${url}\n`)).join('') +
+        urls.map((url, i) => `import u${i} from ${url}\n`).join('') +
         places
           .map(({ file }, i) => `import p${i} from ${JSON.stringify(file + '?url&no-inline')}\n`)
           .join('') +
         `export const places = [${places.map(({ at }, i) => `[${at}, p${i}]`)}]\n` +
-        `export default [${files.map((_, i) => away[i] ?? 'u' + i)}]\n` +
+        `export default [${files.map((_, i) => 'u' + i)}]\n` +
         `export const shapes = [${lean.map(({ jobs }, i) => `{ url: u${files.length + i}, jobs: ${JSON.stringify(jobs)} }`)}]\n` +
         'export { shaders, later, first }\n' +
         `export const pictures = ${JSON.stringify(firstPictures())}\n` +
