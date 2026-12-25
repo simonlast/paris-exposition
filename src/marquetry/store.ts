@@ -786,7 +786,8 @@ export function storeOf(
     }
     return store.sent - before
   }
-  resize(Math.min(limit, 1024))
+  // Trial: at its full size at once, so that nothing it grew out of is left with the driver.
+  resize(layer ? limit : Math.min(limit, 1024))
   return store
 }
 export type Store = ReturnType<typeof storeOf>
