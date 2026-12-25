@@ -58,7 +58,7 @@ def way_out(form, M, sun):
 
 
 def main(eyes, folder):
-    from trace import LEAVES as MOST, LUMA, SAY, SKY, SUN, cKDTree, fair, light, mi, photo, sky
+    from trace import LUMA, SAY, SKY, SUN, cKDTree, fair, light, mi, photo, sky
 
     from finish import LEAF, LEAVES as THROUGH
 
@@ -79,7 +79,7 @@ def main(eyes, folder):
     forms, half = begun(L), side / 2**.5
     beside = cKDTree(np.load(eyes)[:, [0, 2]]).query([x + side / 2, z + side / 2])[0] < half + 40
     near = half + 15 if beside and side < 100 else 0
-    solid, panes, store = fair.load([x + side / 2, 1.6, z + side / 2], near=near, mid=max(near, half) + 60, whole=max(near, half) + 90, bends=4, most=MOST)
+    solid, panes, store = fair.load([x + side / 2, 1.6, z + side / 2], near=near, mid=max(near, half) + 60, whole=max(near, half) + 90, bends=4)
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(.2666))
     cells = GRID.prod()
     blocks = np.zeros((len(trees), cells, 4), 'u1')

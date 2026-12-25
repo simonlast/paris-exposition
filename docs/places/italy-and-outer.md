@@ -133,7 +133,7 @@ Code in `src/places/outer/alsace.ts` and `src/places/outer/artAlsace.ts`. [Measu
 - Both can be entered: through the gateway into the court, its stairs and the ground floor; under the hall by the passage, and up either front stair to the gallery. Floors and walls are in `src/places/outer/plan.ts`.
 - The rooms, the porch and the passage have traced light of their own since December 2026. They were painted darker by hand before that, and for a while they were dark twice. Keep their paint plain.
 - The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
-- Clipped shrubs are `src/places/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
+- Clipped shrubs are `src/places/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by. The loose leaves cover less than half of the face, so a closer layer lies behind them, sized to cover it nearly twice whatever `leaf` is. Without it a bare core showed from arm's length (Austria, Turkey, Spain).
 - The front of the house is planted by `alsaceGarden`: Virginia creeper (`woodbineWall`), clipped blocks (`clippedBlock`), loose shrubs, geraniums, two edgings and a rim of long grass (`shaggyRim`), from four plates. [Log](../history/log/2026-12-22-alsace-planting.md).
 - A48013 was made near 10:15 by the sun, not at noon: the shadow of the eaves ends 0.7 m down the creeper.
 - Open: the market with its brass lamps and carpets, the show inside the hall. The two green columns before the hall still have square flakes for leaves up close.

@@ -7,9 +7,9 @@ import os
 
 import mitsuba as mi
 import numpy as np
-from scipy.spatial import cKDTree
 
 import finish
+from neighbours import grows, holds
 
 HOME = os.environ.get('FAIR', '.test/fair')
 BARK, LEAVES = np.array([0.095, 0.079, 0.054], 'f4'), np.array(finish.CROWN, 'f4')
@@ -19,7 +19,7 @@ BRANCH, CROWN = (finish.MATT, 1.0, 0.0), (finish.LEAF, 1.0, 0.0, 'crown')
 class Lists:
     def __init__(self, home=HOME):
         self.info = json.load(open(home + '/fair.json'))
-        kinds = {'position': 'f4', 'index': 'u4', 'paint': 'u1', 'uv': 'f4', 'place': 'f4', 'tint': 'f4'}
+        kinds = {'position': 'f4', 'index': 'u4', 'paint': 'u1', 'uv': 'f4', 'place': 'f4', 'tint': 'f4', 'growth': 'u1', 'thick': 'u1'}
         for name, kind in kinds.items():
             setattr(self, name, np.memmap(f'{home}/{name}.bin', kind, 'r'))
 
@@ -133,68 +133,38 @@ class Pile:
         return mi.load_dict({'type': 'scene', **self.done, **more}) if self.done else None
 
 
-def kept(V, F, share):
+def grown(V, F, growth, block, radius):
+    """The leaves that its neighbours leave a tree, before it bends: each shrinks to where it begins, or is gone."""
+    if not block:
+        return V, F
+    # All triangles of a leaf begin at its foot.
+    foot = np.repeat(F[:, 0], 3)
+    size = grows(V[foot], growth, block, radius)
+    stays = size[::3] > 0
+    corner = np.repeat(stays, 3)
+    foot, tip, size = foot[corner], F.ravel()[corner], size[corner, None]
+    return V[foot] + (V[tip] - V[foot]) * size, np.arange(3 * stays.sum(), dtype='u4').reshape(-1, 3)
+
+
+def some(V, F, share):
     """Some of the leaves, whole ones. The triangles of a leaf share their first corner, so its place decides."""
-    if share >= 1:
-        return slice(None)
     spot = np.round(V[F[:, 0]] * 1000).astype('i8') @ np.array([73856093, 19349663, 83492791])
-    return (spot.astype('u8') * np.uint64(11400714819323198485) >> np.uint64(40)) / 2**24 < share
+    return F[(spot.astype('u8') * np.uint64(11400714819323198485) >> np.uint64(40)) / 2**24 < share]
 
 
-def joined(some):
+def joined(lists):
     """Several lists of corners and triangles as one."""
-    first = np.cumsum([0] + [len(V) for V, _ in some])
-    return np.concatenate([V for V, _ in some]), np.concatenate([F + to.astype(F.dtype) for (_, F), to in zip(some, first)])
+    first = np.cumsum([0] + [len(V) for V, _ in lists])
+    return np.concatenate([V for V, _ in lists]), np.concatenate([F + to.astype(F.dtype) for (_, F), to in zip(lists, first)])
 
 
-# How many of the leaves light meets, at most in so many steps, and never fewer than the last.
-SHARES = 0.5 ** np.arange(0, 3.6, 0.5)
-
-
-def leafy(L, most):
-    """The share of its leaves that each tree keeps, so that no more than `most` square metres of leaf hang over
-    each square metre of ground. One list for each form, in the order of its places.
-
-    A crown of the page carries nine, and in a grove two or three of them lie over each other. Real trees there
-    share their room: a whole grove has about five.
-    """
-    at, area, wide = [], [], []
-    for tree in L.info['trees']:
-        size, out = 0, 0
-        for V, F in ((L.corners(s), L.faces(s)) for s in tree['leaves']):
-            a, b, c = (V[F[:, k]] for k in range(3))
-            leaf = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
-            size, out = size + leaf.sum(), out + (leaf * (a[:, [0, 2]] ** 2).sum(1)).sum()
-        M = np.array([row[:16] for row in tree['places']], 'f4').reshape(-1, 4, 4)
-        scale = np.linalg.norm(M[:, 0, :3], axis=1) * np.linalg.norm(M[:, 2, :3], axis=1)
-        # An even disc has half the square of its radius as its mean square.
-        at.append(M[:, 3, [0, 2]])
-        area.append(size * scale)
-        wide.append(np.sqrt(2 * out / size * scale))
-    at, area, wide, many = np.concatenate(at), np.concatenate(area), np.concatenate(wide), [len(a) for a in at]
-    over = area / (np.pi * wide**2)
-    # Over some spots under each crown, what all crowns there carry.
-    turn, far = np.arange(12) * 2.4, np.sqrt((np.arange(12) + 0.5) / 12)
-    spots = at[:, None] + (wide[:, None] * far)[..., None] * np.stack([np.cos(turn), np.sin(turn)], -1)
-    total = np.zeros(spots.shape[:2])
-    tree = cKDTree(at)
-    for k in range(12):
-        near = tree.sparse_distance_matrix(cKDTree(spots[:, k]), wide.max(), output_type='coo_matrix')
-        under = near.data < wide[near.row]
-        total[:, k] = np.bincount(near.col[under], over[near.row[under]], len(at))
-    # What is clipped, in a tub or a hedge, is as thick as it looks.
-    share = np.where(wide > 2.5, most / np.maximum(total.mean(1), most), 0.5)
-    share = SHARES[np.abs(np.log(SHARES) - np.log(share)[:, None]).argmin(1)]
-    return np.split(share, np.cumsum(many)[:-1])
-
-
-def load(eye, near=30, mid=120, whole=120, bends=None, most=None, say=print):
+def load(eye, near=30, mid=120, whole=120, bends=None, say=print):
     """Scenes for the light of what stands round `eye`: what is solid or thin, and clear panes by themselves.
 
     Trees within `near` metres have every leaf where the page has it. From there a tenth of the leaves
-    stand for all, and beyond `mid` metres the crown keeps the form as grown. With `bends` the trees with every leaf
-    share so many crowns of each form. That takes a tenth of the room, and moves the rim of a crown by some decimetres.
-    `most` is how many square metres of leaf may hang over one of ground. Nothing leaves all of them.
+    stand for all, and beyond `mid` metres the crown keeps the form as grown, with the share of its leaves that
+    its neighbours leave it. With `bends` the trees with every leaf that stand alone share so many crowns of each form,
+    which moves the rim of a crown by some decimetres.
     """
     L = Lists()
     store = Store()
@@ -244,39 +214,42 @@ def load(eye, near=30, mid=120, whole=120, bends=None, most=None, say=print):
             look, P.reshape(-1, 3), (F[None] + to.astype('u4')).reshape(-1, 3), (C[None] * T[:, None]).reshape(-1, 3)
         )
     close = 0
-    shares = leafy(L, most) if most else [np.ones(len(tree['places'])) for tree in L.info['trees']]
-    for tree, share in zip(L.info['trees'], shares):
+    for tree in L.info['trees']:
         wood, boughs = ((L.corners(tree[k]), L.faces(tree[k])) for k in ('wood', 'boughs'))
         far, shared = {}, {}
-        for row, some in zip(tree['places'], share):
+        # The page has the leaves in up to 33 lists, each through the whole crown. A ray would look through
+        # all of them, one after the other, and takes ten times as long as through one.
+        leaves, few = (joined([(L.corners(s), L.faces(s)) for s in tree[k]]) for k in ('leaves', 'far'))
+        for row in tree['places']:
             M = np.array(row[:16], 'f4').reshape(4, 4).T[:3]
+            habit, block = row[17], row[19]
             away = np.hypot(M[0, 3] - eye[0], M[2, 3] - eye[2])
             if away > mid:
-                far.setdefault(some, []).append(M)
+                share = np.ceil(block % 1 * 8) / 8 if block else 1
+                far.setdefault(share, []).append(M)
                 continue
             close += away < near
-            if away < near and bends:
-                habit = row[17] and (min(int(row[17] * bends), bends - 1) + .5) / bends
-                shared.setdefault((habit, some), []).append(M)
+            if away < near and bends and not block:
+                habit = habit and (min(int(habit * bends), bends - 1) + .5) / bends
+                shared.setdefault(habit, []).append(M)
                 continue
-            put = lambda V: bent(V, row[17]) @ M[:, :3].T + M[:, 3]
+            put = lambda V: bent(V, habit) @ M[:, :3].T + M[:, 3]
+            limb = 'wood' if away < near else 'boughs'
             V, F = wood if away < near else boughs
+            if block:
+                thick = (L.thick[tree[limb]['thick']:][:len(V)] / np.float32(255)) ** 2
+                F = F[holds(V, thick, L.growth, block, tree['radius'])[F].any(1)]
             pile.add(BRANCH, put(V), F, np.broadcast_to(BARK, V.shape))
-            for s in tree['leaves' if away < near else 'far']:
-                V, F = L.corners(s), L.faces(s)
-                pile.add(CROWN, put(V), F[kept(V, F, some)], LEAVES)
-        for n, ((habit, some), those) in enumerate(shared.items()):
+            V, F = grown(*(leaves if away < near else few), L.growth, block, tree['radius'])
+            if len(F):
+                pile.add(CROWN, put(V), F, LEAVES)
+        for n, (habit, those) in enumerate(shared.items()):
             white, as_ = np.ones((len(those), 3), 'f4'), lambda V: bent(V, habit)
             stand(f"b{tree['form']}-{n}", BRANCH, as_(wood[0]), wood[1], BARK, those, white)
-            # The page has the leaves in up to 33 lists, each through the whole crown. A ray would look through
-            # all of them, one after the other, and takes ten times as long as through one.
-            V, F = joined([(L.corners(s), L.faces(s)) for s in tree['leaves']])
-            stand(f"c{tree['form']}-{n}", CROWN, as_(V), F[kept(V, F, some)], LEAVES, those, white)
-        for n, (some, those) in enumerate(far.items()):
+            stand(f"c{tree['form']}-{n}", CROWN, as_(leaves[0]), leaves[1], LEAVES, those, white)
+        for n, (share, those) in enumerate(far.items()):
             white = np.ones((len(those), 3), 'f4')
             stand(f"w{tree['form']}-{n}", BRANCH, *boughs, BARK, those, white)
-            for k, s in enumerate(tree['far']):
-                V, F = L.corners(s), L.faces(s)
-                stand(f"l{tree['form']}-{n}-{k}", CROWN, V, F[kept(V, F, some)], LEAVES, those, white)
+            stand(f"l{tree['form']}-{n}", CROWN, few[0], some(*few, share), LEAVES, those, white)
     say(f'{pile.triangles / 1e6:.1f} M triangles once, {many / 1e6:.1f} M in {len(shapes)} places, {close} trees leaf by leaf')
     return pile.scene(shapes), panes.scene(), store
