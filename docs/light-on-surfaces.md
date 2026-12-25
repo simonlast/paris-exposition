@@ -39,7 +39,7 @@ The files of the shapes stay as they are. Whoever unpacks a piece, beside the pa
     CUT=no HAND=<shapes> node tools/makeLibrary.mjs                        its shapes for the spots
     node tools/light/surfaces/eyes.mjs <layout>                            where visitors can stand
     python3 tools/light/surfaces/layout.py <shapes> <layout>/eyes.npy <layout>
-    python3 tools/light/surfaces/squares.py <layout>/eyes.npy              the squares, and for each of them:
+    python3 tools/light/surfaces/squares.py <layout>/eyes.npy 60           the squares, and for each of them:
         python3 tools/light/surfaces/plan.py <layout> <folder> --square=<x,z,side>
         python3 tools/light/surfaces/trace.py <layout> <folder> --square=<x,z,side>
         python3 tools/light/surfaces/pack.py <layout> <folder>

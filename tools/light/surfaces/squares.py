@@ -1,6 +1,9 @@
 """Divides the fair into squares: small ones where people walk, large ones for what they see from afar.
 
-    python3 tools/light/surfaces/squares.py <eyes.npy>          one a line, for --square of plan.py and trace.py
+    python3 tools/light/surfaces/squares.py <eyes.npy> <shares>   one a line, for --square of plan.py and trace.py
+
+Neighbours follow each other, and the shares (as many lines each) start in the middle of the fair. So the first
+machines that finish already make a district one can look at.
 """
 import sys
 
@@ -32,5 +35,13 @@ def squares(eyes):
     return out
 
 
+def shared(squares, shares):
+    def far(share):
+        at = np.array([one.split(':')[-1].split(',') for one in share], float)
+        return np.hypot(*(at[:, :2] + at[:, 2:] / 2).T).mean()
+
+    return sorted((list(part) for part in np.array_split(squares, shares)), key=far)
+
+
 if __name__ == '__main__':
-    print('\n'.join(squares(np.load(sys.argv[1]))))
+    print('\n'.join(sum(shared(squares(np.load(sys.argv[1])), int(sys.argv[2])), [])))

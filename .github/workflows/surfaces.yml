@@ -2,7 +2,7 @@ name: Trace the light of the surfaces
 # The light that every surface of the fair keeps (docs/light-on-surfaces.md), square by square on some
 # free Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
 # named below starts it; [lay out surfaces] only makes the
-# scene and tells how large it all is. Twelve at once, so that a release still finds a free one. The files that
+# scene and tells how large it all is. Six at once, so that a release still finds a free one. The files that
 # the page loads then go to the bucket of the shapes. The log of `join` tells the name for src/baked/surfaces.json.
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
       - run: python3 tools/light/surfaces/layout.py .test/shapes .test/layout/eyes.npy .test/layout
       - id: shares
         run: |
-          python3 tools/light/surfaces/squares.py .test/layout/eyes.npy > .test/layout/squares
+          python3 tools/light/surfaces/squares.py .test/layout/eyes.npy 60 > .test/layout/squares
           wc -l .test/layout/squares
           echo "shares=[$(seq -s, 0 59)]" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
@@ -57,7 +57,7 @@ jobs:
     strategy:
       # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 6
       matrix:
         share: ${{ fromJson(needs.scene.outputs.shares) }}
     runs-on: ubuntu-latest
@@ -77,7 +77,7 @@ jobs:
           path: .test
       - run: |
           at=tools/light/surfaces
-          awk 'NR % ${{ strategy.job-total }} == ${{ matrix.share }}' .test/layout/squares > .test/share
+          split -n l/$((${{ matrix.share }} + 1))/${{ strategy.job-total }} .test/layout/squares > .test/share
           while read square; do
             echo "== $square"
             to=.test/squares/${square//[:,]/_}
