@@ -159,7 +159,7 @@ jobs:
   cut:
     if: contains(github.event.head_commit.message, '[look at surfaces')
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -175,6 +175,13 @@ jobs:
           key: cut-${{ github.sha }}
           restore-keys: cut-
       - run: CHROME=$(which google-chrome) node tools/makeLibrary.mjs
+      # Cold it takes most of an hour, so the next look finds what did not change.
+      - uses: actions/cache/save@v5
+        with:
+          path: |
+            node_modules/.cache/library
+            node_modules/.cache/pieces
+          key: cut-${{ github.sha }}
       - uses: actions/upload-artifact@v7
         with:
           name: surfaces-library

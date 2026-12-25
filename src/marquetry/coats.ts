@@ -154,9 +154,13 @@ export function coatsOf(renderer: T.WebGLRenderer, bytes: number, pages = 4096, 
         list,
         2 * from,
       )
-    const full = Math.floor(many / across)
-    if (full) send(0, across, full)
-    if (many > full * across) send(full * across, many - full * across, 1)
+    // To the end of its first row, then whole rows, then what is left.
+    const begin = Math.min(many, (across - (at % across)) % across),
+      full = Math.floor((many - begin) / across),
+      done = begin + full * across
+    if (begin) send(0, begin, 1)
+    if (full) send(begin, across, full)
+    if (many > done) send(done, many - done, 1)
     return at
   }
   // Sends a few of the entries of a list again.
