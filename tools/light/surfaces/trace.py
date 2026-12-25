@@ -246,9 +246,9 @@ def main(home, folder):
     middle = [x + side / 2, 1.6, z + side / 2]
     half = side / 2 ** .5
     beside = cKDTree(eyes[:, [0, 2]]).query([middle[0], middle[2]])[0] < half + 18
-    near = float(photo.option('near', half + 14 if beside else 0))
+    near = float(photo.option('near', half + 25 if beside else 0))
     far = max(near, half) + 90
-    solid, panes, store = fair.load(middle, near=near, mid=far, whole=far, say=say)
+    solid, panes, store = fair.load(middle, near=near, mid=far, whole=far, bends=4, say=say)
     walk = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', SAY]))
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(0.2666))
     say('scene ready,', len(P), 'points')

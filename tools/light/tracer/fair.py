@@ -132,11 +132,12 @@ class Pile:
         return mi.load_dict({'type': 'scene', **self.done, **more}) if self.done else None
 
 
-def load(eye, near=30, mid=120, whole=120, say=print):
+def load(eye, near=30, mid=120, whole=120, bends=None, say=print):
     """Scenes for the light of what stands round `eye`: what is solid or thin, and clear panes by themselves.
 
     Trees within `near` metres have every leaf where the page has it. From there a tenth of the leaves
-    stand for all, and beyond `mid` metres the crown keeps the form as grown.
+    stand for all, and beyond `mid` metres the crown keeps the form as grown. With `bends` the trees with every leaf
+    share so many crowns of each form. That takes a tenth of the room, and moves the rim of a crown by some decimetres.
     """
     L = Lists()
     store = Store()
@@ -188,7 +189,7 @@ def load(eye, near=30, mid=120, whole=120, say=print):
     close = 0
     for tree in L.info['trees']:
         wood, boughs = ((L.corners(tree[k]), L.faces(tree[k])) for k in ('wood', 'boughs'))
-        far = []
+        far, shared = [], {}
         for row in tree['places']:
             M = np.array(row[:16], 'f4').reshape(4, 4).T[:3]
             away = np.hypot(M[0, 3] - eye[0], M[2, 3] - eye[2])
@@ -196,11 +197,20 @@ def load(eye, near=30, mid=120, whole=120, say=print):
                 far.append(M)
                 continue
             close += away < near
+            if away < near and bends:
+                habit = row[17] and (min(int(row[17] * bends), bends - 1) + .5) / bends
+                shared.setdefault(habit, []).append(M)
+                continue
             put = lambda V: bent(V, row[17]) @ M[:, :3].T + M[:, 3]
             V, F = wood if away < near else boughs
             pile.add(BRANCH, put(V), F, np.broadcast_to(BARK, V.shape))
             for s in tree['leaves' if away < near else 'far']:
                 pile.add(CROWN, put(L.corners(s)), L.faces(s), LEAVES)
+        for n, (habit, those) in enumerate(shared.items()):
+            white, as_ = np.ones((len(those), 3), 'f4'), lambda V: bent(V, habit)
+            stand(f"b{tree['form']}-{n}", BRANCH, as_(wood[0]), wood[1], BARK, those, white)
+            for k, s in enumerate(tree['leaves']):
+                stand(f"c{tree['form']}-{n}-{k}", CROWN, as_(L.corners(s)), L.faces(s), LEAVES, those, white)
         if far:
             white = np.ones((len(far), 3), 'f4')
             stand(f"w{tree['form']}", BRANCH, *boughs, BARK, far, white)

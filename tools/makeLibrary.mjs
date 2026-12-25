@@ -166,7 +166,10 @@ try {
     }),
   )
   await page.goto(
-    server.resolvedUrls.local[0] + 'library.html?gpu&core=new' + (ONLY ? '&only=' + ONLY : ''),
+    server.resolvedUrls.local[0] +
+      'library.html?gpu&core=new' +
+      (ONLY ? '&only=' + ONLY : '') +
+      (CUT === 'no' ? '&shapes' : ''),
   )
   const failed = await Promise.race([
     page.evaluate(() => import('/tools/libraryPage.js').then((m) => m.handOver())),
