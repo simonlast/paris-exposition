@@ -67,7 +67,7 @@ export async function drawPools(canvas, context, read) {
   const drawn = poolPictures(scene, [], 384)
   const before = await show(drawn)
   const [pool] = drawn.pools
-  const picture = drawn.take(update, pool)
+  const picture = await drawn.take(update, pool)
   const code = coder(renderer)
   const file = async (far) => {
     const three = await code(picture, far)

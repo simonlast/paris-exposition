@@ -2,20 +2,23 @@
 // (src/renderer/around.ts) and opposite each few metres of shop windows (opposite.ts). A Mac's
 // graphics card draws them in a few minutes, software takes half an hour for one pool.
 // .github/workflows/mirrors.yml has a hosted Mac do it and sends the files.
-//   node tools/makeMirrors.mjs [--gpu] [--pools|--windows] [--only=168,-183] [--all]
+//   node tools/makeMirrors.mjs [--gpu] [--pools|--windows] [--only=168,-183] [--all] [--part=0/6]
+//   node tools/makeMirrors.mjs --join
 // The files go to .test/light-home, where pages on this machine find them, and their names to
 // src/pools.json and src/streets.json. What hardly changed keeps its files. `--only` takes what
-// lies within 12 m of a place, `--all` writes what didn't change too.
+// lies within 12 m of a place, `--all` writes what didn't change too. With `--part` it takes its
+// share, goes on where it was if the browser was lost, and `--join` makes the two lists of all
+// parts that lie in .test/pools-home.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { openStage, tidy } from './stage.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const folder = join(root, '.test/light-home'),
-  sending = join(root, '.test/pools-home'),
+const folder = path.join(root, '.test/light-home'),
+  sending = path.join(root, '.test/pools-home'),
   home = 'https://paris-exhibition-shapes.simonlast.org/pools/'
 const flag = (name) => process.argv.includes('--' + name)
 const only = process.argv
@@ -25,11 +28,19 @@ const only = process.argv
   .map(Number)
 const wanted = ({ x, z }) => !only || Math.hypot(x - only[0], z - only[1]) <= 12
 for (const one of [folder, sending]) mkdirSync(one, { recursive: true })
-const list = (name) => JSON.parse(readFileSync(join(root, 'src', name), 'utf8'))
+// This machine's share of the work, and what of it is done.
+const part = process.argv.find((a) => a.startsWith('--part='))?.slice(7)
+const [mine, parts] = (part ?? '0/1').split('/').map(Number)
+const share = (all) => all.filter((_, i) => Math.floor((i * parts) / all.length) === mine)
+const notes = path.join(sending, `part-${mine}.json`)
+const done =
+  part && existsSync(notes) ? JSON.parse(readFileSync(notes, 'utf8')) : { pools: [], windows: [] }
+const note = () => writeFileSync(notes, JSON.stringify(done))
+const list = (name) => JSON.parse(readFileSync(path.join(root, 'src', name), 'utf8'))
 const said = () => Math.round(process.uptime()) + ' s'
 
 async function kept(name) {
-  const file = join(folder, name + '.webp')
+  const file = path.join(folder, name + '.webp')
   if (existsSync(file)) return readFileSync(file)
   const got = await fetch(home + name + '.webp')
   if (got.ok) return Buffer.from(await got.arrayBuffer())
@@ -54,7 +65,7 @@ async function changed(name, now, channels, far) {
 let bytes = 0
 function write(file) {
   const called = createHash('sha256').update(file).digest('hex').slice(0, 20)
-  for (const one of [folder, sending]) writeFileSync(join(one, called + '.webp'), file)
+  for (const one of [folder, sending]) writeFileSync(path.join(one, called + '.webp'), file)
   bytes += file.length
   return called
 }
@@ -65,7 +76,117 @@ const given = (name) => {
   return all
 }
 
-const { page, close } = await openStage({
+let page
+const settled = async () => {
+  await page.waitForLoadState('networkidle')
+  for (let calm = 0; calm < 3;) {
+    await page.waitForTimeout(150)
+    calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
+  }
+}
+/** Looks round until nothing more comes: plants, statues and full pictures ask once seen. */
+async function whole(look) {
+  for (let asked = -1, n = 0; n < 6; n++) {
+    await look()
+    await settled()
+    const now = await page.evaluate(() => window.asked)
+    if (now === asked) break
+    asked = now
+  }
+}
+const same = (a, b) =>
+  Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.05 && Math.cos(a[3] - b[3]) > 0.9999
+
+async function pools() {
+  const known = new Map(list('pools.json').pools.map((pool) => [pool.name, pool]))
+  for (const { name } of share(done.all.pools.filter(wanted))) {
+    if (done.pools.some((pool) => pool.name === name)) continue
+    await whole(() => page.evaluate((name) => window.lookFromPool(name), name))
+    const { seat, wide, high } = await page.evaluate((name) => window.takePool(name), name)
+    const sight = given('sight'),
+      far = given('far'),
+      old = known.get(name)
+    const news =
+      flag('all') || (await changed(old?.sight, sight, 3)) || (await changed(old?.far, far, 3, 'first'))
+    const raw = { raw: { width: wide, height: high, channels: 3 } }
+    done.pools.push(
+      news
+        ? {
+            ...{ name, seat, light: 'walk' },
+            sight: write(await sharp(sight, raw).webp({ quality: 84, smartSubsample: true }).toBuffer()),
+            far: write(await sharp(far, raw).webp({ lossless: true, effort: 4 }).toBuffer()),
+          }
+        : old,
+    )
+    note()
+    console.log(name, news ? 'new' : 'as before', said())
+  }
+}
+
+async function windows() {
+  const before = list('streets.json').streets
+  // Those of one stretch stand together, so that it is looked round only once for them all.
+  const cell = ({ x, z }) => `${Math.round(x / 14)},${Math.round(z / 14)}`
+  const cells = [...Map.groupBy(done.all.windows.filter(wanted), cell).values()].sort(
+    ([a], [b]) => Math.round(a.z / 60) - Math.round(b.z / 60) || a.x - b.x,
+  )
+  for (const spots of share(cells)) {
+    if (done.windows.some(({ n }) => n === spots.at(-1).n)) continue
+    await whole(() => page.evaluate((n) => window.lookFromWindow(n), spots[0].n))
+    for (const { n, x, y, z, angle } of spots) {
+      const seat = [x, y, z, angle]
+      const old = before.find((one) => same(one.seat, seat))
+      const sides = []
+      for (const k of [0, 1]) {
+        const { wide, high } = await page.evaluate((half) => window.takeWindow(half), 2 * n + k)
+        const picture = given('street')
+        const news = flag('all') || (await changed(old?.sides[k], picture, 4, 'last'))
+        const street = sharp(picture, { raw: { width: wide, height: high, channels: 4 } })
+        const how = { quality: 82, alphaQuality: 100, exact: true, smartSubsample: true }
+        sides[k] = news ? write(await street.webp(how).toBuffer()) : old.sides[k]
+      }
+      done.windows.push({ n, seat: seat.map((v) => Math.round(v * 1e4) / 1e4), light: 'walk', sides })
+    }
+    note()
+    console.log(`${done.windows.length} windows`, said())
+  }
+}
+
+/** Makes the lists. What no part has taken keeps what it had, and what is gone goes. */
+function join() {
+  const parts = readdirSync(sending)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => JSON.parse(readFileSync(path.join(sending, file), 'utf8')))
+  const { all } = parts[0]
+  const taken = (kind) => parts.flatMap((part) => part[kind])
+  const [newPools, oldPools] = [taken('pools'), list('pools.json').pools]
+  const pools = all.pools.flatMap(
+    ({ name }) =>
+      newPools.find((pool) => pool.name === name) ?? oldPools.find((pool) => pool.name === name) ?? [],
+  )
+  const [newOnes, oldOnes] = [taken('windows'), list('streets.json').streets]
+  const streets = all.windows.flatMap(({ n, x, y, z, angle }) => {
+    const { seat, light, sides } =
+      newOnes.find((one) => one.n === n) ?? oldOnes.find((one) => same(one.seat, [x, y, z, angle])) ?? {}
+    return seat ? [{ seat, light, sides }] : []
+  })
+  const save = (name, of, lines) =>
+    writeFileSync(
+      path.join(root, 'src', name),
+      `{\n  "${of}": [\n${lines.map((one) => '    ' + JSON.stringify(one)).join(',\n')}\n  ]\n}\n`,
+    )
+  save('pools.json', 'pools', pools)
+  save('streets.json', 'streets', streets)
+  console.log(
+    `${pools.length} of ${all.pools.length} pools and ${streets.length} of ${all.windows.length} stretches of windows have their pictures`,
+  )
+}
+
+if (flag('join')) {
+  join()
+  process.exit()
+}
+const stage = await openStage({
   width: 640,
   height: 400,
   gpu: flag('gpu'),
@@ -84,118 +205,26 @@ const { page, close } = await openStage({
     }
   },
 })
+page = stage.page
 page.setDefaultTimeout(0)
 await page.exposeFunction('keepPart', (name, text) => {
   if (!came.has(name)) came.set(name, [])
   came.get(name).push(Buffer.from(text, 'base64'))
 })
-const settled = async () => {
-  await page.waitForLoadState('networkidle')
-  for (let calm = 0; calm < 3;) {
-    await page.waitForTimeout(150)
-    calm = (await page.evaluate(() => window.busy)) > 0 ? 0 : calm + 1
-  }
-}
-/** Looks round until nothing more comes: plants, statues and full pictures ask once seen. */
-async function whole(look) {
-  for (let asked = -1, n = 0; n < 6; n++) {
-    await look()
-    await settled()
-    const now = await page.evaluate(() => window.asked)
-    if (now === asked && n > 1) break
-    asked = now
-  }
-}
 await page.evaluate(() => import('/tools/mirrorsPage.js').then((m) => m.openFair(window.view)))
 await tidy(page)
 await settled()
 console.log('open', said())
-
-async function pools() {
-  const known = new Map(list('pools.json').pools.map((pool) => [pool.name, pool]))
-  const all = await page.evaluate(() => window.poolNames()),
-    written = []
-  for (const place of all) {
-    const { name } = place,
-      old = known.get(name)
-    if (!wanted(place)) {
-      if (old) written.push(old)
-      continue
-    }
-    await whole(() => page.evaluate((name) => window.lookFromPool(name), name))
-    const { seat, wide, high } = await page.evaluate((name) => window.takePool(name), name)
-    const sight = given('sight'),
-      far = given('far')
-    const news =
-      flag('all') || (await changed(old?.sight, sight, 3)) || (await changed(old?.far, far, 3, 'first'))
-    if (!news) written.push(old)
-    else {
-      const raw = { raw: { width: wide, height: high, channels: 3 } }
-      written.push({
-        ...{ name, seat, light: 'walk' },
-        sight: write(await sharp(sight, raw).webp({ quality: 84, smartSubsample: true }).toBuffer()),
-        far: write(await sharp(far, raw).webp({ lossless: true, effort: 4 }).toBuffer()),
-      })
-    }
-    console.log(name, news ? 'new' : 'as before', said())
-  }
-  written.sort((a, b) => a.name.localeCompare(b.name))
-  writeFileSync(join(root, 'src/pools.json'), JSON.stringify({ pools: written }, null, 2) + '\n')
-  console.log(`${written.length} of ${all.length} pools have their pictures`)
-}
-
-async function windows() {
-  const before = list('streets.json').streets
-  const all = await page.evaluate(() => window.windowSeats())
-  // Those of one stretch stand together, so that it is looked round only once for them all.
-  const cell = ({ x, z }) => `${Math.round(x / 14)},${Math.round(z / 14)}`
-  const cells = Map.groupBy(all.filter(wanted), cell)
-  const written = []
-  let fresh = 0
-  for (const spots of cells.values()) {
-    await whole(() => page.evaluate((n) => window.lookFromWindow(n), spots[0].n))
-    for (const { n, x, y, z, angle } of spots) {
-      const old = before.find(
-        ({ seat }) =>
-          Math.hypot(seat[0] - x, seat[1] - y, seat[2] - z) < 0.05 && Math.cos(seat[3] - angle) > 0.9999,
-      )
-      const sides = []
-      for (const k of [0, 1]) {
-        const { wide, high } = await page.evaluate((half) => window.takeWindow(half), 2 * n + k)
-        const picture = given('street')
-        const news = flag('all') || (await changed(old?.sides[k], picture, 4, 'last'))
-        if (news) fresh++
-        sides[k] = news
-          ? write(
-              await sharp(picture, { raw: { width: wide, height: high, channels: 4 } })
-                .webp({ quality: 82, alphaQuality: 100, exact: true, smartSubsample: true })
-                .toBuffer(),
-            )
-          : old.sides[k]
-      }
-      const seat = [x, y, z, angle].map((v) => Math.round(v * 1e4) / 1e4)
-      written.push({ n, seat, light: 'walk', sides })
-    }
-    console.log(`${written.length} windows`, said())
-  }
-  for (const spot of all)
-    if (!wanted(spot)) {
-      const old = before.find(
-        ({ seat }) =>
-          Math.hypot(seat[0] - spot.x, seat[1] - spot.y, seat[2] - spot.z) < 0.05 &&
-          Math.cos(seat[3] - spot.angle) > 0.9999,
-      )
-      if (old) written.push({ ...old, n: spot.n })
-    }
-  written.sort((a, b) => a.n - b.n)
-  const lines = written.map(({ n, ...one }) => '    ' + JSON.stringify(one))
-  writeFileSync(join(root, 'src/streets.json'), `{\n  "streets": [\n${lines.join(',\n')}\n  ]\n}\n`)
-  console.log(
-    `${written.length} of ${all.length} stretches of windows have their pictures, ${fresh} halves are new`,
-  )
+done.all = {
+  pools: await page.evaluate(() => window.poolNames()),
+  windows: await page.evaluate(() => window.windowSeats()),
 }
 if (!flag('windows')) await pools()
 if (!flag('pools')) await windows()
 console.log(`${(bytes / 1e6).toFixed(1)} MB of new pictures`)
-await close()
+await stage.close()
+if (!part) {
+  join()
+  rmSync(notes)
+}
 process.exit()

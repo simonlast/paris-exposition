@@ -29,12 +29,21 @@ export async function openFair(canvas) {
     for (const yaw of [0, 90, 180, 270]) draw({ x, y: 1.62, z, yaw, pitch: 0 }, (clock += 16))
   }
   window.poolNames = () => pools.map((p) => ({ name: nameOf(p), x: p.spot.x, z: p.spot.z }))
-  window.lookFromPool = (name) => {
+  // Small cards drop the page if they are given too much at once.
+  const gl = renderer.getContext()
+  const rest = () => {
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+    if (gl.isContextLost()) throw Error('The card has dropped the page')
+    return new Promise((done) => setTimeout(done))
+  }
+  window.lookFromPool = async (name) => {
     lookRound(find(name).spot)
-    takePool(find(name))
+    renderer.setRenderTarget(null)
+    await rest()
+    await takePool(find(name), rest)
   }
   window.takePool = async (name) => {
-    const picture = takePool(find(name))
+    const picture = await takePool(find(name), rest)
     await hand('sight', await code(picture, false))
     await hand('far', await code(picture, true))
     return { seat: picture.seat, wide: picture.wide, high: picture.high }
@@ -44,9 +53,13 @@ export async function openFair(canvas) {
       ...{ n, x: at.x, y: at.y, z: at.z },
       angle: Math.atan2(normal.z, normal.x),
     }))
-  window.lookFromWindow = (n) => {
+  window.lookFromWindow = async (n) => {
     lookRound(windows[n].at)
-    for (const k of [0, 1]) takeWindow(2 * n + k)
+    for (const k of [0, 1]) {
+      takeWindow(2 * n + k)
+      renderer.setRenderTarget(null)
+      await rest()
+    }
   }
   window.takeWindow = async (half) => {
     const { atlas, x, y } = takeWindow(half)

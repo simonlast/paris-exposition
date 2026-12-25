@@ -943,15 +943,22 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     },
     /**
      * Draws the pictures of one pool at once, for tools/makeMirrors.mjs. They lie at the bottom of
-     * the texture returned.
+     * the texture returned. `finish` lets a slow card end what it was given, part by part.
      */
-    take({ renderer, scene, plant }: Pick<AroundUpdate, 'renderer' | 'scene' | 'plant'>, pool: Water) {
+    async take(
+      { renderer, scene, plant }: Pick<AroundUpdate, 'renderer' | 'scene' | 'plant'>,
+      pool: Water,
+      finish?: () => Promise<void>,
+    ) {
       if (held[0]?.pool !== pool || held[0].taken) {
         held[0] = { pool, light: 'walk', parts: 0 }
         clear(renderer, 0)
       }
       for (let turn = 0; turn < sides; turn++)
-        for (let part = 0; part < parts; part++) drawSide(renderer, scene, 0, plant, turn, part)
+        for (let part = 0; part < parts; part++) {
+          drawSide(renderer, scene, 0, plant, turn, part)
+          await finish?.()
+        }
       drawMap(renderer, 0)
       held[0].parts = whole
       const [x, y, z] = pool.spot.toArray()

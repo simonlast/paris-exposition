@@ -57,6 +57,7 @@ export interface RenderProbe extends Switches {
     ): ReturnType<ReturnType<typeof import('./opposite.ts').oppositePictures>['place']>
     takePool(
       pool: import('./around.ts').Water,
+      rest?: () => Promise<void>,
     ): ReturnType<ReturnType<typeof import('./around.ts').poolPictures>['take']>
     renderer: import('three').WebGLRenderer
   }

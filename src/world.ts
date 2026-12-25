@@ -550,9 +550,9 @@ export async function world(
         water.material.uniforms.indirect.value = false
         return picture
       },
-      takePool(pool) {
+      async takePool(pool, rest) {
         water.material.uniforms.indirect.value = true
-        const picture = aroundPools.take({ renderer, scene, plant }, pool)
+        const picture = await aroundPools.take({ renderer, scene, plant }, pool, rest)
         water.material.uniforms.indirect.value = false
         return picture
       },
