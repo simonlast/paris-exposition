@@ -3,9 +3,10 @@ import { assembled, mean, drawn, painted, solid } from './exportBounce.js'
 import { insidePomone } from '../src/places/pomone/pomone'
 import { grownTrees } from '../src/plants/foliage'
 import { crownGeometry, leafShape, speciesOf } from '../src/plants/crownNumbers'
+import { crownGrowth } from '../src/plants/neighbours'
 
 // The fair for tools/light/tracer: every shape once, with the places where it stands. Trees carry
-// each leaf as grown, and are bent by the tracer as the page bends them.
+// each leaf as grown. The tracer bends them as the page does, and leaves out what neighbours take.
 
 /** Meshes that let the day through, which tools/exportBounce.js leaves out. */
 function clear(scene) {
@@ -18,8 +19,8 @@ function clear(scene) {
   return out
 }
 
-const lists = { position: [], index: [], paint: [], uv: [], place: [], tint: [] }
-const sizes = { position: 0, index: 0, paint: 0, uv: 0, place: 0, tint: 0 }
+const lists = { position: [], index: [], paint: [], uv: [], place: [], tint: [], growth: [] }
+const sizes = { position: 0, index: 0, paint: 0, uv: 0, place: 0, tint: 0, growth: 0 }
 function put(name, list) {
   const at = sizes[name]
   lists[name].push(list)
@@ -169,6 +170,7 @@ export async function exportFair() {
 
 async function crowns(scene) {
   const { trees: grown } = await grownTrees()
+  put('growth', crownGrowth.value.userData.blocks)
   const out = []
   const forms = new Map()
   scene.traverse((m) => {
@@ -221,7 +223,8 @@ async function crowns(scene) {
       // Far off a tenth of the leaves, as large together.
       far: leaves('fan', Math.ceil(tree.count / 10), 10 ** 0.5),
       places: Array.from({ length: image.height }, (_, i) =>
-        Array.from(image.data.subarray(24 * i, 24 * i + 18)),
+        // Its matrix, share, habit, block of the sun, and block of what its neighbours leave of it.
+        Array.from(image.data.subarray(24 * i, 24 * i + 20)),
       ),
     })
   }
