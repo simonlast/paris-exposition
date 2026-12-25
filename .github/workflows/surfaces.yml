@@ -1,9 +1,9 @@
 name: Trace the light of the surfaces
 # The light that every surface of the fair keeps (docs/light-on-surfaces.md), square by square on some
 # free Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
-# named below starts it; [lay out surfaces] only makes the
-# scene and tells how large it all is. Six at once, so that a release still finds a free one. The files that
-# the page loads then go to the bucket of the shapes. The log of `join` tells the name for src/baked/surfaces.json.
+# named below starts it; [lay out surfaces] only makes the scene and tells how large it all is, and
+# [trace surfaces of 123] traces the scene that run 123 made within the last three days. Six at once, so that a
+# release still finds a free one. The files that the page loads then go to the bucket of the shapes. The log of `join` tells the name for src/baked/surfaces.json.
 on:
   push:
     branches-ignore: [main]
@@ -19,8 +19,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces]') || contains(github.event.head_commit.message, '[lay out surfaces]')
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    outputs:
-      shares: ${{ steps.shares.outputs.shares }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -36,11 +34,9 @@ jobs:
       - run: CHROME=$(which google-chrome) CUT=no HAND=.test/shapes node tools/makeLibrary.mjs
       - run: node tools/light/surfaces/eyes.mjs .test/layout
       - run: python3 tools/light/surfaces/layout.py .test/shapes .test/layout/eyes.npy .test/layout
-      - id: shares
-        run: |
+      - run: |
           python3 tools/light/surfaces/squares.py .test/layout/eyes.npy 60 > .test/layout/squares
           wc -l .test/layout/squares
-          echo "shares=[$(seq -s, 0 59)]" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
           name: surfaces-scene
@@ -53,13 +49,13 @@ jobs:
           overwrite: true
   trace:
     needs: scene
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces]')
+    if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[trace surfaces')) }}
     strategy:
       # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
       fail-fast: false
       max-parallel: 6
       matrix:
-        share: ${{ fromJson(needs.scene.outputs.shares) }}
+        share: ${{ fromJson('[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -71,9 +67,15 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: pip install --break-system-packages $PACKAGES
       - run: sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+      - id: scene
+        run: echo "run=$(grep -oP '\[trace surfaces of \K\d+' <<< "$TOLD" || echo $GITHUB_RUN_ID)" >> "$GITHUB_OUTPUT"
+        env:
+          TOLD: ${{ github.event.head_commit.message }}
       - uses: actions/download-artifact@v8
         with:
           name: surfaces-scene
+          run-id: ${{ steps.scene.outputs.run }}
+          github-token: ${{ github.token }}
           path: .test
       - run: |
           at=tools/light/surfaces
@@ -97,14 +99,21 @@ jobs:
           overwrite: true
   join:
     needs: trace
+    if: ${{ needs.trace.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
       - run: pip install --break-system-packages $PACKAGES
+      - id: scene
+        run: echo "run=$(grep -oP '\[trace surfaces of \K\d+' <<< "$TOLD" || echo $GITHUB_RUN_ID)" >> "$GITHUB_OUTPUT"
+        env:
+          TOLD: ${{ github.event.head_commit.message }}
       - uses: actions/download-artifact@v8
         with:
           name: surfaces-scene
+          run-id: ${{ steps.scene.outputs.run }}
+          github-token: ${{ github.token }}
           path: .test
       - uses: actions/download-artifact@v8
         with:

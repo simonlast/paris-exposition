@@ -84,7 +84,7 @@ def seen(at, P, N, starts, many, eyes, tries=64):
         k = starts[left] + (rng.random(len(left)) * many[left]).astype('i8')
         p, m = P[k] + N[k] * 0.02, N[k]
         # Someone close by, or someone a little farther on.
-        far = np.exp(rng.uniform(np.log(.5), np.log(25), len(left)))
+        far = np.exp(rng.uniform(np.log(.5), np.log(25)))
         turn = rng.random(len(left)) * 2 * np.pi
         to = np.stack([p[:, 0] + far * np.cos(turn), p[:, 1] + rng.normal(0, 1.5, len(left)), p[:, 2] + far * np.sin(turn)], 1)
         d = eyes[tree.query(to, workers=4)[1]] - p
@@ -299,10 +299,12 @@ def main(home, folder):
     say(f'{shut.mean():.2f} of them are shut in')
     order = np.lexsort(np.floor(P / 2).T)
     order = order[~shut[order]]
-    # A trial of one place needs what lies far from it only roughly.
-    away = cKDTree(eyes).query(P[order], workers=4)[0] > float(photo.option('far', 1e9))
-    chunks = [(k, n) for some, n in ((order[~away], rays), (order[away], 8)) if len(some)
-             for k in np.array_split(some, max(1, round(len(some) / SOME)))]
+    # Those that make up one number share its rays.
+    shares = np.minimum(np.bincount(of)[of[order]], 8)
+    chunks = [(k, each) for least, most in ((1, 1), (2, 2), (3, 4), (5, 8)) for each in [max(12, rays // most)]
+              for some in [order[(shares >= least) & (shares <= most)]] if len(some)
+              for k in np.array_split(some, max(1, round(len(some) * each / rays / SOME)))]
+    say(f'{sum(len(k) * each for k, each in chunks) / 1e6:.0f} M paths')
     for i, (k, each) in enumerate(chunks):
         n = N[k]
         out, w = light.gather(at, P[k], n, np.zeros((len(k), 3), 'f4'), each, seed=i + 1, basis=True)

@@ -52,7 +52,8 @@ The page draws with it at `?surfaces=<name>`.
 - **What nobody can see is not asked.**
 - **A point inside another body**, such as the foot of a pillar in its base, is black. It counts by how far it can look, and takes the light of its neighbours if that is hardly at all. Nothing is traced there: under the slabs of a path lies as much ground as beside them, and paths in such gaps never end. So does one that mostly sees the backs of things, as the hollow of a large body is wide and still dark.
 - **A picture lies along the edge with which it is smallest.** Along the longest edge it lay across the diagonal of every wall. That is twice as large, and a copy that is stretched skews it until spots lie side by side by the thousand.
-- **Trees near a square share four crowns of each form.** With one for each tree, 127 of them filled the memory.
+- **Trees near a square share four crowns of each form.** With one for each tree, 127 of them filled the memory. The leaves of a crown are one list, as a ray looks through each list that spans the crown: with the page's 19 it took four times as long.
+- **Rays go by the number and not by the point.** A coarse spot is the mean of up to eight points, and they share the rays of one.
 - **A sheet has two sides** with a light each.
 - **Grain** goes with Open Image Denoise in pictures. Samples are evened out with their neighbours as far as chance explains their difference.
 

@@ -140,6 +140,12 @@ def kept(V, F, share):
     return (spot.astype('u8') * np.uint64(11400714819323198485) >> np.uint64(40)) / 2**24 < share
 
 
+def joined(some):
+    """Several lists of corners and triangles as one."""
+    first = np.cumsum([0] + [len(V) for V, _ in some])
+    return np.concatenate([V for V, _ in some]), np.concatenate([F + to.astype(F.dtype) for (_, F), to in zip(some, first)])
+
+
 def load(eye, near=30, mid=120, whole=120, bends=None, leaves=1, say=print):
     """Scenes for the light of what stands round `eye`: what is solid or thin, and clear panes by themselves.
 
@@ -218,9 +224,10 @@ def load(eye, near=30, mid=120, whole=120, bends=None, leaves=1, say=print):
         for n, (habit, those) in enumerate(shared.items()):
             white, as_ = np.ones((len(those), 3), 'f4'), lambda V: bent(V, habit)
             stand(f"b{tree['form']}-{n}", BRANCH, as_(wood[0]), wood[1], BARK, those, white)
-            for k, s in enumerate(tree['leaves']):
-                V, F = L.corners(s), L.faces(s)
-                stand(f"c{tree['form']}-{n}-{k}", CROWN, as_(V), F[kept(V, F, leaves)], LEAVES, those, white)
+            # The page has the leaves in up to 33 lists, each through the whole crown. A ray would look through
+            # all of them, one after the other, and takes ten times as long as through one.
+            V, F = joined([(L.corners(s), L.faces(s)) for s in tree['leaves']])
+            stand(f"c{tree['form']}-{n}", CROWN, as_(V), F[kept(V, F, leaves)], LEAVES, those, white)
         if far:
             white = np.ones((len(far), 3), 'f4')
             stand(f"w{tree['form']}", BRANCH, *boughs, BARK, far, white)
