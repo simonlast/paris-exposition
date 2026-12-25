@@ -2,23 +2,34 @@
 import numba
 import numpy as np
 
-# How many places are tried for each spot, of which two are kept.
+# How many places are tried for each spot. Two are kept, and all where a face is narrower than a spot.
 TRIES = 8
 
 
 @numba.njit(cache=True)
-def _within(u, wide):
-    """What falls past an end comes back from it. On the side of a groove, far narrower than a spot, places are
-    strewn evenly in that way. Held at the ends they told of its bottom alone, and it was black from afar."""
-    if wide <= 1:
-        return wide * np.random.random()
-    u = abs(u)
+def _chance(a, b, k, side):
+    """The same number for the same place whichever triangle asks, or those that come first would get more."""
+    h = (a * 73856093) ^ (b * 19349663) ^ (k * 83492791) ^ (side * 49979687)
+    h = ((h ^ (h >> 13)) * 1274126177) & 0x7FFFFFFF
+    h = ((h ^ (h >> 16)) * 1103515245 + 12345) & 0x7FFFFFFF
+    return ((h ^ (h >> 15)) & 0xFFFFFF) / 16777216
+
+
+@numba.njit(cache=True)
+def _strewn(spot, wide, a, b, k, side):
+    """A place in a tent round the spot. What falls past an end comes back from it. A side that is far narrower
+    than a spot is covered evenly: held at its ends, places told of the bottom of a groove alone, and it was
+    black from afar."""
+    one, two = _chance(a, b, k, side), _chance(a, b, k, side + 1)
+    if wide <= 0.5:
+        # Each try has its own part of it.
+        return wide * (((k * 3 if side else k) % TRIES) + one) / TRIES
+    u = abs(min(spot, wide) + min(wide, 1) * (one - two))
     return abs(2 * wide - u) if u > wide else u
 
 
 @numba.njit(cache=True)
-def _laid(tri, slot, tile, wide, high, at, got, seed, bent, spread=1.0):
-    np.random.seed(seed)
+def _laid(tri, slot, tile, wide, high, at, got, bent, spread=True):
     for t in range(len(tri)):
         (ax, ay, az), (bx, by, bz), (cx, cy, cz) = tri[t]
         turn = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
@@ -37,10 +48,10 @@ def _laid(tri, slot, tile, wide, high, at, got, seed, bent, spread=1.0):
                             if got[s, i, j, k]:
                                 continue
                             # Spread like a tent round the spot, but never past the ends of the picture.
-                            u = tx * tile + i + spread * (np.random.random() - np.random.random())
-                            v = ty * tile + j + spread * (np.random.random() - np.random.random())
+                            m, n = tx * tile + i, ty * tile + j
+                            u, v = float(m), float(n)
                             if spread:
-                                u, v = _within(u, wide), _within(v, high)
+                                u, v = _strewn(u, wide, m, n, k, 0), _strewn(v, high, m, n, k, 2)
                             u = min(max(u, 0.02 * min(wide, 1)), wide - 0.02 * min(wide, 1))
                             v = min(max(v, 0.02 * min(high, 1)), high - 0.02 * min(high, 1))
                             b = ((u - ax) * (cy - ay) - (v - ay) * (cx - ax)) / turn
@@ -58,8 +69,8 @@ def _laid(tri, slot, tile, wide, high, at, got, seed, bent, spread=1.0):
 
 
 def faces_at(face, T, W, unit, spots, names, tile):
-    """For tiles (x, y): spots along both, places in the shape's metres (2 a spot), which exist, and for a
-    bent face which way each looks, and the very place of the spot as a third. `T` and `W` are the corners of its triangles and their ways."""
+    """For tiles (x, y): spots along both, places in the shape's metres (some a spot), which exist, and for a
+    bent face which way each looks, and the very place of the spot as the last. `T` and `W` are the corners of its triangles and their ways."""
     bent = 'bent' in face
     tri = np.concatenate([face['uv'] / unit, np.zeros((len(T), 3, 1))], -1) if bent else np.stack([(T @ face['u'] - face['lo'][0]) / unit[0], (T @ face['v'] - face['lo'][1]) / unit[1], T @ face['m']], -1)
     wide, high = spots
@@ -75,16 +86,16 @@ def faces_at(face, T, W, unit, spots, names, tile):
         slot[x, y] = i
     at = np.zeros((len(names), tile + 1, tile + 1, TRIES, 3))
     got = np.zeros(at.shape[:-1], '?')
-    _laid(tri, slot, tile, wide, high, at, got, 7, bent)
+    _laid(tri, slot, tile, wide, high, at, got, bent)
     if bent:
         # And the very places of the spots, from which the edges of the sun are asked.
         very, there = np.zeros((*at.shape[:3], 1, 3)), np.zeros((*got.shape[:3], 1), '?')
-        _laid(tri, slot, tile, wide, high, very, there, 7, bent, 0.0)
+        _laid(tri, slot, tile, wide, high, very, there, bent, False)
     out = {}
     for i, (x, y) in enumerate(names):
         w = min(tile, max(1, int(np.ceil(wide)) - x * tile)) + 1
         h = min(tile, max(1, int(np.ceil(high)) - y * tile)) + 1
-        first = np.argsort(~got[i, :w, :h], axis=-1, kind='stable')[..., :2]
+        first = np.argsort(~got[i, :w, :h], axis=-1, kind='stable')[..., :TRIES if min(wide, high) <= 1 else 2]
         ok = np.take_along_axis(got[i, :w, :h], first, -1)
         q = np.take_along_axis(at[i, :w, :h], first[..., None], -2)
         if bent:
