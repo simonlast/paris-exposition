@@ -818,6 +818,8 @@ export type Options = {
    */
   coats?: (g: T.BufferGeometry) => Coat | undefined
   coatRoom?: number
+  /** And so many pages of pictures (coats.ts). */
+  coatPages?: number
   /** The height in dots that detail is chosen for, however large the window is. */
   height?: number
   /** Which camera is the visitor's own, not that of a mirror. The first one if not told. */
@@ -1239,6 +1241,7 @@ export function* joining(
     sunLayer,
     coats: coatFor,
     coatRoom = coatFor ? 128 * 2 ** 20 : 0,
+    coatPages,
   }: Options = {},
 ) {
   // The camera of the first picture.
@@ -1316,7 +1319,7 @@ export function* joining(
     order: { value: orderOf(1) },
     slots: { value: orderOf(1) },
     corners: { value: none },
-    coats: coatRoom ? coatsOf(renderer, coatRoom) : undefined,
+    coats: coatRoom ? coatsOf(renderer, coatRoom, coatPages) : undefined,
   }
   const coatOf = new Map<Place, Coat | undefined>()
   // The shapes in pieces that have each coat.

@@ -49,6 +49,9 @@ export async function stills(canvas, first, camera) {
       same = n > 3 && Math.abs(rough - before) <= 0.05 * before ? same + 1 : 0
       before = rough
     }
+    // Traced light comes over the net and may take longer than all shapes.
+    for (const from = performance.now(); draw.traced?.waits() && performance.now() - from < 240e3;)
+      await turn(view, 0, lens, tile, fov)
     if (lens) await draw.shades()
     // The shadows of a walk are drawn anew only every so many frames, once what came late is there.
     for (let i = 0; i < (view.rest ?? 0); i++) {

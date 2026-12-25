@@ -23,3 +23,8 @@ export const crownsFile =
     : `./light/surfaces/${surfacesName}/crowns.gz`
 /** Whether the walk's light was traced ahead, whichever way it is kept. */
 export const lightKept = !!(fineName || surfacesName)
+/** For trials: ?pages=16384 gives its pictures more room on the card than visitors get (src/marquetry/coats.ts). */
+export const lightPages =
+  typeof location === 'undefined'
+    ? undefined
+    : Number(new URLSearchParams(location.search).get('pages')) || undefined

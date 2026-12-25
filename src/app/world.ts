@@ -22,7 +22,7 @@ import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
 import { loadBounce, moreBounce } from '../renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from '../renderer/fine'
-import { surfacesName } from '../light/name'
+import { lightPages, surfacesName } from '../light/name'
 import { coatFinder, loadSurfaces, surfacesWalk } from '../light/surfaces'
 import { loadCrownLight } from '../light/crowns'
 import { loadFloor } from '../renderer/floor'
@@ -436,7 +436,8 @@ export async function world(
           cutting,
           false,
           coatOf && find ? (...job) => lit(find(...job)) : find,
-          coatOf && 160 * 2 ** 20,
+          coatOf && (lightPages ? 400 : 160) * 2 ** 20,
+          lightPages,
         ),
       )
   if (probe) probe.joined = joined

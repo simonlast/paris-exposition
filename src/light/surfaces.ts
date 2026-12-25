@@ -278,6 +278,8 @@ export function surfacesWalk(joined?: Joined) {
           Math.max(top * near.side - z, z - (top + 1) * near.side, 0),
         )
 
+  // Cells whose faces and corners are being told, before their pictures get in line.
+  let telling = 0
   async function take(cell: number, come: Come) {
     const one: Held = { tiles: [], pages: [], masks: [], learnt: [], shared: [] }
     held.set(cell, one)
@@ -392,7 +394,10 @@ export function surfacesWalk(joined?: Joined) {
       return void waiting.delete(data.shape)
     }
     asked.delete(data.cell)
-    if (data.come) void take(data.cell, data.come)
+    if (data.come) {
+      telling++
+      void take(data.cell, data.come).finally(() => telling--)
+    }
     // It is not asked for again before the visitor has left and come back.
     else held.set(data.cell, { tiles: [], pages: [], masks: [], learnt: [], shared: [] })
   }
@@ -445,7 +450,7 @@ export function surfacesWalk(joined?: Joined) {
       if (jobs.length) window.dispatchEvent(new Event('picture'))
     },
     /** Whether something is still on its way. */
-    waits: () => nearby + wanted + asked.size + jobs.length,
+    waits: () => nearby + wanted + asked.size + telling + jobs.length,
     /** How many neighbourhoods are still to come. */
     missing: () => missing,
     held: () => [...held.keys()].map((cell) => cells[cell]),
