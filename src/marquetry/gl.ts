@@ -102,6 +102,8 @@ export type Card = {
   after(then: () => void): void
   /** Bytes handed over that the card has not worked through yet. */
   behind(): number
+  /** Has that go down without a picture, for whoever hands things over before there is one. */
+  weigh(): void
   /** So many more bytes went to it past this layer. */
   hands(bytes: number): void
   /** Hands out again what was given back. */
@@ -2544,6 +2546,10 @@ export async function glOver(
       p.end()
     }
     submit()
+    weigh()
+  }
+  /** What was handed over so far counts as unread until the card is through with it. */
+  function weigh() {
     if (!handed) return
     const bytes = handed
     handed = 0
@@ -2880,6 +2886,7 @@ export async function glOver(
       stock,
       hands: (bytes: number) => void (handed += bytes),
       behind: () => handed + unread,
+      weigh,
       /** What the card calls a picture. It is taken to be read before the next draw. */
       textureOf(picture: WebGLTexture) {
         const p = picture as Picture
