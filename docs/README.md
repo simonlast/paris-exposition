@@ -76,6 +76,7 @@ A request goes to the owner of that craft, place or shared job. A new thread sta
 | [Interface](interface.md) | Flights, the archive and their checks |
 | [Light and exposure](light.md) | Sun, bounced light, rooms, exposure |
 | [Stored light](baked-walk-light.md) | The walk's sun, shade and rays traced ahead |
+| [Light on surfaces](light-on-surfaces.md) | How each surface keeps its own light: the walk's new store |
 | [Materials](materials.md), [pale walls](pale-walls.md) | Wood, wool, stone and plaster that hold up close |
 | [Shop windows](glass.md), [pools](water.md) | One glass with true reflections, and dark still water |
 | [Marquetry](../src/marquetry/README.md) | The renderer library |
