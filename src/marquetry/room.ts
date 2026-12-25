@@ -13,6 +13,9 @@ export function roomIn(rows: number) {
   // The rows by how long that is, or finding one would mean to look at all. Rows that are
   // free as a whole are only known by the first, since those to the front go first.
   const like = Array.from({ length: parts }, () => new Set<number>())
+  // A bit for each length that some row has. With a full store a place is looked for again after
+  // each thing that goes, so the next length has to be found at once.
+  const some = new Uint32Array(Math.ceil(parts / 32))
   let top = 0,
     first = 0
   function measure(row: number) {
@@ -26,9 +29,14 @@ export function roomIn(rows: number) {
   function know(row: number, best: number) {
     const was = longest[row]
     if (best === was) return
-    if (was < parts) like[was].delete(row)
-    if (best < parts) like[best].add(row)
-    else first = Math.min(first, row)
+    if (was < parts) {
+      like[was].delete(row)
+      if (!like[was].size) some[was >> 5] &= ~(1 << (was & 31))
+    }
+    if (best < parts) {
+      like[best].add(row)
+      some[best >> 5] |= 1 << (best & 31)
+    } else first = Math.min(first, row)
     longest[row] = best
   }
   const mark = (at: number, texels: number, as: number) => {
@@ -56,8 +64,11 @@ export function roomIn(rows: number) {
       if (high === 1) {
         // Where the least is left over, or the room falls into parts too small for anything.
         let best: number | undefined
-        for (let long = wanted; long < parts && best === undefined; long++)
-          best = like[long].values().next().value
+        for (let k = wanted >> 5; k < some.length && best === undefined; k++) {
+          const bits = k === wanted >> 5 ? some[k] & (-1 << (wanted & 31)) : some[k]
+          // The lowest of them.
+          if (bits) best = like[32 * k + 31 - Math.clz32(bits & -bits)].values().next().value
+        }
         if (best === undefined) {
           while (first < rows && longest[first] < parts) first++
           if (first === rows) return
