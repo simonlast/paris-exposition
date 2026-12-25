@@ -1,6 +1,6 @@
 # Italy and the outer pavilions
 
-What to take next, with the Porte d'Honneur, Tourisme and Britain, is in [the record](../../critique/views/italy-and-the-outer-pavilions.md).
+What to take next, with the Porte d'Honneur, Tourisme and Britain, is in [the record](../critique/views/italy-and-the-outer-pavilions.md).
 
 The main gate is kept by the thread for the outline and gates since 23 December 2026. Tourisme, Britain, Alsace, Bretagne, Berry-Nivernais, the CGE tower, the Soviet and the Spanish pavilion belong to "Build the missing pavilions".
 
@@ -13,7 +13,7 @@ Code in `src/honour.ts` and `src/honour/`, cameras in `src/northSurvey.ts`, [mea
 - Postcard RP-F-2012-96-155, from the roof of the Petit Palais, solves on eighteen points of the gate to about 3 pixels of 1800: x 41.4, y 19.3, z -212.2, looking to the south-west (bearing 231.4), focal length 1621 pixels. The horses of the Grand Palais and the Eiffel Tower fall within 12 and 5 pixels. The clock tower falls 25 pixels, 1.5 m, too far right and so hides the Eiffel Tower. A46137S asks for the same.
 - The trees behind the western screen (`clockGrove` in `src/model.ts`) are five upright, dense heads, each on its line of sight on that postcard and as high as it shows. A46137S and 696 agree. Flat, layered chestnuts are wrong here: one hid the quadriga and the columns.
 - That postcard shows a tall flagpole with a draped flag on a carved foot at about x -17, z -141, before Italy. A45523S and A45525 of June look at that spot and show none, and A47919S of November neither. It is left out.
-- Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [crafts/flags.md](../../crafts/flags.md).
+- Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [docs/crafts/flags.md](../crafts/flags.md).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - The low fence before the last gateway is cut short to leave a way in, which the photograph does not show.
 - The ground before the gate is laid with setts (A46338S).
@@ -32,7 +32,7 @@ Code in `src/intransigeant/`, carvings from [the maker's prints](../../tools/int
 - Door and steps are the best fit of three photographs. Taken alone, the print puts the relief 0.2 m too low.
 - Silvery grey, the porch a warmer grey. The architect was Henry Favier, after the plates on the porch. The rest of their text cannot be read, so they are blank.
 - Its inside is shut behind dark glass, though A46208 shows the door open: nobody photographed the room.
-- Between the newspapers on the walls stand a man running with a sheet and a man reading, traced from the print of the door. The telegraph men over the door are true in outline and pose but soft up close: [what was tried and what to mend](../../log/2026-12-23-intransigeant-tower.md).
+- Between the newspapers on the walls stand a man running with a sheet and a man reading, traced from the print of the door. The telegraph men over the door are true in outline and pose but soft up close: [what was tried and what to mend](../history/log/2026-12-23-intransigeant-tower.md).
 - Inferred: the back and the north side repeat the wall of newspapers, the low room at the back is the plan's outline with plain walls, and the bed north of the steps repeats the southern one.
 - The end of the Grand Palais behind it is built since 23 December 2026: [evidence](../../research/bridge-survey/grand-palais.md#the-river-end). Also the small kiosks to the west (G. 66a to c) and the seated figure on the pedestal by the steps of the palace.
 
@@ -64,7 +64,7 @@ Code in `src/illustration/`, tracing of its frieze in `tools/illustration/`. By 
 Front in `src/petit/`, outlines of the plaza in `src/plazaPlan.ts`, planting in `src/plaza.ts`, kerbs in `src/ground/layout.ts`. [Sources, methods and what is inferred](../../research/petit-palais.md). The Grand Palais side, west of the west kerb, is in `src/palaisGarden.ts` and belongs to the thread for the views out of the fair.
 
 - Positions come from the air photograph of 24 May 1925 laid flat on the ground. It beats today's plans and trees.
-- The bed behind the last eastern gateway holds roses, not a band of white flowers: a mown rim, low bushes, a lawn in the middle and young standards (pc-esplanade-gate, `rosePlot`). [How it was read](../../log/2026-12-23-rose-bed-behind-the-gate.md).
+- The bed behind the last eastern gateway holds roses, not a band of white flowers: a mown rim, low bushes, a lawn in the middle and young standards (pc-esplanade-gate, `rosePlot`). [How it was read](../history/log/2026-12-23-rose-bed-behind-the-gate.md).
 - The front stands on Girault's plan at x 55.9, z -268. Heights are a compromise between the laser and his photographs. Do not move it by one of them alone.
 - The sides, the round corners and the back are in `src/petit/sides.ts`, from the same album. `src/backdrop/petitPalais.ts` keeps the roofs and the chimney stacks.
 - The garden court is `src/petit/court.ts`, read off Girault's plan (page 17) and pages 48 to 63 of his album ([measures](../../research/petit-palais.md#garden-court)). It is seen from the air only. Left out: the winged figures on the porch, the boys over the arches, the busts on the piers and the mosaics and painted vaults of the ring.
@@ -114,7 +114,7 @@ Code in `src/outer/tourism.ts`, [measurements](../../research/atlas/tourism.md).
 
 ## Britain (plot 76)
 
-Plaster in `src/britishBody.ts`, rooms in `src/britishRooms.ts` and `src/britishPlan.ts`, the older arch, crest, lantern and flags in the other `src/british*.ts`. [Measurements](../../research/atlas/britain.md).
+Plaster in `src/places/britain/body.ts`, rooms in `src/places/britain/rooms.ts` and `src/places/britain/plan.ts`, the older arch, crest, lantern and flags in the other `src/british*.ts`. [Measurements](../../research/atlas/britain.md).
 
 - Walk in through the street door, past the pottery columns and down the gallery between its bays. Walls and furniture you meet are in `britishHit`, floors in `britishHeight`.
 - Every thin cloth and the small roof over the gallery (`britishRidge`) carry `userData.sheer`. The light bakes skip them, and the roof still casts its sun shadow. Without this the gallery bakes black. After any change there, run `node tools/bounce.mjs && python3 tools/bounce.py 160`.
@@ -134,7 +134,7 @@ Code in `src/outer/alsace.ts` and `src/outer/artAlsace.ts`. [Measurements](../..
 - The rooms, the porch and the passage have traced light of their own since December 2026. They were painted darker by hand before that, and for a while they were dark twice. Keep their paint plain.
 - The young chestnut before the great window stands where the rays of two plates cross, 4.2 m before the front. Its crown is narrow, or it hides the house.
 - Clipped shrubs are `src/outer/shrub.ts`: single leaves on a lumpy body, for any bed that needs an evergreen seen from close by.
-- The front of the house is planted by `alsaceGarden`: Virginia creeper (`woodbineWall`), clipped blocks (`clippedBlock`), loose shrubs, geraniums, two edgings and a rim of long grass (`shaggyRim`), from four plates. [Log](../../log/2026-12-22-alsace-planting.md).
+- The front of the house is planted by `alsaceGarden`: Virginia creeper (`woodbineWall`), clipped blocks (`clippedBlock`), loose shrubs, geraniums, two edgings and a rim of long grass (`shaggyRim`), from four plates. [Log](../history/log/2026-12-22-alsace-planting.md).
 - A48013 was made near 10:15 by the sun, not at noon: the shadow of the eaves ends 0.7 m down the creeper.
 - Open: the market with its brass lamps and carpets, the show inside the hall. The two green columns before the hall still have square flakes for leaves up close.
 - Open: the market with its brass lamps and carpets, and the rooms of the hall, which ministry notices 00159178 to 00159182 show.

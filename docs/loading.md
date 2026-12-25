@@ -1,6 +1,16 @@
 # Loading and speed
 
-How it works is in [ENGINE.md](../ENGINE.md), and the speed check in [PERF.md](../PERF.md). This page has the findings that change how you build.
+How the wait is made short, and the findings that change how you build. For frame times see [performance](performance.md).
+
+## How it works
+
+Every build ships the heavy pavilions ready-made: [shapes.mjs](../tools/shapes.mjs) runs the jobs of [jobs.ts](../src/workshop/jobs.ts) and stores the results without loss, and the workers in [workshop](../src/workshop/index.ts) unpack them. Then it puts the whole fair together once and keeps the remaining reliefs, and whatever passes through `made()` in [made.ts](../src/workshop/made.ts). The files follow from the source, so nothing has to be baked or committed. The first build after a change to a shape takes about a minute longer. Last, [light.mjs](../tools/light.mjs) splits every large shape that its builder left unchanged into a light version, which the site opens with, and the full one, in files by place. [later.ts](../src/workshop/later.ts) brings those by view, and joined drawing keeps room on the card for each, so that a full shape takes over without anything being joined again. `npm run check:ready` proves that the files change nothing. While developing, and when a file does not arrive, the workers build as described next.
+
+Heavy pavilions are built by the workers in [workshop](../src/workshop/index.ts). A job in [jobs.ts](../src/workshop/jobs.ts) runs the ordinary builder and sends the finished shapes back, where the same builder finds them ready. A missing or failed job costs time, never detail. Work moved to a job must need no renderer. It must also leave the seeded sequence alone, because every later draw from it would shift.
+
+Meanwhile `promenade()` in [district.ts](../src/district.ts) builds the bridge, its shops and the quays on the main thread, because they need neither a worker nor the seeded sequence. `pavilions()` builds the rest in seeded order. Keep new shops and quay work in the first group, and anything that calls `rnd()` in the second.
+
+Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphics card, so judge by the "Performance on a Mac GPU" workflow.
 
 ## Adding pictures and shapes
 
@@ -53,11 +63,11 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Draw shadows through `castShadows` in `src/renderer/cast.ts`, never by rendering the scene for a camera that sees nothing: that sends every picture to the card.
 - What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. See the queue above. Statues (`lateStatues` in `src/sculpture.ts`) and plants (`lateBeds` in `src/bedding.ts`) are examples.
-- Changing static geometry, or how it is stored, needs `npm run shelter`.
+- Changing static geometry, or how it is stored, needs `npm run bake -- shelter`.
 
-- A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
+- A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See [what walls hide](rendering.md#what-walls-hide).
 - What the opening view can do without for a moment must not be drawn in the first frame. A mirror draws the fair again and sends all that it shows, so small, distant window mirrors wait until the rest has arrived.
-- Share finishes. Fixed parts with one finish are drawn in one call, however many there are. See "Joined drawing" in ENGINE.md for the few things a mesh must tell the renderer.
+- Share finishes. Fixed parts with one finish are drawn in one call, however many there are. See [joined drawing](rendering.md#joined-drawing) for the few things a mesh must tell the renderer.
 
 ## The view all round
 
@@ -82,5 +92,5 @@ The same worker reads what the first view needs while the page still builds, so 
 - Containers share four cores and hide gains from background work. Judge loading with the "Performance on a Mac GPU" workflow. A push to main cancels a run in progress there, but not one started on a branch. When starting it by hand, `measure` can be set to only the shaders, the passes of a frame or the steps of the first view.
 - The browser pane in the Claude desktop app is capped near 30 frames per second, so it cannot show headroom.
 - The host lets a browser keep any file for four hours. Everything in `public/` except the photographs therefore gets an address that changes with its contents (`vite.config.mjs`). Ask for it through `file()` in `src/files.ts` or through `Pictures`, never by its plain name.
-- Before publishing, run `npm run test:stale <last release>` on the build. It opens the site as someone who still holds the last release's files.
+- Before publishing, run `node tests/stale.mjs <last release>` on the build. It opens the site as someone who still holds the last release's files.
 - To share a new release, link it as `?v=<commit>`. Older cached copies may last a few hours.

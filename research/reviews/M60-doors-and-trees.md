@@ -56,7 +56,7 @@ The [southern terminal](../gallery-roofs.md#the-short-block-beyond-the-last-open
 | A45534 | 89.24 | 89.39 |
 | A45536 | 85.00 | 85.12 |
 
-The nearly unchanged score on the legible doors illustrates why the small-detail tests and human readings matter. Investigate the Primavera crown regression before accepting that view. The [engine guide](../../ENGINE.md#order-independent-plate-capture) describes reproduction.
+The nearly unchanged score on the legible doors illustrates why the small-detail tests and human readings matter. Investigate the Primavera crown regression before accepting that view. The [engine guide](../../docs/history/ENGINE.md#order-independent-plate-capture) describes reproduction.
 
 ## M5 performance and integration
 

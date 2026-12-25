@@ -220,3 +220,40 @@ test('a window in a wall of triangles stays open', () => {
   assert(!c.hidden(box(0, 1.7, -3, 0.3)), 'through the window')
   assert(c.hidden(box(2.6, 1.7, -1, 0.3)), 'beside it')
 })
+
+test('what is hidden does not depend on the way there', () => {
+  let seed = 9
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+  const scene = walls(
+    Array.from({ length: 300 }, () => [
+      [random() * 300 - 150, 2, random() * 300 - 150],
+      [1 + random() * 6, 4, 0.5 + random() * 4],
+    ]),
+  )
+  for (let i = 0; i < 60; i++) {
+    const mesh = new T.Mesh(new T.PlaneGeometry(6, 5), new T.MeshStandardMaterial())
+    mesh.position.set(random() * 300 - 150, 2, random() * 300 - 150)
+    mesh.rotation.y = random() * 6
+    mesh.castShadow = true
+    scene.add(mesh)
+  }
+  scene.updateMatrixWorld(true)
+  const camera = eye()
+  const walked = new Cover()
+  let hidden = 0
+  for (let step = 0; step < 90; step++) {
+    // On foot, and a leap now and then.
+    camera.position.x += step % 30 ? 0.7 : 60
+    camera.position.z -= 0.4
+    camera.rotation.y += 0.1
+    camera.updateMatrixWorld()
+    walked.prepare(scene, camera)
+    const fresh = cover(scene, camera)
+    for (let i = 0; i < 60; i++) {
+      const b = box(random() * 300 - 150, 1.5, random() * 300 - 150)
+      assert.equal(walked.hidden(b), fresh.hidden(b))
+      hidden += walked.hidden(b)
+    }
+  }
+  assert(hidden > 200)
+})

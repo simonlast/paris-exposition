@@ -1,0 +1,70 @@
+import { notchBy, notches, notchOf, wideNotch } from './notches.ts'
+
+// Who needs which steps of all shapes, and how much room that takes. The card tells it for each
+// view apart, a number for every step there is, and to go through them takes milliseconds. So a
+// worker does it (needs.worker.ts).
+
+/** A shape: where its steps begin among all, their bytes, and which steps each one stands on. */
+export type Table = { step: number; bytes: ArrayLike<number>; under: number[][] }
+/** What the card told of a view, from `at` on: how many times too rough it was without each step. */
+export type Heard = { at: number; many: number; around: boolean }
+export type Question = {
+  got: Float32Array<ArrayBuffer>
+  lists: Heard[]
+  strain: number
+  /** Whether to tell the views apart. */
+  telling: boolean
+}
+export type Counted = {
+  /** The most by which a step is missed in view, and of those only around the eye. */
+  needed: Float32Array<ArrayBuffer>
+  surrounds: Float32Array<ArrayBuffer>
+  /** The bytes of all steps by how much they are missed, in notches. */
+  above: Float64Array
+  around: Float64Array
+  /** Of each view: its bytes, those that nobody else needs, and by notches. */
+  views: { bytes: number; alone: number; above: number[] }[]
+}
+
+export function count(tables: Table[], { got, lists, strain, telling }: Question): Counted {
+  const last = tables.at(-1)
+  const all = last ? last.step + last.bytes.length : 0
+  const needed = new Float32Array(all),
+    surrounds = new Float32Array(all)
+  const above = new Float64Array(notches + 1),
+    around = new Float64Array(notches + 1)
+  const views = lists.map(() => ({ bytes: 0, alone: 0, above: new Array<number>(notches + 1).fill(0) }))
+  for (const { at, many, around } of lists) {
+    const most = around ? surrounds : needed
+    const end = Math.min(all, many)
+    for (let s = 0; s < end; s++) if (got[at + s] > most[s]) most[s] = got[at + s]
+  }
+  for (const { step, bytes, under } of tables) {
+    if (telling)
+      for (let s = 0; s < bytes.length; s++) {
+        const by = lists.flatMap(({ at, many }, i) => {
+          const one = step + s < many ? got[at + step + s] : 0
+          return one > 1 ? [[views[i], one] as const] : []
+        })
+        for (const [view, one] of by) {
+          view.bytes += bytes[s]
+          view.above[notchOf(one)] += bytes[s]
+        }
+        if (by.length === 1) by[0][0].alone += bytes[s]
+      }
+    // What stands on a step needs it as well, though it may be out of view. Those come after it.
+    for (let s = bytes.length; s--;) {
+      const by = needed[step + s],
+        wide = surrounds[step + s]
+      if (!by && !wide) continue
+      for (const u of under[s]) {
+        if (by > needed[step + u]) needed[step + u] = by
+        if (wide > surrounds[step + u]) surrounds[step + u] = wide
+      }
+      if (by > 1) above[notchOf(by)] += bytes[s]
+      // The room for what is seen is counted already.
+      if (wide > 1 && by <= strain) around[notchBy(wide, wideNotch)] += bytes[s]
+    }
+  }
+  return { needed, surrounds, above, around, views }
+}

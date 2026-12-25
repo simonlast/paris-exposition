@@ -6,7 +6,8 @@ import { listsOf, slotTable } from '../../src/marquetry/lists.ts'
 import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { notches, notchOf, storeOf } from '../../src/marquetry/store.ts'
+import { storeOf } from '../../src/marquetry/store.ts'
+import { notches, notchOf } from '../../src/marquetry/notches.ts'
 import { card } from './card.mjs'
 
 const ball = new T.SphereGeometry(1, 160, 120)

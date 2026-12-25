@@ -8,7 +8,7 @@ From IGN's open archive, Licence Ouverte 2.0. The files are in the shared projec
 
 - `plan-1925.jpg` looks straight down, north up, 5 pixels to the metre: `x = px / 5 - 230`, `z = py / 5 - 215`. It covers x -230 to 230 and z -168 to 700, and is good to about 2 m at ground level.
 - Tall things lean away from about (62, 353) by 1/2200 of their distance for each metre of height. On the Cours-la-Reine that is about 0.2 m per metre. Read the foot, not the roof. Shadows fall north. Until 22 December this page gave a lean more than twice as large, so check positions that were corrected with it.
-- The whole scene is drawn beside it at each release. [What differs, in metres](../../critique/layout.md).
+- The whole scene is drawn beside it at each release. [What differs, in metres](../critique/layout.md).
 - `plan-1925-plots-*.jpg` shows the same with our plots in red.
 - A-144_0025 (Grand Palais, Cours-la-Reine, bridge) and A-144_0046 and 0047 (esplanade) are sharp slanted views of every roof. Give `tools/airCamera.py` pixels of `public/photos/full/A-144_0025.jpg`: other copies keep the border of the scan, which moves everything 15 m.
 - More frames are at `data.geopf.fr/telechargement/resource/pva/CF0A-1445`. Ask for one a second.
@@ -77,4 +77,4 @@ Pixels of the full scan (steedman 145): `x = (1156 - X) * 0.47`, `z = (1400 - Y)
 - Draw a rough camera, match about ten corners by eye, find them in the scene and solve. Under 2% of the picture height is a good fit. A large miss usually means that the scene is wrong, not the camera.
 - When a building moves, move its cameras too, and compare again.
 - Crop report plates with `tools/plates.py`. Set the box by hand when the sky is pale.
-- Run `npm run sources` afterwards. A new comparison needs a catalogue entry.
+- Run `npm run bake -- sources` afterwards. A new comparison needs a catalogue entry.

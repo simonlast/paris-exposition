@@ -6,7 +6,7 @@ Robert Mallet-Stevens, architect. Ch. Garrus, engineer. Model in `src/outer/tour
 
 - [Report, vol. II, plate VI](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0097) (CNAM-II-6), the best photograph: the whole tower, the platforms, the board of services and the coach stand.
 - Report, plan VII, G. 64: floor plan of the pavilion at 12.74 pixels a metre in the scan. It gives every wall, the four feet of the tower, the five doors of the lean-to and the bed beside the porch. For measuring only.
-- [Air photograph A-144_0025](../../research/sources/README.md), 24 May 1925: the roofs, the parapet that hides the skylight, the round ventilators.
+- [Air photograph A-144_0025](../sources/README.md), 24 May 1925: the roofs, the parapet that hides the skylight, the round ventilators.
 - The architect's perspective (740 below) for the red and for how the platforms meet the wall. Its board says AVIATION where the built one says CHANGE and BANQUE. The plate decides.
 
 ## Older evidence
