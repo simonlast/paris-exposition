@@ -4,7 +4,6 @@
 // commit tools/outlook. In software (HERE=1) it takes most of an hour: only for trying things out.
 //   MARQUETRY=1 npm run build && node tools/makeOutlook.mjs [--places=9]
 import { mkdirSync, readFileSync } from 'node:fs'
-import { createServer } from 'node:http'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { root } from './library.mjs'
@@ -36,20 +35,13 @@ const checks = [
   { ahead: 13.6, right: 0.4, yaw: 0, pitch: 3 },
 ]
 const came = new Map()
-const post = createServer(async (asked, answer) => {
-  const parts = []
-  for await (const part of asked) parts.push(part)
-  came.set(asked.url.slice(1), Buffer.concat(parts))
-  answer.end()
-})
-await new Promise((done) => post.listen(0, 'localhost', done))
-const to = `http://localhost:${post.address().port}/`
 const { places, real } = await visit({
+  keep: (name, text) => void came.set(name, Buffer.from(text, 'base64')),
   module: '/tools/outlookPage.js',
   call: 'allRound',
   before: `const none = () => {}
 window.renderProbe = { begin: none, end: none, frame: none, present: none, unseen: true }
-window.wanted = ${JSON.stringify({ count, apart, to, checks: checks.filter(({ ahead }) => ahead < (count - 1) * apart) })}
+window.wanted = ${JSON.stringify({ count, apart, checks: checks.filter(({ ahead }) => ahead < (count - 1) * apart) })}
 ${mac ? '' : readFileSync(join(root, 'tools/soft.js'), 'utf8')}`,
   word: 'outlook',
   say: console.log,

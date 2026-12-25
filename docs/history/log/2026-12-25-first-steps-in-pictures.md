@@ -12,13 +12,23 @@ Since batch F one looks about 0.2 to 0.6 s after opening, in six pictures of the
 - The worker walks by itself, so that a step stays even while the page is busy. The page hears where one is, and the scene takes over at that spot and speed.
 - `tools/makeOutlook.mjs` lays five views on the way beside the scene itself (`.test/outlook/walk-*.jpg`).
 
+- The real gate on the Mac mini: one walks at once after entering, and the scene takes over after some 10 s without a jump. Ahead 0.4 to 1.2 % of the dots differ, at 7.5 m towards the sun 13.5 %.
+- That was the eye, which opens by what it sees: each picture had an opening of its own, and an edge showed where two met. Now all are taken with that of the entrance and without the sun's dazzle, and the worker opens the eye as one turns, by eight numbers a place. `probe.light` holds the eye, `probe.tells` tells it (`src/renderer/contact.ts`).
+- The change-over took 0.45 s, in which both pictures show, and whoever walks saw a pale second outline. It takes 0.2 s, and the pictures follow the scene's eye without delay.
+- 24 m instead of 18, and one gets slower over the last 2 m or so instead of running against the end. The far places are only fetched by those who walk.
+- **What held the page up.** Its own profile, by stretches over 50 ms: all programs of the first view in one go (12.2 s in a container without the kept translations, now 0.55 at most, one program), then beds, pools, finishes and the look for pictures (0.3 to 0.5 s each, now below 0.1). They stop every 30 ms now (`compileInTurns`, `bedding`, `flushing`, `drawingAlike`, `looking`).
+
 ## Did not work
+
+- To hand the pictures to a small server beside the tool: the page may not reach it. One by one through the browser's own bridge works (`keep` in `tools/visit.mjs`), all in one answer does not.
 
 - To call a thing up to 12 % of its distance thick: trunks and lamps got a smeared second edge. 1.8 % is enough.
 - To take the colour right beside the edge of a thing: it has some of the thing's own colour, which drew thin dark lines on the wall behind. Such a dot now only counts if the other place knows no better.
 
 ## Open
 
-- The real gate, on a Mac. It should be kinder than the trial: in the six pictures of batch F nothing but the road lies nearer than some 12 m, so the places there are 3 m apart. To be judged by `walk-*.jpg`.
-- What following the lines costs the card while the page prepares its own drawing.
-- Whoever runs is at the end of the 18 m after some 5 s and waits there. Flying and a click on the ground wait for the scene as before.
+- The same again at the real gate: the edges towards the sun, the second outline, the longest stop.
+- Leaves are a little grainy between two places, and thin railings behind a tree can be missing.
+- The sun's dazzle is not in the pictures. It comes with the scene, for whoever looks up at the sun.
+- Still in one piece, in a container: the first drawing (2.9 s, most of it words that the finished site has stored), the quay 0.4, Pomone's hall 0.3, the city's fronts 0.25. A Mac takes about half.
+- Whoever runs is at the end after some 7 s and waits there. Flying and a click on the ground wait for the scene as before.
