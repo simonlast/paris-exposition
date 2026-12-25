@@ -1,6 +1,6 @@
 name: Trace the light of the surfaces
 # The light that every surface of the fair keeps (docs/light-on-surfaces.md), square by square on some
-# free Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
+# hosted Linux machines. A commit on any branch that has [trace surfaces] in its message and changes a file
 # named below starts it; [lay out surfaces] only makes the scene and tells how large it all is, and
 # [trace surfaces of 123] traces the scene that run 123 made within the last three days, and takes over the
 # shares that it has traced. [trace surfaces of 123 456] takes over those of run 456 too. So a run may be
