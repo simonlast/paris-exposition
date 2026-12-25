@@ -10,7 +10,7 @@ export async function look() {
   const over = await openWebGPU(canvas, { show: false })
   keepBlocks()
   const renderer = new T.WebGLRenderer({ canvas, context: over.gl })
-  const scene = new T.Scene().add(new T.AmbientLight(0xffffff, 3)),
+  const scene = new T.Scene().add(new T.AmbientLight(0xffffff, 0.8)),
     camera = new T.PerspectiveCamera(30, 2, 0.1, 1000)
   // The small version of both is plain grey, so a picture that never grew shows.
   const grey = new OffscreenCanvas(256, 256)
@@ -19,13 +19,25 @@ export async function look() {
   c.fillRect(0, 0, 256, 256)
   const blob = await grey.convertToBlob({ type: 'image/webp' })
   const place = [0, blob.size, 2, 1024, 1024, 1]
-  openSmall(URL.createObjectURL(blob), { 'soft.webp': place, 'wild.webp': place })
+  const names = ['soft', 'wild', 'slopes', 'painted']
+  openSmall(
+    URL.createObjectURL(blob),
+    Object.fromEntries(names.map((name) => [name + '.webp', place.with(5, +(name !== 'slopes'))])),
+  )
   const pictures = new Pictures()
-  for (const [i, name] of ['soft', 'wild'].entries()) {
+  // The slopes of a relief under raking light, and the same dots as a painting, which must stay
+  // closer to what they are.
+  const sun = new T.DirectionalLight(0xffffff, 2)
+  sun.position.set(4, 2, 1)
+  scene.add(sun)
+  for (const [i, name] of names.entries()) {
     const map = await pictures.loadAsync(`/assets/${name}-ABCDEFGH.webp`)
-    map.colorSpace = T.SRGBColorSpace
-    const plate = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshStandardMaterial({ map }))
-    plate.position.set(i - 0.5, 0, -2)
+    if (name !== 'slopes') map.colorSpace = T.SRGBColorSpace
+    const plate = new T.Mesh(
+      new T.PlaneGeometry(0.5, 1),
+      new T.MeshStandardMaterial(name === 'slopes' ? { normalMap: map } : { map }),
+    )
+    plate.position.set(i / 2 - 0.75, 0, -2)
     scene.add(plate)
   }
   scene.updateMatrixWorld()
@@ -53,7 +65,7 @@ export async function look() {
   }
   await pack()
   const near = await settle(20)
-  const { tried, pictures: packed } = over.pack.told
+  const { tried, pictures: packed, refused } = over.pack.told
   const bytes = () => kept.told.bytes
   const full = bytes()
   camera.position.z = 60
@@ -65,5 +77,18 @@ export async function look() {
   const back = await settle(150)
   // What is kept is put down within a second.
   await new Promise((resolve) => setTimeout(resolve, 1500))
-  return { plain, near, back, tried, packed, full, small, wrong: [...over.wrong] }
+  // Whoever sends shapes waits until little is under way.
+  const behind = over.gl.getExtension('MARQUETRY_card').behind()
+  return {
+    behind,
+    plain,
+    near,
+    back,
+    tried,
+    refused,
+    packed,
+    full,
+    small,
+    wrong: [...over.wrong],
+  }
 }

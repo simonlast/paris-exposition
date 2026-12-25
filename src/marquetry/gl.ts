@@ -111,7 +111,7 @@ export type Card = {
   textureOf(picture: WebGLTexture): GPUTexture
   pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture
   blocks?: {
-    kept(by: KeepsBlocks): void
+    kept(by: KeepsBlocks, slopes: (picture: WebGLTexture) => boolean): void
     lay(bytes: Uint8Array<ArrayBuffer>, w: number, h: number, colour: boolean, skip?: number): Lay
     never(picture: WebGLTexture): void
     shrink(picture: WebGLTexture, sizes: number): boolean
@@ -786,11 +786,18 @@ export async function glOver(
   const packs = { pictures: 0, bytes: 0, saved: 0, left: 0, tried: 0, refused: [] as (Off & Size)[] }
   type Size = { w: number; h: number; d: number }
   // Off by one step of 255 on average, in one of the three colours: 46 dB.
-  const fine = ({ mean, far }: Off) => mean <= 5 && far <= 0.005
+  // Slopes for the light may be off by more. Blocks of them are only far off where the slope
+  // changes from dot to dot, and there nobody sees it: reliefs with a mean of 45 looked the same
+  // under raking light, three times enlarged. Where a slope is smooth it stays within half a step.
+  const fine = ({ mean, far }: Off, slopes: boolean) =>
+    slopes ? mean <= 30 && far <= 0.12 : mean <= 5 && far <= 0.005
   // A sample of a picture says no only where the whole hardly could say yes.
-  const hopeless = ({ mean, far }: Off) => mean > 8 || far > 0.01
+  const hopeless = ({ mean, far }: Off, slopes: boolean) =>
+    slopes ? mean > 40 || far > 0.16 : mean > 8 || far > 0.01
   // Who keeps packed pictures for the next visit.
   let keepsBlocks: KeepsBlocks | undefined
+  let isSlopes: ((picture: WebGLTexture) => boolean) | undefined
+  const slopes = (p: Picture) => !!isSlopes?.(p as WebGLTexture)
   let packing: { p: Picture; told: number; work: Packing; judged?: boolean } | undefined
   const weight = ({ w, h, d }: Size) => (w * h * d * 16) / 3
   const mayPack = (p: Picture, rested: number) =>
@@ -856,7 +863,7 @@ export async function glOver(
         later.push(
           () =>
             void off().then((off) => {
-              if (packing !== now || !hopeless(off)) return
+              if (packing !== now || !hopeless(off, slopes(p))) return
               packing = undefined
               packs.tried++
               packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
@@ -874,7 +881,7 @@ export async function glOver(
         void off().then((off) => {
           packs.tried++
           if (!same()) return work.end()
-          if (!fine(off)) {
+          if (!fine(off, slopes(p))) {
             packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
             if (same()) keepsBlocks?.(p as WebGLTexture, p.w, p.h)
             return work.end()
@@ -2903,15 +2910,19 @@ export async function glOver(
       },
       /** Pictures in blocks that were kept, where the card knows such. */
       blocks: pack && {
-        /** Says who is told of each picture that was packed, or that can't be. */
-        kept: (by: KeepsBlocks) => void (keepsBlocks = by),
+        /**
+         * Says who is told of each picture that was packed, or that can't be, and who knows which
+         * hold nothing but slopes for the light.
+         */
+        kept(by: KeepsBlocks, slopes: (picture: WebGLTexture) => boolean) {
+          keepsBlocks = by
+          isSlopes = slopes
+        },
         lay(bytes: Uint8Array<ArrayBuffer>, w: number, h: number, colour: boolean, skip = 0) {
-          const { gpu, step } = layBlocks(device, bytes, w, h, colour, skip)
+          const sends = (count: number) => void (handed += count)
+          const { gpu, step } = layBlocks(device, bytes, w, h, colour, skip, sends)
           return {
-            step(count: number) {
-              handed += count
-              return step(count)
-            },
+            step,
             /** Has a picture on the card be this one from now on. */
             place(picture: WebGLTexture) {
               rest()

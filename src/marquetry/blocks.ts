@@ -5,6 +5,8 @@
 // would show, so it also says how far the best one is from the dots it was made of. Whoever
 // asks decides by that whether the picture may be packed at all.
 
+import { spent } from './handed.ts'
+
 const wgsl = /* wgsl */ `
 struct Job{ size:vec2u, row:u32, start:u32, blocks:vec2u, wide:u32, rest:u32 }
 @group(0) @binding(0) var<storage,read> dots:array<u32>;
@@ -332,6 +334,8 @@ export function layBlocks(
   h: number,
   colour: boolean,
   skip = 0,
+  /** Told of the bytes that go. */
+  sends: (bytes: number) => void = () => {},
 ) {
   const levels = 1 + Math.floor(Math.log2(Math.max(w, h)))
   const gpu = textureOf(device, [w >> skip, h >> skip, 1], levels - skip, colour)
@@ -355,6 +359,7 @@ export function layBlocks(
             [wide * 4, rows * 4, 1],
           )
           count -= rows * wide * 16
+          sends(rows * wide * 16)
         }
         at += rows * wide * 16
         row += rows
@@ -363,7 +368,9 @@ export function layBlocks(
           row = 0
         }
       }
-      return level === levels
+      if (level < levels) return false
+      spent(bytes.buffer)
+      return true
     },
   }
 }
