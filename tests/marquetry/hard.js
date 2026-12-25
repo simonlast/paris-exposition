@@ -165,6 +165,41 @@ export const cases = {
     told['all there'] = await it.rest()
     return { 'all there': await it.picture() }
   },
+  // All shapes are there before the first picture, as when a list brought them. It doesn't know
+  // yet what is hidden, and must not draw far more than any later one.
+  async 'the first pictures of a page'(plain, told) {
+    const it = await open(plain, { trees: 200, grass: 6000, houses: 20 })
+    await it.ready
+    const { joined } = it
+    look(it.world.camera, 0, 9, 0)
+    if (joined) {
+      const steps = new Map()
+      joined
+        .store()
+        .present()
+        .forEach(({ shape }, i) => {
+          shape.source.where = [i]
+          steps.set(i, [...shape.here.keys()])
+        })
+      await joined.bring(steps)
+      joined.unseen(true)
+      const drawn = []
+      let whole
+      for (let k = 0; k < 30; k++) {
+        it.draw()
+        await it.turn()
+        const { triangles, plain: missing } = joined.told()
+        drawn.push(triangles)
+        if (missing) whole = undefined
+        else whole ??= k + 1
+      }
+      joined.unseen(false)
+      Object.assign(told, { most: Math.max(...drawn), last: drawn.at(-1), 'whole after': whole })
+      if (told.most > 1.2 * told.last) throw Error(`${told.most} triangles at once, ${told.last} later`)
+      if (!(whole < 20)) throw Error('The first view is not whole soon')
+    }
+    return { 'first view': await it.picture() }
+  },
   'too little memory': (plain, told) => crowded(plain, told),
   'a map of the sun for good, with too little memory': { room: 14 * 2 ** 20 },
   'far too little memory': (plain, told) => crowded(plain, told),
