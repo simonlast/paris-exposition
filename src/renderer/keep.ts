@@ -52,6 +52,11 @@ type Kept = {
   /** What it hangs on, until the first view is there. */
   on: Set<T.Mesh>
 }
+/** The coarsest size up to `level` whose sides are whole blocks of four: a packed picture can't begin at others. */
+export function wholeBlocks(width: number, height: number, level: number) {
+  while (level > 0 && ((width >> level) % 4 || (height >> level) % 4)) level--
+  return level
+}
 type Job = { kept: Kept; level: number; load?: Load } & ({ image: ImageBitmap } | { lay: Lay })
 
 /** How fine a picture lies on a shape, a stretch of triangles at a time. */
@@ -707,7 +712,12 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       const known = blocks && (await blocksFor([...kept.maps]))
       if (known instanceof Uint8Array) {
         const { width, height, colour } = kindOf([...kept.maps])!
-        jobs.set(kept, { kept, level, lay: blocks!.lay(known, width, height, colour, level) })
+        const whole = wholeBlocks(width, height, level)
+        jobs.set(kept, {
+          kept,
+          level: whole,
+          lay: blocks!.lay(known, width, height, colour, whole),
+        })
       } else jobs.set(kept, { kept, level, image: await picture(url, flip) })
     } catch (e) {
       console.warn(e)
