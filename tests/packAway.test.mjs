@@ -26,17 +26,17 @@ test('Parts wait for a late card and for the picture after a leap, and grow whil
   frame(false)
   await finish()
   given.length = 0
-  // The card is late: frames go on, and it gets no third part.
-  for (let i = 0; i < 6; i++) {
+  // The card is late: frames go on, and it gets no more than six parts.
+  for (let i = 0; i < 9; i++) {
     frame(false)
     await turn()
   }
-  assert.deepEqual(given.length, 2)
+  assert.deepEqual(given.length, 6)
   await finish()
   frame(true)
   frame(false, false, 900)
   frame(false, false, 500)
-  assert.equal(given.length, 2, 'too soon after a leap')
+  assert.equal(given.length, 6, 'too soon after a leap')
   given.length = 0
   for (let i = 0; i < 40; i++) {
     frame(false, false, i ? 16 : 200)
@@ -47,7 +47,7 @@ test('Parts wait for a late card and for the picture after a leap, and grow whil
     frame(false, true)
     await finish()
   }
-  assert.equal(given.at(-1), 1 << 19, 'beside a picture that stands still')
+  assert.equal(given.at(-1), 3 << 16, 'beside a picture that stands still')
   frame(false, true, 60)
-  assert.equal(given.at(-1), 1 << 18, 'after a late frame')
+  assert.equal(given.at(-1), 3 << 15, 'after a late frame')
 })

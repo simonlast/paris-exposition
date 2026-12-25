@@ -8,14 +8,16 @@ const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 // An M4 Pro packs some 65 thousand dots in a millisecond.
 const least = 1 << 16
 const walking = 1 << 17
-const standing = 1 << 19
+const standing = 3 << 16
 const unlooked = 1 << 21
+// The card is two or three frames behind where there is much to see, without being late.
+const most = 6
 /** How long nothing is packed after the eye has leapt: what it sees now comes first. */
 const calm = 1500
 
 /**
- * `idle` ends when the card has done all it was handed. It gets no third part before the first
- * is done: parts handed over by the clock pile up on a card that is late, and make it later.
+ * `idle` ends when the card has done all it was handed. It gets no more than
+ * `most` at once: parts handed over by the clock pile up on a card that is late, and make it later.
  */
 export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => performance.now()) {
   let ready = false
@@ -63,10 +65,10 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
       if (took < 1000) {
         const late = usual > 0 && took > usual * 1.4
         usual = usual ? usual + (took - usual) * 0.05 : took
-        share = late || under > 1 ? share / 2 : share * 1.2
+        share = late || under >= most ? share / 2 : share * 1.2
       }
       share = Math.round(Math.min(still ? standing : walking, Math.max(least, share)))
-      if (under < 2) hand(share)
+      if (under < most) hand(share)
     },
   }
 }
