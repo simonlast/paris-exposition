@@ -7,6 +7,7 @@ import { atCorners } from './corners.ts'
 import { probe } from './switches.ts'
 import { leaner } from './dots.ts'
 import { own } from './lists.ts'
+import { placed } from './placed.ts'
 import { blockBits, blockOf, inOneGo } from './shows.ts'
 
 type Macro = { args?: string[]; body: string }
@@ -507,7 +508,8 @@ export function toVulkan(
       lowp: '',
       ...(/^\s*#extension\s+GL_ANGLE_multi_draw/m.test(source) && { GL_ANGLE_multi_draw: '1' }),
     })
-  const convert = (source: string, stage: number) => {
+  let whichRead: Set<string> | undefined
+  const convert = (source: string, stage: number, needs?: Set<string>) => {
     let s = source.replace(/\bprecision\s+\w+\s*;/g, '').replace(/\binvariant\s+gl_Position\s*;/g, '')
     const loose: Struct = [],
       known = new Set<string>(),
@@ -549,6 +551,7 @@ export function toVulkan(
         if (many(n) > 1) throw Error('A list of pictures cannot be moved to WebGPU: ' + n)
         maps.set(name, type)
         const at = pictureOf(name, type, stage, n.includes('['))
+        if (needs && !needs.has(name)) continue
         head.push(
           `layout(set=1,binding=${at}) uniform ${plain(type)} ${name}_t;`,
           `layout(set=1,binding=${at + 1}) uniform ${samplerOf(type)} ${name}_s;`,
@@ -556,6 +559,14 @@ export function toVulkan(
       }
       return ''
     })
+    if (needs) {
+      // What nobody reads at the end of the numbers is not written down.
+      while (loose.length && !needs.has(bare(loose[loose.length - 1][1]))) loose.pop()
+      for (let i = head.length - 1; i >= 0; i--) {
+        const name = head[i].match(/^\s*struct\s+(\w+)/)?.[1]
+        if (name && !needs.has(name) && !loose.some(([type]) => type === name)) head.splice(i, 1)
+      }
+    }
     // One function at a time, as its own names may be those of pictures elsewhere.
     const functions: string[] = []
     for (let i = 0, deep = 0, from = 0; i <= s.length; i++) {
@@ -646,17 +657,24 @@ export function toVulkan(
         /(?<=^|[;}\n])\s*(flat\s+|smooth\s+|centroid\s+)?out\s+(\w+)\s+([^;(){}]+);/g,
         (kind = usual, type, list) =>
           alone || (taken && taken.shift === undefined)
-            ? `${type} ${list};`
+            ? names(list)
+                .filter((name) => !needs || needs.has(bare(name)))
+                .map((name) => `${type} ${name};`)
+                .join('')
             : passing(kind, 'out', type, list),
       )
       let at = 0
-      const read = reached(s)
+      const read = whichRead ?? reached(s)
       outside(/(?<=^|[;}\n])\s*(?:layout\s*\([^)]*\)\s*)?in\s+(\w+)\s+([\w\s,]+);/g, (type, list) =>
         names(list)
           .map((name) => {
             const columns = wide[type]
-            if (!read.has(name)) return `${type} ${name};`
+            if (!read.has(name)) return needs ? '' : `${type} ${name};`
             reflection.attributes.push({ name, type, location: at })
+            if (needs && !needs.has(name)) {
+              at += columns ?? 1
+              return ''
+            }
             if (taken) {
               for (let k = 0; k < (columns ?? 1); k++)
                 before.push(
@@ -825,7 +843,9 @@ export function toVulkan(
         ? 'layout(std140,set=3,binding=0) uniform Group_{uvec4 group_;};\nlayout(std430,set=3,binding=1) readonly buffer Draws_{uint draws_[];};\nuint all_;\nlayout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(set=3,binding=3) uniform texture2D slots_;\nlayout(set=3,binding=4) uniform utexture2D held_;\nint corner_;\nlayout(location=0) flat out int triangle;\n'
         : '') +
       (alone === 'numbered' && !stage ? 'layout(location=0) flat out int copy;\n' : '')
-    return `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
+    const text = `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
+    // The same words are the same program, however they were spaced.
+    return needs ? text.replace(/[ \t]+/g, ' ').replace(/ ?\n\s*/g, '\n') : text
   }
   const texts: [string, string] = [plainly(vertex), plainly(fragment)]
   // What is drawn bare has no finish at all, but finds its numbers in the same places.
@@ -836,7 +856,13 @@ export function toVulkan(
     atItsCorners && !isBare ? atItsCorners : lean && !atItsCorners ? leaner(...texts, !!usual) : texts
   // A corner may ask where its dot lies when no dot does.
   const lies = mayBeSmall.test(fragment) && !/\buniform\s+vec4\s+dotView\b/.test(first + second)
-  const stages = [convert(first, 0), convert((lies ? 'uniform vec4 dotView;\n' : '') + second, 1)]
+  // Its numbers and attributes keep the places that the whole program gives them.
+  const only = isBare ? placed(first) : undefined
+  if (only) whichRead = reached(first)
+  const stages = [
+    convert(only?.text ?? first, 0, only?.needs),
+    convert((lies ? 'uniform vec4 dotView;\n' : '') + second, 1),
+  ]
   if (way !== 'small') return { stages, reflection }
   // The same finish at the corners, with all its numbers and pictures where the usual one has them.
   const small = atCorners(texts[0], plainly(fragment.replace(mayBeSmall, '#define FINISH_AT_CORNERS')))
