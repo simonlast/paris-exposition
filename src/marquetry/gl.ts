@@ -5,7 +5,7 @@ import { stockOf, type Stock } from './stock.ts'
 import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
-import { bench, type Code, type Ways } from './ahead.ts'
+import { bench, isComing, type Code, type Coming, type Ways, type WayToDraw } from './ahead.ts'
 import { programsOn } from './programs.ts'
 import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
@@ -1698,7 +1698,21 @@ export async function glOver(
     return colors
   }
   const samplesOf = (f: Frame) => (f.color.find((c) => c) ?? f.depth)!.picture.samples
-  const pipelines = new Map<string, GPURenderPipeline>()
+  const pipelines = new Map<string, GPURenderPipeline | Coming>()
+  /**
+   * The one of this name, which `make` makes if there is none. Where the draw may be left out for
+   * now, it may still be on its way.
+   */
+  function pipelineBy(key: string, waits: boolean, make: () => WayToDraw | undefined) {
+    let made = pipelines.get(key)
+    if (!made || (isComing(made) && (made.over || !waits))) {
+      const way = make()
+      made = way && makes.pipeline(way, waits)
+      if (made) pipelines.set(key, made)
+    }
+    if (made && isComing(made)) makes.leave()
+    return made
+  }
   const layouts = new Map<
     string,
     { group: GPUBindGroupLayout; whole: GPUPipelineLayout; bare?: GPUPipelineLayout }
@@ -1861,7 +1875,12 @@ export async function glOver(
   const share = (copies: number) => {
     if (copies > feed.shared) once(`${copies} copies of a draw, where ${feed.shared} may share a number`)
   }
-  function ready(mode: number) {
+  /**
+   * `waits` says that the draw may be left out while the card makes its program. So may all that
+   * goes into the picture of the eye, which has several samples a dot and is soon drawn again. What
+   * has one may be drawn only once, such as the light of the sky.
+   */
+  function ready(mode: number, waits = false) {
     const p = s.program!
     const f = s.draw
     if (p.failed || !p.about) return
@@ -1928,12 +1947,10 @@ export async function glOver(
     ) {
       const what = [p.id, mode, bound.howId, stateId, feed.id, set.target],
         key = what.join(' ')
-      let made = pipelines.get(key)
-      if (!made) {
-        made = pipelineOf(p, mode, bound.how, colorsOf(f), f, samplesOf(f))
-        if (!made) return
-        pipelines.set(key, made)
-      }
+      const made = pipelineBy(key, waits || samplesOf(f) > 1, () =>
+        pipelineOf(p, mode, bound.how, colorsOf(f), f, samplesOf(f)),
+      )
+      if (!made || isComing(made)) return
       pipeline = made
       pipelineOfWhat = what
     }
@@ -2061,13 +2078,10 @@ export async function glOver(
       ![C.BLEND, C.STENCIL_TEST, C.SAMPLE_ALPHA_TO_COVERAGE].some((x) => on.has(x))
     if (!whole) return
     const key = as + ' ' + pipelineOfWhat.join(' ')
-    let made = pipelines.get(key)
-    if (!made) {
-      const f = s.draw
-      made = pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as)
-      if (made) pipelines.set(key, made)
-    }
-    return made
+    const f = s.draw
+    return pipelineBy(key, true, () =>
+      pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as),
+    )
   }
   // Buffers that a program looks its vertices up in.
   const lookedUps = new Map<string, GPUBindGroupLayout>()
@@ -2204,15 +2218,13 @@ export async function glOver(
     const shift = Math.ceil(Math.log2(Math.max(2, vertices)))
     if (!(copies * 2 ** shift <= 2 ** 32) || shift > 31) return false
     const bare = bareOf('numbered')
-    if (!bare) return false
+    if (!bare || isComing(bare)) return false
     const key = ['taken', shift, ...feed.from.map(({ offset }) => offset), ...pipelineOfWhat].join(' ')
-    let whole = pipelines.get(key)
-    if (!whole) {
-      const f = s.draw
-      whole = pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), { shift })
-      if (!whole) return false
-      pipelines.set(key, whole)
-    }
+    const f = s.draw
+    const whole = pipelineBy(key, true, () =>
+      pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), { shift }),
+    )
+    if (!whole || isComing(whole)) return false
     const index = type ? s.vertices.index! : undefined
     if (index) index.used = epoch
     looks ??= new WeakMap()
@@ -2370,7 +2382,7 @@ export async function glOver(
     f: Frame,
     samples: number,
     as?: 'bare' | 'numbered' | 'small' | { shift: number },
-  ) {
+  ): WayToDraw | undefined {
     const bare = as === 'bare',
       bareLike = bare || as === 'numbered',
       small = as === 'small',
@@ -2436,7 +2448,7 @@ export async function glOver(
           ? coverStage(p)
           : p.stages.get('fragment')
     if (!vertex || !fragment) return
-    return makes.pipeline({
+    return {
       layout: bare
         ? (layout.bare ??= pipelineLayout([p.numbers!, layout.group, listing, names().layout]))
         : as && !small
@@ -2505,7 +2517,7 @@ export async function glOver(
               }
             }),
           },
-    })
+    }
   }
   function indexed(pass: GPURenderPassEncoder, type: number) {
     const b = s.vertices.index!
@@ -2859,7 +2871,7 @@ export async function glOver(
         oa: number,
         n: number,
       ) {
-        const p = ready(mode)
+        const p = ready(mode, true)
         if (p) drawList(p, type, counts, ca, offsets, oa, undefined, 0, n)
       },
       multiDrawElementsInstancedWEBGL(
@@ -2873,7 +2885,7 @@ export async function glOver(
         na: number,
         n: number,
       ) {
-        const p = ready(mode)
+        const p = ready(mode, true)
         if (p) drawList(p, type, counts, ca, offsets, oa, copies, na, n)
       },
     },
@@ -2953,14 +2965,17 @@ export async function glOver(
         kept?: { by: Repeats; as: number; shows?: Shows },
         inBlocks = false,
       ) {
-        const p = ready(C.TRIANGLES)
+        const p = ready(C.TRIANGLES, true)
         if (!p) return undefined
         const { data, loose, about } = s.program!
         const bare = kept?.shows && bareOf()
+        const small = inBlocks && bare && bareOf('small')
+        // As if it had no program yet.
+        if ((bare && isComing(bare)) || (small && isComing(small))) return undefined
         if (inBlocks) {
           // Its list has no corners, so it can only be drawn by way of what shows of it.
           if (!bare) return void once('A group in blocks was drawn in another way')
-          const what = Object.assign(drawn(index, args, offset), { bare, small: bareOf('small') })
+          const what = Object.assign(drawn(index, args, offset), { bare, small: small || undefined })
           late.push({
             drawn: what,
             shows: kept.shows!,

@@ -132,6 +132,13 @@ try {
         console.info(`groups kept for pictures that come and go: ${told.most} at most`)
         if (told.wrong || told.most > 60) console.error('Come and go: ' + JSON.stringify(told))
       }
+      if (gpu) {
+        const { drawBehind } = await import('/tests/marquetry/behind.js')
+        const told = await drawBehind(openWebGPU)
+        console.info(`before all programs were made ${told.missing} dots were missing`)
+        if (!told.left || told.missing < 1000 || told.wrong || told.unknown)
+          console.error('Behind the door: ' + JSON.stringify(told))
+      }
       const { drawSun } = await import('/tests/marquetry/sun.js')
       const sunny = await draw(drawSun)
       const { drawWindows } = await import('/tests/marquetry/windows.js')
