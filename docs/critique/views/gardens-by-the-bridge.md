@@ -10,7 +10,7 @@
 
 | Photograph | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A45591S.webp" width="300" alt="Photograph A45591S"> | <img src="../pictures/A45591S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A45591S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A45591S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A45591S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A45591S.webp" width="300" alt="Photograph A45591S"> | <img src="../../docs/critique/pictures/A45591S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45591S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45591S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A45591S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 46 | 41 | 42 | 42 |
 
 **release 12, first look: 3 of 4 off**
@@ -75,7 +75,7 @@ layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beau
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A45593S.webp" width="300" alt="Photograph A45593S"> | <img src="../pictures/A45593S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A45593S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A45593S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A45593S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A45593S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A45593S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A45593S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A45593S.webp" width="300" alt="Photograph A45593S"> | <img src="../../docs/critique/pictures/A45593S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A45593S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A45593S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45593S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45593S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45593S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A45593S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 56 | 58 | 58 | 58 | 58 | 58 |  |
 
 - **Simon, release 8:** Way better. The statue is not perfect, and the roof is not right.
@@ -132,7 +132,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beau
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A45572S.webp" width="300" alt="Photograph A45572S"> | <img src="../pictures/A45572S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A45572S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A45572S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A45572S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A45572S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A45572S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A45572S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A45572S.webp" width="300" alt="Photograph A45572S"> | <img src="../../docs/critique/pictures/A45572S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A45572S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A45572S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45572S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45572S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45572S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A45572S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 58 | 54 | 54 | 54 | 58 | 58 | 59 |
 
 **release 8, first look: 2.5 of 4 off**
@@ -212,7 +212,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A47096S.webp" width="300" alt="Photograph A47096S"> | <img src="../pictures/A47096S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A47096S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A47096S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A47096S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A47096S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A47096S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A47096S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A47096S.webp" width="300" alt="Photograph A47096S"> | <img src="../../docs/critique/pictures/A47096S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A47096S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A47096S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47096S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47096S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47096S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A47096S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 59 | 58 | 58 | 57 | 58 | 59 | 59 |
 
 - **Simon, release 8:** Definitely better. The grass is completely flat, the paving is one grey mass without slabs, and the roof on the left is wrong.
@@ -310,7 +310,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2 · beau
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
 |---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A47095/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A47095/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A47095/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A47095/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A47095/release-16.webp" width="300" alt="Scene, release-16"> |
+| <img src="../../public/photos/thumbs/A47095.webp" width="300" alt="Photograph A47095"> | <img src="../../docs/critique/pictures/A47095/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A47095/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A47095/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47095/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47095/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47095/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 52 | 52 | 49 | 49 | 49 | 60 |
 
 **release 8, first look: 2.5 of 4 off**
@@ -409,7 +409,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 2 · light 1.5 · be
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A45587S.webp" width="300" alt="Photograph A45587S"> | <img src="../pictures/A45587S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A45587S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A45587S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A45587S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A45587S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A45587S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A45587S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A45587S.webp" width="300" alt="Photograph A45587S"> | <img src="../../docs/critique/pictures/A45587S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A45587S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A45587S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45587S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45587S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45587S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A45587S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 2 | 61 | 60 | 59 | 62 | 63 | 63 |
 
 **release 8, first look: 4 of 4 off**
@@ -481,7 +481,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beau
 
 | Photograph | release 12 | release 13 | release 15 | release 16 |
 |---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A47206S.webp" width="300" alt="Photograph A47206S"> | <img src="../pictures/A47206S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A47206S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A47206S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A47206S/release-16.webp" width="300" alt="Scene, release-16"> |
+| <img src="../../public/photos/thumbs/A47206S.webp" width="300" alt="Photograph A47206S"> | <img src="../../docs/critique/pictures/A47206S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47206S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47206S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47206S/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 50 | 50 | 49 | 63 |
 
 **release 11, first look: 2 of 4 off**
@@ -529,7 +529,7 @@ layout 3 · shape 2.5 · art 3.5 · materials 3 · planting 3.5 · light 2 · be
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A45590.webp" width="300" alt="Photograph A45590"> | <img src="../pictures/A45590/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A45590/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A45590/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A45590/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A45590/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A45590/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A45590/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A45590.webp" width="300" alt="Photograph A45590"> | <img src="../../docs/critique/pictures/A45590/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A45590/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A45590/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45590/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45590/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45590/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A45590/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 61 | 62 | 62 | 62 | 64 | 65 | 64 |
 
 **release 8, first look: 2.5 of 4 off**
@@ -596,7 +596,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · be
 
 | Photograph |  |
 |---||
-| <img src="../../../public/photos/thumbs/A45571X.webp" width="300" alt="Photograph A45571X"> |  |
+| <img src="../../public/photos/thumbs/A45571X.webp" width="300" alt="Photograph A45571X"> |  |
 | Outline score |  |
 
 **release 23, round 1: 3 of 4 off**
@@ -628,7 +628,7 @@ layout 3 · shape 2.5 · art 3 · materials 2.5 · planting 3 · light 2.5 · be
 
 | Photograph |  |
 |---||
-| <img src="../../../public/photos/thumbs/A47133S.webp" width="300" alt="Photograph A47133S"> |  |
+| <img src="../../public/photos/thumbs/A47133S.webp" width="300" alt="Photograph A47133S"> |  |
 | Outline score |  |
 
 **release 39, round 1: 3 of 4 off**
@@ -661,7 +661,7 @@ layout 2.5 · shape 2.5 · art 2.5 · materials 3 · planting 2.5 · light 3 · 
 
 | Photograph |  |
 |---||
-| <img src="../../../public/photos/thumbs/A47177.webp" width="300" alt="Photograph A47177"> |  |
+| <img src="../../public/photos/thumbs/A47177.webp" width="300" alt="Photograph A47177"> |  |
 | Outline score |  |
 
 **release 39, round 1: 3 of 4 off**
@@ -697,7 +697,7 @@ layout 3 · shape 2.5 · art 4 · materials 3 · planting 2.5 · light 2.5 · be
 
 | Photograph |  |
 |---||
-| <img src="../../../public/photos/thumbs/A47960S.webp" width="300" alt="Photograph A47960S"> |  |
+| <img src="../../public/photos/thumbs/A47960S.webp" width="300" alt="Photograph A47960S"> |  |
 | Outline score |  |
 
 **release 39, round 1: 3 of 4 off**
@@ -742,7 +742,7 @@ layout 3 · shape 2 · art 4 · materials 2.5 · planting 2 · light 2 · beauty
 
 | Photograph |  |
 |---||
-| <img src="../../../public/photos/thumbs/CNAM-II-4.webp" width="300" alt="Photograph CNAM-II-4"> |  |
+| <img src="../../public/photos/thumbs/CNAM-II-4.webp" width="300" alt="Photograph CNAM-II-4"> |  |
 | Outline score |  |
 
 **release 34, round 1: 3 of 4 off**
@@ -771,7 +771,7 @@ layout 3 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2.5 · beau
 
 | Photograph | release 9 | release 12 | release 13 | release 15 | release 16 |
 |---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A45499S.webp" width="300" alt="Photograph A45499S"> | <img src="../pictures/A45499S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A45499S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A45499S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A45499S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A45499S/release-16.webp" width="300" alt="Scene, release-16"> |
+| <img src="../../public/photos/thumbs/A45499S.webp" width="300" alt="Photograph A45499S"> | <img src="../../docs/critique/pictures/A45499S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A45499S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45499S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45499S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45499S/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 50 | 43 | 43 | 44 | 45 |
 
 **release 14, round 1: 3 of 4 off**
@@ -828,7 +828,7 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 2
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A47152S.webp" width="300" alt="Photograph A47152S"> | <img src="../pictures/A47152S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A47152S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A47152S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A47152S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A47152S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A47152S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A47152S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A47152S.webp" width="300" alt="Photograph A47152S"> | <img src="../../docs/critique/pictures/A47152S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A47152S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A47152S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47152S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47152S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47152S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A47152S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 62 | 63 | 63 | 63 | 66 | 67 |  |
 
 **release 8, first look: 1.5 of 4 off**
@@ -875,7 +875,7 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A45532S.webp" width="300" alt="Photograph A45532S"> | <img src="../pictures/A45532S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A45532S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A45532S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A45532S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A45532S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A45532S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A45532S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A45532S.webp" width="300" alt="Photograph A45532S"> | <img src="../../docs/critique/pictures/A45532S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A45532S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A45532S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45532S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45532S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45532S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A45532S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 38 | 37 | 33 | 33 | 26 | 32 | 32 |
 
 **release 8, first look: 2.5 of 4 off**
@@ -922,7 +922,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · be
 
 | Photograph | release 12 | release 13 | release 15 | release 16 |
 |---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A45547.webp" width="300" alt="Photograph A45547"> | <img src="../pictures/A45547/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A45547/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A45547/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A45547/release-16.webp" width="300" alt="Scene, release-16"> |
+| <img src="../../public/photos/thumbs/A45547.webp" width="300" alt="Photograph A45547"> | <img src="../../docs/critique/pictures/A45547/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45547/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45547/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45547/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 49 | 50 | 48 | 48 |
 
 **release 11, first look: 1.5 of 4 off**
@@ -939,7 +939,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · be
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A46194S.webp" width="300" alt="Photograph A46194S"> | <img src="../pictures/A46194S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A46194S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A46194S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A46194S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A46194S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A46194S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A46194S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A46194S.webp" width="300" alt="Photograph A46194S"> | <img src="../../docs/critique/pictures/A46194S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A46194S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A46194S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A46194S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A46194S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A46194S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A46194S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 54 | 54 | 51 | 51 | 54 | 53 | 53 |
 
 **release 8, first look: 2.5 of 4 off**
@@ -956,7 +956,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · be
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A45568S.webp" width="300" alt="Photograph A45568S"> | <img src="../pictures/A45568S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A45568S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A45568S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A45568S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A45568S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A45568S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A45568S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A45568S.webp" width="300" alt="Photograph A45568S"> | <img src="../../docs/critique/pictures/A45568S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A45568S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A45568S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45568S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45568S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45568S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A45568S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 46 | 51 | 51 | 51 | 55 | 57 |  |
 
 **release 8, first look: 3 of 4 off**
@@ -1032,7 +1032,7 @@ layout 1.5 · shape 2 · art 3 · materials 2.5 · planting 2.5 · light 2 · be
 
 | Photograph |  |
 |---||
-| <img src="../../../public/photos/thumbs/A47098.webp" width="300" alt="Photograph A47098"> |  |
+| <img src="../../public/photos/thumbs/A47098.webp" width="300" alt="Photograph A47098"> |  |
 | Outline score |  |
 
 **release 39, round 1: 3 of 4 off**
@@ -1075,7 +1075,7 @@ layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 |
 |---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A47099.webp" width="300" alt="Photograph A47099"> | <img src="../pictures/A47099/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A47099/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A47099/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A47099/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A47099/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A47099/release-16.webp" width="300" alt="Scene, release-16"> |
+| <img src="../../public/photos/thumbs/A47099.webp" width="300" alt="Photograph A47099"> | <img src="../../docs/critique/pictures/A47099/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A47099/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A47099/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47099/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47099/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47099/release-16.webp" width="300" alt="Scene, release-16"> |
 | Outline score | 48 | 48 | 47 | 47 | 61 | 61 |
 
 **release 8, first look: 3.5 of 4 off**
@@ -1171,7 +1171,7 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 1.5 · beau
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A47102S.webp" width="300" alt="Photograph A47102S"> | <img src="../pictures/A47102S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A47102S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A47102S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A47102S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A47102S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A47102S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A47102S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A47102S.webp" width="300" alt="Photograph A47102S"> | <img src="../../docs/critique/pictures/A47102S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A47102S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A47102S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47102S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47102S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47102S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A47102S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 61 | 61 | 60 | 60 | 63 | 62 | 62 |
 
 **release 8, first look: 1.5 of 4 off**
@@ -1188,7 +1188,7 @@ layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 1.5 · beau
 
 | Photograph | release 8 | release 9 | release 12 | release 13 | release 15 | release 16 | release 17 |
 |---|---|---|---|---|---|---|---|
-| <img src="../../../public/photos/thumbs/A47967S.webp" width="300" alt="Photograph A47967S"> | <img src="../pictures/A47967S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../pictures/A47967S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../pictures/A47967S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../pictures/A47967S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../pictures/A47967S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../pictures/A47967S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../pictures/A47967S/release-17.webp" width="300" alt="Scene, release-17"> |
+| <img src="../../public/photos/thumbs/A47967S.webp" width="300" alt="Photograph A47967S"> | <img src="../../docs/critique/pictures/A47967S/release-8.webp" width="300" alt="Scene, release-8"> | <img src="../../docs/critique/pictures/A47967S/release-9.webp" width="300" alt="Scene, release-9"> | <img src="../../docs/critique/pictures/A47967S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A47967S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A47967S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A47967S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A47967S/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 45 | 40 | 37 | 38 | 41 | 46 |  |
 
 **release 8, first look: 2.5 of 4 off**
