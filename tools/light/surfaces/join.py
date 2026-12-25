@@ -139,7 +139,7 @@ def main(home, target, *folders):
     wheres, places, common = neighbourhoods(home, bases, sorted(set().union(*named.values())))
     sides = [[*(place or [None, None]), *put(neighbourhood(home, bases, some, common if place is None else own))]
              for place, some, own in places]
-    afar = sum(sizes) - light
+    around = sum(sizes) - light
     needs = {}
     for span in spans:
         key = tuple(sorted({int(wheres[c]) for c in named[tuple(span[:3])]}))
@@ -167,8 +167,8 @@ def main(home, target, *folders):
     # What src/baked/surfaces.json calls `start`.
     print('start', named_by(f'{target}/start.gz') + '.light')
     print(f'first file {len(first) / 1e6:.2f} MB, {len(spans)} cells {light / 1e6:.1f} MB, {met} of them from several squares,'
-          f' {len(sides)} neighbourhoods {afar / 1e6:.2f} MB,'
-          f' of the shapes {(sum(sizes) - light - afar) / 1e6:.1f} MB, {len(names)} files')
+          f' {len(sides)} neighbourhoods {around / 1e6:.2f} MB,'
+          f' of the shapes {(sum(sizes) - light - around) / 1e6:.1f} MB, {len(names)} files')
 
 
 def neighbourhoods(home, bases, named):
