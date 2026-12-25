@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../loading/files.ts'
 import { again, arrive, few } from '../loading/arrive.ts'
+import { hasBlocks } from './keptBlocks.ts'
 
 // Where a picture came from, so that it can be had again. One that is still on its
 // way has no size yet. `level` says how often the version that arrived was halved,
@@ -104,11 +105,19 @@ export async function smallOf(url: string, flip: boolean) {
   if (!file) return
   const [at, length, level, width, height, colour] = place
   const name = nameOf(url)
-  if (expected?.names.has(name) && !early.has(name))
+  if (expected?.names.has(name) && !early.has(name)) {
+    // One that an earlier visit packed isn't fetched again.
+    const kept = async () => {
+      for (const colour of [true, false])
+        if (await hasBlocks({ url, flip, colour, width, height })) return true
+    }
     early.set(
       name,
-      expected.after.then(() => aFew(() => packed(url))).catch(() => undefined),
+      expected.after
+        .then(() => aFew(async () => ((await kept()) ? undefined : packed(url))))
+        .catch(() => undefined),
     )
+  }
   const image = await decoded(file.slice(at, at + length, 'image/webp'), flip)
   return { image, width, height, level, colour: !!colour }
 }
