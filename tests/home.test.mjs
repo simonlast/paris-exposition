@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
-import { apart, away } from '../tools/home.mjs'
+import { addressOf } from '../src/loading/files.ts'
+import { apart, away, builtAway } from '../tools/home.mjs'
 
 const kept = join(import.meta.dirname, '../node_modules/.cache/home-test')
 const file = join(kept, 'some.bin')
@@ -32,4 +33,30 @@ test('large files stand at their home where there is one, and in the site otherw
   assert.equal(plugin.load(file), undefined)
   plugin.buildStart()
   assert.ok(!existsSync(join(apart, name)))
+})
+
+test('pictures of the page stand there too, and scripts stay', () => {
+  process.env.SHAPES = 'https://home.example/'
+  const out = join(kept, 'out')
+  mkdirSync(join(out, 'assets'), { recursive: true })
+  for (const name of ['index.html', 'assets/oak-12345678.webp']) writeFileSync(join(out, name), name)
+  const marks = { 'city/houses.bin': 'aaaa', 'bridge/bark.ktx2': 'bbbb', 'data/sources.json': 'cccc' }
+  const plugin = away(() => marks)
+  plugin.configResolved({ root: kept, build: { outDir: 'out' } })
+  plugin.buildStart()
+  const from = { type: 'asset', hostType: 'js' }
+  const built = builtAway('assets/oak-12345678.webp', from)
+  assert.equal(built, 'https://home.example/assets/oak-12345678.webp')
+  assert.equal(builtAway('assets/some.worker-12345678.js', from), undefined)
+  assert.equal(builtAway('assets/oak-12345678.webp', { type: 'asset', hostType: 'html' }), undefined)
+  plugin.closeBundle()
+  // What the page asks for is what was laid out.
+  const at = (path) => addressOf(path, marks, 'https://home.example')
+  const all = [at('./city/houses.bin'), at('./bridge/bark.ktx2'), built]
+  for (const one of all)
+    assert.ok(existsSync(join(apart, one.slice('https://home.example/'.length))), one)
+  assert.equal(readFileSync(join(out, 'away.txt'), 'utf8'), all.sort().join('\n') + '\n')
+  assert.equal(at('./data/sources.json'), './data/sources.json?cccc')
+  // Without a home all is as it was.
+  assert.equal(addressOf('./city/houses.bin', marks, ''), './city/houses.bin?aaaa')
 })
