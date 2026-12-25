@@ -171,6 +171,15 @@ type Place = {
   columns: number
 }
 type Location = { program: Program; places: Place[]; picture?: string; whole: boolean }
+/** A picture that a program reads: its name there, and what kind it has to be. */
+type Wanted = {
+  name: string
+  binding: number
+  type: string
+  kind: Kind
+  shadow: boolean
+  unsigned: boolean
+}
 type Program = {
   id: number
   shaders: Shader[]
@@ -190,7 +199,7 @@ type Program = {
   /** Where a dot lies in the picture, if its dots ask, and for which part it was said. */
   dots?: Location
   view?: unknown
-  pictures?: { name: string; binding: number; type: string; kind: Kind; shadow: boolean }[]
+  pictures?: Wanted[]
   units: Map<string, number>
   active: { name: string; size: number; type: number }[]
   locations: Map<string, Location>
@@ -252,7 +261,15 @@ const formats: Record<string, GPUTextureFormat> = {
 }
 const channels = (format: GPUTextureFormat) =>
   /^(rgba|bgra)/.test(format) ? 4 : /^rg\d+[a-z]/.test(format) && !/^rg11/.test(format) ? 2 : 1
-const isDepth = (format: GPUTextureFormat) => format.startsWith('depth')
+// Asked for every picture of every draw, so each kind is looked at once.
+const kinds = new Map<GPUTextureFormat, { depth: boolean; unsigned: boolean }>()
+function made(format: GPUTextureFormat) {
+  let kind = kinds.get(format)
+  if (!kind)
+    kinds.set(format, (kind = { depth: format.startsWith('depth'), unsigned: /uint/.test(format) }))
+  return kind
+}
+const isDepth = (format: GPUTextureFormat) => made(format).depth
 /** A picture of whole numbers is only ever fetched dot by dot, so it needs no sampler, and there are few. */
 const wholeNumbers = (type: string) => /^[iu]sampler/.test(type)
 const texelBytes = (format: GPUTextureFormat) =>
@@ -1698,6 +1715,13 @@ export async function glOver(
     return left
   }
   // The pictures of a program that are bound at present.
+  /** The picture that is there for one that a program reads, or a blank one if it can't be read. */
+  function fitting(p: Program, { name, type, kind, shadow, unsigned }: Wanted) {
+    const t = units[p.units.get(name)!][kind]
+    if (!t?.gpu) return blankOf(kind, type)
+    const is = made(t.format)
+    return (shadow && !is.depth) || unsigned !== is.unsigned ? blankOf(kind, type) : t
+  }
   function boundOf(p: Program): Bound {
     p.pictures ??= p.about!.pictures.map(({ name, binding, type }) => ({
       name,
@@ -1705,16 +1729,15 @@ export async function glOver(
       type,
       kind: kindOfSampler(type),
       shadow: type.endsWith('Shadow'),
+      unsigned: type.startsWith('u'),
     }))
     let way = p.ways
-    for (const { name, type, kind, shadow } of p.pictures) {
-      let t = units[p.units.get(name)!][kind]
-      if (!t?.gpu || (shadow && !isDepth(t.format)) || type.startsWith('u') !== /uint/.test(t.format))
-        t = blankOf(kind, type)
+    for (const wants of p.pictures) {
+      const t = fitting(p, wants)
       t.used = epoch
       for (const w of cleared)
         if (w.clear && (w.depth?.picture === t || w.color.some((c) => c?.picture === t))) openPass(w)
-      const { id } = readOf(t, shadow)
+      const { id } = readOf(t, wants.shadow)
       let next = way.next.get(id)
       if (!next) way.next.set(id, (next = { next: new Map() }))
       way = next
@@ -1723,13 +1746,10 @@ export async function glOver(
       way.bound.used = epoch
       return way.bound
     }
-    const reads = p.pictures.map(({ name, type, kind, shadow }) => {
-      const t = units[p.units.get(name)!][kind]
-      const fits =
-        t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
-      return readOf(fits ? t : blankOf(kind, type), shadow)
-    })
-    return boundBy(p, reads)
+    return boundBy(
+      p,
+      p.pictures.map((wants) => readOf(fitting(p, wants), wants.shadow)),
+    )
   }
   /** The one group of a program for these pictures, also for draws that repeat. */
   function boundBy(p: Program, reads: Read[]): Bound {
@@ -2160,20 +2180,18 @@ export async function glOver(
   let late: { drawn: Drawn; shows: Shows; data: Uint8Array[]; loose: GPUBindGroup }[] = []
   function drawn(index: GPUBuffer, args: GPUBuffer, offset: number): Drawn {
     const p = s.program!
-    const pictures = p.pictures!.map(({ name, type, kind, shadow }) => {
-      const t = units[p.units.get(name)!][kind]
-      const fits =
-        t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
-      const picture = fits ? t : blankOf(kind, type)
+    const pictures = p.pictures!.map((wants) => {
+      const picture = fitting(p, wants),
+        { shadow } = wants
       picture.listed = true
       return { picture, shadow, id: readOf(picture, shadow).id }
     })
     const { from } = feed
-    const { how } = boundOf(p)
+    const { how, group } = boundOf(p)
     const again: Drawn = {
       program: p,
       pipeline: pipeline!,
-      pictures: boundOf(p).group,
+      pictures: group,
       list: listGroup,
       vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
       index,
@@ -2182,10 +2200,16 @@ export async function glOver(
       into: intoOf(s.draw),
       uses: pictures.map((x) => x.picture),
       holds() {
-        if (p.failed || !from.every(({ gpu, room }) => !room || room.gpu === gpu)) return false
-        if (!pictures.every(({ picture }) => picture.gpu)) return false
+        if (p.failed) return false
+        for (const { gpu, room } of from) if (room && room.gpu !== gpu) return false
+        // Asked of every draw that repeats, in every picture. Most hold as they are.
+        let same = true
+        for (const { picture, shadow, id } of pictures) {
+          if (!picture.gpu) return false
+          if (same && readOf(picture, shadow).id !== id) same = false
+        }
+        if (same) return true
         const reads = pictures.map(({ picture, shadow }) => readOf(picture, shadow))
-        if (reads.every(({ id }, i) => id === pictures[i].id)) return true
         if (reads.map((r) => r.type + ',').join('') !== how) return false
         reads.forEach(({ id }, i) => (pictures[i].id = id))
         again.pictures = boundBy(p, reads).group
