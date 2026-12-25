@@ -45,6 +45,8 @@ The files of the shapes stay as they are. Whoever unpacks a piece, beside the pa
         python3 tools/light/surfaces/pack.py <layout> <folder>
     python3 tools/light/surfaces/join.py <layout> public/light/surfaces/<name> <folder> ...
 
+GitHub's machines do all of it for the whole fair (`.github/workflows/surfaces.yml`), and its head tells which words in the message of a commit start what: tracing, going on after a stop, joining what is there so far, and drawing 42 random places with the new light and with today's (`look.mjs`). Those are drawn in software, ten minutes a picture, as the whole fair is more than the card of a hosted Mac holds. Look at every one of them before a release: numbers and chosen views have passed while a whole shadow was missing elsewhere. The whole light is some 8 GB, and the bucket is paid by its size, so sending it is a step of its own that needs a yes.
+
 The page draws with it at `?surfaces=<name>`.
 
 - **The samples and pictures of a shape are laid out once for the whole fair.** So squares that know nothing of each other agree on them. A square traces what has its middle in it, and the tiles beside that, so that no seam shows where two meet.
