@@ -31,11 +31,11 @@ import type { Answer, Ask } from './surfaces.worker.ts'
 // (src/marquetry/coats.ts). One number for each patch of some 80 cm comes for the whole fair, the nearest
 // neighbourhoods first, and stays. Finer light comes in cells around the visitor, and goes again behind them.
 
-// How near the visitor a cell of each level is needed, in metres. It is fetched some way ahead of that,
+// How near the visitor a cell of each level is needed, in metres: 5, 10, 20, 40, 80 and 160 cm a spot. It is fetched some way ahead of that,
 // and stays until the visitor is well away.
-const reach = [8, 18, 40, 100, 700]
-const ahead = 1.4,
-  behind = 1.8
+const reach = [8, 18, 40, 100, 160, 700]
+const ahead = 1.2,
+  behind = 1.4
 // Cells on their way at once, and how much goes to the card in a frame.
 const atOnce = 8
 const perFrame = 1.2e6
@@ -115,6 +115,8 @@ type Held = {
   learnt: Learnt[]
   shared: Come['shared']
   gone?: boolean
+  /** The card had no room for all of its pictures. */
+  short?: boolean
 }
 /** Brings light around the visitor to the card, a little in each frame. */
 export function surfacesWalk(joined?: Joined) {
@@ -338,6 +340,7 @@ export function surfacesWalk(joined?: Joined) {
             const at = coats.page(page)
             pages.push(at)
             if (at !== undefined) one.pages.push(at)
+            else one.short = true
           },
         })
       for (const mask of come.masks)
@@ -348,6 +351,7 @@ export function surfacesWalk(joined?: Joined) {
             const at = coats.mask(mask)
             masks.push(at)
             if (at !== undefined) one.masks.push(at)
+            else one.short = true
           },
         })
       jobs.push({
@@ -415,14 +419,25 @@ export function surfacesWalk(joined?: Joined) {
   return {
     /** Before each frame. Sends about a megabyte, or all there is behind the poster. */
     follow(x: number, y: number, z: number, all = false) {
-      for (const cell of held.keys()) if (far(cell, x, y, z) > behind) leave(cell)
+      // If the card has no room for what is needed here, what is only near goes at once.
+      const short = [...held].flatMap(([cell, one]) =>
+        one.short && far(cell, x, y, z) < 1 ? [cell] : [],
+      )
+      let left = 0
+      for (const cell of held.keys()) {
+        if (far(cell, x, y, z) <= (short.length ? 1 : behind)) continue
+        left += held.get(cell)!.pages.length + held.get(cell)!.masks.length
+        leave(cell)
+      }
+      // And it is asked for again.
+      if (left) short.forEach(leave)
       if (asked.size < atOnce) {
         const next: [cell: number, by: number][] = []
         cells.forEach(([level], cell) => {
           if (held.has(cell) || asked.has(cell)) return
           const by = far(cell, x, y, z)
           // The coarse ones first: they answer for everything while the finer ones come.
-          if (by < ahead) next.push([cell, by + (by < 1 ? 0 : 10) - level / 4])
+          if (by < (short.length ? 1 : ahead)) next.push([cell, by + (by < 1 ? 0 : 10) - level / 4])
         })
         next.sort((a, b) => a[1] - b[1])
         const now = next.slice(0, atOnce - asked.size)

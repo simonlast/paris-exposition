@@ -436,8 +436,9 @@ export async function world(
           cutting,
           false,
           coatOf && find ? (...job) => lit(find(...job)) : find,
-          coatOf && (lightPages ? 400 : 160) * 2 ** 20,
-          lightPages,
+          coatOf && 160 * 2 ** 20,
+          // One of the fullest places needs 5,100 (0, 150).
+          lightPages ?? 6144,
         ),
       )
   if (probe) probe.joined = joined

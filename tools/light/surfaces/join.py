@@ -16,6 +16,7 @@ import zlib
 
 import numpy as np
 
+import afar
 from layout import Layout
 from pack import PAGE, SIDES, corners_bytes, file_of, places_bytes
 from samples import PATCH, means
@@ -48,6 +49,10 @@ def head_of(file):
         long = 4 + int.from_bytes(raw[:4], 'little') if len(raw) > 4 else 5
         if len(raw) >= long:
             return json.loads(raw[4:long])
+
+
+def copies_in(head):
+    return {c for k in ('words', 'faces', 'tiles') for c, *_ in head[k]}
 
 
 def one_of(files, manys):
@@ -115,13 +120,21 @@ def main(home, target, *folders):
 
     manys = (lambda c: home.heads[np.searchsorted(home.first, c, 'right') - 1]['many']), (lambda s: home.heads[s]['many'])
     spans, met, named = [], 0, {}
+    far = afar.Afar(home)
     for name in sorted(where):
         files = [read(*one) for one in where[name]]
+        if name[0] == 4:
+            for file in files:
+                far.add(*opened(file))
+            continue
         met += len(files) > 1
         spans.append([*name, *put(files[0] if len(files) == 1 else one_of(files, manys))])
         for file in files:
-            head = head_of(file)
-            named.setdefault(name, set()).update(c for k in ('words', 'faces', 'tiles') for c, *_ in head[k])
+            named.setdefault(name, set()).update(copies_in(head_of(file)))
+    for name, head, file in far.cells():
+        spans.append([*name, *put(file)])
+        named[name] = copies_in(head)
+    del far
     light = sum(sizes)
     wheres, places, common = neighbourhoods(home, bases, sorted(set().union(*named.values())))
     sides = [[*(place or [None, None]), *put(neighbourhood(home, bases, some, common if place is None else own))]
@@ -147,7 +160,7 @@ def main(home, target, *folders):
         names[i] = named_by(f'{target}/{name}') + '.light'
         os.replace(f'{target}/{name}', f'{target}/{names[i]}')
     first = file_of(dict(
-        shapes=told, sides=SIDES, origin=[0, 0], cells=spans, files=names,
+        shapes=told, sides=[*SIDES[:4], *afar.SIDES], origin=[0, 0], cells=spans, files=names,
         near=dict(side=SIDE, all=sides, needs=[list(key) for key in needs]),
     ), [])
     open(f'{target}/start.gz', 'wb').write(first)
