@@ -1,5 +1,6 @@
 import type { Piece, Pieces } from './file.ts'
 import type { Card } from './gl.ts'
+import { programsOn } from './programs.ts'
 import { across } from './sheet.ts'
 
 // Shapes on their way to the card, packed. In a piece all vertices lie close together, so each of
@@ -431,6 +432,7 @@ fn lay(at:u32,texel:vec4u){ textureStore(store,vec2u(at%${across}u,at/${across}u
   }
   lay(job.to+many*(words/4u)+i,texel);
 }`
+export const layingOut = { code: shader }
 
 /** Lays packed pieces out in a picture on the card. */
 export type Layer = {
@@ -444,11 +446,7 @@ export type Layer = {
 }
 export function layerOf(card: Pick<Card, 'device' | 'submit' | 'textureOf' | 'hands'>): Layer {
   const { device } = card
-  const pipeline = device.createComputePipeline({
-    label: 'pieces laid out',
-    layout: 'auto',
-    compute: { module: device.createShaderModule({ code: shader }), entryPoint: 'main' },
-  })
+  const pipeline = programsOn(device).of(layingOut)
   const listOf = (words: number) => {
     let numbers = new Uint32Array(words)
     let buffer: GPUBuffer | undefined

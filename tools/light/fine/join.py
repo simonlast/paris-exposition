@@ -61,7 +61,7 @@ def main(out, *runs):
     low, high = done.min(0), done.max(0) + 1
     within = [float(ORIGIN[a] + s[i] * side) for s in (low, high) for i, a in ((0, 0), (1, 2))]
     with open(f'{out}/fine.json', 'w') as file:
-        json.dump(dict(origin=ORIGIN.tolist(), side=SIDE, low=LOW, stops=STOPS, within=within, traced=done.tolist(), squares=listed), file)
+        json.dump(dict(origin=ORIGIN.tolist(), side=SIDE, low=LOW, stops=STOPS, within=within, squares=listed), file)
     for layer in range(4):
         own = [s for s in listed if s[0] == layer]
         print('layer', layer, len(own), 'squares', sum(s[3] for s in own), 'tiles', round(sum(s[5] for s in own) / 1e6, 1), 'MB')

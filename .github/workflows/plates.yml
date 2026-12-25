@@ -6,11 +6,13 @@ name: Trace the photographs
 #                         after the shapes have changed.
 #   [draw again]          Only the photographs in tools/light/plate/again.txt, without the shapes.
 #   [scene of photographs]  Only the shapes that throw shade and light in the trace.
-#                         tools/light/plate/drawn.txt names the run with the drawings, the run
-#                         with the shapes, and the parts that are to be traced.
+#                         tools/light/plate/drawn.txt names the run with the shapes, and then
+#                         line by line a run with drawings and one of its parts. "mend" after
+#                         them mends the light there is, 0/4 takes the first of four shares.
 #   [trace photographs]   The trace, from those drawings. The files go to the bucket beside
 #                         the shapes. The artifact "plates" holds them and src/archive/surveys/lightPlates.json,
 #                         which has to be committed.
+#   [only again]          Beside the last: only those in again.txt.
 #   [look at photographs]  Macs draw the finished pictures with that list.
 on:
   push:
@@ -76,30 +78,30 @@ jobs:
     if: contains(github.event.head_commit.message, '[trace photographs]')
     runs-on: ubuntu-latest
     outputs:
-      run: ${{ steps.read.outputs.run }}
       scene: ${{ steps.read.outputs.scene }}
       parts: ${{ steps.read.outputs.parts }}
     steps:
       - uses: actions/checkout@v6
       - id: read
         run: |
-          read -r run scene parts < tools/light/plate/drawn.txt
-          echo "run=$run" >> $GITHUB_OUTPUT
-          echo "scene=$scene" >> $GITHUB_OUTPUT
-          echo "parts=[${parts// /,}]" >> $GITHUB_OUTPUT
+          echo "scene=$(head -1 tools/light/plate/drawn.txt)" >> $GITHUB_OUTPUT
+          tail -n +2 tools/light/plate/drawn.txt | jq -Rnc '[inputs | split(" ") | {run: .[0], part: .[1], how: (.[2] // "")}]' |
+            sed 's/^/parts=/' >> $GITHUB_OUTPUT
   trace:
     needs: parts
     strategy:
       fail-fast: false
       # Releases and the walk need machines too.
-      max-parallel: 10
+      max-parallel: 20
       matrix:
-        part: ${{ fromJSON(needs.parts.outputs.parts) }}
+        include: ${{ fromJSON(needs.parts.outputs.parts) }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v6
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      # A place among tall trees asks for more than the 16 GB of the machine, which then dies.
+      - run: sudo fallocate -l 10G /more && sudo chmod 600 /more && sudo mkswap /more && sudo swapon /more
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -118,16 +120,22 @@ jobs:
         with:
           name: plates-drawn-${{ matrix.part }}
           path: .test/plates
-          run-id: ${{ needs.parts.outputs.run }}
+          run-id: ${{ matrix.run }}
           github-token: ${{ github.token }}
+      # What there is already, to mend it.
+      - if: matrix.how == 'mend'
+        run: python3 tools/light/plate/fetch.py && mkdir -p .test && mv public/light/plates .test/before && git checkout src/archive/surveys/lightPlates.json
       # Those of the repository would replace what another part has just traced.
-      - run: rm -f public/light/plates/*.webp
-      - run: python3 tools/light/tracer/photo.py .test/plates --drawn
+      - run: mkdir -p public/light/plates && rm -f public/light/plates/*.webp
+      - run: |
+          python3 tools/light/tracer/photo.py .test/plates --drawn \
+            ${{ matrix.how == 'mend' && '--mend=.test/before' || '' }} ${{ contains(matrix.how, '/') && format('--slice={0}', matrix.how) || '' }} \
+            ${{ contains(github.event.head_commit.message, '[only again]') && '--again' || '' }}
       # What was done counts even if one photograph failed.
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: plates-part-${{ matrix.part }}
+          name: plates-part-${{ matrix.run }}-${{ matrix.part }}${{ contains(matrix.how, '/') && format('-{0}', strategy.job-index) || '' }}
           path: |
             public/light/plates
             src/archive/surveys/lightPlates.json
@@ -159,6 +167,30 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: plates
+          include-hidden-files: true
+          path: |
+            .test/plates-home
+            src/archive/surveys/lightPlates.json
+          retention-days: 7
+          overwrite: true
+  # Photographs traced elsewhere and committed go to the bucket too. Take them out of the repository after that.
+  send:
+    if: contains(github.event.head_commit.message, '[send photographs]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 tools/light/plate/known.py --home
+      # Named by what is in them, so nothing that a visitor uses is ever replaced.
+      - run: |
+          export AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY AWS_DEFAULT_REGION=auto
+          aws s3 cp --recursive .test/plates-home "s3://paris-exhibition" --endpoint-url "$(cat tools/publish/bucket.txt)" \
+            --no-progress --only-show-errors --content-type image/webp --cache-control 'public, max-age=31536000, immutable'
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plates-sent
           include-hidden-files: true
           path: |
             .test/plates-home

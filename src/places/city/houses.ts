@@ -270,8 +270,6 @@ export function houseMaterial(outskirts: T.Texture) {
   const mat = new T.MeshStandardMaterial({ roughness: 0.92 })
   mat.name = 'Paris houses'
   mat.customProgramCacheKey = () => 'paris-houses'
-  // Nothing is stored for the city, and close to the ground it took the light of what stands beside it.
-  mat.defines = { ...mat.defines, FINE_NONE: '' }
   mat.onBeforeCompile = (s) => {
     s.uniforms.outskirts = { value: outskirts }
     s.vertexShader =

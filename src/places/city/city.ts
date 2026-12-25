@@ -257,7 +257,7 @@ ${walks('vGround')}
     tread=mix(gravel,soil,damp)*(.86+.28*grain);
     #ifdef SCANS
     // Only where a visitor can stand beside it.
-    if(away<45.+45.*raked && (vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380. || vGround.y<-335. && vGround.y>-475. && abs(vGround.x)<110. || vGround.y>85. && vGround.y<200. && vGround.x<-240. && vGround.x>-870. || vGround.y>-140. && vGround.y<-30. && vGround.x<-280. && vGround.x>-720.)) {
+    if(away<45.+45.*raked && (vGround.y<-140. && vGround.y>-310. && abs(vGround.x)<380. || vGround.y<-335. && vGround.y>-475. && vGround.x>-300. && vGround.x<150. || inner>.5 || vGround.y>85. && vGround.y<200. && vGround.x<-240. && vGround.x>-870. || vGround.y>-140. && vGround.y<-30. && vGround.x<-280. && vGround.x>-720.)) {
       bare=garden*(1.-smoothstep(20.,45.,away-45.*raked));
       Ground stones=hexGround(vGround,gx,gy,PEBBLES), sand=plainGround(askew*1.37,mat2(.82,.57,-.57,.82)*gx*1.37,mat2(.82,.57,-.57,.82)*gy*1.37,SAND);
       float strewn=smoothstep(.45,.85,stones.height+.5*noise2(other*1.9)-.5*damp)*mix(1.,.55,damp);
@@ -284,7 +284,10 @@ ${walks('vGround')}
     vec3 grass=mix(thatch,crown,smoothstep(1.5,mix(11.,17.,steep),away))*grassTone(sod,1.);
     grass=dried(grass,mown)*mown.x;
     grass=mix(grass,tread*mix(.7,1.,fallen),.5*under*garden*(1.-smoothstep(.3,.55,sod.w)));
-    lawn=smoothstep(.56,.62,plate.g+.16*(sod.x-.5)+.1*(tuft-.5)+.3*(fallen-.72));
+    // Under the dense chestnuts of the Champs-Élysées it is trodden through in patches, as in
+    // the palace gardens (A47191S). The blades stand thin in the same places.
+    float trodden=.45*under*step(vGround.y,-342.)*garden*(1.-smoothstep(.34,.48,sod.w+.25*(sod.x-.5)));
+    lawn=smoothstep(.56,.62,plate.g+.16*(sod.x-.5)+.1*(tuft-.5)+.3*(fallen-.72)-trodden);
     groundTilt*=1.-lawn; groundCavity=mix(groundCavity,1.,lawn);
     diffuseColor.rgb=mix(diffuseColor.rgb,muted(grass),lawn);
   }
@@ -364,8 +367,6 @@ export function city(scene: T.Scene) {
       mesh.scale.setScalar(0.01)
       mesh.position.set(row.middle[0], 0, row.middle[1])
       mesh.layers.set(closeCity)
-      // The plain houses have only roofs over these walls, and the sun would shine through.
-      mesh.castShadow = finish === stone
     }
   add(geometry(plan.walls), material, 'Paris quays').scale.setScalar(0.1)
   const streetFinish = (overSite = false, forecourt = false, deck = false) => {

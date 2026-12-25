@@ -300,7 +300,7 @@ const used = [
       // From the root on, as the whole fair may lie in a folder of such a name.
       .filter((file) => !/node_modules|\.test/.test(file)),
     ...[...fetched].filter((file) => file !== 'public/' && existsSync(join(root, file))),
-    ...['cut', 'exposed', 'likeness', 'measure', 'file', 'shape', 'library'].map(
+    ...['cut', 'exposed', 'pairs', 'likeness', 'measure', 'file', 'shape', 'library'].map(
       (name) => `src/marquetry/${name}.ts`,
     ),
     'src/world/fair.ts',

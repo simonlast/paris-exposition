@@ -2,13 +2,14 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { stockOf, type Stock } from './stock.ts'
-import { dull, probe } from './switches.ts'
+import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, type Off, type Packing } from './blocks.ts'
 import { bench, type Code, type Ways } from './ahead.ts'
+import { programsOn } from './programs.ts'
 import { mostAlone, mostTheirs, namesOn, showsOf, type Alone, type Names, type Shows } from './shows.ts'
 import { noWebGPU } from './support.ts'
-import { toVulkan, type Reflection, type Taken } from './glsl.ts'
+import { mayBeSmall, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { sharedCorners } from './shared.ts'
 import { once as answered } from './told.ts'
@@ -196,6 +197,8 @@ type Program = {
   need: number
   /** It may leave dots out by itself, or say how deep they are. */
   holes?: boolean
+  /** Whether its small triangles may be finished at their corners. */
+  parts?: boolean
   /** Where a dot lies in the picture, if its dots ask, and for which part it was said. */
   dots?: Location
   view?: unknown
@@ -276,6 +279,14 @@ const texelBytes = (format: GPUTextureFormat) =>
   /^(rg11|rgb)/.test(format) && !/^rgba/.test(format)
     ? 4
     : (channels(format) * +(format.match(/\d+/)?.[0] ?? 32)) / 8
+
+/** Lays attributes side by side, see `weave`. */
+export const weaving = {
+  code: /* wgsl */ `struct U{offset:u32,stride:u32,bytes:u32,wide:u32,to:u32,at:u32,count:u32,none:u32};
+  @group(0) @binding(0) var<storage,read> a:array<u32>;@group(0) @binding(1) var<storage,read_write> b:array<u32>;@group(0) @binding(2) var<uniform> u:U;
+  fn at(i:u32)->u32{return (a[i/4u]>>(8u*(i%4u)))&255u;}
+  @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3u){let k=g.x+g.y*4194240u;let w=u.wide/4u;let v=k/w;if(v>=u.count){return;}let c=k%w;let o=u.offset+v*u.stride+4u*c;var r=0u;for(var i=0u;i<4u;i++){if(4u*c+i<u.bytes){r|=at(o+i)<<(8u*i);}}b[(v*u.to+u.at)/4u+c]=r;}`,
+}
 
 export async function glOver(
   canvas: HTMLCanvasElement,
@@ -752,7 +763,9 @@ export async function glOver(
   type Size = { w: number; h: number; d: number }
   // Off by one step of 255 on average, in one of the three colours: 46 dB.
   const fine = ({ mean, far }: Off) => mean <= 5 && far <= 0.005
-  let packing: { p: Picture; told: number; work: Packing } | undefined
+  // A sample of a picture says no only where the whole hardly could say yes.
+  const hopeless = ({ mean, far }: Off) => mean > 8 || far > 0.01
+  let packing: { p: Picture; told: number; work: Packing; judged?: boolean } | undefined
   const weight = ({ w, h, d }: Size) => (w * h * d * 16) / 3
   const mayPack = (p: Picture, rested: number) =>
     p.gpu &&
@@ -802,7 +815,24 @@ export async function glOver(
     rest()
     const all = work.step(begin(), dots, doomed)
     p.used = epoch
-    if (!all) return true
+    if (!all) {
+      if (!packing.judged && work.sampled()) {
+        packing.judged = true
+        const now = packing
+        const off = work.judge(begin())
+        later.push(
+          () =>
+            void off().then((off) => {
+              if (packing !== now || !hopeless(off)) return
+              packing = undefined
+              packs.tried++
+              packs.refused.push({ ...off, w: p.w, h: p.h, d: p.d })
+              drop({ destroy: work.end })
+            }),
+        )
+      }
+      return true
+    }
     packing = undefined
     const off = work.judge(begin())
     later.push(
@@ -1179,6 +1209,7 @@ export async function glOver(
       })
     }
     reflection.pictures = reflection.pictures.filter((x) => x.stages)
+    if (mayBeSmall.test(fragment)) for (const x of reflection.pictures) x.stages = 3
     const holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
     return { wgsl, reflection, holes, names: stages.map((text, i) => nameOf(text, stageNames[i])) }
   }
@@ -1209,6 +1240,7 @@ export async function glOver(
     const { wgsl, reflection, holes } = translated(vertex, fragment)
     p.about = reflection
     p.holes = holes
+    p.parts = !probe?.atDots && !reflection.blocks.length && mayBeSmall.test(fragment)
     p.stages.set('fragment', shader(wgsl[1]))
     p.stages.set('', shader(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
@@ -1250,7 +1282,7 @@ export async function glOver(
       entries: [
         ...reflection.loose.map((_, i) => ({
           binding: i,
-          visibility: 1 << i,
+          visibility: p.parts ? 3 : 1 << i,
           buffer: { hasDynamicOffset: true },
         })),
         ...reflection.blocks.map((b) => ({ binding: b.binding, visibility: b.stages, buffer: {} })),
@@ -1263,7 +1295,7 @@ export async function glOver(
   function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl, also = '') {
     const found = p.stages.get(key)
     if (found) return found
-    const stage = key === 'cover' ? 'fragment' : 'vertex'
+    const stage = key === 'cover' || key === 'small dots' ? 'fragment' : 'vertex'
     let wgsl: string | undefined
     const [name] = answered([key, also, ...textsOf(p)].join('\n// and\n'), () => {
       const written = text()
@@ -1320,6 +1352,13 @@ export async function glOver(
       () => toVulkan(...textsOf(p), new Set(), false, undefined, true, { shift, reads }).stages[0],
     )
   }
+  // Its small triangles, finished at their corners (corners.ts).
+  const smallStage = (p: Program, cast: string[], stage: 0 | 1) =>
+    extra(
+      p,
+      stage ? 'small dots' : 'small ' + cast,
+      () => toVulkan(...textsOf(p), new Set(cast), false, 'small').stages[stage],
+    )
   const vertexStage = (p: Program, cast: string[]) =>
     extra(p, cast.join(), () => toVulkan(...textsOf(p), new Set(cast)).stages[0])
 
@@ -1370,17 +1409,7 @@ export async function glOver(
       stride = wide.reduce((a, b) => a + b, 0)
     const counts = strands.map((x) => Math.floor((x.gpu.size - x.offset - x.bytes) / x.stride) + 1),
       most = Math.max(...counts)
-    packer ??= device.createComputePipeline({
-      layout: 'auto',
-      compute: {
-        module: device.createShaderModule({
-          code: `struct U{offset:u32,stride:u32,bytes:u32,wide:u32,to:u32,at:u32,count:u32,none:u32};
-          @group(0) @binding(0) var<storage,read> a:array<u32>;@group(0) @binding(1) var<storage,read_write> b:array<u32>;@group(0) @binding(2) var<uniform> u:U;
-          fn at(i:u32)->u32{return (a[i/4u]>>(8u*(i%4u)))&255u;}
-          @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3u){let k=g.x+g.y*4194240u;let w=u.wide/4u;let v=k/w;if(v>=u.count){return;}let c=k%w;let o=u.offset+v*u.stride+4u*c;var r=0u;for(var i=0u;i<4u;i++){if(4u*c+i<u.bytes){r|=at(o+i)<<(8u*i);}}b[(v*u.to+u.at)/4u+c]=r;}`,
-        }),
-      },
-    })
+    packer ??= programsOn(device).of(weaving)
     rest()
     const gpu = device.createBuffer({
       size: Math.max(16, most * stride),
@@ -1974,8 +2003,9 @@ export async function glOver(
   }
   // The pipeline that draws what `ready` was last asked for without its finish, if it hides
   // what is behind it and has no holes.
-  function bareOf(as: 'bare' | 'numbered' = 'bare') {
+  function bareOf(as: 'bare' | 'numbered' | 'small' = 'bare') {
     const p = s.program!
+    if (as === 'small' && !p.parts) return
     const whole =
       !p.holes &&
       !p.about!.blocks.length &&
@@ -2294,10 +2324,11 @@ export async function glOver(
     colors: (Side | undefined)[],
     f: Frame,
     samples: number,
-    as?: 'bare' | 'numbered' | { shift: number },
+    as?: 'bare' | 'numbered' | 'small' | { shift: number },
   ) {
     const bare = as === 'bare',
-      bareLike = typeof as === 'string',
+      bareLike = bare || as === 'numbered',
+      small = as === 'small',
       taken = typeof as === 'object',
       // Without numbers for triangles on the card, their corners are counted instead.
       pulls = as === 'numbered' && !names().counts
@@ -2349,15 +2380,21 @@ export async function glOver(
             ? names().counts
               ? numberedStage(p, feed.cast)
               : takenStage(p, feed)
-            : as
-              ? takenStage(p, feed, as.shift)
-              : vertexStage(p, feed.cast),
-      fragment = covers && !keepsOpacity ? coverStage(p) : p.stages.get('fragment')
+            : small
+              ? smallStage(p, feed.cast, 0)
+              : as
+                ? takenStage(p, feed, as.shift)
+                : vertexStage(p, feed.cast),
+      fragment = small
+        ? smallStage(p, feed.cast, 1)
+        : covers && !keepsOpacity
+          ? coverStage(p)
+          : p.stages.get('fragment')
     if (!vertex || !fragment) return
     return makes.pipeline({
       layout: bare
         ? (layout.bare ??= pipelineLayout([p.numbers!, layout.group, listing, names().layout]))
-        : as
+        : as && !small
           ? pipelineLayout([
               p.numbers!,
               layout.group,
@@ -2410,7 +2447,7 @@ export async function glOver(
         : {
             module: fragment,
             entryPoint: 'main',
-            constants: turns && p.about!.turns ? { 7: 1 } : {},
+            constants: turns && p.about!.turns && !small ? { 7: 1 } : {},
             targets: colors.map((c, i) => {
               if (!c) return null
               const { format } = c.picture
@@ -2836,7 +2873,7 @@ export async function glOver(
         if (inBlocks) {
           // Its list has no corners, so it can only be drawn by way of what shows of it.
           if (!bare) return void once('A group in blocks was drawn in another way')
-          const what = Object.assign(drawn(index, args, offset), { bare })
+          const what = Object.assign(drawn(index, args, offset), { bare, small: bareOf('small') })
           late.push({
             drawn: what,
             shows: kept.shows!,
@@ -2911,6 +2948,9 @@ export async function glOver(
             if (bare) return shows!.draw(pass, drawn.offset, second)
             pass.setIndexBuffer(shows!.to.index, 'uint32')
             pass.drawIndexedIndirect(shows!.to.draws, drawn.offset)
+            if (!drawn.small) return
+            pass.setPipeline(drawn.small)
+            pass.drawIndexedIndirect(shows!.to.draws, shows!.small(drawn.offset))
           })
         // Copies that tell their balls are drawn bare in two goes too (`sifting` in shows.ts).
         const singly = (pass: GPURenderPassEncoder, bare: boolean, second = false) =>
@@ -2986,6 +3026,10 @@ export async function glOver(
             singly(pass, true, true)
             pass.end()
           }
+          shows.split([
+            ...(list.told.repeated ? list.smalls() : []),
+            ...mine.flatMap(({ drawn }) => (drawn.small ? [drawn.offset] : [])),
+          ])
           shows.end(encoder)
           ahead.push(encoder.finish())
         }
@@ -3047,8 +3091,12 @@ export async function glOver(
   const none = () => {}
   // For timing: finishes that are laid on in one colour, by the names of their materials.
   const dulled = (text: string) => {
-    if (!dull.length || !text.includes('out highp vec4 pc_fragColor')) return text
+    if (!(dull.length || cornered.length) || !text.includes('out highp vec4 pc_fragColor')) return text
     const name = /^#define SHADER_NAME *(.*)$/m.exec(text)?.[1].trim() ?? ''
+    if (cornered.includes(name)) {
+      console.info(`Finished at its corners: ${name}`)
+      return text.replace(/^(#version.*\n)?/, '$1#define FINISH_AT_CORNERS\n')
+    }
     if (!dull.some((one) => one === 'all' || one === (name || 'unnamed'))) return text
     console.info(`One colour: ${name || 'unnamed'}`)
     const kept = text.replace(/\bvoid\s+main\s*\(\s*(?:void)?\s*\)/, 'void laidOn()')

@@ -60,7 +60,7 @@ def way_out(form, M, sun):
 def main(eyes, folder):
     from trace import LEAVES as MOST, LUMA, SAY, SKY, SUN, cKDTree, fair, light, mi, photo, sky
 
-    from finish import LEAF, THROUGH
+    from finish import LEAF, LEAVES as THROUGH
 
     walk = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', SAY]))
     sun = np.asarray(walk['sun'])
@@ -96,7 +96,7 @@ def main(eyes, folder):
             spots.append(p)
             ways.append(way)
         P, N, to, spots, ways = (np.concatenate(a) for a in (P, N, to, spots, ways))
-        got = light.gather(at, P.astype('f4'), N.astype('f4'), np.broadcast_to(np.float32(THROUGH[LEAF]), P.shape), RAYS, seed=int(part[0]) + 1)
+        got = light.gather(at, P.astype('f4'), N.astype('f4'), np.broadcast_to(np.float32(THROUGH), P.shape), RAYS, seed=int(part[0]) + 1)
         back = got[2] * SUN
         E = got[0] * SKY + (back + (back @ LUMA)[:, None]) / 2
         many = np.bincount(to, minlength=len(part) * cells)

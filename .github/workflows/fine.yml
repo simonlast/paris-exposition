@@ -1,6 +1,6 @@
 name: Trace the walk's light
-# The stored light of the walk (docs/baked-walk-light.md), square by square on twenty free
-# Linux machines, about two hours. That is all there are, so not while a release waits for them. Start it with a commit on any branch that has
+# The stored light of the walk (docs/baked-walk-light.md), square by square on fifteen free
+# Linux machines, eight at a time, about three hours. Start it with a commit on any branch that has
 # [trace walk light] in its message and changes a file named below, or by hand once this file
 # is on main. The artifact "walk-light" then holds the files that the page loads.
 on:
@@ -20,10 +20,10 @@ jobs:
       parts: ${{ steps.parts.outputs.parts }}
     steps:
       - uses: actions/checkout@v6
-      # A few squares (again.json) go to half as many machines, the whole fair to twenty.
+      # A few squares (again.json) go to half as many machines, the whole fair to fifteen, so that a release finds room.
       - id: parts
         run: |
-          n=$(python3 -c "import json; print(min(20, -(-len(json.load(open('tools/light/fine/again.json'))['squares']) // 2)))" || echo 20)
+          n=$(python3 -c "import json; print(min(15, -(-len(json.load(open('tools/light/fine/again.json'))['squares']) // 2)))" || echo 15)
           echo "parts=[$(seq -s, 0 $((n - 1)))]" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v6
         with:
@@ -44,6 +44,8 @@ jobs:
     strategy:
       # One lost machine must not stop the others: "Re-run failed jobs" traces only its share.
       fail-fast: false
+      # The others are for releases, which would wait in the queue behind this.
+      max-parallel: 8
       matrix:
         part: ${{ fromJson(needs.scene.outputs.parts) }}
     runs-on: ubuntu-latest
@@ -121,7 +123,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -163,51 +165,6 @@ jobs:
           name: walk-light-healed-${{ matrix.part }}
           include-hidden-files: true
           path: .test/healed
-          compression-level: 0
-          retention-days: 14
-          overwrite: true
-  # Solves the light of all tiles together, so that they agree where a face runs on (agree.py). Takes what
-  # the runs in walk-light.txt and walk-light-healed.txt made. Only when the commit has [join walk light].
-  agree:
-    if: contains(github.event.head_commit.message, '[join walk light]')
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          sparse-checkout: |
-            tools
-            src/baked/bounceGrid.json
-          sparse-checkout-cone-mode: false
-      - run: pip install --break-system-packages numpy scipy pillow embreex==4.4.0.post1
-      - run: echo "run=$(tail -1 tools/publish/walk-light.txt)" >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@v8
-        with:
-          name: walk-light-scene
-          path: .test/bounce
-          run-id: ${{ env.run }}
-          github-token: ${{ github.token }}
-      - run: bash tools/publish/walk-light.sh $PWD/.test/fine
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-      # All squares, even after a small change: a seam may lie on their border.
-      - run: |
-          rm -f tools/light/fine/again.json
-          python3 tools/light/fine/plan.py ${{ strategy.job-total }} ${{ matrix.part }} > .test/share
-          while read x z; do
-            echo "== $x $z"
-            python3 tools/light/fine/agree.py $PWD/.test/fine $x $z $PWD/.test/agreed $(wc -l < tools/publish/walk-light-agreed.txt)
-          done < .test/share
-      - uses: actions/upload-artifact@v7
-        with:
-          name: walk-light-agreed-${{ matrix.part }}
-          include-hidden-files: true
-          path: .test/agreed
           compression-level: 0
           retention-days: 14
           overwrite: true
@@ -256,14 +213,17 @@ jobs:
             tools
             src/baked/bounceGrid.json
           sparse-checkout-cone-mode: false
-      # Joined here, so that a mend of join.py needs no light traced anew.
-      - run: pip install --break-system-packages numpy pillow
       - run: |
-          bash tools/publish/walk-light.sh $PWD/fine
+          bash tools/publish/parts.sh walk-light.txt walk-light-part parts
+          bash tools/publish/parts.sh walk-light-healed.txt walk-light-healed healed
           gh run download $(tail -1 tools/publish/walk-light-crowns.txt) --name walk-light-crowns --dir crowns
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+      # Joined here, so that a mend of join.py needs no light traced anew.
+      - run: pip install --break-system-packages numpy pillow
+      - run: python3 tools/light/fine/join.py $PWD/fine $(ls -d $PWD/parts/*)
+      - run: python3 tools/light/fine/mended.py $PWD/fine $(ls -d $PWD/healed/*)
       - run: cp crowns/crowns.fine fine/
       - run: python3 tools/light/fine/name.py fine https://paris-exhibition-shapes.simonlast.org/light/ named
       - run: bash tools/publish/light.sh named/light

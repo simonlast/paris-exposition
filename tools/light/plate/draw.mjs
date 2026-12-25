@@ -1,5 +1,5 @@
 // Draws photographs with the page and notes for every dot how far it is, whether it is a leaf
-// how the page shades that leaf and what it draws ready lit. trace.py starts its rays from there.
+// how the page shades that leaf and what it draws ready lit. photo.py starts its rays from there.
 //   node tools/light/plate/draw.mjs <folder> <id> … [--size=1400] [--gpu] [--part=0/18]
 // --again takes those named in again.txt beside this, after a few shapes have changed.
 // --missing leaves out what is drawn already, to go on after the browser was lost.

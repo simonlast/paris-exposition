@@ -146,13 +146,17 @@ try {
       const sunny = await draw(drawSun)
       const { drawWindows } = await import('/tests/marquetry/windows.js')
       const glazed = await draw(drawWindows)
+      const { drawPools } = await import('/tests/marquetry/pools.js')
+      const watery = await draw(drawPools)
       // As lists of numbers they are more than the browser hands over in one go.
-      return Object.entries({ ...all, ...pieces, ...sunny, ...glazed }).map(([name, dots]) => {
-        let text = ''
-        for (let i = 0; i < dots.length; i += 4096)
-          text += String.fromCharCode(...dots.slice(i, i + 4096))
-        return [name, btoa(text)]
-      })
+      return Object.entries({ ...all, ...pieces, ...sunny, ...glazed, ...watery }).map(
+        ([name, dots]) => {
+          let text = ''
+          for (let i = 0; i < dots.length; i += 4096)
+            text += String.fromCharCode(...dots.slice(i, i + 4096))
+          return [name, btoa(text)]
+        },
+      )
     }, gpu)
     await page.close()
     return Object.fromEntries(pictures.map(([name, dots]) => [name, Buffer.from(dots, 'base64')]))

@@ -1,0 +1,53 @@
+import { after, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { packAway } from '../src/renderer/packAway.ts'
+
+const turn = (ms = 5) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// It looks for new pictures for as long as the page is open.
+after(() => void setTimeout(() => process.exit(), 50))
+
+test('Parts wait for a late card and for the picture after a leap, and grow while it is calm', async () => {
+  let time = 5000
+  const given = []
+  const done = []
+  const pack = Object.assign((dots) => (given.push(dots), true), { ready: Promise.resolve() })
+  const away = packAway(
+    pack,
+    () => new Promise((resolve) => done.push(resolve)),
+    () => time,
+  )
+  const finish = async () => {
+    await turn()
+    while (done.length) done.pop()()
+    await turn()
+  }
+  const frame = (busy, still, ms = 16) => ((time += ms), away.frame(busy, still))
+  frame(false)
+  await finish()
+  given.length = 0
+  // The card is late: frames go on, and it gets no more than six parts.
+  for (let i = 0; i < 9; i++) {
+    frame(false)
+    await turn()
+  }
+  assert.deepEqual(given.length, 6)
+  await finish()
+  frame(true)
+  frame(false, false, 900)
+  frame(false, false, 500)
+  assert.equal(given.length, 6, 'too soon after a leap')
+  given.length = 0
+  for (let i = 0; i < 40; i++) {
+    frame(false, false, i ? 16 : 200)
+    await finish()
+  }
+  assert.equal(Math.max(...given), 1 << 17, 'beside a walk')
+  for (let i = 0; i < 20; i++) {
+    frame(false, true)
+    await finish()
+  }
+  assert.equal(given.at(-1), 3 << 16, 'beside a picture that stands still')
+  frame(false, true, 60)
+  assert.equal(given.at(-1), 3 << 15, 'after a late frame')
+})

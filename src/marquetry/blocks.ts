@@ -310,6 +310,8 @@ export function blockPacker(device: GPUDevice, tries = 4) {
     .then((made) => void (pipeline = made))
   // Where a part lies while it is packed.
   const most = 4 << 20
+  // Every so many parts make a sample.
+  const spread = 8
   let dots: GPUBuffer | undefined
 
   function start({ gpu, w, h, d, levels }: Loose) {
@@ -320,7 +322,8 @@ export function blockPacker(device: GPUDevice, tries = 4) {
         const [lw, lh] = [across(level, w), across(level, h)]
         // The rows of a copy begin at every 256th byte, which are 16 blocks or 64 dots.
         const wide = Math.ceil(blocks(lw) / 16) * 16
-        const rows = Math.max(4, Math.floor((1 << 18) / lw) & ~3)
+        // Small enough to pass beside a frame.
+        const rows = Math.max(4, Math.floor((1 << 16) / lw) & ~3)
         for (let y = 0; y < lh; y += rows)
           regions.push({
             level,
@@ -333,16 +336,23 @@ export function blockPacker(device: GPUDevice, tries = 4) {
           })
         size += wide * blocks(lh)
       }
+    // First parts from all over the picture: they tell early whether it may be packed at all.
+    const order = Array.from({ length: spread }, (_, from) =>
+      regions.filter((_, i) => i % spread === from),
+    ).flat()
+    const sample = regions.length < 2 * spread ? Infinity : Math.ceil(regions.length / spread)
     const packed = device.createBuffer({ size: size * 16, usage: STORAGE | COPY_SRC })
     const off = device.createBuffer({ size: 66 * 4, usage: STORAGE | COPY_SRC })
     let next = 0
     return {
+      /** Whether enough is packed to judge the picture by, though not all. */
+      sampled: () => next >= sample,
       /** Pack about so many dots more. True once all are packed. Give away `spent` when the card is done. */
       step(encoder: GPUCommandEncoder, count: number, spent: { destroy(): void }[]) {
         if (!pipeline) return false
         dots ??= device.createBuffer({ size: most, usage: STORAGE | COPY_DST })
         while (next < regions.length && count > 0) {
-          const { level, layer, y, w, h, to, wide } = regions[next++]
+          const { level, layer, y, w, h, to, wide } = order[next++]
           const row = Math.ceil(w / 64) * 64
           encoder.copyTextureToBuffer(
             { texture: gpu, mipLevel: level, origin: [0, y, layer] },

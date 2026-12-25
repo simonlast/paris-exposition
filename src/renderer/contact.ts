@@ -326,12 +326,20 @@ export function contactPass() {
     return vec3(ray.xy*at+ray.zw,-1.)*texelFetch(coarse,cell,0).x;
    }
    vec3 closer(vec3 a,vec3 b){return dot(a,a)<dot(b,b)?a:b;}
+   // The way the face runs. Over seven pixels where this one lies on their line, or a reed as
+   // wide as a pixel would tilt it.
+   vec3 slope(vec3 p,vec2 e,float unseen){
+    vec3 a=point(st+3.*e)-p,b=p-point(st-3.*e);
+    if(length(cross(a,b))<unseen*length(a+b))return a+b;
+    return closer(point(st+e)-p,p-point(st-e));
+   }
    float contact(vec3 p,float seed,float start){
     if(p.z< -160.)return 1.;
-    vec2 ex=vec2(pixels.x,0.),ey=vec2(0.,pixels.y);
-    vec3 x=closer(point(st+ex)-p,p-point(st-ex));
-    vec3 y=closer(point(st+ey)-p,p-point(st-ey));
-    vec3 n=normalize(cross(x,y));
+    // Metres of a pixel and a half, and never more than 2 cm. Reeds and fillets that stand
+    // out less than this fall into step with the turns of the samples and would draw arcs on
+    // their wall.
+    float unseen=min(-1.6*p.z/focal,.02);
+    vec3 n=normalize(cross(slope(p,vec2(pixels.x,0.),unseen),slope(p,vec2(0.,pixels.y),unseen)));
     float radius=clamp(-p.z*.033,.072,.47),wide=1.7,sum=0.,room=0.;
     vec2 spin=vec2(cos(seed*6.283),sin(seed*6.283));
     mat2 basis=mat2(spin,vec2(-spin.y,spin.x));
@@ -349,7 +357,7 @@ export function contactPass() {
      vec2 u=st+pixels*round(dir*max(1.75,r*r*span));
      vec3 delta=point(u)-p;
      float d=length(delta);
-     sum+=max(0.,(dot(n,delta)-.001)/max(.0001,d)-.055)*(1.-smoothstep(.0,radius,d));
+     sum+=max(0.,(dot(n,delta)-max(.001,unseen))/max(.0001,d)-.055)*(1.-smoothstep(.0,radius,d));
     }
     }
     #pragma unroll_loop_end
@@ -849,9 +857,13 @@ function plateQuad(shared: Record<string, T.IUniform>) {
      float far=metres(st);
      vec3 light=lightAt(st,far);
      if(ready)c*=.66;
-     // Dark glass shows what the scene drew in it.
-     else if(max(p.r,max(p.g,p.b))<.03)c=max(p*light,c*1.08);
-     else c=p*light;
+     else{
+      // Dark glass and lacquer show what the scene drew in them. That is brighter than dull paint
+      // as dark as this could be in full sun, or a dark wall would turn blotchy (A48037S).
+      float dull=dot(p*(skyLight+sunLight),grey)+.002;
+      float mirrored=(1.-smoothstep(.02,.05,max(p.r,max(p.g,p.b))))*smoothstep(1.,2.,dot(c,grey)/dull);
+      c=mix(p*light,max(p*light,c*1.08),mirrored);
+     }
      c=mix(air,c,exp(-weather.x*max(0.,far-60.)));
      // Mist is lit by the shaded wood round it, as in renderer/air.ts.
      c=mix(vec3(.80,.86,.90)*.25,c,exp(-weather.z*far*far/(far+30.)));

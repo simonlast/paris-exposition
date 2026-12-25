@@ -6,7 +6,7 @@ The 1925 plates show small pools as dark water, a little green with silt (lightn
 
 - A rectangular basin: `stillWater(width, depth, { corner, sunk })` from `src/places/cours/pool.ts`. `sunk` is how far the water stands below the rim. `tiles` lays a tiled floor under clear water.
 - A sheet of any outline: `stillSheet(outline, { open: true })` from the same file.
-- Say `open: true` when nothing stands in the middle. The surroundings are then seen from the middle of the pool, instead of from near its edge.
+- Say `open: true` when nothing stands in the middle. The surroundings are then seen from the middle of the pool, instead of from near its edge. Where plants stand in the water, `userData.seat` of the sheet names a point well away from them, in its own frame: from close beside leaves the mirror is all streaks (`moserWater`).
 - Any other shape: name the group or mesh `glazed-water of …`, spelled that way, in a dark colour near 0x1a211b. The kit gives it the water and registers it for a mirror. Named `glazed water`, with a space, it is painted glass, flat and blue.
 - Everything outside the pools, the fountains and the river is dry. Only the wall under the rim is wet.
 - Don't paint the mirror. The code below finds what each pool shows.
@@ -29,7 +29,7 @@ What makes water look like water, from the photograph and a [slow film of a gard
 
 ## How it works
 
-Within 45 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. While you walk, each of the nine sides is put together in six parts (`turn` of `renderStatic`), one every third frame, or every second within 12 m, and the mirror fades in when all are there. Each side puts out only the plants it sees. Release 36 put out those of the whole fair nine times, which took most of the time, so a quarter of a side cost two thirds of a whole one on the Mac mini. Two pools can have a mirror at a time.
+Within 45 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. So the mirror is right from every side, and standing at a pool costs no drawing. The picture is taken ahead by `tools/makeMirrors.mjs` as two files, the light and the distances, which lie at the home of the shapes. `src/baked/pools.json` names them, and `src/renderer/poolFiles.ts` fetches them beside the page and puts one strip on the card in each frame. **When something round a pool changes, push a commit with `[take pools]` in its message:** GitHub's machines take them again ([mirrors.yml](../.github/workflows/mirrors.yml)) and leaves `src/baked/pools.json` in the artifact "mirrors", to be committed. Pools round which all is as before keep their files. Old files do no harm but for a mirror that lacks the change until one stands still. A pool that has moved, or has no files, is drawn while you walk: each of the nine sides in six parts (`turn` of `renderStatic`), one every third frame, or every second within 12 m. That cost 17 ms in each of those frames on the Mac mini. Two pools can have a mirror at a time.
 
 In a photograph, and for a walker who has stood still for ten frames, every pool gets a true mirror (`drawMirrors`): the fair drawn once more from the eye's own image under the water, as shop windows do. Nothing can tear, and edges are as sharp as the picture. It has to be in plain sight and fill at least a thousandth of the picture. A photograph has room for four, a walker for two, and there the mirror is put together in sixteen parts, one a frame, then fades in, and fades out at the next step. So the traced picture is only seen on the way.
 
@@ -53,4 +53,4 @@ Until a pool has its first picture, `waterPlain` gives back soft crowns with the
 - One place cannot see a pillar all round, and half its mirror image is lost. Put `pillar` in the name, `glazed-water round a pillar`. Then the second picture is taken from across it, instead of without the rim.
 - Plants that sway stand still in the mirror.
 - The bottom gets bright quickly in the sun. In the plates it is hardly there.
-- The mirror has to follow the sun: the pictures are made again when the light changes.
+- The mirror has to follow the sun: the files hold the walk's daylight, so a change of that needs all of them anew (`--all`).

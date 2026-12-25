@@ -54,7 +54,7 @@ class Store:
         table = -(-WIDE * high * WIDE * 6 // 4) * 4
         return dict(
             ground=ground, high=high, **dict(zip(('table', 'words', 'second'), opened(index, table))),
-            bright=grey(parts[1]), sun=grey(parts[2]), hue=grey(parts[3]), edge=grey(parts[4]) if edges else None,
+            bright=grey(parts[1]), sun=grey(parts[2]), edge=grey(parts[4]) if edges else None,
         )
 
     def tile(self, layer, p, n, axis):

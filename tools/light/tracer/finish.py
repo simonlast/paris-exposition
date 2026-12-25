@@ -11,7 +11,15 @@ import mitsuba as mi
 MATT, GLOSS, LEAF, CLOTH, LAMP = range(5)
 # Leaves of broad-leaved trees let through about as much as they throw back, and that is greener
 # (PROSPECT, Jacquemoud and Baret 1990). Cloth and leaded glass let their own colour through.
-THROUGH = {LEAF: (1.1, 1.3, 0.6), CLOTH: (1, 1, 1)}
+LEAVES = (1.1, 1.3, 0.6)
+
+
+def cloth(paint):
+    """Pale cloth throws much back and lets the less through: together never more than nine tenths."""
+    most = dr.maximum(dr.max(paint), 0.01)
+    return dr.minimum(1, dr.maximum(0.9 - most, 0.05) / most)
+
+
 # The mean of old and young leaves in src/plants/treeCrown.ts.
 CROWN = (0.068, 0.099, 0.042)
 PANE = re.compile(r'pane|glass|lattice|glazing|lantern|clerestory', re.I)
@@ -47,7 +55,7 @@ class Finish:
         self.shine = dr.lerp(mi.Color3f(0.04), paint, metal)
         self.waves = mi.MicrofacetDistribution(mi.MicrofacetType.GGX, dr.square(rough), dr.square(rough), True)
         self.graze = dr.maximum(1 - rough, 0.04) - 0.04
-        self.through = dr.select(self.leaf, mi.Color3f(*THROUGH[LEAF]), 1)
+        self.through = dr.select(self.leaf, mi.Color3f(*LEAVES), mi.Color3f(cloth(paint)))
         # How often a ray is sent to the gloss instead of the matt part.
         a, b = dr.mean(self.shine) + 0.05, dr.mean(self.matt)
         self.often = dr.select(self.gloss, dr.clip(a / (a + b), 0.15, 0.95), 0)
