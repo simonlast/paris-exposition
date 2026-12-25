@@ -66,6 +66,7 @@ import pieces, {
   shade as shadeFiles,
   first as firstView,
   pictures as firstPictures,
+  places as knownPlaces,
   later as laterShaders,
   shaders,
 } from 'virtual:library'
@@ -90,6 +91,7 @@ import { byWebGPU, core, cutting } from './renderer/cutting'
 import { fairSquares, shadeInView } from './renderer/shadeInView'
 import { inTurns, turn } from './marquetry/turns.ts'
 import { needed, recall, remember } from './marquetry/lately.ts'
+import { stepsAt } from './marquetry/places.ts'
 import { leaveCity, loadCity } from './backdrop/paris'
 import { eyeLevel, rad, groundHeight, type View } from './model'
 
@@ -171,9 +173,12 @@ export async function world(
     const first = unzipBeside(pieces[0])
     const view = fromTheGate ? firstView : undefined
     const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists)
-    // Whoever comes back to where they stood last has a list of their own.
+    // Whoever comes back to where they stood last has a list of their own. The site has some for
+    // where others often come.
     if (opening && !view)
       void recall(pieces[0], opening)
+        .catch(() => undefined)
+        .then((steps) => steps ?? stepsAt(knownPlaces, opening))
         .then((steps) => steps && apart.expect(steps))
         .catch(() => {})
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
@@ -1100,5 +1105,7 @@ export async function world(
     shades,
     shade,
     traced,
+    /** Once the card has done all it was asked for so far. */
+    idle: () => over?.idle(),
   })
 }
