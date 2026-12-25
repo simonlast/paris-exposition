@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
-import { places } from '../src/model.ts'
+import { places } from '../src/world/model.ts'
 import { flush } from './boatFlush.mjs'
-import { quayBoat } from '../src/quayBoat.ts'
+import { quayBoat } from '../src/places/quays/quayBoat.ts'
 
 import { visibility } from './sampleSky.mjs'
 
 test('Poiret · the deck bake places a local contact at every chair foot and table base', () => {
-  const sample = visibility(readFileSync(new URL('../src/deck-sky.png', import.meta.url)))
+  const sample = visibility(readFileSync(new URL('../src/baked/deck-sky.png', import.meta.url)))
   const down = new T.Vector3(0, -1, 0),
     ray = new T.Raycaster(),
     m = new T.Matrix4()

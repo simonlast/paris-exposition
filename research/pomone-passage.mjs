@@ -1,9 +1,9 @@
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import * as T from 'three'
-const { matches } = await import(pathToFileURL(resolve('src/matches.ts')))
-const { groundHeight, rad } = await import(pathToFileURL(resolve('src/model.ts')))
-const { pomone } = await import(pathToFileURL(resolve('src/pomone.ts')))
+const { matches } = await import(pathToFileURL(resolve('src/archive/matches.ts')))
+const { groundHeight, rad } = await import(pathToFileURL(resolve('src/world/model.ts')))
+const { pomone } = await import(pathToFileURL(resolve('src/places/pomone/pomone.ts')))
 
 const scene = new T.Scene()
 pomone(

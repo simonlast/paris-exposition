@@ -1,8 +1,8 @@
 // A full turn at 4 m/s travels 36 metres. Hold Shift + W for eight turns.
 // Inspect actual movement from the optional probe. No camera teleports.
 import assert from 'node:assert/strict'
-import { walkStep } from '../src/model.ts'
-import { createStride } from '../src/stride.ts'
+import { walkStep } from '../src/world/model.ts'
+import { createStride } from '../src/app/stride.ts'
 import { summary } from './budgets.mjs'
 
 const laps = 8

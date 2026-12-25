@@ -1,4 +1,4 @@
-// Boutique Simultané, plot 16. Bakes src/simultane.bin from the two period
+// Boutique Simultané, plot 16. Bakes src/places/bridge/shops/simultane.bin from the two period
 // photographs. Coordinates are metres in the stall: x runs south, y up from the
 // deck and z from the quay glass (0) back to the avenue glass (-5.5).
 // Positions come from CH-Simultane through the fitted comparison camera, with
@@ -848,7 +848,7 @@ for (const side of [1, -1]) {
   t.done()
 }
 
-bake(new URL('../../src/simultane.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/simultane.bin', import.meta.url), {
   low: V(-2.1, 0, -5.8),
   dims: [180, 180, 276],
   below: (q, p) => q.y < stage && p.y >= stage && q.z < -0.03 && q.x < 0.69,

@@ -25,7 +25,7 @@ if sys.argv[1] == 'petals':
     raise SystemExit
 
 SIZE = 2048
-# name: x, y, size, from the top left. Keep in step with src/plantAtlas.ts.
+# name: x, y, size, from the top left. Keep in step with src/plants/plantAtlas.ts.
 trees = {
     'chestnutBough': (0, 0, 1024), 'elmBough': (1024, 0, 1024),
     'chestnutLeaf': (0, 1024, 512), 'chestnutTwig0': (512, 1024, 512), 'chestnutTwig1': (512, 1536, 512),

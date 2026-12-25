@@ -34,14 +34,14 @@ try {
     updateLamps,
     advanceTrees,
   } = await assemble(mod)
-  const { street } = await mod('street')
-  const { pylon } = await mod('pylon')
-  const { quay } = await mod('quay')
+  const { street } = await mod('places/bridge/street')
+  const { pylon } = await mod('places/bridge/pylon')
+  const { quay } = await mod('places/quays/quay')
   const { britishLantern } = await mod('places/britain/lantern')
-  const { bridgeLights } = await mod('bridgeLights')
+  const { bridgeLights } = await mod('places/bridge/bridgeLights')
   const scene = new T.Scene()
-  const { shopLighting } = await mod('shopLighting')
-  const visibility = await readFile(new URL('../src/delza-daylight.bin', import.meta.url))
+  const { shopLighting } = await mod('places/bridge/shops/shopLighting')
+  const visibility = await readFile(new URL('../src/light/delza-daylight.bin', import.meta.url))
   shopLighting(
     full,
     m,
@@ -52,14 +52,14 @@ try {
   const intermediates = tracker.stop() - assembled.allocated
   // Where visitors walk on grass. With --write the map is made again,
   // at the very end: Vite would load the changed parts of the scene afresh.
-  const lawns = new URL('../src/lawns.json', import.meta.url)
+  const lawns = new URL('../src/baked/lawns.json', import.meta.url)
   const solid = await bakeSolids(full, beds, mod)
   const { text } = await bakeLawns(full, beds, mod, solid.map)
   const write = process.argv.includes('--write')
   const apart = write ? 0 : lawnsApart(text, await readFile(lawns, 'utf8'))
   assert.ok(apart < 10, `${apart.toFixed()} m² of lawn changed. Run node tools/lawns.mjs`)
   // The same for solid things off the grass.
-  const solids = new URL('../src/solids.json', import.meta.url)
+  const solids = new URL('../src/baked/solids.json', import.meta.url)
   const known = write ? solid.text : await readFile(solids, 'utf8')
   const moved = lawnsApart(solid.text, known) + lawnsApart(solid.text, known, 1)
   assert.ok(moved < 10, `${moved.toFixed()} m² beside solid things changed. Run node tools/lawns.mjs`)
@@ -68,13 +68,13 @@ try {
   checkPalais(full)
   checkStandardSeats(full)
   checkGardenRoots(full, plants)
-  const { readTrees } = await mod('treeMesh')
-  const packed = gunzipSync(await readFile(new URL('../src/trees.bin', import.meta.url)))
-  const { standing } = await mod('foliage')
+  const { readTrees } = await mod('plants/treeMesh')
+  const packed = gunzipSync(await readFile(new URL('../src/plants/trees.bin', import.meta.url)))
+  const { standing } = await mod('plants/foliage')
   const crowns = readTrees(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength))
   checkSight(
     JSON.parse(await readFile(new URL('../docs/critique/clear.json', import.meta.url), 'utf8')),
-    (await mod('matches')).findMatch,
+    (await mod('archive/matches')).findMatch,
     standing,
     crowns,
   )
@@ -82,7 +82,7 @@ try {
     full,
     standing,
     crowns,
-    JSON.parse(await readFile(new URL('../src/treeTrim.json', import.meta.url), 'utf8')),
+    JSON.parse(await readFile(new URL('../src/baked/treeTrim.json', import.meta.url), 'utf8')),
   )
   checkTreeCapacity(full, advanceTrees)
   pylon(scene, m.stucco, forms)
@@ -154,7 +154,7 @@ try {
   const lamps = measure(lighting)
   // Iron is built separately from the street, like the lamps. Count the
   // backing stores as well as the ranges uploaded for the three layers.
-  const { bridgeIron } = await mod('bridgeIron')
+  const { bridgeIron } = await mod('places/bridge/bridgeIron')
   const castings = new T.Scene()
   bridgeIron(castings)
   const iron = measure(castings)

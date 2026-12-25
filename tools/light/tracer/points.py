@@ -3,7 +3,7 @@
     python3 tools/light/tracer/points.py <in.npz> <out.npz> [--rays=256] [--seed=0]
 
 In: `position` and `normal`, on the true faces, `tangent` if the frame matters, and `rays` if points need
-rays of a number of their own (use few different numbers). Points within some sixty metres go together. Out, for each point and with the colours of src/look.ts still to be laid on:
+rays of a number of their own (use few different numbers). Points within some sixty metres go together. Out, for each point and with the colours of src/light/look.ts still to be laid on:
   sky, sun        what arrives from the sky and lamps, and thrown back from the sun, as four weights in the
                   frame of the point: 1, x (tangent), y (bitangent), z (normal). Each is a mean over
                   directions spread by the cosine, so the first is the light on a plain matt face.
@@ -27,8 +27,8 @@ import light
 from sky import sky
 
 SAY = """
-import { parisLight } from './src/parisLight.ts'
-import { walkWeather } from './src/look.ts'
+import { parisLight } from './src/light/parisLight.ts'
+import { walkWeather } from './src/light/look.ts'
 console.log(JSON.stringify({ sun: parisLight('walk').sun.toArray(), cloud: walkWeather.cloud }))
 """
 

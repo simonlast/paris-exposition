@@ -1,4 +1,4 @@
-// Francis Jourdain, plot 33, river side. Bakes src/jourdain.bin from the report
+// Francis Jourdain, plot 33, river side. Bakes src/places/bridge/shops/jourdain.bin from the report
 // plate XXXI. Positions were read off the plate laid flat on a plane 0.4 m behind
 // the glass. `at` moves a reading along its line of sight to the depth where the
 // piece really stands.
@@ -7,7 +7,7 @@ import { ShapeUtils, Vector2 } from 'three'
 import { V } from './cloth.mjs'
 import { on, pose, stock } from './parts.mjs'
 import { curve } from './shoes.mjs'
-import { potter } from '../../src/jourdainPlan.ts'
+import { potter } from '../../src/places/bridge/shops/jourdainPlan.ts'
 
 const kit = stock(new URL('./jourdain.json', import.meta.url))
 const { part, grid, box, tube, lathe, bake } = kit
@@ -762,7 +762,7 @@ napkin(at(-0.42, 0.08), at(-0.17, 0.08), 0.045, 0.21, 4.1, 0.016)
   hang(0.985, 1.185, high(1.7, 1.08) - high(1.52, 1.0), 'figured', 0, (u, v) => [u * 1.1, v * 1.2])
 }
 
-bake(new URL('../../src/jourdain.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/jourdain.bin', import.meta.url), {
   finishes: ['glaze', 'lustre', 'gloss', 'goods', 'wood', 'cloth'],
   cell: 0.02,
   low: V(-1.9, 0.15, -1.62),

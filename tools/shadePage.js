@@ -2,7 +2,7 @@
 export async function handOver() {
   const none = () => {}
   window.renderProbe = { begin: none, end: none, frame: none, present: none, unseen: true }
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   const draw = await world(document.querySelector('#view'))
   console.info('shade: the page is open')
   await draw.settled()

@@ -20,7 +20,7 @@ The selection favours distinct sightlines. A45588S and A47103S are close compani
 
 Run `python research/gant.py` with NumPy and SciPy. The four cameras share one rectangular shell, a pitched roof and the major openings. The script reuses the [Pomone survey](../pomone-opening.py), weights less certain picks more loosely and uses a robust fit. The first two control sets were read at 950 px wide and rescaled. X runs east and Z south. Camera output lists X, eye height, Z, yaw, pitch, vertical field of view and principal point offset as a fraction of the image height.
 
-The fitted width and length are 8.159 × 13.897 m. The [built shell](../../src/gant.ts) rounds to 8.16 × 13.90 m at X 15.10, Z 126.87 with a 6.51 m eave and 0.53 m rise. The plan proxy was 12.22 × 15.51 m at X 17.29, Z 136.30. From the September station that old rectangular envelope would intercept all 13 rays toward the Pomone controls. All 13 clear the revised envelope. This check depends on the same scale transfer as the fit.
+The fitted width and length are 8.159 × 13.897 m. The [built shell](../../src/places/gant/gant.ts) rounds to 8.16 × 13.90 m at X 15.10, Z 126.87 with a 6.51 m eave and 0.53 m rise. The plan proxy was 12.22 × 15.51 m at X 17.29, Z 136.30. From the September station that old rectangular envelope would intercept all 13 rays toward the Pomone controls. All 13 clear the revised envelope. This check depends on the same scale transfer as the fit.
 
 ## Roof, porch and tiles
 
@@ -30,7 +30,7 @@ The walls beside the garden porch come forward to a blunt prow 1.8 m either side
 
 The pressed tiles are mirrored pairs 86.5 cm wide and 55.25 cm high. Joints fall on the corners of the building and on both edges of the garden door, eight whole courses stand on the plinth, and the course under the coping is only the foot of a tile. The size comes from counting repeats between the plinth and the coping in A47968S and A47967S, and from fitting three half tiles into the 1.30 m beside the porch in A47096S. An earlier reading of 64 by 60 cm was wrong, and averaging at that size blurred the figure into soft rings.
 
-At the right size the figure comes out clearly: two leaves with a deep hook, a broken ring, three strokes across each corner, a stem with flutes at its head, and two small pockets below. [stack.py](../../tools/gant/stack.py) lays 67 half tiles from the three plates over one another, each moved onto the mean of the others. [gantTile.ts](../../src/gantTile.ts) is drawn over that image. The outlines are read. The cut depth of 30 mm, the slope of the hook's floor and the slight swelling of the leaves are guesses from their shade.
+At the right size the figure comes out clearly: two leaves with a deep hook, a broken ring, three strokes across each corner, a stem with flutes at its head, and two small pockets below. [stack.py](../../tools/gant/stack.py) lays 67 half tiles from the three plates over one another, each moved onto the mean of the others. [gantTile.ts](../../src/places/gant/gantTile.ts) is drawn over that image. The outlines are read. The cut depth of 30 mm, the slope of the hook's floor and the slight swelling of the leaves are guesses from their shade.
 
 The garden door stands open in A47096S with a cord across it, and tiles cover the whole back wall of the porch. The brass frame built earlier is not in any plate and is gone. The blocks beside the steps are square.
 

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { dayLight } from '../src/look.ts'
-import { comparisonViews } from '../src/matches.ts'
+import { dayLight } from '../src/light/look.ts'
+import { comparisonViews } from '../src/archive/matches.ts'
 
-const { photos } = JSON.parse(readFileSync(new URL('../src/lightPlates.json', import.meta.url)))
+const { photos } = JSON.parse(readFileSync(new URL('../src/archive/surveys/lightPlates.json', import.meta.url)))
 
 test('every photograph with traced light has its files', () => {
   for (const [id, mark] of Object.entries(photos)) {

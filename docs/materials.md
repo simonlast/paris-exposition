@@ -20,7 +20,7 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 4. **Clean paint.** Keep only the colour, and slow changes over metres. Leave out painted noise, streaks and joints.
 5. **A stone with a pattern of its own:** trace the pattern from a plate and lay it over a scan of a similar stone, as `sevresMarble.ts` does. Give a vein a dark outline, a bright skin and a darker heart.
 
-`stoneSkin` in `src/renderer/scans.ts` does steps 2 to 4 for any shader: grain and its relief, stains, waves of the float, rain threads, the muddy foot, and shine that changes from spot to spot. The painted forms and the `Form` pavilions (`plaster`, `stone`, `stucco`, `roughcast` in `src/cours/materials.ts`) both call it. `wornEdge` finds the arrises of a `Form` box from how fast the normal turns there, lightens them and breaks small chips out. `scanStone` hides the repeat of the scan.
+`stoneSkin` in `src/renderer/scans.ts` does steps 2 to 4 for any shader: grain and its relief, stains, waves of the float, rain threads, the muddy foot, and shine that changes from spot to spot. The painted forms and the `Form` pavilions (`plaster`, `stone`, `stucco`, `roughcast` in `src/places/cours/materials.ts`) both call it. `wornEdge` finds the arrises of a `Form` box from how fast the normal turns there, lightens them and breaks small chips out. `scanStone` hides the repeat of the scan.
 
 **Tried and dropped:** rain threads all over a wall, which read as planks. Tones that differ much from slab to slab, which read as a chequerboard. Vertical joints in the arch: A45501S shows level ones at each step. Clouds a hand wide in strong rust, which read as corroded iron.
 
@@ -28,7 +28,7 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 
 ## Solid wood
 
-`src/joinery.ts` builds things as a joiner would, from separate boards. The `oak` finish in `src/cours/materials.ts` draws them. It is one branch of the shared Cours program, so a new piece costs no shader program.
+`src/kit/joinery.ts` builds things as a joiner would, from separate boards. The `oak` finish in `src/places/cours/materials.ts` draws them. It is one branch of the shared Cours program, so a new piece costs no shader program.
 
 - `plank` is a sawn board with worn edges. `sawn` is a board with a cut outline. `whittled` is a post trimmed with a drawknife. `hollow` is one sunk pyramid. `parquet` lays blocks inside any convex shape.
 - `f.board(axis, …)` cuts everything inside it from one piece of tree. Figure runs along the axis, end grain shows where the piece is sawn across, and no two boards repeat.
@@ -38,17 +38,17 @@ Found at the Sèvres arch on 22 December 2026 after Simon said that everything "
 
 ## Veined marble
 
-When a plate shows a wall square on, take its real veins. `tools/sevres_marble.py` turns the wall upright with the camera of the view and stores the distance to the edge of every vein, 2 mm to a pixel, beside a plain picture of the veins for afar. The shader in `src/south/sevresMarble.ts` keeps the edge sharp from any distance and adds grit, rust and hair veins that no plate can show. The same tool sews a sheet that repeats, for walls no plate shows.
+When a plate shows a wall square on, take its real veins. `tools/sevres_marble.py` turns the wall upright with the camera of the view and stores the distance to the edge of every vein, 2 mm to a pixel, beside a plain picture of the veins for afar. The shader in `src/places/south/sevresMarble.ts` keeps the edge sharp from any distance and adds grit, rust and hair veins that no plate can show. The same tool sews a sheet that repeats, for walls no plate shows.
 
 **Threads too fine for the plate.** `tools/marble_threads.py` lays them between the drifts a plate does show. Use it only where the plate has drifts and no pattern: where the plate shows the pattern, as on the post of A46160, two judges preferred the tracing.
 
 **More of the same stone than the plate shows.** Don't sew a sheet from pieces of a traced face and shrink it: every piece returns, and the veins turn into worms. Read the sizes and the lie of the veins from the plates and lay new ones by those rules, as `shells` in `tools/sevres_marble.py` does. Compare the drawn sheet with the tracing at the same scale before looking at the scene. Then measure red over blue, brightness and spread of the stone beside the plate: ours was a third too red and half as bright, and no judge had said so. About half of the veins are solid; an even rim round a hollow middle reads as a sticker.
 
-**Marble that comes from a photograph.** Up close its pixels show. Don't sharpen the picture: move the threshold between its dark and pale parts by the flecks of the scan, as `mirrorStreet` in `src/south/galleryPolish.ts` does for the French gallery. Turn slabs over, never mirror them.
+**Marble that comes from a photograph.** Up close its pixels show. Don't sharpen the picture: move the threshold between its dark and pale parts by the flecks of the scan, as `mirrorStreet` in `src/places/south/galleryPolish.ts` does for the French gallery. Turn slabs over, never mirror them.
 
 ## Worn edges
 
-No arris of 1925 was a razor. `softSlab` in `src/southKit.ts` is a slab with edges rounded by 8 mm: the normal turns over the rounding, so the edge catches a line of light. It has 44 triangles, so use it for what is seen from close by.
+No arris of 1925 was a razor. `softSlab` in `src/kit/southKit.ts` is a slab with edges rounded by 8 mm: the normal turns over the rounding, so the edge catches a line of light. It has 44 triangles, so use it for what is seen from close by.
 
 ## Brick
 
@@ -58,7 +58,7 @@ No arris of 1925 was a razor. `softSlab` in `src/southKit.ts` is a slab with edg
 
 1. **The right object.** The pillars were too thick with the wrong cut, and the benches had their arches in the wrong place. No texture could have saved them. Measure on two photographs first.
 2. **Separate parts.** One board to a part, each with its own grain, colour and a hair of gap.
-3. **Light from one place.** Under a glass lantern every facet of a polished pillar must mirror either the opening or the dark room. Give the room a `lantern` in `src/bounceGrid.json`.
+3. **Light from one place.** Under a glass lantern every facet of a polished pillar must mirror either the opening or the dark room. Give the room a `lantern` in `src/baked/bounceGrid.json`.
 4. **Wear and dirt where they belong.** Bright seats and arm rests, dull corners, dark floor under a bench.
 
 ## Traps
@@ -79,7 +79,7 @@ Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the wh
 
 ## Old gilding and bronze
 
-`agedGilt` in `src/renderer/agedMetal.ts` is leaf after twenty-five winters: bare leaf where rain washes it, a dull film elsewhere, grey dust on what faces the sky, soot in hollows and underneath. The four groups on the bridge and their plinths use it. The garlands and the shield take its two colours in `src/bridgeIron.ts` and `src/bridgeKey.ts`.
+`agedGilt` in `src/renderer/agedMetal.ts` is leaf after twenty-five winters: bare leaf where rain washes it, a dull film elsewhere, grey dust on what faces the sky, soot in hollows and underneath. The four groups on the bridge and their plinths use it. The garlands and the shield take its two colours in `src/places/bridge/bridgeIron.ts` and `src/places/bridge/bridgeKey.ts`.
 
 - Measure gilding against the sky or the stone beside it, not by eye. In the sun of A73764X the figures are .53 to .72 as bright as the sky, .44 in the hollows; red over blue is 1.2 to 1.4 against the sky, where today's gold is above 2. In the shade of A73765X they are .3 to .45, and still brown underneath and grey on top.
 - One even colour with much metal goes black against a bright sky, because it only mirrors what is behind you. Dust and film scatter light, and that keeps the form readable.
@@ -87,10 +87,10 @@ Graphics cards of a Mac let a fragment shader read 16 pictures and refuse the wh
 
 ## Slates and other fine courses
 
-A roof of slates laid one by one breaks into rings from afar. Give the shape a name that begins `coursed` and it melts into the mean of its paint where a course is finer than a pixel (`paintedCourses` in `src/kit.ts`). Give the narrow side of each piece the normal of its face.
+A roof of slates laid one by one breaks into rings from afar. Give the shape a name that begins `coursed` and it melts into the mean of its paint where a course is finer than a pixel (`paintedCourses` in `src/kit/kit.ts`). Give the narrow side of each piece the normal of its face.
 
 ## A reflection worked out in a shader
 
-Add it after `#include <aomap_fragment>`. The traced light of a room or porch multiplies everything specular there, which dims and tints a mirror picture that is already complete (`streetSeen` in `src/south/galleryPolish.ts`).
+Add it after `#include <aomap_fragment>`. The traced light of a room or porch multiplies everything specular there, which dims and tints a mirror picture that is already complete (`streetSeen` in `src/places/south/galleryPolish.ts`).
 
-**Limewashed brick.** `brickwork` in `src/albert/tisserand.ts` with `washed` lays rough bricks under many coats: one white for all, slow clouds of 3 %, joints closed with wash for about three quarters of their length and dark elsewhere, courses that waver by a few millimetres. Bricks of different greys were what gave the old wall away.
+**Limewashed brick.** `brickwork` in `src/places/albert/tisserand.ts` with `washed` lays rough bricks under many coats: one white for all, slow clouds of 3 %, joints closed with wash for about three quarters of their length and dark elsewhere, courses that waver by a few millimetres. Bricks of different greys were what gave the old wall away.

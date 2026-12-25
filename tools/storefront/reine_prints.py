@@ -1,6 +1,6 @@
 """Draw the furs, cloths, papers and the painted panel of plots 7 and 9 as one atlas.
 
-Writes src/reine.webp and tools/storefront/reine.json (regions). Everything is
+Writes src/places/bridge/shops/reine.webp and tools/storefront/reine.json (regions). Everything is
 redrawn from Maciet 309-19-15, a link only: the couple on the panel is traced
 tone by tone from the plate laid flat, the leopard skin and the leafy
 curtain follow its scale. No colour photograph of this front is known, so all
@@ -422,7 +422,7 @@ s *= (0.85 + 0.2 * noise(h, w, 1.2) + 0.15 * noise(h, w, 14)).clip(0.3, 1.15)
 place('panelcloth', over(im, (s * 215).clip(0, 235), (142, 124, 104)), 852, 1488)
 
 # Face, skin, hair and shoes of Fourrures MAX.
-old = np.asarray(Image.open(root / 'src/max.webp').convert('RGB'))
+old = np.asarray(Image.open(root / 'src/places/bridge/shops/max.webp').convert('RGB'))
 regions = json.loads((root / 'tools/storefront/max.json').read_text())
 for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1352, 1356, None), ('hose', 1476, 1356, None), ('shoe', 1600, 1356, (70, 58, 54)), ('kid', 1724, 1356, (214, 206, 192)), ('hair', 1108, 1690, (96, 66, 46)), ('dark', 1352, 1690, (60, 43, 35))):
     a, b, c, d = (round(q * S) for q in regions[{'kid': 'shoe', 'dark': 'hair'}.get(name, name)])
@@ -432,7 +432,7 @@ for name, x, y, colour in (('face', 1108, 1356, None), ('wax', 1352, 1356, None)
         im = rgb(*colour) * np.clip(0.5 + 0.5 * tone / tone.mean(), 0.45, 1.35)
     place(name, im, x, y)
 
-Image.fromarray(atlas).save(root / 'src/reine.webp', quality=90, method=6, exact=True)
+Image.fromarray(atlas).save(root / 'src/places/bridge/shops/reine.webp', quality=90, method=6, exact=True)
 (root / 'tools/storefront/reine.json').write_text(json.dumps({k: [round(q / S, 6) for q in v] for k, v in rects.items()}, indent=1) + '\n')
 
 

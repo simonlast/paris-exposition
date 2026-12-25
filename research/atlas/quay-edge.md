@@ -4,7 +4,7 @@ The [September Autochrome A47104S](../../public/photos/full/A47104S.jpg) shows e
 
 ## Reading the September edge
 
-Use the [survey pose](../../src/amoursSurvey.ts) and metre coordinates along the bank, `a = (x − 0.1(z − 56))/√1.01` and `d = (z + 0.1x − 56)/√1.01` inland. The lens at (a, y, d) = (−101.447, −3.899, +0.346) stands 2.09 m above the sloping apron. It is 0.20 m riverward of the estimated rail axis. A raised camera or a lean over the rail is possible. The actual stance is unknown.
+Use the [survey pose](../../src/archive/surveys/amoursSurvey.ts) and metre coordinates along the bank, `a = (x − 0.1(z − 56))/√1.01` and `d = (z + 0.1x − 56)/√1.01` inland. The lens at (a, y, d) = (−101.447, −3.899, +0.346) stands 2.09 m above the sloping apron. It is 0.20 m riverward of the estimated rail axis. A raised camera or a lean over the rail is possible. The actual stance is unknown.
 
 At the old d = −3.295 m front, all eight arch rays cross y = −5.84 to −5.89 m, below the −5.73 m coping. To match the foreground edge there by changing height alone would put it below −11.5 m, under the model waterline at −8 m. Moving the vessel out 2.785 m would displace a representative point on its river flank by 98 pixels in [A73764X](../../public/photos/full/A73764X.jpg). The three May waterline errors remain 26, 13 and 20 px.
 

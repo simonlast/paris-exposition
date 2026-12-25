@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { matches, walkingAxis } from '../src/matches.ts'
-import { createStride } from '../src/stride.ts'
-import { groundHeight, places, pomoneFront, pomoneSteps, walkable, walkStep } from '../src/model.ts'
+import { matches, walkingAxis } from '../src/archive/matches.ts'
+import { createStride } from '../src/app/stride.ts'
+import { groundHeight, places, pomoneFront, pomoneSteps, walkable, walkStep } from '../src/world/model.ts'
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} expected ${b}`)
 const clocks = [15, 30, 60, 90, 120, 144, 240]

@@ -1,6 +1,6 @@
 # Turkish pavilion
 
-1925, plot 78, G 104 on plan V. Architect Maurice Fildier. Tiles after the painter Alexandre Raymond, made by the Faïences Clark. Code: `src/outer/turquie.ts` and `src/outer/turquieTiles.ts`, measures in `src/outer/turquiePlan.ts`. In the code it is plot 78b, because the restaurant La Corne d'Or shares its number.
+1925, plot 78, G 104 on plan V. Architect Maurice Fildier. Tiles after the painter Alexandre Raymond, made by the Faïences Clark. Code: `src/places/outer/turquie.ts` and `src/places/outer/turquieTiles.ts`, measures in `src/places/outer/turquiePlan.ts`. In the code it is plot 78b, because the restaurant La Corne d'Or shares its number.
 
 ## Evidence
 

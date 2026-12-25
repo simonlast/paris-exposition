@@ -1,5 +1,5 @@
-import { places, groundHeight } from '../src/model.ts'
-import { parisLight } from '../src/parisLight.ts'
+import { places, groundHeight } from '../src/world/model.ts'
+import { parisLight } from '../src/light/parisLight.ts'
 import * as T from 'three'
 import fs from 'node:fs'
 const site = places.find((p) => p.kind === 'pomone')

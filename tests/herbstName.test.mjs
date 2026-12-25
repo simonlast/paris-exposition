@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { herbstName } from '../src/herbstName.ts'
+import { herbstName } from '../src/places/bridge/shops/herbstName.ts'
 
 test('Herbst capitals have closed faces, outward cuts and only bedded open edges', () => {
   const g = herbstName(),

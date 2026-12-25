@@ -20,10 +20,10 @@ const pictures = { acropole: 'acropoleGoods' }
 export const shops = readdirSync(here('.'))
   .filter((name) => name.endsWith('.json'))
   .map((name) => name.slice(0, -5))
-  .filter((shop) => existsSync(here(`../../src/${shop}.bin`)) && existsSync(here(pictureOf(shop))))
+  .filter((shop) => existsSync(here(`../../src/places/bridge/shops/${shop}.bin`)) && existsSync(here(pictureOf(shop))))
 
 function pictureOf(shop) {
-  return `../../src/${pictures[shop] ?? shop}.webp`
+  return `../../src/places/bridge/shops/${pictures[shop] ?? shop}.webp`
 }
 
 // The swatches of a shop whose rim shows its neighbours though the swatch itself is plain,
@@ -115,7 +115,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const names = Object.keys(found)
     if (!names.length) continue
     const moved = move(
-      here(`../../src/${shop}.bin`),
+      here(`../../src/places/bridge/shops/${shop}.bin`),
       names.map((name) => [rects[name], found[name]]),
     )
     let text = readFileSync(here(shop + '.json'), 'utf8')

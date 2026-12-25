@@ -1,6 +1,6 @@
-// À la Reine d'Angleterre and Florina, plots 7 and 9. Bakes src/reine.bin from
+// À la Reine d'Angleterre and Florina, plots 7 and 9. Bakes src/places/bridge/shops/reine.bin from
 // Maciet 309-19-15, a link only. Metres from the middle of the pair, as in
-// src/reinePlan.ts. Letters, ironwork and star flowers follow outlines traced
+// src/places/bridge/shops/reinePlan.ts. Letters, ironwork and star flowers follow outlines traced
 // from the plate through the fitted camera (reine_trace.json).
 import { readFileSync } from 'node:fs'
 import { Matrix4, ShapeUtils, Vector2 } from 'three'
@@ -11,7 +11,7 @@ import { blend, capsule, egg, mesh } from './figure.mjs'
 import { mannequins } from './mannequin.mjs'
 import { on, pose, stock } from './parts.mjs'
 import { cobbler, curve } from './shoes.mjs'
-import { pair } from '../../src/reinePlan.ts'
+import { pair } from '../../src/places/bridge/shops/reinePlan.ts'
 
 const kit = stock(new URL('./reine.json', import.meta.url))
 const { parts, part, grid, box, tube, lathe, emit, bake } = kit
@@ -1197,7 +1197,7 @@ function skirt(
 }
 
 for (const g of parts) for (const p of g.p) p.x /= pair.scale
-bake(new URL('../../src/reine.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/reine.bin', import.meta.url), {
   finishes: ['wood', 'gloss', 'goods', 'wax', 'cloth', 'silk', 'fur', 'glaze'],
   cell: 0.026,
   low: V(-4.8, 0.2, -5.7),

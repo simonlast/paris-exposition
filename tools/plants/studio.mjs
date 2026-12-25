@@ -5,7 +5,7 @@
 // A shot names plants as grow() takes them, and a camera in metres:
 //   { "eye": [0, 1.1, 1.6], "at": [0, 0.2, 0], "fov": 35, "level": 0,
 //     "plants": { "pelargonium": [{ "x": 0, "y": 0, "z": 0, "colour": 13717548 }] } }
-// `bed` instead of `plants` calls a function of src/flowerBeds.ts with `args`.
+// `bed` instead of `plants` calls a function of src/plants/flowerBeds.ts with `args`.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'

@@ -1,4 +1,4 @@
-// L'Acropole, plot 23, by Marcel Temporal. Bakes src/acropole.bin: the two
+// L'Acropole, plot 23, by Marcel Temporal. Bakes src/places/bridge/shops/acropole.bin: the two
 // wrought-iron birds over the doors and what stood in the cases on 12 October
 // 1925, when A47195 was taken. MAD Maciet 309-20-39, a sharper plate of another
 // day, gives the shapes of the pieces that stand in both. Measured, not copied.
@@ -13,7 +13,7 @@ const { part, box, tube, lathe, random, bake } = kit
 const both = [-1, 1]
 
 // ---- The plate ---------------------------------------------------------------------
-// A47195 in the frame of the shop, 1520 by 2048, from src/matches.ts.
+// A47195 in the frame of the shop, 1520 by 2048, from src/archive/matches.ts.
 const eye = V(0.118, 1.703, 7.161)
 const cast = (px, py) => {
   const f = 1024 / Math.tan((53.801 / 2) * (Math.PI / 180))
@@ -882,7 +882,7 @@ for (const s of both) {
   o.done()
 }
 
-bake(new URL('../../src/acropole.bin', import.meta.url), {
+bake(new URL('../../src/places/bridge/shops/acropole.bin', import.meta.url), {
   finishes: ['steel', 'iron', 'forge', 'wax', 'glaze', 'gloss', 'goods', 'lustre'],
   low: V(-1.95, 0.2, -2.4),
   dims: [178, 142, 118],

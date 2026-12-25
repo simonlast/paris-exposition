@@ -1,7 +1,7 @@
 // Share the survey lens with geometry tests. Send world coordinates for
 // several rays so a different camera convention cannot silently flip a plate.
 import * as T from 'three'
-import { matches } from '../../src/matches.ts'
+import { matches } from '../../src/archive/matches.ts'
 import { lens } from '../lens.mjs'
 
 const plates = {}

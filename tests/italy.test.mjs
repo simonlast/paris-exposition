@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { castItaly, italyFrame } from '../src/italy/index.ts'
-import { column, hall, level, steps } from '../src/italy/plan.ts'
-import { survey } from '../src/italy/survey.ts'
-import { groundHeight, places, rad, walkable } from '../src/model.ts'
-import { standards } from '../src/life/sites.ts'
+import { castItaly, italyFrame } from '../src/places/italy/index.ts'
+import { column, hall, level, steps } from '../src/places/italy/plan.ts'
+import { survey } from '../src/places/italy/survey.ts'
+import { groundHeight, places, rad, walkable } from '../src/world/model.ts'
+import { standards } from '../src/kit/furniture/sites.ts'
 
 const frame = italyFrame()
 const solid = new T.MeshBasicMaterial({ side: T.DoubleSide })

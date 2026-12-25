@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { eastShop, eastPane } from '../src/eastShops.ts'
-import { deck, galleryAt, walkable } from '../src/model.ts'
+import { eastShop, eastPane } from '../src/places/bridge/shops/eastShops.ts'
+import { deck, galleryAt, walkable } from '../src/world/model.ts'
 import { lens } from './galleryRoof.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

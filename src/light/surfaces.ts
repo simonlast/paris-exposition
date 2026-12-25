@@ -10,8 +10,8 @@ import {
   type Flats,
   type Places,
 } from '../marquetry/samples.ts'
-import { file } from '../files.ts'
-import { arrive } from '../arrive.ts'
+import { file } from '../loading/files.ts'
+import { arrive } from '../loading/arrive.ts'
 import { fineUniforms, fineUnit } from '../renderer/fine.ts'
 import {
   levelFrom,

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { turn } from '../marquetry/turns.ts'
-import { groundHeight, rad, type View } from '../model.ts'
+import { groundHeight, rad, type View } from '../world/model.ts'
 import { atOnce, roomToSend, sendTurn } from './pictures.ts'
 
 // Mirrors beside the visitor look back at things outside the opening view.

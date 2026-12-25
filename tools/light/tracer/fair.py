@@ -47,7 +47,7 @@ def smoothstep(x, a, b):
 
 
 def bent(p, habit):
-    """`bender` of src/treeCrown.ts: no two trees of a form have the same crown."""
+    """`bender` of src/plants/treeCrown.ts: no two trees of a form have the same crown."""
     if habit <= 0:
         return p
     a, b, c, d = (6.283 * ((habit * k) % 1) for k in (7.13, 13.71, 29.3, 53.9))

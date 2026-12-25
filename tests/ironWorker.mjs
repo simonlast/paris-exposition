@@ -32,9 +32,9 @@ async function checkTransfer(site) {
   )
   await page.goto(site + 'probe.html')
   const count = await page.evaluate(async () => {
-    const { beginIron } = await import('./src/ironTask.ts')
-    const { castIron } = await import('./src/bridgeIron.ts')
-    const { castPedestals } = await import('./src/bridgeCandelabrum.ts')
+    const { beginIron } = await import('./src/loading/ironTask.ts')
+    const { castIron } = await import('./src/places/bridge/bridgeIron.ts')
+    const { castPedestals } = await import('./src/places/bridge/bridgeCandelabrum.ts')
     const job = beginIron()
     const expected = [...castIron(), ...castPedestals()]
     const slots = [...job.layers, ...job.lamps]

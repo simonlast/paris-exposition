@@ -5,8 +5,8 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { stops } from '../src/model.ts'
-import { findMatch } from '../src/matches.ts'
+import { stops } from '../src/world/model.ts'
+import { findMatch } from '../src/archive/matches.ts'
 
 const args = process.argv.slice(2)
 const target = args.find((a) => !a.startsWith('--')) || '1'
@@ -61,7 +61,7 @@ try {
   await server.listen()
   // The normal UI opens the overview for an invalid bookmark. A reproduction
   // must reject it instead, including a walk now blocked by revised geometry.
-  const { parseBookmark } = await server.ssrLoadModule('/src/bookmark.ts')
+  const { parseBookmark } = await server.ssrLoadModule('/src/app/bookmark.ts')
   const requested = parseBookmark(hash)
   if (!requested) {
     const fields = hash.split('&')[0].split(',')

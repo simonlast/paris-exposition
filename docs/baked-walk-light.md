@@ -48,7 +48,7 @@ The arcade alone (20 x 54 m) takes 62 s to trace on four cores, 25 MB on the car
 
 ## Tones
 
-The store knows light, not taste. Film, exposure and colour come from `globalLook` in `src/daylight.ts`, one set of numbers for walk and photographs that the thread "Make the light look photographic" sets.
+The store knows light, not taste. Film, exposure and colour come from `globalLook` in `src/light/daylight.ts`, one set of numbers for walk and photographs that the thread "Make the light look photographic" sets.
 
 ## Plan for the whole fair
 

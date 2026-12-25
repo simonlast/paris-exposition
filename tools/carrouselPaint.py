@@ -2,7 +2,7 @@
 sheet. Every letter and wave stands where A45420S has it, read from the plate
 unrolled off the drum. The plate gives 20 pixels to the metre there, so the
 outlines are drawn from their measured edges and not lifted.
-src/river/carrousel.ts holds the same table of places.
+src/places/river/carrousel.ts holds the same table of places.
 
     python3 tools/carrouselPaint.py
 """

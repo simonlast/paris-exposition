@@ -111,7 +111,7 @@ export function backs(shape, roofs = false, rays = 6000) {
 }
 
 async function petitWalls(server) {
-  const load = (file) => server.ssrLoadModule('/src/petit/' + file + '.ts')
+  const load = (file) => server.ssrLoadModule('/src/places/petit/' + file + '.ts')
   const { petitFront } = await load('front')
   const { petitSide, petitCorner, petitBack, petitRound } = await load('sides')
   const { site } = await load('plan')
@@ -148,7 +148,7 @@ async function petitWalls(server) {
   place('Petit Palais front', site.x, site.z, -site.bearing)
   for (const { name, x, z, turn } of petitRound) place(name, x, z, turn)
   // The dome over the porch has a file of its own.
-  const over = await server.ssrLoadModule('/src/petitDome.ts')
+  const over = await server.ssrLoadModule('/src/places/petit/petitDome.ts')
   const { x, z, width, height } = over.petitRoof
   turned.makeScale(width, height, width).setPosition(x, 0, z)
   for (const part of [over.petitDrum(), over.petitSlate(), over.petitZinc()]) {
@@ -183,7 +183,7 @@ test('no monument shows the back of a wall or roof', async () => {
     server: { middlewareMode: true, hmr: false, watch: null },
   })
   try {
-    const { monuments, raiseMonument } = await server.ssrLoadModule('/src/backdrop/index.ts')
+    const { monuments, raiseMonument } = await server.ssrLoadModule('/src/places/city/index.ts')
     const faults = []
     for (const name of Object.keys(monuments)) {
       // Small carving has no back, so look at it on the wall that carries it.
@@ -192,7 +192,7 @@ test('no monument shows the back of a wall or roof', async () => {
       const wall =
         bearer === name ? undefined : raiseMonument(monuments[bearer] ? bearer : 'Grand Palais')
       let shape = wall ? joined(wall, raiseMonument(name)) : raiseMonument(name)
-      // Its walls are built stone by stone in src/petit. The roofs stand on them.
+      // Its walls are built stone by stone in src/places/petit. The roofs stand on them.
       if (name === 'Petit Palais') shape = joined(shape, await petitWalls(server))
       const { hits, wrong } = backs(shape, name === 'Pavilion roofs')
       if (process.env.HOLES)

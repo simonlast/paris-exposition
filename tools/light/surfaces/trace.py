@@ -28,7 +28,7 @@ from points import SAY  # noqa: E402
 from sky import sky  # noqa: E402
 
 LUMA = np.array([.2126, .7152, .0722])
-# The colours of the walk's sun and sky as `dayLight` in src/look.ts gives them.
+# The colours of the walk's sun and sky as `dayLight` in src/light/look.ts gives them.
 SUN, SKY = np.array([5.312, 4.639, 3.679]), np.array([.909, 1., 1.172])
 SOME = 500_000
 

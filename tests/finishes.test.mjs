@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { classify, finishes, readTag, tag } from '../src/finishes.ts'
+import { classify, finishes, readTag, tag } from '../src/kit/finishes.ts'
 
 test('A finish survives in 32-bit red without a visible change of colour', () => {
   for (const [name, id] of Object.entries(finishes))

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { arcProfile, archRelief } from '../src/galleryOrnament.ts'
-import { portals } from '../src/model.ts'
+import { arcProfile, archRelief } from '../src/places/bridge/galleryOrnament.ts'
+import { portals } from '../src/world/model.ts'
 import { folding, reduceGrid } from '../src/renderer/detail.ts'
 
 test('A47154 · the plaster follows the same edge across the central shoulder', () => {

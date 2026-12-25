@@ -15,9 +15,9 @@ import numpy as np
 
 root = Path(__file__).resolve().parent.parent
 K = 160  # pixels to the metre
-wall, middle = 440.11, 51.94  # face of the front and middle of the hall, src/south/towerSites.ts
+wall, middle = 440.11, 51.94  # face of the front and middle of the hall, src/places/south/towerSites.ts
 
-entry = (root / 'src/archiveSurvey.ts').read_text().split("id: 'A47983'")[1].split('}')[0]
+entry = (root / 'src/archive/surveys/archiveSurvey.ts').read_text().split("id: 'A47983'")[1].split('}')[0]
 at = {k: float(re.search(r'\b' + k + r': (-?[\d.]+)', entry)[1])
       for k in ('x', 'z', 'eye', 'yaw', 'pitch', 'roll', 'fov', 'shift')}
 

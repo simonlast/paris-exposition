@@ -2,10 +2,10 @@ import { linaStock } from './storefront/stock.mjs'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { planarSky } from './planarSky.mjs'
-import { workshop } from '../src/boutiques.ts'
-import { jamb } from '../src/jamb.ts'
+import { workshop } from '../src/places/bridge/shops/boutiques.ts'
+import { jamb } from '../src/places/bridge/shops/jamb.ts'
 
-const file = 'src/lina-sky.png'
+const file = 'src/baked/lina-sky.png'
 const width = 1024,
   height = 214,
   samples = 64

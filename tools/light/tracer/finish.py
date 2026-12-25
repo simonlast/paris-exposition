@@ -12,7 +12,7 @@ MATT, GLOSS, LEAF, CLOTH, LAMP = range(5)
 # Leaves of broad-leaved trees let through about as much as they throw back, and that is greener
 # (PROSPECT, Jacquemoud and Baret 1990). Cloth and leaded glass let their own colour through.
 THROUGH = {LEAF: (1.1, 1.3, 0.6), CLOTH: (1, 1, 1)}
-# The mean of old and young leaves in src/treeCrown.ts.
+# The mean of old and young leaves in src/plants/treeCrown.ts.
 CROWN = (0.068, 0.099, 0.042)
 PANE = re.compile(r'pane|glass|lattice|glazing|lantern|clerestory', re.I)
 # Drawn on what lies behind them, so they are no body: lettering, labels, wires and the earth at a tree.
