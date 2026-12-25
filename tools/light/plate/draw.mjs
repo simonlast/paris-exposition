@@ -303,12 +303,13 @@ async function plate(id) {
   console.log(id, w, h, shapes, 'shapes', said())
 }
 // Now and then a hosted Mac draws bare trees and black walls. Its shapes climb from one photograph
-// to the next then, and all that this browser drew has to be drawn again.
+// to the next then, and all that this browser drew has to be drawn again. A few more or fewer are in
+// order, as some come with the place; half built scenes lacked over a hundred.
 const drawn = []
 let shapes
 function whole(now, id) {
   shapes ??= now
-  if (Math.abs(now - shapes) > 3) {
+  if (Math.abs(now - shapes) > 40) {
     for (const d of drawn)
       for (const end of picture ? ['.jpg'] : ['-before.jpg', '.dots', '.turned', '.json'])
         rmSync(join(folder, d + end), { force: true })
