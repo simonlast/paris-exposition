@@ -16,8 +16,8 @@ import { viewTarget } from './viewTarget.ts'
 // Whoever stands still, and a photograph, gets a true mirror instead: the fair drawn once
 // more from the eye's own image under the water. It fades in, and out at the next step.
 
-// Pools held at once, the nearest first.
-const slots = 2
+// Pools held at once, the nearest first. In Moser's garden three lie close together.
+const slots = 3
 // True mirrors held at once for a photograph. Moser's garden has a basin at each end of its canal.
 const mirrors = 4
 const wide = 4096,
@@ -68,8 +68,16 @@ const call = 45
 
 // `pillar`: something stands in the middle of the water. One point cannot see it all
 // round, so such a pool takes its second picture from across it. `level` is that of the water,
-// which may lie below the sheet at the rim that it is drawn on.
-export type Water = { box: T.Box3; spot: T.Vector3; area: number; pillar: boolean; level: number }
+// which may lie below the sheet at the rim that it is drawn on. `alone`: it shares no picture
+// with the water beside it.
+export type Water = {
+  box: T.Box3
+  spot: T.Vector3
+  area: number
+  pillar: boolean
+  level: number
+  alone: boolean
+}
 const waters: Water[] = []
 const a = new T.Vector3(),
   b = new T.Vector3(),
@@ -85,6 +93,7 @@ export function addWater(
   sunk = 0,
   // Where to look round from, in the frame of the shape, if plants stand in the water.
   seat?: [x: number, z: number],
+  alone = false,
 ) {
   const p = shape.attributes.position,
     { index } = shape
@@ -127,15 +136,17 @@ export function addWater(
   if (seat) aim.set(seat[0], aim.y, seat[1]).applyMatrix4(place).setY(aim.y)
   const off = ({ at, area }: (typeof spots)[0]) => at.distanceTo(aim) - 0.2 * Math.sqrt(area)
   const { at: spot } = spots.reduce((best, s) => (off(s) < off(best) ? s : best))
-  waters.push({ box, spot, area, pillar, level: spot.y - sunk })
+  waters.push({ box, spot, area, pillar, level: spot.y - sunk, alone })
 }
 
-// Sheets that touch, or stand over each other in one fountain, share a picture.
+// Sheets that touch, or stand over each other in one fountain, share a picture. Seen from far off
+// at a flat angle, what stands close round the water breaks up into lines of dots.
 function pools() {
   const found: Water[] = []
   for (const w of [...waters].sort((p, q) => q.area - p.area)) {
     const grown = w.box.clone().expandByVector(new T.Vector3(1, 1.4, 1))
     const pool = found.find((f) => {
+      if (w.alone || f.alone) return false
       const both = f.box.clone().union(w.box).getSize(a)
       return f.box.intersectsBox(grown) && Math.max(both.x, both.z) < 22
     })
@@ -474,6 +485,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
         o.userData.open,
         o.material.uniforms.basin.value.y,
         o.userData.seat,
+        o.userData.alone,
       )
   })
   const all = pools()
@@ -690,7 +702,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   function layMirrors({ renderer, eye, still: photograph }: AroundUpdate, pools: Water[]) {
     const { width, height } = renderer.domElement
     let y = 0
-    return pools.flatMap((pool): Mirror[] => {
+    const laid = pools.flatMap((pool): Mirror[] => {
       const { min, max } = pool.box,
         { level } = pool
       if (eye.position.y < level + 0.02) return []
@@ -716,6 +728,10 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       y += h
       return [{ pool, part, w, h, y: y - h }]
     })
+    // Those of a walker at rest lie side by side in one row.
+    const row = laid.reduce((sum, { w }) => sum + w, 0)
+    if (!photograph && row > wide) for (const job of laid) job.w = Math.floor((job.w * wide) / row)
+    return laid
   }
   const mirrorTarget = (jobs: Mirror[], kept: boolean) => {
     const target = new T.WebGLRenderTarget(
@@ -808,6 +824,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     if (++slow!.done < jobs.length * calmParts) return
     const { renderer } = update
     if (!store) for (let slot = 0; slot < slots; slot++) clear(renderer, slot)
+    let x = 0
     const quad = new T.Mesh(sheet.geometry, copy),
       clears = renderer.autoClear
     quad.frustumCulled = false
@@ -815,17 +832,18 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     aroundUniforms.around.value = null
     copy.uniforms.picture.value = target.texture
     jobs.forEach(({ w, h, y }, i) => {
-      store!.viewport.set(i * calm.wide, slots * tall, w, h)
+      store!.viewport.set(x, slots * tall, w, h)
       store!.scissor.copy(store!.viewport)
       renderer.setRenderTarget(store!)
-      copy.uniforms.from.value.set(i * calm.wide, slots * tall - y)
+      copy.uniforms.from.value.set(x, slots * tall - y)
       renderer.render(quad, cameras[0])
       aroundUniforms.mirrorPart.value[i].set(
-        (i * calm.wide) / wide,
+        x / wide,
         (slots * tall) / store!.height,
         w / wide,
         h / store!.height,
       )
+      x += w
     })
     renderer.setRenderTarget(null)
     renderer.autoClear = clears

@@ -82,6 +82,6 @@ West of the Pont des Invalides. The front is in `src/places/outer/parkFront.ts`,
 - Four curved bands sweep from the south fins of the east pavilion to the bridge in the air photographs. Plan VII draws them as the kerbs and tracks of the road along the river. Trees stand there in the scene, so the road is not drawn yet.
 - Nobody can climb the footbridges yet.
 - The two piers and the pay desk of the gate at the Pont de l'Alma (plan X, O.151), and the gates Grand Palais and Jean Goujon, are mapped but not built.
-- The pavilions and gardens of the Cours Albert I<sup>er</sup> are plain halls on bare gravel. Plans IX and XI draw their beds, stalls and kiosks. Nobody owns them yet.
+- The Porte de l'Alma on the left bank, at the end of the bridge, is mapped but not built. La Construction moderne of 2 August 1925 describes it ([worldfairs.info](https://www.worldfairs.info/expopavillondetails.php?expo_id=33&pavillon_id=2861) reprints the text): by Nathan, 17.5 m in all. Two plain eight-sided pylons of 10 m stood either side of the middle, crowned with carved and gilded flowers and leaves. Two square fluted ones of 6 m, with large plain gilded balls, framed the side doors for people on foot, and the guards sat inside them. It needs a photograph for the carving first. Read through a search engine on 25 December 2026, because the site turns our requests away.
 - The four street halls were open to visitors and cannot be entered yet.
 - The two small washhouses beside the Grenelle gates are missing.
