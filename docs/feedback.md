@@ -196,4 +196,4 @@ Sound is out of scope for this pass. No visitors or focus blur. A future optical
 
 ## Chairs · December 2026
 
-- **Legs through the seat.** Simon: "the legs stick up beyond the butt of the seat". Nine folding chairs had this fault. All now come from `src/life/chairs.ts`. See [the note](history/log/2026-12-22-chairs.md).
+- **Legs through the seat.** Simon: "the legs stick up beyond the butt of the seat". Nine folding chairs had this fault. All now come from `src/kit/furniture/chairs.ts`. See [the note](history/log/2026-12-22-chairs.md).

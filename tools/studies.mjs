@@ -1,8 +1,8 @@
-import { validation as maitrise } from '../src/maitriseSurvey.ts'
-import { mayQuay, belgianAvenue } from '../src/survey.ts'
+import { validation as maitrise } from '../src/archive/surveys/maitriseSurvey.ts'
+import { mayQuay, belgianAvenue } from '../src/archive/surveys/survey.ts'
 export { mayQuay, belgianAvenue }
 // Detail studies can share a provisional survey camera without adding a graded view.
-import { deck, galleryAt, groundHeight } from '../src/model.ts'
+import { deck, galleryAt, groundHeight } from '../src/world/model.ts'
 
 const tetardWall = galleryAt(1, 1).edges[0]
 

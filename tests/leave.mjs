@@ -1,6 +1,6 @@
-import { edge } from '../src/fair.ts'
-import { move } from '../src/flight.ts'
-import { walkable, walkingEye } from '../src/model.ts'
+import { edge } from '../src/world/fair.ts'
+import { move } from '../src/app/flight.ts'
+import { walkable, walkingEye } from '../src/world/model.ts'
 
 // Whether someone set down at a solved camera can walk into the fair from there.
 // A fit can be a few metres off, as A73233X is, which stands inside a corner house.

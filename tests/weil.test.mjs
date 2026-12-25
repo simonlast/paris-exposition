@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { weil } from '../src/weil.ts'
-import { bow, head, stage } from '../src/weilPlan.ts'
-import { galleryAt } from '../src/model.ts'
+import { weil } from '../src/places/bridge/shops/weil.ts'
+import { bow, head, stage } from '../src/places/bridge/shops/weilPlan.ts'
+import { galleryAt } from '../src/world/model.ts'
 import { weilStock } from '../tools/storefront/stock.mjs'
 
 const cube = new T.BoxGeometry()

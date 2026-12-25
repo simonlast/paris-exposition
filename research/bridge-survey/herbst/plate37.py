@@ -32,7 +32,7 @@ indices = [2, 6, 8, 10, 11]
 
 
 def sequence():
-    # src/bridgeIron.ts and bridgeSurvey.ts. Iron seats, not shop dimensions.
+    # src/places/bridge/bridgeIron.ts and bridgeSurvey.ts. Iron seats, not shop dimensions.
     for k in (5.5, 6.5):
         start = 3.627 * k + (0.49 if k == 5.5 else 0.255)
         for j in range(9):

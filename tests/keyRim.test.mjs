@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { keyCasting } from '../src/keyCasting.ts'
-import { groundHeight } from '../src/model.ts'
-import { projectMesh } from '../src/scoring/projection.ts'
+import { keyCasting } from '../src/places/bridge/keyCasting.ts'
+import { groundHeight } from '../src/world/model.ts'
+import { projectMesh } from '../src/archive/scoring/projection.ts'
 
 // Stations from matching the three dark seams on the upright fan of
 // the cartouche. Columns are z in metres and two native-crop x,y pairs.

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { eyeLevel, footing, groundHeight, walkingEye } from '../src/model.ts'
-import { walk } from '../src/south/brickSites.ts'
+import { eyeLevel, footing, groundHeight, walkingEye } from '../src/world/model.ts'
+import { walk } from '../src/places/south/brickSites.ts'
 
 // From one level to another over steps, sills and curbs, as x, z to x, z.
 const ways = {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import { emptied, gistOf, isEmptied, turned, wayOf, whereOf } from '../../src/marquetry/apart.ts'
-import { Packer, unpack } from '../../src/workshop/pack.ts'
+import { Packer, unpack } from '../../src/loading/workshop/pack.ts'
 
 const layout = []
 // A ball whose numbers stayed behind, and one with all of them, as the site keeps them.

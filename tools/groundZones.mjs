@@ -8,7 +8,7 @@ import { availableParallelism } from 'node:os'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { PNG } from 'pngjs'
 import { chart, kerbPaths, roadway, setts, southEnd } from '../src/ground/layout.ts'
-import { clearGround } from '../src/model.ts'
+import { clearGround } from '../src/world/model.ts'
 
 const { x: x0, z: z0, width: w, height: h, cell, range } = chart
 const at = (i, j) => {

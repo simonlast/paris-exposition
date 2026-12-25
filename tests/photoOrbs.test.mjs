@@ -33,10 +33,10 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
     logLevel: 'error',
   })
   try {
-    const { photoOrbs } = await server.ssrLoadModule('/src/photoOrbs.ts')
-    const { comparisonViews } = await server.ssrLoadModule('/src/matches.ts')
-    const { flightFloor, groundHeight, rad, walkable } = await server.ssrLoadModule('/src/model.ts')
-    const { inFair } = await server.ssrLoadModule('/src/fair.ts')
+    const { photoOrbs } = await server.ssrLoadModule('/src/archive/photoOrbs.ts')
+    const { comparisonViews } = await server.ssrLoadModule('/src/archive/matches.ts')
+    const { flightFloor, groundHeight, rad, walkable } = await server.ssrLoadModule('/src/world/model.ts')
+    const { inFair } = await server.ssrLoadModule('/src/world/fair.ts')
     for (const [width, height, fov] of [
       [1270, 800, 55],
       [393, 852, 70],

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { reconstruct } from '../tools/reconstruct.mjs'
-import { projectPoint } from '../src/scoring/camera.ts'
+import { projectPoint } from '../src/archive/scoring/camera.ts'
 import bronze from '../research/measurements/ronde.json' with { type: 'json' }
 import gilding from '../research/measurements/renommee.json' with { type: 'json' }
 

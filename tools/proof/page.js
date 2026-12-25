@@ -1,8 +1,8 @@
 // Runs beside one version of the scene. Knows nothing of how it draws: a version
-// has to offer world(canvas, , , opening) from src/world.ts, which returns
+// has to offer world(canvas, , , opening) from src/app/world.ts, which returns
 // draw(view, milliseconds). WebGL and WebGPU both work.
 import * as T from 'three'
-import { world } from '/src/world.ts'
+import { world } from '/src/app/world.ts'
 import { finerScene } from './detail.js'
 import { atRest, dotsOff, lightness, mean, median, patches } from './measure.js'
 

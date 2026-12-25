@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { matches } from '../src/matches.ts'
-import { groundHeight, walkable, rad } from '../src/model.ts'
-import { group, flush } from '../src/kit.ts'
-import { primavera, primaveraDetails } from '../src/primavera.ts'
-import { site, primaveraTrees, primaveraSeats, hitsPrimavera } from '../src/primaveraSites.ts'
+import { matches } from '../src/archive/matches.ts'
+import { groundHeight, walkable, rad } from '../src/world/model.ts'
+import { group, flush } from '../src/kit/kit.ts'
+import { primavera, primaveraDetails } from '../src/places/primavera/primavera.ts'
+import { site, primaveraTrees, primaveraSeats, hitsPrimavera } from '../src/places/primavera/primaveraSites.ts'
 const scene = new T.Scene(),
   meshes = []
 group(site.x, 0, site.z, site.rot, () => primavera())

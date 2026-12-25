@@ -4,7 +4,7 @@
 import * as T from 'three'
 import { airLight } from '/src/renderer/air.ts'
 import { streetShadows } from '/src/renderer/shadow.ts'
-import { post } from '/src/south/avenueLamps.ts'
+import { post } from '/src/places/south/avenueLamps.ts'
 
 export async function drawSun(canvas, context, read) {
   const [wide, high] = [320, 200]

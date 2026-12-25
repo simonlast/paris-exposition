@@ -42,4 +42,4 @@ Plan V puts this street front at 23, opposite Becker. The short bay there had no
 ![Before on the left, after on the right](../reviews/bridge-symmetry/before-after.jpg)
 ![A45530 and the scene](../reviews/bridge-symmetry/delza-photo.jpg)
 
-Software-rendered cost against main (`tools/frameCost.mjs`): bridge view 7% more time, 1023 draws for 958 and 4.61 M triangles for 4.28 M. The avenue view is unchanged. This is not a GPU timing. `src/bounce.bin` still holds the light of the old row and needs a new bake.
+Software-rendered cost against main (`tools/frameCost.mjs`): bridge view 7% more time, 1023 draws for 958 and 4.61 M triangles for 4.28 M. The avenue view is unchanged. This is not a GPU timing. `src/baked/bounce.bin` still holds the light of the old row and needs a new bake.

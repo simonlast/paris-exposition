@@ -3,7 +3,7 @@
 Each plate gets one camera. Both must agree on the case, its piers and the letters of JUMEAU,
 which stand on both plates. Columns are taken as fixed along the pavilion and free across it.
 Points are pixels of the museum's 2000 x 1484 copies. Prints both cameras and the plan in metres
-of the village frame (src/jouet/plan.ts): x east, z south, platform 0.29, canopy 3.44.
+of the village frame (src/places/jouet/plan.ts): x east, z south, platform 0.29, canopy 3.44.
 
     python3 tools/toyCase.py
 """

@@ -1,7 +1,7 @@
 // Southwest standard only. Coordinates are local to the shaft, in metres.
 // The 751 plate constrains the visible joints. See research/ronde.md for
 // stereo observations, vertical registration and unresolved back views.
-import type { Foundry, Knot } from '../../../src/bridgeCandelabrum.ts'
+import type { Foundry, Knot } from '../../../src/places/bridge/bridgeCandelabrum.ts'
 import * as T from 'three'
 const { sin, cos } = Math
 const tau = 2 * Math.PI

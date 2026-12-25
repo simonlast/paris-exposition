@@ -12,7 +12,7 @@ import { boxRound, plainNumbers } from '../geometry/numbers.ts'
 import { isEmptied, toldOf } from '../marquetry/apart.ts'
 import { carrier, portion, type Load } from './parts.ts'
 import { forgetTexts, reads, slots } from './reads.ts'
-import { again, few } from '../arrive.ts'
+import { again, few } from '../loading/arrive.ts'
 import {
   askedFirst,
   cameFrom,

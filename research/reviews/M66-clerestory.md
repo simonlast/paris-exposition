@@ -1,6 +1,6 @@
 # M66 · Daylight in the upper windows of Pomone
 
-[Source catalogue](../atlas/pomone.md) · [Roof survey](M65-pomone.md) · [Reconstruction](../../src/pomone.ts) · [Measurement script](../pomone-clerestory.py)
+[Source catalogue](../atlas/pomone.md) · [Roof survey](M65-pomone.md) · [Reconstruction](../../src/places/pomone/pomone.ts) · [Measurement script](../pomone-clerestory.py)
 
 The original front has a lighter band of three panes flanked by two dark corner windows. M65 reversed this order. The new study keeps all eight openings, their glazing colours and the sixteen pairs of marks across each long head. It changes how much daylight the glass shows when the window surround blocks the reflection.
 

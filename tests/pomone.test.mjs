@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, pomoneSteps, walkable } from '../src/model.ts'
+import { groundHeight, pomoneSteps, walkable } from '../src/world/model.ts'
 
 test('Pomone’s five treads lead continuously from the garden to the terrace', () => {
   const { foot, tread, count, terrace, center } = pomoneSteps
@@ -39,7 +39,7 @@ test('The terrace clears the vessels and stops at the borders and arcade', () =>
 })
 
 test('Walk around the chairs, not through the bed or solitary seat', async () => {
-  const { pomoneSeats, pomoneTree } = await import('../src/pomoneSeats.ts')
+  const { pomoneSeats, pomoneTree } = await import('../src/places/pomone/pomoneSeats.ts')
   for (const [x, z] of pomoneSeats) {
     assert.equal(walkable(x, z), false)
     assert.equal(groundHeight(x, z), x > 44.2 ? 0.634 : 0)
@@ -52,7 +52,7 @@ test('Walk around the chairs, not through the bed or solitary seat', async () =>
 })
 
 test('Pomone approach crosses the reflection boundary, clearing the clipped standards and beds', async () => {
-  const { pomonePots, pomoneSeats } = await import('../src/pomoneSeats.ts')
+  const { pomonePots, pomoneSeats } = await import('../src/places/pomone/pomoneSeats.ts')
   for (const p of pomonePots) {
     assert.ok(!walkable(p.x, p.z))
     assert.ok(!walkable(p.x + 0.77, p.z))

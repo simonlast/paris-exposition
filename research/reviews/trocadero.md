@@ -1,6 +1,6 @@
 # The Palais du Trocadéro
 
-The hall and wings of 1878 by Gabriel Davioud and Jules Bourdais, seen on its hill from the bridge, the quays and the amusement park. It was pulled down in 1935. Built in `src/backdrop/trocadero.ts`.
+The hall and wings of 1878 by Gabriel Davioud and Jules Bourdais, seen on its hill from the bridge, the quays and the amusement park. It was pulled down in 1935. Built in `src/places/city/trocadero.ts`.
 
 | What | Value | From |
 |---|---|---|

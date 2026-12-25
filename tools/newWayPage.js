@@ -1,5 +1,5 @@
 // The page's side of tools/newWay.mjs: opens the scene and draws still pictures, in either way.
-import { world } from '../src/world.ts'
+import { world } from '../src/app/world.ts'
 
 /**
  * `first` is the view that is drawn first, so that only the pictures it needs are sent whole.

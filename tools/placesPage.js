@@ -1,7 +1,7 @@
 // The page's side of tools/makePlaces.mjs: goes from place to place and tells which steps of which
 // shapes the view there needs, once it has come to rest. A shape is told by where it lies in the
 // library.
-import { entrance } from '/src/flight.ts'
+import { entrance } from '/src/app/flight.ts'
 import { needed } from '/src/marquetry/lately.ts'
 import { runsOf } from '/src/marquetry/places.ts'
 import { atOnce } from '/src/marquetry/turns.ts'
@@ -11,7 +11,7 @@ export async function goRound() {
   const none = () => {}
   const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
   window.renderProbe = probe
-  const { world } = await import('/src/world.ts')
+  const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
   const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
   const found = []

@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundHeight, walkable } from '../src/model.ts'
-import { outer } from '../src/outer/plan.ts'
-import { back, chairs, hall, riser } from '../src/albert/mairiePlan.ts'
-import { mairie, mairieInside } from '../src/albert/mairie.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
+import { outer } from '../src/places/outer/plan.ts'
+import { back, chairs, hall, riser } from '../src/places/albert/mairiePlan.ts'
+import { mairie, mairieInside } from '../src/places/albert/mairie.ts'
 
 const { x: X, z: Z, bearing } = outer.Mairie
 const a = (bearing * Math.PI) / 180

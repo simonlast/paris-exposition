@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import * as T from 'three'
-import { bridgeIron } from '../../../src/bridgeIron.ts'
+import { bridgeIron } from '../../../src/places/bridge/bridgeIron.ts'
 
 const scene = new T.Scene()
 bridgeIron(scene)

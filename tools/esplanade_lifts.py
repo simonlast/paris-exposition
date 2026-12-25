@@ -5,7 +5,7 @@ plate LII of the official report for Roubaix-Tourcoing; A46213S, A46211S, A47973
 and plate LVII for Nancy. Each piece is squared up in metres, its uneven light is
 divided out, and white stone is set to the plaster's own tone. Bricks are finer
 than the plates resolve, so they are drawn at the measured course height in the
-tones the plates give. Writes public/south/lifts.webp and src/south/liftAtlas.json.
+tones the plates give. Writes public/south/lifts.webp and src/places/south/liftAtlas.json.
 
     python tools/esplanade_lifts.py
 """
@@ -202,7 +202,7 @@ def workshop(side):
 
 
 def unlettered(im):
-    """The window without its painted words, which src/signs/taillerie.ts draws on the glass."""
+    """The window without its painted words, which src/kit/signs/taillerie.ts draws on the glass."""
     k = 240 / 800
     box = lambda x0, y0, x1, y1: (slice(round((y0 - 7) * k), round((y1 + 7) * k)), slice(round((x0 - 8) * k), round((x1 + 8) * k)))
     grey = cv2.cvtColor(np.clip(im, 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
@@ -363,5 +363,5 @@ if __name__ == '__main__':
         out[a:a + cut.shape[0], b:b + cut.shape[1]] = cut
         where[n] = [round(v, 5) for v in (x / W, 1 - (y + h) / H, w / W, h / H)]
     cv2.imwrite(str(ROOT / 'public/south/lifts.webp'), out, [cv2.IMWRITE_WEBP_QUALITY, 88])
-    (ROOT / 'src/south/liftAtlas.json').write_text(json.dumps(where, indent=1) + '\n')
+    (ROOT / 'src/places/south/liftAtlas.json').write_text(json.dumps(where, indent=1) + '\n')
     print(out.shape, sorted(where))

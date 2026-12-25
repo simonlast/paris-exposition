@@ -2,7 +2,7 @@
 
 ## What is missing
 
-The likely cause is the **east frontage**. The east avenue at positive Z is still generic dark rooms and no Herbst fascia (`src/street.ts` bay, `src/boutiques.ts` room). `quayWindow` actually spans the west window and door with one plane at X −8.49 m. `shopGlass(-1)` requests east reflected row 4, including registered opaque objects, plus ground and city. Transparent layer 3 stays out of recursive mirrors. That will not suppress a real opaque shop sign.
+The likely cause is the **east frontage**. The east avenue at positive Z is still generic dark rooms and no Herbst fascia (`src/places/bridge/street.ts` bay, `src/places/bridge/shops/boutiques.ts` room). `quayWindow` actually spans the west window and door with one plane at X −8.49 m. `shopGlass(-1)` requests east reflected row 4, including registered opaque objects, plus ground and city. Transparent layer 3 stays out of recursive mirrors. That will not suppress a real opaque shop sign.
 
 The [Herbst plate reproduced by Carl Esther](https://www.pianosesther.be/Pleyel-Histoire/Devanture-Boutique-Pleyel-Paris-1925.jpg) has the reversed letters **above the piano** (mirror x20–380, y170–410, see y287–290). This independent view does not establish their visibility in the door of [Maciet 309-20-39](https://dr.madparis.fr/IMG/jpg/maciet-309-20-39-expo-1925-pleyel.jpg). Check the [opposite shop](https://dr.madparis.fr/IMG/jpg/maciet-309-20-69_expo-1925-herbst.jpg) and its other [views](../atlas/register.md) before placing it. Dates of installation unconfirmed. Keep third-party pictures link-only.
 

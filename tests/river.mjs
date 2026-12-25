@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { ceilings, evaluateWhole, summary } from './budgets.mjs'
-import { matches } from '../src/matches.ts'
+import { matches } from '../src/archive/matches.ts'
 import { installProbe, measureInput } from './renderProbe.mjs'
 
 const whole = process.argv.includes('--whole')
