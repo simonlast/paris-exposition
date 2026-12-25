@@ -5,31 +5,49 @@ type Pack = ((dots: number) => boolean) & { ready: Promise<void> }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-export function packAway(pack: Pack, idle: () => Promise<unknown>) {
+// The smallest part there is (src/marquetry/blocks.ts), about a millisecond of an M4 Pro.
+const part = 1 << 16
+const some = 1 << 21
+/** How long nothing is packed after the eye has leapt: what it sees now comes first. */
+const calm = 1500
+
+/**
+ * `idle` ends when the card has done all it was handed. Nothing is packed before that: parts
+ * handed over by the clock pile up on a card that is late already, and make it later.
+ */
+export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => performance.now()) {
+  let ready = false
   let drawn = -Infinity
-  // How many dots the card packs in a millisecond, once it was seen doing nothing else.
-  let speed = 0
-  const some = 1 << 21
+  let free = true
+  let from = -Infinity
+  void pack.ready.then(() => (ready = true))
+  const unseen = () => drawn < 0 || globalThis.document?.hidden
+
+  function hand(dots: number) {
+    free = false
+    // Pictures also come later, so look again now and then.
+    if (!pack(dots)) from = Math.max(from, now() + 1000)
+    // The work is handed over once this frame's code has ended, and only then can be waited for.
+    void pause(0)
+      .then(idle)
+      .then(() => (free = true))
+  }
   void (async () => {
     await pack.ready
     for (;;) {
-      const looks = performance.now() - drawn < 200
-      if (looks) {
-        const share = speed ? Math.min(1 << 20, Math.max(1 << 16, speed)) : 1 << 17
-        // Pictures also come later, so look again now and then.
-        await pause(pack(share) ? 12 : 2000)
-        continue
-      }
-      const start = performance.now()
-      const left = pack(some)
-      await idle()
-      const took = performance.now() - start
-      if (left && performance.now() - drawn > took) speed = Math.max(speed, some / Math.max(1, took))
-      await pause(left ? 0 : 1000)
+      // Without a visitor's frames, one part after the other. A late frame isn't that: whoever
+      // looks at a picture that stands still gets none for a while, so parts stay small there.
+      const rests = unseen() || now() - drawn > 1000
+      if (rests && free && now() >= from) hand(unseen() ? some : part)
+      await pause(unseen() ? 4 : 16)
     }
   })()
   return {
-    /** Called for each frame that a visitor sees. */
-    frame: () => void (drawn = performance.now()),
+    /** Called for each frame that a visitor sees. `busy` while its picture still lacks something. */
+    frame(busy = false) {
+      drawn = now()
+      if (busy) from = Math.max(from, drawn + calm)
+      else if (ready && free && drawn >= from) hand(part)
+    },
   }
 }
