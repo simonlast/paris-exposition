@@ -16,6 +16,7 @@ const browser = await openBrowser()
 try {
   const context = await browser.newContext()
   const file = readFileSync('public/south/stone-scans.webp')
+  const relief = readFileSync('public/sculpture/belgian-hooded-normal.webp')
   async function visit() {
     const page = await context.newPage()
     const asked = [],
@@ -37,11 +38,11 @@ try {
       )
       return r.fulfill({
         contentType: 'image/webp',
-        body: r.request().url().includes('wild') ? wild : soft,
+        body: bodies[asked.at(-1)],
       })
     })
     await page.goto(server.resolvedUrls.local[0] + 'scenes.html')
-    const { wild, soft } = await made(page)
+    const bodies = { ...(await made(page)), slopes: relief, painted: relief }
     const seen = await page.evaluate(async () => (await import('/tests/marquetry/keptBlocks.js')).look())
     await page.close()
     assert.deepEqual(wrong, [])
@@ -85,6 +86,13 @@ try {
     }
     return far
   }
+  /** The share of dots off by more than 8 steps. */
+  const share = (a, b) => {
+    let far = 0
+    for (let i = 0; i < a.length; i += 4)
+      if ([0, 1, 2].some((k) => Math.abs(a[i + k] - b[i + k]) > 8)) far++
+    return (4 * far) / a.length
+  }
   const first = await visit()
   const second = await visit()
   mkdirSync('.test', { recursive: true })
@@ -104,9 +112,12 @@ try {
     assert.equal(one.behind, 0, 'The card is told of what is sent, and gets through with it')
     assert.ok(one.small < one.full / 10, 'What is far away lets go of its sizes')
   }
-  assert.equal(first.packed, 1)
-  assert.ok(!second.asked.includes('soft'), 'A packed picture is not fetched again')
-  assert.equal(off(second.plain, first.near, 0, 398), 0, 'It shows what was packed from the start')
+  assert.equal(first.packed, 2, 'The plain one and the slopes')
+  console.log(`${(100 * share(first.near, first.plain)).toFixed(2)} % of the dots off by more than 8`)
+  assert.ok(share(first.near, first.plain) < 0.006)
+  for (const name of ['soft', 'slopes'])
+    assert.ok(!second.asked.includes(name), 'A packed picture is not fetched again')
+  assert.equal(off(second.plain, first.near), 0, 'It shows what was packed from the start')
   assert.equal(second.tried, 0, 'Nothing is packed again')
 } finally {
   await browser.close()

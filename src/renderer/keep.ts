@@ -47,6 +47,8 @@ type Kept = {
   slant: number
   /** Whether something reads it in a way that cannot be told. Then it stays whole. */
   whole: boolean
+  /** What reads it: `slope` for the light alone, or something else too. */
+  read?: 'slope' | 'more'
   /** What it hangs on, until the first view is there. */
   on: Set<T.Mesh>
 }
@@ -274,6 +276,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       for (const map of told.others) {
         const kept = keptOf(map)
         kept.whole = true
+        kept.read = 'more'
         hang(kept, mesh)
       }
       // Leaves let light through by the same picture, in ways of their own.
@@ -282,6 +285,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         const map = material[slot]
         if (!map) continue
         const kept = keptOf(map)
+        kept.read = slot === 'normalMap' && kept.read !== 'more' ? 'slope' : 'more'
         hang(kept, mesh)
         const list = kept.whole || odd || !originOf(map) ? undefined : told.how(slot)
         if (!list) {
@@ -317,11 +321,14 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   function leave(material: T.Material, mesh?: T.Mesh) {
     if (known.has(material) && !mesh) return
     known.add(material)
+    const { others } = reads(material)
     const own = slots.map((slot) => (material as T.MeshStandardMaterial)[slot])
-    for (const map of [...reads(material).others, ...own]) {
+    const { normalMap } = material as T.MeshStandardMaterial
+    for (const map of [...others, ...own]) {
       if (!map) continue
       const kept = keptOf(map)
       kept.whole = true
+      kept.read = map === normalMap && !others.has(map) && kept.read !== 'more' ? 'slope' : 'more'
       if (mesh) hang(kept, mesh)
     }
   }
@@ -404,18 +411,19 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     const card = cardOf(map)
     if (card) blocks?.never(card)
   }
-  blocks?.kept((card, w, h, read) => {
-    for (const { maps } of found.values()) {
-      const list = [...maps]
-      if (!list.some((map) => cardOf(map) === card)) continue
-      const which = originOf(list[0]) && kindOf(list)
+  const keptOn = (card: WebGLTexture) =>
+    [...found.values()].find(({ maps }) => [...maps].some((map) => cardOf(map) === card))
+  blocks?.kept(
+    (card, w, h, read) => {
+      const maps = [...(keptOn(card)?.maps ?? [])]
+      const which = maps[0] && originOf(maps[0]) && kindOf(maps)
       // Smaller versions are cut from the full one when they are needed.
       if (which?.width !== w || which.height !== h) return
       if (read) void read().then((blocks) => putBlocks(which, blocks))
       else putBlocks(which, 'no')
-      return
-    }
-  })
+    },
+    (card) => keptOn(card)?.read === 'slope',
+  )
   // As `replace`, but the picture comes in blocks. What three.js holds stays the same.
   async function layInstead(map: T.Texture, bytes: Uint8Array<ArrayBuffer>, opening: boolean) {
     const hung = () => [...(found.get(map.source)?.maps ?? [map])]
