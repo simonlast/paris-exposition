@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { budgetOf } from './budget.ts'
 import { atOnce as inOneGo, inTurns, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { dull, probe } from './switches.ts'
@@ -2432,6 +2433,7 @@ export function* joining(
   const mirroredFrom = new T.Vector3()
   // How many mirrors were drawn since shapes were last sent.
   let others = 0
+  const budget = budgetOf()
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
@@ -2509,15 +2511,17 @@ export function* joining(
       }
       held.send()
       // Once a picture is enough. Mirrors ask for shapes and get them with the eye's, which
-      // sends fewer after them, or they pile up in one picture. Whoever draws no eye at all
-      // gets shapes too.
+      // sends fewer if they took long. Whoever draws no eye at all gets shapes too.
       if (isEye(camera) || others > 20) {
         // A card that is held up takes nothing more in, and the page would stand still until it
         // does. So shapes wait for it, and pictures go on with what is there.
         // While nobody sees the pictures, none of them has to be on time.
         if (!card || card.behind() < 48e6)
           if (unseen) store?.load(32e6, 20)
-          else store?.load(others ? 2e6 : 4e6, others ? 1 : 2)
+          else {
+            const part = budget.part()
+            store?.load(3.5e6 * part, 1.75 * part)
+          }
         others = 0
       } else others++
       pack()
@@ -2622,6 +2626,8 @@ export function* joining(
     table: () => slots - gaps.reduce((sum, { count }) => sum + count, 0),
     /** Look where all that moves stands now. `prepare` does it for each picture. */
     travel,
+    /** To be told when the work on a picture begins, so that slow ones take less in. */
+    begin: budget.begin,
     /** What the shapes in pieces take on the card. */
     store: () => store,
     /** Takes steps of shapes from a library before any view asks for them (first.ts). */
