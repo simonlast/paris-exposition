@@ -1,0 +1,71 @@
+name: The sun's own view
+# How high everything stands along the way of the walk's sun, once for the whole fair (tools/light/sunview/pages.py).
+# A commit that has [trace the sun of 123] in its message takes the scene that run 123 of "Trace the light of the
+# surfaces" made within the last three days. The artifact sun-view is what the page loads.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/light/sunview/**', '.github/workflows/sunview.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  PACKAGES: numpy scipy mitsuba==3.10.0
+  TOLD: ${{ github.event.head_commit.message }}
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  trace:
+    if: contains(github.event.head_commit.message, '[trace the sun of ')
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        share: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: sudo apt-get install -y -qq libllvm18
+      - run: pip install --break-system-packages $PACKAGES
+      - run: sudo fallocate -l 12G /mnt/more && sudo chmod 600 /mnt/more && sudo mkswap /mnt/more && sudo swapon /mnt/more
+      - run: gh run download $(grep -oP '\[trace the sun of \K\d+' <<< "$TOLD") -n surfaces-scene -D .test
+      - run: python3 tools/light/sunview/pages.py .test/layout --slice=${{ matrix.share }}/${{ strategy.job-total }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sun-part-${{ matrix.share }}
+          include-hidden-files: true
+          path: .test/layout/sun
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+  join:
+    needs: trace
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: pip install --break-system-packages numpy
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: sun-part-*
+          merge-multiple: true
+          path: .test/layout/sun
+      - run: python3 tools/light/sunview/pages.py .test/layout --join=.test/sun-view && du -sh .test/sun-view
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sun-view
+          include-hidden-files: true
+          path: .test/sun-view
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
