@@ -36,12 +36,6 @@ declare module 'virtual:outlook' {
   export const way: import('./outlook.worker').Way | undefined
 }
 
-// What stands round each pool, from tools/makePools.mjs. Empty where nobody took it.
-declare module 'virtual:pools' {
-  const pools: import('./renderer/poolFiles').TakenPool[]
-  export default pools
-}
-
 // The grown trees, from tools/packedFiles.mjs.
 declare module 'virtual:trees' {
   const url: string

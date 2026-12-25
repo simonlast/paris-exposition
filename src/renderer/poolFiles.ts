@@ -3,7 +3,8 @@ import type { Answer, Ask } from './poolFiles.worker.ts'
 
 // Pictures of what stands round a pool, taken when the site was built (tools/makePools.mjs), so
 // that a walk past it draws nothing for its mirror. One holds the light, one the distances. Both
-// come in strips, and each frame puts one of them on the card.
+// come in strips, and each frame puts one of them on the card. src/pools.json names the files,
+// which lie at the home of the shapes. A file is named by what is in it.
 
 export type TakenPool = {
   /** The point just above the water from which they were taken. */
@@ -14,6 +15,26 @@ export type TakenPool = {
   far: string
 }
 export type Strips = { sight: ImageBitmap; far: ImageBitmap }[]
+
+/** What src/pools.json says, for a page of this address. */
+export function poolsFrom({
+  home,
+  pools,
+}: {
+  home: string
+  pools: { seat: number[]; light: string; sight: string; far: string }[]
+}): TakenPool[] {
+  // The home answers only to the site's own address. Elsewhere tools/lightHome.mjs hands them on.
+  const away = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+  const from = (name: string) =>
+    new URL(name + '.webp', new URL(away ? './pools/home/' : home, location.href)).href
+  return pools.map(({ seat, light, sight, far }) => ({
+    seat: seat as TakenPool['seat'],
+    light,
+    sight: from(sight),
+    far: from(far),
+  }))
+}
 
 /** Rows of a strip. */
 export const strip = 128

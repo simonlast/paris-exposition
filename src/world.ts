@@ -24,7 +24,6 @@ import { loadBounce, moreBounce } from './renderer/bounce'
 import { fineUniforms, fineWalk, loadFine } from './renderer/fine'
 import { loadFloor } from './renderer/floor'
 import bounceParts from 'virtual:bounce'
-import takenPools from 'virtual:pools'
 import treesURL from 'virtual:trees'
 import { loadShelter } from './renderer/shelter'
 import { foliageTexture, grownTrees } from './foliage'
@@ -37,6 +36,7 @@ import * as T from 'three'
 import { shopWindows, windowMirrors } from './renderer/glass.ts'
 import { glimpse } from './renderer/glimpse'
 import { poolPictures } from './renderer/around.ts'
+import { poolsFrom } from './renderer/poolFiles.ts'
 import { waterUniforms } from './renderer/water.ts'
 import { fairJets } from './renderer/jets.ts'
 import { riverSurface } from './renderer/river'
@@ -77,6 +77,7 @@ import { cutters, type Cutter, type Job } from './marquetry/shape'
 import { again, unzip } from './arrive.ts'
 import { unzipBeside } from './beside.ts'
 import lightGrid from './bounceGrid.json' with { type: 'json' }
+import pools from './pools.json' with { type: 'json' }
 import { owned } from './marquetry/handed.ts'
 import { keepPictures } from './renderer/keep'
 import { lateShapes } from './renderer/late'
@@ -306,7 +307,7 @@ export async function world(
   )
   const jets = fairJets()
   scene.add(...jets.meshes)
-  const aroundPools = poolPictures(scene, probe?.drawPools ? [] : takenPools)
+  const aroundPools = poolPictures(scene, probe?.drawPools ? [] : poolsFrom(pools))
   await turn()
   await inTurns(drawingAlike(scene))
   probe?.begin('volumes wait')

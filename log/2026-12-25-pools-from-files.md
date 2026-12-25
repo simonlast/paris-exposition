@@ -5,10 +5,11 @@ others 21.8. A pool wants 54 passes through the fair, each a sixth of a side, an
 
 ## Worked
 
-- **The pictures are taken once, on the Mac mini, and shipped.** Nothing round a pool moves, and
-  who walks always has the same daylight. `node tools/makePools.mjs` draws the nine sides of each pool
-  with every shape in full and keeps two pictures in `tools/pools`: the light, and how far away
-  everything is. A walk past a pool draws nothing for it any more.
+- **The pictures are taken once and shipped.** Nothing round a pool moves, and
+  who walks always has the same daylight. A hosted Mac draws the nine sides of each pool
+  (`tools/makePools.mjs`, `.github/workflows/pools.yml`) and keeps two pictures: the light, and how far
+  away everything is. They lie beside the shapes, and `src/pools.json` names them. A walk past a
+  pool draws nothing for it any more.
 - `src/renderer/poolFiles.ts` fetches both beside the page within 45 m, unpacks them in a worker
   and puts 128 rows a frame on the card, twelve strips in all, before the mirror fades in. Before, it took 108
   to 160 frames.
@@ -28,6 +29,5 @@ others 21.8. A pool wants 54 passes through the fair, each a sixth of a side, an
 
 ## Open
 
-- The pictures themselves: only a Mac draws them in good time.
 - The time on the Mac mini.
 - With these in files, the tracer that makes the photographs could make them as well.
