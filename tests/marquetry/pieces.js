@@ -1,6 +1,7 @@
 // A scene of fine shapes in pieces for tests/marquetry/webgpu.mjs. With WebGL the
 // processor chooses the pieces, with WebGPU the card does, and hides what is behind.
 import * as T from 'three'
+import { ballPages } from '/src/marquetry/balls.ts'
 import { joinParts, staysIn } from '/src/marquetry/joined.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 
@@ -120,11 +121,12 @@ export async function drawPieces(canvas, context, read, wait) {
     const paint = new T.MeshStandardMaterial({ side: form ? T.FrontSide : T.DoubleSide })
     paint.onBeforeCompile = (shader) => {
       shader.vertexShader = (
-        'attribute vec4 tint,push,rank;attribute vec2 own;varying vec3 vTint;\n' + shader.vertexShader
+        'attribute vec4 tint,push,rank;attribute vec2 own;attribute float which;varying vec3 vTint;\n' +
+        shader.vertexShader
       )
         .replace(
           '#include <begin_vertex>',
-          'vec3 transformed=position+.4*push.xyz+vec3(own,.01*rank.y);',
+          'vec3 transformed=position+.4*push.xyz+vec3(own,.01*rank.y+step(1e6,which));',
         )
         .replace(
           '#include <color_vertex>',
@@ -164,7 +166,18 @@ export async function drawPieces(canvas, context, read, wait) {
       leaves.getMatrixAt(i, place)
       balls.set([...place.elements.slice(12, 15), 0.3 + 0.4 * Math.sqrt(3) + 0.45], 4 * i)
     }
-    staysIn(leaves, { at: balls, version: 0 })
+    // The balls of the second form lie in pages, the later ones first.
+    const which = new Float32Array(many)
+    const pages = ballPages(7, 'which', 5)
+    for (let i = many - 1; i >= 0; i--) {
+      const [page, k] = [6 - (i >> 5), i & 31]
+      const start = pages.take(page, 32)
+      pages.own.at.set(balls.subarray(4 * i, 4 * i + 4), 4 * (start + k))
+      pages.touch(start + k, start + k + 1)
+      which[i] = 32 * page + k
+    }
+    at.setAttribute('which', new T.InstancedBufferAttribute(which, 1))
+    staysIn(leaves, form ? pages.own : { at: balls, version: 0 })
     leaves.userData.customFinish = true
     leaves.receiveShadow = true
     leaves.frustumCulled = false

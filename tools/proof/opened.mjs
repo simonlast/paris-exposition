@@ -33,6 +33,8 @@ try {
   page.on('pageerror', (e) => console.error(e.message))
   await page.goto(site, { waitUntil: 'commit' })
   await page.waitForSelector('#poster.ready')
+  // Until then the pictures of the view all round hang before the scene.
+  await page.waitForSelector('#outlook', { state: 'detached' })
   await page.click('#poster')
   await page.waitForTimeout(3000)
   const cast = await page.context().newCDPSession(page)

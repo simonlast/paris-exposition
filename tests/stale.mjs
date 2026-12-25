@@ -36,7 +36,13 @@ try {
   })
   await page.goto(url)
   const opened = await Promise.race([
-    page.waitForSelector('#poster.ready', { timeout: 300000 }).then(() => true),
+    page
+      .waitForFunction(
+        () => document.querySelector('#poster.ready') && !document.querySelector('#outlook'),
+        null,
+        { timeout: 300000 },
+      )
+      .then(() => true),
     page
       .waitForFunction(() => /Unable to start/.test(document.body.innerText), null, { timeout: 300000 })
       .then(() => false),
