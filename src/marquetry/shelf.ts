@@ -196,7 +196,7 @@ function later() {
 }
 
 /** The one of this site. None where the browser has no such files or another tab holds them. */
-export async function openShelf(name: string): Promise<Shelf | undefined> {
+export async function openShelf(name: string, most?: number): Promise<Shelf | undefined> {
   type Sync = FileSystemFileHandle & { createSyncAccessHandle(): Promise<Handle & { close(): void }> }
   const open: { close(): void }[] = []
   try {
@@ -211,7 +211,7 @@ export async function openShelf(name: string): Promise<Shelf | undefined> {
         return handle
       }),
     )
-    const one = shelf(parts, list, undefined, 16e6, later())
+    const one = shelf(parts, list, most, 16e6, later())
     // Whoever leaves early loses a second of it at most.
     setInterval(one.settle, 1000)
     return one

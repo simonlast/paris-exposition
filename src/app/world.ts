@@ -83,6 +83,8 @@ import streets from '../baked/streets.json' with { type: 'json' }
 import { owned } from '../marquetry/handed.ts'
 import { keepPictures } from '../renderer/keep'
 import { lateShapes } from '../renderer/late'
+import type { Card } from '../marquetry/gl'
+import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
 import { expectPictures, openSmall } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
@@ -133,6 +135,17 @@ export async function world(
   // Someone who looks about in pictures meanwhile: which way, and whether they want to go.
   meanwhile?: { view: () => View; goes: () => boolean },
 ) {
+  // On a slow line it can take minutes until all is as fine as the eye can tell. Whoever stays looks
+  // about in pictures of it meanwhile. Whoever wants to go further than they reach has waited long
+  // enough after a few seconds, and what is still missing comes as they walk.
+  const hurries = (since: number) => !!meanwhile?.goes() && performance.now() - since > 4000
+  const unlessGone = async (coming: unknown) => {
+    const begun = performance.now()
+    let there = false
+    const ends = Promise.resolve(coming).then(() => void (there = true))
+    while (!there && !hurries(begun))
+      await Promise.race([ends, new Promise((done) => setTimeout(done, 100))])
+  }
   // Creating the renderer blocks this thread. Give the workers a head start.
   const iron = beginIron()
   beginBeforehand()
@@ -165,6 +178,7 @@ export async function world(
     loadReliefs(),
     again(loadCloth),
   ])
+  const ground = begins.then(([finishes]) => there('ground', finishes.groundMaps.bring()))
   const carved = loadSculpture(opening, lightStatues)
   const behind = <R>(get: () => Promise<R>) => begins.then(get)
   // What the view from the entrance needs is known, and comes in one file.
@@ -175,7 +189,8 @@ export async function world(
     if (!core || !pieces.length) return
     const first = unzipBeside(pieces[0])
     const view = fromTheGate ? firstView : undefined
-    const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists)
+    const free = Promise.all([first, fair, volumes])
+    const apart = readingApart(pieces, first, view, byWebGPU && !probe?.lists, free)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
     if (opening && !view)
@@ -187,7 +202,7 @@ export async function world(
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : apart.opened), {
       reads: apart.reads,
     })
-    return { ...library, steps: apart.steps, ahead: apart.ahead }
+    return { ...library, known: apart.known, came: apart.came, ahead: apart.ahead }
   })
   // Anywhere else a room may be in view whose light comes last at the gate, so it comes with the rest.
   const [lightNear, lightFar] = bounceParts
@@ -204,14 +219,16 @@ export async function world(
     return map
   }
   const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadLight()]))
-  if (fromTheGate) expectPictures(firstPictures, Promise.all([opened, volumes]))
+  // Shapes go first: a picture shows blurred until all of it is there, but a wall not at all.
+  if (fromTheGate) expectPictures(firstPictures, Promise.all([opened.then((all) => all?.came), volumes]))
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
-  for (const one of [growing, begins, fair, carved, opened, volumes]) one.catch(() => {})
+  for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const over = byWebGPU ? await openCard(canvas) : undefined
   if (probe) probe.over = over
   sendBy(over?.idle)
+  if ((over?.gl.getExtension('MARQUETRY_card') as Card | null)?.blocks) keepBlocks()
   const renderer = new T.WebGLRenderer({
     canvas,
     context: over?.gl,
@@ -422,7 +439,7 @@ export async function world(
       refined = joined.refine(cut, first).finally(() => workers?.end())
       if (first) await refined
       // While shaders are made, the shapes of the first view go to the card.
-      void library?.steps.then(joined.bring).then(() => probe?.mark?.('shapes of the first view'))
+      void library?.known.then(joined.bring).then(() => probe?.mark?.('shapes of the first view'))
     }
   }
   await turn()
@@ -451,7 +468,8 @@ export async function world(
   }
   // What each part of the wait was for.
   void over?.prepared.then(() => probe?.mark?.('ways to draw made'))
-  await sharp
+  await ground
+  await unlessGone(sharp)
   probe?.mark?.('sharp pictures there')
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
@@ -949,11 +967,11 @@ export async function world(
     // Half a minute is enough for the last fine steps. On a slow line walls and towers may still be
     // missing then, and whoever looks about in the pictures of it meanwhile is better off there.
     const begun = performance.now()
-    const late = () => {
+    const broken = () => {
       const told = joined?.told()
-      const broken = !!meanwhile && (!told || told.rough > 0.02 * told.seen)
-      return performance.now() - begun > (broken ? 300_000 : 30_000)
+      return !told || told.rough > 0.02 * told.seen
     }
+    const late = () => performance.now() - begun > (meanwhile && broken() ? 300_000 : 30_000)
     const wait = async (stage: string, on: (n: number) => boolean, from = () => opening) => {
       probe?.begin(stage)
       let n = 0
@@ -967,11 +985,12 @@ export async function world(
     }
     joined?.unseen(true)
     await wait('first pictures', (n) => n < answers)
-    await wait('first view', plain)
+    await wait('first view', () => plain() && (broken() || !hurries(begun)))
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () => !meanwhile?.goes() && (plain() || !joined?.surrounded())
     await wait('surroundings', all, meanwhile?.view)
     joined?.unseen(false)
+    kept?.walked()
     aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
