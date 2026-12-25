@@ -1,7 +1,7 @@
 ---
-seen: 2026-12-23T06:09Z
+seen: 2026-12-25T01:40Z
 expect: 6
-why: The relief was carved again after this judging. Tall trees behind the wall are the main step.
+why: The neighbour and the pale wall at the left are built. The relief was carved again after this judging.
 ---
 
 # The last gateway of the main gate
@@ -16,13 +16,15 @@ It is the last gateway of the east side. Taken for the first one from the river,
 
 The low fence and the stall for postcards stand on the pavement again, as in the photographs.
 
+The neighbour at the left is the Pavillon de l'Élégance: the wing round its side door, with an open loggia over a solid parapet. This photograph and one of the ministry (00159555, link only) were solved together. They put the building 2 m further west than the plan. In front of it a pale wall with narrow slots under its coping closes the fair as far as the Petit Palais.
+
 The sharper print also shows what stands round the camera: two cedars on the lawn, and boxes clipped into turned shapes behind a wooden fence. They are there since release 41.
 
 ## What still differs
 
 - The near arm of the last woman in the relief stops at the sleeve, as far as this one plate shows it.
-- Tall trees should rise nearly to the tops of the pillars. Ours are low, bright clumps on the cornice.
-- The neighbour at the left is another building. The photograph has a balcony, deep openings and signs.
+- The trees are nearly bare in the photograph. Ours are in leaf and hide part of the loggia.
+- Two bills hang on the pale wall. They cannot be read, so they are left out.
 
 ## Must not be lost
 

@@ -105,8 +105,8 @@ export const runs = {
   'Fence behind the club': [
     [129, -218.9],
     [126.4, -221.1],
-    // Plan VI runs on to (65.5, -196). Our plot 63b still stands in the way there.
-    [86, -204.4],
+    // Plan VI runs on to (65.5, -196), where it meets the pale wall of the main gate.
+    [67.3, -197.1],
   ],
   // West side, along the avenue Victor-Emmanuel III, plan VII.
   // The boards start at the wall of the Grand Palais.
@@ -191,6 +191,20 @@ export const runs = {
   ],
 } as const satisfies Record<string, readonly Point[]>
 export type FenceRun = keyof typeof runs
+// The pale wall from there to the last gateway of the Porte d'Honneur, plan VII. It bends
+// round the corner of the Petit Palais.
+export const gardenWall: readonly Point[] = [
+  [67.3, -197.1],
+  [61.6, -196.9],
+  [59.1, -196.1],
+  [57.2, -195.6],
+  [55.2, -195.3],
+  [52.9, -195.1],
+  [49.8, -195.2],
+  [47.5, -195.5],
+  [46.3, -195.8],
+  [35.7, -195.8],
+]
 export const fenceRuns = Object.keys(runs) as FenceRun[]
 
 // Straight lengths of the far banks. One stretch of boards is drawn over and over.
@@ -246,10 +260,16 @@ export const copies = reaches.flatMap(([[x, z], [X, Z]]) => {
 })
 
 export function fenceHit(x: number, z: number, pad: number) {
-  if (Math.abs(x) < 60 || (x > -240 && ((z < 220 && z > 74) || (z < 38 && z > -91)))) return false
+  const walled = x > 36 && x < 68 && z > -199 && z < -193
+  if ((Math.abs(x) < 60 && !walled) || (x > -240 && ((z < 220 && z > 74) || (z < 38 && z > -91))))
+    return false
   if (x < -240 && z > -10 && z < 120) return false
   const lines: readonly (readonly Point[])[] =
-    x < -240 ? [...Object.values(runs), ...reaches] : Object.values(runs)
+    x < -240
+      ? [...Object.values(runs), ...reaches]
+      : walled
+        ? [runs['Fence behind the club'], gardenWall]
+        : Object.values(runs)
   for (const line of lines) {
     for (let i = 1; i < line.length; i++) {
       const [a, b] = line[i - 1],

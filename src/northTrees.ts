@@ -41,6 +41,9 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 55.3, z: -159.4, as: { height: 17, width: 0.42, exact: true } },
   // The kiosk of the Nacrolaque was built round this one. Its limbs part above the ovals (00159555).
   { x: 37.2, z: -173.3, as: { height: 22, width: 0.8, exact: true, seen: true } },
+  // Behind the last gateway. CNAM-III-5 shows its bare twigs over the wing of the Élégance and
+  // the loggia clear below them, the air photograph a high crown.
+  { x: 35, z: -183.4, as: { height: 20, width: 0.6, high: true } },
   // Beside L'Illustration, clear of its roof as in the colour plate.
   { x: 40.3, z: -157.9, as: { height: 23, width: 0.55 } },
   // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
@@ -168,7 +171,11 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: -166.7, z: -65.7, as: { height: 14.6, width: 0.76, high: true } },
   // Before the Halte-relais. A45626S has no trunk where the plan's ring stands, so it
   // is just past the right edge; the young one is thin, and plate II-51 sees the lattice clear.
-  { x: -146.5, z: -137.6, as: { x: -147.2, z: -137.4, height: 14.6, width: 0.74, high: true, exact: true } },
+  {
+    x: -146.5,
+    z: -137.6,
+    as: { x: -147.2, z: -137.4, height: 14.6, width: 0.74, high: true, exact: true },
+  },
   { x: -143.4, z: -167.7, as: { height: 14.8, width: 0.78, high: true } },
   // By the ministry's photograph of the Swiss house.
   { x: -182.5, z: -63.8, as: { x: -182.7, z: -62.8, height: 14.2, width: 0.72, high: true } },
