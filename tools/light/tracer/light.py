@@ -149,9 +149,9 @@ def fresh(n):
 fresh.turn = 0
 
 
-def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None):
+def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None, placed=None):
     """Light on points `P` that face `N`. `thin` says how much of what falls on the back shows in front:
-    three colours a point, nothing for what is solid.
+    three colours a point, nothing for what is solid. Points that are `placed` lie in the open already.
 
     Gives the means of sky, sun by itself and sun thrown back, and how far each strays by chance.
     """
@@ -161,7 +161,9 @@ def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None)
     fresh.turn = seed * 1_000_003
     P, N, thin = mi.Point3f(P.T.astype('f4')), mi.Normal3f(N.T.astype('f4')), mi.Color3f(thin.T.astype('f4'))
     leaf = dr.max(thin) > 0
-    P = at_surface(at, P, N, ~leaf)
+    placed = dr.zeros(mi.Bool, n) if placed is None else mi.Bool(placed)
+    P = at_surface(at, P, N, ~leaf & ~placed)
+    clear = dr.select(leaf, 0.012, dr.select(placed, 0.0005, 0.003))
     total = [np.zeros((n, 3), 'f8') for _ in range(3)]
     square = [np.zeros(n, 'f8') for _ in range(3)]
     moments = np.zeros((n, 2, 4, 3), 'f8') if basis else None
@@ -179,7 +181,7 @@ def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None)
         frame = mi.Frame3f(m)
         local = mi.warp.square_to_cosine_hemisphere(r)
         d = frame.to_world(local)
-        off = p + m * dr.select(two, 0.012, 0.003)
+        off = p + m * dr.gather(mi.Float, clear, who)
         sky, thrown = arriving(at, off, d)
         s = at.towards_sun(rng.next_2d())
         c = dr.dot(m, s)

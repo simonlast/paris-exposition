@@ -7,8 +7,8 @@ name: Trace the photographs
 #   [draw again]          Only the photographs in tools/light/plate/again.txt, without the shapes.
 #   [scene of photographs]  Only the shapes that throw shade and light in the trace.
 #                         tools/light/plate/drawn.txt names the run with the shapes, and then
-#                         line by line a run with drawings and one of its parts. A third number
-#                         is a run that has traced them before: only its faults are mended.
+#                         line by line a run with drawings and one of its parts. "mend" after
+#                         them mends the light there is, 0/4 takes the first of four shares.
 #   [trace photographs]   The trace, from those drawings. The files go to the bucket beside
 #                         the shapes. The artifact "plates" holds them and src/lightPlates.json,
 #                         which has to be committed.
@@ -85,14 +85,14 @@ jobs:
       - id: read
         run: |
           echo "scene=$(head -1 tools/light/plate/drawn.txt)" >> $GITHUB_OUTPUT
-          tail -n +2 tools/light/plate/drawn.txt | jq -Rnc '[inputs | split(" ") | {run: .[0], part: .[1], mend: (.[2] // "")}]' |
+          tail -n +2 tools/light/plate/drawn.txt | jq -Rnc '[inputs | split(" ") | {run: .[0], part: .[1], how: (.[2] // "")}]' |
             sed 's/^/parts=/' >> $GITHUB_OUTPUT
   trace:
     needs: parts
     strategy:
       fail-fast: false
       # Releases and the walk need machines too.
-      max-parallel: 16
+      max-parallel: 20
       matrix:
         include: ${{ fromJSON(needs.parts.outputs.parts) }}
     runs-on: ubuntu-latest
@@ -120,22 +120,20 @@ jobs:
           path: .test/plates
           run-id: ${{ matrix.run }}
           github-token: ${{ github.token }}
-      - if: matrix.mend
-        uses: actions/download-artifact@v8
-        with:
-          pattern: plates-part-*${{ matrix.part }}
-          merge-multiple: true
-          path: .test/before
-          run-id: ${{ matrix.mend }}
-          github-token: ${{ github.token }}
+      # What there is already, to mend it.
+      - if: matrix.how == 'mend'
+        run: python3 tools/light/plate/fetch.py && mkdir -p .test && mv public/light/plates .test/before && git checkout src/lightPlates.json
       # Those of the repository would replace what another part has just traced.
-      - run: rm -f public/light/plates/*.webp
-      - run: python3 tools/light/tracer/photo.py .test/plates --drawn ${{ matrix.mend && '--mend=.test/before/public/light/plates' || '' }} ${{ contains(github.event.head_commit.message, '[only again]') && '--again' || '' }}
+      - run: mkdir -p public/light/plates && rm -f public/light/plates/*.webp
+      - run: |
+          python3 tools/light/tracer/photo.py .test/plates --drawn \
+            ${{ matrix.how == 'mend' && '--mend=.test/before' || '' }} ${{ contains(matrix.how, '/') && format('--slice={0}', matrix.how) || '' }} \
+            ${{ contains(github.event.head_commit.message, '[only again]') && '--again' || '' }}
       # What was done counts even if one photograph failed.
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: plates-part-${{ matrix.run }}-${{ matrix.part }}
+          name: plates-part-${{ matrix.run }}-${{ matrix.part }}${{ contains(matrix.how, '/') && format('-{0}', strategy.job-index) || '' }}
           path: |
             public/light/plates
             src/lightPlates.json

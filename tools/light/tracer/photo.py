@@ -4,8 +4,8 @@
     node tools/light/plate/draw.mjs <folder> <id> …           what the page sees from each place
     python3 tools/light/tracer/photo.py <folder> <id> …       writes public/light/plates
         [--rays=96] [--out=<folder>] [--raw], or --drawn for all in the folder,
-        with --again only those of tools/light/plate/again.txt
-        [--mend=<folder>]  only what the first version put under a second skin
+        with --again only those of tools/light/plate/again.txt, with --slice=0/4 a quarter
+        [--mend=<folder>]  only the dots that it first left inside a wall
 
 Rays start from what the page draws, at the place and with the facing it has there. What a leaf, a wall
 or a pane does with light is told in finish.py, and Open Image Denoise takes the last grain out.
@@ -91,9 +91,11 @@ def dots(page, at):
     N[solid_] -= way[solid_] * np.maximum(0, c[solid_] + 0.02)[:, None]
     N /= np.maximum(np.linalg.norm(N, axis=1), 1e-6)[:, None]
     through = leaf[:, None] * np.float32(finish.LEAVES) + (cloth * np.array(finish.cloth(paint)))[:, None]
-    # Where the export has a skin a little before the one of the page, that is what the eye sees.
-    outer = same & solid_ & (t < far) & (far - t < 0.06)
-    return page.at + way * np.where(outer, t, far)[:, None], N, through, leaf
+    # The start is where the eye meets the export, so nothing can lie before it. Depth from the page
+    # is a few centimetres off on the thin sides of frames and steps, and there it lay in the wall.
+    met = same & ~leaf & (np.abs(far - t) < 0.06 + 0.004 * far)
+    # A little towards the eye there is always room, even in the joint between two frames.
+    return page.at + way * np.where(met, t - 0.004, far)[:, None], N, through, leaf, met
 
 
 def denoise(light_, paint, N):
@@ -121,14 +123,15 @@ def told(folder, ID):
     return [2 ** (read(k) / 255 * 9 - 8) for k in ('sky', 'sun')]
 
 
-def misplaced(page, at, P, N, leaf):
-    """Dots that the first version of this tracer left under a second skin."""
-    was = mi.Point3f((page.at + page.way.reshape(-1, 3) * page.far.reshape(-1, 1)).T.astype('f4'))
-    n, active = mi.Normal3f(N.T.astype('f4')), mi.Bool(~leaf)
-    si = at.solid.ray_intersect(mi.Ray3f(was, n), mi.RayFlags.Minimal, coherent=False, active=active)
-    was = dr.select(active & si.is_valid() & (si.t < 0.3) & (dr.dot(si.n, n) > 0.7), was + n * si.t, was)
-    now = light.at_surface(at, mi.Point3f(P.T.astype('f4')), n, active)
-    return ~leaf & (np.array(dr.norm(now - was)) > 0.002)
+def misplaced(page, at, P, N, leaf, met):
+    """Dots that this tracer first left inside a wall, and those beside them, which cleaning darkened."""
+    far, told_ = page.far.ravel(), (page.facing.reshape(-1, 3) ** 2).sum(1) > 0.5
+    t = np.linalg.norm(P - page.at, axis=1) + 0.004 * met
+    was = np.where((told_ & (t < far))[:, None], page.at + page.way.reshape(-1, 3) * t[:, None], page.at + page.way.reshape(-1, 3) * far[:, None])
+    was = mi.Point3f(was.T.astype('f4'))
+    now = light.at_surface(at, was, mi.Normal3f(N.T.astype('f4')), mi.Bool(~leaf))
+    wrong = met & ((np.array(dr.norm(now - was)) > 0.002) | (~told_ & (t < far - 0.002)))
+    return cv2.dilate(wrong.reshape(page.H, page.W).astype('u1'), np.ones((3, 3), 'u1')).ravel() > 0
 
 
 def trace(folder, ID, view, rays, out):
@@ -136,18 +139,18 @@ def trace(folder, ID, view, rays, out):
     page = Drawn(folder, ID, view)
     solid, panes, store = fair.load(view['at'])
     at = light.Place(solid, panes, store, sky(view['sun'], view['cloud']), view['sun'], np.radians(0.27 + 8 * view['cloud'] ** 6))
-    P, N, through, leaf = dots(page, at)
+    P, N, through, leaf, met = dots(page, at)
     ask = page.seen.ravel() & (page.mark.ravel() != -2)
     before = option('mend', '')
     if before and not os.path.exists(f'{before}/{ID}-sky.webp'):
-        before = ''
+        return print(ID, 'has no light to mend', flush=True)
     if before:
         had = told(before, ID)
-        ask &= misplaced(page, at, P, N, leaf)
+        ask &= misplaced(page, at, P, N, leaf, met)
         if not ask.any():
             return save(out, ID, page, *had)
     opened = time.time() - start
-    got = light.gather(at, P[ask], N[ask], through[ask], rays)
+    got = light.gather(at, P[ask], N[ask], through[ask], rays, placed=met[ask])
     whole = []
     if before:
         # Around what is new the old light stays, so that cleaning has its neighbours.
@@ -179,6 +182,9 @@ if __name__ == '__main__':
         if '--again' in sys.argv:
             named = open('tools/light/plate/again.txt').read().split()
             ids = [i for i in ids if i in named]
+        # Some of many, shared out so that each machine gets easy and hard ones.
+        k, n = map(int, option('slice', '0/1').split('/'))
+        ids = ids[k::n]
     out, lost = option('out', 'public/light/plates'), []
     os.makedirs(out, exist_ok=True)
     views = json.loads(subprocess.check_output(['node', 'tools/light/plate/views.mjs', *ids]))
