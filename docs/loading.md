@@ -12,6 +12,8 @@ Meanwhile `promenade()` in [district.ts](../src/places/district.ts) builds the b
 
 Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphics card, so judge by the "Performance on a Mac GPU" workflow.
 
+The page itself names the scripts, helpers and shaders that every visit needs, so that they come side by side ([startsWith.mjs](../tools/startsWith.mjs)). A new worker or a new file that the opening always asks for goes into its list. Otherwise a first visitor waits for it alone.
+
 ## Adding pictures and shapes
 
 New detail should not make anyone wait at the main gate. For pictures this happens by itself:

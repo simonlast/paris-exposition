@@ -1,10 +1,16 @@
+// A finished page has asked before its scripts arrived (tools/startsWith.mjs).
+declare global {
+  var live: Promise<Response> | undefined
+}
+const asked: typeof fetch = (...request) => globalThis.live ?? fetch(...request)
+
 // The host keeps this page for four hours, so an address someone has used
 // before can open an old release. Ask which one is live, past every cache,
 // and return the address of that release if this is not it.
 export async function newerPage(
   mine = import.meta.env?.VITE_BUILD?.slice(0, 12),
   here = location.href,
-  ask: typeof fetch = fetch,
+  ask: typeof fetch = asked,
 ) {
   if (!mine) return
   const url = new URL(here)
