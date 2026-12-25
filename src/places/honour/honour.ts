@@ -2,6 +2,7 @@ import { Color } from 'three'
 import { honourGate, honourWidth } from '../../world/model.ts'
 import { both, finish, group, relief } from '../../kit/kit.ts'
 import { core, finial, head, plinth, pylon, reeded, shaft } from './pylon.ts'
+import { lightKept } from '../../light/name.ts'
 import { fountains, frame, sidesLight } from './screen.ts'
 import { booth, door, doorway, hatchFrame, lastDoor, niche, panelGround, panels } from './door.ts'
 import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './gates.ts'
@@ -13,16 +14,17 @@ import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './gates.
 // The sunlit ribs are hardly brighter than flat faces, so it was matt: no silver, no shine.
 const staff = 0xe2e5e7,
   silver = 0xdee2e4,
-  // Floors of slots and grooves, which see about a third of the sky.
-  deep = 0x94989b,
+  // Floors of slots and grooves see about a third of the sky. Light that is kept by the surfaces
+  // knows that, and only without it the paint has to be darker.
+  deep = lightKept ? staff : 0x94989b,
   // Hairlines and gaps under the scrolls of the heads, nearly black in A47920.
   black = 0x56595b,
   foot = 0xb9bab8,
   // The folds of the door walls are shallow and show as soft lines in A46338S.
-  fold = 0xa6aaac,
+  fold = lightKept ? staff : 0xa6aaac,
   iron = 0x4d473c,
   glassy = 0xe6d9b8
-const shaded = new Color(silver).multiplyScalar(sidesLight).getHex()
+const shaded = lightKept ? silver : new Color(silver).multiplyScalar(sidesLight).getHex()
 const { inner, pitch, run } = honourGate
 
 export const honour = () => finish('coat', gate)
