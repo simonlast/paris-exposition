@@ -1385,6 +1385,82 @@ export function beyond({ index, first, count, step, stand, like }: Clusters, pos
 }
 
 /**
+ * The same shape, with no piece that has more vertices than `most(corners)` allows. Those that have
+ * are halved across their longest side, and both halves belong to the same step, so nothing opens
+ * between them.
+ */
+export function within(
+  shape: Clusters,
+  position: Float32Array,
+  most: (corners: number) => number,
+): Clusters {
+  const { index, first, count } = shape
+  const wide = (corners: Uint32Array) => new Set(corners).size > most(corners.length)
+  const pieces = Array.from(first, (at, i) => index.subarray(at, at + count[i]))
+  if (!pieces.some(wide)) return shape
+  const p = new Float32Array(position.length + shape.stand.length)
+  p.set(position)
+  p.set(shape.stand, position.length)
+  const halve = (corners: Uint32Array): Uint32Array[] => {
+    const many = corners.length / 3
+    if (many < 2 || !wide(corners)) return [corners]
+    const middle = (t: number, k: number) =>
+      p[3 * corners[3 * t] + k] + p[3 * corners[3 * t + 1] + k] + p[3 * corners[3 * t + 2] + k]
+    const order = Array.from({ length: many }, (_, t) => t)
+    const long = [0, 1, 2].map((k) => {
+      const at = order.map((t) => middle(t, k))
+      return Math.max(...at) - Math.min(...at)
+    })
+    const k = long.indexOf(Math.max(...long))
+    order.sort((a, b) => middle(a, k) - middle(b, k))
+    // As they came, for those that share an edge follow each other.
+    return [order.slice(0, many >> 1), order.slice(many >> 1)].flatMap((half) =>
+      halve(
+        Uint32Array.from(
+          half.sort((a, b) => a - b).flatMap((t) => [...corners.subarray(3 * t, 3 * t + 3)]),
+        ),
+      ),
+    )
+  }
+  const halves = pieces.map(halve)
+  const parts = halves.flat()
+  // The numbers that each piece has now.
+  let next = 0
+  const now = halves.map((some) => some.map(() => next++))
+  const old = halves.flatMap((some, i) => some.map(() => i))
+  const from: number[] = []
+  const begin = new Uint32Array(shape.begin.length)
+  for (let s = 0; s + 1 < begin.length; s++) {
+    for (const i of shape.from.subarray(shape.begin[s], shape.begin[s + 1])) from.push(...now[i])
+    begin[s + 1] = from.length
+  }
+  const out: Clusters = {
+    ...shape,
+    index: new Uint32Array(index.length),
+    first: new Uint32Array(parts.length),
+    count: Uint32Array.from(parts, ({ length }) => length),
+    ball: Float32Array.from(
+      parts.flatMap((part, i) =>
+        halves[old[i]].length > 1
+          ? ballOf(part, p)
+          : [...shape.ball.subarray(4 * old[i], 4 * old[i] + 4)],
+      ),
+    ),
+    step: Int32Array.from(old, (i) => shape.step[i]),
+    begin,
+    from: Uint32Array.from(from),
+    top: Uint32Array.from(Array.from(shape.top).flatMap((i) => now[i])),
+  }
+  let at = 0
+  parts.forEach((part, i) => {
+    out.index.set(part, at)
+    out.first[i] = at
+    at += part.length
+  })
+  return out
+}
+
+/**
  * Every piece with vertices of its own, so that it can be kept or dropped alone:
  * where they come from, where those of each piece begin, and the corners by them.
  */

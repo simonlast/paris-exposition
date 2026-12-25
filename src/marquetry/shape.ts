@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { beyond, clusters, loose, ofTheirOwn, ready as cutter, fewest } from './cut.ts'
+import { beyond, clusters, fewest, loose, ofTheirOwn, ready as cutter, within } from './cut.ts'
 import { lenient, measured } from './measure.ts'
 import { writePieces, type Grain } from './file.ts'
-import type { Layout } from './sheet.ts'
+import { across as row, type Layout } from './sheet.ts'
 import { whereOf } from './apart.ts'
 
 const ready = Promise.all([cutter, MeshoptEncoder.ready])
@@ -151,7 +151,13 @@ export async function cutShape({
   if (measures) measured(shape, position, extra, size, shades)
   // In a mass of leaves one that is a little off is hard to find.
   else if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= lenient
-  const own = ofTheirOwn(shape)
+  // A piece lies in one row of the store on the card, vertices and corners (`texelsOf` in store.ts).
+  // One that is longer needs two free rows side by side, for which hundreds of others had to go.
+  // Going two by two, a piece has up to twice the corners (pairs.ts).
+  const parts = within(shape, position, (corners) =>
+    Math.floor((row - Math.ceil(corners / 4)) / layout.texels),
+  )
+  const own = ofTheirOwn(parts)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))
   const stride = 16 * layout.texels
@@ -200,7 +206,7 @@ export async function cutShape({
       }
     })
   }
-  return writePieces(shape, own, rows, stride, MeshoptEncoder, grains)
+  return writePieces(parts, own, rows, stride, MeshoptEncoder, grains)
 }
 // Places keep to an eighth of a millimetre in the scene or a few thousandths of a small shape,
 // pictures slide by no more, and directions keep to a thirtieth of a degree. That is half a
