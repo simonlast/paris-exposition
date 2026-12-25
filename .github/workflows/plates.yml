@@ -91,11 +91,11 @@ jobs:
     strategy:
       fail-fast: false
       # Releases and the walk need machines too.
-      max-parallel: 9
+      max-parallel: 10
       matrix:
         part: ${{ fromJSON(needs.parts.outputs.parts) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v6
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
