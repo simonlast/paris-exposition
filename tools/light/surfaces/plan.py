@@ -1,11 +1,15 @@
-"""Chooses the points whose light the surfaces of a place keep.
+"""Chooses the points whose light the surfaces of a square keep.
 
     HAND=<shapes> ONLY=<x,z,x,z> node tools/makeLibrary.mjs
-    python3 tools/light/surfaces/plan.py <shapes> <eyes.npy> <folder>
+    python3 tools/light/surfaces/eyes.py ... and layout.py ...      once for the whole fair
+    python3 tools/light/surfaces/plan.py <layout> <folder> [--square=<x>,<z>,<side>]
 
 Writes `points.npz` for trace.py, and `plan.pkl` for pack.py, which says what each point is for. Every patch
 of every copy is asked once, as finely as that copy needs it. Tiles are asked at each level by themselves.
+Whatever has its middle in the square is the square's own. Tiles beside those are asked as well, so that a
+picture has no seam where two squares meet.
 """
+import os
 import pickle
 import sys
 import time
@@ -15,18 +19,45 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt
 from scipy.spatial import cKDTree
 
-from demand import LEAST, TILE, Shape
+from demand import LEAST, TILE
+from layout import Layout
 from samples import PATCH, STEP, numbers_of
-from shapes import moved, shapes, turned
-
-MARK = np.array([.31, .47, .73])
+from shapes import moved, turned
 
 
-def copy_points(shape, copy, out):
-    """Points for the samples of a copy. Returns the level that each patch is asked at."""
-    wants = shape.patch_wants(copy)
+class Square:
+    """A part of the ground, or all of it. squares.py tells which there are. The last one of a fair is what
+    lies round all others, told as `round:<x>,<z>,<side>`."""
+
+    def __init__(self, told):
+        self.low, self.high, self.round = np.full(2, -np.inf), np.full(2, np.inf), bool(told) and told.startswith('round:')
+        if told:
+            x, z, side = map(float, told.removeprefix('round:').split(','))
+            self.low = np.array([x, z])
+            self.high = self.low + side
+
+    def has(self, p):
+        q = p[..., [0, 2]]
+        return ((q >= self.low) & (q < self.high)).all(-1) != self.round
+
+    def far(self, p):
+        """How far places are from it, in metres."""
+        q = p[..., [0, 2]]
+        if self.round:
+            return np.zeros(q.shape[:-1])
+        return np.linalg.norm(np.maximum(np.maximum(self.low - q, q - self.high), 0), axis=-1)
+
+
+# A patch that is another square's.
+NONE = 9
+
+
+def copy_points(shape, copy, own, out):
+    """Points for the samples of a copy. Returns the level that each of its own patches is asked at."""
+    wants = np.full(shape.patches, NONE)
+    wants[own] = shape.patch_wants(copy, own)
     M = shape.M[copy]
-    for level in np.unique(wants):
+    for level in np.unique(wants[own]):
         if level not in shape.cache:
             many, p, w = shape.looks(level)
             shape.cache[level] = many, np.append(0, np.cumsum(many)), p, w
@@ -55,13 +86,14 @@ def grid_of(p, ways, ok):
     return grid.astype('f4')
 
 
-def tile_points(shape, copy, out):
-    """Points for the pictures of a copy. Returns its tiles: face, level, x, y, and spots along both. And the
-    numbers of its faces."""
+def tile_points(shape, copy, square, out):
+    """Points for the pictures of a copy. Returns its tiles: face, level, x, y, spots along both, and whether
+    they are the square's own. And the numbers of its faces."""
     M, tiles, numbers = shape.M[copy], [], {}
-    for face, unit, spots, fine, wants in shape.pictures(copy):
+    for face, unit, spots, fine, wants in shape.pictures(copy, square):
         f = shape.faces[face]
         way = turned(M, (f['m'] * shape.size)[None])[0]
+        parents = set()
         for level in range(5 - fine):
             if spots.max() < LEAST * 2**level:
                 break
@@ -72,25 +104,36 @@ def tile_points(shape, copy, out):
                 names = sorted(set(zip((x >> level).tolist(), (y >> level).tolist())))
             if not names:
                 continue
+            step = unit * 2**level
+            places = np.minimum((np.array(names) + .5) * TILE, spots / 2**level) * step + f['lo']
+            inside = square.has(moved(M, shape.place(f, places) / shape.size))
+            own = {name for name, yes in zip(names, inside) if yes}
+            # Beside them, and below them those that they are mixed from.
+            use = own | parents | {(x + i, y + j) for x, y in own for i in (-1, 0, 1) for j in (-1, 0, 1)}
+            parents = {(x >> 1, y >> 1) for x, y in own}
+            names = [name for name in names if name in use]
+            if not names:
+                continue
             # Whether a coarser picture lies under this one.
             coarser = int(level + 1 < 5 - fine and spots.max() >= LEAST * 2 ** (level + 1))
-            du, dv = f['u'] * unit[0] * 2**level, f['v'] * unit[1] * 2**level
+            # What is rolled out lies about its line.
+            du, dv = f['u'] * step[0] * (not f.get('rolled')), f['v'] * step[1]
             for (x, y), laid in zip(names, shape.tiles_at(face, unit, spots, level, names)):
                 if laid is None:
                     continue
                 w, h, p, ok, ways = laid
                 if ways is None:
-                    own = np.broadcast_to(way, (ok.sum(), 3))
+                    towards = np.broadcast_to(way, (ok.sum(), 3))
                 else:
                     # The edges of the sun are looked for on the surface itself.
                     ways = turned(M, ways.reshape(-1, 3) * shape.size).reshape(p.shape)
                     out.bent.append((len(out.frames), grid_of(moved(M, p.reshape(-1, 3) / shape.size).reshape(p.shape), ways, ok)))
                     p, ok, ways = p[:, :, :2], ok[..., :2], ways[:, :, :2]
-                    own = ways[ok]
-                out.add(moved(M, p[ok] / shape.size), own, ok.sum(-1).ravel())
-                corner = f['lo'][0] * f['u'] + f['lo'][1] * f['v'] + f['d'] * f['m'] + x * TILE * du + y * TILE * dv
+                    towards = ways[ok]
+                out.add(moved(M, p[ok] / shape.size), towards, ok.sum(-1).ravel())
+                corner = shape.place(f, f['lo'] + np.array([x, y]) * TILE * step)
                 at = moved(M, np.stack([corner, corner + du, corner + dv]) / shape.size)
-                tiles.append((int(face), level, x, y, w, h))
+                tiles.append((int(face), level, x, y, w, h, (x, y) in own))
                 out.frames.append(np.concatenate([at[0], at[1] - at[0], at[2] - at[0], way]))
                 out.begins.append((out.groups - w * h, w, h, fine + level, coarser))
                 if face not in numbers:
@@ -110,46 +153,51 @@ class Points:
         self.groups += len(many)
 
 
-def begin(eyes):
-    global TREE
-    TREE = cKDTree(np.load(eyes))
+def begin(home, told):
+    global TREE, HOME, SQUARE
+    TREE, HOME, SQUARE = cKDTree(np.load(f'{home}/eyes.npy')), Layout(home), Square(told)
 
 
-def ask(given):
+def ask(i):
     """All points for one shape, and what they are for."""
-    i, told = given
-    shape, out = Shape(told, TREE, np.random.default_rng(i)), Points()
-    shape.cache, copies = {}, []
-    for copy in range(len(shape.M)):
+    head = HOME.heads[i]
+    near = np.flatnonzero(SQUARE.far(head['middle']) <= head['wide'])
+    if not len(near):
+        return
+    shape, out, copies = None, Points(), []
+    for copy in near:
+        own = np.flatnonzero(SQUARE.has(moved(head['M'][copy], head['middles'])))
+        if not len(own) and not head['faces']:
+            continue
+        if not shape:
+            shape = HOME.shape(i, TREE)
+            shape.cache = {}
         before = out.groups
-        wants = copy_points(shape, copy, out)
-        copies.append((before, wants.astype('u1'), out.groups, *tile_points(shape, copy, out)))
-    M, low, high = shape.M, shape.low, shape.high
-    about = dict(
-        marks=told['marks'], many=shape.many, size=shape.size, low=low, high=high, kinds=shape.kinds, less=shape.less,
-        at=(shape.at / shape.size).astype('f4'), way=(shape.way * shape.size).astype('f4'), M=M.astype('f4'),
-        known=np.stack([moved(m, low + MARK * (high - low)) for m in M]).astype('f4'), faces=len(shape.faces), copies=copies,
-    )
-    about['bent'] = [corners_of(shape, f) for f in shape.faces[:shape.bent]]
-    blocks = np.concatenate(out.blocks)
-    return about, np.concatenate(out.P), np.concatenate(out.N), np.concatenate(out.many), out.frames, out.begins, blocks, out.bent
+        wants = copy_points(shape, copy, own, out)
+        middle = out.groups
+        tiles, numbers = tile_points(shape, copy, SQUARE, out)
+        if len(own) or any(t[-1] for t in tiles):
+            copies.append((int(copy), before, wants.astype('u1'), middle, tiles, numbers))
+        elif tiles:
+            raise ValueError('Tiles that are nobody\'s own')
+    if not copies:
+        return
+    about = dict(shape=i, copies=copies)
+    return about, *(np.concatenate(a) if a else np.zeros(some) for a, some in ((out.P, (0, 3)), (out.N, (0, 3)), (out.many, 0))), \
+        out.frames, out.begins, np.concatenate(out.blocks) if out.blocks else np.zeros((0, 4)), out.bent
 
 
-def corners_of(shape, face):
-    """What the page is told of the corners of a bent face: places as the shape has them, ways, and how far
-    round each lies."""
-    i, first = np.unique(shape.I[face['j']], return_index=True)
-    round_ = face['uv'][..., 0].ravel()[first] / face['wide'][0] if face['rolled'] else np.zeros(len(i))
-    # On a ring the end is the beginning.
-    return dict(place=shape.told['P'][i].astype('f4'), way=shape.told['N'][i], round=round_ % 1 if face['round'] else round_)
-
-
-def main(source, eyes, folder):
+def main(home, folder):
+    told = next((a.split('=')[1] for a in sys.argv if a.startswith('--square=')), None)
     start, plan, parts = time.time(), [], []
     groups, points, frames, begins, blocks, bent = 0, 0, [], [], [], []
-    with Pool(4, begin, [eyes]) as pool:
-        for i, (about, P, N, many, f, b, own, round_) in enumerate(pool.imap(ask, enumerate(shapes(source)))):
-            about['copies'] = [(a + groups, wants, b_ + groups, *rest) for a, wants, b_, *rest in about['copies']]
+    os.makedirs(folder, exist_ok=True)
+    with Pool(4, begin, [home, told]) as pool:
+        for got in pool.imap(ask, range(len(Layout(home).heads))):
+            if not got:
+                continue
+            about, P, N, many, f, b, own, round_ = got
+            about['copies'] = [(c, a + groups, wants, b_ + groups, *rest) for c, a, wants, b_, *rest in about['copies']]
             bent += [(a + len(frames), grid) for a, grid in round_]
             frames += f
             begins += [(a + groups, *rest) for a, *rest in b]
@@ -158,19 +206,18 @@ def main(source, eyes, folder):
             groups, points = groups + len(many), points + len(P)
             parts.append((P, N, many))
             plan.append(about)
-            if len(P) > 5e5:
-                print(about['marks'][0]['name'], len(about['copies']), 'copies', len(P) / 1e6, 'M points,', about['many'], 'samples,', about['faces'], 'faces')
-            if i % 200 == 199:
-                print(f'{time.time() - start:.0f} s: {i + 1} shapes, {points / 1e6:.2f} M points', flush=True)
+    if not points:
+        return print('Nothing stands there')
     P, N, many = (np.concatenate([p[k] for p in parts]) for k in range(3))
     np.savez(f'{folder}/points.npz', position=P, normal=N, many=many,
              frames=np.array(frames, 'f4').reshape(-1, 12), begins=np.array(begins, 'i8').reshape(-1, 5), blocks=np.concatenate(blocks),
              bent=np.array([a for a, _ in bent], 'i8'), grids=np.concatenate([g.reshape(-1, 6) for _, g in bent] or [np.zeros((0, 6), 'f4')]))
     pickle.dump(plan, open(f'{folder}/plan.pkl', 'wb'))
-    levels = np.bincount([b[3] for b in begins], minlength=5)
+    sizes = np.array([(b[1] * b[2], b[3]) for b in begins]).reshape(-1, 2)
     print(f'{time.time() - start:.0f} s: {len(plan)} shapes, {sum(len(s["copies"]) for s in plan)} copies,'
-          f' {len(P) / 1e6:.2f} M points for {groups / 1e6:.2f} M numbers, tiles of each fineness {levels.tolist()}')
+          f' {len(P) / 1e6:.2f} M points for {groups / 1e6:.2f} M numbers, tiles of each fineness'
+          f' {[f"{(sizes[:, 1] == e).sum()} with {sizes[sizes[:, 1] == e, 0].sum() / 1e6:.2f} M" for e in range(5)]}')
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4])
+    main(*[a for a in sys.argv[1:] if not a.startswith('--')])

@@ -1,6 +1,8 @@
-"""Packs traced light into the files that src/light/cells.ts reads.
+"""Packs the traced light of a square into cells as src/light/cells.ts reads them. join.py makes one of all.
 
-    python3 tools/light/surfaces/pack.py <folder> <public/light/surfaces/NAME>
+    python3 tools/light/surfaces/pack.py <layout> <folder>
+
+Writes `cells.bin`, and `part.pkl` with where each cell is, one number for each patch, and what the cells need.
 """
 import gzip
 import json
@@ -13,14 +15,14 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from demand import TILE
+from layout import Layout
 from samples import PATCH, STEP, means
+from shapes import moved
 
 LUMA = np.array([.2126, .7152, .0722], 'f4')
 # Side of the cells for each fineness, 5 cm to 80 cm a spot.
 SIDES = [8, 16, 32, 64, 256]
 PAGE = TILE + 1
-# Corners of bent faces in one part of a file.
-PART = 8000
 
 
 # ---- numbers
@@ -213,10 +215,10 @@ class Cells:
         return self.all.setdefault((fine, x, z), dict(words=[], tiles=[]))
 
 
-def main(folder, target):
+def main(home, folder):
     start, rng = time.time(), np.random.default_rng(3)
     say = lambda *a: print(f'{time.time() - start:.0f} s:', *a, flush=True)
-    plan = pickle.load(open(f'{folder}/plan.pkl', 'rb'))
+    plan, home = pickle.load(open(f'{folder}/plan.pkl', 'rb')), Layout(home)
     given, got = np.load(f'{folder}/points.npz'), dict(np.load(f'{folder}/light.npz'))
     begins, frames = given['begins'], given['frames']
     masks_, mask_of, to = np.load(f'{folder}/masks.npz'), {}, 0
@@ -233,16 +235,18 @@ def main(folder, target):
     # Samples of all copies in one go.
     first_point = np.append(0, np.cumsum(given['many'], dtype='i8'))
     N = given['normal']
-    who, copy_id, space = [], [], []
+    who, copy_id, space = [np.zeros(0, 'i8')], [np.zeros(0, 'i8')], [np.zeros(0)]
     number = 0
     for s in plan:
-        per = [np.diff(np.append(np.arange(0, s['many'], 4 ** l), s['many'])) for l in range(5)]
-        for (before, wants, middle, *_), less in zip(s['copies'], s['less']):
-            for level in np.unique(wants).tolist():
+        h = home.heads[s['shape']]
+        kinds = h['kinds'].astype(float)
+        per = [np.diff(np.append(np.arange(0, h['many'], 4 ** l), h['many'])) for l in range(5)]
+        for copy, before, wants, middle, *_ in s['copies']:
+            for level in np.unique(wants[wants < 5]).tolist():
                 each = PATCH // 4 ** level
                 words = np.flatnonzero(wants == level)[:, None] * each + np.arange(each)
                 n = int((words < len(per[level])).sum())
-                space.append(np.repeat(STEP * 2.**(s['kinds'][wants == level] + level + less), each)[(words < len(per[level])).ravel()])
+                space.append(np.repeat(STEP * 2.**(kinds[wants == level] + level + h['less'][copy]), each)[(words < len(per[level])).ravel()])
                 who.append(before + np.arange(n)), copy_id.append(np.full(n, number))
                 before += n
             assert before == middle
@@ -256,12 +260,15 @@ def main(folder, target):
     say(len(ids) / 1e6, 'M samples smoothed')
 
     # Pictures, each as one piece, however many tiles it has.
-    tile, pages = 0, {}
-    for si, s in enumerate(plan):
-        for ci, (*_, tiles, _) in enumerate(s['copies']):
+    tile, pages, ours = 0, {}, set()
+    for s in plan:
+        si = s['shape']
+        for ci, *_, tiles, numbers in s['copies']:
             groups = {}
-            for i, (face, level, x, y, w, h) in enumerate(tiles):
+            for i, (face, level, x, y, w, h, own) in enumerate(tiles):
                 groups.setdefault((face, level), []).append((tile + i, x, y, w, h))
+                if own:
+                    ours.add(tile + i)
             tile += len(tiles)
             # The coarsest first, as the finer ones are mixed from it where light changes slowly.
             under = {}
@@ -296,8 +303,8 @@ def main(folder, target):
                 a = filled(a, np.minimum(share, 1)).astype('f4')
                 if own.any():
                     a[..., :3], a[..., 3:6] = cleaned(a[..., :3], a[..., 3:6])
-                spots = np.ceil(s['copies'][ci][4][face][12] / 2 ** level - 1e-4)
-                if s['copies'][ci][4][face][:4].tolist() == [0, 0, 0, 1] and not xs and W == spots + 1:
+                spots = np.ceil(numbers[face][12] / 2 ** level - 1e-4)
+                if numbers[face][:4].tolist() == [0, 0, 0, 1] and not xs and W == spots + 1:
                     # A ring ends where it begins.
                     a[0] = a[-1] = (a[0] + a[-1]) / 2
                 under[face] = a, xs * TILE, ys * TILE
@@ -305,6 +312,8 @@ def main(folder, target):
                 if begins[some[0][0], 3] > 2 and max(W, H) < 6:
                     continue
                 for i, x, y, w, h in some:
+                    if i not in ours:
+                        continue
                     at = np.s_[(x - xs) * TILE:(x - xs) * TILE + w, (y - ys) * TILE:(y - ys) * TILE + h]
                     # What says no more than the coarser picture is left out, if no edge of the sun crosses it.
                     if share[at].max() < .1 or not seen[i] or not (own[at].any() or i in mask_of):
@@ -313,19 +322,17 @@ def main(folder, target):
     say(len(pages), 'tiles ready of', tile)
 
     # Into cells.
-    cells, copies, told, first = Cells(), 0, [], 0
-    base, block = [], 0
-    for si, s in enumerate(plan):
-        patches = -(-s['many'] // PATCH)
-        middles = means(s['at'], 4)
-        coarse = np.zeros((len(s['copies']), patches, 2), 'u4')
-        for ci, (before, wants, *_) in enumerate(s['copies']):
-            M = s['M'][ci].astype('f8')
-            stands = middles @ M[:3, :3] + M[3, :3]
-            by = {}
+    cells, coarse, block, shapes, faces_of = Cells(), [], 0, {}, {}
+    for s in plan:
+        h, si = home.heads[s['shape']], s['shape']
+        first, kinds = int(home.first[si]), h['kinds'].astype(int)
+        for ci, before, wants, _, _, numbers in s['copies']:
+            faces_of[si, first + ci] = numbers
+            stands = moved(h['M'][ci].astype('f8'), h['middles'])
+            by, words = {}, np.zeros((len(wants), 2), 'u4')
             for level in range(4):
                 each = PATCH // 4 ** level
-                many = -(-s['many'] // 4 ** level)
+                many = -(-h['many'] // 4 ** level)
                 for p in np.flatnonzero(wants == level):
                     n = min(each, many - p * each)
                     k = lies[before:before + n]
@@ -335,41 +342,31 @@ def main(folder, target):
                     from_ = level + coarser[block]
                     block += 1
                     while l < 4:
-                        if l < from_:
-                            a, l = means(a, 1), l + 1
-                            continue
-                        fine = int(np.clip(np.ceil(s['kinds'][p] + l + s['less'][ci] - 1e-6), 0, 4))
-                        by.setdefault((fine, l), []).append((p, a))
+                        if l >= from_:
+                            fine = int(np.clip(np.ceil(kinds[p] + l + h['less'][ci] - 1e-6), 0, 4))
+                            by.setdefault((fine, l), []).append((p, a))
                         a, l = means(a, 1), l + 1
-                    coarse[ci, p] = words_of(a[:, :3], a[:, 3:6], a[:, 6])[0]
+                    words[p] = words_of(a[:, :3], a[:, 3:6], a[:, 6])[0]
             p = np.flatnonzero(wants == 4)
             block += len(p)
             k = lies[before:before + len(p)]
-            coarse[ci, p] = words_of(E[k], V[k], sun[k])
+            words[p] = words_of(E[k], V[k], sun[k])
+            p = np.flatnonzero(wants < 5)
+            coarse.append((si, ci, p, words[p]))
             for (fine, level), some in by.items():
                 at = {}
                 for p, a in some:
                     x, z = np.floor(stands[p][[0, 2]] / SIDES[fine]).astype(int)
                     at.setdefault((fine, int(x), int(z)), []).append((p, a))
                 for name, those in at.items():
-                    cells.all.setdefault(name, dict(words=[], tiles=[]))['words'].append((si, copies + ci, level, those))
-        base.append(coarse)
-        runs_of = np.flatnonzero(np.diff(s['kinds'], prepend=-1))
-        many = np.diff(np.append(runs_of, patches))
-        told.append(dict(
-            marks=s['marks'], many=s['many'], size=np.round(s['size'], 6).tolist(), low=s['low'].tolist(), high=s['high'].tolist(),
-            faces=s['faces'], copies=len(s['copies']), kinds=np.stack([many, s['kinds'][runs_of]], 1).ravel().tolist(),
-        ))
-        s['first'] = copies
-        copies += len(s['copies'])
+                    cells.all.setdefault(name, dict(words=[], tiles=[]))['words'].append((si, first + ci, level, those))
     for i, (si, ci, face, level, x, y, a) in pages.items():
         f, (_, w, h, fine, _) = frames[i], begins[i]
         middle = f[:3] + f[3:6] * (w - 1) / 2 + f[6:9] * (h - 1) / 2
-        cells.at(int(fine), middle)['tiles'].append((i, si, plan[si]['first'] + ci, face, level, x, y, a))
+        cells.at(int(fine), middle)['tiles'].append((i, si, int(home.first[si]) + ci, face, level, x, y, a))
     say(len(cells.all), 'cells')
 
-    os.makedirs(target, exist_ok=True)
-    out, at, spans, shared = open(f'{target}/cells.bin', 'wb'), 0, [], set()
+    out, at, spans, shared, bent = open(f'{folder}/cells.bin', 'wb'), 0, [], set(), {}
     for name in sorted(cells.all):
         cell = cells.all[name]
         head = dict(places=[], words=[], faces=[], pages=0, masks=0, tiles=[], shared=[])
@@ -383,26 +380,30 @@ def main(folder, target):
             words.append(words_of(a[:, :3], a[:, 3:6], a[:, 6]).astype('<u4').tobytes())
             need.setdefault((si, level), set()).update(p.tolist())
         for (si, level), some in need.items():
-            s = plan[si]
-            if len(s['copies']) > 1:
+            h = home.heads[si]
+            if len(h['M']) > 1:
                 shared.add(si)
                 head['shared'].append([si, level])
                 continue
-            some = np.array(sorted(some))
-            for kind in np.unique(s['kinds'][some]):
-                p = some[s['kinds'][some] == kind]
-                k = np.concatenate([np.arange(q * PATCH, min((q + 1) * PATCH, s['many'])) for q in p])
+            if si not in shapes:
+                shape = home.shape(si)
+                shapes[si] = (shape.at / shape.size).astype('f4'), (shape.way * shape.size).astype('f4')
+            some, (lie, way) = np.array(sorted(some)), shapes[si]
+            for kind in np.unique(h['kinds'][some]):
+                p = some[h['kinds'][some] == kind]
+                k = np.concatenate([np.arange(q * PATCH, min((q + 1) * PATCH, h['many'])) for q in p])
                 # Patches are full but for the last, so means go patch by patch.
                 head['places'].append([si, level, runs(p), STEP * 2.**(int(kind) + level)])
-                places.append(places_bytes(s, means(s['at'][k], level), means(s['way'][k], level)))
+                places.append(places_bytes(h, means(lie[k], level), means(way[k], level)))
         numbers, faces = [], {}
         for one in cell['tiles']:
             faces.setdefault((one[1], one[2]), set()).add(one[3])
+            if one[3] < home.heads[one[1]]['bent']:
+                bent.setdefault(one[1], set()).add(one[3])
         for (si, copy), ids in faces.items():
             ids = sorted(ids)
             head['faces'].append([copy, ids])
-            known = plan[si]['copies'][copy - plan[si]['first']][4]
-            numbers.append(np.stack([known[k] for k in ids]).astype('<f4').tobytes())
+            numbers.append(np.stack([faces_of[si, copy][k] for k in ids]).astype('<f4').tobytes())
         laid, many = shelves([one[7].shape[:2] for one in cell['tiles']], PAGE)
         sheets = np.zeros((many, 2, PAGE, PAGE, 4), 'u1')
         edged = [one for one in cell['tiles'] if one[0] in mask_of]
@@ -424,46 +425,12 @@ def main(folder, target):
         head['pages'], head['masks'] = many, fours
         file = file_of(head, [*places, *words, *numbers, *[picture(p) for sheet in sheets for p in sheet], *[picture(np.moveaxis(m, 0, -1)) for m in masks.reshape(-1, 4, 4 * PAGE, 4 * PAGE)]])
         out.write(file)
-        spans.append([*name, 0, at, at + len(file)])
+        spans.append((*name, at, at + len(file)))
         at += len(file)
-    for si in sorted(shared):
-        s = plan[si]
-        file = file_of({}, [places_bytes(s, means(s['at'], l), means(s['way'], l)) for l in range(4)])
-        out.write(file)
-        told[si]['shared'] = [0, at, at + len(file)]
-        at += len(file)
-    # The corners of bent faces, in parts that the page fetches as it comes near.
-    bent, near_by = 0, {}
-    for cell in cells.all.values():
-        for one in cell['tiles']:
-            if one[3] < len(plan[one[1]]['bent']):
-                near_by.setdefault(one[1], set()).add(one[3])
-    for si in sorted(near_by):
-        lists, parts, face = plan[si]['bent'], [], 0
-        while face < len(lists):
-            first, many = face, 0
-            while face < len(lists) and (not many or many + len(lists[face]['place']) <= PART):
-                many += len(lists[face]['place'])
-                face += 1
-            if near_by[si].isdisjoint(range(first, face)):
-                continue
-            some = lists[first:face]
-            file = file_of([len(one['place']) for one in some], [corners_bytes(one, plan[si]['size']) for one in some])
-            out.write(file)
-            parts.append([first, 0, at, at + len(file)])
-            at += len(file)
-            bent += len(file)
-        told[si]['bent'] = parts
     out.close()
-    head = dict(shapes=told, sides=SIDES, origin=[0, 0], cells=spans, files=['cells.bin'])
-    first = file_of(head, [
-        *[places_bytes(s, means(s['at'], 4), means(s['way'], 4)) for s in plan],
-        *[s['known'].astype('<f4').tobytes() for s in plan],
-        *[b.astype('<u4').tobytes() for b in base],
-    ])
-    open(f'{target}/start.gz', 'wb').write(first)
-    sizes = {f: sum(b - a for e, _, _, _, a, b in spans if e == f) for f in range(5)}
-    say(f'first file {len(first) / 1e6:.2f} MB, cells {at / 1e6:.1f} MB, corners of what bends {bent / 1e6:.2f} MB', {k: round(v / 1e6, 2) for k, v in sizes.items()})
+    pickle.dump(dict(cells=spans, coarse=coarse, shared=shared, bent=bent), open(f'{folder}/part.pkl', 'wb'), protocol=5)
+    sizes = {f: sum(b - a for e, *_, a, b in spans if e == f) for f in range(5)}
+    say(f'cells {at / 1e6:.1f} MB', {k: round(v / 1e6, 2) for k, v in sizes.items()})
 
 
 if __name__ == '__main__':

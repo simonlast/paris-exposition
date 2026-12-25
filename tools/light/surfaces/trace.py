@@ -1,7 +1,7 @@
 """Traces the points that plan.py chose, and the edges of the sun on the pictures of flat faces.
 
     node tools/fair.mjs                                       the fair, once
-    python3 tools/light/surfaces/trace.py <folder> [--rays=128] [--masks for the edges alone]
+    python3 tools/light/surfaces/trace.py <layout> <folder> [--square=<x>,<z>,<side>] [--rays=96] [--masks for the edges alone]
 
 Writes `light.npz` beside `points.npz`. For each number that is kept: the light with the colours of the
 look, where it comes from, how much of the sun is seen, how far the light strays by chance, and how much of
@@ -14,7 +14,7 @@ import sys
 import time
 
 import numpy as np
-from scipy.ndimage import minimum_filter
+from scipy.ndimage import maximum_filter, minimum_filter
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../tracer'))
@@ -169,11 +169,15 @@ def sifted(at, P, N, many, begins, blocks, eyes, say):
     return who, mixed, tile_seen, coarser
 
 
-def sunlit(at, P, N, rays=16):
+def sunlit(at, P, N, rays, kind):
+    """How much of the sun some places see. All ask the same parts of it, by `kind`, so that no two beside each
+    other differ by chance: an edge would get teeth."""
     who = dr.repeat(dr.arange(mi.UInt32, len(P)), rays)
     n = mi.Normal3f(N.T)
     p = light.at_surface(at, mi.Point3f(P.T), n, mi.Bool(True))
-    s = at.towards_sun(light.fresh(len(P) * rays).next_2d())
+    nth = dr.gather(mi.UInt32, mi.UInt32(kind.astype('u4')), who) * rays + dr.arange(mi.UInt32, len(P) * rays) % rays
+    a, b = mi.Float(nth) * 0.7548777 + .5, mi.Float(nth) * 0.5698403 + .5
+    s = at.towards_sun(mi.Point2f(a - dr.floor(a), b - dr.floor(b)))
     m = dr.gather(mi.Normal3f, n, who)
     seen = at.sunlit(dr.gather(mi.Point3f, p, who) + m * 3e-3, s, dr.dot(m, s) > 0)
     return np.array(dr.block_reduce(dr.ReduceOp.Add, seen, rays)) / rays
@@ -181,33 +185,33 @@ def sunlit(at, P, N, rays=16):
 
 def edges(at, frames, begins, seen, sun, bent):
     """The sun in quarters of a spot, for tiles where it is neither all there nor all gone. First one ray for each
-    spot tells which those are."""
-    rng = np.random.default_rng(5)
-
-    def dots(i, each):
+    spot tells which those are, and then a few for each dot which of its dots need many."""
+    def dots(i, each, some=None):
+        """Places and ways of the dots of a tile, or of some of them, by number. And which part of the sun each asks."""
         w, h = begins[i, 1:3]
-        W, H = max(1, each * (w - 1)), max(1, each * (h - 1))
-        x, y = np.meshgrid(np.arange(W), np.arange(H), indexing='ij')
-        x, y = (x + rng.random(x.shape)) / each, (y + rng.random(y.shape)) / each
+        W, H = each * (w - 1), each * (h - 1)
+        x, y = np.divmod(np.arange(W * H) if some is None else some, H)
+        kind = x % 2 * 2 + y % 2
+        x, y = (x + .5) / each, (y + .5) / each
         if i in bent:
-            k, l = np.minimum(x.astype(int), max(w - 2, 0)), np.minimum(y.astype(int), max(h - 2, 0))
-            s, t, g = (x - k)[..., None], (y - l)[..., None], bent[i]
+            k, l = x.astype(int), y.astype(int)
+            s, t, g = (x - k)[:, None], (y - l)[:, None], bent[i]
             both = (g[k, l] * (1 - s) + g[k + 1, l] * s) * (1 - t) + (g[k, l + 1] * (1 - s) + g[k + 1, l + 1] * s) * t
-            return both.reshape(-1, 6).astype('f4')
-        p = frames[i, :3] + x[..., None] * frames[i, 3:6] + y[..., None] * frames[i, 6:9]
-        return np.concatenate([p, np.broadcast_to(frames[i, 9:], p.shape)], -1).reshape(-1, 6).astype('f4')
+            return both.astype('f4'), kind
+        p = frames[i, :3] + x[:, None] * frames[i, 3:6] + y[:, None] * frames[i, 6:9]
+        return np.concatenate([p, np.broadcast_to(frames[i, 9:], p.shape)], -1).astype('f4'), kind
 
-    def of(tiles, each, rays):
-        """For some tiles at a time: their number, and the sun on their dots."""
+    def of(asked, rays):
+        """The sun on dots, some tiles at a time. Each asks with its number, dots for a spot, and which dots."""
         some, size = [], 0
-        for n, i in enumerate(tiles):
-            some.append((i, dots(i, each)))
+        for n, one in enumerate(asked):
+            some.append((one[0], *dots(*one)))
             size += len(some[-1][1])
-            if size > 1_500_000 or n == len(tiles) - 1:
-                P = np.concatenate([p for _, p in some])
+            if size > 1_500_000 or n == len(asked) - 1:
+                P = np.concatenate([p for _, p, _ in some])
                 N = P[:, 3:] / np.maximum(np.linalg.norm(P[:, 3:], axis=1), 1e-9)[:, None]
-                got, to = sunlit(at, P[:, :3], N, rays), 0
-                for i, p in some:
+                got, to = sunlit(at, P[:, :3], N, rays, np.concatenate([k for *_, k in some])), 0
+                for i, p, _ in some:
                     yield i, got[to:to + len(p)]
                     to += len(p)
                 some, size = [], 0
@@ -216,30 +220,41 @@ def edges(at, frames, begins, seen, sun, bent):
     for i, grid in bent.items():
         turned[i] = (grid[..., 3:] @ sun > .02).any()
     ask = np.flatnonzero(seen & turned & (begins[:, 3] < 4) & (begins[:, 1:3].min(1) > 1))
-    crossed = [i for i, got in of(ask, 1, 2) if .003 < got.mean() < .997]
-    names, masks = [], []
-    for i, got in of(crossed, 4, 16):
-        w, h = begins[i, 1:3]
-        names.append(i)
-        masks.append(np.round(255 * got).astype('u1').reshape(4 * (w - 1), 4 * (h - 1)))
-    return names, masks
+    crossed = [i for i, got in of([(i, 1) for i in ask], 2) if .003 < got.mean() < .997]
+    masks, fine = {}, []
+    for i, got in of([(i, 4) for i in crossed], 4):
+        masks[i] = got = got.reshape(4 * (begins[i, 1:3] - 1))
+        x, y = np.nonzero(maximum_filter(got, 3) != minimum_filter(got, 3))
+        if len(x):
+            H = 2 * got.shape[1]
+            fine.append((i, 8, np.stack([2 * x * H + 2 * y, 2 * x * H + 2 * y + 1, (2 * x + 1) * H + 2 * y, (2 * x + 1) * H + 2 * y + 1], 1).ravel()))
+    for (i, _, some), (_, got) in zip(fine, of(fine, 12)):
+        x, y = np.divmod(some[::4], 2 * masks[i].shape[1])
+        masks[i][x // 2, y // 2] = got.reshape(-1, 4).mean(1)
+    return list(masks), [np.round(255 * m).astype('u1') for m in masks.values()]
 
 
-def main(folder):
+def main(home, folder):
     start = time.time()
     say = lambda *a: print(f'{time.time() - start:.0f} s:', *a, flush=True)
     given = np.load(f'{folder}/points.npz')
     P, N, many = given['position'], given['normal'], given['many']
     N = N / np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
-    eyes = np.load(f'{folder}/eyes.npy')
-    middle, near = (eyes.min(0) + eyes.max(0)) / 2, float(photo.option('near', 45))
-    solid, panes, store = fair.load(middle, near=near, mid=near + 90, whole=near + 90, say=say)
+    eyes = np.load(f'{home}/eyes.npy')
+    x, z, side = map(float, photo.option('square', '0,0,0').removeprefix('round:').split(','))
+    # Leaves count one by one as far as their shade falls on what people come close to.
+    middle = [x + side / 2, 1.6, z + side / 2]
+    half = side / 2 ** .5
+    beside = cKDTree(eyes[:, [0, 2]]).query([middle[0], middle[2]])[0] < half + 18
+    near = float(photo.option('near', half + 25 if beside else 0))
+    far = max(near, half) + 90
+    solid, panes, store = fair.load(middle, near=near, mid=far, whole=far, say=say)
     walk = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', SAY]))
     at = light.Place(solid, panes, store, sky(walk['sun'], walk['cloud']), walk['sun'], np.radians(0.2666))
     say('scene ready,', len(P), 'points')
     if '--masks' in sys.argv:
         return suns(folder, given, at, np.load(f'{folder}/light.npz')['seen'], np.asarray(walk['sun']), say)
-    rays = int(photo.option('rays', 128))
+    rays = int(photo.option('rays', 96))
     # Walls are often made of skins some millimetres apart, and only the outermost shows.
     for k in np.array_split(np.arange(len(P)), max(1, len(P) // 4_000_000)):
         P[k] = np.array(light.at_surface(at, mi.Point3f(P[k].T), mi.Normal3f(N[k].T), mi.Bool(True))).T
@@ -318,4 +333,4 @@ def suns(folder, given, at, tile_seen, sun, say):
 
 
 if __name__ == '__main__':
-    main(next(a for a in sys.argv[1:] if not a.startswith('--')))
+    main(*[a for a in sys.argv[1:] if not a.startswith('--')])

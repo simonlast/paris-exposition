@@ -125,15 +125,18 @@ class Shape:
                 out = np.minimum(out, np.maximum(all_[order[NEAREST]], out.min()))
         return np.clip(np.floor(out + 1e-6), 0, MOST).astype(int)
 
-    def patch_wants(self, copy):
-        """The finest level of each patch that this copy needs. 4 is there for all."""
+    def patch_wants(self, copy, own):
+        """The finest level that this copy needs of the patches `own`. 4 is there for all."""
+        if not len(own):
+            return np.zeros(0, int)
         step = 8 if self.many > 4 * PATCH else 1
-        far = self.eyes.query(moved(self.M[copy], self.at[::step] / self.size), workers=4 if self.many > 2e4 else 1)[0]
-        far = np.minimum.reduceat(far, np.arange(0, len(far), PATCH // step))
-        fine = fineness(far)
-        wants = np.clip(np.floor(fine - self.less[copy] - self.kinds + 1e-6), 0, 4).astype(int)
+        k = own[:, None] * PATCH + np.arange(0, PATCH, step)
+        at = self.at[np.minimum(k, self.many - 1).ravel()]
+        far = self.eyes.query(moved(self.M[copy], at / self.size), workers=4 if self.many > 2e4 else 1)[0]
+        fine = fineness(far.reshape(k.shape).min(1))
+        wants = np.clip(np.floor(fine - self.less[copy] - self.kinds[own] + 1e-6), 0, 4).astype(int)
         # Where there are pictures, samples only serve until those come.
-        drawn = self.flat * 2.0 ** self.less[copy] >= LEAST * STEP * 2.0 ** fine
+        drawn = self.flat[own] * 2.0 ** self.less[copy] >= LEAST * STEP * 2.0 ** fine
         return np.where(drawn & (fine < 5), np.maximum(wants, 2), wants)
 
     def looks(self, level):
@@ -159,9 +162,10 @@ class Shape:
             return line + (uv[..., 1:] - line @ f['v']) * f['v']
         return uv[..., :1] * f['u'] + uv[..., 1:] * f['v'] + f['d'] * f['m']
 
-    def pictures(self, copy):
+    def pictures(self, copy, square):
         """The faces of a copy that somebody comes near enough to. For each its number, how long a spot
-        is along both sides, how many there are, how fine it is, and the finest level that each tile needs."""
+        is along both sides, how many there are, how fine it is, and the finest level that each tile needs. Only
+        faces that reach into the square."""
         if not self.faces:
             return
         M = self.M[copy]
@@ -174,7 +178,11 @@ class Shape:
         # Metres of this copy for one of the shape, along both.
         own = np.stack([np.linalg.norm(a @ M[:3, :3], axis=1) for a in (u, v)], 1)
         long = wide * own
-        near = self.eyes.query(moved(M, middle))[0] - np.linalg.norm(long, axis=1) / 2
+        stands = moved(M, middle)
+        half = np.linalg.norm(long, axis=1) / 2
+        there = square.far(stands) <= half + .01
+        near = np.full(len(half), np.inf)
+        near[there] = self.eyes.query(stands[there])[0] - half[there]
         # The country round the fair is one piece and kilometres wide, and what lies near may be a hole in it.
         for i in np.flatnonzero((long.max(1) > WIDE) & (near < REACH[-1])):
             T = self.P[self.I[self.faces[i]['j']]]
