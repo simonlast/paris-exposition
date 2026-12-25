@@ -4,7 +4,7 @@
 // --again takes those named in again.txt beside this, after a few shapes have changed.
 // --missing leaves out what is drawn already, to go on after the browser was lost.
 // --picture saves the finished picture instead, as a visitor sees it, with the traced light on it.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { comparisonViews } from '../../../src/archive/matches.ts'
 import { openStage, tidy } from '../../stage.mjs'
@@ -142,6 +142,7 @@ async function plate(id) {
     if (now === before) break
     before = now
   }
+  whole(await page.evaluate(() => window.locate.shapes()), id)
   if (picture) {
     writeFileSync(join(folder, id + '.jpg'), await finished(view))
     console.log(id, said())
@@ -258,8 +259,6 @@ async function plate(id) {
     }
   writeFileSync(join(folder, id + '.dots'), Buffer.from(out.buffer))
   writeFileSync(join(folder, id + '.turned'), Buffer.from(turned.buffer))
-  // A fair with too few was drawn with the wrong plan. Now and then a Mac draws bare trees and black
-  // walls; its numbers climb from one photograph to the next. Look at the pictures before tracing.
   const shapes = await page.evaluate(() => window.locate.shapes())
   const { fov, shift = 0 } = view
   const tall = 2 * Math.tan((fov * Math.PI) / 360)
@@ -273,6 +272,21 @@ async function plate(id) {
     }),
   )
   console.log(id, w, h, shapes, 'shapes', said())
+}
+// Now and then a hosted Mac draws bare trees and black walls. Its shapes climb from one photograph
+// to the next then, and all that this browser drew has to be drawn again.
+const drawn = []
+let shapes
+function whole(now, id) {
+  shapes ??= now
+  if (Math.abs(now - shapes) > 3) {
+    for (const d of drawn)
+      for (const end of picture ? ['.jpg'] : ['-before.jpg', '.dots', '.turned', '.json'])
+        rmSync(join(folder, d + end), { force: true })
+    console.error('half built:', shapes, 'shapes, then', now)
+    process.exit(1)
+  }
+  drawn.push(id)
 }
 await tidy(page)
 let empty = 0
