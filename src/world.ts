@@ -540,6 +540,7 @@ export async function world(
     nativePixels?: boolean
   }
   const draw = (v: View, time: number, lens?: Match, crop?: Crop, fov?: number) => {
+    joined?.begin()
     if (probe) {
       probe.frame(v)
       renderer.info.reset()

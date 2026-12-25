@@ -404,6 +404,9 @@ window.proof = {
     let began,
       last,
       longest = 0
+    const trace = []
+    const { joined } = window.renderProbe
+    const sentBefore = joined?.store()?.sent
     for (let i = 0; ; i++) {
       const now = await new Promise((done) => requestAnimationFrame(done))
       began ??= now
@@ -411,6 +414,13 @@ window.proof = {
       last = now
       if (now - began > seconds * 1000) break
       draw(to, time)
+      // What it waits for by then, in the order in which a step goes through it.
+      const store = joined?.store()
+      if (store && now - began >= (trace.at(-1)?.ms ?? -100) + 100) {
+        const { rough, seen, missed } = joined.told()
+        const sent = Math.round((store.sent - sentBefore) / 1e5) / 10
+        trace.push({ ms: Math.round(now - began), i, rough, seen, missed, sent, ...store.queue?.() })
+      }
       if (i % 4 === 0) kept.push({ ms: now - began, picture: await snap() })
     }
     await whole(to, time)
@@ -421,7 +431,7 @@ window.proof = {
       off: dotsOff(dots(picture), right),
     }))
     const late = list.findLastIndex((p) => p.off > least)
-    return { ready: list[late + 1]?.ms ?? null, first: list[0]?.off, longest, list }
+    return { ready: list[late + 1]?.ms ?? null, first: list[0]?.off, longest, list, trace }
   },
   // Every frame of a movement by itself: how long, and what our own code did in it.
   async journey({ frames, plain }) {

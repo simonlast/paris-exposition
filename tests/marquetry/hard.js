@@ -250,10 +250,12 @@ export const cases = {
       look(camera, ...here)
       await it.rest()
       if (known) it.joined?.expect(x, ground(x, z) + 1.7, z)
-      // However long the way is, there is time until nothing is on its way any more.
-      for (let k = 0; !plain && k < 600 && (k < 60 || it.joined.store().waits()); k++) {
+      // However long the way is, there is time until nothing is on its way any more. The card asks
+      // in rounds and answers some pictures later, so for a moment between two nothing waits.
+      for (let k = 0, quiet = 0; !plain && k < 600 && (k < 60 || quiet < 20); k++) {
         it.draw()
         await it.turn()
+        quiet = it.joined.store().waits() ? 0 : quiet + 1
       }
       look(camera, x, z, yaw)
       // The very first picture, before the card can ask for anything.
@@ -264,6 +266,7 @@ export const cases = {
       told[name] = {
         rough: +((100 * rough) / seen).toFixed(2),
         held: it.joined?.store().used,
+        forgotten: it.joined?.store().forgotten,
         ...(known ? { mostRough: 1 } : {}),
       }
       if (known) pictures[name] = await it.picture()
