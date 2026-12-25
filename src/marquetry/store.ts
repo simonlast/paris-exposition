@@ -217,6 +217,25 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around),
     /** Whether anything asked for has not come. */
     waits: () => asked.length + came.length + away > 0,
+    byView: 0,
+    byViewCutHere: 0,
+    stuck() {
+      const of = [0, 0, 0, 0]
+      const lacks: string[] = []
+      for (const shape of shapes)
+        for (let i = 0; i < shape.state.length; i++) {
+          of[shape.here[i] ? 3 : shape.state[i]]++
+          if (shape.state[i] !== 2 || shape.here[i] || lacks.length > 9) continue
+          const under = shape.under[i].map((u) => `${u}:${shape.state[u]}${shape.here[u]}`)
+          lacks.push(`${shape.number}/${i} on ${under.join(' ')}`)
+        }
+      const [away_, onWay, early_, here] = of
+      return {
+        ...{ asked: asked.length, came: came.length, away, early: early.size, lost: lost.size },
+        ...{ steps: { away: away_, onWay, early: early_, here }, starved, strain: store.strain },
+        ...{ byView: store.byView, byViewCutHere: store.byViewCutHere, sentMB: store.sent / 1e6, lacks },
+      }
+    },
   }
   let calls = 0,
     strained = 0,
@@ -499,6 +518,8 @@ export function storeOf(
     }
     state[step] = 1
     store.reader?.turned(shape, step)
+    store.byView++
+    if (!shape.source.where) store.byViewCutHere++
     asked.push({ shape: shape as Inner, step, by, call: calls })
     askUnder(shape as Inner, step, by)
   }

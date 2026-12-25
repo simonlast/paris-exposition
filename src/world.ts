@@ -897,6 +897,15 @@ export async function world(
   }
   if (!roomsLit)
     lightRooms().catch((error) => console.warn('Some rooms stay without their light', error))
+  let saidAt = 0
+  const say = (stage: string) => {
+    const told = joined?.told()
+    if (!told || performance.now() - saidAt < 100) return
+    saidAt = performance.now()
+    const { rough, plain, missed, seen } = told
+    const all = { at: Math.round(saidAt), rough, plain, missed, seen, ...joined?.store()?.stuck() }
+    console.log(`stuck ${stage} ${JSON.stringify(all)}`)
+  }
   // Nobody sees the scene before the first view has its pieces, nor before what they see when
   // they turn round is there at least a little coarser.
   if (library && opening) {
@@ -906,6 +915,7 @@ export async function world(
       let n = 0
       for (; on(n) && performance.now() < until; n++) {
         draw(from(), performance.now())
+        say(stage)
         // The card says what it lacks once it has drawn. Pictures that pile up only delay that.
         await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 8))])
       }
@@ -1005,7 +1015,10 @@ export async function world(
    * Whether all that is missing in view has been asked for. It may still be on its way, and what
    * is there by then is good enough to be seen (`plain`).
    */
-  const calm = () => !siteWaits && !!joined?.told() && !joined.told()!.missed
+  const calm = () => {
+    say('change-over')
+    return false
+  }
   /**
    * Finishes the large shadow map where it falls into the photograph drawn last, without drawing
    * that again. In software each square takes ten seconds and more, and the fair has 64.

@@ -599,7 +599,7 @@ again(() => import('./world'))
     if (round) {
       // It changes over once the scene has what is to be seen this way, or somebody wants to go.
       // The card tells what is missing a few pictures late, so it has to be calm for some.
-      const until = performance.now() + 800
+      const until = performance.now() + 5000
       for (let calm = 0; calm < 8 && !goes() && performance.now() < until;) {
         scene(view, 0)
         await new Promise(requestAnimationFrame)
