@@ -77,7 +77,7 @@ The same tool takes six pictures every 3 m along the way, each with the distance
 
 After opening, `ahead` in `src/marquetry/library.worker.ts` brings the shape files to the visitor's disk, 600 MB of them and coarse ones first, whenever nothing is wanted at once.
 
-The same worker reads what the first view needs while the page still builds, so that the finished scene is handed it at once (`readEarly`). What a wait asks for must be able to happen: some shapes stay coarser than wanted for good, so wait for `calm`, not for `resting`, where a person waits too. Away from the gate the page keeps such a list itself, of the view a visitor stood in last (`src/marquetry/lately.ts`).
+That worker only fetches and says what comes first. One to four others unpack and decode (`src/marquetry/steps.ts`), each with shapes, or parts of large ones, of its own. They read what the first view needs while the page still builds, so that the finished scene is handed it at once (`readEarly`). What a wait asks for must be able to happen: some shapes stay coarser than wanted for good, so wait for `calm`, not for `resting`, where a person waits too. Away from the gate the page keeps such a list itself, of the view a visitor stood in last (`src/marquetry/lately.ts`).
 
 ## Limits
 
