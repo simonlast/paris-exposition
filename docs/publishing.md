@@ -18,6 +18,7 @@ Since 24 December 2026 Simon wants the most output over a day, so finished work 
 - Each part is its own commit, so that one fault doesn't hold up the rest.
 - Owners check their part in the cloud. The Mac mini gets the joined batch, once.
 - Only what mends something broken on the live site goes out alone.
+- Shapes close first, several hours before the batch, as light can be traced only on shapes that stay. Work without shapes may still join until the packs are made.
 - Don't put `[skip ci]` on the last commit of a pull request: GitHub then runs none of its checks.
 
 ## Test what the change touches

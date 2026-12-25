@@ -2434,6 +2434,8 @@ export function* joining(
   // How many mirrors were drawn since shapes were last sent.
   let others = 0
   const budget = budgetOf()
+  // How the eye stood in the picture before.
+  const restedAt = new T.Matrix4()
   let atOnce = false,
     frames = 0
   // The camera that the present choice was made for.
@@ -2520,12 +2522,17 @@ export function* joining(
           if (unseen) store?.load(32e6, 20)
           else {
             // After a leap much of the picture is too rough, and a picture that comes later
-            // shows less than one that is wrong. So up to three shares more are taken in.
+            // shows less than one that is wrong. So up to three shares more are taken in. The same
+            // while the eye rests, since an uneven picture shows only when it moves. A walk always
+            // has some that are too rough, and gets half a share to stay even.
             const { rough = 0, seen = 0 } = views?.eye.told ?? {}
-            const leapt = seen ? 3 * Math.min(1, rough / seen / 0.2) : 0
-            const part = budget.part() + leapt
+            const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
+            const more =
+              !seen || !rough ? 0 : rests ? 3 : 3 * Math.min(1, Math.max(0, rough / seen - 0.15) / 0.2)
+            const part = budget.part() * (rests ? 1 : 0.5) + more
             store?.load(3.5e6 * part, 1.75 * part)
           }
+        if (isEye(camera)) restedAt.copy(camera.matrixWorld)
         others = 0
       } else others++
       pack()
