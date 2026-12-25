@@ -52,7 +52,14 @@ try {
         const sifted = (all, first, second) =>
           (most = [all, Math.min(most[1], first), Math.max(most[2], second)])
         // The lists begin where those of a large scene end.
-        window.renderProbe = { error: 0.48, sifted, listsFrom: 400000, pieces: 1024 }
+        window.renderProbe = {
+          error: 0.48,
+          sifted,
+          listsFrom: 400000,
+          pieces: 1024,
+          // As the fair gets its shapes.
+          packs: true,
+        }
         window.sifted = () => most
       }
       const { drawAll } = await import('/tests/marquetry/scenes.js')
@@ -127,8 +134,10 @@ try {
       }
       const { drawSun } = await import('/tests/marquetry/sun.js')
       const sunny = await draw(drawSun)
+      const { drawWindows } = await import('/tests/marquetry/windows.js')
+      const glazed = await draw(drawWindows)
       // As lists of numbers they are more than the browser hands over in one go.
-      return Object.entries({ ...all, ...pieces, ...sunny }).map(([name, dots]) => {
+      return Object.entries({ ...all, ...pieces, ...sunny, ...glazed }).map(([name, dots]) => {
         let text = ''
         for (let i = 0; i < dots.length; i += 4096)
           text += String.fromCharCode(...dots.slice(i, i + 4096))

@@ -31,14 +31,14 @@ For everything that comes later there is one queue, `lateShapes` in `src/rendere
 
 On GitHub's virtual Mac, which is slower than a real one, at 100 Mbit/s (release 17, `node tools/opening.mjs --gpu`): the word Enter appears after 93 s on a first visit and 46 to 51 s on later ones.
 
-| Seconds | First visit | Later |
-|---|---|---|
-| Files | 12 | 6 |
-| Shapes from the workers | 6 | 6 to 9 |
-| Building the rest | 4 | 4 |
-| Joining | 7 | 6 |
-| Shaders | 33 | 2 |
-| First picture, which sends everything to the card | 30 | 21 |
+| Seconds                                           | First visit | Later  |
+| ------------------------------------------------- | ----------- | ------ |
+| Files                                             | 12          | 6      |
+| Shapes from the workers                           | 6           | 6 to 9 |
+| Building the rest                                 | 4           | 4      |
+| Joining                                           | 7           | 6      |
+| Shaders                                           | 33          | 2      |
+| First picture, which sends everything to the card | 30          | 21     |
 
 The ready-made shapes and sending in parts came after this measurement. The goal is about 2 s in all.
 
@@ -58,6 +58,14 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See "What walls hide" in ENGINE.md.
 - What the opening view can do without for a moment must not be drawn in the first frame. A mirror draws the fair again and sends all that it shows, so small, distant window mirrors wait until the rest has arrived.
 - Share finishes. Fixed parts with one finish are drawn in one call, however many there are. See "Joined drawing" in ENGINE.md for the few things a mesh must tell the renderer.
+
+## The view all round
+
+From the main gate a visitor looks about in six pictures of the fair (`tools/outlook/*.webp`, `src/outlook.ts`) while the fair itself is built behind them. They come from the very scene, so **every release that changes what the gate shows, its light or its lens needs them anew**, on a Mac: `MARQUETRY=1 npm run build && node tools/makeOutlook.mjs`, and commit `tools/outlook`. Old ones do no harm but for a change that shows as they fade. Without them the site opens as before, once the scene is there. A visit with a place in its address never uses them.
+
+After opening, `ahead` in `src/marquetry/library.worker.ts` brings the shape files to the visitor's disk, 600 MB of them and coarse ones first, whenever nothing is wanted at once.
+
+The same worker reads what the first view needs while the page still builds, so that the finished scene is handed it at once (`readEarly`). What a wait asks for must be able to happen: some shapes stay coarser than wanted for good, so wait for `calm`, not for `resting`, where a person waits too.
 
 ## Limits
 

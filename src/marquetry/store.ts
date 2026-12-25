@@ -1,6 +1,8 @@
 import type * as T from 'three'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { roomIn } from './room.ts'
+import { isParcel, type Layer, type Parcel } from './packed.ts'
+import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
 import { spent } from './handed.ts'
 
@@ -12,14 +14,14 @@ import { spent } from './handed.ts'
 /** Gives the bytes of a body from one place to another, now or later. */
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker, and hands them over for good. */
-  steps?: (s: number, by?: number) => Promise<Piece[]>
+  steps?: (s: number, by?: number) => Promise<Piece[] | Parcel>
   /** Where the shape lies in a library, if it came from one. */
   where?: number[]
 }
 export type Shape = Pieces & {
   source: Source
   /** The pieces that a step replaces, or with -1 the simplest of all. */
-  read: (s: number, by?: number) => Piece[] | Promise<Piece[]>
+  read: (s: number, by?: number) => Piece[] | Promise<Piece[] | Parcel>
   /** Whether the pieces that a step replaces may be drawn. */
   here: Uint8Array
   /** Where the vertices of each piece begin, in fours of texels. */
@@ -52,12 +54,6 @@ const urgent = 4
 const hurry = 2
 // After so many frames, what still waits is asked for anew, by whoever still misses it.
 const patience = 30
-// When a view does not fit, everything gets coarser by whole notches of so much.
-const notch = 1.1
-export const notches = 36
-// What stands around the views has notches of its own, wide ones, as it has to do with whatever
-// room is left.
-export const wideNotch = 1.5
 // Of the room for views, how much both may fill together. A full store has only small parts free.
 const lent = 0.85
 // But a turn of the eye must not show the simplest shapes there are. So the views leave it what it
@@ -66,9 +62,8 @@ const farthest = 5
 const least = 0.25
 // And by how many notches at most the views get coarser for its sake.
 const gives = 2
-/** The first notch at which nobody needs a step that is missed by so much. */
-export const notchOf = (by: number) =>
-  Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(notch) - 1e-6)))
+// After how many answers in a row a small excess counts.
+const lasts = 4
 // The share of the room that views may fill. The rest is for what they needed a moment ago.
 const share = 0.94
 // After so many answers without room, though all should fit, it is taken for smaller.
@@ -147,9 +142,6 @@ export type Wants = {
   /** The same of the steps that only stand around the views, from each wide notch on. */
   around: Float64Array
 }
-/** How many notches coarser than it should be something is, where a notch is so many times. */
-export const notchBy = (by: number, size: number) =>
-  Math.min(notches, Math.max(0, Math.ceil(Math.log(by) / Math.log(size) - 1e-6)))
 /**
  * `bytes` is the most room it takes on the card. With `corners`, those of a piece
  * follow its vertices, two in every word, for a card that makes its own lists.
@@ -159,6 +151,8 @@ export function storeOf(
   unit: number,
   bytes = 512 * 2 ** 20,
   corners = false,
+  /** Lays packed pieces out on the card. Without it only whole ones may come. */
+  layer?: Layer,
 ) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const line = 16 * across
@@ -182,7 +176,7 @@ export function storeOf(
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
     (vertices[i] * stride) / 16 + (corners ? Math.ceil(count[i] / 8) : 0)
   let asked: { shape: Inner; step: number; by: number; call: number }[] = []
-  let came: { shape: Inner; step: number; by: number; pieces: Piece[] }[] = []
+  let came: { shape: Inner; step: number; by: number; pieces: Piece[] | Parcel }[] = []
   const store = {
     unit,
     bind: () => bind(),
@@ -241,7 +235,9 @@ export function storeOf(
     lends = lent,
     wideAt = notches,
     // What the views leave to what stands around them.
-    held = 0
+    held = 0,
+    // For how many answers in a row the views have needed a little too much.
+    over = 0
   // Bytes of all steps of all shapes.
   let whole = 0
   let away = 0,
@@ -283,6 +279,8 @@ export function storeOf(
   function drop(name: number) {
     const shape = shapes[Math.floor(name / most)],
       s = name % most
+    // Its room may be another's in a moment, and the card does all of a parcel at once.
+    if (laying.has(name)) lay()
     idle.delete(name)
     early.delete(name)
     close(shape, s)
@@ -349,8 +347,14 @@ export function storeOf(
     rest(shape, s)
     for (const u of shape.under[s]) letGo(shape, u)
   }
+  // Steps whose pieces the card has yet to lay out.
+  const laying = new Set<number>()
+  function lay() {
+    laying.clear()
+    if (layer?.waits()) layer.send(texture!)
+  }
   // Whether there was room for it.
-  function put(shape: Inner, i: number, { corner, rows: list }: Piece) {
+  function put(shape: Inner, i: number, piece: Piece | Uint32Array) {
     const texels = texelsOf(shape, i)
     let at = room.take(texels)
     while (at === undefined) {
@@ -359,7 +363,17 @@ export function storeOf(
       drop(name)
       at = room.take(texels)
     }
+    if (room.rows() > rows) lay()
     while (room.rows() > rows) resize(Math.min(limit, 2 * rows))
+    shape.place[i] = at / 4
+    store.reader?.moved(shape, i)
+    store.used += 16 * room.size(texels)
+    if (!('rows' in piece)) {
+      layer!.add(piece, at)
+      store.sent += 16 * texels
+      return true
+    }
+    const { corner, rows: list } = piece
     // Its corners lie behind its vertices already.
     const data = new Uint32Array(list.buffer, 0, corners ? 4 * texels : list.length / 4)
     const { state } = renderer
@@ -383,23 +397,27 @@ export function storeOf(
     const full = texels > across ? Math.floor(texels / across) : 0
     if (full) send(0, across, full)
     if (texels > full * across) send(full * across, texels - full * across, 1)
-    shape.place[i] = at / 4
     // A reader finds them on the card.
     if (!store.reader) shape.corner[i] = corner
-    store.reader?.moved(shape, i)
-    store.used += 16 * room.size(texels)
     store.sent += data.byteLength
     return true
   }
   // The card has them. Without a reader their corners are still read here.
-  function giveBack({ source }: Inner, pieces: Piece[]) {
+  function giveBack({ source }: Inner, pieces: Piece[] | Parcel) {
+    if (isParcel(pieces)) return spent(pieces.data.buffer)
     if (source.steps && store.reader) for (const { rows } of pieces) spent(rows.buffer)
   }
-  function land(shape: Inner, s: number, pieces: Piece[]) {
+  function land(shape: Inner, s: number, given: Piece[] | Parcel) {
+    const pieces = layer?.pack && !isParcel(given) ? layer.pack(given, shape) : given
     const [from, to] = [shape.begin[s], shape.begin[s + 1]]
+    const pieceAt = isParcel(pieces)
+      ? (k: number) => pieces.data.subarray(pieces.at[k], pieces.at[k + 1])
+      : (k: number) => pieces[k]
+    if (isParcel(pieces)) laying.add(nameOf(shape, s))
     for (let i = from; i < to; i++)
-      if (!put(shape, i, pieces[i - from])) {
+      if (!put(shape, i, pieceAt(i - from))) {
         // No room. Give back what went before, and let it be asked for again.
+        if (i > from) lay()
         for (let k = from; k < i; k++) give(shape, k)
         shape.state[s] = 0
         store.reader?.turned(shape, s)
@@ -433,9 +451,10 @@ export function storeOf(
     whole += needed - before + bytes.reduce((a, b) => a + b, 0)
     let high = rows
     while (high < limit && high * line < whole) high *= 2
+    lay()
     if (high > rows) resize(Math.min(limit, high))
     await ready
-    const simplest = await shape.read(-1)
+    const simplest = (await shape.read(-1)) as Piece[]
     for (let i = 0; i < many; i++)
       if (!put(shape, i, simplest[i])) throw Error('No room on the card for the simplest shapes')
     return shape as Shape
@@ -551,10 +570,14 @@ export function storeOf(
     held = Math.max(0, Math.min(held, fits - needs(Math.min(notches, alone + gives))))
     let to = at
     while (to < notches && needs(to) > fits - held) to++
+    // Right after a change other pieces hide less, and the sun's squares still want what they
+    // had. So a view that is coarser already only gets more so for a small excess that lasts.
+    if (to > at && at && needs(at) <= 1.1 * fits && ++over < lasts) to = at
+    else over = 0
     if (to > at) {
       tooFine = to - 1
       if (at === tried) failed = tooFine
-    } else {
+    } else if (!over) {
       // Finer again as far as is known, which is a notch or two at a time. What was too much a
       // moment ago has to fit with some to spare, since other pieces do not hide quite the
       // same. Once all is calm it is tried without, but only once.
@@ -668,6 +691,7 @@ export function storeOf(
           .finally(() => away--)
       }
     }
+    lay()
     // What is still wanted will be asked for again.
     if (full) {
       starved = true

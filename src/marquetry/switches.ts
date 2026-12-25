@@ -1,6 +1,8 @@
 // What a test may set on `window.renderProbe` before the page starts, to compare one
 // way of drawing with another.
 export interface Switches {
+  // Pack all pieces before the card gets them, also those that no worker has read.
+  packs?: boolean
   // How far off a piece may be, in pixels.
   error?: number
   // Draw the frame as without pieces. Set to true or false before the scene opens,

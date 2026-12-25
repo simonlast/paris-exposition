@@ -1,6 +1,7 @@
 // Draws with WebGPU what was written for WebGL 2. A scene moves over whole and looks
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
+import { stockOf, type Stock } from './stock.ts'
 import { dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, type Off, type Packing } from './blocks.ts'
@@ -57,6 +58,8 @@ type Picture = {
   turned?: boolean
   /** Programs draw into it, so it is never packed. */
   target?: boolean
+  /** Came from the stock, and still holds what somebody else drew. */
+  stale?: boolean
   /** Goes up when its dots change, and when that was last. */
   told: number
   wrote: number
@@ -82,6 +85,10 @@ export type Card = {
   after(then: () => void): void
   /** Bytes handed over that the card has not worked through yet. */
   behind(): number
+  /** So many more bytes went to it past this layer. */
+  hands(bytes: number): void
+  /** Hands out again what was given back. */
+  stock: Stock
   textureOf(picture: WebGLTexture): GPUTexture
   pictureFrom(gpu: GPUTexture, was?: WebGLTexture): WebGLTexture
   drawIndirect(
@@ -164,6 +171,15 @@ type Place = {
   columns: number
 }
 type Location = { program: Program; places: Place[]; picture?: string; whole: boolean }
+/** A picture that a program reads: its name there, and what kind it has to be. */
+type Wanted = {
+  name: string
+  binding: number
+  type: string
+  kind: Kind
+  shadow: boolean
+  unsigned: boolean
+}
 type Program = {
   id: number
   shaders: Shader[]
@@ -183,7 +199,7 @@ type Program = {
   /** Where a dot lies in the picture, if its dots ask, and for which part it was said. */
   dots?: Location
   view?: unknown
-  pictures?: { name: string; binding: number; type: string; kind: Kind; shadow: boolean }[]
+  pictures?: Wanted[]
   units: Map<string, number>
   active: { name: string; size: number; type: number }[]
   locations: Map<string, Location>
@@ -245,7 +261,15 @@ const formats: Record<string, GPUTextureFormat> = {
 }
 const channels = (format: GPUTextureFormat) =>
   /^(rgba|bgra)/.test(format) ? 4 : /^rg\d+[a-z]/.test(format) && !/^rg11/.test(format) ? 2 : 1
-const isDepth = (format: GPUTextureFormat) => format.startsWith('depth')
+// Asked for every picture of every draw, so each kind is looked at once.
+const kinds = new Map<GPUTextureFormat, { depth: boolean; unsigned: boolean }>()
+function made(format: GPUTextureFormat) {
+  let kind = kinds.get(format)
+  if (!kind)
+    kinds.set(format, (kind = { depth: format.startsWith('depth'), unsigned: /uint/.test(format) }))
+  return kind
+}
+const isDepth = (format: GPUTextureFormat) => made(format).depth
 /** A picture of whole numbers is only ever fetched dot by dot, so it needs no sampler, and there are few. */
 const wholeNumbers = (type: string) => /^[iu]sampler/.test(type)
 const texelBytes = (format: GPUTextureFormat) =>
@@ -400,10 +424,7 @@ export async function glOver(
       const list = asked
       asked = []
       encoder.resolveQuerySet(asks, 0, list.length, answers, 0)
-      const back = device.createBuffer({
-        size: list.length * 8,
-        usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
-      })
+      const back = stock.buffer(list.length * 8, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ)
       encoder.copyBufferToBuffer(answers, 0, back, 0, list.length * 8)
       later.push(() =>
         back.mapAsync(GPUMapMode.READ).then(() => {
@@ -413,7 +434,8 @@ export async function glOver(
             q.parts--
             settle(q)
           })
-          back.destroy()
+          back.unmap()
+          stock.give(back)
         }),
       )
     }
@@ -427,7 +449,9 @@ export async function glOver(
     for (const d of doomed.splice(0)) d.destroy()
     for (const f of later.splice(0)) f()
   }
-  const drop = (thing?: { destroy(): void }) => thing && (encoder ? doomed.push(thing) : thing.destroy())
+  const drop = (thing?: { destroy(): void }) =>
+    void (thing && (encoder ? doomed.push(thing) : thing.destroy()))
+  const stock = stockOf(device, drop)
 
   // ---------------------------------------------------------------- pictures
   const pictureOf = (kind: Kind): Picture => ({
@@ -481,25 +505,69 @@ export async function glOver(
     d: number,
     levels: number,
     samples = 1,
+    /** Whether programs draw into it, so that one from the stock will do. */
+    drawn = false,
   ) {
     // WebGL lets a count be a fraction.
     levels = Math.floor(levels)
-    drop(p.gpu)
+    leave(p)
     Object.assign(p, { format, w, h, d, levels, samples })
     wrote(p)
     if (/^rgba8unorm/.test(format)) loose.add(p)
     renew(p)
+    const usage =
+      GPUTextureUsage.TEXTURE_BINDING |
+      (samples === 1 ? GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC : 0) |
+      (renderable(format) ? GPUTextureUsage.RENDER_ATTACHMENT : 0) |
+      // The card lays shapes out in it by itself (packed.ts).
+      (format === 'rgba32uint' && samples === 1 && p.kind === '2d' ? GPUTextureUsage.STORAGE_BINDING : 0)
+    p.stale = false
+    if (drawn && p.kind === '2d' && d === 1 && levels === 1 && renderable(format)) {
+      const { thing, used } = stock.texture(format, Math.max(1, w), Math.max(1, h), samples, usage)
+      p.gpu = thing
+      // A new picture is empty, and so has this one to be. Nothing reads one of several samples
+      // before it is drawn into, so that can wait until then.
+      if (used && samples > 1) p.stale = true
+      else if (used) empty(p)
+      return
+    }
     p.gpu = device.createTexture({
       size: [Math.max(1, w), Math.max(1, h), Math.max(1, d)],
       format,
       mipLevelCount: levels,
       sampleCount: samples,
       dimension: p.kind === '3d' ? '3d' : '2d',
-      usage:
-        GPUTextureUsage.TEXTURE_BINDING |
-        (samples === 1 ? GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC : 0) |
-        (renderable(format) ? GPUTextureUsage.RENDER_ATTACHMENT : 0),
+      usage,
     })
+  }
+  /** The picture lets go of what it is on the card. Another one may have it at once. */
+  function leave(p: Picture) {
+    if (p.gpu && p.target) stock.give(p.gpu)
+    else drop(p.gpu)
+    p.gpu = undefined
+  }
+  function empty(p: Picture) {
+    endPass()
+    const view = p.gpu!.createView()
+    const flat = isDepth(p.format)
+    begin()
+      .beginRenderPass({
+        colorAttachments: flat ? [] : [{ view, loadOp: 'clear', storeOp: 'store' }],
+        ...(flat
+          ? {
+              depthStencilAttachment: {
+                view,
+                depthLoadOp: 'clear',
+                depthClearValue: 0,
+                depthStoreOp: 'store',
+                ...(p.format.includes('stencil')
+                  ? { stencilLoadOp: 'clear', stencilStoreOp: 'store' }
+                  : {}),
+              },
+            }
+          : {}),
+      } as GPURenderPassDescriptor)
+      .end()
   }
   const formatOf = (name: number, type?: number): GPUTextureFormat => {
     if (type === C.FLOAT) {
@@ -537,7 +605,8 @@ export async function glOver(
   // So a pane just before a wall stays there. The stages do it themselves, see `turned` in
   // glsl.ts, and a copy that a program may read is turned back.
   function hold(p: Picture, format: GPUTextureFormat, w: number, h: number, samples = 1) {
-    allot(p, format, w, h, 1, 1, samples)
+    p.target = true
+    allot(p, format, w, h, 1, 1, samples, true)
     p.turned = format === 'depth32float'
   }
   const turned = (f: Frame) => !!f.depth?.picture.turned
@@ -789,7 +858,7 @@ export async function glOver(
     allot(p, p.format, p.w, p.h, p.d, most)
     begin().copyTextureToTexture({ texture: old }, { texture: p.gpu! }, [p.w, p.h, p.d])
     p.used = epoch
-    doomed.push(old)
+    stock.give(old)
   }
   function halve(p: Picture) {
     if (!p.gpu) return
@@ -902,7 +971,7 @@ export async function glOver(
         const value = clear?.color[i]
         return {
           view: sideView(c),
-          loadOp: value ? 'clear' : 'load',
+          loadOp: value || c.picture.stale ? 'clear' : 'load',
           clearValue: value,
           storeOp: 'store',
         }
@@ -912,8 +981,10 @@ export async function glOver(
         ? {
             depthStencilAttachment: {
               view: sideView(depth),
-              depthLoadOp: clear?.depth !== undefined ? 'clear' : 'load',
-              depthClearValue: turned(f) ? 1 - (clear?.depth ?? 1) : (clear?.depth ?? 1),
+              depthLoadOp: clear?.depth !== undefined || depth.picture.stale ? 'clear' : 'load',
+              // Empty is nought, whichever way round.
+              depthClearValue:
+                clear?.depth === undefined ? 0 : turned(f) ? 1 - clear.depth : clear.depth,
               depthStoreOp: 'store',
               ...(depth.picture.format.includes('stencil')
                 ? {
@@ -926,6 +997,7 @@ export async function glOver(
           }
         : {}),
     } as GPURenderPassDescriptor)
+    for (const c of [...colors, depth]) if (c) c.picture.stale = false
     passOf = f
     set = {}
     return pass
@@ -1643,6 +1715,13 @@ export async function glOver(
     return left
   }
   // The pictures of a program that are bound at present.
+  /** The picture that is there for one that a program reads, or a blank one if it can't be read. */
+  function fitting(p: Program, { name, type, kind, shadow, unsigned }: Wanted) {
+    const t = units[p.units.get(name)!][kind]
+    if (!t?.gpu) return blankOf(kind, type)
+    const is = made(t.format)
+    return (shadow && !is.depth) || unsigned !== is.unsigned ? blankOf(kind, type) : t
+  }
   function boundOf(p: Program): Bound {
     p.pictures ??= p.about!.pictures.map(({ name, binding, type }) => ({
       name,
@@ -1650,16 +1729,15 @@ export async function glOver(
       type,
       kind: kindOfSampler(type),
       shadow: type.endsWith('Shadow'),
+      unsigned: type.startsWith('u'),
     }))
     let way = p.ways
-    for (const { name, type, kind, shadow } of p.pictures) {
-      let t = units[p.units.get(name)!][kind]
-      if (!t?.gpu || (shadow && !isDepth(t.format)) || type.startsWith('u') !== /uint/.test(t.format))
-        t = blankOf(kind, type)
+    for (const wants of p.pictures) {
+      const t = fitting(p, wants)
       t.used = epoch
       for (const w of cleared)
         if (w.clear && (w.depth?.picture === t || w.color.some((c) => c?.picture === t))) openPass(w)
-      const { id } = readOf(t, shadow)
+      const { id } = readOf(t, wants.shadow)
       let next = way.next.get(id)
       if (!next) way.next.set(id, (next = { next: new Map() }))
       way = next
@@ -1668,13 +1746,10 @@ export async function glOver(
       way.bound.used = epoch
       return way.bound
     }
-    const reads = p.pictures.map(({ name, type, kind, shadow }) => {
-      const t = units[p.units.get(name)!][kind]
-      const fits =
-        t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
-      return readOf(fits ? t : blankOf(kind, type), shadow)
-    })
-    return boundBy(p, reads)
+    return boundBy(
+      p,
+      p.pictures.map((wants) => readOf(fitting(p, wants), wants.shadow)),
+    )
   }
   /** The one group of a program for these pictures, also for draws that repeat. */
   function boundBy(p: Program, reads: Read[]): Bound {
@@ -2105,20 +2180,18 @@ export async function glOver(
   let late: { drawn: Drawn; shows: Shows; data: Uint8Array[]; loose: GPUBindGroup }[] = []
   function drawn(index: GPUBuffer, args: GPUBuffer, offset: number): Drawn {
     const p = s.program!
-    const pictures = p.pictures!.map(({ name, type, kind, shadow }) => {
-      const t = units[p.units.get(name)!][kind]
-      const fits =
-        t?.gpu && (!shadow || isDepth(t.format)) && type.startsWith('u') === /uint/.test(t.format)
-      const picture = fits ? t : blankOf(kind, type)
+    const pictures = p.pictures!.map((wants) => {
+      const picture = fitting(p, wants),
+        { shadow } = wants
       picture.listed = true
       return { picture, shadow, id: readOf(picture, shadow).id }
     })
     const { from } = feed
-    const { how } = boundOf(p)
+    const { how, group } = boundOf(p)
     const again: Drawn = {
       program: p,
       pipeline: pipeline!,
-      pictures: boundOf(p).group,
+      pictures: group,
       list: listGroup,
       vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
       index,
@@ -2127,10 +2200,16 @@ export async function glOver(
       into: intoOf(s.draw),
       uses: pictures.map((x) => x.picture),
       holds() {
-        if (p.failed || !from.every(({ gpu, room }) => !room || room.gpu === gpu)) return false
-        if (!pictures.every(({ picture }) => picture.gpu)) return false
+        if (p.failed) return false
+        for (const { gpu, room } of from) if (room && room.gpu !== gpu) return false
+        // Asked of every draw that repeats, in every picture. Most hold as they are.
+        let same = true
+        for (const { picture, shadow, id } of pictures) {
+          if (!picture.gpu) return false
+          if (same && readOf(picture, shadow).id !== id) same = false
+        }
+        if (same) return true
         const reads = pictures.map(({ picture, shadow }) => readOf(picture, shadow))
-        if (reads.every(({ id }, i) => id === pictures[i].id)) return true
         if (reads.map((r) => r.type + ',').join('') !== how) return false
         reads.forEach(({ id }, i) => (pictures[i].id = id))
         again.pictures = boundBy(p, reads).group
@@ -2725,6 +2804,8 @@ export async function glOver(
       },
       /** Called once the present work is handed over. */
       after: (then: () => void) => void later.push(then),
+      stock,
+      hands: (bytes: number) => void (handed += bytes),
       behind: () => handed + unread,
       /** What the card calls a picture. It is taken to be read before the next draw. */
       textureOf(picture: WebGLTexture) {
@@ -3007,7 +3088,8 @@ export async function glOver(
       if (parameters.has(k)) return parameters.get(k)!()
       if (k in s.store) return s.store[k]
       // How a list of numbers is read when a part of it is sent. Nothing special at first.
-      if ([C.UNPACK_ROW_LENGTH, C.UNPACK_SKIP_ROWS, C.UNPACK_SKIP_PIXELS].includes(k)) return 0
+      const parts = ['ROW_LENGTH', 'IMAGE_HEIGHT', 'SKIP_ROWS', 'SKIP_PIXELS', 'SKIP_IMAGES'] as const
+      if (parts.some((name) => k === C[`UNPACK_${name}`])) return 0
       once('Nothing known about parameter 0x' + k.toString(16))
       return null
     },
@@ -3198,7 +3280,7 @@ export async function glOver(
     isTexture: (p: Picture | null) => !!p?.gpu,
     deleteTexture(p: Picture | null) {
       if (!p?.gpu) return
-      drop(p.gpu)
+      leave(p)
       renew(p)
       p.gpu = undefined
       for (const u of units) for (const k in u) if (u[k] === p) u[k] = undefined
@@ -3233,7 +3315,7 @@ export async function glOver(
         type = short ? a[1] : a[4]
       if (!level && (!p.gpu || p.w !== w || p.h !== h || !layer))
         if (!(p.kind === 'cube' && layer))
-          allot(p, formatOf(inside, type), w, h, p.kind === 'cube' ? 6 : 1, 1)
+          allot(p, formatOf(inside, type), w, h, p.kind === 'cube' ? 6 : 1, 1, 1, !from)
       if (level >= p.levels) deepen(p)
       if (level >= p.levels) return once('A step of a picture without room')
       send(p, layer, level, 0, 0, 0, w, h, 1, format, type, from, a[6])
@@ -3307,8 +3389,7 @@ export async function glOver(
     createRenderbuffer: () => pictureOf('2d'),
     isRenderbuffer: (p: Any) => !!p,
     deleteRenderbuffer(p: Picture | null) {
-      drop(p?.gpu)
-      if (p) p.gpu = undefined
+      if (p) leave(p)
     },
     bindRenderbuffer: (_t: number, p: Picture | null) => void (s.renderbuffer = p ?? undefined),
     renderbufferStorage: (_t: number, format: number, w: number, h: number) =>
@@ -3574,6 +3655,7 @@ export async function glOver(
     device,
     count,
     makes,
+    stock,
     /** Ends when the card has made what it was asked for in advance. */
     prepared,
     /** What the card refused, or what was asked of it in vain. Empty where all is well. */

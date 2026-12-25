@@ -34,7 +34,7 @@ function sumOf(bytes: Uint8Array) {
 }
 
 /** `most` bytes at most. When they are full, all goes and it begins anew. */
-export function shelf(parts: Handle, list: Handle, most = 1.5e9) {
+export function shelf(parts: Handle, list: Handle, most = 2.5e9) {
   const places = new Map<string, { at: number; size: number; sum: number }>()
   const keyOf = (name: string) => nameOf(name).join()
   let end = 0,
