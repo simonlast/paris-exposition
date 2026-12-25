@@ -2091,11 +2091,20 @@ export function* joining(
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3() }
   let going: { to: T.Vector3; until: number } | undefined
+  // After a leap nobody has seen anything there yet, neither before the eye nor behind it. So the
+  // picture is finished first, and what stands around it comes then.
+  let landed = -Infinity
+  function unfinished() {
+    const { rough, seen } = views!.eye.told
+    const since = frames - landed
+    return since < 20 || (since < 600 && rough > 0.01 * seen)
+  }
   function whereTo(eye: T.Camera) {
     const at = soon.at.setFromMatrixPosition(eye.matrixWorld)
     if (going && (frames > going.until || at.distanceTo(going.to) < 1)) going = undefined
     const moved = Number.isNaN(soon.last.x) ? 0 : at.distanceTo(soon.last)
     // One leap is no movement.
+    if (moved >= 20) landed = frames
     if (moved && moved < 20) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
     else soon.step.set(0, 0, 0)
     soon.last.copy(at)
@@ -2119,7 +2128,7 @@ export function* joining(
       slope: slopeFor(eye),
       shown: all.showing(eye.layers).bits,
     }
-    chooser!.about(look)
+    chooser!.about(look, { later: !unseen && !probe?.sameRank && unfinished() })
     if (unseen || store!.crowded() || probe?.noAhead) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
