@@ -2486,9 +2486,11 @@ function beddingMaterial(clock: { value: number }) {
           mat3 place=mat3(instanceMatrix);
           transformed+=(drift*place)/vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
         }
-        // A blade that doesn't stand is a point. Left lying flat it was a thin straw just under the
-        // turf, and hung in the air where the ground is lower, over Moser's sunk garden.
-        if(stand<=0.) transformed=vec3(0.);`,
+        // A corner that doesn't stand goes deep below the turf, its two sides close together. Each
+        // corner decides for itself, so at a ragged edge one may go and the others stay: sent to a
+        // common point, such blades were wedges a hand long. Left just under the turf they were thin
+        // straws, and hung in the air over Moser's sunk garden.
+        if(stand<=0.) transformed-=vec3(.0024*normal.x,.3,.0024*normal.z);`,
         )
         .replace('#include <color_vertex>', '')
     // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
