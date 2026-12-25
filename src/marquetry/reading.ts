@@ -3,9 +3,13 @@ import type { Steps } from './first.ts'
 import type { Reads } from './library.ts'
 import type { Parcel } from './packed.ts'
 import type { Answer, Ask } from './library.worker.ts'
+import type { Begin } from './steps.worker.ts'
+
+/** How many read at a time. The page, the browser and the card's own process need theirs too. */
+export const readersFor = (cores: number) => Math.max(1, Math.min(4, Math.floor(cores / 2) - 1))
 
 /**
- * Has a worker fetch and read the files of a library. `first` is its first file, once it is
+ * Has a worker fetch the files of a library, and a few others read them. `first` is its first file, once it is
  * there, and `view` the address of one with what the first view needs (first.ts).
  */
 export function readingApart(
@@ -16,12 +20,21 @@ export function readingApart(
   packs = false,
 ) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
-  const post = (ask: Ask) => worker.postMessage(ask)
+  const post = (ask: Ask, move: Transferable[] = []) => worker.postMessage(ask, move)
+  const many = readersFor(navigator.hardwareConcurrency || 4)
+  const ports: MessagePort[] = []
+  const readers = Array.from({ length: many }, () => {
+    const reader = new Worker(new URL('./steps.worker.ts', import.meta.url), { type: 'module' })
+    const { port1, port2 } = new MessageChannel()
+    reader.postMessage({ port: port1, packs, keep: 128e6 / many } satisfies Begin, [port1])
+    ports.push(port2)
+    return reader
+  })
   const whole = (file: string) => new URL(file, document.baseURI).href
-  post({ files: files.map(whole), view: view && whole(view), packs })
+  post({ files: files.map(whole), view: view && whole(view), readers: ports }, ports)
   first.then(
     (first) => post({ first }),
-    () => worker.terminate(),
+    () => [worker, ...readers].forEach((one) => one.terminate()),
   )
   let hand = (_: typeof first | Awaited<typeof first>) => {}
   const opened: typeof first = new Promise((done) => (hand = done))
@@ -29,7 +42,7 @@ export function readingApart(
   let tell = (_: Steps) => {}
   const steps = new Promise<Steps>((done) => (tell = done))
   const waiting = new Map<number, [(pieces: Piece[] | Parcel) => void, (error: Error) => void]>()
-  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+  const take = ({ data }: MessageEvent<Answer>) => {
     if ('steps' in data) return tell(data.steps)
     if ('opened' in data) return hand(data.opened)
     const { id, pieces, dropped } = data
@@ -40,10 +53,14 @@ export function readingApart(
     else failed(Error('A step could not be read'))
   }
   // It asks again after a while, which is all that can be done here.
-  worker.onerror = () => {
+  const stopped = () => {
     hand(first)
     for (const [, failed] of waiting.values()) failed(Error('The reader stopped'))
     waiting.clear()
+  }
+  for (const one of [worker, ...readers]) {
+    one.onmessage = take
+    one.onerror = stopped
   }
   let shapes = 0,
     asks = 0
@@ -75,6 +92,11 @@ export function readingApart(
     opened,
     /** What the first view needs of each shape, if there is a list. */
     steps,
+    /** The same, where the page knows it from an earlier visit (lately.ts). */
+    expect(known: Steps) {
+      post({ known })
+      tell(known)
+    },
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
   }

@@ -12,6 +12,13 @@ export type Handle = {
   flush(): void
 }
 
+type Bytes = Uint8Array<ArrayBuffer>
+type Place = { at: number; size: number; sum: number }
+// A read takes a third of a millisecond however short it is, and one a hundred times as long only
+// six times that. So parts that lie this close together are read in one go, so many bytes at most.
+const gap = 1 << 16
+const run = 1 << 20
+
 // Each part has a line in a list: a name of 64 bits, where it lies, how long it is, and a sum
 // over it. The machine may stop between the two, and then the sum is wrong.
 const line = 24
@@ -33,15 +40,54 @@ function sumOf(bytes: Uint8Array) {
   return sum >>> 0
 }
 
-/** `most` bytes at most. When they are full, all goes and it begins anew. */
-export function shelf(parts: Handle, list: Handle, most = 2.5e9) {
-  const places = new Map<string, { at: number; size: number; sum: number }>()
+/**
+ * `most` bytes at most. When they are full, all goes and it begins anew. Each time something is
+ * written, whoever asks for parts waits, and thousands of small ones took most of the time in
+ * which shapes were fetched. So up to `gathers` bytes are held until `settle` puts them down at once.
+ */
+export function shelf(
+  parts: Handle,
+  list: Handle,
+  most = 2.5e9,
+  gathers = 0,
+  /** Does something once whoever is asking now has asked. */
+  soon: (work: () => void) => void = (work) => void setTimeout(work),
+) {
+  const places = new Map<string, Place>()
   const keyOf = (name: string) => nameOf(name).join()
   let end = 0,
     lines = 0,
     works = true,
     full = false
+  // What is not on the disk yet, one part right behind the other.
+  let fresh: { key: string; bytes: Uint8Array; row: Uint32Array }[] = [],
+    held = 0
+  function settle() {
+    if (!fresh.length) return
+    const now = fresh
+    const all = new Uint8Array(held),
+      rows = new Uint8Array(now.length * line)
+    let at = 0
+    now.forEach(({ bytes, row }, i) => {
+      all.set(bytes, at)
+      at += bytes.length
+      rows.set(new Uint8Array(row.buffer), i * line)
+    })
+    fresh = []
+    held = 0
+    try {
+      if (parts.write(all, { at: end - at }) !== at) throw Error('No room')
+      list.write(rows, { at: lines * line })
+      lines += now.length
+    } catch {
+      // The disk is full, or somebody cleared the store. What is there can still be read.
+      full = true
+      for (const { key } of now) places.delete(key)
+    }
+  }
   function clear() {
+    fresh = []
+    held = 0
     places.clear()
     end = lines = 0
     // The list goes first. Parts without a line are nothing.
@@ -58,41 +104,96 @@ export function shelf(parts: Handle, list: Handle, most = 2.5e9) {
     end = Math.max(end, at + size)
     lines++
   }
+  /** Where a part is, unless it is not there or of another length. */
+  function find(name: string, size: number) {
+    const key = keyOf(name),
+      place = works ? places.get(key) : undefined
+    if (place?.size !== size) return
+    // What is only held here has its bytes already.
+    const bytes =
+      place.at < end - held
+        ? undefined
+        : fresh
+            .filter((one) => one.key === key)
+            .at(-1)
+            ?.bytes.slice()
+    return { key, place, bytes }
+  }
+  type Ask = { key: string; place: Place; done: (bytes?: Bytes) => void }
+  let asked: Ask[] = []
+  function readAll() {
+    const now = asked.sort((a, b) => a.place.at - b.place.at)
+    asked = []
+    for (let i = 0; i < now.length;) {
+      const from = now[i].place.at,
+        some: Ask[] = []
+      let to = from
+      while (i < now.length) {
+        const { at, size } = now[i].place
+        if (some.length && (at > to + gap || at + size > from + run)) break
+        to = Math.max(to, at + size)
+        some.push(now[i++])
+      }
+      const all = new Uint8Array(to - from)
+      try {
+        // What is missing at the end stays empty and has another sum.
+        if (works) parts.read(all, { at: from })
+      } catch {
+        works = false
+      }
+      for (const { key, place, done } of some) {
+        const bytes = all.slice(place.at - from, place.at - from + place.size)
+        const good = works && sumOf(bytes) === place.sum
+        // It may have been put down anew meanwhile.
+        if (!good && places.get(key) === place) places.delete(key)
+        done(good ? bytes : undefined)
+      }
+    }
+  }
   return {
     /** Whether it still takes parts. */
     open: () => works && !full,
     has: (name: string, size: number) => works && places.get(keyOf(name))?.size === size,
-    get(name: string, size: number): Uint8Array<ArrayBuffer> | undefined {
-      const place = works ? places.get(keyOf(name)) : undefined
-      if (place?.size !== size) return
-      const bytes = new Uint8Array(size)
-      try {
-        if (parts.read(bytes, place) === size && sumOf(bytes) === place.sum) return bytes
-      } catch {
-        works = false
-      }
-      places.delete(keyOf(name))
+    /** A part, or nothing if it is not there. All that are asked for in one moment are read together. */
+    get(name: string, size: number): Promise<Bytes | undefined> {
+      const found = find(name, size)
+      if (!found || found.bytes) return Promise.resolve(found?.bytes)
+      return new Promise((done) => {
+        if (!asked.length) soon(readAll)
+        asked.push({ ...found, done })
+      })
     },
+    /** Forgets a part, which can then be put down anew. */
+    drop: (name: string) => void places.delete(keyOf(name)),
     put(name: string, bytes: Uint8Array) {
       const key = keyOf(name)
       if (!works || full || !bytes.length || places.has(key)) return
-      try {
-        if (end + bytes.length > most) clear()
-        const place = { at: end, size: bytes.length, sum: sumOf(bytes) }
-        if (parts.write(bytes, place) !== bytes.length) throw Error('No room')
-        const { at, size, sum } = place
-        const row = Uint32Array.of(...nameOf(name), at % 2 ** 32, Math.floor(at / 2 ** 32), size, sum)
-        list.write(new Uint8Array(row.buffer), { at: lines++ * line })
-        end += size
-        places.set(key, place)
-      } catch {
-        // The disk is full, or somebody cleared the store. What is there can still be read.
-        full = true
-      }
+      if (end + bytes.length > most) clear()
+      const place = { at: end, size: bytes.length, sum: sumOf(bytes) }
+      const { at, size, sum } = place
+      const row = Uint32Array.of(...nameOf(name), at % 2 ** 32, Math.floor(at / 2 ** 32), size, sum)
+      fresh.push({ key, bytes: gathers ? bytes.slice() : bytes, row })
+      held += size
+      end += size
+      places.set(key, place)
+      if (held >= gathers) settle()
     },
+    /** Puts down what is still held. */
+    settle,
   }
 }
 export type Shelf = ReturnType<typeof shelf>
+
+/** Puts work behind all messages that have come. A timer would wait four milliseconds. */
+function later() {
+  const { port1, port2 } = new MessageChannel()
+  const works: (() => void)[] = []
+  port1.onmessage = () => works.shift()!()
+  return (work: () => void) => {
+    works.push(work)
+    port2.postMessage(0)
+  }
+}
 
 /** The one of this site. None where the browser has no such files or another tab holds them. */
 export async function openShelf(name: string): Promise<Shelf | undefined> {
@@ -110,7 +211,10 @@ export async function openShelf(name: string): Promise<Shelf | undefined> {
         return handle
       }),
     )
-    return shelf(parts, list)
+    const one = shelf(parts, list, undefined, 16e6, later())
+    // Whoever leaves early loses a second of it at most.
+    setInterval(one.settle, 1000)
+    return one
   } catch {
     for (const handle of open) handle.close()
   }
