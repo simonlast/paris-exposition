@@ -3,7 +3,7 @@
     node tools/fair.mjs                                       the fair, once
     node tools/light/plate/draw.mjs <folder> <id> …           what the page sees from each place
     python3 tools/light/tracer/photo.py <folder> <id> …       writes public/light/plates
-        [--rays=128] [--out=<folder>] [--raw]
+        [--rays=96] [--out=<folder>] [--raw], or --drawn for all in the folder
 
 Rays start from what the page draws, at the place and with the facing it has there. What a leaf, a wall
 or a pane does with light is told in finish.py, and Open Image Denoise takes the last grain out.
@@ -134,8 +134,19 @@ def trace(folder, ID, view, rays, out):
 
 if __name__ == '__main__':
     folder, *ids = [a for a in sys.argv[1:] if not a.startswith('--')]
-    out = option('out', 'public/light/plates')
+    if '--drawn' in sys.argv:
+        ids = sorted(f[:-5] for f in os.listdir(folder) if f.endswith('.dots'))
+    out, lost = option('out', 'public/light/plates'), []
     os.makedirs(out, exist_ok=True)
     views = json.loads(subprocess.check_output(['node', 'tools/light/plate/views.mjs', *ids]))
     for ID in ids:
-        trace(folder, ID, views[ID], int(option('rays', 128)), out)
+        # One photograph that fails must not cost the others of a long run.
+        try:
+            trace(folder, ID, views[ID], int(option('rays', 96)), out)
+        except Exception as e:
+            print(ID, 'failed:', repr(e), flush=True)
+            lost.append(ID)
+    if out == 'public/light/plates':
+        subprocess.run([sys.executable, 'tools/light/plate/known.py'], check=True)
+    if lost:
+        sys.exit('Without light: ' + ' '.join(lost))

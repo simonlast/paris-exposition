@@ -156,7 +156,7 @@ def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None)
     Gives the means of sky, sun by itself and sun thrown back, and how far each strays by chance.
     """
     n = len(P)
-    each = max(1, min(16, size // n))
+    each = max(1, min(rays // 4, size // n))
     turns = max(2, round(rays / each))
     fresh.turn = seed * 1_000_003
     P, N, thin = mi.Point3f(P.T.astype('f4')), mi.Normal3f(N.T.astype('f4')), mi.Color3f(thin.T.astype('f4'))

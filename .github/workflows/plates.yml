@@ -30,13 +30,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: CHROME_PATH=$(which google-chrome) node tools/bounce.mjs
+      - run: CHROME_PATH=$(which google-chrome) node tools/fair.mjs
       - uses: actions/upload-artifact@v7
         with:
           name: plates-scene
           include-hidden-files: true
-          path: .test/bounce
-          compression-level: 0
+          path: .test/fair
+          compression-level: 1
           retention-days: 3
   # Drawn in software one photograph takes a hosted machine half an hour.
   draw:
@@ -105,11 +105,12 @@ jobs:
           cache: npm
       # Cameras and suns come from the scene's own code.
       - run: npm ci || (sleep 20 && npm ci) || (sleep 60 && npm ci)
-      - run: pip install --break-system-packages numpy pillow opencv-python-headless embreex==4.4.0.post1
+      - run: sudo apt-get install -y -qq libllvm18
+      - run: pip install --break-system-packages numpy pillow opencv-python-headless mitsuba==3.10.0 pyoidn==2.5.1.0
       - uses: actions/download-artifact@v8
         with:
           name: plates-scene
-          path: .test/bounce
+          path: .test/fair
           run-id: ${{ needs.parts.outputs.scene }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v8
@@ -120,7 +121,7 @@ jobs:
           github-token: ${{ github.token }}
       # Those of the repository would replace what another part has just traced.
       - run: rm -f public/light/plates/*.webp
-      - run: python3 tools/light/plate/trace.py .test/plates --drawn
+      - run: python3 tools/light/tracer/photo.py .test/plates --drawn
       # What was done counts even if one photograph failed.
       - if: always()
         uses: actions/upload-artifact@v7
