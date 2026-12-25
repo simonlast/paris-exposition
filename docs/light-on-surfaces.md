@@ -36,7 +36,7 @@ The files of the shapes stay as they are. Whoever unpacks a piece, beside the pa
 ## Making it
 
     CHROME_PATH=... node tools/fair.mjs                                    the fair for the tracer
-    HAND=<shapes> node tools/makeLibrary.mjs                               its shapes for the spots
+    CUT=no HAND=<shapes> node tools/makeLibrary.mjs                        its shapes for the spots
     node tools/light/surfaces/eyes.mjs <layout>                            where visitors can stand
     python3 tools/light/surfaces/layout.py <shapes> <layout>/eyes.npy <layout>
     python3 tools/light/surfaces/squares.py <layout>/eyes.npy              the squares, and for each of them:
@@ -50,7 +50,9 @@ The page draws with it at `?surfaces=<name>`.
 - **The samples and pictures of a shape are laid out once for the whole fair.** So squares that know nothing of each other agree on them. A square traces what has its middle in it, and the tiles beside that, so that no seam shows where two meet.
 - **Light is asked densely only where it changes fast.** That is as far as the things round a spot are near: 12 short rays tell. In the open, a spot is mixed from the coarser picture, and neighbouring samples share their light. A tile that says no more than the coarser one, and has no edge of the sun, is left out.
 - **What nobody can see is not asked.**
-- **A point inside another body**, such as the foot of a pillar in its base, is black. It counts by how far it can look, and takes the light of its neighbours if that is hardly at all. So does one that mostly sees the backs of things, as the hollow of a large body is wide and still dark.
+- **A point inside another body**, such as the foot of a pillar in its base, is black. It counts by how far it can look, and takes the light of its neighbours if that is hardly at all. Nothing is traced there: under the slabs of a path lies as much ground as beside them, and paths in such gaps never end. So does one that mostly sees the backs of things, as the hollow of a large body is wide and still dark.
+- **A picture lies along the edge with which it is smallest.** Along the longest edge it lay across the diagonal of every wall. That is twice as large, and a copy that is stretched skews it until spots lie side by side by the thousand.
+- **Trees near a square share four crowns of each form.** With one for each tree, 127 of them filled the memory.
 - **A sheet has two sides** with a light each.
 - **Grain** goes with Open Image Denoise in pictures. Samples are evened out with their neighbours as far as chance explains their difference.
 
