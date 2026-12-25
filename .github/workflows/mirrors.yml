@@ -1,9 +1,11 @@
 name: Pictures for mirrors
 # Takes what pools and shop windows mirror (tools/makeMirrors.mjs) and the new files go to the
-# bucket beside the shapes. Start it with a commit that has [take mirrors] in its message, or [take
-# pools] or [take windows] for one of them. [send mirrors of 123] sends what the parts of run 123
-# have finished so far, while the others still draw. The artifact "mirrors" holds
-# src/baked/pools.json and src/baked/streets.json, which have to be committed.
+# bucket beside the shapes. Start it with a commit that has one of these in its message:
+#   [take mirrors], [take pools] or [take windows]
+#   [take pools near 153,-185 88,-174]: only those within 12 m of a place
+#   [send mirrors of 123]: send what the parts of run 123 have finished, while the others still draw
+# The artifact "mirrors" holds src/baked/pools.json and src/baked/streets.json, which have to be
+# committed.
 on:
   push:
     branches-ignore: [main]
@@ -11,15 +13,33 @@ on:
 permissions:
   contents: read
 jobs:
+  which:
+    if: contains(github.event.head_commit.message, '[take ')
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
+    steps:
+      - id: parts
+        run: |
+          near=$(grep -oP '(?<=\[take pools near )[-0-9., ]+(?=\])' <<<"$MESSAGE" | head -1 || true)
+          if [ -n "$near" ]; then
+            parts=$(for at in $near; do echo "--only=$at --part=0/1"; done | jq -Rnc '[inputs]')
+          else
+            parts=$(jq -nc '[range(11) | "--part=\(.)/11"]')
+          fi
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
   # Ordinary machines draw in software: a pool takes them most of an hour. GitHub's Macs would be
   # quicker, but their cards drop the page at the first pool.
   pools:
-    if: contains(github.event.head_commit.message, '[take mirrors]') || contains(github.event.head_commit.message, '[take pools]')
+    needs: which
+    if: contains(github.event.head_commit.message, '[take mirrors]') || contains(github.event.head_commit.message, '[take pools')
     strategy:
       fail-fast: false
       max-parallel: 11
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        part: ${{ fromJSON(needs.which.outputs.parts) }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -35,13 +55,16 @@ jobs:
           sudo mkswap /mnt/more && sudo swapon /mnt/more || true
       - run: |
           for go in 1 2 3; do
-            node tools/makeMirrors.mjs --pools --part=${{ matrix.part }}/11 && exit
+            node tools/makeMirrors.mjs --pools ${{ matrix.part }} && exit
           done
           exit 1
+      # Each part has a list of its own when all lie together.
+      - if: always()
+        run: cd .test/pools-home && for list in pools-*.json; do mv -n "$list" "pools-of-${{ strategy.job-index }}.json"; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: mirrors-pools-${{ matrix.part }}
+          name: mirrors-pools-${{ strategy.job-index }}
           include-hidden-files: true
           path: .test/pools-home
           retention-days: 7
